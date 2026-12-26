@@ -1,97 +1,236 @@
 using Gde.Core;
+using Gde.Game.Settings;
+using Gde.Settings;
 using Godot;
+
+using Gde.Ui;
 
 namespace Gde.Game.Ui;
 
-/// <summary>Speed, prompt, help line, short messages and the pause menu.</summary>
+/// <summary>
+/// The whole interface of one local player: HUD, menu and title screen. Without <see cref="Connect"/> it
+/// shows what the game pushes through <see cref="Show"/> and <see cref="Say"/>. With it, it reads the
+/// systems itself and runs the save slots. It never pauses the world: the game asks <see cref="MenuOpen"/>.
+/// </summary>
 public partial class Hud : CanvasLayer
 {
     private readonly Texts _texts;
-    private Label _speed = null!, _prompt = null!, _help = null!, _message = null!;
-    private Control _menu = null!;
-    private double _messageTime;
+    private readonly MenuModel _menuModel = new();
+    private SettingsStore _settings = null!;
+    private HudModel _model = new(new PlayerId(1));
+    private UiSystems? _systems;
+    private SaveMenu? _saves;
+    private Control _root = null!;
+    private HudView _view = null!;
+    private PauseMenu _menu = null!;
+    private TitleScreen? _title;
+    private TextKey? _prompt, _help;
+    private int? _kmh;
 
     public event Action? SaveChosen;
     public event Action? LoadChosen;
     public event Action? QuitChosen;
+    public event Action? NewGameChosen;
+    /// <summary>A saved game was applied to the simulation.</summary>
+    public event Action? GameLoaded;
+    /// <summary>An answer of this player that the game has to put into the simulation or send.</summary>
+    public event Action<ICommand>? CommandIssued;
 
     public Hud() : this(Texts.Load()) { }
 
     public Hud(Texts texts) => _texts = texts;
 
-    public bool MenuOpen => _menu.Visible;
+    public bool MenuOpen => _menuModel.IsOpen || _title is not null;
+
+    /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>
+    public GameSettings Settings => _settings.Current;
 
     public override void _Ready()
     {
-        var font = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
-        var theme = new Theme { DefaultFont = font, DefaultFontSize = 24 };
-        var root = new Control { Theme = theme, MouseFilter = Control.MouseFilterEnum.Ignore };
-        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        AddChild(root);
-        _speed = Line(root, Control.LayoutPreset.BottomRight, 48);
-        _prompt = Line(root, Control.LayoutPreset.CenterBottom, 30);
-        _prompt.OffsetTop = _prompt.OffsetBottom = -120;
-        _help = Line(root, Control.LayoutPreset.BottomLeft, 20);
-        _message = Line(root, Control.LayoutPreset.CenterTop, 36);
-
-        _menu = new CenterContainer { Visible = false };
-        _menu.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        var panel = new PanelContainer();
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(360, 0) };
-        box.AddThemeConstantOverride("separation", 12);
-        box.AddChild(new Label { Text = _texts[new TextKey("ui.title")], HorizontalAlignment = HorizontalAlignment.Center });
-        Choice(box, "ui.resume", () => SetMenu(false));
-        Choice(box, "ui.save", () => SaveChosen?.Invoke());
-        Choice(box, "ui.load", () => LoadChosen?.Invoke());
-        Choice(box, "ui.quit", () => QuitChosen?.Invoke());
-        panel.AddChild(box);
-        _menu.AddChild(panel);
-        root.AddChild(_menu);
+        _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
+        _root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_root);
+        _view = new HudView(_model, _texts);
+        _root.AddChild(_view);
+        _menu = new PauseMenu(_menuModel, _texts) { Page = Page };
+        _root.AddChild(_menu);
+        _settings.Changed += Apply;
+        Apply(_settings.Current);
     }
 
-    private static Label Line(Control root, Control.LayoutPreset preset, int size)
+    public void Connect(UiSystems systems)
     {
-        var label = new Label();
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeConstantOverride("outline_size", 6);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        root.AddChild(label);
-        label.SetAnchorsAndOffsetsPreset(preset, Control.LayoutPresetMode.Minsize, 24);
-        label.GrowHorizontal = preset switch { Control.LayoutPreset.BottomRight => Control.GrowDirection.Begin, Control.LayoutPreset.BottomLeft => Control.GrowDirection.End, _ => Control.GrowDirection.Both };
-        label.GrowVertical = preset == Control.LayoutPreset.CenterTop ? Control.GrowDirection.End : Control.GrowDirection.Begin;
-        return label;
+        _systems = systems;
+        _view.GetParent().RemoveChild(_view);
+        _view.QueueFree();
+        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud };
+        _view = new HudView(_model, _texts);
+        _root.AddChild(_view);
+        _root.MoveChild(_view, 0);
+        if (systems.Minimap is { } minimap) _view.SetMinimap(minimap);
+        _view.ShowMinimap(_settings.Current.Minimap);
+        _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName)
+        {
+            Capture = systems.CaptureSave,
+            Applied = systems.ApplySave,
+        };
     }
 
-    private void Choice(Container box, string key, Action chosen)
+    /// <summary>Call after every simulation step, so no event is missed.</summary>
+    public void OnStep()
     {
-        var button = new Button { Text = _texts[new TextKey(key)] };
-        button.Pressed += chosen;
-        box.AddChild(button);
+        if (_systems is not null) _model.On(_systems.Simulation.LastEvents, key => _texts[key].Length);
+    }
+
+    private void Apply(GameSettings settings)
+    {
+        SettingsApplier.Apply(settings, GetTree().Root);
+        _model.Mode = settings.Hud;
+        _view.ShowMinimap(settings.Minimap);
     }
 
     public void SetMenu(bool open)
     {
-        _menu.Visible = open;
+        if (open) OpenMenu();
+        else
+        {
+            _menuModel.Close();
+            MenuChanged();
+        }
+    }
+
+    public void OpenMenu(string? tab = null, string? part = null)
+    {
+        if (_systems is not null)
+        {
+            _menuModel.Session = _systems.Simulation.Players.Count(p => p.Connected) > 1;
+            if (_systems.Owned is { } owned) _menuModel.SetOwned(owned());
+        }
+        _menuModel.Open(tab, part);
+        MenuChanged();
+    }
+
+    private void MenuChanged()
+    {
+        _model.Peek();
+        _menu.Refresh();
+        var open = MenuOpen;
+        _view.Visible = !open;
         Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        if (!_menuModel.IsOpen) _title?.Focus();
+    }
+
+    public void ShowTitle()
+    {
+        if (_title is not null) return;
+        _menuModel.Close();
+        _menuModel.Prestart = true;
+        var canContinue = _saves?.Latest is not null;
+        _title = new TitleScreen(_texts, canContinue, _saves is not null);
+        _title.ContinueChosen += () =>
+        {
+            if (_saves!.Latest is not { } slot) return;
+            var result = _saves.Load(slot);
+            if (result.Ok) OnLoaded(result.Message);
+            else Say(result.Message.Id);
+        };
+        _title.NewGameChosen += () => { CloseTitle(); NewGameChosen?.Invoke(); };
+        _title.SavedGamesChosen += ShowSavedGames;
+        _title.TogetherChosen += () => OpenMenu("samen");
+        _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
+        _title.QuitChosen += () => QuitChosen?.Invoke();
+        _root.AddChild(_title);
+        _root.MoveChild(_title, _menu.GetIndex());
+        MenuChanged();
+    }
+
+    // the slot list over the title screen, without the in-game tabs
+    private void ShowSavedGames()
+    {
+        var sheet = new PanelContainer();
+        sheet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect, Control.LayoutPresetMode.KeepSize, 48);
+        var column = UiTheme.Column();
+        sheet.AddChild(column);
+        column.AddChild(UiTheme.Label(_texts[new("ui.title.saves")], UiTheme.HeadingSize, true));
+        var page = SavePage(true);
+        page.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        column.AddChild(page);
+        var back = UiTheme.Button(_texts[new("ui.back")], () => { sheet.QueueFree(); _title?.Focus(); });
+        column.AddChild(back);
+        _title!.AddChild(sheet);
+        back.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    private void CloseTitle()
+    {
+        _title?.QueueFree();
+        _title = null;
+        _menuModel.Prestart = false;
+        SetMenu(false);
+    }
+
+    private void OnLoaded(TextKey message)
+    {
+        CloseTitle();
+        _model.Notices.Clear();
+        Say(message.Id);
+        GameLoaded?.Invoke();
     }
 
     public void Say(string key)
     {
-        _message.Text = _texts[new TextKey(key)];
-        _messageTime = 2.5;
+        var text = new TextKey(key);
+        _model.Notices.Replace(new Notice(text), _texts[text].Length);
     }
 
+    /// <summary>What only the presentation knows: the prompt, the help line and the speed.</summary>
     public void Show(string? promptKey, string helpKey, int? kmh)
     {
-        _prompt.Text = promptKey is null ? "" : _texts[new TextKey(promptKey)];
-        _help.Text = _texts[new TextKey(helpKey)];
-        _speed.Text = kmh is { } v ? string.Format(_texts[new TextKey("ui.speed")], v) : "";
+        _prompt = promptKey is null ? null : new TextKey(promptKey);
+        _help = new TextKey(helpKey);
+        _kmh = kmh;
     }
 
     public override void _Process(double delta)
     {
-        if (_messageTime <= 0) return;
-        _messageTime -= delta;
-        if (_messageTime <= 0) _message.Text = "";
+        var input = _systems is { } s ? HudReadout.From(s.Player, s.Wallet, s.Police, s.Story, s.Vehicles) : default;
+        input.ClockMinutes = _systems?.ClockMinutes?.Invoke();
+        input.Health = _systems?.Health?.Invoke();
+        input.Kmh ??= _kmh;
+        input.Prompt = _prompt;
+        input.Help = _help;
+        _model.Update(input, delta, MenuOpen);
+        _view.Refresh();
+    }
+
+    public override void _Input(InputEvent happened)
+    {
+        var key = happened is InputEventKey { Pressed: true, Echo: false } k ? k.PhysicalKeycode : Key.None;
+        var pad = happened is InputEventJoypadButton { Pressed: true } j ? j.ButtonIndex : JoyButton.Invalid;
+        if (key == Key.None && pad == JoyButton.Invalid) return;
+        // typing a name is not navigating
+        var typing = GetViewport().GuiGetFocusOwner() is LineEdit;
+
+        if (key == Key.Escape || pad == JoyButton.Start)
+        {
+            if (_menuModel.IsOpen) SetMenu(false);
+            else if (_title is null) OpenMenu();
+        }
+        else if (_menuModel.IsOpen)
+        {
+            if (typing) return;
+            if (key == Key.Q || pad == JoyButton.LeftShoulder) _menuModel.StepTab(-1);
+            else if (key == Key.E || pad == JoyButton.RightShoulder) _menuModel.StepTab(1);
+            else if (key == Key.Backspace || pad == JoyButton.B) _menuModel.Back();
+            else return;
+            MenuChanged();
+        }
+        else if (_title is null && _model.Invite is not null && key is Key.J or Key.N)
+        {
+            if (_model.Answer(key == Key.J) is { } answer) CommandIssued?.Invoke(answer);
+        }
+        else return;
+        GetViewport().SetInputAsHandled();
     }
 }
