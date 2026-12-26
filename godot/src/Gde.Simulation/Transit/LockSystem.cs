@@ -77,13 +77,21 @@ public sealed class LockSystem : ISystem
         switch (command)
         {
             case RequestLockCommand c when c.Side is 0 or 1 && Find(c.Lock) is { } l:
-                if (!l.Queue.Exists(e => e.Player == c.Player)) l.Queue.Add(new Entry { Player = c.Player, Side = c.Side });
+                if (EntryOf(l, c.Player) is null) l.Queue.Add(new Entry { Player = c.Player, Side = c.Side });
                 break;
             case EnterLockCommand c when Find(c.Lock) is { } l:
-                if (l.Queue.Find(e => e.Player == c.Player && e.Side == l.At && !e.Inside) is { } entry)
+                if (EntryOf(l, c.Player) is { Inside: false } entry && entry.Side == l.At)
                     (entry.Inside, entry.Side) = (true, 1 - l.At);
                 break;
         }
+    }
+
+    // a loop, not a lambda: capturing the command would allocate on every command of any kind
+    private static Entry? EntryOf(Lock l, PlayerId player)
+    {
+        foreach (var e in l.Queue)
+            if (e.Player == player) return e;
+        return null;
     }
 
     public void On(IEvent happened, SimContext context)
