@@ -25,6 +25,8 @@ public static class RuleBook
         ["dive"] = s => new DiveRun(),
         ["outcome"] = s => new OutcomeRun(),
         ["skate"] = s => new SkateRun(s),
+        ["fierljep"] = s => new FierljepRun(s),
+        ["herd"] = s => new HerdRun(s),
         ["lesson"] = s => new LessonRun(s),
         ["skatebike"] = s => new SkateBikeRun(),
     };

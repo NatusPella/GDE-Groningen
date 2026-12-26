@@ -29,6 +29,8 @@ internal sealed class ActivityBed
         public double Depth { get; set; }
         public bool Water { get; set; }
         public bool IsWater(double x, double y) => Water;
+        public bool StoryDone { get; set; } = true;
+        public bool StoryCompleted(PlayerId player) => StoryDone;
         public AircraftState? Plane { get; set; }
         public AircraftState? Aircraft(PlayerId player) => Plane;
         public double WaterDepth(double x, double y) => Depth;

@@ -96,6 +96,37 @@ public static class ActivitySportTests
     }
 
     [Test]
+    public static void SideLinesOpenAfterTheStory()
+    {
+        var bed = new ActivityBed();
+        bed.Surroundings.StoryDone = false;
+        bed.Send(new StartActivity(One, "koe"));
+        Check.Equal("activities.refused.after_story", bed.Events.OfType<ActivityRefused>().Last().Reason.Id);
+        bed.Surroundings.StoryDone = true;
+        bed.Send(new StartActivity(One, "koe"));
+        var cow = bed.Run<HerdRun>(One);
+        // walk behind her, on the far side from home
+        for (var i = 0; i < 30 * 400 && bed.System.IsBusy(One); i++)
+        {
+            var (dx, dy) = (cow.CowX - cow.HomeX, cow.CowY - cow.HomeY);
+            var d = Math.Sqrt(dx * dx + dy * dy);
+            bed.Move(One, cow.CowX + dx / d * 8, cow.CowY + dy / d * 8);
+        }
+        Check.Equal(3, bed.Finished(One)!.Medal);
+        Check.Equal(250L, bed.Money.Balance(One));
+
+        bed.GoTo(One, "fierljep-duel");
+        bed.Send(new StartActivity(One, "fierljep-duel"));
+        var vault = bed.Run<FierljepRun>(One);
+        for (var i = 0; i < 30 * 90 && bed.System.IsBusy(One); i++)
+        {
+            var hit = vault.Phase == VaultPhase.Climb ? i % 2 == 0 : Math.Abs(vault.Needle - 0.5) < 0.08;
+            bed.Send(new ActivityControls(One, 0, 0, hit ? Buttons.Primary : Buttons.None));
+        }
+        Check.That(bed.Finished(One)!.Medal >= 2, $"jumped {vault.Best} against {vault.Jelle}");
+    }
+
+    [Test]
     public static void SkateParkBanksAChain()
     {
         var bed = new ActivityBed();
