@@ -1,0 +1,79 @@
+using Gde.Core;
+using Gde.Net;
+using Gde.Police;
+using Gde.Story;
+using Gde.Vehicles;
+
+namespace Gde.Game.Multiplayer;
+
+/// <summary>What crosses the network. Both sides build this the same way, in the same order.</summary>
+public static class Replication
+{
+    public static NetRegistry Create(GameSession session)
+    {
+        var registry = NetRegistry.CreateDefault(session.Simulation);
+        Commands(registry);
+        Events(registry);
+        registry.Section(new VehiclesSection(session));
+        registry.Section(new TrafficSection(session));
+        registry.Section(new WalkersSection(session));
+        registry.Section(new PoliceSection(session));
+        registry.Section(new StatusSection(session));
+        return registry;
+    }
+
+    private static void Commands(NetRegistry registry)
+    {
+        registry.Command<DriveCommand>("game.drive",
+            static (w, c) =>
+            {
+                w.F32((float)c.Throttle);
+                w.F32((float)c.Steer);
+                w.F32((float)c.Brake);
+                w.F32((float)c.Pitch);
+                w.F32((float)c.Yaw);
+                w.Byte((byte)((c.Sprint ? 1 : 0) | (c.Assist ? 2 : 0) | (c.Horn ? 4 : 0) | (c.GearDown ? 8 : 0)));
+                w.I32(c.Flaps);
+            },
+            static (ref PacketReader r, PlayerId p) =>
+            {
+                double throttle = Axis(r.F32()), steer = Axis(r.F32()), brake = Axis(r.F32()), pitch = Axis(r.F32()), yaw = Axis(r.F32());
+                var flags = r.Byte();
+                return new DriveCommand(p, throttle, steer, brake, pitch, yaw, (flags & 1) != 0, (flags & 2) != 0,
+                    (flags & 4) != 0, Math.Clamp(r.I32(), 0, 3), (flags & 8) != 0);
+            },
+            Delivery.Latest);
+        registry.Command<EnterVehicle>("game.enter",
+            static (w, c) => { w.I64(c.Vehicle.Value); w.I32(c.Seat); },
+            static (ref PacketReader r, PlayerId p) => new EnterVehicle(p, new EntityId(r.I64()), r.I32()));
+        registry.Command<ExitVehicle>("game.exit", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new ExitVehicle(p));
+        registry.Command<SwitchSeat>("game.seat", static (w, c) => w.I32(c.Seat), static (ref PacketReader r, PlayerId p) => new SwitchSeat(p, r.I32()));
+        registry.Command<StartMission>("game.mission", static (w, c) => w.String(c.Step), static (ref PacketReader r, PlayerId p) => new StartMission(p, r.String(64)));
+        registry.Command<ChooseOption>("game.choose", static (w, c) => w.I32(c.Option), static (ref PacketReader r, PlayerId p) => new ChooseOption(p, r.I32()));
+        registry.Command<SceneFinished>("game.scene", static (w, c) => w.String(c.Scene), static (ref PacketReader r, PlayerId p) => new SceneFinished(p, r.String(128)));
+    }
+
+    private static double Axis(float v) => Math.Clamp(v, -1f, 1f);
+
+    private static void Events(NetRegistry registry)
+    {
+        registry.Event<PoliceNotice>("game.police.notice",
+            static (w, e) => { w.Player(e.Player); w.String(e.Text.Id); },
+            static (ref PacketReader r) => new PoliceNotice(r.Player(), new TextKey(r.String())));
+        registry.Event<VehicleRefused>("game.vehicle.refused",
+            static (w, e) => { w.Player(e.Player); w.String(e.Reason.Id); },
+            static (ref PacketReader r) => new VehicleRefused(r.Player(), new TextKey(r.String())));
+        registry.Event<VehicleImpact>("game.vehicle.impact",
+            static (w, e) => { w.I64(e.Vehicle.Value); w.Position(e.Where); w.F32((float)e.Strength); },
+            static (ref PacketReader r) => new VehicleImpact(new EntityId(r.I64()), r.Position(), r.F32()));
+        registry.Event<SceneCued>("game.story.scene",
+            static (w, e) => { w.Player(e.Player); w.String(e.Scene); },
+            static (ref PacketReader r) => new SceneCued(r.Player(), r.String()));
+        registry.Event<StoryMessage>("game.story.message",
+            static (w, e) => { w.Player(e.Player); w.String(e.From.Id); w.String(e.Text.Id); },
+            static (ref PacketReader r) => new StoryMessage(r.Player(), new TextKey(r.String()), new TextKey(r.String())));
+        registry.Event<StepCompleted>("game.story.done",
+            static (w, e) => { w.Player(e.Player); w.String(e.Step); w.I64(e.Reward); },
+            static (ref PacketReader r) => new StepCompleted(r.Player(), r.String(), r.I64()));
+    }
+}

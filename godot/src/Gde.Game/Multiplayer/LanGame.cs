@@ -1,0 +1,339 @@
+using System.Net;
+using System.Security.Cryptography;
+using Gde.Core;
+using Gde.Net;
+
+namespace Gde.Game.Multiplayer;
+
+public enum LanRole { Offline, Hosting, Searching, Joining, Guest, Leaving }
+
+/// <summary>
+/// Playing together on the local network, over Godot's ENet. Sessions are private: joining needs the room code,
+/// also by address. Host is only who runs the simulation; when the host leaves or vanishes another player takes
+/// over, under the same code.
+///
+/// How Main uses it:
+/// 1. After creating the GameSession: <c>_lan = new LanGame(_session, world, new PlayerId(1))</c>. Replace the
+///    field <c>_me</c> everywhere by <c>_lan.Me</c>. Call <c>_lan.Host(name)</c>, <c>_lan.Join(code, name)</c> or
+///    <c>_lan.JoinAddress(address, code, name)</c> from a menu; show <c>_lan.RoomCode</c> and
+///    <c>_texts[_lan.Message]</c> when set, and "multiplayer.visible" before hosting or joining.
+/// 2. Every frame, also with the menu open and while loading: <c>_lan.Update(delta)</c>.
+/// 3. All commands go through <c>_lan.Submit(command)</c>, never Simulation.Enqueue.
+/// 4. In the fixed step, call <c>_lan.Tick()</c> instead of <c>_session.Step()</c>. While <c>_lan.Online</c> the
+///    menu must not stop the simulation (nobody can pause), and Load is not offered.
+/// 5. Host and offline: AfterTick stays as it is. Guest: skip AfterTick; per frame call
+///    <c>_lan.Guest.Fill(actors)</c> and draw the actor layers with blend 1, take own car from
+///    <c>Guest.TryGetMyVehicle</c>, entering from <c>Guest.TryGetVehicleNear</c>, start position from
+///    <c>Guest.TryGetMe</c> (send no MoveCommand before it succeeds, and set the walker there), HUD and daylight
+///    from <c>Guest.TryGetStatus</c>, and handle the events of <c>_lan.DrainEvents</c> with the same Handle method
+///    (without the CrimeCommitted for impacts: the host does that).
+///    A guest drives with DriveCommand and also keeps sending MoveCommand with the position of its own car.
+/// 6. Add a <see cref="RemotePlayers"/> node and call <c>Show(_lan, originX, originY)</c> every frame.
+/// 7. On quit: <c>_lan.Leave()</c> and keep updating until <c>_lan.Role</c> is Offline.
+/// </summary>
+public sealed class LanGame
+{
+    private const double SearchSeconds = 8, HandoverGrace = 1, LeaveTimeout = 4;
+
+    private readonly GameSession _session;
+    private readonly HostRules _rules;
+    private readonly string _tiles;
+    private readonly PlayerId _offlinePlayer;
+    private EnetLink? _link, _spare;
+    private RoomBeacon? _beacon;
+    private RoomSearch? _search;
+    private HostSession? _host;
+    private ClientSession? _client;
+    private NetRegistry? _registry;
+    private string _name = "";
+    private double _leaving, _handedOver;
+
+    public LanGame(GameSession session, string worldDirectory, PlayerId offlinePlayer)
+    {
+        _session = session;
+        _offlinePlayer = Me = offlinePlayer;
+        _tiles = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(worldDirectory, "index.json"))))[..16];
+        session.Simulation.Add(new VoteSystem());
+        session.Simulation.Add(_rules = new HostRules(session));
+    }
+
+    public LanRole Role { get; private set; }
+    public bool Online => Role != LanRole.Offline;
+    public PlayerId Me { get; private set; }
+    public string RoomCode { get; private set; } = "";
+    /// <summary>The last thing to tell the player about the connection.</summary>
+    public TextKey? Message { get; private set; }
+    public GuestView? Guest { get; private set; }
+
+    private HandshakeInfo Info => new("godot-lan-1", _tiles, "gde");
+
+    public bool Host(string name, int port = EnetLink.DefaultPort)
+    {
+        if (Role != LanRole.Offline || !CheckName(name)) return false;
+        _registry = Replication.Create(_session);
+        RoomCode = Multiplayer.RoomCode.New();
+        var link = EnetLink.Listen(t => _host?.Accept(t), port);
+        if (link is null) return Fail("multiplayer.host_failed");
+        _link = link;
+        _host = new HostSession(_session.Simulation, _registry, new HostOptions(Info) { Password = RoomCode });
+        // the player already in the game keeps their seat
+        (Me, _) = _host.JoinLocal(_name);
+        if (_session.Simulation.Find(Me) is { } me) me.Name = _name;
+        StartHosting();
+        Message = new TextKey("multiplayer.hosting");
+        return true;
+    }
+
+    /// <summary>Looks for the host with this code on the local network.</summary>
+    public bool Join(string code, string name)
+    {
+        if (!Prepare(code, name)) return false;
+        _search = new RoomSearch(RoomCode);
+        Role = LanRole.Searching;
+        Message = new TextKey("multiplayer.searching");
+        return true;
+    }
+
+    /// <summary>"192.168.1.20" or "192.168.1.20:24640". The address is used once and not kept.</summary>
+    public bool JoinAddress(string address, string code, string name)
+    {
+        var port = EnetLink.DefaultPort;
+        var colon = address.LastIndexOf(':');
+        if (colon >= 0 && !int.TryParse(address[(colon + 1)..], out port)) return Fail("multiplayer.bad_address");
+        var host = (colon >= 0 ? address[..colon] : address).Trim();
+        if (host == "localhost") host = "127.0.0.1";
+        if (!IPAddress.TryParse(host, out _) || port is <= 0 or > 65535) return Fail("multiplayer.bad_address");
+        return Prepare(code, name) && Connect(host, port);
+    }
+
+    private bool Prepare(string code, string name)
+    {
+        if (Role != LanRole.Offline || !CheckName(name)) return false;
+        RoomCode = Multiplayer.RoomCode.Normalize(code);
+        return RoomCode.Length == Multiplayer.RoomCode.Length || Fail("multiplayer.bad_code");
+    }
+
+    private bool CheckName(string name)
+    {
+        var check = name.Length == 0 ? new NameCheck(true, "", default) : NameFilter.Player(name);
+        if (!check.Ok)
+        {
+            Message = check.Reason;
+            return false;
+        }
+        _name = check.Name;
+        return true;
+    }
+
+    private bool Connect(string address, int port)
+    {
+        if (EnetLink.Connect(address, port) is not var (link, transport)) return Fail("multiplayer.connect_failed");
+        _link?.Dispose();
+        _link = link;
+        if (_client is null)
+        {
+            _registry = Replication.Create(_session);
+            _client = new ClientSession(transport, _registry, new ClientOptions(Info) { Name = _name, Password = RoomCode });
+            Guest = new GuestView(_client);
+            Role = LanRole.Joining;
+            Message = new TextKey("multiplayer.joining");
+        }
+        else _client.Reconnect(transport);
+        return true;
+    }
+
+    public void Submit(ICommand command)
+    {
+        switch (Role)
+        {
+            case LanRole.Offline: _session.Simulation.Enqueue(command); break;
+            case LanRole.Hosting: _host!.Submit(command); break;
+            case LanRole.Guest: _client!.Submit(command); break;
+        }
+    }
+
+    /// <summary>One fixed simulation step; does nothing on a guest.</summary>
+    public void Tick()
+    {
+        if (Role == LanRole.Offline) _session.Step();
+        else if (_host is not null)
+        {
+            _link?.Poll();
+            _host.Step();
+            _link?.Flush();
+        }
+    }
+
+    public void Update(double delta)
+    {
+        _link?.Poll();
+        _spare?.Poll();
+        if (_host is not null)
+        {
+            _beacon?.Poll(delta);
+            if (Role == LanRole.Leaving) Leaving(delta);
+            else if (_host.State == HostState.HandedOver) Drop("multiplayer.ended");
+        }
+        else if (_client is not null) UpdateGuest(delta);
+        else if (_search is not null)
+        {
+            if (_search.Poll(delta, out var address, out var port))
+            {
+                StopSearch();
+                Connect(address, port);
+            }
+            else if (_search.Elapsed > SearchSeconds) Drop("multiplayer.not_found");
+        }
+        _link?.Flush();
+    }
+
+    private void UpdateGuest(double delta)
+    {
+        var client = _client!;
+        client.Update(delta);
+        switch (client.Status)
+        {
+            case ClientStatus.Rejected:
+                Drop(Protocol.Text(client.Rejection).Id);
+                return;
+            case ClientStatus.Ended:
+                Drop(client.Farewell == ByeReason.Kicked ? "multiplayer.kicked" : "multiplayer.ended");
+                return;
+            case ClientStatus.Connecting:
+                return;
+        }
+        if (Role == LanRole.Joining)
+        {
+            Role = LanRole.Guest;
+            Message = new TextKey("multiplayer.joined");
+        }
+        Me = client.Player;
+
+        if (client.Offer is null)
+        {
+            _spare?.Dispose();
+            _spare = null;
+        }
+        else if (_spare is null && (_spare = EnetLink.Listen(t => _host?.Accept(t))) is not null) client.AcceptHandover();
+
+        if (client.TakeOver && _spare is not null)
+        {
+            TakeOver(client);
+            return;
+        }
+
+        if (client.Status is ClientStatus.AwaitingHost or ClientStatus.Lost)
+        {
+            Message = new TextKey("multiplayer.waiting");
+            _search ??= new RoomSearch(RoomCode);
+            if (!_search.Poll(delta, out var address, out var port)) return;
+            StopSearch();
+            Connect(address, port);
+        }
+        else StopSearch();
+    }
+
+    private void TakeOver(ClientSession client)
+    {
+        _link?.Dispose();
+        (_link, _spare) = (_spare, null);
+        _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, new HostOptions(Info) { Password = RoomCode }, client.Player);
+        (_client, Guest) = (null, null);
+        StopSearch();
+        StartHosting();
+        Message = new TextKey("multiplayer.took_over");
+    }
+
+    private void StartHosting()
+    {
+        (_rules.Hosting, _rules.Local) = (true, Me);
+        _rules.TakeOverCars();
+        _beacon = RoomBeacon.Start(RoomCode, _link!.Port);
+        Role = LanRole.Hosting;
+    }
+
+    /// <summary>Leaves the session. A host first hands it to the longest connected guest.</summary>
+    public void Leave()
+    {
+        if (_host is null)
+        {
+            _client?.Leave();
+            Drop(null);
+            return;
+        }
+        if (Role == LanRole.Leaving) return;
+        _beacon?.Dispose();
+        _beacon = null;
+        if (_host.Successor() is { } next && _host.BeginHandover(next))
+        {
+            (_leaving, _handedOver) = (0, 0);
+            Role = LanRole.Leaving;
+        }
+        else
+        {
+            _host.End();
+            Drop(null);
+        }
+    }
+
+    // the simulation stands still while it moves; the new host needs a moment to hear that it may start
+    private void Leaving(double delta)
+    {
+        _leaving += delta;
+        _host!.Step();
+        if (_host.State == HostState.HandedOver) _handedOver += delta;
+        if (_handedOver >= HandoverGrace || _leaving >= LeaveTimeout || _host.State == HostState.Running) Drop(null);
+    }
+
+    public void CopyPlayers(List<PlayerView> into)
+    {
+        into.Clear();
+        if (_client is null)
+        {
+            foreach (var p in _session.Simulation.Players) into.Add(new PlayerView(p.Id, p.Position, p.Heading, p.Connected));
+            return;
+        }
+        var ids = new List<long>();
+        _client.View.Ids(PlayerSection.SectionKey, ids);
+        foreach (var id in ids)
+            if (_client.View.TryGetPlayer(new PlayerId((int)id), out var p)) into.Add(p);
+    }
+
+    public string NameOf(PlayerId player) => _client?.View.PlayerName(player) ?? _session.Simulation.Find(player)?.Name ?? "";
+
+    public bool InVehicle(PlayerId player) => Guest?.InVehicle(player) ?? _session.Vehicles.VehicleOf(player) is not null;
+
+    /// <summary>Events for presentation on a guest; a host reads Simulation.LastEvents after Tick.</summary>
+    public void DrainEvents(List<IEvent> into) => _client?.DrainEvents(into);
+
+    private void StopSearch()
+    {
+        _search?.Dispose();
+        _search = null;
+    }
+
+    private bool Fail(string key)
+    {
+        Message = new TextKey(key);
+        if (Role != LanRole.Offline) Drop(key);
+        return false;
+    }
+
+    private void Drop(string? message)
+    {
+        Message = message is null ? null : new TextKey(message);
+        StopSearch();
+        _beacon?.Dispose();
+        _link?.Dispose();
+        _spare?.Dispose();
+        (_beacon, _link, _spare, _host, _client, Guest) = (null, null, null, null, null, null);
+        var wasHost = _rules.Hosting;
+        _rules.Hosting = false;
+        // others leave the world that goes on offline here
+        if (wasHost)
+            foreach (var p in _session.Simulation.Players.ToArray())
+                if (p.Id != Me) _session.Simulation.Leave(p.Id);
+        if (!wasHost) Me = _offlinePlayer;
+        Role = LanRole.Offline;
+    }
+}

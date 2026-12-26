@@ -1,0 +1,113 @@
+using Gde.Net;
+using Godot;
+
+namespace Gde.Game.Multiplayer;
+
+/// <summary>
+/// One ENet socket, listening or connecting, with a <see cref="ITransport"/> per other side. Every packet is
+/// unreliable (large ones in unreliable fragments); Gde.Net does its own resending. Addresses are never logged.
+/// </summary>
+public sealed class EnetLink : IDisposable
+{
+    public const int DefaultPort = 24640;
+    private const int PortTries = 4, Channels = 1;
+
+    private readonly ENetConnection _connection = new();
+    private readonly Dictionary<ulong, Transport> _peers = [];
+    private readonly Action<ITransport>? _accept;
+    private bool _disposed;
+
+    private EnetLink(Action<ITransport>? accept) => _accept = accept;
+
+    public int Port { get; private set; }
+
+    public static EnetLink? Listen(Action<ITransport> accept, int port = DefaultPort)
+    {
+        for (var i = 0; i < PortTries; i++)
+        {
+            var link = new EnetLink(accept) { Port = port + i };
+            // room for guests that are still saying hello next to the seated ones
+            if (link._connection.CreateHostBound("0.0.0.0", port + i, Protocol.MaxPlayers * 2, Channels) == Error.Ok) return link;
+            link._disposed = true;
+        }
+        return null;
+    }
+
+    public static (EnetLink Link, ITransport Transport)? Connect(string address, int port)
+    {
+        var link = new EnetLink(null);
+        if (link._connection.CreateHost(1, Channels) != Error.Ok) return null;
+        var peer = link._connection.ConnectToHost(address, port, Channels);
+        if (peer is null)
+        {
+            link.Dispose();
+            return null;
+        }
+        return (link, link.Add(peer));
+    }
+
+    private Transport Add(ENetPacketPeer peer) => _peers[peer.GetInstanceId()] = new Transport(peer);
+
+    public void Poll()
+    {
+        while (!_disposed)
+        {
+            var happened = _connection.Service();
+            var type = (ENetConnection.EventType)happened[0].AsInt32();
+            if (type is ENetConnection.EventType.None or ENetConnection.EventType.Error) return;
+            var peer = happened[1].As<ENetPacketPeer>();
+            switch (type)
+            {
+                case ENetConnection.EventType.Connect when _accept is not null:
+                    _accept(Add(peer));
+                    break;
+                case ENetConnection.EventType.Disconnect:
+                    if (_peers.Remove(peer.GetInstanceId(), out var gone)) gone.Lost();
+                    break;
+                case ENetConnection.EventType.Receive:
+                    var data = peer.GetPacket();
+                    if (_peers.TryGetValue(peer.GetInstanceId(), out var from)) from.Inbox.Enqueue(data);
+                    break;
+            }
+        }
+    }
+
+    public void Flush()
+    {
+        if (!_disposed) _connection.Flush();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _connection.Flush();
+        foreach (var t in _peers.Values) t.Lost();
+        _peers.Clear();
+        _connection.Destroy();
+        _disposed = true;
+    }
+
+    private sealed class Transport(ENetPacketPeer peer) : ITransport
+    {
+        public readonly Queue<byte[]> Inbox = new();
+        private bool _closed;
+
+        public bool IsOpen => !_closed;
+
+        public bool Send(ReadOnlySpan<byte> data) =>
+            !_closed && peer.GetState() == ENetPacketPeer.PeerState.Connected &&
+            peer.Send(0, data.ToArray(), (int)ENetPacketPeer.FlagUnreliableFragment) == Error.Ok;
+
+        public bool TryReceive(out byte[] data) => Inbox.TryDequeue(out data!);
+
+        public void Lost() => _closed = true;
+
+        public void Close()
+        {
+            if (_closed) return;
+            _closed = true;
+            if (peer.GetState() == ENetPacketPeer.PeerState.Connected) peer.PeerDisconnectLater();
+            else peer.Reset();
+        }
+    }
+}

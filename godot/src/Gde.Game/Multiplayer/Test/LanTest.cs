@@ -1,0 +1,161 @@
+using System.Text.Json;
+using Gde.Core;
+using Gde.Net;
+using Gde.Vehicles;
+using Gde.World;
+using Godot;
+
+namespace Gde.Game.Multiplayer.Test;
+
+/// <summary>
+/// Two headless processes on this machine:
+/// <c>godot --headless --path src/Gde.Game res://Multiplayer/Test/LanTest.tscn -- --role=host|guest --dir=tmp --world=dir [--data=dir] [--by=address]</c>.
+/// The guest joins, drives, and takes over when the host leaves. Exit code 0 means passed.
+/// </summary>
+public partial class LanTest : Node
+{
+    private GameSession _session = null!;
+    private LanGame _lan = null!;
+    private readonly List<IEvent> _events = [];
+    private Dictionary<string, string> _args = [];
+    private double _time, _phaseTime, _accumulator;
+    private int _phase;
+    private WorldPos _start;
+    private bool _hosting;
+
+    public override void _Ready()
+    {
+        Engine.MaxFps = 60;
+        _args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+        _hosting = _args["--role"] == "host";
+        var world = _args["--world"];
+        _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
+        _lan = new LanGame(_session, world, new PlayerId(1));
+        if (!_hosting) return;
+
+        var data = _args.GetValueOrDefault("--data") ?? Path.Combine(world, "../city");
+        var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
+        var (x, y) = new RoutePath(manifest.Route).At(0);
+        _session.Simulation.Join(new PlayerId(1), "");
+        _session.Simulation.Enqueue(new MoveCommand(new PlayerId(1), new WorldPos(x, y), 0));
+        Check(_lan.Host("Gastvrouw"), "host opens");
+        File.WriteAllText(Signal("code"), _lan.RoomCode);
+    }
+
+    private string Signal(string name) => Path.Combine(_args["--dir"], name);
+
+    public override void _Process(double delta)
+    {
+        _time += delta;
+        _phaseTime += delta;
+        _lan.Update(delta);
+        _accumulator = Math.Min(_accumulator + delta, 0.25);
+        while (_accumulator >= Simulation.TickSeconds)
+        {
+            _accumulator -= Simulation.TickSeconds;
+            Drive();
+            _lan.Tick();
+        }
+        if (_time > 60) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}");
+        else if (_hosting) Host();
+        else Guest();
+    }
+
+    private void Next(string what)
+    {
+        GD.Print($"{_args["--role"]}: {what}");
+        _phase++;
+        _phaseTime = 0;
+    }
+
+    private bool Check(bool ok, string what)
+    {
+        if (!ok) Fail(what);
+        return ok;
+    }
+
+    private void Fail(string what)
+    {
+        GD.PrintErr($"FAIL {_args["--role"]}: {what}");
+        Finish(1);
+    }
+
+    private void Finish(int code)
+    {
+        SetProcess(false);
+        _lan.Leave();
+        GetTree().Quit(code);
+    }
+
+    private void Host()
+    {
+        switch (_phase)
+        {
+            case 0 when _session.Simulation.Players.Count == 2:
+                Next("guest joined");
+                break;
+            case 1 when File.Exists(Signal("drove")):
+                Check(_session.Vehicles.VehicleOf(new PlayerId(2)) is not null, "host has the guest in a vehicle");
+                _lan.Leave();
+                Next("leaving, handing over");
+                break;
+            case 2 when !_lan.Online:
+                GD.Print("PASS host");
+                Finish(0);
+                break;
+        }
+    }
+
+    private void Drive()
+    {
+        if (_hosting || _lan.Guest is not { } guest || !guest.TryGetMe(out var me)) return;
+        var seated = guest.TryGetMyVehicle(out var mine);
+        _lan.Submit(new MoveCommand(_lan.Me, seated ? mine.Position : me.Position, me.Heading));
+        if (seated && _phase == 2) _lan.Submit(new DriveCommand(_lan.Me, Throttle: 1));
+    }
+
+    private void Guest()
+    {
+        if (_phase == 0)
+        {
+            if (!File.Exists(Signal("code")) || _phaseTime < 0.5) return;
+            var code = File.ReadAllText(Signal("code"));
+            Check(_args.GetValueOrDefault("--by") == "address" ? _lan.JoinAddress("127.0.0.1", code, "Gast") : _lan.Join(code, "Gast"), "join starts");
+            Next("joining");
+            return;
+        }
+        if (_phase == 3 && _lan.Role == LanRole.Hosting) Next("took over");
+        if (_phase >= 4)
+        {
+            if (_lan.Role != LanRole.Hosting || _phaseTime < 2) return;
+            GD.Print($"after takeover: tick {_session.Simulation.TickCount}, {_session.Traffic.Vehicles.Length} traffic");
+            var car = _session.Vehicles.VehicleOf(_lan.Me);
+            if (!Check(car is not null && _session.Traffic.Vehicles.Length > 0, "vehicle and traffic survive the takeover")) return;
+            Check(_session.Simulation.TickCount > 0 && _session.Simulation.Find(new PlayerId(1))!.Connected == false, "old host is gone");
+            GD.Print("PASS guest");
+            Finish(0);
+            return;
+        }
+        if (_lan.Guest is not { } guest) return;
+        _events.Clear();
+        _lan.DrainEvents(_events);
+        switch (_phase)
+        {
+            case 1 when guest.TryGetMe(out var me) && _phaseTime > 3:
+                _start = me.Position;
+                int traffic = guest.Count("traffic"), walkers = guest.Count("walkers"), vehicles = guest.Count("vehicles");
+                GD.Print($"guest sees {traffic} traffic, {walkers} walkers, {vehicles} vehicles");
+                if (!Check(traffic > 0 && walkers > 0 && vehicles > 0, "world replicated")) return;
+                Check(guest.TryGetStatus(out var status) && status.Money > 0 && status.Title.Length > 0, "status replicated");
+                if (!Check(guest.TryGetVehicleNear(me.Position.X + 2.5, me.Position.Y, out var near), "car for the newcomer")) return;
+                Check(_lan.NameOf(new PlayerId(1)) == "Gastvrouw", "names replicated");
+                _lan.Submit(new EnterVehicle(_lan.Me, near.Id));
+                Next("entering");
+                break;
+            case 2 when guest.TryGetMyVehicle(out var mine) && mine.Position.DistanceTo(_start) > 8:
+                File.WriteAllText(Signal("drove"), "");
+                Next($"drove {mine.Position.DistanceTo(_start):0} m");
+                break;
+        }
+    }
+}
