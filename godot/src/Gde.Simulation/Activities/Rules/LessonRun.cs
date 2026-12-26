@@ -2,40 +2,40 @@ using System.Text.Json;
 
 namespace Gde.Activities;
 
-public sealed record TrackPoint(double X, double Y, double Z = 0, double Nx = 0, double Ny = 0, double R = 0, double Heading = 0, double Speed = 0, bool Grond = false);
+public sealed record TrackPoint(double X, double Y, double Z = 0, double Nx = 0, double Ny = 0, double R = 0, double Heading = 0, double Speed = 0, bool Grounded = false);
 public sealed record TrackStrip(double X, double Y, double Heading, double Length, double Width);
 public sealed record TrackBand(double Lo, double Hi);
-public sealed record TrackCorridor(TrackPoint A, double Hoek, double Lengte, double Breed, TrackPoint? B = null);
-public sealed record TrackMill(string Naam, double X, double Y, int Kant);
-public sealed record MillRules(double Dmin, double Dmax, double Hoog);
-public sealed record TrackField(double X, double Y, double Heading, double Lengte, double Breed);
-public sealed record TrackGate(double X, double Y, double Nx, double Ny, double Breedte, double Hi, double Lo);
-public sealed record TrackBearing(double Hoek);
+public sealed record TrackCorridor(TrackPoint A, double Angle, double Length, double Width, TrackPoint? B = null);
+public sealed record TrackMill(string Name, double X, double Y, int Side);
+public sealed record MillRules(double Dmin, double Dmax, double Ceiling);
+public sealed record TrackField(double X, double Y, double Heading, double Length, double Width);
+public sealed record TrackGate(double X, double Y, double Nx, double Ny, double Width, double Hi, double Lo);
+public sealed record TrackBearing(double Angle);
 
 /// <summary>A lesson's course; the field names are those of game/js/vliegschoolrules.js.</summary>
 public sealed record LessonTrack
 {
-    public required string Soort { get; init; }
-    public double Tijd { get; init; }
+    public required string Kind { get; init; }
+    public double Seconds { get; init; }
     public required TrackPoint Start { get; init; }
-    public TrackPoint[] Ringen { get; init; } = [];
-    public double Voorbij { get; init; }
-    public TrackPoint? Merk { get; init; }
-    public TrackStrip? Baan { get; init; }
+    public TrackPoint[] Rings { get; init; } = [];
+    public double Past { get; init; }
+    public TrackPoint? Mark { get; init; }
+    public TrackStrip? Strip { get; init; }
     public TrackBand? Band { get; init; }
     public TrackCorridor? Corridor { get; init; }
-    public double Veilig { get; init; }
-    public TrackMill[] Molens { get; init; } = [];
-    public MillRules? Regels { get; init; }
-    public TrackField? Veld { get; init; }
-    public TrackGate[] Poorten { get; init; } = [];
-    public double Marge { get; init; }
-    public TrackPoint? Cirkel { get; init; }
-    public double Nodig { get; init; }
-    public double Hoogte { get; init; }
-    public TrackBearing[] Koersen { get; init; } = [];
-    public double Houd { get; init; }
-    public double PerKoers { get; init; }
+    public double Safe { get; init; }
+    public TrackMill[] Mills { get; init; } = [];
+    public MillRules? Limits { get; init; }
+    public TrackField? Field { get; init; }
+    public TrackGate[] Gates { get; init; } = [];
+    public double Margin { get; init; }
+    public TrackPoint? Circle { get; init; }
+    public double Needed { get; init; }
+    public double Target { get; init; }
+    public TrackBearing[] Bearings { get; init; } = [];
+    public double Hold { get; init; }
+    public double PerBearing { get; init; }
 }
 
 public sealed record Lesson(string Id, bool Helicopter, double[] Thresholds, LessonTrack Track);
@@ -90,9 +90,9 @@ public sealed class LessonRun : ActivityRun
         if (c.Crashed) { Fail("crashed"); return; }
         Step(c, dt);
         _last = c;
-        if (Done || _time < Track.Tijd) return;
+        if (Done || _time < Track.Seconds) return;
         // out of time: some lessons count what was done
-        if (Track.Soort is "ringen" or "water" or "slalom" or "opening" or "koers") Judge();
+        if (Track.Kind is "ringen" or "water" or "slalom" or "opening" or "koers") Judge();
         else Fail("time");
     }
 
@@ -135,19 +135,19 @@ public sealed class LessonRun : ActivityRun
     private void Step(AircraftState c, double dt)
     {
         var track = Track;
-        switch (track.Soort)
+        switch (track.Kind)
         {
             case "ringen":
             {
-                if (Next >= track.Ringen.Length) { Judge(); return; }
-                var g = track.Ringen[Next];
+                if (Next >= track.Rings.Length) { Judge(); return; }
+                var g = track.Rings[Next];
                 if (Crossed(c, g.X, g.Y, g.Nx, g.Ny, g.Z, out var across, out var dz, out _, out var direction))
                 {
                     var d = Math.Sqrt(across * across + dz * dz);
                     if (direction > 0 && d <= g.R * 4) Count(d <= g.R);
                 }
-                else if ((c.X - g.X) * g.Nx + (c.Y - g.Y) * g.Ny > track.Voorbij) Count(false);
-                if (Next >= track.Ringen.Length) Judge();
+                else if ((c.X - g.X) * g.Nx + (c.Y - g.Y) * g.Ny > track.Past) Count(false);
+                if (Next >= track.Rings.Length) Judge();
                 break;
             }
             case "landen":
@@ -158,13 +158,13 @@ public sealed class LessonRun : ActivityRun
                     _touched = true;
                     _hard = c.HardTouchdown;
                     _onRunway = c.OnRunway;
-                    _distance = Far(c.X, c.Y, track.Merk!.X, track.Merk.Y);
-                    if (track.Veld is { } v)
+                    _distance = Far(c.X, c.Y, track.Mark!.X, track.Mark.Y);
+                    if (track.Field is { } v)
                     {
                         var (ca, sa) = (Math.Cos(v.Heading), Math.Sin(v.Heading));
                         var u = (c.X - v.X) * ca + (c.Y - v.Y) * sa;
                         var w = -(c.X - v.X) * sa + (c.Y - v.Y) * ca;
-                        _inField = Math.Abs(u) <= v.Lengte / 2 + 15 && Math.Abs(w) <= v.Breed / 2 + 8;
+                        _inField = Math.Abs(u) <= v.Length / 2 + 15 && Math.Abs(w) <= v.Width / 2 + 8;
                     }
                 }
                 if (_touched && (_after += dt) > 2) Judge();
@@ -173,38 +173,38 @@ public sealed class LessonRun : ActivityRun
             case "water":
             {
                 var a = track.Corridor!;
-                var (ux, uy) = (Math.Cos(a.Hoek), Math.Sin(a.Hoek));
+                var (ux, uy) = (Math.Cos(a.Angle), Math.Sin(a.Angle));
                 var along = (c.X - a.A.X) * ux + (c.Y - a.A.Y) * uy;
                 var across = -(c.X - a.A.X) * uy + (c.Y - a.A.Y) * ux;
-                if (double.IsNaN(_from) && along >= 0 && along <= a.Lengte && Math.Abs(across) <= a.Breed) _from = along;
+                if (double.IsNaN(_from) && along >= 0 && along <= a.Length && Math.Abs(across) <= a.Width) _from = along;
                 if (double.IsNaN(_from)) return;
-                var step = Math.Max(0, Math.Min(along, a.Lengte) - _from);
+                var step = Math.Max(0, Math.Min(along, a.Length) - _from);
                 if (step > 0 && c.Agl >= track.Band!.Lo && c.Agl <= track.Band.Hi) _within += step;
-                _from = Math.Max(_from, Math.Min(along, a.Lengte));
-                if (c.Agl < track.Veilig) Fail("water");
-                else if (Math.Abs(across) > a.Breed + 40) Fail("course");
-                else if (along >= a.Lengte) Judge();
+                _from = Math.Max(_from, Math.Min(along, a.Length));
+                if (c.Agl < track.Safe) Fail("water");
+                else if (Math.Abs(across) > a.Width + 40) Fail("course");
+                else if (along >= a.Length) Judge();
                 break;
             }
             case "koers":
             {
                 var a = track.Corridor!;
-                var (ux, uy) = (Math.Cos(a.Hoek), Math.Sin(a.Hoek));
+                var (ux, uy) = (Math.Cos(a.Angle), Math.Sin(a.Angle));
                 var along = (c.X - a.A.X) * ux + (c.Y - a.A.Y) * uy;
                 var across = -(c.X - a.A.X) * uy + (c.Y - a.A.Y) * ux;
                 if (double.IsNaN(_from)) _from = Math.Max(0, along);
-                var step = Math.Max(0, Math.Min(along, a.Lengte) - _from);
+                var step = Math.Max(0, Math.Min(along, a.Length) - _from);
                 _covered += step;
-                if (Math.Abs(across) <= a.Breed && (track.Band is not { } band || (c.Agl >= band.Lo && c.Agl <= band.Hi))) _within += step;
-                _from = Math.Max(_from, Math.Min(along, a.Lengte));
-                if (Math.Abs(across) > a.Breed + 120) Fail("course");
-                else if (along >= a.Lengte) Judge();
+                if (Math.Abs(across) <= a.Width && (track.Band is not { } band || (c.Agl >= band.Lo && c.Agl <= band.Hi))) _within += step;
+                _from = Math.Max(_from, Math.Min(along, a.Length));
+                if (Math.Abs(across) > a.Width + 120) Fail("course");
+                else if (along >= a.Length) Judge();
                 break;
             }
             case "slalom":
             {
-                if (Next >= track.Molens.Length) { Judge(); return; }
-                var mill = track.Molens[Next];
+                if (Next >= track.Mills.Length) { Judge(); return; }
+                var mill = track.Mills[Next];
                 var d = Far(c.X, c.Y, mill.X, mill.Y);
                 if (d < _closest)
                 {
@@ -213,36 +213,36 @@ public sealed class LessonRun : ActivityRun
                     _heightAt = c.Agl;
                 }
                 if (d > _closest + (Lesson.Helicopter ? 30 : 45) && _closest < 900)
-                    Count(_side == mill.Kant && _closest >= track.Regels!.Dmin && _closest <= track.Regels.Dmax && _heightAt <= track.Regels.Hoog);
-                if (Next >= track.Molens.Length) Judge();
+                    Count(_side == mill.Side && _closest >= track.Limits!.Dmin && _closest <= track.Limits.Dmax && _heightAt <= track.Limits.Ceiling);
+                if (Next >= track.Mills.Length) Judge();
                 break;
             }
             case "opening":
             {
-                if (Next >= track.Poorten.Length) { Judge(); return; }
-                var g = track.Poorten[Next];
+                if (Next >= track.Gates.Length) { Judge(); return; }
+                var g = track.Gates[Next];
                 var d = Far(c.X, c.Y, g.X, g.Y);
                 _closest = Math.Min(_closest, d);
                 if (Crossed(c, g.X, g.Y, g.Nx, g.Ny, 0, out var across, out _, out var agl, out _))
                 {
                     if (Math.Abs(across) <= 200)
-                        Count(Math.Abs(across) <= g.Breedte / 2 - track.Marge && agl <= g.Hi && agl >= g.Lo);
+                        Count(Math.Abs(across) <= g.Width / 2 - track.Margin && agl <= g.Hi && agl >= g.Lo);
                 }
                 else if (_closest < 320 && d > _closest + 90) Count(false);
-                if (Next >= track.Poorten.Length) Judge();
+                if (Next >= track.Gates.Length) Judge();
                 break;
             }
             case "hoveren":
             {
-                var ring = track.Cirkel!;
+                var ring = track.Circle!;
                 var still = Far(c.X, c.Y, ring.X, ring.Y) <= ring.R && c.Speed < 3.5 && c.Agl >= track.Band!.Lo && c.Agl <= track.Band.Hi && !c.OnGround;
                 _inside = still ? _inside + dt : Math.Max(0, _inside - dt * 1.5);
-                if (_inside >= track.Nodig) Judge();
+                if (_inside >= track.Needed) Judge();
                 break;
             }
             case "opstijgen":
             {
-                var s = track.Baan!;
+                var s = track.Strip!;
                 var across = Math.Abs(-(c.X - s.X) * Math.Sin(s.Heading) + (c.Y - s.Y) * Math.Cos(s.Heading));
                 if (c.OnGround && !_left)
                 {
@@ -253,21 +253,21 @@ public sealed class LessonRun : ActivityRun
                 _left = true;
                 _offside = Math.Max(_offside, Math.Min(across, 60) * 0.5);
                 if (c.OnGround) Fail("ground");
-                else if (c.Agl >= track.Hoogte) Judge();
+                else if (c.Agl >= track.Target) Judge();
                 break;
             }
             case "peiling":
             {
-                if (Next >= track.Koersen.Length) { Judge(); return; }
+                if (Next >= track.Bearings.Length) { Judge(); return; }
                 _bearingTime += dt;
-                var off = Math.Abs(Math.IEEERemainder(c.Heading - track.Koersen[Next].Hoek, Math.Tau));
-                _hold = off <= track.Marge ? _hold + dt : Math.Max(0, _hold - dt * 2);
-                if (_hold >= track.Houd || _bearingTime >= track.PerKoers)
+                var off = Math.Abs(Math.IEEERemainder(c.Heading - track.Bearings[Next].Angle, Math.Tau));
+                _hold = off <= track.Margin ? _hold + dt : Math.Max(0, _hold - dt * 2);
+                if (_hold >= track.Hold || _bearingTime >= track.PerBearing)
                 {
-                    Count(_hold >= track.Houd);
+                    Count(_hold >= track.Hold);
                     _hold = _bearingTime = 0;
                 }
-                if (Next >= track.Koersen.Length) Judge();
+                if (Next >= track.Bearings.Length) Judge();
                 break;
             }
         }
@@ -285,10 +285,10 @@ public sealed class LessonRun : ActivityRun
     {
         var factor = Difficulties.Target(_difficulty);
         var track = Track;
-        var limits = Array.ConvertAll(Lesson.Thresholds, v => track.Soort == "hoveren" ? v * factor : v >= 1 ? Math.Round(v / factor) : v / factor);
+        var limits = Array.ConvertAll(Lesson.Thresholds, v => track.Kind == "hoveren" ? v * factor : v >= 1 ? Math.Round(v / factor) : v / factor);
         var medal = 0;
         var points = 0.0;
-        switch (track.Soort)
+        switch (track.Kind)
         {
             case "ringen": medal = Tier(Good, limits); points = Good * 100; break;
             case "slalom": medal = Tier(Good, limits); points = Good * 250; break;
@@ -296,14 +296,14 @@ public sealed class LessonRun : ActivityRun
             case "peiling": medal = Tier(Good, limits); points = Good * 250; break;
             case "water":
             case "koers":
-                var share = track.Corridor!.Lengte > 0 ? _within / track.Corridor.Lengte : 0;
+                var share = track.Corridor!.Length > 0 ? _within / track.Corridor.Length : 0;
                 medal = Tier(share, limits);
                 points = Math.Round(share * 1000);
                 break;
             case "landen" when _touched:
             {
                 var heli = Lesson.Helicopter;
-                var ok = heli ? _distance <= track.Merk!.R * factor + 1.5 : _onRunway;
+                var ok = heli ? _distance <= track.Mark!.R * factor + 1.5 : _onRunway;
                 var (gold, silver) = heli ? (2.5 * factor, 5 * factor) : (25 * factor, 60 * factor);
                 if (ok) medal = 1;
                 if (ok && ((!_hard && _distance <= silver) || _distance <= gold)) medal = 2;
@@ -312,7 +312,7 @@ public sealed class LessonRun : ActivityRun
                 break;
             }
             case "nood" when _touched && _inField:
-                medal = _hard ? 1 : _distance <= track.Merk!.R * factor ? 3 : 2;
+                medal = _hard ? 1 : _distance <= track.Mark!.R * factor ? 3 : 2;
                 points = Math.Round(600 + (_hard ? 0 : 200) + Math.Max(0, 200 - _distance));
                 break;
             case "hoveren":

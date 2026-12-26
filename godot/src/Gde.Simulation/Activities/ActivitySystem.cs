@@ -273,6 +273,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
 
             var money = contest && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
+            // work that belongs to today's event pays more
+            if (money > 0 && def.Trade is { } job) money = (long)Math.Round(money * EventTasks.PayFactor(job, _world.Day));
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
             if (def.Trade is { } trade && def.Xp > 0) context.Publish(new ActivityXp(p.Id, trade, def.Xp));
             context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));

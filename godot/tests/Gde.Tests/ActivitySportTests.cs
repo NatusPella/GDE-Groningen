@@ -127,6 +127,28 @@ public static class ActivitySportTests
     }
 
     [Test]
+    public static void CollectingYieldsRewardsAndEventsRaisePay()
+    {
+        var bed = new ActivityBed();
+        var rewards = new CollectionRewardSystem(CollectionRewardSystem.Load(Path.Combine(ActivityBed.Root(), "data-src", "activities")));
+        bed.Sim.Add(rewards);
+        bed.Move(One, 215.34, -0.6);
+        bed.Step(20);
+        Check.That(rewards.Has(One, "g-kamer"), "no reward for the little room");
+        Check.Equal("lange_jas.bordeaux", bed.Events.OfType<Gde.Wardrobe.PieceGranted>().Single().Piece);
+        for (var i = 0; i < 10; i++) bed.Sim.Publish(new Gde.Progress.UniqueFound(One, "eierballen", "e" + i));
+        bed.Step(3);
+        Check.That(rewards.Has(One, "e-10") && !rewards.Has(One, "e-20") && !rewards.Has(ActivityBed.Two, "e-10"), "counting wrong");
+        var copy = new CollectionRewardSystem(rewards.Rewards);
+        copy.Load(System.Text.Json.Nodes.JsonNode.Parse(rewards.Save().ToJsonString())!);
+        Check.That(copy.Has(One, "g-kamer"), "lost on load");
+
+        Check.Equal(1.15, EventTasks.PayFactor("kermis", 9));
+        Check.Equal(1.0, EventTasks.PayFactor("kermis", 1));
+        Check.Equal("activities.event.zomerkermis.kermis", EventTasks.For("kermis", 9).Single().Text.Id);
+    }
+
+    [Test]
     public static void SkateParkBanksAChain()
     {
         var bed = new ActivityBed();
