@@ -1,0 +1,14 @@
+{
+  "saving.load.recovered": "Je opgeslagen spel was beschadigd. We hebben de vorige goede versie hersteld.",
+  "saving.load.broken": "Kapot: kan niet geladen worden",
+  "saving.load.newer": "Gemaakt met een nieuwere versie van het spel",
+  "saving.write.newer": "Deze plek bevat een spel uit een nieuwere versie en blijft zoals hij is.",
+  "saving.write.failed": "Opslaan mislukt. Is de schijf vol?",
+  "saving.import.tooLarge": "Dit bestand is te groot voor een savegame.",
+  "saving.import.broken": "Dit bestand is kapot en kan niet gelezen worden.",
+  "saving.import.notASave": "Dit bestand is geen GDE-savegame.",
+  "saving.import.newer": "Deze savegame komt uit een nieuwere versie van het spel.",
+  "saving.import.warn.money": "Je geld kon niet worden gelezen. Het is zo goed mogelijk hersteld.",
+  "saving.import.warn.oldStory": "Het oude verhaal is vervangen door het nieuwe. Je spullen zijn bewaard; het verhaal begint opnieuw.",
+  "saving.import.warn.personal": "Een deel van je persoonlijke voortgang kon niet worden gelezen. Het is wel bewaard."
+}

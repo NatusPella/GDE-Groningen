@@ -1,0 +1,236 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Gde.Core;
+using Sim = Gde.Core.Simulation;
+
+namespace Gde.Saving;
+
+public sealed record LoadResult(ReadStatus Status, SaveDocument? Document)
+{
+    /// <summary>What to tell the player, if anything.</summary>
+    public TextKey? Message => Status switch
+    {
+        ReadStatus.Recovered => SavingTexts.Recovered,
+        ReadStatus.Broken => SavingTexts.Broken,
+        ReadStatus.Newer => SavingTexts.Newer,
+        _ => null,
+    };
+}
+
+public enum WriteStatus { Ok, SlotHoldsNewer, Failed }
+
+public sealed record SlotInfo(int Slot, ReadStatus Status, string Name, DateTimeOffset SavedAt);
+
+public sealed record SlotImport(ImportError Error, int Slot, ImportedGame? Game);
+
+/// <summary>
+/// Save slots in one directory: slot-n.json, its backup .bak, a set-aside broken file .broken and
+/// .v{n}.orig, the file as it was before its first migration.
+/// </summary>
+public sealed partial class SaveStore
+{
+    public const int NameLength = 40;
+
+    private readonly string _directory;
+    private readonly SaveFormat _format;
+    private readonly TimeProvider _clock;
+
+    public SaveStore(string directory, SaveFormat? format = null, TimeProvider? clock = null)
+    {
+        _directory = directory;
+        _format = format ?? SaveFormat.Current;
+        _clock = clock ?? TimeProvider.System;
+    }
+
+    public string PathOf(int slot) =>
+        slot >= 1 ? Path.Combine(_directory, $"slot-{slot}.json") : throw new ArgumentOutOfRangeException(nameof(slot));
+
+    private string BackupOf(int slot) => PathOf(slot) + ".bak";
+
+    public WriteStatus Write(int slot, Sim simulation, string name) => Write(slot, simulation.Save(), name);
+
+    public WriteStatus Write(int slot, JsonObject state, string name)
+    {
+        var path = PathOf(slot);
+        try
+        {
+            Directory.CreateDirectory(_directory);
+            var bytes = _format.Write(CleanName(name), _clock.GetUtcNow(), state);
+            if (_format.Read(bytes).Status != ReadStatus.Ok) return WriteStatus.Failed;
+
+            var (status, document, old) = Inspect(path);
+            // never destroy progress of a later build
+            if (status == ReadStatus.Newer || status != ReadStatus.Ok && Inspect(BackupOf(slot)).Status == ReadStatus.Newer)
+                return WriteStatus.SlotHoldsNewer;
+            if (status == ReadStatus.Ok)
+            {
+                var original = $"{path}.v{document!.FromVersion}.orig";
+                if (document.FromVersion < _format.Version && !File.Exists(original)) AtomicFile.Write(original, old);
+                AtomicFile.Write(BackupOf(slot), old);
+            }
+            // a broken file is kept aside and never replaces a good backup
+            else if (status == ReadStatus.Broken) File.Move(path, path + ".broken", overwrite: true);
+
+            AtomicFile.Write(path, bytes);
+            return WriteStatus.Ok;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return WriteStatus.Failed;
+        }
+    }
+
+    /// <summary>Reads a slot, falling back to the backup when the file itself is broken or gone.</summary>
+    public LoadResult Load(int slot)
+    {
+        var path = PathOf(slot);
+        var (status, document, _) = Inspect(path);
+        if (status is ReadStatus.Ok or ReadStatus.Newer) return new(status, document);
+
+        var (backupStatus, backup, bytes) = Inspect(BackupOf(slot));
+        if (backupStatus == ReadStatus.Newer) return new(ReadStatus.Newer, null);
+        if (backupStatus != ReadStatus.Ok)
+            return new(status == ReadStatus.Empty && backupStatus == ReadStatus.Empty ? ReadStatus.Empty : ReadStatus.Broken, null);
+        try
+        {
+            if (status == ReadStatus.Broken) File.Move(path, path + ".broken", overwrite: true);
+            AtomicFile.Write(path, bytes);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // the repair can wait; the recovered save is usable as it is
+        }
+        return new(ReadStatus.Recovered, backup);
+    }
+
+    /// <summary>
+    /// Simulation.Load that leaves the game as it was when the state cannot be loaded.
+    /// Loaded players are disconnected until they join again.
+    /// </summary>
+    public static bool TryApply(Sim simulation, SaveDocument document)
+    {
+        var before = simulation.Save();
+        var connected = simulation.Players.Where(p => p.Connected).Select(p => p.Id).ToList();
+        try
+        {
+            simulation.Load(document.State);
+            return true;
+        }
+        catch (Exception)
+        {
+            simulation.Load(before);
+            foreach (var id in connected) simulation.Find(id)!.Connected = true;
+            return false;
+        }
+    }
+
+    public IReadOnlyList<SlotInfo> List()
+    {
+        var slots = new List<SlotInfo>();
+        foreach (var slot in Ids())
+        {
+            var (status, document, _) = Inspect(PathOf(slot));
+            if (status is ReadStatus.Empty or ReadStatus.Broken)
+            {
+                var backup = Inspect(BackupOf(slot));
+                if (backup.Status == ReadStatus.Ok) (status, document) = (ReadStatus.Recovered, backup.Document);
+                else if (backup.Status == ReadStatus.Newer) status = ReadStatus.Newer;
+                else status = ReadStatus.Broken;
+            }
+            slots.Add(new(slot, status, document?.Name ?? "", document?.SavedAt ?? default));
+        }
+        return slots;
+    }
+
+    /// <summary>The slot that was saved last and can be loaded, or null.</summary>
+    public int? Latest() => List()
+        .Where(s => s.Status is ReadStatus.Ok or ReadStatus.Recovered)
+        .OrderByDescending(s => s.SavedAt)
+        .Select(s => (int?)s.Slot)
+        .FirstOrDefault();
+
+    public int FreeSlot()
+    {
+        var taken = Ids().ToHashSet();
+        var slot = 1;
+        while (taken.Contains(slot)) slot++;
+        return slot;
+    }
+
+    public bool Rename(int slot, string name) =>
+        Load(slot) is { Document: { } document } && Write(slot, document.State, name) == WriteStatus.Ok;
+
+    /// <summary>Copies to a free slot; null when there is nothing to copy. The original is not changed.</summary>
+    public int? Copy(int slot, string name)
+    {
+        if (Load(slot).Document is not { } document) return null;
+        var target = FreeSlot();
+        return Write(target, document.State, name) == WriteStatus.Ok ? target : null;
+    }
+
+    public void Delete(int slot)
+    {
+        PathOf(slot);
+        if (!Directory.Exists(_directory)) return;
+        foreach (var file in Directory.EnumerateFiles(_directory, $"slot-{slot}.json*")) File.Delete(file);
+    }
+
+    /// <summary>Puts an exported game of the JavaScript game in a free slot, never over an existing one.</summary>
+    public SlotImport ImportAsNewSlot(string text, string playerName)
+    {
+        var (error, game) = JsImporter.Parse(text);
+        if (game is null) return new(error, 0, null);
+        var simulation = new Sim();
+        var imported = new ImportedGames();
+        simulation.Add(imported);
+        var player = new PlayerId(1);
+        simulation.Join(player, playerName);
+        simulation.Enqueue(new ImportGameCommand(player, text));
+        simulation.Step();
+        var slot = FreeSlot();
+        // an empty name is for the menu to fill in: player text does not live in code
+        return Write(slot, simulation, game.Name) == WriteStatus.Ok
+            ? new(ImportError.None, slot, game)
+            : new(ImportError.WriteFailed, 0, game);
+    }
+
+    public static string CleanName(string name)
+    {
+        var clean = Spaces().Replace(Unwanted().Replace(name, " "), " ").Trim();
+        return clean.Length > NameLength ? clean[..NameLength].TrimEnd() : clean;
+    }
+
+    private IEnumerable<int> Ids() => !Directory.Exists(_directory)
+        ? []
+        : Directory.EnumerateFiles(_directory, "slot-*.json*")
+            .Select(f => SlotFile().Match(Path.GetFileName(f)))
+            .Where(m => m.Success && int.TryParse(m.Groups[1].ValueSpan, out var n) && n >= 1)
+            .Select(m => int.Parse(m.Groups[1].ValueSpan))
+            .Distinct()
+            .Order()
+            .ToList();
+
+    private (ReadStatus Status, SaveDocument? Document, byte[] Bytes) Inspect(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return (ReadStatus.Empty, null, []);
+            var bytes = File.ReadAllBytes(path);
+            var (status, document) = _format.Read(bytes);
+            return (status, document, bytes);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return (ReadStatus.Broken, null, []);
+        }
+    }
+
+    [GeneratedRegex(@"^slot-(\d+)\.json(\.bak)?$")]
+    private static partial Regex SlotFile();
+
+    [GeneratedRegex(@"[\u0000-\u001f\u007f<>]")]
+    private static partial Regex Unwanted();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Spaces();
+}
