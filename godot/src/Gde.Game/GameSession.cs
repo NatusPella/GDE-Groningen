@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Environment;
+using Gde.Game.Craft;
 using Gde.Game.Phone;
 using Gde.Pedestrians;
 using Gde.Economy;
@@ -58,7 +59,10 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         World.Use(start.Walls);
         Economy = EconomyModule.AddTo(Simulation, EconomyCatalog.Load(Path.Combine(dataDirectory, "economy")));
         VehicleCatalog = VehicleCatalog.Parse(File.ReadAllText(Path.Combine(dataDirectory, "vehicles", "vehicles.json")));
-        Vehicles = new VehicleSystem(VehicleCatalog, World, Economy.Wallet);
+        CraftData = CraftData.Load(dataDirectory);
+        // the runways over the ground, or no aircraft can land
+        var airfield = new AirfieldWorld(World, CraftData.Strips);
+        Vehicles = new VehicleSystem(VehicleCatalog, airfield, Economy.Wallet);
         Traffic = new TrafficSystem(start.Traffic);
         // the speed cameras stay where the city's roads put them, whatever is loaded
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
@@ -77,7 +81,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(_imported);
         Simulation.Add(Map);
         Simulation.Add(Phone);
-        AddModules(dataDirectory, graph);
+        AddModules(dataDirectory, graph, index);
+        Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));

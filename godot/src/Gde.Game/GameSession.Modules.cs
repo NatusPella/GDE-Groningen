@@ -3,7 +3,10 @@ using Gde.Activities;
 using Gde.Business;
 using Gde.Combat;
 using Gde.Core;
+using Gde.Economy;
 using Gde.Countryside;
+using Gde.Game.Craft;
+using Gde.Game.SideJobs;
 using Gde.Game.Activities;
 using Gde.Game.Combat;
 using Gde.Game.Interiors;
@@ -38,6 +41,8 @@ public sealed partial class GameSession
     public InteriorSurroundings InteriorSurroundings { get; private set; } = null!;
     public InteriorSystem Interiors { get; private set; } = null!;
     public SideJobSystem SideJobs { get; private set; } = null!;
+    public CraftData CraftData { get; private set; } = null!;
+    public CraftModule Craft { get; private set; } = null!;
     public BusinessModule Business { get; private set; } = null!;
     public WardrobeSystem Wardrobe { get; private set; } = null!;
     public ProgressSystem Progress { get; private set; } = null!;
@@ -55,7 +60,7 @@ public sealed partial class GameSession
     public BridgeSystem? Bridges { get; private set; }
     public LockSystem? Locks { get; private set; }
 
-    private void AddModules(string dataDirectory, NavGraph graph)
+    private void AddModules(string dataDirectory, NavGraph graph, WorldIndex index)
     {
         string Data(string name) => Path.Combine(dataDirectory, name);
         // slow and independent of the simulation: read on the side
@@ -77,18 +82,20 @@ public sealed partial class GameSession
         Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather));
         Simulation.Add(Activities);
 
-        var (interiorContent, index) = buildings.GetAwaiter().GetResult();
+        var (interiorContent, buildingIndex) = buildings.GetAwaiter().GetResult();
         InteriorContent = interiorContent;
-        InteriorSurroundings = new InteriorSurroundings(index, () => Clock.Hour, () => Clock.Day, player => Police.Status(player).Stars);
+        InteriorSurroundings = new InteriorSurroundings(buildingIndex, () => Clock.Hour, () => Clock.Day, player => Police.Status(player).Stars);
         Interiors = new InteriorSystem(interiorContent, Economy.Wallet, InteriorSurroundings);
         Simulation.Add(Interiors);
 
-        SideJobs = SideJobsModule.AddTo(Simulation, SideJobData.Load(Data("sidejobs")),
-            new GraphSideJobWorld(graph, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel),
-            Economy.Catalog.Rules.Jobs.PayMultiplier);
+        SideJobs = SideJobHost.AddTo(Simulation, Economy, Vehicles, dataDirectory,
+            new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel),
+            player => Story.MissionOf(player) is not null);
 
         PlaceCatalog = PlaceCatalog.Load(Data("places"));
         foreach (var (area, level) in PlaceCatalog.HouseAreas()) Economy.Property.AddArea(area, level);
+        // every field counts as beside a road and outside the named districts: the data has neither
+        foreach (var p in PlaceCatalog.Parcels) Economy.Property.AddParcel(new ParcelDef(p.Id, p.Kind, p.Ha, "weg", "overig", p.Soil));
         Places = new PlacesSystem(PlaceCatalog);
         Simulation.Add(Places);
 
