@@ -1,0 +1,56 @@
+using Gde.Core;
+
+namespace Gde.Pedestrians;
+
+public sealed partial class PedestrianSystem
+{
+    private readonly int[] _scene = [.. Enumerable.Repeat(-1, Vignettes.Spots.Length)];
+
+    private void ManageVignettes(SimContext context)
+    {
+        for (var spot = 0; spot < Vignettes.Spots.Length; spot++)
+        {
+            var (_, x, y) = Vignettes.Spots[spot];
+            NearestPlayer(x, y, out var d);
+            var present = false;
+            for (var i = 0; i < _high && !present; i++) present = _alive[i] && _vignette[i] == spot;
+            var wanted = d < (present ? Vignettes.RemoveRadius : Vignettes.ActivateRadius)
+                ? Vignettes.At(spot, _environment.Day, _environment.Hour, _environment.Wetness)
+                : -1;
+            if (present && wanted == _scene[spot]) continue;
+            if (present) RemoveScene(spot);
+            // a scene that was broken up by trouble stays away until the next one
+            else if (wanted >= 0 && wanted == _scene[spot] && d < Vignettes.RemoveRadius) continue;
+            // without room for the whole scene, try again at the next pass
+            _scene[spot] = wanted >= 0 && !SpawnScene(spot, x, y, Vignettes.Catalogue[wanted], context) ? -1 : wanted;
+        }
+    }
+
+    private void RemoveScene(int spot)
+    {
+        for (var i = 0; i < _high; i++)
+            if (_alive[i] && _vignette[i] == spot)
+                Remove(i);
+    }
+
+    private bool SpawnScene(int spot, double x, double y, Vignette scene, SimContext context)
+    {
+        var node = _net.NearestNode(x, y, 64);
+        if (node >= 0) (x, y) = (_net.X(node), _net.Y(node));
+        var figures = 0;
+        for (var i = 0; i < _high; i++)
+            if (_alive[i] && _vignette[i] >= 0)
+                figures++;
+        if (figures + scene.Roles.Length > Math.Min(Vignettes.MaxFigures, figures + _freeCount)) return false;
+        foreach (var role in scene.Roles)
+        {
+            var i = Allocate();
+            if (i < 0) return false;
+            Dress(i, role.Child ? AgeGroup.Child : AgeGroup.Adult, Role.Vignette, context);
+            (_x[i], _y[i], _heading[i]) = (x + role.X, y + role.Y, role.Heading);
+            (_vignette[i], _mood[i], _pose[i]) = (spot, Mood.Stand, role.Pose);
+            if (node >= 0) _edge[i] = _net.FirstEdge(node);
+        }
+        return true;
+    }
+}

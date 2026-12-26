@@ -1,0 +1,134 @@
+using Gde.Core;
+
+namespace Gde.Pedestrians;
+
+public sealed record PedestrianConfig
+{
+    /// <summary>Hard ceiling on walkers, vignettes included.</summary>
+    public int Capacity { get; init; } = 300;
+    /// <summary>Walkers around one group of players on a dry day in a busy street.</summary>
+    public int BaseCrowd { get; init; } = 36;
+    /// <summary>Street crowd setting (worldDensity).</summary>
+    public double Density { get; init; } = 1;
+    /// <summary>All groups of players together get at most this many times what one player gets.</summary>
+    public double TotalShare { get; init; } = 1.5;
+    public bool Vignettes { get; init; } = true;
+}
+
+/// <summary>
+/// The people on the street. They belong to the world, not to a player: they live around every connected
+/// player, and every player counts the same. Walkers are not saved; the street fills up again after a load.
+/// State is kept in arrays by slot, and a tick does not allocate.
+/// </summary>
+public sealed partial class PedestrianSystem : ISystem
+{
+    private const int MaxPath = 48;
+    private const int MaxPlayers = 32;
+    private const int PlansPerTick = 4;
+
+    private readonly WalkNetwork _net;
+    private readonly IPedestrianEnvironment _environment;
+    private readonly IPedestrianObstacles? _obstacles;
+    private readonly PedestrianConfig _config;
+    private readonly int _capacity;
+
+    private readonly bool[] _alive;
+    private readonly long[] _id;
+    private readonly double[] _x, _y, _heading, _speed, _along, _pushX, _pushY, _threatX, _threatY, _anchorX, _anchorY;
+    private readonly float[] _pace, _side;
+    private readonly int[] _edge, _look, _pathAt, _pathLength, _goal, _leader, _line, _path, _vignette;
+    private readonly long[] _leaderId, _until, _lineUntil, _bumpAt, _greetAt, _stopAt, _expires;
+    private readonly Mood[] _mood;
+    private readonly Pose[] _pose;
+    private readonly Role[] _role;
+    private readonly AgeGroup[] _age;
+    private readonly int[] _free;
+    private int _freeCount, _high;
+    private long _nextId = 1;
+
+    public PedestrianSystem(WalkNetwork network, IPedestrianEnvironment environment, PedestrianConfig? config = null, IPedestrianObstacles? obstacles = null)
+    {
+        (_net, _environment, _obstacles, _config) = (network, environment, obstacles, config ?? new PedestrianConfig());
+        var n = _capacity = _config.Capacity;
+        _alive = new bool[n];
+        _id = new long[n];
+        (_x, _y, _heading, _speed, _along) = (new double[n], new double[n], new double[n], new double[n], new double[n]);
+        (_pushX, _pushY, _threatX, _threatY, _anchorX, _anchorY) = (new double[n], new double[n], new double[n], new double[n], new double[n], new double[n]);
+        (_pace, _side) = (new float[n], new float[n]);
+        (_edge, _look, _pathAt, _pathLength, _goal) = (new int[n], new int[n], new int[n], new int[n], new int[n]);
+        (_leader, _line, _path, _vignette) = (new int[n], new int[n], new int[n * MaxPath], new int[n]);
+        (_leaderId, _until, _lineUntil, _bumpAt, _greetAt, _stopAt, _expires) = (new long[n], new long[n], new long[n], new long[n], new long[n], new long[n], new long[n]);
+        (_mood, _pose, _role, _age) = (new Mood[n], new Pose[n], new Role[n], new AgeGroup[n]);
+        _free = new int[n];
+        for (var i = 0; i < n; i++) _free[i] = n - 1 - i;
+        _freeCount = n;
+    }
+
+    public string Key => "pedestrians";
+
+    public int Count => _capacity - _freeCount;
+
+    /// <summary>Writes the walkers into the buffer and returns how many.</summary>
+    public int CopyTo(Span<PedestrianView> views, long tick)
+    {
+        var n = 0;
+        for (var i = 0; i < _high && n < views.Length; i++)
+            if (_alive[i])
+                views[n++] = new PedestrianView(new EntityId(_id[i]), _x[i], _y[i], _heading[i], _speed[i], _mood[i], _pose[i],
+                    _role[i], _age[i], _look[i], _lineUntil[i] > tick ? PedestrianLines.Get(_line[i]) : null);
+        return n;
+    }
+
+    public void Tick(SimContext context)
+    {
+        ReadPlayers(context);
+        ReadObstacles();
+        ReadWeather(context);
+        if (context.Tick % PopulationInterval == 1 || _refill) ManagePopulation(context);
+        BuildHash(context.Tick);
+        _plansLeft = PlansPerTick;
+        for (var i = 0; i < _high; i++)
+            if (_alive[i])
+                Step(i, context);
+        Separate(context.Tick);
+    }
+
+    private int Allocate()
+    {
+        if (_freeCount == 0) return -1;
+        var i = _free[--_freeCount];
+        if (i >= _high) _high = i + 1;
+        _alive[i] = true;
+        _id[i] = _nextId++;
+        (_pushX[i], _pushY[i], _speed[i], _heading[i]) = (0, 0, 0, 0);
+        (_pathAt[i], _pathLength[i], _goal[i], _leader[i], _vignette[i], _edge[i]) = (0, 0, -1, -1, -1, -1);
+        (_until[i], _lineUntil[i], _bumpAt[i], _greetAt[i], _stopAt[i], _expires[i]) = (0, 0, 0, 0, 0, 0);
+        (_mood[i], _pose[i], _pace[i], _side[i]) = (Mood.Walk, Pose.None, 1, 1);
+        return i;
+    }
+
+    private void Remove(int i)
+    {
+        if (!_alive[i]) return;
+        _alive[i] = false;
+        _free[_freeCount++] = i;
+    }
+
+    private int Find(EntityId id)
+    {
+        for (var i = 0; i < _high; i++)
+            if (_alive[i] && _id[i] == id.Value)
+                return i;
+        return -1;
+    }
+
+    private void Say(int i, LineGroup group, SimContext context, double seconds = 2.6)
+    {
+        _line[i] = PedestrianLines.Pick(group, context.Random);
+        _lineUntil[i] = context.Tick + Ticks(seconds);
+    }
+
+    private static long Ticks(double seconds) => (long)Math.Round(seconds / Simulation.TickSeconds);
+
+    private static double Sq(double v) => v * v;
+}
