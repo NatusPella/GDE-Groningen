@@ -143,7 +143,8 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         for (var i = 0; i < players.Count; i++)
         {
             if (!players[i].Connected || !_estates.TryGetValue(players[i].Id, out var e)) continue;
-            if (++e.ConnectedTicks < EconomyMath.DayTicks) continue;
+            // with a clock the rent comes in when the night passes, without one after a day connected
+            if (context.Clock is not null || ++e.ConnectedTicks < EconomyMath.DayTicks) continue;
             e.ConnectedTicks = 0;
             wallet.Earn(players[i].Id, LeasePerDay(players[i].Id), Texts.Lease, context);
         }
@@ -153,6 +154,11 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
     {
         switch (happened)
         {
+            case NightPassed:
+                for (var i = 0; i < context.Players.Count; i++)
+                    if (context.Players[i] is { Connected: true } player && _estates.ContainsKey(player.Id))
+                        wallet.Earn(player.Id, LeasePerDay(player.Id), Texts.Lease, context);
+                break;
             case AreaProgressed p when double.IsFinite(p.Fraction):
                 var progress = Get(p.Player).Progress;
                 progress[p.Area] = Math.Clamp(Math.Max(progress.GetValueOrDefault(p.Area), p.Fraction), 0, 1);

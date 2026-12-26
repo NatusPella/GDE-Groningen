@@ -95,6 +95,15 @@ public sealed class EmergencySystem : ISystem
         return n;
     }
 
+    public void Reset()
+    {
+        for (var i = 0; i < _units.Length; i++)
+            if (_units[i].Home != default)
+                _units[i] = new Unit { Kind = _units[i].Kind, State = UnitState.Waiting, Home = _units[i].Home, Position = _units[i].Home };
+        _sirens.Clear();
+        BuildViews();
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         if (command is not ToggleSirenCommand c || !_surroundings.SirenVehicle(c.Player)) return;

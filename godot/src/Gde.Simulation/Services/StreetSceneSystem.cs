@@ -64,6 +64,14 @@ public sealed class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundin
         return [];
     }
 
+    public void Reset()
+    {
+        Array.Clear(_scenes);
+        _players.Clear();
+        (_nextId, _firstTick) = (1, -1);
+        BuildViews();
+    }
+
     public void Tick(SimContext context)
     {
         if (_firstTick < 0) _firstTick = context.Tick;

@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Gde.Activities;
 using Gde.Core;
 
 namespace Gde.Economy;
@@ -142,6 +143,7 @@ public sealed class CareerSystem(EconomyCatalog catalog, WalletSystem wallet) : 
                     Earn(s.Player, stat.Trade, basis, Texts.Premium, context, stat.Xp * s.Count, stat.Count * s.Count);
                 }
                 break;
+            case ActivityXp a: Add(a.Player, a.Trade, context, a.Xp); break;
             case DistanceTravelled { Metres: > 0 } d when _def.KmXp.TryGetValue(d.Trade, out var perKm):
                 AddDistance(d.Player, d.Trade, d.Metres / 1000, perKm, context);
                 break;

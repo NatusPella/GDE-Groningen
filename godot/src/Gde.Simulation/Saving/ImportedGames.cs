@@ -24,6 +24,8 @@ public sealed class ImportedGames : ISystem
 
     public void Tick(SimContext context) { }
 
+    public void Reset() => _games.Clear();
+
     public void Handle(ICommand command, SimContext context)
     {
         if (command is not ImportGameCommand import) return;

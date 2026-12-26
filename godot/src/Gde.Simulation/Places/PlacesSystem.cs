@@ -44,6 +44,8 @@ public sealed class PlacesSystem(PlaceCatalog catalog) : ISystem
         }
     }
 
+    public void Reset() => _current.Clear();
+
     public void On(IEvent happened, SimContext context)
     {
         if (happened is PlayerLeft left) _current.Remove(left.Player);

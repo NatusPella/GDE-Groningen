@@ -99,6 +99,14 @@ public sealed partial class PedestrianSystem : ISystem
 
     public int Count => _capacity - _freeCount;
 
+    public void Reset()
+    {
+        Array.Clear(_alive);
+        for (var i = 0; i < _capacity; i++) _free[i] = _capacity - 1 - i;
+        (_freeCount, _high, _nextId) = (_capacity, 0, 1);
+        (_players, _last, _refill, _freeSpawnUntil, _caller) = (0, 0, false, 0, -1);
+    }
+
     /// <summary>Writes the walkers into the buffer and returns how many.</summary>
     public int CopyTo(Span<PedestrianView> views, long tick)
     {

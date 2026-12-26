@@ -18,7 +18,7 @@ public static class SoakTests
         Console.WriteLine("  " + string.Join(", ", rig.Seen.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => $"{s.Key.Replace("Gde.", "")}={s.Value}")));
         foreach (var expected in new[]
                  {
-                     "Gde.Vehicles.VehicleEntered", "Gde.Police.WantedChanged", "Gde.Story.StepCompleted", "Gde.Core.MoneyChanged",
+                     "Gde.Vehicles.VehicleEntered", "Gde.Core.WantedChanged", "Gde.Story.StepCompleted", "Gde.Core.MoneyChanged",
                      "Gde.Environment.TimeSkipped", "Gde.Core.PlayerLeft",
                  })
             Check.That(rig.Seen.GetValueOrDefault(expected) > 0, $"the run never produced {expected}");

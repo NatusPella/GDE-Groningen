@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Environment;
 using Gde.Economy;
 using Gde.Police;
 using Gde.Vehicles;
@@ -280,11 +281,15 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
                 f.Armor = Math.Min(_rules.MaxArmor, f.Armor + a.Points);
                 break;
             }
-            case PlayerSlept s: (Get(s.Player).Hungry, Get(s.Player).Bonus) = (0, 0); break;
-            case Police.PlayerArrested a: Released(Get(a.Player)); break;
-            case Economy.PlayerArrested a: Released(Get(a.Player)); break;
+            case TimeSkipped { Kind: SkipKind.Sleep }:
+                for (var i = 0; i < context.Players.Count; i++)
+                {
+                    var sleeper = Get(context.Players[i].Id);
+                    (sleeper.Hungry, sleeper.Bonus) = (0, 0);
+                }
+                break;
+            case PlayerArrested a: Released(Get(a.Player)); break;
             case WantedChanged w: Get(w.Player).Stars = w.Stars; break;
-            case WantedLevelChanged w: Get(w.Player).Stars = w.Stars; break;
             case PlayerSwimming s: Get(s.Player).Exhausted = s.Exhausted; break;
             case VehicleEntered v:
             {

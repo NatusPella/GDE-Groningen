@@ -28,8 +28,6 @@ public sealed record ResidentChanged(long Building, ResidentState State) : IEven
 public sealed record LootTaken(PlayerId Player, long Building, int Index, TextKey Item, int Value, bool Clean) : IEvent;
 public sealed record LootSecured(PlayerId Player, int Pieces, long Amount) : IEvent;
 public sealed record LootLost(PlayerId Player, long Amount) : IEvent;
-/// <summary>The neighbourhood or the resident thinks less of this player. Delta is negative.</summary>
-public sealed record ReputationHit(PlayerId Player, int Delta) : IEvent;
 
 /// <summary>What the interiors need to know of the rest of the game. Called every tick: must not allocate.</summary>
 public interface IInteriorSurroundings

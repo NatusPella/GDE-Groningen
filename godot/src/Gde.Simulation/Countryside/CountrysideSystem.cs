@@ -90,6 +90,16 @@ public sealed partial class CountrysideSystem : ISystem
             if (p.MinX - radius < x && x < p.MaxX + radius && p.MinY - radius < y && y < p.MaxY + radius) into.Add(p);
     }
 
+    public void Reset()
+    {
+        for (var i = _animals.Count - 1; i >= 0; i--) Release(i);
+        _tiles.Clear();
+        _empty.Clear();
+        _players.Clear();
+        _keepers.Clear();
+        (_vehicleCount, _nextId) = (0, 1);
+    }
+
     public void Tick(SimContext context)
     {
         _day = _environment.Day;
