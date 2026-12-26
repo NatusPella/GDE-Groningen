@@ -145,5 +145,18 @@ ok(
   'and rise together',
 );
 
+// s27 in the game: while the barriers run the leaf is still down, a boat waits; and a car on the span drives off (it used to stop
+// before the far barrier, on the leaf, so the span never emptied and the bridge never opened)
+parts = mk();
+w.vehicles = [];
+MB.requestOpening(parts[0]);
+step(T.WARN_S + 1);
+ok(MB.deckShutFor(boat(-25, 0), 10, 0), 'a leaf that is still down stands in the way while the barriers run');
+const path = (x, y) => ({ s: x, lat: Math.abs(y) });
+const project = (p, x, y) => p(x, y);
+const car = (x) => ({ x, y: 0, halfLen: 2, speed: 5, model: { brake: 8 } });
+ok(MB.bridgeSpeedLimit(car(10), path, project) === Infinity, 'a car on the span is not stopped at the far barrier');
+ok(MB.bridgeSpeedLimit(car(-30), path, project) < Infinity, 'a car in front of the barrier still is');
+
 console.log(`${n - fails} of ${n} checks passed`);
 if (fails) process.exit(1);

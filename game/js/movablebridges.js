@@ -295,12 +295,12 @@ function roadHasIt(b, auto) {
   if (b.state === 'closing' || b.state === 'up') return true;
   return b.state === 'closed' && b.since < (auto ? AUTO.MIN_CLOSED_S : AUTO.HORN_CLOSED_S);
 }
-// Does the closed (or closing) leaf stand in the way at (x, y) for boat v? A boat that does not fit waits in front of it while the
-// road has the bridge, as in front of a quay (vehicle/boatwater.js): it does not sail into it.
+// Does the leaf that is still down stand in the way at (x, y) for boat v? A boat that does not fit waits in front of it, as in front of
+// a quay (vehicle/boatwater.js): also while the lights and barriers run and the span empties, or it sails into the deck.
 export function deckShutFor(v, x, y) {
   for (const b of bridges) {
     if (Math.abs(b.x - x) > b.len || Math.abs(b.y - y) > b.len) continue;
-    if ((roadHasIt(b, true) || (b.state === 'closed' && b.cool > 0)) && onSpan(b, x, y, 0.5) && boatNeedsOpening(v, b)) return true;
+    if (!b.r._open && onSpan(b, x, y, 0.5) && boatNeedsOpening(v, b)) return true;
   }
   return false;
 }
@@ -692,6 +692,8 @@ export function bridgeSpeedLimit(v, path, project) {
     if (!b.warn) continue;
     const dx = b.x - v.x, dy = b.y - v.y;
     if (dx * dx + dy * dy > (70 + b.len) ** 2) continue;
+    // already on the span: drive off. Stopping before the far barrier left it standing on the leaf, which then never rose
+    if (onSpan(b, v.x, v.y, v.halfLen || 2)) continue;
     const decel = v.model.brake * 0.45;
     for (const end of [0, 1]) {
       const ex = end ? b.bx + b.ux * BOOM_OUT : b.ax - b.ux * BOOM_OUT, ey = end ? b.by + b.uy * BOOM_OUT : b.ay - b.uy * BOOM_OUT;

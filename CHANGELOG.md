@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Drukke scheepvaart houdt een beweegbare brug niet meer minutenlang dicht voor het verkeer: na een opening krijgen auto's en voetgangers minstens een minuut de brug, een opening duurt korter en de delen van één brug gaan tegelijk open en dicht. Boten wachten ervoor; toeteren kan weer na 25 seconden. Samen spelen: de brugstand is van de wereld en voor iedereen gelijk, ook de toeter van een gast wordt onthouden.
+- Bij de Europaweg ging de brug soms niet open: auto's die al op het dek reden stopten voor de slagboom aan de overkant, en een wachtende boot voer intussen tegen het dek, waarna de weg lang dicht bleef. Verkeer op het dek rijdt nu door en boten wachten tot de brug omhoog is. Samen spelen: de brugstand is van de wereld en voor iedereen gelijk.
 - Bij de Europaweg (en andere beweegbare bruggen met een tweede rijbaan op hetzelfde dek) kon een schip onder de open brug die rijbaan "rammen", waarna een onzichtbare versperring de weg twee tot vier minuten afsloot. Schepen varen nu gewoon door een open brug. Samen spelen: de brug is van de wereld, iedereen ziet hetzelfde.
 
 ## [0.74.0] - 2026-12-26
