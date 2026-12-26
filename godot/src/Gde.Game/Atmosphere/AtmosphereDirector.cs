@@ -1,0 +1,259 @@
+using Gde.Environment;
+using Gde.World;
+using Godot;
+
+namespace Gde.Game.Atmosphere;
+
+/// <summary>
+/// Sky, sun and moon, fog, rain, lightning, street lighting and post processing, driven by the shared clock and weather.
+/// Local presentation only: in multiplayer everyone runs this on their own machine from the same clock and weather.
+/// Create it before anything loads a shader that includes atmosphere.gdshaderinc.
+/// </summary>
+public partial class AtmosphereDirector : Node3D
+{
+    private const double Latitude = 53.2 * Math.PI / 180;
+
+    private readonly LightMood _mood = new();
+    private readonly Storm _storm = new();
+    private Godot.Environment _environment = null!;
+    private ShaderMaterial _skyMaterial = null!, _vignette = null!;
+    private CanvasLayer _overlay = null!;
+    private DirectionalLight3D _light = null!;
+    private GpuParticles3D _rain = null!;
+    private ParticleProcessMaterial _rainProcess = null!;
+    private LampField _lamps = null!;
+    private Vector2 _cloudOffset;
+    private QualityLevel _level;
+
+    /// <summary>Lightning struck; the value is the delay in seconds before the thunder is heard.</summary>
+    public event Action<double>? Thunder;
+
+    public QualityName Quality { get; private set; }
+
+    private static bool _registered;
+
+    public AtmosphereDirector() : this(QualityName.Hoog) { }
+
+    public AtmosphereDirector(QualityName quality)
+    {
+        RegisterShaderGlobals();
+        Quality = quality;
+        _level = QualityLevel.Of(quality);
+    }
+
+    public static void RegisterShaderGlobals()
+    {
+        if (_registered) return;
+        _registered = true;
+        Add("gde_night", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
+        Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
+
+        static void Add(string name, RenderingServer.GlobalShaderParameterType type, Variant value)
+        {
+            if (!ProjectSettings.HasSetting("shader_globals/" + name)) RenderingServer.GlobalShaderParameterAdd(name, type, value);
+        }
+    }
+
+    private static Material? _prop;
+
+    /// <summary>For the meshes of Props: vertex colours with lamp glass that shines at night.</summary>
+    public static Material PropMaterial
+    {
+        get
+        {
+            RegisterShaderGlobals();
+            return _prop ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/prop.gdshader") };
+        }
+    }
+
+    /// <summary>Report the lamps of a loaded cell; other kinds are ignored. x and y: what the instances are relative to.</summary>
+    public void AddLamps(object key, double x, double y, InstanceKind kind, ReadOnlySpan<Instance> items) => _lamps.Add(key, x, y, kind, items);
+
+    public void RemoveLamps(object key) => _lamps.Remove(key);
+
+    public override void _Ready()
+    {
+        _skyMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/sky.gdshader") };
+        _environment = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.Sky,
+            Sky = new Sky { SkyMaterial = _skyMaterial, ProcessMode = Sky.ProcessModeEnum.Realtime, RadianceSize = Sky.RadianceSizeEnum.Size256 },
+            AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
+            TonemapMode = Godot.Environment.ToneMapper.Aces,
+            TonemapWhite = 6,
+            FogEnabled = true,
+            GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
+            AdjustmentEnabled = true,
+            SsrMaxSteps = 32,
+            SsaoRadius = 1.5f,
+            SsaoIntensity = 1.4f,
+        };
+        AddChild(new WorldEnvironment { Environment = _environment });
+        _light = new DirectionalLight3D { ShadowBias = 0.05f, ShadowNormalBias = 1.5f };
+        AddChild(_light);
+
+        _rainProcess = new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(22, 1, 22),
+            Direction = Vector3.Down, Spread = 2, InitialVelocityMin = 18, InitialVelocityMax = 22,
+        };
+        _rain = new GpuParticles3D
+        {
+            Lifetime = 0.8,
+            Emitting = false,
+            VisibilityAabb = new Aabb(new Vector3(-30, -30, -30), new Vector3(60, 60, 60)),
+            ProcessMaterial = _rainProcess,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            DrawPass1 = new BoxMesh
+            {
+                Size = new Vector3(0.012f, 0.55f, 0.012f),
+                Material = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.8f, 0.9f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            },
+        };
+        AddChild(_rain);
+
+        _lamps = new LampField();
+        AddChild(_lamps);
+
+        _vignette = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/vignette.gdshader") };
+        // below the HUD, above the world
+        _overlay = new CanvasLayer { Layer = -1 };
+        var cover = new ColorRect { Material = _vignette, MouseFilter = Control.MouseFilterEnum.Ignore };
+        cover.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _overlay.AddChild(cover);
+        AddChild(_overlay);
+
+        SetQuality(Quality);
+    }
+
+    public void SetQuality(QualityName quality)
+    {
+        Quality = quality;
+        var q = _level = QualityLevel.Of(quality);
+        if (!IsNodeReady()) return;
+        _light.ShadowEnabled = q.Shadows;
+        _light.DirectionalShadowMode = q.Splits;
+        _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
+        RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
+        _environment.GlowEnabled = q.Bloom;
+        _environment.SsaoEnabled = q.Ssao;
+        _rain.Amount = q.RainDrops;
+        _lamps.SetLightCount(q.LampLights);
+        _overlay.Visible = q.Vignette;
+        var viewport = GetViewport();
+        viewport.Msaa3D = q.Msaa;
+        viewport.ScreenSpaceAA = q.ScreenAa;
+        viewport.Scaling3DScale = q.Resolution;
+        RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
+    }
+
+    /// <summary>
+    /// Direction to the sun in scene space (x east, z south). Height as in Gde.Environment.Sun, bearing from the same
+    /// solar hour, so it rises in the north east and sets in the north west in summer.
+    /// </summary>
+    private static Vector3 Direction(double hourAngle, double declination, double elevationDegrees, double turn = 0)
+    {
+        var azimuth = Math.Atan2(Math.Sin(hourAngle), Math.Cos(hourAngle) * Math.Sin(Latitude) - Math.Tan(declination) * Math.Cos(Latitude)) + turn;
+        var elevation = elevationDegrees * Math.PI / 180;
+        return new Vector3((float)(-Math.Sin(azimuth) * Math.Cos(elevation)), (float)Math.Sin(elevation), (float)(Math.Cos(azimuth) * Math.Cos(elevation)));
+    }
+
+    /// <summary>Call every frame. originX and originY: the world position of the scene origin.</summary>
+    public void Update(ClockSystem clock, in WeatherSample weather, Camera3D camera, double originX, double originY, double delta)
+    {
+        var elevation = clock.SunElevation;
+        var night = (float)clock.Night;
+        var overcast = (float)weather.Overcast;
+        var rain = (float)weather.Rain;
+        var mist = (float)weather.Mist;
+        var mood = _mood;
+        mood.At(elevation);
+
+        var hourAngle = Sun.HourAngle(Sun.SolarHour(clock.Hour));
+        var declination = Calendar.SunDeclinationDegrees(clock.Day) * Math.PI / 180;
+        var sun = Direction(hourAngle, declination, elevation);
+        var moon = Direction(hourAngle, declination, Math.Clamp(-elevation * 1.4 + 8, 12, 48), Math.PI * 0.92);
+        // below -3 degrees the one shadow light is the moon; the sun's light stays just above the horizon until then
+        var shine = elevation < -3 ? moon : Direction(hourAngle, declination, Math.Max(elevation, 2.5));
+        _light.Basis = Basis.LookingAt(-shine, Vector3.Up);
+
+        var day = 1 - night;
+        var summerGlow = (float)weather.Summer.Glow;
+        var glow = Math.Min(1, mood.GlowStrength * (1 + 0.4f * summerGlow)) * (1 - 0.85f * Math.Max(overcast, rain));
+        var flash = 0f;
+        if (_storm.Step(delta, weather.Thunder ? rain : 0) is { } thunderDelay) Thunder?.Invoke(thunderDelay);
+        flash = _storm.Flash;
+
+        _light.LightColor = mood.Sun;
+        _light.LightEnergy = mood.SunEnergy * 0.42f * (1 - overcast * 0.65f);
+        _environment.AmbientLightColor = mood.AmbientGround.Lerp(mood.AmbientSky, 0.7f).Lerp(Colors.White, flash * 0.6f);
+        _environment.AmbientLightEnergy = mood.AmbientEnergy * 0.7f * (1 + overcast * 0.2f * day) + flash;
+        _environment.TonemapExposure = mood.Exposure;
+
+        var grey = Grey(mood.Fog);
+        var fog = mood.Fog.Lerp(grey, overcast * 0.6f) * Haze(weather.Region);
+        // high above the street you look over the mist
+        var high = Math.Clamp((camera.GlobalPosition.Y - 25) / 75, 0, 1);
+        _environment.FogLightColor = fog;
+        _environment.FogDensity = 0.00035f + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f;
+        _environment.FogSunScatter = glow * 0.25f;
+        _environment.FogSkyAffect = 0.05f + mist * 0.7f;
+
+        _environment.GlowIntensity = 0.3f + mood.Bloom;
+        _environment.GlowBloom = mood.Bloom * 0.15f;
+        _environment.GlowHdrThreshold = Math.Max(0.9f, mood.BloomThreshold * 0.6f);
+        _environment.AdjustmentSaturation = mood.Saturation * (1 - 0.12f * overcast);
+        _environment.AdjustmentContrast = mood.Contrast;
+        _environment.SsrEnabled = _level.Ssr && weather.Wet > 0.15;
+        _vignette.SetShaderParameter("strength", mood.Vignette);
+
+        var wind = new Vector2((float)Math.Cos(weather.WindAngle), (float)Math.Sin(weather.WindAngle)) * (float)weather.WindStrength;
+        _cloudOffset += wind * (float)delta * 0.025f;
+        _skyMaterial.SetShaderParameter("zenith", mood.Zenith.Lerp(Grey(mood.Zenith), overcast * 0.7f));
+        _skyMaterial.SetShaderParameter("horizon", mood.Horizon.Lerp(Grey(mood.Horizon), overcast * 0.6f));
+        _skyMaterial.SetShaderParameter("ground", fog);
+        _skyMaterial.SetShaderParameter("glow", mood.Glow);
+        _skyMaterial.SetShaderParameter("glow_strength", glow);
+        _skyMaterial.SetShaderParameter("sun_colour", mood.Sun);
+        _skyMaterial.SetShaderParameter("sun_direction", sun);
+        _skyMaterial.SetShaderParameter("moon_direction", moon);
+        _skyMaterial.SetShaderParameter("night", night);
+        _skyMaterial.SetShaderParameter("cover", overcast);
+        _skyMaterial.SetShaderParameter("clouds_on", _level.Clouds ? 1f : 0f);
+        _skyMaterial.SetShaderParameter("cloud_offset", _cloudOffset);
+        _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);
+        _skyMaterial.SetShaderParameter("flash", flash);
+
+        _rain.Emitting = rain > 0.05f;
+        _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
+        _rain.Position = camera.GlobalPosition + Vector3.Up * 8;
+        _rainProcess.Gravity = new Vector3(wind.X * 8, -9.8f, wind.Y * 8);
+
+        RenderingServer.GlobalShaderParameterSet("gde_night", night);
+        RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
+        RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
+        RenderingServer.GlobalShaderParameterSet("gde_origin", new Vector2((float)originX, (float)originY));
+
+        _lamps.Update(originX, originY, camera.GlobalPosition, night, delta);
+    }
+
+    private static Color Grey(Color c)
+    {
+        var g = c.R * 0.3f + c.G * 0.55f + c.B * 0.15f;
+        return new Color(g, g, g);
+    }
+
+    // the Hogeland hangs in salty haze, the Veenkoloniën in peat mist (game/js/weatherlook.js)
+    private static Color Haze(Region region) => region switch
+    {
+        Region.Noord => new Color(0.97f, 1, 1.05f),
+        Region.Oost => new Color(1.03f, 1, 0.94f),
+        Region.Zuid => new Color(1, 1.02f, 0.98f),
+        Region.West => new Color(1, 1.01f, 0.99f),
+        _ => Colors.White,
+    };
+}
