@@ -1,0 +1,127 @@
+using Godot;
+
+namespace Gde.Game.Services;
+
+/// <summary>
+/// Low-poly stalls, stages, barriers and vehicles with vertex colours, built once per id. Event props follow
+/// game/js/evenementen3d.js (long side along X); vehicles face +X.
+/// </summary>
+public static class ServiceMeshes
+{
+    private static readonly Dictionary<(string, uint), Mesh> Cache = [];
+    private static readonly StandardMaterial3D Material = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.8f };
+
+    private static readonly Color Wood = new("b08a5a"), Dark = new("2b2f36"), Metal = new("9aa3ab"), White = new("e8e6e0"),
+        Red = new("c0392b"), Yellow = new("e8b02a"), Green = new("2e7d4f"), Skin = new("d99e7a");
+
+    private sealed class Builder
+    {
+        private readonly List<Vector3> _positions = [], _normals = [];
+        private readonly List<Color> _colors = [];
+
+        private Builder Append(PrimitiveMesh part, Vector3 at, Color color)
+        {
+            var arrays = part.GetMeshArrays();
+            var positions = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            foreach (var i in arrays[(int)Mesh.ArrayType.Index].AsInt32Array())
+            {
+                _positions.Add(positions[i] + at);
+                _normals.Add(normals[i]);
+                _colors.Add(color);
+            }
+            return this;
+        }
+
+        public Builder Box(float x, float y, float z, float width, float height, float depth, Color color) =>
+            Append(new BoxMesh { Size = new Vector3(width, height, depth) }, new Vector3(x, y, z), color);
+
+        public Builder Cone(float x, float y, float z, float bottom, float top, float height, Color color) =>
+            Append(new CylinderMesh { TopRadius = top, BottomRadius = bottom, Height = height, RadialSegments = 10, Rings = 0 }, new Vector3(x, y, z), color);
+
+        public Mesh Build()
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = _positions.ToArray();
+            arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
+            arrays[(int)Mesh.ArrayType.Color] = _colors.ToArray();
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.SurfaceSetMaterial(0, Material);
+            return mesh;
+        }
+    }
+
+    public static Mesh Get(string id, Color accent = default)
+    {
+        var key = (id, accent.ToRgba32());
+        if (Cache.TryGetValue(key, out var mesh)) return mesh;
+        var b = new Builder();
+        switch (id)
+        {
+            case "kraam":
+                b.Box(0, 0.5f, 0, 3, 1, 1.6f, Wood).Box(0, 2.3f, 0, 3.4f, 0.15f, 2.2f, accent).Box(-1.5f, 1.1f, 0, 0.1f, 2.2f, 0.1f, Wood).Box(1.5f, 1.1f, 0, 0.1f, 2.2f, 0.1f, Wood);
+                break;
+            case "parasol": b.Cone(0, 2.4f, 0, 1.6f, 0, 0.6f, accent).Box(0, 1.2f, 0, 0.08f, 2.4f, 0.08f, White); break;
+            case "kist": b.Box(0, 0.35f, 0, 1, 0.7f, 1, Wood).Box(0, 0.75f, 0, 0.8f, 0.15f, 0.8f, Green); break;
+            case "dranghek":
+                b.Box(0, 1, 0, 3, 0.08f, 0.08f, Metal).Box(0, 0.4f, 0, 3, 0.08f, 0.08f, Metal);
+                for (var x = -1.4f; x <= 1.41f; x += 0.35f) b.Box(x, 0.6f, 0, 0.05f, 0.9f, 0.05f, Metal);
+                break;
+            case "vlaggetjes":
+                b.Box(0, 2, 0, 0.1f, 4, 0.1f, Metal);
+                for (var i = 0; i < 5; i++) b.Box(0.35f + i * 0.45f, 3.7f - i * 0.04f, 0, 0.3f, 0.4f, 0.04f, i % 2 == 0 ? accent : White);
+                break;
+            case "lampjes":
+                b.Box(0, 2, 0, 0.1f, 4, 0.1f, Metal);
+                for (var i = 0; i < 5; i++) b.Box(0.3f + i * 0.4f, 3.8f - i * 0.05f, 0, 0.14f, 0.14f, 0.14f, i % 2 == 0 ? Yellow : accent);
+                break;
+            case "podium":
+                b.Box(0, 0.6f, 0, 8, 1.2f, 5, new Color("6a5238")).Box(0, 4.2f, 0, 8.4f, 0.3f, 5.4f, accent).Box(-3.9f, 2.6f, -2.4f, 0.2f, 3.2f, 0.2f, Dark)
+                    .Box(3.9f, 2.6f, -2.4f, 0.2f, 3.2f, 0.2f, Dark).Box(-3.9f, 2.6f, 2.4f, 0.2f, 3.2f, 0.2f, Dark).Box(3.9f, 2.6f, 2.4f, 0.2f, 3.2f, 0.2f, Dark)
+                    .Box(-3, 1.7f, 1.8f, 0.8f, 1, 0.6f, Dark).Box(3, 1.7f, 1.8f, 0.8f, 1, 0.6f, Dark);
+                break;
+            case "stoel": b.Box(0, 0.25f, 0, 0.5f, 0.5f, 0.5f, Dark).Box(0, 0.75f, -0.22f, 0.5f, 0.55f, 0.07f, Dark); break;
+            case "draaimolen":
+                b.Cone(0, 0.2f, 0, 4, 4, 0.4f, accent).Cone(0, 5, 0, 4.4f, 0, 2, Yellow).Box(0, 2.2f, 0, 0.3f, 4, 0.3f, White);
+                for (var i = 0; i < 6; i++)
+                {
+                    var (x, z) = ((float)Math.Cos(i * Math.Tau / 6) * 3, (float)Math.Sin(i * Math.Tau / 6) * 3);
+                    b.Box(x, 2.6f, z, 0.08f, 3, 0.08f, White).Box(x, 1.3f, z, 1, 0.6f, 0.5f, i % 2 == 0 ? Red : White);
+                }
+                break;
+            case "wagen":
+                b.Box(0, 1.6f, 0, 8, 2.4f, 3, accent).Box(0, 3.5f, 0, 6, 1.4f, 2.6f, White);
+                for (var x = -3f; x <= 3; x += 2) b.Box(x, 0.4f, 1.4f, 0.8f, 0.8f, 0.4f, Dark).Box(x, 0.4f, -1.4f, 0.8f, 0.8f, 0.4f, Dark);
+                break;
+            case "finishboog": b.Box(-4.5f, 2.5f, 0, 0.4f, 5, 0.4f, White).Box(4.5f, 2.5f, 0, 0.4f, 5, 0.4f, White).Box(0, 5, 0, 9, 0.8f, 0.3f, Red); break;
+            case "kraampje":
+                b.Box(0, 0.8f, 0, 0.9f, 0.08f, 1.8f, Wood).Box(0.46f, 0.45f, 0, 0.04f, 0.7f, 1.8f, accent).Box(-0.35f, 0.4f, -0.8f, 0.08f, 0.8f, 0.08f, Wood)
+                    .Box(-0.35f, 0.4f, 0.8f, 0.08f, 0.8f, 0.08f, Wood).Box(0, 0.95f, -0.5f, 0.3f, 0.22f, 0.3f, Red).Box(0, 0.93f, 0.2f, 0.4f, 0.18f, 0.5f, Yellow);
+                break;
+            case "ijscokar":
+                b.Box(0, 0.75f, 0, 0.9f, 0.7f, 1.6f, White).Box(0, 0.35f, 0.5f, 0.96f, 0.6f, 0.12f, Dark).Box(0, 0.35f, -0.5f, 0.12f, 0.6f, 0.12f, Metal)
+                    .Box(-0.1f, 1.7f, 0, 0.06f, 1.3f, 0.06f, Metal).Cone(-0.1f, 2.45f, 0, 1.1f, 0, 0.45f, Red);
+                break;
+            case "gitaarkoffer": b.Box(0, 0.08f, 0, 1.1f, 0.16f, 0.45f, Dark).Box(0, 0.18f, 0, 0.9f, 0.04f, 0.32f, Red); break;
+            case "paaltje": b.Box(0, 0.45f, 0, 0.14f, 0.9f, 0.14f, Dark).Box(0, 0.8f, 0, 0.16f, 0.12f, 0.16f, Red); break;
+            case "hond":
+                b.Box(0, 0.45f, 0, 0.7f, 0.3f, 0.28f, Wood).Box(0.42f, 0.68f, 0, 0.26f, 0.24f, 0.22f, Wood).Box(-0.42f, 0.62f, 0, 0.22f, 0.07f, 0.07f, Wood)
+                    .Box(0.25f, 0.15f, 0, 0.08f, 0.32f, 0.24f, Dark).Box(-0.25f, 0.15f, 0, 0.08f, 0.32f, 0.24f, Dark);
+                break;
+            case "ambulance":
+            case "fire":
+                var fire = id == "fire";
+                var (body, length) = fire ? (Red, 7.5f) : (new Color("f2c81e"), 5.6f);
+                b.Box(-0.5f, 1.55f, 0, length - 1.6f, fire ? 2.0f : 1.7f, 2.1f, body).Box(length / 2 - 0.9f, 1.2f, 0, 1.6f, 1.3f, 2.1f, body)
+                    .Box(length / 2 - 0.55f, 1.65f, 0, 0.95f, 0.45f, 2.14f, Dark).Box(-0.5f, 1.3f, 0, length - 1.55f, 0.25f, 2.14f, fire ? White : new Color("1f4e9c"));
+                if (fire) b.Box(-0.8f, 2.7f, 0, 5, 0.15f, 1, Metal);
+                for (var x = -1; x <= 1; x += 2)
+                    b.Box(x * (length / 2 - 1.1f), 0.45f, 1, 0.85f, 0.85f, 0.35f, Dark).Box(x * (length / 2 - 1.1f), 0.45f, -1, 0.85f, 0.85f, 0.35f, Dark);
+                break;
+            default: b.Box(0, 0.5f, 0, 0.6f, 1, 0.6f, Skin); break;
+        }
+        return Cache[key] = b.Build();
+    }
+}
