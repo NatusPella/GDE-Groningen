@@ -35,6 +35,8 @@ Beoordeeld 19-12 (integratie 0.74, v077-b-workers): `story.js` kreeg een rolcont
 
 Beoordeeld 25-12 (integratie 0.72): `pausemenu.js` (Nu) en `todoui.js` kregen elk een rolcontrole om bij een gast te tonen van wie het verhaal is, en `story.js` om bij een gezamenlijke missie het overslaan goed te tellen. Geen van de drie geeft de host een extra recht: twee zijn alleen weergave, de derde volgt de bestaande gezamenlijke keuze. Baseline bijgewerkt.
 
+Beoordeeld 26-12 (#1431): `home.js` `lobbyDoorFirst` kreeg een rolcontrole (`coopRole === 'client'`). Dat is geen nieuw host-only-recht: een gast heeft de deurhandeling al niet (#1561), dus zijn E blijft bij het voertuig naast hem in plaats van niets te doen.
+
 ## Zo blijft het schoon
 
 - Nieuwe missie, bijbaan, minigame of functie: eerst de Samen-spelen-regel (AGENTS.md); is het "alleen host", dan is dat een bug, geen keuze.
@@ -58,7 +60,7 @@ Beoordeeld 25-12 (integratie 0.72): `pausemenu.js` (Nu) en `todoui.js` kregen el
 | regel | sturen | deels |
 | voertuig | trein | deels |
 
-Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (190 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 123 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (191 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 

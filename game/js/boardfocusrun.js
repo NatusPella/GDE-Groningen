@@ -4,12 +4,14 @@
 import { findEnterableVehicle, distToVehicleBody, lookAngles, facingOffBody, ENTER_REACH } from './vehicle.js';
 import { vehicleCanTakeFocus, vehicleWinsFocus } from './boardfocus.js';
 import { findRideableProp } from './rideprops.js';
+import { lobbyDoorFirst } from './home.js';
 
 export function tryVehicleFocus(world, player) {
   const input = world.input;
   if (!input || !(input.wasPressed('e') || input.wasPressed('f'))) return false;
   if (!player || player.inVehicle || player.water || player.swimming || player.crack || player.ragdoll || player.zit) return false;
   if (world.missionPrompt || world.pendingRespawn) return false;
+  if (lobbyDoorFirst(world)) return false; // #1431: bij de voordeur gaat de deur voor, ook vlak naast een voertuig
   const look = lookAngles(player, world);
   const v = findEnterableVehicle(player.x, player.y, player.sameLevel(world.vehicles), ENTER_REACH, look);
   if (!v || !vehicleCanTakeFocus(v)) return false;
