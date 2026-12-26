@@ -897,5 +897,8 @@ ok(L.decide({ ...b(), mission: { active: true, stage: 'hold' }, target: { x: 8, 
   ok(uit === goal && dicht.noPath === 1, 'FollowWalker: zonder pad blijft hij naar het doel kijken en telt geenPad');
 }
 
+ok(L.onFootUntilFor(120, { vehicle: true }) === 0, 'de marker wijst naar een voertuig: niet langer te voet houden (W1 Even pinnen)');
+ok(L.onFootUntilFor(120, { x: 1, y: 2 }) === 120 && L.onFootUntilFor(undefined, null) === 0, 'ander doel: de te-voet-tijd blijft');
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
