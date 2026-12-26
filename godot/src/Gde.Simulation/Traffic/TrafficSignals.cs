@@ -1,0 +1,133 @@
+namespace Gde.Traffic;
+
+/// <summary>
+/// Fixed-time signal controllers (game/js/trafficlights.js): every approach belongs to an axis of parallel or
+/// opposite streams, each axis gets its own green with amber and all-red after it, then the Groningen bike
+/// phase. The colour is a pure function of the game time, so it needs no state, saving or syncing.
+/// </summary>
+public sealed class TrafficSignals
+{
+    private const double ClusterRadius = 45, MainGreen = 7, CrossGreen = 5, BikeGreen = 5, Amber = 3, BikeAmber = 2,
+        AllRed = 1.5, MaxCycle = 48, MinGreen = 3, SameDot = 0.8, OppositeDot = -0.55;
+
+    public sealed class Controller
+    {
+        public double X, Y, Cycle, Offset;
+        internal readonly List<int> Approaches = [];
+        internal double[] Start = [], Green = [];
+        public int Axes => Start.Length;
+        internal double BikeStart;
+    }
+
+    private readonly List<Controller> _controllers = [];
+    private readonly int[] _controller, _axis;
+    private readonly TrafficNetwork _network;
+
+    public IReadOnlyList<Controller> Controllers => _controllers;
+
+    /// <summary>Controller of the stop line at the end of this edge, or -1.</summary>
+    public int ControllerOf(int edge) => _controller[edge];
+
+    public IReadOnlyList<int> Approaches(int controller) => _controllers[controller].Approaches;
+
+    internal TrafficSignals(TrafficNetwork network)
+    {
+        _network = network;
+        _controller = new int[network.EdgeCount];
+        _axis = new int[network.EdgeCount];
+        Array.Fill(_controller, -1);
+        for (var e = 0; e < network.EdgeCount; e++)
+        {
+            if (network.Rule[e] != ArmRule.Signal || !(network.CarEdge[e] || network.BikeEdge[e])) continue;
+            var node = network.Nodes[network.Edges[e].To];
+            var found = -1;
+            for (var c = 0; c < _controllers.Count && found < 0; c++)
+                if (Square(_controllers[c].X - node.X) + Square(_controllers[c].Y - node.Y) < ClusterRadius * ClusterRadius) found = c;
+            if (found < 0)
+            {
+                found = _controllers.Count;
+                _controllers.Add(new Controller { X = node.X, Y = node.Y });
+            }
+            _controller[e] = found;
+            _controllers[found].Approaches.Add(e);
+        }
+        foreach (var c in _controllers) Plan(c);
+    }
+
+    private static double Square(double v) => v * v;
+
+    private bool Compatible(int a, int b)
+    {
+        var dot = _network.DirX[a] * _network.DirX[b] + _network.DirY[a] * _network.DirY[b];
+        return dot > SameDot || dot < OppositeDot;
+    }
+
+    private void Plan(Controller controller)
+    {
+        var axes = new List<List<int>>();
+        foreach (var e in controller.Approaches.Where(e => _network.CarEdge[e]).OrderByDescending(e => _network.Rank[e]).ThenBy(e => e))
+        {
+            var axis = axes.FindIndex(a => a.TrueForAll(o => Compatible(e, o)));
+            if (axis < 0)
+            {
+                axis = axes.Count;
+                axes.Add([]);
+            }
+            axes[axis].Add(e);
+            _axis[e] = axis;
+        }
+        foreach (var e in controller.Approaches)
+            if (!_network.CarEdge[e]) _axis[e] = -1; // only reachable by bike: the bike phase
+
+        var green = new double[axes.Count];
+        for (var i = 0; i < green.Length; i++) green[i] = i == 0 ? MainGreen : CrossGreen;
+        var fixedTime = green.Length * (Amber + AllRed) + BikeAmber + AllRed;
+        var room = MaxCycle - fixedTime - BikeGreen;
+        var wanted = green.Sum();
+        if (wanted > room)
+            for (var i = 0; i < green.Length; i++) green[i] = Math.Max(MinGreen, Math.Round(green[i] * room / wanted * 2) / 2);
+        controller.Green = green;
+        controller.Start = new double[axes.Count];
+        double t = 0;
+        for (var i = 0; i < green.Length; i++)
+        {
+            controller.Start[i] = t;
+            t += green[i] + Amber + AllRed;
+        }
+        controller.BikeStart = t;
+        controller.Cycle = t + BikeGreen + BikeAmber + AllRed;
+        controller.Offset = PlaceHash(controller.X, controller.Y) * controller.Cycle;
+    }
+
+    private static double PlaceHash(double x, double y)
+    {
+        unchecked
+        {
+            var h = 2166136261u ^ (uint)(long)Math.Round(x * 2);
+            h = h * 16777619 ^ (uint)(long)Math.Round(y * 2);
+            h = (h ^ (h >> 15)) * 2246822507u;
+            h = (h ^ (h >> 13)) * 3266489909u;
+            return (h ^ (h >> 16)) / 4294967296.0;
+        }
+    }
+
+    /// <summary>Colour at the end of a signal edge. Bikes also get green in the bike phase.</summary>
+    public SignalColour Colour(int edge, double time, VehicleKind kind = VehicleKind.Car)
+    {
+        var index = _controller[edge];
+        if (index < 0) return SignalColour.Green;
+        var c = _controllers[index];
+        var t = (time + c.Offset) % c.Cycle;
+        var axis = _axis[edge];
+        if (kind == VehicleKind.Bike)
+        {
+            var bike = Phase(t - c.BikeStart, BikeGreen, BikeAmber);
+            if (bike != SignalColour.Red || axis < 0) return bike;
+        }
+        if (axis < 0) return SignalColour.Red;
+        return Phase(t - c.Start[axis], c.Green[axis], Amber);
+    }
+
+    private static SignalColour Phase(double t, double green, double amber) =>
+        t < 0 ? SignalColour.Red : t < green ? SignalColour.Green : t < green + amber ? SignalColour.Yellow : SignalColour.Red;
+}

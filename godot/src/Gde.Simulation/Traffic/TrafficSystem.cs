@@ -1,0 +1,244 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Traffic;
+
+public sealed record TrafficSettings
+{
+    /// <summary>Vehicles wanted around one player (game/js/main.js: 30 cars, 16 bikes).</summary>
+    public int CarsPerPlayer { get; init; } = 30;
+    public int BikesPerPlayer { get; init; } = 16;
+    /// <summary>Ceilings for the whole session, shared fairly between players.</summary>
+    public int MaxCars { get; init; } = 220;
+    public int MaxBikes { get; init; } = 120;
+    public double SpawnMin { get; init; } = 70;
+    public double SpawnMax { get; init; } = 170;
+    public double FirstSpawnMin { get; init; } = 12;
+    public double Despawn { get; init; } = 260;
+}
+
+/// <summary>
+/// The cars and bikes of the world, round every connected player. State lives in arrays indexed by slot;
+/// a tick allocates nothing. Vehicles are not saved: they are refilled round the players.
+/// </summary>
+public sealed partial class TrafficSystem : ISystem
+{
+    private const int RouteLength = 16;
+
+    private struct Vehicle
+    {
+        public long Id;
+        public bool Alive, Braking, AtLight;
+        public VehicleKind Kind;
+        public double S, Speed, Target, Cruise, Lateral;
+        public int RouteCount, Variant, Previous;
+        public float Wait, YieldWait, ObstacleWait;
+        public long PassId, IgnoreId;
+        public double PassUntil, IgnoreUntil, ClearedUntil;
+        public int ClearedController;
+    }
+
+    private readonly TrafficNetwork _network;
+    private readonly TrafficSettings _settings;
+    private readonly Vehicle[] _vehicles;
+    private readonly int[] _routes;
+    private readonly VehicleView[] _views;
+    private readonly bool[] _closed;
+    private readonly List<(double X, double Y, double Radius)> _closures = [];
+    private int _viewCount;
+    private long _nextId = 1;
+    private double _carDensity = 1, _bikeDensity = 1;
+
+    public TrafficSystem(TrafficNetwork network, TrafficSettings? settings = null)
+    {
+        _network = network;
+        _settings = settings ?? new TrafficSettings();
+        var capacity = _settings.MaxCars + _settings.MaxBikes;
+        _vehicles = new Vehicle[capacity];
+        _routes = new int[capacity * RouteLength];
+        _views = new VehicleView[capacity];
+        _closed = new bool[network.EdgeCount];
+        InitDriving(capacity);
+    }
+
+    public string Key => "traffic";
+
+    public TrafficNetwork Network => _network;
+
+    /// <summary>The vehicles after the last tick. Valid until the next one.</summary>
+    public ReadOnlySpan<VehicleView> Vehicles => _views.AsSpan(0, _viewCount);
+
+    /// <summary>The edge a vehicle drives on, or -1 when it is gone.</summary>
+    public int EdgeOf(long id)
+    {
+        for (var v = 0; v < _vehicles.Length; v++)
+            if (_vehicles[v].Alive && _vehicles[v].Id == id) return _routes[v * RouteLength];
+        return -1;
+    }
+
+    /// <summary>Puts one vehicle on the road (missions, tests). Returns its id, or 0 when there is no slot or no road.</summary>
+    public long Place(int edge, double s, VehicleKind kind, DeterministicRandom random)
+    {
+        if (!_network.Drivable(edge, kind) || _closed[edge]) return 0;
+        var slot = 0;
+        while (slot < _vehicles.Length && _vehicles[slot].Alive) slot++;
+        if (slot == _vehicles.Length) return 0;
+        var car = kind == VehicleKind.Car;
+        _vehicles[slot] = new Vehicle
+        {
+            Id = _nextId++,
+            Alive = true,
+            Kind = kind,
+            S = s,
+            Cruise = car ? 0.9 + random.NextDouble() * 0.2 : 3.6 + random.NextDouble() * 1.8,
+            Lateral = Offset(edge, kind),
+            RouteCount = 1,
+            Previous = -1,
+            ClearedController = -1,
+            Variant = (int)(random.Next() & 0x7fffffff),
+        };
+        _routes[slot * RouteLength] = edge;
+        ExtendRoute(slot, random);
+        _vehicles[slot].Speed = car ? Math.Min(4, _network.Edges[edge].SpeedKmh) : 2;
+        BuildViews();
+        return _vehicles[slot].Id;
+    }
+
+    public void Tick(SimContext context)
+    {
+        ManagePopulation(context);
+        Drive(context);
+        BuildViews();
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        switch (happened)
+        {
+            case RoadClosureChanged closure:
+                var at = (closure.Where.X, closure.Where.Y, closure.Radius);
+                _closures.Remove(at);
+                if (closure.Closed) _closures.Add(at);
+                ApplyClosures(context);
+                break;
+            case TrafficDensityChanged density:
+                (_carDensity, _bikeDensity) = (Math.Clamp(density.Cars, 0, 1), Math.Clamp(density.Bikes, 0, 1));
+                break;
+        }
+    }
+
+    public JsonNode? Save()
+    {
+        var closures = new JsonArray();
+        foreach (var (x, y, radius) in _closures) closures.Add(new JsonArray(x, y, radius));
+        return new JsonObject { ["next"] = _nextId, ["cars"] = _carDensity, ["bikes"] = _bikeDensity, ["closures"] = closures };
+    }
+
+    public void Load(JsonNode data)
+    {
+        _nextId = data["next"]!.GetValue<long>();
+        _carDensity = data["cars"]!.GetValue<double>();
+        _bikeDensity = data["bikes"]!.GetValue<double>();
+        _closures.Clear();
+        foreach (var c in data["closures"]!.AsArray())
+            _closures.Add((c![0]!.GetValue<double>(), c[1]!.GetValue<double>(), c[2]!.GetValue<double>()));
+        Array.Clear(_vehicles);
+        Array.Clear(_primed);
+        _viewCount = 0;
+        MarkClosed();
+    }
+
+    private void MarkClosed()
+    {
+        Array.Clear(_closed);
+        if (_closures.Count == 0) return;
+        for (var e = 0; e < _network.EdgeCount; e++)
+        {
+            var edge = _network.Edges[e];
+            var (a, b) = (_network.Nodes[edge.From], _network.Nodes[edge.To]);
+            var (x, y) = ((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+            foreach (var c in _closures)
+                if ((x - c.X) * (x - c.X) + (y - c.Y) * (y - c.Y) <= c.Radius * c.Radius) _closed[e] = true;
+        }
+    }
+
+    private void ApplyClosures(SimContext context)
+    {
+        MarkClosed();
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            ref var vehicle = ref _vehicles[v];
+            if (!vehicle.Alive) continue;
+            // anything already on a closed road drives out of it; the rest of the plan is redone
+            for (var i = 1; i < vehicle.RouteCount; i++)
+                if (_closed[_routes[v * RouteLength + i]]) { vehicle.RouteCount = i; break; }
+            ExtendRoute(v, context.Random);
+        }
+    }
+
+    private void ExtendRoute(int v, DeterministicRandom random)
+    {
+        ref var vehicle = ref _vehicles[v];
+        var at = v * RouteLength;
+        while (vehicle.RouteCount < RouteLength)
+        {
+            var next = ChooseNext(_routes[at + vehicle.RouteCount - 1], vehicle.Kind, random);
+            if (next < 0) break;
+            _routes[at + vehicle.RouteCount++] = next;
+        }
+    }
+
+    /// <summary>A weighted turn: straight on and bigger roads are likelier; turning back only when nothing else is open.</summary>
+    private int ChooseNext(int edge, VehicleKind kind, DeterministicRandom random)
+    {
+        var (from, to) = (_network.Edges[edge].From, _network.Edges[edge].To);
+        var outgoing = _network.Outgoing[to];
+        Span<double> weights = stackalloc double[16];
+        var count = Math.Min(outgoing.Length, weights.Length);
+        double total = 0;
+        var back = -1;
+        for (var i = 0; i < count; i++)
+        {
+            var e = outgoing[i];
+            weights[i] = 0;
+            if (!_network.Drivable(e, kind) || _closed[e]) continue;
+            if (_network.Edges[e].To == from) { back = e; continue; }
+            var straight = _network.DirX[edge] * _network.DirX[e] + _network.DirY[edge] * _network.DirY[e];
+            var straightness = 0.15 + (1 + straight) * (1 + straight);
+            weights[i] = straightness * (kind == VehicleKind.Car ? 0.5 + _network.Rank[e] : 1);
+            total += weights[i];
+        }
+        if (total <= 0) return back;
+        var roll = random.NextDouble() * total;
+        for (var i = 0; i < count; i++)
+        {
+            roll -= weights[i];
+            if (weights[i] > 0 && roll <= 0) return outgoing[i];
+        }
+        return back;
+    }
+
+    private void BuildViews()
+    {
+        _viewCount = 0;
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            ref var vehicle = ref _vehicles[v];
+            if (!vehicle.Alive) continue;
+            Locate(v, out var x, out var y, out var dx, out var dy);
+            _views[_viewCount++] = new VehicleView(vehicle.Id, vehicle.Kind, new WorldPos(x, y), Math.Atan2(dy, dx), vehicle.Speed, vehicle.Braking, vehicle.Variant);
+        }
+    }
+
+    /// <summary>Position in the world, to the right of the centre line by the vehicle's lateral offset.</summary>
+    private void Locate(int v, out double x, out double y, out double dx, out double dy)
+    {
+        var e = _routes[v * RouteLength];
+        var from = _network.Nodes[_network.Edges[e].From];
+        (dx, dy) = (_network.DirX[e], _network.DirY[e]);
+        var s = _vehicles[v].S;
+        var side = _vehicles[v].Lateral;
+        x = from.X + dx * s - dy * side;
+        y = from.Y + dy * s + dx * side;
+    }
+}
