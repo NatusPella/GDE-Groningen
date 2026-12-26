@@ -442,9 +442,11 @@ t('Samen spelen: outfit-update midden in een sessie (avatar-event), validatie en
   }
   assert.ok(C.ownOutfitCode(code) === code, 'een veranderde outfit blijft eigen kleding');
   assert.equal(C.ownOutfitCode('rommel'), null);
-  // het verhaaloutfit (een kostuum van de verhaalrol) gaat niet naar de anderen: zij zien de eigen kleding
-  const bron = src('../game/js/clothing.js');
-  assert.ok(/export function localOutfitCode[\s\S]{0,400}store\.kit/.test(bron) && !/export function localOutfitCode[\s\S]{0,300}effectiveWorn/.test(bron), 'localOutfitCode slaat store.forced over');
+  // een opgelegd kostuum van een verhaalrol gaat niet naar de anderen: zij zien de eigen kleding (vermommingen wel, zie hieronder)
+  const eigenCode = C.localOutfitCode();
+  C.forceStoryLook({ tammo: { top: 'tshirt.groen', bottom: 'jeans.zwart', shoes: 'gympen.wit' } });
+  assert.equal(C.localOutfitCode(), eigenCode, 'localOutfitCode slaat een verhaalkostuum over');
+  C.forceStoryLook(null);
   const net = src('../game/js/coopnet.js');
   assert.ok(/'outfit': \(world, body, van, n\) =>/.test(net) && /export function stuurOutfit/.test(net) && /onLocalOutfitChange/.test(net), 'het bericht en de koppeling bestaan');
   assert.ok(/emitLocalOutfitChange\(\)/.test(src('../game/js/shops.js')), 'elke wissel meldt zich');
@@ -851,6 +853,21 @@ t('kraak-overall: een verhaaloutfit van het kledingsysteem, niet te koop en niet
   assert.equal(C.forceStoryLook(null), true);
   assert.notEqual(C.effectiveWorn('tammo').outer, 'werkjack.grijs');
   assert.ok(!/OVERALL|TAMMO_APPEARANCE/.test(src('../game/js/heist.js')), 'heist.js zet geen kleuren meer op het oude uiterlijk');
+});
+
+t('vermomming bij Samen spelen: medespelers zien het zwart en de overall, daarna weer je eigen kleding (#1611)', () => {
+  C.setLocalCharProvider(() => 'tammo');
+  const eigen = C.localOutfitCode(), kast = C.ownedPieces('tammo').length;
+  for (const key of D.DISGUISE_LOOK_KEYS) {
+    assert.equal(C.forceStoryLook(key), true, key);
+    const code = C.localOutfitCode();
+    assert.equal(C.ownOutfitCode(code), code, `${key}: de code komt door bij de ontvanger`);
+    const ander = C.decodeOutfit(code), hier = C.effectiveWorn('tammo');
+    for (const slot of D.SLOT_IDS) assert.equal(ander[slot], hier[slot], `${key}: ${slot}`);
+    C.forceStoryLook(null);
+    assert.equal(C.localOutfitCode(), eigen, `${key}: daarna de eigen kleding`);
+  }
+  assert.equal(C.ownedPieces('tammo').length, kast, 'niets in de kast erbij');
 });
 
 for (const [name, fn] of tests) {
