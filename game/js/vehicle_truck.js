@@ -8,7 +8,7 @@
 import { fillet, planExtrude, cyl, bar, mirror, handle, grille, taillight, ridge } from './vehicle_kit.js';
 import { REVERSE_LENS } from './vehicle_van.js';
 import { vormBak, vormCabine } from './vehicle_truck_variants.js'; // de vuilniswagen en de brandweer-tankwagen (#1460)
-import { koppelschotel, opleggerBak, opleggerAssen, OPLEGGER_VOOR } from './vehicle_oplegger.js'; // de trekker-oplegger (#1723)
+import { koppelschotel, opleggerBak, opleggerAssen, OPLEGGER_VOOR, pootStand, pootHoogte } from './vehicle_oplegger.js'; // de trekker-oplegger (#1723)
 
 const RAIL_DARK = 0x2a2b2d;
 
@@ -261,6 +261,20 @@ export function buildBakwagen(v, h) {
   return group;
 }
 
+// De poten als eigen delen: de buis aan het chassis staat vast, de binnenpoot met de voet schuift.
+function steunpoten(h, rear, mats, W, uit, sinds) {
+  const hw = W / 2;
+  const maak = (naam, teken) => h.cached(`steunpoot|${naam}|${W}`, () => { const B = new h.GeoBuilder(3); for (const s of [1, -1]) teken(B, s * (hw - 0.4)); return B.build(); });
+  const vast = maak('buis', (B, z) => B.box(-0.55, 0.96, z, 0.15, 0.44, 0.15, 0x2a2b2d));
+  const schuif = maak('voet', (B, z) => { B.box(-0.55, 0.43, z, 0.09, 0.76, 0.09, 0xa7adb3); B.box(-0.55, 0.03, z, 0.3, 0.06, 0.3, 0x2a2b2d); });
+  const poot = new h.THREE.Mesh(schuif, mats);
+  const zet = () => { poot.position.y = pootHoogte(pootStand(uit, sinds, performance.now())); poot.updateMatrix(); };
+  zet();
+  poot.onBeforeRender = () => { zet(); poot.updateMatrixWorld(); };
+  poot.userData.steunpoot = true;
+  rear.add(new h.THREE.Mesh(vast, mats), poot);
+}
+
 // Een losse oplegger (koppelen.js): de bak op zijn steunpoten, het voertuigmidden halverwege de bak.
 export function buildLosseOplegger(v, h) {
   const { THREE, composeMatrix, K, G } = h, W = v.model.wid, wrecked = !!v.wrecked;
@@ -274,6 +288,7 @@ export function buildLosseOplegger(v, h) {
   const wheel = h.cached(`wheel2|${wr}|0.46`, () => h.richWheelGeometry(wr, 0.46, K));
   const wheels = [];
   for (const x of opleggerAssen(len)) for (const s of [1, -1]) h.addWheel(rear, wheel, mats[0], x, wr, s * (hw - 0.3), wheels);
+  steunpoten(h, rear, mats, W, true, v.model.potenSinds);
   group.add(rear);
   group.userData.wheels = wheels;
   group.userData.wheelRadius = wr;
@@ -292,6 +307,7 @@ function oplegger(v, h, group, o) {
   rear.add(new THREE.Mesh(make(false), mats));
   rear.userData.lodRomp = make(true);
   rear.userData.lodDoel = 0;
+  steunpoten(h, rear, mats, W, false, v.model.potenSinds);
   rear.userData.maxHoek = 1.65;
   const own = [];
   for (const x of opleggerAssen(trailer)) for (const s of [1, -1]) h.addWheel(rear, wRear, mats[0], x, wr, s * (hw - 0.3), own);

@@ -69,4 +69,16 @@ assert.equal(auto.model.kar, 'caravan');
 const oplegger = truck(); const w3 = { vehicles: [oplegger] }; oplegger.trailerAngle = 0; koppelToets(w3, oplegger);
 const kaal = new V.Vehicle(0, 0, 0, { name: 'wagon', len: 4.5, wid: 1.8, maxSpeed: 30, accel: 8, brake: 23, turnRate: 2.5 });
 assert.equal(koppelToets(w3, kaal), null);
+// de steunpoten: achter een trekker ingeschoven, los uit, en bij het koppelen schuiven ze
+const { pootStand, pootHoogte } = await import('../game/js/vehicle_oplegger.js');
+assert.equal(pootStand(false, undefined, 5000), 0);   // rijdend ontstaan: in
+assert.equal(pootStand(true, undefined, 5000), 1);    // los ontstaan: uit
+assert.equal(pootStand(true, 1000, 1000), 0);         // net losgekoppeld: nog in
+assert.equal(pootStand(true, 1000, 3000), 1);
+assert.equal(pootStand(false, 1000, 1000), 1);        // net aangekoppeld: nog uit
+assert.equal(pootHoogte(1), 0);                       // uit is op de grond
+const M = await import('../game/js/models3d_vehicles.js');
+const voet = (model) => { let y = null; M.buildVehicleMesh(new V.Vehicle(0, 0, 0, model)).traverse((o) => { if (o.userData.steunpoot) y = o.position.y; }); return y; };
+assert.ok(voet({ name: 'truck', vorm: 'oplegger', len: 6.4, wid: 2.5, trailer: 9.5 }) > 0.4);
+assert.equal(voet({ name: 'aanhanger', vorm: 'oplegger', len: 11.9, wid: 2.5 }), 0);
 console.log('koppelen_test ok');

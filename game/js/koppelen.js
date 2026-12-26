@@ -21,7 +21,7 @@ function losKoppel(world, v) {
   if (!m.trailer || !isLosseAanhanger(m)) return null;
   const pose = busTrailerPose(v);
   const los = { name: 'aanhanger', wid: m.kar ? Math.min(2.1, m.wid + 0.1) : m.wid, color: m.color, maxSpeed: 1, accel: 1, brake: 8, turnRate: 1,
-    ...(m.kar ? { kar: m.kar, len: m.trailer } : { vorm: m.vorm, len: m.trailer + OPLEGGER_VOOR }) };
+    ...(m.kar ? { kar: m.kar, len: m.trailer } : { vorm: m.vorm, len: m.trailer + OPLEGGER_VOOR, potenSinds: performance.now() }) }; // de poten schuiven uit
   const terug = totKoppeling(los);
   const kar = new Vehicle(pose.jx - Math.cos(pose.angle) * terug, pose.jy - Math.sin(pose.angle) * terug, pose.angle, los);
   kar.z = v.z || 0;
@@ -56,7 +56,7 @@ function koppel(world, v) {
   if (!k) return false;
   const { kar, vorm } = k.model;
   const len = kar ? (KARREN.find((x) => x.id === kar) || KARREN[0]).len : 9.5;
-  v.model = kar ? { ...v.model, kar, trailer: len } : { ...v.model, vorm, trailer: len };
+  v.model = kar ? { ...v.model, kar, trailer: len } : { ...v.model, vorm, trailer: len, potenSinds: performance.now() };
   v.trailerAngle = k.angle;
   v.trailerSpin = 0;
   v.meshDirty = true;

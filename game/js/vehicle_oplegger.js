@@ -21,6 +21,15 @@ export function koppelschotel(B, D, c) {
   }
 }
 
+// De steunpoten: ingeschoven als de oplegger achter een trekker hangt, uit tot op de grond als hij los staat.
+const POOT_TIJD = 1500; // ms voor het in- of uitschuiven
+const POOT_SLAG = 0.45;        // m dat de binnenpoot schuift
+export function pootStand(uit, sinds, nu) {
+  const p = sinds ? Math.min(1, Math.max(0, (nu - sinds) / POOT_TIJD)) : 1;
+  return uit ? p : 1 - p;      // 1 = helemaal uit
+}
+export const pootHoogte = (stand) => (1 - stand) * POOT_SLAG; // hoe ver de voet van de grond is
+
 // De assen van de oplegger, in de coördinaten van de scharniergroep (x = 0 is het draaipunt, negatief is naar achteren)
 export const opleggerAssen = (len) => [-len + 1.5, -len + 2.9];
 
@@ -55,8 +64,6 @@ function anderePlegger(B, c, len, simple, vorm) {
   if (simple) return;
   for (const s of [1, -1]) {
     for (let x = x0 + 0.8; x < x1 - 0.5; x += 2.4) ridge(B, x, 1.16, s * (hw - 0.14), 0.14, 0.06, 0.022, K.INDICATOR, s, G.LAMP);
-    B.box(-0.55, 0.78, s * (hw - 0.4), 0.14, 0.8, 0.14, DARK);
-    B.box(-0.55, 0.38, s * (hw - 0.4), 0.3, 0.05, 0.3, DARK);
     taillight(B, x0 - 0.006, 1.02, s * (hw - 0.16), 0.5, K, 0.2);
   }
   B.box(x0 + 0.12, 0.55, 0, 0.12, 0.13, W - 0.2, DARK);
@@ -86,8 +93,6 @@ export function opleggerBak(B, c, len, simple = false, vorm = 'oplegger') {
     }
     for (let x = x0 + 0.8; x < x1 - 0.5; x += 2.4) ridge(B, x, y0 - 0.04, s * (hw - 0.04), 0.14, 0.06, 0.022, K.INDICATOR, s, G.LAMP);
     B.box(x0 + 4.8, 0.72, s * (hw - 0.08), 2.6, 0.3, 0.04, ALU); // de zijafscherming
-    B.box(-0.55, 0.78, s * (hw - 0.4), 0.14, 0.8, 0.14, DARK); // de steunpoten
-    B.box(-0.55, 0.38, s * (hw - 0.4), 0.3, 0.05, 0.3, DARK);
     taillight(B, x0 - 0.006, 1.02, s * (hw - 0.16), 0.5, K, 0.2);
   }
   if (vorm === 'koeloplegger') { // het koelaggregaat op de voorwand, boven de cabine
