@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Langs de sloten staat nu ruig gras met pluimen, zodat het land niet meer zo vlak en kaal is. Samen spelen: alles volgt uit de kaart, iedereen ziet hetzelfde.
 - Het platteland is voller: meer akkers staan vol met hoge mais en graan, ook in de verte zie je het gewas staan, en er lopen meer dieren in de wei. Samen spelen: alles volgt uit het perceel en de speltijd, iedereen ziet hetzelfde.
 
 ## [0.73.0] - 2026-12-25
