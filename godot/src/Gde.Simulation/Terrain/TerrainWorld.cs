@@ -81,6 +81,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
         var raised = double.NegativeInfinity;
         var level = false;
         var (i, j) = TileOf(x, y);
+        Need(i, j);
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
         {
@@ -106,6 +107,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
         double best = double.NegativeInfinity, lowest = double.PositiveInfinity;
         var open = false;
         var (i, j) = TileOf(x, y);
+        Need(i, j);
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
         {
@@ -216,6 +218,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
     private Cover RoadAt(double x, double y)
     {
         var (i, j) = TileOf(x, y);
+        Need(i, j);
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
         {
@@ -232,6 +235,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
     private WaterBody? WaterAt(double x, double y)
     {
         var (i, j) = TileOf(x, y);
+        Need(i, j);
         WaterBody? shallow = null;
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
