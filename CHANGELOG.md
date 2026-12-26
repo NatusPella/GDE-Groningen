@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Rijd je door een volle wijk, dan staan de geparkeerde auto's nu eerder voor je klaar: een auto ver achter je maakt plaats voor een vak vooruit, het aantal auto's blijft gelijk. Samen spelen: lokaal in het spel van wie rijdt; zijn de spelers in losse groepen uit elkaar, dan verandert er niets.
 - Samen spelen: start een medespeler een bijbaan en doe je mee (J), dan telt die ronde nu ook in je eigen voortgang. Een verhaalstap met een dienst, zoals de eerste bezorgdag, bleef anders staan.
 - Samen spelen: bij de museumkraak krijgt alleen wie meedoet (J) nog een rol en een deel van de buit. Eerst kon het slot, de lasers of de kluis toevallen aan iemand die niet meedeed of weggevallen was, waarna de anderen bleven wachten.
 - Samen spelen: loopt er een stemming om iemand te verwijderen, dan kan het spel pas daarna worden overgedragen, en tijdens een overdracht begint zo'n stemming niet. Eerder kon de speler die het spel overnam daardoor uit de sessie vallen.
