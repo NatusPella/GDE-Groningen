@@ -1,0 +1,268 @@
+using System.Numerics;
+using Gde.World;
+
+namespace Gde.Baker;
+
+internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float Half, string Category, string Type, string Paving, bool Bridge, bool Tunnel, bool OneWay, int Lanes, bool BuiltUp, bool Draw);
+
+internal sealed partial class TileBaker
+{
+    private static readonly uint Asphalt = Style.Rgb(0x55575c), Foot = Style.Rgb(0xb4a898), Cycle = Style.Rgb(0xa54b3c), Pavement = Style.Rgb(0xa8a095),
+        Brick = Style.Rgb(0x8a5a4a), Concrete = Style.Rgb(0x9a968e), Rail = Style.Rgb(0x50545a), Paint = Style.Rgb(0xe6e4da), Verge = Style.Rgb(0x5f7a3c);
+
+    private readonly List<Road> _roads = [];
+    private readonly Dictionary<(int, int), List<(int Road, int Segment)>> _roadGrid = [];
+
+    private void ReadRoads(Table t)
+    {
+        for (var row = 0; row < t.Rows; row++)
+        {
+            var source = t.Points("pts", row);
+            if (source.Length < 2) continue;
+            var points = Array.ConvertAll(source, Local);
+            var bridge = t.Get("bridge", row) is true;
+            var tunnel = t.Get("tunnel", row) is true;
+            var z = new float[points.Length];
+            var structure = new int[points.Length - 1];
+            if (heights.TryGetValue((long)t.Number("gid", row, -1), out var profile) && profile.Z.Length == points.Length)
+            {
+                for (var i = 0; i < z.Length; i++) z[i] = (float)profile.Z[i];
+                for (var i = 0; i < structure.Length && i < profile.Structure.Length; i++) structure[i] = (int)profile.Structure[i];
+            }
+            else
+            {
+                // a tunnel without a profile has no known depth and stays out
+                if (tunnel) continue;
+                for (var i = 0; i < z.Length; i++) z[i] = Terrain(points[i]);
+            }
+            var road = new Road(points, z, structure, (float)t.Number("width", row, 4) / 2, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]));
+            _roads.Add(road);
+            for (var i = 1; i < points.Length; i++)
+            {
+                Vector2 min = Vector2.Min(points[i - 1], points[i]) - new Vector2(12), max = Vector2.Max(points[i - 1], points[i]) + new Vector2(12);
+                for (var x = (int)MathF.Floor(min.X / 40); x <= (int)MathF.Floor(max.X / 40); x++)
+                for (var y = (int)MathF.Floor(min.Y / 40); y <= (int)MathF.Floor(max.Y / 40); y++)
+                {
+                    if (!_roadGrid.TryGetValue((x, y), out var list)) _roadGrid[(x, y)] = list = [];
+                    list.Add((_roads.Count - 1, i - 1));
+                }
+                if (structure[i - 1] == Profile.Cutting) Cut(road, i - 1);
+            }
+        }
+    }
+
+    // a road below street level needs a hole in the ground
+    private void Cut(Road road, int i)
+    {
+        Vector2 a = road.Points[i], b = road.Points[i + 1];
+        if (Vector2.DistanceSquared(a, b) < 0.01f) return;
+        var d = Vector2.Normalize(b - a);
+        var side = new Vector2(-d.Y, d.X) * (road.Half + 0.6f);
+        a -= d * 0.3f;
+        b += d * 0.3f;
+        _holes.Add(a - side, b - side, b + side);
+        _holes.Add(a - side, b + side, a + side);
+    }
+
+    private readonly record struct Near(Road Road, float Distance, float Height, Vector2 Direction, Vector2 Closest);
+
+    /// <summary>The nearest road segment within reach that passes the filter.</summary>
+    private Near? NearestRoad(Vector2 p, float reach, Func<Road, int, bool>? filter = null)
+    {
+        Near? best = null;
+        if (!_roadGrid.TryGetValue(((int)MathF.Floor(p.X / 40), (int)MathF.Floor(p.Y / 40)), out var list)) return null;
+        foreach (var (r, i) in list)
+        {
+            var road = _roads[r];
+            if (filter is not null && !filter(road, i)) continue;
+            Vector2 a = road.Points[i], d = road.Points[i + 1] - a;
+            var s = d.LengthSquared() < 1e-4f ? 0 : Math.Clamp(Vector2.Dot(p - a, d) / d.LengthSquared(), 0, 1);
+            var closest = a + d * s;
+            var distance = Vector2.Distance(p, closest) - road.Half;
+            if (distance > reach || distance >= (best?.Distance ?? float.MaxValue)) continue;
+            best = new Near(road, distance, road.Z[i] + (road.Z[i + 1] - road.Z[i]) * s, d.LengthSquared() < 1e-4f ? Vector2.UnitX : Vector2.Normalize(d), closest);
+        }
+        return best;
+    }
+
+    /// <summary>Height of what stands next to a road: the road's own height close by, the terrain elsewhere.</summary>
+    private float Standing(Vector2 p) => NearestRoad(p, 1.5f, (r, i) => r.Structure[i] is Profile.Deck or Profile.Embankment) is { } near ? near.Height : Terrain(p);
+
+    // offsets per vertex, mitred so that bends have neither gaps nor overlaps
+    private static Vector2[] Sides(Vector2[] points)
+    {
+        var sides = new Vector2[points.Length];
+        Vector2 Normal(int i)
+        {
+            var d = points[i + 1] - points[i];
+            return d.LengthSquared() < 1e-6f ? Vector2.Zero : Vector2.Normalize(new Vector2(-d.Y, d.X));
+        }
+        for (var i = 0; i < points.Length; i++)
+        {
+            var a = i > 0 ? Normal(i - 1) : Vector2.Zero;
+            var b = i < points.Length - 1 ? Normal(i) : Vector2.Zero;
+            var sum = a + b;
+            if (sum.LengthSquared() < 1e-4f) sum = a == Vector2.Zero ? b : a;
+            if (sum == Vector2.Zero) continue;
+            sum = Vector2.Normalize(sum);
+            var cos = Vector2.Dot(sum, b == Vector2.Zero ? a : b);
+            sides[i] = sum / Math.Clamp(cos, 0.5f, 1);
+        }
+        return sides;
+    }
+
+    private static void Ribbon(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb, float half, uint color, float u0 = 0, float u1 = 0) =>
+        Geometry.Quad(mesh, Geometry.At(a - sa * half, ya), Geometry.At(b - sb * half, yb), Geometry.At(b + sb * half, yb), Geometry.At(a + sa * half, ya),
+            Normal(a, b, ya, yb), color, new(u0, -half), new(u1, -half), new(u1, half), new(u0, half));
+
+    private static Vector3 Normal(Vector2 a, Vector2 b, float ya, float yb)
+    {
+        var d = new Vector3(b.X - a.X, yb - ya, b.Y - a.Y);
+        var n = Vector3.Cross(d, Vector3.Cross(Vector3.UnitY, d));
+        return n.LengthSquared() < 1e-8f ? Vector3.UnitY : Vector3.Normalize(n);
+    }
+
+    private void Roads()
+    {
+        foreach (var road in _roads)
+        {
+            if (!road.Draw) continue;
+            if (road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1])
+            {
+                foreach (var (a, b, c) in Polygons.Triangulate(Ring(road.Points)))
+                    Flat(a, b, c, 0.012f, Style.WithSurface(Pavement, Surface.Paving), true, _holes, MeshKind.Ground);
+                continue;
+            }
+            Road(road);
+        }
+    }
+
+    private void Road(Road road)
+    {
+        var paved = road.Paving is "paving_stones" or "sett" or "cobblestone" || road.Type == "living_street";
+        var marked = road.Category is "major" or "normal" && road.Half >= 2.6f && (!road.OneWay || road.Lanes == 2) && !paved;
+        var (color, surface, layer) = road.Category switch
+        {
+            "foot" => (road.Paving is "gravel" or "fine_gravel" or "sand" or "unpaved" or "ground" or "compacted" ? Style.Rgb(0xb09a74) : Foot, Surface.Paving, 0.025f),
+            "cycle" => (Cycle, Surface.Asphalt, 0.04f),
+            "minor" => (paved ? Brick : road.Type == "track" ? Style.Rgb(0x8a7a5c) : Asphalt, paved ? Surface.Paving : Surface.Asphalt, 0.05f),
+            "normal" => (paved ? Brick : Asphalt, paved ? Surface.Paving : marked ? Surface.MarkedAsphalt : Surface.Asphalt, 0.06f),
+            _ => (Asphalt, marked ? Surface.MarkedAsphalt : Surface.Asphalt, 0.07f),
+        };
+        color = Style.WithSurface(color, surface);
+        var sides = Sides(road.Points);
+        var along = 0f;
+        for (var i = 0; i < road.Points.Length - 1; i++)
+        {
+            Vector2 a = road.Points[i], b = road.Points[i + 1], sa = sides[i], sb = sides[i + 1];
+            var length = Vector2.Distance(a, b);
+            if (length < 0.05f) continue;
+            float za = road.Z[i], zb = road.Z[i + 1];
+            var structure = road.Structure[i];
+            var cell = Cell((a + b) / 2);
+            var mesh = Mesh(cell, MeshKind.Ground);
+            var half = road.Half;
+            Ribbon(mesh, a, b, sa, sb, za + layer, zb + layer, half, color, along, along + length);
+            if (road.BuiltUp && road.Category is "major" or "normal" or "minor" && structure is not (Profile.Tunnel or Profile.Cutting))
+                Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + 1.8f, Style.WithSurface(Pavement, Surface.Paving), along, along + length);
+            along += length;
+
+            if (MathF.Abs(za) > 0.2f || MathF.Abs(zb) > 0.2f) Ribbon(Mesh(cell, MeshKind.Drive), a, b, sa, sb, za + layer, zb + layer, half, 0);
+            if (road.Category is "major" or "normal" && !road.Tunnel)
+                Ribbon(_far, a, b, sa, sb, za - 0.1f, zb - 0.1f, half, Asphalt);
+
+            if (road.Bridge || structure == Profile.Deck) Deck(road, cell, a, b, sa, sb, za + layer, zb + layer);
+            else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f);
+            else if (structure == Profile.Cutting) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, false);
+            else if (structure == Profile.Tunnel) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, true);
+        }
+    }
+
+    private void Deck(Road road, BakedCell cell, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb)
+    {
+        var detail = Mesh(cell, MeshKind.Detail);
+        var mesh = Mesh(cell, MeshKind.Ground);
+        var half = road.Half + 0.15f;
+        var concrete = Style.WithSurface(Concrete, Surface.Brickwork);
+        var high = MathF.Max(ya, yb) > 1.2f;
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
+            var outward = Vector2.Normalize(sa + sb) * sign;
+            Geometry.Wall(mesh, p, q, ya - 0.7f, yb - 0.7f, ya, yb, outward, concrete);
+            // no railing where another bridge road joins on this side
+            var probe = (p + q) / 2 + outward * 0.4f;
+            if (NearestRoad(probe, 0.1f, (r, i) => r != road && (r.Bridge || r.Structure[i] == Profile.Deck) && MathF.Abs(r.Z[i] - ya) < 1) is not null) continue;
+            Geometry.Wall(detail, p, q, ya + 0.95f, yb + 0.95f, ya + 1.05f, yb + 1.05f, outward, Rail);
+            Geometry.Wall(detail, p, q, ya + 0.95f, yb + 0.95f, ya + 1.05f, yb + 1.05f, -outward, Rail);
+            Geometry.Wall(detail, p, q, ya, yb, ya + 0.12f, yb + 0.12f, -outward, concrete);
+            var length = Vector2.Distance(p, q);
+            for (var s = 0.5f; s < length; s += 2.4f)
+                Geometry.Box(detail, Vector2.Lerp(p, q, s / length), ya + (yb - ya) * s / length, ya + (yb - ya) * s / length + 1, 0.05f, 0.05f, 0, Rail);
+        }
+        if (!high) return;
+        // the underside, and a pier now and then where nothing runs below
+        Geometry.Quad(mesh, Geometry.At(a - sa * half, ya - 0.7f), Geometry.At(b - sb * half, yb - 0.7f), Geometry.At(b + sb * half, yb - 0.7f), Geometry.At(a + sa * half, ya - 0.7f), -Vector3.UnitY, concrete);
+        var span = Vector2.Distance(a, b);
+        for (var s = 4f; s < span; s += 22)
+        {
+            var at = Vector2.Lerp(a, b, s / span);
+            var top = ya + (yb - ya) * s / span - 0.7f;
+            var ground = _water.Contains(at) ? WaterLevelAt(at, WaterDefault) - 0.6f : Terrain(at);
+            if (top - ground < 2 || NearestRoad(at, 1, (r, i) => r != road && r.Z[i] < top - 1.5f) is not null) continue;
+            Geometry.Box(mesh, at, ground, top, 0.6f, MathF.Max(0.6f, road.Half - 0.8f), MathF.Atan2((b - a).Y, (b - a).X), concrete);
+        }
+    }
+
+    private void Embankment(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half)
+    {
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
+            var p0 = p + sa * sign * MathF.Max(0, za) * 1.4f;
+            var q0 = q + sb * sign * MathF.Max(0, zb) * 1.4f;
+            float ga = Terrain(p0) - 0.04f, gb = Terrain(q0) - 0.04f;
+            var grass = Style.WithSurface(Verge, Surface.Grass);
+            Geometry.Slope(mesh, Geometry.At(p, za), Geometry.At(q, zb), Geometry.At(q0, gb), grass, p, q, q0);
+            Geometry.Slope(mesh, Geometry.At(p, za), Geometry.At(q0, gb), Geometry.At(p0, ga), grass, p, q0, p0);
+        }
+    }
+
+    private void Trench(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half, bool covered)
+    {
+        var wall = Style.WithSurface(Concrete, Surface.Brickwork);
+        Ribbon(mesh, a, b, sa, sb, za - 0.02f, zb - 0.02f, half, Style.Rgb(0x6a6862));
+        float ta = Terrain(a) - 0.04f, tb = Terrain(b) - 0.04f;
+        if (covered) (ta, tb) = (MathF.Min(ta, za + 4.8f), MathF.Min(tb, zb + 4.8f));
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
+            Geometry.Wall(mesh, p, q, za - 0.02f, zb - 0.02f, MathF.Max(ta, za), MathF.Max(tb, zb), -Vector2.Normalize(sa + sb) * sign, wall);
+        }
+        if (!covered) return;
+        // portal faces, so that no gap shows between the ceiling and the ground where the tunnel opens
+        Vector2 left = sa * half, right = sb * half;
+        foreach (var (p, q, y, top, facing) in new[] { (a - left, a + left, ta, Terrain(a) - 0.04f, a - b), (b - right, b + right, tb, Terrain(b) - 0.04f, b - a) })
+        {
+            if (top - y < 0.05f) continue;
+            Geometry.Wall(mesh, p, q, y, y, top, top, Vector2.Normalize(facing), wall);
+            Geometry.Wall(mesh, p, q, y, y, top, top, -Vector2.Normalize(facing), wall);
+        }
+        Geometry.Quad(mesh, Geometry.At(a - sa * half, ta), Geometry.At(b - sb * half, tb), Geometry.At(b + sb * half, tb), Geometry.At(a + sa * half, ta), -Vector3.UnitY, Style.Rgb(0x55534e));
+    }
+
+    private void Zebra(Vector2 p)
+    {
+        if (NearestRoad(p, 1, (r, _) => r.Category is "major" or "normal" or "minor") is not { } near) return;
+        var side = new Vector2(-near.Direction.Y, near.Direction.X);
+        var mesh = Mesh(Cell(near.Closest), MeshKind.Detail);
+        for (var s = -near.Road.Half + 0.4f; s < near.Road.Half - 0.3f; s += 1)
+        {
+            var c = near.Closest + side * s;
+            Vector2 x = near.Direction * 1.6f, y = side * 0.25f;
+            var h = near.Height + 0.085f;
+            Geometry.Quad(mesh, Geometry.At(c - x - y, h), Geometry.At(c + x - y, h), Geometry.At(c + x + y, h), Geometry.At(c - x + y, h), Vector3.UnitY, Paint);
+        }
+    }
+}

@@ -3,98 +3,96 @@ using System.Text.Json;
 using Gde.Baker;
 using Gde.World;
 
-if (args.Length != 2)
+var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+var paths = args.Where(a => !a.StartsWith("--")).ToArray();
+if (paths.Length != 2)
 {
-    Console.Error.WriteLine("usage: Gde.Baker <built world directory with index.json> <output directory>");
+    Console.Error.WriteLine("usage: Gde.Baker <built world directory with index.json> <output directory> [--all] [--only=key,key] [--game=<game directory>]");
     return 1;
 }
 
-var (input, output) = (args[0], args[1]);
+var (input, output) = (paths[0], paths[1]);
+var game = options.GetValueOrDefault("--game") ?? FindGame();
+if (game is null) Console.Error.WriteLine("warning: game directory not found, no measured facade colours and no landmark models (use --game=)");
 var clock = Stopwatch.StartNew();
-using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(input, "index.json")));
-var root = index.RootElement;
-var packs = root.GetProperty("packs");
-var tiles = root.GetProperty("tiles");
-Directory.CreateDirectory(output);
+var source = new Source(input);
+// --all bakes every tile of the world (the whole province), else the city tiles
+var tiles = source.Tiles.Where(t => options.ContainsKey("--all") || source.City.Contains(t.Key)).ToList();
+if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.Split(',').Contains(t.Key)).ToList();
+var heights = source.Heights(source.Tiles);
+var style = new Style(game);
+var tower = game is null ? null : Model.Load(Path.Combine(game, "models", "martinitoren.glb"), 95);
+var far = Path.Combine(output, "far");
+Directory.CreateDirectory(far);
 
-var entries = new List<BakedTileEntry>();
-var route = new Route();
-long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, expectedBuildings = 0;
+long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
+var routeRoads = new List<(string, Point[][])>();
+var sync = new Lock();
 
-foreach (var keyElement in root.GetProperty("cityTiles").EnumerateArray())
+Parallel.ForEach(tiles, tile =>
 {
-    var key = keyElement.GetString()!;
-    var tile = tiles.GetProperty(key);
-    var (i, j) = (tile.GetProperty("i").GetInt32(), tile.GetProperty("j").GetInt32());
-    var pack = packs.GetProperty(tile.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-    var blob = new byte[tile.GetProperty("len").GetInt32()];
-    using (var f = File.OpenRead(Path.Combine(input, pack)))
-    {
-        f.Position = tile.GetProperty("off").GetInt64();
-        f.ReadExactly(blob);
-    }
-    var tables = Gdt.ReadTile(blob);
-    double originX = 330 + 1000.0 * i, originY = 75 + 1000.0 * j;
-    var baker = new TileBaker(originX, originY);
-    bool Inside(Point p) => p.X >= originX && p.X < originX + 1000 && p.Y >= originY && p.Y < originY + 1000;
-    baker.Ground();
+    var tables = source.Read(tile, out var terrain);
+    double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
+    var baker = new TileBaker(originX, originY, terrain, heights, style, tower);
+    baker.Bake(tables);
 
-    if (tile.GetProperty("n").TryGetProperty("buildings", out var expected)) expectedBuildings += expected.GetInt32();
-    if (tables.TryGetValue(Gdt.Buildings, out var b))
-    {
-        buildings += b.Rows;
-        // a shape is written into every tile it touches; only the tile of its first point draws it
-        for (var r = 0; r < b.Rows; r++)
-            if (b.Points("pts", r) is [var first, ..] && Inside(first)) baker.Building(b, r);
-    }
-    if (tables.TryGetValue(Gdt.Green, out var g))
-        for (var r = 0; r < g.Rows; r++)
-            if (g.Points("pts", r) is [var first, ..] && Inside(first)) baker.Area(g, r, MeshKind.Ground, -0.15f, TileBaker.Rgb(0x6f, 0x93, 0x4a));
-    if (tables.TryGetValue(Gdt.Water, out var w))
-        for (var r = 0; r < w.Rows; r++)
-            if (w.Points("pts", r) is [var first, ..] && Inside(first)) baker.Area(w, r, MeshKind.Water, -0.05f, TileBaker.Rgb(0x3d, 0x6f, 0x8e));
+    var path = Path.Combine(output, tile.Key + ".gtl");
+    BakedTileFile.Write(path, baker.Cells);
+    var farPath = Path.Combine(far, tile.Key + ".gtl");
+    BakedTileFile.Write(farPath, [baker.Far()]);
+
+    var drivable = new List<Point[]>();
     if (tables.TryGetValue(Gdt.Roads, out var rd))
-    {
-        roads += rd.Rows;
         for (var r = 0; r < rd.Rows; r++)
         {
             var points = rd.Points("pts", r);
-            if (points.Length == 0 || !Inside(points[0])) continue;
-            baker.Road(rd, r);
-            if (rd.Text("cat", r) is "major" or "normal" && rd.Get("tunnel", r) is not true) route.Add(points);
+            if (points.Length == 0 || points[0].X < originX || points[0].X >= originX + 1000 || points[0].Y < originY || points[0].Y >= originY + 1000) continue;
+            if (rd.Text("cat", r) is not ("major" or "normal") || rd.Get("tunnel", r) is true) continue;
+            // the drive test keeps to street level
+            if (heights.TryGetValue((long)rd.Number("gid", r, -1), out var profile) && profile.Z.Any(z => Math.Abs(z) > 0.5)) continue;
+            drivable.Add(points);
         }
+
+    lock (sync)
+    {
+        if (tables.TryGetValue(Gdt.Buildings, out var b)) buildings += b.Rows;
+        if (tables.TryGetValue(Gdt.Roads, out var roadTable)) roads += roadTable.Rows;
+        trees += baker.Trees_;
+        bytes += new FileInfo(path).Length;
+        farBytes += new FileInfo(farPath).Length;
+        vertices += baker.Cells.Sum(c => c.Meshes.Sum(m => (long)m.Positions.Count));
+        routeRoads.Add((tile.Key, drivable.ToArray()));
     }
-    if (tables.TryGetValue(Gdt.Trees, out var tr))
-        for (var r = 0; r < tr.Rows; r++)
-        {
-            if (tr.Points("p", r) is not [var p, ..] || !Inside(p)) continue;
-            trees++;
-            baker.Instance(InstanceKind.Tree, p, (float)tr.Number("h", r, 120) / 120, (float)(tr.Number("g", r, r) % 6.28));
-        }
-    if (tables.TryGetValue(Gdt.Furniture, out var fu))
-        for (var r = 0; r < fu.Rows; r++)
-            if (fu.Text("k", r) == "lamp" && fu.Points("pts", r) is [var p, ..] && Inside(p)) baker.Instance(InstanceKind.Lamp, p, 1, 0);
+});
 
-    var path = Path.Combine(output, key + ".gtl");
-    BakedTileFile.Write(path, baker.Cells);
-    bytes += new FileInfo(path).Length;
-    vertices += baker.Cells.Sum(c => c.Meshes.Sum(m => (long)m.Positions.Count));
-    entries.Add(new BakedTileEntry(key, i, j));
-}
-
-var manifest = new BakedManifest(entries, route.Drive(8000));
+// added in a fixed order, so the route does not depend on which thread finished first
+var route = new Route();
+foreach (var (_, list) in routeRoads.OrderBy(t => t.Item1, StringComparer.Ordinal))
+    foreach (var points in list) route.Add(points);
+var manifest = new BakedManifest(tiles.Select(t => new BakedTileEntry(t.Key, t.I, t.J)).ToList(), route.Drive(8000));
 File.WriteAllText(Path.Combine(output, "manifest.json"), JsonSerializer.Serialize(manifest));
 Console.WriteLine(JsonSerializer.Serialize(new
 {
-    tiles = entries.Count,
+    tiles = tiles.Count,
     buildingRows = buildings,
-    buildingRowsInIndex = expectedBuildings,
+    buildingRowsInIndex = source.ExpectedBuildings(tiles),
     roads,
     trees,
+    roadProfiles = heights.Count,
+    measuredFacades = style.Landmarks,
+    towerModel = tower is not null,
     routePoints = manifest.Route.Count,
-    vertices,
+    verticesBeforeIndexing = vertices,
     megabytes = Math.Round(bytes / 1048576.0, 1),
+    farMegabytes = Math.Round(farBytes / 1048576.0, 1),
     seconds = Math.Round(clock.Elapsed.TotalSeconds, 1),
     peakMemoryMb = Process.GetCurrentProcess().PeakWorkingSet64 / 1048576,
 }));
 return 0;
+
+static string? FindGame()
+{
+    for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        if (File.Exists(Path.Combine(dir.FullName, "game", "models", "martinitoren.glb"))) return Path.Combine(dir.FullName, "game");
+    return null;
+}

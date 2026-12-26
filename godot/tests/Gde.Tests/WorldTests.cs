@@ -1,0 +1,109 @@
+using System.Numerics;
+using Gde.World;
+
+namespace Gde.Tests;
+
+public static class WorldTests
+{
+    [Test]
+    public static void BakedTileRoundTripKeepsTrianglesAndInstances()
+    {
+        var mesh = new BakedMesh { Kind = MeshKind.Ground };
+        Vector3[] points = [new(0, 0, 0), new(10, -2, 0), new(10, 3, 10), new(0, 0, 0), new(10, 3, 10), new(0, 1, 250)];
+        foreach (var p in points)
+        {
+            mesh.Positions.Add(p);
+            mesh.Normals.Add(Vector3.UnitY);
+            mesh.Colors.Add(0x8c123456);
+            mesh.Uvs.Add(new Vector2(p.X, p.Z));
+        }
+        var cell = new BakedCell { X = 2, Y = 3, Meshes = [mesh] };
+        cell.Instances[InstanceKind.Bench] = [new Instance(1, 2, 3, 4, 5)];
+        var path = Path.GetTempFileName();
+        try
+        {
+            BakedTileFile.Write(path, [cell]);
+            var read = BakedTileFile.Read(path).Single();
+            var m = read.Meshes.Single();
+            Check.Equal(4, m.Positions.Count, "shared vertices are stored once");
+            Check.Equal(points.Length, m.Indices.Count);
+            for (var i = 0; i < points.Length; i++)
+            {
+                var at = m.Indices[i];
+                Check.That(Vector3.Distance(points[i], m.Positions[at]) < 0.01f, $"position {i} moved");
+                Check.That(Vector2.Distance(new(points[i].X, points[i].Z), m.Uvs[at]) < 0.01f, $"uv {i} moved");
+                Check.That(Vector3.Distance(Vector3.UnitY, m.Normals[at]) < 0.02f, "normal turned");
+                Check.Equal(0x8c123456u, m.Colors[at]);
+            }
+            Check.Equal(new Instance(1, 2, 3, 4, 5), read.Instances[InstanceKind.Bench].Single());
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Test]
+    public static void CarvingTakesTheHoleArea()
+    {
+        var holes = new TriangleSet();
+        // two triangles that together cover the square from 2 to 6, and one of them twice
+        holes.Add(new(2, 2), new(6, 2), new(6, 6));
+        holes.Add(new(2, 2), new(6, 6), new(2, 6));
+        holes.Add(new(2, 2), new(6, 2), new(6, 6));
+        var left = holes.Carve([new(0, 0), new(10, 0), new(10, 10), new(0, 10)]).Sum(p => Polygons.Area(p));
+        Check.That(Math.Abs(left - 84) < 0.01f, $"expected 84 m2, got {left}");
+        Check.That(holes.Contains(new(3, 3)) && !holes.Contains(new(8, 8)), "contains");
+    }
+
+    [Test]
+    public static void TriangulationCoversAConcaveRing()
+    {
+        Vector2[] ring = [new(0, 0), new(0, 10), new(10, 10), new(10, 5), new(5, 5), new(5, 0)];
+        var area = Polygons.Triangulate(ring).Sum(t => Polygons.Area([t.A, t.B, t.C]));
+        Check.That(Math.Abs(area - 75) < 0.01f, $"expected 75 m2, got {area}");
+    }
+
+    [Test]
+    public static void TerrainIsBilinearAndFlatOutside()
+    {
+        var terrain = new TerrainRaster(2, 2, 10, 100, 200, [0, 4, 2, float.NaN]);
+        Check.Equal(2f, terrain.Sample(110, 205));
+        Check.Equal(1f, terrain.Sample(105, 210));
+        Check.Equal(0f, terrain.Sample(50, 50));
+    }
+
+    [Test]
+    public static void SurfaceHeightIgnoresTheRoadOverhead()
+    {
+        Vector3[] triangles = [new(0, -3, 0), new(10, -3, 0), new(0, -3, 10), new(0, 6, 0), new(10, 6, 0), new(0, 6, 10)];
+        Check.That(SurfaceHeight.TryAt(triangles, 2, 2, -3, 1, out var low) && low == -3, "stays below");
+        Check.That(SurfaceHeight.TryAt(triangles, 2, 2, 5.5f, 1, out var high) && high == 6, "stays above");
+        Check.That(!SurfaceHeight.TryAt(triangles, 20, 2, 0, 1, out _), "nothing outside");
+    }
+
+    [Test]
+    public static void EveryRoadProfileFitsItsRoad()
+    {
+        const int heights = 10;
+        var world = Check.World();
+        using var index = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(world, "index.json")));
+        var profiles = 0;
+        foreach (var tile in index.RootElement.GetProperty("tiles").EnumerateObject())
+        {
+            var v = tile.Value;
+            var pack = index.RootElement.GetProperty("packs").GetProperty(v.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
+            var blob = new byte[v.GetProperty("len").GetInt32()];
+            using (var f = File.OpenRead(Path.Combine(world, pack)))
+            {
+                f.Position = v.GetProperty("off").GetInt64();
+                f.ReadExactly(blob);
+            }
+            var tables = Gdt.ReadTile(blob);
+            if (!tables.TryGetValue(heights, out var h)) continue;
+            var roads = tables[Gdt.Roads];
+            var lengths = new HashSet<(double, int)>();
+            for (var r = 0; r < roads.Rows; r++) lengths.Add((roads.Number("gid", r, -1), roads.Points("pts", r).Length));
+            for (var r = 0; r < h.Rows; r++, profiles++)
+                Check.That(h.Get("z", r) is double[] z && lengths.Contains((h.Number("gid", r, -2), z.Length)), $"profile {r} of tile {tile.Name} fits no road");
+        }
+        Check.That(profiles > 100, "no road profiles found");
+    }
+}

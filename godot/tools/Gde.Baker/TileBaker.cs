@@ -3,17 +3,46 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-internal sealed class TileBaker(double originX, double originY)
+/// <summary>Turns the tables of one tile into cells of triangles and instances, plus one coarse cell for far away.</summary>
+internal sealed partial class TileBaker(double originX, double originY, TerrainRaster? terrain, IReadOnlyDictionary<long, Profile> heights, Style style, Model? tower)
 {
-    private static readonly uint[] Walls = [Rgb(0x9c, 0x4a, 0x35), Rgb(0xb5, 0x65, 0x45), Rgb(0x7d, 0x3f, 0x32), Rgb(0xc9, 0xa2, 0x7a), Rgb(0xd8, 0xd0, 0xc0), Rgb(0x8a, 0x6a, 0x55)];
-    private static readonly uint[] Roofs = [Rgb(0xa8, 0x48, 0x32), Rgb(0x4a, 0x4e, 0x55), Rgb(0x7a, 0x3b, 0x2e), Rgb(0x5d, 0x5f, 0x62)];
     private readonly Dictionary<(int, int), BakedCell> _cells = [];
+    private readonly BakedMesh _far = new() { Kind = MeshKind.BuildingFar };
+    private readonly BakedMesh _farWater = new() { Kind = MeshKind.Water };
 
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
+    public int Trees_ { get; private set; }
 
-    public static uint Rgb(int r, int g, int b) => (uint)(r | (g << 8) | (b << 16) | (255 << 24));
+    public void Bake(Dictionary<int, Table> tables)
+    {
+        const int rails = 6, canopies = 7, parcels = 16;
+        // water and cuttings first: they are the holes in everything that lies flat
+        if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water);
+        if (tables.TryGetValue(Gdt.Roads, out var roads)) ReadRoads(roads);
+        Ground();
+        Water();
+        if (tables.TryGetValue(parcels, out var parcel)) Areas(parcel, Parcel, "use", false);
+        if (tables.TryGetValue(Gdt.Green, out var green)) Areas(green, Green, "kind", true);
+        Roads();
+        if (tables.TryGetValue(rails, out var rail)) Rails(rail);
+        if (tables.TryGetValue(Gdt.Buildings, out var buildings)) Buildings(buildings);
+        if (tables.TryGetValue(canopies, out var canopy)) Canopies(canopy);
+        if (tables.TryGetValue(Gdt.Trees, out var trees)) Trees(trees);
+        if (tables.TryGetValue(Gdt.Furniture, out var furniture)) Furniture(furniture);
+        foreach (var cell in _cells.Values) cell.Meshes.RemoveAll(m => m.Positions.Count == 0);
+    }
+
+    /// <summary>The whole tile as one coarse cell: ground, water, woods, main roads, rails and large buildings.</summary>
+    public BakedCell Far()
+    {
+        var ground = new BakedMesh { Kind = MeshKind.Ground };
+        Geometry.Polygon(ground, [new(0, 0), new(1000, 0), new(1000, 1000), new(0, 1000)], -0.4f, Land);
+        return new BakedCell { Meshes = new[] { ground, _farWater, _far }.Where(m => m.Positions.Count > 0).ToList() };
+    }
 
     private Vector2 Local(Point p) => new((float)(p.X - originX), (float)(p.Y - originY));
+    private bool Inside(Point p) => p.X >= originX && p.X < originX + 1000 && p.Y >= originY && p.Y < originY + 1000;
+    private static bool Inside(Vector2 p) => p.X >= 0 && p.X < 1000 && p.Y >= 0 && p.Y < 1000;
 
     private BakedCell Cell(Vector2 p)
     {
@@ -29,157 +58,35 @@ internal sealed class TileBaker(double originX, double originY)
         return mesh;
     }
 
-    private List<Vector2> Ring(Point[] points)
+    private List<Vector2> Ring(Point[] points) => Ring(Array.ConvertAll(points, Local));
+
+    private static List<Vector2> Ring(Vector2[] points)
     {
         var ring = new List<Vector2>(points.Length);
-        foreach (var p in points)
-        {
-            var v = Local(p);
+        foreach (var v in points)
             if (ring.Count == 0 || Vector2.DistanceSquared(ring[^1], v) > 0.01f) ring.Add(v);
-        }
         if (ring.Count > 1 && Vector2.DistanceSquared(ring[0], ring[^1]) < 0.01f) ring.RemoveAt(ring.Count - 1);
         return ring;
     }
 
-    public void Building(Table t, int row)
+    private static Vector2 Centre(List<Vector2> ring)
     {
-        var ring = Ring(t.Points("pts", row));
-        if (ring.Count < 3) return;
-        var area = Geometry.Area(ring);
-        if (area < 0)
-        {
-            ring.Reverse();
-            area = -area;
-        }
-        var ridge = (float)t.Number("hm", row, 7);
-        var eave = Math.Clamp((float)t.Number("eave", row, ridge), 2.2f, Math.Max(2.2f, ridge));
-        var pitched = ridge - eave > 0.5f && t.Text("rk", row) != "flat";
-        if (!pitched) eave = Math.Max(eave, ridge);
-        var seed = (uint)t.Number("gid", row, row);
-        var wall = Walls[seed % (uint)Walls.Length];
-        var roof = Roofs[seed / 7 % (uint)Roofs.Length];
-
-        var centre = ring.Aggregate(Vector2.Zero, (a, b) => a + b) / ring.Count;
-        var cell = Cell(centre);
-        var near = Mesh(cell, MeshKind.BuildingNear);
-        var solid = Mesh(cell, MeshKind.Collision);
-        var far = area >= 25 ? Mesh(cell, MeshKind.BuildingFar) : null;
-
-        var along = 0f;
-        for (var i = 0; i < ring.Count; i++)
-        {
-            var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-            var d = b - a;
-            var length = d.Length();
-            var normal = Vector3.Normalize(new Vector3(d.Y, 0, -d.X));
-            Wall(near, a, b, eave, normal, wall, along, along + length);
-            Wall(solid, a, b, eave, normal, wall, 0, 0);
-            if (far is not null) Wall(far, a, b, pitched ? (eave + ridge) / 2 : eave, normal, wall, 0, 0);
-            along += length;
-        }
-
-        if (!pitched)
-        {
-            Geometry.Polygon(near, ring, eave, roof);
-            if (far is not null) Geometry.Polygon(far, ring, eave, roof);
-            return;
-        }
-        PitchedRoof(near, ring, centre, eave, ridge, roof);
-        if (far is not null) Geometry.Polygon(far, ring, (eave + ridge) / 2, roof);
+        var sum = Vector2.Zero;
+        foreach (var p in ring) sum += p;
+        return sum / ring.Count;
     }
 
-    private static void Wall(BakedMesh mesh, Vector2 a, Vector2 b, float top, Vector3 normal, uint color, float u0, float u1)
+    private static (Vector2 Min, Vector2 Max) Bounds(List<Vector2> ring)
     {
-        Vector3 a0 = Geometry.At(a, 0), b0 = Geometry.At(b, 0), a1 = Geometry.At(a, top), b1 = Geometry.At(b, top);
-        Geometry.Triangle(mesh, a0, b0, b1, normal, color, new(u0, 0), new(u1, 0), new(u1, top));
-        Geometry.Triangle(mesh, a0, b1, a1, normal, color, new(u0, 0), new(u1, top), new(u0, top));
+        Vector2 min = ring[0], max = ring[0];
+        foreach (var p in ring) (min, max) = (Vector2.Min(min, p), Vector2.Max(max, p));
+        return (min, max);
     }
 
-    // every footprint edge rises to the nearest part of a ridge line along the longest edge
-    private static void PitchedRoof(BakedMesh mesh, List<Vector2> ring, Vector2 centre, float eave, float ridge, uint color)
+    private void Instance(InstanceKind kind, Vector2 v, float height, float scale, float yaw)
     {
-        var axis = Vector2.UnitX;
-        var longest = 0f;
-        for (var i = 0; i < ring.Count; i++)
-        {
-            var d = ring[(i + 1) % ring.Count] - ring[i];
-            if (d.LengthSquared() <= longest) continue;
-            longest = d.LengthSquared();
-            axis = Vector2.Normalize(d);
-        }
-        var half = ring.Max(p => MathF.Abs(Vector2.Dot(p - centre, axis))) * 0.6f;
-        Vector2 Ridge(Vector2 p) => centre + axis * Math.Clamp(Vector2.Dot(p - centre, axis), -half, half);
-
-        for (var i = 0; i < ring.Count; i++)
-        {
-            var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-            Vector3 a0 = Geometry.At(a, eave), b0 = Geometry.At(b, eave), a1 = Geometry.At(Ridge(a), ridge), b1 = Geometry.At(Ridge(b), ridge);
-            Slope(mesh, a0, b0, b1, color);
-            Slope(mesh, a0, b1, a1, color);
-        }
-    }
-
-    private static void Slope(BakedMesh mesh, Vector3 a, Vector3 b, Vector3 c, uint color)
-    {
-        var n = Vector3.Cross(b - a, c - a);
-        if (n.LengthSquared() < 1e-6f) return;
-        n = Vector3.Normalize(n);
-        Geometry.Triangle(mesh, a, b, c, n.Y < 0 ? -n : n, color);
-    }
-
-    public void Area(Table t, int row, MeshKind kind, float height, uint color)
-    {
-        var ring = Ring(t.Points("pts", row));
-        if (ring.Count < 3) return;
-        var centre = ring.Aggregate(Vector2.Zero, (a, b) => a + b) / ring.Count;
-        Geometry.Polygon(Mesh(Cell(centre), kind), ring, height, color);
-    }
-
-    public void Ground()
-    {
-        const float size = BakedTileFile.CellSize;
-        for (var x = 0; x < 1000 / BakedTileFile.CellSize; x++)
-        for (var y = 0; y < 1000 / BakedTileFile.CellSize; y++)
-        {
-            Vector2 o = new(x * size, y * size);
-            Geometry.Polygon(Mesh(Cell(o + new Vector2(1, 1)), MeshKind.Ground), [o, o + new Vector2(size, 0), o + new Vector2(size, size), o + new Vector2(0, size)], -0.3f, Rgb(0x8d, 0x9a, 0x6a));
-        }
-    }
-
-    public void Road(Table t, int row)
-    {
-        var points = t.Points("pts", row);
-        if (points.Length < 2 || t.Get("tunnel", row) is true) return;
-        var cat = t.Text("cat", row);
-        var type = t.Text("type", row);
-        var color = cat == "foot" ? Rgb(0xb4, 0xa8, 0x98) : cat == "cycle" ? Rgb(0xa5, 0x4b, 0x3c) : Rgb(0x55, 0x57, 0x5c);
-        var height = cat switch { "foot" => 0.04f, "cycle" => 0.06f, "minor" => 0.07f, _ => 0.08f };
-        if (type == "pedestrian" && points.Length > 3 && points[0] == points[^1])
-        {
-            Area(t, row, MeshKind.Ground, 0.02f, color);
-            return;
-        }
-        var half = (float)t.Number("width", row, 4) / 2;
-        for (var i = 1; i < points.Length; i++)
-        {
-            Vector2 a = Local(points[i - 1]), b = Local(points[i]);
-            if (Vector2.DistanceSquared(a, b) < 0.01f) continue;
-            var d = Vector2.Normalize(b - a);
-            var side = new Vector2(-d.Y, d.X) * half;
-            // overlap the segments a little so that bends have no gaps
-            a -= d * half * 0.5f;
-            b += d * half * 0.5f;
-            var mesh = Mesh(Cell((a + b) / 2), MeshKind.Ground);
-            Geometry.Triangle(mesh, Geometry.At(a - side, height), Geometry.At(b - side, height), Geometry.At(b + side, height), Vector3.UnitY, color);
-            Geometry.Triangle(mesh, Geometry.At(a - side, height), Geometry.At(b + side, height), Geometry.At(a + side, height), Vector3.UnitY, color);
-        }
-    }
-
-    public void Instance(InstanceKind kind, Point p, float scale, float yaw)
-    {
-        var v = Local(p);
         var cell = Cell(v);
         if (!cell.Instances.TryGetValue(kind, out var list)) cell.Instances[kind] = list = [];
-        list.Add(new Instance(v.X, 0, v.Y, scale, yaw));
+        list.Add(new Instance(v.X, height, v.Y, scale, yaw));
     }
 }
