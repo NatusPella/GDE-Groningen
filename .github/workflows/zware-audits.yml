@@ -75,7 +75,7 @@ jobs:
       CMD: ${{ matrix.cmd }}
       RUW: ${{ matrix.ruw }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -137,7 +137,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       WERELD_RUN: ${{ inputs.wereld_run }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: ${{ inputs.alleen == '' || inputs.alleen == 'verhaaltest' }}
         with:
           persist-credentials: false

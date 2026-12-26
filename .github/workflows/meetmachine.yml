@@ -87,7 +87,7 @@ jobs:
       ONDERDEEL: ${{ matrix.onderdeel }}
       EVENT: ${{ github.event_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
