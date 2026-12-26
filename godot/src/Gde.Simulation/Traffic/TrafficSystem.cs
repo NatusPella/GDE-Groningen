@@ -99,7 +99,7 @@ public sealed partial class TrafficSystem : ISystem
         };
         _routes[slot * RouteLength] = edge;
         ExtendRoute(slot, random);
-        _vehicles[slot].Speed = car ? Math.Min(4, _network.Edges[edge].SpeedKmh) : 2;
+        _vehicles[slot].Speed = car ? Math.Min(4, _network.Edges[edge].SpeedMps) : 2;
         BuildViews();
         return _vehicles[slot].Id;
     }

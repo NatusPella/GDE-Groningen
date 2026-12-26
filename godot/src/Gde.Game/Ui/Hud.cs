@@ -7,7 +7,7 @@ namespace Gde.Game.Ui;
 public partial class Hud : CanvasLayer
 {
     private readonly Texts _texts;
-    private Label _speed = null!, _prompt = null!, _help = null!, _message = null!;
+    private Label _speed = null!, _prompt = null!, _help = null!, _message = null!, _status = null!, _goal = null!, _subtitle = null!;
     private Control _menu = null!;
     private double _messageTime;
 
@@ -33,6 +33,12 @@ public partial class Hud : CanvasLayer
         _prompt.OffsetTop = _prompt.OffsetBottom = -120;
         _help = Line(root, Control.LayoutPreset.BottomLeft, 20);
         _message = Line(root, Control.LayoutPreset.CenterTop, 36);
+        _status = new Label { HorizontalAlignment = HorizontalAlignment.Right };
+        Place(root, _status, 30, 0.6f, 0.02f, 0.98f, 0.12f);
+        _goal = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        Place(root, _goal, 24, 0.02f, 0.02f, 0.4f, 0.3f);
+        _subtitle = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+        Place(root, _subtitle, 28, 0.2f, 0.66f, 0.8f, 0.86f);
 
         _menu = new CenterContainer { Visible = false };
         _menu.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -61,6 +67,21 @@ public partial class Hud : CanvasLayer
         label.GrowVertical = preset == Control.LayoutPreset.CenterTop ? Control.GrowDirection.End : Control.GrowDirection.Begin;
         return label;
     }
+
+    private static void Place(Control root, Label label, int size, float left, float top, float right, float bottom)
+    {
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeConstantOverride("outline_size", 6);
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        root.AddChild(label);
+        (label.AnchorLeft, label.AnchorTop, label.AnchorRight, label.AnchorBottom) = (left, top, right, bottom);
+    }
+
+    public void Status(long money, int stars) => _status.Text = $"€ {money:N0}\n{new string('★', stars)}";
+
+    public void Goal(string text) => _goal.Text = text;
+
+    public void Subtitle(string text) => _subtitle.Text = text;
 
     private void Choice(Container box, string key, Action chosen)
     {

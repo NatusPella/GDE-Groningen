@@ -16,11 +16,11 @@ public static class SpeedCameras
         var candidates = new List<(ulong Order, double X, double Y, double Limit)>();
         foreach (var e in graph.Edges)
         {
-            if ((e.Access & Access.Car) == 0 || e.Bridge || e.AgainstOneWay || e.SpeedKmh < MinSpeedKmh || e.Length < MinLength) continue;
+            if ((e.Access & Access.Car) == 0 || e.Bridge || e.AgainstOneWay || e.SpeedMps * 3.6 < MinSpeedKmh || e.Length < MinLength) continue;
             var (a, b) = (graph.Nodes[e.From], graph.Nodes[e.To]);
             var (x, y) = ((a.X + b.X) / 2, (a.Y + b.Y) / 2);
             var order = new DeterministicRandom(unchecked((ulong)((long)Math.Round(x) * 73856093 ^ (long)Math.Round(y) * 19349663))).Next();
-            candidates.Add((order, x, y, e.SpeedKmh));
+            candidates.Add((order, x, y, Math.Round(e.SpeedMps * 3.6)));
         }
         candidates.Sort();
         var cameras = new List<SpeedCamera>(Count);

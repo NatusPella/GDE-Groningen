@@ -81,7 +81,7 @@ public sealed partial class TrafficSystem
         var half = LengthOf(me.Kind) / 2;
         var first = _network.Edges[_routes[at]];
 
-        var cruise = car ? first.SpeedKmh * me.Cruise : me.Cruise;
+        var cruise = car ? first.SpeedMps * me.Cruise : me.Cruise;
         var limit = cruise;
         var light = double.MaxValue;
         var follow = double.MaxValue;
@@ -101,7 +101,7 @@ public sealed partial class TrafficSystem
             if (i > 0)
             {
                 var previous = _routes[at + i - 1];
-                var allowed = car ? Math.Min(cruise, edge.SpeedKmh * me.Cruise) : cruise;
+                var allowed = car ? Math.Min(cruise, edge.SpeedMps * me.Cruise) : cruise;
                 var dot = _network.DirX[previous] * _network.DirX[e] + _network.DirY[previous] * _network.DirY[e];
                 if (dot < 0.9)
                 {

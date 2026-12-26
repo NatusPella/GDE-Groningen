@@ -6,6 +6,7 @@
   in je eindrapport. Eigen commando's en events staan in je eigen map.
 - Code, namen en comments in het Engels. Spelertekst alleen als `TextKey`, met het Nederlands in
   `text/<systeem>.nl.json`. Zeg "multiplayer", nooit "coop".
+- Namespace `Gde.<Onderdeel>`, nooit `Gde.Simulation.*`: die verbergt de klasse `Gde.Core.Simulation`.
 - Geen "de speler": elke toestand die van een speler is, hangt aan een `PlayerId`. Alles werkt met nul,
   een of meer spelers, ook bij later aansluiten en wegvallen.
 - Systemen praten via `IEvent` en de interfaces in `Gde.Core`, niet via verwijzingen naar elkaar.

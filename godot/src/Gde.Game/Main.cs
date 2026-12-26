@@ -2,6 +2,10 @@ using System.Globalization;
 using System.Text.Json;
 using Gde.Core;
 using Gde.Game.Ui;
+using Gde.Police;
+using Gde.Saving;
+using Gde.Story;
+using Gde.Vehicles;
 using Gde.World;
 using Godot;
 
@@ -17,17 +21,22 @@ public partial class Main : Node3D
     private RoutePath _route = null!;
     private Node3D _car = null!, _walker = null!;
     private Hud? _hud;
-    private readonly Simulation _simulation = new();
+    private GameSession _session = null!;
+    private Actors _carActors = null!, _bikeActors = null!, _policeActors = null!, _vehicleActors = null!;
+    private Dialogue _dialogue = null!;
+    private Texts _texts = null!;
+    private MeshInstance3D _beacon = null!;
+    private double _hudTimer;
     private readonly PlayerId _me = new(1);
     private double _accumulator, _walkX, _walkY, _cameraYaw, _cameraPitch = 0.35;
     private bool _driving;
     private Camera3D _camera = null!;
     private FrameStats? _stats;
-    private double _x, _y, _heading, _speed, _originX, _originY;
+    private double _x, _y, _heading, _speed, _originX, _originY, _previousX, _previousY, _previousHeading;
     private double _bench, _travelled, _elapsed, _autoSpeed = 25, _loadSeconds;
     private string? _report, _shots;
     private int _shot;
-    private bool _ready, _manual;
+    private bool _ready, _manual, _demo;
 
     public override void _Ready()
     {
@@ -37,7 +46,9 @@ public partial class Main : Node3D
         _autoSpeed = double.Parse(args.GetValueOrDefault("--speed") ?? "25", CultureInfo.InvariantCulture);
         _report = args.GetValueOrDefault("--report");
         _shots = args.GetValueOrDefault("--shots");
-        _manual = _bench == 0 && _shots is null;
+        // --demo plays as if the throttle is held, to check the real game path in a screenshot run
+        _demo = args.ContainsKey("--demo");
+        _manual = (_bench == 0 && _shots is null) || _demo;
 
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
@@ -49,20 +60,47 @@ public partial class Main : Node3D
         _streamer.Rebase(_originX, _originY);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
-        _simulation.Join(_me, "speler");
+        var world = args.GetValueOrDefault("--world") ?? ProjectSettings.GlobalizePath("res://../../data/world");
+        _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), ProjectSettings.GlobalizePath("user://saves"));
+        _session.Simulation.Join(_me, "speler");
         _driving = !_manual;
         (_walkX, _walkY) = (_x + 2.5, _y);
+        var next = _route.At(8);
+        _heading = _cameraYaw = Math.Atan2(next.X - _x, next.Y - _y);
+        _carActors = new Actors(this, 260, (new Vector3(1.8f, 0.7f, 4.1f), new Vector3(0, 0.65f, 0), null), (new Vector3(1.6f, 0.55f, 2.1f), new Vector3(0, 1.25f, -0.2f), new Color(0.08f, 0.1f, 0.13f)));
+        _bikeActors = new Actors(this, 140, (new Vector3(0.12f, 0.6f, 1.6f), new Vector3(0, 0.5f, 0), new Color(0.05f, 0.05f, 0.05f)), (new Vector3(0.45f, 0.9f, 0.3f), new Vector3(0, 1.25f, -0.1f), null));
+        _policeActors = new Actors(this, 70, (new Vector3(1.9f, 0.75f, 4.4f), new Vector3(0, 0.7f, 0), null), (new Vector3(1.7f, 0.55f, 2.2f), new Vector3(0, 1.3f, -0.2f), Colors.White), (new Vector3(1.2f, 0.18f, 0.35f), new Vector3(0, 1.66f, -0.2f), new Color(0.05f, 0.2f, 1f)));
+        _vehicleActors = new Actors(this, 16, (new Vector3(1.75f, 0.7f, 4.0f), new Vector3(0, 0.65f, 0), null), (new Vector3(1.55f, 0.55f, 2.0f), new Vector3(0, 1.25f, -0.2f), new Color(0.08f, 0.1f, 0.13f)));
+        var own = _session.Vehicles.Spawn("mug", _x, _y, Math.PI / 2 - _heading);
+        if (_manual)
+        {
+            // you have to be at the car to get in
+            _session.Simulation.Enqueue(new MoveCommand(_me, new WorldPos(_x, _y), Math.PI / 2 - _heading));
+            _session.Simulation.Enqueue(new EnterVehicle(_me, own.Id));
+        }
+        _driving = true;
+        (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+        _beacon = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 2, BottomRadius = 2, Height = 60, RadialSegments = 12 },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.75f, 0.1f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            Visible = false,
+        };
+        AddChild(_beacon);
         // --hud shows the HUD in a screenshot run, to check it on screen
         if (_manual || args.ContainsKey("--hud"))
         {
-            _hud = new Hud();
+            _texts = Texts.Load();
+            _hud = new Hud(_texts);
             AddChild(_hud);
+            _dialogue = new Dialogue();
+            _dialogue.Setup(_texts, _hud, ProjectSettings.GlobalizePath("res://../../../game"));
+            _dialogue.Finished += scene => _session.Simulation.Enqueue(new SceneFinished(_me, scene));
+            AddChild(_dialogue);
             _hud.SaveChosen += SaveGame;
             _hud.LoadChosen += LoadGame;
             _hud.QuitChosen += Quit;
             _hud.Say("ui.loading");
-            var next = _route.At(8);
-            _heading = _cameraYaw = Math.Atan2(next.X - _x, next.Y - _y);
         }
     }
 
@@ -86,7 +124,8 @@ public partial class Main : Node3D
         _walker.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.18f, Height = 0.36f }, Position = new Vector3(0, 1.6f, 0), MaterialOverride = skin });
         AddChild(_walker);
         _car = new Node3D();
-        _car.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.8f, 1.2f, 4.2f) }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.05f, 0.05f), Metallic = 0.5f, Roughness = 0.3f } });
+        // in a benchmark run the route drives this car instead of the simulation
+        if (!_manual) _car.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.8f, 1.2f, 4.2f) }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.05f, 0.05f) } });
         AddChild(_car);
         _camera = new Camera3D { Far = 3000, Fov = 70 };
         AddChild(_camera);
@@ -101,8 +140,7 @@ public partial class Main : Node3D
         if (_ready && !(_hud?.MenuOpen ?? false))
         {
             if (!_manual) FollowRoute(delta);
-            else if (_driving) Drive(delta);
-            else Walk(delta);
+            else if (!_driving) Walk(delta);
             Simulate(delta);
         }
         if (Math.Abs(FocusX - _originX) > 500 || Math.Abs(FocusY - _originY) > 500)
@@ -126,7 +164,7 @@ public partial class Main : Node3D
             return;
         }
 
-        ShowHud();
+        ShowHud(delta);
         _elapsed += delta;
         _stats?.Sample();
         if (_shots is not null && _elapsed > 3 + _shot * 8)
@@ -137,24 +175,105 @@ public partial class Main : Node3D
         if (_bench > 0 && _elapsed >= _bench) Finish();
     }
 
+    private static readonly Color[] Paint = [new("b21e1e"), new("1f4e9c"), new("e8e8e8"), new("202225"), new("2e7d4f"), new("c9a227"), new("7a7f86")];
+
+    private bool Held(Key key) => _manual && (Input.IsPhysicalKeyPressed(key) || (_demo && key == Key.W));
+
     private void Simulate(double delta)
     {
         _accumulator = Math.Min(_accumulator + delta, 0.25);
         while (_accumulator >= Simulation.TickSeconds)
         {
             _accumulator -= Simulation.TickSeconds;
-            _simulation.Enqueue(new MoveCommand(_me, new WorldPos(FocusX, FocusY), _heading));
-            _simulation.Step();
+            if (_session.Vehicles.VehicleOf(_me) is not null)
+                _session.Simulation.Enqueue(new DriveCommand(_me,
+                    (Held(Key.W) ? 1 : 0) - (Held(Key.S) ? 1 : 0),
+                    (Held(Key.D) ? 1 : 0) - (Held(Key.A) ? 1 : 0),
+                    Held(Key.Space) ? 1 : 0));
+            else _session.Simulation.Enqueue(new MoveCommand(_me, new WorldPos(FocusX, FocusY), Math.PI / 2 - _heading));
+            _session.Step();
+            AfterTick();
+        }
+        if (_manual && _driving && _session.Vehicles.VehicleOf(_me) is { } mine)
+        {
+            var blend = _accumulator / Simulation.TickSeconds;
+            var heading = Math.PI / 2 - mine.Heading;
+            _x = _previousX + (mine.X - _previousX) * blend;
+            _y = _previousY + (mine.Y - _previousY) * blend;
+            _heading = _previousHeading + Math.IEEERemainder(heading - _previousHeading, Math.Tau) * blend;
+            _speed = mine.Speed;
+            _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * 0.15);
         }
     }
 
-    private bool NearCar => Math.Abs(_walkX - _x) < 3.5 && Math.Abs(_walkY - _y) < 3.5;
-
-    private void ShowHud()
+    private void AfterTick()
     {
+        if (_session.Vehicles.VehicleOf(_me) is { } mine)
+        {
+            (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+            _driving = true;
+        }
+        _carActors.Begin();
+        _bikeActors.Begin();
+        foreach (var v in _session.Traffic.Vehicles)
+            (v.Kind == Gde.Traffic.VehicleKind.Bike ? _bikeActors : _carActors).Set(v.Id, v.Position, v.Heading, Paint[(v.Variant & 0x7fffffff) % Paint.Length]);
+        _policeActors.Begin();
+        for (var i = 0; i < _session.Police.UnitSlots; i++)
+            if (_session.Police.TryGetUnit(i, out var unit)) _policeActors.Set(unit.Id, unit.Position, unit.Heading, new Color("12306b"));
+        _vehicleActors.Begin();
+        foreach (var v in _session.Vehicles.Vehicles)
+            _vehicleActors.Set(v.Id.Value, v.Position, v.Heading, new Color("d8231f"));
+
+        foreach (var happened in _session.Simulation.LastEvents) Handle(happened);
+    }
+
+    private void Handle(IEvent happened)
+    {
+        switch (happened)
+        {
+            case VehicleImpact hit when hit.Strength > 0.35 && _session.Vehicles.Find(hit.Vehicle)?.Driver == _me:
+                _session.Simulation.Publish(new CrimeCommitted(_me, CrimeKind.Collision, hit.Where));
+                break;
+            case PoliceNotice notice when notice.Player == _me:
+                _hud?.Say(notice.Text.Id);
+                break;
+            case SceneCued cued when cued.Player == _me && _hud is not null:
+                if (_session.StoryContent.Scene(cued.Scene) is { } scene) _dialogue.Cue(scene);
+                break;
+            case StoryMessage message when message.Player == _me:
+                _hud?.Say(message.Text.Id);
+                break;
+            case StepCompleted done when done.Player == _me:
+                _hud?.Say("ui.step_done");
+                break;
+        }
+    }
+
+    private bool NearCar => _session.Vehicles.Vehicles.Any(v => Math.Abs(_walkX - v.X) < 3.5 && Math.Abs(_walkY - v.Y) < 3.5);
+
+    private Gde.Story.StageDef? Stage => (_session.Story.MissionOf(_me) ?? _session.Story.ActivityOf(_me))?.Current;
+
+    private void ShowHud(double delta)
+    {
+        var step = _session.Story.CurrentStep(_me);
+        var stage = Stage;
+        var startable = _session.Story.MissionOf(_me) is null && step is { Kind: StepKind.Mission, Start: { } start } && start.Contains(new WorldPos(FocusX, FocusY));
+        var target = stage?.At ?? (stage is null ? step?.Start : null);
+        _beacon.Visible = target is not null;
+        if (target is not null) _beacon.Position = new Vector3((float)(target.X - _originX), 30, (float)(target.Y - _originY));
         if (_hud is null) return;
-        _hud.Show(_driving ? (Math.Abs(_speed) < 1.5 ? "ui.exit" : null) : NearCar ? "ui.enter" : null,
+
+        _hud.Show(startable ? "ui.start_mission" : _driving ? (Math.Abs(_speed) < 1.5 ? "ui.exit" : null) : NearCar ? "ui.enter" : null,
             _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if ((_hudTimer -= delta) > 0) return;
+        _hudTimer = 0.2;
+        _hud.Status(_session.Economy.Wallet.Balance(_me), _session.Police.Status(_me).Stars);
+        var goal = step is null ? "" : _texts[new TextKey(step.Title)];
+        if (stage?.Label is { } label) goal += "\n" + _texts[new TextKey(label)];
+        if (stage is { Kind: StageKind.Choice, Question: { } question })
+            goal += "\n" + _texts[new TextKey(question)] + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {_texts[new TextKey(o.Label)]}"));
+        if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
+        _hud.Goal(goal);
     }
 
     public override void _UnhandledInput(InputEvent happened)
@@ -166,71 +285,74 @@ public partial class Main : Node3D
                 _cameraYaw -= motion.Relative.X * 0.003;
                 _cameraPitch = Math.Clamp(_cameraPitch + motion.Relative.Y * 0.003, -0.1, 1.2);
                 break;
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }:
-                _hud.SetMenu(!_hud.MenuOpen);
-                break;
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.E } when !_hud.MenuOpen:
-                Toggle();
+            case InputEventKey { Pressed: true, Echo: false } key:
+                if (key.PhysicalKeycode == Key.Escape) _hud.SetMenu(!_hud.MenuOpen);
+                else if (!_hud.MenuOpen) Press(key.PhysicalKeycode);
                 break;
         }
+    }
+
+    private void Press(Key key)
+    {
+        if (key == Key.E) Toggle();
+        else if (key == Key.Enter) _dialogue.Skip();
+        else if (key == Key.M && _session.Story.CurrentStep(_me) is { } step) _session.Simulation.Enqueue(new StartMission(_me, step.Id));
+        else if (key is >= Key.Key1 and <= Key.Key4) _session.Simulation.Enqueue(new ChooseOption(_me, (int)(key - Key.Key1)));
     }
 
     private void Toggle()
     {
-        if (_driving && Math.Abs(_speed) < 1.5)
+        if (_session.Vehicles.VehicleOf(_me) is { } mine)
         {
+            _session.Simulation.Enqueue(new ExitVehicle(_me));
+            if (Math.Abs(mine.Speed) >= 1.5) return;
             _driving = false;
             _speed = 0;
             (_walkX, _walkY) = (_x + Math.Cos(_heading) * 1.8, _y - Math.Sin(_heading) * 1.8);
         }
-        else if (!_driving && NearCar) _driving = true;
+        else if (_session.Vehicles.Vehicles.FirstOrDefault(v => Math.Abs(_walkX - v.X) < 3.5 && Math.Abs(_walkY - v.Y) < 3.5) is { } near)
+        {
+            _session.Simulation.Enqueue(new EnterVehicle(_me, near.Id));
+            (_x, _y, _heading) = (near.X, near.Y, Math.PI / 2 - near.Heading);
+            (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+            _driving = true;
+        }
     }
 
     private void Walk(double delta)
     {
-        var forward = (Input.IsPhysicalKeyPressed(Key.W) ? 1 : 0) - (Input.IsPhysicalKeyPressed(Key.S) ? 1 : 0);
-        var side = (Input.IsPhysicalKeyPressed(Key.A) ? 1 : 0) - (Input.IsPhysicalKeyPressed(Key.D) ? 1 : 0);
+        var forward = (Held(Key.W) ? 1 : 0) - (Held(Key.S) ? 1 : 0);
+        var side = (Held(Key.A) ? 1 : 0) - (Held(Key.D) ? 1 : 0);
         if (forward == 0 && side == 0) return;
         var angle = _cameraYaw + Math.Atan2(side, forward);
-        var pace = (Input.IsPhysicalKeyPressed(Key.Shift) ? 5.5 : 2.4) * delta;
+        var pace = (Held(Key.Shift) ? 5.5 : 2.4) * delta;
         double dx = Math.Sin(angle) * pace, dy = Math.Cos(angle) * pace;
         _walker.Rotation = new Vector3(0, (float)angle, 0);
-        if (Blocked(_walker.Position + Vector3.Up, new Vector3((float)dx, 0, (float)dy), 0.4f)) return;
+        var reach = 1 + 0.4 / Math.Max(pace, 1e-3);
+        if (!_session.World.Clear(_walkX, _walkY, _walkX + dx * reach, _walkY + dy * reach)) return;
         _walkX += dx;
         _walkY += dy;
     }
 
-    private bool Blocked(Vector3 from, Vector3 step, float margin)
-    {
-        if (step.LengthSquared() == 0) return false;
-        var query = PhysicsRayQueryParameters3D.Create(from, from + step + step.Normalized() * margin);
-        return GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
-    }
-
-    private void SaveGame()
-    {
-        var save = _simulation.Save();
-        save["scene"] = new System.Text.Json.Nodes.JsonObject { ["x"] = _x, ["y"] = _y, ["heading"] = _heading, ["walkX"] = _walkX, ["walkY"] = _walkY, ["driving"] = _driving };
-        var path = ProjectSettings.GlobalizePath("user://save.json");
-        File.WriteAllText(path + ".tmp", save.ToJsonString());
-        File.Move(path + ".tmp", path, true);
-        _hud!.Say("ui.saved");
-    }
+    private void SaveGame() => _hud!.Say(_session.Saves.Write(1, _session.Simulation, "speler") == WriteStatus.Ok ? "ui.saved" : "ui.save_failed");
 
     private void LoadGame()
     {
-        var path = ProjectSettings.GlobalizePath("user://save.json");
-        if (!File.Exists(path))
+        var result = _session.Saves.Load(1);
+        if (result.Document is null || !SaveStore.TryApply(_session.Simulation, result.Document))
         {
             _hud!.Say("ui.no_save");
             return;
         }
-        var save = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-        _simulation.Load(save);
-        _simulation.Join(_me, "speler");
-        var scene = save["scene"]!;
-        (_x, _y, _heading) = (scene["x"]!.GetValue<double>(), scene["y"]!.GetValue<double>(), scene["heading"]!.GetValue<double>());
-        (_walkX, _walkY, _driving) = (scene["walkX"]!.GetValue<double>(), scene["walkY"]!.GetValue<double>(), scene["driving"]!.GetValue<bool>());
+        var player = _session.Simulation.Join(_me, "speler");
+        _driving = _session.Vehicles.VehicleOf(_me) is { };
+        if (_session.Vehicles.VehicleOf(_me) is { } mine) (_x, _y, _heading) = (mine.X, mine.Y, Math.PI / 2 - mine.Heading);
+        else
+        {
+            (_walkX, _walkY) = (player.Position.X, player.Position.Y);
+            if (_session.Vehicles.Vehicles is [var car, ..]) (_x, _y, _heading) = (car.X, car.Y, Math.PI / 2 - car.Heading);
+        }
+        (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
         _speed = 0;
         _cameraYaw = _heading;
         // the world around the new place loads behind the loading message
@@ -248,29 +370,14 @@ public partial class Main : Node3D
         _heading += Math.IEEERemainder(target - _heading, Math.Tau) * Math.Min(1, delta * 6);
     }
 
-    private void Drive(double delta)
-    {
-        var throttle = (Input.IsPhysicalKeyPressed(Key.W) ? 1 : 0) - (Input.IsPhysicalKeyPressed(Key.S) ? 1 : 0);
-        var steer = (Input.IsPhysicalKeyPressed(Key.A) ? 1 : 0) - (Input.IsPhysicalKeyPressed(Key.D) ? 1 : 0);
-        var brake = Input.IsPhysicalKeyPressed(Key.Space) ? 3.5 : 0.35;
-        _speed = Math.Clamp(_speed + throttle * 12 * delta - _speed * brake * delta, -8, 35);
-        _heading += steer * delta * 1.8 * Math.Clamp(_speed / 8, -1, 1);
-        double dx = Math.Sin(_heading) * _speed * delta, dy = Math.Cos(_heading) * _speed * delta;
-        if (Blocked(_car.Position + Vector3.Up * 0.8f, new Vector3((float)dx, 0, (float)dy), 2.2f))
-        {
-            _speed = 0;
-            return;
-        }
-        _x += dx;
-        _y += dy;
-        // the camera swings back behind the car while it moves
-        _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * 0.15);
-    }
-
     private void Place(double delta)
     {
         _car.Position = new Vector3((float)(_x - _originX), 0, (float)(_y - _originY));
-        _car.Rotation = new Vector3(0, (float)_heading, 0);
+        var blend = (float)(_accumulator / Simulation.TickSeconds);
+        _carActors.Draw(blend, _originX, _originY);
+        _bikeActors.Draw(blend, _originX, _originY);
+        _policeActors.Draw(blend, _originX, _originY);
+        _vehicleActors.Draw(blend, _originX, _originY);
         _walker.Visible = !_driving;
         var yaw = _manual ? _cameraYaw : _heading;
         if (!_driving) _walker.Position = new Vector3((float)(_walkX - _originX), 0, (float)(_walkY - _originY));

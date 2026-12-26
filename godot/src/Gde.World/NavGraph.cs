@@ -8,7 +8,7 @@ public enum Access { None = 0, Foot = 1, Bike = 2, Car = 4, Bus = 8 }
 public readonly record struct NavNode(double X, double Y);
 
 /// <summary>One direction of a road segment. AgainstOneWay: closed to drivers and riders, open to people on foot.</summary>
-public readonly record struct NavEdge(int From, int To, double Length, double SpeedKmh, Access Access, bool AgainstOneWay, bool Bridge);
+public readonly record struct NavEdge(int From, int To, double Length, double SpeedMps, Access Access, bool AgainstOneWay, bool Bridge);
 
 /// <summary>Road graph of the built tiles (NAV section, type 13). Edges are directed.</summary>
 public sealed class NavGraph
@@ -35,11 +35,11 @@ public sealed class NavGraph
         return id;
     }
 
-    public void AddEdge(NavNode from, NavNode to, double length, double speedKmh, Access access, bool againstOneWay = false, bool bridge = false)
+    public void AddEdge(NavNode from, NavNode to, double length, double speedMps, Access access, bool againstOneWay = false, bool bridge = false)
     {
         var (a, b) = (Node(from.X, from.Y), Node(to.X, to.Y));
         _outgoing[a].Add(_edges.Count);
-        _edges.Add(new NavEdge(a, b, length, speedKmh, access, againstOneWay, bridge));
+        _edges.Add(new NavEdge(a, b, length, speedMps, access, againstOneWay, bridge));
     }
 
     /// <summary>Loads the given tiles of a built world directory (index.json and .gdp packs).</summary>

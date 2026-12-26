@@ -58,7 +58,7 @@ public sealed class TrafficNetwork
                 if (Edges[other].To == edge.From) { Reverse[e] = other; break; }
 
             // the NAV speed column is in m/s, despite the name of the field
-            byte fallback = edge.SpeedKmh >= 17 ? (byte)3 : edge.SpeedKmh >= 11 ? (byte)2 : edge.SpeedKmh >= 7 ? (byte)1 : (byte)0;
+            byte fallback = edge.SpeedMps >= 17 ? (byte)3 : edge.SpeedMps >= 11 ? (byte)2 : edge.SpeedMps >= 7 ? (byte)1 : (byte)0;
             var (road, rank) = map?.Segment(a, b, fallback) ?? (-1, fallback);
             Rank[e] = rank;
             (Rule[e], Stop[e]) = map?.Arm(b, road) ?? (ArmRule.Unknown, 4f);
