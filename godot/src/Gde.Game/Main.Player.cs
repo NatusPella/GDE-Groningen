@@ -53,7 +53,7 @@ public partial class Main
     private bool Held(Key key) => _manual && !Capturing && (Input.IsPhysicalKeyPressed(key) || (_demo && key == Key.W));
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_shop?.Open ?? false);
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_shop?.Open ?? false) || (_director?.Filming ?? false);
 
     private void Simulate(double delta)
     {
@@ -114,7 +114,7 @@ public partial class Main
     private void Walk(double delta)
     {
         _walkSpeed = 0;
-        if (_driving || Carried || Capturing || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false) || (_director?.Filming ?? false)) return;
+        if (_driving || Carried || Capturing || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false)) return;
         var forward = (Held(Key.W) ? 1 : 0) - (Held(Key.S) ? 1 : 0);
         var side = (Held(Key.A) ? 1 : 0) - (Held(Key.D) ? 1 : 0);
         if (forward == 0 && side == 0) return;

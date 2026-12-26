@@ -41,6 +41,9 @@ public partial class Main
             case PoliceNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;
+            case SceneCued cued when cued.Player == Me && _noFilms:
+                Send(new SceneFinished(Me, cued.Scene));
+                break;
             case SceneCued cued when cued.Player == Me && _director is not null:
                 if (_session.StoryContent.Scene(cued.Scene) is { } scene) _director.Cue(scene);
                 break;

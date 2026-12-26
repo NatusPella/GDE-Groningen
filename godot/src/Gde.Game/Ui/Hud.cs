@@ -96,6 +96,9 @@ public partial class Hud : CanvasLayer
 
     public void Subtitle(string text) => _subtitle.Text = text;
 
+    /// <summary>Speed, help, clock and goal; off while a film plays. Messages, subtitles and the menu stay.</summary>
+    public void Dashboard(bool visible) => _speed.Visible = _help.Visible = _status.Visible = _goal.Visible = _prompt.Visible = visible;
+
     private void Choice(Container box, string key, Action chosen)
     {
         var button = new Button { Text = _texts[new TextKey(key)] };

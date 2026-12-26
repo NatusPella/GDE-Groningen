@@ -113,6 +113,9 @@ public partial class Main
         _director.FilmingChanged += filming =>
         {
             if (!filming) _camera.MakeCurrent();
+            // a film has the screen to itself
+            _hud!.Dashboard(!filming);
+            if (_nav is not null) _nav.Visible = !filming;
         };
         AddChild(_director);
     }

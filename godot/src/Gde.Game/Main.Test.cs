@@ -9,12 +9,12 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --at=x,y starts on foot there; --hour=h moves the
-/// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input.
+/// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
 {
     private string? _shots;
-    private bool _demo;
+    private bool _demo, _noFilms;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press;
@@ -26,6 +26,7 @@ public partial class Main
         _shots = args.GetValueOrDefault("--shots");
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
+        _noFilms = args.ContainsKey("--no-films");
         if (args.TryGetValue("--shot-at", out var times))
             _shotAt = [.. times.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture))];
         foreach (var press in args.GetValueOrDefault("--press")?.Split(',') ?? [])
