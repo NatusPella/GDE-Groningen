@@ -1,0 +1,60 @@
+{
+ "missionSteps": {
+  "M05": 3,
+  "M16": 6,
+  "M08": 7
+ },
+ "flawlessJobs": {
+  "bus": "sj_bus",
+  "lijn": "sj_lijn",
+  "rondvaart": "sj_rondvaart",
+  "rondvaarttour": "sj_rondvaart",
+  "verhuizing": "sj_verhuizing"
+ },
+ "streakJobs": ["bezorger", "fietsdepot", "krantenwijk", "taxi"],
+ "legendRounds": 44,
+ "maxStats": ["topSpeed", "maxWanted", "wantedStreak", "maxMoney", "nearMissReeks", "kaartVerkend", "careerFirstJobs", "bzPercelen", "bzStandplaatsen", "bzStreken", "tuneFullBuild", "sj_bezorger_streak", "sj_fietsdepot_streak", "sj_krantenwijk_streak", "sj_taxi_streak"],
+ "ownStats": ["topSpeed", "driven", "walked", "swum", "sailed", "coopTime", "stolen", "wrecks", "maxWanted", "wantedStreak", "maxMoney", "purchases", "spent", "sjRounds", "sjEarned", "slept", "sj_bezorger_streak", "sj_fietsdepot_streak", "sj_krantenwijk_streak", "sj_taxi_streak", "aaien", "visVangsten", "botsautoRides", "driftRuns", "hengelSessions", "kartRaces", "padelMatches", "reuzenradRides", "skateRuns"],
+ "fed": {
+  "stats": ["topSpeed", "driven", "walked", "swum", "sailed", "coopTime", "stolen", "wrecks", "maxWanted", "wantedStreak", "maxMoney", "purchases", "spent", "sjRounds", "sjEarned", "slept", "sj_bezorger_streak", "sj_fietsdepot_streak", "sj_krantenwijk_streak", "sj_taxi_streak", "aaien", "visVangsten", "botsautoRides", "driftRuns", "hengelSessions", "kartRaces", "padelMatches", "reuzenradRides", "skateRuns"],
+  "sets": ["vehicleTypes", "wijken", "landmarks", "herkenningspunten", "sjJobs", "kunstwerken", "wrakvondsten", "eierballen", "geheimen", "vissoorten"],
+  "counts": ["missionsDone"],
+  "ids": ["m3_klaar", "m6_klaar", "m7_klaar", "bus", "politieauto", "opgepakt", "ontsnapt_5", "geflitst", "ommelanden", "zonsopgang", "onweer", "bz_perceel", "sj_legende", "botsauto_goud", "botsauto_klaar", "carbid_goud", "carbid_klaar", "carillon_goud", "carillon_klaar", "discgolf_ace", "discgolf_achttien", "discgolf_goud", "discgolf_klaar", "drift_5000", "drift_goud", "hengel_klaar", "kart_goud", "kart_klaar", "kart_snel", "klim_foutloos", "klim_goud", "klim_klaar", "padel_klaar", "padel_winst", "pannenkoek_goud", "pannenkoek_klaar", "putt_goud", "putt_klaar", "ringrace_goud", "ringrace_klaar", "skate_goud", "skate_klaar", "ski_goud", "ski_klaar", "vlieg_geslaagd", "vlieg_goud", "wandel_goud", "wandel_klaar", "zwem_goud", "zwem_klaar", "vis_gracht", "vis_kanaal", "vis_meer", "vis_plas", "vis_rivier", "vis_sloot", "vis_wad", "vis_alles", "vis_meerval", "hengel_karper"]
+ },
+ "waiting": {
+  "stats": ["gebied_buurt", "gebied_wijk", "gebied_woonplaats", "gebied_gemeente", "gebied_provincie"],
+  "sets": [],
+  "counts": [],
+  "ids": ["wasted", "sj_bus", "sj_lijn", "sj_rondvaart", "sj_verhuizing"]
+ },
+ "activities": {
+  "carbid": {"finished": "always", "done": ["carbid_klaar"], "gold": ["carbid_goud"]},
+  "discgolf": {"finished": "always", "done": ["discgolf_klaar"], "gold": ["discgolf_goud"], "ace": "discgolf_ace"},
+  "discgolf-achttien": {"finished": "always", "done": ["discgolf_klaar", "discgolf_achttien"], "gold": ["discgolf_goud"], "ace": "discgolf_ace"},
+  "pitchputt": {"finished": "always", "done": ["putt_klaar"], "gold": ["putt_goud"]},
+  "padel": {"finished": "always", "done": ["padel_klaar"], "win": ["padel_winst"], "stats": ["padelMatches"]},
+  "skatepark": {"finished": "always", "done": ["skate_klaar"], "gold": ["skate_goud"], "stats": ["skateRuns"]},
+  "kermis": {"finished": "always", "done": ["botsauto_klaar"], "gold": ["botsauto_goud"], "stats": ["botsautoRides"]},
+  "hoogvlieger": {"finished": "always", "stats": ["reuzenradRides"]},
+  "kartbaan": {"finished": "result", "done": ["kart_klaar"], "first": ["kart_goud"], "stats": ["kartRaces"]},
+  "kart-tijdattack": {"finished": "result", "done": ["kart_klaar"], "stats": ["kartRaces"], "fast": {"id": "kart_snel", "at": 31.5}},
+  "ringrace": {"finished": "result", "done": ["ringrace_klaar"], "first": ["ringrace_goud"]},
+  "wandeling": {"finished": "result", "done": ["wandel_klaar"], "gold": ["wandel_goud"]},
+  "zwembad": {"finished": "always", "done": ["zwem_klaar"], "gold": ["zwem_goud"]},
+  "klimtoren": {"finished": "result", "done": ["klim_klaar"], "gold": ["klim_goud"], "clean": "klim_foutloos"},
+  "waterski": {"finished": "always", "done": ["ski_klaar"], "gold": ["ski_goud"]},
+  "hengelen": {"finished": "score", "done": ["hengel_klaar"], "stats": ["hengelSessions"]},
+  "carillon": {"finished": "result", "done": ["carillon_klaar"], "gold": ["carillon_goud"]},
+  "pannenkoek": {"finished": "score", "done": ["pannenkoek_klaar"], "gold": ["pannenkoek_goud"]},
+  "drift-oost": {"finished": "score", "done": [], "gold": ["drift_goud"], "stats": ["driftRuns"], "big": {"id": "drift_5000", "at": 5000}},
+  "drift-station": {"finished": "score", "done": [], "gold": ["drift_goud"], "stats": ["driftRuns"], "big": {"id": "drift_5000", "at": 5000}},
+  "drift-hoendiep": {"finished": "score", "done": [], "gold": ["drift_goud"], "stats": ["driftRuns"], "big": {"id": "drift_5000", "at": 5000}},
+  "vliegschool": {"finished": "always", "done": ["vlieg_geslaagd"], "gold": ["vlieg_goud"]}
+ },
+ "fish": {
+  "all": ["baars", "bittervoorn", "bot", "brasem", "giebel", "harder", "haring", "houting", "kabeljauw", "karper", "kolblei", "kroeskarper", "meerval", "modderkruiper", "paling", "rivierprik", "ruisvoorn", "schol", "snoek", "snoekbaars", "spiering", "stekelbaars", "tong", "voorn", "wijting", "winde", "zeebaars", "zeeforel", "zeelt"],
+  "allId": "vis_alles",
+  "waters": {"vis_gracht": ["baars", "brasem", "giebel", "karper", "meerval", "paling", "ruisvoorn", "snoek", "snoekbaars", "stekelbaars", "voorn", "zeelt"], "vis_plas": ["baars", "brasem", "giebel", "karper", "kolblei", "meerval", "paling", "ruisvoorn", "snoek", "voorn", "zeelt"], "vis_meer": ["baars", "brasem", "karper", "kolblei", "meerval", "paling", "ruisvoorn", "snoek", "snoekbaars", "voorn", "zeelt"], "vis_kanaal": ["baars", "brasem", "kolblei", "meerval", "paling", "rivierprik", "snoek", "snoekbaars", "voorn", "winde"], "vis_rivier": ["baars", "bot", "brasem", "harder", "houting", "kolblei", "paling", "rivierprik", "snoek", "snoekbaars", "spiering", "voorn", "winde", "zeeforel"], "vis_sloot": ["bittervoorn", "giebel", "kroeskarper", "modderkruiper", "paling", "ruisvoorn", "snoek", "stekelbaars", "voorn", "zeelt"], "vis_wad": ["bot", "harder", "haring", "houting", "kabeljauw", "paling", "schol", "spiering", "tong", "wijting", "zeebaars", "zeeforel"]},
+  "species": {"meerval": "vis_meerval", "karper": "hengel_karper"}
+ }
+}
