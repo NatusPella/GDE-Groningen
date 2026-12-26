@@ -7,6 +7,7 @@ import { hoofdspeler } from './players.js';
 //
 // De machines zijn gewone voertuigen (playerOwned, nooit diefstal): instappen met E zoals altijd. Een trekker zonder diesel of een versleten machine
 // kruipt nog naar het erf. Samen spelen: een gast ziet en bestuurt dit niet (zijn eigen bedrijf staat in zijn eigen spel, #429).
+import { stapArm, armInvoer } from './laadarm.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { Vehicle, MACHINE_MODELLEN } from './vehicle.js';
 import { getScene, getCamera } from './scene3d.js';
@@ -64,7 +65,8 @@ export const maatVan = (id) => { const d = PC.perceelDef(id); return d ? veldMaa
 const veldStraal = (maat) => { const h = fieldHalf(maat); return Math.max(VEL_R, Math.hypot(h.hl, h.hw) + 5); };
 const rijenVan = (pos, maat) => akkerRijen({ x: pos.x, y: pos.y }, pos.a, { rijen: maat.rijen, len: maat.len });
 export const AFLEVER_R = 22;           // m van de afnemer
-export const TOETS = { pto: 'G', hef: 'T', los: 'X', tank: 'R' };
+const isLaadmachine = (m) => PC.MACHINE_CATALOGUS[m.type]?.type === 'laadmachine';
+export const TOETS = { pto: 'G', hef: 'T', los: 'X', tank: 'R', armOp: 'Z', armNeer: 'X', bakIn: 'komma', bakUit: 'punt' };
 const UREN_PER_S = 24 / DAY_LENGTH_S;  // een speluur is een minuut
 const GROND = { braak: 0x9aa05a, geploegd: 0x5b3e22, cult: 0x7a5a36, gezaaid: 0x6d4c2c, mest: 0x4f3a24, spuit: 0x6a5f38, stoppel: 0xcdb061 };
 // De afnemers staan bij Hoogkerk, op een weg vlakbij (de plek wordt bij de eerste rit op de dichtstbijzijnde weg gelegd). Verzonnen bedrijven.
@@ -1150,6 +1152,7 @@ export function updateBoerderijWereld(dt, w) {
     S.huidig = v;
     const imp = rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
     const gast = v.coopBestuurder > 0;
+    if (!gast && isLaadmachine(m)) v.laadArm = stapArm(v.laadArm, armInvoer(w.input), dt);
     if (gast) autoBediening(w, v, rig, m, imp);
     rijdt(dt, w, v, m, rig, imp);
     werkStapWereld(dt, w, v, rig, m, imp, gast ? v.coopBestuurder : 0);
@@ -1355,6 +1358,7 @@ export function interactBoerderijWereld(w) {
     }
     if (input.wasPressed('x')) {
       input.consume('x');
+      if (isLaadmachine(m)) return false; // bij de laadmachine laat X de arm zakken
       if (!rig.werktuig) { zeg(w, 'los', 'Er hangt niets achter.', 2, 3); return true; }
       if (Math.abs(v.speed) > 0.6) { zeg(w, 'los', 'Sta stil om los te koppelen.', 2, 3); return true; }
       doeLos(w, rig, v.farm);
@@ -1547,6 +1551,7 @@ function bepaalPrompt(w) {
   if (bed.hef) stand.push(`hef ${rig.hef} (${TOETS.hef})`);
   if (bed.pto) stand.push(`aftakas ${rig.pto ? 'aan' : 'uit'} (${TOETS.pto})`);
   if (rig.werktuig) stand.push(`${TOETS.los} los`);
+  if (isLaadmachine(m)) stand.push(`arm ${TOETS.armOp}/${TOETS.armNeer}`, `bak ${TOETS.bakIn}/${TOETS.bakUit}`);
   stand.push(`diesel ${pctTxt(M.brandstofPct(m))}`);
   if (m.slijtage >= 30) stand.push(`slijtage ${Math.round(m.slijtage)}%`);
   const naam = impRec ? WT.naamVan(impRec) : WT.naamVan(m);

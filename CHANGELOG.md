@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 - Samen spelen: bij de museumkraak krijgt alleen wie meedoet (J) nog een rol en een deel van de buit. Eerst kon het slot, de lasers of de kluis toevallen aan iemand die niet meedeed of weggevallen was, waarna de anderen bleven wachten.
+- In de laadmachine bedien je nu de laadarm: Z heft de arm, X laat hem zakken, komma en punt kantelen de bak. Samen spelen: de arm beweegt in het spel van wie het erf draait; een gast ziet hem nog in rijstand.
 - De werktuigen van de boerderij zien er veel meer uit als echte machines: een ploeg met gebogen rijsters en een kouterschijf, een cultivator met kromme tanden en een rol, een zaaimachine met bak en zaaipijpen, en meer vorm aan mestwagen, spuit, maaier en aanhanger. Tijdens het werk draaien schijven, rol en strooiers en komt er nevel uit de spuit; bij zaaimachine, mestwagen en spuit zie je hoe vol ze zijn, en als je trekker in puin ligt hangt het werktuig scheef en roestig. Nog niet in het spel bekeken. Samen spelen: alleen beeld; een medespeler ziet de bewegingen, niet het vulpeil.
 - De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
 
