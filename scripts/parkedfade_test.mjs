@@ -29,7 +29,7 @@ ok(/setAttribute\('aBorn'/.test(src) && /aBorn\.array\.fill\(car\._born/.test(sr
   await import('./node3d.mjs');
   const THREE = await import('three');
   await import('../game/js/player.js');
-  const { syncParkedLayer } = await import('../game/js/parked3d.js');
+  const { syncParkedLayer, keepUntilBaked } = await import('../game/js/parked3d.js');
   const echt = performance.now.bind(performance);
   let klok = 100000, stap = 0;
   performance.now = () => (klok += stap);
@@ -53,6 +53,15 @@ ok(/setAttribute\('aBorn'/.test(src) && /aBorn\.array\.fill\(car\._born/.test(sr
   ok(laag.children.length > 0 && klok / 1000 - eersteZien > PARKED_FADE_S, 'de bak duurde langer dan de intrede');
   const born = laag.children[0].geometry.attributes.aBorn.array[0];
   ok(fadeProgress(klok / 1000, born) < 0.1, 'de auto begint pas in te zetten als hij in beeld komt');
+  // #1548: een auto die weer gaat slapen houdt zijn live model tot het blok hem tekent
+  const behouden = () => { const k = new Set(); keepUntilBaked(sleeping, new Set([auto.id]), k); return k.has(auto.id); };
+  ok(!behouden(), 'staat hij in het blok, dan mag het live model weg');
+  stap = 0; sleeping.delete(auto); syncParkedLayer(scene, sleeping, actor, player, 200); // gewekt
+  stap = 0.4; sleeping.add(auto); syncParkedLayer(scene, sleeping, actor, player, 200); // slaapt weer
+  ok(behouden(), 'de herbak duurt meer dan een beeld: het live model blijft');
+  for (let i = 0; i < 400 && behouden(); i++) { klok += 200; player.x = (i % 2) * 0.01; syncParkedLayer(scene, sleeping, actor, player, 200); }
+  ok(!behouden(), 'na de herbak neemt het blok het over');
+  ok(/_vehSeen\.clear\(\); keepUntilBaked\(sleepingParkedCars\(world\), vehicleMeshes, _vehSeen\)/.test(fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8')), 'scene3d vraagt het vóór het slopen');
   // buiten de tekenafstand en terug: opnieuw intreden
   stap = 0; player.x = -500; for (let i = 0; i < 40; i++) syncParkedLayer(scene, sleeping, actor, player, 200);
   ok(auto._born === undefined, 'buiten de tekenafstand vervalt de geboortetijd');

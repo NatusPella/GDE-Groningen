@@ -90,7 +90,7 @@ import { bindCullHost, cullOffscreenActors, restoreCulledActors, culledActors, k
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
 import { sleepingParkedCars, setParkedRadius } from './parkedcars.js'; import { createParkedPrebuild } from './parkedprebuild.js'; // #1534
-import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.js';
+import { syncParkedLayer, setParkedGlowNight, parkedPending, keepUntilBaked } from './parked3d.js';
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
@@ -665,7 +665,7 @@ const VEH_HEAVY_MS = 30;
 const PED_YIELD_VEH_MS = 40, PED_YIELD_MAX = 3;
 let lastVehMs = 0, pedYieldSkips = 0;
 function syncVehicleMeshes(world, player, spentBefore = 0) {
-  _vehSeen.clear();
+  _vehSeen.clear(); keepUntilBaked(sleepingParkedCars(world), vehicleMeshes, _vehSeen); // #1548: live model tot het blok hem tekent
   const vt0 = performance.now();
   const deadline = vt0 + plan.grant('actors', VEH_BUILD_MS);
   // Tijdens de opening (en de korte nasleep) mogen dichtbij ook maar twee
