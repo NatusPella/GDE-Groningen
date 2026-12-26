@@ -1,0 +1,42 @@
+using Gde.Core;
+
+namespace Gde.Game.Business;
+
+/// <summary>A button: a command for the simulation, or something local to the screen (selection).</summary>
+public sealed record Choice(string Label, ICommand? Command = null, bool Enabled = true, Action? Local = null);
+
+public sealed record Row(string Text, bool Heading, IReadOnlyList<Choice> Choices);
+
+/// <summary>What one tab of a screen shows. Built from the simulation, drawn by SheetScreen.</summary>
+public sealed class Sheet
+{
+    private readonly List<Row> _rows = [];
+
+    public IReadOnlyList<Row> Rows => _rows;
+
+    public void Heading(string text) => _rows.Add(new Row(text, true, []));
+    public void Line(string text, params Choice[] choices) => _rows.Add(new Row(text, false, choices));
+}
+
+/// <summary>
+/// The content of a screen. Engine free: it reads the simulation and offers commands, it never changes state itself.
+/// </summary>
+public abstract class Pages(Func<TextKey, string> texts)
+{
+    /// <summary>Whose screen it is.</summary>
+    public PlayerId Me { get; set; }
+
+    public abstract string Title { get; }
+    public abstract IReadOnlyList<string> Tabs { get; }
+    public abstract Sheet Build(int tab);
+
+    /// <summary>Called when the screen opens: forget selections.</summary>
+    public virtual void Opened() { }
+
+    /// <summary>What to send when the screen closes, if anything.</summary>
+    public virtual ICommand? Closing() => null;
+
+    protected string T(TextKey key) => texts(key);
+    protected string T(string key) => texts(new TextKey(key));
+    protected string F(string key, params object[] args) => string.Format(T(key), args);
+}
