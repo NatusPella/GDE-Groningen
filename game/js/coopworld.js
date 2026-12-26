@@ -13,6 +13,8 @@
 import { airFlags, FL_AIR_SMOKE, FL_AIR_FIRE } from './aircraftdamage.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { VEH_KINDS, MAX_LOOKS, FL_SIREN, FL_HORN, FL_FLAT } from './net/codec.js';
+import { karCode, karUitCode } from './aanhanger.js';
+import { LADINGEN } from './lading.js';
 import { KATALOOG_VERSIE, TRUCK_VORMEN, modelCode, modelUitCode, romSleutel } from './vehicle_catalog.js'; // de modelcode van het catalogusmodel in het uiterlijkrecord (#1460)
 import { lookKind, lookCode, parseLook } from './vehiclelook.js'; // de uiterlijk-tuning in het uiterlijkrecord (epic Autotuning #1155)
 
@@ -144,9 +146,10 @@ export function verzamelEntiteiten(world, bij, { radius = RADIUS, max = MAX_ENTI
 }
 
 // ----------------------------------------------------------- staat en uiterlijk van een voertuig (#428)
-export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine', 'pickup', 'glider', 'bietenrooier']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
+export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine', 'pickup', 'glider', 'bietenrooier', 'aanhanger']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
 export const BOOT_SOORTEN = Object.keys(BOAT_KINDS); // idem: de volgorde in boattypes.js is de code
 const UV = { police: 1, bus: 2, bike: 4, scooter: 8, boat: 16, heli: 32, plane: 64, ambulance: 128, taxi: 256, hero: 512, fat: 1024, moped: 2048, rusty: 4096, electric: 8192, tokkie: 16384, tank: 32768 };
+const LOSSE_OPLEGGER = 100; // het extra-veld van een losse oplegger: 100 + de plek in TRUCK_VORMEN (#1887)
 const HERENFIETS = 16; // het extra-veld van een herenfiets (#1723)
 const MOTOR_VARIANTEN = ['', 'sport', 'naked', 'old', 'enduro', 'toer']; // alleen aan het eind aanvullen: de index gaat over het net (#1420)
 const hexGetal = (c, terug) => {
@@ -196,11 +199,14 @@ export function voertuigUiterlijk(v, id) {
   } else if (m.motorbike) extra = Math.max(1, MOTOR_VARIANTEN.indexOf(m.motorbike));
   else if (v.isBus && m.solo) extra = 1; // de starre 12 m-streekbus (#1723)
   else if (v.isBike && m.stijl === 'heren') extra = HERENFIETS; // boven de motorvarianten, een ouder spel negeert hem
-  else if (m.name === 'truck' && m.vorm) extra = TRUCK_VORMEN.indexOf(m.vorm) + 1; // 0: de gewone bakwagen
+  else if (m.name === 'truck' && m.vorm) extra = TRUCK_VORMEN.indexOf(m.vorm) + 1 + 32 * (m.cab || 0); // 0: de gewone bakwagen; per 32 een andere trekker
+  else if (m.name === 'aanhanger') extra = m.kar ? karCode(m) : LOSSE_OPLEGGER + TRUCK_VORMEN.indexOf(m.vorm);
+  else if (m.kar || m.klus) extra = karCode(m); // kar of ladders (#1887)
   const terug = v.isHeli ? 0xc23b2e : v.isBoat ? 0xe8e6e0 : 0x9aa3ad;
   const kleur2 = v.isBoat ? m.cabin : v.isBus ? m.stripe : (v.isBike || v.isScooter) ? m.rider : null;
   const dents = !v.isBoat && Array.isArray(v.dentLog) ? v.dentLog.slice(-8).map((d) => [+d[0] || 0, +d[1] || 0, +d[2] || 0]) : [];
   const rec = { id, model, fl, len: m.len || 4, wid: m.wid || 1.8, color: hexGetal(m.color, terug), color2: hexGetal(kleur2, 0x2f3a44), extra, dents };
+  if (m.lading) rec.lading = LADINGEN.indexOf(m.lading);
   const kind = lookKind(v);
   const mk = m.mk ? modelCode(m.mk, !!m.mkOud) : 0; // het catalogusmodel: versieveld, modelcode (1 byte) en leeftijd; elke gast tekent dezelfde auto
   if (mk) { rec.mk = mk; rec.mkv = KATALOOG_VERSIE; rec.mkl = Number.isFinite(m.bouwjaar) ? Math.max(0, Math.min(255, 2026 - m.bouwjaar)) : 0; }
@@ -260,10 +266,13 @@ export function uiterlijkSpec(look) {
   if (f & UV.electric) model.electric = true;
   if (f & UV.tokkie) model.tokkie = true;
   if (f & UV.tank) model.tank = true;
-  if (naam === 'truck' && look.extra > 0 && TRUCK_VORMEN[look.extra - 1]) model.vorm = TRUCK_VORMEN[look.extra - 1];
+  if (naam === 'truck' && look.extra > 0 && TRUCK_VORMEN[(look.extra & 31) - 1]) { model.vorm = TRUCK_VORMEN[(look.extra & 31) - 1]; if (look.extra >> 5) model.cab = look.extra >> 5; }
   if (pv.isBus) { model.stripe = hexTekst(look.color2); if (naam === 'bus') { if (look.extra === 1) model.solo = true; else model.trailer = 6.8; } }
   if (pv.isBike && look.extra === HERENFIETS) model.stijl = 'heren';
-  if (model.vorm === 'oplegger') model.trailer = 9.5;
+  if (LADINGEN[look.lading]) model.lading = LADINGEN[look.lading];
+  if (naam === 'aanhanger') { if (look.extra >= LOSSE_OPLEGGER) model.vorm = TRUCK_VORMEN[look.extra - LOSSE_OPLEGGER]; else { karUitCode(model, look.extra); delete model.trailer; } }
+  if (/oplegger$/.test(model.vorm || '') && naam === 'truck') model.trailer = 9.5;
+  else if (naam !== 'aanhanger' && look.extra > 0 && !pv.isBoat && !pv.isBus && !pv.isBike && !pv.isScooter && naam !== 'truck') karUitCode(model, look.extra);
   if (pv.isBike || pv.isScooter) { model.rider = hexTekst(look.color2); if (look.extra > 0 && look.extra < MOTOR_VARIANTEN.length) model.motorbike = MOTOR_VARIANTEN[look.extra]; }
   const cat = look.mk ? modelUitCode(look.mk, look.mkv) : null; // een onbekende versie of code: gewoon het gokmodel van de soort
   if (cat) {

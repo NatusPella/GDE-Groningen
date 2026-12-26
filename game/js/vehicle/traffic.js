@@ -2,6 +2,7 @@
 // Letterlijk uit vehicle.js gehaald. Dit blok kent alleen de weg (map/roads, kruispunten,
 // verkeerslichten) en het voertuig als staatje daarop; de voertuigfysica blijft in vehicle.js.
 
+import { isLang, MIN_BREEDTE_LANG } from '../aanhanger.js';
 import { normalizeAngle, clamp, lerp, closestPointOnSegment } from '../util.js';
 import { turnArc, facadeClearance, nearestOnArc, ARC_PTS } from './turnarcs.js';
 import { roadIndexOf } from '../roadindex.js';
@@ -336,6 +337,8 @@ export function canUseRoad(v, r, map = fitMap, depth = 4) {
   // S14 (#1049): een lang voertuig (vrachtwagen, tankwagen; de bus heeft zijn eigen net) niet over de smalle dienstwegen achter de winkels en
   // tussen de parkeervakken: daar haalt hij elke bocht en elke keerbeweging met de achterkant over de stoep of langs de gevel (Oostwijk)
   if (!v.isBus && (v.model.len || 0) > LONG_VEHICLE_M && r.type === 'service' && (r.width || 0) < NARROW_SERVICE_M) return false;
+  // #1887: een vrachtwagen of een auto met een kar blijft uit krappe straatjes
+  if (!v.missionCar && isLang(v.model) && (r.width || 0) < MIN_BREEDTE_LANG) return false;
   const f = r._fit;
   if (depth <= 0 || !map) return true;
   // Loopt de weg aan dit uiteinde verder? Alleen een aansluitende weg waar DIT voertuig op mag telt: een fietspad, een dichtgezette weg,

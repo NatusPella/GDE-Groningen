@@ -27,7 +27,8 @@ import { measureHead } from './headphones.js';
 import { DitherLOD } from './lod3d.js';
 import * as VAN from './vehicle_van.js'; // bestelbus, ambulance en de cabine van de foodtruck (24-11)
 import { richWheelGeometry, splitGroupAtX, markMapper } from './vehicle_kit.js';
-import { buildBakwagen } from './vehicle_truck.js'; // de bakwagen (24-11)
+import { hangKarAan, legLadders, losseKarMesh } from './aanhanger3d.js';
+import { buildBakwagen, buildLosseOplegger } from './vehicle_truck.js'; // de bakwagen (24-11)
 import { foodtruckOnderdelen } from './vehicle_foodtruck.js'; // de opbouw van de foodtruck (24-11)
 import { KATALOGUS_SLEUTELS, sleutelInfo, trekVan } from './vehicle_catalog.js'; // de catalogusmodellen (#1460): eigen maat en kenmerken op een gedeelde romp
 import { trekOnderdelen } from './vehicle_traits.js';
@@ -982,8 +983,13 @@ function carVariant(v) {
   return v.model.livery || '';
 }
 
+// Een losgekoppelde kar of oplegger (koppelen.js).
+function buildLosseKar(v) {
+  return v.model.kar ? losseKarMesh(v, vehicleMaterials(v.wrecked)) : buildLosseOplegger(v, truckKit());
+}
 function buildCarMesh(v) {
   if (v.isAmbulance) return assembleCar('van', v.model.len, v.model.wid, 0xf1d21c, { ambulance: true, wrecked: v.wrecked, wheelR: 0.34 });
+  if (v.model.name === 'aanhanger') return buildLosseKar(v);
   if (v.model.name === 'truck') return buildTruckMesh(v);
   if (v.model.name === 'trekkerlimo') return buildTrekkerLimoMesh(v);
   if (v.model.name === 'tractor') return buildTractorMesh(v);
@@ -3346,7 +3352,8 @@ export function setBusRearAngle(mesh, busAngle, rearAngle) {
   let d = (rearAngle - busAngle) % (Math.PI * 2);
   if (d > Math.PI) d -= Math.PI * 2;
   else if (d < -Math.PI) d += Math.PI * 2;
-  rear.rotation.y = -Math.max(-BUS_JOINT_MAX_ANGLE, Math.min(BUS_JOINT_MAX_ANGLE, d));
+  const max = rear.userData.maxHoek || BUS_JOINT_MAX_ANGLE; // een kar of oplegger kan verder scharen dan de harmonica
+  rear.rotation.y = -Math.max(-max, Math.min(max, d));
 }
 
 // Dutch police flash blue only: the two bar halves alternate while chasing,
@@ -4394,6 +4401,7 @@ function zetGlasVariant(group, v) {
 export function buildVehicleMesh(v) {
   const t0 = performance.now();
   const group = buildVehicleMeshFor(v);
+  if ((v.model.kar && v.model.name !== 'aanhanger') || v.model.klus) { const mats = vehicleMaterials(v.wrecked); hangKarAan(group, v, mats); legLadders(group, v, mats); } // #1887
   const t1 = performance.now();
   zetStuurwielen(group, v);
   retainCachedGeometries(group); // #787: welke gedeelde geometrieën dit voertuig tekent
