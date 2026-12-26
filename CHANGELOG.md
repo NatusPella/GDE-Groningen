@@ -17,6 +17,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - App op de telefoon: een spel exporteren werkt nu. Je kiest zelf waar het bestand komt (#1610).
 
+- Webversie: het eerste bezoek na een uitgave haalt eerst de nieuwe versie op en herlaadt één keer, zodat oude en nieuwe bestanden niet door elkaar draaien (#1610).
+
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
 - De fout in het 3D-beeld na lang rondrijden kon nog terugkomen bij panden die opnieuw geladen werden; dat is nu ook hersteld. Samen spelen: per speler op het eigen apparaat.
