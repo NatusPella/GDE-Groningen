@@ -6,6 +6,7 @@ using Gde.Economy;
 using Gde.Police;
 using Gde.Saving;
 using Gde.Story;
+using Gde.Terrain;
 using Gde.Traffic;
 using Gde.Vehicles;
 using Gde.World;
@@ -13,7 +14,7 @@ using Gde.World;
 namespace Gde.Game;
 
 /// <summary>The simulation with every finished system wired in.</summary>
-public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianEnvironment
+public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnvironment
 {
     public readonly Simulation Simulation = new();
     public readonly GameWorld World;
@@ -36,15 +37,19 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
     /// <summary>The tiles around the players; the networks and walls follow them.</summary>
     private readonly WorldStreamer<Networks> _streamer;
     private readonly Point[] _spots = new Point[64];
+    private readonly ImportedGames _imported = new();
     private bool _settled;
 
     /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>
     public Task<ProvinceRouter> ProvinceRoutes => _provinceRoutes.Value;
     private readonly Lazy<Task<ProvinceRouter>> _provinceRoutes;
 
-    public GameSession(string worldDirectory, string dataDirectory, string saveDirectory)
+    public GameSession(string worldDirectory, string dataDirectory, string saveDirectory, string? gameDirectory = null)
     {
-        World = new GameWorld();
+        WorldDirectory = worldDirectory;
+        GameDirectory = gameDirectory ?? Path.GetFullPath(Path.Combine(dataDirectory, "..", "..", "game"));
+        World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
+        var graph = NavGraph.Load(worldDirectory);
         var index = WorldIndex.Open(worldDirectory);
         _streamer = new WorldStreamer<Networks>(index, Build);
         _provinceRoutes = new Lazy<Task<ProvinceRouter>>(() => Task.Run(() => ProvinceRouter.Load(index)));
@@ -52,10 +57,11 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
         var start = _streamer.LoadNow([new Point(0, 0)]);
         World.Use(start.Walls);
         Economy = EconomyModule.AddTo(Simulation, EconomyCatalog.Load(Path.Combine(dataDirectory, "economy")));
-        Vehicles = new VehicleSystem(VehicleCatalog.Parse(File.ReadAllText(Path.Combine(dataDirectory, "vehicles", "vehicles.json"))), World, Economy.Wallet);
+        VehicleCatalog = VehicleCatalog.Parse(File.ReadAllText(Path.Combine(dataDirectory, "vehicles", "vehicles.json")));
+        Vehicles = new VehicleSystem(VehicleCatalog, World, Economy.Wallet);
         Traffic = new TrafficSystem(start.Traffic);
         // the speed cameras stay where the city's roads put them, whatever is loaded
-        Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(NavGraph.Load(worldDirectory)));
+        Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
         StoryContent = StoryContent.Load(Path.Combine(dataDirectory, "story"));
         Story = new StorySystem(StoryContent, Economy.Wallet, this);
@@ -68,9 +74,11 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
         Simulation.Add(Traffic);
         Simulation.Add(Police);
         Simulation.Add(Story);
-        Simulation.Add(new ImportedGames());
+        Simulation.Add(_imported);
         Simulation.Add(Map);
         Simulation.Add(Phone);
+        AddModules(dataDirectory, graph);
+        World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
     }
@@ -115,6 +123,7 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
     {
         Simulation.Step();
         Stream();
+        StreamTerrain();
         _carCount = 0;
         foreach (var car in Traffic.Vehicles)
             if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;
@@ -122,8 +131,6 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
 
     bool IPoliceSurroundings.SightClear(WorldPos from, WorldPos to) => World.Clear(from.X, from.Y, to.X, to.Y);
     bool IPoliceSurroundings.InVehicle(PlayerId player) => Vehicles.VehicleOf(player) is not null;
-    public bool Has(PlayerId player, string fact) => false;
-
     double IPedestrianEnvironment.Hour => Clock.Hour;
     int IPedestrianEnvironment.Day => Clock.Day;
     double IPedestrianEnvironment.Wetness => Weather.In(Region.Stad).Wet;

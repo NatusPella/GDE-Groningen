@@ -53,7 +53,6 @@ public sealed class LanGame
         _session = session;
         _offlinePlayer = Me = offlinePlayer;
         _tiles = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(worldDirectory, "index.json"))))[..16];
-        session.Simulation.Add(new VoteSystem());
         session.Simulation.Add(_rules = new HostRules(session));
     }
 

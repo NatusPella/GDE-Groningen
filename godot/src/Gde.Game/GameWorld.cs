@@ -1,5 +1,7 @@
 using Gde.Core;
+using Gde.Terrain;
 using Gde.Vehicles;
+using Surface = Gde.Vehicles.Surface;
 using Gde.World;
 
 namespace Gde.Game;
@@ -44,6 +46,16 @@ public sealed class GameWorld : IVehicleWorld
     }
 
     public void Use(Walls walls) => _walls = walls.Grid;
+
+    /// <summary>Paving, water, height and fuel; without it the world is a flat dry road.</summary>
+    public TerrainWorld? Terrain { get; init; }
+
+    public Func<double, double, Surface, double>? GripModel { get; set; }
+
+    public Surface SurfaceAt(double x, double y) => Terrain?.SurfaceAt(x, y) ?? Surface.Road;
+    public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
+    public double Grip(double x, double y) => GripModel?.Invoke(x, y, SurfaceAt(x, y)) ?? 1;
+    public double FuelPrice(double x, double y) => Terrain?.FuelPrice(x, y) ?? 0;
 
     private static int Cell(double v) => (int)Math.Floor(v / CellSize);
 

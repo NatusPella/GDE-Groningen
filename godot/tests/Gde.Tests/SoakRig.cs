@@ -152,12 +152,11 @@ internal sealed class SoakRig : IDisposable
     {
         var start = Stopwatch.GetTimestamp();
         var session = new GameSession(_world, Path.Combine(Repository(), "godot", "data-src"), _saves);
-        Bridges = new BridgeSystem(_spans);
-        Locks = new LockSystem(_lockDefinitions);
-        Votes = new VoteSystem();
+        Bridges = session.Bridges!;
+        Locks = session.Locks!;
+        Votes = session.Votes;
         Map = new MapSystem();
         Phone = new PhoneSystem();
-        foreach (var system in new ISystem[] { Bridges, Locks, Votes }) session.Simulation.Add(system);
         session.Economy.Property.AddArea("binnenstad", "wijk");
         session.Economy.Property.AddParcel(new ParcelDef("p-1", "a", 2.5, "vrij", "overig"));
         var field = typeof(Simulation).GetField("_systems", BindingFlags.NonPublic | BindingFlags.Instance)!;
