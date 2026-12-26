@@ -131,7 +131,9 @@ public sealed class CutsceneLibrary
         return new CutsceneLibrary(file.Cutscenes);
     }
 
-    public static CutsceneLibrary Load(string directory) => Parse(File.ReadAllText(Path.Combine(directory, "cutscenes.act1.json")));
+    /// <summary>The films of all acts.</summary>
+    public static CutsceneLibrary Load(string directory) =>
+        new(Directory.GetFiles(directory, "cutscenes.act*.json").Order(StringComparer.Ordinal).SelectMany(f => Parse(File.ReadAllText(f)).All));
 }
 
 /// <summary>"from" is a point for a dolly and an actor for an over-the-shoulder shot.</summary>

@@ -15,6 +15,8 @@ namespace Gde.Game;
 /// <summary>What happens after a tick.</summary>
 public partial class Main
 {
+    private static readonly WorldPos GroteMarkt = new(213.81, 9.9);
+
     private void AfterTick()
     {
         if (MyVehicle is not null) (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
@@ -45,7 +47,10 @@ public partial class Main
                 Send(new SceneFinished(Me, cued.Scene));
                 break;
             case SceneCued cued when cued.Player == Me && _director is not null:
-                if (_session.StoryContent.Scene(cued.Scene) is { } scene) _director.Cue(scene);
+                if (_session.StoryContent.Scene(cued.Scene) is not { } scene) break;
+                // the end of the story is staged on the Grote Markt, wherever the player was when it came
+                if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
+                _director.Cue(scene);
                 break;
             case StoryMessage message when message.Player == Me:
                 _hud?.Say(message.Text.Id);

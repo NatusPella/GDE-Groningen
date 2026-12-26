@@ -108,7 +108,8 @@ public partial class Main
         var data = ProjectSettings.GlobalizePath("res://../../data-src/cutscenes");
         _director = new CutsceneDirector
         {
-            Paused = () => !Online && (_hud?.MenuOpen ?? false),
+            // a film waits until the world around its place is on screen
+            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false),
             Clear = _session.World.Clear,
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _session.GameDirectory,
