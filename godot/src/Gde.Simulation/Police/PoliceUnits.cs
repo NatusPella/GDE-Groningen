@@ -1,0 +1,368 @@
+using Gde.Core;
+using Gde.World;
+using Rules = Gde.Police.PoliceRules;
+
+namespace Gde.Police;
+
+public sealed partial class PoliceSystem
+{
+    private const int MaxUnits = 64, RouteLength = 48;
+
+    private const double SpawnMin = 90, SpawnMax = 180, SearchSpawnMin = 70, FootSpawnMin = 35, FootSpawnMax = 80;
+    private const double DespawnRange = 260, IdleDespawnRange = 140, IdleLifetime = 30, FootDespawnRange = 140;
+    private const double DirectRange = 30, FootStop = 6.5, CarStop = 4, DeployRange = 12, FootCopSpeed = 3.5;
+    private const double RoadblockWake = 14, HeliSpotSpeed = 7.5;
+
+    private sealed class Unit
+    {
+        public bool Active, Sees, Deployed, Cutoff;
+        public int Id;
+        public PoliceUnitKind Kind;
+        public PlayerId Target;
+        public WorldPos Position, SearchGoal;
+        public double Heading, Speed, SightTimer, RouteTimer, GoalUntil, Until, IdleSince;
+        public readonly int[] Route = new int[RouteLength];
+        public int RouteCount, RouteAt;
+    }
+
+    private readonly Unit[] _units = new Unit[MaxUnits];
+    private readonly RoadRouter? _router;
+    private int _nextUnitId;
+
+    /// <summary>Upper bound for <see cref="TryGetUnit"/>.</summary>
+    public int UnitSlots => _units.Length;
+
+    public bool TryGetUnit(int slot, out PoliceUnitView view)
+    {
+        var u = _units[slot];
+        view = u.Active ? new PoliceUnitView(u.Id, u.Kind, u.Target, u.Position, u.Heading, u.Speed, u.Sees) : default;
+        return u.Active;
+    }
+
+    private Unit? Add(PoliceUnitKind kind, PlayerId target, WorldPos at, WorldPos facing)
+    {
+        for (var i = 0; i < _units.Length; i++)
+        {
+            var u = _units[i];
+            if (u.Active) continue;
+            u.Active = true;
+            u.Id = ++_nextUnitId;
+            u.Kind = kind;
+            u.Target = target;
+            u.Position = at;
+            u.Heading = Math.Atan2(facing.Y - at.Y, facing.X - at.X);
+            u.Speed = u.SightTimer = u.RouteTimer = u.GoalUntil = u.Until = u.IdleSince = 0;
+            u.Sees = u.Deployed = u.Cutoff = false;
+            u.RouteCount = u.RouteAt = 0;
+            return u;
+        }
+        return null;
+    }
+
+    private bool FarFromEveryone(WorldPos where, double range, SimContext context)
+    {
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+            if (players[i].Connected && players[i].Position.DistanceTo(where) < range) return false;
+        return true;
+    }
+
+    private bool TrySpawnPoint(WorldPos center, double min, double max, Access mode, SimContext context, out WorldPos at)
+    {
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var angle = context.Random.NextDouble() * Math.Tau;
+            var distance = min + context.Random.NextDouble() * (max - min);
+            at = new WorldPos(center.X + Math.Cos(angle) * distance, center.Y + Math.Sin(angle) * distance, center.Height);
+            if (_router is not null)
+            {
+                var node = _router.Nearest(at.X, at.Y, mode);
+                if (node < 0) continue;
+                var p = _router.Node(node);
+                at = new WorldPos(p.X, p.Y, center.Height);
+            }
+            if (FarFromEveryone(at, min, context)) return true;
+        }
+        at = default;
+        return false;
+    }
+
+    private void Spawn(PlayerFile file, Player player, SimContext context)
+    {
+        var now = Now(context);
+        int cars = 0, foot = 0, motors = 0, helis = 0;
+        var roadblock = false;
+        for (var i = 0; i < _units.Length; i++)
+        {
+            var u = _units[i];
+            if (!u.Active || u.Target != file.Player) continue;
+            switch (u.Kind)
+            {
+                case PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor: cars++; break;
+                case PoliceUnitKind.Foot: foot++; break;
+                case PoliceUnitKind.Motor: motors++; break;
+                case PoliceUnitKind.Helicopter: helis++; break;
+                case PoliceUnitKind.Roadblock: roadblock = true; break;
+            }
+        }
+
+        var center = file.Searching ? file.SearchCenter : player.Position;
+        var country = _surroundings.IsCountry(player.Position);
+        var night = _surroundings.IsNight;
+        var min = file.Searching ? SearchSpawnMin : SpawnMin;
+
+        if (now >= file.NextCar && cars < Rules.CarTarget(file.Stars, country, night, Settings.Units))
+        {
+            file.NextCar = now + 0.5;
+            if (TrySpawnPoint(center, min, SpawnMax, Access.Car, context, out var at))
+            {
+                var interceptor = file.Stars >= Rules.InterceptorFrom && cars % Rules.InterceptorEvery == Rules.InterceptorEvery - 1;
+                if (Add(interceptor ? PoliceUnitKind.Interceptor : PoliceUnitKind.Patrol, file.Player, at, center) is { } u) u.Cutoff = cars % 2 == 1;
+                file.NextCar = now + Rules.CarStagger(file.Stars, country, night);
+            }
+        }
+        if (now >= file.NextFoot && foot < Rules.FootTarget(file.Stars))
+        {
+            file.NextFoot = now + 0.6;
+            if (TrySpawnPoint(center, FootSpawnMin, FootSpawnMax, Access.Foot, context, out var at))
+            {
+                Add(PoliceUnitKind.Foot, file.Player, at, center);
+                file.NextFoot = now + 2.2;
+            }
+        }
+        if (file.Stars >= Rules.MotorFrom && now >= file.NextMotor && motors < Rules.MotorMax)
+        {
+            file.NextMotor = now + 3;
+            if (TrySpawnPoint(player.Position, SpawnMin, SpawnMax, Access.Car, context, out var at)) Add(PoliceUnitKind.Motor, file.Player, at, center);
+        }
+        if (file.Stars >= Rules.HeliFrom && helis == 0)
+        {
+            var angle = context.Random.NextDouble() * Math.Tau;
+            Add(PoliceUnitKind.Helicopter, file.Player, new WorldPos(center.X + Math.Cos(angle) * 220, center.Y + Math.Sin(angle) * 220, 30), center);
+        }
+        if (!roadblock) TryRoadblock(file, player, context);
+    }
+
+    private void TryRoadblock(PlayerFile file, Player player, SimContext context)
+    {
+        var now = Now(context);
+        if (!Rules.TryRoadblockPlan(file.Stars, Settings.Roadblocks, out var every, out var life)) return;
+        if (!file.Seen || file.Searching || now < file.NextRoadblock || file.Speed < 6 || !_surroundings.InVehicle(file.Player)) return;
+        file.NextRoadblock = now + 3;
+        var ahead = 95 + Math.Min(45, file.Speed * 2.5);
+        var at = new WorldPos(player.Position.X + Math.Cos(file.Direction) * ahead, player.Position.Y + Math.Sin(file.Direction) * ahead, player.Position.Height);
+        if (_router is not null)
+        {
+            var node = _router.Nearest(at.X, at.Y, Access.Car);
+            if (node < 0) return;
+            var p = _router.Node(node);
+            at = new WorldPos(p.X, p.Y, at.Height);
+        }
+        if (!FarFromEveryone(at, 70, context)) return;
+        // two cars across the road
+        var (sx, sy) = (-Math.Sin(file.Direction) * 2.1, Math.Cos(file.Direction) * 2.1);
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var spot = new WorldPos(at.X + sx * side, at.Y + sy * side, at.Height);
+            if (Add(PoliceUnitKind.Roadblock, file.Player, spot, new WorldPos(spot.X + sx, spot.Y + sy)) is { } u) u.Until = now + life;
+        }
+        file.NextRoadblock = now + every;
+    }
+
+    private void UpdateUnits(SimContext context)
+    {
+        var now = Now(context);
+        for (var i = 0; i < _units.Length; i++)
+        {
+            var u = _units[i];
+            if (!u.Active) continue;
+            var file = Find(u.Target);
+            if (file is null || context.Find(u.Target) is not { Connected: true } player)
+            {
+                u.Active = false;
+                continue;
+            }
+            var distance = u.Position.DistanceTo(player.Position);
+            if (file.Stars == 0)
+            {
+                // the chase is over: the unit waits and leaves once nobody is near
+                if (u.IdleSince == 0) u.IdleSince = now;
+                u.Speed = 0;
+                u.Sees = false;
+                if (u.Kind == PoliceUnitKind.Helicopter || now - u.IdleSince > IdleLifetime || FarFromEveryone(u.Position, IdleDespawnRange, context)) u.Active = false;
+                continue;
+            }
+            u.IdleSince = 0;
+            if (u.Kind == PoliceUnitKind.Helicopter)
+            {
+                UpdateHelicopter(u, file, player, context);
+                continue;
+            }
+            if (file.Stars < Rules.MotorFrom && u.Kind == PoliceUnitKind.Motor && distance > IdleDespawnRange
+                || distance > (u.Kind == PoliceUnitKind.Foot ? FootDespawnRange : DespawnRange))
+            {
+                u.Active = false;
+                continue;
+            }
+            u.SightTimer -= context.Delta;
+            if (u.SightTimer <= 0)
+            {
+                u.SightTimer = Rules.SightInterval;
+                u.Sees = Sees(u, player.Position);
+            }
+            if (u.Kind == PoliceUnitKind.Roadblock)
+            {
+                if (now > u.Until || distance < RoadblockWake) u.Kind = PoliceUnitKind.Patrol;
+                continue;
+            }
+            Drive(u, file, player, distance, context);
+        }
+    }
+
+    private void Drive(Unit u, PlayerFile file, Player player, double distance, SimContext context)
+    {
+        var now = Now(context);
+        var delta = context.Delta;
+        var onFoot = u.Kind == PoliceUnitKind.Foot;
+        var targetInVehicle = _surroundings.InVehicle(file.Player);
+
+        if (!onFoot && u.Kind != PoliceUnitKind.Motor && !u.Deployed && !file.Searching && distance < DeployRange && u.Speed < 1.5
+            && (!targetInVehicle || file.Speed < Rules.CarBustMaxSpeed))
+        {
+            u.Deployed = true;
+            for (var side = -1; side <= 1; side += 2)
+                Add(PoliceUnitKind.Foot, u.Target, new WorldPos(u.Position.X - Math.Sin(u.Heading) * 1.4 * side, u.Position.Y + Math.Cos(u.Heading) * 1.4 * side, u.Position.Height), player.Position);
+        }
+
+        var goal = player.Position;
+        double stop = 0;
+        if (file.Searching)
+        {
+            if (now >= u.GoalUntil || u.Position.DistanceTo(u.SearchGoal) < 12)
+            {
+                u.SearchGoal = SearchPoint(file, context);
+                u.GoalUntil = now + 12;
+            }
+            goal = u.SearchGoal;
+        }
+        else if (onFoot) stop = 0.8;
+        else
+        {
+            stop = targetInVehicle ? CarStop : FootStop;
+            if (targetInVehicle && distance >= DirectRange) goal = Ahead(u, file, player, distance);
+        }
+        var direct = _router is null || (!file.Searching && u.Sees && distance < DirectRange) || u.Position.DistanceTo(goal) < 12;
+
+        double wanted;
+        if (onFoot) wanted = FootCopSpeed;
+        else
+        {
+            var top = Rules.TopSpeed(file.Stars);
+            if (!u.Sees)
+            {
+                // out of sight and far behind, units speed up
+                var k = Math.Clamp((distance - 60) / 80, 0, 1);
+                top += (Math.Clamp(file.Speed * 0.95, top * 1.04, top * 1.2) - top) * k;
+            }
+            if (u.Kind == PoliceUnitKind.Interceptor) top *= Rules.InterceptorBoost;
+            if (u.Kind == PoliceUnitKind.Motor) top = 15.5;
+            var theirs = targetInVehicle ? file.Speed : 0;
+            if (file.Searching) wanted = top * 0.55;
+            else if (distance > 70) wanted = top * (distance > 110 ? 0.95 : 0.88);
+            else if (direct) wanted = targetInVehicle ? theirs + Math.Clamp((distance - CarStop) * 0.35, -4, 4) : Math.Clamp((distance - FootStop) * 0.7, 0, 9);
+            else wanted = Math.Clamp((targetInVehicle ? theirs : 7) + 2 + distance * 0.06, 10, top * 0.92);
+            if (!file.Searching && !targetInVehicle && distance <= FootStop) wanted = 0;
+            wanted = Math.Clamp(wanted, 0, top);
+        }
+        var change = wanted - u.Speed;
+        var rate = change > 0 ? (onFoot ? 8 : Rules.Acceleration(file.Stars)) : 9;
+        u.Speed += Math.Clamp(change, -rate * delta, rate * delta);
+
+        var step = u.Speed * delta;
+        var aim = goal;
+        if (!direct) aim = Waypoint(u, goal, onFoot ? Access.Foot : Access.Car, context);
+        var reach = u.Position.DistanceTo(aim);
+        if (aim == goal) reach = Math.Max(0, reach - stop);
+        step = Math.Min(step, reach);
+        if (step <= 1e-6) return;
+        u.Heading = Math.Atan2(aim.Y - u.Position.Y, aim.X - u.Position.X);
+        u.Position = new WorldPos(u.Position.X + Math.Cos(u.Heading) * step, u.Position.Y + Math.Sin(u.Heading) * step, player.Position.Height);
+    }
+
+    /// <summary>Where a fleeing vehicle is heading: aim ahead of it, or cut it off (pursuitrules.js).</summary>
+    private WorldPos Ahead(Unit u, PlayerFile file, Player player, double distance)
+    {
+        double ahead;
+        if (u.Cutoff && file.Stars >= Settings.CutoffFrom && distance >= 35 && file.Speed >= 6)
+            ahead = Math.Min(110, 70 + file.Speed * 2);
+        else if (file.Speed > 2)
+            ahead = Math.Min(45, file.Speed * Math.Clamp(distance / 30, 0.4, 2.5));
+        else return player.Position;
+        return new WorldPos(player.Position.X + Math.Cos(file.Direction) * ahead, player.Position.Y + Math.Sin(file.Direction) * ahead, player.Position.Height);
+    }
+
+    private static WorldPos SearchPoint(PlayerFile file, SimContext context)
+    {
+        var angle = context.Random.NextDouble() * Math.Tau;
+        if (file.HasHeading && context.Random.NextDouble() < 0.65) angle = file.Heading + (context.Random.NextDouble() - 0.5) * Math.PI;
+        var r = Math.Sqrt(context.Random.NextDouble()) * file.SearchRadius;
+        return new WorldPos(file.SearchCenter.X + Math.Cos(angle) * r, file.SearchCenter.Y + Math.Sin(angle) * r, file.SearchCenter.Height);
+    }
+
+    private WorldPos Waypoint(Unit u, WorldPos goal, Access mode, SimContext context)
+    {
+        u.RouteTimer -= context.Delta;
+        if (u.RouteTimer <= 0 || u.RouteAt >= u.RouteCount)
+        {
+            // spread over ticks, so the units do not all plan in the same one
+            u.RouteTimer = 1 + u.Id % 8 * context.Delta;
+            var from = _router!.Nearest(u.Position.X, u.Position.Y, mode);
+            var to = _router.Nearest(goal.X, goal.Y, mode);
+            u.RouteCount = from < 0 || to < 0 ? 0 : _router.Route(from, to, mode, u.Route);
+            u.RouteAt = 0;
+            // the nearest node can lie behind the unit: do not turn back for it
+            if (u.RouteCount > 1)
+            {
+                var (first, second) = (_router.Node(u.Route[0]), _router.Node(u.Route[1]));
+                var next = new WorldPos(second.X, second.Y, u.Position.Height);
+                if (u.Position.DistanceTo(next) <= new WorldPos(first.X, first.Y, next.Height).DistanceTo(next) + 0.1) u.RouteAt = 1;
+            }
+        }
+        while (u.RouteAt < u.RouteCount)
+        {
+            var p = _router!.Node(u.Route[u.RouteAt]);
+            var at = new WorldPos(p.X, p.Y, u.Position.Height);
+            if (u.Position.DistanceTo(at) > 1) return at;
+            u.RouteAt++;
+        }
+        return goal;
+    }
+
+    private void UpdateHelicopter(Unit u, PlayerFile file, Player player, SimContext context)
+    {
+        if (file.Stars < Rules.HeliFrom)
+        {
+            u.Active = false;
+            return;
+        }
+        // the position is the searchlight spot on the ground
+        var goal = player.Position;
+        if (file.Searching)
+        {
+            var sweep = Now(context) * 0.7;
+            var r = file.SearchRadius * (0.35 + 0.3 * Math.Sin(sweep * 0.6));
+            goal = new WorldPos(file.SearchCenter.X + Math.Cos(sweep) * r, file.SearchCenter.Y + Math.Sin(sweep) * r);
+        }
+        var distance = u.Position.DistanceTo(goal);
+        // flying in is quick, the spot itself creeps
+        var speed = distance > 50 ? 26 : HeliSpotSpeed;
+        var step = Math.Min(distance, speed * context.Delta);
+        if (step > 1e-6)
+        {
+            u.Heading = Math.Atan2(goal.Y - u.Position.Y, goal.X - u.Position.X);
+            u.Position = new WorldPos(u.Position.X + Math.Cos(u.Heading) * step, u.Position.Y + Math.Sin(u.Heading) * step, u.Position.Height);
+        }
+        u.Speed = step / context.Delta;
+        u.Sees = Sees(u, player.Position);
+    }
+}
