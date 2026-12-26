@@ -1,0 +1,22 @@
+using Gde.Vehicles;
+
+namespace Gde.Game.Craft;
+
+/// <summary>The world as the vehicles see it, with the runways marked: without them no aircraft can land.</summary>
+public sealed class AirfieldWorld(IVehicleWorld inner, Strip[] strips) : IVehicleWorld
+{
+    public Surface SurfaceAt(double x, double y)
+    {
+        foreach (var strip in strips)
+            if (strip.Contains(x, y)) return Surface.Runway;
+        return inner.SurfaceAt(x, y);
+    }
+
+    public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => inner.Obstacles(x, y, radius, found);
+
+    public double GroundHeight(double x, double y) => inner.GroundHeight(x, y);
+
+    public double Grip(double x, double y) => inner.Grip(x, y);
+
+    public double FuelPrice(double x, double y) => inner.FuelPrice(x, y);
+}
