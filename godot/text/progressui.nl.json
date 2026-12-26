@@ -1,0 +1,20 @@
+{
+  "progressui.title": "Prestaties",
+  "progressui.total": "{0} van {1} behaald",
+  "progressui.category": "{0}: {1} van {2}",
+  "progressui.category_new": "{0} · {1} nieuw",
+  "progressui.open": "Bekijk",
+  "progressui.back": "Terug",
+  "progressui.secret": "Geheime prestatie",
+  "progressui.new": "Nieuw: {0}",
+  "progressui.done": "Behaald",
+  "progressui.count": "{0} van {1} {2}",
+  "progressui.unlocked": "{0}: {1}",
+  "progressui.reputation": "Men kent je nu als: {0}",
+  "progressui.takings": "Dagopbrengst: € {0}",
+  "progressui.bought": "Gekocht voor € {0}",
+  "progressui.sold": "Verkocht voor € {0}",
+  "progressui.haircut": "{0} {1}",
+  "progressui.undone": "Teruggedraaid: € {0} terug",
+  "progressui.missing": "Niet alles van deze outfit is van jou ({0} stuks ontbreken)."
+}
