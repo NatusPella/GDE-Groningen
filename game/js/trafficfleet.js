@@ -35,6 +35,8 @@ const CAR = {
   verhuis: { name: 'truck', vorm: 'verhuis', len: 8.8, wid: 2.5, maxSpeed: 21, accel: 4.2, brake: 13, turnRate: 1.45 },
   tankoplegger: { name: 'truck', vorm: 'tankoplegger', len: 6.4, wid: 2.5, trailer: 9.5, maxSpeed: 20, accel: 3.2, brake: 12, turnRate: 1.4 },
   dieplader: { name: 'truck', vorm: 'dieploplegger', len: 6.4, wid: 2.5, trailer: 9.5, maxSpeed: 20, accel: 3.3, brake: 12, turnRate: 1.4 },
+  koeloplegger: { name: 'truck', vorm: 'koeloplegger', len: 6.4, wid: 2.5, trailer: 9.5, maxSpeed: 21, accel: 3.3, brake: 12, turnRate: 1.4 },
+  zeiloplegger: { name: 'truck', vorm: 'zeiloplegger', len: 6.4, wid: 2.5, trailer: 9.5, maxSpeed: 21, accel: 3.4, brake: 12, turnRate: 1.4 },
   brandweer: { name: 'truck', vorm: 'brandweer', len: 8.8, wid: 2.5, maxSpeed: 24, accel: 5, brake: 15, turnRate: 1.5 },
   // de containerwagen (#1723): een zeecontainer op hetzelfde chassis
   container: { name: 'truck', vorm: 'container', len: 8.8, wid: 2.5, maxSpeed: 21, accel: 4, brake: 13, turnRate: 1.4 },
@@ -78,7 +80,7 @@ export function hourFactor(kind, hour) {
     case 'delivery': return between(h, 17, 21) ? 2.2 : between(h, 9, 17) ? 1.2 : between(h, 23, 6) ? 0.2 : 1;
     case 'taxi': return between(h, 22, 5) ? 3 : between(h, 6, 9) ? 1.3 : between(h, 10, 16) ? 0.8 : 1;
     case 'vuilnis': return between(h, 6, 12) ? 3 : between(h, 12, 16) ? 0.6 : 0.05; // de ophaalronde is 's ochtends
-    case 'van': case 'truck': case 'container': case 'oplegger': case 'verhuis': case 'tankoplegger': case 'dieplader': return between(h, 6, 17) ? 1.6 : between(h, 22, 5) ? 0.25 : 0.8;
+    case 'van': case 'truck': case 'container': case 'oplegger': case 'verhuis': case 'tankoplegger': case 'dieplader': case 'koeloplegger': case 'zeiloplegger': return between(h, 6, 17) ? 1.6 : between(h, 22, 5) ? 0.25 : 0.8;
     case 'tokkie': return between(h, 20, 3) ? 2.5 : between(h, 5, 12) ? 0.4 : 1;
     case 'sport': return between(h, 18, 24) ? 1.5 : 1;
     case 'cashvan': return between(h, 8, 16) ? 1 : 0.1;
