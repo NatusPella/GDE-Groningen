@@ -751,6 +751,7 @@ export const WHEEL_ITEMS = Object.freeze([
   { id: 'kadedienst', key: 'g', label: 'Kadedienst starten', group: 'spelen', ctx: ['vehicle'], rondvaartboot: true },
   // een losse trekker (voertuigbediening.js, golf4-g1 B5): T (hef) zit op LB, de aftakas (G) staat in het wiel
   { id: 'aftakas', key: 'g', label: 'Aftakas van de trekker', group: 'spelen', ctx: ['vehicle', 'vehicleManual'], trekker: true },
+  { id: 'koppelen', key: 'x', label: 'Aanhanger los of vast', group: 'spelen', ctx: ['vehicle', 'vehicleManual'], koppel: true },
   { id: 'vasthouden', key: '-', label: 'Snelheid vasthouden', group: 'spelen', ctx: ['vehicle', 'vehicleManual', 'bus', 'trekker'] },
   { id: 'cabinecamera', key: 'c', label: 'Cabinecamera', group: 'spelen', ctx: ['train'] },
   { id: 'slaan', key: '1', label: 'Slaan', group: 'wapens', ctx: WV },
@@ -771,11 +772,11 @@ function directKey(ctx, key, samen) {
 }
 
 // De onderdelen van het wiel in een situatie, per groep (pagina): [{ id, title, items: [...] }]. tap: de tikstand, dan staat de kaart erin.
-export function wheelItemsFor(ctx, { samen = false, tap = false, rondvaartboot = false, trekker = false } = {}) {
+export function wheelItemsFor(ctx, { samen = false, tap = false, rondvaartboot = false, trekker = false, koppel = false } = {}) {
   if (!WHEEL_CTX.includes(ctx)) return [];
   const pages = [];
   for (const [g, title] of Object.entries(WHEEL_GROUPS)) {
-    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (!it.solo || !samen) && (!it.rondvaartboot || rondvaartboot) && (!it.trekker || trekker) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
+    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (!it.solo || !samen) && (!it.rondvaartboot || rondvaartboot) && (!it.trekker || trekker) && (!it.koppel || koppel) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
     if (items.length) pages.push({ id: g, title, items });
   }
   return pages;

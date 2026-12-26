@@ -517,6 +517,12 @@ function wake(world, st, v) {
   v._quietFor = 0;
 }
 
+// Een losgekoppelde kar komt in de lijst en gaat er bij het koppelen weer uit (koppelen.js, #1887).
+export function zetKarNeer(world, kar, weg = false) {
+  if (weg) world.vehicles.splice(world.vehicles.indexOf(kar), 1);
+  else world.vehicles.push(kar);
+}
+
 // Koppelen (#1887): wat hier stil staat doet weer mee.
 export function wekBij(world, x, y, r) {
   const st = states.get(world);

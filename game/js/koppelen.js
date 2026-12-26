@@ -2,7 +2,7 @@
 // eigen voertuig (model 'aanhanger') in de wereld: niet in te stappen, wel opzij te duwen en weer aan te koppelen.
 // Samen spelen: wie het spel opende koppelt; de gasten zien de losse kar en de kale trekker (uiterlijkrecord, coopworld.js).
 import { Vehicle } from './vehicle.js';
-import { wekBij } from './parkedcars.js';
+import { wekBij, zetKarNeer } from './parkedcars.js';
 import { busTrailerPose, isLosseAanhanger } from './vehicle/trailer.js';
 import { KARREN } from './aanhanger.js';
 import { OPLEGGER_VOOR } from './vehicle_oplegger.js';
@@ -46,7 +46,7 @@ function losKoppel(world, v) {
   );
   kar.z = v.z || 0;
   kar.parked = true; // het verkeer ruimt hem niet op
-  world.vehicles.push(kar);
+  zetKarNeer(world, kar);
   const { kar: _kar, trailer: _trailer, lading: _lading, ...kaal } = m;
   v.model = m.kar ? kaal : { ...kaal, vorm: 'trekker' };
   v.trailerAngle = null;
@@ -86,7 +86,7 @@ function koppel(world, v) {
   v.trailerAngle = k.angle;
   v.trailerSpin = 0;
   v.meshDirty = true;
-  world.vehicles.splice(world.vehicles.indexOf(k), 1);
+  zetKarNeer(world, k, true);
   return true;
 }
 
