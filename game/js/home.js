@@ -1228,6 +1228,7 @@ export function applyHomeOnLoad(w, d) {
 // Gaat E bij de lobbydeur eerst naar binnen, ook als er een voertuig naast je staat? (player.js interact; #1431)
 export function lobbyDoorFirst(w) {
   if (!home || busy || inside) return false;
+  if (w.coopRole === 'client') return false; // een gast heeft geen deurhandeling (main.js tryHomeInteract draait daar niet): zijn E blijft bij het voertuig
   const p = hoofdspeler(w);
   if (!p || p.inVehicle || p.swimming) return false;
   if (canEnter(w)) return false; // de deur kan nu niet: dan blijft het voertuig voorgaan
