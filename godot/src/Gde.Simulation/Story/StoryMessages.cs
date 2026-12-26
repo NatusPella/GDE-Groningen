@@ -12,6 +12,9 @@ public sealed record JoinMission(PlayerId Player, int Mission, bool Accept) : IC
 
 public sealed record LeaveMission(PlayerId Player) : ICommand;
 
+/// <summary>The action button at a story spot (<see cref="StoryGuide.PressToAct"/>).</summary>
+public sealed record StoryAct(PlayerId Player) : ICommand;
+
 /// <summary>The player's presentation played the scene to the end, or the player skipped it (for themselves).</summary>
 public sealed record SceneFinished(PlayerId Player, string Scene) : ICommand;
 

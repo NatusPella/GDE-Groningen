@@ -49,6 +49,16 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         _vehicles.Remove(v);
     }
 
+    /// <summary>Takes a player out of their seat without moving them: for the story, which puts them elsewhere.</summary>
+    public void Eject(PlayerId player, SimContext context)
+    {
+        if (VehicleOf(player) is not { } v) return;
+        var seat = v.SeatOf(player);
+        v.Occupants[seat] = null;
+        if (seat == 0) v.Input = default;
+        context.Publish(new VehicleExited(player, v.Id));
+    }
+
     /// <summary>For garages and missions: paying is the caller's business.</summary>
     public void Repair(EntityId id)
     {

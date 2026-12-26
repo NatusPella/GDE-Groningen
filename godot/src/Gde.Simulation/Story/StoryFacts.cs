@@ -1,0 +1,27 @@
+using Gde.Core;
+using Gde.Economy;
+using Gde.Police;
+
+namespace Gde.Story;
+
+/// <summary>Answers the story's questions from the systems that know: "owns:bike", "night", "wanted".</summary>
+public sealed class StoryFacts(EconomyCatalog catalog, GarageSystem garage, IClock clock, PoliceSystem police) : IStoryFacts
+{
+    public const double NightFrom = 22, NightUntil = 5;
+
+    private readonly string[] _bikes = catalog.Vehicles.Values.Where(v => v.Kind == "bike").Select(v => v.Id).ToArray();
+
+    public bool Has(PlayerId player, string fact)
+    {
+        switch (fact)
+        {
+            case "night": return clock.Hour >= NightFrom || clock.Hour < NightUntil;
+            case "wanted": return police.Status(player).Stars > 0;
+            case "owns:bike":
+                foreach (var bike in _bikes)
+                    if (garage.Find(player, bike) is { Lost: false }) return true;
+                return false;
+            default: return false;
+        }
+    }
+}
