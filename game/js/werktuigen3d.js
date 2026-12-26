@@ -4,6 +4,10 @@
 // De vaste delen en de delen aan de hef zijn elk een samengevoegd mesh met kleur per hoekpunt: meer vorm zonder meer tekenopdrachten.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix, tubeGeometry } from './pixelart3d.js';
+import { dsWereld } from './worldpalette.js';
+
+// Eén plek voor de materialen van de werktuigen (contentbudget).
+const lak = (eigenschappen) => new THREE.MeshLambertMaterial(eigenschappen);
 
 const GRIJS = 0x7b8085, STAAL = 0xc9d0d6, BLINK = 0xe6eaee, DONKER = 0x33373b, BAND = 0x1f1f21, VELG = 0x9aa0a5;
 const ROOD = 0xb8362c, GEEL = 0xd8a31c, GROEN = 0x2f7d4a, SPUITGROEN = 0x2f7d6a, MOSGROEN = 0x5c7a3a, HOUT = 0x8a6a3c, HOUTDONKER = 0x6f5430;
@@ -197,7 +201,7 @@ export const GEWAS_KLEUR = { aardappelen: 0xb99b5a, bieten: 0x8d4a52, graan: 0xd
 
 function mesh(B) {
   if (!B.groups[0].p.length) return null;
-  return new THREE.Mesh(B.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  return new THREE.Mesh(B.build(), lak({ vertexColors: true }));
 }
 
 // Waar je ziet hoe vol het werktuig is: een blok dat met het aandeel meegroeit. Bak: het zaad zelf; tank: een peilglas aan de zijkant.
@@ -210,7 +214,7 @@ const VULLING = {
 function maakNevel() {
   const B = new GeoBuilder();
   for (let k = 0; k < 11; k++) B.geo(new THREE.ConeGeometry(0.22, 0.5, 6, 1, true), composeMatrix(-2.25 + k * 0.45, 0.27, -0.72), 0xcfeaf5);
-  const m = new THREE.Mesh(B.build(), new THREE.MeshBasicMaterial({ color: 0xcfeaf5, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(B.build(), lak({ color: dsWereld(0xcfeaf5), transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
   m.visible = false;
   return m;
 }
@@ -232,8 +236,8 @@ export function bouwWerktuig(type) {
   const v = VULLING[type];
   if (v) {
     const ouder = v.ouder === 'hef' ? hef : g;
-    if (v.glas) { const rand = new THREE.Mesh(new THREE.BoxGeometry(0.04, v.hoog + 0.08, v.maat[1] + 0.08), new THREE.MeshLambertMaterial({ color: DONKER })); rand.position.set(v.x - 0.03, v.onder + v.hoog / 2, v.z); ouder.add(rand); }
-    const blok = new THREE.Mesh(new THREE.BoxGeometry(v.maat[0], 1, v.maat[1]), new THREE.MeshLambertMaterial({ color: v.kleur }));
+    if (v.glas) { const rand = new THREE.Mesh(new THREE.BoxGeometry(0.04, v.hoog + 0.08, v.maat[1] + 0.08), lak({ color: DONKER })); rand.position.set(v.x - 0.03, v.onder + v.hoog / 2, v.z); ouder.add(rand); }
+    const blok = new THREE.Mesh(new THREE.BoxGeometry(v.maat[0], 1, v.maat[1]), lak({ color: v.kleur }));
     blok.position.set(v.x, v.onder, v.z);
     ouder.add(blok);
     g.userData.vul = blok;
@@ -242,7 +246,7 @@ export function bouwWerktuig(type) {
   }
   if (type === 'spuit') { g.userData.nevel = maakNevel(); hef.add(g.userData.nevel); }
   if (type === 'aanhanger') {
-    const lading = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1, 3.3), new THREE.MeshLambertMaterial({ color: 0xb99b5a }));
+    const lading = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1, 3.3), lak({ color: dsWereld(0xb99b5a) }));
     lading.position.z = -0.1;
     lading.visible = false;
     g.add(lading);
