@@ -5,7 +5,6 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
 using Gde.Linked;
-using Gde.Linked.Map;
 using Gde.Linked.Phone;
 using Gde.Net;
 using Gde.Pedestrians;

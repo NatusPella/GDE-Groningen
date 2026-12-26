@@ -1,6 +1,5 @@
 using Gde.Core;
 using Gde.Environment;
-using Gde.Game.Map;
 using Gde.Game.Phone;
 using Gde.Pedestrians;
 using Gde.Economy;

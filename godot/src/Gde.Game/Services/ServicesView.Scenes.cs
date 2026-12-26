@@ -118,14 +118,14 @@ public sealed partial class ServicesView
         {
             var angle = i * 2.39996;
             var reach = 9 + i * 2.1;
-            var where = new WorldPos(Places.GroteMarkt.X + Math.Cos(angle) * reach, Places.GroteMarkt.Y + Math.Sin(angle) * reach);
+            var where = new WorldPos(Gde.Services.Places.GroteMarkt.X + Math.Cos(angle) * reach, Gde.Services.Places.GroteMarkt.Y + Math.Sin(angle) * reach);
             _people.Set(TouristIds + i, where, angle * 3, 0, 7000 + i, action: Speaking(TouristIds + i) ? CharacterAction.Talk : CharacterAction.Move);
         }
-        if (_time < _touristSpeaks || near.DistanceTo(Places.GroteMarkt) > 45) return;
+        if (_time < _touristSpeaks || near.DistanceTo(Gde.Services.Places.GroteMarkt) > 45) return;
         _touristSpeaks = _time + TouristGapSeconds;
         var who = _touristLine % count;
         var turn = who * 2.39996;
-        var spot = new WorldPos(Places.GroteMarkt.X + Math.Cos(turn) * (9 + who * 2.1), Places.GroteMarkt.Y + Math.Sin(turn) * (9 + who * 2.1));
+        var spot = new WorldPos(Gde.Services.Places.GroteMarkt.X + Math.Cos(turn) * (9 + who * 2.1), Gde.Services.Places.GroteMarkt.Y + Math.Sin(turn) * (9 + who * 2.1));
         Say(TouristIds + who, spot, T(new TextKey($"services.tourist.line.{_touristLine++ % TouristLines}")));
     }
 }
