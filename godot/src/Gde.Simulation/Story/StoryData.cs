@@ -20,7 +20,17 @@ public sealed record AreaDef(double X, double Y, double Radius)
 
 public sealed record PointDef(double X, double Y);
 
-public sealed record OptionDef(string Label, string Reply);
+/// <summary><see cref="Tag"/> is remembered for the rest of the mission; <see cref="Wrong"/> counts towards the stage's CountTag.</summary>
+public sealed record OptionDef(string Label, string Reply, string? Tag = null, bool Wrong = false);
+
+/// <summary>A <see cref="StorySignal"/> that fails the running mission.</summary>
+public sealed record FailDef(string Signal, string Reason);
+
+/// <summary>Played instead of the stage's scenes when the mission run has the tag.</summary>
+public sealed record TagScene(string Tag, string Scene);
+
+/// <summary>A countdown from stage <see cref="From"/> until stage <see cref="Until"/> is done, extended once by <see cref="Extra"/>.</summary>
+public sealed record WindowDef(int From, int Until, double Seconds, double Extra, string Extend, string Reason);
 
 public sealed record StageDef
 {
@@ -42,6 +52,20 @@ public sealed record StageDef
     public double BonusSeconds { get; init; }
     public long Amount { get; init; }
     public string? Reason { get; init; }
+    /// <summary>The stage is skipped unless the run has this tag (<see cref="UnlessTag"/>: if it has it).</summary>
+    public string? IfTag { get; init; }
+    public string? UnlessTag { get; init; }
+    public TagScene[] ScenesByTag { get; init; } = [];
+    public string? CountTag { get; init; }
+    /// <summary>Seconds to finish this stage; 0 means no limit.</summary>
+    public double TimeLimit { get; init; }
+    public string? TimeUp { get; init; }
+    /// <summary>Wanted level the mission gives everyone on entering; <see cref="Calm"/> clears it.</summary>
+    public int Stars { get; init; }
+    public bool Calm { get; init; }
+    /// <summary>The stage only completes while no member has this <see cref="IStoryFacts"/> fact.</summary>
+    public string? NoFact { get; init; }
+    public FailDef[] Fails { get; init; } = [];
 }
 
 public sealed record CueDef(CueWhen When, string Scene);
@@ -51,6 +75,8 @@ public sealed record MessageDef(CueWhen When, string From, string Text);
 public sealed record StepDef
 {
     public required string Id { get; init; }
+    /// <summary>Place in the story; the act files are merged on it, so a missing act leaves no hole.</summary>
+    public int Order { get; init; } = int.MaxValue;
     public required StepKind Kind { get; init; }
     public required string Title { get; init; }
     public string? Lead { get; init; }
@@ -64,6 +90,9 @@ public sealed record StepDef
     public long MinReward { get; init; }
     public AreaDef? Start { get; init; }
     public double TimeLimit { get; init; }
+    public string? TimeUp { get; init; }
+    public FailDef[] Fails { get; init; } = [];
+    public WindowDef? Window { get; init; }
     public LateJoin LateJoin { get; init; }
     public bool Checkpoints { get; init; } = true;
     public string[] Requires { get; init; } = [];
@@ -114,17 +143,28 @@ public sealed class StoryContent
     public int IndexOf(string step) => _steps.TryGetValue(step, out var i) ? i : -1;
     public SceneDef? Scene(string id) => _scenes.GetValueOrDefault(id);
 
-    public static StoryContent Parse(string actJson, string dialogueJson)
+    public static StoryContent Parse(params (string Act, string Dialogue)[] acts)
     {
-        var act = JsonSerializer.Deserialize<ActFile>(actJson, Json) ?? throw new InvalidDataException("empty act file");
-        var dialogue = JsonSerializer.Deserialize<DialogueFile>(dialogueJson, Json) ?? throw new InvalidDataException("empty dialogue file");
-        if (act.Format != 1 || dialogue.Format != 1) throw new InvalidDataException("unknown story format");
-        return new StoryContent(act.Steps, dialogue.Scenes);
+        var steps = new List<StepDef>();
+        var scenes = new Dictionary<string, SceneDef>();
+        foreach (var (actJson, dialogueJson) in acts)
+        {
+            var act = JsonSerializer.Deserialize<ActFile>(actJson, Json) ?? throw new InvalidDataException("empty act file");
+            var dialogue = JsonSerializer.Deserialize<DialogueFile>(dialogueJson, Json) ?? throw new InvalidDataException("empty dialogue file");
+            if (act.Format != 1 || dialogue.Format != 1) throw new InvalidDataException("unknown story format");
+            steps.AddRange(act.Steps);
+            // two acts may bring the same scene (a radio spot, a bridge): the first one counts
+            foreach (var scene in dialogue.Scenes) scenes.TryAdd(scene.Id, scene);
+        }
+        // stable: steps without an order keep the order of their files, after the rest
+        return new StoryContent(steps.OrderBy(s => s.Order), scenes.Values);
     }
 
-    public static StoryContent Load(string directory) => Parse(
-        File.ReadAllText(Path.Combine(directory, "act1.json")),
-        File.ReadAllText(Path.Combine(directory, "dialogue.act1.json")));
+    /// <summary>Every act in the directory (actN.json with dialogue.actN.json).</summary>
+    public static StoryContent Load(string directory) => Parse(Directory.GetFiles(directory, "act*.json")
+        .Order(StringComparer.Ordinal)
+        .Select(file => (File.ReadAllText(file), File.ReadAllText(Path.Combine(directory, "dialogue." + Path.GetFileName(file)))))
+        .ToArray());
 
     /// <summary>Every problem in the data; empty when it can be played. Pass the text table to check the keys too.</summary>
     public List<string> Validate(IReadOnlyDictionary<string, string>? texts = null)
@@ -153,6 +193,14 @@ public sealed class StoryContent
             Text(id, step.Done);
             foreach (var m in step.Messages) { Text(id, m.From); Text(id, m.Text); }
             Refs(id, step.Outro);
+            Text(id, step.TimeUp);
+            foreach (var f in step.Fails) Text(id, f.Reason);
+            if (step.Window is { } w)
+            {
+                Text(id, w.Extend);
+                Text(id, w.Reason);
+                Need(w.From >= 0 && w.From <= w.Until && w.Until < step.Stages.Length && w.Seconds > 0, "window out of range");
+            }
             Refs(id, step.Cues.Select(c => c.Scene));
             Need(step.Reward >= 0 && step.MinReward >= 0 && step.MinReward <= step.Reward, "reward out of range");
             if (!step.Built) continue;
@@ -168,6 +216,9 @@ public sealed class StoryContent
                 foreach (var o in stage.Options) { Text(where, o.Label); Text(where, o.Reply); }
                 Refs(where, stage.Scenes);
                 Refs(where, stage.Cues);
+                Refs(where, stage.ScenesByTag.Select(c => c.Scene));
+                Text(where, stage.TimeUp);
+                foreach (var f in stage.Fails) Text(where, f.Reason);
                 var complete = stage.Kind switch
                 {
                     StageKind.Scene => stage.Scenes.Length > 0,

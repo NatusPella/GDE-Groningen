@@ -165,6 +165,10 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         run.MemberList.Add(p.Id);
         p.Mission = run;
         _missions.Add(run);
+        if (cp is not null)
+            foreach (var (tag, at) in cp.Tags) run.Tags[tag] = at;
+        // resumed inside a window: a fresh one
+        if (step.Window is { } window && run.Stage > window.From && run.Stage <= window.Until) run.WindowLeft = window.Seconds;
         Cue(step, CueWhen.Start, p.Id, context);
         Enter(run, context);
         if (cp is not null && run.Stage == cp.Stage) (run.Count, run.Damage) = (cp.Count, cp.Damage);
@@ -225,7 +229,10 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         // a choice cannot be rebuilt cold: resume before it
         var stage = run.Stage;
         while (stage > 0 && run.Step.Stages[stage].Kind == StageKind.Choice) stage--;
-        return stage == 0 ? null : new Checkpoint(stage, stage == run.Stage ? run.Count : 0, run.TimeLeft, run.Damage);
+        if (stage == 0) return null;
+        // choices that will be made again must not leave their tag behind
+        var tags = run.Tags.Where(t => t.Value < stage).ToDictionary();
+        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, run.TimeLeft, run.Damage, tags);
     }
 
     private static void Remember(StoryRun run, PlayerStory p)
@@ -242,12 +249,12 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
             if (Find(id) is { } p) p.Mission = null;
     }
 
-    private void Fail(StoryRun run, SimContext context)
+    private void Fail(StoryRun run, string? reason, SimContext context)
     {
         foreach (var id in run.MemberList)
         {
             Remember(run, State(id));
-            context.Publish(new MissionFailed(id, run.Step.Id));
+            context.Publish(new MissionFailed(id, run.Step.Id, reason is null ? null : new TextKey(reason)));
         }
         Close(run);
     }
@@ -266,7 +273,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     {
         var stage = run.Current;
         context.Publish(new StageStarted(player, run.Step.Id, run.Stage, stage.Label is { } label ? new TextKey(label) : null));
-        foreach (var scene in stage.Scenes) context.Publish(new SceneCued(player, scene));
+        foreach (var scene in run.Playing) context.Publish(new SceneCued(player, scene));
         foreach (var scene in stage.Cues) context.Publish(new SceneCued(player, scene));
     }
 
@@ -277,9 +284,19 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         run.StageAge = 0;
         run.Seen.Clear();
         run.Watched.Clear();
-        run.SceneSeconds = 0;
-        foreach (var scene in run.Current.Scenes) run.SceneSeconds += content.Scene(scene)?.Seconds ?? 0;
-        foreach (var id in run.MemberList) Announce(run, id, context);
+        var stage = run.Current;
+        if ((stage.IfTag is { } needed && !run.HasTag(needed)) || (stage.UnlessTag is { } barred && run.HasTag(barred)))
+        {
+            NextStage(run, context);
+            return;
+        }
+        Prepare(run);
+        if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (window.Seconds, false);
+        foreach (var id in run.MemberList)
+        {
+            Announce(run, id, context);
+            if (stage.Stars > 0 || stage.Calm) context.Publish(new StoryWanted(id, stage.Stars));
+        }
         if (run.Current.Kind != StageKind.Pay) return;
         var reason = new TextKey(run.Current.Reason!);
         // whoever is short pays what they have; the companion covers the rest
@@ -287,6 +304,16 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
             if (Math.Min(wallet.Balance(id), run.Current.Amount) is var amount && amount > 0)
                 wallet.TrySpend(id, amount, reason, context);
         NextStage(run, context);
+    }
+
+    /// <summary>Picks the scenes of the current stage and times them.</summary>
+    private void Prepare(StoryRun run)
+    {
+        run.Playing = run.Current.Scenes;
+        foreach (var c in run.Current.ScenesByTag)
+            if (run.HasTag(c.Tag)) { run.Playing = [c.Scene]; break; }
+        run.SceneSeconds = 0;
+        foreach (var scene in run.Playing) run.SceneSeconds += content.Scene(scene)?.Seconds ?? 0;
     }
 
     private void NextStage(StoryRun run, SimContext context)
@@ -333,8 +360,24 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         run.StageAge += context.Delta;
         if (run.Step.TimeLimit > 0 && stage.Kind != StageKind.Scene && (run.TimeLeft -= context.Delta) <= 0)
         {
-            Fail(run, context);
+            Fail(run, run.Step.TimeUp, context);
             return;
+        }
+        if (stage.TimeLimit > 0 && run.StageAge > stage.TimeLimit)
+        {
+            Fail(run, stage.TimeUp, context);
+            return;
+        }
+        if (run.Step.Window is { } window && run.Stage >= window.From && run.Stage <= window.Until
+            && stage.Kind != StageKind.Scene && (run.WindowLeft -= context.Delta) <= 0)
+        {
+            if (run.Extended)
+            {
+                Fail(run, window.Reason, context);
+                return;
+            }
+            (run.Extended, run.WindowLeft) = (true, window.Extra);
+            foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(window.Extend)));
         }
         switch (stage.Kind)
         {
@@ -342,7 +385,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
                 if (run.StageAge >= run.SceneSeconds + SceneGrace || AllWatched(run, context)) NextStage(run, context);
                 break;
             case StageKind.Goto:
-                if (AnyInside(run, stage.At!, context)) NextStage(run, context);
+                if (AnyInside(run, stage.At!, context) && !AnyHas(run, stage.NoFact)) NextStage(run, context);
                 break;
             case StageKind.Hold:
                 if (AnyInside(run, stage.At!, context) && (run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
@@ -354,6 +397,14 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
                 if (++run.Count == stage.Points.Length) NextStage(run, context);
                 break;
         }
+    }
+
+    private bool AnyHas(StoryRun run, string? fact)
+    {
+        if (fact is null) return false;
+        for (var i = 0; i < run.MemberList.Count; i++)
+            if (facts.Has(run.MemberList[i], fact)) return true;
+        return false;
     }
 
     private static bool AnyWithin(StoryRun run, double x, double y, double radius, SimContext context)
@@ -385,7 +436,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         // the last scene of the stage is what counts: scenes are played in order
         void Mark(StoryRun? run)
         {
-            if (run is { Ended: false } && run.Current.Kind == StageKind.Scene && run.Current.Scenes[^1] == scene)
+            if (run is { Ended: false } && run.Current.Kind == StageKind.Scene && run.Playing.Length > 0 && run.Playing[^1] == scene)
                 run.Watched.Add(p.Id);
         }
     }
@@ -393,7 +444,15 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     private void Choose(PlayerStory p, int option, SimContext context)
     {
         if (p.Mission is not { } run || run.Current.Kind != StageKind.Choice || (uint)option >= (uint)run.Current.Options.Length) return;
-        var reply = new TextKey(run.Current.Options[option].Reply);
+        var picked = run.Current.Options[option];
+        if (picked.Tag is { } tag) run.Tags[tag] = run.Stage;
+        if (picked.Wrong && run.Current.CountTag is { } counted)
+        {
+            var n = 1;
+            while (run.HasTag(counted + n)) n++;
+            run.Tags[counted + n] = run.Stage;
+        }
+        var reply = new TextKey(picked.Reply);
         foreach (var id in run.MemberList) context.Publish(new ChoiceMade(id, reply));
         NextStage(run, context);
     }
@@ -407,11 +466,20 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
             return;
         }
         var stage = run.Current;
+        if (FailedBy(run.Step.Fails, signal.Signal) is { } failing) { if (run.Step.Kind == StepKind.Mission) Fail(run, failing, context); return; }
+        if (FailedBy(stage.Fails, signal.Signal) is { } lost) { if (run.Step.Kind == StepKind.Mission) Fail(run, lost, context); return; }
         if (stage.Kind != StageKind.Signal || stage.Signal != signal.Signal) return;
         if (stage.At is { } area && !(signal.Where is { } where && area.Contains(where))) return;
         if (stage.Distinct && (signal.Subject is null || !run.Seen.Add(signal.Subject))) return;
         run.Count += stage.Distinct ? 1 : Math.Max(0, signal.Amount);
         if (run.Count >= stage.Count) NextStage(run, context);
+    }
+
+    private static string? FailedBy(FailDef[] fails, string signal)
+    {
+        foreach (var f in fails)
+            if (f.Signal == signal) return f.Reason;
+        return null;
     }
 
     // ---- saving
@@ -447,7 +515,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
             activity.Count = a["count"]!.GetValue<int>();
             activity.Held = a["held"]!.GetValue<double>();
             foreach (var s in a["seen"]!.AsArray()) activity.Seen.Add(s!.GetValue<string>());
-            foreach (var scene in activity.Current.Scenes) activity.SceneSeconds += content.Scene(scene)?.Seconds ?? 0;
+            Prepare(activity);
             p.Activity = activity;
         }
     }
