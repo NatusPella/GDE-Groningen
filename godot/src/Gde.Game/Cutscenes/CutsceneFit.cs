@@ -7,7 +7,7 @@ namespace Gde.Cutscenes;
 /// </summary>
 public static class CutsceneFit
 {
-    private const double Step = 0.5, Eaves = 6;
+    private const double Step = 0.5, Eaves = 14;
 
     public static CutsceneSpot Fit(CutsceneDef def, CutsceneSpot around, Func<double, double, bool> inside,
         Func<double, double, double, double, bool> clear)
