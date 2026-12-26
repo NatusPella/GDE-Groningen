@@ -1,0 +1,62 @@
+using Gde.Core;
+
+namespace Gde.Interiors;
+
+public sealed record EnterBuilding(PlayerId Player, long Building) : ICommand;
+public sealed record LeaveBuilding(PlayerId Player) : ICommand;
+public sealed record SetSneaking(PlayerId Player, bool Sneaking) : ICommand;
+public sealed record StartLockPick(PlayerId Player, long Building) : ICommand;
+public sealed record PressLockPick(PlayerId Player) : ICommand;
+public sealed record KickDoor(PlayerId Player, long Building) : ICommand;
+public sealed record ShootLock(PlayerId Player, long Building) : ICommand;
+/// <summary>A blow or a shot at the resident of the home the player is in.</summary>
+public sealed record StrikeResident(PlayerId Player, bool Shot) : ICommand;
+public sealed record TalkOut(PlayerId Player) : ICommand;
+public sealed record TakeLoot(PlayerId Player) : ICommand;
+/// <summary>A lookout outside distracts the resident, or warns the others.</summary>
+public sealed record LookoutSignal(PlayerId Player, bool Distract) : ICommand;
+
+/// <summary>A short line for one player. Amount fills {0} in the text, when it has one.</summary>
+public sealed record InteriorNotice(PlayerId Player, TextKey Text, long Amount = 0) : IEvent;
+public sealed record BuildingEntered(PlayerId Player, long Building) : IEvent;
+public sealed record BuildingLeft(PlayerId Player, long Building) : IEvent;
+/// <summary>World state: everyone draws the door open.</summary>
+public sealed record HomeBrokenOpen(long Building, PlayerId By) : IEvent;
+/// <summary>Neighbours heard a kick or a shot.</summary>
+public sealed record BurglaryNoise(PlayerId Player, WorldPos Where) : IEvent;
+public sealed record ResidentChanged(long Building, ResidentState State) : IEvent;
+public sealed record LootTaken(PlayerId Player, long Building, int Index, TextKey Item, int Value, bool Clean) : IEvent;
+public sealed record LootSecured(PlayerId Player, int Pieces, long Amount) : IEvent;
+public sealed record LootLost(PlayerId Player, long Amount) : IEvent;
+/// <summary>The neighbourhood or the resident thinks less of this player. Delta is negative.</summary>
+public sealed record ReputationHit(PlayerId Player, int Delta) : IEvent;
+
+/// <summary>What the interiors need to know of the rest of the game. Called every tick: must not allocate.</summary>
+public interface IInteriorSurroundings
+{
+    /// <summary>The interior of a building, planned the same on every peer. Null when it has none.</summary>
+    InteriorPlan? Plan(long building) => null;
+    double Hour => 12;
+    int Day => 1;
+    int Stars(PlayerId player) => 0;
+    bool Owns(PlayerId player, long building) => false;
+    bool HasLoadedGun(PlayerId player) => false;
+}
+
+public static class InteriorText
+{
+    public static readonly TextKey
+        Locked = new("interiors.locked"), OpenedPick = new("interiors.open.pick"), OpenedKick = new("interiors.open.kick"),
+        OpenedShot = new("interiors.open.shot"), KickHeld = new("interiors.kick.held"), PickHit = new("interiors.pick.hit"),
+        PickMiss = new("interiors.pick.miss"), PickBroken = new("interiors.pick.broken"), Woke = new("interiors.resident.woke"),
+        Saw = new("interiors.resident.saw"), Calling = new("interiors.resident.calling"), Police = new("interiors.resident.police"),
+        Down = new("interiors.resident.down"), TalkShort = new("interiors.talk.short"), TalkPlain = new("interiors.talk.plain"),
+        TalkShy = new("interiors.talk.shy"), TalkApp = new("interiors.talk.app"), Agreed = new("interiors.talk.agreed"),
+        Loot = new("interiors.loot.taken"), LootClean = new("interiors.loot.clean"), BagFull = new("interiors.loot.full"),
+        Quota = new("interiors.loot.quota"), Empty = new("interiors.loot.empty"), Secured = new("interiors.loot.secured"),
+        Lost = new("interiors.loot.lost"), Wary = new("interiors.wary"), NeighboursFirst = new("interiors.neighbours.first"),
+        NeighboursAgain = new("interiors.neighbours.again"), NeighboursApp = new("interiors.neighbours.app"),
+        LookoutSent = new("interiors.lookout.sent"), LookoutNobody = new("interiors.lookout.nobody"),
+        LookoutDistract = new("interiors.lookout.distract"), LookoutLate = new("interiors.lookout.late"),
+        LookoutAwake = new("interiors.lookout.awake"), LookoutClear = new("interiors.lookout.clear");
+}
