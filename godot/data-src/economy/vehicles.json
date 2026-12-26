@@ -1,0 +1,568 @@
+[
+ {
+  "id": "omafiets",
+  "kind": "bike",
+  "shop": "fietsen",
+  "price": 75,
+  "upgrades": "bike",
+  "name": "economy.vehicle.omafiets.name",
+  "desc": "economy.vehicle.omafiets.desc"
+ },
+ {
+  "id": "stadsfiets",
+  "kind": "bike",
+  "shop": "fietsen",
+  "price": 110,
+  "upgrades": "bike",
+  "name": "economy.vehicle.stadsfiets.name",
+  "desc": "economy.vehicle.stadsfiets.desc"
+ },
+ {
+  "id": "fatbike",
+  "kind": "bike",
+  "shop": "fietsen",
+  "price": 350,
+  "upgrades": "bike",
+  "name": "economy.vehicle.fatbike.name",
+  "desc": "economy.vehicle.fatbike.desc"
+ },
+ {
+  "id": "brommer",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 600,
+  "upgrades": "bike",
+  "name": "economy.vehicle.brommer.name",
+  "desc": "economy.vehicle.brommer.desc"
+ },
+ {
+  "id": "quad",
+  "kind": "car",
+  "shop": "auto",
+  "price": 950,
+  "upgrades": "car",
+  "name": "economy.vehicle.quad.name",
+  "desc": "economy.vehicle.quad.desc"
+ },
+ {
+  "id": "mug",
+  "kind": "car",
+  "shop": "auto",
+  "price": 800,
+  "upgrades": "car",
+  "name": "economy.vehicle.mug.name",
+  "desc": "economy.vehicle.mug.desc"
+ },
+ {
+  "id": "koopman",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1150,
+  "upgrades": "car",
+  "name": "economy.vehicle.koopman.name",
+  "desc": "economy.vehicle.koopman.desc"
+ },
+ {
+  "id": "klusbus",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1300,
+  "upgrades": "car",
+  "name": "economy.vehicle.klusbus.name",
+  "desc": "economy.vehicle.klusbus.desc"
+ },
+ {
+  "id": "wervelwind",
+  "kind": "car",
+  "shop": "auto",
+  "price": 2400,
+  "upgrades": "car",
+  "name": "economy.vehicle.wervelwind.name",
+  "desc": "economy.vehicle.wervelwind.desc"
+ },
+ {
+  "id": "trekker",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1500,
+  "upgrades": "car",
+  "name": "economy.vehicle.trekker.name",
+  "desc": "economy.vehicle.trekker.desc"
+ },
+ {
+  "id": "transportfiets",
+  "kind": "bike",
+  "shop": "fietsen",
+  "price": 95,
+  "upgrades": "bike",
+  "name": "economy.vehicle.transportfiets.name",
+  "desc": "economy.vehicle.transportfiets.desc"
+ },
+ {
+  "id": "barrel",
+  "kind": "bike",
+  "shop": "fietsen",
+  "price": 35,
+  "upgrades": "bike",
+  "name": "economy.vehicle.barrel.name",
+  "desc": "economy.vehicle.barrel.desc"
+ },
+ {
+  "id": "bakfiets",
+  "kind": "bike",
+  "shop": "fietsen",
+  "price": 450,
+  "upgrades": "bike",
+  "name": "economy.vehicle.bakfiets.name",
+  "desc": "economy.vehicle.bakfiets.desc"
+ },
+ {
+  "id": "deelstep",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 450,
+  "upgrades": "bike",
+  "name": "economy.vehicle.deelstep.name",
+  "desc": "economy.vehicle.deelstep.desc"
+ },
+ {
+  "id": "snorscooter",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 900,
+  "upgrades": "bike",
+  "name": "economy.vehicle.snorscooter.name",
+  "desc": "economy.vehicle.snorscooter.desc"
+ },
+ {
+  "id": "stormvogel",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 4200,
+  "upgrades": "moto",
+  "name": "economy.vehicle.stormvogel.name",
+  "desc": "economy.vehicle.stormvogel.desc"
+ },
+ {
+  "id": "knetter",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 3100,
+  "upgrades": "moto",
+  "name": "economy.vehicle.knetter.name",
+  "desc": "economy.vehicle.knetter.desc"
+ },
+ {
+  "id": "klassieker",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 2300,
+  "upgrades": "moto",
+  "name": "economy.vehicle.klassieker.name",
+  "desc": "economy.vehicle.klassieker.desc"
+ },
+ {
+  "id": "dwarsligger",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 3400,
+  "upgrades": "moto",
+  "name": "economy.vehicle.dwarsligger.name",
+  "desc": "economy.vehicle.dwarsligger.desc"
+ },
+ {
+  "id": "landloper",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 4600,
+  "upgrades": "moto",
+  "name": "economy.vehicle.landloper.name",
+  "desc": "economy.vehicle.landloper.desc"
+ },
+ {
+  "id": "pruttelaar",
+  "kind": "scooter",
+  "shop": "fietsen",
+  "price": 1100,
+  "upgrades": "moto",
+  "name": "economy.vehicle.pruttelaar.name",
+  "desc": "economy.vehicle.pruttelaar.desc"
+ },
+ {
+  "id": "knakker",
+  "kind": "car",
+  "shop": "auto",
+  "price": 650,
+  "upgrades": "car",
+  "name": "economy.vehicle.knakker.name",
+  "desc": "economy.vehicle.knakker.desc"
+ },
+ {
+  "id": "pienter",
+  "kind": "car",
+  "shop": "auto",
+  "price": 700,
+  "upgrades": "car",
+  "name": "economy.vehicle.pienter.name",
+  "desc": "economy.vehicle.pienter.desc"
+ },
+ {
+  "id": "roestbak",
+  "kind": "car",
+  "shop": "auto",
+  "price": 350,
+  "upgrades": "car",
+  "name": "economy.vehicle.roestbak.name",
+  "desc": "economy.vehicle.roestbak.desc"
+ },
+ {
+  "id": "statig",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1400,
+  "upgrades": "car",
+  "name": "economy.vehicle.statig.name",
+  "desc": "economy.vehicle.statig.desc"
+ },
+ {
+  "id": "kanselier",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1550,
+  "upgrades": "car",
+  "name": "economy.vehicle.kanselier.name",
+  "desc": "economy.vehicle.kanselier.desc"
+ },
+ {
+  "id": "regent",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1700,
+  "upgrades": "car",
+  "name": "economy.vehicle.regent.name",
+  "desc": "economy.vehicle.regent.desc"
+ },
+ {
+  "id": "stationair",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1100,
+  "upgrades": "car",
+  "name": "economy.vehicle.stationair.name",
+  "desc": "economy.vehicle.stationair.desc"
+ },
+ {
+  "id": "landjonker",
+  "kind": "car",
+  "shop": "auto",
+  "price": 2100,
+  "upgrades": "car",
+  "name": "economy.vehicle.landjonker.name",
+  "desc": "economy.vehicle.landjonker.desc"
+ },
+ {
+  "id": "borgheer",
+  "kind": "car",
+  "shop": "auto",
+  "price": 2300,
+  "upgrades": "car",
+  "name": "economy.vehicle.borgheer.name",
+  "desc": "economy.vehicle.borgheer.desc"
+ },
+ {
+  "id": "laadbak",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1900,
+  "upgrades": "car",
+  "name": "economy.vehicle.laadbak.name",
+  "desc": "economy.vehicle.laadbak.desc"
+ },
+ {
+  "id": "akkerbaas",
+  "kind": "car",
+  "shop": "auto",
+  "price": 2200,
+  "upgrades": "car",
+  "name": "economy.vehicle.akkerbaas.name",
+  "desc": "economy.vehicle.akkerbaas.desc"
+ },
+ {
+  "id": "wendbus",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1500,
+  "upgrades": "car",
+  "name": "economy.vehicle.wendbus.name",
+  "desc": "economy.vehicle.wendbus.desc"
+ },
+ {
+  "id": "raket",
+  "kind": "car",
+  "shop": "auto",
+  "price": 3200,
+  "upgrades": "car",
+  "name": "economy.vehicle.raket.name",
+  "desc": "economy.vehicle.raket.desc"
+ },
+ {
+  "id": "taxi",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1800,
+  "upgrades": "car",
+  "name": "economy.vehicle.taxi.name",
+  "desc": "economy.vehicle.taxi.desc"
+ },
+ {
+  "id": "nachtbraker",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1900,
+  "upgrades": "car",
+  "name": "economy.vehicle.nachtbraker.name",
+  "desc": "economy.vehicle.nachtbraker.desc"
+ },
+ {
+  "id": "pakezel",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1250,
+  "upgrades": "car",
+  "name": "economy.vehicle.pakezel.name",
+  "desc": "economy.vehicle.pakezel.desc"
+ },
+ {
+  "id": "bezorgbus",
+  "kind": "car",
+  "shop": "auto",
+  "price": 1400,
+  "upgrades": "car",
+  "name": "economy.vehicle.bezorgbus.name",
+  "desc": "economy.vehicle.bezorgbus.desc"
+ },
+ {
+  "id": "bakwagen",
+  "kind": "car",
+  "shop": "auto",
+  "price": 2600,
+  "upgrades": "car",
+  "name": "economy.vehicle.bakwagen.name",
+  "desc": "economy.vehicle.bakwagen.desc"
+ },
+ {
+  "id": "sjouwer",
+  "kind": "car",
+  "shop": "auto",
+  "price": 2800,
+  "upgrades": "car",
+  "name": "economy.vehicle.sjouwer.name",
+  "desc": "economy.vehicle.sjouwer.desc"
+ },
+ {
+  "id": "midibus",
+  "kind": "car",
+  "shop": "auto",
+  "price": 3800,
+  "upgrades": "car",
+  "name": "economy.vehicle.midibus.name",
+  "desc": "economy.vehicle.midibus.desc"
+ },
+ {
+  "id": "stadsbus",
+  "kind": "car",
+  "shop": "auto",
+  "price": 0,
+  "unlock": "buschauffeur",
+  "upgrades": "car",
+  "name": "economy.vehicle.stadsbus.name",
+  "desc": "economy.vehicle.stadsbus.desc"
+ },
+ {
+  "id": "poen",
+  "kind": "car",
+  "shop": "auto",
+  "price": 0,
+  "unlock": "pinautomaat",
+  "upgrades": "car",
+  "name": "economy.vehicle.poen.name",
+  "desc": "economy.vehicle.poen.desc"
+ },
+ {
+  "id": "ambulance",
+  "kind": "car",
+  "shop": "auto",
+  "price": 0,
+  "unlock": "fatbike",
+  "upgrades": "car",
+  "name": "economy.vehicle.ambulance.name",
+  "desc": "economy.vehicle.ambulance.desc"
+ },
+ {
+  "id": "politie",
+  "kind": "car",
+  "shop": "auto",
+  "price": 0,
+  "unlock": "ontsnapt",
+  "upgrades": "car",
+  "name": "economy.vehicle.politie.name",
+  "desc": "economy.vehicle.politie.desc"
+ },
+ {
+  "id": "tankwagen",
+  "kind": "car",
+  "shop": "auto",
+  "price": 0,
+  "unlock": "vetgekaapt",
+  "upgrades": "car",
+  "name": "economy.vehicle.tankwagen.name",
+  "desc": "economy.vehicle.tankwagen.desc"
+ },
+ {
+  "id": "trekkerlimo",
+  "kind": "car",
+  "shop": "auto",
+  "price": 0,
+  "unlock": "ringweg",
+  "upgrades": "car",
+  "name": "economy.vehicle.trekkerlimo.name",
+  "desc": "economy.vehicle.trekkerlimo.desc"
+ },
+ {
+  "id": "fjordfrituur",
+  "kind": "car",
+  "shop": "auto",
+  "price": 0,
+  "unlock": "ontzet",
+  "upgrades": "car",
+  "name": "economy.vehicle.fjordfrituur.name",
+  "desc": "economy.vehicle.fjordfrituur.desc"
+ },
+ {
+  "id": "kano",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 150,
+  "upgrades": "paddle",
+  "name": "economy.vehicle.kano.name",
+  "desc": "economy.vehicle.kano.desc"
+ },
+ {
+  "id": "kajak",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 120,
+  "upgrades": "paddle",
+  "name": "economy.vehicle.kajak.name",
+  "desc": "economy.vehicle.kajak.desc"
+ },
+ {
+  "id": "waterfiets",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 220,
+  "upgrades": "paddle",
+  "name": "economy.vehicle.waterfiets.name",
+  "desc": "economy.vehicle.waterfiets.desc"
+ },
+ {
+  "id": "bijboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 300,
+  "upgrades": "boat",
+  "name": "economy.vehicle.bijboot.name",
+  "desc": "economy.vehicle.bijboot.desc"
+ },
+ {
+  "id": "rubberboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 700,
+  "upgrades": "boat",
+  "name": "economy.vehicle.rubberboot.name",
+  "desc": "economy.vehicle.rubberboot.desc"
+ },
+ {
+  "id": "sloep",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 900,
+  "upgrades": "boat",
+  "name": "economy.vehicle.sloep.name",
+  "desc": "economy.vehicle.sloep.desc"
+ },
+ {
+  "id": "speedboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 1800,
+  "upgrades": "boat",
+  "name": "economy.vehicle.speedboot.name",
+  "desc": "economy.vehicle.speedboot.desc"
+ },
+ {
+  "id": "roeiboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 260,
+  "upgrades": "paddle",
+  "name": "economy.vehicle.roeiboot.name",
+  "desc": "economy.vehicle.roeiboot.desc"
+ },
+ {
+  "id": "zeilboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 1400,
+  "upgrades": "sail",
+  "name": "economy.vehicle.zeilboot.name",
+  "desc": "economy.vehicle.zeilboot.desc"
+ },
+ {
+  "id": "watertaxi",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 2400,
+  "upgrades": "boat",
+  "name": "economy.vehicle.watertaxi.name",
+  "desc": "economy.vehicle.watertaxi.desc"
+ },
+ {
+  "id": "kajuitboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 3100,
+  "upgrades": "boat",
+  "name": "economy.vehicle.kajuitboot.name",
+  "desc": "economy.vehicle.kajuitboot.desc"
+ },
+ {
+  "id": "rondvaartboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 3500,
+  "upgrades": "boat",
+  "name": "economy.vehicle.rondvaartboot.name",
+  "desc": "economy.vehicle.rondvaartboot.desc"
+ },
+ {
+  "id": "wiekenwubbo",
+  "kind": "heli",
+  "shop": "heli",
+  "price": 5500,
+  "upgrades": "car",
+  "name": "economy.vehicle.wiekenwubbo.name",
+  "desc": "economy.vehicle.wiekenwubbo.desc"
+ },
+ {
+  "id": "politieboot",
+  "kind": "boat",
+  "shop": "boot",
+  "price": 0,
+  "unlock": "vijfsterren",
+  "upgrades": "boat",
+  "name": "economy.vehicle.politieboot.name",
+  "desc": "economy.vehicle.politieboot.desc"
+ }
+]

@@ -1,0 +1,403 @@
+[
+ {
+  "id": "taxi",
+  "trade": "taxi",
+  "name": "economy.job.taxi.name",
+  "role": "economy.job.taxi.role",
+  "help": "economy.job.taxi.help"
+ },
+ {
+  "id": "nachtbezorger",
+  "trade": "bezorg",
+  "name": "economy.job.nachtbezorger.name",
+  "role": "economy.job.nachtbezorger.role",
+  "help": "economy.job.nachtbezorger.help"
+ },
+ {
+  "id": "bezorger",
+  "trade": "bezorg",
+  "name": "economy.job.bezorger.name",
+  "role": "economy.job.bezorger.role",
+  "help": "economy.job.bezorger.help"
+ },
+ {
+  "id": "krantenwijk",
+  "trade": "bezorg",
+  "name": "economy.job.krantenwijk.name",
+  "role": "economy.job.krantenwijk.role",
+  "help": "economy.job.krantenwijk.help"
+ },
+ {
+  "id": "vracht",
+  "trade": "vracht",
+  "name": "economy.job.vracht.name",
+  "role": "economy.job.vracht.role",
+  "help": "economy.job.vracht.help"
+ },
+ {
+  "id": "rondvaart",
+  "trade": "water",
+  "name": "economy.job.rondvaart.name",
+  "role": "economy.job.rondvaart.role",
+  "help": "economy.job.rondvaart.help"
+ },
+ {
+  "id": "rondvaarttour",
+  "trade": "water",
+  "name": "economy.job.rondvaarttour.name",
+  "role": "economy.job.rondvaarttour.role",
+  "help": "economy.job.rondvaarttour.help"
+ },
+ {
+  "id": "binnenvaart",
+  "trade": "water",
+  "name": "economy.job.binnenvaart.name",
+  "role": "economy.job.binnenvaart.role",
+  "help": "economy.job.binnenvaart.help"
+ },
+ {
+  "id": "veerdienst",
+  "trade": "water",
+  "name": "economy.job.veerdienst.name",
+  "role": "economy.job.veerdienst.role",
+  "help": "economy.job.veerdienst.help"
+ },
+ {
+  "id": "rechtbank",
+  "trade": "handhaving",
+  "name": "economy.job.rechtbank.name",
+  "role": "economy.job.rechtbank.role",
+  "help": "economy.job.rechtbank.help"
+ },
+ {
+  "id": "cabaret",
+  "trade": "podium",
+  "name": "economy.job.cabaret.name",
+  "role": "economy.job.cabaret.role",
+  "help": "economy.job.cabaret.help"
+ },
+ {
+  "id": "loket",
+  "trade": "kantoor",
+  "name": "economy.job.loket.name",
+  "role": "economy.job.loket.role",
+  "help": "economy.job.loket.help"
+ },
+ {
+  "id": "snackoverlast",
+  "trade": "horeca",
+  "name": "economy.job.snackoverlast.name",
+  "role": "economy.job.snackoverlast.role",
+  "help": "economy.job.snackoverlast.help"
+ },
+ {
+  "id": "tjalke",
+  "trade": "klus",
+  "name": "economy.job.tjalke.name",
+  "role": "economy.job.tjalke.role",
+  "help": "economy.job.tjalke.help"
+ },
+ {
+  "id": "studentenfeest",
+  "trade": "horeca",
+  "name": "economy.job.studentenfeest.name",
+  "role": "economy.job.studentenfeest.role",
+  "help": "economy.job.studentenfeest.help"
+ },
+ {
+  "id": "snackwagen",
+  "trade": "horeca",
+  "name": "economy.job.snackwagen.name",
+  "role": "economy.job.snackwagen.role",
+  "help": "economy.job.snackwagen.help"
+ },
+ {
+  "id": "marktkraam",
+  "trade": "landbouw",
+  "name": "economy.job.marktkraam.name",
+  "role": "economy.job.marktkraam.role",
+  "help": "economy.job.marktkraam.help"
+ },
+ {
+  "id": "toeristengids",
+  "trade": "podium",
+  "name": "economy.job.toeristengids.name",
+  "role": "economy.job.toeristengids.role",
+  "help": "economy.job.toeristengids.help"
+ },
+ {
+  "id": "bietenoogst",
+  "trade": "landbouw",
+  "name": "economy.job.bietenoogst.name",
+  "role": "economy.job.bietenoogst.role",
+  "help": "economy.job.bietenoogst.help"
+ },
+ {
+  "id": "hooien",
+  "trade": "landbouw",
+  "name": "economy.job.hooien.name",
+  "role": "economy.job.hooien.role",
+  "help": "economy.job.hooien.help"
+ },
+ {
+  "id": "melken",
+  "trade": "landbouw",
+  "name": "economy.job.melken.name",
+  "role": "economy.job.melken.role",
+  "help": "economy.job.melken.help"
+ },
+ {
+  "id": "fruitplukken",
+  "trade": "landbouw",
+  "name": "economy.job.fruitplukken.name",
+  "role": "economy.job.fruitplukken.role",
+  "help": "economy.job.fruitplukken.help"
+ },
+ {
+  "id": "balenrit",
+  "trade": "landbouw",
+  "name": "economy.job.balenrit.name",
+  "role": "economy.job.balenrit.role",
+  "help": "economy.job.balenrit.help"
+ },
+ {
+  "id": "melkrit",
+  "trade": "vracht",
+  "name": "economy.job.melkrit.name",
+  "role": "economy.job.melkrit.role",
+  "help": "economy.job.melkrit.help"
+ },
+ {
+  "id": "schoolrit",
+  "trade": "bus",
+  "name": "economy.job.schoolrit.name",
+  "role": "economy.job.schoolrit.role",
+  "help": "economy.job.schoolrit.help"
+ },
+ {
+  "id": "berging",
+  "trade": "handhaving",
+  "name": "economy.job.berging.name",
+  "role": "economy.job.berging.role",
+  "help": "economy.job.berging.help"
+ },
+ {
+  "id": "taxinacht",
+  "trade": "taxi",
+  "name": "economy.job.taxinacht.name",
+  "role": "economy.job.taxinacht.role",
+  "help": "economy.job.taxinacht.help"
+ },
+ {
+  "id": "fietssoep",
+  "trade": "bezorg",
+  "name": "economy.job.fietssoep.name",
+  "role": "economy.job.fietssoep.role",
+  "help": "economy.job.fietssoep.help"
+ },
+ {
+  "id": "bus",
+  "trade": "bus",
+  "name": "economy.job.bus.name",
+  "role": "economy.job.bus.role",
+  "help": "economy.job.bus.help",
+  "paysAboardOnly": true
+ },
+ {
+  "id": "lijn",
+  "trade": "bus",
+  "name": "economy.job.lijn.name",
+  "role": "economy.job.lijn.role",
+  "help": "economy.job.lijn.help",
+  "paysAboardOnly": true
+ },
+ {
+  "id": "boerderij",
+  "trade": "landbouw",
+  "name": "economy.job.boerderij.name",
+  "role": "economy.job.boerderij.role",
+  "help": "economy.job.boerderij.help"
+ },
+ {
+  "id": "suikerbieten",
+  "trade": "vracht",
+  "name": "economy.job.suikerbieten.name",
+  "role": "economy.job.suikerbieten.role",
+  "help": "economy.job.suikerbieten.help"
+ },
+ {
+  "id": "museumbus",
+  "trade": "bus",
+  "name": "economy.job.museumbus.name",
+  "role": "economy.job.museumbus.role",
+  "help": "economy.job.museumbus.help"
+ },
+ {
+  "id": "verhuizing",
+  "trade": "bezorg",
+  "name": "economy.job.verhuizing.name",
+  "role": "economy.job.verhuizing.role",
+  "help": "economy.job.verhuizing.help"
+ },
+ {
+  "id": "vismarktkoerier",
+  "trade": "bezorg",
+  "name": "economy.job.vismarktkoerier.name",
+  "role": "economy.job.vismarktkoerier.role",
+  "help": "economy.job.vismarktkoerier.help"
+ },
+ {
+  "id": "zeeschipwad",
+  "trade": "water",
+  "name": "economy.job.zeeschipwad.name",
+  "role": "economy.job.zeeschipwad.role",
+  "help": "economy.job.zeeschipwad.help"
+ },
+ {
+  "id": "herstelploeg",
+  "trade": "handhaving",
+  "name": "economy.job.herstelploeg.name",
+  "role": "economy.job.herstelploeg.role",
+  "help": "economy.job.herstelploeg.help"
+ },
+ {
+  "id": "oogtv",
+  "trade": "podium",
+  "name": "economy.job.oogtv.name",
+  "role": "economy.job.oogtv.role",
+  "help": "economy.job.oogtv.help"
+ },
+ {
+  "id": "vandermeden",
+  "trade": "kantoor",
+  "name": "economy.job.vandermeden.name",
+  "role": "economy.job.vandermeden.role",
+  "help": "economy.job.vandermeden.help"
+ },
+ {
+  "id": "schouwburg",
+  "trade": "podium",
+  "name": "economy.job.schouwburg.name",
+  "role": "economy.job.schouwburg.role",
+  "help": "economy.job.schouwburg.help"
+ },
+ {
+  "id": "bernardrit",
+  "trade": "taxi",
+  "name": "economy.job.bernardrit.name",
+  "role": "economy.job.bernardrit.role",
+  "help": "economy.job.bernardrit.help"
+ },
+ {
+  "id": "fietsdepot",
+  "trade": "handhaving",
+  "name": "economy.job.fietsdepot.name",
+  "role": "economy.job.fietsdepot.role",
+  "help": "economy.job.fietsdepot.help"
+ },
+ {
+  "id": "boa",
+  "trade": "handhaving",
+  "name": "economy.job.boa.name",
+  "role": "economy.job.boa.role",
+  "help": "economy.job.boa.help"
+ },
+ {
+  "id": "strandpost",
+  "trade": "water",
+  "name": "economy.job.strandpost.name",
+  "role": "economy.job.strandpost.role",
+  "help": "economy.job.strandpost.help"
+ },
+ {
+  "id": "kermisdraai",
+  "trade": "kermis",
+  "name": "economy.job.kermisdraai.name",
+  "role": "economy.job.kermisdraai.role",
+  "help": "economy.job.kermisdraai.help"
+ },
+ {
+  "id": "brugdienst",
+  "trade": "handhaving",
+  "name": "economy.job.brugdienst.name",
+  "role": "economy.job.brugdienst.role",
+  "help": "economy.job.brugdienst.help"
+ },
+ {
+  "id": "telefoonrave",
+  "trade": "podium",
+  "name": "economy.job.telefoonrave.name",
+  "role": "economy.job.telefoonrave.role",
+  "help": "economy.job.telefoonrave.help"
+ },
+ {
+  "id": "zeeschipeems",
+  "trade": "water",
+  "name": "economy.job.zeeschipeems.name",
+  "role": "economy.job.zeeschipeems.role",
+  "help": "economy.job.zeeschipeems.help"
+ },
+ {
+  "id": "studiestaat",
+  "trade": "kantoor",
+  "name": "economy.job.studiestaat.name",
+  "role": "economy.job.studiestaat.role",
+  "help": "economy.job.studiestaat.help"
+ },
+ {
+  "id": "vigilantia",
+  "trade": "horeca",
+  "name": "economy.job.vigilantia.name",
+  "role": "economy.job.vigilantia.role",
+  "help": "economy.job.vigilantia.help"
+ },
+ {
+  "id": "promotie",
+  "trade": "podium",
+  "name": "economy.job.promotie.name",
+  "role": "economy.job.promotie.role",
+  "help": "economy.job.promotie.help"
+ },
+ {
+  "id": "kamerkoning",
+  "trade": "klus",
+  "name": "economy.job.kamerkoning.name",
+  "role": "economy.job.kamerkoning.role",
+  "help": "economy.job.kamerkoning.help"
+ },
+ {
+  "id": "wolkenhal",
+  "trade": "kantoor",
+  "name": "economy.job.wolkenhal.name",
+  "role": "economy.job.wolkenhal.role",
+  "help": "economy.job.wolkenhal.help"
+ },
+ {
+  "id": "helix",
+  "trade": "klus",
+  "name": "economy.job.helix.name",
+  "role": "economy.job.helix.role",
+  "help": "economy.job.helix.help"
+ },
+ {
+  "id": "niemeyer",
+  "trade": "horeca",
+  "name": "economy.job.niemeyer.name",
+  "role": "economy.job.niemeyer.role",
+  "help": "economy.job.niemeyer.help"
+ },
+ {
+  "id": "bernard",
+  "trade": "taxi",
+  "name": "economy.job.bernard.name",
+  "role": "economy.job.bernard.role",
+  "help": "economy.job.bernard.help"
+ },
+ {
+  "id": "energielabel",
+  "trade": "klus",
+  "name": "economy.job.energielabel.name",
+  "role": "economy.job.energielabel.role",
+  "help": "economy.job.energielabel.help"
+ }
+]

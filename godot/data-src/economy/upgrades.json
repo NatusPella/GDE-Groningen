@@ -1,0 +1,187 @@
+[
+ {
+  "class": "bike",
+  "id": "banden",
+  "price": 40,
+  "mult": {
+   "maxSpeed": 1.15
+  },
+  "name": "economy.upgrade.bike.banden.name",
+  "desc": "economy.upgrade.bike.banden.desc"
+ },
+ {
+  "class": "bike",
+  "id": "versnelling",
+  "price": 30,
+  "mult": {
+   "accel": 1.3
+  },
+  "name": "economy.upgrade.bike.versnelling.name",
+  "desc": "economy.upgrade.bike.versnelling.desc"
+ },
+ {
+  "class": "bike",
+  "id": "motor",
+  "price": 150,
+  "mult": {
+   "maxSpeed": 1.35,
+   "accel": 1.4
+  },
+  "name": "economy.upgrade.bike.motor.name",
+  "desc": "economy.upgrade.bike.motor.desc"
+ },
+ {
+  "class": "moto",
+  "id": "uitlaat",
+  "price": 560,
+  "mult": {
+   "maxSpeed": 1.1,
+   "accel": 1.15
+  },
+  "name": "economy.upgrade.moto.uitlaat.name",
+  "desc": "economy.upgrade.moto.uitlaat.desc"
+ },
+ {
+  "class": "moto",
+  "id": "schijven",
+  "price": 280,
+  "mult": {
+   "brake": 1.3
+  },
+  "name": "economy.upgrade.moto.schijven.name",
+  "desc": "economy.upgrade.moto.schijven.desc"
+ },
+ {
+  "class": "moto",
+  "id": "plakbanden",
+  "price": 300,
+  "mult": {
+   "turnRate": 1.15
+  },
+  "name": "economy.upgrade.moto.plakbanden.name",
+  "desc": "economy.upgrade.moto.plakbanden.desc"
+ },
+ {
+  "class": "car",
+  "id": "motor",
+  "price": 900,
+  "mult": {
+   "maxSpeed": 1.12,
+   "accel": 1.2
+  },
+  "name": "economy.upgrade.car.motor.name",
+  "desc": "economy.upgrade.car.motor.desc"
+ },
+ {
+  "class": "car",
+  "id": "remmen",
+  "price": 450,
+  "mult": {
+   "brake": 1.35
+  },
+  "name": "economy.upgrade.car.remmen.name",
+  "desc": "economy.upgrade.car.remmen.desc"
+ },
+ {
+  "class": "car",
+  "id": "grip",
+  "price": 525,
+  "mult": {
+   "turnRate": 1.15
+  },
+  "name": "economy.upgrade.car.grip.name",
+  "desc": "economy.upgrade.car.grip.desc"
+ },
+ {
+  "class": "car",
+  "id": "turbo",
+  "price": 2100,
+  "mult": {
+   "maxSpeed": 1.22,
+   "accel": 1.35
+  },
+  "name": "economy.upgrade.car.turbo.name",
+  "desc": "economy.upgrade.car.turbo.desc"
+ },
+ {
+  "class": "car",
+  "id": "sperdiff",
+  "price": 780,
+  "mult": {},
+  "name": "economy.upgrade.car.sperdiff.name",
+  "desc": "economy.upgrade.car.sperdiff.desc"
+ },
+ {
+  "class": "boat",
+  "id": "motor",
+  "price": 350,
+  "mult": {
+   "maxSpeed": 1.15,
+   "accel": 1.2
+  },
+  "name": "economy.upgrade.boat.motor.name",
+  "desc": "economy.upgrade.boat.motor.desc"
+ },
+ {
+  "class": "boat",
+  "id": "schroef",
+  "price": 850,
+  "mult": {
+   "maxSpeed": 1.25,
+   "accel": 1.3
+  },
+  "name": "economy.upgrade.boat.schroef.name",
+  "desc": "economy.upgrade.boat.schroef.desc"
+ },
+ {
+  "class": "boat",
+  "id": "roer",
+  "price": 180,
+  "mult": {
+   "turnRate": 1.2
+  },
+  "name": "economy.upgrade.boat.roer.name",
+  "desc": "economy.upgrade.boat.roer.desc"
+ },
+ {
+  "class": "boat",
+  "id": "keerkoppeling",
+  "price": 140,
+  "mult": {
+   "brake": 1.4
+  },
+  "name": "economy.upgrade.boat.keerkoppeling.name",
+  "desc": "economy.upgrade.boat.keerkoppeling.desc"
+ },
+ {
+  "class": "sail",
+  "id": "roer",
+  "price": 180,
+  "mult": {
+   "turnRate": 1.2
+  },
+  "name": "economy.upgrade.sail.roer.name",
+  "desc": "economy.upgrade.sail.roer.desc"
+ },
+ {
+  "class": "sail",
+  "id": "lier",
+  "price": 240,
+  "mult": {
+   "accel": 1.3
+  },
+  "name": "economy.upgrade.sail.lier.name",
+  "desc": "economy.upgrade.sail.lier.desc"
+ },
+ {
+  "class": "paddle",
+  "id": "peddels",
+  "price": 60,
+  "mult": {
+   "maxSpeed": 1.2,
+   "accel": 1.25
+  },
+  "name": "economy.upgrade.paddle.peddels.name",
+  "desc": "economy.upgrade.paddle.peddels.desc"
+ }
+]

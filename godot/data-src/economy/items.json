@@ -1,0 +1,387 @@
+[
+ {
+  "id": "pistol",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 120,
+  "melee": false,
+  "ammoPrice": 25,
+  "ammo": 36,
+  "cap": 250,
+  "name": "economy.item.pistol.name",
+  "desc": "economy.item.pistol.desc"
+ },
+ {
+  "id": "uzi",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 300,
+  "melee": false,
+  "ammoPrice": 40,
+  "ammo": 90,
+  "cap": 600,
+  "name": "economy.item.uzi.name",
+  "desc": "economy.item.uzi.desc"
+ },
+ {
+  "id": "shotgun",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 400,
+  "melee": false,
+  "ammoPrice": 35,
+  "ammo": 12,
+  "cap": 80,
+  "name": "economy.item.shotgun.name",
+  "desc": "economy.item.shotgun.desc"
+ },
+ {
+  "id": "jachtgeweer",
+  "kind": "weapon",
+  "shops": [
+   "jacht"
+  ],
+  "price": 650,
+  "melee": false,
+  "ammoPrice": 40,
+  "ammo": 10,
+  "cap": 60,
+  "name": "economy.item.jachtgeweer.name",
+  "desc": "economy.item.jachtgeweer.desc"
+ },
+ {
+  "id": "waterpistool",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 25,
+  "melee": false,
+  "ammoPrice": 5,
+  "ammo": 150,
+  "cap": 600,
+  "name": "economy.item.waterpistool.name",
+  "desc": "economy.item.waterpistool.desc"
+ },
+ {
+  "id": "carbidbus",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 90,
+  "melee": false,
+  "ammoPrice": 30,
+  "ammo": 3,
+  "cap": 15,
+  "name": "economy.item.carbidbus.name",
+  "desc": "economy.item.carbidbus.desc"
+ },
+ {
+  "id": "vuurwerk",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 60,
+  "melee": false,
+  "ammoPrice": 25,
+  "ammo": 6,
+  "cap": 40,
+  "name": "economy.item.vuurwerk.name",
+  "desc": "economy.item.vuurwerk.desc"
+ },
+ {
+  "id": "knuppel",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 60,
+  "melee": true,
+  "ammoPrice": 0,
+  "ammo": 0,
+  "cap": 0,
+  "name": "economy.item.knuppel.name",
+  "desc": "economy.item.knuppel.desc"
+ },
+ {
+  "id": "hockeystick",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 45,
+  "melee": true,
+  "ammoPrice": 0,
+  "ammo": 0,
+  "cap": 0,
+  "name": "economy.item.hockeystick.name",
+  "desc": "economy.item.hockeystick.desc"
+ },
+ {
+  "id": "bezem",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 15,
+  "melee": true,
+  "ammoPrice": 0,
+  "ammo": 0,
+  "cap": 0,
+  "name": "economy.item.bezem.name",
+  "desc": "economy.item.bezem.desc"
+ },
+ {
+  "id": "fietspomp",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 20,
+  "melee": true,
+  "ammoPrice": 0,
+  "ammo": 0,
+  "cap": 0,
+  "name": "economy.item.fietspomp.name",
+  "desc": "economy.item.fietspomp.desc"
+ },
+ {
+  "id": "klomp",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 25,
+  "melee": true,
+  "ammoPrice": 0,
+  "ammo": 0,
+  "cap": 0,
+  "name": "economy.item.klomp.name",
+  "desc": "economy.item.klomp.desc"
+ },
+ {
+  "id": "polsstok",
+  "kind": "weapon",
+  "shops": [
+   "wapens"
+  ],
+  "price": 90,
+  "melee": true,
+  "ammoPrice": 0,
+  "ammo": 0,
+  "cap": 0,
+  "name": "economy.item.polsstok.name",
+  "desc": "economy.item.polsstok.desc"
+ },
+ {
+  "id": "frituurschep",
+  "kind": "weapon",
+  "shops": [
+   "wapens",
+   "snack"
+  ],
+  "price": 35,
+  "melee": true,
+  "ammoPrice": 0,
+  "ammo": 0,
+  "cap": 0,
+  "name": "economy.item.frituurschep.name",
+  "desc": "economy.item.frituurschep.desc"
+ },
+ {
+  "id": "dubbelloops",
+  "kind": "weapon",
+  "shops": [
+   "jacht"
+  ],
+  "price": 900,
+  "melee": false,
+  "ammoPrice": 40,
+  "ammo": 10,
+  "cap": 60,
+  "name": "economy.item.dubbelloops.name",
+  "desc": "economy.item.dubbelloops.desc"
+ },
+ {
+  "id": "revolver",
+  "kind": "weapon",
+  "shops": [
+   "garagebox"
+  ],
+  "price": 1100,
+  "melee": false,
+  "ammoPrice": 45,
+  "ammo": 18,
+  "cap": 120,
+  "name": "economy.item.revolver.name",
+  "desc": "economy.item.revolver.desc"
+ },
+ {
+  "id": "karabijn",
+  "kind": "weapon",
+  "shops": [
+   "garagebox"
+  ],
+  "price": 2400,
+  "melee": false,
+  "ammoPrice": 90,
+  "ammo": 60,
+  "cap": 360,
+  "name": "economy.item.karabijn.name",
+  "desc": "economy.item.karabijn.desc"
+ },
+ {
+  "id": "mitrailleur",
+  "kind": "weapon",
+  "shops": [
+   "garagebox"
+  ],
+  "price": 4200,
+  "melee": false,
+  "ammoPrice": 160,
+  "ammo": 150,
+  "cap": 600,
+  "name": "economy.item.mitrailleur.name",
+  "desc": "economy.item.mitrailleur.desc"
+ },
+ {
+  "id": "krentenbol",
+  "kind": "food",
+  "shops": [
+   "super"
+  ],
+  "price": 1,
+  "health": 3,
+  "name": "economy.item.krentenbol.name",
+  "desc": "economy.item.krentenbol.desc"
+ },
+ {
+  "id": "koffie",
+  "kind": "food",
+  "shops": [
+   "super"
+  ],
+  "price": 2,
+  "health": 6,
+  "name": "economy.item.koffie.name",
+  "desc": "economy.item.koffie.desc"
+ },
+ {
+  "id": "drop",
+  "kind": "food",
+  "shops": [
+   "super"
+  ],
+  "price": 2,
+  "health": 5,
+  "name": "economy.item.drop.name",
+  "desc": "economy.item.drop.desc"
+ },
+ {
+  "id": "energie",
+  "kind": "food",
+  "shops": [
+   "super"
+  ],
+  "price": 3,
+  "health": 12,
+  "name": "economy.item.energie.name",
+  "desc": "economy.item.energie.desc"
+ },
+ {
+  "id": "ehbo",
+  "kind": "food",
+  "shops": [
+   "super"
+  ],
+  "price": 25,
+  "health": 45,
+  "name": "economy.item.ehbo.name",
+  "desc": "economy.item.ehbo.desc"
+ },
+ {
+  "id": "kroket",
+  "kind": "food",
+  "shops": [
+   "snack"
+  ],
+  "price": 3,
+  "health": 8,
+  "name": "economy.item.kroket.name",
+  "desc": "economy.item.kroket.desc"
+ },
+ {
+  "id": "frikandel",
+  "kind": "food",
+  "shops": [
+   "snack"
+  ],
+  "price": 3,
+  "health": 9,
+  "name": "economy.item.frikandel.name",
+  "desc": "economy.item.frikandel.desc"
+ },
+ {
+  "id": "eierbal",
+  "kind": "food",
+  "shops": [
+   "snack"
+  ],
+  "price": 4,
+  "health": 12,
+  "name": "economy.item.eierbal.name",
+  "desc": "economy.item.eierbal.desc"
+ },
+ {
+  "id": "oorlog",
+  "kind": "food",
+  "shops": [
+   "snack"
+  ],
+  "price": 4,
+  "health": 13,
+  "name": "economy.item.oorlog.name",
+  "desc": "economy.item.oorlog.desc"
+ },
+ {
+  "id": "kapsalon",
+  "kind": "food",
+  "shops": [
+   "snack"
+  ],
+  "price": 8,
+  "health": 30,
+  "name": "economy.item.kapsalon.name",
+  "desc": "economy.item.kapsalon.desc"
+ },
+ {
+  "id": "bodywarmer",
+  "kind": "armor",
+  "shops": [
+   "wapens"
+  ],
+  "price": 50,
+  "armor": 50,
+  "name": "economy.item.bodywarmer.name",
+  "desc": "economy.item.bodywarmer.desc"
+ },
+ {
+  "id": "vest",
+  "kind": "armor",
+  "shops": [
+   "wapens"
+  ],
+  "price": 90,
+  "armor": 100,
+  "name": "economy.item.vest.name",
+  "desc": "economy.item.vest.desc"
+ }
+]
