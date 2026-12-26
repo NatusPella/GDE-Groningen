@@ -254,12 +254,12 @@ const seenCars = new Set(); // #1590: hergebruikt, geen nieuwe Set per beeld
 let lastSync = null;
 
 // #1548: een auto die weer gaat slapen verdwijnt op dat moment uit world.vehicles, maar staat pas na de herbak (meerdere beelden) in zijn blok.
-// Zolang dat duurt houdt scene3d het live model: keep(id) voor elke slaper met een live model die het blok nog niet tekent.
-export function keepUntilBaked(sleeping, live, keep) {
+// Zolang dat duurt houdt scene3d het live model: elke slaper met een live model die het blok nog niet tekent komt in keep.
+export function keepUntilBaked(sleeping, live, keep /* Set van ids */) {
   for (const v of sleeping) {
     if (!live.has(v.id) || Math.abs(v.x - viewX) > viewR || Math.abs(v.y - viewY) > viewR) continue;
     const c = v._chunkKey && chunks.get(v._chunkKey);
-    if (!(c && c.ranges && c.ranges.has(v))) keep(v.id);
+    if (!(c && c.ranges && c.ranges.has(v))) keep.add(v.id);
   }
 }
 

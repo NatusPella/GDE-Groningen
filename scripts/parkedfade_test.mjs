@@ -54,14 +54,14 @@ ok(/setAttribute\('aBorn'/.test(src) && /aBorn\.array\.fill\(car\._born/.test(sr
   const born = laag.children[0].geometry.attributes.aBorn.array[0];
   ok(fadeProgress(klok / 1000, born) < 0.1, 'de auto begint pas in te zetten als hij in beeld komt');
   // #1548: een auto die weer gaat slapen houdt zijn live model tot het blok hem tekent
-  const behouden = () => { const k = []; keepUntilBaked(sleeping, new Set([auto.id]), (id) => k.push(id)); return k.length === 1; };
+  const behouden = () => { const k = new Set(); keepUntilBaked(sleeping, new Set([auto.id]), k); return k.has(auto.id); };
   ok(!behouden(), 'staat hij in het blok, dan mag het live model weg');
   stap = 0; sleeping.delete(auto); syncParkedLayer(scene, sleeping, actor, player, 200); // gewekt
   stap = 0.4; sleeping.add(auto); syncParkedLayer(scene, sleeping, actor, player, 200); // slaapt weer
   ok(behouden(), 'de herbak duurt meer dan een beeld: het live model blijft');
   for (let i = 0; i < 400 && behouden(); i++) { klok += 200; player.x = (i % 2) * 0.01; syncParkedLayer(scene, sleeping, actor, player, 200); }
   ok(!behouden(), 'na de herbak neemt het blok het over');
-  ok(/keepUntilBaked\(sleepingParkedCars\(world\), vehicleMeshes, keepMesh\)[^\n]*\n  for \(const \[id, mesh\] of vehicleMeshes\)/.test(fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8')), 'scene3d vraagt het vóór het slopen');
+  ok(/_vehSeen\.clear\(\); keepUntilBaked\(sleepingParkedCars\(world\), vehicleMeshes, _vehSeen\)/.test(fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8')), 'scene3d vraagt het vóór het slopen');
   // buiten de tekenafstand en terug: opnieuw intreden
   stap = 0; player.x = -500; for (let i = 0; i < 40; i++) syncParkedLayer(scene, sleeping, actor, player, 200);
   ok(auto._born === undefined, 'buiten de tekenafstand vervalt de geboortetijd');

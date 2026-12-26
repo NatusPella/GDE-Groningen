@@ -658,7 +658,6 @@ const slowNote = (label, t0) => { const ms = performance.now() - t0; if (ms >= 2
 const VEH_BUILD_MS = 3;
 const VEH_NEAR = 45, VEH_KEEP_EXTRA = 15;
 const _vehSeen = new Set();
-const keepMesh = (id) => _vehSeen.add(id);
 // perf 20-12: een beeld met al VEH_HEAVY_MS aan bouwwerk (geparkeerde laag, eerdere auto) bouwt geen nieuwe auto voorbij VEH_NEAR en geen bestuurder meer: dat komt het volgende beeld
 const VEH_HEAVY_MS = 30;
 // perf 21-12: kostte het voertuigenblok (bouw, bestuurders, geparkeerde laag) dit beeld al zoveel, dan bouwt het mensenblok er geen verre voetganger bij
@@ -666,7 +665,7 @@ const VEH_HEAVY_MS = 30;
 const PED_YIELD_VEH_MS = 40, PED_YIELD_MAX = 3;
 let lastVehMs = 0, pedYieldSkips = 0;
 function syncVehicleMeshes(world, player, spentBefore = 0) {
-  _vehSeen.clear();
+  _vehSeen.clear(); keepUntilBaked(sleepingParkedCars(world), vehicleMeshes, _vehSeen); // #1548: live model tot het blok hem tekent
   const vt0 = performance.now();
   const deadline = vt0 + plan.grant('actors', VEH_BUILD_MS);
   // Tijdens de opening (en de korte nasleep) mogen dichtbij ook maar twee
@@ -694,7 +693,6 @@ function syncVehicleMeshes(world, player, spentBefore = 0) {
     }
     _vehSeen.add(v.id);
   }
-  keepUntilBaked(sleepingParkedCars(world), vehicleMeshes, keepMesh); // #1548: geen gat tussen live model en gebakken blok
   for (const [id, mesh] of vehicleMeshes) {
     if (_vehSeen.has(id)) continue;
     const td = performance.now();
