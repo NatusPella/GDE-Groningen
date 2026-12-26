@@ -26,6 +26,7 @@ import { attachVehicleLods } from './vehiclelod3d.js';
 import { measureHead } from './headphones.js';
 import { DitherLOD } from './lod3d.js';
 import * as VAN from './vehicle_van.js'; // bestelbus, ambulance en de cabine van de foodtruck (24-11)
+import { chamfBox, prism } from './vehicle_shapes.js';
 import { richWheelGeometry, splitGroupAtX, markMapper } from './vehicle_kit.js';
 import { buildBakwagen } from './vehicle_truck.js'; // de bakwagen (24-11)
 import { foodtruckOnderdelen } from './vehicle_foodtruck.js'; // de opbouw van de foodtruck (24-11)
@@ -2115,6 +2116,28 @@ export function trekkerLimoMaten(L, W) {
   const hl = L / 2, tx0 = hl - LIMO_TRACTOR_L;
   return { hl, tx0, cabX0: tx0, cabX1: tx0 + 1.1, cabHw: W * LIMO_CAB_W, limoHw: W * LIMO_BODY_W, bigX: tx0 + 0.55, smallX: hl - 0.5, limoAxles: [-hl + 0.75, -hl + 2.0] };
 }
+// Het profiel van een rond spatbord om een wiel op (cx, cy): ringsegment tussen r0 en r1, van a0 tot a1 (in halve cirkels).
+function spatbordBoog(cx, cy, r0, r1, a0, a1, n = 9) {
+  const punt = (r, k) => { const a = Math.PI * (a0 + (a1 - a0) * k / n); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  return [...Array.from({ length: n + 1 }, (_, k) => punt(r1, k)), ...Array.from({ length: n + 1 }, (_, k) => punt(r0, n - k))];
+}
+// Een Friese vlag in het vlak x-y: zeven schuine banen (blauw en wit) met zeven rode pompeblêden. (x, y) = linksonder.
+function frieseVlag(B, x, y, z, w, h) {
+  const knip = (pts, f) => pts.flatMap((p, i) => { // houd het deel met f(p) >= 0
+    const q = pts[(i + 1) % pts.length], a = f(p), b = f(q), uit = a >= 0 ? [p] : [];
+    if (a >= 0 !== b >= 0) uit.push([p[0] + (q[0] - p[0]) * a / (a - b), p[1] + (q[1] - p[1]) * a / (a - b)]);
+    return uit;
+  });
+  const vak = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const t = (p) => ((p[0] - x) / w + (p[1] - y) / h) / 2; // 0 linksonder, 1 rechtsboven
+  for (let k = 0; k < 7; k++) {
+    const baan = knip(knip(vak, (p) => t(p) - k / 7), (p) => (k + 1) / 7 - t(p));
+    if (baan.length >= 3) prism(B, baan, 0.012, z, k % 2 ? 0xf0f0ee : 0x2358a8, 0);
+  }
+  for (const [u, v] of [[0.16, 0.66], [0.36, 0.86], [0.3, 0.4], [0.5, 0.56], [0.7, 0.74], [0.56, 0.22], [0.84, 0.42]]) {
+    B.box(x + u * w, y + v * h, z, 0.032, 0.032, 0.018, 0xc8102e, 0, 0, 0, Math.PI / 4);
+  }
+}
 function buildTrekkerLimoMesh(v) {
   const L = v.model.len, W = v.model.wid, hw = W / 2;
   const wrecked = v.wrecked;
@@ -2123,7 +2146,7 @@ function buildTrekkerLimoMesh(v) {
   const gold = wrecked ? WRECKED_COLOR : 0xd8a521;
   const M = trekkerLimoMaten(L, W);
   const { hl, tx0, cabX0, cabX1, cabHw: cw, limoHw: lw } = M;
-  const geo = cached(`trekkerlimo4|${L}|${W}|${paint}|${wrecked}`, () => {
+  const geo = cached(`trekkerlimo6|${L}|${W}|${paint}|${wrecked}`, () => {
     const B = new GeoBuilder(3);
     const belt = LIMO_BELT, roof = LIMO_ROOF, sill = 0.3, R = 0.43;
     const greenDark = shadeHex(green, 0.72);
@@ -2167,18 +2190,25 @@ function buildTrekkerLimoMesh(v) {
       B.box(-0.55, 0.3, s * (lw + 0.07), 1.04, 0.04, 0.14, CHROME);
       B.box(-0.55, 0.325, s * (lw + 0.07), 0.96, 0.012, 0.12, 0xb01c24);
     }
+    // de koets opgepoetst: staartvinnen met een rood licht, chromen wielbogen, gouden biezen, koetslampen en een dakreling
+    for (const s of [1, -1]) {
+      prism(B, [[-hl - 0.04, belt - 0.02], [-hl - 0.1, belt + 0.34], [-hl + 0.12, belt + 0.24], [rW + 0.05, belt + 0.01]], 0.07, s * (lw - 0.035), paint, 0.018);
+      sideStrip(B, -hl - 0.09, belt + 0.34, rW + 0.02, belt + 0.02, s * (lw - 0.035), 0.022, 0.085, CHROME);
+      B.box(-hl - 0.085, belt + 0.25, s * (lw - 0.035), 0.05, 0.13, 0.075, TAIL, G_LAMP);
+      for (const x of M.limoAxles) prism(B, spatbordBoog(x, 0.34, R - 0.005, R + 0.045, 0.02, 0.98), 0.05, s * (lw + 0.012), CHROME, 0.008);
+      for (const y of [0.9, 0.56]) B.box((lx0 + lx1) / 2, y, s * (lw + 0.007), ll - 0.3, 0.014, 0.01, gold);
+      B.box(cP + 0.02, 1.2, s * (lw + 0.02), 0.07, 0.13, 0.06, CHROME);
+      B.box(cP + 0.02, 1.2, s * (lw + 0.052), 0.045, 0.085, 0.012, HEADLAMP, G_LAMP);
+      B.box((xF - 0.1 + cP) / 2, roof + 0.07, s * (lw - 0.1), xF - cP - 0.25, 0.025, 0.025, gold);
+      for (const x of [cP + 0.1, (xF + cP) / 2, xF - 0.2]) B.box(x, roof + 0.035, s * (lw - 0.1), 0.03, 0.06, 0.03, gold);
+    }
     // kofferdeksel in lak met een chromen strip langs de achterrand
     B.box((-hl + rW) / 2, belt + 0.012, 0, rW + hl, 0.04, lw * 2 - 0.04, paint);
     B.box(-hl + 0.04, belt + 0.04, 0, 0.03, 0.02, lw * 2 - 0.14, CHROME);
     B.box(-hl - 0.012, belt - 0.1, 0, 0.012, 0.03, lw * 2 - 0.24, CHROME);
     // de glazen overgang van de cabine naar het dak van de limousine: een schuine nek in lak met een ruit erin
-    const nek = [[tx0 + 0.03, roof - 0.09], [tx0 + 0.03, 2.3], [tx0 - 0.1, 2.3], [tx0 - 0.78, roof - 0.01], [tx0 - 0.78, roof - 0.09]];
+    const nek = [[tx0 + 0.03, roof - 0.09], [tx0 + 0.03, 1.86], [tx0 - 0.04, 1.86], [tx0 - 0.2, 1.72], [tx0 - 0.36, 1.57], [tx0 - 0.56, roof - 0.01], [tx0 - 0.56, roof - 0.09]];
     B.geo(extrudeProfile(nek, cw * 2 - 0.12, 0.03), null, paint);
-    {
-      const ax = tx0 - 0.66, ay = roof + 0.07, bx = tx0 - 0.17, by = 2.2, d = Math.hypot(bx - ax, by - ay);
-      const nx = -(by - ay) / d * 0.012, ny = (bx - ax) / d * 0.012;
-      sideStrip(B, ax + nx, ay + ny, bx + nx, by + ny, 0, 0.012, cw * 2 - 0.4, GLASS, G_GLASS);
-    }
     const CREAM = 0xd8c9a6, WOOD = 0x5a3a24;
     const rowA = xF - 0.37, backA = xF - 0.1, rowB = -hl + 0.98, backB = -hl + 0.72, tab = (rowA + rowB) / 2;
     B.box(xF - 0.02, 0.8, 0, 0.04, 0.9, lw * 2 - 0.02, 0x2a2a2c);
@@ -2217,21 +2247,21 @@ function buildTrekkerLimoMesh(v) {
     B.box(hl + 0.014, 1.1, 0, 0.02, 0.66, 0.84, CHROME);
     for (let i = 0; i < 7; i++) B.box(hl + 0.026, 1.1, -0.33 + i * 0.11, 0.02, 0.56, 0.04, 0x2a2b2d);
     B.box(hl + 0.03, 1.5, 0, 0.05, 0.07, 0.07, gold);
+    B.geo(new THREE.ConeGeometry(0.05, 0.16, 8), composeMatrix(hl - 0.08, 1.56, 0), gold);        // gouden kapornament
+    for (const y of [0.72, 1.47]) B.box(hl + 0.03, y, 0, 0.04, 0.05, 0.9, CHROME);                  // lijst om de grille
+    B.geo(new THREE.CylinderGeometry(0.055, 0.055, 1.3, 10).rotateX(Math.PI / 2), composeMatrix(hl + 0.06, 0.62, 0), CHROME); // bumperbuis
+    for (const z of [-0.66, 0.66]) B.geo(new THREE.SphereGeometry(0.075, 10, 8), composeMatrix(hl + 0.06, 0.62, z), CHROME);
     for (const s of [1, -1]) {
       B.geo(new THREE.CylinderGeometry(0.115, 0.115, 0.06, 12).rotateZ(Math.PI / 2), composeMatrix(hl + 0.01, 1.3, s * 0.4), CHROME);
       B.geo(new THREE.CylinderGeometry(0.085, 0.085, 0.08, 12).rotateZ(Math.PI / 2), composeMatrix(hl + 0.02, 1.3, s * 0.4), HEADLAMP, G_LAMP);
       B.box(hl - 0.6, 1.2, s * 0.505, 0.9, 0.035, 0.012, gold);                                  // gouden sierstreep op de kap
-      B.box(M.smallX, 0.98, s * (hw - 0.26), 0.95, 0.06, 0.4, greenDark);                         // spatbord voor
-      B.box(M.smallX + 0.5, 0.82, s * (hw - 0.26), 0.06, 0.34, 0.4, greenDark);
-      B.box(M.bigX, 1.63, s * (hw - 0.22), 1.6, 0.06, 0.62, greenDark);                           // spatbord achter
-      B.box(M.bigX + 0.83, 1.36, s * (hw - 0.22), 0.06, 0.55, 0.62, greenDark);
-      B.box(M.bigX - 0.83, 1.36, s * (hw - 0.22), 0.06, 0.55, 0.62, greenDark);
+      prism(B, spatbordBoog(M.smallX, 0.45, 0.55, 0.62, 0.12, 0.92), 0.36, s * (hw - 0.24), greenDark, 0.025); // spatbord voor, rond om het wiel
+      prism(B, spatbordBoog(M.bigX, 0.78, 0.9, 1.0, 0.1, 0.9), 0.5, s * (hw - 0.2), greenDark, 0.035);          // spatbord achter
+      prism(B, spatbordBoog(M.bigX, 0.78, 0.99, 1.025, 0.14, 0.86), 0.08, s * (hw + 0.05), gold, 0.008);        // gouden rand erop
       B.box(cabX1 - 0.15, 0.95, s * (cw + 0.02), 0.5, 0.06, 0.2, 0x2a2a2a);                        // opstap
-      // vlaggetjes: paal op de kap met een kleine driekleur
+      // vlaggetjes: paal op de kap met een kleine Friese vlag (Jelle komt uit Friesland)
       B.box(hl - 0.28, 1.85, s * 0.42, 0.025, 0.62, 0.025, CHROME);
-      B.box(hl - 0.5, 2.1, s * 0.42, 0.42, 0.07, 0.012, 0xc8102e);
-      B.box(hl - 0.5, 2.03, s * 0.42, 0.42, 0.07, 0.012, 0xf0f0ee);
-      B.box(hl - 0.5, 1.96, s * 0.42, 0.42, 0.07, 0.012, 0x21468b);
+      frieseVlag(B, hl - 0.71, 1.92, s * 0.42, 0.42, 0.26);
       // spiegels op de cabinehoek
       B.box(cabX1 + 0.02, 1.95, s * (cw + 0.12), 0.03, 0.28, 0.03, 0x2a2a2a);
       B.box(cabX1 + 0.02, 2.1, s * (cw + 0.2), 0.04, 0.2, 0.12, 0x2a2a2a);
@@ -2905,71 +2935,116 @@ export function riderSeatFor(model) {
 }
 
 function buildMotorbikeGeometry(kind, color) {
-  return cached(`moto|${kind}|${color}`, () => {
+  return cached(`moto2|${kind}|${color}`, () => {
     const B = new GeoBuilder(3);
     const s = MOTO_SPEC[kind];
-    const dark = 0x2a2b2e, black = 0x1b1b1c, steel = 0x3a3c40;
-    const tube = (a, b, rr, c = dark) => B.geo(tubeGeometry(a, b, rr, rr, 6), null, c);
+    const dark = 0x2a2b2e, black = 0x161617, steel = 0x4a4d52, alu = 0x9aa0a6;
+    const tube = (a, b, rr, c = dark) => B.geo(tubeGeometry(a, b, rr, rr, 8), null, c);
+    const rond = (x, y, z, r, len, c, as = 'z', seg = 14) => B.geo(new THREE.CylinderGeometry(r, r, len, seg).rotateX(as === 'z' ? Math.PI / 2 : 0).rotateZ(as === 'x' ? Math.PI / 2 : 0), composeMatrix(x, y, z), c);
     const F = [s.fx, s.r, 0], R = [s.rx, s.rr || s.r, 0];
     const head = [s.fx - 0.2, 0.92, 0];
     const old = kind === 'old', sport = kind === 'sport';
-    // engine and gearbox
-    B.box(-0.02, 0.38, 0, 0.44, 0.34, 0.3, old ? CHROME : steel);
-    B.box(-0.22, 0.34, 0, 0.16, 0.2, 0.34, steel);
-    B.box(0.14, 0.58, 0, 0.2, 0.18, 0.26, old ? CHROME : dark);
-    // forks, steering stem and swing arm
-    for (const z of [0.08, -0.08]) {
-      tube([head[0] + 0.02, head[1] - 0.04, z], [F[0], F[1], z], 0.026, CHROME);
-      tube([-0.2, 0.4, z * 1.4], [R[0], R[1], z * 1.3], 0.022, sport ? color : dark);
+    // het blok: rond carter met deksels, een schuine cilinder met koelribben en twee uitlaatbochten
+    rond(-0.04, 0.38, 0, 0.17, 0.26, old ? CHROME : steel);
+    rond(-0.24, 0.36, 0, 0.11, 0.3, steel);
+    for (const z of [1, -1]) { rond(-0.04, 0.38, z * 0.14, 0.11, 0.03, alu); rond(-0.04, 0.38, z * 0.158, 0.05, 0.02, black, 'z', 8); }
+    for (let k = 0; k < 5; k++) chamfBox(B, 0.08 + k * 0.022, 0.5 + k * 0.038, 0, 0.22, 0.018, 0.27, 0.006, old ? CHROME : alu);
+    chamfBox(B, 0.19, 0.69, 0, 0.18, 0.05, 0.24, 0.015, dark);
+    // voorvork met kroonplaten en de achterbrug met schokdempers
+    for (const z of [0.095, -0.095]) {
+      tube([head[0] + 0.02, head[1] - 0.04, z], [F[0] - 0.08, F[1] + 0.22, z], 0.024, CHROME);
+      tube([F[0] - 0.085, F[1] + 0.235, z], [F[0], F[1], z], 0.036, sport ? 0xc9a227 : dark);
+      tube([-0.2, 0.4, z * 1.3], [R[0], R[1], z * 1.25], 0.03, sport ? color : dark);
+      tube([-0.46, 0.76, z * 1.1], [R[0] + 0.08, R[1] + 0.08, z * 1.25], 0.022, CHROME);
+      tube([-0.46, 0.76, z * 1.1], [-0.52, 0.68, z * 1.13], 0.034, black);
     }
-    tube(head, [0.12, 0.62, 0], 0.03, dark);
-    tube([0.12, 0.62, 0], [-0.32, 0.72, 0], 0.028, dark);
-    tube([-0.32, 0.72, 0], [-0.55, 0.78, 0], 0.025, dark);
-    // tank, seat and tail
-    B.box(0.16, 0.82, 0, 0.48, sport ? 0.2 : 0.24, sport ? 0.3 : 0.28, color, 0, 0, 0, sport ? -0.1 : 0.04);
-    B.box(-0.34, 0.8, 0, 0.62, 0.08, 0.27, black);
+    for (const dy of [-0.03, -0.2]) chamfBox(B, head[0] + 0.02 - dy * 0.35, head[1] + dy, 0, 0.11, 0.045, 0.25, 0.012, dark);
+    tube(head, [0.12, 0.6, 0], 0.035, dark);
+    tube([0.12, 0.6, 0], [-0.32, 0.72, 0], 0.03, dark);
+    tube([-0.32, 0.72, 0], [-0.6, 0.8, 0], 0.025, dark);
+    tube([0.14, 0.58, 0], [-0.16, 0.26, 0], 0.026, dark);
+    // druppeltank met een glimmende dop en een bies
+    const tank = kind === 'enduro' ? [[-0.1, 0.76], [0.04, 0.92], [0.22, 0.98], [0.34, 0.9], [0.34, 0.76], [0.0, 0.7]]
+      : [[-0.14, 0.77], [-0.02, 0.88], [0.14, 0.99], [0.32, 0.98], [0.43, 0.86], [0.4, 0.76], [0.24, 0.7], [-0.02, 0.7]];
+    prism(B, tank, sport ? 0.3 : 0.27, 0, color, 0.07);
+    rond(0.2, 0.995, 0, 0.045, 0.02, CHROME, 'y', 10);
+    for (const z of [1, -1]) chamfBox(B, 0.14, 0.82, z * (sport ? 0.153 : 0.138), 0.36, 0.035, 0.008, 0.004, old ? 0xd9c48a : 0xf0f0ee);
+    // zadel, zijkappen en kont
+    prism(B, [[-0.64, 0.79], [-0.16, 0.73], [-0.08, 0.8], [-0.2, 0.845], [-0.5, 0.84], [-0.66, 0.88]], 0.23, 0, black, 0.04);
+    prism(B, [[-0.42, 0.73], [-0.12, 0.7], [-0.14, 0.52], [-0.34, 0.56]], 0.26, 0, color, 0.035);
     if (sport) {
-      B.box(-0.76, 0.88, 0, 0.44, 0.14, 0.2, color, 0, 0, 0, 0.22);
-      B.box(0.52, 0.76, 0, 0.5, 0.36, 0.34, color, 0, 0, 0, -0.18);
-      B.box(0.78, 0.96, 0, 0.12, 0.14, 0.26, 0x2b3740, 1, 0, 0, -0.9);
-      B.box(0.62, 0.74, 0, 0.1, 0.12, 0.2, HEADLAMP, G_LAMP);
-      B.box(0.08, 0.28, 0, 0.56, 0.16, 0.32, color);
+      prism(B, [[-0.96, 0.98], [-0.66, 0.8], [-0.42, 0.76], [-0.58, 0.9], [-0.9, 1.04]], 0.19, 0, color, 0.05);
+      prism(B, [[0.34, 0.98], [0.6, 0.97], [0.8, 0.82], [0.83, 0.72], [0.68, 0.6], [0.46, 0.55], [0.36, 0.72]], 0.34, 0, color, 0.09);
+      prism(B, [[0.28, 0.56], [0.44, 0.52], [0.3, 0.24], [-0.16, 0.18], [-0.24, 0.3], [0.14, 0.4]], 0.31, 0, color, 0.08);
+      prism(B, [[0.42, 0.98], [0.58, 1.14], [0.66, 1.12], [0.64, 0.97]], 0.2, 0, 0x2b3740, 0.04, G_GLASS);
+      for (const z of [1, -1]) B.box(0.805, 0.8, z * 0.07, 0.04, 0.055, 0.09, HEADLAMP, G_LAMP);
+      for (const z of [1, -1]) chamfBox(B, 0.3, 0.38, z * 0.16, 0.34, 0.07, 0.01, 0.01, 0xf0f0ee);
     } else {
-      B.box(-0.7, 0.88, 0, 0.36, 0.06, 0.2, color, 0, 0, 0, 0.12);
-      B.geo(new THREE.CylinderGeometry(old ? 0.1 : 0.085, old ? 0.1 : 0.085, 0.1, 10).rotateZ(Math.PI / 2), composeMatrix(head[0] + 0.12, head[1] - 0.04, 0), old ? CHROME : dark);
-      B.box(head[0] + 0.18, head[1] - 0.04, 0, 0.02, old ? 0.12 : 0.1, old ? 0.12 : 0.1, HEADLAMP, G_LAMP);
+      prism(B, [[-0.8, 0.86], [-0.62, 0.79], [-0.44, 0.77], [-0.64, 0.86], [-0.8, 0.92]], 0.18, 0, color, 0.04);
+      const lr = old ? 0.11 : 0.095;
+      rond(head[0] + 0.13, head[1] - 0.05, 0, lr, 0.11, old ? CHROME : color, 'x');
+      rond(head[0] + 0.19, head[1] - 0.05, 0, lr + 0.008, 0.02, CHROME, 'x');
+      B.geo(new THREE.CylinderGeometry(lr - 0.022, lr - 0.022, 0.02, 14).rotateZ(Math.PI / 2), composeMatrix(head[0] + 0.203, head[1] - 0.05, 0), HEADLAMP, G_LAMP);
+      rond(head[0] + 0.06, head[1] + 0.07, 0, 0.055, 0.04, black, 'y', 10);
     }
-    // handlebars and grips
+    // stuur met handvatten en spiegels
     const bar = sport ? 0.2 : old ? 0.32 : 0.34;   // the old bike: narrower bars, so a rider of any size reaches the grips (#1418)
     const bx = head[0] - (sport ? 0.04 : old ? 0.08 : 0.02), by = head[1] + (sport ? 0.05 : old ? 0.18 : 0.12);
     const gx = bx - (old ? 0.1 : 0.02), gy = by + (old ? 0.04 : 0);
     tube([head[0], head[1], 0], [bx, by, 0], 0.025, dark);
     for (const z of [1, -1]) {
       tube([bx, by, 0], [gx, gy, z * bar], 0.014, old ? CHROME : dark);
-      tube([gx, gy, z * bar], [gx, gy, z * (bar + 0.1)], 0.02, black);
+      tube([gx, gy, z * bar], [gx, gy, z * (bar + 0.1)], 0.022, black);
+      tube([gx, gy, z * (bar - 0.02)], [gx + 0.05, gy + 0.11, z * (bar + 0.04)], 0.007, dark);
+      rond(gx + 0.05, gy + 0.13, z * (bar + 0.05), 0.04, 0.02, black, 'x', 10);
+      B.box(R[0] - 0.22, 0.72, z * 0.12, 0.04, 0.035, 0.06, INDICATOR, G_LAMP);
     }
-    // exhaust
-    if (sport) tube([0.05, 0.22, 0.14], [-0.82, 0.62, 0.1], 0.05, 0x6a6e72);
-    else if (kind === 'naked' || kind === 'enduro') { tube([0.2, 0.26, 0.17], [-0.6, 0.34, 0.2], 0.045, CHROME); B.box(-0.74, 0.35, 0.2, 0.26, 0.1, 0.1, 0x6a6e72); }
-    else for (const z of [0.2, -0.2]) { tube([0.18, 0.26, z], [-0.62, 0.34, z * 1.15], 0.04, CHROME); B.box(-0.72, 0.35, z * 1.15, 0.28, 0.08, 0.08, CHROME); }
-    // mudguards, tail lamp, brake discs
-    B.geo(new THREE.TorusGeometry(s.r + 0.03, 0.03, 3, 9, Math.PI * 0.8), composeMatrix(F[0], F[1], 0, 0, 0, Math.PI * 0.1), sport ? color : old ? CHROME : dark);
-    B.box(R[0] - 0.12, 0.62, 0, 0.3, 0.03, 0.2, sport ? color : dark, 0, 0, 0, 0.35);
-    B.box(R[0] - 0.3, 0.66, 0, 0.02, 0.05, 0.1, TAIL, G_LAMP);
-    for (const x of [F[0], R[0]]) B.geo(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 10).rotateX(Math.PI / 2), composeMatrix(x, s.r, 0.05), 0x8a8e92);
+    // uitlaat: een bocht langs het blok en een dikke demper met een eindstuk
+    const demper = (z, y0, y1, c) => {
+      tube([0.22, 0.56, z * 0.8], [0.32, 0.3, z], 0.032, CHROME);
+      tube([0.32, 0.3, z], [-0.3, y0, z], 0.032, CHROME);
+      B.geo(tubeGeometry([-0.3, y0, z], [-0.84, y1, z * 1.05], 0.05, 0.068, 12), null, c);
+      B.geo(tubeGeometry([-0.84, y1, z * 1.05], [-0.89, y1 + 0.005, z * 1.055], 0.045, 0.045, 10), null, black);
+    };
+    if (sport) demper(0.17, 0.34, 0.58, 0x6a6e72);
+    else if (kind === 'naked' || kind === 'enduro') demper(0.19, 0.3, kind === 'enduro' ? 0.6 : 0.4, CHROME);
+    else for (const z of [0.2, -0.2]) demper(z, 0.28, 0.34, CHROME);
+    // spatborden, achterlicht, ketting
+    B.geo(new THREE.TorusGeometry(s.r + 0.035, 0.035, 4, 14, Math.PI * 0.62), composeMatrix(F[0], F[1], 0, 0, 0, Math.PI * 0.2), sport ? color : old ? CHROME : color);
+    B.geo(new THREE.TorusGeometry((s.rr || s.r) + 0.05, 0.035, 4, 14, Math.PI * (old ? 0.75 : 0.45)), composeMatrix(R[0], R[1], 0, 0, 0, Math.PI * (old ? 0.15 : 0.3)), sport ? color : old ? color : dark);
+    B.box(R[0] - 0.3, 0.7, 0, 0.04, 0.055, 0.11, TAIL, G_LAMP);
+    B.box(R[0] - 0.32, 0.6, 0, 0.015, 0.1, 0.16, 0xefe9da);
+    for (const dy of [0.07, -0.07]) tube([-0.2, 0.37 + dy, -0.13], [R[0], R[1] + dy * 0.9, -0.13], 0.008, black);
     if (kind === 'enduro') {
       // een hoog voorspatbord, een nummerbord voor, een motorbeschermer onder de motor en een kort, hoog achterspatbord
-      B.box(F[0] + 0.02, F[1] + 0.34, 0, 0.5, 0.025, 0.14, color, 0, 0, 0, 0.12);
-      B.box(head[0] + 0.12, head[1] + 0.02, 0, 0.03, 0.2, 0.22, 0xefe9da);
-      B.box(0.0, 0.2, 0, 0.5, 0.035, 0.26, 0x6a6e72);
-      B.box(R[0] + 0.1, 0.8, 0, 0.3, 0.025, 0.16, color, 0, 0, 0, 0.25);
+      prism(B, [[F[0] - 0.24, F[1] + 0.36], [F[0] + 0.3, F[1] + 0.34], [F[0] + 0.3, F[1] + 0.37], [F[0] - 0.24, F[1] + 0.4]], 0.15, 0, color, 0.012);
+      chamfBox(B, head[0] + 0.14, head[1] + 0.06, 0, 0.03, 0.18, 0.22, 0.008, 0xefe9da);
+      chamfBox(B, 0.0, 0.19, 0, 0.5, 0.04, 0.26, 0.012, alu);
+      B.box(R[0] + 0.1, 0.82, 0, 0.34, 0.025, 0.16, color, 0, 0, 0, 0.25);
     } else if (kind === 'toer') {
-      // ruitje boven de lamp, twee koffers naast het achterwiel en een topkoffer
-      B.box(head[0] + 0.14, head[1] + 0.22, 0, 0.03, 0.36, 0.34, 0x2b3740, 1, 0, 0, -0.35);
-      for (const z of [1, -1]) B.box(R[0] + 0.05, 0.62, z * 0.3, 0.5, 0.3, 0.22, color);
-      B.box(R[0] + 0.2, 1.0, 0, 0.5, 0.3, 0.4, color);
-      B.box(R[0] + 0.2, 0.88, 0, 0.44, 0.04, 0.3, black);
+      // ruitje boven de lamp, twee ronde koffers naast het achterwiel en een topkoffer
+      prism(B, [[head[0] + 0.1, head[1] + 0.06], [head[0] + 0.02, head[1] + 0.46], [head[0] + 0.07, head[1] + 0.46], [head[0] + 0.17, head[1] + 0.06]], 0.34, 0, 0x2b3740, 0.02, G_GLASS);
+      for (const z of [1, -1]) chamfBox(B, R[0] + 0.02, 0.62, z * 0.3, 0.5, 0.3, 0.2, 0.07, color);
+      chamfBox(B, R[0] - 0.04, 1.0, 0, 0.46, 0.28, 0.4, 0.09, color);
+      chamfBox(B, R[0] - 0.02, 0.85, 0, 0.36, 0.04, 0.26, 0.01, black);
     }
+    return B.build();
+  });
+}
+
+// Motorwiel: een dikke ronde band, een diepe velg met spaken en een remschijf.
+function motoWheelGeometry(r, tire, spaken) {
+  return cached(`motowiel|${r}|${tire}|${spaken}`, () => {
+    const B = new GeoBuilder(1);
+    B.geo(new THREE.TorusGeometry(r - tire * 0.75, tire * 0.75, 8, 24), null, TIRE);
+    B.geo(new THREE.TorusGeometry(r - tire * 1.6, 0.022, 6, 24), null, RIM);
+    B.geo(new THREE.CylinderGeometry(0.05, 0.05, 0.13, 10).rotateX(Math.PI / 2), null, RIM);
+    const l = r - tire * 1.6;
+    for (let k = 0; k < spaken; k++) {
+      const a = (k / spaken) * Math.PI * 2;
+      B.box(Math.cos(a) * l / 2, Math.sin(a) * l / 2, 0, l, spaken > 6 ? 0.008 : 0.035, spaken > 6 ? 0.008 : 0.025, RIM, 0, 0, 0, a);
+    }
+    for (const z of [0.055, -0.055]) B.geo(new THREE.RingGeometry(0.06, 0.13, 16), composeMatrix(0, 0, z, 0, z > 0 ? 0 : Math.PI, 0), 0x8a8e92);
     return B.build();
   });
 }
@@ -3086,8 +3161,9 @@ function buildMotorbikeMesh(v) {
   const body = new THREE.Mesh(buildMotorbikeGeometry(kind, color), mats);
   body.scale.x = sx;
   group.add(body);
-  const wgeo = bikeWheelGeometry(s.r, s.tire, false);
-  const rgeo = s.rr ? bikeWheelGeometry(s.rr, s.rtire, false) : wgeo;
+  const spaken = kind === 'old' || kind === 'enduro' ? 12 : 5;
+  const wgeo = motoWheelGeometry(s.r, s.tire, spaken);
+  const rgeo = s.rr ? motoWheelGeometry(s.rr, s.rtire, spaken) : wgeo;
   const wheels = [];
   addWheel(group, wgeo, mats[0], s.fx * sx, s.r, 0, wheels);
   addWheel(group, rgeo, mats[0], s.rx * sx, s.rr || s.r, 0, wheels);
