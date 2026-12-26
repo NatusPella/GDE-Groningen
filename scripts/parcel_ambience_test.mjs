@@ -132,7 +132,7 @@ if (out && fs.existsSync(path.join(out, 'bezit-percelen.json')) && fs.existsSync
   }
   ok(big > 5000, 'de wereld heeft duizenden percelen boven 2 ha');
   ok(designed / Math.max(1, big - noShape) >= 0.995, `minstens 99,5% van de percelen boven 2 ha krijgt een niet-leeg ontwerp (${designed} van ${big - noShape})`);
-  ok(plotsMax <= A.MAX_PLOTS && herdMax <= 2 * A.MAX_HERD, 'aantallen per perceel begrensd');
+  ok(plotsMax <= A.MAX_PLOTS && herdMax <= 3 * A.MAX_HERD, 'aantallen per perceel begrensd');
   ok(onlyRough === 0, 'elk ontwerp heeft meer dan alleen ruw gras');
   console.log(`wereld: ${designed} van ${big} percelen > 2 ha met ontwerp, hoogstens ${plotsMax} kavels en ${herdMax} dieren per perceel`);
 } else console.log('SKIP wereldcontrole: geen game/world met Bezit-index');

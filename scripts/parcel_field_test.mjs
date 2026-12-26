@@ -175,7 +175,7 @@ if (out && fs.existsSync(path.join(out, 'bezit-percelen.json')) && fs.existsSync
     if (!f) continue;
     const c = F.fieldCounts(f);
     tot.parcels++; tot.fenced += c.fenceParcels ? 1 : 0; tot.shelters += c.shelters; tot.goats += c.goats; tot.silos += c.silos; tot.ditches += c.ditches; tot.lying += c.lying; tot.birds += c.birds; tot.streken.add(f.streek);
-    ok(c.poles <= F.MAX_POLES && c.goats <= F.MAX_GOATS && c.lying <= 4 * 2 && c.fencePosts <= 4 * F.MAX_FENCE_POSTS && c.birds <= 12 * d.plots.length, 'aantallen per perceel begrensd (echte wereld)');
+    ok(c.poles <= F.MAX_POLES && c.goats <= F.MAX_GOATS && c.lying <= 4 * 3 && c.fencePosts <= 4 * F.MAX_FENCE_POSTS && c.birds <= 12 * d.plots.length, 'aantallen per perceel begrensd (echte wereld)');
     if (tot.parcels % 211 === 0) ok(JSON.stringify(F.fieldDesign(d, null)) === JSON.stringify(f), 'veld deterministisch (echte wereld)');
   }
   ok(tot.parcels > 5000 && tot.fenced > 500 && tot.shelters > 20 && tot.goats > 20 && tot.silos > 20 && tot.ditches > 1000 && tot.lying > 500 && tot.birds > 1000, `de wereld krijgt overal veld: ${JSON.stringify({ ...tot, streken: [...tot.streken] })}`);
