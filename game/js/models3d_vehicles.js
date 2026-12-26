@@ -37,6 +37,7 @@ import { stepFrameParts, stepSteerParts, stepGripSpec, mopedFrameParts, mopedSte
 import { bikeFrameParts, bikeSteerParts, bikeForkParts, bakfietsParts, bikeWheelRich, bikeCrankParts, bikeGripSpec, bikeStijlNaam, bikeLean, bikeHipX, bikeHipY, bikeExtras, BIKE_BB } from './vehicle_bike.js';
 import { kentekenOpAuto } from './kenteken.js';
 import { attachPlates } from './kenteken3d.js';
+import { maakLaadarm } from './laadarm3d.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel, buildBietenrooierGeo, bietenrooierWheels } from './vehicle_farm.js';
 import { maakRem, remStand } from './remlicht.js'; // #1315
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
@@ -2492,12 +2493,15 @@ function buildMaaidorserMesh(v) {
 function buildLaadmachineMesh(v) {
   const L = v.model.len, W = v.model.wid, hl = L / 2, hw = W / 2;
   const paint = v.wrecked ? WRECKED_COLOR : toHex(v.model.color, 0xe0a92b);
-  const geo = cached(`laadmachine2|${L}|${W}|${paint}`, () => buildLaadmachineGeo(L, W, paint));
+  let delen; const deel = (naam) => cached(`laadmachine3|${naam}|${L}|${W}|${paint}`, () => (delen ||= buildLaadmachineGeo(L, W, paint, true))[naam]);
+  const geo = { romp: deel('romp'), arm: deel('arm'), bak: deel('bak') };
   const mats = vehicleMaterials(v.wrecked);
   const group = new THREE.Group();
-  const body = new THREE.Mesh(geo, mats);
+  const body = new THREE.Mesh(geo.romp, mats);
   group.add(body);
   group.userData.body = body;
+  maakLaadarm(body, geo, mats, group.userData);
+  if (v.laadArm) group.userData.zetArm(v.laadArm.arm, v.laadArm.bak);
   const wheels = [];
   const wheel = cached('laadmachine-wiel', () => laadmachineWheel());
   for (const s of [1, -1]) {

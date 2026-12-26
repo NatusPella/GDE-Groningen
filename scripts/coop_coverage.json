@@ -640,6 +640,7 @@
    "naam": "Boerderij en akkers",
    "groep": "Bezit en geld",
    "modules": [
+    "laadarm*",
     "boerderij*",
     "farm*",
     "deliveries",

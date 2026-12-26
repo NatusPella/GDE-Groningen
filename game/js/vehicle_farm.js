@@ -116,8 +116,9 @@ export function buildMaaidorserGeo(L, W, paint) {
 
 export function maaidorserWheels() { return { big: lugWheel(0.95, 0.7, { lugs: 22, diep: 0.12 }), small: lugWheel(0.62, 0.5, { lugs: 16, diep: 0.1 }) }; }
 
-export function buildLaadmachineGeo(L, W, paint) {
-  const B = new GeoBuilder(3);
+// Met delen = true komt de machine in drie stukken (romp, laadarm, bak), zodat de arm en de bak kunnen draaien (laadarm.js).
+export function buildLaadmachineGeo(L, W, paint, delen = false) {
+  const B = new GeoBuilder(3), A = delen ? new GeoBuilder(3) : B, K = delen ? new GeoBuilder(3) : B;
   const hl = L / 2, hw = W / 2, rond = shade(paint, 0.82), licht = shade(paint, 1.1), staal = 0x4a4c50;
   // --- achterframe: motorkap met afgeronde neus, tegengewicht, rooster, uitlaat en luchtinlaat
   prism(B, [[-1.62, 0.55], [0.3, 0.55], [0.3, 1.0], [-0.55, 1.1], [-0.6, 1.5], [-1.2, 1.55], [-1.62, 1.35]], 1.3, 0, paint, 0.07);
@@ -151,28 +152,30 @@ export function buildLaadmachineGeo(L, W, paint) {
     chamfBox(B, -1.0, 1.02, s * 0.68, 1.0, 0.07, 0.62, 0.03, shade(paint, 0.78));
     // laadarm: twee kniks, met steunen op het achterframe en een kruisbuis
     const a0 = [-0.15, 1.75, s * 0.8], a1 = [0.7, 1.32, s * 0.8], a2 = [1.55, 0.88, s * 0.8];
-    beam(B, a0, a1, 0.18, 0.12, paint);
-    beam(B, a1, a2, 0.16, 0.12, paint);
+    beam(A, a0, a1, 0.18, 0.12, paint);
+    beam(A, a1, a2, 0.16, 0.12, paint);
     cyl(B, a0[0], a0[1], s * 0.8, 0.09, 0.09, 0.16, C.STEEL, 8, 'z');
-    cyl(B, a2[0], a2[1], s * 0.8, 0.07, 0.07, 0.16, C.STEEL, 8, 'z');
-    tube(B, [0.5, 0.82, s * 0.55], [0.55, 1.28, s * 0.74], 0.05, C.CHROME, 8); // hefcilinder
-    tube(B, [0.5, 0.82, s * 0.55], [0.54, 1.0, s * 0.62], 0.075, C.DARK, 8);
+    cyl(A, a2[0], a2[1], s * 0.8, 0.07, 0.07, 0.16, C.STEEL, 8, 'z');
+    if (!delen) { // als losse delen rekt laadarm.js de hefcilinder mee
+      tube(B, [0.5, 0.82, s * 0.55], [0.55, 1.28, s * 0.74], 0.05, C.CHROME, 8);
+      tube(B, [0.5, 0.82, s * 0.55], [0.54, 1.0, s * 0.62], 0.075, C.DARK, 8);
+    }
     B.box(0.5, 0.82, s * 0.55, 0.12, 0.12, 0.14, C.STEEL);
     B.box(hl - 0.03, 0.9, s * (W * 0.3), 0.04, 0.12, 0.22, C.HEADLAMP, G_LAMP);
     B.box(hl - 0.03, 0.74, s * (W * 0.3), 0.04, 0.06, 0.14, C.INDICATOR, G_LAMP);
   }
-  B.box(0.75, 1.4, 0, 0.14, 0.14, 1.5, shade(paint, 0.7)); // dwarsbuis
+  A.box(0.75, 1.4, 0, 0.14, 0.14, 1.5, shade(paint, 0.7)); // dwarsbuis
   // kiepcilinder met tuimelaar naar de bak
-  beam(B, [0.65, 1.42, 0], [1.4, 1.2, 0], 0.1, 0.1, C.STEEL);
-  tube(B, [1.4, 1.2, 0.0], [1.78, 0.98, 0.0], 0.05, C.CHROME, 8);
+  beam(A, [0.65, 1.42, 0], [1.4, 1.2, 0], 0.1, 0.1, C.STEEL);
+  tube(A, [1.4, 1.2, 0.0], [1.78, 0.98, 0.0], 0.05, C.CHROME, 8);
   // --- de bak: profiel met bodem, rug en lip, zijplaten en een rij tanden
   const bx = 1.7;
-  prism(B, [[bx - 0.05, 0.2], [bx + 0.6, 0.26], [bx + 0.7, 0.36], [bx + 0.25, 0.5], [bx + 0.15, 1.0], [bx - 0.1, 1.05], [bx - 0.12, 0.5]], 1.9, 0, 0x5a5d62, 0.04);
-  for (const s of [1, -1]) prism(B, [[bx - 0.12, 0.2], [bx + 0.7, 0.28], [bx + 0.45, 0.5], [bx + 0.2, 1.05], [bx - 0.15, 1.1]], 0.06, s * 0.96, 0x3f4144, 0.015);
-  for (let k = 0; k < 7; k++) B.box(bx + 0.78, 0.31, -0.78 + k * 0.26, 0.2, 0.08, 0.11, 0x2a2b2e, 0, 0, 0, -0.1);
-  B.box(bx + 0.16, 0.93, 0, 0.06, 0.05, 1.8, C.STEEL);
+  prism(K, [[bx - 0.05, 0.2], [bx + 0.6, 0.26], [bx + 0.7, 0.36], [bx + 0.25, 0.5], [bx + 0.15, 1.0], [bx - 0.1, 1.05], [bx - 0.12, 0.5]], 1.9, 0, 0x5a5d62, 0.04);
+  for (const s of [1, -1]) prism(K, [[bx - 0.12, 0.2], [bx + 0.7, 0.28], [bx + 0.45, 0.5], [bx + 0.2, 1.05], [bx - 0.15, 1.1]], 0.06, s * 0.96, 0x3f4144, 0.015);
+  for (let k = 0; k < 7; k++) K.box(bx + 0.78, 0.31, -0.78 + k * 0.26, 0.2, 0.08, 0.11, 0x2a2b2e, 0, 0, 0, -0.1);
+  K.box(bx + 0.16, 0.93, 0, 0.06, 0.05, 1.8, C.STEEL);
   // --- achterframe: spatbord en ladder, lampen vooraan
-  return B.build();
+  return delen ? { romp: B.build(), arm: A.build(), bak: K.build() } : B.build();
 }
 
 export function laadmachineWheel() { return lugWheel(0.46, 0.5, { lugs: 14, diep: 0.12 }); }
