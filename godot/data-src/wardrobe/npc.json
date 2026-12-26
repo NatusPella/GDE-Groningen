@@ -1,0 +1,3146 @@
+{
+ "rolePools": {
+  "politie": {
+   "slots": {
+    "hat": [
+     {
+      "id": "dienstpet",
+      "weight": 70,
+      "colors": [
+       "marine"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 30
+     }
+    ],
+    "top": [
+     {
+      "id": "dienstoverhemd",
+      "weight": 100,
+      "colors": [
+       "lichtblauw"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "dienstvest",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "dienstbroek",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "horloge",
+      "weight": 60,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ]
+   }
+  },
+  "supporter": {
+   "sets": [
+    {
+     "pieces": [
+      "supportershirt.groenwit",
+      "jeans.nachtblauw",
+      "supportersmuts.groenwit",
+      "stadssjaal.groenwit",
+      "gympen.wit"
+     ],
+     "weight": 26
+    },
+    {
+     "pieces": [
+      "supportershirt.groenwit",
+      "korte_broek.marine",
+      "pet.groen",
+      "zonnebril.zwart",
+      "gympen.wit"
+     ],
+     "weight": 12
+    },
+    {
+     "pieces": [
+      "supportershirt.groenwit",
+      "jeans.wit",
+      "stadssjaal.groenwit",
+      "clubvlag.groenwit",
+      "gympen.ecru"
+     ],
+     "weight": 8
+    },
+    {
+     "pieces": [
+      "supportershirt.groenwit",
+      "bermuda.creme",
+      "nekdoek.wit",
+      "gympen.wit"
+     ],
+     "weight": 8
+    },
+    {
+     "pieces": [
+      "clubshirt.groen",
+      "jeans.nachtblauw",
+      "stadssjaal.groenwit",
+      "gympen.wit"
+     ],
+     "weight": 8
+    },
+    {
+     "pieces": [
+      "clubshirt.wit",
+      "korte_broek.bos",
+      "pet.groen",
+      "gympen.wit"
+     ],
+     "weight": 6
+    },
+    {
+     "pieces": [
+      "tshirt.groen",
+      "jeans.wit",
+      "nekdoek.wit",
+      "zonnebril.zwart",
+      "gympen.ecru"
+     ],
+     "weight": 8
+    },
+    {
+     "pieces": [
+      "tshirt.wit",
+      "korte_broek.marine",
+      "supportersmuts.groenwit",
+      "gympen.wit"
+     ],
+     "weight": 6
+    },
+    {
+     "pieces": [
+      "polo.bos",
+      "jeans.antraciet",
+      "stadssjaal.groenwit",
+      "gympen.wit"
+     ],
+     "weight": 4
+    },
+    {
+     "pieces": [
+      "tshirt.groen",
+      "opwarmhesje.wit",
+      "jeans.nachtblauw",
+      "pet.wit",
+      "gympen.wit"
+     ],
+     "weight": 5
+    },
+    {
+     "pieces": [
+      "tshirt.wit",
+      "trainingsjack.groen",
+      "trainingsbroek.wit",
+      "pet.groen",
+      "gympen.wit"
+     ],
+     "weight": 4
+    },
+    {
+     "pieces": [
+      "hoodie.bos",
+      "jeans.nachtblauw",
+      "supportersmuts.groenwit",
+      "stadssjaal.groenwit",
+      "gympen.wit"
+     ],
+     "weight": 5
+    }
+   ]
+  },
+  "brandweer": {
+   "slots": {
+    "hat": [
+     {
+      "id": "brandweerhelm",
+      "weight": 80,
+      "colors": [
+       "felrood"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 20
+     }
+    ],
+    "top": [
+     {
+      "id": "tshirt",
+      "weight": 100,
+      "colors": [
+       "zwart",
+       "grijs"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "brandweerjas",
+      "weight": 100,
+      "colors": [
+       "felrood"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "brandweerbroek",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "werkhandschoen",
+      "weight": 60,
+      "colors": [
+       "grijs"
+      ]
+     }
+    ]
+   }
+  },
+  "ambulancedienst": {
+   "slots": {
+    "top": [
+     {
+      "id": "polo",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "ambulancejas",
+      "weight": 100,
+      "colors": [
+       "geel"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ]
+   }
+  },
+  "gemeentewerker": {
+   "slots": {
+    "top": [
+     {
+      "id": "tshirt",
+      "weight": 100,
+      "colors": [
+       "grijs",
+       "zwart"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "hivisvest",
+      "weight": 100,
+      "colors": [
+       "oranje"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 30
+     },
+     {
+      "id": "werkhandschoen",
+      "weight": 70,
+      "colors": [
+       "oranje"
+      ]
+     }
+    ]
+   }
+  },
+  "buschauffeur": {
+   "slots": {
+    "hat": [
+     {
+      "id": "operatorpet",
+      "weight": 60,
+      "colors": [
+       "marine"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 40
+     }
+    ],
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 100,
+      "colors": [
+       "wit",
+       "lichtblauw"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "uniformjas",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "pantalon",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "nette_schoenen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ]
+   }
+  },
+  "schipper": {
+   "slots": {
+    "hat": [
+     {
+      "id": "zuidwester",
+      "weight": 70,
+      "colors": [
+       "geel"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 30
+     }
+    ],
+    "top": [
+     {
+      "id": "visserstrui",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "schipperjas",
+      "weight": 100,
+      "colors": [
+       "geel"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "laarzen",
+      "weight": 100,
+      "colors": [
+       "donkerbruin"
+      ]
+     }
+    ]
+   }
+  },
+  "horecamedewerker": {
+   "slots": {
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 100,
+      "colors": [
+       "wit"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "horecaschort",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "pantalon",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "nette_schoenen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ]
+   }
+  },
+  "marktkoopman": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 60
+     },
+     {
+      "id": "pet",
+      "weight": 40,
+      "colors": [
+       "wit"
+      ]
+     }
+    ],
+    "top": [
+     {
+      "id": "schort",
+      "weight": 100,
+      "colors": [
+       "wit",
+       "creme"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "koksjas",
+      "weight": 40,
+      "colors": [
+       "wit"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 60
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 70,
+      "colors": [
+       "grijs"
+      ]
+     },
+     {
+      "id": "chino",
+      "weight": 30
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 60
+     },
+     {
+      "id": "veiligheidsschoen",
+      "weight": 40
+     }
+    ]
+   }
+  },
+  "wielrenner": {
+   "slots": {
+    "hat": [
+     {
+      "id": "fietshelm",
+      "weight": 100
+     }
+    ],
+    "top": [
+     {
+      "id": "wielershirt",
+      "weight": 100
+     }
+    ],
+    "bottom": [
+     {
+      "id": "wielerbroek",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "hardloopschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ],
+    "hands": [
+     {
+      "id": "fietshandschoen",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ]
+   }
+  },
+  "festivalganger": {
+   "slots": {
+    "glasses": [
+     {
+      "id": null,
+      "weight": 50
+     },
+     {
+      "id": "zonnebril",
+      "weight": 50
+     }
+    ],
+    "top": [
+     {
+      "id": "bandshirt",
+      "weight": 70
+     },
+     {
+      "id": "tshirt",
+      "weight": 30
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 100
+     }
+    ],
+    "bottom": [
+     {
+      "id": "korte_broek",
+      "weight": 70,
+      "colors": [
+       "marine",
+       "bos"
+      ]
+     },
+     {
+      "id": "jeans",
+      "weight": 30
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 100
+     }
+    ],
+    "wrist": [
+     {
+      "id": "polsbandje",
+      "weight": 80
+     },
+     {
+      "id": null,
+      "weight": 20
+     }
+    ]
+   }
+  },
+  "loonwerker": {
+   "slots": {
+    "hat": [
+     {
+      "id": "platpet",
+      "weight": 60,
+      "colors": [
+       "kaki",
+       "bruin"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 40
+     }
+    ],
+    "top": [
+     {
+      "id": "zomerhemd",
+      "weight": 60,
+      "colors": [
+       "zand",
+       "olijf"
+      ]
+     },
+     {
+      "id": "tshirt",
+      "weight": 40,
+      "colors": [
+       "wit",
+       "grijs"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "overall",
+      "weight": 100,
+      "colors": [
+       "blauw",
+       "olijf"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 100
+     }
+    ],
+    "shoes": [
+     {
+      "id": "laarzen",
+      "weight": 100,
+      "colors": [
+       "donkerbruin"
+      ]
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "werkhandschoen",
+      "weight": 60,
+      "colors": [
+       "mosterd"
+      ]
+     }
+    ]
+   }
+  },
+  "voetganger": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 78
+     },
+     {
+      "id": "pet",
+      "weight": 10
+     },
+     {
+      "id": "mutsje",
+      "weight": 5
+     },
+     {
+      "id": "platpet",
+      "weight": 5
+     },
+     {
+      "id": "stadjerspet",
+      "weight": 2
+     }
+    ],
+    "glasses": [
+     {
+      "id": null,
+      "weight": 84
+     },
+     {
+      "id": "leesbril",
+      "weight": 8
+     },
+     {
+      "id": "zonnebril",
+      "weight": 8
+     }
+    ],
+    "neck": [
+     {
+      "id": null,
+      "weight": 90
+     },
+     {
+      "id": "sjaal",
+      "weight": 6
+     },
+     {
+      "id": "nekdoek",
+      "weight": 4
+     }
+    ],
+    "top": [
+     {
+      "id": "tshirt",
+      "weight": 30
+     },
+     {
+      "id": "lange_mouw",
+      "weight": 12
+     },
+     {
+      "id": "trui",
+      "weight": 10
+     },
+     {
+      "id": "hoodie",
+      "weight": 12
+     },
+     {
+      "id": "polo",
+      "weight": 8
+     },
+     {
+      "id": "overhemd",
+      "weight": 8
+     },
+     {
+      "id": "zomerhemd",
+      "weight": 6
+     },
+     {
+      "id": "jurk",
+      "weight": 6
+     },
+     {
+      "id": "blouse",
+      "weight": 3
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 55
+     },
+     {
+      "id": "jack",
+      "weight": 14
+     },
+     {
+      "id": "korte_jas",
+      "weight": 12
+     },
+     {
+      "id": "regenjas",
+      "weight": 6
+     },
+     {
+      "id": "colbert",
+      "weight": 5
+     },
+     {
+      "id": "lange_jas",
+      "weight": 4
+     },
+     {
+      "id": "zomerjas",
+      "weight": 4
+     }
+    ],
+    "bottom": [
+     {
+      "id": "jeans",
+      "weight": 46
+     },
+     {
+      "id": "chino",
+      "weight": 14
+     },
+     {
+      "id": "korte_broek",
+      "weight": 14
+     },
+     {
+      "id": "rok",
+      "weight": 10
+     },
+     {
+      "id": "pantalon",
+      "weight": 6
+     },
+     {
+      "id": "bermuda",
+      "weight": 6
+     },
+     {
+      "id": "werkbroek",
+      "weight": 4
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 45
+     },
+     {
+      "id": "instappers",
+      "weight": 14
+     },
+     {
+      "id": "nette_schoenen",
+      "weight": 10
+     },
+     {
+      "id": "laarzen",
+      "weight": 12
+     },
+     {
+      "id": "wandelschoen",
+      "weight": 8
+     },
+     {
+      "id": "hardloopschoen",
+      "weight": 6
+     },
+     {
+      "id": "veiligheidsschoen",
+      "weight": 5
+     }
+    ],
+    "back": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "rugzak",
+      "weight": 14
+     },
+     {
+      "id": "schoudertas",
+      "weight": 10
+     },
+     {
+      "id": "boodschappentas",
+      "weight": 6
+     }
+    ]
+   }
+  },
+  "student": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "pet",
+      "weight": 16
+     },
+     {
+      "id": "mutsje",
+      "weight": 14
+     }
+    ],
+    "glasses": [
+     {
+      "id": null,
+      "weight": 80
+     },
+     {
+      "id": "zonnebril",
+      "weight": 14
+     },
+     {
+      "id": "leesbril",
+      "weight": 6
+     }
+    ],
+    "top": [
+     {
+      "id": "hoodie",
+      "weight": 28
+     },
+     {
+      "id": "tshirt",
+      "weight": 34
+     },
+     {
+      "id": "lange_mouw",
+      "weight": 14
+     },
+     {
+      "id": "trui",
+      "weight": 12
+     },
+     {
+      "id": "clubshirt",
+      "weight": 6
+     },
+     {
+      "id": "blouse",
+      "weight": 6
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "jack",
+      "weight": 18
+     },
+     {
+      "id": "regenjas",
+      "weight": 12
+     }
+    ],
+    "bottom": [
+     {
+      "id": "jeans",
+      "weight": 60
+     },
+     {
+      "id": "korte_broek",
+      "weight": 22
+     },
+     {
+      "id": "chino",
+      "weight": 10
+     },
+     {
+      "id": "rok",
+      "weight": 8
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 80
+     },
+     {
+      "id": "hardloopschoen",
+      "weight": 12
+     },
+     {
+      "id": "laarzen",
+      "weight": 8
+     }
+    ],
+    "back": [
+     {
+      "id": null,
+      "weight": 25
+     },
+     {
+      "id": "rugzak",
+      "weight": 62
+     },
+     {
+      "id": "schoudertas",
+      "weight": 13
+     }
+    ]
+   }
+  },
+  "toerist": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "pet",
+      "weight": 36
+     },
+     {
+      "id": "krans",
+      "weight": 6
+     },
+     {
+      "id": "platpet",
+      "weight": 18
+     }
+    ],
+    "glasses": [
+     {
+      "id": null,
+      "weight": 30
+     },
+     {
+      "id": "zonnebril",
+      "weight": 70
+     }
+    ],
+    "jewel": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "kralen",
+      "weight": 18
+     },
+     {
+      "id": "hanger",
+      "weight": 12
+     }
+    ],
+    "top": [
+     {
+      "id": "tshirt",
+      "weight": 30
+     },
+     {
+      "id": "blouse",
+      "weight": 22
+     },
+     {
+      "id": "polo",
+      "weight": 14
+     },
+     {
+      "id": "jurk",
+      "weight": 16
+     },
+     {
+      "id": "zomerhemd",
+      "weight": 18
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "regenjas",
+      "weight": 20
+     },
+     {
+      "id": "zomerjas",
+      "weight": 10
+     }
+    ],
+    "bottom": [
+     {
+      "id": "korte_broek",
+      "weight": 36
+     },
+     {
+      "id": "bermuda",
+      "weight": 22
+     },
+     {
+      "id": "chino",
+      "weight": 20
+     },
+     {
+      "id": "rok",
+      "weight": 12
+     },
+     {
+      "id": "jeans",
+      "weight": 10
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 40
+     },
+     {
+      "id": "wandelschoen",
+      "weight": 40
+     },
+     {
+      "id": "hardloopschoen",
+      "weight": 20
+     }
+    ],
+    "back": [
+     {
+      "id": null,
+      "weight": 20
+     },
+     {
+      "id": "rugzak",
+      "weight": 62
+     },
+     {
+      "id": "boodschappentas",
+      "weight": 18
+     }
+    ]
+   }
+  },
+  "historisch": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 25
+     },
+     {
+      "id": "platpet",
+      "weight": 38
+     },
+     {
+      "id": "stadjerspet",
+      "weight": 22
+     },
+     {
+      "id": "mutsje",
+      "weight": 15
+     }
+    ],
+    "neck": [
+     {
+      "id": null,
+      "weight": 55
+     },
+     {
+      "id": "sjaal",
+      "weight": 25
+     },
+     {
+      "id": "nekdoek",
+      "weight": 20
+     }
+    ],
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 40
+     },
+     {
+      "id": "zomerhemd",
+      "weight": 24
+     },
+     {
+      "id": "blouse",
+      "weight": 16
+     },
+     {
+      "id": "trui",
+      "weight": 10
+     },
+     {
+      "id": "jurk",
+      "weight": 10
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 30
+     },
+     {
+      "id": "lange_jas",
+      "weight": 34
+     },
+     {
+      "id": "colbert",
+      "weight": 22
+     },
+     {
+      "id": "zomerjas",
+      "weight": 14
+     }
+    ],
+    "bottom": [
+     {
+      "id": "pantalon",
+      "weight": 40
+     },
+     {
+      "id": "rok",
+      "weight": 30
+     },
+     {
+      "id": "bermuda",
+      "weight": 14
+     },
+     {
+      "id": "werkbroek",
+      "weight": 16
+     }
+    ],
+    "shoes": [
+     {
+      "id": "laarzen",
+      "weight": 62
+     },
+     {
+      "id": "nette_schoenen",
+      "weight": 28
+     },
+     {
+      "id": "instappers",
+      "weight": 10
+     }
+    ]
+   }
+  },
+  "bouwvakker": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "pet",
+      "weight": 30
+     }
+    ],
+    "top": [
+     {
+      "id": "tshirt",
+      "weight": 40
+     },
+     {
+      "id": "lange_mouw",
+      "weight": 20
+     },
+     {
+      "id": "zomerhemd",
+      "weight": 20
+     },
+     {
+      "id": "hoodie",
+      "weight": 20
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 30
+     },
+     {
+      "id": "veiligheidsjas",
+      "weight": 55
+     },
+     {
+      "id": "werkjack",
+      "weight": 15
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 80
+     },
+     {
+      "id": "jeans",
+      "weight": 20
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 90
+     },
+     {
+      "id": "laarzen",
+      "weight": 10
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "werkhandschoen",
+      "weight": 60
+     }
+    ]
+   }
+  },
+  "boer": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 35
+     },
+     {
+      "id": "platpet",
+      "weight": 40
+     },
+     {
+      "id": "pet",
+      "weight": 25
+     }
+    ],
+    "top": [
+     {
+      "id": "zomerhemd",
+      "weight": 40
+     },
+     {
+      "id": "tshirt",
+      "weight": 30
+     },
+     {
+      "id": "lange_mouw",
+      "weight": 20
+     },
+     {
+      "id": "trui",
+      "weight": 10
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 55
+     },
+     {
+      "id": "werkjack",
+      "weight": 35
+     },
+     {
+      "id": "regenjas",
+      "weight": 10
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 55
+     },
+     {
+      "id": "jeans",
+      "weight": 45
+     }
+    ],
+    "shoes": [
+     {
+      "id": "laarzen",
+      "weight": 85
+     },
+     {
+      "id": "veiligheidsschoen",
+      "weight": 15
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "tuinhandschoen",
+      "weight": 30
+     }
+    ]
+   }
+  },
+  "kok": {
+   "slots": {
+    "top": [
+     {
+      "id": "schort",
+      "weight": 100
+     }
+    ],
+    "outer": [
+     {
+      "id": "koksjas",
+      "weight": 100
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 60
+     },
+     {
+      "id": "jeans",
+      "weight": 40
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 50
+     },
+     {
+      "id": "veiligheidsschoen",
+      "weight": 50
+     }
+    ]
+   }
+  },
+  "bakker": {
+   "slots": {
+    "top": [
+     {
+      "id": "schort",
+      "weight": 100
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 100
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 50
+     },
+     {
+      "id": "chino",
+      "weight": 50
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 60
+     },
+     {
+      "id": "nette_schoenen",
+      "weight": 40
+     }
+    ]
+   }
+  },
+  "winkelier": {
+   "slots": {
+    "glasses": [
+     {
+      "id": null,
+      "weight": 80
+     },
+     {
+      "id": "leesbril",
+      "weight": 20
+     }
+    ],
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 40
+     },
+     {
+      "id": "polo",
+      "weight": 30
+     },
+     {
+      "id": "blouse",
+      "weight": 15
+     },
+     {
+      "id": "trui",
+      "weight": 15
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 75
+     },
+     {
+      "id": "colbert",
+      "weight": 25
+     }
+    ],
+    "bottom": [
+     {
+      "id": "chino",
+      "weight": 50
+     },
+     {
+      "id": "pantalon",
+      "weight": 30
+     },
+     {
+      "id": "jeans",
+      "weight": 20
+     }
+    ],
+    "shoes": [
+     {
+      "id": "instappers",
+      "weight": 50
+     },
+     {
+      "id": "nette_schoenen",
+      "weight": 50
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 60
+     },
+     {
+      "id": "horloge",
+      "weight": 40
+     }
+    ]
+   }
+  },
+  "zakenman": {
+   "slots": {
+    "glasses": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "leesbril",
+      "weight": 30
+     }
+    ],
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 100
+     }
+    ],
+    "outer": [
+     {
+      "id": "colbert",
+      "weight": 100
+     }
+    ],
+    "bottom": [
+     {
+      "id": "pantalon",
+      "weight": 70
+     },
+     {
+      "id": "chino",
+      "weight": 30
+     }
+    ],
+    "shoes": [
+     {
+      "id": "nette_schoenen",
+      "weight": 100
+     }
+    ],
+    "back": [
+     {
+      "id": null,
+      "weight": 50
+     },
+     {
+      "id": "schoudertas",
+      "weight": 50
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 30
+     },
+     {
+      "id": "horloge",
+      "weight": 70
+     }
+    ]
+   }
+  },
+  "sporter": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 60
+     },
+     {
+      "id": "pet",
+      "weight": 40
+     }
+    ],
+    "top": [
+     {
+      "id": "clubshirt",
+      "weight": 40
+     },
+     {
+      "id": "tshirt",
+      "weight": 40
+     },
+     {
+      "id": "hoodie",
+      "weight": 20
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 80
+     },
+     {
+      "id": "jack",
+      "weight": 20
+     }
+    ],
+    "bottom": [
+     {
+      "id": "korte_broek",
+      "weight": 80
+     },
+     {
+      "id": "jeans",
+      "weight": 20
+     }
+    ],
+    "shoes": [
+     {
+      "id": "hardloopschoen",
+      "weight": 70
+     },
+     {
+      "id": "gympen",
+      "weight": 30
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 50
+     },
+     {
+      "id": "horloge",
+      "weight": 50
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 80
+     },
+     {
+      "id": "fietshandschoen",
+      "weight": 20
+     }
+    ]
+   }
+  },
+  "ambtenaar": {
+   "slots": {
+    "glasses": [
+     {
+      "id": null,
+      "weight": 60
+     },
+     {
+      "id": "leesbril",
+      "weight": 40
+     }
+    ],
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 40
+     },
+     {
+      "id": "blouse",
+      "weight": 28
+     },
+     {
+      "id": "polo",
+      "weight": 20
+     },
+     {
+      "id": "trui",
+      "weight": 12
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 65
+     },
+     {
+      "id": "colbert",
+      "weight": 25
+     },
+     {
+      "id": "regenjas",
+      "weight": 10
+     }
+    ],
+    "bottom": [
+     {
+      "id": "pantalon",
+      "weight": 48
+     },
+     {
+      "id": "chino",
+      "weight": 40
+     },
+     {
+      "id": "rok",
+      "weight": 12
+     }
+    ],
+    "shoes": [
+     {
+      "id": "nette_schoenen",
+      "weight": 45
+     },
+     {
+      "id": "instappers",
+      "weight": 45
+     },
+     {
+      "id": "gympen",
+      "weight": 10
+     }
+    ],
+    "back": [
+     {
+      "id": null,
+      "weight": 45
+     },
+     {
+      "id": "schoudertas",
+      "weight": 55
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 55
+     },
+     {
+      "id": "horloge",
+      "weight": 45
+     }
+    ]
+   }
+  },
+  "wandelaar": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "pet",
+      "weight": 30
+     },
+     {
+      "id": "platpet",
+      "weight": 30
+     }
+    ],
+    "glasses": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "zonnebril",
+      "weight": 30
+     }
+    ],
+    "top": [
+     {
+      "id": "lange_mouw",
+      "weight": 30
+     },
+     {
+      "id": "tshirt",
+      "weight": 30
+     },
+     {
+      "id": "polo",
+      "weight": 20
+     },
+     {
+      "id": "trui",
+      "weight": 20
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 45
+     },
+     {
+      "id": "regenjas",
+      "weight": 25
+     },
+     {
+      "id": "jack",
+      "weight": 20
+     },
+     {
+      "id": "zomerjas",
+      "weight": 10
+     }
+    ],
+    "bottom": [
+     {
+      "id": "chino",
+      "weight": 40
+     },
+     {
+      "id": "korte_broek",
+      "weight": 25
+     },
+     {
+      "id": "jeans",
+      "weight": 20
+     },
+     {
+      "id": "bermuda",
+      "weight": 15
+     }
+    ],
+    "shoes": [
+     {
+      "id": "wandelschoen",
+      "weight": 80
+     },
+     {
+      "id": "laarzen",
+      "weight": 10
+     },
+     {
+      "id": "gympen",
+      "weight": 10
+     }
+    ],
+    "back": [
+     {
+      "id": null,
+      "weight": 20
+     },
+     {
+      "id": "rugzak",
+      "weight": 80
+     }
+    ]
+   }
+  },
+  "ambulance": {
+   "slots": {
+    "top": [
+     {
+      "id": "polo",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "ambulancejas",
+      "weight": 100,
+      "colors": [
+       "geel"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ]
+   }
+  },
+  "brandweerman": {
+   "slots": {
+    "hat": [
+     {
+      "id": "brandweerhelm",
+      "weight": 80,
+      "colors": [
+       "felrood"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 20
+     }
+    ],
+    "top": [
+     {
+      "id": "tshirt",
+      "weight": 100,
+      "colors": [
+       "zwart",
+       "grijs"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "brandweerjas",
+      "weight": 100,
+      "colors": [
+       "felrood"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "brandweerbroek",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "werkhandschoen",
+      "weight": 60,
+      "colors": [
+       "grijs"
+      ]
+     }
+    ]
+   }
+  },
+  "chauffeur": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 80
+     },
+     {
+      "id": "pet",
+      "weight": 20
+     }
+    ],
+    "glasses": [
+     {
+      "id": null,
+      "weight": 60
+     },
+     {
+      "id": "zonnebril",
+      "weight": 40
+     }
+    ],
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 55
+     },
+     {
+      "id": "polo",
+      "weight": 35
+     },
+     {
+      "id": "lange_mouw",
+      "weight": 10
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 70
+     },
+     {
+      "id": "colbert",
+      "weight": 15
+     },
+     {
+      "id": "jack",
+      "weight": 15
+     }
+    ],
+    "bottom": [
+     {
+      "id": "pantalon",
+      "weight": 60
+     },
+     {
+      "id": "chino",
+      "weight": 40
+     }
+    ],
+    "shoes": [
+     {
+      "id": "nette_schoenen",
+      "weight": 60
+     },
+     {
+      "id": "instappers",
+      "weight": 40
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 50
+     },
+     {
+      "id": "horloge",
+      "weight": 50
+     }
+    ]
+   }
+  },
+  "voetballer": {
+   "slots": {
+    "top": [
+     {
+      "id": "voetbalshirt_effen",
+      "weight": 100
+     }
+    ],
+    "bottom": [
+     {
+      "id": "voetbalbroekje",
+      "weight": 100
+     }
+    ],
+    "shoes": [
+     {
+      "id": "noppen_basis",
+      "weight": 100
+     }
+    ],
+    "legs": [
+     {
+      "id": "voetbalsokken",
+      "weight": 100
+     }
+    ],
+    "guard": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "scheenbeschermers",
+      "weight": 60
+     }
+    ]
+   }
+  },
+  "feestganger": {
+   "slots": {
+    "hat": [
+     {
+      "id": null,
+      "weight": 50
+     },
+     {
+      "id": "krans",
+      "weight": 20
+     },
+     {
+      "id": "feestoren",
+      "weight": 15
+     },
+     {
+      "id": "mutsje",
+      "weight": 15
+     }
+    ],
+    "jewel": [
+     {
+      "id": null,
+      "weight": 50
+     },
+     {
+      "id": "kralen",
+      "weight": 50
+     }
+    ],
+    "top": [
+     {
+      "id": "blouse",
+      "weight": 30
+     },
+     {
+      "id": "tshirt",
+      "weight": 30
+     },
+     {
+      "id": "jurk",
+      "weight": 20
+     },
+     {
+      "id": "clubshirt",
+      "weight": 20
+     }
+    ],
+    "outer": [
+     {
+      "id": null,
+      "weight": 85
+     },
+     {
+      "id": "zomerjas",
+      "weight": 15
+     }
+    ],
+    "bottom": [
+     {
+      "id": "korte_broek",
+      "weight": 40
+     },
+     {
+      "id": "rok",
+      "weight": 30
+     },
+     {
+      "id": "jeans",
+      "weight": 30
+     }
+    ],
+    "shoes": [
+     {
+      "id": "gympen",
+      "weight": 100
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "polsbandje",
+      "weight": 60
+     }
+    ]
+   }
+  },
+  "agent": {
+   "slots": {
+    "hat": [
+     {
+      "id": "dienstpet",
+      "weight": 70,
+      "colors": [
+       "marine"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 30
+     }
+    ],
+    "top": [
+     {
+      "id": "dienstoverhemd",
+      "weight": 100,
+      "colors": [
+       "lichtblauw"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "dienstvest",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "dienstbroek",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ],
+    "wrist": [
+     {
+      "id": null,
+      "weight": 40
+     },
+     {
+      "id": "horloge",
+      "weight": 60,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ]
+   }
+  },
+  "vuilnisophaler": {
+   "slots": {
+    "top": [
+     {
+      "id": "tshirt",
+      "weight": 100,
+      "colors": [
+       "grijs",
+       "zwart"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "hivisvest",
+      "weight": 100,
+      "colors": [
+       "oranje"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "veiligheidsschoen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ],
+    "hands": [
+     {
+      "id": null,
+      "weight": 30
+     },
+     {
+      "id": "werkhandschoen",
+      "weight": 70,
+      "colors": [
+       "oranje"
+      ]
+     }
+    ]
+   }
+  },
+  "visser": {
+   "slots": {
+    "hat": [
+     {
+      "id": "zuidwester",
+      "weight": 70,
+      "colors": [
+       "geel"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 30
+     }
+    ],
+    "top": [
+     {
+      "id": "visserstrui",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "schipperjas",
+      "weight": 100,
+      "colors": [
+       "geel"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "werkbroek",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "laarzen",
+      "weight": 100,
+      "colors": [
+       "donkerbruin"
+      ]
+     }
+    ]
+   }
+  },
+  "bus": {
+   "slots": {
+    "hat": [
+     {
+      "id": "operatorpet",
+      "weight": 60,
+      "colors": [
+       "marine"
+      ]
+     },
+     {
+      "id": null,
+      "weight": 40
+     }
+    ],
+    "top": [
+     {
+      "id": "overhemd",
+      "weight": 100,
+      "colors": [
+       "wit",
+       "lichtblauw"
+      ]
+     }
+    ],
+    "outer": [
+     {
+      "id": "uniformjas",
+      "weight": 100,
+      "colors": [
+       "marine"
+      ]
+     }
+    ],
+    "bottom": [
+     {
+      "id": "pantalon",
+      "weight": 100,
+      "colors": [
+       "zwart"
+      ]
+     }
+    ],
+    "shoes": [
+     {
+      "id": "nette_schoenen",
+      "weight": 100,
+      "colors": [
+       "schoenzwart"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "uniformRoles": [
+  "politie",
+  "supporter",
+  "brandweer",
+  "ambulancedienst",
+  "gemeentewerker",
+  "buschauffeur",
+  "schipper",
+  "horecamedewerker",
+  "marktkoopman",
+  "wielrenner",
+  "festivalganger",
+  "loonwerker",
+  "ambulance",
+  "brandweerman",
+  "agent",
+  "vuilnisophaler",
+  "visser",
+  "bus"
+ ],
+ "moods": {
+  "aarde": [
+   "bruin",
+   "donkerbruin",
+   "cognac",
+   "zand",
+   "kaki",
+   "olijf",
+   "roest",
+   "mosterd",
+   "creme",
+   "bos"
+  ],
+  "pastel": [
+   "wit",
+   "ecru",
+   "lichtblauw",
+   "mint",
+   "roze",
+   "lichtgrijs",
+   "zand",
+   "geel",
+   "creme"
+  ],
+  "fel": [
+   "felrood",
+   "oranje",
+   "geel",
+   "knalroze",
+   "turquoise",
+   "groen",
+   "blauw",
+   "paars",
+   "wit"
+  ],
+  "donker": [
+   "zwart",
+   "diepzwart",
+   "antraciet",
+   "nachtblauw",
+   "marine",
+   "bordeaux",
+   "inktzwart",
+   "grijs",
+   "espresso"
+  ],
+  "koel": [
+   "jeans",
+   "blauw",
+   "zeeblauw",
+   "marine",
+   "grijs",
+   "lichtgrijs",
+   "wit",
+   "saliegroen",
+   "turquoise"
+  ],
+  "neutraal": []
+ },
+ "roleMoods": {
+  "standaard": [
+   [
+    "neutraal",
+    30
+   ],
+   [
+    "aarde",
+    18
+   ],
+   [
+    "pastel",
+    14
+   ],
+   [
+    "fel",
+    14
+   ],
+   [
+    "donker",
+    14
+   ],
+   [
+    "koel",
+    18
+   ]
+  ],
+  "student": [
+   [
+    "fel",
+    30
+   ],
+   [
+    "aarde",
+    16
+   ],
+   [
+    "pastel",
+    16
+   ],
+   [
+    "koel",
+    20
+   ],
+   [
+    "donker",
+    12
+   ],
+   [
+    "neutraal",
+    6
+   ]
+  ],
+  "toerist": [
+   [
+    "fel",
+    34
+   ],
+   [
+    "pastel",
+    24
+   ],
+   [
+    "koel",
+    16
+   ],
+   [
+    "aarde",
+    14
+   ],
+   [
+    "neutraal",
+    12
+   ]
+  ],
+  "boer": [
+   [
+    "aarde",
+    60
+   ],
+   [
+    "koel",
+    18
+   ],
+   [
+    "neutraal",
+    22
+   ]
+  ],
+  "historisch": [
+   [
+    "aarde",
+    70
+   ],
+   [
+    "donker",
+    14
+   ],
+   [
+    "neutraal",
+    16
+   ]
+  ],
+  "zakenman": [
+   [
+    "donker",
+    46
+   ],
+   [
+    "koel",
+    26
+   ],
+   [
+    "neutraal",
+    28
+   ]
+  ],
+  "ambtenaar": [
+   [
+    "koel",
+    30
+   ],
+   [
+    "donker",
+    22
+   ],
+   [
+    "neutraal",
+    28
+   ],
+   [
+    "pastel",
+    12
+   ],
+   [
+    "aarde",
+    8
+   ]
+  ],
+  "wandelaar": [
+   [
+    "aarde",
+    38
+   ],
+   [
+    "koel",
+    26
+   ],
+   [
+    "fel",
+    16
+   ],
+   [
+    "neutraal",
+    20
+   ]
+  ],
+  "feestganger": [
+   [
+    "fel",
+    40
+   ],
+   [
+    "donker",
+    30
+   ],
+   [
+    "pastel",
+    12
+   ],
+   [
+    "koel",
+    10
+   ],
+   [
+    "aarde",
+    8
+   ]
+  ],
+  "sporter": [
+   [
+    "fel",
+    46
+   ],
+   [
+    "koel",
+    22
+   ],
+   [
+    "donker",
+    18
+   ],
+   [
+    "neutraal",
+    14
+   ]
+  ]
+ },
+ "moodWeight": 7,
+ "moodAccent": 0.16,
+ "areaRoles": {
+  "standaard": [
+   [
+    "voetganger",
+    64
+   ],
+   [
+    "student",
+    6
+   ],
+   [
+    "toerist",
+    3
+   ],
+   [
+    "sporter",
+    4
+   ],
+   [
+    "zakenman",
+    3
+   ],
+   [
+    "bouwvakker",
+    3
+   ],
+   [
+    "boer",
+    3
+   ],
+   [
+    "winkelier",
+    3
+   ],
+   [
+    "feestganger",
+    3
+   ],
+   [
+    "ambtenaar",
+    3
+   ],
+   [
+    "wandelaar",
+    5
+   ],
+   [
+    "gemeentewerker",
+    2
+   ],
+   [
+    "wielrenner",
+    1
+   ],
+   [
+    "horecamedewerker",
+    1
+   ],
+   [
+    "loonwerker",
+    1
+   ]
+  ],
+  "student": [
+   [
+    "voetganger",
+    34
+   ],
+   [
+    "student",
+    44
+   ],
+   [
+    "toerist",
+    2
+   ],
+   [
+    "sporter",
+    6
+   ],
+   [
+    "zakenman",
+    1
+   ],
+   [
+    "bouwvakker",
+    1
+   ],
+   [
+    "winkelier",
+    2
+   ],
+   [
+    "feestganger",
+    6
+   ],
+   [
+    "ambtenaar",
+    2
+   ],
+   [
+    "wandelaar",
+    2
+   ]
+  ],
+  "chic": [
+   [
+    "voetganger",
+    52
+   ],
+   [
+    "student",
+    3
+   ],
+   [
+    "toerist",
+    5
+   ],
+   [
+    "sporter",
+    8
+   ],
+   [
+    "zakenman",
+    12
+   ],
+   [
+    "bouwvakker",
+    1
+   ],
+   [
+    "winkelier",
+    6
+   ],
+   [
+    "feestganger",
+    5
+   ],
+   [
+    "ambtenaar",
+    5
+   ],
+   [
+    "wandelaar",
+    3
+   ]
+  ],
+  "bakfiets": [
+   [
+    "voetganger",
+    68
+   ],
+   [
+    "student",
+    6
+   ],
+   [
+    "toerist",
+    2
+   ],
+   [
+    "sporter",
+    8
+   ],
+   [
+    "zakenman",
+    3
+   ],
+   [
+    "bouwvakker",
+    2
+   ],
+   [
+    "winkelier",
+    3
+   ],
+   [
+    "feestganger",
+    2
+   ],
+   [
+    "ambtenaar",
+    3
+   ],
+   [
+    "wandelaar",
+    3
+   ]
+  ],
+  "industrie": [
+   [
+    "gemeentewerker",
+    4
+   ],
+   [
+    "loonwerker",
+    2
+   ],
+   [
+    "voetganger",
+    38
+   ],
+   [
+    "student",
+    1
+   ],
+   [
+    "toerist",
+    0
+   ],
+   [
+    "sporter",
+    2
+   ],
+   [
+    "zakenman",
+    8
+   ],
+   [
+    "bouwvakker",
+    42
+   ],
+   [
+    "winkelier",
+    1
+   ],
+   [
+    "feestganger",
+    0
+   ],
+   [
+    "boer",
+    6
+   ],
+   [
+    "ambtenaar",
+    2
+   ]
+  ],
+  "monument": [
+   [
+    "voetganger",
+    38
+   ],
+   [
+    "toerist",
+    26
+   ],
+   [
+    "wandelaar",
+    16
+   ],
+   [
+    "historisch",
+    8
+   ],
+   [
+    "student",
+    2
+   ],
+   [
+    "sporter",
+    2
+   ],
+   [
+    "winkelier",
+    2
+   ]
+  ],
+  "centrum": [
+   [
+    "horecamedewerker",
+    4
+   ],
+   [
+    "marktkoopman",
+    2
+   ],
+   [
+    "wielrenner",
+    1
+   ],
+   [
+    "festivalganger",
+    2
+   ],
+   [
+    "gemeentewerker",
+    1
+   ],
+   [
+    "voetganger",
+    42
+   ],
+   [
+    "student",
+    8
+   ],
+   [
+    "toerist",
+    14
+   ],
+   [
+    "sporter",
+    2
+   ],
+   [
+    "zakenman",
+    8
+   ],
+   [
+    "bouwvakker",
+    1
+   ],
+   [
+    "winkelier",
+    7
+   ],
+   [
+    "feestganger",
+    8
+   ],
+   [
+    "ambtenaar",
+    12
+   ],
+   [
+    "wandelaar",
+    3
+   ]
+  ]
+ },
+ "roleBody": {
+  "sporter": {
+   "smal": 2,
+   "lang": 1.6,
+   "breed": 0.5
+  },
+  "bouwvakker": {
+   "breed": 2,
+   "kort": 1.4,
+   "smal": 0.6
+  },
+  "boer": {
+   "breed": 1.6
+  },
+  "zakenman": {
+   "lang": 1.4
+  },
+  "student": {
+   "smal": 1.4
+  }
+ },
+ "roleAlias": {
+  "agent": "politie",
+  "politie": "politie",
+  "supporter": "supporter",
+  "brandweer": "brandweer",
+  "brandweerman": "brandweer",
+  "ambulance": "ambulancedienst",
+  "vuilnisophaler": "gemeentewerker",
+  "gemeente": "gemeentewerker",
+  "buschauffeur": "buschauffeur",
+  "bus": "buschauffeur",
+  "visser": "schipper",
+  "schipper": "schipper",
+  "boer": "loonwerker",
+  "loonwerker": "loonwerker",
+  "horeca": "horecamedewerker",
+  "bakker": "marktkoopman",
+  "slager": "marktkoopman",
+  "marktkoopman": "marktkoopman",
+  "bouwvakker": "bouwvakker",
+  "toerist": "toerist",
+  "kantoor": "zakenman",
+  "student": "student",
+  "wielrenner": "wielrenner",
+  "hardloper": "sporter",
+  "sporter": "sporter",
+  "festival": "festivalganger",
+  "festivalganger": "festivalganger",
+  "zomer": "voetganger",
+  "voetganger": "voetganger"
+ }
+}

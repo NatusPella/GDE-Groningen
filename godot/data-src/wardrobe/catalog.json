@@ -1,0 +1,8962 @@
+{
+ "slots": [
+  "hat",
+  "glasses",
+  "face",
+  "neck",
+  "jewel",
+  "top",
+  "outer",
+  "bottom",
+  "shoes",
+  "back",
+  "wrist",
+  "hands",
+  "legs",
+  "guard",
+  "prop"
+ ],
+ "requiredSlots": [
+  "bottom",
+  "shoes"
+ ],
+ "palette": [
+  {
+   "id": "wit",
+   "hex": 15263456
+  },
+  {
+   "id": "creme",
+   "hex": 14933456
+  },
+  {
+   "id": "ecru",
+   "hex": 14210252
+  },
+  {
+   "id": "zwart",
+   "hex": 1842206
+  },
+  {
+   "id": "diepzwart",
+   "hex": 1644827
+  },
+  {
+   "id": "inktzwart",
+   "hex": 2302758
+  },
+  {
+   "id": "schoenzwart",
+   "hex": 1973790
+  },
+  {
+   "id": "antraciet",
+   "hex": 2500138
+  },
+  {
+   "id": "grijs",
+   "hex": 9077880
+  },
+  {
+   "id": "lichtgrijs",
+   "hex": 11841446
+  },
+  {
+   "id": "marine",
+   "hex": 2042442
+  },
+  {
+   "id": "nachtblauw",
+   "hex": 3095378
+  },
+  {
+   "id": "jeans",
+   "hex": 3820910
+  },
+  {
+   "id": "blauw",
+   "hex": 4157096
+  },
+  {
+   "id": "zeeblauw",
+   "hex": 3103882
+  },
+  {
+   "id": "lichtblauw",
+   "hex": 7316438
+  },
+  {
+   "id": "rood",
+   "hex": 10367015
+  },
+  {
+   "id": "felrood",
+   "hex": 12663342
+  },
+  {
+   "id": "bordeaux",
+   "hex": 8003359
+  },
+  {
+   "id": "oranje",
+   "hex": 14708766
+  },
+  {
+   "id": "roest",
+   "hex": 13132318
+  },
+  {
+   "id": "mosterd",
+   "hex": 13214247
+  },
+  {
+   "id": "geel",
+   "hex": 15124554
+  },
+  {
+   "id": "groen",
+   "hex": 2006614
+  },
+  {
+   "id": "bos",
+   "hex": 3033652
+  },
+  {
+   "id": "olijf",
+   "hex": 5991226
+  },
+  {
+   "id": "saliegroen",
+   "hex": 3885626
+  },
+  {
+   "id": "mint",
+   "hex": 9426096
+  },
+  {
+   "id": "roze",
+   "hex": 13209512
+  },
+  {
+   "id": "knalroze",
+   "hex": 13649274
+  },
+  {
+   "id": "paars",
+   "hex": 6965898
+  },
+  {
+   "id": "bruin",
+   "hex": 4864554
+  },
+  {
+   "id": "donkerbruin",
+   "hex": 3877406
+  },
+  {
+   "id": "espresso",
+   "hex": 2759956
+  },
+  {
+   "id": "cognac",
+   "hex": 5913894
+  },
+  {
+   "id": "zand",
+   "hex": 12100218
+  },
+  {
+   "id": "kaki",
+   "hex": 9075290
+  },
+  {
+   "id": "turquoise",
+   "hex": 2792858
+  },
+  {
+   "id": "natuur",
+   "hex": 5913894
+  },
+  {
+   "id": "groenwit",
+   "hex": 2067020
+  },
+  {
+   "id": "koraal",
+   "hex": 14709594
+  },
+  {
+   "id": "lila",
+   "hex": 10914756
+  },
+  {
+   "id": "lavendel",
+   "hex": 12167638
+  },
+  {
+   "id": "perzik",
+   "hex": 15316122
+  },
+  {
+   "id": "petrol",
+   "hex": 2056038
+  },
+  {
+   "id": "terracotta",
+   "hex": 11884602
+  },
+  {
+   "id": "goud",
+   "hex": 13214282
+  },
+  {
+   "id": "zilver",
+   "hex": 12106946
+  },
+  {
+   "id": "camel",
+   "hex": 11108687
+  },
+  {
+   "id": "taupe",
+   "hex": 9206638
+  },
+  {
+   "id": "lichtjeans",
+   "hex": 9086148
+  }
+ ],
+ "profiles": [
+  "straat",
+  "sport",
+  "werk",
+  "chic",
+  "buiten",
+  "feest",
+  "strand"
+ ],
+ "items": [
+  {
+   "id": "stadjerspet",
+   "slot": "hat",
+   "kind": "tammo",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "roest",
+    "groen",
+    "bos",
+    "oranje",
+    "bordeaux",
+    "inktzwart",
+    "marine",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "pet",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "rood",
+    "wit",
+    "groen",
+    "zand"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "platpet",
+   "slot": "hat",
+   "kind": "flatcap",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "werk",
+    "chic"
+   ],
+   "colors": [
+    "lichtgrijs",
+    "bruin",
+    "kaki",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "mutsje",
+   "slot": "hat",
+   "kind": "beanie",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "grijs",
+    "mosterd",
+    "mint",
+    "roze",
+    "rood"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "krans",
+   "slot": "hat",
+   "kind": "krans",
+   "base": 20,
+   "rarity": "bijzonder",
+   "price": 30,
+   "profiles": [
+    "feest",
+    "strand"
+   ],
+   "colors": [
+    "roze",
+    "geel",
+    "wit",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "feestoren",
+   "slot": "hat",
+   "kind": "konijn",
+   "base": 16,
+   "rarity": "bijzonder",
+   "price": 24,
+   "profiles": [
+    "feest"
+   ],
+   "colors": [
+    "wit",
+    "roze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "kroontje",
+   "slot": "hat",
+   "kind": "tiara",
+   "base": 40,
+   "rarity": "zeldzaam",
+   "price": 100,
+   "profiles": [
+    "feest"
+   ],
+   "colors": [
+    "mosterd"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "sluier",
+   "slot": "hat",
+   "kind": "sluier",
+   "base": 28,
+   "rarity": "bijzonder",
+   "price": 42,
+   "profiles": [
+    "feest"
+   ],
+   "colors": [
+    "wit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "leesbril",
+   "slot": "glasses",
+   "kind": "glasses",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "chic",
+    "werk"
+   ],
+   "colors": [
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "zonnebril",
+   "slot": "glasses",
+   "kind": "shades",
+   "base": 25,
+   "rarity": "gewoon",
+   "price": 25,
+   "profiles": [
+    "strand",
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "stoppels",
+   "slot": "face",
+   "kind": "stubble",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "natuur"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "volbaard",
+   "slot": "face",
+   "kind": "beard",
+   "base": 25,
+   "rarity": "bijzonder",
+   "price": 38,
+   "profiles": [
+    "straat",
+    "werk"
+   ],
+   "colors": [
+    "natuur"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "snor",
+   "slot": "face",
+   "kind": "moustache",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "chic",
+    "werk"
+   ],
+   "colors": [
+    "natuur"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "sik",
+   "slot": "face",
+   "kind": "goatee",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "straat",
+    "chic"
+   ],
+   "colors": [
+    "natuur"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "sjaal",
+   "slot": "neck",
+   "kind": "scarf",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "buiten",
+    "chic"
+   ],
+   "colors": [
+    "mosterd",
+    "rood",
+    "blauw",
+    "grijs",
+    "bos",
+    "roest"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "nekdoek",
+   "slot": "neck",
+   "kind": "scarf",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "straat",
+    "werk"
+   ],
+   "colors": [
+    "rood",
+    "blauw",
+    "wit",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "strandsjaal",
+   "slot": "neck",
+   "kind": "scarf",
+   "base": 16,
+   "rarity": "bijzonder",
+   "price": 24,
+   "profiles": [
+    "strand",
+    "feest"
+   ],
+   "colors": [
+    "turquoise",
+    "knalroze",
+    "geel",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "ketting",
+   "slot": "jewel",
+   "kind": "chain",
+   "base": 25,
+   "rarity": "bijzonder",
+   "price": 38,
+   "profiles": [
+    "chic",
+    "strand"
+   ],
+   "colors": [
+    "mosterd",
+    "lichtgrijs"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "parels",
+   "slot": "jewel",
+   "kind": "pearls",
+   "base": 35,
+   "rarity": "bijzonder",
+   "price": 53,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "wit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "kralen",
+   "slot": "jewel",
+   "kind": "beads",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "strand",
+    "feest"
+   ],
+   "colors": [
+    "turquoise",
+    "knalroze",
+    "oranje",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "hanger",
+   "slot": "jewel",
+   "kind": "pendant",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "chic",
+    "straat"
+   ],
+   "colors": [
+    "lichtgrijs",
+    "mosterd",
+    "roest"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "horloge",
+   "slot": "wrist",
+   "kind": "watch",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "chic",
+    "sport",
+    "werk"
+   ],
+   "colors": [
+    "zwart",
+    "lichtgrijs",
+    "cognac"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "polsbandje",
+   "slot": "wrist",
+   "kind": "band",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "feest",
+    "straat"
+   ],
+   "colors": [
+    "rood",
+    "groen",
+    "geel",
+    "blauw",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "armband",
+   "slot": "wrist",
+   "kind": "bracelet",
+   "base": 15,
+   "rarity": "gewoon",
+   "price": 15,
+   "profiles": [
+    "strand",
+    "chic"
+   ],
+   "colors": [
+    "turquoise",
+    "mosterd",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "fietshandschoen",
+   "slot": "hands",
+   "kind": "glove",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "rood",
+    "blauw"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "werkhandschoen",
+   "slot": "hands",
+   "kind": "work",
+   "base": 15,
+   "rarity": "gewoon",
+   "price": 15,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "mosterd",
+    "grijs",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "tuinhandschoen",
+   "slot": "hands",
+   "kind": "garden",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "buiten"
+   ],
+   "colors": [
+    "groen",
+    "geel",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "tshirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "straat",
+    "sport",
+    "strand"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "blauw",
+    "rood",
+    "groen",
+    "geel",
+    "grijs",
+    "roze",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "polo",
+   "slot": "top",
+   "kind": "tee",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "chic",
+    "sport"
+   ],
+   "colors": [
+    "marine",
+    "wit",
+    "rood",
+    "bos",
+    "lichtblauw"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "overhemd",
+   "slot": "top",
+   "kind": "longsleeve",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "chic",
+    "werk"
+   ],
+   "colors": [
+    "wit",
+    "lichtblauw",
+    "creme",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "zomerhemd",
+   "slot": "top",
+   "kind": "rolled",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "straat",
+    "werk",
+    "buiten"
+   ],
+   "colors": [
+    "lichtblauw",
+    "creme",
+    "olijf",
+    "zand",
+    "mosterd"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "blouse",
+   "slot": "top",
+   "kind": "tee",
+   "base": 25,
+   "rarity": "bijzonder",
+   "price": 38,
+   "profiles": [
+    "strand",
+    "feest"
+   ],
+   "colors": [
+    "knalroze",
+    "turquoise",
+    "geel",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "trui",
+   "slot": "top",
+   "kind": "sweater",
+   "base": 28,
+   "rarity": "gewoon",
+   "price": 28,
+   "profiles": [
+    "buiten",
+    "chic"
+   ],
+   "colors": [
+    "grijs",
+    "marine",
+    "bordeaux",
+    "mosterd",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "hoodie",
+   "slot": "top",
+   "kind": "hoodie",
+   "base": 35,
+   "rarity": "gewoon",
+   "price": 35,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "grijs",
+    "bos",
+    "blauw",
+    "bordeaux"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "visserstrui",
+   "slot": "top",
+   "kind": "sweater",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "buiten"
+   ],
+   "colors": [
+    "marine",
+    "wit",
+    "zeeblauw"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "lange_mouw",
+   "slot": "top",
+   "kind": "longsleeve",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "grijs",
+    "marine",
+    "bos"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "clubshirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 40,
+   "rarity": "bijzonder",
+   "price": 60,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "wit",
+    "oranje",
+    "rood",
+    "blauw"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "jurk",
+   "slot": "top",
+   "kind": "dress",
+   "base": 40,
+   "rarity": "gewoon",
+   "price": 40,
+   "profiles": [
+    "straat",
+    "strand",
+    "chic"
+   ],
+   "colors": [
+    "mint",
+    "geel",
+    "roze",
+    "wit",
+    "felrood",
+    "zeeblauw"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "jack",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 45,
+   "rarity": "gewoon",
+   "price": 45,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "blauw",
+    "groen",
+    "olijf",
+    "oranje",
+    "marine",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "korte_jas",
+   "slot": "outer",
+   "kind": "coatshort",
+   "base": 45,
+   "rarity": "gewoon",
+   "price": 45,
+   "profiles": [
+    "straat",
+    "chic"
+   ],
+   "colors": [
+    "rood",
+    "mosterd",
+    "roze",
+    "zeeblauw",
+    "zwart",
+    "groen"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "lange_jas",
+   "slot": "outer",
+   "kind": "coat",
+   "base": 70,
+   "rarity": "bijzonder",
+   "price": 105,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "grijs",
+    "kaki",
+    "bordeaux"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "colbert",
+   "slot": "outer",
+   "kind": "blazer",
+   "base": 60,
+   "rarity": "gewoon",
+   "price": 60,
+   "profiles": [
+    "chic",
+    "werk"
+   ],
+   "colors": [
+    "marine",
+    "grijs",
+    "zwart",
+    "zand",
+    "bordeaux"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "regenjas",
+   "slot": "outer",
+   "kind": "raincoat",
+   "base": 40,
+   "rarity": "gewoon",
+   "price": 40,
+   "profiles": [
+    "buiten",
+    "straat"
+   ],
+   "colors": [
+    "mosterd",
+    "marine",
+    "rood",
+    "bos",
+    "antraciet"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "werkjack",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 50,
+   "rarity": "gewoon",
+   "price": 50,
+   "profiles": [
+    "werk",
+    "buiten"
+   ],
+   "colors": [
+    "oranje",
+    "olijf",
+    "kaki",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "zomerjas",
+   "slot": "outer",
+   "kind": "coatshort",
+   "base": 42,
+   "rarity": "gewoon",
+   "price": 42,
+   "profiles": [
+    "buiten",
+    "strand"
+   ],
+   "colors": [
+    "zand",
+    "creme",
+    "lichtblauw",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "jeans",
+   "slot": "bottom",
+   "kind": "jeans",
+   "base": 35,
+   "rarity": "gewoon",
+   "price": 35,
+   "profiles": [
+    "straat",
+    "sport",
+    "werk"
+   ],
+   "colors": [
+    "jeans",
+    "nachtblauw",
+    "antraciet",
+    "diepzwart",
+    "wit",
+    "bruin",
+    "zand",
+    "creme",
+    "saliegroen",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "chino",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 38,
+   "rarity": "gewoon",
+   "price": 38,
+   "profiles": [
+    "chic",
+    "buiten"
+   ],
+   "colors": [
+    "zand",
+    "kaki",
+    "marine",
+    "olijf",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "pantalon",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 48,
+   "rarity": "bijzonder",
+   "price": 72,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "grijs",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "werkbroek",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "olijf",
+    "grijs",
+    "bruin",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "korte_broek",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "strand",
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "marine",
+    "kaki",
+    "zand",
+    "blauw",
+    "bos"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "bermuda",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "strand",
+    "buiten"
+   ],
+   "colors": [
+    "kaki",
+    "olijf",
+    "turquoise",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "rok",
+   "slot": "bottom",
+   "kind": "skirt",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "straat",
+    "chic",
+    "strand"
+   ],
+   "colors": [
+    "zwart",
+    "felrood",
+    "jeans",
+    "mint",
+    "zand"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "gympen",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "ecru",
+    "wit",
+    "donkerbruin",
+    "schoenzwart",
+    "espresso",
+    "cognac"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "hardloopschoen",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 40,
+   "rarity": "bijzonder",
+   "price": 60,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "oranje",
+    "mint",
+    "blauw",
+    "geel",
+    "schoenzwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "instappers",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 45,
+   "rarity": "gewoon",
+   "price": 45,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "donkerbruin"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "nette_schoenen",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 55,
+   "rarity": "gewoon",
+   "price": 55,
+   "profiles": [
+    "chic",
+    "werk"
+   ],
+   "colors": [
+    "schoenzwart",
+    "donkerbruin",
+    "cognac"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "laarzen",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 50,
+   "rarity": "gewoon",
+   "price": 50,
+   "profiles": [
+    "buiten",
+    "werk"
+   ],
+   "colors": [
+    "espresso",
+    "donkerbruin",
+    "schoenzwart",
+    "cognac",
+    "ecru",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "wandelschoen",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 55,
+   "rarity": "gewoon",
+   "price": 55,
+   "profiles": [
+    "buiten"
+   ],
+   "colors": [
+    "donkerbruin",
+    "kaki",
+    "grijs",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "veiligheidsschoen",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 48,
+   "rarity": "gewoon",
+   "price": 48,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "schoenzwart",
+    "donkerbruin",
+    "mosterd"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "rugzak",
+   "slot": "back",
+   "kind": "backpack",
+   "base": 35,
+   "rarity": "gewoon",
+   "price": 35,
+   "profiles": [
+    "sport",
+    "buiten",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "bos",
+    "bordeaux",
+    "mosterd",
+    "bruin"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "schoudertas",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "chic",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "bordeaux",
+    "marine",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "boodschappentas",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "creme",
+    "olijf",
+    "mosterd"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "sporttas",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 28,
+   "rarity": "gewoon",
+   "price": 28,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "blauw",
+    "groen"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "koksjas",
+   "slot": "outer",
+   "kind": "coatshort",
+   "base": 0,
+   "rarity": "uniek",
+   "price": 0,
+   "profiles": [],
+   "colors": [
+    "wit"
+   ],
+   "npc": true,
+   "sport": false
+  },
+  {
+   "id": "uniformjas",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 0,
+   "rarity": "uniek",
+   "price": 0,
+   "profiles": [],
+   "colors": [
+    "marine",
+    "zwart"
+   ],
+   "npc": true,
+   "sport": false
+  },
+  {
+   "id": "veiligheidsjas",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 0,
+   "rarity": "uniek",
+   "price": 0,
+   "profiles": [],
+   "colors": [
+    "oranje",
+    "geel"
+   ],
+   "npc": true,
+   "sport": false
+  },
+  {
+   "id": "schort",
+   "slot": "top",
+   "kind": "tee",
+   "base": 0,
+   "rarity": "uniek",
+   "price": 0,
+   "profiles": [],
+   "colors": [
+    "wit",
+    "creme",
+    "bruin"
+   ],
+   "npc": true,
+   "sport": false
+  },
+  {
+   "id": "voetbalshirt_effen",
+   "slot": "top",
+   "kind": "kitshirt",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_streep",
+   "slot": "top",
+   "kind": "kitshirt",
+   "base": 32,
+   "rarity": "bijzonder",
+   "price": 48,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_smal",
+   "slot": "top",
+   "kind": "kitshirt",
+   "base": 32,
+   "rarity": "bijzonder",
+   "price": 48,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_helften",
+   "slot": "top",
+   "kind": "kitshirt",
+   "base": 32,
+   "rarity": "bijzonder",
+   "price": 48,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_hoepels",
+   "slot": "top",
+   "kind": "kitshirt",
+   "base": 32,
+   "rarity": "bijzonder",
+   "price": 48,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_kruis",
+   "slot": "top",
+   "kind": "kitshirt",
+   "base": 32,
+   "rarity": "bijzonder",
+   "price": 48,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_lang_effen",
+   "slot": "top",
+   "kind": "kitlong",
+   "base": 38,
+   "rarity": "gewoon",
+   "price": 38,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_lang_streep",
+   "slot": "top",
+   "kind": "kitlong",
+   "base": 38,
+   "rarity": "bijzonder",
+   "price": 57,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_lang_smal",
+   "slot": "top",
+   "kind": "kitlong",
+   "base": 38,
+   "rarity": "bijzonder",
+   "price": 57,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_lang_helften",
+   "slot": "top",
+   "kind": "kitlong",
+   "base": 38,
+   "rarity": "bijzonder",
+   "price": 57,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_lang_hoepels",
+   "slot": "top",
+   "kind": "kitlong",
+   "base": 38,
+   "rarity": "bijzonder",
+   "price": 57,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalshirt_lang_kruis",
+   "slot": "top",
+   "kind": "kitlong",
+   "base": 38,
+   "rarity": "bijzonder",
+   "price": 57,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "keepersshirt",
+   "slot": "top",
+   "kind": "kitlong",
+   "base": 42,
+   "rarity": "bijzonder",
+   "price": 63,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "geel",
+    "mosterd",
+    "oranje",
+    "knalroze",
+    "turquoise",
+    "groen",
+    "zwart",
+    "felrood",
+    "lichtblauw"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalbroekje",
+   "slot": "bottom",
+   "kind": "kitshorts",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "voetbalsokken",
+   "slot": "legs",
+   "kind": "kitsocks",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "scheenbeschermers",
+   "slot": "guard",
+   "kind": "shinguard",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "oranje",
+    "mint",
+    "lichtgrijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "noppen_basis",
+   "slot": "shoes",
+   "kind": "cleat1",
+   "base": 28,
+   "rarity": "gewoon",
+   "price": 28,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "schoenzwart",
+    "donkerbruin"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "noppen_semi",
+   "slot": "shoes",
+   "kind": "cleat2",
+   "base": 36,
+   "rarity": "bijzonder",
+   "price": 54,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "oranje",
+    "blauw",
+    "mint"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "noppen_pro",
+   "slot": "shoes",
+   "kind": "cleat3",
+   "base": 36,
+   "rarity": "zeldzaam",
+   "price": 90,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "oranje",
+    "geel",
+    "mint",
+    "knalroze"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "noppen_top",
+   "slot": "shoes",
+   "kind": "cleat4",
+   "base": 55,
+   "rarity": "uniek",
+   "price": 220,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "geel",
+    "oranje",
+    "knalroze",
+    "mint",
+    "zeeblauw"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "keepershandschoenen",
+   "slot": "hands",
+   "kind": "keeperglove",
+   "base": 22,
+   "rarity": "bijzonder",
+   "price": 33,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "geel",
+    "oranje",
+    "wit",
+    "mint",
+    "knalroze"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "aanvoerdersband",
+   "slot": "wrist",
+   "kind": "captain",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "geel",
+    "oranje",
+    "felrood",
+    "groen",
+    "blauw",
+    "wit"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "trainingsjack",
+   "slot": "outer",
+   "kind": "trackjack",
+   "base": 36,
+   "rarity": "gewoon",
+   "price": 36,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "trainingsbroek",
+   "slot": "bottom",
+   "kind": "trackpants",
+   "base": 28,
+   "rarity": "gewoon",
+   "price": 28,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "groen",
+    "rood",
+    "felrood",
+    "blauw",
+    "zeeblauw",
+    "marine",
+    "oranje",
+    "geel",
+    "mosterd",
+    "wit",
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "lichtblauw",
+    "mint",
+    "paars",
+    "turquoise",
+    "knalroze",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "opwarmhesje",
+   "slot": "outer",
+   "kind": "bib",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "oranje",
+    "geel",
+    "felrood",
+    "mint",
+    "knalroze",
+    "lichtblauw",
+    "wit"
+   ],
+   "npc": false,
+   "sport": true
+  },
+  {
+   "id": "stadssjaal",
+   "slot": "neck",
+   "kind": "scarf",
+   "base": 14,
+   "rarity": "bijzonder",
+   "price": 21,
+   "profiles": [
+    "straat",
+    "sport",
+    "feest"
+   ],
+   "colors": [
+    "groenwit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "dienstoverhemd",
+   "slot": "top",
+   "kind": "tee",
+   "base": 24,
+   "rarity": "bijzonder",
+   "price": 36,
+   "profiles": [
+    "feest",
+    "werk"
+   ],
+   "colors": [
+    "lichtblauw",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "dienstvest",
+   "slot": "outer",
+   "kind": "bib",
+   "base": 38,
+   "rarity": "zeldzaam",
+   "price": 95,
+   "profiles": [
+    "feest"
+   ],
+   "colors": [
+    "marine",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "dienstbroek",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 30,
+   "rarity": "bijzonder",
+   "price": 45,
+   "profiles": [
+    "feest",
+    "werk"
+   ],
+   "colors": [
+    "zwart",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "dienstpet",
+   "slot": "hat",
+   "kind": "polhat",
+   "base": 22,
+   "rarity": "bijzonder",
+   "price": 33,
+   "profiles": [
+    "feest"
+   ],
+   "colors": [
+    "marine",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "supportershirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 36,
+   "rarity": "bijzonder",
+   "price": 54,
+   "profiles": [
+    "sport",
+    "feest"
+   ],
+   "colors": [
+    "groenwit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "supportersmuts",
+   "slot": "hat",
+   "kind": "beanie",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "sport",
+    "feest"
+   ],
+   "colors": [
+    "groenwit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "clubvlag",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 16,
+   "rarity": "bijzonder",
+   "price": 24,
+   "profiles": [
+    "sport",
+    "feest"
+   ],
+   "colors": [
+    "groenwit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "brandweerjas",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 58,
+   "rarity": "bijzonder",
+   "price": 87,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "felrood",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "brandweerhelm",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 30,
+   "rarity": "bijzonder",
+   "price": 45,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "felrood",
+    "wit",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "brandweerbroek",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 34,
+   "rarity": "bijzonder",
+   "price": 51,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "zwart",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "ambulancejas",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 46,
+   "rarity": "bijzonder",
+   "price": 69,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "geel",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "hivisvest",
+   "slot": "outer",
+   "kind": "bib",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "geel",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "operatorpet",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 16,
+   "rarity": "gewoon",
+   "price": 16,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "marine",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "overall",
+   "slot": "outer",
+   "kind": "bib",
+   "base": 40,
+   "rarity": "gewoon",
+   "price": 40,
+   "profiles": [
+    "werk",
+    "buiten"
+   ],
+   "colors": [
+    "blauw",
+    "marine",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "schipperjas",
+   "slot": "outer",
+   "kind": "raincoat",
+   "base": 44,
+   "rarity": "gewoon",
+   "price": 44,
+   "profiles": [
+    "buiten",
+    "werk"
+   ],
+   "colors": [
+    "geel",
+    "mosterd"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "zuidwester",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "buiten"
+   ],
+   "colors": [
+    "geel",
+    "mosterd"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "horecaschort",
+   "slot": "outer",
+   "kind": "bib",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "bouwhelm",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 16,
+   "rarity": "gewoon",
+   "price": 16,
+   "profiles": [
+    "werk"
+   ],
+   "colors": [
+    "geel",
+    "wit",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "zonnehoed",
+   "slot": "hat",
+   "kind": "flatcap",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "strand",
+    "buiten"
+   ],
+   "colors": [
+    "creme",
+    "zand",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "cameratas",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 34,
+   "rarity": "bijzonder",
+   "price": 51,
+   "profiles": [
+    "strand",
+    "buiten"
+   ],
+   "colors": [
+    "zwart",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "wielershirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 40,
+   "rarity": "bijzonder",
+   "price": 60,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "rood",
+    "geel",
+    "blauw",
+    "zwart",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "wielerbroek",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "fietshelm",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "geel",
+    "rood",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "bandshirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "feest",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "antraciet",
+    "bordeaux",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false
+  },
+  {
+   "id": "zwembroek_boxer",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "marine",
+    "blauw",
+    "turquoise",
+    "felrood",
+    "zwart",
+    "oranje",
+    "geel",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.45,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "zwembroek_board",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "marine",
+    "turquoise",
+    "groen",
+    "oranje",
+    "zwart",
+    "felrood"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.55,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "badpak",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "felrood",
+    "turquoise",
+    "knalroze",
+    "geel",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.4,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "bikinitop_bandeau",
+   "slot": "top",
+   "kind": "tee",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "koraal",
+    "turquoise",
+    "knalroze",
+    "geel",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.45,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "bikinitop_triangel",
+   "slot": "top",
+   "kind": "tee",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "koraal",
+    "turquoise",
+    "knalroze",
+    "geel",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.45,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "bikinitop_sport",
+   "slot": "top",
+   "kind": "tee",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "strand",
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "turquoise",
+    "koraal",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.4,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "bikinibroekje",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "koraal",
+    "turquoise",
+    "knalroze",
+    "geel",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.45,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "bikinibroekje_hoog",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "koraal",
+    "turquoise",
+    "knalroze",
+    "geel",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.5,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "boxershort",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "marine",
+    "grijs",
+    "lichtblauw",
+    "felrood"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.5,
+    "bejaard": 0.5
+   }
+  },
+  {
+   "id": "slip",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "marine",
+    "grijs",
+    "lichtblauw"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.5,
+    "bejaard": 0.5
+   }
+  },
+  {
+   "id": "hipster",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "marine",
+    "roze",
+    "lavendel",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.5,
+    "bejaard": 0.4
+   }
+  },
+  {
+   "id": "bh_katoen",
+   "slot": "top",
+   "kind": "tee",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "creme",
+    "roze",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.5,
+    "bejaard": 0.5
+   }
+  },
+  {
+   "id": "bandeau_top",
+   "slot": "top",
+   "kind": "tee",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "creme",
+    "roze",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.4,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "zwembril",
+   "slot": "glasses",
+   "kind": "shades",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "strand",
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "turquoise"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.3,
+    "volwassen": 0.3,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "handdoek",
+   "slot": "neck",
+   "kind": "scarf",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "strand"
+   ],
+   "colors": [
+    "wit",
+    "turquoise",
+    "knalroze",
+    "geel",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.4,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "teenslippers",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "strand",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "turquoise",
+    "knalroze",
+    "geel",
+    "marine",
+    "koraal"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.45,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "sportsandaal",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 28,
+   "rarity": "gewoon",
+   "price": 28,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "olijf",
+    "grijs",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.3,
+    "volwassen": 0.5,
+    "bejaard": 0.45
+   }
+  },
+  {
+   "id": "slides",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "marine",
+    "knalroze",
+    "lavendel",
+    "groen"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "pantoffels",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 16,
+   "rarity": "gewoon",
+   "price": 16,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "grijs",
+    "marine",
+    "bordeaux",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.3,
+    "volwassen": 0.4,
+    "bejaard": 0.8
+   }
+  },
+  {
+   "id": "gladiatorsandaal",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "cognac",
+    "donkerbruin",
+    "zwart",
+    "creme",
+    "goud"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.45,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "ribbelsandaal",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "creme",
+    "lavendel",
+    "mint",
+    "zand"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "espadrilles",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "creme",
+    "marine",
+    "felrood",
+    "zand",
+    "wit",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.5,
+    "bejaard": 0.3
+   }
+  },
+  {
+   "id": "jelly_sandalen",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "roze",
+    "lavendel",
+    "mint",
+    "perzik",
+    "lichtblauw",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.2,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "klompjes",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "geel",
+    "cognac",
+    "wit",
+    "knalroze",
+    "turquoise"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.4,
+    "bejaard": 0.3
+   }
+  },
+  {
+   "id": "mules",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "creme",
+    "goud",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.5,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "loafers",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 48,
+   "rarity": "gewoon",
+   "price": 48,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "schoenzwart",
+    "wit",
+    "donkerbruin",
+    "cognac",
+    "creme",
+    "grijs",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.6,
+    "bejaard": 0.5
+   }
+  },
+  {
+   "id": "canvas_sneakers",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "marine",
+    "felrood",
+    "olijf",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.5,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "tennisschoenen",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 36,
+   "rarity": "gewoon",
+   "price": 36,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "creme",
+    "lichtgrijs"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.5,
+    "bejaard": 0.35
+   }
+  },
+  {
+   "id": "retro_sneakers",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 44,
+   "rarity": "gewoon",
+   "price": 44,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "creme",
+    "wit",
+    "marine",
+    "groen",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "bootschoenen",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 52,
+   "rarity": "gewoon",
+   "price": 52,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "cognac",
+    "donkerbruin",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.3,
+    "volwassen": 0.6,
+    "bejaard": 0.5
+   }
+  },
+  {
+   "id": "mesh_veterschoenen",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 40,
+   "rarity": "gewoon",
+   "price": 40,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "grijs",
+    "zwart",
+    "oranje",
+    "mint",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.5,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "ballerinas",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "roze",
+    "creme",
+    "goud"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.5,
+    "bejaard": 0.4
+   }
+  },
+  {
+   "id": "mary_janes",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "bordeaux",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.4,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "dad_sneakers",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 56,
+   "rarity": "gewoon",
+   "price": 56,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "grijs",
+    "creme",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.65,
+    "volwassen": 0.45,
+    "bejaard": 0.15
+   }
+  },
+  {
+   "id": "plateau_sneakers",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 50,
+   "rarity": "gewoon",
+   "price": 50,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "roze",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.3,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "hightops",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 46,
+   "rarity": "gewoon",
+   "price": 46,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "rood",
+    "marine",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.35,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "comfortschoenen",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 54,
+   "rarity": "gewoon",
+   "price": 54,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "creme",
+    "grijs",
+    "schoenzwart"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.05,
+    "volwassen": 0.3,
+    "bejaard": 0.9
+   }
+  },
+  {
+   "id": "witte_instappers",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 42,
+   "rarity": "gewoon",
+   "price": 42,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.1,
+    "volwassen": 0.35,
+    "bejaard": 0.7
+   }
+  },
+  {
+   "id": "slipons",
+   "slot": "shoes",
+   "kind": "sneaker",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "straat",
+    "strand",
+    "sport",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "marine",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.4,
+    "bejaard": 0.15
+   }
+  },
+  {
+   "id": "pumps_h2",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 50,
+   "rarity": "gewoon",
+   "price": 50,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.48,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 2
+  },
+  {
+   "id": "pumps_h4",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 54,
+   "rarity": "gewoon",
+   "price": 54,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "pumps_h6",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 58,
+   "rarity": "gewoon",
+   "price": 58,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.44,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 6
+  },
+  {
+   "id": "pumps_h9",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 64,
+   "rarity": "gewoon",
+   "price": 64,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.41000000000000003,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 9
+  },
+  {
+   "id": "pumps_h12",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 70,
+   "rarity": "gewoon",
+   "price": 70,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.38,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 12
+  },
+  {
+   "id": "slingback_h2",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 48,
+   "rarity": "gewoon",
+   "price": 48,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.48,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 2
+  },
+  {
+   "id": "slingback_h4",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 52,
+   "rarity": "gewoon",
+   "price": 52,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "slingback_h6",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 56,
+   "rarity": "gewoon",
+   "price": 56,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.44,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 6
+  },
+  {
+   "id": "slingback_h9",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 62,
+   "rarity": "gewoon",
+   "price": 62,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "schoenzwart",
+    "cognac",
+    "bordeaux",
+    "creme",
+    "felrood",
+    "roze",
+    "wit",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.41000000000000003,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 9
+  },
+  {
+   "id": "blokhaksandaal_h4",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 50,
+   "rarity": "gewoon",
+   "price": 50,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "creme",
+    "wit",
+    "zwart",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "blokhaksandaal_h6",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 54,
+   "rarity": "gewoon",
+   "price": 54,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "creme",
+    "wit",
+    "zwart",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.44,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 6
+  },
+  {
+   "id": "blokhaksandaal_h9",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 60,
+   "rarity": "gewoon",
+   "price": 60,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "creme",
+    "wit",
+    "zwart",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.41000000000000003,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 9
+  },
+  {
+   "id": "naaldhaksandaal_h9",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 70,
+   "rarity": "gewoon",
+   "price": 70,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "goud",
+    "zilver",
+    "creme",
+    "felrood"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.41000000000000003,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 9
+  },
+  {
+   "id": "naaldhaksandaal_h12",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 76,
+   "rarity": "gewoon",
+   "price": 76,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "goud",
+    "zilver",
+    "creme",
+    "felrood"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.38,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 12
+  },
+  {
+   "id": "plateau_h6",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 68,
+   "rarity": "gewoon",
+   "price": 68,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "creme",
+    "roze",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.44,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 6
+  },
+  {
+   "id": "plateau_h9",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 74,
+   "rarity": "gewoon",
+   "price": 74,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "creme",
+    "roze",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.41000000000000003,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 9
+  },
+  {
+   "id": "plateau_h12",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 80,
+   "rarity": "gewoon",
+   "price": 80,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "creme",
+    "roze",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.38,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 12
+  },
+  {
+   "id": "sleehak_h4",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 48,
+   "rarity": "gewoon",
+   "price": 48,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "creme",
+    "zwart",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "sleehak_h6",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 52,
+   "rarity": "gewoon",
+   "price": 52,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "creme",
+    "zwart",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.44,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 6
+  },
+  {
+   "id": "sleehak_h9",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 58,
+   "rarity": "gewoon",
+   "price": 58,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "creme",
+    "zwart",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.41000000000000003,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 9
+  },
+  {
+   "id": "enkellaars_blok_h4",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 68,
+   "rarity": "gewoon",
+   "price": 68,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "donkerbruin",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "enkellaars_blok_h6",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 72,
+   "rarity": "gewoon",
+   "price": 72,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "donkerbruin",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.44,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 6
+  },
+  {
+   "id": "enkellaars_blok_h9",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 78,
+   "rarity": "gewoon",
+   "price": 78,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "donkerbruin",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.41000000000000003,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 9
+  },
+  {
+   "id": "western_h2",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 72,
+   "rarity": "gewoon",
+   "price": 72,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "donkerbruin",
+    "creme",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.48,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 2
+  },
+  {
+   "id": "western_h4",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 76,
+   "rarity": "gewoon",
+   "price": 76,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "cognac",
+    "donkerbruin",
+    "creme",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "chelsea_h0",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 64,
+   "rarity": "gewoon",
+   "price": 64,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "donkerbruin",
+    "cognac"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   }
+  },
+  {
+   "id": "chelsea_h2",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 68,
+   "rarity": "gewoon",
+   "price": 68,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "donkerbruin",
+    "cognac"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.48,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 2
+  },
+  {
+   "id": "chelsea_h4",
+   "slot": "shoes",
+   "kind": "boot",
+   "base": 72,
+   "rarity": "gewoon",
+   "price": 72,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "donkerbruin",
+    "cognac"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "loafer_hak_h2",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 54,
+   "rarity": "gewoon",
+   "price": 54,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "bordeaux",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.48,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 2
+  },
+  {
+   "id": "loafer_hak_h4",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 58,
+   "rarity": "gewoon",
+   "price": 58,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "bordeaux",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.46,
+    "volwassen": 0.4,
+    "bejaard": 0.25
+   },
+   "heel": 4
+  },
+  {
+   "id": "loafer_hak_h6",
+   "slot": "shoes",
+   "kind": "leather",
+   "base": 62,
+   "rarity": "gewoon",
+   "price": 62,
+   "profiles": [
+    "chic",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "bordeaux",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.44,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "heel": 6
+  },
+  {
+   "id": "legging_hoog",
+   "slot": "bottom",
+   "kind": "jeans",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "antraciet",
+    "marine",
+    "bordeaux",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.85,
+    "volwassen": 0.5,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "legging_78",
+   "slot": "bottom",
+   "kind": "jeans",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "antraciet",
+    "marine",
+    "olijf",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "bikeshort",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "antraciet",
+    "marine",
+    "bordeaux",
+    "olijf",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "sportbh_racerback",
+   "slot": "top",
+   "kind": "tee",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "grijs",
+    "marine",
+    "bordeaux",
+    "mint",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.5,
+    "bejaard": 0.02
+   },
+   "logo": "dollart"
+  },
+  {
+   "id": "crop_longsleeve",
+   "slot": "top",
+   "kind": "longsleeve",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "roze",
+    "wit",
+    "zwart",
+    "lavendel",
+    "creme",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.4,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "crop_cami",
+   "slot": "top",
+   "kind": "tee",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "straat",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "roze",
+    "creme",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.4,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "halter_bloem",
+   "slot": "top",
+   "kind": "tee",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "straat",
+    "feest",
+    "strand"
+   ],
+   "colors": [
+    "roze",
+    "lavendel",
+    "geel",
+    "koraal",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.75,
+    "volwassen": 0.4,
+    "bejaard": 0.03
+   },
+   "fabric": "print_bloem"
+  },
+  {
+   "id": "technisch_shirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "oranje",
+    "wit",
+    "zwart",
+    "blauw",
+    "mint",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.5,
+    "bejaard": 0.1
+   },
+   "fabric": "stof_rib"
+  },
+  {
+   "id": "singlet",
+   "slot": "top",
+   "kind": "tee",
+   "base": 12,
+   "rarity": "gewoon",
+   "price": 12,
+   "profiles": [
+    "sport",
+    "strand"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "grijs",
+    "marine",
+    "felrood",
+    "turquoise"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.45,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "henley",
+   "slot": "top",
+   "kind": "longsleeve",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "creme",
+    "wit",
+    "grijs",
+    "marine",
+    "olijf",
+    "bordeaux",
+    "zand"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.55,
+    "bejaard": 0.3
+   },
+   "fabric": "stof_rib"
+  },
+  {
+   "id": "breton_shirt",
+   "slot": "top",
+   "kind": "longsleeve",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "marine",
+    "zwart",
+    "rood",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.65,
+    "volwassen": 0.6,
+    "bejaard": 0.4
+   }
+  },
+  {
+   "id": "print_shirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "grijs",
+    "creme",
+    "mint",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "fabric": "print_dier"
+  },
+  {
+   "id": "oversized_sweater",
+   "slot": "top",
+   "kind": "sweater",
+   "base": 34,
+   "rarity": "gewoon",
+   "price": 34,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "grijs",
+    "creme",
+    "zand",
+    "olijf",
+    "marine",
+    "bordeaux",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.85,
+    "volwassen": 0.45,
+    "bejaard": 0.15
+   },
+   "fabric": "stof_gebreid"
+  },
+  {
+   "id": "oversized_hoodie",
+   "slot": "top",
+   "kind": "hoodie",
+   "base": 38,
+   "rarity": "gewoon",
+   "price": 38,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "grijs",
+    "zwart",
+    "creme",
+    "olijf",
+    "bordeaux",
+    "marine",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.9,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "logo": "grunnlab"
+  },
+  {
+   "id": "linnen_overhemd",
+   "slot": "top",
+   "kind": "rolled",
+   "base": 34,
+   "rarity": "gewoon",
+   "price": 34,
+   "profiles": [
+    "straat",
+    "strand",
+    "chic"
+   ],
+   "colors": [
+    "wit",
+    "creme",
+    "zand",
+    "lichtblauw",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.65,
+    "bejaard": 0.8
+   },
+   "fabric": "stof_linnen"
+  },
+  {
+   "id": "halter_minijurk",
+   "slot": "top",
+   "kind": "dress",
+   "base": 36,
+   "rarity": "gewoon",
+   "price": 36,
+   "profiles": [
+    "feest",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "felrood",
+    "koraal",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.45,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "zomerjurkje_bloem",
+   "slot": "top",
+   "kind": "dress",
+   "base": 38,
+   "rarity": "gewoon",
+   "price": 38,
+   "profiles": [
+    "straat",
+    "strand",
+    "chic"
+   ],
+   "colors": [
+    "roze",
+    "creme",
+    "lichtblauw",
+    "geel",
+    "mint",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.6,
+    "bejaard": 0.35
+   },
+   "fabric": "print_bloem"
+  },
+  {
+   "id": "rokje_plooi",
+   "slot": "bottom",
+   "kind": "skirt",
+   "base": 24,
+   "rarity": "gewoon",
+   "price": 24,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "creme",
+    "bordeaux",
+    "olijf",
+    "terracotta"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.85,
+    "volwassen": 0.35,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "rokje_ruches",
+   "slot": "bottom",
+   "kind": "skirt",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "straat",
+    "feest"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "roze",
+    "lavendel",
+    "koraal"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.35,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "rokje_plooi_lang",
+   "slot": "bottom",
+   "kind": "skirt",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "chic",
+    "straat"
+   ],
+   "colors": [
+    "marine",
+    "creme",
+    "olijf",
+    "grijs",
+    "bordeaux"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.2,
+    "volwassen": 0.6,
+    "bejaard": 0.8
+   }
+  },
+  {
+   "id": "tennisrokje",
+   "slot": "bottom",
+   "kind": "skirt",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "marine",
+    "zwart",
+    "roze",
+    "lichtblauw"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "baggy_jeans",
+   "slot": "bottom",
+   "kind": "jeans",
+   "base": 38,
+   "rarity": "gewoon",
+   "price": 38,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "jeans",
+    "lichtjeans",
+    "nachtblauw",
+    "zwart",
+    "antraciet",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.9,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   },
+   "fabric": "stof_denim"
+  },
+  {
+   "id": "baggy_jeans_gescheurd",
+   "slot": "bottom",
+   "kind": "jeans",
+   "base": 40,
+   "rarity": "gewoon",
+   "price": 40,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "jeans",
+    "lichtjeans",
+    "nachtblauw",
+    "zwart"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.85,
+    "volwassen": 0.3,
+    "bejaard": 0.02
+   },
+   "fabric": "stof_denim"
+  },
+  {
+   "id": "cargo_wijd",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 36,
+   "rarity": "gewoon",
+   "price": 36,
+   "profiles": [
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "olijf",
+    "kaki",
+    "zand",
+    "zwart",
+    "grijs",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.85,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "wijde_broek",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 34,
+   "rarity": "gewoon",
+   "price": 34,
+   "profiles": [
+    "straat",
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "creme",
+    "marine",
+    "grijs",
+    "zand",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.6,
+    "bejaard": 0.4
+   }
+  },
+  {
+   "id": "linnen_broek",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 34,
+   "rarity": "gewoon",
+   "price": 34,
+   "profiles": [
+    "straat",
+    "strand",
+    "chic"
+   ],
+   "colors": [
+    "creme",
+    "wit",
+    "zand",
+    "olijf",
+    "lichtblauw"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.65,
+    "bejaard": 0.6
+   },
+   "fabric": "stof_linnen"
+  },
+  {
+   "id": "cargo_kort",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "olijf",
+    "kaki",
+    "zand",
+    "zwart",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.5,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "sweatshort",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "oranje",
+    "grijs",
+    "zwart",
+    "marine",
+    "wit",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "trench",
+   "slot": "outer",
+   "kind": "coat",
+   "base": 70,
+   "rarity": "gewoon",
+   "price": 70,
+   "profiles": [
+    "straat",
+    "chic"
+   ],
+   "colors": [
+    "zand",
+    "camel",
+    "creme",
+    "olijf",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.7,
+    "bejaard": 0.5
+   }
+  },
+  {
+   "id": "olijf_jasje",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 44,
+   "rarity": "gewoon",
+   "price": 44,
+   "profiles": [
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "olijf",
+    "kaki",
+    "zand",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.5,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "gewatteerde_jas",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 54,
+   "rarity": "gewoon",
+   "price": 54,
+   "profiles": [
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "zwart",
+    "olijf",
+    "marine",
+    "zand",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.5,
+    "bejaard": 0.3
+   },
+   "fabric": "stof_quilt"
+  },
+  {
+   "id": "teddy_jas",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 56,
+   "rarity": "gewoon",
+   "price": 56,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "creme",
+    "zand",
+    "grijs",
+    "camel",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   },
+   "fabric": "stof_teddy"
+  },
+  {
+   "id": "leren_jack",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 90,
+   "rarity": "bijzonder",
+   "price": 135,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "cognac",
+    "donkerbruin"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.6,
+    "bejaard": 0.2
+   },
+   "fabric": "stof_leer"
+  },
+  {
+   "id": "denim_jasje",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 48,
+   "rarity": "gewoon",
+   "price": 48,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "jeans",
+    "lichtjeans",
+    "nachtblauw",
+    "zwart",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.75,
+    "volwassen": 0.5,
+    "bejaard": 0.15
+   },
+   "fabric": "stof_denim"
+  },
+  {
+   "id": "gebreid_vest_kort",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 40,
+   "rarity": "gewoon",
+   "price": 40,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "creme",
+    "roze",
+    "lavendel",
+    "mint",
+    "zand",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.4,
+    "bejaard": 0.1
+   },
+   "fabric": "stof_gebreid"
+  },
+  {
+   "id": "cardigan",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 38,
+   "rarity": "gewoon",
+   "price": 38,
+   "profiles": [
+    "straat",
+    "chic"
+   ],
+   "colors": [
+    "grijs",
+    "creme",
+    "marine",
+    "bordeaux",
+    "olijf",
+    "zand"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.6,
+    "bejaard": 0.7
+   },
+   "fabric": "stof_gebreid"
+  },
+  {
+   "id": "trackjacket",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 58,
+   "rarity": "gewoon",
+   "price": 58,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "bordeaux",
+    "olijf",
+    "groen"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.5,
+    "bejaard": 0.2
+   },
+   "logo": "hunebed"
+  },
+  {
+   "id": "trackjacket_dun",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 54,
+   "rarity": "gewoon",
+   "price": 54,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "bordeaux",
+    "olijf",
+    "rood"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.75,
+    "volwassen": 0.5,
+    "bejaard": 0.2
+   },
+   "logo": "wadloop"
+  },
+  {
+   "id": "lichte_ritsjas",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 46,
+   "rarity": "gewoon",
+   "price": 46,
+   "profiles": [
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "marine",
+    "zand",
+    "lichtgrijs",
+    "olijf",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.4,
+    "volwassen": 0.6,
+    "bejaard": 0.7
+   }
+  },
+  {
+   "id": "vest_gebreid",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 40,
+   "rarity": "gewoon",
+   "price": 40,
+   "profiles": [
+    "chic",
+    "buiten"
+   ],
+   "colors": [
+    "marine",
+    "grijs",
+    "bordeaux",
+    "olijf",
+    "creme",
+    "camel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.1,
+    "volwassen": 0.55,
+    "bejaard": 0.95
+   },
+   "fabric": "stof_gebreid"
+  },
+  {
+   "id": "vest_marine",
+   "slot": "outer",
+   "kind": "jacket",
+   "base": 42,
+   "rarity": "gewoon",
+   "price": 42,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.05,
+    "volwassen": 0.45,
+    "bejaard": 0.9
+   },
+   "fabric": "stof_gebreid"
+  },
+  {
+   "id": "pullover_v",
+   "slot": "top",
+   "kind": "sweater",
+   "base": 34,
+   "rarity": "gewoon",
+   "price": 34,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "grijs",
+    "marine",
+    "bordeaux",
+    "creme",
+    "olijf",
+    "camel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.1,
+    "volwassen": 0.55,
+    "bejaard": 0.9
+   },
+   "fabric": "stof_gebreid"
+  },
+  {
+   "id": "blouse_bloem",
+   "slot": "top",
+   "kind": "tee",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "chic",
+    "strand"
+   ],
+   "colors": [
+    "roze",
+    "creme",
+    "lichtblauw",
+    "geel",
+    "mint",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.3,
+    "volwassen": 0.55,
+    "bejaard": 0.9
+   },
+   "fabric": "print_bloem"
+  },
+  {
+   "id": "blouse_dier",
+   "slot": "top",
+   "kind": "tee",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "creme",
+    "zand",
+    "lichtgrijs",
+    "roze"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.2,
+    "volwassen": 0.45,
+    "bejaard": 0.6
+   },
+   "fabric": "print_dier"
+  },
+  {
+   "id": "lichte_broek",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 42,
+   "rarity": "gewoon",
+   "price": 42,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "creme",
+    "zand",
+    "lichtgrijs",
+    "wit",
+    "lichtblauw"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.1,
+    "volwassen": 0.55,
+    "bejaard": 0.95
+   }
+  },
+  {
+   "id": "bucket_hat",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "straat",
+    "strand"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "zand",
+    "olijf",
+    "lavendel",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.3,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "haarband",
+   "slot": "hat",
+   "kind": "band",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "roze",
+    "lavendel",
+    "mint",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.75,
+    "volwassen": 0.4,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "haarclip",
+   "slot": "hat",
+   "kind": "band",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "goud",
+    "creme",
+    "roze",
+    "lila"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.4,
+    "bejaard": 0.2
+   }
+  },
+  {
+   "id": "bandana",
+   "slot": "hat",
+   "kind": "band",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "rood",
+    "marine",
+    "zwart",
+    "wit",
+    "olijf"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.55,
+    "volwassen": 0.3,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "sjaaltje",
+   "slot": "neck",
+   "kind": "scarf",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "straat",
+    "chic"
+   ],
+   "colors": [
+    "roze",
+    "creme",
+    "zand",
+    "marine",
+    "lavendel",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.5,
+    "bejaard": 0.5
+   }
+  },
+  {
+   "id": "baret",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "chic"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "bordeaux",
+    "creme",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.1,
+    "volwassen": 0.45,
+    "bejaard": 0.8
+   }
+  },
+  {
+   "id": "platte_pet_zomer",
+   "slot": "hat",
+   "kind": "flatcap",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "chic",
+    "buiten"
+   ],
+   "colors": [
+    "grijs",
+    "creme",
+    "kaki",
+    "marine",
+    "zand"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.15,
+    "volwassen": 0.5,
+    "bejaard": 0.95
+   }
+  },
+  {
+   "id": "sportpet",
+   "slot": "hat",
+   "kind": "cap",
+   "base": 16,
+   "rarity": "gewoon",
+   "price": 16,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "marine",
+    "felrood",
+    "oranje",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.5,
+    "bejaard": 0.2
+   },
+   "logo": "pekela"
+  },
+  {
+   "id": "hoofdband",
+   "slot": "hat",
+   "kind": "band",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "oranje",
+    "roze",
+    "mint"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.35,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "sportbril",
+   "slot": "glasses",
+   "kind": "shades",
+   "base": 28,
+   "rarity": "gewoon",
+   "price": 28,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.45,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "tote",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 14,
+   "rarity": "gewoon",
+   "price": 14,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "creme",
+    "zwart",
+    "olijf",
+    "marine",
+    "roze",
+    "zand"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.85,
+    "volwassen": 0.6,
+    "bejaard": 0.4
+   }
+  },
+  {
+   "id": "rugzak_student",
+   "slot": "back",
+   "kind": "backpack",
+   "base": 32,
+   "rarity": "gewoon",
+   "price": 32,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "olijf",
+    "grijs",
+    "bordeaux",
+    "mosterd"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.9,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "heupgordel",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 16,
+   "rarity": "gewoon",
+   "price": 16,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "olijf",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.35,
+    "bejaard": 0.1
+   }
+  },
+  {
+   "id": "yogamat",
+   "slot": "back",
+   "kind": "shoulder",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "lavendel",
+    "mint",
+    "zwart",
+    "roze",
+    "petrol"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "sportsokken",
+   "slot": "legs",
+   "kind": "kitsocks",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "grijs",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.6,
+    "bejaard": 0.4
+   }
+  },
+  {
+   "id": "bidon",
+   "slot": "prop",
+   "kind": "prop",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "sport",
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "prop": "bidon"
+  },
+  {
+   "id": "herbruikfles",
+   "slot": "prop",
+   "kind": "prop",
+   "base": 10,
+   "rarity": "gewoon",
+   "price": 10,
+   "profiles": [
+    "sport",
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.85,
+    "volwassen": 0.6,
+    "bejaard": 0.2
+   },
+   "prop": "herbruikfles"
+  },
+  {
+   "id": "koffiebeker",
+   "slot": "prop",
+   "kind": "prop",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "sport",
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.7,
+    "bejaard": 0.3
+   },
+   "prop": "beker"
+  },
+  {
+   "id": "blikje",
+   "slot": "prop",
+   "kind": "prop",
+   "base": 8,
+   "rarity": "gewoon",
+   "price": 8,
+   "profiles": [
+    "sport",
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "prop": "blikje"
+  },
+  {
+   "id": "wandelstok",
+   "slot": "prop",
+   "kind": "prop",
+   "base": 18,
+   "rarity": "gewoon",
+   "price": 18,
+   "profiles": [
+    "sport",
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "donkerbruin"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.02,
+    "volwassen": 0.08,
+    "bejaard": 0.7
+   },
+   "prop": "stok"
+  },
+  {
+   "id": "rollator",
+   "slot": "prop",
+   "kind": "prop",
+   "base": 60,
+   "rarity": "gewoon",
+   "price": 60,
+   "profiles": [
+    "sport",
+    "straat",
+    "buiten"
+   ],
+   "colors": [
+    "grijs"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.02,
+    "volwassen": 0.02,
+    "bejaard": 0.4
+   },
+   "prop": "rollator"
+  },
+  {
+   "id": "crop_top_sport",
+   "slot": "top",
+   "kind": "tee",
+   "base": 16,
+   "rarity": "gewoon",
+   "price": 16,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "wit",
+    "grijs",
+    "roze",
+    "mint",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.4,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "compressieshirt",
+   "slot": "top",
+   "kind": "longsleeve",
+   "base": 30,
+   "rarity": "gewoon",
+   "price": 30,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "antraciet",
+    "marine",
+    "wit"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.5,
+    "volwassen": 0.45,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "hardloopshort",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 20,
+   "rarity": "gewoon",
+   "price": 20,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine",
+    "oranje",
+    "mint",
+    "grijs"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.5,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "wielershort",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 36,
+   "rarity": "gewoon",
+   "price": 36,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "marine"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.3,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   }
+  },
+  {
+   "id": "sportlegging",
+   "slot": "bottom",
+   "kind": "jeans",
+   "base": 26,
+   "rarity": "gewoon",
+   "price": 26,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "antraciet",
+    "marine",
+    "bordeaux",
+    "olijf",
+    "lavendel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.8,
+    "volwassen": 0.5,
+    "bejaard": 0.05
+   },
+   "logo": "dollart"
+  },
+  {
+   "id": "voetbalshort_vrij",
+   "slot": "bottom",
+   "kind": "shorts",
+   "base": 16,
+   "rarity": "gewoon",
+   "price": 16,
+   "profiles": [
+    "sport"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "groen",
+    "blauw",
+    "rood",
+    "oranje"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.6,
+    "volwassen": 0.4,
+    "bejaard": 0.02
+   }
+  },
+  {
+   "id": "trainingsbroek_dun",
+   "slot": "bottom",
+   "kind": "trousers",
+   "base": 28,
+   "rarity": "gewoon",
+   "price": 28,
+   "profiles": [
+    "sport",
+    "straat"
+   ],
+   "colors": [
+    "zwart",
+    "grijs",
+    "marine",
+    "olijf",
+    "bordeaux"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.7,
+    "volwassen": 0.5,
+    "bejaard": 0.3
+   },
+   "logo": "pekela"
+  },
+  {
+   "id": "hoodie_merk",
+   "slot": "top",
+   "kind": "hoodie",
+   "base": 42,
+   "rarity": "gewoon",
+   "price": 42,
+   "profiles": [
+    "straat",
+    "sport"
+   ],
+   "colors": [
+    "zwart",
+    "grijs",
+    "bordeaux",
+    "marine",
+    "olijf",
+    "creme"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.9,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "logo": "boerkool"
+  },
+  {
+   "id": "slogan_shirt",
+   "slot": "top",
+   "kind": "tee",
+   "base": 22,
+   "rarity": "gewoon",
+   "price": 22,
+   "profiles": [
+    "straat"
+   ],
+   "colors": [
+    "wit",
+    "zwart",
+    "grijs",
+    "creme",
+    "mint",
+    "geel"
+   ],
+   "npc": false,
+   "sport": false,
+   "advice": {
+    "student": 0.9,
+    "volwassen": 0.4,
+    "bejaard": 0.05
+   },
+   "logo": "fietsbel"
+  }
+ ],
+ "pieceOrder": [
+  "aanvoerdersband.blauw",
+  "aanvoerdersband.felrood",
+  "aanvoerdersband.geel",
+  "aanvoerdersband.groen",
+  "aanvoerdersband.oranje",
+  "aanvoerdersband.wit",
+  "ambulancejas.geel",
+  "ambulancejas.marine",
+  "armband.mosterd",
+  "armband.turquoise",
+  "armband.zwart",
+  "badpak.felrood",
+  "badpak.geel",
+  "badpak.knalroze",
+  "badpak.marine",
+  "badpak.turquoise",
+  "badpak.wit",
+  "badpak.zwart",
+  "baggy_jeans_gescheurd.jeans",
+  "baggy_jeans_gescheurd.lichtjeans",
+  "baggy_jeans_gescheurd.nachtblauw",
+  "baggy_jeans_gescheurd.zwart",
+  "baggy_jeans.antraciet",
+  "baggy_jeans.jeans",
+  "baggy_jeans.lichtjeans",
+  "baggy_jeans.nachtblauw",
+  "baggy_jeans.wit",
+  "baggy_jeans.zwart",
+  "ballerinas.creme",
+  "ballerinas.goud",
+  "ballerinas.roze",
+  "ballerinas.wit",
+  "ballerinas.zwart",
+  "bandana.marine",
+  "bandana.olijf",
+  "bandana.rood",
+  "bandana.wit",
+  "bandana.zwart",
+  "bandeau_top.creme",
+  "bandeau_top.lavendel",
+  "bandeau_top.roze",
+  "bandeau_top.wit",
+  "bandeau_top.zwart",
+  "bandshirt.antraciet",
+  "bandshirt.bordeaux",
+  "bandshirt.marine",
+  "bandshirt.zwart",
+  "baret.bordeaux",
+  "baret.creme",
+  "baret.grijs",
+  "baret.marine",
+  "baret.zwart",
+  "bermuda.creme",
+  "bermuda.kaki",
+  "bermuda.olijf",
+  "bermuda.turquoise",
+  "bh_katoen.creme",
+  "bh_katoen.lavendel",
+  "bh_katoen.roze",
+  "bh_katoen.wit",
+  "bh_katoen.zwart",
+  "bidon.wit",
+  "bikeshort.antraciet",
+  "bikeshort.bordeaux",
+  "bikeshort.lavendel",
+  "bikeshort.marine",
+  "bikeshort.olijf",
+  "bikeshort.zwart",
+  "bikinibroekje_hoog.geel",
+  "bikinibroekje_hoog.knalroze",
+  "bikinibroekje_hoog.koraal",
+  "bikinibroekje_hoog.lavendel",
+  "bikinibroekje_hoog.turquoise",
+  "bikinibroekje_hoog.wit",
+  "bikinibroekje_hoog.zwart",
+  "bikinibroekje.geel",
+  "bikinibroekje.knalroze",
+  "bikinibroekje.koraal",
+  "bikinibroekje.lavendel",
+  "bikinibroekje.turquoise",
+  "bikinibroekje.wit",
+  "bikinibroekje.zwart",
+  "bikinitop_bandeau.geel",
+  "bikinitop_bandeau.knalroze",
+  "bikinitop_bandeau.koraal",
+  "bikinitop_bandeau.lavendel",
+  "bikinitop_bandeau.turquoise",
+  "bikinitop_bandeau.wit",
+  "bikinitop_bandeau.zwart",
+  "bikinitop_sport.koraal",
+  "bikinitop_sport.marine",
+  "bikinitop_sport.turquoise",
+  "bikinitop_sport.wit",
+  "bikinitop_sport.zwart",
+  "bikinitop_triangel.geel",
+  "bikinitop_triangel.knalroze",
+  "bikinitop_triangel.koraal",
+  "bikinitop_triangel.lavendel",
+  "bikinitop_triangel.turquoise",
+  "bikinitop_triangel.wit",
+  "bikinitop_triangel.zwart",
+  "blikje.wit",
+  "blokhaksandaal_h4.cognac",
+  "blokhaksandaal_h4.creme",
+  "blokhaksandaal_h4.roze",
+  "blokhaksandaal_h4.wit",
+  "blokhaksandaal_h4.zwart",
+  "blokhaksandaal_h6.cognac",
+  "blokhaksandaal_h6.creme",
+  "blokhaksandaal_h6.roze",
+  "blokhaksandaal_h6.wit",
+  "blokhaksandaal_h6.zwart",
+  "blokhaksandaal_h9.cognac",
+  "blokhaksandaal_h9.creme",
+  "blokhaksandaal_h9.roze",
+  "blokhaksandaal_h9.wit",
+  "blokhaksandaal_h9.zwart",
+  "blouse_bloem.creme",
+  "blouse_bloem.geel",
+  "blouse_bloem.lavendel",
+  "blouse_bloem.lichtblauw",
+  "blouse_bloem.mint",
+  "blouse_bloem.roze",
+  "blouse_dier.creme",
+  "blouse_dier.lichtgrijs",
+  "blouse_dier.roze",
+  "blouse_dier.zand",
+  "blouse.geel",
+  "blouse.knalroze",
+  "blouse.oranje",
+  "blouse.turquoise",
+  "boodschappentas.creme",
+  "boodschappentas.mosterd",
+  "boodschappentas.olijf",
+  "bootschoenen.cognac",
+  "bootschoenen.donkerbruin",
+  "bootschoenen.marine",
+  "bouwhelm.geel",
+  "bouwhelm.oranje",
+  "bouwhelm.wit",
+  "boxershort.felrood",
+  "boxershort.grijs",
+  "boxershort.lichtblauw",
+  "boxershort.marine",
+  "boxershort.wit",
+  "boxershort.zwart",
+  "brandweerbroek.marine",
+  "brandweerbroek.zwart",
+  "brandweerhelm.felrood",
+  "brandweerhelm.geel",
+  "brandweerhelm.wit",
+  "brandweerjas.felrood",
+  "brandweerjas.zwart",
+  "breton_shirt.marine",
+  "breton_shirt.olijf",
+  "breton_shirt.rood",
+  "breton_shirt.zwart",
+  "bucket_hat.lavendel",
+  "bucket_hat.mint",
+  "bucket_hat.olijf",
+  "bucket_hat.wit",
+  "bucket_hat.zand",
+  "bucket_hat.zwart",
+  "cameratas.marine",
+  "cameratas.zwart",
+  "canvas_sneakers.felrood",
+  "canvas_sneakers.geel",
+  "canvas_sneakers.marine",
+  "canvas_sneakers.olijf",
+  "canvas_sneakers.wit",
+  "canvas_sneakers.zwart",
+  "cardigan.bordeaux",
+  "cardigan.creme",
+  "cardigan.grijs",
+  "cardigan.marine",
+  "cardigan.olijf",
+  "cardigan.zand",
+  "cargo_kort.kaki",
+  "cargo_kort.marine",
+  "cargo_kort.olijf",
+  "cargo_kort.zand",
+  "cargo_kort.zwart",
+  "cargo_wijd.grijs",
+  "cargo_wijd.kaki",
+  "cargo_wijd.marine",
+  "cargo_wijd.olijf",
+  "cargo_wijd.zand",
+  "cargo_wijd.zwart",
+  "chelsea_h0.cognac",
+  "chelsea_h0.donkerbruin",
+  "chelsea_h0.zwart",
+  "chelsea_h2.cognac",
+  "chelsea_h2.donkerbruin",
+  "chelsea_h2.zwart",
+  "chelsea_h4.cognac",
+  "chelsea_h4.donkerbruin",
+  "chelsea_h4.zwart",
+  "chino.grijs",
+  "chino.kaki",
+  "chino.marine",
+  "chino.olijf",
+  "chino.zand",
+  "clubshirt.blauw",
+  "clubshirt.groen",
+  "clubshirt.oranje",
+  "clubshirt.rood",
+  "clubshirt.wit",
+  "clubvlag.groenwit",
+  "colbert.bordeaux",
+  "colbert.grijs",
+  "colbert.marine",
+  "colbert.zand",
+  "colbert.zwart",
+  "comfortschoenen.creme",
+  "comfortschoenen.grijs",
+  "comfortschoenen.schoenzwart",
+  "comfortschoenen.wit",
+  "compressieshirt.antraciet",
+  "compressieshirt.marine",
+  "compressieshirt.wit",
+  "compressieshirt.zwart",
+  "crop_cami.creme",
+  "crop_cami.lavendel",
+  "crop_cami.roze",
+  "crop_cami.wit",
+  "crop_cami.zwart",
+  "crop_longsleeve.creme",
+  "crop_longsleeve.lavendel",
+  "crop_longsleeve.olijf",
+  "crop_longsleeve.roze",
+  "crop_longsleeve.wit",
+  "crop_longsleeve.zwart",
+  "crop_top_sport.grijs",
+  "crop_top_sport.mint",
+  "crop_top_sport.oranje",
+  "crop_top_sport.roze",
+  "crop_top_sport.wit",
+  "crop_top_sport.zwart",
+  "dad_sneakers.creme",
+  "dad_sneakers.grijs",
+  "dad_sneakers.marine",
+  "dad_sneakers.wit",
+  "denim_jasje.jeans",
+  "denim_jasje.lichtjeans",
+  "denim_jasje.nachtblauw",
+  "denim_jasje.wit",
+  "denim_jasje.zwart",
+  "dienstbroek.marine",
+  "dienstbroek.zwart",
+  "dienstoverhemd.lichtblauw",
+  "dienstoverhemd.wit",
+  "dienstpet.marine",
+  "dienstpet.zwart",
+  "dienstvest.marine",
+  "dienstvest.zwart",
+  "enkellaars_blok_h4.cognac",
+  "enkellaars_blok_h4.creme",
+  "enkellaars_blok_h4.donkerbruin",
+  "enkellaars_blok_h4.zwart",
+  "enkellaars_blok_h6.cognac",
+  "enkellaars_blok_h6.creme",
+  "enkellaars_blok_h6.donkerbruin",
+  "enkellaars_blok_h6.zwart",
+  "enkellaars_blok_h9.cognac",
+  "enkellaars_blok_h9.creme",
+  "enkellaars_blok_h9.donkerbruin",
+  "enkellaars_blok_h9.zwart",
+  "espadrilles.creme",
+  "espadrilles.felrood",
+  "espadrilles.marine",
+  "espadrilles.wit",
+  "espadrilles.zand",
+  "espadrilles.zwart",
+  "feestoren.grijs",
+  "feestoren.roze",
+  "feestoren.wit",
+  "fietshandschoen.blauw",
+  "fietshandschoen.rood",
+  "fietshandschoen.zwart",
+  "fietshelm.geel",
+  "fietshelm.rood",
+  "fietshelm.wit",
+  "fietshelm.zwart",
+  "gebreid_vest_kort.creme",
+  "gebreid_vest_kort.lavendel",
+  "gebreid_vest_kort.mint",
+  "gebreid_vest_kort.olijf",
+  "gebreid_vest_kort.roze",
+  "gebreid_vest_kort.zand",
+  "gewatteerde_jas.lavendel",
+  "gewatteerde_jas.marine",
+  "gewatteerde_jas.olijf",
+  "gewatteerde_jas.zand",
+  "gewatteerde_jas.zwart",
+  "gladiatorsandaal.cognac",
+  "gladiatorsandaal.creme",
+  "gladiatorsandaal.donkerbruin",
+  "gladiatorsandaal.goud",
+  "gladiatorsandaal.zwart",
+  "gympen.cognac",
+  "gympen.donkerbruin",
+  "gympen.ecru",
+  "gympen.espresso",
+  "gympen.schoenzwart",
+  "gympen.wit",
+  "haarband.geel",
+  "haarband.lavendel",
+  "haarband.mint",
+  "haarband.roze",
+  "haarband.wit",
+  "haarband.zwart",
+  "haarclip.creme",
+  "haarclip.goud",
+  "haarclip.lila",
+  "haarclip.roze",
+  "haarclip.zwart",
+  "halter_bloem.geel",
+  "halter_bloem.koraal",
+  "halter_bloem.lavendel",
+  "halter_bloem.mint",
+  "halter_bloem.roze",
+  "halter_minijurk.felrood",
+  "halter_minijurk.koraal",
+  "halter_minijurk.lavendel",
+  "halter_minijurk.wit",
+  "halter_minijurk.zwart",
+  "handdoek.geel",
+  "handdoek.knalroze",
+  "handdoek.marine",
+  "handdoek.turquoise",
+  "handdoek.wit",
+  "hanger.lichtgrijs",
+  "hanger.mosterd",
+  "hanger.roest",
+  "hardloopschoen.blauw",
+  "hardloopschoen.geel",
+  "hardloopschoen.mint",
+  "hardloopschoen.oranje",
+  "hardloopschoen.schoenzwart",
+  "hardloopshort.grijs",
+  "hardloopshort.marine",
+  "hardloopshort.mint",
+  "hardloopshort.oranje",
+  "hardloopshort.zwart",
+  "henley.bordeaux",
+  "henley.creme",
+  "henley.grijs",
+  "henley.marine",
+  "henley.olijf",
+  "henley.wit",
+  "henley.zand",
+  "herbruikfles.wit",
+  "heupgordel.marine",
+  "heupgordel.olijf",
+  "heupgordel.oranje",
+  "heupgordel.zwart",
+  "hightops.geel",
+  "hightops.marine",
+  "hightops.rood",
+  "hightops.wit",
+  "hightops.zwart",
+  "hipster.creme",
+  "hipster.lavendel",
+  "hipster.marine",
+  "hipster.roze",
+  "hipster.wit",
+  "hipster.zwart",
+  "hivisvest.geel",
+  "hivisvest.oranje",
+  "hoodie_merk.bordeaux",
+  "hoodie_merk.creme",
+  "hoodie_merk.grijs",
+  "hoodie_merk.marine",
+  "hoodie_merk.olijf",
+  "hoodie_merk.zwart",
+  "hoodie.blauw",
+  "hoodie.bordeaux",
+  "hoodie.bos",
+  "hoodie.grijs",
+  "hoodie.zwart",
+  "hoofdband.mint",
+  "hoofdband.oranje",
+  "hoofdband.roze",
+  "hoofdband.wit",
+  "hoofdband.zwart",
+  "horecaschort.marine",
+  "horecaschort.wit",
+  "horecaschort.zwart",
+  "horloge.cognac",
+  "horloge.lichtgrijs",
+  "horloge.zwart",
+  "instappers.cognac",
+  "instappers.donkerbruin",
+  "instappers.schoenzwart",
+  "jack.blauw",
+  "jack.groen",
+  "jack.marine",
+  "jack.olijf",
+  "jack.oranje",
+  "jack.zwart",
+  "jeans.antraciet",
+  "jeans.bruin",
+  "jeans.creme",
+  "jeans.diepzwart",
+  "jeans.jeans",
+  "jeans.nachtblauw",
+  "jeans.saliegroen",
+  "jeans.wit",
+  "jeans.zand",
+  "jeans.zwart",
+  "jelly_sandalen.geel",
+  "jelly_sandalen.lavendel",
+  "jelly_sandalen.lichtblauw",
+  "jelly_sandalen.mint",
+  "jelly_sandalen.perzik",
+  "jelly_sandalen.roze",
+  "jurk.felrood",
+  "jurk.geel",
+  "jurk.mint",
+  "jurk.roze",
+  "jurk.wit",
+  "jurk.zeeblauw",
+  "keepershandschoenen.geel",
+  "keepershandschoenen.knalroze",
+  "keepershandschoenen.mint",
+  "keepershandschoenen.oranje",
+  "keepershandschoenen.wit",
+  "keepersshirt.felrood",
+  "keepersshirt.geel",
+  "keepersshirt.groen",
+  "keepersshirt.knalroze",
+  "keepersshirt.lichtblauw",
+  "keepersshirt.mosterd",
+  "keepersshirt.oranje",
+  "keepersshirt.turquoise",
+  "keepersshirt.zwart",
+  "ketting.lichtgrijs",
+  "ketting.mosterd",
+  "klompjes.cognac",
+  "klompjes.geel",
+  "klompjes.knalroze",
+  "klompjes.turquoise",
+  "klompjes.wit",
+  "koffiebeker.wit",
+  "koksjas.wit",
+  "korte_broek.blauw",
+  "korte_broek.bos",
+  "korte_broek.kaki",
+  "korte_broek.marine",
+  "korte_broek.zand",
+  "korte_jas.groen",
+  "korte_jas.mosterd",
+  "korte_jas.rood",
+  "korte_jas.roze",
+  "korte_jas.zeeblauw",
+  "korte_jas.zwart",
+  "kralen.geel",
+  "kralen.knalroze",
+  "kralen.oranje",
+  "kralen.turquoise",
+  "krans.geel",
+  "krans.oranje",
+  "krans.roze",
+  "krans.wit",
+  "kroontje.mosterd",
+  "laarzen.cognac",
+  "laarzen.donkerbruin",
+  "laarzen.ecru",
+  "laarzen.espresso",
+  "laarzen.schoenzwart",
+  "laarzen.wit",
+  "lange_jas.bordeaux",
+  "lange_jas.grijs",
+  "lange_jas.kaki",
+  "lange_jas.marine",
+  "lange_jas.zwart",
+  "lange_mouw.bos",
+  "lange_mouw.grijs",
+  "lange_mouw.marine",
+  "lange_mouw.wit",
+  "lange_mouw.zwart",
+  "leesbril.zwart",
+  "legging_78.antraciet",
+  "legging_78.marine",
+  "legging_78.mint",
+  "legging_78.olijf",
+  "legging_78.zwart",
+  "legging_hoog.antraciet",
+  "legging_hoog.bordeaux",
+  "legging_hoog.marine",
+  "legging_hoog.olijf",
+  "legging_hoog.zwart",
+  "leren_jack.cognac",
+  "leren_jack.donkerbruin",
+  "leren_jack.zwart",
+  "lichte_broek.creme",
+  "lichte_broek.lichtblauw",
+  "lichte_broek.lichtgrijs",
+  "lichte_broek.wit",
+  "lichte_broek.zand",
+  "lichte_ritsjas.creme",
+  "lichte_ritsjas.lichtgrijs",
+  "lichte_ritsjas.marine",
+  "lichte_ritsjas.olijf",
+  "lichte_ritsjas.zand",
+  "linnen_broek.creme",
+  "linnen_broek.lichtblauw",
+  "linnen_broek.olijf",
+  "linnen_broek.wit",
+  "linnen_broek.zand",
+  "linnen_overhemd.creme",
+  "linnen_overhemd.lichtblauw",
+  "linnen_overhemd.olijf",
+  "linnen_overhemd.wit",
+  "linnen_overhemd.zand",
+  "loafer_hak_h2.bordeaux",
+  "loafer_hak_h2.cognac",
+  "loafer_hak_h2.creme",
+  "loafer_hak_h2.zwart",
+  "loafer_hak_h4.bordeaux",
+  "loafer_hak_h4.cognac",
+  "loafer_hak_h4.creme",
+  "loafer_hak_h4.zwart",
+  "loafer_hak_h6.bordeaux",
+  "loafer_hak_h6.cognac",
+  "loafer_hak_h6.creme",
+  "loafer_hak_h6.zwart",
+  "loafers.cognac",
+  "loafers.creme",
+  "loafers.donkerbruin",
+  "loafers.grijs",
+  "loafers.marine",
+  "loafers.schoenzwart",
+  "loafers.wit",
+  "mary_janes.bordeaux",
+  "mary_janes.marine",
+  "mary_janes.wit",
+  "mary_janes.zwart",
+  "mesh_veterschoenen.grijs",
+  "mesh_veterschoenen.lavendel",
+  "mesh_veterschoenen.mint",
+  "mesh_veterschoenen.oranje",
+  "mesh_veterschoenen.zwart",
+  "mules.cognac",
+  "mules.creme",
+  "mules.goud",
+  "mules.wit",
+  "mules.zwart",
+  "mutsje.grijs",
+  "mutsje.mint",
+  "mutsje.mosterd",
+  "mutsje.rood",
+  "mutsje.roze",
+  "mutsje.zwart",
+  "naaldhaksandaal_h12.creme",
+  "naaldhaksandaal_h12.felrood",
+  "naaldhaksandaal_h12.goud",
+  "naaldhaksandaal_h12.zilver",
+  "naaldhaksandaal_h12.zwart",
+  "naaldhaksandaal_h9.creme",
+  "naaldhaksandaal_h9.felrood",
+  "naaldhaksandaal_h9.goud",
+  "naaldhaksandaal_h9.zilver",
+  "naaldhaksandaal_h9.zwart",
+  "nekdoek.blauw",
+  "nekdoek.rood",
+  "nekdoek.wit",
+  "nekdoek.zwart",
+  "nette_schoenen.cognac",
+  "nette_schoenen.donkerbruin",
+  "nette_schoenen.schoenzwart",
+  "noppen_basis.donkerbruin",
+  "noppen_basis.schoenzwart",
+  "noppen_basis.zwart",
+  "noppen_pro.geel",
+  "noppen_pro.knalroze",
+  "noppen_pro.mint",
+  "noppen_pro.oranje",
+  "noppen_pro.wit",
+  "noppen_pro.zwart",
+  "noppen_semi.blauw",
+  "noppen_semi.mint",
+  "noppen_semi.oranje",
+  "noppen_semi.wit",
+  "noppen_semi.zwart",
+  "noppen_top.geel",
+  "noppen_top.knalroze",
+  "noppen_top.mint",
+  "noppen_top.oranje",
+  "noppen_top.zeeblauw",
+  "olijf_jasje.kaki",
+  "olijf_jasje.marine",
+  "olijf_jasje.olijf",
+  "olijf_jasje.zand",
+  "operatorpet.marine",
+  "operatorpet.zwart",
+  "opwarmhesje.felrood",
+  "opwarmhesje.geel",
+  "opwarmhesje.knalroze",
+  "opwarmhesje.lichtblauw",
+  "opwarmhesje.mint",
+  "opwarmhesje.oranje",
+  "opwarmhesje.wit",
+  "overall.blauw",
+  "overall.marine",
+  "overall.olijf",
+  "overhemd.creme",
+  "overhemd.lichtblauw",
+  "overhemd.roze",
+  "overhemd.wit",
+  "oversized_hoodie.bordeaux",
+  "oversized_hoodie.creme",
+  "oversized_hoodie.grijs",
+  "oversized_hoodie.marine",
+  "oversized_hoodie.mint",
+  "oversized_hoodie.olijf",
+  "oversized_hoodie.zwart",
+  "oversized_sweater.bordeaux",
+  "oversized_sweater.creme",
+  "oversized_sweater.grijs",
+  "oversized_sweater.lavendel",
+  "oversized_sweater.marine",
+  "oversized_sweater.olijf",
+  "oversized_sweater.zand",
+  "pantalon.grijs",
+  "pantalon.marine",
+  "pantalon.zwart",
+  "pantoffels.bordeaux",
+  "pantoffels.creme",
+  "pantoffels.grijs",
+  "pantoffels.marine",
+  "parels.wit",
+  "pet.groen",
+  "pet.marine",
+  "pet.rood",
+  "pet.wit",
+  "pet.zand",
+  "pet.zwart",
+  "plateau_h12.creme",
+  "plateau_h12.lavendel",
+  "plateau_h12.roze",
+  "plateau_h12.zwart",
+  "plateau_h6.creme",
+  "plateau_h6.lavendel",
+  "plateau_h6.roze",
+  "plateau_h6.zwart",
+  "plateau_h9.creme",
+  "plateau_h9.lavendel",
+  "plateau_h9.roze",
+  "plateau_h9.zwart",
+  "plateau_sneakers.lavendel",
+  "plateau_sneakers.roze",
+  "plateau_sneakers.wit",
+  "plateau_sneakers.zwart",
+  "platpet.bruin",
+  "platpet.kaki",
+  "platpet.lichtgrijs",
+  "platpet.marine",
+  "platte_pet_zomer.creme",
+  "platte_pet_zomer.grijs",
+  "platte_pet_zomer.kaki",
+  "platte_pet_zomer.marine",
+  "platte_pet_zomer.zand",
+  "polo.bos",
+  "polo.lichtblauw",
+  "polo.marine",
+  "polo.rood",
+  "polo.wit",
+  "polsbandje.blauw",
+  "polsbandje.geel",
+  "polsbandje.groen",
+  "polsbandje.rood",
+  "polsbandje.wit",
+  "print_shirt.creme",
+  "print_shirt.geel",
+  "print_shirt.grijs",
+  "print_shirt.mint",
+  "print_shirt.wit",
+  "print_shirt.zwart",
+  "pullover_v.bordeaux",
+  "pullover_v.camel",
+  "pullover_v.creme",
+  "pullover_v.grijs",
+  "pullover_v.marine",
+  "pullover_v.olijf",
+  "pumps_h12.bordeaux",
+  "pumps_h12.cognac",
+  "pumps_h12.creme",
+  "pumps_h12.felrood",
+  "pumps_h12.marine",
+  "pumps_h12.roze",
+  "pumps_h12.schoenzwart",
+  "pumps_h12.wit",
+  "pumps_h2.bordeaux",
+  "pumps_h2.cognac",
+  "pumps_h2.creme",
+  "pumps_h2.felrood",
+  "pumps_h2.marine",
+  "pumps_h2.roze",
+  "pumps_h2.schoenzwart",
+  "pumps_h2.wit",
+  "pumps_h4.bordeaux",
+  "pumps_h4.cognac",
+  "pumps_h4.creme",
+  "pumps_h4.felrood",
+  "pumps_h4.marine",
+  "pumps_h4.roze",
+  "pumps_h4.schoenzwart",
+  "pumps_h4.wit",
+  "pumps_h6.bordeaux",
+  "pumps_h6.cognac",
+  "pumps_h6.creme",
+  "pumps_h6.felrood",
+  "pumps_h6.marine",
+  "pumps_h6.roze",
+  "pumps_h6.schoenzwart",
+  "pumps_h6.wit",
+  "pumps_h9.bordeaux",
+  "pumps_h9.cognac",
+  "pumps_h9.creme",
+  "pumps_h9.felrood",
+  "pumps_h9.marine",
+  "pumps_h9.roze",
+  "pumps_h9.schoenzwart",
+  "pumps_h9.wit",
+  "regenjas.antraciet",
+  "regenjas.bos",
+  "regenjas.marine",
+  "regenjas.mosterd",
+  "regenjas.rood",
+  "retro_sneakers.creme",
+  "retro_sneakers.groen",
+  "retro_sneakers.marine",
+  "retro_sneakers.oranje",
+  "retro_sneakers.wit",
+  "ribbelsandaal.creme",
+  "ribbelsandaal.lavendel",
+  "ribbelsandaal.mint",
+  "ribbelsandaal.wit",
+  "ribbelsandaal.zand",
+  "ribbelsandaal.zwart",
+  "rok.felrood",
+  "rok.jeans",
+  "rok.mint",
+  "rok.zand",
+  "rok.zwart",
+  "rokje_plooi_lang.bordeaux",
+  "rokje_plooi_lang.creme",
+  "rokje_plooi_lang.grijs",
+  "rokje_plooi_lang.marine",
+  "rokje_plooi_lang.olijf",
+  "rokje_plooi.bordeaux",
+  "rokje_plooi.creme",
+  "rokje_plooi.marine",
+  "rokje_plooi.olijf",
+  "rokje_plooi.terracotta",
+  "rokje_plooi.zwart",
+  "rokje_ruches.koraal",
+  "rokje_ruches.lavendel",
+  "rokje_ruches.roze",
+  "rokje_ruches.wit",
+  "rokje_ruches.zwart",
+  "rollator.grijs",
+  "rugzak_student.bordeaux",
+  "rugzak_student.grijs",
+  "rugzak_student.marine",
+  "rugzak_student.mosterd",
+  "rugzak_student.olijf",
+  "rugzak_student.zwart",
+  "rugzak.bordeaux",
+  "rugzak.bos",
+  "rugzak.bruin",
+  "rugzak.marine",
+  "rugzak.mosterd",
+  "rugzak.zwart",
+  "scheenbeschermers.lichtgrijs",
+  "scheenbeschermers.mint",
+  "scheenbeschermers.oranje",
+  "scheenbeschermers.wit",
+  "scheenbeschermers.zwart",
+  "schipperjas.geel",
+  "schipperjas.mosterd",
+  "schort.bruin",
+  "schort.creme",
+  "schort.wit",
+  "schoudertas.bordeaux",
+  "schoudertas.cognac",
+  "schoudertas.creme",
+  "schoudertas.marine",
+  "schoudertas.zwart",
+  "sik.natuur",
+  "singlet.felrood",
+  "singlet.grijs",
+  "singlet.marine",
+  "singlet.turquoise",
+  "singlet.wit",
+  "singlet.zwart",
+  "sjaal.blauw",
+  "sjaal.bos",
+  "sjaal.grijs",
+  "sjaal.mosterd",
+  "sjaal.roest",
+  "sjaal.rood",
+  "sjaaltje.creme",
+  "sjaaltje.lavendel",
+  "sjaaltje.marine",
+  "sjaaltje.mint",
+  "sjaaltje.roze",
+  "sjaaltje.zand",
+  "sleehak_h4.cognac",
+  "sleehak_h4.creme",
+  "sleehak_h4.roze",
+  "sleehak_h4.zwart",
+  "sleehak_h6.cognac",
+  "sleehak_h6.creme",
+  "sleehak_h6.roze",
+  "sleehak_h6.zwart",
+  "sleehak_h9.cognac",
+  "sleehak_h9.creme",
+  "sleehak_h9.roze",
+  "sleehak_h9.zwart",
+  "slides.groen",
+  "slides.knalroze",
+  "slides.lavendel",
+  "slides.marine",
+  "slides.wit",
+  "slides.zwart",
+  "slingback_h2.bordeaux",
+  "slingback_h2.cognac",
+  "slingback_h2.creme",
+  "slingback_h2.felrood",
+  "slingback_h2.marine",
+  "slingback_h2.roze",
+  "slingback_h2.schoenzwart",
+  "slingback_h2.wit",
+  "slingback_h4.bordeaux",
+  "slingback_h4.cognac",
+  "slingback_h4.creme",
+  "slingback_h4.felrood",
+  "slingback_h4.marine",
+  "slingback_h4.roze",
+  "slingback_h4.schoenzwart",
+  "slingback_h4.wit",
+  "slingback_h6.bordeaux",
+  "slingback_h6.cognac",
+  "slingback_h6.creme",
+  "slingback_h6.felrood",
+  "slingback_h6.marine",
+  "slingback_h6.roze",
+  "slingback_h6.schoenzwart",
+  "slingback_h6.wit",
+  "slingback_h9.bordeaux",
+  "slingback_h9.cognac",
+  "slingback_h9.creme",
+  "slingback_h9.felrood",
+  "slingback_h9.marine",
+  "slingback_h9.roze",
+  "slingback_h9.schoenzwart",
+  "slingback_h9.wit",
+  "slip.grijs",
+  "slip.lichtblauw",
+  "slip.marine",
+  "slip.wit",
+  "slip.zwart",
+  "slipons.creme",
+  "slipons.marine",
+  "slipons.wit",
+  "slipons.zwart",
+  "slogan_shirt.creme",
+  "slogan_shirt.geel",
+  "slogan_shirt.grijs",
+  "slogan_shirt.mint",
+  "slogan_shirt.wit",
+  "slogan_shirt.zwart",
+  "sluier.wit",
+  "snor.natuur",
+  "sportbh_racerback.bordeaux",
+  "sportbh_racerback.grijs",
+  "sportbh_racerback.lavendel",
+  "sportbh_racerback.marine",
+  "sportbh_racerback.mint",
+  "sportbh_racerback.wit",
+  "sportbh_racerback.zwart",
+  "sportbril.marine",
+  "sportbril.oranje",
+  "sportbril.zwart",
+  "sportlegging.antraciet",
+  "sportlegging.bordeaux",
+  "sportlegging.lavendel",
+  "sportlegging.marine",
+  "sportlegging.olijf",
+  "sportlegging.zwart",
+  "sportpet.felrood",
+  "sportpet.marine",
+  "sportpet.mint",
+  "sportpet.oranje",
+  "sportpet.wit",
+  "sportpet.zwart",
+  "sportsandaal.grijs",
+  "sportsandaal.marine",
+  "sportsandaal.mint",
+  "sportsandaal.olijf",
+  "sportsandaal.zwart",
+  "sportsokken.grijs",
+  "sportsokken.marine",
+  "sportsokken.wit",
+  "sportsokken.zwart",
+  "sporttas.blauw",
+  "sporttas.groen",
+  "sporttas.zwart",
+  "stadjerspet.bordeaux",
+  "stadjerspet.bos",
+  "stadjerspet.groen",
+  "stadjerspet.inktzwart",
+  "stadjerspet.marine",
+  "stadjerspet.oranje",
+  "stadjerspet.roest",
+  "stadjerspet.wit",
+  "stadssjaal.groenwit",
+  "stoppels.natuur",
+  "strandsjaal.geel",
+  "strandsjaal.knalroze",
+  "strandsjaal.mint",
+  "strandsjaal.turquoise",
+  "supportershirt.groenwit",
+  "supportersmuts.groenwit",
+  "sweatshort.grijs",
+  "sweatshort.marine",
+  "sweatshort.olijf",
+  "sweatshort.oranje",
+  "sweatshort.wit",
+  "sweatshort.zwart",
+  "technisch_shirt.blauw",
+  "technisch_shirt.geel",
+  "technisch_shirt.mint",
+  "technisch_shirt.oranje",
+  "technisch_shirt.wit",
+  "technisch_shirt.zwart",
+  "teddy_jas.camel",
+  "teddy_jas.creme",
+  "teddy_jas.grijs",
+  "teddy_jas.roze",
+  "teddy_jas.zand",
+  "teenslippers.geel",
+  "teenslippers.knalroze",
+  "teenslippers.koraal",
+  "teenslippers.marine",
+  "teenslippers.turquoise",
+  "teenslippers.wit",
+  "teenslippers.zwart",
+  "tennisrokje.lichtblauw",
+  "tennisrokje.marine",
+  "tennisrokje.roze",
+  "tennisrokje.wit",
+  "tennisrokje.zwart",
+  "tennisschoenen.creme",
+  "tennisschoenen.lichtgrijs",
+  "tennisschoenen.wit",
+  "tote.creme",
+  "tote.marine",
+  "tote.olijf",
+  "tote.roze",
+  "tote.zand",
+  "tote.zwart",
+  "trackjacket_dun.bordeaux",
+  "trackjacket_dun.marine",
+  "trackjacket_dun.olijf",
+  "trackjacket_dun.rood",
+  "trackjacket_dun.zwart",
+  "trackjacket.bordeaux",
+  "trackjacket.groen",
+  "trackjacket.marine",
+  "trackjacket.olijf",
+  "trackjacket.zwart",
+  "trainingsbroek_dun.bordeaux",
+  "trainingsbroek_dun.grijs",
+  "trainingsbroek_dun.marine",
+  "trainingsbroek_dun.olijf",
+  "trainingsbroek_dun.zwart",
+  "trainingsbroek.antraciet",
+  "trainingsbroek.blauw",
+  "trainingsbroek.bordeaux",
+  "trainingsbroek.felrood",
+  "trainingsbroek.geel",
+  "trainingsbroek.grijs",
+  "trainingsbroek.groen",
+  "trainingsbroek.knalroze",
+  "trainingsbroek.lichtblauw",
+  "trainingsbroek.marine",
+  "trainingsbroek.mint",
+  "trainingsbroek.mosterd",
+  "trainingsbroek.oranje",
+  "trainingsbroek.paars",
+  "trainingsbroek.rood",
+  "trainingsbroek.turquoise",
+  "trainingsbroek.wit",
+  "trainingsbroek.zeeblauw",
+  "trainingsbroek.zwart",
+  "trainingsjack.antraciet",
+  "trainingsjack.blauw",
+  "trainingsjack.bordeaux",
+  "trainingsjack.felrood",
+  "trainingsjack.geel",
+  "trainingsjack.grijs",
+  "trainingsjack.groen",
+  "trainingsjack.knalroze",
+  "trainingsjack.lichtblauw",
+  "trainingsjack.marine",
+  "trainingsjack.mint",
+  "trainingsjack.mosterd",
+  "trainingsjack.oranje",
+  "trainingsjack.paars",
+  "trainingsjack.rood",
+  "trainingsjack.turquoise",
+  "trainingsjack.wit",
+  "trainingsjack.zeeblauw",
+  "trainingsjack.zwart",
+  "trench.camel",
+  "trench.creme",
+  "trench.marine",
+  "trench.olijf",
+  "trench.zand",
+  "trui.bordeaux",
+  "trui.grijs",
+  "trui.marine",
+  "trui.mosterd",
+  "trui.olijf",
+  "tshirt.blauw",
+  "tshirt.geel",
+  "tshirt.grijs",
+  "tshirt.groen",
+  "tshirt.oranje",
+  "tshirt.rood",
+  "tshirt.roze",
+  "tshirt.wit",
+  "tshirt.zwart",
+  "tuinhandschoen.geel",
+  "tuinhandschoen.groen",
+  "tuinhandschoen.roze",
+  "uniformjas.marine",
+  "uniformjas.zwart",
+  "veiligheidsjas.geel",
+  "veiligheidsjas.oranje",
+  "veiligheidsschoen.donkerbruin",
+  "veiligheidsschoen.mosterd",
+  "veiligheidsschoen.schoenzwart",
+  "vest_gebreid.bordeaux",
+  "vest_gebreid.camel",
+  "vest_gebreid.creme",
+  "vest_gebreid.grijs",
+  "vest_gebreid.marine",
+  "vest_gebreid.olijf",
+  "vest_marine.marine",
+  "visserstrui.marine",
+  "visserstrui.wit",
+  "visserstrui.zeeblauw",
+  "voetbalbroekje.antraciet",
+  "voetbalbroekje.blauw",
+  "voetbalbroekje.bordeaux",
+  "voetbalbroekje.felrood",
+  "voetbalbroekje.geel",
+  "voetbalbroekje.grijs",
+  "voetbalbroekje.groen",
+  "voetbalbroekje.knalroze",
+  "voetbalbroekje.lichtblauw",
+  "voetbalbroekje.marine",
+  "voetbalbroekje.mint",
+  "voetbalbroekje.mosterd",
+  "voetbalbroekje.oranje",
+  "voetbalbroekje.paars",
+  "voetbalbroekje.rood",
+  "voetbalbroekje.turquoise",
+  "voetbalbroekje.wit",
+  "voetbalbroekje.zeeblauw",
+  "voetbalbroekje.zwart",
+  "voetbalshirt_effen.antraciet",
+  "voetbalshirt_effen.blauw",
+  "voetbalshirt_effen.bordeaux",
+  "voetbalshirt_effen.felrood",
+  "voetbalshirt_effen.geel",
+  "voetbalshirt_effen.grijs",
+  "voetbalshirt_effen.groen",
+  "voetbalshirt_effen.knalroze",
+  "voetbalshirt_effen.lichtblauw",
+  "voetbalshirt_effen.marine",
+  "voetbalshirt_effen.mint",
+  "voetbalshirt_effen.mosterd",
+  "voetbalshirt_effen.oranje",
+  "voetbalshirt_effen.paars",
+  "voetbalshirt_effen.rood",
+  "voetbalshirt_effen.turquoise",
+  "voetbalshirt_effen.wit",
+  "voetbalshirt_effen.zeeblauw",
+  "voetbalshirt_effen.zwart",
+  "voetbalshirt_helften.antraciet",
+  "voetbalshirt_helften.blauw",
+  "voetbalshirt_helften.bordeaux",
+  "voetbalshirt_helften.felrood",
+  "voetbalshirt_helften.geel",
+  "voetbalshirt_helften.grijs",
+  "voetbalshirt_helften.groen",
+  "voetbalshirt_helften.knalroze",
+  "voetbalshirt_helften.lichtblauw",
+  "voetbalshirt_helften.marine",
+  "voetbalshirt_helften.mint",
+  "voetbalshirt_helften.mosterd",
+  "voetbalshirt_helften.oranje",
+  "voetbalshirt_helften.paars",
+  "voetbalshirt_helften.rood",
+  "voetbalshirt_helften.turquoise",
+  "voetbalshirt_helften.wit",
+  "voetbalshirt_helften.zeeblauw",
+  "voetbalshirt_helften.zwart",
+  "voetbalshirt_hoepels.antraciet",
+  "voetbalshirt_hoepels.blauw",
+  "voetbalshirt_hoepels.bordeaux",
+  "voetbalshirt_hoepels.felrood",
+  "voetbalshirt_hoepels.geel",
+  "voetbalshirt_hoepels.grijs",
+  "voetbalshirt_hoepels.groen",
+  "voetbalshirt_hoepels.knalroze",
+  "voetbalshirt_hoepels.lichtblauw",
+  "voetbalshirt_hoepels.marine",
+  "voetbalshirt_hoepels.mint",
+  "voetbalshirt_hoepels.mosterd",
+  "voetbalshirt_hoepels.oranje",
+  "voetbalshirt_hoepels.paars",
+  "voetbalshirt_hoepels.rood",
+  "voetbalshirt_hoepels.turquoise",
+  "voetbalshirt_hoepels.wit",
+  "voetbalshirt_hoepels.zeeblauw",
+  "voetbalshirt_hoepels.zwart",
+  "voetbalshirt_kruis.antraciet",
+  "voetbalshirt_kruis.blauw",
+  "voetbalshirt_kruis.bordeaux",
+  "voetbalshirt_kruis.felrood",
+  "voetbalshirt_kruis.geel",
+  "voetbalshirt_kruis.grijs",
+  "voetbalshirt_kruis.groen",
+  "voetbalshirt_kruis.knalroze",
+  "voetbalshirt_kruis.lichtblauw",
+  "voetbalshirt_kruis.marine",
+  "voetbalshirt_kruis.mint",
+  "voetbalshirt_kruis.mosterd",
+  "voetbalshirt_kruis.oranje",
+  "voetbalshirt_kruis.paars",
+  "voetbalshirt_kruis.rood",
+  "voetbalshirt_kruis.turquoise",
+  "voetbalshirt_kruis.wit",
+  "voetbalshirt_kruis.zeeblauw",
+  "voetbalshirt_kruis.zwart",
+  "voetbalshirt_lang_effen.antraciet",
+  "voetbalshirt_lang_effen.blauw",
+  "voetbalshirt_lang_effen.bordeaux",
+  "voetbalshirt_lang_effen.felrood",
+  "voetbalshirt_lang_effen.geel",
+  "voetbalshirt_lang_effen.grijs",
+  "voetbalshirt_lang_effen.groen",
+  "voetbalshirt_lang_effen.knalroze",
+  "voetbalshirt_lang_effen.lichtblauw",
+  "voetbalshirt_lang_effen.marine",
+  "voetbalshirt_lang_effen.mint",
+  "voetbalshirt_lang_effen.mosterd",
+  "voetbalshirt_lang_effen.oranje",
+  "voetbalshirt_lang_effen.paars",
+  "voetbalshirt_lang_effen.rood",
+  "voetbalshirt_lang_effen.turquoise",
+  "voetbalshirt_lang_effen.wit",
+  "voetbalshirt_lang_effen.zeeblauw",
+  "voetbalshirt_lang_effen.zwart",
+  "voetbalshirt_lang_helften.antraciet",
+  "voetbalshirt_lang_helften.blauw",
+  "voetbalshirt_lang_helften.bordeaux",
+  "voetbalshirt_lang_helften.felrood",
+  "voetbalshirt_lang_helften.geel",
+  "voetbalshirt_lang_helften.grijs",
+  "voetbalshirt_lang_helften.groen",
+  "voetbalshirt_lang_helften.knalroze",
+  "voetbalshirt_lang_helften.lichtblauw",
+  "voetbalshirt_lang_helften.marine",
+  "voetbalshirt_lang_helften.mint",
+  "voetbalshirt_lang_helften.mosterd",
+  "voetbalshirt_lang_helften.oranje",
+  "voetbalshirt_lang_helften.paars",
+  "voetbalshirt_lang_helften.rood",
+  "voetbalshirt_lang_helften.turquoise",
+  "voetbalshirt_lang_helften.wit",
+  "voetbalshirt_lang_helften.zeeblauw",
+  "voetbalshirt_lang_helften.zwart",
+  "voetbalshirt_lang_hoepels.antraciet",
+  "voetbalshirt_lang_hoepels.blauw",
+  "voetbalshirt_lang_hoepels.bordeaux",
+  "voetbalshirt_lang_hoepels.felrood",
+  "voetbalshirt_lang_hoepels.geel",
+  "voetbalshirt_lang_hoepels.grijs",
+  "voetbalshirt_lang_hoepels.groen",
+  "voetbalshirt_lang_hoepels.knalroze",
+  "voetbalshirt_lang_hoepels.lichtblauw",
+  "voetbalshirt_lang_hoepels.marine",
+  "voetbalshirt_lang_hoepels.mint",
+  "voetbalshirt_lang_hoepels.mosterd",
+  "voetbalshirt_lang_hoepels.oranje",
+  "voetbalshirt_lang_hoepels.paars",
+  "voetbalshirt_lang_hoepels.rood",
+  "voetbalshirt_lang_hoepels.turquoise",
+  "voetbalshirt_lang_hoepels.wit",
+  "voetbalshirt_lang_hoepels.zeeblauw",
+  "voetbalshirt_lang_hoepels.zwart",
+  "voetbalshirt_lang_kruis.antraciet",
+  "voetbalshirt_lang_kruis.blauw",
+  "voetbalshirt_lang_kruis.bordeaux",
+  "voetbalshirt_lang_kruis.felrood",
+  "voetbalshirt_lang_kruis.geel",
+  "voetbalshirt_lang_kruis.grijs",
+  "voetbalshirt_lang_kruis.groen",
+  "voetbalshirt_lang_kruis.knalroze",
+  "voetbalshirt_lang_kruis.lichtblauw",
+  "voetbalshirt_lang_kruis.marine",
+  "voetbalshirt_lang_kruis.mint",
+  "voetbalshirt_lang_kruis.mosterd",
+  "voetbalshirt_lang_kruis.oranje",
+  "voetbalshirt_lang_kruis.paars",
+  "voetbalshirt_lang_kruis.rood",
+  "voetbalshirt_lang_kruis.turquoise",
+  "voetbalshirt_lang_kruis.wit",
+  "voetbalshirt_lang_kruis.zeeblauw",
+  "voetbalshirt_lang_kruis.zwart",
+  "voetbalshirt_lang_smal.antraciet",
+  "voetbalshirt_lang_smal.blauw",
+  "voetbalshirt_lang_smal.bordeaux",
+  "voetbalshirt_lang_smal.felrood",
+  "voetbalshirt_lang_smal.geel",
+  "voetbalshirt_lang_smal.grijs",
+  "voetbalshirt_lang_smal.groen",
+  "voetbalshirt_lang_smal.knalroze",
+  "voetbalshirt_lang_smal.lichtblauw",
+  "voetbalshirt_lang_smal.marine",
+  "voetbalshirt_lang_smal.mint",
+  "voetbalshirt_lang_smal.mosterd",
+  "voetbalshirt_lang_smal.oranje",
+  "voetbalshirt_lang_smal.paars",
+  "voetbalshirt_lang_smal.rood",
+  "voetbalshirt_lang_smal.turquoise",
+  "voetbalshirt_lang_smal.wit",
+  "voetbalshirt_lang_smal.zeeblauw",
+  "voetbalshirt_lang_smal.zwart",
+  "voetbalshirt_lang_streep.antraciet",
+  "voetbalshirt_lang_streep.blauw",
+  "voetbalshirt_lang_streep.bordeaux",
+  "voetbalshirt_lang_streep.felrood",
+  "voetbalshirt_lang_streep.geel",
+  "voetbalshirt_lang_streep.grijs",
+  "voetbalshirt_lang_streep.groen",
+  "voetbalshirt_lang_streep.knalroze",
+  "voetbalshirt_lang_streep.lichtblauw",
+  "voetbalshirt_lang_streep.marine",
+  "voetbalshirt_lang_streep.mint",
+  "voetbalshirt_lang_streep.mosterd",
+  "voetbalshirt_lang_streep.oranje",
+  "voetbalshirt_lang_streep.paars",
+  "voetbalshirt_lang_streep.rood",
+  "voetbalshirt_lang_streep.turquoise",
+  "voetbalshirt_lang_streep.wit",
+  "voetbalshirt_lang_streep.zeeblauw",
+  "voetbalshirt_lang_streep.zwart",
+  "voetbalshirt_smal.antraciet",
+  "voetbalshirt_smal.blauw",
+  "voetbalshirt_smal.bordeaux",
+  "voetbalshirt_smal.felrood",
+  "voetbalshirt_smal.geel",
+  "voetbalshirt_smal.grijs",
+  "voetbalshirt_smal.groen",
+  "voetbalshirt_smal.knalroze",
+  "voetbalshirt_smal.lichtblauw",
+  "voetbalshirt_smal.marine",
+  "voetbalshirt_smal.mint",
+  "voetbalshirt_smal.mosterd",
+  "voetbalshirt_smal.oranje",
+  "voetbalshirt_smal.paars",
+  "voetbalshirt_smal.rood",
+  "voetbalshirt_smal.turquoise",
+  "voetbalshirt_smal.wit",
+  "voetbalshirt_smal.zeeblauw",
+  "voetbalshirt_smal.zwart",
+  "voetbalshirt_streep.antraciet",
+  "voetbalshirt_streep.blauw",
+  "voetbalshirt_streep.bordeaux",
+  "voetbalshirt_streep.felrood",
+  "voetbalshirt_streep.geel",
+  "voetbalshirt_streep.grijs",
+  "voetbalshirt_streep.groen",
+  "voetbalshirt_streep.knalroze",
+  "voetbalshirt_streep.lichtblauw",
+  "voetbalshirt_streep.marine",
+  "voetbalshirt_streep.mint",
+  "voetbalshirt_streep.mosterd",
+  "voetbalshirt_streep.oranje",
+  "voetbalshirt_streep.paars",
+  "voetbalshirt_streep.rood",
+  "voetbalshirt_streep.turquoise",
+  "voetbalshirt_streep.wit",
+  "voetbalshirt_streep.zeeblauw",
+  "voetbalshirt_streep.zwart",
+  "voetbalshort_vrij.blauw",
+  "voetbalshort_vrij.groen",
+  "voetbalshort_vrij.oranje",
+  "voetbalshort_vrij.rood",
+  "voetbalshort_vrij.wit",
+  "voetbalshort_vrij.zwart",
+  "voetbalsokken.antraciet",
+  "voetbalsokken.blauw",
+  "voetbalsokken.bordeaux",
+  "voetbalsokken.felrood",
+  "voetbalsokken.geel",
+  "voetbalsokken.grijs",
+  "voetbalsokken.groen",
+  "voetbalsokken.knalroze",
+  "voetbalsokken.lichtblauw",
+  "voetbalsokken.marine",
+  "voetbalsokken.mint",
+  "voetbalsokken.mosterd",
+  "voetbalsokken.oranje",
+  "voetbalsokken.paars",
+  "voetbalsokken.rood",
+  "voetbalsokken.turquoise",
+  "voetbalsokken.wit",
+  "voetbalsokken.zeeblauw",
+  "voetbalsokken.zwart",
+  "volbaard.natuur",
+  "wandelschoen.donkerbruin",
+  "wandelschoen.grijs",
+  "wandelschoen.kaki",
+  "wandelschoen.olijf",
+  "wandelstok.donkerbruin",
+  "werkbroek.bruin",
+  "werkbroek.grijs",
+  "werkbroek.marine",
+  "werkbroek.olijf",
+  "werkhandschoen.grijs",
+  "werkhandschoen.mosterd",
+  "werkhandschoen.oranje",
+  "werkjack.grijs",
+  "werkjack.kaki",
+  "werkjack.olijf",
+  "werkjack.oranje",
+  "western_h2.cognac",
+  "western_h2.creme",
+  "western_h2.donkerbruin",
+  "western_h2.zwart",
+  "western_h4.cognac",
+  "western_h4.creme",
+  "western_h4.donkerbruin",
+  "western_h4.zwart",
+  "wielerbroek.marine",
+  "wielerbroek.zwart",
+  "wielershirt.blauw",
+  "wielershirt.geel",
+  "wielershirt.rood",
+  "wielershirt.wit",
+  "wielershirt.zwart",
+  "wielershort.marine",
+  "wielershort.zwart",
+  "wijde_broek.creme",
+  "wijde_broek.grijs",
+  "wijde_broek.marine",
+  "wijde_broek.olijf",
+  "wijde_broek.zand",
+  "wijde_broek.zwart",
+  "witte_instappers.creme",
+  "witte_instappers.wit",
+  "yogamat.lavendel",
+  "yogamat.mint",
+  "yogamat.petrol",
+  "yogamat.roze",
+  "yogamat.zwart",
+  "zomerhemd.creme",
+  "zomerhemd.lichtblauw",
+  "zomerhemd.mosterd",
+  "zomerhemd.olijf",
+  "zomerhemd.zand",
+  "zomerjas.creme",
+  "zomerjas.lichtblauw",
+  "zomerjas.mint",
+  "zomerjas.zand",
+  "zomerjurkje_bloem.creme",
+  "zomerjurkje_bloem.geel",
+  "zomerjurkje_bloem.lavendel",
+  "zomerjurkje_bloem.lichtblauw",
+  "zomerjurkje_bloem.mint",
+  "zomerjurkje_bloem.roze",
+  "zonnebril.zwart",
+  "zonnehoed.creme",
+  "zonnehoed.geel",
+  "zonnehoed.zand",
+  "zuidwester.geel",
+  "zuidwester.mosterd",
+  "zwembril.marine",
+  "zwembril.turquoise",
+  "zwembril.zwart",
+  "zwembroek_board.felrood",
+  "zwembroek_board.groen",
+  "zwembroek_board.marine",
+  "zwembroek_board.oranje",
+  "zwembroek_board.turquoise",
+  "zwembroek_board.zwart",
+  "zwembroek_boxer.blauw",
+  "zwembroek_boxer.felrood",
+  "zwembroek_boxer.geel",
+  "zwembroek_boxer.marine",
+  "zwembroek_boxer.mint",
+  "zwembroek_boxer.oranje",
+  "zwembroek_boxer.turquoise",
+  "zwembroek_boxer.zwart"
+ ],
+ "sets": [
+  {
+   "id": "tammo:stadjer",
+   "pieces": [
+    "stadjerspet.roest",
+    "jack.blauw",
+    "jeans.nachtblauw",
+    "gympen.ecru"
+   ],
+   "char": "tammo",
+   "key": "stadjer",
+   "price": 40
+  },
+  {
+   "id": "tammo:groenwit",
+   "pieces": [
+    "stadjerspet.groen",
+    "jack.groen",
+    "jeans.wit",
+    "gympen.wit"
+   ],
+   "char": "tammo",
+   "key": "groenwit",
+   "price": 120
+  },
+  {
+   "id": "tammo:boer",
+   "pieces": [
+    "stadjerspet.bos",
+    "jack.olijf",
+    "jeans.bruin",
+    "gympen.donkerbruin"
+   ],
+   "char": "tammo",
+   "key": "boer",
+   "price": 80
+  },
+  {
+   "id": "tammo:keuning",
+   "pieces": [
+    "stadjerspet.oranje",
+    "jack.oranje",
+    "jeans.nachtblauw",
+    "gympen.ecru"
+   ],
+   "char": "tammo",
+   "key": "keuning",
+   "price": 90
+  },
+  {
+   "id": "tammo:corps",
+   "pieces": [
+    "stadjerspet.bordeaux",
+    "jack.marine",
+    "jeans.zand",
+    "gympen.donkerbruin"
+   ],
+   "char": "tammo",
+   "key": "corps",
+   "price": 160
+  },
+  {
+   "id": "tammo:incognito",
+   "pieces": [
+    "stadjerspet.inktzwart",
+    "jack.zwart",
+    "jeans.diepzwart",
+    "gympen.schoenzwart"
+   ],
+   "char": "tammo",
+   "key": "incognito",
+   "price": 150,
+   "stealth": 2
+  },
+  {
+   "id": "anita:classic",
+   "pieces": [
+    "korte_jas.rood",
+    "jeans.antraciet",
+    "laarzen.espresso"
+   ],
+   "char": "anita",
+   "key": "classic",
+   "price": 40
+  },
+  {
+   "id": "anita:groenwit",
+   "pieces": [
+    "korte_jas.groen",
+    "jeans.wit",
+    "laarzen.wit"
+   ],
+   "char": "anita",
+   "key": "groenwit",
+   "price": 120
+  },
+  {
+   "id": "anita:noorderzon",
+   "pieces": [
+    "korte_jas.mosterd",
+    "jeans.jeans",
+    "laarzen.cognac"
+   ],
+   "char": "anita",
+   "key": "noorderzon",
+   "price": 90
+  },
+  {
+   "id": "anita:pastel",
+   "pieces": [
+    "korte_jas.roze",
+    "jeans.creme",
+    "laarzen.ecru"
+   ],
+   "char": "anita",
+   "key": "pastel",
+   "price": 100
+  },
+  {
+   "id": "anita:wadloper",
+   "pieces": [
+    "korte_jas.zeeblauw",
+    "jeans.saliegroen",
+    "laarzen.espresso"
+   ],
+   "char": "anita",
+   "key": "wadloper",
+   "price": 80
+  },
+  {
+   "id": "anita:incognito",
+   "pieces": [
+    "korte_jas.zwart",
+    "jeans.diepzwart",
+    "laarzen.schoenzwart"
+   ],
+   "char": "anita",
+   "key": "incognito",
+   "price": 150,
+   "stealth": 2
+  }
+ ],
+ "looks": [
+  {
+   "id": "strandmiddag",
+   "pieces": [
+    "blouse.turquoise",
+    "korte_broek.kaki",
+    "zonnebril.zwart",
+    "gympen.wit"
+   ]
+  },
+  {
+   "id": "festivalgast",
+   "pieces": [
+    "tshirt.geel",
+    "korte_broek.blauw",
+    "krans.roze",
+    "polsbandje.rood",
+    "gympen.ecru"
+   ]
+  },
+  {
+   "id": "regenmiddag",
+   "pieces": [
+    "regenjas.mosterd",
+    "jeans.jeans",
+    "laarzen.donkerbruin"
+   ]
+  },
+  {
+   "id": "kantoordag",
+   "pieces": [
+    "colbert.marine",
+    "overhemd.wit",
+    "chino.zand",
+    "instappers.cognac",
+    "horloge.cognac"
+   ]
+  },
+  {
+   "id": "sportdag",
+   "pieces": [
+    "clubshirt.groen",
+    "korte_broek.marine",
+    "hardloopschoen.oranje",
+    "fietshandschoen.zwart",
+    "pet.wit"
+   ]
+  },
+  {
+   "id": "werkpak",
+   "pieces": [
+    "werkjack.oranje",
+    "werkbroek.olijf",
+    "veiligheidsschoen.donkerbruin",
+    "werkhandschoen.mosterd"
+   ]
+  },
+  {
+   "id": "zomeravond",
+   "pieces": [
+    "jurk.mint",
+    "strandsjaal.geel",
+    "ketting.mosterd",
+    "instappers.cognac"
+   ]
+  },
+  {
+   "id": "tuindag",
+   "pieces": [
+    "zomerhemd.olijf",
+    "bermuda.kaki",
+    "tuinhandschoen.groen",
+    "laarzen.donkerbruin",
+    "platpet.kaki"
+   ]
+  },
+  {
+   "id": "agent",
+   "pieces": [
+    "dienstoverhemd.lichtblauw",
+    "dienstvest.marine",
+    "dienstbroek.zwart",
+    "dienstpet.marine",
+    "veiligheidsschoen.schoenzwart",
+    "horloge.zwart"
+   ]
+  },
+  {
+   "id": "supporter",
+   "pieces": [
+    "supportershirt.groenwit",
+    "jeans.nachtblauw",
+    "supportersmuts.groenwit",
+    "stadssjaal.groenwit",
+    "clubvlag.groenwit",
+    "gympen.wit"
+   ]
+  },
+  {
+   "id": "brandweer",
+   "pieces": [
+    "brandweerjas.felrood",
+    "tshirt.zwart",
+    "brandweerbroek.zwart",
+    "brandweerhelm.felrood",
+    "veiligheidsschoen.schoenzwart",
+    "werkhandschoen.grijs"
+   ]
+  },
+  {
+   "id": "ambulance",
+   "pieces": [
+    "polo.marine",
+    "ambulancejas.geel",
+    "werkbroek.marine",
+    "veiligheidsschoen.schoenzwart"
+   ]
+  },
+  {
+   "id": "gemeente",
+   "pieces": [
+    "tshirt.grijs",
+    "hivisvest.oranje",
+    "werkbroek.marine",
+    "veiligheidsschoen.schoenzwart",
+    "werkhandschoen.oranje"
+   ]
+  },
+  {
+   "id": "bouwvakker",
+   "pieces": [
+    "tshirt.wit",
+    "hivisvest.geel",
+    "werkbroek.olijf",
+    "veiligheidsschoen.donkerbruin",
+    "bouwhelm.geel",
+    "werkhandschoen.mosterd"
+   ]
+  },
+  {
+   "id": "schipper",
+   "pieces": [
+    "schipperjas.geel",
+    "werkbroek.marine",
+    "laarzen.donkerbruin",
+    "zuidwester.geel"
+   ]
+  },
+  {
+   "id": "loonwerker",
+   "pieces": [
+    "zomerhemd.zand",
+    "overall.blauw",
+    "werkbroek.olijf",
+    "laarzen.donkerbruin",
+    "platpet.kaki",
+    "werkhandschoen.mosterd"
+   ]
+  },
+  {
+   "id": "horeca",
+   "pieces": [
+    "overhemd.wit",
+    "horecaschort.zwart",
+    "pantalon.zwart",
+    "nette_schoenen.schoenzwart"
+   ]
+  },
+  {
+   "id": "toerist",
+   "pieces": [
+    "blouse.turquoise",
+    "bermuda.kaki",
+    "zonnehoed.creme",
+    "zonnebril.zwart",
+    "cameratas.zwart",
+    "wandelschoen.kaki"
+   ]
+  },
+  {
+   "id": "wielrenner",
+   "pieces": [
+    "wielershirt.geel",
+    "wielerbroek.zwart",
+    "fietshelm.wit",
+    "fietshandschoen.zwart",
+    "hardloopschoen.schoenzwart"
+   ]
+  },
+  {
+   "id": "festivalband",
+   "pieces": [
+    "bandshirt.zwart",
+    "korte_broek.marine",
+    "polsbandje.rood",
+    "gympen.ecru",
+    "zonnebril.zwart"
+   ]
+  },
+  {
+   "id": "student",
+   "pieces": [
+    "hoodie.bordeaux",
+    "jeans.jeans",
+    "rugzak.zwart",
+    "gympen.wit"
+   ]
+  },
+  {
+   "id": "zomerdag",
+   "pieces": [
+    "tshirt.geel",
+    "korte_broek.kaki",
+    "zonnebril.zwart",
+    "gympen.wit",
+    "pet.wit"
+   ]
+  },
+  {
+   "id": "stud_legging_bh",
+   "pieces": [
+    "legging_hoog.zwart",
+    "sportbh_racerback.zwart",
+    "slipons.wit",
+    "haarband.zwart"
+   ]
+  },
+  {
+   "id": "stud_crop_short",
+   "pieces": [
+    "crop_longsleeve.roze",
+    "sweatshort.grijs",
+    "canvas_sneakers.wit",
+    "haarclip.goud"
+   ]
+  },
+  {
+   "id": "stud_festival",
+   "pieces": [
+    "crop_cami.zwart",
+    "baggy_jeans.lichtjeans",
+    "slides.zwart",
+    "bucket_hat.zand",
+    "tote.creme"
+   ]
+  },
+  {
+   "id": "stud_picknick",
+   "pieces": [
+    "linnen_overhemd.creme",
+    "linnen_broek.zand",
+    "espadrilles.creme",
+    "tote.zwart"
+   ]
+  },
+  {
+   "id": "stud_roeier",
+   "pieces": [
+    "technisch_shirt.oranje",
+    "sweatshort.zwart",
+    "hardloopschoen.schoenzwart"
+   ]
+  },
+  {
+   "id": "stud_cafe",
+   "pieces": [
+    "trench.zand",
+    "cargo_wijd.olijf",
+    "canvas_sneakers.zwart",
+    "sportpet.zwart"
+   ]
+  },
+  {
+   "id": "stud_academie",
+   "pieces": [
+    "henley.creme",
+    "baggy_jeans.zwart",
+    "retro_sneakers.creme",
+    "rugzak_student.zwart"
+   ]
+  },
+  {
+   "id": "stud_straat",
+   "pieces": [
+    "oversized_sweater.grijs",
+    "baggy_jeans.jeans",
+    "dad_sneakers.wit"
+   ]
+  },
+  {
+   "id": "stud_hoodie",
+   "pieces": [
+    "oversized_hoodie.olijf",
+    "wijde_broek.zwart",
+    "loafers.schoenzwart",
+    "rugzak_student.marine"
+   ]
+  },
+  {
+   "id": "stud_quilt",
+   "pieces": [
+    "henley.wit",
+    "gewatteerde_jas.zwart",
+    "baggy_jeans.lichtjeans",
+    "canvas_sneakers.wit"
+   ]
+  },
+  {
+   "id": "stud_teddy",
+   "pieces": [
+    "tshirt.wit",
+    "teddy_jas.creme",
+    "baggy_jeans.jeans",
+    "retro_sneakers.creme"
+   ]
+  },
+  {
+   "id": "stud_leer",
+   "pieces": [
+    "tshirt.zwart",
+    "leren_jack.zwart",
+    "wijde_broek.zwart",
+    "loafers.schoenzwart"
+   ]
+  },
+  {
+   "id": "stud_linnen",
+   "pieces": [
+    "linnen_overhemd.wit",
+    "linnen_broek.creme",
+    "espadrilles.creme"
+   ]
+  },
+  {
+   "id": "stud_plooi",
+   "pieces": [
+    "oversized_sweater.creme",
+    "rokje_plooi.zwart",
+    "canvas_sneakers.wit",
+    "tote.creme"
+   ]
+  },
+  {
+   "id": "stud_ruches",
+   "pieces": [
+    "crop_cami.wit",
+    "rokje_ruches.roze",
+    "slides.wit"
+   ]
+  },
+  {
+   "id": "stud_halterjurk",
+   "pieces": [
+    "halter_minijurk.zwart",
+    "mules.zwart",
+    "haarclip.goud"
+   ]
+  },
+  {
+   "id": "stud_zomerjurk",
+   "pieces": [
+    "zomerjurkje_bloem.roze",
+    "canvas_sneakers.wit",
+    "sjaaltje.creme"
+   ]
+  },
+  {
+   "id": "stud_cardigan",
+   "pieces": [
+    "tshirt.wit",
+    "cardigan.creme",
+    "legging_hoog.zwart",
+    "slipons.zwart",
+    "tote.creme"
+   ]
+  },
+  {
+   "id": "stud_gebreid",
+   "pieces": [
+    "gebreid_vest_kort.creme",
+    "baggy_jeans_gescheurd.lichtjeans",
+    "teenslippers.zwart",
+    "haarband.roze"
+   ]
+  },
+  {
+   "id": "stud_trackjack",
+   "pieces": [
+    "tshirt.wit",
+    "trackjacket.zwart",
+    "baggy_jeans.zwart",
+    "retro_sneakers.creme"
+   ]
+  },
+  {
+   "id": "stud_trackjack2",
+   "pieces": [
+    "tshirt.wit",
+    "trackjacket_dun.marine",
+    "trainingsbroek_dun.zwart",
+    "canvas_sneakers.wit"
+   ]
+  },
+  {
+   "id": "stud_sportbh",
+   "pieces": [
+    "sportbh_racerback.wit",
+    "bikeshort.zwart",
+    "hardloopschoen.oranje",
+    "bandana.rood"
+   ]
+  },
+  {
+   "id": "stud_tennis",
+   "pieces": [
+    "polo.wit",
+    "tennisrokje.wit",
+    "tennisschoenen.wit",
+    "sportpet.wit"
+   ]
+  },
+  {
+   "id": "stud_boot",
+   "pieces": [
+    "breton_shirt.marine",
+    "cargo_kort.kaki",
+    "bootschoenen.cognac",
+    "zonnebril.zwart"
+   ]
+  },
+  {
+   "id": "stud_slogan",
+   "pieces": [
+    "slogan_shirt.wit",
+    "korte_broek.blauw",
+    "mesh_veterschoenen.grijs",
+    "rugzak_student.zwart"
+   ]
+  },
+  {
+   "id": "stud_denim",
+   "pieces": [
+    "tshirt.wit",
+    "denim_jasje.jeans",
+    "baggy_jeans.lichtjeans",
+    "canvas_sneakers.wit"
+   ]
+  },
+  {
+   "id": "stud_olijf",
+   "pieces": [
+    "henley.wit",
+    "olijf_jasje.olijf",
+    "cargo_wijd.zwart",
+    "dad_sneakers.wit"
+   ]
+  },
+  {
+   "id": "bad_zwembroek",
+   "pieces": [
+    "zwembroek_board.turquoise",
+    "teenslippers.zwart",
+    "handdoek.wit",
+    "zonnebril.zwart"
+   ]
+  },
+  {
+   "id": "bad_bikini",
+   "pieces": [
+    "bikinitop_triangel.koraal",
+    "bikinibroekje_hoog.koraal",
+    "jelly_sandalen.roze",
+    "zonnebril.zwart"
+   ]
+  },
+  {
+   "id": "bad_badpak",
+   "pieces": [
+    "badpak.marine",
+    "zwembril.zwart",
+    "teenslippers.marine"
+   ]
+  },
+  {
+   "id": "oud_heer_vest",
+   "pieces": [
+    "overhemd.lichtblauw",
+    "vest_gebreid.marine",
+    "lichte_broek.zand",
+    "comfortschoenen.wit",
+    "platte_pet_zomer.grijs",
+    "wandelstok.donkerbruin"
+   ]
+  },
+  {
+   "id": "oud_dame_blouse",
+   "pieces": [
+    "blouse_bloem.roze",
+    "lichte_broek.creme",
+    "witte_instappers.wit",
+    "sjaaltje.creme",
+    "tote.creme"
+   ]
+  },
+  {
+   "id": "oud_pullover",
+   "pieces": [
+    "pullover_v.grijs",
+    "pantalon.grijs",
+    "nette_schoenen.schoenzwart",
+    "baret.marine"
+   ]
+  },
+  {
+   "id": "oud_rollator",
+   "pieces": [
+    "blouse_dier.creme",
+    "vest_marine.marine",
+    "rokje_plooi_lang.creme",
+    "comfortschoenen.wit",
+    "rollator.grijs"
+   ]
+  },
+  {
+   "id": "oud_ritsjas",
+   "pieces": [
+    "polo.lichtblauw",
+    "lichte_ritsjas.zand",
+    "lichte_broek.creme",
+    "nette_schoenen.donkerbruin",
+    "platpet.kaki",
+    "wandelstok.donkerbruin"
+   ]
+  },
+  {
+   "id": "sport_hardloop",
+   "pieces": [
+    "singlet.felrood",
+    "hardloopshort.marine",
+    "hardloopschoen.oranje",
+    "hoofdband.wit",
+    "sportsokken.wit",
+    "bidon.wit"
+   ]
+  },
+  {
+   "id": "sport_yoga",
+   "pieces": [
+    "sportbh_racerback.lavendel",
+    "legging_78.zwart",
+    "slides.zwart",
+    "yogamat.lavendel"
+   ]
+  },
+  {
+   "id": "sport_compressie",
+   "pieces": [
+    "compressieshirt.zwart",
+    "sportlegging.zwart",
+    "mesh_veterschoenen.grijs",
+    "heupgordel.zwart",
+    "herbruikfles.wit"
+   ]
+  }
+ ],
+ "storyLooks": [
+  {
+   "id": "schoonmaakpak",
+   "pieces": [
+    "werkjack.grijs",
+    "werkbroek.grijs",
+    "veiligheidsschoen.schoenzwart",
+    "pet.marine"
+   ]
+  }
+ ],
+ "disguiseKeys": [
+  "incognito",
+  "schoonmaakpak"
+ ],
+ "defaultWorn": {
+  "tammo": {
+   "hat": "stadjerspet.roest",
+   "outer": "jack.blauw",
+   "bottom": "jeans.nachtblauw",
+   "shoes": "gympen.ecru",
+   "face": "stoppels.natuur"
+  },
+  "anita": {
+   "outer": "korte_jas.rood",
+   "bottom": "jeans.antraciet",
+   "shoes": "laarzen.espresso"
+  }
+ },
+ "kindLook": {
+  "tee": {
+   "top": "tee",
+   "hood": false
+  },
+  "longsleeve": {
+   "top": "longsleeve",
+   "rolled": false,
+   "hood": false
+  },
+  "rolled": {
+   "top": "longsleeve",
+   "rolled": true,
+   "hood": false
+  },
+  "sweater": {
+   "top": "sweater",
+   "hood": false
+  },
+  "hoodie": {
+   "top": "hoodie",
+   "hood": true
+  },
+  "dress": {
+   "top": "dress",
+   "bottom": "dress",
+   "hood": false
+  },
+  "jacket": {
+   "top": "jacket",
+   "forceOpen": true,
+   "hood": true
+  },
+  "coatshort": {
+   "top": "coat",
+   "shortCoat": true,
+   "hood": false
+  },
+  "coat": {
+   "top": "coat",
+   "shortCoat": false,
+   "hood": false
+  },
+  "blazer": {
+   "top": "blazer",
+   "hood": false
+  },
+  "raincoat": {
+   "top": "raincoat",
+   "hood": false
+  },
+  "jeans": {
+   "bottom": "jeans"
+  },
+  "trousers": {
+   "bottom": "trousers"
+  },
+  "shorts": {
+   "bottom": "shorts"
+  },
+  "skirt": {
+   "bottom": "skirt"
+  },
+  "sneaker": {
+   "shoeType": "sneaker"
+  },
+  "leather": {
+   "shoeType": "leather"
+  },
+  "boot": {
+   "shoeType": "boot"
+  },
+  "cap": {
+   "hat": "cap"
+  },
+  "tammo": {
+   "hat": "tammo"
+  },
+  "flatcap": {
+   "hat": "flatcap"
+  },
+  "beanie": {
+   "hat": "beanie"
+  },
+  "krans": {
+   "hat": "krans"
+  },
+  "konijn": {
+   "hat": "konijn"
+  },
+  "tiara": {
+   "hat": "tiara"
+  },
+  "sluier": {
+   "hat": "sluier"
+  },
+  "glasses": {
+   "glasses": true,
+   "shades": false
+  },
+  "shades": {
+   "glasses": true,
+   "shades": true
+  },
+  "stubble": {
+   "facial": "stubble"
+  },
+  "beard": {
+   "facial": "beard"
+  },
+  "moustache": {
+   "facial": "moustache"
+  },
+  "goatee": {
+   "facial": "goatee"
+  },
+  "scarf": {
+   "scarf": true
+  },
+  "backpack": {
+   "bag": "backpack"
+  },
+  "shoulder": {
+   "bag": "shoulder"
+  },
+  "polhat": {
+   "hat": "cap"
+  },
+  "chain": {},
+  "pearls": {},
+  "beads": {},
+  "pendant": {},
+  "watch": {},
+  "band": {},
+  "bracelet": {},
+  "glove": {},
+  "work": {},
+  "garden": {},
+  "kitshirt": {
+   "top": "tee",
+   "hood": false
+  },
+  "kitlong": {
+   "top": "longsleeve",
+   "rolled": false,
+   "hood": false
+  },
+  "kitshorts": {
+   "bottom": "shorts"
+  },
+  "trackpants": {
+   "bottom": "trousers"
+  },
+  "trackjack": {
+   "top": "jacket",
+   "coatOpen": false,
+   "forceOpen": false,
+   "hood": false
+  },
+  "bib": {
+   "top": "tee",
+   "hood": false
+  },
+  "cleat1": {
+   "shoeType": "cleat",
+   "cleat": 1
+  },
+  "cleat2": {
+   "shoeType": "cleat",
+   "cleat": 2
+  },
+  "cleat3": {
+   "shoeType": "cleat",
+   "cleat": 3
+  },
+  "cleat4": {
+   "shoeType": "cleat",
+   "cleat": 4
+  },
+  "prop": {},
+  "kitsocks": {},
+  "shinguard": {},
+  "captain": {},
+  "keeperglove": {}
+ },
+ "accessoryKinds": [
+  "chain",
+  "pearls",
+  "beads",
+  "pendant",
+  "watch",
+  "band",
+  "bracelet",
+  "glove",
+  "work",
+  "garden",
+  "keeperglove"
+ ],
+ "rewardPieces": [
+  "lange_jas.bordeaux",
+  "platpet.marine",
+  "stadjerspet.wit",
+  "stadssjaal.groenwit",
+  "strandsjaal.mint",
+  "krans.oranje",
+  "hanger.mosterd",
+  "regenjas.bos",
+  "colbert.bordeaux",
+  "parels.wit",
+  "kroontje.mosterd",
+  "ketting.mosterd",
+  "feestoren.roze"
+ ],
+ "shopStock": 14,
+ "shopRareChance": 0.18,
+ "saleDiscount": 0.25,
+ "presetCount": 8,
+ "presetNameMax": 18,
+ "codeVersion": 3
+}

@@ -1,0 +1,325 @@
+{
+ "styles": [
+  "short",
+  "buzz",
+  "bald",
+  "curly",
+  "afro",
+  "long",
+  "bun",
+  "ponytail",
+  "bob",
+  "wavy",
+  "fringe",
+  "pixie",
+  "quiff",
+  "undercut",
+  "mohawk",
+  "pigtails",
+  "braid"
+ ],
+ "colors": [
+  {
+   "id": "naturel",
+   "price": 30
+  },
+  {
+   "id": "zwart",
+   "price": 30,
+   "hex": 1775382
+  },
+  {
+   "id": "bruin",
+   "price": 30,
+   "hex": 5913894
+  },
+  {
+   "id": "blond",
+   "price": 35,
+   "hex": 13481093
+  },
+  {
+   "id": "ros",
+   "price": 35,
+   "hex": 9651754
+  },
+  {
+   "id": "grijs",
+   "price": 35,
+   "hex": 11841446
+  },
+  {
+   "id": "groen",
+   "price": 55,
+   "hex": 2006614
+  },
+  {
+   "id": "roze",
+   "price": 55,
+   "hex": 13649274
+  },
+  {
+   "id": "blauw",
+   "price": 55,
+   "hex": 3108784
+  },
+  {
+   "id": "platina",
+   "price": 45,
+   "hex": 15131352
+  },
+  {
+   "id": "zonnegeel",
+   "price": 50,
+   "hex": 14729802
+  },
+  {
+   "id": "koper",
+   "price": 40,
+   "hex": 12083242
+  },
+  {
+   "id": "zilver",
+   "price": 45,
+   "hex": 10132128
+  },
+  {
+   "id": "paars",
+   "price": 55,
+   "hex": 6963104
+  },
+  {
+   "id": "karmijn",
+   "price": 55,
+   "hex": 10494000
+  }
+ ],
+ "bodies": [
+  {
+   "id": "gemiddeld",
+   "build": "avg",
+   "bs": 1,
+   "hs": 1
+  },
+  {
+   "id": "smal",
+   "build": "slim",
+   "bs": 0.94,
+   "hs": 1
+  },
+  {
+   "id": "breed",
+   "build": "heavy",
+   "bs": 1.08,
+   "hs": 1
+  },
+  {
+   "id": "lang",
+   "build": "avg",
+   "bs": 0.98,
+   "hs": 1.09
+  },
+  {
+   "id": "kort",
+   "build": "avg",
+   "bs": 1.02,
+   "hs": 0.9
+  }
+ ],
+ "npcBody": [
+  [
+   "gemiddeld",
+   46
+  ],
+  [
+   "smal",
+   20
+  ],
+  [
+   "breed",
+   18
+  ],
+  [
+   "lang",
+   9
+  ],
+  [
+   "kort",
+   7
+  ]
+ ],
+ "npcHair": [
+  [
+   "short",
+   18
+  ],
+  [
+   "buzz",
+   7
+  ],
+  [
+   "bald",
+   4
+  ],
+  [
+   "curly",
+   7
+  ],
+  [
+   "afro",
+   3
+  ],
+  [
+   "long",
+   12
+  ],
+  [
+   "bun",
+   5
+  ],
+  [
+   "ponytail",
+   8
+  ],
+  [
+   "bob",
+   7
+  ],
+  [
+   "wavy",
+   8
+  ],
+  [
+   "fringe",
+   5
+  ],
+  [
+   "pixie",
+   4
+  ],
+  [
+   "quiff",
+   3
+  ],
+  [
+   "undercut",
+   3
+  ],
+  [
+   "mohawk",
+   1
+  ],
+  [
+   "pigtails",
+   2
+  ],
+  [
+   "braid",
+   3
+  ]
+ ],
+ "npcHairColors": [
+  [
+   "zwart",
+   26
+  ],
+  [
+   "bruin",
+   32
+  ],
+  [
+   "blond",
+   20
+  ],
+  [
+   "ros",
+   9
+  ],
+  [
+   "grijs",
+   4
+  ],
+  [
+   "platina",
+   3
+  ],
+  [
+   "groen",
+   2
+  ],
+  [
+   "roze",
+   2
+  ],
+  [
+   "blauw",
+   1
+  ],
+  [
+   "zonnegeel",
+   1
+  ]
+ ],
+ "defaultHair": {
+  "tammo": "short.naturel",
+  "anita": "long.naturel"
+ },
+ "stylePrice": 40,
+ "baldPrice": 25,
+ "groups": [
+  {
+   "id": "kort",
+   "styles": [
+    "short",
+    "buzz",
+    "bald",
+    "pixie",
+    "quiff",
+    "undercut",
+    "mohawk"
+   ]
+  },
+  {
+   "id": "lang",
+   "styles": [
+    "bob",
+    "fringe",
+    "wavy",
+    "long"
+   ]
+  },
+  {
+   "id": "krul",
+   "styles": [
+    "curly",
+    "afro"
+   ]
+  },
+  {
+   "id": "op",
+   "styles": [
+    "bun",
+    "ponytail",
+    "pigtails",
+    "braid"
+   ]
+  }
+ ],
+ "playfulColors": [
+  "groen",
+  "roze",
+  "blauw",
+  "zonnegeel",
+  "platina"
+ ],
+ "styleReactions": [
+  "bald",
+  "mohawk"
+ ],
+ "reactionCount": 4,
+ "cutLineCount": {
+  "knippen": 2,
+  "tondeuse": 2,
+  "kleur": 2
+ }
+}
