@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
 
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
