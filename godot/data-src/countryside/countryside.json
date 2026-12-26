@@ -1,0 +1,671 @@
+{
+ "regions": [
+  {
+   "id": "eemsdelta",
+   "x": 21455,
+   "y": -12366,
+   "reach": 9000
+  },
+  {
+   "id": "veenkolonien",
+   "x": 20597,
+   "y": 10696,
+   "reach": 11000
+  },
+  {
+   "id": "oldambt",
+   "x": 32569,
+   "y": 7095,
+   "reach": 9000
+  },
+  {
+   "id": "westerkwartier",
+   "x": -10944,
+   "y": 5676,
+   "reach": 11000
+  },
+  {
+   "id": "hogeland",
+   "x": 5324,
+   "y": -20182,
+   "reach": 11000
+  },
+  {
+   "id": "westerwolde",
+   "x": 32385,
+   "y": 28250,
+   "reach": 13000
+  },
+  {
+   "id": "lauwerskust",
+   "x": -16574,
+   "y": -15952,
+   "reach": 10000
+  },
+  {
+   "id": "hunsingo",
+   "x": 834,
+   "y": -10087,
+   "reach": 9000
+  }
+ ],
+ "landscapes": [
+  {
+   "id": "waddenkust",
+   "reach": 3800,
+   "points": [
+    [
+     -18012,
+     -24282
+    ],
+    [
+     -4739,
+     -25582
+    ],
+    [
+     8568,
+     -24693
+    ],
+    [
+     18558,
+     -23773
+    ]
+   ]
+  },
+  {
+   "id": "hondsrug",
+   "reach": 5500,
+   "points": [
+    [
+     9258,
+     13142
+    ],
+    [
+     12104,
+     21994
+    ],
+    [
+     16282,
+     29705
+    ],
+    [
+     21888,
+     40723
+    ]
+   ]
+  }
+ ],
+ "mix": {
+  "stad": {},
+  "hogeland": {
+   "schaap": 1.4,
+   "gans": 1.2,
+   "koe": 0.5,
+   "ree": 0.5,
+   "vos": 0.6,
+   "haas": 1.4,
+   "paard": 0.3,
+   "ezel": 0.4,
+   "alpaca": 0.3,
+   "varken": 0.4
+  },
+  "eemsdelta": {
+   "schaap": 0.5,
+   "gans": 0.5,
+   "koe": 0.5,
+   "paard": 0.3,
+   "ezel": 0.3,
+   "alpaca": 0.2,
+   "varken": 0.3,
+   "haas": 0.6
+  },
+  "westerkwartier": {
+   "koe": 1.4,
+   "schaap": 0.6,
+   "gans": 0.8,
+   "ree": 1.1,
+   "vos": 0.8,
+   "haas": 1.2,
+   "paard": 1.2,
+   "ezel": 0.6,
+   "alpaca": 0.5,
+   "varken": 0.4
+  },
+  "oldambt": {
+   "koe": 0.6,
+   "gans": 1.4,
+   "schaap": 0.5,
+   "ree": 0.6,
+   "vos": 0.6,
+   "wolf": 0.05,
+   "haas": 1.3,
+   "paard": 0.3,
+   "ezel": 0.4,
+   "alpaca": 0.4,
+   "varken": 0.5
+  },
+  "veenkolonien": {
+   "gans": 1,
+   "koe": 0.3,
+   "ree": 1,
+   "vos": 0.9,
+   "wolf": 0.15,
+   "haas": 1,
+   "paard": 0.3,
+   "ezel": 0.5,
+   "alpaca": 0.4,
+   "varken": 0.6
+  },
+  "westerwolde": {
+   "koe": 1.2,
+   "schaap": 0.8,
+   "gans": 0.6,
+   "ree": 1.4,
+   "vos": 1,
+   "wolf": 0.35,
+   "haas": 1,
+   "paard": 0.8,
+   "ezel": 0.6,
+   "alpaca": 0.5,
+   "varken": 0.4
+  },
+  "lauwerskust": {
+   "gans": 1.5,
+   "schaap": 0.7,
+   "koe": 0.5,
+   "haas": 0.8,
+   "paard": 0.3,
+   "ezel": 0.3,
+   "varken": 0.2
+  },
+  "hunsingo": {
+   "schaap": 1.2,
+   "gans": 1.1,
+   "koe": 0.7,
+   "ree": 0.6,
+   "vos": 0.6,
+   "haas": 1.2,
+   "paard": 0.4,
+   "ezel": 0.4,
+   "alpaca": 0.3,
+   "varken": 0.4
+  },
+  "waddenkust": {
+   "schaap": 1.4,
+   "gans": 1.2,
+   "koe": 0.5,
+   "ree": 0.5,
+   "vos": 0.6,
+   "haas": 1.4,
+   "paard": 0.3,
+   "ezel": 0.4,
+   "alpaca": 0.3,
+   "varken": 0.4
+  },
+  "hondsrug": {
+   "koe": 1.2,
+   "schaap": 0.8,
+   "gans": 0.6,
+   "ree": 1.4,
+   "vos": 1,
+   "wolf": 0.35,
+   "haas": 1,
+   "paard": 0.8,
+   "ezel": 0.6,
+   "alpaca": 0.5,
+   "varken": 0.4
+  },
+  "default": {
+   "schaap": 1.4,
+   "gans": 1.2,
+   "koe": 0.5,
+   "ree": 0.5,
+   "vos": 0.6,
+   "haas": 1.4,
+   "paard": 0.3,
+   "ezel": 0.4,
+   "alpaca": 0.3,
+   "varken": 0.4
+  }
+ },
+ "crops": {
+  "default": [
+   "graan",
+   "mais",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "mais",
+   "aardappelen",
+   "graan",
+   "mais",
+   "aardappelen",
+   "uien",
+   "graan",
+   "mais",
+   "aardappelen",
+   "graan",
+   "mais",
+   "bieten",
+   "aardappelen",
+   "graan",
+   "mais"
+  ],
+  "eemsdelta": [
+   "graan",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "graan",
+   "mais",
+   "graan",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "uien",
+   "graan",
+   "aardappelen",
+   "graan",
+   "graan",
+   "mais",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "graan"
+  ],
+  "hogeland": [
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "uien",
+   "graan",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "mais",
+   "graan",
+   "aardappelen",
+   "graan",
+   "aardappelen",
+   "uien",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "graan"
+  ],
+  "hondsrug": [
+   "aardappelen",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "mais",
+   "graan",
+   "aardappelen",
+   "uien",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "mais",
+   "aardappelen",
+   "graan",
+   "aardappelen",
+   "bieten",
+   "mais",
+   "graan",
+   "aardappelen"
+  ],
+  "hunsingo": [
+   "graan",
+   "aardappelen",
+   "mais",
+   "graan",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "graan",
+   "mais",
+   "graan",
+   "uien",
+   "graan",
+   "aardappelen",
+   "mais",
+   "graan",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "mais",
+   "graan"
+  ],
+  "lauwerskust": [
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "graan",
+   "aardappelen",
+   "mais",
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "uien",
+   "aardappelen",
+   "graan",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "graan"
+  ],
+  "oldambt": [
+   "graan",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "graan",
+   "graan",
+   "koolzaad",
+   "graan",
+   "mais",
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "graan",
+   "uien",
+   "graan",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "graan"
+  ],
+  "veenkolonien": [
+   "aardappelen",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "mais",
+   "uien",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "aardappelen"
+  ],
+  "waddenkust": [
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "uien",
+   "graan",
+   "aardappelen",
+   "graan",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "aardappelen",
+   "graan",
+   "uien",
+   "aardappelen",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "graan"
+  ],
+  "westerkwartier": [
+   "mais",
+   "aardappelen",
+   "mais",
+   "mais",
+   "graan",
+   "mais",
+   "aardappelen",
+   "mais",
+   "bieten",
+   "mais",
+   "aardappelen",
+   "mais",
+   "mais",
+   "aardappelen",
+   "mais",
+   "mais",
+   "graan",
+   "mais",
+   "aardappelen",
+   "mais"
+  ],
+  "westerwolde": [
+   "aardappelen",
+   "graan",
+   "bieten",
+   "aardappelen",
+   "mais",
+   "graan",
+   "aardappelen",
+   "bieten",
+   "aardappelen",
+   "graan",
+   "uien",
+   "aardappelen",
+   "bieten",
+   "aardappelen",
+   "graan",
+   "mais",
+   "aardappelen",
+   "bieten",
+   "graan",
+   "aardappelen"
+  ]
+ },
+ "tasks": {
+  "aardappelen": [
+   "spray",
+   "spray",
+   "harvest",
+   "harvest"
+  ],
+  "bieten": [
+   "spray",
+   "spray",
+   "none",
+   "harvest"
+  ],
+  "uien": [
+   "spray",
+   "spray",
+   "harvest",
+   "deliver"
+  ],
+  "graan": [
+   "spray",
+   "none",
+   "harvest",
+   "plough"
+  ],
+  "mais": [
+   "spray",
+   "none",
+   "none",
+   "harvest"
+  ],
+  "koolzaad": [
+   "none",
+   "harvest",
+   "plough",
+   "none"
+  ],
+  "gras": [
+   "mow",
+   "mow",
+   "mow",
+   "none"
+  ],
+  "fruit": [
+   "none",
+   "none",
+   "harvest",
+   "deliver"
+  ]
+ },
+ "stages": {
+  "aardappelen": [
+   "young",
+   "growing",
+   "ripe",
+   "stubble"
+  ],
+  "bieten": [
+   "young",
+   "growing",
+   "growing",
+   "ripe"
+  ],
+  "uien": [
+   "young",
+   "growing",
+   "ripe",
+   "ploughed"
+  ],
+  "graan": [
+   "young",
+   "growing",
+   "ripe",
+   "stubble"
+  ],
+  "mais": [
+   "young",
+   "growing",
+   "growing",
+   "ripe"
+  ],
+  "koolzaad": [
+   "growing",
+   "ripe",
+   "stubble",
+   "ploughed"
+  ],
+  "gras": [
+   "growing",
+   "ripe",
+   "growing",
+   "growing"
+  ],
+  "fruit": [
+   "growing",
+   "growing",
+   "ripe",
+   "growing"
+  ]
+ },
+ "animals": {
+  "cow": {
+   "walk": 0.55,
+   "run": 2.6,
+   "scare": 7,
+   "shoulder": 1.4
+  },
+  "redcow": {
+   "walk": 0.55,
+   "run": 2.6,
+   "scare": 7,
+   "shoulder": 1.4
+  },
+  "sheep": {
+   "walk": 0.45,
+   "run": 3.2,
+   "scare": 9,
+   "shoulder": 0.7
+  },
+  "horse": {
+   "walk": 0.7,
+   "run": 5.5,
+   "scare": 11,
+   "shoulder": 1.6
+  },
+  "goose": {
+   "walk": 0.35,
+   "run": 2.2,
+   "scare": 12,
+   "shoulder": 0.5
+  },
+  "donkey": {
+   "walk": 0.55,
+   "run": 3.0,
+   "scare": 8,
+   "shoulder": 1.2
+  },
+  "alpaca": {
+   "walk": 0.5,
+   "run": 3.5,
+   "scare": 9,
+   "shoulder": 0.9
+  },
+  "pig": {
+   "walk": 0.4,
+   "run": 2.0,
+   "scare": 7,
+   "shoulder": 0.9
+  },
+  "deer": {
+   "walk": 0.7,
+   "run": 9,
+   "scare": 32,
+   "shoulder": 0.75
+  },
+  "hare": {
+   "walk": 0.9,
+   "run": 10,
+   "scare": 14,
+   "shoulder": 0.3
+  },
+  "fox": {
+   "walk": 1.1,
+   "run": 7,
+   "scare": 16,
+   "shoulder": 0.4
+  },
+  "wolf": {
+   "walk": 1.3,
+   "run": 7.5,
+   "scare": 10,
+   "shoulder": 0.8
+  },
+  "cat": {
+   "walk": 0.6,
+   "run": 3.5,
+   "scare": 6,
+   "shoulder": 0.25
+  },
+  "dog": {
+   "walk": 1.1,
+   "run": 5.2,
+   "scare": 0,
+   "shoulder": 0.4
+  }
+ },
+ "pets": {
+  "dog": {
+   "price": 180,
+   "care": 15
+  },
+  "cat": {
+   "price": 80,
+   "care": 12
+  }
+ }
+}
