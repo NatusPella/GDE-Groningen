@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Gde.Core/Gde.Core.csproj" />
+    <ProjectReference Include="../../src/Gde.World/Gde.World.csproj" />
+    <ProjectReference Include="../../src/Gde.Simulation/Gde.Simulation.csproj" />
+    <ProjectReference Include="../../src/Gde.Net/Gde.Net.csproj" />
+  </ItemGroup>
+</Project>

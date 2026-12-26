@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Gde.Core/Gde.Core.csproj" />
+    <ProjectReference Include="../Gde.World/Gde.World.csproj" />
+  </ItemGroup>
+</Project>

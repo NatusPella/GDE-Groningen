@@ -1,0 +1,146 @@
+using System.Text.Json.Nodes;
+
+namespace Gde.Core;
+
+public sealed class Player(PlayerId id, string name)
+{
+    public PlayerId Id { get; } = id;
+    public string Name { get; set; } = name;
+    public WorldPos Position { get; set; }
+    public double Heading { get; set; }
+    public bool Connected { get; set; } = true;
+}
+
+/// <summary>
+/// One part of the game. Systems hold their own state (per player where it belongs to a player),
+/// never a "main player", and must cope with players joining and leaving at any tick.
+/// </summary>
+public interface ISystem
+{
+    /// <summary>Stable key of this system's save section.</summary>
+    string Key { get; }
+
+    void Handle(ICommand command, SimContext context) { }
+
+    void Tick(SimContext context);
+
+    void On(IEvent happened, SimContext context) { }
+
+    JsonNode? Save() => null;
+
+    void Load(JsonNode data) { }
+}
+
+public sealed class SimContext(Simulation simulation)
+{
+    public double Delta => Simulation.TickSeconds;
+    public long Tick => simulation.TickCount;
+    public DeterministicRandom Random => simulation.Random;
+    public IReadOnlyList<Player> Players => simulation.Players;
+    public Player? Find(PlayerId id) => simulation.Find(id);
+    public void Publish(IEvent happened) => simulation.Publish(happened);
+}
+
+/// <summary>The authoritative game. Playing alone is a session with one player.</summary>
+public sealed class Simulation
+{
+    public const double TickSeconds = 1.0 / 30;
+
+    private readonly List<Player> _players = [];
+    private readonly List<ISystem> _systems = [];
+    private readonly Queue<ICommand> _commands = new();
+    private List<IEvent> _pending = [], _dispatching = [];
+    private readonly SimContext _context;
+
+    public Simulation(ulong seed = 1)
+    {
+        Random = new DeterministicRandom(seed);
+        _context = new SimContext(this);
+    }
+
+    public long TickCount { get; private set; }
+    public DeterministicRandom Random { get; }
+    public IReadOnlyList<Player> Players => _players;
+
+    /// <summary>Events dispatched during the last step, for presentation and networking.</summary>
+    public IReadOnlyList<IEvent> LastEvents => _dispatching;
+
+    public void Add(ISystem system)
+    {
+        if (_systems.Any(s => s.Key == system.Key)) throw new InvalidOperationException($"duplicate system {system.Key}");
+        _systems.Add(system);
+    }
+
+    public Player Join(PlayerId id, string name)
+    {
+        var player = Find(id);
+        if (player is null) _players.Add(player = new Player(id, name));
+        player.Connected = true;
+        Publish(new PlayerJoined(id));
+        return player;
+    }
+
+    public void Leave(PlayerId id)
+    {
+        if (Find(id) is not { } player) return;
+        player.Connected = false;
+        Publish(new PlayerLeft(id));
+    }
+
+    public Player? Find(PlayerId id)
+    {
+        foreach (var p in _players)
+            if (p.Id == id) return p;
+        return null;
+    }
+
+    public void Enqueue(ICommand command) => _commands.Enqueue(command);
+
+    public void Publish(IEvent happened) => _pending.Add(happened);
+
+    public void Step()
+    {
+        TickCount++;
+        while (_commands.TryDequeue(out var command))
+        {
+            if (Find(command.Player) is not { Connected: true } player) continue;
+            if (command is MoveCommand move) (player.Position, player.Heading) = (move.Position, move.Heading);
+            foreach (var s in _systems) s.Handle(command, _context);
+        }
+        foreach (var s in _systems) s.Tick(_context);
+
+        // events published while dispatching are delivered in the next step
+        (_pending, _dispatching) = (_dispatching, _pending);
+        _pending.Clear();
+        foreach (var happened in _dispatching)
+        foreach (var s in _systems)
+            s.On(happened, _context);
+    }
+
+    public JsonObject Save()
+    {
+        var players = new JsonArray();
+        foreach (var p in _players)
+            players.Add(new JsonObject { ["id"] = p.Id.Value, ["name"] = p.Name, ["x"] = p.Position.X, ["y"] = p.Position.Y, ["h"] = p.Position.Height, ["heading"] = p.Heading });
+        var systems = new JsonObject();
+        foreach (var s in _systems)
+            if (s.Save() is { } data) systems[s.Key] = data;
+        return new JsonObject { ["version"] = 1, ["tick"] = TickCount, ["random"] = Random.State, ["players"] = players, ["systems"] = systems };
+    }
+
+    public void Load(JsonObject save)
+    {
+        TickCount = save["tick"]!.GetValue<long>();
+        Random.State = save["random"]!.GetValue<ulong>();
+        _players.Clear();
+        foreach (var p in save["players"]!.AsArray())
+            _players.Add(new Player(new PlayerId(p!["id"]!.GetValue<int>()), p["name"]!.GetValue<string>())
+            {
+                Position = new WorldPos(p["x"]!.GetValue<double>(), p["y"]!.GetValue<double>(), p["h"]!.GetValue<double>()),
+                Heading = p["heading"]!.GetValue<double>(),
+                Connected = false,
+            });
+        foreach (var s in _systems)
+            if (save["systems"]![s.Key] is { } data) s.Load(data);
+    }
+}
