@@ -14,7 +14,7 @@ for (const k of KINDS) ok(mapCategory(k) && mapPriority(k) > 0, 'category for ' 
 
 // zoomed out only the important ones
 ok(mapKindVisible('player', 0.3) && mapKindVisible('ma-1', 0.3) && mapKindVisible('station', 0.3) && mapKindVisible('home', 0.3), 'goals, you, stations and home at every zoom');
-ok(!mapKindVisible('shop-snack', 1) && mapKindVisible('shop-snack', 2.5), 'shops from zoom 2');
+ok(!mapKindVisible('shop-snack', 2.5) && mapKindVisible('shop-snack', 4), 'shops only at street level (zoom 4)');
 ok(!mapKindVisible('horeca', 4) && mapKindVisible('horeca', 7), 'food only close up (zoom 6)');
 ok(!mapKindVisible('flitspaal', 2), 'speed cameras only close up');
 ok(mapKindVisible('hospital', 1) && !mapKindVisible('hospital', 0.5), 'hospital and police from zoom 0.9');
