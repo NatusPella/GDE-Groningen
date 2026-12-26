@@ -37,6 +37,7 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { testbankContext, mockSamenvatting } from './testbank_check.mjs';
 import { keurRun, maakFixture } from './testbank_keuring.mjs';
+import { pageModules } from '../bot/pagemodules.mjs';
 
 process.env.GDE_COOP_TEST = '1'; // coopcore meldt dan welke verbindingen er komen (alleen 127.0.0.1)
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -222,7 +223,7 @@ function start(name, cfg, seed, extraArgs = []) {
   const script = path.join(dir, '_page.js');
   const pcfg = { ...cfg, name, route: ROUTE, preSave: SUITE === 'net' || SUITE === 'basis' || (SUITE === 'opening' && flag('host-save')), durationS: DURATION, viaMenu: MENU, hoofdmenu: HOOFDMENU, expect: EXPECT, maxSpelers: EXPECT > 8 ? 16 : 0, trackerPort, mqttPort, lijst: LIJST && !(GEMENGD && name !== 'host' && name !== 'gast2'), program: P[name] || [], invuln: flag('invuln'), watchOpening: SUITE === 'opening' && !flag('host-save'), tekstTest: SUITE === 'opening', hostSave: flag('host-save'), gateWachtMs: SUITE === 'gastacties' ? 7000 : 0, wachtkamerMeet: SUITE === 'treinrit' };
   // de spelbot (bot.page.js) als functie, voor de host die het verhaal speelt
-  const bot = `window.__botMain = async () => {\n${botCode}\n};\n`;
+  const bot = (SUITE === 'verhaal' || SUITE === 'doorloop' ? pageModules() : '') + `window.__botMain = async () => {\n${botCode}\n};\n`;
   fs.writeFileSync(script, `window.__coopCfg = ${JSON.stringify(pcfg)};\n${bot}` + fs.readFileSync(path.join(HERE, 'coop.page.js'), 'utf8'));
   const profile = process.env.GDE_COOP_PROFILE_DIR ? path.join(path.resolve(process.env.GDE_COOP_PROFILE_DIR), `gde-test-coop-${process.pid}-${name}`) : `gde-test-coop-${process.pid}-${name}`; // GDE_COOP_PROFILE_DIR: wegwerpprofielen onder een eigen map (als %TEMP% niet schrijfbaar is)
   fs.mkdirSync(path.isAbsolute(profile) ? profile : path.join(os.tmpdir(), profile), { recursive: true }); // Electron 45 maakt userData niet zelf aan: zonder map geen lockbestand en een host die nooit start
