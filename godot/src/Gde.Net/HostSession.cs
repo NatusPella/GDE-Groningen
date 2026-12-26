@@ -1,0 +1,510 @@
+using System.Security.Cryptography;
+using Gde.Core;
+
+namespace Gde.Net;
+
+public sealed record HostOptions(HandshakeInfo Info)
+{
+    public string Password { get; init; } = "";
+    public int MaxPlayers { get; init; } = Protocol.MaxPlayers;
+    public double KickBanSeconds { get; init; } = 600;
+}
+
+public enum LinkStatus { Ok, Lag, Lost }
+
+public enum HostState { Running, HandingOver, HandedOver }
+
+/// <summary>
+/// Runs the authoritative simulation for its guests. Being the host is execution only: it gives no extra rights,
+/// there does not have to be a local player (dedicated server) and the role can move to another side.
+/// </summary>
+public sealed class HostSession
+{
+    private const int BadHelloMax = 5;
+    private const double PacketsPerSecond = 240, PacketBurst = 360;
+
+    private sealed class Peer
+    {
+        public required ITransport Transport;
+        public readonly ReliableChannel Channel = new(Protocol.NewChannelId());
+        public PlayerId Player;
+        public bool Joined;
+        public LinkStatus Status;
+        public double ConnectedAt, LastReceived, JoinedAt, WelcomedAt = double.NegativeInfinity, Bucket = PacketBurst, BucketAt, PingedAt;
+        public uint AckedSnapshot, InputSeq;
+        public int BadHellos;
+        public bool Closed;
+        public string TokenHash = "";
+    }
+
+    private readonly Simulation _sim;
+    private readonly NetRegistry _registry;
+    private readonly HostOptions _options;
+    private readonly List<Peer> _peers = [];
+    private readonly Dictionary<string, PlayerId> _seats = [];
+    private readonly Dictionary<string, double> _banned = [];
+    private readonly GuessBrake _brake = new();
+    private readonly PacketWriter _out = new(4096), _message = new(512);
+    private readonly RecordWriter _records = new();
+    private readonly WorldState[] _history;
+    private readonly List<byte[]> _delivered = [];
+    private int _nextPlayerId = 1, _snapshotAccumulator;
+    private uint _snapshotSeq;
+    private double _now, _checkpointAt, _handoverAt, _accumulator;
+    private Peer? _successor, _standbyHolder;
+    private readonly List<PlayerId> _expected = [];
+    private double _expectedUntil;
+    private bool _leaveAfterHandover;
+
+    public HostSession(Simulation simulation, NetRegistry registry, HostOptions options)
+    {
+        (_sim, _registry, _options) = (simulation, registry, options);
+        _history = SnapshotCodec.Ring(registry.Sections.Count);
+        SessionId = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(5));
+    }
+
+    /// <summary>Continues a session received from another host, with a simulation that has the same systems.</summary>
+    public static HostSession Resume(HandoverPackage package, Simulation simulation, NetRegistry registry, HostOptions options, PlayerId? localPlayer)
+    {
+        simulation.Load((System.Text.Json.Nodes.JsonObject)package.Save.DeepClone());
+        var session = new HostSession(simulation, registry, options) { SessionId = package.SessionId, _nextPlayerId = package.NextPlayerId };
+        foreach (var (hash, player) in package.Seats) session._seats[hash] = player;
+        session._expected.AddRange(simulation.Players.Where(p => p.Id != localPlayer).Select(p => p.Id));
+        session._expectedUntil = Protocol.HandoverTimeout;
+        if (localPlayer is { } local && simulation.Find(local) is { } me)
+        {
+            simulation.Join(local, me.Name);
+            session.LocalPlayer = local;
+        }
+        return session;
+    }
+
+    public string SessionId { get; private set; }
+    public PlayerId? LocalPlayer { get; private set; }
+    public HostState State { get; private set; }
+    public double Time => _now;
+
+    /// <summary>Set when this side was voted out: it handed the session over and continues on its own.</summary>
+    public bool VotedOut => _leaveAfterHandover;
+
+    /// <summary>Guest packets that were dropped by the rate limit.</summary>
+    public long Throttled { get; private set; }
+
+    /// <summary>Seats a player on this machine. The token lets it return as a guest after handing over the session.</summary>
+    public (PlayerId Player, string Token) JoinLocal(string name)
+    {
+        var id = new PlayerId(_nextPlayerId++);
+        var token = Protocol.NewToken();
+        _seats[Protocol.HashToken(token)] = id;
+        _sim.Join(id, CleanName(name));
+        LocalPlayer = id;
+        return (id, token);
+    }
+
+    public void Submit(ICommand command)
+    {
+        if (command.Player == LocalPlayer) _sim.Enqueue(command);
+    }
+
+    public void Accept(ITransport transport) => _peers.Add(new Peer { Transport = transport, ConnectedAt = _now, LastReceived = _now, BucketAt = _now });
+
+    public bool TryStatus(PlayerId player, out LinkStatus status)
+    {
+        var peer = _peers.Find(p => p.Joined && p.Player == player);
+        status = peer?.Status ?? LinkStatus.Lost;
+        return peer is not null;
+    }
+
+    /// <summary>Longest connected guest, the one that takes over when this side goes away.</summary>
+    public PlayerId? Successor() => SuccessorPeer()?.Player;
+
+    private Peer? SuccessorPeer()
+    {
+        Peer? best = null;
+        foreach (var p in _peers)
+            if (p.Joined && p.Status == LinkStatus.Ok && (best is null || p.JoinedAt < best.JoinedAt)) best = p;
+        return best;
+    }
+
+    public void Update(double seconds)
+    {
+        _accumulator = Math.Min(_accumulator + seconds, 0.25);
+        while (_accumulator >= Simulation.TickSeconds - 1e-9)
+        {
+            _accumulator -= Simulation.TickSeconds;
+            Step();
+        }
+    }
+
+    /// <summary>One tick: receive, simulate, send. The simulation stands still while the session changes hands.</summary>
+    public void Step()
+    {
+        _now += Simulation.TickSeconds;
+        for (var i = 0; i < _peers.Count; i++) Receive(_peers[i]);
+        Watch();
+        if (State == HostState.Running)
+        {
+            _sim.Step();
+            Forward();
+            Snapshot();
+            Checkpoint();
+        }
+        else if (State == HostState.HandingOver && _now - _handoverAt >= Protocol.HandoverTimeout) AbortHandover();
+
+        foreach (var p in _peers)
+        {
+            if (!p.Joined || p.Closed) continue;
+            p.Channel.Flush(_now, p.Transport, p.Status == LinkStatus.Lost ? 2 : ReliableChannel.Resend);
+            if (_now - p.PingedAt < 0.3) continue;
+            p.PingedAt = _now;
+            Protocol.Begin(_out, PacketType.Ping);
+            p.Transport.Send(_out.Span);
+        }
+        _peers.RemoveAll(static p => p.Closed);
+    }
+
+    private void Receive(Peer peer)
+    {
+        while (!peer.Closed && peer.Transport.TryReceive(out var data))
+        {
+            peer.Bucket = Math.Min(PacketBurst, peer.Bucket + (_now - peer.BucketAt) * PacketsPerSecond);
+            peer.BucketAt = _now;
+            if (peer.Bucket < 1)
+            {
+                Throttled++;
+                continue;
+            }
+            peer.Bucket--;
+            if (!Protocol.TryOpen(data, out var type, out var reader)) continue;
+            if (type == PacketType.Hello)
+            {
+                Hello(peer, ref reader);
+                continue;
+            }
+            if (!peer.Joined) continue;
+            peer.LastReceived = _now;
+            if (peer.Status == LinkStatus.Lost) Revive(peer);
+            peer.Status = LinkStatus.Ok;
+            switch (type)
+            {
+                case PacketType.Input: Input(peer, ref reader); break;
+                case PacketType.Ack: peer.Channel.Acknowledge(ref reader); break;
+                // unconfirmed messages of the others are sent again to the next host
+                case PacketType.Data when State == HostState.Running || peer == _successor:
+                    _delivered.Clear();
+                    peer.Channel.Receive(ref reader, _delivered, peer.Transport);
+                    foreach (var message in _delivered) Message(peer, message);
+                    break;
+                case PacketType.Bye: Remove(peer); break;
+            }
+        }
+    }
+
+    private static string CleanName(string name) => NameFilter.Player(name) is { Ok: true } check ? check.Name : "";
+
+    private void Hello(Peer peer, ref PacketReader r)
+    {
+        var info = new HandshakeInfo(Game: r.String(32), Protocol: r.I32(), Version: r.String(32), Tiles: r.String(128), Story: r.String(64));
+        var name = r.String(128);
+        var token = r.String(64);
+        var password = r.String(128);
+        var channel = r.U32();
+        if (r.Failed || channel == 0 || State != HostState.Running) return;
+
+        var reason = _options.Info.Check(info);
+        var hash = token.Length > 0 ? Protocol.HashToken(token) : "";
+        if (reason == RejectReason.None && _options.Password.Length > 0 && !(peer.Joined && peer.Channel.RemoteId == channel))
+        {
+            if (!_brake.Admit(_now)) reason = RejectReason.Password;
+            else if (!Protocol.SecretEquals(password, _options.Password))
+            {
+                _brake.Wrong(_now);
+                reason = RejectReason.Password;
+            }
+        }
+        if (reason == RejectReason.None && hash.Length > 0 && _banned.TryGetValue(hash, out var until) && until > _now) reason = RejectReason.Banned;
+        if (reason != RejectReason.None)
+        {
+            Reject(peer, reason);
+            return;
+        }
+
+        if (peer.Joined)
+        {
+            if (hash.Length > 0 && hash != peer.TokenHash) return;
+            if (channel != peer.Channel.RemoteId) peer.Channel.Restart(Protocol.NewChannelId(), channel);
+            else if (_now - peer.WelcomedAt < 1 && peer.Status != LinkStatus.Lost) return;
+            peer.LastReceived = _now;
+            if (peer.Status == LinkStatus.Lost) Revive(peer);
+            peer.Status = LinkStatus.Ok;
+            (peer.InputSeq, peer.AckedSnapshot) = (0, 0);
+            Welcome(peer, token, resumed: true);
+            return;
+        }
+
+        var known = hash.Length > 0 && _seats.TryGetValue(hash, out var seat);
+        var previous = known ? _peers.Find(p => p != peer && p.Joined && p.TokenHash == hash) : null;
+        var id = known ? _seats[hash] : default;
+        if (previous is null && Seated() >= _options.MaxPlayers)
+        {
+            Reject(peer, RejectReason.Full);
+            return;
+        }
+        if (!known)
+        {
+            token = Protocol.NewToken();
+            hash = Protocol.HashToken(token);
+            id = new PlayerId(_nextPlayerId++);
+            _seats[hash] = id;
+        }
+
+        if (previous is not null)
+        {
+            // the same seat over a new connection: keep the reliable stream if the guest kept its side of it
+            previous.Transport.Close();
+            previous.Transport = peer.Transport;
+            peer.Closed = true;
+            if (channel != previous.Channel.RemoteId) previous.Channel.Restart(Protocol.NewChannelId(), channel);
+            previous.LastReceived = _now;
+            previous.AckedSnapshot = 0;
+            previous.InputSeq = 0;
+            if (previous.Status == LinkStatus.Lost) Revive(previous);
+            previous.Status = LinkStatus.Ok;
+            Welcome(previous, token, resumed: true);
+            return;
+        }
+
+        (peer.Joined, peer.Player, peer.TokenHash, peer.JoinedAt, peer.LastReceived) = (true, id, hash, _now, _now);
+        peer.Channel.RemoteId = channel;
+        var existing = _sim.Find(id)?.Name;
+        _sim.Join(id, existing ?? CleanName(name));
+        Welcome(peer, token, resumed: known);
+    }
+
+    private int Seated()
+    {
+        var count = LocalPlayer is null ? 0 : 1;
+        foreach (var p in _peers)
+            if (p.Joined && !p.Closed) count++;
+        return count;
+    }
+
+    private void Reject(Peer peer, RejectReason reason)
+    {
+        Protocol.Begin(_out, PacketType.Welcome);
+        _out.Byte((byte)reason);
+        _out.U32(0);
+        peer.Transport.Send(_out.Span);
+        if (++peer.BadHellos >= BadHelloMax) Remove(peer);
+    }
+
+    private void Welcome(Peer peer, string token, bool resumed)
+    {
+        peer.WelcomedAt = _now;
+        Protocol.Begin(_out, PacketType.Welcome);
+        _out.Byte((byte)RejectReason.None);
+        _out.U32(peer.Channel.RemoteId);
+        _out.U32(peer.Channel.LocalId);
+        _out.Player(peer.Player);
+        _out.String(token);
+        _out.String(SessionId);
+        _out.Bool(resumed);
+        peer.Transport.Send(_out.Span);
+    }
+
+    private void Revive(Peer peer)
+    {
+        peer.Status = LinkStatus.Ok;
+        if (_sim.Find(peer.Player) is { Connected: false } player) _sim.Join(peer.Player, player.Name);
+    }
+
+    private void Input(Peer peer, ref PacketReader r)
+    {
+        var ack = r.U32();
+        var seq = r.U32();
+        var count = r.Byte();
+        if (r.Failed || seq <= peer.InputSeq) return;
+        peer.InputSeq = seq;
+        if (ack <= _snapshotSeq) peer.AckedSnapshot = ack;
+        for (var i = 0; i < count; i++)
+        {
+            var id = r.U32();
+            var body = r.Bytes(r.U16());
+            if (r.Failed) return;
+            Command(peer, id, body);
+        }
+    }
+
+    private void Command(Peer peer, uint id, ReadOnlySpan<byte> body)
+    {
+        if (State != HostState.Running || _registry.CommandFor(id) is not { } codec) return;
+        var reader = new PacketReader(body);
+        var command = codec.Read(ref reader, peer.Player);
+        if (command is not null && reader.Complete && command.Player == peer.Player) _sim.Enqueue(command);
+    }
+
+    private void Message(Peer peer, byte[] message)
+    {
+        var r = new PacketReader(message);
+        switch ((MessageKind)r.Byte())
+        {
+            case MessageKind.Command:
+                var id = r.U32();
+                Command(peer, id, r.Rest());
+                break;
+            case MessageKind.HandoverReady when State == HostState.HandingOver && peer == _successor:
+                State = HostState.HandedOver;
+                peer.Channel.Send([(byte)MessageKind.HandoverGo]);
+                break;
+        }
+    }
+
+    private void Watch()
+    {
+        // after a host change: tell the systems about whoever did not come back
+        if (_expected.Count > 0 && _now >= _expectedUntil)
+        {
+            foreach (var id in _expected)
+                if (_sim.Find(id) is { Connected: false }) _sim.Leave(id);
+            _expected.Clear();
+        }
+        foreach (var p in _peers)
+        {
+            if (p.Closed) continue;
+            var quiet = _now - p.LastReceived;
+            if (!p.Joined)
+            {
+                if (_now - p.ConnectedAt >= Protocol.HelloTimeout || !p.Transport.IsOpen) Drop(p);
+                continue;
+            }
+            if (p.Status == LinkStatus.Ok && quiet >= Protocol.LagAfter) p.Status = LinkStatus.Lag;
+            if (p.Status == LinkStatus.Lag && quiet >= Protocol.LostAfter)
+            {
+                p.Status = LinkStatus.Lost;
+                _sim.Leave(p.Player);
+            }
+            if (p.Status == LinkStatus.Lost && quiet >= Protocol.LostAfter + Protocol.ResumeWindow) Drop(p);
+        }
+    }
+
+    private void Drop(Peer peer)
+    {
+        peer.Closed = true;
+        peer.Transport.Close();
+    }
+
+    private void Remove(Peer peer)
+    {
+        Drop(peer);
+        if (peer.Joined && _sim.Find(peer.Player) is { Connected: true }) _sim.Leave(peer.Player);
+    }
+
+    private void SendBye(Peer peer, ByeReason reason)
+    {
+        Protocol.Begin(_out, PacketType.Bye);
+        _out.Byte((byte)reason);
+        for (var i = 0; i < 3; i++) peer.Transport.Send(_out.Span);
+    }
+
+    private void Forward()
+    {
+        var events = _sim.LastEvents;
+        for (var i = 0; i < events.Count; i++)
+        {
+            var happened = events[i];
+            if (_registry.EventFor(happened) is { } codec)
+            {
+                _message.Clear();
+                _message.Byte((byte)MessageKind.Event);
+                _message.U32(codec.Id);
+                codec.Write(_message, happened);
+                foreach (var p in _peers)
+                    if (p.Joined && !p.Closed) p.Channel.Send(_message.Span);
+            }
+            if (happened is PlayerVotedOut votedOut) Expel(votedOut.Player);
+        }
+    }
+
+    private void Expel(PlayerId player)
+    {
+        if (player == LocalPlayer)
+        {
+            // voted out while hosting: first move the session to the next player, then leave it
+            if (SuccessorPeer() is { } next && BeginHandover(next.Player)) _leaveAfterHandover = true;
+            return;
+        }
+        if (_peers.Find(p => p.Joined && p.Player == player) is not { } peer) return;
+        _banned[peer.TokenHash] = _now + _options.KickBanSeconds;
+        SendBye(peer, ByeReason.Kicked);
+        Remove(peer);
+    }
+
+    private void Snapshot()
+    {
+        _snapshotAccumulator += Protocol.SnapshotHz;
+        var ticksPerSecond = (int)Math.Round(1 / Simulation.TickSeconds);
+        if (_snapshotAccumulator < ticksPerSecond) return;
+        _snapshotAccumulator -= ticksPerSecond;
+
+        var state = _history[++_snapshotSeq % SnapshotCodec.History];
+        state.Seq = _snapshotSeq;
+        state.Tick = _sim.TickCount;
+        for (var i = 0; i < _registry.Sections.Count; i++) _records.Capture(_registry.Sections[i].Section, state.Sections[i]);
+
+        foreach (var p in _peers)
+        {
+            if (!p.Joined || p.Closed || p.Status == LinkStatus.Lost || p.Transport.Buffered > Protocol.SnapshotBufferMax) continue;
+            var acked = p.AckedSnapshot;
+            var baseline = acked != 0 && _snapshotSeq - acked < SnapshotCodec.History && _history[acked % SnapshotCodec.History].Seq == acked
+                ? _history[acked % SnapshotCodec.History]
+                : null;
+            SnapshotCodec.Write(_out, _registry, state, baseline);
+            p.Transport.Send(_out.Span);
+        }
+    }
+
+    /// <summary>The successor gets a standby copy now and then, so the session survives a host that just disappears.</summary>
+    private void Checkpoint()
+    {
+        if (_now - _checkpointAt < Protocol.CheckpointEvery || SuccessorPeer() is not { } successor || successor.Channel.Pending > 0) return;
+        _checkpointAt = _now;
+        // only one side may hold a standby copy, or two would take over
+        if (_standbyHolder != successor) _standbyHolder?.Channel.Send([(byte)MessageKind.HandoverAbort]);
+        _standbyHolder = successor;
+        successor.Channel.Send(Package().Encode(MessageKind.Handover, standby: true));
+    }
+
+    private HandoverPackage Package() => new(_sim.Save(), SessionId, _nextPlayerId, new Dictionary<string, PlayerId>(_seats));
+
+    public bool BeginHandover(PlayerId to)
+    {
+        if (State != HostState.Running || _peers.Find(p => p.Joined && !p.Closed && p.Player == to && p.Status != LinkStatus.Lost) is not { } peer) return false;
+        _successor = peer;
+        _handoverAt = _now;
+        State = HostState.HandingOver;
+        foreach (var other in _peers)
+            if (other.Joined && other != peer) other.Channel.Send([(byte)MessageKind.HostChanging]);
+        return peer.Channel.Send(Package().Encode(MessageKind.Handover, standby: false));
+    }
+
+    private void AbortHandover()
+    {
+        _successor?.Channel.Send([(byte)MessageKind.HandoverAbort]);
+        foreach (var other in _peers)
+            if (other.Joined && other != _successor) other.Channel.Send([(byte)MessageKind.HandoverAbort]);
+        _standbyHolder = null;
+        _successor = null;
+        _leaveAfterHandover = false;
+        State = HostState.Running;
+    }
+
+    public void End()
+    {
+        foreach (var p in _peers)
+        {
+            if (p.Joined) SendBye(p, ByeReason.SessionEnded);
+            Drop(p);
+        }
+        _peers.Clear();
+    }
+}
