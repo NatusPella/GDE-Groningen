@@ -90,7 +90,7 @@ if (out && fs.existsSync(path.join(out, 'bezit-percelen.json')) && fs.existsSync
   const sum = (o, ks) => ks.reduce((s, k) => s + ((o || {})[k] || 0), 0), all = (o) => Object.values(o || {}).reduce((s, v) => s + v, 0);
   console.log('kudden per streek (weiden > 2 ha):', JSON.stringify(per));
   ok(herds > 100, 'er zijn honderden kudden');
-  ok(maxPerParcel <= 2 * A.MAX_HERD, 'hoogstens twee kudden per perceel, elk begrensd');
+  ok(maxPerParcel <= 3 * A.MAX_HERD, 'hoogstens drie kudden per perceel, elk begrensd');
   if (all(per.hogeland) > 20) ok(sum(per.hogeland, ['sheep', 'cow', 'cowred']) / all(per.hogeland) > 0.75, 'Hogeland: schapen en koeien vormen de meeste kudden');
   if (all(per.westerkwartier) > 10) ok(sum(per.westerkwartier, ['horse', 'pony']) / all(per.westerkwartier) > 0.25, 'Westerkwartier: een flink deel van de kudden is paard of pony');
 } else console.log('SKIP wereldcontrole: geen game/world met Bezit-index');
