@@ -1,0 +1,444 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Environment;
+
+namespace Gde.Transit;
+
+/// <summary>
+/// A train that is in the world now. The picture places its cars along <see cref="Leg"/>'s path, from
+/// Along + HalfLength (the front) back to Along - HalfLength.
+/// </summary>
+public readonly record struct TrainView(TrainId Id, TrainLeg Leg, double Along, WorldPos Position, double Heading, double Speed, int Station, bool AtStation, bool Ridden)
+{
+    /// <summary>Standing at a platform: the doors are open and one can get on or off.</summary>
+    public bool Boardable => AtStation && Station >= 0;
+}
+
+/// <summary>A level crossing: warning lights and bell, and the booms from 0 (up) to 1 (down).</summary>
+public readonly record struct CrossingView(CrossingSite Site, bool Warning, double Boom)
+{
+    public bool StopTraffic => Warning || Boom > 0;
+}
+
+public sealed record RiderView(PlayerId Player, TrainId Train, int Destination, bool GettingOff, bool WantsSkip);
+
+/// <summary>
+/// Trains over the real track. Without passengers a train is a pure function of the clock and is in the world only around
+/// its halts (the game clock runs far faster than a train can drive, as in game/js/trainservice.js). Once someone gets on,
+/// that train drives the whole way at a real speed and calls at every station of its run.
+/// </summary>
+public sealed class TrainSystem : ISystem
+{
+    public const double RideSpeed = 35, RideDwell = 15, BoardReach = 8;
+    public const double WarnAhead = 14, WarnClear = 8, BoomDelay = 3, BoomDown = 5, BoomUp = 4;
+    private const int Capacity = 256;
+    private const double SkipLeaves = 12; // seconds of the drive left after a skip
+
+    private sealed class Passenger(PlayerId player, int destination)
+    {
+        public readonly PlayerId Player = player;
+        public int Destination = destination;
+        public bool GettingOff, WantsSkip;
+    }
+
+    private sealed class Ride
+    {
+        public required TrainLeg Leg;
+        public required TrainId Id;
+        public int Day;
+        public int Boarded;  // the call where the first passenger got on
+        public int Call;     // standing here, or on the way from here
+        public bool Moving;
+        public double Time;  // moving: since departure; standing: until departure
+        public readonly List<Passenger> Aboard = [];
+    }
+
+    private struct Barrier
+    {
+        public bool Threat, Warning;
+        public double For, Boom;
+    }
+
+    private readonly TrainPlan _plan;
+    private readonly IClock _clock;
+    private readonly IWallet? _wallet;
+    private readonly List<Ride> _rides = [];
+    private readonly TrainView[] _trains = new TrainView[Capacity];
+    private readonly double[] _dwellLeft = new double[Capacity];
+    private readonly Barrier[] _barriers;
+    private int _count;
+
+    public TrainSystem(TrainPlan plan, IClock clock, IWallet? wallet = null)
+    {
+        (_plan, _clock, _wallet) = (plan, clock, wallet);
+        _barriers = new Barrier[plan.Crossings.Count];
+    }
+
+    public string Key => "transit.trains";
+    public TrainPlan Plan => _plan;
+
+    /// <summary>Every train in the world as of the last tick.</summary>
+    public ReadOnlySpan<TrainView> Trains => _trains.AsSpan(0, _count);
+
+    public int CrossingCount => _barriers.Length;
+    public CrossingView Crossing(int index) => new(_plan.Crossings[index], _barriers[index].Warning, _barriers[index].Boom);
+
+    public RiderView? Rider(PlayerId player)
+    {
+        foreach (var ride in _rides)
+            foreach (var p in ride.Aboard)
+                if (p.Player == player) return new RiderView(player, ride.Id, p.Destination, p.GettingOff, p.WantsSkip);
+        return null;
+    }
+
+    /// <summary>The fare over a distance (game/js/stationtravel.js).</summary>
+    public static long Fare(double metres) => (long)Math.Clamp(Math.Round(3 + metres / 900, MidpointRounding.AwayFromZero), 4, 8);
+
+    /// <summary>The nearest standing train within reach of a position, for the "get on" prompt.</summary>
+    public TrainId? BoardableNear(WorldPos at)
+    {
+        for (var i = 0; i < _count; i++)
+            if (_trains[i].Boardable && Reaches(_trains[i], at)) return _trains[i].Id;
+        return null;
+    }
+
+    private static bool Reaches(in TrainView train, WorldPos at)
+    {
+        var half = train.Leg.HalfLength;
+        for (var s = -half; ; s += 6)
+        {
+            if (train.Leg.Path.At(train.Along + Math.Min(s, half)).Position.DistanceTo(at) <= BoardReach) return true;
+            if (s >= half) return false;
+        }
+    }
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case BoardTrainCommand c: Board(c, context); break;
+            case LeaveTrainCommand c:
+                if (!TryFind(c.Player, out var ride, out var passenger)) return;
+                if (!ride.Moving && ride.Leg.Calls[ride.Call].Station >= 0) Alight(ride, passenger, context);
+                else passenger.GettingOff = true;
+                break;
+            case SkipRideCommand c:
+                if (!TryFind(c.Player, out _, out var asking)) return;
+                asking.WantsSkip = true;
+                break;
+        }
+    }
+
+    private bool TryFind(PlayerId player, out Ride ride, out Passenger passenger)
+    {
+        foreach (var r in _rides)
+            foreach (var p in r.Aboard)
+                if (p.Player == player)
+                {
+                    (ride, passenger) = (r, p);
+                    return true;
+                }
+        (ride, passenger) = (null!, null!);
+        return false;
+    }
+
+    private void Board(BoardTrainCommand command, SimContext context)
+    {
+        if (TryFind(command.Player, out _, out _) || context.Find(command.Player) is not { } player) return;
+        TrainView? found = null;
+        for (var i = 0; i < _count; i++)
+            if (_trains[i].Id == command.Train) found = _trains[i];
+        if (found is not { Boardable: true } train || !Reaches(train, player.Position))
+        {
+            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
+            return;
+        }
+
+        var leg = train.Leg;
+        var ride = RideOf(train.Id);
+        var from = ride?.Call ?? train.Id.Call; // a train under way keeps the id of where it was first boarded
+        var target = -1;
+        for (var k = from + 1; k < leg.Calls.Length; k++)
+        {
+            if (leg.Calls[k].Station < 0) continue;
+            target = k;
+            if (leg.Calls[k].Station == command.Destination) break;
+        }
+        if (target < 0 || command.Destination >= 0 && leg.Calls[target].Station != command.Destination)
+        {
+            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.not_that_way")));
+            return;
+        }
+        var fare = Fare(leg.Calls[target].Along - leg.Calls[from].Along);
+        if (_wallet is not null && !_wallet.TrySpend(command.Player, fare, new TextKey("transit.train.ticket"), context))
+        {
+            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.no_money")));
+            return;
+        }
+
+        if (ride is null)
+        {
+            _rides.Add(ride = new Ride
+            {
+                Leg = leg, Id = train.Id, Day = _clock.Day, Boarded = from, Call = from,
+                Time = Math.Max(RideDwell, _dwellLeft[IndexOf(train.Id)]),
+            });
+        }
+        ride.Aboard.Add(new Passenger(command.Player, command.Destination));
+        context.Publish(new TrainBoarded(command.Player, ride.Id));
+        Carry(ride, context);
+    }
+
+    private int IndexOf(TrainId id)
+    {
+        for (var i = 0; i < _count; i++)
+            if (_trains[i].Id == id) return i;
+        return 0;
+    }
+
+    private Ride? RideOf(TrainId id)
+    {
+        foreach (var ride in _rides)
+            if (ride.Id == id) return ride;
+        return null;
+    }
+
+    private void Alight(Ride ride, Passenger passenger, SimContext context)
+    {
+        ride.Aboard.Remove(passenger);
+        var call = ride.Leg.Calls[ride.Call];
+        if (context.Find(passenger.Player) is { } player)
+        {
+            var (at, heading) = ride.Leg.Path.At(call.Along);
+            // onto the platform, to the right of the train (y runs south)
+            player.Position = new WorldPos(at.X - Math.Sin(heading) * 4, at.Y + Math.Cos(heading) * 4);
+        }
+        context.Publish(new TrainAlighted(passenger.Player, call.Station));
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is not PlayerLeft left || !TryFind(left.Player, out var ride, out var passenger)) return;
+        // whoever drops out is put down at the station the train is at or came from
+        var call = ride.Call;
+        while (call > 0 && ride.Leg.Calls[call].Station < 0) call--;
+        var (at, _) = ride.Leg.Path.At(ride.Leg.Calls[call].Along);
+        if (context.Find(left.Player) is { } player) player.Position = at;
+        ride.Aboard.Remove(passenger);
+    }
+
+    private static int NextStation(TrainLeg leg, int call)
+    {
+        for (var k = call + 1; k < leg.Calls.Length; k++)
+            if (leg.Calls[k].Station >= 0) return k;
+        return -1;
+    }
+
+    private void Drive(Ride ride, SimContext context)
+    {
+        var next = NextStation(ride.Leg, ride.Call);
+        if (!ride.Moving)
+        {
+            // the end of the line, inside the world
+            if (next < 0)
+            {
+                while (ride.Aboard.Count > 0) Alight(ride, ride.Aboard[0], context);
+                return;
+            }
+            ride.Time -= context.Delta;
+            if (ride.Time > 0) return;
+            context.Publish(new TrainDeparted(ride.Id, ride.Leg.Calls[ride.Call].Station));
+            (ride.Moving, ride.Time) = (true, 0);
+        }
+        var distance = ride.Leg.Calls[next].Along - ride.Leg.Calls[ride.Call].Along;
+        var duration = TrainMotion.Duration(distance, RideSpeed);
+        ride.Time += context.Delta;
+        var skip = true;
+        foreach (var p in ride.Aboard) skip &= p.WantsSkip;
+        if (skip)
+        {
+            ride.Time = Math.Max(ride.Time, duration - SkipLeaves);
+            foreach (var p in ride.Aboard) p.WantsSkip = false;
+        }
+        if (ride.Time < duration) return;
+
+        (ride.Moving, ride.Call, ride.Time) = (false, next, RideDwell);
+        var station = ride.Leg.Calls[next].Station;
+        context.Publish(new TrainArrived(ride.Id, station));
+        for (var i = ride.Aboard.Count - 1; i >= 0; i--)
+        {
+            var p = ride.Aboard[i];
+            if (p.GettingOff || p.Destination == station || NextStation(ride.Leg, next) < 0) Alight(ride, p, context);
+        }
+    }
+
+    private (double Along, double Speed) Where(Ride ride)
+    {
+        var from = ride.Leg.Calls[ride.Call].Along;
+        if (!ride.Moving) return (from, 0);
+        var (distance, speed) = TrainMotion.Between(ride.Time, ride.Leg.Calls[NextStation(ride.Leg, ride.Call)].Along - from, RideSpeed);
+        return (from + distance, speed);
+    }
+
+    private void Show(TrainId id, TrainLeg leg, double along, double speed, int station, bool standing, double dwellLeft, bool ridden)
+    {
+        if (_count == Capacity) return;
+        var (position, heading) = leg.Path.At(along);
+        _dwellLeft[_count] = dwellLeft;
+        _trains[_count++] = new TrainView(id, leg, along, position, heading, speed, station, standing, ridden);
+    }
+
+    private void Carry(Ride ride, SimContext context)
+    {
+        var (position, heading) = ride.Leg.Path.At(Where(ride).Along);
+        foreach (var p in ride.Aboard)
+            if (context.Find(p.Player) is { } player) (player.Position, player.Heading) = (position, heading);
+    }
+
+    private bool Ridden(DayType type, int leg, int call)
+    {
+        foreach (var ride in _rides)
+            if (ride.Id.Type == type && ride.Id.Leg == leg && ride.Day == _clock.Day && call >= ride.Boarded) return true;
+        return false;
+    }
+
+    /// <summary>The scheduled trains around their halts at this moment.</summary>
+    private void Scheduled()
+    {
+        var type = TrainTimetable.TypeOfDay(_clock.Day);
+        var legs = _plan.Legs(type);
+        for (var i = 0; i < legs.Count; i++)
+        {
+            var leg = legs[i];
+            var calls = leg.Calls;
+            var now = _clock.DaySeconds;
+            double start = calls[0].Arrive - TrainPlan.Window, end = calls[^1].Depart + TrainPlan.Window;
+            if (now < start) now += DayClock.DaySeconds;      // past midnight, or the entry before it
+            else if (now > end) now -= DayClock.DaySeconds;
+            if (now < start || now > end) continue;
+            for (var k = 0; k < calls.Length; k++)
+            {
+                var call = calls[k];
+                double along = call.Along, speed = 0, left = 0;
+                if (now < call.Arrive)
+                {
+                    var wait = call.Arrive - now;
+                    if (k == 0 || wait > TrainPlan.Window) continue;
+                    var (distance, v) = TrainMotion.PullAway(wait, TrainPlan.VisitSpeed);
+                    (along, speed) = (call.Along - Math.Min(distance, call.Along - calls[k - 1].Along), v);
+                }
+                else if (now <= call.Depart) left = call.Depart - now;
+                else
+                {
+                    var since = now - call.Depart;
+                    if (k == calls.Length - 1 || since > TrainPlan.Window) continue;
+                    var (distance, v) = TrainMotion.PullAway(since, TrainPlan.VisitSpeed);
+                    (along, speed) = (call.Along + Math.Min(distance, calls[k + 1].Along - call.Along), v);
+                }
+                if (Ridden(type, i, k)) continue;
+                Show(new TrainId(type, i, k), leg, along, speed, call.Station, speed == 0 && now >= call.Arrive && now <= call.Depart, left, false);
+            }
+        }
+    }
+
+    public void Tick(SimContext context)
+    {
+        for (var i = _rides.Count - 1; i >= 0; i--)
+        {
+            Drive(_rides[i], context);
+            if (_rides[i].Aboard.Count == 0) _rides.RemoveAt(i);
+        }
+        _count = 0;
+        foreach (var ride in _rides)
+        {
+            var (along, speed) = Where(ride);
+            // the id a passenger boarded stays the id of the ride
+            Show(ride.Id, ride.Leg, along, speed, ride.Moving ? -1 : ride.Leg.Calls[ride.Call].Station, !ride.Moving, ride.Moving ? 0 : ride.Time, true);
+            Carry(ride, context);
+        }
+        Scheduled();
+        Guard(context);
+    }
+
+    private void Guard(SimContext context)
+    {
+        for (var i = 0; i < _barriers.Length; i++) _barriers[i].Threat = false;
+        for (var i = 0; i < _count; i++)
+        {
+            ref readonly var train = ref _trains[i];
+            var half = train.Leg.HalfLength;
+            foreach (var (crossing, at) in train.Leg.Crossings)
+            {
+                var ahead = at - train.Along;
+                if (Math.Abs(ahead) < half + WarnClear)
+                {
+                    _barriers[crossing].Threat = true;
+                    continue;
+                }
+                if (ahead < 0 || ahead > 600) continue;
+                var run = ahead - half;
+                var eta = train.AtStation ? _dwellLeft[i] + Math.Sqrt(2 * run / TrainPlan.Acceleration) : run / Math.Max(train.Speed, 2);
+                if (eta < WarnAhead) _barriers[crossing].Threat = true;
+            }
+        }
+        for (var i = 0; i < _barriers.Length; i++)
+        {
+            ref var b = ref _barriers[i];
+            if (b.Threat != b.Warning)
+            {
+                (b.Warning, b.For) = (b.Threat, 0);
+                context.Publish(new CrossingChanged(i, b.Warning));
+            }
+            if (b.Warning)
+            {
+                b.For += context.Delta;
+                if (b.For > BoomDelay) b.Boom = Math.Min(1, b.Boom + context.Delta / BoomDown);
+            }
+            else b.Boom = Math.Max(0, b.Boom - context.Delta / BoomUp);
+        }
+    }
+
+    public JsonNode Save()
+    {
+        var rides = new JsonArray();
+        foreach (var r in _rides)
+        {
+            var aboard = new JsonArray();
+            foreach (var p in r.Aboard) aboard.Add(new JsonArray(p.Player.Value, p.Destination, p.GettingOff, p.WantsSkip));
+            rides.Add(new JsonObject
+            {
+                ["type"] = (int)r.Id.Type, ["leg"] = r.Leg.Id, ["from"] = r.Id.Call, ["day"] = r.Day,
+                ["call"] = r.Call, ["moving"] = r.Moving, ["time"] = r.Time, ["aboard"] = aboard,
+            });
+        }
+        return new JsonObject { ["rides"] = rides };
+    }
+
+    public void Load(JsonNode data)
+    {
+        _rides.Clear();
+        _count = 0;
+        Array.Clear(_barriers);
+        foreach (var n in data["rides"]!.AsArray())
+        {
+            var type = (DayType)n!["type"]!.GetValue<int>();
+            var legs = _plan.Legs(type);
+            var id = n["leg"]!.GetValue<string>();
+            var index = 0;
+            while (index < legs.Count && legs[index].Id != id) index++;
+            var (from, call) = (n["from"]!.GetValue<int>(), n["call"]!.GetValue<int>());
+            if (index == legs.Count || call >= legs[index].Calls.Length) continue; // another timetable: the ride is lost
+            var ride = new Ride
+            {
+                Leg = legs[index], Id = new TrainId(type, index, from), Day = n["day"]!.GetValue<int>(), Boarded = from, Call = call,
+                Moving = n["moving"]!.GetValue<bool>(), Time = n["time"]!.GetValue<double>(),
+            };
+            foreach (var p in n["aboard"]!.AsArray())
+                ride.Aboard.Add(new Passenger(new PlayerId(p![0]!.GetValue<int>()), p[1]!.GetValue<int>())
+                {
+                    GettingOff = p[2]!.GetValue<bool>(), WantsSkip = p[3]!.GetValue<bool>(),
+                });
+            _rides.Add(ride);
+        }
+    }
+}

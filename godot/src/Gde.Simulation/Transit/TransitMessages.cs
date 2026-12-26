@@ -1,0 +1,26 @@
+using Gde.Core;
+
+namespace Gde.Transit;
+
+/// <summary>Get on a train standing near. Destination is a station index of the timetable, -1 to stay until the end.</summary>
+public sealed record BoardTrainCommand(PlayerId Player, TrainId Train, int Destination = -1) : ICommand;
+
+/// <summary>Get off: now at a platform, otherwise at the next one.</summary>
+public sealed record LeaveTrainCommand(PlayerId Player) : ICommand;
+
+/// <summary>Ready to skip to the next station; the train jumps when everyone aboard is.</summary>
+public sealed record SkipRideCommand(PlayerId Player) : ICommand;
+
+public sealed record BoardBusCommand(PlayerId Player, BusId Bus) : ICommand;
+
+/// <summary>Get off the bus: now at a stop, otherwise at the next one.</summary>
+public sealed record LeaveBusCommand(PlayerId Player) : ICommand;
+
+public sealed record TrainBoarded(PlayerId Player, TrainId Train) : IEvent;
+public sealed record TrainAlighted(PlayerId Player, int Station) : IEvent;
+public sealed record TrainArrived(TrainId Train, int Station) : IEvent;
+public sealed record TrainDeparted(TrainId Train, int Station) : IEvent;
+public sealed record BusBoarded(PlayerId Player, BusId Bus) : IEvent;
+public sealed record BusAlighted(PlayerId Player, BusId Bus) : IEvent;
+public sealed record TransitRefused(PlayerId Player, TextKey Reason) : IEvent;
+public sealed record CrossingChanged(int Crossing, bool Warning) : IEvent;
