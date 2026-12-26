@@ -252,6 +252,11 @@
    "zin": 0,
    "host": 0
   },
+  "home.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
   "hud_panel.js": {
    "rol": 2,
    "zin": 0,
