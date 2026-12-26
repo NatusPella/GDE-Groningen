@@ -46,6 +46,7 @@ public sealed partial class GameSession
     public BusinessModule Business { get; private set; } = null!;
     public WardrobeSystem Wardrobe { get; private set; } = null!;
     public ProgressSystem Progress { get; private set; } = null!;
+    public ProgressCatalog ProgressCatalog { get; private set; } = null!;
     public PlaceCatalog PlaceCatalog { get; private set; } = null!;
     public PlacesSystem Places { get; private set; } = null!;
     public CountrysideData CountrysideData { get; private set; } = null!;
@@ -105,7 +106,8 @@ public sealed partial class GameSession
         Simulation.Add(Wardrobe);
 
         Imported = _imported;
-        Progress = new ProgressSystem(ProgressCatalog.Load(Data("progress")), Economy.Wallet, this, player => Imported.Get(player)?.Achievements);
+        ProgressCatalog = ProgressCatalog.Load(Data("progress"));
+        Progress = new ProgressSystem(ProgressCatalog, Economy.Wallet, this, player => Imported.Get(player)?.Achievements);
         Simulation.Add(Progress);
 
         CountrysideData = CountrysideData.Load(Data("countryside"));

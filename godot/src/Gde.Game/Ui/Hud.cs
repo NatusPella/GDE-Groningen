@@ -9,6 +9,7 @@ public partial class Hud : CanvasLayer
     private readonly Texts _texts;
     private Label _speed = null!, _prompt = null!, _help = null!, _message = null!, _status = null!, _goal = null!, _subtitle = null!;
     private Control _menu = null!;
+    private VBoxContainer _box = null!;
     private double _messageTime;
 
     public event Action? SaveChosen;
@@ -20,6 +21,17 @@ public partial class Hud : CanvasLayer
     public Hud(Texts texts) => _texts = texts;
 
     public bool MenuOpen => _menu.Visible;
+
+    /// <summary>An extra line in the pause menu, above quit. Choosing it closes the menu.</summary>
+    public void AddMenu(string key, Action chosen)
+    {
+        Choice(_box, key, () =>
+        {
+            SetMenu(false);
+            chosen();
+        });
+        _box.MoveChild(_box.GetChild(-1), _box.GetChildCount() - 2);
+    }
 
     public override void _Ready()
     {
@@ -44,7 +56,7 @@ public partial class Hud : CanvasLayer
         _menu = new CenterContainer { Visible = false };
         _menu.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var panel = new PanelContainer();
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(360, 0) };
+        var box = _box = new VBoxContainer { CustomMinimumSize = new Vector2(360, 0) };
         box.AddThemeConstantOverride("separation", 12);
         box.AddChild(new Label { Text = _texts[new TextKey("ui.title")], HorizontalAlignment = HorizontalAlignment.Center });
         Choice(box, "ui.resume", () => SetMenu(false));

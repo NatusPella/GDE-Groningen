@@ -52,7 +52,7 @@ public static class Props
             arrays[(int)Mesh.ArrayType.Color] = _colors.ToArray();
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            mesh.SurfaceSetMaterial(0, new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f });
+            mesh.SurfaceSetMaterial(0, Atmosphere.AtmosphereDirector.PropMaterial);
             return mesh;
         }
     }
