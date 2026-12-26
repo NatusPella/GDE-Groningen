@@ -11,7 +11,12 @@
   <!-- The parts of the Godot project that do not touch Godot, so the soak test runs the real wiring.
        Their namespace Gde.Game is renamed: inside Gde.* it would hide test helpers called Game. -->
   <ItemGroup>
-    <GameSource Include="../../src/Gde.Game/GameSession.cs;../../src/Gde.Game/GameWorld.cs" />
+    <GameSource Include="../../src/Gde.Game/GameSession*.cs;../../src/Gde.Game/GameWorld.cs" />
+    <GameSource Include="../../src/Gde.Game/Services/ServicesModule.cs;../../src/Gde.Game/Services/ServiceSurroundings.cs;../../src/Gde.Game/Services/ServiceGeography.cs" />
+    <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
+    <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/SideJobs/SideJobHost.cs;../../src/Gde.Game/SideJobs/ProvinceSideJobWorld.cs" />
+    <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs" />
     <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs" />
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs" />
     <!-- the engine-free parts of input -->

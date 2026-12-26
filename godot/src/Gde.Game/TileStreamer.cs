@@ -58,8 +58,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly List<(int X, int Y)> _blocks = Blocks(directory);
 
     private readonly Material _surface = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
-    private readonly Material _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://flat.gdshader") };
+    private readonly Material _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/water.gdshader") };
     private readonly ShaderMaterial _distant = new() { Shader = GD.Load<Shader>("res://horizon.gdshader") };
+
+    /// <summary>Told of the street lamps of near cells, so they shine at night.</summary>
+    public Atmosphere.AtmosphereDirector? Lamps { get; set; }
     private readonly Dictionary<InstanceKind, Mesh> _props = [];
     private readonly bool _hasFar = Directory.Exists(Path.Combine(directory, "far"));
 
@@ -296,6 +299,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(size);
             multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(item.X, item.Y, item.Z)));
         }
+        if (tile.Level == Level.Near) Lamps?.AddLamps(cell, cell.X, cell.Y, part.Kind, items);
         // the range is measured from the middle of the instances, a cell reaches further than that
         Range(Add(cell, multi), 0, Props.Range(part.Kind) + 150);
     }
@@ -372,7 +376,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonUnloadRadius);
     }
 
-    private static void Drop<TKey>(Dictionary<TKey, Tile> tiles, double x, double y, Func<Tile, bool> gone) where TKey : notnull
+    private void Drop<TKey>(Dictionary<TKey, Tile> tiles, double x, double y, Func<Tile, bool> gone) where TKey : notnull
     {
         foreach (var (key, tile) in tiles)
         {
@@ -383,15 +387,16 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
     }
 
-    private static void Free(Tile tile)
+    private void Free(Tile tile)
     {
         tile.Gone = true;
         foreach (var cell in tile.Cells) Free(cell);
         tile.Cells.Clear();
     }
 
-    private static void Free(Cell cell)
+    private void Free(Cell cell)
     {
+        Lamps?.RemoveLamps(cell);
         FreeBody(cell);
         foreach (var instance in cell.Instances) RenderingServer.FreeRid(instance);
         foreach (var resource in cell.Resources) resource.Dispose();

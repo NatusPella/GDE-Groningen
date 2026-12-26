@@ -1,0 +1,190 @@
+using Gde.Atlas;
+using Gde.Core;
+using Gde.Cutscenes;
+using Gde.Game.Activities;
+using Gde.Game.Audio;
+using Gde.Game.Business;
+using Gde.Game.Combat;
+using Gde.Game.Craft;
+using Gde.Game.Interiors;
+using Gde.Game.Map;
+using Gde.Game.Places;
+using Gde.Game.Progress;
+using Gde.Game.Services;
+using Gde.Game.SideJobs;
+using Gde.Game.Story;
+using Gde.Game.Ui;
+using Gde.Game.Wardrobe;
+using Gde.Story;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>The presentation of the other systems, and the screens.</summary>
+public partial class Main
+{
+    private Texts _texts = null!;
+    private Hud? _hud;
+    private NavigationUi? _nav;
+    private AudioDirector? _audio;
+    private Dialogue _dialogue = null!;
+    private CutsceneDirector? _director;
+    private CombatView? _combat;
+    private ServicesView? _servicesView;
+    private ActivitiesView? _activities;
+    private InteriorController? _interiors;
+    private SideJobsView? _sideJobs;
+    private CraftController? _craft;
+    private SheetScreen? _sheet;
+    private Control _sheets = null!;
+    private ChoiceMenu? _shop;
+    private StoryGuideView _guide = null!;
+    private Notices? _notices;
+    private BusinessPages _businessPages = null!;
+    private FarmPages _farmPages = null!;
+    private ClosetPages _closetPages = null!;
+    private BarberPages _barberPages = null!;
+    private AchievementPages _achievementPages = null!;
+
+    private void SetupModules()
+    {
+        _texts = Texts.Load();
+        SetupWorldViews();
+    }
+
+    private string Translate(TextKey key) => _texts[key];
+    private string T(string key) => _texts[new TextKey(key)];
+    private string T(TextKey key) => _texts[key];
+
+    /// <summary>Everything that is on the screen of the local player or heard by them.</summary>
+    private void SetupScreen(string world)
+    {
+        _hud = new Hud(_texts);
+        AddChild(_hud);
+        _audio = new AudioDirector();
+        AddChild(_audio);
+        _audio.Attach(Me, new AudioPlaces(_session));
+        _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
+        _nav.Command += Send;
+        _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
+        AddChild(_nav);
+        _nav.LoadWorld(world);
+        _dialogue = new Dialogue();
+        _dialogue.Setup(_texts, _hud, _audio);
+        AddChild(_dialogue);
+        SetupCutscenes();
+
+        _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera);
+        _combat.Command += Send;
+        _combat.Relocate += Relocate;
+        AddChild(_combat);
+        _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
+        AddChild(_servicesView);
+        _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me);
+        AddChild(_activities);
+        _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
+        AddChild(_interiors);
+        _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
+        AddChild(_sideJobs);
+        _craft = new CraftController(_session.Craft, Me, Send, _texts);
+        AddChild(_craft);
+        SetupSheets();
+        AddChild(_guide = new StoryGuideView(_session, Me));
+
+        _hud.SaveChosen += SaveGame;
+        _hud.LoadChosen += LoadGame;
+        _hud.QuitChosen += Quit;
+        _hud.AddMenu("ui.story.errands", ShowErrands);
+        _hud.AddMenu("ui.wait_night", WaitForNight);
+        _hud.AddMenu("progressui.title", () => Open(_achievementPages));
+        _hud.AddMenu("businessui.title", () => Open(_businessPages));
+        _hud.AddMenu("businessui.farm.title", () => Open(_farmPages));
+        _hud.Say("ui.loading");
+        _audio.PlayTheme();
+    }
+
+    private void SetupCutscenes()
+    {
+        var data = ProjectSettings.GlobalizePath("res://../../data-src/cutscenes");
+        _director = new CutsceneDirector
+        {
+            // a film waits until the world around its place is on screen
+            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false),
+            Clear = _session.World.Clear,
+        };
+        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _session.GameDirectory,
+            () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
+        _director.Finished += scene => Send(new SceneFinished(Me, scene));
+        _director.SoundRequested += sound => _audio?.PlaySfx(sound);
+        _director.FilmingChanged += filming =>
+        {
+            if (!filming) _camera.MakeCurrent();
+            // a film has the screen to itself
+            _hud!.Dashboard(!filming);
+            if (_nav is not null) _nav.Visible = !filming;
+        };
+        AddChild(_director);
+    }
+
+    private void SetupSheets()
+    {
+        _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me };
+        _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me };
+        _closetPages = new ClosetPages(_session.Wardrobe, Translate) { Me = Me };
+        _barberPages = new BarberPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
+        _achievementPages = new AchievementPages(_session.Progress, _session.ProgressCatalog, Translate) { Me = Me };
+        var layer = new CanvasLayer { Layer = 4 };
+        AddChild(layer);
+        layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
+        _sheets.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _shop = new ChoiceMenu { Layer = 4 };
+        AddChild(_shop);
+        _notices = new Notices(_session.ProgressCatalog, Translate) { Me = Me };
+        AddChild(new NoticeView(_notices));
+    }
+
+    private void Open(Pages pages)
+    {
+        _sheet?.QueueFree();
+        _sheet = new SheetScreen(pages, _texts);
+        _sheet.Command += Send;
+        _sheet.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _sheets.AddChild(_sheet);
+        _sheet.Open();
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    private void DrawModules(double delta, float blend)
+    {
+        if (_hud is null) return;
+        var onFoot = !_driving && !Carried;
+        var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);
+        if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false) || (_shop?.Open ?? false);
+        _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
+        _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        _interiors!.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
+        _guide.Update(Focus, _originX, _originY);
+        _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        _craft!.Refresh(Focus, _originX, _originY);
+        _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
+        _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
+    }
+
+    /// <summary>Where the sounds of events come from.</summary>
+    private sealed class AudioPlaces(GameSession session) : IAudioPlaces
+    {
+        public WorldPos? Player(PlayerId player) => session.Simulation.Find(player)?.Position;
+        public string? VehicleFamily(EntityId vehicle) => session.Vehicles.Find(vehicle)?.Spec.Family.ToString().ToLowerInvariant();
+        public WorldPos? Station(int station) => null;
+        public WorldPos? Crossing(int crossing) => session.Trains?.Crossing(crossing).Site is { } site ? new WorldPos(site.X, site.Y) : null;
+
+        public WorldPos? Bridge(long bridge)
+        {
+            foreach (var span in session.Transit?.Bridges ?? [])
+                if (span.Id == bridge) return new WorldPos((span.Ax + span.Bx) / 2, (span.Ay + span.By) / 2);
+            return null;
+        }
+
+        public WorldPos? Aircraft(EntityId vehicle) => session.Vehicles.Find(vehicle)?.Position;
+    }
+}

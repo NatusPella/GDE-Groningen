@@ -18,6 +18,8 @@
   "map.layer.fog": "Mist",
   "map.travel.propose": "Stel voor: samen hierheen reizen",
   "map.travel.unknown": "Die bestemming is er niet meer",
+  "map.travel.wanted": "Niet zolang je gezocht wordt",
+  "map.travel.vehicle": "Stap eerst uit",
   "map.pick.station": "Station {0}",
   "map.pick.signpost": "Wegwijzer",
   "map.signpost.line": "{0} · {1}",

@@ -50,6 +50,9 @@ public static class Replication
         registry.Command<SwitchSeat>("game.seat", static (w, c) => w.I32(c.Seat), static (ref PacketReader r, PlayerId p) => new SwitchSeat(p, r.I32()));
         registry.Command<StartMission>("game.mission", static (w, c) => w.String(c.Step), static (ref PacketReader r, PlayerId p) => new StartMission(p, r.String(64)));
         registry.Command<ChooseOption>("game.choose", static (w, c) => w.I32(c.Option), static (ref PacketReader r, PlayerId p) => new ChooseOption(p, r.I32()));
+        registry.Command<StoryAct>("game.story.act", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new StoryAct(p));
+        registry.Command<PickStoryStep>("game.story.pick", static (w, c) => w.String(c.Step ?? ""),
+            static (ref PacketReader r, PlayerId p) => r.String(64) is { Length: > 0 } step ? new PickStoryStep(p, step) : new PickStoryStep(p, null));
         registry.Command<SceneFinished>("game.scene", static (w, c) => w.String(c.Scene), static (ref PacketReader r, PlayerId p) => new SceneFinished(p, r.String(128)));
     }
 

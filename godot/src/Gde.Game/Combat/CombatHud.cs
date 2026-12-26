@@ -92,7 +92,7 @@ public partial class CombatHud : CanvasLayer
 
     private static void Place(Control root, Control control, float left, float top, float right, float bottom)
     {
-        root.AddChild(control);
+        if (control.GetParent() is null) root.AddChild(control);
         (control.AnchorLeft, control.AnchorTop, control.AnchorRight, control.AnchorBottom) = (left, top, right, bottom);
     }
 

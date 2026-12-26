@@ -9,6 +9,7 @@ public partial class Hud : CanvasLayer
     private readonly Texts _texts;
     private Label _speed = null!, _prompt = null!, _help = null!, _message = null!, _status = null!, _goal = null!, _subtitle = null!;
     private Control _menu = null!;
+    private VBoxContainer _box = null!;
     private double _messageTime;
 
     public event Action? SaveChosen;
@@ -21,6 +22,17 @@ public partial class Hud : CanvasLayer
 
     public bool MenuOpen => _menu.Visible;
 
+    /// <summary>An extra line in the pause menu, above quit. Choosing it closes the menu.</summary>
+    public void AddMenu(string key, Action chosen)
+    {
+        Choice(_box, key, () =>
+        {
+            SetMenu(false);
+            chosen();
+        });
+        _box.MoveChild(_box.GetChild(-1), _box.GetChildCount() - 2);
+    }
+
     public override void _Ready()
     {
         var font = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
@@ -32,7 +44,8 @@ public partial class Hud : CanvasLayer
         _prompt = Line(root, Control.LayoutPreset.CenterBottom, 30);
         _prompt.OffsetTop = _prompt.OffsetBottom = -120;
         _help = Line(root, Control.LayoutPreset.BottomLeft, 20);
-        _message = Line(root, Control.LayoutPreset.CenterTop, 36);
+        _message = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        Place(root, _message, 30, 0.25f, 0.04f, 0.75f, 0.12f);
         _status = new Label { HorizontalAlignment = HorizontalAlignment.Right };
         Place(root, _status, 30, 0.6f, 0.02f, 0.98f, 0.12f);
         _goal = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -43,7 +56,7 @@ public partial class Hud : CanvasLayer
         _menu = new CenterContainer { Visible = false };
         _menu.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var panel = new PanelContainer();
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(360, 0) };
+        var box = _box = new VBoxContainer { CustomMinimumSize = new Vector2(360, 0) };
         box.AddThemeConstantOverride("separation", 12);
         box.AddChild(new Label { Text = _texts[new TextKey("ui.title")], HorizontalAlignment = HorizontalAlignment.Center });
         Choice(box, "ui.resume", () => SetMenu(false));
@@ -83,6 +96,9 @@ public partial class Hud : CanvasLayer
 
     public void Subtitle(string text) => _subtitle.Text = text;
 
+    /// <summary>Speed, help, clock and goal; off while a film plays. Messages, subtitles and the menu stay.</summary>
+    public void Dashboard(bool visible) => _speed.Visible = _help.Visible = _status.Visible = _goal.Visible = _prompt.Visible = visible;
+
     private void Choice(Container box, string key, Action chosen)
     {
         var button = new Button { Text = _texts[new TextKey(key)] };
@@ -96,16 +112,22 @@ public partial class Hud : CanvasLayer
         Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
-    public void Say(string key)
+    public void Say(string key) => SayText(_texts[new TextKey(key)]);
+
+    /// <summary>An already translated and formatted message.</summary>
+    public void SayText(string text)
     {
-        _message.Text = _texts[new TextKey(key)];
+        _message.Text = text;
         _messageTime = 2.5;
     }
 
-    public void Show(string? promptKey, string helpKey, int? kmh)
+    /// <summary>A prompt that is already text, over the one of <see cref="Show"/>.</summary>
+    public void Prompt(string text) => _prompt.Text = text;
+
+    public void Show(string? promptKey, string? helpKey, int? kmh)
     {
         _prompt.Text = promptKey is null ? "" : _texts[new TextKey(promptKey)];
-        _help.Text = _texts[new TextKey(helpKey)];
+        _help.Text = helpKey is null ? "" : _texts[new TextKey(helpKey)];
         _speed.Text = kmh is { } v ? string.Format(_texts[new TextKey("ui.speed")], v) : "";
     }
 

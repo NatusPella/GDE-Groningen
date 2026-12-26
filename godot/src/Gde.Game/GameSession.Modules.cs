@@ -1,0 +1,148 @@
+using System.Text.Json;
+using Gde.Activities;
+using Gde.Business;
+using Gde.Combat;
+using Gde.Core;
+using Gde.Economy;
+using Gde.Countryside;
+using Gde.Game.Craft;
+using Gde.Game.SideJobs;
+using Gde.Game.Activities;
+using Gde.Game.Combat;
+using Gde.Game.Interiors;
+using Gde.Game.Services;
+using Gde.Game.Transit;
+using Gde.Interiors;
+using Gde.Net;
+using Gde.Places;
+using Gde.Progress;
+using Gde.Saving;
+using Gde.SideJobs;
+using Gde.Transit;
+using Gde.Vehicles;
+using Gde.Wardrobe;
+using Gde.World;
+
+namespace Gde.Game;
+
+/// <summary>The systems that sit on top of the driving, police and story core. Order matters only for events.</summary>
+public sealed partial class GameSession
+{
+    public string WorldDirectory { get; }
+    public string GameDirectory { get; }
+
+    public VehicleCatalog VehicleCatalog { get; private set; } = null!;
+    public ServicesModule Services { get; private set; } = null!;
+    public CombatCatalog CombatCatalog { get; private set; } = null!;
+    public CombatSystem Combat { get; private set; } = null!;
+    public CombatSurroundings CombatSurroundings { get; private set; } = null!;
+    public ActivitySystem Activities { get; private set; } = null!;
+    public InteriorContent InteriorContent { get; private set; } = null!;
+    public InteriorSurroundings InteriorSurroundings { get; private set; } = null!;
+    public InteriorSystem Interiors { get; private set; } = null!;
+    public SideJobSystem SideJobs { get; private set; } = null!;
+    public CraftData CraftData { get; private set; } = null!;
+    public CraftModule Craft { get; private set; } = null!;
+    public BusinessModule Business { get; private set; } = null!;
+    public WardrobeSystem Wardrobe { get; private set; } = null!;
+    public ProgressSystem Progress { get; private set; } = null!;
+    public ProgressCatalog ProgressCatalog { get; private set; } = null!;
+    public PlaceCatalog PlaceCatalog { get; private set; } = null!;
+    public PlacesSystem Places { get; private set; } = null!;
+    public CountrysideData CountrysideData { get; private set; } = null!;
+    public CountrysideSystem Countryside { get; private set; } = null!;
+    public VoteSystem Votes { get; private set; } = null!;
+    public ImportedGames Imported { get; private set; } = null!;
+
+    /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
+    public TransitData? Transit { get; private set; }
+    public TrainSystem? Trains { get; private set; }
+    public BusSystem? Buses { get; private set; }
+    public BridgeSystem? Bridges { get; private set; }
+    public LockSystem? Locks { get; private set; }
+
+    private void AddModules(string dataDirectory, NavGraph graph, WorldIndex index)
+    {
+        string Data(string name) => Path.Combine(dataDirectory, name);
+        // slow and independent of the simulation: read on the side
+        var transit = Task.Run(() => LoadTransit(dataDirectory));
+        var buildings = Task.Run(() =>
+        {
+            var content = InteriorContent.Load(Data("interiors"));
+            return (content, BuildingIndex.Load(WorldDirectory, content, graph));
+        });
+
+        Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
+
+        CombatCatalog = CombatCatalog.Load(Data("combat"));
+        CombatSurroundings = new CombatSurroundings(Pedestrians, Vehicles, Traffic, World, Simulation,
+            player => Story.MissionOf(player) is not null, Gde.Game.Combat.CombatSurroundings.LoadHospitals(WorldDirectory));
+        Combat = new CombatSystem(CombatCatalog, new ShopArsenal(Economy.Shop), CombatSurroundings);
+        Simulation.Add(Combat);
+
+        Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather));
+        Simulation.Add(Activities);
+
+        var (interiorContent, buildingIndex) = buildings.GetAwaiter().GetResult();
+        InteriorContent = interiorContent;
+        InteriorSurroundings = new InteriorSurroundings(buildingIndex, () => Clock.Hour, () => Clock.Day, player => Police.Status(player).Stars);
+        Interiors = new InteriorSystem(interiorContent, Economy.Wallet, InteriorSurroundings);
+        Simulation.Add(Interiors);
+
+        SideJobs = SideJobHost.AddTo(Simulation, Economy, Vehicles, dataDirectory,
+            new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel),
+            player => Story.MissionOf(player) is not null);
+
+        PlaceCatalog = PlaceCatalog.Load(Data("places"));
+        foreach (var (area, level) in PlaceCatalog.HouseAreas()) Economy.Property.AddArea(area, level);
+        // every field counts as beside a road and outside the named districts: the data has neither
+        foreach (var p in PlaceCatalog.Parcels) Economy.Property.AddParcel(new ParcelDef(p.Id, p.Kind, p.Ha, "weg", "overig", p.Soil));
+        Places = new PlacesSystem(PlaceCatalog);
+        Simulation.Add(Places);
+
+        Business = BusinessModule.AddTo(Simulation, BusinessCatalog.Load(Data("business")), Economy.Wallet, new EconomyLand(Economy.Property));
+        Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
+            shopsClosedFor: player => Police.Status(player).Stars > 0);
+        Simulation.Add(Wardrobe);
+
+        Imported = _imported;
+        ProgressCatalog = ProgressCatalog.Load(Data("progress"));
+        Progress = new ProgressSystem(ProgressCatalog, Economy.Wallet, this, player => Imported.Get(player)?.Achievements);
+        Simulation.Add(Progress);
+
+        CountrysideData = CountrysideData.Load(Data("countryside"));
+        var countryIndex = File.Exists(Path.Combine(WorldDirectory, "index-provincie.json")) ? "index-provincie.json" : "index.json";
+        Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory, countryIndex), this, this);
+        Simulation.Add(Countryside);
+
+        Votes = new VoteSystem();
+        Simulation.Add(Votes);
+
+        Transit = transit.GetAwaiter().GetResult();
+        if (Transit is not null) AddTransit(dataDirectory, Transit);
+
+        Simulation.Add(new Glue(this));
+        Map.TravelBlock = player => Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
+            : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
+    }
+
+    private TransitData? LoadTransit(string dataDirectory)
+    {
+        if (!File.Exists(Path.Combine(WorldDirectory, "index-provincie.json"))) return null;
+        return TransitData.Load(WorldDirectory, GameDirectory);
+    }
+
+    private void AddTransit(string dataDirectory, TransitData transit)
+    {
+        var plan = TrainPlan.Build(RailData.Load(WorldDirectory), transit.Timetable, File.ReadAllText(Path.Combine(dataDirectory, "transit", "network.json")));
+        Trains = new TrainSystem(plan, Clock, Economy.Wallet);
+        Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index-provincie.json")));
+        Bridges = new BridgeSystem(transit.Bridges);
+        Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
+        Simulation.Add(Trains);
+        Simulation.Add(Buses);
+        Simulation.Add(Bridges);
+        Simulation.Add(Locks);
+        Simulation.Add(new TourBoatSystem(transit.Boat, Clock, Bridges));
+    }
+}

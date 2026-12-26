@@ -1,10 +1,16 @@
 // All opaque world geometry. COLOR.a holds the surface and facade style (Gde.World.Surface).
 shader_type spatial;
 
+#include "res://Atmosphere/atmosphere.gdshaderinc"
+
 varying vec3 local_position;
+varying vec3 render_position;
+varying float up_part;
 
 void vertex() {
     local_position = VERTEX;
+    render_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    up_part = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y;
 }
 
 float noise(vec2 p) {
@@ -30,6 +36,8 @@ void fragment() {
     bool shop = code >= 128;
     vec3 colour = pow(COLOR.rgb, vec3(2.2));
     float rough = 0.92;
+    float spec = 0.5;
+    vec3 glow = vec3(0.0);
     vec3 p = local_position;
     // patterns fade out where they would shimmer
     float close_up = clamp(1.5 - length(fwidth(p.xz)) * 3.0, 0.0, 1.0);
@@ -89,6 +97,7 @@ void fragment() {
         colour = mix(colour, mix(colour * 0.62, frame_colour, detail), frame * max(detail, 0.3));
         colour = mix(colour, glass, pane * mix(0.55, 1.0, detail));
         rough = mix(rough, 0.15, pane);
+        glow = gde_window_light(floor(UV), COLOR.r) * pane;
     } else if (surface == 5) {
         float course = fract(p.y * 3.2);
         colour *= mix(1.0, 0.8 + 0.3 * course, close_up);
@@ -123,6 +132,10 @@ void fragment() {
         colour *= mix(1.0, (0.85 + 0.3 * noise(floor(bricks) * 5.1)) * (1.0 - 0.25 * joint), close_up);
     }
 
+    // grass and soil soak up most of the rain
+    gde_wet_surface(render_position, up_part, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);
     ALBEDO = colour;
     ROUGHNESS = rough;
+    SPECULAR = spec;
+    EMISSION = glow;
 }

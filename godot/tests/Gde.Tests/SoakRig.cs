@@ -156,12 +156,11 @@ internal sealed class SoakRig : IDisposable
     {
         var start = Stopwatch.GetTimestamp();
         var session = new GameSession(_world, Path.Combine(Repository(), "godot", "data-src"), _saves);
-        Bridges = new BridgeSystem(_spans);
-        Locks = new LockSystem(_lockDefinitions);
-        Votes = new VoteSystem();
+        Bridges = session.Bridges!;
+        Locks = session.Locks!;
+        Votes = session.Votes;
         Map = new MapSystem();
         Phone = new PhoneSystem();
-        foreach (var system in new ISystem[] { Bridges, Locks, Votes }) session.Simulation.Add(system);
         session.Economy.Property.AddArea("binnenstad", "wijk");
         session.Economy.Property.AddParcel(new ParcelDef("p-1", "a", 2.5, "vrij", "overig"));
         var field = typeof(Simulation).GetField("_systems", BindingFlags.NonPublic | BindingFlags.Instance)!;
@@ -617,7 +616,7 @@ internal sealed class SoakRig : IDisposable
             foreach (var p in v.Occupants)
                 if (p is { } id && Sim.Find(id) is { Connected: true }) Check.That(seated.Add(id), $"player {id.Value} in two seats at {at}");
         }
-        Check.That(Session.Vehicles.Vehicles.Count <= 4 * _playerCount, $"{Session.Vehicles.Vehicles.Count} vehicles at {at}");
+        Check.That(Session.Vehicles.Vehicles.Count <= 4 * _playerCount + Session.CraftData.Berths.Length, $"{Session.Vehicles.Vehicles.Count} vehicles at {at}");
         var traffic = Session.Traffic.Vehicles;
         Check.That(traffic.Length <= 340, $"{traffic.Length} traffic at {at}");
         foreach (var t in traffic) Check.That(Sane(t.Position.X) && Sane(t.Position.Y) && Sane(t.Speed), $"traffic {t.Id} not sane at {at}");

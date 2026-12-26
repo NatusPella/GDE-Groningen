@@ -1,0 +1,128 @@
+using Gde.Core;
+using Gde.Game.Audio;
+using Gde.Story;
+using Gde.Traffic;
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>Status, goal and prompt on screen, and what the player hears.</summary>
+public partial class Main
+{
+    private const double PasserbyReach = 25, TrainHearing = 300;
+
+    private readonly TrafficSound[] _nearTraffic = new TrafficSound[16];
+    private readonly Passerby[] _passersby = new Passerby[32];
+    private readonly TrainSound[] _nearTrains = new TrainSound[4];
+    private readonly WorldPos[] _allSirens = new WorldPos[64];
+    private MeshInstance3D? _beacon;
+    private double _hudTimer;
+
+    private StageDef? Stage => (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me))?.Current;
+
+    private void ShowHud(double delta)
+    {
+        if (Guest)
+        {
+            ShowGuestHud();
+            return;
+        }
+        var step = _session.Story.CurrentStep(Me);
+        var stage = Stage;
+        var startable = _session.Story.MissionOf(Me) is null && step is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+        var target = stage?.At ?? (stage is null ? step?.Start : null);
+        Beacon(target is null ? null : new WorldPos(target.X, target.Y));
+        if (_hud is null) return;
+
+        var flying = _craft?.Active ?? false;
+        _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
+            _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
+        if ((_hudTimer -= delta) > 0) return;
+        _hudTimer = 0.2;
+        _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
+        var goal = step is null ? "" : T(step.Title);
+        if (stage?.Label is { } label) goal += "\n" + T(label);
+        if (stage is { Kind: StageKind.Choice, Question: { } question })
+            goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
+        if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
+        _hud.Goal(goal);
+    }
+
+    private void Beacon(WorldPos? at)
+    {
+        if (_beacon is null)
+        {
+            _beacon = new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 2, BottomRadius = 2, Height = 60, RadialSegments = 12 },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.75f, 0.1f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            };
+            AddChild(_beacon);
+        }
+        _beacon.Visible = at is not null;
+        if (at is { } target) _beacon.Position = Scene(target.X, target.Y, 30);
+    }
+
+    private void Sound(double delta)
+    {
+        var stars = !Guest && _session.Police.Status(Me).Stars > 0;
+        if (_nav is not null)
+        {
+            _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false);
+            _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, Math.PI / 2 - (_driving ? _heading : _walker.Rotation.Y), _cameraYaw,
+                _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);
+        }
+        if (_audio is null) return;
+        _audio.SetListener(new WorldPos(_originX + _camera.Position.X, _originY + _camera.Position.Z, _camera.Position.Y), _cameraYaw);
+        _audio.SetMuffled(_hud!.MenuOpen);
+        _audio.RadioOn = _driving;
+        var craft = _craft?.Craft;
+        _audio.SetVehicle(_driving && craft?.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter)
+            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Held(Key.W) ? 1 : Held(Key.S) ? -1 : 0, Horn: Held(Key.H),
+                EngineOn: MyVehicle?.Spec.Family != VehicleFamily.Bicycle)
+            : null);
+        _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
+            ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Held(Key.W) ? 1 : 0.5, craft.Speed, !craft.OnGround)
+            : null);
+        var weather = _session.Weather.At(FocusX, FocusY);
+        var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;
+        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, Indoors: indoors, ClosedCabin: _driving));
+        var near = 0;
+        foreach (var car in _session.Traffic.Vehicles)
+            if (near < _nearTraffic.Length && car.Kind != VehicleKind.Bike && Math.Abs(car.Position.X - FocusX) < 40 && Math.Abs(car.Position.Y - FocusY) < 40)
+                _nearTraffic[near++] = new TrafficSound(car.Position, car.Speed, EngineKind.Petrol);
+        _audio.SetTraffic(_nearTraffic.AsSpan(0, near));
+        _sirens.AsSpan(0, _sirenCount).CopyTo(_allSirens);
+        var sirens = _sirenCount + (_servicesView?.CopySirens(_allSirens.AsSpan(_sirenCount)) ?? 0);
+        _audio.SetSirens(_allSirens.AsSpan(0, sirens));
+
+        var trains = 0;
+        if (_session.Trains is { } system)
+            foreach (var train in system.Trains)
+                if (trains < _nearTrains.Length && train.Position.DistanceTo(Focus) < TrainHearing)
+                    _nearTrains[trains++] = new TrainSound(train.Position, train.Speed);
+        _audio.SetTrains(_nearTrains.AsSpan(0, trains));
+
+        if (_driving) return;
+        _audio.SetFeet(Focus);
+        var people = 0;
+        for (var i = 0; i < _walkerCount && people < _passersby.Length; i++)
+        {
+            var w = _walkers[i];
+            if (Math.Abs(w.X - FocusX) < PasserbyReach && Math.Abs(w.Y - FocusY) < PasserbyReach)
+                _passersby[people++] = new Passerby(w.Id.Value, new WorldPos(w.X, w.Y));
+        }
+        _audio.SetPassersby(_passersby.AsSpan(0, people));
+    }
+
+    private static EngineKind EngineOf(VehicleFamily? family) => family switch
+    {
+        VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor => EngineKind.Diesel,
+        VehicleFamily.Motorcycle => EngineKind.SportBike,
+        VehicleFamily.Scooter => EngineKind.Moped,
+        VehicleFamily.Boat => EngineKind.Outboard,
+        _ => EngineKind.Petrol,
+    };
+}
