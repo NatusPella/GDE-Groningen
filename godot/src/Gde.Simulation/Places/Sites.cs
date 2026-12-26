@@ -61,7 +61,10 @@ public sealed class SiteIndex
     private static long Key(int x, int y) => (long)x << 32 | (uint)y;
 
     /// <summary>The sites in a box, as indices. Returns how many were written; the rest is left out.</summary>
-    public int Query(double x0, double y0, double x1, double y1, SiteSet set, Span<int> into)
+    public int Query(double x0, double y0, double x1, double y1, SiteSet set, Span<int> into) => Query(x0, y0, x1, y1, set, -1, into);
+
+    /// <summary>As above; with a tier of zero or more only the sites whose marker starts at exactly that zoom level.</summary>
+    internal int Query(double x0, double y0, double x1, double y1, SiteSet set, int tier, Span<int> into)
     {
         var count = 0;
         if (_sites.Length == 0) return 0;
@@ -75,6 +78,7 @@ public sealed class SiteIndex
             {
                 var s = _sites[i];
                 if (!set.Has(s.Kind) || s.X < x0 || s.X > x1 || s.Y < y0 || s.Y > y1) continue;
+                if (tier >= 0 && Markers.MinTier(s) != tier) continue;
                 if (count == into.Length) return count;
                 into[count++] = i;
             }

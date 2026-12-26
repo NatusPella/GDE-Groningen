@@ -81,6 +81,17 @@ public static class PlacesTests
     }
 
     [Test]
+    public static void ProvinceViewKeepsTheImportantMarkers()
+    {
+        Span<int> into = stackalloc int[2048];
+        var count = Markers.Query(Catalog.Sites, -100000, -100000, 100000, 100000, 1, 0, into);
+        var expected = 0;
+        for (var i = 0; i < Catalog.Sites.Count; i++)
+            if (Markers.Category(Catalog.Sites[i].Kind) is not null && Markers.MinTier(Catalog.Sites[i]) <= 1) expected++;
+        Check.Equal(Math.Min(expected, into.Length), count);
+    }
+
+    [Test]
     public static void HomesGoToTheProperty()
     {
         var economy = Economy.EconomyModule.AddTo(new Simulation(), Economy.EconomyCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "economy")));
