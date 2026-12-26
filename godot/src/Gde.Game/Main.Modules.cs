@@ -213,6 +213,10 @@ public partial class Main
     private void Open(Pages pages)
     {
         _sheet?.QueueFree();
+        // what stands where the player is, to buy or to work on
+        _businessPages.Building = _session.PremisesAt(Focus.X, Focus.Y);
+        _businessPages.Bar = _session.SnackBarAt(Focus.X, Focus.Y);
+        _farmPages.Parcel = _session.ParcelAt(Focus.X, Focus.Y);
         _sheet = new SheetScreen(pages, _texts);
         _sheet.Command += Send;
         _sheet.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;

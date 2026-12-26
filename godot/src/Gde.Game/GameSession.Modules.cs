@@ -103,12 +103,12 @@ public sealed partial class GameSession
 
         PlaceCatalog = PlaceCatalog.Load(Data("places"));
         foreach (var (area, level) in PlaceCatalog.HouseAreas()) Economy.Property.AddArea(area, level);
-        // every field counts as beside a road and outside the named districts: the data has neither
-        foreach (var p in PlaceCatalog.Parcels) Economy.Property.AddParcel(new ParcelDef(p.Id, p.Kind, p.Ha, "weg", "overig", p.Soil));
+        RegisterParcels(index);
         Places = new PlacesSystem(PlaceCatalog);
         Simulation.Add(Places);
 
         Business = BusinessModule.AddTo(Simulation, BusinessCatalog.Load(Data("business")), Economy.Wallet, new EconomyLand(Economy.Property));
+        RegisterBusinesses(buildingIndex);
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
             shopsClosedFor: player => Police.Status(player).Stars > 0);
         Simulation.Add(Wardrobe);

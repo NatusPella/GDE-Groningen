@@ -79,6 +79,10 @@ public sealed class BuildingIndex
         return best;
     }
 
+    public IReadOnlyCollection<BuildingInfo> All => _buildings.Values;
+
+    public BuildingInfo? Info(long building) => _buildings.GetValueOrDefault(building);
+
     public InteriorPlan? Plan(long building)
     {
         if (_plans.TryGetValue(building, out var plan)) return plan;
