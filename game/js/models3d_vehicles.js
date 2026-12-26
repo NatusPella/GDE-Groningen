@@ -2117,7 +2117,7 @@ export function trekkerLimoMaten(L, W) {
   return { hl, tx0, cabX0: tx0, cabX1: tx0 + 1.1, cabHw: W * LIMO_CAB_W, limoHw: W * LIMO_BODY_W, bigX: tx0 + 0.55, smallX: hl - 0.5, limoAxles: [-hl + 0.75, -hl + 2.0] };
 }
 // Het profiel van een rond spatbord om een wiel op (cx, cy): ringsegment tussen r0 en r1, van a0 tot a1 (in halve cirkels).
-function spatbordBoog(cx, cy, r0, r1, a0, a1, n = 9) {
+function spatbordBoog(cx, cy, r0, r1, a0, a1, n = 6) {
   const punt = (r, k) => { const a = Math.PI * (a0 + (a1 - a0) * k / n); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
   return [...Array.from({ length: n + 1 }, (_, k) => punt(r1, k)), ...Array.from({ length: n + 1 }, (_, k) => punt(r0, n - k))];
 }
@@ -2146,7 +2146,7 @@ function buildTrekkerLimoMesh(v) {
   const gold = wrecked ? WRECKED_COLOR : 0xd8a521;
   const M = trekkerLimoMaten(L, W);
   const { hl, tx0, cabX0, cabX1, cabHw: cw, limoHw: lw } = M;
-  const geo = cached(`trekkerlimo6|${L}|${W}|${paint}|${wrecked}`, () => {
+  const geo = cached(`trekkerlimo8|${L}|${W}|${paint}|${wrecked}`, () => {
     const B = new GeoBuilder(3);
     const belt = LIMO_BELT, roof = LIMO_ROOF, sill = 0.3, R = 0.43;
     const greenDark = shadeHex(green, 0.72);
@@ -2195,7 +2195,6 @@ function buildTrekkerLimoMesh(v) {
       prism(B, [[-hl - 0.04, belt - 0.02], [-hl - 0.1, belt + 0.34], [-hl + 0.12, belt + 0.24], [rW + 0.05, belt + 0.01]], 0.07, s * (lw - 0.035), paint, 0.018);
       sideStrip(B, -hl - 0.09, belt + 0.34, rW + 0.02, belt + 0.02, s * (lw - 0.035), 0.022, 0.085, CHROME);
       B.box(-hl - 0.085, belt + 0.25, s * (lw - 0.035), 0.05, 0.13, 0.075, TAIL, G_LAMP);
-      for (const x of M.limoAxles) prism(B, spatbordBoog(x, 0.34, R - 0.005, R + 0.045, 0.02, 0.98), 0.05, s * (lw + 0.012), CHROME, 0.008);
       for (const y of [0.9, 0.56]) B.box((lx0 + lx1) / 2, y, s * (lw + 0.007), ll - 0.3, 0.014, 0.01, gold);
       B.box(cP + 0.02, 1.2, s * (lw + 0.02), 0.07, 0.13, 0.06, CHROME);
       B.box(cP + 0.02, 1.2, s * (lw + 0.052), 0.045, 0.085, 0.012, HEADLAMP, G_LAMP);
@@ -2250,7 +2249,7 @@ function buildTrekkerLimoMesh(v) {
     B.geo(new THREE.ConeGeometry(0.05, 0.16, 8), composeMatrix(hl - 0.08, 1.56, 0), gold);        // gouden kapornament
     for (const y of [0.72, 1.47]) B.box(hl + 0.03, y, 0, 0.04, 0.05, 0.9, CHROME);                  // lijst om de grille
     B.geo(new THREE.CylinderGeometry(0.055, 0.055, 1.3, 10).rotateX(Math.PI / 2), composeMatrix(hl + 0.06, 0.62, 0), CHROME); // bumperbuis
-    for (const z of [-0.66, 0.66]) B.geo(new THREE.SphereGeometry(0.075, 10, 8), composeMatrix(hl + 0.06, 0.62, z), CHROME);
+    for (const z of [-0.66, 0.66]) B.geo(new THREE.SphereGeometry(0.075, 6, 4), composeMatrix(hl + 0.06, 0.62, z), CHROME);
     for (const s of [1, -1]) {
       B.geo(new THREE.CylinderGeometry(0.115, 0.115, 0.06, 12).rotateZ(Math.PI / 2), composeMatrix(hl + 0.01, 1.3, s * 0.4), CHROME);
       B.geo(new THREE.CylinderGeometry(0.085, 0.085, 0.08, 12).rotateZ(Math.PI / 2), composeMatrix(hl + 0.02, 1.3, s * 0.4), HEADLAMP, G_LAMP);
