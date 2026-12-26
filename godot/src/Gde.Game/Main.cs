@@ -52,7 +52,8 @@ public partial class Main : Node3D
         _simulation.Join(_me, "speler");
         _driving = !_manual;
         (_walkX, _walkY) = (_x + 2.5, _y);
-        if (_manual)
+        // --hud shows the HUD in a screenshot run, to check it on screen
+        if (_manual || args.ContainsKey("--hud"))
         {
             _hud = new Hud();
             AddChild(_hud);
@@ -128,7 +129,11 @@ public partial class Main : Node3D
         ShowHud();
         _elapsed += delta;
         _stats?.Sample();
-        if (_shots is not null && _elapsed > 3 + _shot * 8) Screenshot();
+        if (_shots is not null && _elapsed > 3 + _shot * 8)
+        {
+            if (_shot == 3) _hud?.SetMenu(true);
+            if (_shot != 3 || _elapsed > 4 + _shot * 8) Screenshot();
+        }
         if (_bench > 0 && _elapsed >= _bench) Finish();
     }
 
