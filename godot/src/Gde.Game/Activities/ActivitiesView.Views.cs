@@ -1,4 +1,5 @@
 using Gde.Activities;
+using Gde.Football;
 using Godot;
 
 namespace Gde.Game.Activities;
@@ -41,6 +42,33 @@ public sealed partial class ActivitiesView
             case WheelRun:
                 yield return T("activitiesui.wheel");
                 break;
+            case FootballRun { Arena: not null } football:
+                var match = football.Match;
+                yield return F("activitiesui.match", match.Score[0], match.Score[1], match.Half, ActivityFormat.Time(match.TimeLeft));
+                break;
+            case PadelRun padel:
+                yield return F("activitiesui.padel", padel.Games[0], padel.Games[1]);
+                break;
+            case SkateRun skate:
+                yield return F("activitiesui.skate", skate.Banked, skate.Chain, skate.Multiplier, ActivityFormat.Time(skate.TimeLeft));
+                break;
+            case SkateBikeRun bike:
+                yield return F("activitiesui.time", ActivityFormat.Time(bike.TimeLeft));
+                break;
+            case ArenaRun { Arena: BumperArena fair } seat:
+                yield return F("activitiesui.bumper", fair.Cars[seat.Seat].Score, ActivityFormat.Time(fair.TimeLeft));
+                break;
+            case ArenaRun { Arena: RegattaArena race } skipper:
+                foreach (var boat in race.Boats)
+                    if (boat.Skipper == skipper)
+                        yield return F("activitiesui.sailing", boat.Lap + 1, RegattaArena.Laps, boat.Speed);
+                break;
+            case FierljepRun vault:
+                yield return F("activitiesui.vault", Math.Min(vault.Attempt + 1, FierljepRun.Attempts), FierljepRun.Attempts, vault.Best, vault.Jelle);
+                break;
+            case HerdRun herd:
+                yield return F("activitiesui.herd", Math.Sqrt(Math.Pow(herd.CowX - herd.HomeX, 2) + Math.Pow(herd.CowY - herd.HomeY, 2)));
+                break;
         }
     }
 
@@ -56,6 +84,14 @@ public sealed partial class ActivitiesView
         SwimRun s => p => Pictures.Swim(p, s),
         SkiRun s => p => Pictures.Ski(p, s),
         DiveRun d => p => Pictures.Dive(p, d),
+        FootballRun { Arena: not null } f => p => SportPictures.Football(p, f),
+        SkateRun s => p => SportPictures.Skate(p, s),
+        SkateBikeRun s => p => SportPictures.SkateBike(p, s),
+        FierljepRun f => p => SportPictures.Fierljep(p, f),
+        HerdRun h => p => SportPictures.Arrow(p, h.CowX - _focusX, h.CowY - _focusY),
+        ArenaRun { Arena: PadelArena padel } s => p => SportPictures.Padel(p, padel, s),
+        ArenaRun { Arena: BumperArena fair } s => p => SportPictures.Bumper(p, fair, s),
+        ArenaRun { Arena: RegattaArena race } s => p => SportPictures.Regatta(p, race, s),
         CheckpointRun { Next: { } next } => p => Pictures.Arrow(p, next.X - _focusX, next.Y - _focusY),
         _ => null,
     };

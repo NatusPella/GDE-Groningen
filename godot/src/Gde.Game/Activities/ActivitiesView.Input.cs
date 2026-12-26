@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Core;
+using Gde.Football;
 using Godot;
 
 namespace Gde.Game.Activities;
@@ -19,11 +20,28 @@ public sealed partial class ActivitiesView
     private (double X, double Y, Buttons Held) _sent;
     private (int Hole, Spot Lie)? _aimedFrom;
 
-    private static bool Down(Key key) => Input.IsPhysicalKeyPressed(key);
-    private static double Axis(Key plus, Key minus) => (Down(plus) ? 1 : 0) - (Down(minus) ? 1 : 0);
+    private bool Down(string action) => _input.Held(action);
+    private double Axis(string plus, string minus) => (Down(plus) ? 1 : 0) - (Down(minus) ? 1 : 0);
+
+    // keys first, else the left stick
+    private (double X, double Y) Move()
+    {
+        double x = Axis("minigame_right", "minigame_left"), y = Axis("minigame_up", "minigame_down");
+        if (x != 0 || y != 0 || _input.Suppressed) return (x, y);
+        var stick = _input.LeftStick();
+        return (stick.X, -stick.Y);
+    }
+
+    private Buttons Holds(params ReadOnlySpan<(string Action, Buttons Button)> map)
+    {
+        var held = Buttons.None;
+        foreach (var (action, button) in map)
+            if (Down(action)) held |= button;
+        return held;
+    }
 
     private void Press(Buttons button, int index = 0, double a = 0, double b = 0, double c = 0) =>
-        _simulation.Enqueue(new ActivityPress(_me, button, index, a, b, c));
+        _send(new ActivityPress(_me, button, index, a, b, c));
 
     private void ResetControls()
     {
@@ -42,38 +60,59 @@ public sealed partial class ActivitiesView
         switch (run)
         {
             case CarbidRun:
-                if (Down(Key.R)) held |= Buttons.Secondary;
-                _aim.Yaw = Math.Clamp(_aim.Yaw + Axis(Key.D, Key.A) * 0.5 * delta, -0.42, 0.42);
-                _aim.Lift = Math.Clamp((_aim.Lift == 0 ? 0.52 : _aim.Lift) + Axis(Key.W, Key.S) * 0.3 * delta, 0.26, 0.8);
+                held = Holds(("minigame_alt", Buttons.Secondary));
+                _aim.Yaw = Math.Clamp(_aim.Yaw + Move().X * 0.5 * delta, -0.42, 0.42);
+                _aim.Lift = Math.Clamp((_aim.Lift == 0 ? 0.52 : _aim.Lift) + Move().Y * 0.3 * delta, 0.26, 0.8);
                 break;
             case GolfRun golf:
                 FaceTarget(golf);
-                _aim.Yaw += Axis(Key.D, Key.A) * TurnRate * delta;
-                _aim.Release = Math.Clamp(_aim.Release + Axis(Key.W, Key.S) * 1.2 * delta, -1, 1);
+                _aim.Yaw += Move().X * TurnRate * delta;
+                _aim.Release = Math.Clamp(_aim.Release + Move().Y * 1.2 * delta, -1, 1);
                 break;
             case PenaltyRun:
-                _aim.Across = Math.Clamp(_aim.Across + Axis(Key.D, Key.A) * 1.2 * delta, -1.45, 1.45);
-                _aim.Height = Math.Clamp(_aim.Height + Axis(Key.W, Key.S) * 0.9 * delta, 0, 1.35);
+                _aim.Across = Math.Clamp(_aim.Across + Move().X * 1.2 * delta, -1.45, 1.45);
+                _aim.Height = Math.Clamp(_aim.Height + Move().Y * 0.9 * delta, 0, 1.35);
                 break;
             case ClimbRun:
-                if (Down(Key.A)) held |= Buttons.Left;
-                if (Down(Key.D)) held |= Buttons.Right;
-                if (Down(Key.C)) held |= Buttons.Secondary;
+                held = Holds(("minigame_left", Buttons.Left), ("minigame_right", Buttons.Right), ("minigame_secondary", Buttons.Secondary));
                 break;
             case SkiRun:
-                (x, y) = (Axis(Key.D, Key.A), Axis(Key.W, Key.S));
-                if (Down(Key.Shift)) held |= Buttons.Grab;
+                (x, y) = Move();
+                held = Holds(("minigame_grab", Buttons.Grab));
                 break;
             case DiveRun:
-                if (Down(Key.C)) held |= Buttons.Down;
-                if (Down(Key.Space)) held |= Buttons.Up;
+                held = Holds(("minigame_secondary", Buttons.Down), ("minigame_primary", Buttons.Up));
+                break;
+            case FootballRun:
+                (x, y) = Move();
+                held = Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary), ("minigame_alt", Buttons.Extra),
+                    ("minigame_grab", Buttons.Jump), ("minigame_pick_1", Buttons.Grab), ("minigame_pick_2", Buttons.Left));
+                break;
+            case PadelRun:
+                (x, y) = Move();
+                held = Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary));
+                break;
+            case SkateRun:
+                (x, y) = Move();
+                held = Holds(("minigame_primary", Buttons.Jump), ("minigame_grab", Buttons.Grab),
+                    ("minigame_pick_1", Buttons.Left), ("minigame_pick_2", Buttons.Right));
+                break;
+            case SkateBikeRun:
+                (x, y) = Move();
+                held = Holds(("minigame_primary", Buttons.Jump), ("minigame_secondary", Buttons.Primary), ("minigame_grab", Buttons.Grab));
+                break;
+            case ArenaRun { Arena: BumperArena or RegattaArena }:
+                (x, y) = Move();
+                break;
+            case FierljepRun:
+                held = Holds(("minigame_primary", Buttons.Primary));
                 break;
         }
         if (_aim.Charging) _aim.Power = Math.Min(1, _aim.Power + delta / ChargeSeconds);
         if (_sent != (x, y, held))
         {
             _sent = (x, y, held);
-            _simulation.Enqueue(new ActivityControls(_me, x, y, held));
+            _send(new ActivityControls(_me, x, y, held));
         }
     }
 
@@ -87,90 +126,95 @@ public sealed partial class ActivitiesView
         _aim.Release = 0;
     }
 
-    /// <summary>Call before the game's own input; true means the key was used here.</summary>
+    private bool Pressed(InputEvent happened, string action) => _input.Pressed(happened, action);
+
+    private int Picked(InputEvent happened, string prefix, int count)
+    {
+        for (var i = 0; i < count; i++)
+            if (Pressed(happened, prefix + (i + 1))) return i;
+        return -1;
+    }
+
+    /// <summary>Call before the game's own input; true means the event was used here.</summary>
     public bool HandleInput(InputEvent happened)
     {
-        if (happened is not InputEventKey { Echo: false } key || key.PhysicalKeycode == Key.Escape) return false;
-        if (_system.RunOf(_me) is { } run) return RunKey(run, key.PhysicalKeycode, key.Pressed);
-        if (!key.Pressed) return false;
-        if (_invite is { } && key.PhysicalKeycode is Key.J or Key.N)
+        if (happened is InputEventMouseMotion || Pressed(happened, "pause")) return false;
+        if (_system.RunOf(_me) is { } run) return RunInput(run, happened);
+        if (_invite is { } invite)
         {
-            _simulation.Enqueue(new AnswerInvite(_me, key.PhysicalKeycode == Key.J, _difficulty));
-            if (key.PhysicalKeycode == Key.J)
+            var yes = Pressed(happened, "activity_yes");
+            if (yes || Pressed(happened, "activity_no"))
             {
-                _running = _invite.Value.Activity;
-                (_runningDifficulty, _runningOption) = (Difficulty.Normal, 0);
+                _send(new AnswerInvite(_me, yes, _difficulty));
+                if (yes) (_running, _runningDifficulty, _runningOption) = (invite.Activity, Difficulty.Normal, 0);
+                _invite = null;
+                return true;
             }
-            _invite = null;
-            return true;
         }
         if (_system.IsBusy(_me))
         {
             // waiting for the others to answer
-            if (key.PhysicalKeycode != Key.Backspace) return false;
-            _simulation.Enqueue(new QuitActivity(_me));
+            if (!Pressed(happened, "minigame_quit")) return false;
+            _send(new QuitActivity(_me));
             return true;
         }
         if (_near is not { } spot) return false;
-        switch (key.PhysicalKeycode)
+        if (Pressed(happened, "foot_use") && !ActivitySpots.NotPlayable(spot.Definition))
         {
-            case Key.F when !ActivitySpots.NotPlayable(spot.Definition):
-                var def = spot.Definition;
-                (_running, _runningDifficulty, _runningOption) = (def.Id, _difficulty, _option % Options(def));
-                ResetControls();
-                _aim.Yaw = _aim.Lift = _aim.Across = 0;
-                _simulation.Enqueue(new StartActivity(_me, def.Id, _runningDifficulty, _runningOption));
-                return true;
-            case Key.Tab:
-                _choice++;
-                return true;
-            case Key.G:
-                _difficulty = (Difficulty)(((int)_difficulty + 1) % 3);
-                return true;
-            case Key.O when Options(spot.Definition) > 1:
-                _option = (_option + 1) % Options(spot.Definition);
-                return true;
-            default: return false;
+            var def = spot.Definition;
+            (_running, _runningDifficulty, _runningOption) = (def.Id, _difficulty, _option % Options(def));
+            ResetControls();
+            _aim.Yaw = _aim.Lift = _aim.Across = 0;
+            _send(new StartActivity(_me, def.Id, _runningDifficulty, _runningOption));
         }
+        else if (Pressed(happened, "activity_next")) _choice++;
+        else if (Pressed(happened, "activity_difficulty")) _difficulty = (Difficulty)(((int)_difficulty + 1) % 3);
+        else if (Pressed(happened, "activity_option") && Options(spot.Definition) > 1) _option = (_option + 1) % Options(spot.Definition);
+        else return false;
+        return true;
     }
 
-    private bool RunKey(ActivityRun run, Key key, bool pressed)
+    private bool RunInput(ActivityRun run, InputEvent happened)
     {
-        if (key == Key.Backspace)
+        var quit = run switch { CarillonRun => "carillon_quit", PancakeRun => "pancake_quit", _ => "minigame_quit" };
+        if (Pressed(happened, quit))
         {
-            if (pressed) _simulation.Enqueue(new QuitActivity(_me));
+            _send(new QuitActivity(_me));
             return true;
         }
-        if (Charged(run) && key == Key.Space)
+        if (Charged(run))
         {
-            if (pressed) (_aim.Charging, _aim.Power) = (true, 0);
-            else if (_aim.Charging)
+            if (Pressed(happened, "minigame_primary"))
+            {
+                (_aim.Charging, _aim.Power) = (true, 0);
+                return true;
+            }
+            if (_input.Released(happened, "minigame_primary") && _aim.Charging)
             {
                 _aim.Charging = false;
                 if (run is PenaltyRun) Press(Buttons.Primary, a: _aim.Across, b: _aim.Height, c: _aim.Power);
                 else Press(Buttons.Primary, _aim.Disc, _aim.Yaw, _aim.Power, _aim.Release);
+                return true;
             }
-            return true;
         }
-        if (pressed)
-            switch (run)
-            {
-                case CarbidRun when key == Key.Space: Press(Buttons.Primary, a: _aim.Yaw, b: _aim.Lift); break;
-                case DiscGolfRun when key is >= Key.Key1 and <= Key.Key3: _aim.Disc = (int)(key - Key.Key1); break;
-                case CarillonRun when key is >= Key.Key1 and <= Key.Key8: Press(Buttons.Primary, (int)(key - Key.Key1)); break;
-                case FishingRun when key == Key.Space: Press(Buttons.Primary); break;
-                case PancakeRun when key is >= Key.Key1 and <= Key.Key3: Press(Buttons.Primary, (int)(key - Key.Key1)); break;
-                case PancakeRun when key is Key.Q or Key.W or Key.E or Key.R:
-                    Press(Buttons.Secondary, key == Key.Q ? 0 : key == Key.W ? 1 : key == Key.E ? 2 : 3);
-                    break;
-                case SwimRun when key is Key.A or Key.D: Press(key == Key.A ? Buttons.Left : Buttons.Right); break;
-                case SwimRun when key == Key.Space:
-                    // the first press dives, later ones flip at the wall
-                    Press(Buttons.Primary);
-                    Press(Buttons.Jump);
-                    break;
-                case SkiRun when key == Key.Space: Press(Buttons.Jump); break;
-            }
+        var primary = Pressed(happened, "minigame_primary");
+        switch (run)
+        {
+            case CarbidRun when primary: Press(Buttons.Primary, a: _aim.Yaw, b: _aim.Lift); break;
+            case DiscGolfRun when Picked(happened, "minigame_pick_", 3) is >= 0 and var disc: _aim.Disc = disc; break;
+            case CarillonRun when Picked(happened, "carillon_bell_", 8) is >= 0 and var bell: Press(Buttons.Primary, bell); break;
+            case FishingRun when primary: Press(Buttons.Primary); break;
+            case PancakeRun when Picked(happened, "pancake_pan_", 3) is >= 0 and var pan: Press(Buttons.Primary, pan); break;
+            case PancakeRun when Picked(happened, "pancake_topping_", 4) is >= 0 and var topping: Press(Buttons.Secondary, topping); break;
+            case SwimRun when Pressed(happened, "minigame_left"): Press(Buttons.Left); break;
+            case SwimRun when Pressed(happened, "minigame_right"): Press(Buttons.Right); break;
+            case SwimRun when primary:
+                // the first press dives, later ones flip at the wall
+                Press(Buttons.Primary);
+                Press(Buttons.Jump);
+                break;
+            case SkiRun when primary: Press(Buttons.Jump); break;
+        }
         // games that own the movement keys also keep the other game keys away from the rest of the game
         return CapturesMovement;
     }

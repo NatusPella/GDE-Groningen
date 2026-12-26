@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Core;
+using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Godot;
 
@@ -17,9 +18,12 @@ public sealed partial class ActivitiesView : Node3D
     private readonly ActivitySystem _system;
     private readonly Texts _texts;
     private readonly PlayerId _me;
+    private readonly GameInput _input;
+    private readonly Action<ICommand> _send;
     private readonly List<ActivitySpot> _spots;
     private readonly List<(ActivitySpot Spot, Node3D Node)> _markers = [];
     private readonly ActivityProps _props = new();
+    private readonly SportProps _sports = new();
     private ActivityPanel _panel = null!;
 
     private double _focusX, _focusY;
@@ -35,29 +39,25 @@ public sealed partial class ActivitiesView : Node3D
     private string _toast = "", _result = "";
     private readonly CueState _cues = new();
 
-    private ActivitiesView(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me)
+    private ActivitiesView(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me, GameInput input, Action<ICommand>? send)
     {
-        (_simulation, _system, _texts, _me) = (simulation, system, texts, me);
+        (_simulation, _system, _texts, _me, _input) = (simulation, system, texts, me, input);
+        _send = send ?? simulation.Enqueue;
         _spots = ActivitySpots.All(system.Data);
     }
 
-    /// <summary>Registers the activity system in the simulation; call before the first step.</summary>
-    public static ActivitySystem AddTo(Simulation simulation, string dataDirectory, IWallet wallet, IActivityWorld? world = null)
-    {
-        var system = new ActivitySystem(ActivityData.Load(Path.Combine(dataDirectory, "activities")), wallet, world);
-        simulation.Add(system);
-        return system;
-    }
-
-    public static ActivitiesView Create(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me) => new(simulation, system, texts, me);
+    /// <param name="send">Takes the commands: the simulation's queue, or the line to the host.</param>
+    public static ActivitiesView Create(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me, GameInput input, Action<ICommand>? send = null) =>
+        new(simulation, system, texts, me, input, send);
 
     /// <summary>True while the running game owns the movement keys: do not walk or drive.</summary>
     public bool CapturesMovement => _system.RunOf(_me) is { Done: false } run
-        && run is not (CheckpointRun or DriftRun or OutcomeRun or PadelRun);
+        && run is not (CheckpointRun or DriftRun or OutcomeRun or HerdRun or WheelRun);
 
     public override void _Ready()
     {
         AddChild(_props);
+        AddChild(_sports);
         _panel = new ActivityPanel();
         AddChild(_panel);
         var seen = new HashSet<(double, double)>();
@@ -109,6 +109,7 @@ public sealed partial class ActivitiesView : Node3D
         else ResetControls();
         _near = run is null && !_system.IsBusy(_me) ? Nearest() : null;
         _props.Show(run, _system.Data, originX, originY);
+        _sports.Show(run, originX, originY);
         ShowPanel(run);
     }
 
@@ -123,7 +124,7 @@ public sealed partial class ActivitiesView : Node3D
         return reach.Count == 0 ? null : reach[_choice % reach.Count];
     }
 
-    private static int Options(ActivityDefinition def) => def.Rules == "carillon" ? CarillonRun.TuneCount : 1;
+    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 3, _ => 1 };
 
     private string Prompt()
     {
@@ -134,7 +135,7 @@ public sealed partial class ActivitiesView : Node3D
         var text = F("activitiesui.start", T(def.Title)) + "\n" + T(def.Goal);
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
         text += "\n" + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += " · " + T($"activitiesui.tune.{_option % Options(def)}");
+        if (Options(def) > 1) text += " · " + T($"activitiesui.{(def.Rules == "football" ? "football" : "tune")}.{_option % Options(def)}");
         if (InReach().Count > 1) text += " · " + T("activitiesui.next");
         return text;
     }

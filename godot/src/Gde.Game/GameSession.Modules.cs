@@ -4,6 +4,7 @@ using Gde.Business;
 using Gde.Combat;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Football;
 using Gde.Countryside;
 using Gde.Game.Craft;
 using Gde.Game.SideJobs;
@@ -37,6 +38,7 @@ public sealed partial class GameSession
     public CombatSystem Combat { get; private set; } = null!;
     public CombatSurroundings CombatSurroundings { get; private set; } = null!;
     public ActivitySystem Activities { get; private set; } = null!;
+    public FootballCareerSystem Football { get; private set; } = null!;
     public InteriorContent InteriorContent { get; private set; } = null!;
     public InteriorSurroundings InteriorSurroundings { get; private set; } = null!;
     public InteriorSystem Interiors { get; private set; } = null!;
@@ -80,8 +82,14 @@ public sealed partial class GameSession
         Combat = new CombatSystem(CombatCatalog, new ShopArsenal(Economy.Shop), CombatSurroundings);
         Simulation.Add(Combat);
 
-        Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather));
+        var lastStep = StoryContent.Steps.LastOrDefault(s => !s.Optional)?.Id;
+        Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather, World.Terrain!, Vehicles,
+            player => lastStep is not null && Story.IsDone(player, lastStep), [.. CraftData.Strips]));
+        Football = new FootballCareerSystem(FootballData.Load(Data("football")), Economy.Wallet);
+        Activities.Fixtures = Football;
         Simulation.Add(Activities);
+        Simulation.Add(Football);
+        Simulation.Add(new CollectionRewardSystem(CollectionRewardSystem.Load(Data("activities"))));
 
         var (interiorContent, buildingIndex) = buildings.GetAwaiter().GetResult();
         InteriorContent = interiorContent;

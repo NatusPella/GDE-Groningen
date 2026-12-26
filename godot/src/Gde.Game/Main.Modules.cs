@@ -5,6 +5,7 @@ using Gde.Game.Activities;
 using Gde.Game.Audio;
 using Gde.Game.Business;
 using Gde.Game.Combat;
+using Gde.Game.Controls;
 using Gde.Game.Craft;
 using Gde.Game.Interiors;
 using Gde.Game.Map;
@@ -25,6 +26,7 @@ public partial class Main
 {
     private Texts _texts = null!;
     private Hud? _hud;
+    private GameInput _input = null!;
     private NavigationUi? _nav;
     private AudioDirector? _audio;
     private Dialogue _dialogue = null!;
@@ -45,6 +47,7 @@ public partial class Main
     private ClosetPages _closetPages = null!;
     private BarberPages _barberPages = null!;
     private AchievementPages _achievementPages = null!;
+    private CareerPages _careerPages = null!;
 
     private void SetupModules()
     {
@@ -59,6 +62,7 @@ public partial class Main
     /// <summary>Everything that is on the screen of the local player or heard by them.</summary>
     private void SetupScreen(string world)
     {
+        AddChild(_input = new GameInput());
         _hud = new Hud(_texts);
         AddChild(_hud);
         _audio = new AudioDirector();
@@ -80,7 +84,7 @@ public partial class Main
         AddChild(_combat);
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
         AddChild(_servicesView);
-        _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me);
+        _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
         AddChild(_interiors);
@@ -99,6 +103,7 @@ public partial class Main
         _hud.AddMenu("progressui.title", () => Open(_achievementPages));
         _hud.AddMenu("businessui.title", () => Open(_businessPages));
         _hud.AddMenu("businessui.farm.title", () => Open(_farmPages));
+        _hud.AddMenu("football.ui.title", () => Open(_careerPages));
         _hud.Say("ui.loading");
         _audio.PlayTheme();
     }
@@ -133,6 +138,7 @@ public partial class Main
         _closetPages = new ClosetPages(_session.Wardrobe, Translate) { Me = Me };
         _barberPages = new BarberPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
         _achievementPages = new AchievementPages(_session.Progress, _session.ProgressCatalog, Translate) { Me = Me };
+        _careerPages = new CareerPages(_session.Football, Translate) { Me = Me };
         var layer = new CanvasLayer { Layer = 4 };
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
