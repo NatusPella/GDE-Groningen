@@ -215,7 +215,7 @@ public static class ServicesTests
         (world.Day, world.Hour) = (Gde.Environment.Calendar.OntzetDay, 22.5);
         Check.Equal(0.5, incidents.Fireworks.Progress);
         (world.Day, world.Hour) = (30, 12);
-        Check.Equal(IncidentRules.TouristMax, incidents.TouristTarget(Places.GroteMarkt));
+        Check.Equal(IncidentRules.TouristMax, incidents.TouristTarget(Gde.Services.Places.GroteMarkt));
         Check.Equal(0, incidents.TouristTarget(new WorldPos(9000, 0)));
     }
 
