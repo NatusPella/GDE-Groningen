@@ -989,7 +989,7 @@ function wrapLegs(ctx, F, o, rings, ease) {
         const y0 = yOf(leg[k]), y1 = yOf(leg[k + 1]);
         if (y > y0 || y < y1 || y0 - y1 < 1e-6) continue;   // het been loopt omlaag
         const t = (y0 - y) / (y0 - y1), cur = leg[k].map((q, i) => lerp(q, leg[k + 1][i], t));
-        cur.forEach((q, i) => out.push(q, lerp(q, cur[(i + 1) % cur.length], 0.5)));
+        cur.forEach((q, i) => { out.push(q, lerp(q, cur[(i + 1) % cur.length], 0.5)); });
       }
     return out;
   };
