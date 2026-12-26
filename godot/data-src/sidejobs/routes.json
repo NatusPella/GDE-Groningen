@@ -1,0 +1,430 @@
+{
+ "places": [
+  {
+   "id": "poelestraat",
+   "x": 370,
+   "y": 113
+  },
+  {
+   "id": "station",
+   "x": -6,
+   "y": 886
+  },
+  {
+   "id": "plantsoen",
+   "x": 121,
+   "y": -724
+  },
+  {
+   "id": "oosterpoort",
+   "x": 704,
+   "y": 568
+  },
+  {
+   "id": "vismarkt",
+   "x": 16,
+   "y": 256
+  },
+  {
+   "id": "oosterpark",
+   "x": 1270,
+   "y": -747
+  },
+  {
+   "id": "forum",
+   "x": 357,
+   "y": 58
+  },
+  {
+   "id": "martini",
+   "x": 214,
+   "y": 10
+  },
+  {
+   "id": "selwerd",
+   "x": -931,
+   "y": -1687
+  },
+  {
+   "id": "paddepoel",
+   "x": -1513,
+   "y": -999
+  },
+  {
+   "id": "korreweg",
+   "x": 356,
+   "y": -1338
+  },
+  {
+   "id": "umcg",
+   "x": 745,
+   "y": -282
+  },
+  {
+   "id": "europapark",
+   "x": 1417,
+   "y": 1624
+  },
+  {
+   "id": "schilders",
+   "x": -860,
+   "y": 292
+  },
+  {
+   "id": "herewegbuurt",
+   "x": 696,
+   "y": 1254
+  }
+ ],
+ "fares": [
+  {
+   "id": "poelestraat-selwerd",
+   "from": "poelestraat",
+   "to": [
+    "selwerd",
+    "paddepoel",
+    "korreweg",
+    "schilders"
+   ],
+   "careful": false,
+   "rush": false,
+   "drunk": true
+  },
+  {
+   "id": "station-martini",
+   "from": "station",
+   "to": [
+    "martini"
+   ],
+   "careful": false,
+   "rush": false,
+   "drunk": false
+  },
+  {
+   "id": "plantsoen-poelestraat",
+   "from": "plantsoen",
+   "to": [
+    "poelestraat",
+    "station"
+   ],
+   "careful": false,
+   "rush": false,
+   "drunk": false
+  },
+  {
+   "id": "oosterpoort-station",
+   "from": "oosterpoort",
+   "to": [
+    "station",
+    "forum"
+   ],
+   "careful": false,
+   "rush": false,
+   "drunk": false
+  },
+  {
+   "id": "vismarkt-station",
+   "from": "vismarkt",
+   "to": [
+    "station",
+    "herewegbuurt"
+   ],
+   "careful": true,
+   "rush": false,
+   "drunk": false
+  },
+  {
+   "id": "oosterpark-umcg",
+   "from": "oosterpark",
+   "to": [
+    "umcg"
+   ],
+   "careful": true,
+   "rush": false,
+   "drunk": false
+  },
+  {
+   "id": "forum-europapark",
+   "from": "forum",
+   "to": [
+    "europapark"
+   ],
+   "careful": false,
+   "rush": true,
+   "drunk": false
+  },
+  {
+   "id": "umcg-paddepoel",
+   "from": "umcg",
+   "to": [
+    "paddepoel",
+    "schilders",
+    "korreweg"
+   ],
+   "careful": true,
+   "rush": false,
+   "drunk": false
+  },
+  {
+   "id": "station-paddepoel",
+   "from": "station",
+   "to": [
+    "paddepoel",
+    "schilders",
+    "selwerd"
+   ],
+   "careful": false,
+   "rush": false,
+   "drunk": false
+  },
+  {
+   "id": "martini-oosterpoort",
+   "from": "martini",
+   "to": [
+    "oosterpoort",
+    "forum"
+   ],
+   "careful": false,
+   "rush": true,
+   "drunk": false
+  },
+  {
+   "id": "vismarkt-herewegbuurt",
+   "from": "vismarkt",
+   "to": [
+    "herewegbuurt",
+    "oosterpark",
+    "korreweg"
+   ],
+   "careful": false,
+   "rush": false,
+   "drunk": false
+  }
+ ],
+ "shops": [
+  {
+   "id": "vettehap",
+   "x": 403,
+   "y": 360
+  },
+  {
+   "id": "mammagrunn",
+   "x": -15,
+   "y": 425
+  },
+  {
+   "id": "wokrol",
+   "x": 268,
+   "y": 533
+  },
+  {
+   "id": "soepstoet",
+   "x": 134,
+   "y": 460
+  },
+  {
+   "id": "kapsalon",
+   "x": 496,
+   "y": 341
+  },
+  {
+   "id": "sultan",
+   "x": 113,
+   "y": 511
+  }
+ ],
+ "wards": [
+  {
+   "id": "selwerd",
+   "x": -931,
+   "y": -1687
+  },
+  {
+   "id": "paddepoel",
+   "x": -1513,
+   "y": -999
+  },
+  {
+   "id": "korreweg",
+   "x": 356,
+   "y": -1338
+  },
+  {
+   "id": "schilders",
+   "x": -860,
+   "y": 292
+  },
+  {
+   "id": "hereweg",
+   "x": 696,
+   "y": 1254
+  },
+  {
+   "id": "oosterpark",
+   "x": 1270,
+   "y": -747
+  }
+ ],
+ "busStops": [
+  {
+   "id": "hoofdstation",
+   "x": 113,
+   "y": 882
+  },
+  {
+   "id": "herebrug",
+   "x": 338,
+   "y": 822
+  },
+  {
+   "id": "hereplein",
+   "x": 359,
+   "y": 694
+  },
+  {
+   "id": "oosterpoort",
+   "x": 595,
+   "y": 636
+  },
+  {
+   "id": "zuiderpark",
+   "x": 428,
+   "y": 776
+  },
+  {
+   "id": "emmaplein",
+   "x": -208,
+   "y": 713
+  }
+ ],
+ "busLegs": [
+  235,
+  175,
+  555,
+  240,
+  970,
+  470
+ ],
+ "cargo": [
+  {
+   "id": "groente",
+   "kind": "cold",
+   "tons": [
+    8,
+    18
+   ]
+  },
+  {
+   "id": "kaas",
+   "kind": "cold",
+   "tons": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "roomijs",
+   "kind": "cold",
+   "tons": [
+    4,
+    12
+   ]
+  },
+  {
+   "id": "cement",
+   "kind": "normal",
+   "tons": [
+    14,
+    24
+   ]
+  },
+  {
+   "id": "kasten",
+   "kind": "normal",
+   "tons": [
+    6,
+    14
+   ]
+  },
+  {
+   "id": "kratten",
+   "kind": "normal",
+   "tons": [
+    5,
+    16
+   ]
+  },
+  {
+   "id": "zand",
+   "kind": "normal",
+   "tons": [
+    16,
+    24
+   ]
+  },
+  {
+   "id": "compost",
+   "kind": "normal",
+   "tons": [
+    12,
+    22
+   ]
+  },
+  {
+   "id": "glas",
+   "kind": "fragile",
+   "tons": [
+    4,
+    10
+   ]
+  },
+  {
+   "id": "poppen",
+   "kind": "fragile",
+   "tons": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "verf",
+   "kind": "dangerous",
+   "tons": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "zuur",
+   "kind": "dangerous",
+   "tons": [
+    8,
+    18
+   ]
+  },
+  {
+   "id": "gas",
+   "kind": "dangerous",
+   "tons": [
+    6,
+    14
+   ]
+  },
+  {
+   "id": "mast",
+   "kind": "oversize",
+   "tons": [
+    14,
+    24
+   ]
+  },
+  {
+   "id": "schip",
+   "kind": "oversize",
+   "tons": [
+    10,
+    22
+   ]
+  }
+ ]
+}
