@@ -71,6 +71,8 @@ public partial class Main
     /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>
     private (string Prompt, Action Do)? Action()
     {
+        // boats and aircraft have their own keys and prompts
+        if (_craft?.Active ?? false) return null;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));

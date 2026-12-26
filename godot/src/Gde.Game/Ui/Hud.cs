@@ -124,10 +124,10 @@ public partial class Hud : CanvasLayer
     /// <summary>A prompt that is already text, over the one of <see cref="Show"/>.</summary>
     public void Prompt(string text) => _prompt.Text = text;
 
-    public void Show(string? promptKey, string helpKey, int? kmh)
+    public void Show(string? promptKey, string? helpKey, int? kmh)
     {
         _prompt.Text = promptKey is null ? "" : _texts[new TextKey(promptKey)];
-        _help.Text = _texts[new TextKey(helpKey)];
+        _help.Text = helpKey is null ? "" : _texts[new TextKey(helpKey)];
         _speed.Text = kmh is { } v ? string.Format(_texts[new TextKey("ui.speed")], v) : "";
     }
 

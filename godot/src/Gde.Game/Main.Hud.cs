@@ -35,8 +35,9 @@ public partial class Main
         Beacon(target is null ? null : new WorldPos(target.X, target.Y));
         if (_hud is null) return;
 
-        _hud.Show(startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot",
-            _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        var flying = _craft?.Active ?? false;
+        _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
+            _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
