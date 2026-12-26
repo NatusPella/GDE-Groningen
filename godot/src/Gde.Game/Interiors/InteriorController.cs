@@ -1,0 +1,212 @@
+using Gde.Core;
+using Gde.Game.Ui;
+using Gde.Interiors;
+using Godot;
+
+namespace Gde.Game.Interiors;
+
+/// <summary>
+/// The interiors on screen and under the keys for one local player: at most two built at a time, walking through
+/// an open door, the burglary keys, prompt, notices and the lock bar. Everything goes to the simulation as a command.
+/// </summary>
+public sealed partial class InteriorController : Node3D
+{
+    private const double BuildAt = 20, DropAt = 32, DoorHalf = 0.6;
+    private const int MaxViews = 2;
+
+    private readonly Simulation _simulation;
+    private readonly InteriorSystem _system;
+    private readonly InteriorSurroundings _surroundings;
+    private readonly PlanTable _table;
+    private readonly Texts _texts;
+    private readonly PlayerId _me;
+    private readonly List<InteriorView> _views = [];
+    private readonly List<long> _near = [];
+    private readonly Label _prompt = Line(-150), _notice = Line(-190);
+    private readonly ColorRect _bar = new() { Color = new Color(0, 0, 0, 0.6f), Size = new Vector2(400, 18), Visible = false };
+    private readonly ColorRect _zone = new() { Color = new Color(0.2f, 0.7f, 0.3f) };
+    private readonly ColorRect _ticker = new() { Color = Colors.White, Size = new Vector2(4, 18) };
+    private double _noticeLeft, _scan;
+    private bool _sneaking;
+
+    public InteriorController(Simulation simulation, InteriorSystem system, InteriorSurroundings surroundings, InteriorContent content, Texts texts, PlayerId me)
+    {
+        (_simulation, _system, _surroundings, _table, _texts, _me) = (simulation, system, surroundings, content.Plans, texts, me);
+    }
+
+    /// <summary>The "show violence and blood" setting (constitution 6d).</summary>
+    public bool ShowViolence { get; set; } = true;
+
+    public override void _Ready()
+    {
+        var layer = new CanvasLayer();
+        AddChild(layer);
+        layer.AddChild(_prompt);
+        layer.AddChild(_notice);
+        layer.AddChild(_bar);
+        _bar.AddChild(_zone);
+        _bar.AddChild(_ticker);
+    }
+
+    private static Label Line(float fromBottom) => new()
+    {
+        AnchorLeft = 0, AnchorRight = 1, AnchorTop = 1, AnchorBottom = 1, OffsetTop = fromBottom, OffsetBottom = fromBottom + 30,
+        HorizontalAlignment = HorizontalAlignment.Center,
+    };
+
+    private InteriorPlan? Inside => _system.InsideOf(_me) is var id and not 0 ? _surroundings.Plan(id) : null;
+
+    /// <summary>Call every frame with the walking position (world metres) and the floating origin.</summary>
+    public void Update(double delta, double x, double y, double originX, double originY, bool onFoot)
+    {
+        if ((_scan -= delta) <= 0)
+        {
+            _scan = 0.25;
+            Stream(x, y);
+        }
+        foreach (var view in _views)
+        {
+            view.Place(originX, originY);
+            view.Sync(_system, _system.DoorOpen(_me, view.Plan), ShowViolence);
+        }
+        var sneak = onFoot && Input.IsPhysicalKeyPressed(Key.Ctrl);
+        if (sneak != _sneaking) _simulation.Enqueue(new SetSneaking(_me, _sneaking = sneak));
+        if ((_noticeLeft -= delta) <= 0) _notice.Text = "";
+        Prompt(new WorldPos(x, y), onFoot);
+    }
+
+    /// <summary>Builds the two nearest interiors within reach, one per scan so no frame does two.</summary>
+    private void Stream(double x, double y)
+    {
+        var here = new WorldPos(x, y);
+        for (var i = _views.Count - 1; i >= 0; i--)
+        {
+            if (_views[i].Plan.Door.DistanceTo(here) <= DropAt || _views[i].Plan.Building == _system.InsideOf(_me)) continue;
+            _views[i].QueueFree();
+            _views.RemoveAt(i);
+        }
+        _surroundings.Buildings.Near(x, y, _near);
+        InteriorPlan? best = null;
+        var bestDistance = BuildAt;
+        var planned = 0;
+        foreach (var id in _near)
+        {
+            if (_surroundings.Plan(id) is not { } plan) continue;
+            var d = plan.Door.DistanceTo(here);
+            if (d < bestDistance && _views.All(v => v.Plan.Building != id)) (best, bestDistance) = (plan, d);
+            if (++planned > 200) break;
+        }
+        if (best is null) return;
+        if (_views.Count >= MaxViews)
+        {
+            var far = _views.MaxBy(v => v.Plan.Door.DistanceTo(here))!;
+            if (far.Plan.Door.DistanceTo(here) <= bestDistance) return;
+            far.QueueFree();
+            _views.Remove(far);
+        }
+        var view = new InteriorView(best, _table);
+        _views.Add(view);
+        AddChild(view);
+    }
+
+    /// <summary>
+    /// Walking: true when the interiors decide this step (inside, or in an open doorway), and then x and y are
+    /// already updated or left alone. False means the outside world decides.
+    /// </summary>
+    public bool TryMove(ref double x, ref double y, double dx, double dy)
+    {
+        var inside = Inside;
+        foreach (var view in _views)
+        {
+            var plan = view.Plan;
+            if (inside is not null && plan.Building != inside.Building) continue;
+            if (!_system.DoorOpen(_me, plan)) continue;
+            var (u, v) = plan.Frame.ToLocal(x + dx, y + dy);
+            var doorway = Math.Abs(u) <= DoorHalf && v > -0.6 && v < plan.Layout.Hall.V0 + Layout.Radius;
+            if (inside is null && !(doorway || (v >= 0 && plan.Layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -0.6))) continue;
+            if (!doorway && !plan.Layout.Free(u, v)) return true;
+            (x, y) = (x + dx, y + dy);
+            if (inside is null && v > 0) _simulation.Enqueue(new EnterBuilding(_me, plan.Building));
+            else if (inside is not null && v < 0) _simulation.Enqueue(new LeaveBuilding(_me));
+            return true;
+        }
+        return inside is not null;
+    }
+
+    /// <summary>Camera inside a room: behind the player but never through the walls. Positions relative to the origin.</summary>
+    public bool Camera(double x, double y, double originX, double originY, double yaw, out Vector3 position, out Vector3 target)
+    {
+        (position, target) = (default, default);
+        if (Inside is not { } plan) return false;
+        var (u, v) = plan.Frame.ToLocal(x - Math.Sin(yaw) * 3, y - Math.Cos(yaw) * 3);
+        var hall = plan.Layout.Hall;
+        var at = plan.Frame.ToWorld(Math.Clamp(u, hall.U0 + 0.15, hall.U1 - 0.15), Math.Clamp(v, hall.V0 + 0.15, hall.V1 - 0.15));
+        position = new Vector3((float)(at.X - originX), (float)Math.Min(2.4, plan.Layout.Height - 0.2), (float)(at.Y - originY));
+        target = new Vector3((float)(x - originX), 1.2f, (float)(y - originY));
+        return true;
+    }
+
+    /// <summary>A key press on foot. True when the interiors used it.</summary>
+    public bool Press(Key key)
+    {
+        var me = _simulation.Find(_me);
+        if (me is null) return false;
+        var inside = Inside;
+        if (inside is not null)
+        {
+            if (key == Key.G) return Send(new TalkOut(_me));
+            if (key == Key.V) return Send(new StrikeResident(_me, false));
+            if (key == Key.E && inside.IsHome && _system.BrokenOpen(inside.Building)) return Send(new TakeLoot(_me));
+            return false;
+        }
+        if (key == Key.H) return Send(new LookoutSignal(_me, !Input.IsPhysicalKeyPressed(Key.Shift)));
+        if (LockedDoor(me.Position) is not { } locked) return false;
+        if (key == Key.F) return Send(new KickDoor(_me, locked.Building));
+        if (key != Key.E) return false;
+        return Send(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));
+    }
+
+    private bool Send(ICommand command)
+    {
+        _simulation.Enqueue(command);
+        return true;
+    }
+
+    private InteriorPlan? LockedDoor(WorldPos at) =>
+        _views.Select(v => v.Plan).FirstOrDefault(p => _system.CanBurgle(_me, p) && at.DistanceTo(p.Door) <= 2.4);
+
+    private void Prompt(WorldPos at, bool onFoot)
+    {
+        var picking = _system.TryGetPick(_me, out var position, out var from, out var to, out var pin, out _);
+        _bar.Visible = picking;
+        if (picking)
+        {
+            _bar.Position = new Vector2((GetViewport().GetVisibleRect().Size.X - _bar.Size.X) / 2, GetViewport().GetVisibleRect().Size.Y - 230);
+            _zone.Position = new Vector2((float)from * _bar.Size.X, 0);
+            _zone.Size = new Vector2((float)(to - from) * _bar.Size.X, _bar.Size.Y);
+            _ticker.Position = new Vector2((float)position * (_bar.Size.X - 4), 0);
+            _prompt.Text = string.Format(Text("interiors.prompt.pick"), pin);
+            return;
+        }
+        var key = "";
+        if (onFoot && Inside is { } inside)
+        {
+            if (_system.TryGetResident(inside.Building, out var resident, out _) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
+            else if (_system.LootSpots(inside.Building).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
+        }
+        else if (onFoot && LockedDoor(at) is not null) key = "interiors.prompt.burgle";
+        // inside without anything to do: say where you are
+        if (key.Length == 0 && Inside is { } here) key = "interiors.kind." + (here.Variant ?? here.Kind);
+        _prompt.Text = key.Length == 0 ? "" : Text(key);
+    }
+
+    private string Text(string key) => _texts[new TextKey(key)];
+
+    /// <summary>Feed every simulation event of a tick.</summary>
+    public void Handle(IEvent happened)
+    {
+        if (happened is not InteriorNotice notice || notice.Player != _me) return;
+        _notice.Text = string.Format(Text(notice.Text.Id), notice.Amount);
+        _noticeLeft = 4;
+    }
+}
