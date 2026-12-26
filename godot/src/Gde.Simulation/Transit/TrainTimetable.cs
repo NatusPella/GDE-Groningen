@@ -6,7 +6,7 @@ namespace Gde.Transit;
 public enum DayType { Weekday, Saturday, Sunday }
 
 /// <summary>A stop of a train at a station, in seconds after midnight on the clock the player reads.</summary>
-public sealed record TrainCall(string Number, int Station, string Platform, string Destination, string Line, int Arrival, int Departure, bool Terminates);
+public sealed record TrainCall(string Number, int Station, string Platform, string Destination, string Line, int Arrival, int Departure, bool Terminates, bool Starts);
 
 public readonly record struct Station(string Name, string Code);
 
@@ -81,7 +81,7 @@ public sealed class TrainTimetable
                     int departure = row[0].GetInt32(), arrival = row[5].GetInt32();
                     if (arrival > departure) arrival -= DaySeconds;
                     var call = new TrainCall(row[1].GetString()!, si, row[2].GetString()!, destinations[row[3].GetInt32()], lines[row[4].GetInt32()],
-                        arrival, departure, row[6].GetInt32() == 1);
+                        arrival, departure, row[6].GetInt32() == 1, row[6].GetInt32() == 2);
                     departures[t][si].Add(call);
                     if (!byNumber.TryGetValue(call.Number, out var list)) byNumber[call.Number] = list = [];
                     list.Add(call);

@@ -1,0 +1,12 @@
+{
+  "comment": "Lines that leave the map. A portal is the furthest track in a direction (x east, y south) reachable from a station inside the world.",
+  "portals": {
+    "west": { "from": "Grijpskerk", "direction": [-1, 0] },
+    "south": { "from": "Haren", "direction": [0, 1] },
+    "east": { "from": "Bad Nieuweschans", "direction": [1, 0] }
+  },
+  "outside": { "Leeuwarden": "west", "Leer(Ostfriesl)": "east" },
+  "elsewhere": "south",
+  "junctions": ["Groningen", "Groningen Europapark", "Zuidhorn"],
+  "origins": { "Stoptrein Leeuwarden": "west", "Stoptrein Assen": "south", "Intercity Zwolle": "south", "Stoptrein Winschoten": "east" }
+}
