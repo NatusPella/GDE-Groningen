@@ -1,0 +1,23 @@
+{
+  "multiplayer.title": "Samen spelen",
+  "multiplayer.host": "Spel openen",
+  "multiplayer.join": "Meedoen met een code",
+  "multiplayer.join_address": "Meedoen op adres",
+  "multiplayer.leave": "Sessie verlaten",
+  "multiplayer.code": "Kamercode",
+  "multiplayer.visible": "Alleen op je eigen netwerk. Medespelers kunnen je IP-adres zien.",
+  "multiplayer.anonymous": "Speler",
+  "multiplayer.hosting": "Het spel staat open. Geef de kamercode aan wie mee mag doen.",
+  "multiplayer.searching": "Het spel wordt gezocht op je netwerk…",
+  "multiplayer.joining": "Verbinden…",
+  "multiplayer.joined": "Je doet mee.",
+  "multiplayer.waiting": "Even wachten op de verbinding…",
+  "multiplayer.took_over": "Het spel draait nu bij jou.",
+  "multiplayer.not_found": "Geen spel gevonden met deze code. Zit je op hetzelfde netwerk? Anders kun je meedoen op adres.",
+  "multiplayer.host_failed": "Het spel openen lukte niet. Staat het al een keer open?",
+  "multiplayer.connect_failed": "Verbinden lukte niet.",
+  "multiplayer.bad_address": "Dit is geen geldig adres.",
+  "multiplayer.bad_code": "Een kamercode heeft zes letters en cijfers.",
+  "multiplayer.kicked": "Je bent uit deze sessie verwijderd. Over tien minuten kun je weer meedoen.",
+  "multiplayer.ended": "De sessie is afgelopen."
+}
