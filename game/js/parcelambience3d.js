@@ -20,7 +20,7 @@ import { createFieldLayer } from './parcelfield3d.js';
 export const GROUND_R = 720;       // m: kavels als kleurvlak
 export const DESIGN_R = 760;       // m: ontwerpen in het geheugen
 export const PLANT_R = 85;         // m: planten
-export const PLANT_CAP = 3600;     // planten in totaal
+export const PLANT_CAP = 6000;     // planten in totaal
 export const PROP_R = 260;         // m: balen, struiken, trekkers
 export const HERD_R = 420;         // m: vee
 export const QUAD_CAP = 1200;
@@ -29,7 +29,7 @@ export const TROUGH_CAP = 60;
 export const BALE_CAP = 300, SHRUB_CAP = 500;
 export const CANOPY_CAP = 2200;    // vakken staand gewas
 export const CANOPY_CELL = 22;     // m per vak
-export const CANOPY_FROM = 70;     // m: dichterbij staan de losse planten
+export const CANOPY_FROM = 55;     // m: dichterbij staan de losse planten
 export const CANOPY_H = { mais: 1.9, graan: 0.75, koolzaad: 0.95, aardappelen: 0.45, bieten: 0.4, uien: 0.35 };
 export const FADE_S = 0.9;
 export const TICK_S = 2.5;         // hoe vaak de stroken en planten opnieuw bepaald worden (de speltijd loopt langzaam)
@@ -54,7 +54,7 @@ export function stripeGeometry(n = 8) {
 }
 
 // Een vak van 1 x 1 met zes rijen staand gewas (hoogte 1): schuine flanken, een donkere voet en een lichte, ongelijke kruin.
-export function canopyGeometry(rijen = 6) {
+export function canopyGeometry(rijen = 9) {
   const pos = [], col = [];
   const punt = (p, c) => { pos.push(...p); col.push(c, c, c); };
   const vlak = (a, b, c, d) => { for (const [p, k] of [a, b, c, a, c, d]) punt(p, k); };
@@ -125,7 +125,7 @@ export function createAmbience(env) {
   const plantMesh = (crop, stadium) => {
     const k = crop + ':' + stadium;
     let m = plantMeshes.get(k);
-    if (!m) { m = instanced(plantGeometrie(crop, A.LOOK[crop], stadium), plantMat, 900); group.add(m); plantMeshes.set(k, m); if (env.warm) env.warm(m); }
+    if (!m) { m = instanced(plantGeometrie(crop, A.LOOK[crop], stadium), plantMat, 2600); group.add(m); plantMeshes.set(k, m); if (env.warm) env.warm(m); }
     return m;
   };
   const BALE_COLORS = [0xe8e8e2, 0x2a2a2a, 0x9fb58a, 0xc9b26a, 0xc9b26a];
@@ -238,13 +238,13 @@ export function createAmbience(env) {
             const vA = q.v0 + f0 * q.wid + 1, vB = q.v0 + f1 * q.wid - 1;
             let n = 0;
             for (let v = vA; v <= vB && np < PLANT_CAP; v += lay.across) {
-              for (let u = q.u0 + 1.5; u <= q.u1 - 1.5 && n < 900 && np < PLANT_CAP; u += lay.along) {
+              for (let u = q.u0 + 1.5; u <= q.u1 - 1.5 && n < 2600 && np < PLANT_CAP; u += lay.along) {
                 const h = hash01(np * 7 + Math.round(u) + Math.round(v) * 3);
                 const [px, py] = A.toWorld(d.a, u + (h - 0.5) * 0.6, v + (hash01(h * 91) - 0.5) * 0.5);
                 if (exl && exl.some(([ex, ey, er]) => Math.hypot(px - ex, py - ey) < er)) continue;
                 if (Math.hypot(px - S.viewX, py - S.viewY) > (pl.sparse ? PLANT_R * 0.5 : PLANT_R)) continue;
                 const mesh = plantMesh(pl.crop, pl.stadium), k = pl.crop + ':' + pl.stadium, c = plantCount.get(k) || 0;
-                if (c >= 900) continue;
+                if (c >= 2600) continue;
                 q4.setFromAxisAngle(UP, h * 6.28);
                 const sc = lay.scale * sh * (0.85 + 0.15 * pl.growth) * (0.9 + 0.2 * hash01(h * 17));
                 m4.compose(p3.set(px, ground(px, py) + 0.05, py), q4, s3.set(sc, sc * (0.9 + 0.2 * hash01(h * 5)), sc));
@@ -369,7 +369,9 @@ export function createAmbience(env) {
   }
   const shrinkOfNear = (a) => { const id = a.key.split(':')[1].split('#')[0]; return shrinkOf(id); };
 
-  const layoutOf = (crop, sparse) => (sparse ? { across: 5.5, along: 5.0, scale: 1.3 } : crop === 'gras' ? { across: 3.0, along: 2.6, scale: 1.25 } : crop === 'graan' ? { across: 2.2, along: 1.8, scale: 1.2 } : crop === 'koolzaad' ? { across: 3.0, along: 2.6, scale: 1.15 } : crop === 'mais' ? { across: 1.9, along: 1.5, scale: 1.25 } : { across: 3.0, along: 2.6, scale: 1.4 });
+  // afstand tussen de planten: hoog gewas staat dicht op elkaar, anders is een veld een paar losse plukken
+  const LAYOUT = { gras: { across: 3.0, along: 2.6, scale: 1.25 }, graan: { across: 1.6, along: 1.4, scale: 1.3 }, koolzaad: { across: 2.0, along: 1.7, scale: 1.2 }, mais: { across: 1.5, along: 1.1, scale: 1.3 } };
+  const layoutOf = (crop, sparse) => (sparse ? { across: 5.5, along: 5.0, scale: 1.3 } : LAYOUT[crop] || { across: 2.1, along: 1.8, scale: 1.4 });
 
   // view: { x, y (speler of camera), day, clock }
   function update(dt, view) {

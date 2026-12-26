@@ -24,7 +24,7 @@ export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkerge
 export const LOOK = { ...GEWASSEN, koolzaad: { naam: 'Koolzaad', jong: 0x6aa043, rijp: 0xb4a548, vorm: 'raap', soort: 'akker' }, mais: { naam: 'Mais', jong: 0x5fb04a, rijp: 0xa8b04a, vorm: 'mais', soort: 'akker' } };
 export const CYCLE_DAYS = [7, 8, 9, 10];
 export const STAND_SHARE = 0.45;       // zoveel van de akkerkavels staat vol in het gewas, los van het werkrondje (eigenaar 26-12: 'velden vol')
-export const STAND_CROPS = ['mais', 'graan'];   // hoog gewas voor die kavels waar het perceel geen eigen akkergewas heeft
+export const STAND_CROPS = ['mais', 'graan'];   // hoog gewas voor die kavels (ook naast aardappelen of bieten: dat ligt laag en oogt kaal)
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export function hash32(str) {
@@ -238,7 +238,7 @@ function designWith(p, poly, INSET, MIN_PLOT) {
     if (q.role !== 'crop' || alle.findIndex((o) => o.role === 'crop') === i) return q;
     const h = hash32('stand|' + q.key);
     if ((h % 100) / 100 >= STAND_SHARE) return q;
-    return { ...q, role: 'stand', stand: real && LOOK[real].soort === 'akker' ? real : STAND_CROPS[(h >>> 8) % STAND_CROPS.length] };
+    return { ...q, role: 'stand', stand: STAND_CROPS[(h >>> 8) % STAND_CROPS.length] };
   });
   // een weide met vee heeft altijd minstens een graasplek (een perceel van weiland zonder dieren is precies wat we willen vullen)
   if (kind === 'w' && !plots.some((q) => q.role === 'graze')) plots[Math.floor(R() * plots.length)].role = 'graze';
