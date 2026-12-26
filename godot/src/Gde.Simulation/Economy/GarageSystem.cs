@@ -1,0 +1,222 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Economy;
+
+public sealed class OwnedVehicle
+{
+    public int Health { get; internal set; } = 100;
+    public int Dents { get; internal set; }
+    public bool FlatTyre { get; internal set; }
+    public bool Lost { get; internal set; }
+    /// <summary>Last place it was left, or null when it stands in the garage at home.</summary>
+    public WorldPos? Parked { get; internal set; }
+    public IReadOnlySet<string> Upgrades => Installed;
+    internal HashSet<string> Installed { get; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>The vehicles each player owns: buying, upgrades, repair, delivery, selling, and the pawn shop.</summary>
+public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, CareerSystem career) : ISystem
+{
+    private sealed class Garage
+    {
+        public readonly Dictionary<string, OwnedVehicle> Vehicles = new(StringComparer.Ordinal);
+        public readonly HashSet<string> Unlocks = new(StringComparer.Ordinal);
+        public long PawnDay;
+        public int PawnCount;
+    }
+
+    private readonly Dictionary<PlayerId, Garage> _garages = [];
+
+    public string Key => "economy.garage";
+
+    private Garage Get(PlayerId player)
+    {
+        if (!_garages.TryGetValue(player, out var g)) _garages[player] = g = new Garage();
+        return g;
+    }
+
+    public OwnedVehicle? Find(PlayerId player, string vehicle) =>
+        _garages.TryGetValue(player, out var g) ? g.Vehicles.GetValueOrDefault(vehicle) : null;
+
+    public bool Unlocked(PlayerId player, string unlock) => _garages.TryGetValue(player, out var g) && g.Unlocks.Contains(unlock);
+
+    /// <summary>A vehicle from a shop, or one that is unlocked (then it costs nothing). One of each per player.</summary>
+    public void Buy(PlayerId player, VehicleDef v, SimContext context)
+    {
+        if (Find(player, v.Id) is not null) context.Publish(new Refused(player, Texts.Owned));
+        else if (v.Unlock is { } unlock && !Unlocked(player, unlock)) context.Publish(new Refused(player, Texts.Locked));
+        else if (!wallet.TrySpend(player, v.Price, Texts.Purchase, context)) context.Publish(new Refused(player, Texts.NoMoney));
+        else
+        {
+            Get(player).Vehicles[v.Id] = new OwnedVehicle();
+            context.Publish(new ItemBought(player, v.Id, v.Price));
+            context.Publish(new VehicleAcquired(player, v.Id));
+        }
+    }
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case UpgradeVehicleCommand c: Upgrade(c, context); break;
+            case SellVehicleCommand c: Sell(c, context); break;
+            case DeliverVehicleCommand c: Deliver(c, context); break;
+            case RepairVehicleCommand c: Repair(c, context); break;
+            case ResprayCommand c:
+                if (wallet.TrySpend(c.Player, EconomyMath.PaintCost(catalog.Rules.Fines, wallet.Stars(c.Player)), Texts.Paint, context))
+                    context.Publish(new VehicleResprayed(c.Player));
+                else context.Publish(new Refused(c.Player, Texts.NoMoney));
+                break;
+        }
+    }
+
+    private bool Owned(PlayerId player, string id, SimContext context, out OwnedVehicle vehicle, out VehicleDef def)
+    {
+        vehicle = Find(player, id)!;
+        def = catalog.Vehicles.GetValueOrDefault(id)!;
+        if (vehicle is not null && def is not null) return true;
+        context.Publish(new Refused(player, Texts.NotOwned));
+        return false;
+    }
+
+    private void Upgrade(UpgradeVehicleCommand c, SimContext context)
+    {
+        if (!Owned(c.Player, c.Vehicle, context, out var vehicle, out var def)) return;
+        UpgradeDef? upgrade = null;
+        foreach (var u in catalog.Upgrades)
+            if (u.Class == def.Upgrades && u.Id == c.Upgrade) upgrade = u;
+        if (upgrade is null) context.Publish(new Refused(c.Player, Texts.Unknown));
+        else if (vehicle.Installed.Contains(upgrade.Id) || vehicle.Lost) context.Publish(new Refused(c.Player, Texts.Owned));
+        else if (!wallet.TrySpend(c.Player, upgrade.Price, Texts.Purchase, context)) context.Publish(new Refused(c.Player, Texts.NoMoney));
+        else
+        {
+            vehicle.Installed.Add(upgrade.Id);
+            context.Publish(new ItemBought(c.Player, upgrade.Id, upgrade.Price));
+        }
+    }
+
+    private void Sell(SellVehicleCommand c, SimContext context)
+    {
+        if (!Owned(c.Player, c.Vehicle, context, out var vehicle, out var def)) return;
+        if (def.Price <= 0 || def.Unlock is not null)
+        {
+            context.Publish(new Refused(c.Player, Texts.Locked));
+            return;
+        }
+        wallet.Earn(c.Player, EconomyMath.SellValue(catalog.Rules.Garage, def.Price, vehicle.Health, vehicle.Lost), Texts.Sale, context);
+        Get(c.Player).Vehicles.Remove(c.Vehicle);
+        context.Publish(new VehicleRemoved(c.Player, c.Vehicle));
+    }
+
+    /// <summary>What having the vehicle brought to the player costs now.</summary>
+    public long DeliveryFee(Player player, string id)
+    {
+        if (Find(player.Id, id) is not { } vehicle || !catalog.Vehicles.TryGetValue(id, out var def)) return 0;
+        var rules = catalog.Rules.Garage;
+        if (vehicle.Lost) return EconomyMath.ReplacementFee(rules, def.Price);
+        if (vehicle.Parked is null && def.Kind is "heli" or "boat") return 0;
+        if (def.Kind == "heli") return rules.HeliFerry;
+        return EconomyMath.DeliveryFee(rules, vehicle.Parked is { } at ? player.Position.DistanceTo(at) : 0);
+    }
+
+    private void Deliver(DeliverVehicleCommand c, SimContext context)
+    {
+        if (!Owned(c.Player, c.Vehicle, context, out var vehicle, out _)) return;
+        if (!wallet.TrySpend(c.Player, DeliveryFee(context.Find(c.Player)!, c.Vehicle), Texts.Delivery, context))
+        {
+            context.Publish(new Refused(c.Player, Texts.NoMoney));
+            return;
+        }
+        if (vehicle.Lost) (vehicle.Lost, vehicle.Health, vehicle.Dents, vehicle.FlatTyre) = (false, 100, 0, false);
+        vehicle.Parked = context.Find(c.Player)!.Position;
+        context.Publish(new VehicleDeliveryPaid(c.Player, c.Vehicle));
+    }
+
+    public long RepairCost(PlayerId player, string id)
+    {
+        if (Find(player, id) is not { Lost: false } v || !catalog.Vehicles.TryGetValue(id, out var def)) return 0;
+        return EconomyMath.RepairCost(catalog.Rules.Garage, v.Health, v.Dents, v.FlatTyre, def.Kind is "bike" or "scooter", career.Mastered(player, "vervoer"));
+    }
+
+    private void Repair(RepairVehicleCommand c, SimContext context)
+    {
+        if (!Owned(c.Player, c.Vehicle, context, out var vehicle, out _)) return;
+        var cost = RepairCost(c.Player, c.Vehicle);
+        if (cost == 0) context.Publish(new Refused(c.Player, Texts.NoTask));
+        else if (!wallet.TrySpend(c.Player, cost, Texts.Repair, context)) context.Publish(new Refused(c.Player, Texts.NoMoney));
+        else
+        {
+            (vehicle.Health, vehicle.Dents, vehicle.FlatTyre) = (100, 0, false);
+            context.Publish(new VehicleRepaired(c.Player, c.Vehicle));
+        }
+    }
+
+    public void Tick(SimContext context) { }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        switch (happened)
+        {
+            case UnlockEarned u:
+                Get(u.Player).Unlocks.Add(u.Unlock);
+                break;
+            case VehicleParked p when Find(p.Player, p.Vehicle) is { } v:
+                v.Parked = p.Where;
+                break;
+            case VehicleDamaged d when Find(d.Player, d.Vehicle) is { } v:
+                (v.Health, v.Dents, v.FlatTyre, v.Lost) = (Math.Clamp(d.Health, 0, 100), Math.Clamp(d.Dents, 0, 3), d.FlatTyre, d.Lost);
+                break;
+            case StolenVehiclePawned s:
+                Pawn(s, context);
+                break;
+        }
+    }
+
+    private void Pawn(StolenVehiclePawned s, SimContext context)
+    {
+        if (!catalog.Rules.Pawn.Resale.TryGetValue(s.VehicleClass, out var price) || price <= 0) return;
+        var g = Get(s.Player);
+        var day = context.Tick / EconomyMath.DayTicks;
+        if (g.PawnDay != day) (g.PawnDay, g.PawnCount) = (day, 0);
+        if (g.PawnCount >= catalog.Rules.Pawn.PerDay)
+        {
+            context.Publish(new Refused(s.Player, Texts.PawnLimit));
+            return;
+        }
+        g.PawnCount++;
+        wallet.Earn(s.Player, price, Texts.Pawn, context);
+    }
+
+    public JsonNode Save() => SaveJson.Players(_garages, g =>
+    {
+        var vehicles = new JsonObject();
+        foreach (var (id, v) in g.Vehicles.OrderBy(x => x.Key, StringComparer.Ordinal))
+        {
+            var o = new JsonObject { ["health"] = v.Health, ["dents"] = v.Dents, ["flat"] = v.FlatTyre, ["lost"] = v.Lost, ["upgrades"] = SaveJson.Strings(v.Installed) };
+            if (v.Parked is { } p) o["parked"] = new JsonArray(p.X, p.Y, p.Height);
+            vehicles[id] = o;
+        }
+        return new JsonObject { ["vehicles"] = vehicles, ["unlocks"] = SaveJson.Strings(g.Unlocks), ["pawnDay"] = g.PawnDay, ["pawnCount"] = g.PawnCount };
+    });
+
+    public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _garages, o =>
+    {
+        var g = new Garage { PawnDay = SaveJson.Long(o["pawnDay"]), PawnCount = SaveJson.Int(o["pawnCount"]) };
+        g.Unlocks.UnionWith(SaveJson.Strings(o["unlocks"]));
+        foreach (var (id, node) in o["vehicles"] as JsonObject ?? [])
+        {
+            // a vehicle no longer in the catalogue stays in the save: a later build can bring it back
+            if (node is null) continue;
+            var v = new OwnedVehicle
+            {
+                Health = Math.Clamp(SaveJson.Int(node["health"], 100), 0, 100), Dents = Math.Clamp(SaveJson.Int(node["dents"]), 0, 3),
+                FlatTyre = SaveJson.Bool(node["flat"]), Lost = SaveJson.Bool(node["lost"]),
+                Parked = node["parked"] is JsonArray { Count: 3 } p ? new WorldPos(SaveJson.Double(p[0]), SaveJson.Double(p[1]), SaveJson.Double(p[2])) : null,
+            };
+            v.Installed.UnionWith(SaveJson.Strings(node["upgrades"]));
+            g.Vehicles[id] = v;
+        }
+        return g;
+    });
+}

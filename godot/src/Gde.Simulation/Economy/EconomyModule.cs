@@ -1,0 +1,41 @@
+using Gde.Core;
+
+namespace Gde.Economy;
+
+/// <summary>The whole economy, wired and registered in one call.</summary>
+public sealed class EconomyModule
+{
+    private EconomyModule(EconomyCatalog catalog)
+    {
+        Catalog = catalog;
+        Wallet = new WalletSystem(catalog);
+        Career = new CareerSystem(catalog, Wallet);
+        Garage = new GarageSystem(catalog, Wallet, Career);
+        Shop = new ShopSystem(catalog, Wallet, Garage);
+        Property = new PropertySystem(catalog, Wallet);
+        Farm = new FarmSystem(catalog, Wallet, Career, Property);
+        Jobs = new JobSystem(catalog, Wallet, Career);
+    }
+
+    public EconomyCatalog Catalog { get; }
+    public WalletSystem Wallet { get; }
+    public CareerSystem Career { get; }
+    public GarageSystem Garage { get; }
+    public ShopSystem Shop { get; }
+    public PropertySystem Property { get; }
+    public FarmSystem Farm { get; }
+    public JobSystem Jobs { get; }
+
+    public static EconomyModule AddTo(Simulation simulation, EconomyCatalog catalog)
+    {
+        var m = new EconomyModule(catalog);
+        simulation.Add(m.Wallet);
+        simulation.Add(m.Career);
+        simulation.Add(m.Garage);
+        simulation.Add(m.Shop);
+        simulation.Add(m.Property);
+        simulation.Add(m.Farm);
+        simulation.Add(m.Jobs);
+        return m;
+    }
+}
