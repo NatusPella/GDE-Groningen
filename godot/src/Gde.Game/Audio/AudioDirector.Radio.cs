@@ -12,7 +12,8 @@ public sealed partial class AudioDirector
     private readonly double[] _deckFade = new double[2];
     private readonly List<string> _history = [];
     private readonly HashSet<string> _secrets = [];
-    private readonly Queue<(TextKey Speaker, TextKey Line)> _talk = new();
+    private readonly Queue<(TextKey Speaker, TextKey Line, string? Clip)> _talk = new();
+    private RadioTalk _radioTalk = null!;
     private RadioData _radio = null!;
     private RadioFlow _flow = null!;
     private List<Track> _tracks = [];
@@ -32,6 +33,7 @@ public sealed partial class AudioDirector
     {
         _radio = RadioData.Parse(json);
         _flow = new RadioFlow(_radio, _random.NextDouble);
+        _radioTalk = RadioTalk.Parse(File.ReadAllText(ProjectSettings.GlobalizePath("res://../../data-src/audio/talk.json")), _random.NextDouble);
         var manifest = Path.Combine(_clips.Root, "gmusic", "manifest.json");
         if (File.Exists(manifest)) _tracks = RadioData.ParseTracks(File.ReadAllText(manifest));
         _channel = _radio.Channels[0];
@@ -143,17 +145,23 @@ public sealed partial class AudioDirector
         _records = 0;
         var (news, spot) = _flow.Break(_channel.Id, _now);
         if (news is not null)
-            foreach (var item in news.Items) _talk.Enqueue((new TextKey(news.Speaker), new TextKey("audio.news." + item.Id)));
+            foreach (var item in news.Items) Queue(news.Speaker, "audio.news." + item.Id);
         else if (spot is not null)
-            _talk.Enqueue((new TextKey(spot.Speaker), new TextKey("audio.spot." + spot.Id)));
-        else if (_channel.Lines.Length > 0)
-            _talk.Enqueue((new TextKey(_channel.Speaker), new TextKey(_channel.Lines[_random.Next(_channel.Lines.Length)])));
+            Queue(spot.Speaker, "audio.spot." + spot.Id);
         else
-            _talk.Enqueue((new TextKey(_channel.Speaker), new TextKey($"audio.channel.{_channel.Id}.ident")));
+        {
+            var kind = _radioTalk.NextKind(Programme);
+            if (kind == "dj" && _channel.Lines.Length > 0) Queue(_channel.Speaker, _channel.Lines[_random.Next(_channel.Lines.Length)]);
+            else
+                foreach (var line in _radioTalk.Segment(kind, _environment.Rain, Programme.Id == "nacht" || _channel.Id == "nachtstreek"))
+                    Queue(line.Speaker, line.Line, line.Clip);
+        }
         _inBreak = true;
         _breakUntil = _now + BreakMax;
         _decks[_deck].Stop();
     }
+
+    private void Queue(string speaker, string line, string? clip = null) => _talk.Enqueue((new TextKey(speaker), new TextKey(line), clip));
 
     private void UpdateBreak()
     {
@@ -165,9 +173,10 @@ public sealed partial class AudioDirector
             Advance();
             return;
         }
-        var (speaker, line) = _talk.Peek();
+        var (speaker, line, clip) = _talk.Peek();
         if (!_speech.CanSpeak(SpeechClass.Radio, _now)) return;
-        _awaitingSpeech = _clips.TryFindVoice(_texts[speaker], _texts[line], out var path, out _)
+        var path = clip;
+        _awaitingSpeech = (path is not null || _clips.TryFindVoice(_texts[speaker], _texts[line], out path, out _))
             && Speak(path, SpeechClass.Radio, onEnd: () => _awaitingSpeech = false);
         // without a recording the line is only read on screen, for as long as it would take to say
         if (!_awaitingSpeech) _subtitleUntil = _now + _texts[line].Split(' ').Length / WordsPerSecond + 0.5;
@@ -199,8 +208,12 @@ public sealed partial class AudioDirector
         // music sinks under speech quickly and returns slowly
         var target = _speech.Duck(_now);
         _musicDuck += (target - _musicDuck) * Math.Min(1, delta / (target > _musicDuck ? 0.25 : 1.2));
-        BusLevel(_musicBus, Mix.Music * _music * Mix.MusicDuck(_musicDuck));
-        if (!_radioOn) return;
+        BusLevel(_musicBus, Mix.Music * _music * Mix.MusicDuck(_musicDuck) * (1 - _radioCover));
+        // the loop of the moment or the theme has taken over: the record waits where it was
+        var held = _radioCover >= 1;
+        foreach (var player in _decks) player.StreamPaused = held;
+        if (held) EndBreak();
+        if (held || !_radioOn) return;
 
         var old = _deck ^ 1;
         if (_decks[old].Playing)

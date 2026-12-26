@@ -13,6 +13,7 @@
   <ItemGroup>
     <GameSource Include="../../src/Gde.Game/GameSession.cs;../../src/Gde.Game/GameWorld.cs" />
     <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs" />
   </ItemGroup>
   <Target Name="LinkGameSources" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
