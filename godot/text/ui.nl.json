@@ -1,0 +1,16 @@
+{
+  "ui.title": "GDE Groningen",
+  "ui.resume": "Doorgaan",
+  "ui.save": "Opslaan",
+  "ui.load": "Laden",
+  "ui.quit": "Stoppen",
+  "ui.saved": "Opgeslagen",
+  "ui.loaded": "Geladen",
+  "ui.no_save": "Er is nog geen opgeslagen spel",
+  "ui.loading": "De stad wordt geladen…",
+  "ui.enter": "E: instappen",
+  "ui.exit": "E: uitstappen",
+  "ui.help_foot": "WASD lopen · Shift rennen · muis kijken · Esc menu",
+  "ui.help_drive": "WASD rijden · spatie remmen · muis kijken · Esc menu",
+  "ui.speed": "{0} km/u"
+}
