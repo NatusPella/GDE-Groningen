@@ -8,13 +8,15 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+
+## [0.74.0] - 2026-12-26
+- Samen spelen: medespelers zien nu ook de lading op open opleggers en bagagekarren; eerst zagen ze altijd kisten.
 - Samen spelen: start een medespeler een bijbaan en doe je mee (J), dan telt die ronde nu ook in je eigen voortgang. Een verhaalstap met een dienst, zoals de eerste bezorgdag, bleef anders staan.
 - Samen spelen: bij de museumkraak krijgt alleen wie meedoet (J) nog een rol en een deel van de buit. Eerst kon het slot, de lasers of de kluis toevallen aan iemand die niet meedeed of weggevallen was, waarna de anderen bleven wachten.
 - Samen spelen: loopt er een stemming om iemand te verwijderen, dan kan het spel pas daarna worden overgedragen, en tijdens een overdracht begint zo'n stemming niet. Eerder kon de speler die het spel overnam daardoor uit de sessie vallen.
 - In de laadmachine bedien je nu de laadarm: Z heft de arm, X laat hem zakken, komma en punt kantelen de bak. Samen spelen: de arm beweegt in het spel van wie het erf draait; een gast ziet hem nog in rijstand.
 - In het verkeer rijden nu verhuiswagens, tankopleggers, diepladers, koel- en huifopleggers (met drie soorten trekkers ervoor), auto's en busjes met een aanhanger, caravan, boot- of paardentrailer en klusbusjes met ladders op het dak. Lange voertuigen blijven uit krappe straatjes. Samen spelen: wereldverkeer, iedereen ziet hetzelfde.
 - Karren en opleggers hebben eigen gewicht: hard remmen in een bocht, een klap of achteruitrijden laat de combinatie scharen, ook bij ander verkeer. Sta je stil, dan koppel je met X los of weer aan (op de controller via het actiewiel). Een losse oplegger zet zijn steunpoten uit en trekt ze in bij het aankoppelen. Op bedrijventerreinen staan losse opleggers tegen de hallen. Open opleggers en bagagekarren rijden met wisselende lading: oogst van het land, hooi, fruit, boomstammen, buizen, pallets of een graafmachine. Samen spelen: wie het spel opende koppelt; gasten zien de losse kar.
-- In het verkeer rijden nu verhuiswagens, tankopleggers, diepladers, koel- en huifopleggers, auto's en busjes met een aanhanger, caravan, boot- of paardentrailer en klusbusjes met ladders op het dak. Lange voertuigen blijven uit krappe straatjes. Samen spelen: wereldverkeer, iedereen ziet hetzelfde.
 - Bij de Europaweg zat een klif van zes meter in de weg op de grens van twee stukken kaart; het landschap sluit daar weer aan (vanaf de volgende wereld). Nog niet in beeld bekeken. Samen spelen: de wereld is voor iedereen gelijk.
 - Langs de sloten staat nu ruig gras met pluimen, zodat het land niet meer zo vlak en kaal is. Samen spelen: alles volgt uit de kaart, iedereen ziet hetzelfde.
 - Het platteland is voller: meer akkers staan vol met hoge mais en graan, ook in de verte zie je het gewas staan, en er lopen meer dieren in de wei. Samen spelen: alles volgt uit het perceel en de speltijd, iedereen ziet hetzelfde.
