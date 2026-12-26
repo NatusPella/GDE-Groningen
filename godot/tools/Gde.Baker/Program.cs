@@ -8,13 +8,13 @@ var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).T
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
 {
-    Console.Error.WriteLine("usage: Gde.Baker <built world directory with index.json> <output directory> [--province] [--only=key,key] [--game=<game directory>]");
+    Console.Error.WriteLine("usage: Gde.Baker <built world directory with index.json> <output directory> [--province] [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>]");
     return 1;
 }
 
 var (input, output) = (paths[0], paths[1]);
 var game = options.GetValueOrDefault("--game") ?? FindGame();
-if (game is null) Console.Error.WriteLine("warning: game directory not found, no measured facade colours and no landmark models (use --game=)");
+if (game is null) Console.Error.WriteLine("warning: game directory not found, no measured facade colours (use --game=)");
 var clock = Stopwatch.StartNew();
 // --province bakes the city and the whole province (index-provincie.json), else only the city tiles
 var source = new Source(input, options.ContainsKey("--province"));
@@ -22,9 +22,9 @@ var tiles = source.Tiles.ToList();
 if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.Split(',').Contains(t.Key)).ToList();
 var heights = source.Heights(source.Tiles);
 var style = new Style(game);
-var tower = game is null ? null : Model.Load(Path.Combine(game, "models", "martinitoren.glb"), 95);
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
+var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, input);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
@@ -35,7 +35,7 @@ Parallel.ForEach(tiles, tile =>
 {
     var tables = source.Read(tile, out var terrain);
     double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
-    var baker = new TileBaker(originX, originY, terrain, heights, style, tower);
+    var baker = new TileBaker(originX, originY, terrain, heights, style, heroes);
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
@@ -86,7 +86,8 @@ Console.WriteLine(JsonSerializer.Serialize(new
     trees,
     roadProfiles = heights.Count,
     measuredFacades = style.Landmarks,
-    towerModel = tower is not null,
+    landmarkModels = heroes.Models.Count,
+    landmarkPlaces = heroes.Places,
     routePoints = manifest.Route.Count,
     verticesBeforeIndexing = vertices,
     megabytes = Math.Round(bytes / 1048576.0, 1),
@@ -126,9 +127,30 @@ static long WriteHorizon(string directory, IReadOnlyDictionary<(int, int), (Bake
     return bytes;
 }
 
+// the landmark models are built by the JavaScript game itself (hero_export.mjs), so this needs node and the vendored three.js
+static Heroes LoadLandmarks(string? file, string? game, string input)
+{
+    if (file is not null) return Heroes.Load(file);
+    var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "hero_export.mjs"));
+    if (script is not null && File.Exists(script))
+    {
+        var export = Path.GetTempFileName();
+        try
+        {
+            using var node = Process.Start(new ProcessStartInfo("node", ["--max-old-space-size=8000", script, input, export]))!;
+            node.WaitForExit();
+            if (node.ExitCode == 0) return Heroes.Load(export);
+        }
+        catch (System.ComponentModel.Win32Exception) { }
+        finally { File.Delete(export); }
+    }
+    Console.Error.WriteLine("warning: no landmark models (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --landmarks=)");
+    return Heroes.None;
+}
+
 static string? FindGame()
 {
     for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        if (File.Exists(Path.Combine(dir.FullName, "game", "models", "martinitoren.glb"))) return Path.Combine(dir.FullName, "game");
+        if (File.Exists(Path.Combine(dir.FullName, "game", "js", "gdt.js"))) return Path.Combine(dir.FullName, "game");
     return null;
 }

@@ -1,0 +1,231 @@
+// Runs the JavaScript game's landmark builders over every building of a built world and writes their triangles to one file for
+// the baker (format: Heroes.cs). Which building gets which model follows models3d_buildings.js (buildBuildingMeshRaw) and
+// landmarks/herolayer3d.js, so both games show the same buildings on the same spots.
+//   node hero_export.mjs <built world directory> <output file>
+// Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import '../../../scripts/node3d.mjs';
+
+const js = (file) => import(new URL(`../../../game/js/${file}`, import.meta.url).href);
+const { decodeBlob, SECTION } = await js('gdt.js');
+const { HeroBuilder } = await js('landmarks/herokit.js');
+const { heroEntryFor, stationRowFor } = await js('landmarks/heroregistry.js');
+const { stedenCovers } = await js('landmarks/herosteden_registry.js');
+const { PROV_SITES_ACTIEF, provEntry } = await js('landmarks/heroprovincie_registry.js');
+const { coveredBy } = await js('landmarks/heroprovincie_layer3d.js');
+const { siteEntry } = await js('landmarks/herostations_registry.js');
+const { STATION_SITES } = await js('landmarks/herostations_sites.js');
+const { outlineBox } = await js('landmarkkit.js');
+const { capBuilding } = await js('buildingcap.js');
+const { sanitizeFootprint } = await js('models3d_buildings.js');
+const { buildLandmarkGeometry, hasLandmarkModel } = await js('landmarks3d.js');
+const { marktKind, buildMarktGroup } = await js('marktgebouwen.js');
+const { KUNSTWERKEN } = await js('kunst/artworks.js');
+const { kunstGeometrie } = await js('kunst/kunstmodels.js');
+
+const [world, output] = process.argv.slice(2);
+if (!world || !output) throw new Error('usage: node hero_export.mjs <built world directory> <output file>');
+
+// Surface codes of Gde.World.Surface per material group (plain, brick, glass, metal, tile, lit glass)
+const SURFACE = [0, 12, 0, 0, 5, 0];
+const srgb = (c) => Math.max(0, Math.min(255, Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055) * 255)));
+const colour = (r, g, b, group) => (srgb(r) | (srgb(g) << 8) | (srgb(b) << 16) | (SURFACE[group] << 24)) >>> 0;
+
+const models = [];   // { pos: number[9 per triangle], col: number[] }
+const places = [];   // { x, y, y0, angle, near, far }
+const skipped = [];  // { x, y, mode }: buildings by their first point; 1 = near mesh replaced, 2 = drawn by nothing but collision
+const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, art: 0, failed: 0 };
+
+const add = (model) => {
+  if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
+  return model.col.length ? models.push(model) - 1 : -1;
+};
+const fromBuilder = (B) => {
+  const pos = [], col = [];
+  B.groups.forEach((g, gi) => {
+    for (let t = 0; t < g.p.length; t += 9) {
+      for (let k = 0; k < 9; k++) pos.push(g.p[t + k]);
+      col.push(colour(g.c[t], g.c[t + 1], g.c[t + 2], gi));
+    }
+  });
+  return { pos, col };
+};
+
+// the city's own icons get the full detail up close, the rest of the hundreds the mass level
+const ICONS = new Set(['martinitoren', 'martinikerk', 'goudkantoor', 'stadhuis', 'hoofdstation', 'euroborg', 'museum', 'groningermuseum', 'forum', 'academiegebouw', 'deraakerk', 'prinsenhof', 'provinciehuis', 'korenbeurs', 'stadsschouwburg']);
+const cache = new Map();
+function hero(entry, P) {
+  const key = `${entry.id}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}${P.rk ? ':' + P.rk : ''}`;
+  let hit = cache.get(key);
+  if (!hit) {
+    const make = (builder, level) => {
+      const B = new HeroBuilder(level);
+      for (const _ of builder(B, P)) void _; // eslint-disable-line no-unused-vars
+      return add(fromBuilder(B));
+    };
+    cache.set(key, hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1), far: make(entry.far, 1) });
+  }
+  return hit;
+}
+
+function place(entry, fp) {
+  const m = hero(entry, { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk });
+  places.push({ x: fp.x, y: fp.y, y0: fp.y0 || 0, angle: fp.angle, ...m });
+}
+
+// The footprint a hero model stands on (herolayer3d.js heroLodObject)
+function footprintOf(entry, b, ring) {
+  const bx = outlineBox(ring.flat());
+  if (!bx) return null;
+  let angle = bx.angle;
+  if (entry.angleRef != null && Math.abs(Math.atan2(Math.sin(angle - entry.angleRef), Math.cos(angle - entry.angleRef))) > Math.PI / 2) angle += Math.PI;
+  const fp = entry.fp ? { ...entry.fp } : { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle };
+  const row = stationRowFor(b);
+  if (row && row.y0) fp.y0 = row.y0;
+  if (row && row.rects) { fp.rects = row.rects; fp.rk = row.osm; } else if (row && row.mlen) { fp.len = row.mlen; fp.wid = row.mwid; }
+  if (row && Math.abs(Math.atan2(Math.sin(row.angle - fp.angle), Math.cos(row.angle - fp.angle))) > Math.PI / 2) fp.angle += Math.PI;
+  return fp;
+}
+
+// outward edges of a ring (models3d_buildings.js outwardEdges). Party walls are not marked: that needs the neighbours, and the
+// extra windows stay hidden inside them.
+function edgesOf(ring) {
+  let area = 0;
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; area += a[0] * c[1] - c[0] * a[1]; }
+  const sign = area >= 0 ? 1 : -1;
+  const edges = ring.map((a, i) => {
+    const c = ring[(i + 1) % ring.length], dx = c[0] - a[0], dy = c[1] - a[1], len = Math.hypot(dx, dy);
+    return { ax: a[0], ay: a[1], bx: c[0], by: c[1], len, tx: dx / len, ty: dy / len, nx: sign * dy / len, ny: -sign * dx / len, party: false };
+  }).filter((e) => e.len >= 0.05);
+  edges.area = Math.abs(area) / 2;
+  return edges;
+}
+
+// The triangles of a geometry of the game, moved by (-x, 0, -y)
+function triangles(geometry, x, y, model = { pos: [], col: [] }) {
+  const p = geometry.attributes.position.array, c = geometry.attributes.color.array;
+  const groups = geometry.groups.length ? geometry.groups : [{ start: 0, count: geometry.attributes.position.count, materialIndex: 0 }];
+  for (const group of groups) {
+    for (let v = group.start; v + 2 < group.start + group.count; v += 3) {
+      for (let k = v; k < v + 3; k++) model.pos.push(p[3 * k] - x, p[3 * k + 1], p[3 * k + 2] - y);
+      model.col.push(colour(c[3 * v] / 255, c[3 * v + 1] / 255, c[3 * v + 2] / 255, group.materialIndex));
+    }
+  }
+  geometry.dispose();
+  return model;
+}
+
+// These models are drawn two-sided in the game (landmarkmaterials.js) and many of their roofs and walls are wound either way;
+// the bake culls back faces, so every triangle gets its reverse
+function twoSided(model) {
+  for (let t = 0, n = model.col.length; t < n; t++) {
+    const p = model.pos.slice(9 * t, 9 * t + 9);
+    model.pos.push(p[0], p[1], p[2], p[6], p[7], p[8], p[3], p[4], p[5]);
+    model.col.push(model.col[t]);
+  }
+}
+
+// A facade of the two market squares (marktgebouwen.js), or an older landmark model or everyday kit (landmarks3d.js):
+// their triangles are already on the map
+function landmark(b, ring) {
+  let geometries;
+  if (marktKind(b)) geometries = buildMarktGroup(b, {}, ring, edgesOf(ring))?.children.map((mesh) => mesh.geometry);
+  else if (hasLandmarkModel(b)) geometries = [buildLandmarkGeometry(b, ring, edgesOf(ring), 0)].filter(Boolean);
+  if (!geometries?.length) return false;
+  const x = ring.reduce((s, q) => s + q[0], 0) / ring.length, y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
+  const model = { pos: [], col: [] };
+  for (const geometry of geometries) triangles(geometry, x, y, model);
+  twoSided(model);
+  const near = add(model);
+  if (near < 0) return false;
+  places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
+  return true;
+}
+
+const siteList = PROV_SITES_ACTIEF.map((site) => ({ site, entry: provEntry(site.model) })).filter((s) => s.entry);
+let nearSites = [];
+
+function building(b) {
+  const first = b.pts[0];
+  const xs = b.pts.map((p) => p[0]), ys = b.pts.map((p) => p[1]);
+  b.bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  capBuilding(b);
+  const skip = (mode) => skipped.push({ x: first[0], y: first[1], mode });
+  if (stedenCovers(b) || nearSites.some((s) => coveredBy(s.site, s.entry, b))) { counts.covered++; skip(2); return; }
+  const ring = sanitizeFootprint(b.pts).pts;
+  if (ring.length < 3) return;
+  // a building with its own older model keeps it; a hero matched only by place and size gives way (landmarks3d.js heroOf)
+  const entry = heroEntryFor(b);
+  if (entry && !(entry.site && (b.model || b.landmark) && hasLandmarkModel(b))) {
+    const fp = footprintOf(entry, b, ring);
+    if (fp) { place(entry, fp); counts.hero++; skip(2); return; }
+  }
+  if (landmark(b, ring)) { counts.landmark++; skip(1); }
+}
+
+const seen = new Set();
+const failures = new Map();
+for (const file of ['index.json', 'index-provincie.json']) {
+  const index = JSON.parse(fs.readFileSync(path.join(world, file), 'utf8'));
+  const handles = new Map();
+  for (const tile of Object.values(index.tiles)) {
+    const pack = index.packs[tile.pack].file;
+    if (!handles.has(pack)) handles.set(pack, fs.openSync(path.join(world, pack), 'r'));
+    const bytes = Buffer.alloc(tile.len);
+    fs.readSync(handles.get(pack), bytes, 0, tile.len, tile.off);
+    const blob = decodeBlob(new Uint8Array(zlib.inflateRawSync(bytes)));
+    const section = blob.sections.find((s) => s.type === SECTION.BUILDINGS);
+    if (!section) continue;
+    const ox = 330 + 1000 * blob.i, oy = 75 + 1000 * blob.j;
+    nearSites = siteList.filter((s) => s.site.x > ox - 500 && s.site.x < ox + 1500 && s.site.y > oy - 500 && s.site.y < oy + 1500);
+    for (const b of section.rows) {
+      const p = b.pts?.[0];
+      // a shape is written into every tile it touches; only the tile of its first point draws it
+      if (!p || p[0] < ox || p[0] >= ox + 1000 || p[1] < oy || p[1] >= oy + 1000) continue;
+      const key = `${p[0]},${p[1]},${b.pts.length}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      try {
+        building(b);
+      } catch (e) {
+        counts.failed++;
+        failures.set(e.message, (failures.get(e.message) || 0) + 1);
+      }
+    }
+  }
+  for (const h of handles.values()) fs.closeSync(h);
+}
+
+for (const { site, entry } of siteList) { place(entry, { x: site.x, y: site.y, len: site.len, wid: site.wid, angle: site.angle }); counts.province++; }
+for (const s of STATION_SITES) { place(siteEntry(s.type, s.style || {}, s.h), s); counts.station++; }
+
+// the art route: on its real spot; the game's nudge off roads and its turn to the nearest road need the live map
+for (const work of KUNSTWERKEN) {
+  const near = add(triangles(kunstGeometrie(work, 0, !!work.hero).geo, 0, 0));
+  if (near < 0) continue;
+  places.push({ x: work.x, y: work.y, y0: 0, angle: 0, near, far: -1 });
+  counts.art++;
+}
+
+// --- write
+const out = fs.openSync(output, 'w');
+const record = (size, fill) => { const b = Buffer.alloc(size); fill(b); fs.writeSync(out, b); };
+const writeInt = (v) => record(4, (b) => b.writeInt32LE(v));
+fs.writeSync(out, 'GHR1');
+writeInt(models.length);
+let total = 0;
+for (const m of models) {
+  writeInt(m.col.length);
+  total += m.col.length;
+  fs.writeSync(out, new Uint8Array(new Float32Array(m.pos).buffer));
+  fs.writeSync(out, new Uint8Array(new Uint32Array(m.col).buffer));
+}
+writeInt(places.length);
+for (const p of places) record(32, (b) => { b.writeDoubleLE(p.x, 0); b.writeDoubleLE(p.y, 8); b.writeFloatLE(p.y0, 16); b.writeFloatLE(p.angle, 20); b.writeInt32LE(p.near, 24); b.writeInt32LE(p.far, 28); });
+writeInt(skipped.length);
+for (const s of skipped) record(17, (b) => { b.writeDoubleLE(s.x, 0); b.writeDoubleLE(s.y, 8); b.writeUInt8(s.mode, 16); });
+fs.closeSync(out);
+for (const [message, n] of failures) console.error(`hero export: ${n}x ${message}`);
+console.log(JSON.stringify({ ...counts, models: models.length, modelTriangles: total, places: places.length, buildings: seen.size }));
