@@ -62,7 +62,7 @@ import { loopbaanGast } from './loopbaanlive.js';
 import { farmWageHook } from './latehooks.js'; // het open loon van een gast op de akker van de gastheer (G11, boerderijwereld.js)
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
-import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd, erfGezocht } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
+import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd, erfGezocht, handoverRunning } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { runReset } from './lifecycle.js';
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, keuzeStemSec, schoneHelptijd, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
@@ -1265,6 +1265,7 @@ function kickSleutel(n, slot) { // de afkoeling hoort bij het token én bij de p
 const stemSindsLaatste = (n) => (n.hubTijd || 0) - (n.laatsteStemTijd || 0); // seconden sinds de laatste stem (een sessie telt vanaf het begin; #1701)
 export function kickVoorstelHost(world, voorsteller, doel) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return { ok: false, tekst: KICK_TEKST.alleen };
+  if (handoverRunning(world)) return { ok: false, reden: 'overdracht', tekst: KICK_TEKST.overdracht }; // geen afkoeling: het voorstel is niet gedaan
   if (!n.kickStaat) n.kickStaat = maakKickStaat();
   const kiezers = kickKiezers(n), sleutel = kickSleutel(n, voorsteller);
   const mag = kickMag({ staat: n.kickStaat, sleutel, voorsteller, doel, spelers: kiezers, bezig: !!(n.stem || n.kick), stemSinds: stemSindsLaatste(n) });

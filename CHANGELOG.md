@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Samen spelen: loopt er een stemming om iemand te verwijderen, dan kan het spel pas daarna worden overgedragen, en tijdens een overdracht begint zo'n stemming niet. Eerder kon de speler die het spel overnam daardoor uit de sessie vallen.
 - De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
 
 - Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).

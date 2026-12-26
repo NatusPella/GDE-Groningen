@@ -19,7 +19,7 @@ Het ontwerp staat als comment op issue #439; dit is wat er nu is en wat er nog m
 
 ## Verloop
 
-1. Wie het spel opende kiest in Spel › Spelers de knop 'Spel overdragen' bij een speler (`biedOver`), of in het paneel Samen spelen (Spel overdragen, ook in de wachtkamer). Het mag niet in een voertuig, een filmpje of bij een speler die wegvalt. Wie het spel opende staat stil tot er antwoord is.
+1. Wie het spel opende kiest in Spel › Spelers de knop 'Spel overdragen' bij een speler (`biedOver`), of in het paneel Samen spelen (Spel overdragen, ook in de wachtkamer). Het mag niet in een voertuig, een filmpje, tijdens een kickstemming of bij een speler die wegvalt; tijdens een overdracht begint er ook geen kickstemming. Wie het spel opende staat stil tot er antwoord is.
 2. De gekozen speler krijgt de vraag (J of N; 20 s, daarna is het nee). Ja: de anderen krijgen de pauzemelding (`hw-pauze`).
 3. De momentopname gaat in stukken van 800 tekens over dezelfde sessie (`hw-bod`, `hw-stuk`); de ander controleert hem (`hw-geladen`).
 4. De ander controleert of hij bereikbaar is (`deps.bereikbaar`, dezelfde meting als Diagnose), opent een kamer (`deps.opKamer`) en meldt `hw-draait` met de kamer.

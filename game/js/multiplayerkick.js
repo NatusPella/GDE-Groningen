@@ -124,6 +124,7 @@ export const KICK_TEKST = {
   voorstel: (voorsteller, doel) => `${schoonNaam(voorsteller)} stelt voor ${schoonNaam(doel)} te verwijderen.`,
   gedaan: 'Je voorstel is gedaan. Wie niet antwoordt telt als nee.',
   bezig: 'Er loopt al een stemming. Wacht even.',
+  overdracht: 'Het spel wordt net overgedragen. Probeer het zo nog eens.',
   zelf: 'Je kunt jezelf niet verwijderen. Wil je weg, verlaat dan de sessie.',
   doel: 'Die speler zit niet meer in de sessie.',
   alleen: 'Er is niemand om over te stemmen.',
