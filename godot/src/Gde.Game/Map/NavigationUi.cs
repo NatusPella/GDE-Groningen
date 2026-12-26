@@ -28,6 +28,9 @@ public partial class NavigationUi : CanvasLayer
 
     public event Action<ICommand>? Command;
 
+    /// <summary>The map data is read and on screen; a chance to add names to it.</summary>
+    public event Action<MapData>? Loaded;
+
     /// <summary>Set to false while another menu is open; M and T then do nothing.</summary>
     public bool Enabled { get; set; } = true;
 
@@ -77,6 +80,7 @@ public partial class NavigationUi : CanvasLayer
                 (_state.Map, _state.Tracker) = (_loading.Result, new RouteTracker(_loading.Result.Router));
                 _state.Images = new ProvinceImages(_state.Map.Province.Pyramid);
                 _waypoints.Destinations = _state.Map.Province.Destinations;
+                Loaded?.Invoke(_state.Map);
             }
             _loading = null;
         }

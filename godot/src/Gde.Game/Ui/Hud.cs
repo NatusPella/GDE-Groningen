@@ -32,7 +32,8 @@ public partial class Hud : CanvasLayer
         _prompt = Line(root, Control.LayoutPreset.CenterBottom, 30);
         _prompt.OffsetTop = _prompt.OffsetBottom = -120;
         _help = Line(root, Control.LayoutPreset.BottomLeft, 20);
-        _message = Line(root, Control.LayoutPreset.CenterTop, 36);
+        _message = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        Place(root, _message, 30, 0.25f, 0.04f, 0.75f, 0.12f);
         _status = new Label { HorizontalAlignment = HorizontalAlignment.Right };
         Place(root, _status, 30, 0.6f, 0.02f, 0.98f, 0.12f);
         _goal = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -96,11 +97,17 @@ public partial class Hud : CanvasLayer
         Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
-    public void Say(string key)
+    public void Say(string key) => SayText(_texts[new TextKey(key)]);
+
+    /// <summary>An already translated and formatted message.</summary>
+    public void SayText(string text)
     {
-        _message.Text = _texts[new TextKey(key)];
+        _message.Text = text;
         _messageTime = 2.5;
     }
+
+    /// <summary>A prompt that is already text, over the one of <see cref="Show"/>.</summary>
+    public void Prompt(string text) => _prompt.Text = text;
 
     public void Show(string? promptKey, string helpKey, int? kmh)
     {

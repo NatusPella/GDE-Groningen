@@ -15,5 +15,21 @@
   "ui.speed": "{0} km/u",
   "ui.start_mission": "F: missie starten",
   "ui.step_done": "Stap voltooid",
-  "ui.save_failed": "Opslaan is niet gelukt"
+  "ui.save_failed": "Opslaan is niet gelukt",
+  "ui.shop.open": "E: {0}",
+  "ui.shop.line": "{0} · € {1}",
+  "ui.shop.footer": "1-8 kopen · 0 meer · E sluiten",
+  "ui.shop.bought": "Gekocht: {0}",
+  "ui.train.board": "E: instappen in de trein",
+  "ui.train.leave": "E: uitstappen",
+  "ui.bus.board": "E: instappen in de bus",
+  "ui.bus.leave": "E: uitstappen",
+  "ui.vote": "Stemming: samen reizen? J ja · N nee",
+  "ui.vote.done_yes": "De stemming is aangenomen",
+  "ui.vote.done_no": "De stemming is afgewezen",
+  "ui.area": "{0}",
+  "ui.achievement": "Prestatie: {0}",
+  "ui.paid": "Verdiend: € {0}",
+  "ui.room": "Kamercode: {0}",
+  "ui.imported": "Je oude spel is ingelezen"
 }

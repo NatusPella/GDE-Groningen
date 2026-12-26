@@ -21,16 +21,14 @@ public sealed class TransitScene
     private readonly Node3D _root = new() { Name = "Transit" };
     private readonly TransitData _data;
     private readonly BridgeSystem _bridges;
-    private readonly TrainTraffic _trains;
     private readonly TrackMesh _track;
     private readonly BridgeMeshes _bridgeMeshes;
-    private readonly Actors _cars, _doubleDeckers, _powerUnits, _buses, _boats;
+    private readonly Actors _cars, _doubleDeckers, _buses, _boats;
     private readonly AirView _air;
     private int _day;
     private double _daySeconds;
-    private readonly List<TrainPose> _poses = [];
+    private readonly BusView[] _near = new BusView[96];
     private readonly ServiceVehicle[] _vehicles = new ServiceVehicle[64];
-    private readonly (double MinX, double MinY, double MaxX, double MaxY)[] _busBounds;
     private readonly List<(Node3D Node, double X, double Y, double Height)> _fixed = [];
     private readonly (int Line, int Stop, double X, double Y, float Yaw)[] _stops;
     private readonly Dictionary<int, Node3D> _stopSigns = [];
@@ -42,7 +40,6 @@ public sealed class TransitScene
     {
         (_data, _bridges) = (data, bridges);
         parent.AddChild(_root);
-        _trains = new TrainTraffic(data);
         _track = new TrackMesh(_root, data);
         _bridgeMeshes = new BridgeMeshes(_root, bridges);
         _air = new AirView(_root);
@@ -54,27 +51,13 @@ public sealed class TransitScene
         _doubleDeckers = new Actors(_root, 48, (new Vector3(2.9f, 3.6f, 26.5f), new Vector3(0, 2.7f, 0), null),
             (new Vector3(2.94f, 0.7f, 23f), new Vector3(0, 2.2f, 0), glass), (new Vector3(2.94f, 0.7f, 23f), new Vector3(0, 3.7f, 0), glass),
             (new Vector3(2.4f, 0.8f, 24f), new Vector3(0, 0.55f, 0), dark));
-        _powerUnits = new Actors(_root, 40, (new Vector3(2.8f, 2.9f, 4.6f), new Vector3(0, 2.35f, 0), null),
-            (new Vector3(2.4f, 0.8f, 4f), new Vector3(0, 0.55f, 0), dark));
         _buses = new Actors(_root, 96, (new Vector3(2.55f, 2.55f, 12f), new Vector3(0, 1.75f, 0), null),
             (new Vector3(2.59f, 1.0f, 11f), new Vector3(0, 2.15f, 0), glass), (new Vector3(2.6f, 0.6f, 9f), new Vector3(0, 0.35f, 0), dark));
         _boats = new Actors(_root, 32, (new Vector3(3.6f, 0.9f, 18f), new Vector3(0, 0.45f, 0), null),
             (new Vector3(3.2f, 0.9f, 13f), new Vector3(0, 1.35f, -1f), glass), (new Vector3(3.4f, 0.15f, 13.5f), new Vector3(0, 1.88f, -1f), new Color(0.92f, 0.9f, 0.85f)));
-        _busBounds = [.. data.Buses.Select(Bounds)];
         _stops = Stops();
         Platforms();
         foreach (var station in data.Stations) Sign(station);
-    }
-
-    private static (double, double, double, double) Bounds(ServiceLine line)
-    {
-        double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue;
-        for (var s = 0.0; s <= line.Route.Length + 100; s += 100)
-        {
-            var (p, _) = line.Route.At(s);
-            (minX, minY, maxX, maxY) = (Math.Min(minX, p.X), Math.Min(minY, p.Y), Math.Max(maxX, p.X), Math.Max(maxY, p.Y));
-        }
-        return (minX, minY, maxX, maxY);
     }
 
     // one sign per place, however many lines stop there
@@ -130,30 +113,22 @@ public sealed class TransitScene
         _fixed.Add((label, station.X, station.Y, height + 7));
     }
 
-    /// <summary>Call once after every simulation step, with the clock and the point the viewer is at.</summary>
-    public void Tick(ClockSystem clock, double x, double y)
+    /// <summary>Call once after every simulation step, with the point the viewer is at. Positions come from the simulation, so what you see is what you can board.</summary>
+    public void Tick(ClockSystem clock, TrainSystem trains, BusSystem buses, double x, double y)
     {
         (_day, _daySeconds) = (clock.Day, clock.DaySeconds);
         _cars.Begin();
         _doubleDeckers.Begin();
-        _powerUnits.Begin();
-        _trains.Active(clock.Day, clock.Hour, clock.DaySeconds, _poses);
-        foreach (var train in _poses) Compose(train, x, y);
+        foreach (var train in trains.Trains) Compose(train, x, y);
 
         _buses.Begin();
-        for (var l = 0; l < _data.Buses.Count; l++)
+        var count = buses.Near(new WorldPos(x, y), BusReach, _near);
+        for (var i = 0; i < count; i++)
         {
-            var b = _busBounds[l];
-            if (x < b.MinX - BusReach || x > b.MaxX + BusReach || y < b.MinY - BusReach || y > b.MaxY + BusReach) continue;
-            var count = _data.Buses[l].Active(clock.DaySeconds, _vehicles);
-            for (var i = 0; i < count; i++)
-            {
-                var v = _vehicles[i];
-                if (Math.Abs(v.Position.X - x) > BusReach || Math.Abs(v.Position.Y - y) > BusReach) continue;
-                // buses keep right
-                var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, 0.1);
-                _buses.Set((l * 100_000L + v.Run) * 2 + (v.Direction > 0 ? 0 : 1), at, v.Heading, new Color(0.85f, 0.12f, 0.14f));
-            }
+            var v = _near[i];
+            // buses keep right
+            var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, 0.1);
+            _buses.Set(v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1), at, v.Heading, new Color(0.85f, 0.12f, 0.14f));
         }
 
         _boats.Begin();
@@ -165,29 +140,24 @@ public sealed class TransitScene
         }
     }
 
-    private void Compose(in TrainPose train, double x, double y)
+    private void Compose(in TrainView train, double x, double y)
     {
-        var line = _data.Lines[train.Line];
-        var route = line.Route;
-        var (middle, _) = route.At(train.S);
-        if (Math.Abs(middle.X - x) > TrainReach || Math.Abs(middle.Y - y) > TrainReach) return;
-        var doubleDeck = line.Train == "virm";
-        var count = doubleDeck ? 4 : 3;
-        var total = doubleDeck ? 4 * 27.0 : line.Train == "wink" ? 44.0 : 39.6;
-        var centre = Math.Clamp(train.S, Math.Min(total / 2, route.Length / 2), Math.Max(route.Length - total / 2, route.Length / 2));
-        var front = total / 2;
+        var route = train.Leg.Path;
+        if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
+        var doubleDeck = train.Leg.Intercity;
+        var count = doubleDeck ? 3 : 2;
+        var length = doubleDeck ? 27 - Gap : 19.5;
+        var front = count * (length + Gap) / 2;
+        var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
         for (var k = 0; k < count; k++)
         {
-            var power = !doubleDeck && k == 1;
-            var length = doubleDeck ? 27 - Gap : power ? (line.Train == "wink" ? 5 : 4.6) : line.Train == "wink" ? 19.5 : 17.5;
-            var s = centre + train.Direction * (front - length / 2);
-            front -= length + Gap;
-            var (ahead, _) = route.At(s + train.Direction * length * 0.35);
-            var (behind, _) = route.At(s - train.Direction * length * 0.35);
-            var (p, _) = route.At(s);
-            var heading = Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
-            var color = doubleDeck ? new Color(0.95f, 0.78f, 0.1f) : power ? new Color(0.89f, 0.42f, 0.11f) : new Color(0.95f, 0.96f, 0.95f);
-            (power ? _powerUnits : doubleDeck ? _doubleDeckers : _cars).Set((train.Id + 100_000) * 8 + k, p with { Height = _data.RailHeight(p.X, p.Y) + 0.2 }, heading, color);
+            var s = Math.Clamp(train.Along + front - length / 2 - k * (length + Gap), 0, route.Length);
+            var (ahead, _) = route.At(Math.Min(route.Length, s + length * 0.35));
+            var (behind, _) = route.At(Math.Max(0, s - length * 0.35));
+            var (p, along) = route.At(s);
+            var heading = ahead == behind ? along : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
+            var color = doubleDeck ? new Color(0.95f, 0.78f, 0.1f) : new Color(0.95f, 0.96f, 0.95f);
+            (doubleDeck ? _doubleDeckers : _cars).Set(id * 8 + k, p with { Height = _data.RailHeight(p.X, p.Y) + 0.2 }, heading, color);
         }
     }
 
@@ -197,7 +167,6 @@ public sealed class TransitScene
         _air.Draw(_day, _daySeconds + blend * Simulation.TickSeconds, rain, originX, originY);
         _cars.Draw(blend, originX, originY);
         _doubleDeckers.Draw(blend, originX, originY);
-        _powerUnits.Draw(blend, originX, originY);
         _buses.Draw(blend, originX, originY);
         _boats.Draw(blend, originX, originY);
         _track.Update(x, y, originX, originY);
