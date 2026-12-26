@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Gde.Core;
+using Gde.Football;
 
 namespace Gde.Activities;
 
@@ -43,6 +44,8 @@ public sealed record ActivityDefinition
     public int Xp { get; init; }
     /// <summary>Activity whose gold opens this one (the second layer).</summary>
     public string? RequiresGold { get; init; }
+    /// <summary>A side line that opens when the player finished the story.</summary>
+    public bool AfterStory { get; init; }
 
     public TextKey Title => new($"activities.{Id}.title");
     public TextKey Goal => new($"activities.{Id}.goal");
@@ -87,6 +90,8 @@ public sealed class ActivityData
     public IReadOnlyList<ActivityDefinition> All { get; }
     public Courses Courses { get; }
     public FishData Fish { get; }
+    /// <summary>Set by <see cref="Load"/> from the football folder next to the activities.</summary>
+    public FootballData? Football { get; set; }
     public IReadOnlyDictionary<string, CollectionSet> Collections { get; }
 
     public ActivityData(string activitiesJson, string coursesJson, string fishJson, string collectionsJson)
@@ -102,7 +107,10 @@ public sealed class ActivityData
     public static ActivityData Load(string directory)
     {
         string File(string name) => System.IO.File.ReadAllText(Path.Combine(directory, name));
-        return new ActivityData(File("activities.json"), File("courses.json"), File("fish.json"), File("collections.json"));
+        var data = new ActivityData(File("activities.json"), File("courses.json"), File("fish.json"), File("collections.json"));
+        var football = Path.Combine(directory, "..", "football");
+        if (Directory.Exists(football)) data.Football = FootballData.Load(football);
+        return data;
     }
 
     public ActivityDefinition? Find(string id) => _byId.GetValueOrDefault(id);

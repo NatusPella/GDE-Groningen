@@ -1,3 +1,5 @@
+using Gde.Football;
+
 namespace Gde.Activities;
 
 /// <summary>The rule sets an activity definition can name.</summary>
@@ -22,15 +24,26 @@ public static class RuleBook
         ["wheel"] = s => new WheelRun(),
         ["dive"] = s => new DiveRun(),
         ["outcome"] = s => new OutcomeRun(),
-        ["padel"] = s => new PadelRun(),
+        ["skate"] = s => new SkateRun(s),
+        ["skatebike"] = s => new SkateBikeRun(),
     };
 
-    public static bool Knows(string rules) => Rules.ContainsKey(rules);
+    private static readonly Dictionary<string, Func<RunSetup, ActivityArena?>> Arenas = new(StringComparer.Ordinal)
+    {
+        ["padel"] = s => new PadelArena(s),
+        ["bumper"] = s => new BumperArena(s),
+        ["football"] = s => new FootballArena(s.Football ?? throw new InvalidOperationException("football data missing"), s),
+    };
+
+    public static bool Knows(string rules) => Rules.ContainsKey(rules) || Arenas.ContainsKey(rules);
+
+    public static ActivityArena? CreateArena(RunSetup setup) => Arenas.TryGetValue(setup.Definition.Rules, out var make) ? make(setup) : null;
 
     public static bool ValidOption(ActivityDefinition definition, ActivityData data, int option) => definition.Rules switch
     {
         "carillon" => option >= 0 && option < CarillonRun.TuneCount,
         "outcome" => option >= 0 && option < 20,
+        "football" => option >= 0 && option < 3 && data.Football is not null,
         _ => option == 0,
     };
 

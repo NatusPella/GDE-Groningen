@@ -61,6 +61,14 @@ public interface IActivityWorld
     double WaterDepth(double x, double y) => 0;
     /// <summary>Fish water type at a spot (gracht, plas, meer, kanaal, rivier, sloot, wad) or null.</summary>
     string? WaterType(double x, double y) => "plas";
+    bool StoryCompleted(PlayerId player) => false;
+    /// <summary>The aircraft the player is flying, or null on the ground without one.</summary>
+    AircraftState? Aircraft(PlayerId player) => null;
 }
 
 public sealed class CalmWorld : IActivityWorld;
+
+/// <summary>What a flight lesson sees. Agl is the height above ground or water; a touchdown is reported once.</summary>
+public readonly record struct AircraftState(
+    bool Helicopter, double X, double Y, double Altitude, double Agl, double Speed, double VerticalSpeed, double Heading,
+    bool OnGround, bool Touchdown = false, bool HardTouchdown = false, bool Crashed = false, bool OnRunway = false);

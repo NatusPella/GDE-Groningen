@@ -1,10 +1,21 @@
 using Gde.Core;
+using Gde.Football;
 
 namespace Gde.Activities;
 
-public readonly record struct RunContext(double Delta, WorldPos Position, double Heading, IActivityWorld World);
+public readonly record struct RunContext(double Delta, WorldPos Position, double Heading, IActivityWorld World)
+{
+    public PlayerId Player { get; init; }
+}
 
-public sealed record RunSetup(ActivityDefinition Definition, ActivityData Data, Difficulty Difficulty, int Option, ulong Seed, IActivityWorld World);
+public sealed record RunSetup(ActivityDefinition Definition, ActivityData Data, Difficulty Difficulty, int Option, ulong Seed, IActivityWorld World)
+{
+    public PlayerId Starter { get; init; }
+    /// <summary>Where the starter stands.</summary>
+    public WorldPos Position { get; init; }
+    public IFootballFixtures? Fixtures { get; init; }
+    public FootballData? Football { get; init; }
+}
 
 /// <summary>The rules of one player's turn at an activity. Pure: no money, no records, no other players.</summary>
 public abstract class ActivityRun
@@ -31,6 +42,8 @@ public abstract class ActivityRun
     public virtual void Outcome(ActivityOutcome outcome) { }
 
     public List<(string Cue, double Value)> Cues => _cues;
+    /// <summary>Events for other systems, published by the activity system.</summary>
+    public List<IEvent> Events { get; } = [];
     protected void Cue(string cue, double value = 0) => _cues.Add((cue, value));
 
     protected bool Holding(Buttons b) => (Held & b) != 0;

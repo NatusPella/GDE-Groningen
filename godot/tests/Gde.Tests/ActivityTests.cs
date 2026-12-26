@@ -52,12 +52,18 @@ internal sealed class ActivityBed
         return dir!.FullName;
     }
 
+    /// <summary>Data with the played sports replaced by the generic outcome rules.</summary>
+    public static ActivityData Outcomes() => Data(json => json.Replace("\"Rules\": \"skate\"", "\"Rules\": \"outcome\"").Replace("\"Rules\": \"bumper\"", "\"Rules\": \"outcome\""));
+
     public static ActivityData Data(Func<string, string>? change = null)
     {
         var dir = Path.Combine(Root(), "data-src", "activities");
         string Read(string name) => File.ReadAllText(Path.Combine(dir, name));
         var activities = Read("activities.json");
-        return new ActivityData(change?.Invoke(activities) ?? activities, Read("courses.json"), Read("fish.json"), Read("collections.json"));
+        return new ActivityData(change?.Invoke(activities) ?? activities, Read("courses.json"), Read("fish.json"), Read("collections.json"))
+        {
+            Football = Gde.Football.FootballData.Load(Path.Combine(Root(), "data-src", "football")),
+        };
     }
 
     public void Step(int ticks = 1)
@@ -146,7 +152,7 @@ public static class ActivitySharedTests
     [Test]
     public static void RefusesTooFarBusyAndWithoutMoney()
     {
-        var bed = new ActivityBed();
+        var bed = new ActivityBed(data: ActivityBed.Outcomes());
         bed.Send(new StartActivity(One, "carbid"));
         Check.Equal("activities.refused.too_far", bed.Events.OfType<ActivityRefused>().Last().Reason.Id);
         bed.Send(new StartActivity(One, "kermis"));
@@ -202,7 +208,7 @@ public static class ActivitySharedTests
     [Test]
     public static void ContestPaysPerPlace()
     {
-        var bed = new ActivityBed(players: 2);
+        var bed = new ActivityBed(players: 2, data: ActivityBed.Outcomes());
         bed.Send(new StartActivity(One, "skatepark"));
         bed.Send(new AnswerInvite(Two, true));
         bed.Outcome(One, "skatepark", 900);
@@ -218,7 +224,7 @@ public static class ActivitySharedTests
     [Test]
     public static void LeaverDoesNotBlockTheContest()
     {
-        var bed = new ActivityBed(players: 2);
+        var bed = new ActivityBed(players: 2, data: ActivityBed.Outcomes());
         bed.Send(new StartActivity(One, "skatepark"));
         bed.Send(new AnswerInvite(Two, true));
         bed.Sim.Leave(Two);
@@ -256,26 +262,25 @@ public static class ActivitySharedTests
     [Test]
     public static void PadelCountsGamesWithAGoldenPoint()
     {
-        var bed = new ActivityBed();
-        bed.Play(One, "padel");
-        for (var i = 0; i < 3; i++) { bed.Outcome(One, "padel", 0); bed.Outcome(One, "padel", 1); }
-        bed.Outcome(One, "padel", 0);
-        Check.Equal(1, bed.Run<PadelRun>(One).Games[0]);
-        for (var i = 0; i < 12; i++) bed.Outcome(One, "padel", 0);
-        Check.Equal(1, bed.Finished(One)!.Medal);
+        var score = new PadelScore();
+        for (var i = 0; i < 3; i++) { score.Point(0); score.Point(1); }
+        score.Point(0);
+        Check.Equal(1, score.Games[0]);
+        for (var i = 0; i < 12; i++) score.Point(0);
+        Check.Equal(0, score.Winner!.Value);
     }
 
     [Test]
     public static void SaveAndLoadKeepRecordsFindsAndQuota()
     {
-        var bed = new ActivityBed();
+        var bed = new ActivityBed(data: ActivityBed.Outcomes());
         bed.Play(One, "kartbaan");
         bed.Send(new QuitActivity(One));
         bed.Play(One, "skatepark");
         bed.Outcome(One, "skatepark", 7000);
         bed.Move(One, 105.79, -710.1);
         bed.Step(20);
-        var copy = new ActivityBed();
+        var copy = new ActivityBed(data: ActivityBed.Outcomes());
         copy.Sim.Load(bed.Sim.Save());
         Check.Equal(3, copy.System.Record(One, "skatepark")!.Medal);
         Check.Equal(7000.0, copy.System.Record(One, "skatepark")!.Best);
