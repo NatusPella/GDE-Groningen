@@ -1,0 +1,44 @@
+using Gde.Core;
+
+namespace Gde.Activities;
+
+public readonly record struct RunContext(double Delta, WorldPos Position, double Heading, IActivityWorld World);
+
+public sealed record RunSetup(ActivityDefinition Definition, ActivityData Data, Difficulty Difficulty, int Option, ulong Seed, IActivityWorld World);
+
+/// <summary>The rules of one player's turn at an activity. Pure: no money, no records, no other players.</summary>
+public abstract class ActivityRun
+{
+    private readonly List<(string Cue, double Value)> _cues = new(8);
+
+    public Buttons Held { get; set; }
+    public double AxisX { get; set; }
+    public double AxisY { get; set; }
+    public bool Done { get; protected set; }
+    /// <summary>Finished without a result: no record, medal or reward.</summary>
+    public bool Failed { get; protected set; }
+    public double Score { get; protected set; }
+
+    /// <summary>A medal the rules decide themselves; null lets the definition's thresholds decide.</summary>
+    public virtual int? Medal => null;
+
+    /// <summary>Money earned during the run (fish sold), paid by the system as it comes in.</summary>
+    public long PendingMoney { get; set; }
+    public int PendingXp { get; set; }
+
+    public virtual void Press(ActivityPress press, in RunContext context) { }
+    public virtual void Tick(in RunContext context) { }
+    public virtual void Outcome(ActivityOutcome outcome) { }
+
+    public List<(string Cue, double Value)> Cues => _cues;
+    protected void Cue(string cue, double value = 0) => _cues.Add((cue, value));
+
+    protected bool Holding(Buttons b) => (Held & b) != 0;
+
+    protected void Finish(double score, bool failed = false)
+    {
+        Score = score;
+        Failed = failed;
+        Done = true;
+    }
+}
