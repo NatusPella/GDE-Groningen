@@ -186,6 +186,33 @@ function cabine(B, D, c) {
 
 const isOplegger = (vorm) => /oplegger$/.test(vorm);
 
+const TAG_AS = 1.08; // m: zover ligt de derde as achter de aangedreven as
+// Meer Europese trekkers (#1887), allemaal met platte neus: 1 = de slaapcabine voor de lange rit, 2 = de zware met een derde as.
+function cabExtra(B, D, c, soort) {
+  const { hw, hl, xc0 } = D, { h, K, G, W, paint } = c;
+  const donker = h.shadeHex(paint, 0.62), licht = 0xeeeee8;
+  if (soort === 1) {
+    const x0 = xc0 + 0.02, x1 = hl - 0.55;
+    B.geo(h.extrudeProfile(fillet([[x0, D.roof - 0.02], [x0, 3.72], [x1 - 0.45, 3.72], [x1, D.roof - 0.02]], [0, 0.16, 0.3, 0], 3), W - 0.12, 0.08, 2), null, paint);
+    for (const s of [1, -1]) {
+      B.box(x0 + 0.5, 3.18, s * (hw - 0.05), 0.55, 0.3, 0.02, K.GLASS, G.GLASS);                  // dakraampje
+      B.box(0.5 * (x0 + x1) - 0.1, 2.86, s * (hw - 0.04), x1 - x0 - 0.3, 0.07, 0.02, licht);       // bies
+      B.box(-0.25, 0.62, s * (hw - 0.05), 2.1, 0.55, 0.05, paint);                                  // zijschort over de tanks
+      B.box(-0.25, 0.86, s * (hw - 0.02), 2.1, 0.05, 0.02, licht);
+    }
+  } else {
+    B.box(hl - 0.62, D.roof + 0.14, 0, 0.12, 0.08, W - 0.6, 0x2a2b2d);                              // lichtbalk
+    for (const z of [-0.7, -0.25, 0.25, 0.7]) B.box(hl - 0.55, D.roof + 0.24, z, 0.14, 0.18, 0.22, K.HEADLAMP, G.LAMP);
+    cyl(B, D.rwx - TAG_AS, D.wr, 0, 0.09, 0.09, W - 0.7, 'z', 0x3a3c3f, 8);                         // de derde as
+    for (const s of [1, -1]) {
+      B.box(D.rwx - TAG_AS, D.wr * 2 + 0.06, s * (hw - 0.28), D.wr * 2.05, 0.07, 0.5, 0x2a2b2d);
+      B.box(0.6, 0.42, s * (hw - 0.04), 2.2, 0.16, 0.08, donker);                                    // zijafscherming
+      B.box(hl - 1.0, 1.42, s * (hw - 0.005), 1.9, 0.14, 0.02, licht);                               // tweekleurige band
+      B.box(hl - 1.0, 1.3, s * (hw - 0.005), 1.9, 0.07, 0.02, donker);
+    }
+  }
+}
+
 export function buildBakwagen(v, h) {
   const { THREE, GeoBuilder, composeMatrix, K, G } = h;
   const L = v.model.len, W = v.model.wid;
@@ -193,14 +220,15 @@ export function buildBakwagen(v, h) {
   const wrecked = !!v.wrecked;
   const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
   const vorm = v.model.vorm || '';
-  const deurSoort = isOplegger(vorm) ? 'trekkerkop' : 'truck'; // de korte trekker heeft de deur op een ander deel van zijn lengte
-  const geo = h.cached(`truck5|${L}|${W}|${paint}|${vorm}`, () => {
+  const deurSoort = isOplegger(vorm) || vorm === 'trekker' ? 'trekkerkop' : 'truck'; // de korte trekker heeft de deur op een ander deel van zijn lengte
+  const geo = h.cached(`truck5|${L}|${W}|${paint}|${vorm}|${v.model.cab || 0}`, () => {
     const B = new GeoBuilder(3);
     const I = new GeoBuilder(1);
     const c = { THREE, composeMatrix, h, K, G, L, W, paint, wrecked, I };
     chassis(B, D, c);
-    if (isOplegger(vorm)) koppelschotel(B, D, c); else if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
+    if (isOplegger(vorm) || vorm === 'trekker') koppelschotel(B, v.model.cab === 2 ? { ...D, geenFlap: true } : D, c); else if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
     cabine(B, D, c);
+    if (v.model.cab) cabExtra(B, D, c, v.model.cab);
     if (vorm) vormCabine(B, D, c, vorm);
     h.addDoorCuts(B, deurSoort, L, hw, paint, K.CHROME, true);
     const k = h.knipDeurgaten(B, deurSoort, L, W);
@@ -223,12 +251,32 @@ export function buildBakwagen(v, h) {
   for (const s of [1, -1]) {
     front.push(h.addWheel(group, wFront, mats[0], D.fwx, wr, s * (hw - 0.3), wheels));
     h.addWheel(group, wRear, mats[0], D.rwx, wr, s * (hw - 0.3), wheels);
+    if (v.model.cab === 2) h.addWheel(group, wRear, mats[0], D.rwx - TAG_AS, wr, s * (hw - 0.3), wheels);
   }
   group.userData.wheels = wheels;
   group.userData.frontWheels = front;
   group.userData.wheelRadius = wr;
   const trailer = isOplegger(vorm) ? v.model.trailer || 0 : 0;
   if (trailer) oplegger(v, h, group, { paint, wrecked, L, W, hw, wr, trailer, wheels, wRear, D });
+  return group;
+}
+
+// Een losse oplegger (koppelen.js): de bak op zijn steunpoten, het voertuigmidden halverwege de bak.
+export function buildLosseOplegger(v, h) {
+  const { THREE, composeMatrix, K, G } = h, W = v.model.wid, wrecked = !!v.wrecked;
+  const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
+  const D = truckDims(8.5, W), { hw, wr } = D, len = v.model.len - OPLEGGER_VOOR;
+  const c = { THREE, composeMatrix, h, K, G, W, paint, wrecked };
+  const group = new THREE.Group(), rear = new THREE.Group(), mats = h.vehicleMaterials(wrecked);
+  rear.position.x = (len - OPLEGGER_VOOR) / 2;
+  const geo = h.cached(`losse-oplegger|${v.model.vorm}|${len}|${W}|${wrecked ? paint : 0}`, () => { const B = new h.GeoBuilder(3); opleggerBak(B, c, len, false, v.model.vorm); return B.build(); });
+  rear.add(new THREE.Mesh(geo, mats));
+  const wheel = h.cached(`wheel2|${wr}|0.46`, () => h.richWheelGeometry(wr, 0.46, K));
+  const wheels = [];
+  for (const x of opleggerAssen(len)) for (const s of [1, -1]) h.addWheel(rear, wheel, mats[0], x, wr, s * (hw - 0.3), wheels);
+  group.add(rear);
+  group.userData.wheels = wheels;
+  group.userData.wheelRadius = wr;
   return group;
 }
 
@@ -244,6 +292,7 @@ function oplegger(v, h, group, o) {
   rear.add(new THREE.Mesh(make(false), mats));
   rear.userData.lodRomp = make(true);
   rear.userData.lodDoel = 0;
+  rear.userData.maxHoek = 1.65;
   const own = [];
   for (const x of opleggerAssen(trailer)) for (const s of [1, -1]) h.addWheel(rear, wRear, mats[0], x, wr, s * (hw - 0.3), own);
   rear.userData.wheels = own;

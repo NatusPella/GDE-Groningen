@@ -15,6 +15,7 @@ export function koppelschotel(B, D, c) {
   B.geo(new c.THREE.CylinderGeometry(0.5, 0.55, 0.08, 12), c.composeMatrix(rwx + 0.1, 1.15, 0), 0x3a3c3f);
   for (const s of [1, -1]) {
     B.box(rwx, wr * 2 + 0.06, s * (hw - 0.28), wr * 2.3, 0.07, 0.5, DARK);
+    if (D.geenFlap) continue; // de derde as staat op de plek van de spatlap
     B.box(rwx - wr - 0.15, 0.55, s * (hw - 0.3), 0.04, 0.55, 0.45, 0x151516);
     B.box(rwx - wr - 0.35, 1.0, s * (hw - 0.3), 0.05, 0.14, 0.3, 0xc8202a);
   }

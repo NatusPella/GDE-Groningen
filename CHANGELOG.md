@@ -8,7 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
-- In het verkeer rijden nu verhuiswagens, tankopleggers, diepladers, koel- en huifopleggers, auto's en busjes met een aanhanger, caravan, boot- of paardentrailer en klusbusjes met ladders op het dak. Lange voertuigen blijven uit krappe straatjes. Samen spelen: wereldverkeer, iedereen ziet hetzelfde.
+- In het verkeer rijden nu verhuiswagens, tankopleggers, diepladers, koel- en huifopleggers (met drie soorten trekkers ervoor), auto's en busjes met een aanhanger, caravan, boot- of paardentrailer en klusbusjes met ladders op het dak. Lange voertuigen blijven uit krappe straatjes. Samen spelen: wereldverkeer, iedereen ziet hetzelfde.
+- Karren en opleggers hebben eigen gewicht: hard remmen in een bocht, een klap of achteruitrijden laat de combinatie scharen, ook bij ander verkeer. Sta je stil, dan koppel je met X los of weer aan. Samen spelen: wie het spel opende koppelt; gasten zien de losse kar.
 - De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
 
 - Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).

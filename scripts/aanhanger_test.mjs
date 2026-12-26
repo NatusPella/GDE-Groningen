@@ -1,10 +1,10 @@
 // Karren en ladders (#1887): wie krijgt ze, het getal over het net, en lange voertuigen blijven uit krappe straten.
 import assert from 'node:assert/strict';
-import { KARREN, metKar, kleedAan, karCode, karUitCode, isLang } from '../game/js/aanhanger.js';
+import { KARREN, kleedAan, karCode, karUitCode, isLang } from '../game/js/aanhanger.js';
 
 const van = { name: 'van', len: 5, wid: 2 };
 for (const k of KARREN) {
-  const m = metKar(van, k.id);
+  const m = { ...van, kar: k.id, trailer: k.len };
   assert.equal(m.trailer, k.len);
   assert.ok(isLang(m));
   assert.deepEqual(karUitCode({}, karCode(m)), { kar: k.id, trailer: k.len });

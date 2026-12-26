@@ -105,7 +105,7 @@ export function vormBak(B, D, c, vorm) {
 
 // Op de cabine: een dakbalk met blauwe lampen (brandweer) of oranje zwaailampen (vuilnis); de lampen zijn vast, geen politieflits
 export function vormCabine(B, D, c, vorm) {
-  if (vorm === 'container' || vorm === 'verhuis' || /oplegger$/.test(vorm)) return; // een gewone trekkende cabine, zonder dakbalk
+  if (vorm === 'container' || vorm === 'verhuis' || vorm === 'trekker' || /oplegger$/.test(vorm)) return; // een gewone trekkende cabine, zonder dakbalk
   const { hl, xc0 } = D, { K, G, W } = c;
   const x = xc0 + 0.7;
   if (vorm === 'brandweer') {

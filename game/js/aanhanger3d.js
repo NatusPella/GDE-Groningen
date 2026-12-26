@@ -73,9 +73,25 @@ export function hangKarAan(group, v, mats) {
     rear.add(m); wielen.push(m);
   }
   rear.userData.wheels = wielen;
+  rear.userData.maxHoek = 1.65;
   group.add(rear);
   group.userData.busRear = rear;
   (group.userData.wheels ||= []).push(...wielen);
+}
+
+// De losse kar: dezelfde bak, met het midden van het voertuig halverwege en een steunpootje onder de dissel.
+export function losseKarMesh(v, mats) {
+  const group = new THREE.Group();
+  hangKarAan(group, { model: { ...v.model, len: 0, wid: v.model.wid - 0.1 } }, mats);
+  const rear = group.userData.busRear;
+  delete group.userData.busRear; // een losse kar scharniert niet
+  if (!rear) return group;
+  rear.position.x = v.model.len / 2;
+  const poot = new THREE.Mesh(eens('karpoot', () => { const B = new GeoBuilder(3); B.box(0, 0.22, 0, 0.08, 0.44, 0.08, DONKER); B.box(0, 0.02, 0, 0.2, 0.04, 0.2, DONKER); return B.build(); }), mats);
+  poot.position.x = -0.35;
+  rear.add(poot);
+  group.userData.wheelRadius = WR;
+  return group;
 }
 
 // Een imperiaal met een ladder en buizen op het dak van een klusbus.

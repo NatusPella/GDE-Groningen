@@ -1,4 +1,5 @@
 import { devWarn } from './devwarn.js';
+import { koppelToets } from './koppelen.js';
 import { stepBuk, maakBuk } from './bukken.js'; // #1616
 import { passantHaak } from './passanthulp.js'; // #1679
 import { ademWaarschuwing, duikHudModel, duikGeluiden, makeDuikTikker } from './duikstatus.js'; // #1637, #1689
@@ -1246,6 +1247,7 @@ export class Player {
     v.throttle = throttle;
     v.horn = input.isDown('h') && !v.disabled;
     bedienTrekker(v, input, world);
+    if (world && !v.farm && input.wasPressed('x')) { const m = koppelToets(world, v); if (m) world.addMessage(m, 2.5, { key: 'koppelen' }); } // kar of oplegger (#1887)
     // a tuned-up moped over the legal 45 km/h: heat from the police, once in a while
     if (world && v.isScooter && v.model.moped && Math.abs(v.speed) > MOPED_LEGAL_SPEED * 1.04) {
       v._copHeatT = (v._copHeatT ?? 4) - dt;

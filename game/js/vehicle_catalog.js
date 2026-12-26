@@ -12,7 +12,7 @@
 
 export const KATALOOG_VERSIE = 1;
 // De vrachtwagenvormen (vehicle_truck_variants.js): de vuilniswagen, de brandweer-tankwagen en de containerwagen (achteraan toevoegen: de index gaat over het net); de vorm gaat in het extra-veld van het uiterlijkrecord
-export const TRUCK_VORMEN = ['vuilnis', 'brandweer', 'container', 'oplegger', 'verhuis', 'tankoplegger', 'dieploplegger', 'koeloplegger', 'zeiloplegger'];
+export const TRUCK_VORMEN = ['vuilnis', 'brandweer', 'container', 'oplegger', 'verhuis', 'tankoplegger', 'dieploplegger', 'koeloplegger', 'zeiloplegger', 'trekker'];
 
 // kind: de naam waaronder de rest van het spel het model kent (CAR in trafficfleet.js, model.name); de klasse is de echte klasse.
 export const KLASSEN = {
