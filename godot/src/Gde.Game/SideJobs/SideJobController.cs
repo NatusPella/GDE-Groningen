@@ -1,0 +1,290 @@
+using System.Globalization;
+using Gde.Core;
+using Gde.Economy;
+using Gde.SideJobs;
+using Texts = Gde.SideJobs.Texts;
+
+namespace Gde.Game.SideJobs;
+
+public enum SideJobInput { Use, Yes, No, Up, Down, Quit, Choice, Other }
+
+public sealed record SideJobPanelText(string Title, string Body, string Keys)
+{
+    public static readonly SideJobPanelText None = new("", "", "");
+}
+
+/// <summary>
+/// What one player sees and does with the side jobs: invitation, shift panel, messages, earnings and the mapping of
+/// keys to commands. Reads the simulation and only talks back through commands.
+/// </summary>
+public sealed class SideJobController(Simulation simulation, SideJobSystem jobs, JobSystem shifts, EconomyCatalog catalog,
+    PlayerId me, Func<TextKey, string> translate)
+{
+    public const double MessageSeconds = 3.5, SummarySeconds = 8, ConfirmSeconds = 3;
+    private const double BinReach = PaperRun.ContainerRadius, FruitReach = 2.6, CallReach = 4, PostReach = 45;
+
+    private static readonly CultureInfo Dutch = CultureInfo.GetCultureInfo("nl-NL");
+
+    private (int Shift, PlayerId Starter, string Job, double Left)? _invite;
+    private readonly List<SideJobDef> _here = [];
+    private int _shift, _rounds, _other;
+    private long _earned;
+    private double _messageLeft, _confirmLeft, _askedLeft;
+
+    public SideJobView View { get; } = new();
+    public bool Working { get; private set; }
+    public string Message { get; private set; } = "";
+    public long Earned => _earned;
+    public SideJobSystem Jobs => jobs;
+
+    private WorldPos Here => simulation.Find(me)?.Position ?? default;
+    private string T(TextKey key) => translate(key);
+    private string T(string key) => translate(new TextKey(key));
+    private string F(string key, params object[] args) => string.Format(Dutch, T(key), args);
+
+    public string NameOf(string job) => catalog.Jobs.TryGetValue(job, out var def) ? T(def.Name) : job;
+
+    public void Update(double delta)
+    {
+        if ((_messageLeft -= delta) <= 0) Message = "";
+        _confirmLeft -= delta;
+        _askedLeft -= delta;
+        if (_invite is { } invite) _invite = invite.Left > delta ? invite with { Left = invite.Left - delta } : null;
+        Working = jobs.Describe(me, View);
+    }
+
+    public string Invitation => _invite is { } invite
+        ? F("sidejobsui.invite", simulation.Find(invite.Starter)?.Name ?? "", NameOf(invite.Job), (int)Math.Ceiling(invite.Left))
+        : "";
+
+    /// <summary>The line at a start spot; empty anywhere else and during a shift.</summary>
+    public string Prompt()
+    {
+        if (Working || _invite is not null || shifts.CurrentShift(me) is not null) return "";
+        if (Offered() is not { } job || !catalog.Jobs.TryGetValue(job, out var def)) return "";
+        var text = jobs.Closed(me, job) is { } why
+            ? NameOf(job) + "\n" + T(why)
+            : F("sidejobsui.start", NameOf(job)) + "\n" + T(def.Role) + "\n" + Filled(def.Help);
+        if (jobs.Rounds(me, job) is > 0 and var rounds) text += "\n" + F("sidejobsui.done_before", rounds);
+        if (_here.Count > 1) text += "\n" + T("sidejobsui.other_job");
+        return text;
+    }
+
+    // the job texts name their keys as {E}; a text that needs another key promises what the port does not have yet
+    private string Filled(string key)
+    {
+        var text = T(key).Replace("{E}", "E");
+        return text.Contains('{') ? "" : text;
+    }
+
+    // several jobs can share a start spot: the open ones come first, the arrows go through them
+    private string? Offered()
+    {
+        _here.Clear();
+        var at = Here;
+        foreach (var def in jobs.Data.Jobs.Values)
+            if (def.Start.DistanceTo(at) <= SideJobSystem.SpotRadius) _here.Add(def);
+        if (_here.Count == 0) return null;
+        var open = 0;
+        for (var i = 0; i < _here.Count; i++)
+            if (jobs.Closed(me, _here[i].Id) is null)
+            {
+                var def = _here[i];
+                _here.RemoveAt(i);
+                _here.Insert(open++, def);
+            }
+        return _here[(_other % _here.Count + _here.Count) % _here.Count].Id;
+    }
+
+    /// <summary>Returns true when the key was used; otherwise the game handles it as usual.</summary>
+    public bool Input(SideJobInput input, int choice = 0)
+    {
+        switch (input)
+        {
+            case SideJobInput.Yes or SideJobInput.No:
+                if (_invite is not { } invite) return false;
+                Send(new AnswerJobCommand(me, invite.Shift, input == SideJobInput.Yes));
+                _invite = null;
+                return true;
+            case SideJobInput.Quit:
+                if (shifts.CurrentShift(me) is null) return false;
+                if (_confirmLeft <= 0)
+                {
+                    _confirmLeft = ConfirmSeconds;
+                    Say(T("sidejobsui.confirm_quit"), ConfirmSeconds);
+                    return true;
+                }
+                _confirmLeft = 0;
+                Send(new StopJobCommand(me));
+                Say(Summary("sidejobsui.stopped"), SummarySeconds);
+                return true;
+        }
+        if (!jobs.Describe(me, View))
+        {
+            if (input is not (SideJobInput.Use or SideJobInput.Other) || shifts.CurrentShift(me) is not null || Offered() is not { } job) return false;
+            if (input == SideJobInput.Other)
+            {
+                if (_here.Count < 2) return false;
+                _other += choice;
+                return true;
+            }
+            if (jobs.Closed(me, job) is { } why) Say(T(why));
+            else Send(new StartJobCommand(me, job));
+            return true;
+        }
+        var def = jobs.Data.Jobs[View.Job];
+        switch (input)
+        {
+            case SideJobInput.Use:
+                if (!View.Leader && View.CanHelp) { Send(new SideJobHelp(me)); return true; }
+                if (!ActsNow(def)) return false;
+                Send(new SideJobAct(me));
+                return true;
+            case SideJobInput.Up or SideJobInput.Down:
+                if (def.Kind != "weigh" && def.Id != "telefoonrave") return false;
+                Send(new SideJobAdjust(me, input == SideJobInput.Up ? 1 : -1));
+                return true;
+            case SideJobInput.Choice:
+                if (def.Kind == "fryer" && choice is >= 1 and <= 5) Send(new SideJobAct(me, choice));
+                else if (def.Kind == "desk" && choice >= 1 && choice <= View.Options.Count) Send(new SideJobAct(me, choice - 1));
+                else return false;
+                return true;
+        }
+        return false;
+    }
+
+    // the use key is also getting in and out: only take it when the job can do something with it here
+    private bool ActsNow(SideJobDef def) => def.Kind switch
+    {
+        "rhythm" or "weigh" => true,
+        "papers" => View.Goal == Texts.PaperDeliver && (Within(View.Marker, PaperRun.ThrowRange) || AnyDot(Texts.PaperDeliver, PaperRun.ThrowRange) || AnyDot(Texts.PaperBinMarker, BinReach)),
+        "field" => def.Id == "fruitplukken" && AnyDot(Texts.Pick, FruitReach),
+        "watch" => def.Id == "brugdienst" ? def.Start.DistanceTo(Here) <= PostReach : def.Id == "strandpost" && Within(View.Marker, CallReach),
+        _ => false,
+    };
+
+    private bool Within(WorldPos? target, double range) => target is { } t && t.DistanceTo(Here) <= range;
+
+    private bool AnyDot(TextKey label, double range)
+    {
+        foreach (var dot in View.Dots)
+            if (dot.Label == label && dot.Where.DistanceTo(Here) <= range) return true;
+        return false;
+    }
+
+    private void Send(ICommand command)
+    {
+        _askedLeft = 1;
+        simulation.Enqueue(command);
+    }
+
+    private void Say(string text, double seconds = MessageSeconds) => (Message, _messageLeft) = (text, seconds);
+
+    private string Summary(string key) => F(key, _earned, _rounds);
+
+    /// <summary>Feed every event of a simulation step.</summary>
+    public void Handle(IEvent happened)
+    {
+        switch (happened)
+        {
+            case JobInvited invited when invited.Player == me:
+                _invite = (invited.Shift, invited.Starter, invited.Job, catalog.Rules.Jobs.InviteSeconds);
+                break;
+            case JobStarted started when started.Starter == me: Join(started.Shift); break;
+            case JobJoined joined when joined.Player == me: Join(joined.Shift); break;
+            case JobPaid paid when paid.Player == me:
+                _earned += paid.Amount;
+                _rounds++;
+                Say(F("sidejobsui.paid", paid.Amount, _earned));
+                break;
+            case JobEnded ended when ended.Members.Contains(me):
+                Say(T(ended.Reason) + "\n" + Summary("sidejobsui.summary"), SummarySeconds);
+                _shift = 0;
+                break;
+            case SideJobNotice notice when notice.Shift == _shift: Say(Notice(notice)); break;
+            case SideJobShiftDone done when done.Shift == _shift: Say(T("sidejobsui.shift_done") + "\n" + Summary("sidejobsui.summary"), SummarySeconds); break;
+            case SideJobRefused refused when refused.Player == me: Say(T(refused.Why)); break;
+            // other refusals of the economy belong to whoever shows the shops
+            case Refused refused when refused.Player == me && _askedLeft > 0: Say(T(refused.Why)); break;
+        }
+    }
+
+    private void Join(int shift)
+    {
+        (_shift, _earned, _rounds, _invite) = (shift, 0, 0, null);
+    }
+
+    private string Notice(SideJobNotice notice)
+    {
+        var text = T(notice.Text);
+        var value = (int)Math.Round(notice.Value);
+        if (notice.Text == Texts.Collected && value > 1) return text + " · " + F("sidejobsui.addresses", value);
+        if (notice.Text == Texts.Picked || notice.Text == Texts.Served || notice.Text == Texts.StageDone || notice.Text == Texts.Delivered) return value > 0 ? $"{text} ({value})" : text;
+        if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", value);
+        if (notice.Text == Texts.Coupled || notice.Text == Texts.Unloading) return text + " · " + F("sidejobsui.seconds", value);
+        return text;
+    }
+
+    public SideJobPanelText Panel()
+    {
+        if (!Working) return SideJobPanelText.None;
+        var v = View;
+        var def = jobs.Data.Jobs[v.Job];
+        var lines = new List<string> { T(v.Goal) };
+        if (v.Prompt is { } prompt) lines.Add(T(prompt));
+        foreach (var fact in v.Facts) lines.Add("• " + T(fact));
+        if (def.Kind == "fryer") lines.AddRange(v.Options.GroupBy(o => o).Select(g => F("sidejobsui.order_line", g.Count(), T(g.Key))));
+        else
+            for (var i = 0; i < v.Options.Count; i++) lines.Add($"{i + 1}. {T(v.Options[i])}");
+        if (v.Total > 1) lines.Add(F("sidejobsui.progress", v.Done, v.Total));
+        if (Measure(def) is { Length: > 0 } measure) lines.Add(measure);
+        if (v.Quality is { } quality)
+            lines.Add(F("sidejobsui.quality." + (def.Kind is "taxi" or "delivery" or "freight" ? def.Kind : "other"), (int)Math.Round(quality * 100)));
+        if (v.TimeLeft is { } left) lines.Add(F("sidejobsui.time_left", Clock(left)));
+        if (v.ShiftLeft is { } shiftLeft) lines.Add(F("sidejobsui.shift_left", Clock(shiftLeft)));
+        if (v.Marker is { } marker) lines.Add(F("sidejobsui.distance", (int)Math.Round(marker.DistanceTo(Here))));
+        lines.Add(F("sidejobsui.earned", _earned));
+        if (!v.Leader && v.CanHelp) lines.Add(T("sidejobsui.can_help"));
+        return new SideJobPanelText(NameOf(v.Job), string.Join('\n', lines), Keys(def));
+    }
+
+    private static string Clock(double seconds)
+    {
+        var s = (int)Math.Ceiling(Math.Max(0, seconds));
+        return $"{s / 60}:{s % 60:00}";
+    }
+
+    private string Measure(SideJobDef def)
+    {
+        var v = View;
+        var value = (int)Math.Round(v.Value);
+        var target = (int)Math.Round(v.Target);
+        if (def.Kind == "papers") return F("sidejobsui.papers", value);
+        if (def.Kind == "delivery") return F("sidejobsui.portions", value);
+        if (def.Kind == "weigh") return F("sidejobsui.scales", value, target);
+        if (def.Kind == "freight") return F("sidejobsui.freight_price", target);
+        if (def.Kind == "timetable")
+            return v.Goal == Texts.BusHold ? F("sidejobsui.hold", value) : value >= 0 ? F("sidejobsui.due_in", value) : F("sidejobsui.late", -value);
+        if (def.Id == "telefoonrave") return F("sidejobsui.volume", value);
+        if (def.Id == "brugdienst") return F("sidejobsui.bridge", value, target);
+        return "";
+    }
+
+    private string Keys(SideJobDef def)
+    {
+        var help = def.Kind switch
+        {
+            "desk" => "sidejobsui.keys.choose",
+            "fryer" => "sidejobsui.keys.fry",
+            "weigh" => "sidejobsui.keys.weigh",
+            "rhythm" => "sidejobsui.keys.beat",
+            "papers" => "sidejobsui.keys.throw",
+            "field" when def.Id == "fruitplukken" => "sidejobsui.keys.pick",
+            "watch" when def.Id == "telefoonrave" => "sidejobsui.keys.volume",
+            "watch" when def.Id == "brugdienst" => "sidejobsui.keys.bridge",
+            "watch" => "sidejobsui.keys.answer",
+            _ => null,
+        };
+        return (help is null ? "" : T(help) + " · ") + T("sidejobsui.keys.quit");
+    }
+}
