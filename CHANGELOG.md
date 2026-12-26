@@ -10,6 +10,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 - Langs de sloten staat nu ruig gras met pluimen, zodat het land niet meer zo vlak en kaal is. Samen spelen: alles volgt uit de kaart, iedereen ziet hetzelfde.
 - Het platteland is voller: meer akkers staan vol met hoge mais en graan, ook in de verte zie je het gewas staan, en er lopen meer dieren in de wei. Samen spelen: alles volgt uit het perceel en de speltijd, iedereen ziet hetzelfde.
+- De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
+
+- Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).
 
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
