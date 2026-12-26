@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Gde.Core;
 using Gde.Vehicles;
 using Gde.World;
@@ -6,53 +5,45 @@ using Gde.World;
 namespace Gde.Game;
 
 /// <summary>
-/// The solid world for the simulation: building walls of the built tiles in a spatial grid, plus the
+/// The solid world for the simulation: building walls of the loaded tiles in a spatial grid, plus the
 /// traffic of this tick. No physics engine, so the simulation answers the same everywhere.
 /// </summary>
 public sealed class GameWorld : IVehicleWorld
 {
     private const double CellSize = 32;
-    private readonly Dictionary<(int, int), List<Obstacle>> _walls = [];
+    private Dictionary<(int, int), List<Obstacle>> _walls = [];
     private Func<ReadOnlySpan<WorldPos>>? _cars;
 
-    public static GameWorld Load(string worldDirectory)
+    /// <summary>The walls of the loaded tiles; built away from the game thread and handed to <see cref="Use"/>.</summary>
+    public sealed class Walls
     {
-        var world = new GameWorld();
-        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
-        var root = index.RootElement;
-        var seen = new HashSet<(long, long)>();
-        foreach (var key in root.GetProperty("cityTiles").EnumerateArray().Select(k => k.GetString()!))
+        internal readonly Dictionary<(int, int), List<Obstacle>> Grid = [];
+
+        public Walls(IReadOnlyList<TileContent> tiles)
         {
-            var tile = root.GetProperty("tiles").GetProperty(key);
-            var pack = root.GetProperty("packs").GetProperty(tile.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-            var blob = new byte[tile.GetProperty("len").GetInt32()];
-            using (var f = File.OpenRead(Path.Combine(worldDirectory, pack)))
+            var seen = new HashSet<(long, long)>();
+            foreach (var tile in tiles)
+                foreach (var ring in tile.Buildings)
+                {
+                    // a building on a tile border is written into both tiles
+                    if (ring.Length < 3 || !seen.Add(((long)(ring[0].X * 100), (long)(ring[0].Y * 100)))) continue;
+                    for (var i = 0; i < ring.Length; i++) Add(ring[i], ring[(i + 1) % ring.Length]);
+                }
+        }
+
+        private void Add(Point a, Point b)
+        {
+            var wall = new Obstacle(a.X, a.Y, b.X, b.Y);
+            for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
+            for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
             {
-                f.Position = tile.GetProperty("off").GetInt64();
-                f.ReadExactly(blob);
-            }
-            if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var buildings)) continue;
-            for (var r = 0; r < buildings.Rows; r++)
-            {
-                var ring = buildings.Points("pts", r);
-                // a building on a tile border is written into both tiles
-                if (ring.Length < 3 || !seen.Add(((long)(ring[0].X * 100), (long)(ring[0].Y * 100)))) continue;
-                for (var i = 0; i < ring.Length; i++) world.Add(ring[i], ring[(i + 1) % ring.Length]);
+                if (!Grid.TryGetValue((x, y), out var list)) Grid[(x, y)] = list = [];
+                list.Add(wall);
             }
         }
-        return world;
     }
 
-    private void Add(Point a, Point b)
-    {
-        var wall = new Obstacle(a.X, a.Y, b.X, b.Y);
-        for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
-        for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
-        {
-            if (!_walls.TryGetValue((x, y), out var list)) _walls[(x, y)] = list = [];
-            list.Add(wall);
-        }
-    }
+    public void Use(Walls walls) => _walls = walls.Grid;
 
     private static int Cell(double v) => (int)Math.Floor(v / CellSize);
 
