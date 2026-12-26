@@ -99,7 +99,7 @@ public sealed partial class TrafficSystem : ISystem
                 }
             }
         }
-        _closed = new bool[network.EdgeCount];
+        Grow(ref _closed, network.EdgeCount);
         MarkClosed();
         _usedEdgeCount = _usedNodeCount = _claimCount = 0;
         InitDriving(_vehicles.Length);
