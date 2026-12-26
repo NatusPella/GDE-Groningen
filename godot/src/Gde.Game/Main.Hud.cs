@@ -80,11 +80,11 @@ public partial class Main
         _audio.RadioOn = _driving;
         var craft = _craft?.Craft;
         _audio.SetVehicle(_driving && craft?.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter)
-            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Held(Key.W) ? 1 : Held(Key.S) ? -1 : 0, Horn: Held(Key.H),
+            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Driving().Throttle, Horn: Held("vehicle_horn"),
                 EngineOn: MyVehicle?.Spec.Family != VehicleFamily.Bicycle)
             : null);
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
-            ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Held(Key.W) ? 1 : 0.5, craft.Speed, !craft.OnGround)
+            ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
             : null);
         var weather = _session.Weather.At(FocusX, FocusY);
         var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;

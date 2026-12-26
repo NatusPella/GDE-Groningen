@@ -50,7 +50,15 @@ public partial class Main
         else _session.Simulation.Enqueue(new EnterVehicle(Me, own.Id));
     }
 
-    private bool Held(Key key) => _manual && !Capturing && (Input.IsPhysicalKeyPressed(key) || (_demo && key == Key.W));
+    private bool Held(string action) => _manual && !Capturing && _input.Held(action);
+
+    /// <summary>Throttle, steer and handbrake of this player; --demo holds the throttle.</summary>
+    private (double Throttle, double Steer, double Handbrake) Driving()
+    {
+        if (!_manual || Capturing) return default;
+        var (throttle, steer, brake) = _input.Drive();
+        return (_demo ? 1 : throttle, steer, brake);
+    }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
     private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_shop?.Open ?? false) || (_counter?.IsOpen ?? false) || (_director?.Filming ?? false);
@@ -75,10 +83,10 @@ public partial class Main
         if (_craft is not null && (_craft.Craft is not null || _craft.Balloon is not null))
             _craft.BeforeTick();
         else if (MyVehicle is not null)
-            Send(new DriveCommand(Me,
-                (Held(Key.W) ? 1 : 0) - (Held(Key.S) ? 1 : 0),
-                (Held(Key.D) ? 1 : 0) - (Held(Key.A) ? 1 : 0),
-                Held(Key.Space) ? 1 : 0));
+        {
+            var (throttle, steer, brake) = Driving();
+            Send(new DriveCommand(Me, throttle, steer, brake));
+        }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus, Math.PI / 2 - _heading));
     }
@@ -115,11 +123,12 @@ public partial class Main
     {
         _walkSpeed = 0;
         if (_driving || Carried || Capturing || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false)) return;
-        var forward = (Held(Key.W) ? 1 : 0) - (Held(Key.S) ? 1 : 0);
-        var side = (Held(Key.A) ? 1 : 0) - (Held(Key.D) ? 1 : 0);
-        if (forward == 0 && side == 0) return;
-        var angle = _cameraYaw + Math.Atan2(side, forward);
-        var speed = (Held(Key.Shift) ? 5.5 : 2.4) * (_combat?.WalkFactor ?? 1);
+        var (side, forward) = _manual ? _input.Move() : default;
+        if (_demo) forward = 1;
+        var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
+        if (length < 0.05) return;
+        var angle = _cameraYaw + Math.Atan2(-side, forward);
+        var speed = (Held("foot_run") ? 5.5 : 2.4) * (_combat?.WalkFactor ?? 1) * length;
         var pace = speed * delta;
         double dx = Math.Sin(angle) * pace, dy = Math.Cos(angle) * pace;
         _walker.Rotation = new Vector3(0, (float)angle, 0);

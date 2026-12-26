@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
 using Godot;
@@ -103,7 +104,7 @@ public sealed partial class SheetScreen : Control
 
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (!Visible || happened is not InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape }) return;
+        if (!Visible || !GameInput.Shared.Pressed(happened, "menu_cancel")) return;
         GetViewport().SetInputAsHandled();
         Close();
     }

@@ -22,50 +22,53 @@ public partial class Main
     public override void _UnhandledInput(InputEvent happened)
     {
         if (_hud is null || !_ready) return;
-        switch (happened)
+        if (happened is InputEventMouseMotion motion)
         {
-            case InputEventMouseMotion motion when Input.MouseMode == Input.MouseModeEnum.Captured:
-                _cameraYaw -= motion.Relative.X * 0.003;
-                _cameraPitch = Math.Clamp(_cameraPitch + motion.Relative.Y * 0.003, -0.1, 1.2);
-                break;
-            case InputEventKey { Echo: false } key:
-                // the map, the phone and the sheets handle their own keys while open
-                if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || _counter.IsOpen) break;
-                if (key.Pressed && key.PhysicalKeycode == Key.Escape)
-                {
-                    if (_shop!.Open) _shop.Close();
-                    else if (!_hud.MenuOpen) _hud.OpenMenu();
-                }
-                else if (_hud.MenuOpen) break;
-                else if (key.Pressed && _shop!.Press(key.PhysicalKeycode)) break;
-                // the running activity also needs the releases, to charge a throw
-                else if (_activities!.HandleInput(key)) break;
-                else if (key.Pressed) Press(key.PhysicalKeycode);
-                break;
+            if (Input.MouseMode != Input.MouseModeEnum.Captured) return;
+            var (yaw, pitch) = _input.Look(motion);
+            _cameraYaw += yaw;
+            _cameraPitch = Math.Clamp(_cameraPitch + pitch, -0.1, 1.2);
+            return;
         }
+        if (happened is InputEventKey { Echo: true }) return;
+        // the map, the phone and the screens handle their own input while open
+        if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || _counter.IsOpen) return;
+        if (_input.Pressed(happened, "pause"))
+        {
+            if (_shop!.Open) _shop.Close();
+            else if (!_hud.MenuOpen) _hud.OpenMenu();
+        }
+        else if (_hud.MenuOpen) return;
+        else if (_shop!.Open)
+        {
+            if (happened is InputEventKey { Pressed: true } key) _shop.Press(key.PhysicalKeycode);
+            else if (_input.Pressed(happened, "menu_cancel")) _shop.Close();
+        }
+        // the running activity also needs the releases, to charge a throw
+        else if (!_activities!.HandleInput(happened)) Press(happened);
     }
 
-    private void Press(Key key)
+    private void Press(InputEvent happened)
     {
-        if (_vote is { } vote && key is Key.J or Key.N)
+        bool Is(string action) => _input.Pressed(happened, action);
+        if (_vote is { } vote && (Is("activity_yes") || Is("activity_no")))
         {
-            Send(new CastVoteCommand(Me, vote, key == Key.J));
+            Send(new CastVoteCommand(Me, vote, Is("activity_yes")));
             _vote = null;
             return;
         }
-        if (_craft!.Press(key, Focus) || _sideJobs!.HandleKey(key)) return;
-        if (!_driving && !Carried && _interiors!.Press(key)) return;
-        switch (key)
-        {
-            case Key.E: Act(); break;
-            case Key.Enter: _director?.Skip(); break;
-            case Key.Q when _driving: _audio?.StepChannel(-1); break;
-            case Key.R when _driving: _audio?.StepChannel(1); break;
-            case Key.I: Open(_achievementPages); break;
-            case Key.B: Open(_businessPages); break;
-            case Key.F when _session.Story.CurrentStep(Me) is { } step: Send(new StartMission(Me, step.Id)); break;
-            case >= Key.Key1 and <= Key.Key4: Send(new ChooseOption(Me, (int)(key - Key.Key1))); break;
-        }
+        if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
+        if (!_driving && !Carried && _interiors!.Press(happened)) return;
+        if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
+        else if (Is("dialogue_skip")) _director?.Skip();
+        else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
+        else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
+        else if (Is("achievements_toggle")) Open(_achievementPages);
+        else if (Is("business_toggle")) Open(_businessPages);
+        else if (Is(_driving ? "vehicle_use" : "foot_use") && _session.Story.CurrentStep(Me) is { } step) Send(new StartMission(Me, step.Id));
+        else
+            for (var i = 0; i < 4; i++)
+                if (Is("choose_" + (i + 1))) Send(new ChooseOption(Me, i));
     }
 
     /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>

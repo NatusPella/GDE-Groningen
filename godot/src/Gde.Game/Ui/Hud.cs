@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Settings;
 using Gde.Settings;
@@ -268,28 +269,27 @@ public partial class Hud : CanvasLayer
     // Opening is the game's business (another screen may want the key first); closing and moving are ours.
     public override void _Input(InputEvent happened)
     {
-        var key = happened is InputEventKey { Pressed: true, Echo: false } k ? k.PhysicalKeycode : Key.None;
-        var pad = happened is InputEventJoypadButton { Pressed: true } j ? j.ButtonIndex : JoyButton.Invalid;
-        if (key == Key.None && pad == JoyButton.Invalid) return;
+        if (happened is InputEventMouseMotion or InputEventKey { Echo: true }) return;
+        var input = GameInput.Shared;
         // typing a name is not navigating
         var typing = GetViewport().GuiGetFocusOwner() is LineEdit;
 
         if (_menuModel.IsOpen)
         {
-            if (key == Key.Escape || pad == JoyButton.Start) SetMenu(false);
+            if (input.Pressed(happened, "pause")) SetMenu(false);
             else if (typing) return;
             else
             {
-                if (key == Key.Q || pad == JoyButton.LeftShoulder) _menuModel.StepTab(-1);
-                else if (key == Key.E || pad == JoyButton.RightShoulder) _menuModel.StepTab(1);
-                else if (key == Key.Backspace || pad == JoyButton.B) _menuModel.Back();
+                if (input.Pressed(happened, "menu_prev")) _menuModel.StepTab(-1);
+                else if (input.Pressed(happened, "menu_next")) _menuModel.StepTab(1);
+                else if (input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) _menuModel.Back();
                 else return;
                 MenuChanged();
             }
         }
-        else if (_title is null && _model.Invite is not null && key is Key.J or Key.N)
+        else if (_title is null && _model.Invite is not null && (input.Pressed(happened, "activity_yes") || input.Pressed(happened, "activity_no")))
         {
-            if (_model.Answer(key == Key.J) is { } answer) CommandIssued?.Invoke(answer);
+            if (_model.Answer(input.Pressed(happened, "activity_yes")) is { } answer) CommandIssued?.Invoke(answer);
         }
         else return;
         GetViewport().SetInputAsHandled();

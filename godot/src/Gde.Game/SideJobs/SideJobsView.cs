@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.SideJobs;
 using Godot;
@@ -150,22 +151,21 @@ public sealed partial class SideJobsView : Node3D
 
     public void Handle(IEvent happened) => _controller.Handle(happened);
 
-    /// <summary>Give the job the key first; false means the game may use it.</summary>
-    public bool HandleKey(Key key)
+    /// <summary>Give the job the input first; false means the game may use it.</summary>
+    public bool HandleInput(InputEvent happened)
     {
-        var used = key switch
-        {
-            Key.E => _controller.Input(SideJobInput.Use),
-            Key.J => _controller.Input(SideJobInput.Yes),
-            Key.N => _controller.Input(SideJobInput.No),
-            Key.Up => _controller.Input(SideJobInput.Up),
-            Key.Down => _controller.Input(SideJobInput.Down),
-            Key.Left => _controller.Input(SideJobInput.Other, -1),
-            Key.Right => _controller.Input(SideJobInput.Other, 1),
-            Key.Backspace => _controller.Input(SideJobInput.Quit),
-            >= Key.Key1 and <= Key.Key5 => _controller.Input(SideJobInput.Choice, (int)(key - Key.Key1) + 1),
-            _ => false,
-        };
+        var input = GameInput.Shared;
+        bool Is(string action) => input.Pressed(happened, action);
+        var used = Is("foot_interact") || Is("vehicle_interact") ? _controller.Input(SideJobInput.Use)
+            : Is("activity_yes") ? _controller.Input(SideJobInput.Yes)
+            : Is("activity_no") ? _controller.Input(SideJobInput.No)
+            : Is("menu_up") ? _controller.Input(SideJobInput.Up)
+            : Is("menu_down") ? _controller.Input(SideJobInput.Down)
+            : Is("menu_left") ? _controller.Input(SideJobInput.Other, -1)
+            : Is("menu_right") ? _controller.Input(SideJobInput.Other, 1)
+            : Is("minigame_quit") ? _controller.Input(SideJobInput.Quit)
+            : happened is InputEventKey { Pressed: true, PhysicalKeycode: >= Key.Key1 and <= Key.Key5 } key
+                && _controller.Input(SideJobInput.Choice, (int)(key.PhysicalKeycode - Key.Key1) + 1);
         if (used) _textWait = 0;
         return used;
     }

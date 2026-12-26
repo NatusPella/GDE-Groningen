@@ -72,8 +72,8 @@ public partial class Main
             if (_guestActors is null) EnterGuestWorld(me.Position);
             if (guest.TryGetMyVehicle(out var mine))
             {
-                Send(new DriveCommand(Me, (Held(Godot.Key.W) ? 1 : 0) - (Held(Godot.Key.S) ? 1 : 0),
-                    (Held(Godot.Key.D) ? 1 : 0) - (Held(Godot.Key.A) ? 1 : 0), Held(Godot.Key.Space) ? 1 : 0));
+                var (throttle, steer, brake) = Driving();
+                Send(new DriveCommand(Me, throttle, steer, brake));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);

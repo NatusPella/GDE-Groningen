@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Combat;
 using Gde.Core;
 using Gde.Game.Ui;
@@ -101,42 +102,37 @@ public partial class CombatView : Node
 
     public override void _UnhandledInput(InputEvent happened)
     {
+        var input = GameInput.Shared;
+        bool Is(string action) => input.Pressed(happened, action);
         // releasing always counts, also when a menu opened in between
-        if (happened is InputEventMouseButton { Pressed: false } release)
+        if (input.Released(happened, "foot_attack") && _attack)
         {
-            if (release.ButtonIndex == MouseButton.Left && _attack)
-            {
-                _attack = false;
-                SendAttack();
-            }
-            if (release.ButtonIndex == MouseButton.Right) _block = false;
+            _attack = false;
+            SendAttack();
             return;
         }
-        if (_blocked || Downed) return;
-        switch (happened)
+        if (_blocked || Downed || (happened is InputEventMouseButton && Input.MouseMode != Input.MouseModeEnum.Captured)) return;
+        if (Is("foot_attack") && !_driving)
         {
-            case InputEventMouseButton { Pressed: true } button when Input.MouseMode == Input.MouseModeEnum.Captured:
-                if (button.ButtonIndex == MouseButton.Left)
-                {
-                    _attack = true;
-                    SendAttack();
-                }
-                else if (button.ButtonIndex == MouseButton.Right) _block = true;
-                else if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown && _wheelWait <= 0)
-                {
-                    _wheelWait = WheelCooldown;
-                    Send(new CycleWeaponCommand(_me, button.ButtonIndex == MouseButton.WheelDown ? 1 : -1));
-                }
-                break;
-            case InputEventKey { Pressed: true, Echo: false } key:
-                if (SlotKeys && key.PhysicalKeycode is >= Key.Key1 and <= Key.Key4)
-                    Send(new WeaponSlotCommand(_me, (int)(key.PhysicalKeycode - Key.Key1) + 1));
-                else if (key.PhysicalKeycode == Key.P) Send(new PassiveCommand(_me, !_combat.View(_me).Passive));
-                else if (key.PhysicalKeycode == Key.E && !_driving && Reachable() is not null) Send(new PickupWeaponCommand(_me));
-                else return;
-                GetViewport().SetInputAsHandled();
-                break;
+            _attack = true;
+            SendAttack();
         }
+        else if (Is("foot_weapon_next") || Is("foot_weapon_prev"))
+        {
+            if (_wheelWait > 0) return;
+            _wheelWait = WheelCooldown;
+            Send(new CycleWeaponCommand(_me, Is("foot_weapon_next") ? 1 : -1));
+        }
+        else if (Is("foot_passive")) Send(new PassiveCommand(_me, !_combat.View(_me).Passive));
+        else if (Is("foot_interact") && !_driving && Reachable() is not null) Send(new PickupWeaponCommand(_me));
+        else
+        {
+            var slot = 0;
+            while (slot < 4 && !Is("foot_weapon_" + (slot + 1))) slot++;
+            if (slot == 4 || !SlotKeys) return;
+            Send(new WeaponSlotCommand(_me, slot + 1));
+        }
+        GetViewport().SetInputAsHandled();
     }
 
     private Drop? Reachable()
@@ -254,7 +250,7 @@ public partial class CombatView : Node
             _attack = false;
             SendAttack();
         }
-        if (blocked) _block = false;
+        _block = !blocked && GameInput.Shared.Held("foot_block");
 
         var view = _combat.View(_me);
         if (view.Weapon != _shown)

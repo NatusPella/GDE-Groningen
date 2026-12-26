@@ -54,6 +54,8 @@ public partial class Main
     private void SetupModules()
     {
         _texts = Texts.Load();
+        AddChild(_input = new GameInput());
+        _input.PadLost += () => _hud?.OpenMenu();
         SetupWorldViews();
     }
 
@@ -64,7 +66,6 @@ public partial class Main
     /// <summary>Everything that is on the screen of the local player or heard by them.</summary>
     private void SetupScreen(string world)
     {
-        AddChild(_input = new GameInput());
         _hud = new Hud(_texts);
         AddChild(_hud);
         _audio = new AudioDirector();
@@ -119,6 +120,7 @@ public partial class Main
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => _combat!.Settings(),
         };
+        Part(ui, "besturing", "input.open", Rebind);
         Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
         Part(ui, "album", "progressui.title", () => Open(_achievementPages));
         Part(ui, "sport", "football.ui.title", () => Open(_careerPages));
@@ -144,6 +146,20 @@ public partial class Main
         page.AddChild(UiTheme.Button(T(label), () => { _hud!.SetMenu(false); open(); }, true));
         return page;
     };
+
+    private void Rebind()
+    {
+        var layer = new CanvasLayer { Layer = 9 };
+        AddChild(layer);
+        var screen = new RebindScreen(_input, _texts);
+        screen.Closed += () =>
+        {
+            layer.QueueFree();
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        };
+        layer.AddChild(screen);
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
 
     private void OpenCounter(string? shop)
     {
@@ -208,6 +224,10 @@ public partial class Main
     {
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
+        _input.Suppressed = _hud.MenuOpen;
+        var (lookYaw, lookPitch) = _input.Look(delta);
+        _cameraYaw += lookYaw;
+        _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, -0.1, 1.2);
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false) || (_shop?.Open ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);

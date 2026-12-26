@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Interiors;
@@ -69,7 +70,7 @@ public sealed partial class InteriorController : Node3D
             view.Place(originX, originY);
             view.Sync(_system, _system.DoorOpen(_me, view.Plan), ShowViolence);
         }
-        var sneak = onFoot && Input.IsPhysicalKeyPressed(Key.Ctrl);
+        var sneak = onFoot && GameInput.Shared.Held("foot_sneak");
         if (sneak != _sneaking) _simulation.Enqueue(new SetSneaking(_me, _sneaking = sneak));
         if ((_noticeLeft -= delta) <= 0) _notice.Text = "";
         Prompt(new WorldPos(x, y), onFoot);
@@ -146,23 +147,25 @@ public sealed partial class InteriorController : Node3D
         return true;
     }
 
-    /// <summary>A key press on foot. True when the interiors used it.</summary>
-    public bool Press(Key key)
+    /// <summary>A press on foot. True when the interiors used it.</summary>
+    public bool Press(InputEvent happened)
     {
+        var input = GameInput.Shared;
+        bool Is(string action) => input.Pressed(happened, action);
         var me = _simulation.Find(_me);
         if (me is null) return false;
         var inside = Inside;
         if (inside is not null)
         {
-            if (key == Key.G) return Send(new TalkOut(_me));
-            if (key == Key.V) return Send(new StrikeResident(_me, false));
-            if (key == Key.E && inside.IsHome && _system.BrokenOpen(inside.Building)) return Send(new TakeLoot(_me));
+            if (Is("foot_talk")) return Send(new TalkOut(_me));
+            if (Is("foot_strike")) return Send(new StrikeResident(_me, false));
+            if (Is("foot_interact") && inside.IsHome && _system.BrokenOpen(inside.Building)) return Send(new TakeLoot(_me));
             return false;
         }
-        if (key == Key.H) return Send(new LookoutSignal(_me, !Input.IsPhysicalKeyPressed(Key.Shift)));
+        if (Is("foot_lookout")) return Send(new LookoutSignal(_me, !input.Held("foot_run")));
         if (LockedDoor(me.Position) is not { } locked) return false;
-        if (key == Key.F) return Send(new KickDoor(_me, locked.Building));
-        if (key != Key.E) return false;
+        if (Is("foot_use")) return Send(new KickDoor(_me, locked.Building));
+        if (!Is("foot_interact")) return false;
         return Send(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));
     }
 

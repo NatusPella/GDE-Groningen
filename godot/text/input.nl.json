@@ -167,5 +167,15 @@
   "input.option.layout.letters": "Letterknoppen",
   "input.option.layout.shapes": "Vormknoppen",
   "input.option.layout.swapped": "Wisselende letters",
-  "input.option.layout.handheld": "Draagbare spelcomputer"
+  "input.option.layout.handheld": "Draagbare spelcomputer",
+  "input.action.achievements_toggle": "Prestaties",
+  "input.action.business_toggle": "Bedrijven",
+  "input.action.craft_engine": "Motor starten",
+  "input.action.craft_gear": "Landingsgestel",
+  "input.action.craft_up": "Neus omlaag",
+  "input.action.craft_down": "Neus omhoog",
+  "input.action.craft_left": "Draaien links",
+  "input.action.craft_right": "Draaien rechts",
+  "input.context.craft": "Boot en vliegtuig",
+  "input.open": "Toetsen en knoppen aanpassen"
 }

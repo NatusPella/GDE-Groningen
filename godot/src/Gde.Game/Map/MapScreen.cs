@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.World;
@@ -259,39 +260,31 @@ public partial class MapScreen : Control
     public override void _UnhandledInput(InputEvent happened)
     {
         if (!Visible) return;
-        switch (happened)
+        var input = GameInput.Shared;
+        if (happened is InputEventJoypadButton { Pressed: true }) _controller = true;
+        if (input.Pressed(happened, "map_pick")) Pick(Size / 2);
+        else if (input.Pressed(happened, "map_back")) Back();
+        else if (input.Pressed(happened, "map_clear"))
         {
-            case InputEventJoypadButton { Pressed: true } pad:
-                _controller = true;
-                if (pad.ButtonIndex == JoyButton.A) Pick(Size / 2);
-                else if (pad.ButtonIndex == JoyButton.B) Back();
-                else if (pad.ButtonIndex == JoyButton.X) WaypointCleared?.Invoke();
-                else if (pad.ButtonIndex == JoyButton.Y) ToSelf();
-                else return;
-                break;
-            case InputEventKey { Pressed: true, PhysicalKeycode: Key.Delete or Key.Backspace }:
-                WaypointCleared?.Invoke();
-                HideBar();
-                break;
-            case InputEventKey { Pressed: true, PhysicalKeycode: Key.Home }:
-                ToSelf();
-                break;
-            default:
-                return;
+            WaypointCleared?.Invoke();
+            HideBar();
         }
+        else if (input.Pressed(happened, "map_self")) ToSelf();
+        else return;
         GetViewport().SetInputAsHandled();
     }
 
     public override void _Process(double delta)
     {
         if (!Visible) return;
-        var stick = new Vector2(Input.GetJoyAxis(0, JoyAxis.LeftX), Input.GetJoyAxis(0, JoyAxis.LeftY));
+        var (stickX, stickY) = GameInput.Shared.LeftStick();
+        var stick = new Vector2((float)stickX, (float)stickY);
         if (stick.Length() > 0.2f && !_bar.Visible)
         {
             _controller = true;
             (_x, _y) = (_x + stick.X * 600 * delta / _scale, _y + stick.Y * 600 * delta / _scale);
         }
-        var zoom = Input.GetJoyAxis(0, JoyAxis.RightY);
+        var zoom = GameInput.Shared.RightStick().Y;
         if (Math.Abs(zoom) > 0.2f) Zoom((float)Math.Exp(-zoom * delta * 1.5), Size / 2);
         _canvas.QueueRedraw();
     }

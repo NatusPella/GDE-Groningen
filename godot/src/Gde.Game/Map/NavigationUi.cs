@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Game.Ui;
@@ -144,24 +145,16 @@ public partial class NavigationUi : CanvasLayer
     public override void _UnhandledInput(InputEvent happened)
     {
         if (!Enabled) return;
-        switch (happened)
+        var input = GameInput.Shared;
+        if (input.Pressed(happened, "map_toggle")) Toggle(_map);
+        else if (input.Pressed(happened, "phone_toggle")) Toggle(_phone);
+        else if (Capturing && input.Pressed(happened, "menu_cancel"))
         {
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.M }:
-                Toggle(_map);
-                break;
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.T }:
-                Toggle(_phone);
-                break;
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape } when Capturing:
-                if (_map.Visible) _map.Back();
-                else _phone.Close();
-                break;
-            case InputEventKey or InputEventMouseMotion when Capturing:
-                // the game underneath does not react while a screen is open
-                break;
-            default:
-                return;
+            if (_map.Visible) _map.Back();
+            else _phone.Close();
         }
+        // the game underneath does not react while a screen is open
+        else if (!Capturing || happened is not (InputEventKey or InputEventMouseMotion or InputEventJoypadButton)) return;
         GetViewport().SetInputAsHandled();
     }
 }

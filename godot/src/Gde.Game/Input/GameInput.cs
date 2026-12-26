@@ -26,6 +26,9 @@ public partial class GameInput : Node
     private bool _suppressed;
     private double _roughStrong, _roughWeak;
 
+    /// <summary>The input of the player at this computer: one per process, set when it enters the tree.</summary>
+    public static GameInput Shared { get; private set; } = null!;
+
     public InputProfile Profile { get; }
     public Glyphs Glyphs { get; }
     public InputDevice Device => _tracker.Current;
@@ -65,6 +68,7 @@ public partial class GameInput : Node
 
     public override void _Ready()
     {
+        Shared = this;
         Profile.Load(_file);
         Install();
         Input.Singleton.JoyConnectionChanged += OnPadChange;

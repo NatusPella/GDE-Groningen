@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using System.Globalization;
 using Gde.Core;
 using Gde.Game.Characters;
@@ -15,7 +16,6 @@ namespace Gde.Game.Services;
 public sealed partial class ServicesView : Node3D
 {
     private const double NoticeSeconds = 5, CallNoticeRange = 900;
-    private const Key SirenKey = Key.V;
 
     private readonly Simulation _simulation;
     private readonly ServicesModule _services;
@@ -135,7 +135,7 @@ public sealed partial class ServicesView : Node3D
 
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (happened is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: SirenKey } && _services.Surroundings.SirenVehicle(_me))
+        if (GameInput.Shared.Pressed(happened, "vehicle_siren") && _services.Surroundings.SirenVehicle(_me))
             _simulation.Enqueue(new ToggleSirenCommand(_me));
     }
 }
