@@ -7,6 +7,7 @@
 // bag, bike-share bikes, students moving house and unlit shabby bikes.
 import { MODS } from './cheatmods.js';
 import { lookModel } from './streekverkeer.js';
+import { kleedAan } from './aanhanger.js';
 import { pickStreetBike, shabbyHasLight, distToCentre, SHARE_TINT } from './streetlifedata.js';
 import { studentStaat } from './studentenfiets.js';
 import { KIND_GEWICHT } from './fleetdata.js';
@@ -30,6 +31,10 @@ const CAR = {
   truck: { name: 'truck', len: 8.5, wid: 2.5, maxSpeed: 22, accel: 4.5, brake: 14, turnRate: 1.5 },
   // de vuilniswagen en de brandweer-tankwagen (#1460): het bakwagen-chassis met een eigen opbouw (vehicle_truck_variants.js)
   vuilnis: { name: 'truck', vorm: 'vuilnis', len: 8.6, wid: 2.5, maxSpeed: 20, accel: 4.5, brake: 14, turnRate: 1.5 },
+  // meer vracht (#1887): de verhuiswagen en twee andere opleggers
+  verhuis: { name: 'truck', vorm: 'verhuis', len: 8.8, wid: 2.5, maxSpeed: 21, accel: 4.2, brake: 13, turnRate: 1.45 },
+  tankoplegger: { name: 'truck', vorm: 'tankoplegger', len: 6.4, wid: 2.5, trailer: 9.5, maxSpeed: 20, accel: 3.2, brake: 12, turnRate: 1.4 },
+  dieplader: { name: 'truck', vorm: 'dieploplegger', len: 6.4, wid: 2.5, trailer: 9.5, maxSpeed: 20, accel: 3.3, brake: 12, turnRate: 1.4 },
   brandweer: { name: 'truck', vorm: 'brandweer', len: 8.8, wid: 2.5, maxSpeed: 24, accel: 5, brake: 15, turnRate: 1.5 },
   // de containerwagen (#1723): een zeecontainer op hetzelfde chassis
   container: { name: 'truck', vorm: 'container', len: 8.8, wid: 2.5, maxSpeed: 21, accel: 4, brake: 13, turnRate: 1.4 },
@@ -73,7 +78,7 @@ export function hourFactor(kind, hour) {
     case 'delivery': return between(h, 17, 21) ? 2.2 : between(h, 9, 17) ? 1.2 : between(h, 23, 6) ? 0.2 : 1;
     case 'taxi': return between(h, 22, 5) ? 3 : between(h, 6, 9) ? 1.3 : between(h, 10, 16) ? 0.8 : 1;
     case 'vuilnis': return between(h, 6, 12) ? 3 : between(h, 12, 16) ? 0.6 : 0.05; // de ophaalronde is 's ochtends
-    case 'van': case 'truck': case 'container': case 'oplegger': return between(h, 6, 17) ? 1.6 : between(h, 22, 5) ? 0.25 : 0.8;
+    case 'van': case 'truck': case 'container': case 'oplegger': case 'verhuis': case 'tankoplegger': case 'dieplader': return between(h, 6, 17) ? 1.6 : between(h, 22, 5) ? 0.25 : 0.8;
     case 'tokkie': return between(h, 20, 3) ? 2.5 : between(h, 5, 12) ? 0.4 : 1;
     case 'sport': return between(h, 18, 24) ? 1.5 : 1;
     case 'cashvan': return between(h, 8, 16) ? 1 : 0.1;
@@ -131,7 +136,7 @@ export function pickTrafficCar(map, x, y, rng = Math.random, ctx = {}) {
   const table = {};
   for (const k in prof.car) table[k] = prof.car[k] * hourFactor(k, ctx.hour);
   const kind = weighted(rng, table);
-  return { kind, model: lookModel(fleetCar(kind, rng, prof, wp.key), MODS.look, rng) };
+  return { kind, model: lookModel(kleedAan(kind, fleetCar(kind, rng, prof, wp.key), rng), MODS.look, rng) };
 }
 
 // De auto van een soort verkeer: het catalogusmodel (vehicle_catalog.js) met de rijwaarden van de soort, de kleur en leeftijd uit de

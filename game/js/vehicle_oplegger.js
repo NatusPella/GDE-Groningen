@@ -23,8 +23,42 @@ export function koppelschotel(B, D, c) {
 // De assen van de oplegger, in de coördinaten van de scharniergroep (x = 0 is het draaipunt, negatief is naar achteren)
 export const opleggerAssen = (len) => [-len + 1.5, -len + 2.9];
 
+// De tankoplegger en de dieplader (#1887): een liggende tank, of een laag laadbed met kisten en balken.
+function anderePlegger(B, c, len, simple, vorm) {
+  const { K, G, W, wrecked, paint } = c;
+  const hw = W / 2, x0 = -len, x1 = OPLEGGER_VOOR, l = x1 - x0, mx = (x0 + x1) / 2;
+  B.box(mx, 1.16, 0, l, 0.16, W - 0.3, DARK);
+  if (vorm === 'tankoplegger') {
+    const romp = wrecked ? paint : 0xc9ced3;
+    cyl(B, mx, 2.3, 0, 1.08, 1.08, l - 0.2, 'x', romp, simple ? 8 : 18);
+    for (const x of [x0 + 0.06, x1 - 0.06]) cyl(B, x, 2.3, 0, 0.92, 0.92, 0.14, 'x', ALU, simple ? 8 : 18);
+    if (!simple) {
+      for (const x of [x0 + 1.4, mx, x1 - 1.4]) { cyl(B, x, 2.3, 0, 1.11, 1.11, 0.12, 'x', ALU, 18); B.box(x, 1.42, 0, 0.5, 0.36, 1.4, DARK); }
+      B.box(mx, 3.42, 0, l - 1.6, 0.05, 0.6, ALU);
+      for (const s of [1, -1]) letterSide(B, 'TERPVRACHT', { cx: mx, cy: 2.3, z: s * 1.13, s, h: 0.5, color: wrecked ? paint : 0x1f5f8a, maxW: l - 3 });
+    }
+  } else {
+    B.box(mx, 1.3, 0, l, 0.12, W - 0.1, wrecked ? paint : 0x8a5a2b);
+    B.box(x1 - 0.06, 1.85, 0, 0.12, 1.0, W - 0.1, DARK); // het kopschot
+    for (const [x, b, h, k] of [[x0 + 2.2, 2.4, 1.3, 0x4a5a3a], [x0 + 5.3, 2.6, 0.9, 0xa7adb3], [x0 + 8.6, 2.0, 1.6, 0x8a5a2b]]) {
+      B.box(x, 1.36 + h / 2, 0, b, h, W - 0.6, wrecked ? paint : k);
+      if (!simple) for (const dx of [-b * 0.3, b * 0.3]) B.box(x + dx, 1.37 + h, 0, 0.07, 0.03, W - 0.56, 0xf2d21c); // spanbanden
+    }
+  }
+  if (simple) return;
+  for (const s of [1, -1]) {
+    for (let x = x0 + 0.8; x < x1 - 0.5; x += 2.4) ridge(B, x, 1.16, s * (hw - 0.14), 0.14, 0.06, 0.022, K.INDICATOR, s, G.LAMP);
+    B.box(-0.55, 0.78, s * (hw - 0.4), 0.14, 0.8, 0.14, DARK);
+    B.box(-0.55, 0.38, s * (hw - 0.4), 0.3, 0.05, 0.3, DARK);
+    taillight(B, x0 - 0.006, 1.02, s * (hw - 0.16), 0.5, K, 0.2);
+  }
+  B.box(x0 + 0.12, 0.55, 0, 0.12, 0.13, W - 0.2, DARK);
+  B.box(x0 - 0.012, 0.8, 0, 0.012, 0.1, 0.48, K.PLATE);
+}
+
 // De oplegger zelf in de scharniergroep. c: { h, K, G, W, paint, wrecked }. simple: het verre niveau.
-export function opleggerBak(B, c, len, simple = false) {
+export function opleggerBak(B, c, len, simple = false, vorm = 'oplegger') {
+  if (vorm !== 'oplegger') return anderePlegger(B, c, len, simple, vorm);
   const { h, K, G, W, wrecked, paint } = c;
   const hw = W / 2, x0 = -len, x1 = OPLEGGER_VOOR, l = x1 - x0, mx = (x0 + x1) / 2;
   const bc = wrecked ? paint : 0xeeeee8, band = wrecked ? paint : h.toHex('#1f5f8a', 0x1f5f8a), y0 = 1.24, y1 = 3.75;

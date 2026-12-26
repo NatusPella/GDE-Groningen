@@ -184,6 +184,8 @@ function cabine(B, D, c) {
   B.box(xc0 - 0.06, 3.28, hw - 0.14, 0.2, 0.05, 0.1, 0x6b6e72, 0, 0, 0, 0.5);
 }
 
+const isOplegger = (vorm) => /oplegger$/.test(vorm);
+
 export function buildBakwagen(v, h) {
   const { THREE, GeoBuilder, composeMatrix, K, G } = h;
   const L = v.model.len, W = v.model.wid;
@@ -191,13 +193,13 @@ export function buildBakwagen(v, h) {
   const wrecked = !!v.wrecked;
   const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
   const vorm = v.model.vorm || '';
-  const deurSoort = vorm === 'oplegger' ? 'trekkerkop' : 'truck'; // de korte trekker heeft de deur op een ander deel van zijn lengte
+  const deurSoort = isOplegger(vorm) ? 'trekkerkop' : 'truck'; // de korte trekker heeft de deur op een ander deel van zijn lengte
   const geo = h.cached(`truck5|${L}|${W}|${paint}|${vorm}`, () => {
     const B = new GeoBuilder(3);
     const I = new GeoBuilder(1);
     const c = { THREE, composeMatrix, h, K, G, L, W, paint, wrecked, I };
     chassis(B, D, c);
-    if (vorm === 'oplegger') koppelschotel(B, D, c); else if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
+    if (isOplegger(vorm)) koppelschotel(B, D, c); else if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
     cabine(B, D, c);
     if (vorm) vormCabine(B, D, c, vorm);
     h.addDoorCuts(B, deurSoort, L, hw, paint, K.CHROME, true);
@@ -225,7 +227,7 @@ export function buildBakwagen(v, h) {
   group.userData.wheels = wheels;
   group.userData.frontWheels = front;
   group.userData.wheelRadius = wr;
-  const trailer = vorm === 'oplegger' ? v.model.trailer || 0 : 0;
+  const trailer = isOplegger(vorm) ? v.model.trailer || 0 : 0;
   if (trailer) oplegger(v, h, group, { paint, wrecked, L, W, hw, wr, trailer, wheels, wRear, D });
   return group;
 }
@@ -237,7 +239,7 @@ function oplegger(v, h, group, o) {
   const rear = new THREE.Group();
   rear.position.x = -D.hl;
   group.add(rear);
-  const make = (simple) => h.cached(`oplegger|${trailer}|${W}|${wrecked ? paint : 0}|${simple ? 's' : 'f'}`, () => { const B = new GeoBuilder(3); opleggerBak(B, c, trailer, simple); return B.build(); });
+  const make = (simple) => h.cached(`oplegger|${v.model.vorm}|${trailer}|${W}|${wrecked ? paint : 0}|${simple ? 's' : 'f'}`, () => { const B = new GeoBuilder(3); opleggerBak(B, c, trailer, simple, v.model.vorm); return B.build(); });
   const mats = h.vehicleMaterials(wrecked);
   rear.add(new THREE.Mesh(make(false), mats));
   rear.userData.lodRomp = make(true);

@@ -27,6 +27,7 @@ import { measureHead } from './headphones.js';
 import { DitherLOD } from './lod3d.js';
 import * as VAN from './vehicle_van.js'; // bestelbus, ambulance en de cabine van de foodtruck (24-11)
 import { richWheelGeometry, splitGroupAtX, markMapper } from './vehicle_kit.js';
+import { hangKarAan, legLadders } from './aanhanger3d.js';
 import { buildBakwagen } from './vehicle_truck.js'; // de bakwagen (24-11)
 import { foodtruckOnderdelen } from './vehicle_foodtruck.js'; // de opbouw van de foodtruck (24-11)
 import { KATALOGUS_SLEUTELS, sleutelInfo, trekVan } from './vehicle_catalog.js'; // de catalogusmodellen (#1460): eigen maat en kenmerken op een gedeelde romp
@@ -4390,6 +4391,7 @@ function zetGlasVariant(group, v) {
 export function buildVehicleMesh(v) {
   const t0 = performance.now();
   const group = buildVehicleMeshFor(v);
+  if (v.model.kar || v.model.klus) { const mats = vehicleMaterials(v.wrecked); hangKarAan(group, v, mats); legLadders(group, v, mats); } // #1887
   const t1 = performance.now();
   zetStuurwielen(group, v);
   retainCachedGeometries(group); // #787: welke gedeelde geometrieën dit voertuig tekent
