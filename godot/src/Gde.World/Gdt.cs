@@ -11,16 +11,19 @@ public static class Gdt
     private const int Strings = 0, Meta = 20, Raster = 21, Blob = 22;
     private const byte Absent = 0, Null = 1, False = 2, True = 3, Num = 4, Str = 5, Pts = 6, Nums = 7, Json = 8;
 
-    public static Dictionary<int, Table> ReadTile(byte[] deflated)
+    public static Dictionary<int, Table> ReadTile(byte[] deflated) => ReadTile(deflated, out _);
+
+    public static Dictionary<int, Table> ReadTile(byte[] deflated, out TerrainRaster? terrain)
     {
         using var src = new DeflateStream(new MemoryStream(deflated), CompressionMode.Decompress);
         using var dst = new MemoryStream();
         src.CopyTo(dst);
-        return Decode(dst.ToArray());
+        return Decode(dst.ToArray(), out terrain);
     }
 
-    private static Dictionary<int, Table> Decode(byte[] b)
+    private static Dictionary<int, Table> Decode(byte[] b, out TerrainRaster? terrain)
     {
+        terrain = null;
         var r = new Cursor(b, 0);
         if (Encoding.ASCII.GetString(b, 0, 4) != "GDT1") throw new InvalidDataException("not a tile blob");
         r.P = 4;
@@ -60,6 +63,7 @@ public static class Gdt
         var result = new Dictionary<int, Table>();
         foreach (var s in sections)
         {
+            if (s.Type == Raster) terrain = TerrainRaster.Parse(b, s.Offset);
             if (s.Type is Strings or Meta or Raster or Blob) continue;
             result[s.Type] = ReadTable(new Cursor(b, s.Offset), strings, ox, oy);
         }

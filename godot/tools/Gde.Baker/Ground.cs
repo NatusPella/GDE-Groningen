@@ -1,0 +1,165 @@
+using System.Numerics;
+using Gde.World;
+
+namespace Gde.Baker;
+
+internal sealed partial class TileBaker
+{
+    private const float WaterDefault = -2.3f;
+    private static readonly uint Land = Style.Rgb(0x8d9a6a, Surface.Grass), Stone = Style.Rgb(0x8a7264, Surface.Brickwork), Coping = Style.Rgb(0xb4ada0),
+        Bank = Style.Rgb(0x56663c, Surface.Grass), Wet = Style.Rgb(0x3d6f8e);
+
+    private readonly List<(List<Vector2> Ring, float Level, bool Quay, List<(Vector2, Vector2, Vector2)> Triangles)> _waters = [];
+    private readonly TriangleSet _water = new(), _holes = new();
+
+    private float Terrain(Vector2 p) => terrain?.Sample(originX + p.X, originY + p.Y) ?? 0;
+
+    private float WaterLevelAt(Vector2 p, float fallback)
+    {
+        foreach (var w in _waters)
+            foreach (var (a, b, c) in w.Triangles)
+                if (Polygons.Cross(b - a, p - a) >= 0 && Polygons.Cross(c - b, p - b) >= 0 && Polygons.Cross(a - c, p - c) >= 0)
+                    return w.Level;
+        return fallback;
+    }
+
+    private void ReadWater(Table t)
+    {
+        for (var row = 0; row < t.Rows; row++)
+        {
+            var ring = Ring(t.Points("pts", row));
+            if (ring.Count < 3) continue;
+            if (Polygons.Area(ring) < 0) ring.Reverse();
+            var triangles = Polygons.Triangulate(ring);
+            foreach (var (a, b, c) in triangles)
+            {
+                _water.Add(a, b, c);
+                _holes.Add(a, b, c);
+            }
+            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", triangles));
+        }
+    }
+
+    /// <summary>Cuts a triangle to the tile and its cells; with a hole set the holes are left out.</summary>
+    private void Flat(Vector2 a, Vector2 b, Vector2 c, float lift, uint color, bool follow, TriangleSet? holes, MeshKind kind)
+    {
+        const float size = BakedTileFile.CellSize;
+        if (Polygons.Cross(b - a, c - a) < 0) (b, c) = (c, b);
+        Vector2 min = Vector2.Max(Vector2.Min(a, Vector2.Min(b, c)), Vector2.Zero), max = Vector2.Min(Vector2.Max(a, Vector2.Max(b, c)), new(1000));
+        if (min.X >= max.X || min.Y >= max.Y) return;
+        for (var x = (int)(min.X / size); x * size < max.X; x++)
+        for (var y = (int)(min.Y / size); y * size < max.Y; y++)
+        {
+            var piece = Polygons.ClipRect([a, b, c], new(x * size, y * size), new((x + 1) * size, (y + 1) * size));
+            if (piece.Count < 3 || Polygons.Area(piece) < 0.05f) continue;
+            var mesh = Mesh(Cell(new Vector2((x + 0.5f) * size, (y + 0.5f) * size)), kind);
+            foreach (var part in holes?.Carve(piece) ?? [piece]) Fan(mesh, part, lift, color, follow);
+        }
+    }
+
+    private void Fan(BakedMesh mesh, List<Vector2> part, float lift, uint color, bool follow)
+    {
+        Vector3 At(Vector2 p) => Geometry.At(p, lift + (follow ? Terrain(p) : 0));
+        for (var i = 2; i < part.Count; i++)
+            Geometry.Triangle(mesh, At(part[0]), At(part[i - 1]), At(part[i]), Vector3.UnitY, color, part[0], part[i - 1], part[i]);
+    }
+
+    private void Ground()
+    {
+        const float size = BakedTileFile.CellSize;
+        // with relief the grid follows the raster
+        var quads = terrain is null ? 8 : 25;
+        var step = size / quads;
+        for (var cx = 0; cx < 1000 / BakedTileFile.CellSize; cx++)
+        for (var cy = 0; cy < 1000 / BakedTileFile.CellSize; cy++)
+        {
+            var mesh = Mesh(Cell(new Vector2((cx + 0.5f) * size, (cy + 0.5f) * size)), MeshKind.Ground);
+            for (var x = 0; x < quads; x++)
+            for (var y = 0; y < quads; y++)
+            {
+                Vector2 o = new(cx * size + x * step, cy * size + y * step);
+                foreach (var part in _holes.Carve([o, o + new Vector2(step, 0), o + new Vector2(step, step), o + new Vector2(0, step)]))
+                    Fan(mesh, part, -0.04f, Land, true);
+            }
+        }
+    }
+
+    private void Water()
+    {
+        foreach (var w in _waters)
+        {
+            foreach (var (a, b, c) in w.Triangles)
+            {
+                Flat(a, b, c, w.Level, Wet, false, null, MeshKind.Water);
+                Geometry.Triangle(_farWater, Geometry.At(a, -0.2f), Geometry.At(b, -0.2f), Geometry.At(c, -0.2f), Vector3.UnitY, Wet);
+            }
+            Banks(w.Ring, w.Level, w.Quay);
+        }
+    }
+
+    private void Banks(List<Vector2> ring, float level, bool quay)
+    {
+        for (var i = 0; i < ring.Count; i++)
+        {
+            var (from, to) = (ring[i], ring[(i + 1) % ring.Count]);
+            var length = Vector2.Distance(from, to);
+            if (length < 0.2f) continue;
+            var outward = new Vector2((to - from).Y, -(to - from).X) / length;
+            var pieces = (int)MathF.Ceiling(length / 8);
+            for (var k = 0; k < pieces; k++)
+            {
+                var a = Vector2.Lerp(from, to, (float)k / pieces);
+                var b = Vector2.Lerp(from, to, (float)(k + 1) / pieces);
+                var middle = (a + b) / 2;
+                if (middle.X < 0 || middle.Y < 0 || middle.X >= 1000 || middle.Y >= 1000) continue;
+                // no wall where the water goes on in another polygon
+                if (_water.Contains(middle + outward * 0.4f)) continue;
+                var mesh = Mesh(Cell(middle), MeshKind.Ground);
+                float ta = Terrain(a) - 0.04f, tb = Terrain(b) - 0.04f;
+                Geometry.Wall(mesh, a, b, level - 0.6f, level - 0.6f, ta, tb, -outward, quay ? Stone : Bank, 0, Vector2.Distance(a, b), level - 0.6f, ta);
+                if (!quay) continue;
+                var edge = Mesh(Cell(middle), MeshKind.Detail);
+                Geometry.Wall(edge, a, b, ta, tb, ta + 0.14f, tb + 0.14f, -outward, Coping);
+                Geometry.Quad(edge, Geometry.At(a, ta + 0.14f), Geometry.At(b, tb + 0.14f), Geometry.At(b + outward * 0.35f, tb + 0.14f), Geometry.At(a + outward * 0.35f, ta + 0.14f), Vector3.UnitY, Coping);
+            }
+        }
+    }
+
+    // land use and green: flat colours just above the base ground, never over water or cuttings
+    private void Areas(Table t, Func<string, (uint Color, float Lift)?> look, string key, bool far)
+    {
+        for (var row = 0; row < t.Rows; row++)
+        {
+            var kind = t.Text(key, row);
+            if (look(kind) is not var (color, lift)) continue;
+            var ring = Ring(t.Points("pts", row));
+            if (ring.Count < 3) continue;
+            foreach (var (a, b, c) in Polygons.Triangulate(ring))
+            {
+                Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
+                if (far && kind == "forest" && Inside(ring[0])) Geometry.Triangle(_far, Geometry.At(a, -0.25f), Geometry.At(b, -0.25f), Geometry.At(c, -0.25f), Vector3.UnitY, color);
+            }
+        }
+    }
+
+    private static (uint, float)? Green(string kind) => kind switch
+    {
+        "forest" => (Style.Rgb(0x4f6b34, Surface.Grass), -0.012f),
+        "meadow" => (Style.Rgb(0x87a04e, Surface.Grass), -0.022f),
+        "park" => (Style.Rgb(0x6f9a46, Surface.Grass), -0.018f),
+        "garden" => (Style.Rgb(0x7a9a58, Surface.Grass), -0.01f),
+        "cemetery" => (Style.Rgb(0x66804c, Surface.Grass), -0.009f),
+        "playground" => (Style.Rgb(0xbfa06c), -0.006f),
+        "pitch" => (Style.Rgb(0x5c9a4c), -0.005f),
+        "dog_park" => (Style.Rgb(0x8a9a5c, Surface.Grass), -0.008f),
+        _ => (Style.Rgb(0x6f934a, Surface.Grass), -0.02f),
+    };
+
+    private static (uint, float)? Parcel(string use) => use switch
+    {
+        "akker" => (Style.Rgb(0xa89058, Surface.Grass), -0.032f),
+        "weide" or "grasland" => (Style.Rgb(0x83a250, Surface.Grass), -0.03f),
+        "boomgaard" => (Style.Rgb(0x749048, Surface.Grass), -0.028f),
+        _ => null,
+    };
+}

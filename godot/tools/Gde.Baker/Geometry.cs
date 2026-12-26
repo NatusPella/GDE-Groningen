@@ -12,7 +12,7 @@ internal static class Geometry
         mesh.Positions.Add(a);
         mesh.Positions.Add(b);
         mesh.Positions.Add(c);
-        if (mesh.Kind == MeshKind.Collision) return;
+        if (mesh.PositionsOnly) return;
         for (var i = 0; i < 3; i++)
         {
             mesh.Normals.Add(normal);
@@ -23,57 +23,44 @@ internal static class Geometry
         mesh.Uvs.Add(uc);
     }
 
+    public static void Quad(BakedMesh mesh, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, uint color, Vector2 ua = default, Vector2 ub = default, Vector2 uc = default, Vector2 ud = default)
+    {
+        Triangle(mesh, a, b, c, normal, color, ua, ub, uc);
+        Triangle(mesh, a, c, d, normal, color, ua, uc, ud);
+    }
+
     public static void Polygon(BakedMesh mesh, IReadOnlyList<Vector2> ring, float height, uint color)
     {
-        foreach (var (a, b, c) in Triangulate(ring))
-            Triangle(mesh, At(ring[a], height), At(ring[b], height), At(ring[c], height), Vector3.UnitY, color);
+        foreach (var (a, b, c) in Polygons.Triangulate(ring))
+            Triangle(mesh, At(a, height), At(b, height), At(c, height), Vector3.UnitY, color, a, b, c);
+    }
+
+    /// <summary>A vertical face between two points, seen from the side the normal points to.</summary>
+    public static void Wall(BakedMesh mesh, Vector2 a, Vector2 b, float bottomA, float bottomB, float topA, float topB, Vector2 normal, uint color, float u0 = 0, float u1 = 0, float v0 = 0, float v1 = 0) =>
+        Quad(mesh, At(a, bottomA), At(b, bottomB), At(b, topB), At(a, topA), new Vector3(normal.X, 0, normal.Y), color, new(u0, v0), new(u1, v0), new(u1, v1), new(u0, v1));
+
+    /// <summary>A box without bottom, turned by yaw around the vertical axis.</summary>
+    public static void Box(BakedMesh mesh, Vector2 centre, float bottom, float top, float halfX, float halfY, float yaw, uint color)
+    {
+        var x = new Vector2(MathF.Cos(yaw), MathF.Sin(yaw)) * halfX;
+        var y = new Vector2(-MathF.Sin(yaw), MathF.Cos(yaw)) * halfY;
+        Span<Vector2> ring = [centre - x - y, centre + x - y, centre + x + y, centre - x + y];
+        for (var i = 0; i < 4; i++)
+        {
+            Vector2 a = ring[i], b = ring[(i + 1) % 4];
+            Wall(mesh, a, b, bottom, bottom, top, top, Vector2.Normalize((a + b) / 2 - centre), color);
+        }
+        Quad(mesh, At(ring[0], top), At(ring[1], top), At(ring[2], top), At(ring[3], top), Vector3.UnitY, color);
+    }
+
+    /// <summary>A sloping face; the normal is taken to the upper side.</summary>
+    public static void Slope(BakedMesh mesh, Vector3 a, Vector3 b, Vector3 c, uint color, Vector2 ua = default, Vector2 ub = default, Vector2 uc = default)
+    {
+        var n = Vector3.Cross(b - a, c - a);
+        if (n.LengthSquared() < 1e-6f) return;
+        n = Vector3.Normalize(n);
+        Triangle(mesh, a, b, c, n.Y < 0 ? -n : n, color, ua, ub, uc);
     }
 
     public static Vector3 At(Vector2 p, float height) => new(p.X, height, p.Y);
-
-    public static float Area(IReadOnlyList<Vector2> ring)
-    {
-        var sum = 0f;
-        for (var i = 0; i < ring.Count; i++)
-        {
-            var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-            sum += a.X * b.Y - b.X * a.Y;
-        }
-        return sum / 2;
-    }
-
-    /// <summary>Ear clipping for a simple polygon without holes.</summary>
-    private static IEnumerable<(int, int, int)> Triangulate(IReadOnlyList<Vector2> ring)
-    {
-        var order = Enumerable.Range(0, ring.Count).ToList();
-        if (Area(ring) < 0) order.Reverse();
-        var guard = ring.Count * ring.Count;
-        var i = 0;
-        while (order.Count > 3 && guard-- > 0)
-        {
-            var (p, c, n) = (order[(i + order.Count - 1) % order.Count], order[i % order.Count], order[(i + 1) % order.Count]);
-            if (IsEar(ring, order, p, c, n))
-            {
-                yield return (p, c, n);
-                order.RemoveAt(i % order.Count);
-            }
-            else i++;
-        }
-        if (order.Count == 3) yield return (order[0], order[1], order[2]);
-    }
-
-    private static bool IsEar(IReadOnlyList<Vector2> ring, List<int> order, int p, int c, int n)
-    {
-        Vector2 a = ring[p], b = ring[c], d = ring[n];
-        if (Cross(b - a, d - a) <= 0) return false;
-        foreach (var i in order)
-        {
-            var q = ring[i];
-            if (i == p || i == c || i == n || q == a || q == b || q == d) continue;
-            if (Cross(b - a, q - a) >= 0 && Cross(d - b, q - b) >= 0 && Cross(a - d, q - d) >= 0) return false;
-        }
-        return true;
-    }
-
-    private static float Cross(Vector2 a, Vector2 b) => a.X * b.Y - a.Y * b.X;
 }

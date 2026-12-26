@@ -1,0 +1,94 @@
+using System.Numerics;
+using Gde.World;
+
+namespace Gde.Baker;
+
+internal sealed partial class TileBaker
+{
+    private static readonly uint Gravel = Style.Rgb(0x7a7066, Surface.Ballast), Steel = Style.Rgb(0x8a8d92);
+
+    private void Rails(Table t)
+    {
+        for (var row = 0; row < t.Rows; row++)
+        {
+            var source = t.Points("pts", row);
+            if (source.Length < 2 || !Inside(source[0])) continue;
+            var points = Array.ConvertAll(source, Local);
+            var z = t.Get("z", row) is double[] profile && profile.Length == points.Length
+                ? Array.ConvertAll(profile, v => (float)v)
+                : Array.ConvertAll(points, Terrain);
+            // overhead wire only over running tracks, not in yards and sidings
+            var wired = t.Get("el", row) is not null && t.Text("service", row).Length == 0;
+            var sides = Sides(points);
+            float along = 0, pole = 10;
+            for (var i = 0; i < points.Length - 1; i++)
+            {
+                Vector2 a = points[i], b = points[i + 1], sa = sides[i], sb = sides[i + 1];
+                var length = Vector2.Distance(a, b);
+                if (length < 0.05f) continue;
+                float ya = z[i] + 0.08f, yb = z[i + 1] + 0.08f;
+                var cell = Cell((a + b) / 2);
+                var mesh = Mesh(cell, MeshKind.Ground);
+                Ribbon(mesh, a, b, sa, sb, ya, yb, 1.7f, Gravel, along, along + length);
+                foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+                {
+                    var detail = Mesh(cell, MeshKind.Detail);
+                    Vector2 p = a + sa * 0.75f * sign, q = b + sb * 0.75f * sign;
+                    Ribbon(detail, p, q, sa, sb, ya + 0.14f, yb + 0.14f, 0.045f, Steel);
+                    Geometry.Wall(detail, p + sa * 0.045f, q + sb * 0.045f, ya, yb, ya + 0.14f, yb + 0.14f, Vector2.Normalize(sa + sb), Rail);
+                    Geometry.Wall(detail, p - sa * 0.045f, q - sb * 0.045f, ya, yb, ya + 0.14f, yb + 0.14f, -Vector2.Normalize(sa + sb), Rail);
+                }
+                along += length;
+                Ribbon(_far, a, b, sa, sb, z[i] - 0.1f, z[i + 1] - 0.1f, 1.7f, Gravel);
+                if (MathF.Max(ya, yb) > 0.6f)
+                {
+                    if (_water.Contains((a + b) / 2) || NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 3) is not null)
+                        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+                            Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
+                    else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2);
+                }
+                for (; wired && pole < length; pole += 55)
+                {
+                    var at = Vector2.Lerp(a, b, pole / length) + sa * 2.6f;
+                    Instance(InstanceKind.CatenaryPole, at, ya + (yb - ya) * pole / length, 1, MathF.Atan2(sa.X, sa.Y) + MathF.PI);
+                }
+                pole -= length;
+            }
+        }
+    }
+
+    private void Canopies(Table t)
+    {
+        for (var row = 0; row < t.Rows; row++)
+        {
+            if (t.Points("pts", row) is not [var first, ..] source || !Inside(first)) continue;
+            var ring = Ring(source);
+            if (ring.Count < 3) continue;
+            if (Polygons.Area(ring) < 0) ring.Reverse();
+            var centre = Centre(ring);
+            var ground = Terrain(centre);
+            var top = ground + (float)t.Number("hm", row, 4);
+            var mesh = Mesh(Cell(centre), MeshKind.BuildingNear);
+            var glass = t.Text("mat", row) == "glass";
+            var color = Style.Rgb(glass ? 0x8fa9b4 : 0x6c6e70, Surface.FlatRoof);
+            Geometry.Polygon(mesh, ring, top, color);
+            foreach (var (a, b, c) in Polygons.Triangulate(ring))
+                Geometry.Triangle(mesh, Geometry.At(a, top - 0.3f), Geometry.At(b, top - 0.3f), Geometry.At(c, top - 0.3f), -Vector3.UnitY, color);
+            var walked = 0f;
+            for (var i = 0; i < ring.Count; i++)
+            {
+                var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
+                var length = Vector2.Distance(a, b);
+                if (length < 0.05f) continue;
+                Geometry.Wall(mesh, a, b, top - 0.3f, top - 0.3f, top, top, Vector2.Normalize(new Vector2((b - a).Y, -(b - a).X)), Style.Rgb(0xd0ccc2));
+                for (; walked < length; walked += 8)
+                {
+                    var at = Vector2.Lerp(a, b, walked / length);
+                    at += Vector2.Normalize(centre - at) * 0.6f;
+                    Instance(InstanceKind.Column, at, ground, (top - ground - 0.3f) / 4, 0);
+                }
+                walked -= length;
+            }
+        }
+    }
+}

@@ -1,13 +1,31 @@
+using System.IO.Compression;
 using System.Numerics;
 
 namespace Gde.World;
 
-public enum MeshKind : byte { BuildingNear, BuildingFar, Ground, Water, Collision }
+/// <summary>Drive: road surface above or below street level, only used for height queries.</summary>
+public enum MeshKind : byte { BuildingNear, BuildingFar, Ground, Water, Collision, Detail, Drive }
 
-public enum InstanceKind : byte { Tree, Lamp }
+public enum InstanceKind : byte
+{
+    Tree, Lamp, Conifer, Poplar, Willow, SmallTree, Birch, Lantern, PathLamp, Mast, Bench, Bin, Container, Playground, Bollard, BikeRack,
+    Shelter, PostBox, ChargePost, GiveWaySign, TrafficLight, Gate, StopSign, SpeedCamera, CatenaryPole, Column,
+}
+
+/// <summary>
+/// The alpha byte of a vertex colour: surface in bits 0-3, facade style in bits 4-6, shop front in bit 7.
+/// Read by building.gdshader; keep both in step.
+/// </summary>
+public static class Surface
+{
+    public const byte Plain = 0, Facade = 1, TallWindows = 2, Glass = 3, Industrial = 4, RoofTiles = 5, FlatRoof = 6,
+        Grass = 7, Asphalt = 8, MarkedAsphalt = 9, Paving = 10, Ballast = 11, Brickwork = 12;
+    public const byte Shop = 128;
+}
 
 public readonly record struct Instance(float X, float Y, float Z, float Scale, float Yaw);
 
+/// <summary>A triangle list. As written by a baker it has no indices; a mesh read from disk is indexed.</summary>
 public sealed class BakedMesh
 {
     public required MeshKind Kind { get; init; }
@@ -15,6 +33,8 @@ public sealed class BakedMesh
     public List<Vector3> Normals { get; init; } = [];
     public List<uint> Colors { get; init; } = [];
     public List<Vector2> Uvs { get; init; } = [];
+    public List<int> Indices { get; init; } = [];
+    public bool PositionsOnly => Kind is MeshKind.Collision or MeshKind.Drive;
 }
 
 public sealed class BakedCell
@@ -25,32 +45,27 @@ public sealed class BakedCell
     public Dictionary<InstanceKind, List<Instance>> Instances { get; init; } = [];
 }
 
-/// <summary>Baked tile: cells with ready-to-upload triangle lists, positions relative to the tile origin.</summary>
+/// <summary>
+/// Baked tile: cells with indexed triangle lists, positions relative to the tile origin. Vertex data is quantised per mesh
+/// (16 bit positions and UVs, octahedral normals) and the whole file is Brotli compressed.
+/// </summary>
 public static class BakedTileFile
 {
     public const int CellSize = 250;
-    private const int Magic = 0x314C5447; // "GTL1"
+    private const int Magic = 0x324C5447; // "GTL2"
 
     public static void Write(string path, IReadOnlyCollection<BakedCell> cells)
     {
-        using var w = new BinaryWriter(File.Create(path));
-        w.Write(Magic);
+        using var file = File.Create(path);
+        file.Write(BitConverter.GetBytes(Magic));
+        using var w = new BinaryWriter(new BrotliStream(file, CompressionLevel.Optimal));
         w.Write(cells.Count);
         foreach (var cell in cells)
         {
             w.Write(cell.X);
             w.Write(cell.Y);
             w.Write(cell.Meshes.Count);
-            foreach (var m in cell.Meshes)
-            {
-                w.Write((byte)m.Kind);
-                w.Write(m.Positions.Count);
-                foreach (var p in m.Positions) Write(w, p);
-                if (m.Kind == MeshKind.Collision) continue;
-                foreach (var n in m.Normals) Write(w, n);
-                foreach (var c in m.Colors) w.Write(c);
-                foreach (var u in m.Uvs) { w.Write(u.X); w.Write(u.Y); }
-            }
+            foreach (var m in cell.Meshes) WriteMesh(w, m);
             w.Write(cell.Instances.Count);
             foreach (var (kind, list) in cell.Instances)
             {
@@ -61,27 +76,83 @@ public static class BakedTileFile
         }
     }
 
+    private readonly record struct Vertex(ushort X, ushort Y, ushort Z, ushort Normal, uint Color, ushort U, ushort V);
+
+    private static void WriteMesh(BinaryWriter w, BakedMesh m)
+    {
+        var count = m.Indices.Count > 0 ? m.Indices.Count : m.Positions.Count;
+        Vector3 min = new(float.MaxValue), max = new(float.MinValue);
+        foreach (var p in m.Positions) (min, max) = (Vector3.Min(min, p), Vector3.Max(max, p));
+        Vector2 uvMin = new(float.MaxValue), uvMax = new(float.MinValue);
+        foreach (var u in m.Uvs) (uvMin, uvMax) = (Vector2.Min(uvMin, u), Vector2.Max(uvMax, u));
+        if (m.Positions.Count == 0) min = max = Vector3.Zero;
+        if (m.Uvs.Count == 0) uvMin = uvMax = Vector2.Zero;
+        var step = (max - min) / 65535f;
+        var uvStep = (uvMax - uvMin) / 65535f;
+
+        var lookup = new Dictionary<Vertex, int>();
+        var vertices = new List<Vertex>();
+        var indices = new int[count];
+        for (var i = 0; i < count; i++)
+        {
+            var at = m.Indices.Count > 0 ? m.Indices[i] : i;
+            var p = m.Positions[at];
+            var v = new Vertex(Quantise(p.X - min.X, step.X), Quantise(p.Y - min.Y, step.Y), Quantise(p.Z - min.Z, step.Z), 0, 0, 0, 0);
+            if (!m.PositionsOnly)
+                v = v with
+                {
+                    Normal = Pack(m.Normals[at]), Color = m.Colors[at],
+                    U = Quantise(m.Uvs[at].X - uvMin.X, uvStep.X), V = Quantise(m.Uvs[at].Y - uvMin.Y, uvStep.Y),
+                };
+            if (!lookup.TryGetValue(v, out var id))
+            {
+                lookup[v] = id = vertices.Count;
+                vertices.Add(v);
+            }
+            indices[i] = id;
+        }
+
+        w.Write((byte)m.Kind);
+        w.Write(vertices.Count);
+        w.Write(count);
+        Write(w, min);
+        Write(w, step);
+        // one stream per component: similar values next to each other compress well
+        foreach (var v in vertices) w.Write(v.X);
+        foreach (var v in vertices) w.Write(v.Y);
+        foreach (var v in vertices) w.Write(v.Z);
+        if (!m.PositionsOnly)
+        {
+            w.Write(uvMin.X); w.Write(uvMin.Y); w.Write(uvStep.X); w.Write(uvStep.Y);
+            foreach (var v in vertices) w.Write(v.Normal);
+            foreach (var v in vertices) w.Write(v.Color);
+            foreach (var v in vertices) w.Write(v.U);
+            foreach (var v in vertices) w.Write(v.V);
+        }
+        // indices relative to the highest so far: a new vertex is 0
+        var next = 0;
+        foreach (var i in indices)
+        {
+            w.Write7BitEncodedInt(next - i);
+            if (i == next) next++;
+        }
+    }
+
+    private static ushort Quantise(float offset, float step) => step > 0 ? (ushort)Math.Clamp(MathF.Round(offset / step), 0, 65535) : (ushort)0;
+
     public static List<BakedCell> Read(string path)
     {
-        using var r = new BinaryReader(new MemoryStream(File.ReadAllBytes(path)));
-        if (r.ReadInt32() != Magic) throw new InvalidDataException($"not a baked tile: {path}");
+        var bytes = File.ReadAllBytes(path);
+        if (bytes.Length < 4 || BitConverter.ToInt32(bytes) != Magic) throw new InvalidDataException($"not a baked tile of this version: {path}");
+        var raw = new MemoryStream();
+        using (var z = new BrotliStream(new MemoryStream(bytes, 4, bytes.Length - 4), CompressionMode.Decompress)) z.CopyTo(raw);
+        raw.Position = 0;
+        using var r = new BinaryReader(raw);
         var cells = new List<BakedCell>();
         for (var c = r.ReadInt32(); c > 0; c--)
         {
             var cell = new BakedCell { X = r.ReadInt32(), Y = r.ReadInt32() };
-            for (var m = r.ReadInt32(); m > 0; m--)
-            {
-                var mesh = new BakedMesh { Kind = (MeshKind)r.ReadByte() };
-                var n = r.ReadInt32();
-                for (var i = 0; i < n; i++) mesh.Positions.Add(ReadVector(r));
-                if (mesh.Kind != MeshKind.Collision)
-                {
-                    for (var i = 0; i < n; i++) mesh.Normals.Add(ReadVector(r));
-                    for (var i = 0; i < n; i++) mesh.Colors.Add(r.ReadUInt32());
-                    for (var i = 0; i < n; i++) mesh.Uvs.Add(new Vector2(r.ReadSingle(), r.ReadSingle()));
-                }
-                cell.Meshes.Add(mesh);
-            }
+            for (var m = r.ReadInt32(); m > 0; m--) cell.Meshes.Add(ReadMesh(r));
             for (var k = r.ReadInt32(); k > 0; k--)
             {
                 var kind = (InstanceKind)r.ReadByte();
@@ -93,6 +164,54 @@ public static class BakedTileFile
             cells.Add(cell);
         }
         return cells;
+    }
+
+    private static BakedMesh ReadMesh(BinaryReader r)
+    {
+        var kind = (MeshKind)r.ReadByte();
+        var n = r.ReadInt32();
+        var count = r.ReadInt32();
+        var mesh = new BakedMesh { Kind = kind, Positions = new(n), Indices = new(count) };
+        Vector3 min = ReadVector(r), step = ReadVector(r);
+        var q = new ushort[3 * n];
+        for (var i = 0; i < q.Length; i++) q[i] = r.ReadUInt16();
+        for (var i = 0; i < n; i++) mesh.Positions.Add(min + new Vector3(q[i], q[n + i], q[2 * n + i]) * step);
+        if (!mesh.PositionsOnly)
+        {
+            var uvMin = new Vector2(r.ReadSingle(), r.ReadSingle());
+            var uvStep = new Vector2(r.ReadSingle(), r.ReadSingle());
+            for (var i = 0; i < n; i++) mesh.Normals.Add(Unpack(r.ReadUInt16()));
+            for (var i = 0; i < n; i++) mesh.Colors.Add(r.ReadUInt32());
+            var u = new ushort[2 * n];
+            for (var i = 0; i < u.Length; i++) u[i] = r.ReadUInt16();
+            for (var i = 0; i < n; i++) mesh.Uvs.Add(uvMin + new Vector2(u[i], u[n + i]) * uvStep);
+        }
+        var next = 0;
+        for (var i = 0; i < count; i++)
+        {
+            var index = next - r.Read7BitEncodedInt();
+            if (index == next) next++;
+            mesh.Indices.Add(index);
+        }
+        return mesh;
+    }
+
+    // octahedral encoding, 8 bits per axis
+    private static ushort Pack(Vector3 n)
+    {
+        var sum = MathF.Abs(n.X) + MathF.Abs(n.Y) + MathF.Abs(n.Z);
+        if (sum < 1e-6f) return Pack(Vector3.UnitY);
+        float x = n.X / sum, y = n.Z / sum;
+        if (n.Y < 0) (x, y) = ((1 - MathF.Abs(y)) * MathF.CopySign(1, x), (1 - MathF.Abs(x)) * MathF.CopySign(1, y));
+        return (ushort)((int)MathF.Round((x * 0.5f + 0.5f) * 254) | ((int)MathF.Round((y * 0.5f + 0.5f) * 254) << 8));
+    }
+
+    private static Vector3 Unpack(ushort packed)
+    {
+        float x = (packed & 255) / 127f - 1, z = (packed >> 8) / 127f - 1;
+        var y = 1 - MathF.Abs(x) - MathF.Abs(z);
+        if (y < 0) (x, z) = ((1 - MathF.Abs(z)) * MathF.CopySign(1, x), (1 - MathF.Abs(x)) * MathF.CopySign(1, z));
+        return Vector3.Normalize(new Vector3(x, y, z));
     }
 
     private static void Write(BinaryWriter w, Vector3 v) { w.Write(v.X); w.Write(v.Y); w.Write(v.Z); }
