@@ -12,7 +12,7 @@ import { Vehicle, MACHINE_MODELLEN } from './vehicle.js';
 import { buildVehicleMesh, updateVehicleWheelSpin } from './models3d_vehicles.js';
 import { buildPersonMesh } from './models3d_people.js';
 import { vehicleSeat, placeSeatedLocal } from './seating3d.js';
-import { bouwWerktuig, ruimWerktuig } from './werktuigen3d.js';
+import { bouwWerktuig, ruimWerktuig, animeerWerktuig } from './werktuigen3d.js';
 import { baleGeometry } from './countrymodels.js';
 import { workerLook, slide } from './farmworkers.js';
 import { createFieldLayer } from './parcelfield3d.js';
@@ -367,7 +367,11 @@ export function createAmbience(env) {
       a.group.position.set(a.cur.x, ground(a.cur.x, a.cur.y) + 0.02, a.cur.y);
       a.group.rotation.y = -a.cur.heading;
       a.group.scale.setScalar(sh);
-      if (dt > 0 && !a.parked) updateVehicleWheelSpin(a.group, Math.hypot(a.cur.x - prev.x, a.cur.y - prev.y) / dt, dt);
+      if (dt > 0 && !a.parked) {
+        const snelheid = Math.hypot(a.cur.x - prev.x, a.cur.y - prev.y) / dt;
+        updateVehicleWheelSpin(a.group, snelheid, dt);
+        if (a.implement) animeerWerktuig(a.implement, dt, { snelheid, werkt: snelheid > 0.3, rustig: env.reduced ? env.reduced() : false });
+      }
     }
   }
   const shrinkOfNear = (a) => { const id = a.key.split(':')[1].split('#')[0]; return shrinkOf(id); };

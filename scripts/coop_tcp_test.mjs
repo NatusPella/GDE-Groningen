@@ -85,6 +85,7 @@ await t('een gast stopt; de plek komt vrij en een nieuwe gast neemt hem; de host
   const nieuw = await join({}, 5);
   try { await until(() => nieuw.session.status === 'ok', 10000, 'nieuwe gast'); } catch (e) { throw new Error(e.message + ' ' + JSON.stringify({ st: nieuw.session.status, rej: nieuw.session.rejected, ros: world.coopRoster.map((r) => r.slot + r.verbinding), n: core.count(), pend: world.coopNet.hub.pending.size, ses: [...world.coopNet.hub.sessions.keys()].join(), now: nieuw.session.now, tr: { open: nieuw.transport.open, sent: nieuw.transport.sent, recv: nieuw.transport.recv } })); }
   assert.equal(nieuw.session.slot, slot, 'de nieuwe gast krijgt de vrijgekomen plek');
+  for (const g of guests) g.sim.loss = 0; // het gesimuleerde verlies mag het vertrekbericht niet opeten: op een echte TCP-lijn gaat het niet verloren (zoals in mockclient stop)
   N.stopCoopNet(world);
   // wacht tot de gasten het zien (een belaste CI-runner haalt 1,5 s niet altijd; #1505), in plaats van een vaste slaap
   await until(() => guests.every((g) => g.session.status === 'verbroken' || !g.session.joined), 10000, 'gasten zien het vertrek van de host').catch(() => {});

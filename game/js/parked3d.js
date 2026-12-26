@@ -33,7 +33,7 @@ const canon = new Map();
 const glasCanon = []; // de gedeelde glasmaterialen (een per variant en dekking), voor de dag-nachtwissel
 const fadeNow = { value: 0 }; // uParkedNow (s): de klok van de intrede
 let fadeSince = -1; // s van de eerste synchronisatie
-let viewX = 0, viewY = 0; // de kijker van de laatste synchronisatie (voor de intrede bij het plaatsen van een blok)
+let viewX = 0, viewY = 0, viewR = 0; // de kijker en tekenafstand van de laatste synchronisatie
 function canonical(m) {
   const key = [m.type, m.color && m.color.getHex(), m.emissive && m.emissive.getHex(), m.roughness, m.metalness,
     m.vertexColors, m.map ? m.map.uuid : '', m.transparent, m.opacity, m.side].join('|');
@@ -253,12 +253,22 @@ export function parkedPending() { let n = 0; for (const c of chunks.values()) if
 const seenCars = new Set(); // #1590: hergebruikt, geen nieuwe Set per beeld
 let lastSync = null;
 
+// #1548: een auto die weer gaat slapen verdwijnt op dat moment uit world.vehicles, maar staat pas na de herbak (meerdere beelden) in zijn blok.
+// Zolang dat duurt houdt scene3d het live model: elke slaper met een live model die het blok nog niet tekent komt in keep.
+export function keepUntilBaked(sleeping, live, keep /* Set van ids */) {
+  for (const v of sleeping) {
+    if (!live.has(v.id) || Math.abs(v.x - viewX) > viewR || Math.abs(v.y - viewY) > viewR) continue;
+    const c = v._chunkKey && chunks.get(v._chunkKey);
+    if (!(c && c.ranges && c.ranges.has(v))) keep.add(v.id);
+  }
+}
+
 export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
   if (!root) { root = new THREE.Group(); root.name = 'parked-cars'; root.matrixAutoUpdate = false; scene.add(root); }
   const nowS = performance.now() / 1000;
   fadeNow.value = nowS; // elk beeld, ook als de lus hieronder wordt overgeslagen: de dither loopt op deze klok
   if (fadeSince < 0) fadeSince = nowS;
-  viewX = player.x; viewY = player.y;
+  viewX = player.x; viewY = player.y; viewR = drawDist;
   if (!parkedSyncNeeded(lastSync, { x: player.x, y: player.y, size: sleeping.size, open: parkedPending() })) { lastSync.frames++; return; }
   lastSync = { x: player.x, y: player.y, size: sleeping.size, frames: 0 };
   const seen = seenCars; seen.clear();
