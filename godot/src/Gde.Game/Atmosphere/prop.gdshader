@@ -1,0 +1,15 @@
+// Street furniture from Props: vertex colours, and the lamp glass (Props.Light) shines at night.
+shader_type spatial;
+
+#include "res://Atmosphere/atmosphere.gdshaderinc"
+
+void fragment() {
+    vec3 albedo = pow(COLOR.rgb, vec3(2.2));
+    float roughness = 0.9;
+    float specular = 0.5;
+    float lamp = step(distance(COLOR.rgb, vec3(0.95, 0.88, 0.62)), 0.02);
+    ALBEDO = albedo;
+    ROUGHNESS = roughness;
+    SPECULAR = specular;
+    EMISSION = vec3(1.0, 0.66, 0.3) * lamp * smoothstep(0.25, 0.6, gde_night) * 3.5;
+}
