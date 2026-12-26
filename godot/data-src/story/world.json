@@ -1,0 +1,813 @@
+{
+ "format": 1,
+ "stages": {
+  "M01": {
+   "vehicle": {
+    "model": "klusbus",
+    "x": 226.2,
+    "y": -30.5,
+    "heading": 0
+   }
+  },
+  "M02:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "klusbus",
+    "x": 238.3,
+    "y": 401.1,
+    "heading": 0
+   }
+  },
+  "M07:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "mug",
+    "x": 1160.6,
+    "y": 406.1,
+    "heading": 0
+   }
+  },
+  "M07:3": {
+   "type": "board",
+   "vehicle": {
+    "model": "tankwagen"
+   }
+  },
+  "M09:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "trekker",
+    "x": -635.9,
+    "y": -19173.8,
+    "heading": 0
+   }
+  },
+  "M10:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "quad",
+    "x": 2588,
+    "y": -20500.1,
+    "heading": 0
+   }
+  },
+  "M11:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "rubberboot",
+    "x": -18075,
+    "y": -12902,
+    "heading": 2.8
+   }
+  },
+  "M14:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "knakker",
+    "x": 20276.8,
+    "y": -19363.6,
+    "heading": 0
+   }
+  },
+  "M15:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "kist",
+    "x": 30056.2,
+    "y": 1501.9,
+    "heading": 1.3
+   }
+  },
+  "M17:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "sloep",
+    "x": 19357.2,
+    "y": 17799.4,
+    "heading": -1.2
+   }
+  },
+  "M22:4": {
+   "type": "board",
+   "vehicle": {
+    "model": "escapade",
+    "x": -10479.8,
+    "y": -3167,
+    "heading": 0
+   }
+  },
+  "M23:3": {
+   "type": "board",
+   "vehicle": {
+    "model": "bakwagen",
+    "x": -10479.8,
+    "y": -3167,
+    "heading": 0
+   }
+  },
+  "M26:3": {
+   "type": "board",
+   "vehicle": {
+    "model": "bakwagen",
+    "x": 182.5,
+    "y": 116.2,
+    "heading": 0
+   }
+  },
+  "M28:1": {
+   "type": "board",
+   "vehicle": {
+    "model": "klusbus",
+    "x": 12016,
+    "y": -12597,
+    "heading": 0
+   }
+  },
+  "M13:2": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 18950.7,
+     "y": -25231.9,
+     "radius": 8
+    }
+   ],
+   "speeds": [
+    0.7,
+    0.85,
+    1
+   ],
+   "zoneFrom": 0.4,
+   "zoneTo": 0.6
+  },
+  "M20:6": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 42470,
+     "y": 22638,
+     "radius": 8
+    }
+   ],
+   "speeds": [
+    0.8,
+    1,
+    1.15
+   ],
+   "zoneFrom": 0.4,
+   "zoneTo": 0.6
+  },
+  "M21:3": {
+   "type": "act",
+   "spots": [
+    {
+     "x": -10801.1,
+     "y": -3119.8,
+     "radius": 8
+    }
+   ],
+   "speeds": [
+    0.9,
+    1.1,
+    1.25
+   ],
+   "zoneFrom": 0.4,
+   "zoneTo": 0.6
+  },
+  "M22:8": {
+   "type": "act",
+   "spots": [
+    {
+     "x": -10302.8,
+     "y": -3257,
+     "radius": 8
+    }
+   ],
+   "speeds": [
+    0.7,
+    0.85,
+    1
+   ],
+   "zoneFrom": 0.4,
+   "zoneTo": 0.6
+  },
+  "M27:4": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 12039,
+     "y": -12622,
+     "radius": 8
+    }
+   ],
+   "speeds": [
+    0.7,
+    0.8,
+    0.9
+   ],
+   "zoneFrom": 0.4,
+   "zoneTo": 0.6
+  },
+  "M13:4": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 18966.5,
+     "y": -25289.9,
+     "radius": 6
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "M06:11": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 86.6,
+     "y": 818.6,
+     "radius": 9
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "M25:1": {
+   "type": "act",
+   "spots": [
+    {
+     "x": -289.3,
+     "y": -106.7,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "M26:1": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 188.7,
+     "y": 65,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "M10:4": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 5960.4,
+     "y": -21132.8,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "h3x-padel:0": {
+   "type": "act",
+   "spots": [
+    {
+     "x": -2270,
+     "y": -1855,
+     "radius": 25
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "h6d-tactiek:2": {
+   "type": "act",
+   "spots": [
+    {
+     "x": -859.3,
+     "y": -19321.7,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "h6d-invaller:2": {
+   "type": "act",
+   "spots": [
+    {
+     "x": -859.3,
+     "y": -19321.7,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "h6x-training:2": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 20195.2,
+     "y": 11984,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "h6x-oefenduel:2": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 20195.2,
+     "y": 11984,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "h6x-bekerduel:2": {
+   "type": "act",
+   "spots": [
+    {
+     "x": -859.3,
+     "y": -19321.7,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "d10x-avond:2": {
+   "type": "act",
+   "spots": [
+    {
+     "x": 1599.2,
+     "y": 1559,
+     "radius": 40
+    }
+   ],
+   "speeds": [
+    0.8
+   ],
+   "zoneFrom": 0.35,
+   "zoneTo": 0.65
+  },
+  "M04:1": {
+   "type": "act",
+   "spots": [
+    {
+     "id": "0",
+     "x": -46.9,
+     "y": 864.8,
+     "radius": 14
+    },
+    {
+     "id": "1",
+     "x": 53.3,
+     "y": 780.6,
+     "radius": 14
+    },
+    {
+     "id": "2",
+     "x": 117.3,
+     "y": 794.6,
+     "radius": 14
+    },
+    {
+     "id": "3",
+     "x": 101.3,
+     "y": 836.6,
+     "radius": 14
+    },
+    {
+     "id": "4",
+     "x": 71.3,
+     "y": 854.6,
+     "radius": 14
+    },
+    {
+     "id": "5",
+     "x": 37.3,
+     "y": 816.6,
+     "radius": 14
+    },
+    {
+     "id": "6",
+     "x": 54.3,
+     "y": 764.6,
+     "radius": 14
+    }
+   ]
+  },
+  "M24:1": {
+   "type": "act",
+   "spots": [
+    {
+     "id": "0",
+     "x": 193.4,
+     "y": 64.7,
+     "radius": 8
+    },
+    {
+     "id": "1",
+     "x": 207.4,
+     "y": 64.7,
+     "radius": 8
+    },
+    {
+     "id": "2",
+     "x": 193.4,
+     "y": 64.7,
+     "radius": 8
+    },
+    {
+     "id": "3",
+     "x": 207.4,
+     "y": 64.7,
+     "radius": 8
+    },
+    {
+     "id": "4",
+     "x": 200.4,
+     "y": 64.7,
+     "radius": 8
+    }
+   ]
+  },
+  "M11:7": {
+   "warp": {
+    "x": 585,
+    "y": -23701
+   }
+  },
+  "M15:2": {
+   "type": "touch",
+   "aircraft": true,
+   "spots": [
+    {
+     "id": "0",
+     "x": 30200.7,
+     "y": 2090.4,
+     "radius": 80
+    },
+    {
+     "id": "1",
+     "x": 31500.2,
+     "y": 7319.8,
+     "radius": 80
+    },
+    {
+     "id": "2",
+     "x": 31580.2,
+     "y": 7679.8,
+     "radius": 80
+    },
+    {
+     "id": "3",
+     "x": 31690.2,
+     "y": 7809.8,
+     "radius": 80
+    },
+    {
+     "id": "4",
+     "x": 31880.2,
+     "y": 7999.8,
+     "radius": 80
+    }
+   ]
+  },
+  "M15:3": {
+   "type": "land",
+   "spots": [
+    {
+     "x": 30056.2,
+     "y": 1501.9,
+     "radius": 500
+    }
+   ]
+  },
+  "M12": {
+   "vehicle": {
+    "model": "wiekenwubbo",
+    "x": -24227.7,
+    "y": -20272.8,
+    "heading": 0
+   }
+  },
+  "M12:1": {
+   "type": "land",
+   "spots": [
+    {
+     "x": 696.4,
+     "y": -256,
+     "radius": 120
+    }
+   ]
+  },
+  "dlx-vliegles:1": {
+   "type": "flight",
+   "vehicle": {
+    "model": "wiekenwubbo",
+    "x": 696.4,
+    "y": -256,
+    "heading": 0
+   }
+  },
+  "dlx-ambulance:1": {
+   "type": "flight",
+   "vehicle": {
+    "model": "wiekenwubbo",
+    "x": 696.4,
+    "y": -256,
+    "heading": 0
+   }
+  },
+  "dlx-rondvluchten:1": {
+   "type": "flight",
+   "vehicle": {
+    "model": "wiekenwubbo",
+    "x": 696.4,
+    "y": -256,
+    "heading": 0
+   }
+  },
+  "dlx-luchtfoto:1": {
+   "type": "flight",
+   "vehicle": {
+    "model": "wiekenwubbo",
+    "x": 696.4,
+    "y": -256,
+    "heading": 0
+   }
+  },
+  "dlx-spandoek:1": {
+   "type": "flight",
+   "vehicle": {
+    "model": "wiekenwubbo",
+    "x": 696.4,
+    "y": -256,
+    "heading": 0
+   }
+  },
+  "dlx-eindvlucht:1": {
+   "type": "flight",
+   "vehicle": {
+    "model": "wiekenwubbo",
+    "x": 696.4,
+    "y": -256,
+    "heading": 0
+   }
+  },
+  "M07:2": {
+   "type": "follow",
+   "path": [
+    {
+     "x": 1905.2,
+     "y": 335.2
+    },
+    {
+     "x": -2596.6,
+     "y": 646.1
+    }
+   ],
+   "speed": 12,
+   "reach": 18,
+   "seconds": 4,
+   "lose": 380
+  },
+  "M14:2": {
+   "type": "follow",
+   "path": [
+    {
+     "x": 20273.8,
+     "y": -19363.6
+    },
+    {
+     "x": 23923.8,
+     "y": -12141.2
+    }
+   ],
+   "speed": 13,
+   "reach": 30,
+   "lose": 100000,
+   "race": true
+  },
+  "M26:5": {
+   "type": "follow",
+   "path": [
+    {
+     "x": 19.8,
+     "y": 97.6
+    },
+    {
+     "x": -61.6,
+     "y": -38.9
+    }
+   ],
+   "speed": 7,
+   "reach": 14,
+   "seconds": 4,
+   "lose": 500
+  },
+  "M11:2": {
+   "type": "follow",
+   "path": [
+    {
+     "x": -18134,
+     "y": -12881
+    },
+    {
+     "x": -18195,
+     "y": -12940
+    },
+    {
+     "x": -18637,
+     "y": -13235
+    },
+    {
+     "x": -18798,
+     "y": -13313
+    },
+    {
+     "x": -19419,
+     "y": -13546
+    },
+    {
+     "x": -19600,
+     "y": -13684
+    },
+    {
+     "x": -19761,
+     "y": -13742
+    },
+    {
+     "x": -20921,
+     "y": -14028
+    },
+    {
+     "x": -21418,
+     "y": -13962
+    },
+    {
+     "x": -21596,
+     "y": -13780
+    },
+    {
+     "x": -21853,
+     "y": -13576
+    },
+    {
+     "x": -21952,
+     "y": -13535
+    },
+    {
+     "x": -22051,
+     "y": -13514
+    },
+    {
+     "x": -22290,
+     "y": -13491
+    },
+    {
+     "x": -22371,
+     "y": -13570
+    },
+    {
+     "x": -22918,
+     "y": -14325
+    },
+    {
+     "x": -22999,
+     "y": -14404
+    },
+    {
+     "x": -25773,
+     "y": -16414
+    },
+    {
+     "x": -25813,
+     "y": -16454
+    },
+    {
+     "x": -26025,
+     "y": -19454
+    },
+    {
+     "x": -25832,
+     "y": -19977
+    },
+    {
+     "x": -25595,
+     "y": -20160
+    },
+    {
+     "x": -24920,
+     "y": -20387
+    }
+   ],
+   "speed": 8,
+   "reach": 20,
+   "seconds": 4,
+   "lose": 1500
+  },
+  "M19:2": {
+   "type": "follow",
+   "path": [
+    {
+     "x": 21723.8,
+     "y": 12338.7
+    },
+    {
+     "x": 24023.8,
+     "y": 12338.7
+    }
+   ],
+   "speed": 12,
+   "reach": 45,
+   "lose": 100000,
+   "escort": true
+  },
+  "h3x-eierbal:0": {
+   "type": "touch",
+   "spots": [
+    {
+     "id": "Martinitoren",
+     "x": 200.4,
+     "y": 52.7,
+     "radius": 6
+    },
+    {
+     "id": "Groninger Museum",
+     "x": 83.3,
+     "y": 802.6,
+     "radius": 6
+    },
+    {
+     "id": "Grote Markt",
+     "x": 168.7,
+     "y": 70,
+     "radius": 6
+    }
+   ]
+  },
+  "h3x-eierbal2:0": {
+   "type": "touch",
+   "spots": [
+    {
+     "id": "Martinitoren",
+     "x": 200.4,
+     "y": 52.7,
+     "radius": 6
+    },
+    {
+     "id": "Groninger Museum",
+     "x": 83.3,
+     "y": 802.6,
+     "radius": 6
+    },
+    {
+     "id": "Grote Markt",
+     "x": 168.7,
+     "y": 70,
+     "radius": 6
+    }
+   ]
+  }
+ }
+}

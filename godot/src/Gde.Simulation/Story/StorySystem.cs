@@ -155,7 +155,12 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         var index = content.IndexOf(stepId);
         if (index < 0 || index != Next(p)) return;
         var step = content.Steps[index];
-        if (step.Kind != StepKind.Mission || !step.Built || !step.Start!.Contains(player.Position) || !Meets(step, p.Id)) return;
+        if (step.Kind != StepKind.Mission || !step.Built || !step.Start!.Contains(player.Position)) return;
+        if (Unmet(step, p.Id) is { } missing)
+        {
+            context.Publish(new StoryNotice(p.Id, new TextKey("story.requires." + missing.Replace(':', '.'))));
+            return;
+        }
 
         var run = new StoryRun(++_lastRun, step) { TimeLeft = step.TimeLimit };
         if (p.Checkpoints.TryGetValue(step.Id, out var cp) && cp.Stage < step.Stages.Length)
@@ -184,11 +189,11 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         }
     }
 
-    private bool Meets(StepDef step, PlayerId player)
+    private string? Unmet(StepDef step, PlayerId player)
     {
         foreach (var fact in step.Requires)
-            if (!facts.Has(player, fact)) return false;
-        return true;
+            if (!facts.Has(player, fact)) return fact;
+        return null;
     }
 
     private void Invite(StoryRun run, PlayerStory p, SimContext context) =>
@@ -197,7 +202,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
 
     private bool MayJoin(StoryRun run, PlayerStory p)
     {
-        if (!Meets(run.Step, p.Id)) return false;
+        if (Unmet(run.Step, p.Id) is not null) return false;
         if (run.Age <= JoinWindow) return true;
         // later than the window: never for races and timed missions, and not once the last stage runs
         return run.Step.LateJoin == LateJoin.Open && run.Stage < run.Step.Stages.Length - 1;

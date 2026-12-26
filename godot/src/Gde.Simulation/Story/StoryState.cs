@@ -21,6 +21,8 @@ public sealed class StoryRun
     public IReadOnlyList<PlayerId> Members => MemberList;
     internal List<PlayerId> MemberList { get; } = [];
     internal HashSet<string> Seen { get; } = [];
+    /// <summary>Whether a distinct subject (landmark, spot) already counted in this stage.</summary>
+    public bool HasSeen(string subject) => Seen.Contains(subject);
     internal HashSet<PlayerId> Watched { get; } = [];
     internal bool Ended { get; set; }
     /// <summary>Tags from choices, each with the stage that set it.</summary>

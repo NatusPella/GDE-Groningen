@@ -1,0 +1,422 @@
+using Gde.Activities;
+using Gde.Core;
+using Gde.Economy;
+using Gde.Environment;
+using Gde.Police;
+using Gde.SideJobs;
+using Gde.Story;
+using Gde.Transit;
+using Gde.Vehicles;
+using Gde.World;
+using StageDef = Gde.Story.StageDef;
+using Surface = Gde.Vehicles.Surface;
+
+namespace Gde.Tests;
+
+/// <summary>
+/// The whole story, played with the real systems: a bot that only sends commands. No signal is published by hand.
+/// The world is flat and empty; water is wherever the bot's boat is.
+/// </summary>
+public static class StoryPlaythroughTests
+{
+    private static readonly PlayerId One = new(1);
+
+    private static string Data()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Directory.Build.props"))) dir = dir.Parent;
+        return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("godot root not found"), "data-src");
+    }
+
+    private sealed class Ground : IVehicleWorld
+    {
+        public bool Sea;
+        public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => 0;
+        // the strip of Roelfien is the only runway
+        public Surface SurfaceAt(double x, double y) => Sea ? Surface.OpenWater
+            : (x - 30056.2) * (x - 30056.2) + (y - 1501.9) * (y - 1501.9) < 500 * 500 ? Surface.Runway : Surface.Road;
+    }
+
+    private sealed class Streets(IClock clock) : ISideJobWorld
+    {
+        public double Hour => clock.Hour;
+    }
+
+    // a shuttle from the platform of h7x-spoor, a departure every clock hour
+    private static TrainPlan Shuttle()
+    {
+        var rails = new RailData();
+        rails.Pieces.Add(new RailPiece([new Point(-130, 940), new Point(2000, 940)], false));
+        rails.Stations["A"] = new Point(-28, 940);
+        rails.Stations["B"] = new Point(1900, 940);
+        var there = string.Join(",", Enumerable.Range(0, 24).Select(h => $"[{h * 3600},\"1\",\"1\",0,0,{h * 3600},2]"));
+        var back = string.Join(",", Enumerable.Range(0, 24).Select(h => $"[{h * 3600 + 1200},\"1\",\"1\",0,0,{h * 3600 + 1200},1]"));
+        var day = "{\"0\":[" + there + "],\"1\":[" + back + "]}";
+        var timetable = TrainTimetable.Parse("""{"v":1,"stations":[{"naam":"A","code":"a"},{"naam":"B","code":"b"}],"bestemmingen":["B"],"lijnen":["Stoptrein B"],"rit":{"werk":DAY,"za":DAY,"zo":DAY}}""".Replace("DAY", day));
+        return TrainPlan.Build(rails, timetable, """{"portals":{},"outside":{},"origins":{},"junctions":[]}""");
+    }
+
+    private sealed class Game
+    {
+        public readonly Simulation Sim = new(seed: 3);
+        public readonly Ground Ground = new();
+        public readonly ClockSystem Clock = new();
+        public readonly EconomyModule Economy;
+        public readonly VehicleSystem Vehicles;
+        public readonly PoliceSystem Police;
+        public readonly SideJobSystem Jobs;
+        public readonly ActivitySystem Activities;
+        public readonly TrainSystem Trains;
+        public readonly StoryModule Story;
+        public readonly StoryWorldData World;
+        public readonly StoryGuide Guide = new();
+        private readonly SideJobView _view = new();
+        public readonly List<string> Failures = [];
+
+        public Game()
+        {
+            var data = Data();
+            Sim.Add(Clock);
+            var catalog = EconomyCatalog.Load(Path.Combine(data, "economy"));
+            Economy = EconomyModule.AddTo(Sim, catalog);
+            Vehicles = new VehicleSystem(VehicleCatalog.Parse(File.ReadAllText(Path.Combine(data, "vehicles", "vehicles.json"))), Ground, Economy.Wallet);
+            Sim.Add(Vehicles);
+            Police = new PoliceSystem(Economy.Wallet);
+            Sim.Add(Police);
+            Jobs = SideJobsModule.AddTo(Sim, SideJobData.Load(Path.Combine(data, "sidejobs")), new Streets(Clock), catalog.Rules.Jobs.PayMultiplier);
+            Activities = new ActivitySystem(ActivityData.Load(Path.Combine(data, "activities")), Economy.Wallet);
+            Sim.Add(Activities);
+            Trains = new TrainSystem(Shuttle(), Clock, Economy.Wallet);
+            Sim.Add(Trains);
+            Story = StoryModule.AddTo(Sim, data, Economy, Police, Vehicles);
+            World = StoryWorldData.Load(data);
+            Sim.Join(One, "speler");
+            Step(2);
+        }
+
+        private Player Me => Sim.Find(One)!;
+
+        public void Step(int ticks = 1)
+        {
+            for (var i = 0; i < ticks; i++)
+            {
+                Sim.Step();
+                foreach (var e in Sim.LastEvents)
+                    if (e is MissionFailed f) Failures.Add($"{f.Step}: {f.Reason?.Id}");
+            }
+        }
+
+        private void Send(ICommand command) => Sim.Enqueue(command);
+
+        // ---- moving
+
+        private Vehicle? Riding => Vehicles.VehicleOf(One);
+
+        private void Leave()
+        {
+            for (var i = 0; i < 600 && Riding is { } v; i++)
+            {
+                if (v.Spec.Flies && !v.OnGround) { Fly(v, null); Step(); continue; }
+                Send(new DriveCommand(One, Brake: 1));
+                if (Math.Abs(v.Speed) < 7) Send(new ExitVehicle(One));
+                Step();
+            }
+        }
+
+        private void Walk(double x, double y)
+        {
+            if (Riding is not null) Leave();
+            Send(new MoveCommand(One, new WorldPos(x, y), 0));
+        }
+
+        /// <summary>One tick towards a spot, behind the wheel.</summary>
+        private void Drive(Vehicle v, double x, double y, double arrive)
+        {
+            double dx = x - v.X, dy = y - v.Y, distance = Math.Sqrt(dx * dx + dy * dy);
+            var angle = Math.IEEERemainder(Math.Atan2(dy, dx) - v.Heading, Math.PI * 2);
+            var wanted = distance < arrive * 0.5 ? 0 : Math.Clamp(distance * 0.4, 3, 30);
+            if (Math.Abs(angle) > 0.5) wanted = Math.Min(wanted, 4);
+            Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
+        }
+
+        private void Fly(Vehicle v, (double X, double Y)? to, bool land = false)
+        {
+            var angle = to is { } t ? Math.IEEERemainder(Math.Atan2(t.Y - v.Y, t.X - v.X) - v.Heading, Math.PI * 2) : 0;
+            var distance = to is { } d ? Math.Sqrt((d.X - v.X) * (d.X - v.X) + (d.Y - v.Y) * (d.Y - v.Y)) : 0;
+            var down = to is null || land && distance < 60;
+            if (v.Spec.Family == VehicleFamily.Helicopter)
+            {
+                Send(new DriveCommand(One, Throttle: down || Math.Abs(angle) > 0.5 ? 0 : Math.Clamp(distance / 200, 0.15, 1),
+                    Steer: down ? 0 : Math.Clamp(angle * 2, -1, 1), Pitch: down ? -1 : v.Z < 40 ? 1 : 0));
+                return;
+            }
+            var over = land && distance < 450;
+            Send(new DriveCommand(One, Throttle: over ? -1 : v.Lever < 1 ? 1 : 0, Steer: v.OnGround ? Math.Clamp(angle * 2, -1, 1) : Math.Clamp(angle * 1.5, -1, 1),
+                Pitch: over ? -0.6 : v.Z < 30 ? 0.6 : v.Z > 60 ? -0.3 : 0, Brake: v.OnGround && over ? 1 : 0));
+        }
+
+        private bool Board(EntityId id)
+        {
+            if (Vehicles.Find(id) is not { } v) return false;
+            if (Riding?.Id == id) return true;
+            if (Riding is not null) Leave();
+            Send(new MoveCommand(One, v.Position, 0));
+            Send(new EnterVehicle(One, id, 0));
+            Ground.Sea = v.Spec.Family == VehicleFamily.Boat;
+            Step(2);
+            return Riding?.Id == id;
+        }
+
+        /// <summary>Towards a spot: in the mission vehicle when there is one, else on foot.</summary>
+        private void Travel(double x, double y, double radius, bool onFoot = false)
+        {
+            if (!onFoot && Story.World.Describe(One, Sim.TickCount, Guide) && Guide.Vehicle is { } id && Vehicles.Find(id) is { Wrecked: false } own
+                && !own.Spec.Flies && Board(id))
+                Drive(own, x, y, radius);
+            else Walk(x, y);
+        }
+
+        // ---- playing
+
+        private void SideJob(string job)
+        {
+            if (Riding is not null) Leave();
+            if (Jobs.Data.Jobs[job].Night) Night();
+            if (!Jobs.Describe(One, _view) || _view.Job != job)
+            {
+                if (Jobs.RunOf(One) is not null) Send(new StopJobCommand(One));
+                Send(new MoveCommand(One, Jobs.Data.Jobs[job].Start, 0));
+                Send(new StartJobCommand(One, job));
+                Step(3);
+                return;
+            }
+            var run = Jobs.RunOf(One)!;
+            var at = Me.Position;
+            void Go(WorldPos to) { if (to.DistanceTo(at) > 0.3) Send(new MoveCommand(One, to, 0)); }
+            if (_view.Goal == SideJobs.Texts.Wait) return;
+            switch (run)
+            {
+                case FieldRun f when !f.Hauling && job != "fruitplukken":
+                    var (from, to) = f.Row(_view.Done);
+                    var onRow = Math.Abs(at.Y - from.Y) < 0.1 && at.X >= Math.Min(from.X, to.X) - 0.1 && at.X <= Math.Max(from.X, to.X) + 0.1;
+                    Send(new MoveCommand(One, onRow ? new WorldPos(at.X + Math.Sign(to.X - from.X) * 5 * Simulation.TickSeconds, at.Y) : from, 0));
+                    break;
+                case FieldRun f when !f.Hauling:
+                    if (_view.Marker is { } tree) { Go(tree); if (tree.DistanceTo(at) < 1) Send(new SideJobAct(One)); }
+                    break;
+                case DeskRun d:
+                    Go(d.Target);
+                    if (d.Asking && _view.Options.Count > 0) Send(new SideJobAct(One, d.RightChoice));
+                    break;
+                case RhythmRun r:
+                    Go(Jobs.Data.Jobs[job].Start);
+                    if (Math.Abs(r.Meter - (r.From + r.To) / 2) < 0.02) Send(new SideJobAct(One));
+                    break;
+                case WeighRun w:
+                    Go(Jobs.Data.Jobs[job].Start);
+                    if (w.Grams != w.Target) Send(new SideJobAdjust(One, w.Target > w.Grams ? 1 : -1));
+                    else Send(new SideJobAct(One));
+                    break;
+                case FryerRun y:
+                    Go(Jobs.Data.Jobs[job].Start);
+                    for (var i = 0; i < 5; i++)
+                    {
+                        if (y.Tray[i] >= y.Order[i]) continue;
+                        var (frying, ready) = i == 4 ? (false, false) : y.Frying(i);
+                        if (frying && !ready) continue;
+                        Send(new SideJobAct(One, i + 1));
+                        break;
+                    }
+                    break;
+                case WatchRun w when job == "brugdienst":
+                    Go(Jobs.Data.Jobs[job].Start);
+                    if (!w.Open && _view.Value > 0 && _view.Target < 2 || w.Open && _view.Target > 8) Send(new SideJobAct(One));
+                    break;
+                case WatchRun w when job == "telefoonrave":
+                    var (low, high) = WatchRun.Band(100 - _view.TimeLeft!.Value);
+                    if (w.Volume != (low + high) / 2) Send(new SideJobAdjust(One, (low + high) / 2 - w.Volume));
+                    break;
+                case WatchRun w:
+                    if (w.Call is { } call) { Go(call); Send(new SideJobAct(One)); }
+                    break;
+                case PaperRun:
+                    if (_view.Marker is { } box) { Go(box); if (box.DistanceTo(at) < 0.5) Send(new SideJobAct(One)); }
+                    break;
+                default:
+                    if (_view.Marker is { } target) Go(target);
+                    break;
+            }
+        }
+
+        private bool _asked;
+
+        private void Night()
+        {
+            if (Clock.Hour >= StoryFacts.NightFrom || Clock.Hour < StoryFacts.NightUntil) return;
+            Send(new ProposeTimeSkipCommand(One, SkipKind.Wait, 23));
+            Step(3);
+        }
+
+        private void Train()
+        {
+            if (Trains.Rider(One) is not null) { if (!_asked) Send(new SkipRideCommand(One)); _asked = true; Send(new LeaveTrainCommand(One)); return; }
+            _asked = false;
+            Walk(-28, 943);
+            if (Trains.BoardableNear(Me.Position) is { } train) Send(new BoardTrainCommand(One, train, 1));
+        }
+
+        private void Signal(StoryRun run, StageDef stage)
+        {
+            var signal = stage.Signal!;
+            var task = World.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}");
+            var guided = Story.World.Describe(One, Sim.TickCount, Guide);
+
+            if (signal.StartsWith("sidejob:", StringComparison.Ordinal)) SideJob(signal["sidejob:".Length..]);
+            else if (signal == "garage:resprayed") Send(new ResprayCommand(One));
+            else if (signal.StartsWith("arrive:shop:", StringComparison.Ordinal))
+            {
+                var shop = World.Shops[signal["arrive:shop:".Length..]].MinBy(s => Me.Position.DistanceTo(new WorldPos(s.X, s.Y)))!;
+                Travel(shop.X, shop.Y, 10);
+            }
+            else if (signal == "landmark")
+            {
+                foreach (var (id, x, y) in World.Landmarks)
+                    if (!run.HasSeen(id) && stage.At!.Contains(new WorldPos(x, y))) { Walk(x, y); break; }
+            }
+            else if (signal == "telling:trein") Train();
+            else if (signal == "kermis:ride")
+            {
+                Walk(146.6, 62.6);
+                if (Activities.RunOf(One) is null) Send(new StartActivity(One, "hoogvlieger"));
+                else Send(new QuitActivity(One));
+            }
+            else if (signal == "stunt-points")
+            {
+                if (guided && Guide.Vehicle is { } own && Board(own))
+                {
+                    var v = Riding!;
+                    var far = Math.Sqrt((v.X - stage.At!.X) * (v.X - stage.At.X) + (v.Y - stage.At.Y) * (v.Y - stage.At.Y));
+                    if (far > stage.At.Radius * 0.6) Drive(v, stage.At.X, stage.At.Y, 1);
+                    else Send(new DriveCommand(One, Throttle: v.Speed < 12 ? 1 : 0, Steer: 1));
+                }
+            }
+            else if (task is { Type: TaskKind.Board })
+            {
+                if (guided && Guide.Vehicle is { } own) Board(own);
+            }
+            else if (task is { Type: TaskKind.Act })
+            {
+                if (Guide.Spots.Count == 0) return;
+                var spot = Guide.Spots[0];
+                var here = Me.Position.DistanceTo(new WorldPos(spot.X, spot.Y)) <= spot.Radius;
+                if (!here) Travel(spot.X, spot.Y, spot.Radius * 0.8, onFoot: task.Speeds.Length == 0);
+                else if (Guide.Meter is not { } meter || meter > Guide.ZoneFrom + 0.05 && meter < Guide.ZoneTo - 0.05) Send(new StoryAct(One));
+            }
+            else if (task is { Type: TaskKind.Touch, Aircraft: false }) Walk(Guide.Spots[0].X, Guide.Spots[0].Y);
+            else if (task is { Type: TaskKind.Touch or TaskKind.Land or TaskKind.Flight })
+            {
+                if (!guided || Guide.Vehicle is not { } own || !Board(own)) return;
+                var v = Riding!;
+                if (task.Type == TaskKind.Touch) Fly(v, (Guide.Spots[0].X, Guide.Spots[0].Y));
+                else if (task.Type == TaskKind.Land) Fly(v, (task.Spots[0].X, task.Spots[0].Y), land: true);
+                // a round trip: up, and straight down again
+                else Fly(v, v.OnGround || v.Z < 25 && v.VerticalSpeed > 0 ? (v.X + Math.Cos(v.Heading) * 100, v.Y + Math.Sin(v.Heading) * 100) : null);
+            }
+            else if (task is { Type: TaskKind.Follow })
+            {
+                if (Guide.Target is not { } target) return;
+                if (task.Race) target = new WorldPos(task.Path[^1].X, task.Path[^1].Y);
+                Travel(target.X, target.Y, Math.Max(4, task.Reach * 0.6));
+            }
+        }
+
+        private void Tick(StepDef step)
+        {
+            var run = Story.Story.MissionOf(One) ?? Story.Story.ActivityOf(One);
+            if (run is null)
+            {
+                if (step.Kind != StepKind.Mission) { Step(); return; }
+                if (step.Requires.Contains("night")) Night();
+                if (step.Requires.Contains("owns:bike") && Economy.Garage.Find(One, "omafiets") is null) Send(new BuyCommand(One, "fietsen", "omafiets"));
+                Walk(step.Start!.X, step.Start.Y);
+                Step();
+                Send(new StartMission(One, step.Id));
+                Step(2);
+                return;
+            }
+            var stage = run.Current;
+            switch (stage.Kind)
+            {
+                case StageKind.Scene:
+                    foreach (var scene in run.Playing) Send(new SceneFinished(One, scene));
+                    break;
+                case StageKind.Goto or StageKind.Hold:
+                    var area = stage.At!;
+                    if (!area.Contains(Me.Position)) Travel(area.X, area.Y, area.Radius);
+                    else if (Riding is { } v) Send(new DriveCommand(One, Brake: 1));
+                    if (stage.NoFact == "wanted" && area.Contains(Me.Position) && Police.Status(One).Stars > 0) Send(new ResprayCommand(One));
+                    break;
+                case StageKind.Route:
+                    Walk(stage.Points[run.Count].X, stage.Points[run.Count].Y);
+                    break;
+                case StageKind.Choice:
+                    Send(new ChooseOption(One, 0));
+                    break;
+                case StageKind.Signal:
+                    Signal(run, stage);
+                    break;
+            }
+            Step();
+        }
+
+        /// <summary>Plays one step until it is done; null, or where it got stuck.</summary>
+        public string? Play(StepDef step)
+        {
+            var failed = Failures.Count;
+            for (var i = 0; i < 30 * 1500; i++)
+            {
+                if (Story.Story.IsDone(One, step.Id))
+                {
+                    if (Jobs.RunOf(One) is not null) Send(new StopJobCommand(One));
+                    Step(2);
+                    return null;
+                }
+                if (Failures.Count > failed + 1) break;
+                Tick(step);
+            }
+            var run = Story.Story.MissionOf(One) ?? Story.Story.ActivityOf(One);
+            Story.World.Describe(One, Sim.TickCount, Guide);
+            var vehicle = Riding is { } v ? $"{v.Spec.Id} ({v.X:0},{v.Y:0}) speed {v.Speed:0} z {v.Z:0} health {v.Health:0}" : "on foot";
+            return $"{step.Id} stage {run?.Stage} {run?.Current.Kind} {run?.Current.Signal} count {run?.Count}: player ({Me.Position.X:0},{Me.Position.Y:0}), {vehicle}, " +
+                $"target {Guide.Target}, spots {Guide.Spots.Count}, money {Economy.Wallet.Balance(One)}; fails: {string.Join(", ", Failures.Skip(failed))}";
+        }
+    }
+
+    [Test]
+    public static void EverySignalStageHasAProvider() =>
+        Check.Equal("", string.Join("; ", StoryWorldData.Load(Data()).Validate(StoryContent.Load(Path.Combine(Data(), "story")))), "without provider");
+
+    [Test]
+    public static void TheWholeStoryCanBePlayedToTheEnd()
+    {
+        var game = new Game();
+        var content = game.Story.Content;
+        var story = game.Story.Story;
+        var played = 0;
+        while (true)
+        {
+            var main = story.CurrentStep(One);
+            var end = main is null ? content.Steps.Length : content.IndexOf(main.Id);
+            var side = content.Steps.Take(end).FirstOrDefault(s => s.Optional && !story.IsDone(One, s.Id));
+            var step = side ?? main;
+            if (step is null) break;
+            if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, side.Id));
+            if (game.Play(step) is { } stuck) throw new InvalidOperationException($"after {played} steps: {stuck}");
+            if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, null));
+            game.Step();
+            played++;
+        }
+        Check.Equal(content.Steps.Length, played, "steps played");
+        Check.Equal("", string.Join("; ", game.Failures), "failed missions on the way");
+    }
+}
