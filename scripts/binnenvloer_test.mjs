@@ -186,7 +186,7 @@ for (const [gname, gfn] of Object.entries(grounds)) {
   // wat de test niet los kan bouwen: in de bron
   ok(/applyCutMask\(m, 'vWetXZ'\);\n\s*applyInteriorCut\(m, \{ street: true \}\);[^\n]*\n\s*GRASS_MATS\.push\(m\)/.test(grassSrc), 'grass.js: grasvulling en randstrook (withUniforms) dragen de straatsnede, na natte grond en open snede');
   ok(/for \(const m of \[propMat, reedMat, pavingMat\]\) applyInteriorCut\(m, \{ street: true \}\);/.test(lees('countryside.js')), 'countryside.js: verharding, riet en de props op het land dragen de straatsnede');
-  ok(/for \(const m of \[quads, bales, shrubs, troughs\]\) applyInteriorCut\(m\.material, \{ street: true \}\);/.test(lees('parcelambience3d.js')), 'parcelambience3d.js: maaistroken, balen, struiken en waterbakken dragen de straatsnede');
+  ok(/for \(const m of \[quads, bales, shrubs, troughs, canopy\]\) applyInteriorCut\(m\.material, \{ street: true \}\);/.test(lees('parcelambience3d.js')), 'parcelambience3d.js: maaistroken, balen, struiken, waterbakken en staand gewas dragen de straatsnede');
   ok(/for \(const m of \[asphalt, paint\]\) applyInteriorCut\(m, \{ street: true \}\);/.test(lees('parkinglots3d.js')), 'parkinglots3d.js: asfalt en vakken van een parkeerplaats dragen de straatsnede');
   ok(/for \(const m of Object\.values\(mats\)\) \{ m\.userData\.shared = true; applyInteriorCut\(m, \{ street: true \}\); \}/.test(lees('soccerfield3d.js')), 'soccerfield3d.js: veld, doelen en net dragen de straatsnede');
   // gezien in M20 (Bourtange, F3s): de vlakke LOD-grond van een gestroomde tegel (groen tot bij de speler, op het maaiveld met een

@@ -23,6 +23,8 @@ export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkerge
 // Het uiterlijk van alle gewassen op het decor: die van de boerderij plus koolzaad en mais (alleen als beeld, niet in de markt; zomers: peulen en kolven, geen bloei).
 export const LOOK = { ...GEWASSEN, koolzaad: { naam: 'Koolzaad', jong: 0x6aa043, rijp: 0xb4a548, vorm: 'raap', soort: 'akker' }, mais: { naam: 'Mais', jong: 0x5fb04a, rijp: 0xa8b04a, vorm: 'mais', soort: 'akker' } };
 export const CYCLE_DAYS = [7, 8, 9, 10];
+const STAND_SHARE = 0.45;       // zoveel van de akkerkavels staat vol in het gewas, los van het werkrondje (eigenaar 26-12: 'velden vol')
+const STAND_CROPS = ['mais', 'graan'];   // hoog gewas voor die kavels (ook naast aardappelen of bieten: dat ligt laag en oogt kaal)
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export function hash32(str) {
@@ -226,11 +228,17 @@ function designWith(p, poly, INSET, MIN_PLOT) {
   const plots = kept.map((r, i) => {
     const Rp = rngOf(hash32(`amb|${p.id}|${i}`));
     const roll = Rp();
-    const role = kind === 'w' ? (roll < 0.4 ? 'hay' : roll < 0.78 ? 'graze' : 'rough')
+    const role = kind === 'w' ? (roll < 0.28 ? 'hay' : roll < 0.86 ? 'graze' : 'rough')
       : kind === 'b' ? (roll < 0.6 ? 'hay' : 'rough')
       : (roll < 0.78 ? 'crop' : roll < 0.9 ? 'hay' : 'fallow');
     const [cx, cy] = toWorld(a, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2);
     return { key: `${p.id}#${i}`, i, k: r.k, u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1, role, cx, cy, len: r.u1 - r.u0, wid: r.v1 - r.v0, cycle: CYCLE_DAYS[Math.floor(Rp() * CYCLE_DAYS.length)], off: Math.floor(Rp() * 40), crop0: Math.floor(Rp() * CROPS.length), tint: Rp(), crops };
+  }).map((q, i, alle) => {
+    // het eerste akkerkavel houdt het werkrondje van de boer; van de andere staat een deel gewoon vol
+    if (q.role !== 'crop' || alle.findIndex((o) => o.role === 'crop') === i) return q;
+    const h = hash32('stand|' + q.key);
+    if ((h % 100) / 100 >= STAND_SHARE) return q;
+    return { ...q, role: 'stand', stand: STAND_CROPS[(h >>> 8) % STAND_CROPS.length] };
   });
   // een weide met vee heeft altijd minstens een graasplek (een perceel van weiland zonder dieren is precies wat we willen vullen)
   if (kind === 'w' && !plots.some((q) => q.role === 'graze')) plots[Math.floor(R() * plots.length)].role = 'graze';
@@ -238,7 +246,7 @@ function designWith(p, poly, INSET, MIN_PLOT) {
   const herds = [];
   const streek = streekIdOf(p.x, p.y);
   for (const q of plots) {
-    if (q.role !== 'graze' || herds.length >= 2) continue;
+    if (q.role !== 'graze' || herds.length >= 3) continue;
     const Rh = rngOf(hash32(`herd|${q.key}`)), r = Rh();
     if (Rh() >= (FAUNA[streek] || FAUNA.default).herdChance) continue;   // de Veenkoloniën: weinig vee, dus niet elke graasplek heeft een kudde
     let herd = pickHerdKind(herdWeights(streek, { ha: p.ha, len: q.len, wid: q.wid }), r);
@@ -285,6 +293,7 @@ export function plotState(q, tH) {
   const cycleNo = Math.floor(td / N), d = td - cycleNo * N, k = Math.floor(d), hr = (d - k) * 24;
   const wf = clamp((hr - WORK_FROM) / (WORK_TO - WORK_FROM), 0, 1);
   const base = { work: null, f: 0, cycleNo, day: k };
+  if (q.stand) { const vol = { ground: groundUnder(q.stand, 1), plant: plantLook(q.stand, 1), bales: false }; return { ...base, todo: vol, done: vol }; }
   if (q.role === 'crop') {
     const crop = cropAt(q, cycleNo), prev = cropAt(q, cycleNo - 1);
     const stub = { ground: mix(STUBBLE, LOOK[prev].rijp, 0.12), plant: null, bales: false };
