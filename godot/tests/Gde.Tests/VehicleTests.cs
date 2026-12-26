@@ -1,0 +1,370 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Vehicles;
+
+namespace Gde.Tests;
+
+public static class VehicleTests
+{
+    private sealed class TestWorld : IVehicleWorld
+    {
+        public readonly List<Obstacle> Walls = [];
+        public double WaterFromX = double.PositiveInfinity, Price;
+        public bool AllWater, AllRunway;
+
+        public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
+        {
+            var n = 0;
+            for (var i = 0; i < Walls.Count && n < found.Length; i++) found[n++] = Walls[i];
+            return n;
+        }
+
+        public Surface SurfaceAt(double x, double y) =>
+            AllRunway ? Surface.Runway : AllWater || x > WaterFromX ? Surface.OpenWater : Surface.Road;
+
+        public double FuelPrice(double x, double y) => Price;
+    }
+
+    private sealed class Wallet : IWallet
+    {
+        public long Money = 1000;
+        public long Balance(PlayerId player) => Money;
+        public void Earn(PlayerId player, long amount, TextKey reason, SimContext context) => Money += amount;
+        public bool TrySpend(PlayerId player, long amount, TextKey reason, SimContext context)
+        {
+            if (amount > Money) return false;
+            Money -= amount;
+            return true;
+        }
+    }
+
+    private static readonly PlayerId One = new(1), Two = new(2);
+
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(dir.FullName, "Directory.Build.props"))) dir = dir.Parent!;
+        return dir.FullName;
+    }
+
+    private static VehicleCatalog Catalog() => VehicleCatalog.Parse(File.ReadAllText(Path.Combine(Root(), "data-src/vehicles/vehicles.json")));
+
+    private static (Simulation Sim, VehicleSystem Vehicles) New(TestWorld? world = null, IWallet? wallet = null)
+    {
+        var sim = new Simulation(seed: 7);
+        var vehicles = new VehicleSystem(Catalog(), world ?? new TestWorld(), wallet);
+        sim.Add(vehicles);
+        sim.Join(One, "een");
+        return (sim, vehicles);
+    }
+
+    private static Vehicle Drive(Simulation sim, VehicleSystem vehicles, string id, double x = 0)
+    {
+        var v = vehicles.Spawn(id, x, 0);
+        sim.Find(One)!.Position = new WorldPos(x, 0);
+        sim.Enqueue(new EnterVehicle(One, v.Id));
+        sim.Step();
+        Check.Equal((PlayerId?)One, v.Driver, id);
+        return v;
+    }
+
+    private static void Run(Simulation sim, double seconds)
+    {
+        for (var i = 0; i < seconds / Simulation.TickSeconds; i++) sim.Step();
+    }
+
+    [Test]
+    public static void EveryFamilyHasAModelAndEveryModelADutchName()
+    {
+        var catalog = Catalog();
+        foreach (var family in Enum.GetValues<VehicleFamily>())
+            Check.That(catalog.All.Any(s => s.Family == family), $"no {family}");
+        var text = JsonNode.Parse(File.ReadAllText(Path.Combine(Root(), "text/vehicles.nl.json")))!.AsObject();
+        foreach (var spec in catalog.All) Check.That(text.ContainsKey(spec.Name.Id), "no name for " + spec.Id);
+    }
+
+    [Test]
+    public static void EveryModelReachesItsTopSpeed()
+    {
+        foreach (var spec in Catalog().All.Where(s => s.Family is not (VehicleFamily.Trailer or VehicleFamily.Helicopter)))
+        {
+            var (sim, vehicles) = New(new TestWorld { AllWater = spec.Family == VehicleFamily.Boat, AllRunway = spec.Family == VehicleFamily.Plane });
+            var v = Drive(sim, vehicles, spec.Id);
+            sim.Enqueue(new DriveCommand(One, Throttle: 1, Assist: false));
+            var fastest = 0.0;
+            for (var i = 0; i < 3600; i++)
+            {
+                v.Fuel = spec.TankLitres;
+                sim.Step();
+                fastest = Math.Max(fastest, v.Speed);
+            }
+            var top = spec.Family == VehicleFamily.Plane ? 58 : spec.TopSpeed * 0.93;
+            Check.That(fastest >= top && fastest <= spec.TopSpeed + 1e-6, $"{spec.Id}: {fastest:0.0} of {spec.TopSpeed}");
+        }
+    }
+
+    [Test]
+    public static void CarBrakesFromHundredInTheExpectedDistance()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "statig");
+        v.Speed = 27.8;
+        var start = v.X;
+        sim.Enqueue(new DriveCommand(One, Throttle: -1));
+        for (var i = 0; i < 600 && v.Speed > 0; i++) sim.Step();
+        var distance = v.X - start;
+        var ideal = 27.8 * 27.8 / (2 * v.Spec.Brake);
+        Check.That(distance > ideal && distance < ideal * 1.3, $"{distance:0.0} m, ideal {ideal:0.0}");
+    }
+
+    [Test]
+    public static void TurningCircleFollowsTheRegisterAndWidensWithSpeed()
+    {
+        static double Diameter(string id, double speed)
+        {
+            var (sim, vehicles) = New();
+            var v = Drive(sim, vehicles, id);
+            v.Speed = speed;
+            v.Steer = 1;
+            sim.Enqueue(new DriveCommand(One, Steer: 1));
+            double min = 0, max = 0;
+            for (var i = 0; i < 900; i++)
+            {
+                v.Speed = speed;
+                sim.Step();
+                (min, max) = (Math.Min(min, v.Y), Math.Max(max, v.Y));
+            }
+            return max - min;
+        }
+        var radius = Catalog()["statig"].TurnRadius;
+        var slow = Diameter("statig", 4);
+        Check.That(Math.Abs(slow - 2 * radius) < 0.4, $"slow {slow:0.0}, expected {2 * radius:0.0}");
+        Check.That(Diameter("statig", 30) > slow * 3, "no wider at speed");
+        Check.That(Diameter("stadsbus", 4) > slow, "a bus turns wider than a car");
+    }
+
+    [Test]
+    public static void TwoPlayersShareOneVehicle()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "mug");
+        sim.Join(Two, "twee").Position = new WorldPos(0, 2);
+        sim.Enqueue(new EnterVehicle(Two, v.Id));
+        sim.Step();
+        Check.Equal(1, v.SeatOf(Two));
+        sim.Enqueue(new DriveCommand(Two, Throttle: -1));
+        sim.Enqueue(new DriveCommand(One, Throttle: 1));
+        Run(sim, 2);
+        Check.That(v.X > 5, "driver did not move the car");
+        Check.Equal(v.SeatPosition(1), sim.Find(Two)!.Position);
+
+        // the driver drops out: the passenger takes over, a late joiner fills the free seat
+        sim.Leave(One);
+        sim.Step();
+        sim.Step();
+        Check.Equal((PlayerId?)null, v.Driver);
+        sim.Enqueue(new SwitchSeat(Two, 0));
+        sim.Enqueue(new DriveCommand(Two, Brake: 1));
+        Run(sim, 4);
+        Check.Equal((PlayerId?)Two, v.Driver);
+        Check.Equal(0.0, v.Speed);
+        sim.Enqueue(new ExitVehicle(Two));
+        sim.Step();
+        Check.That(v.SeatOf(Two) < 0 && sim.Find(Two)!.Position.DistanceTo(v.Position) > v.Spec.Radius, "not outside");
+    }
+
+    [Test]
+    public static void NoEnteringFromAfarAndNoLeavingAtSpeed()
+    {
+        var (sim, vehicles) = New();
+        var far = vehicles.Spawn("mug", 100, 0);
+        sim.Enqueue(new EnterVehicle(One, far.Id));
+        sim.Step();
+        Check.Equal((PlayerId?)null, far.Driver);
+        var v = Drive(sim, vehicles, "mug");
+        v.Speed = 20;
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        Check.Equal((PlayerId?)One, v.Driver);
+    }
+
+    [Test]
+    public static void TakingSomebodyElsesCarIsTheft()
+    {
+        var (sim, vehicles) = New();
+        var v = vehicles.Spawn("mug", 0, 0, foreign: true);
+        sim.Enqueue(new EnterVehicle(One, v.Id));
+        sim.Step();
+        Check.That(sim.LastEvents.OfType<CrimeCommitted>().Any(c => c.Player == One && c.Kind == CrimeKind.Theft), "no theft");
+    }
+
+    [Test]
+    public static void AWallStopsAFastCarAndRepeatedCrashesBlowItUp()
+    {
+        var world = new TestWorld();
+        world.Walls.Add(new Obstacle(50, -20, 50, 20));
+        var (sim, vehicles) = New(world);
+        var v = Drive(sim, vehicles, "raket");
+        v.Speed = 60;
+        for (var i = 0; i < 60; i++)
+        {
+            sim.Step();
+            Check.That(v.X < 50, "went through the wall");
+        }
+        Check.That(v.Health < 100, "no damage");
+        for (var i = 0; i < 40 && !v.Disabled; i++)
+        {
+            (v.X, v.Heading, v.Speed, v.Spin) = (45, 0, 30, 0);
+            Run(sim, 0.5);
+        }
+        Check.That(v.Disabled, "still healthy");
+        Run(sim, 12);
+        Check.That(v.Wrecked, "did not explode");
+    }
+
+    [Test]
+    public static void VehiclesPushEachOther()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "statig");
+        var parked = vehicles.Spawn("mug", 15, 0);
+        v.Speed = 15;
+        Run(sim, 2);
+        Check.That(parked.X > 16, "parked car did not move");
+        Check.That(v.X < parked.X - 3, "drove through");
+        Check.That(parked.Health < 100, "no damage");
+    }
+
+    [Test]
+    public static void BoatStaysOnTheWaterAndACarGoingFastSinks()
+    {
+        var world = new TestWorld { WaterFromX = 20 };
+        var (sim, vehicles) = New(world);
+        var v = Drive(sim, vehicles, "statig");
+        v.Speed = 5;
+        sim.Enqueue(new DriveCommand(One, Throttle: 0.2));
+        Run(sim, 8);
+        Check.That(!v.Wrecked && v.X < 20, "a slow car stays on the quay");
+        v.X = 0;
+        v.Speed = 30;
+        Run(sim, 2);
+        Check.That(v.Wrecked, "did not sink");
+
+        var boat = vehicles.Spawn("sloep", 30, 0, Math.PI);
+        sim.Join(Two, "twee").Position = new WorldPos(30, 0);
+        sim.Enqueue(new EnterVehicle(Two, boat.Id));
+        sim.Enqueue(new DriveCommand(Two, Throttle: 1));
+        Run(sim, 10);
+        Check.That(boat.X > 20, "boat went ashore");
+    }
+
+    [Test]
+    public static void DieselRunsOutAndIsBoughtBack()
+    {
+        var world = new TestWorld { Price = 2 };
+        var wallet = new Wallet();
+        var (sim, vehicles) = New(world, wallet);
+        var v = Drive(sim, vehicles, "trekker-klein");
+        v.Fuel = 0.2;
+        sim.Enqueue(new DriveCommand(One, Throttle: 1));
+        Run(sim, 10);
+        Check.Equal(0.0, v.Fuel);
+        Run(sim, 10);
+        Check.Equal(0.0, v.Speed);
+        sim.Enqueue(new Refuel(One, 10));
+        sim.Step();
+        Check.That(v.Fuel > 9, "not filled");
+        Check.Equal(980L, wallet.Money);
+    }
+
+    [Test]
+    public static void TrailerFollowsAroundACorner()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "bakwagen");
+        var trailer = vehicles.Spawn("zeiloplegger", -1.6 - (13.6 / 2 - 0.8), 0);
+        sim.Enqueue(new ToggleTrailer(One));
+        sim.Step();
+        Check.Equal((EntityId?)trailer.Id, v.Towing);
+        sim.Enqueue(new DriveCommand(One, Throttle: 0.5, Steer: 0.6));
+        Run(sim, 6);
+        Check.That(Math.Abs(trailer.Heading - v.Heading) > 0.1, "trailer is rigid");
+        Check.That(trailer.Position.DistanceTo(v.Position) < 9, "trailer got lost");
+        sim.Enqueue(new DriveCommand(One, Brake: 1));
+        Run(sim, 5);
+        sim.Enqueue(new ToggleTrailer(One));
+        sim.Step();
+        Check.Equal((EntityId?)null, v.Towing);
+    }
+
+    [Test]
+    public static void HelicopterClimbsFliesAndLands()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "wiekenwubbo");
+        sim.Enqueue(new DriveCommand(One, Pitch: 1));
+        Run(sim, 8);
+        Check.That(v.Z > 30, $"height {v.Z:0}");
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        Check.Equal((PlayerId?)One, v.Driver);
+        sim.Enqueue(new DriveCommand(One, Throttle: 1));
+        Run(sim, 8);
+        Check.That(v.Speed > 28, $"speed {v.Speed:0}");
+        sim.Enqueue(new DriveCommand(One, Pitch: -1));
+        Run(sim, 40);
+        Check.That(v.OnGround && !v.Wrecked && v.Health == 100, "no soft landing");
+    }
+
+    [Test]
+    public static void PlaneTakesOffAndRelaxedModeNeverCrashes()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "kist");
+        sim.Enqueue(new DriveCommand(One, Throttle: 1));
+        Run(sim, 15);
+        Check.That(!v.OnGround && v.Z > 10, "did not take off");
+        sim.Enqueue(new DriveCommand(One, Pitch: -1));
+        Run(sim, 60);
+        Check.That(!v.Wrecked && !v.Disabled, "crashed with assist");
+        sim.Enqueue(new DriveCommand(One, Pitch: -1, Assist: false));
+        Run(sim, 30);
+        Check.That(v.Disabled || v.Wrecked, "no crash without assist");
+    }
+
+    [Test]
+    public static void SaveAndLoadContinueIdentically()
+    {
+        var (a, vehiclesA) = New();
+        var v = Drive(a, vehiclesA, "raket");
+        a.Enqueue(new DriveCommand(One, Throttle: 1, Steer: 0.4));
+        Run(a, 3);
+        var (b, vehiclesB) = New();
+        b.Load((JsonObject)JsonNode.Parse(a.Save().ToJsonString())!);
+        var w = vehiclesB.Find(v.Id)!;
+        Check.Equal(v.Position, w.Position);
+        Check.Equal(v.Speed, w.Speed);
+        Check.Equal((PlayerId?)One, w.Driver);
+        b.Join(One, "een");
+        foreach (var sim in new[] { a, b })
+        {
+            sim.Enqueue(new DriveCommand(One, Throttle: 1, Steer: -0.4));
+            Run(sim, 2);
+        }
+        Check.Equal(v.Position, w.Position);
+        Check.Equal(v.Heading, w.Heading);
+    }
+
+    [Test]
+    public static void DrivingDoesNotAllocate()
+    {
+        var world = new TestWorld { AllRunway = true };
+        world.Walls.Add(Obstacle.Circle(1000, 1000, 1));
+        var (sim, vehicles) = New(world);
+        Drive(sim, vehicles, "bakwagen");
+        vehicles.Spawn("mug", 50, 10);
+        sim.Enqueue(new DriveCommand(One, Throttle: 1, Steer: 0.3));
+        Run(sim, 2);
+        Check.Equal(0L, Check.Allocated(() => sim.Step()));
+    }
+}

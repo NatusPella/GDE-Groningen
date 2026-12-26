@@ -1,0 +1,165 @@
+namespace Gde.Vehicles;
+
+/// <summary>Fixed wing (game/js/arcadeplane.js) and helicopter (game/js/heliflight.js).</summary>
+internal static class Flight
+{
+    private const double Stall = 22, Cruise = 48, ClimbMax = 0.55, RollMax = 0.8, RudderRate = 0.225, Liftoff = 30, Rotate = 26,
+        LandSink = 4, CrashSink = 9, Ceiling = 600, FlapStep = 2, FlapDrag = 0.18, FlapMax = 58, GearDrag = 0.12, Drag = 0.0035,
+        Energy = 0.5, GroundEffectHeight = 5.3, GroundSink = 0.55;
+
+    public enum Outcome { None, SoftLanding, HardLanding, Crash }
+
+    /// <summary>The relaxed mode (Assist) never crashes: it bounces back up off anything that is not a runway.</summary>
+    public static Outcome Plane(Vehicle v, double dt, IVehicleWorld world)
+    {
+        var spec = v.Spec;
+        var input = v.Input;
+        var assist = input.Assist;
+        var dead = v.Disabled || v.Wrecked;
+        v.Lever = dead ? 0 : Math.Clamp(v.Lever + input.Throttle * 0.45 * dt, 0, 1);
+        var throttle = v.Lever;
+        var gear = assist || v.OnGround || input.GearDown;
+        var flaps = assist || v.Speed > FlapMax ? 0 : Math.Clamp(input.Flaps, 0, 3);
+        var stall = Stall - FlapStep * flaps;
+        if (assist && !v.OnGround && !dead)
+            throttle = Math.Max(throttle, Math.Clamp((stall * 1.35 - v.Speed) / (stall * 0.25), 0, 1) * 0.85);
+        var dragK = 1 + FlapDrag * flaps + (!v.OnGround && gear ? GearDrag : 0);
+        var trade = v.OnGround || assist ? 0 : -9.81 * Energy * Math.Sin(v.Pitch);
+        v.Speed = Math.Clamp(v.Speed + (throttle * spec.Accel + trade - Drag * dragK * v.Speed * v.Speed
+            - (v.OnGround ? 2 + (input.Brake > 0 ? spec.Brake : 0) : 0)) * dt, 0, spec.TopSpeed);
+
+        if (v.OnGround)
+        {
+            v.Roll = v.Pitch = v.VerticalSpeed = 0;
+            v.Heading = Physics.Wrap(v.Heading + Math.Clamp(input.Yaw + input.Steer, -1, 1) * 0.5 * Math.Min(1, v.Speed / 8) * dt);
+            var pulled = input.Pitch > 0.1 && v.Speed >= Liftoff - FlapStep * flaps;
+            var byItself = assist && throttle > 0.4 && v.Speed >= Liftoff - FlapStep * flaps + 6;
+            if ((v.Speed >= Rotate - FlapStep * flaps && pulled) || byItself)
+            {
+                v.OnGround = false;
+                v.VerticalSpeed = 3;
+                v.Z += 0.3;
+                v.ClimbOut = assist;
+            }
+        }
+        else
+        {
+            var rollMax = assist ? 0.6 : RollMax;
+            var pitchMax = assist ? (input.Pitch >= 0 || v.ClimbOut ? 0.34 : 0.26) : ClimbMax;
+            var above = v.Z - world.GroundHeight(v.X, v.Y);
+            if (v.ClimbOut && (!assist || above > 30 || input.Pitch < -0.1)) v.ClimbOut = false;
+            var pull = v.ClimbOut ? Math.Max(input.Pitch, 0.35) : input.Pitch;
+            v.Roll += (input.Steer * rollMax - v.Roll) * Math.Min(1, (assist ? 1.8 : 3) * dt);
+            v.Pitch += (pull * pitchMax - v.Pitch) * Math.Min(1, (assist ? 1.5 : 2) * dt);
+            var turn = Math.Sin(v.Roll) * spec.TurnRate * (assist ? 1.35 * Math.Max(0.6, v.Speed / Cruise) : v.Speed / Cruise);
+            v.Heading = Physics.Wrap(v.Heading + (turn + input.Yaw * RudderRate) * dt);
+            var stalled = !assist && v.Speed < stall;
+            var target = Math.Sin(v.Pitch) * v.Speed * 0.6 - (stalled ? 9.8 * (1 - v.Speed / stall) * 1.4 + 2.5 : 0) - (dead ? 6 : 0);
+            if (!assist && !stalled && target < 0 && above < GroundEffectHeight)
+                target *= GroundSink + (1 - GroundSink) * Math.Max(0, above) / GroundEffectHeight;
+            // landing help: over a runway the sink eases off near the ground
+            if (assist && !dead && above < 14 && world.SurfaceAt(v.X, v.Y) == Surface.Runway)
+            {
+                var sink = -(1.2 + Math.Max(0, above) * 0.4);
+                if (v.Lever <= 0.35) target = Math.Min(target, sink * 0.8);
+                target = Math.Max(target, sink);
+            }
+            v.VerticalSpeed += (target - v.VerticalSpeed) * Math.Min(1, 1.6 * dt);
+            if (stalled) v.Pitch = Math.Min(v.Pitch, -0.15);
+            v.Z += v.VerticalSpeed * dt;
+            if (v.Z > Ceiling) { v.Z = Ceiling; v.VerticalSpeed = Math.Min(v.VerticalSpeed, 0); }
+        }
+        var ground = Math.Cos(v.Pitch) * v.Speed * dt;
+        v.X += Math.Cos(v.Heading) * ground;
+        v.Y += Math.Sin(v.Heading) * ground;
+        var g = world.GroundHeight(v.X, v.Y);
+        if (v.OnGround) { v.Z = g; return Outcome.None; }
+        if (v.Z > g) return Outcome.None;
+
+        var sinking = -v.VerticalSpeed;
+        var runway = world.SurfaceAt(v.X, v.Y) == Surface.Runway;
+        bool landed, soft;
+        if (assist && !dead)
+        {
+            if (!runway)
+            {
+                v.Z = g + 6;
+                v.VerticalSpeed = 5;
+                v.Pitch = Math.Max(v.Pitch, 0.1);
+                v.Roll *= 0.3;
+                v.Speed = Math.Max(v.Speed, stall * 1.35);
+                return Outcome.None;
+            }
+            landed = true;
+            soft = sinking < LandSink && v.Speed <= stall * 2 * 1.15 && v.Pitch > -0.3;
+        }
+        else
+        {
+            landed = runway && gear && sinking < CrashSink && Math.Abs(v.Roll) < 0.25 && Math.Abs(v.Pitch) < 0.3
+                && v.Speed >= stall * 0.8 && sinking < LandSink * 2.2;
+            soft = sinking < LandSink && v.Speed <= stall * 2 && v.Pitch > -0.22;
+        }
+        v.Z = g;
+        v.OnGround = true;
+        v.VerticalSpeed = v.Pitch = v.Roll = 0;
+        if (landed) return soft ? Outcome.SoftLanding : Outcome.HardLanding;
+        v.Speed = 0;
+        return Outcome.Crash;
+    }
+
+    private const double Boost = 40, Back = 9, Side = 11, Climb = 8, Sink = 7, Accel = 7, BoostAccel = 9.5, Coast = 3.5,
+        VerticalAccel = 12, YawAcc = 6, SoftHeight = 100, MaxHeight = 125, CrashVz = 11, LandVz = 4.5;
+
+    /// <summary>Returns the downward speed of a touchdown, or 0. Horizontal velocity lives in DriftX/DriftY.</summary>
+    public static double Helicopter(Vehicle v, double dt, IVehicleWorld world, bool manned)
+    {
+        var input = v.Input;
+        var dead = v.Disabled || v.Wrecked;
+        v.Rotor = Math.Clamp(v.Rotor + (dead || !manned ? -dt / 8 : dt / 2.4), 0, 1);
+        var ready = v.Rotor >= 0.85;
+        double up = dead ? 0 : input.Pitch, yaw = dead ? input.Steer * 0.5 : input.Steer, forward = dead ? 0 : input.Throttle, side = dead ? 0 : input.Yaw;
+
+        v.Spin += (yaw * v.Spec.TurnRate * (v.OnGround && !ready ? 0 : 1) - v.Spin) * Math.Min(1, dt * YawAcc);
+        v.Heading = Physics.Wrap(v.Heading + v.Spin * dt);
+        double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading);
+        var ahead = forward > 0 ? forward * (input.Sprint ? Boost : v.Spec.TopSpeed) : forward * Back;
+        double tx = c * ahead - s * side * Side, ty = s * ahead + c * side * Side;
+        var rate = forward != 0 || side != 0 ? (input.Sprint ? BoostAccel : Accel) : Coast;
+        if (v.OnGround) { tx = ty = 0; rate = 10; }
+        if (dead && !v.OnGround) { tx = v.DriftX; ty = v.DriftY; }
+        double dx = tx - v.DriftX, dy = ty - v.DriftY;
+        var length = Math.Sqrt(dx * dx + dy * dy);
+        var step = rate * dt;
+        if (length > step) { dx *= step / length; dy *= step / length; }
+        v.DriftX += dx;
+        v.DriftY += dy;
+
+        var ground = world.GroundHeight(v.X, v.Y);
+        var above = Math.Max(0, v.Z - ground);
+        var targetUp = up > 0 ? Climb * up : up < 0 ? Sink * up : 0;
+        if (dead) targetUp = -6;
+        else if (!ready) targetUp = Math.Min(targetUp, manned ? 0 : -Sink);
+        // landing assist: the sink rate eases off close to the ground
+        if (targetUp < 0 && !dead) targetUp = Math.Max(targetUp, -(1.6 + above * 0.55));
+        if (v.Z > SoftHeight && targetUp > 0) targetUp *= Math.Clamp((MaxHeight - v.Z) / (MaxHeight - SoftHeight), 0, 1);
+        v.VerticalSpeed += Math.Clamp(targetUp - v.VerticalSpeed, -VerticalAccel * dt, VerticalAccel * dt);
+        if (v.OnGround && ready && up > 0 && !dead) v.OnGround = false;
+
+        v.X += v.DriftX * dt;
+        v.Y += v.DriftY * dt;
+        v.Speed = v.DriftX * c + v.DriftY * s;
+        v.Pitch = -Math.Clamp(v.Speed / 40, -0.3, 0.3);
+        if (v.OnGround) { v.Z = world.GroundHeight(v.X, v.Y); v.VerticalSpeed = 0; return 0; }
+        v.Z += v.VerticalSpeed * dt;
+        ground = world.GroundHeight(v.X, v.Y);
+        if (v.Z > ground) return 0;
+        var impact = Math.Max(0, -v.VerticalSpeed);
+        v.Z = ground;
+        v.VerticalSpeed = 0;
+        v.OnGround = true;
+        v.DriftX = v.DriftY = v.Speed = 0;
+        return impact;
+    }
+
+    public static double LandingDamage(double sink) => sink >= CrashVz ? 1000 : sink > LandVz ? (sink - LandVz) * 8 : 0;
+}

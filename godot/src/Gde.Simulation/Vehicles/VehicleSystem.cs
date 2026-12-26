@@ -1,0 +1,273 @@
+using Gde.Core;
+
+namespace Gde.Vehicles;
+
+/// <summary>
+/// All vehicles of the session. Every player is equal: whoever sits in seat 0 drives, any seat can be
+/// taken over when free. The system runs where the authoritative simulation runs.
+/// </summary>
+public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld world, IWallet? wallet = null) : ISystem
+{
+    private const double Reach = 2.5, EnterSpeed = 3, ExitSpeed = 8, BlastReach = 9, CrashScale = 0.32, PlayerCrash = 2;
+    private const double GameHourSeconds = 60;
+
+    private readonly List<Vehicle> _vehicles = [];
+    private long _nextId = 1;
+
+    public string Key => "vehicles";
+    public VehicleCatalog Catalog => catalog;
+    public IReadOnlyList<Vehicle> Vehicles => _vehicles;
+
+    public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false)
+    {
+        var v = new Vehicle(new EntityId(_nextId++), catalog[specId]) { X = x, Y = y, Heading = heading, Foreign = foreign };
+        v.Z = world.GroundHeight(x, y);
+        _vehicles.Add(v);
+        return v;
+    }
+
+    public Vehicle? Find(EntityId id)
+    {
+        for (var i = 0; i < _vehicles.Count; i++)
+            if (_vehicles[i].Id == id) return _vehicles[i];
+        return null;
+    }
+
+    public Vehicle? VehicleOf(PlayerId player)
+    {
+        for (var i = 0; i < _vehicles.Count; i++)
+            if (_vehicles[i].SeatOf(player) >= 0) return _vehicles[i];
+        return null;
+    }
+
+    public void Remove(EntityId id)
+    {
+        if (Find(id) is not { } v) return;
+        if (v.Towing is { } towed && Find(towed) is { } trailer) trailer.TowedBy = null;
+        if (v.TowedBy is { } towing && Find(towing) is { } tractor) tractor.Towing = null;
+        _vehicles.Remove(v);
+    }
+
+    /// <summary>For garages and missions: paying is the caller's business.</summary>
+    public void Repair(EntityId id)
+    {
+        if (Find(id) is not { } v) return;
+        v.Health = 100;
+        v.Disabled = v.Wrecked = v.FlatTyre = v.Fallen = false;
+        v.BurnLeft = 0;
+    }
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case EnterVehicle enter: Enter(enter, context); break;
+            case ExitVehicle exit: Exit(exit.Player, context); break;
+            case SwitchSeat change: Switch(change, context); break;
+            case DriveCommand drive: Steer(drive); break;
+            case ToggleTrailer toggle: Trailer(toggle.Player, context); break;
+            case Refuel refuel: Fill(refuel, context); break;
+        }
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is not PlayerLeft left || context.Find(left.Player) is { Connected: true }) return;
+        if (VehicleOf(left.Player) is not { } v) return;
+        var seat = v.SeatOf(left.Player);
+        v.Occupants[seat] = null;
+        if (seat == 0) v.Input = default;
+        context.Publish(new VehicleExited(left.Player, v.Id));
+    }
+
+    private static void Refuse(PlayerId player, string reason, SimContext context) =>
+        context.Publish(new VehicleRefused(player, new TextKey("vehicle.msg." + reason)));
+
+    private static double Gap(Vehicle v, WorldPos p)
+    {
+        double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), dx = p.X - v.X, dy = p.Y - v.Y;
+        double along = Math.Max(0, Math.Abs(dx * c + dy * s) - v.Spec.Length / 2), side = Math.Max(0, Math.Abs(-dx * s + dy * c) - v.Spec.Radius);
+        return Math.Sqrt(along * along + side * side);
+    }
+
+    /// <summary>A seat of somebody who is not connected (after loading) counts as free.</summary>
+    private static bool Free(Vehicle v, int seat, SimContext context) =>
+        v.Occupants[seat] is not { } p || context.Find(p) is not { Connected: true };
+
+    private void Enter(EnterVehicle command, SimContext context)
+    {
+        if (context.Find(command.Player) is not { } player || VehicleOf(player.Id) is not null) return;
+        if (Find(command.Vehicle) is not { } v || v.Spec.Seats == 0) return;
+        if (v.Wrecked || v.Disabled) { Refuse(player.Id, "broken", context); return; }
+        if (Gap(v, player.Position) > Reach || Math.Abs(v.Z - player.Position.Height) > 3) { Refuse(player.Id, "too_far", context); return; }
+        if (Math.Abs(v.Speed) > EnterSpeed) { Refuse(player.Id, "moving", context); return; }
+        var seat = command.Seat;
+        if (seat < 0)
+        {
+            for (var i = 0; i < v.Spec.Seats && seat < 0; i++)
+                if (Free(v, i, context)) seat = i;
+            if (seat < 0) { Refuse(player.Id, "full", context); return; }
+        }
+        else if (seat >= v.Spec.Seats || !Free(v, seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
+        Sit(v, seat, player, context);
+    }
+
+    private static void Sit(Vehicle v, int seat, Player player, SimContext context)
+    {
+        v.Occupants[seat] = player.Id;
+        if (seat == 0)
+        {
+            v.Input = new DriveInput { Assist = true, GearDown = true };
+            v.Fallen = false;
+            if (v.Foreign)
+            {
+                v.Foreign = false;
+                context.Publish(new CrimeCommitted(player.Id, CrimeKind.Theft, v.Position));
+            }
+        }
+        player.Position = v.SeatPosition(seat);
+        context.Publish(new VehicleEntered(player.Id, v.Id, seat));
+    }
+
+    private void Switch(SwitchSeat command, SimContext context)
+    {
+        if (context.Find(command.Player) is not { } player || VehicleOf(player.Id) is not { } v) return;
+        var from = v.SeatOf(player.Id);
+        if (command.Seat < 0 || command.Seat >= v.Spec.Seats || command.Seat == from) return;
+        if (!Free(v, command.Seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
+        v.Occupants[from] = null;
+        if (from == 0) v.Input = default;
+        Sit(v, command.Seat, player, context);
+    }
+
+    private void Exit(PlayerId id, SimContext context)
+    {
+        if (context.Find(id) is not { } player || VehicleOf(id) is not { } v) return;
+        if (v.Spec.Flies && !v.OnGround && !v.Wrecked) { Refuse(id, "airborne", context); return; }
+        if (Math.Abs(v.Speed) > ExitSpeed) { Refuse(id, "moving", context); return; }
+        var seat = v.SeatOf(id);
+        double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), side = v.Spec.Radius + 0.7, back = v.Spec.Length / 2 + 0.7;
+        var near = seat % 2 == 0 ? -1 : 1;
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            double lateral = attempt == 2 ? 0 : (attempt == 0 ? near : -near) * side, along = attempt == 2 ? -back : 0;
+            double x = v.X + c * along - s * lateral, y = v.Y + s * along + c * lateral;
+            if (Blocked(x, y, v.Z)) continue;
+            v.Occupants[seat] = null;
+            if (seat == 0) v.Input = default;
+            player.Position = new WorldPos(x, y, v.Spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(x, y));
+            context.Publish(new VehicleExited(id, v.Id));
+            return;
+        }
+        Refuse(id, "blocked", context);
+    }
+
+    private bool Blocked(double x, double y, double z)
+    {
+        Span<Obstacle> found = stackalloc Obstacle[16];
+        var n = world.Obstacles(x, y, 1, found);
+        for (var i = 0; i < n; i++)
+        {
+            var o = found[i];
+            if (o.Top <= z + 0.5) continue;
+            double ex = o.Bx - o.Ax, ey = o.By - o.Ay, l2 = ex * ex + ey * ey;
+            var t = l2 > 1e-12 ? Math.Clamp(((x - o.Ax) * ex + (y - o.Ay) * ey) / l2, 0, 1) : 0;
+            double dx = x - o.Ax - ex * t, dy = y - o.Ay - ey * t;
+            if (Math.Sqrt(dx * dx + dy * dy) < o.Radius + 0.35) return true;
+        }
+        return false;
+    }
+
+    private void Steer(DriveCommand c)
+    {
+        if (VehicleOf(c.Player) is not { } v || v.Driver != c.Player) return;
+        static double Axis(double a) => double.IsFinite(a) ? Math.Clamp(a, -1, 1) : 0;
+        v.Input = new DriveInput
+        {
+            Throttle = Axis(c.Throttle), Steer = Axis(c.Steer), Brake = Math.Max(0, Axis(c.Brake)), Pitch = Axis(c.Pitch), Yaw = Axis(c.Yaw),
+            Sprint = c.Sprint, Assist = c.Assist, Horn = c.Horn, Flaps = c.Flaps, GearDown = c.GearDown,
+        };
+    }
+
+    private void Trailer(PlayerId id, SimContext context)
+    {
+        if (VehicleOf(id) is not { } v || v.Driver != id) return;
+        if (Math.Abs(v.Speed) > 1) { Refuse(id, "moving", context); return; }
+        if (v.Towing is { } current)
+        {
+            if (Find(current) is { } towed) towed.TowedBy = null;
+            v.Towing = null;
+            return;
+        }
+        var (hx, hy) = HitchPoint(v);
+        for (var i = 0; i < _vehicles.Count; i++)
+        {
+            var t = _vehicles[i];
+            if (t.Spec.Coupling is null || t.Spec.Coupling != v.Spec.Hitch || t.TowedBy is not null) continue;
+            var (kx, ky) = CouplingPoint(t);
+            if ((kx - hx) * (kx - hx) + (ky - hy) * (ky - hy) > 1.6 * 1.6 || Math.Abs(Physics.Wrap(t.Heading - v.Heading)) > 0.45) continue;
+            (v.Towing, t.TowedBy) = (t.Id, v.Id);
+            Follow(v, t, 0);
+            return;
+        }
+        Refuse(id, "no_trailer", context);
+    }
+
+    private static (double X, double Y) HitchPoint(Vehicle v)
+    {
+        // a fifth wheel sits over the rear axle, a tow ball behind the bumper
+        var back = v.Spec.Hitch == "fifthwheel" ? 1.6 : v.Spec.Length / 2 + 0.15;
+        return (v.X - Math.Cos(v.Heading) * back, v.Y - Math.Sin(v.Heading) * back);
+    }
+
+    private static double CouplingAhead(VehicleSpec trailer) => trailer.Coupling == "ball" ? trailer.Axle : trailer.Length / 2 - 0.8;
+
+    private static (double X, double Y) CouplingPoint(Vehicle t)
+    {
+        var ahead = CouplingAhead(t.Spec);
+        return (t.X + Math.Cos(t.Heading) * ahead, t.Y + Math.Sin(t.Heading) * ahead);
+    }
+
+    /// <summary>The axle only rolls along the trailer: its heading turns with the sideways movement of the coupling.</summary>
+    private static void Follow(Vehicle tractor, Vehicle trailer, double dt)
+    {
+        var (hx, hy) = HitchPoint(tractor);
+        if (dt > 0)
+        {
+            var (kx, ky) = CouplingPoint(trailer);
+            var sideways = -Math.Sin(trailer.Heading) * (hx - kx) + Math.Cos(trailer.Heading) * (hy - ky);
+            var heading = trailer.Heading + sideways / trailer.Spec.Axle;
+            var fold = Physics.Wrap(heading - tractor.Heading);
+            var limit = trailer.Spec.Coupling == "ball" ? 1.1 : 1.4;
+            trailer.Heading = Physics.Wrap(Math.Abs(fold) > limit ? tractor.Heading + Math.Sign(fold) * limit : heading);
+        }
+        else trailer.Heading = tractor.Heading;
+        var ahead = CouplingAhead(trailer.Spec);
+        trailer.X = hx - Math.Cos(trailer.Heading) * ahead;
+        trailer.Y = hy - Math.Sin(trailer.Heading) * ahead;
+        trailer.Z = tractor.Z;
+        trailer.Speed = tractor.Speed;
+    }
+
+    private void Fill(Refuel command, SimContext context)
+    {
+        if (context.Find(command.Player) is not { } player) return;
+        var v = VehicleOf(player.Id);
+        for (var i = 0; v is null && i < _vehicles.Count; i++)
+            if (_vehicles[i].Spec.TankLitres > 0 && Gap(_vehicles[i], player.Position) <= Reach) v = _vehicles[i];
+        if (v is null) { Refuse(player.Id, "too_far", context); return; }
+        if (v.Spec.TankLitres <= 0) { Refuse(player.Id, "no_tank", context); return; }
+        if (Math.Abs(v.Speed) > 1) { Refuse(player.Id, "moving", context); return; }
+        var price = world.FuelPrice(v.X, v.Y);
+        if (price <= 0 || wallet is null) { Refuse(player.Id, "no_pump", context); return; }
+        var litres = Math.Min(v.Spec.TankLitres - v.Fuel, command.MaxLitres);
+        if (litres < 0.5) { Refuse(player.Id, "tank_full", context); return; }
+        litres = Math.Min(litres, Math.Floor(wallet.Balance(player.Id) / price * 10) / 10);
+        if (!(litres >= 1) || !wallet.TrySpend(player.Id, (long)Math.Round(litres * price), new TextKey("vehicle.msg.fuel_bought"), context))
+        {
+            Refuse(player.Id, "no_money", context);
+            return;
+        }
+        v.Fuel = Math.Min(v.Spec.TankLitres, v.Fuel + litres);
+    }
+}

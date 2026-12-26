@@ -1,0 +1,242 @@
+using Gde.Core;
+
+namespace Gde.Vehicles;
+
+public sealed partial class VehicleSystem
+{
+    public void Tick(SimContext context)
+    {
+        var dt = context.Delta;
+        for (var i = 0; i < _vehicles.Count; i++)
+        {
+            var v = _vehicles[i];
+            v.HitCooldown = Math.Max(0, v.HitCooldown - dt);
+            if (v.TowedBy is not null) continue;
+            if (v.Disabled) Burn(v, context);
+            var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
+            if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };
+            if (!manned && AtRest(v)) continue;
+            Move(v, manned, context);
+            if (v.Towing is { } id && Find(id) is { } trailer)
+            {
+                Follow(v, trailer, dt);
+                double x = trailer.X, y = trailer.Y;
+                Obstacles(trailer, x, y, context);
+                v.X += trailer.X - x;
+                v.Y += trailer.Y - y;
+            }
+        }
+        for (var i = 0; i < _vehicles.Count; i++)
+        {
+            var v = _vehicles[i];
+            for (var seat = 0; seat < v.Occupants.Length; seat++)
+            {
+                if (v.Occupants[seat] is not { } id || context.Find(id) is not { Connected: true } player) continue;
+                player.Position = v.SeatPosition(seat);
+                player.Heading = v.Heading;
+            }
+        }
+    }
+
+    private static bool AtRest(Vehicle v) => v.Speed == 0 && v.DriftX == 0 && v.DriftY == 0 && v.Spin == 0 && (!v.Spec.Flies || v.OnGround);
+
+    private void Move(Vehicle v, bool manned, SimContext context)
+    {
+        var dt = context.Delta;
+        var spec = v.Spec;
+        var load = v.Towing is { } id && Find(id) is { } trailer ? 1 / (1 + 0.25 * trailer.Spec.TrailerMass) : 1;
+        // small steps so a fast vehicle does not pass through a thin wall
+        var fastest = Math.Abs(v.Speed) + Math.Abs(v.DriftX) + Math.Abs(v.DriftY) + Math.Abs(v.VerticalSpeed) + spec.Accel * dt;
+        var steps = Math.Clamp((int)Math.Ceiling(fastest * dt / Math.Clamp(spec.Radius, 0.2, 0.6)), 1, 12);
+        var h = dt / steps;
+        for (var i = 0; i < steps; i++)
+        {
+            double fromX = v.X, fromY = v.Y, fromHeading = v.Heading;
+            switch (spec.Family)
+            {
+                case VehicleFamily.Plane:
+                    var outcome = Flight.Plane(v, h, world);
+                    if (outcome is Flight.Outcome.SoftLanding or Flight.Outcome.HardLanding)
+                        context.Publish(new AircraftLanded(v.Id, outcome == Flight.Outcome.HardLanding));
+                    else if (outcome == Flight.Outcome.Crash) Damage(v, 1000, context);
+                    break;
+                case VehicleFamily.Helicopter:
+                    var sink = Flight.Helicopter(v, h, world, manned);
+                    if (sink > 0) Damage(v, Flight.LandingDamage(sink), context);
+                    break;
+                default:
+                    Physics.Drive(v, h, world.Grip(v.X, v.Y), Top(v), load);
+                    break;
+            }
+            Obstacles(v, fromX, fromY, context);
+            Others(v, context);
+            if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
+            else if (!spec.Flies) StayDry(v, fromX, fromY, context);
+        }
+        if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
+        Burnfuel(v, manned, context);
+    }
+
+    private double Top(Vehicle v)
+    {
+        var top = Physics.TopSpeed(v);
+        var surface = world.SurfaceAt(v.X, v.Y);
+        // a fast boat only opens up where the water is wide
+        if (v.Spec.Family == VehicleFamily.Boat) return surface == Surface.OpenWater ? top : Math.Min(top, 14);
+        if (surface != Surface.Grass) return top;
+        var meadow = Math.Min(top, Math.Max(20, top * (0.75 + 0.25 * v.Spec.Offroad)));
+        // ease down instead of clamping in one step
+        return Math.Max(meadow, Math.Min(top, Math.Abs(v.Speed) - 2.5 * Simulation.TickSeconds));
+    }
+
+    private void Burnfuel(Vehicle v, bool manned, SimContext context)
+    {
+        var spec = v.Spec;
+        if (spec.TankLitres <= 0 || v.Fuel <= 0 || !manned) return;
+        var metres = Math.Abs(v.Speed) * context.Delta;
+        var hourly = Math.Abs(v.Speed) > 0.3 ? spec.LitresPerHourDrive : spec.LitresPerHourIdle;
+        v.Fuel = Math.Max(0, v.Fuel - metres / 1000 * spec.LitresPerKm - hourly * context.Delta / GameHourSeconds);
+        if (v.Fuel <= 0) context.Publish(new FuelEmpty(v.Id));
+    }
+
+    private void Obstacles(Vehicle v, double fromX, double fromY, SimContext context)
+    {
+        Span<Obstacle> found = stackalloc Obstacle[32];
+        var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
+        for (var i = 0; i < n; i++)
+        {
+            if (found[i].Top <= v.Z + 0.05) continue;
+            if (!Collision.Against(v, found[i], fromX, fromY, out var nx, out var ny, out var depth, out var px, out var py)) continue;
+            v.X += nx * depth;
+            v.Y += ny * depth;
+            var (vx, vy) = Collision.Velocity(v);
+            var closing = -(vx * nx + vy * ny);
+            if (closing <= 0) continue;
+            double ix = nx * closing * 1.2, iy = ny * closing * 1.2;
+            Collision.SetVelocity(v, vx + ix, vy + iy);
+            if (closing > 2) Collision.Twist(v, px, py, ix * 0.5, iy * 0.5);
+            Impact(v, closing, context);
+            var damage = v.Spec.Flies && !v.OnGround ? Math.Max(0, (closing - 2.5) * 2.6) : Collision.WallDamage(closing);
+            Damage(v, damage, context);
+        }
+    }
+
+    private void Others(Vehicle a, SimContext context)
+    {
+        for (var i = 0; i < _vehicles.Count; i++)
+        {
+            var b = _vehicles[i];
+            if (b == a || b.Id == a.Towing || b.Id == a.TowedBy || Math.Abs(a.Z - b.Z) > 2.5) continue;
+            var reach = (a.Spec.Length + b.Spec.Length) / 2;
+            if (Math.Abs(a.X - b.X) > reach || Math.Abs(a.Y - b.Y) > reach) continue;
+            if (!Collision.Between(a, b, out var nx, out var ny, out var depth)) continue;
+            // a towed trailer is as immovable as its tractor allows: only the other side gives way
+            double ma = a.Spec.Mass, mb = b.TowedBy is null ? b.Spec.Mass : double.MaxValue / 4;
+            var share = mb / (ma + mb);
+            a.X += nx * depth * share;
+            a.Y += ny * depth * share;
+            b.X -= nx * depth * (1 - share);
+            b.Y -= ny * depth * (1 - share);
+            var (ax, ay) = Collision.Velocity(a);
+            var (bx, by) = Collision.Velocity(b);
+            var closing = -((ax - bx) * nx + (ay - by) * ny);
+            if (closing <= 0) continue;
+            var impulse = 1.2 * closing / (1 / ma + 1 / mb);
+            Collision.SetVelocity(a, ax + nx * impulse / ma, ay + ny * impulse / ma);
+            Collision.SetVelocity(b, bx - nx * impulse / mb, by - ny * impulse / mb);
+            Impact(a, closing, context);
+            Damage(a, Collision.VehicleDamage(closing, Math.Clamp(b.Spec.Mass / ma, 0.25, 1.6)), context);
+            Damage(b, Collision.VehicleDamage(closing, Math.Clamp(ma / b.Spec.Mass, 0.25, 1.6)), context);
+        }
+    }
+
+    private static void Impact(Vehicle v, double closing, SimContext context)
+    {
+        if (closing < 3 || v.HitCooldown > 0) return;
+        v.HitCooldown = 0.35;
+        context.Publish(new VehicleImpact(v.Id, v.Position, Math.Min(1, closing / 14)));
+    }
+
+    /// <summary>Raw damage, scaled as in game/js/vehicle.js applyImpactDamage.</summary>
+    private void Damage(Vehicle v, double raw, SimContext context)
+    {
+        if (raw <= 0 || v.Wrecked) return;
+        if (v.Disabled) { v.BurnLeft -= raw * 0.06; return; }
+        var spec = v.Spec;
+        if (v.Driver is not null) raw *= PlayerCrash;
+        else if (spec.TwoWheeled && raw >= 6) v.Fallen = true;
+        v.Health = Math.Max(0, v.Health - raw * CrashScale);
+        var tyred = spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Tractor || spec.TwoWheeled;
+        if (v.Driver is not null && !v.FlatTyre && tyred && raw >= 6 && v.Health > 0 && context.Random.NextDouble() < Math.Min(0.5, raw / 60))
+        {
+            v.FlatTyre = true;
+            context.Publish(new TyrePunctured(v.Id));
+        }
+        if (v.Health > 0) return;
+        if (spec.TwoWheeled || spec.Family is VehicleFamily.Boat or VehicleFamily.Trailer) { Wreck(v, context); return; }
+        v.Disabled = true;
+        v.BurnLeft = 7 + context.Random.NextDouble() * 4;
+        context.Publish(new VehicleDisabled(v.Id));
+    }
+
+    private static void Wreck(Vehicle v, SimContext context)
+    {
+        v.Wrecked = true;
+        v.Disabled = false;
+        v.Health = 0;
+        context.Publish(new VehicleWrecked(v.Id));
+    }
+
+    private void Burn(Vehicle v, SimContext context)
+    {
+        v.BurnLeft -= context.Delta;
+        if (v.BurnLeft > 0) return;
+        Wreck(v, context);
+        context.Publish(new VehicleExploded(v.Id, v.Position));
+        for (var i = 0; i < _vehicles.Count; i++)
+        {
+            var o = _vehicles[i];
+            if (o == v || o.Wrecked || o.Spec.Family == VehicleFamily.Boat || Math.Abs(o.Z - v.Z) > 3) continue;
+            double dx = o.X - v.X, dy = o.Y - v.Y, d = Math.Sqrt(dx * dx + dy * dy);
+            if (d > BlastReach) continue;
+            var k = 1 - d / BlastReach;
+            var push = 7 * k * Math.Clamp(8 / o.Spec.Mass, 0.25, 2.5) / Math.Max(d, 0.01);
+            var (vx, vy) = Collision.Velocity(o);
+            Collision.SetVelocity(o, vx + dx * push, vy + dy * push);
+            Damage(o, 85 * k, context);
+        }
+    }
+
+    private bool Water(double x, double y) => world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
+
+    /// <summary>A boat belongs on the water: at the shore it stops and bounces back.</summary>
+    private void StayAfloat(Vehicle v, double fromX, double fromY, double fromHeading)
+    {
+        double c = Math.Cos(v.Heading) * v.Spec.Length / 2, s = Math.Sin(v.Heading) * v.Spec.Length / 2;
+        if (Water(v.X, v.Y) && Water(v.X + c, v.Y + s) && Water(v.X - c, v.Y - s)) return;
+        (v.X, v.Y, v.Heading) = (fromX, fromY, fromHeading);
+        v.Speed *= -0.25;
+        v.DriftX = v.DriftY = v.Spin = 0;
+        if (Math.Abs(v.Speed) < 0.05) v.Speed = 0;
+    }
+
+    /// <summary>Slow against the quay is a tap; faster than 9 m/s goes over the edge and sinks.</summary>
+    private void StayDry(Vehicle v, double fromX, double fromY, SimContext context)
+    {
+        if (v.Wrecked) return;
+        var nose = v.Speed >= 0 ? v.Spec.Length / 2 : -v.Spec.Length / 2;
+        var slow = Math.Abs(v.Speed) <= 9;
+        var probe = slow ? nose : 0;
+        if (!Water(v.X + Math.Cos(v.Heading) * probe, v.Y + Math.Sin(v.Heading) * probe)) return;
+        if (slow && !Water(fromX, fromY))
+        {
+            (v.X, v.Y) = (fromX, fromY);
+            v.Speed *= -0.12;
+            if (Math.Abs(v.Speed) < 0.3) v.Speed = 0;
+            v.DriftX = v.DriftY = 0;
+            return;
+        }
+        v.Speed = v.DriftX = v.DriftY = v.Spin = 0;
+        Wreck(v, context);
+    }
+}
