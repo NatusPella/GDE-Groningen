@@ -14,7 +14,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private string? _shots;
-    private bool _demo, _noFilms;
+    private bool _demo, _noFilms, _title;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
     private int _shot, _press;
@@ -27,6 +27,7 @@ public partial class Main
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
         _noFilms = args.ContainsKey("--no-films");
+        _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality");
         if (args.TryGetValue("--shot-at", out var times))
             _shotAt = [.. times.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture))];
         foreach (var press in args.GetValueOrDefault("--press")?.Split(',') ?? [])

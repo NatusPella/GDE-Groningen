@@ -31,7 +31,7 @@ public partial class Main : Node3D
         _bench = Number(args, "--bench", 0);
         _report = args.GetValueOrDefault("--report");
         ReadTestArguments(args);
-        _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0;
+        _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0 || args.ContainsKey("--title");
 
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
@@ -98,7 +98,7 @@ public partial class Main : Node3D
             _ready = true;
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
             if (_bench > 0) _stats = new FrameStats(GetViewport().GetViewportRid());
-            if (_manual) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }

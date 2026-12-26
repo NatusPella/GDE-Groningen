@@ -33,4 +33,9 @@
   <ItemGroup>
     <Compile Include="../../src/Gde.Game/Map/FogMask.cs;../../src/Gde.Game/Map/MapSystem.cs;../../src/Gde.Game/Map/ProvinceData.cs;../../src/Gde.Game/Map/Signposts.cs;../../src/Gde.Game/Map/Usings.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- the Godot-free part of the interface; Gde.Game itself cannot be referenced without Godot -->
+    <Compile Include="../../src/Gde.Game/Ui/Logic/*.cs" LinkBase="Ui" />
+    <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs" LinkBase="Settings" />
+  </ItemGroup>
 </Project>

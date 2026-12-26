@@ -1,0 +1,151 @@
+using Gde.Police;
+using Godot;
+
+using Gde.Ui;
+
+namespace Gde.Game.Ui;
+
+/// <summary>Draws a <see cref="HudModel"/>: paper plates in the corners, text only set when it changes.</summary>
+public partial class HudView(HudModel model, Texts texts) : Control
+{
+    private Label _money = null!, _clock = null!, _stars = null!, _police = null!, _health = null!, _speed = null!,
+        _objective = null!, _prompt = null!, _help = null!, _notice = null!, _invite = null!;
+    private Control _moneyCard = null!, _clockCard = null!, _starsCard = null!, _healthCard = null!, _speedCard = null!,
+        _objectiveCard = null!, _promptCard = null!, _helpCard = null!, _noticeCard = null!, _inviteCard = null!;
+    private ProgressBar _noticeBar = null!;
+    private Container _bottomLeft = null!;
+    private Control? _minimap;
+    private HudInput _shown;
+    private Notice? _shownNotice;
+    private Invite? _shownInvite;
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+        // every zone shares one margin box and picks its corner with size flags, so it grows inwards
+        var screen = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) screen.AddThemeConstantOverride(side, 20);
+        AddChild(screen);
+
+        var topRight = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
+        _stars = Plate(topRight, out _starsCard, UiTheme.NumberSize, UiTheme.Pink);
+        _police = UiTheme.Label("", UiTheme.HelpSize);
+        _stars.GetParent().RemoveChild(_stars);
+        var wanted = UiTheme.Column(0);
+        wanted.AddChild(_stars);
+        wanted.AddChild(_police);
+        _starsCard.AddChild(wanted);
+        _money = Plate(topRight, out _moneyCard, UiTheme.NumberSize, UiTheme.Green);
+        _health = Plate(topRight, out _healthCard, UiTheme.NumberSize, UiTheme.Danger);
+        _clock = Plate(topRight, out _clockCard, UiTheme.NumberSize);
+
+        var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
+        var notice = UiTheme.Column(6);
+        _notice = UiTheme.Label("", UiTheme.ButtonSize, true);
+        _notice.HorizontalAlignment = HorizontalAlignment.Center;
+        _notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _notice.CustomMinimumSize = new Vector2(480, 0);
+        notice.AddChild(_notice);
+        _noticeBar = new ProgressBar { ShowPercentage = false, MaxValue = 1, Step = 0, CustomMinimumSize = new Vector2(0, 5) };
+        _noticeBar.AddThemeStyleboxOverride("background", new StyleBoxEmpty());
+        _noticeBar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = UiTheme.Green });
+        notice.AddChild(_noticeBar);
+        top.AddChild(_noticeCard = UiTheme.Card(notice));
+        _invite = Plate(top, out _inviteCard, UiTheme.ButtonSize);
+
+        var bottom = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkEnd);
+        _prompt = Plate(bottom, out _promptCard, UiTheme.TextSize);
+        _objective = Plate(bottom, out _objectiveCard, UiTheme.ButtonSize);
+
+        var right = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkEnd);
+        _speed = Plate(right, out _speedCard, UiTheme.HeadingSize);
+        _help = Plate(right, out _helpCard, UiTheme.HelpSize);
+
+        _bottomLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
+        Refresh(true);
+    }
+
+    private static VBoxContainer Zone(Control screen, SizeFlags horizontal, SizeFlags vertical)
+    {
+        var box = UiTheme.Column(8);
+        box.MouseFilter = MouseFilterEnum.Ignore;
+        box.SizeFlagsHorizontal = horizontal;
+        box.SizeFlagsVertical = vertical;
+        screen.AddChild(box);
+        return box;
+    }
+
+    private static Label Plate(Container zone, out Control card, int size, Color? color = null)
+    {
+        var label = UiTheme.Label("", size, size > UiTheme.TextSize, color);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        card = UiTheme.Card(label);
+        card.SizeFlagsHorizontal = zone.SizeFlagsHorizontal;
+        card.Visible = false;
+        zone.AddChild(card);
+        return label;
+    }
+
+    public void SetMinimap(Control minimap)
+    {
+        _minimap = minimap;
+        _bottomLeft.AddChild(minimap);
+    }
+
+    public void ShowMinimap(bool show)
+    {
+        if (_minimap is not null) _minimap.Visible = show;
+    }
+
+    public void Refresh(bool everything = false)
+    {
+        var input = model.Input;
+        var visible = model.Visible;
+        if (everything || input.Money != _shown.Money) _money.Text = input.Money is { } m ? UiFormat.Money(m) : "";
+        if (everything || input.Stars != _shown.Stars) _stars.Text = new string('★', Math.Max(0, input.Stars));
+        if (everything || input.Phase != _shown.Phase)
+            _police.Text = input.Phase switch
+            {
+                PolicePhase.Chase => texts[PoliceText.StatusChase],
+                PolicePhase.Search => texts[PoliceText.StatusSearch],
+                _ => "",
+            };
+        if (everything || input.Health != _shown.Health) _health.Text = input.Health is { } hp ? $"♥ {hp}" : "";
+        if (everything || (int?)input.ClockMinutes != (int?)_shown.ClockMinutes)
+            _clock.Text = input.ClockMinutes is { } c ? UiFormat.Clock(c) : "";
+        if (everything || input.Kmh != _shown.Kmh)
+            _speed.Text = input.Kmh is { } v ? string.Format(texts[new("ui.speed")], v) : "";
+        if (everything || input.Objective != _shown.Objective || input.ObjectiveText != _shown.ObjectiveText)
+            _objective.Text = input.ObjectiveText ?? (input.Objective is { } o ? texts[o] : "");
+        if (everything || input.Prompt != _shown.Prompt || input.PromptText != _shown.PromptText)
+            _prompt.Text = input.PromptText ?? (input.Prompt is { } p ? texts[p] : "");
+        if (everything || input.Help != _shown.Help) _help.Text = input.Help is { } h ? texts[h] : "";
+        _shown = input;
+
+        _moneyCard.Visible = visible.Money;
+        _starsCard.Visible = visible.Stars;
+        _healthCard.Visible = visible.Health;
+        _clockCard.Visible = visible.Clock;
+        _speedCard.Visible = visible.Speed;
+        _objectiveCard.Visible = visible.Objective;
+        _promptCard.Visible = visible.Prompt;
+        _helpCard.Visible = visible.Help;
+
+        var notice = model.Notices.Current;
+        _noticeCard.Visible = notice is not null;
+        if (notice is { } n)
+        {
+            if (everything || n != _shownNotice) _notice.Text = texts.Format(n);
+            _noticeBar.Value = model.Notices.Remaining;
+        }
+        _shownNotice = notice;
+
+        var invite = model.Invite;
+        _inviteCard.Visible = invite is not null;
+        if (invite is { } i && (everything || invite != _shownInvite))
+            _invite.Text = string.Format(texts[new("ui.invite.question")], texts[i.Title]);
+        _shownInvite = invite;
+    }
+}

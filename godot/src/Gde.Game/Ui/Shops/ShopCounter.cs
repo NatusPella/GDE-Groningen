@@ -71,7 +71,6 @@ public sealed class ShopCounter(PlayerId player)
             case VehicleDamaged d: return d.Player == player;
             case VehicleParked p: return p.Player == player;
             case UnlockEarned u: return u.Player == player;
-            case WantedLevelChanged w: return w.Player == player;
             default: return false;
         }
     }

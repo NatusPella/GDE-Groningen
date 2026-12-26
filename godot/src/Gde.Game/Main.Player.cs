@@ -53,7 +53,7 @@ public partial class Main
     private bool Held(Key key) => _manual && !Capturing && (Input.IsPhysicalKeyPressed(key) || (_demo && key == Key.W));
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_shop?.Open ?? false) || (_director?.Filming ?? false);
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_shop?.Open ?? false) || (_counter?.IsOpen ?? false) || (_director?.Filming ?? false);
 
     private void Simulate(double delta)
     {
@@ -186,17 +186,9 @@ public partial class Main
         _hud?.Say("ui.loading");
     }
 
-    private void SaveGame() => _hud!.Say(_session.Saves.Write(1, _session.Simulation, "speler") == Gde.Saving.WriteStatus.Ok ? "ui.saved" : "ui.save_failed");
-
-    private void LoadGame()
+    /// <summary>A save slot was applied to the simulation: take over where the player now is.</summary>
+    private void AfterLoad()
     {
-        if (Online) return;
-        var result = _session.Saves.Load(1);
-        if (result.Document is null || !Gde.Saving.SaveStore.TryApply(_session.Simulation, result.Document))
-        {
-            _hud!.Say("ui.no_save");
-            return;
-        }
         var player = _session.Simulation.Join(Me, "speler");
         _driving = MyVehicle is not null;
         if (MyVehicle is { } mine) (_x, _y, _z, _heading) = (mine.X, mine.Y, mine.Z, Math.PI / 2 - mine.Heading);
@@ -212,7 +204,5 @@ public partial class Main
         _nav?.AfterLoad();
         // the world around the new place loads behind the loading message
         _ready = false;
-        _hud!.SetMenu(false);
-        _hud.Say("ui.loaded");
     }
 }

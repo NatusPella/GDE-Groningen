@@ -109,6 +109,12 @@ public partial class NavigationUi : CanvasLayer
         _card.Forget();
     }
 
+    /// <summary>Opens the map, for the menu.</summary>
+    public void OpenMap()
+    {
+        if (!_map.Visible) Toggle(_map);
+    }
+
     public void CloseAll()
     {
         _map.Close();

@@ -86,6 +86,7 @@ public partial class Main
         }
         _guestEvents.Clear();
         _lan.DrainEvents(_guestEvents);
+        _counter?.OnEvents(_guestEvents);
         foreach (var happened in _guestEvents) Handle(happened);
     }
 

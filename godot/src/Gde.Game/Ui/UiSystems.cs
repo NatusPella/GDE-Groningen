@@ -1,0 +1,45 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Police;
+using Gde.Saving;
+using Gde.Story;
+using Gde.Vehicles;
+using Godot;
+using Sim = Gde.Core.Simulation;
+
+using Gde.Ui;
+
+namespace Gde.Game.Ui;
+
+/// <summary>
+/// What the game hands to the UI with <see cref="Hud.Connect"/>. Everything but the simulation and the
+/// local player is optional: what is missing is left out or says it is not there yet.
+/// </summary>
+public sealed class UiSystems
+{
+    public required Sim Simulation { get; init; }
+    public required PlayerId Player { get; init; }
+    public required string PlayerName { get; init; }
+
+    public IWallet? Wallet { get; init; }
+    public PoliceSystem? Police { get; init; }
+    public StorySystem? Story { get; init; }
+    public VehicleSystem? Vehicles { get; init; }
+    public SaveStore? Saves { get; init; }
+
+    public Func<double>? ClockMinutes { get; init; }
+    public Func<int>? Health { get; init; }
+    /// <summary>The ids of what this player owns: boerderij, snack, winkels, woningen, club.</summary>
+    public Func<IEnumerable<string>>? Owned { get; init; }
+
+    /// <summary>Own pages per part id ("kaart", "tekoop", "garage", "samen", ...); a new control each call.</summary>
+    public Dictionary<string, Func<Control>> Pages { get; } = [];
+
+    /// <summary>Placed bottom left in the HUD.</summary>
+    public Control? Minimap { get; init; }
+
+    public Func<JsonObject>? CaptureSave { get; init; }
+    public Action<JsonObject>? ApplySave { get; init; }
+    /// <summary>With others in the session: put "load this slot" to the group.</summary>
+    public Action<int>? ProposeLoad { get; init; }
+}

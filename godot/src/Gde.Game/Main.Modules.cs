@@ -15,6 +15,7 @@ using Gde.Game.Services;
 using Gde.Game.SideJobs;
 using Gde.Game.Story;
 using Gde.Game.Ui;
+using Gde.Game.Ui.Shops;
 using Gde.Game.Wardrobe;
 using Gde.Story;
 using Godot;
@@ -27,6 +28,7 @@ public partial class Main
     private Texts _texts = null!;
     private Hud? _hud;
     private GameInput _input = null!;
+    private ShopScreen _counter = null!;
     private NavigationUi? _nav;
     private AudioDirector? _audio;
     private Dialogue _dialogue = null!;
@@ -94,18 +96,60 @@ public partial class Main
         AddChild(_craft);
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me));
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles), Me, Translate, Send);
+        _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
+        _sheets.AddChild(_counter);
 
-        _hud.SaveChosen += SaveGame;
-        _hud.LoadChosen += LoadGame;
-        _hud.QuitChosen += Quit;
-        _hud.AddMenu("ui.story.errands", ShowErrands);
-        _hud.AddMenu("ui.wait_night", WaitForNight);
-        _hud.AddMenu("progressui.title", () => Open(_achievementPages));
-        _hud.AddMenu("businessui.title", () => Open(_businessPages));
-        _hud.AddMenu("businessui.farm.title", () => Open(_farmPages));
-        _hud.AddMenu("football.ui.title", () => Open(_careerPages));
+        ConnectHud();
         _hud.Say("ui.loading");
         _audio.PlayTheme();
+        // the title screen is for a player; a test run or a join goes straight into the world
+        if (_title) _hud.ShowTitle();
+    }
+
+    /// <summary>The menu, the title screen and the save slots, with the screens of the other systems as parts of the menu.</summary>
+    private void ConnectHud()
+    {
+        var hud = _hud!;
+        var ui = new UiSystems
+        {
+            Simulation = _session.Simulation, Player = Me, PlayerName = "speler",
+            Wallet = _session.Economy.Wallet, Police = _session.Police, Story = _session.Story, Vehicles = _session.Vehicles,
+            Saves = _session.Saves,
+            ClockMinutes = () => _session.Clock.Hour * 60,
+            Health = () => (int)Math.Round(_session.Combat.View(Me).Health),
+        };
+        Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
+        Part(ui, "album", "progressui.title", () => Open(_achievementPages));
+        Part(ui, "sport", "football.ui.title", () => Open(_careerPages));
+        Part(ui, "tekoop", "businessui.title", () => Open(_businessPages));
+        Part(ui, "overzicht", "businessui.title", () => Open(_businessPages));
+        Part(ui, "boerderij", "businessui.farm.title", () => Open(_farmPages));
+        Part(ui, "horeca", "businessui.title", () => Open(_businessPages));
+        Part(ui, "winkels", "businessui.title", () => Open(_businessPages));
+        Part(ui, "woningen", "businessui.title", () => Open(_businessPages));
+        Part(ui, "kleding", "wardrobeui.closet.title", () => Open(_closetPages));
+        Part(ui, "garage", "shops.garage.title", () => OpenCounter(null));
+        hud.AddMenu("ui.story.errands", ShowErrands);
+        hud.AddMenu("ui.wait_night", WaitForNight);
+        hud.Connect(ui);
+        hud.GameLoaded += AfterLoad;
+        hud.CommandIssued += Send;
+        hud.QuitChosen += Quit;
+    }
+
+    private void Part(UiSystems ui, string part, string label, Action open) => ui.Pages[part] = () =>
+    {
+        var page = UiTheme.Column();
+        page.AddChild(UiTheme.Button(T(label), () => { _hud!.SetMenu(false); open(); }, true));
+        return page;
+    };
+
+    private void OpenCounter(string? shop)
+    {
+        if (shop is null) _counter.OpenGarage();
+        else _counter.OpenShop(shop);
+        Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
     private void SetupCutscenes()

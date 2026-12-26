@@ -30,11 +30,11 @@ public partial class Main
                 break;
             case InputEventKey { Echo: false } key:
                 // the map, the phone and the sheets handle their own keys while open
-                if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) break;
+                if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || _counter.IsOpen) break;
                 if (key.Pressed && key.PhysicalKeycode == Key.Escape)
                 {
                     if (_shop!.Open) _shop.Close();
-                    else _hud.SetMenu(!_hud.MenuOpen);
+                    else if (!_hud.MenuOpen) _hud.OpenMenu();
                 }
                 else if (_hud.MenuOpen) break;
                 else if (key.Pressed && _shop!.Press(key.PhysicalKeycode)) break;
@@ -159,6 +159,8 @@ public partial class Main
     {
         if (shop == "spuit") return Respray();
         if (shop == "kapper") return (string.Format(T("ui.shop.open"), T("economy.shop.kapper.name")), () => Open(_barberPages));
+        if (shop is not ("kleding" or "kapper") && _session.Economy.Catalog.Shops.TryGetValue(shop, out var counter))
+            return (string.Format(T("ui.shop.open"), T(counter.Name)), () => OpenCounter(shop));
         var goods = Goods(shop).ToList();
         if (goods.Count == 0) return null;
         var name = T($"economy.shop.{shop}.name");

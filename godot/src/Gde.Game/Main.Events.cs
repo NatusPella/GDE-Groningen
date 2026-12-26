@@ -21,6 +21,7 @@ public partial class Main
     {
         if (MyVehicle is not null) (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
         FillActors();
+        _counter?.OnEvents(_session.Simulation.LastEvents);
         foreach (var happened in _session.Simulation.LastEvents)
         {
             if (happened is VehicleImpact hit && hit.Strength > 0.35 && _session.Vehicles.Find(hit.Vehicle)?.Driver == Me)
@@ -38,11 +39,10 @@ public partial class Main
         _craft?.Handle(happened);
         _audio?.Handle(happened);
         _notices?.Observe(happened);
+        // side jobs ask for themselves
+        if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
-            case PoliceNotice notice when notice.Player == Me:
-                _hud?.Say(notice.Text.Id);
-                break;
             case SceneCued cued when cued.Player == Me && _noFilms:
                 Send(new SceneFinished(Me, cued.Scene));
                 break;
@@ -52,14 +52,8 @@ public partial class Main
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
                 break;
-            case StoryMessage message when message.Player == Me:
-                _hud?.Say(message.Text.Id);
-                break;
             case StoryNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
-                break;
-            case StepCompleted done when done.Player == Me:
-                _hud?.Say("ui.step_done");
                 break;
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);
@@ -89,12 +83,6 @@ public partial class Main
                 break;
             case ItemBought bought when bought.Player == Me && (_shop?.Open ?? false):
                 _hud?.SayText(string.Format(T("ui.shop.bought"), T(_session.Economy.Catalog.Items.TryGetValue(bought.Item, out var item) ? item.Name : bought.Item)));
-                break;
-            case GameImported imported when imported.Player == Me:
-                _hud?.Say("ui.imported");
-                break;
-            case GameImportFailed failed when failed.Player == Me:
-                _hud?.Say(failed.Reason.Id);
                 break;
         }
     }
