@@ -11,7 +11,7 @@ namespace Gde.Game.Map;
 /// </summary>
 public partial class Minimap : Control
 {
-    private const float Side = 250, Margin = 24, Below = 76;
+    private const float Side = 250, Margin = 24, Below = 90;
 
     private readonly MapState _state;
     private readonly Texts _texts;
