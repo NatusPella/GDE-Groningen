@@ -31,7 +31,7 @@ public sealed class Router
         {
             var edge = graph.Edges[e];
             var (a, b) = (graph.Nodes[edge.From], graph.Nodes[edge.To]);
-            _topSpeed = Math.Max(_topSpeed, edge.SpeedKmh / 3.6);
+            _topSpeed = Math.Max(_topSpeed, edge.SpeedMps);
             for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
             for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
             {
@@ -55,7 +55,7 @@ public sealed class Router
     {
         TravelMode.Foot => length / FootSpeed,
         TravelMode.Bike => length / BikeSpeed,
-        _ => length / ((edge.SpeedKmh > 0 ? edge.SpeedKmh : DefaultKmh) / 3.6),
+        _ => length / (edge.SpeedMps > 0 ? edge.SpeedMps : DefaultKmh / 3.6),
     };
 
     private double Heuristic(int node, Point goal, TravelMode mode)
