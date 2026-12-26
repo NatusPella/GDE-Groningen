@@ -25,6 +25,7 @@ public static class RuleBook
         ["dive"] = s => new DiveRun(),
         ["outcome"] = s => new OutcomeRun(),
         ["skate"] = s => new SkateRun(s),
+        ["lesson"] = s => new LessonRun(s),
         ["skatebike"] = s => new SkateBikeRun(),
     };
 
@@ -32,6 +33,7 @@ public static class RuleBook
     {
         ["padel"] = s => new PadelArena(s),
         ["bumper"] = s => new BumperArena(s),
+        ["regatta"] = s => new RegattaArena(s),
         ["football"] = s => new FootballArena(s.Football ?? throw new InvalidOperationException("football data missing"), s),
     };
 
@@ -43,6 +45,7 @@ public static class RuleBook
     {
         "carillon" => option >= 0 && option < CarillonRun.TuneCount,
         "outcome" => option >= 0 && option < 20,
+        "lesson" => LessonRun.Valid(data, option),
         "football" => option >= 0 && option < 3 && data.Football is not null,
         _ => option == 0,
     };

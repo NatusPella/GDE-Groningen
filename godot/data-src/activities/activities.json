@@ -15,7 +15,7 @@
   {"Id": "ringrace", "Category": "race", "Rules": "race", "Route": "ringrace", "Together": "Compete", "X": 458.68, "Y": 1637.86, "Reach": 90, "LowerIsBetter": true, "PlacePrizes": [0, 500, 300, 160, 60], "Trade": "buiten", "Xp": 10},
   {"Id": "hogelandrit", "Category": "race", "Rules": "race", "Route": "hogelandrit", "Together": "Compete", "X": -638.9, "Y": -19173.8, "Reach": 28, "LowerIsBetter": true, "Medals": [330, 240, 180], "Payout": "PerMedal", "Prizes": [0, 200, 300, 400], "Trade": "buiten", "Xp": 10},
   {"Id": "wandeling", "Category": "walk", "Rules": "walk", "Route": "wandeling", "X": -3373.29, "Y": -12470.27, "Reach": 40, "Medals": [1.6, 2.6, 3.6], "Trade": "buiten", "Xp": 8},
-  {"Id": "regatta", "Category": "water", "Rules": "outcome", "Together": "Compete", "Trade": "buiten"},
+  {"Id": "regatta", "Category": "water", "Rules": "regatta", "Together": "Compete", "LowerIsBetter": true, "Payout": "FromBronze", "Premium": 40, "PlacePrizes": [0, 150, 90, 50, 25], "Xp": 14, "Trade": "buiten"},
   {"Id": "zwembad", "Category": "water", "Rules": "swim", "LowerIsBetter": true, "Medals": [100, 76, 64], "Together": "Compete", "Trade": "buiten", "Xp": 8},
   {"Id": "klimtoren", "Category": "climb", "Rules": "climb", "Together": "Compete", "LowerIsBetter": true, "Medals": [80, 48, 30], "Payout": "PerRun", "Premium": 15, "PlacePrizes": [0, 120, 80, 50, 25], "Trade": "buiten", "Xp": 15},
   {"Id": "waterski", "Category": "water", "Rules": "ski", "Medals": [650, 1300, 2200], "Payout": "FromBronze", "Premium": 10, "Trade": "buiten", "Xp": 10},
@@ -27,5 +27,5 @@
   {"Id": "drift-oost", "Category": "drift", "Rules": "drift", "X": 1997, "Y": 666, "Reach": 78, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},
   {"Id": "drift-station", "Category": "drift", "Rules": "drift", "X": -52, "Y": 1730, "Reach": 58, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},
   {"Id": "drift-hoendiep", "Category": "drift", "Rules": "drift", "X": -1392, "Y": 929, "Reach": 60, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},
-  {"Id": "vliegschool", "Category": "flight", "Rules": "outcome", "Payout": "FirstMedal", "Prizes": [0, 25, 40, 60], "Trade": "lucht", "Xp": 6}
+  {"Id": "vliegschool", "Category": "flight", "Rules": "lesson", "Payout": "NewSteps", "Prizes": [0, 25, 40, 60], "Trade": "lucht", "Xp": 14}
 ]

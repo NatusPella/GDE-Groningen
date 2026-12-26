@@ -27,6 +27,10 @@ internal sealed class ActivityBed
         public int Day { get; set; } = 1;
         public double Hour { get; set; } = 12;
         public double Depth { get; set; }
+        public bool Water { get; set; }
+        public bool IsWater(double x, double y) => Water;
+        public AircraftState? Plane { get; set; }
+        public AircraftState? Aircraft(PlayerId player) => Plane;
         public double WaterDepth(double x, double y) => Depth;
     }
 
@@ -53,7 +57,8 @@ internal sealed class ActivityBed
     }
 
     /// <summary>Data with the played sports replaced by the generic outcome rules.</summary>
-    public static ActivityData Outcomes() => Data(json => json.Replace("\"Rules\": \"skate\"", "\"Rules\": \"outcome\"").Replace("\"Rules\": \"bumper\"", "\"Rules\": \"outcome\""));
+    public static ActivityData Outcomes() => Data(json => json.Replace("\"Rules\": \"skate\"", "\"Rules\": \"outcome\"").Replace("\"Rules\": \"bumper\"", "\"Rules\": \"outcome\"")
+        .Replace("\"Rules\": \"lesson\"", "\"Rules\": \"outcome\"").Replace("\"Payout\": \"NewSteps\", \"Prizes\": [0, 25, 40, 60]", "\"Payout\": \"FirstMedal\", \"Prizes\": [0, 25, 40, 60]"));
 
     public static ActivityData Data(Func<string, string>? change = null)
     {
@@ -62,6 +67,7 @@ internal sealed class ActivityBed
         var activities = Read("activities.json");
         return new ActivityData(change?.Invoke(activities) ?? activities, Read("courses.json"), Read("fish.json"), Read("collections.json"))
         {
+            Lessons = JsonSerializer.Deserialize<Lesson[]>(Read("lessons.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!,
             Football = Gde.Football.FootballData.Load(Path.Combine(Root(), "data-src", "football")),
         };
     }
@@ -137,6 +143,7 @@ public static class ActivityRegistryTests
             if (a.RequiresGold is not null) continue;
             var bed = new ActivityBed();
             bed.Money.Give(ActivityBed.One, 100);
+            bed.Surroundings.Water = true;
             bed.Play(ActivityBed.One, a.Id);
             bed.Step(60);
             bed.Send(new QuitActivity(ActivityBed.One));
@@ -237,7 +244,7 @@ public static class ActivitySharedTests
     [Test]
     public static void LessonPaysOnlyTheFirstMedalAndDriftPaysNewSteps()
     {
-        var bed = new ActivityBed();
+        var bed = new ActivityBed(data: ActivityBed.Outcomes());
         for (var i = 0; i < 2; i++)
         {
             bed.Play(One, "vliegschool", option: 4);

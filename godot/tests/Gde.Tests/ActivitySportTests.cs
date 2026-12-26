@@ -53,6 +53,49 @@ public static class ActivitySportTests
     }
 
     [Test]
+    public static void RegattaNeedsWaterAndCanBeSailed()
+    {
+        var dry = new ActivityBed();
+        dry.Send(new StartActivity(One, "regatta"));
+        dry.Step(2);
+        Check.That(dry.Finished(One) is { Medal: 0 } && !dry.System.IsBusy(One), "a regatta on land");
+
+        var bed = new ActivityBed();
+        bed.Surroundings.Water = true;
+        bed.Send(new StartActivity(One, "regatta"));
+        var arena = (RegattaArena)bed.Run<ArenaRun>(One).Arena!;
+        bed.Step(30 * 600);
+        var bots = arena.Boats.Where(b => b.Skipper is null).ToList();
+        Check.Equal(3, bots.Count);
+        Check.That(bots.Any(b => b.Time is not null), $"no computer sailor finished: {string.Join(',', bots.Select(b => b.Rounded))}");
+    }
+
+    [Test]
+    public static void FlightLessonsFollowTheAircraft()
+    {
+        var bed = new ActivityBed();
+        var lessons = bed.System.Data.Lessons;
+        Check.Equal(20, lessons.Length);
+        var rings = Array.FindIndex(lessons, l => l.Id == "vt-ringen");
+        bed.Send(new StartActivity(One, "vliegschool", Option: rings));
+        var track = lessons[rings].Track;
+        // fly straight through every ring
+        foreach (var g in track.Ringen)
+            for (var d = -40.0; d <= 40; d += 10)
+            {
+                bed.Surroundings.Plane = new AircraftState(false, g.X + g.Nx * d, g.Y + g.Ny * d, g.Z, g.Z, 45, 0, Math.Atan2(g.Ny, g.Nx), false);
+                bed.Step();
+            }
+        Check.Equal(3, bed.Finished(One)!.Medal);
+        Check.Equal(125L, bed.Money.Balance(One));
+
+        var walking = new ActivityBed();
+        walking.Send(new StartActivity(One, "vliegschool", Option: 0));
+        walking.Step(30 * 31);
+        Check.That(!walking.System.IsBusy(One) && walking.Money.Balance(One) == 0, "a lesson without an aircraft goes on");
+    }
+
+    [Test]
     public static void SkateParkBanksAChain()
     {
         var bed = new ActivityBed();
