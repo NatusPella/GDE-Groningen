@@ -80,7 +80,7 @@ public static class ActivitySportTests
         bed.Send(new StartActivity(One, "vliegschool", Option: rings));
         var track = lessons[rings].Track;
         // fly straight through every ring
-        foreach (var g in track.Ringen)
+        foreach (var g in track.Rings)
             for (var d = -40.0; d <= 40; d += 10)
             {
                 bed.Surroundings.Plane = new AircraftState(false, g.X + g.Nx * d, g.Y + g.Ny * d, g.Z, g.Z, 45, 0, Math.Atan2(g.Ny, g.Nx), false);
