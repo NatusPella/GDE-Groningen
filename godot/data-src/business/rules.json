@@ -1,0 +1,46 @@
+{
+ "daily": {
+  "passiveCapPerDay": 400,
+  "ownWagonCapPerDay": 1800
+ },
+ "reputation": {
+  "neutral": 50,
+  "stepMax": 5,
+  "shopDiscountMax": 0.1,
+  "jobBonusMax": 0.15,
+  "jobMalusMax": 0.1,
+  "heatMax": 1.5,
+  "driftDaysMax": 5,
+  "job": 0.5,
+  "star": -2,
+  "arrest": -3,
+  "tiers": [
+   {
+    "min": 0,
+    "name": "business.reputation.tier.berucht"
+   },
+   {
+    "min": 20,
+    "name": "business.reputation.tier.omstreden"
+   },
+   {
+    "min": 40,
+    "name": "business.reputation.tier.gewoon"
+   },
+   {
+    "min": 60,
+    "name": "business.reputation.tier.gewaardeerd"
+   },
+   {
+    "min": 80,
+    "name": "business.reputation.tier.geliefd"
+   }
+  ]
+ },
+ "loan": {
+  "lender": "business.loan.lender",
+  "max": 25000,
+  "min": 100,
+  "ratePerDay": 0.0008
+ }
+}

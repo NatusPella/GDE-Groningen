@@ -1,0 +1,23 @@
+{
+ "name": "business.chain.name",
+ "baseCost": 1200,
+ "costGrowth": 1.4,
+ "maxOutlets": 24,
+ "baseIncomePerMinute": 4,
+ "knee": 10,
+ "cap": 20,
+ "maxLevel": 3,
+ "levelBoost": 0.6,
+ "upgradeBase": 800,
+ "upgradeGrowth": 1.9,
+ "networkBonus": 0.08,
+ "capMinutes": 12,
+ "sellBack": 0.5,
+ "useRadius": 4,
+ "levels": [
+  "business.chain.level.0",
+  "business.chain.level.1",
+  "business.chain.level.2",
+  "business.chain.level.3"
+ ]
+}
