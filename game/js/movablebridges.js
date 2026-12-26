@@ -251,6 +251,7 @@ export function pruneMovableBridges(map) {
     const b = bridges[i];
     if (b.pinned || map.roadsNear(b.x, b.y, 3).includes(b.r)) continue;
     b.r._open = false;
+    for (const q of b.riders || []) if (!q.movable) q._open = false;
     bridges.splice(i, 1);
     n++;
   }
@@ -260,6 +261,7 @@ export function pruneMovableBridges(map) {
 
 export function resetMovableBridges() {
   for (const b of bridges) { b.state = 'closed'; b.t = 0; b.open = 0; b.boom = 0; b.warn = false; b.waitFor = null; b.boats.clear(); b.still.clear(); b.ignored.clear(); b.passed.clear(); b.manual = false; b.snapped = null; b._hinted = null; b.cool = 0; b.aborted = 0; b.r._open = false; }
+  syncRiderDecks();
 }
 
 // Ask bridge `b` to open (a boat in front of it). `who`: the boat, kept as
@@ -504,6 +506,17 @@ function hintNear(b, world) {
   if (text) world.addMessage(text, 3, { kind: 'tip' });
 }
 
+// The ways that ride on a span but are not movable themselves (a fixed carriageway over the same deck, #967) are no deck either
+// while the leaf is up: otherwise a ship sailing through the open bridge stopped under them or rammed them, and the invisible
+// barriers of a damaged deck then shut the road for minutes.
+export function syncRiderDecks(list = bridges) {
+  for (const b of list) {
+    if (b.r._open && !b.riders) b.riders = findRiders(b);
+    for (const q of b.riders || []) if (!q.movable) q._open = false;
+  }
+  for (const b of list) if (b.r._open) for (const q of b.riders || []) if (!q.movable) q._open = true;
+}
+
 export function updateMovableBridges(dt, world) {
   if (!ready || dt <= 0) return;
   pruneClock += dt;
@@ -537,6 +550,7 @@ export function updateMovableBridges(dt, world) {
       if (b.state === 'warn' || b.state === 'open') hintNear(b, world);
     }
   }
+  syncRiderDecks();
 }
 
 // --- barriers (like railway.js level crossing booms) ----------------------
