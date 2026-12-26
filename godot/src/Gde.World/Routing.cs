@@ -5,10 +5,17 @@ public enum TravelMode { Foot, Bike, Car, Bus }
 /// <summary>A planned route: the line from where you stand to the goal, in world metres.</summary>
 public sealed record NavRoute(IReadOnlyList<Point> Points, double LengthM, double Seconds);
 
-/// <summary>A* over a <see cref="NavGraph"/>. One instance per thread; the graph must not change.</summary>
-public sealed class Router
+public interface IRoutePlanner
 {
-    private const double CellM = 100, SnapMaxM = 480, FootSpeed = 2.4, BikeSpeed = 5, DefaultKmh = 30;
+    /// <summary>Fastest route, or null when there is no road near enough or no way through.</summary>
+    NavRoute? Find(Point from, Point to, TravelMode mode);
+}
+
+/// <summary>A* over a <see cref="NavGraph"/>. One instance per thread; the graph must not change.</summary>
+public sealed class Router : IRoutePlanner
+{
+    private const double CellM = 100, BikeSpeed = 5, DefaultKmh = 30;
+    internal const double FootSpeed = 2.4;
 
     private readonly NavGraph _graph;
     private readonly Dictionary<(int, int), List<int>> _grid = [];
@@ -21,9 +28,14 @@ public sealed class Router
 
     private readonly record struct Snap(int Edge, double T, Point At, double Distance);
 
-    public Router(NavGraph graph)
+    private readonly double _snapMaxM;
+
+    /// <param name="graph">The roads to route over.</param>
+    /// <param name="snapMaxM">How far from a road a start or goal may lie.</param>
+    public Router(NavGraph graph, double snapMaxM = 480)
     {
         _graph = graph;
+        _snapMaxM = snapMaxM;
         _cost = new double[graph.Nodes.Count];
         _via = new int[graph.Nodes.Count];
         _seen = new int[graph.Nodes.Count];
@@ -127,7 +139,7 @@ public sealed class Router
     {
         var parts = Components(mode);
         Snap? best = null;
-        var rings = (int)Math.Ceiling(SnapMaxM / CellM);
+        var rings = (int)Math.Ceiling(_snapMaxM / CellM);
         for (var ring = 0; ring <= rings; ring++)
         {
             for (var x = Cell(p.X) - ring; x <= Cell(p.X) + ring; x++)
@@ -144,7 +156,7 @@ public sealed class Router
                     var (a, b) = (_graph.Nodes[edge.From], _graph.Nodes[edge.To]);
                     var (t, at) = Project(p, new Point(a.X, a.Y), new Point(b.X, b.Y));
                     var d = Distance(p, at);
-                    if (d <= SnapMaxM && (best is null || d < best.Value.Distance)) best = new Snap(e, t, at, d);
+                    if (d <= _snapMaxM && (best is null || d < best.Value.Distance)) best = new Snap(e, t, at, d);
                 }
             }
             if (best is { } found && found.Distance <= ring * CellM) break;
@@ -170,7 +182,6 @@ public sealed class Router
                 yield return (back, 1 - snap.T);
     }
 
-    /// <summary>Fastest route, or null when there is no road near enough or no way through.</summary>
     public NavRoute? Find(Point from, Point to, TravelMode mode)
     {
         if (Nearest(from, mode) is not { } start) return null;
@@ -250,9 +261,13 @@ public sealed class Router
 /// <summary>
 /// Keeps one player's route up to date: replans after leaving it (distances per mode as in routing.js)
 /// and reports arrival. Times are seconds from any steadily rising clock.
+/// With <paramref name="background"/> the planning runs on a background thread and the old route stays until the
+/// new one is there; use that for a planner over the whole province.
 /// </summary>
-public sealed class RouteTracker(Router router)
+public sealed class RouteTracker(IRoutePlanner router, bool background = false)
 {
+    private Task<NavRoute?>? _planning;
+
     public const double ReachM = 8, MinRecomputeS = 2;
 
     private Point? _target;
@@ -270,7 +285,7 @@ public sealed class RouteTracker(Router router)
 
     public static double StrayM(TravelMode mode) => mode switch { TravelMode.Foot => 20, TravelMode.Bike => 22, TravelMode.Car => 25, _ => 60 };
 
-    public void Clear() => (_target, Route, RemainingM, _segment) = (null, null, 0, 0);
+    public void Clear() => (_target, Route, RemainingM, _segment, _planning) = (null, null, 0, 0, null);
 
     public void Head(Point target)
     {
@@ -289,12 +304,20 @@ public sealed class RouteTracker(Router router)
             Clear();
             return true;
         }
+        if (_planning is { IsCompleted: true })
+        {
+            (Route, _segment, _planning) = (_planning.GetAwaiter().GetResult(), 0, null);
+        }
         var stray = Route is null ? double.PositiveInfinity : Follow(at);
-        if ((mode != _mode || stray > StrayM(mode)) && (now - _plannedAt >= MinRecomputeS || mode != _mode))
+        if (_planning is null && (mode != _mode || stray > StrayM(mode)) && (now - _plannedAt >= MinRecomputeS || mode != _mode))
         {
             (_mode, _plannedAt, _segment) = (mode, now, 0);
-            Route = router.Find(at, target, mode);
-            if (Route is not null) Follow(at);
+            if (background) _planning = Task.Run(() => router.Find(at, target, mode));
+            else
+            {
+                Route = router.Find(at, target, mode);
+                if (Route is not null) Follow(at);
+            }
         }
         if (Route is null) RemainingM = Router.Distance(at, target);
         return false;

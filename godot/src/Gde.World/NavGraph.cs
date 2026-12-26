@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace Gde.World;
 
 [Flags]
@@ -10,10 +8,9 @@ public readonly record struct NavNode(double X, double Y);
 /// <summary>One direction of a road segment. AgainstOneWay: closed to drivers and riders, open to people on foot.</summary>
 public readonly record struct NavEdge(int From, int To, double Length, double SpeedMps, Access Access, bool AgainstOneWay, bool Bridge);
 
-/// <summary>Road graph of the built tiles (NAV section, type 13). Edges are directed.</summary>
+/// <summary>Road graph of built tiles (NAV section, type 13). Edges are directed.</summary>
 public sealed class NavGraph
 {
-    private const int NavSection = 13;
     private readonly Dictionary<(long, long), int> _lookup = [];
     private readonly List<NavNode> _nodes = [];
     private readonly List<NavEdge> _edges = [];
@@ -35,6 +32,9 @@ public sealed class NavGraph
         return id;
     }
 
+    /// <summary>The node at this spot, or -1.</summary>
+    public int FindNode(double x, double y) => _lookup.TryGetValue(((long)Math.Round(x * 10), (long)Math.Round(y * 10)), out var id) ? id : -1;
+
     public void AddEdge(NavNode from, NavNode to, double length, double speedMps, Access access, bool againstOneWay = false, bool bridge = false)
     {
         var (a, b) = (Node(from.X, from.Y), Node(to.X, to.Y));
@@ -42,40 +42,33 @@ public sealed class NavGraph
         _edges.Add(new NavEdge(a, b, length, speedMps, access, againstOneWay, bridge));
     }
 
-    /// <summary>Loads the given tiles of a built world directory (index.json and .gdp packs).</summary>
+    internal static (long, long, long, long) SegmentKey(NavNode a, NavNode b) => ((long)(a.X * 10), (long)(a.Y * 10), (long)(b.X * 10), (long)(b.Y * 10));
+
+    /// <summary>Adds both directions of every row; a segment on a tile border is written into both tiles and added once.</summary>
+    public void Add(IReadOnlyList<NavRow> rows, HashSet<(long, long, long, long)> seen)
+    {
+        foreach (var row in rows)
+        {
+            if (!seen.Add(SegmentKey(row.A, row.B))) continue;
+            AddEdge(row.A, row.B, row.Length, row.SpeedMps, row.Access, false, row.Bridge);
+            AddEdge(row.B, row.A, row.Length, row.SpeedMps, row.Access, row.OneWay, row.Bridge);
+        }
+    }
+
+    /// <summary>Loads the given tiles of a built world directory; without keys the city tiles.</summary>
     public static NavGraph Load(string worldDirectory, IEnumerable<string>? tileKeys = null)
     {
-        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
-        var root = index.RootElement;
+        var index = WorldIndex.Open(worldDirectory);
+        var tiles = index.Tiles.Values;
+        if (tileKeys is null) tiles = tiles.Where(t => t.City);
+        else
+        {
+            var keys = tileKeys.ToHashSet();
+            tiles = tiles.Where(t => keys.Contains(t.Key));
+        }
         var graph = new NavGraph();
         var seen = new HashSet<(long, long, long, long)>();
-        foreach (var key in tileKeys ?? root.GetProperty("cityTiles").EnumerateArray().Select(k => k.GetString()!))
-        {
-            var tile = root.GetProperty("tiles").GetProperty(key);
-            var pack = root.GetProperty("packs").GetProperty(tile.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-            var blob = new byte[tile.GetProperty("len").GetInt32()];
-            using (var f = File.OpenRead(Path.Combine(worldDirectory, pack)))
-            {
-                f.Position = tile.GetProperty("off").GetInt64();
-                f.ReadExactly(blob);
-            }
-            if (!Gdt.ReadTile(blob).TryGetValue(NavSection, out var nav)) continue;
-            for (var r = 0; r < nav.Rows; r++)
-            {
-                var p = nav.Points("p", r);
-                if (p.Length < 2) continue;
-                var (a, b) = (new NavNode(p[0].X, p[0].Y), new NavNode(p[^1].X, p[^1].Y));
-                // a segment on a tile border is written into both tiles
-                if (!seen.Add(((long)(a.X * 10), (long)(a.Y * 10), (long)(b.X * 10), (long)(b.Y * 10)))) continue;
-                var access = (Access)(int)nav.Number("acc", r, 0);
-                var oneWay = nav.Number("ow", r, 0) != 0;
-                var length = nav.Number("len", r, 0);
-                var speed = nav.Number("spd", r, 30);
-                var bridge = nav.Number("br", r, 0) != 0;
-                graph.AddEdge(a, b, length, speed, access, false, bridge);
-                graph.AddEdge(b, a, length, speed, access, oneWay, bridge);
-            }
-        }
+        foreach (var tile in WorldIndex.Read(tiles.OrderBy(t => (t.I, t.J)))) graph.Add(tile.Roads, seen);
         return graph;
     }
 }

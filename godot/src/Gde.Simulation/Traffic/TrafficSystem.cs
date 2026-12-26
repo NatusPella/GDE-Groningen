@@ -38,12 +38,12 @@ public sealed partial class TrafficSystem : ISystem
         public int ClearedController;
     }
 
-    private readonly TrafficNetwork _network;
+    private TrafficNetwork _network;
     private readonly TrafficSettings _settings;
     private readonly Vehicle[] _vehicles;
     private readonly int[] _routes;
     private readonly VehicleView[] _views;
-    private readonly bool[] _closed;
+    private bool[] _closed;
     private readonly List<(double X, double Y, double Radius)> _closures = [];
     private int _viewCount;
     private long _nextId = 1;
@@ -64,6 +64,53 @@ public sealed partial class TrafficSystem : ISystem
     public string Key => "traffic";
 
     public TrafficNetwork Network => _network;
+
+    /// <summary>
+    /// Takes over a network of other tiles between two ticks. Vehicles keep their road; one whose road is no
+    /// longer loaded disappears.
+    /// </summary>
+    public void Use(TrafficNetwork network)
+    {
+        var old = _network;
+        _network = network;
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            ref var vehicle = ref _vehicles[v];
+            if (!vehicle.Alive) continue;
+            var at = v * RouteLength;
+            var kept = 0;
+            while (kept < vehicle.RouteCount)
+            {
+                var e = Same(old, _routes[at + kept]);
+                if (e < 0) break;
+                _routes[at + kept++] = e;
+            }
+            if (kept == 0) { vehicle.Alive = false; continue; }
+            vehicle.RouteCount = kept;
+            if (vehicle.Previous >= 0) vehicle.Previous = Same(old, vehicle.Previous);
+            if (vehicle.ClearedController >= 0)
+            {
+                var was = old.Signals.Controllers[vehicle.ClearedController];
+                vehicle.ClearedController = -1;
+                for (var c = 0; c < network.Signals.Controllers.Count; c++)
+                {
+                    var now = network.Signals.Controllers[c];
+                    if (Math.Abs(now.X - was.X) < 1 && Math.Abs(now.Y - was.Y) < 1) vehicle.ClearedController = c;
+                }
+            }
+        }
+        _closed = new bool[network.EdgeCount];
+        MarkClosed();
+        _usedEdgeCount = _usedNodeCount = _claimCount = 0;
+        InitDriving(_vehicles.Length);
+        BuildViews();
+    }
+
+    private int Same(TrafficNetwork old, int edge)
+    {
+        var e = old.Edge(edge);
+        return _network.Find(old.Node(e.From), old.Node(e.To));
+    }
 
     /// <summary>The vehicles after the last tick. Valid until the next one.</summary>
     public ReadOnlySpan<VehicleView> Vehicles => _views.AsSpan(0, _viewCount);

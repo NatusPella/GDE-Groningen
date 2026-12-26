@@ -26,7 +26,7 @@ public sealed partial class PedestrianSystem : ISystem
     private const int MaxPlayers = 32;
     private const int PlansPerTick = 4;
 
-    private readonly WalkNetwork _net;
+    private WalkNetwork _net;
     private readonly IPedestrianEnvironment _environment;
     private readonly IPedestrianObstacles? _obstacles;
     private readonly PedestrianConfig _config;
@@ -65,6 +65,37 @@ public sealed partial class PedestrianSystem : ISystem
     }
 
     public string Key => "pedestrians";
+
+    /// <summary>
+    /// Takes over a network of other tiles between two ticks. Walkers keep their way; one whose way is no
+    /// longer loaded looks for another and otherwise disappears.
+    /// </summary>
+    public void Use(WalkNetwork network)
+    {
+        var old = _net;
+        _net = network;
+        for (var i = 0; i < _high; i++)
+        {
+            if (!_alive[i]) continue;
+            var had = _edge[i] >= 0;
+            if (had) _edge[i] = network.Find(old, _edge[i]);
+            var kept = _pathAt[i];
+            while (kept < _pathLength[i])
+            {
+                var e = network.Find(old, _path[i * MaxPath + kept]);
+                if (e < 0) break;
+                _path[i * MaxPath + kept++] = e;
+            }
+            _pathLength[i] = kept;
+            if (_goal[i] >= 0) _goal[i] = network.NodeAt(old.X(_goal[i]), old.Y(_goal[i]));
+            if (had && _edge[i] < 0)
+            {
+                _pathLength[i] = 0;
+                Rejoin(i);
+                if (_edge[i] < 0) Remove(i);
+            }
+        }
+    }
 
     public int Count => _capacity - _freeCount;
 

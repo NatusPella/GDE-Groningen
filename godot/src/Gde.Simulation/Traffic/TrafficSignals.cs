@@ -36,9 +36,13 @@ public sealed class TrafficSignals
         _controller = new int[network.EdgeCount];
         _axis = new int[network.EdgeCount];
         Array.Fill(_controller, -1);
-        for (var e = 0; e < network.EdgeCount; e++)
+        // in order of place, so that a rebuilt network groups the same stop lines and keeps the same phase
+        var lines = Enumerable.Range(0, network.EdgeCount)
+            .Where(e => network.Rule[e] == ArmRule.Signal && (network.CarEdge[e] || network.BikeEdge[e]))
+            .OrderBy(e => network.Nodes[network.Edges[e].To].X).ThenBy(e => network.Nodes[network.Edges[e].To].Y)
+            .ThenBy(e => network.Nodes[network.Edges[e].From].X).ThenBy(e => network.Nodes[network.Edges[e].From].Y);
+        foreach (var e in lines)
         {
-            if (network.Rule[e] != ArmRule.Signal || !(network.CarEdge[e] || network.BikeEdge[e])) continue;
             var node = network.Nodes[network.Edges[e].To];
             var found = -1;
             for (var c = 0; c < _controllers.Count && found < 0; c++)

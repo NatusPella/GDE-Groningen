@@ -31,19 +31,36 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
     public readonly PedestrianSystem Pedestrians;
     private readonly WorldPos[] _cars = new WorldPos[512];
     private int _carCount;
+    private sealed record Networks(TrafficNetwork Traffic, WalkNetwork Walk, RoadRouter Police, GameWorld.Walls Walls);
+
+    /// <summary>The tiles around the players; the networks and walls follow them.</summary>
+    private readonly WorldStreamer<Networks> _streamer;
+    private readonly Point[] _spots = new Point[64];
+    private bool _settled;
+
+    /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>
+    public Task<ProvinceRouter> ProvinceRoutes => _provinceRoutes.Value;
+    private readonly Lazy<Task<ProvinceRouter>> _provinceRoutes;
 
     public GameSession(string worldDirectory, string dataDirectory, string saveDirectory)
     {
-        World = GameWorld.Load(worldDirectory);
-        var graph = NavGraph.Load(worldDirectory);
+        World = new GameWorld();
+        var index = WorldIndex.Open(worldDirectory);
+        _streamer = new WorldStreamer<Networks>(index, Build);
+        _provinceRoutes = new Lazy<Task<ProvinceRouter>>(() => Task.Run(() => ProvinceRouter.Load(index)));
+        // until somebody is in the world: the city centre
+        var start = _streamer.LoadNow([new Point(0, 0)]);
+        World.Use(start.Walls);
         Economy = EconomyModule.AddTo(Simulation, EconomyCatalog.Load(Path.Combine(dataDirectory, "economy")));
         Vehicles = new VehicleSystem(VehicleCatalog.Parse(File.ReadAllText(Path.Combine(dataDirectory, "vehicles", "vehicles.json"))), World, Economy.Wallet);
-        Traffic = new TrafficSystem(new TrafficNetwork(graph, TrafficMap.Load(worldDirectory)));
-        Police = new PoliceSystem(Economy.Wallet, this, graph);
+        Traffic = new TrafficSystem(start.Traffic);
+        // the speed cameras stay where the city's roads put them, whatever is loaded
+        Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(NavGraph.Load(worldDirectory)));
+        Police.Use(start.Police);
         StoryContent = StoryContent.Load(Path.Combine(dataDirectory, "story"));
         Story = new StorySystem(StoryContent, Economy.Wallet, this);
         Weather = new WeatherSystem(Clock);
-        Pedestrians = new PedestrianSystem(new WalkNetwork(graph), this);
+        Pedestrians = new PedestrianSystem(start.Walk, this);
         Simulation.Add(Clock);
         Simulation.Add(Weather);
         Simulation.Add(Pedestrians);
@@ -58,9 +75,46 @@ public sealed class GameSession : IPoliceSurroundings, IStoryFacts, IPedestrianE
         World.Cars(() => _cars.AsSpan(0, _carCount));
     }
 
+    private static Networks Build(LoadedArea area)
+    {
+        var graph = area.Graph();
+        var map = new TrafficMap();
+        foreach (var tile in area.Tiles) map.Add(tile);
+        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles));
+    }
+
+    private void Use(Networks networks)
+    {
+        Traffic.Use(networks.Traffic);
+        Pedestrians.Use(networks.Walk);
+        Police.Use(networks.Police);
+        World.Use(networks.Walls);
+    }
+
+    private int Spots()
+    {
+        var count = 0;
+        var players = Simulation.Players;
+        for (var i = 0; i < players.Count && count < _spots.Length; i++)
+            if (players[i].Connected) _spots[count++] = new Point(players[i].Position.X, players[i].Position.Y);
+        return count;
+    }
+
+    private void Stream()
+    {
+        var count = Spots();
+        if (count == 0) return;
+        var spots = _spots.AsSpan(0, count);
+        // the first time there is somebody, their surroundings are there at once
+        var built = _settled ? _streamer.Update(spots, Simulation.TickCount) : _streamer.LoadNow(spots);
+        _settled = true;
+        if (built is not null) Use(built);
+    }
+
     public void Step()
     {
         Simulation.Step();
+        Stream();
         _carCount = 0;
         foreach (var car in Traffic.Vehicles)
             if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;

@@ -2,7 +2,10 @@ using Gde.World;
 
 namespace Gde.Traffic;
 
-/// <summary>The road graph prepared for driving: per-edge geometry, usable parts, junctions, signals and a spawn grid. Immutable.</summary>
+/// <summary>
+/// The road graph prepared for driving: per-edge geometry, usable parts, junctions, signals and a spawn grid. Immutable.
+/// For a graph of a few tiles, leadsOut marks the nodes where the roads go on outside it.
+/// </summary>
 public sealed class TrafficNetwork
 {
     public const double CellSize = 64;
@@ -31,8 +34,25 @@ public sealed class TrafficNetwork
     public NavEdge Edge(int edge) => Edges[edge];
     public NavNode Node(int node) => Nodes[node];
 
-    public TrafficNetwork(NavGraph graph, TrafficMap? map = null)
+    /// <summary>A part of at least this many nodes is driven on even when it does not reach the edge of the loaded area.</summary>
+    private const int LooseNodes = 100;
+
+    private readonly NavGraph _graph;
+    private readonly bool[]? _leadsOut;
+
+    /// <summary>The edge between two spots, or -1. Used to carry vehicles over to a new network.</summary>
+    public int Find(NavNode from, NavNode to)
     {
+        var (a, b) = (_graph.FindNode(from.X, from.Y), _graph.FindNode(to.X, to.Y));
+        if (a < 0 || b < 0) return -1;
+        foreach (var e in Outgoing[a])
+            if (Edges[e].To == b) return e;
+        return -1;
+    }
+
+    public TrafficNetwork(NavGraph graph, TrafficMap? map = null, Func<NavNode, bool>? leadsOut = null)
+    {
+        _graph = graph;
         Edges = [.. graph.Edges];
         Nodes = [.. graph.Nodes];
         var (nodes, edges) = (Nodes.Length, Edges.Length);
@@ -69,25 +89,50 @@ public sealed class TrafficNetwork
         }
         for (var n = 0; n < nodes; n++) Junction[n] = neighbours[n] is { Count: >= 3 };
 
+        if (leadsOut is not null)
+        {
+            _leadsOut = new bool[nodes];
+            for (var n = 0; n < nodes; n++) _leadsOut[n] = leadsOut(Nodes[n]);
+        }
+
         CarEdge = LargestComponent(Access.Car);
         BikeEdge = LargestComponent(Access.Bike);
         BuildGrid();
         Signals = new TrafficSignals(this);
     }
 
-    /// <summary>Edges of the largest strongly connected part, so nobody drives into a trap or a lone stub.</summary>
+    /// <summary>
+    /// Edges of the largest strongly connected part, so nobody drives into a trap or a lone stub. In a loaded
+    /// area the world outside is one extra node that joins every road leading out, so that players far apart
+    /// all have traffic and a one way street cut by the border stays in use.
+    /// </summary>
     private bool[] LargestComponent(Access access)
     {
         bool Open(int e) => (Edges[e].Access & access) != 0 && !Edges[e].AgainstOneWay;
         var nodes = Nodes.Length;
-        int[] index = new int[nodes], low = new int[nodes], component = new int[nodes], next = new int[nodes];
-        var onStack = new bool[nodes];
+        var outside = _leadsOut is null ? -1 : nodes;
+        var count = _leadsOut is null ? nodes : nodes + 1;
+        // the ways out of a node: its open edges, plus the world outside where the node leads there
+        int[] doors = _leadsOut is null ? [] : [.. Enumerable.Range(0, nodes).Where(n => _leadsOut[n] && Outgoing[n].Any(Open))];
+        var door = new bool[count];
+        foreach (var n in doors) door[n] = true;
+        int Degree(int n) => n == outside ? doors.Length : Outgoing[n].Length + (door[n] ? 1 : 0);
+        int Target(int n, int k)
+        {
+            if (n == outside) return doors[k];
+            if (k == Outgoing[n].Length) return outside;
+            var e = Outgoing[n][k];
+            return Open(e) ? Edges[e].To : -1;
+        }
+
+        int[] index = new int[count], low = new int[count], component = new int[count], next = new int[count];
+        var onStack = new bool[count];
         var stack = new Stack<int>();
         var calls = new Stack<int>();
         var sizes = new List<int>();
         var counter = 0;
         Array.Fill(component, -1);
-        for (var start = 0; start < nodes; start++)
+        for (var start = 0; start < count; start++)
         {
             if (index[start] != 0) continue;
             calls.Push(start);
@@ -97,11 +142,10 @@ public sealed class TrafficNetwork
             while (calls.Count > 0)
             {
                 var n = calls.Peek();
-                if (next[n] < Outgoing[n].Length)
+                if (next[n] < Degree(n))
                 {
-                    var e = Outgoing[n][next[n]++];
-                    if (!Open(e)) continue;
-                    var m = Edges[e].To;
+                    var m = Target(n, next[n]++);
+                    if (m < 0) continue;
                     if (index[m] == 0)
                     {
                         index[m] = low[m] = ++counter;
@@ -130,9 +174,14 @@ public sealed class TrafficNetwork
         var best = 0;
         for (var c = 1; c < sizes.Count; c++)
             if (sizes[c] > sizes[best]) best = c;
+        if (outside >= 0) best = component[outside];
         var result = new bool[Edges.Length];
         for (var e = 0; e < Edges.Length; e++)
-            result[e] = Open(e) && Edges[e].From != Edges[e].To && component[Edges[e].From] == best && component[Edges[e].To] == best;
+        {
+            if (!Open(e) || Edges[e].From == Edges[e].To) continue;
+            var c = component[Edges[e].From];
+            result[e] = c == component[Edges[e].To] && (c == best || (outside >= 0 && sizes[c] >= LooseNodes));
+        }
         return result;
     }
 

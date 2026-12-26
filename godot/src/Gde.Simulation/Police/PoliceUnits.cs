@@ -26,8 +26,27 @@ public sealed partial class PoliceSystem
     }
 
     private readonly Unit[] _units = new Unit[MaxUnits];
-    private readonly RoadRouter? _router;
+    private RoadRouter? _router;
     private int _nextUnitId;
+
+    /// <summary>Takes over the roads of other tiles between two ticks; units keep the part of their way that is still there.</summary>
+    public void Use(RoadRouter roads)
+    {
+        var old = _router;
+        _router = roads;
+        foreach (var u in _units)
+        {
+            var kept = 0;
+            while (old is not null && kept < u.RouteCount)
+            {
+                var n = roads.NodeAt(old.Node(u.Route[kept]));
+                if (n < 0) break;
+                u.Route[kept++] = n;
+            }
+            u.RouteCount = kept;
+            u.RouteAt = Math.Min(u.RouteAt, kept);
+        }
+    }
 
     /// <summary>Upper bound for <see cref="TryGetUnit"/>.</summary>
     public int UnitSlots => _units.Length;
