@@ -1,0 +1,457 @@
+{
+ "xpThresholds": [
+  0,
+  50,
+  140,
+  300,
+  560,
+  950
+ ],
+ "payFactors": [
+  1,
+  1.05,
+  1.1,
+  1.16,
+  1.22,
+  1.3
+ ],
+ "uniqueXp": 8,
+ "maxXp": 100000,
+ "maxUnique": 120,
+ "allStartedBonus": 2000,
+ "allStartedName": "economy.career.allStarted",
+ "jobLevelRounds": [
+  0,
+  5,
+  12,
+  25,
+  45
+ ],
+ "jobTitles": [
+  "economy.jobTitle.1",
+  "economy.jobTitle.2",
+  "economy.jobTitle.3",
+  "economy.jobTitle.4",
+  "economy.jobTitle.5"
+ ],
+ "groups": [
+  {
+   "id": "vervoer",
+   "name": "economy.group.vervoer"
+  },
+  {
+   "id": "werk",
+   "name": "economy.group.werk"
+  },
+  {
+   "id": "spel",
+   "name": "economy.group.spel"
+  }
+ ],
+ "trades": [
+  {
+   "id": "trein",
+   "group": "vervoer",
+   "name": "economy.trade.trein.name",
+   "titles": [
+    "economy.trade.trein.title1",
+    "economy.trade.trein.title2",
+    "economy.trade.trein.title3",
+    "economy.trade.trein.title4",
+    "economy.trade.trein.title5",
+    "economy.trade.trein.title6"
+   ],
+   "startJob": null,
+   "firstJob": "economy.trade.trein.firstJob"
+  },
+  {
+   "id": "bus",
+   "group": "vervoer",
+   "name": "economy.trade.bus.name",
+   "titles": [
+    "economy.trade.bus.title1",
+    "economy.trade.bus.title2",
+    "economy.trade.bus.title3",
+    "economy.trade.bus.title4",
+    "economy.trade.bus.title5",
+    "economy.trade.bus.title6"
+   ],
+   "startJob": "lijn",
+   "firstJob": "economy.trade.bus.firstJob"
+  },
+  {
+   "id": "taxi",
+   "group": "vervoer",
+   "name": "economy.trade.taxi.name",
+   "titles": [
+    "economy.trade.taxi.title1",
+    "economy.trade.taxi.title2",
+    "economy.trade.taxi.title3",
+    "economy.trade.taxi.title4",
+    "economy.trade.taxi.title5",
+    "economy.trade.taxi.title6"
+   ],
+   "startJob": "taxi",
+   "firstJob": "economy.trade.taxi.firstJob"
+  },
+  {
+   "id": "bezorg",
+   "group": "vervoer",
+   "name": "economy.trade.bezorg.name",
+   "titles": [
+    "economy.trade.bezorg.title1",
+    "economy.trade.bezorg.title2",
+    "economy.trade.bezorg.title3",
+    "economy.trade.bezorg.title4",
+    "economy.trade.bezorg.title5",
+    "economy.trade.bezorg.title6"
+   ],
+   "startJob": "bezorger",
+   "firstJob": "economy.trade.bezorg.firstJob"
+  },
+  {
+   "id": "vracht",
+   "group": "vervoer",
+   "name": "economy.trade.vracht.name",
+   "titles": [
+    "economy.trade.vracht.title1",
+    "economy.trade.vracht.title2",
+    "economy.trade.vracht.title3",
+    "economy.trade.vracht.title4",
+    "economy.trade.vracht.title5",
+    "economy.trade.vracht.title6"
+   ],
+   "startJob": "vracht",
+   "firstJob": "economy.trade.vracht.firstJob"
+  },
+  {
+   "id": "water",
+   "group": "vervoer",
+   "name": "economy.trade.water.name",
+   "titles": [
+    "economy.trade.water.title1",
+    "economy.trade.water.title2",
+    "economy.trade.water.title3",
+    "economy.trade.water.title4",
+    "economy.trade.water.title5",
+    "economy.trade.water.title6"
+   ],
+   "startJob": "rondvaart",
+   "firstJob": "economy.trade.water.firstJob"
+  },
+  {
+   "id": "lucht",
+   "group": "vervoer",
+   "name": "economy.trade.lucht.name",
+   "titles": [
+    "economy.trade.lucht.title1",
+    "economy.trade.lucht.title2",
+    "economy.trade.lucht.title3",
+    "economy.trade.lucht.title4",
+    "economy.trade.lucht.title5",
+    "economy.trade.lucht.title6"
+   ],
+   "startJob": null,
+   "firstJob": "economy.trade.lucht.firstJob"
+  },
+  {
+   "id": "handhaving",
+   "group": "werk",
+   "name": "economy.trade.handhaving.name",
+   "titles": [
+    "economy.trade.handhaving.title1",
+    "economy.trade.handhaving.title2",
+    "economy.trade.handhaving.title3",
+    "economy.trade.handhaving.title4",
+    "economy.trade.handhaving.title5",
+    "economy.trade.handhaving.title6"
+   ],
+   "startJob": "fietsdepot",
+   "firstJob": "economy.trade.handhaving.firstJob"
+  },
+  {
+   "id": "kantoor",
+   "group": "werk",
+   "name": "economy.trade.kantoor.name",
+   "titles": [
+    "economy.trade.kantoor.title1",
+    "economy.trade.kantoor.title2",
+    "economy.trade.kantoor.title3",
+    "economy.trade.kantoor.title4",
+    "economy.trade.kantoor.title5",
+    "economy.trade.kantoor.title6"
+   ],
+   "startJob": "loket",
+   "firstJob": "economy.trade.kantoor.firstJob"
+  },
+  {
+   "id": "podium",
+   "group": "werk",
+   "name": "economy.trade.podium.name",
+   "titles": [
+    "economy.trade.podium.title1",
+    "economy.trade.podium.title2",
+    "economy.trade.podium.title3",
+    "economy.trade.podium.title4",
+    "economy.trade.podium.title5",
+    "economy.trade.podium.title6"
+   ],
+   "startJob": "promotie",
+   "firstJob": "economy.trade.podium.firstJob"
+  },
+  {
+   "id": "horeca",
+   "group": "werk",
+   "name": "economy.trade.horeca.name",
+   "titles": [
+    "economy.trade.horeca.title1",
+    "economy.trade.horeca.title2",
+    "economy.trade.horeca.title3",
+    "economy.trade.horeca.title4",
+    "economy.trade.horeca.title5",
+    "economy.trade.horeca.title6"
+   ],
+   "startJob": "vigilantia",
+   "firstJob": "economy.trade.horeca.firstJob"
+  },
+  {
+   "id": "kermis",
+   "group": "werk",
+   "name": "economy.trade.kermis.name",
+   "titles": [
+    "economy.trade.kermis.title1",
+    "economy.trade.kermis.title2",
+    "economy.trade.kermis.title3",
+    "economy.trade.kermis.title4",
+    "economy.trade.kermis.title5",
+    "economy.trade.kermis.title6"
+   ],
+   "startJob": "kermisdraai",
+   "firstJob": "economy.trade.kermis.firstJob"
+  },
+  {
+   "id": "landbouw",
+   "group": "werk",
+   "name": "economy.trade.landbouw.name",
+   "titles": [
+    "economy.trade.landbouw.title1",
+    "economy.trade.landbouw.title2",
+    "economy.trade.landbouw.title3",
+    "economy.trade.landbouw.title4",
+    "economy.trade.landbouw.title5",
+    "economy.trade.landbouw.title6"
+   ],
+   "startJob": "bietenoogst",
+   "firstJob": "economy.trade.landbouw.firstJob"
+  },
+  {
+   "id": "klus",
+   "group": "werk",
+   "name": "economy.trade.klus.name",
+   "titles": [
+    "economy.trade.klus.title1",
+    "economy.trade.klus.title2",
+    "economy.trade.klus.title3",
+    "economy.trade.klus.title4",
+    "economy.trade.klus.title5",
+    "economy.trade.klus.title6"
+   ],
+   "startJob": "helix",
+   "firstJob": "economy.trade.klus.firstJob"
+  },
+  {
+   "id": "padel",
+   "group": "spel",
+   "name": "economy.trade.padel.name",
+   "titles": [
+    "economy.trade.padel.title1",
+    "economy.trade.padel.title2",
+    "economy.trade.padel.title3",
+    "economy.trade.padel.title4",
+    "economy.trade.padel.title5",
+    "economy.trade.padel.title6"
+   ],
+   "startJob": null,
+   "firstJob": "economy.trade.padel.firstJob"
+  },
+  {
+   "id": "golf",
+   "group": "spel",
+   "name": "economy.trade.golf.name",
+   "titles": [
+    "economy.trade.golf.title1",
+    "economy.trade.golf.title2",
+    "economy.trade.golf.title3",
+    "economy.trade.golf.title4",
+    "economy.trade.golf.title5",
+    "economy.trade.golf.title6"
+   ],
+   "startJob": null,
+   "firstJob": "economy.trade.golf.firstJob"
+  },
+  {
+   "id": "hengelen",
+   "group": "spel",
+   "name": "economy.trade.hengelen.name",
+   "titles": [
+    "economy.trade.hengelen.title1",
+    "economy.trade.hengelen.title2",
+    "economy.trade.hengelen.title3",
+    "economy.trade.hengelen.title4",
+    "economy.trade.hengelen.title5",
+    "economy.trade.hengelen.title6"
+   ],
+   "startJob": null,
+   "firstJob": "economy.trade.hengelen.firstJob"
+  },
+  {
+   "id": "race",
+   "group": "spel",
+   "name": "economy.trade.race.name",
+   "titles": [
+    "economy.trade.race.title1",
+    "economy.trade.race.title2",
+    "economy.trade.race.title3",
+    "economy.trade.race.title4",
+    "economy.trade.race.title5",
+    "economy.trade.race.title6"
+   ],
+   "startJob": null,
+   "firstJob": "economy.trade.race.firstJob"
+  },
+  {
+   "id": "buiten",
+   "group": "spel",
+   "name": "economy.trade.buiten.name",
+   "titles": [
+    "economy.trade.buiten.title1",
+    "economy.trade.buiten.title2",
+    "economy.trade.buiten.title3",
+    "economy.trade.buiten.title4",
+    "economy.trade.buiten.title5",
+    "economy.trade.buiten.title6"
+   ],
+   "startJob": null,
+   "firstJob": "economy.trade.buiten.firstJob"
+  }
+ ],
+ "stats": [
+  {
+   "id": "discgolfRounds",
+   "trade": "golf",
+   "xp": 40,
+   "count": 1,
+   "premium": 20,
+   "onMedalOnly": false
+  },
+  {
+   "id": "pitchputtRounds",
+   "trade": "golf",
+   "xp": 28,
+   "count": 1,
+   "premium": 15,
+   "onMedalOnly": false
+  },
+  {
+   "id": "hengelSessions",
+   "trade": "hengelen",
+   "xp": 24,
+   "count": 1,
+   "premium": 10,
+   "onMedalOnly": false
+  },
+  {
+   "id": "skateRuns",
+   "trade": "buiten",
+   "xp": 10,
+   "count": 1,
+   "premium": 10,
+   "onMedalOnly": true
+  },
+  {
+   "id": "penaltySeries",
+   "trade": "buiten",
+   "xp": 12,
+   "count": 1,
+   "premium": 10,
+   "onMedalOnly": true
+  },
+  {
+   "id": "footballMatches",
+   "trade": "buiten",
+   "xp": 14,
+   "count": 1,
+   "premium": 10,
+   "onMedalOnly": false
+  },
+  {
+   "id": "skiRuns",
+   "trade": "buiten",
+   "xp": 10,
+   "count": 1,
+   "premium": 10,
+   "onMedalOnly": true
+  },
+  {
+   "id": "skatefietsRuns",
+   "trade": "buiten",
+   "xp": 8,
+   "count": 1,
+   "premium": 0,
+   "onMedalOnly": false
+  },
+  {
+   "id": "klimTops",
+   "trade": "buiten",
+   "xp": 15,
+   "count": 1,
+   "premium": 15,
+   "onMedalOnly": false
+  },
+  {
+   "id": "zwemRuns",
+   "trade": "buiten",
+   "xp": 8,
+   "count": 1,
+   "premium": 0,
+   "onMedalOnly": false
+  },
+  {
+   "id": "wandelingen",
+   "trade": "buiten",
+   "xp": 8,
+   "count": 1,
+   "premium": 0,
+   "onMedalOnly": false
+  },
+  {
+   "id": "heliRuns",
+   "trade": "lucht",
+   "xp": 22,
+   "count": 1,
+   "premium": 20,
+   "onMedalOnly": false
+  },
+  {
+   "id": "pannenkoekShifts",
+   "trade": "horeca",
+   "xp": 30,
+   "count": 1,
+   "premium": 20,
+   "onMedalOnly": false
+  },
+  {
+   "id": "reuzenradRides",
+   "trade": "kermis",
+   "xp": 10,
+   "count": 1,
+   "premium": 0,
+   "onMedalOnly": false
+  }
+ ],
+ "kmXp": {
+  "trein": 1.5,
+  "bus": 3,
+  "water": 3
+ }
+}

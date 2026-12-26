@@ -1,0 +1,104 @@
+[
+ {
+  "id": "wapens",
+  "name": "economy.shop.wapens.name",
+  "label": "economy.shop.wapens.label",
+  "tagline": "economy.shop.wapens.tagline"
+ },
+ {
+  "id": "pand",
+  "name": "economy.shop.pand.name",
+  "label": "economy.shop.pand.label",
+  "tagline": "economy.shop.pand.tagline"
+ },
+ {
+  "id": "kleding",
+  "name": "economy.shop.kleding.name",
+  "label": "economy.shop.kleding.label",
+  "tagline": "economy.shop.kleding.tagline"
+ },
+ {
+  "id": "kapper",
+  "name": "economy.shop.kapper.name",
+  "label": "economy.shop.kapper.label",
+  "tagline": "economy.shop.kapper.tagline"
+ },
+ {
+  "id": "tabak",
+  "name": "economy.shop.tabak.name",
+  "label": "economy.shop.tabak.label",
+  "tagline": "economy.shop.tabak.tagline"
+ },
+ {
+  "id": "super",
+  "name": "economy.shop.super.name",
+  "label": "economy.shop.super.label",
+  "tagline": "economy.shop.super.tagline"
+ },
+ {
+  "id": "snack",
+  "name": "economy.shop.snack.name",
+  "label": "economy.shop.snack.label",
+  "tagline": "economy.shop.snack.tagline"
+ },
+ {
+  "id": "fietsen",
+  "name": "economy.shop.fietsen.name",
+  "label": "economy.shop.fietsen.label",
+  "tagline": "economy.shop.fietsen.tagline"
+ },
+ {
+  "id": "fietsenmaker",
+  "name": "economy.shop.fietsenmaker.name",
+  "label": "economy.shop.fietsenmaker.label",
+  "tagline": "economy.shop.fietsenmaker.tagline"
+ },
+ {
+  "id": "auto",
+  "name": "economy.shop.auto.name",
+  "label": "economy.shop.auto.label",
+  "tagline": "economy.shop.auto.tagline"
+ },
+ {
+  "id": "tuning",
+  "name": "economy.shop.tuning.name",
+  "label": "economy.shop.tuning.label",
+  "tagline": "economy.shop.tuning.tagline"
+ },
+ {
+  "id": "boot",
+  "name": "economy.shop.boot.name",
+  "label": "economy.shop.boot.label",
+  "tagline": "economy.shop.boot.tagline"
+ },
+ {
+  "id": "spuit",
+  "name": "economy.shop.spuit.name",
+  "label": "economy.shop.spuit.label",
+  "tagline": "economy.shop.spuit.tagline"
+ },
+ {
+  "id": "eikea",
+  "name": "economy.shop.eikea.name",
+  "label": "economy.shop.eikea.label",
+  "tagline": "economy.shop.eikea.tagline"
+ },
+ {
+  "id": "heli",
+  "name": "economy.shop.heli.name",
+  "label": "economy.shop.heli.label",
+  "tagline": "economy.shop.heli.tagline"
+ },
+ {
+  "id": "jacht",
+  "name": "economy.shop.jacht.name",
+  "label": "economy.shop.jacht.label",
+  "tagline": "economy.shop.jacht.tagline"
+ },
+ {
+  "id": "garagebox",
+  "name": "economy.shop.garagebox.name",
+  "label": "economy.shop.garagebox.label",
+  "tagline": "economy.shop.garagebox.tagline"
+ }
+]
