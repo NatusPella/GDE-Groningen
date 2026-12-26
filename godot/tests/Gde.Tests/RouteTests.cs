@@ -67,6 +67,16 @@ public static class RouteTests
     }
 
     [Test]
+    public static void StartNeverOnAOneWayStub()
+    {
+        var g = Square();
+        Road(g, (50, 140), (50, 100), oneWay: true);
+        var route = new Router(g).Find(new Point(50, 138), new Point(0, 50), TravelMode.Car);
+        Check.That(route is not null, "leaves from the square");
+        Check.That(new Router(g).Find(new Point(0, 50), new Point(50, 138), TravelMode.Car) is not null, "and can be reached from it");
+    }
+
+    [Test]
     public static void NothingNearbyGivesNoRoute() =>
         Check.That(new Router(Square()).Find(new Point(5000, 5000), new Point(0, 0), TravelMode.Car) is null, "too far from any road");
 
@@ -106,6 +116,6 @@ public static class RouteTests
             }
         }
         Console.WriteLine($"city: {graph.Nodes.Count} nodes, {found}/{asked} routes, {clock.Elapsed.TotalMilliseconds / asked:0.0} ms each");
-        Check.That(found >= asked * 0.8, $"only {found} of {asked} routes found");
+        Check.That(found >= asked * 0.85, $"only {found} of {asked} routes found");
     }
 }

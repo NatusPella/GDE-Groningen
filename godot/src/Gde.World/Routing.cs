@@ -12,7 +12,7 @@ public sealed class Router
 
     private readonly NavGraph _graph;
     private readonly Dictionary<(int, int), List<int>> _grid = [];
-    private readonly Dictionary<TravelMode, int[]> _components = [];
+    private readonly Dictionary<TravelMode, Parts> _components = [];
     private readonly double[] _cost;
     private readonly int[] _via, _seen;
     private readonly PriorityQueue<int, double> _open = new();
@@ -67,20 +67,60 @@ public sealed class Router
 
     public static double Distance(Point a, Point b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
-    /// <summary>Weakly connected parts of the network for one mode, so a goal is never snapped onto an island.</summary>
-    private int[] Components(TravelMode mode)
+    private const int IslandNodes = 100;
+
+    private sealed record Parts(int[] Of, int[] Size, int Minimum);
+
+    /// <summary>
+    /// Strongly connected parts of the network for one mode (Tarjan), so that a start or goal is never snapped
+    /// onto an island or a one way stub that cannot be left or reached.
+    /// </summary>
+    private Parts Components(TravelMode mode)
     {
-        if (_components.TryGetValue(mode, out var parts)) return parts;
-        parts = Enumerable.Range(0, _graph.Nodes.Count).ToArray();
-        int Root(int n)
+        if (_components.TryGetValue(mode, out var cached)) return cached;
+        var count = _graph.Nodes.Count;
+        var (of, order, low, next) = (new int[count], new int[count], new int[count], new int[count]);
+        Array.Fill(of, -1);
+        var sizes = new List<int>();
+        var (open, walk) = (new Stack<int>(), new Stack<int>());
+        var visited = 0;
+        void Visit(int n)
         {
-            while (parts[n] != n) n = parts[n] = parts[parts[n]];
-            return n;
+            order[n] = low[n] = ++visited;
+            open.Push(n);
+            walk.Push(n);
         }
-        foreach (var edge in _graph.Edges)
-            if (Usable(edge, mode)) parts[Root(edge.From)] = Root(edge.To);
-        for (var n = 0; n < parts.Length; n++) parts[n] = Root(n);
-        return _components[mode] = parts;
+        for (var root = 0; root < count; root++)
+        {
+            if (order[root] != 0) continue;
+            Visit(root);
+            while (walk.TryPeek(out var node))
+            {
+                var outgoing = _graph.Outgoing(node);
+                if (next[node] < outgoing.Count)
+                {
+                    var edge = _graph.Edges[outgoing[next[node]++]];
+                    if (!Usable(edge, mode)) continue;
+                    if (order[edge.To] == 0) Visit(edge.To);
+                    else if (of[edge.To] < 0) low[node] = Math.Min(low[node], order[edge.To]);
+                    continue;
+                }
+                walk.Pop();
+                if (walk.TryPeek(out var parent)) low[parent] = Math.Min(low[parent], low[node]);
+                if (low[node] != order[node]) continue;
+                var size = 0;
+                int member;
+                do
+                {
+                    member = open.Pop();
+                    of[member] = sizes.Count;
+                    size++;
+                } while (member != node);
+                sizes.Add(size);
+            }
+        }
+        var minimum = Math.Min(IslandNodes, sizes.Count > 0 ? sizes.Max() : 0);
+        return _components[mode] = new Parts(of, sizes.ToArray(), minimum);
     }
 
     private Snap? Nearest(Point p, TravelMode mode, int component = -1)
@@ -98,7 +138,9 @@ public sealed class Router
                 foreach (var e in list)
                 {
                     var edge = _graph.Edges[e];
-                    if (!Usable(edge, mode) || (component >= 0 && parts[edge.From] != component)) continue;
+                    if (!Usable(edge, mode)) continue;
+                    var part = parts.Of[edge.From];
+                    if (part != parts.Of[edge.To] || (component >= 0 ? part != component : parts.Size[part] < parts.Minimum)) continue;
                     var (a, b) = (_graph.Nodes[edge.From], _graph.Nodes[edge.To]);
                     var (t, at) = Project(p, new Point(a.X, a.Y), new Point(b.X, b.Y));
                     var d = Distance(p, at);
@@ -132,7 +174,7 @@ public sealed class Router
     public NavRoute? Find(Point from, Point to, TravelMode mode)
     {
         if (Nearest(from, mode) is not { } start) return null;
-        var component = Components(mode)[_graph.Edges[start.Edge].From];
+        var component = Components(mode).Of[_graph.Edges[start.Edge].From];
         if (Nearest(to, mode, component) is not { } goal) return null;
 
         _search++;
