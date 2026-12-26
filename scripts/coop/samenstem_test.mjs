@@ -8,7 +8,8 @@ import fs from 'node:fs';
 const {createLink } = await import('../../game/js/net/memtransport.js');
 const N = await import('../../game/js/coopnet.js');
 const G = await import('../../game/js/coopgroep.js');
-const { jnAntwoord } = await import('../../game/js/jnvraag.js');
+const { jnAntwoord, zetInloop } = await import('../../game/js/jnvraag.js');
+zetInloop(0);
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
