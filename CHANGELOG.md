@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Autotuning: strepen en zijbanden liggen nu op het plaatwerk, koplampstijlen zitten om de echte lampen, lip en diffuser zweven niet meer los en de dakfiets lijkt op een fiets. De bietenrooier heeft zijn cabine weer voorop in plaats van onder de machine. Samen spelen: alleen beeld, iedereen ziet hetzelfde.
 - Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).
 
 ## [0.73.0] - 2026-12-25

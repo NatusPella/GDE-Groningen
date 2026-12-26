@@ -44,7 +44,9 @@ export function tractorCabMaten(len, wid) {
 // indeling moet passen (x0..x1, vloer, dak, halve breedte) en de plek van de bestuurder.
 const MAIDORSER = { x0: 0.55, x1: 2.05, floorY: 2.0, roofY: 3.3, hw: 1.09 };
 const LAADMACHINE = { x0: -0.65, x1: 0.45, floorY: 1.39, roofY: 2.04, hw: 0.66 };
-const MACHINE_MATEN = { maaidorser: MAIDORSER, laadmachine: LAADMACHINE };
+// de rooiercabine voorop boven het rooiaggregaat (buildBietenrooierGeo: glassCab x 1,55..3,0)
+const BIETENROOIER = { x0: 1.55, x1: 3.0, floorY: 1.6, roofY: 3.3, hw: 0.75 };
+const MACHINE_MATEN = { maaidorser: MAIDORSER, laadmachine: LAADMACHINE, bietenrooier: BIETENROOIER };
 
 // De cabine van een machine; zonder naam (bijvoorbeeld een test of een aanroep met
 // alleen de klasse) kiezen we op de stoelhoogte: de maaidorser zit hoog (y ~2,3), de

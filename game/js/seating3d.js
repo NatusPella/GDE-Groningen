@@ -48,6 +48,7 @@ function carKind(v) {
   if (n === 'quad') return 'quad';
   // de machines van de boerderij (#847): eigen zitposities, zie CAR_SEATS
   if (n === 'maaidorser') return 'maaier';
+  if (n === 'bietenrooier') return 'rooier';
   if (n === 'laadmachine') return 'laad';
   if (v.isAmbulance || n === 'foodtruck' || n === 'cashvan') return 'van';
   if (v.isHeroCar) return 'escort';
@@ -75,6 +76,7 @@ const CAR_SEATS = {
   // boven de dorskast (cabine 2,0..3,3 in buildMaaidorserMesh), de laadmachine laag in de kooi
   // (1,39..2,04 in buildLaadmachineMesh). De zittingen staan zo dat het hoofd en de eerste-
   // persooncamera in de raamband van het model vallen (hoofd = zitting + 0,65; oog = + 0,82).
+  rooier: { y: 1.88, pose: { recline: 0.1, footX: 0.5, footY: -0.3, arms: 'lap' } },
   maaier: { y: 2.28, pose: { recline: 0.1, footX: 0.5, footY: -0.3, arms: 'lap' } },
   laad: { y: 1.04, pose: { recline: 0.18, footX: 0.36, footY: -0.2, arms: 'lap' } },
 };
@@ -157,6 +159,11 @@ export function vehicleSeat(v, driver) {
       x = driver ? -0.1 : -0.62;   // 0,1 m verder naar voren: de grepen (x 0,46) liggen dan binnen armbereik (#1349)
       z = 0;
       if (!driver) y += 0.02;
+    } else if (k === 'rooier') {
+      // de rooiercabine voorop (buildBietenrooierGeo: x 1,55..3,0); één zitplaats in het midden
+      x = 2.2;
+      z = driver ? 0 : 0.4;
+      if (!driver) y -= 0.06;
     } else if (k === 'maaier') {
       // de maaidorser-cabine (buildMaaidorserMesh: x 0,55..2,05, z ±1,155); één zitplaats links
       x = 1.25;
