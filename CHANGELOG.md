@@ -9,9 +9,19 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 - In het verkeer rijden nu verhuiswagens, tankopleggers, diepladers, koel- en huifopleggers, auto's en busjes met een aanhanger, caravan, boot- of paardentrailer en klusbusjes met ladders op het dak. Lange voertuigen blijven uit krappe straatjes. Samen spelen: wereldverkeer, iedereen ziet hetzelfde.
+- De werktuigen van de boerderij zien er veel meer uit als echte machines: een ploeg met gebogen rijsters en een kouterschijf, een cultivator met kromme tanden en een rol, een zaaimachine met bak en zaaipijpen, en meer vorm aan mestwagen, spuit, maaier en aanhanger. Tijdens het werk draaien schijven, rol en strooiers en komt er nevel uit de spuit; bij zaaimachine, mestwagen en spuit zie je hoe vol ze zijn, en als je trekker in puin ligt hangt het werktuig scheef en roestig. Nog niet in het spel bekeken. Samen spelen: alleen beeld; een medespeler ziet de bewegingen, niet het vulpeil.
 - De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
 
 - Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).
+
+- Samen spelen: J en N beantwoorden een open groepsstemming ook terwijl je in een winkel of werkplaats staat, en de stemming gaat voor op een ouder aanbod dat ook op J wacht.
+- Samen spelen: stopt of wisselt de sessie tijdens je voorstel, of liep er al een stemming, dan kun je daarna gewoon opnieuw slapen of het voorstel doen.
+
+- App op de telefoon: een spel exporteren werkt nu. Je kiest zelf waar het bestand komt (#1610).
+
+- Webversie: het eerste bezoek na een uitgave haalt eerst de nieuwe versie op en herlaadt één keer, zodat oude en nieuwe bestanden niet door elkaar draaien (#1610).
+
+- Liep je langs een geparkeerde auto, dan kon die kort daarna heel even verdwijnen en weer terugkomen; het losse model blijft nu staan tot de auto weer in de straat getekend wordt (#1548). Nog niet in beeld bekeken. Samen spelen: lokaal bij iedereen.
 
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.
