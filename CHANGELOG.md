@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 - Samen spelen: loopt er een stemming om iemand te verwijderen, dan kan het spel pas daarna worden overgedragen, en tijdens een overdracht begint zo'n stemming niet. Eerder kon de speler die het spel overnam daardoor uit de sessie vallen.
+- De werktuigen van de boerderij zien er veel meer uit als echte machines: een ploeg met gebogen rijsters en een kouterschijf, een cultivator met kromme tanden en een rol, een zaaimachine met bak en zaaipijpen, en meer vorm aan mestwagen, spuit, maaier en aanhanger. Tijdens het werk draaien schijven, rol en strooiers en komt er nevel uit de spuit; bij zaaimachine, mestwagen en spuit zie je hoe vol ze zijn, en als je trekker in puin ligt hangt het werktuig scheef en roestig. Nog niet in het spel bekeken. Samen spelen: alleen beeld; een medespeler ziet de bewegingen, niet het vulpeil.
 - De kaart is rustiger als je uitgezoomd bent: eerst zie je wat belangrijk is (je doel, missies, je huis, stations, garages en zorg), en winkels en horeca pas als je tot op straatniveau inzoomt. Samen spelen: elke speler bekijkt de kaart op het eigen scherm.
 
 - Samen spelen: medespelers zien nu ook je vermomming, het zwart voor de kraak en de schoonmaakoverall. Eerst zagen zij je in je gewone kleding (#1611).
