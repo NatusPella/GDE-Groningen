@@ -1,0 +1,21 @@
+{
+  "police.why.collision": "Politiewagen geraakt: de politie komt",
+  "police.why.theft": "Een diefstal: de politie zag het",
+  "police.why.assault": "Een agent aangevallen: de politie komt",
+  "police.why.burglary": "De bewoner belde de politie: er wordt ingebroken",
+  "police.why.rampage": "Te veel overlast: de politie komt",
+  "police.why.witness": "Een getuige heeft de politie gebeld: ze zagen wat je deed",
+  "police.witnessCalling": "Een getuige belt de politie. Maak dat je wegkomt",
+  "police.escaped": "Je bent de politie kwijt",
+  "police.swapped": "Ander voertuig, uit het zicht: een ster minder",
+  "police.boxedIn": "Je bent klemgereden, wegwezen!",
+  "police.arrested": "Opgepakt door de politie",
+  "police.status.chase": "Ze zien je",
+  "police.status.search": "Ze zoeken je",
+  "police.camera.warning": "Flitspaal: je reed te hard. Dit is een waarschuwing; volgende keer een boete.",
+  "police.camera.fine": "Geflitst! Je reed te hard",
+  "police.offence.speeding": "Te hard gereden",
+  "police.fine.arrest": "Boete bij aanhouding",
+  "police.fine.camera": "Flitsboete",
+  "police.fine.speeding": "Verkeersboete"
+}

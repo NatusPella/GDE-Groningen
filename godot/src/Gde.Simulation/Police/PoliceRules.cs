@@ -1,0 +1,114 @@
+using Gde.Core;
+
+namespace Gde.Police;
+
+public enum RoadblockChoice { Fewer, Normal, More }
+
+/// <summary>Difficulty options of a save that touch the police (difficulty.js).</summary>
+public sealed record PoliceSettings(
+    double SearchRadius = 1, double WitnessRange = 1, int CutoffFrom = 2, RoadblockChoice Roadblocks = RoadblockChoice.Normal,
+    double Escape = 1, double Units = 1, double Fines = 1)
+{
+    public static readonly PoliceSettings Relaxed = new(0.85, 0.85, 3, RoadblockChoice.Fewer, 0.8, 0.75, 0.5);
+    public static readonly PoliceSettings Normal = new();
+    public static readonly PoliceSettings Hard = new(1.15, 1.1, 2, RoadblockChoice.More, 1.25, 1.25, 1.5);
+}
+
+/// <summary>One star level (wantedlevels.js). Radius in m, shrink in m/s, times in s.</summary>
+public readonly record struct WantedLevel(double SearchRadius, double Shrink, double LoseAfter, double Cooldown, double RoadblockEvery, double RoadblockLife, int FootCops);
+
+/// <summary>The numbers of the JavaScript game and the pure rules on them.</summary>
+public static class PoliceRules
+{
+    public const int MaxStars = 5;
+
+    private static readonly WantedLevel[] Levels =
+    [
+        new(70, 1.4, 4, 10, 0, 0, 1),
+        new(85, 1.3, 4.5, 12, 0, 0, 2),
+        new(100, 1.2, 5, 14, 22, 45, 3),
+        new(115, 1.1, 6, 17, 18, 50, 5),
+        new(130, 1.0, 7, 20, 14, 55, 5),
+    ];
+
+    public static WantedLevel Level(int stars) => Levels[Math.Clamp(stars, 1, MaxStars) - 1];
+
+    public const double SearchMinRadius = 25;
+    public const double SwapCooldown = 60;
+    public const double MismatchDecay = 2.5;
+
+    public const double SeeRangeCar = 55, SeeRangeFoot = 32, HeliSeeRadius = 14;
+    public const double SightInterval = 0.25;
+
+    // crime.js
+    public const double StarHeat = 130, RampageHeat = 220, HeatCoolPerSecond = 7;
+    public const double WitnessQuiet = 30, WitnessLoud = 45;
+    public const double CallMin = 7, CallMax = 11;
+    public const int BurglaryStars = 3;
+
+    public static double Severity(CrimeKind kind) => kind switch
+    {
+        CrimeKind.Collision => 60,
+        CrimeKind.Theft => 130,
+        CrimeKind.Assault => 100,
+        CrimeKind.Burglary => 45,
+        _ => 0, // speeding is a fine, never a star (offences.js)
+    };
+
+    // traffic (offences.js, flitspaalrules.js)
+    public const double SpeedMarginKmh = 20;
+    public const long SpeedFine = 45;
+    public const double SpeedingCooldown = 60, SpeedingWatchRange = 45;
+    public const double CameraRadius = 6, CameraCooldown = 15, CameraFlatLimitKmh = 60;
+
+    // arrest (police.js)
+    public const double FootBustRange = 1.5, FootBustMaxSpeed = 3.4, FootBustTime = 1;
+    public const double CarBustMaxSpeed = 2, CarBustCarRange = 6, CarBustCopRange = 4.1, CarBustTime = 2;
+
+    /// <summary>A fine per star, never more than a fifth of what you carry (economy.js bustFine), scaled by difficulty.</summary>
+    public static long BustFine(int stars, long money, double factor = 1)
+    {
+        var fine = Math.Min(stars * 60L, Math.Max(0, money) / 5);
+        return (long)Math.Round(fine * Math.Clamp(factor, 0.5, 1.5), MidpointRounding.AwayFromZero);
+    }
+
+    // units (wantedlevels.js, police.js)
+    private static readonly int[] CarTargets = [1, 2, 3, 4, 7];
+    private static readonly int[] CountryTargets = [1, 1, 2, 2, 3];
+    private static readonly double[] TopSpeeds = [30, 32, 35, 39, 44, 50];
+    private static readonly double[] Accels = [5.5, 6, 6.5, 7, 7.5, 8];
+
+    public static double TopSpeed(int stars) => TopSpeeds[Math.Clamp(stars, 0, MaxStars)];
+    public static double Acceleration(int stars) => Accels[Math.Clamp(stars, 0, MaxStars)];
+
+    public static int CarTarget(int stars, bool country, bool night, double unitsFactor)
+    {
+        if (stars < 1) return 0;
+        var at = Math.Min(stars, MaxStars) - 1;
+        var target = Math.Max(1, (int)Math.Round((country ? CountryTargets[at] : CarTargets[at]) * unitsFactor, MidpointRounding.AwayFromZero));
+        return night && stars >= 2 ? target + 1 : target;
+    }
+
+    public static double CarStagger(int stars, bool country, bool night)
+    {
+        var stagger = country ? 6 : 1.4 + (stars <= 1 ? 1 : 0);
+        return night ? stagger * 0.8 : stagger;
+    }
+
+    public static int FootTarget(int stars) => stars < 1 ? 0 : Math.Min(stars >= 4 ? 5 : 3, Level(stars).FootCops);
+
+    public const int InterceptorFrom = 3, InterceptorEvery = 3;
+    public const double InterceptorBoost = 1.12;
+    public const int MotorFrom = 4, MotorMax = 2, HeliFrom = 4;
+
+    /// <summary>Seconds between roadblocks and their lifetime; false when this level gets none.</summary>
+    public static bool TryRoadblockPlan(int stars, RoadblockChoice choice, out double every, out double life)
+    {
+        var (from, factor) = choice switch { RoadblockChoice.Fewer => (4, 1.4), RoadblockChoice.More => (2, 0.75), _ => (3, 1.0) };
+        (every, life) = (0, 0);
+        if (stars < from) return false;
+        var level = Level(stars);
+        (every, life) = level.RoadblockEvery > 0 ? (level.RoadblockEvery * factor, level.RoadblockLife) : (26 * factor, 40);
+        return true;
+    }
+}
