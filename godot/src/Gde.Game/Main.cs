@@ -31,7 +31,7 @@ public partial class Main : Node3D
         _bench = Number(args, "--bench", 0);
         _report = args.GetValueOrDefault("--report");
         ReadTestArguments(args);
-        _manual = (_bench == 0 && _shots is null) || _demo;
+        _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0;
 
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);

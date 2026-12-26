@@ -130,7 +130,7 @@ public partial class Main
         var layer = new CanvasLayer { Layer = 4 };
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
-        _sheets.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _sheets.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _shop = new ChoiceMenu { Layer = 4 };
         AddChild(_shop);
         _notices = new Notices(_session.ProgressCatalog, Translate) { Me = Me };
