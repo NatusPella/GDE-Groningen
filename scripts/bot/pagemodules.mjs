@@ -5,12 +5,24 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const PAGE_MODULES = { nav: '__botNav', board: '__botBoard', bikerace: '__botBikeRace', race: '__botRace', stunt: '__botStunt', landroute: '__botLandRoute', boat: '__botBoat', menu: '__botMenu', cheatplan: '__botCheat' };
+export const PAGE_MODULES = {
+  nav: '__botNav',
+  board: '__botBoard',
+  bikerace: '__botBikeRace',
+  race: '__botRace',
+  stunt: '__botStunt',
+  landroute: '__botLandRoute',
+  boat: '__botBoat',
+  menu: '__botMenu',
+  cheatplan: '__botCheat',
+};
 
 export function pageModules() {
-  return Object.entries(PAGE_MODULES).map(([file, global]) => {
-    const src = fs.readFileSync(path.join(HERE, file + '.mjs'), 'utf8');
-    const names = [...src.matchAll(/^export (?:const|function|class) (\w+)/gm)].map((m) => m[1]);
-    return `window.${global} = (() => {\n${src.replace(/^export (const|function|class) /gm, '$1 ')}\nreturn { ${names.join(', ')} };\n})();\n`;
-  }).join('');
+  return Object.entries(PAGE_MODULES)
+    .map(([file, global]) => {
+      const src = fs.readFileSync(path.join(HERE, file + '.mjs'), 'utf8');
+      const names = [...src.matchAll(/^export (?:const|function|class) (\w+)/gm)].map((m) => m[1]);
+      return `window.${global} = (() => {\n${src.replace(/^export (const|function|class) /gm, '$1 ')}\nreturn { ${names.join(', ')} };\n})();\n`;
+    })
+    .join('');
 }

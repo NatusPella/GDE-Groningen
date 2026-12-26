@@ -2,7 +2,20 @@
 // Samen spelen: de soort gaat als index mee in het uiterlijkrecord (rec.lading), de gast tekent dezelfde lading.
 
 // achteraan toevoegen: de index gaat over het net
-export const LADINGEN = ['kisten', 'leeg', 'aardappelen', 'bieten', 'uien', 'graan', 'hooi', 'fruit', 'stammen', 'buizen', 'pallets', 'machine'];
+export const LADINGEN = [
+  'kisten',
+  'leeg',
+  'aardappelen',
+  'bieten',
+  'uien',
+  'graan',
+  'hooi',
+  'fruit',
+  'stammen',
+  'buizen',
+  'pallets',
+  'machine',
+];
 const OP_KAR = ['kisten', 'aardappelen', 'bieten', 'uien', 'hooi', 'fruit', 'stammen', 'leeg'];
 
 const isOpen = (model) => model.vorm === 'dieploplegger' || model.kar === 'bagage';

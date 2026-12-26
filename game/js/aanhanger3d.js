@@ -7,19 +7,31 @@ import { richWheelGeometry } from './vehicle_kit.js';
 import { KARREN } from './aanhanger.js';
 import { bouwLading } from './lading3d.js';
 
-const WIT = 0xeeeee8, HOUT = 0x8a5a2b, DONKER = 0x2a2b2d, ZILVER = 0xa7adb3, WR = 0.27;
+const WIT = 0xeeeee8,
+  HOUT = 0x8a5a2b,
+  DONKER = 0x2a2b2d,
+  ZILVER = 0xa7adb3,
+  WR = 0.27;
 const cache = new Map();
 const eens = (key, maak) => {
-  if (!cache.has(key)) { const g = maak(); g.userData.shared = true; cache.set(key, g); }
+  if (!cache.has(key)) {
+    const g = maak();
+    g.userData.shared = true;
+    cache.set(key, g);
+  }
   return cache.get(key);
 };
 
 // x = 0 is de trekhaak, negatief is naar achteren; len is de hele lengte met dissel.
 function karGeo(soort, len, w, lading) {
   const B = new GeoBuilder(3);
-  const x1 = -0.9, x0 = -len, mx = (x0 + x1) / 2, l = x1 - x0, hw = w / 2;
-  B.box(-0.5, 0.45, 0, 1.0, 0.07, 0.1, DONKER);                   // dissel
-  B.box(mx, 0.45, 0, l, 0.08, w - 0.3, DONKER);                   // chassis
+  const x1 = -0.9,
+    x0 = -len,
+    mx = (x0 + x1) / 2,
+    l = x1 - x0,
+    hw = w / 2;
+  B.box(-0.5, 0.45, 0, 1.0, 0.07, 0.1, DONKER); // dissel
+  B.box(mx, 0.45, 0, l, 0.08, w - 0.3, DONKER); // chassis
   for (const s of [1, -1]) {
     B.box(mx - 0.15, WR * 2 + 0.07, s * (hw - 0.08), WR * 2.6, 0.05, 0.24, DONKER); // spatbord
     B.box(x0 - 0.01, 0.55, s * (hw - 0.22), 0.04, 0.1, 0.2, C.TAIL, G_LAMP);
@@ -32,9 +44,9 @@ function karGeo(soort, len, w, lading) {
   } else if (soort === 'boot') {
     B.box(mx, 0.72, 0, l, 0.3, w - 0.45, WIT);
     B.box(mx, 0.9, 0, l - 0.3, 0.08, w - 0.35, 0x1f5f8a);
-    B.box(x1 + 0.1, 0.72, 0, 0.35, 0.22, (w - 0.45) * 0.5, WIT);  // boeg
+    B.box(x1 + 0.1, 0.72, 0, 0.35, 0.22, (w - 0.45) * 0.5, WIT); // boeg
     B.box(mx + 0.2, 1.08, 0, 0.5, 0.3, 0.7, ZILVER);
-    B.box(x0 - 0.05, 0.75, 0, 0.18, 0.4, 0.2, DONKER);            // buitenboordmotor
+    B.box(x0 - 0.05, 0.75, 0, 0.18, 0.4, 0.2, DONKER); // buitenboordmotor
   } else {
     const top = soort === 'caravan' ? 2.45 : soort === 'paard' ? 2.3 : 1.85;
     const huid = soort === 'gesloten' ? ZILVER : WIT;
@@ -63,20 +75,28 @@ export function hangKarAan(group, v, mats) {
   const w = Math.min(2.1, v.model.wid + 0.1);
   const rear = new THREE.Group();
   rear.position.x = -v.model.len / 2;
-  rear.add(new THREE.Mesh(eens(`kar|${k.id}|${w}|${v.model.lading || ''}`, () => karGeo(k.id, k.len, w, v.model.lading)), mats));
+  rear.add(
+    new THREE.Mesh(
+      eens(`kar|${k.id}|${w}|${v.model.lading || ''}`, () => karGeo(k.id, k.len, w, v.model.lading)),
+      mats,
+    ),
+  );
   const wiel = eens(`karwiel`, () => richWheelGeometry(WR, 0.2, C));
   const assen = k.id === 'caravan' || k.id === 'paard' ? [-k.len * 0.55, -k.len * 0.55 - 0.6] : [-k.len * 0.65];
   const wielen = [];
-  for (const x of assen) for (const s of [1, -1]) {
-    const m = new THREE.Mesh(wiel, mats[0]);
-    m.position.set(x, WR, s * (w / 2 - 0.08));
-    rear.add(m); wielen.push(m);
-  }
+  for (const x of assen)
+    for (const s of [1, -1]) {
+      const m = new THREE.Mesh(wiel, mats[0]);
+      m.position.set(x, WR, s * (w / 2 - 0.08));
+      rear.add(m);
+      wielen.push(m);
+    }
   rear.userData.wheels = wielen;
   rear.userData.maxHoek = 1.65;
   group.add(rear);
   group.userData.busRear = rear;
-  (group.userData.wheels ||= []).push(...wielen);
+  group.userData.wheels ||= [];
+  group.userData.wheels.push(...wielen);
 }
 
 // De losse kar: dezelfde bak, met het midden van het voertuig halverwege en een steunpootje onder de dissel.
@@ -87,7 +107,15 @@ export function losseKarMesh(v, mats) {
   delete group.userData.busRear; // een losse kar scharniert niet
   if (!rear) return group;
   rear.position.x = v.model.len / 2;
-  const poot = new THREE.Mesh(eens('karpoot', () => { const B = new GeoBuilder(3); B.box(0, 0.22, 0, 0.08, 0.44, 0.08, DONKER); B.box(0, 0.02, 0, 0.2, 0.04, 0.2, DONKER); return B.build(); }), mats);
+  const poot = new THREE.Mesh(
+    eens('karpoot', () => {
+      const B = new GeoBuilder(3);
+      B.box(0, 0.22, 0, 0.08, 0.44, 0.08, DONKER);
+      B.box(0, 0.02, 0, 0.2, 0.04, 0.2, DONKER);
+      return B.build();
+    }),
+    mats,
+  );
   poot.position.x = -0.35;
   rear.add(poot);
   group.userData.wheelRadius = WR;
@@ -99,18 +127,27 @@ export function legLadders(group, v, mats) {
   const romp = group.userData.body;
   if (!v.model.klus || !romp?.geometry) return;
   romp.geometry.computeBoundingBox();
-  const dak = romp.geometry.boundingBox.max.y, L = v.model.len, w = v.model.wid;
+  const dak = romp.geometry.boundingBox.max.y,
+    L = v.model.len,
+    w = v.model.wid;
   const geo = eens(`ladders|${L}|${w}|${dak.toFixed(2)}`, () => {
     const B = new GeoBuilder(3);
-    const x = -L * 0.12, l = L * 0.62;
+    const x = -L * 0.12,
+      l = L * 0.62;
     for (const dx of [-l * 0.4, l * 0.4]) {
       B.box(x + dx, dak + 0.1, 0, 0.07, 0.05, w * 0.82, DONKER);
       for (const s of [1, -1]) B.box(x + dx, dak + 0.04, s * w * 0.36, 0.07, 0.1, 0.07, DONKER);
     }
-    for (const z of [0.12, 0.5]) B.box(x + 0.1, dak + 0.17, z, l, 0.07, 0.05, ZILVER);        // ladderbomen
-    for (let i = 0; i <= 10; i++) B.box(x + 0.1 - l / 2 + 0.05 + i * (l - 0.1) / 10, dak + 0.17, 0.31, 0.04, 0.04, 0.36, ZILVER);
-    for (const [z, c] of [[-0.18, 0x6a6f74], [-0.34, HOUT], [-0.5, HOUT]]) B.box(x - 0.1, dak + 0.18, z, l * 1.08, 0.09, 0.09, c); // buis en balken
-    B.box(x + 0.1 + l / 2, dak + 0.17, 0.31, 0.06, 0.12, 0.44, C.TAIL);                        // rood lapje aan de ladder
+    for (const z of [0.12, 0.5]) B.box(x + 0.1, dak + 0.17, z, l, 0.07, 0.05, ZILVER); // ladderbomen
+    for (let i = 0; i <= 10; i++)
+      B.box(x + 0.1 - l / 2 + 0.05 + (i * (l - 0.1)) / 10, dak + 0.17, 0.31, 0.04, 0.04, 0.36, ZILVER);
+    for (const [z, c] of [
+      [-0.18, 0x6a6f74],
+      [-0.34, HOUT],
+      [-0.5, HOUT],
+    ])
+      B.box(x - 0.1, dak + 0.18, z, l * 1.08, 0.09, 0.09, c); // buis en balken
+    B.box(x + 0.1 + l / 2, dak + 0.17, 0.31, 0.06, 0.12, 0.44, C.TAIL); // rood lapje aan de ladder
     return B.build();
   });
   romp.add(new THREE.Mesh(geo, mats));

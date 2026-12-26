@@ -8,23 +8,42 @@ import { KARREN } from './aanhanger.js';
 import { OPLEGGER_VOOR } from './vehicle_oplegger.js';
 import { normalizeAngle } from './util.js';
 
-const KOPPEL_AFSTAND = 2.5;   // m tussen de trekhaak en het koppelpunt van de losse kar
-const KOPPEL_HOEK = 1.0;      // rad
+const KOPPEL_AFSTAND = 2.5; // m tussen de trekhaak en het koppelpunt van de losse kar
+const KOPPEL_HOEK = 1.0; // rad
 const TREKT = new Set(['hatch', 'sedan', 'wagon', 'suv', 'pickup', 'van']);
 const STIL = 0.6;
 
 // Vanaf het midden van een losse kar naar voren tot zijn koppelpunt.
 const totKoppeling = (m) => (m.vorm ? (m.len - 2 * OPLEGGER_VOOR) / 2 : m.len / 2);
-const trekhaak = (v) => ({ x: v.x - Math.cos(v.angle) * v.model.len / 2, y: v.y - Math.sin(v.angle) * v.model.len / 2 });
+const trekhaak = (v) => ({
+  x: v.x - (Math.cos(v.angle) * v.model.len) / 2,
+  y: v.y - (Math.sin(v.angle) * v.model.len) / 2,
+});
 
 function losKoppel(world, v) {
   const m = v.model;
   if (!m.trailer || !isLosseAanhanger(m)) return null;
   const pose = busTrailerPose(v);
-  const los = { name: 'aanhanger', wid: m.kar ? Math.min(2.1, m.wid + 0.1) : m.wid, color: m.color, maxSpeed: 1, accel: 1, brake: 8, turnRate: 1,
-    ...(m.lading ? { lading: m.lading } : {}), ...(m.kar ? { kar: m.kar, len: m.trailer } : { vorm: m.vorm, len: m.trailer + OPLEGGER_VOOR, potenSinds: performance.now() }) }; // de poten schuiven uit
+  const los = {
+    name: 'aanhanger',
+    wid: m.kar ? Math.min(2.1, m.wid + 0.1) : m.wid,
+    color: m.color,
+    maxSpeed: 1,
+    accel: 1,
+    brake: 8,
+    turnRate: 1,
+    ...(m.lading ? { lading: m.lading } : {}),
+    ...(m.kar
+      ? { kar: m.kar, len: m.trailer }
+      : { vorm: m.vorm, len: m.trailer + OPLEGGER_VOOR, potenSinds: performance.now() }),
+  }; // de poten schuiven uit
   const terug = totKoppeling(los);
-  const kar = new Vehicle(pose.jx - Math.cos(pose.angle) * terug, pose.jy - Math.sin(pose.angle) * terug, pose.angle, los);
+  const kar = new Vehicle(
+    pose.jx - Math.cos(pose.angle) * terug,
+    pose.jy - Math.sin(pose.angle) * terug,
+    pose.angle,
+    los,
+  );
   kar.z = v.z || 0;
   kar.parked = true; // het verkeer ruimt hem niet op
   world.vehicles.push(kar);
@@ -40,14 +59,18 @@ function koppelbaar(world, v) {
   const m = v.model;
   if (m.trailer) return null;
   const haak = trekhaak(v);
-  let beste = null, afstand = KOPPEL_AFSTAND;
+  let beste = null,
+    afstand = KOPPEL_AFSTAND;
   for (const k of world.vehicles) {
     if (k.model.name !== 'aanhanger' || k.wrecked) continue;
     if (k.model.kar ? !TREKT.has(m.name) : !(m.name === 'truck' && m.vorm === 'trekker')) continue;
     if (Math.abs(normalizeAngle(v.angle - k.angle)) > KOPPEL_HOEK) continue;
     const t = totKoppeling(k.model);
     const d = Math.hypot(k.x + Math.cos(k.angle) * t - haak.x, k.y + Math.sin(k.angle) * t - haak.y);
-    if (d < afstand) { afstand = d; beste = k; }
+    if (d < afstand) {
+      afstand = d;
+      beste = k;
+    }
   }
   return beste;
 }
@@ -74,7 +97,10 @@ export function koppelToets(world, v) {
   const kan = !heeft && koppelbaar(world, v);
   if (!heeft && !kan) return null;
   if (Math.abs(v.speed) > STIL) return 'Sta stil om te koppelen.';
-  if (heeft) { losKoppel(world, v); return 'Losgekoppeld.'; }
+  if (heeft) {
+    losKoppel(world, v);
+    return 'Losgekoppeld.';
+  }
   koppel(world, v);
   return 'Aangekoppeld.';
 }
