@@ -14,6 +14,8 @@
     <GameSource Include="../../src/Gde.Game/GameSession.cs;../../src/Gde.Game/GameWorld.cs" />
     <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs" />
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs" />
+    <!-- the engine-free parts of input -->
+    <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
   </ItemGroup>
   <Target Name="LinkGameSources" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
