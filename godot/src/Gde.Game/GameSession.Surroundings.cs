@@ -1,16 +1,14 @@
 using Gde.Core;
 using Gde.Countryside;
-using Gde.Economy;
 using Gde.Places;
 using Gde.Progress;
-using Gde.Story;
 using Gde.Terrain;
 using Gde.World;
 
 namespace Gde.Game;
 
-/// <summary>What story, progress and countryside need to know of the rest of the game, and the terrain tiles under it.</summary>
-public sealed partial class GameSession : IStoryFacts, IProgressSurroundings, ICountrysideEnvironment, ICountrysideSurroundings
+/// <summary>What progress and countryside need to know of the rest of the game, and the terrain tiles under it.</summary>
+public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnvironment, ICountrysideSurroundings
 {
     private const double OutsideTheCity = 7000;
 
@@ -43,22 +41,6 @@ public sealed partial class GameSession : IStoryFacts, IProgressSurroundings, IC
                 return;
             }
         }
-    }
-
-    /// <summary>"wanted", "night", or "owns:" with "bike", a vehicle or a weapon.</summary>
-    public bool Has(PlayerId player, string fact)
-    {
-        if (fact == "wanted") return Police.Status(player).Stars > 0;
-        if (fact == "night") return Clock.Night > 0.5;
-        if (!fact.StartsWith("owns:", StringComparison.Ordinal)) return false;
-        var what = fact["owns:".Length..];
-        if (what == "bike")
-        {
-            foreach (var vehicle in Economy.Catalog.Vehicles.Values)
-                if (vehicle.Shop == "fietsen" && Economy.Garage.Find(player, vehicle.Id) is not null) return true;
-            return false;
-        }
-        return Economy.Garage.Find(player, what) is not null || Economy.Shop.HasWeapon(player, what);
     }
 
     ProgressVehicle? IProgressSurroundings.Vehicle(PlayerId player) => Vehicles.VehicleOf(player) is { } v

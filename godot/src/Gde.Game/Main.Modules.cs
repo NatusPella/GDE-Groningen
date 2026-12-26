@@ -12,6 +12,7 @@ using Gde.Game.Places;
 using Gde.Game.Progress;
 using Gde.Game.Services;
 using Gde.Game.SideJobs;
+using Gde.Game.Story;
 using Gde.Game.Ui;
 using Gde.Game.Wardrobe;
 using Gde.Story;
@@ -37,6 +38,7 @@ public partial class Main
     private SheetScreen? _sheet;
     private Control _sheets = null!;
     private ChoiceMenu? _shop;
+    private StoryGuideView _guide = null!;
     private Notices? _notices;
     private BusinessPages _businessPages = null!;
     private FarmPages _farmPages = null!;
@@ -87,10 +89,13 @@ public partial class Main
         _craft = new CraftController(_session.Craft, Me, Send, _texts);
         AddChild(_craft);
         SetupSheets();
+        AddChild(_guide = new StoryGuideView(_session, Me));
 
         _hud.SaveChosen += SaveGame;
         _hud.LoadChosen += LoadGame;
         _hud.QuitChosen += Quit;
+        _hud.AddMenu("ui.story.errands", ShowErrands);
+        _hud.AddMenu("ui.wait_night", WaitForNight);
         _hud.AddMenu("progressui.title", () => Open(_achievementPages));
         _hud.AddMenu("businessui.title", () => Open(_businessPages));
         _hud.AddMenu("businessui.farm.title", () => Open(_farmPages));
@@ -157,6 +162,7 @@ public partial class Main
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _interiors!.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
+        _guide.Update(Focus, _originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _craft!.Refresh(Focus, _originX, _originY);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };

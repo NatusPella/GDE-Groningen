@@ -25,6 +25,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly VehicleSystem Vehicles;
     public readonly StorySystem Story;
     public readonly StoryContent StoryContent;
+    public readonly StoryWorld StoryWorld;
     public readonly SaveStore Saves;
     public readonly MapSystem Map = new();
     public readonly PhoneSystem Phone = new();
@@ -61,14 +62,13 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         VehicleCatalog = VehicleCatalog.Parse(File.ReadAllText(Path.Combine(dataDirectory, "vehicles", "vehicles.json")));
         CraftData = CraftData.Load(dataDirectory);
         // the runways over the ground, or no aircraft can land
-        var airfield = new AirfieldWorld(World, CraftData.Strips);
+        // and the field a mission lands on, which is not one of the lesson strips
+        var airfield = new AirfieldWorld(World, [.. CraftData.Strips, new Strip("story", 30056.2, 1501.9, 0, 1000, 1000)]);
         Vehicles = new VehicleSystem(VehicleCatalog, airfield, Economy.Wallet);
         Traffic = new TrafficSystem(start.Traffic);
         // the speed cameras stay where the city's roads put them, whatever is loaded
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
-        StoryContent = StoryContent.Load(Path.Combine(dataDirectory, "story"));
-        Story = new StorySystem(StoryContent, Economy.Wallet, this);
         Weather = new WeatherSystem(Clock);
         Pedestrians = new PedestrianSystem(start.Walk, this);
         Simulation.Add(Clock);
@@ -77,7 +77,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Vehicles);
         Simulation.Add(Traffic);
         Simulation.Add(Police);
-        Simulation.Add(Story);
+        var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
+        (Story, StoryWorld, StoryContent) = (story.Story, story.World, story.Content);
         Simulation.Add(_imported);
         Simulation.Add(Map);
         Simulation.Add(Phone);

@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Economy;
+using Gde.Environment;
 using Gde.Net;
 using Gde.Places;
 using Gde.Story;
@@ -72,7 +73,14 @@ public partial class Main
     {
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
-        if (_driving) return Math.Abs(_speed) < 1.5 ? (T("ui.exit"), Leave) : null;
+        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
+        if (_driving)
+        {
+            if (Math.Abs(_speed) >= 1.5) return null;
+            // wanted at the paint shop: E sprays the car instead of getting out
+            if (_session.Police.Status(Me).Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
+            return (T("ui.exit"), Leave);
+        }
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         var sites = _session.PlaceCatalog.Sites;
@@ -94,6 +102,29 @@ public partial class Main
     }
 
     private void Act() => Action()?.Do();
+
+    private void WaitForNight() => Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, StoryFacts.NightFrom));
+
+    /// <summary>The optional steps the player has come by; picking a finished one does nothing.</summary>
+    private void ShowErrands()
+    {
+        var steps = _session.StoryContent.Steps;
+        var reached = _session.Story.CurrentStep(Me) is { } current ? _session.StoryContent.IndexOf(current.Id) : steps.Length;
+        var choices = new List<(string, Action)> { (T("ui.story.main"), () => Pick(null)) };
+        for (var i = 0; i < Math.Min(reached + 1, steps.Length); i++)
+        {
+            var step = steps[i];
+            if (step.Optional) choices.Add((T(new TextKey(step.Title)), () => Pick(step.Id)));
+        }
+        _shop!.Show(T("ui.story.errands"), T("ui.story.errands_footer"), choices);
+        Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    private void Pick(string? step)
+    {
+        Send(new PickStoryStep(Me, step));
+        _shop!.Close();
+    }
 
     private Vehicle? NearVehicle
     {
@@ -120,8 +151,11 @@ public partial class Main
         (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
     }
 
+    private (string, Action) Respray() => (T("ui.respray"), () => Send(new ResprayCommand(Me)));
+
     private (string, Action)? ShopAction(string shop)
     {
+        if (shop == "spuit") return Respray();
         if (shop == "kapper") return (string.Format(T("ui.shop.open"), T("economy.shop.kapper.name")), () => Open(_barberPages));
         var goods = Goods(shop).ToList();
         if (goods.Count == 0) return null;

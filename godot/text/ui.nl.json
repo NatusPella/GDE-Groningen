@@ -31,5 +31,11 @@
   "ui.achievement": "Prestatie: {0}",
   "ui.paid": "Verdiend: € {0}",
   "ui.room": "Kamercode: {0}",
-  "ui.imported": "Je oude spel is ingelezen"
+  "ui.imported": "Je oude spel is ingelezen",
+  "ui.story.act": "E: doen",
+  "ui.story.errands": "Losse klussen",
+  "ui.story.errands_footer": "1-8 kiezen · 0 meer · E sluiten",
+  "ui.story.main": "Terug naar het verhaal",
+  "ui.respray": "E: auto overspuiten",
+  "ui.wait_night": "Wachten tot de nacht"
 }

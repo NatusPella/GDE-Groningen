@@ -27,15 +27,4 @@ public static class SessionWiringTests
         for (var i = 0; i < 5; i++) session.Step();
         Check.That(session.Vehicles.Vehicles.Any(v => v.Spec.Id == job.Vehicle), $"no {job.Vehicle} for job {job.Id}");
     }
-
-    [Test]
-    public static void StoryFacts()
-    {
-        var session = Open();
-        Check.That(!session.Has(One, "wanted") && !session.Has(One, "owns:bike"), "a new player is not wanted and has no bike");
-        var bike = session.Economy.Catalog.Vehicles.Values.First(v => v.Shop == "fietsen" && v.Unlock is null);
-        session.Simulation.Enqueue(new BuyCommand(One, "fietsen", bike.Id));
-        session.Step();
-        Check.That(session.Has(One, "owns:bike") && session.Has(One, "owns:" + bike.Id), "a bought bike is not seen by the story");
-    }
 }
