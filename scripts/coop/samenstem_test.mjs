@@ -240,11 +240,11 @@ t('loopt er al een stemming, dan hoort de tweede voorsteller dat meteen en telt 
 });
 t('een stemming krijgt J vóór een ouder aanbod dat ook op J wacht', () => {
   const s = sessie(2); s.step(1); s.hw.clock = 22;
+  const gw = s.gs[1].gw, aanbod = () => { jnAntwoord(gw, 'handel'); }; // het aanbod is ouder dan de stemming
+  s.step(0.2, aanbod);
   G.groepAkkoord(s.gs[0].gw, 'slapen', null, () => {}, null, { uur: 8 });
-  s.step(0.3);
-  const gw = s.gs[1].gw;
-  s.step(1, () => { jnAntwoord(gw, 'handel'); });
-  gw.input.s.add('j'); s.step(0.5, () => { jnAntwoord(gw, 'handel'); });
+  s.step(0.3, aanbod);
+  gw.input.s.add('j'); s.step(0.5, aanbod);
   assert.equal(gw.coopStem, null, 'de stem is uitgebracht');
 });
 console.log(`samenstem_test: ${n} tests ok`);
