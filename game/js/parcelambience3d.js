@@ -20,16 +20,21 @@ import { createFieldLayer } from './parcelfield3d.js';
 export const GROUND_R = 720;       // m: kavels als kleurvlak
 export const DESIGN_R = 760;       // m: ontwerpen in het geheugen
 export const PLANT_R = 85;         // m: planten
-export const PLANT_CAP = 2400;     // planten in totaal
+export const PLANT_CAP = 3600;     // planten in totaal
 export const PROP_R = 260;         // m: balen, struiken, trekkers
 export const HERD_R = 420;         // m: vee
 export const QUAD_CAP = 1200;
 export const ANIMAL_CAP = 150;     // dieren in totaal (nu zichtbaar): de dichtstbijzijnde kudden gaan voor
 export const TROUGH_CAP = 60;
 export const BALE_CAP = 300, SHRUB_CAP = 500;
+export const CANOPY_CAP = 2200;    // vakken staand gewas
+export const CANOPY_CELL = 22;     // m per vak
+export const CANOPY_FROM = 70;     // m: dichterbij staan de losse planten
+export const CANOPY_H = { mais: 1.9, graan: 0.75, koolzaad: 0.95, aardappelen: 0.45, bieten: 0.4, uien: 0.35 };
 export const FADE_S = 0.9;
 export const TICK_S = 2.5;         // hoe vaak de stroken en planten opnieuw bepaald worden (de speltijd loopt langzaam)
 
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1), c3 = new THREE.Color();
 const UP = new THREE.Vector3(0, 1, 0), ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
 const hash01 = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
@@ -45,6 +50,25 @@ export function stripeGeometry(n = 8) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+
+// Een vak van 1 x 1 met zes rijen staand gewas (hoogte 1): schuine flanken, een donkere voet en een lichte, ongelijke kruin.
+export function canopyGeometry(rijen = 6) {
+  const pos = [], col = [];
+  const punt = (p, c) => { pos.push(...p); col.push(c, c, c); };
+  const vlak = (a, b, c, d) => { for (const [p, k] of [a, b, c, a, c, d]) punt(p, k); };
+  const br = 1 / rijen;
+  for (let i = 0; i < rijen; i++) {
+    const z = -0.5 + i * br, h0 = 0.86 + 0.14 * ((i * 7) % 3) / 2, h1 = 0.86 + 0.14 * ((i * 5 + 1) % 3) / 2, m = z + br / 2;
+    const l0 = [[-0.5, 0, z], 0.55], l1 = [[0.5, 0, z], 0.55], r0 = [[-0.5, 0, z + br], 0.55], r1 = [[0.5, 0, z + br], 0.55], t0 = [[-0.5, h0, m], 1.12], t1 = [[0.5, h1, m], 1.12];
+    vlak(l0, t0, t1, l1); vlak(r1, t1, t0, r0);
+    for (const p of [l0, r0, t0, l1, t1, r1]) punt(p[0], p[1]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
   return g;
 }
 
@@ -88,12 +112,14 @@ export function createAmbience(env) {
     return g;
   })();
   const troughs = instanced(troughGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), TROUGH_CAP, true);
-  group.add(quads, bales, shrubs, troughs);
-  for (const m of [quads, bales, shrubs, troughs]) applyInteriorCut(m.material, { street: true }); // F3s: geen maaistroken, balen of struiken door de vloer van een binnenset
+  const canopy = instanced(canopyGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), CANOPY_CAP);
+  canopy.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CANOPY_CAP * 3), 3);
+  group.add(quads, bales, shrubs, troughs, canopy);
+  for (const m of [quads, bales, shrubs, troughs, canopy]) applyInteriorCut(m.material, { street: true }); // F3s: geen maaistroken, balen of struiken door de vloer van een binnenset
   // F4g (#1460): deze laag ontstaat na de opwarm bij de start (de eerste frame van het spel): de programma's gaan meteen naar de opwarm (env.warm),
   // anders linkten ze bij het eerste weiland in beeld. Hetzelfde voor elke plantmesh die later bijkomt.
   const field = createFieldLayer(env, group);   // sloten, hekken, palen, schuilhutten, silo's, geiten, liggende dieren en vogels (parcelfield.js)
-  if (env.warm) env.warm(group);
+  if (env.warm) { env.warm(group); env.warm(canopy); }
   const plantMat = plantMateriaal();
   const plantMeshes = new Map();
   const plantMesh = (crop, stadium) => {
@@ -169,7 +195,7 @@ export function createAmbience(env) {
   // ---- stroken, planten, balen en struiken ----
   function rebuild() {
     const tH = S.tH;
-    let nq = 0, nb = 0, ns = 0, np = 0;
+    let nq = 0, nb = 0, ns = 0, np = 0, nk = 0;
     const plantCount = new Map();
     const plantLists = [];
     const shown = [...S.shown].map((id) => S.designs.get(id)).filter((e) => e && e.d).map((e) => e.d)
@@ -191,6 +217,22 @@ export function createAmbience(env) {
           q4.setFromAxisAngle(UP, -d.a);
           m4.compose(p3.set(x, ground(x, y) + 0.05, y), q4, s3.set(q.len * sh, 1, Math.max(0.01, wid)));
           quads.setMatrixAt(nq, m4); quads.setColorAt(nq, c3.setHex(look.ground)); nq++;
+          // staand gewas op afstand, in vakken: zo is een akker ook ver weg vol en hoog
+          const hoog = look.plant && !look.plant.sparse ? (CANOPY_H[look.plant.crop] || 0) * clamp01(look.plant.growth) : 0;
+          if (hoog > 0.2) {
+            const nu = Math.max(1, Math.round(q.len / CANOPY_CELL)), nv = Math.max(1, Math.round(wid / CANOPY_CELL));
+            const cl = q.len / nu, cw = wid / nv, gewas = A.LOOK[look.plant.crop];
+            c3.setHex(look.plant.growth > 0.7 ? gewas.rijp : gewas.jong);
+            for (let i = 0; i < nu && nk < CANOPY_CAP; i++) {
+              for (let j = 0; j < nv && nk < CANOPY_CAP; j++) {
+                const [cx, cy] = A.toWorld(d.a, q.u0 + (i + 0.5) * cl, vm - wid / 2 + (j + 0.5) * cw);
+                if (Math.hypot(cx - S.viewX, cy - S.viewY) < CANOPY_FROM) continue;
+                if (exl && exl.some(([ex, ey, er]) => Math.hypot(cx - ex, cy - ey) < er + Math.max(cl, cw) / 2)) continue;
+                m4.compose(p3.set(cx, ground(cx, cy) + 0.05, cy), q4, s3.set(cl * sh, hoog * sh, cw * sh));
+                canopy.setMatrixAt(nk, m4); canopy.setColorAt(nk, c3); nk++;
+              }
+            }
+          }
           if (look.plant && dist < PLANT_R + q.len / 2 && np < PLANT_CAP) {
             const pl = look.plant, lay = layoutOf(pl.crop, pl.sparse);
             const vA = q.v0 + f0 * q.wid + 1, vB = q.v0 + f1 * q.wid - 1;
@@ -246,8 +288,8 @@ export function createAmbience(env) {
       }
     }
     troughs.count = nt; S.stats.troughs = nt;
-    quads.count = nq; bales.count = nb; shrubs.count = ns;
-    for (const o of [quads, bales, shrubs, troughs]) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
+    quads.count = nq; bales.count = nb; shrubs.count = ns; canopy.count = nk; S.stats.canopy = nk;
+    for (const o of [quads, bales, shrubs, troughs, canopy]) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
     for (const [k, m] of plantMeshes) { m.count = plantCount.get(k) || 0; m.instanceMatrix.needsUpdate = true; }
     void plantLists;
     S.stats.quads = nq; S.stats.bales = nb; S.stats.shrubs = ns; S.stats.plants = np;
@@ -327,7 +369,7 @@ export function createAmbience(env) {
   }
   const shrinkOfNear = (a) => { const id = a.key.split(':')[1].split('#')[0]; return shrinkOf(id); };
 
-  const layoutOf = (crop, sparse) => (sparse ? { across: 5.5, along: 5.0, scale: 1.3 } : crop === 'gras' ? { across: 3.0, along: 2.6, scale: 1.25 } : crop === 'graan' ? { across: 2.8, along: 2.4, scale: 1.2 } : crop === 'koolzaad' ? { across: 3.0, along: 2.6, scale: 1.15 } : crop === 'mais' ? { across: 2.6, along: 2.2, scale: 1.15 } : { across: 3.0, along: 2.6, scale: 1.4 });
+  const layoutOf = (crop, sparse) => (sparse ? { across: 5.5, along: 5.0, scale: 1.3 } : crop === 'gras' ? { across: 3.0, along: 2.6, scale: 1.25 } : crop === 'graan' ? { across: 2.2, along: 1.8, scale: 1.2 } : crop === 'koolzaad' ? { across: 3.0, along: 2.6, scale: 1.15 } : crop === 'mais' ? { across: 1.9, along: 1.5, scale: 1.25 } : { across: 3.0, along: 2.6, scale: 1.4 });
 
   // view: { x, y (speler of camera), day, clock }
   function update(dt, view) {

@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Het platteland is voller: meer akkers staan vol met hoge mais en graan, ook in de verte zie je het gewas staan, en er lopen meer dieren in de wei. Samen spelen: alles volgt uit het perceel en de speltijd, iedereen ziet hetzelfde.
 
 ## [0.73.0] - 2026-12-25
 - Staat er een gebouw tussen jou en de weg, dan tekent de routeplanner geen lange streep meer naar een straat ver weg; de lijn begint op de dichtstbijzijnde straat. Nog niet in beeld bekeken. Samen spelen: elke speler heeft een eigen route.

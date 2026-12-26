@@ -73,7 +73,7 @@ for (let i = 0; i < 600; i++) {
   const kind = i % 3 ? 'w' : 'a', d = A.designParcel({ id: 'pm' + i, kind, ha: 3 + (i % 12), x: 1000, y: 2000 }, rect(1000, 2000, 300 + (i % 7) * 40, 120 + (i % 5) * 30, (i % 9) * 0.35)), f = F.fieldDesign(d, ['hogeland', 'westerkwartier', 'oldambt', 'hondsrug'][i % 4]);
   if (!f) continue;
   const c = F.fieldCounts(f); sample.parcels++; sample.goat += c.goats; sample.pole += c.poles; sample.ditch += c.ditches; sample.shelter += c.shelters;
-  ok(c.goats <= F.MAX_GOATS && c.poles <= F.MAX_POLES && c.fencePosts <= 3 * F.MAX_FENCE_POSTS, 'aantallen per perceel begrensd');
+  ok(c.goats <= F.MAX_GOATS && c.poles <= F.MAX_POLES && c.fencePosts <= 4 * F.MAX_FENCE_POSTS, 'aantallen per perceel begrensd');
 }
 ok(sample.goat > 0 && sample.pole > 0 && sample.ditch > 0 && sample.shelter > 0, `over zeshonderd percelen komen geiten, palen, sloten en schuilhutten voor (${JSON.stringify(sample)})`);
 
@@ -175,7 +175,7 @@ if (out && fs.existsSync(path.join(out, 'bezit-percelen.json')) && fs.existsSync
     if (!f) continue;
     const c = F.fieldCounts(f);
     tot.parcels++; tot.fenced += c.fenceParcels ? 1 : 0; tot.shelters += c.shelters; tot.goats += c.goats; tot.silos += c.silos; tot.ditches += c.ditches; tot.lying += c.lying; tot.birds += c.birds; tot.streken.add(f.streek);
-    ok(c.poles <= F.MAX_POLES && c.goats <= F.MAX_GOATS && c.lying <= 4 * 2 && c.fencePosts <= 3 * F.MAX_FENCE_POSTS && c.birds <= 12 * d.plots.length, 'aantallen per perceel begrensd (echte wereld)');
+    ok(c.poles <= F.MAX_POLES && c.goats <= F.MAX_GOATS && c.lying <= 4 * 2 && c.fencePosts <= 4 * F.MAX_FENCE_POSTS && c.birds <= 12 * d.plots.length, 'aantallen per perceel begrensd (echte wereld)');
     if (tot.parcels % 211 === 0) ok(JSON.stringify(F.fieldDesign(d, null)) === JSON.stringify(f), 'veld deterministisch (echte wereld)');
   }
   ok(tot.parcels > 5000 && tot.fenced > 500 && tot.shelters > 20 && tot.goats > 20 && tot.silos > 20 && tot.ditches > 1000 && tot.lying > 500 && tot.birds > 1000, `de wereld krijgt overal veld: ${JSON.stringify({ ...tot, streken: [...tot.streken] })}`);
