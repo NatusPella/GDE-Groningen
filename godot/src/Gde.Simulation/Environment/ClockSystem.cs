@@ -1,0 +1,187 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+
+namespace Gde.Environment;
+
+public enum SkipKind : byte { Sleep, Wait }
+
+/// <summary>Sleep or move time forward to the next time the clock reads <paramref name="Hour"/>. The group decides.</summary>
+public sealed record ProposeTimeSkipCommand(PlayerId Player, SkipKind Kind, double Hour) : ICommand;
+
+public sealed record AnswerTimeSkipCommand(PlayerId Player, int Proposal, bool Yes) : ICommand;
+
+public sealed record TimeSkipProposed(int Proposal, PlayerId Proposer, SkipKind Kind, double Hour, double Seconds) : IEvent;
+
+public sealed record TimeSkipRejected(int Proposal, PlayerId Proposer) : IEvent;
+
+public sealed record TimeSkipRefused(PlayerId Player, TextKey Reason) : IEvent;
+
+/// <summary>Time jumped. Systems that pay per night or grow per hour react to this.</summary>
+public sealed record TimeSkipped(SkipKind Kind, int FromDay, double FromHour, int ToDay, double ToHour) : IEvent;
+
+public sealed record DayChanged(int FromDay, int Day) : IEvent;
+
+/// <summary>Read-only time, for systems and presentation.</summary>
+public interface IClock
+{
+    int Day { get; }
+    double Hour { get; }
+    /// <summary>Real seconds since midnight, 0 to 1440: what moving traffic runs on.</summary>
+    double DaySeconds { get; }
+}
+
+/// <summary>
+/// The shared clock and calendar. Nobody owns time: skipping is a vote with the rules of game/js/stemregel.js
+/// (proposer is yes, silence is no, a tie goes to the proposer).
+/// </summary>
+public sealed class ClockSystem : ISystem, IClock
+{
+    public const double VoteSeconds = 10;
+
+    private readonly Dictionary<PlayerId, bool?> _answers = [];
+    private double _daySeconds = DayClock.ToDaySeconds(DayClock.StartHour);
+    private int _proposal, _nextProposal = 1;
+    private PlayerId _proposer;
+    private SkipKind _kind;
+    private double _target;
+    private long _deadline;
+
+    public string Key => "environment.clock";
+    public int Day { get; private set; } = 1;
+    public double DaySeconds => _daySeconds;
+    public double Hour => DayClock.ToHour(_daySeconds);
+
+    /// <summary>The story keeps the date within these days (game/js/calendar.js storyBounds).</summary>
+    public int MinDay { get; private set; } = 1;
+    public int MaxDay { get; private set; } = int.MaxValue;
+
+    /// <summary>The open proposal, or 0.</summary>
+    public int OpenProposal => _proposal;
+
+    public double SunElevation => Sun.ElevationDegrees(Hour, Calendar.SunDeclinationDegrees(Day));
+    public double Night => Sun.NightFactor(SunElevation);
+    public DayPhase Phase => Sun.Phase(Night);
+    public int Weekday => Calendar.WeekdayOf(Day);
+
+    public void SetStoryBounds(int min, int max, SimContext context)
+    {
+        (MinDay, MaxDay) = (Math.Max(1, min), Math.Max(Math.Max(1, min), max));
+        SetDay(Day, context);
+    }
+
+    /// <summary>For missions and scenes that stage a time of day; this is not a night passing.</summary>
+    public void StageHour(double hour) => _daySeconds = DayClock.ToDaySeconds(hour);
+
+    private void SetDay(int day, SimContext context)
+    {
+        day = Math.Clamp(day, MinDay, MaxDay);
+        if (day == Day) return;
+        context.Publish(new DayChanged(Day, day));
+        Day = day;
+    }
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case ProposeTimeSkipCommand c:
+                if (!double.IsFinite(c.Hour) || c.Hour is < 0 or >= 24 || !Enum.IsDefined(c.Kind)) return;
+                if (_proposal != 0) { context.Publish(new TimeSkipRefused(c.Player, new TextKey("env.skip.refused_busy"))); return; }
+                (_proposal, _proposer, _kind, _target) = (_nextProposal++, c.Player, c.Kind, c.Hour);
+                _deadline = context.Tick + (long)Math.Round(VoteSeconds / Simulation.TickSeconds);
+                _answers.Clear();
+                for (var i = 0; i < context.Players.Count; i++)
+                {
+                    var p = context.Players[i];
+                    if (p.Connected) _answers[p.Id] = p.Id == c.Player ? true : null;
+                }
+                context.Publish(new TimeSkipProposed(_proposal, c.Player, c.Kind, c.Hour, VoteSeconds));
+                Settle(context, expired: false);
+                break;
+            case AnswerTimeSkipCommand c:
+                if (c.Proposal != _proposal || _proposal == 0) return;
+                if (!_answers.TryGetValue(c.Player, out var answer) || answer is not null) return;
+                _answers[c.Player] = c.Yes;
+                Settle(context, expired: false);
+                break;
+        }
+    }
+
+    public void Tick(SimContext context)
+    {
+        _daySeconds += context.Delta;
+        if (_daySeconds >= DayClock.DaySeconds)
+        {
+            _daySeconds -= DayClock.DaySeconds;
+            SetDay(Day + 1, context);
+        }
+        if (_proposal != 0 && context.Tick >= _deadline) Settle(context, expired: true);
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is not PlayerLeft left || _proposal == 0) return;
+        if (context.Find(left.Player) is { Connected: true }) return;
+        if (left.Player == _proposer) Reject(context);
+        else if (_answers.Remove(left.Player)) Settle(context, expired: false);
+    }
+
+    private void Settle(SimContext context, bool expired)
+    {
+        int yes = 0, no = 0, waiting = 0;
+        foreach (var answer in _answers.Values)
+            if (answer is null) waiting++;
+            else if (answer.Value) yes++;
+            else no++;
+        var total = yes + no + waiting;
+        if (total > 0 && yes * 2 >= total) Skip(context);
+        else if (expired || total == 0 || (total - no) * 2 < total) Reject(context);
+    }
+
+    private void Reject(SimContext context)
+    {
+        context.Publish(new TimeSkipRejected(_proposal, _proposer));
+        _proposal = 0;
+        _answers.Clear();
+    }
+
+    private void Skip(SimContext context)
+    {
+        var (day, hour) = (Day, Hour);
+        var target = DayClock.ToDaySeconds(_target);
+        var nextDay = target <= _daySeconds;
+        _daySeconds = target;
+        if (nextDay) SetDay(Day + 1, context);
+        context.Publish(new TimeSkipped(_kind, day, hour, Day, _target));
+        _proposal = 0;
+        _answers.Clear();
+    }
+
+    public JsonNode Save()
+    {
+        var save = new JsonObject { ["day"] = Day, ["seconds"] = _daySeconds, ["min"] = MinDay, ["max"] = MaxDay, ["next"] = _nextProposal };
+        if (_proposal == 0) return save;
+        var answers = new JsonArray();
+        foreach (var (player, yes) in _answers) answers.Add(new JsonObject { ["player"] = player.Value, ["yes"] = yes });
+        save["vote"] = new JsonObject { ["id"] = _proposal, ["proposer"] = _proposer.Value, ["kind"] = (int)_kind, ["hour"] = _target, ["deadline"] = _deadline, ["answers"] = answers };
+        return save;
+    }
+
+    public void Load(JsonNode data)
+    {
+        Day = data["day"]!.GetValue<int>();
+        _daySeconds = data["seconds"]!.GetValue<double>();
+        MinDay = data["min"]!.GetValue<int>();
+        MaxDay = data["max"]!.GetValue<int>();
+        _nextProposal = data["next"]!.GetValue<int>();
+        _proposal = 0;
+        _answers.Clear();
+        if (data["vote"] is not { } vote) return;
+        _proposal = vote["id"]!.GetValue<int>();
+        _proposer = new PlayerId(vote["proposer"]!.GetValue<int>());
+        _kind = (SkipKind)vote["kind"]!.GetValue<int>();
+        _target = vote["hour"]!.GetValue<double>();
+        _deadline = vote["deadline"]!.GetValue<long>();
+        foreach (var a in vote["answers"]!.AsArray()) _answers[new PlayerId(a!["player"]!.GetValue<int>())] = a["yes"]?.GetValue<bool>();
+    }
+}
