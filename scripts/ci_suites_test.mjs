@@ -24,6 +24,7 @@ ok('kleine suite: eerst de kern, dan wat de wijziging raakt op afstand, zonder d
 ok('kleine suite: het oordeel is dat van run_tests, en wat niet draaide telt apart (nooit stil groen)', () => {
   assert.equal(status({ code: 0, out: '3/3 ok' }), 'PASS'); assert.equal(status({ code: 0, out: 'SKIP needs-world' }), 'SKIP');
   assert.equal(status({ code: 1, out: '' }), 'FAIL'); assert.equal(status({ code: null, timedOut: true }), 'TIMEOUT');
+  assert.equal(status({ code: 3, out: 'niets te toetsen: de diff bevat geen toegevoegde regels.' }), 'SKIP'); assert.equal(status({ code: 3, out: '' }), 'FAIL');
   assert.deepEqual(samenvatting([{ status: 'PASS' }, { status: 'SKIP' }, { status: 'NIET GEDRAAID' }]), { pass: 1, fail: 0, timeout: 0, skip: 1, nietGedraaid: 1, rood: false });
   assert.equal(samenvatting([{ status: 'PASS' }, { status: 'TIMEOUT' }]).rood, true);
 });

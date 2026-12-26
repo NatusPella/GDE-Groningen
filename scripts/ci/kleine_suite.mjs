@@ -32,6 +32,7 @@ export function kiesTests(kern, geraakt, { max = 150, uitgesloten = new Set() } 
 // Zelfde oordeel als run_tests: een SKIP-regel met exit 0 is geen PASS.
 export function status(res) {
   if (res.timedOut) return 'TIMEOUT';
+  if (res.code === 3 && /niets te toetsen/.test(res.out || '')) return 'SKIP'; // rules_audit op een diff zonder toegevoegde regels, zoals run_tests
   if (res.code === 0) return /^SKIP\b/m.test(res.out || '') ? 'SKIP' : 'PASS';
   return 'FAIL';
 }
