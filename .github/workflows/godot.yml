@@ -1,0 +1,43 @@
+# Godot-port: bouwt de C#-oplossing onder godot/ (ook Gde.Game, met Godot.NET.Sdk van NuGet) en draait tests/Gde.Tests.
+# Er is hier geen gebouwde wereld (GDE_WORLD): de tests die die nodig hebben melden SKIP.
+# Eén Linux-job (docs/ACTIONS.md, "Limieten en beleid"); een nieuwe push annuleert de vorige. Geen geheimen; alleen leesrechten.
+# Lokaal: cd godot && dotnet build Gde.slnx && dotnet run --project tests/Gde.Tests
+name: Godot
+
+on:
+  push:
+    branches: ['godot/main']
+  pull_request:
+    branches: ['godot/main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  godot:
+    name: Bouwen en testen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Bouwen
+        working-directory: godot
+        run: dotnet build Gde.slnx
+
+      - name: Testen
+        working-directory: godot
+        run: dotnet run --no-build --project tests/Gde.Tests
