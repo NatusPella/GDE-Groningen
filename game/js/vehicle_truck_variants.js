@@ -1,4 +1,5 @@
 // De vrachtwagenvormen op het bakwagen-chassis (#1460, 19-12): een vuilniswagen (achterlader met perskast, kiepbare vulbak en achterlifter,
+// Verzonnen verhuisbedrijf: Sjouwman Verhuizingen (docs/MERKENREGISTER.md).
 // een verzonnen afvaldienst) en een brandweer-tankwagen (rode opbouw met rolluiken, een dakladder, een dakbalk met blauwe lampen en een
 // pomp; het woord "Brandweer" is een gewoon woord, er is geen logo van een echt korps). Alleen de opbouw achter de cabine; chassis en
 // cabine (deuren, interieur, wielen) komen van vehicle_truck.js, dus lading, zitplekken, deuren en botsmaat blijven gelijk.

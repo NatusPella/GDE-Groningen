@@ -1,6 +1,6 @@
 // De trekker-oplegger (#1723): een trekkende cabine met koppelschotel op het bakwagenchassis en een gesloten oplegger van 11,9 m die aan
 // de achterkant scharniert, net als de gelede bus (model.trailer: vehicle/trailer.js sleept hem, scene3d.js draait userData.busRear).
-// Verzonnen vervoerder Terpvracht (docs/MERKENREGISTER.md). Puur geometrie op de gereedschapskist van vehicle_truck.js.
+// Verzonnen vervoerder Terpvracht (docs/MERKENREGISTER.md). Ook verzonnen: Vrieshoeve (koel) en Waddenwagen (huif). Puur geometrie op de gereedschapskist van vehicle_truck.js.
 // Samen spelen: de vorm gaat als index mee in het uiterlijkrecord (TRUCK_VORMEN), de gast krijgt dezelfde oplegger.
 import { cyl, taillight, ridge } from './vehicle_kit.js';
 import { letterSide } from './vehicle_lettering.js';

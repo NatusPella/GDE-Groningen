@@ -134,9 +134,9 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Stapelkist | verzonnen merk van de containerwagen (#1723) | `game/js/vehiclenames.js` | niets | ok |
 | Ommelandlijn | verzonnen vervoerder op de 12 m-streekbus (#1723) | `game/js/vehiclenames.js`, belettering op de bus | niets | ok |
 | Terpvracht | verzonnen vervoerder op de oplegger (#1723) | `game/js/vehiclenames.js`, belettering op de oplegger | niets | ok |
-| Sjouwman Verhuizingen | verzonnen verhuisbedrijf op de verhuiswagen (#1887) | belettering in `game/js/vehicle_truck_variants.js` | niets | nog niet online nagezocht |
-| Vrieshoeve | verzonnen koeltransporteur op de koeloplegger (#1887) | belettering in `game/js/vehicle_oplegger.js` | niets | nog niet online nagezocht |
-| Waddenwagen | verzonnen vervoerder op de huifoplegger (#1887) | belettering in `game/js/vehicle_oplegger.js` | niets | nog niet online nagezocht |
+| Sjouwman Verhuizingen | verzonnen verhuisbedrijf op de verhuiswagen (#1887) | belettering in `game/js/vehicle_truck_variants.js` | niets | ok |
+| Vrieshoeve | verzonnen koeltransporteur op de koeloplegger (#1887) | belettering in `game/js/vehicle_oplegger.js` | niets | ok |
+| Waddenwagen | verzonnen vervoerder op de huifoplegger (#1887) | belettering in `game/js/vehicle_oplegger.js` | niets | ok |
 | Dijktrekker | verzonnen naam van de trekker met oplegger (#1723) | `game/js/vehiclenames.js` | niets | ok |
 | Herenfiets | gewone soortnaam (ook Stangfiets), geen merk (#1723) | `game/js/vehiclenames.js` | niets | ok |
 | Noord-Nieuws | verslaggeversbus | `game/js/vehiclenames.js` | niets | ok |
