@@ -53,7 +53,9 @@ for (const [day, hr] of [[1, 6.8], [3, 8.5], [5, 13], [9, 17.6], [14, 21]]) {
 
 // twee lagen (host en gast) met dezelfde ontwerpen en dezelfde tijd tekenen exact dezelfde instanties; de gast ziet geen verschil
 const designs = items.slice(0, 40).map(([p, pl]) => A.designParcel(p, pl)).filter(Boolean);
-const first = designs[0].plots[0], view = { x: first.cx, y: first.cy };
+// kijk rond een perceel met sloten of hekken: met de echte gewassen (BRP) kan het eerste een kaal maisveld zijn, met niets in beeld
+const eerste = designs.find((d) => { const f = F.fieldDesign(d, null); return f && (f.ditches.length || f.fences.length); }) || designs[0];
+const first = eerste.plots[0], view = { x: first.cx, y: first.cy };
 const mk = () => L.createFieldLayer({ groundAt: (x, y) => 0.05 * Math.sin(x * 0.02), blocked: () => false }, new THREE.Scene());
 const hostL = mk(), guestL = mk();
 const tH = A.worldHours(4, 13.5);
