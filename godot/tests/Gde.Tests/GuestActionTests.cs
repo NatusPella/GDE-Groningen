@@ -1,0 +1,181 @@
+using Gde.Core;
+using Gde.Economy;
+using Gde.Linked;
+using Gde.Linked.Multiplayer;
+using Gde.Net;
+using Gde.Traffic;
+using Gde.Transit;
+
+namespace Gde.Tests;
+
+/// <summary>A guest of a session does what E does: the host sees what is near, and decides about every command.</summary>
+public static class GuestActionTests
+{
+    /// <summary>A host with the whole game and one guest, over a link in memory.</summary>
+    private sealed class Table
+    {
+        public readonly GameSession Game = Open();
+        public readonly HostSession Host;
+        public readonly ClientSession Client;
+        private readonly MemoryLink _link = new();
+        private readonly List<IEvent> _events = [];
+
+        public Table()
+        {
+            var info = new HandshakeInfo("test");
+            Host = new HostSession(Game.Simulation, Replication.Create(Game), new HostOptions(info));
+            Host.JoinLocal("Gastvrouw");
+            var guest = Open();
+            Host.Accept(_link.B);
+            Client = new ClientSession(_link.A, Replication.Create(guest), new ClientOptions(info) { Name = "Gast" });
+            Run(1);
+            Check.That(Client.Status == ClientStatus.Joined, $"not connected: {Client.Status}");
+        }
+
+        public PlayerId Guest => Client.Player;
+
+        private static GameSession Open() =>
+            new(Check.World(), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src")), Path.GetTempPath());
+
+        public void Run(double seconds)
+        {
+            for (var t = 0.0; t < seconds; t += Simulation.TickSeconds) Tick();
+        }
+
+        private void Tick()
+        {
+            _link.Advance(Simulation.TickSeconds);
+            Host.Step();
+            Game.AfterStep();
+            Client.Update(Simulation.TickSeconds);
+            Client.DrainEvents(_events);
+        }
+
+        public void Walk(WorldPos to)
+        {
+            Client.Submit(new MoveCommand(Guest, to, 0));
+            Run(0.3);
+        }
+
+        public NearBy Near => Client.View.TrySample(SectionKeys.Status, Guest.Value, out _, out var to, out _)
+            ? StatusSection.Read(to).Near : throw new Exception("no status for the guest");
+
+        /// <summary>Waits until the host's picture for the guest has what is wanted.</summary>
+        public bool Until(Func<NearBy, bool> wanted, Action? before = null, double seconds = 5)
+        {
+            for (var t = 0.0; t < seconds; t += Simulation.TickSeconds)
+            {
+                before?.Invoke();
+                Tick();
+                if (wanted(Near)) return true;
+            }
+            return false;
+        }
+
+        public bool Heard<T>(Func<T, bool> wanted) where T : IEvent => _events.OfType<T>().Any(wanted);
+    }
+
+    [Test]
+    public static void GuestShopsAndTheHostPaysFromTheGuest()
+    {
+        var table = new Table();
+        var wallet = table.Game.Economy.Wallet;
+        var (own, hosts) = (wallet.Balance(table.Guest), wallet.Balance(new PlayerId(1)));
+        table.Client.Submit(new BuyCommand(table.Guest, "fietsen", "stadsfiets"));
+        table.Run(0.5);
+        Check.That(wallet.Balance(table.Guest) < own, "the guest paid nothing");
+        Check.That(wallet.Balance(new PlayerId(1)) == hosts, "the host paid for the guest");
+        Check.That(table.Game.Vehicles.Vehicles.Any(v => v.Spec.Id == "stadsfiets"), "no bike");
+    }
+
+    [Test]
+    public static void GuestTakesACarFromTheTraffic()
+    {
+        var table = new Table();
+        table.Walk(new WorldPos(213, 10));
+        table.Run(20);
+        // any car standing still, at a light or in a queue: walk up to it
+        var found = table.Until(n => n.Car is not null, () =>
+        {
+            foreach (var car in table.Game.Traffic.Vehicles)
+            {
+                if (car.Kind != VehicleKind.Car || car.Speed > TrafficSystem.TakeSpeed) continue;
+                table.Client.Submit(new MoveCommand(table.Guest, car.Position, 0));
+                break;
+            }
+        }, 60);
+        Check.That(found, "no car in reach");
+        table.Client.Submit(new TakeTrafficCar(table.Guest, table.Near.Car!.Value));
+        table.Run(1);
+        Check.That(table.Heard<TrafficCarTaken>(e => e.Player == table.Guest), "the host did not hand over the car");
+    }
+
+    [Test]
+    public static void GuestBoardsABusAtItsStopAndStaysAboard()
+    {
+        var table = new Table();
+        var buses = table.Game.Buses!;
+        BusView? waiting = null;
+        for (var i = 0; i < 2000 && waiting is null; i++)
+        {
+            var near = new BusView[64];
+            var count = buses.Near(new WorldPos(0, 0), 50_000, near);
+            for (var k = 0; k < count && waiting is null; k++)
+                if (near[k].AtStop) waiting = near[k];
+            if (waiting is null) table.Run(1);
+        }
+        Check.That(waiting is not null, "no bus at a stop");
+        table.Walk(waiting!.Value.Position);
+        Check.That(table.Until(n => n.Bus is not null), "the host sees no bus for the guest");
+        table.Client.Submit(new BoardBusCommand(table.Guest, table.Near.Bus!.Value));
+        table.Run(0.5);
+        Check.That(buses.Riding(table.Guest) is not null && table.Near.Carried, "the guest is not aboard");
+        Check.That(table.Heard<BusBoarded>(e => e.Player == table.Guest), "no event");
+    }
+
+    [Test]
+    public static void GuestBoardsATrainAtThePlatform()
+    {
+        var table = new Table();
+        var trains = table.Game.Trains!;
+        TrainView? standing = null;
+        for (var i = 0; i < 4000 && standing is null; i++)
+        {
+            foreach (var train in trains.Trains)
+                if (train.Boardable) standing ??= train;
+            if (standing is null) table.Run(1);
+        }
+        Check.That(standing is not null, "no train at a platform");
+        table.Walk(standing!.Value.Position);
+        Check.That(table.Until(n => n.Train is not null), "the host sees no train for the guest");
+        table.Client.Submit(new BoardTrainCommand(table.Guest, table.Near.Train!.Value));
+        table.Run(0.5);
+        Check.That(trains.Rider(table.Guest) is not null && table.Near.Carried, "the guest is not aboard");
+    }
+
+    [Test]
+    public static void GuestStrokesAnAnimalAtTheirFeet()
+    {
+        var table = new Table();
+        // Ten Boer, among the meadows
+        table.Walk(new WorldPos(8500, -6100));
+        var animals = new Gde.Countryside.AnimalView[256];
+        var count = 0;
+        for (var i = 0; i < 60 && count == 0; i++)
+        {
+            table.Run(1);
+            count = table.Game.Countryside.CopyTo(animals);
+        }
+        Check.That(count > 0, "no animals in the meadows");
+        var found = table.Until(n => n.Animal is not null, () =>
+        {
+            if (table.Game.Countryside.CopyTo(animals) > 0)
+                table.Client.Submit(new MoveCommand(table.Guest, new WorldPos(animals[0].X, animals[0].Y), 0));
+        });
+        Check.That(found, "the host sees no animal for the guest");
+        var near = table.Near;
+        table.Client.Submit(new Gde.Activities.PetAnimal(table.Guest, new EntityId(near.Animal!.Value), near.AnimalAt));
+        table.Run(0.5);
+        Check.That(table.Heard<Gde.Activities.AnimalPetted>(e => e.Player == table.Guest), "the host did not stroke it for the guest");
+    }
+}

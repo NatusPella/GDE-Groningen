@@ -1,6 +1,9 @@
+using Gde.Activities;
 using Gde.Core;
 using Gde.Game.Multiplayer;
 using Gde.Story;
+using Gde.Traffic;
+using Gde.Transit;
 using Gde.Vehicles;
 using Godot;
 
@@ -52,6 +55,10 @@ public partial class Main
     {
         if (_lan is null) return;
         _lan.Update(delta);
+        // these enqueue into the local simulation, which a guest never steps: send them over the session instead
+        if (_interiors is not null) _interiors.Send ??= Send;
+        if (_sideJobs is not null) _sideJobs.Controller.Send ??= Send;
+        if (_servicesView is not null) _servicesView.Send ??= Send;
         _remote!.Show(_lan, _originX, _originY);
         // back from somebody else's game: the screens are the own player's again
         if (_guestEntered && !Guest)
@@ -85,7 +92,13 @@ public partial class Main
                 RebindScreenToMe();
                 EnterGuestWorld(me.Position);
             }
-            if (guest.TryGetMyVehicle(out var mine))
+            var carried = guest.TryGetStatus(out var status) && status.Near.Carried;
+            if (carried)
+            {
+                // the train or bus moves this player; the host's position is the truth
+                (_walkX, _walkY, _walkZ, _driving) = (me.Position.X, me.Position.Y, me.Position.Height, false);
+            }
+            else if (guest.TryGetMyVehicle(out var mine))
             {
                 var (throttle, steer, brake) = Driving();
                 Send(new DriveCommand(Me, throttle, steer, brake));
@@ -143,16 +156,55 @@ public partial class Main
         _hud.Goal(goal);
     }
 
-    // a guest only knows what the host shows: the vehicles around it and its own story step
+    // The same order as Action() of the host. What moves (trains, traffic, animals) comes from the host's picture of
+    // this player; shops, homes and pumps are the same everywhere. The host checks every command again.
     private (string Prompt, Action Do)? GuestAction()
     {
         var guest = _lan!.Guest!;
+        if (_craft?.Active ?? false) return null;
+        if (!guest.TryGetStatus(out var status)) return null;
+        var near = status.Near;
+        if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
+        if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
+        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
         if (guest.TryGetMyVehicle(out var mine))
-            return Math.Abs(mine.Speed) < 1.5 ? (T("ui.exit"), () => Send(new ExitVehicle(Me))) : null;
-        if (guest.TryGetVehicleNear(_walkX, _walkY, out var near))
-            return (T("ui.enter"), () => Send(new EnterVehicle(Me, near.Id)));
-        if (guest.TryGetStatus(out var status) && status.Target is { } target && target.DistanceTo(Focus) < 5)
-            return (T("ui.story.act"), () => Send(new StoryAct(Me)));
+        {
+            if (Math.Abs(mine.Speed) >= 1.5) return null;
+            if (status.Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
+            return Fuel() ?? (T("ui.exit"), () =>
+            {
+                Send(new ExitVehicle(Me));
+                _audio?.PlayCarDoor(mine.Position);
+            });
+        }
+        var at = Focus;
+        if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
+        if (HomeAction(at) is { } home) return home;
+        if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
+            return (T("ui.enter"), () =>
+            {
+                Send(new EnterVehicle(Me, vehicle.Id));
+                _audio?.PlayCarDoor(vehicle.Position);
+                (_x, _y, _z, _heading) = (vehicle.Position.X, vehicle.Position.Y, vehicle.Position.Height, Math.PI / 2 - vehicle.Heading);
+                (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+            });
+        if (near.Car is { } car)
+            return (T("street.take"), () =>
+            {
+                Send(new TakeTrafficCar(Me, car));
+                _audio?.PlayCarDoor(at);
+            });
+        if (near.Train is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
+        if (near.Bus is { } bus) return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, bus)));
         return null;
+    }
+
+    // F on foot: the pet shop of the supermarket, or the animal at your feet
+    private (string Prompt, Action Do)? GuestSecondAction()
+    {
+        if (_session.PlaceCatalog.ShopAt(Focus.X, Focus.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));
+        if (!_lan!.Guest!.TryGetStatus(out var status) || status.Near.Animal is not { } animal) return null;
+        var where = status.Near.AnimalAt;
+        return (T("actions.animal.pet"), () => Send(new PetAnimal(Me, new EntityId(animal), where)));
     }
 }

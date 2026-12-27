@@ -181,6 +181,7 @@ public sealed class LanGame
         {
             _link?.Poll();
             _host.Step();
+            _session.AfterStep();
             _link?.Flush();
         }
         else return;
@@ -266,6 +267,7 @@ public sealed class LanGame
         simulation.Load(shared);
         foreach (var player in simulation.Players)
             player.Connected = _client!.View.TryGetPlayer(player.Id, out var seen) && seen.Connected;
+        _session.StreamWorld();
     }
 
     private void GiveBack()
@@ -291,7 +293,6 @@ public sealed class LanGame
     private void StartHosting()
     {
         (_rules.Hosting, _rules.Local) = (true, Me);
-        _rules.TakeOverCars();
         _beacon = RoomBeacon.Start(RoomCode, _link!.Port);
         Role = LanRole.Hosting;
     }

@@ -4,16 +4,13 @@ using Gde.Vehicles;
 namespace Gde.Game.Multiplayer;
 
 /// <summary>
-/// What the simulation needs once others can join: a place and a car for a newcomer, traffic offences of every
-/// driver, and parked traffic as obstacles (normally refreshed by GameSession.Step, which a host does not call).
-/// Add it after all other systems.
+/// What the simulation needs once others can join: a place and a car for a newcomer, and traffic offences of every
+/// driver. Add it after all other systems.
 /// </summary>
 internal sealed class HostRules : ISystem
 {
     private readonly GameSession _session;
     private readonly List<PlayerId> _newcomers = [];
-    private readonly WorldPos[] _cars = new WorldPos[512];
-    private int _carCount;
 
     public HostRules(GameSession session) => _session = session;
 
@@ -28,14 +25,9 @@ internal sealed class HostRules : ISystem
     public void Tick(SimContext context)
     {
         if (!Hosting) return;
-        _carCount = 0;
-        foreach (var car in _session.Traffic.Vehicles)
-            if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;
         for (var i = _newcomers.Count - 1; i >= 0; i--)
             if (TryPlace(_newcomers[i], context)) _newcomers.RemoveAt(i);
     }
-
-    public void TakeOverCars() => _session.World.Cars(() => _cars.AsSpan(0, _carCount));
 
     public void On(IEvent happened, SimContext context)
     {
