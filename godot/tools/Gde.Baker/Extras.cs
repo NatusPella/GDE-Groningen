@@ -6,7 +6,7 @@ namespace Gde.Baker;
 internal sealed partial class TileBaker
 {
     // the small parts of houses and shops per period (buildingdetail.js), only in the close-by mesh
-    private void Extras(House h, Edge? main, Edge? shopEdge, float bayWidth, Roofing roof)
+    private void Extras(House h, Edge? main, Edge? shopEdge, Plan plan, Roofing roof)
     {
         if (h.Archetype is Archetype.Industrial or Archetype.Church or Archetype.Houseboat || h.Open.Count == 0) return;
         var era = h.Monument is not null && h.Profile.Era is not (Era.Historic or Era.Prewar) ? Era.Historic : h.Profile.Era;
@@ -17,8 +17,7 @@ internal sealed partial class TileBaker
         var flats = h.Archetype == Archetype.Apartments;
         var k = 110;
         bool Has(float chance) => h.R(k++) <= chance;
-        var door = main is not null && main != shopEdge && main.Length >= 1.6f ? main : null;
-        var doorAt = door is null ? 0 : door.Length / 2;
+        var (door, doorAt) = (h.DoorWall, h.DoorAt);
 
         if (house && roof.Frame is { } r)
         {
@@ -97,7 +96,7 @@ internal sealed partial class TileBaker
         if (flats && !postWar && main is { Length: >= 4 } && floors >= 2 && main != shopEdge
             && Has(era switch { Era.New => 0.9f, Era.Seventies => 0.8f, Era.Reconstruction => 0.7f, Era.Prewar => 0.3f, Era.Unknown => 0.4f, _ => 0 }))
         {
-            var n = Math.Max(1, (int)((main.Length - 0.4f) / bayWidth));
+            var n = Math.Max(1, (int)((main.Length - 0.4f) / plan.Bay));
             var bay = main.Length / n;
             var step = n >= 4 ? 2 : 1;
             var made = 0;
@@ -119,23 +118,26 @@ internal sealed partial class TileBaker
                         WallBox(h.Detail, h, main, c + sign * (half - 0.02f) - 0.015f, c + sign * (half - 0.02f) + 0.015f, y + 0.14f, y + 1.05f, 0.05f, out_, rail, Faces.Sides | Faces.Top);
                 }
         }
-        // shutters beside the windows of the street front of an old house
+        // shutters beside the windows of the street front of an old house, where building.gdshader draws those windows
         if (house && old && main is not null && main != shopEdge && Has(era == Era.Historic ? 0.4f : 0.2f))
         {
             var tone = Paint3(((int[])[0x2f4a3a, 0x6b2a24, 0xece8de, 0x1f2a3a])[(int)(h.R(151) * 4)]);
-            var n = Math.Max(1, (int)((main.Length - 0.4f) / bayWidth));
+            var n = Math.Max(1, (int)((main.Length - 0.4f) / plan.Bay));
             var bay = main.Length / n;
-            var shutter = MathF.Min(0.4f, bay * 0.2f);
+            var width = MathF.Min(plan.Width, bay - 0.55f);
+            var tall = MathF.Min(1.9f, MathF.Max(0.8f, floorHeight * plan.Height)) / floorHeight;
+            var sill = MathF.Max(0.18f, (1 - tall) * 0.55f);
+            var shutter = MathF.Min(MathF.Min(0.5f, width * 0.5f), (bay - width) / 2 - 0.08f);
+            if (width < 0.9f || shutter < 0.15f) return;
             for (var f = 0; f < floors; f++)
                 for (var i = 0; i < n; i++)
                 {
-                    if (f == 0 && MathF.Abs((i + 0.5f) * bay - doorAt) < bay) continue;
                     var c = (i + 0.5f) * bay;
-                    var half = MathF.Min(1.1f, bay - 0.55f) / 2 + 0.1f;
-                    float y0 = f * floorHeight + 0.9f, y1 = MathF.Min(f * floorHeight + floorHeight - 0.45f, y0 + 1.4f);
+                    if (f == 0 && MathF.Abs(c - doorAt) < bay) continue;
+                    float y0 = (f + sill) * floorHeight - 0.05f, y1 = (f + MathF.Min(sill + tall, 0.9f)) * floorHeight + 0.05f;
                     foreach (var sign in (ReadOnlySpan<int>)[-1, 1])
                     {
-                        var s = sign < 0 ? c - half - shutter : c + half;
+                        var s = sign < 0 ? c - width / 2 - 0.08f - shutter : c + width / 2 + 0.08f;
                         WallBox(h.Detail, h, main, s, s + shutter, y0, y1, 0, 0.045f, tone, Faces.Front | Faces.Top);
                     }
                 }

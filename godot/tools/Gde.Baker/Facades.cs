@@ -149,6 +149,7 @@ internal sealed partial class TileBaker
     private static void Door(House h, Edge e, float c, float w, float height, bool transom, bool canopy, int door)
     {
         const float f = 0.08f;
+        (h.DoorWall, h.DoorAt) = (e, c);
         WallBox(h.Near, h, e, c - w / 2 - f, c + w / 2 + f, 0.12f, height + (transom ? 0.5f : 0) + f, 0, 0.05f, Paint3(h.Profile.Frame), Faces.Front | Faces.Sides | Faces.Top);
         WallQuad(h.Near, h, e, c - w / 2, c + w / 2, 0.15f, height, 0.065f, Paint3(door));
         if (w > 1.3f) WallQuad(h.Detail, h, e, c - 0.025f, c + 0.025f, 0.15f, height, 0.08f, Paint3(Shade(door, 0.7f)));
@@ -496,7 +497,7 @@ internal sealed partial class TileBaker
             }
 
         var roof = Roof(h, t, row, listed);
-        Extras(h, main, shopEdge, plan.Bay, roof);
+        Extras(h, main, shopEdge, plan, roof);
     }
 
     private void HallDoor(House h, Edge e, BuildingProfile profile)

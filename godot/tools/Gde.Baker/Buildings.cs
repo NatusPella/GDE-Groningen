@@ -39,6 +39,9 @@ internal sealed partial class TileBaker
         public float Ground, Depth, Ridge, Area, Lift;
         public int Floors = 1;
         public bool Wet;
+        /// <summary>Where the front door was hung, for the small parts around it.</summary>
+        public Edge? DoorWall;
+        public float DoorAt;
         public MonumentFacade? Monument;
         public float FloorHeight => Depth / Floors;
 
