@@ -46,6 +46,18 @@ public partial class Main
         if (_lan is { Online: true }) Send(new Gde.Net.ProposeGroupVoteCommand(Me, ProfileSystem.Topic(level)));
     }
 
+    private (PlayerId Player, Multiplayer.LanRole Role, double Level) _rageTold;
+
+    // how angry drivers may get is this player's own; told again after joining or a change of host, the game does not save it
+    private void TellRoadRage()
+    {
+        if (_hud is null || Guest && !_guestEntered) return;
+        var now = (Me, _lan?.Role ?? default, _hud.Settings.RageFactor);
+        if (now == _rageTold) return;
+        _rageTold = now;
+        Send(new Gde.Traffic.SetRoadRage(Me, now.Item3));
+    }
+
     private void UseSavedDifficulty()
     {
         if (_session.Profile.Chosen(Me) is not { } difficulty) return;

@@ -291,6 +291,7 @@ public partial class Main
     {
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
+        TellRoadRage();
         _input.Suppressed = _hud.MenuOpen || _photo.Active;
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
