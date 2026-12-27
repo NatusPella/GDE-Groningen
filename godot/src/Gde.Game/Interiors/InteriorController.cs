@@ -69,6 +69,8 @@ public sealed partial class InteriorController : Node3D
 
     private InteriorPlan? Inside => _system.InsideOf(_me) is var id and not 0 ? _surroundings.Plan(id) : null;
 
+    public bool Indoors => Inside is not null;
+
     /// <summary>Call every frame with the walking position (world metres) and the floating origin.</summary>
     public void Update(double delta, double x, double y, double originX, double originY, bool onFoot)
     {

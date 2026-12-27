@@ -144,34 +144,6 @@ public partial class Main
             (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);
     }
 
-    private void Walk(double delta)
-    {
-        _walkSpeed = 0;
-        StepStance(delta);
-        if (_driving || Carried || Capturing || _room is { Open: true } || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false)) return;
-        var (side, forward) = _manual ? _input.Move() : default;
-        if (_demo) forward = 1;
-        var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
-        if (length < 0.05) return;
-        var angle = _cameraYaw + Math.Atan2(-side, forward);
-        var speed = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(Held("foot_run") ? 5.5 : 2.4)) * (_combat?.WalkFactor ?? 1) * length;
-        var pace = speed * delta;
-        double dx = Math.Sin(angle) * pace, dy = Math.Cos(angle) * pace;
-        _walker.Rotation = new Vector3(0, (float)angle, 0);
-        _heading = angle;
-        _walkSpeed = speed;
-        if (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false) return;
-        var reach = 1 + 0.4 / Math.Max(pace, 1e-3);
-        var terrain = _session.World.Terrain!;
-        // a mission may open a building, and whoever is still inside afterwards walks out
-        var open = (_session.StoryWorld.OpenArea(Me)?.Contains(new WorldPos(_walkX + dx, _walkY + dy)) ?? false) || terrain.InBuilding(_walkX, _walkY);
-        if (!open && (!_session.World.Clear(_walkX, _walkY, _walkX + dx * reach, _walkY + dy * reach)
-            || !terrain.CanWalk(_walkX, _walkY, _walkX + dx * reach, _walkY + dy * reach, _walkZ))) return;
-        _walkX += dx;
-        _walkY += dy;
-        _walkZ = terrain.GroundHeight(_walkX, _walkY, _walkZ);
-    }
-
     private void FollowRoute(double delta)
     {
         _travelled += _autoSpeed * Math.Min(delta, 0.05);
@@ -204,22 +176,17 @@ public partial class Main
         var distance = _driving || OnTrain || OnBus ? 14f : 6f;
         var pitch = _manual ? _cameraPitch : 0.46;
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
-        var wanted = body + Vector3.Up * 1.2f + back * Unblocked(back, distance);
-        _camera.Position = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
-        // the camera never goes under the ground behind the player
-        var floor = (float)_session.World.Terrain!.TerrainHeight(_camera.Position.X + _originX, _camera.Position.Z + _originY) + 0.5f;
+        var pivot = body + Vector3.Up * 1.2f;
+        var wanted = pivot + back * distance;
+        var eased = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
+        _camera.Position = Unblocked(pivot, eased);
+        // the camera never goes under the ground behind the player, and hovers above water
+        var terrain = _session.World.Terrain!;
+        double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
+        var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : terrain.TerrainHeight(cx, cy) + 0.5);
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         _camera.LookAt(body + Vector3.Up * 1.5f);
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
-    }
-
-    // the camera comes closer rather than look from inside a building
-    private float Unblocked(Vector3 back, float distance)
-    {
-        if (!_manual) return distance;
-        var reach = distance;
-        while (reach > 2 && !_session.World.Clear(FocusX, FocusY, FocusX + back.X * reach, FocusY + back.Z * reach)) reach -= 0.5f;
-        return reach;
     }
 
     /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the message.</summary>

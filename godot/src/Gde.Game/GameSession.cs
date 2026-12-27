@@ -1,3 +1,4 @@
+using Gde.Moves;
 using Gde.Core;
 using Gde.Environment;
 using Gde.Game.Craft;
@@ -79,12 +80,15 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
-        Pedestrians = new PedestrianSystem(start.Walk, this);
+        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles));
         Simulation.Add(Clock);
         Simulation.Add(Weather);
         Simulation.Add(Pedestrians);
         Simulation.Add(Vehicles);
         Simulation.Add(Traffic);
+        Pedestrians.Walls = World.Terrain!.Clear;
+        Simulation.Add(new RunOverSystem(Pedestrians, Vehicles));
+        Simulation.Add(new WalkerHazardSystem(World.Terrain!, Vehicles));
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent) = (story.Story, story.World, story.Content);

@@ -21,16 +21,32 @@ public sealed class Stance
         return true;
     }
 
-    public void Step(double delta, bool crouch)
+    /// <summary>Returns the speed at which the feet hit the ground in this step, 0 when they did not.</summary>
+    public double Step(double delta, bool crouch)
     {
+        var impact = 0.0;
         if (Airborne)
         {
             _rising -= Gravity * delta;
             Height += _rising * delta;
-            if (Height <= 0) (Height, _rising) = (0, 0);
+            if (Height <= 0)
+            {
+                impact = Math.Max(0, -_rising);
+                (Height, _rising) = (0, 0);
+            }
         }
         Crouching = crouch && !Airborne;
+        return impact;
     }
+
+    /// <summary>The ground fell away: the same spot is now this much higher above it.</summary>
+    public void Drop(double metres) => Height += Math.Max(0, metres);
+
+    /// <summary>A small hop off a roof or ledge.</summary>
+    public void Hop(double speed) => (_rising, Crouching) = (speed, false);
+
+    /// <summary>Stands still at this height, on something that carries the player.</summary>
+    public void Perch(double height) => (_rising, Height, Crouching) = (0, height, false);
 
     public void Reset() => (_rising, Height, Crouching) = (0, 0, false);
 }

@@ -106,7 +106,7 @@ public partial class Main
         else
         {
             Add("wheel.greet", () => Send(new GreetCommand(Me)));
-            Add("wheel.jump", () => _stance.Jump());
+            Add("wheel.jump", () => _jumpPressed = true);
             Add("wheel.view", () => _firstPerson = !_firstPerson);
         }
         Add("wheel.photo", TakePhoto);

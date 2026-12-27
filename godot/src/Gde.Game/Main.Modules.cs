@@ -183,6 +183,7 @@ public partial class Main
         StoryMenu(hud);
         hud.AddMenu("ui.wait_night", WaitForNight);
         hud.AddMenu("photo.menu", TakePhoto);
+        hud.AddMenu("moves.unstuck", Unstuck);
         hud.Connect(ui);
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;

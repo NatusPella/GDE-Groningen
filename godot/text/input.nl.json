@@ -20,6 +20,7 @@
   "input.action.vehicle_camera": "Cabinecamera",
   "input.action.vehicle_wheel": "Actiewiel",
   "input.action.vehicle_boost": "Bruis (nitro)",
+  "input.action.vehicle_unstuck": "Vrijzetten als je vastzit",
   "input.action.vehicle_hold": "Snelheid vasthouden",
   "input.action.vehicle_highbeam": "Grootlicht",
   "input.action.vehicle_hazards": "Alarmlichten",
