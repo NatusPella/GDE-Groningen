@@ -62,7 +62,8 @@ public static class Replication
             static (ref PacketReader r, PlayerId p) => new EnterVehicle(p, new EntityId(r.I64()), r.I32()));
         registry.Command<ExitVehicle>("game.exit", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new ExitVehicle(p));
         registry.Command<SwitchSeat>("game.seat", static (w, c) => w.I32(c.Seat), static (ref PacketReader r, PlayerId p) => new SwitchSeat(p, r.I32()));
-        registry.Command<StartMission>("game.mission", static (w, c) => w.String(c.Step), static (ref PacketReader r, PlayerId p) => new StartMission(p, r.String(64)));
+        registry.Command<StartMission>("game.mission", static (w, c) => { w.String(c.Step); w.Byte(c.Help ? (byte)1 : (byte)0); },
+            static (ref PacketReader r, PlayerId p) => new StartMission(p, r.String(64), r.Byte() != 0));
         registry.Command<ChooseOption>("game.choose", static (w, c) => w.I32(c.Option), static (ref PacketReader r, PlayerId p) => new ChooseOption(p, r.I32()));
         registry.Command<StoryAct>("game.story.act", static (_, _) => { }, static (ref PacketReader r, PlayerId p) => new StoryAct(p));
         registry.Command<PickStoryStep>("game.story.pick", static (w, c) => w.String(c.Step ?? ""),

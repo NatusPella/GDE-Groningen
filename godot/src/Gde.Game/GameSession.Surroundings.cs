@@ -16,6 +16,9 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
     private readonly HashSet<(int, int)> _noTerrain = [];
 
     /// <summary>Reads the terrain around the players before a query needs it, one tile at a time on a worker.</summary>
+    private const int KeptTiles = 120;
+    private readonly WorldPos[] _keep = new WorldPos[64];
+
     private void StreamTerrain()
     {
         var terrain = World.Terrain!;
@@ -28,6 +31,14 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
         }
         if (_terrainRead is not null) return;
         var players = Simulation.Players;
+        // the whole province does not fit: what nobody is near any more goes, and is read again when needed
+        if (terrain.LoadedTiles > KeptTiles && Simulation.TickCount % 300 == 0)
+        {
+            var near = 0;
+            for (var p = 0; p < players.Count && near < _keep.Length; p++)
+                if (players[p].Connected) _keep[near++] = players[p].Position;
+            if (near > 0) terrain.Trim(_keep.AsSpan(0, near));
+        }
         for (var p = 0; p < players.Count; p++)
         {
             if (!players[p].Connected) continue;

@@ -26,10 +26,11 @@ public sealed class StoryGuide
 /// runs the timed actions and reports what players do as <see cref="StorySignal"/>. Add it after the
 /// <see cref="StorySystem"/> and the <see cref="VehicleSystem"/>.
 /// </summary>
-public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSystem vehicles) : ISystem
+public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, VehicleSystem vehicles) : ISystem
 {
     private const double ShopReach = 14, LandmarkReach = 40, WakeReach = 80, LeftReach = 250, LeftSeconds = 45, LostSeconds = 20;
     private const double StuntChunk = 50, DamagePerImpact = 20;
+    private const double HelpZone = 0.08, HomeReach = 60;
     private const int ScanEvery = 10;
 
     private sealed class State
@@ -148,12 +149,28 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
         var spec = data.Tasks.GetValueOrDefault(key)?.Vehicle;
         for (var i = 0; i <= run.Stage; i++)
             if (data.Tasks.GetValueOrDefault($"{run.Step.Id}:{i}")?.Vehicle is { } found) (spec, key) = (found, $"{run.Step.Id}:{i}");
+        // trying again picks up where the last leg ended, without the long way back
+        var back = first && run.Stage > 0 && run.Step.Kind == StepKind.Mission ? LastPlace(run) : null;
+        if (back is not null) Carry(run, back, context);
         if (spec is null || state.VehicleKey == key) return;
         // resumed beyond the stage that brought it: it waits next to whoever resumes
         var resumed = first && run.Stage > 0 && key != $"{run.Step.Id}:{run.Stage}";
-        Place(state, spec, resumed, context);
+        // a boat lies on the spot itself: the quay beside it is no place for it
+        if (resumed && back is not null) spec = spec with { X = back.X, Y = back.Y };
+        Place(state, spec, resumed && back is null, context);
         state.VehicleKey = key;
         if (resumed) state.Boarded = false;
+    }
+
+    private static PointDef? LastPlace(StoryRun run)
+    {
+        for (var i = run.Stage - 1; i >= 0; i--)
+        {
+            var stage = run.Step.Stages[i];
+            if (stage.At is { } at) return new PointDef(at.X, at.Y);
+            if (stage.Points.Length > 0) return stage.Points[^1];
+        }
+        return null;
     }
 
     private void Carry(StoryRun run, PointDef to, SimContext context)
@@ -164,6 +181,7 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
             if (context.Find(id) is not { Connected: true } player) continue;
             vehicles.Eject(id, context);
             player.Position = new WorldPos(to.X + offset++, to.Y);
+            context.Publish(new StoryCarried(id, player.Position));
         }
     }
 
@@ -172,7 +190,9 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
         if (state.Vehicle is { } old) Discard(old);
         state.Boarded = false;
         double x, y;
-        if (!besideMember && spec.X is { } sx && spec.Y is { } sy) (x, y) = (sx, sy);
+        // whoever starts over beside its own spot finds it there: a boat or a plane cannot lie on the quay
+        var atHome = spec.X is { } hx && spec.Y is { } hy && Member(state.Run, context) is { } near && Within(near, hx, hy, HomeReach);
+        if ((!besideMember || atHome) && spec.X is { } sx && spec.Y is { } sy) (x, y) = (sx, sy);
         else if (!besideMember && (state.TargetX != 0 || state.TargetY != 0)) (x, y) = (state.TargetX, state.TargetY);
         else
         {
@@ -318,8 +338,8 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
             Report(run, who, signal, context);
             return;
         }
-        state.Far = state.Close && nearest > task.Lose ? state.Far + context.Delta : 0;
-        if (state.Far > LostSeconds) Lose(state, who, context);
+        state.Far = state.Close && nearest > task.Lose * (run.Help ? StorySystem.HelpTime : 1) ? state.Far + context.Delta : 0;
+        if (state.Far > LostSeconds * (run.Help ? 2 : 1)) Lose(state, who, context);
     }
 
     private static void Lose(State state, PlayerId who, SimContext context)
@@ -442,7 +462,8 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
             if (task.Speeds.Length > 0)
             {
                 var meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], context.Tick);
-                if (meter < task.ZoneFrom || meter > task.ZoneTo)
+                var slack = state.Run.Help ? HelpZone : 0;
+                if (meter < task.ZoneFrom - slack || meter > task.ZoneTo + slack)
                 {
                     context.Publish(new StoryNotice(player.Id, new TextKey("story.world.miss")));
                     return;
@@ -476,6 +497,9 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
             context.Publish(new StorySignal(player, signal, 1, subject, context.Find(player)?.Position));
     }
 
+    /// <summary>Where the player's mission lets them walk through walls, or null.</summary>
+    public AreaDef? OpenArea(PlayerId player) => story.MissionOf(player) is { } run ? data.Tasks.GetValueOrDefault(run.Step.Id)?.Open : null;
+
     /// <summary>Fills the guide for the player's mission, or else their activity; false when there is nothing to show.</summary>
     public bool Describe(PlayerId player, long tick, StoryGuide guide)
     {
@@ -491,7 +515,8 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
         if (guide.PressToAct && task.Speeds.Length > 0)
         {
             guide.Meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], tick);
-            (guide.ZoneFrom, guide.ZoneTo) = (task.ZoneFrom, task.ZoneTo);
+            var slack = state.Run.Help ? HelpZone : 0;
+            (guide.ZoneFrom, guide.ZoneTo) = (task.ZoneFrom - slack, task.ZoneTo + slack);
         }
         if (task.Type == TaskKind.Follow) guide.Target = new WorldPos(state.TargetX, state.TargetY);
         return true;

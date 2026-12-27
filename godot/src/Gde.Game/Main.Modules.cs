@@ -111,6 +111,7 @@ public partial class Main
         AddChild(_craft);
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me));
+        SetupStory();
         _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles), Me, Translate, Send);
         _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
         _sheets.AddChild(_counter);
@@ -160,6 +161,7 @@ public partial class Main
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
         hud.AddMenu("ui.story.errands", ShowErrands);
         hud.AddMenu("city.pet.menu", () => Open(_petPages));
+        StoryMenu(hud);
         hud.AddMenu("ui.wait_night", WaitForNight);
         hud.Connect(ui);
         hud.GameLoaded += AfterLoad;
@@ -272,6 +274,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
+        _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         if (_nav is not null) _sideJobs.CopyMapMarkers(_nav.Markers);
         _craft!.Refresh(Focus, _originX, _originY);

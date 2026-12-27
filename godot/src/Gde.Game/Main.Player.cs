@@ -137,8 +137,10 @@ public partial class Main
         if (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false) return;
         var reach = 1 + 0.4 / Math.Max(pace, 1e-3);
         var terrain = _session.World.Terrain!;
-        if (!_session.World.Clear(_walkX, _walkY, _walkX + dx * reach, _walkY + dy * reach)
-            || !terrain.CanWalk(_walkX, _walkY, _walkX + dx * reach, _walkY + dy * reach, _walkZ)) return;
+        // a mission may open a building, and whoever is still inside afterwards walks out
+        var open = (_session.StoryWorld.OpenArea(Me)?.Contains(new WorldPos(_walkX + dx, _walkY + dy)) ?? false) || terrain.InBuilding(_walkX, _walkY);
+        if (!open && (!_session.World.Clear(_walkX, _walkY, _walkX + dx * reach, _walkY + dy * reach)
+            || !terrain.CanWalk(_walkX, _walkY, _walkX + dx * reach, _walkY + dy * reach, _walkZ))) return;
         _walkX += dx;
         _walkY += dy;
         _walkZ = terrain.GroundHeight(_walkX, _walkY, _walkZ);

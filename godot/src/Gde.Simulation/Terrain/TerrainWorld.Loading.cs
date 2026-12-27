@@ -26,20 +26,26 @@ public sealed partial class TerrainWorld
     public static TerrainWorld Open(string worldDirectory)
     {
         var world = new TerrainWorld();
-        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
+        world.AddIndex(worldDirectory, "index.json");
+        // the rest of the province; the city's own tiles come first
+        if (File.Exists(Path.Combine(worldDirectory, "index-provincie.json"))) world.AddIndex(worldDirectory, "index-provincie.json");
+        var facilities = Path.Combine(worldDirectory, "..", "facilities.json");
+        if (File.Exists(facilities)) world._stations = FuelStations.Read(facilities);
+        return world;
+    }
+
+    private void AddIndex(string worldDirectory, string file)
+    {
+        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, file)));
         var root = index.RootElement;
         var packs = root.GetProperty("packs");
         foreach (var tile in root.GetProperty("tiles").EnumerateObject())
         {
             var v = tile.Value;
             var pack = Path.Combine(worldDirectory, packs.GetProperty(v.GetProperty("pack").GetString()!).GetProperty("file").GetString()!);
-            world._sources[(v.GetProperty("i").GetInt32(), v.GetProperty("j").GetInt32())] =
-                new(pack, v.GetProperty("off").GetInt64(), v.GetProperty("len").GetInt32(),
-                    v.GetProperty("n").TryGetProperty("heights", out _));
+            _sources.TryAdd((v.GetProperty("i").GetInt32(), v.GetProperty("j").GetInt32()),
+                new(pack, v.GetProperty("off").GetInt64(), v.GetProperty("len").GetInt32(), v.GetProperty("n").TryGetProperty("heights", out _)));
         }
-        var facilities = Path.Combine(worldDirectory, "..", "facilities.json");
-        if (File.Exists(facilities)) world._stations = FuelStations.Read(facilities);
-        return world;
     }
 
     public static (int I, int J) TileOf(double x, double y) => ((int)Math.Floor((x - GridX0) / TileM), (int)Math.Floor((y - GridY0) / TileM));

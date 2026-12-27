@@ -1,5 +1,19 @@
 {
  "story.requires.night": "Dit kan alleen 's nachts. Wacht tot tien uur 's avonds.",
  "story.requires.owns.bike": "Hiervoor heb je een eigen fiets nodig. De fietsenwinkel verkoopt ze.",
- "story.world.miss": "Net niet. Wacht op het goede moment en probeer het opnieuw."
+ "story.world.miss": "Net niet. Wacht op het goede moment en probeer het opnieuw.",
+ "story.ui.journal": "Verhaaldagboek",
+ "story.ui.now": "Nu",
+ "story.ui.past": "Gedaan",
+ "story.ui.end": "Het verhaal is uit.",
+ "story.ui.nothing": "Nog niets gedaan.",
+ "story.ui.next": "Nieuwe stap: {0}",
+ "story.ui.failed": "Mislukt",
+ "story.ui.retry": "Opnieuw proberen",
+ "story.ui.retry.help": "Opnieuw met lichte hulp",
+ "story.ui.help.explain": "Lichte hulp: meer tijd, een ruimere meter en wie je achtervolgt ontsnapt later.",
+ "story.ui.skip": "Stap overslaan",
+ "story.ui.skip.explain": "Het verhaal gaat verder. Een overgeslagen missie betaalt de helft.",
+ "story.ui.later": "Later",
+ "story.ui.switch": "Wissel tussen Tammo en Tessa"
 }

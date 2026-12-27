@@ -101,6 +101,7 @@ public partial class Main
         _cityView?.AddActors(_people, Grounded);
         _street.FillActors(_people);
         _servicesView?.OnTick();
+        StoryTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 
@@ -125,7 +126,7 @@ public partial class Main
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
                 : _cityView is { Waving: true } && _walkSpeed < 0.3 ? CharacterAction.Wave : CharacterAction.Move;
-            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ), facing, _walkSpeed, 7, action);
+            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ), facing, _walkSpeed, _stage.LeadSeed, action);
         }
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
 

@@ -44,6 +44,7 @@ public partial class Main
         _notices?.Observe(happened);
         Rumble(happened);
         HandleStreet(happened);
+        StoryEvent(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
