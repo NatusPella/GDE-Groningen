@@ -74,7 +74,7 @@ public partial class Main
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
-        _hud.Shift(shift);
+        _hud.Shift(job?.Goal);
     }
 
     // the panel of the night at the museum: what it asks and how the dial feels

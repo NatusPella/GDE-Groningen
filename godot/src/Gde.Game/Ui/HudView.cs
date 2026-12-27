@@ -13,7 +13,6 @@ namespace Gde.Game.Ui;
 /// </summary>
 public partial class HudView(HudModel model, Texts texts) : Control
 {
-    // the health blocks start at x 360, past the minimap of 294 (.balk)
     /// <summary>Where your own blocks begin: past the minimap, which is 294 wide and 48 from the edge.</summary>
     public const int BlocksLeft = 360;
     private const int CardWidth = 440, NoticeWidth = 640, PromptText = 33;

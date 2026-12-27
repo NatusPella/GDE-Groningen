@@ -205,7 +205,7 @@ public partial class Main
         if (status.Target is { } target) goal += $"\n{target.DistanceTo(Focus):0} m";
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
-        _hud.Shift(shift);
+        _hud.Shift(job?.Goal);
     }
 
     // The same order as Action() of the host. What moves (trains, traffic, animals) comes from the host's picture of

@@ -405,8 +405,8 @@ public partial class Hud : CanvasLayer
 
     public void Goal(string text) => _goal = text;
 
-    /// <summary>The goal of the running side job (SideJobController.GoalText), or null.</summary>
-    public void Shift(string? text) => _shift = text;
+    /// <summary>The goal of the running side job (SideJobController.Goal), or null.</summary>
+    public void Shift(Gde.Game.SideJobs.SideJobGoal? goal) => _shift = goal;
 
     public void Status(long money, int stars, TimeSpan time) => _status = (money, stars, time.TotalMinutes);
 
