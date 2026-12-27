@@ -12,13 +12,13 @@ namespace Gde.Game.Multiplayer;
 public static class GuestEarnings
 {
     // sections that are a map from player id, at the top or under "players"
-    private static readonly string[] ById =
+    internal static readonly string[] ById =
     [
         .. "wallet garage shop home property career moments farm freight".Split(' ').Select(name => "economy." + name),
-        .. "premises loan herds reputation chain wagon".Split(' ').Select(name => "business." + name),
+        .. "premises loan herds reputation chain".Split(' ').Select(name => "business." + name),
         "wardrobe",
     ];
-    private static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside"];
+    internal static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside", "business.wagon"];
 
     /// <summary>A copy of the own state with what changed for <paramref name="guest"/> between the two host states.</summary>
     public static JsonObject Merge(JsonObject own, JsonObject joined, JsonObject left, PlayerId guest, PlayerId self, long startMoney)
