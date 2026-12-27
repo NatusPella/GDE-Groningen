@@ -25,7 +25,7 @@ public partial class SocialPanel : CanvasLayer
     public override void _Ready()
     {
         Layer = 6;
-        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         _column = UiTheme.Column(4);

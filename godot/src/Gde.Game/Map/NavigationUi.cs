@@ -37,6 +37,8 @@ public partial class NavigationUi : CanvasLayer
 
     /// <summary>True for a key that means something else right now: M and T then leave it alone.</summary>
     public Func<InputEvent, bool>? Taken { get; set; }
+    /// <summary>The setting "Minikaart".</summary>
+    public bool ShowMinimap { get; set; } = true;
 
     /// <summary>True while the map or the phone is open: the game must not read movement keys then.</summary>
     public bool Capturing => _map.Visible || _phone.Visible;
@@ -59,16 +61,18 @@ public partial class NavigationUi : CanvasLayer
 
     public override void _Ready()
     {
-        var theme = new Theme { DefaultFont = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf"), DefaultFontSize = 22 };
-        var root = new Control { Theme = theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         _minimap = new Minimap(_state, _texts);
         _card = new PhoneCard(_messages, _texts);
         _map = new MapScreen(_state, _texts);
         _phone = new PhoneScreen(_messages, _texts);
-        root.AddChild(_minimap);
-        root.AddChild(_card);
+        var safe = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.AddChild(safe);
+        SafeArea.Keep(safe, Inset.Edge);
+        safe.AddChild(_minimap);
+        safe.AddChild(_card);
         root.AddChild(_map);
         root.AddChild(_phone);
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
@@ -174,7 +178,7 @@ public partial class NavigationUi : CanvasLayer
 
     public override void _Process(double delta)
     {
-        _minimap.Visible = Enabled && !Capturing;
+        _minimap.Visible = ShowMinimap && Enabled && !Capturing;
         _card.Modulate = new Color(1, 1, 1, Enabled && !Capturing ? 1 : 0);
     }
 

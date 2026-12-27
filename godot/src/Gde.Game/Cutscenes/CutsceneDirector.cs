@@ -86,10 +86,9 @@ public partial class CutsceneDirector : Node3D
         }
         _card = new Label { AnchorLeft = 0.06f, AnchorTop = 0.14f, Visible = false };
         _card.AddThemeFontSizeOverride("font_size", 34);
-        _card.AddThemeConstantOverride("outline_size", 8);
-        _card.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _card.ThemeTypeVariation = "WorldLabel";
         _overlay.AddChild(_card);
-        _hint = new Label { AnchorLeft = 1, AnchorRight = 1, OffsetLeft = -200, OffsetTop = 12, Text = _texts[new TextKey("cutscenes.skip")] };
+        _hint = new Label { AnchorLeft = 1, AnchorRight = 1, OffsetLeft = -200, OffsetTop = 12, Text = _texts[new TextKey("cutscenes.skip")], ThemeTypeVariation = "WorldLabel" };
         _overlay.AddChild(_hint);
     }
 

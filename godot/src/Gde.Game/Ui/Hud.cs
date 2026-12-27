@@ -65,7 +65,7 @@ public partial class Hud : CanvasLayer
         Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
         _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
-        _root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
         _view = new HudView(_model, _texts);
@@ -83,6 +83,8 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_menu);
         SetupAids();
         _settings.Changed += Apply;
+        Fit();
+        GetTree().Root.SizeChanged += Fit;
         // another device or other bindings: what names a key changes
         if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => _view.Refresh(true)).CallDeferred();
         Apply(_settings.Current);
@@ -94,8 +96,6 @@ public partial class Hud : CanvasLayer
         _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText };
         _model.Notices.Level = _settings.Current.Notices;
         _view.Use(_model);
-        if (systems.Minimap is { } minimap) _view.SetMinimap(minimap);
-        _view.ShowMinimap(_settings.Current.Minimap);
         _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName)
         {
             Capture = systems.CaptureSave,
@@ -105,15 +105,18 @@ public partial class Hud : CanvasLayer
         systems.Audio?.Invoke(_settings.Current);
     }
 
+    private void Fit() => SettingsApplier.Fit(_settings.Current, GetTree().Root);
+
     private void Apply(GameSettings settings)
     {
         SettingsApplier.Apply(settings, GetTree().Root);
         _model.Mode = settings.Hud;
         _model.Notices.Level = settings.Notices;
         UiTheme.UseColors(settings.Colors);
+        UiTheme.ReducedMotion = settings.ReduceMotion;
+        if (GameInput.Shared is { } input) input.ReduceMotion = settings.ReduceMotion;
         _view.Refresh(true);
         ApplyAids(settings);
-        _view.ShowMinimap(settings.Minimap);
         _systems?.Audio?.Invoke(settings);
         SettingsChanged?.Invoke(settings);
     }

@@ -55,9 +55,6 @@ public sealed class UiSystems
     /// <summary>Choices of other systems, added under the settings; a new control each call.</summary>
     public Func<Control>? ExtraSettings { get; init; }
 
-    /// <summary>Placed bottom left in the HUD.</summary>
-    public Control? Minimap { get; init; }
-
     public Func<JsonObject>? CaptureSave { get; init; }
     public Action<JsonObject>? ApplySave { get; init; }
     /// <summary>With others in the session: put "load this slot" to the group.</summary>

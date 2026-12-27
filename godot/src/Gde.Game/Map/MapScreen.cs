@@ -57,8 +57,12 @@ public partial class MapScreen : Control
         _canvas = new MapCanvas(Paint);
         AddChild(_canvas);
 
-        var top = new HBoxContainer { Position = new Vector2(24, 20) };
-        top.AddThemeConstantOverride("separation", 12);
+        var safe = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(safe);
+        SafeArea.Keep(safe, Inset.Hud);
+        // wraps to a second line on a narrow screen
+        var top = new HFlowContainer { AnchorRight = 1, OffsetLeft = 24, OffsetTop = 20, OffsetRight = -24 };
+        top.AddThemeConstantOverride("h_separation", 12);
         var title = new Label { Text = T("map.title") };
         title.AddThemeFontSizeOverride("font_size", 36);
         title.AddThemeColorOverride("font_color", MapStyle.Ink);
@@ -80,18 +84,18 @@ public partial class MapScreen : Control
         top.AddChild(Toggle("map.layer.fog", on => _fog = on));
         top.AddChild(Button("map.legend", () => _legend.Visible = !_legend.Visible));
         top.AddChild(Button("map.close", Close));
-        AddChild(top);
+        safe.AddChild(top);
 
         var footer = new Label { Text = T("map.help") };
         footer.AddThemeFontSizeOverride("font_size", 18);
         footer.AddThemeColorOverride("font_color", MapStyle.Cream);
         footer.AddThemeColorOverride("font_outline_color", MapStyle.Ink);
         footer.AddThemeConstantOverride("outline_size", 8);
-        AddChild(footer);
+        safe.AddChild(footer);
         footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft, LayoutPresetMode.Minsize, 16);
         footer.GrowVertical = GrowDirection.Begin;
 
-        AddChild(_legend);
+        safe.AddChild(_legend);
         _legend.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterRight, LayoutPresetMode.Minsize, 16);
         _legend.GrowHorizontal = GrowDirection.Begin;
         _legend.GrowVertical = GrowDirection.Both;
@@ -124,7 +128,7 @@ public partial class MapScreen : Control
         {
             if (category == MarkerCategory.Scenery) continue;
             var line = new HBoxContainer();
-            var icon = new MapCanvas(c => MapIcons.Draw(c, c.GetThemeDefaultFont(), new Vector2(14, 14), category))
+            var icon = new MapCanvas(c => MapIcons.Draw(c, UiTheme.BodyBold, new Vector2(14, 14), category))
             {
                 CustomMinimumSize = new Vector2(28, 28),
             };
@@ -153,7 +157,7 @@ public partial class MapScreen : Control
             if (!_taken.Add(((int)Math.Floor(at.X / 22), (int)Math.Floor(at.Y / 22)))) continue;
             MapIcons.Draw(canvas, font, at, category);
             if (_names && _scale > 0.9f && category == MarkerCategory.Landmarks && site.Name is { } name)
-                MapPainter.Name(canvas, font, at + new Vector2(0, 22), _texts[name], 15, MapStyle.Ink, MapStyle.Paper);
+                MapPainter.Name(canvas, font, at + new Vector2(0, 22), _texts[name], 16, MapStyle.Ink, MapStyle.Paper);
         }
     }
 
@@ -386,7 +390,7 @@ public partial class MapScreen : Control
 
     private void Paint(MapCanvas canvas)
     {
-        var font = canvas.GetThemeDefaultFont();
+        var font = UiTheme.BodyBold;
         canvas.DrawRect(new Rect2(Vector2.Zero, Size), MapStyle.Meadow);
         if (_state.Map is not { } map)
         {
@@ -418,7 +422,7 @@ public partial class MapScreen : Control
             else if (_state.Sites is null && _places && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
             {
                 MapPainter.Badge(canvas, at, place.Kind);
-                if (_names && _scale > 0.9f && place.Name.Length > 0) MapPainter.Name(canvas, font, at + new Vector2(0, 22), place.Name, 15, MapStyle.Ink, MapStyle.Paper);
+                if (_names && _scale > 0.9f && place.Name.Length > 0) MapPainter.Name(canvas, font, at + new Vector2(0, 22), place.Name, 16, MapStyle.Ink, MapStyle.Paper);
             }
         }
         PaintSites(canvas, font, view);
@@ -431,7 +435,7 @@ public partial class MapScreen : Control
         {
             var at = view.ToScreen(where.X, where.Y);
             MapPainter.Spot(canvas, at);
-            if (_names && _scale > 0.35f) MapPainter.Name(canvas, font, at + new Vector2(0, 20), label, 15, MapStyle.Ink, MapStyle.Paper);
+            if (_names && _scale > 0.35f) MapPainter.Name(canvas, font, at + new Vector2(0, 20), label, 16, MapStyle.Ink, MapStyle.Paper);
         }
         if (_state.Home is { } home) MapPainter.House(canvas, view.ToScreen(home.X, home.Y));
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, view.ToScreen(objective.X, objective.Y));
@@ -440,7 +444,7 @@ public partial class MapScreen : Control
         {
             var at = view.ToScreen(other.Position.X, other.Position.Y);
             MapPainter.Arrow(canvas, at, other.Heading, 0, MapStyle.Water);
-            MapPainter.Name(canvas, font, at + new Vector2(0, 24), other.Name, 15, MapStyle.Ink, MapStyle.Paper);
+            MapPainter.Name(canvas, font, at + new Vector2(0, 24), other.Name, 16, MapStyle.Ink, MapStyle.Paper);
         }
         MapPainter.Arrow(canvas, view.ToScreen(_state.At.X, _state.At.Y), _state.Heading, 0, MapStyle.LightGreen, 1.2f);
         if (_controller)
@@ -468,7 +472,7 @@ public partial class MapScreen : Control
             if (settlement.Kind is SettlementKind.Village or SettlementKind.Hamlet && !Seen(settlement.X, settlement.Y)) continue;
             var at = view.ToScreen(settlement.X, settlement.Y);
             if (at.X < 0 || at.Y < 0 || at.X > Size.X || at.Y > Size.Y) continue;
-            var size = settlement.Kind switch { SettlementKind.City => 26, SettlementKind.Town => 20, SettlementKind.Village => 17, _ => 15 };
+            var size = settlement.Kind switch { SettlementKind.City => 26, SettlementKind.Town => 20, SettlementKind.Village => 17, _ => 16 };
             var width = font.GetStringSize(settlement.Name, HorizontalAlignment.Left, -1, size).X;
             var box = new Rect2(at - new Vector2(width / 2 + 4, size * 0.7f), new Vector2(width + 8, size * 1.3f));
             if (_labels.Any(other => box.Intersects(other))) continue;

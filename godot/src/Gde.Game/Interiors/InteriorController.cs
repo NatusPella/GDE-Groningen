@@ -63,8 +63,7 @@ public sealed partial class InteriorController : Node3D
             AnchorLeft = 0, AnchorRight = 1, AnchorTop = 1, AnchorBottom = 1, OffsetTop = fromBottom, OffsetBottom = fromBottom + 30,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        label.AddThemeConstantOverride("outline_size", 6);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.ThemeTypeVariation = "WorldLabel";
         return label;
     }
 

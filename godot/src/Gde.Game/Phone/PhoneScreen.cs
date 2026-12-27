@@ -61,10 +61,7 @@ public partial class PhoneScreen : Control
         centre.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(centre);
         var panel = new PanelContainer { CustomMinimumSize = new Vector2(820, 560) };
-        var back = new StyleBoxFlat { BgColor = new Color("12251a"), BorderColor = new Color("0e6b3c"), ContentMarginLeft = 20, ContentMarginRight = 20, ContentMarginTop = 16, ContentMarginBottom = 16 };
-        back.SetBorderWidthAll(2);
-        back.SetCornerRadiusAll(18);
-        panel.AddThemeStyleboxOverride("panel", back);
+        panel.ThemeTypeVariation = "PhonePanel";
         centre.AddChild(panel);
         var rows = new VBoxContainer();
         panel.AddChild(rows);
@@ -77,7 +74,7 @@ public partial class PhoneScreen : Control
         _messagesTab.Pressed += () => Show(true);
         var close = new Button { Text = T("phone.close") };
         close.Pressed += Close;
-        tabs.AddChild(new Label { Text = T("phone.title"), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        tabs.AddChild(new Label { Text = T("phone.title"), ThemeTypeVariation = "GlassLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill });
         tabs.AddChild(_contactsTab);
         tabs.AddChild(_messagesTab);
         tabs.AddChild(close);
@@ -132,7 +129,7 @@ public partial class PhoneScreen : Control
 
     private Label Text(Container box, string text, int size = 22)
     {
-        var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var label = new Label { Text = text, ThemeTypeVariation = "GlassLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         label.AddThemeFontSizeOverride("font_size", size);
         box.AddChild(label);
         return label;
@@ -196,7 +193,7 @@ public partial class PhoneScreen : Control
         Text(_detail, _texts[sender], 28);
         foreach (var message in _phone.Messages(Me).Reverse().Where(m => m.Sender == sender))
         {
-            Text(_detail, T($"phone.app.{message.App.ToString().ToLowerInvariant()}"), 14);
+            Text(_detail, T($"phone.app.{message.App.ToString().ToLowerInvariant()}"), 16);
             Text(_detail, Body(_texts, message), 20);
         }
     }

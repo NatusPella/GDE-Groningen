@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Game.Settings;
 using Gde.Settings;
 using Godot;
@@ -27,6 +28,8 @@ public static class SettingsPage
         ("ui.settings.hud", ""),
         ("ui.settings.minimap", "kaartje"),
         ("ui.settings.scale", "tekst groter letters"),
+        ("ui.settings.hudmargin", "schermrand overscan tv marge rand"),
+        ("ui.settings.hudwide", "ultrabreed breed scherm 21:9 rand"),
         ("ui.settings.mouse", "camera"),
         ("ui.settings.invert", "camera"),
         ("ui.settings.fov", "beeldhoek gezichtsveld camera"),
@@ -82,9 +85,16 @@ public static class SettingsPage
         // applied on release: scaling while dragging moves the slider under the mouse
         Slider(page, texts, "ui.settings.scale", GameSettings.MinScale, GameSettings.MaxScale, now.UiScale,
             v => store.Set(s => s with { UiScale = v }), onRelease: true);
+        Pick("ui.settings.hudmargin", now.HudMargin, v => store.Set(s => s with { HudMargin = v }));
+        Toggle(page, texts, "ui.settings.hudwide", now.HudAutoWide, on => store.Set(s => s with { HudAutoWide = on }));
         Heading(page, texts, "ui.settings.camera");
-        Slider(page, texts, "ui.settings.mouse", 0.25, 3, now.MouseSensitivity, v => store.Set(s => s with { MouseSensitivity = v }));
-        Toggle(page, texts, "ui.settings.invert", now.InvertLook, on => store.Set(s => s with { InvertLook = on }));
+        // mouse and inversion belong to the input of this computer, next to the key bindings
+        if (GameInput.Shared is { } input)
+        {
+            var look = input.Profile.Options;
+            Slider(page, texts, "ui.settings.mouse", 0.3, 2.5, look.MouseSensitivity, v => { look.MouseSensitivity = v; input.Apply(); });
+            Toggle(page, texts, "ui.settings.invert", look.InvertY, on => { look.InvertY = on; input.Apply(); });
+        }
         Slider(page, texts, "ui.settings.fov", GameSettings.MinFov, GameSettings.MaxFov, now.Fov, v => store.Set(s => s with { Fov = v }), step: 1);
         Heading(page, texts, "ui.settings.subtitles");
         Toggle(page, texts, "ui.settings.subtitles_on", now.Subtitles, on => store.Set(s => s with { Subtitles = on }));
