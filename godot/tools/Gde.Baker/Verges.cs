@@ -3,13 +3,11 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-/// <summary>What the rules add along roads and on green: lamps where none are mapped, road paint, verges and grass.</summary>
+/// <summary>What the rules add along roads and on green: lamps where none are mapped, road paint, verges and reed.
+/// Grass, flowers and shrubs grow at run time (Gde.World.GreenScatter).</summary>
 internal sealed partial class TileBaker
 {
-    // per tile, so that a meadow tile does not dominate the file and the frame
-    private const int MostTufts = 9000;
     private readonly List<Vector2> _lamps = [];
-    private int _tufts;
 
     private static bool Motorway(Road r) => r.Type is "motorway" or "trunk" or "motorway_link" or "trunk_link";
     private static bool Carriageway(Road r) => r.Category is "major" or "normal";
@@ -174,31 +172,15 @@ internal sealed partial class TileBaker
                 Vector2 a = road.Points[i], b = road.Points[i + 1];
                 Ribbon(Mesh(Cell((a + b) / 2), MeshKind.Ground), a, b, sides[i], sides[i + 1], road.Z[i] + 0.002f, road.Z[i + 1] + 0.002f, road.Half + width, grass);
             }
-            Walk(road, 7, 2, (p, direction, _, segment) =>
-            {
-                if (road.Structure[segment] != 0) return;
-                var normal = new Vector2(-direction.Y, direction.X);
-                foreach (var side in (ReadOnlySpan<float>)[-1, 1])
-                {
-                    var random = Style.Unit(originX + p.X, originY + p.Y, side > 0 ? 7 : 8);
-                    Tuft(p + normal * side * (road.Half + 0.3f + random * width) + direction * (random * 5), random > 0.9f, random);
-                }
-            });
         }
-    }
-
-    private void Tuft(Vector2 p, bool flowers, float random)
-    {
-        if (_tufts >= MostTufts || !Inside(p) || _water.Contains(p) || NearestRoad(p, 0.2f) is not null) return;
-        _tufts++;
-        Instance(flowers ? InstanceKind.Flowers : InstanceKind.GrassTuft, p, Terrain(p), 0.7f + random * 0.6f, random * MathF.Tau);
     }
 
     // game/js/bermgroei.js: rough grass up to the knee along the ditches, mown near houses and clear of every road
     private void DitchGrowth(Table? buildings)
     {
-        const float step = 2.2f;
-        const int most = 6000;
+        const float step = 1.3f;
+        // per tile, so that a tile full of ditches does not dominate the file
+        const int most = 12000;
         var houses = new List<(Vector2 Min, Vector2 Max)>();
         if (buildings is not null && _ditches.Count > 0)
             for (var row = 0; row < buildings.Rows; row++)
@@ -226,42 +208,8 @@ internal sealed partial class TileBaker
                     if (!Inside(p) || _water.Contains(p) || NearestRoad(p, 1.4f) is not null) continue;
                     if (houses.Exists(b => p.X > b.Min.X && p.X < b.Max.X && p.Y > b.Min.Y && p.Y < b.Max.Y)) continue;
                     reeds++;
-                    Instance(InstanceKind.GrassTuft, p, Terrain(p), 1.6f + h * 1.6f, Style.Unit(originX + on.X, originY + on.Y, 12) * MathF.Tau);
+                    Instance(InstanceKind.Reed, p, Terrain(p), 0.65f + h * 0.75f, Style.Unit(originX + on.X, originY + on.Y, 12) * MathF.Tau);
                 }
             }
-    }
-
-    // tufts and flowers where the walker sees them: all over parks and gardens, along the paths of other green
-    private void Grass(Table t)
-    {
-        for (var row = 0; row < t.Rows && _tufts < MostTufts; row++)
-        {
-            var (spacing, flowers, edgeOnly) = t.Text("kind", row) switch
-            {
-                "park" => (7f, 0.08f, false),
-                "meadow" => (6f, 0.3f, true),
-                "garden" or "cemetery" => (8f, 0.12f, false),
-                "forest" => (7f, 0f, true),
-                "pitch" or "playground" or "dog_park" or "outdoor_seating" => (0f, 0f, false),
-                _ => (7f, 0.08f, true),
-            };
-            if (spacing <= 0) continue;
-            var ring = Ring(t.Points("pts", row));
-            if (ring.Count < 3) continue;
-            foreach (var (a, b, c) in Polygons.Triangulate(ring))
-            {
-                Vector2 min = Vector2.Max(Vector2.Min(a, Vector2.Min(b, c)), Vector2.Zero), max = Vector2.Min(Vector2.Max(a, Vector2.Max(b, c)), new(1000));
-                for (var x = MathF.Ceiling(min.X / spacing) * spacing; x < max.X && _tufts < MostTufts; x += spacing)
-                for (var y = MathF.Ceiling(min.Y / spacing) * spacing; y < max.Y; y += spacing)
-                {
-                    var random = Style.Unit(originX + x, originY + y, 9);
-                    var p = new Vector2(x + (random - 0.5f) * spacing, y + (Style.Unit(originX + x, originY + y, 10) - 0.5f) * spacing);
-                    float one = Polygons.Cross(b - a, p - a), two = Polygons.Cross(c - b, p - b), three = Polygons.Cross(a - c, p - c);
-                    if (!(one >= 0 && two >= 0 && three >= 0 || one <= 0 && two <= 0 && three <= 0)) continue;
-                    if (edgeOnly && NearestRoad(p, 10) is null) continue;
-                    Tuft(p, random < flowers, random);
-                }
-            }
-        }
     }
 }
