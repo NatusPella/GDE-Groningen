@@ -11,11 +11,18 @@ public sealed record LeaveTrainCommand(PlayerId Player) : ICommand;
 /// <summary>Ready to skip to the next station; the train jumps when everyone aboard is.</summary>
 public sealed record SkipRideCommand(PlayerId Player) : ICommand;
 
+/// <summary>Take over a standing train from a cab end and drive it yourself (game/js/traindrive.js).</summary>
+public sealed record DriveTrainCommand(PlayerId Player, TrainId Train) : ICommand;
+
+/// <summary>The lever of the driver: 1 power, 0 coast, -1 brake. Holds until the next command.</summary>
+public sealed record ThrottleCommand(PlayerId Player, int Lever) : ICommand;
+
 public sealed record BoardBusCommand(PlayerId Player, BusId Bus) : ICommand;
 
 /// <summary>Get off the bus: now at a stop, otherwise at the next one.</summary>
 public sealed record LeaveBusCommand(PlayerId Player) : ICommand;
 
+public sealed record TrainTaken(PlayerId Player, TrainId Train) : IEvent;
 public sealed record TrainBoarded(PlayerId Player, TrainId Train) : IEvent;
 public sealed record TrainAlighted(PlayerId Player, int Station) : IEvent;
 public sealed record TrainArrived(TrainId Train, int Station) : IEvent;

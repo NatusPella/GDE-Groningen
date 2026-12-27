@@ -289,4 +289,30 @@ public static class TransitRailTests
         var near = new BusView[64];
         Check.That(buses.Near(new WorldPos(0, 0), 3000, near) > 0, "no bus in the city");
     }
+
+    [Test]
+    public static void ATakenTrainIsDrivenWithTheLever()
+    {
+        var game = new Game();
+        game.Run(1);
+        game.Sim.Enqueue(new DriveTrainCommand(One, new TrainId(DayType.Weekday, 0, 0)));
+        game.Run(Simulation.TickSeconds * 2);
+        Check.That(game.Events.OfType<TrainTaken>().Any() && game.Events.OfType<Gde.Story.StoryWanted>().Any(), "taken and wanted");
+        game.Run(20);
+        Check.Equal(0.0, game.Trains.Driving(One)!.Value, "stands without power");
+        game.Sim.Enqueue(new ThrottleCommand(One, 1));
+        game.Run(20);
+        Check.That(game.Trains.Driving(One) > 10 && game.Player.Position.X > 100, "moves");
+        game.Sim.Enqueue(new LeaveTrainCommand(One));
+        game.Run(Simulation.TickSeconds * 2);
+        Check.That(game.Trains.Driving(One) is not null, "no stepping out at speed");
+        var copy = new TrainSystem(game.Plan, game.Clock, game.Wallet);
+        copy.Load(game.Trains.Save());
+        Check.That(Math.Abs(copy.Driving(One)!.Value - game.Trains.Driving(One)!.Value) < 0.01, "saved");
+        game.Sim.Enqueue(new ThrottleCommand(One, -1));
+        game.Run(30);
+        game.Sim.Enqueue(new LeaveTrainCommand(One));
+        game.Run(Simulation.TickSeconds * 2);
+        Check.That(game.Trains.Driving(One) is null && game.Trains.Rider(One) is null, "out");
+    }
 }
