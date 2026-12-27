@@ -104,6 +104,8 @@ public sealed record CutsceneDef
     public string? Music { get; init; }
     public string? Set { get; init; }
     public PlaceDef? Place { get; init; }
+    /// <summary>The film is played at its place wherever the player is; the world is loaded where it looks.</summary>
+    public bool Travels { get; init; }
     public required LineCue[] Lines { get; init; }
     public required ActorDef[] Actors { get; init; }
     public required PropDef[] Props { get; init; }
@@ -125,7 +127,7 @@ public sealed class CutsceneLibrary
     public CutsceneLibrary(IEnumerable<CutsceneDef> cutscenes)
     {
         All = cutscenes.ToArray();
-        // a film without scenes is played by name (the montage)
+        // every film of the game has scenes; one without could only be played by name
         foreach (var c in All.Where(c => c.Scenes.Length > 0)) _byFirstScene.TryAdd(c.Scenes[0], c);
     }
 

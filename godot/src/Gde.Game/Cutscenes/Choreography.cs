@@ -349,6 +349,9 @@ public sealed class Choreography
 
     public bool Visible(int index, double t) => Last(_actors[index].Visible, t);
 
+    /// <summary>Is the screen black (a shot of type "black": only the voice)?</summary>
+    public bool Black(double t) => _def.Shots[ShotIndex(t)].Shot == "black";
+
     public int ShotIndex(double t)
     {
         var i = 0;

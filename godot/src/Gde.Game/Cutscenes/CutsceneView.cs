@@ -92,6 +92,11 @@ public partial class CutsceneView : Node3D
         _people.Draw(1, originX, originY, Camera, delta);
     }
 
+    public bool Black(double t) => _choreography.Black(t);
+
+    /// <summary>Where the shot at t looks when it starts: the spot the world has to be loaded around.</summary>
+    public (double X, double Y) Focus(double t) => World(_choreography.Camera(_def.Shots[_choreography.ShotIndex(t)].T).Look);
+
     /// <summary>Takes the figures off the screen.</summary>
     public void Strike()
     {

@@ -109,14 +109,18 @@ public partial class CutsceneDirector : Node3D
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
 
-    /// <summary>A film without scenes of its own that plays before whatever is queued; false when there is none.</summary>
-    public void Prologue(string id)
+    // for looking at the films frame by frame (--film, Main.Test.cs)
+    public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id);
+    public string? Showing => _film?.Id;
+
+    public void Seek(double time)
     {
-        if (_film is null && _library.All.FirstOrDefault(f => f.Id == id && f.Scenes.Length == 0) is { } film) Open(film);
+        (_time, _fx, _cardUntil, _line, _subtitled) = (time, 0, 0, 0, -1);
+        while (_line < _film!.Lines.Length && _film.Lines[_line].At + _film.Lines[_line].Dur < time) _line++;
     }
 
-    /// <summary>Where a film without scenes looks, far from the player or not: the world has to be loaded there.</summary>
-    public (double X, double Y)? Elsewhere => _film is { Scenes.Length: 0, Place: { } place } ? (place.X, place.Y) : null;
+    /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
+    public (double X, double Y)? Elsewhere => _film is { Travels: true } ? _view!.Focus(_time) : null;
 
     /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
     public void Skip()
@@ -198,6 +202,7 @@ public partial class CutsceneDirector : Node3D
         }
         _card.Visible = _time < _cardUntil;
         var alpha = Math.Max(1 - _time / FadeIn, 1 - (_film.Duration - _time) / FadeOut);
+        if (_view.Black(_time)) alpha = 1;
         _black.Color = new Color(0, 0, 0, (float)Math.Clamp(alpha, 0, 1));
     }
 
@@ -207,7 +212,7 @@ public partial class CutsceneDirector : Node3D
         _queue.RemoveRange(0, film.Scenes.Length);
         var here = _spot();
         // a fixed place is only used when the player is near it: the world there has to be loaded
-        if (film.Place is { } place && (film.Scenes.Length == 0 || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
+        if (film.Place is { } place && (film.Travels || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);

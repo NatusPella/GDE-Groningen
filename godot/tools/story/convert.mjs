@@ -23,6 +23,15 @@ const storytext = await load('storytext.js');
 const kei = await load('keiroute.js');
 
 const script = json('storydata/script.json');
+// The opening is the film of game/js/openingfilm.js: its lines are the lines of C00.1-3 (the talk about the
+// competition moved to the first ride there, banter.js).
+const opening = await load('openingfilm.js');
+for (const scene of script.scenes.filter((s) => /^C00\.[123]$/.test(s.id))) {
+  scene.lines = opening.LINES.filter((l) => l.scene === scene.id).map((l) => ({
+    speaker: l.speaker, text: l.text, channel: l.channel || 'stem', rec: 'lines', voice: l.speaker === 'Tessa' ? 'Anita' : l.speaker,
+    clip: opening.FILM_VOICES[`${l.speaker}|${l.text}`],
+  }));
+}
 storytext.setStoryData(script);
 const manifests = Object.fromEntries(['story', 'lines', 'banter'].map((r) => [r, json(`audio/voicelines/${r}/manifest.json`)]));
 
@@ -174,9 +183,10 @@ function convertScene(id) {
     id,
     lines: lines.map(([l, i]) => {
       const out = { speaker: speaker(l.speaker), text: key(`story.scene.${base === id ? id : base}.${i}`, l.text), channel: l.channel };
-      const clip = l.textOnly ? null : manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`];
+      // a recording of the trailer voice lives outside the banks and names its path under game/
+      const clip = l.textOnly ? null : manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`] ?? l.clip;
       if (!l.textOnly && !clip) unrecorded.push(`${id}: ${l.speaker}: ${l.text}`);
-      if (clip) out.clip = `audio/voicelines/${l.rec}/${clip.src}`;
+      if (clip) out.clip = clip === l.clip ? clip.src : `audio/voicelines/${l.rec}/${clip.src}`;
       out.seconds = +(clip?.dur ?? storytext.readingTime(l.text)).toFixed(2);
       return out;
     }),
