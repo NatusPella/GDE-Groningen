@@ -67,6 +67,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _objective = Plate(bottom, out _objectiveCard, UiTheme.ButtonSize);
 
         var right = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkEnd);
+        var aboveSpeed = UiTheme.Column(8);
+        aboveSpeed.MouseFilter = MouseFilterEnum.Ignore;
+        aboveSpeed.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        right.AddChild(aboveSpeed);
         _speed = Plate(right, out _speedCard, UiTheme.HeadingSize);
         _help = Plate(right, out _helpCard, UiTheme.HelpSize);
 
@@ -81,6 +85,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         UiZones.Register(UiZone.Bottom, bottom);
         UiZones.Register(UiZone.TopRight, topRight);
         UiZones.Register(UiZone.TopLeft, topLeft);
+        UiZones.Register(UiZone.AboveSpeed, aboveSpeed);
         Refresh(true);
     }
 

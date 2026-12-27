@@ -2,7 +2,7 @@ using Godot;
 
 namespace Gde.Game.Ui;
 
-public enum UiZone { Top, Bottom, TopRight, TopLeft }
+public enum UiZone { Top, Bottom, TopRight, TopLeft, AboveSpeed }
 
 /// <summary>
 /// The places of the HUD that other views put their lines in. They share one column per place, so the labels of
@@ -24,7 +24,7 @@ public static partial class UiZones
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", UiTheme.Ink);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        var narrow = zone is UiZone.TopRight or UiZone.TopLeft;
+        var narrow = zone is UiZone.TopRight or UiZone.TopLeft or UiZone.AboveSpeed;
         if (label.AutowrapMode != TextServer.AutowrapMode.Off) label.CustomMinimumSize = new Vector2(narrow ? 320 : 560, 0);
         Adopt((Control)label, zone, () => label.Visible && label.Text.Length > 0);
         return true;
