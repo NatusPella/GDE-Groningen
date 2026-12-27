@@ -1,0 +1,106 @@
+using Gde.Moves;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>The body of the local player on foot, the net for whoever is stuck, and the camera that stays outside buildings.</summary>
+public partial class Main
+{
+    private WalkerBody? _body;
+    private readonly StuckNet _stuck = new();
+    private bool _jumpPressed, _bodyStale = true;
+
+    private readonly SphereShape3D _lens = new() { Radius = 0.25f };
+    private PhysicsShapeQueryParameters3D? _sight;
+
+    private void Walk(double delta)
+    {
+        _walkSpeed = 0;
+        var jump = _jumpPressed && !Capturing;
+        _jumpPressed = false;
+        if (!_driving) _hold.Release();
+        WatchVehicle(delta);
+        if (_driving || Carried || (_combat?.Downed ?? false))
+        {
+            _stance.Reset();
+            _bodyStale = true;
+            return;
+        }
+        var frozen = Capturing || _room is { Open: true } || (_activities?.CapturesMovement ?? false);
+        var (side, forward) = _manual && !frozen ? _input.Move() : default;
+        if (_demo && !frozen) forward = 1;
+        var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
+        if (length < 0.05) length = 0;
+        var angle = _cameraYaw + Math.Atan2(-side, forward);
+        var crouch = !Capturing && Held("foot_sneak");
+        var sprint = Held("foot_run");
+        var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : sprint ? 5.5 : 2.4) * (_combat?.WalkFactor ?? 1) * length;
+
+        // indoors the rooms decide where somebody can go
+        double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;
+        var moved = pace > 0 && (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false);
+        if (moved || (_interiors?.Indoors ?? false))
+        {
+            if (jump) _stance.Jump();
+            _stance.Step(delta, crouch);
+            if (moved) Face(angle, pace);
+            _bodyStale = true;
+            return;
+        }
+
+        var body = _body ??= new WalkerBody(_session.World.Terrain!, _stance);
+        // anything else may have moved the player: travel, a load, the hospital, an activity
+        if (_bodyStale || body.X != _walkX || body.Y != _walkY || body.Z != _walkZ) body.Place(_walkX, _walkY, _walkZ);
+        _bodyStale = false;
+        // a mission may open a building
+        var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
+        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open), _session.Vehicles.Vehicles);
+        (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
+        if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));
+        if (pace > 0 || body.Speed > 0 || body.Climbing) Face(body.Facing, body.Speed);
+    }
+
+    private void Face(double angle, double speed)
+    {
+        _walker.Rotation = new Vector3(0, (float)angle, 0);
+        _heading = angle;
+        _walkSpeed = speed;
+    }
+
+    private void WatchVehicle(double delta)
+    {
+        var mine = MyVehicle is { } v && v.Driver == Me ? v : null;
+        var (hint, free) = _stuck.Step(delta, mine is not null, mine is not null && Driving().Throttle > 0, mine?.Speed ?? 0, Held("vehicle_unstuck"));
+        if (hint) _hud?.Say("moves.stuck");
+        if (free) Send(new FreeVehicle(Me));
+    }
+
+    /// <summary>"Vastgelopen?" from the menu: the vehicle or the player goes to the closest road.</summary>
+    private void Unstuck()
+    {
+        if (Carried) return;
+        if (MyVehicle is not null)
+        {
+            Send(new FreeVehicle(Me));
+            return;
+        }
+        if (!_session.World.Terrain!.NearestRoad(_walkX, _walkY, out var spot, out _)) return;
+        (_walkX, _walkY, _walkZ) = (spot.X, spot.Y, spot.Height);
+        _bodyStale = true;
+        _hud?.Say("moves.freed");
+    }
+
+    /// <summary>
+    /// The camera comes closer rather than look through a building: a ball swept from the player against the
+    /// walls the streamer put in the physics server (what a SpringArm3D does, without its frame of delay).
+    /// </summary>
+    private Vector3 Unblocked(Vector3 pivot, Vector3 wanted)
+    {
+        if (!_manual) return wanted;
+        _sight ??= new PhysicsShapeQueryParameters3D { Shape = _lens };
+        _sight.Transform = new Transform3D(Basis.Identity, pivot);
+        _sight.Motion = wanted - pivot;
+        var safe = GetWorld3D().DirectSpaceState.CastMotion(_sight)[0];
+        return pivot + _sight.Motion * safe;
+    }
+}

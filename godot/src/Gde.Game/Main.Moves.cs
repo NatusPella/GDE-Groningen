@@ -11,7 +11,7 @@ using Godot;
 
 namespace Gde.Game;
 
-/// <summary>Jumping and crouching, the first person and cabin cameras, and the extra controls of a vehicle.</summary>
+/// <summary>Jumping, the first person and cabin cameras, and the extra controls of a vehicle.</summary>
 public partial class Main
 {
     private readonly Stance _stance = new();
@@ -32,13 +32,6 @@ public partial class Main
     private bool InCabin => _driving && _cabinCamera && !(_craft?.Active ?? false) && MyVehicle is not null;
 
     private double MinPitch => FirstPerson || InCabin ? -1.0 : -0.1;
-
-    private void StepStance(double delta)
-    {
-        if (_driving || Carried || (_combat?.Downed ?? false)) _stance.Reset();
-        else _stance.Step(delta, !Capturing && Held("foot_sneak"));
-        if (!_driving) _hold.Release();
-    }
 
     /// <summary>The pedals with speed hold on top.</summary>
     private double HeldThrottle(double throttle, double brake) => _hold.Throttle(throttle, brake, MyVehicle?.Speed ?? 0);
@@ -67,7 +60,7 @@ public partial class Main
             return true;
         }
         if (_driving || Carried) return false;
-        if (Is("foot_jump") && !Capturing && !(_combat?.Downed ?? false)) _stance.Jump();
+        if (Is("foot_jump") && !Capturing && !(_combat?.Downed ?? false)) _jumpPressed = true;
         else if (Is("foot_camera")) _firstPerson = !_firstPerson;
         else return false;
         return true;
