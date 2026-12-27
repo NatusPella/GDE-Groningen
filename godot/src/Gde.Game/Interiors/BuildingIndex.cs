@@ -127,7 +127,7 @@ public sealed class BuildingIndex
         if (ring[0] == ring[^1]) ring.RemoveAt(ring.Count - 1);
         var height = table.Number("hm", row, table.Number("h", row, 2) * 3);
         double x = ring.Average(p => p.X), y = ring.Average(p => p.Y);
-        var info = new BuildingInfo(id, ring, table.Text("type", row), height);
+        var info = new BuildingInfo(id, ring, table.Text("type", row), height, Osm: (long)table.Number("osm", row, 0));
         if (!_buildings.TryAdd(id, info)) return null;
         var key = (Cell(x), Cell(y));
         if (!_cells.TryGetValue(key, out var list)) _cells[key] = list = [];

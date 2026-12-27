@@ -60,9 +60,9 @@ public partial class Minimap : Control
             TravelMode.Bike => (1.45, 1.0, 9.0),
             _ => (1.3, 0.55, 30.0),
         };
-        var target = (float)(slow - (slow - fast) * Math.Min(1, _speed / top));
+        var target = (float)(slow - (slow - fast) * Math.Min(1, _speed / top)) * _state.MiniZoom;
         _scale = _scale <= 0 ? target : Mathf.Lerp(_scale, target, (float)(1 - Math.Exp(-delta * 1.8)));
-        _rotation = Mathf.LerpAngle(_rotation, (float)_state.CameraYaw - MathF.PI, (float)(1 - Math.Exp(-delta * 9)));
+        _rotation = Mathf.LerpAngle(_rotation, _state.NorthUp ? 0 : (float)_state.CameraYaw - MathF.PI, (float)(1 - Math.Exp(-delta * 9)));
         var centre = new Vector2(Side / 2, _state.Mode == TravelMode.Car ? Side * 0.64f : Side / 2);
         _view = new MapView(_state.At.X, _state.At.Y, centre, _scale, _rotation);
         if ((_areaWait -= delta) <= 0) (_areaWait, _area) = (0.5, Area());
@@ -93,7 +93,7 @@ public partial class Minimap : Control
         MapPainter.Land(canvas, map, _view, Side, _state.Layers.On("buildings"), true, newTiles: 1);
         if (_state.Fog is { } fog && _state.Layers.On("fog")) _state.Images?.Fog(canvas, _view, fog);
         MapOverlay.Areas(canvas, _view, _state.Areas);
-        if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
+        if (_state.MiniRoute && _state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
         PaintSites(canvas);
         foreach (var place in map.Places)
         {
@@ -118,8 +118,8 @@ public partial class Minimap : Control
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, InFrame(objective));
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, InFrame(goal));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
-            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
-        MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
+            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.OtherPlayer, 0.8f);
+        MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.Player);
     }
 
     // a goal outside the frame stays visible at the edge, in its direction
@@ -231,8 +231,9 @@ public partial class Minimap : Control
         if (_state.Tracker is { Target: not null } tracker) label = string.Format(_texts[new TextKey("map.minimap_goal")], label, MapText.Distance(_texts, tracker.RemainingM));
         if (label.Length == 0) return;
         var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, 17).X + 20;
-        canvas.DrawRect(new Rect2((Side - width) / 2, Side + 6, width, 28), MapStyle.Ink);
-        canvas.DrawString(font, new Vector2((Side - width) / 2 + 10, Side + 26), label, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
+        var left = Gde.Ui.ScreenLayout.UnderMapLeft(Side, width);
+        canvas.DrawRect(new Rect2(left, Side + 6, width, 28), MapStyle.Ink);
+        canvas.DrawString(font, new Vector2(left + 10, Side + 26), label, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
     }
 }
 

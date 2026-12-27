@@ -5,7 +5,7 @@ using Godot;
 namespace Gde.Game.Map;
 
 /// <summary>Drawing order, bottom to top.</summary>
-public enum MapLayer { Green, Water, PathEdge, Path, RoadEdge, Road, Building }
+public enum MapLayer { Green, Water, WaterEdge, Building, Path, RoadEdge, Road, Rail, RailDash, Church }
 
 public enum PlaceKind { Neighbourhood, Landmark, Garage }
 
@@ -17,7 +17,7 @@ public sealed record Place(PlaceKind Kind, string Name, double X, double Y);
 /// </summary>
 public sealed partial class MapData
 {
-    private const int PoiSection = 11;
+    private const int RailSection = 6, PoiSection = 11;
 
     public sealed partial class Tile
     {
@@ -183,9 +183,28 @@ public sealed partial class MapData
                 if (t.Points("pts", r) is { Length: > 1 } points && Mine(points[0])) yield return (t, r, Local(points));
         }
 
-        foreach (var (_, _, ring) in Rows(Gdt.Green)) Fill(tile, MapLayer.Green, ring, MapStyle.Park);
-        foreach (var (_, _, ring) in Rows(Gdt.Water)) Fill(tile, MapLayer.Water, ring, MapStyle.Water);
-        foreach (var (_, _, ring) in Rows(Gdt.Buildings)) Fill(tile, MapLayer.Building, ring, MapStyle.Building);
+        // meadows first, so parks and woods lie on top of them
+        foreach (var (t, r, ring) in Rows(Gdt.Green).OrderBy(g => g.Item1.Text("kind", g.Item2) == "meadow" ? 0 : 1))
+            Fill(tile, MapLayer.Green, ring, t.Text("kind", r) switch { "meadow" => MapStyle.Field, "forest" or "wood" => MapStyle.Wood, _ => MapStyle.Park });
+        foreach (var (_, _, ring) in Rows(Gdt.Water))
+        {
+            Fill(tile, MapLayer.Water, ring, MapStyle.Water);
+            Stroke(tile, MapLayer.WaterEdge, ring[0] == ring[^1] ? ring : [.. ring, ring[0]], 2, MapStyle.WaterEdge);
+        }
+        foreach (var (t, r, ring) in Rows(Gdt.Buildings))
+        {
+            // the name is only read to recognise a church and is never shown
+            var church = t.Text("type", r) == "church" || t.Text("name", r) is var called
+                && (called.Contains("kerk", StringComparison.OrdinalIgnoreCase) || called.Contains("toren", StringComparison.OrdinalIgnoreCase));
+            var shade = (int)Math.Abs(ring[0].X + ring[0].Y) % MapStyle.Houses.Length;
+            Fill(tile, church ? MapLayer.Church : MapLayer.Building, ring, church ? MapStyle.Church : MapStyle.Houses[shade]);
+        }
+        foreach (var (t, r, line) in Rows(RailSection))
+        {
+            if (t.Get("tunnel", r) is true) continue;
+            Stroke(tile, MapLayer.Rail, line, 5, MapStyle.Rail);
+            Dashes(tile, MapLayer.RailDash, line, 2.2f, MapStyle.RailDash);
+        }
         foreach (var (t, r, line) in Rows(Gdt.Roads))
         {
             if (t.Get("tunnel", r) is true) continue;
@@ -200,7 +219,7 @@ public sealed partial class MapData
                 _ => (8f, MapStyle.Road),
             };
             var width = Math.Max((float)t.Number("width", r, 4), floor);
-            if (!path) Stroke(tile, MapLayer.RoadEdge, line, width + 3, category == "major" ? MapStyle.MainRoadEdge : MapStyle.RoadEdge);
+            if (!path) Stroke(tile, MapLayer.RoadEdge, line, width + 2.5f, category == "major" ? MapStyle.MainRoadEdge : MapStyle.RoadEdge);
             Stroke(tile, path ? MapLayer.Path : MapLayer.Road, line, width, fill);
             Street(tile, t.Text("name", r), line);
         }
@@ -233,6 +252,28 @@ public sealed partial class MapData
         {
             tile.Vertices[(int)layer].Add(ring[i]);
             tile.Colors[(int)layer].Add(color);
+        }
+    }
+
+    private static void Dashes(Tile tile, MapLayer layer, Vector2[] line, float width, Color color)
+    {
+        const float dash = 12, step = 24;
+        var at = 0f;
+        for (var i = 0; i + 1 < line.Length; i++)
+        {
+            var (a, b) = (line[i], line[i + 1]);
+            var length = a.DistanceTo(b);
+            if (length < 0.01f) continue;
+            var along = (b - a) / length;
+            var side = along.Orthogonal() * width / 2;
+            for (var s = -at; s < length; s += step)
+            {
+                var (from, to) = (a + along * Math.Max(s, 0), a + along * Math.Clamp(s + dash, 0, length));
+                if (s + dash <= 0) continue;
+                tile.Vertices[(int)layer].AddRange([from + side, to + side, to - side, from + side, to - side, from - side]);
+                for (var k = 0; k < 6; k++) tile.Colors[(int)layer].Add(color);
+            }
+            at = (at + length) % step;
         }
     }
 

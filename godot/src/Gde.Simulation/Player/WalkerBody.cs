@@ -53,6 +53,21 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         stance.Reset();
     }
 
+    /// <summary>
+    /// Out of every vehicle, along its side and never through a wall. Also steps out from under a car that stopped on
+    /// top. Not for somebody who climbs, stands on a roof or swims.
+    /// </summary>
+    public void KeepOut(ReadOnlySpan<Solid> solids)
+    {
+        if (Water != WaterState.Dry || _roof is not null || _climbing is not null) return;
+        double x = X, y = Y;
+        if (!OnFoot.PushOut(ref x, ref y, Z + stance.Height, solids) || !ground.Clear(X, Y, x, y)) return;
+        (X, Y) = (x, y);
+        var next = ground.GroundHeight(X, Y, Z + stance.Height);
+        if (next < Z - Ledge) stance.Drop(Z - next);
+        Z = next;
+    }
+
     /// <summary>One step. Returns the speed of a hard landing on solid ground, else 0.</summary>
     public double Step(double delta, in WalkInput input, IReadOnlyList<Vehicle> vehicles)
     {
@@ -85,7 +100,8 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         var reach = 1 + 0.4 / Math.Max(pace, 1e-3);
         double ax = X + dx * reach, ay = Y + dy * reach;
         // whoever is inside a building already (a mission opened it) walks out
-        if (!input.Open && !ground.InBuilding(X, Y) && (!ground.Clear(X, Y, ax, ay) || ground.InBuilding(ax, ay))) return;
+        var clear = ground.Clear(X, Y, ax, ay);
+        if (!OnFoot.StepAllowed(input.Open, clear, clear && !ground.InBuilding(ax, ay), ground.InBuilding(X, Y), ground.CanStand(X + dx, Y + dy, Z))) return;
         // just out of the water, holding the same key does not walk straight back in
         if (_grace > 0 && Deep(X + dx, Y + dy)) return;
         (X, Y, Speed, _vx, _vy) = (X + dx, Y + dy, input.Pace, dx / delta, dy / delta);

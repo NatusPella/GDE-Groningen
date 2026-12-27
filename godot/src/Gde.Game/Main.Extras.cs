@@ -33,6 +33,11 @@ public partial class Main
     {
         AddChild(ScreenKeyboard.Create(_input, T));
         if (!DisplayServer.IsTouchscreenAvailable() && !args.ContainsKey("--touch")) return;
+        AddTouch();
+    }
+
+    private void AddTouch()
+    {
         var layer = new CanvasLayer { Layer = 5 };
         AddChild(layer);
         layer.AddChild(_touch = TouchControls.Create(T));
@@ -76,7 +81,10 @@ public partial class Main
         if (_hud is null) return;
         var playing = _ready && !_hud.MenuOpen && !_photo.Active && !(_nav?.Capturing ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen
             && !(_director?.Filming ?? false);
-        _touch?.Mode(playing, _driving);
+        // "Aan" also gives a screen without fingers the buttons
+        if (_touch is null && _options.Touch == Gde.Settings.TouchMode.On) AddTouch();
+        _touch?.Style(_options.TouchSize, _options.TouchFade);
+        _touch?.Mode(playing && _options.Touch != Gde.Settings.TouchMode.Off, _driving);
         var held = _input.Device == Controls.InputDevice.Pad && _input.Held("map_toggle") && !_photo.Active && !_hud.MenuOpen;
         _viewHeld = held ? Math.Max(0, _viewHeld) + delta : -1;
         if (held && _viewHeld >= WheelHoldSeconds && !_wheel.Open)
@@ -107,7 +115,7 @@ public partial class Main
         {
             Add("wheel.greet", () => Send(new GreetCommand(Me)));
             Add("wheel.jump", () => _jumpPressed = true);
-            Add("wheel.view", () => _firstPerson = !_firstPerson);
+            Add("wheel.view", ToggleFirstPerson);
         }
         Add("wheel.photo", TakePhoto);
         Add("wheel.map", () => _nav?.OpenMap());

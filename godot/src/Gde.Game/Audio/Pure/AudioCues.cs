@@ -46,6 +46,21 @@ public readonly record struct Cue(string Key, WorldPos? At = null, double Gain =
 /// </summary>
 public static partial class AudioCues
 {
+    /// <summary>The sound of an effect a film asks for by name (cutaudio.js); an unknown name is passed on as a key.</summary>
+    public static string Staging(string effect) => effect switch
+    {
+        "bell" => "door_bell_ring_0",
+        "door_open" => "deur_hout_open_op",
+        "splash" => "plons_groot",
+        "caw" => "dier_meeuw_0",
+        "horn" => "car_horn_short_0",
+        "flap" => "wind_gust_0",
+        "splat" => "stap_wet_0",
+        "shout" => "npc_gasp_0",
+        "bonk" => "synth_punch",
+        _ => effect,
+    };
+
     public static void For(IEvent happened, PlayerId me, IAudioPlaces places, List<Cue> cues)
     {
         void Add(string key, WorldPos? at = null, double gain = 1, double delay = 0) => cues.Add(new Cue(key, at, gain, delay));
@@ -80,7 +95,8 @@ public static partial class AudioCues
                 Add("npc_gasp", e.From, delay: 0.15);
                 break;
             case PlayerHurt e when e.Player == me: Add("synth_punch", gain: 0.6); break;
-            case PlayerSwimming e: At("plons_groot", places.Player(e.Player), 0.6); break;
+            case VehicleSplashed e: Add("plons_groot", e.Where); break;
+            case PlayerSwimming { Exhausted: false } e: At("plons_groot", places.Player(e.Player), 0.6); break;
 
             case WolfHowled e: Add("synth_howl", e.Where); break;
             case AnimalDiscovered e when e.Player == me: Add(Animal(e.Kind) ?? "ui_notify_pop"); break;

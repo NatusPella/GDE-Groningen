@@ -5,7 +5,8 @@ using Gde.Economy;
 namespace Gde.Business;
 
 /// <summary>A building from the world data. Shop is the kind of shop spot inside, when there is one.</summary>
-public sealed record BuildingDef(long Id, string OsmType, double M2, double Height, string Town, int TownHouses, string? Shop = null, bool Landmark = false);
+public sealed record BuildingDef(long Id, string OsmType, double M2, double Height, string Town, int TownHouses, string? Shop = null, bool Landmark = false,
+    double X = double.NaN, double Y = double.NaN);
 
 public enum PremisesClass { Shop, Rent, Industry }
 
@@ -59,6 +60,24 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
 
     public string Key => "business.premises";
 
+    /// <summary>Buildings of the world that are known without their tile (the property index).</summary>
+    public Func<long, BuildingDef?>? Source { get; set; }
+
+    /// <summary>Why this player cannot buy a building that the kind alone allows: a mission spot, a police station, the own home.</summary>
+    public Func<PlayerId, BuildingDef, TextKey?>? Forbidden { get; set; }
+
+    private BuildingDef? Building(long id)
+    {
+        _buildings.TryGetValue(id, out var tile);
+        if (Source?.Invoke(id) is not { } indexed) return tile;
+        return tile is null ? indexed : indexed with { Shop = tile.Shop };
+    }
+
+    /// <summary>The reason the building is not for sale to this player, or null.</summary>
+    public TextKey? Excluded(PlayerId player, long building) => Building(building) is { } b
+        ? NotForSale.ByType(b.OsmType, b.Landmark) ?? Forbidden?.Invoke(player, b)
+        : null;
+
     public void AddBuilding(BuildingDef building)
     {
         _buildings[building.Id] = building;
@@ -70,7 +89,8 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
     public void Import(PlayerId player, long building, long paid, double condition)
     {
         if (Find(player, building) is not null) return;
-        if (_buildings.TryGetValue(building, out var known)) Own(player, known, paid, condition);
+        // what was bought in the old game stays owned, also when it is no longer for sale
+        if (Building(building) is { } known) Own(player, known, paid, condition);
         else Get(player).Waiting[building] = (paid, condition);
     }
 
@@ -146,8 +166,8 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
         };
     }
 
-    /// <summary>Price for this player now: the more you own, the dearer the next. 0 when unknown.</summary>
-    public long PriceFor(PlayerId player, long building) => _buildings.TryGetValue(building, out var b)
+    /// <summary>Price for this player now: the more you own, the dearer the next. 0 when unknown or not for sale.</summary>
+    public long PriceFor(PlayerId player, long building) => Building(building) is { } b && Excluded(player, building) is null
         ? Round50(BasePrice(b) * (1 + Math.Min(Owned(player).Count, _rules.ScaleCap) / 100.0))
         : 0;
 
@@ -245,13 +265,14 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
     private void Buy(BuyBuildingCommand c, SimContext context)
     {
         var price = PriceFor(c.Player, c.Building);
-        if (price <= 0) Refuse(c.Player, Economy.Texts.Unknown, context);
+        if (Excluded(c.Player, c.Building) is { } why) Refuse(c.Player, why, context);
+        else if (price <= 0) Refuse(c.Player, Economy.Texts.Unknown, context);
         else if (Find(c.Player, c.Building) is not null) Refuse(c.Player, Economy.Texts.Owned, context);
         else if (OwnedByOther(c.Player, c.Building, context)) Refuse(c.Player, Economy.Texts.Claimed, context);
         else if (!wallet.TrySpend(c.Player, price, Texts.Premises, context)) Refuse(c.Player, Economy.Texts.NoMoney, context);
         else
         {
-            Get(c.Player).Owned.Add(New(_buildings[c.Building], price));
+            Get(c.Player).Owned.Add(New(Building(c.Building)!, price));
             context.Publish(new PropertyTraded(c.Player, c.Building.ToString(), price, false));
         }
     }

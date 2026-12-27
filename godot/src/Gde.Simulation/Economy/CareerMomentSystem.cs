@@ -13,7 +13,8 @@ public sealed class CareerMomentSystem(CareerSystem career) : ISystem
     public const string Debut = "debut", Rank = "rank";
 
     /// <summary>The trades that have a film or talk of their own.</summary>
-    public static readonly string[] Staged = ["landbouw", "race", "taxi", "vracht", "horeca", "water", "lucht", "bus", "trein", "bezorg", "klus", "kantoor"];
+    public static readonly string[] Staged = ["landbouw", "race", "taxi", "vracht", "horeca", "water", "lucht", "bus", "trein", "bezorg", "klus", "kantoor",
+        "padel", "buiten", "hengelen", "handhaving", "kermis", "podium", "golf"];
 
     private sealed class Seen
     {
@@ -69,7 +70,8 @@ public sealed class CareerMomentSystem(CareerSystem career) : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
-        if (happened is CareerLevelUp up && Staged.Contains(up.Trade)) Offer(up.Player, $"{Rank}:{up.Trade}:{up.Level}");
+        // looking back together is for the first step up only (careerbeats.js)
+        if (happened is CareerLevelUp { Level: 2 } up && Staged.Contains(up.Trade)) Offer(up.Player, $"{Rank}:{up.Trade}:{up.Level}");
     }
 
     public JsonNode Save() => SaveJson.Players(_players, s => new JsonObject

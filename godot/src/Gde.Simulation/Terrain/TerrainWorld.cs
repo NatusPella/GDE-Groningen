@@ -48,6 +48,22 @@ public sealed partial class TerrainWorld : IVehicleWorld
     /// <summary>True on water of any depth, also under a bridge: where a boat or a swimmer is.</summary>
     public bool IsWater(double x, double y) => WaterAt(x, y) is not null;
 
+    /// <summary>How near the edge you have to stand to fish (hengelplek.js HENGEL_REIK).</summary>
+    private const double CastReach = 3.2;
+
+    /// <summary>The fishing water under or beside this spot, null on dry land.</summary>
+    public string? FishingWater(double x, double y)
+    {
+        if (WaterAt(x, y) is { } under) return under.Fishing;
+        for (var ring = 1; ring <= 2; ring++)
+        for (var k = 0; k < 8; k++)
+        {
+            var (sin, cos) = Math.SinCos(k * Math.PI / 4);
+            if (WaterAt(x + cos * CastReach * ring / 2, y + sin * CastReach * ring / 2) is { } beside) return beside.Fishing;
+        }
+        return null;
+    }
+
     /// <summary>Where a boat floats; bridges do not count.</summary>
     public bool Floatable(double x, double y) => IsWater(x, y);
 

@@ -9,7 +9,7 @@ internal readonly record struct RoadSegment(double Ax, double Ay, double Bx, dou
 
 internal readonly record struct PassageSegment(double Ax, double Ay, double Bx, double By, double Half);
 
-internal readonly record struct WaterBody(bool Shallow, bool Open, double Level);
+internal readonly record struct WaterBody(bool Shallow, bool Open, double Level, string Fishing);
 
 /// <summary>Height per vertex above street level and structure per segment of one road (section HEIGHTS).</summary>
 public sealed record RoadProfile(double[] Z, double[] Structure);
@@ -119,6 +119,9 @@ public sealed class TerrainTile
                 var half = t.Text("hw", r) switch { "footway" or "path" or "steps" or "pedestrian" => 1.2, "cycleway" => 1.5, _ => 2.2 };
                 for (var i = 1; i < points.Length; i++) result.Add(new(points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y, half));
             }
+        if (tables.TryGetValue(Buildings, out var buildings))
+            foreach (var way in LandmarkWays.Of(buildings))
+                for (var i = 1; i < way.Points.Length; i++) result.Add(new(way.Points[i - 1].X, way.Points[i - 1].Y, way.Points[i].X, way.Points[i].Y, way.Half));
         return [.. result];
     }
 
@@ -215,7 +218,8 @@ public sealed class TerrainTile
                 var depth = t.Number("dp", r, kind == "sloot" ? 0.6 : 2.4);
                 var level = t.Number("lv", r, CityWaterLevel);
                 rings.Add(ring);
-                bodies.Add(new(depth <= WadeDepth && level > CityWaterLevel, kind is "kanaal" or "meer" or "zee", level));
+                bodies.Add(new(depth <= WadeDepth && level > CityWaterLevel, kind is "kanaal" or "meer" or "zee", level,
+                    WaterTypes.Of(kind, t.Text("name", r), ring)));
             }
         return (new ShapeLayer(rings), [.. bodies]);
     }

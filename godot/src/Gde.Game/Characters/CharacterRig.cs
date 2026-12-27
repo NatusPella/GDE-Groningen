@@ -47,8 +47,6 @@ public sealed class CharacterRig
     public required float[] Poses { get; init; }
     public required Part[][] Slots { get; init; }
     public required string[] BoneNames { get; init; }
-    /// <summary>The box around each part of the head slot, in model space.</summary>
-    public required Dictionary<string, Aabb> Heads { get; init; }
 
     /// <summary>The matrix that moves a bind space point of <paramref name="bone"/> in the frame of <paramref name="row"/>.</summary>
     public Transform3D Pose(int row, int bone) => PoseAt(Poses, BoneCount, row, bone);
@@ -174,13 +172,6 @@ public sealed class CharacterRig
         var female = name == "vrouw";
         var slots = Parts(man, blob, positions, fix);
         AddFaces(man, slots[(int)PartSlot.Head], (byte)Array.IndexOf(names, "Head"), inverses[Array.IndexOf(names, "Head")]);
-        var heads = slots[(int)PartSlot.Head].ToDictionary(part => part.Id, part =>
-        {
-            var rest = PoseAt(poses, bones.Length, 0, Array.IndexOf(names, "Head"));
-            var box = new Aabb(rest * part.Levels[0].Positions[0], Vector3.Zero);
-            foreach (var point in part.Levels[0].Positions) box = box.Expand(rest * point);
-            return box;
-        });
         return new CharacterRig
         {
             SeatContact = female ? 0.476f : 0.444f,
@@ -200,7 +191,6 @@ public sealed class CharacterRig
             Poses = poses,
             Slots = slots,
             BoneNames = names,
-            Heads = heads,
         };
     }
 

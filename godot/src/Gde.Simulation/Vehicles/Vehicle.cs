@@ -9,6 +9,14 @@ public struct DriveInput
     public int Flaps;
 }
 
+/// <summary>What the upgrades of its owner do to a vehicle (factors on the catalogue figures).</summary>
+public readonly record struct DriveBoost(double Speed, double Accel, double Brake, double Turn, bool Diff)
+{
+    public static readonly DriveBoost None = new(1, 1, 1, 1, false);
+}
+
+public enum SinkPhase : byte { None, Falling, Floating, Going, Sunk }
+
 /// <summary>State of one vehicle in the world. Only <see cref="VehicleSystem"/> changes it.</summary>
 public sealed class Vehicle
 {
@@ -21,7 +29,11 @@ public sealed class Vehicle
     }
 
     public EntityId Id { get; }
-    public VehicleSpec Spec { get; }
+    /// <summary>The catalogue figures with <see cref="Boost"/> applied.</summary>
+    public VehicleSpec Spec { get; internal set; }
+    public DriveBoost Boost { get; internal set; } = DriveBoost.None;
+    /// <summary>Who took it from somebody else; null for a bought, lent or untouched vehicle.</summary>
+    public PlayerId? StolenBy;
     public double X, Y, Z, Heading;
     /// <summary>Forward speed in m/s, negative when reversing.</summary>
     public double Speed;
@@ -34,6 +46,9 @@ public sealed class Vehicle
     public double Lever;
     public double Rotor;
     public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;
+    /// <summary>Over the edge of the water; anything but <see cref="SinkPhase.None"/> is no longer driven.</summary>
+    public SinkPhase Sink;
+    internal double SinkTime, SinkDirection;
     /// <summary>Relaxed flying climbs gently away after take-off.</summary>
     public bool ClimbOut;
     /// <summary>Somebody else's: the first player to drive it commits theft.</summary>

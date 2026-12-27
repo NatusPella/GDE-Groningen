@@ -1,32 +1,36 @@
 // All opaque world geometry. COLOR.a holds the surface and facade style (Gde.World.Surface).
+// The patterns are box filtered over one pixel, so they stay sharp near by and settle to their mean further on.
 shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 #include "res://Nature/ground.gdshaderinc"
 
+// 0 on the lowest level: flat colours, no relief
+global uniform float gde_detail;
+
 varying vec3 local_position;
 varying vec3 render_position;
-varying float up_part;
-varying vec3 world_normal;
+varying vec3 face_normal;
 varying flat float trim_value;
 
 void vertex() {
-    world_normal = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
     trim_value = UV2.x;
     local_position = VERTEX;
     render_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-    up_part = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y;
+    face_normal = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
 
 float noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-    float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453);
-    float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
-    float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
-    float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    return mix(mix(gde_fract_hash(i), gde_fract_hash(i + vec2(1.0, 0.0)), f.x),
+        mix(gde_fract_hash(i + vec2(0.0, 1.0)), gde_fract_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// noise with cells of 1 in p, fading to its mean when a cell gets smaller than a pixel
+float grain(vec2 p, float footprint) {
+    return mix(0.5, noise(p), clamp(1.6 - footprint * 1.4, 0.0, 1.0));
 }
 
 float box(vec2 p, vec2 from, vec2 to) {
@@ -74,6 +78,32 @@ vec3 room(vec3 ray, vec3 normal, vec2 at, vec2 size, float seed, bool shop) {
     return colour * (1.0 - 0.4 * hit.z / depth);
 }
 
+// covered share of a pixel of width w at x by the lines [n, n + part) repeating every 1
+float lines(float x, float part, float w) {
+    w = max(w, 1e-4);
+    float a = x - 0.5 * w;
+    float b = x + 0.5 * w;
+    return clamp((floor(b) * part + min(fract(b), part) - floor(a) * part - min(fract(a), part)) / w, 0.0, 1.0);
+}
+
+// Bonded bricks, stones or tiles. at: position in units of one piece, w: footprint in the same units,
+// gap: share of a piece taken by the joint. Returns joint cover (x), tone of this piece (y) and relief (zw).
+vec4 bond(vec2 at, vec2 w, vec2 gap) {
+    float row = floor(at.y);
+    at.x += mod(row, 2.0) * 0.5;
+    float along = lines(at.x, gap.x, w.x);
+    float across = lines(at.y, gap.y, w.y);
+    float joint = along + across - along * across;
+    // the mean once single pieces can no longer be told apart
+    float seen = clamp(1.8 - max(w.x, w.y) * 1.8, 0.0, 1.0);
+    float tone = mix(0.5, gde_fract_hash(vec2(floor(at.x), row)), seen);
+    // rounded edges, for the normal
+    vec2 f = fract(at) - gap * 0.5;
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.12, 0.22), 1.0 - f) - smoothstep(vec2(0.0), vec2(0.12, 0.22), f);
+    float sharp = clamp(1.4 - max(w.x, w.y) * 3.5, 0.0, 1.0);
+    return vec4(joint, tone, edge * sharp);
+}
+
 void fragment() {
     int code = int(round(COLOR.a * 255.0));
     int surface = code & 15;
@@ -82,10 +112,26 @@ void fragment() {
     vec3 colour = pow(COLOR.rgb, vec3(2.2));
     float rough = 0.92;
     float spec = 0.5;
+    float metal = 0.0;
+    float occlusion = 1.0;
     vec3 glow = vec3(0.0);
     vec3 p = local_position;
-    // patterns fade out where they would shimmer
+    // the older fade of the modelled windows and the green ground
     float close_up = clamp(1.5 - length(fwidth(p.xz)) * 3.0, 0.0, 1.0);
+    vec3 n = normalize(face_normal);
+    float detailed = gde_detail;
+    // per building; rounded, because a hash turns the tiniest interpolation error into noise
+    float seed = floor(COLOR.r * 255.0 + 0.5) / 255.0;
+    // pixel footprint on the ground plane and up the wall, in metres
+    float fw = length(fwidth(p.xz));
+    float fy = fwidth(p.y);
+    // along a wall and up it (also the slope of a roof)
+    float level = length(n.xz);
+    vec3 tangent = level > 0.01 ? vec3(-n.z, 0.0, n.x) / level : vec3(1.0, 0.0, 0.0);
+    float u = dot(p, tangent);
+    float fu = length(fwidth(p.xz));
+    // relief in world space, added to the normal at the end
+    vec3 bump = vec3(0.0);
 
     int trim = int(round(trim_value));
     vec3 ray = normalize(render_position - CAMERA_POSITION_WORLD);
@@ -94,7 +140,7 @@ void fragment() {
         float near_by = clamp(2.0 - length(fwidth(UV)) * 4.0, 0.0, 1.0);
         vec2 id = floor(render_position.xz * 0.6) + floor(render_position.y * 0.33);
         bool shop_glass = surface == 14;
-        vec3 inside = room(ray, normalize(world_normal), vec2(UV.x + 0.4, UV.y + (shop_glass ? 0.4 : 0.9)), shop_glass ? vec2(UV.x + 1.6, 3.0) : vec2(2.2, 2.8), hash21(id), shop_glass);
+        vec3 inside = room(ray, n, vec2(UV.x + 0.4, UV.y + (shop_glass ? 0.4 : 0.9)), shop_glass ? vec2(UV.x + 1.6, 3.0) : vec2(2.2, 2.8), hash21(id), shop_glass);
         colour = mix(colour, pow(inside, vec3(2.2)) * 0.45, near_by * 0.85);
         glow = gde_window_light(id, COLOR.r) * (shop_glass ? 0.6 : 1.0) * mix(vec3(1.0), inside * 1.6, near_by);
         if (shop_glass) {
@@ -109,8 +155,13 @@ void fragment() {
         float tall = float((trim >> 4) & 15) / 16.0;
         int building = trim >> 12;
         bool brickwork = colour.r > colour.b * 1.4;
-        float brick = step(0.12, fract(p.y * 13.0));
-        colour *= mix(1.0, mix(0.86, 1.04, brick), close_up * 0.5 * float(brickwork));
+        if (brickwork && detailed > 0.5) {
+            vec2 unit = vec2(0.24, 0.085);
+            vec4 b = bond(vec2(u, p.y) / unit, vec2(fu, fy) / unit, vec2(0.05, 0.17));
+            colour *= 0.78 + 0.46 * b.y;
+            colour = mix(colour, vec3(0.38, 0.33, 0.27) * 0.55 + colour * 0.5, b.x * 0.75);
+            bump = (tangent * b.z + vec3(0.0, b.w, 0.0)) * 0.35;
+        }
         // weathering, and a soft contact shadow where the wall meets the street
         float weather = sin(p.x * 0.83 + p.y * 0.41) * sin(p.z * 0.71 - p.y * 0.37);
         colour *= (1.0 + 0.075 * weather) * mix(0.62, 1.0, smoothstep(0.0, 0.45, UV.y));
@@ -136,25 +187,41 @@ void fragment() {
         colour = mix(colour, mix(colour * 0.62, frame_colour, detail), frame * max(detail, 0.3));
         vec3 glass = vec3(0.035, 0.055, 0.085);
         if (pane > 0.0 && detail > 0.0) {
-            float seed = hash21(floor(UV) + float(building) * 3.7 + floor(p.xz * 0.2));
-            vec3 inside = room(ray, normalize(world_normal), vec2(cell.x * 2.6, cell.y * 3.0), vec2(2.6, 3.0), seed, false);
+            float pane_seed = hash21(floor(UV) + float(building) * 3.7 + floor(p.xz * 0.2));
+            vec3 inside = room(ray, n, vec2(cell.x * 2.6, cell.y * 3.0), vec2(2.6, 3.0), pane_seed, false);
             // curtains at the sides of some windows
-            float curtain = step(wide * 0.5 - q.x, wide * 0.14) * step(seed, 0.6);
-            inside = mix(inside, vec3(0.72, 0.66, 0.55) * (0.6 + 0.4 * hash21(vec2(seed, 1.0))), curtain);
+            float curtain = step(wide * 0.5 - q.x, wide * 0.14) * step(pane_seed, 0.6);
+            inside = mix(inside, vec3(0.72, 0.66, 0.55) * (0.6 + 0.4 * hash21(vec2(pane_seed, 1.0))), curtain);
             glass = mix(glass, pow(inside, vec3(2.2)) * 0.4, detail * 0.85);
         }
         colour = mix(colour, glass, pane * mix(0.55, 1.0, detail));
-        rough = mix(rough, 0.12, pane);
+        rough = mix(rough, 0.07, pane);
         glow = gde_window_light(floor(UV), COLOR.r + float(building) * 0.07) * pane;
     } else if (surface >= 1 && surface <= 4) {
         float detail = clamp(1.6 - max(fwidth(UV.x), fwidth(UV.y)) * 4.0, 0.0, 1.0);
         vec2 cell = fract(UV);
         float above = step(0.02, UV.y) * step(0.001, UV.x);
-        vec3 glass = vec3(0.035, 0.055, 0.085);
-        float brick = step(0.12, fract(p.y * 4.0));
-        colour *= mix(1.0, mix(0.86, 1.04, brick), close_up * 0.6 * float(colour.r > colour.b * 1.4));
+        vec3 glass = vec3(0.045, 0.07, 0.11);
+        bool bricks = surface <= 2 && colour.r > colour.b * 1.4;
+        if (detailed > 0.5) {
+            if (bricks) {
+                vec2 unit = vec2(0.24, 0.085);
+                vec4 b = bond(vec2(u, p.y) / unit, vec2(fu, fy) / unit, vec2(0.05, 0.17));
+                colour *= 0.78 + 0.46 * b.y;
+                colour = mix(colour, vec3(0.38, 0.33, 0.27) * 0.55 + colour * 0.5, b.x * 0.75);
+                bump = (tangent * b.z + vec3(0.0, b.w, 0.0)) * 0.35;
+            } else if (surface <= 2) {
+                // plaster and painted walls
+                colour *= 0.9 + 0.2 * grain(vec2(u, p.y) * 9.0, max(fu, fy) * 9.0);
+            }
+            // weathering that breaks up large walls, and the dirt at the foot
+            colour *= 0.9 + 0.2 * noise(vec2(u * 0.35, p.y * 0.6));
+            occlusion = mix(0.62, 1.0, smoothstep(0.0, 0.3, UV.y));
+        }
         float pane = 0.0;
         float frame = 0.0;
+        float sill = 0.0;
+        float depth = 1.0;
         vec3 frame_colour = style >= 4 ? vec3(0.04, 0.035, 0.03) : vec3(0.75, 0.73, 0.66);
         if (surface == 1) {
             vec2 half_size = style == 1 ? vec2(0.21, 0.31) : style == 2 ? vec2(0.23, 0.28) : style == 3 ? vec2(0.27, 0.25)
@@ -166,19 +233,34 @@ void fragment() {
             float bar = step(q.x, 0.012) + step(abs(cell.y - 0.52 - half_size.y * 0.45), 0.012);
             frame = clamp(frame + pane * bar * detail, 0.0, 1.0);
             pane = pane * (1.0 - frame);
+            // stone sill below, a row of upright bricks above
+            sill = box(cell, vec2(0.5 - half_size.x - 0.07, 0.52 - half_size.y - 0.085), vec2(0.5 + half_size.x + 0.07, 0.52 - half_size.y - 0.035));
+            float lintel = box(cell, vec2(0.5 - half_size.x - 0.05, 0.555 + half_size.y), vec2(0.5 + half_size.x + 0.05, 0.63 + half_size.y));
+            colour *= 1.0 - 0.3 * lintel * float(bricks) * detail;
+            // the frame and the wall throw a shadow into the top and one side of the opening
+            depth = 1.0 - 0.45 * max(smoothstep(half_size.y - 0.09, half_size.y, cell.y - 0.52),
+                smoothstep(half_size.x - 0.05, half_size.x, 0.5 - cell.x));
+            colour *= 1.0 - 0.25 * box(cell, vec2(0.5 - half_size.x - 0.05, 0.52 - half_size.y - 0.14), vec2(0.5 + half_size.x + 0.05, 0.52 - half_size.y - 0.085)) * detail * detailed;
             bool ground = UV.y < 1.0;
             if (ground && shop) {
                 pane = box(cell, vec2(0.06, 0.08), vec2(0.94, 0.72));
                 frame = box(cell, vec2(0.02, 0.0), vec2(0.98, 0.76)) - pane;
                 frame_colour = vec3(0.05, 0.05, 0.06);
+                sill = 0.0;
+                depth = 1.0 - 0.4 * smoothstep(0.55, 0.72, cell.y);
                 float awning = box(cell, vec2(0.0, 0.78), vec2(1.0, 0.94)) * above;
-                float hue = fract(floor(UV.x / 2.0) * 0.37 + COLOR.r * 3.0);
+                float hue = fract(floor(UV.x / 2.0) * 0.37 + seed * 3.0);
                 colour = mix(colour, hue < 0.33 ? vec3(0.25, 0.04, 0.03) : hue < 0.66 ? vec3(0.02, 0.1, 0.07) : vec3(0.55, 0.45, 0.25), awning);
             } else if (ground && style <= 3 && mod(floor(UV.x), 3.0) == 1.0) {
                 pane = 0.0;
+                sill = 0.0;
                 float door = box(cell, vec2(0.3, 0.0), vec2(0.7, 0.74));
                 frame = box(cell, vec2(0.26, 0.0), vec2(0.74, 0.79)) - door;
-                colour = mix(colour, fract(floor(UV.x) * 0.21 + COLOR.g * 5.0) < 0.5 ? vec3(0.02, 0.07, 0.04) : vec3(0.12, 0.02, 0.015), door * above);
+                vec3 paint = fract(floor(UV.x) * 0.21 + floor(COLOR.g * 255.0 + 0.5) / 51.0) < 0.5 ? vec3(0.02, 0.07, 0.04) : vec3(0.12, 0.02, 0.015);
+                // raised panels
+                float panel = box(cell, vec2(0.36, 0.08), vec2(0.64, 0.34)) + box(cell, vec2(0.36, 0.4), vec2(0.64, 0.66));
+                colour = mix(colour, paint * (1.0 + 0.35 * panel * detail), door * above);
+                rough = mix(rough, 0.45, door * above);
             }
         } else if (surface == 2) {
             // church: tall arched windows
@@ -187,61 +269,110 @@ void fragment() {
             pane = step(x, 0.17) * step(1.0, UV.y) * arch * step(mod(floor(UV.x), 2.0), 0.5);
             frame = step(x, 0.21) * step(0.9, UV.y) * step(UV.y, 6.55 - x * x * 30.0) * step(mod(floor(UV.x), 2.0), 0.5) - pane;
             frame_colour = vec3(0.45, 0.4, 0.3);
+            depth = 0.85;
         } else if (surface == 3) {
             pane = box(cell, vec2(0.05, 0.08), vec2(0.95, 0.97));
             frame = 0.0;
             glass = vec3(0.07, 0.13, 0.18);
+            depth = 1.0;
         } else {
             // sheds and halls: ribbed cladding and a few small windows
-            colour *= mix(1.0, 0.85 + 0.15 * step(0.5, fract((p.x + p.z) * 2.0)), close_up);
+            float rib = lines(u * 2.0, 0.5, fu * 2.0);
+            colour *= 1.0 - 0.15 * rib;
             pane = box(cell, vec2(0.3, 0.45), vec2(0.7, 0.75)) * step(mod(floor(UV.x), 3.0), 0.5) * step(UV.y, 1.0);
+            depth = 0.8;
         }
+        sill *= above * detailed;
+        colour = mix(colour, vec3(0.55, 0.52, 0.45), sill * detail);
         pane *= above;
         frame = clamp(frame, 0.0, 1.0) * above;
         colour = mix(colour, mix(colour * 0.62, frame_colour, detail), frame * max(detail, 0.3));
-        colour = mix(colour, glass, pane * mix(0.55, 1.0, detail));
-        rough = mix(rough, 0.15, pane);
-        glow = gde_window_light(floor(UV), COLOR.r) * pane;
+        if (detailed > 0.5) {
+            // some rooms have a curtain or a blind, the rest mirror the sky
+            float roll = gde_fract_hash(floor(UV) * 3.7 + seed * 57.0);
+            float curtain = step(roll, 0.3) * max(step(0.74 - roll, abs(cell.x - 0.5) + 0.5), step(cell.y, 0.0))
+                + step(0.82, roll) * step(0.62, cell.y);
+            vec3 cloth = mix(vec3(0.35, 0.32, 0.26), vec3(0.16, 0.19, 0.23), step(0.91, roll));
+            // shop windows have no curtains
+            curtain *= 1.0 - float(shop && UV.y < 1.0);
+            glass = mix(glass * (0.7 + 0.6 * gde_fract_hash(floor(UV) + seed * 31.0)), cloth, clamp(curtain, 0.0, 1.0) * detail);
+            // every pane stands a hair differently, so each mirrors its own piece of sky
+            vec2 tilt = vec2(gde_fract_hash(floor(UV) + 1.3), gde_fract_hash(floor(UV) + 8.1)) - 0.5;
+            bump = mix(bump, tangent * tilt.x * 0.12 + vec3(0.0, tilt.y * 0.09 + (cell.y - 0.5) * 0.05, 0.0), pane);
+            glass *= depth;
+            float mirror = (1.0 - clamp(curtain, 0.0, 1.0)) * (shop && UV.y < 1.0 ? 0.18 : 0.38);
+            metal = pane * mirror;
+            glass = mix(glass, vec3(0.2, 0.27, 0.36) * depth, mirror);
+        }
+        colour = mix(colour, glass, pane * mix(0.75, 1.0, detail));
+        rough = mix(rough, 0.07, pane);
+        occlusion = mix(occlusion, 1.0, pane);
+        glow = gde_window_light(floor(UV), seed) * pane;
     } else if (surface == 5) {
-        float course = fract(p.y * 3.2);
-        colour *= mix(1.0, 0.8 + 0.3 * course, close_up);
-        colour *= 0.92 + 0.16 * noise(p.xz * 2.0) * close_up;
-        rough = 0.75;
+        if (detailed > 0.5) {
+            // rows of pantiles, counted down the slope
+            float slope = p.y / max(level, 0.35);
+            float fs = max(fy / max(level, 0.35), 1e-4);
+            vec2 unit = vec2(0.24, 0.3);
+            vec4 b = bond(vec2(u, slope) / unit, vec2(fu, fs) / unit, vec2(0.12, 0.1));
+            float seen = clamp(1.6 - (fu / unit.x) * 2.0, 0.0, 1.0);
+            float roll = sin(fract(u / unit.x + mod(floor(slope / unit.y), 2.0) * 0.5) * PI * 2.0);
+            colour *= (0.82 + 0.36 * b.y) * (1.0 - 0.35 * b.x);
+            bump = tangent * roll * 0.35 * seen + vec3(0.0, b.w, 0.0) * 0.3;
+            colour *= 0.85 + 0.3 * noise(p.xz * 0.45);
+        } else {
+            colour *= 0.95;
+        }
+        rough = 0.62;
     } else if (surface == 6) {
-        colour *= 0.88 + 0.24 * noise(p.xz * 0.7);
+        colour *= 0.82 + 0.24 * noise(p.xz * 0.7) + 0.12 * grain(p.xz * 14.0, fw * 14.0);
     } else if (surface == 7) {
-        colour *= 0.82 + 0.24 * noise(p.xz * 0.11) + 0.12 * noise(p.xz * 1.7) * close_up;
+        float patches = noise(p.xz * 0.11);
+        // turned, so the cells of the noise do not show as squares
+        vec2 turned = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p.xz;
+        float tufts = grain(turned * 1.7, fw * 1.7);
+        float blades = 0.5 * (grain(turned * 11.0, fw * 11.0) + grain(p.xz * 17.0, fw * 17.0));
+        colour *= 0.7 + 0.28 * patches + 0.22 * tufts + 0.34 * blades * detailed;
+        // drier and fresher spots
+        colour *= mix(vec3(1.12, 1.03, 0.8), vec3(0.9, 1.04, 0.95), noise(p.xz * 0.37 + 19.0));
         gde_green_ground(COLOR.rgb, p.xz, close_up, colour);
         rough = 1.0;
+        spec = 0.2;
     } else if (surface == 8 || surface == 9) {
-        colour *= 0.9 + 0.2 * noise(p.xz * 3.0) * close_up;
+        float stones = grain(p.xz * 22.0, fw * 22.0);
+        float mottle = grain(p.xz * 1.3, fw * 1.3);
+        colour *= 0.82 + 0.3 * stones * detailed + 0.12 * mottle + 0.1 * noise(p.xz * 0.17);
+        bump = vec3(noise(p.xz * 22.0) - 0.5, 0.0, noise(p.xz * 22.0 + 31.0) - 0.5) * 0.3 * clamp(1.0 - fw * 25.0, 0.0, 1.0) * detailed;
         if (surface == 9) {
             float dash = step(abs(UV.y), 0.07) * step(fract(UV.x / 9.0), 0.33);
-            colour = mix(colour, vec3(0.7), dash * clamp(1.4 - fwidth(UV.y) * 6.0, 0.0, 1.0));
+            colour = mix(colour, vec3(0.62) * (0.85 + 0.3 * stones), dash * clamp(1.4 - fwidth(UV.y) * 6.0, 0.0, 1.0));
         }
-        rough = 0.85;
+        rough = 0.82;
     } else if (surface == 10) {
-        vec2 stones = p.xz / vec2(0.42, 0.21);
-        stones.x += mod(floor(stones.y), 2.0) * 0.5;
-        float joint = max(step(fract(stones.x), 0.07), step(fract(stones.y), 0.12));
-        float tone = noise(floor(stones) * 7.3);
-        colour *= mix(1.0, (0.88 + 0.24 * tone) * (1.0 - 0.28 * joint), close_up);
+        vec2 unit = vec2(0.42, 0.21);
+        vec4 b = bond(p.xz / unit, fwidth(p.xz) / unit, vec2(0.045, 0.09));
+        colour *= (0.84 + 0.32 * b.y) * (1.0 - 0.42 * b.x) * (0.9 + 0.2 * grain(p.xz * 17.0, fw * 17.0) * detailed);
+        colour *= 0.92 + 0.16 * noise(p.xz * 0.23);
+        bump = vec3(b.z, 0.0, b.w) * 0.3 * detailed;
+        rough = 0.84;
     } else if (surface == 11) {
-        colour *= 0.75 + 0.5 * noise(p.xz * 6.0) * close_up;
+        colour *= 0.75 + 0.5 * grain(p.xz * 14.0, fw * 14.0);
         float sleeper = step(fract(UV.x / 0.65), 0.38) * step(abs(UV.y), 1.25);
-        colour = mix(colour, vec3(0.07, 0.045, 0.03), sleeper * close_up);
+        colour = mix(colour, vec3(0.07, 0.045, 0.03), sleeper * clamp(1.5 - fw * 3.0, 0.0, 1.0));
     } else if (surface == 12) {
-        vec2 bricks = vec2((p.x + p.z) / 0.3, p.y / 0.11);
-        bricks.x += mod(floor(bricks.y), 2.0) * 0.5;
-        float joint = max(step(fract(bricks.x), 0.07), step(fract(bricks.y), 0.14));
-        colour *= mix(1.0, (0.85 + 0.3 * noise(floor(bricks) * 5.1)) * (1.0 - 0.25 * joint), close_up);
+        vec2 unit = vec2(0.24, 0.085);
+        vec4 b = bond(vec2(level > 0.01 ? u : p.x, level > 0.01 ? p.y : p.z) / unit, vec2(fu, max(fy, fw * 0.5)) / unit, vec2(0.05, 0.17));
+        colour *= (0.78 + 0.44 * b.y) * (1.0 - 0.3 * b.x);
+        bump = (tangent * b.z + vec3(0.0, b.w, 0.0)) * 0.35 * detailed;
     }
 
     // grass and soil soak up most of the rain
-    gde_wet_surface(render_position, up_part, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);
-    ALBEDO = colour;
+    gde_wet_surface(render_position, n.y, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);
+    ALBEDO = colour * occlusion;
     ROUGHNESS = rough;
     SPECULAR = spec;
+    METALLIC = metal;
     EMISSION = glow;
+    NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bump, 0.0)).xyz);
     ALBEDO *= gde_cloud_shade(render_position.xz + gde_origin);
 }

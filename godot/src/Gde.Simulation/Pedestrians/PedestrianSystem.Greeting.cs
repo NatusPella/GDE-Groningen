@@ -65,6 +65,13 @@ public sealed partial class PedestrianSystem
         var pose = stares ? Pose.LookAround : Pose.Wave;
         if (_mood[best] == Mood.Stand) _pose[best] = pose;
         else Stand(best, pose, 1.8, context);
+        if (!stares && !_environment.Wanted(id) && GreetAsResident(best, id, context))
+        {
+            _greetAt[best] = context.Tick + Ticks(90);
+            _bumpAt[best] = context.Tick + Ticks(6);
+            context.Publish(new PlayerGreeted(id, true));
+            return;
+        }
         // talking back (game/js/praatterug.js): wanted people are avoided, otherwise a greeting or a bit of small talk
         var group = _environment.Wanted(id) ? LineGroup.Fear
             : stares ? LineGroup.Stare

@@ -53,6 +53,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
+        Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
         Add("gde_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(0.76f, 0.64f, 0.07f, 0.22f));
         Add("gde_focus", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
@@ -102,11 +103,21 @@ public partial class AtmosphereDirector : Node3D
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
             AdjustmentEnabled = true,
             SsrMaxSteps = 32,
-            SsaoRadius = 1.5f,
-            SsaoIntensity = 1.4f,
+            SsaoRadius = 1.2f,
+            SsaoIntensity = 2.6f,
+            SsaoPower = 1.6f,
+            SsaoLightAffect = 0.15f,
+            SsilRadius = 4,
+            SsilIntensity = 0.9f,
         };
         AddChild(new WorldEnvironment { Environment = _environment });
-        _light = new DirectionalLight3D { ShadowBias = 0.05f, ShadowNormalBias = 1.5f };
+        _light = new DirectionalLight3D
+        {
+            ShadowBias = 0.04f, ShadowNormalBias = 1.2f,
+            // the first cascade close by, so contact shadows of people and kerbs stay crisp
+            DirectionalShadowSplit1 = 0.06f, DirectionalShadowSplit2 = 0.16f, DirectionalShadowSplit3 = 0.42f,
+            DirectionalShadowBlendSplits = true,
+        };
         AddChild(_light);
 
         _rainProcess = new ParticleProcessMaterial
@@ -148,20 +159,24 @@ public partial class AtmosphereDirector : Node3D
         Quality = quality;
         var q = _level = QualityLevel.Of(quality);
         if (!IsNodeReady()) return;
-        _light.ShadowEnabled = q.Shadows;
+        _light.ShadowEnabled = q.Shadows && _picture.Shadows;
         _light.DirectionalShadowMode = q.Splits;
         _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
         RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
-        _environment.GlowEnabled = q.Bloom;
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
+        _environment.GlowEnabled = q.Bloom && _picture.Bloom;
+        _environment.AdjustmentBrightness = _picture.Brightness;
         _environment.SsaoEnabled = q.Ssao;
+        _environment.SsilEnabled = q.Ssil;
         _rain.Amount = q.RainDrops;
         _lamps.SetLightCount(q.LampLights);
         _overlay.Visible = q.Vignette;
         var viewport = GetViewport();
         viewport.Msaa3D = q.Msaa;
         viewport.ScreenSpaceAA = q.ScreenAa;
-        viewport.Scaling3DScale = q.Resolution;
+        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
+        RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
 
     /// <summary>
@@ -177,6 +192,32 @@ public partial class AtmosphereDirector : Node3D
 
     /// <summary>The screen print grade: 0 off, 1 subtle (the default), 1.8 print.</summary>
     public double WorldColour { get; set; } = 1;
+
+    /// <summary>The player's own picture settings on top of the graphics level.</summary>
+    public (float Brightness, bool Shadows, bool Bloom, float Resolution) Picture
+    {
+        get => _picture;
+        set
+        {
+            if (value == _picture) return;
+            _picture = value;
+            SetQuality(Quality);
+        }
+    }
+
+    private (float Brightness, bool Shadows, bool Bloom, float Resolution) _picture = (1, true, true, 1);
+    private float _autoScale = 1;
+
+    /// <summary>What "Zelf bijstellen" takes off the resolution while the machine cannot keep up.</summary>
+    public float AutoScale
+    {
+        set
+        {
+            if (value == _autoScale) return;
+            _autoScale = value;
+            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale;
+        }
+    }
 
     /// <summary>Protects colour differences: no extra desaturation and no raster.</summary>
     public bool ColourBlind { get; set; }

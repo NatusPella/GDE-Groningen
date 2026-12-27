@@ -39,7 +39,7 @@ public sealed partial class PedestrianSystem
         if (node >= 0) (x, y) = (_net.X(node), _net.Y(node));
         var figures = 0;
         for (var i = 0; i < _high; i++)
-            if (_alive[i] && _vignette[i] >= 0)
+            if (_alive[i] && _vignette[i] >= 0 && _vignette[i] < Vignettes.Spots.Length)
                 figures++;
         if (figures + scene.Roles.Length > Math.Min(Vignettes.MaxFigures, figures + _freeCount)) return false;
         foreach (var role in scene.Roles)

@@ -63,6 +63,7 @@ public partial class Main
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
         var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open), _session.Vehicles.Vehicles);
+        body.KeepOut(Solids());
         (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
         if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));
         if (pace > 0 || body.Speed > 0 || body.Climbing) Face(body.Facing, body.Speed);

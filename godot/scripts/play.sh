@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds what is missing (world, baked city, C# code) and starts the game on macOS.
+# Builds what is missing (world, baked city, C# code) and starts the game (macOS, Linux, Windows with Git Bash).
 # Usage: play.sh [--dry-run] [--rebake] [game arguments, such as --demo]
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -15,7 +15,7 @@ for arg in "$@"; do
 done
 
 need_dotnet
-[ -x "$GODOT" ] || die "Godot (.NET) niet gevonden: $GODOT. Zet GODOT naar het programmabestand."
+need_godot
 
 if ! world="$(find_world)"; then
     [ -z "${GDE_WORLD:-}" ] || exit 1

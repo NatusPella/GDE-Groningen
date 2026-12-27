@@ -72,6 +72,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     public Atmosphere.AtmosphereDirector? Lamps { get; set; }
     /// <summary>Told of the traffic lights of near cells, so their lamps change.</summary>
     public Street.SignalLamps? Signals { get; set; }
+    public Living.BenchIndex? Benches { get; set; }
     private readonly Dictionary<InstanceKind, Mesh> _props = [];
     // one mesh per line of text on a board, shared by every board that says the same
     private readonly Dictionary<(string, float, uint), (TextMesh Mesh, float Width)> _letters = [];
@@ -105,6 +106,20 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     /// <summary>How far the landscape in the distance is drawn: a factor on the standard distance.</summary>
     public double Reach { get; set; } = 1;
+
+    private bool _skyline = true;
+
+    /// <summary>The setting "Verre horizon": off neither loads nor draws the blocks up to the horizon.</summary>
+    public bool Skyline
+    {
+        set
+        {
+            if (value == _skyline) return;
+            _skyline = value;
+            _covered = -1;
+            if (!value) _distant.SetShaderParameter("inner", 1e9f);
+        }
+    }
 
     private static List<(int, int)> Blocks(string directory)
     {
@@ -233,7 +248,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     (best, bestDistance) = (entry, d);
         if (best is not null) return (Level.Far, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
 
-        return NextBlock(x, y, HorizonRadius);
+        return _skyline ? NextBlock(x, y, HorizonRadius) : null;
     }
 
     private (Level, BakedTileEntry, double, double, double, (int, int))? NextBlock(double x, double y, double radius)
@@ -253,6 +268,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // the horizon is drawn from where the finer rings stop: the nearest tile that is not on screen yet
     private void CutHorizon(double x, double y)
     {
+        if (!_skyline) return;
         var covered = _hasFar ? FarRadius * Reach : LoadRadius;
         foreach (var (entry, d) in Around(x, y, covered))
             if (d < covered && !(_tiles.TryGetValue(entry.Key, out var near) && near.Complete) && !(_far.TryGetValue(entry.Key, out var far) && far.Complete))
@@ -409,6 +425,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var items = part.Items!;
         if (tile.Level == Level.Near) Lamps?.AddLamps(cell, cell.X, cell.Y, part.Kind, items);
         if (tile.Level == Level.Near) Signals?.Add(cell, cell.X, cell.Y, part.Kind, items);
+        if (tile.Level == Level.Near) Benches?.Add(cell, cell.X, cell.Y, part.Kind, items);
         // the range is measured from the middle of the instances, a cell reaches further than that
         if (TreeSpecies.Of(part.Kind) is { } species)
         {
@@ -635,6 +652,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         Lamps?.RemoveLamps(cell);
         Signals?.Remove(cell);
+        Benches?.Remove(cell);
         if (cell.Green is var (gx, gy)) _green.Remove(gx, gy);
         FreeBody(cell);
         FreeLettering(cell);

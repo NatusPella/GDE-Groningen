@@ -1,0 +1,70 @@
+using Gde.Core;
+using Gde.Economy;
+using Gde.Game.Business;
+
+namespace Gde.Game.Living;
+
+/// <summary>The workshop for the looks of an own vehicle (tuningworkshopui.js): a tab per category, three presets.</summary>
+public sealed class LookPages(GameSession session, Func<TextKey, string> texts) : Pages(texts)
+{
+    private string? _vehicle;
+
+    private LookCatalog Catalog => session.Looks.Catalog;
+
+    public override string Title => T("living.look.title");
+    public override IReadOnlyList<string> Tabs =>
+        [T("living.look.vehicle"), .. Catalog.Categories.Select(c => T($"look.category.{c.Id}")), T("living.look.presets")];
+
+    private IEnumerable<VehicleDef> Mine() => session.Economy.Catalog.Vehicles.Values
+        .Where(v => LookCatalog.KindOf(v) is not null && session.Economy.Garage.Find(Me, v.Id) is { Lost: false });
+
+    public override Sheet Build(int tab)
+    {
+        var sheet = new Sheet();
+        if (_vehicle is null || session.Economy.Garage.Find(Me, _vehicle) is not { Lost: false }) _vehicle = Mine().FirstOrDefault()?.Id;
+        if (_vehicle is null)
+        {
+            sheet.Line(T("living.look.none"));
+            return sheet;
+        }
+        var def = session.Economy.Catalog.Vehicles[_vehicle];
+        var kind = LookCatalog.KindOf(def)!;
+        sheet.Heading(T(def.Name));
+        if (tab == 0)
+        {
+            foreach (var other in Mine())
+                sheet.Line(T(other.Name), new Choice(T("living.look.pick"), Enabled: other.Id != _vehicle, Local: () => _vehicle = other.Id));
+            return sheet;
+        }
+        if (tab > Catalog.Categories.Length)
+        {
+            for (var slot = 0; slot < LookSystem.Presets; slot++)
+                sheet.Line(F("living.look.preset", slot + 1),
+                    new Choice(T("living.look.save"), new SaveLookPresetCommand(Me, def.Id, slot)),
+                    new Choice(T("living.look.apply"), new ApplyLookPresetCommand(Me, def.Id, slot), session.Looks.Preset(Me, def.Id, slot) is not null));
+            return sheet;
+        }
+        var look = session.Looks.Of(Me, def.Id);
+        var money = session.Economy.Wallet.Balance(Me);
+        foreach (var field in Catalog.Categories[tab - 1].Fields.Where(f => f != "plate" && Catalog.Fits(kind, f)))
+        {
+            var now = look.GetValueOrDefault(field, "");
+            var choices = new List<Choice>();
+            foreach (var value in Catalog.Values(field))
+            {
+                if (value == now || Catalog.IsStock(field, value) && now.Length == 0) continue;
+                var next = new Dictionary<string, string>(look) { [field] = value };
+                if (Catalog.IsStock(field, value)) next.Remove(field);
+                var price = Catalog.Price(look, next);
+                var name = Name(field, value);
+                choices.Add(new Choice(price > 0 ? F("living.look.option", name, price) : name, new SetLookCommand(Me, def.Id, field, value), money >= price));
+            }
+            sheet.Line(F("living.look.now", T($"look.field.{field}"), Name(field, now)), [.. choices]);
+        }
+        return sheet;
+    }
+
+    private string Name(string field, string value) =>
+        value.Length == 0 ? T(Catalog.Colors.ContainsKey(field) ? "living.look.noColour" : $"look.option.{field}.{Catalog.Options[field][0].Id}")
+        : value[0] == '#' ? T($"look.color.{value[1..]}") : T($"look.option.{field}.{value}");
+}

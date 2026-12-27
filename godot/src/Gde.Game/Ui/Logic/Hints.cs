@@ -14,6 +14,8 @@ public sealed class Hints(Func<string> seen, Action<string> remember)
     private string? _was, _current;
 
     public string? Current => _current;
+    /// <summary>A card stays until it is put away.</summary>
+    public bool Hold { get; set; }
 
     public static string? IdOf(VehicleFamily? family) => family switch
     {
@@ -35,7 +37,8 @@ public sealed class Hints(Func<string> seen, Action<string> remember)
     {
         if (blocked) return;
         _played += delta;
-        if (_current is not null && (_left -= delta) <= 0) _current = null;
+        // a hint about a vehicle goes when the player is no longer in it
+        if (_current is not null && ((!Hold && (_left -= delta) <= 0) || now != _current)) _current = null;
         _in = now is not null && now == _was ? _in + delta : 0;
         _was = now;
         if (now is null || _current is not null || _in < Settle || _played < Quiet

@@ -4,7 +4,11 @@ namespace Gde.Interiors;
 
 /// <summary>What the world knows of a building. The ring is open (no closing duplicate), in world metres.
 /// Use names what is in it (cafe, kroeg, restaurant), when the world data knows.</summary>
-public sealed record BuildingInfo(long Id, IReadOnlyList<(double X, double Y)> Ring, string Type, double Height, WorldPos? Street = null, string? Use = null);
+public sealed record BuildingInfo(long Id, IReadOnlyList<(double X, double Y)> Ring, string Type, double Height, WorldPos? Street = null, string? Use = null, long Osm = 0)
+{
+    /// <summary>What property is known by: the OSM id of the world data, the own id without one.</summary>
+    public long PropertyId => Osm > 0 ? Osm : Id;
+}
 
 public sealed record InteriorPlan(long Building, string Kind, string? Variant, ulong Seed, DoorFrame Frame, Layout Layout)
 {

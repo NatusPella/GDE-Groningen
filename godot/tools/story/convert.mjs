@@ -24,7 +24,9 @@ const kei = await load('keiroute.js');
 
 const script = json('storydata/script.json');
 storytext.setStoryData(script);
-const manifests = Object.fromEntries(['story', 'lines', 'banter'].map((r) => [r, json(`audio/voicelines/${r}/manifest.json`)]));
+const manifests = Object.fromEntries(
+  ['story', 'lines', 'banter'].map((r) => [r, json(`audio/voicelines/${r}/manifest.json`)]),
+);
 
 const text = {};
 const key = (id, value) => {
@@ -32,7 +34,13 @@ const key = (id, value) => {
   text[id] = value;
   return id;
 };
-const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (name) =>
+  name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 const speaker = (name) => key('speaker.' + slug(name), name);
 const at = ([lat, lon], radius) => {
   const [x, y] = wgsToWorld(lat, lon);
@@ -54,7 +62,13 @@ const authored = missions(kei);
 function inlineScene(id, lines) {
   storyScenes.set(id, {
     id,
-    lines: lines.map(([who, line]) => ({ speaker: who === 'T' ? 'Tammo' : 'Tessa', text: line, channel: 'stem', voice: who === 'T' ? 'Tammo' : 'Tessa', textOnly: true })),
+    lines: lines.map(([who, line]) => ({
+      speaker: who === 'T' ? 'Tammo' : 'Tessa',
+      text: line,
+      channel: 'stem',
+      voice: who === 'T' ? 'Tammo' : 'Tessa',
+      textOnly: true,
+    })),
   });
   return id;
 }
@@ -66,8 +80,10 @@ function missionStages(id, m) {
     if (inline) out.scenes = [inlineScene(`${id}:stage${i}`, inline)];
     if (inlineCue) out.cues = [...(out.cues || []), inlineScene(`${id}:stage${i}`, inlineCue)];
     if (stage.ticks) out.ticks = stage.ticks.map((t, n) => key(`${k}.tick${n}`, t));
-    if (stage.card) out.card = Object.fromEntries(Object.entries(stage.card).map(([f, v]) => [f, key(`${k}.card.${f}`, v)]));
-    for (const field of ['label', 'reason', 'question', 'timeUp', 'hitText', 'say']) if (stage[field]) out[field] = key(`${k}.${field}`, stage[field]);
+    if (stage.card)
+      out.card = Object.fromEntries(Object.entries(stage.card).map(([f, v]) => [f, key(`${k}.card.${f}`, v)]));
+    for (const field of ['label', 'reason', 'question', 'timeUp', 'hitText', 'say'])
+      if (stage[field]) out[field] = key(`${k}.${field}`, stage[field]);
     if (stage.options) {
       out.options = stage.options.map((o, n) => {
         const [label, reply, extra] = Array.isArray(o) ? [o[0], o[1], {}] : [o.label, o.reply, o];
@@ -86,33 +102,70 @@ function activityStages(s) {
   const label = (value) => key(`story.${s.id}.goal`, value);
   const scene = (id) => ({ kind: 'scene', scenes: [id] });
   switch (goal.type) {
-    case 'opening': return [{ kind: 'scene', scenes: s.scenes }];
+    case 'opening':
+      return [{ kind: 'scene', scenes: s.scenes }];
     // the second scene, Jelle's letter, plays after the credits (see the epilogue step)
-    case 'afscheid': return [{ kind: 'scene', scenes: [goal.scene] }];
-    case 'epilogue': return [{ kind: 'scene', scenes: s.scenes }];
-    case 'shop': return [{ kind: 'signal', signal: `arrive:shop:${goal.shop}`, count: 1, label: label(s.title) }, { kind: 'scene', scenes: s.scenes }];
-    case 'kermis': return [{ kind: 'signal', signal: 'kermis:ride', count: 1, label: label(s.title) }];
-    case 'dienst': return [
-      { kind: 'goto', at: at(goal.at, goal.r), label: label(`Ga naar ${goal.to}`) },
-      ...(goal.scene ? [scene(goal.scene)] : []),
-      { kind: 'signal', signal: goal.job ? `sidejob:${goal.job}` : `telling:${goal.telling}`, count: goal.rounds || 1, label: key(`story.${s.id}.work`, s.title) },
-      ...(goal.rang ? [scene(goal.rang)] : []),
-    ];
+    case 'afscheid':
+      return [{ kind: 'scene', scenes: [goal.scene] }];
+    case 'epilogue':
+      return [{ kind: 'scene', scenes: s.scenes }];
+    case 'shop':
+      return [
+        { kind: 'signal', signal: `arrive:shop:${goal.shop}`, count: 1, label: label(s.title) },
+        { kind: 'scene', scenes: s.scenes },
+      ];
+    case 'kermis':
+      return [{ kind: 'signal', signal: 'kermis:ride', count: 1, label: label(s.title) }];
+    case 'dienst':
+      return [
+        { kind: 'goto', at: at(goal.at, goal.r), label: label(`Ga naar ${goal.to}`) },
+        ...(goal.scene ? [scene(goal.scene)] : []),
+        {
+          kind: 'signal',
+          signal: goal.job ? `sidejob:${goal.job}` : `telling:${goal.telling}`,
+          count: goal.rounds || 1,
+          label: key(`story.${s.id}.work`, s.title),
+        },
+        ...(goal.rang ? [scene(goal.rang)] : []),
+      ];
     case 'reis': {
       // the other scenes of a trip are the talk on the way there; N5.2 is the visit to the notary after N5
       const talk = s.scenes.filter((id) => id !== goal.scene && id !== 'N5.2');
       return [
-        { kind: 'goto', at: at(goal.at, goal.r), label: label(`Ga naar ${goal.to}`), ...(talk.length ? { cues: talk } : {}) },
+        {
+          kind: 'goto',
+          at: at(goal.at, goal.r),
+          label: label(`Ga naar ${goal.to}`),
+          ...(talk.length ? { cues: talk } : {}),
+        },
         ...(goal.scene ? [scene(goal.scene)] : []),
         ...(s.scenes.includes('N5.2') ? [scene('N5.2')] : []),
       ];
     }
-    case 'home': return [{ kind: 'goto', at: at(FLAT_AT, 25), label: label('Ga naar de flat') }, ...(s.homeScene ? [scene(s.homeScene.id)] : [])];
-    case 'landmarks': return [{ kind: 'signal', signal: 'landmark', count: goal.n, distinct: true, at: at(goal.at, goal.r), label: label(`Zoek ${goal.n} herkenningspunten: ${goal.to}`) }];
-    case 'sideJob': return [{ kind: 'signal', signal: `sidejob:${goal.job}`, count: goal.rounds || 1, label: label(s.title) }];
-    case 'padel': return [{ kind: 'signal', signal: 'padel', count: goal.rounds || 1, label: label(s.title) }];
-    case 'egg': return [{ kind: 'signal', signal: 'egg', count: goal.n || 1, distinct: true, label: label(s.title) }];
-    default: throw new Error(`step ${s.id}: unknown goal ${goal.type}`);
+    case 'home':
+      return [
+        { kind: 'goto', at: at(FLAT_AT, 25), label: label('Ga naar de flat') },
+        ...(s.homeScene ? [scene(s.homeScene.id)] : []),
+      ];
+    case 'landmarks':
+      return [
+        {
+          kind: 'signal',
+          signal: 'landmark',
+          count: goal.n,
+          distinct: true,
+          at: at(goal.at, goal.r),
+          label: label(`Zoek ${goal.n} herkenningspunten: ${goal.to}`),
+        },
+      ];
+    case 'sideJob':
+      return [{ kind: 'signal', signal: `sidejob:${goal.job}`, count: goal.rounds || 1, label: label(s.title) }];
+    case 'padel':
+      return [{ kind: 'signal', signal: 'padel', count: goal.rounds || 1, label: label(s.title) }];
+    case 'egg':
+      return [{ kind: 'signal', signal: 'egg', count: goal.n || 1, distinct: true, label: label(s.title) }];
+    default:
+      throw new Error(`step ${s.id}: unknown goal ${goal.type}`);
   }
 }
 
@@ -126,7 +179,7 @@ function convertStep(s, order, sceneIds) {
   if (s.lead) Object.assign(out, { lead: key(`story.${s.id}.lead`, s.lead[1]), leadSpeaker: speaker(who(s.lead[0])) });
   if (s.done) out.done = key(`story.${s.id}.done`, s.done[1]);
   if (isChainStep(s.id) || electives.has(s.id)) out.optional = true;
-  const reward = mission ? s.reward || 0 : STEP_PAY[s.id] ?? s.pay ?? 0;
+  const reward = mission ? s.reward || 0 : (STEP_PAY[s.id] ?? s.pay ?? 0);
   if (reward) out.reward = reward;
   if (s.minReward) out.minReward = s.minReward;
   if (mission) {
@@ -134,7 +187,8 @@ function convertStep(s, order, sceneIds) {
     if (authored[s.id]) {
       // the hand-taken stages of act 1 get the instructions of the JavaScript definition
       const more = extras(s.title);
-      for (const t of def.stages) Object.assign(t, Object.fromEntries(Object.entries(more.byLabel.get(t.label) || {}).filter(([, v]) => v)));
+      for (const t of def.stages)
+        Object.assign(t, Object.fromEntries(Object.entries(more.byLabel.get(t.label) || {}).filter(([, v]) => v)));
       const opening = def.stages.find((t) => t.kind !== 'scene');
       if (opening && !opening.card && more.card) opening.card = more.card;
       if (opening && !opening.say && more.say) opening.say = more.say;
@@ -146,19 +200,34 @@ function convertStep(s, order, sceneIds) {
     if (MEDALS[s.id]) out.medal = MEDALS[s.id];
     if (timeUp) out.timeUp = key(`story.${s.id}.timeUp`, timeUp);
     if (failing) out.fails = fails(`story.${s.id}`, failing);
-    if (window) out.window = { ...window, extend: key(`story.${s.id}.window.extend`, window.extend), reason: key(`story.${s.id}.window.reason`, window.reason) };
+    if (window)
+      out.window = {
+        ...window,
+        extend: key(`story.${s.id}.window.extend`, window.extend),
+        reason: key(`story.${s.id}.window.reason`, window.reason),
+      };
   } else out.stages = activityStages(s);
   if (s.id === 'E') out.outro = ['h16-oudwoude.2'];
 
   const cues = [];
-  for (const sc of script.scenes) if (sc.kind === 'radio' && sc.anchor?.step === s.id) cues.push({ when: sc.anchor.at, scene: sc.id });
+  for (const sc of script.scenes)
+    if (sc.kind === 'radio' && sc.anchor?.step === s.id) cues.push({ when: sc.anchor.at, scene: sc.id });
   for (const b of arc.BRIDGES) if (b.after === s.id) cues.push({ when: 'after', scene: b.scene });
   if (cues.length) out.cues = cues;
-  const messages = apps.filter((a) => a.step === s.id).map((a, i) => ({ when: a.at, from: speaker(a.from), text: key(`story.${s.id}.app${i}`, a.text) }));
+  const messages = apps
+    .filter((a) => a.step === s.id)
+    .map((a, i) => ({ when: a.at, from: speaker(a.from), text: key(`story.${s.id}.app${i}`, a.text) }));
   if (messages.length) out.messages = messages;
 
-  const used = [...cues.map((c) => c.scene), ...(out.outro || []),
-    ...out.stages.flatMap((t) => [...(t.scenes || []), ...(t.cues || []), ...(t.scenesByTag || []).map((c) => c.scene)])];
+  const used = [
+    ...cues.map((c) => c.scene),
+    ...(out.outro || []),
+    ...out.stages.flatMap((t) => [
+      ...(t.scenes || []),
+      ...(t.cues || []),
+      ...(t.scenesByTag || []).map((c) => c.scene),
+    ]),
+  ];
   for (const id of used) sceneIds.add(id);
   return out;
 }
@@ -169,11 +238,18 @@ function convertScene(id) {
   const [, base, from, to] = id.match(/^(.*?)(?::(\d+)-(\d*))?$/);
   const sc = storyScenes.get(id) ?? storyScenes.get(base);
   if (!sc) throw new Error(`scene ${id} is not in script.json`);
-  const lines = sc.lines.slice(from ?? 0, to ? Number(to) : sc.lines.length).map((l, n) => [l, n + Number(from ?? 0)]).filter(([l]) => l.channel !== 'app-stil');
+  const lines = sc.lines
+    .slice(from ?? 0, to ? Number(to) : sc.lines.length)
+    .map((l, n) => [l, n + Number(from ?? 0)])
+    .filter(([l]) => l.channel !== 'app-stil');
   return {
     id,
     lines: lines.map(([l, i]) => {
-      const out = { speaker: speaker(l.speaker), text: key(`story.scene.${base === id ? id : base}.${i}`, l.text), channel: l.channel };
+      const out = {
+        speaker: speaker(l.speaker),
+        text: key(`story.scene.${base === id ? id : base}.${i}`, l.text),
+        channel: l.channel,
+      };
       const clip = l.textOnly ? null : manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`];
       if (!l.textOnly && !clip) unrecorded.push(`${id}: ${l.speaker}: ${l.text}`);
       if (clip) out.clip = `audio/voicelines/${l.rec}/${clip.src}`;
@@ -187,11 +263,17 @@ const write = (path, data) => fs.writeFileSync(new URL('godot/' + path, root), J
 const unrecorded = [];
 for (const [act, part] of Object.entries(ACTS)) {
   const sceneIds = new Set();
-  const steps = arc.STEPS.map((s, order) => [s, order]).filter(([s]) => s.part === part).map(([s, order]) => convertStep(s, order, sceneIds));
+  const steps = arc.STEPS.map((s, order) => [s, order])
+    .filter(([s]) => s.part === part)
+    .map(([s, order]) => convertStep(s, order, sceneIds));
   // scenes of a step that nothing above plays (replays and in-mission chatter) stay available by id
-  for (const s of arc.STEPS.filter((s) => s.part === part)) for (const id of s.scenes || []) if (storyScenes.has(id)) sceneIds.add(id);
+  for (const s of arc.STEPS.filter((s) => s.part === part))
+    for (const id of s.scenes || []) if (storyScenes.has(id)) sceneIds.add(id);
   if (part === 'kop') for (const s of script.scenes) if (s.act === 1) sceneIds.add(s.id);
-  const scenes = [...sceneIds].filter((id) => !emitted.has(id)).map(convertScene).filter((s) => s.lines.length);
+  const scenes = [...sceneIds]
+    .filter((id) => !emitted.has(id))
+    .map(convertScene)
+    .filter((s) => s.lines.length);
   for (const s of scenes) emitted.add(s.id);
   write(`data-src/story/act${act}.json`, { format: 1, act: Number(act), steps });
   write(`data-src/story/dialogue.act${act}.json`, { format: 1, scenes });
@@ -199,7 +281,8 @@ for (const [act, part] of Object.entries(ACTS)) {
 }
 // capitals that were put right by hand (Stad, the city) stay when the JavaScript text only differs in case
 const previous = json('../godot/text/story.nl.json');
-for (const [k, v] of Object.entries(text)) if (previous[k] && previous[k] !== v && previous[k].toLowerCase() === v.toLowerCase()) text[k] = previous[k];
+for (const [k, v] of Object.entries(text))
+  if (previous[k] && previous[k] !== v && previous[k].toLowerCase() === v.toLowerCase()) text[k] = previous[k];
 write('text/story.nl.json', Object.fromEntries(Object.entries(text).sort(([a], [b]) => a.localeCompare(b))));
 console.log(`${Object.keys(text).length} texts, ${unrecorded.length} lines without a recording`);
 for (const l of unrecorded) console.log('  ' + l);

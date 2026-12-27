@@ -1,6 +1,8 @@
 using Gde.Core;
 using Gde.Game.Atmosphere;
 using Gde.Game.Menu;
+using Gde.Game.Multiplayer;
+using Gde.Game.Settings;
 using Gde.Game.Ui;
 using Gde.Settings;
 using Godot;
@@ -12,7 +14,10 @@ public partial class Main
 {
     private float _fov = (float)GameSettings.DefaultFov, _shake = 1;
     private bool _fixedQuality;
-    private LoadingScreen? _loading;
+    private LoadingScreen? _loading, _joining;
+    private GameSettings _options = new();
+    private readonly AutoResolution _autoResolution = new();
+    private (EntityId Vehicle, GearMode Mode)? _geared;
 
     private void SetupOptions(Hud hud)
     {
@@ -67,16 +72,60 @@ public partial class Main
 
     private void ApplyOptions(GameSettings settings)
     {
+        var before = _options;
+        _options = settings;
         _fov = (float)settings.Fov;
         _shake = (float)settings.ShakeFactor;
         // --quality is for measuring and screenshots: it wins
         if (!_fixedQuality) _atmosphere.SetQuality((QualityName)(int)settings.Graphics);
-        _atmosphere.NoFlashes = settings.ReduceMotion;
+        _atmosphere.NoFlashes = settings.NoFlashes;
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
-        if (_nav is not null) _nav.ShowMinimap = settings.Minimap;
+        _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);
+        _atmosphere.WorldColour = settings.WorldColour switch { WorldColourMode.Off => 0, WorldColourMode.Print => 1.8, _ => 1 };
+        Engine.MaxFps = settings.Saver ? 30 : 0;
+        _streamer.Skyline = settings.FarSkyline;
+        if (_audio is not null) (_audio.Mono, _audio.Ambience) = (settings.Mono, settings.Ambience);
+        if (_nav is not null)
+        {
+            _nav.ShowMinimap = settings.Minimap;
+            _nav.Look(settings);
+        }
+        // the key on foot sets it too; only a change of the setting moves the camera
+        if (before.FirstPerson != settings.FirstPerson) _firstPerson = settings.FirstPerson;
         _streamer.Reach = settings.ViewDistance switch { ViewDistance.Near => 0.6, ViewDistance.Far => 1.5, _ => 1 };
         if (_combat is not null) (_combat.Fov, _combat.Shake) = (_fov, _shake);
     }
+
+    private void ToggleFirstPerson()
+    {
+        _firstPerson = !_firstPerson;
+        _hud?.Change(s => s with { FirstPerson = _firstPerson });
+    }
+
+    /// <summary>What goes to the vehicle, with this player's own handling and help.</summary>
+    private Gde.Vehicles.DriveCommand Drive(Gde.Vehicles.VehicleFamily family, double throttle, double steer, double brake, double arm, double bucket) =>
+        new(Me, throttle, Handling.Steer(steer, family, _options), brake, arm, bucket, Sprint: Held("vehicle_boost"),
+            Assist: Handling.Assist(family, _options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard));
+
+    // "Schakelen": told once per vehicle, so the gearbox key stays in charge after that
+    private void FollowGears()
+    {
+        if (!_driving || MyVehicle is not { } mine)
+        {
+            _geared = null;
+            return;
+        }
+        var wanted = (mine.Id, _options.Gears);
+        if (_geared == wanted || Gde.Vehicles.Gearbox.Tops(mine.Spec) is null) return;
+        var first = _geared?.Vehicle != mine.Id;
+        _geared = wanted;
+        var manual = _options.Gears == GearMode.Manual;
+        // a vehicle that was left in manual stays so when the setting is the default
+        if (mine.Manual != manual && (manual || !first)) Send(new Gde.Vehicles.SetGearbox(Me, manual));
+    }
+
+    private void FollowPicture(double delta) =>
+        _atmosphere.AutoScale = (float)_autoResolution.Update(delta, 1.0 / (_options.Saver ? 30 : 60), _options.AutoResolution && !_fixedQuality);
 
     /// <summary>Without a built world there is nothing to play; say so instead of stopping on a black screen.</summary>
     private bool WorldPresent(string data, string world)
@@ -89,15 +138,38 @@ public partial class Main
 
     private void UpdateLoading(double x, double y)
     {
+        UpdateJoining();
         if (_ready)
         {
+            _booted = true;
             _loading?.QueueFree();
             _loading = null;
             return;
         }
         // a screenshot run looks at the world, not at this
         if (_hud is null || _hud.MenuOpen) return;
-        if (_loading is null) AddChild(_loading = new LoadingScreen(_texts, Quit));
+        if (_loading is null)
+        {
+            var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, x, y) ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, x, y);
+            AddChild(_loading = new LoadingScreen(_texts, Quit)
+            {
+                Place = area is null ? TownName(x, y) : T(area.Name),
+                Story = _session.Story.CurrentStep(Me) is { } step ? T(new TextKey(step.Title)) : null,
+                Boot = !_booted,
+            });
+        }
         _loading.Show(_streamer.Progress(x, y));
+    }
+
+    // looking for and connecting to the game of somebody else: over the menu it was asked from
+    private void UpdateJoining()
+    {
+        var waiting = _hud is not null && _lan is { Role: LanRole.Searching or LanRole.Joining };
+        if (waiting && _joining is null) AddChild(_joining = new LoadingScreen(_texts, Quit) { Cancel = _lan!.Leave });
+        else if (!waiting && _joining is not null)
+        {
+            _joining.QueueFree();
+            _joining = null;
+        }
     }
 }

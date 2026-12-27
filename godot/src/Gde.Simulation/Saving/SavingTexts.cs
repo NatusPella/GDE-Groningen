@@ -17,6 +17,7 @@ public static class SavingTexts
     public static readonly TextKey ImportedAll = new("saving.import.all.done");
     public static readonly TextKey ImportedPartly = new("saving.import.all.partly");
     public static readonly TextKey ImportedNoGame = new("saving.import.all.noGame");
+    public static readonly TextKey OldAppFound = new("saving.import.oldApp");
     public static readonly TextKey WarnMoneyUnreadable = new("saving.import.warn.money");
     public static readonly TextKey WarnOldStory = new("saving.import.warn.oldStory");
     public static readonly TextKey WarnPersonalUnreadable = new("saving.import.warn.personal");

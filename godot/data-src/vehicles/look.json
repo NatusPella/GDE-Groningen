@@ -1,0 +1,627 @@
+{
+ "fields": [
+  "finish",
+  "stripe",
+  "decal",
+  "rimStyle",
+  "rimSize",
+  "tire",
+  "spoiler",
+  "kit",
+  "diffuser",
+  "roof",
+  "lamps",
+  "tint",
+  "exhaust",
+  "hanger",
+  "awning",
+  "display",
+  "beacon",
+  "air",
+  "snackName",
+  "tow",
+  "color2",
+  "rimColor",
+  "lampColor",
+  "glow",
+  "plate"
+ ],
+ "options": {
+  "finish": [
+   {
+    "id": "gloss",
+    "price": 0
+   },
+   {
+    "id": "metallic",
+    "price": 45
+   },
+   {
+    "id": "pearl",
+    "price": 70
+   },
+   {
+    "id": "matte",
+    "price": 55
+   }
+  ],
+  "stripe": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "racing",
+    "price": 30
+   },
+   {
+    "id": "flank",
+    "price": 25
+   },
+   {
+    "id": "hood",
+    "price": 20
+   },
+   {
+    "id": "duo",
+    "price": 35
+   },
+   {
+    "id": "checker",
+    "price": 32
+   }
+  ],
+  "decal": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "frituur",
+    "price": 22
+   },
+   {
+    "id": "kwark",
+    "price": 22
+   },
+   {
+    "id": "wiebel",
+    "price": 22
+   },
+   {
+    "id": "grunn",
+    "price": 26
+   },
+   {
+    "id": "rally",
+    "price": 26
+   },
+   {
+    "id": "vlam",
+    "price": 30
+   },
+   {
+    "id": "ster",
+    "price": 24
+   }
+  ],
+  "rimStyle": [
+   {
+    "id": "stock",
+    "price": 0
+   },
+   {
+    "id": "spoke",
+    "price": 40
+   },
+   {
+    "id": "mesh",
+    "price": 55
+   },
+   {
+    "id": "disc",
+    "price": 35
+   },
+   {
+    "id": "star",
+    "price": 60
+   },
+   {
+    "id": "twist",
+    "price": 58
+   },
+   {
+    "id": "dish",
+    "price": 48
+   }
+  ],
+  "rimSize": [
+   {
+    "id": "m",
+    "price": 0
+   },
+   {
+    "id": "s",
+    "price": 0
+   },
+   {
+    "id": "l",
+    "price": 25
+   }
+  ],
+  "tire": [
+   {
+    "id": "standard",
+    "price": 0
+   },
+   {
+    "id": "lowprofile",
+    "price": 30
+   },
+   {
+    "id": "whitewall",
+    "price": 28
+   },
+   {
+    "id": "offroad",
+    "price": 28
+   }
+  ],
+  "spoiler": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "lip",
+    "price": 35
+   },
+   {
+    "id": "wing",
+    "price": 60
+   },
+   {
+    "id": "gt",
+    "price": 85
+   },
+   {
+    "id": "duck",
+    "price": 50
+   }
+  ],
+  "kit": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "sport",
+    "price": 70
+   },
+   {
+    "id": "wide",
+    "price": 110
+   },
+   {
+    "id": "rally",
+    "price": 95
+   }
+  ],
+  "diffuser": [
+   {
+    "id": "off",
+    "price": 0
+   },
+   {
+    "id": "on",
+    "price": 45
+   }
+  ],
+  "roof": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "rack",
+    "price": 40
+   },
+   {
+    "id": "box",
+    "price": 65
+   },
+   {
+    "id": "bike",
+    "price": 48
+   },
+   {
+    "id": "surf",
+    "price": 42
+   }
+  ],
+  "lamps": [
+   {
+    "id": "stock",
+    "price": 0
+   },
+   {
+    "id": "halo",
+    "price": 40
+   },
+   {
+    "id": "slit",
+    "price": 45
+   },
+   {
+    "id": "wide",
+    "price": 35
+   },
+   {
+    "id": "angry",
+    "price": 42
+   }
+  ],
+  "tint": [
+   {
+    "id": "0",
+    "price": 0
+   },
+   {
+    "id": "1",
+    "price": 20
+   },
+   {
+    "id": "2",
+    "price": 32
+   },
+   {
+    "id": "3",
+    "price": 45
+   }
+  ],
+  "exhaust": [
+   {
+    "id": "stock",
+    "price": 0
+   },
+   {
+    "id": "twin",
+    "price": 40
+   },
+   {
+    "id": "big",
+    "price": 35
+   },
+   {
+    "id": "side",
+    "price": 50
+   },
+   {
+    "id": "stack",
+    "price": 55
+   }
+  ],
+  "tow": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "kar",
+    "price": 70
+   },
+   {
+    "id": "caravan",
+    "price": 120
+   }
+  ],
+  "hanger": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "dice",
+    "price": 8
+   },
+   {
+    "id": "tree",
+    "price": 6
+   },
+   {
+    "id": "flag",
+    "price": 8
+   },
+   {
+    "id": "duck",
+    "price": 9
+   },
+   {
+    "id": "fries",
+    "price": 9
+   }
+  ],
+  "awning": [
+   {
+    "id": "stock",
+    "price": 0
+   },
+   {
+    "id": "zon",
+    "price": 35
+   },
+   {
+    "id": "bos",
+    "price": 35
+   },
+   {
+    "id": "roze",
+    "price": 40
+   }
+  ],
+  "display": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "bord",
+    "price": 25
+   },
+   {
+    "id": "tafel",
+    "price": 60
+   },
+   {
+    "id": "vlaggen",
+    "price": 30
+   }
+  ],
+  "beacon": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "bak",
+    "price": 55
+   },
+   {
+    "id": "ring",
+    "price": 75
+   }
+  ],
+  "air": [
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "damp",
+    "price": 30
+   },
+   {
+    "id": "geur",
+    "price": 45
+   },
+   {
+    "id": "bijtjes",
+    "price": 50
+   }
+  ],
+  "snackName": [
+   {
+    "id": "tamtes",
+    "price": 0
+   },
+   {
+    "id": "none",
+    "price": 0
+   },
+   {
+    "id": "zonnedijk",
+    "price": 40
+   },
+   {
+    "id": "kwark",
+    "price": 40
+   },
+   {
+    "id": "eierbal",
+    "price": 40
+   },
+   {
+    "id": "vethap",
+    "price": 40
+   },
+   {
+    "id": "knabbel",
+    "price": 40
+   },
+   {
+    "id": "tammo",
+    "price": 40
+   }
+  ]
+ },
+ "colorPrice": {
+  "color2": 18,
+  "rimColor": 20,
+  "lampColor": 15,
+  "glow": 55
+ },
+ "colors": {
+  "color2": [
+   "#f3ead3",
+   "#1d1b17",
+   "#f9c80e",
+   "#d93f3f",
+   "#4fb3ff",
+   "#3fc97a",
+   "#ff9a62",
+   "#ff7ab8",
+   "#b78cff",
+   "#b9b7ad"
+  ],
+  "rimColor": [
+   "#f3ead3",
+   "#1d1b17",
+   "#f9c80e",
+   "#d93f3f",
+   "#4fb3ff",
+   "#3fc97a",
+   "#ff9a62",
+   "#ff7ab8",
+   "#b78cff",
+   "#b9b7ad"
+  ],
+  "lampColor": [
+   "#f3ead3",
+   "#1d1b17",
+   "#f9c80e",
+   "#d93f3f",
+   "#4fb3ff",
+   "#3fc97a",
+   "#ff9a62",
+   "#ff7ab8",
+   "#b78cff",
+   "#b9b7ad"
+  ],
+  "glow": [
+   "#6fd3e0",
+   "#4fb3ff",
+   "#5bd6a0",
+   "#ff7ab8",
+   "#b78cff",
+   "#ff9a62"
+  ]
+ },
+ "kinds": {
+  "auto": [
+   "finish",
+   "stripe",
+   "decal",
+   "rimStyle",
+   "rimSize",
+   "tire",
+   "spoiler",
+   "kit",
+   "diffuser",
+   "roof",
+   "lamps",
+   "tint",
+   "exhaust",
+   "hanger",
+   "tow",
+   "color2",
+   "rimColor",
+   "lampColor",
+   "glow",
+   "plate"
+  ],
+  "snackwagen": [
+   "finish",
+   "color2",
+   "stripe",
+   "decal",
+   "rimStyle",
+   "rimColor",
+   "rimSize",
+   "tire",
+   "lampColor",
+   "glow",
+   "tint",
+   "exhaust",
+   "plate",
+   "hanger",
+   "awning",
+   "display",
+   "beacon",
+   "air",
+   "snackName"
+  ],
+  "tweewieler": [
+   "finish",
+   "rimColor",
+   "glow"
+  ],
+  "bus": [
+   "finish",
+   "color2",
+   "stripe",
+   "decal",
+   "rimStyle",
+   "rimColor",
+   "glow",
+   "plate"
+  ],
+  "boot": [
+   "finish",
+   "color2",
+   "stripe",
+   "decal"
+  ]
+ },
+ "categories": [
+  {
+   "id": "lak",
+   "fields": [
+    "finish",
+    "color2"
+   ]
+  },
+  {
+   "id": "strepen",
+   "fields": [
+    "stripe",
+    "decal"
+   ]
+  },
+  {
+   "id": "velgen",
+   "fields": [
+    "rimStyle",
+    "rimColor",
+    "rimSize",
+    "tire"
+   ]
+  },
+  {
+   "id": "carrosserie",
+   "fields": [
+    "spoiler",
+    "kit",
+    "diffuser",
+    "roof",
+    "exhaust"
+   ]
+  },
+  {
+   "id": "licht",
+   "fields": [
+    "lamps",
+    "lampColor",
+    "glow",
+    "tint"
+   ]
+  },
+  {
+   "id": "details",
+   "fields": [
+    "plate",
+    "hanger",
+    "tow"
+   ]
+  },
+  {
+   "id": "snack",
+   "fields": [
+    "awning",
+    "display",
+    "beacon",
+    "air",
+    "snackName"
+   ]
+  }
+ ]
+}

@@ -23,7 +23,7 @@ public sealed partial class PedestrianSystem
     private readonly double[] _fx = new double[MaxPlayers], _fy = new double[MaxPlayers];
     private int _foci;
 
-    private readonly Obstacle[] _vehicles = new Obstacle[64];
+    private readonly Obstacle[] _vehicles = new Obstacle[320];
     private int _vehicleCount;
 
     private void ReadPlayers(SimContext context)

@@ -72,6 +72,17 @@ public static class PlayerBodyTests
     }
 
     [Test]
+    public static void SomebodyLetOutOfASunkCarSwims()
+    {
+        // under the surface, where VehicleSystem puts them when the car has gone down
+        var body = Body(520, 300, -3.7);
+        Run(body, 1, 0, pace: 0);
+        Check.Equal(WaterState.Swimming, body.Water, "in the water");
+        Check.That(Math.Abs(body.Z + 2.3) < 0.01, $"at the surface, {body.Z}");
+        Check.That(body.Stance.Height < 0.01, $"not above it, {body.Stance.Height}");
+    }
+
+    [Test]
     public static void BodyClimbsOutAtTheQuayOnJump()
     {
         var body = Body(498, 300);

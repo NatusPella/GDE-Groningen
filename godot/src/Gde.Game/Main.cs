@@ -35,7 +35,7 @@ public partial class Main : Node3D
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
         Prejit.Start();
-        _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0 || args.ContainsKey("--title");
+        _manual = Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
 
         if (!WorldPresent(data, args.GetValueOrDefault("--world") ?? GamePaths.Data("world"))) return;
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
@@ -118,6 +118,7 @@ public partial class Main : Node3D
         _streamer.Update(focusX, focusY, !_ready);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
+        TitleCamera(delta);
         UpdateLoading(focusX, focusY);
 
         if (!_ready)

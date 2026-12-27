@@ -16,9 +16,12 @@ namespace Gde.Game;
 /// </summary>
 public partial class Main
 {
-    private const int NearShown = 3, AllShown = 4;
+    private const int NearShown = 3, AllShown = 4, UnknownShown = 8;
 
     private string Word(string key) => Translate(new TextKey(key));
+
+    // the name on a tile: at most two words, so long ones have a short one next to them in the texts
+    private string TileName(string key) => Word("tilename." + key) is var shorter && shorter != "tilename." + key ? shorter : Word(key);
 
     private void SpelenPages(UiSystems ui)
     {
@@ -43,20 +46,27 @@ public partial class Main
                     _session.CraftData, _session.Simulation.Find, Translate, () => _hud!.Say("menu.marked")))),
                 .. _hud!.Extra("eco.menu.freight").Select(open => Plain("truck", Word("ui.tile.freight"), () => Start(open))),
             ]),
-            (Word("ui.spelen.drive"), [.. JobTiles(j => j.Vehicle is not null).OrderByDescending(t => t.Tile.Known).ThenBy(t => t.Far).Select(t => t.Tile)]),
+            (Word("ui.spelen.drive"), Grid(JobTiles(j => j.Vehicle is not null))),
         ], Word);
         ui.Pages["werk"] = () => new TilePage(() =>
         [
             (Word("ui.spelen.yours"),
             [
                 Plain("briefcase", Word("ui.spelen.trades"), () => Sheet(new WorkPages(_session.Economy.Catalog, _session.Economy.Career, _session.SideJobs, Translate,
-                    () => _hud!.Say("menu.marked")))),
+                    () => _hud!.Say("menu.marked"), _session.Economy.Choices))),
                 .. _hud!.Extra("eco.menu.trade").Select(open => Plain("handshake", Word("ui.tile.trade"), () => Start(open))),
                 .. _hud!.Extra("city.pet.menu").Select(open => Plain("horse", Word("ui.tile.pets"), () => Start(open))),
             ]),
-            (Word("ui.spelen.jobs"), [.. JobTiles(j => j.Vehicle is null).OrderByDescending(t => t.Tile.Known).ThenBy(t => t.Far).Select(t => t.Tile)]),
+            (Word("ui.spelen.jobs"), Grid(JobTiles(j => j.Vehicle is null))),
         ], Word);
-        ui.Pages["sport"] = () => new TilePage(() => [(Word("ui.part.sport"), SportTiles())], Word);
+        ui.Pages["sport"] = () => new TilePage(() => [("", SportTiles())], Word);
+    }
+
+    // what is known, then the nearest of what is not: a wall of question marks says no more than a few
+    private static IReadOnlyList<GameTile> Grid(IEnumerable<(SideJobDef Job, GameTile Tile, double Far)> jobs)
+    {
+        var sorted = jobs.OrderBy(t => t.Far).Select(t => t.Tile).ToList();
+        return [.. sorted.Where(t => t.Known), .. sorted.Where(t => !t.Known).Take(UnknownShown)];
     }
 
     private IEnumerable<(SideJobDef Job, GameTile Tile, double Far)> JobTiles(Func<SideJobDef, bool> wanted)
@@ -66,8 +76,8 @@ public partial class Main
         {
             if (!wanted(job)) continue;
             var (name, role) = economy.Catalog.Jobs.TryGetValue(job.Id, out var def)
-                ? (Translate(new TextKey(def.Name)), economy.Catalog.Career.JobTitles[Math.Clamp(economy.Career.JobLevel(Me, job.Id), 1, economy.Catalog.Career.JobTitles.Length) - 1])
-                : (Word($"economy.job.{job.Id}.name"), "");
+                ? (TileName(def.Name), economy.Catalog.Career.JobTitles[Math.Clamp(economy.Career.JobLevel(Me, job.Id), 1, economy.Catalog.Career.JobTitles.Length) - 1])
+                : (TileName($"economy.job.{job.Id}.name"), "");
             var far = Math.Sqrt(Math.Pow(job.Spot[0] - Focus.X, 2) + Math.Pow(job.Spot[1] - Focus.Y, 2));
             var known = _session.SideJobs.Rounds(Me, job.Id) > 0;
             var level = economy.Career.JobLevel(Me, job.Id);
@@ -93,6 +103,7 @@ public partial class Main
     private IReadOnlyList<GameTile> SportTiles()
     {
         var tiles = new List<GameTile> { Plain("soccer-ball", Word("ui.spelen.football"), () => Sheet(_careerPages)) };
+        var unknown = new List<(GameTile Tile, double Far)>();
         var activities = _session.Activities;
         var done = new HashSet<string>();
         foreach (var spot in ActivitySpots.All(activities.Data))
@@ -102,10 +113,28 @@ public partial class Main
             var far = Math.Sqrt(Math.Pow(spot.X - Focus.X, 2) + Math.Pow(spot.Y - Focus.Y, 2));
             var best = activities.Record(Me, def.Id) is { HasBest: true } record
                 ? string.Format(Word("menu.best"), ActivityFormat.Score(def, record.Best)) : "";
-            tiles.Add(Plain("flag", Translate(def.Title), () => Detail([Translate(def.Goal), best, Far(far)], spot.X, spot.Y)));
+            var tile = new GameTile(ActivityIcon(def.Id, def.Category), TileName(def.Title.Id), best.Length > 0, 0, Far(far),
+                () => Detail([Translate(def.Goal), best, Far(far)], spot.X, spot.Y));
+            if (tile.Known) tiles.Add(tile);
+            else unknown.Add((tile, far));
         }
-        return tiles;
+        return [.. tiles, .. unknown.OrderBy(t => t.Far).Take(UnknownShown).Select(t => t.Tile)];
     }
+
+    // one sign per activity: a row of the same flags says nothing
+    private static string ActivityIcon(string id, string category) => id switch
+    {
+        "regatta" or "skutsje" => "sailboat",
+        "fierljep-duel" => "person-simple-run",
+        "koe" => "cow",
+        _ => category switch
+        {
+            "field" => "crosshair", "golf" => "golf", "football" => "soccer-ball", "padel" => "racquet", "skate" => "sneaker",
+            "fair" => "ticket", "race" => "flag-checkered", "walk" => "person-simple-walk", "water" => "swimming-pool",
+            "climb" => "mountains", "fishing" => "fish", "music" => "music-notes", "food" => "fork-knife",
+            "drift" => "steering-wheel", "flight" => "airplane", _ => "flag",
+        },
+    };
 
     private static GameTile Plain(string icon, string name, Func<Control> detail) => new(icon, name, true, 0, "", detail);
 

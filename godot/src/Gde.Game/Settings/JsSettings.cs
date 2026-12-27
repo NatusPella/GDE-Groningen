@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Gde.Net;
 using Gde.Ui;
 
 namespace Gde.Settings;
@@ -10,11 +11,31 @@ namespace Gde.Settings;
 /// </summary>
 public static class JsSettings
 {
+    /// <summary>The stored choices; empty when there are none or they cannot be read.</summary>
+    public static JsonObject Read(IReadOnlyDictionary<string, string> localStorage)
+    {
+        try { return JsonNode.Parse(localStorage.GetValueOrDefault("gde-settings") ?? "{}") as JsonObject ?? []; }
+        catch (JsonException) { return []; }
+    }
+
+    /// <summary>
+    /// The count and the update question of the downloaded game (constitution 4c and 4e). A refusal comes along;
+    /// an old "on" never turns on again what was refused here.
+    /// </summary>
+    public static ReleaseChoices Release(ReleaseChoices current, IReadOnlyDictionary<string, string> localStorage)
+    {
+        var js = Read(localStorage);
+        bool Refused(string key) => js[key] is JsonValue v && v.TryGetValue(out bool on) && !on;
+        return current with
+        {
+            CountStart = current.CountStart && !Refused("webTelling"),
+            CheckForUpdate = current.CheckForUpdate && !Refused("updateControle"),
+        };
+    }
+
     public static GameSettings Apply(GameSettings current, IReadOnlyDictionary<string, string> localStorage)
     {
-        JsonObject js;
-        try { js = JsonNode.Parse(localStorage.GetValueOrDefault("gde-settings") ?? "{}") as JsonObject ?? []; }
-        catch (JsonException) { js = []; }
+        var js = Read(localStorage);
 
         double Number(string key, double now) => js[key] is JsonValue v && v.TryGetValue(out double x) ? x : now;
         bool Flag(string key, bool now) => js[key] is JsonValue v && v.TryGetValue(out bool x) ? x : now;

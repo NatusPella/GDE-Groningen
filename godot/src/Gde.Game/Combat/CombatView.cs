@@ -80,6 +80,8 @@ public partial class CombatView : Node
     }
 
     /// <summary>The difficulty chosen for a new game.</summary>
+    public Gde.Combat.Difficulty Difficulty => _options.Difficulty;
+
     public void Choose(Gde.Combat.Difficulty difficulty)
     {
         _options.Difficulty = difficulty;
@@ -311,6 +313,10 @@ public partial class CombatView : Node
         }
         if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02) * Shake);
 
+        var others = 0;
+        for (var i = 0; i < _players.Count; i++)
+            if (_players[i].Connected) others++;
+        _hud.InSession = others > 1;
         _hud.Show(view, _catalog.Rules.MaxHealth, _catalog.Rules.MaxArmor, weapon, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();
         _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));

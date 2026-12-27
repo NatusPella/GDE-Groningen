@@ -17,14 +17,18 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
     private string? _current;
 
     public string? Current => _current;
+    /// <summary>A card stays until it is put away.</summary>
+    public bool Hold { get; set; }
 
     /// <summary>While blocked (menu, title, film, another screen) nothing runs out and nothing new comes.</summary>
     public void Update(double delta, in LessonMoment moment, bool blocked)
     {
         if (blocked) return;
+        // an explanation of driving or walking is wrong the moment the player does the other
+        if (_current == "rijden" && !moment.Driving || _current == "lopen" && moment.Driving) (_current, _pause) = (null, Pause);
         if (_current is not null)
         {
-            if ((_left -= delta) > 0) return;
+            if (Hold || (_left -= delta) > 0) return;
             (_current, _pause) = (null, Pause);
             return;
         }

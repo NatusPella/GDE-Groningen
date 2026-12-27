@@ -61,10 +61,14 @@ public partial class Main
         HandleMoves(happened);
         StoryEvent(happened);
         HandlePolice(happened);
+        LifeEvent(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
+            case Gde.Vehicles.PlayerPlunged plunged when plunged.Player == Me:
+                _hud?.Say(plunged.Small ? "vehicle.msg.plunge_bike" : "vehicle.msg.plunge");
+                break;
             case GameStarted:
                 PlayOpening();
                 break;

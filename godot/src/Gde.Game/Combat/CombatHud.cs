@@ -18,6 +18,9 @@ public partial class CombatHud : CanvasLayer
     private bool _goreOn = true;
     private Difficulty _chosen = Difficulty.Standaard;
 
+    /// <summary>More than one player is in the world.</summary>
+    public bool InSession { get; set; }
+
     public event Action<bool>? GoreChosen;
     public event Action<Difficulty>? DifficultyChosen;
 
@@ -142,7 +145,8 @@ public partial class CombatHud : CanvasLayer
             HungerLevel.Starving => T("combat.hunger.starving"),
             _ => "",
         };
-        _passive.Text = T(view.Passive ? "combatui.passive" : "combatui.pvp");
+        // passive mode says something only when there are others to fight
+        _passive.Text = InSession ? T(view.Passive ? "combatui.passive" : "combatui.pvp") : "";
         _overlay.Crosshair = visible && crosshair;
         _overlay.Scoped = visible && scoped;
         _overlay.Step(view.Health, delta);

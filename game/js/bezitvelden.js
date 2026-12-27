@@ -1,8 +1,8 @@
 // Boerderij > Velden en Team (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel c): links de kaart met de kleurtaal van de velden en de lijst met vinkvakken,
 // rechts het detail met de groeifasen, de gele hoofdactie en de keuzes Wie werkt hier, Volgend gewas, Team en Verzekering; bij meerdere gekozen velden de
 // bulkacties. De HTML komt uit pure functies (scripts/bezitvelden_test.mjs); de knoppen dragen data-vd en worden in bezitui.veldenActie afgehandeld.
-// Land is een presentatie-adapter: de Zonnehoek-percelen staan al in bezit.parcels (vlag lg), dus één lijst. Samen spelen: eigen bezit (#429); een gast ziet
-// bij het werk in de wereld "Zet op de kaart" in plaats van Oogsten met de trekker (gast = true).
+// Land is een presentatie-adapter: de Zonnehoek-percelen staan al in bezit.parcels (vlag lg), dus één lijst. Samen spelen: eigen bezit (#429); elke speler,
+// ook een gast, oogst en zaait zijn eigen velden met dezelfde knoppen (ADR 0069).
 
 import { icoon } from './icons.js';
 import { euro } from './geldtekst.js';
@@ -79,7 +79,7 @@ function verzekeringBlok(r, bezit) {
   return `<section class="bz-blok">${tussen('Verzekering', 'schild')}<div class="bz-rij-tussen"><span>Stortbui: <b>${gedekt ? 'gedekt' : 'niet gedekt'}</b></span>${gedekt ? `<button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="0">Zeg op</button>` : `<button type="button" class="ds-z-knop ds-z-knop--secundair bz-klein" data-vd="verzeker" data-aan="1">Verzeker</button>`}</div><span class="bz-hulp">3 euro per ha per speldag; dekt 80% van het verlies, vanaf morgen.</span></section>`;
 }
 
-function keudeBlok(r, bezit, money, gast) {
+function keudeBlok(r, bezit, money) {
   const herd = r.herd;
   if (herd) {
     const waarde = herdSellValue({ sp: herd.sp, n: herd.n });
@@ -92,7 +92,7 @@ function keudeBlok(r, bezit, money, gast) {
 }
 
 // De hero: één gele knop, het volgende doel van dit veld.
-function heroHtml(r, { money, gast, bezit }) {
+function heroHtml(r, { money, bezit }) {
   const naam = r.herd ? 'Kudde' : r.crop && B.GEWASSEN[r.crop] ? B.GEWASSEN[r.crop].naam : r.plan && B.GEWASSEN[r.plan] ? B.GEWASSEN[r.plan].naam : 'Geen gewas';
   let kop = '', actie = '', sub = '';
   if (r.herd && r.herd.sick > 0) {
@@ -101,8 +101,8 @@ function heroHtml(r, { money, gast, bezit }) {
     actie = `<button type="button" class="ds-z-knop" data-vd="arts" data-id="${esc(r.id)}"${reden ? ' disabled' : ''}>Bel de dierenarts</button>`; sub = `${euro(kost)} · zonder arts raken er meer dieren ziek${reden ? ` · ${reden}` : ''}`;
   } else if (r.ripe && r.level === 'self') {
     kop = `${esc(naam)} · oogstklaar`;
-    actie = gast ? `<button type="button" class="ds-z-knop" data-vd="kaart" data-id="${esc(r.id)}">Zet op de kaart</button>` : `<button type="button" class="ds-z-knop" data-vd="oogst">Oogsten</button>`;
-    sub = gast ? 'Je speelt mee: de bijbaan doe je in je eigen spel.' : `± ${r.expectedKg.toLocaleString('nl-NL')} kg`;
+    actie = '<button type="button" class="ds-z-knop" data-vd="oogst">Oogsten</button>'; // samen spelen: de loonwerker oogst je eigen veld, ook voor een gast (ADR 0069)
+    sub = `± ${r.expectedKg.toLocaleString('nl-NL')} kg`;
   } else if (!r.herd && r.level === 'self' && (r.statusId === 'braak' || r.statusId === 'stoppel' || r.statusId === 'geploegd')) {
     const g = B.GEWASSEN[r.plan] || null;
     kop = 'Dit veld ligt open';
@@ -123,9 +123,9 @@ function statusLabel(r) {
 }
 
 export function detailHtml(r, ctx) {
-  const { bezit, rows, money = 0, gast = false } = ctx;
+  const { bezit, rows, money = 0 } = ctx;
   return `<div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(schoneNaam(r.name))}</h3><span class="bz-hulp">${r.soort === 'weiland' ? 'Weiland' : r.soort === 'boomgaard' ? 'Boomgaard' : 'Akker'} · ${ha(r.ha)} ha${r.region && r.region !== 'overig' ? ` · ${esc(r.region)}` : ''}</span></div>${statusLabel(r)}</div>` +
-    heroHtml(r, { money, gast, bezit }) + `<div class="bz-raster2">${gebruikBlok(r, bezit)}${gewasBlok(r)}</div><div class="bz-raster2">${teamBlok(bezit, rows)}${verzekeringBlok(r, bezit)}</div>${keudeBlok(r, bezit, money, gast)}`;
+    heroHtml(r, { money, bezit }) + `<div class="bz-raster2">${gebruikBlok(r, bezit)}${gewasBlok(r)}</div><div class="bz-raster2">${teamBlok(bezit, rows)}${verzekeringBlok(r, bezit)}</div>${keudeBlok(r, bezit, money)}`;
 }
 
 // Bulk: meerdere velden gekozen.
@@ -143,7 +143,7 @@ export function bulkDetailHtml(sel, ctx) {
 }
 
 // ---- Velden als geheel ----
-export function veldenHtml({ rows, bezit, money = 0, gast = false, sel = null, ticked = new Set(), sortNaam = 'ripe', vlakken = [] }) {
+export function veldenHtml({ rows, bezit, money = 0, sel = null, ticked = new Set(), sortNaam = 'ripe', vlakken = [] }) {
   if (!rows.length) return '';
   const gekozen = rows.filter((x) => ticked.has(x.id));
   const huidig = rows.find((x) => x.id === sel) || rows[0];
@@ -151,7 +151,7 @@ export function veldenHtml({ rows, bezit, money = 0, gast = false, sel = null, t
   const totHa = rows.reduce((s, x) => s + x.ha, 0);
   const links = `<div class="bz-links"><div class="bz-mini bz-mini--breed">${kaartSvg(vlakken, { w: 540, h: 184, sel: huidig.id })}</div>${legendaHtml()}` +
     `<div class="bz-lijst" role="group" aria-label="Je velden"><div class="bz-lijst__kop"><button type="button" class="bz-vink${gekozen.length === rows.length ? ' bz-vink--aan' : ''}" role="checkbox" aria-checked="${gekozen.length === rows.length}" aria-label="Kies alles" data-vd="${gekozen.length === rows.length ? 'niets' : 'alles'}">${gekozen.length === rows.length ? IC('vinkje') : ''}</button><span class="bz-hulp">${gekozen.length ? `<b>${gekozen.length} gekozen</b>` : `${rows.length} ${rows.length === 1 ? 'veld' : 'velden'}`} · ${ha(totHa)} ha</span>${stapper('Sorteren', SORT_NAAM[sortNaam] || sortNaam, 'sort')}</div><div class="bz-lijst__rijen ds-scroll" data-onder="1">${lijst}</div></div></div>`;
-  const detail = `<div class="bz-detail ds-scroll" data-onder="1">${gekozen.length > 1 ? bulkDetailHtml(gekozen, { bezit, money }) : detailHtml(gekozen[0] || huidig, { bezit, rows, money, gast })}</div>`;
+  const detail = `<div class="bz-detail ds-scroll" data-onder="1">${gekozen.length > 1 ? bulkDetailHtml(gekozen, { bezit, money }) : detailHtml(gekozen[0] || huidig, { bezit, rows, money })}</div>`;
   return `<div class="bz-md">${links}${detail}</div>`;
 }
 

@@ -27,7 +27,7 @@ const g2 = new THREE.Group(), plaat2 = K3.attachPlates(g2, { id: 'v8', len: 4.6 
 ok(plaat.material === plaat2.material, 'een gedeeld materiaal voor alle platen');
 ok(K3.attachPlates(new THREE.Group(), { id: 'v7', len: 4.2 }).geometry === plaat.geometry, 'dezelfde plaat en lengte delen hun geometrie');
 const uvs = plaat.geometry.attributes.uv;
-ok(uvs.count === 12 && Array.from({ length: uvs.count }, (_, i) => uvs.getX(i)).every((u) => u >= 0 && u <= 1), 'de uv van beide platen ligt op hun atlascel');
+ok(uvs.count === 60 && Array.from({ length: uvs.count }, (_, i) => uvs.getX(i)).every((u) => u >= 0 && u <= 1), 'de uv van beide platen ligt op hun atlascel');
 ok(K.kentekenOpAuto({ id: 1, model: { name: 'sedan', len: 4.2 } }) && !K.kentekenOpAuto({ id: 1, model: { name: 'van', len: 5 } }) && !K.kentekenOpAuto({ id: 1, isBus: true, model: { name: 'bus', len: 11 } }) && !K.kentekenOpAuto({ id: 1, wrecked: true, model: { name: 'sedan', len: 4 } }), 'alleen gewone personenauto\'s krijgen de platen');
 console.log(`kenteken_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

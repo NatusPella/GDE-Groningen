@@ -24,7 +24,8 @@ Modellen, audio en lettertypen komen uit `game/` van de JavaScript-game (`GamePa
 
 ## Nodig
 
-- macOS met Godot 4.8 (.NET-versie) in `/Applications/Godot_mono.app` (anders: zet `GODOT` op het programmabestand).
+- Godot 4.8 (.NET-versie). macOS: in `/Applications/Godot_mono.app`. Windows (de scripts draaien in Git Bash) en
+  Linux: op het PATH als `godot-mono` of `godot`. Anders: zet `GODOT` op het programmabestand.
 - .NET 10 SDK (`DOTNET_ROOT` als hij niet vanzelf wordt gevonden).
 - Een gebouwde wereld (een map met `index.json`). Gezocht in deze volgorde: `GDE_WORLD`, `godot/data/world`,
   `desktop/build/game/world`.
@@ -69,6 +70,9 @@ De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voor
 het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
 (onderdeel van `bake.sh`) schrijft ze naar `data/interiors`. Zonder die map plant de port eenvoudiger eigen kamers.
 
+De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
+JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
+
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
 (bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
 uit `node godot/tools/story/talk.mjs` (naar `data-src/talk` en `text/{talk,barks}.nl.json`), na `convert.mjs`.
@@ -94,6 +98,7 @@ Wat er gezegd wordt komt als `SpokenLine` langs, per speler en alleen op het eig
 | 1 t/m 4 | keuze maken |
 | Enter | gesproken tekst overslaan |
 | Esc | menu (doorgaan, opslaan, laden, stoppen) |
+| Q / E, PageUp / PageDown | in het menu: vorig of volgend tabblad en onderdeel (pad: LB/RB en LT/RT) |
 
 Activiteiten hebben daarnaast eigen toetsen; die staan in beeld.
 
@@ -121,7 +126,16 @@ godot/scripts/package.sh [--preset=macOS|Windows|Linux] [uitvoermap]
 Eerst bakken. Het script zet spel en gegevens in een map die zonder de repository draait, en stopt als er iets
 ontbreekt of de map al bestaat. Zonder `--preset` levert het het project met `start.sh` (vraagt Godot .NET op
 de doelmachine); met `--preset` een programma, waarvoor de export templates van Godot nodig zijn (het script
-downloadt niets). Het versienummer komt uit `desktop/package.json`.
+downloadt niets). Het versienummer komt uit `desktop/package.json`; samen spelen kan alleen met dezelfde versie.
+
+Voor een geëxporteerd programma is meer nodig dan dit script, en dat haalt het niet zelf op:
+
+- de exportsjablonen van Godot 4.8 .NET (Editor > Manage Export Templates);
+- de .NET-runtimepakketten van het doelplatform. `nuget.config` wijst alleen naar de pakketten van Godot, dus
+  voor `osx-x64` (de universele macOS-versie), `win-x64` en `linux-x64` moet nuget.org erbij;
+- de macOS-versie maak je op een Mac; het script ondertekent ad hoc, zonder notarisatie.
+
+Nog niet gedraaid: de scripts op Windows en Linux, en een echte export op welk platform dan ook.
 
 Er is nog geen releaseketen voor de Godot-game: geen bouw in Actions, geen releasegate, geen notarisatie,
 geen Android-preset en geen Steam. Uitgeven gebeurt alleen door de coördinator en de eigenaar.

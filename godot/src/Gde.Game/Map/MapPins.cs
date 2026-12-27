@@ -26,7 +26,7 @@ public static class MapOverlay
     {
         PinTone.Own => MapStyle.Green,
         PinTone.Sale => new Color("2a63c4"),
-        PinTone.Taken => MapStyle.Danger,
+        PinTone.Taken => new Color("6d655a"),
         PinTone.Ready => new Color("8a6d00"),
         _ => null,
     };
@@ -43,7 +43,7 @@ public static class MapOverlay
             if (buffers.Count < 64) buffers.Add(line);
         }
         for (var i = 0; i < line.Length; i++) line[i] = view.ToScreen(border.Ring[i % border.Ring.Length].X, border.Ring[i % border.Ring.Length].Y);
-        canvas.DrawPolyline(line, new Color(MapStyle.Ink, 0.45f), 1.5f);
+        canvas.DrawPolyline(line, new Color(MapStyle.Ink, 0.22f), 1.5f);
     }
 
     /// <summary>The areas, under the route and the icons.</summary>

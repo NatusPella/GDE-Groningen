@@ -59,5 +59,8 @@ public static class GreenTests
             var d = TreeSpecies.Dims(s, s.ReferenceHeight, 0.5f);
             Check.That(d.Radius > 1 && d.Vertical > 0 && d.Trunk < d.Height, s.Id);
         }
+        // a young plane keeps a narrow crown above head height
+        var small = TreeSpecies.Dims(TreeSpecies.All[TreeSpecies.Plane], 7.5f, 0.5f);
+        Check.That(small.Radius < 3.5f && small.Centre - small.Vertical > 2.8f, "small plane");
     }
 }

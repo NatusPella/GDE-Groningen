@@ -56,6 +56,7 @@ public sealed partial class GameSession
     public CountrysideSystem Countryside { get; private set; } = null!;
     public VoteSystem Votes { get; private set; } = null!;
     public VehicleDelivery Delivery { get; private set; } = null!;
+    public CollectionRewardSystem CollectionRewards { get; private set; } = null!;
     public CheatSystem Cheating { get; private set; } = null!;
     public ImportedGames Imported { get; private set; } = null!;
     public RoadRageSystem Rage { get; private set; } = null!;
@@ -98,7 +99,8 @@ public sealed partial class GameSession
         Activities.Fixtures = Football;
         Simulation.Add(Activities);
         Simulation.Add(Football);
-        Simulation.Add(new CollectionRewardSystem(CollectionRewardSystem.Load(Data("activities"))));
+        CollectionRewards = new CollectionRewardSystem(CollectionRewardSystem.Load(Data("activities")));
+        Simulation.Add(CollectionRewards);
 
         var (interiorContent, buildingIndex) = buildings.GetAwaiter().GetResult();
         InteriorContent = interiorContent;
@@ -115,9 +117,11 @@ public sealed partial class GameSession
         RegisterParcels(index);
         Places = new PlacesSystem(PlaceCatalog);
         Simulation.Add(Places);
+        AddLife(dataDirectory);
 
         Business = BusinessModule.AddTo(Simulation, BusinessCatalog.Load(Data("business")), Economy.Wallet, new EconomyLand(Economy.Property));
         RegisterBusinesses(buildingIndex);
+        RegisterHoldings(dataDirectory);
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
             shopsClosedFor: player => Police.Status(player).Stars > 0);
         Simulation.Add(Wardrobe);
@@ -146,8 +150,12 @@ public sealed partial class GameSession
         if (Transit is not null) AddTransit(dataDirectory, Transit);
 
         AddEconomyExtras();
+        AddHomes(dataDirectory);
         AddMuggings();
         AddProfile();
+        AddOwnedVehicles();
+        AddPoliceHooks();
+        Simulation.Add(new Glue(this));
 
         Imported.Takeover = TakeOver;
         AddJourneys(graph);

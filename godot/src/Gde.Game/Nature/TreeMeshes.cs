@@ -4,8 +4,9 @@ using Godot;
 namespace Gde.Game.Nature;
 
 /// <summary>
-/// One mesh per tree species (game/js/greenery.js), built at the middle height of the species; instances stretch it to
-/// their own height and crown radius. Near by with bumps, branches and hanging strands, further off a few faces.
+/// One mesh per tree species (game/js/greenery.js), built at the middle height of the species; instances stretch the
+/// crown to their own radii and the trunk to their own length. Near by with bumps, branches and hanging strands,
+/// further off a few faces.
 /// </summary>
 public static class TreeMeshes
 {
@@ -24,7 +25,11 @@ public static class TreeMeshes
         Built.Clear();
     }
 
-    /// <summary>Size and leaf tint of one tree at a world position, from the height baked into its instance (height / 10).</summary>
+    /// <summary>
+    /// Size and leaf tint of one tree at a world position, from the height baked into its instance (height / 10). Scale
+    /// gives the crown its own radii; the alpha of the tint is how far the crown rises in mesh units (tree.gdshader), so
+    /// that a short tree keeps its round crown and clear trunk (game/js/greenery.js treeDims) and is not squashed flat.
+    /// </summary>
     public static (Vector3 Scale, Color Tint) Shape(TreeSpec s, double x, double y, float baked)
     {
         float a = Roll(x, y), b = Roll(y, x);
@@ -36,8 +41,9 @@ public static class TreeMeshes
         var light = 0.9f + 0.2f * Roll(y * 1.7, x * 0.3);
         // yellower or bluer green per tree, so a row or a wood is not one colour
         var hue = Roll(x * 0.7 + 3.1, y * 1.3 - 1.7) - 0.5f;
-        return (new Vector3(across, Math.Clamp(height / s.ReferenceHeight, 0.3f, 2), across),
-            new Color(light * (1 + 0.18f * hue), light, light * (1 - 0.28f * hue)));
+        var tall = own.Vertical / reference.Vertical;
+        var rise = own.Centre - reference.Centre * tall;
+        return (new Vector3(across, tall, across), new Color(light * (1 + 0.18f * hue), light, light * (1 - 0.28f * hue), rise / tall));
     }
 
     private static float Roll(double x, double y)
@@ -72,7 +78,7 @@ public static class TreeMeshes
                 m.Stem(from, to, near ? 0.09f : 0.3f, 0, 3, leaf, new(0.1f, 1), new(1, 1));
             }
             if (near) m.Lump(new Vector3(0, d.Trunk + d.Vertical, 0), new Vector3(d.Radius * 0.6f, d.Vertical * 0.6f, d.Radius * 0.6f), false, 0.3f, leaf, 0.8f);
-            return m.Build(_material);
+            return m.Build(_material, d.Trunk);
         }
 
         var white = s.Kind == InstanceKind.Birch ? new Color(0.82f, 0.8f, 0.74f) : bark;
@@ -95,7 +101,7 @@ public static class TreeMeshes
                 // the underside of a tier, so it is not hollow from below
                 m.Underside(new Vector3(0, from, 0), radius, 0.3f, near ? 9 : 5, leaf * 0.6f, new(0.35f, 1));
             }
-            return m.Build(_material);
+            return m.Build(_material, d.Trunk);
         }
 
         var spread = new Vector3(d.Radius, d.Vertical, d.Radius);
@@ -132,6 +138,6 @@ public static class TreeMeshes
                 m.Triangle(from + side, from - side, to, shade, high, high, low, centre + (to - centre) * 3);
             }
         }
-        return m.Build(_material);
+        return m.Build(_material, d.Trunk);
     }
 }

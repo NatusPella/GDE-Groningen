@@ -9,7 +9,8 @@ namespace Gde.Game.Ui.Shops;
 /// every choice is a command. Vehicles is optional; with it dealers show driving figures and the paint shop
 /// checks that the player sits in a vehicle.
 /// </summary>
-public sealed class ShopBook(Simulation simulation, EconomyModule economy, VehicleSystem? vehicles = null)
+public sealed class ShopBook(Simulation simulation, EconomyModule economy, VehicleSystem? vehicles = null,
+    Func<PlayerId, Vehicle, WorldPos, bool>? canPawn = null)
 {
     /// <summary>For the screen that draws the preview.</summary>
     public VehicleSystem? Vehicles => vehicles;
@@ -30,7 +31,11 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
         if (shop == "garagebox" && economy.Wallet.Stars(player) > 0) note = Line.Of("shops.note.boxShut");
         else
         {
-            if (shop == "pand") Pawn(player, sections);
+            if (shop == "pand")
+            {
+                Pawn(player, sections);
+                Stolen(player, sections);
+            }
             else Counter(player, shop, money, sections);
             if (Dealers.Contains(shop)) Dealer(player, shop, money, sections);
             if (Workshops.Contains(shop)) Workshop(player, shop, money, sections);
@@ -57,7 +62,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
 
             var installed = Catalog.Upgrades.Where(u => u.Class == def.Upgrades && owned.Upgrades.Contains(u.Id)).ToList();
             var stats = Stats(def, installed);
-            stats.Add(new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, Value: Line.Of("shops.value.percent", owned.Health)));
+            stats.Add(new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0)); // the bar says it: never a percentage
             var chip = Line.Of(owned.Lost ? "shops.chip.lost" : owned.Parked is null ? "shops.chip.home" : "shops.chip.outside");
             var effect = installed.Count == 0 ? null
                 : Line.Of("shops.effect.installed", installed.Select(u => new Line(u.Name)).Aggregate((a, b) => Line.Of("shops.value.list", a, b)));
@@ -134,6 +139,19 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 EntryStatus.Available, null, [sell], []);
         }));
 
+    private void Stolen(PlayerId player, List<Section> sections)
+    {
+        if (vehicles is null || canPawn is null || simulation.Find(player) is not { } who) return;
+        Add(sections, "shops.section.stolen", vehicles.Vehicles.Where(v => canPawn(player, v, who.Position)).Select(v =>
+        {
+            var income = Catalog.Rules.Pawn.Resale.GetValueOrDefault(GameSession.OwnedVehicleSystem.ResaleClass(v.Spec));
+            var sell = new EntryAction("sell", income > 0 ? Line.Of("shops.action.sell", Money.Euro(income)) : Line.Of("shops.action.sellNot"),
+                new SellStolenVehicleCommand(player, v.Id.Value), Income: income, Why: income > 0 ? null : Line.Of("shops.why.noSale"),
+                AlwaysConfirm: true, Danger: true);
+            return new Entry("stolen:" + v.Id.Value, new Line(v.Spec.Name.Id), Line.Of("shops.pawn.stolen"), EntryStatus.Available, null, [sell], []);
+        }));
+    }
+
     // --- dealers ------------------------------------------------------------------------------
 
     private void Dealer(PlayerId player, string shop, long money, List<Section> sections)
@@ -198,7 +216,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 : new EntryAction("repair", Line.Of("shops.action.repairNone"), new RepairVehicleCommand(player, def.Id), Why: Line.Of("shops.why.whole"));
             entries.Add(new Entry(def.Id + ":repair", Line.Of("shops.item.repair"), Line.Of("shops.repair.desc"),
                 cost > 0 ? Status(cost, money) : EntryStatus.Unavailable, null, [repair],
-                [new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, cost > 0 ? 1 : null, Line.Of("shops.value.percent", owned.Health))]));
+                [new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, cost > 0 ? 1 : null)]));
             sections.Add(new Section(Line.Of("shops.section.onYour", new Line(def.Name)), entries));
         }
         if (!any) sections.Add(new Section(Line.Of("shops.section.workshop"), [], Line.Of("shops.note.nothingToTune")));
@@ -210,14 +228,18 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
     {
         var stars = economy.Wallet.Stars(player);
         var price = EconomyMath.PaintCost(Catalog.Rules.Fines, stars);
-        var onFoot = vehicles is not null && vehicles.VehicleOf(player) is null;
-        var action = Buy("buy", new ResprayCommand(player), price, money, onFoot ? Line.Of("shops.why.noVehicle") : null);
-        sections.Add(new Section(Line.Of("shops.section.paint"),
-        [
-            new Entry("respray", Line.Of("shops.item.respray"), Line.Of("shops.respray.desc"),
-                onFoot ? EntryStatus.Unavailable : Status(price, money), null, [action], [],
-                stars > 0 ? Line.Of("shops.respray.wanted") : null),
-        ]));
+        var car = vehicles?.VehicleOf(player);
+        var entries = TrafficLooks.ShopPaints.Select(p =>
+        {
+            var refused = economy.Garage.PaintRefused?.Invoke(player, p.Id) is { } why ? new Line(why.Id) : null;
+            var blocked = car is null ? Line.Of("shops.why.noVehicle")
+                : car.Paint == TrafficLooks.ShopPaint(p.Id) ? Line.Of("shops.why.sameColour") : refused;
+            var action = Buy("buy", new ResprayCommand(player, p.Id), price, money, blocked);
+            return new Entry("respray:" + p.Id, Line.Of("shops.paint." + p.Id), Line.Of("shops.respray.desc"),
+                blocked is null ? Status(price, money) : EntryStatus.Unavailable, null, [action], [],
+                stars > 0 ? Line.Of("shops.respray.wanted") : null);
+        }).ToList();
+        Add(sections, "shops.section.paint", entries);
     }
 
     private VehiclePreview? Preview(string vehicle, IEnumerable<string> upgrades)

@@ -49,7 +49,9 @@ public partial class Main
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
         var goal = step is null ? "" : T(step.Title);
         if (stage?.Label is { } label) goal += "\n" + T(label);
-        if ((_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run && Progress(run) is { Length: > 0 } progress) goal += "\n" + progress;
+        var progress = (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run ? Progress(run) : "";
+        _hud.Progress(progress);
+        if (progress.Length > 0) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
@@ -62,7 +64,8 @@ public partial class Main
         var stage = run.Current;
         var parts = new List<string>(5);
         var stages = run.Step.Stages.Length;
-        if (stages > 1) parts.Add(string.Format(T("ui.goal.step"), run.Stage + 1, stages, new string('●', run.Stage + 1) + new string('○', Math.Max(0, stages - run.Stage - 1))));
+        // the goal bar shows a dot per step, as long as they fit
+        if (stages > Gde.Ui.HudText.MaxDots) parts.Add(string.Format(T("ui.goal.step"), run.Stage + 1, stages, new string('●', run.Stage + 1) + new string('○', Math.Max(0, stages - run.Stage - 1))));
         if (stage is { Kind: StageKind.Hold, Seconds: > 0 } && run.Held > 0)
         {
             var filled = Math.Clamp((int)(run.Held / stage.Seconds * 10), 0, 10);

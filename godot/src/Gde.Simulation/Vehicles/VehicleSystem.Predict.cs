@@ -5,9 +5,10 @@ namespace Gde.Vehicles;
 public sealed partial class VehicleSystem
 {
     /// <summary>A vehicle that is not part of the world, to predict one driven elsewhere.</summary>
-    internal Vehicle Ghost(string specId, double x, double y, double heading, double speed)
+    internal Vehicle Ghost(string specId, double x, double y, double heading, double speed, DriveBoost boost)
     {
         var v = new Vehicle(default, catalog[specId]) { X = x, Y = y, Heading = heading, Speed = speed };
+        SetBoost(v, boost);
         v.Z = world.GroundHeight(x, y);
         return v;
     }

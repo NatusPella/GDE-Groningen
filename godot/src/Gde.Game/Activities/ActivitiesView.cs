@@ -74,6 +74,9 @@ public sealed partial class ActivitiesView : Node3D
         }
     }
 
+    /// <summary>The model of the ghost: that of the vehicle driven, out of this catalogue.</summary>
+    public void ShapeGhost(Gde.Vehicles.VehicleCatalog catalog, Func<Gde.Vehicles.VehicleSpec?> vehicle) => (_ghost.Catalog, _ghost.Vehicle) = (catalog, vehicle);
+
     private Func<double, double, double>? _groundOf;
     private GhostCar _ghost = null!;
     /// <summary>True while a set stands in for the walking figure of this player.</summary>
