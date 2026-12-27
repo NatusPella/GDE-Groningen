@@ -43,7 +43,7 @@ public partial class Main
         var angle = _cameraYaw + Math.Atan2(-side, forward) + Gde.Story.DrunkRules.Wander(Drunk, DrunkClock);
         var crouch = !Capturing && Held("foot_sneak");
         var sprint = Held("foot_run");
-        var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? 5.5 : 2.4)) * (_combat?.WalkFactor ?? 1) * length;
+        var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? Gde.Moves.Stance.RunSpeed : Gde.Moves.Stance.WalkSpeed)) * (_combat?.WalkFactor ?? 1) * length;
 
         // indoors the rooms decide where somebody can go
         double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;

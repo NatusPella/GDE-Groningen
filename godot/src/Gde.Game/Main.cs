@@ -34,6 +34,16 @@ public partial class Main : Node3D
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
+        // the scale check needs no world: only the line-up runs
+        if (args.TryGetValue("--lineup", out var lineup))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new LineUp(lineup));
+            return;
+        }
         _ = Prejit.Start();
         _manual = Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
 

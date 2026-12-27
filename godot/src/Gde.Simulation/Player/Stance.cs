@@ -4,6 +4,8 @@ namespace Gde.Moves;
 public sealed class Stance
 {
     public const double JumpSpeed = 3.45, Gravity = 9.8, CrouchSpeed = 1.4, StandEye = 1.62, CrouchEye = 1.05;
+    /// <summary>game/js player.js WALK_SPEED (a light jog) and RUN_SPEED.</summary>
+    public const double WalkSpeed = 3.0, RunSpeed = 6.8;
 
     private double _rising;
 

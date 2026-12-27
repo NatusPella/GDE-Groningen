@@ -56,6 +56,7 @@
     <Compile Include="../../src/Gde.Game/Ui/Logic/*.cs" LinkBase="Ui" />
     <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs" LinkBase="Cutscenes" />
+    <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />
     <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs" LinkBase="Settings" />
   </ItemGroup>
 </Project>

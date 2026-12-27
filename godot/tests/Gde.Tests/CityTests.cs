@@ -87,8 +87,8 @@ public static class CityTests
         Check.Equal(800L, game.Wallet.Balance(One));
         // two seconds to react, then run
         game.Run(2);
-        game.Run(25, () => game.Chase(One, 5.5));
-        Check.That(game.Events.OfType<WalletReturned>().Any(), "a runner of 5.5 m/s catches up");
+        game.Run(25, () => game.Chase(One, Gde.Moves.Stance.RunSpeed));
+        Check.That(game.Events.OfType<WalletReturned>().Any(), "a runner catches up");
         Check.Equal(1000L, game.Wallet.Balance(One));
         Check.That(!game.Muggings.Chasing(One), "over");
     }
