@@ -31,14 +31,21 @@ public partial class PhoneCard : PanelContainer
         OffsetLeft = -380;
         OffsetRight = 0;
         OffsetTop = OffsetBottom = 0;
-        ThemeTypeVariation = "NotePanel";
+        Theme = UiTheme.Theme;
+        AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 3));
         var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         _head = new Label();
         _head.AddThemeFontSizeOverride("font_size", 16);
-        _head.AddThemeColorOverride("font_color", new Color("0e6b3c"));
+        _head.AddThemeColorOverride("font_color", UiTheme.Green);
+        _head.AddThemeFontOverride("font", UiTheme.Condensed);
         _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(350, 0) };
         _body.AddThemeFontSizeOverride("font_size", 18);
-        box.AddChild(_head);
+        _body.AddThemeColorOverride("font_color", UiTheme.Ink);
+        var from = UiTheme.Row(6);
+        from.MouseFilter = MouseFilterEnum.Ignore;
+        from.AddChild(Icons.Picture("chat-text", 20, UiTheme.Green));
+        from.AddChild(_head);
+        box.AddChild(from);
         box.AddChild(_body);
         AddChild(box);
         // in the HUD it stands under money and clock instead of over them

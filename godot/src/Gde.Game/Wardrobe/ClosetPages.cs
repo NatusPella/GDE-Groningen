@@ -15,6 +15,7 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
     public Func<string>? Paste { get; init; }
     public Action<ICommand>? Send { get; init; }
 
+    public override string Icon => "t-shirt";
     public override string Title => T("wardrobeui.closet.title");
 
     public override IReadOnlyList<string> Tabs =>

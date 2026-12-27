@@ -63,11 +63,18 @@ public partial class PhoneScreen : Control
 
     public override void _Ready()
     {
+        Theme = UiTheme.Theme;
         var centre = new CenterContainer();
         centre.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(centre);
         var panel = new PanelContainer { CustomMinimumSize = new Vector2(820, 560) };
-        panel.ThemeTypeVariation = "PhonePanel";
+        // paper like every screen; the round green edge says it is the phone
+        var back = UiTheme.Sheet(UiTheme.Paper, 4);
+        back.BorderColor = UiTheme.Green;
+        back.SetContentMarginAll(20);
+        back.SetBorderWidthAll(6);
+        back.SetCornerRadiusAll(18);
+        panel.AddThemeStyleboxOverride("panel", back);
         centre.AddChild(panel);
         var rows = new VBoxContainer();
         panel.AddChild(rows);
@@ -78,11 +85,15 @@ public partial class PhoneScreen : Control
         _messagesTab = new Button { ToggleMode = true, ButtonGroup = group };
         _contactsTab.Pressed += () => Show(false);
         _messagesTab.Pressed += () => Show(true);
+        _contactsTab.Icon = Icons.Get("device-mobile", 24);
+        _messagesTab.Icon = Icons.Get("chat-text", 24);
+        var close = new Button { Text = T("phone.close"), Icon = Icons.Get("x", 24) };
+        close.Pressed += Close;
+        var title = UiTheme.Title("device-mobile", T("phone.title"));
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _appsTab = new Button { ToggleMode = true, ButtonGroup = group, Text = T("phone.tab.apps") };
         _appsTab.Pressed += () => Show(false, true);
-        var close = new Button { Text = T("phone.close") };
-        close.Pressed += Close;
-        tabs.AddChild(new Label { Text = T("phone.title"), ThemeTypeVariation = "GlassLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        tabs.AddChild(title);
         tabs.AddChild(_contactsTab);
         tabs.AddChild(_messagesTab);
         tabs.AddChild(_appsTab);
@@ -138,8 +149,9 @@ public partial class PhoneScreen : Control
 
     private Label Text(Container box, string text, int size = 22)
     {
-        var label = new Label { Text = text, ThemeTypeVariation = "GlassLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         label.AddThemeFontSizeOverride("font_size", size);
+        if (size >= 28) label.AddThemeFontOverride("font", UiTheme.Condensed);
         box.AddChild(label);
         return label;
     }

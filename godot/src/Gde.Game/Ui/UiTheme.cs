@@ -57,6 +57,25 @@ public static class UiTheme
     public static Font Body => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Regular.ttf");
     public static Font BodyBold => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
 
+    public static Theme Theme => GD.Load<Theme>(ThemePath);
+
+    /// <summary>A sheet of paper with an ink edge and a hard shadow.</summary>
+    public static StyleBoxFlat Sheet(Color fill, int shadow)
+    {
+        var box = new StyleBoxFlat
+        {
+            BgColor = fill,
+            BorderColor = Ink,
+            ShadowColor = Ink,
+            ShadowSize = shadow > 0 ? 1 : 0,
+            ShadowOffset = new Vector2(shadow, shadow),
+        };
+        box.SetBorderWidthAll(2);
+        box.SetCornerRadiusAll(6);
+        box.SetContentMarginAll(10);
+        return box;
+    }
+
     public static Label Label(string text, int size = TextSize, bool condensed = false, Color? color = null)
     {
         var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -84,6 +103,67 @@ public static class UiTheme
         label.CustomMinimumSize = new Vector2(24, 0);
         cap.AddChild(label);
         return cap;
+    }
+
+    /// <summary>The title of a screen, the same everywhere: a sign and the condensed face. The label is the second child.</summary>
+    public static HBoxContainer Title(string icon, string text, Color? color = null)
+    {
+        var row = Row(12);
+        row.AddChild(Icons.Picture(icon, 36, color ?? Ink));
+        row.AddChild(Label(text, HeadingSize, true, color ?? Ink));
+        return row;
+    }
+
+    /// <summary>A button with a sign above its word.</summary>
+    public static Button Sign(string icon, string text, Action pressed, bool current = false, int iconSize = 32, int textSize = 22)
+    {
+        var ink = current ? Paper : Ink;
+        var button = new Button
+        {
+            Text = text,
+            Icon = Icons.Get(icon, iconSize, ink),
+            IconAlignment = HorizontalAlignment.Center,
+            VerticalIconAlignment = VerticalAlignment.Top,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            ClipText = false,
+        };
+        button.AddThemeFontSizeOverride("font_size", textSize);
+        if (current)
+        {
+            button.AddThemeStyleboxOverride("normal", Sheet(Green, 0));
+            button.AddThemeStyleboxOverride("hover", Sheet(Green, 0));
+            button.AddThemeStyleboxOverride("pressed", Sheet(Green, 0));
+            foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" })
+                button.AddThemeColorOverride(state, Paper);
+            // the green focus edge would not show on a green sheet
+            var focus = Sheet(Colors.Transparent, 0);
+            focus.BorderColor = Yellow;
+            focus.SetBorderWidthAll(4);
+            button.AddThemeStyleboxOverride("focus", focus);
+        }
+        button.Pressed += pressed;
+        return button;
+    }
+
+    /// <summary>A sheet without an edge of its own: a tab in the strip at the top.</summary>
+    public static void Flat(Button button)
+    {
+        var clear = new StyleBoxFlat { BgColor = Colors.Transparent };
+        clear.SetContentMarginAll(8);
+        button.AddThemeStyleboxOverride("normal", clear);
+    }
+
+    /// <summary>A section heading: a sign and a word in board green with a rule after it.</summary>
+    public static HBoxContainer Heading(string icon, string text)
+    {
+        var row = Row(8);
+        row.AddChild(Icons.Picture(icon, 22, Green));
+        row.AddChild(Label(text, ButtonSize, true, Green));
+        var rule = new ColorRect { Color = Ink, CustomMinimumSize = new Vector2(0, 3), MouseFilter = Control.MouseFilterEnum.Ignore };
+        rule.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        rule.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        row.AddChild(rule);
+        return row;
     }
 
     public static PanelContainer Card(Control child)

@@ -30,6 +30,7 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     /// <summary>Walks into the own flat.</summary>
     public Action? Inside { get; init; }
 
+    public override string Icon => "house-simple";
     public override string Title => IsFlat && Rented is { } rented ? T($"ui.home.{rented(Me)}") : T(Current?.Name ?? Flat.Name);
     private bool IsFlat => Current is null or { Area: null };
     public override IReadOnlyList<string> Tabs => [T("street.home.tab")];

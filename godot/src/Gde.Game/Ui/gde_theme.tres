@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=50 format=3]
+[gd_resource type="Theme" load_steps=51 format=3]
 
 [ext_resource type="FontFile" path="res://fonts/AtkinsonHyperlegible-Regular.ttf" id="body"]
 [ext_resource type="FontFile" path="res://fonts/AtkinsonHyperlegible-Bold.ttf" id="bold"]
@@ -62,6 +62,22 @@ corner_radius_bottom_left = 6
 shadow_color = Color(0.1137, 0.1059, 0.0902, 1.0)
 shadow_size = 1
 shadow_offset = Vector2(4, 4)
+
+[sub_resource type="StyleBoxFlat" id="green0"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0549, 0.4196, 0.2353, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1137, 0.1059, 0.0902, 1.0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="yellow0"]
 content_margin_left = 10.0
@@ -515,16 +531,16 @@ Button/colors/font_color = Color(0.1137, 0.1059, 0.0902, 1.0)
 Button/colors/font_disabled_color = Color(0.1137, 0.1059, 0.0902, 0.45)
 Button/colors/font_focus_color = Color(0.1137, 0.1059, 0.0902, 1.0)
 Button/colors/font_hover_color = Color(0.1137, 0.1059, 0.0902, 1.0)
-Button/colors/font_hover_pressed_color = Color(0.1137, 0.1059, 0.0902, 1.0)
-Button/colors/font_pressed_color = Color(0.1137, 0.1059, 0.0902, 1.0)
+Button/colors/font_hover_pressed_color = Color(0.9529, 0.9176, 0.8275, 1.0)
+Button/colors/font_pressed_color = Color(0.9529, 0.9176, 0.8275, 1.0)
 Button/font_sizes/font_size = 26
 Button/fonts/font = ExtResource("condensed")
 Button/styles/disabled = SubResource("paper")
 Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("yellow4")
-Button/styles/hover_pressed = SubResource("yellow0")
+Button/styles/hover_pressed = SubResource("green0")
 Button/styles/normal = SubResource("paper3")
-Button/styles/pressed = SubResource("yellow0")
+Button/styles/pressed = SubResource("green0")
 CheckBox/colors/font_color = Color(0.1137, 0.1059, 0.0902, 1.0)
 CheckBox/colors/font_disabled_color = Color(0.1137, 0.1059, 0.0902, 0.45)
 CheckBox/colors/font_focus_color = Color(0.1137, 0.1059, 0.0902, 1.0)

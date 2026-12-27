@@ -93,7 +93,11 @@ public partial class ShopScreen : Control
         names.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _title = Label("", UiTheme.HeadingSize, condensed: true, color: UiTheme.Green);
         _tagline = Label("", Small, wrap: true);
-        names.AddChild(_title);
+        var sign = new HBoxContainer();
+        sign.AddThemeConstantOverride("separation", 12);
+        sign.AddChild(Icons.Picture("storefront", 36, UiTheme.Green));
+        sign.AddChild(_title);
+        names.AddChild(sign);
         names.AddChild(_tagline);
         _money = Label("", UiTheme.HeadingSize, condensed: true);
         head.AddChild(_money);
@@ -273,8 +277,8 @@ public partial class ShopScreen : Control
         var first = entry.Actions.Count > 0 ? entry.Actions[0] : null;
         if (first is null || (first.Price <= 0 && first.Income <= 0)) return;
         var lines = new List<Line> { Line.Of("shops.receipt.money", Money.Euro(money)) };
-        if (first.Price > money) lines.Add(Line.Of("shops.receipt.short", Money.Euro(first.Price - money)));
-        else lines.Add(Line.Of("shops.receipt.after", Money.Euro(money - first.Price + first.Income)));
+        // what is short is already said under the button
+        if (first.Price <= money) lines.Add(Line.Of("shops.receipt.after", Money.Euro(money - first.Price + first.Income)));
         foreach (var line in lines) _detail.AddChild(Label(Text(line), Small));
     }
 

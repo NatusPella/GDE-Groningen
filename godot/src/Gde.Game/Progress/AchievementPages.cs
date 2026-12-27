@@ -9,6 +9,7 @@ public sealed class AchievementPages(ProgressSystem progress, ProgressCatalog ca
 {
     private string? _category;
 
+    public override string Icon => "check";
     public override string Title => T("progressui.title");
 
     public override IReadOnlyList<string> Tabs => [];

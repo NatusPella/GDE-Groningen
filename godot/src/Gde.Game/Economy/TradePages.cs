@@ -9,6 +9,7 @@ public sealed class TradePages(EconomyModule economy, Gde.Core.Simulation simula
 {
     private const int Batch = 10;
 
+    public override string Icon => "handshake";
     public override string Title => T("eco.trade.title");
     public override IReadOnlyList<string> Tabs => [T("eco.trade.tab.offers"), T("eco.trade.tab.offer")];
 

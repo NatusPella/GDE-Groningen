@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Game.Business;
+using Gde.Game.Livelihood;
 using Gde.Game.Menu;
 using Gde.Game.Ui;
 using Godot;
@@ -11,14 +12,63 @@ public partial class Main
 {
     private void MenuPages(UiSystems ui)
     {
-        void Marked() => _hud!.Say("menu.marked");
         var economy = _session.Economy;
-        Sheets(ui, "alles", new Progress.TodoPages(_session, Translate, Marked));
-        Sheets(ui, "werk", new WorkPages(economy.Catalog, economy.Career, _session.SideJobs, Translate, Marked));
-        Sheets(ui, "vervoer", new TransportPages(economy.Catalog, economy.Garage, economy.Wallet, _session.CraftData, _session.Simulation.Find, Translate, Marked));
         Sheets(ui, "bij_je", new BagPages(economy.Catalog, economy.Shop, economy.Garage, economy.Wallet, _session.Wardrobe, Translate));
         Sheets(ui, "cheats", new CheatPages(_session.Cheating, economy.Catalog, economy.Garage, Translate));
+        PicturePages(ui);
+        SpelenPages(ui);
     }
+
+    /// <summary>The map and the screens of the other systems show at once, without a button to open them.</summary>
+    private void PicturePages(UiSystems ui)
+    {
+        ui.Pages["kaart"] = () =>
+        {
+            var map = _nav!.EmbeddedMap();
+            map.AddToGroup(PauseMenu.Primary);
+            return map;
+        };
+        // the achievements are a screen of their own, under the menu
+        var album = new Progress.CollectionPages(_session, Translate, () => _hud!.Say("menu.marked"), () =>
+        {
+            _hud!.SetMenu(false);
+            Open(_achievementPages);
+        });
+        var sale = new ForSalePages(_session, () => (Focus.X, Focus.Y), Translate);
+        Inside(ui, "album", () => album);
+        Inside(ui, "club", () => _careerPages);
+        Inside(ui, "tekoop", () => sale);
+        Inside(ui, "boerderij", () => _farmPages);
+        Inside(ui, "overzicht", () => _businessPages, 0, 4);
+        Inside(ui, "horeca", () => _businessPages, 3, 2);
+        Inside(ui, "winkels", () => _businessPages, 1);
+        Inside(ui, "woningen", () => _businessPages, 1);
+        // these have a figure or a shop counter of their own: one large tile opens them
+        Launch(ui, "kleding", "t-shirt", "wardrobeui.closet.title", () => Open(_closetPages));
+        Launch(ui, "garage", "garage", "shops.garage.title", () => OpenCounter(null));
+    }
+
+    private void Inside(UiSystems ui, string part, Func<Pages> of, params int[] tabs) => ui.Pages[part] = () =>
+    {
+        var pages = of();
+        pages.Me = Me;
+        WhereYouStand();
+        var page = new SheetPage(pages, tabs.Length > 0 ? tabs : null);
+        page.Command += Send;
+        return page;
+    };
+
+    private void Launch(UiSystems ui, string part, string icon, string label, Action open) => ui.Pages[part] = () =>
+    {
+        var page = UiTheme.Column();
+        var tile = UiTheme.Sign(icon, Translate(new TextKey(label)), () => { _hud!.SetMenu(false); open(); }, iconSize: 96, textSize: UiTheme.HeadingSize);
+        tile.CustomMinimumSize = new Vector2(360, 240);
+        tile.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        tile.AddThemeStyleboxOverride("normal", UiTheme.Sheet(UiTheme.Yellow, 4));
+        tile.AddToGroup(PauseMenu.Primary);
+        page.AddChild(tile);
+        return page;
+    };
 
     private void Sheets(UiSystems ui, string part, Pages pages) => ui.Pages[part] = () =>
     {

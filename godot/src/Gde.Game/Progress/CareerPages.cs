@@ -7,6 +7,7 @@ namespace Gde.Game.Progress;
 /// <summary>The football career: start, next fixture and training, the table, and the squad of an own club.</summary>
 public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, string> texts) : Pages(texts)
 {
+    public override string Icon => "soccer-ball";
     public override string Title => T("football.ui.title");
 
     public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad")];

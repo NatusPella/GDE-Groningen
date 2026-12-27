@@ -23,7 +23,7 @@ public sealed partial class SheetScreen : Control
     private double _wait;
     private readonly Pages _pages;
     private readonly Texts _texts;
-    private Label _title = null!;
+    private HBoxContainer _title = null!;
     private HFlowContainer _tabs = null!;
     private VBoxContainer _rows = null!;
     private SheetList? _list;
@@ -49,10 +49,9 @@ public sealed partial class SheetScreen : Control
         panel.AddChild(rows);
 
         var head = new HBoxContainer();
-        _title = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _title.AddThemeFontOverride("font", UiTheme.Condensed);
-        _title.AddThemeFontSizeOverride("font_size", UiTheme.HeadingSize);
-        var close = new Button { Text = _texts[new TextKey("businessui.close")] };
+        _title = UiTheme.Title(_pages.Icon, _pages.Title);
+        _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var close = new Button { Text = _texts[new TextKey("businessui.close")], Icon = Icons.Get("x", 24) };
         close.Pressed += Close;
         head.AddChild(_title);
         head.AddChild(close);
@@ -66,7 +65,7 @@ public sealed partial class SheetScreen : Control
     {
         _pages.Opened();
         Visible = true;
-        _title.Text = _pages.Title;
+        _title.GetChild<Label>(1).Text = _pages.Title;
         Clear(_tabs);
         var group = new ButtonGroup();
         var tabs = _pages.Tabs;

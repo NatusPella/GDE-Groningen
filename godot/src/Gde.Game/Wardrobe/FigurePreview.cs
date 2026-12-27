@@ -13,7 +13,9 @@ public interface IFigurePages
 /// <summary>The figure as it is dressed now (or tried on), turning slowly beside the closet, the shop or the barber.</summary>
 public sealed partial class FigurePreview : SubViewportContainer
 {
-    private const int Wide = 340, High = 640;
+    private const int Wide = 340, Narrow = 220, High = 640;
+    // what a sheet needs beside the figure
+    private const float SheetRoom = 1000;
 
     private readonly IFigurePages _pages;
     private CharacterRenderer _people = null!;
@@ -28,13 +30,22 @@ public sealed partial class FigurePreview : SubViewportContainer
     public static void Attach(Control sheet, object pages)
     {
         if (pages is not IFigurePages figure) return;
-        // the sheet stays centred in what is left
-        sheet.OffsetRight = -Wide;
         var preview = new FigurePreview(figure);
         sheet.AddChild(preview);
         preview.SetAnchorsPreset(LayoutPreset.CenterRight);
-        (preview.OffsetLeft, preview.OffsetRight, preview.OffsetTop, preview.OffsetBottom) = (0, Wide, -High / 2f, High / 2f);
+        preview.Fit(sheet);
+        sheet.GetViewport()?.Connect(Viewport.SignalName.SizeChanged, Callable.From(() => preview.Fit(sheet)));
         sheet.VisibilityChanged += () => preview.Visible = sheet.Visible;
+    }
+
+    // the sheet stays centred in what is left; on a narrow window the figure gives way
+    private void Fit(Control sheet)
+    {
+        if (!IsInstanceValid(this) || !sheet.IsInsideTree()) return;
+        var width = Mathf.Clamp(sheet.GetViewportRect().Size.X - SheetRoom, Narrow, Wide);
+        sheet.OffsetRight = -width;
+        var high = Mathf.Min(High, sheet.GetViewportRect().Size.Y);
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (0, width, -high / 2, high / 2);
     }
 
     public override void _Ready()

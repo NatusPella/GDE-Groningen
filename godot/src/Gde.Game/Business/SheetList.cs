@@ -34,7 +34,12 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
         (HorizontalScrollMode, FollowFocus) = (ScrollMode.Disabled, true);
         _list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation", 10);
-        AddChild(_list);
+        // room for the hard shadows of the buttons inside the scroll
+        var inset = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        inset.AddThemeConstantOverride("margin_right", 10);
+        inset.AddThemeConstantOverride("margin_bottom", 6);
+        inset.AddChild(_list);
+        AddChild(inset);
         Refresh();
     }
 
@@ -49,7 +54,7 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
         _wait = RefreshSeconds;
         if (_list is null) return;
         var sheet = pages.Build(_tab);
-        var signature = string.Join('\n', sheet.Rows.Select(r => $"{r.Heading}|{r.Text}|{string.Join('|', r.Choices.Select(c => $"{c.Label}{c.Enabled}{c.Command}"))}"));
+        var signature = string.Join('\n', sheet.Rows.Select(r => $"{r.Heading}|{r.Meter:0.00}|{r.Text}|{string.Join('|', r.Choices.Select(c => $"{c.Label}{c.Enabled}{c.Command}"))}"));
         if (signature == _drawn) return;
         _drawn = signature;
 
@@ -68,15 +73,26 @@ public sealed partial class SheetList(Pages pages) : ScrollContainer
                 label.AddThemeFontOverride("font", UiTheme.Condensed);
                 label.AddThemeFontSizeOverride("font_size", 28);
             }
+            // the ring stands before its line
+            Control text = label;
+            if (row.Meter is { } share)
+            {
+                var line = UiTheme.Row(12);
+                line.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                line.AddChild(new Ring(share));
+                label.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+                line.AddChild(label);
+                text = line;
+            }
             if (row.Choices.Count == 0)
             {
-                _list.AddChild(label);
+                _list.AddChild(text);
                 continue;
             }
             // one short choice stands beside its line, more of them flow under it
             var beside = row.Choices.Count == 1 && row.Text.Length > 0;
             BoxContainer box = beside ? new HBoxContainer() : new VBoxContainer();
-            if (row.Text.Length > 0) box.AddChild(label);
+            if (row.Text.Length > 0) box.AddChild(text);
             var flow = new HFlowContainer();
             flow.AddThemeConstantOverride("h_separation", 8);
             flow.AddThemeConstantOverride("v_separation", 8);

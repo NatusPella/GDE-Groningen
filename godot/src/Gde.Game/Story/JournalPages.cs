@@ -13,6 +13,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
 {
     private string? _person;
 
+    public override string Icon => "book-open";
     public override string Title => T("story.ui.journal");
 
     public override IReadOnlyList<string> Tabs =>

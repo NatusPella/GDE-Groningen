@@ -7,7 +7,7 @@
   "street.home.marker": "Thuis",
   "street.home.flat.address": "Pleiadenlaan, Paddepoel",
   "street.home.tab": "Thuis",
-  "street.home.forsale": "Deze woning is te koop voor € {0:N0}.",
+  "street.home.forsale": "Deze woning is te koop voor €{0:N0}.",
   "street.home.buy": "Kopen",
   "street.home.bed": "Slapen",
   "street.home.sleep": "Wanneer wil je weer wakker worden?",
