@@ -156,11 +156,15 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     private static bool Free(Vehicle v, int seat, SimContext context) =>
         v.Occupants[seat] is not { } p || context.Find(p) is not { Connected: true };
 
+    /// <summary>Whether this vehicle is not for this player, for example the mission vehicle of another story group.</summary>
+    public Func<PlayerId, Vehicle, bool>? Reserved { get; set; }
+
     private void Enter(EnterVehicle command, SimContext context)
     {
         if (context.Find(command.Player) is not { } player || VehicleOf(player.Id) is not null) return;
         if (Find(command.Vehicle) is not { } v || v.Spec.Seats == 0) return;
         if (v.Wrecked || v.Disabled || v.Sink != SinkPhase.None) { Refuse(player.Id, "broken", context); return; }
+        if (Reserved?.Invoke(player.Id, v) == true) { Refuse(player.Id, "reserved", context); return; }
         if (Gap(v, player.Position) > Reach || Math.Abs(v.Z - player.Position.Height) > 3) { Refuse(player.Id, "too_far", context); return; }
         if (Math.Abs(v.Speed) > EnterSpeed) { Refuse(player.Id, "moving", context); return; }
         var seat = command.Seat;

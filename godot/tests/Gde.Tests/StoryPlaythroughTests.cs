@@ -85,7 +85,7 @@ public static class StoryPlaythroughTests
             _session = new GameSession(worldDirectory, data, Path.Combine(Path.GetTempPath(), "gde-story-" + Path.GetRandomFileName()));
             (Sim, Clock, Economy, Vehicles, Police) = (_session.Simulation, _session.Clock, _session.Economy, _session.Vehicles, _session.Police);
             (Jobs, Activities, Trains) = (_session.SideJobs, _session.Activities, _session.Trains!);
-            Story = new StoryModule(_session.Story, _session.StoryWorld, _session.StoryContent);
+            Story = new StoryModule(_session.Story, _session.StoryWorld, _session.StoryContent) { Groups = _session.Groups };
             World = StoryWorldData.Load(data);
             _driver = new StoryDriver(_session.World.Terrain!);
             // walls, water and ground are what is tried here; dodging traffic is not something the bot can do

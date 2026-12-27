@@ -191,7 +191,7 @@ public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     protected override string State()
     {
         Lan.CopyPlayers(_players);
-        return base.State() + $"|{_changed}|{Lan.Inbox.Phrases}|{Lan.Session.Colours.Of(Lan.Me)}" + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}"));
+        return base.State() + Lan.Session.Groups.Save().ToJsonString() + $"|{_changed}|{Lan.Inbox.Phrases}|{Lan.Session.Colours.Of(Lan.Me)}" + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}"));
     }
 
     protected override void Build()
@@ -212,10 +212,21 @@ public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             var label = UiTheme.Label(name, UiTheme.ButtonSize, true);
             label.CustomMinimumSize = new Vector2(260, 0);
             row.AddChild(label);
+            // who plays what: the step of their own story, and whether that is with me
+            var story = new List<string>(2);
+            if (Lan.Session.Story.CurrentStep(p.Id) is { } step) story.Add(T(step.Title));
+            var mate = Lan.Session.Groups.Together(Lan.Me, p.Id);
+            if (p.Id != Lan.Me && mate) story.Add(T("multiplayer.groups.with_you"));
+            row.AddChild(UiTheme.Label(string.Join(" · ", story)));
             AddChild(row);
-            if (p.Id == Lan.Me) continue;
+            if (p.Id == Lan.Me)
+            {
+                if (!Lan.Session.Groups.Alone(Lan.Me)) Button("multiplayer.groups.own", () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me)));
+                continue;
+            }
             var (id, known2) = (p.Id, Lan.NameOf(p.Id));
             var actions = UiTheme.Row(8);
+            if (!mate) actions.AddChild(UiTheme.Button(T("multiplayer.groups.ask"), () => Lan.Submit(new Gde.Story.InviteToGroup(Lan.Me, id))));
             // removing somebody is a vote of the others, never a right of who runs the game (ADR 0069)
             actions.AddChild(UiTheme.Button(T("multiplayer.page.remove"), () => Lan.Submit(new ProposeKickCommand(Lan.Me, id))));
             var muted = Lan.Inbox.IsMuted(id, known2);

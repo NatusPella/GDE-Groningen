@@ -106,5 +106,11 @@
   "multiplayer.page.pings": "Roepen: 7 is Kom hier, 8 is Help!, 9 is Kijk daar.",
   "multiplayer.phrases.on": "Zinnen en emotes aanzetten",
   "multiplayer.phrases.off": "Zinnen en emotes uitzetten",
-  "multiplayer.open_session": "Open spel"
+  "multiplayer.open_session": "Open spel",
+  "multiplayer.groups.ask": "Samen spelen met deze speler",
+  "multiplayer.groups.own": "Mijn eigen verhaal",
+  "multiplayer.groups.with_you": "in jouw groep",
+  "multiplayer.groups.invite": "{0} wil samen met jou het verhaal spelen. Meedoen?",
+  "multiplayer.groups.yes": "{0} speelt nu met je mee.",
+  "multiplayer.groups.no": "{0} speelt liever het eigen verhaal."
 }

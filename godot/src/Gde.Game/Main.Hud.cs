@@ -62,7 +62,7 @@ public partial class Main
         _hud.PromptAt(PromptSpot(startable ? goalAt : null));
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
-        _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
+        _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Groups.DisplayHour(Me, _session.Clock.Hour)));
         var goal = step is null ? "" : T(step.Title);
         if (stage?.Label is { } label) goal += "\n" + T(label);
         var progress = (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run ? Progress(run) : "";

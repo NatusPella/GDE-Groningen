@@ -135,7 +135,7 @@ public static class SavingSafetyTests
             "progress.playlists",
             "environment.clock", "environment.weather", "game.identity", "imported", "interiors", "muggings", "multiplayer.colour",
             "net.votes", "parking", "pedestrians", "pedestrians.runover", "places", "player.hazards", "police", "services.agenda",
-            "services.emergency", "services.incidents", "services.streetscenes", "sidejobs.machinist", "sidejobs.host", "story.heist", "story.world",
+            "services.emergency", "services.incidents", "services.streetscenes", "sidejobs.machinist", "sidejobs.host", "story.groups", "story.heist", "story.world",
             "traffic", "traffic.cyclists", "traffic.rage", "trafficlaw", "transit.bridges", "transit.buses", "transit.journeys",
             "transit.locks", "transit.trains", "vehicles", "vehicles.street",
             // the own choices and messages, and what stands or runs in the host's world
