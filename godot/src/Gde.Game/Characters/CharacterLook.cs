@@ -29,13 +29,28 @@ public readonly record struct CharacterLook(
 
     public static CharacterLook From(CharacterRig[] rigs, PersonStyle style)
     {
+        // the parts and clothing colours are unused: a dressed character is one mesh of the figure pack
         var rig = rigs[style.Female ? 1 : 0];
-        int Index(PartSlot slot, string id) => Math.Max(0, Array.FindIndex(rig.Slots[(int)slot], p => p.Id == id));
-        Color? Paint(int color) => color < 0 ? null : Hex((uint)color)[0];
-        return new CharacterLook(style.Female ? 1 : 0,
-            Index(PartSlot.Head, style.Head), Index(PartSlot.Body, style.Body), Index(PartSlot.Legs, style.Legs), Index(PartSlot.Feet, style.Feet),
-            StreetSkins + style.Skin, StreetHairs + style.Hair, Paint(style.Shirt), Paint(style.Trousers),
-            rig.Scale * style.Height, style.Width, Paint(style.Shoes), style.Cover);
+        return new CharacterLook(style.Female ? 1 : 0, 0, 0, 0, 0, StreetSkins + style.Skin, StreetHairs + style.Hair, null, null,
+            rig.Scale * style.Height, style.Width, null, style.Cover);
+    }
+
+    /// <summary>The look of a person of the story or the police: their height, and the palette colours nearest to theirs.</summary>
+    public static CharacterLook From(CharacterRig[] rigs, CastFigure who, Gde.Wardrobe.WardrobeCatalog? catalog)
+    {
+        var index = who.Female ? 1 : 0;
+        return new CharacterLook(index, 0, 0, 0, 0, Nearest(SkinPalette(catalog), who.Skin), Nearest(HairPalette(catalog), who.Hair), null, null,
+            rigs[index].Scale * who.Height, 1);
+    }
+
+    private static int Nearest(Color[] palette, int color)
+    {
+        var wanted = Hex((uint)color)[0];
+        float Off(Color c) => (c.R - wanted.R) * (c.R - wanted.R) + (c.G - wanted.G) * (c.G - wanted.G) + (c.B - wanted.B) * (c.B - wanted.B);
+        var best = 0;
+        for (var i = 1; i < palette.Length; i++)
+            if (Off(palette[i]) < Off(palette[best])) best = i;
+        return best;
     }
 
     private static readonly Color[] Shirts = Hex(0x2b2f36, 0x3a3f47, 0x54463c, 0x1f3a52, 0x4a3a54, 0x5c1f1f, 0x1f4a2e, 0xc94b3a, 0xc9a227, 0x3f5c8a, 0x6b6b6b, 0xe8e6e0);

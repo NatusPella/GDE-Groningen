@@ -1,0 +1,330 @@
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
+
+namespace Gde.Game.Characters;
+
+/// <summary>Triangles of a skinned figure: per vertex 3 position floats (bind space), 4 bones, 4 weights and 4 colour floats (CUSTOM2 of character.gdshader).</summary>
+public sealed record FigureMesh(float[] Positions, float[] Bones, float[] Weights, float[] Colors, int[] Indices);
+
+/// <summary>A run of triangles of one source: "head", "body", "hair" or the id of a garment.</summary>
+public readonly record struct FigureChunk(string Source, int FirstVertex, int Vertices, int FirstIndex, int Indices);
+
+public sealed record Figure(FigureMesh Mesh, FigureChunk[] Chunks);
+
+/// <summary>Where a held thing goes: the bone that carries it and the move from the space of the thing to bind space.</summary>
+public readonly record struct Grip(int Bone, Func<float, float, float, (float X, float Y, float Z)> Place);
+
+/// <summary>The fixed clothes of one person of the story or the police.</summary>
+public sealed record CastFigure(bool Female, string Head, string HairStyle, int Skin, int Hair, bool Capped, string? Cap, float Height, string? Speaker);
+
+/// <summary>
+/// All clothes of the JavaScript game as baked by tools/wardrobe-bake (data-src/wardrobe/figures.bin.gz), and the
+/// assembly of one figure out of them: head, body under the clothes, every worn piece and the hair. No engine calls.
+/// </summary>
+public sealed class FigurePack
+{
+    public const int Levels = 3;
+    private const int Colour = 0, Skin = 1, Hair = 2, UnderTop = 3, UnderLow = 4;
+    // the cap the hair of a head is pushed into (modularpeople.js capFrame, CAP_INNER and capRimDy)
+    private const float CapWide = 0.128f, CapHigh = 0.13f, BeanieHigh = 0.15f, CapDeep = 0.122f, CapInner = 0.88f, RimMid = -0.005f, RimTilt = 0.025f;
+
+    private readonly record struct Range(int Offset, int Vertices, int Indices);
+    private sealed record Group(int Flag, int[] Values);
+    private sealed class Item
+    {
+        public required string Slot;
+        public required string[] Colors;
+        public string? Hold, Cap;
+        public required Group[] Groups;
+        // rig, key ("variant" or "variant@head"), colour, level
+        public required Dictionary<string, int[][]>[] Meshes;
+    }
+
+    private readonly byte[] _blob;
+    private readonly float _scale;
+    private readonly Range[] _meshes;
+    private readonly Dictionary<string, Item> _items = new(StringComparer.Ordinal);
+    private readonly Group[] _bodyGroups, _hairGroups, _figureGroups;
+    private readonly int[][] _body = new int[2][];
+    private readonly Dictionary<string, byte[]?[]>[] _covers = new Dictionary<string, byte[]?[]>[2];
+    private readonly Dictionary<string, (string Head, int[] Meshes)>[] _hair = new Dictionary<string, (string, int[])>[2];
+    private readonly Dictionary<string, (float X, float Y, float Z)>[] _frames = new Dictionary<string, (float, float, float)>[2];
+    private readonly Dictionary<string, (CastFigure Figure, int[] Meshes)> _figures = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _speakers = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _thickTops, _wideBottoms, _bareTop, _bareLow;
+
+    private static readonly string[] Rigs = ["man", "vrouw"];
+
+    public IEnumerable<string> Items => _items.Keys;
+    public IEnumerable<string> Figures => _figures.Keys;
+    public string SlotOf(string item) => _items[item].Slot;
+    public IReadOnlyList<string> ColorsOf(string item) => _items[item].Colors;
+    public bool Held(string item) => _items[item].Hold is not null;
+    /// <summary>"hand", "stick" or "ground" for what is carried, else null.</summary>
+    public string? HoldOf(string item) => _items[item].Hold;
+    public CastFigure Cast(string figure) => _figures[figure].Figure;
+    /// <summary>The figure of a speaker of the story ("sander-poelman"), or null.</summary>
+    public string? FigureOf(string speaker) => _speakers.GetValueOrDefault(speaker);
+
+    public static FigurePack Load(string file)
+    {
+        using var unzipped = new MemoryStream();
+        using (var zip = new GZipStream(File.OpenRead(file), CompressionMode.Decompress)) zip.CopyTo(unzipped);
+        var bytes = unzipped.ToArray();
+        if (bytes.Length < 8 || Encoding.ASCII.GetString(bytes, 0, 4) != "GDEW") throw new InvalidDataException($"{file}: not a figure pack");
+        var length = BitConverter.ToInt32(bytes, 4);
+        using var header = JsonDocument.Parse(bytes.AsMemory(8, length));
+        return new FigurePack(header.RootElement, bytes[(8 + length)..]);
+    }
+
+    private FigurePack(JsonElement header, byte[] blob)
+    {
+        _blob = blob;
+        _scale = header.GetProperty("scale").GetSingle();
+        _meshes = [.. header.GetProperty("meshes").EnumerateArray().Select(m => new Range(m[0].GetInt32(), m[1].GetInt32(), m[2].GetInt32()))];
+        _thickTops = Names(header, "thickTops");
+        _wideBottoms = Names(header, "wideBottoms");
+        _bareTop = Names(header, "bareTop");
+        _bareLow = Names(header, "bareLow");
+
+        foreach (var p in header.GetProperty("items").EnumerateObject())
+        {
+            var v = p.Value;
+            _items[p.Name] = new Item
+            {
+                Slot = v.GetProperty("slot").GetString()!,
+                Colors = [.. v.GetProperty("colors").EnumerateArray().Select(c => c.GetString()!)],
+                Hold = v.TryGetProperty("hold", out var hold) ? hold.GetString() : null,
+                Cap = v.TryGetProperty("cap", out var cap) ? cap.GetString() : null,
+                Groups = v.TryGetProperty("groups", out var groups) ? Groups(groups) : [],
+                Meshes = [.. Rigs.Select(rig => v.GetProperty("meshes").TryGetProperty(rig, out var keys)
+                    ? keys.EnumerateObject().ToDictionary(k => k.Name, k => k.Value.EnumerateArray().Select(Ints).ToArray(), StringComparer.Ordinal)
+                    : new Dictionary<string, int[][]>())],
+            };
+        }
+
+        var body = header.GetProperty("body");
+        _bodyGroups = Groups(body.GetProperty("groups"));
+        var hair = header.GetProperty("hair");
+        _hairGroups = Groups(hair.GetProperty("groups"));
+        for (var r = 0; r < 2; r++)
+        {
+            var rig = body.GetProperty("rigs").GetProperty(Rigs[r]);
+            _body[r] = Ints(rig.GetProperty("meshes"));
+            _covers[r] = rig.GetProperty("covers").EnumerateObject().ToDictionary(c => c.Name,
+                c => c.Value.EnumerateArray().Select(b => b.ValueKind == JsonValueKind.String ? b.GetBytesFromBase64() : null).ToArray(), StringComparer.Ordinal);
+            _hair[r] = hair.GetProperty("rigs").GetProperty(Rigs[r]).EnumerateObject()
+                .ToDictionary(s => s.Name, s => (s.Value.GetProperty("head").GetString()!, Ints(s.Value.GetProperty("meshes"))), StringComparer.Ordinal);
+            _frames[r] = header.GetProperty("frames").GetProperty(Rigs[r]).EnumerateObject()
+                .ToDictionary(f => f.Name, f => (f.Value[0].GetSingle(), f.Value[1].GetSingle(), f.Value[2].GetSingle()), StringComparer.Ordinal);
+        }
+
+        var figures = header.GetProperty("figures");
+        _figureGroups = Groups(figures.GetProperty("groups"));
+        foreach (var p in figures.GetProperty("list").EnumerateObject())
+        {
+            var v = p.Value;
+            string? Text(string name) => v.TryGetProperty(name, out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
+            var figure = new CastFigure(v.GetProperty("female").GetBoolean(), v.GetProperty("head").GetString()!, v.GetProperty("hairStyle").GetString()!,
+                v.GetProperty("skin").GetInt32(), v.GetProperty("hair").GetInt32(), v.GetProperty("capped").GetBoolean(), Text("cap"),
+                v.GetProperty("height").GetSingle(), Text("speaker"));
+            _figures[p.Name] = (figure, Ints(v.GetProperty("meshes")));
+            if (figure.Speaker is { } speaker) _speakers.TryAdd(speaker, p.Name);
+        }
+    }
+
+    /// <summary>The head of the person pack that goes with a hair style.</summary>
+    public string HeadOf(bool female, string hairStyle) => Style(female ? 1 : 0, hairStyle).Head;
+
+    private (string Head, int[] Meshes) Style(int rig, string style) => _hair[rig].TryGetValue(style, out var found) ? found : _hair[rig]["short"];
+
+    /// <summary>
+    /// A wardrobe outfit. <paramref name="pieces"/> are "item.colour"; <paramref name="head"/> is the head of
+    /// <see cref="HeadOf"/> at this level of detail. Without a <paramref name="grip"/> held things are left out.
+    /// </summary>
+    public Figure Dressed(bool female, string hairStyle, IReadOnlyList<string> pieces, FigureMesh head, int level, Grip? Hand = null, Grip? Ground = null)
+    {
+        var rig = female ? 1 : 0;
+        var worn = new List<(string Id, Item Item, int Color)>();
+        foreach (var piece in pieces)
+        {
+            var dot = piece.IndexOf('.');
+            if (dot < 1 || !_items.TryGetValue(piece[..dot], out var item)) continue;
+            worn.Add((piece[..dot], item, Math.Max(0, Array.IndexOf(item.Colors, piece[(dot + 1)..]))));
+        }
+        var (headId, hair) = Style(rig, hairStyle);
+        var cap = worn.FirstOrDefault(w => w.Item.Cap is not null).Item?.Cap;
+        var into = new Builder();
+        into.Head(head, _frames[rig].GetValueOrDefault(headId), cap, hairStyle == "bald" || (female && hairStyle == "buzz"));
+        Body(into, rig, level, worn.Select(w => w.Id).ToList());
+
+        var thick = worn.Any(w => _thickTops.Contains(w.Id));
+        var wide = worn.Any(w => _wideBottoms.Contains(w.Id));
+        foreach (var (id, item, color) in worn)
+        {
+            var meshes = item.Meshes[rig];
+            var at = item.Slot is "hat" or "glasses" or "face" ? "@" + headId : "";
+            // a coat is cut wider over a thick top or wide trousers
+            var variant = (thick ? "t" : "") + (wide ? "w" : "");
+            if (!meshes.TryGetValue(variant + at, out var colors) && !meshes.TryGetValue((thick ? "t" : "") + at, out colors) && !meshes.TryGetValue(at, out colors)) continue;
+            var mesh = colors[color][level];
+            if (mesh < 0) continue;
+            if (item.Hold is null) into.Add(id, Read(mesh), item.Groups, color, false, false);
+            else if ((item.Hold == "ground" ? Ground : Hand) is { } grip) into.Add(id, Read(mesh), item.Groups, color, false, false, grip);
+        }
+
+        var shell = hair[cap is null ? 0 : 1];
+        if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
+        return into.Build();
+    }
+
+    /// <summary>A person of the story or the police in their own clothes; <paramref name="head"/> is <see cref="CastFigure.Head"/>.</summary>
+    public Figure CastDressed(string figure, FigureMesh head, int level)
+    {
+        var (who, meshes) = _figures[figure];
+        var rig = who.Female ? 1 : 0;
+        var into = new Builder();
+        into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"));
+        if (meshes[level] >= 0) into.Add("body", Read(meshes[level]), _figureGroups, 0, false, false);
+        var shell = Style(rig, who.HairStyle).Meshes[who.Capped ? 1 : 0];
+        if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
+        return into.Build();
+    }
+
+    // the skin and underwear, without what the clothes cover
+    private void Body(Builder into, int rig, int level, List<string> worn)
+    {
+        var mesh = _body[rig][level];
+        if (mesh < 0) return;
+        var raw = Read(mesh);
+        byte[]? hidden = null;
+        foreach (var id in worn)
+        {
+            if (!_covers[rig].TryGetValue(id, out var levels) || levels[level] is not { } bits) continue;
+            hidden ??= new byte[bits.Length];
+            for (var i = 0; i < bits.Length; i++) hidden[i] |= bits[i];
+        }
+        if (hidden is not null)
+        {
+            var kept = new List<int>(raw.Indices.Length);
+            for (var t = 0; t * 3 < raw.Indices.Length; t++)
+                if (t >> 3 >= hidden.Length || (hidden[t >> 3] & (1 << (t & 7))) == 0)
+                    kept.AddRange(raw.Indices.AsSpan(t * 3, 3));
+            raw = raw with { Indices = [.. kept] };
+        }
+        into.Add("body", raw, _bodyGroups, 0, worn.Any(_bareTop.Contains), worn.Any(_bareLow.Contains));
+    }
+
+    private sealed record Raw(float[] Positions, byte[] Skin, ushort[] Groups, int[] Indices);
+
+    private Raw Read(int mesh)
+    {
+        var (offset, vertices, indices) = _meshes[mesh];
+        var positions = new float[vertices * 3];
+        var skin = new byte[vertices * 3];
+        var groups = new ushort[vertices];
+        for (var v = 0; v < vertices; v++)
+        {
+            var at = offset + v * 12;
+            for (var k = 0; k < 3; k++) positions[v * 3 + k] = BitConverter.ToInt16(_blob, at + k * 2) * _scale;
+            (skin[v * 3], skin[v * 3 + 1], skin[v * 3 + 2]) = (_blob[at + 6], _blob[at + 7], _blob[at + 8]);
+            groups[v] = BitConverter.ToUInt16(_blob, at + 10);
+        }
+        var list = new int[indices];
+        var from = offset + vertices * 12;
+        var wide = vertices > 65535;
+        for (var i = 0; i < indices; i++) list[i] = wide ? BitConverter.ToInt32(_blob, from + i * 4) : BitConverter.ToUInt16(_blob, from + i * 2);
+        return new Raw(positions, skin, groups, list);
+    }
+
+    private static float Linear(float share) => MathF.Pow(share, 2.2f);
+
+    private sealed class Builder
+    {
+        private readonly List<float> _positions = [], _bones = [], _weights = [], _colors = [];
+        private readonly List<int> _indices = [];
+        private readonly List<FigureChunk> _chunks = [];
+
+        public void Head(FigureMesh head, (float X, float Y, float Z) frame, string? cap, bool shaved)
+        {
+            var first = _positions.Count / 3;
+            var positions = (float[])head.Positions.Clone();
+            for (var v = 0; v < positions.Length / 3; v++)
+            {
+                var kind = (int)head.Colors[v * 4 + 3];
+                // eyelids and mouth stay; hair is kind 2 with the full shade, eyebrows are darker
+                if (kind is 4 or 5 || frame == default) continue;
+                var hair = kind == Hair && head.Colors[v * 4] > 0.9f;
+                if (hair && shaved) (positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]) = frame;
+                else if (cap is not null && !(kind == Hair && !hair))
+                {
+                    float dx = positions[v * 3] - frame.X, dy = positions[v * 3 + 1] - frame.Y, dz = positions[v * 3 + 2] - frame.Z;
+                    var round = MathF.Sqrt(dx / CapWide * (dx / CapWide) + dz / CapDeep * (dz / CapDeep));
+                    if (dy < RimMid + RimTilt * (dx / CapWide) / (round == 0 ? 1 : round) - 0.004f) continue;
+                    var up = MathF.Max(0, dy);
+                    var high = up / (cap == "beanie" ? BeanieHigh : CapHigh);
+                    var r = MathF.Sqrt(round * round + high * high);
+                    if (r <= CapInner) continue;
+                    var k = CapInner / r;
+                    (positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]) = (frame.X + dx * k, frame.Y + up * k + (dy - up), frame.Z + dz * k);
+                }
+            }
+            _positions.AddRange(positions);
+            _bones.AddRange(head.Bones);
+            _weights.AddRange(head.Weights);
+            _colors.AddRange(head.Colors);
+            foreach (var i in head.Indices) _indices.Add(first + i);
+            _chunks.Add(new FigureChunk("head", first, positions.Length / 3, 0, head.Indices.Length));
+        }
+
+        public void Add(string source, Raw raw, Group[] groups, int color, bool bareTop, bool bareLow, Grip? grip = null)
+        {
+            int first = _positions.Count / 3, from = _indices.Count;
+            for (var v = 0; v < raw.Groups.Length; v++)
+            {
+                float x = raw.Positions[v * 3], y = raw.Positions[v * 3 + 1], z = raw.Positions[v * 3 + 2];
+                if (grip is { } held)
+                {
+                    (x, y, z) = held.Place(x, y, z);
+                    _bones.AddRange([held.Bone, 0, 0, 0]);
+                    _weights.AddRange([1, 0, 0, 0]);
+                }
+                else
+                {
+                    var second = raw.Skin[v * 3 + 2] / 255f;
+                    _bones.AddRange([raw.Skin[v * 3], raw.Skin[v * 3 + 1], 0, 0]);
+                    _weights.AddRange([1 - second, second, 0, 0]);
+                }
+                _positions.Add(x); _positions.Add(y); _positions.Add(z);
+
+                var group = groups[raw.Groups[v]];
+                var value = group.Values[Math.Min(color, group.Values.Length - 1)];
+                var flag = group.Flag;
+                if ((flag == UnderTop && bareTop) || (flag == UnderLow && bareLow)) (flag, value) = (Skin, 128);
+                if (flag is Skin or Hair)
+                {
+                    // a shade of the person's own skin or hair; the shader takes the colour
+                    var shade = Linear(value / 128f);
+                    _colors.AddRange([shade, shade, shade, flag]);
+                }
+                else _colors.AddRange([Linear((value >> 16 & 255) / 255f), Linear((value >> 8 & 255) / 255f), Linear((value & 255) / 255f), Colour]);
+            }
+            // Godot's front faces are clockwise, the source's counter-clockwise
+            for (var i = 0; i + 2 < raw.Indices.Length; i += 3)
+            {
+                _indices.Add(first + raw.Indices[i]);
+                _indices.Add(first + raw.Indices[i + 2]);
+                _indices.Add(first + raw.Indices[i + 1]);
+            }
+            _chunks.Add(new FigureChunk(source, first, raw.Groups.Length, from, _indices.Count - from));
+        }
+
+        public Figure Build() => new(new FigureMesh([.. _positions], [.. _bones], [.. _weights], [.. _colors], [.. _indices]), [.. _chunks]);
+    }
+
+    private static HashSet<string> Names(JsonElement header, string name) => [.. header.GetProperty(name).EnumerateArray().Select(n => n.GetString()!)];
+    private static int[] Ints(JsonElement array) => [.. array.EnumerateArray().Select(v => v.GetInt32())];
+    private static Group[] Groups(JsonElement array) =>
+        [.. array.EnumerateArray().Select(g => new Group(g[0].GetInt32(), [.. g.EnumerateArray().Skip(1).Select(v => v.GetInt32())]))];
+}

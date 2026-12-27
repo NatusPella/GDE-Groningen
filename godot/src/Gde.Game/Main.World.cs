@@ -85,8 +85,8 @@ public partial class Main
             if (!_session.Police.TryGetUnit(i, out var unit)) continue;
             if (unit.Kind == PoliceUnitKind.Foot)
             {
-                _people.Dress(PoliceFoot + unit.Id, UniformShirt, UniformTrousers);
                 _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, 3, unit.Id);
+                _people.Police(PoliceFoot + unit.Id);
                 continue;
             }
             var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));

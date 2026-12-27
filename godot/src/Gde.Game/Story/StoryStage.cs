@@ -63,6 +63,7 @@ public partial class StoryStage : Node3D
             var near = at.DistanceTo(focus) < 9;
             var heading = Math.Atan2(focus.Y - at.Y, focus.X - at.X);
             people.Set(People + Seed(figure.Speaker), at, heading, 0, Seed(figure.Speaker), action: near ? CharacterAction.Talk : CharacterAction.Move);
+            if (CharacterRenderer.FigureOf(figure.Speaker[(figure.Speaker.LastIndexOf('.') + 1)..]) is { } cast) people.Portray(People + Seed(figure.Speaker), cast);
         }
         foreach (var mount in _cast.Mounts)
         {

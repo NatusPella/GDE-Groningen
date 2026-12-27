@@ -21,13 +21,13 @@ public static class FigureTests
         var catalog = Data.Value;
         var worn = new Dictionary<string, string>(catalog.Data.DefaultWorn["tammo"]) { ["hair"] = "bald.zwart" };
         var start = PersonStyle.From(catalog, Hero.Tammo, worn, null);
-        Check.That(!start.Female && start.Cover == HairCover.Bald, "man with a bald head");
-        Check.Equal(catalog.Data.Palette.First(c => c.Id == "blauw").Hex, start.Shirt, "the jacket colours the body");
-        Check.That(start.Extras.Any(e => e.Kind == "hat.tammo"), "the cap is on");
+        Check.That(!start.Female && start.HairStyle == "bald", "man with a bald head");
+        Check.That(start.Pieces.Contains("jack.blauw"), "the jacket is on");
+        Check.That(start.Pieces.Contains("stadjerspet.roest"), "the cap is on");
 
         worn.Remove("hat");
         var bare = PersonStyle.From(catalog, Hero.Tammo, worn, null);
-        Check.That(bare.Key != start.Key && !bare.Extras.Any(e => e.Kind.StartsWith("hat.")), "another key without the cap");
+        Check.That(bare.Key != start.Key && !bare.Pieces.Contains("stadjerspet.roest"), "another key without the cap");
 
         var looks = new Dictionary<string, string> { ["huid"] = "ebbenhout", ["lengte"] = "2", ["bouw"] = "breed", ["haarstijl"] = "ponytail" };
         var appearance = Appearance.Clean(catalog, Hero.Anita, looks);
