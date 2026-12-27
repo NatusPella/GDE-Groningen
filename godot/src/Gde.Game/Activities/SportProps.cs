@@ -3,7 +3,7 @@ using Godot;
 
 namespace Gde.Game.Activities;
 
-/// <summary>Buoys and boats of the regatta and the runaway cow, standing in the world.</summary>
+/// <summary>The runaway cow, standing in the world.</summary>
 public sealed partial class SportProps : Node3D
 {
     private readonly List<MeshInstance3D> _pool = [];
@@ -11,7 +11,7 @@ public sealed partial class SportProps : Node3D
     private readonly Dictionary<Color, StandardMaterial3D> _materials = [];
     private int _used;
     private double _originX, _originY;
-    private static readonly Color Buoy = new(1f, 0.5f, 0.05f), Hull = new(0.93f, 0.92f, 0.88f), Sail = new(0.75f, 0.2f, 0.15f),
+    private static readonly Color Buoy = new(1f, 0.5f, 0.05f),
         CowWhite = new(0.95f, 0.94f, 0.9f), CowBlack = new(0.08f, 0.08f, 0.08f);
 
     public void Show(ActivityRun? run, double originX, double originY)
@@ -19,14 +19,6 @@ public sealed partial class SportProps : Node3D
         (_originX, _originY, _used) = (originX, originY, 0);
         switch (run)
         {
-            case ArenaRun { Arena: RegattaArena race }:
-                foreach (var b in race.Buoys) Put(b.X, b.Y, 1, new Vector3(1.6f, 2, 1.6f), 0, Buoy);
-                foreach (var boat in race.Boats)
-                {
-                    Put(boat.X, boat.Y, 0.5, new Vector3(1.6f, 0.8f, 6), boat.Heading, Hull);
-                    Put(boat.X, boat.Y, 3.5, new Vector3(0.1f, 5, 2.4f), boat.Heading, Sail);
-                }
-                break;
             case HerdRun herd:
                 Put(herd.CowX, herd.CowY, 1, new Vector3(0.9f, 1, 2.2f), 0, CowWhite);
                 Put(herd.CowX, herd.CowY + 0.3, 1.15, new Vector3(0.95f, 0.75f, 0.8f), 0, CowBlack);

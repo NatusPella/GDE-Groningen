@@ -30,6 +30,10 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return true;
     }
 
+    /// <summary>The running game of the host this guest takes part in.</summary>
+    public bool TryReadScene(Gde.Activities.SceneFrame frame) =>
+        client.View.TrySample(Activities.ActivitySection.Key_, Me.Value, out _, out var to, out _) && Activities.ActivitySection.Read(to, frame);
+
     public bool TryGetMyVehicle(out GuestVehicle vehicle)
     {
         if (!TryFindVehicle(static (r, me, _) => r.SeatOf(me) >= 0, default, out vehicle))
