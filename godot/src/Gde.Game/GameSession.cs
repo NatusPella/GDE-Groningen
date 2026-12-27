@@ -40,6 +40,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     private readonly WorldStreamer<Networks> _streamer;
     private readonly Point[] _spots = new Point[64];
     private readonly ImportedGames _imported = new();
+    /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
+    public NavGraph CityGraph { get; }
     private bool _settled;
 
     /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>
@@ -51,7 +53,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         WorldDirectory = worldDirectory;
         GameDirectory = gameDirectory ?? Path.GetFullPath(Path.Combine(dataDirectory, "..", "..", "game"));
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
-        var graph = NavGraph.Load(worldDirectory);
+        var graph = CityGraph = NavGraph.Load(worldDirectory);
         var index = WorldIndex.Open(worldDirectory);
         _streamer = new WorldStreamer<Networks>(index, Build);
         _provinceRoutes = new Lazy<Task<ProvinceRouter>>(() => Task.Run(() => ProvinceRouter.Load(index)));
@@ -128,9 +130,13 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         if (built is not null) Use(built);
     }
 
+    /// <summary>Between the simulation and what follows it, for timing.</summary>
+    public Action? Stepped { get; set; }
+
     public void Step()
     {
         Simulation.Step();
+        Stepped?.Invoke();
         AfterStep();
     }
 

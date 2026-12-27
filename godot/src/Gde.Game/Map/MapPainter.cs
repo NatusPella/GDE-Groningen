@@ -22,7 +22,7 @@ public static class MapPainter
     public const float TileScale = 0.08f, CountryScale = 0.3f;
 
     /// <summary>Draws the tiles within reach (screen pixels) of the view centre; builds a few new meshes per call.</summary>
-    public static bool Land(CanvasItem canvas, MapData map, in MapView view, float reach, bool buildings, bool paths)
+    public static bool Land(CanvasItem canvas, MapData map, in MapView view, float reach, bool buildings, bool paths, int newTiles = 6)
     {
         var metres = reach / view.Scale + 710;
         var built = 0;
@@ -33,7 +33,7 @@ public static class MapPainter
         foreach (var tile in candidates)
         {
             if (Math.Abs(tile.X + 500 - view.X) > metres || Math.Abs(tile.Y + 500 - view.Y) > metres) continue;
-            if (!tile.HasMeshes && built++ >= 6)
+            if (!tile.HasMeshes && built++ >= newTiles)
             {
                 complete = false;
                 continue;

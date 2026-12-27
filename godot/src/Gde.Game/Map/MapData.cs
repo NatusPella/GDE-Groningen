@@ -24,7 +24,22 @@ public sealed class MapData
         public double X, Y;
         public readonly List<Vector2>[] Vertices = Enum.GetValues<MapLayer>().Select(_ => new List<Vector2>()).ToArray();
         public readonly List<Color>[] Colors = Enum.GetValues<MapLayer>().Select(_ => new List<Color>()).ToArray();
+        private (Vector2[] Vertices, Color[] Colors)[]? _packed;
         private ArrayMesh?[]? _meshes;
+
+        /// <summary>Turns the lists into what the engine takes, on the loading thread; the lists are let go.</summary>
+        public void Pack()
+        {
+            _packed = new (Vector2[], Color[])[Vertices.Length];
+            for (var i = 0; i < Vertices.Length; i++)
+            {
+                _packed[i] = (Vertices[i].ToArray(), Colors[i].ToArray());
+                Vertices[i].Clear();
+                Vertices[i].TrimExcess();
+                Colors[i].Clear();
+                Colors[i].TrimExcess();
+            }
+        }
 
         /// <summary>Meshes are created on the main thread, on first use.</summary>
         public bool HasMeshes => _meshes is not null;
@@ -34,20 +49,18 @@ public sealed class MapData
             if (_meshes is null)
             {
                 _meshes = new ArrayMesh?[Vertices.Length];
-                for (var i = 0; i < Vertices.Length; i++)
+                for (var i = 0; i < _packed!.Length; i++)
                 {
-                    if (Vertices[i].Count == 0) continue;
+                    var (vertices, colors) = _packed[i];
+                    if (vertices.Length == 0) continue;
                     var arrays = new Godot.Collections.Array();
                     arrays.Resize((int)Godot.Mesh.ArrayType.Max);
-                    arrays[(int)Godot.Mesh.ArrayType.Vertex] = Vertices[i].ToArray();
-                    arrays[(int)Godot.Mesh.ArrayType.Color] = Colors[i].ToArray();
+                    arrays[(int)Godot.Mesh.ArrayType.Vertex] = vertices;
+                    arrays[(int)Godot.Mesh.ArrayType.Color] = colors;
                     _meshes[i] = new ArrayMesh();
                     _meshes[i]!.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
-                    Vertices[i].Clear();
-                    Vertices[i].TrimExcess();
-                    Colors[i].Clear();
-                    Colors[i].TrimExcess();
                 }
+                _packed = null;
             }
             return _meshes[(int)layer];
         }
@@ -70,11 +83,12 @@ public sealed class MapData
     public required NavGraph Graph { get; init; }
     public required Router Router { get; init; }
 
-    public static Task<MapData> LoadAsync(string worldDirectory) => Task.Run(() => Load(worldDirectory));
+    /// <param name="roads">The city's road graph when somebody has read it already; it is large.</param>
+    public static Task<MapData> LoadAsync(string worldDirectory, NavGraph? roads = null) => Task.Run(() => Load(worldDirectory, roads));
 
-    public static MapData Load(string worldDirectory)
+    public static MapData Load(string worldDirectory, NavGraph? roads = null)
     {
-        var graph = NavGraph.Load(worldDirectory);
+        var graph = roads ?? NavGraph.Load(worldDirectory);
         var data = new MapData { Graph = graph, Router = new Router(graph), Province = ProvinceData.Load(worldDirectory), Signposts = Signposts.Load(worldDirectory) };
         using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
         var root = index.RootElement;
@@ -84,6 +98,7 @@ public sealed class MapData
             var blob = Read(Parse(worldDirectory, root, entry));
             var tile = At(entry.GetProperty("i").GetInt32(), entry.GetProperty("j").GetInt32());
             data.Add(tile, Gdt.ReadTile(blob));
+            tile.Pack();
             data.Tiles.Add(tile);
         }
         var province = Path.Combine(worldDirectory, "index-provincie.json");
@@ -147,6 +162,7 @@ public sealed class MapData
                 {
                     var tile = At(ti, tj);
                     Add(tile, Gdt.ReadTile(Read(entry)));
+                    tile.Pack();
                     return tile;
                 });
             }

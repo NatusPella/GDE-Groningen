@@ -158,15 +158,19 @@ public static class BakedTileFile
 
     private static ushort Quantise(float offset, float step) => step > 0 ? (ushort)Math.Clamp(MathF.Round(offset / step), 0, 65535) : (ushort)0;
 
+    // one per reading thread: a tile inflates to megabytes, which would be garbage for every tile streamed
+    [ThreadStatic] private static MemoryStream? _raw;
+
     public static List<BakedCell> Read(string path)
     {
         var bytes = File.ReadAllBytes(path);
         var magic = bytes.Length < 4 ? 0 : BitConverter.ToInt32(bytes);
         if (magic != Magic && magic != MagicWithoutSigns) throw new InvalidDataException($"not a baked tile of this version: {path}");
-        var raw = new MemoryStream();
+        var raw = _raw ??= new MemoryStream(1 << 22);
+        raw.SetLength(0);
         using (var z = new BrotliStream(new MemoryStream(bytes, 4, bytes.Length - 4), CompressionMode.Decompress)) z.CopyTo(raw);
         raw.Position = 0;
-        using var r = new BinaryReader(raw);
+        using var r = new BinaryReader(raw, System.Text.Encoding.UTF8, leaveOpen: true);
         var cells = new List<BakedCell>();
         for (var c = r.ReadInt32(); c > 0; c--)
         {
