@@ -47,6 +47,22 @@ public sealed class PhoneDesk(GameSession session, Texts texts, Func<PlayerId> m
                 if (session.Story.CurrentStep(id) is not { } step) return (null, actions);
                 if (step.Start is { } start) actions.Add((T("phone.berend.mark"), new SetWaypoint(id, start.X, start.Y)));
                 return (step.Lead is { } lead ? T(lead) : T(step.Title), actions);
+            case "jelle":
+                // after the story he wants a rematch
+                return session.Story.IsDone(id, "F5") ? (T($"phone.call.jelle.after.{1 + (int)(session.Simulation.TickCount % 3)}"), actions) : (null, actions);
+            case "app.bank":
+                var lines = session.Phone.Messages(id).Reverse().Where(m => m.App == PhoneApp.Bank).Take(12)
+                    .Select(m => Phone.PhoneScreen.Body(texts, m));
+                return (string.Join("\n", lines.Prepend(T("phone.bank.balance", Gde.Ui.UiFormat.Money(session.Economy.Wallet.Balance(id))))), actions);
+            case "app.klus":
+                if (session.Story.CurrentStep(id) is not { } next) return (T("phone.klus.empty"), actions);
+                if (next.Start is { } there) actions.Add((T("phone.berend.mark"), new SetWaypoint(id, there.X, there.Y)));
+                return (next.Lead is { } why ? $"{T(next.Title)}\n{T(why)}" : T(next.Title), actions);
+            case "app.samen":
+                foreach (var other in session.Simulation.Players)
+                    if (other.Connected && other.Id != id)
+                        actions.Add((T("phone.samen.mark", other.Name), new SetWaypoint(id, other.Position.X, other.Position.Y)));
+                return (T(actions.Count > 0 ? "phone.samen.offer" : "phone.samen.alone"), actions);
             default:
                 return (null, actions);
         }

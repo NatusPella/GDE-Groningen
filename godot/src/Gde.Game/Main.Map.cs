@@ -1,0 +1,206 @@
+using Gde.Core;
+using Gde.Economy;
+using Gde.Game.Activities;
+using Gde.Game.Map;
+using Gde.Police;
+using Gde.Story;
+using Gde.Ui;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>What the game knows that the baked map does not: pins, the police and the running mission.</summary>
+public partial class Main
+{
+    private const double PinSeconds = 2, LiveSeconds = 0.25;
+
+    private double _pinTimer, _liveTimer;
+    private List<ActivitySpot>? _spots;
+    private StageDef? _mapStage;
+
+    private void MapPins(double delta)
+    {
+        if (_nav is null) return;
+        PlaceArrows(_nav.Overlay);
+        if ((_liveTimer -= delta) <= 0)
+        {
+            _liveTimer = LiveSeconds;
+            LiveOverlay(_nav.Overlay);
+            Guidance(_nav.Overlay);
+        }
+        if ((_pinTimer -= delta) > 0) return;
+        _pinTimer = PinSeconds;
+        var map = _nav.Overlay;
+        map.Pins.Clear();
+        SpotPins(map.Pins);
+        OwnPins(map.Pins);
+        map.Version++;
+    }
+
+    // the police and the mission move while you look; only the host knows them
+    private void LiveOverlay(MapState map)
+    {
+        var changed = map.Areas.Count + map.Units.Count + map.MissionPoints.Count;
+        map.Areas.Clear();
+        map.Units.Clear();
+        map.MissionPoints.Clear();
+        if (!Guest)
+        {
+            var police = _session.Police.Status(Me);
+            if (police.Phase == PolicePhase.Search) map.Areas.Add(new MapArea(police.SearchCenter.X, police.SearchCenter.Y, police.SearchRadius, true));
+            if (police.Stars > 0)
+                for (var i = 0; i < _session.Police.UnitSlots; i++)
+                    if (_session.Police.TryGetUnit(i, out var unit) && unit.Target == Me)
+                        map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading));
+            var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
+            if (run?.Current is { } stage)
+            {
+                if (stage.At is { } at && stage.Kind != StageKind.Route) map.Areas.Add(new MapArea(at.X, at.Y, at.Radius, false));
+                if (stage.Kind == StageKind.Route)
+                {
+                    foreach (var p in stage.Points) map.MissionPoints.Add(new Gde.World.Point(p.X, p.Y));
+                    map.MissionFrom = Math.Min(run.Count, stage.Points.Length);
+                }
+            }
+            if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
+        }
+        if (changed + map.Areas.Count + map.Units.Count + map.MissionPoints.Count > 0) map.Version++;
+    }
+
+    // places that stand still: minigames, viewpoints, stops, cameras, things for sale
+    private void SpotPins(List<MapPin> pins)
+    {
+        _spots ??= ActivitySpots.All(_session.Activities.Data);
+        foreach (var spot in _spots) pins.Add(new MapPin("padel", spot.X, spot.Y, T($"activities.{spot.Definition.Id}.title")));
+        if (_session.Activities.Data.Collections.TryGetValue("uitkijkpunten", out var viewpoints))
+            foreach (var item in viewpoints.Items)
+                if (item is { X: { } x, Y: { } y }) pins.Add(new MapPin("uitkijkpunt", x, y));
+        foreach (var camera in _session.Police.Cameras)
+            pins.Add(new MapPin("flitspaal", camera.Position.X, camera.Position.Y, Fill("map.pin.camera", Math.Round(camera.LimitKmh))));
+        if (_session.Buses is { } buses)
+            foreach (var stop in buses.Stops) pins.Add(new MapPin("halte", stop.Position.X, stop.Position.Y, Fill("map.pin.stop", stop.Place)));
+        foreach (var spot in _session.Business.Catalog.Wagon.Spots)
+        {
+            var at = Gde.Terrain.FuelStations.ToWorld(spot.Lat, spot.Lon);
+            var (tone, label) = SpotHeld(spot.Id) switch
+            {
+                true => (PinTone.Own, Fill("map.pin.spot_own", spot.Name)),
+                false => (PinTone.Taken, Fill("map.pin.spot_taken", spot.Name)),
+                null => (PinTone.Sale, spot.Name),
+            };
+            pins.Add(new MapPin("standplaats", at.X, at.Y, label, tone));
+        }
+    }
+
+    // true: held by this player, false: by another one, null: free
+    private bool? SpotHeld(string spot)
+    {
+        foreach (var player in _session.Simulation.Players)
+            if (player.Connected && _session.Business.Wagons.Of(player.Id) is { } wagon && wagon.Spots.TryGetValue(spot, out var permit) && permit.Until >= wagon.Day)
+                return player.Id == Me;
+        return null;
+    }
+
+    private void OwnPins(List<MapPin> pins)
+    {
+        var economy = _session.Economy;
+        foreach (var (vehicle, def) in economy.Catalog.Vehicles)
+            if (economy.Garage.Find(Me, vehicle)?.Parked is { } parked)
+                pins.Add(new MapPin("car", parked.X, parked.Y, T(def.Name), PinTone.Own));
+        foreach (var parcel in _session.PlaceCatalog.Parcels)
+        {
+            if (economy.Property.OwnsParcel(Me, parcel.Id))
+            {
+                var ripe = economy.Farm.Phase(Me, parcel.Id, _session.Simulation.TickCount) == FieldPhase.Ripe;
+                pins.Add(new MapPin("percelen", parcel.X, parcel.Y, Fill(ripe ? "map.pin.parcel_ripe" : "map.pin.parcel_own", T(parcel.Name.Id)),
+                    ripe ? PinTone.Ready : PinTone.Own));
+            }
+            else if (economy.Property.ParcelPrice(Me, parcel.Id) is var price and > 0)
+                pins.Add(new MapPin("tekoop", parcel.X, parcel.Y, Fill("map.pin.sale", T(parcel.Name.Id), UiFormat.Money(price)), PinTone.Sale));
+        }
+        foreach (var house in _session.PlaceCatalog.Safehouses)
+        {
+            if (economy.Property.OwnsHouse(Me, house.Area)) pins.Add(new MapPin("woningen", house.X, house.Y, T(house.Name.Id), PinTone.Own));
+            else if (economy.Property.HousePrice(Me, house.Area) is var price and > 0)
+                pins.Add(new MapPin("woningen", house.X, house.Y, Fill("map.pin.sale", T(house.Name.Id), UiFormat.Money(price)), PinTone.Sale));
+        }
+        foreach (var area in _session.Exploration.ConqueredBy(Me))
+            if (_session.PlaceCatalog.Area(area) is { } conquered) pins.Add(new MapPin("veroverd", conquered.X, conquered.Y, T(conquered.Name.Id), PinTone.Own));
+        foreach (var step in _session.StoryContent.Steps)
+            if (step is { Kind: StepKind.Mission, Start: { } start } && _session.Story.IsDone(Me, step.Id))
+                pins.Add(new MapPin("klussen", start.X, start.Y, T(step.Title)));
+        if (_stage.Mate is { } mate) pins.Add(new MapPin("companion", mate.X, mate.Y, T(_stage.CompanionName.Id)));
+    }
+
+    private readonly MeshInstance3D[] _arrows = new MeshInstance3D[2];
+
+    // the next turns, the street under your feet and, once, the borders
+    private void Guidance(MapState map)
+    {
+        map.TurnCount = map.Tracker?.Route is { } route
+            ? TurnGuide.Find(FocusX, FocusY, route.Points, map.Tracker.Segment + 1, 400, map.Turns) : 0;
+        map.Street = map.Map?.StreetAt(FocusX, FocusY) ?? "";
+        if (map.Borders.Count > 0 || map.Map is null) return;
+        foreach (var area in _session.PlaceCatalog.AreasOf(Gde.Places.AreaLevel.Neighbourhood)) AddBorders(map, area);
+    }
+
+    private static void AddBorders(MapState map, Gde.Places.Area area)
+    {
+        foreach (var outline in area.Outlines)
+        {
+            if (outline.Count < 6) continue;
+            var ring = new Gde.World.Point[outline.Count / 2];
+            for (var i = 0; i < ring.Length; i++) ring[i] = new Gde.World.Point(outline[i * 2], outline[i * 2 + 1]);
+            map.Borders.Add(new MapBorder(ring, ring.Min(p => p.X), ring.Min(p => p.Y), ring.Max(p => p.X), ring.Max(p => p.Y)));
+        }
+    }
+
+    // arrows that hang over the corner you have to take (turnarrows.js): up to 160 m ahead, gone just before it
+    private void PlaceArrows(MapState map)
+    {
+        for (var i = 0; i < _arrows.Length; i++)
+        {
+            var show = i < map.TurnCount && map.Turns[i].Metres is > 4 and < 160 && map.Tracker?.Route is not null;
+            if (!show)
+            {
+                if (_arrows[i] is { } hidden) hidden.Visible = false;
+                continue;
+            }
+            var turn = map.Turns[i];
+            var arrow = _arrows[i] ??= NewArrow();
+            var (x, y) = (turn.X + Math.Cos(turn.Heading) * 4, turn.Y + Math.Sin(turn.Heading) * 4);
+            arrow.Visible = true;
+            arrow.Position = Scene(x, y, _session.World.GroundHeight(x, y) + 1.7);
+            // the mesh points along +X; world y is the scene's z
+            arrow.Rotation = new Vector3(0, (float)-turn.Heading, 0);
+        }
+    }
+
+    private Mesh? _arrowMesh;
+
+    // a flat triangle that points along +X
+    private MeshInstance3D NewArrow()
+    {
+        if (_arrowMesh is null)
+        {
+            var tool = new SurfaceTool();
+            tool.Begin(Mesh.PrimitiveType.Triangles);
+            foreach (var v in (ReadOnlySpan<Vector3>)[new(1, 0, 0), new(-0.7f, 0, 0.8f), new(-0.7f, 0, -0.8f)]) tool.AddVertex(v);
+            _arrowMesh = tool.Commit();
+        }
+        var arrow = new MeshInstance3D
+        {
+            Mesh = _arrowMesh,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(1f, 0.78f, 0.1f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            },
+        };
+        AddChild(arrow);
+        return arrow;
+    }
+
+    private string Fill(string key, params object[] args) => string.Format(T(key), args);
+}
