@@ -2,6 +2,14 @@ config_version=5
 
 [application]
 config/name="GDE Groningen"
+config/description="GDE Groningen – Zomer vol misdaad"
+config/version="0.73.0"
+config/icon="res://branding/icon.png"
+config/windows_native_icon="res://branding/icon.ico"
+config/macos_native_icon="res://branding/icon.icns"
+boot_splash/bg_color=Color(0.952941, 0.917647, 0.827451, 1)
+boot_splash/image="res://branding/splash.png"
+boot_splash/stretch_mode=0
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 
@@ -14,6 +22,9 @@ window/size/viewport_height=1080
 
 [dotnet]
 project/assembly_name="Gde.Game"
+
+[gui]
+theme/custom_font="res://fonts/AtkinsonHyperlegible-Regular.ttf"
 
 [physics]
 common/physics_ticks_per_second=60
