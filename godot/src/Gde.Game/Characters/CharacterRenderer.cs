@@ -30,6 +30,8 @@ public partial class CharacterRenderer : Node3D
     {
         public long Id;
         public CharacterLook Look;
+        public string Style = "";
+        public CharacterExtras? Extras;
         public int Seed = int.MinValue;
         public AgeGroup Age;
         public WorldPos Position, Previous;
@@ -44,6 +46,11 @@ public partial class CharacterRenderer : Node3D
     // rig, slot, part, level
     private Batch[][][][] _batches = [];
     private readonly Dictionary<long, Person> _walkers = [], _shown = [];
+    private Material[] _materials = [];
+    // the rigs and part meshes are baked once and shared by every renderer
+    private static readonly Dictionary<string, CharacterRig[]> Baked = [];
+    private static readonly Dictionary<PartMesh, ArrayMesh> Meshes = new(ReferenceEqualityComparer.Instance);
+    private static Gde.Wardrobe.WardrobeCatalog? _wardrobe;
     private readonly List<long> _gone = [];
     private int _tick;
 
@@ -58,7 +65,9 @@ public partial class CharacterRenderer : Node3D
     public static CharacterRenderer Create(string? modelDirectory = null)
     {
         var directory = modelDirectory ?? GamePaths.Asset("models", "mensen");
-        var renderer = new CharacterRenderer { _rigs = [CharacterRig.Load(directory, "man"), CharacterRig.Load(directory, "vrouw")] };
+        if (!Baked.TryGetValue(directory, out var rigs)) Baked[directory] = rigs = [CharacterRig.Load(directory, "man"), CharacterRig.Load(directory, "vrouw")];
+        _wardrobe ??= Gde.Wardrobe.WardrobeCatalog.Load(GamePaths.DataSource("wardrobe"));
+        var renderer = new CharacterRenderer { _rigs = rigs };
         renderer.Build();
         return renderer;
     }
@@ -67,6 +76,7 @@ public partial class CharacterRenderer : Node3D
     {
         var shader = GD.Load<Shader>("res://Characters/character.gdshader");
         _batches = new Batch[_rigs.Length][][][];
+        _materials = new Material[_rigs.Length];
         for (var r = 0; r < _rigs.Length; r++)
         {
             var rig = _rigs[r];
@@ -75,14 +85,17 @@ public partial class CharacterRenderer : Node3D
             var texture = ImageTexture.CreateFromImage(Image.CreateFromData(rig.BoneCount * CharacterRig.TexelsPerBone, rig.PoseRows, false, Image.Format.Rgbaf, bytes));
             var material = new ShaderMaterial { Shader = shader };
             material.SetShaderParameter("poses", texture);
-            material.SetShaderParameter("skin_tones", CharacterLook.SkinTones.Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
-            material.SetShaderParameter("hair_colors", CharacterLook.HairColors.Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
-            _batches[r] = rig.Slots.Select(parts => parts.Select(part => part.Levels.Select((data, level) => NewBatch(data, material, level)).ToArray()).ToArray()).ToArray();
+            material.SetShaderParameter("skin_tones", CharacterLook.SkinPalette(_wardrobe).Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
+            material.SetShaderParameter("hair_colors", CharacterLook.HairPalette(_wardrobe).Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
+            _materials[r] = material;
+            // a batch is made when the first person wears that part
+            _batches[r] = rig.Slots.Select(parts => parts.Select(part => new Batch[part.Levels.Length]).ToArray()).ToArray();
         }
     }
 
-    private Batch NewBatch(PartMesh data, Material material, int level)
+    private static ArrayMesh PartArrayMesh(PartMesh data)
     {
+        if (Meshes.TryGetValue(data, out var known)) return known;
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = data.Positions;
@@ -95,11 +108,16 @@ public partial class CharacterRenderer : Node3D
             | ((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom2Shift));
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: format);
-        mesh.SurfaceSetMaterial(0, material);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh };
+        return Meshes[data] = mesh;
+    }
+
+    private Batch NewBatch(PartMesh data, Material material, int level)
+    {
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = PartArrayMesh(data) };
         AddChild(new MultiMeshInstance3D
         {
             Multimesh = multi,
+            MaterialOverride = material,
             CustomAabb = Everywhere,
             CastShadow = level == CharacterRig.Levels - 1 ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
         });
@@ -137,10 +155,27 @@ public partial class CharacterRenderer : Node3D
     {
         var person = _shown.GetValueOrDefault(player.Value) ?? (_shown[player.Value] = New(player.Value));
         (person.Previous, person.PreviousHeading) = (position, heading);
+        person.Extras?.QueueFree();
+        (person.Extras, person.Style) = (null, "");
         Update(person, position, heading, speed, seed, AgeGroup.Adult, action);
     }
 
-    public void Hide(PlayerId player) => _shown.Remove(player.Value);
+    /// <summary>A dressed player character, every frame. Stays until <see cref="Hide"/>.</summary>
+    public void Show(PlayerId player, WorldPos position, double heading, double speed, PersonStyle style, CharacterAction action = CharacterAction.Move)
+    {
+        var person = _shown.GetValueOrDefault(player.Value) ?? (_shown[player.Value] = New(player.Value));
+        (person.Previous, person.PreviousHeading) = (position, heading);
+        (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
+        if (person.Style == style.Key) return;
+        (person.Style, person.Look, person.Seed) = (style.Key, CharacterLook.From(_rigs, style), int.MinValue);
+        person.Extras?.QueueFree();
+        AddChild(person.Extras = CharacterExtras.Build(_rigs[person.Look.Rig], style));
+    }
+
+    public void Hide(PlayerId player)
+    {
+        if (_shown.Remove(player.Value, out var person)) person.Extras?.QueueFree();
+    }
 
     public static CharacterAction ActionOf(in PedestrianView w) => w.Mood switch
     {
@@ -172,10 +207,12 @@ public partial class CharacterRenderer : Node3D
         foreach (var rig in _batches)
             foreach (var slot in rig)
                 foreach (var part in slot)
-                    foreach (var batch in part) batch.Count = 0;
+                    foreach (var batch in part) { if (batch is not null) batch.Count = 0; }
 
-        var eye = camera.GlobalPosition;
-        var forward = -camera.GlobalBasis.Z;
+        // in the space of this node, which need not be the scene's
+        var view = IsInsideTree() ? GlobalTransform.AffineInverse() * camera.GlobalTransform : camera.Transform;
+        var eye = view.Origin;
+        var forward = -view.Basis.Z;
         _gone.Clear();
         foreach (var (id, person) in _walkers)
         {
@@ -190,6 +227,7 @@ public partial class CharacterRenderer : Node3D
                 foreach (var part in slot)
                     foreach (var batch in part)
                     {
+                        if (batch is null) continue;
                         if (batch.Count > 0) batch.Mesh.Buffer = batch.Buffer;
                         batch.Mesh.VisibleInstanceCount = batch.Count;
                     }
@@ -207,7 +245,11 @@ public partial class CharacterRenderer : Node3D
         var to = at - eye;
         var distance = to.Length();
         // far behind the camera only the shadow would be left
-        if (distance > Far || (distance > Near && to.Dot(forward) < 0)) return;
+        if (distance > Far || (distance > Near && to.Dot(forward) < 0))
+        {
+            if (person.Extras is not null) person.Extras.Visible = false;
+            return;
+        }
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
 
         var heading = person.PreviousHeading + Math.IEEERemainder(person.Heading - person.PreviousHeading, Math.Tau) * blend;
@@ -217,18 +259,22 @@ public partial class CharacterRenderer : Node3D
         for (var s = 0; s < 4; s++)
         {
             var slot = (PartSlot)s;
-            var batch = _batches[look.Rig][s][look.Part(slot)][level];
+            var part = look.Part(slot);
+            var batch = _batches[look.Rig][s][part][level] ??= NewBatch(rig.Slots[s][part].Levels[level], _materials[look.Rig], level);
             if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
             var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
             b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
             b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
             b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
-            var color = slot switch { PartSlot.Body => look.Shirt, PartSlot.Legs => look.Trousers, _ => null };
+            var color = slot switch { PartSlot.Body => look.Shirt, PartSlot.Legs => look.Trousers, PartSlot.Feet => look.Shoes, _ => null };
             if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))
                 color = slot switch { PartSlot.Body => kit.Shirt, PartSlot.Legs => kit.Trousers, _ => color };
             b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color is null ? 0 : 1;
-            b[16] = row; b[17] = fromRow; b[18] = share; b[19] = look.Skin * 32 + look.Hair;
+            b[16] = row; b[17] = fromRow; b[18] = share; b[19] = look.Skin * 128 + (int)look.Cover * 32 + look.Hair;
         }
+        if (person.Extras is null) return;
+        person.Extras.Visible = true;
+        person.Extras.Place(new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at), rig, row);
     }
 
     private static void Grow(Batch batch)

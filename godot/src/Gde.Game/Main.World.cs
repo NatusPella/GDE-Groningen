@@ -141,7 +141,7 @@ public partial class Main
             var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
                 : _stance.Crouching ? CharacterAction.Crouch
                 : _cityView is { Waving: true } && _walkSpeed < 0.3 ? CharacterAction.Wave : CharacterAction.Move;
-            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, _stage.LeadSeed, action);
+            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
         }
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
 

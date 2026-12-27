@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Game.Business;
+using Gde.Game.Characters;
 using Gde.Wardrobe;
 
 namespace Gde.Game.Wardrobe;
@@ -7,7 +8,7 @@ namespace Gde.Game.Wardrobe;
 /// <summary>
 /// The barber: pick a style and a colour, then pay. Open it at a barber's chair; closing it makes the purchase final.
 /// </summary>
-public sealed class BarberPages(WardrobeSystem wardrobe, IWallet wallet, Func<long> tick, Func<TextKey, string> texts) : Pages(texts)
+public sealed class BarberPages(WardrobeSystem wardrobe, IWallet wallet, Func<long> tick, Func<TextKey, string> texts) : Pages(texts), IFigurePages
 {
     private string? _style, _color;
 
@@ -16,6 +17,16 @@ public sealed class BarberPages(WardrobeSystem wardrobe, IWallet wallet, Func<lo
     public override IReadOnlyList<string> Tabs => [];
 
     public override void Opened() => _style = _color = null;
+
+    // the figure wears what is picked, before it is paid for
+    public PersonStyle Figure()
+    {
+        var worn = new Dictionary<string, string>(wardrobe.EffectiveWorn(Me), StringComparer.Ordinal);
+        var now = wardrobe.OwnOutfit(Me)[ClothingRules.Hair].Split('.');
+        worn[ClothingRules.Hair] = $"{_style ?? now[0]}.{_color ?? now[1]}";
+        worn.Remove("hat");
+        return PersonStyle.From(wardrobe.Catalog, wardrobe.HeroOf(Me), worn, wardrobe.AppearanceOf(Me));
+    }
 
     public override ICommand Closing() => new CloseShopCommand(Me);
 

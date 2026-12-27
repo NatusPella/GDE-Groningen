@@ -17,7 +17,7 @@ public static class InteriorMesh
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
     };
 
-    public static ArrayMesh Room(Layout layout, PlanTable table)
+    public static ArrayMesh Room(Layout layout, PlanTable table, ulong seed)
     {
         var st = Begin();
         var hall = layout.Hall;
@@ -35,61 +35,12 @@ public static class InteriorMesh
         Box(st, new Rect(-door, door, hall.V0 - t, hall.V0), 2.3f, Math.Max(0.02f, h - 2.3f), wall.Darkened(0.15f));
         foreach (var w in layout.Walls) Box(st, w, 0, h, wall.Darkened(0.04f));
         foreach (var (u, v) in layout.Lamps) Box(st, new Rect(u - 0.2, u + 0.2, v - 0.2, v + 0.2), h - 0.08f, 0.06f, new Color(1f, 0.94f, 0.8f), 1);
-        foreach (var item in layout.Items) Furniture(st, item, new Color(table.Items[item.Type].Color));
+        foreach (var box in InteriorFurnishing.Build(layout, table, seed))
+            Box(st, box.Rect, box.Y0, box.Y1 - box.Y0, Hex(box.Color), box.Glow ? 1 : 0);
         return st.Commit();
     }
 
-    private static void Furniture(SurfaceTool st, Item item, Color color)
-    {
-        var r = item.Rect;
-        float h = (float)item.H, y = (float)item.Y0;
-        switch (item.Type)
-        {
-            case "table" or "desk" or "workbench":
-                Box(st, r, h - 0.06f, 0.06f, color);
-                foreach (var u in (ReadOnlySpan<double>)[r.U0 + 0.05, r.U1 - 0.12])
-                foreach (var v in (ReadOnlySpan<double>)[r.V0 + 0.05, r.V1 - 0.12])
-                    Box(st, new Rect(u, u + 0.07, v, v + 0.07), 0, h - 0.06f, color.Darkened(0.3f));
-                break;
-            case "shelf" or "bookcase" or "gondola":
-                Box(st, r, 0, 0.1f, color.Darkened(0.3f));
-                for (var level = 0.45f; level < h; level += 0.45f)
-                {
-                    Box(st, r, level, 0.04f, color);
-                    var goods = new Color(level * 0.6f % 1, 0.45f, 0.8f, 1);
-                    Box(st, new Rect(r.U0 + 0.08, r.U1 - 0.08, r.V0 + 0.08, r.V1 - 0.08), level + 0.04f, Math.Min(0.24f, h - level), Color.FromHsv(goods.R, goods.G, goods.B));
-                }
-                break;
-            case "counter" or "bar" or "kitchen":
-                Box(st, r, 0, h - 0.06f, color);
-                Box(st, new Rect(r.U0 - 0.04, r.U1 + 0.04, r.V0 - 0.04, r.V1 + 0.04), h - 0.06f, 0.06f, color.Darkened(0.35f));
-                break;
-            case "chair" or "stool":
-                Box(st, r, 0.42f, 0.06f, color);
-                Box(st, new Rect(r.U0 + 0.16, r.U1 - 0.16, r.V0 + 0.16, r.V1 - 0.16), 0, 0.42f, color.Darkened(0.3f));
-                break;
-            case "bed":
-                Box(st, r, 0, h, color.Darkened(0.35f));
-                Box(st, new Rect(r.U0 + 0.05, r.U1 - 0.05, r.V0 + 0.05, r.V1 - 0.05), h, 0.12f, color);
-                break;
-            case "plant":
-                Box(st, new Rect(item.U - 0.15, item.U + 0.15, item.V - 0.15, item.V + 0.15), 0, 0.35f, new Color("a05a3a"));
-                Box(st, r, 0.35f, h - 0.35f, color);
-                break;
-            default:
-                Box(st, r, y, h, color);
-                break;
-        }
-    }
-
-    public static ArrayMesh Person(Color shirt)
-    {
-        var st = Begin();
-        Box(st, new Rect(-0.2, 0.2, -0.12, 0.12), 0, 0.8f, new Color("2a2f3a"));
-        Box(st, new Rect(-0.25, 0.25, -0.14, 0.14), 0.8f, 0.7f, shirt);
-        Box(st, new Rect(-0.15, 0.15, -0.15, 0.15), 1.52f, 0.3f, new Color("d89a7a"));
-        return st.Commit();
-    }
+    private static Color Hex(int color) => new((uint)color << 8 | 0xff);
 
     public static ArrayMesh Block(Vector3 size, Color color)
     {

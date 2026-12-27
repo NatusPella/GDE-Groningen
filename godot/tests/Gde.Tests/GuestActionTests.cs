@@ -386,4 +386,15 @@ public static class GuestActionTests
         Check.That(table.Mine.Exploration.Done(table.Guest, task), "the guest's areas do not know it");
         Check.That(!table.Mine.Exploration.Done(new PlayerId(1), task), "it counted for the other player");
     }
+
+    [Test]
+    public static void GuestSeesWhatTheOthersWear()
+    {
+        var table = new Table();
+        var host = new PlayerId(1);
+        table.Game.Simulation.Enqueue(new Gde.Wardrobe.ChooseHeroCommand(host, Gde.Wardrobe.Hero.Anita));
+        table.Run(2);
+        Check.That(table.Mine.Wardrobe.HeroOf(host) == Gde.Wardrobe.Hero.Anita, "the guest does not know who the host plays");
+        Check.That(table.Mine.Wardrobe.OutfitCode(host) == table.Game.Wardrobe.OutfitCode(host), "another outfit on the guest");
+    }
 }

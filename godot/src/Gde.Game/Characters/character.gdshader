@@ -2,12 +2,13 @@ shader_type spatial;
 
 // One row per animation frame, three texels (3x4 matrix rows) per bone.
 uniform sampler2D poses : filter_nearest;
-uniform vec3 skin_tones[5];
-uniform vec3 hair_colors[16];
+uniform vec3 skin_tones[15];
+uniform vec3 hair_colors[31];
 
 // CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind.
 // Instance colour = clothing colour (alpha 0: keep the model's own).
-// Instance custom = frame row, previous frame row, share of the previous row, skin * 32 + hair.
+// Instance custom = frame row, previous frame row, share of the previous row, skin * 128 + cover * 32 + hair.
+// Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
 varying vec3 paint;
 
 mat4 bone(int index, int row) {
@@ -36,8 +37,12 @@ void vertex() {
 	int person = int(INSTANCE_CUSTOM.w);
 	int kind = int(CUSTOM2.a + 0.5);
 	paint = CUSTOM2.rgb;
-	if (kind == 1) paint = pow(skin_tones[person / 32], vec3(2.2)) * CUSTOM2.r;
-	else if (kind == 2) paint = pow(hair_colors[person % 32], vec3(2.2)) * CUSTOM2.r;
+	if (kind == 1) paint = pow(skin_tones[person / 128], vec3(2.2)) * CUSTOM2.r;
+	else if (kind == 2) {
+		int cover = CUSTOM2.r > 0.9 ? (person / 32) % 4 : 0;
+		float bare = cover == 1 ? 1.0 : cover == 2 ? 0.55 : 0.0;
+		paint = pow(mix(hair_colors[person % 32], skin_tones[person / 128], bare), vec3(2.2)) * CUSTOM2.r;
+	}
 	else if (kind == 3 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2));
 }
 
