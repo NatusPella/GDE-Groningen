@@ -37,7 +37,7 @@ public partial class Main
         if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null) return;
         if (_input.Pressed(happened, "pause"))
         {
-            if (!_hud.MenuOpen) _hud.OpenMenu();
+            if (!_hud.MenuOpen) _hud.PauseOrMenu();
         }
         else if (_hud.MenuOpen) return;
         // the running activity also needs the releases, to charge a throw

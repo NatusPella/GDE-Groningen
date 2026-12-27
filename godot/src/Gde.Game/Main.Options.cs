@@ -77,13 +77,14 @@ public partial class Main
     {
         if (_ready)
         {
+            _booted = true;
             _loading?.QueueFree();
             _loading = null;
             return;
         }
         // a screenshot run looks at the world, not at this
         if (_hud is null || _hud.MenuOpen) return;
-        if (_loading is null) AddChild(_loading = new LoadingScreen(_texts, Quit));
+        if (_loading is null) AddChild(_loading = new LoadingScreen(_texts, Quit) { Place = TownName(x, y), Boot = !_booted });
         _loading.Show(_streamer.Progress(x, y));
     }
 }

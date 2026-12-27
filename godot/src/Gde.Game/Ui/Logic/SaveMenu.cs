@@ -25,6 +25,9 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>Called after a state was applied to the simulation and this player rejoined.</summary>
     public Action<JsonObject>? Applied { get; set; }
 
+    /// <summary>Called with the slot a game was just written to.</summary>
+    public Action<int>? Wrote { get; set; }
+
     /// <summary>How many autosaves are kept before the oldest is written over.</summary>
     public const int AutoSlots = 3;
 
@@ -54,7 +57,10 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     public SaveResult Save(int? slot, string name)
     {
         var state = Capture?.Invoke() ?? simulation.Save();
-        return store.Write(slot ?? store.FreeSlot(), state, name) switch
+        var target = slot ?? store.FreeSlot();
+        var status = store.Write(target, state, name);
+        if (status == WriteStatus.Ok) Wrote?.Invoke(target);
+        return status switch
         {
             WriteStatus.Ok => new(true, Saved),
             WriteStatus.SlotHoldsNewer => new(false, SavingTexts.SlotHoldsNewer),
