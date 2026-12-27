@@ -123,7 +123,7 @@ public partial class Main
     {
         _walkSpeed = 0;
         StepStance(delta);
-        if (_driving || Carried || Capturing || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false)) return;
+        if (_driving || Carried || Capturing || _room is { Open: true } || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false)) return;
         var (side, forward) = _manual ? _input.Move() : default;
         if (_demo) forward = 1;
         var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));

@@ -22,6 +22,7 @@ public static class SettingsPage
         ("ui.settings.voice", "spraak geluid"),
         ("ui.settings.muted", "stil"),
         ("ui.settings.autosave", "opslaan"),
+        ("ui.settings.rage", "ruzie boze bestuurder"),
         ("ui.settings.lessons", "uitleg hints tips"),
         ("ui.settings.hud", ""),
         ("ui.settings.minimap", "kaartje"),
@@ -68,6 +69,7 @@ public static class SettingsPage
         Toggle(page, texts, "ui.settings.muted", now.Muted, on => store.Set(s => s with { Muted = on }));
         Heading(page, texts, "ui.settings.game");
         Toggle(page, texts, "ui.settings.autosave", now.Autosave, on => store.Set(s => s with { Autosave = on }));
+        Pick("ui.settings.rage", now.Rage, v => store.Set(s => s with { Rage = v }));
         Toggle(page, texts, "ui.settings.lessons", now.Lessons, on => store.Set(s => s with { Lessons = on }));
         Toggle(page, texts, "ui.settings.live", now.LiveTransit, on => store.Set(s => s with { LiveTransit = on }));
         var again = UiTheme.Button(texts[new("ui.settings.lessons_again")], () => { });

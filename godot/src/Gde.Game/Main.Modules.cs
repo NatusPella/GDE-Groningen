@@ -109,6 +109,7 @@ public partial class Main
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
+        _cityView.Compliment = Compliment;
         AddChild(_cityView);
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
         AddChild(_sideJobs);
@@ -221,13 +222,24 @@ public partial class Main
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
+    // clothes in the style of the neighbourhood get a word now and then (#1671)
+    private string? Compliment(WorldPos at)
+    {
+        var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, at.X, at.Y)
+            ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, at.X, at.Y);
+        var known = _session.Wardrobe.Catalog.Data.Neighbourhoods;
+        while (area is not null && !known.ContainsKey(T(area.Name))) area = area.Parent is { } up ? _session.PlaceCatalog.Area(up) : null;
+        return area is not null && Gde.Wardrobe.ClothingRules.Compliment(_session.Wardrobe.Catalog, _session.Wardrobe.EffectiveWorn(Me), T(area.Name), Random.Shared.NextDouble()) is { } praise
+            ? _texts[praise] : null;
+    }
+
     private void SetupCutscenes()
     {
         var data = GamePaths.DataSource("cutscenes");
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
-            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false)
+            Paused = () => !_ready || (_lan?.InLobby ?? false) || !Online && (_hud?.MenuOpen ?? false)
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
@@ -253,7 +265,10 @@ public partial class Main
     {
         _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me };
         _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me };
-        _closetPages = new ClosetPages(_session.Wardrobe, Translate) { Me = Me };
+        _closetPages = new ClosetPages(_session.Wardrobe, Translate)
+        {
+            Me = Me, Send = Send, Copy = DisplayServer.ClipboardSet, Paste = () => DisplayServer.ClipboardGet().Trim(),
+        };
         _barberPages = new BarberPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
         _achievementPages = new AchievementPages(_session.Progress, _session.ProgressCatalog, Translate) { Me = Me };
         _careerPages = new CareerPages(_session.Football, Translate) { Me = Me };
@@ -291,7 +306,8 @@ public partial class Main
     {
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
-        _input.Suppressed = _hud.MenuOpen || _photo.Active;
+        TellRoadRage();
+        _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
         _cameraYaw += lookYaw;
@@ -310,7 +326,7 @@ public partial class Main
         _craft!.Refresh(Focus, _originX, _originY);
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
-        var screen = (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null;
+        var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;

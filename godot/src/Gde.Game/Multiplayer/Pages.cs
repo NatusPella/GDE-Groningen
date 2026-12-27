@@ -85,6 +85,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 {
     // kept over rebuilds, so a wrong code does not wipe what was typed
     private string _name = "", _code = "", _address = "";
+    private bool _wait;
 
     protected override string State() =>
         base.State() + $"|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}"));
@@ -108,7 +109,10 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         var name = Field("multiplayer.page.name", 24);
         name.Text = _name;
         name.TextChanged += t => _name = t;
-        Button("multiplayer.host", () => Lan.Host(_name), true);
+        var wait = new CheckBox { Text = T("multiplayer.lobby.wait"), ButtonPressed = _wait, SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        wait.Toggled += on => _wait = on;
+        AddChild(wait);
+        Button("multiplayer.host", () => Opened(Lan.Host(_name)), true);
         var code = Field("multiplayer.code", 11);
         code.Text = _code;
         code.TextChanged += t => _code = t;
@@ -121,6 +125,11 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         Message();
     }
 
+    private void Opened(bool ok)
+    {
+        if (ok && _wait) Lan.Lobby.Gather();
+    }
+
     private void Internet()
     {
         AddChild(UiTheme.Label(T("multiplayer.internet.title"), UiTheme.ButtonSize, true, UiTheme.Green));
@@ -131,7 +140,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
             return;
         }
         Text("multiplayer.internet.intro");
-        Button("multiplayer.internet.host", () => Lan.HostOnline(_name));
+        Button("multiplayer.internet.host", () => Opened(Lan.HostOnline(_name)));
         Button(Lan.Browsing ? "multiplayer.list.close" : "multiplayer.list.open", () => Lan.SetBrowsing(!Lan.Browsing));
         if (Lan.Browsing)
         {

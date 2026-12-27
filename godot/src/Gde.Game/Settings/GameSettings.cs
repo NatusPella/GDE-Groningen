@@ -6,6 +6,7 @@ public enum SubtitleSize { Normal, Large, Larger }
 public enum SubtitleBack { None, Soft, Full }
 public enum ColorMode { Off, Deuteranopia, Protanopia, Tritanopia }
 public enum ShakeMode { On, Less, Off }
+public enum RageLevel { Off, Little, Normal, Often }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
 public enum ViewDistance { Near, Normal, Far }
 
@@ -48,6 +49,10 @@ public sealed record GameSettings
     public bool Captions { get; init; }
     public NoticeLevel Notices { get; init; }
 
+    /// <summary>How often an angry driver gets out of the car.</summary>
+    public RageLevel Rage { get; init; } = RageLevel.Normal;
+    public double RageFactor => Rage switch { RageLevel.Off => 0, RageLevel.Little => 0.5, RageLevel.Often => 1.8, _ => 1 };
+
     public ColorMode Colors { get; init; }
     /// <summary>No shaking and no flashes.</summary>
     public bool ReduceMotion { get; init; }
@@ -75,6 +80,7 @@ public sealed record GameSettings
         Notices = Enum.IsDefined(Notices) ? Notices : NoticeLevel.All,
         Colors = Enum.IsDefined(Colors) ? Colors : ColorMode.Off,
         Shake = Enum.IsDefined(Shake) ? Shake : ShakeMode.On,
+        Rage = Enum.IsDefined(Rage) ? Rage : RageLevel.Normal,
     };
 
     private static double Clamp(double value, double min, double max, double fallback) =>

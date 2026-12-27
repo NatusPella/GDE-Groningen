@@ -66,7 +66,12 @@ public sealed partial class LanGame
         _tiles = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(worldDirectory, "index.json"))))[..16];
         session.Simulation.Add(_rules = new HostRules(session));
         session.Simulation.Add(new SocialSystem(session.Economy.Wallet));
+        session.Simulation.Add(Lobby);
     }
+
+    public LobbySystem Lobby { get; } = new();
+    /// <summary>In the waiting room of this session.</summary>
+    public bool InLobby => Role is LanRole.Hosting or LanRole.Guest && Lobby.Open;
 
     /// <summary>Whom this player wants to hear.</summary>
     public SocialInbox Inbox { get; } = new();
@@ -414,6 +419,7 @@ public sealed partial class LanGame
         (_beacon, _link, _spare, _host, _client, Guest) = (null, null, null, null, null, null);
         var wasHost = _rules.Hosting;
         _rules.Hosting = false;
+        Lobby.Close();
         GiveBack();
         // others leave the world that goes on offline here
         if (wasHost)

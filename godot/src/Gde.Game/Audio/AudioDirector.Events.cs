@@ -39,6 +39,8 @@ public sealed partial class AudioDirector
                 PoliceBark("achtervolging", SpeechClass.React);
                 break;
             case PlayerArrested e when e.Player == _me: PoliceBark("aangehouden", SpeechClass.Job); break;
+            // the saucer over Zernike puts its station on the radio
+            case Gde.Activities.ItemDiscovered { Item: "ufo" } e when e.Player == _me: UnlockSecret("ufo"); break;
         }
     }
 

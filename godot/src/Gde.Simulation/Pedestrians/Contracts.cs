@@ -16,6 +16,12 @@ public interface IPedestrianEnvironment
     bool Conquered(PlayerId player, WorldPos where) => false;
     /// <summary>Whether the police are after this player: people do not want to talk then.</summary>
     bool Wanted(PlayerId player) => false;
+    /// <summary>What their name does to a greeting: below 1 people often walk on.</summary>
+    double GreetFactor(PlayerId player) => 1;
+    /// <summary>The chance that somebody stares at this player instead of greeting.</summary>
+    double StareChance(PlayerId player) => 0;
+    /// <summary>Walkers extra around this spot because something is on.</summary>
+    int ExtraWalkers(WorldPos where) => 0;
 }
 
 public sealed class PedestrianEnvironment : IPedestrianEnvironment
@@ -24,6 +30,12 @@ public sealed class PedestrianEnvironment : IPedestrianEnvironment
     public int Day { get; set; } = 1;
     public double Wetness { get; set; }
     public SkyKind Sky { get; set; } = SkyKind.Dry;
+    public double Greet { get; set; } = 1;
+    public double Stare { get; set; }
+    public int Extra { get; set; }
+    public double GreetFactor(PlayerId player) => Greet;
+    public double StareChance(PlayerId player) => Stare;
+    public int ExtraWalkers(WorldPos where) => Extra;
 }
 
 /// <summary>A moving vehicle. Heading in radians, atan2(dy, dx) in the world frame.</summary>

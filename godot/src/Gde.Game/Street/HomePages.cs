@@ -27,6 +27,9 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     /// <summary>The id of the flat this player rents (startwoning.js).</summary>
     public Func<PlayerId, string>? Rented { get; set; }
 
+    /// <summary>Walks into the own flat.</summary>
+    public Action? Inside { get; init; }
+
     public override string Title => IsFlat && Rented is { } rented ? T($"ui.home.{rented(Me)}") : T(Current?.Name ?? Flat.Name);
     private bool IsFlat => Current is null or { Area: null };
     public override IReadOnlyList<string> Tabs => [T("street.home.tab")];
@@ -53,6 +56,7 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
             sheet.Line(F("street.home.forsale", price), new Choice(T("street.home.buy"), new BuyHouseCommand(Me, area), wallet.Balance(Me) >= price));
             return sheet;
         }
+        if (IsFlat && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: enter));
         sheet.Heading(T("street.home.bed"));
         sheet.Line(T("street.home.sleep"),
             [.. Waking.Select(w => new Choice(T("street.home.wake." + w.Key), new ProposeTimeSkipCommand(Me, SkipKind.Sleep, w.Hour)))]);

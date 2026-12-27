@@ -105,6 +105,19 @@ public partial class NavigationUi : CanvasLayer
         Command?.Invoke(new ArriveAtWaypoint(me));
     }
 
+    private Func<double, double, double>? _closure;
+    private string _closureKey = "";
+
+    /// <summary>Closed streets to route around; a new key means other streets, so the route is planned again.</summary>
+    public void Avoid(string key, Func<double, double, double>? closure)
+    {
+        if (key == _closureKey && (_state.Map is null || _state.Map.Router.Closure == _closure)) return;
+        if (key != _closureKey) (_closureKey, _closure) = (key, closure);
+        if (_state.Map is null) return;
+        _state.Map.Router.Closure = _closure;
+        _state.Tracker?.Clear();
+    }
+
     /// <summary>Call after loading a save, so old messages do not pop up again.</summary>
     public void AfterLoad()
     {

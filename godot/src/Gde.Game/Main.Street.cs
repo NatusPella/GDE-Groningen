@@ -19,8 +19,21 @@ public partial class Main
         _streamer.Signals = _signals;
     }
 
-    private void SetupHome() => _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog,
-        () => Open(_closetPages), Translate) { Me = Me, Rented = _session.Profile.HomeOf };
+    private Street.HomeRoomView? _room;
+
+    private void SetupHome()
+    {
+        AddChild(_room = new Street.HomeRoomView(_input, _session.Economy.Home, Translate) { Layer = 5, Visible = false });
+        _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
+        {
+            Me = Me, Rented = _session.Profile.HomeOf,
+            Inside = () =>
+            {
+                _sheet?.Close();
+                _room.Show(Me);
+            },
+        };
+    }
 
     private (string Prompt, Action Do)? HomeAction(WorldPos at)
     {

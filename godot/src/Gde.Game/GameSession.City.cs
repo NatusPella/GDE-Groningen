@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Pedestrians;
 using Gde.Places;
 using Gde.Police;
+using Gde.Services;
 
 namespace Gde.Game;
 
@@ -27,6 +28,10 @@ public sealed partial class GameSession : IMuggingSurroundings
         && Simulation.Find(player) is { } p && !World.Terrain!.IsWater(p.Position.X, p.Position.Y);
 
     bool IPedestrianEnvironment.Wanted(PlayerId player) => Police.Status(player).Stars > 0;
+
+    double IPedestrianEnvironment.GreetFactor(PlayerId player) => Business.Reputation.GreetFactor(player);
+    double IPedestrianEnvironment.StareChance(PlayerId player) => Business.Reputation.StareChance(player);
+    int IPedestrianEnvironment.ExtraWalkers(WorldPos where) => AgendaRules.ExtraWalkers(Services.Catalog, where, Clock.Day, Clock.Hour);
 
     bool IPedestrianEnvironment.Conquered(PlayerId player, WorldPos where) =>
         PlaceCatalog.AreaAt(AreaLevel.Neighbourhood, where.X, where.Y) is { } area && Muggings.Conquered(player, area.Id);

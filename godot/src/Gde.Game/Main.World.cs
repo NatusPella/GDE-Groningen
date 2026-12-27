@@ -99,11 +99,15 @@ public partial class Main
         foreach (var rage in _session.Rage.Rages)
             _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
                 AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move);
+        var quake = _session.Services.Incidents.Quake;
         foreach (var v in _session.Vehicles.Vehicles)
         {
             if (Hidden(v)) continue;
+            // parked bikes rattle on their stands in a quake
+            var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle
+                ? Gde.Services.IncidentRules.BikeWobble(_session.Simulation.TickCount * Simulation.TickSeconds, quake.Amplitude, v.Position.X + v.Position.Y) : 0;
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
-            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
+            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
                 (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v), two && v.Driver is not null, v.Tuning);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);

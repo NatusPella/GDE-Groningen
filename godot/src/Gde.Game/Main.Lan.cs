@@ -45,6 +45,7 @@ public partial class Main
     {
         _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe };
         AddChild(new VotePanel(_lan!, _texts));
+        AddChild(new LobbyPanel(_lan!, _texts, () => _hud?.SetMenu(false)));
         AddChild(_social = new SocialPanel(_lan!, _texts));
         AddChild(_remote);
         var host = args.ContainsKey("--host");

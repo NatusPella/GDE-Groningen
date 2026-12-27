@@ -81,6 +81,7 @@ public partial class Main
         if (_nav is not null)
         {
             _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false);
+            AvoidClosures();
             _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, Math.PI / 2 - (_driving ? _heading : _walker.Rotation.Y), _cameraYaw,
                 _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);
         }
@@ -98,7 +99,11 @@ public partial class Main
             : null);
         var weather = _session.Weather.At(FocusX, FocusY);
         var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;
-        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, Indoors: indoors, ClosedCabin: _driving));
+        // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
+        var on = Gde.Services.AgendaRules.SoundAt(_session.Services.Catalog, Focus, _session.Clock.Day, _session.Clock.Hour, out var gain);
+        var fair = on?.Kind.Sound == "kermis";
+        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, Indoors: indoors, ClosedCabin: _driving,
+            Crowd: fair ? 0 : gain, Fair: fair ? gain : 0));
         var near = 0;
         foreach (var car in _session.Traffic.Vehicles)
             if (near < _nearTraffic.Length && car.Kind != VehicleKind.Bike && Math.Abs(car.Position.X - FocusX) < 40 && Math.Abs(car.Position.Y - FocusY) < 40)
@@ -135,4 +140,14 @@ public partial class Main
         VehicleFamily.Boat => EngineKind.Outboard,
         _ => EngineKind.Petrol,
     };
+
+    // the route planner goes around streets an event closed (#203)
+    private void AvoidClosures()
+    {
+        var (catalog, day, hour) = (_session.Services.Catalog, _session.Clock.Day, _session.Clock.Hour);
+        var key = 0L;
+        for (var i = 0; i < catalog.Events.Count; i++)
+            if (Gde.Services.AgendaRules.IsActive(catalog.Events[i], day, hour)) key |= 1L << (i % 64);
+        _nav!.Avoid(key == 0 ? "" : key.ToString(), key == 0 ? null : (x, y) => Gde.Services.AgendaRules.RoutePenalty(catalog, new WorldPos(x, y), _session.Clock.Day, _session.Clock.Hour));
+    }
 }

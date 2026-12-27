@@ -27,11 +27,13 @@ public static class GuestActionTests
         {
             // as LanGame does on both sides
             Game.Simulation.Add(new SocialSystem(Game.Economy.Wallet));
+            Game.Simulation.Add(Lobby);
             var info = new HandshakeInfo("test");
             Host = new HostSession(Game.Simulation, Replication.Create(Game), new HostOptions(info) { Shares = static key => key is not ("traffic" or "pedestrians") });
             Host.JoinLocal("Gastvrouw");
             var guest = Mine = Open();
             guest.Simulation.Add(new SocialSystem(guest.Economy.Wallet));
+            guest.Simulation.Add(new LobbySystem());
             Host.Accept(_link.B);
             Client = new ClientSession(_link.A, Replication.Create(guest), new ClientOptions(info) { Name = "Gast" });
             Run(1);
@@ -39,6 +41,7 @@ public static class GuestActionTests
         }
 
         public PlayerId Guest => Client.Player;
+        public readonly LobbySystem Lobby = new();
         /// <summary>The guest's own copy of the game, filled as LanGame and Main do it.</summary>
         public GameSession Mine = null!;
         public GuestMirror? Mirror;

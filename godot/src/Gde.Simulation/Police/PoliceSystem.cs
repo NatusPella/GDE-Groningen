@@ -38,7 +38,6 @@ public sealed partial class PoliceSystem : ISystem
     public PoliceSettings Settings { get; set; }
 
     public IReadOnlyList<SpeedCamera> Cameras => _cameras;
-    public bool CameraBroken(int camera) => _broken[camera];
 
     public PoliceStatus Status(PlayerId player)
     {
