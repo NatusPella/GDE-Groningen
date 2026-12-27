@@ -39,7 +39,7 @@ public sealed class VoiceTriggers(PlayerId me)
         ("koe.close", "cow chase stages"), ("koe.ram", "cow chase stages"), ("koe.broken", "cow chase stages"), ("koe.thanks", "cow chase stages"),
         ("koe.greet", "Ome Jan at the gate"), ("koe.duo", "cow chase stages"),
         ("wagon.rush", "no rush hour at the snack wagon"), ("wagon.open", "WagonGranted is never published"),
-        ("swim.hello", "PlayerSwimming is never published"), ("swim.careful", "PlayerSwimming is never published"),
+        ("swim.hello", "no remark when going for a swim"), ("swim.careful", "no remark when going for a swim"),
         ("career.trein", "the port awards no work in this trade"), ("career.padel", "the port awards no work in this trade"),
         ("career.race", "the port awards no work in this trade"), ("wagon.customer.leave", "no waiting customers at the snack wagon"),
         ("mission.drunk", "drunk extras of a mission"), ("mission.charge", "drunk extras of a mission"), ("museum.guard", "museum guards are not cued"),

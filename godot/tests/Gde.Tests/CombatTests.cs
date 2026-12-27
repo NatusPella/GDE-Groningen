@@ -42,6 +42,22 @@ public static class CombatTests
         public WorldPos Hospital(WorldPos from) => new(500, 500);
     }
 
+    [Test]
+    public static void ATiredSwimmerLosesHealthUntilOutOfTheWater()
+    {
+        var game = new Game(1);
+        var one = new PlayerId(1);
+        game.Publish(new PlayerSwimming(one, true));
+        game.Run(5);
+        var tired = game.View(one).Health;
+        Check.That(tired < 95, $"tired: {tired}");
+        Check.Equal(1, game.Count<CombatNotice>(n => n.Text == CombatText.Exhausted));
+        game.Publish(new PlayerLeftWater(one));
+        var ashore = game.View(one).Health;
+        game.Run(5);
+        Check.That(game.View(one).Health >= ashore, "it stops ashore");
+    }
+
     private sealed class Game
     {
         public readonly Arsenal Arsenal = new();

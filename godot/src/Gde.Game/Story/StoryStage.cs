@@ -138,8 +138,7 @@ public partial class StoryStage : Node3D
             }
         }
         Span<Solid> solids = stackalloc Solid[32];
-        var z = _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height);
-        OnFoot.PushOut(ref _mateX, ref _mateY, z, solids[..fleet.CopySolids(solids, _mateX, _mateY, 8)]);
+        OnFoot.PushOut(ref _mateX, ref _mateY, terrain.GroundHeight(_mateX, _mateY, focus.Height), solids[..fleet.CopySolids(solids, _mateX, _mateY, 8)]);
         var seed = Seed(Tessa ? "speaker.tammo" : "speaker.tessa");
         people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
             _mateHeading, _mateSpeed, seed);
