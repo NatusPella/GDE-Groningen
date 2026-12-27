@@ -20,7 +20,7 @@ public partial class Main
     }
 
     private void SetupHome() => _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog,
-        () => Open(_closetPages), Translate) { Me = Me };
+        () => Open(_closetPages), Translate) { Me = Me, Rented = _session.Profile.HomeOf };
 
     private (string Prompt, Action Do)? HomeAction(WorldPos at)
     {

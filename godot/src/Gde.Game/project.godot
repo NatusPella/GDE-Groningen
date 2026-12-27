@@ -5,6 +5,9 @@ config/name="GDE Groningen"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 
+[audio]
+general/text_to_speech=true
+
 [display]
 window/size/viewport_width=1920
 window/size/viewport_height=1080

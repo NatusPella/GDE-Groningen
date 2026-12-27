@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Economy;
 using Gde.Linked;
+using Gde.Linked.Menu;
 using Gde.Linked.Multiplayer;
 using Gde.Net;
 using Gde.Traffic;
@@ -208,5 +209,21 @@ public static class GuestActionTests
         table.Client.Submit(new Gde.Combat.PassiveCommand(table.Guest, false));
         table.Run(0.5);
         Check.That(!table.Game.Combat.View(table.Guest).Passive && table.Game.Combat.View(new PlayerId(1)).Passive, "passive mode is per player");
+    }
+
+    [Test]
+    public static void GuestChoosesDifficultyAndStartHomeForThemselves()
+    {
+        var table = new Table();
+        var profile = table.Game.Profile;
+        table.Client.Submit(new SetDifficultyCommand(table.Guest, Gde.Combat.Difficulty.Ontspannen));
+        table.Client.Submit(new ChooseStartHomeCommand(table.Guest, "dak"));
+        table.Run(0.5);
+        Check.That(profile.Chosen(table.Guest) == Gde.Combat.Difficulty.Ontspannen && profile.HomeOf(table.Guest) == "dak", "the guest's choice did not arrive");
+        Check.That(profile.Chosen(new PlayerId(1)) is null && profile.HomeOf(new PlayerId(1)) == ProfileSystem.DefaultHome, "it changed the other player");
+        // claiming to be somebody else does not help
+        table.Client.Submit(new SetDifficultyCommand(new PlayerId(1), Gde.Combat.Difficulty.Uitdagend));
+        table.Run(0.5);
+        Check.That(profile.Chosen(new PlayerId(1)) is null && profile.Chosen(table.Guest) == Gde.Combat.Difficulty.Uitdagend, "chose for another player");
     }
 }

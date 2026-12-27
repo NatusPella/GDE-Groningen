@@ -9,17 +9,57 @@ namespace Gde.Game.Ui;
 /// <summary>The settings, applied and saved at once. Every player has their own.</summary>
 public static class SettingsPage
 {
-    public static Control Build(SettingsStore store, Texts texts, Control? extra = null)
+    /// <summary>The lines the search of the menu finds, with other words for them.</summary>
+    public static readonly (string Key, string Extra)[] Lines =
+    [
+        ("ui.settings.fullscreen", "volledig scherm venster"),
+        ("ui.settings.vsync", "beeld tearing"),
+        ("ui.settings.graphics", "kwaliteit schaduw prestaties"),
+        ("ui.settings.distance", "ver kijken zicht"),
+        ("ui.settings.volume", "geluid"),
+        ("ui.settings.music", "radio geluid"),
+        ("ui.settings.sfx", "geluid"),
+        ("ui.settings.voice", "spraak geluid"),
+        ("ui.settings.muted", "stil"),
+        ("ui.settings.autosave", "opslaan"),
+        ("ui.settings.lessons", "uitleg hints tips"),
+        ("ui.settings.hud", ""),
+        ("ui.settings.minimap", "kaartje"),
+        ("ui.settings.scale", "tekst groter letters"),
+        ("ui.settings.mouse", "camera"),
+        ("ui.settings.invert", "camera"),
+        ("ui.settings.fov", "beeldhoek gezichtsveld camera"),
+        ("ui.settings.subtitles_on", "ondertitels"),
+        ("ui.settings.subsize", "ondertitels groter"),
+        ("ui.settings.subback", "ondertitels achtergrond contrast"),
+        ("ui.settings.dialect", "gronings fries vertaling"),
+        ("ui.settings.captions", "doof slechthorend geluid"),
+        ("ui.settings.colors", "kleurenblind"),
+        ("ui.settings.reduce_motion", "misselijk bewegingsziekte flitsen"),
+        ("ui.settings.shake", "camera trillen"),
+        ("ui.settings.narration", "voorlezen spraak blind"),
+        ("ui.settings.notices", "meldingen rust"),
+    ];
+
+    public static Control Build(SettingsStore store, Texts texts, Control? extra = null, string? focus = null)
     {
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true };
         var page = UiTheme.Column(10);
         page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(page);
         var now = store.Current;
+        void Pick<T>(string key, T value, Action<T> changed) where T : struct, Enum
+        {
+            var name = key[(key.LastIndexOf('.') + 1)..];
+            Choice(page, texts, key, [.. Enum.GetNames<T>().Select(n => $"ui.option.{name}.{n.ToLowerInvariant()}")],
+                Array.IndexOf(Enum.GetValues<T>(), value), i => changed(Enum.GetValues<T>()[i]));
+        }
 
         Heading(page, texts, "ui.settings.video");
         Toggle(page, texts, "ui.settings.fullscreen", now.Fullscreen, on => store.Set(s => s with { Fullscreen = on }));
         Toggle(page, texts, "ui.settings.vsync", now.VSync, on => store.Set(s => s with { VSync = on }));
+        Pick("ui.settings.graphics", now.Graphics, v => store.Set(s => s with { Graphics = v }));
+        Pick("ui.settings.distance", now.ViewDistance, v => store.Set(s => s with { ViewDistance = v }));
         Heading(page, texts, "ui.settings.sound");
         Slider(page, texts, "ui.settings.volume", 0, 1, now.Volume, v => store.Set(s => s with { Volume = v }));
         Slider(page, texts, "ui.settings.music", 0, 1, now.Music, v => store.Set(s => s with { Music = v }));
@@ -42,7 +82,23 @@ public static class SettingsPage
         Heading(page, texts, "ui.settings.camera");
         Slider(page, texts, "ui.settings.mouse", 0.25, 3, now.MouseSensitivity, v => store.Set(s => s with { MouseSensitivity = v }));
         Toggle(page, texts, "ui.settings.invert", now.InvertLook, on => store.Set(s => s with { InvertLook = on }));
+        Slider(page, texts, "ui.settings.fov", GameSettings.MinFov, GameSettings.MaxFov, now.Fov, v => store.Set(s => s with { Fov = v }), step: 1);
+        Heading(page, texts, "ui.settings.subtitles");
+        Toggle(page, texts, "ui.settings.subtitles_on", now.Subtitles, on => store.Set(s => s with { Subtitles = on }));
+        Pick("ui.settings.subsize", now.SubtitleSize, v => store.Set(s => s with { SubtitleSize = v }));
+        Pick("ui.settings.subback", now.SubtitleBack, v => store.Set(s => s with { SubtitleBack = v }));
+        Toggle(page, texts, "ui.settings.dialect", now.DialectHelp, on => store.Set(s => s with { DialectHelp = on }));
+        Toggle(page, texts, "ui.settings.captions", now.Captions, on => store.Set(s => s with { Captions = on }));
+        Heading(page, texts, "ui.settings.access");
+        Pick("ui.settings.colors", now.Colors, v => store.Set(s => s with { Colors = v }));
+        Toggle(page, texts, "ui.settings.reduce_motion", now.ReduceMotion, on => store.Set(s => s with { ReduceMotion = on }));
+        Pick("ui.settings.shake", now.Shake, v => store.Set(s => s with { Shake = v }));
+        Toggle(page, texts, "ui.settings.narration", now.Narration, on => store.Set(s => s with { Narration = on }));
+        Pick("ui.settings.notices", now.Notices, v => store.Set(s => s with { Notices = v }));
         if (extra is not null) page.AddChild(extra);
+        // found with the search: put the focus on that line
+        if (focus is not null && page.FindChild(focus.Replace('.', '_'), true, false) is Control found)
+            (found.GetChildCount() > 1 ? found.GetChild<Control>(1) : found).CallDeferred(Control.MethodName.GrabFocus);
         return scroll;
     }
 
@@ -52,6 +108,7 @@ public static class SettingsPage
     private static HBoxContainer Line(Container page, Texts texts, string key)
     {
         var line = UiTheme.Row(16);
+        line.Name = key.Replace('.', '_');
         var label = UiTheme.Label(texts[new(key)]);
         label.CustomMinimumSize = new Vector2(360, 0);
         line.AddChild(label);
@@ -83,11 +140,11 @@ public static class SettingsPage
     }
 
     private static void Slider(Container page, Texts texts, string key, double min, double max, double value,
-        Action<double> changed, bool onRelease = false)
+        Action<double> changed, bool onRelease = false, double step = 0.05)
     {
         var slider = new HSlider
         {
-            MinValue = min, MaxValue = max, Step = 0.05, Value = value,
+            MinValue = min, MaxValue = max, Step = step, Value = value,
             CustomMinimumSize = new Vector2(280, 24), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
         };
         var dragging = false;

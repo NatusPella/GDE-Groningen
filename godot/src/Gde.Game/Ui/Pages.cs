@@ -29,7 +29,10 @@ public partial class Hud
             case "verhaal": return StoryPage();
             case "spelers": return PlayersPage();
             case "opslaan": return SavePage(false);
-            case "instellingen": return SettingsPage.Build(_settings, _texts, _systems?.ExtraSettings?.Invoke());
+            case "instellingen":
+                var focus = _focusSetting;
+                _focusSetting = null;
+                return SettingsPage.Build(_settings, _texts, _systems?.ExtraSettings?.Invoke(), focus);
             case "besturing": return ControlsPage();
             case "over": return AboutPage();
             default: return Text("ui.not_yet");
@@ -131,6 +134,7 @@ public partial class Hud
             line.AddChild(UiTheme.Label(_texts[new TextKey(text)]));
             page.AddChild(line);
         }
+        page.AddChild(UiTheme.Button(_texts[new(_practice.Active ? "ui.practice.stop" : "ui.practice.start")], TogglePractice));
         // the rebinding screen, when the game has one
         if (_systems?.Rebind is { } rebind) page.AddChild(UiTheme.Button(_texts[new("input.open")], rebind, true));
         return page;

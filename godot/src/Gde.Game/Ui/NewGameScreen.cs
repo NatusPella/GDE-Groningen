@@ -40,6 +40,11 @@ public partial class NewGameScreen(NewGame choices, Texts texts) : PanelContaine
         foreach (var child in _lines.GetChildren()) { _lines.RemoveChild(child); child.QueueFree(); }
         Line(focus, "combatui.settings.difficulty", $"combatui.difficulty.{choices.Difficulty.ToString().ToLowerInvariant()}",
             () => choices.Difficulty = (Difficulty)(((int)choices.Difficulty + 1) % 3));
+        Line(focus, "ui.new.home", $"ui.home.{choices.Home}", choices.NextHome);
+        var about = UiTheme.Label(T($"ui.home.{choices.Home}.info"), UiTheme.HelpSize);
+        about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        about.CustomMinimumSize = new Vector2(616, 0);
+        _lines.AddChild(about);
         Line(focus, "ui.new.hero", choices.Hero.Name().Id, () => choices.Hero = choices.Hero == Hero.Tammo ? Hero.Anita : Hero.Tammo);
         foreach (var field in NewGame.Looks)
             Line(focus, $"wardrobe.appearance.field.{field}", $"wardrobe.appearance.{field}.{choices.Value(field)}", () => choices.Next(field));

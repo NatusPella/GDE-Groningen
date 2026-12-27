@@ -35,11 +35,13 @@ public partial class Main : Node3D
         ReadTestArguments(args);
         _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0 || args.ContainsKey("--title");
 
+        if (!WorldPresent(data, args.GetValueOrDefault("--world") ?? GamePaths.Data("world"))) return;
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
         var (x, y) = _route.At(0);
         if (ArgumentPosition(args, "--at") is { } at) (x, y) = (at.X, at.Y);
         (_originX, _originY) = (x, y);
+        _fixedQuality = args.ContainsKey("--quality");
         SetupScene(args);
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
@@ -95,6 +97,7 @@ public partial class Main : Node3D
         }
         _streamer.Update(focusX, focusY, !_ready);
         Draw(delta);
+        UpdateLoading(focusX, focusY);
 
         if (!_ready)
         {

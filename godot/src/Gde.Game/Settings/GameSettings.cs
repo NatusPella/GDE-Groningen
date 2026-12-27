@@ -2,6 +2,13 @@ using Gde.Ui;
 
 namespace Gde.Settings;
 
+public enum SubtitleSize { Normal, Large, Larger }
+public enum SubtitleBack { None, Soft, Full }
+public enum ColorMode { Off, Deuteranopia, Protanopia, Tritanopia }
+public enum ShakeMode { On, Less, Off }
+public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
+public enum ViewDistance { Near, Normal, Far }
+
 /// <summary>The choices of one player on this machine. Never shared and never part of a save.</summary>
 public sealed record GameSettings
 {
@@ -25,6 +32,29 @@ public sealed record GameSettings
     public double MouseSensitivity { get; init; } = 1;
     public bool InvertLook { get; init; }
 
+    public const double MinFov = 50, MaxFov = 90, DefaultFov = 64;
+    public double Fov { get; init; } = DefaultFov;
+    public GraphicsLevel Graphics { get; init; } = GraphicsLevel.Hoog;
+    public ViewDistance ViewDistance { get; init; } = ViewDistance.Normal;
+
+    public bool Subtitles { get; init; } = true;
+    public SubtitleSize SubtitleSize { get; init; }
+    public SubtitleBack SubtitleBack { get; init; }
+    /// <summary>The Dutch under a Gronings or Frisian line.</summary>
+    public bool DialectHelp { get; init; } = true;
+    /// <summary>Short words for sounds that matter.</summary>
+    public bool Captions { get; init; }
+    public NoticeLevel Notices { get; init; }
+
+    public ColorMode Colors { get; init; }
+    /// <summary>No shaking and no flashes.</summary>
+    public bool ReduceMotion { get; init; }
+    public ShakeMode Shake { get; init; }
+    /// <summary>Read notices, prompts and menu choices aloud with the voice of the computer.</summary>
+    public bool Narration { get; init; }
+
+    public double ShakeFactor => ReduceMotion || Shake == ShakeMode.Off ? 0 : Shake == ShakeMode.Less ? 0.35 : 1;
+
     public GameSettings Clamped() => this with
     {
         Volume = Clamp(Volume, 0, 1, 1),
@@ -35,6 +65,14 @@ public sealed record GameSettings
         UiScale = Clamp(UiScale, MinScale, MaxScale, 1),
         MouseSensitivity = Clamp(MouseSensitivity, 0.25, 3, 1),
         Hud = Enum.IsDefined(Hud) ? Hud : HudMode.Slim,
+        Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
+        Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsLevel.Hoog,
+        ViewDistance = Enum.IsDefined(ViewDistance) ? ViewDistance : ViewDistance.Normal,
+        SubtitleSize = Enum.IsDefined(SubtitleSize) ? SubtitleSize : SubtitleSize.Normal,
+        SubtitleBack = Enum.IsDefined(SubtitleBack) ? SubtitleBack : SubtitleBack.None,
+        Notices = Enum.IsDefined(Notices) ? Notices : NoticeLevel.All,
+        Colors = Enum.IsDefined(Colors) ? Colors : ColorMode.Off,
+        Shake = Enum.IsDefined(Shake) ? Shake : ShakeMode.On,
     };
 
     private static double Clamp(double value, double min, double max, double fallback) =>

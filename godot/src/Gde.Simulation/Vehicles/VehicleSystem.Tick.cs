@@ -163,7 +163,7 @@ public sealed partial class VehicleSystem
         if (raw <= 0 || v.Wrecked) return;
         if (v.Disabled) { v.BurnLeft -= raw * 0.06; return; }
         var spec = v.Spec;
-        if (v.Driver is not null) raw *= PlayerCrash;
+        if (v.Driver is { } driver) raw *= PlayerCrash * (DriverDamage?.Invoke(driver) ?? 1);
         else if (spec.TwoWheeled && raw >= 6) v.Fallen = true;
         v.Health = Math.Max(0, v.Health - raw * CrashScale);
         var tyred = spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Tractor || spec.TwoWheeled;

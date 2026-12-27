@@ -164,7 +164,7 @@ public partial class Main
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ);
         if (_director?.Filming ?? false) return;
         if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
-        _camera.Fov = 70;
+        _camera.Fov = _fov;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);
@@ -183,7 +183,7 @@ public partial class Main
         var floor = (float)_session.World.Terrain!.TerrainHeight(_camera.Position.X + _originX, _camera.Position.Z + _originY) + 0.5f;
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         _camera.LookAt(body + Vector3.Up * 1.5f);
-        if (_servicesView is not null) _camera.Position += _servicesView.CameraShake();
+        if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
 
     // the camera comes closer rather than look from inside a building

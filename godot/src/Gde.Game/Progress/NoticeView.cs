@@ -24,6 +24,7 @@ public sealed partial class NoticeView : CanvasLayer
         _label.AddThemeColorOverride("font_outline_color", Colors.Black);
         AddChild(_label);
         (_label.AnchorLeft, _label.AnchorTop, _label.AnchorRight, _label.AnchorBottom) = (0.62f, 0.22f, 0.98f, 0.6f);
+        Ui.UiZones.Adopt(_label, Ui.UiZone.TopRight);
     }
 
     public override void _Process(double delta)

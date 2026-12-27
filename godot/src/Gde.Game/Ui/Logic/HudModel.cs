@@ -107,17 +107,17 @@ public sealed class HudModel(PlayerId player)
             switch (events[i])
             {
                 case MoneyChanged m when m.Player == Player: _moneyAge = 0; break;
-                case PoliceNotice n when n.Player == Player: Add(new(n.Text), length); break;
+                case PoliceNotice n when n.Player == Player: Add(new(n.Text, Priority: Notice.Urgent), length); break;
                 case VehicleRefused r when r.Player == Player: Add(new(r.Reason), length); break;
                 case Refused r when r.Player == Player: Add(new(r.Why), length); break;
                 case GameImportFailed f when f.Player == Player: Add(new(f.Reason), length); break;
                 case GameImported g when g.Player == Player: Add(new(new("ui.notice.imported")), length); break;
-                case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From), length); break;
+                case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
                 case StepCompleted s when s.Player == Player:
-                    Add(new(new("ui.notice.step_done"), new TextKey($"story.{s.Step}.title"), s.Reward), length);
+                    Add(new(new("ui.notice.step_done"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
                     break;
                 case MissionFailed f when f.Player == Player:
-                    Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title")), length);
+                    Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission), length);
                     break;
                 case CareerLevelUp c when c.Player == Player: Add(new(new("ui.notice.level_up"), c.Title, c.Level), length); break;
                 case MissionInvited m when m.Player == Player:
