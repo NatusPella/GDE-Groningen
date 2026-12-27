@@ -72,6 +72,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     public Atmosphere.AtmosphereDirector? Lamps { get; set; }
     /// <summary>Told of the traffic lights of near cells, so their lamps change.</summary>
     public Street.SignalLamps? Signals { get; set; }
+    public Living.BenchIndex? Benches { get; set; }
     private readonly Dictionary<InstanceKind, Mesh> _props = [];
     // one mesh per line of text on a board, shared by every board that says the same
     private readonly Dictionary<(string, float, uint), (TextMesh Mesh, float Width)> _letters = [];
@@ -409,6 +410,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var items = part.Items!;
         if (tile.Level == Level.Near) Lamps?.AddLamps(cell, cell.X, cell.Y, part.Kind, items);
         if (tile.Level == Level.Near) Signals?.Add(cell, cell.X, cell.Y, part.Kind, items);
+        if (tile.Level == Level.Near) Benches?.Add(cell, cell.X, cell.Y, part.Kind, items);
         // the range is measured from the middle of the instances, a cell reaches further than that
         if (TreeSpecies.Of(part.Kind) is { } species)
         {
@@ -630,6 +632,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         Lamps?.RemoveLamps(cell);
         Signals?.Remove(cell);
+        Benches?.Remove(cell);
         if (cell.Green is var (gx, gy)) _green.Remove(gx, gy);
         FreeBody(cell);
         FreeLettering(cell);

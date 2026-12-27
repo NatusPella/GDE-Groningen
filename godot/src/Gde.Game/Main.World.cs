@@ -154,9 +154,11 @@ public partial class Main
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
             var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
-            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0));
+            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0) | (_sitting ? Gde.Anim.Posture.Sit : 0));
+            KeepSitting();
             // behind the wheel the figure gets in and is then left to the vehicle
             var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
+                : _sitting ? CharacterAction.Sit
                 : _stance.Crouching ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);

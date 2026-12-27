@@ -421,6 +421,7 @@ public partial class CharacterRenderer : Node3D
             if (cue.Down) action = CharacterAction.Down;
             else if (action == CharacterAction.Move && (cue.Posture & Posture.Crouch) != 0) action = CharacterAction.Crouch;
             else if (action == CharacterAction.Move && (cue.Posture & Posture.Wave) != 0) action = CharacterAction.Wave;
+            else if (action == CharacterAction.Move && (cue.Posture & Posture.Sit) != 0) action = CharacterAction.Sit;
         }
 
         var p = new AnimParams

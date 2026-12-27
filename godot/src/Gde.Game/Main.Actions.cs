@@ -47,6 +47,7 @@ public partial class Main
     private (string Prompt, Action Do)? SecondAction()
     {
         if (_driving || Carried) return null;
+        if (LivingAction(Focus) is { } living) return living;
         if (Guest) return GuestSecondAction();
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));

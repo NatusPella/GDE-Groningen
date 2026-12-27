@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Controls;
@@ -13,7 +12,8 @@ namespace Gde.Game.Street;
 /// </summary>
 public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<TextKey, string> texts) : CanvasLayer
 {
-    private sealed record Plan(float W, float D, float[][] Walls);
+    /// <summary>The floor plan and the colours of the home this player walks into.</summary>
+    public Func<PlayerId, (string Id, HomePlan Plan, PaletteDef Palette)>? Layout { get; set; }
 
     private const float Height = 2.6f, Eye = 1.6f;
     private const double Speed = 2.2;
@@ -26,8 +26,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
     public void Show(PlayerId me)
     {
-        var plan = JsonSerializer.Deserialize<Dictionary<string, Plan>>(File.ReadAllText(GamePaths.DataSource("economy", "homeplans.json")),
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })![HomeSystem.Flat];
+        var (id, plan, palette) = Layout!(me);
+        float width = (float)plan.W, depth = (float)plan.D;
         foreach (var child in GetChildren()) child.QueueFree();
         var screen = new SubViewportContainer { Stretch = true };
         screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -44,10 +44,10 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             },
         });
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 30, 0), LightEnergy = 0.6f });
-        Box(viewport, plan.W / 2, -0.05f, plan.D / 2, plan.W, 0.1f, plan.D, new Color(0.62f, 0.48f, 0.34f));
-        var wall = new Color(0.9f, 0.86f, 0.77f);
+        Box(viewport, width / 2, -0.05f, depth / 2, width, 0.1f, depth, Hex(palette.Floor));
+        var wall = Hex(palette.Wall);
         // the plan leaves the window side open; here it is a wall as well
-        foreach (var w in plan.Walls.Append([0, 0, plan.W, 0]))
+        foreach (var w in plan.Walls.Append([0, 0, width, 0]))
         {
             var length = new Vector2(w[2] - w[0], w[3] - w[1]).Length();
             Box(viewport, (w[0] + w[2]) / 2, Height / 2, (w[1] + w[3]) / 2, Math.Abs(w[2] - w[0]) > 0.01f ? length : 0.12f, Height,
@@ -55,9 +55,16 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
 
         var pieces = new List<FloorBox>();
+        foreach (var s in plan.Solids)
+        {
+            var box = new FloorBox(s[0], s[1], s[2], s[3]);
+            pieces.Add(box);
+            Box(viewport, (float)box.X, 0.35f, (float)box.Z, s[2] - s[0], 0.7f, s[3] - s[1], Hex(palette.Fabric));
+        }
+        // bought furniture has its spots in the flats of the tower
         foreach (var piece in HomeSystem.Furniture)
         {
-            if (home.SpotOf(me, piece.Id) is not { } spot) continue;
+            if (!InTower(id) || home.SpotOf(me, piece.Id) is not { } spot) continue;
             var (tall, colour) = Look(piece.Id);
             foreach (var box in HomeSystem.Boxes(spot))
             {
@@ -72,7 +79,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
 
         _walk = new RoomWalk(plan.W, plan.D, plan.Walls, pieces);
-        (_x, _z) = _walk.Entrance(plan.W / 2, 3);
+        (_x, _z) = _walk.Entrance(InTower(id) ? 5.9 : plan.W / 2, InTower(id) ? 2.6 : 3);
         (_yaw, _pitch) = (0, -0.15);
         viewport.AddChild(_camera = new Camera3D { Fov = 70, Current = true });
         Place();
@@ -84,6 +91,10 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         Visible = true;
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
+
+    private static bool InTower(string plan) => plan is "toren" or "galerij" or "hoek" or "dak";
+
+    private static Color Hex(int rgb) => new(((uint)rgb << 8) | 0xffu);
 
     public void Close()
     {

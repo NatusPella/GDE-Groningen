@@ -30,8 +30,12 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     /// <summary>Walks into the own flat.</summary>
     public Action? Inside { get; init; }
 
+    /// <summary>The lift, the garage and the fridge; and the board with homes.</summary>
+    public Action? Extras { get; set; }
+    public Action? Board { get; set; }
+
     public override string Title => IsFlat && Rented is { } rented ? T($"ui.home.{rented(Me)}") : T(Current?.Name ?? Flat.Name);
-    private bool IsFlat => Current is null or { Area: null };
+    private bool IsFlat => Current is null or { Area: null, Address: not null };
     public override IReadOnlyList<string> Tabs => [T("street.home.tab")];
 
     /// <summary>The home whose door the spot is at, or null.</summary>
@@ -57,6 +61,8 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
             return sheet;
         }
         if (IsFlat && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: enter));
+        if (IsFlat && Extras is { } extras) sheet.Line(T("living.home.open"), new Choice(T("street.home.open"), Local: extras));
+        if (Board is { } board) sheet.Line(T("living.board.open"), new Choice(T("street.home.open"), Local: board));
         sheet.Heading(T("street.home.bed"));
         sheet.Line(T("street.home.sleep"),
             [.. Waking.Select(w => new Choice(T("street.home.wake." + w.Key), new ProposeTimeSkipCommand(Me, SkipKind.Sleep, w.Hour)))]);

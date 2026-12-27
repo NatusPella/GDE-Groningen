@@ -105,6 +105,13 @@ public sealed class MapSystem : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
+        // a bought map of the area (the tobacconist): the surroundings of the counter for that player
+        if (happened is Gde.Economy.AreaMapBought map)
+        {
+            if (!_explored.TryGetValue(map.Player, out var owner)) _explored[map.Player] = owner = new Explorer();
+            owner.Fog.Reveal(map.X, map.Y, map.Radius);
+            return;
+        }
         if (happened is not VoteResolved { Kind: VoteKind.Group, Outcome: VoteOutcome.Yes } vote || !vote.Topic.StartsWith(TravelPrefix)) return;
         var parts = vote.Topic.Split('|');
         if (Target(vote.Proposer, parts[0]) is not { } target)
