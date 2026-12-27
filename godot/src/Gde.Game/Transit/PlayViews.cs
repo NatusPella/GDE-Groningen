@@ -42,13 +42,20 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));
         root.AddChild(_info = Banner(Control.LayoutPreset.CenterTop, 70));
         AddChild(_camera = new Camera3D { Far = 32000, Fov = 70 });
-        AddChild(_glider = Model(MapWhite, (new Vector3(16, 0.12f, 1.1f), Vector3.Zero), (new Vector3(0.7f, 0.8f, 6.5f), new Vector3(0, -0.1f, 0.8f)),
-            (new Vector3(3, 0.1f, 0.6f), new Vector3(0, 0.5f, 4)), (new Vector3(0.1f, 1.2f, 0.7f), new Vector3(0, 0.6f, 4))));
+        AddChild(_glider = Glider());
         AddChild(_bird = Model(new Color(0.55f, 0.57f, 0.62f), (new Vector3(0.16f, 0.16f, 0.36f), Vector3.Zero), (new Vector3(0.62f, 0.03f, 0.14f), new Vector3(0, 0.05f, 0)),
             (new Vector3(0.1f, 0.1f, 0.1f), new Vector3(0, 0.1f, -0.22f))));
     }
 
-    private static readonly Color MapWhite = new(0.95f, 0.95f, 0.93f);
+    private static Node3D Glider()
+    {
+        var node = new Node3D { Visible = false };
+        // the model looks the other way than the flight of Fly
+        var model = new MeshInstance3D { Mesh = VehicleModels.Models.Extra("zweefvliegtuig"), Rotation = new Vector3(0, Mathf.Pi, 0) };
+        VehicleModels.Models.Apply(model, VehicleModels.Models.DefaultGlider);
+        node.AddChild(model);
+        return node;
+    }
 
     private static Node3D Model(Color color, params (Vector3 Size, Vector3 At)[] boxes)
     {

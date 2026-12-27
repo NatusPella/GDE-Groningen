@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
-/// (menu:tab/part, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
+/// (menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
 /// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
@@ -41,7 +41,8 @@ public partial class Main
         foreach (var open in args.GetValueOrDefault("--open")?.Split(',') ?? [])
         {
             var parts = open.Split('@');
-            _opens.Add((double.Parse(parts[1], CultureInfo.InvariantCulture), parts[0]));
+            // without a time: as soon as the world is there
+            _opens.Add((parts.Length > 1 ? double.Parse(parts[1], CultureInfo.InvariantCulture) : 0, parts[0]));
         }
         _opens.Sort((a, b) => a.At.CompareTo(b.At));
     }
@@ -99,7 +100,9 @@ public partial class Main
         {
             case "menu":
                 var path = name.Split('/');
-                _hud.OpenMenu(path[0], path.Length > 1 ? path[1] : null);
+                // menu:2 is the third tab
+                var tab = int.TryParse(path[0], out var index) ? _hud.TabId(index) : path[0];
+                _hud.OpenMenu(tab, path.Length > 1 ? path[1] : null);
                 break;
             case "sheet":
                 Open(name switch

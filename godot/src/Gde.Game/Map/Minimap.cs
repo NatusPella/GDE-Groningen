@@ -231,8 +231,10 @@ public partial class Minimap : Control
         if (_state.Tracker is { Target: not null } tracker) label = string.Format(_texts[new TextKey("map.minimap_goal")], label, MapText.Distance(_texts, tracker.RemainingM));
         if (label.Length == 0) return;
         var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, 17).X + 20;
-        canvas.DrawRect(new Rect2((Side - width) / 2, Side + 6, width, 28), MapStyle.Ink);
-        canvas.DrawString(font, new Vector2((Side - width) / 2 + 10, Side + 26), label, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
+        // centred under the map; a long line grows to the right, never past the screen edge
+        var left = Math.Max(0, (Side - width) / 2);
+        canvas.DrawRect(new Rect2(left, Side + 6, width, 28), MapStyle.Ink);
+        canvas.DrawString(font, new Vector2(left + 10, Side + 26), label, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
     }
 }
 
