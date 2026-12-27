@@ -31,8 +31,18 @@ public partial class Main
                 _room!.Show(Me);
             },
         };
-        _counterPages = new CounterPages(_session, Translate) { Me = Me, Pets = () => Open(_petPages) };
+        _counterPages = new CounterPages(_session)
+        {
+            Me = Me, Pets = () =>
+            {
+                _counter.Close();
+                Open(_petPages);
+            },
+        };
         _lookPages = new LookPages(_session, Translate) { Me = Me };
+        // the barber and the clothes shop draw their own screen and send from there
+        // (they are made after this, later in the same setup)
+        Godot.Callable.From(() => { _barberPages.Send = _clothesPages.Send = Send; }).CallDeferred();
         _homePages!.Extras = () => Open(_homeExtraPages);
         _homePages.Board = () => Open(_housingPages);
         _room!.Layout = player =>
@@ -61,17 +71,22 @@ public partial class Main
             // the workshops also do the looks
             if (shop.Sub is "tuning" or "fietsenmaker") return (T("living.look.open"), () => Open(_lookPages));
             if (CounterPages.Serves(shop.Sub))
-                return (T("living.counter.open"), () =>
-                {
-                    _counterPages.Shop = shop.Sub;
-                    Open(_counterPages);
-                });
+                return (T("living.counter.open"), () => OpenGoods(shop.Sub));
         }
         if (places.Sites.Nearest(SiteSet.Of(SiteKind.Eatery), at.X, at.Y, CounterReach) >= 0)
             return (T("living.eatery.order"), () => Send(new OrderDrinkCommand(Me)));
         if (_benches.Nearest(at.X, at.Y, BenchReach) is { } bench)
             return (T("living.sit.down"), () => Send(new SitCommand(Me, bench.X, bench.Y)));
         return null;
+    }
+
+    // what a shop sells besides goods, on the same shelf as the goods
+    private void OpenGoods(string shop)
+    {
+        _counterPages.Shop = shop;
+        _counter.Open(_counterPages.Build, _counterPages.Icon, _counterPages.Hear);
+        _audio?.PlaySfx("shop_door_chime");
+        Godot.Input.MouseMode = Godot.Input.MouseModeEnum.Visible;
     }
 
     /// <summary>Walking away is standing up.</summary>
@@ -82,7 +97,6 @@ public partial class Main
 
     private void HandleLiving(IEvent happened)
     {
-        _counterPages?.Handle(happened);
         switch (happened)
         {
             case SatDown s when s.Player == Me:
