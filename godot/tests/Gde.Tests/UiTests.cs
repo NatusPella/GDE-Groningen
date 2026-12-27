@@ -6,6 +6,7 @@ using Gde.Ui;
 using Gde.Police;
 using Gde.Saving;
 using Gde.Story;
+using Gde.Wardrobe;
 
 namespace Gde.Tests;
 
@@ -281,5 +282,26 @@ public static class UiAutosaveTests
         Check.That(queue.Log[^1].Notice.Text.Id == "m59" && queue.Log[^1].Clock == 600, "wrong last entry");
         queue.Clear();
         Check.Equal(0, queue.Log.Count);
+    }
+}
+public static class UiNewGameTests
+{
+    private static readonly PlayerId Me = new(1);
+
+    [Test]
+    public static void NewGameSendsOnlyWhatWasChanged()
+    {
+        var catalog = WardrobeCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "wardrobe"));
+        var choices = new NewGame(Me, catalog);
+        Check.That(!choices.Commands().Any(), "the standard sends something");
+        choices.Next("haarstijl");
+        choices.Hero = Hero.Anita;
+        Check.Equal("long", choices.Value("haarstijl"));
+        choices.Next("haarkleur");
+        var commands = choices.Commands().ToList();
+        Check.That(commands is [ChooseHeroCommand { Hero: Hero.Anita }, CreateCharacterCommand created] && created.Values.ContainsKey("haarkleur"), "wrong commands");
+
+        foreach (var field in NewGame.Looks)
+            Check.That(choices.Options(field).All(o => RulesSource.Texts().Any(t => t.Key == $"wardrobe.appearance.{field}.{o}")), $"text missing for {field}");
     }
 }

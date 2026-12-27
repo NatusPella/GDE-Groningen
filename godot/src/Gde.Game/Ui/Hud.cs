@@ -172,7 +172,7 @@ public partial class Hud : CanvasLayer
             if (result.Ok) OnLoaded(result.Message);
             else Say(result.Message.Id);
         };
-        _title.NewGameChosen += () => { CloseTitle(); NewGameChosen?.Invoke(); };
+        _title.NewGameChosen += ShowNewGame;
         _title.SavedGamesChosen += ShowSavedGames;
         _title.TogetherChosen += () => OpenMenu("samen");
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
@@ -180,6 +180,31 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
+    }
+
+    private void ShowNewGame()
+    {
+        if (_systems?.Looks is not { } looks)
+        {
+            StartNewGame(null);
+            return;
+        }
+        var choices = new NewGame(_systems.Player, looks);
+        var screen = new NewGameScreen(choices, _texts);
+        screen.Started += () => StartNewGame(choices);
+        screen.Cancelled += () => { screen.QueueFree(); _title?.Focus(); };
+        _title!.AddChild(screen);
+    }
+
+    private void StartNewGame(NewGame? choices)
+    {
+        CloseTitle();
+        if (choices is not null)
+        {
+            _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
+            foreach (var command in choices.Commands()) CommandIssued?.Invoke(command);
+        }
+        NewGameChosen?.Invoke();
     }
 
     // the slot list over the title screen, without the in-game tabs

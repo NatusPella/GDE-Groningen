@@ -133,5 +133,7 @@
   "ui.settings.game": "Spel",
   "ui.settings.autosave": "Automatisch opslaan",
   "ui.settings.lessons": "Uitleg voor nieuwe spelers",
-  "ui.settings.lessons_again": "Uitleg opnieuw tonen"
+  "ui.settings.lessons_again": "Uitleg opnieuw tonen",
+  "ui.new.start": "Spel starten",
+  "ui.new.hero": "Wie speel je"
 }

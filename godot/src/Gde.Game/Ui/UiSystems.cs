@@ -1,10 +1,12 @@
 using System.Text.Json.Nodes;
+using Gde.Combat;
 using Gde.Core;
 using Gde.Police;
 using Gde.Saving;
 using Gde.Settings;
 using Gde.Story;
 using Gde.Vehicles;
+using Gde.Wardrobe;
 using Godot;
 using Sim = Gde.Core.Simulation;
 
@@ -31,6 +33,9 @@ public sealed class UiSystems
     public Func<double>? ClockMinutes { get; init; }
     /// <summary>Puts the volumes into effect; called on connect and on every change.</summary>
     public Action<GameSettings>? Audio { get; init; }
+    /// <summary>For the choices of a new game; without it "Nieuw spel" starts at once.</summary>
+    public WardrobeCatalog? Looks { get; init; }
+    public Action<Difficulty>? ChooseDifficulty { get; init; }
     public Action? Rebind { get; init; }
     /// <summary>A session with others runs; without it, more than one connected player counts.</summary>
     public Func<bool>? InSession { get; init; }
