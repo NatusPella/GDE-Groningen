@@ -9,8 +9,8 @@ namespace Gde.Game.Ui;
 public sealed record TitleSummary(string? Line, Texture2D? Picture, int Games);
 
 /// <summary>
-/// The main menu of ADR 0096 (launchchoiceui.js, hoofdmenu.js): one large photo card "Doorgaan", tiles for the other
-/// ways in, small round buttons for quitting and reporting. Over the aerial photo until the world is there.
+/// The main menu of route B (ADR 0096): one large photo card "Doorgaan", four tiles beside it, small round buttons
+/// for reporting, about and quitting. Over the aerial photo until the world is there.
 /// </summary>
 public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad, string version) : Control
 {
@@ -18,13 +18,10 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
 
     private readonly List<Button> _items = [];
     private readonly List<Action> _chosen = [];
-    private TextureRect _photo = null!, _thumb = null!, _shade = null!;
-    private MarginContainer _margin = null!;
-    private Button _held = null!;
-    private VBoxContainer _heldBody = null!;
-    private readonly List<Button> _tiles = [];
-    private Button _first = null!;
-    private int _last;
+    private TextureRect _photo = null!, _shade = null!;
+    private Control? _menu;
+    private float _s;
+    private int _last, _numbered;
     private bool _world;
 
     public event Action? ContinueChosen;
@@ -32,6 +29,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     public event Action? SavedGamesChosen;
     public event Action? TogetherChosen;
     public event Action? SettingsChosen;
+    public event Action? AboutChosen;
     public event Action? QuitChosen;
 
     public override void _Ready()
@@ -44,54 +42,8 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         _shade.StretchMode = TextureRect.StretchModeEnum.Scale;
         _shade.Visible = false;
         AddFull(_shade);
-
-        _margin = new MarginContainer();
-        AddFull(_margin);
-        var column = UiTheme.Column(14);
-        column.MouseFilter = MouseFilterEnum.Ignore;
-        _margin.AddChild(column);
-        var logo = TitleArt.Plate(TitleArt.Logo(texts[new("ui.subtitle")]), 30, 20, 5);
-        logo.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        logo.RotationDegrees = -1.5f;
-        column.AddChild(logo);
-        column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-
-        var row = UiTheme.Row(16);
-        column.AddChild(row);
-        var canContinue = summary.Line is not null;
-        row.AddChild(Held(canContinue));
-        if (canContinue) Tile(row, "title.new", "nieuw", () => NewGameChosen?.Invoke());
-        if (canLoad && summary.Games > 0) Tile(row, "title.games", "laden", () => SavedGamesChosen?.Invoke());
-        Tile(row, "ui.title.together", "samen", () => TogetherChosen?.Invoke());
-        Tile(row, "ui.part.instellingen", "instellingen", () => SettingsChosen?.Invoke());
-
-        var foot = UiTheme.Row(14);
-        column.AddChild(foot);
-        Round(foot, "uitgang", "ui.quit", () => QuitChosen?.Invoke());
-        // a fixed address with nothing of the player in it; the browser opens it on this click only
-        Round(foot, "bericht", "title.report", () => OS.ShellOpen(ReportUrl));
-        var age = UiTheme.Row(10);
-        age.AddChild(TitleArt.Label("18", 20));
-        age.AddChild(TitleArt.Label(version, 18, false, TitleArt.SoftInk));
-        var chip = TitleArt.Plate(age, 14, 4, 0, 2);
-        chip.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        foot.AddChild(chip);
-        foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        var hints = UiTheme.Row(18);
-        foreach (var (keys, word) in new[] { ("title.keys.arrows", "title.keys.choose"), ("title.keys.enter", "title.keys.do") })
-        {
-            var hint = UiTheme.Row(8);
-            hint.AddChild(UiTheme.KeyCap(texts[new(keys)]));
-            hint.AddChild(TitleArt.Label(texts[new(word)], 20, false));
-            hints.AddChild(hint);
-        }
-        var plate = TitleArt.Plate(hints, 18, 8, 3);
-        plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        foot.AddChild(plate);
-
-        _first = _items[0];
-        Resized += Fit;
-        Fit();
+        Resized += Build;
+        Build();
         Focus();
     }
 
@@ -107,7 +59,10 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
             if (child is ColorRect back) back.Visible = false;
     }
 
-    public void Focus() => _items[_last].CallDeferred(Control.MethodName.GrabFocus);
+    public void Focus()
+    {
+        if (_items.Count > 0) _items[_last].CallDeferred(Control.MethodName.GrabFocus);
+    }
 
     private void AddFull(Control child)
     {
@@ -126,16 +81,78 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         return new GradientTexture2D { Gradient = gradient, FillFrom = Vector2.Zero, FillTo = new Vector2(0, 1), Width = 4, Height = 256 };
     }
 
-    private Button Item(Action chosen, Color fill)
+    private int P(float value) => (int)MathF.Round(value * _s);
+
+    // the sizes of route B on 1280 by 720, built again when the window changes
+    private void Build()
+    {
+        var s = TitleArt.Scale(Size);
+        if (Size.X <= 0 || (_menu is not null && Math.Abs(s - _s) < 0.01f)) return;
+        _s = s;
+        var focused = _menu is not null && GetViewport().GuiGetFocusOwner() is Button owner && _items.Contains(owner);
+        _menu?.QueueFree();
+        _items.Clear();
+        _chosen.Clear();
+        _menu = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        AddFull(_menu);
+        // under the sheets the HUD puts on the title (new game, saved games)
+        MoveChild(_menu, _shade.GetIndex() + 1);
+
+        var logo = TitleArt.Plate(TitleArt.Logo(texts[new("ui.subtitle")], 1.25f * _s), P(20), P(12), P(5));
+        logo.Position = new Vector2(P(56), P(44));
+        logo.RotationDegrees = -2;
+        _menu.AddChild(logo);
+
+        var row = UiTheme.Row(P(18));
+        row.AnchorTop = row.AnchorBottom = 1;
+        row.OffsetLeft = P(56);
+        row.OffsetTop = row.OffsetBottom = -P(84);
+        row.GrowVertical = GrowDirection.Begin;
+        _menu.AddChild(row);
+        var canContinue = summary.Line is not null;
+        row.AddChild(Held(canContinue));
+        if (canContinue) Tile(row, "title.new", "nieuw", () => NewGameChosen?.Invoke());
+        if (canLoad && summary.Games > 0) Tile(row, "title.games", "laden", () => SavedGamesChosen?.Invoke());
+        Tile(row, "ui.title.together", "samen", () => TogetherChosen?.Invoke());
+        Tile(row, "ui.part.instellingen", "instellingen", () => SettingsChosen?.Invoke());
+        _numbered = _items.Count;
+
+        var foot = UiTheme.Row(P(12));
+        foot.AnchorTop = foot.AnchorBottom = foot.AnchorRight = 1;
+        foot.OffsetLeft = P(56);
+        foot.OffsetRight = -P(56);
+        foot.OffsetTop = foot.OffsetBottom = -P(18);
+        foot.GrowVertical = GrowDirection.Begin;
+        _menu.AddChild(foot);
+        // a fixed address with nothing of the player in it; the browser opens it on this click only
+        Round(foot, "bericht", "title.report", () => OS.ShellOpen(ReportUrl));
+        Round(foot, "info", "title.about", () => AboutChosen?.Invoke());
+        Round(foot, "aan_uit", "ui.quit", () => QuitChosen?.Invoke());
+        var age = UiTheme.Row(P(10));
+        age.AddChild(TitleArt.Label("18", P(17)));
+        age.AddChild(TitleArt.Label(version, P(15), false, TitleArt.SoftInk));
+        var chip = TitleArt.Plate(age, P(9), P(4), 0, 2);
+        chip.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        foot.AddChild(chip);
+        foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        var hint = TitleArt.Plate(TitleArt.Hint(texts[new("title.keys.enter")], texts[new("title.keys.choose")], _s), P(12), P(5), P(3));
+        hint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        foot.AddChild(hint);
+
+        _last = Math.Min(_last, _items.Count - 1);
+        if (focused) Focus();
+    }
+
+    private Button Item(Action chosen, Color fill, int radius, Color ring)
     {
         var button = new Button { ClipContents = false, FocusMode = FocusModeEnum.All };
-        var normal = TitleArt.Box(fill);
-        var focus = TitleArt.Box(Colors.Transparent, 0, 5, 14);
-        focus.BorderColor = UiTheme.Green;
-        focus.SetExpandMarginAll(5);
+        var normal = TitleArt.Box(fill, P(4), P(3), radius);
+        var focus = TitleArt.Box(Colors.Transparent, 0, P(5), radius + P(5));
+        focus.BorderColor = ring;
+        focus.SetExpandMarginAll(P(5));
         button.AddThemeStyleboxOverride("normal", normal);
         button.AddThemeStyleboxOverride("hover", normal);
-        button.AddThemeStyleboxOverride("pressed", TitleArt.Box(fill, 0));
+        button.AddThemeStyleboxOverride("pressed", TitleArt.Box(fill, 0, P(3), radius));
         button.AddThemeStyleboxOverride("focus", focus);
         var index = _items.Count;
         button.Pressed += chosen;
@@ -149,93 +166,74 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     // the one yellow card: continue where you were, or begin
     private Button Held(bool canContinue)
     {
-        _held = Item(() =>
+        var held = Item(() =>
         {
             if (canContinue) ContinueChosen?.Invoke();
             else NewGameChosen?.Invoke();
-        }, UiTheme.Yellow);
-        _thumb = TitleArt.Cover(summary.Picture ?? TitleArt.Photo("luchtfoto"));
-        _thumb.Position = new Vector2(3, 3);
-        _held.AddChild(_thumb);
-        _heldBody = UiTheme.Column(0);
-        _heldBody.MouseFilter = MouseFilterEnum.Ignore;
-        _held.AddChild(_heldBody);
-        var head = UiTheme.Row(10);
-        head.AddChild(TitleArt.IconRect(canContinue ? "hervat" : "nieuw", 34));
-        head.AddChild(TitleArt.Label(texts[new(canContinue ? "ui.title.continue" : "ui.title.new")], 40));
-        head.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        head.AddChild(UiTheme.KeyCap(texts[new("title.keys.enter")]));
-        _heldBody.AddChild(head);
-        var line = TitleArt.Label(canContinue ? summary.Line! : texts[new("title.new.about")], 20, false);
+        }, UiTheme.Yellow, P(12), UiTheme.Green);
+        held.CustomMinimumSize = new Vector2(P(430), P(236));
+        var picture = TitleArt.Cover(summary.Picture ?? TitleArt.Photo("luchtfoto"));
+        picture.Position = new Vector2(P(3), P(3));
+        picture.Size = new Vector2(P(424), P(155));
+        held.AddChild(picture);
+        held.AddChild(new ColorRect { Color = UiTheme.Ink, Position = new Vector2(P(3), P(158)), Size = new Vector2(P(424), P(3)), MouseFilter = MouseFilterEnum.Ignore });
+
+        var band = UiTheme.Row(P(14));
+        band.MouseFilter = MouseFilterEnum.Ignore;
+        band.Position = new Vector2(P(16), P(161));
+        band.Size = new Vector2(P(398), P(72));
+        held.AddChild(band);
+        band.AddChild(TitleArt.IconRect(canContinue ? "hervat" : "nieuw", P(44)));
+        var words = UiTheme.Column(0);
+        words.MouseFilter = MouseFilterEnum.Ignore;
+        words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        words.AddChild(TitleArt.Label(texts[new(canContinue ? "ui.title.continue" : "ui.title.new")], P(34)));
+        var line = TitleArt.Label(canContinue ? summary.Line! : texts[new("title.new.about")], P(15), false);
         line.ClipText = true;
         line.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _heldBody.AddChild(line);
-        return _held;
+        words.AddChild(line);
+        band.AddChild(words);
+        return held;
     }
 
     private void Tile(Container row, string key, string icon, Action chosen)
     {
-        var tile = Item(chosen, UiTheme.Paper);
+        var tile = Item(chosen, UiTheme.Paper, P(10), UiTheme.Green);
+        tile.CustomMinimumSize = new Vector2(P(150), P(150));
         tile.SizeFlagsVertical = SizeFlags.ShrinkEnd;
-        var inside = UiTheme.Column(12);
+        var inside = UiTheme.Column(P(8));
         inside.Alignment = BoxContainer.AlignmentMode.Center;
         inside.MouseFilter = MouseFilterEnum.Ignore;
-        inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 8);
+        inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, P(6));
         tile.AddChild(inside);
-        inside.AddChild(TitleArt.IconRect(icon, 64));
-        var label = TitleArt.Label(texts[new(key)], 28);
+        inside.AddChild(TitleArt.IconRect(icon, P(58)));
+        var label = TitleArt.Label(texts[new(key)], P(21));
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.AddThemeConstantOverride("line_spacing", -6);
         inside.AddChild(label);
         row.AddChild(tile);
-        _tiles.Add(tile);
     }
 
     private void Round(Container row, string icon, string key, Action chosen)
     {
-        var button = Item(chosen, UiTheme.Paper);
-        foreach (var state in new[] { "normal", "hover" }) button.AddThemeStyleboxOverride(state, TitleArt.Box(UiTheme.Paper, 3, 3, 28));
-        var focus = TitleArt.Box(Colors.Transparent, 0, 5, 33);
-        focus.BorderColor = UiTheme.Yellow;
-        focus.SetExpandMarginAll(5);
-        button.AddThemeStyleboxOverride("focus", focus);
-        button.CustomMinimumSize = new Vector2(52, 52);
+        var button = Item(chosen, UiTheme.Paper, P(24), UiTheme.Yellow);
+        button.CustomMinimumSize = new Vector2(P(48), P(48));
         button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         button.TooltipText = texts[new(key)];
         button.AccessibilityName = texts[new(key)];
-        var rect = TitleArt.IconRect(icon, 26);
+        var rect = TitleArt.IconRect(icon, P(25));
         rect.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         button.AddChild(rect);
         row.AddChild(button);
     }
 
-    // the sizes of launchchoiceui's grid: 4 vw at the sides, the card 31 rem wide, its picture 28 vh, the tiles 14 rem
-    private void Fit()
-    {
-        var size = Size;
-        if (size.X <= 0 || _held is null) return;
-        _margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var (side, value) in new[] { ("margin_left", size.X * 0.04f), ("margin_right", size.X * 0.04f), ("margin_top", size.Y * 0.05f), ("margin_bottom", size.Y * 0.04f) })
-            _margin.AddThemeConstantOverride(side, (int)value);
-        var card = MathF.Min(496, size.X * 0.4f);
-        var picture = MathF.Round(size.Y * 0.28f);
-        const float Body = 96;
-        _held.CustomMinimumSize = new Vector2(card, picture + Body);
-        _thumb.Size = new Vector2(card - 6, picture);
-        _heldBody.Position = new Vector2(16, picture + 10);
-        _heldBody.Size = new Vector2(card - 32, Body - 16);
-        var free = size.X * 0.92f - card - 16 * _tiles.Count;
-        var tile = MathF.Floor(MathF.Min(224, free / Math.Max(1, _tiles.Count)));
-        foreach (var button in _tiles) button.CustomMinimumSize = new Vector2(tile, MathF.Min(224, picture + Body));
-    }
-
     // every arrow steps through everything, 1 to 9 choose, as hoofdmenu.js menuToets does
     public override void _Input(InputEvent happened)
     {
-        var at = _items.IndexOf(GetViewport().GuiGetFocusOwner() as Button ?? _first);
         // another screen on top has the focus: leave its keys alone
-        if (!IsVisibleInTree() || at < 0 || GetViewport().GuiGetFocusOwner() is not Button focus || !_items.Contains(focus)) return;
+        if (!IsVisibleInTree() || GetViewport().GuiGetFocusOwner() is not Button focus || !_items.Contains(focus)) return;
+        var at = _items.IndexOf(focus);
         var key = happened is InputEventKey { Pressed: true, Echo: false } k ? k.PhysicalKeycode : Key.None;
         var count = _items.Count;
         if (happened.IsActionPressed("ui_left") || happened.IsActionPressed("ui_up") || key is Key.W or Key.A) _items[(at + count - 1) % count].GrabFocus();
@@ -243,7 +241,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         else if (key == Key.Home) _items[0].GrabFocus();
         else if (key == Key.End) _items[^1].GrabFocus();
         // never quit or open the browser by a number
-        else if (key is >= Key.Key1 and <= Key.Key9 && (int)(key - Key.Key1) is var i && i < 1 + _tiles.Count) _chosen[i]();
+        else if (key is >= Key.Key1 and <= Key.Key9 && (int)(key - Key.Key1) is var i && i < _numbered) _chosen[i]();
         else return;
         GetViewport().SetInputAsHandled();
     }

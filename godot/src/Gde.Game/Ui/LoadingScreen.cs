@@ -3,26 +3,29 @@ using Godot;
 namespace Gde.Game.Ui;
 
 /// <summary>
-/// Covers the screen while the world loads (ADR 0096, loadscreen.js): a picture of the game, where you are going, a bar
-/// without a percentage with one line under it, and a way out when it stops getting further.
+/// Covers the screen while the world loads (route B of ADR 0096): a picture of the game without a veil. Starting up
+/// shows the wordmark and stamps that fill; going somewhere shows the place and the way there. No percentage, and a
+/// way out when it stops getting further or fails.
 /// </summary>
 public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLayer
 {
     private const double Stall = 45;
 
-    private Label _status = null!;
-    private ProgressBar _bar = null!;
-    private Button _quit = null!;
+    private Stamps? _stamps;
+    private Track? _track;
+    private Label? _place;
+    private Button? _quit;
     private double _since;
+    private float _progress;
 
     /// <summary>The key of an error that stops the loading for good.</summary>
     public string? Error { get; init; }
 
-    /// <summary>Where the game goes on; "Grunn" when nobody knows yet.</summary>
+    /// <summary>Where the game goes on; "Grunn" when nobody knows.</summary>
     public string? Place { get; init; }
 
-    /// <summary>A saved game is picked up again, so it says "Verder in" and not "Naar".</summary>
-    public bool Resumed { get; init; }
+    /// <summary>The game starts up; false for a jump within a running game.</summary>
+    public bool Boot { get; init; }
 
     public override void _Ready()
     {
@@ -34,63 +37,114 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         photo.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         back.AddChild(photo);
 
-        var margin = new MarginContainer();
-        margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        foreach (var side in new[] { "margin_left", "margin_right" }) margin.AddThemeConstantOverride(side, 80);
-        foreach (var side in new[] { "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 48);
-        back.AddChild(margin);
-        var column = UiTheme.Column(0);
-        margin.AddChild(column);
-        var logo = TitleArt.Plate(TitleArt.Logo(texts[new("ui.subtitle")]), 30, 20, 5);
-        logo.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        logo.RotationDegrees = -1.5f;
-        column.AddChild(logo);
-        column.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
+        var s = TitleArt.Scale(GetViewport().GetVisibleRect().Size);
+        if (Error is not null) Failed(back, s);
+        else if (Boot) Starting(back, s);
+        else Travelling(back, s);
+    }
 
-        var sheet = UiTheme.Column(10);
-        column.AddChild(TitleArt.Plate(sheet, 20, 14, 6));
-        var kick = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
-        kick.AddThemeStyleboxOverride("panel", TitleArt.Box(UiTheme.Green, 0, 0, 0, 14, 0));
-        var word = Error is not null ? "ui.load.failed" : Resumed ? "title.load.resume" : "title.load.to";
-        kick.AddChild(TitleArt.Label(texts[new(word)].ToUpperInvariant(), 22, true, UiTheme.Paper));
-        sheet.AddChild(kick);
-        var name = TitleArt.Label(string.IsNullOrEmpty(Place) ? texts[new("title.load.grunn")] : Place, 64);
-        name.AddThemeColorOverride("font_shadow_color", UiTheme.Pink);
-        name.AddThemeConstantOverride("shadow_offset_x", 3);
-        name.AddThemeConstantOverride("shadow_offset_y", 3);
-        name.Visible = Error is null;
-        sheet.AddChild(name);
-        _bar = new ProgressBar { MaxValue = 1, Step = 0, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 24), Visible = Error is null };
-        _bar.AddThemeStyleboxOverride("background", TitleArt.Box(UiTheme.Paper, 0, 3, 0));
-        var fill = TitleArt.Box(UiTheme.Green, 0, 3, 0);
-        _bar.AddThemeStyleboxOverride("fill", fill);
-        sheet.AddChild(_bar);
-        _status = TitleArt.Label(Error is null ? texts[new("title.load.spot")] : texts[new(Error)], 22, false);
-        _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        sheet.AddChild(_status);
+    private void Starting(Control back, float s)
+    {
+        var logo = TitleArt.Plate(TitleArt.Logo(texts[new("ui.subtitle")], 1.7f * s), (int)(28 * s), (int)(16 * s), (int)(6 * s));
+        logo.RotationDegrees = -1.5f;
+        var top = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore, AnchorRight = 1, OffsetTop = 70 * s, OffsetBottom = 420 * s };
+        top.AddChild(logo);
+        back.AddChild(top);
+
+        _stamps = new Stamps(s);
+        var column = UiTheme.Column((int)(8 * s));
+        column.AddChild(_stamps);
+        column.AddChild(Slow(s));
+        Strip(back, column, s);
+
+        var foot = UiTheme.Row((int)(12 * s));
+        foot.AddChild(TitleArt.Plate(TitleArt.Label("18", (int)(16 * s)), (int)(9 * s), (int)(5 * s), 3, 2));
+        var light = UiTheme.Row((int)(8 * s));
+        light.AddChild(TitleArt.IconRect("energie", (int)(22 * s)));
+        light.AddChild(TitleArt.Label(texts[new("title.load.flashing")], (int)(16 * s), false));
+        foot.AddChild(TitleArt.Plate(light, (int)(12 * s), (int)(5 * s), 3, 2));
+        foot.AnchorTop = foot.AnchorBottom = 1;
+        foot.OffsetLeft = 56 * s;
+        foot.OffsetTop = foot.OffsetBottom = -18 * s;
+        foot.GrowVertical = Control.GrowDirection.Begin;
+        back.AddChild(foot);
+    }
+
+    private void Travelling(Control back, float s)
+    {
+        var column = UiTheme.Column((int)(14 * s));
+        var head = UiTheme.Row((int)(18 * s));
+        var sign = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        sign.AddThemeStyleboxOverride("panel", TitleArt.Box(UiTheme.Yellow, 0, (int)(3 * s), (int)(12 * s), (int)(12 * s), (int)(12 * s)));
+        sign.AddChild(TitleArt.IconRect("laden", (int)(48 * s)));
+        head.AddChild(sign);
+        _place = TitleArt.Label(string.IsNullOrEmpty(Place) ? texts[new("title.load.grunn")] : Place, (int)(60 * s));
+        head.AddChild(_place);
+        column.AddChild(head);
+        column.AddChild(_track = new Track(s));
+        column.AddChild(Slow(s));
+        Strip(back, column, s);
+    }
+
+    // only shown when it stops getting further
+    private Control Slow(float s)
+    {
         _quit = UiTheme.Button(texts[new("ui.quit")], quit, true);
-        _quit.Visible = Error is not null;
-        sheet.AddChild(_quit);
-        if (Error is not null)
-        {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
-            _quit.CallDeferred(Control.MethodName.GrabFocus);
-        }
+        _quit.Visible = false;
+        _quit.Text = $"{texts[new("title.load.slow")]} · {texts[new("ui.quit")]}";
+        _quit.TooltipText = texts[new("ui.load.stalled")];
+        _quit.AddThemeFontSizeOverride("font_size", (int)(22 * s));
+        return _quit;
+    }
+
+    private static void Strip(Control back, Control content, float s)
+    {
+        var strip = TitleArt.Plate(content, (int)(30 * s), (int)(22 * s), (int)(7 * s));
+        strip.AnchorTop = strip.AnchorBottom = 1;
+        strip.AnchorRight = 1;
+        strip.OffsetLeft = 48 * s;
+        strip.OffsetRight = -48 * s;
+        strip.OffsetTop = strip.OffsetBottom = -66 * s;
+        strip.GrowVertical = Control.GrowDirection.Begin;
+        back.AddChild(strip);
+    }
+
+    private void Failed(Control back, float s)
+    {
+        var column = UiTheme.Column((int)(12 * s));
+        column.CustomMinimumSize = new Vector2(560 * s, 0);
+        column.AddChild(TitleArt.IconRect("waarschuwing", (int)(80 * s)));
+        var title = TitleArt.Label(texts[new("ui.load.failed")], (int)(44 * s));
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        column.AddChild(title);
+        var why = TitleArt.Label(texts[new(Error!)], (int)(20 * s), false);
+        why.HorizontalAlignment = HorizontalAlignment.Center;
+        why.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        column.AddChild(why);
+        var button = UiTheme.Button(texts[new("ui.quit")], quit, true);
+        button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        button.AddThemeFontSizeOverride("font_size", (int)(22 * s));
+        column.AddChild(button);
+        var centre = new CenterContainer();
+        centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        centre.AddChild(TitleArt.Plate(column, (int)(36 * s), (int)(28 * s), (int)(7 * s)));
+        back.AddChild(centre);
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        button.CallDeferred(Control.MethodName.GrabFocus);
     }
 
     public void Show(float progress)
     {
-        if (progress <= _bar.Value) return;
-        (_bar.Value, _since, _quit.Visible) = (progress, 0, false);
-        // the steps of loadlogic.js
-        _status.Text = texts[new(progress < 0.25f ? "title.load.spot" : progress < 0.6f ? "title.load.buildings"
-            : progress < 0.9f ? "title.load.tiles" : "title.load.almost")];
+        if (Error is not null || progress <= _progress) return;
+        (_progress, _since) = (progress, 0);
+        if (_quit is not null) _quit.Visible = false;
+        if (_stamps is not null) _stamps.Progress = progress;
+        if (_track is not null) _track.Progress = progress;
     }
 
     public override void _Process(double delta)
     {
-        if (Error is not null || (_since += delta) < Stall || _quit.Visible) return;
-        _status.Text = texts[new("ui.load.stalled")];
+        if (_quit is null || _quit.Visible || (_since += delta) < Stall) return;
         _quit.Visible = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }

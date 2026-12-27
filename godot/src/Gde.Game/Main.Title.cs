@@ -14,20 +14,13 @@ public partial class Main
     // the Martinitoren (menuachtergrond.js)
     private const double TowerX = 213.81, TowerY = 9.9, TowerReach = 600;
 
-    private string? _loadingPlace;
-    private bool _resumed;
+    private bool _booted;
     private double _titleClock;
 
     private void SetupTitle(Hud hud)
     {
         hud.StepOf = StepOf;
         hud.Session = RunningSession;
-        hud.GameLoaded += () =>
-        {
-            _resumed = true;
-            var at = _session.Simulation.Find(Me)?.Position ?? default;
-            _loadingPlace = _session.PlaceCatalog.TownNear(at.X, at.Y) is { } town ? T(town.Name) : null;
-        };
     }
 
     // the story of that slot, read on the side: the running game is not touched
@@ -67,7 +60,11 @@ public partial class Main
         _camera.LookAt(new Vector3((float)(cx + fy * 38 - _originX), ground + 38, (float)(cy - fx * 38 - _originY)));
     }
 
-    private PauseSession? RunningSession()
+    private PauseSession? RunningSession() => Running() is { } running ? running with { Place = TownName(FocusX, FocusY) } : null;
+
+    private string? TownName(double x, double y) => _session.PlaceCatalog.TownNear(x, y) is { } town ? T(town.Name) : null;
+
+    private PauseSession? Running()
     {
         if (_sideJobs?.Controller is { Working: true } job)
             return new("tas", new("title.sheet.job"), job.NameOf(job.View.Job), new("title.sheet.job.note"), null,

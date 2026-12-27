@@ -187,6 +187,7 @@ public partial class Hud : CanvasLayer
         _title.SavedGamesChosen += ShowSavedGames;
         _title.TogetherChosen += () => OpenMenu("samen");
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
+        _title.AboutChosen += () => OpenMenu("systeem", "over");
         _title.QuitChosen += () => QuitChosen?.Invoke();
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
