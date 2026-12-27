@@ -352,7 +352,7 @@ void fragment() {
         colour *= 0.7 + 0.28 * patches + 0.22 * tufts + 0.34 * blades * detailed;
         // drier and fresher spots
         colour *= mix(vec3(1.12, 1.03, 0.8), vec3(0.9, 1.04, 0.95), noise(p.xz * 0.37 + 19.0));
-        gde_green_ground(COLOR.rgb, p.xz, close_up, colour);
+        gde_green_ground(COLOR.rgb, p.xz, UV, close_up, colour);
         rough = 1.0;
         spec = 0.2;
     } else if (surface == 8 || surface == 9) {

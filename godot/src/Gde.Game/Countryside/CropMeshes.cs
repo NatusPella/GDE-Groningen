@@ -27,6 +27,14 @@ public static class CropMeshes
 
     public static Mesh Create(string crop, int stage)
     {
+        Prepare();
+        var m = new PlantMesh();
+        Build(m, crop, stage);
+        return m.Build(_material!);
+    }
+
+    private static void Prepare()
+    {
         if (_material is null)
         {
             var shader = new ShaderMaterial { Shader = GD.Load<Shader>("res://Nature/green.gdshader") };
@@ -34,9 +42,37 @@ public static class CropMeshes
             shader.SetShaderParameter("fade_to", 1001f);
             _material = shader;
         }
+    }
+
+    /// <summary>Metres between the clumps that stand for a crop beyond the single plants.</summary>
+    public const float MassSpacing = 4.5f;
+
+    /// <summary>
+    /// A square of crop seen from afar: a dozen broad spikes of its height and colour, so that a field stays full to the
+    /// horizon for a few triangles per 20 square metres. Null when the crop does not stand above its furrows.
+    /// </summary>
+    public static Mesh? Mass(string crop, int stage)
+    {
+        Prepare();
+        if (stage is StubbleStage or PloughedStage || stage == 0) return null;
+        var (height, colour) = crop switch
+        {
+            "mais" => (new[] { 0f, 0.9f, 1.8f, 2.2f }[stage], stage == 3 ? 0xb4ae4c : 0x6aa24c),
+            "graan" => (new[] { 0f, 0.45f, 0.85f, 1.1f }[stage], stage == 3 ? 0xe2c458 : stage == 2 ? 0xb4b750 : 0x8fb04a),
+            "koolzaad" => (new[] { 0f, 0.5f, 1f, 1.2f }[stage], stage == 3 ? 0xb89a4a : stage == 2 ? 0xa4a84a : 0x6aa24c),
+            _ => (0.4f, 0x4f8f38),
+        };
+        if (crop == "fruit") return null;
         var m = new PlantMesh();
-        Build(m, crop, stage);
-        return m.Build(_material);
+        for (var i = 0; i < 14; i++)
+        {
+            var reach = MassSpacing * 0.6f * MathF.Sqrt((i + 0.5f) / 14);
+            var foot = new Vector3(MathF.Cos(i * 2.4f) * reach, 0, MathF.Sin(i * 2.4f) * reach);
+            var side = new Vector3(MathF.Cos(i * 1.7f), 0, MathF.Sin(i * 1.7f)) * 0.8f;
+            var tip = foot + Vector3.Up * height * (0.85f + 0.05f * (i % 5));
+            m.Triangle(foot - side, tip, foot + side, PlantMesh.Rgb(colour) * (0.86f + 0.07f * (i % 4)), Vector2.Zero, Vector2.Zero, Vector2.Zero);
+        }
+        return m.Build(_material!);
     }
 
     private static Color Mix(int a, int b, float t) => PlantMesh.Rgb(a).Lerp(PlantMesh.Rgb(b), t);
@@ -107,19 +143,46 @@ public static class CropMeshes
             }
             case "mais":
             {
-                var high = new[] { 0.2f, 0.8f, 1.55f, 1.95f }[stage];
-                Cone(m, Vector3.Zero, new Vector3(0, high, 0), 0.03f, 4, stage == 3 ? PlantMesh.Rgb(0xa8b04a) : leaf);
+                // three plants side by side close the rows
+                foreach (var shift in (ReadOnlySpan<Vector3>)[new(0, 0, 0), new(0.52f, 0, 0.2f), new(-0.5f, 0, -0.22f)])
+                {
+                var high = new[] { 0.2f, 0.8f, 1.55f, 1.95f }[stage] * (1 - 0.12f * MathF.Abs(shift.Z) * 4);
+                Cone(m, shift, shift + new Vector3(0, high, 0), 0.035f, 3, stage == 3 ? PlantMesh.Rgb(0xa8b04a) : leaf);
                 var blades = stage == 0 ? 2 : 4;
                 for (var i = 0; i < blades; i++)
                 {
                     var y = high * (0.35f + 0.1f * (i % 2));
                     var turn = i * MathF.Tau / blades;
                     var away = new Vector3(MathF.Cos(turn), 0, MathF.Sin(turn));
-                    var side = new Vector3(-away.Z, 0, away.X) * 0.07f;
-                    Vector3 from = away * 0.02f + Vector3.Up * y, to = away * high * 0.3f + Vector3.Up * (y + high * 0.2f);
+                    var side = new Vector3(-away.Z, 0, away.X) * 0.1f;
+                    Vector3 from = shift + away * 0.02f + Vector3.Up * y, to = shift + away * high * 0.3f + Vector3.Up * (y + high * 0.2f);
                     m.Triangle(from - side, to, from + side, leaf, new(0.3f, 0), new(1, 0), new(0.3f, 0));
                 }
-                if (stage == 3) Cone(m, new Vector3(0.05f, high * 0.5f, 0), new Vector3(0.12f, high * 0.5f + 0.3f, 0), 0.05f, 4, PlantMesh.Rgb(0xe3c25a));
+                if (stage >= 2) Cone(m, shift + new Vector3(0.05f, high * 0.5f, 0), shift + new Vector3(0.12f, high * 0.5f + 0.3f, 0), 0.06f, 3, PlantMesh.Rgb(stage == 3 ? 0xe3c25a : 0xb8c05a));
+                if (stage >= 2) Cone(m, shift + new Vector3(0, high, 0), shift + new Vector3(0, high + 0.2f, 0), 0.05f, 3, PlantMesh.Rgb(0xcdb86a));
+                }
+                break;
+            }
+            case "graan":
+            {
+                // a thick tussock of ears over the whole of its place in the row, one triangle per stalk and ear
+                var high = new[] { 0.14f, 0.4f, 0.75f, 0.95f }[stage];
+                var stalk = stage == 3 ? PlantMesh.Rgb(0xd9b84a) : stage == 2 ? Mix(0x8fb04a, 0xd2bd52, 0.5f) : leaf;
+                var ear = PlantMesh.Rgb(stage == 3 ? 0xf0d268 : 0xb4c65c);
+                for (var i = 0; i < 18; i++)
+                {
+                    var reach = 0.68f * MathF.Sqrt((i + 0.5f) / 18);
+                    var foot = new Vector3(MathF.Cos(i * 2.4f) * reach, 0, MathF.Sin(i * 2.4f) * reach);
+                    var lean = new Vector3(MathF.Cos(i * 4.1f), 0, MathF.Sin(i * 4.1f));
+                    var top = foot + lean * high * 0.12f + Vector3.Up * high * (0.85f + 0.05f * (i % 4));
+                    var side = new Vector3(-lean.Z, 0, lean.X) * 0.045f;
+                    m.Triangle(foot - side, top, foot + side, stalk, new(0, 0), new(1, 0), new(0, 0));
+                    if (stage < 2) continue;
+                    // the ear as a slim diamond, not an arrow head
+                    Vector3 tip = top + lean * 0.06f + Vector3.Up * 0.16f, neck = top - Vector3.Up * 0.05f, middle = top + lean * 0.02f + Vector3.Up * 0.05f;
+                    m.Triangle(middle - side * 0.7f, tip, middle + side * 0.7f, ear, new(1, 0), new(1, 0), new(1, 0));
+                    m.Triangle(middle + side * 0.7f, neck, middle - side * 0.7f, ear, new(1, 0), new(1, 0), new(1, 0));
+                }
                 break;
             }
             case "aardappelen":
@@ -142,16 +205,8 @@ public static class CropMeshes
             }
             default:
             {
-                var grass = crop != "graan";
-                var high = grass ? new[] { 0.1f, 0.2f, 0.3f, 0.38f }[stage] : new[] { 0.14f, 0.4f, 0.75f, 0.95f }[stage];
-                var stalk = grass ? leaf : stage == 3 ? PlantMesh.Rgb(0xd9b84a) : stage == 2 ? Mix(0x8fb04a, 0xd2bd52, 0.5f) : leaf;
-                for (var i = 0; i < (stage == 0 ? 3 : 5); i++)
-                {
-                    var foot = Around(i, 0.1f, 0);
-                    var top = Around(i, 0.1f + high * 0.18f, high);
-                    Cone(m, foot, top, grass ? 0.045f : 0.03f, 3, stalk);
-                    if (!grass && stage >= 2) Cone(m, top * new Vector3(1, 0.92f, 1), top + Vector3.Up * (stage == 3 ? 0.14f : 0.08f), 0.04f, 3, PlantMesh.Rgb(stage == 3 ? 0xe6c75a : 0xa6bb52));
-                }
+                var high = new[] { 0.1f, 0.2f, 0.3f, 0.38f }[stage];
+                for (var i = 0; i < (stage == 0 ? 3 : 5); i++) Cone(m, Around(i, 0.1f, 0), Around(i, 0.1f + high * 0.18f, high), 0.045f, 3, leaf);
                 break;
             }
         }
