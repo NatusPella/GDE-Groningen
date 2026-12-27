@@ -9,7 +9,7 @@ $env:LOCALAPPDATA = $env:APPDATA
 $home_ = '--at=-1286.46,-1065.23'
 $sets = @{
     flat     = @($home_, '--no-films', '--hud', '--open=flat@1,flat:desk@5,flat:fridge@8,flat:bed@11,flat:bed2@14,flat:wardrobe2@17,flat:door@20', '--shot-at=4,7,10,13,16,19,22')
-    films    = @($home_, '--no-films', '--film=opening-2,h1x-flat,W1,J1', '--film-shots=3')
+    films    = @($home_, '--no-films', '--film=opening-2,W1,J1', '--film-shots=3')
     overgang = @($home_, '--hud', '--press=Enter@6', '--shot-at=3,6.1,6.4,6.7,9,16,26,34')
 }
 foreach ($name in $Run) {
