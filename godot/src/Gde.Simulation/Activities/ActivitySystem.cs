@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Gde.Challenge;
 using Gde.Core;
 using Gde.Football;
 
@@ -44,6 +45,30 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     }
 
     private readonly IActivityWorld _world = world ?? new CalmWorld();
+
+    /// <summary>A player's saved level and own options.</summary>
+    public Func<PlayerId, (Difficulty Level, DifficultyOptions Options)>? Tuning
+    {
+        get; set;
+    }
+
+    // difficulty.js difficultyFactors: the own changes count for the saved level, another level is as it comes
+    private double TargetFor(PlayerId player, Difficulty level) =>
+        Tuning?.Invoke(player) is { } own && own.Level == level ? own.Options.TargetFactor : Difficulties.Target(level);
+
+    private RunSetup Own(RunSetup setup, PlayerId player)
+    {
+        if (Tuning?.Invoke(player) is not { } own) return setup;
+        var same = own.Level == setup.Difficulty;
+        return setup with
+        {
+            TargetFactor = same ? own.Options.TargetFactor : setup.TargetFactor,
+            TimeFactor = same ? own.Options.TimeFactor : DifficultyOptions.Resolve((int)setup.Difficulty).TimeFactor,
+            RaceAi = own.Options.RaceAi,
+            FootballAi = own.Options.FootballAi,
+            FootballDuration = own.Options.FootballDuration,
+        };
+    }
 
     /// <summary>Who decides which fixture a career player plays; null plays friendlies only.</summary>
     public IFootballFixtures? Fixtures { get; set; }
@@ -187,6 +212,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         };
         if (context.Find(setup.Starter) is { } starter) setup = setup with { Position = starter.Position };
         if (shared == false) setup = setup with { Difficulty = session.Players[0].Difficulty };
+        if (!shared) setup = Own(setup, setup.Starter);
         session.Arena = RuleBook.CreateArena(setup);
         foreach (var p in session.Players)
         {
@@ -198,7 +224,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 seat.Arena = arena;
                 p.Run = seat;
             }
-            else p.Run = RuleBook.Create(setup with { Difficulty = p.Difficulty, Starter = p.Id });
+            else
+            {
+                var own = setup with { Difficulty = p.Difficulty, TargetFactor = Difficulties.Target(p.Difficulty), Starter = p.Id };
+                p.Run = RuleBook.Create(shared ? own with { RaceAi = Tuning?.Invoke(p.Id).Options.RaceAi ?? 1 } : Own(own, p.Id));
+            }
             if (p.Run is FishingRun fishing) fishing.Book = Book(p.Id.Value);
             context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
         }
@@ -283,7 +313,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             // the computer drivers of a race count as competitors too
             var raced = run is CheckpointRun { Rivals.Count: > 0 };
             if (raced) place = Math.Max(1, place) + ((CheckpointRun)run).Place - 1;
-            var medal = run.Medal ?? def.MedalFor(run.Score, p.Difficulty);
+            var medal = run.Medal ?? def.MedalFor(run.Score, contest ? Difficulties.Target(p.Difficulty) : TargetFor(p.Id, p.Difficulty));
             var key = (p.Id.Value, RecordKey(def.Id, p.Difficulty, session.Option));
             var old = _records.GetValueOrDefault(key);
             var better = old is null || !old.HasBest || (def.LowerIsBetter ? run.Score < old.Best : run.Score > old.Best);

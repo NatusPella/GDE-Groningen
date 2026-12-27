@@ -41,6 +41,8 @@ public sealed class UiSystems
     public Func<bool>? MapOpen { get; init; }
     /// <summary>A session with others runs; without it, more than one connected player counts.</summary>
     public Func<bool>? InSession { get; init; }
+    /// <summary>The hints option of this save; own leaves the device setting.</summary>
+    public Func<Gde.Challenge.Choice>? HintChoice { get; init; }
     /// <summary>This side shows somebody else's game: no saving or loading.</summary>
     public Func<bool>? Guest { get; init; }
     public Func<int>? Health { get; init; }

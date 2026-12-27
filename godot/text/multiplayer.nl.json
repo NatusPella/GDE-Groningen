@@ -30,6 +30,7 @@
   "multiplayer.vote.seconds": "nog {0} s",
   "multiplayer.vote.kick": "{0} stelt voor om {1} uit de sessie te verwijderen. Ben je het ermee eens?",
   "multiplayer.vote.group": "{0} doet een voorstel aan de groep. Ben je het ermee eens?",
+  "multiplayer.vote.difficulty_option": "{0} wil {1} op {2} zetten. Ben je het ermee eens?",
   "multiplayer.vote.difficulty": "{0} wil politie en verkeer op {1} zetten. Ben je het ermee eens?",
   "multiplayer.vote.join": "{0} begint iets. Meedoen?",
   "multiplayer.mission.invite": "{0} begint de opdracht '{1}'. Meedoen?",

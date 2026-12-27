@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Gde.Challenge;
 using Gde.Core;
 using Gde.Economy;
 
@@ -19,6 +20,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     public const double ResumeSeconds = 45;
     /// <summary>Each player's own share of a mission reward (difficulty); unset is all of it.</summary>
     public Func<PlayerId, double>? RewardScale { get; set; }
+    /// <summary>A run takes the time and quicktime options of whoever started it.</summary>
+    public Func<PlayerId, DifficultyOptions>? Options { get; set; }
     /// <summary>The light help stretches every time limit by this.</summary>
     public const double HelpTime = 1.5;
     /// <summary>A step may be skipped after one failed attempt, or after this long (game/js/storyskip.js).</summary>
@@ -205,11 +208,13 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
 
-        var run = new StoryRun(++_lastRun, step) { TimeLeft = step.TimeLimit * (help ? HelpTime : 1), Help = help };
+        var options = Options?.Invoke(p.Id) ?? DifficultyOptions.Normal;
+        var run = new StoryRun(++_lastRun, step) { Help = help, TimeScale = (help ? HelpTime : 1) * options.Time, QuickTime = options.QuickTime };
+        if (step.TimeLimit > 0) run.TimeLeft = step.TimeLimit * run.TimeScale;
         if (p.Checkpoints.TryGetValue(step.Id, out var cp) && cp.Stage < step.Stages.Length)
         {
             run.Stage = cp.Stage;
-            if (step.TimeLimit > 0) run.TimeLeft = Math.Max(cp.TimeLeft, ResumeSeconds) * (help ? HelpTime : 1);
+            if (step.TimeLimit > 0) run.TimeLeft = Math.Max(cp.TimeLeft * options.Time, ResumeSeconds);
         }
         else cp = null;
         run.MemberList.Add(p.Id);
@@ -218,7 +223,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (cp is not null)
             foreach (var (tag, at) in cp.Tags) run.Tags[tag] = at;
         // resumed inside a window: a fresh one
-        if (step.Window is { } window && run.Stage > window.From && run.Stage <= window.Until) run.WindowLeft = window.Seconds * (help ? HelpTime : 1);
+        if (step.Window is { } window && run.Stage > window.From && run.Stage <= window.Until) run.WindowLeft = window.Seconds * run.TimeScale;
         Cue(step, CueWhen.Start, p.Id, context);
         Enter(run, context);
         if (cp is not null && run.Stage == cp.Stage) (run.Count, run.Damage) = (cp.Count, cp.Damage);
@@ -282,7 +287,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (stage == 0) return null;
         // choices that will be made again must not leave their tag behind
         var tags = run.Tags.Where(t => t.Value < stage).ToDictionary();
-        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, run.TimeLeft, run.Damage, tags);
+        // saved without the options of this run, so another level resumes fairly
+        var left = double.IsFinite(run.TimeLeft) ? Math.Max(1, run.TimeLeft / run.TimeScale) : run.Step.TimeLimit;
+        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, left, run.Damage, tags);
     }
 
     private static void Remember(StoryRun run, PlayerStory p)
@@ -343,7 +350,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
         Prepare(run);
-        if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (window.Seconds * (run.Help ? HelpTime : 1), false);
+        if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (window.Seconds * run.TimeScale, false);
         foreach (var id in run.MemberList)
         {
             Announce(run, id, context);
@@ -416,7 +423,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             Fail(run, run.Step.TimeUp, context);
             return;
         }
-        if (stage.TimeLimit > 0 && run.StageAge > stage.TimeLimit * (run.Help ? HelpTime : 1))
+        if (stage.TimeLimit > 0 && run.StageAge > stage.TimeLimit * run.TimeScale)
         {
             Fail(run, stage.TimeUp, context);
             return;
@@ -429,7 +436,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 Fail(run, window.Reason, context);
                 return;
             }
-            (run.Extended, run.WindowLeft) = (true, window.Extra);
+            (run.Extended, run.WindowLeft) = (true, window.Extra * run.TimeScale);
             foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(window.Extend)));
         }
         switch (stage.Kind)

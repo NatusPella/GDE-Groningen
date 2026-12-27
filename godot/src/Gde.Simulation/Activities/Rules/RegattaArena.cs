@@ -98,8 +98,8 @@ public sealed class RegattaArena : ActivityArena
     public RegattaArena(RunSetup setup)
     {
         _world = setup.World;
-        _skill = setup.Difficulty == Difficulty.Relaxed ? 0.85 : setup.Difficulty == Difficulty.Hard ? 1.12 : 1;
-        _factor = Difficulties.Target(setup.Difficulty);
+        _skill = setup.RaceAi;
+        _factor = setup.TargetFactor;
         Buoys = Course(setup.World, setup.Position.X, setup.Position.Y) ?? [];
         if (setup.Definition.Id == "regatta")
         {

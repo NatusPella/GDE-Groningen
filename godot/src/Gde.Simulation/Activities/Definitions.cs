@@ -55,10 +55,11 @@ public sealed record ActivityDefinition
     public TextKey Title => new($"activities.{Id}.title");
     public TextKey Goal => new($"activities.{Id}.goal");
 
-    public int MedalFor(double score, Difficulty difficulty)
+    public int MedalFor(double score, Difficulty difficulty) => MedalFor(score, Difficulties.Target(difficulty));
+
+    public int MedalFor(double score, double factor)
     {
         if (Medals is null) return 0;
-        var factor = Difficulties.Target(difficulty);
         var medal = 0;
         for (var i = 0; i < Medals.Length; i++)
         {

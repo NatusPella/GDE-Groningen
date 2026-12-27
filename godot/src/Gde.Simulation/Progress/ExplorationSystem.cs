@@ -101,6 +101,9 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
     }
 
     /// <summary>Money for conquering an area of this level.</summary>
+    /// <summary>The player's own reward option.</summary>
+    public Func<PlayerId, double>? IncomeScale { get; set; }
+
     public static long Reward(AreaLevel level) => level switch
     {
         AreaLevel.Province => 10000,
@@ -192,7 +195,7 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
             context.Publish(new AreaProgressed(player, id, (double)done / list.Count));
             if (done < list.Count) continue;
             state.Conquered.Add(id);
-            var reward = Reward(area.Level);
+            var reward = (long)Math.Round(Reward(area.Level) * (IncomeScale?.Invoke(player) ?? 1));
             wallet.Earn(player, reward, new TextKey("progressui.areas.money"), context);
             context.Publish(new AreaConquered(player, id));
             context.Publish(new AreaCompleted(player, id, reward));

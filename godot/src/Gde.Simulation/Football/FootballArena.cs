@@ -38,9 +38,18 @@ public sealed class FootballArena : ActivityArena
         {
             var opponents = data.Division("terp");
             var away = opponents[random.Below(opponents.Length)];
-            var strength = away.Strength + (setup.Difficulty == Difficulty.Relaxed ? -15 : setup.Difficulty == Difficulty.Hard ? 15 : 0);
+            var level = setup.FootballAi switch
+            {
+                "ontspannen" => Difficulty.Relaxed,
+                "standaard" => Difficulty.Normal,
+                "uitdagend" => Difficulty.Hard,
+                _ => setup.Difficulty,
+            };
+            var strength = away.Strength + (level == Difficulty.Relaxed ? -15 : level == Difficulty.Hard ? 15 : 0);
             plan = new MatchPlan("stadjers", away.Id, new MatchSide([], [], 55), new MatchSide([], [], strength));
         }
+        // voetbalrules.js: a short half is half as long
+        if (setup.FootballDuration == "kort") pitch = pitch with { HalfSeconds = pitch.HalfSeconds / 2 };
         (_home, _away) = (plan.HomeClub, plan.AwayClub);
         Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next());
     }

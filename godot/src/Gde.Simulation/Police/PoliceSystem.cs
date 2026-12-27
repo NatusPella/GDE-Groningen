@@ -36,6 +36,8 @@ public sealed partial class PoliceSystem : ISystem
     public string Key => "police";
 
     /// <summary>A choice of the whole group, saved by whoever owns the difficulty options.</summary>
+    /// <summary>The player's own option for what an arrest costs; without it the settings of the world decide.</summary>
+    public Func<PlayerId, double>? FineScale { get; set; }
     public PoliceSettings Settings { get; set; }
 
     public IReadOnlyList<SpeedCamera> Cameras => _cameras;
@@ -392,7 +394,7 @@ public sealed partial class PoliceSystem : ISystem
     private void Arrest(PlayerFile file, Player player, SimContext context)
     {
         var stars = file.Stars;
-        var fine = _surroundings.ArrestIsFree(file.Player) ? 0 : Rules.BustFine(stars, _wallet.Balance(file.Player), Settings.Fines);
+        var fine = _surroundings.ArrestIsFree(file.Player) ? 0 : Rules.BustFine(stars, _wallet.Balance(file.Player), FineScale?.Invoke(file.Player) ?? Settings.Fines);
         if (fine > 0 && !_wallet.TrySpend(file.Player, fine, PoliceText.FineArrest, context)) fine = 0;
         file.Heat = 0;
         file.Calling = false;

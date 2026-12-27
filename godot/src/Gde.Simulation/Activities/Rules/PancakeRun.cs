@@ -6,7 +6,7 @@ namespace Gde.Activities;
 public sealed class PancakeRun(RunSetup setup) : ActivityRun
 {
     public const int Pans = 3, Toppings = 4;
-    private const double CookTime = 6, GoldenTime = 2.2, BurnTime = 9.5, Duration = 120, OrderEvery = 7.5, Patience = 24;
+    private const double CookTime = 6, GoldenTime = 2.2, BurnTime = 9.5, BaseDuration = 120, OrderEvery = 7.5, Patience = 24;
     private const int PlateMax = 4, MaxGuests = 5, Serve = 60, Fast = 25, Golden = 15, Leave = -20, Burnt = -10, Raw = -5;
 
     private enum Pan { Empty, Cooking, Burnt }
@@ -21,7 +21,7 @@ public sealed class PancakeRun(RunSetup setup) : ActivityRun
     private readonly (Pan State, double Age)[] _pans = new (Pan, double)[Pans];
     private readonly Queue<bool> _plate = new(PlateMax);
     private readonly List<Guest> _guests = new(MaxGuests);
-    private double _left = Duration, _nextOrder = 1.5;
+    private double _left = BaseDuration, _nextOrder = 1.5;
     private int _served;
 
     public IReadOnlyList<Guest> Guests => _guests;
