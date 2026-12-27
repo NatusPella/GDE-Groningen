@@ -15,6 +15,7 @@ public partial class Main
         var sale = new ForSalePages(session, () => (Focus.X, Focus.Y), Translate) { Me = me };
         var freight = new Trucking.TruckPages(session, () => (Focus.X, Focus.Y), Translate) { Me = me };
         hud.AddMenu("eco.menu.home", () => Open(home));
+        hud.AddMenu("eco.menu.gohome", () => Send(new Gde.Atlas.GoHomeCommand(me)));
         hud.AddMenu("eco.menu.sale", () => Open(sale));
         hud.AddMenu("eco.menu.freight", () => Open(freight));
         hud.AddMenu("eco.menu.trade", () => Open(trade));

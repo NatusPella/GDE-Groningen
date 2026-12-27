@@ -61,8 +61,12 @@ public sealed class HomeLifeSystem(HomeCatalog catalog, HomeSystem home, GarageS
     {
         HomeSystem.Farm => "hoeve",
         HomeSystem.Museum => "museum",
-        _ => StoryHome(player).Plan ?? (catalog.Plans.ContainsKey(startHome) ? startHome : "toren"),
+        _ => FlatPlanId(player, startHome),
     };
+
+    /// <summary>The plan behind the front door of the flat, whatever home the player calls home.</summary>
+    public string FlatPlanId(PlayerId player, string startHome) =>
+        StoryHome(player).Plan ?? (catalog.Plans.ContainsKey(startHome) ? startHome : "toren");
 
     /// <summary>Which vehicles of the player stand where at home, in the order of the catalogue of the shop.</summary>
     public List<BayAssignment> Garage(PlayerId player)

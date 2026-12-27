@@ -13,7 +13,7 @@ namespace Gde.Game.Street;
 public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<TextKey, string> texts) : CanvasLayer
 {
     /// <summary>The floor plan and the colours of the home this player walks into.</summary>
-    public Func<PlayerId, (string Id, HomePlan Plan, PaletteDef Palette)>? Layout { get; set; }
+    public Func<PlayerId, string?, (string Id, HomePlan Plan, PaletteDef Palette)>? Layout { get; set; }
 
     private const float Height = 2.6f, Eye = 1.6f;
     private const double Speed = 2.2;
@@ -24,9 +24,14 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
     public bool Open => IsInsideTree() && Visible;
 
-    public void Show(PlayerId me)
+    private static Dictionary<string, ArrayMesh>? _models;
+
+    /// <summary>Own: the farm or the museum; null for behind the door of the flat.</summary>
+    public void Show(PlayerId me, string? own = null)
     {
-        var (id, plan, palette) = Layout!(me);
+        var (id, plan, palette) = Layout!(me, own);
+        _models ??= HomeModels.Load(Path.Combine(GamePaths.DataSource("home"), "models.bin.gz"));
+        var model = _models.GetValueOrDefault(id);
         float width = (float)plan.W, depth = (float)plan.D;
         foreach (var child in GetChildren()) child.QueueFree();
         var screen = new SubViewportContainer { Stretch = true };
@@ -47,8 +52,10 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 30, 0), LightEnergy = 0.6f });
         Box(viewport, width / 2, -0.05f, depth / 2, width, 0.1f, depth, Hex(palette.Floor));
         var wall = Hex(palette.Wall);
+        // the farm and the museum come with their walls and furniture as a model
+        if (model is not null) viewport.AddChild(new MeshInstance3D { Mesh = model });
         // the plan leaves the window side open; here it is a wall as well
-        foreach (var w in plan.Walls.Append([0, 0, width, 0]))
+        foreach (var w in (model is null ? plan.Walls : []).Append([0, 0, width, 0]))
         {
             var length = new Vector2(w[2] - w[0], w[3] - w[1]).Length();
             Box(viewport, (w[0] + w[2]) / 2, Height / 2, (w[1] + w[3]) / 2, Math.Abs(w[2] - w[0]) > 0.01f ? length : 0.12f, Height,
@@ -60,6 +67,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         {
             var box = new FloorBox(s[0], s[1], s[2], s[3]);
             pieces.Add(box);
+            if (model is not null) continue;
             Box(viewport, (float)box.X, 0.35f, (float)box.Z, s[2] - s[0], 0.7f, s[3] - s[1], Hex(palette.Fabric));
         }
         // bought furniture has its spots in the flats of the tower
