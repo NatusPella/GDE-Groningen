@@ -1,4 +1,6 @@
 using Gde.Core;
+using Gde.Pedestrians;
+using Gde.Police;
 using Gde.Traffic;
 using Gde.Vehicles;
 
@@ -18,7 +20,7 @@ public sealed record CyclistDown(long Cyclist, WorldPos Where, double Heading, d
 public sealed class CyclistSystem(TrafficSystem traffic, VehicleSystem vehicles) : ISystem
 {
     public const double HitReach = 0.45, MinClosing = 2, PushReach = 0.9, PushSpeed = 4, MeleeReach = 2.2, MeleeAngle = 1.2;
-    private const double FistClosing = 4.2, WeaponClosing = 6.5;
+    private const double FistClosing = 4.2, WeaponClosing = 6.5, FallHeard = 25;
 
     private readonly Dictionary<int, (double X, double Y, double Speed)> _walkers = [];
     private readonly Queue<MeleeSwung> _swings = new();
@@ -91,8 +93,7 @@ public sealed class CyclistSystem(TrafficSystem traffic, VehicleSystem vehicles)
             var closing = Math.Sqrt(rx * rx + ry * ry);
             // only when they come together, not while pulling away
             if (closing < MinClosing || rx * dx + ry * dy <= 0) continue;
-            context.Publish(new Gde.Police.PoliceOffence(driver, Gde.Police.Offence.PedHit, bike.Position));
-            return Down(bike, Math.Atan2(ry, rx), closing, false, driver, CrimeKind.Collision, context);
+            return Down(bike, Math.Atan2(ry, rx), closing, false, driver, context);
         }
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
@@ -101,7 +102,7 @@ public sealed class CyclistSystem(TrafficSystem traffic, VehicleSystem vehicles)
             if (!p.Connected || !_walkers.TryGetValue(p.Id.Value, out var walker) || walker.Speed < PushSpeed || vehicles.VehicleOf(p.Id) is not null) continue;
             double dx = bx - p.Position.X, dy = by - p.Position.Y;
             if (dx * dx + dy * dy > PushReach * PushReach || Apart(p.Position.Height, bike.Position.Height, 2)) continue;
-            return Down(bike, Math.Atan2(dy, dx), walker.Speed, false, p.Id, CrimeKind.Assault, context);
+            return Down(bike, Math.Atan2(dy, dx), walker.Speed, false, p.Id, context);
         }
         return false;
     }
@@ -116,16 +117,20 @@ public sealed class CyclistSystem(TrafficSystem traffic, VehicleSystem vehicles)
             if (bike.Kind != VehicleKind.Bike) continue;
             double dx = bike.Position.X - player.Position.X, dy = bike.Position.Y - player.Position.Y;
             if (dx * dx + dy * dy > MeleeReach * MeleeReach || Math.Abs(CombatMath.AngleBetween(Math.Atan2(dy, dx), swing.Aim)) > MeleeAngle) continue;
-            Down(bike, swing.Aim, swing.Weapon == "fists" ? FistClosing : WeaponClosing, true, player.Id, CrimeKind.Assault, context);
+            Down(bike, swing.Aim, swing.Weapon == "fists" ? FistClosing : WeaponClosing, true, player.Id, context);
             return;
         }
     }
 
-    private bool Down(VehicleView bike, double direction, double closing, bool melee, PlayerId by, CrimeKind crime, SimContext context)
+    private bool Down(VehicleView bike, double direction, double closing, bool melee, PlayerId by, SimContext context)
     {
         if (!traffic.Remove(bike.Id)) return false;
         context.Publish(new CyclistDown(bike.Id, bike.Position, bike.Heading, direction, bike.Speed, closing, melee, by, bike.Variant));
-        context.Publish(new CrimeCommitted(by, crime, bike.Position));
+        // one report, as hitting somebody on foot (pedestrians.js throwRider: pedHit or pedKill)
+        var dead = CombatMath.Rider(bike.Speed, closing, melee, false).Tier == RiderTier.Dead;
+        context.Publish(new PoliceOffence(by, dead ? Offence.PedKill : Offence.PedHit, bike.Position));
+        var onFoot = melee || vehicles.VehicleOf(by) is null;
+        context.Publish(new PedestrianDisturbance(onFoot ? DisturbanceKind.Assault : DisturbanceKind.Crash, bike.Position, FallHeard));
         return true;
     }
 }

@@ -215,7 +215,7 @@ public sealed partial class StoryWorld
         h.Movers.Add(new Mover(MoverKind.Pursuer, px, py, Math.Atan2(y - py, x - px)));
 
         h.Caught = distance < def.Caught ? h.Caught + context.Delta : Math.Max(0, h.Caught - context.Delta * 0.7);
-        var allowed = state.Run.Limit(def.CaughtFor);
+        var allowed = Math.Round(def.CaughtFor * state.Run.CatchScale);
         if (h.Caught > allowed) { Fail(state, lead.Id, "caught", context); return; }
         h.Far = HazardRules.PursuerFar(h.Far, distance, def.Shake, context.Delta);
         if (distance <= def.Shake && h.Far <= MissionPace.Of(mode).PursuerGiveUp) return;

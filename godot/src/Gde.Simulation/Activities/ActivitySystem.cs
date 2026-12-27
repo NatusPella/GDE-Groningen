@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Challenge;
 using Gde.Core;
+using Gde.Police;
 using Gde.Football;
 
 namespace Gde.Activities;
@@ -427,6 +428,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 break;
             case CrimeCommitted { Kind: CrimeKind.Collision } crash when Seat(crash.Player, out _)?.Run is DriftRun drift:
                 drift.Crash();
+                break;
+            case PoliceOffence { Kind: Offence.PedHit or Offence.PedKill } hit when Seat(hit.Player, out _)?.Run is DriftRun skid:
+                skid.Crash();
                 break;
         }
     }

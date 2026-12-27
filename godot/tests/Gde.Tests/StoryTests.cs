@@ -168,6 +168,45 @@ public static class StoryTests
         Check.Equal(stage + 1, run.Stage, "the respray did not count");
     }
 
+    // #1169: story mode has no clock, neither of a mission, a stage nor a window (missions.js stageLimit, missionwindow.js)
+    [Test]
+    public static void StoryModeHasNoTimeLimit()
+    {
+        var content = Data();
+        var timed = content.Steps.Where(s => s.Kind == StepKind.Mission && (s.TimeLimit > 0 || s.Window is not null || s.Stages.Any(x => x.TimeLimit > 0))).ToList();
+        Check.That(timed.Any(s => s.Id == "M05"), "M05 is timed");
+        foreach (var step in timed)
+        {
+            var game = new Game(content, One);
+            game.Story.Options = _ => Gde.Challenge.DifficultyOptions.Normal with { StoryMode = true };
+            game.SkipTo(One, step.Id);
+            game.Start(One, step.Id);
+            var run = game.Story.MissionOf(One)!;
+            var seconds = Math.Max(step.TimeLimit, Math.Max(step.Window?.Seconds + step.Window?.Extra ?? 0, step.Stages.Max(x => x.TimeLimit)));
+            // stage by stage, far longer than its clock, as far as this rig can play it
+            var reached = 0;
+            while (game.Story.MissionOf(One) == run)
+            {
+                reached = run.Stage;
+                Check.That(run.SecondsLeft is null, $"{step.Id} stage {reached} shows a clock");
+                if (run.Current.Kind is not (StageKind.Scene or StageKind.Pay)) game.Step((int)((seconds + 5) / Simulation.TickSeconds));
+                if (game.Story.MissionOf(One) != run) break;
+                if (run.Stage == reached) game.Play(One, run);
+                if (run.Stage == reached) break;
+            }
+            if (step.Window is { } covered) Check.That(reached >= covered.From, $"{step.Id} never reached its window");
+            Check.That(!game.Events.OfType<MissionFailed>().Any(), $"{step.Id} ran out of time");
+        }
+    }
+
+    [Test]
+    public static void AGuestCanBeToldAboutARunWithoutClock()
+    {
+        var run = new Gde.Story.RunPicture(1, "M05", 1, 0, 0, double.PositiveInfinity, 0, false, 0, double.PositiveInfinity, 0, [1], [], [], null, 0, 0, 0, false, [], 0, 100, 0);
+        var text = Gde.Linked.Multiplayer.StorySection.Write(new StoryPicture(run, null, null));
+        Check.That(Gde.Linked.Multiplayer.StoryMirror.Read(text)?.Mission is { TimeLeft: double.PositiveInfinity }, text);
+    }
+
     [Test]
     public static void DataIsValid()
     {

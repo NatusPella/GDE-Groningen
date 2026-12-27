@@ -23,6 +23,8 @@ public sealed class StoryRun
     /// <summary>Factor on every time limit: the help of a failed run times the starter's option; infinite in story mode.</summary>
     public double TimeScale { get; internal set; } = 1;
     public QteMode QuickTime { get; internal set; }
+    /// <summary>As <see cref="TimeScale"/> without story mode: that takes the clocks away, a chaser still catches.</summary>
+    internal double CatchScale { get; set; } = 1;
     /// <summary>The difficulty of whoever started it; a shared run has one set of chasers.</summary>
     public Difficulty Level { get; internal set; } = Difficulty.Standaard;
     /// <summary>A time limit of the data, on this run's time factor and with the light help.</summary>
@@ -56,8 +58,8 @@ public sealed class StoryRun
         get
         {
             double? left = Step.TimeLimit > 0 ? TimeLeft : null;
-            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Limit(Current.TimeLimit) - StageAge);
-            if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.MaxValue, WindowLeft);
+            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.PositiveInfinity, Limit(Current.TimeLimit) - StageAge);
+            if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.PositiveInfinity, WindowLeft);
             return left is { } s && double.IsFinite(s) ? s : null;
         }
     }

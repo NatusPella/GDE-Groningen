@@ -56,7 +56,7 @@ public static class PoliceRules
         _ => 0, // a collision is judged by what was hit; speeding is a fine, never a star (offences.js)
     };
 
-    public const double CopBumpRange = 7, KnownSeconds = 480, KnownFactor = 1.25;
+    public const double CopBumpEvery = 2, CopContact = 2.6, CopClosing = 1.5, KnownSeconds = 480, KnownFactor = 1.25;
     public const double GunfireEvery = 1.5, SecondShotAfter = 4, SecondShotPause = 20;
 
     /// <summary>Heat of an offence and the most stars it can bring on its own (crime.js, gunfirerules.js).</summary>

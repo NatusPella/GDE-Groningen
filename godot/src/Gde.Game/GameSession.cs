@@ -186,9 +186,19 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     {
         StreamWorld();
         SailBoats();
-        _carCount = 0;
-        foreach (var car in Traffic.Vehicles)
-            if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;
+        _carCount = SolidTraffic(Traffic.Vehicles, _cars);
+    }
+
+    /// <summary>
+    /// The traffic a driven vehicle bumps into. Cyclists are left out: a car that runs into one knocks the rider off
+    /// (CyclistSystem), which counts as hitting somebody and not also as a collision.
+    /// </summary>
+    public static int SolidTraffic(ReadOnlySpan<Gde.Traffic.VehicleView> traffic, Span<WorldPos> into)
+    {
+        var count = 0;
+        foreach (var car in traffic)
+            if (car.Kind != Gde.Traffic.VehicleKind.Bike && count < into.Length) into[count++] = car.Position;
+        return count;
     }
 
     double IPedestrianEnvironment.Hour => Clock.Hour;

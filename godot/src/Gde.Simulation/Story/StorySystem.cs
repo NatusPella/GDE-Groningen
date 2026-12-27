@@ -251,6 +251,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         {
             Help = help, Level = level, QuickTime = options?.QuickTime ?? default,
             TimeScale = (help ? HelpTime : 1) * (options?.Time ?? MissionPace.Of(level).Time),
+            CatchScale = (help ? HelpTime : 1) * (options?.TimeFactor ?? MissionPace.Of(level).Time),
         };
         if (step.TimeLimit > 0) run.TimeLeft = run.Limit(step.TimeLimit);
         if (p.Checkpoints.TryGetValue(step.Id, out var cp) && cp.Stage < step.Stages.Length)

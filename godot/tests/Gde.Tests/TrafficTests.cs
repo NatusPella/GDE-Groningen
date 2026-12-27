@@ -402,12 +402,14 @@ public static class TrafficTests
     private sealed class Crimes : ISystem
     {
         public readonly List<CrimeKind> Seen = [];
+        public readonly List<Gde.Police.Offence> Reports = [];
         public readonly List<Gde.Combat.CyclistDown> Falls = [];
         public string Key => "test.crimes";
         public void Tick(SimContext context) { }
         public void On(IEvent happened, SimContext context)
         {
             if (happened is CrimeCommitted crime) Seen.Add(crime.Kind);
+            if (happened is Gde.Police.PoliceOffence offence) Reports.Add(offence.Kind);
             if (happened is Gde.Combat.CyclistDown down) Falls.Add(down);
         }
     }
@@ -434,7 +436,7 @@ public static class TrafficTests
         sim.Enqueue(new MoveCommand(one, new WorldPos(at.X - 1, at.Y), 0));
         sim.Publish(new Gde.Combat.MeleeSwung(one, "fists", Math.Atan2(0, 1)));
         Run(sim, 0.2);
-        Check.That(crimes.Falls is [{ Melee: true }] && crimes.Seen.Contains(CrimeKind.Assault) && Near(traffic, at.X, at.Y, 30) == 0, "punched off");
+        Check.That(crimes.Falls is [{ Melee: true }] && crimes.Reports is [Gde.Police.Offence.PedHit] && Near(traffic, at.X, at.Y, 30) == 0, "punched off");
 
         // run into with a car
         var second = traffic.Place(EdgeAt(network, 40, 0, 50, 0), 5, VehicleKind.Bike, sim.Random);
@@ -447,8 +449,25 @@ public static class TrafficTests
         Check.Equal(2, crimes.Falls.Count);
         var hit = crimes.Falls[1];
         var injury = Gde.Combat.CombatMath.Rider(hit.BikeSpeed, hit.Closing, hit.Melee, true);
-        Check.That(!hit.Melee && injury.Blood > 0 && crimes.Seen.Contains(CrimeKind.Collision), $"run over at {hit.Closing}");
+        Check.That(!hit.Melee && injury.Blood > 0, $"run over at {hit.Closing}");
+        var expected = injury.Tier == Gde.Combat.RiderTier.Dead ? Gde.Police.Offence.PedKill : Gde.Police.Offence.PedHit;
+        Check.That(crimes.Reports.Count == 2 && crimes.Reports[1] == expected && crimes.Seen.Count == 0, "one report, not also a collision");
         Check.Equal(0.0, Gde.Combat.CombatMath.Rider(hit.BikeSpeed, hit.Closing, false, false).Blood);
+    }
+
+    [Test]
+    public static void DrivenIntoCyclistsAreNoSolidTraffic()
+    {
+        var network = new TrafficNetwork(Grid(), new TrafficMap());
+        var (sim, traffic) = Start(network, new TrafficSettings { CarsPerPlayer = 0, BikesPerPlayer = 0 });
+        Put(sim, 1, 0, 0);
+        sim.Step();
+        traffic.Place(EdgeAt(network, 40, 0, 50, 0), 5, VehicleKind.Bike, sim.Random);
+        var car = traffic.Place(EdgeAt(network, 40, 0, 50, 0), 20, VehicleKind.Car, sim.Random);
+        sim.Step();
+        var solids = new WorldPos[8];
+        Check.Equal(1, Gde.Linked.GameSession.SolidTraffic(traffic.Vehicles, solids));
+        Check.That(solids[0].DistanceTo(View(traffic, car).Position) < 0.01, "the car is the solid one");
     }
 
     private sealed class Purse : IWallet

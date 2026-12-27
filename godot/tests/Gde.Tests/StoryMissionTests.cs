@@ -108,6 +108,16 @@ public static class StoryMissionTests
     }
 
     [Test]
+    public static void ThePursuerStillCatchesInStoryMode()
+    {
+        var g = Game();
+        g.Story.Story.Options = _ => Gde.Challenge.DifficultyOptions.Normal with { StoryMode = true };
+        g.Reach("M10", 2);
+        Seconds(g, 20);
+        Check.That(Failed(g, "stage2.fail0"), "not caught: " + string.Join(",", g.Failures));
+    }
+
+    [Test]
     public static void ADrivingPlayerShakesThePursuerOff()
     {
         var g = Game();
