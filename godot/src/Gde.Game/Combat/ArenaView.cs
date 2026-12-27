@@ -25,6 +25,7 @@ public sealed partial class ArenaView : Node3D
     private readonly GameInput _input;
     private readonly Action<ICommand> _send;
     private readonly ActivityPanel _panel = new() { Layer = 2 };
+    private readonly CardModel _card = new();
     private readonly StandardMaterial3D[] _zones = new StandardMaterial3D[ArenaSystem.ZoneCount];
     private readonly Node3D _field = new() { Visible = false };
     private string _toast = "";
@@ -91,20 +92,20 @@ public sealed partial class ArenaView : Node3D
         var mine = round?.Members.FirstOrDefault(m => m.Player == _me().Value);
         var prompt = _arena.IsAsked(_me()) ? string.Format(T("arena.invite"), (int)Math.Ceiling(round!.Left))
             : _near && round is null ? T("arena.prompt") : "";
-        var title = "";
-        var lines = "";
+        _card.Title = _card.Clock = "";
+        _card.Rows.Clear();
         // the board is for who plays, and for who stands by
         if (round is { Phase: ArenaPhase.Playing or ArenaPhase.Over } && (mine is not null || away <= ArenaSystem.Radius))
         {
-            title = T("arena.title");
-            lines = string.Format(T("arena.score"), round.Score[0], round.Score[1]);
-            if (round.Phase == ArenaPhase.Playing) lines += "\n" + TimeSpan.FromSeconds(Math.Max(0, round.Left)).ToString(@"m\:ss");
-            if (mine is not null) lines += "\n" + string.Format(T("arena.you"), T("arena.team." + mine.Team), mine.Points);
+            _card.Title = T("arena.title");
+            if (round.Phase == ArenaPhase.Playing) _card.Clock = CardModel.Time(round.Left);
+            _card.Rows.Add(new CardRow(string.Format(T("arena.score"), round.Score[0], round.Score[1])));
+            if (mine is not null) _card.Rows.Add(new CardRow(string.Format(T("arena.you"), T("arena.team." + mine.Team), mine.Points)));
             foreach (var m in round.Members.OrderByDescending(m => m.Points))
-                lines += $"\n{_simulation.Find(new PlayerId(m.Player))?.Name} {(m.Team == 0 ? "▲" : "■")} {m.Points}";
+                _card.Rows.Add(new CardRow($"{_simulation.Find(new PlayerId(m.Player))?.Name} {(m.Team == 0 ? "▲" : "■")} {m.Points}"));
         }
-        _panel.Show(prompt, title, lines, "", _toastLeft > 0 ? _toast : "");
-        _panel.Visible = prompt.Length > 0 || title.Length > 0 || _toastLeft > 0;
+        _panel.Show(prompt, _card, _toastLeft > 0 ? _toast : "");
+        _panel.Visible = prompt.Length > 0 || !_card.Empty || _toastLeft > 0;
     }
 
     private string T(string key) => _texts[new TextKey(key)];

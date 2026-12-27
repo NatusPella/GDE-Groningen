@@ -4,12 +4,8 @@ const here = new URL('.', import.meta.url);
 const js = (m) => import(new URL(`../../../game/js/${m}.js`, here));
 const [clubs, rules, players, parks, rank, beats] = await Promise.all(['voetbalclubs', 'voetbalrules', 'voetbalplayers', 'voetbalparken', 'footballrank', 'voetbalbeats'].map(js));
 
-// keep the keys that only live in the text file itself
-const existing = JSON.parse(readFileSync(new URL('../../text/football.nl.json', here), 'utf8'));
-const texts = { ...existing, ...JSON.parse(readFileSync(new URL('text.base.nl.json', here), 'utf8')) };
-// the Talentenklasse: the eight fixed local clubs round the city, the story village club first
-const local = parks.fallbackIndex().clubs.map((c) => ({ ...c, division: 'talent' }));
-const all = [...clubs.CLUBS, ...local, ...clubs.EUROPE_CLUBS];
+const texts = JSON.parse(readFileSync(new URL('text.base.nl.json', here), 'utf8'));
+const all = [...clubs.CLUBS, ...clubs.EUROPE_CLUBS];
 for (const c of all) texts[`football.club.${c.id}`] = c.naam;
 for (const [id, t] of Object.entries(players.TALENTS)) texts[`football.talent.${id}`] = t.naam;
 
