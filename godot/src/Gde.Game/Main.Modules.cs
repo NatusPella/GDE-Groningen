@@ -96,6 +96,8 @@ public partial class Main
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
         _nav.LoadWorld(world, _session.CityGraph);
+        _nav.LoadWater(Path.Combine(_session.GameDirectory, "vaarnet.json"));
+        _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
         AddChild(_dialogue);

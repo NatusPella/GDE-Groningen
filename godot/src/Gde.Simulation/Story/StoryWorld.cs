@@ -824,6 +824,10 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     {
         switch (happened)
         {
+            // a flight counts for the step when it is the kind the step asks (heliwerk.js)
+            case Gde.Aviation.HeliRunEnded { Success: true, Place: 0 } flight
+                when flight.Variant == Gde.Aviation.HeliPlan.VariantOf(story.CurrentStep(flight.Player)?.Id):
+                Offer(flight.Player, "telling:vlucht", context); break;
             case TrainAlighted train: Offer(train.Player, "telling:trein", context); break;
             case ActivityStarted { Activity: "kermis" or "hoogvlieger" } ride: Offer(ride.Player, "kermis:ride", context); break;
             case ActivityFinished { Activity: "penalty" or "voetbal" } match: Offer(match.Player, "telling:wedstrijd", context); break;

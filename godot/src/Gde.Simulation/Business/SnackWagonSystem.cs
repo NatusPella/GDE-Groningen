@@ -107,6 +107,9 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
     private static bool Occupied(SnackBusiness b, string spot, int except) =>
         (except != 0 && b.Own?.Spot == spot) || b.Fleet.Any(w => w.Spot == spot && w.Id != except);
 
+    /// <summary>The story gate.</summary>
+    public Func<PlayerId, TextKey?>? Locked { get; set; }
+
     private static void Refuse(PlayerId player, TextKey why, SimContext context) => context.Publish(new Refused(player, why));
 
     private bool Pay(PlayerId player, long amount, TextKey reason, SimContext context)
@@ -122,7 +125,8 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
         switch (command)
         {
             case BuyWagonCommand:
-                if (Of(player)?.Own is not null) Refuse(player, Economy.Texts.Owned, context);
+                if (Locked?.Invoke(player) is { } later) Refuse(player, later, context);
+                else if (Of(player)?.Own is not null) Refuse(player, Economy.Texts.Owned, context);
                 else if (Pay(player, _rules.Price, Texts.Wagon, context)) Get(player).Own = new Wagon { Paid = _rules.Price };
                 break;
             case BuyPermitCommand c: BuyPermit(player, c.Spot, context); break;

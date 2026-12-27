@@ -410,8 +410,12 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         return null;
     }
 
+    /// <summary>The story gate.</summary>
+    public Func<PlayerId, TextKey?>? Locked { get; set; }
+
     private void Begin(BeginFootballCareer begin, SimContext context)
     {
+        if (Locked?.Invoke(begin.Player) is { } later) { context.Publish(new FootballRefused(begin.Player, later)); return; }
         if (Career(begin.Player) is not null) { Refuse(begin.Player, "exists", context); return; }
         if (begin.Character is not ("tessa" or "tammo") || data.Find(begin.Club) is not { Division: "talent" or "terp" } club) { Refuse(begin.Player, "unknown", context); return; }
         var tessa = begin.Character == "tessa";

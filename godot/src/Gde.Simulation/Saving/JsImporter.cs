@@ -184,7 +184,9 @@ public static class JsImporter
                 Int(data["kalender"]?["dag"]),
                 Strings(data["visitedLandmarks"]),
                 Strings(data["wijken"]),
-                Strings(data["evenementen"])),
+                Strings(data["evenementen"]),
+                // unlockgate.js: a game without the gate, or a migrated one, keeps everything open
+                story?["gate"] is JsonObject gate && Int(gate["v"]) == 1 && !(gate["legacy"] is JsonValue old && old.TryGetValue(out bool yes) && yes)),
             Achievements = Achievements(data["prestaties"] as JsonObject, personal["achievements"] as JsonObject),
             Stats = Map(data["stats"], n => (Number(n) is not null, Number(n) ?? 0)),
             Personal = personal,

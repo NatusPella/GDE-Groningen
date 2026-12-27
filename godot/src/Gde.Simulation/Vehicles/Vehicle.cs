@@ -56,6 +56,8 @@ public sealed class Vehicle
     public VehicleDents Dents;
     public BikeTricks Bike;
     public double BurnLeft;
+    /// <summary>Drops of water that hit the fire; not saved.</summary>
+    internal int Doused;
     public double Lever;
     public double Rotor;
     public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;

@@ -50,6 +50,21 @@ public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : I
         Version++;
     }
 
+    // a blast throws over what stands around it, also what a car would only bend
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is not Gde.Combat.Explosion blast || !blast.Carbid && blast.Where.Height >= 3.5) return;
+        var reach = 5 * (blast.Carbid ? 1.15 : 0.42);
+        _near.Clear();
+        props.Near(blast.Where.X, blast.Where.Y, reach, _near);
+        foreach (var p in _near)
+        {
+            double dx = p.X - blast.Where.X, dy = p.Y - blast.Where.Y, d = Math.Sqrt(dx * dx + dy * dy);
+            if (_broken.ContainsKey(p.Key) || d > reach || p.Class.MinBreakKg > 0) continue;
+            Break(p, d > 0 ? dx / d : 1, d > 0 ? dy / d : 0, 7, context);
+        }
+    }
+
     public void Tick(SimContext context)
     {
         var players = context.Players;

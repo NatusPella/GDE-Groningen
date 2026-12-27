@@ -262,10 +262,14 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
         return null;
     }
 
+    /// <summary>The story gate.</summary>
+    public Func<PlayerId, TextKey?>? Locked { get; set; }
+
     private void Buy(BuyBuildingCommand c, SimContext context)
     {
         var price = PriceFor(c.Player, c.Building);
-        if (Excluded(c.Player, c.Building) is { } why) Refuse(c.Player, why, context);
+        if (Locked?.Invoke(c.Player) is { } later) Refuse(c.Player, later, context);
+        else if (Excluded(c.Player, c.Building) is { } why) Refuse(c.Player, why, context);
         else if (price <= 0) Refuse(c.Player, Economy.Texts.Unknown, context);
         else if (Find(c.Player, c.Building) is not null) Refuse(c.Player, Economy.Texts.Owned, context);
         else if (OwnedByOther(c.Player, c.Building, context)) Refuse(c.Player, Economy.Texts.Claimed, context);

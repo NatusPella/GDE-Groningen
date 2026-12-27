@@ -266,6 +266,7 @@ public sealed partial class CombatSystem
             }
             else DamageNpc(shooter, npc, w.Damage, DamageKind.Bullet, 0, dirX, dirY, from, context);
         }
+        else if (surface == HitSurface.Vehicle && w.Kind == WeaponKind.Water) context.Publish(new VehicleDoused(shooter.Id, vehicle));
         else if (surface == HitSurface.Vehicle && w.Damage > 0) context.Publish(new VehicleStruck(shooter.Id, vehicle, w.Damage * BulletVehicleScale));
         context.Publish(new WeaponHit(shooter.Id, w.Id, surface, impact));
         return true;

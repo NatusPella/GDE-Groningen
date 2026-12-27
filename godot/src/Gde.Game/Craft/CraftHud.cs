@@ -171,6 +171,23 @@ public partial class CraftHud : CanvasLayer
         _board.Text = string.Join("\n", lines);
     }
 
+    public void HeliRun(Gde.Aviation.HeliRunState run, double x, double y)
+    {
+        var lines = new List<string> { this[new TextKey($"heli.run.{run.Variant}.title")] };
+        lines.Add(run.Leg switch
+        {
+            Gde.Aviation.HeliLegKind.Rings => Format("heli.hud.ring", run.Index + 1, run.Count),
+            Gde.Aviation.HeliLegKind.Hold => Format("heli.hud.hold", HudText.BlockText(run.Progress)),
+            Gde.Aviation.HeliLegKind.Catch => Format("heli.hud.catch", HudText.BlockText(run.Progress)),
+            _ => this[new TextKey("heli.hud.pad")],
+        });
+        lines.Add(Format("craft.board.distance", Math.Round(Math.Sqrt((run.X - x) * (run.X - x) + (run.Y - y) * (run.Y - y)))) + " · "
+            + Format("heli.hud.height", Math.Round(run.Z)));
+        if (run.TimeLeft > 0) lines.Add(Format("heli.hud.time", Math.Ceiling(run.TimeLeft)));
+        lines.Add(Format("heli.hud.score", run.Score));
+        _board.Text = string.Join("\n", lines);
+    }
+
     public void Prompt(TextKey? key) => _prompt.Text = key is { } k ? this[k] : "";
 
     public void Menu(CraftData? data, Func<string, int>? medal, int cursor)
