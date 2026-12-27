@@ -232,6 +232,7 @@
   "ui.set.textsize.normal": "Normaal",
   "ui.set.textsize.large": "Groot",
   "ui.set.textsize.larger": "Extra groot",
+  "ui.set.textsize.double": "Dubbel zo groot",
   "ui.set.hudmargin": "Schermrand",
   "ui.set.hudmargin.help": "Schuift kaart, meters en meldingen van de rand af, voor een tv met overscan",
   "ui.set.hudmargin.normal": "Normaal",

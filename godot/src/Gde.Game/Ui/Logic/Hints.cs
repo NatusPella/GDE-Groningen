@@ -12,6 +12,13 @@ public sealed class Hints(Func<string> seen, Action<string> remember)
 
     private double _played, _lastAt = double.NegativeInfinity, _in, _left;
     private string? _was, _current;
+    private bool _back;
+
+    /// <summary>After this many days away the controls are told once more.</summary>
+    public const long AwayDays = 7;
+
+    /// <summary>The game starts: <paramref name="last"/> is the day it last ran here (0: never).</summary>
+    public void Started(long last, long today) => _back = last > 0 && today - last >= AwayDays;
 
     public string? Current => _current;
     /// <summary>A card stays until it is put away.</summary>
@@ -37,8 +44,14 @@ public sealed class Hints(Func<string> seen, Action<string> remember)
     {
         if (blocked) return;
         _played += delta;
+        // the card about the controls goes first and does not wait for the quiet minutes
+        if (_back && _current is null && _played >= Settle)
+        {
+            (_back, _current, _left, _lastAt) = (false, "terug", Show * 2, _played);
+            return;
+        }
         // a hint about a vehicle goes when the player is no longer in it
-        if (_current is not null && ((!Hold && (_left -= delta) <= 0) || now != _current)) _current = null;
+        if (_current is not null && ((!Hold && (_left -= delta) <= 0) || _current != "terug" && now != _current)) _current = null;
         _in = now is not null && now == _was ? _in + delta : 0;
         _was = now;
         if (now is null || _current is not null || _in < Settle || _played < Quiet

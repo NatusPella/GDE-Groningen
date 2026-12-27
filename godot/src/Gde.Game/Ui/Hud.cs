@@ -248,7 +248,7 @@ public partial class Hud : CanvasLayer
             return;
         }
         var choices = new NewGame(_systems.Player, looks);
-        var screen = new NewGameScreen(choices, _texts, () => _closeSheet?.Invoke());
+        var screen = new NewGameScreen(choices, _texts, () => _closeSheet?.Invoke(), _settings);
         screen.Started += () => ShowCreator(choices, screen);
         OverTitle(screen);
     }

@@ -10,6 +10,11 @@ public sealed record SetWaypoint(PlayerId Player, double X, double Y) : ICommand
 
 public sealed record ClearWaypoint(PlayerId Player) : ICommand;
 
+/// <summary>"Kaart delen": what this player explored is added to the map of everyone in the game, once.</summary>
+public sealed record ShareMap(PlayerId Player) : ICommand;
+
+public sealed record MapShared(PlayerId Player) : IEvent;
+
 public sealed record WaypointReached(PlayerId Player) : IEvent;
 
 /// <summary>Sent by the client that sees its player arrive.</summary>
@@ -38,6 +43,9 @@ public sealed class MapSystem : ISystem
     // well beyond the national grid; anything further is nonsense that would break the map and the save
     private const double MaxCoordinate = 1e7;
     private const int RevealTicks = 15;
+    /// <summary>A viewpoint shows the land around it (fogmask.js VIEWPOINT_R).</summary>
+    public const double ViewpointRadius = 2200;
+    private const string Viewpoints = "uitkijkpunten";
 
     private sealed class Explorer
     {
@@ -97,6 +105,11 @@ public sealed class MapSystem : ISystem
             case ClearWaypoint clear:
                 _waypoints.Remove(clear.Player);
                 break;
+            case ShareMap share when Fog(share.Player) is { } mine:
+                foreach (var other in context.Players)
+                    if (other.Connected && other.Id != share.Player) Explored(other.Id).Fog.Add(mine);
+                context.Publish(new MapShared(share.Player));
+                break;
             case ArriveAtWaypoint arrive:
                 if (_waypoints.Remove(arrive.Player)) context.Publish(new WaypointReached(arrive.Player));
                 break;
@@ -111,7 +124,7 @@ public sealed class MapSystem : ISystem
             var player = context.Players[i];
             // no position before the first move
             if (!player.Connected || player.Position == default) continue;
-            if (!_explored.TryGetValue(player.Id, out var explorer)) _explored[player.Id] = explorer = new Explorer();
+            var explorer = Explored(player.Id);
             var (at, last) = (player.Position, explorer.At);
             var moved = explorer.Tick < 0 ? 0 : Math.Sqrt((at.X - last.X) * (at.X - last.X) + (at.Y - last.Y) * (at.Y - last.Y));
             // a jump (fast travel, loading) shows the destination only
@@ -127,8 +140,12 @@ public sealed class MapSystem : ISystem
         // a bought map of the area (the tobacconist): the surroundings of the counter for that player
         if (happened is Gde.Economy.AreaMapBought map)
         {
-            if (!_explored.TryGetValue(map.Player, out var owner)) _explored[map.Player] = owner = new Explorer();
-            owner.Fog.Reveal(map.X, map.Y, map.Radius);
+            Explored(map.Player).Fog.Reveal(map.X, map.Y, map.Radius);
+            return;
+        }
+        if (happened is Gde.Activities.ItemDiscovered { Set: Viewpoints } found && context.Find(found.Player) is { } viewer)
+        {
+            Explored(viewer.Id).Fog.Reveal(viewer.Position.X, viewer.Position.Y, ViewpointRadius);
             return;
         }
         if (happened is not ParticipationClosed trip || !trip.Activity.StartsWith(TravelPrefix, StringComparison.Ordinal)) return;
@@ -180,6 +197,28 @@ public sealed class MapSystem : ISystem
         }
         // the clock is everybody's: it only jumps for someone playing alone
         if (longest > 0 && context.Players.Count(p => p.Connected) == 1) PassTime?.Invoke(longest);
+    }
+
+    private Explorer Explored(PlayerId player)
+    {
+        if (!_explored.TryGetValue(player, out var explorer)) _explored[player] = explorer = new Explorer();
+        return explorer;
+    }
+
+    /// <summary>
+    /// The explored map of a game of the JavaScript version (field "kaart": the grid and run lengths). It only adds;
+    /// another grid or damaged data is left out.
+    /// </summary>
+    public bool Import(PlayerId player, JsonNode? saved)
+    {
+        if (saved is not JsonObject data || Number(data["w"]) != FogMask.Width || Number(data["h"]) != FogMask.Height
+            || Number(data["res"]) != FogMask.Res || Number(data["x0"]) != FogMask.X0 || Number(data["y0"]) != FogMask.Y0
+            || data["rle"] is not JsonValue text || !text.TryGetValue(out string? rle) || FogMask.Decode(rle) is not { } mask) return false;
+        Explored(player).Fog.Add(mask);
+        return true;
+
+        static double? Number(JsonNode? node) =>
+            node is JsonValue value && double.TryParse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null;
     }
 
     private static (string Topic, RideMode? Mode) Parse(string activity)

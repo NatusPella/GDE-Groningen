@@ -52,6 +52,7 @@ public partial class Main
         map.MissionPoints.Clear();
         // police files and story runs come with the shared save; only the units are the host's own
         var police = _session.Police.Status(Me);
+        map.Searching = police.Stars > 0 && police.Phase == PolicePhase.Search;
         if (police.Phase == PolicePhase.Search) map.Areas.Add(new MapArea(police.SearchCenter.X, police.SearchCenter.Y, police.SearchRadius, true));
         if (police.Stars > 0)
         {
@@ -59,7 +60,8 @@ public partial class Main
             else
                 for (var i = 0; i < _session.Police.UnitSlots; i++)
                     if (_session.Police.TryGetUnit(i, out var unit) && unit.Target == Me)
-                        map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading));
+                        map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading,
+                            unit.Down ? 0 : SightRange(unit.Kind), unit.SeesTarget));
         }
         var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
         if (run?.Current is { } stage)
@@ -74,6 +76,13 @@ public partial class Main
         if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
         if (changed + map.Areas.Count + map.Units.Count + map.MissionPoints.Count > 0) map.Version++;
     }
+
+    internal static double SightRange(PoliceUnitKind kind) => kind switch
+    {
+        PoliceUnitKind.Foot => PoliceRules.SeeRangeFoot,
+        PoliceUnitKind.Helicopter => 0,
+        _ => PoliceRules.SeeRangeCar,
+    };
 
     // places that stand still: minigames, viewpoints, stops, cameras, things for sale
     private void SpotPins(List<MapPin> pins)

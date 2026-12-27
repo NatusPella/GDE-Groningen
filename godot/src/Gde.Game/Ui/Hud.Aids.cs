@@ -42,6 +42,9 @@ public partial class Hud
     {
         AddChild(_narrator = new Narrator());
         _hints = new Hints(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
+        var today = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 86400;
+        _hints.Started(_settings.Current.LastPlayed, today);
+        if (_settings.Current.LastPlayed != today) _settings.Set(s => s with { LastPlayed = today });
         _dialect = new DialectHelp(JsonSerializer.Deserialize<Dictionary<string, string>>(
             File.ReadAllText(GamePaths.DataSource(Path.Combine("subtitles", "dialect.json"))))!);
 
@@ -188,7 +191,8 @@ public partial class Hud
         {
             if (!_practice.Active)
                 _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession, riding), blocked);
-            _hints.Update(delta, Hints.IdOf(riding ? null : vehicle?.Spec.Family), blocked || _practice.Active || _lessons.Current is not null);
+            var holding = vehicle is null && _systems?.Weapon?.Invoke() is not null ? "wapen" : null;
+            _hints.Update(delta, Hints.IdOf(riding ? null : vehicle?.Spec.Family) ?? holding, blocked || _practice.Active || _lessons.Current is not null);
         }
         if (_practice.Current is { } step) _view.ShowLesson(new TextKey($"ui.practice.{step}"), new TextKey($"ui.practice.{step}.title"));
         else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey(id == "doel" ? "hud.lesson.doel" : $"ui.lesson.{id}"));

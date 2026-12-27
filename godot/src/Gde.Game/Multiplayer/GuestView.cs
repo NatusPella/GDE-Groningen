@@ -180,8 +180,11 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
-            rest.Byte();
-            if (new PlayerId(rest.I32()) == target) into.Add(new Gde.Game.Map.MapUnit(pose.Position.X, pose.Position.Y, pose.Heading));
+            var kind = (Gde.Police.PoliceUnitKind)rest.Byte();
+            if (new PlayerId(rest.I32()) != target) continue;
+            var sees = rest.Bool();
+            var range = rest.Bool() ? 0 : Gde.Game.Main.SightRange(kind);
+            into.Add(new Gde.Game.Map.MapUnit(pose.Position.X, pose.Position.Y, pose.Heading, range, sees));
         }
     }
 

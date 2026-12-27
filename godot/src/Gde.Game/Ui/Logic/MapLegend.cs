@@ -19,7 +19,7 @@ public static class MapLegend
 {
     public static readonly MapLayerDef[] All =
     [
-        new("names", LegendGroup.View), new("fog", LegendGroup.View), new("alleenBelangrijk", LegendGroup.View, false),
+        new("names", LegendGroup.View), new("fog", LegendGroup.View), new("alleenBelangrijk", LegendGroup.View),
         new("streets", LegendGroup.View), new("wijken", LegendGroup.View), new("borders", LegendGroup.View),
         new("buildings", LegendGroup.View), new("signposts", LegendGroup.View),
 
@@ -70,8 +70,12 @@ public static class MapLegend
         _ => null,
     };
 
-    /// <summary>The first zoom level a place of this kind shows at; football pitches and parks only close by.</summary>
-    private static int MinTier(Site site) => site.Kind is SiteKind.FootballPitch or SiteKind.Park or SiteKind.Storefront ? 4 : Markers.MinTier(site);
+    /// <summary>
+    /// The first zoom level a place shows at: zoomed out only what matters for the way; shops, places to eat,
+    /// pitches and parks only close by, in the street.
+    /// </summary>
+    private static int MinTier(Site site) => site.Kind is SiteKind.FootballPitch or SiteKind.Park or SiteKind.Storefront
+        or SiteKind.Shop or SiteKind.Eatery ? 4 : Markers.MinTier(site);
 
     /// <summary>
     /// The places of the switched-on layers in a box at a zoom level, the most important first. Returns how many
