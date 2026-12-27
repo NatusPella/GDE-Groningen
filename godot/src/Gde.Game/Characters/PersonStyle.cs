@@ -32,16 +32,18 @@ public sealed record PersonStyle(bool Female, string Head, string Body, string L
         var shoes = Piece("shoes");
         var dress = top?.Kind == "dress";
 
+        // as modularlooks.js PART_MAP: only a man's coat or blazer is the suit with the tie, his jack is a jacket and
+        // without a shirt he wears a plain T-shirt (clothing.js outfitToLook)
         var body = outer switch
         {
             { Kind: "bib" } => "Worker_Body",
-            { } => "Suit_Body",
+            { Kind: "coat" or "coatshort" or "raincoat" or "blazer" } => "Suit_Body",
+            { } => female ? "Suit_Body" : "Casual_Body",
             _ => top?.Kind switch
             {
                 "dress" when female => "Formal_Body",
-                "longsleeve" or "rolled" or "sweater" or "hoodie" or "kitlong" => female ? "Adventurer_Body" : "Casual2_Body",
-                null => female ? "Casual_Body" : "Beach_Body",
-                _ => "Casual_Body",
+                "longsleeve" or "rolled" or "sweater" or "hoodie" or "kitlong" => female ? "Adventurer_Body" : "Casual_Body",
+                _ => female ? "Casual_Body" : "Casual2_Body",
             },
         };
         var legKind = dress && female ? "skirt" : bottom?.Kind;
@@ -78,6 +80,10 @@ public sealed record PersonStyle(bool Female, string Head, string Body, string L
         // the face of the appearance, unless the wardrobe already puts something there
         if (worn.GetValueOrDefault("face") is null && look["gezicht"] is var face and not "geen")
             extras.Add(new("face." + face switch { "volbaard" => "beard", "snor" => "moustache", "sik" => "goatee", _ => "stubble" }, hairColor));
+        // stubble is a shadow on the skin, not a moustache: halfway between the skin and the hair
+        var skinHex = catalog.Appearance.Fields.First(f => f.Id == "huid").Options.FirstOrDefault(o => o.Id == look["huid"])?.Hex ?? 0xcaa06f;
+        for (var i = 0; i < extras.Count; i++)
+            if (extras[i].Kind == "face.stubble") extras[i] = extras[i] with { Color = Blend(skinHex, hairColor, 0.4) };
         if (outer is { Kind: "coat" or "raincoat" or "coatshort" } coat) extras.Add(new("skirt.coat", coat.Color));
         else if (dress) extras.Add(new("skirt.dress", top!.Value.Color));
         else if (bottom?.Kind == "skirt") extras.Add(new("skirt.skirt", bottom.Value.Color));
@@ -94,6 +100,14 @@ public sealed record PersonStyle(bool Female, string Head, string Body, string L
             Math.Max(0, skin), Math.Max(0, hairIndex),
             style switch { "bald" => HairCover.Bald, "buzz" => HairCover.Buzz, _ => HairCover.Full },
             (float)(look.HeightScale * (build?.Hs ?? 1)), (float)bs, extras);
+    }
+
+    private static int Blend(int a, int b, double share)
+    {
+        var mixed = 0;
+        for (var shift = 0; shift <= 16; shift += 8)
+            mixed |= (int)Math.Round((a >> shift & 255) * (1 - share) + (b >> shift & 255) * share) << shift;
+        return mixed;
     }
 
     /// <summary>What a player of this simulation looks like now, with a story costume or club kit over the own clothes.</summary>
