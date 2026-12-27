@@ -38,6 +38,9 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     public SideJobSystem Jobs => jobs;
 
     private WorldPos Here => simulation.Find(me)?.Position ?? default;
+
+    /// <summary>Where the own player is and looks, for what they carry along.</summary>
+    public (WorldPos Position, double Heading) Pose => (Here, simulation.Find(me)?.Heading ?? 0);
     private string T(TextKey key) => translate(key);
     private string T(string key) => translate(new TextKey(key));
     private string F(string key, params object[] args) => string.Format(Dutch, T(key), args);

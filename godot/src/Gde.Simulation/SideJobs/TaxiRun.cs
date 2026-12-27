@@ -77,6 +77,7 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
     {
         view.Goal = _riding ? Texts.TaxiDrop : Texts.TaxiPickup;
         view.Marker = _riding ? _to : _from;
+        (view.AtMarker, view.Aboard) = _riding ? (SideJobLoad.None, SideJobLoad.Person) : (SideJobLoad.Person, SideJobLoad.None);
         (view.Done, view.Total, view.Quality) = (_riding ? 1 : 0, 2, _riding ? _comfort / 100 : null);
         view.Prompt = new TextKey($"sidejobs.fare.{_fare.Id}.who");
     }
