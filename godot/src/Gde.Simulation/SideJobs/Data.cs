@@ -11,7 +11,7 @@ public sealed record StageDef(string Label, double[]? At = null, double[]? Dist 
 
 /// <summary>What wears the quality meter (starts at 100) down.</summary>
 public sealed record WearDef(double Limit = 0, double PerSecondFast = 0, double Brake = 0, double PerBrake = 0,
-    double Turn = 0, double PerTurn = 0, double PerBump = 0, double PerSecond = 0, double FailAt = 0);
+    double Turn = 0, double PerTurn = 0, double PerBump = 0, double PerSecond = 0, double FailAt = 0, double Refill = 0);
 
 public sealed record TipTier(double Above, int Tip);
 
@@ -22,7 +22,8 @@ public sealed record RideDef(StageDef[] Stages, PayDef Pay, WearDef? Wear = null
 
 public sealed record DeskDef(string Set, int Questions, double[]? NextDist = null, double PayBase = 0, double PerRight = 0, int TipAll = 0,
     double Seconds = 0, double SecondsPerLevel = 0, int MaxWrong = 0, double Radius = 5.5, bool Score = false, int Goal = 0,
-    double[]? Alternate = null, double ReadSeconds = 0, int StreakTip = 0);
+    double[]? Alternate = null, double ReadSeconds = 0, int StreakTip = 0,
+    double FastTip = 0, bool Attention = false);
 
 /// <summary>Where a job with its own rules takes place. Points: piers; Dist: street points from one another.</summary>
 public sealed record RulesDef(double[]? Dist = null, double[][]? Points = null, double Time = 0, double TimePerStage = 0, string[]? Labels = null);
