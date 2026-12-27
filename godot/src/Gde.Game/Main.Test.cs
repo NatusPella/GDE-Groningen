@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
-/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
+/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --eye=x,y,h with --look=x,y,h looks from a camera of its own; --hour=h moves the
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it);
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
@@ -25,6 +25,8 @@ public partial class Main
     private readonly List<(double At, string Screen)> _opens = [];
     private Task<IReadOnlyList<Point>?>? _goto;
     private Key? _releaseKey;
+    private double[]? _eye, _look;
+    private Camera3D? _closeUp;
 
     private void ReadTestArguments(Dictionary<string, string> args)
     {
@@ -42,6 +44,8 @@ public partial class Main
             _presses.Add((double.Parse(parts[1], CultureInfo.InvariantCulture), Enum.Parse<Key>(parts[0], true)));
         }
         _presses.Sort((a, b) => a.At.CompareTo(b.At));
+        static double[]? Triple(string? text) => text?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+        (_eye, _look) = (Triple(args.GetValueOrDefault("--eye")), Triple(args.GetValueOrDefault("--look")));
         _opens.AddRange(Gde.Ui.ShotArguments.Opens(args.GetValueOrDefault("--open")));
     }
 
@@ -61,6 +65,13 @@ public partial class Main
 
     private void RunTest()
     {
+        if (_eye is { } eye && _look is { } seen)
+        {
+            if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });
+            _closeUp.Position = new Vector3((float)(eye[0] - _originX), (float)eye[2], (float)(eye[1] - _originY));
+            _closeUp.LookAt(new Vector3((float)(seen[0] - _originX), (float)seen[2], (float)(seen[1] - _originY)));
+            _closeUp.MakeCurrent();
+        }
         if (_goto is { IsCompleted: true })
         {
             if (_goto.IsFaulted || _goto.Result is not { Count: > 1 } points) GD.PushError("no route to the goal");

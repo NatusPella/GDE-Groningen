@@ -1,0 +1,194 @@
+using Gde.Wildlife;
+using Godot;
+
+namespace Gde.Game.City;
+
+/// <summary>
+/// The low-poly animals of the water and the street, made of a few faceted lumps each. They look along +Z and stand
+/// on y = 0 (swimmers: the waterline). The alpha of a vertex colour names the part the shader moves.
+/// </summary>
+internal static class FaunaMeshes
+{
+    private const float Body = 1, Leg = 0.75f, Wing = 0.5f, Tail = 0.25f;
+
+    private sealed class Builder
+    {
+        private readonly List<Vector3> _positions = [], _normals = [];
+        private readonly List<Color> _colors = [];
+
+        // an eight-faced lump with a ring of six: a few triangles that read as round
+        public Builder Lump(Vector3 at, Vector3 size, Color color, float part = Body, float tilt = 0)
+        {
+            var turn = new Basis(Vector3.Right, tilt);
+            Vector3 P(float x, float y, float z) => at + turn * new Vector3(x * size.X, y * size.Y, z * size.Z);
+            for (var ring = 0; ring < 3; ring++)
+            for (var k = 0; k < 6; k++)
+            {
+                float a = k * MathF.Tau / 6, b = (k + 1) * MathF.Tau / 6;
+                float low = -MathF.PI / 2 + ring * MathF.PI / 3, high = low + MathF.PI / 3;
+                Vector3 S(float lat, float lon) => P(MathF.Cos(lat) * MathF.Cos(lon) * 0.5f, MathF.Sin(lat) * 0.5f, MathF.Cos(lat) * MathF.Sin(lon) * 0.5f);
+                Face(S(low, a), S(high, a), S(high, b), at, color, part);
+                Face(S(low, a), S(high, b), S(low, b), at, color, part);
+            }
+            return this;
+        }
+
+        public Builder Face(Vector3 a, Vector3 b, Vector3 c, Vector3 inside, Color color, float part = Body)
+        {
+            var normal = (b - a).Cross(c - a);
+            if (normal.LengthSquared() < 1e-10f) return this;
+            normal = normal.Normalized();
+            // Godot's front face runs clockwise
+            if (normal.Dot((a + b + c) / 3 - inside) < 0) normal = -normal;
+            else (b, c) = (c, b);
+            _positions.AddRange([a, b, c]);
+            _normals.AddRange([normal, normal, normal]);
+            var painted = new Color(color.R, color.G, color.B, part);
+            _colors.AddRange([painted, painted, painted]);
+            return this;
+        }
+
+        public ArrayMesh Mesh(Material material)
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Godot.Mesh.ArrayType.Max);
+            arrays[(int)Godot.Mesh.ArrayType.Vertex] = _positions.ToArray();
+            arrays[(int)Godot.Mesh.ArrayType.Normal] = _normals.ToArray();
+            arrays[(int)Godot.Mesh.ArrayType.Color] = _colors.ToArray();
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
+            mesh.SurfaceSetMaterial(0, material);
+            return mesh;
+        }
+    }
+
+    public static Material Material() => new ShaderMaterial
+    {
+        Shader = new Shader
+        {
+            Code = """
+                shader_type spatial;
+                render_mode cull_disabled;
+                // custom: x walking or swimming, y wing beat, z phase, w paw stride per second
+                varying float part;
+                void vertex() {
+                    part = COLOR.a;
+                    float t = TIME * INSTANCE_CUSTOM.w + INSTANCE_CUSTOM.z;
+                    if (part > 0.7 && part < 0.8) {
+                        VERTEX.z += sin(t + sign(VERTEX.x) * 1.57 + sign(VERTEX.z) * 1.57) * 0.07 * INSTANCE_CUSTOM.x * max(0.0, 0.25 - VERTEX.y) * 4.0;
+                    } else if (part > 0.4 && part < 0.6) {
+                        float out_wing = abs(VERTEX.x);
+                        VERTEX.y += out_wing * INSTANCE_CUSTOM.y * sin(TIME * 9.0 + INSTANCE_CUSTOM.z);
+                        VERTEX.x *= mix(0.2, 1.0, INSTANCE_CUSTOM.y);
+                    } else if (part < 0.3) {
+                        VERTEX.x += sin(t * 0.6) * 0.05 * (0.4 + INSTANCE_CUSTOM.x);
+                    }
+                }
+                void fragment() {
+                    ALBEDO = pow(COLOR.rgb, vec3(2.2));
+                    ROUGHNESS = 0.9;
+                }
+                """,
+        },
+    };
+
+    public const int CatCoats = 4;
+
+    public static ArrayMesh Make(FaunaKind kind, Material material, int coat = 0) => kind switch
+    {
+        FaunaKind.Drake => Duck(new(0.62f, 0.6f, 0.56f), new(0.42f, 0.22f, 0.12f), new(0.09f, 0.4f, 0.25f), new(0.95f, 0.72f, 0.12f), new(0.1f, 0.1f, 0.12f), 1).Mesh(material),
+        FaunaKind.Hen => Duck(new(0.52f, 0.38f, 0.24f), new(0.46f, 0.33f, 0.2f), new(0.55f, 0.42f, 0.28f), new(0.85f, 0.55f, 0.18f), new(0.36f, 0.26f, 0.18f), 0.95f).Mesh(material),
+        FaunaKind.Goose => Waterbird(new(0.48f, 0.42f, 0.36f), new(0.78f, 0.74f, 0.68f), new(0.3f, 0.26f, 0.23f), new(0.95f, 0.55f, 0.2f), 0.3f).Mesh(material),
+        FaunaKind.Swan => Waterbird(new(0.96f, 0.96f, 0.94f), new(0.96f, 0.96f, 0.94f), new(0.96f, 0.96f, 0.94f), new(0.95f, 0.45f, 0.1f), 0.48f).Mesh(material),
+        FaunaKind.Heron => Heron().Mesh(material),
+        FaunaKind.Seal => Seal().Mesh(material),
+        FaunaKind.Fish => Fish().Mesh(material),
+        _ => Cat(coat).Mesh(material),
+    };
+
+    private static Builder Duck(Color flank, Color chest, Color head, Color bill, Color rump, float size) => new Builder()
+        .Lump(new(0, 0.05f, -0.02f), new Vector3(0.24f, 0.2f, 0.42f) * size, flank)
+        .Lump(new(0, 0.06f, 0.12f * size), new Vector3(0.2f, 0.18f, 0.18f) * size, chest)
+        .Lump(new(0, 0.17f * size, 0.17f * size), new Vector3(0.12f, 0.22f, 0.12f) * size, head)
+        .Lump(new(0, 0.26f * size, 0.2f * size), new Vector3(0.13f, 0.12f, 0.14f) * size, head)
+        .Lump(new(0, 0.24f * size, 0.29f * size), new Vector3(0.08f, 0.045f, 0.12f) * size, bill)
+        .Lump(new(0, 0.1f * size, -0.2f * size), new Vector3(0.11f, 0.08f, 0.18f) * size, rump, Tail, -0.5f);
+
+    private static Builder Waterbird(Color flank, Color chest, Color head, Color bill, float neck)
+    {
+        return new Builder()
+            .Lump(new(0, 0.09f, -0.05f), new(0.36f, 0.3f, 0.66f), flank)
+            .Lump(new(0, 0.09f, 0.18f), new(0.28f, 0.26f, 0.26f), chest)
+            .Lump(new(0, 0.17f + neck / 2, 0.3f), new(0.13f, neck + 0.22f, 0.13f), head, Body, 0.15f)
+            .Lump(new(0, 0.22f + neck, 0.36f), new(0.13f, 0.11f, 0.17f), head)
+            .Lump(new(0, 0.21f + neck, 0.44f), new(0.07f, 0.055f, 0.13f), bill)
+            .Lump(new(0, 0.15f, -0.33f), new(0.16f, 0.1f, 0.26f), chest, Tail, -0.45f);
+    }
+
+    private static Builder Heron()
+    {
+        Color grey = new(0.55f, 0.62f, 0.7f), pale = new(0.88f, 0.89f, 0.88f), dark = new(0.14f, 0.15f, 0.18f), yellow = new(0.88f, 0.68f, 0.2f);
+        var b = new Builder()
+            .Lump(new(-0.07f, 0.28f, 0), new(0.035f, 0.58f, 0.035f), yellow, Leg)
+            .Lump(new(0.07f, 0.28f, 0), new(0.035f, 0.58f, 0.035f), yellow, Leg)
+            .Lump(new(0, 0.68f, -0.05f), new(0.26f, 0.28f, 0.56f), grey, Body, 0.35f)
+            .Lump(new(0, 0.91f, 0.18f), new(0.13f, 0.52f, 0.13f), pale, Body, 0.35f)
+            .Lump(new(0, 1.11f, 0.27f), new(0.11f, 0.1f, 0.17f), pale)
+            .Lump(new(0, 1.15f, 0.23f), new(0.05f, 0.03f, 0.2f), dark)
+            .Lump(new(0, 1.09f, 0.45f), new(0.035f, 0.035f, 0.26f), yellow)
+            .Lump(new(0, 0.61f, -0.27f), new(0.14f, 0.08f, 0.3f), dark, Tail, -0.5f);
+        foreach (var side in new[] { -1f, 1f })
+        {
+            Vector3 front = new(side * 0.1f, 0.74f, 0.14f), back = new(side * 0.1f, 0.68f, -0.22f), tip = new(side * 0.85f, 0.73f, -0.12f);
+            b.Face(front, tip, back, new(0, 0, 0), grey, Wing);
+        }
+        return b;
+    }
+
+    private static Builder Seal()
+    {
+        Color coat = new(0.42f, 0.44f, 0.46f), belly = new(0.64f, 0.63f, 0.6f), dark = new(0.08f, 0.08f, 0.09f);
+        return new Builder()
+            .Lump(new(0, 0.22f, -0.1f), new(0.56f, 0.46f, 1.25f), coat)
+            .Lump(new(0, 0.14f, 0.05f), new(0.46f, 0.3f, 0.9f), belly)
+            .Lump(new(0, 0.4f, 0.52f), new(0.36f, 0.34f, 0.4f), coat)
+            .Lump(new(0, 0.37f, 0.71f), new(0.18f, 0.14f, 0.16f), belly)
+            .Lump(new(0, 0.4f, 0.79f), new(0.06f, 0.05f, 0.04f), dark)
+            .Lump(new(-0.1f, 0.47f, 0.66f), new(0.05f, 0.05f, 0.05f), dark)
+            .Lump(new(0.1f, 0.47f, 0.66f), new(0.05f, 0.05f, 0.05f), dark)
+            .Lump(new(-0.32f, 0.08f, 0.18f), new(0.26f, 0.07f, 0.18f), coat, Leg)
+            .Lump(new(0.32f, 0.08f, 0.18f), new(0.26f, 0.07f, 0.18f), coat, Leg)
+            .Lump(new(0, 0.14f, -0.8f), new(0.34f, 0.08f, 0.3f), coat, Tail);
+    }
+
+    // a dark back just under the surface, seen from the quay
+    private static Builder Fish() => new Builder()
+        .Lump(new(0, 0, 0.02f), new(0.07f, 0.05f, 0.26f), new(0.16f, 0.22f, 0.2f))
+        .Lump(new(0, 0, -0.15f), new(0.1f, 0.02f, 0.09f), new(0.2f, 0.26f, 0.22f), Tail);
+
+    private static Builder Cat(int coat)
+    {
+        var (fur, patch) = (coat % CatCoats) switch
+        {
+            0 => (new Color(0.86f, 0.52f, 0.2f), new Color(0.95f, 0.8f, 0.6f)),
+            1 => (new Color(0.12f, 0.12f, 0.13f), new Color(0.92f, 0.92f, 0.9f)),
+            2 => (new Color(0.5f, 0.48f, 0.45f), new Color(0.32f, 0.3f, 0.28f)),
+            _ => (new Color(0.93f, 0.9f, 0.84f), new Color(0.35f, 0.22f, 0.14f)),
+        };
+        var b = new Builder()
+            .Lump(new(0, 0.25f, -0.03f), new(0.17f, 0.18f, 0.42f), fur)
+            .Lump(new(0, 0.29f, 0.13f), new(0.15f, 0.17f, 0.16f), patch)
+            .Lump(new(0, 0.4f, 0.21f), new(0.15f, 0.14f, 0.14f), fur)
+            .Lump(new(0, 0.37f, 0.27f), new(0.07f, 0.05f, 0.05f), patch)
+            .Lump(new(0, 0.36f, -0.26f), new(0.045f, 0.26f, 0.045f), fur, Tail, -0.45f)
+            .Lump(new(0, 0.49f, -0.33f), new(0.045f, 0.09f, 0.045f), patch, Tail, -0.45f);
+        foreach (var x in new[] { -0.055f, 0.055f })
+        {
+            b.Lump(new(x, 0.49f, 0.2f), new(0.05f, 0.09f, 0.035f), fur)
+                .Lump(new(x * 0.6f, 0.42f, 0.27f), new(0.028f, 0.028f, 0.02f), new(0.55f, 0.75f, 0.2f))
+                .Lump(new(x, 0.11f, 0.13f), new(0.05f, 0.23f, 0.055f), fur, Leg)
+                .Lump(new(x, 0.11f, -0.17f), new(0.055f, 0.23f, 0.06f), fur, Leg);
+        }
+        return b;
+    }
+}
