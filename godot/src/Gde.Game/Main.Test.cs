@@ -10,7 +10,8 @@ namespace Gde.Game;
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
 /// (menu:tab/part, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
-/// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
+/// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen;
+/// --face=x,y turns the camera that way, --fov=degrees zooms, --pitch=radians tilts, --close-crossings keeps every level crossing shut.
 /// </summary>
 public partial class Main
 {
@@ -50,6 +51,11 @@ public partial class Main
     {
         if (args.TryGetValue("--hour", out var hour))
             _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
+        // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
+        if (ArgumentPosition(args, "--face") is { } face) _cameraYaw = Math.Atan2(face.X, face.Y);
+        if (args.TryGetValue("--fov", out var fov)) _fov = float.Parse(fov, CultureInfo.InvariantCulture);
+        if (args.TryGetValue("--pitch", out var pitch)) _cameraPitch = double.Parse(pitch, CultureInfo.InvariantCulture);
+        if (args.ContainsKey("--close-crossings") && _session.Trains is { } held) held.HoldClosed = true;
         if (args.TryGetValue("--import", out var file))
             _session.Simulation.Enqueue(new ImportGameCommand(Me, File.ReadAllText(file)));
         if (ArgumentPosition(args, "--goto") is { } to)

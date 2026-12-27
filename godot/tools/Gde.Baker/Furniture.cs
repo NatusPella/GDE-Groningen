@@ -93,6 +93,11 @@ internal sealed partial class TileBaker
             // mapped on the middle of the road, standing at its edge
             if (wanted is InstanceKind.TrafficLight or InstanceKind.GiveWaySign or InstanceKind.StopSign && near is { } mapped && mapped.Distance < -0.3f)
                 at = mapped.Closest + new Vector2(-mapped.Direction.Y, mapped.Direction.X) * (mapped.Road.Half + 0.5f);
+            // the give way and stop boards stand where the road sign rules put them (scenery_export.mjs), as in the JavaScript game
+            if (wanted is InstanceKind.GiveWaySign or InstanceKind.StopSign && scenery.Types.Count > 0) continue;
+            // the game puts a light right of every stop line, facing the traffic that obeys it (SignalLamps), as
+            // game/js/trafficlights.js does: a mapped node says nothing about which way the lamps look
+            if (wanted == InstanceKind.TrafficLight) continue;
             Instance(wanted, at, Standing(at), 1, yaw);
         }
     }

@@ -123,7 +123,7 @@ public static class WorldCoverageTests
         var province = source.GetProperty("turbines").GetInt32() > 0;
         foreach (var (data, made) in new[]
         {
-            ("businesses", "businesses"), ("platformRows", "platformRows"), ("crossings", "crossingSpots"), ("barriers", "barrierSpots"),
+            ("businesses", "businesses"), ("platformRows", "platformRows"), ("barriers", "barrierSpots"),
             ("sluices", "sluiceSpots"), ("turbines", "turbines"), ("pylons", "pylons"),
         })
             Check.That(Made(made) >= source.GetProperty(data).GetInt32(), $"{data}: {Made(made)} of {source.GetProperty(data).GetInt32()}");
@@ -132,7 +132,7 @@ public static class WorldCoverageTests
         Check.That(Made("landSpotPlaces") >= places * 85 / 100, $"landSpotPlaces: {Made("landSpotPlaces")} of {places}");
         string[] parts = ["platforms", "barriers", "paddepoel", "shipyard", "signals", "horeca", "parking", "landspots", "garages",
             "padel", "sluices", "quays", "atmosphere", "streetPlates", "parkedBikes"];
-        if (province) parts = [.. parts, "crossings", "machines", "discgolf", "skatepark", "airfields", "farprops", "sea", "sandFlats"];
+        if (province) parts = [.. parts, "machines", "discgolf", "skatepark", "airfields", "farprops", "sea", "sandFlats"];
         var absent = parts.Where(p => Made(p) == 0).ToList();
         Check.That(absent.Count == 0, $"nothing exported for: {string.Join(", ", absent)}");
     }

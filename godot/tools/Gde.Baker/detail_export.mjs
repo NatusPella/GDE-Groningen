@@ -1,5 +1,5 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
-// (format: Details.cs): platforms, level crossings, rail decks, road barriers, horeca fronts, parking lots, garages,
+// (format: Details.cs): platforms, rail decks, road barriers, horeca fronts, parking lots, garages,
 // landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, the shipyard, airfields, ticket machines,
 // signals, padel courts, disc golf, skatepark, the Paddepoel roof and the sea.
@@ -236,14 +236,7 @@ try { rail.initRailway({ map: flat }); } catch (e) { console.error(`detail expor
 
 // ------------------------------------------------------------------ whole-map layers
 
-await part('crossings', async () => {
-  const { buildCrossingView } = await js('railway3d.js');
-  for (const c of rail.getLevelCrossings()) {
-    if (!wanted(c.x, c.y)) continue;
-    capture(buildCrossingView(c).group, { colour: () => 0xd4202a });
-    counts.crossingSpots = (counts.crossingSpots || 0) + 1;
-  }
-});
+// level crossings are not baked: their lamps and booms move, so the game draws them (CrossingMeshes)
 
 await part('raildecks', async () => {
   const { buildRailDecks } = await js('roadstructures3d.js');
@@ -682,7 +675,6 @@ const places = (list, xy) => list.filter((q) => wanted(...xy(q)) && T.store.has(
 totals.source = {
   businesses: places(businesses, (z) => [z[0], z[1]]),
   platformRows: places(map.perrons || [], (r) => r.p[0]),
-  crossings: places(rail.getLevelCrossings(), (c) => [c.x, c.y]),
   barriers: places((await js('roadclosures.js')).closureBars(), (b) => [b.x, b.y]),
   sluices: places(sluices.getSluizen(), (k) => [k.x, k.y]),
   streekPlaces: places(streekSpots, (p) => [p.x, p.y]),

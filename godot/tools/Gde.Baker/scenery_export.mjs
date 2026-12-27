@@ -36,6 +36,12 @@ const { monumentDecorItems, fitMonumentDecor } = await js('monumentdecor.js');
 const { onCarriageway } = await js('roadsigns/placement.js');
 const { buildIndex, mergeSignsSteps } = await js('mapillarysigns.js');
 const { streetLayout } = await import('./street_export.mjs');
+const { signCommands, layoutBoard } = await js('roadsigns/draw.js');
+const { signTextWidth } = await js('roadsigns/signfont.js');
+const { flatten } = await import('./sign_faces.mjs');
+const { ShapeUtils, Vector2 } = await import('three');
+const triangulate = (outer, holes) => ShapeUtils.triangulateShape(outer.map((p) => new Vector2(...p)), holes.map((h) => h.map((p) => new Vector2(...p))));
+const faces = (cmds, width, vh) => flatten(cmds, width, vh, triangulate, signTextWidth);
 
 const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
 const round = (v) => Math.round(v * 100) / 100;
@@ -89,7 +95,8 @@ for (const [bi, bj] of blocks.values()) {
     if (s.real) realSigns++;
     signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
     if (!catalog[s.id]) {
-      catalog[s.id] = { shape: c.shape || '', w: c.w, h: c.h, bg: c.bg || '', rim: c.rim || '' };
+      const { vh, cmds } = signCommands(c);
+      catalog[s.id] = { shape: c.shape || '', w: c.w, h: c.h, ...faces(cmds, c.w / 1000, vh) };
     }
   }
   const x0 = 330 + 1000 * BLOCK * bi, y0 = 75 + 1000 * BLOCK * bj, size = 1000 * BLOCK;
@@ -115,7 +122,10 @@ for (const [bi, bj] of blocks.values()) {
 
 const boardsFile = path.join(world, 'wegwijzers.json.gz');
 const boards = !fs.existsSync(boardsFile) ? [] : decodeWayfinding(JSON.parse(zlib.gunzipSync(fs.readFileSync(boardsFile))))
-  .map((b) => [b.x, b.y, b.a, b.panels.map((p) => [p.deg, p.lines.map((l) => [l.n, l.km])])]);
+  .map((b) => {
+    const L = layoutBoard(b);
+    return { x: b.x, y: b.y, a: b.a, w: L.w / 1000, h: L.w / 1000 * L.vh / 100, ...faces(L.g, L.w / 1000, L.vh) };
+  });
 
 const marinas = json('marinas.json').marinas.map((m) => ({ name: m.name, fingers: m.fingers, berths: m.berths.map((b) => [b.x, b.y, b.a, b.k]) }));
 

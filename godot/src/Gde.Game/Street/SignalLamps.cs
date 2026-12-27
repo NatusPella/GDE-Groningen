@@ -36,12 +36,13 @@ public sealed partial class SignalLamps(Func<double, double, double> ground) : M
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
             UseColors = true,
-            Mesh = new BoxMesh
+            // a round lens, its flat side along +Z
+            Mesh = new SphereMesh
             {
-                Size = new Vector3(0.17f, 0.17f, 0.04f),
+                Radius = 0.085f, Height = 0.17f, RadialSegments = 12, Rings = 6,
                 Material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true },
             },
-            InstanceCount = Most,
+            InstanceCount = Most * 2,
             VisibleInstanceCount = 0,
         };
         CustomAabb = new Aabb(new Vector3(-5000, -50, -5000), new Vector3(10000, 500, 10000));
@@ -88,19 +89,24 @@ public sealed partial class SignalLamps(Func<double, double, double> ground) : M
 
     private void Light(Pole pole, TrafficNetwork network, double time, double originX, double originY)
     {
-        if (_lit == Most) return;
+        if (_lit > Most * 2 - 2) return;
         // a pole without a stop line on this map blinks amber, as a switched off light does
-        var colour = pole.Edge >= 0 ? network.Signals.Colour(pole.Edge, time)
-            : time % 1 < 0.5 ? SignalColour.Yellow : (SignalColour?)null;
-        if (colour is not { } lit) return;
-        var (height, paint) = lit switch
-        {
-            SignalColour.Red => (3.62f, new Color(1, 0.12f, 0.08f)),
-            SignalColour.Yellow => (3.36f, new Color(1, 0.72f, 0.05f)),
-            _ => (3.1f, new Color(0.1f, 1, 0.45f)),
-        };
+        var blink = time % 1 < 0.5 ? SignalColour.Yellow : (SignalColour?)null;
         var at = At(pole, originX, originY);
-        Multimesh.SetInstanceTransform(_lit, new Transform3D(at.Basis, at * new Vector3(0, height, 0.15f)));
+        // the head for the cars, and the small one under it for the cyclists, who get their own phase
+        if ((pole.Edge >= 0 ? network.Signals.Colour(pole.Edge, time) : blink) is { } cars) Lens(at, cars, 3.62f, 0.26f, 0.135f, 1);
+        if ((pole.Edge >= 0 ? network.Signals.Colour(pole.Edge, time, VehicleKind.Bike) : blink) is { } bikes) Lens(at, bikes, 1.62f, 0.14f, 0.12f, 0.55f);
+    }
+
+    private void Lens(Transform3D at, SignalColour lit, float top, float apart, float front, float size)
+    {
+        var (step, paint) = lit switch
+        {
+            SignalColour.Red => (0, new Color(1, 0.12f, 0.08f)),
+            SignalColour.Yellow => (1, new Color(1, 0.72f, 0.05f)),
+            _ => (2, new Color(0.1f, 1, 0.45f)),
+        };
+        Multimesh.SetInstanceTransform(_lit, new Transform3D(at.Basis * Basis.FromScale(new Vector3(size, size, size * 0.3f)), at * new Vector3(0, top - step * apart, front)));
         Multimesh.SetInstanceColor(_lit, paint);
         _lit++;
     }
