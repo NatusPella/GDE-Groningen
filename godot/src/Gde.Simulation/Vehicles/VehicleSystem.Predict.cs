@@ -1,0 +1,36 @@
+using Gde.Core;
+
+namespace Gde.Vehicles;
+
+public sealed partial class VehicleSystem
+{
+    /// <summary>A vehicle that is not part of the world, to predict one driven elsewhere.</summary>
+    internal Vehicle Ghost(string specId, double x, double y, double heading, double speed)
+    {
+        var v = new Vehicle(default, catalog[specId]) { X = x, Y = y, Heading = heading, Speed = speed };
+        v.Z = world.GroundHeight(x, y);
+        return v;
+    }
+
+    /// <summary>One step of driving and bumping into walls, without damage or events. Not for aircraft.</summary>
+    internal void Predict(Vehicle v, in DriveInput input, double dt)
+    {
+        v.Input = input;
+        double fromX = v.X, fromY = v.Y, fromHeading = v.Heading;
+        Physics.Drive(v, dt, world.Grip(v.X, v.Y), Top(v), 1);
+        Span<Obstacle> found = stackalloc Obstacle[32];
+        var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
+        for (var i = 0; i < n; i++)
+        {
+            if (found[i].Top <= v.Z + 0.05) continue;
+            if (!Collision.Against(v, found[i], fromX, fromY, out var nx, out var ny, out var depth, out _, out _)) continue;
+            v.X += nx * depth;
+            v.Y += ny * depth;
+            var (vx, vy) = Collision.Velocity(v);
+            var closing = -(vx * nx + vy * ny);
+            if (closing > 0) Collision.SetVelocity(v, vx + nx * closing * 1.2, vy + ny * closing * 1.2);
+        }
+        if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
+        else v.Z = world.GroundHeight(v.X, v.Y);
+    }
+}
