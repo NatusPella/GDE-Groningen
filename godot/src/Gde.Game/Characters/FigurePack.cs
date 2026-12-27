@@ -27,7 +27,7 @@ public sealed class FigurePack
     public const int Levels = 3;
     private const int Colour = 0, Skin = 1, Hair = 2, UnderTop = 3, UnderLow = 4;
     // the cap the hair of a head is pushed into (modularpeople.js capFrame, CAP_INNER and capRimDy)
-    private const float CapWide = 0.128f, CapHigh = 0.13f, BeanieHigh = 0.15f, CapDeep = 0.122f, CapInner = 0.88f, RimMid = -0.005f, RimTilt = 0.025f;
+    private const float CapWide = 0.128f, CapHigh = 0.13f, BeanieHigh = 0.15f, CapDeep = 0.122f, CapInner = 0.82f, CapCrown = 0.087f, RimMid = -0.005f, RimTilt = 0.025f;
 
     private readonly record struct Range(int Offset, int Vertices, int Indices);
     private sealed record Group(int Flag, int[] Values);
@@ -143,7 +143,7 @@ public sealed class FigurePack
     /// A wardrobe outfit. <paramref name="pieces"/> are "item.colour"; <paramref name="head"/> is the head of
     /// <see cref="HeadOf"/> at this level of detail. Without a <paramref name="grip"/> held things are left out.
     /// </summary>
-    public Figure Dressed(bool female, string hairStyle, IReadOnlyList<string> pieces, FigureMesh head, int level, Grip? Hand = null, Grip? Ground = null)
+    public Figure Dressed(bool female, string hairStyle, IReadOnlyList<string> pieces, FigureMesh head, int level, Grip? Hand = null, Grip? Ground = null, int? eyes = null)
     {
         var rig = female ? 1 : 0;
         var worn = new List<(string Id, Item Item, int Color)>();
@@ -156,7 +156,9 @@ public sealed class FigurePack
         var (headId, hair) = Style(rig, hairStyle);
         var cap = worn.FirstOrDefault(w => w.Item.Cap is not null).Item?.Cap;
         var into = new Builder();
-        into.Head(head, _frames[rig].GetValueOrDefault(headId), cap, hairStyle == "bald" || (female && hairStyle == "buzz"));
+        // stubble is a shade of the skin, not the blocks the JavaScript game puts on the chin
+        var stubble = worn.RemoveAll(w => w.Id == "stoppels") > 0;
+        into.Head(head, _frames[rig].GetValueOrDefault(headId), cap, hairStyle == "bald" || (female && hairStyle == "buzz"), stubble, eyes);
         Body(into, rig, level, worn.Select(w => w.Id).ToList());
 
         var thick = worn.Any(w => _thickTops.Contains(w.Id));
@@ -168,7 +170,8 @@ public sealed class FigurePack
             // a coat is cut wider over a thick top or wide trousers
             var variant = (thick ? "t" : "") + (wide ? "w" : "");
             if (!meshes.TryGetValue(variant + at, out var colors) && !meshes.TryGetValue((thick ? "t" : "") + at, out colors) && !meshes.TryGetValue(at, out colors)) continue;
-            var mesh = colors[color][level];
+            // the coarse cap cuts inside the near head, which is drawn up to the middle distance
+            var mesh = colors[color][item.Cap is not null && level == 1 ? 0 : level];
             if (mesh < 0) continue;
             if (item.Hold is null) into.Add(id, Read(mesh), item.Groups, color, false, false);
             else if ((item.Hold == "ground" ? Ground : Hand) is { } grip) into.Add(id, Read(mesh), item.Groups, color, false, false, grip);
@@ -246,7 +249,7 @@ public sealed class FigurePack
         private readonly List<int> _indices = [];
         private readonly List<FigureChunk> _chunks = [];
 
-        public void Head(FigureMesh head, (float X, float Y, float Z) frame, string? cap, bool shaved)
+        public void Head(FigureMesh head, (float X, float Y, float Z) frame, string? cap, bool shaved, bool stubble = false, int? eyes = null)
         {
             var first = _positions.Count / 3;
             var positions = (float[])head.Positions.Clone();
@@ -257,7 +260,8 @@ public sealed class FigurePack
                 if (kind is 4 or 5 || frame == default) continue;
                 var hair = kind == Hair && head.Colors[v * 4] > 0.9f;
                 if (hair && shaved) (positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]) = frame;
-                else if (cap is not null && !(kind == Hair && !hair))
+                // the dark locks are hair too; only the brows, low on the head, stay as they are
+                else if (cap is not null && !(kind == Hair && !hair && positions[v * 3 + 1] < frame.Y + 0.04f))
                 {
                     float dx = positions[v * 3] - frame.X, dy = positions[v * 3 + 1] - frame.Y, dz = positions[v * 3 + 2] - frame.Z;
                     var round = MathF.Sqrt(dx / CapWide * (dx / CapWide) + dz / CapDeep * (dz / CapDeep));
@@ -265,15 +269,24 @@ public sealed class FigurePack
                     var up = MathF.Max(0, dy);
                     var high = up / (cap == "beanie" ? BeanieHigh : CapHigh);
                     var r = MathF.Sqrt(round * round + high * high);
-                    if (r <= CapInner) continue;
-                    var k = CapInner / r;
+                    var k = r <= CapInner ? 1 : CapInner / r;
                     (positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]) = (frame.X + dx * k, frame.Y + up * k + (dy - up), frame.Z + dz * k);
+                    // the crown of a peaked cap is flat: hair that only fits the round dome comes through it
+                    if (cap != "beanie") positions[v * 3 + 1] = MathF.Min(positions[v * 3 + 1], frame.Y + CapCrown);
                 }
             }
             _positions.AddRange(positions);
             _bones.AddRange(head.Bones);
             _weights.AddRange(head.Weights);
-            _colors.AddRange(head.Colors);
+            var colors = (float[])head.Colors.Clone();
+            for (var v = 0; v < positions.Length / 3; v++)
+            {
+                var kind = (int)colors[v * 4 + 3];
+                if (stubble && kind == Skin && colors[v * 4 + 1] > 0.5f) colors[v * 4] *= 0.7f;
+                if (eyes is { } iris && kind == Colour && colors[v * 4] == CharacterRig.IrisRed && colors[v * 4 + 1] == CharacterRig.IrisGreen && colors[v * 4 + 2] == CharacterRig.IrisBlue)
+                    (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2]) = (Linear((iris >> 16 & 255) / 255f), Linear((iris >> 8 & 255) / 255f), Linear((iris & 255) / 255f));
+            }
+            _colors.AddRange(colors);
             foreach (var i in head.Indices) _indices.Add(first + i);
             _chunks.Add(new FigureChunk("head", first, positions.Length / 3, 0, head.Indices.Length));
         }

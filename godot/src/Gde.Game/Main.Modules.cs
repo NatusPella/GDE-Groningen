@@ -238,6 +238,7 @@ public partial class Main
     private void SetupCutscenes()
     {
         var data = GamePaths.DataSource("cutscenes");
+        Characters.CharacterRenderer.Leads = hero => Characters.PersonStyle.Of(_session.Wardrobe, Me, hero);
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen

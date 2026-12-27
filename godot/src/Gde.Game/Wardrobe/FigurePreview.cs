@@ -64,7 +64,9 @@ public sealed partial class FigurePreview : SubViewportContainer
             Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = _paper ? Ui.UiTheme.Paper.Darkened(0.08f) : new Color(0.1f, 0.12f, 0.16f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.6f, 0.62f, 0.68f) },
         });
         view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.6f, 0.5f, 0), LightEnergy = 1.1f });
-        _camera = new Camera3D { Fov = 34, Position = new Vector3(0, 1.0f, 3.5f) };
+        // a warm light from behind and aside, so that the outline stands off the dark card
+        view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.35f, 2.5f, 0), LightEnergy = 0.7f, LightColor = new Color(1, 0.86f, 0.66f) });
+        _camera = new Camera3D { Fov = 34, Position = new Vector3(0, 0.93f, 3.7f) };
         view.AddChild(_camera);
         view.AddChild(_people = CharacterRenderer.Create());
     }

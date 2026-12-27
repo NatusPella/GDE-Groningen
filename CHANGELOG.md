@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 - Godot-versie (in aanbouw, nog niet uitgegeven): samen spelen kan alleen met dezelfde versie van het spel; met een andere versie krijg je daar een melding van. Samen spelen: geldt voor iedereen die meedoet, via het netwerk in huis en via internet.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bouwen en inpakken is voorbereid voor macOS, Windows en Linux, met de licentie in het pakket. Nog niet op Windows of Linux geprobeerd. Samen spelen: geen verandering in het spel.
+- Godot-versie (in aanbouw, nog niet uitgegeven): mensen hebben een echt gezicht met ogen, wenkbrauwen en mond (ook voorbijgangers, tot op zo'n 45 meter) en geen harde schaduwvlekken meer. Tammo en Tessa hebben hun eigen haar en hun eigen kleding, ook als metgezel en in de filmpjes, en wat je in de kledingkast kiest zie je daar terug. De Stadjerspet heeft geen zwevende knoop en geen gat meer. Samen spelen: alleen beeld; iedere speler ziet de anderen in de kleding van hun eigen kast (nog niet met twee spelers bekeken).
 
 ## [0.74.1] - 2026-12-27
 - Kentekens, grilles, lampranden, uitlaten, roestplekken, dakdragers en de zwaailichtbalk zweven niet meer los van auto's: ze liggen op de carrosserie en veren mee. Ook het opschrift van de ambulance is weer overal te zien. Samen spelen: puur uiterlijk, iedereen ziet hetzelfde.

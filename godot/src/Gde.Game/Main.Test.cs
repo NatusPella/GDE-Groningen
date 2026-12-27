@@ -11,6 +11,7 @@ namespace Gde.Game;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
 /// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it);
+/// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
@@ -29,6 +30,7 @@ public partial class Main
     private void ReadTestArguments(Dictionary<string, string> args)
     {
         _shots = args.GetValueOrDefault("--shots");
+        _figureSheet = args.GetValueOrDefault("--figures");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
@@ -79,6 +81,11 @@ public partial class Main
             _releaseKey = key;
         }
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
+        if (_figureSheet is not null)
+        {
+            ShootFigures();
+            return;
+        }
         if (_films.Count > 0 && _shots is not null)
         {
             ShootFilms();

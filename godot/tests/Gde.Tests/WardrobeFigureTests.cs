@@ -52,6 +52,16 @@ public static class WardrobeFigureTests
     }
 
     [Test]
+    public static void StubbleIsPaintOnTheSkinNotBlocks()
+    {
+        var bare = Wear(false, 0);
+        var stubbled = Wear(false, 0, "stoppels.natuur");
+        Check.Equal(bare.Mesh.Indices.Length, stubbled.Mesh.Indices.Length, "no geometry");
+        // the stand-in head is skin marked as jaw
+        Check.That(stubbled.Mesh.Colors[4] < bare.Mesh.Colors[4], "the jaw is darker");
+    }
+
+    [Test]
     public static void TheCatalogueOfTheJavaScriptGameIsBaked()
     {
         var module = new Uri(Path.Combine(Root(), "..", "game", "js", "clothingdata.js")).AbsoluteUri;
@@ -93,7 +103,8 @@ public static class WardrobeFigureTests
                     var figure = Wear(female, 0, $"{item.Id}.{color}");
                     Sound(figure, item.Id);
                     var chunk = figure.Chunks.FirstOrDefault(c => c.Source == item.Id);
-                    if (chunk.Indices == 0) missing.Add($"{item.Id}.{color} {(female ? "vrouw" : "man")}");
+                    // stubble is paint on the head, see StubbleIsPaintOnTheSkinNotBlocks
+                    if (chunk.Indices == 0 && item.Id != "stoppels") missing.Add($"{item.Id}.{color} {(female ? "vrouw" : "man")}");
                     looks.Add(string.Join(',', ColoursOf(figure, item.Id)));
                 }
                 // these three have a fixed colour in the JavaScript builders too (dark lenses, a gold clip)
@@ -101,6 +112,28 @@ public static class WardrobeFigureTests
             }
         Check.That(missing.Count == 0, $"not on the figure ({missing.Count}): {string.Join(' ', missing.Take(20))}");
         Check.That(same.Count == 0, $"colours that look alike ({same.Count}): {string.Join(' ', same)}");
+    }
+
+    [Test]
+    public static void HairStaysUnderTheCrownOfACap()
+    {
+        var models = Path.Combine(RulesSource.Repo, "game", "models", "mensen");
+        foreach (var female in (bool[])[false, true])
+        {
+            var rig = CharacterRig.Load(models, female ? "vrouw" : "man");
+            foreach (var style in Data.Value.Appearance.HairStyles)
+            {
+                var near = Array.Find(rig.Slots[(int)PartSlot.Head], p => p.Id == Pack.Value.HeadOf(female, style))!.Levels[0];
+                var head = new FigureMesh([.. near.Positions.SelectMany(p => new[] { p.X, p.Y, p.Z })], near.Bones, near.Weights, near.Colors, near.Indices);
+                var figure = Pack.Value.Dressed(female, style, ["stadjerspet.roest"], head, 0, Hand, Hand);
+                float Top(string source)
+                {
+                    var chunk = figure.Chunks.First(c => c.Source == source);
+                    return Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Max(v => figure.Mesh.Positions[v * 3 + 1]);
+                }
+                Check.That(Top("head") < Top("stadjerspet") - 0.012f, $"{style} {(female ? "vrouw" : "man")}: {Top("head")} under {Top("stadjerspet")}");
+            }
+        }
     }
 
     [Test]
@@ -128,7 +161,7 @@ public static class WardrobeFigureTests
                 {
                     var figure = Pack.Value.Dressed(female, style, pieces, Head, 0, Hand, Hand);
                     Sound(figure, string.Join(' ', pieces));
-                    foreach (var piece in pieces)
+                    foreach (var piece in pieces.Where(p => !p.StartsWith("stoppels.", StringComparison.Ordinal)))
                         Check.That(figure.Chunks.Any(c => c.Source == piece[..piece.IndexOf('.')]), $"{piece} missing in {string.Join(' ', pieces)}");
                 }
         }

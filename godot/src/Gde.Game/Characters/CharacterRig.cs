@@ -176,7 +176,7 @@ public sealed class CharacterRig
 
         var female = name == "vrouw";
         var slots = Parts(man, blob, positions, fix);
-        AddFaces(man, slots[(int)PartSlot.Head], (byte)Array.IndexOf(names, "Head"), inverses[Array.IndexOf(names, "Head")]);
+        AddFaces(man, slots[(int)PartSlot.Head], (byte)Array.IndexOf(names, "Head"), female);
         var heads = slots[(int)PartSlot.Head].ToDictionary(part => part.Id, part =>
         {
             var rest = PoseAt(poses, bones.Length, 0, Array.IndexOf(names, "Head"));
@@ -207,11 +207,16 @@ public sealed class CharacterRig
         };
     }
 
+    /// <summary>Iris colour of the near heads; <see cref="FigurePack"/> swaps it for the eye colour of the appearance.</summary>
+    public const float IrisRed = 0.075f, IrisGreen = 0.032f, IrisBlue = 0.014f;
+
     /// <summary>
-    /// Two eyelids and a mouth opening on the near level of every head (modularpeople.js): kind 4 and 5, which the shader
-    /// keeps shut until this person blinks or speaks. The points are in bind space like the rest of the head.
+    /// The face of the near level of every head: the pack has flat dark squares for eyes, heavy brows and no mouth.
+    /// Eyes (white, iris, glint, lash line), soft arched brows in the hair colour, lips with a slight smile, two
+    /// eyelids and a mouth opening (kind 4 and 5, which the shader keeps shut until this person blinks or speaks).
+    /// The pack's own eyes and brows take the skin colour. The points are in bind space like the rest of the head.
     /// </summary>
-    private static void AddFaces(JsonElement man, Part[] heads, byte head, Transform3D inverse)
+    private static void AddFaces(JsonElement man, Part[] heads, byte head, bool woman)
     {
         foreach (var p in man.GetProperty("parts").EnumerateArray())
         {
@@ -223,29 +228,153 @@ public sealed class CharacterRig
             List<float> bones = [.. mesh.Bones], weights = [.. mesh.Weights], colors = [.. mesh.Colors];
             var indices = new List<int>(mesh.Indices);
 
-            // the face is measured in the person's own axes (x forward), as the bind space of the model is
-            void Quad(float x, float y0, float y1, float z0, float z1, int kind, float shade)
+            var mouth = Floats(face.GetProperty("mouth"));
+            var eyes = face.GetProperty("eyes").EnumerateArray().Select(e => (C: Floats(e.GetProperty("c")),
+                X: e.GetProperty("x").GetSingle(), H: e.GetProperty("h").GetSingle(), W: e.GetProperty("w").GetSingle())).ToArray();
+            var middle = (eyes[0].C[2] + eyes[1].C[2]) / 2;
+
+            // the pack's eyes and brows become skin; skin low on the face is marked for stubble
+            for (var v = 0; v < mesh.Positions.Length; v++)
             {
-                var first = positions.Count;
-                foreach (var (y, z) in (ReadOnlySpan<(float, float)>)[(y1, z0), (y1, z1), (y0, z1), (y0, z0)])
-                {
-                    positions.Add(new Vector3(x, y, z));
-                    bones.AddRange([head, 0, 0, 0]);
-                    weights.AddRange([1, 0, 0, 0]);
-                    // the shader opens the plate from its upper edge: red carries the height below that edge
-                    colors.AddRange([y1 - y, shade, 0, kind]);
-                }
-                // both windings: the plate is flat and its facing does not matter
-                foreach (var i in (ReadOnlySpan<int>)[0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) indices.Add(first + i);
+                var at = mesh.Positions[v];
+                var kind = (int)colors[v * 4 + 3];
+                var around = false;
+                foreach (var e in eyes)
+                    around |= at.X > e.X - 0.035f && at.Y > e.C[1] - 0.025f && at.Y < e.C[1] + 0.034f && Math.Abs(at.Z - e.C[2]) < 0.034f;
+                var brow = around && kind == 2 && at.Y < eyes[0].C[1] + 0.028f;
+                var eye = around && kind == 0;
+                if (brow || eye) (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2], colors[v * 4 + 3]) = (1, 0, 1, 1);
+                else if (kind == 1)
+                    colors[v * 4 + 1] = at.X > 0.09f && at.Y < mouth[1] + 0.02f && at.Y > mouth[1] - 0.125f && Math.Abs(at.Z - mouth[2]) < 0.11f ? 1 : 0;
             }
 
-            var mouth = Floats(face.GetProperty("mouth"));
-            Quad(mouth[0] + 0.0025f, mouth[1] - 0.016f, mouth[1], mouth[2] - 0.014f, mouth[2] + 0.014f, 5, 0);
-            foreach (var eye in face.GetProperty("eyes").EnumerateArray())
+            int Point(float x, float y, float z, float r, float g, float b, int kind)
             {
-                var c = Floats(eye.GetProperty("c"));
-                float x = eye.GetProperty("x").GetSingle(), h = eye.GetProperty("h").GetSingle(), w = eye.GetProperty("w").GetSingle();
-                Quad(x + 0.003f, c[1] - h / 2 - 0.002f, c[1] + h / 2 + 0.002f, c[2] - w / 2 - 0.003f, c[2] + w / 2 + 0.003f, 4, 0);
+                positions.Add(new Vector3(x, y, z));
+                bones.AddRange([head, 0, 0, 0]);
+                weights.AddRange([1, 0, 0, 0]);
+                colors.AddRange([r, g, b, kind]);
+                return positions.Count - 1;
+            }
+            // Godot's front faces are clockwise; everything here faces forward (+x)
+            void Triangle(int a, int b, int c)
+            {
+                if ((positions[c] - positions[a]).Cross(positions[b] - positions[a]).X < 0) (b, c) = (c, b);
+                indices.AddRange([a, b, c]);
+            }
+            // a flat shape around its middle
+            void Fan(float x, (float Y, float Z) centre, ReadOnlySpan<(float Y, float Z)> rim, float r, float g, float b, int kind = 0)
+            {
+                var hub = Point(x, centre.Y, centre.Z, r, g, b, kind);
+                var first = positions.Count;
+                foreach (var (y, z) in rim) Point(x, y, z, r, g, b, kind);
+                for (var i = 0; i < rim.Length; i++) Triangle(hub, first + i, first + (i + 1) % rim.Length);
+            }
+            void Ellipse(float x, float y, float z, float high, float wide, int sides, float r, float g, float b)
+            {
+                var rim = new (float, float)[sides];
+                for (var i = 0; i < sides; i++)
+                {
+                    var angle = i * MathF.Tau / sides;
+                    rim[i] = (y + MathF.Sin(angle) * high, z + MathF.Cos(angle) * wide);
+                }
+                Fan(x, (y, z), rim, r, g, b);
+            }
+            // a line through points (z rising), as wide as half at each of them
+            void Strip(float x, ReadOnlySpan<(float Y, float Z, float Half)> line, float r, float g, float b, int kind)
+            {
+                var first = positions.Count;
+                foreach (var (y, z, half) in line) { Point(x, y + half, z, r, g, b, kind); Point(x, y - half, z, r, g, b, kind); }
+                for (var i = 0; i < line.Length - 1; i++)
+                {
+                    var k = first + i * 2;
+                    Triangle(k, k + 2, k + 3);
+                    Triangle(k, k + 3, k + 1);
+                }
+            }
+
+            var line = new (float, float, float)[7];
+            foreach (var e in eyes)
+            {
+                var (cy, cz) = (e.C[1], e.C[2]);
+                // towards the outside of the face along z
+                var out_ = cz > middle ? 1f : -1f;
+                var high = woman ? 0.0125f : 0.0112f;
+                var wide = 0.0185f;
+                // almond: flatter below, the outer corner a little up
+                (float, float)[] almond =
+                [
+                    (cy, cz - wide), (cy + high * 0.8f, cz - wide * 0.55f), (cy + high, cz), (cy + high * 0.85f, cz + wide * 0.55f),
+                    (cy, cz + wide), (cy - high * 0.7f, cz + wide * 0.55f), (cy - high * 0.82f, cz), (cy - high * 0.7f, cz - wide * 0.55f),
+                ];
+                Fan(e.X + 0.0014f, (cy, cz), almond, 0.72f, 0.69f, 0.66f);
+                Ellipse(e.X + 0.002f, cy + 0.0005f, cz - out_ * 0.001f, high * 0.95f, 0.0092f, 10, IrisRed, IrisGreen, IrisBlue);
+                Ellipse(e.X + 0.0025f, cy + 0.0005f, cz - out_ * 0.001f, 0.0048f, 0.0045f, 8, 0.008f, 0.006f, 0.005f);
+                Ellipse(e.X + 0.003f, cy + 0.0045f, cz - out_ * 0.001f - 0.0034f, 0.0022f, 0.0022f, 6, 0.95f, 0.95f, 0.95f);
+
+                // the lash line: a dark edge over the eye, for a woman heavier and with a flick
+                var lash = woman ? 0.0021f : 0.0012f;
+                var flick = woman ? 0.006f : 0.001f;
+                (float, float, float)[] upper =
+                [
+                    (cy + high * 0.05f, cz - wide, lash * 0.7f), (cy + high * 0.82f, cz - wide * 0.55f, lash), (cy + high * 1.04f, cz, lash),
+                    (cy + high * 0.88f, cz + wide * 0.55f, lash), (cy + high * 0.05f, cz + wide, lash * 0.7f),
+                ];
+                var corner = out_ > 0 ? 4 : 0;
+                var (ly, lz, lh) = upper[corner];
+                upper[corner] = (ly + flick * 0.6f, lz + out_ * flick, lh);
+                Strip(e.X + 0.0034f, upper, 0.018f, 0.011f, 0.008f, 0);
+
+                // the lid: skin in the shape of the eye, folded away until this person blinks
+                var top = cy + high * 1.15f;
+                var first = positions.Count;
+                Point(e.X + 0.0038f, cy, cz, top - cy, 0, 0, 4);
+                foreach (var (y, z) in almond) Point(e.X + 0.0038f, cy + (y - cy) * 1.12f, cz + (z - cz) * 1.1f, top - cy - (y - cy) * 1.12f, 0, 0, 4);
+                for (var i = 0; i < almond.Length; i++) Triangle(first, first + 1 + i, first + 1 + (i + 1) % almond.Length);
+
+                // the brow: a soft arch, the inner end a little thicker; never slanting down to the nose
+                var thick = woman ? 0.0024f : 0.0038f;
+                var at = cy + high + (woman ? 0.0165f : 0.0145f);
+                var inner = cz - out_ * 0.017f;
+                var outer = cz + out_ * 0.022f;
+                (float, float, float)[] brow =
+                [
+                    (at, inner, thick), (at + 0.0038f, inner + (outer - inner) * 0.35f, thick), (at + 0.0046f, inner + (outer - inner) * 0.68f, thick * 0.8f),
+                    (at + 0.0005f, outer, thick * 0.35f),
+                ];
+                if (out_ < 0) Array.Reverse(brow);
+                Strip(e.X + 0.0095f, brow, 0.55f, 0, 0, 2);
+            }
+
+            var front = eyes[0].X + 0.0005f;
+            var (my, mz) = (mouth[1] - 0.001f, mouth[2]);
+            var half = woman ? 0.0215f : 0.0245f;
+            for (var i = 0; i < line.Length; i++)
+            {
+                var u = i / (line.Length - 1f) * 2 - 1;
+                line[i] = (my + 0.0065f * u * u - 0.0015f, mz + half * u, (woman ? 0.0032f : 0.0022f) * (1 - 0.7f * u * u) + 0.0006f);
+            }
+            if (woman)
+            {
+                Strip(front, line, 0.36f, 0.075f, 0.07f, 0);
+                for (var i = 0; i < line.Length; i++)
+                {
+                    var u = i / (line.Length - 1f) * 2 - 1;
+                    line[i] = (my + 0.0065f * u * u - 0.0068f + 0.003f * u * u, mz + half * 0.82f * u, 0.0032f * (1 - u * u) + 0.0004f);
+                }
+                Strip(front, line, 0.48f, 0.12f, 0.11f, 0);
+            }
+            // a man's lips are a darker shade of his own skin
+            else Strip(front, line, 0.3f, 0, 0.3f, 1);
+
+            // the mouth opens downwards from the lips when this person speaks
+            {
+                var top = my - 0.002f;
+                Span<(float, float)> plate = [(top, mz - 0.012f), (top, mz + 0.012f), (top - 0.012f, mz + 0.008f), (top - 0.012f, mz - 0.008f)];
+                var first = positions.Count;
+                foreach (var (y, z) in plate) Point(front + 0.0006f, y, z, top - y, 0, 0, 5);
+                Triangle(first, first + 1, first + 2);
+                Triangle(first, first + 2, first + 3);
             }
             part.Levels[0] = new PartMesh([.. positions], [.. bones], [.. weights], [.. colors], [.. indices]);
         }
@@ -301,6 +430,8 @@ public sealed class CharacterRig
                     var (kind, shade) = Kind(id, slot, material, main);
                     if (kind == 1) shade = Math.Min(1.2f, (rgb[0] + rgb[1] + rgb[2] + 1) / (skinEntry[0] + skinEntry[1] + skinEntry[2] + 1));
                     for (var k = 0; k < 3; k++) colors[v * 4 + k] = kind is 1 or 2 ? shade : rgb[k] / 255f;
+                    // the second channel of skin marks where stubble grows; only the near level of a face sets it
+                    if (kind == 1) colors[v * 4 + 1] = 0;
                     colors[v * 4 + 3] = kind;
                 }
                 var indices = new int[level.GetProperty("iCount").GetInt32()];

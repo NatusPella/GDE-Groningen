@@ -21,6 +21,8 @@ public partial class CutsceneView : Node3D
     private readonly (double X, double Y)[] _stood;
     private readonly Node3D[] _props;
     private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false };
+    // a soft lamp beside the camera, so that faces are not lost in a room or against the light
+    private readonly OmniLight3D _fill = new() { OmniRange = 6, OmniAttenuation = 1.2f, LightEnergy = 0.45f, LightColor = new Color(1, 0.93f, 0.84f), LightSpecular = 0 };
     private double _last = -1;
     private readonly double _base;
     private Node3D? _room;
@@ -45,6 +47,7 @@ public partial class CutsceneView : Node3D
         _props = def.Props.Select(p => model(p.Kind) ?? Shapes.Prop(p.Kind, p.Foot)).ToArray();
         foreach (var p in _props) AddChild(p);
         AddChild(_rim);
+        AddChild(_fill);
         AddChild(Camera);
         for (var i = 0; i < def.Actors.Length; i++)
         {
@@ -87,6 +90,8 @@ public partial class CutsceneView : Node3D
             }
             if (pose.Anim == "sprong") height += Math.Abs(Math.Sin(t * 4)) * 0.5;
             _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], AgeGroup.Adult, action);
+            // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
+            if (CharacterRenderer.FigureOf(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             _people.Watch(Cast + i, (float)pose.Gaze);
         }
         _people.Draw(1, originX, originY, Camera, delta);
@@ -174,6 +179,8 @@ public partial class CutsceneView : Node3D
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_def.Set is not null) PlaceRoom(originX, originY);
         Lights(t, at, look);
+        var towards = (at - look).Normalized();
+        _fill.Position = look + towards * Mathf.Min(1.8f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 0.7f + Vector3.Up * 0.6f;
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);
