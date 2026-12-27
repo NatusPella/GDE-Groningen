@@ -38,6 +38,20 @@ public sealed class CharacterRig
     /// <summary>Row per frame, three texels (the rows of a 3x4 matrix) per bone.</summary>
     public required float[] Poses { get; init; }
     public required Part[][] Slots { get; init; }
+    public required string[] BoneNames { get; init; }
+    /// <summary>The box around each part of the head slot, in model space.</summary>
+    public required Dictionary<string, Aabb> Heads { get; init; }
+
+    /// <summary>The matrix that moves a bind space point of <paramref name="bone"/> in the frame of <paramref name="row"/>.</summary>
+    public Transform3D Pose(int row, int bone) => PoseAt(Poses, BoneCount, row, bone);
+
+    private static Transform3D PoseAt(float[] p, int bones, int row, int bone)
+    {
+        var at = (row * bones + bone) * TexelsPerBone * 4;
+        return new Transform3D(
+            new Basis(new Vector3(p[at], p[at + 4], p[at + 8]), new Vector3(p[at + 1], p[at + 5], p[at + 9]), new Vector3(p[at + 2], p[at + 6], p[at + 10])),
+            new Vector3(p[at + 3], p[at + 7], p[at + 11]));
+    }
     public int PoseRows => Poses.Length / (BoneCount * TexelsPerBone * 4);
 
     private static readonly string[] ClipNames =
@@ -145,6 +159,14 @@ public sealed class CharacterRig
         }
 
         var female = name == "vrouw";
+        var slots = Parts(man, blob, positions, fix);
+        var heads = slots[(int)PartSlot.Head].ToDictionary(part => part.Id, part =>
+        {
+            var rest = PoseAt(poses, bones.Length, 0, Array.IndexOf(names, "Head"));
+            var box = new Aabb(rest * part.Levels[0].Positions[0], Vector3.Zero);
+            foreach (var point in part.Levels[0].Positions) box = box.Expand(rest * point);
+            return box;
+        });
         return new CharacterRig
         {
             SeatContact = female ? 0.476f : 0.444f,
@@ -155,7 +177,9 @@ public sealed class CharacterRig
             BoneCount = bones.Length,
             Clips = ranges,
             Poses = poses,
-            Slots = Parts(man, blob, positions, fix),
+            Slots = slots,
+            BoneNames = names,
+            Heads = heads,
         };
     }
 

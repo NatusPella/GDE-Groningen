@@ -8,7 +8,8 @@ namespace Gde.Game.Characters;
 /// Rig 0 is the man, 1 the woman; parts index <see cref="CharacterRig.Slots"/>.
 /// </summary>
 public readonly record struct CharacterLook(
-    int Rig, int Head, int Body, int Legs, int Feet, int Skin, int Hair, Color? Shirt, Color? Trousers, float Scale, float Width)
+    int Rig, int Head, int Body, int Legs, int Feet, int Skin, int Hair, Color? Shirt, Color? Trousers, float Scale, float Width,
+    Color? Shoes = null, HairCover Cover = HairCover.Full)
 {
     public static readonly Color[] SkinTones = Hex(0xe8b48a, 0xcaa06f, 0x8a5a3c, 0x5c3d28, 0xf0c9a0);
     // natural (0-8), grey (9-12), dyed (13-15)
@@ -16,6 +17,27 @@ public readonly record struct CharacterLook(
         0x2a1d14, 0x3b2a1e, 0x5a3d26, 0x7a5636, 0x9c7a4c, 0xb08f5c, 0xcdb485, 0x93462a, 0x1b1b1d,
         0x8a8580, 0xb4afa6, 0xd2cec6, 0x6e6a66,
         0x2f6f8a, 0x8a2f6f, 0xc9694a);
+    // the choices of the wardrobe follow those of the street: PersonStyle indexes from here
+    private const int StreetSkins = 5, StreetHairs = 16;
+
+    /// <summary>The shader's palettes: those of the street and then those of the wardrobe.</summary>
+    public static Color[] SkinPalette(Gde.Wardrobe.WardrobeCatalog? catalog) =>
+        [.. SkinTones, .. Hex([.. (catalog?.Appearance.Fields.First(f => f.Id == "huid").Options ?? []).Select(o => (uint)(o.Hex ?? 0xcaa06f))])];
+
+    public static Color[] HairPalette(Gde.Wardrobe.WardrobeCatalog? catalog) =>
+        [.. HairColors, .. Hex([.. (catalog?.Appearance.HairColors ?? []).Select(c => (uint)(c.Hex ?? PersonStyle.NaturalHair))])];
+
+    public static CharacterLook From(CharacterRig[] rigs, PersonStyle style)
+    {
+        var rig = rigs[style.Female ? 1 : 0];
+        int Index(PartSlot slot, string id) => Math.Max(0, Array.FindIndex(rig.Slots[(int)slot], p => p.Id == id));
+        Color? Paint(int color) => color < 0 ? null : Hex((uint)color)[0];
+        return new CharacterLook(style.Female ? 1 : 0,
+            Index(PartSlot.Head, style.Head), Index(PartSlot.Body, style.Body), Index(PartSlot.Legs, style.Legs), Index(PartSlot.Feet, style.Feet),
+            StreetSkins + style.Skin, StreetHairs + style.Hair, Paint(style.Shirt), Paint(style.Trousers),
+            rig.Scale * style.Height, style.Width, Paint(style.Shoes), style.Cover);
+    }
+
     private static readonly Color[] Shirts = Hex(0x2b2f36, 0x3a3f47, 0x54463c, 0x1f3a52, 0x4a3a54, 0x5c1f1f, 0x1f4a2e, 0xc94b3a, 0xc9a227, 0x3f5c8a, 0x6b6b6b, 0xe8e6e0);
     private static readonly Color[] TrouserColors = Hex(0x2f3b52, 0x232326, 0x3a3b3f, 0x7f7258, 0x4a3a2a, 0x3a4d6e, 0x2f3f5a, 0x55657a);
 

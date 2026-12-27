@@ -1,11 +1,12 @@
 using Gde.Core;
 using Gde.Game.Business;
+using Gde.Game.Characters;
 using Gde.Wardrobe;
 
 namespace Gde.Game.Wardrobe;
 
 /// <summary>The wardrobe at home: clothes per slot, sets, saved outfits, hair and body. Buying happens in the shops.</summary>
-public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> texts) : Pages(texts)
+public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> texts) : Pages(texts), IFigurePages
 {
     private string? _slot;
 
@@ -15,6 +16,8 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
         [T("wardrobeui.tab.clothes"), T("wardrobeui.tab.sets"), T("wardrobeui.tab.outfits"), T("wardrobeui.tab.self")];
 
     public override void Opened() => _slot = null;
+
+    public PersonStyle Figure() => PersonStyle.Of(wardrobe, Me);
 
     public override Sheet Build(int tab)
     {

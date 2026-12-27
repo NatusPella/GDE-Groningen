@@ -20,6 +20,7 @@
     <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Phone/PhoneServices.cs;../../src/Gde.Game/Menu/ProfileSystem.cs" />
     <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs" />
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs" />
+    <GameSource Include="../../src/Gde.Game/Characters/PersonStyle.cs;../../src/Gde.Game/Interiors/InteriorBoxes.cs;../../src/Gde.Game/Interiors/InteriorFurnishing.cs;../../src/Gde.Game/Interiors/InteriorFloors.cs;../../src/Gde.Game/Interiors/InteriorWalkers.cs" />
     <!-- the engine-free parts of input -->
     <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
   </ItemGroup>

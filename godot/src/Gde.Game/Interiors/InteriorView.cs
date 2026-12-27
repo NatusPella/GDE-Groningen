@@ -6,37 +6,73 @@ namespace Gde.Game.Interiors;
 /// <summary>One building drawn: front door, room, figures and loot. Built near the player, freed far away.</summary>
 public sealed partial class InteriorView : Node3D
 {
-    private static readonly Color[] Shirts = [new("b21e1e"), new("1f4e9c"), new("2e7d4f"), new("c9a227"), new("7a5a9a"), new("d8d4c8")];
     private readonly MeshInstance3D _doorLeaf;
-    private readonly Node3D _resident = new();
     private readonly MeshInstance3D _stain;
     private readonly Dictionary<int, MeshInstance3D> _loot = [];
+    private readonly MeshInstance3D?[] _rooms;
+    private readonly InteriorWalkers?[] _walkers;
+    private readonly PlanTable _table;
     private bool _open;
+    private int _level;
 
     public InteriorPlan Plan { get; }
+    public InteriorFloors Floors { get; }
 
-    public InteriorView(InteriorPlan plan, PlanTable table)
+    public InteriorView(InteriorPlan plan, PlanTable table, InteriorFloors floors)
     {
-        Plan = plan;
-        AddChild(new MeshInstance3D { Mesh = InteriorMesh.Room(plan.Layout, table) });
-        foreach (var person in plan.Layout.People)
-        {
-            var yaw = person.Face switch { Face.Door => Mathf.Pi, Face.East => Mathf.Pi / 2, Face.West => -Mathf.Pi / 2, _ => 0f };
-            AddChild(new MeshInstance3D
-            {
-                Mesh = InteriorMesh.Person(Shirts[(person.Role.Length + (int)(person.U * 7 + person.V * 3) & 0x7fffffff) % Shirts.Length]),
-                Position = new Vector3((float)person.U, 0, (float)person.V),
-                Rotation = new Vector3(0, yaw, 0),
-            });
-        }
+        (Plan, Floors, _table) = (plan, floors, table);
+        _rooms = new MeshInstance3D?[floors.Levels.Length];
+        _walkers = new InteriorWalkers?[floors.Levels.Length];
         // the leaf hangs just outside the facade, hinged at its left side
         _doorLeaf = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(1.1f, 2.2f, 0.06f), new Color("4a3322")), Position = new Vector3(0, 0, -0.05f) };
         AddChild(_doorLeaf);
-        _resident.AddChild(new MeshInstance3D { Mesh = InteriorMesh.Person(Shirts[(int)(plan.Seed % (ulong)Shirts.Length)]) });
-        _resident.Visible = false;
-        AddChild(_resident);
         _stain = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.9f, 0.02f, 0.7f), new Color("7a1010")), Visible = false };
         AddChild(_stain);
+        Show(0);
+    }
+
+    /// <summary>The floor that is drawn.</summary>
+    public Layout Layout => Floors.Levels[_level];
+
+    public int Level => _level;
+
+    /// <summary>The people on the drawn floor.</summary>
+    public InteriorWalkers Walkers => _walkers[_level]!;
+
+    public void Show(int level)
+    {
+        _level = Math.Clamp(level, 0, Floors.Levels.Length - 1);
+        if (_rooms[_level] is null)
+        {
+            var room = new Node3D();
+            var mesh = new MeshInstance3D { Mesh = InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level) };
+            AddChild(mesh);
+            _rooms[_level] = mesh;
+            _walkers[_level] = new InteriorWalkers(Layout, Plan.Seed + (ulong)_level);
+            if (Floors.Way != WayUp.None) mesh.AddChild(WayMesh());
+        }
+        for (var i = 0; i < _rooms.Length; i++)
+            if (_rooms[i] is { } mesh) mesh.Visible = i == _level;
+    }
+
+    // the foot of the stairs or the doors of the lift, against the wall by the spot
+    private MeshInstance3D WayMesh()
+    {
+        var at = new Vector3((float)Floors.U, 0, (float)Floors.V);
+        if (Floors.Way == WayUp.Lift)
+        {
+            var door = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(1.1f, 2.1f, 0.08f), new Color("9aa0a6")), Position = at with { Z = (float)Layout.Hall.V1 - 0.06f } };
+            door.AddChild(new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.02f, 2.1f, 0.1f), new Color("2c2f33")) });
+            return door;
+        }
+        var stairs = new MeshInstance3D { Position = at with { X = (float)Layout.Hall.U0 + 0.45f } };
+        for (var i = 0; i < 8; i++)
+            stairs.AddChild(new MeshInstance3D
+            {
+                Mesh = InteriorMesh.Block(new Vector3(0.9f, 0.06f, 0.26f), new Color("8a6a46")),
+                Position = new Vector3(0, 0.18f * (i + 1), 0.26f * (i - 2)),
+            });
+        return stairs;
     }
 
     /// <summary>Puts the node in the scene: the door frame relative to the floating origin.</summary>
@@ -57,18 +93,15 @@ public sealed partial class InteriorView : Node3D
             // it swings inwards, never into the street
             _doorLeaf.Position = doorOpen ? new Vector3(-0.58f, 0, 0.6f) : new Vector3(0, 0, -0.05f);
         }
-        var home = system.TryGetResident(Plan.Building, out var resident, out var at);
-        _resident.Visible = home;
-        _stain.Visible = home && resident.State == ResidentState.Down && showViolence;
-        if (home)
+        _stain.Visible = false;
+        if (_level == 0 && showViolence && system.TryGetResident(Plan.Building, out var resident, out var at) && resident.State == ResidentState.Down)
         {
             var (u, v) = Plan.Frame.ToLocal(at.X, at.Y);
-            var lying = resident.State is ResidentState.Asleep or ResidentState.Down;
-            _resident.Position = new Vector3((float)u, lying ? 0.15f : 0, (float)v);
-            _resident.Rotation = new Vector3(lying ? Mathf.Pi / 2 : 0, 0, 0);
+            _stain.Visible = true;
             _stain.Position = new Vector3((float)u, 0.01f, (float)v + 0.6f);
         }
         foreach (var node in _loot.Values) node.Visible = false;
+        if (_level != 0) return;
         foreach (var (index, position) in system.LootSpots(Plan.Building))
         {
             if (!_loot.TryGetValue(index, out var node))
