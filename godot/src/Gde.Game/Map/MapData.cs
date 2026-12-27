@@ -136,8 +136,9 @@ public sealed partial class MapData
     public bool Countryside(double x, double y, double metres, List<Tile> into)
     {
         var complete = true;
-        for (var i = (int)Math.Floor((x - metres - 330) / 1000); i <= (int)Math.Floor((x + metres - 330) / 1000); i++)
-        for (var j = (int)Math.Floor((y - metres - 75) / 1000); j <= (int)Math.Floor((y + metres - 75) / 1000); j++)
+        var (i0, i1, j0, j1) = MapCells.Around(x, y, metres);
+        for (var i = i0; i <= i1; i++)
+        for (var j = j0; j <= j1; j++)
         {
             var key = (i, j);
             if (!_country.TryGetValue(key, out var entry)) continue;

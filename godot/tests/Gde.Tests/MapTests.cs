@@ -21,6 +21,18 @@ public static class MapTests
         for (var i = 0; i < count; i++) sim.Step();
     }
 
+    // the guest froze here: after the opening films the engine drew a minimap that had no view yet (scale 0)
+    [Test]
+    public static void AViewWithoutScaleReachesNoCountryside()
+    {
+        foreach (var metres in new[] { double.PositiveInfinity, double.NaN, 250 / 0f + 210, 1e12 })
+        {
+            var (i0, i1, j0, j1) = MapCells.Around(0, 0, metres);
+            Check.That(i1 < i0 && j1 < j0, "cells for an unbounded view: " + metres);
+        }
+        Check.Equal((-2, 0, -1, 0), MapCells.Around(100, 100, 900));
+    }
+
     [Test]
     public static void FogSurvivesEncoding()
     {

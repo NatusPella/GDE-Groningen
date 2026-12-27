@@ -134,6 +134,8 @@ public partial class Main
                 Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
             }
         }
+        // not before the screens are this player's own: a scene cued before that was lost with the old director
+        if (!_guestEntered) return;
         _guestEvents.Clear();
         _lan.DrainEvents(_guestEvents);
         _counter?.OnEvents(_guestEvents);
