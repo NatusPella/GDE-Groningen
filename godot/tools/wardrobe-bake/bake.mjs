@@ -172,7 +172,9 @@ const empty = (entry) => !entry.meshes || Object.values(entry.meshes).every((r) 
 
 for (const item of D.ITEMS) {
   const groups = grouper();
-  const entry = { slot: item.slot, meshes: {} };
+  const entry = { slot: item.slot, colors: item.colors, meshes: {} };
+  // the hat that pushes the hair of the head in (modularpeople.js squashHair)
+  if (item.slot === 'hat') entry.cap = lookOf(appearance({ hat: `${item.id}.${item.colors[0]}` }, 'man')).cap;
   items[item.id] = entry;
   if (item.slot === 'prop') {
     const g = Props.itemGeometry(item.prop, 3, 'R');
@@ -438,13 +440,15 @@ function figure(app) {
   });
   return {
     female: look.rig === 'vrouw', head: look.parts.hoofd, hairStyle: look.hairStyle || 'short', hair: look.hair, skin: app.skin,
-    cap: look.capVolume, height: (app.look && app.look.heightScale) || 1, meshes: levels,
+    capped: look.capVolume, cap: look.cap, height: (app.look && app.look.heightScale) || 1, meshes: levels,
   };
 }
+const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 for (const [key, npc] of Object.entries(Story.NPC)) {
   const made = figure({ shirt: npc.shirt, skin: npc.skin ?? SKIN, hair: npc.hair, variant: npc.variant, pants: npc.pants, shoes: npc.shoes,
     hairStyle: npc.hairStyle, look: npc.look || {}, cap: npc.cap, seed: npc.seed ?? 1 });
-  if (made) figures[key] = made;
+  // the speaker key of the story (tools/story/convert.mjs) that shows this figure
+  if (made) figures[key] = { ...made, speaker: slug(npc.name) };
 }
 figures.politie = figure({ cop: true, skin: SKIN, variant: 'male', seed: 31 });
 figures.politie_vrouw = figure({ cop: true, skin: SKIN, variant: 'female', seed: 32 });
@@ -465,8 +469,18 @@ for (const rig of ['man', 'vrouw']) {
   kit[rig] = { numbers, sponsors: Kit.SPONSOR_COLORS.map((color) => build({ sponsor: { color, size: 'normaal' } })) };
 }
 
+// --- where the cap of each head sits, for squashing and shaving its hair ------------------------------
+const frames = {};
+for (const rig of ['man', 'vrouw']) {
+  frames[rig] = {};
+  for (const part of rigs[rig].man.parts.filter((q) => q.slot === 'hoofd' && q.face)) {
+    const f = contextOf({ ...lookOf(appearance({}, rig)), parts: { ...lookOf(appearance({}, rig)).parts, hoofd: part.id } }).cap;
+    frames[rig][part.id] = [f.cx, f.cy, f.zc];
+  }
+}
+
 const header = Buffer.from(JSON.stringify({
-  scale: POS_SCALE, meshes, items, thickTops, wideBottoms, bareTop, bareLow,
+  scale: POS_SCALE, meshes, frames, items, thickTops, wideBottoms, bareTop, bareLow,
   body: { groups: bodyGroups.groups, rigs: bodies }, hair: { groups: hairGroups.groups, rigs: hair },
   figures: { groups: figureGroups.groups, list: figures }, kit: { groups: kitGroups.groups, rigs: kit },
 }));
