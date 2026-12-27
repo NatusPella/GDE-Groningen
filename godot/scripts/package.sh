@@ -57,7 +57,7 @@ else
     [ "$DRY_RUN" = 1 ] || [ -e "$target" ] || die "export mislukt; staan de export templates er?"
 fi
 
-run mkdir -p "$pack/data" "$pack/game/models"
+run mkdir -p "$pack/data" "$pack/game/models" "$pack/game/img"
 run cp -R "$GODOT_DIR/data-src" "$GODOT_DIR/text" "$pack/"
 # the version of the release, for the update notice; without it the game asks nothing
 version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
@@ -66,6 +66,7 @@ if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else prin
 run cp -RL "$world" "$pack/data/world"
 run cp -RL "$GODOT_DIR/data/$tiles" "$pack/data/$tiles"
 run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
+run cp -R "$REPO_DIR/game/img/laad" "$pack/game/img/"
 run cp -R "$REPO_DIR/game/models/mensen" "$REPO_DIR/game/models/dieren" "$pack/game/models/"
 run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
 # the fuel stations of the province: the terrain looks for them next to the world
