@@ -34,6 +34,7 @@ public partial class Main : Node3D
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
+        Prejit.Start();
         _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0 || args.ContainsKey("--title");
 
         if (!WorldPresent(data, args.GetValueOrDefault("--world") ?? GamePaths.Data("world"))) return;
