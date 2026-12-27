@@ -48,7 +48,7 @@ function literals(file) {
   }
   return found;
 }
-for (const file of ['bijbaanregels.js', 'sidejob_bijbaan.js', 'machinistrules.js', 'zomerstoringen.js', 'machinist.js', 'sidejob_paneel.js', 'sidejob_veer.js'])
+for (const file of ['bijbaanregels.js', 'sidejob_bijbaan.js', 'machinistrules.js', 'zomerstoringen.js', 'machinist.js', 'sidejob_paneel.js', 'sidejob_veer.js', 'snackfryrules.js'])
   for (const t of literals(file)) {
     const base = 'sidejobs.lit.' + slug(t);
     let k = base, i = 2;
@@ -169,6 +169,21 @@ for (const [storingen, zomer, lazy, mode] of [[false, false, false, 'standaard']
   }
   golden.machinist.push({ storingen, zomer, lazy, result: svc.result, pay: m.payFor(svc.result), scores: svc.plan.map((p) => p.score ?? 0) });
 }
+const fry = await js('snackfryrules');
+golden.fryer = [[1, 'rustig', 0], [3, 'feest', 0], [5, 'rustig', 9]].map(([level, rush, sloppy]) => {
+  const s = fry.createShift({ level, rush, rng: lcg(level * 77 + sloppy + 5) });
+  const log = [];
+  const note = (evs) => { for (const e of evs) log.push(e.type === 'served' ? `served ${e.result.base.toFixed(1)} ${e.result.tip} ${e.result.flawless}` : e.type); };
+  for (let step = 1; step <= 2400; step++) {
+    note(fry.step(s, 0.1));
+    if (sloppy && step % (sloppy * 10) === 0) note(fry.press(s, String((step % 5) + 1)));
+    if (step % 3) continue;
+    const need = fry.missing(s);
+    const id = fry.SNACK_IDS.find((k) => need[k] && (fry.SNACKS[k].cook === 0 || !s.fryer.some((b) => b.id === k) || s.fryer.some((b) => b.id === k && b.t >= fry.SNACKS[k].cook)));
+    if (id) note(fry.press(s, fry.SNACKS[id].key));
+  }
+  return { level, feast: rush === 'feest', sloppy, served: s.served, log };
+});
 golden.medals = [[95, 6, 100, 100, 0], [60, 6, 50, 60, 2], [20, 3, 10, 10, 4]].map(([g, h, o, v, f]) => ({ g, h, o, v, f, ...m.dienstMedaille({ gemiddelde: g, halten: h, opTijd: o, veilig: v, fouten: f }) }));
 writeFileSync(new URL('golden.json', here), JSON.stringify(golden) + '\n');
 writeFileSync(new URL('../../text/sidejobs.flavor.nl.json', here), JSON.stringify(texts, null, 1) + '\n');

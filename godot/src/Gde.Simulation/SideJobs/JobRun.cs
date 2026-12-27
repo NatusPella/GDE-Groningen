@@ -36,7 +36,7 @@ public sealed class SideJobView
     public int ShiftNumber, Round, Streak;
 }
 
-public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, double Value = 0);
+public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, double Value = 0, TextKey? Of = null);
 
 /// <summary>The shared surroundings of one shift, reused every tick.</summary>
 public sealed class RunContext
@@ -64,7 +64,10 @@ public sealed class RunContext
         return false;
     }
 
-    public void Say(TextKey text, double value = 0) => Sim.Publish(new SideJobNotice(Shift, text, value));
+    /// <summary>A festival or match day.</summary>
+    public bool Feast;
+
+    public void Say(TextKey text, double value = 0, TextKey? of = null) => Sim.Publish(new SideJobNotice(Shift, text, value, of));
 }
 
 /// <summary>The rules of one shift of one job: rounds, targets, timers and pay. No money, no careers.</summary>
@@ -139,8 +142,8 @@ public abstract class JobRun(SideJobDef def)
     protected int HelpTip => Helped * (Def.Help?.Tip ?? 0);
     protected bool HelperNear(RunContext c, PlayerId helper, WorldPos target) => c.Position(helper).DistanceTo(target) <= (Def.Help?.Range ?? 8);
 
-    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0, double value = 0) =>
-        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp, value);
+    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0, double value = 0, TextKey? of = null) =>
+        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp, value, of);
 
     protected void Fail(TextKey why) => Outcome ??= new RoundOutcome(true, 0, 0, false, why);
 

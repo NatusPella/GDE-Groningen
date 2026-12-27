@@ -291,6 +291,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     {
         var text = T(notice.Text);
         var value = (int)Math.Round(notice.Value);
+        if (notice.Of is { } of) return text.Replace("{0}", T(of));
         if (text.Contains("{0}")) return text.Replace("{0}", value.ToString(Dutch));
         if (notice.Text == Texts.Collected && value > 1) return text + " · " + F("sidejobsui.addresses", value);
         if (notice.Text == Texts.Picked || notice.Text == Texts.Served || notice.Text == Texts.StageDone || notice.Text == Texts.Delivered) return value > 0 ? $"{text} ({value})" : text;

@@ -35,6 +35,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
     private readonly Dictionary<(int Player, string Job), int> _rounds = [];
     private readonly Dictionary<PlayerId, EntityId> _vehicles = [];
     private readonly Dictionary<(int Player, string Job), int> _shiftsWorked = [];
+    private bool _feast;
 
     private static readonly int[] MilestoneRounds = [10, 25, 50, 100, 250, 500];
     private static readonly long[] MilestonePay = [30, 60, 100, 200, 400, 750];
@@ -152,6 +153,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
                 _shifts.Remove(s);
                 if (s.Def.Vehicle is { } model) context.Publish(new SideJobVehicleReleased(ended.Shift, model));
                 break;
+            case Gde.Business.FairChanged f: _feast = f.Open; break;
             case PlayerLeft left: Drop(left.Player); _vehicles.Remove(left.Player); break;
             case WantedChanged w when w.Stars > 0: Trouble(w.Player, false, context); break;
             case PlayerArrested a: Trouble(a.Player, true, context); break;
@@ -189,6 +191,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         s.Context.Sim = context;
         s.Context.Level = world.JobLevel(s.Context.Leader, s.Def.Id);
         s.Context.Bump = 0;
+        s.Context.Feast = _feast;
         s.Run.Begin(s.Context);
         context.Publish(new SideJobRoundStarted(s.Context.Shift, s.Def.Id, s.Context.Round));
     }
@@ -282,7 +285,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
     private void Report(Shift s, RoundOutcome outcome, SimContext context)
     {
         var id = s.Context.Shift;
-        context.Publish(new SideJobNotice(id, outcome.Text, outcome.Value));
+        context.Publish(new SideJobNotice(id, outcome.Text, outcome.Value, outcome.Of));
         if (outcome.Failed)
         {
             s.Closing = true;

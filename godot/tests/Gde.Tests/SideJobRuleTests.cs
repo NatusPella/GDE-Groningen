@@ -174,3 +174,44 @@ public static class MachinistTests
         Check.That(TrainService.Start([new("H0", 2)], 0, 39, 0) is null, "no halt ahead");
     }
 }
+
+public static class FryerRuleTests
+{
+    [Test]
+    public static void ShiftsMatchTheJavaScriptGame()
+    {
+        var golden = SideJobRuleTests.Golden()["fryer"]!.AsArray();
+        Check.Equal(3, golden.Count, "shifts");
+        foreach (var g in golden)
+        {
+            var (level, sloppy) = (g!["level"]!.GetValue<int>(), g["sloppy"]!.GetValue<int>());
+            long seed = level * 77 + sloppy + 5;
+            var rules = new FryerRules(() => (seed = seed * 48271 % 2147483647) / 2147483647.0) { Level = level, Feast = g["feast"]!.GetValue<bool>() };
+            var log = new List<string>();
+            void Note()
+            {
+                foreach (var e in rules.Events)
+                    log.Add(e.Kind == FryerRules.Kind.Served
+                        ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"served {e.Base:0.0} {e.Tip} {(e.Flawless ? "true" : "false")}")
+                        : e.Kind.ToString().ToLowerInvariant());
+            }
+            for (var step = 1; step <= 2400; step++)
+            {
+                rules.Step(0.1);
+                Note();
+                if (sloppy > 0 && step % (sloppy * 10) == 0) { rules.Press(step % 5); Note(); }
+                if (step % 3 != 0) continue;
+                for (var snack = 0; snack < FryerRules.Kinds; snack++)
+                {
+                    var (frying, ready) = snack == FryerRules.Sauce ? (false, false) : rules.Frying(snack);
+                    if (rules.Missing(snack) <= 0 || frying && !ready) continue;
+                    rules.Press(snack);
+                    Note();
+                    break;
+                }
+            }
+            Check.Equal(g["served"]!.GetValue<int>(), rules.Served, $"served at level {level}");
+            Check.Equal(string.Join(';', g["log"]!.AsArray().Select(x => x!.GetValue<string>())), string.Join(';', log), $"level {level}");
+        }
+    }
+}
