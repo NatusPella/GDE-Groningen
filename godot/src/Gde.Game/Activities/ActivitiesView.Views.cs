@@ -46,7 +46,8 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.tray", Snacks(fjord.Tray));
                 break;
             case CheckpointRun race:
-                yield return race.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(race.Time));
+                // the running time is the clock of the card
+                if (race.Time <= 0) yield return T("activitiesui.ready");
                 yield return F("activitiesui.checkpoint", race.Passed, race.Total);
                 if (race.Next is { } next)
                     yield return F("activitiesui.distance", Math.Sqrt(Math.Pow(next.X - _focusX, 2) + Math.Pow(next.Y - _focusY, 2)));
@@ -107,9 +108,7 @@ public sealed partial class ActivitiesView
             case SceneKind.Skate:
                 yield return F("activitiesui.skate", frame.ScoreA, frame.ScoreB, (int)frame.Value, ActivityFormat.Time(frame.Time));
                 break;
-            case SceneKind.SkateBike:
-                yield return F("activitiesui.time", ActivityFormat.Time(frame.Time));
-                break;
+
             case SceneKind.Bumper:
                 yield return F("activitiesui.bumper", frame.ScoreA, ActivityFormat.Time(frame.Time));
                 break;
@@ -120,7 +119,7 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.dive", frame.Actors[0].Z, (int)Math.Round(frame.Value * 100));
                 break;
             case SceneKind.Race:
-                yield return frame.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(frame.Time));
+                if (frame.Time <= 0) yield return T("activitiesui.ready");
                 yield return F("activitiesui.checkpoint", frame.ScoreA, frame.ScoreB);
                 if (frame.Actors.Count > 0) yield return F("activitiesui.place", (int)frame.Value, frame.Actors.Count + 1);
                 break;

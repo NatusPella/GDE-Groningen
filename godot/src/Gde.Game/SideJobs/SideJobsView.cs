@@ -1,3 +1,4 @@
+using Gde.Game.Activities;
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.SideJobs;
@@ -10,7 +11,7 @@ namespace Gde.Game.SideJobs;
 public sealed partial class SideJobsView : Node3D
 {
     private const double SpotRange = 400, MarkerRange = 1500;
-    private const int DotCount = 24, PropCount = 32, CardWidth = 320;
+    private const int DotCount = 24, PropCount = 32;
 
     private readonly SideJobController _controller;
     private readonly Func<TextKey, string> _translate;
@@ -20,8 +21,9 @@ public sealed partial class SideJobsView : Node3D
     private readonly MeshInstance3D[] _props = new MeshInstance3D[PropCount];
     private readonly (Mesh Mesh, float Lift)[] _propMeshes = new (Mesh, float)[7];
     private readonly Carried _atMarker = new(false), _aboard = new(true);
-    private Label _prompt = null!, _title = null!, _body = null!, _keys = null!, _message = null!;
-    private PanelContainer _panel = null!;
+    private Label _prompt = null!, _message = null!;
+    private JobCard _card = null!;
+    private readonly JobCard.Neighbours _hud = new();
     private MeterBar _meter = null!;
     private double _textWait;
 
@@ -91,27 +93,19 @@ public sealed partial class SideJobsView : Node3D
         layer.AddChild(root);
         SafeArea.Keep(root, Inset.Hud);
 
-        _panel = new PanelContainer { Visible = false };
-        var box = new VBoxContainer();
-        _title = new Label();
-        _title.AddThemeFontSizeOverride("font_size", 26);
-        // without a width of their own the wrapping lines shrink the card to one word per line
-        _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(CardWidth, 0) };
-        _meter = new MeterBar { CustomMinimumSize = new Vector2(0, 22), Visible = false };
-        _keys = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(CardWidth, 0) };
-        _keys.AddThemeFontSizeOverride("font_size", 16);
-        box.AddChild(_title);
-        box.AddChild(_body);
-        box.AddChild(_meter);
-        box.AddChild(_keys);
-        _panel.AddChild(box);
-        Place(root, _panel, 0.74f, 0.16f, 0.98f, 0.5f);
+        // not in the zones of the HUD: route B puts those top left, and this card stands top right
+        var corner = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        layer.AddChild(corner);
+        SafeArea.Keep(corner, Inset.Hud);
+        _meter = new MeterBar { CustomMinimumSize = new Vector2(237, 27), Visible = false };
+        _card = new JobCard(_meter);
+        _card.Hang(corner);
+        JobCard.Words(key => _translate(new TextKey(key)));
 
         _message = Centred(root, 30, 0.2f, 0.18f, 0.8f, 0.3f);
         _prompt = Centred(root, 22, 0.2f, 0.56f, 0.8f, 0.76f);
         UiZones.Adopt(_message, UiZone.Top, UiTheme.ButtonSize);
         UiZones.Adopt(_prompt, UiZone.Bottom);
-        UiZones.Adopt(_panel, UiZone.TopRight);
     }
 
     private static void Place(Control root, Control child, float left, float top, float right, float bottom)
@@ -186,9 +180,8 @@ public sealed partial class SideJobsView : Node3D
         {
             _textWait = 0.1;
             _prompt.Text = invitation.Length > 0 ? invitation : _controller.Prompt();
-            var panel = _controller.Panel();
-            (_title.Text, _body.Text, _keys.Text) = (panel.Title, panel.Body, panel.Keys);
-            _panel.Visible = panel.Title.Length > 0;
+            _card.Below(_hud.Corner(this));
+            _card.Show(_controller.Card(_controller.Goal is not { } aim || _hud.BarSays(this, aim.Title)));
         }
 
         void Put(Node3D node, bool visible, double x, double y, float height)
