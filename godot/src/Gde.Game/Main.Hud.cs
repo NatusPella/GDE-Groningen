@@ -60,7 +60,14 @@ public partial class Main
     private string Progress(StoryRun run)
     {
         var stage = run.Current;
-        var parts = new List<string>(3);
+        var parts = new List<string>(5);
+        var stages = run.Step.Stages.Length;
+        if (stages > 1) parts.Add(string.Format(T("ui.goal.step"), run.Stage + 1, stages, new string('●', run.Stage + 1) + new string('○', Math.Max(0, stages - run.Stage - 1))));
+        if (stage is { Kind: StageKind.Hold, Seconds: > 0 } && run.Held > 0)
+        {
+            var filled = Math.Clamp((int)(run.Held / stage.Seconds * 10), 0, 10);
+            parts.Add(string.Format(T("ui.goal.hold"), new string('▮', filled) + new string('▯', 10 - filled)));
+        }
         var total = stage.Kind switch { StageKind.Route => stage.Points.Length, StageKind.Signal => stage.Count, _ => 0 };
         if (total > 1) parts.Add(string.Format(T("ui.goal.count"), Math.Min(run.Count, total), total));
         if (stage.Kind != StageKind.Scene && run.SecondsLeft is { } left)

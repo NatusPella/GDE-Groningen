@@ -15,11 +15,11 @@ public sealed record Place(PlaceKind Kind, string Name, double X, double Y);
 /// The 2D map of a built world: triangles per tile and layer, relative to the tile origin, plus the road graph
 /// and the places. Loaded on a worker thread; business names in the world data are deliberately not read.
 /// </summary>
-public sealed class MapData
+public sealed partial class MapData
 {
     private const int PoiSection = 11;
 
-    public sealed class Tile
+    public sealed partial class Tile
     {
         public double X, Y;
         public readonly List<Vector2>[] Vertices = Enum.GetValues<MapLayer>().Select(_ => new List<Vector2>()).ToArray();
@@ -30,6 +30,7 @@ public sealed class MapData
         /// <summary>Turns the lists into what the engine takes, on the loading thread; the lists are let go.</summary>
         public void Pack()
         {
+            NameStreets();
             _packed = new (Vector2[], Color[])[Vertices.Length];
             for (var i = 0; i < Vertices.Length; i++)
             {
@@ -201,6 +202,7 @@ public sealed class MapData
             var width = Math.Max((float)t.Number("width", r, 4), floor);
             if (!path) Stroke(tile, MapLayer.RoadEdge, line, width + 3, category == "major" ? MapStyle.MainRoadEdge : MapStyle.RoadEdge);
             Stroke(tile, path ? MapLayer.Path : MapLayer.Road, line, width, fill);
+            Street(tile, t.Text("name", r), line);
         }
 
         // countryside tiles are read on worker threads and add no places

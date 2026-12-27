@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Game.Ui;
+using Gde.Ui;
 using Gde.World;
 using Godot;
 
@@ -19,7 +20,7 @@ public partial class Minimap : Control
     private readonly StyleBoxFlat _ring = new() { DrawCenter = false, BorderColor = MapStyle.Green };
     private MapView _view;
     private float _scale, _rotation;
-    private double _speed;
+    private double _speed, _areaWait;
     private string _area = "";
 
     public Minimap() : this(new MapState(), Texts.Load()) { }
@@ -27,7 +28,7 @@ public partial class Minimap : Control
     public Minimap(MapState state, Texts texts)
     {
         (_state, _texts) = (state, texts);
-        MouseFilter = MouseFilterEnum.Ignore;
+        MouseFilter = MouseFilterEnum.Pass;
         SetAnchorsPreset(LayoutPreset.BottomLeft);
         OffsetLeft = Margin;
         OffsetRight = Margin + Side;
@@ -64,7 +65,7 @@ public partial class Minimap : Control
         _rotation = Mathf.LerpAngle(_rotation, (float)_state.CameraYaw - MathF.PI, (float)(1 - Math.Exp(-delta * 9)));
         var centre = new Vector2(Side / 2, _state.Mode == TravelMode.Car ? Side * 0.64f : Side / 2);
         _view = new MapView(_state.At.X, _state.At.Y, centre, _scale, _rotation);
-        _area = Area();
+        if ((_areaWait -= delta) <= 0) (_areaWait, _area) = (0.5, Area());
         _land.QueueRedraw();
         _frame.QueueRedraw();
     }
@@ -89,8 +90,9 @@ public partial class Minimap : Control
         if (_state.Map is not { } map) return;
         _state.Images?.Base(canvas, _view, Side);
         // one new tile a frame: the minimap is drawn during play
-        MapPainter.Land(canvas, map, _view, Side, true, true, newTiles: 1);
-        if (_state.Fog is { } fog) _state.Images?.Fog(canvas, _view, fog);
+        MapPainter.Land(canvas, map, _view, Side, _state.Layers.On("buildings"), true, newTiles: 1);
+        if (_state.Fog is { } fog && _state.Layers.On("fog")) _state.Images?.Fog(canvas, _view, fog);
+        MapOverlay.Areas(canvas, _view, _state.Areas);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
         PaintSites(canvas);
         foreach (var place in map.Places)
@@ -99,8 +101,12 @@ public partial class Minimap : Control
             var at = _view.ToScreen(place.X, place.Y);
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Badge(canvas, at, place.Kind);
         }
+        if (_state.Layers.On("borders")) PaintBorders(canvas);
+        MapOverlay.MissionLine(canvas, _view, _state.MissionPoints, _state.MissionFrom);
+        MapOverlay.Units(canvas, _view, _state.Units, _rotation);
         foreach (var (where, _) in _state.Markers)
         {
+            if (!_state.Layers.On("bijbaan")) break;
             var at = _view.ToScreen(where.X, where.Y);
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Spot(canvas, at);
         }
@@ -126,23 +132,85 @@ public partial class Minimap : Control
         return factor > 1 ? _view.Centre + offset / factor : at;
     }
 
-    private readonly int[] _sites = new int[256];
+    private readonly int[] _sites = new int[512];
+    private readonly List<Vector2[]> _borderPoints = [];
+
+    private void PaintBorders(MapCanvas canvas)
+    {
+        var reach = Side / _view.Scale;
+        foreach (var border in _state.Borders)
+            if (border.Touches(_view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach))
+                MapOverlay.Border(canvas, _view, border, _borderPoints);
+    }
 
     // only the nearest few of each switch that is on in the legend
     private void PaintSites(MapCanvas canvas)
     {
+        var font = UiTheme.BodyBold;
+        foreach (var pin in _state.Pins)
+        {
+            if (!_state.Layers.On(pin.Layer)) continue;
+            var at = _view.ToScreen(pin.X, pin.Y);
+            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapIcons.Draw(canvas, font, at, pin.Layer, 7, MapOverlay.Colour(pin.Tone));
+        }
         if (_state.Sites is not { } sites) return;
         var reach = Side / _view.Scale;
-        var count = Gde.Places.Markers.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Hidden, _sites);
-        var font = UiTheme.BodyBold;
+        var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Test, false, _sites);
         for (var i = 0; i < count; i++)
         {
             var site = sites[_sites[i]];
             var at = _view.ToScreen(site.X, site.Y);
-            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side && Gde.Places.Markers.Category(site.Kind) is { } category)
-                MapIcons.Draw(canvas, font, at, category, 7);
+            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side && MapLegend.LayerOf(site) is { } layer)
+                MapIcons.Draw(canvas, font, at, layer, 7);
         }
     }
+
+    /// <summary>A touch on the minimap asks for the big map (minimaptap.js).</summary>
+    public event Action? Tapped;
+
+    public override bool _HasPoint(Vector2 point) => new Rect2(0, 0, Side, Side).HasPoint(point);
+
+    public override void _GuiInput(InputEvent happened)
+    {
+        if (happened is InputEventScreenTouch { Pressed: true } or InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        {
+            Tapped?.Invoke();
+            AcceptEvent();
+        }
+    }
+
+    // "Over 200 m rechtsaf · ± 3 min" above the minimap (hudgps.js)
+    private void PaintTurn(MapCanvas canvas, Font font)
+    {
+        if (_state.Tracker is not { Route: { } } tracker || _state.TurnCount == 0) return;
+        var turn = _state.Turns[0];
+        var key = turn.Kind switch { TurnKind.Left => "map.turn.left", TurnKind.Right => "map.turn.right", TurnKind.SharpLeft => "map.turn.sharp_left", _ => "map.turn.sharp_right" };
+        if (turn.Metres != _turnMetres || key != _turnKey)
+        {
+            (_turnMetres, _turnKey) = (turn.Metres, key);
+            var side = _texts[new TextKey(key)];
+            var usual = _state.Mode switch { TravelMode.Foot => 1.6, TravelMode.Bike => 5, TravelMode.Bus => 9, _ => 11 };
+            var text = turn.Metres < TurnGuide.Now ? string.Format(_texts[new TextKey("map.turn.now")], side)
+                : string.Format(_texts[new TextKey("map.turn.over")], TurnGuide.Rounded(turn.Metres), side);
+            _turnText = string.Format(_texts[new TextKey("map.turn.eta")], text, TurnGuide.Minutes(tracker.RemainingM, _state.Speed, usual));
+        }
+        var width = font.GetStringSize(_turnText, HorizontalAlignment.Left, -1, 17).X + 50;
+        var card = new Rect2(0, -38, Math.Max(width, 120), 32);
+        canvas.DrawRect(card, MapStyle.Ink);
+        var at = new Vector2(20, -22);
+        var sharp = turn.Kind is TurnKind.SharpLeft or TurnKind.SharpRight;
+        var way = turn.Kind is TurnKind.Left or TurnKind.SharpLeft ? -1 : 1;
+        // up, then to the side; a sharp turn comes back down
+        var tip = at + new Vector2(way * 10, sharp ? 6 : -4);
+        canvas.DrawLine(at + new Vector2(0, 10), at + new Vector2(0, -4), MapStyle.Cream, 3);
+        canvas.DrawLine(at + new Vector2(0, -4), tip, MapStyle.Cream, 3);
+        var head = (tip - (at + new Vector2(0, -4))).Normalized();
+        canvas.DrawColoredPolygon([tip + head * 6, tip + head.Orthogonal() * 5, tip - head.Orthogonal() * 5], MapStyle.Cream);
+        canvas.DrawString(font, new Vector2(40, -16), _turnText, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
+    }
+
+    private double _turnMetres = -1;
+    private string _turnKey = "", _turnText = "";
 
     private void PaintFrame(MapCanvas canvas)
     {
@@ -157,7 +225,9 @@ public partial class Minimap : Control
         canvas.DrawCircle(badge, 8.5f, MapStyle.Paper);
         MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 16, MapStyle.Ink, MapStyle.Paper);
 
-        var label = _state.Map is null ? _texts[new TextKey("map.loading")] : _area;
+        PaintTurn(canvas, font);
+        var label = _state.Map is null ? _texts[new TextKey("map.loading")]
+            : _state.Street.Length == 0 ? _area : _area.Length == 0 ? _state.Street : string.Format(_texts[new TextKey("map.minimap_street")], _state.Street, _area);
         if (_state.Tracker is { Target: not null } tracker) label = string.Format(_texts[new TextKey("map.minimap_goal")], label, MapText.Distance(_texts, tracker.RemainingM));
         if (label.Length == 0) return;
         var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, 17).X + 20;

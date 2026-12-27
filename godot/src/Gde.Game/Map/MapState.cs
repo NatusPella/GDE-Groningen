@@ -4,7 +4,7 @@ using Gde.World;
 namespace Gde.Game.Map;
 
 /// <summary>What the map views show about the local player this frame.</summary>
-public sealed class MapState
+public sealed partial class MapState
 {
     public PlayerId Me;
     public Gde.World.Point At;
