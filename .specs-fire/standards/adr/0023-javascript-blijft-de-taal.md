@@ -1,6 +1,7 @@
 # 0023 - JavaScript blijft de taal; TypeScript afgewezen
 
 - **Status:** voorgesteld (de eigenaar beslist; tot dan geldt: main is JavaScript)
+- **Godot-port:** voor `godot/` op `godot/main` vervangen door [0100](0100-godot-en-csharp-voor-de-port.md); voor `main` blijft dit gelden
 - **Datum:** 2026-11-07
 - **Spec:** `.specs-fire/standards/tech-stack.md` (§ Taal)
 - **Gebied:** de hele codebase, tooling, CI
