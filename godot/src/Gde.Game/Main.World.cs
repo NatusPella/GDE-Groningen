@@ -39,7 +39,8 @@ public partial class Main
 
     private void SetupScene(Dictionary<string, string> args)
     {
-        var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityName.Hoog;
+        Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
+        var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
         // before anything loads a shader that reads the weather
         _atmosphere = new AtmosphereDirector(quality);
         AddChild(_atmosphere);

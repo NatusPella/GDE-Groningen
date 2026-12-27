@@ -53,6 +53,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
+        Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
         Add("gde_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(0.76f, 0.64f, 0.07f, 0.22f));
         Add("gde_focus", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
@@ -102,11 +103,21 @@ public partial class AtmosphereDirector : Node3D
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
             AdjustmentEnabled = true,
             SsrMaxSteps = 32,
-            SsaoRadius = 1.5f,
-            SsaoIntensity = 1.4f,
+            SsaoRadius = 1.2f,
+            SsaoIntensity = 2.6f,
+            SsaoPower = 1.6f,
+            SsaoLightAffect = 0.15f,
+            SsilRadius = 4,
+            SsilIntensity = 0.9f,
         };
         AddChild(new WorldEnvironment { Environment = _environment });
-        _light = new DirectionalLight3D { ShadowBias = 0.05f, ShadowNormalBias = 1.5f };
+        _light = new DirectionalLight3D
+        {
+            ShadowBias = 0.04f, ShadowNormalBias = 1.2f,
+            // the first cascade close by, so contact shadows of people and kerbs stay crisp
+            DirectionalShadowSplit1 = 0.06f, DirectionalShadowSplit2 = 0.16f, DirectionalShadowSplit3 = 0.42f,
+            DirectionalShadowBlendSplits = true,
+        };
         AddChild(_light);
 
         _rainProcess = new ParticleProcessMaterial
@@ -152,8 +163,10 @@ public partial class AtmosphereDirector : Node3D
         _light.DirectionalShadowMode = q.Splits;
         _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
         RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
         _environment.GlowEnabled = q.Bloom;
         _environment.SsaoEnabled = q.Ssao;
+        _environment.SsilEnabled = q.Ssil;
         _rain.Amount = q.RainDrops;
         _lamps.SetLightCount(q.LampLights);
         _overlay.Visible = q.Vignette;
@@ -162,6 +175,7 @@ public partial class AtmosphereDirector : Node3D
         viewport.ScreenSpaceAA = q.ScreenAa;
         viewport.Scaling3DScale = q.Resolution;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
+        RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
 
     /// <summary>
