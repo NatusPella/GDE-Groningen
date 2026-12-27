@@ -53,6 +53,7 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             DailyTakings e when e.Player == Me => F("progressui.takings", e.Report.Net),
             PropertyTraded e when e.Player == Me => F(e.Sold ? "progressui.sold" : "progressui.bought", e.Amount),
             HairCut e when e.Player == Me => F("progressui.haircut", T(e.Line), T(e.Reaction)),
+            FoodEaten { Food: ShopSystem.VendingItem } e when e.Player == Me => T(new TextKey("progressui.vending")),
             PurchaseUndone e when e.Player == Me => F("progressui.undone", e.Refund),
             PresetWorn e when e.Player == Me && e.Missing.Count > 0 => F("progressui.missing", e.Missing.Count),
             WardrobeRefused e when e.Player == Me => T(e.Why),

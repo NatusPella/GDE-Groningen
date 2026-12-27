@@ -113,6 +113,7 @@ public partial class Main
             return GarageStore() ?? Fuel() ?? (T("ui.exit"), Leave);
         }
         var at = Focus;
+        if (!Carried && _session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
         if (ParkingAction(at) is { } parking) return parking;

@@ -80,6 +80,17 @@ public static class EconomyTests
     }
 
     [Test]
+    public static void TheSnackMachineSellsForThreeEuros()
+    {
+        var w = new World(One, Two);
+        var before = w.Money(One);
+        w.Do(new VendingCommand(One));
+        Check.Equal(before - ShopSystem.VendingPrice, w.Money(One), "paid");
+        Check.That(w.Events.OfType<FoodEaten>().Any(e => e.Player == One && e.Health == ShopSystem.VendingHealth), "eaten");
+        Check.Equal(before, w.Money(Two), "the other player pays nothing");
+    }
+
+    [Test]
     public static void BrokenDataIsRejected()
     {
         var dir = Path.Combine(Root(), "data-src", "economy");

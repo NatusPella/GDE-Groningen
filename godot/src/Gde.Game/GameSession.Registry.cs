@@ -211,6 +211,29 @@ public sealed partial class GameSession
     public string? SnackBarAt(double x, double y) =>
         PlaceCatalog.ShopAt(x, y, BarReach) is { Sub: "snack" } site ? BarId(site) : null;
 
+    private List<(double X, double Y)>? _machines;
+
+    /// <summary>The snack machines in the wall: at the snack bars and the stations, on a free spot.</summary>
+    public List<(double X, double Y)> SnackMachines
+    {
+        get
+        {
+            if (_machines is not null) return _machines;
+            var machines = new List<(double X, double Y)>();
+            void Add(double x, double y)
+            {
+                if (!machines.Any(m => Math.Abs(m.X - x) < 12 && Math.Abs(m.Y - y) < 12)) machines.Add((x, y));
+            }
+            for (var i = 0; i < PlaceCatalog.Sites.Count; i++)
+                if (PlaceCatalog.Sites[i] is { Kind: SiteKind.Shop, Sub: "snack" } site) Add(site.X + 3.4, site.Y + 0.6);
+            foreach (var station in Trains?.Plan.Stations ?? [])
+                if (station.InWorld) Add(station.Position.X + 3, station.Position.Y + 2);
+            return _machines = machines;
+        }
+    }
+
+    public bool SnackMachineAt(double x, double y) => SnackMachines.Any(m => Math.Abs(m.X - x) <= 1.4 && Math.Abs(m.Y - y) <= 1.4);
+
     /// <summary>The parcel the spot is on.</summary>
     public string? ParcelAt(double x, double y)
     {

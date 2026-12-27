@@ -16,6 +16,9 @@ public sealed class ShopSystem(EconomyCatalog catalog, WalletSystem wallet, Gara
 
     public string Key => "economy.shop";
 
+    public const string VendingItem = "muurkroket";
+    public const int VendingPrice = 3, VendingHealth = 8;
+
     private Bag Get(PlayerId player)
     {
         if (!_bags.TryGetValue(player, out var bag)) _bags[player] = bag = new Bag();
@@ -42,6 +45,9 @@ public sealed class ShopSystem(EconomyCatalog catalog, WalletSystem wallet, Gara
             case BuyCommand buy: Buy(buy, context); break;
             case SellWeaponCommand sell: Sell(sell, context); break;
             case EatCommand eat: Eat(eat, context); break;
+            case VendingCommand vend:
+                if (Paid(vend.Player, VendingItem, VendingPrice, context)) context.Publish(new FoodEaten(vend.Player, VendingItem, VendingHealth));
+                break;
         }
     }
 
