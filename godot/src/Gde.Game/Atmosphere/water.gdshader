@@ -8,6 +8,8 @@ shader_type spatial;
 #include "res://Nature/wind.gdshaderinc"
 
 // boats under way: east and south in render space, heading, speed
+// how far the tide lifts the sea (TideView)
+global uniform float gde_tide;
 global uniform vec4 gde_wake0;
 global uniform vec4 gde_wake1;
 global uniform vec4 gde_wake2;
@@ -22,6 +24,10 @@ void vertex() {
     world = render + gde_origin;
     int code = int(round(COLOR.a * 255.0));
     flags = code >= 128 ? code - 128 : -1;
+    // the sea: flag 4 of the near tiles, 4 alone on the coarse ones
+    if (code == 4 || (flags >= 0 && (flags & 4) != 0)) {
+        VERTEX.y += gde_tide;
+    }
     if (code >= 128) {
         // no swell at the bank, where it would open a gap, nor far out, where the triangles are too large for it
         float shore = COLOR.b * 10.0;

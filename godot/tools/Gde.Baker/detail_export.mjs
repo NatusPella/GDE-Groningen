@@ -6,7 +6,7 @@
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
 // (bietenhal.js), the cobbled squares (monumentdecor3d.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
-//   node detail_export.mjs <built world directory> <output file> [--city] [--only=name,name] [--rotors=file.json]
+//   node detail_export.mjs <built world directory> <output file> [--city] [--only=name,name] [--rotors=file.json] [--flats=file.json]
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +20,7 @@ const only = process.argv
   ?.slice(7)
   .split(',');
 const rotorFile = process.argv.find((a) => a.startsWith('--rotors='))?.slice(9);
+const flatFile = process.argv.find((a) => a.startsWith('--flats='))?.slice(8);
 if (!world || !output) throw new Error('usage: node detail_export.mjs <built world directory> <output file> [--city]');
 process.env.GAME_WORLD = path.resolve(world);
 delete process.env.GDE_GAME_DIR;
@@ -506,7 +507,7 @@ await part('airfields', async () => {
   }
 });
 
-// wind turbines and the high voltage line of the province (farprops.js); the game turns the rotors, here they stand still
+// wind turbines and the high voltage line of the province (farprops.js); the game turns the rotors (rotors.json)
 await part('farprops', async () => {
   if (cityOnly || !T.land) return;
   const far = await js('farprops.js');
@@ -514,6 +515,7 @@ await part('farprops', async () => {
   const { lists, geometries } = far.__far(0, 0);
   for (const [kind, list] of Object.entries(lists)) {
     if (kind === 'light') continue; // the red glow of the nacelle at night
+    if (kind === 'rotor' && rotorFile) continue; // turned by the game
     const geometry = geometries[kind]();
     const material = new THREE.MeshBasicMaterial({ vertexColors: !!geometry.attributes.color });
     const matrix = new THREE.Matrix4();
@@ -524,8 +526,8 @@ await part('farprops', async () => {
     }
     counts[kind === 'turbine' ? 'turbines' : kind === 'pylon' ? 'pylons' : `farprop_${kind}`] = list.n;
   }
-  // where the rotors are, for turning them later (they are baked standing still: leave 'rotor' out of the bake then).
-  // x and y on the map, height of the hub above the ground, yaw as three.js (rotation.y), the rotor turns about its x axis.
+  // the rotor once as triangles and where the rotors are, for the game to turn: x and y on the map, height of the hub
+  // above the ground, yaw as three.js (rotation.y), the rotor turns about its x axis.
   if (rotorFile) {
     const rotors = [], matrix = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
     const list = lists.rotor ?? { n: 0 };
@@ -534,7 +536,15 @@ await part('farprops', async () => {
       matrix.fromArray(list.m, n * 16).decompose(at, turn, size);
       rotors.push({ x: round(at.x), y: round(at.z), height: round(at.y), yaw: round(new THREE.Euler().setFromQuaternion(turn, 'YXZ').y), scale: round(size.x) });
     }
-    fs.writeFileSync(rotorFile, `${JSON.stringify(rotors)}\n`);
+    const geometry = geometries.rotor();
+    const pos = geometry.attributes.position, col = geometry.attributes.color, index = geometry.index;
+    const mesh = { p: [], c: [] };
+    for (let i = 0; i < (index ? index.count : pos.count); i += 3) {
+      const ids = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
+      for (const id of ids) mesh.p.push(round(pos.getX(id)), round(pos.getY(id)), round(pos.getZ(id)));
+      mesh.c.push(col ? packed(col.getX(ids[0]), col.getY(ids[0]), col.getZ(ids[0])) : packed(0.8, 0.8, 0.8));
+    }
+    fs.writeFileSync(rotorFile, `${JSON.stringify({ mesh, rotors })}\n`);
   }
 });
 
@@ -567,6 +577,8 @@ const { ZONES } = await js('ambiencedata.js');
 const seatiles = await js('seatiles.js');
 const { regionEdgeLayer, seaRing, seaIslandRings } = await js('regions.js');
 const wad = await js('wadplaten.js');
+const { zeeOpstuwing } = await js('getij.js');
+const flats = []; // [x, y, radius, top]
 const quays = await js('quaywalls.js');
 const { buildSignIndex } = await js('streetsigns.js');
 const platesDone = new Set(),
@@ -1132,17 +1144,14 @@ for (const [bi, bj] of blocks.values()) {
         if (!row) continue;
         sea(row.lv, row.pts);
         counts.seaTiles = (counts.seaTiles || 0) + 1;
-        // the sand flats of the Wadden, at mean tide
+        // the sand flats of the Wadden, each at its own height (wadplaten3d.js): the tide of the game covers and bares them
         for (const p of wad.wadplatenVoor(row, (x, y) => coast(x, y, 3000))) {
-          const n = 10,
-            ry = p.r * (0.7 + 0.5 * (Math.abs(Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453) % 1));
-          const rim = (k) => [
-            p.x + Math.cos((k / n) * Math.PI * 2) * p.r,
-            row.lv - 0.3,
-            p.y + Math.sin((k / n) * Math.PI * 2) * ry,
-          ];
-          for (let k = 0; k < n; k++)
-            triangle(NEAR, ABSOLUTE, [p.x, row.lv + 0.12, p.y, ...rim(k + 1), ...rim(k)], fromHex(0xc9b78a));
+          const n = 10, ry = p.r * (0.7 + 0.5 * (Math.abs(Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453) % 1));
+          const top = row.lv + zeeOpstuwing(p.h) - 0.05;
+          const rim = (k) => [p.x + Math.cos((k / n) * Math.PI * 2) * p.r, top - 0.45, p.y + Math.sin((k / n) * Math.PI * 2) * ry];
+          for (let k = 0; k < n; k++) triangle(NEAR, ABSOLUTE, [p.x, top, p.y, ...rim(k + 1), ...rim(k)], fromHex(0xc9b78a));
+          const cm = (v) => Math.round(v * 100) / 100;
+          flats.push([cm(p.x), cm(p.y), cm(p.r), cm(top)]);
           counts.sandFlats = (counts.sandFlats || 0) + 1;
         }
       }
@@ -1177,6 +1186,7 @@ for (const b of buckets.values()) {
 }
 for (const r of records) fs.writeSync(out, r);
 fs.closeSync(out);
+if (flatFile) fs.writeFileSync(flatFile, `${JSON.stringify(flats)}\n`);
 const totals = { ...counts, triangles, records: records.length, bytes: fs.statSync(output).size };
 // what the JavaScript game has, so the tests of the port can compare
 const places = (list, xy) =>

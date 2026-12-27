@@ -63,6 +63,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_night", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
