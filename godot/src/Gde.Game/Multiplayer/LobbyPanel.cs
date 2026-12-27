@@ -15,7 +15,7 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
 
     public override void _Ready()
     {
-        Layer = 7;
+        Layer = 9;
         _root = new Control { Visible = false };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
@@ -45,15 +45,14 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
     private void Build()
     {
         foreach (var child in _root.GetChildren()) child.QueueFree();
-        var back = new ColorRect { Color = UiTheme.Backdrop };
-        back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var back = LoadingScreen.Background("vismarkt");
         _root.AddChild(back);
         var centre = new CenterContainer();
         centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _root.AddChild(centre);
-        var column = UiTheme.Column(12);
-        centre.AddChild(UiTheme.Card(column));
-        column.AddChild(UiTheme.Label(T("multiplayer.lobby.title"), UiTheme.HeadingSize, true));
+        back.AddChild(centre);
+        var s = TitleArt.Scale(_root.GetViewportRect().Size);
+        var column = LoadingScreen.Headed(s, "samen", T("multiplayer.lobby.title"));
+        centre.AddChild(TitleArt.Plate(column, (int)(36 * s), (int)(28 * s), (int)(7 * s)));
         var code = lan.RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.Format(lan.RoomCode) : lan.RoomCode;
         column.AddChild(UiTheme.Label($"{T("multiplayer.code")}: {code}", UiTheme.ButtonSize, true, UiTheme.Green));
         var present = 0;

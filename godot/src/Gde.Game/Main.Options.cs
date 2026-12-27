@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Game.Atmosphere;
 using Gde.Game.Menu;
+using Gde.Game.Multiplayer;
 using Gde.Game.Settings;
 using Gde.Game.Ui;
 using Gde.Settings;
@@ -13,7 +14,7 @@ public partial class Main
 {
     private float _fov = (float)GameSettings.DefaultFov, _shake = 1;
     private bool _fixedQuality;
-    private LoadingScreen? _loading;
+    private LoadingScreen? _loading, _joining;
     private GameSettings _options = new();
     private readonly AutoResolution _autoResolution = new();
     private (EntityId Vehicle, GearMode Mode)? _geared;
@@ -137,6 +138,7 @@ public partial class Main
 
     private void UpdateLoading(double x, double y)
     {
+        UpdateJoining();
         if (_ready)
         {
             _booted = true;
@@ -157,5 +159,17 @@ public partial class Main
             });
         }
         _loading.Show(_streamer.Progress(x, y));
+    }
+
+    // looking for and connecting to the game of somebody else: over the menu it was asked from
+    private void UpdateJoining()
+    {
+        var waiting = _hud is not null && _lan is { Role: LanRole.Searching or LanRole.Joining };
+        if (waiting && _joining is null) AddChild(_joining = new LoadingScreen(_texts, Quit) { Cancel = _lan!.Leave });
+        else if (!waiting && _joining is not null)
+        {
+            _joining.QueueFree();
+            _joining = null;
+        }
     }
 }

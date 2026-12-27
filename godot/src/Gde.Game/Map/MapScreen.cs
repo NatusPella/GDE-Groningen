@@ -510,6 +510,21 @@ public partial class MapScreen : Control
         _canvas.QueueRedraw();
     }
 
+    // the province is still being read: the sign of the loading screens in the middle of the empty map
+    private void PaintWait(MapCanvas canvas)
+    {
+        var s = TitleArt.Scale(Size);
+        var title = T("map.loading");
+        var size = (int)(44 * s);
+        var plate = new Vector2(UiTheme.Condensed.GetStringSize(title, HorizontalAlignment.Left, -1, size).X + 140 * s, 108 * s);
+        var at = ((Size - plate) / 2).Round();
+        canvas.DrawStyleBox(TitleArt.Box(UiTheme.Paper, (int)(7 * s)), new Rect2(at, plate));
+        canvas.DrawStyleBox(TitleArt.Box(UiTheme.Yellow, 0, (int)(3 * s), (int)(12 * s)), new Rect2(at + new Vector2(18, 18) * s, new Vector2(72, 72) * s));
+        var icon = (int)(48 * s);
+        canvas.DrawTexture(TitleArt.Icon("kaart", icon), at + new Vector2(30, 30) * s);
+        canvas.DrawString(UiTheme.Condensed, at + new Vector2(108 * s, 70 * s), title, HorizontalAlignment.Left, -1, size, UiTheme.Ink);
+    }
+
     private void Paint(MapCanvas canvas)
     {
         var font = UiTheme.BodyBold;
@@ -520,7 +535,7 @@ public partial class MapScreen : Control
         canvas.DrawRect(new Rect2(Vector2.Zero, Size), MapStyle.Meadow);
         if (_state.Map is not { } map)
         {
-            MapPainter.Name(canvas, font, Size / 2, T("map.loading"), 30, MapStyle.Ink, MapStyle.Paper);
+            PaintWait(canvas);
             return;
         }
         var view = View;

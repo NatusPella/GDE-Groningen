@@ -119,6 +119,9 @@ public sealed class TerrainTile
                 var half = t.Text("hw", r) switch { "footway" or "path" or "steps" or "pedestrian" => 1.2, "cycleway" => 1.5, _ => 2.2 };
                 for (var i = 1; i < points.Length; i++) result.Add(new(points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y, half));
             }
+        if (tables.TryGetValue(Buildings, out var buildings))
+            foreach (var way in LandmarkWays.Of(buildings))
+                for (var i = 1; i < way.Points.Length; i++) result.Add(new(way.Points[i - 1].X, way.Points[i - 1].Y, way.Points[i].X, way.Points[i].Y, way.Half));
         return [.. result];
     }
 

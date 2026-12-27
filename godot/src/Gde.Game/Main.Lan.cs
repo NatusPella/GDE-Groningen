@@ -160,6 +160,8 @@ public partial class Main
     {
         _guestEntered = true;
         _posture = default;
+        // the loading screen waits for the menu to be closed
+        _hud?.SetMenu(false);
         Relocate(at);
     }
 
