@@ -59,7 +59,12 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
     {
         var career = Career(player)!;
         var squad = BaseSquad(club, career.Seed);
-        if (club != career.Owned) return squad;
+        if (club != career.Owned)
+        {
+            if (career.Gone.Count > 0) squad.RemoveAll(p => career.Gone.Contains(p.Id));
+            if (career.Imports.TryGetValue(club, out var bought)) squad.AddRange(bought);
+            return squad;
+        }
         squad.RemoveAll(p => career.Sold.Contains(p.Id));
         squad.AddRange(career.Signed);
         return squad;
@@ -74,7 +79,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         for (var i = 0; i < 14; i++)
         {
             var p = Make(random, $"free{career.Season}:{i}", i % 7 == 0 ? Role.Keeper : (Role)(1 + random.Below(3)), 30 + random.Below(46));
-            if (!career.Signed.Exists(s => s.Id == p.Id) && !career.Sold.Contains(p.Id)) list.Add(p);
+            if (!career.Signed.Exists(s => s.Id == p.Id) && !career.Sold.Contains(p.Id) && !career.Imports.Values.Any(l => l.Exists(s => s.Id == p.Id))) list.Add(p);
         }
         return list;
     }
@@ -89,7 +94,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
     private int Strength(PlayerId player, string club)
     {
         var career = Career(player)!;
-        if (club != career.Owned) return data.Find(club)!.Strength;
+        if (club != career.Owned && !career.Imports.ContainsKey(club)) return data.Find(club)!.Strength;
         var squad = Squad(player, club);
         squad.Sort((a, b) => b.Rating - a.Rating);
         var n = Math.Min(11, squad.Count);
@@ -214,9 +219,10 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             h.Book(x, y);
             a.Book(y, x);
         }
-        var hero = Hero(c);
-        wallet.Earn(player, hero.Rating * hero.Rating / 20 + 10, Salary, context);
-        if (scored > conceded) wallet.Earn(player, 25, Bonus, context);
+        // the allowance always comes; the bonus only for who plays
+        var (allowance, win, draw) = c.Division switch { "kroon" => (90, 300, 110), "terp" => (60, 250, 85), _ => (25, 160, 55) };
+        wallet.Earn(player, allowance, Salary, context);
+        if (played is { Minutes: > 0 } && scored >= conceded) wallet.Earn(player, scored > conceded ? win : draw, Bonus, context);
         Played(c, scored, conceded, played);
         if (played is { Minutes: > 0 })
         {
@@ -243,6 +249,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         context.Publish(new FootballRoundPlayed(player, c.Round + 1, scored, conceded, rank));
         Settle(player, c, promoted: false, context);
         if (++c.Round >= 2 * (c.Table.Count - 1)) EndSeason(player, c, rank, context);
+        Climb(player, c, context);
     }
 
     private void EndSeason(PlayerId player, FootballCareer c, int rank, SimContext context)
@@ -252,11 +259,20 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         if (champion)
         {
             c.Titles++;
-            wallet.Earn(player, c.Division == "kroon" ? 2000 : 600, ChampionMoney, context);
+            if (c.Division != "talent") wallet.Earn(player, c.Division == "kroon" ? 1200 : 500, ChampionMoney, context);
         }
         c.EuropeNext = champion && c.Division == "kroon";
-        if (champion && c.Division == "terp") { c.Division = "kroon"; Settle(player, c, promoted: true, context); }
-        else if (rank == c.Table.Count && c.Division == "kroon") c.Division = "terp";
+        if (champion && c.Division != "kroon")
+        {
+            c.Division = c.Division == "talent" ? "terp" : "kroon";
+            c.Promotions++;
+            wallet.Earn(player, 200, ChampionMoney, context);
+            Settle(player, c, promoted: true, context);
+        }
+        else if (rank == c.Table.Count && c.Division != "talent") c.Division = c.Division == "kroon" ? "terp" : "talent";
+        Promote(player, c, rank);
+        Expire(player, c, context);
+        AiTransfers(player, c);
         c.Season++;
         var rating = Hero(c).Rating;
         c.Offers.Clear();
@@ -264,6 +280,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         foreach (var club in data.Clubs)
             if (club.Division != "europa" && club.Id != c.Club && club.Strength <= rating + 6 && club.Strength > own && c.Offers.Count < 3)
                 c.Offers.Add(club.Id);
+        c.Bid |= c.Offers.Count > 0;
         NewTable(c);
     }
 
@@ -305,7 +322,9 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                     c.Club = o.Club;
                     c.Division = data.Find(o.Club)!.Division;
                     c.Offers.Clear();
+                    c.Moved = true;
                     NewTable(c);
+                    Climb(o.Player, c, context);
                     context.Publish(new FootballCareerChanged(o.Player));
                 }
                 break;
@@ -318,12 +337,17 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                 {
                     c.Owned = club.Id;
                     c.ClubCash = club.Budget / 2;
+                    Climb(b.Player, c, context);
                     context.Publish(new FootballCareerChanged(b.Player));
                 }
                 break;
             }
             case SignFootballer s when Need(s.Player, context) is { } c: Sign(c, s, context); break;
             case SellFootballer s when Need(s.Player, context) is { } c: Sell(c, s, context); break;
+            case PlaySportsDay s when Need(s.Player, context) is { } c: Sports(c, s, context); break;
+            case RenewFootballer r when Need(r.Player, context) is { } c: Renew(c, r, context); break;
+            case OfferClubTrade t when Need(t.Player, context) is { } c: Offer(c, t, context); break;
+            case AnswerClubTrade a when Need(a.Player, context) is { } c: Answer(c, a, context); break;
             case AcceptSponsor s when Need(s.Player, context) is { } c: Accept(c, s, context); break;
             case ScoutFootballer s when Need(s.Player, context) is { } c: Scout(c, s, context); break;
             case QuitFootballCareer q:
@@ -341,7 +365,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         {
             var score = double.IsFinite(result) ? Math.Clamp(result, 0.5, 1.5) : 0.8;
             Grow(c, (Attribute)attribute, 5 * score);
-            c.TrainedToday = true;
+            c.TrainedToday = c.Trained = true;
             c.Fatigue = Math.Min(100, c.Fatigue + 15);
             context.Publish(new FootballCareerChanged(player));
         }
@@ -357,6 +381,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         {
             c.ClubCash -= signing.Price;
             c.Signed.Add(signing);
+            c.Contracts[signing.Id] = 2;
             context.Publish(new FootballCareerChanged(s.Player));
         }
     }
@@ -372,6 +397,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             // 80 percent, less a tenth of tax: buying and selling always costs
             c.ClubCash += sold.Price * 72 / 100;
             c.Signed.RemoveAll(p => p.Id == sold.Id);
+            c.Contracts.Remove(sold.Id);
             c.Sold.Add(sold.Id);
             context.Publish(new FootballCareerChanged(s.Player));
         }
@@ -387,13 +413,15 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
     private void Begin(BeginFootballCareer begin, SimContext context)
     {
         if (Career(begin.Player) is not null) { Refuse(begin.Player, "exists", context); return; }
-        if (begin.Character is not ("tessa" or "tammo") || data.Find(begin.Club) is not { Division: "terp" } club) { Refuse(begin.Player, "unknown", context); return; }
+        if (begin.Character is not ("tessa" or "tammo") || data.Find(begin.Club) is not { Division: "talent" or "terp" } club) { Refuse(begin.Player, "unknown", context); return; }
         var tessa = begin.Character == "tessa";
         var c = new FootballCareer { Character = begin.Character, Club = club.Id, Division = club.Division, Seed = context.Random.Next(), Potential = tessa ? 90 : 72 };
         ReadOnlySpan<double> start = tessa ? [46, 49, 46, 38, 28] : [34, 30, 38, 36, 36];
         start.CopyTo(c.Attributes);
         _careers[begin.Player.Value] = c;
         NewTable(c);
+        c.RankSeen = 1;
+        NextBeat(begin.Player, c, context);
         context.Publish(new FootballCareerChanged(begin.Player));
     }
 
@@ -410,8 +438,9 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                 Train(c, d.Player, (int)d.Attribute, d.Score, context);
                 break;
             case NightPassed:
-                foreach (var career in _careers.Values)
+                foreach (var (id, career) in _careers)
                 {
+                    NextBeat(new PlayerId(id), career, context);
                     career.Fatigue = Math.Max(0, career.Fatigue - 35);
                     career.InjuredDays = Math.Max(0, career.InjuredDays - 1);
                     career.TrainedToday = false;
@@ -444,6 +473,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
                 ["sold"] = new JsonArray(c.Sold.Order(StringComparer.Ordinal).Select(o => (JsonNode)o!).ToArray()),
             };
             SaveExtras(c, entry);
+            SaveRank(c, entry);
             all.Add((JsonNode)entry);
         }
         return new JsonObject { ["careers"] = all };
@@ -451,7 +481,7 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
 
     public void Load(JsonNode node)
     {
-        _careers.Clear();
+        Reset();
         foreach (var n in node["careers"].Items())
         {
             var c = new FootballCareer
@@ -480,9 +510,10 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
             }
             foreach (var s in n["sold"].Items()) c.Sold.Add(s.Text());
             LoadExtras(c, n);
+            LoadRank(c, n);
             _careers[n["player"].Int()] = c;
         }
     }
 
-    public void Reset() => _careers.Clear();
+    public void Reset() { _careers.Clear(); _trades.Clear(); }
 }

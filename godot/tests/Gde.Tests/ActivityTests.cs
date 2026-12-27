@@ -72,6 +72,7 @@ internal sealed class ActivityBed
             Lessons = JsonSerializer.Deserialize<Lesson[]>(Read("lessons.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!,
             Football = Gde.Football.FootballData.Load(Path.Combine(Root(), "data-src", "football")),
             Banter = new ActivityBanter(Read("banter.json")),
+            Midget = JsonSerializer.Deserialize<Dictionary<string, MidgetLane[]>>(Read("midget.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!,
             DiveSpots = JsonSerializer.Deserialize<Spot[]>(Read("divespots.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!,
         };
     }
