@@ -43,9 +43,19 @@ public partial class Main
         Inside(ui, "horeca", () => _businessPages, 3, 2);
         Inside(ui, "winkels", () => _businessPages, 1);
         Inside(ui, "woningen", () => _businessPages, 1);
-        // these have a figure or a shop counter of their own: one large tile opens them
-        Launch(ui, "kleding", "t-shirt", "wardrobeui.closet.title", () => Open(_closetPages));
-        Launch(ui, "garage", "garage", "shops.garage.title", () => OpenCounter(null));
+        ui.Pages["kleding"] = () =>
+        {
+            var pages = (Wardrobe.ClosetPages)_closetPages;
+            pages.Me = Me;
+            var row = UiTheme.Row(16);
+            row.AddChild(Wardrobe.FigurePreview.Inline(pages));
+            var sheet = new SheetPage(pages) { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            sheet.Command += Send;
+            row.AddChild(sheet);
+            return row;
+        };
+        // the garage is a shop counter of its own: one large tile opens it
+        Launch(ui, "garage", "garage", "ui.spelen.open", () => OpenCounter(null));
     }
 
     private void Inside(UiSystems ui, string part, Func<Pages> of, params int[] tabs) => ui.Pages[part] = () =>

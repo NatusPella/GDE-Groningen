@@ -34,6 +34,7 @@ public static class UiTheme
             : (new Color("0072b2"), new Color("b34e00"), new Color("b34e00"));
     }
 
+    public const string KeyGroup = "key_cap";
     public const int HelpSize = 16, TextSize = 20, ButtonSize = 26, NumberSize = 30, HeadingSize = 44;
 
     private static readonly Dictionary<string, Font> Fonts = [];
@@ -143,6 +144,8 @@ public static class UiTheme
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         cap.AddThemeStyleboxOverride("panel", Sheet(new Color("fbfaf5"), 2));
         var label = Label(key, HelpSize);
+        // a key is no word: the measuring skips it
+        label.AddToGroup(KeyGroup);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.CustomMinimumSize = new Vector2(24, 0);
         cap.AddChild(label);

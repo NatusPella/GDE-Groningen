@@ -48,6 +48,9 @@ public sealed partial class FigurePreview : SubViewportContainer
         (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (0, width, -high / 2, high / 2);
     }
 
+    /// <summary>The figure as a part of a page: the caller puts it in a row next to the rows.</summary>
+    public static FigurePreview Inline(IFigurePages pages) => new(pages) { CustomMinimumSize = new Vector2(Narrow, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
+
     public override void _Ready()
     {
         Stretch = true;

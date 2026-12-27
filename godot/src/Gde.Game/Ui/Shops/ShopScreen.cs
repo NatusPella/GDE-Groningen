@@ -258,15 +258,21 @@ public partial class ShopScreen : Control
         }
 
         var money = _screen!.Money;
+        // one yellow button: the first thing that can be done, the rest is paper
+        var primary = entry.Actions.FirstOrDefault(a => a is { Enabled: true, Danger: false });
         foreach (var action in entry.Actions)
         {
             var armed = _counter.Armed(entry.Id, action, Now);
             var label = armed ? $"{Text(Line.Of("shops.confirm.button"))}: {Text(action.Label)}" : Text(action.Label);
-            var fill = !action.Enabled ? ShopTheme.Paper : action.Danger ? ShopTheme.Pink : ShopTheme.Yellow;
-            var button = ShopTheme.Button(label, fill, action.Enabled ? null : new Color(ShopTheme.Ink, 0.45f));
+            var fill = action == primary ? ShopTheme.Yellow : action is { Enabled: true, Danger: true } ? ShopTheme.Pink : ShopTheme.Paper;
+            // what cannot be taken back is held, not asked twice
+            var button = action is { Danger: true, Enabled: true }
+                ? new HoldButton { Text = Text(action.Label) }
+                : ShopTheme.Button(label, fill, action.Enabled ? null : new Color(ShopTheme.Ink, 0.45f));
             button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             // not Disabled: a press must still be able to say why it cannot
-            button.Pressed += () => Press(entry.Id, action);
+            if (button is HoldButton hold) hold.Held += () => Press(entry.Id, action, held: true);
+            else button.Pressed += () => Press(entry.Id, action);
             button.FocusEntered += () => _focusedAction = action.Id;
             _detail.AddChild(button);
             _actions[action.Id] = button;
@@ -282,10 +288,12 @@ public partial class ShopScreen : Control
         foreach (var line in lines) _detail.AddChild(ShopTheme.Label(Text(line), ShopTheme.Small));
     }
 
-    private void Press(string entry, EntryAction action)
+    private void Press(string entry, EntryAction action, bool held = false)
     {
         _focusedAction = action.Id;
         var command = _counter.Press(entry, action, _screen!.Money, Now, out var message);
+        // holding is the answer to the question the counter would ask
+        if (held && command is null) command = _counter.Press(entry, action, _screen!.Money, Now, out message);
         if (command is not null) _send(command);
         if (message is not null) Say(message, good: false);
         // the pressed button is replaced outside its own signal

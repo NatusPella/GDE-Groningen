@@ -62,10 +62,10 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
 
         if (row.CanLoad && !NoLoad) line.AddChild(UiTheme.Button(texts[new("ui.load")], () => Load(row.Slot)));
         if (!LoadOnly && row.CanOverwrite)
-            line.AddChild(UiTheme.Button(texts[new("ui.save.over")], () => Confirm(line, "ui.save.overwrite", () => Report(saves.Save(row.Slot, row.Name)))));
+            line.AddChild(Hold("ui.save.over", () => Report(saves.Save(row.Slot, row.Name))));
         if (row.CanLoad) line.AddChild(UiTheme.Button(texts[new("ui.save.rename")], () => Rename(line, row)));
         if (row.CanLoad) line.AddChild(UiTheme.Button(texts[new("ui.save.export")], () => PickExport(row)));
-        line.AddChild(UiTheme.Button(texts[new("ui.save.delete")], () => Confirm(line, "ui.save.delete_ask", () => Report(saves.Delete(row.Slot)))));
+        line.AddChild(Hold("ui.save.delete", () => Report(saves.Delete(row.Slot))));
         return line;
     }
 
@@ -80,17 +80,12 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         }
     }
 
-    // the safe answer has the focus
-    private void Confirm(HBoxContainer line, string question, Action yes)
+    // overwriting and deleting cannot be taken back: held, not asked (the button goes with the list, so deferred)
+    private HoldButton Hold(string key, Action done)
     {
-        Clear(line);
-        var label = UiTheme.Label(texts[new(question)]);
-        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        line.AddChild(label);
-        var no = UiTheme.Button(texts[new("ui.no")], () => List(), true);
-        line.AddChild(no);
-        line.AddChild(UiTheme.Button(texts[new("ui.yes")], yes));
-        no.GrabFocus();
+        var button = new HoldButton { Text = texts[new(key)] };
+        button.Held += () => Callable.From(done).CallDeferred();
+        return button;
     }
 
     private void Rename(HBoxContainer line, SaveRow row)

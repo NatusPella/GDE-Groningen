@@ -10,6 +10,8 @@ const NAMES = [
   'heart', 'question', 'moon', 'truck', 'handshake', 'fast-forward', 'horse', 'caret-right', 'map-pin', 'check', 'x-circle',
   'device-mobile', 'chat-text', 'x',
   'taxi', 'bus', 'boat', 'bicycle', 'hammer', 'music-notes', 'eye', 'caret-left',
+  'sailboat', 'person-simple-run', 'cow', 'crosshair', 'golf', 'racquet', 'sneaker', 'ticket', 'flag-checkered', 'person-simple-walk',
+  'swimming-pool', 'mountains', 'fish', 'fork-knife', 'steering-wheel', 'airplane',
 ];
 
 const lines = NAMES.map((name) => {
