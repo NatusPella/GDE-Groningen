@@ -4,8 +4,9 @@ using Gde.Game.Business;
 
 namespace Gde.Game.Feedback;
 
-/// <summary>The cash book of the own player: today, the last week and the totals per category.</summary>
-public sealed class LedgerPages(LedgerSystem ledger, IWallet wallet, Func<int> today, Func<TextKey, string> texts) : Pages(texts)
+/// <summary>The cash book of the own player: today, the last week, what to save for and the totals per category.</summary>
+public sealed class LedgerPages(LedgerSystem ledger, IWallet wallet, Func<int> today, Func<SavingsGoal?> goal,
+    Func<TextKey, string> texts) : Pages(texts)
 {
     public override string Icon => "briefcase";
     public override string Title => T("ledger.title");
@@ -21,6 +22,13 @@ public sealed class LedgerPages(LedgerSystem ledger, IWallet wallet, Func<int> t
             var week = ledger.Recent(Me, today(), LedgerSystem.Week);
             sheet.Line(F("ledger.today", day.In, day.Out));
             sheet.Line(F("ledger.week", week.In, week.Out));
+            if (goal() is { } save)
+            {
+                var money = wallet.Balance(Me);
+                sheet.Heading(T("savings.title"));
+                sheet.Meter(save.Share(money), F("savings.line", T(save.Name), save.Price, save.Missing(money)));
+                sheet.Line(T($"savings.where.{save.Kind}"));
+            }
             return sheet;
         }
         var lines = ledger.Totals(Me);

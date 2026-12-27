@@ -35,14 +35,6 @@ public sealed class TodoPages(GameSession session, Func<TextKey, string> texts, 
         if (session.Story.CurrentStep(Me) is { } step) sheet.Line(T(step.Title));
         else sheet.Line(T("story.ui.end"));
 
-        var money = session.Economy.Wallet.Balance(Me);
-        if (session.SavingsGoalOf(Me) is { } goal)
-        {
-            sheet.Heading(T("savings.title"));
-            sheet.Meter(goal.Share(money), F("savings.line", T(goal.Name), goal.Price, goal.Missing(money)));
-            sheet.Line(T($"savings.where.{goal.Kind}"));
-        }
-
         sheet.Heading(T("progressui.todo.near"));
         foreach (var task in Nearest(session, Me, at, Shown))
             sheet.Line(F("progressui.todo.task", Label(task), Distance(at, task.X, task.Y)),

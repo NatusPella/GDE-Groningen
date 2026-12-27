@@ -33,7 +33,7 @@ public partial class Main
         };
         if (_notices is not null) _notices.Extra = lines.For;
 
-        var ledger = new LedgerPages(session.Ledger, session.Economy.Wallet, () => session.Clock.Nights, Translate) { Me = me };
+        var ledger = new LedgerPages(session.Ledger, session.Economy.Wallet, () => session.Clock.Nights, () => session.SavingsGoalOf(me), Translate) { Me = me };
         var supply = new SupplyPages(session.Supply, session.Business, Translate) { Me = me };
         hud.AddMenu("ledger.title", () => Open(ledger));
         hud.AddMenu("supply.title", () => Open(supply));
