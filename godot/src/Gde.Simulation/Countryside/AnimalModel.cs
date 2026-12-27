@@ -21,6 +21,8 @@ public sealed class AnimalModel
     public required Vector3[] Positions { get; init; }
     /// <summary>sRGB 0xRRGGBB per vertex.</summary>
     public required int[] Colors { get; init; }
+    /// <summary>The colour of each part of the model, in the order of the pack.</summary>
+    public int[] Palette { get; init; } = [];
     public required int[] Bones4 { get; init; }
     public required float[] Weights4 { get; init; }
     /// <summary>Counter clockwise triangles.</summary>
@@ -82,6 +84,7 @@ public sealed class AnimalModel
         {
             Positions = positions,
             Colors = colors,
+            Palette = palette,
             Bones4 = root.GetProperty("skinIndex").GetBytesFromBase64().Select(b => (int)b).ToArray(),
             Weights4 = root.GetProperty("skinWeight").GetBytesFromBase64().Select(b => b / 255f).ToArray(),
             Indices = indices,
@@ -94,26 +97,74 @@ public sealed class AnimalModel
     }
 
     /// <summary>The vertices in the standing pose, fitted: for far away herds drawn without a skeleton.</summary>
-    public Vector3[] RestPose()
+    public Vector3[] RestPose() => Posed(null, 0);
+
+    /// <summary>The fitted vertices at one moment of a clip (null: standing).</summary>
+    public Vector3[] Posed(AnimalClip? clip, float time)
     {
-        var global = new Matrix4x4[Bones.Length];
-        var done = new bool[Bones.Length];
-        Matrix4x4 Global(int i)
-        {
-            if (done[i]) return global[i];
-            var b = Bones[i];
-            var local = Compose(b.Position, b.Rotation, b.Scale);
-            (global[i], done[i]) = (local * (b.Parent < 0 ? Matrix4x4.Identity : Global(b.Parent)), true);
-            return global[i];
-        }
-        var skin = new Matrix4x4[Bones.Length];
-        for (var i = 0; i < Bones.Length; i++) skin[i] = Bones[i].Bind * Global(i) * Armature * Fit;
+        var skin = SkinMatrices(clip, time);
         var posed = new Vector3[Positions.Length];
         for (var v = 0; v < Positions.Length; v++)
         for (var k = 0; k < 4; k++)
             if (Weights4[v * 4 + k] > 0)
                 posed[v] += Vector3.Transform(Positions[v], skin[Bones4[v * 4 + k]]) * Weights4[v * 4 + k];
         return posed;
+    }
+
+    /// <summary>Per bone: from mesh space to the fitted pose.</summary>
+    public Matrix4x4[] SkinMatrices(AnimalClip? clip = null, float time = 0)
+    {
+        var world = WorldBones(clip, time);
+        for (var i = 0; i < world.Length; i++) world[i] = Bones[i].Bind * world[i];
+        return world;
+    }
+
+    /// <summary>Where every bone is, fitted, standing or at one moment of a clip.</summary>
+    public Matrix4x4[] WorldBones(AnimalClip? clip, float time)
+    {
+        var position = Bones.Select(b => b.Position).ToArray();
+        var rotation = Bones.Select(b => b.Rotation).ToArray();
+        var scale = Bones.Select(b => b.Scale).ToArray();
+        Span<float> v = stackalloc float[4];
+        foreach (var track in clip?.Tracks ?? [])
+        {
+            Sample(track, time, v);
+            if (track.Kind == TrackKind.Rotation) rotation[track.Bone] = Quaternion.Normalize(new Quaternion(v[0], v[1], v[2], v[3]));
+            else if (track.Kind == TrackKind.Position) position[track.Bone] = new Vector3(v[0], v[1], v[2]);
+            else scale[track.Bone] = new Vector3(v[0], v[1], v[2]);
+        }
+        var global = new Matrix4x4[Bones.Length];
+        var done = new bool[Bones.Length];
+        Matrix4x4 Global(int i)
+        {
+            if (done[i]) return global[i];
+            var parent = Bones[i].Parent;
+            var local = Compose(position[i], rotation[i], scale[i]);
+            (global[i], done[i]) = (local * (parent < 0 ? Matrix4x4.Identity : Global(parent)), true);
+            return global[i];
+        }
+        var world = new Matrix4x4[Bones.Length];
+        for (var i = 0; i < Bones.Length; i++) world[i] = Global(i) * Armature * Fit;
+        return world;
+    }
+
+    /// <summary>The value of a track at a time, between its two nearest keys.</summary>
+    public static void Sample(AnimalTrack track, float time, Span<float> into)
+    {
+        var size = track.Kind == TrackKind.Rotation ? 4 : 3;
+        var times = track.Times;
+        var k = 0;
+        while (k + 1 < times.Length && times[k + 1] <= time) k++;
+        var next = Math.Min(k + 1, times.Length - 1);
+        var t = next == k ? 0 : Math.Clamp((time - times[k]) / (times[next] - times[k]), 0, 1);
+        var sign = 1f;
+        if (size == 4)
+        {
+            var dot = 0f;
+            for (var i = 0; i < 4; i++) dot += track.Values[k * 4 + i] * track.Values[next * 4 + i];
+            if (dot < 0) sign = -1;
+        }
+        for (var i = 0; i < size; i++) into[i] = track.Values[k * size + i] * (1 - t) + track.Values[next * size + i] * sign * t;
     }
 
     // row vectors, as System.Numerics: scale, then rotate, then move
