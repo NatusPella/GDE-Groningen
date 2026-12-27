@@ -12,6 +12,7 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 |---|---|---|---|
 | `test.yml` (Tests) | nu: elke push (`**`), fork-PR's en met de hand (doelbeleid: `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits`) | de volledige testsuite in 4 delen + rapport | zie onder |
 | `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
+| `godot.yml` | push en PR naar `godot/main`; met de hand | Godot-port: scripts nakijken, `dotnet build` van `godot/Gde.slnx` en de tests op Linux met .NET 10, zonder wereld | nog niet gemeten |
 | `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
 | `beeld.yml` | met de hand; beleid: push naar `ci/beeld-*` en `ci/integratie` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
 | `samen-vensters.yml` | met de hand; push naar `ci/samen-**` | de Samen-spelen-testbank (`scripts/coop/testbank.mjs`) met een host en 1 of 2 gasten als echte Electron-vensters onder Xvfb, per suite een keuring en beelden, artifact `samen-vensters` (zie Samen spelen in vensters) | nog niet gemeten |

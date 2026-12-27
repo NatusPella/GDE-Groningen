@@ -15,9 +15,10 @@ for arg in "$@"; do
 done
 
 need_dotnet
-[ -x "$GODOT" ] || die "Godot (.NET) niet gevonden: $GODOT."
+need_godot
 world="$(find_world)" || die "geen gebouwde wereld; zet GDE_WORLD."
-[ "$DRY_RUN" = 1 ] || ! pgrep -q Godot || die "er draait al een Godot; wacht tot die klaar is."
+# Git Bash has no pgrep: there the check is left to you
+[ "$DRY_RUN" = 1 ] || ! command -v pgrep >/dev/null 2>&1 || ! pgrep -i godot >/dev/null || die "er draait al een Godot; wacht tot die klaar is."
 
 ensure_nuget_config
 run "$DOTNET" build "$GAME_DIR/Gde.Game.csproj"
