@@ -5,7 +5,7 @@ using Gde.Core;
 namespace Gde.Game.Multiplayer;
 
 /// <summary>
-/// What a guest earned, bought and got done in somebody else's game, brought into the guest's own (game/js/coopsave.js).
+/// What a guest earned, bought and got done in somebody else's game, brought into the guest's own, as the JavaScript game does.
 /// The host gives a guest a fresh seat, so only the change since joining counts: the own game never loses by a visit.
 /// The host's world (vehicles, streets, clock) and running jobs stay with the host.
 /// </summary>
@@ -14,9 +14,9 @@ public static class GuestEarnings
     // sections that are a map from player id, at the top or under "players"
     private static readonly string[] ById =
     [
-        "economy.wallet", "economy.garage", "economy.shop", "economy.home", "economy.property", "economy.career", "economy.moments",
-        "economy.farm", "economy.freight", "business.premises", "business.loan", "business.herds", "business.reputation",
-        "business.chain", "business.wagon", "wardrobe",
+        .. "wallet garage shop home property career moments farm freight".Split(' ').Select(name => "economy." + name),
+        .. "premises loan herds reputation chain wagon".Split(' ').Select(name => "business." + name),
+        "wardrobe",
     ];
     private static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside"];
 
@@ -45,7 +45,7 @@ public static class GuestEarnings
             if (inner is not null) target = target[inner] as JsonObject ?? (JsonObject)(target[inner] = new JsonObject());
             var had = target[my];
             // an account nobody touched is not written down, and holds the start money
-            if (key == "economy.wallet") (was, had) = (was ?? Account(startMoney), had ?? Account(startMoney));
+            if (key.EndsWith(".wallet", StringComparison.Ordinal)) (was, had) = (was ?? Account(startMoney), had ?? Account(startMoney));
             if (Change(was, now, had, "") is { } merged) target[my] = merged;
         }
     }
