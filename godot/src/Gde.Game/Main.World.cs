@@ -137,7 +137,7 @@ public partial class Main
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawStreet();
-        DrawMoves();
+        DrawMoves(delta);
         DrawModules(delta, blend);
 
         if (_thunderIn >= 0 && (_thunderIn -= delta) < 0) _audio?.Thunder(_thunderDistance);

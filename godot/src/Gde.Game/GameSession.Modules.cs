@@ -83,6 +83,7 @@ public sealed partial class GameSession
             player => Story.MissionOf(player) is not null, Gde.Game.Combat.CombatSurroundings.LoadHospitals(WorldDirectory));
         Combat = new CombatSystem(CombatCatalog, new ShopArsenal(Economy.Shop), CombatSurroundings);
         Simulation.Add(Combat);
+        Simulation.Add(new CyclistSystem(Traffic, Vehicles));
 
         var lastStep = StoryContent.Steps.LastOrDefault(s => !s.Optional)?.Id;
         Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather, World.Terrain!, Vehicles,

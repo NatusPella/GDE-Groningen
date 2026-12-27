@@ -1,4 +1,6 @@
+using Gde.Combat;
 using Gde.Core;
+using Gde.Game.Combat;
 using Gde.Game.Driving;
 using Gde.Game.VehicleModels;
 using Gde.Moves;
@@ -15,7 +17,13 @@ public partial class Main
     private CockpitView _cockpit = null!;
     private bool _firstPerson, _cabinCamera;
 
-    private void SetupMoves() => AddChild(_cockpit = new CockpitView());
+    private CyclistView _cyclists = null!;
+
+    private void SetupMoves()
+    {
+        AddChild(_cockpit = new CockpitView());
+        AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y)));
+    }
 
     private bool FirstPerson => !_driving && !Carried && _firstPerson && !(_craft?.Active ?? false);
     private bool InCabin => _driving && _cabinCamera && !(_craft?.Active ?? false) && MyVehicle is not null;
@@ -84,8 +92,15 @@ public partial class Main
         return true;
     }
 
-    private void DrawMoves()
+    private void HandleMoves(IEvent happened)
     {
+        if (happened is CyclistDown down && down.Where.DistanceTo(Focus) < 200)
+            _cyclists.Handle(down, _combat?.ShowGore ?? false, _originX, _originY);
+    }
+
+    private void DrawMoves(double delta)
+    {
+        _cyclists.Advance(delta, _originX, _originY);
         if (_hud is null) return;
         var mine = _driving && !(_craft?.Active ?? false) ? MyVehicle : null;
         var filming = _director?.Filming ?? false;
