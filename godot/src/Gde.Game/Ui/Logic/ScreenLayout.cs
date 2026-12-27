@@ -13,6 +13,12 @@ public static class ScreenLayout
 
     private const double EdgeMin = 24, EdgeMax = 64, UltraFrom = 2.0, UltraMax = 96;
 
+    /// <summary>
+    /// Where a line starts that hangs centred under a box against the left screen edge: a long one grows to the
+    /// right instead of past the edge.
+    /// </summary>
+    public static float UnderMapLeft(float box, float width) => Math.Max(0, (box - width) / 2);
+
     /// <summary>The content scale factor: the player's size, never so small that the smallest text is unreadable.</summary>
     public static double ContentFactor(double width, double height, double user)
     {

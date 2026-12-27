@@ -121,11 +121,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     {
         var held = mesh.Buffer;
         mesh.InstanceCount *= 2;
-        // the headless renderer keeps no buffer, so there is nothing to carry over
-        if (held.Length == 0) return;
-        var buffer = new float[held.Length * 2];
-        held.CopyTo(buffer, 0);
-        mesh.Buffer = buffer;
+        if (InstanceBuffer.Doubled(held) is { } buffer) mesh.Buffer = buffer;
     }
 
     private Batch BatchFor(VehicleSpec spec, bool rider, VehicleLod lod)

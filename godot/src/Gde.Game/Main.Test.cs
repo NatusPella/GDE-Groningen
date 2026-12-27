@@ -38,13 +38,7 @@ public partial class Main
             _presses.Add((double.Parse(parts[1], CultureInfo.InvariantCulture), Enum.Parse<Key>(parts[0], true)));
         }
         _presses.Sort((a, b) => a.At.CompareTo(b.At));
-        foreach (var open in args.GetValueOrDefault("--open")?.Split(',') ?? [])
-        {
-            var parts = open.Split('@');
-            // without a time: as soon as the world is there
-            _opens.Add((parts.Length > 1 ? double.Parse(parts[1], CultureInfo.InvariantCulture) : 0, parts[0]));
-        }
-        _opens.Sort((a, b) => a.At.CompareTo(b.At));
+        _opens.AddRange(Gde.Ui.ShotArguments.Opens(args.GetValueOrDefault("--open")));
     }
 
     private void SetupStart(Dictionary<string, string> args)
