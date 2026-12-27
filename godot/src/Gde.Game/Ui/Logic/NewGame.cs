@@ -1,6 +1,8 @@
+using System.Text.Json.Nodes;
 using Gde.Combat;
 using Gde.Core;
 using Gde.Wardrobe;
+using Sim = Gde.Core.Simulation;
 
 namespace Gde.Ui;
 
@@ -48,5 +50,21 @@ public sealed class NewGame(PlayerId player, WardrobeCatalog catalog)
         if (_hero != Hero.Tammo) yield return new ChooseHeroCommand(player, _hero);
         if (_chosen.Any(c => c.Value != catalog.Appearance.Defaults[_hero.Id()][c.Key]))
             yield return new CreateCharacterCommand(player, _hero, new Dictionary<string, string>(_chosen));
+    }
+}
+
+/// <summary>
+/// The game as it was before anybody played. "Nieuw spel" goes back to it, so that a game started after another one
+/// (by way of "Hoofdmenu") begins with the starting money and nothing of the old one.
+/// </summary>
+public sealed class FreshStart(Sim simulation)
+{
+    // as text, so that loading it reads the numbers as from a file
+    private readonly string _state = simulation.Save().ToJsonString();
+
+    public void Apply(PlayerId player, string name)
+    {
+        simulation.Load(JsonNode.Parse(_state)!.AsObject());
+        simulation.Join(player, name);
     }
 }

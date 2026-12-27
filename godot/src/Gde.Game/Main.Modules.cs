@@ -20,6 +20,7 @@ using Gde.Game.Ui;
 using Gde.Game.Ui.Shops;
 using Gde.Game.Wardrobe;
 using Gde.Story;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game;
@@ -181,6 +182,14 @@ public partial class Main
         hud.GameLoaded += AfterLoad;
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
+        _fresh ??= new FreshStart(_session.Simulation);
+        hud.NewGameChosen += StartFreshGame;
+        hud.Online = () => _lan!.Role != LanRole.Offline;
+        hud.Unfit = () => !_ready || (_director?.Filming ?? false);
+        hud.TitleRequested = ToTitle;
+        // the button under the settings opens the download; the title screen offers the same
+        hud.Update = () => _release.Settings().GetChildren().OfType<Button>().FirstOrDefault(b => b is not CheckButton) is { } download
+            ? () => download.EmitSignal(BaseButton.SignalName.Pressed) : null;
     }
 
     private static Control Joined(Control first, Control second)

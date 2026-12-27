@@ -9,9 +9,9 @@ namespace Gde.Game.Ui;
 /// </summary>
 internal static partial class TitleArt
 {
-    public static readonly Color Selected = new("dcebdd");
-    public static readonly Color SoftInk = new("4d483c");
-    public static readonly Color PaperDark = new("e6dabd");
+    public static readonly Color Selected = UiTheme.Selected;
+    public static readonly Color SoftInk = UiTheme.SoftInk;
+    public static readonly Color PaperDark = UiTheme.Paper2;
 
     private static readonly Dictionary<(string, int, Color), Texture2D> Icons = [];
     private static readonly Dictionary<string, Texture2D?> Photos = [];
@@ -39,6 +39,8 @@ internal static partial class TitleArt
         var image = File.Exists(path) ? Image.LoadFromFile(path) : null;
         return Photos[name] = image is null ? null : ImageTexture.CreateFromImage(image);
     }
+
+    public static bool Has(string name) => Paths.ContainsKey(name);
 
     public static Texture2D Icon(string name, int size, Color? color = null)
     {
@@ -99,6 +101,22 @@ internal static partial class TitleArt
         var cap = Plate(label, (int)(6 * s), (int)(2 * s), 0, 2);
         cap.AddThemeStyleboxOverride("panel", Box(new Color("fbfaf5"), 0, 2, (int)(6 * s), (int)(6 * s), (int)(2 * s)));
         cap.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        return cap;
+    }
+
+    /// <summary>The Enter key as a cap with its sign, drawn: the fonts have no such letter.</summary>
+    public static Control EnterCap(float s, string name)
+    {
+        var sign = new Control { CustomMinimumSize = new Vector2(20 * s, 18 * s), MouseFilter = Control.MouseFilterEnum.Ignore, AccessibilityName = name };
+        sign.Draw += () =>
+        {
+            var wide = 1.8f * s;
+            sign.DrawPolyline([new(16 * s, 3 * s), new(16 * s, 10 * s), new(4 * s, 10 * s)], UiTheme.Ink, wide, true);
+            sign.DrawPolyline([new(8 * s, 6 * s), new(4 * s, 10 * s), new(8 * s, 14 * s)], UiTheme.Ink, wide, true);
+        };
+        var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        cap.AddThemeStyleboxOverride("panel", Box(new Color("fbfaf5"), 0, 2, (int)(6 * s), (int)(6 * s), (int)(2 * s)));
+        cap.AddChild(sign);
         return cap;
     }
 

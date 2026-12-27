@@ -31,7 +31,7 @@ public partial class Hud
             var path = PictureOf(slot);
             if (path is not null && File.Exists(path) && Image.LoadFromFile(path) is { } image) picture = ImageTexture.CreateFromImage(image);
         }
-        return new TitleScreen(_texts, new TitleSummary(line, picture, rows.Count), _saves is not null, Version());
+        return new TitleScreen(_texts, new TitleSummary(line, picture, rows.Count), _saves is not null, Version()) { Update = Update };
     }
 
     private static string Version()
@@ -42,17 +42,39 @@ public partial class Hud
 
     private string? PictureOf(int slot) => _systems?.Saves?.PathOf(slot) + ".jpg";
 
-    /// <summary>Keeps a picture of the world with a saved game, without menu or HUD in it.</summary>
+    /// <summary>Keeps a picture of the world with a saved game, without anything of the interface in it.</summary>
     private void Photograph(int slot)
     {
-        if (DisplayServer.GetName() == "headless" || _title is not null || PictureOf(slot) is not { } path) return;
-        Visible = false;
+        if (DisplayServer.GetName() == "headless" || _title is not null || Unfit?.Invoke() == true || PictureOf(slot) is not { } path) return;
+        // every layer and loose control: map, combat, arrest and loading are not part of this one
+        var hidden = new List<Node>();
+        HideInterface(GetTree().Root, hidden);
         RenderingServer.ForceDraw(false);
         var image = GetViewport().GetTexture().GetImage();
-        Visible = true;
+        foreach (var node in hidden) Show(node, true);
         if (image is null || image.GetWidth() == 0) return;
         image.Resize(PictureWidth, Math.Max(1, image.GetHeight() * PictureWidth / image.GetWidth()));
         image.SaveJpg(path, 0.85f);
+    }
+
+    private static void HideInterface(Node from, List<Node> hidden)
+    {
+        foreach (var child in from.GetChildren())
+        {
+            // a layer behind the world (the vignette) belongs to the picture
+            if (child is CanvasLayer { Visible: true, Layer: >= 0 } or CanvasItem { Visible: true })
+            {
+                Show(child, false);
+                hidden.Add(child);
+            }
+            else if (child is not (CanvasLayer or CanvasItem or Viewport)) HideInterface(child, hidden);
+        }
+    }
+
+    private static void Show(Node node, bool visible)
+    {
+        if (node is CanvasLayer layer) layer.Visible = visible;
+        else if (node is CanvasItem item) item.Visible = visible;
     }
 
     /// <summary>Saves a new game, as "Nieuwe opslag" does.</summary>
