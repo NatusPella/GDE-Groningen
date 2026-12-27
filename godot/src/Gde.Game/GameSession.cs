@@ -91,14 +91,24 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
+        Traffic.ProfileAt = ProfileAt;
+        Traffic.Hour = () => (int)Clock.Hour;
     }
 
-    private static Networks Build(LoadedArea area)
+    // which fleet drives here; also asked off the game thread, while the parking places are built
+    private int ProfileAt(double x, double y)
+    {
+        foreach (var level in (ReadOnlySpan<Gde.Places.AreaLevel>)[Gde.Places.AreaLevel.Neighbourhood, Gde.Places.AreaLevel.District])
+            if (PlaceCatalog?.AreaAt(level, x, y) is { } area && TrafficLooks.ProfileOfArea(area.Id) is { } profile) return profile;
+        return 0;
+    }
+
+    private Networks Build(LoadedArea area)
     {
         var graph = area.Graph();
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles), new ParkingBays(graph, area.Tiles));
+        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles), new ParkingBays(graph, area.Tiles, ProfileAt));
     }
 
     private void Use(Networks networks)

@@ -160,8 +160,8 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             case TrafficCarTaken taken: TakeOver(taken, context); break;
             case VehicleResprayed sprayed when vehicles.VehicleOf(sprayed.Player) is { } v:
                 // never the colour it had: the police look for that one
-                _paint = (_paint + 3) % TrafficLooks.Paints.Length;
-                if (v.Paint == _paint + 1) _paint = (_paint + 1) % TrafficLooks.Paints.Length;
+                _paint = (_paint + 3) % TrafficLooks.Standard;
+                if (v.Paint == _paint + 1) _paint = (_paint + 1) % TrafficLooks.Standard;
                 v.Paint = _paint + 1;
                 break;
             case PlayerLeft left: _seen.Remove(left.Player.Value); break;
@@ -173,7 +173,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     {
         var rig = TrafficRigs.Of(taken.Variant);
         var v = vehicles.Spawn(rig.Model, taken.Where.X, taken.Where.Y, taken.Heading, foreign: true);
-        v.Paint = TrafficLooks.Paint(rig.Model, taken.Variant);
+        v.Paint = TrafficLooks.Of(false, taken.Variant).Paint;
         if (rig.Trailer is not null) vehicles.Couple(v, vehicles.Spawn(rig.Trailer, v.X, v.Y, v.Heading));
         _held[--_taken] = new Held(v.Id.Value, v.X, v.Y);
         vehicles.Handle(new EnterVehicle(taken.Player, v.Id), context);

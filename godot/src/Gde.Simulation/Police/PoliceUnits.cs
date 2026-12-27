@@ -8,7 +8,9 @@ public sealed partial class PoliceSystem
 {
     private const int MaxUnits = 64, RouteLength = 48;
 
-    private const double SpawnMin = 90, SpawnMax = 180, SearchSpawnMin = 70, FootSpawnMin = 35, FootSpawnMax = 80;
+    private const double SpawnMin = 90, SpawnMax = 180, SearchSpawnMin = 70, FootSpawnMin = 35, FootSpawnMax = 80,
+        MountRadius = 700, MountChance = 0.4, MountSpawnMin = 55, MountSpawnMax = 120;
+    private static readonly WorldPos CityCentre = new(191.86, 138.11);
     private const double DespawnRange = 260, IdleDespawnRange = 140, IdleLifetime = 30, FootDespawnRange = 140;
     private const double DirectRange = 30, FootStop = 6.5, CarStop = 4, DeployRange = 12, FootCopSpeed = 3.5;
     private const int SpikesFrom = 4;
@@ -110,7 +112,7 @@ public sealed partial class PoliceSystem
     private void Spawn(PlayerFile file, Player player, SimContext context)
     {
         var now = Now(context);
-        int cars = 0, foot = 0, motors = 0, helis = 0;
+        int cars = 0, foot = 0, motors = 0, helis = 0, horses = 0;
         var roadblock = false;
         for (var i = 0; i < _units.Length; i++)
         {
@@ -122,6 +124,7 @@ public sealed partial class PoliceSystem
                 case PoliceUnitKind.Foot: foot++; break;
                 case PoliceUnitKind.Motor: motors++; break;
                 case PoliceUnitKind.Helicopter: helis++; break;
+                case PoliceUnitKind.Horse: horses++; break;
                 case PoliceUnitKind.Roadblock: roadblock = true; break;
             }
         }
@@ -154,6 +157,13 @@ public sealed partial class PoliceSystem
         {
             file.NextMotor = now + 3;
             if (TrySpawnPoint(player.Position, SpawnMin, SpawnMax, Access.Car, context, out var at)) Add(PoliceUnitKind.Motor, file.Player, at, center);
+        }
+        // in the city centre a mounted officer joins the chase (game/js/policemounts.js)
+        if (file.Stars >= 1 && horses == 0 && now >= file.NextHorse && center.DistanceTo(CityCentre) < MountRadius)
+        {
+            file.NextHorse = now + 4;
+            if (context.Random.NextDouble() < MountChance && TrySpawnPoint(center, MountSpawnMin, MountSpawnMax, Access.Car, context, out var at))
+                Add(PoliceUnitKind.Horse, file.Player, at, center);
         }
         if (file.Stars >= Rules.HeliFrom && helis == 0)
         {
@@ -249,7 +259,7 @@ public sealed partial class PoliceSystem
         var onFoot = u.Kind == PoliceUnitKind.Foot;
         var targetInVehicle = _surroundings.InVehicle(file.Player);
 
-        if (!onFoot && u.Kind != PoliceUnitKind.Motor && !u.Deployed && !file.Searching && distance < DeployRange && u.Speed < 1.5
+        if (!onFoot && u.Kind is not (PoliceUnitKind.Motor or PoliceUnitKind.Horse) && !u.Deployed && !file.Searching && distance < DeployRange && u.Speed < 1.5
             && (!targetInVehicle || file.Speed < Rules.CarBustMaxSpeed))
         {
             u.Deployed = true;
@@ -289,6 +299,7 @@ public sealed partial class PoliceSystem
             }
             if (u.Kind == PoliceUnitKind.Interceptor) top *= Rules.InterceptorBoost;
             if (u.Kind == PoliceUnitKind.Motor) top = 15.5;
+            if (u.Kind == PoliceUnitKind.Horse) top = 7.5;
             var theirs = targetInVehicle ? file.Speed : 0;
             if (file.Searching) wanted = top * 0.55;
             else if (distance > 70) wanted = top * (distance > 110 ? 0.95 : 0.88);
