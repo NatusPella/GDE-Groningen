@@ -77,6 +77,8 @@ public static class GuestActionTests
 
         public int Count<T>(Func<T, bool> wanted) where T : IEvent => _events.OfType<T>().Count(wanted);
 
+        public T? Last<T>(Func<T, bool> wanted) where T : class, IEvent => _events.OfType<T>().LastOrDefault(wanted);
+
         public bool Heard<T>(Func<T, bool> wanted) where T : IEvent => _events.OfType<T>().Any(wanted);
     }
 
@@ -182,5 +184,29 @@ public static class GuestActionTests
         table.Client.Submit(new Gde.Activities.PetAnimal(table.Guest, new EntityId(near.Animal!.Value), near.AnimalAt));
         table.Run(0.5);
         Check.That(table.Heard<Gde.Activities.AnimalPetted>(e => e.Player == table.Guest), "the host did not stroke it for the guest");
+    }
+
+    [Test]
+    public static void GuestIsAskedToHelpWithAJobAndJoins()
+    {
+        var table = new Table();
+        var job = table.Game.Economy.Catalog.Jobs.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
+        table.Game.Simulation.Enqueue(new StartJobCommand(new PlayerId(1), job));
+        table.Run(1);
+        var shift = table.Last<JobInvited>(e => e.Player == table.Guest);
+        Check.That(shift is not null, "the guest was not asked");
+        table.Client.Submit(new AnswerJobCommand(table.Guest, shift!.Shift, true));
+        table.Run(0.5);
+        Check.That(table.Heard<JobJoined>(e => e.Player == table.Guest), "the guest did not join");
+    }
+
+    [Test]
+    public static void GuestLeavesPassiveModeForThemselvesOnly()
+    {
+        var table = new Table();
+        Check.That(table.Game.Combat.View(table.Guest).Passive, "not passive at the start");
+        table.Client.Submit(new Gde.Combat.PassiveCommand(table.Guest, false));
+        table.Run(0.5);
+        Check.That(!table.Game.Combat.View(table.Guest).Passive && table.Game.Combat.View(new PlayerId(1)).Passive, "passive mode is per player");
     }
 }
