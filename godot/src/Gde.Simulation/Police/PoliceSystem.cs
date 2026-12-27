@@ -143,6 +143,7 @@ public sealed partial class PoliceSystem : ISystem
             case PoliceOffence offence: Judge(offence, context); break;
             case JobAccident settled when Find(settled.Player) is { } boss: Clear(boss, context); break;
             case WitnessReported report: Reported(report, context); break;
+            case Gde.Pedestrians.WitnessCalmed calmed: File(calmed.Player).Calling = false; break;
             case StoryWanted story: Staged(story, context); break;
             case Disguised disguise: Shaken(disguise, context); break;
             // taken to hospital: the police are done; a fellow player downing you changes nothing

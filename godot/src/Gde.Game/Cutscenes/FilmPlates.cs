@@ -18,6 +18,7 @@ public sealed partial class FilmPlates : Control
     private PanelContainer _sign = null!;
     private ColorRect _wait = null!;
     private string _key = "";
+    private Label? _skipWord;
 
     public FilmPlates() => throw new NotSupportedException();
 
@@ -78,6 +79,13 @@ public sealed partial class FilmPlates : Control
         _sign.ResetSize();
     }
 
+    /// <summary>How far the skip key has been held, shown behind the word.</summary>
+    public void Holding(double share)
+    {
+        if (_skipWord is null) return;
+        _skipWord.Text = share > 0 ? _texts[new TextKey("ui.l.skip")] + " " + Gde.Game.Activities.RestartHold.Dots(share) : _texts[new TextKey("ui.l.skip")];
+    }
+
     /// <summary>Every frame of a film; the key follows the device in the player's hands.</summary>
     public void Update(bool card)
     {
@@ -88,6 +96,6 @@ public sealed partial class FilmPlates : Control
         _key = key;
         foreach (var child in _skip.GetChildren()) child.QueueFree();
         _skip.AddChild(UiTheme.KeyCap(key));
-        _skip.AddChild(UiTheme.Label(_texts[new TextKey("ui.l.skip")], SkipSize));
+        _skip.AddChild(_skipWord = UiTheme.Label(_texts[new TextKey("ui.l.skip")], SkipSize));
     }
 }

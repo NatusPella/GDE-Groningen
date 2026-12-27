@@ -74,7 +74,7 @@
   <ItemGroup>
     <!-- the Godot-free part of the interface; Gde.Game itself cannot be referenced without Godot -->
     <Compile Include="../../src/Gde.Game/Ui/Logic/*.cs" LinkBase="Ui" />
-    <GameSource Include="../../src/Gde.Game/Activities/RestartHold.cs" />
+    <GameSource Include="../../src/Gde.Game/Activities/RestartHold.cs;../../src/Gde.Game/Cutscenes/SkipHold.cs;../../src/Gde.Game/Map/AreaLabel.cs" />
     <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />

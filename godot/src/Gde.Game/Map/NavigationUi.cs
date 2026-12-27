@@ -84,6 +84,7 @@ public partial class NavigationUi : CanvasLayer
 
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName => _minimap.AreaName;
+    public void Quarters(Func<double, double, string?> quarter) => _minimap.Quarter = quarter;
 
     /// <summary>The minimap is on screen, and says the neighbourhood itself.</summary>
     public bool MinimapShown => _minimap.Visible;

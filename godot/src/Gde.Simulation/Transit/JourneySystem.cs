@@ -44,6 +44,13 @@ public sealed class JourneySystem : ISystem
         return null;
     }
 
+    /// <summary>A trip to the stadium ends at its gate, not on the centre spot where its landmark lies (#1506).</summary>
+    public static WorldPos Entrance(WorldPos to)
+    {
+        double x = to.X - 1797.54, y = to.Y - 1457.51;
+        return x * x + y * y <= 60 * 60 ? new WorldPos(1797.3, 1554, to.Height) : to;
+    }
+
     public static double Speed(RideMode mode) => mode switch { RideMode.Train => 33, RideMode.Bus => 16, _ => 22 };
 
     public static double Duration(double length, RideMode mode) => Math.Min(length / Speed(mode), 2 * Stretch);
@@ -58,6 +65,7 @@ public sealed class JourneySystem : ISystem
 
     public bool Start(PlayerId player, WorldPos from, WorldPos to, RideMode mode, SimContext context)
     {
+        to = Entrance(to);
         if (Of(player) is not null || context.Find(player) is not { } rider || Plan(from, to, mode) is not { } path) return false;
         var journey = new Journey { Player = player, Mode = mode, To = to, Path = path };
         _journeys.Add(journey);

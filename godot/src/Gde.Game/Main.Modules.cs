@@ -95,6 +95,7 @@ public partial class Main
         _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
+        _nav.Quarters((x, y) => Gde.Game.Map.AreaLabel.Quarter(_session.PlaceCatalog, x, y) is { } quarter ? T(quarter) : null);
         _nav.LoadWorld(world, _session.CityGraph);
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);

@@ -223,6 +223,34 @@ public static class PedestrianTests
     }
 
     [Test]
+    public static void Issue1692SorryMakesTheWitnessHangUp()
+    {
+        var w = Make(config: new PedestrianConfig { Density = 3 }, players: 2);
+        var till = new ActivityBed.Wallet();
+        till.Give(new PlayerId(2), 500);
+        w.Peds.Wallet = till;
+        var guest = new PlayerId(2);
+        w.Run(5);
+        var close = w.Views().First(v => Distance(v, 5300, 5300) > 15);
+        w.Sim.Publish(new CrimeCommitted(guest, CrimeKind.Theft, new WorldPos(close.X, close.Y)));
+        w.Sim.Step();
+        var caller = w.Views().Single(v => v.Mood == Mood.Call);
+        // within earshot: from under 4 m the witness runs off instead (pedestrians.js, the same here)
+        w.Move(2, caller.X + 4.1, caller.Y);
+        w.Sim.Step();
+        var before = till.Balance(guest);
+        w.Sim.Enqueue(new GreetCommand(guest));
+        w.Sim.Step();
+        Check.Equal(before - 150, till.Balance(guest), "the fee");
+        Check.That(w.Sim.LastEvents.OfType<WitnessCalmed>().Any(e => e.Player == guest), "calmed");
+        for (var i = 0; i < 15 * 30; i++)
+        {
+            w.Sim.Step();
+            Check.That(!w.Sim.LastEvents.OfType<WitnessReported>().Any(), "phoned after the apology");
+        }
+    }
+
+    [Test]
     public static void ABumpIntoALampPostIsNotPhonedIn()
     {
         var w = Make(config: new PedestrianConfig { Density = 3 });

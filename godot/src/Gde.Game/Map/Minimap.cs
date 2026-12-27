@@ -27,6 +27,8 @@ public partial class Minimap : Control
     private string _label = "";
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName { get; private set; } = "";
+    /// <summary>The city quarter at a spot, or null outside every quarter.</summary>
+    public Func<double, double, string?>? Quarter;
 
     public Minimap() : this(new MapState(), Texts.Load()) { }
 
@@ -83,14 +85,7 @@ public partial class Minimap : Control
     {
         if (_state.Map is not { } map) return "";
         var (x, y) = (_state.At.X, _state.At.Y);
-        Place? near = null;
-        var best = 1200.0 * 1200;
-        foreach (var p in map.Places)
-        {
-            var d = (p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y);
-            if (p.Kind == PlaceKind.Neighbourhood && d < best) (near, best) = (p, d);
-        }
-        return near?.Name ?? map.Province.Nearest(x, y)?.Name ?? "";
+        return Quarter?.Invoke(x, y) ?? map.Province.Nearest(x, y)?.Name ?? "";
     }
 
     private bool Inside(Vector2 at) => at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side;
