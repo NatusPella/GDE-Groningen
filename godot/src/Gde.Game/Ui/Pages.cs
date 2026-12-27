@@ -25,6 +25,7 @@ public partial class Hud
         switch (part)
         {
             case "nu": return NowPage();
+            case "meldingen": return LogPage();
             case "verhaal": return StoryPage();
             case "spelers": return PlayersPage();
             case "opslaan": return SavePage(false);
@@ -54,6 +55,27 @@ public partial class Hud
         foreach (var (key, chosen) in _extra)
             page.AddChild(UiTheme.Button(_texts[new TextKey(key)], () => { SetMenu(false); chosen(); }));
         return page;
+    }
+
+    private Control LogPage()
+    {
+        if (_model.Notices.Log.Count == 0) return Text("ui.log.empty");
+        var scroll = new ScrollContainer { FollowFocus = true };
+        var page = UiTheme.Column(6);
+        page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(page);
+        // newest first
+        for (var i = _model.Notices.Log.Count - 1; i >= 0; i--)
+        {
+            var (notice, clock) = _model.Notices.Log[i];
+            var line = _texts.Format(notice);
+            var label = UiTheme.Label(clock is { } minutes ? $"{UiFormat.Clock(minutes)}  {line}" : line);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            // so keys and the pad can scroll
+            label.FocusMode = Control.FocusModeEnum.All;
+            page.AddChild(label);
+        }
+        return scroll;
     }
 
     private Control StoryPage()
@@ -118,7 +140,7 @@ public partial class Hud
     {
         var page = UiTheme.Column();
         page.AddChild(Text("ui.about"));
-        page.AddChild(Text("ui.credits"));
+        page.AddChild(CreditsPage.Build(_texts));
         page.AddChild(UiTheme.Button(_texts[new("ui.quit")], () => QuitChosen?.Invoke()));
         return page;
     }

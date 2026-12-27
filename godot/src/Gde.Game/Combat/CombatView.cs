@@ -75,6 +75,14 @@ public partial class CombatView : Node
         _walker.AddChild(_hand = new Node3D { Position = new Vector3(-0.36f, 1.0f, 0.1f) });
     }
 
+    /// <summary>The difficulty chosen for a new game.</summary>
+    public void Choose(Gde.Combat.Difficulty difficulty)
+    {
+        _options.Difficulty = difficulty;
+        _hud.Chosen(_options);
+        ChangedSettings();
+    }
+
     private void ChangedSettings()
     {
         _options.Save();

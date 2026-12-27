@@ -21,7 +21,7 @@ public sealed class MenuModel
 {
     public static readonly MenuTab[] Tabs =
     [
-        new("nu", [new("nu")]),
+        new("nu", [new("nu"), new("meldingen")]),
         new("kaart", [new("kaart")]),
         new("spelen", [new("alles"), new("verhaal"), new("vervoer"), new("werk"), new("sport"), new("album")]),
         new("bedrijven", [new("overzicht", "iets"), new("boerderij", "boerderij"), new("horeca", "snack"), new("winkels", "winkels"),

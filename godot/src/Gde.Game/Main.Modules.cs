@@ -131,6 +131,8 @@ public partial class Main
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => _combat!.Settings(),
             Rebind = Rebind,
+            Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
+            Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
             Owned = Owned,
             // searching is not a session yet: the page that searches is the one with Stop on it
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
@@ -185,6 +187,7 @@ public partial class Main
     {
         if (shop is null) _counter.OpenGarage();
         else _counter.OpenShop(shop);
+        _audio?.PlaySfx("shop_door_chime_0");
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 

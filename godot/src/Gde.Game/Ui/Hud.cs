@@ -1,6 +1,8 @@
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Settings;
+using Gde.Economy;
+using Gde.Story;
 using Gde.Settings;
 using Godot;
 
@@ -21,6 +23,10 @@ public partial class Hud : CanvasLayer
     private HudModel _model = new(new PlayerId(1));
     private UiSystems? _systems;
     private SaveMenu? _saves;
+    private Autosave? _autosave;
+    private Lessons _lessons = null!;
+    private bool _paid, _stepDone;
+    private Bearing? _bearing;
     private Control _root = null!;
     private HudView _view = null!;
     private PauseMenu _menu = null!;
@@ -56,6 +62,7 @@ public partial class Hud : CanvasLayer
         // over every other layer: the menu and the title screen cover what the game shows
         Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
+        _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
         _root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
@@ -94,6 +101,8 @@ public partial class Hud : CanvasLayer
             Capture = systems.CaptureSave,
             Applied = systems.ApplySave,
         };
+        _autosave = _saves is null ? null : new Autosave(systems.Player);
+        systems.Audio?.Invoke(_settings.Current);
     }
 
     /// <summary>Call after every simulation step, so no event is missed.</summary>
@@ -107,6 +116,7 @@ public partial class Hud : CanvasLayer
         SettingsApplier.Apply(settings, GetTree().Root);
         _model.Mode = settings.Hud;
         _view.ShowMinimap(settings.Minimap);
+        _systems?.Audio?.Invoke(settings);
     }
 
     public void SetMenu(bool open)
@@ -168,7 +178,7 @@ public partial class Hud : CanvasLayer
             if (result.Ok) OnLoaded(result.Message);
             else Say(result.Message.Id);
         };
-        _title.NewGameChosen += () => { CloseTitle(); NewGameChosen?.Invoke(); };
+        _title.NewGameChosen += ShowNewGame;
         _title.SavedGamesChosen += ShowSavedGames;
         _title.TogetherChosen += () => OpenMenu("samen");
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
@@ -176,6 +186,31 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
+    }
+
+    private void ShowNewGame()
+    {
+        if (_systems?.Looks is not { } looks)
+        {
+            StartNewGame(null);
+            return;
+        }
+        var choices = new NewGame(_systems.Player, looks);
+        var screen = new NewGameScreen(choices, _texts);
+        screen.Started += () => StartNewGame(choices);
+        screen.Cancelled += () => { screen.QueueFree(); _title?.Focus(); };
+        _title!.AddChild(screen);
+    }
+
+    private void StartNewGame(NewGame? choices)
+    {
+        CloseTitle();
+        if (choices is not null)
+        {
+            _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
+            foreach (var command in choices.Commands()) CommandIssued?.Invoke(command);
+        }
+        NewGameChosen?.Invoke();
     }
 
     // the slot list over the title screen, without the in-game tabs
@@ -207,6 +242,7 @@ public partial class Hud : CanvasLayer
     {
         CloseTitle();
         _model.Notices.Clear();
+        _autosave?.Reset();
         Say(message.Id);
         GameLoaded?.Invoke();
     }
@@ -223,6 +259,9 @@ public partial class Hud : CanvasLayer
     /// <summary>Notices and invitations from one event; also for events that came over the network.</summary>
     public void Observe(IEvent happened)
     {
+        _autosave?.Note(happened);
+        if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
+        if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;
         _observed[0] = happened;
         _model.On(_observed, key => _texts[key].Length);
     }
@@ -280,6 +319,31 @@ public partial class Hud : CanvasLayer
         _model.Update(input, delta, MenuOpen);
         FollowSession();
         _view.Refresh();
+        SaveByItself(delta);
+        Explain(delta, input);
+        _view.Point(_bearing);
+    }
+
+    /// <summary>The goal for the compass, seen from where the player is and where the camera looks.</summary>
+    public void Target(WorldPos? target, WorldPos from, double cameraYaw) =>
+        _bearing = target is { } to ? Bearing.To(from.X, from.Y, to.X, to.Y, cameraYaw) : null;
+
+    private void Explain(double delta, in HudInput input)
+    {
+        if (!_settings.Current.Lessons) _lessons.Clear();
+        else
+            _lessons.Update(delta, new LessonMoment(input.Kmh is not null, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession),
+                !_view.Visible);
+        _view.ShowLesson(_lessons.Current is { } id ? new TextKey($"ui.lesson.{id}") : null);
+    }
+
+    private void SaveByItself(double delta)
+    {
+        var allowed = _settings.Current.Autosave && _title is null && _dashboard && _systems?.Guest?.Invoke() != true;
+        if (_autosave?.Tick(delta, allowed) != true) return;
+        var result = _saves!.Auto(_texts[new("ui.save.auto")]);
+        if (!result.Ok) _autosave.Failed();
+        Say(result.Ok ? "ui.autosaved" : result.Message.Id);
     }
 
     // Opening is the game's business (another screen may want the key first); closing and moving are ours.

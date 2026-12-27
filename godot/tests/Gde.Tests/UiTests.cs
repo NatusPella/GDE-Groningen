@@ -6,6 +6,7 @@ using Gde.Ui;
 using Gde.Police;
 using Gde.Saving;
 using Gde.Story;
+using Gde.Wardrobe;
 
 namespace Gde.Tests;
 
@@ -230,5 +231,109 @@ public static class UiTests
         }
         var missing = used.Where(k => !texts.Contains(k)).ToList();
         Check.That(missing.Count == 0, "no text for " + string.Join(", ", missing));
+    }
+}
+public static class UiAutosaveTests
+{
+    private static readonly PlayerId Me = new(1), Other = new(2);
+
+    [Test]
+    public static void SavesAfterAnEventAndNowAndThen()
+    {
+        var auto = new Autosave(Me);
+        auto.Note(new MoneyChanged(Other, 5, new TextKey("x")));
+        Check.That(!auto.Tick(Autosave.Cash, true), "somebody else's money");
+        auto.Note(new MoneyChanged(Me, 5, new TextKey("x")));
+        Check.That(!auto.Tick(Autosave.Cash - 1, true), "too early");
+        Check.That(!auto.Tick(100, false), "not allowed");
+        Check.That(auto.Tick(1, true), "no save");
+        Check.That(!auto.Tick(Autosave.Every - 1, true) && auto.Tick(2, true), "no periodic save");
+        auto.Failed();
+        Check.That(auto.Tick(Autosave.Retry, true), "no retry");
+    }
+
+    [Test]
+    public static void KeepsThreeAutosavesAndLeavesManualOnesAlone()
+    {
+        using var folder = new SavingFolder();
+        var simulation = new Simulation();
+        simulation.Join(Me, "een");
+        var store = new SaveStore(folder.Path, clock: new SavingClock());
+        var menu = new SaveMenu(store, simulation, Me, "een");
+        menu.Save(null, "Mijn spel");
+        for (var game = 0; game < 5; game++)
+        {
+            var next = new SaveMenu(store, simulation, Me, "een");
+            next.Auto("Automatisch");
+            next.Auto("Automatisch");
+        }
+        var rows = menu.Rows();
+        Check.Equal(SaveMenu.AutoSlots, rows.Count(r => r.Name == "Automatisch"));
+        Check.Equal(1, rows.Count(r => r.Name == "Mijn spel"));
+    }
+
+    [Test]
+    public static void MessagesStayInTheLog()
+    {
+        var queue = new NoticeQueue { Clock = 600 };
+        for (var i = 0; i < 60; i++) queue.Add(new(new TextKey($"m{i}")), 10);
+        queue.Replace(new(new TextKey("ui.loading")), 10);
+        Check.Equal(NoticeQueue.LogCapacity, queue.Log.Count);
+        Check.That(queue.Log[^1].Notice.Text.Id == "m59" && queue.Log[^1].Clock == 600, "wrong last entry");
+        queue.Clear();
+        Check.Equal(0, queue.Log.Count);
+    }
+}
+public static class UiNewGameTests
+{
+    private static readonly PlayerId Me = new(1);
+
+    [Test]
+    public static void NewGameSendsOnlyWhatWasChanged()
+    {
+        var catalog = WardrobeCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "wardrobe"));
+        var choices = new NewGame(Me, catalog);
+        Check.That(!choices.Commands().Any(), "the standard sends something");
+        choices.Next("haarstijl");
+        choices.Hero = Hero.Anita;
+        Check.Equal("long", choices.Value("haarstijl"));
+        choices.Next("haarkleur");
+        var commands = choices.Commands().ToList();
+        Check.That(commands is [ChooseHeroCommand { Hero: Hero.Anita }, CreateCharacterCommand created] && created.Values.ContainsKey("haarkleur"), "wrong commands");
+
+        foreach (var field in NewGame.Looks)
+            Check.That(choices.Options(field).All(o => RulesSource.Texts().Any(t => t.Key == $"wardrobe.appearance.{field}.{o}")), $"text missing for {field}");
+    }
+}
+public static class UiFirstStepTests
+{
+    [Test]
+    public static void EachCardComesOnceAndWaitsItsTurn()
+    {
+        var seen = "";
+        var lessons = new Lessons(() => seen, s => seen = s);
+        var onFoot = new LessonMoment(false, true, false, false, false, false);
+        lessons.Update(100, onFoot, true);
+        Check.That(lessons.Current is null, "a card while blocked");
+        lessons.Update(Lessons.Pause, onFoot, false);
+        Check.Equal("lopen", lessons.Current);
+        lessons.Update(Lessons.Show, onFoot, false);
+        lessons.Update(Lessons.Pause, onFoot, false);
+        Check.Equal("doel", lessons.Current);
+        lessons.Update(Lessons.Show, onFoot, false);
+        lessons.Update(Lessons.Pause, onFoot with { Wanted = true }, false);
+        Check.Equal("politie", lessons.Current);
+        Check.Equal("lopen,doel,politie", seen);
+        foreach (var id in Lessons.Ids) Check.That(RulesSource.Texts().Any(t => t.Key == $"ui.lesson.{id}"), $"no text for {id}");
+    }
+
+    [Test]
+    public static void CompassPointsRelativeToTheCamera()
+    {
+        // camera yaw pi looks north (y is south); a goal to the east is then to the right
+        var east = Bearing.To(0, 0, 100, 0, Math.PI);
+        Check.That(Math.Abs(east.Arrow - Math.PI / 2) < 1e-9 && east.Wind == 2 && Math.Abs(east.North) < 1e-9 && east.Metres == 100, $"{east}");
+        var south = Bearing.To(0, 0, 0, 50, 0);
+        Check.That(Math.Abs(south.Arrow) < 1e-9 && south.Wind == 4, $"{south}");
     }
 }

@@ -90,6 +90,7 @@ public sealed partial class AudioDirector : Node
         SetupScore(data);
         SetupPeople(data);
         SetupRadio(File.ReadAllText(Path.Combine(data, "radio.json")));
+        SetupUi();
         ApplyVolumes();
     }
 
@@ -103,7 +104,7 @@ public sealed partial class AudioDirector : Node
 
     private static void SetupBuses()
     {
-        foreach (var (name, send) in new[] { (MasterBus, "Master"), (MusicBus, MasterBus), (VoiceBus, MasterBus), (WorldBus, MasterBus), (AmbienceBus, WorldBus), (EngineBus, WorldBus), (ScoreBus, MasterBus) })
+        foreach (var (name, send) in new[] { (MasterBus, "Master"), (MusicBus, MasterBus), (VoiceBus, MasterBus), (WorldBus, MasterBus), (AmbienceBus, WorldBus), (EngineBus, WorldBus), (ScoreBus, MasterBus), (UiBus, MasterBus) })
         {
             if (AudioServer.GetBusIndex(name) >= 0) continue;
             AudioServer.AddBus();
@@ -149,11 +150,13 @@ public sealed partial class AudioDirector : Node
         BusLevel(_masterBus, _muted ? 0 : Mix.Master * _master);
         BusLevel(_worldBus, _sfxVolume * Mix.Sfx);
         BusLevel(_voiceBus, _voiceVolume);
+        BusLevel(_uiBus, _sfxVolume * Mix.Sfx);
     }
 
     /// <summary>Muffles the world and the radio behind an open menu; after a while the menu has its own loop.</summary>
     public void SetMuffled(bool muffled)
     {
+        if (muffled && !_menuOpen) PlaySfx("ui_popup_open_0");
         _menuOpen = muffled;
         AudioServer.SetBusEffectEnabled(_worldBus, 0, muffled);
         AudioServer.SetBusEffectEnabled(_musicBus, 0, muffled);
@@ -205,6 +208,7 @@ public sealed partial class AudioDirector : Node
         {
             var player = _flat[_nextFlat++ % FlatVoices];
             player.Stream = stream;
+            player.Bus = info.Category == "ui" ? UiBus : WorldBus;
             player.VolumeDb = Db(level);
             player.PitchScale = rate;
             player.Play();
@@ -235,6 +239,7 @@ public sealed partial class AudioDirector : Node
 
     public override void _ExitTree()
     {
+        GetTree().NodeAdded -= Listen;
         // let go of every stream before the engine counts what is left
         foreach (var child in GetChildren())
         {
