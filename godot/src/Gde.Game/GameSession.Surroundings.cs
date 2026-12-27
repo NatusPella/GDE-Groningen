@@ -12,24 +12,16 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
 {
     private const double OutsideTheCity = 7000;
 
-    private Task<(TerrainTile? Tile, int I, int J)>? _terrainRead;
-    private readonly HashSet<(int, int)> _noTerrain = [];
-
-    /// <summary>Reads the terrain around the players before a query needs it, one tile at a time on a worker.</summary>
+    /// <summary>How many tiles are read at once: enough to be in before a car gets there, few enough to leave cores for the game.</summary>
+    private const int TerrainReads = 3;
     private const int KeptTiles = 120;
     private readonly WorldPos[] _keep = new WorldPos[64];
 
+    /// <summary>Reads the terrain around the players before a query needs it, on workers.</summary>
     private void StreamTerrain()
     {
         var terrain = World.Terrain!;
-        if (_terrainRead is { IsCompleted: true })
-        {
-            var (tile, i, j) = _terrainRead.GetAwaiter().GetResult();
-            if (tile is not null) terrain.Add(tile);
-            else _noTerrain.Add((i, j));
-            _terrainRead = null;
-        }
-        if (_terrainRead is not null) return;
+        terrain.TakeRequested();
         var players = Simulation.Players;
         // the whole province does not fit: what nobody is near any more goes, and is read again when needed
         if (terrain.LoadedTiles > KeptTiles && Simulation.TickCount % 300 == 0)
@@ -39,23 +31,20 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
                 if (players[p].Connected) _keep[near++] = players[p].Position;
             if (near > 0) terrain.Trim(_keep.AsSpan(0, near));
         }
+        // first the tile everybody stands on, then those around it
+        for (var ring = 0; ring <= 1; ring++)
         for (var p = 0; p < players.Count; p++)
         {
             if (!players[p].Connected) continue;
             var (i, j) = TerrainWorld.TileOf(players[p].Position.X, players[p].Position.Y);
-            for (var a = i - 1; a <= i + 1; a++)
-            for (var b = j - 1; b <= j + 1; b++)
+            for (var a = i - ring; a <= i + ring; a++)
+            for (var b = j - ring; b <= j + ring; b++)
             {
-                if (_noTerrain.Contains((a, b)) || terrain.IsLoaded(a, b)) continue;
-                _terrainRead = ReadTerrain(terrain, a, b);
-                return;
+                if (terrain.Requested >= TerrainReads) return;
+                terrain.Request(a, b);
             }
         }
     }
-
-    // its own method: a lambda in the loop above would allocate its closure every tick
-    private static Task<(TerrainTile? Tile, int I, int J)> ReadTerrain(TerrainWorld terrain, int i, int j) =>
-        Task.Run(() => (terrain.Read(i, j), i, j));
 
     ProgressVehicle? IProgressSurroundings.Vehicle(PlayerId player) => Vehicles.VehicleOf(player) is { } v
         ? new ProgressVehicle(Economy.Catalog.Vehicles.GetValueOrDefault(v.Spec.Id)?.Kind ?? v.Spec.Id, Math.Abs(v.Speed), v.Driver == player,

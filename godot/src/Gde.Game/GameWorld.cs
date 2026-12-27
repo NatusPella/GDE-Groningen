@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Gde.Core;
 using Gde.Terrain;
 using Gde.Vehicles;
@@ -13,35 +14,48 @@ namespace Gde.Game;
 public sealed class GameWorld : IVehicleWorld
 {
     private const double CellSize = 32;
-    private Dictionary<(int, int), List<Obstacle>> _walls = [];
+    private Dictionary<(int, int), Obstacle[]> _walls = [];
     private Func<ReadOnlySpan<WorldPos>>? _cars;
 
     /// <summary>The walls of the loaded tiles; built away from the game thread and handed to <see cref="Use"/>.</summary>
     public sealed class Walls
     {
-        internal readonly Dictionary<(int, int), List<Obstacle>> Grid = [];
+        internal readonly Dictionary<(int, int), Obstacle[]> Grid;
 
         public Walls(IReadOnlyList<TileContent> tiles)
         {
+            var rings = new List<Point[]>();
             var seen = new HashSet<(long, long)>();
             foreach (var tile in tiles)
                 foreach (var ring in tile.Buildings)
-                {
                     // a building on a tile border is written into both tiles
-                    if (ring.Length < 3 || !seen.Add(((long)(ring[0].X * 100), (long)(ring[0].Y * 100)))) continue;
-                    for (var i = 0; i < ring.Length; i++) Add(ring[i], ring[(i + 1) % ring.Length]);
-                }
-        }
+                    if (ring.Length >= 3 && seen.Add(((long)(ring[0].X * 100), (long)(ring[0].Y * 100)))) rings.Add(ring);
 
-        private void Add(Point a, Point b)
-        {
-            var wall = new Obstacle(a.X, a.Y, b.X, b.Y);
-            for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
-            for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
-            {
-                if (!Grid.TryGetValue((x, y), out var list)) Grid[(x, y)] = list = [];
-                list.Add(wall);
-            }
+            // counted first, so that every cell gets an array of the right size at once
+            var counts = new Dictionary<(int, int), int>();
+            foreach (var ring in rings)
+                for (var i = 0; i < ring.Length; i++)
+                {
+                    Point a = ring[i], b = ring[(i + 1) % ring.Length];
+                    for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
+                    for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
+                        CollectionsMarshal.GetValueRefOrAddDefault(counts, (x, y), out _)++;
+                }
+
+            Grid = new(counts.Count);
+            foreach (var (cell, count) in counts) Grid.Add(cell, new Obstacle[count]);
+            foreach (var ring in rings)
+                for (var i = 0; i < ring.Length; i++)
+                {
+                    Point a = ring[i], b = ring[(i + 1) % ring.Length];
+                    var wall = new Obstacle(a.X, a.Y, b.X, b.Y);
+                    for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
+                    for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
+                    {
+                        var walls = Grid[(x, y)];
+                        walls[walls.Length - counts[(x, y)]--] = wall;
+                    }
+                }
         }
     }
 
