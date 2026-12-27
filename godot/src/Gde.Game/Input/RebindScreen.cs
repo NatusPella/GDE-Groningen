@@ -11,6 +11,12 @@ public partial class RebindScreen : PanelContainer
     private readonly Texts _texts;
     private readonly List<(string Action, InputDevice Device, Button Button)> _cells = [];
     private Label _status = null!;
+    private VBoxContainer _column = null!;
+
+    /// <summary>Inside the menu, under its own title, instead of over the screen.</summary>
+    public bool Embedded { get; init; }
+    /// <summary>The kind of actions shown: the context of the action table.</summary>
+    public string Group { get; set; } = "foot";
 
     public event Action? Closed;
 
@@ -26,74 +32,128 @@ public partial class RebindScreen : PanelContainer
 
     private string T(string key) => _texts[new TextKey(key)];
 
+    // the sign of each kind of actions
+    private static readonly Dictionary<string, string> Signs = new()
+    {
+        ["global"] = "globe-hemisphere-east", ["dialogue"] = "chat-text", ["choice"] = "list-checks", ["foot"] = "person-simple-walk",
+        ["vehicle"] = "car", ["craft"] = "airplane", ["activity"] = "flag", ["minigame"] = "game-controller", ["carillon"] = "music-notes",
+        ["pancake"] = "cooking-pot", ["map"] = "map-trifold", ["menu"] = "list",
+    };
+
     public override void _Ready()
     {
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 60);
-        var column = new VBoxContainer();
-        AddChild(column);
-        column.AddChild(UiTheme.Label(T("input.screen.title"), UiTheme.HeadingSize, true));
-        _status = new Label();
-        column.AddChild(_status);
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, FollowFocus = true };
-        column.AddChild(scroll);
-        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        scroll.AddChild(list);
+        if (Embedded) AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        else SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 60);
+        _column = UiTheme.Column(15);
+        AddChild(_column);
+        // a screen that goes away stops waiting for a key
+        TreeExiting += () => { if (_input.Capturing) _input._Input(new InputEventKey { Pressed = true, PhysicalKeycode = Godot.Key.Escape }); };
+        Fill("first");
+    }
 
-        var grid = new GridContainer { Columns = 3 };
-        list.AddChild(grid);
-        foreach (var group in _input.Profile.Bindings.Catalog.Actions.Where(a => !a.Fixed).GroupBy(a => a.Context))
+    // one kind of actions at a time
+    private void Fill(string focus)
+    {
+        foreach (var child in _column.GetChildren())
         {
-            grid.AddChild(new Label { Text = T($"input.context.{group.Key}") });
-            grid.AddChild(new Label { Text = T("input.screen.keys") });
-            grid.AddChild(new Label { Text = T("input.screen.pad") });
-            foreach (var action in group)
+            _column.RemoveChild(child);
+            child.QueueFree();
+        }
+        _cells.Clear();
+        if (!Embedded) _column.AddChild(UiTheme.Label(T("input.screen.title"), UiTheme.HeadingSize, true));
+        var groups = _input.Profile.Bindings.Catalog.Actions.Where(a => !a.Fixed).GroupBy(a => a.Context).ToList();
+        if (groups.All(g => g.Key != Group)) Group = groups[0].Key;
+
+        var chips = new HFlowContainer();
+        chips.AddThemeConstantOverride("h_separation", 12);
+        chips.AddThemeConstantOverride("v_separation", 12);
+        Button? chosen = null;
+        foreach (var group in groups)
+        {
+            var key = group.Key;
+            var on = key == Group;
+            var name = T($"input.context.{key}");
+            var chip = UiKit.Chip(Signs.GetValueOrDefault(key, "keyboard"), on ? name : "", on, () => { Group = key; Fill("chip"); });
+            chip.TooltipText = name;
+            if (!on) chip.AddChild(new Label { Text = name, Visible = false });
+            else chosen = chip;
+            chips.AddChild(chip);
+        }
+        _column.AddChild(chips);
+
+        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _column.AddChild(scroll);
+        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 15);
+        grid.AddThemeConstantOverride("v_separation", 9);
+        scroll.AddChild(grid);
+        grid.AddChild(new Control());
+        grid.AddChild(UiTheme.Label(T("input.screen.keys"), UiTheme.HelpSize, false, UiTheme.SoftInk));
+        grid.AddChild(UiTheme.Label(T("input.screen.pad"), UiTheme.HelpSize, false, UiTheme.SoftInk));
+        foreach (var action in groups.First(g => g.Key == Group))
+        {
+            var label = UiTheme.Label(T(action.LabelKey), UiTheme.TextSize, true);
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            grid.AddChild(label);
+            foreach (var device in (InputDevice[])[InputDevice.Keyboard, InputDevice.Pad])
             {
-                grid.AddChild(new Label { Text = T(action.LabelKey) });
-                foreach (var device in (InputDevice[])[InputDevice.Keyboard, InputDevice.Pad])
-                {
-                    var button = new Button { CustomMinimumSize = new Vector2(220, 32) };
-                    var (id, d) = (action.Id, device);
-                    button.Pressed += () => Ask(id, d, button);
-                    grid.AddChild(button);
-                    _cells.Add((id, d, button));
-                }
+                var button = new Button { CustomMinimumSize = new Vector2(330, 54) };
+                UiTheme.SetSize(button, UiTheme.CapSize);
+                // what stands on it is a key, no words to read
+                button.AddToGroup(UiTheme.KeyGroup);
+                var (id, d) = (action.Id, device);
+                button.Pressed += () => Ask(id, d, button);
+                grid.AddChild(button);
+                _cells.Add((id, d, button));
             }
         }
 
-        var foot = UiTheme.Row();
-        column.AddChild(foot);
-        var reset = new Button { Text = T("input.screen.reset") };
-        reset.Pressed += () =>
+        _status = UiTheme.Label("", UiTheme.HelpSize, false, UiTheme.SoftInk);
+        _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _column.AddChild(_status);
+        var foot = new HFlowContainer();
+        foot.AddThemeConstantOverride("h_separation", 15);
+        _column.AddChild(foot);
+        foot.AddChild(UiTheme.Button(T("input.screen.reset"), () =>
         {
             _input.Profile.Bindings.Reset();
             _input.Apply();
             Refresh();
-        };
-        foot.AddChild(reset);
+        }));
         foreach (var (id, _) in OneHandPresets.All)
         {
-            var preset = new Button { Text = T($"bediening.preset.{id}"), TooltipText = T($"bediening.preset.{id}.help") };
-            preset.Pressed += () =>
+            var preset = UiTheme.Button(T($"bediening.preset.{id}"), () =>
             {
                 OneHandPresets.Apply(_input.Profile.Bindings, id);
                 _input.Apply();
                 _status.Text = T($"bediening.preset.{id}.help");
                 Refresh();
-            };
+            });
+            preset.TooltipText = T($"bediening.preset.{id}.help");
             foot.AddChild(preset);
         }
-        var close = new Button { Text = T("input.screen.close") };
-        close.Pressed += () => Closed?.Invoke();
+        var close = UiTheme.Button(T(Embedded ? "ui.k.back" : "input.screen.close"), () => Closed?.Invoke());
         foot.AddChild(close);
         Refresh();
-        close.CallDeferred(Godot.Control.MethodName.GrabFocus);
+        Control next = focus == "chip" && chosen is not null ? chosen : _cells.Count > 0 ? _cells[0].Button : close;
+        Callable.From(() => { if (IsInstanceValid(next) && next.IsInsideTree()) next.GrabFocus(); }).CallDeferred();
     }
 
-    public override void _UnhandledInput(InputEvent happened)
+    // before the HUD sees it: the key being asked for is not a tab or a way out
+    public override void _Input(InputEvent happened)
     {
-        if (!IsVisibleInTree() || !happened.IsActionPressed("ui_cancel")) return;
-        GetViewport().SetInputAsHandled();
-        Closed?.Invoke();
+        if (!IsVisibleInTree()) return;
+        if (_input.Capturing)
+        {
+            if (happened is InputEventMouseMotion) return;
+            _input._Input(happened);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (happened.IsActionPressed("ui_cancel"))
+        {
+            GetViewport().SetInputAsHandled();
+            Closed?.Invoke();
+        }
     }
 
     private void Ask(string action, InputDevice device, Button button)
