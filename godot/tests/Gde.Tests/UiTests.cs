@@ -412,6 +412,10 @@ public static class UiFirstStepTests
     {
         var seen = "";
         var lessons = new Lessons(() => seen, s => seen = s);
+        // a passenger is not told how to drive or walk
+        var told = "";
+        new Lessons(() => told, s => told = s).Update(Lessons.Pause, new LessonMoment(false, false, false, false, false, false, Riding: true), false);
+        Check.Equal("", told);
         var onFoot = new LessonMoment(false, true, false, false, false, false);
         lessons.Update(100, onFoot, true);
         Check.That(lessons.Current is null, "a card while blocked");

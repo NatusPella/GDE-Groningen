@@ -10,6 +10,8 @@ public sealed record ClientOptions(HandshakeInfo Info)
     public string Password { get; init; } = "";
     /// <summary>Token of an earlier welcome, to get the same seat back.</summary>
     public string Token { get; init; } = "";
+    /// <summary>The token kept for a session id (see <see cref="SeatStore"/>), asked once the host has named it.</summary>
+    public Func<string, string>? TokenFor { get; init; }
 }
 
 public enum ClientStatus { Connecting, Joined, Lagging, Lost, AwaitingHost, Rejected, Ended }
@@ -222,6 +224,7 @@ public sealed class ClientSession
         _out.String(Token);
         _out.String(Password);
         _out.U32(_channel.LocalId);
+        _out.String(SessionId);
         _transport.Send(_out.Span);
     }
 
@@ -238,6 +241,16 @@ public sealed class ClientSession
         if (type == PacketType.Welcome)
         {
             Welcome(ref r);
+            return;
+        }
+        // the host names its session before it hands out a new seat: say hello again with the token kept for it
+        if (type == PacketType.Session)
+        {
+            var named = r.String(64);
+            if (r.Failed || Status != ClientStatus.Connecting || named.Length == 0 || named == SessionId) return;
+            SessionId = named;
+            if (_options.TokenFor?.Invoke(named) is { Length: > 0 } kept) Token = kept;
+            _helloAt = double.NegativeInfinity;
             return;
         }
         if (type == PacketType.Bye)

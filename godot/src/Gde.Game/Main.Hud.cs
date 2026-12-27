@@ -53,7 +53,8 @@ public partial class Main
         _hud.Target(goalAt, Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
-        _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
+        var riding = _driving && MyVehicle is { } seat && seat.Driver != Me;
+        _hud.Show(startable ? "ui.start_mission" : null, flying ? null : riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot",
             _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (_driving && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);

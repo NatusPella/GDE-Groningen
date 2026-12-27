@@ -169,11 +169,13 @@ public partial class Hud
         var blocked = !_view.Visible;
         var position = _systems?.Simulation.Find(_systems.Player)?.Position;
         var vehicle = _systems?.Vehicles?.VehicleOf(_systems.Player);
+        // a passenger gets no explanation of driving
+        var riding = vehicle is not null && vehicle.Driver != _systems!.Player;
         var metres = position is { } now && _walked is { } before ? now.DistanceTo(before) : 0;
         _walked = position;
         // a jump is not walking
         if (metres > 30) metres = 0;
-        _practice.Update(new PracticeMoment(metres, delta, vehicle is not null, GameInput.Shared.Held("foot_run"),
+        _practice.Update(new PracticeMoment(metres, delta, vehicle is not null && !riding, GameInput.Shared.Held("foot_run"),
             _systems?.MapOpen?.Invoke() ?? false, _menuModel.IsOpen), blocked);
 
         var wanted = _systems?.HintChoice?.Invoke() switch { Gde.Challenge.Choice.On => true, Gde.Challenge.Choice.Off => false, _ => _settings.Current.Lessons };
@@ -185,8 +187,8 @@ public partial class Hud
         else
         {
             if (!_practice.Active)
-                _lessons.Update(delta, new LessonMoment(input.Kmh is not null, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession), blocked);
-            _hints.Update(delta, Hints.IdOf(vehicle?.Spec.Family), blocked || _practice.Active || _lessons.Current is not null);
+                _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession, riding), blocked);
+            _hints.Update(delta, Hints.IdOf(riding ? null : vehicle?.Spec.Family), blocked || _practice.Active || _lessons.Current is not null);
         }
         if (_practice.Current is { } step) _view.ShowLesson(new TextKey($"ui.practice.{step}"), new TextKey($"ui.practice.{step}.title"));
         else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey(id == "doel" ? "hud.lesson.doel" : $"ui.lesson.{id}"));

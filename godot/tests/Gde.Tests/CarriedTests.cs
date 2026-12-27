@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Gde.Story;
 using Gde.Core;
 using Gde.Economy;
@@ -73,5 +74,46 @@ internal static class CarriedSessionTests
         game.Simulation.Enqueue(new BringOwnCommand(guest, pack));
         table.Run(0.2);
         Check.That(game.Economy.Wallet.Balance(guest) == earned, "a second pack overwrote what was earned here");
+    }
+}
+
+internal static class CarriedProgressTests
+{
+    private static GameSession Open() =>
+        new(Check.World(), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src")), Path.GetTempPath());
+
+    // who knows the player, what was found on the streets and the medals of the flight school go both ways
+    [Test]
+    public static void Carried_PeopleFindsAndMedalsTravelBothWays()
+    {
+        var self = new PlayerId(1);
+        var guest = new PlayerId(2);
+        var own = Open();
+        own.Simulation.Join(self, "Eigen");
+        own.Acquaintances.Note(self, "bakker", 1);
+        var save = own.Simulation.Save();
+        save["systems"]!["regionlife"] = new JsonObject { ["found"] = new JsonObject { ["1"] = new JsonArray("a") } };
+        save["systems"]!["craft.school"] = new JsonObject { ["medals"] = new JsonArray(new JsonObject { ["player"] = 1, ["lesson"] = "les", ["medal"] = 2 }), ["aircraft"] = new JsonArray() };
+        var host = Open();
+        host.Simulation.Join(self, "Een");
+        host.Simulation.Join(guest, "Twee");
+        host.Acquaintances.Note(self, "slager", 1);
+        Carried.Unpack(Carried.Pack(save, self), guest, host.PersonalSystems);
+        Check.Equal(1, host.Acquaintances.Met(guest, "bakker"));
+        Check.Equal(1, host.Acquaintances.Met(self, "slager"));
+        Check.Equal("a", string.Join(",", host.RegionLife.Found(guest)));
+        Check.Equal(2, host.Craft.School.Medal(guest, "les"));
+
+        var joined = host.Simulation.Save();
+        host.Acquaintances.Note(guest, "bakker", 2);
+        var left = host.Simulation.Save();
+        left["systems"]!["regionlife"]!["found"]!["2"]!.AsArray().Add((JsonNode)"b");
+        left["systems"]!["craft.school"]!["medals"]!.AsArray().Add((JsonNode)new JsonObject { ["player"] = 2, ["lesson"] = "verder", ["medal"] = 3 });
+        var home = Open();
+        home.Simulation.Load(GuestEarnings.Merge(save, joined, left, guest, self, 0));
+        Check.Equal(2, home.Acquaintances.Met(self, "bakker"));
+        Check.Equal("a,b", string.Join(",", home.RegionLife.Found(self).Order()));
+        Check.Equal(2, home.Craft.School.Medal(self, "les"));
+        Check.Equal(3, home.Craft.School.Medal(self, "verder"));
     }
 }

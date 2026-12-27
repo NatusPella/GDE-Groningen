@@ -12,7 +12,7 @@ public sealed record RegionFound(PlayerId Player, string Find, bool Secret, Text
 /// Life per region (regioleven.js): now and then an encounter for a player who is under way, and the things and secrets
 /// lying about. All of it is per player: each finds their own and is told their own.
 /// </summary>
-public sealed class RegionLifeSystem(LifeContent content, Func<double, double, string?> regionAt, IWallet wallet, Func<PlayerId, bool>? busy = null) : ISystem
+public sealed class RegionLifeSystem(LifeContent content, Func<double, double, string?> regionAt, IWallet wallet, Func<PlayerId, bool>? busy = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     public const double GapMin = 150, GapMax = 300, FirstGap = 60;
     private const int Recent = 4, ScanTicks = 15, MaxReward = 10;
@@ -91,6 +91,13 @@ public sealed class RegionLifeSystem(LifeContent content, Func<double, double, s
             if (mine.Found.Count > 0)
                 players[id.ToString()] = new JsonArray([.. mine.Found.Order(StringComparer.Ordinal).Select(f => (JsonNode)f)]);
         return new JsonObject { ["found"] = players };
+    }
+
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        if (share["found"] is not JsonArray found) return;
+        if (!_players.TryGetValue(player.Value, out var mine)) _players[player.Value] = mine = new Mine();
+        foreach (var f in found) mine.Found.Add(f!.GetValue<string>());
     }
 
     public void Load(JsonNode data)

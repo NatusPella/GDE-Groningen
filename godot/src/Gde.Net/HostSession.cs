@@ -48,6 +48,8 @@ public sealed class HostSession
         public int BadHellos;
         public bool Closed;
         public string TokenHash = "";
+        /// <summary>The token of the seat, to say again when the welcome got lost. Memory only, as long as the connection.</summary>
+        public string Token = "";
         /// <summary>The sections this guest has, as sent.</summary>
         public readonly Dictionary<string, string> Shared = [];
     }
@@ -244,6 +246,7 @@ public sealed class HostSession
         var token = r.String(64);
         var password = r.String(128);
         var channel = r.U32();
+        var session = r.String(64);
         if (r.Failed || channel == 0 || State != HostState.Running) return;
 
         var reason = _options.Info.Check(info);
@@ -273,12 +276,24 @@ public sealed class HostSession
             if (peer.Status == LinkStatus.Lost) Revive(peer);
             peer.Status = LinkStatus.Ok;
             (peer.InputSeq, peer.AckedSnapshot) = (0, 0);
-            Welcome(peer, token, resumed: true);
+            // a hello repeated before the welcome arrived carries no token yet: say the one of the seat again
+            Welcome(peer, token.Length > 0 ? token : peer.Token, resumed: true);
             return;
         }
 
         var known = hash.Length > 0 && _seats.TryGetValue(hash, out var seat);
+        // tokens are kept per session: who has none for this one yet may hold it under the id
+        if (!known && session != SessionId)
+        {
+            Protocol.Begin(_out, PacketType.Session);
+            _out.String(SessionId);
+            peer.Transport.Send(_out.Span);
+            return;
+        }
         var previous = known ? _peers.Find(p => p != peer && p.Joined && p.TokenHash == hash) : null;
+        // a second copy of the game on one machine reads the same file: a seat that is being played stays where it is
+        if (known && (_seats[hash] == LocalPlayer || previous is { Status: LinkStatus.Ok } && _now - previous.LastReceived < Protocol.LagAfter))
+            (known, previous) = (false, null);
         var id = known ? _seats[hash] : default;
         if (previous is null && Seated() >= _options.MaxPlayers)
         {
@@ -305,12 +320,13 @@ public sealed class HostSession
             previous.InputSeq = 0;
             if (previous.Status == LinkStatus.Lost) Revive(previous);
             previous.Status = LinkStatus.Ok;
+            previous.Token = token;
             Welcome(previous, token, resumed: true);
             return;
         }
 
         (peer.Joined, peer.Player, peer.TokenHash, peer.JoinedAt, peer.LastReceived) = (true, id, hash, _now, _now);
-        peer.Channel.RemoteId = channel;
+        (peer.Channel.RemoteId, peer.Token) = (channel, token);
         var existing = _sim.Find(id)?.Name;
         _sim.Join(id, existing ?? CleanName(name));
         if (!known) _sim.Publish(new SeatTaken(id));

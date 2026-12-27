@@ -2,6 +2,7 @@ using Gde.Activities;
 using Gde.Core;
 using Gde.Game.Characters;
 using Gde.Game.Multiplayer;
+using Gde.Net;
 using Gde.Net.Online;
 using Gde.Story;
 using Gde.Traffic;
@@ -40,6 +41,7 @@ public partial class Main
     private void SetupLan(string world) => _lan = new LanGame(_session, world, Me)
     {
         Consent = new OnlineConsent(ProjectSettings.GlobalizePath("user://online-akkoord")),
+        Seats = new SeatStore(ProjectSettings.GlobalizePath("user://gde-seats.json")),
     };
 
     private void SetupMultiplayer(Dictionary<string, string> args)
@@ -189,7 +191,8 @@ public partial class Main
     {
         if (_hud is null || !_lan!.Guest!.TryGetStatus(out var status)) return;
         _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(status.Hour));
-        _hud.Show(Startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        var riding = _driving && _lan.Guest.TryGetMyVehicle(out var seat) && seat.Seat != 0;
+        _hud.Show(Startable ? "ui.start_mission" : null, riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         var job = _sideJobs?.Controller;
         var goalAt = job?.GoalAt ?? status.Target;

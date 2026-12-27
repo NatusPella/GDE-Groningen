@@ -4,7 +4,7 @@ using Gde.Core;
 
 namespace Gde.Net;
 
-public enum PacketType : byte { Hello = 1, Welcome, Data, Ack, Input, Snapshot, Ping, Pong, Bye }
+public enum PacketType : byte { Hello = 1, Welcome, Data, Ack, Input, Snapshot, Ping, Pong, Bye, Session }
 
 /// <summary>First byte of every reliable message.</summary>
 internal enum MessageKind : byte { Command = 1, Event, Handover, HandoverReady, HandoverGo, HandoverAbort, HostChanging, State, Code }
@@ -27,7 +27,7 @@ public sealed record HandshakeInfo(string Version, string Tiles = "-", string St
 
 public static class Protocol
 {
-    public const int Version = 8;
+    public const int Version = 10;
     private const byte Magic = 0x47;
 
     public const int SnapshotHz = 20;
