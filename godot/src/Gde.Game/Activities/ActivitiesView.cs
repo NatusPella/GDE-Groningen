@@ -46,6 +46,7 @@ public sealed partial class ActivitiesView : Node3D
     private double _resultLeft, _toastLeft;
     private string _toast = "", _result = "";
     private readonly CueState _cues = new();
+    private readonly RestartHold _restart = new();
 
     private ActivitiesView(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me, GameInput input, Action<ICommand>? send)
     {
@@ -151,6 +152,7 @@ public sealed partial class ActivitiesView : Node3D
         if (_frame.Kind != SceneKind.None && _frame.Kind != SceneKind.Race) SendSceneControls();
         else if (run is not null) SendControls(delta, run);
         else ResetControls();
+        if (_restart.Step(delta, run is CheckpointRun { Done: false } && Down("minigame_alt"))) _send(new RestartActivity(_me));
         _near = run is null && _frame.Kind == SceneKind.None && !_system.IsBusy(_me) ? Nearest() : null;
         _scene.Show(_frame, originX, originY, delta, T);
         _props.Show(run, _system.Data, originX, originY);

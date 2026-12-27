@@ -77,6 +77,21 @@ public partial class CharacterRenderer : Node3D
 
     private readonly Dictionary<int, Cue> _cues = [];
 
+    /// <summary>Streek "Grote koppen": how large every head is drawn.</summary>
+    public float HeadScale
+    {
+        set
+        {
+            if (value == _headScale) return;
+            _headScale = value;
+            foreach (var material in _materials) ((ShaderMaterial)material).SetShaderParameter("head_scale", value);
+        }
+    }
+    private float _headScale = 1;
+
+    /// <summary>Streek "Kleine mensjes": the size of walkers, not of players.</summary>
+    public float WalkerScale { get; set; } = 1;
+
     /// <summary>The hour of the game clock, for what walkers have in their hands.</summary>
     public double Hour { get; set; } = 12;
 
@@ -712,7 +727,8 @@ public partial class CharacterRenderer : Node3D
         }
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2 - heading));
         var look = person.Look;
-        float wide = look.Scale * look.Width, high = look.Scale;
+        var shrink = person.Player ? 1 : WalkerScale;
+        float wide = look.Scale * look.Width * shrink, high = look.Scale * shrink;
         // the swimming clips are measured at the origin: under way the body rides higher than treading water
         if (person.Anim.State == AnimState.Swim) at.Y += p.Speed > 0.4f ? 0.22f : 0;
 

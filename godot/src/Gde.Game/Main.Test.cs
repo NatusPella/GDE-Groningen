@@ -194,6 +194,7 @@ public partial class Main
                 var ahead = new Gde.Core.WorldPos(FocusX + Math.Sin(_cameraYaw) * 6, FocusY + Math.Cos(_cameraYaw) * 6, FocusZ);
                 HandleMoves(new Gde.Combat.CyclistDown(1, ahead, 0, Math.PI / 2 - _cameraYaw, 5, 9, false, Me, 3));
                 break;
+            case "cheat": Send(new CheatCommand(Me, name)); break;
             case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;
             case "mugging": _session.Muggings.Force(Me); break;
             case "host": _lan!.Host("Tester"); break;

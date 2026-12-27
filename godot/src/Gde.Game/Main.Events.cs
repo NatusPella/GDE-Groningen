@@ -95,6 +95,9 @@ public partial class Main
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);
                 break;
+            case Gde.Activities.ActivityRestarted again when again.Player == Me && MyVehicle is null:
+                Relocate(again.At);
+                break;
             case JourneyEnded ended when ended.Player == Me:
                 Relocate(ended.To);
                 break;

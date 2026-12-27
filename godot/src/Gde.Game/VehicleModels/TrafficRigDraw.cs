@@ -13,6 +13,9 @@ public sealed class TrafficRigDraw
     private const long Behind = 1L << 45;
     private Dictionary<long, (double X, double Y)> _axles = [], _next = [];
 
+    /// <summary>The traffic streek this screen draws (presentation only), null without one.</summary>
+    public static TrafficLook? Look { get; set; }
+
     /// <summary>Once before all cars of a frame or tick.</summary>
     public void Begin()
     {
@@ -23,8 +26,14 @@ public sealed class TrafficRigDraw
     public void Set(VehicleFleet fleet, long id, bool bicycle, int variant, WorldPos position, double heading, double speed)
     {
         var (model, paint) = Models.Traffic(bicycle, variant);
-        fleet.Set(id, model, position, heading, paint, speed, rider: bicycle, wear: bicycle ? 0 : VehicleWear.Code(variant, fleet.Spec(model)));
-        if (bicycle) return;
+        var look = bicycle ? null : Look;
+        var swap = look?.Model(variant);
+        var size = look?.Size ?? 1;
+        var rider = bicycle || swap is not null && look!.Rider;
+        model = swap ?? model;
+        if (look?.Paint(variant) is { } colour) paint = Color.FromString(colour, paint);
+        fleet.Set(id, model, position, heading, paint, speed, rider: rider, wear: bicycle || look is not null ? 0 : VehicleWear.Code(variant, fleet.Spec(model)), size: size);
+        if (bicycle || swap is not null) return;
         var rig = TrafficRigs.Of(variant);
         if (rig.Trailer is null) return;
         double hx = position.X - Math.Cos(heading) * rig.Hitch, hy = position.Y - Math.Sin(heading) * rig.Hitch;
@@ -42,6 +51,6 @@ public sealed class TrafficRigDraw
         double c = Math.Cos(trailing), s = Math.Sin(trailing);
         _next[id] = (hx - c * rig.Wheelbase, hy - s * rig.Wheelbase);
         fleet.Set(Behind + id, rig.Trailer, new WorldPos(hx - c * rig.Ahead, hy - s * rig.Ahead, position.Height), trailing, paint, speed,
-            lights: VehicleLights.Coupled);
+            lights: VehicleLights.Coupled, size: size);
     }
 }

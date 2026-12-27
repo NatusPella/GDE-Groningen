@@ -11,7 +11,9 @@ namespace Gde.Game.City;
 public partial class BirdView : Node3D
 {
     private const int PerFlock = 24, Gulls = 14;
-    private const double Reach = 180, Startle = 6, Aloft = 9;
+    private const double Reach = 180, Startle = 6, Aloft = 9, Roam = 45;
+    // streek "Duivenstorm": so many extra flocks that keep to the player
+    private const int Storm = 8;
 
     private struct Bird
     {
@@ -20,7 +22,7 @@ public partial class BirdView : Node3D
 
     private sealed class Flock(double x, double y)
     {
-        public readonly double X = x, Y = y;
+        public double X = x, Y = y;
         public readonly Bird[] Birds = new Bird[PerFlock];
         public double Aloft;
         public float Ground;
@@ -29,6 +31,13 @@ public partial class BirdView : Node3D
 
     private readonly GameSession _session = null!;
     private readonly List<Flock> _flocks = [];
+    private int _squares;
+
+    /// <summary>Streek "Reuzenduif": how large a pigeon is.</summary>
+    public float PigeonScale { get; set; } = 1;
+
+    /// <summary>Streek "Duivenstorm".</summary>
+    public bool Stormy { get; set; }
     private readonly Bird[] _gulls = new Bird[Gulls];
     private MultiMesh _pigeons = null!, _gullMesh = null!;
     private double _time, _look, _seaX, _seaY;
@@ -45,7 +54,9 @@ public partial class BirdView : Node3D
             foreach (var egg in eggs.Items)
                 if (egg is { Anchor: "l:Grote Markt" or "l:Vismarkt" or "l:Hoofdstation Groningen" or "l:Martinikerk", X: { } x, Y: { } y })
                     _flocks.Add(new Flock(x, y));
-        _pigeons = Swarm(Math.Max(1, _flocks.Count) * PerFlock, Body(0.33f, new(0.55f, 0.57f, 0.63f), new(0.36f, 0.38f, 0.45f)));
+        _squares = _flocks.Count;
+        for (var i = 0; i < Storm; i++) _flocks.Add(new Flock(0, 0));
+        _pigeons = Swarm(_flocks.Count * PerFlock, Body(0.33f, new(0.55f, 0.57f, 0.63f), new(0.36f, 0.38f, 0.45f)));
         _gullMesh = Swarm(Gulls, Body(0.7f, new(0.95f, 0.95f, 0.93f), new(0.62f, 0.65f, 0.7f)));
         var random = new Random(7);
         for (var i = 0; i < Gulls; i++) _gulls[i] = new Bird { X = 6 + random.NextSingle() * 22, Y = random.NextSingle() * MathF.Tau, Z = 6 + random.NextSingle() * 12, Phase = random.NextSingle() * 6 };
@@ -116,6 +127,20 @@ public partial class BirdView : Node3D
         for (var f = 0; f < _flocks.Count; f++)
         {
             var flock = _flocks[f];
+            if (f >= _squares)
+            {
+                if (!Stormy)
+                {
+                    flock.Settled = false;
+                    continue;
+                }
+                // left behind: land round the player again
+                if (!flock.Settled || Math.Abs(focus.X - flock.X) > Roam || Math.Abs(focus.Y - flock.Y) > Roam)
+                {
+                    var angle = (f - _squares) * Math.Tau / Storm;
+                    (flock.X, flock.Y, flock.Settled) = (focus.X + Math.Cos(angle) * 18, focus.Y + Math.Sin(angle) * 18, false);
+                }
+            }
             if (Math.Abs(focus.X - flock.X) > Reach || Math.Abs(focus.Y - flock.Y) > Reach)
             {
                 flock.Settled = false;
@@ -128,7 +153,7 @@ public partial class BirdView : Node3D
             {
                 ref var bird = ref flock.Birds[i];
                 var peck = up ? 0 : MathF.Max(0, MathF.Sin((float)_time * 2.2f + bird.Phase * 3)) * 0.5f;
-                var basis = new Basis(Vector3.Up, bird.Heading) * new Basis(Vector3.Right, peck);
+                var basis = new Basis(Vector3.Up, bird.Heading) * new Basis(Vector3.Right, peck).Scaled(Vector3.One * PigeonScale);
                 _pigeons.SetInstanceTransform(shown, new Transform3D(basis, new Vector3((float)(flock.X + bird.X - originX), flock.Ground + bird.Z, (float)(flock.Y + bird.Y - originY))));
                 _pigeons.SetInstanceCustomData(shown, new Color(up ? 0.6f : 0, 22, bird.Phase, 0));
                 shown++;

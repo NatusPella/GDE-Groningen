@@ -33,6 +33,11 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
 
     public string Key => "progress";
 
+    /// <summary>While true nothing is earned or counted for this player (a cheat that changes the game is on).</summary>
+    public Func<PlayerId, bool>? Blocked { get; set; }
+
+    private bool Held(PlayerId player) => Blocked?.Invoke(player) ?? false;
+
     public void Handle(ICommand command, SimContext context)
     {
         if (command is MarkAchievementsSeenCommand seen) Get(seen.Player).Fresh.Clear();

@@ -3,7 +3,9 @@ using Gde.Economy;
 using Gde.Game.Feedback;
 using Gde.Game.Menu;
 using Gde.Game.Ui;
+using Gde.Game.VehicleModels;
 using Gde.Wardrobe;
+using Godot;
 
 namespace Gde.Game;
 
@@ -18,6 +20,9 @@ public partial class Main
     private PlaylistPages _playlistPages = null!;
     private CheatPages _cheatPages = null!;
     private readonly Queue<string> _careerCards = new();
+    private DiscoLights? _disco;
+    private CanvasLayer? _mirror;
+    private bool _slowed;
 
     private void SetupKlein(Hud hud)
     {
@@ -52,10 +57,62 @@ public partial class Main
     private void KleinFrame()
     {
         _stance.GravityFactor = _session.Cheating.Active(Me, Cheats.Gravity) ? 0.35 : 1;
+        CheatLooks(GetProcessDeltaTime());
         // the card waits for films, other screens and the menu
         if (_careerCards.Count == 0 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_hud?.MenuOpen ?? true)) return;
         _careerCard.Choice = _careerCards.Dequeue();
         if (_session.Economy.Choices.Open(Me).Any(c => c.Id == _careerCard.Choice)) Open(_careerCard);
+    }
+
+    // what the streken do to the picture and the pace of this screen
+    private void CheatLooks(double delta)
+    {
+        var cheats = _session.Cheating;
+        TrafficRigDraw.Look = cheats.TrafficLookFor(Me);
+        _people.HeadScale = cheats.Shows(Me, Cheats.BigHeads) ? 2.1f : 1;
+        _people.WalkerScale = cheats.Shows(Me, Cheats.SmallPeople) ? 0.5f : 1;
+        _explore?.PigeonStreken(cheats.Shows(Me, Cheats.GiantPigeon), cheats.Shows(Me, Cheats.PigeonStorm));
+        if (cheats.Shows(Me, Cheats.Disco))
+        {
+            _disco ??= new DiscoLights(this);
+            _disco.Begin(delta, _originX, _originY);
+            _fleet.Watch(_disco, Guest ? 1 : (float)(_accumulator / Gde.Core.Simulation.TickSeconds));
+            _disco.End();
+        }
+        else _disco?.Hide();
+        var mirrored = cheats.Shows(Me, Cheats.Mirror);
+        if (mirrored && _mirror is null) AddChild(_mirror = Mirrored());
+        if (_mirror is not null) _mirror.Visible = mirrored;
+        // the game that runs the world slows down; a guest follows it
+        var pace = Guest ? 1 : cheats.Pace;
+        if (pace < 1 || _slowed) Engine.TimeScale = pace;
+        _slowed = pace < 1;
+    }
+
+    // under the HUD: only the city is mirrored
+    private static CanvasLayer Mirrored()
+    {
+        var layer = new CanvasLayer { Layer = -1 };
+        var picture = new ColorRect
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Material = new ShaderMaterial
+            {
+                Shader = new Shader
+                {
+                    Code = """
+                        shader_type canvas_item;
+                        uniform sampler2D screen : hint_screen_texture, filter_linear;
+                        void fragment() {
+                            COLOR = vec4(texture(screen, vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y)).rgb, 1.0);
+                        }
+                        """,
+                },
+            },
+        };
+        picture.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(picture);
+        return layer;
     }
 
     private void FirstTime(string id)

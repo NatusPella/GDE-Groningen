@@ -160,6 +160,7 @@ public sealed partial class GameSession
         Cheating = new CheatSystem(Story.IsDone, Progress.IsUnlocked, Map, Vehicles, Delivery,
             new CheatWorld(Clock, Weather, Traffic, Vehicles, player => Story.MissionOf(player) is not null,
                 (player, weapon) => Economy.Shop.SetAmmo(player, weapon, Economy.Shop.Ammo(player, weapon) + 1)));
+        Progress.Blocked = Cheating.Blocks;
         Simulation.Add(Cheating);
         (Vehicles.GripFactor, Vehicles.PowerFactor) = (Cheating.Grip, Cheating.Power);
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
