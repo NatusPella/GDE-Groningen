@@ -134,7 +134,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var multimesh = batch.Mesh;
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
-            var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(Vector3.One * now.Size), at);
+            var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), at).ScaledLocal(Vector3.One * now.Size);
             // a trick turns about the wheel that stays on the road
             if (now.Tilt != 0)
             {

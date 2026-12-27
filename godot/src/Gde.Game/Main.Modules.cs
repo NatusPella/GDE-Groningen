@@ -280,6 +280,8 @@ public partial class Main
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;
+            // nor what passers-by say
+            if (_cityView is not null) _cityView.Visible = !filming;
             if (filming) _curtain.Close(this, _director.Overlay, _hud);
             else _curtain.Open();
         };
