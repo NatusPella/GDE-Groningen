@@ -1,7 +1,7 @@
 // Node loader hook: lets the pure mission definitions of the JavaScript game load without its runtime.
 // Every module that is not mission data is replaced by a stub with the same export names.
 import fs from 'node:fs';
-const keep = /\/(missions_[a-z0-9]+|akte34_beats|keiroute|rdnew|gdt|heliplan|containerplan|berend_bakkie|museumplan|storyarc[a-z0-9_]*|story_pay|flat_location|career_chains_data|storytext|u40_[a-z_]+|first_days_data|sidearc[a-z_]*)\.js$/;
+const keep = /\/(missions_[a-z0-9]+|akte34_beats|keiroute|rdnew|gdt|heliplan|containerplan|berend_bakkie|museumplan|storyarc[a-z0-9_]*|story_pay|flat_location|career_chains_data|storytext|u40_[a-z_]+|first_days_data|sidearc[a-z_]*|missionbeats|characters|characterdossiers[a-z0-9_]*|banterlines|openingfilm|loopbaanbarks_data|minigamelines\d?|padellines|pg_lines|rondvaartlines|ommelandlines|placelines|ovhintlines|cardlines|streetbarks|flavourlines|funlines)\.js$/;
 export async function resolve(spec, ctx, next) {
   if (spec === 'three') return { url: 'stub:three', shortCircuit: true };
   return next(spec, ctx);
