@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Police;
 using Gde.Saving;
+using Gde.Settings;
 using Gde.Story;
 using Gde.Vehicles;
 using Godot;
@@ -28,6 +29,8 @@ public sealed class UiSystems
     public SaveStore? Saves { get; init; }
 
     public Func<double>? ClockMinutes { get; init; }
+    /// <summary>Puts the volumes into effect; called on connect and on every change.</summary>
+    public Action<GameSettings>? Audio { get; init; }
     public Action? Rebind { get; init; }
     /// <summary>A session with others runs; without it, more than one connected player counts.</summary>
     public Func<bool>? InSession { get; init; }

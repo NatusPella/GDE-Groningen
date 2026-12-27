@@ -24,6 +24,12 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>Called after a state was applied to the simulation and this player rejoined.</summary>
     public Action<JsonObject>? Applied { get; set; }
 
+    /// <summary>How many autosaves are kept before the oldest is written over.</summary>
+    public const int AutoSlots = 3;
+
+    // the autosave of the game that runs now; a manual save is never written over
+    private int? _auto;
+
     public bool Alone => simulation.Players.All(p => !p.Connected || p.Id == player);
 
     public List<SaveRow> Rows()
@@ -55,6 +61,20 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         };
     }
 
+    /// <summary>
+    /// Saves into the autosave slot of this game, recognised by its name; a renamed one is the player's own.
+    /// A new game takes a new slot, until there are <see cref="AutoSlots"/>: then the oldest one.
+    /// </summary>
+    public SaveResult Auto(string name)
+    {
+        var mine = Rows().Where(r => r.Name == SaveStore.CleanName(name) && r.CanOverwrite).ToList();
+        var slot = mine.Any(r => r.Slot == _auto) ? _auto!.Value
+            : mine.Count < AutoSlots ? store.FreeSlot() : mine[^1].Slot;
+        var result = Save(slot, name);
+        if (result.Ok) _auto = slot;
+        return result;
+    }
+
     public SaveResult Load(int slot)
     {
         if (!Alone) return new(false, GroupDecides);
@@ -63,6 +83,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
             return new(false, result.Message ?? Empty);
         if (!SaveStore.TryApply(simulation, document)) return new(false, SavingTexts.Broken);
         simulation.Join(player, playerName);
+        _auto = slot;
         Applied?.Invoke(document.State);
         return new(true, result.Message ?? Loaded);
     }

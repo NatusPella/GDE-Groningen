@@ -101,7 +101,7 @@
   "ui.settings.fullscreen": "Volledig scherm",
   "ui.settings.vsync": "Vaste beeldsnelheid (vsync)",
   "ui.settings.sound": "Geluid",
-  "ui.settings.volume": "Volume",
+  "ui.settings.volume": "Totaal volume",
   "ui.settings.interface": "Scherm",
   "ui.settings.hud": "HUD",
   "ui.settings.hud.slim": "Bij behoefte",
@@ -121,5 +121,17 @@
   "ui.control.back": "Een stap terug",
   "ui.control.answer": "Meedoen: ja of nee",
   "ui.about": "GDE Groningen – Zomer vol misdaad. Deze versie is in aanbouw.",
-  "ui.open.map": "Kaart openen"
+  "ui.open.map": "Kaart openen",
+  "ui.part.meldingen": "Meldingen",
+  "ui.log.empty": "Nog geen meldingen.",
+  "ui.save.auto": "Automatisch bewaard",
+  "ui.autosaved": "Automatisch opgeslagen",
+  "ui.settings.music": "Muziek en radio",
+  "ui.settings.sfx": "Geluidseffecten",
+  "ui.settings.voice": "Stemmen",
+  "ui.settings.muted": "Alles dempen",
+  "ui.settings.game": "Spel",
+  "ui.settings.autosave": "Automatisch opslaan",
+  "ui.settings.lessons": "Uitleg voor nieuwe spelers",
+  "ui.settings.lessons_again": "Uitleg opnieuw tonen"
 }

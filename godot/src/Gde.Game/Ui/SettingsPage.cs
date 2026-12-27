@@ -22,6 +22,16 @@ public static class SettingsPage
         Toggle(page, texts, "ui.settings.vsync", now.VSync, on => store.Set(s => s with { VSync = on }));
         Heading(page, texts, "ui.settings.sound");
         Slider(page, texts, "ui.settings.volume", 0, 1, now.Volume, v => store.Set(s => s with { Volume = v }));
+        Slider(page, texts, "ui.settings.music", 0, 1, now.Music, v => store.Set(s => s with { Music = v }));
+        Slider(page, texts, "ui.settings.sfx", 0, 1, now.Sfx, v => store.Set(s => s with { Sfx = v }));
+        Slider(page, texts, "ui.settings.voice", 0, 1, now.Voice, v => store.Set(s => s with { Voice = v }));
+        Toggle(page, texts, "ui.settings.muted", now.Muted, on => store.Set(s => s with { Muted = on }));
+        Heading(page, texts, "ui.settings.game");
+        Toggle(page, texts, "ui.settings.autosave", now.Autosave, on => store.Set(s => s with { Autosave = on }));
+        Toggle(page, texts, "ui.settings.lessons", now.Lessons, on => store.Set(s => s with { Lessons = on }));
+        var again = UiTheme.Button(texts[new("ui.settings.lessons_again")], () => { });
+        again.Pressed += () => { store.Set(s => s with { SeenLessons = "" }); again.Disabled = true; };
+        page.AddChild(again);
         Heading(page, texts, "ui.settings.interface");
         Choice(page, texts, "ui.settings.hud", ["ui.settings.hud.slim", "ui.settings.hud.all", "ui.settings.hud.minimal"],
             (int)now.Hud, i => store.Set(s => s with { Hud = (HudMode)i }));

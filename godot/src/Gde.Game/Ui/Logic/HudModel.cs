@@ -70,6 +70,7 @@ public sealed class HudModel(PlayerId player)
         if (input.Help != last.Help) _helpAge = 0;
         _seen = true;
         Input = input;
+        Notices.Clock = input.ClockMinutes;
 
         var all = Mode == HudMode.All;
         var minimal = Mode == HudMode.Minimal;

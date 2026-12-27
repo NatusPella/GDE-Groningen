@@ -21,6 +21,7 @@ public partial class Hud : CanvasLayer
     private HudModel _model = new(new PlayerId(1));
     private UiSystems? _systems;
     private SaveMenu? _saves;
+    private Autosave? _autosave;
     private Control _root = null!;
     private HudView _view = null!;
     private PauseMenu _menu = null!;
@@ -94,6 +95,8 @@ public partial class Hud : CanvasLayer
             Capture = systems.CaptureSave,
             Applied = systems.ApplySave,
         };
+        _autosave = _saves is null ? null : new Autosave(systems.Player);
+        systems.Audio?.Invoke(_settings.Current);
     }
 
     /// <summary>Call after every simulation step, so no event is missed.</summary>
@@ -107,6 +110,7 @@ public partial class Hud : CanvasLayer
         SettingsApplier.Apply(settings, GetTree().Root);
         _model.Mode = settings.Hud;
         _view.ShowMinimap(settings.Minimap);
+        _systems?.Audio?.Invoke(settings);
     }
 
     public void SetMenu(bool open)
@@ -207,6 +211,7 @@ public partial class Hud : CanvasLayer
     {
         CloseTitle();
         _model.Notices.Clear();
+        _autosave?.Reset();
         Say(message.Id);
         GameLoaded?.Invoke();
     }
@@ -223,6 +228,7 @@ public partial class Hud : CanvasLayer
     /// <summary>Notices and invitations from one event; also for events that came over the network.</summary>
     public void Observe(IEvent happened)
     {
+        _autosave?.Note(happened);
         _observed[0] = happened;
         _model.On(_observed, key => _texts[key].Length);
     }
@@ -280,6 +286,16 @@ public partial class Hud : CanvasLayer
         _model.Update(input, delta, MenuOpen);
         FollowSession();
         _view.Refresh();
+        SaveByItself(delta);
+    }
+
+    private void SaveByItself(double delta)
+    {
+        var allowed = _settings.Current.Autosave && _title is null && _dashboard && _systems?.Guest?.Invoke() != true;
+        if (_autosave?.Tick(delta, allowed) != true) return;
+        var result = _saves!.Auto(_texts[new("ui.save.auto")]);
+        if (!result.Ok) _autosave.Failed();
+        Say(result.Ok ? "ui.autosaved" : result.Message.Id);
     }
 
     // Opening is the game's business (another screen may want the key first); closing and moving are ours.

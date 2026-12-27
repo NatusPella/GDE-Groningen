@@ -232,3 +232,54 @@ public static class UiTests
         Check.That(missing.Count == 0, "no text for " + string.Join(", ", missing));
     }
 }
+public static class UiAutosaveTests
+{
+    private static readonly PlayerId Me = new(1), Other = new(2);
+
+    [Test]
+    public static void SavesAfterAnEventAndNowAndThen()
+    {
+        var auto = new Autosave(Me);
+        auto.Note(new MoneyChanged(Other, 5, new TextKey("x")));
+        Check.That(!auto.Tick(Autosave.Cash, true), "somebody else's money");
+        auto.Note(new MoneyChanged(Me, 5, new TextKey("x")));
+        Check.That(!auto.Tick(Autosave.Cash - 1, true), "too early");
+        Check.That(!auto.Tick(100, false), "not allowed");
+        Check.That(auto.Tick(1, true), "no save");
+        Check.That(!auto.Tick(Autosave.Every - 1, true) && auto.Tick(2, true), "no periodic save");
+        auto.Failed();
+        Check.That(auto.Tick(Autosave.Retry, true), "no retry");
+    }
+
+    [Test]
+    public static void KeepsThreeAutosavesAndLeavesManualOnesAlone()
+    {
+        using var folder = new SavingFolder();
+        var simulation = new Simulation();
+        simulation.Join(Me, "een");
+        var store = new SaveStore(folder.Path, clock: new SavingClock());
+        var menu = new SaveMenu(store, simulation, Me, "een");
+        menu.Save(null, "Mijn spel");
+        for (var game = 0; game < 5; game++)
+        {
+            var next = new SaveMenu(store, simulation, Me, "een");
+            next.Auto("Automatisch");
+            next.Auto("Automatisch");
+        }
+        var rows = menu.Rows();
+        Check.Equal(SaveMenu.AutoSlots, rows.Count(r => r.Name == "Automatisch"));
+        Check.Equal(1, rows.Count(r => r.Name == "Mijn spel"));
+    }
+
+    [Test]
+    public static void MessagesStayInTheLog()
+    {
+        var queue = new NoticeQueue { Clock = 600 };
+        for (var i = 0; i < 60; i++) queue.Add(new(new TextKey($"m{i}")), 10);
+        queue.Replace(new(new TextKey("ui.loading")), 10);
+        Check.Equal(NoticeQueue.LogCapacity, queue.Log.Count);
+        Check.That(queue.Log[^1].Notice.Text.Id == "m59" && queue.Log[^1].Clock == 600, "wrong last entry");
+        queue.Clear();
+        Check.Equal(0, queue.Log.Count);
+    }
+}
