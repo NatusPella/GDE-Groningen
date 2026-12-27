@@ -16,7 +16,7 @@ using Gde.World;
 namespace Gde.Game;
 
 /// <summary>The simulation with every finished system wired in.</summary>
-public sealed partial class GameSession : IPedestrianEnvironment, IPedestrianObstacles
+public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnvironment
 {
     public readonly Simulation Simulation = new();
     public readonly GameWorld World;
@@ -80,7 +80,7 @@ public sealed partial class GameSession : IPedestrianEnvironment, IPedestrianObs
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
-        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: this);
+        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles, () => Traffic));
         Simulation.Add(Clock);
         Simulation.Add(Weather);
         Simulation.Add(Pedestrians);

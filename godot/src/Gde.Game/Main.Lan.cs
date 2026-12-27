@@ -189,6 +189,7 @@ public partial class Main
         _hud.Show(Startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         Beacon(status.Target);
+        Guide(true);
         if (_nav is not null) _nav.Objective = status.Target;
         _hud.Target(status.Target, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);

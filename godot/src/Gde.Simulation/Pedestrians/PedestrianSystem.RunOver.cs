@@ -109,8 +109,26 @@ public sealed class RunOverSystem(PedestrianSystem walkers, VehicleSystem vehicl
 }
 
 /// <summary>The moving or honking vehicles of players, for <see cref="PedestrianSystem"/> to step aside for.</summary>
-public sealed class VehicleObstacles(Func<VehicleSystem> vehicles) : IPedestrianObstacles
+public sealed class VehicleObstacles(Func<VehicleSystem> vehicles, Func<Gde.Traffic.TrafficSystem>? traffic = null) : IPedestrianObstacles
 {
+    // moving vehicles are left out: walkers step aside for those, or are run over
+    public int CopySolids(Span<Gde.Moves.Solid> buffer)
+    {
+        var list = vehicles().Vehicles;
+        var n = 0;
+        for (var i = 0; i < list.Count && n < buffer.Length; i++)
+        {
+            var v = list[i];
+            if (Math.Abs(v.Speed) > 0.3 || v.Spec.Family == VehicleFamily.Boat || v.Spec.Flies && !v.OnGround) continue;
+            buffer[n++] = new(v.X, v.Y, v.Heading, v.Spec.Length / 2, v.Spec.Radius, double.MinValue, double.MaxValue);
+        }
+        if (traffic is null) return n;
+        foreach (var car in traffic().Vehicles)
+            if (car.Kind == Gde.Traffic.VehicleKind.Car && Math.Abs(car.Speed) <= 0.3 && n < buffer.Length)
+                buffer[n++] = new(car.Position.X, car.Position.Y, car.Heading, 2.1, 0.9, double.MinValue, double.MaxValue);
+        return n;
+    }
+
     public int CopyTo(Span<Obstacle> buffer)
     {
         var list = vehicles().Vehicles;

@@ -44,7 +44,7 @@ public sealed partial class VehicleSystem
     private void Settle(MoveCommand move, SimContext context)
     {
         if (!_left.TryGetValue(move.Player, out var left)) return;
-        if (context.Tick > left.Until || Find(left.Vehicle) is not { } v || v.SeatOf(move.Player) >= 0) { _left.Remove(move.Player); return; }
+        if (context.Tick > left.Until || left.Until - context.Tick > LateMoveSeconds / Simulation.TickSeconds || Find(left.Vehicle) is not { } v || v.SeatOf(move.Player) >= 0) { _left.Remove(move.Player); return; }
         if (Gap(v, move.Position) < 0.15 && context.Find(move.Player) is { } player) player.Position = left.Spot;
     }
 
@@ -55,15 +55,16 @@ public sealed partial class VehicleSystem
         for (var i = 0; i < _vehicles.Count; i++)
             if (_vehicles[i] != from && Math.Abs(_vehicles[i].Z - z) < 2 && Gap(_vehicles[i], spot) < OnFoot.Radius) return true;
         Span<Obstacle> found = stackalloc Obstacle[64];
-        var n = world.Obstacles((x + from.X) / 2, (y + from.Y) / 2, Math.Max(1, Math.Sqrt((x - from.X) * (x - from.X) + (y - from.Y) * (y - from.Y))), found);
+        double dx = x - from.X, dy = y - from.Y;
+        var n = world.Obstacles((x + from.X) / 2, (y + from.Y) / 2, Math.Max(1, Math.Sqrt(dx * dx + dy * dy)), found);
         for (var i = 0; i < n; i++)
         {
             var o = found[i];
             if (o.Top <= z + 0.5) continue;
             double ex = o.Bx - o.Ax, ey = o.By - o.Ay, l2 = ex * ex + ey * ey;
             var t = l2 > 1e-12 ? Math.Clamp(((x - o.Ax) * ex + (y - o.Ay) * ey) / l2, 0, 1) : 0;
-            double dx = x - o.Ax - ex * t, dy = y - o.Ay - ey * t;
-            if (Math.Sqrt(dx * dx + dy * dy) < o.Radius + 0.35) return true;
+            double px = x - o.Ax - ex * t, py = y - o.Ay - ey * t;
+            if (Math.Sqrt(px * px + py * py) < o.Radius + 0.35) return true;
             // a wall between the seat and the spot
             if (o.Radius == 0 && Crosses(from.X, from.Y, x, y, o)) return true;
         }

@@ -16,7 +16,6 @@ public partial class Main
     private bool _driving;
     // in a seat of the simulation, so that getting out is noticed
     private bool _seated;
-    private readonly Solid[] _solids = new Solid[128];
 
     private double FocusX => _driving ? _x : _walkX;
     private double FocusY => _driving ? _y : _walkY;
@@ -46,9 +45,11 @@ public partial class Main
             StartAtHome();
             return;
         }
-        (_x, _y) = (x, y);
-        _z = _walkZ = _session.World.GroundHeight(x, y);
-        (_walkX, _walkY) = (x + 2.5, y);
+        // a place inside a building (a shop's map point) would show nothing but the inside of its walls
+        _session.World.Terrain!.OpenSpot(x, y, 2.5, out var car, out var walker);
+        (_x, _y) = (car.X, car.Y);
+        _z = _walkZ = _session.World.GroundHeight(car.X, car.Y);
+        (_walkX, _walkY) = (walker.X, walker.Y);
         var (from, next) = (_route.At(0), _route.At(8));
         _heading = _cameraYaw = Math.Atan2(next.X - from.X, next.Y - from.Y);
         (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
@@ -153,7 +154,7 @@ public partial class Main
             (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);
     }
 
-    // out of the vehicle, however that happened: the simulation knows where there was room
+    // out of the vehicle, however that happened: the simulation knows where there was room (or water to swim in)
     private void LeaveVehicle()
     {
         if (!_seated || _session.Simulation.Find(Me) is not { } player) return;
@@ -161,8 +162,6 @@ public partial class Main
         _speed = 0;
         (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);
     }
-
-    private ReadOnlySpan<Solid> Solids() => _solids.AsSpan(0, _fleet.CopySolids(_solids, _walkX, _walkY));
 
     private void FollowRoute(double delta)
     {
@@ -198,28 +197,18 @@ public partial class Main
         var body = _driving ? _car.Position : _walker.Position;
         var distance = (_driving || OnTrain || OnBus || OnJourney ? 14f : 6f) * (float)_options.CameraDistance;
         var pitch = _manual ? _cameraPitch : 0.46;
+        var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * 1.2f;
-        Vector3 Back(double tilt) => new((float)(-Math.Sin(yaw) * Math.Cos(tilt)), (float)Math.Sin(tilt), (float)(-Math.Cos(yaw) * Math.Cos(tilt)));
-        var wanted = pivot + Back(pitch) * distance;
-        if (_manual)
-        {
-            // one cast per pitch: how far the arm gets before a wall
-            double cast = double.NaN, reach = 0;
-            var (arm, tilt) = OnFoot.CameraArm(distance, pitch, (d, p) =>
-            {
-                if (p != cast)
-                {
-                    cast = p;
-                    reach = (Unblocked(pivot, pivot + Back(p) * (distance + 0.3f)) - pivot).Length() + 1e-3;
-                }
-                return d <= reach;
-            }, (d, p) => InVehicle(pivot + Back(p) * (float)d));
-            wanted = pivot + Back(tilt) * (float)arm;
-        }
+        var wanted = pivot + back * distance;
         var eased = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         _camera.Position = Unblocked(pivot, eased);
-        // easing towards it may cut through a vehicle: then jump
-        if (_manual && InVehicle(_camera.Position)) _camera.Position = wanted;
+        // nor does it hang in a vehicle: it looks over it
+        if (_manual)
+        {
+            var at = _camera.Position;
+            var clear = (float)OnFoot.AboveVehicles(at.X + _originX, at.Z + _originY, at.Y, Solids(at.X + _originX, at.Z + _originY));
+            if (clear > at.Y) _camera.Position = Unblocked(pivot, new Vector3(at.X, clear, at.Z));
+        }
         // the camera never goes under the ground behind the player, and hovers above water
         var terrain = _session.World.Terrain!;
         double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
@@ -228,9 +217,6 @@ public partial class Main
         _camera.LookAt(body + Vector3.Up * 1.5f);
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
-
-    // on foot, the own car is as solid to the camera as any other
-    private bool InVehicle(Vector3 at) => !_driving && OnFoot.Inside(at.X + _originX, at.Z + _originY, at.Y, Solids());
 
     /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the message.</summary>
     private void Relocate(WorldPos to)

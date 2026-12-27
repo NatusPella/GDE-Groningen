@@ -579,6 +579,21 @@ public static class StoryPlaythroughTests
         Check.Equal("", string.Join("; ", StoryWorldData.Load(Data()).Validate(StoryContent.Load(Path.Combine(Data(), "story")))), "without provider");
 
     [Test]
+    public static void AChaseKeepsItsRoadClearFromTheStartOfTheMission()
+    {
+        var game = new Game();
+        foreach (var id in new[] { "M07", "M14" })
+        {
+            game = new Game();
+            var run = game.Reach(id, 1);
+            var path = game.World.Tasks[$"{id}:2"].Path;
+            game.Step(2);
+            Check.That(game.Story.World.KeepClear(path[10].X, path[10].Y), $"{run.Step.Id}: the route is free");
+            Check.That(!game.Story.World.KeepClear(path[10].X + 500, path[10].Y + 500), "elsewhere people keep parking");
+        }
+    }
+
+    [Test]
     public static void TheWholeStoryCanBePlayedToTheEnd()
     {
         PlayThrough(new Game());

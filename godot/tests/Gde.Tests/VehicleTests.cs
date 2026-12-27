@@ -202,6 +202,21 @@ public static class VehicleTests
     }
 
     [Test]
+    public static void GettingOutNeverLandsInAnotherVehicle()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "mug");
+        var side = v.Spec.Radius * 2 + 0.3;
+        var left = vehicles.Spawn("mug", 0, side);
+        var right = vehicles.Spawn("mug", 0, -side);
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        var at = sim.Find(One)!.Position;
+        Check.That(v.SeatOf(One) < 0 && Math.Abs(at.X) > v.Spec.Length / 2 && Math.Abs(at.Y) < 0.1,
+            $"behind or in front, not in {left.Y} or {right.Y}: {at.X} {at.Y}");
+    }
+
+    [Test]
     public static void ALateMoveFromTheSeatDoesNotUndoGettingOut()
     {
         var (sim, vehicles) = New();

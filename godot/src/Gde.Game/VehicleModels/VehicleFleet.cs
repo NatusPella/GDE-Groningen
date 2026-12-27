@@ -52,19 +52,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0) =>
         _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear);
 
-    /// <summary>Shows every vehicle to a watcher, smoothed between two ticks as <see cref="Draw"/> does.</summary>
-    public void Watch(IFleetWatcher watcher, float blend)
-    {
-        foreach (var (id, now) in _current)
-        {
-            var was = _previous.TryGetValue(id, out var p) ? p : now;
-            watcher.See(id, catalog[now.Model], was.Position.X + (now.Position.X - was.Position.X) * blend,
-                was.Position.Y + (now.Position.Y - was.Position.Y) * blend, was.Position.Height + (now.Position.Height - was.Position.Height) * blend,
-                was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend, now.Lights);
-        }
-    }
-
-    /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in, the same for host and guest.</summary>
+    /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
     {
         var count = 0;
@@ -79,6 +67,18 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 state.Position.Height, state.Position.Height + (tall ? 2.8 : 1.6));
         }
         return count;
+    }
+
+    /// <summary>Shows every vehicle to a watcher, smoothed between two ticks as <see cref="Draw"/> does.</summary>
+    public void Watch(IFleetWatcher watcher, float blend)
+    {
+        foreach (var (id, now) in _current)
+        {
+            var was = _previous.TryGetValue(id, out var p) ? p : now;
+            watcher.See(id, catalog[now.Model], was.Position.X + (now.Position.X - was.Position.X) * blend,
+                was.Position.Y + (now.Position.Y - was.Position.Y) * blend, was.Position.Height + (now.Position.Height - was.Position.Height) * blend,
+                was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend, now.Lights);
+        }
     }
 
     public void Draw(float blend, double delta, double originX, double originY, Vector3 camera)

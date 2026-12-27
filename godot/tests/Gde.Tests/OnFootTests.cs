@@ -1,13 +1,10 @@
 using Gde.Core;
 using Gde.Moves;
-using Gde.Vehicles;
 
 namespace Gde.Tests;
 
 public static class OnFootTests
 {
-    private static readonly PlayerId One = new(1), Two = new(2);
-
     // a car of 4 by 2 m at the origin, its nose to the east
     private static readonly Solid[] Car = [new(0, 0, 0, 2, 1, 0, 1.6)];
 
@@ -43,35 +40,18 @@ public static class OnFootTests
     public static void WallsAlsoStopWhoStandsInAFootprint()
     {
         // at a front door inside a neighbouring footprint: the wall of the house ahead
-        Check.That(!OnFoot.StepAllowed(false, false, false, true, false), "through the wall into the house");
-        Check.That(OnFoot.StepAllowed(false, true, false, true, false), "walking about in a footprint");
-        Check.That(OnFoot.StepAllowed(false, false, false, true, true), "out of a building a mission opened");
-        Check.That(!OnFoot.StepAllowed(false, false, false, false, true), "a wall from the street");
-        Check.That(OnFoot.StepAllowed(true, false, false, false, false), "a building the story opened");
+        Check.That(!OnFoot.StepAllowed(false, true, false, false), "through the wall into the house");
+        Check.That(OnFoot.StepAllowed(true, true, false, false), "walking about in a footprint");
+        Check.That(OnFoot.StepAllowed(false, true, false, true), "out of a building a mission opened");
+        Check.That(!OnFoot.StepAllowed(false, false, false, false), "a wall from the street");
+        Check.That(!OnFoot.StepAllowed(true, false, true, false), "into a footprint from the street");
     }
 
     [Test]
-    public static void TheCameraStaysBeforeAWallAndLooksDownInstead()
+    public static void TheCameraLooksOverAVehicleInsteadOfFromInside()
     {
-        // a wall 2 m behind the player
-        static bool Clear(double d, double pitch) => d * Math.Cos(pitch) < 2;
-        var (distance, pitch) = OnFoot.CameraArm(6, 0.35, Clear);
-        Check.That(distance * Math.Cos(pitch) < 2 && distance >= 1, $"before the wall: {distance} {pitch}");
-        // half a metre: there is no room at this pitch, so it rises
-        var near = OnFoot.CameraArm(6, 0.35, static (d, p) => d * Math.Cos(p) < 0.5);
-        Check.That(near.Pitch > 1 && near.Distance * Math.Cos(near.Pitch) < 0.5, $"from above: {near}");
-        Check.Equal((6.0, 0.35), OnFoot.CameraArm(6, 0.35, static (_, _) => true), "open ground");
-    }
-
-    [Test]
-    public static void TheCameraSeesItsOwnCarAsSolid()
-    {
-        Check.That(OnFoot.Inside(1, 0, 1.2, Car), "in the car");
-        Check.That(!OnFoot.Inside(1, 0, 2.5, Car), "above the roof");
-        // a car right behind the player: the camera looks over it instead of from inside
-        var (distance, pitch) = OnFoot.CameraArm(6, 0.35, static (_, _) => true, static (d, _) => d is > 0.5 and < 2.5);
-        Check.Equal((6.0, 0.35), (distance, pitch), "over the car");
-        var short_ = OnFoot.CameraArm(2, 0.35, static (_, _) => true, static (d, _) => d > 0.5);
-        Check.That(short_.Distance <= 0.6, $"never inside: {short_}");
+        Check.That(OnFoot.AboveVehicles(1, 0, 1.2, Car) > 1.9, "lifted out of the car");
+        Check.Equal(2.5, OnFoot.AboveVehicles(1, 0, 2.5, Car), "above the roof already");
+        Check.Equal(1.2, OnFoot.AboveVehicles(0, 3, 1.2, Car), "beside it");
     }
 }

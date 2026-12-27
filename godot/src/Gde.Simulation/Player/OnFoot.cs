@@ -7,7 +7,6 @@ public readonly record struct Solid(double X, double Y, double Heading, double H
 public static class OnFoot
 {
     public const double Radius = 0.3;
-    private const double CameraMargin = 0.3, CameraStep = 0.2, CameraNearest = 0.6;
 
     /// <summary>
     /// Moves a walker at height z out of every vehicle, by the shortest way. <paramref name="around"/> adds a small step
@@ -44,50 +43,26 @@ public static class OnFoot
     /// overlapping building at a front door counts as one, and that is no way into the house. In a footprint the
     /// ground itself is no obstacle, and whoever is in a building that a mission opened may walk out to open ground.
     /// </summary>
-    /// <param name="opened">The story opened the place the step goes to.</param>
     /// <param name="clear">No wall in the way.</param>
-    /// <param name="canWalk">No wall in the way and ground to stand on.</param>
-    public static bool StepAllowed(bool opened, bool clear, bool canWalk, bool inBuildingNow, bool canStandThere) =>
-        opened || canWalk || inBuildingNow && (clear || canStandThere);
+    /// <param name="inBuildingNow">The walker stands in a footprint.</param>
+    /// <param name="inBuildingAhead">The step ends, a little further on, in a footprint.</param>
+    /// <param name="canStandAhead">Open ground there.</param>
+    public static bool StepAllowed(bool clear, bool inBuildingNow, bool inBuildingAhead, bool canStandAhead) =>
+        inBuildingNow ? clear || canStandAhead : clear && !inBuildingAhead;
 
     /// <summary>
-    /// How far behind the focus and how steeply the camera hangs: never past a wall and never inside a vehicle (over
-    /// one is fine). Where there is no room it rises to look from above before it comes close.
+    /// The height the camera has to be at: its own, or just above the vehicle it would otherwise hang in.
     /// </summary>
-    /// <param name="open">No wall between the focus and this distance along the arm at this pitch.</param>
-    /// <param name="occupied">The camera would be inside something there.</param>
-    public static (double Distance, double Pitch) CameraArm(double distance, double pitch, Func<double, double, bool> open,
-        Func<double, double, bool>? occupied = null)
+    public static double AboveVehicles(double x, double y, double z, ReadOnlySpan<Solid> solids, double margin = 0.35)
     {
-        var wanted = Math.Min(distance, 3);
-        var best = (Distance: 0.0, Pitch: pitch);
-        for (var p = pitch; ; p = Math.Min(1.45, p + 0.25))
-        {
-            double reach = 0, seat = 0;
-            var walled = false;
-            for (var d = CameraStep; d <= distance + CameraMargin + 1e-9; d += CameraStep)
+        // twice: above one vehicle there may be a higher one
+        for (var pass = 0; pass < 2; pass++)
+            foreach (ref readonly var s in solids)
             {
-                if (walled = !open(d, p)) break;
-                reach = d;
-                if (d <= distance + 1e-9 && !(occupied?.Invoke(d, p) ?? false)) seat = d;
+                if (z >= s.Top + margin || z < s.Bottom - margin) continue;
+                double dx = x - s.X, dy = y - s.Y, c = Math.Cos(s.Heading), n = Math.Sin(s.Heading);
+                if (Math.Abs(dx * c + dy * n) < s.HalfLength + margin && Math.Abs(dy * c - dx * n) < s.HalfWidth + margin) z = s.Top + margin;
             }
-            var room = walled ? Math.Max(0, Math.Min(seat, reach - CameraMargin)) : seat >= distance - CameraStep ? distance : seat;
-            if (occupied?.Invoke(room, p) ?? false) room = 0;
-            if (room > best.Distance) best = (room, p);
-            if (best.Distance >= wanted || p >= 1.45) break;
-        }
-        return (Math.Max(CameraNearest, best.Distance), best.Pitch);
-    }
-
-    /// <summary>Whether a point lies in one of the vehicles.</summary>
-    public static bool Inside(double x, double y, double z, ReadOnlySpan<Solid> solids, double margin = 0.2)
-    {
-        foreach (ref readonly var s in solids)
-        {
-            if (z > s.Top + margin || z < s.Bottom - margin) continue;
-            double dx = x - s.X, dy = y - s.Y, c = Math.Cos(s.Heading), n = Math.Sin(s.Heading);
-            if (Math.Abs(dx * c + dy * n) < s.HalfLength + margin && Math.Abs(dy * c - dx * n) < s.HalfWidth + margin) return true;
-        }
-        return false;
+        return z;
     }
 }

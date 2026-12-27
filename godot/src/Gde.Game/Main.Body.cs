@@ -10,6 +10,7 @@ public partial class Main
     private readonly StuckNet _stuck = new();
     private bool _jumpPressed, _bodyStale = true;
 
+    private readonly Solid[] _solids = new Solid[128];
     private readonly SphereShape3D _lens = new() { Radius = 0.25f };
     private PhysicsShapeQueryParameters3D? _sight;
 
@@ -62,12 +63,14 @@ public partial class Main
         _bodyStale = false;
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
-        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open), _session.Vehicles.Vehicles);
-        body.KeepOut(Solids());
+        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
         (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
         if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));
         if (pace > 0 || body.Speed > 0 || body.Climbing) Face(body.Facing, body.Speed);
     }
+
+    // the vehicles as drawn: the same for host and guest, parked, driving and police alike
+    private ReadOnlySpan<Solid> Solids(double x, double y) => _solids.AsSpan(0, _fleet.CopySolids(_solids, x, y));
 
     private void Face(double angle, double speed)
     {
