@@ -178,13 +178,14 @@ internal sealed partial class TileBaker
             Vector3 e0 = P(h, r, a0, cEave, eave), e1 = P(h, r, a1, cEave, eave), t1 = P(h, r, r1, r.Middle, top), t0 = P(h, r, r0, r.Middle, top);
             Geometry.Quad(mesh, e0, e1, t1, t0, outward, roof);
             if (!detail) continue;
-            Geometry.Quad(mesh, e0 - drop, e1 - drop, t1 - drop, t0 - drop, -outward, under);
-            Geometry.Quad(mesh, e0 - drop, e1 - drop, e1, e0, Flat3(r.C * side), fascia);
+            // the soffit and the boards only close by
+            Geometry.Quad(h.Detail, e0 - drop, e1 - drop, t1 - drop, t0 - drop, -outward, under);
+            Geometry.Quad(h.Detail, e0 - drop, e1 - drop, e1, e0, Flat3(r.C * side), fascia);
             if (hip) continue;
             foreach (var (a, sign) in (ReadOnlySpan<(float, int)>)[(a0, -1), (a1, 1)])
             {
                 Vector3 high = P(h, r, a, r.Middle, top), low = P(h, r, a, cEave, eave);
-                Geometry.Quad(mesh, low, high, high - drop, low - drop, Flat3(r.A * sign), fascia);
+                Geometry.Quad(h.Detail, low, high, high - drop, low - drop, Flat3(r.A * sign), fascia);
             }
         }
         if (hip)
@@ -193,7 +194,7 @@ internal sealed partial class TileBaker
             {
                 Vector3 left = P(h, r, a, r.C0 - overhang, eave), right = P(h, r, a, r.C1 + overhang, eave), peak = P(h, r, ridge, r.Middle, top);
                 Geometry.Slope(mesh, left, right, peak, roof);
-                if (detail) Geometry.Quad(mesh, left - drop, right - drop, right, left, Flat3(r.A * sign), fascia);
+                if (detail) Geometry.Quad(h.Detail, left - drop, right - drop, right, left, Flat3(r.A * sign), fascia);
             }
             return;
         }
@@ -380,8 +381,8 @@ internal sealed partial class TileBaker
             Vector3 e0 = P(h, frame, a0, cEave, eave), e1 = P(h, frame, a1, cEave, eave), t1 = P(h, frame, r1, middle, top), t0 = P(h, frame, r0, middle, top);
             Geometry.Quad(mesh, e0, e1, t1, t0, outward, roof);
             if (!detail) continue;
-            Geometry.Quad(mesh, e0 - drop, e1 - drop, e1, e0, Flat3(frame.C * side), fascia);
-            if (soffit) Geometry.Quad(mesh, e0 - drop, e1 - drop, t1 - drop, t0 - drop, -outward, Paint3(Shade(h.Profile.Roof, 0.55f)));
+            Geometry.Quad(h.Detail, e0 - drop, e1 - drop, e1, e0, Flat3(frame.C * side), fascia);
+            if (soffit) Geometry.Quad(h.Detail, e0 - drop, e1 - drop, t1 - drop, t0 - drop, -outward, Paint3(Shade(h.Profile.Roof, 0.55f)));
         }
         foreach (var (start, end, a, outer, ridge) in (ReadOnlySpan<(bool, bool, float, float, float)>)[(true, w.EndStart, w.A0, a0, r0), (false, w.EndFinish, w.A1, a1, r1)])
         {

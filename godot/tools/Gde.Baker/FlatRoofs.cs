@@ -18,8 +18,10 @@ internal sealed partial class TileBaker
         var inner = metal ? -0.07f : -0.1f - h.R(43) * 0.06f;
         foreach (var e in h.Open)
         {
-            WallBox(h.Near, h, e, -0.1f, e.Length + 0.1f, h.Depth - 0.18f, high, inner, 0.08f, Paint3(cope), Faces.Front | Faces.Top | Faces.Bottom);
-            WallBox(h.Near, h, e, -0.1f, e.Length + 0.1f, h.Depth, high, inner, 0.08f, Paint3(cope), Faces.Back);
+            // the parapet as seen from the street; its underside and its inner face only matter close by
+            WallBox(h.Near, h, e, -0.1f, e.Length + 0.1f, h.Depth - 0.18f, high, inner, 0.08f, Paint3(cope), Faces.Front | Faces.Top);
+            WallBox(h.Detail, h, e, -0.1f, e.Length + 0.1f, h.Depth - 0.18f, high, inner, 0.08f, Paint3(cope), Faces.Bottom);
+            WallBox(h.Detail, h, e, -0.1f, e.Length + 0.1f, h.Depth, high, inner, 0.08f, Paint3(cope), Faces.Back);
         }
         RoofClutter(h, cope);
     }
