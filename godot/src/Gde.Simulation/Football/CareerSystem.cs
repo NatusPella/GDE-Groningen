@@ -425,6 +425,38 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         context.Publish(new FootballCareerChanged(begin.Player));
     }
 
+    /// <summary>
+    /// A career of the old game (voetbalcarriere.js): who plays, the skills and what was won. The season starts again
+    /// with a new table; a club this game does not know becomes the first club of the lowest division.
+    /// </summary>
+    public void Import(PlayerId player, JsonObject old, ulong seed)
+    {
+        if (Career(player) is not null || old["started"] is not JsonValue on || !on.TryGetValue(out bool started) || !started) return;
+        static int Count(JsonNode? node, int max = 100000) =>
+            node is JsonValue v && v.TryGetValue(out double x) && double.IsFinite(x) ? (int)Math.Clamp(x, 0, max) : 0;
+        static string Word(JsonNode? node) => node is JsonValue v && v.TryGetValue(out string? s) ? s : "";
+        var tessa = Word(old["char"]) == "anita";
+        var club = data.Find(Word(old["club"])) ?? data.Division("talent")[0];
+        var me = old["me"] as JsonObject;
+        var career = new FootballCareer
+        {
+            Character = tessa ? "tessa" : "tammo", Club = club.Id, Division = club.Division, Seed = seed,
+            Potential = me?["pot"] is null ? (tessa ? 90 : 72) : Count(me["pot"], 99),
+        };
+        ReadOnlySpan<double> start = tessa ? [46, 49, 46, 38, 28] : [34, 30, 38, 36, 36];
+        start.CopyTo(career.Attributes);
+        string[] skills = ["pace", "shot", "pass", "stamina", "defend"];
+        for (var i = 0; i < skills.Length; i++)
+            if (Count((me?["attrs"] as JsonObject)?[skills[i]], 100) is > 0 and var skill) career.Attributes[i] = skill;
+        var stats = old["stats"] as JsonObject;
+        career.Season = Math.Max(1, Count(old["seasonNr"], 999));
+        (career.Matches, career.Goals) = (Count(stats?["matches"]), Count(stats?["goals"]));
+        (career.Assists, career.Titles) = (Count(stats?["assists"]), Count(stats?["titles"]));
+        career.Fatigue = Count(old["fatigue"], 100);
+        _careers[player.Value] = career;
+        NewTable(career);
+    }
+
     public void Tick(SimContext context) { }
 
     public void On(IEvent happened, SimContext context)

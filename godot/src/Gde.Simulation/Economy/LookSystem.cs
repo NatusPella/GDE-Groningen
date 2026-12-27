@@ -26,6 +26,39 @@ public sealed record LookCatalog(string[] Fields, Dictionary<string, LookOption[
             { PropertyNameCaseInsensitive = true, RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true })
         ?? throw new InvalidDataException("look.json: empty");
 
+    // the order of the fields in a build code of the JavaScript game (vehiclelook.js lookCode)
+    private static readonly string[] CodeChoices = ["finish", "stripe", "decal", "rimStyle", "rimSize", "tire", "spoiler", "kit",
+        "diffuser", "roof", "lamps", "tint", "exhaust", "hanger", "awning", "display", "beacon", "air", "snackName"];
+    private static readonly string[] CodeColors = ["color2", "rimColor", "lampColor", "glow"];
+    private const string Digits = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+    /// <summary>A build code "L1..." of the old game; empty when it is not one. The number plate has no place here.</summary>
+    public Dictionary<string, string> ParseOldCode(string? code)
+    {
+        var look = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (code is null || code.Length is < 2 or > 96 || !code.StartsWith("L1", StringComparison.Ordinal)) return look;
+        var i = 2;
+        void Choice(string field)
+        {
+            if (i >= code.Length) return;
+            var index = Digits.IndexOf(code[i++]);
+            var values = Values(field).ToList();
+            if (index > 0 && index < values.Count) look[field] = values[index];
+        }
+        foreach (var field in CodeChoices) Choice(field);
+        foreach (var field in CodeColors)
+        {
+            if (i >= code.Length) break;
+            if (code[i] == '-') { i++; continue; }
+            if (i + 6 > code.Length) break;
+            var color = "#" + code.Substring(i, 6);
+            if (Valid(field, color)) look[field] = color;
+            i += 6;
+        }
+        if (i < code.Length && code[i] != '~') Choice("tow");
+        return look;
+    }
+
     public static LookCatalog Load(string directory) => Parse(File.ReadAllText(Path.Combine(directory, "look.json")));
 
     /// <summary>The kind of look a vehicle takes, or null when it cannot be changed.</summary>
@@ -158,6 +191,20 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
             Get(player, vehicle).Look = next;
             context.Publish(new LookChanged(player, vehicle, price));
         }
+    }
+
+    /// <summary>The look and saved builds of a vehicle of the old game, only where nothing was chosen here.</summary>
+    public void Import(PlayerId player, string vehicle, string? code, IEnumerable<string?> builds)
+    {
+        if (Kind(player, vehicle) is not { } kind) return;
+        Dictionary<string, string> Fitting(string? text) =>
+            catalog.ParseOldCode(text).Where(p => catalog.Fits(kind, p.Key)).ToDictionary(StringComparer.Ordinal);
+        var look = Fitting(code);
+        var saved = builds.Select(Fitting).Where(b => b.Count > 0).Take(Presets).ToList();
+        if (look.Count == 0 && saved.Count == 0) return;
+        var car = Get(player, vehicle);
+        if (car.Look.Count == 0) car.Look = look;
+        for (var i = 0; i < saved.Count; i++) car.Saved[i] ??= saved[i];
     }
 
     public void On(IEvent happened, SimContext context)

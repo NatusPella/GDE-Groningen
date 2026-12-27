@@ -12,7 +12,14 @@ namespace Gde.Game;
 /// </summary>
 public sealed partial class GameSession
 {
-    private void TakeOver(PlayerId player, ImportedGame game, SimContext context)
+    private void TakeOver(PlayerId player, ImportedGame game, int before, SimContext context)
+    {
+        // what an earlier build already handed over is not handed over again: money, debt and sold things stay as they are
+        if (before < 2) TakeOverBase(player, game, context);
+        TakeOverRest(player, game, context);
+    }
+
+    private void TakeOverBase(PlayerId player, ImportedGame game, SimContext context)
     {
         var economy = Economy;
         economy.Wallet.Import(player, game.Money);
@@ -39,7 +46,7 @@ public sealed partial class GameSession
 
         var inventory = game.Inventory;
         economy.Shop.Import(player, inventory.Ammo, inventory.Food);
-        var spots = game.Unmodelled["meubels"]?["plekken"] as JsonObject;
+        var spots = At(game.Unmodelled["meubels"], "plekken") as JsonObject;
         foreach (var item in inventory.Furniture.Concat(inventory.FurniturePending))
             economy.Home.Import(player, item, spots?[item] is JsonValue v && v.TryGetValue(out string? spot) ? spot : null);
         Combat.Import(player, game.Vitals.Health, game.Vitals.Armor, inventory.Weapon);
@@ -47,18 +54,18 @@ public sealed partial class GameSession
         foreach (var parcel in property.Parcels)
             economy.Property.ImportParcel(player, parcel.Id, parcel.PricePaid,
                 parcel.Raw["m"] is JsonValue m && m.TryGetValue(out string? mode) && mode == "leased", parcel.Kind == "w" ? "w" : "a", parcel.Hectares);
-        foreach (var house in Strings(game.Personal["gebieden"]?["huizen"]))
+        foreach (var house in Strings(At(game.Personal["gebieden"], "huizen")))
             if (house.StartsWith("h:", StringComparison.Ordinal)) economy.Property.ImportHouse(player, house[2..]);
         ImportBuildings(player, game);
         var debt = (long)property.Debt;
         if (game.Personal["boerderij"] is JsonObject farm)
         {
             economy.Farm.Import(player, farm, context.Tick);
-            debt += (long)Math.Clamp(Number(farm["boek"]?["lening"]?["schuld"]) ?? 0, 0, 1e7);
-            ImportFarmLand(player, farm["bedrijf"]?["percelen"] as JsonObject);
+            debt += (long)Math.Clamp(Number(At(At(farm["boek"], "lening"), "schuld")) ?? 0, 0, 1e7);
+            ImportFarmLand(player, At(farm["bedrijf"], "percelen") as JsonObject);
         }
         Business.Loans.Import(player, debt);
-        ImportCareers(player, game.Personal["loopbaan"]?["vakken"] as JsonObject);
+        ImportCareers(player, At(game.Personal["loopbaan"], "vakken") as JsonObject);
 
         var shops = game.Unmodelled["shops"] as JsonObject;
         Wardrobe.ImportOldGame(player, shops?["kleding"], shops?["uiterlijk"], property.Outfits, anita);
@@ -71,7 +78,7 @@ public sealed partial class GameSession
     {
         foreach (var (id, node) in parcels ?? [])
         {
-            if (node?["status"] is not JsonValue status || !status.TryGetValue(out string? s) || s != "gekocht") continue;
+            if (At(node, "status") is not JsonValue status || !status.TryGetValue(out string? s) || s != "gekocht") continue;
             if (PlaceCatalog.Parcels.FirstOrDefault(p => p.Id == id) is not { Offer: not Gde.Places.LandOffer.Start } p) continue;
             Economy.Property.ImportParcel(player, id, p.Price, false, p.Kind, p.Ha);
         }
@@ -80,13 +87,13 @@ public sealed partial class GameSession
     private void ImportCareers(PlayerId player, JsonObject? trades)
     {
         foreach (var (trade, node) in trades ?? [])
-            Economy.Career.Import(player, trade, (long)(Number(node?["xp"]) ?? 0), Number(node?["n"]) ?? 0, Strings(node?["uniek"]));
+            Economy.Career.Import(player, trade, (long)(Number(At(node, "xp")) ?? 0), Number(At(node, "n")) ?? 0, Strings(At(node, "uniek")));
     }
 
     private void ImportBuildings(PlayerId player, ImportedGame game)
     {
         if (game.Property.Buildings is not JsonValue packed || !packed.TryGetValue(out string? text)) return;
-        var state = game.Personal["bezit"]?["bstate"] as JsonObject;
+        var state = At(game.Personal["bezit"], "bstate") as JsonObject;
         foreach (var id in IdSet(text))
         {
             var own = state?[id.ToString(System.Globalization.CultureInfo.InvariantCulture)] as JsonObject;
@@ -118,6 +125,9 @@ public sealed partial class GameSession
 
     private static IEnumerable<string> Strings(JsonNode? node) =>
         node is JsonArray array ? array.OfType<JsonValue>().Select(v => v.TryGetValue(out string? s) ? s : null).OfType<string>() : [];
+
+    // a field of a value that is not an object is simply not there
+    private static JsonNode? At(JsonNode? node, string key) => (node as JsonObject)?[key];
 
     private static double? Number(JsonNode? node) =>
         node is JsonValue v && v.TryGetValue(out double x) && double.IsFinite(x) ? x : null;

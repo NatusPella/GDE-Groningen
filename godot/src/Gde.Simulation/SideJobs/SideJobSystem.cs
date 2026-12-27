@@ -362,6 +362,15 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
         foreach (var p in s.Context.Members) enqueue(new StopJobCommand(p));
     }
 
+    /// <summary>Rounds and shifts of a side job of the old game (sidejobs.js): the higher count stays.</summary>
+    public void Import(PlayerId player, string job, int rounds, int shifts)
+    {
+        if (!data.Jobs.ContainsKey(job)) return;
+        var key = (player.Value, job);
+        if (rounds > _rounds.GetValueOrDefault(key)) _rounds[key] = rounds;
+        if (shifts > _shiftsWorked.GetValueOrDefault(key)) _shiftsWorked[key] = shifts;
+    }
+
     public JsonNode Save()
     {
         var list = new JsonArray();

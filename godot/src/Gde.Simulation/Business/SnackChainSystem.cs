@@ -142,6 +142,14 @@ public sealed class SnackChainSystem(BusinessCatalog catalog, IWallet wallet) : 
         }
     }
 
+    /// <summary>A snack bar of the old chain (snackrules.js), with its level and what is in the till.</summary>
+    public void Import(PlayerId player, string bar, int level, double till)
+    {
+        if (bar.Length is 0 or > 60 || Find(player, bar) is not null || Owned(player).Count >= _rules.MaxOutlets) return;
+        if (!_chains.TryGetValue(player, out var chain)) _chains[player] = chain = [];
+        chain.Add(new SnackBar { Id = bar, Level = Math.Clamp(level, 0, _rules.MaxLevel), Till = double.IsFinite(till) ? Math.Clamp(till, 0, 1e6) : 0 });
+    }
+
     public JsonNode Save() => SaveJson.Players(_chains, chain => new JsonArray(chain.Select(b =>
         (JsonNode)new JsonObject { ["id"] = b.Id, ["level"] = b.Level, ["till"] = b.Till }).ToArray()));
 

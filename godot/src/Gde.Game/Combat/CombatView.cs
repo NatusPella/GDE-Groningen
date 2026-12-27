@@ -29,7 +29,7 @@ public partial class CombatView : Node
     private readonly PlayerId _me;
     private readonly Node3D _walker;
     private readonly Camera3D _camera;
-    private readonly CombatOptions _options = CombatOptions.Load();
+    private readonly CombatOptions _options = CombatOptions.Shared;
     private readonly List<Drop> _drops = [];
     private CombatEffects _effects = null!;
     private CombatHud _hud = null!;

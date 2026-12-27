@@ -33,6 +33,10 @@ public static class JsSettings
         };
     }
 
+    /// <summary>Blood was switched off in the old game; it then stays off here too.</summary>
+    public static bool GoreRefused(IReadOnlyDictionary<string, string> localStorage) =>
+        Read(localStorage)["gore"] is JsonValue v && v.TryGetValue(out bool on) && !on;
+
     public static GameSettings Apply(GameSettings current, IReadOnlyDictionary<string, string> localStorage)
     {
         var js = Read(localStorage);

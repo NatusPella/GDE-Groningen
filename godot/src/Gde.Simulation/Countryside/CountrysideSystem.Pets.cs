@@ -92,6 +92,7 @@ public sealed partial class CountrysideSystem
             var p = _players[i];
             if (!_keepers.TryGetValue(p.Id, out var keeper)) continue;
             var day = _environment.Day;
+            if (keeper.Day < 0) keeper.Day = day;
             // care drops by 10 per calendar day
             if (day > keeper.Day)
             {
@@ -182,6 +183,15 @@ public sealed partial class CountrysideSystem
             players[id.Value.ToString()] = new JsonObject { ["day"] = keeper.Day, ["seen"] = keeper.Seen, ["pets"] = pets };
         }
         return new JsonObject { ["players"] = players };
+    }
+
+    /// <summary>A cat or dog of the old game (dierenbezit.js).</summary>
+    public void ImportPet(PlayerId player, AnimalKind kind, int care)
+    {
+        if (kind is not (AnimalKind.Dog or AnimalKind.Cat)) return;
+        // -1: care counts from the first day seen here, not from the old calendar
+        if (!_keepers.TryGetValue(player, out var keeper)) _keepers[player] = keeper = new Keeper { Day = -1 };
+        if (!keeper.Pets.Exists(p => p.Kind == kind)) keeper.Pets.Add(new Pet { Kind = kind, Care = Math.Clamp(care, 0, 100) });
     }
 
     public void Adopt(PlayerId player, JsonObject share)

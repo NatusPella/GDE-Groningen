@@ -121,6 +121,24 @@ public sealed class ProfileSystem : ISystem
         }
     }
 
+    /// <summary>The level, own options and start flat of the old game, where nothing was chosen yet.</summary>
+    public void Import(PlayerId player, Difficulty? level, IEnumerable<(string Option, string Value)> custom, string? home, SimContext context)
+    {
+        var choice = Get(player);
+        if (home is not null && choice.Home is null && Homes.Contains(home)) choice.Home = home;
+        if (level is not { } chosen || choice.Level is not null || choice.Custom.Count > 0) return;
+        (choice.Level, choice.Resolved) = (chosen, null);
+        var world = _world.Level is null && Alone(player, context);
+        if (world) SetWorld(chosen);
+        foreach (var (option, value) in custom)
+        {
+            if (!DifficultyOptions.Valid(option, value)) continue;
+            var def = DifficultyOptions.Find(option)!;
+            Put(choice.Custom, def, (int)chosen, value);
+            if (world && def.World) SetWorldOption(option, value);
+        }
+    }
+
     private static void Put(SortedDictionary<string, string> custom, OptionDef def, int level, string value)
     {
         if (def.Presets[level] == value) custom.Remove(def.Key);
