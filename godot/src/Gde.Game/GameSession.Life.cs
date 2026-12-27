@@ -61,8 +61,11 @@ public sealed partial class GameSession
             switch (happened)
             {
                 case ActivityStarted started when Watched.Contains(started.Activity) && context.Find(started.Player) is { } p:
-                    _leaving.RemoveAll(l => l.Key == Name(started.Player, started.Activity));
-                    context.Publish(new CrowdRequested(Name(started.Player, started.Activity), p.Position, Radius, People));
+                    var key = Name(started.Player, started.Activity);
+                    for (var i = _leaving.Count - 1; i >= 0; i--)
+                        if (_leaving[i].Key == key)
+                            _leaving.RemoveAt(i);
+                    context.Publish(new CrowdRequested(key, p.Position, Radius, People));
                     break;
                 case ActivityFinished finished when Watched.Contains(finished.Activity):
                     if (finished.Medal > 0 || finished.NewRecord) context.Publish(new CrowdCheered(Name(finished.Player, finished.Activity)));
