@@ -227,8 +227,8 @@ public partial class MapScreen : Control
             if (!Listed(pin, tier)) continue;
             var at = view.ToScreen(pin.X, pin.Y);
             if (at.X < -20 || at.Y < -20 || at.X > Size.X + 20 || at.Y > Size.Y + 20) continue;
-            // the game's own pins are always drawn
-            Claim(at);
+            // what is yours is always drawn; a plain pin on a taken spot (the stop across the road) is left out
+            if (!Claim(at) && pin.Tone == PinTone.Plain) continue;
             MapIcons.Draw(canvas, font, at, pin.Layer, 9, MapOverlay.Colour(pin.Tone));
             if (On("names") && _scale > 0.9f && pin.Label is { } label)
                 _pinNames.Add((at + new Vector2(0, 26), label, 16));
@@ -236,7 +236,9 @@ public partial class MapScreen : Control
     }
 
     private bool Listed(in MapPin pin, int tier) =>
-        On(pin.Layer) && (pin.Layer != "halte" || tier >= 3) && MapLegend.Shown(pin.Layer, tier, On("alleenBelangrijk"))
+        // zoomed out to the province only what is yours stays: hundreds of houses for sale bury the land and its names
+        (tier >= 2 || pin.Tone is PinTone.Own or PinTone.Ready || pin.Layer is "car" or "companion")
+        && On(pin.Layer) && (pin.Layer != "halte" || tier >= 3) && MapLegend.Shown(pin.Layer, tier, On("alleenBelangrijk"))
         && (pin.Layer != "percelen" || !On("oogstklaarAlleen") || pin.Tone == PinTone.Ready);
 
 
@@ -562,6 +564,9 @@ public partial class MapScreen : Control
             foreach (var station in map.Province.Destinations.Values)
                 if (station.Station && view.ToScreen(station.X, station.Y) is var at && OnScreen(at) && _scale > 0.02f)
                     if (Claim(at)) MapIcons.Draw(canvas, font, at, "trein");
+        // no name under the line about your goal or under the scale bar
+        _labels.Add(new Rect2(Size.X / 2 - 160, Size.Y - 78, 320, 34));
+        _labels.Add(new Rect2(Size.X - 250, Size.Y - 72, 250, 72));
         // names after the pins, so that no name runs through one; biggest first
         if (On("names")) PaintSettlements(canvas, font, map.Province, view);
         if (On("wijken") && _scale is > 0.15f and < 1.6f)
@@ -574,6 +579,7 @@ public partial class MapScreen : Control
         {
             var at = view.ToScreen(where.X, where.Y);
             if (!On("bijbaan")) break;
+            if (MapIcons.Tier(_scale) < 2 || !Claim(at)) continue;
             MapPainter.Spot(canvas, at);
             if (On("names") && _scale > 0.35f) Label(canvas, font, at + new Vector2(0, 20), label, 16);
         }

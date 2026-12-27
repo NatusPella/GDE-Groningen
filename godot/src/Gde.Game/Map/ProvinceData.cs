@@ -118,8 +118,8 @@ public sealed class ProvinceData
         var chain = sorted[0][0].X >= sorted[0][^1].X ? sorted[0] : [.. Enumerable.Reverse(sorted[0])];
         Coast = [.. chain];
         var (east, west) = (chain[0], chain[^1]);
-        // east to west along the coast, then round the north
-        Sea = [.. chain, new(west.X - 30000, west.Y), new(west.X - 30000, -80000), new(east.X + 400, -80000), new(east.X + 400, east.Y)];
+        // east to west along the coast, then round the north; far out both ways, so the sea has no edge on screen
+        Sea = [.. chain, new(west.X - 250000, west.Y), new(west.X - 250000, -250000), new(east.X + 250000, -250000), new(east.X + 250000, east.Y)];
         Islands.AddRange(sorted.Skip(1).Where(p => p[0] == p[^1] && Length(p) > 2000).Select(p => p.ToArray()));
     }
 
