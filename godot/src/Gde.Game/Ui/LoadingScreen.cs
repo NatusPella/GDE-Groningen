@@ -58,7 +58,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         Strip(back, column, s);
 
         var foot = UiTheme.Row((int)(12 * s));
-        foot.AddChild(TitleArt.Plate(TitleArt.Label("18", (int)(16 * s)), (int)(9 * s), (int)(5 * s), 3, 2));
+        foot.AddChild(TitleArt.Plate(TitleArt.Label(texts[new("title.age")], (int)(16 * s)), (int)(9 * s), (int)(5 * s), 3, 2));
         var light = UiTheme.Row((int)(8 * s));
         light.AddChild(TitleArt.IconRect("energie", (int)(22 * s)));
         light.AddChild(TitleArt.Label(texts[new("title.load.flashing")], (int)(16 * s), false));

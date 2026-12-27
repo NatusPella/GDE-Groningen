@@ -21,7 +21,7 @@ public partial class Main
     private string Word(string key) => Translate(new TextKey(key));
 
     // the name on a tile: at most two words, so long ones have a short one next to them in the texts
-    private string TileName(string key) => Word("short." + key) is var shorter && shorter != "short." + key ? shorter : Word(key);
+    private string TileName(string key) => Word("tilename." + key) is var shorter && shorter != "tilename." + key ? shorter : Word(key);
 
     private void SpelenPages(UiSystems ui)
     {
