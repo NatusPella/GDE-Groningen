@@ -366,8 +366,9 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     protected override string State()
     {
         Lan.CopyPlayers(_players);
-        return base.State() + $"|{_chosen.Value}|{_changed}|{Lan.Session.Combat.View(Lan.Me).Passive}" + string.Concat(_players.Select(p =>
-            $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}{Lan.Session.Colours.Of(p.Id)}{Lan.InVehicle(p.Id)}"));
+        return base.State() + Lan.Session.Groups.Save().ToJsonString()
+            + $"|{_chosen.Value}|{_changed}|{Lan.Session.Combat.View(Lan.Me).Passive}" + string.Concat(_players.Select(p =>
+            $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}{Lan.Session.Colours.Of(p.Id)}{Lan.InVehicle(p.Id)}{Lan.Session.Story.CurrentStep(p.Id)?.Id}"));
     }
 
     public override void _Process(double delta)
@@ -439,6 +440,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
         passive.Name = "passive";
         right.AddChild(passive);
+        if (!Lan.Session.Groups.Alone(Lan.Me))
+            right.AddChild(Named(UiKit.Knob("book-open", T("multiplayer.groups.own"), () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me))), "ownstory"));
         right.AddChild(Named(UiKit.Knob("sign-out", T("multiplayer.leave"), Lan.Leave), "leave"));
 
         var line = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -475,6 +478,17 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var distance = UiTheme.Label(" ", UiTheme.HelpSize, false, UiTheme.SoftInk);
         distance.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(distance);
+        // who plays what: the step of their own story, and whether that is with me
+        var story = Lan.Session.Story.CurrentStep(p.Id) is { } step ? T(step.Title) : " ";
+        var mate = !mine && Lan.Session.Groups.Together(Lan.Me, p.Id);
+        foreach (var line in new[] { story, mate ? T("multiplayer.groups.with_you") : " " })
+        {
+            var words = UiTheme.Label(line, UiTheme.HelpSize, false, UiTheme.SoftInk);
+            words.HorizontalAlignment = HorizontalAlignment.Center;
+            words.ClipText = true;
+            words.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            column.AddChild(words);
+        }
         button.AddChild(column);
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (column.OffsetLeft, column.OffsetRight) = (12, -12);
@@ -525,6 +539,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         Add("remove", "x", "multiplayer.page.remove", () => Lan.Submit(new ProposeKickCommand(Lan.Me, id)));
         into.AddChild(row);
         into.AddChild(_says);
+        if (!Lan.Session.Groups.Together(Lan.Me, id))
+            into.AddChild(Named(UiKit.Knob("handshake", T("multiplayer.groups.ask"), () => Lan.Submit(new Gde.Story.InviteToGroup(Lan.Me, id))), "ask"));
     }
 }
 
