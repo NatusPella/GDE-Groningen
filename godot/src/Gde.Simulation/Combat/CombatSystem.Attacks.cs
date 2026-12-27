@@ -186,7 +186,12 @@ public sealed partial class CombatSystem
                 VelX = Math.Cos(a) * w.Speed, VelY = Math.Sin(a) * w.Speed,
             };
         }
-        if (w.Kind == WeaponKind.Gun) context.Publish(new PedestrianDisturbance(DisturbanceKind.Gunshot, player.Position, GunshotHeard));
+        if (w.Kind == WeaponKind.Gun)
+        {
+            context.Publish(new PedestrianDisturbance(DisturbanceKind.Gunshot, player.Position, GunshotHeard));
+            // a mission handles its own police
+            if (!_around.MissionActive(f.Id)) context.Publish(new Gde.Police.PoliceOffence(f.Id, Gde.Police.Offence.Gunfire, player.Position));
+        }
     }
 
     private void TickBullets(SimContext context)

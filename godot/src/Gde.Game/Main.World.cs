@@ -30,6 +30,7 @@ public partial class Main
     private VehicleFleet _fleet = null!;
     private WorldEffects _effects = null!;
     private PoliceView _policeView = null!;
+    private ClosureView _closureView = null!;
     private CityView? _cityView;
     private CharacterRenderer _people = null!;
     private CountrysideView _countrysideView = null!;
@@ -54,6 +55,7 @@ public partial class Main
         _fleet = new VehicleFleet(this, _session.VehicleCatalog);
         AddChild(_effects = new WorldEffects(_session.World, _session.CityGraph, _atmosphere));
         AddChild(_policeView = new PoliceView());
+        AddChild(_closureView = new ClosureView(_session.Closures));
         _people = CharacterRenderer.Create();
         _people.Surface = SurfaceUnder;
         AddChild(_people);
@@ -165,6 +167,7 @@ public partial class Main
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
 
+        _closureView.Update(Focus, _originX, _originY, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         _policeView.Spikes(_session.Vehicles.Spikes, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _originX, _originY);
         _policeView.Draw(Guest ? 1 : blend, _originX, _originY, _session.Clock.Night, _camera.Position, _session.Simulation.TickCount * Simulation.TickSeconds);
         _cityView?.Draw(_walkers.AsSpan(0, _walkerCount), Focus, _originX, _originY, Grounded, delta);

@@ -270,6 +270,7 @@ public sealed class ProvinceRouter : IRoutePlanner
     private readonly Lock _gate = new();
 
     public NavGraph MainRoads { get; }
+    private Action<NavGraph>? _correct;
 
     private ProvinceRouter(WorldIndex index, NavGraph main)
     {
@@ -278,7 +279,7 @@ public sealed class ProvinceRouter : IRoutePlanner
     }
 
     /// <summary>Reads every tile once; meant for a background thread.</summary>
-    public static ProvinceRouter Load(WorldIndex index)
+    public static ProvinceRouter Load(WorldIndex index, Action<NavGraph>? correct = null)
     {
         var rows = new List<NavRow>();
         var seen = new HashSet<(long, long, long, long)>();
@@ -289,7 +290,7 @@ public sealed class ProvinceRouter : IRoutePlanner
             foreach (var row in tile)
                 if (seen.Add(NavGraph.SegmentKey(row.A, row.B)))
                     rows.Add(row);
-        return new ProvinceRouter(index, Simplify(rows, SimplifyM));
+        return new ProvinceRouter(index, Simplify(rows, SimplifyM)) { _correct = correct };
     }
 
     /// <summary>Joins the segments of a road between two junctions and drops the points that hardly bend it.</summary>
@@ -396,6 +397,7 @@ public sealed class ProvinceRouter : IRoutePlanner
         for (var i = i0; i <= i1; i++)
         for (var j = j0; j <= j1; j++)
             if (_index.Tiles.TryGetValue((i, j), out var tile)) graph.Add(WorldIndex.Read(tile).Roads, seen);
+        _correct?.Invoke(graph);
         return new Router(graph);
     }
 

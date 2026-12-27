@@ -37,6 +37,12 @@ internal sealed class PlayerFile
     public bool CallNeedsVehicle;
     public int CallAppearance;
 
+    public double KnownUntil;
+    public double GunAt = Never, FirstShotAt = Never, SecondShotAt = Never;
+
+    public double Breath = PoliceRules.BreathMax, GrabReadyAt;
+    public bool Tired;
+
     public double BustTime;
     public int BustMode; // 0 none, 1 on foot, 2 in a vehicle
     public bool BustWarned;
@@ -95,7 +101,7 @@ internal sealed class PlayerFile
             ["swapped"] = Swapped, ["hasSwapped"] = HasSwapped, ["swappedAt"] = SwappedAt,
             ["calling"] = Calling, ["callAt"] = CallAt, ["callX"] = CallWhere.X, ["callY"] = CallWhere.Y,
             ["callNeedsVehicle"] = CallNeedsVehicle, ["callAppearance"] = CallAppearance,
-            ["speedingAt"] = SpeedingAt, ["disguisedAt"] = DisguisedAt, ["cameras"] = cameras,
+            ["speedingAt"] = SpeedingAt, ["knownUntil"] = KnownUntil, ["disguisedAt"] = DisguisedAt, ["cameras"] = cameras,
         };
     }
 
@@ -115,6 +121,7 @@ internal sealed class PlayerFile
         (Calling, CallAt, CallWhere) = (Flag("calling"), Number("callAt"), new WorldPos(Number("callX"), Number("callY")));
         (CallNeedsVehicle, CallAppearance) = (Flag("callNeedsVehicle"), Whole("callAppearance"));
         SpeedingAt = Number("speedingAt");
+        KnownUntil = data["knownUntil"].Num(0);
         DisguisedAt = data["disguisedAt"].Num(0);
         foreach (var camera in data["cameras"].Items())
         {

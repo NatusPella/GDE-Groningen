@@ -187,6 +187,16 @@ public sealed partial class VehicleSystem
     }
 
     /// <summary>Raw damage, scaled as in game/js/vehicle.js applyImpactDamage.</summary>
+    /// <summary>A police car in the back or the flank: the same harm as any crash, and a shove.</summary>
+    private void Rammed(Gde.Police.PoliceRam ram, SimContext context)
+    {
+        if (VehicleOf(ram.Player) is not { } v) return;
+        var closing = Math.Clamp(ram.Closing, 0, 14);
+        v.DriftX += Math.Cos(ram.Direction) * closing * 0.4;
+        v.DriftY += Math.Sin(ram.Direction) * closing * 0.4;
+        Damage(v, Collision.VehicleDamage(closing, 1), context);
+    }
+
     private void Damage(Vehicle v, double raw, SimContext context)
     {
         if (raw <= 0 || v.Wrecked) return;

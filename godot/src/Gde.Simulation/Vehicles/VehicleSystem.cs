@@ -88,6 +88,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     public void On(IEvent happened, SimContext context)
     {
         if (happened is VehicleStruck struck) Shot(struck, context);
+        if (happened is Gde.Police.PoliceShotHit bullet && VehicleOf(bullet.Player) is { } hit)
+            Shot(new VehicleStruck(bullet.Player, hit.Id, bullet.Damage * Gde.Police.PoliceRules.ShotVehicleScale), context);
+        if (happened is Gde.Police.PoliceRam ram) Rammed(ram, context);
         if (happened is NearMiss miss) FillNitro(miss);
         if (happened is SpikesDropped spikes)
         {

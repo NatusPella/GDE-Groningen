@@ -16,7 +16,8 @@ public sealed partial class PoliceSystem
 
     private sealed class Unit
     {
-        public bool Active, Sees, Deployed, Cutoff;
+        public bool Active, Sees, Deployed, Cutoff, Guard;
+        public double FireIn, RamUntil, RamReadyAt, RamBoost;
         public int Id;
         public PoliceUnitKind Kind;
         public PlayerId Target;
@@ -72,7 +73,9 @@ public sealed partial class PoliceSystem
             u.Position = at;
             u.Heading = Math.Atan2(facing.Y - at.Y, facing.X - at.X);
             u.Speed = u.SightTimer = u.RouteTimer = u.GoalUntil = u.Until = u.IdleSince = 0;
-            u.Sees = u.Deployed = u.Cutoff = false;
+            u.Sees = u.Deployed = u.Cutoff = u.Guard = false;
+            u.RamUntil = u.RamReadyAt = u.RamBoost = 0;
+            u.FireIn = -1;
             u.RouteCount = u.RouteAt = 0;
             return u;
         }
@@ -119,7 +122,7 @@ public sealed partial class PoliceSystem
             switch (u.Kind)
             {
                 case PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor: cars++; break;
-                case PoliceUnitKind.Foot: foot++; break;
+                case PoliceUnitKind.Foot: if (!u.Guard) foot++; break;
                 case PoliceUnitKind.Motor: motors++; break;
                 case PoliceUnitKind.Helicopter: helis++; break;
                 case PoliceUnitKind.Roadblock: roadblock = true; break;
@@ -171,25 +174,49 @@ public sealed partial class PoliceSystem
         file.NextRoadblock = now + 3;
         var ahead = 95 + Math.Min(45, file.Speed * 2.5);
         var at = new WorldPos(player.Position.X + Math.Cos(file.Direction) * ahead, player.Position.Y + Math.Sin(file.Direction) * ahead, player.Position.Height);
+        var speed = Rules.FastRoadMps;
         if (_router is not null)
         {
             var node = _router.Nearest(at.X, at.Y, Access.Car);
             if (node < 0) return;
             var p = _router.Node(node);
             at = new WorldPos(p.X, p.Y, at.Height);
+            speed = _router.SpeedAt(node);
         }
         if (!FarFromEveryone(at, 70, context)) return;
-        // two cars across the road
-        var (sx, sy) = (-Math.Sin(file.Direction) * 2.1, Math.Cos(file.Direction) * 2.1);
-        for (var side = -1; side <= 1; side += 2)
+        // the cars stand across the road, turned a little, two officers beside them
+        var (fx, fy) = (Math.Cos(file.Direction), Math.Sin(file.Direction));
+        var (sx, sy) = (-fy, fx);
+        var cars = Rules.RoadblockCars(speed, file.Stars);
+        var random = context.Random;
+        var spacing = cars == 4 ? 3.6 : Rules.RoadblockSpacing;
+        for (var i = 0; i < cars; i++)
         {
-            var spot = new WorldPos(at.X + sx * side, at.Y + sy * side, at.Height);
-            if (Add(PoliceUnitKind.Roadblock, file.Player, spot, new WorldPos(spot.X + sx, spot.Y + sy)) is { } u) u.Until = now + life;
+            var off = (i - (cars - 1) / 2.0) * spacing;
+            var side = off > 0.01 ? 1 : off < -0.01 ? -1 : random.NextDouble() < 0.5 ? 1 : -1;
+            Block(file, at, off, 0, side, 0.35, now + life);
+        }
+        if (file.Stars >= 4 && random.NextDouble() < Rules.RoadblockExtraChance)
+            Block(file, at, (random.NextDouble() - 0.5) * 2, Rules.RoadblockExtraBack, random.NextDouble() < 0.5 ? 1 : -1, 0.6, now + life);
+        var outer = (cars - 1) / 2.0 * spacing;
+        for (var i = 0; i < Rules.RoadblockOfficers; i++)
+        {
+            var side = i == 0 ? 1 : -1;
+            var spot = new WorldPos(at.X - fx * 3 + sx * side * (outer + 1.2), at.Y - fy * 3 + sy * side * (outer + 1.2), at.Height);
+            if (Add(PoliceUnitKind.Foot, file.Player, spot, player.Position) is { } officer) (officer.Guard, officer.Until) = (true, now + life);
         }
         file.NextRoadblock = now + every;
         // from four stars a spike strip lies in front of the block (a flat tyre, nothing worse)
         if (file.Stars >= SpikesFrom)
-            context.Publish(new Gde.Vehicles.SpikesDropped(new WorldPos(at.X - Math.Cos(file.Direction) * 9, at.Y - Math.Sin(file.Direction) * 9, at.Height), file.Direction));
+            context.Publish(new Gde.Vehicles.SpikesDropped(new WorldPos(at.X - fx * 9, at.Y - fy * 9, at.Height), file.Direction));
+    }
+
+    private void Block(PlayerFile file, WorldPos at, double off, double back, int side, double turn, double until)
+    {
+        var (fx, fy) = (Math.Cos(file.Direction), Math.Sin(file.Direction));
+        var spot = new WorldPos(at.X - fy * off - fx * back, at.Y + fx * off - fy * back, at.Height);
+        var angle = file.Direction + side * Math.PI / 2 + side * turn;
+        if (Add(PoliceUnitKind.Roadblock, file.Player, spot, new WorldPos(spot.X + Math.Cos(angle), spot.Y + Math.Sin(angle))) is { } u) u.Until = until;
     }
 
     private void UpdateUnits(SimContext context)
@@ -238,7 +265,15 @@ public sealed partial class PoliceSystem
                 if (now > u.Until || distance < RoadblockWake) u.Kind = PoliceUnitKind.Patrol;
                 continue;
             }
+            if (u.Guard)
+            {
+                // a posted officer waits by the block until it is lifted or you are on top of it
+                if (now <= u.Until && distance >= RoadblockWake) continue;
+                u.Guard = false;
+            }
             Drive(u, file, player, distance, context);
+            if (u.Kind == PoliceUnitKind.Foot) Grab(u, file, player, context);
+            else if (u.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Motor) Fire(u, file, player, context);
         }
     }
 
@@ -275,6 +310,8 @@ public sealed partial class PoliceSystem
             if (targetInVehicle && distance >= DirectRange) goal = Ahead(u, file, player, distance);
         }
         var direct = _router is null || (!file.Searching && u.Sees && distance < DirectRange) || u.Position.DistanceTo(goal) < 12;
+        var ramming = Ramming(u, file, player, distance, targetInVehicle, direct, context);
+        if (ramming) (goal, stop) = (player.Position, 0);
 
         double wanted;
         if (onFoot) wanted = FootCopSpeed;
@@ -290,12 +327,13 @@ public sealed partial class PoliceSystem
             if (u.Kind == PoliceUnitKind.Interceptor) top *= Rules.InterceptorBoost;
             if (u.Kind == PoliceUnitKind.Motor) top = 15.5;
             var theirs = targetInVehicle ? file.Speed : 0;
-            if (file.Searching) wanted = top * 0.55;
+            if (ramming) wanted = theirs + u.RamBoost;
+            else if (file.Searching) wanted = top * 0.55;
             else if (distance > 70) wanted = top * (distance > 110 ? 0.95 : 0.88);
             else if (direct) wanted = targetInVehicle ? theirs + Math.Clamp((distance - CarStop) * 0.35, -4, 4) : Math.Clamp((distance - FootStop) * 0.7, 0, 9);
             else wanted = Math.Clamp((targetInVehicle ? theirs : 7) + 2 + distance * 0.06, 10, top * 0.92);
             if (!file.Searching && !targetInVehicle && distance <= FootStop) wanted = 0;
-            wanted = Math.Clamp(wanted, 0, top);
+            wanted = Math.Clamp(wanted, 0, ramming ? theirs + u.RamBoost : top);
         }
         var change = wanted - u.Speed;
         var rate = change > 0 ? (onFoot ? 8 : Rules.Acceleration(file.Stars)) : 9;
@@ -310,6 +348,108 @@ public sealed partial class PoliceSystem
         if (step <= 1e-6) return;
         u.Heading = Math.Atan2(aim.Y - u.Position.Y, aim.X - u.Position.X);
         u.Position = new WorldPos(u.Position.X + Math.Cos(u.Heading) * step, u.Position.Y + Math.Sin(u.Heading) * step, player.Position.Height);
+    }
+
+    /// <summary>PIT-style: a fleeing vehicle is rammed now and then, a two-wheeler far more often.</summary>
+    private bool Ramming(Unit u, PlayerFile file, Player player, double distance, bool inVehicle, bool direct, SimContext context)
+    {
+        if (u.Kind is not (PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor) || !inVehicle || file.Searching)
+        {
+            u.RamUntil = 0;
+            return false;
+        }
+        var now = Now(context);
+        var random = context.Random;
+        if (u.RamUntil > 0)
+        {
+            var contact = distance <= Rules.RamContact;
+            if (!contact && now < u.RamUntil && distance < Rules.RamAbortDistance) return true;
+            if (contact) context.Publish(new PoliceRam(file.Player, Math.Max(0, u.Speed - file.Speed), u.Heading));
+            u.RamUntil = 0;
+            u.RamReadyAt = now + Rules.RamPauseMin + random.NextDouble() * (Rules.RamPauseMax - Rules.RamPauseMin);
+            return false;
+        }
+        if (u.RamReadyAt <= 0) u.RamReadyAt = now + 1 + random.NextDouble() * 3;
+        if (!direct || now < u.RamReadyAt || distance > Rules.RamStartDistance || distance < Rules.RamMinDistance || file.Speed < Rules.RamMinSpeed) return false;
+        // only from behind
+        if ((u.Position.X - player.Position.X) * Math.Cos(file.Direction) + (u.Position.Y - player.Position.Y) * Math.Sin(file.Direction) > 2) return false;
+        var light = _surroundings.OnTwoWheels(file.Player);
+        var rate = (light ? Rules.RamRateLight : Rules.RamRate) * (file.Stars >= 2 ? 1 : 0.5);
+        if (random.NextDouble() > rate * context.Delta) return false;
+        u.RamUntil = now + Rules.RamSeconds;
+        u.RamBoost = light ? Rules.RamBoostLight : Rules.RamBoost + random.NextDouble() * Rules.RamBoostSpread;
+        return true;
+    }
+
+    private void Grab(Unit u, PlayerFile file, Player player, SimContext context)
+    {
+        var now = Now(context);
+        if (now < file.GrabReadyAt || file.Speed < Rules.GrabMinSpeed || u.Position.DistanceTo(player.Position) > Rules.GrabReach
+            || _surroundings.InVehicle(file.Player)) return;
+        file.GrabReadyAt = now + Rules.GrabPause;
+        context.Publish(new PlayerStumbled(file.Player));
+    }
+
+    // ---- shooting (police.js maybeFire) ----
+
+    private struct Shot
+    {
+        public bool Active;
+        public PlayerId Target;
+        public double X, Y, Height, DirX, DirY, Left;
+    }
+
+    private readonly Shot[] _shots = new Shot[32];
+
+    private void Fire(Unit u, PlayerFile file, Player player, SimContext context)
+    {
+        if (file.Stars < Rules.FireStars || file.Searching || !file.Seen || !u.Sees || _surroundings.CannotBeArrested(file.Player)) return;
+        if (u.FireIn < 0) u.FireIn = Rules.ShotFirstDelay + context.Random.NextDouble();
+        u.FireIn -= context.Delta;
+        if (u.FireIn > 0) return;
+        var distance = u.Position.DistanceTo(player.Position);
+        if (distance > Rules.FireRange || distance < 1) return;
+        u.FireIn = Rules.ShotPause + context.Random.NextDouble() * Rules.ShotPauseSpread;
+        // through the window on the driver's side, not out of the front bumper
+        var (fx, fy) = (Math.Cos(u.Heading), Math.Sin(u.Heading));
+        var from = new WorldPos(u.Position.X + fx * Rules.ShotForward + fy * Rules.ShotSide, u.Position.Y + fy * Rules.ShotForward - fx * Rules.ShotSide, player.Position.Height);
+        var length = from.DistanceTo(player.Position);
+        if (length < 1e-3) return;
+        for (var i = 0; i < _shots.Length; i++)
+        {
+            if (_shots[i].Active) continue;
+            _shots[i] = new Shot
+            {
+                Active = true, Target = file.Player, X = from.X, Y = from.Y, Height = from.Height,
+                DirX = (player.Position.X - from.X) / length, DirY = (player.Position.Y - from.Y) / length, Left = Rules.FireRange + 4,
+            };
+            context.Publish(new PoliceShotFired(file.Player, from, player.Position));
+            return;
+        }
+    }
+
+    private void UpdateShots(SimContext context)
+    {
+        for (var i = 0; i < _shots.Length; i++)
+        {
+            ref var shot = ref _shots[i];
+            if (!shot.Active) continue;
+            var step = Math.Min(shot.Left, Rules.ShotSpeed * context.Delta);
+            var from = new WorldPos(shot.X, shot.Y, shot.Height);
+            var to = new WorldPos(shot.X + shot.DirX * step, shot.Y + shot.DirY * step, shot.Height);
+            (shot.X, shot.Y, shot.Left) = (to.X, to.Y, shot.Left - step);
+            if (context.Find(shot.Target) is { Connected: true } player)
+            {
+                var radius = _surroundings.InVehicle(shot.Target) ? Rules.CarBodyRadius : Rules.BodyRadius;
+                if (SegmentDistance(player.Position, from, to) <= radius)
+                {
+                    shot.Active = false;
+                    context.Publish(new PoliceShotHit(shot.Target, Rules.ShotDamage));
+                    continue;
+                }
+            }
+            if (shot.Left <= 0 || !_surroundings.SightClear(from, to)) shot.Active = false;
+        }
     }
 
     /// <summary>Where a fleeing vehicle is heading: aim ahead of it, or cut it off (pursuitrules.js).</summary>
