@@ -36,7 +36,7 @@ public sealed class SideJobView
     public int ShiftNumber, Round, Streak;
 }
 
-public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, double Value = 0, TextKey? Of = null);
+public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, double Value = 0, TextKey? Of = null, bool KeepsStreak = true, bool HelpersOnly = false);
 
 /// <summary>The shared surroundings of one shift, reused every tick.</summary>
 public sealed class RunContext
@@ -86,7 +86,13 @@ public abstract class JobRun(SideJobDef def)
         "papers" => new PaperRun(def),
         "freight" => new FreightRun(def),
         "timetable" => new TimetableRun(def),
-        "ride" => new RideRun(def),
+        "ride" => def.Id switch
+        {
+            "vismarktkoerier" => new FishRun(def),
+            "fietsdepot" => new DepotRun(def),
+            "verhuizing" => new MoveRun(def),
+            _ => new RideRun(def),
+        },
         "rules" => new RuleRun(def),
         "desk" => new DeskRun(def, data.Questions[def.Desk!.Set], data.FlavorOf(def.Id).Verdicts),
         "rhythm" => new RhythmRun(def),
@@ -142,8 +148,8 @@ public abstract class JobRun(SideJobDef def)
     protected int HelpTip => Helped * (Def.Help?.Tip ?? 0);
     protected bool HelperNear(RunContext c, PlayerId helper, WorldPos target) => c.Position(helper).DistanceTo(target) <= (Def.Help?.Range ?? 8);
 
-    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0, double value = 0, TextKey? of = null) =>
-        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp, value, of);
+    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0, double value = 0, TextKey? of = null, bool keepsStreak = true, bool helpersOnly = false) =>
+        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp, value, of, keepsStreak, helpersOnly);
 
     protected void Fail(TextKey why) => Outcome ??= new RoundOutcome(true, 0, 0, false, why);
 

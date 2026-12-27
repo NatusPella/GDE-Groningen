@@ -10,7 +10,11 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     private WorldPos _target;
     private int _q, _right, _wrong, _score, _poging;
     private bool _asking;
-    private double _left;
+    private double _left, _attention;
+    private int _fast;
+
+    private bool Party => Def.Id == "studentenfeest";
+    private bool Tour => Def.Id == "toeristengids";
 
     private DeskDef Desk => Def.Desk!;
     public WorldPos Target => _target;
@@ -33,7 +37,8 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     protected override void Start(RunContext c)
     {
         _order.Clear();
-        var n = Desk.Score ? 3 : Math.Min(Desk.Questions, set.Length);
+        // a longer party and a longer walk at a higher level (sidejobpack_rules.js)
+        var n = Desk.Score ? 3 : Math.Min(set.Length, Party ? 5 + (int)Math.Round(c.LevelPart * 3) : Tour ? (c.Level >= 3 ? 4 : 3) : Desk.Questions);
         // a court round is one dossier: its questions belong together
         if (set[0].Facts is not null)
         {
@@ -46,8 +51,23 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
                 var pick = c.Random.Below(set.Length);
                 if (!_order.Contains(pick)) _order.Add(pick);
             }
+        _used.Clear();
+        _lastKind = null;
         _target = c.Round > 0 && Desk.NextDist is { } d ? c.World.StreetPoint(_target, d[0], d[1], c.Random) : Def.Start;
         (_q, _right, _wrong, _score, _poging, _asking) = (0, 0, 0, 0, 0, false);
+        (_attention, _fast) = (0.6, 0);
+    }
+
+    private readonly List<int> _used = [];
+    private string? _lastKind;
+
+    private void Offer(RunContext c, bool strong)
+    {
+        var count = 0;
+        var chosen = -1;
+        for (var i = 0; i < set.Length; i++)
+            if (set[i].Points >= 2 == strong && !_used.Contains(i) && c.Random.Below(++count) == 0) chosen = i;
+        if (chosen >= 0) _shown.Add(chosen);
     }
 
     private void Ask(RunContext c)
@@ -56,10 +76,18 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         if (Desk.Score)
         {
             // three different actions out of the whole list
+            // always one strong and one weak one in the offer
+            Offer(c, strong: true);
+            Offer(c, strong: false);
             while (_shown.Count < 3)
             {
                 var pick = c.Random.Below(set.Length);
-                if (!_shown.Contains(pick)) _shown.Add(pick);
+                if (!_shown.Contains(pick) && !_used.Contains(pick)) _shown.Add(pick);
+            }
+            for (var i = _shown.Count - 1; i > 0; i--)
+            {
+                var j = c.Random.Below(i + 1);
+                (_shown[i], _shown[j]) = (_shown[j], _shown[i]);
             }
         }
         else
@@ -86,6 +114,7 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         if (Desk.Seconds <= 0 || (_left -= c.Delta) > 0) return;
         c.Say(Texts.TooSlow);
         _wrong++;
+        if (Tour) _attention = Math.Max(0, _attention - 0.2);
         Advance(c);
     }
 
@@ -95,31 +124,53 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         if (Desk.Score)
         {
             var action = set[_shown[choice]];
-            _score += action.Points;
+            // changing the kind of action is a point extra
+            _score += action.Points + (_lastKind is not null && _lastKind != action.Kind && action.Points > 0 ? 1 : 0);
+            _lastKind = action.Kind;
+            _used.Add(_shown[choice]);
             _poging++;
             if (action.Reply is { } reply) c.Say(new TextKey(reply));
             if (_score < Desk.Goal && _poging < 3) { Ask(c); return; }
             var gone = _score >= Desk.Goal;
             var quick = gone && _poging <= 2;
-            Complete(quick ? Desk.PayBase + Desk.PerRight : gone ? Desk.PayBase : Desk.PayBase / 2, (quick ? Desk.TipAll : 0) + HelpTip, quick, gone ? Texts.GroupGone : Texts.GroupBored);
+            Complete(quick ? Desk.PayBase + Desk.PerRight : gone ? Desk.PayBase : Desk.GiveUp, (quick ? Desk.TipAll : 0) + HelpTip, quick, gone ? Texts.GroupGone : Texts.GroupBored);
             return;
         }
-        if (choice == _shown.IndexOf(set[_order[_q]].Right)) { _right++; c.Say(Texts.Correct); }
-        else { _wrong++; c.Say(Texts.Wrong); }
+        if (choice == _shown.IndexOf(set[_order[_q]].Right))
+        {
+            _right++;
+            if (Party && _left >= (Desk.Seconds - Desk.SecondsPerLevel * c.LevelPart) / 2) _fast++;
+            if (Tour) _attention = Math.Min(1, _attention + 0.2);
+            c.Say(Texts.Correct);
+        }
+        else
+        {
+            _wrong++;
+            if (Tour) _attention = Math.Max(0, _attention - 0.1);
+            c.Say(Texts.Wrong);
+        }
         Advance(c);
     }
 
     private void Advance(RunContext c)
     {
         if (Desk.MaxWrong > 0 && _wrong >= Desk.MaxWrong) { Fail(Texts.TooManyWrong); return; }
+        if (Tour && _attention <= 0) { Fail(Texts.TooManyWrong); return; }
         if (++_q < _order.Count) { Ask(c); return; }
         var right = _right;
         // a second juror: one wrong answer is forgiven
         if (set[0].Facts is not null && c.Members.Count > 1 && _wrong > 0) right++;
         var all = right >= _order.Count;
+        double tip = all ? Desk.TipAll : 0;
+        // the guide is paid per stop, the answers count in the tip
+        var paid = Tour ? _order.Count : right;
+        if (Tour) tip = _attention * 18;
+        else if (Party) tip += _fast * 0.5;
+        // a run of fines gets a good officer a bit more
+        else if (Def.Id == "boa") tip = all && c.Streak >= 2 ? 6 : 0;
         // the verdict of the desk: all right, one short, or worse
         var verdict = verdicts is { Length: > 0 } ? new TextKey(verdicts[Math.Min(verdicts.Length - 1, Math.Max(0, _order.Count - right))]) : all ? Texts.DoneClean : Texts.Done;
-        Complete(Desk.PayBase + Desk.PerRight * right, (all ? Desk.TipAll : 0) + HelpTip, all, verdict);
+        Complete(Desk.PayBase + Desk.PerRight * paid, tip + HelpTip, all, verdict);
     }
 
     protected override bool CanHelp(RunContext c, PlayerId helper) => _asking && HelperNear(c, helper, _target);

@@ -1,3 +1,4 @@
+using Gde.Challenge;
 using Gde.Core;
 using Gde.Game.Atmosphere;
 using Gde.Game.Menu;
@@ -21,6 +22,8 @@ public partial class Main
         hud.GameLoaded += UseSavedDifficulty;
         hud.CommandIssued += command =>
         {
+            if (command is SetDifficultyOptionCommand option && DifficultyOptions.Find(option.Option) is { World: true } && _lan is { Online: true })
+                Send(new Gde.Net.ProposeGroupVoteCommand(Me, ProfileSystem.Topic(option.Option, option.Value)));
             if (command is not SetDifficultyCommand set) return;
             _activities?.UseDifficulty(set.Difficulty);
             ProposeWorldDifficulty(set.Difficulty);

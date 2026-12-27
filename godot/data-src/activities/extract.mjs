@@ -43,10 +43,10 @@ const sets = {
 // eggs lie off a landmark or a neighbourhood point of the city (achievementtracker.js eggSpots); the game moves
 // each one to the nearest open spot, so the anchor goes along
 const meta = JSON.parse(readFileSync(new URL('../../../game/stad.json', here), 'utf8')).meta;
-sets.eierballen = { radius: 2.5, items: CITY_EGGS.map((e) => {
+sets.eierballen = { radius: 2.5, allBonus: 1000, items: CITY_EGGS.map((e) => {
   const at = eggAnchor(e, meta), angle = (eggHash(e.key) % 3600) / 3600 * Math.PI * 2;
   const spot = at ? pt({ x: at.x + Math.cos(angle) * at.off, y: at.y + Math.sin(angle) * at.off }) : {};
-  return item('eierballen', eggId(e.key), e.title || e.titel || eggId(e.key), { anchor: e.at || e.key, ...spot });
+  return item('eierballen', eggId(e.key), e.title || e.titel || eggId(e.key), { reward: 50, anchor: e.at || e.key, ...spot });
 }) };
 sets.geheimen = { radius: 4, items: [
   ['kamer', 'Het kamertje onder de Martinitoren', 215.34, -0.6, 100],

@@ -38,7 +38,7 @@ public static class SideJobTests
         {
             var catalog = Catalog();
             Economy = EconomyModule.AddTo(Sim, catalog);
-            Jobs = SideJobsModule.AddTo(Sim, Data(), World, catalog.Rules.Jobs.PayMultiplier);
+            Jobs = SideJobsModule.AddTo(Sim, Data(), World);
             foreach (var p in players.Length > 0 ? players : [One]) Sim.Join(p, "speler " + p.Value);
             Step(2);
         }

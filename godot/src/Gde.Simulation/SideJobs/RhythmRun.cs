@@ -5,9 +5,9 @@ namespace Gde.SideJobs;
 /// <summary>Press on the beat: heckling the cabaret, milking the cows.</summary>
 public sealed class RhythmRun(SideJobDef def) : JobRun(def)
 {
-    private const double CabaretBeat = 7;
+    private const double CabaretBeat = 7, Cue = 5;
 
-    private int _beat, _beats, _hits, _perfect, _misses, _pulls, _cowMisses, _need;
+    private int _beat, _beats, _hits, _perfect, _misses, _pulls, _cowMisses, _need, _mate, _mateBeat;
     private double _t, _from, _to, _period;
     private bool _pressed;
 
@@ -34,7 +34,7 @@ public sealed class RhythmRun(SideJobDef def) : JobRun(def)
         _beats = Cabaret ? 5 : (int)Math.Round(5 + k);
         _need = Milk ? (int)Math.Round(6 + k) : 1;
         _period = 1.8 - 0.5 * k;
-        (_beat, _hits, _perfect, _misses) = (0, 0, 0, 0);
+        (_beat, _hits, _perfect, _misses, _mate, _mateBeat) = (0, 0, 0, 0, 0, -1);
         Window(c);
     }
 
@@ -67,7 +67,13 @@ public sealed class RhythmRun(SideJobDef def) : JobRun(def)
 
     public override void Act(RunContext c, PlayerId player, int choice)
     {
-        if (Outcome is not null || player != c.Leader && !Cabaret) return;
+        if (Outcome is not null) return;
+        // a second heckler calls along on the same beat
+        if (player != c.Leader)
+        {
+            if (Cabaret) Heckle(c);
+            return;
+        }
         if (_pressed) return;
         var at = Meter;
         var hit = at >= _from && at <= _to;
@@ -82,8 +88,18 @@ public sealed class RhythmRun(SideJobDef def) : JobRun(def)
         _pressed = true;
         if (!hit) { Miss(c); return; }
         _hits++;
-        if (Cabaret && Math.Abs(_t - 5) <= 0.18) _perfect++;
+        if (Cabaret && Math.Abs(_t - Cue) <= 0.18) _perfect++;
         c.Say(Texts.GoodTiming);
+    }
+
+    // bijbaanhulp.js medeGrapje: only after the cue, once per joke
+    private void Heckle(RunContext c)
+    {
+        var late = _t - Cue;
+        if (_mateBeat == _beat || late < 0 || late > 0.9) return;
+        _mateBeat = _beat;
+        _mate += late <= 0.4 ? 15 : 8;
+        c.Say(Texts.Helped);
     }
 
     private void Next(RunContext c)
@@ -92,7 +108,7 @@ public sealed class RhythmRun(SideJobDef def) : JobRun(def)
         var flawless = _misses == 0;
         if (Cabaret)
         {
-            var points = _perfect * 3 + (_hits - _perfect) + HelpPoints;
+            var points = _perfect * 3 + (_hits - _perfect) + _mate;
             if (points <= 0) { Fail(Texts.NoApplause); return; }
             Complete(0.6 * points, points >= 12 ? 4 : 0, points >= _beats * 3 * 0.6, Texts.Applause);
         }
@@ -100,14 +116,14 @@ public sealed class RhythmRun(SideJobDef def) : JobRun(def)
             Complete(4 + _beats, Math.Max(0, 6.0 * _hits / (_beats * _need) - _misses) + HelpTip, flawless, flawless ? Texts.DoneClean : Texts.Done);
     }
 
-    private int HelpPoints => Cabaret ? Helped * 2 : 0;
-
     // the second player: joins the heckle or milks a cow
-    protected override bool CanHelp(RunContext c, PlayerId helper) => HelperNear(c, helper, Def.Start) && (!Milk || _beat < _beats - 1);
+    protected override bool CanHelp(RunContext c, PlayerId helper) => HelperNear(c, helper, Def.Start)
+        && (Milk ? _beat < _beats - 1 : _mateBeat != _beat && _t - Cue is >= 0 and <= 0.9);
 
     protected override void ApplyHelp(RunContext c, PlayerId helper)
     {
         if (Milk) _beats--;
+        else Heckle(c);
     }
 
     public override void Describe(RunContext c, PlayerId player, SideJobView view)

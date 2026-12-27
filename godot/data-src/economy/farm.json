@@ -15,8 +15,8 @@
   { "id": "fruit", "name": "economy.crop.fruit", "field": "boomgaard", "seed": 60, "growHours": 36, "kg": 1500, "pricePerKg": 0.46 }
  ],
  "machines": [
-  { "id": "ploeg", "name": "economy.machine.ploeg", "tasks": ["plough"], "hire": 40, "buy": 600 },
-  { "id": "zaaimachine", "name": "economy.machine.zaaimachine", "tasks": ["sow", "fertilise"], "hire": 16, "buy": 500 },
+  { "id": "ploeg", "name": "economy.machine.ploeg", "tasks": ["plough", "cultivate"], "hire": 40, "buy": 600 },
+  { "id": "zaaimachine", "name": "economy.machine.zaaimachine", "tasks": ["sow", "fertilise", "spray"], "hire": 16, "buy": 500 },
   { "id": "rooier", "name": "economy.machine.rooier", "tasks": ["harvest"], "hire": 60, "buy": 900 }
  ]
 }

@@ -1,6 +1,7 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Activities;
+using Gde.Challenge;
 using Gde.Core;
 using Gde.Transit;
 using Gde.Vehicles;
@@ -655,6 +656,16 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             state.Engineer = player.Id;
     }
 
+    // difficulty.js qteStandVan: the own device setting of the JavaScript game starts at easy
+    private static (double Speed, double From, double To) Timing(TaskDef task, StoryRun run)
+    {
+        var easy = run.QuickTime != QteMode.Normal;
+        var grow = easy ? (task.ZoneTo - task.ZoneFrom) * 0.125 : 0;
+        var slack = grow + (run.Help ? HelpZone : 0);
+        var speed = task.Speeds[Math.Min(run.Count, task.Speeds.Length - 1)] * (easy ? 0.75 : 1);
+        return (speed, task.ZoneFrom - slack, task.ZoneTo + slack);
+    }
+
     private static void Act(State? state, Player player, long tick, SimContext context)
     {
         if (state is not { Task: { Type: TaskKind.Act } task, Run.Current: { Kind: StageKind.Signal, Signal: { } signal } }) return;
@@ -666,9 +677,9 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (state.PressedAt >= 0 && now - state.PressedAt < 0.8) return;
             if (task.Speeds.Length > 0)
             {
-                var meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], tick);
-                var slack = state.Run.Help ? HelpZone : 0;
-                var miss = meter < task.ZoneFrom - slack || meter > task.ZoneTo + slack;
+                var (speed, from, to) = Timing(task, state.Run);
+                var meter = Meter(speed, tick);
+                var miss = state.Run.QuickTime != QteMode.Skip && (meter < from || meter > to);
                 if (miss) context.Publish(new StoryNotice(player.Id, new TextKey("story.world.miss")));
                 // without a score a miss is just another try; with one it is a round that did not count
                 if (miss && task.GoodAt == 0) return;
@@ -761,9 +772,9 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         guide.PressToAct = task.Type == TaskKind.Act;
         if (guide.PressToAct && task.Speeds.Length > 0)
         {
-            guide.Meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], tick);
-            var slack = state.Run.Help ? HelpZone : 0;
-            (guide.ZoneFrom, guide.ZoneTo) = (task.ZoneFrom - slack, task.ZoneTo + slack);
+            var (speed, from, to) = Timing(task, state.Run);
+            guide.Meter = Meter(speed, tick);
+            (guide.ZoneFrom, guide.ZoneTo) = (from, to);
         }
         if (task.Type == TaskKind.Follow) guide.Target = new WorldPos(state.TargetX, state.TargetY);
         if (task.Type == TaskKind.Rail)

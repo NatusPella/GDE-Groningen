@@ -1,4 +1,6 @@
+using Gde.Challenge;
 using Gde.Game.Menu;
+using Gde.Police;
 
 namespace Gde.Game;
 
@@ -9,9 +11,32 @@ public sealed partial class GameSession
 
     private void AddProfile()
     {
-        Profile.World = factors => (Police.Settings, Traffic.DifficultyDensity) = (factors.Police, factors.Traffic);
-        Vehicles.DriverDamage = player => Profile.Factors(player).VehicleDamage;
-        Story.RewardScale = player => Profile.Factors(player).Income;
+        Profile.World = (level, options) =>
+        {
+            var police = level switch
+            {
+                Gde.Combat.Difficulty.Ontspannen => PoliceSettings.Relaxed,
+                Gde.Combat.Difficulty.Uitdagend => PoliceSettings.Hard,
+                _ => PoliceSettings.Normal,
+            };
+            Police.Settings = police with
+            {
+                Escape = options.PoliceEscape,
+                Units = options.PoliceUnits,
+                Roadblocks = options.PoliceRoadblocks switch { "minder" => RoadblockChoice.Fewer, "meer" => RoadblockChoice.More, _ => RoadblockChoice.Normal },
+            };
+            Traffic.DifficultyDensity = options.TrafficDensity;
+        };
+        Police.FineScale = player => Profile.Options(player).Fines;
+        Economy.Wallet.FineScale = player => Profile.Options(player).Fines;
+        Vehicles.DriverDamage = player => Profile.Options(player).VehicleDamage;
+        Vehicles.DriverAssist = player => Profile.Options(player).DriveAssist switch { Choice.On => true, Choice.Off => false, _ => null };
+        Combat.DamageTaken = player => Profile.Options(player).DamageTaken;
+        Story.RewardScale = player => Profile.Options(player).Income;
+        Business.Daily.IncomeScale = player => Profile.Options(player).Income;
+        Exploration.IncomeScale = player => Profile.Options(player).Income;
+        Story.Options = Profile.Options;
+        Activities.Tuning = player => ((Gde.Activities.Difficulty)(int)Profile.LevelFor(player), Profile.Options(player));
         Simulation.Add(Profile);
     }
 }

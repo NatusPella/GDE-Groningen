@@ -99,17 +99,22 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         {
             case FieldPhase.Fallow: Offer(FarmTask.Plough, TaskName(FarmTask.Plough)); break;
             case FieldPhase.Ploughed:
+                if (Own("ploeg") && (saved?["cultivated"]?.GetValue<double>() ?? 0) <= 0) Offer(FarmTask.Cultivate, TaskName(FarmTask.Cultivate));
                 foreach (var c in catalog.Farm.Crops)
                     if (c.Field == kind) Offer(FarmTask.Sow, F("businessui.farm.sow", T(c.Name)), c.Id);
                 break;
             case FieldPhase.Growing:
                 if ((saved?["manure"]?.GetValue<double>() ?? 0) <= 0) Offer(FarmTask.Fertilise, TaskName(FarmTask.Fertilise));
+                if (Own("zaaimachine") && (saved?["sprayed"]?.GetValue<double>() ?? 0) <= 0) Offer(FarmTask.Spray, TaskName(FarmTask.Spray));
                 break;
             default: Offer(FarmTask.Harvest, TaskName(FarmTask.Harvest)); break;
         }
         if (growth is { } grownSoFar) sheet.Meter(grownSoFar, state, [.. choices]);
         else sheet.Line(state, [.. choices]);
     }
+
+    private bool Own(string machine) =>
+        Section(economy.Farm)?["machines"] is JsonArray owned && owned.Any(m => m!.GetValue<string>() == machine);
 
     private string TaskName(FarmTask task) => T($"businessui.farm.do.{task.ToString().ToLowerInvariant()}");
 
@@ -141,6 +146,9 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
                 sheet.Line(F(sick ? "businessui.herd.sick" : "businessui.herd.healthy", herd.Count, T(species.Name)),
                     new Choice(F("businessui.herd.vet", vet), new CureHerdCommand(Me, p.Id), sick && Can(vet)),
                     new Choice(F("businessui.sell", business.Herds.SellValue(herd)), new SellHerdCommand(Me, p.Id)));
+                var tend = new List<Choice> { new(T("businessui.herd.feed"), new TendHerdCommand(Me, p.Id, false)) };
+                if (herd.Species == business.Catalog.Herds.Milker) tend.Add(new Choice(T("businessui.herd.milk"), new TendHerdCommand(Me, p.Id, true)));
+                sheet.Line("", [.. tend]);
             }
             else if (p.Leased) sheet.Line(T("businessui.herd.leased"));
             else

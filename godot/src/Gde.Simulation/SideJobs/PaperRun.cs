@@ -83,7 +83,7 @@ public sealed class PaperRun(SideJobDef def) : JobRun(def)
             for (var i = 0; i < _status.Count; i++)
                 if (_status[i] == Status.Open) _status[i] = Status.Container;
             _stack = 0;
-            Complete(lazy + box * 4.5 + mat * 2.7, 0, false, Texts.PaperDumped);
+            Complete(lazy + box * 4.5 + mat * 2.7, 0, false, Texts.PaperDumped, keepsStreak: false);
             return;
         }
         var house = NearestOpen(from);

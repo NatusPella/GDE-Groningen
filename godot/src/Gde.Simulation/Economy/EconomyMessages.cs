@@ -18,7 +18,8 @@ public sealed record BuyParcelCommand(PlayerId Player, string Parcel) : ICommand
 public sealed record SellParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record LeaseParcelCommand(PlayerId Player, string Parcel, bool Leased) : ICommand;
 
-public enum FarmTask { Plough, Sow, Fertilise, Harvest }
+// saved as numbers: only add at the end
+public enum FarmTask { Plough, Sow, Fertilise, Harvest, Cultivate, Spray }
 
 public sealed record StartFarmTaskCommand(PlayerId Player, string Field, FarmTask Task, string? Crop = null) : ICommand;
 public sealed record BuyMachineCommand(PlayerId Player, string Machine) : ICommand;
@@ -47,7 +48,11 @@ public sealed record CropDelivered(PlayerId Player, double Quality) : IEvent;
 /// <summary><see cref="Owned"/>: how many parcels the player has with this one.</summary>
 public sealed record ParcelBought(PlayerId Player, string Parcel, int Owned) : IEvent;
 /// <summary>A round of a shift succeeded. Aboard lists who was in the vehicle, for jobs that only pay those.</summary>
-public sealed record JobRoundCompleted(int Shift, int Base, int Tip, bool Flawless, int Xp = 0, IReadOnlyList<PlayerId>? Aboard = null) : IEvent;
+/// <summary>Factor works on the base inside the cap (night work); TempoShare is a part of the pay paid on top as tip.</summary>
+public sealed record JobRoundCompleted(int Shift, int Base, int Tip, bool Flawless, int Xp = 0, IReadOnlyList<PlayerId>? Aboard = null,
+    double Factor = 1, double TempoShare = 0, bool KeepsStreak = true, bool HelpersOnly = false) : IEvent;
+/// <summary>A traffic accident on the job: the boss smooths it over with the police, at a price.</summary>
+public sealed record JobAccident(int Shift, PlayerId Player, long Fine) : IEvent;
 public sealed record JobFailed(int Shift) : IEvent;
 
 // Events the economy publishes.

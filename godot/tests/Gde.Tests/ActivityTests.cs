@@ -227,8 +227,8 @@ public static class ActivitySharedTests
         bed.Outcome(Two, "skatepark", 4000);
         Check.Equal(2, bed.Finished(One)!.Place);
         Check.Equal(1, bed.Finished(Two)!.Place);
-        Check.Equal(60L, bed.Money.Balance(One));
-        Check.Equal(100L, bed.Money.Balance(Two));
+        Check.Equal(55L, bed.Money.Balance(One));
+        Check.Equal(90L, bed.Money.Balance(Two));
         Check.Equal(2, bed.Finished(Two)!.Medal);
     }
 

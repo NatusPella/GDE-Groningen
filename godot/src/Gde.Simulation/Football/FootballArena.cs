@@ -50,9 +50,18 @@ public sealed class FootballArena : ActivityArena
         {
             var opponents = data.Division("terp");
             var away = opponents[random.Below(opponents.Length)];
-            var strength = away.Strength + (setup.Difficulty == Difficulty.Relaxed ? -15 : setup.Difficulty == Difficulty.Hard ? 15 : 0);
+            var level = setup.FootballAi switch
+            {
+                "ontspannen" => Difficulty.Relaxed,
+                "standaard" => Difficulty.Normal,
+                "uitdagend" => Difficulty.Hard,
+                _ => setup.Difficulty,
+            };
+            var strength = away.Strength + (level == Difficulty.Relaxed ? -15 : level == Difficulty.Hard ? 15 : 0);
             plan = new MatchPlan("stadjers", away.Id, new MatchSide([], [], 55), new MatchSide([], [], strength));
         }
+        // voetbalrules.js: a short half is half as long
+        if (setup.FootballDuration == "kort") pitch = pitch with { HalfSeconds = pitch.HalfSeconds / 2 };
         (_home, _away) = (plan.HomeClub, plan.AwayClub);
         Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next());
         if (data.Commentary is { } commentary) _commentator = new Commentator(commentary, random.Next());
@@ -118,7 +127,9 @@ public sealed class FootballArena : ActivityArena
             }
             seat.Tell(new FootballMatchFinished(seat.Player, _career && seat.Seat == 0, _home, _away, goals, against,
                 own, mine?.Shots ?? 0, mine?.Passes ?? 0, mine?.Assists ?? 0, mine?.Tackles ?? 0, Match.Played / 60));
-            seat.Complete(Math.Max(0, goals - against), medal);
+            // voetbalrules.js voetbalBeloning: a win 40 (+10 with a clean sheet), a draw 15, a loss 5
+            var money = goals > against ? against == 0 ? 50 : 40 : goals == against ? 15 : 5;
+            seat.Complete(Math.Max(0, goals - against), medal, money: money);
         }
     }
 

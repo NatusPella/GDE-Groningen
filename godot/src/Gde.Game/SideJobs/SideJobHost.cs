@@ -23,7 +23,7 @@ public sealed class SideJobHost(VehicleSystem vehicles, SideJobSystem jobs, Acti
     public static SideJobSystem AddTo(Simulation simulation, EconomyModule economy, VehicleSystem vehicles, string dataDirectory,
         ISideJobWorld world, Func<PlayerId, bool>? onMission = null)
     {
-        var jobs = SideJobsModule.AddTo(simulation, SideJobData.Load(Path.Combine(dataDirectory, "sidejobs")), world, economy.Catalog.Rules.Jobs.PayMultiplier);
+        var jobs = SideJobsModule.AddTo(simulation, SideJobData.Load(Path.Combine(dataDirectory, "sidejobs")), world);
         simulation.Add(new SideJobHost(vehicles, jobs, simulation.Enqueue, onMission ?? (_ => false)));
         return jobs;
     }

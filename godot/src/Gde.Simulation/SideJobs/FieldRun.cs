@@ -70,7 +70,8 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
         var forward = to.X > from.X ? 1 : -1;
         var along = (p.X - from.X) * forward;
         var across = Math.Abs(p.Y - from.Y);
-        if (across > _width * 2.2 || along <= _along || c.Speed < 0.3) return;
+        // the beet harvester lifts nothing below walking pace (bietenrules.js V_MIN)
+        if (across > _width * 2.2 || along <= _along || c.Speed < (Def.Id == "bietenoogst" ? 2.0 : 0.3)) return;
         var step = Math.Min(along, _length) - _along;
         if (step > 6) return;   // a gap: go back to where the work stopped
         _along += step;
@@ -109,8 +110,8 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
         if (Own)
         {
             c.Sim.Publish(new CropDelivered(c.Leader, f * q));
-            // the land pays the farmer through the economy; a mate on the tractor earns wages for the round
-            Complete(c.Members.Count > 1 ? 36 * f : 0, 0, f > 0.95, Texts.Done);
+            // the land pays the farmer through the economy; a mate on the tractor earns wages for the rows and the delivery
+            Complete(c.Members.Count > 1 ? 36 * (0.4 + 0.6 * f) + 30 * (0.4 + 0.6 * f * q) : 0, 0, f > 0.95, Texts.Done, helpersOnly: c.Members.Count > 1);
         }
         else if (Hay)
             Complete(12, 9 * Math.Clamp((f - 0.5) / 0.5, 0, 1) + HelpTip, f >= 0.97, f >= 0.97 ? Texts.DoneClean : Texts.Done);

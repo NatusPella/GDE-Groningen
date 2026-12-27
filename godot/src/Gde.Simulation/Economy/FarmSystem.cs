@@ -16,7 +16,7 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
         public bool Ploughed;
         public string? Crop;
         public long SownTick;
-        public double Ground, Sowing, Manure, Exhaustion;
+        public double Ground, Sowing, Manure, Exhaustion, Cultivated, Sprayed;
         public FarmTask? Pending;
         public string? PendingCrop;
         public readonly List<string> History = [];   // the last two harvested crops
@@ -29,6 +29,10 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
         public string? ShedCrop;
         public long ShedKg;
     }
+
+    // boerderij.js: a fine seed bed and no weeds each add up to 8 percent; only with a tractor and tool of your own
+    private const double CultivateBonus = 0.08, SprayBonus = 0.08, SprayUntil = 0.9;
+    private const int SprayCost = 15;
 
     private readonly Dictionary<PlayerId, Farm> _farms = [];
     private readonly FarmDef _def = catalog.Farm;
@@ -98,7 +102,11 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
 
     private MachineDef Machine(FarmTask task)
     {
-        var name = task switch { FarmTask.Plough => "plough", FarmTask.Sow => "sow", FarmTask.Fertilise => "fertilise", _ => "harvest" };
+        var name = task switch
+        {
+            FarmTask.Plough => "plough", FarmTask.Sow => "sow", FarmTask.Fertilise => "fertilise",
+            FarmTask.Cultivate => "cultivate", FarmTask.Spray => "spray", _ => "harvest",
+        };
         return _def.Machines.First(m => m.Tasks.Contains(name));
     }
 
@@ -109,7 +117,7 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
         var machine = Machine(task);
         var factor = Math.Pow(Math.Clamp(land.Ha / _def.ReferenceHa, 0.5, 4), _def.RentExponent);
         var hire = _farms.TryGetValue(player, out var f) && f.Machines.Contains(machine.Id) ? 0 : EconomyMath.Round(machine.Hire * factor);
-        var material = task switch { FarmTask.Sow => Crop(crop)?.Seed ?? 0, FarmTask.Fertilise => _def.ManureCost, _ => 0 };
+        var material = task switch { FarmTask.Sow => Crop(crop)?.Seed ?? 0, FarmTask.Fertilise => _def.ManureCost, FarmTask.Spray => SprayCost, _ => 0 };
         return hire + material;
     }
 
@@ -143,6 +151,8 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
             FarmTask.Plough => phase == FieldPhase.Fallow,
             FarmTask.Sow => phase == FieldPhase.Ploughed && Crop(c.Crop) is { } crop && crop.Field == land.Kind,
             FarmTask.Fertilise => phase == FieldPhase.Growing && field.Manure <= 0 && Growth(field, context.Tick) < 0.85,
+            FarmTask.Cultivate => phase == FieldPhase.Ploughed && field.Cultivated <= 0 && farm.Machines.Contains(Machine(c.Task).Id),
+            FarmTask.Spray => phase == FieldPhase.Growing && field.Sprayed <= 0 && Growth(field, context.Tick) < SprayUntil && farm.Machines.Contains(Machine(c.Task).Id),
             _ => phase == FieldPhase.Ripe,
         };
         if (!allowed) context.Publish(new Refused(c.Player, phase == FieldPhase.Growing ? Texts.Growing : Texts.NoTask));
@@ -187,6 +197,12 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
             case FarmTask.Sow:
                 (f.Crop, f.Sowing, f.SownTick, f.Manure) = (crop, quality, context.Tick, 0);
                 break;
+            case FarmTask.Cultivate:
+                f.Cultivated = quality;
+                break;
+            case FarmTask.Spray:
+                f.Sprayed = quality;
+                break;
             case FarmTask.Fertilise:
                 f.Manure = quality;
                 f.Exhaustion = Math.Max(0, f.Exhaustion - 0.03);
@@ -203,13 +219,13 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
         var rotates = f.History.Count == 2 && f.History[0] != f.History[1] && !f.History.Contains(c.Id);
         var kg = c.Kg * (0.6 + 0.4 * f.Ground) * (0.5 + 0.5 * f.Sowing) * (1 + _def.ManureBonus * f.Manure) * Growth(f, tick)
             * EconomyMath.BodemFactor(land.Soil) * Math.Clamp(land.Ha / _def.ReferenceHa, 0.5, 4) * (1 - f.Exhaustion)
-            * (1 + (rotates ? _def.RotationBonus : 0)) * quality;
+            * (1 + (rotates ? _def.RotationBonus : 0)) * (1 + CultivateBonus * f.Cultivated) * (1 + SprayBonus * f.Sprayed) * quality;
         (farm.ShedCrop, farm.ShedKg) = (c.Id, EconomyMath.Round(kg));
         var tired = f.History.Count > 0 && f.History[^1] == c.Id ? 0.08 : rotates ? 0.02 : 0.04;
         f.Exhaustion = Math.Min(_def.ExhaustionMax, f.Exhaustion + tired);
         f.History.Add(c.Id);
         if (f.History.Count > 2) f.History.RemoveAt(0);
-        (f.Crop, f.Ploughed, f.Ground, f.Sowing, f.Manure) = (null, false, 0, 0, 0);
+        (f.Crop, f.Ploughed, f.Ground, f.Sowing, f.Manure, f.Cultivated, f.Sprayed) = (null, false, 0, 0, 0, 0, 0);
     }
 
     private void Deliver(CropDelivered d, SimContext context)
@@ -228,7 +244,7 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
             fields[id] = new JsonObject
             {
                 ["ploughed"] = f.Ploughed, ["crop"] = f.Crop, ["sown"] = f.SownTick, ["ground"] = f.Ground, ["sowing"] = f.Sowing,
-                ["manure"] = f.Manure, ["exhaustion"] = f.Exhaustion, ["pending"] = f.Pending is { } p ? (int)p : -1,
+                ["manure"] = f.Manure, ["cultivated"] = f.Cultivated, ["sprayed"] = f.Sprayed, ["exhaustion"] = f.Exhaustion, ["pending"] = f.Pending is { } p ? (int)p : -1,
                 ["pendingCrop"] = f.PendingCrop, ["history"] = new JsonArray(f.History.Select(h => (JsonNode)JsonValue.Create(h)!).ToArray()),
             };
         return new JsonObject { ["fields"] = fields, ["machines"] = SaveJson.Strings(farm.Machines), ["shedCrop"] = farm.ShedCrop, ["shedKg"] = farm.ShedKg };
@@ -246,7 +262,7 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
             {
                 Ploughed = SaveJson.Bool(node["ploughed"]), Crop = SaveJson.String(node["crop"]), SownTick = SaveJson.Long(node["sown"]),
                 Ground = SaveJson.Double(node["ground"]), Sowing = SaveJson.Double(node["sowing"]), Manure = SaveJson.Double(node["manure"]),
-                Exhaustion = SaveJson.Double(node["exhaustion"]), Pending = Enum.IsDefined((FarmTask)pending) ? (FarmTask)pending : null,
+                Exhaustion = SaveJson.Double(node["exhaustion"]), Cultivated = SaveJson.Double(node["cultivated"]), Sprayed = SaveJson.Double(node["sprayed"]), Pending = Enum.IsDefined((FarmTask)pending) ? (FarmTask)pending : null,
                 PendingCrop = SaveJson.String(node["pendingCrop"]),
             };
             f.History.AddRange(SaveJson.Strings(node["history"]).Take(2));

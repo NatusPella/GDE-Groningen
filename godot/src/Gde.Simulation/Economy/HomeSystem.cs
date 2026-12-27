@@ -29,6 +29,9 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
 {
     public const string Flat = "flat", Farm = "hoeve", Museum = "museum";
 
+    /// <summary>A desk at home pays on side jobs.</summary>
+    public const double DeskBonus = 1.1;
+
     public static readonly string[] Homes = [Flat, Farm, Museum];
 
     /// <summary>The story step that opens a home; the flat is always open.</summary>
@@ -39,6 +42,7 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
         new("bank", 299, ["s1", "s2", "s3", "s4"]), new("bed", 349, ["d1", "d2", "d3", "d4"]),
         new("lamp", 15, ["h1", "h2", "h3", "h4", "h5"]), new("plant", 9, ["h4", "h1", "h2", "h3", "h5"]),
         new("kast", 49, ["k1", "k2", "k3"]), new("tv", 229, ["t1", "t2", "t3"]), new("bureau", 179, ["b1", "b2", "b3", "b4"]),
+        new("prikbord", 19, ["p1"]), new("frituur", 129, ["f1"]),
     ];
 
     private static readonly Dictionary<string, FloorBox[]> Spots = BuildSpots();
@@ -49,6 +53,8 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
         static FloorBox Around(double x, double z, double halfX, double halfZ) => new(x - halfX, z - halfZ, x + halfX, z + halfZ);
         foreach (var (id, x, z) in new[] { ("h1", 0.6, 4.7), ("h2", 6.3, 0.8), ("h3", 6.3, 4.6), ("h4", 10.5, 4.7), ("h5", 4.0, 5.8) })
             spots[id] = [Around(x, z, 0.27, 0.27)];
+        spots["p1"] = [new(0.05, 6.15, 0.2, 7.25)];
+        spots["f1"] = [new(8.15, 0.3, 8.65, 0.8)];
         spots["k1"] = [new(0.1, 1.95, 0.66, 3.25)];
         spots["k2"] = [new(0.1, 3.05, 0.66, 4.35)];
         spots["k3"] = [new(4.65, 5.25, 5.95, 5.83)];
