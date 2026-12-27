@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Moves;
 using Gde.Vehicles;
 using Godot;
 
@@ -41,6 +42,23 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None) =>
         _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit);
+
+    /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in, the same for host and guest.</summary>
+    public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
+    {
+        var count = 0;
+        foreach (var state in _current.Values)
+        {
+            if (count == into.Length) break;
+            if (Math.Abs(state.Position.X - x) > reach || Math.Abs(state.Position.Y - y) > reach) continue;
+            var spec = catalog[state.Model];
+            if (spec.Family == VehicleFamily.Boat) continue;
+            var tall = spec.Family is VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor or VehicleFamily.Trailer;
+            into[count++] = new Solid(state.Position.X, state.Position.Y, state.Heading, spec.Length / 2, spec.Radius,
+                state.Position.Height, state.Position.Height + (tall ? 2.8 : 1.6));
+        }
+        return count;
+    }
 
     public void Draw(float blend, double delta, double originX, double originY, Vector3 camera)
     {
