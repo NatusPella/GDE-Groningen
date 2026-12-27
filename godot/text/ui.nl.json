@@ -211,7 +211,7 @@
   "ui.hint.vliegtuig": "Vliegtuig: eerst vaart maken op de baan, dan pas optrekken. Land laag, langzaam en recht.",
   "ui.hint.auto": "Rijden: handrem met {action:vehicle_handbrake}, toeteren met {action:vehicle_horn}.",
   "ui.load.failed": "Laden mislukt",
-  "ui.load.no_world": "Een deel van de wereld ontbreekt.",
+  "ui.load.no_world": "Een deel van de wereld ontbreekt. Pak alle data-zips uit in de map van het spel.",
   "ui.load.stalled": "Het laden komt niet verder. Start het spel opnieuw.",
   "ui.tile.unknown": "Onbekend",
   "ui.spelen.known": "Dit ken je al",

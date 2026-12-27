@@ -82,7 +82,7 @@ public sealed partial class GameSession
         var buildings = Task.Run(() =>
         {
             var content = InteriorContent.Load(Data("interiors"));
-            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(dataDirectory, "..", "data", "interiors")));
+            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, GamePaths.Data("interiors")));
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
