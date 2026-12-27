@@ -115,6 +115,7 @@ public partial class Main
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
+        if (_cityLife?.Action(at) is { } outing) return outing;
         if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (TakeAction(at) is { } take) return take;

@@ -159,4 +159,7 @@ public sealed class InteriorSurroundings(BuildingIndex buildings, Func<double> h
     public double Hour => hour();
     public int Day => day();
     public int Stars(PlayerId player) => stars(player);
+    /// <summary>Set by the session: opening hours and who may come in regardless.</summary>
+    public Func<PlayerId, InteriorPlan, bool>? ShutNow { get; set; }
+    public bool Closed(PlayerId player, InteriorPlan plan) => ShutNow?.Invoke(player, plan) ?? false;
 }

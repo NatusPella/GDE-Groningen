@@ -53,6 +53,7 @@ public partial class Main
             },
         };
         SetupLiving();
+        SetupCityLife();
     }
 
     private (string Prompt, Action Do)? HomeAction(WorldPos at)
@@ -77,6 +78,7 @@ public partial class Main
     {
         _street.Handle(happened);
         HandleLiving(happened);
+        _cityLife?.Handle(happened);
         switch (happened)
         {
             case TrafficCarTaken taken when taken.Player == Me:
