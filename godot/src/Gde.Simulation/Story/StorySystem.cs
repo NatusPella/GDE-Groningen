@@ -265,9 +265,10 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     private static Checkpoint? Snapshot(StoryRun run)
     {
         if (!run.Step.Checkpoints) return null;
-        // a choice cannot be rebuilt cold: resume before it
+        // a choice cannot be rebuilt cold: resume before it. Nor can a leg against the clock: trying again starts at
+        // the start of the mission, too far away for the time of that leg alone
         var stage = run.Stage;
-        while (stage > 0 && run.Step.Stages[stage].Kind == StageKind.Choice) stage--;
+        while (stage > 0 && (run.Step.Stages[stage].Kind == StageKind.Choice || run.Step.Stages[stage].TimeLimit > 0)) stage--;
         if (stage == 0) return null;
         // choices that will be made again must not leave their tag behind
         var tags = run.Tags.Where(t => t.Value < stage).ToDictionary();

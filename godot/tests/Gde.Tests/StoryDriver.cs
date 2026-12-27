@@ -11,7 +11,7 @@ public sealed class StoryDriver(TerrainWorld terrain)
     private readonly StoryNav _nav = new(terrain);
     private List<(double X, double Y)> _path = [];
     private double _toX, _toY, _bestLeft = double.MaxValue;
-    private int _at, _still, _reverse;
+    private int _at, _still, _reverse, _stuck;
     private long _vehicle;
 
     public readonly record struct Aim(double X, double Y, double Speed, bool Reverse, double Steer);
@@ -25,11 +25,11 @@ public sealed class StoryDriver(TerrainWorld terrain)
         {
             _reverse--;
             if (_reverse == 0) Plan(v, x, y, arrive);
-            return new Aim(0, 0, 0, true, _reverse / 90 % 2 == 0 ? 0.8 : -0.8);
+            return new Aim(0, 0, 0, true, _stuck % 2 == 0 ? 0.8 : -0.8);
         }
         var boat = v.Spec.Family == VehicleFamily.Boat;
         // a boat looks further ahead: the grid path zigzags and water has no lanes
-        while (_at < _path.Count - 1 && Near(v, _path[_at], Math.Max(boat ? 14 : 5, Math.Abs(v.Speed) * 0.7))) _at++;
+        while (_at < _path.Count - 1 && Near(v, _path[_at], Math.Max(boat ? 9 : 5, Math.Abs(v.Speed) * 0.7))) _at++;
         if (_path.Count == 0) return null;
         var (px, py) = _path[_at];
         var remaining = Math.Sqrt((px - v.X) * (px - v.X) + (py - v.Y) * (py - v.Y)) + (_path.Count - _at);
@@ -37,6 +37,7 @@ public sealed class StoryDriver(TerrainWorld terrain)
         else if (++_still > 150)
         {
             (_still, _reverse, _bestLeft) = (0, 45, double.MaxValue);
+            _stuck++;
         }
         if (_at == _path.Count - 1 && Near(v, _path[_at], 4)) return null;
         var corner = !boat && _at + 3 < _path.Count && Bend(v, _path[_at], _path[_at + 3]) > 0.5;
@@ -56,7 +57,8 @@ public sealed class StoryDriver(TerrainWorld terrain)
         var distance = Math.Sqrt((x - v.X) * (x - v.X) + (y - v.Y) * (y - v.Y));
         var from = (v.X, v.Y);
         _path = [];
-        if (mode == StoryNavMode.Car && distance > 300)
+        // every other time it got stuck, the grid alone: the road router may want a turn this vehicle cannot make
+        if (mode == StoryNavMode.Car && distance > 300 && _stuck % 4 < 2)
         {
             _router ??= ProvinceRouter.Load(WorldIndex.Open(Check.World()));
             if (_router.Find(new(v.X, v.Y), new(x, y), TravelMode.Car) is { } route)
@@ -72,7 +74,9 @@ public sealed class StoryDriver(TerrainWorld terrain)
             }
         }
         if (mode == StoryNavMode.Boat && distance > 1200) cell = 10;
-        _nav.Margin = mode == StoryNavMode.Boat ? 7 : 0;
+        // what got stuck before: another grid finds another way out
+        if (mode == StoryNavMode.Boat && _stuck % 3 == 1) cell = 5;
+        _nav.Margin = mode == StoryNavMode.Boat ? _stuck % 3 == 2 ? 14 : 7 : 0;
         var found = _nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000);
         _nav.Margin = 0;
         found ??= _nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000);
