@@ -75,7 +75,7 @@ public partial class Main
         var tile = UiTheme.Sign(icon, Translate(new TextKey(label)), () => { _hud!.SetMenu(false); open(); }, iconSize: 96, textSize: UiTheme.HeadingSize);
         tile.CustomMinimumSize = new Vector2(360, 240);
         tile.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        tile.AddThemeStyleboxOverride("normal", UiTheme.Sheet(UiTheme.Yellow, 4));
+        tile.AddThemeStyleboxOverride("normal", UiTheme.Sheet(UiTheme.Yellow, 6));
         tile.AddToGroup(PauseMenu.Primary);
         page.AddChild(tile);
         return page;

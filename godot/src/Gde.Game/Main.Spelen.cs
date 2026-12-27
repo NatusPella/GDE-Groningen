@@ -11,8 +11,7 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// What route B puts under "Spelen" and on "Nu": tiles per game, the nearest things to do and the small pause sheet
-/// during a job.
+/// What route B puts under "Spelen" and on "Nu": tiles per game, the nearest things to do.
 /// </summary>
 public partial class Main
 {
@@ -27,7 +26,6 @@ public partial class Main
     {
         ui.Nearby = () => [.. JobTiles(_ => true).OrderBy(t => t.Far).Take(NearShown).Select(t => new NearRow(t.Tile.Known ? t.Tile.Icon : "question",
             t.Tile.Known ? t.Tile.Name : Word("ui.tile.unknown"), t.Tile.Where, () => Mark(t.Job.Spot[0], t.Job.Spot[1])))];
-        ui.Short = ShortPause;
         _hud!.WireMenu();
         ui.Pages["alles"] = () => new TilePage(() =>
         {
@@ -203,15 +201,5 @@ public partial class Main
         row.AddChild(resume);
         row.AddChild(UiTheme.Button(Word("ui.spelen.missions"), () => _hud!.OpenMenu("spelen", "verhaal")));
         return band;
-    }
-
-    /// <summary>During a job Esc opens a small sheet instead of the whole menu; null when there is none.</summary>
-    private ShortPause? ShortPause()
-    {
-        var view = new SideJobView();
-        if (!_session.SideJobs.Describe(Me, view)) return null;
-        var name = _session.Economy.Catalog.Jobs.TryGetValue(view.Job, out var def) ? def.Name : $"economy.job.{view.Job}.name";
-        var job = _session.SideJobs.Data.Jobs[view.Job];
-        return new ShortPause(JobIcon(job), Word(name), view.Goal is { } goal ? Translate(goal) : "", () => Send(new StopJobCommand(Me)));
     }
 }

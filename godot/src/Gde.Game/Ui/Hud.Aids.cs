@@ -169,12 +169,17 @@ public partial class Hud
     private void ReadFocus(Control control)
     {
         if (!_settings.Current.Narration || !MenuOpen) return;
-        var text = control is Button button ? button.Text : control is Label label ? label.Text : "";
+        var text = control is Button button ? Words(button) : control is Label label ? label.Text : "";
         // a setting is a name with a button or slider beside it
         if (control.GetParent() is HBoxContainer line && line.GetChildOrNull<Label>(0) is { } name && name != control)
             text = $"{name.Text}: {(control is Godot.Range range ? $"{range.Value:0.##}" : text)}";
         _narrator.Say(text);
     }
+
+    // a sign has its words in labels, not on the button itself
+    private static string Words(Node node) => node is Button { Text.Length: > 0 } button ? button.Text
+        : node is Label label ? label.Text
+        : string.Join(", ", node.GetChildren().Select(Words).Where(w => w.Length > 0));
 
     private List<SearchLine> SearchLines()
     {

@@ -17,7 +17,15 @@ public static class UiTheme
     public static readonly Color Green = new("0e6b3c");
     public static readonly Color Yellow = new("f9c80e");
     public static readonly Color Pink = new("e8505b");
-    public static readonly Color Danger = new("d93f3f");
+    public static readonly Color Danger = new("b3261e");
+    public static readonly Color Paper2 = new("e6dabd");
+    public static readonly Color SoftInk = new("4d483c");
+    /// <summary>The fill of a chosen tile, row or part; the edge is <see cref="Green"/>.</summary>
+    public static readonly Color Selected = new("dcebdd");
+    /// <summary>The words on a red button.</summary>
+    public static readonly Color DangerInk = new("8c1d18");
+    /// <summary>A key cap and the shade along its bottom.</summary>
+    public static readonly Color CapFill = new("fbfaf5"), CapShade = new("cfcbbd");
     public static readonly Color Backdrop = new("17301f");
 
     /// <summary>The colours that carry meaning; a colour mode puts the Okabe-Ito ones there (a11y.js).</summary>
@@ -49,7 +57,12 @@ public static class UiTheme
     }
 
     public const string KeyGroup = "key_cap";
-    public const int HelpSize = 16, TextSize = 20, ButtonSize = 26, NumberSize = 30, HeadingSize = 44;
+    // the design is drawn on 1280 by 720, the project on 1920 by 1080: every size is one and a half times the drawing
+    public const int HelpSize = 21, TextSize = 24, CapSize = 24, LabelSize = 25, TileSize = 27, ButtonSize = 33, NumberSize = 33, HeadingSize = 60;
+    /// <summary>The ink edge and the round corner of a sheet, tile or button.</summary>
+    public const int Edge = 4, Corner = 15;
+    /// <summary>The theme type of a label with the pink misprint (headings and photo headings).</summary>
+    public const string Misprint = "Misprint";
 
     /// <summary>The project theme (project.godot), so every control has it without being told.</summary>
     public const string ThemePath = "res://Ui/gde_theme.tres";
@@ -68,12 +81,12 @@ public static class UiTheme
             BgColor = fill,
             BorderColor = Ink,
             ShadowColor = Ink,
-            ShadowSize = shadow > 0 ? 1 : 0,
+            ShadowSize = shadow > 0 && !Calm ? 1 : 0,
             ShadowOffset = new Vector2(shadow, shadow),
         };
-        box.SetBorderWidthAll(2);
-        box.SetCornerRadiusAll(6);
-        box.SetContentMarginAll(10);
+        box.SetBorderWidthAll(Edge);
+        box.SetCornerRadiusAll(Corner);
+        box.SetContentMarginAll(Corner);
         return box;
     }
 
@@ -99,12 +112,13 @@ public static class UiTheme
     /// <summary>A key as a little cap, so a key is never a word in a sentence.</summary>
     public static Control KeyCap(string key)
     {
-        var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, ThemeTypeVariation = "KeyCapPanel" };
-        var label = Label(key, HelpSize);
+        var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, ThemeTypeVariation = "KeyCapPanel", CustomMinimumSize = new Vector2(42, 42),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var label = Label(key, CapSize, true);
         // a key is no word: the measuring skips it
         label.AddToGroup(KeyGroup);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        label.CustomMinimumSize = new Vector2(24, 0);
+        label.VerticalAlignment = VerticalAlignment.Center;
         cap.AddChild(label);
         return cap;
     }
@@ -112,41 +126,42 @@ public static class UiTheme
     /// <summary>The title of a screen, the same everywhere: a sign and the condensed face. The label is the second child.</summary>
     public static HBoxContainer Title(string icon, string text, Color? color = null)
     {
-        var row = Row(12);
-        row.AddChild(Icons.Picture(icon, 36, color ?? Ink));
-        row.AddChild(Label(text, HeadingSize, true, color ?? Ink));
+        var row = Row(18);
+        row.AddChild(Icons.Picture(icon, 48, color ?? Ink));
+        var label = Label(text, HeadingSize, true, color ?? Ink);
+        label.ThemeTypeVariation = Misprint;
+        row.AddChild(label);
         return row;
     }
 
-    /// <summary>A button with a sign above its word.</summary>
-    public static Button Sign(string icon, string text, Action pressed, bool current = false, int iconSize = 32, int textSize = 22)
+    /// <summary>A button with a sign above its word; <paramref name="current"/> marks the chosen one (light green, green edge).</summary>
+    public static Button Sign(string icon, string text, Action pressed, bool current = false, int iconSize = 48, int textSize = TileSize)
     {
-        var ink = current ? Paper : Ink;
         var button = new Button
         {
+            // narrow side margins: a word on a tile is not broken in two
+            ThemeTypeVariation = "Sign",
             Text = text,
-            Icon = Icons.Get(icon, iconSize, ink),
+            Icon = Icons.Get(icon, iconSize),
             IconAlignment = HorizontalAlignment.Center,
             VerticalIconAlignment = VerticalAlignment.Top,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             ClipText = false,
         };
-        button.AddThemeFontSizeOverride("font_size", textSize);
+        SetSize(button, textSize);
         if (current)
-        {
-            button.AddThemeStyleboxOverride("normal", Sheet(Green, 0));
-            button.AddThemeStyleboxOverride("hover", Sheet(Green, 0));
-            button.AddThemeStyleboxOverride("pressed", Sheet(Green, 0));
-            foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" })
-                button.AddThemeColorOverride(state, Paper);
-            // the green focus edge would not show on a green sheet
-            var focus = Sheet(Colors.Transparent, 0);
-            focus.BorderColor = Yellow;
-            focus.SetBorderWidthAll(4);
-            button.AddThemeStyleboxOverride("focus", focus);
-        }
+            foreach (var state in new[] { "normal", "hover", "pressed" })
+                button.AddThemeStyleboxOverride(state, Chosen(6));
         button.Pressed += pressed;
         return button;
+    }
+
+    /// <summary>The sheet of what is chosen (.op): light green with a green edge and a green shadow.</summary>
+    public static StyleBoxFlat Chosen(int shadow)
+    {
+        var box = Sheet(Selected, shadow);
+        box.BorderColor = box.ShadowColor = Green;
+        return box;
     }
 
     /// <summary>A sheet without an edge of its own: a tab in the strip at the top.</summary>
@@ -157,24 +172,15 @@ public static class UiTheme
         button.AddThemeStyleboxOverride("normal", clear);
     }
 
-    /// <summary>A section heading: a sign and a word in board green with a rule after it.</summary>
-    public static HBoxContainer Heading(string icon, string text)
-    {
-        var row = Row(8);
-        row.AddChild(Icons.Picture(icon, 22, Green));
-        row.AddChild(Label(text, ButtonSize, true, Green));
-        var rule = new ColorRect { Color = Ink, CustomMinimumSize = new Vector2(0, 3), MouseFilter = Control.MouseFilterEnum.Ignore };
-        rule.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        rule.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        row.AddChild(rule);
-        return row;
-    }
+    /// <summary>A section heading: a sign and a word in board green (.kopje), without a rule.</summary>
+    public static HBoxContainer Heading(string icon, string text) => UiKit.Caption(icon, text);
 
     // ---- text size and calm print: the theme and the labels that carry their own size
 
     private const string SizeMeta = "gde_size";
     private static float _textFactor = 1;
-    private static bool _calm;
+    /// <summary>The setting "Rustig drukwerk": no raster, no misprint, no shadows.</summary>
+    public static bool Calm { get; private set; }
     private static readonly Dictionary<StyleBoxFlat, (int Shadow, int Border)> _plates = [];
 
     /// <summary>A font size that follows the setting "Tekstgrootte".</summary>
@@ -191,7 +197,7 @@ public static class UiTheme
         if (ThemeDB.GetProjectTheme() is { } theme)
         {
             theme.DefaultFontSize = (int)Math.Round(TextSize * factor);
-            foreach (var (type, size) in new[] { ("Button", ButtonSize), ("OptionButton", ButtonSize), ("TabBar", 22), ("TabContainer", 22), ("WorldLabel", 22) })
+            foreach (var (type, size) in new[] { ("Button", ButtonSize), ("OptionButton", ButtonSize), ("TabBar", TileSize), ("TabContainer", TileSize), ("WorldLabel", 22) })
                 theme.SetFontSize("font_size", type, (int)Math.Round(size * factor));
         }
         Resize(root);
@@ -206,8 +212,11 @@ public static class UiTheme
     /// <summary>Rustig drukwerk: no offset shadows and heavier borders.</summary>
     public static void UseCalm(bool calm)
     {
-        if (calm == _calm || ThemeDB.GetProjectTheme() is not { } theme) return;
-        _calm = calm;
+        if (calm == Calm || ThemeDB.GetProjectTheme() is not { } theme) return;
+        Calm = calm;
+        theme.SetColor("font_shadow_color", Misprint, calm ? Colors.Transparent : Pink);
+        // what is drawn by hand (the raster) draws again
+        if (Engine.GetMainLoop() is SceneTree tree) tree.CallGroup(UiKit.PrintGroup, CanvasItem.MethodName.QueueRedraw);
         foreach (var type in theme.GetStyleboxTypeList())
         foreach (var name in theme.GetStyleboxList(type))
         {
