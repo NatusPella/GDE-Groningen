@@ -166,6 +166,7 @@ public partial class Main
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
         hud.AddMenu("ui.story.errands", ShowErrands);
+        SetupEconomy(hud);
         hud.AddMenu("city.pet.menu", () => Open(_petPages));
         StoryMenu(hud);
         hud.AddMenu("ui.wait_night", WaitForNight);

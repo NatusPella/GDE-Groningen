@@ -11,6 +11,9 @@ namespace Gde.Game.Ui.Shops;
 /// </summary>
 public sealed class ShopBook(Simulation simulation, EconomyModule economy, VehicleSystem? vehicles = null)
 {
+    /// <summary>For the screen that draws the preview.</summary>
+    public VehicleSystem? Vehicles => vehicles;
+
     private static readonly string[] Workshops = ["tuning", "fietsenmaker", "boot"];
     private static readonly string[] Dealers = ["auto", "fietsen", "boot", "heli"];
 
@@ -58,7 +61,8 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             var chip = Line.Of(owned.Lost ? "shops.chip.lost" : owned.Parked is null ? "shops.chip.home" : "shops.chip.outside");
             var effect = installed.Count == 0 ? null
                 : Line.Of("shops.effect.installed", installed.Select(u => new Line(u.Name)).Aggregate((a, b) => Line.Of("shops.value.list", a, b)));
-            entries.Add(new Entry(def.Id, new Line(def.Name), new Line(def.Desc), EntryStatus.Available, chip, actions, stats, effect));
+            entries.Add(new Entry(def.Id, new Line(def.Name), new Line(def.Desc), EntryStatus.Available, chip, actions, stats, effect,
+                Preview(def.Id, owned.Upgrades)));
         }
         var sections = entries.Count > 0 ? new List<Section> { new(Line.Of("shops.section.mine"), entries) } : [];
         return new Screen(Line.Of("shops.garage.title"), Line.Of("shops.garage.tagline"), money, sections,
@@ -187,7 +191,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 var has = owned.Upgrades.Contains(u.Id);
                 var action = Buy("buy", new UpgradeVehicleCommand(player, def.Id, u.Id), u.Price, money, has ? Line.Of("shops.why.installed") : null);
                 return new Entry(def.Id + ":" + u.Id, new Line(u.Name), new Line(u.Desc), has ? EntryStatus.Owned : Status(u.Price, money),
-                    has ? Line.Of("shops.chip.installed") : null, [action], Stats(def, installed, has ? null : u));
+                    has ? Line.Of("shops.chip.installed") : null, [action], Stats(def, installed, has ? null : u), Preview: Preview(def.Id, owned.Upgrades.Append(u.Id)));
             }).ToList();
             var cost = economy.Garage.RepairCost(player, def.Id);
             var repair = cost > 0 ? Repair(player, def.Id, cost, money)
@@ -214,6 +218,22 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 onFoot ? EntryStatus.Unavailable : Status(price, money), null, [action], [],
                 stars > 0 ? Line.Of("shops.respray.wanted") : null),
         ]));
+    }
+
+    private VehiclePreview? Preview(string vehicle, IEnumerable<string> upgrades)
+    {
+        var parts = TuningParts.None;
+        foreach (var upgrade in upgrades)
+            parts |= upgrade switch
+            {
+                "motor" or "versnelling" => TuningParts.Engine,
+                "turbo" or "uitlaat" => TuningParts.Exhaust,
+                "grip" or "banden" or "plakbanden" => TuningParts.Grip,
+                "remmen" or "schijven" => TuningParts.Brakes,
+                "sperdiff" => TuningParts.Diff,
+                _ => TuningParts.None,
+            };
+        return vehicles is not null && vehicles.Catalog.All.Any(s => s.Id == vehicle) ? new VehiclePreview(vehicle, parts) : null;
     }
 
     // --- shared --------------------------------------------------------------------------------

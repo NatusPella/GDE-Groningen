@@ -237,6 +237,9 @@ public partial class ShopScreen : Control
         if (entry.Description is { } description) _detail.AddChild(ShopTheme.Label(Text(description), wrap: true));
         if (entry.Effect is { } effect) _detail.AddChild(ShopTheme.Label(Text(effect), wrap: true, color: ShopTheme.Green));
 
+        if (entry.Preview is { } preview && _book.Vehicles?.Catalog is { } catalog)
+            _detail.AddChild(new VehiclePreviewView(catalog[preview.Vehicle], preview.Parts));
+
         if (entry.Stats.Count > 0)
         {
             var grid = new GridContainer { Columns = 3 };

@@ -26,6 +26,15 @@ public sealed class ShopSystem(EconomyCatalog catalog, WalletSystem wallet, Gara
     public int Ammo(PlayerId player, string weapon) => _bags.TryGetValue(player, out var b) ? b.Weapons.GetValueOrDefault(weapon) : 0;
     public int Food(PlayerId player, string food) => _bags.TryGetValue(player, out var b) ? b.Food.GetValueOrDefault(food) : 0;
 
+    internal void MoveFood(PlayerId from, PlayerId to, string food, int amount)
+    {
+        var bag = Get(from);
+        var left = bag.Food.GetValueOrDefault(food) - amount;
+        if (left > 0) bag.Food[food] = left;
+        else bag.Food.Remove(food);
+        Get(to).Food[food] = Food(to, food) + amount;
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)
