@@ -23,6 +23,8 @@ public static class GuestEarnings
     [
         ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("business." + "wagon", "players"),
         ("regionlife", "found"),
+        // the dates of the village events a player saw: the passport counts them
+        ("citylife." + "villages", "seen"),
     ];
 
     // sections that keep lists with a "player" field: what tells the entries of one player apart, and how a change comes home.
@@ -94,23 +96,19 @@ public static class GuestEarnings
             }
         }
 
-        // who knows whom: rows of [player, who, days, last day]
+        // the days someone was met during the visit add up; the day of the last meeting is the own world's where there is one
         void Met()
         {
             if (theirs["acquaintances"]?["met"] is not JsonArray rows) return;
             var earlier = before["systems"]?["acquaintances"]?["met"] as JsonArray;
             foreach (var row in rows.OfType<JsonArray>().Where(r => Number(r[0]) == guest.Value))
             {
-                var was = Row(earlier, guest.Value, row[1]);
-                if (was is not null && JsonNode.DeepEquals(was, row)) continue;
+                var days = (Number(row[2]) ?? 0) - (Number(Row(earlier, guest.Value, row[1])?[2]) ?? 0);
+                if (days <= 0) continue;
                 var section = mine["acquaintances"] as JsonObject ?? (JsonObject)(mine["acquaintances"] = new JsonObject());
                 var target = section["met"] as JsonArray ?? (JsonArray)(section["met"] = new JsonArray());
-                var had = Row(target, self.Value, row[1]);
-                var days = (Number(had?[2]) ?? 0) + (Number(row[2]) ?? 0) - (Number(was?[2]) ?? 0);
-                var day = Math.Max(Number(had?[3]) ?? 0, Number(row[3]) ?? 0);
-                var merged = new JsonArray(self.Value, row[1]!.DeepClone(), Node(Math.Clamp(days, 0, 999)), Node(day));
-                if (had is null) target.Add((JsonNode)merged);
-                else target[target.IndexOf(had)] = merged;
+                if (Row(target, self.Value, row[1]) is { } had) had[2] = Node(Math.Min(999, (Number(had[2]) ?? 0) + days));
+                else target.Add((JsonNode)new JsonArray(self.Value, row[1]!.DeepClone(), Node(Math.Min(999, days)), row[3]!.DeepClone()));
             }
 
             static JsonArray? Row(JsonArray? list, int player, JsonNode? who) =>
