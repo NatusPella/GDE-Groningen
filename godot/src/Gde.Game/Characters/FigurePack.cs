@@ -16,7 +16,7 @@ public sealed record Figure(FigureMesh Mesh, FigureChunk[] Chunks);
 public readonly record struct Grip(int Bone, Func<float, float, float, (float X, float Y, float Z)> Place);
 
 /// <summary>The fixed clothes of one person of the story or the police.</summary>
-public sealed record CastFigure(bool Female, string Head, string HairStyle, int Skin, int Hair, bool Capped, string? Cap, float Height, string? Speaker);
+public sealed record CastFigure(bool Female, string Head, string HairStyle, int Skin, int Hair, bool Capped, string? Cap, float Height, string? Speaker, bool Stubble = false);
 
 /// <summary>
 /// All clothes of the JavaScript game as baked by tools/wardrobe-bake (data-src/wardrobe/figures.bin.gz), and the
@@ -128,7 +128,8 @@ public sealed class FigurePack
             string? Text(string name) => v.TryGetProperty(name, out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
             var figure = new CastFigure(v.GetProperty("female").GetBoolean(), v.GetProperty("head").GetString()!, v.GetProperty("hairStyle").GetString()!,
                 v.GetProperty("skin").GetInt32(), v.GetProperty("hair").GetInt32(), v.GetProperty("capped").GetBoolean(), Text("cap"),
-                v.GetProperty("height").GetSingle(), Text("speaker"));
+                v.GetProperty("height").GetSingle(), Text("speaker"),
+                v.TryGetProperty("stubble", out var shade) && shade.ValueKind == JsonValueKind.True);
             _figures[p.Name] = (figure, Ints(v.GetProperty("meshes")));
             if (figure.Speaker is { } speaker) _speakers.TryAdd(speaker, p.Name);
         }
@@ -188,7 +189,7 @@ public sealed class FigurePack
         var (who, meshes) = _figures[figure];
         var rig = who.Female ? 1 : 0;
         var into = new Builder();
-        into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"));
+        into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"), who.Stubble);
         if (meshes[level] >= 0) into.Add("body", Read(meshes[level]), _figureGroups, 0, false, false);
         var shell = Style(rig, who.HairStyle).Meshes[who.Capped ? 1 : 0];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);

@@ -199,6 +199,165 @@ function volumeWear(ctx, prm) {
   return [made, { pos, bone: Array(8).fill(head), col: Array(8).fill(color), idx: BUTTON_BOX }];
 }
 
+// --- beards ------------------------------------------------------------------------------------------
+// The JavaScript game puts a few flat blocks on the chin (modularwear.js baard). Here the beard, the moustache and
+// the goatee are shells that follow the face of this head: rays from the middle of the head find the skin.
+function beardWear(rigName, look, ctx, prm) {
+  const rig = rigs[rigName],
+    f = ctx.face,
+    head = ctx.bone('Head').i,
+    kind = prm?.kind || 'baard',
+    color = prm && Number.isFinite(prm.color) ? prm.color : 0x3b2a1e;
+  const out = { id: 'baard', pos: [], bone: [], col: [], idx: [] };
+  // stubble is a tint on the skin, painted by the game
+  if (!f || kind === 'stoppels') return out;
+  const part = rig.man.parts.find((q) => q.id === look.parts.hoofd);
+  const skin = [];
+  for (let t = 0; t < part.iCount; t += 3) {
+    const tri = [0, 1, 2].map((k) => part.vStart + rig.idx[part.iStart + t + k]);
+    if (tri.every((v) => /^Skin/i.test(rig.man.palette[rig.col[v]].mat)))
+      skin.push(tri.map((v) => [rig.pos[v * 3], rig.pos[v * 3 + 1], rig.pos[v * 3 + 2]]));
+  }
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // the farthest skin along a ray from a point inside the head, or null
+  const cast = (from, dir) => {
+    let best = null;
+    for (const [a, b, c] of skin) {
+      const e1 = sub(b, a),
+        e2 = sub(c, a),
+        p = cross(dir, e2),
+        det = dot(e1, p);
+      if (Math.abs(det) < 1e-12) continue;
+      const s = sub(from, a),
+        u = dot(s, p) / det,
+        q = cross(s, e1),
+        v = dot(dir, q) / det,
+        d = dot(e2, q) / det;
+      if (u >= -0.001 && v >= -0.001 && u + v <= 1.002 && d > 0 && (best === null || d > best)) best = d;
+    }
+    return best;
+  };
+  const [mx, my, mz] = f.mouth;
+  const cx = f.eyes[0].x - 0.09;
+  const radius = (y, angle) => cast([cx, y, mz], [Math.cos(angle), 0, Math.sin(angle)]);
+  let chin = my - 0.03;
+  for (let y = my - 0.02; y > my - 0.09; y -= 0.003) {
+    const r = radius(y, 0);
+    if (r === null || cx + r < mx - 0.035) break;
+    chin = y;
+  }
+  const shaded = (k) => {
+    const channel = (shift) => Math.min(255, Math.round(((color >> shift) & 255) * k));
+    return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+  };
+  const vertex = (p, k = 1) => {
+    out.pos.push(...p);
+    out.bone.push(head);
+    out.col.push(shaded(k));
+    return out.col.length - 1;
+  };
+  const at = (i) => out.pos.slice(i * 3, i * 3 + 3);
+  // a quad with its front towards `want` (only the front is drawn)
+  const quad = (a, b, c, d, want) => {
+    const n = cross(sub(at(b), at(a)), sub(at(c), at(a)));
+    const m = cross(sub(at(c), at(a)), sub(at(d), at(a)));
+    if (dot(n, want) + dot(m, want) >= 0) out.idx.push(a, b, c, a, c, d);
+    else out.idx.push(a, c, b, a, d, c);
+  };
+  const smooth = (a, b, x) => {
+    const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return k * k * (3 - 2 * k);
+  };
+  // a shell over the lower face: columns around the jaw, rows from the top edge down and in under the chin
+  const shell = (width, columns, top, bottom, thick) => {
+    const rows = [0, 0.14, 0.45, 0.75, 1];
+    const grid = [];
+    for (let i = 0; i <= columns; i++) {
+      const angle = (i / columns) * 2 * width - width,
+        a = Math.abs(angle) / width,
+        dir = [Math.cos(angle), 0, Math.sin(angle)];
+      const high = top(a),
+        low = bottom(a);
+      const column = rows.map((t, j) => {
+        const y = high + (low - high) * t;
+        const r = radius(Math.max(y, chin + 0.003), angle) ?? 0.08;
+        const under = y < chin ? Math.max(0.82, 1 - (chin - y) * 6) : 1;
+        const d = r * under + (j === 0 ? 0.0008 : thick(t, a));
+        const ragged = j === rows.length - 1 ? (i % 2 ? 0.004 : -0.002) : 0;
+        return vertex([cx + dir[0] * d, y + ragged, mz + dir[2] * d], 0.93 + ((i * 7 + j * 3) % 5) * 0.035);
+      });
+      const r = (radius(Math.max(low, chin + 0.003), angle) ?? 0.08) * 0.62;
+      column.push(vertex([cx + dir[0] * r, low + 0.012, mz + dir[2] * r], 0.82));
+      grid.push({ column, dir });
+    }
+    for (let i = 0; i < columns; i++)
+      for (let j = 0; j < grid[i].column.length - 1; j++) {
+        const under = j === grid[i].column.length - 2;
+        const want = [grid[i].dir[0] + grid[i + 1].dir[0], under ? -3 : 0, grid[i].dir[2] + grid[i + 1].dir[2]];
+        quad(grid[i].column[j], grid[i + 1].column[j], grid[i + 1].column[j + 1], grid[i].column[j + 1], want);
+      }
+    // the two ends, closed against the cheek
+    for (const [i, side] of [
+      [0, -1],
+      [columns, 1],
+    ]) {
+      const c = grid[i].column;
+      const inner = vertex([cx + grid[i].dir[0] * 0.07, at(c[2])[1], mz + grid[i].dir[2] * 0.07], 0.85);
+      for (let j = 0; j < c.length - 1; j++)
+        quad(c[j], c[j + 1], inner, inner, [-Math.sin(side * width) * side, 0, Math.cos(width) * side]);
+    }
+  };
+  if (kind === 'baard') {
+    shell(
+      1.6,
+      14,
+      (a) => my - 0.01 + 0.006 * smooth(0.1, 0.22, a) + 0.058 * smooth(0.3, 1, a),
+      (a) => chin - 0.022 + (my + 0.004 - chin + 0.022) * smooth(0.3, 1, a),
+      (t, a) => 0.004 + 0.014 * Math.sin(Math.PI * Math.min(1, t * 0.75 + 0.12)) * (1 - 0.7 * a),
+    );
+  } else if (kind === 'sik') {
+    shell(
+      0.36,
+      6,
+      (a) => my - 0.011 - 0.004 * a,
+      (a) => chin - 0.032 + 0.036 * a * a + 0.008 * a,
+      (t, a) => 0.003 + 0.011 * Math.sin(Math.PI * Math.min(1, t * 0.7 + 0.15)) * (1 - 0.6 * a),
+    );
+  }
+  // the moustache: a tapering roll over the upper lip, its ends a little down
+  const half = kind === 'snor' ? 0.038 : 0.033,
+    steps = 8;
+  let before = null;
+  for (let i = 0; i <= steps; i++) {
+    const u = (i / steps) * 2 - 1,
+      z = mz + u * half,
+      y = my + 0.019 - 0.012 * u * u,
+      h = 0.0068 * (1 - 0.8 * u * u) + 0.0009;
+    const hit = cast([cx, y, z], [1, 0, 0]);
+    const x = hit === null ? f.eyes[0].x - 0.016 : cx + hit;
+    const out_ = 0.01 * (1 - 0.65 * u * u) + 0.002;
+    const ring = [
+      vertex([x - 0.002, y + h, z], 1.02),
+      vertex([x + out_ * 0.85, y + h * 0.55, z], 1.06),
+      vertex([x + out_, y - h * 0.45, z], 0.95),
+      vertex([x - 0.002, y - h, z], 0.85),
+    ];
+    if (before) {
+      const wants = [
+        [0.6, 1, 0],
+        [1, 0.15, 0],
+        [0.3, -1, 0],
+      ];
+      for (let k = 0; k < 3; k++) quad(before[k], ring[k], ring[k + 1], before[k + 1], wants[k]);
+    }
+    before = ring;
+  }
+  out.tris = out.idx.length / 3;
+  return out;
+}
+
 const COVER_MODEL = { top: 'torso', outer: 'torso', bottom: 'broek', shoes: 'schoen' };
 function piecesOf(look, item, level, detailLevel) {
   if (!look.wear) return [];
@@ -223,7 +382,7 @@ function piecesOf(look, item, level, detailLevel) {
         ...(torso.length ? { pieces: torso, lift: Math.max(0, ...torso.map((e) => e[1].ease ?? 0.016)) + 0.012 } : {}),
       };
     }
-    out.push(W.buildWear(id, ctx, prm));
+    out.push(id === 'baard' ? beardWear(look.rig, look, ctx, prm) : W.buildWear(id, ctx, prm));
   }
   return out.filter((w) => w && w.idx.length);
 }
@@ -609,7 +768,10 @@ function figure(app) {
     const parts = [],
       bySkin = [];
     for (const id of look.wear || []) {
-      const build = (prm) => (id === 'kledingvolume' ? volumeWear(ctx, prm) : [W.buildWear(id, ctx, prm)]);
+      const build = (prm) =>
+        id === 'kledingvolume'
+          ? volumeWear(ctx, prm)
+          : [id === 'baard' ? beardWear(look.rig, look, ctx, prm) : W.buildWear(id, ctx, prm)];
       const made = build(paramsOf(id, l));
       if (!made[0] || !made[0].idx.length) continue;
       parts.push(...made);
@@ -632,6 +794,7 @@ function figure(app) {
     capped: look.capVolume,
     cap: look.cap,
     height: (app.look && app.look.heightScale) || 1,
+    stubble: !!(look.wear || []).includes('baard') && look.wearParams.baard?.kind === 'stoppels',
     meshes: levels,
   };
 }

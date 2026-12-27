@@ -14,12 +14,67 @@ bool gde_is(vec3 rgb, vec3 bytes) {
     return d.r + d.g + d.b < 3.0;
 }
 
+// how much of a detail of this size (metres) is left at this pixel size: gone before it shimmers
+float gde_seen(float size, float pixel) {
+    return clamp(2.0 - 2.5 * pixel / size, 0.0, 1.0);
+}
+
+// a line of the given half width every "every" metres along v, softened to the pixel
+float gde_line(float v, float every, float half_width, float pixel) {
+    float d = abs(fract(v / every) - 0.5) * every;
+    return (1.0 - smoothstep(half_width - pixel * 0.5, half_width + pixel, d)) * clamp(2.0 - pixel / half_width * 0.5, 0.0, 1.0);
+}
+
+// blades, clumps and patches, so that no grass is one green plane, near or far
+void gde_grass_detail(vec2 p, float pixel, inout vec3 colour) {
+    // patches of 30 and 110 m: fresh and tired grass, seen kilometres away
+    float wide = gde_ground_noise(p * 0.033 + 19.0) * 0.6 + gde_ground_noise(p * 0.009 + 5.0) * 0.4;
+    colour *= mix(vec3(0.82, 0.9, 0.86), vec3(1.2, 1.12, 0.84), smoothstep(0.25, 0.75, wide));
+    // fluffy clumps of one to three metres
+    float clump = gde_ground_noise(p * 0.55) * 0.55 + gde_ground_noise(p * 1.45 + 9.0) * 0.45;
+    colour *= 1.0 + (clump - 0.5) * 0.55 * gde_seen(1.2, pixel);
+    // blades: short strokes that lie differently from patch to patch
+    float lie = gde_ground_noise(p * 0.3) * 6.0;
+    vec2 along = vec2(cos(lie), sin(lie));
+    float blade = gde_ground_noise(vec2(dot(p, along) * 4.0, dot(p, vec2(-along.y, along.x)) * 17.0));
+    colour *= 1.0 + (blade - 0.5) * 0.7 * gde_seen(0.12, pixel);
+}
+
+// the drains and wheel tracks of pasture, running along the parcel (rows.y across)
+void gde_pasture_detail(vec2 p, vec2 rows, float pixel, inout vec3 colour) {
+    float v = rows.y + gde_ground_noise(p * 0.09) * 1.2;
+    float drain = gde_line(v, 17.0, 0.45, pixel);
+    float lip = gde_line(v, 17.0, 1.15, pixel) - drain;
+    colour = mix(colour, colour * vec3(0.5, 0.62, 0.55), drain * 0.85);
+    colour *= 1.0 + 0.18 * max(lip, 0.0);
+    float t = v + 6.0;
+    float wheels = gde_line(t - 0.9, 34.0, 0.24, pixel) + gde_line(t + 0.9, 34.0, 0.24, pixel);
+    colour = mix(colour, colour * vec3(1.35, 1.12, 0.8), wheels * 0.55);
+}
+
+// a ploughed or sown field: furrows, drill strips, tramlines and clods, along the parcel
+void gde_field_detail(vec2 p, vec2 rows, float pixel, inout vec3 colour) {
+    float wide = gde_ground_noise(p * 0.04 + 3.0) * 0.65 + gde_ground_noise(p * 0.012) * 0.35;
+    colour *= 0.8 + 0.42 * smoothstep(0.2, 0.8, wide);
+    float v = rows.y + gde_ground_noise(rows * vec2(0.07, 0.5)) * 0.25;
+    colour *= 1.0 + 0.38 * sin(v * 6.2832 / 0.9) * gde_seen(0.45, pixel);
+    // drill strips of 3 m, still seen where the furrows are not
+    colour *= 1.0 + (gde_fract_hash(vec2(floor(rows.y / 3.0), 7.0)) - 0.5) * 0.2 * gde_seen(3.0, pixel);
+    float t = rows.y + 4.0;
+    float wheels = gde_line(t - 0.95, 24.0, 0.3, pixel) + gde_line(t + 0.95, 24.0, 0.3, pixel);
+    colour *= 1.0 - 0.34 * wheels;
+    colour *= 1.0 + (gde_ground_noise(p * 3.5) - 0.5) * 0.5 * gde_seen(0.25, pixel);
+}
+
 // rgb: the vertex colour as painted; colour: linear albedo, changed in place
-void gde_green_ground(vec3 rgb, vec2 p, float close_up, inout vec3 colour) {
+void gde_green_ground(vec3 rgb, vec2 p, vec2 rows, float close_up, inout vec3 colour) {
+    float pixel = length(fwidth(p));
     // dry, moss, worn, litter and mowing per kind
     vec4 k = vec4(0.55, 0.5, 0.2, 0.0);
     float mow = 0.6;
     if (gde_is(rgb, vec3(147.0, 150.0, 121.0))) {
+        // bare land: yards and everything nothing else is known of, mostly rough grass
+        gde_grass_detail(p, pixel, colour);
         return;
     } else if (gde_is(rgb, vec3(111.0, 154.0, 70.0))) {
         k = vec4(0.45, 0.6, 0.3, 0.0);
@@ -40,12 +95,16 @@ void gde_green_ground(vec3 rgb, vec2 p, float close_up, inout vec3 colour) {
         k = vec4(0.8, 0.3, 0.75, 0.0);
         mow = 0.2;
     } else if (gde_is(rgb, vec3(168.0, 144.0, 88.0))) {
-        // a field: furrows and clods rather than grass
-        colour *= 0.85 + 0.3 * gde_ground_noise(p * 0.6) * close_up;
+        gde_field_detail(p, rows, pixel, colour);
         return;
     } else if (gde_is(rgb, vec3(131.0, 162.0, 80.0))) {
         k = vec4(0.7, 0.3, 0.1, 0.0);
         mow = 0.15;
+    }
+    gde_grass_detail(p, pixel, colour);
+    // pasture and meadow
+    if (gde_is(rgb, vec3(131.0, 162.0, 80.0)) || gde_is(rgb, vec3(135.0, 160.0, 78.0))) {
+        gde_pasture_detail(p, rows, pixel, colour);
     }
     float n3 = gde_ground_noise(p * 0.47 + 3.1);
     float n2 = gde_ground_noise(p * 0.11 + 7.3);

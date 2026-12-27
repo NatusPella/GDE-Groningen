@@ -6,6 +6,7 @@
     {"id": "business_toggle", "context": "global", "group": "menu", "keys": ["key:B"], "pad": []},
     {"id": "craft_engine", "context": "craft", "group": "action", "keys": ["key:K"], "pad": []},
     {"id": "craft_gear", "context": "craft", "group": "action", "keys": ["key:G"], "pad": []},
+    {"id": "craft_lights", "context": "craft", "group": "action", "keys": ["key:L"], "pad": []},
     {"id": "craft_up", "context": "craft", "group": "movement", "keys": ["key:Up"], "pad": []},
     {"id": "craft_down", "context": "craft", "group": "movement", "keys": ["key:Down"], "pad": []},
     {"id": "craft_left", "context": "craft", "group": "movement", "keys": ["key:Left"], "pad": []},

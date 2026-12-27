@@ -64,8 +64,20 @@ public sealed partial class InteriorSystem : ISystem
 
     /// <summary>A door a player can walk through: a business, a home that stands open, an own home or a broken lock.</summary>
     public bool DoorOpen(PlayerId player, InteriorPlan plan) =>
-        !plan.IsHome ? InsideOf(player) == plan.Building || !_surroundings.Closed(player, plan)
-            : _surroundings.Owns(player, plan.Building) || _planner.HomeStandsOpen(plan.Seed) || (_homes.TryGetValue(plan.Building, out var h) && h.Open);
+        !plan.IsHome ? InsideOf(player) == plan.Building || _shopsOpen.Contains(player.Value) || !_surroundings.Closed(player, plan)
+            : _doorsOpen.Contains(player.Value) || _surroundings.Owns(player, plan.Building) || _planner.HomeStandsOpen(plan.Seed) || (_homes.TryGetValue(plan.Building, out var h) && h.Open);
+
+    // each player's own setting, told by a command; not saved
+    private readonly HashSet<int> _shopsOpen = [], _doorsOpen = [];
+
+    /// <summary>"Winkels altijd open" and "Alle deuren open" of one player.</summary>
+    public void SetAccess(PlayerId player, bool shopsAlwaysOpen, bool allDoorsOpen)
+    {
+        if (shopsAlwaysOpen) _shopsOpen.Add(player.Value);
+        else _shopsOpen.Remove(player.Value);
+        if (allDoorsOpen) _doorsOpen.Add(player.Value);
+        else _doorsOpen.Remove(player.Value);
+    }
 
     public bool BrokenOpen(long building) => _homes.TryGetValue(building, out var h) && h.Open;
 
@@ -108,6 +120,7 @@ public sealed partial class InteriorSystem : ISystem
             case EnterBuilding c: Enter(player, c.Building, context); break;
             case LeaveBuilding: Leave(VisitorOf(player), context); break;
             case SetSneaking c: VisitorOf(player).Sneaking = c.Sneaking; break;
+            case SetDoorAccess c: SetAccess(player.Id, c.ShopsAlwaysOpen, c.AllDoorsOpen); break;
             case StartLockPick c: StartPick(player, c.Building, context); break;
             case PressLockPick: PressPick(player, context); break;
             case KickDoor c: Kick(player, c.Building, context); break;

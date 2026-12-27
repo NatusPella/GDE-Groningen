@@ -74,6 +74,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         if (session.Simulation.Find(me) is { } self && view.TryGetLatestPlayer(me, out var latest) && latest.Position != default)
             (self.Position, self.Heading) = (latest.Position, latest.Heading);
         session.Trains?.Tick(new SimContext(session.Simulation));
+        ReadBooms();
         (Craft.Glider?, Craft.Pigeon?, Craft.AtcShift?) play = default;
         if (view.TrySample(PlaySection.Key_, me.Value, out _, out var to, out _)) play = PlaySection.Read(me, to);
         session.Craft.Gliders.Mirror(me, play.Item1);
@@ -81,6 +82,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Craft.Atc.Mirror(me, play.Item3);
         ReadBuses();
         ReadSpikes();
+        ReadAir();
         ReadWork(me);
         ReadCountryside();
         ReadServices();
@@ -139,6 +141,15 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         }
     }
 
+    private void ReadBooms()
+    {
+        if (session.Trains is not { } trains) return;
+        view.Ids(BoomsSection.Key_, _ids);
+        Span<int> arms = stackalloc int[Math.Min(_ids.Count, 256)];
+        for (var i = 0; i < arms.Length; i++) arms[i] = (int)_ids[i];
+        trains.MirrorSnapped(arms);
+    }
+
     private void ReadDelays()
     {
         view.Ids(DelaysSection.Key_, _ids);
@@ -163,7 +174,8 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         WorkState? work = null;
         if (view.TryLatest(WorkSection.Key_, me.Value, out var data, out _)) work = WorkSection.Read(data);
         var run = work?.Freight;
-        session.Freight.Mirror(me, run?.Offer, run?.Phase ?? default, run?.Left ?? 0, run?.Driven ?? 0, run?.Together ?? 0);
+        session.Freight.Mirror(me, work?.Trucker, run?.Offer, run?.Phase ?? default, run?.Left ?? 0, run?.Driven ?? 0, run?.Together ?? 0,
+            run?.Elapsed ?? 0, run?.Damage ?? 0, run?.PriceLeft ?? 0, work?.Convoys);
         session.Economy.Trade.Mirror(me, work?.Offers ?? []);
         session.FarmDrive.Mirror(me, work?.Field is { } f
             ? new Gde.Economy.FarmDriveSystem.Work { Field = f.Field, Task = f.Task, Rows = f.Rows, Cells = f.Cells.Select(c => c == '1').ToArray(), Count = f.Count, Quality = f.Quality }
@@ -210,6 +222,14 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             strips.Add(new(at.X, at.Y, r.F32(), r.F32()));
         }
         session.Vehicles.MirrorSpikes(strips);
+    }
+
+    private void ReadAir()
+    {
+        view.Ids(AirSection.Key_, _ids);
+        session.Craft.Aviation.Keep(_ids);
+        foreach (var id in _ids)
+            if (view.TryLatest(AirSection.Key_, id, out var data, out _)) AirSection.Read(session.Craft.Aviation, id, data);
     }
 
     private void ReadBuses()

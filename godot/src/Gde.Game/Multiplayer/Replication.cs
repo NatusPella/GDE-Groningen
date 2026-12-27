@@ -26,6 +26,7 @@ public static class Replication
         registry.Section(new PlaySection(session));
         registry.Section(new ExtraPeopleSection(session));
         registry.Section(new SpikesSection(session));
+        registry.Section(new AirSection(session));
         registry.Section(new WorkSection(session));
         registry.Section(new StorySection(session));
         registry.Section(new LiveBusSection(session));
@@ -36,6 +37,7 @@ public static class Replication
         registry.Section(new EmergencySection(session, interest));
         registry.Section(new ScenesSection(session, interest));
         registry.Section(new DelaysSection(session, interest));
+        registry.Section(new BoomsSection(session));
         return registry;
     }
 

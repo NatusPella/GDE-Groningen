@@ -25,9 +25,8 @@ public partial class Main
         _fresh!.Apply(Me, "speler");
         AfterLoad();
         (_walkX, _walkY, _walkZ) = (HomeStart.WalkX, HomeStart.WalkY, _session.World.GroundHeight(HomeStart.WalkX, HomeStart.WalkY));
-        _heading = _cameraYaw = Math.PI / 2 - HomeStart.WalkAngle;
-        // the camera looks the other way, so the first view is not against the front of the flat
-        _cameraYaw += Math.PI;
+        _heading = Math.PI / 2 - HomeStart.WalkAngle;
+        _cameraYaw = AlongHomeFront;
         _walker.Rotation = new Vector3(0, (float)_heading, 0);
         Send(new MoveCommand(Me, Focus, HomeStart.WalkAngle));
     }

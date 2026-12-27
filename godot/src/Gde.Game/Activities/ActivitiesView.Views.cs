@@ -52,6 +52,8 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.checkpoint", race.Passed, race.Total);
                 if (race.Next is { } next)
                     yield return F("activitiesui.distance", Math.Sqrt(Math.Pow(next.X - _focusX, 2) + Math.Pow(next.Y - _focusY, 2)));
+                if (_restart.Share > 0) yield return F("activitiesui.restarting", RestartHold.Dots(_restart.Share));
+                else if (race.Time is > 0 and < 12) yield return T("activitiesui.restart");
                 break;
             case DriftRun d:
                 yield return F("activitiesui.multiplier", d.Multiplier);

@@ -101,6 +101,10 @@ public static partial class AudioCues
             case WolfHowled e: Add("synth_howl", e.Where); break;
             case AnimalDiscovered e when e.Player == me: Add(Animal(e.Kind) ?? "ui_notify_pop"); break;
             case AnimalPetted e when e.Player == me: Add("ui_tick_soft"); break;
+            case Gde.Wildlife.AnimalRunOver { Again: false } e:
+                Add("synth_punch", e.Where);
+                Add(e.Dog ? "synth_yip" : "cat_meow_0", e.Where, delay: 0.05);
+                break;
             case FarmWorkDone e when e.Player == me: Add("harvest_cut"); break;
 
             case TrainDeparted e when places.Station(e.Station) is { } station:

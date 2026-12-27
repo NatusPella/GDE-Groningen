@@ -16,6 +16,9 @@ public interface IVehicleWorld
 
     /// <summary>Like <see cref="Obstacles"/>, for what only stops motor vehicles (the bike passage through a landmark).</summary>
     int Gates(double x, double y, double radius, Span<Obstacle> found) => 0;
+    /// <summary>Lowered arms of level crossings near a spot, solid for a driven vehicle; a hard hit snaps one off.</summary>
+    int Booms(double x, double y, double radius, Span<Obstacle> found, Span<int> arms) => 0;
+    void SnapBoom(int arm) { }
 
     Surface SurfaceAt(double x, double y) => Surface.Road;
 

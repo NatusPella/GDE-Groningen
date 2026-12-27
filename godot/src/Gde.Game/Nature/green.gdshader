@@ -16,6 +16,8 @@ global uniform vec4 gde_push3;
 // plants shrink away between these distances from the player, so none pops up
 uniform float fade_from = 1000.0;
 uniform float fade_to = 1001.0;
+// how far the plant takes the photo colour of its ground; 0 for crops, which have their own
+uniform float photo_share = 0.0;
 
 varying flat vec3 tint;
 // the ground the plant stands on, so it does not stand out from the photo colour and the shade round it
@@ -54,7 +56,7 @@ void vertex() {
 void fragment() {
     vec3 albedo = pow(COLOR.rgb, vec3(2.2)) * tint;
     // petals keep their own colour
-    albedo = gde_photo_colour(albedo, cover.gba, 0.5 * (1.0 - UV.y)) * cover.r;
+    albedo = gde_photo_colour(albedo, cover.gba, photo_share * (1.0 - UV.y)) * cover.r;
     float roughness = 1.0;
     float specular = 0.2;
     ALBEDO = albedo;

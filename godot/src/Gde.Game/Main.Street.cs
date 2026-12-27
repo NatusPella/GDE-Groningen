@@ -22,6 +22,7 @@ public partial class Main
     }
 
     private const float HomeMarkRange = 200;
+    private const double HomeWordRange = 9;
 
     private Node3D _homeMark = null!;
     private Street.HomeRoomView? _room;
@@ -35,7 +36,7 @@ public partial class Main
         node.AddChild(new Label3D
         {
             // a little towards the street: over the door itself half the word stands in the wall
-            Text = T("street.home.marker"), Position = new Vector3((float)(HomeStart.WalkX - HomeStart.DoorX) * 0.4f, 3.4f, (float)(HomeStart.WalkY - HomeStart.DoorY) * 0.4f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Text = T("street.home.marker"), Position = new Vector3((float)(HomeStart.WalkX - HomeStart.DoorX) * 0.4f, 2.5f, (float)(HomeStart.WalkY - HomeStart.DoorY) * 0.4f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 33, PixelSize = 0.01f, OutlineSize = 18,
         });
         return node;
@@ -95,6 +96,8 @@ public partial class Main
     private void DrawStreet()
     {
         _homeMark.Visible = Math.Abs(HomeStart.DoorX - FocusX) < HomeMarkRange && Math.Abs(HomeStart.DoorY - FocusY) < HomeMarkRange;
+        // close by, the word would fill the screen or be cut off above it; the prompt at the door says it then
+        _homeMark.GetChild<Label3D>(1).Visible = Math.Abs(HomeStart.DoorX - FocusX) + Math.Abs(HomeStart.DoorY - FocusY) > HomeWordRange;
         if (_homeMark.Visible)
             _homeMark.Position = Scene(HomeStart.DoorX, HomeStart.DoorY, _session.World.Terrain!.TerrainHeight(HomeStart.DoorX, HomeStart.DoorY));
         _signals.UpdateFrame(_session.Traffic.Network, _street.Time() * Simulation.TickSeconds, _originX, _originY, FocusX, FocusY);

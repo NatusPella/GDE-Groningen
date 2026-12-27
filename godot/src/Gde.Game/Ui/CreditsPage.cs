@@ -9,25 +9,30 @@ namespace Gde.Game.Ui;
 /// <summary>The credits and licences, scrollable with mouse, keys and pad.</summary>
 public static class CreditsPage
 {
-    public static Control Build(Texts texts)
+    /// <param name="makersOnly">Only who made it and who helped.</param>
+    public static Control Build(Texts texts, bool makersOnly = false)
     {
         var manifest = GamePaths.Asset("audio", "sfx", "manifest.json");
         var found = File.Exists(manifest);
         // CC BY asks for the names: say so loudly when a package lacks them
         if (!found) GD.PushError($"credits: no sound manifest: {manifest}");
-        var text = Credits.Build(key => texts[key], found ? File.ReadAllText(manifest) : null);
-        var others = ThirdParty();
-        GD.Print($"credits: sound list {(found ? "found" : "missing")}, {others.Count} licence texts");
+        var text = makersOnly ? Credits.Makers(key => texts[key]) : Credits.Build(key => texts[key], found ? File.ReadAllText(manifest) : null);
+        if (!makersOnly)
+        {
+            var others = ThirdParty();
+            GD.Print($"credits: sound list {(found ? "found" : "missing")}, {others.Count} licence texts");
+            // the engine asks for its licence to travel with the game, and so do the parts of others
+            text = string.Join("\n\n", [text, texts[new TextKey("credits.head.thirdparty")].ToUpperInvariant(), .. others, Engine.GetLicenseText(), EngineParts()]);
+        }
         var page = new RichTextLabel
         {
-            // the engine asks for its licence to travel with the game, and so do the parts of others
-            Text = string.Join("\n\n", [text, texts[new TextKey("credits.head.thirdparty")].ToUpperInvariant(), .. others, Engine.GetLicenseText(), EngineParts()]),
+            Text = text,
             FocusMode = Control.FocusModeEnum.All,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
         };
         page.AddThemeColorOverride("default_color", UiTheme.Ink);
-        page.AddThemeFontSizeOverride("normal_font_size", UiTheme.HelpSize);
+        page.AddThemeFontSizeOverride("normal_font_size", makersOnly ? UiTheme.TextSize : UiTheme.HelpSize);
         return page;
     }
 

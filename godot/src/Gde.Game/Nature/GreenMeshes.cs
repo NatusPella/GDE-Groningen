@@ -13,6 +13,7 @@ public static class GreenMeshes
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Nature/green.gdshader") };
         material.SetShaderParameter("fade_from", from);
         material.SetShaderParameter("fade_to", to);
+        material.SetShaderParameter("photo_share", 0.35f);
         return material;
     }
 
@@ -28,11 +29,11 @@ public static class GreenMeshes
     public static Mesh Tuft(float radius)
     {
         var m = new PlantMesh();
-        for (var i = 0; i < 6; i++)
+        for (var i = 0; i < 9; i++)
         {
-            var a = i * MathF.Tau / 6 + i * 0.37f;
-            var r = 0.03f + (i * 0.618f % 1) * 0.16f;
-            Blade(m, new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r), a + 1.3f, 0.12f + 0.05f * (i % 3), 0.55f + 0.09f * ((i * 5) % 6), 0.13f, 0.85f + 0.06f * (i % 4), 1);
+            var a = i * MathF.Tau / 9 + i * 0.37f;
+            var r = 0.03f + (i * 0.618f % 1) * 0.3f;
+            Blade(m, new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r), a + 1.3f, 0.14f + 0.07f * (i % 3), 0.55f + 0.09f * ((i * 5) % 6), 0.11f, 0.9f + 0.1f * (i % 4), 1);
         }
         return m.Build(Material(radius * 0.75f, radius));
     }

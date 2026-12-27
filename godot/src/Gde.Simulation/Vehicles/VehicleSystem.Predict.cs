@@ -33,6 +33,23 @@ public sealed partial class VehicleSystem
             var closing = -(vx * nx + vy * ny);
             if (closing > 0) Collision.SetVelocity(v, vx + nx * closing * 1.2, vy + ny * closing * 1.2);
         }
+        if (v.Spec.Family != VehicleFamily.Boat)
+        {
+            Span<int> arms = stackalloc int[16];
+            var booms = world.Booms(v.X, v.Y, v.Spec.Length / 2 + 1, found[..16], arms);
+            for (var i = 0; i < booms; i++)
+            {
+                if (found[i].Top <= v.Z + 0.05) continue;
+                if (!Collision.Against(v, found[i], fromX, fromY, out var nx, out var ny, out var depth, out _, out _)) continue;
+                var (vx, vy) = Collision.Velocity(v);
+                var closing = -(vx * nx + vy * ny);
+                // fast enough and the arm gives way, which the host decides
+                if (closing > BoomSnapSpeed) continue;
+                v.X += nx * depth;
+                v.Y += ny * depth;
+                if (closing > 0) Collision.SetVelocity(v, vx + nx * closing * 1.2, vy + ny * closing * 1.2);
+            }
+        }
         if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
         else v.Z = world.GroundHeight(v.X, v.Y);
     }

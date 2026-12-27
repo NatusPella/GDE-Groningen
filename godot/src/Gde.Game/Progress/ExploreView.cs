@@ -6,7 +6,7 @@ using Godot;
 
 namespace Gde.Game.Progress;
 
-/// <summary>Birds, things to find and the kiss key of the local player.</summary>
+/// <summary>Birds and other animals, things to find and the kiss key of the local player.</summary>
 public partial class ExploreView : Node3D
 {
     private const double HeartSeconds = 1.6;
@@ -15,7 +15,9 @@ public partial class ExploreView : Node3D
     private readonly PlayerId _me;
     private readonly Func<WorldPos?> _companion = null!;
     private readonly Func<bool> _free = null!;
+    private readonly Action<string, WorldPos, double>? _sound;
     private BirdView _birds = null!;
+    private WildlifeView _wildlife = null!;
     private CollectiblesView _finds = null!;
     private VendingView _machines = null!;
     private Label3D _heart = null!;
@@ -28,12 +30,13 @@ public partial class ExploreView : Node3D
 
     /// <param name="companion">Where the own companion walks, null without one.</param>
     /// <param name="free">The player walks and no screen is open.</param>
-    public ExploreView(GameSession session, PlayerId me, Func<WorldPos?> companion, Func<bool> free) =>
-        (_session, _me, _companion, _free) = (session, me, companion, free);
+    public ExploreView(GameSession session, PlayerId me, Func<WorldPos?> companion, Func<bool> free, Action<string, WorldPos, double>? sound = null) =>
+        (_session, _me, _companion, _free, _sound) = (session, me, companion, free, sound);
 
     public override void _Ready()
     {
         AddChild(_birds = new BirdView(_session));
+        AddChild(_wildlife = new WildlifeView(_session, _sound) { Me = _me });
         AddChild(_finds = new CollectiblesView(_session, _me));
         AddChild(_machines = new VendingView(_session));
         AddChild(_heart = new Label3D
@@ -42,11 +45,15 @@ public partial class ExploreView : Node3D
         });
     }
 
+    public void PigeonStreken(bool giant, bool storm) => (_birds.PigeonScale, _birds.Stormy) = (giant ? 6 : 1, storm);
+    public WildlifeView Wildlife => _wildlife;
+
     public void UpdateFrame(double delta, double originX, double originY, WorldPos focus)
     {
         (_originX, _originY, _focus) = (originX, originY, focus);
         _machines.UpdateFrame(originX, originY, focus);
         _birds.UpdateFrame(delta, originX, originY, focus);
+        _wildlife.UpdateFrame(delta, originX, originY, focus);
         _finds.UpdateFrame(delta, originX, originY, focus);
         _heartLeft -= delta;
         _heart.Visible = _heartLeft > 0;
@@ -56,6 +63,7 @@ public partial class ExploreView : Node3D
 
     public void Handle(IEvent happened)
     {
+        _wildlife.Handle(happened);
         if (happened is not GestureMade made || made.Player != _me) return;
         _heart.Text = made.Kiss ? "♥" : "★";
         _heart.Modulate = made.Kiss ? new Color(0.95f, 0.3f, 0.4f) : new Color(1, 0.85f, 0.2f);

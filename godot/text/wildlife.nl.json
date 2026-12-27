@@ -1,0 +1,17 @@
+{
+ "wildlife.book.duck": "Eend",
+ "wildlife.book.swan": "Zwaan",
+ "wildlife.book.goose": "Gans",
+ "wildlife.book.heron": "Blauwe reiger",
+ "wildlife.book.seal": "Zeehond",
+ "wildlife.book.fish": "Vis",
+ "wildlife.book.cat": "Kat",
+ "wildlife.book.dog": "Hond",
+ "wildlife.book.gull": "Meeuw",
+ "wildlife.book.pigeon": "Duif",
+ "wildlife.seen": "Dierenboek: {0}",
+ "wildlife.pet.cat": "{action:foot_use}: de kat aaien",
+ "wildlife.pet.dog": "{action:foot_use}: de hond aaien",
+ "wildlife.petted": "Aaien: +{0} gezondheid",
+ "wildlife.friend": "Dierenvriend in hart en nieren: nog eentje!"
+}

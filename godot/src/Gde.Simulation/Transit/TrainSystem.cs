@@ -28,7 +28,7 @@ public sealed record RiderView(PlayerId Player, TrainId Train, int Destination, 
 /// its halts (the game clock runs far faster than a train can drive, as in game/js/trainservice.js). Once someone gets on,
 /// that train drives the whole way at a real speed and calls at every station of its run.
 /// </summary>
-public sealed class TrainSystem : ISystem
+public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
 {
     public const double RideSpeed = 35, RideDwell = 15, BoardReach = 8;
     public const double TopSpeed = 39, CabReach = 6, StopWindow = 25, ExitSpeed = 2;
@@ -88,6 +88,11 @@ public sealed class TrainSystem : ISystem
 
     public int CrossingCount => _barriers.Length;
     public CrossingView Crossing(int index) => new(_plan.Crossings[index], _barriers[index].Warning, _barriers[index].Boom);
+
+    private Gde.Traffic.CrossingRoadArea[]? _roadAreas;
+    public IReadOnlyList<Gde.Traffic.CrossingRoadArea> Roads => _roadAreas ??= _plan.Crossings
+        .SelectMany((site, i) => site.Roads.Select(r => new Gde.Traffic.CrossingRoadArea(i, r.X, r.Y, r.Angle, r.From, r.To, r.Width))).ToArray();
+    public bool Closed(int crossing) => _barriers[crossing].Warning || _barriers[crossing].Boom > 0;
 
     public RiderView? Rider(PlayerId player)
     {
@@ -482,9 +487,55 @@ public sealed class TrainSystem : ISystem
         Guard(context);
     }
 
+    // arms that were driven off, as crossing * Arms + post; they stay off (railway.js snapBoom)
+    private const int Arms = 64;
+    private const double BoomSolid = 0.6, BoomReach = 30;
+    private readonly HashSet<int> _snapped = [];
+    private CrossingPost[]?[] _posts = [];
+
+    /// <summary>The arms that are off, for the screen and for guests.</summary>
+    public IReadOnlyCollection<int> Snapped => _snapped;
+    public bool IsSnapped(int crossing, int post) => _snapped.Contains(crossing * Arms + post);
+    public void SnapBoom(int arm) => _snapped.Add(arm);
+
+    /// <summary>A guest takes over which arms are off from the host.</summary>
+    public void MirrorSnapped(ReadOnlySpan<int> arms)
+    {
+        _snapped.Clear();
+        foreach (var arm in arms) _snapped.Add(arm);
+    }
+
+    /// <summary>The lowered arms within reach of a spot, with their numbers.</summary>
+    public int Booms(double x, double y, double radius, Span<Gde.Vehicles.Obstacle> found, Span<int> arms)
+    {
+        var count = 0;
+        if (_posts.Length != _barriers.Length) _posts = new CrossingPost[]?[_barriers.Length];
+        for (var c = 0; c < _barriers.Length; c++)
+        {
+            if (_barriers[c].Boom < BoomSolid) continue;
+            var site = _plan.Crossings[c];
+            if (Math.Abs(site.X - x) > radius + BoomReach || Math.Abs(site.Y - y) > radius + BoomReach) continue;
+            var posts = _posts[c] ??= [.. CrossingLayout.Posts(site)];
+            for (var p = 0; p < posts.Length && p < Arms && count < found.Length; p++)
+            {
+                var post = posts[p];
+                if (!post.Boom || IsSnapped(c, p)) continue;
+                double cos = Math.Cos(post.BoomAngle), sin = Math.Sin(post.BoomAngle);
+                // the pivot stands beside the foot of the post, as the arm is drawn
+                double px = post.X - 0.3 * sin, py = post.Y + 0.3 * cos, end = post.BoomLength + 0.1;
+                found[count] = new Gde.Vehicles.Obstacle(px + 0.1 * cos, py + 0.1 * sin, px + end * cos, py + end * sin, 0.05);
+                arms[count++] = c * Arms + p;
+            }
+        }
+        return count;
+    }
+
+    /// <summary>Keeps every crossing closed, to look at one without waiting for a train.</summary>
+    public bool HoldClosed { get; set; }
+
     private void Guard(SimContext context)
     {
-        for (var i = 0; i < _barriers.Length; i++) _barriers[i].Threat = false;
+        for (var i = 0; i < _barriers.Length; i++) _barriers[i].Threat = HoldClosed;
         for (var i = 0; i < _count; i++)
         {
             ref readonly var train = ref _trains[i];
@@ -542,6 +593,7 @@ public sealed class TrainSystem : ISystem
         _rides.Clear();
         _count = 0;
         Array.Clear(_barriers);
+        _snapped.Clear();
         foreach (var n in data["rides"].Items())
         {
             var type = (DayType)n["type"].Int();

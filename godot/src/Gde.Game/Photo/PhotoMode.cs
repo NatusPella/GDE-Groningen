@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Godot;
 
@@ -11,6 +12,14 @@ public partial class PhotoMode : Node
 {
     private const float Leash = 60, Slow = 6, Fast = 18;
     private const double Turn = 0.003;
+
+    // the blocks along the bottom: the word, the key on a keyboard and the mouse, and on a pad (empty: a pad cannot)
+    private static readonly (string Word, string Key, string Pad)[] Keys =
+    [
+        ("walk", "{WASD}", "lstick"), ("look", "{MOUSE}", "rstick"), ("up", "{SPATIE}", ""), ("down", "input.key.ctrl", ""),
+        ("faster", "input.key.shift", ""), ("zoom", "{WHEEL}", ""), ("shot", "{LMB}", "a"), ("filter", "F", "x"), ("hide", "B", "y"),
+        ("home", "H", ""), ("stop", "{ESC}", "b"),
+    ];
 
     private static readonly (string Name, float Saturation, float Contrast, float Brightness, float Sepia, float Hue)[] Filters =
     [
@@ -44,7 +53,9 @@ public partial class PhotoMode : Node
     private Node _root = null!;
     private CanvasLayer _overlay = null!;
     private ShaderMaterial _paint = null!;
-    private Label _help = null!, _note = null!;
+    private Label _note = null!;
+    private HFlowContainer _help = null!;
+    private bool _pad;
     private Vector3 _home, _at;
     private float _yaw, _pitch, _fov;
     private int _filter;
@@ -62,7 +73,12 @@ public partial class PhotoMode : Node
         var filter = new ColorRect { Material = _paint, MouseFilter = Control.MouseFilterEnum.Ignore };
         _overlay.AddChild(filter);
         filter.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _overlay.AddChild(_help = Caption(Control.LayoutPreset.BottomLeft, 18));
+        _overlay.AddChild(_help = new HFlowContainer { Theme = UiTheme.Theme, Alignment = FlowContainer.AlignmentMode.Center,
+            MouseFilter = Control.MouseFilterEnum.Ignore });
+        _help.AddThemeConstantOverride("h_separation", 15);
+        _help.AddThemeConstantOverride("v_separation", 12);
+        _help.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide, Control.LayoutPresetMode.Minsize, 24);
+        _help.GrowVertical = Control.GrowDirection.Begin;
         _overlay.AddChild(_note = Caption(Control.LayoutPreset.CenterTop, UiTheme.ButtonSize));
         _note.AddThemeFontOverride("font", UiTheme.Condensed);
         // the camera sign stands before what the mode says
@@ -78,8 +94,8 @@ public partial class PhotoMode : Node
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeStyleboxOverride("normal", UiTheme.Sheet(UiTheme.Paper, 3));
         label.SetAnchorsAndOffsetsPreset(where, Control.LayoutPresetMode.KeepSize, 24);
-        label.GrowVertical = where == Control.LayoutPreset.BottomLeft ? Control.GrowDirection.Begin : Control.GrowDirection.End;
-        label.GrowHorizontal = where == Control.LayoutPreset.CenterTop ? Control.GrowDirection.Both : Control.GrowDirection.End;
+        label.GrowVertical = Control.GrowDirection.End;
+        label.GrowHorizontal = Control.GrowDirection.Both;
         return label;
     }
 
@@ -92,11 +108,53 @@ public partial class PhotoMode : Node
         (_yaw, _pitch) = (Mathf.Atan2(-forward.X, -forward.Z), Mathf.Asin(forward.Y));
         _camera.MakeCurrent();
         _overlay.Visible = true;
-        _help.Text = _text("photo.help");
+        _pad = GameInput.Shared?.Device == Controls.InputDevice.Pad;
+        Blocks();
         _help.Visible = true;
         Hide(_root);
         Apply();
         Say(_text("photo.on"));
+    }
+
+    // one block for every key: the cap as this device shows it and a word or two
+    private void Blocks()
+    {
+        foreach (var child in _help.GetChildren())
+        {
+            _help.RemoveChild(child);
+            child.QueueFree();
+        }
+        if (GameInput.Shared?.Glyphs is not { } glyphs) return;
+        foreach (var (word, key, pad) in Keys)
+        {
+            if (_pad && pad.Length == 0) continue;
+            var block = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+            var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
+            sheet.ContentMarginTop = sheet.ContentMarginBottom = 9;
+            block.AddThemeStyleboxOverride("panel", sheet);
+            var row = UiTheme.Row(12);
+            row.AddChild(UiTheme.KeyCap(Cap(glyphs, _pad ? pad : key)));
+            row.AddChild(UiTheme.Label(_text($"photo.key.{word}"), UiTheme.TextSize));
+            block.AddChild(row);
+            _help.AddChild(block);
+        }
+    }
+
+    private string Cap(Glyphs glyphs, string code)
+    {
+        if (code.StartsWith("input.", StringComparison.Ordinal)) return _text(code);
+        if (!_pad) return code.StartsWith('{') ? glyphs.Expand(code, _text) : code;
+        if (code is "lstick" or "rstick") return _text($"input.pad.{code}");
+        // the mode reads the buttons where they sit, so a swapped pad is asked for the other one
+        return Glyphs.Word(glyphs.Of(new InputCode(CodeKind.Pad, Glyphs.Physical(code, glyphs.Layout))), _text);
+    }
+
+    // the blocks follow what was touched last
+    private void Device(bool pad)
+    {
+        if (pad == _pad) return;
+        _pad = pad;
+        Blocks();
     }
 
     // everything that is drawn over the world, except our own
@@ -136,6 +194,8 @@ public partial class PhotoMode : Node
     /// <summary>True when the mode is to be left.</summary>
     private bool Handle(InputEvent happened)
     {
+        if (happened is InputEventJoypadButton { Pressed: true } or InputEventJoypadMotion { AxisValue: > 0.5f or < -0.5f }) Device(true);
+        else if (happened is InputEventKey or InputEventMouseButton or InputEventMouseMotion) Device(false);
         if (happened is InputEventMouseMotion motion)
         {
             _yaw -= (float)(motion.Relative.X * Turn);
@@ -184,6 +244,8 @@ public partial class PhotoMode : Node
     {
         var (help, note) = (_help.Visible, _note.Visible);
         _help.Visible = _note.Visible = false;
+        // whatever came up since the mode was entered stays out of the picture too
+        Hide(_root);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var image = GetViewport().GetTexture().GetImage();
