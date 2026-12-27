@@ -114,7 +114,8 @@ public partial class Main
             var bestDistance = double.PositiveInfinity;
             foreach (var v in _session.Vehicles.Vehicles)
             {
-                if (Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
+                // a loose trailer has no seat and would hide the car next to it
+                if (v.Spec.Seats == 0 || Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
                 var d = (v.X - _walkX) * (v.X - _walkX) + (v.Y - _walkY) * (v.Y - _walkY);
                 if (d < bestDistance) (best, bestDistance) = (v, d);
             }

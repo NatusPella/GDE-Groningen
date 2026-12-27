@@ -221,11 +221,12 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     private void Trailer(PlayerId id, SimContext context)
     {
-        if (VehicleOf(id) is not { } v || v.Driver != id) return;
+        // the same keys work the arm of the loader
+        if (VehicleOf(id) is not { } v || v.Driver != id || v.Spec.Id == "laadmachine") return;
         if (Math.Abs(v.Speed) > 1) { Refuse(id, "moving", context); return; }
         if (v.Towing is { } current)
         {
-            if (Find(current) is { } towed) towed.TowedBy = null;
+            if (Find(current) is { } towed) { towed.TowedBy = null; towed.Spin = towed.Speed = 0; }
             v.Towing = null;
             return;
         }
@@ -258,6 +259,41 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         return (t.X + Math.Cos(t.Heading) * ahead, t.Y + Math.Sin(t.Heading) * ahead);
     }
 
+    // game/js/vehicle/trailer.js: below these the tyres of the trailer keep it in line
+    private const double FoldLimit = 1.65, BrakeGrip = 9, SideGrip = 7, SwingDamping = 2.5, MostSwing = 4;
+
+    /// <summary>Braking hard or steering sharply at speed pushes the trailer round: its <see cref="Vehicle.Spin"/> is the swing.</summary>
+    private static void Swing(Vehicle tractor, Vehicle trailer, double speedBefore, double headingBefore, double dt)
+    {
+        var speed = Math.Abs(tractor.Speed);
+        if (speed < 0.5) { trailer.Spin = 0; return; }
+        if (speed > 6)
+        {
+            var yaw = Physics.Wrap(tractor.Heading - headingBefore) / dt;
+            var braking = tractor.Speed > 0 ? Math.Max(0, Math.Abs(speedBefore) - speed) / dt : 0;
+            var fold = Physics.Wrap(tractor.Heading - trailer.Heading);
+            var side = Math.Abs(fold) > 0.04 ? Math.Sign(fold) : Math.Sign(yaw);
+            var push = Math.Max(0, Math.Min(braking, 30) - BrakeGrip) * 0.22 + Math.Max(0, speed * Math.Abs(yaw) - SideGrip) * 0.3
+                + (tractor.Input.Brake > 0 && Math.Abs(yaw) > 0.3 ? 2 : 0);
+            trailer.Spin += side * push * Math.Min(1, speed / 18) * dt;
+        }
+        trailer.Spin = Math.Clamp(trailer.Spin * Math.Exp(-SwingDamping * dt), -MostSwing, MostSwing);
+    }
+
+    /// <summary>A knock against a towed trailer sets it swinging; (nx, ny) is the way it is pushed.</summary>
+    private static void Knock(Vehicle trailer, double nx, double ny, double closing)
+    {
+        var across = -nx * Math.Sin(trailer.Heading) + ny * Math.Cos(trailer.Heading);
+        trailer.Spin = Math.Clamp(trailer.Spin + closing * across * 0.9 / trailer.Spec.Axle, -MostSwing, MostSwing);
+    }
+
+    /// <summary>Couples a trailer to a vehicle that has none, wherever it stands.</summary>
+    internal void Couple(Vehicle tractor, Vehicle trailer)
+    {
+        (tractor.Towing, trailer.TowedBy) = (trailer.Id, tractor.Id);
+        Follow(tractor, trailer, 0);
+    }
+
     /// <summary>The axle only rolls along the trailer: its heading turns with the sideways movement of the coupling.</summary>
     private static void Follow(Vehicle tractor, Vehicle trailer, double dt)
     {
@@ -266,10 +302,18 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             var (kx, ky) = CouplingPoint(trailer);
             var sideways = -Math.Sin(trailer.Heading) * (hx - kx) + Math.Cos(trailer.Heading) * (hy - ky);
-            var heading = trailer.Heading + sideways / trailer.Spec.Axle;
+            var heading = trailer.Heading + sideways / trailer.Spec.Axle - trailer.Spin * dt;
             var fold = Physics.Wrap(heading - tractor.Heading);
-            var limit = trailer.Spec.Coupling == "ball" ? 1.1 : 1.4;
-            trailer.Heading = Physics.Wrap(Math.Abs(fold) > limit ? tractor.Heading + Math.Sign(fold) * limit : heading);
+            if (Math.Abs(fold) >= FoldLimit)
+            {
+                // it hits the cab: reversing ends here
+                heading = tractor.Heading + Math.Sign(fold) * FoldLimit;
+                trailer.Spin = 0;
+                if (tractor.Speed < 0) tractor.Speed = 0;
+            }
+            // jackknifed, it scrubs off its speed
+            if (Math.Abs(fold) > 1.3 && tractor.Speed > 0) tractor.Speed *= Math.Exp(-2.5 * dt);
+            trailer.Heading = Physics.Wrap(heading);
         }
         else trailer.Heading = tractor.Heading;
         var ahead = CouplingAhead(trailer.Spec);

@@ -96,7 +96,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var graph = area.Graph();
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles), new ParkingBays(graph));
+        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles), new ParkingBays(graph, area.Tiles));
     }
 
     private void Use(Networks networks)

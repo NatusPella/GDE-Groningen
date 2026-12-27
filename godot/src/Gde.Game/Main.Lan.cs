@@ -114,7 +114,8 @@ public partial class Main
             else if (guest.TryGetMyVehicle(out var mine))
             {
                 var (throttle, steer, brake) = Driving();
-                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, Sprint: Held("vehicle_boost")));
+                var (arm, bucket) = LoaderKeys(mine.Spec);
+                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);

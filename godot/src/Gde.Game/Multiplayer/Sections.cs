@@ -30,7 +30,7 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.F32((float)v.Speed);
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
-            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0)));
+            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8)));
         }
     }
 }

@@ -16,6 +16,7 @@ namespace Gde.Game;
 /// <summary>Sky and weather, and everything that moves in the world.</summary>
 public partial class Main
 {
+    private readonly TrafficRigDraw _rigs = new();
     private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
     private static readonly Color UniformShirt = new("1d3461"), UniformTrousers = new("131a2b");
@@ -68,12 +69,9 @@ public partial class Main
         _policeView.Begin();
         _fleet.Begin();
         _people.Begin();
+        _rigs.Begin();
         foreach (var v in _session.Traffic.Vehicles)
-        {
-            var bike = v.Kind == VehicleKind.Bike;
-            var (model, paint) = Models.Traffic(bike, v.Variant);
-            _fleet.Set(v.Id, model, Grounded(v.Position), v.Heading, paint, v.Speed, rider: bike);
-        }
+            _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {
@@ -104,7 +102,8 @@ public partial class Main
             if (Hidden(v)) continue;
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
-                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v), two && v.Driver is not null, v.Tuning);
+                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
+                two && v.Driver is not null, v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt));
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)

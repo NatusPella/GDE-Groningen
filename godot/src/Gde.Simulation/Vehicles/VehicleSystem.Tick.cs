@@ -17,13 +17,23 @@ public sealed partial class VehicleSystem
             var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
             if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };
             Burn(v, manned, dt);
+            if (manned && v.Spec.Id == "laadmachine")
+            {
+                // game/js/laadarm.js: calm, like hydraulics
+                v.ArmLift = Math.Clamp(v.ArmLift + v.Input.Pitch * 0.45 * dt, 0, 0.75);
+                v.BucketTilt = Math.Clamp(v.BucketTilt + v.Input.Yaw * dt, -0.9, 0.45);
+            }
             if (!manned && AtRest(v)) continue;
+            double speed = v.Speed, heading = v.Heading;
             Move(v, manned, context);
             if (v.Towing is { } id && Find(id) is { } trailer)
             {
+                Swing(v, trailer, speed, heading, dt);
                 Follow(v, trailer, dt);
                 double x = trailer.X, y = trailer.Y;
                 Obstacles(trailer, x, y, context);
+                var shoved = Math.Sqrt((trailer.X - x) * (trailer.X - x) + (trailer.Y - y) * (trailer.Y - y));
+                if (shoved > 1e-4) Knock(trailer, (trailer.X - x) / shoved, (trailer.Y - y) / shoved, Math.Abs(v.Speed));
                 v.X += trailer.X - x;
                 v.Y += trailer.Y - y;
             }
@@ -159,6 +169,7 @@ public sealed partial class VehicleSystem
             var (bx, by) = Collision.Velocity(b);
             var closing = -((ax - bx) * nx + (ay - by) * ny);
             if (closing <= 0) continue;
+            if (b.TowedBy is not null) Knock(b, -nx, -ny, closing);
             var impulse = 1.2 * closing / (1 / ma + 1 / mb);
             Collision.SetVelocity(a, ax + nx * impulse / ma, ay + ny * impulse / ma);
             Collision.SetVelocity(b, bx - nx * impulse / mb, by - ny * impulse / mb);
