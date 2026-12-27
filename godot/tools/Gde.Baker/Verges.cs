@@ -194,6 +194,43 @@ internal sealed partial class TileBaker
         Instance(flowers ? InstanceKind.Flowers : InstanceKind.GrassTuft, p, Terrain(p), 0.7f + random * 0.6f, random * MathF.Tau);
     }
 
+    // game/js/bermgroei.js: rough grass up to the knee along the ditches, mown near houses and clear of every road
+    private void DitchGrowth(Table? buildings)
+    {
+        const float step = 2.2f;
+        const int most = 6000;
+        var houses = new List<(Vector2 Min, Vector2 Max)>();
+        if (buildings is not null && _ditches.Count > 0)
+            for (var row = 0; row < buildings.Rows; row++)
+            {
+                var ring = Ring(buildings.Points("pts", row));
+                if (ring.Count < 3) continue;
+                Vector2 min = ring[0], max = ring[0];
+                foreach (var p in ring) (min, max) = (Vector2.Min(min, p), Vector2.Max(max, p));
+                houses.Add((min - new Vector2(18), max + new Vector2(18)));
+            }
+        var reeds = 0;
+        foreach (var ring in _ditches)
+            for (var i = 0; i < ring.Count && reeds < most; i++)
+            {
+                Vector2 a = ring[i], d = ring[(i + 1) % ring.Count] - a;
+                var length = d.Length();
+                if (length < 0.01f) continue;
+                // the ring runs counter clockwise, so this points away from the water
+                var out_ = new Vector2(d.Y, -d.X) / length;
+                for (var s = step / 2; s < length && reeds < most; s += step)
+                {
+                    var on = a + d * (s / length);
+                    var h = Style.Unit(originX + on.X, originY + on.Y, 11);
+                    var p = on + out_ * (0.35f + h * 0.5f);
+                    if (!Inside(p) || _water.Contains(p) || NearestRoad(p, 1.4f) is not null) continue;
+                    if (houses.Exists(b => p.X > b.Min.X && p.X < b.Max.X && p.Y > b.Min.Y && p.Y < b.Max.Y)) continue;
+                    reeds++;
+                    Instance(InstanceKind.GrassTuft, p, Terrain(p), 1.6f + h * 1.6f, Style.Unit(originX + on.X, originY + on.Y, 12) * MathF.Tau);
+                }
+            }
+    }
+
     // tufts and flowers where the walker sees them: all over parks and gardens, along the paths of other green
     private void Grass(Table t)
     {

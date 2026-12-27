@@ -11,6 +11,7 @@ internal sealed partial class TileBaker
 
     private readonly List<(List<Vector2> Ring, float Level, bool Quay, List<(Vector2, Vector2, Vector2)> Triangles)> _waters = [];
     private readonly TriangleSet _water = new(), _holes = new();
+    private readonly List<List<Vector2>> _ditches = [];
 
     private float Terrain(Vector2 p) => terrain?.Sample(originX + p.X, originY + p.Y) ?? 0;
 
@@ -36,6 +37,7 @@ internal sealed partial class TileBaker
                 _water.Add(a, b, c);
                 _holes.Add(a, b, c);
             }
+            if (t.Text("kind", row) == "sloot") _ditches.Add(ring);
             _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", triangles));
         }
     }

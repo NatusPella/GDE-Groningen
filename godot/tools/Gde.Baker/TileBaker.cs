@@ -34,6 +34,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         Lamps();
         Markings();
         Verges();
+        DitchGrowth(tables.GetValueOrDefault(Gdt.Buildings));
         if (tables.TryGetValue(Gdt.Green, out var grass)) Grass(grass);
         foreach (var cell in _cells.Values) cell.Meshes.RemoveAll(m => m.Positions.Count == 0);
     }
