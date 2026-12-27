@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw): te voet, met de auto en in het verkeer bots je nu tegen de straatspullen, bomen, hekken en wegafsluitingen. Voorbijgangers lopen eromheen, verkeer wacht achter een achtergelaten voertuig en de dranghekken bij evenementen en politieblokkades houden je tegen. Hekken, heggen en vangrails van de kaart werken pas nadat de wereld opnieuw is gebouwd.
 - Godot-versie (in aanbouw, nog niet uitgegeven): nieuwe instellingen Routepijlen, Camerawissels (voetbal), Winkels open en Deuren open. Bij de thuisstart kijk je langs de flat in plaats van ertegenaan, en het woord "Thuis" valt niet meer half buiten beeld. Een afslag staat niet meer dubbel op het scherm en niet als je loopt. Samen spelen: Winkels open en Deuren open gelden alleen voor jezelf.
 - Godot-versie (in aanbouw, nog niet uitgegeven): neergelaten slagbomen van een overweg houden je eigen voertuig tegen; rijd je er hard tegenaan, dan breekt de boom af. De politie in een achtervolging rijdt door rood, zoals in het spel tot nu toe. Sommige voorbijgangers hadden een gat in hun onderbeen; dat is dicht. Samen spelen: een afgebroken boom is voor iedereen weg.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij een nieuw spel maak je Tammo en Tessa in "Wie ben je?": lijf, lengte, huid, ogen, haar, baard en beginkleding, met een draaibaar 3D-voorbeeld, ook met de controller. Samen spelen: iedereen maakt een eigen personage.

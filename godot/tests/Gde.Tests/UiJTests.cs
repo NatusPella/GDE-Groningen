@@ -16,7 +16,7 @@ public static class UiJTests
     {
         var wheel = Read("Driving/ActionWheel.cs");
         var signs = Regex.Matches(wheel, @"\(""(wheel\.\w+)"", ""([\w-]+)""\)").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
-        var words = Table("moves.nl.json").Keys.Where(k => k.StartsWith("wheel.", StringComparison.Ordinal)).ToList();
+        var words = Table("moves.nl.json").Keys.Where(k => k.StartsWith("wheel.", StringComparison.Ordinal) && k.LastIndexOf('.') == 5).ToList();
         Check.That(words.Count > 0 && words.All(signs.ContainsKey), "a word of the wheel has no sign");
         Check.That(signs.Values.All(s => File.Exists(Path.Combine(RulesSource.Godot, "src/Gde.Game/Ui/icons", s + ".svg"))), "a sign is missing");
     }

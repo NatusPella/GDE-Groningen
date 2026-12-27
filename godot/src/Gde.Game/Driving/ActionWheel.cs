@@ -21,7 +21,7 @@ public partial class ActionWheel : Control
     [
         ("wheel.camera", "steering-wheel"), ("wheel.hold", "speedometer"), ("wheel.highbeam", "lightbulb"), ("wheel.hazards", "warning"),
         ("wheel.gearbox", "gear-six"), ("wheel.trailer", "truck-trailer"), ("wheel.greet", "hand"), ("wheel.jump", "arrow-up"),
-        ("wheel.view", "eye"), ("wheel.photo", "camera"), ("wheel.map", "map-trifold"),
+        ("wheel.view", "eye"), ("wheel.photo", "camera"), ("wheel.map", "map-trifold"), ("wheel.eat", "fork-knife"), ("wheel.radio", "music-notes"),
     ];
 
     private IReadOnlyList<(string Label, Action Do)> _items = [];

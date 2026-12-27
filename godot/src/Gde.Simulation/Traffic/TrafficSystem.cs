@@ -51,6 +51,25 @@ public sealed partial class TrafficSystem : ISystem
     private bool[] _closed;
     private readonly List<(double X, double Y, double Radius)> _closures = [];
     private int _viewCount;
+    private readonly (double X, double Y)[] _left = new (double, double)[64];
+    private int _leftCount;
+
+    /// <summary>The vehicles of the world: traffic waits behind one that somebody left in the road, or a wreck.</summary>
+    public Gde.Vehicles.VehicleSystem? Standing { get; set; }
+
+    // parked cars of the street (foreign, untouched) stand at the kerb and are not in the way
+    private void ReadLeft()
+    {
+        _leftCount = 0;
+        if (Standing is null) return;
+        var list = Standing.Vehicles;
+        for (var i = 0; i < list.Count && _leftCount < _left.Length; i++)
+        {
+            var v = list[i];
+            if (v.Driver is null && (!v.Foreign || v.Wrecked) && v.Spec.Family != Gde.Vehicles.VehicleFamily.Boat && !v.Spec.Flies)
+                _left[_leftCount++] = (v.X, v.Y);
+        }
+    }
     private long _nextId = 1;
     private double _carDensity = 1, _bikeDensity = 1;
 
@@ -221,6 +240,7 @@ public sealed partial class TrafficSystem : ISystem
     {
         _sirenCount = Sirens?.Copy(_sirens) ?? 0;
         ManagePopulation(context);
+        ReadLeft();
         Drive(context);
         BuildViews();
     }

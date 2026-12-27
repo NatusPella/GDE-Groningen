@@ -102,35 +102,34 @@ internal sealed partial class TileBaker
         }
     }
 
+    private const float PieceLength = 2.5f;
+
+    // hedges, fences and guard rails are pieces of their own, so that they stand in the way and can be knocked over
     private void Line(string kind, Vector2[] points)
     {
-        for (var i = 1; i < points.Length; i++)
+        InstanceKind? piece = kind switch
         {
-            Vector2 a = points[i - 1], b = points[i];
-            var length = Vector2.Distance(a, b);
-            if (length < 0.1f) continue;
-            var mesh = Mesh(Cell((a + b) / 2), MeshKind.Detail);
-            var yaw = MathF.Atan2((b - a).Y, (b - a).X);
-            float ga = Standing(a), gb = Standing(b);
-            var side = new Vector2(-(b - a).Y, (b - a).X) / length;
-            if (kind == "hedge")
-            {
-                var green = Style.Rgb(0x3f6a32, Surface.Grass);
-                Vector2 o = side * 0.3f;
-                Geometry.Wall(mesh, a + o, b + o, ga, gb, ga + 1.1f, gb + 1.1f, side, green);
-                Geometry.Wall(mesh, a - o, b - o, ga, gb, ga + 1.1f, gb + 1.1f, -side, green);
-                Geometry.Quad(mesh, Geometry.At(a - o, ga + 1.1f), Geometry.At(b - o, gb + 1.1f), Geometry.At(b + o, gb + 1.1f), Geometry.At(a + o, ga + 1.1f), Vector3.UnitY, green);
-            }
-            else if (kind is "fence" or "guard_rail")
-            {
-                var guard = kind == "guard_rail";
-                var color = guard ? Steel : Style.Rgb(0x4a4d50);
-                float low = guard ? 0.45f : 0.9f, high = guard ? 0.75f : 1;
-                Geometry.Wall(mesh, a, b, ga + low, gb + low, ga + high, gb + high, side, color);
-                Geometry.Wall(mesh, a, b, ga + low, gb + low, ga + high, gb + high, -side, color);
-                for (var s = 0f; s < length; s += 2.5f)
-                    Geometry.Box(mesh, Vector2.Lerp(a, b, s / length), ga, ga + high, 0.05f, 0.05f, yaw, color);
-            }
+            "hedge" => InstanceKind.MappedHedge,
+            "fence" => InstanceKind.MappedFence,
+            "guard_rail" => InstanceKind.GuardRail,
+            _ => null,
+        };
+        if (piece is not { } wanted) return;
+        for (var i = 1; i < points.Length; i++) Pieces(wanted, points[i - 1], points[i]);
+    }
+
+    private void Pieces(InstanceKind kind, Vector2 a, Vector2 b)
+    {
+        var length = Vector2.Distance(a, b);
+        if (length < 0.1f) return;
+        var count = (int)MathF.Ceiling(length / PieceLength);
+        var yaw = -MathF.Atan2(b.Y - a.Y, b.X - a.X);
+        for (var i = 0; i < count; i++)
+        {
+            var at = Vector2.Lerp(a, b, (i + 0.5f) / count);
+            // a line mapped across a road leaves the road open
+            if (NearestRoad(at, 1) is { } road && road.Distance < -0.5f) continue;
+            Instance(kind, at, Standing(at), length / count, yaw);
         }
     }
 }
