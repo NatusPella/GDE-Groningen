@@ -20,6 +20,8 @@ namespace Gde.Game.Ui;
 /// </summary>
 public sealed class UiSystems
 {
+    /// <summary>The text of a finished story step, null for a step without one.</summary>
+    public Func<string, Gde.Core.TextKey?>? DoneText { get; init; }
     public required Sim Simulation { get; init; }
     public required PlayerId Player { get; init; }
     public required string PlayerName { get; init; }

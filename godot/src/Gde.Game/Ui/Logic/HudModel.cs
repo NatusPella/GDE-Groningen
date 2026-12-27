@@ -48,6 +48,8 @@ public sealed class HudModel(PlayerId player)
     private bool _seen;
 
     public PlayerId Player { get; } = player;
+    /// <summary>What a finished step says, for the steps that say something.</summary>
+    public Func<string, TextKey?>? DoneText { get; set; }
     public HudMode Mode { get; set; } = HudMode.Slim;
     public NoticeQueue Notices { get; } = new();
     public HudInput Input { get; private set; }
@@ -115,6 +117,12 @@ public sealed class HudModel(PlayerId player)
                 case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
                 case StepCompleted s when s.Player == Player:
                     Add(new(new("ui.notice.step_done"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
+                    if (DoneText?.Invoke(s.Step) is { } said) Add(new(said, Priority: Notice.Mission), length);
+                    break;
+                case ChoiceMade c when c.Player == Player: Add(new(c.Reply, Priority: Notice.Mission), length); break;
+                // talk on the road is a subtitle, not a message
+                case SpokenLine l when l.Player == Player && l.Kind != SpokenKind.Banter:
+                    Add(new(l.Text, From: l.Speaker, Priority: l.Kind == SpokenKind.Instruction ? Notice.Mission : Notice.Info), length);
                     break;
                 case MissionFailed f when f.Player == Player:
                     Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission), length);

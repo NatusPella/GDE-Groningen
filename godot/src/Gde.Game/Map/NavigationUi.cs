@@ -43,6 +43,8 @@ public partial class NavigationUi : CanvasLayer
 
     /// <summary>The route to the waypoint of the local player, for a beacon or a line in the world.</summary>
     public RouteTracker? Route => _state.Tracker;
+    /// <summary>The named places of the map, once it is loaded.</summary>
+    public IReadOnlyList<Place>? Places => _state.Map?.Places;
 
     public List<(WorldPos Where, string Label)> Markers => _state.Markers;
 

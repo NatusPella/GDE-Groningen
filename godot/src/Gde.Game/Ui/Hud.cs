@@ -91,7 +91,7 @@ public partial class Hud : CanvasLayer
     public void Connect(UiSystems systems)
     {
         _systems = systems;
-        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud };
+        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText };
         _model.Notices.Level = _settings.Current.Notices;
         _view.Use(_model);
         if (systems.Minimap is { } minimap) _view.SetMinimap(minimap);

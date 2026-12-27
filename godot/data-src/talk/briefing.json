@@ -218,7 +218,6 @@
      "stage": 2,
      "say": "brief.M09.2.say",
      "goal": "brief.M09.2.goal",
-     "pressure": "brief.M09.2.pressure",
      "outcome": "brief.M09.2.outcome"
     },
     {
@@ -267,7 +266,6 @@
      "close": "brief.M10.2.close",
      "lost": "brief.M10.2.lost",
      "goal": "brief.M10.2.goal",
-     "pressure": "brief.M10.2.pressure",
      "outcome": "brief.M10.2.outcome"
     },
     {
