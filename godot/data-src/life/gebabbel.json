@@ -1,0 +1,2677 @@
+{
+ "format": 1,
+ "talk": [
+  {
+   "id": "s-o1",
+   "area": "stad",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-o1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-o1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-o2",
+   "area": "stad",
+   "part": "ochtend",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-o2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-o2.1"
+    }
+   ]
+  },
+  {
+   "id": "s-m1",
+   "area": "stad",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-m1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-m1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-m2",
+   "area": "stad",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-m2.0"
+    }
+   ]
+  },
+  {
+   "id": "s-a1",
+   "area": "stad",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-a1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-a1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-a2",
+   "area": "stad",
+   "part": "avond",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-a2.0"
+    }
+   ]
+  },
+  {
+   "id": "s-n1",
+   "area": "stad",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-n1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-n1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-n2",
+   "area": "stad",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-n2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-n2.1"
+    }
+   ]
+  },
+  {
+   "id": "s-r1",
+   "area": "stad",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-r1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-r1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-r2",
+   "area": "stad",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-r2.0"
+    }
+   ]
+  },
+  {
+   "id": "s-w1",
+   "area": "stad",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-w1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-w1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-w2",
+   "area": "stad",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-w2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-w2.1"
+    }
+   ]
+  },
+  {
+   "id": "h-o1",
+   "area": "hogeland",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-o1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-o1.1"
+    }
+   ]
+  },
+  {
+   "id": "h-o2",
+   "area": "hogeland",
+   "part": "ochtend",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-o2.0"
+    }
+   ]
+  },
+  {
+   "id": "h-m1",
+   "area": "hogeland",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-m1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-m1.1"
+    }
+   ]
+  },
+  {
+   "id": "h-m2",
+   "area": "hogeland",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-m2.0"
+    }
+   ]
+  },
+  {
+   "id": "h-a1",
+   "area": "hogeland",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-a1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-a1.1"
+    }
+   ]
+  },
+  {
+   "id": "h-a2",
+   "area": "hogeland",
+   "part": "avond",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-a2.0"
+    }
+   ]
+  },
+  {
+   "id": "h-n1",
+   "area": "hogeland",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-n1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-n1.1"
+    }
+   ]
+  },
+  {
+   "id": "h-r1",
+   "area": "hogeland",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-r1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-r1.1"
+    }
+   ]
+  },
+  {
+   "id": "h-w1",
+   "area": "hogeland",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-w1.0"
+    }
+   ]
+  },
+  {
+   "id": "h-w2",
+   "area": "hogeland",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-w2.0"
+    }
+   ]
+  },
+  {
+   "id": "e-o1",
+   "area": "eemsdelta",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-o1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-o1.1"
+    }
+   ]
+  },
+  {
+   "id": "e-m1",
+   "area": "eemsdelta",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-m1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-m1.1"
+    }
+   ]
+  },
+  {
+   "id": "e-m2",
+   "area": "eemsdelta",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-m2.0"
+    }
+   ]
+  },
+  {
+   "id": "e-a1",
+   "area": "eemsdelta",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-a1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-a1.1"
+    }
+   ]
+  },
+  {
+   "id": "e-a2",
+   "area": "eemsdelta",
+   "part": "avond",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-a2.0"
+    }
+   ]
+  },
+  {
+   "id": "e-n1",
+   "area": "eemsdelta",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-n1.0"
+    }
+   ]
+  },
+  {
+   "id": "e-r1",
+   "area": "eemsdelta",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-r1.0"
+    }
+   ]
+  },
+  {
+   "id": "e-w1",
+   "area": "eemsdelta",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-w1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-w1.1"
+    }
+   ]
+  },
+  {
+   "id": "e-w2",
+   "area": "eemsdelta",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-w2.0"
+    }
+   ]
+  },
+  {
+   "id": "w-o1",
+   "area": "wadden",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-o1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-o1.1"
+    }
+   ]
+  },
+  {
+   "id": "w-m1",
+   "area": "wadden",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-m1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-m1.1"
+    }
+   ]
+  },
+  {
+   "id": "w-m2",
+   "area": "wadden",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-m2.0"
+    }
+   ]
+  },
+  {
+   "id": "w-a1",
+   "area": "wadden",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-a1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-a1.1"
+    }
+   ]
+  },
+  {
+   "id": "w-n1",
+   "area": "wadden",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-n1.0"
+    }
+   ]
+  },
+  {
+   "id": "w-r1",
+   "area": "wadden",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-r1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-r1.1"
+    }
+   ]
+  },
+  {
+   "id": "w-w1",
+   "area": "wadden",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-w1.0"
+    }
+   ]
+  },
+  {
+   "id": "w-w2",
+   "area": "wadden",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-w2.0"
+    }
+   ]
+  },
+  {
+   "id": "k-o1",
+   "area": "westerkwartier",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-o1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-o1.1"
+    }
+   ]
+  },
+  {
+   "id": "k-m1",
+   "area": "westerkwartier",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-m1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-m1.1"
+    }
+   ]
+  },
+  {
+   "id": "k-m2",
+   "area": "westerkwartier",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-m2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-m2.1"
+    }
+   ]
+  },
+  {
+   "id": "k-a1",
+   "area": "westerkwartier",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-a1.0"
+    }
+   ]
+  },
+  {
+   "id": "k-n1",
+   "area": "westerkwartier",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-n1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-n1.1"
+    }
+   ]
+  },
+  {
+   "id": "k-r1",
+   "area": "westerkwartier",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-r1.0"
+    }
+   ]
+  },
+  {
+   "id": "k-w1",
+   "area": "westerkwartier",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-w1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-w1.1"
+    }
+   ]
+  },
+  {
+   "id": "k-w2",
+   "area": "westerkwartier",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-w2.0"
+    }
+   ]
+  },
+  {
+   "id": "o-o1",
+   "area": "oldambt",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-o1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-o1.1"
+    }
+   ]
+  },
+  {
+   "id": "o-m1",
+   "area": "oldambt",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-m1.0"
+    }
+   ]
+  },
+  {
+   "id": "o-m2",
+   "area": "oldambt",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-m2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-m2.1"
+    }
+   ]
+  },
+  {
+   "id": "o-a1",
+   "area": "oldambt",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-a1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-a1.1"
+    }
+   ]
+  },
+  {
+   "id": "o-n1",
+   "area": "oldambt",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-n1.0"
+    }
+   ]
+  },
+  {
+   "id": "o-r1",
+   "area": "oldambt",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-r1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-r1.1"
+    }
+   ]
+  },
+  {
+   "id": "o-w1",
+   "area": "oldambt",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-w1.0"
+    }
+   ]
+  },
+  {
+   "id": "o-w2",
+   "area": "oldambt",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-w2.0"
+    }
+   ]
+  },
+  {
+   "id": "v-o1",
+   "area": "veenkolonien",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-o1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-o1.1"
+    }
+   ]
+  },
+  {
+   "id": "v-m1",
+   "area": "veenkolonien",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-m1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-m1.1"
+    }
+   ]
+  },
+  {
+   "id": "v-m2",
+   "area": "veenkolonien",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-m2.0"
+    }
+   ]
+  },
+  {
+   "id": "v-a1",
+   "area": "veenkolonien",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-a1.0"
+    }
+   ]
+  },
+  {
+   "id": "v-n1",
+   "area": "veenkolonien",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-n1.0"
+    }
+   ]
+  },
+  {
+   "id": "v-r1",
+   "area": "veenkolonien",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-r1.0"
+    }
+   ]
+  },
+  {
+   "id": "v-w1",
+   "area": "veenkolonien",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-w1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-w1.1"
+    }
+   ]
+  },
+  {
+   "id": "v-w2",
+   "area": "veenkolonien",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-w2.0"
+    }
+   ]
+  },
+  {
+   "id": "s-x1",
+   "area": "stad",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-x1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-x1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-x1.2"
+    }
+   ]
+  },
+  {
+   "id": "s-x2",
+   "area": "stad",
+   "part": "avond",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-x2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-x2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-x2.2"
+    }
+   ]
+  },
+  {
+   "id": "h-x1",
+   "area": "hogeland",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-x1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-x1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.h-x1.2"
+    }
+   ]
+  },
+  {
+   "id": "h-x2",
+   "area": "hogeland",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-x2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-x2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.h-x2.2"
+    }
+   ]
+  },
+  {
+   "id": "e-x1",
+   "area": "eemsdelta",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-x1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-x1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.e-x1.2"
+    }
+   ]
+  },
+  {
+   "id": "e-x2",
+   "area": "eemsdelta",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-x2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-x2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.e-x2.2"
+    }
+   ]
+  },
+  {
+   "id": "w-x1",
+   "area": "wadden",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-x1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-x1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.w-x1.2"
+    }
+   ]
+  },
+  {
+   "id": "w-x2",
+   "area": "wadden",
+   "part": "avond",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-x2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-x2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.w-x2.2"
+    }
+   ]
+  },
+  {
+   "id": "k-x1",
+   "area": "westerkwartier",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-x1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-x1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.k-x1.2"
+    }
+   ]
+  },
+  {
+   "id": "k-x2",
+   "area": "westerkwartier",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-x2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-x2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.k-x2.2"
+    }
+   ]
+  },
+  {
+   "id": "o-x1",
+   "area": "oldambt",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-x1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-x1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.o-x1.2"
+    }
+   ]
+  },
+  {
+   "id": "o-x2",
+   "area": "oldambt",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-x2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-x2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.o-x2.2"
+    }
+   ]
+  },
+  {
+   "id": "v-x1",
+   "area": "veenkolonien",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-x1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-x1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.v-x1.2"
+    }
+   ]
+  },
+  {
+   "id": "v-x2",
+   "area": "veenkolonien",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-x2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-x2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.v-x2.2"
+    }
+   ]
+  },
+  {
+   "id": "s-o3",
+   "area": "stad",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-o3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-o3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-o3.2"
+    }
+   ]
+  },
+  {
+   "id": "s-m3",
+   "area": "stad",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-m3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-m3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-m3.2"
+    }
+   ]
+  },
+  {
+   "id": "s-m4",
+   "area": "stad",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-m4.0"
+    }
+   ]
+  },
+  {
+   "id": "s-a3",
+   "area": "stad",
+   "part": "avond",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-a3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-a3.1"
+    }
+   ]
+  },
+  {
+   "id": "s-n3",
+   "area": "stad",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-n3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-n3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-n3.2"
+    }
+   ]
+  },
+  {
+   "id": "s-r3",
+   "area": "stad",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-r3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-r3.1"
+    }
+   ]
+  },
+  {
+   "id": "s-w3",
+   "area": "stad",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-w3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-w3.1"
+    }
+   ]
+  },
+  {
+   "id": "s-w4",
+   "area": "stad",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-w4.0"
+    }
+   ]
+  },
+  {
+   "id": "h-o3",
+   "area": "hogeland",
+   "part": "ochtend",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-o3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-o3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.h-o3.2"
+    }
+   ]
+  },
+  {
+   "id": "h-m3",
+   "area": "hogeland",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-m3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-m3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.h-m3.2"
+    }
+   ]
+  },
+  {
+   "id": "h-m4",
+   "area": "hogeland",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-m4.0"
+    }
+   ]
+  },
+  {
+   "id": "h-a3",
+   "area": "hogeland",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-a3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-a3.1"
+    }
+   ]
+  },
+  {
+   "id": "h-n2",
+   "area": "hogeland",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-n2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-n2.1"
+    }
+   ]
+  },
+  {
+   "id": "h-r2",
+   "area": "hogeland",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-r2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-r2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.h-r2.2"
+    }
+   ]
+  },
+  {
+   "id": "h-w3",
+   "area": "hogeland",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-w3.0"
+    }
+   ]
+  },
+  {
+   "id": "e-o2",
+   "area": "eemsdelta",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-o2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-o2.1"
+    }
+   ]
+  },
+  {
+   "id": "e-m3",
+   "area": "eemsdelta",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-m3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-m3.1"
+    }
+   ]
+  },
+  {
+   "id": "e-m4",
+   "area": "eemsdelta",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-m4.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-m4.1"
+    }
+   ]
+  },
+  {
+   "id": "e-a3",
+   "area": "eemsdelta",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-a3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-a3.1"
+    }
+   ]
+  },
+  {
+   "id": "e-n2",
+   "area": "eemsdelta",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-n2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-n2.1"
+    }
+   ]
+  },
+  {
+   "id": "e-r2",
+   "area": "eemsdelta",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-r2.0"
+    }
+   ]
+  },
+  {
+   "id": "w-o2",
+   "area": "wadden",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-o2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-o2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.w-o2.2"
+    }
+   ]
+  },
+  {
+   "id": "w-m3",
+   "area": "wadden",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-m3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-m3.1"
+    }
+   ]
+  },
+  {
+   "id": "w-m4",
+   "area": "wadden",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-m4.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-m4.1"
+    }
+   ]
+  },
+  {
+   "id": "w-a3",
+   "area": "wadden",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-a3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-a3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.w-a3.2"
+    }
+   ]
+  },
+  {
+   "id": "w-n2",
+   "area": "wadden",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-n2.0"
+    }
+   ]
+  },
+  {
+   "id": "w-r2",
+   "area": "wadden",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-r2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-r2.1"
+    }
+   ]
+  },
+  {
+   "id": "w-w3",
+   "area": "wadden",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-w3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-w3.1"
+    }
+   ]
+  },
+  {
+   "id": "k-o2",
+   "area": "westerkwartier",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-o2.0"
+    }
+   ]
+  },
+  {
+   "id": "k-m3",
+   "area": "westerkwartier",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-m3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-m3.1"
+    }
+   ]
+  },
+  {
+   "id": "k-a2",
+   "area": "westerkwartier",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-a2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-a2.1"
+    }
+   ]
+  },
+  {
+   "id": "k-n2",
+   "area": "westerkwartier",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-n2.0"
+    }
+   ]
+  },
+  {
+   "id": "k-r2",
+   "area": "westerkwartier",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-r2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-r2.1"
+    }
+   ]
+  },
+  {
+   "id": "k-w3",
+   "area": "westerkwartier",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-w3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-w3.1"
+    }
+   ]
+  },
+  {
+   "id": "k-w4",
+   "area": "westerkwartier",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-w4.0"
+    }
+   ]
+  },
+  {
+   "id": "o-o3",
+   "area": "oldambt",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-o3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-o3.1"
+    }
+   ]
+  },
+  {
+   "id": "o-m3",
+   "area": "oldambt",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-m3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-m3.1"
+    }
+   ]
+  },
+  {
+   "id": "o-a3",
+   "area": "oldambt",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-a3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-a3.1"
+    }
+   ]
+  },
+  {
+   "id": "o-n2",
+   "area": "oldambt",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-n2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-n2.1"
+    }
+   ]
+  },
+  {
+   "id": "o-r2",
+   "area": "oldambt",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-r2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-r2.1"
+    }
+   ]
+  },
+  {
+   "id": "o-w3",
+   "area": "oldambt",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-w3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-w3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.o-w3.2"
+    }
+   ]
+  },
+  {
+   "id": "o-w4",
+   "area": "oldambt",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-w4.0"
+    }
+   ]
+  },
+  {
+   "id": "v-o2",
+   "area": "veenkolonien",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-o2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-o2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.v-o2.2"
+    }
+   ]
+  },
+  {
+   "id": "v-m3",
+   "area": "veenkolonien",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-m3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-m3.1"
+    }
+   ]
+  },
+  {
+   "id": "v-a3",
+   "area": "veenkolonien",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-a3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-a3.1"
+    }
+   ]
+  },
+  {
+   "id": "v-n2",
+   "area": "veenkolonien",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-n2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-n2.1"
+    }
+   ]
+  },
+  {
+   "id": "v-r2",
+   "area": "veenkolonien",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-r2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-r2.1"
+    }
+   ]
+  },
+  {
+   "id": "v-w3",
+   "area": "veenkolonien",
+   "part": null,
+   "wet": "mist",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-w3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-w3.1"
+    }
+   ]
+  },
+  {
+   "id": "v-w4",
+   "area": "veenkolonien",
+   "part": null,
+   "wet": "onweer",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-w4.0"
+    }
+   ]
+  },
+  {
+   "id": "s-n4",
+   "area": "stad",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-n4.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-n4.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-n4.2"
+    }
+   ]
+  },
+  {
+   "id": "s-n5",
+   "area": "stad",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-n5.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-n5.1"
+    }
+   ]
+  },
+  {
+   "id": "s-n6",
+   "area": "stad",
+   "part": "nacht",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-n6.0"
+    }
+   ]
+  },
+  {
+   "id": "s-n7",
+   "area": "stad",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-n7.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-n7.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-n7.2"
+    }
+   ]
+  },
+  {
+   "id": "h-nl1",
+   "area": "hogeland",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-nl1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-nl1.1"
+    }
+   ]
+  },
+  {
+   "id": "h-nl2",
+   "area": "hogeland",
+   "part": "nacht",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-nl2.0"
+    }
+   ]
+  },
+  {
+   "id": "e-nl1",
+   "area": "eemsdelta",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-nl1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-nl1.1"
+    }
+   ]
+  },
+  {
+   "id": "e-nl2",
+   "area": "eemsdelta",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-nl2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-nl2.1"
+    }
+   ]
+  },
+  {
+   "id": "w-nl1",
+   "area": "wadden",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-nl1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-nl1.1"
+    }
+   ]
+  },
+  {
+   "id": "w-nl2",
+   "area": "wadden",
+   "part": "nacht",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-nl2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-nl2.1"
+    }
+   ]
+  },
+  {
+   "id": "k-nl1",
+   "area": "westerkwartier",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-nl1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-nl1.1"
+    }
+   ]
+  },
+  {
+   "id": "o-nl1",
+   "area": "oldambt",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-nl1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-nl1.1"
+    }
+   ]
+  },
+  {
+   "id": "v-nl1",
+   "area": "veenkolonien",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-nl1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-nl1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-z1",
+   "area": "stad",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-z1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-z1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-z1.2"
+    }
+   ]
+  },
+  {
+   "id": "s-z2",
+   "area": "stad",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-z2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-z2.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-z2.2"
+    }
+   ]
+  },
+  {
+   "id": "s-z3",
+   "area": "stad",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-z3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-z3.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-z3.2"
+    }
+   ]
+  },
+  {
+   "id": "s-z4",
+   "area": "stad",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-z4.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-z4.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.s-z4.2"
+    }
+   ]
+  },
+  {
+   "id": "s-z5",
+   "area": "stad",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-z5.0"
+    }
+   ]
+  },
+  {
+   "id": "s-z6",
+   "area": "stad",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-z6.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-z6.1"
+    }
+   ]
+  },
+  {
+   "id": "h-z1",
+   "area": "hogeland",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-z1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.h-z1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.h-z1.2"
+    }
+   ]
+  },
+  {
+   "id": "h-z2",
+   "area": "hogeland",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.h-z2.0"
+    }
+   ]
+  },
+  {
+   "id": "e-z1",
+   "area": "eemsdelta",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-z1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-z1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.e-z1.2"
+    }
+   ]
+  },
+  {
+   "id": "e-z2",
+   "area": "eemsdelta",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.e-z2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.e-z2.1"
+    }
+   ]
+  },
+  {
+   "id": "w-z1",
+   "area": "wadden",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-z1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-z1.1"
+    }
+   ]
+  },
+  {
+   "id": "w-z2",
+   "area": "wadden",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.w-z2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.w-z2.1"
+    }
+   ]
+  },
+  {
+   "id": "k-z1",
+   "area": "westerkwartier",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-z1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-z1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.k-z1.2"
+    }
+   ]
+  },
+  {
+   "id": "k-z2",
+   "area": "westerkwartier",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-z2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-z2.1"
+    }
+   ]
+  },
+  {
+   "id": "o-z1",
+   "area": "oldambt",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-z1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-z1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.o-z1.2"
+    }
+   ]
+  },
+  {
+   "id": "o-z2",
+   "area": "oldambt",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.o-z2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.o-z2.1"
+    }
+   ]
+  },
+  {
+   "id": "v-z1",
+   "area": "veenkolonien",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-z1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-z1.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.v-z1.2"
+    }
+   ]
+  },
+  {
+   "id": "v-z2",
+   "area": "veenkolonien",
+   "part": "avond",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.v-z2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.v-z2.1"
+    }
+   ]
+  },
+  {
+   "id": "s-g1",
+   "area": "stad",
+   "part": "ochtend",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-g1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-g1.1"
+    }
+   ]
+  },
+  {
+   "id": "s-g2",
+   "area": "stad",
+   "part": "middag",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-g2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-g2.1"
+    }
+   ]
+  },
+  {
+   "id": "s-g3",
+   "area": "stad",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-g3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-g3.1"
+    }
+   ]
+  },
+  {
+   "id": "s-g4",
+   "area": "stad",
+   "part": "avond",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-g4.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-g4.1"
+    }
+   ]
+  },
+  {
+   "id": "s-g5",
+   "area": "stad",
+   "part": "nacht",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-g5.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-g5.1"
+    }
+   ]
+  },
+  {
+   "id": "s-g6",
+   "area": "stad",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.s-g6.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.s-g6.1"
+    }
+   ]
+  },
+  {
+   "id": "k-g1",
+   "area": "westerkwartier",
+   "part": "ochtend",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-g1.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-g1.1"
+    }
+   ]
+  },
+  {
+   "id": "k-g2",
+   "area": "westerkwartier",
+   "part": "middag",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-g2.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-g2.1"
+    }
+   ]
+  },
+  {
+   "id": "k-g3",
+   "area": "westerkwartier",
+   "part": "middag",
+   "wet": "zon",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-g3.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-g3.1"
+    }
+   ]
+  },
+  {
+   "id": "k-g4",
+   "area": "westerkwartier",
+   "part": "avond",
+   "wet": null,
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-g4.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-g4.1"
+    },
+    {
+     "who": 0,
+     "text": "life.talk.k-g4.2"
+    }
+   ]
+  },
+  {
+   "id": "k-g5",
+   "area": "westerkwartier",
+   "part": "ochtend",
+   "wet": "droog",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-g5.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-g5.1"
+    }
+   ]
+  },
+  {
+   "id": "k-g6",
+   "area": "westerkwartier",
+   "part": null,
+   "wet": "regen",
+   "lines": [
+    {
+     "who": 0,
+     "text": "life.talk.k-g6.0"
+    },
+    {
+     "who": 1,
+     "text": "life.talk.k-g6.1"
+    }
+   ]
+  }
+ ]
+}
