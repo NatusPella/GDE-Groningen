@@ -25,7 +25,13 @@ public sealed partial class AudioDirector
         switch (node)
         {
             case BaseButton { ToggleMode: true } toggle:
-                toggle.Toggled += on => UiSound(on ? "ui_toggle_on_0" : "ui_toggle_off_0");
+                toggle.Toggled += on => UiSound(on ? "ui_toggle_on" : "ui_toggle_off_0");
+                break;
+            case TabContainer tabs:
+                tabs.TabChanged += _ => UiSound("ui_page_turn");
+                break;
+            case OptionButton options:
+                options.ItemSelected += _ => UiSound("ui_klik");
                 break;
             case BaseButton button:
                 button.Pressed += () => UiSound($"ui_button_press_{_random.Next(3)}");

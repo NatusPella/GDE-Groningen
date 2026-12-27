@@ -126,6 +126,8 @@ public sealed partial class AudioDirector
         }
         else _engine.RoadGain = 0;
 
+        if (running && slip > 0.7 && speed > 15) PlaySfx("handrem_bocht");
+        if (running && _vehicle!.Value is { Throttle: < 0, Surface: RoadSurface.Grass } && speed > 8) PlaySfx("remmen_grind");
         FillEngine();
         _idle.Update(idleLevel, delta, 0.1, pitch);
         _diesel.Update(dieselLevel, delta, 0.1, pitch);
