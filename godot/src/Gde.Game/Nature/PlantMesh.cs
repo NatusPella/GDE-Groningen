@@ -116,7 +116,7 @@ internal sealed class PlantMesh
         arrays[(int)Mesh.ArrayType.TexUV] = _uvs.ToArray();
         if (trunk > 0) arrays[(int)Mesh.ArrayType.TexUV2] = _positions.Select(p => new Vector2(Math.Clamp(p.Y / trunk, 0, 1), 0)).ToArray();
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         // the shader moves a crown up or down: room for that, or it is culled too early
         if (trunk > 0) mesh.CustomAabb = mesh.GetAabb().Grow(3);
         mesh.SurfaceSetMaterial(0, material);

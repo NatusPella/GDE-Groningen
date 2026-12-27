@@ -137,7 +137,7 @@ public partial class HeistView : Node3D
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = points;
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         return _fans[(range, half)] = mesh;
     }
 

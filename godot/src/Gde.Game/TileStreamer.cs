@@ -425,7 +425,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (m.Trims is not null) arrays[(int)Mesh.ArrayType.TexUV2] = m.Trims;
             arrays[(int)Mesh.ArrayType.Index] = m.Indices;
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(0, tile.Level == Level.Horizon ? _distant : m.Kind == MeshKind.Water ? _water : _surface);
             var instance = Add(cell, mesh);
             if (m.Kind != MeshKind.BuildingNear || tile.Level != Level.Near)

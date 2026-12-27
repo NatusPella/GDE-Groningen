@@ -73,7 +73,7 @@ public sealed class AnimalMeshes(string modelDirectory)
             arrays[(int)Mesh.ArrayType.Weights] = model.Weights4;
         }
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(0, _material);
         return mesh;
     }

@@ -47,7 +47,7 @@ public static class ServiceMeshes
             arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
             arrays[(int)Mesh.ArrayType.Color] = _colors.ToArray();
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(0, Material);
             return mesh;
         }

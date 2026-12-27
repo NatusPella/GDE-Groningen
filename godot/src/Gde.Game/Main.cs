@@ -102,6 +102,7 @@ public partial class Main : Node3D
         if (_loading is not null) _loading.From = 0.5f;
         SetupMultiplayer(args);
         SetupStart(args);
+        SetupBot(args);
         if (_bench > 0)
         {
             FrameProbe.Wrap(_session.Simulation);
@@ -200,6 +201,7 @@ public partial class Main : Node3D
         _elapsed += delta;
         _stats?.Sample();
         RunTest();
+        RunBot();
         if (_bench > 0 && _elapsed >= _bench) Finish();
     }
 
