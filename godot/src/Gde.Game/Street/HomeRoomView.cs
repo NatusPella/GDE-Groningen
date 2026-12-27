@@ -88,8 +88,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
 
         _walk = new RoomWalk(plan.W, plan.D, plan.Walls, pieces);
-        (_x, _z) = _walk.Entrance(InTower(id) ? 5.9 : plan.W / 2, InTower(id) ? 2.6 : 3);
-        (_yaw, _pitch) = (0, -0.15);
+        // the farm and the museum have their front door at the back (homeplans.js use.door)
+        (_x, _z) = model is not null ? _walk.Entrance(1.7, plan.D - 0.9) : _walk.Entrance(InTower(id) ? 5.9 : plan.W / 2, InTower(id) ? 2.6 : 3);
+        (_yaw, _pitch) = (model is not null ? -0.55 : 0, -0.15);
         viewport.AddChild(_camera = new Camera3D { Fov = 70, Current = true });
         Place();
 
