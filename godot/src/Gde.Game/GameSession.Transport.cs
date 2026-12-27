@@ -32,6 +32,8 @@ public sealed partial class GameSession
 
     private void AddTransportServices()
     {
+        // the profile is older than the craft
+        Craft.Duty.Options = Profile.Options;
         Craft.Pigeons.Hits = (x, y) =>
         {
             var count = Pedestrians.CopyTo(_targets, Simulation.TickCount);
