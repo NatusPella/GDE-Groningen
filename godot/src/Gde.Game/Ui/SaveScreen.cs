@@ -32,6 +32,14 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         _new.Visible = !LoadOnly;
         top.AddChild(_new);
         top.AddChild(UiTheme.Button(texts[new("ui.save.import")], PickImport));
+        // APPDATA first, so a test profile is what gets looked at
+        if (Gde.Saving.OldDesktopApp.Present(System.Environment.GetEnvironmentVariable("APPDATA")
+                ?? System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData)))
+        {
+            var hint = UiTheme.Label(texts[Gde.Saving.SavingTexts.OldAppFound], UiTheme.HelpSize);
+            hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            AddChild(hint);
+        }
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, FollowFocus = true };
         AddChild(scroll);
         _list = UiTheme.Column(10);

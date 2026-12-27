@@ -100,6 +100,13 @@ public partial class Hud : CanvasLayer
         {
             Capture = systems.CaptureSave,
             Settings = _settings,
+            OldChoices = old =>
+            {
+                Release.ReleaseNode.TakeOver(old);
+                if (GameInput.Shared is not { } input) return;
+                Controls.JsInput.Apply(input.Profile.Options, old);
+                input.Apply();
+            },
             Applied = systems.ApplySave,
             Seated = systems.Seated,
         };

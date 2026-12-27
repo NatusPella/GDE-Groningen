@@ -29,6 +29,9 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>Where the choices of an "everything" export of the JavaScript game go.</summary>
     public SettingsStore? Settings { get; set; }
 
+    /// <summary>The same export's choices that are kept outside those settings (input, count and update check).</summary>
+    public Action<IReadOnlyDictionary<string, string>>? OldChoices { get; set; }
+
     /// <summary>How many autosaves are kept before the oldest is written over.</summary>
     public const int AutoSlots = 3;
 
@@ -164,7 +167,9 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
                 ? new(true, Imported)
                 : new(false, SavingTexts.WriteFailed);
         var import = store.ImportAsNewSlot(text, playerName);
-        return import.Error == ImportError.None ? new(true, Imported) : new(false, JsImporter.Message(import.Error));
+        if (import.Error != ImportError.None) return new(false, JsImporter.Message(import.Error));
+        // what could not come along as it was is said instead of only "imported"
+        return new(true, import.Game!.Warnings is [var warning, ..] ? warning : Imported);
     }
 
     private SaveResult ImportAll(string text)
@@ -172,6 +177,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         var import = store.ImportAll(text, playerName);
         if (import.Error != ImportError.None) return new(false, JsImporter.Message(import.Error));
         Settings?.Set(current => JsSettings.Apply(current, import.All!.LocalStorage));
+        OldChoices?.Invoke(import.All!.LocalStorage);
         if (import.Skipped > 0) return new(import.Slots.Count > 0, SavingTexts.ImportedPartly);
         return new(true, import.Slots.Count > 0 ? SavingTexts.ImportedAll : SavingTexts.ImportedNoGame);
     }
