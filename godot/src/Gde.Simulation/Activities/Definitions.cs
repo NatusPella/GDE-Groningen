@@ -16,6 +16,7 @@ public enum Payout
     NewSteps,        // Prizes[m] once for every medal tier newly reached
     FirstMedal,      // Prizes[medal] only for the first medal on this record
     DailyGold,       // carbid: full gold once a day, otherwise a small prize per medal
+    DailyMedal,      // Prizes[medal] once a day: the shift bonus of the snack wagon
 }
 
 /// <summary>One activity, as data. Player text: activities.{Id}.title and .goal.</summary>

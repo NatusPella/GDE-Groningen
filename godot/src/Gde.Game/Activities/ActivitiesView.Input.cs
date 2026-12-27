@@ -284,6 +284,12 @@ public sealed partial class ActivitiesView
                 Press(Buttons.Jump);
                 break;
             case SkiRun when primary: Press(Buttons.Jump); break;
+            case FjordRun when Picked(happened, "minigame_pick_", 3) is >= 0 and var snack: Press(Buttons.Primary, snack); break;
+            case FjordRun when Pressed(happened, "minigame_left"): Press(Buttons.Primary, 3); break;
+            case FjordRun when Pressed(happened, "minigame_up"): Press(Buttons.Primary, 4); break;
+            case FjordRun when Pressed(happened, "minigame_right"): Press(Buttons.Primary, 5); break;
+            case FjordRun when primary: Press(Buttons.Secondary); break;
+            case FjordRun when Pressed(happened, "minigame_alt"): Press(Buttons.Extra); break;
         }
         // games that own the movement keys also keep the other game keys away from the rest of the game
         return CapturesMovement;

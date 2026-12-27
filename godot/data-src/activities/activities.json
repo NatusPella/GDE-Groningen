@@ -37,7 +37,13 @@
   {"Id": "drift-station", "Category": "drift", "Rules": "drift", "X": -52, "Y": 1730, "Reach": 58, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},
   {"Id": "drift-hoendiep", "Category": "drift", "Rules": "drift", "X": -1392, "Y": 929, "Reach": 60, "Medals": [1500, 3500, 7000], "Payout": "NewSteps", "Prizes": [0, 50, 120, 240]},
   {"Id": "vliegschool", "Category": "flight", "Rules": "lesson", "Payout": "NewSteps", "Prizes": [0, 25, 40, 60], "Trade": "lucht", "Xp": 14},
-  {"Id": "fierljep-duel", "Category": "sideline", "Rules": "fierljep", "AfterStory": true, "X": -282.61, "Y": 1162.57, "Reach": 40, "Payout": "NewSteps", "Prizes": [0, 40, 60, 100], "Trade": "buiten", "Xp": 12},
+  {"Id": "bruggenrace", "Category": "sideline", "Rules": "bridges", "Route": "bruggen", "AfterStory": true, "Together": "Compete", "X": -33.03, "Y": -251.81, "Reach": 40, "LowerIsBetter": true, "Payout": "NewSteps", "Prizes": [0, 0, 1000, 500], "Trade": "buiten", "Xp": 20},
+  {"Id": "fjord-grotemarkt", "Category": "sideline", "Rules": "fjord", "AfterStory": true, "X": 133.01, "Y": 94.78, "Reach": 12, "Payout": "DailyMedal", "Prizes": [0, 40, 70, 100], "Trade": "buiten", "Xp": 10},
+  {"Id": "fjord-vismarkt", "Category": "sideline", "Rules": "fjord", "AfterStory": true, "X": 16.07, "Y": 237.62, "Reach": 12, "Payout": "DailyMedal", "Prizes": [0, 40, 70, 100], "Trade": "buiten", "Xp": 10},
+  {"Id": "fjord-noorderplantsoen", "Category": "sideline", "Rules": "fjord", "AfterStory": true, "X": 138.09, "Y": -696.53, "Reach": 12, "Payout": "DailyMedal", "Prizes": [0, 40, 70, 100], "Trade": "buiten", "Xp": 10},
+  {"Id": "fjord-euroborg", "Category": "sideline", "Rules": "fjord", "AfterStory": true, "X": 1771.6, "Y": 1370.5, "Reach": 12, "Payout": "DailyMedal", "Prizes": [0, 40, 70, 100], "Trade": "buiten", "Xp": 10},
+  {"Id": "fjord-poelestraat", "Category": "sideline", "Rules": "fjord", "AfterStory": true, "X": 400.16, "Y": 126.64, "Reach": 12, "Payout": "DailyMedal", "Prizes": [0, 40, 70, 100], "Trade": "buiten", "Xp": 10},
+  {"Id": "fierljep-duel", "Category": "sideline", "Rules": "fierljep", "AfterStory": true, "X": -282.61, "Y": 1162.57, "Reach": 40, "Payout": "NewSteps", "Prizes": [0, 0, 1000, 500], "Trade": "buiten", "Xp": 12},
   {"Id": "koe", "Category": "sideline", "Rules": "herd", "AfterStory": true, "LowerIsBetter": true, "Payout": "FirstMedal", "Prizes": [0, 0, 0, 250], "Trade": "buiten", "Xp": 20},
   {"Id": "skutsje", "Category": "sideline", "Rules": "regatta", "AfterStory": true, "Together": "Compete", "LowerIsBetter": true, "Payout": "FromBronze", "Premium": 80, "PlacePrizes": [0, 200, 120, 70, 35], "Trade": "buiten", "Xp": 16}
 ]

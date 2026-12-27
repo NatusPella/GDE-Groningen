@@ -37,6 +37,14 @@ public sealed partial class ActivitiesView
             case PenaltyRun p:
                 yield return F("activitiesui.shots", Math.Min(p.Taken + 1, 5), 5);
                 break;
+            case BridgeRun bridges:
+                yield return F("activitiesui.bridge", Math.Min(bridges.Passed + 1, bridges.Total), bridges.Total, (int)bridges.Jelle);
+                break;
+            case FjordRun fjord:
+                yield return F("activitiesui.shift", (int)Math.Ceiling(Math.Max(0, fjord.Left)), fjord.Served, fjord.Wrong, fjord.Lost);
+                yield return fjord.Queue.Count > 0 && fjord.Queue[0].Arrived ? F("activitiesui.order", Snacks(fjord.Queue[0].Order)) : T("activitiesui.waiting_customer");
+                yield return F("activitiesui.tray", Snacks(fjord.Tray));
+                break;
             case CheckpointRun race:
                 yield return race.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(race.Time));
                 yield return F("activitiesui.checkpoint", race.Passed, race.Total);
@@ -142,6 +150,8 @@ public sealed partial class ActivitiesView
         CheckpointRun { Next: { } next } => p => Pictures.Arrow(p, next.X - _focusX, next.Y - _focusY),
         _ => null,
     };
+
+    private string Snacks(IEnumerable<int> items) => string.Join(", ", items.Select(i => T("activitiesui.snack." + FjordRun.Menu[i].Id)));
 
     private string WindText(int hole)
     {

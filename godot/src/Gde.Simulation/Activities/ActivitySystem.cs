@@ -318,6 +318,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 long sum = 0;
                 for (var m = before + 1; m <= medal; m++) sum += At(def.Prizes, m);
                 return sum;
+            case Payout.DailyMedal:
+                var day = (player.Value, def.Id);
+                if (medal == 0 || _quota.GetValueOrDefault(day, int.MinValue) == _world.Day) return 0;
+                _quota[day] = _world.Day;
+                return At(def.Prizes, medal);
             case Payout.DailyGold:
                 var key = (player.Value, def.Id);
                 if (medal == 3 && _quota.GetValueOrDefault(key, int.MinValue) != _world.Day)
