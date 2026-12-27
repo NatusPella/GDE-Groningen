@@ -33,6 +33,9 @@ public sealed record ParticipationClosed(int Vote, string Activity, IReadOnlyLis
 
 public sealed record VoteRefused(PlayerId Player, TextKey Reason) : IEvent;
 
+/// <summary>Somebody took a seat that did not exist before; stays with whoever runs the session.</summary>
+internal sealed record SeatTaken(PlayerId Player) : IEvent;
+
 /// <summary>The counting rule of every yes/no vote; the proposer always counts as yes.</summary>
 public static class VoteRules
 {
@@ -60,6 +63,8 @@ public sealed class VoteSystem : ISystem
     public const double Seconds = 10;
     public const double KickCooldown = 180;
     public const double KickTwoPlayerWait = 60;
+    /// <summary>A new seat is a stranger for this long: it cannot propose a kick, nor help one pass.</summary>
+    public const double NewSeatWait = 60;
     private const int MaxOpen = 8, MaxTopic = 64;
 
     private sealed class Vote
@@ -75,6 +80,7 @@ public sealed class VoteSystem : ISystem
     private readonly List<Vote> _open = [];
     // not saved: cooldowns stay in the memory of who runs the session (ADR 0069)
     private readonly Dictionary<PlayerId, long> _kickProposedAt = [];
+    private readonly Dictionary<PlayerId, long> _seatedAt = [];
     private int _nextId = 1;
     private long _lastVoteTick;
 
@@ -113,13 +119,16 @@ public sealed class VoteSystem : ISystem
                 foreach (var v in _open)
                 {
                     if (v.Id != c.Vote || !v.Answers.TryGetValue(c.Player, out var answer) || answer is not null) continue;
-                    v.Answers[c.Player] = c.Yes;
+                    v.Answers[c.Player] = c.Yes && !(v.Kind == VoteKind.Kick && IsStranger(c.Player, context));
                     Settle(v, context, expired: false);
                     break;
                 }
                 break;
         }
     }
+
+    private bool IsStranger(PlayerId player, SimContext context) =>
+        _seatedAt.TryGetValue(player, out var at) && context.Tick - at < Ticks(NewSeatWait);
 
     private bool HasMajorityVote()
     {
@@ -137,7 +146,7 @@ public sealed class VoteSystem : ISystem
         for (var i = 0; i < context.Players.Count; i++)
             if (context.Players[i].Connected) connected++;
         // with two players the proposer decides alone, so not right after joining or after another vote
-        if (connected < 3 && context.Tick - _lastVoteTick < Ticks(KickTwoPlayerWait)) return Refusal("wait");
+        if (IsStranger(c.Player, context) || connected < 3 && context.Tick - _lastVoteTick < Ticks(KickTwoPlayerWait)) return Refusal("wait");
         if (_kickProposedAt.TryGetValue(c.Player, out var at) && context.Tick - at < Ticks(KickCooldown)) return Refusal("cooldown");
         return null;
     }
@@ -166,6 +175,15 @@ public sealed class VoteSystem : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
+        if (happened is SeatTaken taken)
+        {
+            _seatedAt[taken.Player] = context.Tick;
+            // coming back without the old token looks like this: the new seat starts with the running cooldown
+            long latest = long.MinValue;
+            foreach (var at in _kickProposedAt.Values) latest = Math.Max(latest, at);
+            if (latest != long.MinValue && context.Tick - latest < Ticks(KickCooldown)) _kickProposedAt[taken.Player] = latest;
+            return;
+        }
         if (happened is not PlayerLeft left) return;
         // it may have come back before the event was delivered
         if (context.Find(left.Player) is { Connected: true }) return;
@@ -209,7 +227,11 @@ public sealed class VoteSystem : ISystem
     }
 
     /// <summary>Cooldowns belong to the game that was running: its ticks mean nothing in a loaded one.</summary>
-    public void Reset() => _kickProposedAt.Clear();
+    public void Reset()
+    {
+        _kickProposedAt.Clear();
+        _seatedAt.Clear();
+    }
 
     public JsonNode Save()
     {

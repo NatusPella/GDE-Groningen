@@ -14,6 +14,10 @@ public sealed record HostOptions(HandshakeInfo Info)
     /// The save sections guests get to keep their own screens true (money, progress, businesses); null sends none.
     /// </summary>
     public Func<string, bool>? Shares { get; init; }
+    /// <summary>Makes a room code; after a kick the old one stops working (ADR 0069). Null keeps the password.</summary>
+    public Func<string>? NewPassword { get; init; }
+    /// <summary>How fast a guest may move itself, in metres per second; the fastest craft stays well under it.</summary>
+    public double MoveSpeed { get; init; } = 120;
 }
 
 public enum LinkStatus { Ok, Lag, Lost }
@@ -26,7 +30,8 @@ public enum HostState { Running, HandingOver, HandedOver }
 /// </summary>
 public sealed class HostSession
 {
-    private const int BadHelloMax = 5;
+    private const int BadHelloMax = 5, InputCommandMax = 8;
+    private const double MoveSlack = 40;
     private const double PacketsPerSecond = 240, PacketBurst = 360, ShareEvery = 1;
 
     private sealed class Peer
@@ -38,6 +43,8 @@ public sealed class HostSession
         public LinkStatus Status;
         public double ConnectedAt, LastReceived, JoinedAt, WelcomedAt = double.NegativeInfinity, Bucket = PacketBurst, BucketAt, PingedAt;
         public uint AckedSnapshot, InputSeq;
+        /// <summary>Metres this guest may still move, and when that was worked out.</summary>
+        public double Reach = MoveSlack, ReachAt, RefusedSince = double.NaN;
         public int BadHellos;
         public bool Closed;
         public string TokenHash = "";
@@ -62,12 +69,20 @@ public sealed class HostSession
     private Peer? _successor, _standbyHolder;
     private readonly List<PlayerId> _expected = [];
     private double _expectedUntil;
-    private bool _leaveAfterHandover;
+    private bool _leaveAfterHandover, _newCodeDue;
 
     public HostSession(Simulation simulation, NetRegistry registry, HostOptions options)
     {
         (_sim, _registry, _options) = (simulation, registry, options);
         _history = SnapshotCodec.Ring(registry.Sections.Count);
+        Password = options.Password;
+        // a command of a guest that trips up a system is dropped; one of this side is a bug and shows
+        simulation.Survives = (command, _) =>
+        {
+            if (command.Player == LocalPlayer) return false;
+            FailedCommands++;
+            return true;
+        };
         SessionId = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(5));
     }
 
@@ -77,6 +92,8 @@ public sealed class HostSession
         simulation.Load((System.Text.Json.Nodes.JsonObject)package.Save.DeepClone());
         var session = new HostSession(simulation, registry, options) { SessionId = package.SessionId, _nextPlayerId = package.NextPlayerId };
         foreach (var (hash, player) in package.Seats) session._seats[hash] = player;
+        foreach (var (hash, seconds) in package.Banned) session._banned[hash] = Math.Min(seconds, options.KickBanSeconds);
+        session._newCodeDue = package.NewCode;
         session._expected.AddRange(simulation.Players.Where(p => p.Id != localPlayer).Select(p => p.Id));
         session._expectedUntil = Protocol.HandoverTimeout;
         if (localPlayer is { } local && simulation.Find(local) is { } me)
@@ -90,6 +107,9 @@ public sealed class HostSession
     public string SessionId { get; private set; }
     public PlayerId? LocalPlayer { get; private set; }
     public HostState State { get; private set; }
+    /// <summary>The room code of this session as it is now.</summary>
+    public string Password { get; private set; }
+    public long FailedCommands { get; private set; }
     public double Time => _now;
 
     /// <summary>Set when this side was voted out: it handed the session over and continues on its own.</summary>
@@ -114,7 +134,11 @@ public sealed class HostSession
         if (command.Player == LocalPlayer) _sim.Enqueue(command);
     }
 
-    public void Accept(ITransport transport) => _peers.Add(new Peer { Transport = transport, ConnectedAt = _now, LastReceived = _now, BucketAt = _now });
+    public void Accept(ITransport transport)
+    {
+        if (_options.Password.Length > 0) transport = new SecureTransport(transport, () => Password, _brake, () => _now);
+        _peers.Add(new Peer { Transport = transport, ConnectedAt = _now, LastReceived = _now, BucketAt = _now, ReachAt = _now });
+    }
 
     public bool TryStatus(PlayerId player, out LinkStatus status)
     {
@@ -222,12 +246,12 @@ public sealed class HostSession
 
         var reason = _options.Info.Check(info);
         var hash = token.Length > 0 ? Protocol.HashToken(token) : "";
-        if (reason == RejectReason.None && _options.Password.Length > 0 && !(peer.Joined && peer.Channel.RemoteId == channel))
+        if (reason == RejectReason.None && Password.Length > 0 && !(peer.Joined && peer.Channel.RemoteId == channel))
         {
-            if (!_brake.Admit(_now)) reason = RejectReason.Password;
-            else if (!Protocol.SecretEquals(password, _options.Password))
+            if (!_brake.Admit(peer.Transport.Source, _now)) reason = RejectReason.Password;
+            else if (!Protocol.SecretEquals(password, Password))
             {
-                _brake.Wrong(_now);
+                _brake.Wrong(peer.Transport.Source, _now);
                 reason = RejectReason.Password;
             }
         }
@@ -287,6 +311,7 @@ public sealed class HostSession
         peer.Channel.RemoteId = channel;
         var existing = _sim.Find(id)?.Name;
         _sim.Join(id, existing ?? CleanName(name));
+        if (!known) _sim.Publish(new SeatTaken(id));
         Welcome(peer, token, resumed: known);
     }
 
@@ -333,7 +358,7 @@ public sealed class HostSession
         var ack = r.U32();
         var seq = r.U32();
         var count = r.Byte();
-        if (r.Failed || seq <= peer.InputSeq) return;
+        if (r.Failed || seq <= peer.InputSeq || count > InputCommandMax) return;
         peer.InputSeq = seq;
         if (ack <= _snapshotSeq) peer.AckedSnapshot = ack;
         for (var i = 0; i < count; i++)
@@ -341,7 +366,8 @@ public sealed class HostSession
             var id = r.U32();
             var body = r.Bytes(r.U16());
             if (r.Failed) return;
-            Command(peer, id, body);
+            // input carries what is repeated every tick; everything else comes once, over the reliable stream
+            if (_registry.CommandFor(id) is { Delivery: Delivery.Latest }) Command(peer, id, body);
         }
     }
 
@@ -349,8 +375,31 @@ public sealed class HostSession
     {
         if (State != HostState.Running || _registry.CommandFor(id) is not { } codec) return;
         var reader = new PacketReader(body);
-        var command = codec.Read(ref reader, peer.Player);
-        if (command is not null && reader.Complete && command.Player == peer.Player) _sim.Enqueue(command);
+        ICommand? command;
+        try { command = codec.Read(ref reader, peer.Player); }
+        // a reader that trips over its input has nothing to offer
+        catch (Exception) { return; }
+        if (command is null || !reader.Complete || command.Player != peer.Player) return;
+        if (command is MoveCommand move && !CanReach(peer, move.Position)) return;
+        _sim.Enqueue(command);
+    }
+
+    // the host's own position of a player is the anchor, so whatever moves a player here (a trip, a train,
+    // an arrest) is followed at once. A refused spot becomes reachable after the time it takes to get there.
+    private bool CanReach(Peer peer, WorldPos to)
+    {
+        var reach = Math.Min(MoveSlack, peer.Reach + (_now - peer.ReachAt) * _options.MoveSpeed);
+        (peer.Reach, peer.ReachAt) = (reach, _now);
+        if (_sim.Find(peer.Player) is not { } player || player.Position == default) return true;
+        double dx = to.X - player.Position.X, dy = to.Y - player.Position.Y, distance = Math.Sqrt(dx * dx + dy * dy);
+        if (!double.IsNaN(peer.RefusedSince)) reach += (_now - peer.RefusedSince) * _options.MoveSpeed;
+        if (distance > reach)
+        {
+            if (double.IsNaN(peer.RefusedSince)) peer.RefusedSince = _now;
+            return false;
+        }
+        (peer.Reach, peer.RefusedSince) = (Math.Clamp(reach - distance, 0, MoveSlack), double.NaN);
+        return true;
     }
 
     private void Message(Peer peer, byte[] message)
@@ -378,6 +427,9 @@ public sealed class HostSession
                 if (_sim.Find(id) is { Connected: false }) _sim.Leave(id);
             _expected.Clear();
         }
+        // after a kick of the previous host: once nobody is still looking for this room under the old code
+        if (_newCodeDue && State == HostState.Running && (_expected.Count == 0 || _expected.All(id => _sim.Find(id) is { Connected: true })))
+            NewCode();
         foreach (var p in _peers)
         {
             if (p.Closed) continue;
@@ -437,16 +489,34 @@ public sealed class HostSession
 
     private void Expel(PlayerId player)
     {
+        // by seat, so it also holds for whoever just lost the connection
+        foreach (var (hash, seat) in _seats)
+            if (seat == player) _banned[hash] = _now + _options.KickBanSeconds;
+        // a standby copy without this ban must not be the one that counts
+        _checkpointAt = double.NegativeInfinity;
         if (player == LocalPlayer)
         {
             // voted out while hosting: first move the session to the next player, then leave it
+            _newCodeDue = _options.NewPassword is not null;
             if (SuccessorPeer() is { } next && BeginHandover(next.Player)) _leaveAfterHandover = true;
             return;
         }
         if (_peers.Find(p => p.Joined && p.Player == player) is not { } peer) return;
-        _banned[peer.TokenHash] = _now + _options.KickBanSeconds;
         SendBye(peer, ByeReason.Kicked);
         Remove(peer);
+        NewCode();
+    }
+
+    private void NewCode()
+    {
+        _newCodeDue = false;
+        if (_options.NewPassword is not { } make) return;
+        Password = make();
+        _message.Clear();
+        _message.Byte((byte)MessageKind.Code);
+        _message.String(Password);
+        foreach (var p in _peers)
+            if (p.Joined && !p.Closed) p.Channel.Send(_message.Span);
     }
 
     private void Snapshot()
@@ -520,7 +590,11 @@ public sealed class HostSession
         }
     }
 
-    private HandoverPackage Package() => new(_sim.Save(), SessionId, _nextPlayerId, new Dictionary<string, PlayerId>(_seats));
+    private HandoverPackage Package() => new(_sim.Save(), SessionId, _nextPlayerId, new Dictionary<string, PlayerId>(_seats))
+    {
+        Banned = _banned.Where(b => b.Value > _now).ToDictionary(b => b.Key, b => b.Value - _now),
+        NewCode = _newCodeDue,
+    };
 
     public bool BeginHandover(PlayerId to)
     {

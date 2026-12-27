@@ -28,6 +28,7 @@ public sealed class ClientSession
     private readonly List<byte[]> _delivered = [];
     private readonly List<IEvent> _events = [];
     private ITransport _transport;
+    private SecureTransport? _secure;
     private double _now, _lastReceived, _helloAt = double.NegativeInfinity, _connectingSince, _inputAccumulator, _readyAt = double.NaN;
     private uint _inputSeq;
     private HandoverPackage? _standby;
@@ -36,12 +37,16 @@ public sealed class ClientSession
 
     public ClientSession(ITransport transport, NetRegistry registry, ClientOptions options)
     {
-        (_transport, _registry, _options) = (transport, registry, options);
+        (_registry, _options) = (registry, options);
+        Password = options.Password;
+        _transport = Secured(transport);
         Token = options.Token;
         View = new SnapshotView(registry);
     }
 
     public SnapshotView View { get; }
+    /// <summary>The room code as it is now; it changes when somebody is voted out.</summary>
+    public string Password { get; private set; }
     public ClientStatus Status { get; private set; }
     public PlayerId Player { get; private set; }
     public string Token { get; private set; }
@@ -79,7 +84,7 @@ public sealed class ClientSession
     {
         try
         {
-            var update = JsonNode.Parse(json)!.AsObject();
+            var update = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false })!.AsObject();
             var systems = update["systems"]!.AsObject();
             var merged = _state?["systems"]?.AsObject() ?? [];
             foreach (var (key, data) in systems) merged[key] = data?.DeepClone();
@@ -91,7 +96,8 @@ public sealed class ClientSession
             };
             _stateChanged = true;
         }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException)
+        // whatever is wrong with it, the previous state stays
+        catch (Exception)
         {
         }
     }
@@ -115,12 +121,16 @@ public sealed class ClientSession
     public void Reconnect(ITransport transport)
     {
         _transport.Close();
-        _transport = transport;
+        _transport = Secured(transport);
         Status = ClientStatus.Connecting;
         _connectingSince = _now;
         _helloAt = double.NegativeInfinity;
         Farewell = null;
     }
+
+    // with a room code everything over this connection is sealed with it
+    private ITransport Secured(ITransport transport) =>
+        Password.Length == 0 ? transport : _secure = new SecureTransport(transport, () => Password);
 
     public void AcceptHandover()
     {
@@ -143,7 +153,10 @@ public sealed class ClientSession
         while (_transport.TryReceive(out var data))
             if (Status is not (ClientStatus.Ended or ClientStatus.Rejected))
                 Receive(data);
+        if (_secure is { Refused: true } && Status is ClientStatus.Connecting or ClientStatus.Lost) Reject(RejectReason.Password);
         if (Status is ClientStatus.Ended or ClientStatus.Rejected) return;
+        // the keys are agreed: say hello at once
+        if (_secure?.TakeOpened() == true) _helloAt = double.NegativeInfinity;
 
         if (Status == ClientStatus.Connecting)
         {
@@ -207,7 +220,7 @@ public sealed class ClientSession
         _out.String(info.Story);
         _out.String(_options.Name);
         _out.String(Token);
-        _out.String(_options.Password);
+        _out.String(Password);
         _out.U32(_channel.LocalId);
         _transport.Send(_out.Span);
     }
@@ -312,6 +325,10 @@ public sealed class ClientSession
             case MessageKind.HandoverAbort:
                 (_standby, Offer, TakeOver, _readyAt) = (null, null, false, double.NaN);
                 if (Status == ClientStatus.AwaitingHost) Status = ClientStatus.Joined;
+                break;
+            case MessageKind.Code:
+                var code = r.String(64);
+                if (!r.Failed && code.Length > 0) Password = code;
                 break;
             case MessageKind.HostChanging:
                 Status = ClientStatus.AwaitingHost;
