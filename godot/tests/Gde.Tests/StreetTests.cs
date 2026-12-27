@@ -89,6 +89,9 @@ public static class StreetTests
         var car = vehicles.Vehicles[0];
         Put(sim, car.X);
         sim.Enqueue(new MoveCommand(One, car.Position, 0));
+        // parked cars are locked: the first press only rattles the handle
+        sim.Enqueue(new EnterVehicle(One, car.Id));
+        Run(sim, 60);
         sim.Enqueue(new EnterVehicle(One, car.Id));
         Run(sim, 2);
         Check.Equal(car.Id, vehicles.VehicleOf(One)!.Id);

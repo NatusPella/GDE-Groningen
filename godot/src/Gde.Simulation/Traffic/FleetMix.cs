@@ -10,7 +10,9 @@ namespace Gde.Traffic;
 public sealed class FleetMix
 {
     private const double NameRange = 1100;
-    private const double CentreCars = 0.6, NightBikes = 0.35, MinimumCars = 0.15, RainShare = 0.15;
+    /// <summary>Fewer cars in the inner city.</summary>
+    public const double CentreCars = 0.6;
+    private const double NightBikes = 0.35, MinimumCars = 0.15, RainShare = 0.15;
 
     private readonly (double X, double Y, int Profile)[] _points;
     private readonly string[] _profiles;

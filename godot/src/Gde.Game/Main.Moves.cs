@@ -108,6 +108,9 @@ public partial class Main
             case ParkingNotice notice when notice.Player == Me:
                 _hud?.SayText(string.Format(T(notice.Text), notice.Amount, notice.Minutes));
                 break;
+            case Gde.Vehicles.VehicleNotice word when word.Player == Me:
+                _hud?.SayText(string.Format(T(word.Text), word.Number));
+                break;
             case RageStarted rage when rage.Player == Me:
                 _hud?.Say(rage.Armed is null ? "rage.start" : "rage.start_armed");
                 break;

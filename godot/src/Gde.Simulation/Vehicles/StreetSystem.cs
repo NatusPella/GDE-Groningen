@@ -118,6 +118,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             if (!Room(bay)) continue;
             var v = vehicles.Spawn(bay.Model, bay.X, bay.Y, bay.Heading, foreign: true);
             v.Paint = bay.Paint;
+            v.Locked = v.Spec.Family is VehicleFamily.Car or VehicleFamily.Truck;
             Dress?.Invoke(v);
             _held[bay.Key] = new Held(v.Id.Value, v.X, v.Y);
             around++;

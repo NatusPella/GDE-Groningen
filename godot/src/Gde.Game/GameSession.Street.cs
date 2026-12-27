@@ -14,6 +14,7 @@ public sealed partial class GameSession
     private void AddStreet(ParkingBays bays)
     {
         var bayMap = ParkingMap.Load(Path.Combine(GameDirectory, "data", "parkeren_groningen.json.gz"));
+        Vehicles.PoliceNear = OfficerNear;
         Parking = new ParkingSystem(bayMap, Vehicles, Economy.Wallet, id => Street.IsStreet(id));
         Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
@@ -25,6 +26,14 @@ public sealed partial class GameSession
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);
         Street.Dress = meet.Dress;
         Simulation.Add(meet);
+    }
+
+    private bool OfficerNear(double x, double y)
+    {
+        for (var i = 0; i < Police.UnitSlots; i++)
+            if (Police.TryGetUnit(i, out var unit) && !unit.Down
+                && (unit.Position.X - x) * (unit.Position.X - x) + (unit.Position.Y - y) * (unit.Position.Y - y) < 22 * 22) return true;
+        return false;
     }
 
     /// <summary>Under the roof of the Forum, a church or another hand made hall: no place for a car.</summary>

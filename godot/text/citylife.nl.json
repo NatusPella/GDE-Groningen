@@ -179,6 +179,7 @@
  "citylife.teaser": "{0}: {1}. Kijk op de wegwijzer.",
  "citylife.teaser.egg": "{0}: {1}. Ergens in het dorp ligt ook een eierbal. Kijk op de wegwijzer.",
  "citylife.closed": "Gesloten. Open van {0} tot {1}.",
+ "citylife.closed_today": "Gesloten. Vandaag niet open.",
  "citylife.passport.part.uitje": "Uitje",
  "citylife.passport.part.eierbal": "Eierbal",
  "citylife.passport.part.vondst": "Vondst",

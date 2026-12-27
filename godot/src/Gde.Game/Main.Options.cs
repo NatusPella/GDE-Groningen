@@ -98,7 +98,7 @@ public partial class Main
         if (before.FirstPerson != settings.FirstPerson) _firstPerson = settings.FirstPerson;
         _streamer.Reach = settings.ViewDistance switch { ViewDistance.Near => 0.6, ViewDistance.Far => 1.5, _ => 1 };
         if (_combat is not null) (_combat.Fov, _combat.Shake, _combat.AutoAim) = (_fov, _shake, settings.AutoAim);
-        _session.Pedestrians.StreetDensity = _session.Traffic.StreetDensity = settings.StreetShare;
+        _session.Pedestrians.StreetDensity = _session.Traffic.StreetDensity = settings.StreetShare * Gde.CityLife.SimulationLoad.Share((int)settings.Graphics);
         Gde.Football.Director.Cuts = settings.FootballCuts;
     }
 

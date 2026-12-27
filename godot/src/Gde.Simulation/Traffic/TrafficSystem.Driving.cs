@@ -86,7 +86,8 @@ public sealed partial class TrafficSystem
         double half = me.Front;
         var first = _network.Edges[_routes[at]];
 
-        var cruise = car ? first.SpeedMps * me.Cruise : me.Cruise;
+        var scared = ShotCruise(me, time);
+        var cruise = (car ? first.SpeedMps * me.Cruise : me.Cruise) * scared;
         var limit = cruise;
         var light = double.MaxValue;
         var follow = double.MaxValue;
@@ -107,7 +108,7 @@ public sealed partial class TrafficSystem
             if (i > 0)
             {
                 var previous = _routes[at + i - 1];
-                var allowed = car ? Math.Min(cruise, edge.SpeedMps * me.Cruise) : cruise;
+                var allowed = car ? Math.Min(cruise, edge.SpeedMps * me.Cruise * scared) : cruise;
                 var dot = _network.DirX[previous] * _network.DirX[e] + _network.DirY[previous] * _network.DirY[e];
                 if (dot < 0.9)
                 {
@@ -192,6 +193,7 @@ public sealed partial class TrafficSystem
 
         me.AtLight = light < 0.5 || (follow < 0.5 && leader >= 0 && _vehicles[leader].AtLight);
         me.Target = Math.Min(limit, Math.Min(light, Math.Min(follow, obstacle)));
+        if (scared == 0) me.Target = 0;
         if (time < me.PassUntil) me.Target = Math.Min(me.Target, car ? 6 : 3);
         if (leader >= 0) me.Target = Math.Min(me.Target, BoxLimit(v, leader, leaderGap, decel));
 
