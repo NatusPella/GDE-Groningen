@@ -57,7 +57,6 @@ public partial class Main
     private BarberPages _barberPages = null!;
     private AchievementPages _achievementPages = null!;
     private CareerPages _careerPages = null!;
-    private PetPages _petPages = null!;
 
     private void SetupModules()
     {
@@ -231,8 +230,6 @@ public partial class Main
         _barberPages = new BarberPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
         _achievementPages = new AchievementPages(_session.Progress, _session.ProgressCatalog, Translate) { Me = Me };
         _careerPages = new CareerPages(_session.Football, Translate) { Me = Me };
-        _petPages = new PetPages(_session.Countryside, _session.CountrysideData,
-            () => _session.PlaceCatalog.ShopAt(Focus.X, Focus.Y, 8) is { Sub: "super" }, Translate) { Me = Me };
         var layer = new CanvasLayer { Layer = 4 };
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
