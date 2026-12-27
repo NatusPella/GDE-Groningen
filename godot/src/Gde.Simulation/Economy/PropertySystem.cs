@@ -127,6 +127,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         {
             var def = _parcels[c.Parcel];
             Get(c.Player).Parcels[c.Parcel] = new Parcel { Paid = price, Kind = def.Kind, Ha = def.Ha, Soil = def.Soil };
+            context.Publish(new ParcelBought(c.Player, c.Parcel, Get(c.Player).Parcels.Count));
         }
     }
 

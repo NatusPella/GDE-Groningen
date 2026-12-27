@@ -144,7 +144,8 @@ public static class StoryTests
     private static StoryContent Data() => StoryContent.Load(Path.Combine(Root(), "data-src", "story"));
 
     private static Dictionary<string, string> Texts() =>
-        JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(Root(), "text", "story.nl.json")))!;
+        Directory.GetFiles(Path.Combine(Root(), "text"), "story*.nl.json")
+            .SelectMany(f => JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(f))!).ToDictionary();
 
     [Test]
     public static void AResprayInTheGarageCountsForTheMission()

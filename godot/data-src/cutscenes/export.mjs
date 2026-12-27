@@ -323,6 +323,48 @@ for (const { n, steps } of acts) {
   }
 }
 
+// the two career films (game/js/careerdebut.js): not part of an act, so they get an act of their own with no steps
+const careers = await js('careerdebut.js');
+const careerFilms = [], careerScenes = [], careerTexts = {};
+for (const d of careers.debutCatalog(looks)) {
+  if (!d.def) throw new Error(`${d.id}: the staging does not build (missing ${d.missing})`);
+  const lines = d.lines.map((l, line) => {
+    const speaker = { anita: 'Tessa' }[l.speaker.toLowerCase()] ?? l.speaker;
+    return { ...l, scene: d.id, line, speaker };
+  });
+  careerScenes.push({
+    id: d.id,
+    lines: lines.map((l) => {
+      const slug = 'speaker.' + l.speaker.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (!texts[slug]) careerTexts[slug] = l.speaker;
+      careerTexts[`story.scene.${d.id}.${l.line}`] = l.text;
+      return { speaker: slug, text: `story.scene.${d.id}.${l.line}`, channel: 'stem', seconds: round(l.dur) };
+    }),
+  });
+  careerFilms.push(compile(d.id, [d.id], d.def, lines, d.duration));
+}
+
+// the city before the story starts (game/js/intromontage.js in short): the camera alone, then the title of
+// game/js/openingfilm.js. It films no scene; the game plays it once, before the first opening film
+{
+  const { TITLE } = await js('openingfilm.js');
+  const tower = [0, 0, 45];
+  const def = {
+    actors: {}, cues: [],
+    shots: [
+      { t: 0, shot: 'orbit', target: tower, radius: 150, start: 200, sweep: 45, h0: 90, h1: 70, fov: 50 },
+      { t: 6, shot: 'dolly', from: [-70, 40, 12], to: [-55, 25, 45], look: tower, fov: 46 },
+      { t: 12, shot: 'orbit', target: tower, radius: 90, start: 30, sweep: 50, h0: 35, h1: 55, fov: 50 },
+    ],
+    fx: [
+      { t: 1, fx: 'naam', text: 'Augustus. In Grunn heet dat zomer.', dur: 4 },
+      { t: 13, fx: 'naam', text: `${TITLE.kicker}: ${TITLE.title}. ${TITLE.tagline}`, dur: 5 },
+    ],
+  };
+  const place = { x: 213.81, y: 9.9, facing: 0 };
+  careerFilms.push(compile('montage', [], def, [], 19, { place }));
+}
+
 // every scene of the story data is either filmed or plain dialogue for a stated reason
 const REASONS = {
   cue: 'heard while travelling or during the action: the player keeps control',
@@ -342,10 +384,15 @@ const only = [...dialogue.keys()].filter((id) => !filmed.has(id))
 
 const dir = new URL('godot/data-src/cutscenes/', root);
 const lineJson = (list) => list.map((c) => JSON.stringify(c)).join(',\n');
+writeFileSync(new URL('cutscenes.act7.json', dir), '{"format":1,"cutscenes":[\n' + lineJson(careerFilms) + '\n]}\n');
+const story = new URL('godot/data-src/story/', root);
+writeFileSync(new URL('godot/text/story.careers.nl.json', root), JSON.stringify(careerTexts, null, 1) + '\n');
+writeFileSync(new URL('act7.json', story), '{"format":1,"act":7,"steps":[]}\n');
+writeFileSync(new URL('dialogue.act7.json', story), JSON.stringify({ format: 1, scenes: careerScenes }, null, 1) + '\n');
 for (const n of ACTS) writeFileSync(new URL(`cutscenes.act${n}.json`, dir), '{"format":1,"cutscenes":[\n' + lineJson(films[n]) + '\n]}\n');
 writeFileSync(new URL('dialogue-only.json', dir), '{"format":1,"reasons":' + JSON.stringify(REASONS, null, 1) + ',"scenes":[\n' + lineJson(only) + '\n]}\n');
 writeFileSync(new URL('cameras.json', dir), '{"format":1,"cameras":{\n' + Object.entries(cameras).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}}\n');
-const table_ = { 'cutscenes.skip': 'Enter: overslaan', ...Object.fromEntries(Object.entries(nameKeys).map(([text, key]) => [key, text])) };
+const table_ = { 'cutscenes.skip': '{action:dialogue_skip}: overslaan', ...Object.fromEntries(Object.entries(nameKeys).map(([text, key]) => [key, text])) };
 writeFileSync(new URL('godot/text/cutscenes.nl.json', root), JSON.stringify(table_, null, 1) + '\n');
 
 const out = Object.values(films).flat();

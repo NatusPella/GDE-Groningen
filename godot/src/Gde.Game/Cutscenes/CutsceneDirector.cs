@@ -96,6 +96,17 @@ public partial class CutsceneDirector : Node3D
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
 
+    private Action? _afterPrologue;
+
+    /// <summary>A film without scenes of its own that plays before whatever is queued; false when there is none.</summary>
+    public bool Prologue(string id, Action after)
+    {
+        if (_film is not null || _library.All.FirstOrDefault(f => f.Id == id) is not { } film) return false;
+        _afterPrologue = after;
+        Open(film);
+        return true;
+    }
+
     /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
     public void Skip()
     {
@@ -121,6 +132,7 @@ public partial class CutsceneDirector : Node3D
     {
         _queue.Clear();
         _spoken = null;
+        _afterPrologue = null;
         if (_film is not null) Close();
     }
 
@@ -239,6 +251,9 @@ public partial class CutsceneDirector : Node3D
         var watched = _playing;
         _playing = [];
         Close();
+        var after = _afterPrologue;
+        _afterPrologue = null;
+        after?.Invoke();
         foreach (var scene in watched) Finished?.Invoke(scene.Id);
     }
 }

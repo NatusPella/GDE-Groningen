@@ -9,6 +9,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private StoryStage _stage = null!;
+    private CareerFilms _careerFilms = null!;
     private JournalPages _journal = null!;
     private FailPages _failPages = null!;
     private (string Step, bool Help, int Ticks)? _retry;
@@ -16,6 +17,7 @@ public partial class Main
     private void SetupStory()
     {
         AddChild(_stage = new StoryStage(_session, Me));
+        _careerFilms = new CareerFilms(_session.Football.Career);
         _journal = new JournalPages(_session.Story, _session.StoryContent, Translate) { Me = Me };
         _failPages = new FailPages(_session.Story, _session.StoryContent, Translate, RetryStep, () => _sheet?.Close()) { Me = Me };
     }
@@ -37,6 +39,13 @@ public partial class Main
         _retry = (step, help, 3);
     }
 
+    // the city first, seen from the Martinitoren, then back to where the story starts
+    private void Montage()
+    {
+        var back = Focus;
+        if (_director!.Prologue("montage", () => Relocate(back))) Relocate(GroteMarkt);
+    }
+
     private void StoryTick()
     {
         _stage.Tick(_people, _fleet, Focus, _driving || Carried);
@@ -51,6 +60,7 @@ public partial class Main
 
     private void StoryEvent(IEvent happened)
     {
+        if (_careerFilms.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StoryCarried carried && carried.Player == Me) Relocate(carried.To);
         else if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))
         {

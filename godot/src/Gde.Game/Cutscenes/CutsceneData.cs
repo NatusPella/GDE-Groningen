@@ -118,7 +118,8 @@ public sealed class CutsceneLibrary
     public CutsceneLibrary(IEnumerable<CutsceneDef> cutscenes)
     {
         All = cutscenes.ToArray();
-        foreach (var c in All) _byFirstScene.TryAdd(c.Scenes[0], c);
+        // a film without scenes is played by name (the montage)
+        foreach (var c in All.Where(c => c.Scenes.Length > 0)) _byFirstScene.TryAdd(c.Scenes[0], c);
     }
 
     /// <summary>The film that starts with this story scene, or null when the scene is only spoken.</summary>

@@ -57,6 +57,7 @@ public partial class Main
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
+                if (cued.Scene == "C00.1") Montage();
                 break;
             case CheatDone done when done.Player == Me:
                 _hud?.Say(done.Text.Id);
