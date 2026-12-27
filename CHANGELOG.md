@@ -15,6 +15,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Bij de Europaweg (en andere beweegbare bruggen met een tweede rijbaan op hetzelfde dek) kon een schip onder de open brug die rijbaan "rammen", waarna een onzichtbare versperring de weg twee tot vier minuten afsloot. Schepen varen nu gewoon door een open brug. Samen spelen: de brug is van de wereld, iedereen ziet hetzelfde.
 - Samen spelen: als meespeler kun je je eigen oogst nu laten afleveren en je gekochte velden oogsten (Land en bedrijf). Eerst kon dat alleen in je eigen spel, en liep het boeren vast zodra je schuur vol was. Geld en oogst zijn van jezelf.
 - Door een slip, hipster of bikinibroekje steken je bovenbenen niet meer als huidvlekken heen (#1611). Samen spelen: alleen beeld, medespelers zien hetzelfde.
+- Rijd je door een volle wijk, dan staan de geparkeerde auto's nu eerder voor je klaar: een auto ver achter je maakt plaats voor een vak vooruit, het aantal auto's blijft gelijk. Samen spelen: lokaal in het spel van wie rijdt; zijn de spelers in losse groepen uit elkaar, dan verandert er niets.
 
 ## [0.74.0] - 2026-12-26
 - Samen spelen: medespelers zien nu ook de lading op open opleggers en bagagekarren; eerst zagen ze altijd kisten.
