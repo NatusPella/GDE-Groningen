@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): bij een nieuw spel maak je Tammo en Tessa in "Wie ben je?": lijf, lengte, huid, ogen, haar, baard en beginkleding, met een draaibaar 3D-voorbeeld, ook met de controller. Samen spelen: iedereen maakt zijn eigen personage; wie bij een ander meedoet neemt zijn uiterlijk en kast mee, zodat de anderen hem zien zoals hij is.
 - Godot-versie (in aanbouw, nog niet uitgegeven): automatisch richten (met Tab of een veeg van muis of stick wissel je van doelwit), achterom kijken in een voertuig (middelste muisknop of U), camera die meedeint (uit te zetten), Drukte op straat, haperingen vastleggen, voorinstellingen voor spelen met een hand of alleen met het toetsenbord, en Wat is er nieuw na een update. Samen spelen: alles is van jezelf; alleen Drukte op straat telt van de computer waarop de wereld draait.
 - Godot-versie (in aanbouw, nog niet uitgegeven): samen spelen kan alleen met dezelfde versie van het spel; met een andere versie krijg je daar een melding van. Samen spelen: geldt voor iedereen die meedoet, via het netwerk in huis en via internet.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bouwen en inpakken is voorbereid voor macOS, Windows en Linux, met de licentie in het pakket. Nog niet op Windows of Linux geprobeerd. Samen spelen: geen verandering in het spel.

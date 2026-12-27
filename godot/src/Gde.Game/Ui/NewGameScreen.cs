@@ -1,12 +1,11 @@
 using Gde.Combat;
-using Gde.Wardrobe;
 using Godot;
 
 using Gde.Ui;
 
 namespace Gde.Game.Ui;
 
-/// <summary>The screen between "Nieuw spel" and the game.</summary>
+/// <summary>The screen between "Nieuw spel" and the character creator.</summary>
 public partial class NewGameScreen(NewGame choices, Texts texts) : PanelContainer
 {
     private VBoxContainer _lines = null!;
@@ -26,7 +25,7 @@ public partial class NewGameScreen(NewGame choices, Texts texts) : PanelContaine
         scroll.AddChild(_lines);
         var buttons = UiTheme.Row();
         column.AddChild(buttons);
-        var start = UiTheme.Button(T("ui.new.start"), () => Started?.Invoke(), true);
+        var start = UiTheme.Button(T("ui.new.next"), () => Started?.Invoke(), true);
         buttons.AddChild(start);
         buttons.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
         Lines(-1);
@@ -45,9 +44,6 @@ public partial class NewGameScreen(NewGame choices, Texts texts) : PanelContaine
         about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         about.CustomMinimumSize = new Vector2(616, 0);
         _lines.AddChild(about);
-        Line(focus, "ui.new.hero", choices.Hero.Name().Id, () => choices.Hero = choices.Hero == Hero.Tammo ? Hero.Anita : Hero.Tammo);
-        foreach (var field in NewGame.Looks)
-            Line(focus, $"wardrobe.appearance.field.{field}", $"wardrobe.appearance.{field}.{choices.Value(field)}", () => choices.Next(field));
     }
 
     // one line per choice; pressing steps to the next option

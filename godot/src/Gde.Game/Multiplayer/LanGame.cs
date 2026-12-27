@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using Gde.Wardrobe;
 using Gde.Core;
 using Gde.Net;
 using Gde.Vehicles;
@@ -58,6 +59,8 @@ public sealed partial class LanGame
     private JsonObject? _own;
     /// <summary>The host's state as a guest first and last saw it.</summary>
     private JsonObject? _joined, _left;
+    // the join state the own wardrobe was brought to: once per visit
+    private JsonObject? _broughtTo;
     private JsonObject? _ownToKeep;
     private readonly List<IEvent> _drained = [];
     /// <summary>The token of the seat per room code, to get it back after rejoining. Never stored.</summary>
@@ -362,11 +365,24 @@ public sealed partial class LanGame
         _own ??= simulation.Save();
         _joined ??= (JsonObject)shared.DeepClone();
         _left = (JsonObject)shared.DeepClone();
+        if (_broughtTo != _joined) BringWardrobe();
         simulation.Load(shared);
         foreach (var player in simulation.Players)
             player.Connected = _client!.View.TryGetPlayer(player.Id, out var seen) && seen.Connected;
         _session.StreamWorld();
         Mirror!.Apply();
+    }
+
+    // what the guest made and owns at home goes into the new seat, so the others see this person and not a stranger.
+    // The same block counts as the state at joining: coming home, only what changed during the visit is new.
+    private void BringWardrobe()
+    {
+        _broughtTo = _joined;
+        var seat = Me.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (_joined!["systems"]?["wardrobe"] is not JsonObject there || !WardrobeSystem.Untouched(there[seat])
+            || WardrobeSystem.Carry(_own!["systems"]?["wardrobe"], _offlinePlayer) is not { } own) return;
+        there[seat] = JsonNode.Parse(own);
+        Submit(new BringWardrobeCommand(Me, own));
     }
 
     // the own game as it was, plus what this player got out of the visit

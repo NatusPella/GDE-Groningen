@@ -238,9 +238,34 @@ public partial class Hud : CanvasLayer
         }
         var choices = new NewGame(_systems.Player, looks);
         var screen = new NewGameScreen(choices, _texts);
-        screen.Started += () => StartNewGame(choices);
+        screen.Started += () => ShowCreator(choices, screen);
         screen.Cancelled += () => _closeSheet?.Invoke();
         OverTitle(screen);
+    }
+
+    // over the choices of the new game, which wait underneath for "Terug"
+    private void ShowCreator(NewGame choices, Control under)
+    {
+        var screen = new Wardrobe.CreatorScreen(choices.Creator, _texts);
+        var close = _closeSheet;
+        under.Visible = false;
+        void Back()
+        {
+            _closeSheet = close;
+            screen.QueueFree();
+            under.Visible = true;
+            under.FindChildren("*", nameof(Button), true, false).OfType<Button>().FirstOrDefault(b => b.ThemeTypeVariation == "PrimaryButton")?.GrabFocus();
+        }
+        screen.Cancelled += Back;
+        screen.Done += () => StartNewGame(choices);
+        screen.Skipped += () =>
+        {
+            choices.Creator.Hero = Gde.Wardrobe.Hero.Tammo;
+            choices.Creator.Reset();
+            StartNewGame(choices);
+        };
+        _closeSheet = Back;
+        _title!.AddChild(screen);
     }
 
     private void StartNewGame(NewGame? choices)
