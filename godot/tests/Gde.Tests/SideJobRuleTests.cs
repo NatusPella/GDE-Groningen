@@ -165,6 +165,15 @@ public static class MachinistTests
     }
 
     [Test]
+    public static void WaitingAtARedSignalDoesNotAllocate()
+    {
+        var service = TrainService.Start([new("H1", 1000), new("H2", 2000)], 0, 39, 0)!;
+        service.Step(0.01, 400, 440, 0, 1);
+        Check.That(service.Ahead?.Text.Id == "sidejobs.lit.sein_op_rood_wacht_nog_0_s", "standing at the signal");
+        Check.Equal(0L, Check.Allocated(() => { for (var i = 0; i < 100; i++) service.Step(0.001, 400, 440, 0, 1); }), "bytes");
+    }
+
+    [Test]
     public static void TheDoorsOpenOnlyAtAPlatform()
     {
         var service = TrainService.Start([new("H1", 100), new("H2", 900)], 0, 39, 0, false)!;
