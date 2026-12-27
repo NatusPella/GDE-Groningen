@@ -36,7 +36,9 @@ public sealed record GameSettings
 
     public const double MinFov = 50, MaxFov = 90, DefaultFov = 64;
     public double Fov { get; init; } = DefaultFov;
-    public GraphicsLevel Graphics { get; init; } = GraphicsLevel.Hoog;
+    /// <summary>What a fresh install starts with; the game sets it from the graphics card before the settings are read.</summary>
+    public static GraphicsLevel DefaultGraphics { get; set; } = GraphicsLevel.Hoog;
+    public GraphicsLevel Graphics { get; init; } = DefaultGraphics;
     public ViewDistance ViewDistance { get; init; } = ViewDistance.Normal;
 
     public bool Subtitles { get; init; } = true;
@@ -68,7 +70,7 @@ public sealed record GameSettings
         MouseSensitivity = Clamp(MouseSensitivity, 0.25, 3, 1),
         Hud = Enum.IsDefined(Hud) ? Hud : HudMode.Slim,
         Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
-        Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsLevel.Hoog,
+        Graphics = Enum.IsDefined(Graphics) ? Graphics : DefaultGraphics,
         ViewDistance = Enum.IsDefined(ViewDistance) ? ViewDistance : ViewDistance.Normal,
         SubtitleSize = Enum.IsDefined(SubtitleSize) ? SubtitleSize : SubtitleSize.Normal,
         SubtitleBack = Enum.IsDefined(SubtitleBack) ? SubtitleBack : SubtitleBack.None,

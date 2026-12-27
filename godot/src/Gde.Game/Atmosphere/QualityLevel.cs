@@ -6,20 +6,32 @@ public enum QualityName { Laag, Middel, Hoog, Ultra }
 
 /// <summary>What a graphics level sets (after game/js/qualityladder.js). A setting of this device, never shared.</summary>
 public sealed record QualityLevel(
-    bool Shadows, float ShadowDistance, int ShadowAtlas, DirectionalLight3D.ShadowMode Splits,
-    bool Bloom, bool Clouds, bool Ssao, bool Ssr, bool Vignette,
+    bool Shadows, float ShadowDistance, int ShadowAtlas, DirectionalLight3D.ShadowMode Splits, RenderingServer.ShadowQuality ShadowFilter,
+    bool Bloom, bool Clouds, bool SurfaceDetail, bool Ssao, bool Ssil, bool Ssr, bool Vignette,
     Viewport.Msaa Msaa, Viewport.ScreenSpaceAAEnum ScreenAa, float Resolution,
     int RainDrops, int LampLights, float Puddles)
 {
     public static QualityLevel Of(QualityName name) => name switch
     {
-        QualityName.Laag => new(false, 0, 1024, DirectionalLight3D.ShadowMode.Orthogonal, false, false, false, false, false,
+        QualityName.Laag => new(false, 0, 1024, DirectionalLight3D.ShadowMode.Orthogonal, RenderingServer.ShadowQuality.Hard,
+            false, false, false, false, false, false, false,
             Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Fxaa, 0.75f, 1800, 0, 0),
-        QualityName.Middel => new(true, 140, 2048, DirectionalLight3D.ShadowMode.Parallel2Splits, true, true, false, false, true,
-            Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Fxaa, 1, 3000, 8, 0.4f),
-        QualityName.Hoog => new(true, 250, 4096, DirectionalLight3D.ShadowMode.Parallel4Splits, true, true, false, true, true,
-            Viewport.Msaa.Msaa2X, Viewport.ScreenSpaceAAEnum.Disabled, 1, 4000, 16, 0.55f),
-        _ => new(true, 400, 4096, DirectionalLight3D.ShadowMode.Parallel4Splits, true, true, true, true, true,
-            Viewport.Msaa.Msaa4X, Viewport.ScreenSpaceAAEnum.Disabled, 1, 6000, 32, 0.55f),
+        QualityName.Middel => new(true, 140, 2048, DirectionalLight3D.ShadowMode.Parallel2Splits, RenderingServer.ShadowQuality.SoftLow,
+            true, true, true, false, false, false, true,
+            Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Smaa, 1, 3000, 8, 0.4f),
+        QualityName.Hoog => new(true, 250, 8192, DirectionalLight3D.ShadowMode.Parallel4Splits, RenderingServer.ShadowQuality.SoftMedium,
+            true, true, true, true, false, true, true,
+            Viewport.Msaa.Msaa4X, Viewport.ScreenSpaceAAEnum.Smaa, 1, 4000, 16, 0.55f),
+        _ => new(true, 400, 8192, DirectionalLight3D.ShadowMode.Parallel4Splits, RenderingServer.ShadowQuality.SoftHigh,
+            true, true, true, true, true, true, true,
+            Viewport.Msaa.Msaa4X, Viewport.ScreenSpaceAAEnum.Smaa, 1, 6000, 32, 0.55f),
+    };
+
+    /// <summary>The level to start with on this machine; the choice in the settings wins.</summary>
+    public static QualityName Recommended() => RenderingServer.GetVideoAdapterType() switch
+    {
+        RenderingDevice.DeviceType.DiscreteGpu => QualityName.Hoog,
+        RenderingDevice.DeviceType.Cpu or RenderingDevice.DeviceType.VirtualGpu => QualityName.Laag,
+        _ => QualityName.Middel,
     };
 }
