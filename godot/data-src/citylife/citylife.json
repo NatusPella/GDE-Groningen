@@ -1,0 +1,1915 @@
+{
+ "villages": [
+  {
+   "name": "Haren",
+   "streek": "veenkolonien",
+   "gro": "citylife.village.haren.gro",
+   "teaser": "citylife.village.haren.teaser",
+   "special": {
+    "kind": "tennis",
+    "name": "citylife.village.haren.special.name",
+    "plain": "TC De Gladde Bal",
+    "label": "citylife.village.haren.special.label",
+    "sub": "citylife.village.haren.special.sub",
+    "speaker": "citylife.who.trainer_bouke",
+    "lines": {
+     "start": "citylife.village.haren.special.line.start",
+     "good": "citylife.village.haren.special.line.good",
+     "bad": "citylife.village.haren.special.line.bad"
+    }
+   },
+   "amenity": {
+    "kind": "cafe",
+    "name": "citylife.village.haren.amenity.name",
+    "plain": "Café De Hoarnster Hoek",
+    "label": null,
+    "sub": null,
+    "speaker": "citylife.who.kroegbaas_roelf",
+    "lines": {
+     "0": "citylife.village.haren.amenity.line.0",
+     "1": "citylife.village.haren.amenity.line.1"
+    }
+   },
+   "finds": [
+    "v-veen-1",
+    "v-veen-2",
+    "v-veen-3",
+    "g-veen"
+   ],
+   "event": {
+    "id": "rv-veendag",
+    "day": 10,
+    "agenda": false,
+    "name": "citylife.event.rv-veendag"
+   }
+  },
+  {
+   "name": "Zuidhorn",
+   "streek": "westerkwartier",
+   "gro": "citylife.village.zuidhorn.gro",
+   "teaser": "citylife.village.zuidhorn.teaser",
+   "special": {
+    "kind": "boat",
+    "name": "citylife.village.zuidhorn.special.name",
+    "plain": "Rondvaartje Starkenborgh",
+    "label": "citylife.village.zuidhorn.special.label",
+    "sub": "citylife.village.zuidhorn.special.sub",
+    "speaker": "citylife.who.schipper_lammert",
+    "lines": {
+     "0": "citylife.village.zuidhorn.special.line.0",
+     "1": "citylife.village.zuidhorn.special.line.1",
+     "2": "citylife.village.zuidhorn.special.line.2"
+    }
+   },
+   "amenity": {
+    "kind": "bikes",
+    "name": "citylife.village.zuidhorn.amenity.name",
+    "plain": "Fietsverhuur Zuudhorn",
+    "label": null,
+    "sub": null,
+    "speaker": null,
+    "lines": {}
+   },
+   "finds": [
+    "v-west-1",
+    "v-west-2",
+    "v-west-3",
+    "g-west"
+   ],
+   "event": {
+    "id": "rv-ringrijden",
+    "day": 30,
+    "agenda": false,
+    "name": "citylife.event.rv-ringrijden"
+   }
+  },
+  {
+   "name": "Sauwerd",
+   "streek": "hogeland",
+   "gro": null,
+   "teaser": "citylife.village.sauwerd.teaser",
+   "special": {
+    "kind": "quiz",
+    "name": "citylife.village.sauwerd.special.name",
+    "plain": "Dorpsquiz in Café t Wierdje",
+    "label": "citylife.village.sauwerd.special.label",
+    "sub": "citylife.village.sauwerd.special.sub",
+    "speaker": "citylife.who.kroegbaas_tjakko",
+    "lines": {
+     "start": "citylife.village.sauwerd.special.line.start",
+     "right": "citylife.village.sauwerd.special.line.right",
+     "wrong": "citylife.village.sauwerd.special.line.wrong",
+     "all": "citylife.village.sauwerd.special.line.all"
+    }
+   },
+   "amenity": {
+    "kind": "shop",
+    "name": "citylife.village.sauwerd.amenity.name",
+    "plain": "De Eerlijke Kast",
+    "label": null,
+    "sub": null,
+    "speaker": null,
+    "lines": {}
+   },
+   "finds": [
+    "v-hog-1",
+    "v-hog-2",
+    "v-hog-3",
+    "g-hog"
+   ],
+   "event": {
+    "id": "rv-dijkdag",
+    "day": 24,
+    "agenda": false,
+    "name": "citylife.event.rv-dijkdag"
+   }
+  },
+  {
+   "name": "Winsum",
+   "streek": "hunsingo",
+   "gro": null,
+   "teaser": "citylife.village.winsum.teaser",
+   "special": {
+    "kind": "mill",
+    "name": "citylife.village.winsum.special.name",
+    "plain": "Molen De Wiekslag",
+    "label": "citylife.village.winsum.special.label",
+    "sub": "citylife.village.winsum.special.sub",
+    "speaker": "citylife.who.molenaar_fenna",
+    "lines": {
+     "0": "citylife.village.winsum.special.line.0",
+     "1": "citylife.village.winsum.special.line.1"
+    }
+   },
+   "amenity": {
+    "kind": "shop",
+    "name": "citylife.village.winsum.amenity.name",
+    "plain": "Boerderijwinkel De Volle Melkbus",
+    "label": null,
+    "sub": null,
+    "speaker": null,
+    "lines": {}
+   },
+   "finds": [
+    "v-hun-1",
+    "v-hun-2",
+    "v-hun-3",
+    "g-hun"
+   ],
+   "event": {
+    "id": "ev-markt-winsum",
+    "day": 6,
+    "agenda": true,
+    "name": "citylife.event.ev-markt-winsum"
+   }
+  },
+  {
+   "name": "Bedum",
+   "streek": "hunsingo",
+   "gro": "citylife.village.bedum.gro",
+   "teaser": "citylife.village.bedum.teaser",
+   "special": {
+    "kind": "tower",
+    "name": "citylife.village.bedum.special.name",
+    "plain": "De scheve toren van Beem",
+    "label": "citylife.village.bedum.special.label",
+    "sub": "citylife.village.bedum.special.sub",
+    "speaker": "citylife.who.koster_egbert",
+    "lines": {
+     "0": "citylife.village.bedum.special.line.0",
+     "1": "citylife.village.bedum.special.line.1"
+    }
+   },
+   "amenity": {
+    "kind": "bikes",
+    "name": "citylife.village.bedum.amenity.name",
+    "plain": "Fietsverhuur Beem",
+    "label": null,
+    "sub": null,
+    "speaker": null,
+    "lines": {}
+   },
+   "finds": [
+    "v-hun-1",
+    "v-hun-2",
+    "v-hun-3",
+    "g-hun"
+   ],
+   "event": {
+    "id": "ev-markt-bedum",
+    "day": 30,
+    "agenda": true,
+    "name": "citylife.event.ev-markt-bedum"
+   }
+  },
+  {
+   "name": "Stedum",
+   "streek": "eemsdelta",
+   "gro": null,
+   "teaser": "citylife.village.stedum.teaser",
+   "special": {
+    "kind": "mound",
+    "name": "citylife.village.stedum.special.name",
+    "plain": "De wierde van Stedum",
+    "label": "citylife.village.stedum.special.label",
+    "sub": "citylife.village.stedum.special.sub",
+    "speaker": "citylife.who.rikus",
+    "lines": {
+     "0": "citylife.village.stedum.special.line.0",
+     "1": "citylife.village.stedum.special.line.1"
+    }
+   },
+   "amenity": {
+    "kind": "shop",
+    "name": "citylife.village.stedum.amenity.name",
+    "plain": "Boerderijwinkel Geesje",
+    "label": null,
+    "sub": null,
+    "speaker": "citylife.who.boerin_geesje",
+    "lines": {
+     "0": "citylife.village.stedum.amenity.line.0",
+     "1": "citylife.village.stedum.amenity.line.1"
+    }
+   },
+   "finds": [
+    "v-eems-1",
+    "v-eems-2",
+    "v-eems-3",
+    "g-eems"
+   ],
+   "event": {
+    "id": "rv-havendag",
+    "day": 9,
+    "agenda": false,
+    "name": "citylife.event.rv-havendag"
+   }
+  },
+  {
+   "name": "Loppersum",
+   "streek": "eemsdelta",
+   "gro": null,
+   "teaser": "citylife.village.loppersum.teaser",
+   "special": {
+    "kind": "bell",
+    "name": "citylife.village.loppersum.special.name",
+    "plain": "De klokkenstoel",
+    "label": "citylife.village.loppersum.special.label",
+    "sub": "citylife.village.loppersum.special.sub",
+    "speaker": "citylife.who.koster_menno",
+    "lines": {
+     "first": "citylife.village.loppersum.special.line.first",
+     "more": "citylife.village.loppersum.special.line.more"
+    }
+   },
+   "amenity": {
+    "kind": "cafe",
+    "name": "citylife.village.loppersum.amenity.name",
+    "plain": "Café t Olle Kerkpad",
+    "label": null,
+    "sub": null,
+    "speaker": "citylife.who.kroegbaas_wilma",
+    "lines": {
+     "0": "citylife.village.loppersum.amenity.line.0",
+     "1": "citylife.village.loppersum.amenity.line.1"
+    }
+   },
+   "finds": [
+    "v-eems-1",
+    "v-eems-2",
+    "v-eems-3",
+    "g-eems"
+   ],
+   "event": {
+    "id": "rv-havendag",
+    "day": 9,
+    "agenda": false,
+    "name": "citylife.event.rv-havendag"
+   }
+  },
+  {
+   "name": "Kropswolde",
+   "streek": "veenkolonien",
+   "gro": null,
+   "teaser": "citylife.village.kropswolde.teaser",
+   "special": {
+    "kind": "boat",
+    "name": "citylife.village.kropswolde.special.name",
+    "plain": "Roeibootje op het Zuidlaardermeer",
+    "label": "citylife.village.kropswolde.special.label",
+    "sub": "citylife.village.kropswolde.special.sub",
+    "speaker": "citylife.who.schipper_lammert",
+    "lines": {}
+   },
+   "amenity": {
+    "kind": "kiosk",
+    "name": "citylife.village.kropswolde.amenity.name",
+    "plain": "Strandtent De Natte Voet",
+    "label": null,
+    "sub": null,
+    "speaker": "citylife.who.strandtent_tineke",
+    "lines": {
+     "0": "citylife.village.kropswolde.amenity.line.0",
+     "1": "citylife.village.kropswolde.amenity.line.1"
+    }
+   },
+   "finds": [
+    "v-veen-1",
+    "v-veen-2",
+    "v-veen-3",
+    "g-veen"
+   ],
+   "event": {
+    "id": "rv-veendag",
+    "day": 10,
+    "agenda": false,
+    "name": "citylife.event.rv-veendag"
+   }
+  }
+ ],
+ "quiz": [
+  {
+   "question": "citylife.quiz.0.question",
+   "answers": [
+    "citylife.quiz.0.answer.0",
+    "citylife.quiz.0.answer.1",
+    "citylife.quiz.0.answer.2"
+   ]
+  },
+  {
+   "question": "citylife.quiz.1.question",
+   "answers": [
+    "citylife.quiz.1.answer.0",
+    "citylife.quiz.1.answer.1",
+    "citylife.quiz.1.answer.2"
+   ]
+  },
+  {
+   "question": "citylife.quiz.2.question",
+   "answers": [
+    "citylife.quiz.2.answer.0",
+    "citylife.quiz.2.answer.1",
+    "citylife.quiz.2.answer.2"
+   ]
+  },
+  {
+   "question": "citylife.quiz.3.question",
+   "answers": [
+    "citylife.quiz.3.answer.0",
+    "citylife.quiz.3.answer.1",
+    "citylife.quiz.3.answer.2"
+   ]
+  },
+  {
+   "question": "citylife.quiz.4.question",
+   "answers": [
+    "citylife.quiz.4.answer.0",
+    "citylife.quiz.4.answer.1",
+    "citylife.quiz.4.answer.2"
+   ]
+  },
+  {
+   "question": "citylife.quiz.5.question",
+   "answers": [
+    "citylife.quiz.5.answer.0",
+    "citylife.quiz.5.answer.1",
+    "citylife.quiz.5.answer.2"
+   ]
+  },
+  {
+   "question": "citylife.quiz.6.question",
+   "answers": [
+    "citylife.quiz.6.answer.0",
+    "citylife.quiz.6.answer.1",
+    "citylife.quiz.6.answer.2"
+   ]
+  },
+  {
+   "question": "citylife.quiz.7.question",
+   "answers": [
+    "citylife.quiz.7.answer.0",
+    "citylife.quiz.7.answer.1",
+    "citylife.quiz.7.answer.2"
+   ]
+  }
+ ],
+ "stock": {
+  "shop": [
+   {
+    "id": "karnemelk",
+    "price": 3,
+    "health": 20,
+    "armor": 0
+   },
+   {
+    "id": "kaas",
+    "price": 6,
+    "health": 45,
+    "armor": 0
+   },
+   {
+    "id": "krentenwegge",
+    "price": 9,
+    "health": 100,
+    "armor": 0
+   },
+   {
+    "id": "metworst",
+    "price": 7,
+    "health": 0,
+    "armor": 15
+   }
+  ],
+  "kiosk": [
+   {
+    "id": "ijsje",
+    "price": 3,
+    "health": 15,
+    "armor": 0
+   },
+   {
+    "id": "patat",
+    "price": 4,
+    "health": 30,
+    "armor": 0
+   },
+   {
+    "id": "kibbeling",
+    "price": 7,
+    "health": 50,
+    "armor": 0
+   }
+  ],
+  "cafe": [
+   {
+    "id": "kovvie",
+    "price": 6,
+    "health": 30,
+    "armor": 0
+   },
+   {
+    "id": "bier",
+    "price": 4,
+    "health": 15,
+    "armor": 0
+   }
+  ],
+  "bikes": [
+   {
+    "id": "huurfiets",
+    "price": 5,
+    "health": 0,
+    "armor": 0
+   }
+  ]
+ },
+ "regio": [
+  {
+   "id": "rv-havendag",
+   "streek": "eemsdelta",
+   "day": 9
+  },
+  {
+   "id": "rv-brugdag",
+   "streek": "eemsdelta",
+   "day": 3
+  },
+  {
+   "id": "rv-veendag",
+   "streek": "veenkolonien",
+   "day": 10
+  },
+  {
+   "id": "rv-aardappelmarkt",
+   "streek": "veenkolonien",
+   "day": 23
+  },
+  {
+   "id": "rv-molendag",
+   "streek": "oldambt",
+   "day": 17
+  },
+  {
+   "id": "rv-ringrijden",
+   "streek": "westerkwartier",
+   "day": 30
+  },
+  {
+   "id": "rv-dijkdag",
+   "streek": "hogeland",
+   "day": 24
+  },
+  {
+   "id": "rv-kanaaldag",
+   "streek": "westerwolde",
+   "day": 22
+  },
+  {
+   "id": "rv-garnalendag",
+   "streek": "lauwerskust",
+   "day": 20
+  },
+  {
+   "id": "rv-wierdedag",
+   "streek": "hunsingo",
+   "day": 27
+  }
+ ],
+ "churches": [
+  [
+   -11588,
+   -8973.2
+  ],
+  [
+   -11578.9,
+   -9233.6
+  ],
+  [
+   -11481.8,
+   6426
+  ],
+  [
+   -11480.1,
+   6592
+  ],
+  [
+   -11473.8,
+   -4565.9
+  ],
+  [
+   -11462.1,
+   4536.1
+  ],
+  [
+   -11446.2,
+   -9161.4
+  ],
+  [
+   -11368.4,
+   -4449.3
+  ],
+  [
+   -11229.5,
+   -3588.2
+  ],
+  [
+   -11061.4,
+   -3494.7
+  ],
+  [
+   -10910.1,
+   -3241.3
+  ],
+  [
+   -10579.4,
+   -2373.9
+  ],
+  [
+   -10536.9,
+   548.8
+  ],
+  [
+   -9970.6,
+   9173.5
+  ],
+  [
+   -9952.5,
+   9324.7
+  ],
+  [
+   -9287.6,
+   -5499.8
+  ],
+  [
+   -8979,
+   9181.8
+  ],
+  [
+   -8972.9,
+   9354.9
+  ],
+  [
+   -8598.5,
+   9462.8
+  ],
+  [
+   -8533.2,
+   -10083.8
+  ],
+  [
+   -7778.1,
+   -867
+  ],
+  [
+   -7754,
+   -5548.3
+  ],
+  [
+   -7119.1,
+   -4088.7
+  ],
+  [
+   -7065.4,
+   -4004.9
+  ],
+  [
+   -7047.8,
+   -4012.2
+  ],
+  [
+   -7030,
+   -4208.8
+  ],
+  [
+   -6802.9,
+   -9575.9
+  ],
+  [
+   -6167.3,
+   5803.7
+  ],
+  [
+   -5104.2,
+   -9407.9
+  ],
+  [
+   -4997.9,
+   -1076.5
+  ],
+  [
+   -4590,
+   -6702.9
+  ],
+  [
+   -4503.8,
+   495.6
+  ],
+  [
+   -4501.2,
+   8143.4
+  ],
+  [
+   -4265.1,
+   412.2
+  ],
+  [
+   -4084.3,
+   526.2
+  ],
+  [
+   -3625,
+   -12635.5
+  ],
+  [
+   -3513.2,
+   -12286.9
+  ],
+  [
+   -3426.7,
+   -12624.1
+  ],
+  [
+   -3381.2,
+   -12109.3
+  ],
+  [
+   -3373.2,
+   -12299.3
+  ],
+  [
+   -2501.1,
+   -8909.5
+  ],
+  [
+   -2323,
+   -8306.3
+  ],
+  [
+   -2252.1,
+   -1288.2
+  ],
+  [
+   -2175.2,
+   -8311.5
+  ],
+  [
+   -2150.8,
+   -6091.4
+  ],
+  [
+   -1388.5,
+   579
+  ],
+  [
+   -1297.2,
+   562.7
+  ],
+  [
+   -1287.8,
+   -1357.2
+  ],
+  [
+   -934.9,
+   1247.2
+  ],
+  [
+   -686.2,
+   433.7
+  ],
+  [
+   -651.6,
+   725
+  ],
+  [
+   -638.2,
+   -1569.3
+  ],
+  [
+   -636.6,
+   2804
+  ],
+  [
+   -568.4,
+   2399
+  ],
+  [
+   -468.4,
+   1493.7
+  ],
+  [
+   -467.8,
+   -913.1
+  ],
+  [
+   -427.5,
+   -1124.8
+  ],
+  [
+   -415.2,
+   -1116.8
+  ],
+  [
+   -388.4,
+   2696.1
+  ],
+  [
+   -357.5,
+   1713.4
+  ],
+  [
+   -265.6,
+   1526.1
+  ],
+  [
+   -230.1,
+   -413.7
+  ],
+  [
+   -209.5,
+   626
+  ],
+  [
+   -205.5,
+   2413.8
+  ],
+  [
+   -173.8,
+   339.5
+  ],
+  [
+   -126,
+   -907.8
+  ],
+  [
+   -116.7,
+   614.8
+  ],
+  [
+   -80.8,
+   -938.1
+  ],
+  [
+   -44.7,
+   -43.1
+  ],
+  [
+   -15,
+   1561.2
+  ],
+  [
+   22.7,
+   2291.7
+  ],
+  [
+   33.6,
+   405.1
+  ],
+  [
+   40.8,
+   523.5
+  ],
+  [
+   69.3,
+   -729.6
+  ],
+  [
+   76.7,
+   9624.5
+  ],
+  [
+   135.5,
+   420.7
+  ],
+  [
+   155.3,
+   -240.3
+  ],
+  [
+   182.2,
+   652.3
+  ],
+  [
+   227.7,
+   2500
+  ],
+  [
+   267.2,
+   -7.6
+  ],
+  [
+   313.2,
+   -376.1
+  ],
+  [
+   384.4,
+   2997.3
+  ],
+  [
+   392.7,
+   -1353.9
+  ],
+  [
+   425.5,
+   214.5
+  ],
+  [
+   443.4,
+   -961.8
+  ],
+  [
+   476.6,
+   -788.9
+  ],
+  [
+   522.4,
+   503.2
+  ],
+  [
+   725.7,
+   2422.4
+  ],
+  [
+   749.4,
+   2122.2
+  ],
+  [
+   804.1,
+   -1029.1
+  ],
+  [
+   1254.2,
+   2255.9
+  ],
+  [
+   1441.6,
+   -5841.7
+  ],
+  [
+   1448.2,
+   -12926.3
+  ],
+  [
+   1491.4,
+   -12715.2
+  ],
+  [
+   1614.7,
+   -417.7
+  ],
+  [
+   1669.2,
+   -4557.3
+  ],
+  [
+   1684.9,
+   -4834.2
+  ],
+  [
+   1788.4,
+   -4676.4
+  ],
+  [
+   1881.2,
+   -9158.2
+  ],
+  [
+   1997.6,
+   -3243.3
+  ],
+  [
+   2048.7,
+   -9517.6
+  ],
+  [
+   2407.3,
+   -9173.1
+  ],
+  [
+   2421.6,
+   -9091.4
+  ],
+  [
+   2502.3,
+   -9187.8
+  ],
+  [
+   2769.5,
+   5172
+  ],
+  [
+   2827.8,
+   5717.5
+  ],
+  [
+   2910.4,
+   5089.5
+  ],
+  [
+   2916.7,
+   -874.2
+  ],
+  [
+   3087.2,
+   5158.8
+  ],
+  [
+   3469,
+   5299.9
+  ],
+  [
+   3482.6,
+   5030.9
+  ],
+  [
+   3745,
+   -2030.4
+  ],
+  [
+   3836.5,
+   4863.9
+  ],
+  [
+   4145.6,
+   -2822.5
+  ],
+  [
+   4417.4,
+   8576.6
+  ],
+  [
+   5181.1,
+   7073.7
+  ],
+  [
+   5459.7,
+   -3283
+  ],
+  [
+   5541.7,
+   1090.2
+  ],
+  [
+   5575.6,
+   -5484.4
+  ],
+  [
+   5704.4,
+   -5447.4
+  ],
+  [
+   5832,
+   -5635.7
+  ],
+  [
+   8252.1,
+   -6085
+  ],
+  [
+   8354.7,
+   -6455.8
+  ],
+  [
+   8395.1,
+   -11586
+  ],
+  [
+   8444.6,
+   -6562.2
+  ],
+  [
+   8604.6,
+   577.1
+  ],
+  [
+   8658.2,
+   583
+  ],
+  [
+   9152.5,
+   388
+  ],
+  [
+   9460.7,
+   -9307.6
+  ],
+  [
+   10686.1,
+   -8774.1
+  ],
+  [
+   10735.8,
+   -8994.8
+  ],
+  [
+   10778,
+   7696.7
+  ],
+  [
+   10950.7,
+   -5894.9
+  ],
+  [
+   11505.4,
+   -12971.9
+  ],
+  [
+   11810.4,
+   -12763.9
+  ],
+  [
+   11938.2,
+   6593.4
+  ],
+  [
+   11990.7,
+   -12735
+  ],
+  [
+   12161.8,
+   -12664.7
+  ],
+  [
+   12164.7,
+   6810.5
+  ],
+  [
+   12265.7,
+   4074.6
+  ],
+  [
+   12400.2,
+   7320.3
+  ],
+  [
+   12487.8,
+   7425
+  ],
+  [
+   12653.4,
+   6665.4
+  ],
+  [
+   -22958.4,
+   5225.7
+  ],
+  [
+   -22917.9,
+   5389.8
+  ],
+  [
+   -21554.7,
+   4526.3
+  ],
+  [
+   -21199.2,
+   -4877
+  ],
+  [
+   -21079.6,
+   -4890.9
+  ],
+  [
+   -20748.4,
+   8554.5
+  ],
+  [
+   -20617.9,
+   12119.2
+  ],
+  [
+   -20608.7,
+   -1451.2
+  ],
+  [
+   -20505.9,
+   5816.5
+  ],
+  [
+   -20386.1,
+   -1514.5
+  ],
+  [
+   -20244.9,
+   11531.8
+  ],
+  [
+   -20029.2,
+   8533
+  ],
+  [
+   -20010.4,
+   8407.7
+  ],
+  [
+   -19782.8,
+   1658.3
+  ],
+  [
+   -19110.2,
+   1353.5
+  ],
+  [
+   -19087.1,
+   1191.8
+  ],
+  [
+   -18972,
+   8116.7
+  ],
+  [
+   -17769.2,
+   -12972.8
+  ],
+  [
+   -17600.4,
+   -12917
+  ],
+  [
+   -17431.2,
+   -4670.5
+  ],
+  [
+   -17171.5,
+   -4633.1
+  ],
+  [
+   -17111.7,
+   157.4
+  ],
+  [
+   -17084,
+   -4382.1
+  ],
+  [
+   -16991.7,
+   -4707.4
+  ],
+  [
+   -15816.6,
+   -15255.1
+  ],
+  [
+   -15718.6,
+   6557.9
+  ],
+  [
+   -15707.2,
+   3880.4
+  ],
+  [
+   -15596.9,
+   -15376.7
+  ],
+  [
+   -15450.9,
+   -15277.3
+  ],
+  [
+   -15103.8,
+   -5060.4
+  ],
+  [
+   -14901.6,
+   96
+  ],
+  [
+   -14392.4,
+   11588.5
+  ],
+  [
+   -14245.7,
+   10570.4
+  ],
+  [
+   -13985.2,
+   -18534.1
+  ],
+  [
+   -13522.9,
+   5450.5
+  ],
+  [
+   -13028.6,
+   -18416.3
+  ],
+  [
+   -12952.8,
+   -15393.4
+  ],
+  [
+   -12697.1,
+   -12964.4
+  ],
+  [
+   -12693.3,
+   5995
+  ],
+  [
+   -12636.5,
+   -15533.4
+  ],
+  [
+   -12567.8,
+   -15553.7
+  ],
+  [
+   -12037.1,
+   6369.6
+  ],
+  [
+   -11696.3,
+   -18454
+  ],
+  [
+   -10254.4,
+   -15577
+  ],
+  [
+   -10202.4,
+   -15366.1
+  ],
+  [
+   -9559.3,
+   -13576.8
+  ],
+  [
+   -9426.1,
+   -15278.1
+  ],
+  [
+   -7906.3,
+   -19937.6
+  ],
+  [
+   -7224.7,
+   -16064.7
+  ],
+  [
+   -6869,
+   -14496.3
+  ],
+  [
+   -5632.5,
+   -17955.1
+  ],
+  [
+   -3942.9,
+   -18385
+  ],
+  [
+   -3766.7,
+   -15982.3
+  ],
+  [
+   -3687.9,
+   -15890.9
+  ],
+  [
+   -3544.9,
+   -15935.7
+  ],
+  [
+   -2288.8,
+   -15221.1
+  ],
+  [
+   -2164.4,
+   -18431.9
+  ],
+  [
+   -582.1,
+   -19200.3
+  ],
+  [
+   1980.2,
+   -15798.4
+  ],
+  [
+   2769.7,
+   -20431.3
+  ],
+  [
+   3429.8,
+   -18297.8
+  ],
+  [
+   4138.8,
+   -16282.4
+  ],
+  [
+   4300.8,
+   -16334.6
+  ],
+  [
+   4389.3,
+   -16399.3
+  ],
+  [
+   4686.5,
+   -13809.5
+  ],
+  [
+   4843.7,
+   -14362.8
+  ],
+  [
+   5011.2,
+   -14314.3
+  ],
+  [
+   5873.5,
+   -20481.7
+  ],
+  [
+   6448.4,
+   -21081.1
+  ],
+  [
+   6659.8,
+   -21188.8
+  ],
+  [
+   6822.4,
+   -21091.2
+  ],
+  [
+   6885.8,
+   -21029.7
+  ],
+  [
+   6964.9,
+   -14114
+  ],
+  [
+   7002.2,
+   -20981.4
+  ],
+  [
+   7116.6,
+   10824.3
+  ],
+  [
+   7455.9,
+   -18848
+  ],
+  [
+   9297.4,
+   -21176.2
+  ],
+  [
+   9458.4,
+   -14192.2
+  ],
+  [
+   9528.1,
+   -19506
+  ],
+  [
+   9529.7,
+   -13978.6
+  ],
+  [
+   10147.4,
+   -22012.9
+  ],
+  [
+   10368.8,
+   -21799.9
+  ],
+  [
+   12564.1,
+   -14320.4
+  ],
+  [
+   12913.9,
+   6025.9
+  ],
+  [
+   13174,
+   -22511.1
+  ],
+  [
+   13624.2,
+   -16555.6
+  ],
+  [
+   13647.1,
+   -22262.1
+  ],
+  [
+   13745.2,
+   5898.8
+  ],
+  [
+   14137.5,
+   2985.7
+  ],
+  [
+   14144.7,
+   5805.1
+  ],
+  [
+   14340.6,
+   5865.5
+  ],
+  [
+   14593.9,
+   5820.5
+  ],
+  [
+   14625.4,
+   -7216.1
+  ],
+  [
+   14682.3,
+   5954.4
+  ],
+  [
+   14858.6,
+   -22025.8
+  ],
+  [
+   15324.9,
+   5737.3
+  ],
+  [
+   15607,
+   976.2
+  ],
+  [
+   16110.6,
+   -655.3
+  ],
+  [
+   16328.4,
+   -17324.8
+  ],
+  [
+   17484.4,
+   -17883.7
+  ],
+  [
+   17731.8,
+   -11866.6
+  ],
+  [
+   17772.9,
+   -19200.8
+  ],
+  [
+   17785.2,
+   -19342.8
+  ],
+  [
+   18216.7,
+   -2404.6
+  ],
+  [
+   18617.7,
+   -15419.3
+  ],
+  [
+   19201.7,
+   -11799.4
+  ],
+  [
+   19316.8,
+   -18340
+  ],
+  [
+   19328.2,
+   -11524.5
+  ],
+  [
+   19391.6,
+   -11731.7
+  ],
+  [
+   19486.3,
+   -11689.7
+  ],
+  [
+   19567.4,
+   -18331.2
+  ],
+  [
+   19669.2,
+   -11110
+  ],
+  [
+   19957.6,
+   5873.1
+  ],
+  [
+   19988.2,
+   -11078.7
+  ],
+  [
+   20018.7,
+   15645.1
+  ],
+  [
+   20074.6,
+   15436.8
+  ],
+  [
+   20074.9,
+   -11994.9
+  ],
+  [
+   20102.6,
+   -15744.7
+  ],
+  [
+   20215.2,
+   13285.2
+  ],
+  [
+   20389.3,
+   -10816.2
+  ],
+  [
+   20425.6,
+   -13749
+  ],
+  [
+   20648.8,
+   13942.1
+  ],
+  [
+   20902,
+   13128.5
+  ],
+  [
+   20916,
+   11717
+  ],
+  [
+   20985.1,
+   12318.7
+  ],
+  [
+   21223.7,
+   -12285.2
+  ],
+  [
+   21794.5,
+   -14005.8
+  ],
+  [
+   22331.5,
+   -12606.3
+  ],
+  [
+   22368.2,
+   -13459
+  ],
+  [
+   22384.1,
+   -13537.2
+  ],
+  [
+   22550.2,
+   -13199.4
+  ],
+  [
+   22566.9,
+   -14103.9
+  ],
+  [
+   23194.6,
+   13694.1
+  ],
+  [
+   23560.3,
+   -13013.3
+  ],
+  [
+   23582.5,
+   -12613
+  ],
+  [
+   23664.4,
+   -12925
+  ],
+  [
+   24346.5,
+   -11319.8
+  ],
+  [
+   24416.2,
+   -4521.8
+  ],
+  [
+   24522.1,
+   23324.6
+  ],
+  [
+   24712.6,
+   8441.3
+  ],
+  [
+   25099.1,
+   23944.5
+  ],
+  [
+   25237.3,
+   564.3
+  ],
+  [
+   25810,
+   16788.5
+  ],
+  [
+   25953.7,
+   24802
+  ],
+  [
+   26512.9,
+   -10470.1
+  ],
+  [
+   26960.4,
+   25675
+  ],
+  [
+   27017.1,
+   4463.8
+  ],
+  [
+   27199.2,
+   24289.3
+  ],
+  [
+   27256.2,
+   4120.6
+  ],
+  [
+   27262.8,
+   15101.2
+  ],
+  [
+   27609.5,
+   5305.4
+  ],
+  [
+   27822.5,
+   14444.5
+  ],
+  [
+   28016.9,
+   8077.4
+  ],
+  [
+   28045.5,
+   14135
+  ],
+  [
+   28893.8,
+   13147.1
+  ],
+  [
+   29040,
+   12815.4
+  ],
+  [
+   29552.4,
+   12734.2
+  ],
+  [
+   29676.6,
+   30183.4
+  ],
+  [
+   29721.4,
+   -9403.3
+  ],
+  [
+   29795.6,
+   2235.9
+  ],
+  [
+   29833.8,
+   18349.5
+  ],
+  [
+   29978.3,
+   6561.7
+  ],
+  [
+   30045.6,
+   2078.8
+  ],
+  [
+   30086.6,
+   12447.4
+  ],
+  [
+   30180.6,
+   2058.2
+  ],
+  [
+   30198.4,
+   26053.6
+  ],
+  [
+   30265.1,
+   30971.3
+  ],
+  [
+   30328.3,
+   30673.6
+  ],
+  [
+   30542.8,
+   31334.8
+  ],
+  [
+   30715.1,
+   -6646.1
+  ],
+  [
+   31110,
+   8072.9
+  ],
+  [
+   31146.6,
+   7149.9
+  ],
+  [
+   31451.5,
+   7640.6
+  ],
+  [
+   31510.7,
+   7696.6
+  ],
+  [
+   31541.5,
+   32900.9
+  ],
+  [
+   31607.4,
+   8072.4
+  ],
+  [
+   31610.1,
+   7867
+  ],
+  [
+   31614.6,
+   7620.8
+  ],
+  [
+   31663.4,
+   7946.8
+  ],
+  [
+   31703.5,
+   8143.7
+  ],
+  [
+   31872.9,
+   1131.6
+  ],
+  [
+   31907.1,
+   7945.6
+  ],
+  [
+   31914.4,
+   7762.7
+  ],
+  [
+   31955,
+   -9375.8
+  ],
+  [
+   32106.7,
+   1057.7
+  ],
+  [
+   32260.2,
+   28744.3
+  ],
+  [
+   32267.6,
+   20076.8
+  ],
+  [
+   32300.4,
+   28566.1
+  ],
+  [
+   32473.3,
+   28744.4
+  ],
+  [
+   32508.8,
+   20386.9
+  ],
+  [
+   33611.4,
+   37391.2
+  ],
+  [
+   33663.2,
+   37764
+  ],
+  [
+   33865.9,
+   28676.2
+  ],
+  [
+   35130.3,
+   11380.3
+  ],
+  [
+   35629.1,
+   4234.3
+  ],
+  [
+   36699.2,
+   37417.5
+  ],
+  [
+   36764.3,
+   20483
+  ],
+  [
+   36918.8,
+   16157.3
+  ],
+  [
+   37512.9,
+   15112.3
+  ],
+  [
+   38524.6,
+   20983.7
+  ],
+  [
+   38635.3,
+   8279.6
+  ],
+  [
+   39613.4,
+   29532
+  ],
+  [
+   39712,
+   29714.6
+  ],
+  [
+   39940.5,
+   2587.8
+  ],
+  [
+   40449.8,
+   10221.1
+  ],
+  [
+   42416.8,
+   22773.3
+  ]
+ ]
+}

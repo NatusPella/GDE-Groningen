@@ -64,11 +64,12 @@ public sealed partial class InteriorSystem : ISystem
 
     /// <summary>A door a player can walk through: a business, a home that stands open, an own home or a broken lock.</summary>
     public bool DoorOpen(PlayerId player, InteriorPlan plan) =>
-        !plan.IsHome || _surroundings.Owns(player, plan.Building) || _planner.HomeStandsOpen(plan.Seed) || (_homes.TryGetValue(plan.Building, out var h) && h.Open);
+        !plan.IsHome ? InsideOf(player) == plan.Building || !_surroundings.Closed(player, plan)
+            : _surroundings.Owns(player, plan.Building) || _planner.HomeStandsOpen(plan.Seed) || (_homes.TryGetValue(plan.Building, out var h) && h.Open);
 
     public bool BrokenOpen(long building) => _homes.TryGetValue(building, out var h) && h.Open;
 
-    public bool CanBurgle(PlayerId player, InteriorPlan plan) => !DoorOpen(player, plan);
+    public bool CanBurgle(PlayerId player, InteriorPlan plan) => plan.IsHome && !DoorOpen(player, plan);
 
     public bool TryGetResident(long building, out Resident resident, out WorldPos position)
     {
@@ -173,7 +174,7 @@ public sealed partial class InteriorSystem : ISystem
     /// <summary>The plan of a locked home the player stands at the door of, or null.</summary>
     private InteriorPlan? LockedDoor(Player player, long building, double reach)
     {
-        if (_surroundings.Plan(building) is not { } plan || DoorOpen(player.Id, plan)) return null;
+        if (_surroundings.Plan(building) is not { IsHome: true } plan || DoorOpen(player.Id, plan)) return null;
         return VisitorOf(player).Inside == 0 && player.Position.DistanceTo(plan.Door) <= reach ? plan : null;
     }
 

@@ -78,6 +78,7 @@ public partial class Main
     // places that stand still: minigames, viewpoints, stops, cameras, things for sale
     private void SpotPins(List<MapPin> pins)
     {
+        _cityLife?.Pins(pins);
         _spots ??= ActivitySpots.All(_session.Activities.Data);
         foreach (var spot in _spots) pins.Add(new MapPin("padel", spot.X, spot.Y, T($"activities.{spot.Definition.Id}.title")));
         if (_session.Activities.Data.Collections.TryGetValue("uitkijkpunten", out var viewpoints))

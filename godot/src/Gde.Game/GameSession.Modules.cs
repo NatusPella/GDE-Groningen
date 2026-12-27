@@ -168,6 +168,7 @@ public sealed partial class GameSession
         AddProfile();
         AddOwnedVehicles();
         AddPoliceHooks();
+        AddCityLife(dataDirectory);
         Simulation.Add(new Glue(this));
 
         Imported.Takeover = TakeOver;
