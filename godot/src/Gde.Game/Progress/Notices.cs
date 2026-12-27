@@ -1,3 +1,4 @@
+using Gde.Activities;
 using Gde.Business;
 using Gde.Core;
 using Gde.Economy;
@@ -10,7 +11,7 @@ namespace Gde.Game.Progress;
 /// The short messages of achievements, businesses and wardrobe for one player, fed with Simulation.LastEvents after
 /// every step. Engine free; NoticeView draws it.
 /// </summary>
-public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts)
+public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts, Func<string, string?>? areaTitle = null, Func<TextKey>? companion = null)
 {
     public const int Visible = 4;
     public const double Seconds = 5;
@@ -44,6 +45,9 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             AchievementUnlocked e when e.Player == Me && catalog.Find(e.Id) is { } a => F("progressui.unlocked", T(new TextKey("progress.toast.one")), T(a.Title)),
             MilestoneReached e when e.Player == Me => T(new TextKey(e.Full ? "progress.milestone.full" : "progress.milestone.half"))
                 .Replace("{category}", T(new TextKey("progress.category." + e.Category))),
+            AreaCompleted e when e.Player == Me && areaTitle?.Invoke(e.Area) is { } area => F("progressui.areas.done", area, e.Reward),
+            ItemDiscovered { Set: "herkenningspunten" } e when e.Player == Me => F("progressui.album.seen", T(new TextKey($"activities.item.{e.Set}.{e.Item}"))),
+            GestureMade e when e.Player == Me && companion is not null => F(e.Kiss ? "progressui.kiss" : "progressui.highfive", T(companion())),
             ReputationChanged { NewTier: true } e when e.Player == Me => F("progressui.reputation", T(e.Tier)),
             BusinessNotice e when e.Player == Me => T(e.Text),
             DailyTakings e when e.Player == Me => F("progressui.takings", e.Report.Net),

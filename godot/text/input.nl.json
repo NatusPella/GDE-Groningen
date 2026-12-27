@@ -179,5 +179,6 @@
   "input.action.craft_left": "Draaien links",
   "input.action.craft_right": "Draaien rechts",
   "input.context.craft": "Boot en vliegtuig",
-  "input.open": "Toetsen en knoppen aanpassen"
+  "input.open": "Toetsen en knoppen aanpassen",
+  "input.action.foot_kiss": "Kusje of high five"
 }
