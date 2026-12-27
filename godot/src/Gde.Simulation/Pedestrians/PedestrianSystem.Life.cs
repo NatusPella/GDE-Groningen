@@ -5,6 +5,9 @@ namespace Gde.Pedestrians;
 /// <summary>A player greeted a resident; Days is how many earlier days they met.</summary>
 public sealed record ResidentMet(PlayerId Player, int Resident, int Days) : IEvent;
 
+/// <summary>Somebody at a daily event said something; the audio may play the recording of that event.</summary>
+public sealed record DayEventSpoke(string Event, WorldPos Where, TextKey Line) : IEvent;
+
 public sealed partial class PedestrianSystem
 {
     private LifeContent? _life;

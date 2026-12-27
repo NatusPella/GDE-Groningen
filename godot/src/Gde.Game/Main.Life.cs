@@ -15,7 +15,7 @@ public partial class Main
                 _hud?.SayText($"{T(met.Who)}: {T(met.Line)}{gift}");
                 break;
             case RegionFound found when found.Player == Me:
-                _hud?.SayText($"{T(found.Secret ? "life.find.secret" : "life.find.done")}: {T(found.Name)}. {T(found.Text)}");
+                _hud?.SayText($"{T(found.Secret ? "living.find.secret" : "living.find.done")}: {T(found.Name)}. {T(found.Text)}");
                 break;
         }
     }

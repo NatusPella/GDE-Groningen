@@ -79,9 +79,12 @@ public sealed partial class PedestrianSystem
                 if (context.Random.Below(++count) == 0) pick = i;
             }
             if (pick < 0) continue;
-            var lines = _life!.Events[DayEvents.All[_vignette[pick] - Vignettes.Spots.Length].Id];
+            var what = DayEvents.All[_vignette[pick] - Vignettes.Spots.Length].Id;
+            var lines = _life!.Events[what];
             var n = context.Random.Below(lines.Lines.Length + lines.Extra.Length);
-            Say(pick, n < lines.Lines.Length ? lines.Lines[n] : lines.Extra[n - lines.Lines.Length], context, BubbleSeconds);
+            var line = n < lines.Lines.Length ? lines.Lines[n] : lines.Extra[n - lines.Lines.Length];
+            Say(pick, line, context, BubbleSeconds);
+            context.Publish(new DayEventSpoke(what, new WorldPos(_x[pick], _y[pick]), line));
         }
     }
 

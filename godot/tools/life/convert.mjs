@@ -1,7 +1,7 @@
 // Exports the living world of the JavaScript game: overheard talk, the fixed residents, the daily events, the
 // chance encounters and finds per region, and the lines of the people behind a counter and in a crowd.
 //   node godot/tools/life/convert.mjs
-// Writes godot/data-src/life/{gebabbel,residents,events,region}.json and godot/text/life.nl.json.
+// Writes godot/data-src/life/{gebabbel,residents,events,region}.json and godot/text/living.nl.json.
 // The lines of the file banks (barks, banter, village and world end talk) come from tools/story/talk.mjs.
 import fs from 'node:fs';
 import assert from 'node:assert';
@@ -41,7 +41,7 @@ const talk = gebabbel.GEBABBEL.map((g) => {
     lines: g.lines.map(([who, line], i) => {
       const name = adult(SPEAKERS[who] ?? who);
       if (!speakers.includes(name)) speakers.push(name);
-      return { who: Math.min(1, speakers.indexOf(name)), text: key(`life.talk.${g.id}.${i}`, adult(line)) };
+      return { who: Math.min(1, speakers.indexOf(name)), text: key(`living.talk.${g.id}.${i}`, adult(line)) };
     }),
   };
 });
@@ -59,41 +59,41 @@ const archetypes = Object.entries(residents.ARCHETYPES).map(([id, a]) => ({
 }));
 const people = roster.map((r) => {
   assert(FIRST.includes(r.name));
-  return { id: r.id, archetype: r.arche, text: key(`life.resident.${r.id}`, residents.residentGreeting(r, null)) };
+  return { id: r.id, archetype: r.arche, text: key(`living.resident.${r.id}`, residents.residentGreeting(r, null)) };
 });
-const known = key('life.known.familiar', 'Moi! Jij weer.');
-const goodFriends = keys('life.known.friend', ['Daar ben je weer!', 'Moi! Lang niet gezien?', 'Alles goed met je?']);
+const known = key('living.known.familiar', 'Moi! Jij weer.');
+const goodFriends = keys('living.known.friend', ['Daar ben je weer!', 'Moi! Lang niet gezien?', 'Alles goed met je?']);
 const clerk = {
-  regular: keys('life.clerk.regular', bekenden.VAST_LINES), friend: keys('life.clerk.friend', bekenden.GOED_LINES),
-  wanted: keys('life.clerk.wanted', bekenden.WANTED_LINES), shady: keys('life.clerk.shady', bekenden.SHADY_LINES),
+  regular: keys('living.clerk.regular', bekenden.VAST_LINES), friend: keys('living.clerk.friend', bekenden.GOED_LINES),
+  wanted: keys('living.clerk.wanted', bekenden.WANTED_LINES), shady: keys('living.clerk.shady', bekenden.SHADY_LINES),
 };
 
 // ---- the daily events with people; the animals have no figures here yet
 const events = Object.entries(life.LIFE_LINES).map(([id, t]) => ({
-  id, lines: keys(`life.event.${id}`, t.mensen),
-  extra: keys(`life.event.${id}.role`, Object.values(t.rol).flat()),
+  id, lines: keys(`living.event.${id}`, t.mensen),
+  extra: keys(`living.event.${id}.role`, Object.values(t.rol).flat()),
 }));
 const places = Object.fromEntries(Object.entries(lifePlaces).map(([id, p]) => [id, [p.x, p.y]]));
 
 // ---- per region: chance encounters and things to find
 const at = ([lat, lon]) => wgsToWorld(lat, lon).map((v) => +v.toFixed(1));
-const streken = region.STREKEN.map((s) => ({ id: s.id, name: key(`life.region.${s.id}`, s.name) }));
+const streken = region.STREKEN.map((s) => ({ id: s.id, name: key(`living.region.${s.id}`, s.name) }));
 const encounters = region.ENCOUNTERS.map((e) => ({
   id: e.id, region: e.streek, from: e.hours[0], to: e.hours[1], weight: e.weight, reward: e.reward,
-  who: key(`life.meet.${e.id}.who`, e.who), lines: e.lines.map((l, i) => key(`life.meet.${e.id}.${i}`, adult(l))),
+  who: key(`living.meet.${e.id}.who`, e.who), lines: e.lines.map((l, i) => key(`living.meet.${e.id}.${i}`, adult(l))),
 }));
 const finds = region.FINDS.map((f) => {
   const [x, y] = at(f.at);
-  return { id: f.id, region: f.streek, secret: f.kind === 'geheim', x, y, r: f.r, name: key(`life.find.${f.id}.name`, f.name), text: key(`life.find.${f.id}.text`, adult(f.text)) };
+  return { id: f.id, region: f.streek, secret: f.kind === 'geheim', x, y, r: f.r, name: key(`living.find.${f.id}.name`, f.name), text: key(`living.find.${f.id}.text`, adult(f.text)) };
 });
 
 // nothing about a minor slips through
 for (const [id, value] of Object.entries(text)) assert(!/\b(kind|kinderen|meisje|jongetje|schoolkind)\b/i.test(value), `${id}: ${value}`);
 
-key('life.region.onderweg', 'Onderweg');
-key('life.reason.gift', 'Cadeautje');
-key('life.find.done', 'Gevonden');
-key('life.find.secret', 'Geheim gevonden');
+key('living.region.onderweg', 'Onderweg');
+key('living.reason.gift', 'Cadeautje');
+key('living.find.done', 'Gevonden');
+key('living.find.secret', 'Geheim gevonden');
 const write = (path, data) => {
   fs.mkdirSync(new URL('godot/' + path.slice(0, path.lastIndexOf('/') + 1), root), { recursive: true });
   fs.writeFileSync(new URL('godot/' + path, root), JSON.stringify(data, null, 1) + '\n');
@@ -102,6 +102,6 @@ write('data-src/life/gebabbel.json', { format: 1, talk });
 write('data-src/life/residents.json', { format: 1, archetypes, people, known, goodFriends, clerk });
 write('data-src/life/events.json', { format: 1, places, events });
 write('data-src/life/region.json', { format: 1, regions: streken, encounters, finds });
-write('text/life.nl.json', Object.fromEntries(Object.entries(text).sort(([a], [b]) => a.localeCompare(b))));
+write('text/living.nl.json', Object.fromEntries(Object.entries(text).sort(([a], [b]) => a.localeCompare(b))));
 console.log(`talk ${talk.length} conversations, ${talk.reduce((n, t) => n + t.lines.length, 0)} lines; residents ${people.length}, ${archetypes.length} trades`);
 console.log(`events ${events.length}; regions ${streken.length}, encounters ${encounters.length}, finds ${finds.length}; ${Object.keys(text).length} texts`);

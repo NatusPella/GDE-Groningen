@@ -3,35 +3,35 @@
  "regions": [
   {
    "id": "eemsdelta",
-   "name": "life.region.eemsdelta"
+   "name": "living.region.eemsdelta"
   },
   {
    "id": "veenkolonien",
-   "name": "life.region.veenkolonien"
+   "name": "living.region.veenkolonien"
   },
   {
    "id": "oldambt",
-   "name": "life.region.oldambt"
+   "name": "living.region.oldambt"
   },
   {
    "id": "westerkwartier",
-   "name": "life.region.westerkwartier"
+   "name": "living.region.westerkwartier"
   },
   {
    "id": "hogeland",
-   "name": "life.region.hogeland"
+   "name": "living.region.hogeland"
   },
   {
    "id": "westerwolde",
-   "name": "life.region.westerwolde"
+   "name": "living.region.westerwolde"
   },
   {
    "id": "lauwerskust",
-   "name": "life.region.lauwerskust"
+   "name": "living.region.lauwerskust"
   },
   {
    "id": "hunsingo",
-   "name": "life.region.hunsingo"
+   "name": "living.region.hunsingo"
   }
  ],
  "encounters": [
@@ -42,9 +42,9 @@
    "to": 18,
    "weight": 3,
    "reward": 0,
-   "who": "life.meet.e-schipper.who",
+   "who": "living.meet.e-schipper.who",
    "lines": [
-    "life.meet.e-schipper.0"
+    "living.meet.e-schipper.0"
    ]
   },
   {
@@ -54,9 +54,9 @@
    "to": 20,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-keuken.who",
+   "who": "living.meet.e-keuken.who",
    "lines": [
-    "life.meet.e-keuken.0"
+    "living.meet.e-keuken.0"
    ]
   },
   {
@@ -66,9 +66,9 @@
    "to": 14,
    "weight": 3,
    "reward": 5,
-   "who": "life.meet.e-veenboer.who",
+   "who": "living.meet.e-veenboer.who",
    "lines": [
-    "life.meet.e-veenboer.0"
+    "living.meet.e-veenboer.0"
    ]
   },
   {
@@ -78,9 +78,9 @@
    "to": 20,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-schuit.who",
+   "who": "living.meet.e-schuit.who",
    "lines": [
-    "life.meet.e-schuit.0"
+    "living.meet.e-schuit.0"
    ]
   },
   {
@@ -90,9 +90,9 @@
    "to": 19,
    "weight": 3,
    "reward": 0,
-   "who": "life.meet.e-graan.who",
+   "who": "living.meet.e-graan.who",
    "lines": [
-    "life.meet.e-graan.0"
+    "living.meet.e-graan.0"
    ]
   },
   {
@@ -102,9 +102,9 @@
    "to": 17,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-molenaar.who",
+   "who": "living.meet.e-molenaar.who",
    "lines": [
-    "life.meet.e-molenaar.0"
+    "living.meet.e-molenaar.0"
    ]
   },
   {
@@ -114,9 +114,9 @@
    "to": 18,
    "weight": 3,
    "reward": 0,
-   "who": "life.meet.e-koets.who",
+   "who": "living.meet.e-koets.who",
    "lines": [
-    "life.meet.e-koets.0"
+    "living.meet.e-koets.0"
    ]
   },
   {
@@ -126,9 +126,9 @@
    "to": 21,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-wandelaar.who",
+   "who": "living.meet.e-wandelaar.who",
    "lines": [
-    "life.meet.e-wandelaar.0"
+    "living.meet.e-wandelaar.0"
    ]
   },
   {
@@ -138,9 +138,9 @@
    "to": 24,
    "weight": 3,
    "reward": 0,
-   "who": "life.meet.e-schaap.who",
+   "who": "living.meet.e-schaap.who",
    "lines": [
-    "life.meet.e-schaap.0"
+    "living.meet.e-schaap.0"
    ]
   },
   {
@@ -150,9 +150,9 @@
    "to": 17,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-gids.who",
+   "who": "living.meet.e-gids.who",
    "lines": [
-    "life.meet.e-gids.0"
+    "living.meet.e-gids.0"
    ]
   },
   {
@@ -162,9 +162,9 @@
    "to": 23,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-avond-haven.who",
+   "who": "living.meet.e-avond-haven.who",
    "lines": [
-    "life.meet.e-avond-haven.0"
+    "living.meet.e-avond-haven.0"
    ]
   },
   {
@@ -174,9 +174,9 @@
    "to": 23,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-avond-diep.who",
+   "who": "living.meet.e-avond-diep.who",
    "lines": [
-    "life.meet.e-avond-diep.0"
+    "living.meet.e-avond-diep.0"
    ]
   },
   {
@@ -186,9 +186,9 @@
    "to": 23,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-avond-graan.who",
+   "who": "living.meet.e-avond-graan.who",
    "lines": [
-    "life.meet.e-avond-graan.0"
+    "living.meet.e-avond-graan.0"
    ]
   },
   {
@@ -198,9 +198,9 @@
    "to": 4,
    "weight": 1,
    "reward": 0,
-   "who": "life.meet.e-nacht.who",
+   "who": "living.meet.e-nacht.who",
    "lines": [
-    "life.meet.e-nacht.0"
+    "living.meet.e-nacht.0"
    ]
   },
   {
@@ -210,9 +210,9 @@
    "to": 18,
    "weight": 3,
    "reward": 0,
-   "who": "life.meet.e-kanaal.who",
+   "who": "living.meet.e-kanaal.who",
    "lines": [
-    "life.meet.e-kanaal.0"
+    "living.meet.e-kanaal.0"
    ]
   },
   {
@@ -222,9 +222,9 @@
    "to": 19,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-bourtange.who",
+   "who": "living.meet.e-bourtange.who",
    "lines": [
-    "life.meet.e-bourtange.0"
+    "living.meet.e-bourtange.0"
    ]
   },
   {
@@ -234,9 +234,9 @@
    "to": 23,
    "weight": 2,
    "reward": 5,
-   "who": "life.meet.e-avond-wolde.who",
+   "who": "living.meet.e-avond-wolde.who",
    "lines": [
-    "life.meet.e-avond-wolde.0"
+    "living.meet.e-avond-wolde.0"
    ]
   },
   {
@@ -246,9 +246,9 @@
    "to": 18,
    "weight": 3,
    "reward": 0,
-   "who": "life.meet.e-kotter.who",
+   "who": "living.meet.e-kotter.who",
    "lines": [
-    "life.meet.e-kotter.0"
+    "living.meet.e-kotter.0"
    ]
   },
   {
@@ -258,9 +258,9 @@
    "to": 20,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-wadloper.who",
+   "who": "living.meet.e-wadloper.who",
    "lines": [
-    "life.meet.e-wadloper.0"
+    "living.meet.e-wadloper.0"
    ]
   },
   {
@@ -270,9 +270,9 @@
    "to": 23,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-avond-kust.who",
+   "who": "living.meet.e-avond-kust.who",
    "lines": [
-    "life.meet.e-avond-kust.0"
+    "living.meet.e-avond-kust.0"
    ]
   },
   {
@@ -282,9 +282,9 @@
    "to": 18,
    "weight": 3,
    "reward": 5,
-   "who": "life.meet.e-klei.who",
+   "who": "living.meet.e-klei.who",
    "lines": [
-    "life.meet.e-klei.0"
+    "living.meet.e-klei.0"
    ]
   },
   {
@@ -294,9 +294,9 @@
    "to": 19,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-wierde.who",
+   "who": "living.meet.e-wierde.who",
    "lines": [
-    "life.meet.e-wierde.0"
+    "living.meet.e-wierde.0"
    ]
   },
   {
@@ -306,9 +306,9 @@
    "to": 23,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-avond-klei.who",
+   "who": "living.meet.e-avond-klei.who",
    "lines": [
-    "life.meet.e-avond-klei.0"
+    "living.meet.e-avond-klei.0"
    ]
   },
   {
@@ -318,9 +318,9 @@
    "to": 23,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-avond-west.who",
+   "who": "living.meet.e-avond-west.who",
    "lines": [
-    "life.meet.e-avond-west.0"
+    "living.meet.e-avond-west.0"
    ]
   },
   {
@@ -330,9 +330,9 @@
    "to": 23,
    "weight": 2,
    "reward": 0,
-   "who": "life.meet.e-avond-hog.who",
+   "who": "living.meet.e-avond-hog.who",
    "lines": [
-    "life.meet.e-avond-hog.0"
+    "living.meet.e-avond-hog.0"
    ]
   }
  ],
@@ -344,8 +344,8 @@
    "x": 23542.6,
    "y": -12944.1,
    "r": 14,
-   "name": "life.find.v-eems-1.name",
-   "text": "life.find.v-eems-1.text"
+   "name": "living.find.v-eems-1.name",
+   "text": "living.find.v-eems-1.text"
   },
   {
    "id": "v-eems-2",
@@ -354,8 +354,8 @@
    "x": 19426.1,
    "y": -11807.2,
    "r": 14,
-   "name": "life.find.v-eems-2.name",
-   "text": "life.find.v-eems-2.text"
+   "name": "living.find.v-eems-2.name",
+   "text": "living.find.v-eems-2.text"
   },
   {
    "id": "v-eems-3",
@@ -364,8 +364,8 @@
    "x": 23073.4,
    "y": -12756,
    "r": 14,
-   "name": "life.find.v-eems-3.name",
-   "text": "life.find.v-eems-3.text"
+   "name": "living.find.v-eems-3.name",
+   "text": "living.find.v-eems-3.text"
   },
   {
    "id": "g-eems",
@@ -374,8 +374,8 @@
    "x": 19272.3,
    "y": -11897.6,
    "r": 10,
-   "name": "life.find.g-eems.name",
-   "text": "life.find.g-eems.text"
+   "name": "living.find.g-eems.name",
+   "text": "living.find.g-eems.text"
   },
   {
    "id": "v-veen-1",
@@ -384,8 +384,8 @@
    "x": 21037.4,
    "y": 12222.7,
    "r": 14,
-   "name": "life.find.v-veen-1.name",
-   "text": "life.find.v-veen-1.text"
+   "name": "living.find.v-veen-1.name",
+   "text": "living.find.v-veen-1.text"
   },
   {
    "id": "v-veen-2",
@@ -394,8 +394,8 @@
    "x": 21332.6,
    "y": 12311.2,
    "r": 14,
-   "name": "life.find.v-veen-2.name",
-   "text": "life.find.v-veen-2.text"
+   "name": "living.find.v-veen-2.name",
+   "text": "living.find.v-veen-2.text"
   },
   {
    "id": "v-veen-3",
@@ -404,8 +404,8 @@
    "x": 13893.7,
    "y": 6142.5,
    "r": 14,
-   "name": "life.find.v-veen-3.name",
-   "text": "life.find.v-veen-3.text"
+   "name": "living.find.v-veen-3.name",
+   "text": "living.find.v-veen-3.text"
   },
   {
    "id": "g-veen",
@@ -414,8 +414,8 @@
    "x": 23344.5,
    "y": 13298.8,
    "r": 12,
-   "name": "life.find.g-veen.name",
-   "text": "life.find.g-veen.text"
+   "name": "living.find.g-veen.name",
+   "text": "living.find.g-veen.text"
   },
   {
    "id": "v-old-1",
@@ -424,8 +424,8 @@
    "x": 31659.6,
    "y": 7705.5,
    "r": 14,
-   "name": "life.find.v-old-1.name",
-   "text": "life.find.v-old-1.text"
+   "name": "living.find.v-old-1.name",
+   "text": "living.find.v-old-1.text"
   },
   {
    "id": "v-old-2",
@@ -434,8 +434,8 @@
    "x": 31541.5,
    "y": 7808.4,
    "r": 14,
-   "name": "life.find.v-old-2.name",
-   "text": "life.find.v-old-2.text"
+   "name": "living.find.v-old-2.name",
+   "text": "living.find.v-old-2.text"
   },
   {
    "id": "v-old-3",
@@ -444,8 +444,8 @@
    "x": 32240.9,
    "y": 7079.9,
    "r": 14,
-   "name": "life.find.v-old-3.name",
-   "text": "life.find.v-old-3.text"
+   "name": "living.find.v-old-3.name",
+   "text": "living.find.v-old-3.text"
   },
   {
    "id": "g-old",
@@ -454,8 +454,8 @@
    "x": 33496.7,
    "y": 8239.8,
    "r": 12,
-   "name": "life.find.g-old.name",
-   "text": "life.find.g-old.text"
+   "name": "living.find.g-old.name",
+   "text": "living.find.g-old.text"
   },
   {
    "id": "v-west-1",
@@ -464,8 +464,8 @@
    "x": -12481.1,
    "y": 6429,
    "r": 14,
-   "name": "life.find.v-west-1.name",
-   "text": "life.find.v-west-1.text"
+   "name": "living.find.v-west-1.name",
+   "text": "living.find.v-west-1.text"
   },
   {
    "id": "v-west-2",
@@ -474,8 +474,8 @@
    "x": -12267.6,
    "y": 6195.6,
    "r": 14,
-   "name": "life.find.v-west-2.name",
-   "text": "life.find.v-west-2.text"
+   "name": "living.find.v-west-2.name",
+   "text": "living.find.v-west-2.text"
   },
   {
    "id": "v-west-3",
@@ -484,8 +484,8 @@
    "x": -12985.7,
    "y": 6016.3,
    "r": 14,
-   "name": "life.find.v-west-3.name",
-   "text": "life.find.v-west-3.text"
+   "name": "living.find.v-west-3.name",
+   "text": "living.find.v-west-3.text"
   },
   {
    "id": "g-west",
@@ -494,8 +494,8 @@
    "x": -12807.8,
    "y": 5824.6,
    "r": 10,
-   "name": "life.find.g-west.name",
-   "text": "life.find.g-west.text"
+   "name": "living.find.g-west.name",
+   "text": "living.find.g-west.text"
   },
   {
    "id": "v-hog-1",
@@ -504,8 +504,8 @@
    "x": 7026.3,
    "y": -21336.7,
    "r": 14,
-   "name": "life.find.v-hog-1.name",
-   "text": "life.find.v-hog-1.text"
+   "name": "living.find.v-hog-1.name",
+   "text": "living.find.v-hog-1.text"
   },
   {
    "id": "v-hog-2",
@@ -514,8 +514,8 @@
    "x": 7427.7,
    "y": -21945,
    "r": 14,
-   "name": "life.find.v-hog-2.name",
-   "text": "life.find.v-hog-2.text"
+   "name": "living.find.v-hog-2.name",
+   "text": "living.find.v-hog-2.text"
   },
   {
    "id": "v-hog-3",
@@ -524,8 +524,8 @@
    "x": 7956.2,
    "y": -22511.1,
    "r": 14,
-   "name": "life.find.v-hog-3.name",
-   "text": "life.find.v-hog-3.text"
+   "name": "living.find.v-hog-3.name",
+   "text": "living.find.v-hog-3.text"
   },
   {
    "id": "g-hog",
@@ -534,8 +534,8 @@
    "x": 5951.8,
    "y": -23043,
    "r": 12,
-   "name": "life.find.g-hog.name",
-   "text": "life.find.g-hog.text"
+   "name": "living.find.g-hog.name",
+   "text": "living.find.g-hog.text"
   },
   {
    "id": "v-wolde-1",
@@ -544,8 +544,8 @@
    "x": 26270.7,
    "y": 25168.2,
    "r": 14,
-   "name": "life.find.v-wolde-1.name",
-   "text": "life.find.v-wolde-1.text"
+   "name": "living.find.v-wolde-1.name",
+   "text": "living.find.v-wolde-1.text"
   },
   {
    "id": "v-wolde-2",
@@ -554,8 +554,8 @@
    "x": 42363.9,
    "y": 22723.2,
    "r": 14,
-   "name": "life.find.v-wolde-2.name",
-   "text": "life.find.v-wolde-2.text"
+   "name": "living.find.v-wolde-2.name",
+   "text": "living.find.v-wolde-2.text"
   },
   {
    "id": "v-wolde-3",
@@ -564,8 +564,8 @@
    "x": 33978.9,
    "y": 37564,
    "r": 14,
-   "name": "life.find.v-wolde-3.name",
-   "text": "life.find.v-wolde-3.text"
+   "name": "living.find.v-wolde-3.name",
+   "text": "living.find.v-wolde-3.text"
   },
   {
    "id": "g-wolde",
@@ -574,8 +574,8 @@
    "x": 42198,
    "y": 22805.2,
    "r": 12,
-   "name": "life.find.g-wolde.name",
-   "text": "life.find.g-wolde.text"
+   "name": "living.find.g-wolde.name",
+   "text": "living.find.g-wolde.text"
   },
   {
    "id": "v-kust-1",
@@ -584,8 +584,8 @@
    "x": -17957.1,
    "y": -12368,
    "r": 14,
-   "name": "life.find.v-kust-1.name",
-   "text": "life.find.v-kust-1.text"
+   "name": "living.find.v-kust-1.name",
+   "text": "living.find.v-kust-1.text"
   },
   {
    "id": "v-kust-2",
@@ -594,8 +594,8 @@
    "x": -24390.8,
    "y": -20255.8,
    "r": 14,
-   "name": "life.find.v-kust-2.name",
-   "text": "life.find.v-kust-2.text"
+   "name": "living.find.v-kust-2.name",
+   "text": "living.find.v-kust-2.text"
   },
   {
    "id": "v-kust-3",
@@ -604,8 +604,8 @@
    "x": -7409.6,
    "y": -20016.7,
    "r": 14,
-   "name": "life.find.v-kust-3.name",
-   "text": "life.find.v-kust-3.text"
+   "name": "living.find.v-kust-3.name",
+   "text": "living.find.v-kust-3.text"
   },
   {
    "id": "g-kust",
@@ -614,8 +614,8 @@
    "x": -22585.1,
    "y": -17547.4,
    "r": 12,
-   "name": "life.find.g-kust.name",
-   "text": "life.find.g-kust.text"
+   "name": "living.find.g-kust.name",
+   "text": "living.find.g-kust.text"
   },
   {
    "id": "v-hun-1",
@@ -624,8 +624,8 @@
    "x": -3402.4,
    "y": -12411.9,
    "r": 14,
-   "name": "life.find.v-hun-1.name",
-   "text": "life.find.v-hun-1.text"
+   "name": "living.find.v-hun-1.name",
+   "text": "living.find.v-hun-1.text"
   },
   {
    "id": "v-hun-2",
@@ -634,8 +634,8 @@
    "x": 2253.5,
    "y": -8983.2,
    "r": 14,
-   "name": "life.find.v-hun-2.name",
-   "text": "life.find.v-hun-2.text"
+   "name": "living.find.v-hun-2.name",
+   "text": "living.find.v-hun-2.text"
   },
   {
    "id": "v-hun-3",
@@ -644,8 +644,8 @@
    "x": 8700.9,
    "y": -6439.1,
    "r": 14,
-   "name": "life.find.v-hun-3.name",
-   "text": "life.find.v-hun-3.text"
+   "name": "living.find.v-hun-3.name",
+   "text": "living.find.v-hun-3.text"
   },
   {
    "id": "g-hun",
@@ -654,8 +654,8 @@
    "x": -1846.1,
    "y": -10933.9,
    "r": 12,
-   "name": "life.find.g-hun.name",
-   "text": "life.find.g-hun.text"
+   "name": "living.find.g-hun.name",
+   "text": "living.find.g-hun.text"
   }
  ]
 }

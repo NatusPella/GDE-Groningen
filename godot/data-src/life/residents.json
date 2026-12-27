@@ -83,390 +83,390 @@
   {
    "id": 0,
    "archetype": "zorg",
-   "text": "life.resident.0"
+   "text": "living.resident.0"
   },
   {
    "id": 1,
    "archetype": "student",
-   "text": "life.resident.1"
+   "text": "living.resident.1"
   },
   {
    "id": 2,
    "archetype": "winkel",
-   "text": "life.resident.2"
+   "text": "living.resident.2"
   },
   {
    "id": 3,
    "archetype": "zorg",
-   "text": "life.resident.3"
+   "text": "living.resident.3"
   },
   {
    "id": 4,
    "archetype": "horeca",
-   "text": "life.resident.4"
+   "text": "living.resident.4"
   },
   {
    "id": 5,
    "archetype": "kantoor",
-   "text": "life.resident.5"
+   "text": "living.resident.5"
   },
   {
    "id": 6,
    "archetype": "kantoor",
-   "text": "life.resident.6"
+   "text": "living.resident.6"
   },
   {
    "id": 7,
    "archetype": "winkel",
-   "text": "life.resident.7"
+   "text": "living.resident.7"
   },
   {
    "id": 8,
    "archetype": "gepensioneerd",
-   "text": "life.resident.8"
+   "text": "living.resident.8"
   },
   {
    "id": 9,
    "archetype": "kantoor",
-   "text": "life.resident.9"
+   "text": "living.resident.9"
   },
   {
    "id": 10,
    "archetype": "kantoor",
-   "text": "life.resident.10"
+   "text": "living.resident.10"
   },
   {
    "id": 11,
    "archetype": "horeca",
-   "text": "life.resident.11"
+   "text": "living.resident.11"
   },
   {
    "id": 12,
    "archetype": "zorg",
-   "text": "life.resident.12"
+   "text": "living.resident.12"
   },
   {
    "id": 13,
    "archetype": "kantoor",
-   "text": "life.resident.13"
+   "text": "living.resident.13"
   },
   {
    "id": 14,
    "archetype": "horeca",
-   "text": "life.resident.14"
+   "text": "living.resident.14"
   },
   {
    "id": 15,
    "archetype": "winkel",
-   "text": "life.resident.15"
+   "text": "living.resident.15"
   },
   {
    "id": 16,
    "archetype": "horeca",
-   "text": "life.resident.16"
+   "text": "living.resident.16"
   },
   {
    "id": 17,
    "archetype": "winkel",
-   "text": "life.resident.17"
+   "text": "living.resident.17"
   },
   {
    "id": 18,
    "archetype": "gepensioneerd",
-   "text": "life.resident.18"
+   "text": "living.resident.18"
   },
   {
    "id": 19,
    "archetype": "winkel",
-   "text": "life.resident.19"
+   "text": "living.resident.19"
   },
   {
    "id": 20,
    "archetype": "winkel",
-   "text": "life.resident.20"
+   "text": "living.resident.20"
   },
   {
    "id": 21,
    "archetype": "zorg",
-   "text": "life.resident.21"
+   "text": "living.resident.21"
   },
   {
    "id": 22,
    "archetype": "winkel",
-   "text": "life.resident.22"
+   "text": "living.resident.22"
   },
   {
    "id": 23,
    "archetype": "winkel",
-   "text": "life.resident.23"
+   "text": "living.resident.23"
   },
   {
    "id": 24,
    "archetype": "horeca",
-   "text": "life.resident.24"
+   "text": "living.resident.24"
   },
   {
    "id": 25,
    "archetype": "student",
-   "text": "life.resident.25"
+   "text": "living.resident.25"
   },
   {
    "id": 26,
    "archetype": "student",
-   "text": "life.resident.26"
+   "text": "living.resident.26"
   },
   {
    "id": 27,
    "archetype": "student",
-   "text": "life.resident.27"
+   "text": "living.resident.27"
   },
   {
    "id": 28,
    "archetype": "kantoor",
-   "text": "life.resident.28"
+   "text": "living.resident.28"
   },
   {
    "id": 29,
    "archetype": "gepensioneerd",
-   "text": "life.resident.29"
+   "text": "living.resident.29"
   },
   {
    "id": 30,
    "archetype": "winkel",
-   "text": "life.resident.30"
+   "text": "living.resident.30"
   },
   {
    "id": 31,
    "archetype": "winkel",
-   "text": "life.resident.31"
+   "text": "living.resident.31"
   },
   {
    "id": 32,
    "archetype": "zorg",
-   "text": "life.resident.32"
+   "text": "living.resident.32"
   },
   {
    "id": 33,
    "archetype": "student",
-   "text": "life.resident.33"
+   "text": "living.resident.33"
   },
   {
    "id": 34,
    "archetype": "horeca",
-   "text": "life.resident.34"
+   "text": "living.resident.34"
   },
   {
    "id": 35,
    "archetype": "kantoor",
-   "text": "life.resident.35"
+   "text": "living.resident.35"
   },
   {
    "id": 36,
    "archetype": "kantoor",
-   "text": "life.resident.36"
+   "text": "living.resident.36"
   },
   {
    "id": 37,
    "archetype": "gepensioneerd",
-   "text": "life.resident.37"
+   "text": "living.resident.37"
   },
   {
    "id": 38,
    "archetype": "horeca",
-   "text": "life.resident.38"
+   "text": "living.resident.38"
   },
   {
    "id": 39,
    "archetype": "zorg",
-   "text": "life.resident.39"
+   "text": "living.resident.39"
   },
   {
    "id": 40,
    "archetype": "gepensioneerd",
-   "text": "life.resident.40"
+   "text": "living.resident.40"
   },
   {
    "id": 41,
    "archetype": "kantoor",
-   "text": "life.resident.41"
+   "text": "living.resident.41"
   },
   {
    "id": 42,
    "archetype": "student",
-   "text": "life.resident.42"
+   "text": "living.resident.42"
   },
   {
    "id": 43,
    "archetype": "kantoor",
-   "text": "life.resident.43"
+   "text": "living.resident.43"
   },
   {
    "id": 44,
    "archetype": "student",
-   "text": "life.resident.44"
+   "text": "living.resident.44"
   },
   {
    "id": 45,
    "archetype": "student",
-   "text": "life.resident.45"
+   "text": "living.resident.45"
   },
   {
    "id": 46,
    "archetype": "student",
-   "text": "life.resident.46"
+   "text": "living.resident.46"
   },
   {
    "id": 47,
    "archetype": "nachtwerker",
-   "text": "life.resident.47"
+   "text": "living.resident.47"
   },
   {
    "id": 48,
    "archetype": "student",
-   "text": "life.resident.48"
+   "text": "living.resident.48"
   },
   {
    "id": 49,
    "archetype": "winkel",
-   "text": "life.resident.49"
+   "text": "living.resident.49"
   },
   {
    "id": 50,
    "archetype": "horeca",
-   "text": "life.resident.50"
+   "text": "living.resident.50"
   },
   {
    "id": 51,
    "archetype": "winkel",
-   "text": "life.resident.51"
+   "text": "living.resident.51"
   },
   {
    "id": 52,
    "archetype": "nachtwerker",
-   "text": "life.resident.52"
+   "text": "living.resident.52"
   },
   {
    "id": 53,
    "archetype": "winkel",
-   "text": "life.resident.53"
+   "text": "living.resident.53"
   },
   {
    "id": 54,
    "archetype": "kantoor",
-   "text": "life.resident.54"
+   "text": "living.resident.54"
   },
   {
    "id": 55,
    "archetype": "zorg",
-   "text": "life.resident.55"
+   "text": "living.resident.55"
   },
   {
    "id": 56,
    "archetype": "winkel",
-   "text": "life.resident.56"
+   "text": "living.resident.56"
   },
   {
    "id": 57,
    "archetype": "winkel",
-   "text": "life.resident.57"
+   "text": "living.resident.57"
   },
   {
    "id": 58,
    "archetype": "kantoor",
-   "text": "life.resident.58"
+   "text": "living.resident.58"
   },
   {
    "id": 59,
    "archetype": "winkel",
-   "text": "life.resident.59"
+   "text": "living.resident.59"
   },
   {
    "id": 60,
    "archetype": "winkel",
-   "text": "life.resident.60"
+   "text": "living.resident.60"
   },
   {
    "id": 61,
    "archetype": "student",
-   "text": "life.resident.61"
+   "text": "living.resident.61"
   },
   {
    "id": 62,
    "archetype": "kantoor",
-   "text": "life.resident.62"
+   "text": "living.resident.62"
   },
   {
    "id": 63,
    "archetype": "winkel",
-   "text": "life.resident.63"
+   "text": "living.resident.63"
   },
   {
    "id": 64,
    "archetype": "winkel",
-   "text": "life.resident.64"
+   "text": "living.resident.64"
   },
   {
    "id": 65,
    "archetype": "nachtwerker",
-   "text": "life.resident.65"
+   "text": "living.resident.65"
   },
   {
    "id": 66,
    "archetype": "student",
-   "text": "life.resident.66"
+   "text": "living.resident.66"
   },
   {
    "id": 67,
    "archetype": "zorg",
-   "text": "life.resident.67"
+   "text": "living.resident.67"
   },
   {
    "id": 68,
    "archetype": "student",
-   "text": "life.resident.68"
+   "text": "living.resident.68"
   },
   {
    "id": 69,
    "archetype": "winkel",
-   "text": "life.resident.69"
+   "text": "living.resident.69"
   },
   {
    "id": 70,
    "archetype": "horeca",
-   "text": "life.resident.70"
+   "text": "living.resident.70"
   },
   {
    "id": 71,
    "archetype": "winkel",
-   "text": "life.resident.71"
+   "text": "living.resident.71"
   }
  ],
- "known": "life.known.familiar",
+ "known": "living.known.familiar",
  "goodFriends": [
-  "life.known.friend.0",
-  "life.known.friend.1",
-  "life.known.friend.2"
+  "living.known.friend.0",
+  "living.known.friend.1",
+  "living.known.friend.2"
  ],
  "clerk": {
   "regular": [
-   "life.clerk.regular.0",
-   "life.clerk.regular.1",
-   "life.clerk.regular.2"
+   "living.clerk.regular.0",
+   "living.clerk.regular.1",
+   "living.clerk.regular.2"
   ],
   "friend": [
-   "life.clerk.friend.0",
-   "life.clerk.friend.1",
-   "life.clerk.friend.2"
+   "living.clerk.friend.0",
+   "living.clerk.friend.1",
+   "living.clerk.friend.2"
   ],
   "wanted": [
-   "life.clerk.wanted.0",
-   "life.clerk.wanted.1",
-   "life.clerk.wanted.2"
+   "living.clerk.wanted.0",
+   "living.clerk.wanted.1",
+   "living.clerk.wanted.2"
   ],
   "shady": [
-   "life.clerk.shady.0",
-   "life.clerk.shady.1",
-   "life.clerk.shady.2"
+   "living.clerk.shady.0",
+   "living.clerk.shady.1",
+   "living.clerk.shady.2"
   ]
  }
 }

@@ -80,7 +80,7 @@ public static class LifeTests
         Check.Equal(25, Content.Encounters.Length, "encounters");
         Check.Equal(32, Content.Finds.Length, "finds");
         Check.Equal(DayEvents.All.Length, DayEvents.All.Count(e => Content.Events.ContainsKey(e.Id) && Content.Places.ContainsKey(e.Place)), "events with lines and place");
-        var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(RulesSource.Godot, "text", "life.nl.json")))!;
+        var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(RulesSource.Godot, "text", "living.nl.json")))!;
         var missing = Content.TextKeys().Where(k => !texts.ContainsKey(k.Id)).ToArray();
         Check.Equal(0, missing.Length, "missing texts " + string.Join(", ", missing.Take(3)));
     }
@@ -95,7 +95,7 @@ public static class LifeTests
         {
             w.Run(0.5);
             foreach (var v in w.Views())
-                if (v.Line?.Id is { } id && id.StartsWith("life.talk.")) heard.Add(id);
+                if (v.Line?.Id is { } id && id.StartsWith("living.talk.")) heard.Add(id);
         }
         Check.That(heard.Count >= 2, $"conversations heard: {heard.Count}");
         var allowed = Content.Talk.Where(t => t.Area == "stad" && (t.Wet is null || t.Wet == "regen")).SelectMany(t => t.Lines.Select(l => l.Text.Id)).ToHashSet();
@@ -160,9 +160,9 @@ public static class LifeTests
         var copy = new Acquaintances(Content);
         copy.Load(w.Known.Save());
         Check.Equal(before, copy.Met(one, counter), "saved");
-        Check.That(copy.Clerk(one, counter, 0, 80, 0) is { Id: var id } && id.StartsWith("life.clerk.regular") || before >= Acquaintances.Friend, "a regular at the counter");
+        Check.That(copy.Clerk(one, counter, 0, 80, 0) is { Id: var id } && id.StartsWith("living.clerk.regular") || before >= Acquaintances.Friend, "a regular at the counter");
         Check.That(copy.Clerk(two, counter, 0, 80, 0) is null, "no special line for a stranger");
-        Check.That(copy.Clerk(two, counter, 2, 80, 0)!.Value.Id.StartsWith("life.clerk.wanted"), "wanted");
+        Check.That(copy.Clerk(two, counter, 2, 80, 0)!.Value.Id.StartsWith("living.clerk.wanted"), "wanted");
     }
 
     [Test]
@@ -188,7 +188,7 @@ public static class LifeTests
         for (var i = 0; i < 200 && !heard; i++)
         {
             w.Run(0.5);
-            heard = w.Views().Any(v => v.Line?.Id.StartsWith("life.event.markt.") == true);
+            heard = w.Views().Any(v => v.Line?.Id.StartsWith("living.event.markt.") == true);
         }
         Check.That(heard, "somebody at the market says something");
         w.Env.Hour = 19;

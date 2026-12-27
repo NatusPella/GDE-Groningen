@@ -16,7 +16,7 @@ public sealed class RegionLifeSystem(LifeContent content, Func<double, double, s
 {
     public const double GapMin = 150, GapMax = 300, FirstGap = 60;
     private const int Recent = 4, ScanTicks = 15, MaxReward = 10;
-    private static readonly TextKey Gift = new("life.reason.gift"), Onderweg = new("life.region.onderweg");
+    private static readonly TextKey Gift = new("living.reason.gift"), Onderweg = new("living.region.onderweg");
 
     private sealed class Mine
     {

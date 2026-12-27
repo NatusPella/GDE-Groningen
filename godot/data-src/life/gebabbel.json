@@ -9,11 +9,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-o1.0"
+     "text": "living.talk.s-o1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-o1.1"
+     "text": "living.talk.s-o1.1"
     }
    ]
   },
@@ -25,11 +25,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-o2.0"
+     "text": "living.talk.s-o2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-o2.1"
+     "text": "living.talk.s-o2.1"
     }
    ]
   },
@@ -41,11 +41,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-m1.0"
+     "text": "living.talk.s-m1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-m1.1"
+     "text": "living.talk.s-m1.1"
     }
    ]
   },
@@ -57,7 +57,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-m2.0"
+     "text": "living.talk.s-m2.0"
     }
    ]
   },
@@ -69,11 +69,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-a1.0"
+     "text": "living.talk.s-a1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-a1.1"
+     "text": "living.talk.s-a1.1"
     }
    ]
   },
@@ -85,7 +85,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-a2.0"
+     "text": "living.talk.s-a2.0"
     }
    ]
   },
@@ -97,11 +97,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-n1.0"
+     "text": "living.talk.s-n1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-n1.1"
+     "text": "living.talk.s-n1.1"
     }
    ]
   },
@@ -113,11 +113,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-n2.0"
+     "text": "living.talk.s-n2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-n2.1"
+     "text": "living.talk.s-n2.1"
     }
    ]
   },
@@ -129,11 +129,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-r1.0"
+     "text": "living.talk.s-r1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-r1.1"
+     "text": "living.talk.s-r1.1"
     }
    ]
   },
@@ -145,7 +145,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-r2.0"
+     "text": "living.talk.s-r2.0"
     }
    ]
   },
@@ -157,11 +157,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-w1.0"
+     "text": "living.talk.s-w1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-w1.1"
+     "text": "living.talk.s-w1.1"
     }
    ]
   },
@@ -173,11 +173,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-w2.0"
+     "text": "living.talk.s-w2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-w2.1"
+     "text": "living.talk.s-w2.1"
     }
    ]
   },
@@ -189,11 +189,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-o1.0"
+     "text": "living.talk.h-o1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-o1.1"
+     "text": "living.talk.h-o1.1"
     }
    ]
   },
@@ -205,7 +205,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-o2.0"
+     "text": "living.talk.h-o2.0"
     }
    ]
   },
@@ -217,11 +217,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-m1.0"
+     "text": "living.talk.h-m1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-m1.1"
+     "text": "living.talk.h-m1.1"
     }
    ]
   },
@@ -233,7 +233,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-m2.0"
+     "text": "living.talk.h-m2.0"
     }
    ]
   },
@@ -245,11 +245,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-a1.0"
+     "text": "living.talk.h-a1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-a1.1"
+     "text": "living.talk.h-a1.1"
     }
    ]
   },
@@ -261,7 +261,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-a2.0"
+     "text": "living.talk.h-a2.0"
     }
    ]
   },
@@ -273,11 +273,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-n1.0"
+     "text": "living.talk.h-n1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-n1.1"
+     "text": "living.talk.h-n1.1"
     }
    ]
   },
@@ -289,11 +289,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-r1.0"
+     "text": "living.talk.h-r1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-r1.1"
+     "text": "living.talk.h-r1.1"
     }
    ]
   },
@@ -305,7 +305,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-w1.0"
+     "text": "living.talk.h-w1.0"
     }
    ]
   },
@@ -317,7 +317,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-w2.0"
+     "text": "living.talk.h-w2.0"
     }
    ]
   },
@@ -329,11 +329,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-o1.0"
+     "text": "living.talk.e-o1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-o1.1"
+     "text": "living.talk.e-o1.1"
     }
    ]
   },
@@ -345,11 +345,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-m1.0"
+     "text": "living.talk.e-m1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-m1.1"
+     "text": "living.talk.e-m1.1"
     }
    ]
   },
@@ -361,7 +361,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-m2.0"
+     "text": "living.talk.e-m2.0"
     }
    ]
   },
@@ -373,11 +373,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-a1.0"
+     "text": "living.talk.e-a1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-a1.1"
+     "text": "living.talk.e-a1.1"
     }
    ]
   },
@@ -389,7 +389,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-a2.0"
+     "text": "living.talk.e-a2.0"
     }
    ]
   },
@@ -401,7 +401,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-n1.0"
+     "text": "living.talk.e-n1.0"
     }
    ]
   },
@@ -413,7 +413,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-r1.0"
+     "text": "living.talk.e-r1.0"
     }
    ]
   },
@@ -425,11 +425,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-w1.0"
+     "text": "living.talk.e-w1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-w1.1"
+     "text": "living.talk.e-w1.1"
     }
    ]
   },
@@ -441,7 +441,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-w2.0"
+     "text": "living.talk.e-w2.0"
     }
    ]
   },
@@ -453,11 +453,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-o1.0"
+     "text": "living.talk.w-o1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-o1.1"
+     "text": "living.talk.w-o1.1"
     }
    ]
   },
@@ -469,11 +469,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-m1.0"
+     "text": "living.talk.w-m1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-m1.1"
+     "text": "living.talk.w-m1.1"
     }
    ]
   },
@@ -485,7 +485,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-m2.0"
+     "text": "living.talk.w-m2.0"
     }
    ]
   },
@@ -497,11 +497,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-a1.0"
+     "text": "living.talk.w-a1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-a1.1"
+     "text": "living.talk.w-a1.1"
     }
    ]
   },
@@ -513,7 +513,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-n1.0"
+     "text": "living.talk.w-n1.0"
     }
    ]
   },
@@ -525,11 +525,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-r1.0"
+     "text": "living.talk.w-r1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-r1.1"
+     "text": "living.talk.w-r1.1"
     }
    ]
   },
@@ -541,7 +541,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-w1.0"
+     "text": "living.talk.w-w1.0"
     }
    ]
   },
@@ -553,7 +553,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-w2.0"
+     "text": "living.talk.w-w2.0"
     }
    ]
   },
@@ -565,11 +565,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-o1.0"
+     "text": "living.talk.k-o1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-o1.1"
+     "text": "living.talk.k-o1.1"
     }
    ]
   },
@@ -581,11 +581,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-m1.0"
+     "text": "living.talk.k-m1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-m1.1"
+     "text": "living.talk.k-m1.1"
     }
    ]
   },
@@ -597,11 +597,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-m2.0"
+     "text": "living.talk.k-m2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-m2.1"
+     "text": "living.talk.k-m2.1"
     }
    ]
   },
@@ -613,7 +613,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-a1.0"
+     "text": "living.talk.k-a1.0"
     }
    ]
   },
@@ -625,11 +625,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-n1.0"
+     "text": "living.talk.k-n1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-n1.1"
+     "text": "living.talk.k-n1.1"
     }
    ]
   },
@@ -641,7 +641,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-r1.0"
+     "text": "living.talk.k-r1.0"
     }
    ]
   },
@@ -653,11 +653,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-w1.0"
+     "text": "living.talk.k-w1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-w1.1"
+     "text": "living.talk.k-w1.1"
     }
    ]
   },
@@ -669,7 +669,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-w2.0"
+     "text": "living.talk.k-w2.0"
     }
    ]
   },
@@ -681,11 +681,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-o1.0"
+     "text": "living.talk.o-o1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-o1.1"
+     "text": "living.talk.o-o1.1"
     }
    ]
   },
@@ -697,7 +697,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-m1.0"
+     "text": "living.talk.o-m1.0"
     }
    ]
   },
@@ -709,11 +709,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-m2.0"
+     "text": "living.talk.o-m2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-m2.1"
+     "text": "living.talk.o-m2.1"
     }
    ]
   },
@@ -725,11 +725,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-a1.0"
+     "text": "living.talk.o-a1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-a1.1"
+     "text": "living.talk.o-a1.1"
     }
    ]
   },
@@ -741,7 +741,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-n1.0"
+     "text": "living.talk.o-n1.0"
     }
    ]
   },
@@ -753,11 +753,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-r1.0"
+     "text": "living.talk.o-r1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-r1.1"
+     "text": "living.talk.o-r1.1"
     }
    ]
   },
@@ -769,7 +769,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-w1.0"
+     "text": "living.talk.o-w1.0"
     }
    ]
   },
@@ -781,7 +781,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-w2.0"
+     "text": "living.talk.o-w2.0"
     }
    ]
   },
@@ -793,11 +793,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-o1.0"
+     "text": "living.talk.v-o1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-o1.1"
+     "text": "living.talk.v-o1.1"
     }
    ]
   },
@@ -809,11 +809,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-m1.0"
+     "text": "living.talk.v-m1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-m1.1"
+     "text": "living.talk.v-m1.1"
     }
    ]
   },
@@ -825,7 +825,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-m2.0"
+     "text": "living.talk.v-m2.0"
     }
    ]
   },
@@ -837,7 +837,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-a1.0"
+     "text": "living.talk.v-a1.0"
     }
    ]
   },
@@ -849,7 +849,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-n1.0"
+     "text": "living.talk.v-n1.0"
     }
    ]
   },
@@ -861,7 +861,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-r1.0"
+     "text": "living.talk.v-r1.0"
     }
    ]
   },
@@ -873,11 +873,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-w1.0"
+     "text": "living.talk.v-w1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-w1.1"
+     "text": "living.talk.v-w1.1"
     }
    ]
   },
@@ -889,7 +889,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-w2.0"
+     "text": "living.talk.v-w2.0"
     }
    ]
   },
@@ -901,15 +901,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-x1.0"
+     "text": "living.talk.s-x1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-x1.1"
+     "text": "living.talk.s-x1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-x1.2"
+     "text": "living.talk.s-x1.2"
     }
    ]
   },
@@ -921,15 +921,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-x2.0"
+     "text": "living.talk.s-x2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-x2.1"
+     "text": "living.talk.s-x2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-x2.2"
+     "text": "living.talk.s-x2.2"
     }
    ]
   },
@@ -941,15 +941,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-x1.0"
+     "text": "living.talk.h-x1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-x1.1"
+     "text": "living.talk.h-x1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.h-x1.2"
+     "text": "living.talk.h-x1.2"
     }
    ]
   },
@@ -961,15 +961,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-x2.0"
+     "text": "living.talk.h-x2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-x2.1"
+     "text": "living.talk.h-x2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.h-x2.2"
+     "text": "living.talk.h-x2.2"
     }
    ]
   },
@@ -981,15 +981,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-x1.0"
+     "text": "living.talk.e-x1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-x1.1"
+     "text": "living.talk.e-x1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.e-x1.2"
+     "text": "living.talk.e-x1.2"
     }
    ]
   },
@@ -1001,15 +1001,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-x2.0"
+     "text": "living.talk.e-x2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-x2.1"
+     "text": "living.talk.e-x2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.e-x2.2"
+     "text": "living.talk.e-x2.2"
     }
    ]
   },
@@ -1021,15 +1021,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-x1.0"
+     "text": "living.talk.w-x1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-x1.1"
+     "text": "living.talk.w-x1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.w-x1.2"
+     "text": "living.talk.w-x1.2"
     }
    ]
   },
@@ -1041,15 +1041,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-x2.0"
+     "text": "living.talk.w-x2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-x2.1"
+     "text": "living.talk.w-x2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.w-x2.2"
+     "text": "living.talk.w-x2.2"
     }
    ]
   },
@@ -1061,15 +1061,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-x1.0"
+     "text": "living.talk.k-x1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-x1.1"
+     "text": "living.talk.k-x1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.k-x1.2"
+     "text": "living.talk.k-x1.2"
     }
    ]
   },
@@ -1081,15 +1081,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-x2.0"
+     "text": "living.talk.k-x2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-x2.1"
+     "text": "living.talk.k-x2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.k-x2.2"
+     "text": "living.talk.k-x2.2"
     }
    ]
   },
@@ -1101,15 +1101,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-x1.0"
+     "text": "living.talk.o-x1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-x1.1"
+     "text": "living.talk.o-x1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.o-x1.2"
+     "text": "living.talk.o-x1.2"
     }
    ]
   },
@@ -1121,15 +1121,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-x2.0"
+     "text": "living.talk.o-x2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-x2.1"
+     "text": "living.talk.o-x2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.o-x2.2"
+     "text": "living.talk.o-x2.2"
     }
    ]
   },
@@ -1141,15 +1141,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-x1.0"
+     "text": "living.talk.v-x1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-x1.1"
+     "text": "living.talk.v-x1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.v-x1.2"
+     "text": "living.talk.v-x1.2"
     }
    ]
   },
@@ -1161,15 +1161,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-x2.0"
+     "text": "living.talk.v-x2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-x2.1"
+     "text": "living.talk.v-x2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.v-x2.2"
+     "text": "living.talk.v-x2.2"
     }
    ]
   },
@@ -1181,15 +1181,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-o3.0"
+     "text": "living.talk.s-o3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-o3.1"
+     "text": "living.talk.s-o3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-o3.2"
+     "text": "living.talk.s-o3.2"
     }
    ]
   },
@@ -1201,15 +1201,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-m3.0"
+     "text": "living.talk.s-m3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-m3.1"
+     "text": "living.talk.s-m3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-m3.2"
+     "text": "living.talk.s-m3.2"
     }
    ]
   },
@@ -1221,7 +1221,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-m4.0"
+     "text": "living.talk.s-m4.0"
     }
    ]
   },
@@ -1233,11 +1233,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-a3.0"
+     "text": "living.talk.s-a3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-a3.1"
+     "text": "living.talk.s-a3.1"
     }
    ]
   },
@@ -1249,15 +1249,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-n3.0"
+     "text": "living.talk.s-n3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-n3.1"
+     "text": "living.talk.s-n3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-n3.2"
+     "text": "living.talk.s-n3.2"
     }
    ]
   },
@@ -1269,11 +1269,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-r3.0"
+     "text": "living.talk.s-r3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-r3.1"
+     "text": "living.talk.s-r3.1"
     }
    ]
   },
@@ -1285,11 +1285,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-w3.0"
+     "text": "living.talk.s-w3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-w3.1"
+     "text": "living.talk.s-w3.1"
     }
    ]
   },
@@ -1301,7 +1301,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-w4.0"
+     "text": "living.talk.s-w4.0"
     }
    ]
   },
@@ -1313,15 +1313,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-o3.0"
+     "text": "living.talk.h-o3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-o3.1"
+     "text": "living.talk.h-o3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.h-o3.2"
+     "text": "living.talk.h-o3.2"
     }
    ]
   },
@@ -1333,15 +1333,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-m3.0"
+     "text": "living.talk.h-m3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-m3.1"
+     "text": "living.talk.h-m3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.h-m3.2"
+     "text": "living.talk.h-m3.2"
     }
    ]
   },
@@ -1353,7 +1353,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-m4.0"
+     "text": "living.talk.h-m4.0"
     }
    ]
   },
@@ -1365,11 +1365,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-a3.0"
+     "text": "living.talk.h-a3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-a3.1"
+     "text": "living.talk.h-a3.1"
     }
    ]
   },
@@ -1381,11 +1381,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-n2.0"
+     "text": "living.talk.h-n2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-n2.1"
+     "text": "living.talk.h-n2.1"
     }
    ]
   },
@@ -1397,15 +1397,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-r2.0"
+     "text": "living.talk.h-r2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-r2.1"
+     "text": "living.talk.h-r2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.h-r2.2"
+     "text": "living.talk.h-r2.2"
     }
    ]
   },
@@ -1417,7 +1417,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-w3.0"
+     "text": "living.talk.h-w3.0"
     }
    ]
   },
@@ -1429,11 +1429,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-o2.0"
+     "text": "living.talk.e-o2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-o2.1"
+     "text": "living.talk.e-o2.1"
     }
    ]
   },
@@ -1445,11 +1445,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-m3.0"
+     "text": "living.talk.e-m3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-m3.1"
+     "text": "living.talk.e-m3.1"
     }
    ]
   },
@@ -1461,11 +1461,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-m4.0"
+     "text": "living.talk.e-m4.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-m4.1"
+     "text": "living.talk.e-m4.1"
     }
    ]
   },
@@ -1477,11 +1477,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-a3.0"
+     "text": "living.talk.e-a3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-a3.1"
+     "text": "living.talk.e-a3.1"
     }
    ]
   },
@@ -1493,11 +1493,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-n2.0"
+     "text": "living.talk.e-n2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-n2.1"
+     "text": "living.talk.e-n2.1"
     }
    ]
   },
@@ -1509,7 +1509,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-r2.0"
+     "text": "living.talk.e-r2.0"
     }
    ]
   },
@@ -1521,15 +1521,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-o2.0"
+     "text": "living.talk.w-o2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-o2.1"
+     "text": "living.talk.w-o2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.w-o2.2"
+     "text": "living.talk.w-o2.2"
     }
    ]
   },
@@ -1541,11 +1541,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-m3.0"
+     "text": "living.talk.w-m3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-m3.1"
+     "text": "living.talk.w-m3.1"
     }
    ]
   },
@@ -1557,11 +1557,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-m4.0"
+     "text": "living.talk.w-m4.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-m4.1"
+     "text": "living.talk.w-m4.1"
     }
    ]
   },
@@ -1573,15 +1573,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-a3.0"
+     "text": "living.talk.w-a3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-a3.1"
+     "text": "living.talk.w-a3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.w-a3.2"
+     "text": "living.talk.w-a3.2"
     }
    ]
   },
@@ -1593,7 +1593,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-n2.0"
+     "text": "living.talk.w-n2.0"
     }
    ]
   },
@@ -1605,11 +1605,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-r2.0"
+     "text": "living.talk.w-r2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-r2.1"
+     "text": "living.talk.w-r2.1"
     }
    ]
   },
@@ -1621,11 +1621,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-w3.0"
+     "text": "living.talk.w-w3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-w3.1"
+     "text": "living.talk.w-w3.1"
     }
    ]
   },
@@ -1637,7 +1637,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-o2.0"
+     "text": "living.talk.k-o2.0"
     }
    ]
   },
@@ -1649,11 +1649,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-m3.0"
+     "text": "living.talk.k-m3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-m3.1"
+     "text": "living.talk.k-m3.1"
     }
    ]
   },
@@ -1665,11 +1665,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-a2.0"
+     "text": "living.talk.k-a2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-a2.1"
+     "text": "living.talk.k-a2.1"
     }
    ]
   },
@@ -1681,7 +1681,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-n2.0"
+     "text": "living.talk.k-n2.0"
     }
    ]
   },
@@ -1693,11 +1693,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-r2.0"
+     "text": "living.talk.k-r2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-r2.1"
+     "text": "living.talk.k-r2.1"
     }
    ]
   },
@@ -1709,11 +1709,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-w3.0"
+     "text": "living.talk.k-w3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-w3.1"
+     "text": "living.talk.k-w3.1"
     }
    ]
   },
@@ -1725,7 +1725,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-w4.0"
+     "text": "living.talk.k-w4.0"
     }
    ]
   },
@@ -1737,11 +1737,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-o3.0"
+     "text": "living.talk.o-o3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-o3.1"
+     "text": "living.talk.o-o3.1"
     }
    ]
   },
@@ -1753,11 +1753,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-m3.0"
+     "text": "living.talk.o-m3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-m3.1"
+     "text": "living.talk.o-m3.1"
     }
    ]
   },
@@ -1769,11 +1769,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-a3.0"
+     "text": "living.talk.o-a3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-a3.1"
+     "text": "living.talk.o-a3.1"
     }
    ]
   },
@@ -1785,11 +1785,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-n2.0"
+     "text": "living.talk.o-n2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-n2.1"
+     "text": "living.talk.o-n2.1"
     }
    ]
   },
@@ -1801,11 +1801,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-r2.0"
+     "text": "living.talk.o-r2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-r2.1"
+     "text": "living.talk.o-r2.1"
     }
    ]
   },
@@ -1817,15 +1817,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-w3.0"
+     "text": "living.talk.o-w3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-w3.1"
+     "text": "living.talk.o-w3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.o-w3.2"
+     "text": "living.talk.o-w3.2"
     }
    ]
   },
@@ -1837,7 +1837,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-w4.0"
+     "text": "living.talk.o-w4.0"
     }
    ]
   },
@@ -1849,15 +1849,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-o2.0"
+     "text": "living.talk.v-o2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-o2.1"
+     "text": "living.talk.v-o2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.v-o2.2"
+     "text": "living.talk.v-o2.2"
     }
    ]
   },
@@ -1869,11 +1869,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-m3.0"
+     "text": "living.talk.v-m3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-m3.1"
+     "text": "living.talk.v-m3.1"
     }
    ]
   },
@@ -1885,11 +1885,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-a3.0"
+     "text": "living.talk.v-a3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-a3.1"
+     "text": "living.talk.v-a3.1"
     }
    ]
   },
@@ -1901,11 +1901,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-n2.0"
+     "text": "living.talk.v-n2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-n2.1"
+     "text": "living.talk.v-n2.1"
     }
    ]
   },
@@ -1917,11 +1917,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-r2.0"
+     "text": "living.talk.v-r2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-r2.1"
+     "text": "living.talk.v-r2.1"
     }
    ]
   },
@@ -1933,11 +1933,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-w3.0"
+     "text": "living.talk.v-w3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-w3.1"
+     "text": "living.talk.v-w3.1"
     }
    ]
   },
@@ -1949,7 +1949,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-w4.0"
+     "text": "living.talk.v-w4.0"
     }
    ]
   },
@@ -1961,15 +1961,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-n4.0"
+     "text": "living.talk.s-n4.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-n4.1"
+     "text": "living.talk.s-n4.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-n4.2"
+     "text": "living.talk.s-n4.2"
     }
    ]
   },
@@ -1981,11 +1981,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-n5.0"
+     "text": "living.talk.s-n5.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-n5.1"
+     "text": "living.talk.s-n5.1"
     }
    ]
   },
@@ -1997,7 +1997,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-n6.0"
+     "text": "living.talk.s-n6.0"
     }
    ]
   },
@@ -2009,15 +2009,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-n7.0"
+     "text": "living.talk.s-n7.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-n7.1"
+     "text": "living.talk.s-n7.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-n7.2"
+     "text": "living.talk.s-n7.2"
     }
    ]
   },
@@ -2029,11 +2029,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-nl1.0"
+     "text": "living.talk.h-nl1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-nl1.1"
+     "text": "living.talk.h-nl1.1"
     }
    ]
   },
@@ -2045,7 +2045,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-nl2.0"
+     "text": "living.talk.h-nl2.0"
     }
    ]
   },
@@ -2057,11 +2057,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-nl1.0"
+     "text": "living.talk.e-nl1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-nl1.1"
+     "text": "living.talk.e-nl1.1"
     }
    ]
   },
@@ -2073,11 +2073,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-nl2.0"
+     "text": "living.talk.e-nl2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-nl2.1"
+     "text": "living.talk.e-nl2.1"
     }
    ]
   },
@@ -2089,11 +2089,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-nl1.0"
+     "text": "living.talk.w-nl1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-nl1.1"
+     "text": "living.talk.w-nl1.1"
     }
    ]
   },
@@ -2105,11 +2105,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-nl2.0"
+     "text": "living.talk.w-nl2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-nl2.1"
+     "text": "living.talk.w-nl2.1"
     }
    ]
   },
@@ -2121,11 +2121,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-nl1.0"
+     "text": "living.talk.k-nl1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-nl1.1"
+     "text": "living.talk.k-nl1.1"
     }
    ]
   },
@@ -2137,11 +2137,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-nl1.0"
+     "text": "living.talk.o-nl1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-nl1.1"
+     "text": "living.talk.o-nl1.1"
     }
    ]
   },
@@ -2153,11 +2153,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-nl1.0"
+     "text": "living.talk.v-nl1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-nl1.1"
+     "text": "living.talk.v-nl1.1"
     }
    ]
   },
@@ -2169,15 +2169,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-z1.0"
+     "text": "living.talk.s-z1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-z1.1"
+     "text": "living.talk.s-z1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-z1.2"
+     "text": "living.talk.s-z1.2"
     }
    ]
   },
@@ -2189,15 +2189,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-z2.0"
+     "text": "living.talk.s-z2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-z2.1"
+     "text": "living.talk.s-z2.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-z2.2"
+     "text": "living.talk.s-z2.2"
     }
    ]
   },
@@ -2209,15 +2209,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-z3.0"
+     "text": "living.talk.s-z3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-z3.1"
+     "text": "living.talk.s-z3.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-z3.2"
+     "text": "living.talk.s-z3.2"
     }
    ]
   },
@@ -2229,15 +2229,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-z4.0"
+     "text": "living.talk.s-z4.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-z4.1"
+     "text": "living.talk.s-z4.1"
     },
     {
      "who": 0,
-     "text": "life.talk.s-z4.2"
+     "text": "living.talk.s-z4.2"
     }
    ]
   },
@@ -2249,7 +2249,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-z5.0"
+     "text": "living.talk.s-z5.0"
     }
    ]
   },
@@ -2261,11 +2261,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-z6.0"
+     "text": "living.talk.s-z6.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-z6.1"
+     "text": "living.talk.s-z6.1"
     }
    ]
   },
@@ -2277,15 +2277,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-z1.0"
+     "text": "living.talk.h-z1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.h-z1.1"
+     "text": "living.talk.h-z1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.h-z1.2"
+     "text": "living.talk.h-z1.2"
     }
    ]
   },
@@ -2297,7 +2297,7 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.h-z2.0"
+     "text": "living.talk.h-z2.0"
     }
    ]
   },
@@ -2309,15 +2309,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-z1.0"
+     "text": "living.talk.e-z1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-z1.1"
+     "text": "living.talk.e-z1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.e-z1.2"
+     "text": "living.talk.e-z1.2"
     }
    ]
   },
@@ -2329,11 +2329,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.e-z2.0"
+     "text": "living.talk.e-z2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.e-z2.1"
+     "text": "living.talk.e-z2.1"
     }
    ]
   },
@@ -2345,11 +2345,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-z1.0"
+     "text": "living.talk.w-z1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-z1.1"
+     "text": "living.talk.w-z1.1"
     }
    ]
   },
@@ -2361,11 +2361,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.w-z2.0"
+     "text": "living.talk.w-z2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.w-z2.1"
+     "text": "living.talk.w-z2.1"
     }
    ]
   },
@@ -2377,15 +2377,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-z1.0"
+     "text": "living.talk.k-z1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-z1.1"
+     "text": "living.talk.k-z1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.k-z1.2"
+     "text": "living.talk.k-z1.2"
     }
    ]
   },
@@ -2397,11 +2397,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-z2.0"
+     "text": "living.talk.k-z2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-z2.1"
+     "text": "living.talk.k-z2.1"
     }
    ]
   },
@@ -2413,15 +2413,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-z1.0"
+     "text": "living.talk.o-z1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-z1.1"
+     "text": "living.talk.o-z1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.o-z1.2"
+     "text": "living.talk.o-z1.2"
     }
    ]
   },
@@ -2433,11 +2433,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.o-z2.0"
+     "text": "living.talk.o-z2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.o-z2.1"
+     "text": "living.talk.o-z2.1"
     }
    ]
   },
@@ -2449,15 +2449,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-z1.0"
+     "text": "living.talk.v-z1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-z1.1"
+     "text": "living.talk.v-z1.1"
     },
     {
      "who": 0,
-     "text": "life.talk.v-z1.2"
+     "text": "living.talk.v-z1.2"
     }
    ]
   },
@@ -2469,11 +2469,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.v-z2.0"
+     "text": "living.talk.v-z2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.v-z2.1"
+     "text": "living.talk.v-z2.1"
     }
    ]
   },
@@ -2485,11 +2485,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-g1.0"
+     "text": "living.talk.s-g1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-g1.1"
+     "text": "living.talk.s-g1.1"
     }
    ]
   },
@@ -2501,11 +2501,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-g2.0"
+     "text": "living.talk.s-g2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-g2.1"
+     "text": "living.talk.s-g2.1"
     }
    ]
   },
@@ -2517,11 +2517,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-g3.0"
+     "text": "living.talk.s-g3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-g3.1"
+     "text": "living.talk.s-g3.1"
     }
    ]
   },
@@ -2533,11 +2533,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-g4.0"
+     "text": "living.talk.s-g4.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-g4.1"
+     "text": "living.talk.s-g4.1"
     }
    ]
   },
@@ -2549,11 +2549,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-g5.0"
+     "text": "living.talk.s-g5.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-g5.1"
+     "text": "living.talk.s-g5.1"
     }
    ]
   },
@@ -2565,11 +2565,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.s-g6.0"
+     "text": "living.talk.s-g6.0"
     },
     {
      "who": 1,
-     "text": "life.talk.s-g6.1"
+     "text": "living.talk.s-g6.1"
     }
    ]
   },
@@ -2581,11 +2581,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-g1.0"
+     "text": "living.talk.k-g1.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-g1.1"
+     "text": "living.talk.k-g1.1"
     }
    ]
   },
@@ -2597,11 +2597,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-g2.0"
+     "text": "living.talk.k-g2.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-g2.1"
+     "text": "living.talk.k-g2.1"
     }
    ]
   },
@@ -2613,11 +2613,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-g3.0"
+     "text": "living.talk.k-g3.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-g3.1"
+     "text": "living.talk.k-g3.1"
     }
    ]
   },
@@ -2629,15 +2629,15 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-g4.0"
+     "text": "living.talk.k-g4.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-g4.1"
+     "text": "living.talk.k-g4.1"
     },
     {
      "who": 0,
-     "text": "life.talk.k-g4.2"
+     "text": "living.talk.k-g4.2"
     }
    ]
   },
@@ -2649,11 +2649,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-g5.0"
+     "text": "living.talk.k-g5.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-g5.1"
+     "text": "living.talk.k-g5.1"
     }
    ]
   },
@@ -2665,11 +2665,11 @@
    "lines": [
     {
      "who": 0,
-     "text": "life.talk.k-g6.0"
+     "text": "living.talk.k-g6.0"
     },
     {
      "who": 1,
-     "text": "life.talk.k-g6.1"
+     "text": "living.talk.k-g6.1"
     }
    ]
   }

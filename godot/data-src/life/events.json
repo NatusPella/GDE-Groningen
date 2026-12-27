@@ -22,86 +22,86 @@
   {
    "id": "markt",
    "lines": [
-    "life.event.markt.0",
-    "life.event.markt.1",
-    "life.event.markt.2",
-    "life.event.markt.3",
-    "life.event.markt.4"
+    "living.event.markt.0",
+    "living.event.markt.1",
+    "living.event.markt.2",
+    "living.event.markt.3",
+    "living.event.markt.4"
    ],
    "extra": [
-    "life.event.markt.role.0",
-    "life.event.markt.role.1"
+    "living.event.markt.role.0",
+    "living.event.markt.role.1"
    ]
   },
   {
    "id": "artiest",
    "lines": [
-    "life.event.artiest.0",
-    "life.event.artiest.1",
-    "life.event.artiest.2",
-    "life.event.artiest.3",
-    "life.event.artiest.4"
+    "living.event.artiest.0",
+    "living.event.artiest.1",
+    "living.event.artiest.2",
+    "living.event.artiest.3",
+    "living.event.artiest.4"
    ],
    "extra": [
-    "life.event.artiest.role.0"
+    "living.event.artiest.role.0"
    ]
   },
   {
    "id": "studentenfeest",
    "lines": [
-    "life.event.studentenfeest.0",
-    "life.event.studentenfeest.1",
-    "life.event.studentenfeest.2",
-    "life.event.studentenfeest.3",
-    "life.event.studentenfeest.4"
+    "living.event.studentenfeest.0",
+    "living.event.studentenfeest.1",
+    "living.event.studentenfeest.2",
+    "living.event.studentenfeest.3",
+    "living.event.studentenfeest.4"
    ],
    "extra": [
-    "life.event.studentenfeest.role.0"
+    "living.event.studentenfeest.role.0"
    ]
   },
   {
    "id": "kermis",
    "lines": [
-    "life.event.kermis.0",
-    "life.event.kermis.1",
-    "life.event.kermis.2",
-    "life.event.kermis.3",
-    "life.event.kermis.4"
+    "living.event.kermis.0",
+    "living.event.kermis.1",
+    "living.event.kermis.2",
+    "living.event.kermis.3",
+    "living.event.kermis.4"
    ],
    "extra": [
-    "life.event.kermis.role.0"
+    "living.event.kermis.role.0"
    ]
   },
   {
    "id": "wandelgroep",
    "lines": [
-    "life.event.wandelgroep.0",
-    "life.event.wandelgroep.1",
-    "life.event.wandelgroep.2",
-    "life.event.wandelgroep.3",
-    "life.event.wandelgroep.4"
+    "living.event.wandelgroep.0",
+    "living.event.wandelgroep.1",
+    "living.event.wandelgroep.2",
+    "living.event.wandelgroep.3",
+    "living.event.wandelgroep.4"
    ],
    "extra": []
   },
   {
    "id": "hardloper",
    "lines": [
-    "life.event.hardloper.0",
-    "life.event.hardloper.1",
-    "life.event.hardloper.2",
-    "life.event.hardloper.3",
-    "life.event.hardloper.4"
+    "living.event.hardloper.0",
+    "living.event.hardloper.1",
+    "living.event.hardloper.2",
+    "living.event.hardloper.3",
+    "living.event.hardloper.4"
    ],
    "extra": []
   },
   {
    "id": "toerist",
    "lines": [
-    "life.event.toerist.0",
-    "life.event.toerist.1",
-    "life.event.toerist.2",
-    "life.event.toerist.3",
-    "life.event.toerist.4"
+    "living.event.toerist.0",
+    "living.event.toerist.1",
+    "living.event.toerist.2",
+    "living.event.toerist.3",
+    "living.event.toerist.4"
    ],
    "extra": []
   }
