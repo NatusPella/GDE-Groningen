@@ -31,7 +31,8 @@ const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 if (!world || !output) throw new Error('usage: node hero_export.mjs <built world directory> <output file>');
 
 // Surface codes of Gde.World.Surface per material group (plain, brick, glass, metal, tile, lit glass)
-const SURFACE = [0, 12, 0, 0, 5, 0];
+const GLASS = 15;
+const SURFACE = [0, 12, GLASS, 0, 5, GLASS];
 const srgb = (c) =>
   Math.max(0, Math.min(255, Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055) * 255)));
 const colour = (r, g, b, group) => (srgb(r) | (srgb(g) << 8) | (srgb(b) << 16) | (SURFACE[group] << 24)) >>> 0;
@@ -52,6 +53,55 @@ const counts = {
   underKits: 0,
   failed: 0,
 };
+
+// Below hero level the game draws a window as one dark slab: its glass shader still reads as a window, plain triangles
+// read as black boxes before the wall. Every upright rectangle of glass of window size gets a frame, a mullion and a sill.
+const FRAME = 0x00cfdfe6; // 0xe6dfcf, stored as blue, green, red
+const SILL = 0x009aa3ab;
+function frameWindows(model) {
+  const corner = (t, k) => model.pos.slice(9 * t + 3 * k, 9 * t + 3 * k + 3);
+  const extra = { pos: [], col: [] };
+  for (let t = 0; t + 1 < model.col.length; t++) {
+    if (model.col[t] >>> 24 !== GLASS || model.col[t + 1] >>> 24 !== GLASS) continue;
+    const points = new Map();
+    for (const u of [t, t + 1])
+      for (let k = 0; k < 3; k++) {
+        const p = corner(u, k);
+        points.set(p.map((v) => Math.round(v * 200)).join(), p);
+      }
+    if (points.size !== 4) continue;
+    const [a, b, c] = [corner(t, 0), corner(t, 1), corner(t, 2)];
+    const e = b.map((v, i) => v - a[i]),
+      f = c.map((v, i) => v - a[i]);
+    const nx = e[1] * f[2] - e[2] * f[1],
+      ny = e[2] * f[0] - e[0] * f[2],
+      nz = e[0] * f[1] - e[1] * f[0];
+    const length = Math.hypot(nx, ny, nz);
+    if (length < 1e-6 || Math.abs(ny) / length > 0.1) continue;
+    const n = [nx / length, 0, nz / length],
+      side = [n[2], 0, -n[0]];
+    const all = [...points.values()];
+    const along = all.map((p) => p[0] * side[0] + p[2] * side[2]);
+    const heights = all.map((p) => p[1]);
+    const [u0, u1, y0, y1] = [Math.min(...along), Math.max(...along), Math.min(...heights), Math.max(...heights)];
+    if (u1 - u0 < 0.5 || u1 - u0 > 4 || y1 - y0 < 0.6 || y1 - y0 > 3.2) continue;
+    const depth = all[0][0] * n[0] + all[0][2] * n[2];
+    const at = (u, y, out) => [side[0] * u + n[0] * (depth + out), y, side[2] * u + n[2] * (depth + out)];
+    const quad = (p, q, r, s, colour) => {
+      extra.pos.push(...p, ...q, ...r, ...p, ...r, ...s);
+      extra.col.push(colour, colour);
+    };
+    // counter-clockwise seen from outside: side x up = n. The frame is one larger rectangle just behind the glass
+    const rect = (a0, a1, b0, b1, out, colour) => quad(at(a0, b0, out), at(a1, b0, out), at(a1, b1, out), at(a0, b1, out), colour);
+    rect(u0 - 0.08, u1 + 0.08, y0 - 0.02, y1 + 0.08, -0.015, FRAME);
+    if (u1 - u0 > 1.1) rect((u0 + u1) / 2 - 0.025, (u0 + u1) / 2 + 0.025, y0, y1, 0.015, FRAME);
+    rect(u0 - 0.1, u1 + 0.1, y0 - 0.1, y0 - 0.02, 0.05, SILL);
+    t++;
+  }
+  for (const v of extra.pos) model.pos.push(v);
+  for (const v of extra.col) model.col.push(v);
+  return model;
+}
 
 const add = (model) => {
   if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
@@ -92,13 +142,14 @@ function hero(entry, P) {
   const key = `${entry.id}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}${P.rk ? ':' + P.rk : ''}`;
   let hit = cache.get(key);
   if (!hit) {
-    const make = (builder, level) => {
+    const make = (builder, level, framed) => {
       const B = new HeroBuilder(level);
       for (const _ of builder(B, P)) void _; // eslint-disable-line no-unused-vars
-      return add(fromBuilder(B));
+      const model = fromBuilder(B);
+      return add(framed ? frameWindows(model) : model);
     };
     // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
-    cache.set(key, (hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1), far: make(entry.far, 1) }));
+    cache.set(key, (hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1, !ICONS.has(entry.id)), far: make(entry.far, 1) }));
   }
   return hit;
 }
@@ -208,6 +259,7 @@ function landmark(b, ring) {
     y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
   const model = { pos: [], col: [] };
   for (const geometry of geometries) triangles(geometry, x, y, model);
+  frameWindows(model);
   twoSided(model);
   const near = add(model);
   if (near < 0) return false;

@@ -150,7 +150,15 @@ void fragment() {
 
     int trim = int(round(trim_value));
     vec3 ray = normalize(render_position - CAMERA_POSITION_WORLD);
-    if (surface == 13 || surface == 14) {
+    if (surface == 15) {
+        // glass of a landmark model: the sky in it, darker looking down, and lit here and there at night
+        vec3 mirrored = reflect(ray, n);
+        float sky = smoothstep(-0.3, 0.7, mirrored.y);
+        vec2 id = floor(p.xz * 0.45) + floor(p.y * 0.34);
+        colour = mix(vec3(0.03, 0.045, 0.06), vec3(0.2, 0.29, 0.38), sky) + colour * 0.5 + 0.05 * noise(p.xz * 0.6 + p.y);
+        glow = gde_window_light(id, COLOR.r) * step(hash21(id), 0.45);
+        rough = 0.08;
+    } else if (surface == 13 || surface == 14) {
         // glass of a modelled window: the UVs are metres on the pane
         float near_by = clamp(2.0 - length(fwidth(UV)) * 4.0, 0.0, 1.0);
         vec2 id = floor(render_position.xz * 0.6) + floor(render_position.y * 0.33);
