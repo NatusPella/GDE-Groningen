@@ -37,33 +37,35 @@ public partial class Main
         map.Version++;
     }
 
-    // the police and the mission move while you look; only the host knows them
+    // the police and the mission move while you look
     private void LiveOverlay(MapState map)
     {
         var changed = map.Areas.Count + map.Units.Count + map.MissionPoints.Count;
         map.Areas.Clear();
         map.Units.Clear();
         map.MissionPoints.Clear();
-        if (!Guest)
+        // police files and story runs come with the shared save; only the units are the host's own
+        var police = _session.Police.Status(Me);
+        if (police.Phase == PolicePhase.Search) map.Areas.Add(new MapArea(police.SearchCenter.X, police.SearchCenter.Y, police.SearchRadius, true));
+        if (police.Stars > 0)
         {
-            var police = _session.Police.Status(Me);
-            if (police.Phase == PolicePhase.Search) map.Areas.Add(new MapArea(police.SearchCenter.X, police.SearchCenter.Y, police.SearchRadius, true));
-            if (police.Stars > 0)
+            if (Guest) _lan!.Guest?.CopyPursuit(Me, map.Units);
+            else
                 for (var i = 0; i < _session.Police.UnitSlots; i++)
                     if (_session.Police.TryGetUnit(i, out var unit) && unit.Target == Me)
                         map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading));
-            var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
-            if (run?.Current is { } stage)
-            {
-                if (stage.At is { } at && stage.Kind != StageKind.Route) map.Areas.Add(new MapArea(at.X, at.Y, at.Radius, false));
-                if (stage.Kind == StageKind.Route)
-                {
-                    foreach (var p in stage.Points) map.MissionPoints.Add(new Gde.World.Point(p.X, p.Y));
-                    map.MissionFrom = Math.Min(run.Count, stage.Points.Length);
-                }
-            }
-            if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
         }
+        var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
+        if (run?.Current is { } stage)
+        {
+            if (stage.At is { } at && stage.Kind != StageKind.Route) map.Areas.Add(new MapArea(at.X, at.Y, at.Radius, false));
+            if (stage.Kind == StageKind.Route)
+            {
+                foreach (var p in stage.Points) map.MissionPoints.Add(new Gde.World.Point(p.X, p.Y));
+                map.MissionFrom = Math.Min(run.Count, stage.Points.Length);
+            }
+        }
+        if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
         if (changed + map.Areas.Count + map.Units.Count + map.MissionPoints.Count > 0) map.Version++;
     }
 

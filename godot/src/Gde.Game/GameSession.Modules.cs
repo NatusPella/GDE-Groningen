@@ -37,6 +37,8 @@ public sealed partial class GameSession
     public ServicesModule Services { get; private set; } = null!;
     public CombatCatalog CombatCatalog { get; private set; } = null!;
     public CombatSystem Combat { get; private set; } = null!;
+    public ArenaSystem Arena { get; private set; } = null!;
+    public Gde.Moves.ColourSystem Colours { get; } = new();
     public CombatSurroundings CombatSurroundings { get; private set; } = null!;
     public ActivitySystem Activities { get; private set; } = null!;
     public FootballCareerSystem Football { get; private set; } = null!;
@@ -87,6 +89,8 @@ public sealed partial class GameSession
             player => Story.MissionOf(player) is not null, Gde.Game.Combat.CombatSurroundings.LoadHospitals(WorldDirectory));
         Combat = new CombatSystem(CombatCatalog, new ShopArsenal(Economy.Shop), CombatSurroundings);
         Simulation.Add(Combat);
+        Arena = new ArenaSystem(Economy.Wallet, player => !Combat.View(player).Passive && Vehicles.VehicleOf(player) is null);
+        Simulation.Add(Arena);
         Simulation.Add(new CyclistSystem(Traffic, Vehicles));
         Rage = new RoadRageSystem(Traffic, Vehicles, Economy.Wallet) { Health = player => Combat.View(player).Health };
         Simulation.Add(Rage);
@@ -136,6 +140,7 @@ public sealed partial class GameSession
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Gde.Anim.PostureSystem());
+        Simulation.Add(Colours);
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);

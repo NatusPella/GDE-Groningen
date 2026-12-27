@@ -66,6 +66,34 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
 
     public bool IsBusy(PlayerId player) => Seat(player, out _) is not null;
 
+    /// <summary>What a guest needs to set up the same turn as the host's.</summary>
+    public (string Activity, Difficulty Difficulty, int Option, ulong Seed)? Setup(PlayerId player) =>
+        Seat(player, out var session) is { } seat ? (session!.Definition.Id, seat.Difficulty, session.Option, session.Seed) : null;
+
+    /// <summary>On a guest, whose own simulation never steps: show the host's turn as if it ran here.</summary>
+    public void Mirror(PlayerId player, ActivityRun run, string activity, Difficulty difficulty, int option, ulong seed)
+    {
+        if (data.Find(activity) is not { } def) return;
+        _sessions.RemoveAll(s => s.Players.Exists(p => p.Id == player));
+        var session = new Session(def, option, seed) { Running = true };
+        session.Players.Add(new Participant(player, difficulty) { State = State.Playing, Run = run });
+        _sessions.Add(session);
+    }
+
+    public void Unmirror(PlayerId player) => _sessions.RemoveAll(s => s.Players.Exists(p => p.Id == player));
+
+    /// <summary>A fresh turn like the host's, to fill with <see cref="RunState"/>.</summary>
+    public ActivityRun? Fresh(PlayerId player, string activity, Difficulty difficulty, int option, ulong seed, WorldPos position)
+    {
+        if (data.Find(activity) is not { } def || !RuleBook.Knows(def.Rules)) return null;
+        var run = RuleBook.Create(new RunSetup(def, data, difficulty, option, seed, _world)
+        {
+            Starter = player, Position = position, Fixtures = Fixtures, Football = data.Football,
+        });
+        if (run is FishingRun fishing) (fishing.Book, fishing.Box) = (Book(player.Value), Box(player));
+        return run;
+    }
+
     private static string RecordKey(string activity, Difficulty difficulty, int option)
     {
         var id = option == 0 ? activity : $"{activity}#{option.ToString(CultureInfo.InvariantCulture)}";

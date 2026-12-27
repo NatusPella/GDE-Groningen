@@ -49,6 +49,7 @@ public partial class Main
         _remote?.Hear(happened);
         _cityView?.Handle(happened, Focus);
         _activities?.Handle(happened);
+        _arena?.Handle(happened);
         _interiors?.Handle(happened);
         _sideJobs?.Handle(happened);
         _craft?.Handle(happened);
