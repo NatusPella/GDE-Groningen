@@ -1,6 +1,8 @@
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
+using Gde.Places;
+using Gde.Transit;
 using Gde.World;
 using Godot;
 
@@ -19,7 +21,8 @@ public partial class MapScreen : Control
     private readonly MapCanvas _canvas;
     private readonly PanelContainer _bar;
     private readonly Label _barTitle, _barInfo;
-    private readonly Button _barChoose, _barTravel;
+    private readonly Button _barChoose;
+    private readonly VBoxContainer _barRides = new();
     private readonly HBoxContainer _modes = new();
     private double _x, _y, _pressedX, _pressedY;
     private float _scale = 0.6f;
@@ -28,6 +31,9 @@ public partial class MapScreen : Control
     private string _travelTopic = "";
     private (double X, double Y)? _picked;
     private readonly List<Rect2> _labels = [];
+    private readonly PanelContainer _legend = new() { Visible = false };
+    private readonly int[] _sites = new int[4000];
+    private readonly HashSet<(int, int)> _taken = [];
 
     public event Action<double, double>? WaypointChosen;
     public event Action? WaypointCleared;
@@ -72,6 +78,7 @@ public partial class MapScreen : Control
         top.AddChild(Toggle("map.layer.names", on => _names = on));
         top.AddChild(Toggle("map.layer.places", on => _places = on));
         top.AddChild(Toggle("map.layer.fog", on => _fog = on));
+        top.AddChild(Button("map.legend", () => _legend.Visible = !_legend.Visible));
         top.AddChild(Button("map.close", Close));
         AddChild(top);
 
@@ -84,6 +91,11 @@ public partial class MapScreen : Control
         footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft, LayoutPresetMode.Minsize, 16);
         footer.GrowVertical = GrowDirection.Begin;
 
+        AddChild(_legend);
+        _legend.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterRight, LayoutPresetMode.Minsize, 16);
+        _legend.GrowHorizontal = GrowDirection.Begin;
+        _legend.GrowVertical = GrowDirection.Both;
+
         _bar = new PanelContainer { Visible = false };
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) };
         _barTitle = new Label();
@@ -94,19 +106,56 @@ public partial class MapScreen : Control
         box.AddChild(_barTitle);
         box.AddChild(_barInfo);
         box.AddChild(_barChoose);
-        _barTravel = new Button { Text = T("map.travel.propose") };
-        _barTravel.Pressed += () =>
-        {
-            TravelProposed?.Invoke(_travelTopic);
-            HideBar();
-        };
-        box.AddChild(_barTravel);
+        box.AddChild(_barRides);
         box.AddChild(Button("map.cancel", HideBar));
         _bar.AddChild(box);
         AddChild(_bar);
     }
 
     private string T(string key) => _texts[new TextKey(key)];
+
+    /// <summary>One switch per category of places, each with its own icon.</summary>
+    public void BuildLegend()
+    {
+        if (_legend.GetChildCount() > 0) return;
+        var rows = new VBoxContainer();
+        _legend.AddChild(rows);
+        foreach (var category in Enum.GetValues<MarkerCategory>())
+        {
+            if (category == MarkerCategory.Scenery) continue;
+            var line = new HBoxContainer();
+            var icon = new MapCanvas(c => MapIcons.Draw(c, c.GetThemeDefaultFont(), new Vector2(14, 14), category))
+            {
+                CustomMinimumSize = new Vector2(28, 28),
+            };
+            var toggle = new CheckBox { Text = _texts[PlaceCatalog.CategoryName(category)], ButtonPressed = _state.Layers.Shows(category) };
+            toggle.AddThemeFontSizeOverride("font_size", 18);
+            toggle.Toggled += on => _state.Layers.Set(category, on);
+            line.AddChild(icon);
+            line.AddChild(toggle);
+            rows.AddChild(line);
+        }
+    }
+
+    private void PaintSites(MapCanvas canvas, Font font, in MapView view)
+    {
+        if (!_places || _state.Sites is not { } sites) return;
+        var (x0, y0) = view.ToWorld(Vector2.Zero);
+        var (x1, y1) = view.ToWorld(Size);
+        var count = Markers.Query(sites, x0, y0, x1, y1, MapIcons.Tier(_scale), _state.Layers.Hidden, _sites);
+        _taken.Clear();
+        for (var i = 0; i < count; i++)
+        {
+            var site = sites[_sites[i]];
+            if (Markers.Category(site.Kind) is not { } category || !Seen(site.X, site.Y)) continue;
+            var at = view.ToScreen(site.X, site.Y);
+            // the most important came first: what would cover it is left out
+            if (!_taken.Add(((int)Math.Floor(at.X / 22), (int)Math.Floor(at.Y / 22)))) continue;
+            MapIcons.Draw(canvas, font, at, category);
+            if (_names && _scale > 0.9f && category == MarkerCategory.Landmarks && site.Name is { } name)
+                MapPainter.Name(canvas, font, at + new Vector2(0, 22), _texts[name], 15, MapStyle.Ink, MapStyle.Paper);
+        }
+    }
 
     private Button Button(string key, Action pressed)
     {
@@ -175,7 +224,7 @@ public partial class MapScreen : Control
     {
         var (x, y) = View.ToWorld(screen);
         bool Near(double px, double py) => View.ToScreen(px, py).DistanceTo(screen) <= SnapPx;
-        var place = _state.Map?.Places.Where(p => p.Kind != PlaceKind.Neighbourhood && _places && Seen(p.X, p.Y))
+        var place = _state.Map?.Places.Where(p => p.Kind != PlaceKind.Neighbourhood && _places && Seen(p.X, p.Y) && Listed(p.Kind))
             .FirstOrDefault(p => Near(p.X, p.Y));
         var destination = place is null ? _state.Map?.Province.Destinations.Values.FirstOrDefault(d => Near(d.X, d.Y)) : null;
         var sign = place is null && destination is null && ShowSigns ? SignAt(x, y) : null;
@@ -186,20 +235,66 @@ public partial class MapScreen : Control
         _barTitle.Text = destination is not null ? destination.Station ? string.Format(T("map.pick.station"), destination.Name) : destination.Name
             : waypoint ? T("map.pick.waypoint")
             : sign is not null ? T("map.pick.signpost")
-            : place is null ? T("map.pick.spot")
+            : place is null ? SiteName(x, y) ?? T("map.pick.spot")
             : place.Name.Length > 0 ? place.Name : T("map.pick.garage");
         _travelTopic = destination is not null ? MapSystem.TravelTopic(destination) : waypoint ? MapSystem.TravelToWaypointTopic : "";
-        _barTravel.Visible = _travelTopic.Length > 0;
         var metres = Router.Distance(_state.At, new Gde.World.Point(x, y));
         _barInfo.Text = string.Format(T("map.pick.distance"), MapText.Distance(_texts, metres));
         if (sign is not null) _barInfo.Text += "\n" + string.Join("\n", sign.Panels.SelectMany(p => p.Lines)
             .Select(l => string.Format(T("map.signpost.line"), l.Name, MapText.Distance(_texts, l.Km * 1000))).Distinct());
+        ShowRides(x, y);
         _barChoose.Text = T(waypoint ? "map.waypoint.remove" : "map.waypoint.set");
         _bar.Visible = true;
         _bar.ResetSize();
         _bar.Position = (screen + new Vector2(18, 18)).Clamp(Vector2.Zero, (Size - _bar.GetCombinedMinimumSize()).Max(Vector2.Zero));
         if (_controller) _barChoose.GrabFocus();
     }
+
+    /// <summary>The ways from here to a place; null leaves the group trip without a price.</summary>
+    public Func<WorldPos, WorldPos, IReadOnlyList<TravelOption>>? Rides { get; set; }
+
+    private void ShowRides(double x, double y)
+    {
+        foreach (var child in _barRides.GetChildren())
+        {
+            _barRides.RemoveChild(child);
+            child.QueueFree();
+        }
+        if (_travelTopic.Length == 0) return;
+        var topic = _travelTopic;
+        void Add(string text, string vote, bool blocked)
+        {
+            var button = new Button { Text = text, Disabled = blocked };
+            button.Pressed += () =>
+            {
+                TravelProposed?.Invoke(vote);
+                HideBar();
+            };
+            _barRides.AddChild(button);
+        }
+        if (Rides is null)
+        {
+            Add(T("map.travel.propose"), topic, false);
+            return;
+        }
+        foreach (var option in Rides(new WorldPos(_state.At.X, _state.At.Y), new WorldPos(x, y)))
+        {
+            var label = string.Format(T($"map.travel.{option.Mode}"), option.Line);
+            var text = string.Format(T("map.travel.option"), label, option.Price, Math.Max(1, (int)Math.Round(option.Seconds / 60)));
+            if (_state.Players.Count(p => p.Connected) > 1) text += " " + T("map.travel.together");
+            if (option.Blocked is { } why) text = $"{label} · {_texts[why]}";
+            Add(text, MapSystem.With(topic, option.Mode), option.Blocked is not null);
+        }
+    }
+
+    private string? SiteName(double x, double y) =>
+        _places && _state.Sites is { } sites && sites.Nearest(SiteSet.All, x, y, SnapPx / _scale) is var i and >= 0
+            && Markers.Category(sites[i].Kind) is { } category && _state.Layers.Shows(category)
+            ? sites[i].Name is { } name ? _texts[name] : _texts[PlaceCatalog.CategoryName(category)]
+            : null;
+
+    private bool Listed(PlaceKind kind) =>
+        _state.Layers.Shows(kind == PlaceKind.Garage ? MarkerCategory.Garages : MarkerCategory.Landmarks);
 
     private bool ShowSigns => _places && _scale > 1.2f;
 
@@ -320,13 +415,14 @@ public partial class MapScreen : Control
             {
                 if (_names && _scale is > 0.15f and < 1.6f) MapPainter.Name(canvas, font, at, place.Name, 17, MapStyle.Ink, MapStyle.Paper);
             }
-            else if (_places && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
+            else if (_state.Sites is null && _places && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
             {
                 MapPainter.Badge(canvas, at, place.Kind);
                 if (_names && _scale > 0.9f && place.Name.Length > 0) MapPainter.Name(canvas, font, at + new Vector2(0, 22), place.Name, 15, MapStyle.Ink, MapStyle.Paper);
             }
         }
-        if (_places)
+        PaintSites(canvas, font, view);
+        if (_places && _state.Layers.Shows(MarkerCategory.Transit))
             foreach (var station in map.Province.Destinations.Values)
                 if (station.Station && view.ToScreen(station.X, station.Y) is var at && OnScreen(at) && _scale > 0.02f)
                     canvas.DrawCircle(at, 5, MapStyle.Ink);

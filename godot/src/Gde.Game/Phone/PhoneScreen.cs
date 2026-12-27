@@ -23,6 +23,9 @@ public partial class PhoneScreen : Control
     private double _ringing;
     private int _seen = -1;
 
+    /// <summary>What a contact can do for the caller: the line they answer with (null keeps their small talk) and buttons.</summary>
+    public Func<string, (string? Line, List<(string Label, ICommand Command)> Actions)>? Service { get; set; }
+
     public event Action<ICommand>? Command;
     public event Action? Closed;
 
@@ -211,8 +214,20 @@ public partial class PhoneScreen : Control
     {
         Clear(_detail);
         Text(_detail, _texts[contact.Name], 28);
-        Text(_detail, T(contact.Lines[_random.Below(contact.Lines.Length)]));
-        Row(_detail, T("phone.hang_up"), HangUp).GrabFocus();
+        var (line, actions) = Service?.Invoke(contact.Id) ?? (null, []);
+        Text(_detail, line ?? T(contact.Lines[_random.Below(contact.Lines.Length)]));
+        Button? first = null;
+        foreach (var (label, command) in actions)
+        {
+            var button = Row(_detail, label, () =>
+            {
+                Command?.Invoke(command);
+                HangUp();
+            });
+            first ??= button;
+        }
+        var hangUp = Row(_detail, T("phone.hang_up"), HangUp);
+        (first ?? hangUp).GrabFocus();
     }
 
     private void HangUp()

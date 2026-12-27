@@ -1,0 +1,183 @@
+using Gde.Core;
+using Gde.Game.Controls;
+using Gde.Game.Craft;
+using Gde.Game.Ui;
+using Gde.Transit;
+using Godot;
+
+namespace Gde.Game.Transit;
+
+/// <summary>
+/// The screen side of driving a train, gliding, the pigeon and the tower: the prompt, the keys, the instruments, and
+/// for the glider and the pigeon their own model and camera.
+/// </summary>
+public sealed partial class PlayViews(GameSession session, Texts texts, Func<PlayerId> me, Action<ICommand> send) : Node3D
+{
+    private Label _prompt = null!, _info = null!;
+    private Camera3D _camera = null!;
+    private Camera3D? _before;
+    private Node3D _glider = null!, _bird = null!;
+    private int _lever;
+    private bool _prompting, _onFoot, _blocked;
+    private WorldPos _at;
+
+    /// <summary>Something here moves the player, so walking keys must not.</summary>
+    public bool Flying => session.Craft.Gliders.Of(me()) is not null || session.Craft.Pigeons.Of(me()) is not null;
+
+    private bool Controlling => Flying || session.Craft.Atc.Of(me()) is not null;
+
+    private string T(string key, params object[] args) => string.Format(texts[new TextKey(key)], args);
+
+    public override void _Ready()
+    {
+        var layer = new CanvasLayer { Layer = 3 };
+        AddChild(layer);
+        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(root);
+        root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));
+        root.AddChild(_info = Banner(Control.LayoutPreset.CenterTop, 70));
+        AddChild(_camera = new Camera3D { Far = 32000, Fov = 70 });
+        AddChild(_glider = Model(MapWhite, (new Vector3(16, 0.12f, 1.1f), Vector3.Zero), (new Vector3(0.7f, 0.8f, 6.5f), new Vector3(0, -0.1f, 0.8f)),
+            (new Vector3(3, 0.1f, 0.6f), new Vector3(0, 0.5f, 4)), (new Vector3(0.1f, 1.2f, 0.7f), new Vector3(0, 0.6f, 4))));
+        AddChild(_bird = Model(new Color(0.55f, 0.57f, 0.62f), (new Vector3(0.16f, 0.16f, 0.36f), Vector3.Zero), (new Vector3(0.62f, 0.03f, 0.14f), new Vector3(0, 0.05f, 0)),
+            (new Vector3(0.1f, 0.1f, 0.1f), new Vector3(0, 0.1f, -0.22f))));
+    }
+
+    private static readonly Color MapWhite = new(0.95f, 0.95f, 0.93f);
+
+    private static Node3D Model(Color color, params (Vector3 Size, Vector3 At)[] boxes)
+    {
+        var node = new Node3D { Visible = false };
+        var material = new StandardMaterial3D { AlbedoColor = color };
+        foreach (var (size, at) in boxes) node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = material });
+        return node;
+    }
+
+    private static Label Banner(Control.LayoutPreset preset, float top)
+    {
+        var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        label.AddThemeFontSizeOverride("font_size", 24);
+        label.AddThemeColorOverride("font_color", UiTheme.Paper);
+        label.AddThemeColorOverride("font_outline_color", UiTheme.Ink);
+        label.AddThemeConstantOverride("outline_size", 8);
+        label.SetAnchorsAndOffsetsPreset(preset);
+        label.GrowHorizontal = Control.GrowDirection.Both;
+        label.OffsetTop = label.OffsetBottom = top;
+        return label;
+    }
+
+    private static void Say(Label label, string? text)
+    {
+        label.Visible = text is not null;
+        if (text is not null) label.Text = text;
+    }
+
+    public override void _UnhandledInput(InputEvent happened)
+    {
+        if (happened is InputEventKey { Echo: true } || _blocked || !_onFoot && !Controlling) return;
+        var (id, input) = (me(), GameInput.Shared);
+        bool Is(string action) => input.Pressed(happened, action);
+        bool Key(Key key) => happened is InputEventKey { Pressed: true } k && k.PhysicalKeycode == key;
+        var interact = Is("foot_interact");
+        if (session.Craft.Atc.Of(id) is not null)
+        {
+            if (Is("choose_1")) send(new AtcAnswer(id, true));
+            else if (Is("choose_2")) send(new AtcAnswer(id, false));
+            else if (Key(Godot.Key.X) || Is("minigame_quit")) send(new AtcStart(id, false));
+            else if (!interact) return;
+        }
+        else if (session.Craft.Pigeons.Of(id) is not null)
+        {
+            if (Key(Godot.Key.X) || Is("minigame_quit")) send(new PigeonMode(id, false));
+            else if (!interact) return;
+        }
+        else if (session.Craft.Gliders.Of(id) is not null)
+        {
+            if (!interact) return;
+            send(new LeaveGlider(id));
+        }
+        else if (!_prompting) return;
+        else if (Is("foot_use") && session.Trains?.CabNear(_at) is { } train) send(new DriveTrainCommand(id, train));
+        else if (interact && session.Craft.Gliders.Near(_at.X, _at.Y)) send(new BoardGlider(id));
+        else if (interact && PigeonSystem.AtSpot(_at.X, _at.Y)) send(new PigeonMode(id, true));
+        else if (interact && session.Craft.Atc.AtDesk(_at.X, _at.Y)) send(new AtcStart(id, true));
+        else return;
+        GetViewport().SetInputAsHandled();
+    }
+
+    public void Update(WorldPos at, bool onFoot, bool blocked, double originX, double originY, double delta)
+    {
+        (_at, _onFoot, _blocked) = (at, onFoot && !blocked, blocked);
+        var id = me();
+        var input = GameInput.Shared;
+        double Axis(string plus, string minus) => input.Strength(plus) - input.Strength(minus);
+        var glider = session.Craft.Gliders.Of(id);
+        var bird = session.Craft.Pigeons.Of(id);
+        var atc = session.Craft.Atc.Of(id);
+        var speed = session.Trains?.Driving(id);
+
+        _prompting = _onFoot && !Controlling && speed is null;
+        Say(_prompt, !_prompting ? null
+            : session.Trains?.CabNear(at) is not null ? T("transit.train.take_prompt")
+            : session.Craft.Gliders.Near(at.X, at.Y) ? T("transit.glider.prompt")
+            : PigeonSystem.AtSpot(at.X, at.Y) ? T("transit.pigeon.prompt")
+            : session.Craft.Atc.AtDesk(at.X, at.Y) ? T("transit.atc.prompt")
+            : null);
+
+        if (speed is { } metres)
+        {
+            var lever = input.Strength("vehicle_gas") > 0.2 ? 1 : input.Strength("vehicle_brake") > 0.2 ? -1 : 0;
+            if (lever != _lever) send(new ThrottleCommand(id, _lever = lever));
+            Say(_info, T("transit.train.speed", (int)Math.Round(metres * 3.6),
+                T(lever > 0 ? "transit.train.power" : lever < 0 ? "transit.train.braking" : "transit.train.coast")));
+        }
+        else _lever = 0;
+
+        if (glider is not null)
+        {
+            send(new GliderControl(id, Axis("vehicle_right", "vehicle_left"), Axis("foot_back", "foot_forward")));
+            var ground = session.World.GroundHeight(glider.X, glider.Y);
+            Fly(_glider, glider.X, glider.Y, ground + glider.Altitude + 1.2, glider.Heading, (float)(-glider.Turn * 0.4), 18, 5, originX, originY, delta);
+            Say(_info, T("transit.glider.hud", (int)glider.Altitude, (int)(glider.Speed * 3.6), (-glider.Sink).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL"))));
+        }
+        else if (bird is not null)
+        {
+            var drop = input.Strength("foot_use") > 0.5;
+            send(new PigeonControl(id, Axis("vehicle_right", "vehicle_left"), input.Strength("vehicle_handbrake") - input.Strength("foot_sneak"), drop));
+            var ground = session.World.GroundHeight(bird.X, bird.Y);
+            Fly(_bird, bird.X, bird.Y, ground + bird.Altitude, bird.Heading, (float)(-bird.Turn * 0.6), 2.2f, 0.7f, originX, originY, delta);
+            Say(_info, T("transit.pigeon.hud", bird.Score, (int)bird.Altitude));
+        }
+        else if (atc is not null)
+            Say(_info, string.Join("\n", T("transit.atc.title", atc.Done + 1, AtcSystem.Requests, atc.Good), T($"transit.atc.{atc.Ask}", atc.Callsign),
+                atc.Busy > 0 ? T("transit.atc.busy", (int)Math.Ceiling(atc.Busy)) : T("transit.atc.free"), T("transit.atc.help")));
+        else if (speed is null) Say(_info, null);
+
+        _glider.Visible = glider is not null;
+        _bird.Visible = bird is not null;
+        if (!Flying && _before is not null)
+        {
+            _before.MakeCurrent();
+            _before = null;
+        }
+    }
+
+    private void Fly(Node3D model, double x, double y, double height, double heading, float roll, float back, float up, double originX, double originY, double delta)
+    {
+        var position = new Vector3((float)(x - originX), (float)height, (float)(y - originY));
+        var forward = new Vector3((float)Math.Cos(heading), 0, (float)Math.Sin(heading));
+        model.Position = position;
+        model.Rotation = new Vector3(0, (float)(-heading - Math.PI / 2), roll);
+        var wanted = position - forward * back + Vector3.Up * up;
+        if (_before is null)
+        {
+            _before = GetViewport().GetCamera3D();
+            _camera.Position = wanted;
+            _camera.MakeCurrent();
+        }
+        // the world origin shifts while flying: never lag more than the arm
+        else _camera.Position = _camera.Position.DistanceTo(wanted) > back ? wanted : _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8));
+        _camera.LookAt(position + forward * 4);
+    }
+}

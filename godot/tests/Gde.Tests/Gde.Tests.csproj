@@ -16,8 +16,8 @@
     <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
     <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />
     <GameSource Include="../../src/Gde.Game/SideJobs/SideJobHost.cs;../../src/Gde.Game/SideJobs/ProvinceSideJobWorld.cs" />
-    <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs" />
-    <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Menu/ProfileSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs;../../src/Gde.Game/Craft/GliderSystem.cs;../../src/Gde.Game/Craft/PigeonSystem.cs;../../src/Gde.Game/Craft/AtcSystem.cs" />
+    <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Phone/PhoneServices.cs;../../src/Gde.Game/Menu/ProfileSystem.cs" />
     <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs" />
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs" />
     <!-- the engine-free parts of input -->

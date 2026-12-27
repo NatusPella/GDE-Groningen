@@ -49,6 +49,13 @@ public sealed class BusSystem : ISystem
         Stops = StopsOf(lines, placesIndexJson);
     }
 
+    /// <summary>Live positions that replace the timetable of the lines they cover; null in the own timetable.</summary>
+    public ILiveBuses? Live { get; set; }
+
+    private int Vehicles(int line) => Live is { } live && live.Covers(line)
+        ? live.Of(line, _scratch)
+        : _lines[line].Active(_clock.DaySeconds, _scratch);
+
     public string Key => "transit.buses";
     public IReadOnlyList<ServiceLine> Lines => _lines;
     public IReadOnlyList<BusStop> Stops { get; }
@@ -86,7 +93,7 @@ public sealed class BusSystem : ISystem
         {
             var box = _boxes[l];
             if (centre.X < box.MinX - radius || centre.X > box.MaxX + radius || centre.Y < box.MinY - radius || centre.Y > box.MaxY + radius) continue;
-            var active = _lines[l].Active(_clock.DaySeconds, _scratch);
+            var active = Vehicles(l);
             for (var i = 0; i < active && count < buses.Length; i++)
             {
                 var v = _scratch[i];
@@ -100,7 +107,8 @@ public sealed class BusSystem : ISystem
     public BusView? Find(BusId id)
     {
         if (id.Line < 0 || id.Line >= _lines.Count) return null;
-        var active = _lines[id.Line].Active(_clock.DaySeconds, _scratch);
+        // live buses have negative run numbers; a scheduled run keeps existing for who sits in it
+        var active = id.Run < 0 ? Live?.Of(id.Line, _scratch) ?? 0 : _lines[id.Line].Active(_clock.DaySeconds, _scratch);
         for (var i = 0; i < active; i++)
         {
             var v = _scratch[i];

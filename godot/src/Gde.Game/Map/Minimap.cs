@@ -91,9 +91,10 @@ public partial class Minimap : Control
         MapPainter.Land(canvas, map, _view, Side, true, true);
         if (_state.Fog is { } fog) _state.Images?.Fog(canvas, _view, fog);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
+        PaintSites(canvas);
         foreach (var place in map.Places)
         {
-            if (place.Kind == PlaceKind.Neighbourhood) continue;
+            if (_state.Sites is not null || place.Kind == PlaceKind.Neighbourhood) continue;
             var at = _view.ToScreen(place.X, place.Y);
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Badge(canvas, at, place.Kind);
         }
@@ -114,6 +115,24 @@ public partial class Minimap : Control
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
             MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
+    }
+
+    private readonly int[] _sites = new int[256];
+
+    // only the nearest few of each switch that is on in the legend
+    private void PaintSites(MapCanvas canvas)
+    {
+        if (_state.Sites is not { } sites) return;
+        var reach = Side / _view.Scale;
+        var count = Gde.Places.Markers.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Hidden, _sites);
+        var font = canvas.GetThemeDefaultFont();
+        for (var i = 0; i < count; i++)
+        {
+            var site = sites[_sites[i]];
+            var at = _view.ToScreen(site.X, site.Y);
+            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side && Gde.Places.Markers.Category(site.Kind) is { } category)
+                MapIcons.Draw(canvas, font, at, category, 7);
+        }
     }
 
     private void PaintFrame(MapCanvas canvas)

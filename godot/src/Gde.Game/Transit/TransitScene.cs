@@ -208,6 +208,10 @@ public sealed class TransitScene
     public int Board(RailStation station, ClockSystem clock, Span<Departure> rows) =>
         _data.Timetable.Board(_data.Timetable.StationIndex(station.Name), clock.Day, clock.Hour, rows);
 
+    /// <summary>The station code of the timetable, empty when the timetable does not know the station.</summary>
+    public string StationCode(RailStation station) =>
+        _data.Timetable.StationIndex(station.Name) is var i && i >= 0 ? _data.Timetable.Stations[i].Code : "";
+
     /// <summary>The nearest bus stop sign within reach and when its line is next there, or null.</summary>
     public BusStopNear? BusStopAt(double x, double y, ClockSystem clock, double reach = 8)
     {

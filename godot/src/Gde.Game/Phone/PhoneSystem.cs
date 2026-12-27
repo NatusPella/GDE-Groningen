@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Story;
 
 namespace Gde.Game.Phone;
 
@@ -24,6 +25,9 @@ public sealed class PhoneSystem : ISystem
     private readonly Dictionary<PlayerId, List<Message>> _messages = [];
 
     public string Key => "phone";
+
+    /// <summary>The message that announces the player's next step, sent when one is done.</summary>
+    public Func<PlayerId, (TextKey From, TextKey Text)?>? Lead { get; set; }
 
     /// <summary>Goes up with every change, so the screen knows when to redraw.</summary>
     public int Version { get; private set; }
@@ -51,6 +55,13 @@ public sealed class PhoneSystem : ISystem
         {
             case PhoneMessage m:
                 Add(m.Player, new Message(m.App, m.Sender, m.Body, m.Args, context.Tick));
+                break;
+            // what the story texts lands in Kletsmaar as well (the HUD shows it as a notice)
+            case StoryMessage story:
+                Add(story.Player, new Message(PhoneApp.Message, story.From, story.Text, [], context.Tick));
+                break;
+            case StepCompleted done when Lead?.Invoke(done.Player) is { } lead:
+                Add(done.Player, new Message(PhoneApp.Message, lead.From, lead.Text, [], context.Tick));
                 break;
             case MoneyChanged { Delta: not 0 } money:
                 Add(money.Player, new Message(PhoneApp.Bank, new TextKey("phone.from.bank"),
