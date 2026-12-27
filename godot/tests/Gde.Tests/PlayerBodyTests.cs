@@ -252,15 +252,15 @@ public static class PlayerBodyTests
         return (sim, walkers, car, target);
     }
 
-    private static (List<PedestrianRunOver> Hits, List<CrimeCommitted> Crimes) Drive(Simulation sim)
+    private static (List<PedestrianRunOver> Hits, List<IEvent> Crimes) Drive(Simulation sim)
     {
         List<PedestrianRunOver> hits = [];
-        List<CrimeCommitted> crimes = [];
+        List<IEvent> crimes = [];
         for (var i = 0; i < 4; i++)
         {
             sim.Step();
             hits.AddRange(sim.LastEvents.OfType<PedestrianRunOver>());
-            crimes.AddRange(sim.LastEvents.OfType<CrimeCommitted>());
+            crimes.AddRange(sim.LastEvents.Where(e => e is CrimeCommitted or Gde.Police.PoliceOffence));
         }
         return (hits, crimes);
     }
@@ -275,12 +275,12 @@ public static class PlayerBodyTests
         var (hits, crimes) = Drive(sim);
         Check.That(hits.Any(h => h.Target == target.Id && !h.Dead), "floored");
         Check.That(!walkers.IsDead(target.Id) && car.Speed < 5, "survives, the car slows");
-        Check.That(crimes.Any(c => c.Player == One && c.Kind == CrimeKind.Collision), "a crime");
+        Check.That(crimes.Count == hits.Count && crimes.All(c => c is Gde.Police.PoliceOffence { Kind: Gde.Police.Offence.PedHit } o && o.Player == One), "one report a walker: pedestrian hit");
 
         (sim, walkers, _, target) = Street("mug", 12);
         (hits, crimes) = Drive(sim);
         Check.That(hits.Any(h => h.Target == target.Id && h.Dead) && walkers.IsDead(target.Id), "a fast car kills");
-        Check.That(crimes.Any(c => c.Kind == CrimeKind.Assault), "the worse crime");
+        Check.That(crimes.Count == hits.Count && crimes.All(c => c is Gde.Police.PoliceOffence { Kind: Gde.Police.Offence.PedKill }), "one report a walker: pedestrian killed");
         for (var i = 0; i < 21 * 30; i++) sim.Step();
         var views = new PedestrianView[300];
         var count = walkers.CopyTo(views, sim.TickCount);

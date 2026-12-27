@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Police;
 using Gde.Vehicles;
 
 namespace Gde.Pedestrians;
@@ -87,10 +88,11 @@ public sealed partial class PedestrianSystem
         var where = new WorldPos(_x[i], _y[i], v.Z);
         context.Publish(new PedestrianImpact(target, speed, new WorldPos(v.X, v.Y, v.Z)));
         context.Publish(new PedestrianRunOver(target, where, vx / Math.Max(h, 1e-6), vy / Math.Max(h, 1e-6), speed, dead, light, driver));
-        Disturb(DisturbanceKind.Crash, where, 14, context);
         // knocking somebody over on a bike or scooter is a scene, not a crime
-        if (driver is { } by && (dead || !light))
-            context.Publish(new CrimeCommitted(by, dead ? CrimeKind.Assault : CrimeKind.Collision, where));
+        var offence = driver is not null && (dead || !light);
+        Disturb(DisturbanceKind.Crash, where, offence ? 30 : 14, context);
+        // one report (pedestrians.js checkVehicleImpact); the police decide whether it was seen or a witness calls
+        if (offence) context.Publish(new PoliceOffence(driver!.Value, dead ? Offence.PedKill : Offence.PedHit, where));
     }
 }
 

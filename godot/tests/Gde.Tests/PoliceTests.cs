@@ -106,6 +106,25 @@ public static class PoliceTests
     }
 
     [Test]
+    public static void AHitPedestrianWeighsAsInTheOldGame()
+    {
+        // a witness but no police: hurting somebody is forgiven, a death gets a call
+        var g = new Game();
+        g.Around.Witness = true;
+        g.Sim.Publish(new PoliceOffence(One, Offence.PedHit, g.Sim.Find(One)!.Position));
+        g.Step();
+        g.Run(PoliceRules.CallMax + 1);
+        Check.Equal(0, g.Stars(One));
+        g.Run(60);
+        g.Sim.Publish(new PoliceOffence(One, Offence.PedKill, g.Sim.Find(One)!.Position));
+        g.Step();
+        g.Run(PoliceRules.CallMax + 1);
+        Check.Equal(1, g.Stars(One));
+        Check.Equal(45.0, PoliceRules.Weight(Offence.PedHit).Heat);
+        Check.Equal(130.0, PoliceRules.Weight(Offence.PedKill).Heat);
+    }
+
+    [Test]
     public static void WitnessCallsAfterAWhile()
     {
         var g = new Game();

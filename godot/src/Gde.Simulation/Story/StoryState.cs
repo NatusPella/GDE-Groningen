@@ -56,8 +56,8 @@ public sealed class StoryRun
         get
         {
             double? left = Step.TimeLimit > 0 ? TimeLeft : null;
-            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Limit(Current.TimeLimit) - StageAge);
-            if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.MaxValue, WindowLeft);
+            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.PositiveInfinity, Limit(Current.TimeLimit) - StageAge);
+            if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.PositiveInfinity, WindowLeft);
             return left is { } s && double.IsFinite(s) ? s : null;
         }
     }

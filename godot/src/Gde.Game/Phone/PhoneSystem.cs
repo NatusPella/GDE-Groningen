@@ -1,6 +1,7 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Police;
 using Gde.Story;
 
 namespace Gde.Game.Phone;
@@ -69,12 +70,20 @@ public sealed class PhoneSystem : ISystem
                     new TextKey(money.Delta > 0 ? "phone.bank.in" : "phone.bank.out"), [Math.Abs(money.Delta).ToString(), money.Reason.Id], context.Tick));
                 break;
             case CrimeCommitted crime:
-                // town news: everyone who is there reads it, without saying who it was
-                var body = new TextKey($"phone.news.{crime.Kind.ToString().ToLowerInvariant()}");
-                foreach (var player in context.Players)
-                    if (player.Connected) Add(player.Id, new Message(PhoneApp.Feed, new TextKey("phone.from.feed"), body, [], context.Tick));
+                News(crime.Kind, context);
+                break;
+            case PoliceOffence { Kind: Offence.PedHit or Offence.PedKill } hit:
+                News(hit.Kind == Offence.PedKill ? CrimeKind.Assault : CrimeKind.Collision, context);
                 break;
         }
+    }
+
+    // town news: everyone who is there reads it, without saying who it was
+    private void News(CrimeKind kind, SimContext context)
+    {
+        var body = new TextKey($"phone.news.{kind.ToString().ToLowerInvariant()}");
+        foreach (var player in context.Players)
+            if (player.Connected) Add(player.Id, new Message(PhoneApp.Feed, new TextKey("phone.from.feed"), body, [], context.Tick));
     }
 
     private void Add(PlayerId player, Message message)
