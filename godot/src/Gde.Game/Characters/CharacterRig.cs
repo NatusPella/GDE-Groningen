@@ -14,7 +14,12 @@ public readonly record struct ClipRange(int First, int Frames, double Duration);
 /// <summary>Vertex data of one part at one level of detail, ready for upload.</summary>
 public sealed record PartMesh(Vector3[] Positions, float[] Bones, float[] Weights, float[] Colors, int[] Indices);
 
-public sealed record Part(string Id, PartSlot Slot, PartMesh[] Levels, Vector3? Eyes = null);
+public sealed record Part(string Id, PartSlot Slot, PartMesh[] Levels, Vector3? Eyes = null)
+{
+    /// <summary>Lowest and highest point in bind space, to see whether trousers and shoes meet.</summary>
+    public float Bottom { get; } = Levels[0].Positions.Min(p => p.Y);
+    public float Top { get; } = Levels[0].Positions.Max(p => p.Y);
+}
 
 /// <summary>The box around one head and the middle of its eyes, in model space (modularpeople.js measures the face from the eyes).</summary>
 public readonly record struct HeadShape(Aabb Box, Vector3 Eyes);
