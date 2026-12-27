@@ -104,11 +104,11 @@ public sealed partial class StoryWorld
         if (state.Task?.Crowds is { Length: > 0 } crowds) Crowd(state, crowds, context);
     }
 
-    private void Fail(State state, PlayerId who, string kind, SimContext context)
+    private void Fail(State state, PlayerId who, string kind, SimContext context, string? signal = null)
     {
         if (state.Hazards.Failed) return;
         state.Hazards.Failed = true;
-        Report(state.Run, who, $"{kind}:{state.Run.Step.Id}", context);
+        Report(state.Run, who, signal ?? $"{kind}:{state.Run.Step.Id}", context);
     }
 
     // ---- a car on your tail
@@ -384,7 +384,7 @@ public sealed partial class StoryWorld
             h.Movers.Add(new Mover(MoverKind.Rival, x, y, a));
         }
         h.Home = home;
-        if (home >= 3) Fail(state, lead.Id, "race", context);
+        if (home >= 3) Fail(state, lead.Id, "race", context, "race:lost");
     }
 
     // ---- fatbikes

@@ -527,6 +527,26 @@ public static class StoryPlaythroughTests
             Step();
         }
 
+        /// <summary>Skips to a mission step and plays it until it stands at this stage.</summary>
+        public StoryRun Reach(string id, int stage)
+        {
+            var content = Story.Content;
+            foreach (var s in content.Steps.TakeWhile(s => s.Id != id)) Story.Story.MarkDone(One, s.Id);
+            var step = content.Steps[content.IndexOf(id)];
+            for (var i = 0; i < 30 * 1500; i++)
+            {
+                if (Story.Story.MissionOf(One) is { } run && run.Step == step && run.Stage >= stage) return run;
+                Tick(step);
+            }
+            throw new InvalidOperationException($"never reached {id} stage {stage}; fails: {string.Join(", ", Failures)}");
+        }
+
+        public void Do(ICommand command, int ticks = 1)
+        {
+            Send(command);
+            Step(ticks);
+        }
+
         /// <summary>Plays one step until it is done; null, or where it got stuck.</summary>
         public string? Play(StepDef step)
         {

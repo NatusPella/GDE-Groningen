@@ -476,7 +476,13 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         speed = Math.Clamp(speed, 0, task.Speed);
         state.Stunt = speed;
         var end = task.Path[^1];
-        Advance(state, speed * context.Delta);
+        // past the last platform the line runs on: that is how a driver overshoots
+        if (Advance(state, speed * context.Delta))
+        {
+            var (a, b) = (task.Path[^2], end);
+            double dx = b.X - a.X, dy = b.Y - a.Y, leg = Math.Max(Math.Sqrt(dx * dx + dy * dy), 0.001), over = state.Along - PathLength(task.Path);
+            (state.TargetX, state.TargetY) = (b.X + dx / leg * over, b.Y + dy / leg * over);
+        }
         (hx, hy) = (state.TargetX, state.TargetY);
         foreach (var m in run.Members)
         {
@@ -491,7 +497,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             state.Reported = true;
             Report(run, driver, signal, context);
         }
-        else if (state.Reached && d > task.Reach + Overshoot || !state.Reached && state.Along >= PathLength(task.Path))
+        else if (state.Reached && d > task.Reach + Overshoot)
         {
             state.Reported = true;
             Fail(state, driver, "lost", context);
