@@ -118,7 +118,7 @@ public partial class Hud
     {
         var page = UiTheme.Column();
         page.AddChild(Text("ui.about"));
-        page.AddChild(Text("ui.credits"));
+        page.AddChild(CreditsPage.Build(_texts));
         page.AddChild(UiTheme.Button(_texts[new("ui.quit")], () => QuitChosen?.Invoke()));
         return page;
     }
