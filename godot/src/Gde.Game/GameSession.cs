@@ -15,7 +15,7 @@ using Gde.World;
 namespace Gde.Game;
 
 /// <summary>The simulation with every finished system wired in.</summary>
-public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnvironment
+public sealed partial class GameSession : IPedestrianEnvironment
 {
     public readonly Simulation Simulation = new();
     public readonly GameWorld World;
@@ -158,8 +158,6 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
             if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;
     }
 
-    bool IPoliceSurroundings.SightClear(WorldPos from, WorldPos to) => World.Clear(from.X, from.Y, to.X, to.Y);
-    bool IPoliceSurroundings.InVehicle(PlayerId player) => Vehicles.VehicleOf(player) is not null;
     double IPedestrianEnvironment.Hour => Clock.Hour;
     int IPedestrianEnvironment.Day => Clock.Day;
     double IPedestrianEnvironment.Wetness => Weather.In(Region.Stad).Wet;

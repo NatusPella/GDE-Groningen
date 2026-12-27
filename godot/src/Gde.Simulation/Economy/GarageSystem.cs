@@ -30,6 +30,11 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
 
     public string Key => "economy.garage";
 
+    /// <summary>A vehicle earned by what the save already says (a story step, a job level).</summary>
+    public Func<PlayerId, string, bool>? Earned { get; set; }
+    /// <summary>Why the paint shop will not take this player now, or null.</summary>
+    public Func<PlayerId, string, TextKey?>? PaintRefused { get; set; }
+
     private Garage Get(PlayerId player)
     {
         if (!_garages.TryGetValue(player, out var g)) _garages[player] = g = new Garage();
@@ -39,7 +44,15 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     public OwnedVehicle? Find(PlayerId player, string vehicle) =>
         _garages.TryGetValue(player, out var g) ? g.Vehicles.GetValueOrDefault(vehicle) : null;
 
-    public bool Unlocked(PlayerId player, string unlock) => _garages.TryGetValue(player, out var g) && g.Unlocks.Contains(unlock);
+    public bool Unlocked(PlayerId player, string unlock) => Announced(player, unlock) || Earned?.Invoke(player, unlock) == true;
+
+    /// <summary>The player has been told about it (<see cref="UnlockEarned"/>).</summary>
+    public bool Announced(PlayerId player, string unlock) => _garages.TryGetValue(player, out var g) && g.Unlocks.Contains(unlock);
+
+    public bool CanPawn(PlayerId player, SimContext context) =>
+        !_garages.TryGetValue(player, out var g) || g.PawnDay != Day(context) || g.PawnCount < catalog.Rules.Pawn.PerDay;
+
+    private static long Day(SimContext context) => context.Clock?.Nights ?? context.Tick / EconomyMath.DayTicks;
 
     /// <summary>A vehicle from a shop, or one that is unlocked (then it costs nothing). One of each per player.</summary>
     public void Buy(PlayerId player, VehicleDef v, SimContext context)
@@ -64,8 +77,9 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
             case DeliverVehicleCommand c: Deliver(c, context); break;
             case RepairVehicleCommand c: Repair(c, context); break;
             case ResprayCommand c:
-                if (wallet.TrySpend(c.Player, EconomyMath.PaintCost(catalog.Rules.Fines, wallet.Stars(c.Player)), Texts.Paint, context))
-                    context.Publish(new VehicleResprayed(c.Player));
+                if (PaintRefused?.Invoke(c.Player, c.Paint) is { } why) context.Publish(new Refused(c.Player, why));
+                else if (wallet.TrySpend(c.Player, EconomyMath.PaintCost(catalog.Rules.Fines, wallet.Stars(c.Player)), Texts.Paint, context))
+                    context.Publish(new VehicleResprayed(c.Player, c.Paint));
                 else context.Publish(new Refused(c.Player, Texts.NoMoney));
                 break;
         }
@@ -177,7 +191,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
     {
         if (!catalog.Rules.Pawn.Resale.TryGetValue(s.VehicleClass, out var price) || price <= 0) return;
         var g = Get(s.Player);
-        long day = context.Clock?.Nights ?? context.Tick / EconomyMath.DayTicks;
+        var day = Day(context);
         if (g.PawnDay != day) (g.PawnDay, g.PawnCount) = (day, 0);
         if (g.PawnCount >= catalog.Rules.Pawn.PerDay)
         {

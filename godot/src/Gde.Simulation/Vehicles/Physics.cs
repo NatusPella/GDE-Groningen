@@ -107,7 +107,7 @@ internal static class Physics
                     var over = Math.Max(0, Math.Abs(slipAngle) - 0.55);
                     yaw += Math.Clamp(Math.Sign(slipAngle) * (Math.Abs(slipAngle) * 0.5 + over * 5), -2.5, 2.5) * Math.Min(1, abs / 14);
                 }
-                if (throttle > 0 && grip >= 0.97) driftKeep = input.Assist ? 0.25 : 0.6;
+                if (throttle > 0 && grip >= 0.97) driftKeep = (input.Assist ? 0.25 : 0.6) * (v.Boost.Diff ? 0.5 : 1);
             }
         }
         var oldHeading = v.Heading;

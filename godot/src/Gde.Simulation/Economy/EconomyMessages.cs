@@ -11,7 +11,10 @@ public sealed record UpgradeVehicleCommand(PlayerId Player, string Vehicle, stri
 public sealed record SellVehicleCommand(PlayerId Player, string Vehicle) : ICommand;
 public sealed record DeliverVehicleCommand(PlayerId Player, string Vehicle) : ICommand;
 public sealed record RepairVehicleCommand(PlayerId Player, string Vehicle) : ICommand;
-public sealed record ResprayCommand(PlayerId Player) : ICommand;
+/// <summary><see cref="Paint"/>: a colour of the paint shop, or empty for any other colour.</summary>
+public sealed record ResprayCommand(PlayerId Player, string Paint = "") : ICommand;
+/// <summary>Hands a stolen vehicle that stands nearby to the pawn shop.</summary>
+public sealed record SellStolenVehicleCommand(PlayerId Player, long Vehicle) : ICommand;
 
 public sealed record BuyHouseCommand(PlayerId Player, string Area) : ICommand;
 public sealed record BuyParcelCommand(PlayerId Player, string Parcel) : ICommand;
@@ -57,7 +60,7 @@ public sealed record VehicleAcquired(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleRemoved(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleDeliveryPaid(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleRepaired(PlayerId Player, string Vehicle) : IEvent;
-public sealed record VehicleResprayed(PlayerId Player) : IEvent;
+public sealed record VehicleResprayed(PlayerId Player, string Paint = "") : IEvent;
 public sealed record CareerLevelUp(PlayerId Player, string Trade, int Level, TextKey Title) : IEvent;
 public sealed record JobInvited(PlayerId Player, int Shift, PlayerId Starter, string Job) : IEvent;
 public sealed record JobStarted(int Shift, PlayerId Starter, string Job) : IEvent;
@@ -80,7 +83,8 @@ public static class Texts
         Full = new("economy.no.full"), Claimed = new("economy.no.claimed"), Wanted = new("economy.no.wanted"),
         Busy = new("economy.no.busy"), NoJob = new("economy.no.job"), NoInvite = new("economy.no.invite"),
         NoTask = new("economy.no.task"), Growing = new("economy.no.growing"), ShedFull = new("economy.no.shed"),
-        PawnLimit = new("economy.no.pawnLimit");
+        PawnLimit = new("economy.no.pawnLimit"), PaintWatched = new("economy.no.paintWatched"),
+        PaintCooling = new("economy.no.paintCooling"), PaintLocked = new("economy.no.paintLocked");
 
     public static readonly TextKey ShiftStopped = new("economy.job.end.stopped"), ShiftFailed = new("economy.job.end.failed"),
         ShiftAbandoned = new("economy.job.end.left");

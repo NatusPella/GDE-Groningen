@@ -147,7 +147,8 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             var v = list[i];
             var own = v.Driver == player.Id ||
                 (v.Driver is null && !v.Foreign && Square(v.X - player.Position.X, v.Y - player.Position.Y) < TunedReach * TunedReach);
-            if (!own) continue;
+            // upgrades belong to the own car, not to a stolen one of the same model
+            if (!own || v.StolenBy is not null) continue;
             var parts = tuning(player.Id, v.Spec.Id);
             if (parts != TuningParts.None) v.Tuning = parts;
         }
@@ -159,6 +160,11 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         {
             case TrafficCarTaken taken: TakeOver(taken, context); break;
             case VehicleResprayed sprayed when vehicles.VehicleOf(sprayed.Player) is { } v:
+                if (TrafficLooks.ShopPaint(sprayed.Paint) is > 0 and var chosen)
+                {
+                    v.Paint = chosen;
+                    break;
+                }
                 // never the colour it had: the police look for that one
                 _paint = (_paint + 3) % TrafficLooks.Paints.Length;
                 if (v.Paint == _paint + 1) _paint = (_paint + 1) % TrafficLooks.Paints.Length;

@@ -176,7 +176,6 @@ public partial class Main
 
     private (string, Action)? ShopAction(string shop)
     {
-        if (shop == "spuit") return Respray();
         if (!_session.Economy.Catalog.Shops.TryGetValue(shop, out var counter)) return null;
         Action open = shop switch
         {

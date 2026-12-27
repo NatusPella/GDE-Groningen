@@ -30,6 +30,18 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         return v;
     }
 
+    public void SetBoost(Vehicle vehicle, DriveBoost boost)
+    {
+        if (vehicle.Boost == boost) return;
+        vehicle.Boost = boost;
+        var stock = catalog[vehicle.Spec.Id];
+        vehicle.Spec = boost == DriveBoost.None ? stock : stock with
+        {
+            TopSpeed = stock.TopSpeed * boost.Speed, Accel = stock.Accel * boost.Accel,
+            Brake = stock.Brake * boost.Brake, TurnRate = stock.TurnRate * boost.Turn,
+        };
+    }
+
     public Vehicle? Find(EntityId id)
     {
         for (var i = 0; i < _vehicles.Count; i++)
@@ -152,6 +164,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
             if (v.Foreign)
             {
                 v.Foreign = false;
+                v.StolenBy = player.Id;
                 context.Publish(new CrimeCommitted(player.Id, CrimeKind.Theft, v.Position));
             }
         }

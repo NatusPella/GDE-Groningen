@@ -68,7 +68,8 @@ public sealed class DrivePrediction(VehicleSystem vehicles)
 
     private void Restart(EntityId id, string spec, double x, double y, double heading, double speed)
     {
-        _car = vehicles.Ghost(spec, x, y, heading, speed);
+        _car = // the guest has the upgrades from the shared save of the host
+        vehicles.Ghost(spec, x, y, heading, speed, vehicles.Find(id)?.Boost ?? DriveBoost.None);
         _id = id;
         (_count, _next) = (0, 0);
     }

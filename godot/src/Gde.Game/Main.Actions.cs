@@ -46,7 +46,11 @@ public partial class Main
     /// <summary>What F does on foot besides starting a mission.</summary>
     private (string Prompt, Action Do)? SecondAction()
     {
-        if (_driving || Carried) return null;
+        if (Carried) return null;
+        // stopped at the paint shop: F opens the colours, E keeps driving and leaving as it was
+        if (_driving)
+            return Math.Abs(_speed) < 1.5 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" } && !(_craft?.Active ?? false)
+                ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
         if (Guest) return GuestSecondAction();
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));
@@ -86,6 +90,11 @@ public partial class Main
             // the horn still sounds: a bridge opens for a boat that asks
             if (mine.Spec.Family == VehicleFamily.Boat && Is("vehicle_horn"))
                 Send(new SoundHornCommand(Me, GameSession.BoatPoseOf(mine)));
+            if (Is("vehicle_use") && !Startable && SecondAction() is { } paint)
+            {
+                paint.Do();
+                return true;
+            }
             return false;
         }
         if (Is("foot_use") && !Startable && SecondAction() is { } second)
