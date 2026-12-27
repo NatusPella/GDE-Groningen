@@ -31,7 +31,11 @@ void vertex() {
 	float bucket = float(tipped > 31 ? tipped - 64 : tipped) * 0.03;
 	int code = int(UV.x + 0.5);
 	surface = code % 32;
-	int motion = code / 32;
+	int motion = (code / 32) % 16;
+	// a part that came off in a crash: the bits travel with the steering angle, two radians apart
+	int part = code / 512;
+	int loose = int(floor(s.b / 2.0 + 0.5));
+	float steer = s.b - 2.0 * float(loose);
 	model_at = VERTEX;
 	int dents = (lights / 32) & 3;
 	if (dents > 1 && (motion == 0 || motion == 10) && VERTEX.y > 0.45) {
@@ -85,8 +89,8 @@ void vertex() {
 			p.yz = turn(p.yz, spin);
 			n.yz = turn(n.yz, spin);
 			if (motion == 2) {
-				p.zx = turn(p.zx, s.b);
-				n.zx = turn(n.zx, s.b);
+				p.zx = turn(p.zx, steer);
+				n.zx = turn(n.zx, steer);
 			}
 		} else if (motion == 3) {
 			p.zx = turn(p.zx, spin);
@@ -98,5 +102,8 @@ void vertex() {
 		VERTEX = pivot + p;
 		NORMAL = n;
 	}
+	if (part > 0 && ((loose >> (part - 1)) & 1) == 1) {
+		// all three corners in one spot: nothing is drawn
+		VERTEX = vec3(0.0, 0.5, 0.0);
+	}
 }
-
