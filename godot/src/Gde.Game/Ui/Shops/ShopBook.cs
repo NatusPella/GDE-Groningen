@@ -88,7 +88,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
         "tabak_drop" => "item:drop",
         "tabak_kauwgom" => "item:kauwgom",
         "eikea_hotdog" => "item:hotdog",
-        "bodywarmer" or "vest" => "item:vest",
+        "bodywarmer" or "vest" or "tweedehandsvest" => "item:vest",
         "eikea_tas" => "shopping-bag",
         "frituurschep" => "cooking-pot",
         _ => i.Kind == "food" ? "fork-knife" : "package",
