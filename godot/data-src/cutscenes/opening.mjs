@@ -107,14 +107,14 @@ function city(lines) {
     { t: T('c2-gevel'), prop: 'auto', show: true });
 
   const shots = [
-    { t: T('c1-zwart'), shot: 'black' },
-    { t: T('c1-zwart', 'L0E'), shot: 'black' },
-    dolly(T('c1-markt'), round(toHome + Math.PI * 4 / 3 - Math.PI, 85, 22), round(toHome + Math.PI * 4 / 3 - Math.PI, 85, 25.6), w(TOWER.x, TOWER.y, 49), 50),
+    // the voice starts over the city at sunrise: no black at the start of a new game
+    dolly(T('c1-zwart'), round(toHome + Math.PI * 4 / 3 - Math.PI, 85, 22), round(toHome + Math.PI * 4 / 3 - Math.PI, 85, 25.6), w(TOWER.x, TOWER.y, 49), 50),
     dolly(T('c1-daken'), round(toHome + Math.PI - 1.0, 98, 36), round(toHome + Math.PI - 0.9, 98, 40), w(TOWER.x, TOWER.y, 50), 54),
     dolly(T('c1-plein'), w(162, 66, 1.5), w(166, 61.6, 1.8), w(TOWER.x, TOWER.y, 40), 50),
     cut(T('c1-fietsen'), w(vismarkt.x - 2, vismarkt.y + 4.2, 1.0), w(vismarkt.x - 6, vismarkt.y, 1.0), 46),
     cut(T('c1-meeuw'), w(vismarkt.x + Math.cos(gullDir - 1.6) * 3.5, vismarkt.y + Math.sin(gullDir - 1.6) * 3.5, 1.3), 'prop:meeuw@0.1', 36),
-    { t: T('c1-titel'), shot: 'black' },
+    // the title over the city from high up
+    dolly(T('c1-titel'), round(toHome + Math.PI + 0.5, 150, 62), round(toHome + Math.PI + 0.6, 150, 70), w(TOWER.x, TOWER.y, 40), 52),
     dolly(T('c1-duiven'), sd(-11.2, 1.8, 1.55), sd(-11.2 + 9.5, 1.8, 1.55), 'tammo', 48),
     cut(T('c1-schouder'), sd(2.4, 6.4, 1.55), 'tammo', 40),
     dolly(T('c2-gevel'), sd(-11, 0, 2.2), sd(-7, 0, 3.4), attic, 50),
