@@ -1,0 +1,328 @@
+// Bakes every vehicle of the JavaScript game into godot/data-src/vehicles/models.bin.gz: the builders of game/js run
+// headlessly and their meshes are flattened to triangles with what the Godot shader needs (paint, surface, motion).
+// Nothing is typed over, so a change in a JavaScript model comes across by baking again.
+//
+//   GDE_VENDOR_CACHE=<vendor-cache> node godot/tools/vehicle-bake/bake.mjs [--stats]
+//
+// Needs the vendored three.js of the desktop build (scripts/node3d.mjs); downloads nothing.
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+
+const root = new URL('../../../', import.meta.url);
+await import(new URL('scripts/node3d.mjs', root));
+const js = (name) => import(new URL(`game/js/${name}`, root));
+const THREE = await import('three');
+const { buildVehicleMesh } = await js('models3d_vehicles.js');
+const { MODELLEN, catalogusModel } = await js('vehicle_catalog.js');
+const { BOAT_KINDS } = await js('boattypes.js');
+const { MOTORBIKE_MODELS, GEARED_MOPED_MODEL } = await js('motomodels.js');
+const { TRAIN_TYPES } = await js('railway.js');
+const { buildCar } = await js('railway3d.js');
+
+// --- what to build ------------------------------------------------------------
+
+const car = (name, len, wid, extra = {}) => ({ model: { name, len, wid, color: '#c7c9cc', ...extra } });
+const bike = (len, wid, extra = {}, id = 1) => ({ id, isBike: true, model: { name: 'bike', len, wid, color: '#1c1c1c', rider: '#2f5c8a', ...extra } });
+const scooter = (model) => ({ isScooter: true, model: { color: '#1a1a1a', rider: '#2f5c8a', ...model } });
+const truck = (extra = {}, len = 8.5, wid = 2.5) => car('truck', len, wid, { color: '#d9d9d9', ...extra });
+const semi = (vorm, len, wid = 2.5) => ({ model: { name: 'aanhanger', vorm, len, wid, color: '#e8e6e0' } });
+const cart = (kar, len, wid) => ({ model: { name: 'aanhanger', kar, len, wid, color: '#eeeee8', lading: 'geen' } });
+
+// key = vehicle id of the Godot register where there is one; otherwise an extra model of the JavaScript game
+const specs = {
+  escapade: { isHeroCar: true, model: { name: 'escort', len: 4.0, wid: 1.65, color: '#a11f1f' } },
+  mug: car('hatch', 3.8, 1.7), knakker: car('hatch', 3.8, 1.7), pienter: car('hatch', 3.8, 1.7),
+  roestbak: car('hatch', 3.7, 1.65, { rusty: true }),
+  elektrisch: car('hatch', 4.0, 1.75, { electric: true }), tokkie: car('hatch', 3.8, 1.72, { tokkie: true }),
+  statig: car('sedan', 4.3, 1.8), kanselier: car('sedan', 4.3, 1.8), regent: car('sedan', 4.3, 1.8),
+  koopman: car('wagon', 4.5, 1.8), stationair: car('wagon', 4.5, 1.8),
+  landjonker: car('suv', 4.7, 1.95), borgheer: car('suv', 4.7, 1.95),
+  laadbak: car('pickup', 5.2, 1.95), akkerbaas: car('pickup', 5.2, 1.95),
+  wervelwind: car('sport', 4.1, 1.85, { qcar: 'sport' }), raket: car('sport', 4.1, 1.85, { qcar: 'sport2' }),
+  taxi: car('taxi', 4.6, 1.8, { color: '#1b1c1f' }),
+  klusbus: car('van', 5.0, 2.0), pakezel: car('van', 5.0, 2.0), bezorgbus: car('van', 5.0, 2.0, { livery: 'pakket' }),
+  nieuwsbus: car('van', 5.0, 2.0, { livery: 'nieuws' }), wendbus: car('van', 4.4, 1.85),
+  'klusbus-ladders': car('van', 5.0, 2.0, { klus: true }),
+  poen: car('cashvan', 5.2, 2.0),
+  ambulance: { isAmbulance: true, model: { name: 'ambulance', len: 5.6, wid: 2.0, color: '#f1d21c' } },
+  politie: { isPolice: true, model: { name: 'police', len: 4.3, wid: 1.8, color: '#1c1c1c' } },
+  quad: car('quad', 2.1, 1.2, { color: '#b8322a' }),
+  trekkerlimo: car('trekkerlimo', 5.6, 2.0, { color: '#1b1c1f' }),
+  fjordfrituur: car('foodtruck', 5.4, 2.1, { color: '#2f6fb0' }),
+  bakwagen: truck({}, 7.2, 2.35), sjouwer: truck({}, 7.2, 2.35),
+  tankwagen: truck({ tank: true, livery: 'usmemvet', color: '#1d4f9c' }, 7.2, 2.35),
+  verhuiswagen: truck({ vorm: 'verhuis' }, 8.8, 2.5),
+  'truck-vuilnis': truck({ vorm: 'vuilnis' }, 8.6), 'truck-brandweer': truck({ vorm: 'brandweer' }, 8.8),
+  'truck-container': truck({ vorm: 'container' }, 8.8),
+  vrachttrekker: truck({ vorm: 'oplegger', trailer: 9.5 }, 6.4),
+  'vrachttrekker-slaap': truck({ vorm: 'oplegger', trailer: 9.5, cab: 1 }, 6.4),
+  'vrachttrekker-drieas': truck({ vorm: 'oplegger', trailer: 9.5, cab: 2 }, 6.4),
+  oplegger: semi('oplegger', 11.9), koeloplegger: semi('koeloplegger', 12.8, 2.55), zeiloplegger: semi('zeiloplegger', 13.6, 2.55),
+  tankoplegger: semi('tankoplegger', 11.9), dieplader: semi('dieploplegger', 11.9),
+  bagagekar: cart('bagage', 2.4, 1.4), 'aanhanger-gesloten': cart('gesloten', 3.2, 1.8), caravan: cart('caravan', 4.6, 2.1),
+  boottrailer: cart('boot', 4.4, 1.9), paardentrailer: cart('paard', 3.6, 1.9),
+  trekker: car('tractor', 4.3, 2.3, { color: '#3f7d3a' }),
+  'trekker-klein': car('tractor', 3.9, 2.1, { color: '#c8782a' }),
+  'trekker-groot': car('tractor', 4.3, 2.3, { color: '#2f6fa8' }),
+  maaidorser: car('maaidorser', 7.4, 3.3, { color: '#c43d2b' }),
+  laadmachine: car('laadmachine', 3.4, 1.8, { color: '#e0a92b' }),
+  bietenrooier: car('bietenrooier', 10.2, 3.0, { color: '#3f7d3a' }),
+  stadsbus: { isBus: true, model: { name: 'bus', len: 11.2, wid: 2.55, trailer: 6.8, color: '#132a44', stripe: '#3fc6d4', accent: '#e8e6de' } },
+  midibus: { isBus: true, model: { name: 'midibus', len: 8.4, wid: 2.3, color: '#132a44' } },
+  streekbus: { isBus: true, model: { name: 'bus', solo: true, len: 12, wid: 2.55, color: '#1f2a3a', stripe: '#4fd6c4', accent: '#e8e4d8' } },
+  omafiets: bike(1.75, 0.5), stadsfiets: bike(1.75, 0.5, { color: '#2b2b2b' }, 2),
+  transportfiets: bike(1.9, 0.55, { color: '#444444' }, 3), barrel: bike(1.75, 0.5, { old: true }),
+  herenfiets: bike(1.85, 0.5, { stijl: 'heren', color: '#17301f' }),
+  racefiets: bike(1.75, 0.5, { stijl: 'race', color: '#a3473f' }), mtb: bike(1.8, 0.55, { stijl: 'mtb' }),
+  bakfiets: bike(2.55, 0.72, { cargo: true, color: '#2f4a3a' }),
+  fatbike: bike(1.95, 0.62, { fat: true, color: '#20221f' }),
+  bezorgfiets: bike(1.8, 0.5, { delivery: 'x', bag: '#9bd630', bagTrim: '#2b3a12', color: '#23262a' }),
+  brommer: scooter({ name: 'scooter', len: 1.15, wid: 0.42, color: '#c94b3a' }),
+  deelstep: scooter({ name: 'scooter', len: 1.1, wid: 0.4 }),
+  snorscooter: scooter({ name: 'scooter', moped: true, len: 1.7, wid: 0.62, color: '#e6e1d6' }),
+  pruttelaar: scooter({ ...GEARED_MOPED_MODEL }),
+  stormvogel: scooter({ ...MOTORBIKE_MODELS.sport }), knetter: scooter({ ...MOTORBIKE_MODELS.naked }),
+  klassieker: scooter({ ...MOTORBIKE_MODELS.old }), dwarsligger: scooter({ ...MOTORBIKE_MODELS.enduro }),
+  landloper: scooter({ ...MOTORBIKE_MODELS.toer }),
+  politieboot: { isBoat: true, isPolice: true, model: { ...BOAT_KINDS.sloep, color: '#e8e6e0' } },
+  kist: { isPlane: true, model: { name: 'plane', len: 8, wid: 10.6, color: '#e9e4d3' } },
+  zweefvliegtuig: { isPlane: true, isGlider: true, model: { name: 'glider', len: 7.4, wid: 15, color: '#f3f0e6' } },
+  wiekenwubbo: { isHeli: true, model: { name: 'heli', len: 8.8, wid: 2.1, color: '#c94b3a' } },
+};
+// the boats of the register, then every other boat of the JavaScript game
+const boatIds = { bijboot: 'dinghy', rondvaartboot: 'rondvaart' };
+const boats = ['kano', 'kajak', 'waterfiets', 'bijboot', 'rubberboot', 'sloep', 'roeiboot', 'zeilboot', 'watertaxi', 'kajuitboot', 'rondvaartboot'];
+for (const id of boats) specs[id] = { isBoat: true, model: { ...BOAT_KINDS[boatIds[id] || id] } };
+const used = new Set(boats.map((id) => boatIds[id] || id));
+for (const [id, model] of Object.entries(BOAT_KINDS)) if (!used.has(id)) specs[`boot-${id}`] = { isBoat: true, model: { ...model } };
+// the catalogue: new and old generation of every model
+for (const m of MODELLEN) for (const old of [false, true]) {
+  const model = catalogusModel(m.id, { oud: old, bouwjaar: old ? m.bouw[0] - 2 : m.bouw[1] - 2 });
+  // two names the Godot register also has: its sjouwer is a lorry, its nachtbraker is this catalogue taxi
+  const key = m.id === 'sjouwer' ? 'cat-sjouwer' : m.id;
+  specs[old ? `${key}-oud` : key] = { model, isPolice: m.klasse === 'politie' };
+}
+
+// --- flattening ----------------------------------------------------------------
+
+// the order of Surface and Motion in MeshBuilder.cs
+const S = { paint: 0, matte: 1, glass: 2, head: 3, tail: 4, left: 5, right: 6, beaconA: 7, beaconB: 8, lit: 9, nav: 10, sign: 11, chrome: 12 };
+const M = { still: 0, wheel: 1, steered: 2, rotorUp: 3, rotorForward: 4, leg: 5, arm: 6, bucket: 7 };
+const byHex = new Map([[0xf2efe4, S.head], [0xf2ead2, S.nav], [0xff2a1a, S.nav], [0x26ff5a, S.nav], [0xa3211b, S.tail], [0xd8452f, S.tail], [0xfa3226, S.tail], [0xd74042, S.nav], [0x2ed05a, S.nav],
+  [0xd9822b, 'indicator'], [0x2f6bff, 'beacon'], [0x1d55ff, 'beacon'], [0xb9bcbf, S.chrome], [0x9ea2a6, S.chrome]]);
+const stats = new Map();
+const textured = new Set();
+
+const srgb = (x) => Math.max(0, Math.min(255, Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055))));
+
+// every visible mesh below `group` as triangles { p: [9 numbers, JS axes], c: [r, g, b, a], basic, motion, pivot }
+function flatten(group, { far = false, rider = false, key = '' } = {}) {
+  group.updateMatrixWorld(true);
+  const ud = group.userData;
+  const motion = new Map(); // object -> [motion, pivot]
+  const tag = (o, kind) => { if (o) motion.set(o, [kind, o.getWorldPosition(new THREE.Vector3())]); };
+  for (const g of [group, ud.busRear].filter(Boolean)) {
+    for (const w of g.userData.wheels || []) tag(w, (g.userData.frontWheels || []).includes(w) ? M.steered : M.wheel);
+  }
+  if (ud.heli) { tag(ud.heli.rotor, M.rotorUp); tag(ud.heli.tail, M.wheel); }
+  if (ud.prop) tag(ud.prop, M.rotorForward);
+  if (ud.zetArm) {
+    ud.zetArm(0, 0);
+    group.traverse((o) => { // the arm and, inside it, the bucket: the only nested groups of the loader
+      if (o.isGroup && o !== group && o.parent.isMesh) {
+        tag(o, M.arm);
+        for (const c of o.children) if (c.isGroup) tag(c, M.bucket);
+      }
+    });
+  }
+  const simple = new Set();
+  if (far) group.traverse((o) => { if (o.isMesh && (o.name === 'lod1' || /^lod:.*:1$/.test(o.name))) simple.add(o); });
+  // the central system keeps a whole light version in lod:...:1 meshes; a heavy vehicle in lod1 meshes, wheels included
+  const central = [...simple].some((o) => o.name !== 'lod1');
+  const tris = [];
+  const walk = (o, inherited) => {
+    if (o === ud.riderMesh && !rider) return;
+    const jockey = group.userData.cart && o.isMesh && Math.abs(o.position.x + 0.35) < 1e-6;
+    const own = motion.get(o) || (o.userData.steunpoot || jockey ? [M.leg, o.getWorldPosition(new THREE.Vector3())] : inherited);
+    const lod = o.name.startsWith('lod');
+    let take = o.isMesh && (far && simple.size ? simple.has(o) : !lod && o.visible);
+    // rotors and propellers have no light version of their own
+    if (far && simple.size && !central && !take && own && own[0] >= M.rotorUp && o.isMesh) take = !lod && o.visible;
+    if (take) {
+      const from = tris.length;
+      emit(o, own, tris, key);
+      for (let i = from, a = o; ud.riderMesh && a; a = a.parent) if (a === ud.riderMesh) { for (; i < tris.length; i++) tris[i].rider = true; }
+    }
+    for (const c of o.children) {
+      if (c.isLOD || (!c.visible && !c.name.startsWith('lod'))) continue;
+      walk(c, own);
+    }
+  };
+  walk(group, undefined);
+  return tris;
+}
+
+function emit(mesh, motion, out, key) {
+  const g = mesh.geometry, pos = g.attributes.position;
+  if (!pos) return;
+  if (mesh.isSkinnedMesh) mesh.skeleton.update();
+  const materials = [].concat(mesh.material);
+  const total = g.index ? g.index.count : pos.count;
+  const groups = Array.isArray(mesh.material) && g.groups.length ? g.groups : [{ start: 0, count: total, materialIndex: 0 }];
+  const col = g.attributes.color;
+  const v = new THREE.Vector3();
+  const order = mesh.matrixWorld.determinant() < 0 ? [0, 2, 1] : [0, 1, 2];
+  for (const gr of groups) {
+    const m = materials[gr.materialIndex];
+    // the level of detail system hides materials it is not showing, so a light version is taken whatever it says
+    if (!m || (!m.visible && !mesh.name.startsWith('lod'))) continue;
+    const plate = mesh.name === 'kenteken';
+    if (m.map && !plate) { textured.add(`${key}:${mesh.name || '?'}`); continue; }
+    const end = Math.min(gr.start + gr.count, total);
+    for (let i = gr.start; i + 2 < end; i += 3) {
+      const p = [];
+      let c = null;
+      for (const k of order) {
+        const vi = g.index ? g.index.getX(i + k) : i + k;
+        v.fromBufferAttribute(pos, vi);
+        if (mesh.isSkinnedMesh) mesh.applyBoneTransform(vi, v);
+        v.applyMatrix4(mesh.matrixWorld);
+        p.push(v.x, v.y, v.z);
+        if (c) continue;
+        const vc = m.vertexColors && col ? [col.getX(vi), col.getY(vi), col.getZ(vi)] : [1, 1, 1];
+        const mc = plate ? { r: 0.77, g: 0.51, b: 0.01 } : m.color || { r: 1, g: 1, b: 1 }; // the plate keeps its yellow
+        c = [srgb(vc[0] * mc.r), srgb(vc[1] * mc.g), srgb(vc[2] * mc.b), m.transparent ? Math.round(255 * m.opacity) : 255];
+      }
+      out.push({ p, c, basic: !!m.isMeshBasicMaterial, glass: !!m.transparent && !plate, motion: motion ? motion[0] : 0, pivot: motion ? motion[1] : null });
+    }
+  }
+}
+
+// --- one model ---------------------------------------------------------------
+
+function build(spec, paint) {
+  const model = { ...spec.model };
+  if (paint) model.color = paint;
+  const group = buildVehicleMesh({ speed: 0, angle: 0, x: 0, y: 0, id: 1, ...spec, model });
+  if (model.kar) group.userData.cart = true;
+  return group;
+}
+
+// Triangles of a model in the Godot frame (+Z forward, +X left), with paint found by building it in two paints.
+function model(key, spec, options = {}) {
+  const make = (paint) => flatten(options.group ? options.group(paint) : build(spec, paint), { ...options, key });
+  const own = make(null), white = make('#ffffff'), black = make('#000000');
+  const paintable = white.length === own.length && black.length === own.length;
+  if (!paintable) console.warn(`${key}: paint changes the shape, baked in its own colour`);
+  const swap = (x, y, z) => [-z, y, x];
+  return own.map((t, i) => {
+    let surface, color = t.c;
+    const painted = paintable && !t.glass && white[i].c.some((x, k) => Math.abs(x - black[i].c[k]) > 8);
+    if (t.glass) surface = S.glass;
+    else if (painted) { surface = S.paint; color = [...white[i].c.slice(0, 3), 255]; }
+    else {
+      if (t.basic) { const hex = (color[0] << 16) | (color[1] << 8) | color[2]; stats.set(hex, (stats.get(hex) || 0) + 1); }
+      let s = S.matte;
+      for (const [h, kind] of byHex) {
+        if (Math.abs((h >> 16) - color[0]) + Math.abs(((h >> 8) & 255) - color[1]) + Math.abs((h & 255) - color[2]) <= 12) { s = kind; break; } // the world palette nudges them
+      }
+      const right = (t.p[2] + t.p[5] + t.p[8]) > 0;
+      surface = s === 'indicator' ? (right ? S.right : S.left) : s === 'beacon' ? (t.basic ? (right ? S.beaconB : S.beaconA) : S.matte) : s;
+      if (surface === S.nav && !(spec.isBoat || spec.isPlane || spec.isHeli)) surface = S.matte;
+    }
+    const p = [];
+    for (const k of [0, 2, 1]) p.push(...swap(t.p[k * 3], t.p[k * 3 + 1], t.p[k * 3 + 2])); // Godot: clockwise is front
+    return { p, c: color, surface, rider: t.rider, motion: t.motion, pivot: t.pivot ? swap(t.pivot.x, t.pivot.y, t.pivot.z) : [0, 0, 0] };
+  });
+}
+
+// --- output --------------------------------------------------------------------
+
+const SCALE = 0.004; // m per unit of the 16 bit positions: 131 m either way, longer than any ship
+const STRIDE = 26;
+const blobs = [], seen = new Map(), pivots = [[0, 0, 0]], pivotIds = new Map([['0,0,0', 0]]);
+const pivotId = (p) => {
+  const q = p.map((x) => Math.round(x * 1000) / 1000 + 0), k = q.join(',');
+  if (!pivotIds.has(k)) { pivotIds.set(k, pivots.length); pivots.push(q); }
+  return pivotIds.get(k);
+};
+function blob(tris) {
+  const b = Buffer.alloc(tris.length * STRIDE);
+  let o = 0;
+  for (const t of tris) {
+    for (const x of t.p) { b.writeInt16LE(Math.round(x / SCALE), o); o += 2; }
+    for (const x of t.c) b[o++] = x;
+    b[o++] = t.surface; b[o++] = t.motion;
+    b.writeUInt16LE(pivotId(t.pivot), o); o += 2;
+  }
+  const k = b.toString('base64');
+  if (!seen.has(k)) { seen.set(k, blobs.length); blobs.push(b); }
+  return seen.get(k);
+}
+const shift = (tris, dz) => tris.map((t) => ({ ...t, p: t.p.map((x, i) => (i % 3 === 2 ? x + dz : x)), pivot: [t.pivot[0], t.pivot[1], t.pivot[2] + dz] }));
+
+const models = {};
+const failed = [];
+function add(key, spec, options = {}, extra = {}) {
+  try {
+    let near = model(key, spec, options), far = model(key, spec, { ...options, far: true });
+    const two = spec.isBike || spec.isScooter;
+    let rider = two ? model(key, spec, { ...options, rider: true }) : null;
+    if (spec.model.kar) { // a cart's origin is its (first) axle, as the simulation has it
+      const dz = -Math.max(...near.filter((t) => t.motion === M.wheel).map((t) => t.pivot[2]));
+      near = shift(near, dz); far = shift(far, dz);
+    }
+    const wheel = options.group ? 0.45 : build(spec, null).userData.wheelRadius || 0.32;
+    models[key] = { near: blob(near), far: blob(far), wheel, ...extra };
+    if (rider) {
+      models[key].rider = blob(rider);
+      models[key].riderFar = blob(far.concat(rider.filter((t) => t.rider)));
+    }
+  } catch (e) {
+    failed.push(`${key}: ${e.stack.split('\n').slice(0, 3).join(' ')}`);
+  }
+}
+
+// the tractor unit is the lorry without its trailer
+const tractorUnit = (spec) => ({
+  group: (paint) => {
+    const g = build(spec, paint), rear = g.userData.busRear;
+    rear.parent.remove(rear);
+    g.userData.wheels = g.userData.wheels.filter((w) => !rear.userData.wheels.includes(w));
+    delete g.userData.busRear;
+    return g;
+  },
+});
+for (const [key, spec] of Object.entries(specs)) add(key, spec, key.startsWith('vrachttrekker') ? tractorUnit(spec) : {});
+
+// the jets and gliders high over the city are the plane without its propeller (ambientaircraft3d.js)
+add('overvlieger', specs.kist, { group: (paint) => { const g = build(specs.kist, paint); g.userData.prop.parent.remove(g.userData.prop); delete g.userData.prop; return g; } });
+
+// rail carriages: every segment of every train type, long side along Z
+for (const [type, cfg] of Object.entries(TRAIN_TYPES)) {
+  for (const seg of cfg.segments) {
+    const key = `trein-${type}-${seg.kind}${seg.cab === 1 ? '-kop' : seg.cab === -1 ? '-staart' : ''}`;
+    if (!models[key]) add(key, { model: { name: 'train' } }, { group: () => buildCar(cfg, seg) }, { length: seg.len });
+  }
+}
+
+const header = Buffer.from(JSON.stringify({ scale: SCALE, pivots, blobs: blobs.map((b) => b.length / STRIDE), models }));
+const size = Buffer.alloc(4);
+size.writeUInt32LE(header.length);
+const all = Buffer.concat([size, header, ...blobs]);
+const out = new URL('godot/data-src/vehicles/models.bin.gz', root);
+fs.writeFileSync(out, zlib.gzipSync(all, { level: 9 }));
+
+console.log(`${Object.keys(models).length} models, ${blobs.length} unique meshes, ${(all.length / 1e6).toFixed(1)} MB, ${(fs.statSync(out).size / 1e6).toFixed(2)} MB packed`);
+if (failed.length) console.log('FAILED\n  ' + failed.join('\n  '));
+if (process.argv.includes('--stats')) {
+  console.log('textured meshes left out:', [...textured].join(' '));
+  console.log('lamp colours:', [...stats].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h.toString(16).padStart(6, '0')}:${n}`).join(' '));
+  console.log(Object.entries(models).map(([k, m]) => {
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    const b = blobs[m.near];
+    for (let o = 0; o < b.length; o += STRIDE) for (let i = 0; i < 9; i++) { const x = b.readInt16LE(o + i * 2) * SCALE; lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }
+    return `${k} ${b.length / STRIDE}/${blobs[m.far].length / STRIDE} ${[0, 1, 2].map((i) => `${lo[i].toFixed(1)}..${hi[i].toFixed(1)}`).join(' ')}`;
+  }).join('\n'));
+}
+process.exit(0);
