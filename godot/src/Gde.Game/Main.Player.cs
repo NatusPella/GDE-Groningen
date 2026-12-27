@@ -82,6 +82,8 @@ public partial class Main
     {
         (_walkX, _walkY, _walkZ) = (HomeStart.WalkX, HomeStart.WalkY, _session.World.GroundHeight(HomeStart.WalkX, HomeStart.WalkY));
         _heading = _cameraYaw = Math.PI / 2 - HomeStart.WalkAngle;
+        // the camera looks the other way, so the first view is not against the front of the flat
+        _cameraYaw += Math.PI;
         _walker.Rotation = new Vector3(0, (float)_heading, 0);
         (_x, _y, _z) = (HomeStart.CarX, HomeStart.CarY, _session.World.GroundHeight(HomeStart.CarX, HomeStart.CarY));
         (_previousX, _previousY) = (_x, _y);

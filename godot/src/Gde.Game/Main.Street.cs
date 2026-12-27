@@ -34,8 +34,9 @@ public partial class Main
         node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.1f, OuterRadius = 1.35f }, Position = new Vector3(0, 0.2f, 0), MaterialOverride = colour });
         node.AddChild(new Label3D
         {
-            Text = T("street.home.marker"), Position = new Vector3(0, 3.4f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 72, PixelSize = 0.01f, OutlineSize = 18,
+            // a little towards the street: over the door itself half the word stands in the wall
+            Text = T("street.home.marker"), Position = new Vector3((float)(HomeStart.WalkX - HomeStart.DoorX) * 0.4f, 3.4f, (float)(HomeStart.WalkY - HomeStart.DoorY) * 0.4f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 33, PixelSize = 0.01f, OutlineSize = 18,
         });
         return node;
     }
