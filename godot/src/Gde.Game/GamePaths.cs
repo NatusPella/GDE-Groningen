@@ -27,12 +27,28 @@ public static class GamePaths
     public static bool Packaged { get; private set; }
 
     public static string DataSource(params string[] parts) => Path.Combine([Root, "data-src", .. parts]);
-    public static string Data(params string[] parts) => Path.Combine([Root, "data", .. parts]);
+    public static string Data(params string[] parts) => Path.Combine([DataFolder, .. parts]);
     public static string Asset(params string[] parts) => Path.Combine([Assets, .. parts]);
 
     /// <summary>The built world: as asked for with --world, else GDE_WORLD (as the scripts and the server use it), else data/world.</summary>
     public static string World(string? asked) =>
         asked ?? (System.Environment.GetEnvironmentVariable("GDE_WORLD") is { Length: > 0 } set ? set : Data("world"));
+
+    private static string? _data;
+
+    // The data comes in zips of its own, unpacked into the folder of the game. On macOS that is next to the .app:
+    // adding files inside it would break its signature.
+    private static string DataFolder => _data ??= FindData();
+
+    private static string FindData()
+    {
+        var inside = Path.Combine(Root, "data");
+        if (!Packaged || Directory.Exists(inside)) return inside;
+        var program = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
+        // program is GDE Groningen.app/Contents/MacOS
+        var beside = Path.GetFullPath(Path.Combine(program, "..", "..", "..", "gde", "data"));
+        return OS.GetName() == "macOS" && Directory.Exists(beside) ? beside : inside;
+    }
 
     private static string Find()
     {

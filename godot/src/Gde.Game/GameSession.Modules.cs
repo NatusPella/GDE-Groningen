@@ -84,7 +84,10 @@ public sealed partial class GameSession
         var buildings = Task.Run(() =>
         {
             var content = InteriorContent.Load(Data("interiors"));
-            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(dataDirectory, "..", "data", "interiors")));
+            var baked = Path.Combine(dataDirectory, "..", "data", "interiors");
+            // on macOS the data can lie next to the .app: then the baked interiors are next to the world
+            if (!Directory.Exists(baked)) baked = Path.Combine(WorldDirectory, "..", "interiors");
+            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, baked));
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
