@@ -1,0 +1,39 @@
+// Trees from TreeMeshes: vertex colours, UV.x = how much a vertex sways, UV.y = 1 for leaves; INSTANCE_CUSTOM.rgb tints the leaves.
+shader_type spatial;
+
+#include "res://Atmosphere/atmosphere.gdshaderinc"
+#include "res://Nature/wind.gdshaderinc"
+
+varying vec3 at;
+varying flat vec3 tint;
+varying flat vec3 camera;
+
+void vertex() {
+    vec2 base = MODEL_MATRIX[3].xz + gde_origin;
+    vec2 offset = gde_sway(base, TIME) * gde_wind.z * UV.x;
+    // the leaves flutter on their own
+    float flutter = sin(TIME * 3.1 + dot(VERTEX, vec3(5.1, 3.7, 4.3)) + base.x) * 0.15 * gde_wind.z * UV.y;
+    VERTEX += gde_to_model(MODEL_MATRIX, offset + gde_wind.xy * flutter);
+    at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    tint = mix(vec3(1.0), INSTANCE_CUSTOM.rgb, UV.y);
+    camera = MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
+}
+
+void fragment() {
+    // only a crown that hides the player dissolves, and never in the shadow pass: the shade stays on the street
+    if (UV.y > 0.5 && distance(INV_VIEW_MATRIX[3].xyz, camera) < 0.01) {
+        vec3 to = gde_focus - camera;
+        float t = clamp(dot(at - camera, to) / max(dot(to, to), 0.01), 0.0, 1.0);
+        float hidden = t < 0.92 ? smoothstep(1.6, 3.2, distance(at, camera + to * t)) : 1.0;
+        float near = smoothstep(1.0, 2.5, distance(at, camera));
+        if (min(hidden, near) < fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453)) {
+            discard;
+        }
+    }
+    vec3 albedo = pow(COLOR.rgb, vec3(2.2)) * tint;
+    float roughness = 0.92;
+    float specular = 0.3;
+    ALBEDO = albedo;
+    ROUGHNESS = roughness;
+    SPECULAR = specular;
+}

@@ -74,12 +74,20 @@ public static class StoryExtraTests
         game.Step(3);
         var stages = story.MissionOf(One)!.Step.Stages;
         var first = stages[story.MissionOf(One)!.Stage].At!;
-        game.Sim.Enqueue(new MoveCommand(One, new WorldPos(first.X, first.Y), 0));
+        // the stage asks for the tractor itself
+        var tractor = game.Vehicles.Vehicles.Single(v => v.Spec.Id == "trekker");
+        game.Sim.Enqueue(new MoveCommand(One, tractor.Position, 0));
+        game.Sim.Enqueue(new Gde.Vehicles.EnterVehicle(One, tractor.Id, 0));
+        game.Step(3);
+        (tractor.X, tractor.Y) = (first.X, first.Y);
         game.Step(3);
         var at = story.MissionOf(One)!.Stage;
         game.Sim.Publish(new StorySignal(One, "vehicle:wrecked"));
         game.Step(3);
         Check.That(story.MissionOf(One) is null, "failed");
+        (tractor.Speed, tractor.DriftX, tractor.DriftY) = (0, 0, 0);
+        game.Sim.Enqueue(new Gde.Vehicles.ExitVehicle(One));
+        game.Step(2);
         var start = game.Story.Content.Steps[game.Story.Content.IndexOf("M09")].Start!;
         game.Sim.Enqueue(new MoveCommand(One, new WorldPos(start.X, start.Y), 0));
         game.Step(2);

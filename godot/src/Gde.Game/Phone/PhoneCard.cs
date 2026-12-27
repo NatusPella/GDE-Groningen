@@ -28,14 +28,14 @@ public partial class PhoneCard : PanelContainer
         Visible = false;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.TopRight);
-        OffsetLeft = -404;
-        OffsetRight = -24;
-        OffsetTop = OffsetBottom = 24;
+        OffsetLeft = -380;
+        OffsetRight = 0;
+        OffsetTop = OffsetBottom = 0;
         Theme = UiTheme.Theme;
         AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 3));
         var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         _head = new Label();
-        _head.AddThemeFontSizeOverride("font_size", 14);
+        _head.AddThemeFontSizeOverride("font_size", 16);
         _head.AddThemeColorOverride("font_color", UiTheme.Green);
         _head.AddThemeFontOverride("font", UiTheme.Condensed);
         _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(350, 0) };

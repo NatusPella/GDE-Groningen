@@ -18,7 +18,7 @@ public enum NoticeLevel { All, Important }
 /// notifyqueue.js: the most important waiting one goes first, danger cuts off what is less, and what waits too
 /// long lapses (it stays in the log).
 /// </summary>
-public sealed class NoticeQueue
+public sealed partial class NoticeQueue
 {
     public const int Capacity = 8, LogCapacity = 50;
     /// <summary>Waiting longer than this and it lapses, unless it is about a mission.</summary>
@@ -59,6 +59,8 @@ public sealed class NoticeQueue
 
     public void Add(Notice notice, int characters)
     {
+        // the briefing and the stage can give the same instruction: once is enough
+        if (notice.Priority == Notice.Mission && notice.Amount is null && (Same(Current, notice) || _waiting.Exists(w => Same(w.Notice, notice)))) return;
         Keep(notice);
         if (Level == NoticeLevel.Important && notice.Priority < Notice.Mission) return;
         var seconds = SecondsFor(characters);
@@ -79,8 +81,12 @@ public sealed class NoticeQueue
             for (var i = 1; i < _waiting.Count; i++)
                 if (_waiting[i].Notice.Priority < _waiting[drop].Notice.Priority) drop = i;
             _waiting.RemoveAt(drop);
+            Missed();
         }
     }
+
+    private static bool Same(Notice? shown, Notice notice) =>
+        shown is { Amount: null } n && n.Text == notice.Text && n.Argument == notice.Argument;
 
     /// <summary>A status message that cannot wait ("Opgeslagen"): it replaces what is on screen.</summary>
     public void Replace(Notice notice, int characters)
@@ -99,29 +105,37 @@ public sealed class NoticeQueue
     /// <summary>Time stands still while <paramref name="held"/> (menu, pause, scene).</summary>
     public void Tick(double delta, bool held = false)
     {
-        if (held || Current is null) return;
+        if (held) return;
+        _now += delta;
         for (var i = _waiting.Count - 1; i >= 0; i--)
         {
             var (notice, seconds, age) = _waiting[i];
-            if (age + delta > MaxAge && notice.Priority < Notice.Mission) _waiting.RemoveAt(i);
+            if (age + delta > MaxAge && notice.Priority < Notice.Mission)
+            {
+                _waiting.RemoveAt(i);
+                Missed();
+            }
             else _waiting[i] = (notice, seconds, age + delta);
         }
         _left -= delta;
-        if (_left <= 0) Next();
+        if (Current is null ? _waiting.Count > 0 : _left <= 0) Next();
     }
 
-    private void Show(Notice notice, double seconds) => (Current, Duration, _left) = (notice, seconds, seconds);
+    private void Show(Notice notice, double seconds)
+    {
+        Rhythm?.Shown(notice, _now);
+        (More, _missed) = (_missed, 0);
+        (Current, Duration, _left) = (notice, seconds, seconds);
+    }
 
     private void Next()
     {
-        if (_waiting.Count == 0)
+        var best = Best();
+        if (best < 0)
         {
             (Current, Duration, _left) = (null, 0, 0);
             return;
         }
-        var best = 0;
-        for (var i = 1; i < _waiting.Count; i++)
-            if (_waiting[i].Notice.Priority > _waiting[best].Notice.Priority) best = i;
         var (next, length, _) = _waiting[best];
         _waiting.RemoveAt(best);
         Show(next, length);

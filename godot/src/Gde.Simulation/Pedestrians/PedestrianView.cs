@@ -2,7 +2,8 @@ using Gde.Core;
 
 namespace Gde.Pedestrians;
 
-public enum AgeGroup : byte { Child, Student, Adult, Elderly }
+// there are no minors in this game (owner's decision 19-12, game/js/leeftijd.js)
+public enum AgeGroup : byte { Student, Adult, Elderly }
 
 public enum Role : byte { Walker, Companion, Group, Nightlife, Vignette }
 

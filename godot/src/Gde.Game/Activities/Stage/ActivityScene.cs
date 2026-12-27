@@ -16,6 +16,8 @@ public sealed partial class ActivityScene : Node3D
     /// <summary>The height of the land at a map point.</summary>
     public Func<double, double, double>? Ground { get; set; }
     public bool HidesPlayer => _stage?.HidesPlayer ?? false;
+    /// <summary>The television direction of the match on screen.</summary>
+    public Gde.Football.Director? Director => (_stage as FootballStage)?.Director;
 
     public override void _Ready() => AddChild(_camera);
 

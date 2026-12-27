@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -39,39 +40,39 @@ public sealed partial class InteriorSystem
     {
         _homes.Clear();
         _visitors.Clear();
-        foreach (var h in data["homes"]!.AsArray())
+        foreach (var h in data["homes"].Items())
         {
-            var id = h!["id"]!.GetValue<long>();
+            var id = h["id"].Long();
             // a building that no longer plans (other world build) is forgotten
             if (_surroundings.Plan(id) is not { } plan) continue;
             var home = NewHome(plan, new Resident
             {
-                State = (ResidentState)h["state"]!.GetValue<int>(), Sleep = h["sleep"]!.GetValue<double>(),
-                Seeing = h["seeing"]!.GetValue<double>(), CallLeft = h["call"]!.GetValue<double>(),
-                Alert = h["alert"]!.GetValue<double>(), Distracted = h["distracted"]!.GetValue<double>(),
+                State = (ResidentState)h["state"].Int(), Sleep = h["sleep"].Num(),
+                Seeing = h["seeing"].Num(), CallLeft = h["call"].Num(),
+                Alert = h["alert"].Num(), Distracted = h["distracted"].Num(),
             });
-            home.Open = h["open"]!.GetValue<bool>();
-            home.Loud = h["loud"]!.GetValue<bool>();
-            home.Seen = h["seen"]!.GetValue<bool>();
-            home.Kicks = h["kicks"]!.GetValue<int>();
-            home.Taken = h["taken"]!.GetValue<int>();
-            home.Appeased = h["appeased"]!.AsArray().Select(a => a!.GetValue<int>()).ToList();
+            home.Open = h["open"].Flag();
+            home.Loud = h["loud"].Flag();
+            home.Seen = h["seen"].Flag();
+            home.Kicks = h["kicks"].Int();
+            home.Taken = h["taken"].Int();
+            home.Appeased = h["appeased"].Items().Select(a => a.Int()).ToList();
             _homes[id] = home;
         }
-        foreach (var p in data["players"]!.AsArray())
+        foreach (var p in data["players"].Items())
         {
             var v = new Visitor
             {
-                Id = p!["id"]!.GetValue<int>(), Inside = p["inside"]!.GetValue<long>(), Sneaking = p["sneaking"]!.GetValue<bool>(),
-                BrokenPick = p["brokenPick"]!.GetValue<long>(), BagDoor = new WorldPos(p["doorX"]!.GetValue<double>(), p["doorY"]!.GetValue<double>()),
-                QuotaDay = p["day"]!.GetValue<int>(), QuotaCount = p["count"]!.GetValue<int>(), TakenValue = p["takenValue"]!.GetValue<long>(),
-                Burgled = p["burgled"]!.GetValue<long>(), BurgledAt = p["burgledAt"]!.GetValue<double>(),
-                Bag = p["bag"]!.AsArray().Select(b => b!.GetValue<int>()).ToList(),
+                Id = p["id"].Int(), Inside = p["inside"].Long(), Sneaking = p["sneaking"].Flag(),
+                BrokenPick = p["brokenPick"].Long(), BagDoor = new WorldPos(p["doorX"].Num(), p["doorY"].Num()),
+                QuotaDay = p["day"].Int(), QuotaCount = p["count"].Int(), TakenValue = p["takenValue"].Long(),
+                Burgled = p["burgled"].Long(), BurgledAt = p["burgledAt"].Num(),
+                Bag = p["bag"].Items().Select(b => b.Int()).ToList(),
             };
-            foreach (var w in p["wary"]!.AsArray()) v.Wary[w![0]!.GetValue<long>()] = w[1]!.GetValue<double>();
-            foreach (var n in p["neighbours"]!.AsArray())
-                v.Neighbours.Add((n![0]!.GetValue<int>(), n[1]!.GetValue<int>(), n[2]!.GetValue<int>(), n[3]!.GetValue<double>(),
-                    n[4]!.AsArray().Select(x => x!.GetValue<long>()).ToList()));
+            foreach (var w in p["wary"].Items()) v.Wary[w[0].Long()] = w[1].Num();
+            foreach (var n in p["neighbours"].Items())
+                v.Neighbours.Add((n[0].Int(), n[1].Int(), n[2].Int(), n[3].Num(),
+                    n[4].Items().Select(x => x.Long()).ToList()));
             _visitors[v.Id] = v;
         }
     }

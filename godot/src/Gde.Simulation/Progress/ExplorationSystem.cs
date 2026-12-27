@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Activities;
 using Gde.Core;
@@ -220,8 +221,8 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
         {
             if (!int.TryParse(key, System.Globalization.CultureInfo.InvariantCulture, out var id) || node is not JsonObject o) continue;
             var s = Get(new PlayerId(id));
-            foreach (var v in o["done"] as JsonArray ?? []) s.Done.Add(v!.GetValue<string>());
-            foreach (var v in o["conquered"] as JsonArray ?? []) s.Conquered.Add(v!.GetValue<string>());
+            foreach (var v in o["done"].Items()) s.Done.Add(v.Text());
+            foreach (var v in o["conquered"].Items()) s.Conquered.Add(v.Text());
         }
     }
 

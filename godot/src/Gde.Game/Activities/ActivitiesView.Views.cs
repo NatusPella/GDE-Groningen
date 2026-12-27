@@ -1,4 +1,5 @@
 using Gde.Activities;
+using Gde.Football;
 using Godot;
 
 namespace Gde.Game.Activities;
@@ -12,6 +13,7 @@ public sealed partial class ActivitiesView
         {
             case CarbidRun c:
                 yield return F("activitiesui.shots", Math.Min(c.Shot + 1, 5), 5);
+                yield return c.WindForce < 1 ? T("activitiesui.calm") : F(c.Wind.V > 0 ? "activitiesui.wind_right" : "activitiesui.wind_left", c.WindForce);
                 break;
             case GolfRun golf when ActivityCourse.Hole(_system.Data, golf) is { } hole:
                 yield return F("activitiesui.hole", golf.Hole + 1, hole.Par, golf.Strokes);
@@ -42,6 +44,25 @@ public sealed partial class ActivitiesView
                 break;
             case FierljepRun vault:
                 yield return F("activitiesui.vault", Math.Min(vault.Attempt + 1, FierljepRun.Attempts), FierljepRun.Attempts, vault.Best, vault.Jelle);
+                break;
+            case DrillRun drill:
+                yield return T($"activitiesui.drill.{(int)drill.Drill}");
+                yield return drill.Drill switch
+                {
+                    Gde.Football.Attribute.Shot or Gde.Football.Attribute.Pass => F("activitiesui.drill_taken", drill.Taken, drill.Marks.Count),
+                    Gde.Football.Attribute.Stamina => F("activitiesui.drill_stamina", (int)Math.Round(drill.Stamina * 100)),
+                    Gde.Football.Attribute.Defend => F("activitiesui.drill_through", drill.Through),
+                    _ => F("activitiesui.time", ActivityFormat.Time(drill.Time)),
+                };
+                break;
+            case FishingRun fishing:
+                var box = fishing.Box;
+                yield return F("activitiesui.tackle", T("activities.tackle.rod." + Tackle.Rods[box.Rod].Id),
+                    box.Bait is { } bait ? $"{T("activities.tackle.bait." + bait)} ({box.BaitLeft})" : T("activitiesui.no_bait"));
+                break;
+            case ClosestRun closest:
+                yield return F("activitiesui.shots", Math.Min(closest.Thrown + 1, 3), 3);
+                yield return T($"activitiesui.disc.{_aim.Disc}");
                 break;
             case HerdRun herd:
                 yield return F("activitiesui.herd", Math.Sqrt(Math.Pow(herd.CowX - herd.HomeX, 2) + Math.Pow(herd.CowY - herd.HomeY, 2)));
@@ -93,6 +114,7 @@ public sealed partial class ActivitiesView
         CarbidRun c => p => Pictures.Carbid(p, c, _aim),
         GolfRun g when ActivityCourse.Hole(_system.Data, g) is { } hole => p => Pictures.Golf(p, g, hole, _aim),
         PenaltyRun => p => Pictures.Penalty(p, _aim),
+        ClosestRun => p => Pictures.Closest(p, _system.Data.Courses.Discgolf[0], _aim),
         CarillonRun c => p => Pictures.Carillon(p, c),
         FishingRun => p => Pictures.Fishing(p, _cues, this),
         PancakeRun pancake => p => Pictures.Pancake(p, pancake, _cues, this),
@@ -101,6 +123,7 @@ public sealed partial class ActivitiesView
         SkiRun s => p => Pictures.Ski(p, s),
         FierljepRun f => p => SportPictures.Fierljep(p, f),
         HerdRun h => p => SportPictures.Arrow(p, h.CowX - _focusX, h.CowY - _focusY),
+        DrillRun d => p => SportPictures.Drill(p, d),
         CheckpointRun { Next: { } next } => p => Pictures.Arrow(p, next.X - _focusX, next.Y - _focusY),
         _ => null,
     };

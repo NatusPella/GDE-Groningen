@@ -28,7 +28,6 @@ public partial class RebindScreen : PanelContainer
 
     public override void _Ready()
     {
-        Theme = UiTheme.Theme;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 60);
         var column = new VBoxContainer();
         AddChild(column);
@@ -124,10 +123,7 @@ public partial class RebindScreen : PanelContainer
         Check("latch_sneak", o.LatchSneak, v => o.LatchSneak = v);
         Check("rumble", o.Rumble, v => o.Rumble = v);
         Slide("rumble_strength", o.RumbleStrength, 0, 1.5, v => o.RumbleStrength = v);
-        Check("reduce_motion", o.ReduceMotion, v => o.ReduceMotion = v);
-        Check("invert_y", o.InvertY, v => o.InvertY = v);
         Check("invert_pad_y", o.InvertPadY, v => o.InvertPadY = v);
-        Slide("mouse_sensitivity", o.MouseSensitivity, 0.3, 2.5, v => o.MouseSensitivity = v);
         Slide("look_sensitivity", o.LookSensitivity, 0.3, 2.5, v => o.LookSensitivity = v);
         Slide("deadzone", o.Deadzone, 0.05, 0.35, v => o.Deadzone = v);
         Slide("steer_curve", o.SteerCurve, 0, 1, v => o.SteerCurve = v);

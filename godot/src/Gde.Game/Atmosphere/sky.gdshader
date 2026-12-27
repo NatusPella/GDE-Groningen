@@ -15,6 +15,8 @@ uniform float clouds_on;
 uniform vec2 cloud_offset;
 uniform float rainbow;
 uniform float flash;
+// 0 new, 0.5 full
+uniform float moon_phase = 0.5;
 
 float hash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -44,8 +46,14 @@ void sky() {
     colour += sun_colour * smoothstep(0.99965, 0.9999, dot(d, sun_direction)) * 8.0 * (1.0 - night) * (1.0 - cover);
 
     if (night > 0.01) {
-        float moon = smoothstep(0.99975, 0.99985, dot(d, moon_direction));
-        colour += vec3(0.85, 0.9, 1.0) * moon * night * (1.0 - cover);
+        if (dot(d, moon_direction) > 0.999) {
+            vec3 side = normalize(cross(moon_direction, vec3(0.0, 1.0, 0.0)));
+            vec2 q = vec2(dot(d, side), dot(d, cross(side, moon_direction))) / 0.02;
+            float disc = smoothstep(1.05, 0.9, length(q));
+            float limb = cos(moon_phase * TAU) * sqrt(max(0.0, 1.0 - q.y * q.y));
+            float lit = moon_phase < 0.5 ? smoothstep(limb - 0.08, limb + 0.08, q.x) : 1.0 - smoothstep(-limb - 0.08, -limb + 0.08, q.x);
+            colour += vec3(0.85, 0.9, 1.0) * disc * (0.04 + 0.96 * lit) * night * (1.0 - cover);
+        }
         if (!AT_CUBEMAP_PASS && d.y > 0.02) {
             vec2 grid = vec2(atan(d.z, d.x), d.y * 1.6) * 90.0;
             vec2 cell = floor(grid);

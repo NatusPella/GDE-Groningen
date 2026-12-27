@@ -52,6 +52,15 @@ public sealed partial class CombatSystem
         }
     }
 
+    /// <summary>Health, armour and the weapon in hand of an old game, for a player who has not fought here yet.</summary>
+    public void Import(PlayerId player, double health, double armor, string weapon)
+    {
+        var f = Get(player);
+        if (f.Health >= _rules.MaxHealth && health > 0) f.Health = Math.Min(health, _rules.MaxHealth);
+        f.Armor = Math.Max(f.Armor, Math.Clamp(armor, 0, _rules.MaxArmor));
+        if (f.Weapon == 0 && catalog.Find(weapon) is { } def && Owns(f, def)) f.Weapon = def.Index;
+    }
+
     private static double Number(JsonNode? node, double fallback, double min, double max) =>
         node is JsonValue v && v.TryGetValue(out double x) && double.IsFinite(x) ? Math.Clamp(x, min, max) : fallback;
 }

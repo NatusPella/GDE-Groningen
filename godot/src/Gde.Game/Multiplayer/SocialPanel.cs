@@ -16,7 +16,7 @@ public partial class SocialPanel : CanvasLayer
     private readonly LanGame _lan;
     private readonly Texts _texts;
     private readonly List<(Label Label, double Left)> _lines = [];
-    private readonly List<(MeshInstance3D Node, WorldPos At, double Left)> _beacons = [];
+    private readonly List<(MeshInstance3D Node, WorldPos At, double Left, string Label)> _beacons = [];
     private readonly Node3D _world = new() { Name = "Pings" };
     private VBoxContainer _column = null!;
 
@@ -25,7 +25,7 @@ public partial class SocialPanel : CanvasLayer
     public override void _Ready()
     {
         Layer = 6;
-        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         _column = UiTheme.Column(4);
@@ -84,13 +84,19 @@ public partial class SocialPanel : CanvasLayer
         };
         var node = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.35f, BottomRadius = 0.35f, Height = 30 }, MaterialOverride = material, Visible = false };
         _world.AddChild(node);
-        _beacons.Add((node, ping.Where, BeaconSeconds));
+        _beacons.Add((node, ping.Where, BeaconSeconds, T("multiplayer.ping." + (int)ping.Kind)));
+    }
+
+    /// <summary>The pings that are up, for the map and the minimap.</summary>
+    public void CopyMarkers(List<(WorldPos Where, string Label)> into)
+    {
+        foreach (var (_, at, _, label) in _beacons) into.Add((at, label));
     }
 
     /// <summary>Call every frame with the origin the world is drawn around.</summary>
     public void Show(double originX, double originY, Func<double, double, double> ground)
     {
-        foreach (var (node, at, _) in _beacons)
+        foreach (var (node, at, _, _) in _beacons)
         {
             node.Position = new Vector3((float)(at.X - originX), (float)ground(at.X, at.Y) + 15, (float)(at.Y - originY));
             node.Visible = true;
@@ -107,10 +113,10 @@ public partial class SocialPanel : CanvasLayer
         }
         for (var i = _beacons.Count - 1; i >= 0; i--)
         {
-            var (node, at, left) = _beacons[i];
+            var (node, at, left, label) = _beacons[i];
             if (left > delta && _lan.Online)
             {
-                _beacons[i] = (node, at, left - delta);
+                _beacons[i] = (node, at, left - delta, label);
                 continue;
             }
             node.QueueFree();

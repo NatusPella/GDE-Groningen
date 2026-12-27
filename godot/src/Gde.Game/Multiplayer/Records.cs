@@ -16,7 +16,8 @@ public sealed record GuestStatus(long Money, int Stars, double Hour, double SunE
 /// </summary>
 public sealed record NearBy(bool Carried, long? Car, TrainId? Train, BusId? Bus, long? Animal, WorldPos AnimalAt);
 
-internal readonly record struct VehicleRecord(string Spec, WorldPos Position, double Heading, double Speed, PlayerId?[] Occupants, byte Lamps)
+internal readonly record struct VehicleRecord(string Spec, WorldPos Position, double Heading, double Speed, PlayerId?[] Occupants, byte Lamps,
+    byte Paint, byte Tuning, byte Looks, int Arm)
 {
     public static VehicleRecord Read(ReadOnlySpan<byte> data)
     {
@@ -30,7 +31,7 @@ internal readonly record struct VehicleRecord(string Spec, WorldPos Position, do
             var id = r.I32();
             seats[i] = id == 0 ? null : new PlayerId(id);
         }
-        return new VehicleRecord(spec, position, heading, speed, seats, r.Byte());
+        return new VehicleRecord(spec, position, heading, speed, seats, r.Byte(), r.Byte(), r.Byte(), r.Byte(), r.I32());
     }
 
     public int SeatOf(PlayerId player) => Array.IndexOf(Occupants, player);

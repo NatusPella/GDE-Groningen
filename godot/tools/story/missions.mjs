@@ -33,7 +33,7 @@ export function missions({ KEI_ROUTE, KEI_CHECKPOINTS }) {
       start: { x: 98, y: 122, radius: 6 }, lateJoin: 'open',
       stages: [
         { kind: 'scene', scenes: ['M03.1'] },
-        { kind: 'goto', at: { x: 108, y: 108, radius: 5 }, label: 'Ga naar de hal van het Stadhuis' },
+        { kind: 'goto', at: { x: 108, y: 108, radius: 5 }, mode: 'foot', stop: 0.8, label: 'Ga naar de hal van het Stadhuis' },
         { kind: 'hold', at: { x: 108, y: 108, radius: 6 }, seconds: 5, label: 'Wacht in de rij tot je nummer komt' },
         { kind: 'scene', scenes: ['M03.2'] },
         {
@@ -63,7 +63,7 @@ export function missions({ KEI_ROUTE, KEI_CHECKPOINTS }) {
       stages: [
         { kind: 'scene', scenes: ['M05.1'] },
         {
-          kind: 'route', radius: 6, bonusSeconds: 33, label: 'Eén rondje Kei-race op de fiets', cues: ['M05.2'],
+          kind: 'route', radius: 6, bonusSeconds: 33, mode: 'bike', label: 'Eén rondje Kei-race op de fiets', cues: ['M05.2'],
           points: [...KEI_CHECKPOINTS.slice(1).map(kei), kei(0)],
         },
         { kind: 'signal', signal: 'race:podium', count: 1, label: 'Alleen het podium telt' },

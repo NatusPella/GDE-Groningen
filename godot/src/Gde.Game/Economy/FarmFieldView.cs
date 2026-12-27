@@ -32,8 +32,7 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
         var layer = new CanvasLayer();
         AddChild(layer);
         _hint = new Label { AnchorLeft = 0.5f, AnchorRight = 0.5f, OffsetLeft = -360, OffsetRight = 360, OffsetTop = 70, HorizontalAlignment = HorizontalAlignment.Center };
-        _hint.AddThemeConstantOverride("outline_size", 8);
-        _hint.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _hint.ThemeTypeVariation = "WorldLabel";
         layer.AddChild(_hint);
     }
 

@@ -23,6 +23,8 @@ public sealed class FishingRun : ActivityRun
     /// <summary>The player's fish book, filled by the catches.</summary>
     public HashSet<string> Book { get; set; } = [];
     public double Weight => Score;
+    /// <summary>The player's rod, line and bait.</summary>
+    public TackleBox Box { get; set; } = new();
 
     public FishingRun(RunSetup setup)
     {
@@ -75,6 +77,7 @@ public sealed class FishingRun : ActivityRun
         double Now(FishSpecies f)
         {
             if (!table.TryGetValue(f.Id, out var weight)) return 0;
+            weight *= Box.Weight(f.Id);
             if (f.Time is not null) weight *= (f.Time == "night" ? night : dusk) ? 2 : 0.35;
             return f.Rain && world.Rain ? weight * 1.8 : weight;
         }
@@ -97,10 +100,11 @@ public sealed class FishingRun : ActivityRun
         switch (_phase)
         {
             case Phase.Cast when _timer <= 0:
-                (_phase, _timer, _fish) = (Phase.Wait, WaitMin + _random.NextDouble() * (WaitMax - WaitMin), Pick(context.World));
+                (_phase, _timer, _fish) = (Phase.Wait, (WaitMin + _random.NextDouble() * (WaitMax - WaitMin)) * Box.WaitFactor, Pick(context.World));
                 break;
             case Phase.Wait when _timer <= 0:
-                (_phase, _timer) = (Phase.Bite, _fish!.Window);
+                (_phase, _timer) = (Phase.Bite, _fish!.Window * Box.BiteFactor);
+                Box.Use();
                 Cue("bite");
                 break;
             case Phase.Bite when (_timer -= dt) <= 0:

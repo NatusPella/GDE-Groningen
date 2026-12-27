@@ -35,7 +35,7 @@ public partial class VotePanel : CanvasLayer
     public override void _Ready()
     {
         Layer = 7;
-        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         var column = UiTheme.Column(8);

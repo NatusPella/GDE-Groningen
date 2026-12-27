@@ -27,9 +27,17 @@ public partial class CombatEffects : Node3D
     private readonly Dictionary<Color, StandardMaterial3D> _materials = [];
     private readonly BoxMesh _box = new() { Size = Vector3.One };
     private int _next;
+    private Effects.ParticlePool _puffs = null!, _gore = null!, _hot = null!;
+    private OmniLight3D _flashLight = null!;
+    private float _flashGlow;
+    private double _originX, _originY;
 
     public override void _Ready()
     {
+        AddChild(_puffs = new Effects.ParticlePool(400, false));
+        AddChild(_gore = new Effects.ParticlePool(160, false));
+        AddChild(_hot = new Effects.ParticlePool(300, true));
+        AddChild(_flashLight = new OmniLight3D { LightColor = new Color("ffb45a"), OmniRange = 11, ShadowEnabled = false, Visible = false });
         for (var i = 0; i < Max; i++) AddChild(_meshes[i] = new MeshInstance3D { Mesh = _box, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
 
@@ -42,16 +50,19 @@ public partial class CombatEffects : Node3D
         _next = (_next + 1) % Max;
     }
 
+    // soft puffs; sparks and fire add their light and stretch along their flight
     private void Spray(WorldPos at, double up, Color color, int count, double speed, double dirX, double dirY, float size, double life, bool blood = false, double gravity = 9.81)
     {
+        var hot = color == Spark || color == Fire;
+        var pool = blood ? _gore : hot ? _hot : _puffs;
+        var soft = color == Smoke || color == Dust;
         for (var i = 0; i < count; i++)
         {
             double a = GD.Randf() * Math.Tau, s = speed * (0.3 + GD.Randf() * 0.7);
-            Add(new Particle
-            {
-                X = at.X, Y = at.Y, Up = at.Height + up, Size = size, Life = life * (0.6 + GD.Randf() * 0.4), Gravity = gravity, Blood = blood,
-                VelX = Math.Cos(a) * s * 0.6 + dirX * s, VelY = Math.Sin(a) * s * 0.6 + dirY * s, VelUp = (GD.Randf() - 0.2) * speed,
-            }, color);
+            var velocity = new Vector3((float)(Math.Cos(a) * s * 0.6 + dirX * s), (float)((GD.Randf() - 0.2) * speed), (float)(Math.Sin(a) * s * 0.6 + dirY * s));
+            var span = (float)(life * (0.6 + GD.Randf() * 0.4)) * (soft ? 1.5f : 1);
+            pool.Emit(at.X, at.Y, at.Height + up, velocity, span, size * 2, size * (soft ? 6 : color == Spark ? 1 : 2.5f), color with { A = soft ? 0.7f : 1 },
+                soft ? 2.5f : 0.5f, 0, (float)gravity, color == Spark ? 0.5f : 0);
         }
     }
 
@@ -62,7 +73,14 @@ public partial class CombatEffects : Node3D
     {
         var at = new WorldPos(from.X + Math.Cos(aim) * 0.8, from.Y + Math.Sin(aim) * 0.8, from.Height);
         Flash(at, 1.2, Fire, 0.22f, 0.05);
+        Light(at, 1.3, 0.5f);
         Spray(at, 1.2, Spark, 4, 3, Math.Cos(aim), Math.Sin(aim), 0.04f, 0.12);
+    }
+
+    private void Light(WorldPos at, double up, float strength)
+    {
+        _flashLight.Position = new Vector3((float)(at.X - _originX), (float)(at.Height + up), (float)(at.Y - _originY));
+        _flashGlow = Math.Max(_flashGlow, strength);
     }
 
     /// <summary>A bullet or rocket on its way; <see cref="EndShot"/> takes it out where it lands.</summary>
@@ -118,6 +136,7 @@ public partial class CombatEffects : Node3D
     public void Explosion(WorldPos at, bool carbid)
     {
         Flash(at, 0.6, Fire, carbid ? 2.4f : 0.9f, 0.12);
+        Light(at, 1.5, carbid ? 3 : 1.5f);
         Spray(at, 0.6, Fire, 30, carbid ? 8 : 5, 0, 0, 0.14f, 0.5);
         Spray(at, 0.8, Smoke, 20, 2.5, 0, 0, 0.35f, 1.4, gravity: -1);
         if (!carbid) Spray(at, 0.8, Spark, 30, 7, 0, 0, 0.06f, 1.0);
@@ -126,12 +145,20 @@ public partial class CombatEffects : Node3D
     /// <summary>Takes away all blood at once, for the moment the viewer switches it off.</summary>
     public void ClearBlood()
     {
+        _gore.Clear();
         for (var i = 0; i < Max; i++)
             if (_particles[i].Blood) _particles[i].Life = 0;
     }
 
     public void Advance(double delta, double originX, double originY)
     {
+        (_originX, _originY) = (originX, originY);
+        _puffs.Advance(delta, originX, originY);
+        _gore.Advance(delta, originX, originY);
+        _hot.Advance(delta, originX, originY);
+        _flashGlow *= (float)Math.Exp(-26 * delta);
+        _flashLight.Visible = _flashGlow > 0.02f;
+        _flashLight.LightEnergy = 6 * _flashGlow;
         for (var i = 0; i < Max; i++)
         {
             ref var p = ref _particles[i];

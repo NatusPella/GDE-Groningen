@@ -95,6 +95,24 @@ public sealed partial class TerrainWorld
         }
     }
 
+    /// <summary>
+    /// True when a query around the point will not have to read from disk; otherwise what is missing is started on workers.
+    /// For what is only drawn: it asks first and skips a frame rather than wait.
+    /// </summary>
+    public bool Ready(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        var ready = true;
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (IsLoaded(a, b)) continue;
+            Request(a, b);
+            ready = false;
+        }
+        return ready;
+    }
+
     public void Add(TerrainTile tile)
     {
         if (_tiles.GetValueOrDefault((tile.I, tile.J)) is null) LoadedTiles++;

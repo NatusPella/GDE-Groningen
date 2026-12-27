@@ -3,6 +3,7 @@ using Gde.Game.Atmosphere;
 using Gde.Game.Characters;
 using Gde.Game.City;
 using Gde.Game.Countryside;
+using Gde.Game.Effects;
 using Gde.Game.Police;
 using Gde.Game.Transit;
 using Gde.Game.VehicleModels;
@@ -16,6 +17,7 @@ namespace Gde.Game;
 /// <summary>Sky and weather, and everything that moves in the world.</summary>
 public partial class Main
 {
+    private readonly TrafficRigDraw _rigs = new();
     private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
     private static readonly Color UniformShirt = new("1d3461"), UniformTrousers = new("131a2b");
@@ -26,7 +28,9 @@ public partial class Main
     private readonly WorldPos[] _sirens = new WorldPos[64];
     private AtmosphereDirector _atmosphere = null!;
     private VehicleFleet _fleet = null!;
+    private WorldEffects _effects = null!;
     private PoliceView _policeView = null!;
+    private ClosureView _closureView = null!;
     private CityView? _cityView;
     private CharacterRenderer _people = null!;
     private CountrysideView _countrysideView = null!;
@@ -47,15 +51,19 @@ public partial class Main
 
     private void SetupWorldViews()
     {
+        Models.Prepare(_session.VehicleCatalog);
         _fleet = new VehicleFleet(this, _session.VehicleCatalog);
+        AddChild(_effects = new WorldEffects(_session.World, _session.CityGraph, _atmosphere));
         AddChild(_policeView = new PoliceView());
+        AddChild(_closureView = new ClosureView(_session.Closures));
         _people = CharacterRenderer.Create();
+        _people.Surface = SurfaceUnder;
         AddChild(_people);
         SetupStreet();
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         AddChild(_countrysideView);
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges);
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
     }
 
     // what moves by itself knows no height: it stands on the terrain
@@ -68,12 +76,9 @@ public partial class Main
         _policeView.Begin();
         _fleet.Begin();
         _people.Begin();
+        _rigs.Begin();
         foreach (var v in _session.Traffic.Vehicles)
-        {
-            var bike = v.Kind == VehicleKind.Bike;
-            var (model, paint) = Models.Traffic(bike, v.Variant);
-            _fleet.Set(v.Id, model, Grounded(v.Position), v.Heading, paint, v.Speed, rider: bike);
-        }
+            _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {
@@ -86,7 +91,7 @@ public partial class Main
             }
             var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));
             if (!_policeView.Set(unit, PoliceFleet + unit.Id, _fleet, ground, _session.Simulation.Find(unit.Target)?.Position))
-                _fleet.Set(PoliceFleet + unit.Id, "politie", ground, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+                _fleet.Set(PoliceFleet + unit.Id, Models.PoliceModel(unit.Id), ground, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
             if (unit.Kind != PoliceUnitKind.Helicopter && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
         }
         foreach (var warden in _session.Parking.Walking)
@@ -99,18 +104,25 @@ public partial class Main
         foreach (var rage in _session.Rage.Rages)
             _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
                 AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move);
+        var quake = _session.Services.Incidents.Quake;
         foreach (var v in _session.Vehicles.Vehicles)
         {
             if (Hidden(v)) continue;
+            // parked bikes rattle on their stands in a quake
+            var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle
+                ? Gde.Services.IncidentRules.BikeWobble(_session.Simulation.TickCount * Simulation.TickSeconds, quake.Amplitude, v.Position.X + v.Position.Y) : 0;
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
-            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
-                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v), two && v.Driver is not null, v.Tuning);
+            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
+                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
+                two && v.Driver is not null, v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
+                v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
         {
             var w = _walkers[i];
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
+            _people.Casual(w.Id.Value, w.Role);
         }
         _cityView?.AddActors(_people, Grounded);
         _street.FillActors(_people);
@@ -123,38 +135,67 @@ public partial class Main
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
+        FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
-        Models.SetNight((float)_session.Clock.Night);
+        // lamps also burn in heavy rain and mist
+        Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
+        FrameProbe.Mark(FramePart.Sky);
         if (Guest)
         {
             DrawGuest();
             _cityView?.AddActors(_people, Grounded);
         }
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
+        _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
+            !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
         var downed = _combat?.Downed ?? false;
-        if (_driving || FirstPerson || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        if (FirstPerson || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
-            var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
+            var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
+            var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
+            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0));
+            // behind the wheel the figure gets in and is then left to the vehicle
+            var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
                 : _stance.Crouching ? CharacterAction.Crouch
-                : _cityView is { Waving: true } && _walkSpeed < 0.3 ? CharacterAction.Wave : CharacterAction.Move;
+                : waving ? CharacterAction.Wave : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
         }
+        _people.Hour = _session.Clock.Hour;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
+        FrameProbe.Mark(FramePart.Actors);
 
+        _closureView.Update(Focus, _originX, _originY, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         _policeView.Spikes(_session.Vehicles.Spikes, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _originX, _originY);
         _policeView.Draw(Guest ? 1 : blend, _originX, _originY, _session.Clock.Night, _camera.Position, _session.Simulation.TickCount * Simulation.TickSeconds);
-        _cityView?.Draw(_walkers.AsSpan(0, Guest ? 0 : _walkerCount), Focus, _originX, _originY, Grounded, delta);
+        _cityView?.Draw(_walkers.AsSpan(0, _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawStreet();
         DrawMoves(delta);
+        FrameProbe.Mark(FramePart.Views);
         DrawModules(delta, blend);
+        FrameProbe.Mark(FramePart.Modules);
 
         if (_thunderIn >= 0 && (_thunderIn -= delta) < 0) _audio?.Thunder(_thunderDistance);
+    }
+
+    private Gde.Anim.Posture _posture;
+
+    // the only thing about a figure that others cannot tell from where it is
+    private void SharePosture(Gde.Anim.Posture posture)
+    {
+        if (posture != _posture) Send(new Gde.Anim.SetPosture(Me, _posture = posture));
+    }
+
+    private (double Ground, bool Water) SurfaceUnder(WorldPos at)
+    {
+        var terrain = _session.World.Terrain!;
+        var water = terrain.IsWater(at.X, at.Y) && !terrain.CanStand(at.X, at.Y, at.Height);
+        return (terrain.GroundHeight(at.X, at.Y, at.Height), water);
     }
 }

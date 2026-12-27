@@ -1,59 +1,6 @@
 shader_type spatial;
 
-// Surfaces and motions as in MeshBuilder.cs; per instance state as packed by Models.Pack.
-
-uniform float night = 0.0;
-instance uniform vec4 state = vec4(12566463.0, 0.0, 0.0, 1.0);
-
-varying flat vec3 paint;
-varying flat int surface;
-varying flat int lights;
-varying vec3 model_at;
-
-float hash(vec3 p) {
-	return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-}
-
-vec2 turn(vec2 p, float a) {
-	return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
-}
-
-void vertex() {
-	vec4 s = INSTANCE_CUSTOM.a > 0.5 ? INSTANCE_CUSTOM : state;
-	paint = vec3(floor(s.r / 65536.0), mod(floor(s.r / 256.0), 256.0), mod(s.r, 256.0)) / 255.0;
-	lights = int(s.a + 0.5) - 1;
-	int code = int(UV.x + 0.5);
-	surface = code % 32;
-	int motion = code / 32;
-	model_at = VERTEX;
-	int dents = (lights / 32) & 3;
-	if (dents > 1 && motion == 0 && VERTEX.y > 0.45) {
-		// by place alone, so faces that share a corner stay together
-		vec3 cell = VERTEX * 3.1;
-		VERTEX += (vec3(hash(cell), hash(cell + 7.0), hash(cell + 13.0)) - 0.5) * 0.07 * float(dents - 1);
-	}
-	if (motion != 0) {
-		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
-		vec3 p = VERTEX - pivot;
-		vec3 n = NORMAL;
-		if (motion <= 2) {
-			p.yz = turn(p.yz, s.g);
-			n.yz = turn(n.yz, s.g);
-			if (motion == 2) {
-				p.zx = turn(p.zx, s.b);
-				n.zx = turn(n.zx, s.b);
-			}
-		} else if (motion == 3) {
-			p.zx = turn(p.zx, s.g);
-			n.zx = turn(n.zx, s.g);
-		} else {
-			p.xy = turn(p.xy, s.g);
-			n.xy = turn(n.xy, s.g);
-		}
-		VERTEX = pivot + p;
-		NORMAL = n;
-	}
-}
+#include "res://VehicleModels/vehicle_vertex.gdshaderinc"
 
 bool has(int bit) {
 	return (lights & bit) != 0;
@@ -69,6 +16,19 @@ void fragment() {
 	if (dents > 0 && surface == 0 && hash(model_at * vec3(30.0, 45.0, 6.0)) > 1.0 - 0.025 * float(dents)) {
 		color = mix(color, vec3(0.45, 0.44, 0.42), 0.8);
 	}
+	// dirt, rust and a sticker (game/js/vehiclewear.js): two bits, two bits, three bits
+	float dirt = float(wear & 3) * 0.25;
+	int rust = (wear >> 2) & 3;
+	int sticker = (wear >> 4) & 7;
+	if (rust > 0 && surface == 0 && hash(model_at * 4.5) > 1.0 - 0.02 * float(rust)) {
+		color = vec3(0.45, 0.26, 0.13) * (0.8 + 0.4 * hash(model_at * 19.0));
+	}
+	if (sticker > 0 && surface == 0 && abs(model_at.x) > 0.6 && length(vec2(model_at.z + 0.55, (model_at.y - 0.72) * 1.5)) < 0.17) {
+		color = sticker == 1 ? vec3(0.85, 0.16, 0.14) : sticker == 2 ? vec3(0.13, 0.45, 0.8) : sticker == 3 ? vec3(0.96, 0.94, 0.88) : vec3(0.97, 0.78, 0.1);
+	}
+	// thicker low down, where the road throws it up
+	float grime = dirt * (surface == 0 || surface == 1 || surface == 12 ? 1.0 : 0.3) * (1.0 - 0.6 * smoothstep(0.5, 1.4, model_at.y));
+	color = mix(color, vec3(0.5, 0.44, 0.34), grime * 0.8);
 	if (has(128)) {
 		color = vec3(0.09, 0.08, 0.075) * (0.7 + 0.6 * hash(model_at * 5.0));
 	}
@@ -79,8 +39,8 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	METALLIC = 0.0;
 	if (surface == 0) {
-		ROUGHNESS = 0.45;
-		METALLIC = 0.15;
+		ROUGHNESS = 0.45 + dirt * 0.35;
+		METALLIC = 0.15 * (1.0 - dirt);
 	} else if (surface == 2) {
 		ROUGHNESS = 0.15;
 	} else if (surface == 3) {

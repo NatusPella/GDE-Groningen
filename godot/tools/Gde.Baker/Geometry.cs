@@ -17,6 +17,7 @@ internal static class Geometry
         {
             mesh.Normals.Add(normal);
             mesh.Colors.Add(color);
+            mesh.Trims.Add(mesh.Trim);
         }
         mesh.Uvs.Add(ua);
         mesh.Uvs.Add(ub);

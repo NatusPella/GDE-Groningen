@@ -69,10 +69,9 @@ public sealed partial class SideJobsView : Node3D
     {
         var layer = new CanvasLayer();
         AddChild(layer);
-        var font = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
-        var root = new Control { Theme = new Theme { DefaultFont = font, DefaultFontSize = 20 }, MouseFilter = Control.MouseFilterEnum.Ignore };
-        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         layer.AddChild(root);
+        SafeArea.Keep(root, Inset.Hud);
 
         _panel = new PanelContainer { Visible = false };
         var box = new VBoxContainer();
@@ -107,8 +106,7 @@ public sealed partial class SideJobsView : Node3D
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeConstantOverride("outline_size", 6);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.ThemeTypeVariation = "WorldLabel";
         Place(root, label, left, top, right, bottom);
         return label;
     }

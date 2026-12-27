@@ -281,6 +281,67 @@ public static class PoliceTests
     }
 
     [Test]
+    public static void NoShootingBelowThreeStarsAndShotsAtThree()
+    {
+        foreach (var (stars, shoots) in new[] { (2, false), (3, true) })
+        {
+            var g = new Game();
+            g.Around.Vehicle = true;
+            g.Sim.Publish(new Gde.Story.StoryWanted(One, stars));
+            g.Run(40);
+            Check.Equal(shoots, g.Events.OfType<PoliceShotFired>().Any(), $"{stars} stars");
+            Check.Equal(shoots, g.Events.OfType<PoliceShotHit>().Any(h => h.Player == One && h.Damage == PoliceRules.ShotDamage), $"{stars} stars hit");
+        }
+    }
+
+    [Test]
+    public static void RunningTiresYouOnlyWhileWanted()
+    {
+        var g = new Game();
+        var x = 0.0;
+        void Sprint(double seconds)
+        {
+            for (var i = 0; i < seconds / Core.Simulation.TickSeconds; i++)
+            {
+                g.Move(One, x += 5.5 * Core.Simulation.TickSeconds, 0);
+                g.Step();
+            }
+        }
+        Sprint(8);
+        Check.That(!g.Events.OfType<PlayerWinded>().Any(), "tired without being wanted");
+        g.Around.Blind = true;
+        g.Star(One);
+        Sprint(PoliceRules.BreathMax + 1);
+        Check.That(g.Events.OfType<PlayerWinded>().Any(w => w.Tired), "never out of breath");
+    }
+
+    [Test]
+    public static void RoadblockHasSeveralCarsAndTwoOfficers()
+    {
+        var g = new Game();
+        g.Around.Vehicle = true;
+        g.Sim.Publish(new Gde.Story.StoryWanted(One, 3));
+        var x = 0.0;
+        for (var i = 0; i < 2000 && !g.Units().Any(u => u.Kind == PoliceUnitKind.Roadblock); i++)
+        {
+            g.Move(One, x += 15 * Core.Simulation.TickSeconds, 0);
+            g.Step();
+        }
+        var blocks = g.Units().Where(u => u.Kind == PoliceUnitKind.Roadblock).ToList();
+        Check.That(blocks.Count is >= 2 and <= 5, $"{blocks.Count} cars");
+        var officers = g.Units().Count(u => u.Kind == PoliceUnitKind.Foot && u.Speed == 0 && u.Position.DistanceTo(blocks[0].Position) < 15);
+        Check.That(officers >= PoliceRules.RoadblockOfficers, $"{officers} officers");
+    }
+
+    [Test]
+    public static void RoadblockWidthByRoadAndStars()
+    {
+        Check.Equal(2, PoliceRules.RoadblockCars(8, 5));
+        Check.Equal(3, PoliceRules.RoadblockCars(14, 3));
+        Check.Equal(4, PoliceRules.RoadblockCars(28, 4));
+    }
+
+    [Test]
     public static void SameSeedSameChase()
     {
         static string Play()

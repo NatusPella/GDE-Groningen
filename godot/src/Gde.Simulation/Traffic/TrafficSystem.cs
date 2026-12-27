@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -33,6 +34,10 @@ public sealed partial class TrafficSystem : ISystem
         public double S, Speed, Target, Cruise, Lateral;
         public int RouteCount, Variant, Previous;
         public float Wait, YieldWait, ObstacleWait, HeldFor;
+        /// <summary>Metres extra to the right while making way for a siren.</summary>
+        public float Aside;
+        /// <summary>Metres from the middle to the nose and to the far end of the trailer.</summary>
+        public float Front, Rear;
         public long PassId, IgnoreId;
         public double PassUntil, IgnoreUntil, ClearedUntil;
         public int ClearedController;
@@ -65,6 +70,15 @@ public sealed partial class TrafficSystem : ISystem
     }
 
     public string Key => "traffic";
+
+    /// <summary>The wijk fleets; null takes any model anywhere.</summary>
+    public FleetMix? Fleet { get; set; }
+
+    /// <summary>The hour and how wet it is, for who drives and how many; null keeps the full streets.</summary>
+    public Func<(double Hour, double Wet)>? Conditions { get; set; }
+
+    /// <summary>Who drives with a siren right now.</summary>
+    public IBlueLights? Sirens { get; set; }
 
     public TrafficNetwork Network => _network;
 
@@ -151,6 +165,9 @@ public sealed partial class TrafficSystem : ISystem
         return false;
     }
 
+    /// <summary>The neighbourhood profile at a spot; null takes it from <see cref="Fleet"/>. What appears depends on it.</summary>
+    public Func<double, double, int>? ProfileAt { get; set; }
+
     /// <summary>Puts one vehicle on the road (missions, tests). Returns its id, or 0 when there is no slot or no road.</summary>
     public long Place(int edge, double s, VehicleKind kind, DeterministicRandom random)
     {
@@ -170,9 +187,21 @@ public sealed partial class TrafficSystem : ISystem
             RouteCount = 1,
             Previous = -1,
             ClearedController = -1,
-            Variant = (int)(random.Next() & 0x7fffffff),
         };
         _routes[slot * RouteLength] = edge;
+        Locate(slot, out var x, out var y, out _, out _);
+        var variant = Gde.Vehicles.TrafficLooks.Variant((int)(random.Next() & 0x7fffffff), ProfileAt?.Invoke(x, y) ?? Fleet?.ProfileIndex(x, y) ?? 0,
+            (int)(Conditions?.Invoke().Hour ?? 12));
+        _vehicles[slot].Variant = variant;
+        var rig = car ? Gde.Vehicles.TrafficRigs.Of(variant) : default;
+        _vehicles[slot].Front = (float)((car ? rig.Length : BikeLength) / 2);
+        _vehicles[slot].Rear = (float)(car ? rig.Rear : BikeLength / 2);
+        if (car && rig.Long)
+        {
+            // a lorry drives calmer and never starts in a narrow street
+            _vehicles[slot].Cruise *= 0.88;
+            if (Narrow(edge)) { _vehicles[slot].Alive = false; return 0; }
+        }
         ExtendRoute(slot, random);
         _vehicles[slot].Speed = car ? Math.Min(4, _network.Edges[edge].SpeedMps) : 2;
         BuildViews();
@@ -181,6 +210,7 @@ public sealed partial class TrafficSystem : ISystem
 
     public void Tick(SimContext context)
     {
+        _sirenCount = Sirens?.Copy(_sirens) ?? 0;
         ManagePopulation(context);
         Drive(context);
         BuildViews();
@@ -231,12 +261,12 @@ public sealed partial class TrafficSystem : ISystem
 
     public void Load(JsonNode data)
     {
-        _nextId = data["next"]!.GetValue<long>();
-        _carDensity = data["cars"]!.GetValue<double>();
-        _bikeDensity = data["bikes"]!.GetValue<double>();
+        _nextId = data["next"].Long();
+        _carDensity = data["cars"].Num(1);
+        _bikeDensity = data["bikes"].Num(1);
         _closures.Clear();
-        foreach (var c in data["closures"]!.AsArray())
-            _closures.Add((c![0]!.GetValue<double>(), c[1]!.GetValue<double>(), c[2]!.GetValue<double>()));
+        foreach (var c in data["closures"].Items())
+            _closures.Add((c[0].Num(), c[1].Num(), c[2].Num()));
         Array.Clear(_vehicles);
         Array.Clear(_primed);
         _viewCount = 0;
@@ -277,14 +307,14 @@ public sealed partial class TrafficSystem : ISystem
         var at = v * RouteLength;
         while (vehicle.RouteCount < RouteLength)
         {
-            var next = ChooseNext(_routes[at + vehicle.RouteCount - 1], vehicle.Kind, random);
+            var next = ChooseNext(_routes[at + vehicle.RouteCount - 1], vehicle.Kind, random, vehicle.Rear > 3.5f);
             if (next < 0) break;
             _routes[at + vehicle.RouteCount++] = next;
         }
     }
 
     /// <summary>A weighted turn: straight on and bigger roads are likelier; turning back only when nothing else is open.</summary>
-    private int ChooseNext(int edge, VehicleKind kind, DeterministicRandom random)
+    private int ChooseNext(int edge, VehicleKind kind, DeterministicRandom random, bool wide = false)
     {
         var (from, to) = (_network.Edges[edge].From, _network.Edges[edge].To);
         var outgoing = _network.Outgoing[to];
@@ -296,14 +326,15 @@ public sealed partial class TrafficSystem : ISystem
         {
             var e = outgoing[i];
             weights[i] = 0;
-            if (!_network.Drivable(e, kind) || _closed[e]) continue;
+            if (!_network.Drivable(e, kind) || _closed[e] || (wide && Narrow(e))) continue;
             if (_network.Edges[e].To == from) { back = e; continue; }
             var straight = _network.DirX[edge] * _network.DirX[e] + _network.DirY[edge] * _network.DirY[e];
             var straightness = 0.15 + (1 + straight) * (1 + straight);
             weights[i] = straightness * (kind == VehicleKind.Car ? 0.5 + _network.Rank[e] : 1);
             total += weights[i];
         }
-        if (total <= 0) return back;
+        // only narrow ways on: better through them than turning round in the road
+        if (total <= 0) return wide ? ChooseNext(edge, kind, random) : back;
         var roll = random.NextDouble() * total;
         for (var i = 0; i < count; i++)
         {
@@ -312,6 +343,8 @@ public sealed partial class TrafficSystem : ISystem
         }
         return back;
     }
+
+    private bool Narrow(int edge) => _network.Rank[edge] == 0;
 
     private void BuildViews()
     {

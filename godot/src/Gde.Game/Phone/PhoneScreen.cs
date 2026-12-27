@@ -31,6 +31,9 @@ public partial class PhoneScreen : Control
 
     public PlayerId Me { get; set; }
 
+    /// <summary>Whether the story has introduced a contact to this player.</summary>
+    public Func<string, bool>? Known { get; set; }
+
     /// <summary>Who travels along: Tessa for Tammo and the other way round.</summary>
     public string BuddyName { get; set; } = "phone.contact.tammo";
 
@@ -53,6 +56,9 @@ public partial class PhoneScreen : Control
         new("wacht", new("phone.contact.wacht"), new("phone.sub.wacht"), ["phone.call.wacht"]),
         new("taxi", new("phone.contact.taxi"), new("phone.sub.taxi"), ["phone.call.taxi"]),
         new("mam", new("phone.contact.mam"), new("phone.sub.mam"), ["phone.call.mam.1", "phone.call.mam.2", "phone.call.mam.3"]),
+        .. Known?.Invoke("jelle") == true
+            ? new Contact[] { new("jelle", new("phone.contact.jelle"), new("phone.sub.jelle"), ["phone.call.jelle.1", "phone.call.jelle.2", "phone.call.jelle.3"]) }
+            : [],
     ];
 
     public override void _Ready()
@@ -85,9 +91,12 @@ public partial class PhoneScreen : Control
         close.Pressed += Close;
         var title = UiTheme.Title("device-mobile", T("phone.title"));
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _appsTab = new Button { ToggleMode = true, ButtonGroup = group, Text = T("phone.tab.apps") };
+        _appsTab.Pressed += () => Show(false, true);
         tabs.AddChild(title);
         tabs.AddChild(_contactsTab);
         tabs.AddChild(_messagesTab);
+        tabs.AddChild(_appsTab);
         tabs.AddChild(close);
         rows.AddChild(tabs);
 
@@ -120,9 +129,9 @@ public partial class PhoneScreen : Control
         Closed?.Invoke();
     }
 
-    private void Show(bool messages)
+    private void Show(bool messages, bool apps = false)
     {
-        _onMessages = messages;
+        (_onMessages, _onApps, _app) = (messages, apps, null);
         _thread = null;
         _call = null;
         Clear(_detail);
@@ -163,7 +172,8 @@ public partial class PhoneScreen : Control
         _messagesTab.Text = unread > 0 ? string.Format(T("phone.tab.messages_unread"), unread) : T("phone.tab.messages");
         var focused = _list.GetChildren().ToList().IndexOf(GetViewport().GuiGetFocusOwner());
         Clear(_list);
-        if (!_onMessages)
+        if (_onApps) FillApps();
+        else if (!_onMessages)
         {
             foreach (var contact in Contacts())
                 Row(_list, $"{_texts[contact.Name]}\n{_texts[contact.Sub]}", () => Call(contact));
@@ -205,14 +215,14 @@ public partial class PhoneScreen : Control
         Text(_detail, _texts[sender], 28);
         foreach (var message in _phone.Messages(Me).Reverse().Where(m => m.Sender == sender))
         {
-            Text(_detail, T($"phone.app.{message.App.ToString().ToLowerInvariant()}"), 14);
+            Text(_detail, T($"phone.app.{message.App.ToString().ToLowerInvariant()}"), 16);
             Text(_detail, Body(_texts, message), 20);
         }
     }
 
     private void Call(Contact contact)
     {
-        (_call, _thread, _ringing) = (contact, null, RingSeconds);
+        (_call, _thread, _app, _ringing) = (contact, null, null, RingSeconds);
         Clear(_detail);
         Text(_detail, _texts[contact.Name], 28);
         Text(_detail, T("phone.ringing"));
@@ -251,6 +261,7 @@ public partial class PhoneScreen : Control
         if (_call is { } call && _ringing > 0 && (_ringing -= delta) <= 0) Answer(call);
         if (_seen == _phone.Version) return;
         Fill();
+        if (_app is not null) FillApp();
         if (_thread is { } thread)
         {
             // what arrives while the thread is open counts as read

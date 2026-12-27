@@ -40,7 +40,7 @@ public partial class TouchControls : Control
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        Ui.SafeArea.Keep(this, Ui.Inset.Device);
     }
 
     /// <summary>Which buttons are wanted now; hidden (and released) while a menu or screen has the fingers.</summary>

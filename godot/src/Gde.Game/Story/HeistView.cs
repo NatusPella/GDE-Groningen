@@ -42,10 +42,10 @@ public partial class HeistView : Node3D
         _steel = Flat(new Color(0.75f, 0.76f, 0.76f), false);
         var layer = new CanvasLayer();
         AddChild(layer);
+        _meter.ThemeTypeVariation = "AlarmBar";
         layer.AddChild(_meter);
         _meter.AnchorLeft = _meter.AnchorRight = 0.5f;
         (_meter.OffsetLeft, _meter.OffsetRight, _meter.OffsetTop, _meter.OffsetBottom) = (-100, 100, 110, 122);
-        _meter.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = new Color(1, 0.35f, 0.2f) });
         for (var r = 0; r < _rows.Length; r++)
         {
             var row = HeistPlan.Rows[r];
@@ -63,7 +63,7 @@ public partial class HeistView : Node3D
     public void Tick(CharacterRenderer people)
     {
         _stage = _session.Story.MissionOf(_me) is { } run && run.Step.Id == HeistPlan.Mission ? run.Stage : -1;
-        var seconds = _session.Simulation.TickCount * Simulation.TickSeconds;
+        var seconds = _session.StoryWorld.Now(_session.Simulation.TickCount) * Simulation.TickSeconds;
         var heist = _session.StoryWorld.Heist;
         _count = _stage < 0 || (heist?.LookingAway(_me) ?? false) ? 0 : HeistPlan.Watchers(_stage, seconds, heist?.DistractedAt(_me) ?? -1, _watchers);
         for (var i = 0; i < _count; i++)
@@ -143,7 +143,7 @@ public partial class HeistView : Node3D
 
     private void Lasers(double originX, double originY)
     {
-        var seconds = _session.Simulation.TickCount * Simulation.TickSeconds;
+        var seconds = _session.StoryWorld.Now(_session.Simulation.TickCount) * Simulation.TickSeconds;
         var room = HeistPlan.Zaal3;
         var half = HeistPlan.LaserHalf;
         for (var r = 0; r < _rows.Length; r++)

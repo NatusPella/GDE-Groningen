@@ -59,7 +59,7 @@ public sealed partial class PedestrianSystem
                     if (roll < 0.25) Say(i, LineGroup.Theft, context);
                     break;
                 default:
-                    if (roll < 0.2 && d > 10 && filming < 3 && _age[i] != AgeGroup.Child)
+                    if (roll < 0.2 && d > 10 && filming < 3)
                     {
                         filming++;
                         React(i, Mood.Film, Pose.Phone, where.X, where.Y, 6 + roll * 25, context);
@@ -118,11 +118,10 @@ public sealed partial class PedestrianSystem
     {
         var i = Find(hit.Target);
         if (i < 0 || _mood[i] == Mood.Down) return;
-        // constitution: no violence shown against children; they always jump clear
-        if (_age[i] == AgeGroup.Child || hit.Speed < 4)
+        if (hit.Speed < 4)
         {
             Flee(i, hit.From.X, hit.From.Y, context);
-            if (_age[i] != AgeGroup.Child) Say(i, LineGroup.Hurt, context);
+            Say(i, LineGroup.Hurt, context);
             return;
         }
         React(i, Mood.Down, Pose.Down, hit.From.X, hit.From.Y, 4 + Math.Min(12, hit.Speed * 0.6), context);
@@ -146,7 +145,7 @@ public sealed partial class PedestrianSystem
         var bestD = WitnessRadius * WitnessRadius;
         for (var i = 0; i < _high; i++)
         {
-            if (!_alive[i] || _age[i] == AgeGroup.Child || _mood[i] is Mood.Down or Mood.Flee or Mood.Cower) continue;
+            if (!_alive[i] || _mood[i] is Mood.Down or Mood.Flee or Mood.Cower) continue;
             var d = Sq(_x[i] - crime.Where.X) + Sq(_y[i] - crime.Where.Y);
             if (d < bestD) (best, bestD) = (i, d);
         }

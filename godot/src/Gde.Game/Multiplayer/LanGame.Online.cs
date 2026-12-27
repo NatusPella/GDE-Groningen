@@ -186,7 +186,7 @@ public sealed partial class LanGame
             return false;
         }
         _listing?.Dispose();
-        _listing = new ListingHost(_pool, check.Name.Length == 0 ? "Open spel" : check.Name, RoomCode, Info.Version);
+        _listing = new ListingHost(_pool, check.Name.Length == 0 ? Ui.Texts.Load()[new TextKey("multiplayer.open_session")] : check.Name, RoomCode, Info.Version);
         Message = new TextKey("multiplayer.listed");
         return true;
     }

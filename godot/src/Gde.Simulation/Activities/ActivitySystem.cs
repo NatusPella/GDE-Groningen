@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Core;
@@ -103,6 +104,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 Flush(session!, p.Player, run, context);
                 break;
             case PetAnimal pet: Pet(pet, context); break;
+            case BuyTackle buy when context.Find(buy.Player) is not null: Buy(buy, context); break;
         }
     }
 
@@ -195,7 +197,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 p.Run = seat;
             }
             else p.Run = RuleBook.Create(setup with { Difficulty = p.Difficulty, Starter = p.Id });
-            if (p.Run is FishingRun fishing) fishing.Book = Book(p.Id.Value);
+            if (p.Run is FishingRun fishing) (fishing.Book, fishing.Box) = (Book(p.Id.Value), Box(p.Id));
             context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
         }
     }
@@ -343,7 +345,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             records.Add(new JsonObject { ["player"] = player, ["key"] = key, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
         var quota = new JsonArray();
         foreach (var ((player, key), day) in _quota) quota.Add(new JsonObject { ["player"] = player, ["key"] = key, ["day"] = day });
-        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts() };
+        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
     }
 
     public void Load(JsonNode node)
@@ -351,13 +353,14 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         _sessions.Clear();
         _records.Clear();
         _quota.Clear();
-        foreach (var r in node["records"]!.AsArray())
-            _records[(r!["player"]!.GetValue<int>(), r["key"]!.GetValue<string>())] =
-                new ActivityRecord(r["best"]!.GetValue<double>(), r["medal"]!.GetValue<int>(), r["runs"]!.GetValue<int>(), true);
-        foreach (var q in node["quota"]!.AsArray())
-            _quota[(q!["player"]!.GetValue<int>(), q["key"]!.GetValue<string>())] = q["day"]!.GetValue<int>();
-        LoadFound(node["found"]!.AsArray());
-        LoadCatches(node["catches"]!.AsArray());
-        LoadGhosts(node["ghosts"]?.AsArray());
+        foreach (var r in node["records"].Items())
+            _records[(r["player"].Int(), r["key"].Text())] =
+                new ActivityRecord(r["best"].Num(), r["medal"].Int(), r["runs"].Int(), true);
+        foreach (var q in node["quota"].Items())
+            _quota[(q["player"].Int(), q["key"].Text())] = q["day"].Int();
+        LoadFound(node["found"].Items());
+        LoadCatches(node["catches"].Items());
+        LoadGhosts(node["ghosts"].Items());
+        LoadTackle(node["tackle"].Items());
     }
 }

@@ -27,7 +27,16 @@ public sealed class FootballData
 
     public FootballData(string json) => _file = JsonSerializer.Deserialize<File>(json, Options) ?? throw new InvalidDataException("empty football data");
 
-    public static FootballData Load(string directory) => new(System.IO.File.ReadAllText(Path.Combine(directory, "clubs.json")));
+    public static FootballData Load(string directory)
+    {
+        var data = new FootballData(System.IO.File.ReadAllText(Path.Combine(directory, "clubs.json")));
+        var commentary = Path.Combine(directory, "commentary.json");
+        if (System.IO.File.Exists(commentary)) data.Commentary = Commentator.Load(System.IO.File.ReadAllText(commentary));
+        return data;
+    }
+
+    /// <summary>The moments the commentators have lines for.</summary>
+    public IReadOnlyDictionary<string, CommentKind>? Commentary { get; set; }
 
     public IReadOnlyList<Club> Clubs => _file.Clubs;
     public Club? Find(string id) => Array.Find(_file.Clubs, c => c.Id == id);

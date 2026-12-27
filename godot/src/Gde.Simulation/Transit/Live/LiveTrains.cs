@@ -56,6 +56,17 @@ public sealed class LiveTrains
 
     private static int Minute(double secondsOfDay) => (int)Math.Round(secondsOfDay / 60) % 1440;
 
+    /// <summary>The reports of one station, for a guest near it; the minute is the planned one of the day.</summary>
+    public void CopyStation(string stationCode, List<(string Number, int Minute, TrainDelay Delay)> into)
+    {
+        foreach (var ((number, code, minute), delay) in _delays)
+            if (string.Equals(code, stationCode, StringComparison.OrdinalIgnoreCase)) into.Add((number, minute, delay));
+    }
+
+    /// <summary>A report as it came from the one who asked the source.</summary>
+    public void Set(string number, string stationCode, int minute, TrainDelay delay) =>
+        _delays[(number, stationCode.ToLowerInvariant(), minute)] = delay;
+
     public TrainDelay? Delay(string number, string stationCode, int departureSeconds) =>
         _delays.TryGetValue((number, stationCode.ToLowerInvariant(), Minute(departureSeconds % 86400)), out var d) ? d : null;
 }

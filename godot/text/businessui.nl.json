@@ -113,5 +113,13 @@
   "businessui.land.leased": "{0} (verpacht)",
   "businessui.land.own_use": "{0} (zelf in gebruik)",
   "businessui.land.lease": "Verpacht",
-  "businessui.land.take_back": "Zelf gebruiken"
+  "businessui.land.take_back": "Zelf gebruiken",
+  "businessui.wagon.rank": "Rang {0} van 6: {1}",
+  "businessui.wagon.next_rank": "Volgende: {0}",
+  "businessui.catering": "Catering",
+  "businessui.catering.offer": "{0}: {1} kg {2} binnen {3} dagen, €{4}",
+  "businessui.catering.order": "{0}: {1} kg {2}, nog {3} dagen, €{4}",
+  "businessui.catering.accept": "Aannemen",
+  "businessui.catering.deliver": "Leveren",
+  "businessui.catering.none": "Vandaag geen feesten"
 }
