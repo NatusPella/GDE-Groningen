@@ -5,6 +5,7 @@ using Gde.Game.Multiplayer;
 using Gde.Game.Settings;
 using Gde.Game.Ui;
 using Gde.Settings;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game;
@@ -15,6 +16,8 @@ public partial class Main
     private float _fov = (float)GameSettings.DefaultFov, _shake = 1;
     private bool _fixedQuality;
     private LoadingScreen? _loading, _joining;
+    private readonly TripWatch _trips = new();
+    private (double X, double Y) _stood;
     private GameSettings _options = new();
     private readonly AutoResolution _autoResolution = new();
     private (EntityId Vehicle, GearMode Mode)? _geared;
@@ -24,6 +27,7 @@ public partial class Main
         hud.SettingsChanged += ApplyOptions;
         ApplyOptions(hud.Settings);
         hud.GameLoaded += UseSavedDifficulty;
+        hud.GameLoaded += () => _trips.Loaded(Now);
         hud.CommandIssued += command =>
         {
             if (command is not SetDifficultyCommand set) return;
@@ -136,29 +140,63 @@ public partial class Main
         return false;
     }
 
+    private static double Now => Time.GetTicksMsec() / 1000.0;
+
+    /// <summary>What just happened to this player, for the picture of the next wait.</summary>
+    private void WatchTrips(IReadOnlyList<IEvent> events) => _trips.Observe(events, Me, Now);
+
     private void UpdateLoading(double x, double y)
     {
         UpdateJoining();
+        var slept = _trips.TakeSleep();
+        // a night loads nothing, and still has its picture
+        if (slept is not null && _ready && _hud is { MenuOpen: false }) AddChild(new LoadingScreen(_texts, Quit) { Trip = slept, Runs = 2.4, Ends = true });
         if (_ready)
         {
+            _stood = (x, y);
             _booted = true;
-            _loading?.QueueFree();
+            _loading?.Leave();
             _loading = null;
             return;
         }
+        // the title screen has its own picture
+        if (_hud?.Title is not null)
+        {
+            _loading?.Leave();
+            _loading = null;
+        }
         // a screenshot run looks at the world, not at this
         if (_hud is null || _hud.MenuOpen) return;
-        if (_loading is null)
-        {
-            var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, x, y) ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, x, y);
-            AddChild(_loading = new LoadingScreen(_texts, Quit)
-            {
-                Place = area is null ? TownName(x, y) : T(area.Name),
-                Story = _session.Story.CurrentStep(Me) is { } step ? T(new TextKey(step.Title)) : null,
-                Boot = !_booted,
-            });
-        }
+        if (_loading is null) AddChild(_loading = NewLoading(x, y));
         _loading.Show(_streamer.Progress(x, y));
+    }
+
+    private LoadingScreen NewLoading(double x, double y)
+    {
+        var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, x, y) ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, x, y);
+        var metres = Math.Sqrt((x - _stood.X) * (x - _stood.X) + (y - _stood.Y) * (y - _stood.Y));
+        var trip = _booted ? _trips.Take(metres, Now) : new LoadTrip(LoadKind.Game);
+        var mission = trip.Kind == LoadKind.Mission && _session.Story.CurrentStep(Me) is { } step
+            ? new MissionBand(T(new TextKey(step.Title)), _session.Story.MissionOf(Me)?.Stage ?? 0, step.Stages.Length, step.Reward)
+            : null;
+        return new LoadingScreen(_texts, Quit)
+        {
+            Place = area is null ? TownName(x, y) : T(area.Name),
+            Boot = !_booted,
+            Trip = trip,
+            Mission = mission,
+            // a part was filled by the screen of the hospital or the station
+            From = trip.Kind is LoadKind.Hospital or LoadKind.Police ? 0.7f : 0,
+            ToTitle = Online ? null : LeaveForTitle,
+        };
+    }
+
+    // out of a wait that does not end: the loading screen goes, the title screen comes
+    private void LeaveForTitle()
+    {
+        _loading?.QueueFree();
+        _loading = null;
+        _hud!.ShowTitle();
     }
 
     // looking for and connecting to the game of somebody else: over the menu it was asked from
