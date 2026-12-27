@@ -81,9 +81,9 @@ public sealed class WorldCountrysideMap : ICountrysideMap
 
     private readonly Dictionary<(int, int), Entry> _entries = [];
 
-    public static WorldCountrysideMap Load(string directory, string index = "index.json")
+    public static WorldCountrysideMap Load(string directory)
     {
-        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, index)));
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "index.json")));
         var root = document.RootElement;
         var packs = root.GetProperty("packs").EnumerateObject().ToDictionary(p => p.Name, p => Path.Combine(directory, p.Value.GetProperty("file").GetString()!));
         var map = new WorldCountrysideMap();

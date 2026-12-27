@@ -21,7 +21,7 @@ Dit zegt dus niets over de mediane speler-pc en is niet te vergelijken met de Ja
 ## Draaien
 
 ```bash
-dotnet run --project tools/Gde.Baker -c Release -- <gebouwde wereld>/ data/city
+scripts/bake.sh <gebouwde wereld>
 ```
 
 ```bash

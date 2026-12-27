@@ -48,7 +48,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     /// <summary>Roads shut to everything but walkers, the same for every player.</summary>
     public RoadClosures Closures { get; }
     /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
-    public NavGraph CityGraph { get; }
+    public NavGraph CoreRoads { get; }
     private bool _settled;
 
     /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>
@@ -62,7 +62,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
         // the same sea for every player: day and hour decide (TideView draws it)
         World.Terrain.SeaLift = (x, y) => Tide.Lift(Tide.Level(Tide.Nearest(x, y), Clock.Day, Clock.Hour));
-        var graph = CityGraph = NavGraph.Load(worldDirectory);
+        var graph = CoreRoads = NavGraph.Load(worldDirectory);
         Closures = RoadClosures.Load(dataDirectory);
         Closures.Apply(graph);
         _fleetMix = FleetMix.Load(dataDirectory);
@@ -136,7 +136,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
         return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt),
-            [.. area.Tiles.Where(t => !t.Tile.City).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
+            [.. area.Tiles.Where(t => !WorldIndex.InCore(t.Tile.I, t.Tile.J)).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
     }
 
     private void Use(Networks networks)

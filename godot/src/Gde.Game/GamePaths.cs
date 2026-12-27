@@ -30,9 +30,9 @@ public static class GamePaths
     public static string Data(params string[] parts) => Path.Combine([Root, "data", .. parts]);
     public static string Asset(params string[] parts) => Path.Combine([Assets, .. parts]);
 
-    /// <summary>The built world: as asked for with --world, else GDE_WORLD (as the scripts and the server use it), else data/world.</summary>
-    public static string World(string? asked) =>
-        asked ?? (System.Environment.GetEnvironmentVariable("GDE_WORLD") is { Length: > 0 } set ? set : Data("world"));
+    /// <summary>The built world: as asked for with --world, else GDE_WORLD (as the server uses it) when it is a one-world folder, else the folder of the bake (ADR 0111).</summary>
+    public static string World(string? asked, string baked) =>
+        asked ?? (System.Environment.GetEnvironmentVariable("GDE_WORLD") is { Length: > 0 } set && Gde.World.WorldData.Missing(set, pictures: false) is null ? set : baked);
 
     private static string Find()
     {

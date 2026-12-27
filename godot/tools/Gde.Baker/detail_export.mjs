@@ -6,7 +6,7 @@
 // carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
 // (bietenhal.js), the cobbled squares (monumentdecor3d.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
-//   node detail_export.mjs <built world directory> <output file> [--city] [--only=name,name] [--rotors=file.json] [--flats=file.json]
+//   node detail_export.mjs <built world directory> <output file> [--only=name,name] [--rotors=file.json] [--flats=file.json]
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,14 +14,13 @@ import { registerHooks } from 'node:module';
 import '../../../scripts/node3d.mjs';
 
 const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const cityOnly = process.argv.includes('--city');
 const only = process.argv
   .find((a) => a.startsWith('--only='))
   ?.slice(7)
   .split(',');
 const rotorFile = process.argv.find((a) => a.startsWith('--rotors='))?.slice(9);
 const flatFile = process.argv.find((a) => a.startsWith('--flats='))?.slice(8);
-if (!world || !output) throw new Error('usage: node detail_export.mjs <built world directory> <output file> [--city]');
+if (!world || !output) throw new Error('usage: node detail_export.mjs <built world directory> <output file>');
 process.env.GAME_WORLD = path.resolve(world);
 delete process.env.GDE_GAME_DIR;
 delete process.env.GDE_PREBUILT_WORLD;
@@ -361,8 +360,9 @@ const part = async (name, run) => {
 
 initFacilities(map, json('facilities.json'));
 initShopPlaces(map, json('shopplaces.json'));
-const cityTiles = new Set(JSON.parse(fs.readFileSync(path.join(world, 'index.json'), 'utf8')).cityTiles);
-const wanted = (x, y) => !cityOnly || cityTiles.has(tileKey(...tileIndexOf(x, y)));
+// The one place rule that reads the two indices of the JavaScript game's build (ADR 0111): quay walls stand along the
+// water of the built-up tiles that game keeps pinned; banks elsewhere are grass and reed (the baker's verges and ditches).
+const quayed = new Set(JSON.parse(fs.readFileSync(path.join(world, 'index.json'), 'utf8')).cityTiles);
 
 const rail = await js('railway.js');
 try {
@@ -387,7 +387,6 @@ await part('barriers', async () => {
   const { buildBarrier } = await js('roadclosures3d.js');
   const { closureBars } = await js('roadclosures.js');
   for (const b of closureBars()) {
-    if (!wanted(b.x, b.y)) continue;
     const m = buildBarrier(b.w);
     m.position.set(b.x, 0, b.y);
     m.rotation.y = -(b.a + Math.PI / 2);
@@ -416,7 +415,7 @@ await part('machines', async () => {
   } catch (e) {
     console.error(`detail export: stations partly (${e.message})`);
   }
-  const spots = st.__machineSpots().filter((s) => wanted(s.position.x, s.position.z));
+  const spots = st.__machineSpots();
   if (spots.length) capture(buildMachineLayer(spots), { layer: DETAIL });
   counts.machineSpots = spots.length;
 });
@@ -427,7 +426,6 @@ await part('signals', async () => {
   const seen = new Set();
   for (const route of rail.getRoutes()) {
     for (const [x, y] of route.pts) {
-      if (!wanted(x, y)) continue;
       updateSeinpalen3d(scene, x, y, 10);
       for (const root of scene.children) {
         for (const g of root.children) {
@@ -460,7 +458,7 @@ await part('airfields', async () => {
   const P = await js('planeflight.js');
   const box = new THREE.BoxGeometry(1, 1, 1);
   for (const veld of P.__fields(map, json('vliegplekken.json').velden)) {
-    if (!veld.strip || !wanted(veld.x, veld.y)) continue;
+    if (!veld.strip) continue;
     const ind = A.veldInrichting(veld.strip, veld);
     if (!ind) continue;
     const g = new THREE.Group();
@@ -509,7 +507,7 @@ await part('airfields', async () => {
 
 // wind turbines and the high voltage line of the province (farprops.js); the game turns the rotors (rotors.json)
 await part('farprops', async () => {
-  if (cityOnly || !T.land) return;
+  if (!T.land) return;
   const far = await js('farprops.js');
   far.setFarProps(T.land);
   const { lists, geometries } = far.__far(0, 0);
@@ -659,7 +657,6 @@ const AWNING = [0x3b1d14, 0x17352a, 0xf0c020, 0xe87aa0],
 const BLOCK = 6;
 const blocks = new Map();
 for (const t of Object.values(T.index.tiles)) {
-  if (cityOnly && !cityTiles.has(tileKey(t.i, t.j))) continue;
   const key = `${Math.floor(t.i / BLOCK)},${Math.floor(t.j / BLOCK)}`;
   if (!blocks.has(key)) blocks.set(key, [Math.floor(t.i / BLOCK), Math.floor(t.j / BLOCK)]);
 }
@@ -678,7 +675,7 @@ for (const [bi, bj] of blocks.values()) {
   T.world.tileQueue.run(1e9);
   const inside = (x, y) => {
     const [i, j] = tileIndexOf(x, y);
-    return Math.floor(i / BLOCK) === bi && Math.floor(j / BLOCK) === bj && wanted(x, y);
+    return Math.floor(i / BLOCK) === bi && Math.floor(j / BLOCK) === bj;
   };
   const size = 1000 * BLOCK,
     cx = 330 + size * bi + size / 2,
@@ -858,7 +855,7 @@ for (const [bi, bj] of blocks.values()) {
   await part('quays', () => {
     for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
       for (let j = bj * BLOCK; j < (bj + 1) * BLOCK; j++) {
-        if (!cityTiles.has(tileKey(i, j))) continue;
+        if (!quayed.has(tileKey(i, j))) continue;
         for (const poly of map.waterNear(330 + 1000 * i + 500, 75 + 1000 * j + 500, 700)) {
           if (waterDone.has(poly) || poly.kind === 'zee' || map.duplicateWater?.has(poly)) continue;
           waterDone.add(poly);
@@ -1211,7 +1208,7 @@ for (const [bi, bj] of blocks.values()) {
     if (!regionEdgeLayer()) return;
     for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
       for (let j = bj * BLOCK; j < (bj + 1) * BLOCK; j++) {
-        if (!T.store.has(tileKey(i, j)) || (cityOnly && !cityTiles.has(tileKey(i, j)))) continue;
+        if (!T.store.has(tileKey(i, j))) continue;
         const row = seatiles.seaTileRow(i, j);
         if (!row) continue;
         sea(row.lv, row.pts);
@@ -1262,7 +1259,7 @@ if (flatFile) fs.writeFileSync(flatFile, `${JSON.stringify(flats)}\n`);
 const totals = { ...counts, triangles, records: records.length, bytes: fs.statSync(output).size };
 // what the JavaScript game has, so the tests of the port can compare
 const places = (list, xy) =>
-  list.filter((q) => wanted(...xy(q)) && T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
+  list.filter((q) => T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
 totals.source = {
   businesses: places(businesses, (z) => [z[0], z[1]]),
   platformRows: places(map.perrons || [], (r) => r.p[0]),
@@ -1271,8 +1268,8 @@ totals.source = {
   streekPlaces: places(streekSpots, (p) => [p.x, p.y]),
   soccerFields: places(pitches, (v) => [v.x, v.y]),
   waterSpots: places(waterSpots, (p) => [p.x, p.y]),
-  turbines: cityOnly ? 0 : (T.land?.turbines || []).length,
-  pylons: cityOnly ? 0 : (T.land?.pylons || []).length,
+  turbines: (T.land?.turbines || []).length,
+  pylons: (T.land?.pylons || []).length,
 };
 fs.writeFileSync(
   process.argv.find((a) => a.startsWith('--counts='))?.slice(9) ?? `${output}.counts.json`,

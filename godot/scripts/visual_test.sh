@@ -16,7 +16,8 @@ done
 
 need_dotnet
 need_godot
-world="$(find_world)" || die "geen gebouwde wereld; zet GDE_WORLD."
+world="$WORLD_DIR"
+[ -f "$world/manifest.json" ] || die "geen gebakken wereld; draai eerst bake.sh."
 # Git Bash has no pgrep: there the check is left to you
 [ "$DRY_RUN" = 1 ] || ! command -v pgrep >/dev/null 2>&1 || ! pgrep -i godot >/dev/null || die "er draait al een Godot; wacht tot die klaar is."
 

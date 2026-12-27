@@ -10,7 +10,7 @@ namespace Gde.Baker;
 /// </summary>
 internal sealed partial class TileBaker
 {
-    private const float FarArea = 25, ProvinceFarArea = 70, PlinthDepth = 2.5f, Storey = 3.1f;
+    private const float FarArea = 25, HorizonArea = 70, PlinthDepth = 2.5f, Storey = 3.1f;
     private const int CopingStone = 0xcdc8bd, Hardstone = 0x55575a, TrimDark = 0x2e2c2a, FrameWhite = 0xece8de, MetalGrey = 0x7b7e82;
 
     private sealed class Edge
@@ -208,8 +208,8 @@ internal sealed partial class TileBaker
         };
         Collision(h);
         if (own) OpenPassages(h);
-        var province = area >= ProvinceFarArea && replaced != Replaced.Everything ? _far : null;
-        if (province is not null) Coarse(h, province, wall: depth);
+        var horizon = area >= HorizonArea && replaced != Replaced.Everything ? _far : null;
+        if (horizon is not null) Coarse(h, horizon, wall: depth);
         if (!own && h.Far is null) return;
 
         if (houseboat) Houseboat(h);

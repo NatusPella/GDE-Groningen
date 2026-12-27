@@ -139,7 +139,7 @@ public static class TrailerTests
             halls.Add([new(x, 0), new(x + 30, 0), new(x + 30, 20), new(x, 20)]);
             types.Add("warehouse");
         }
-        tiles.Add(new TileContent(new WorldTile("t", 0, 0, "", 0, 0, true), [], [.. halls], null, [.. types]));
+        tiles.Add(new TileContent(new WorldTile("t", 0, 0, "", 0, 0), [], [.. halls], null, [.. types]));
         var bays = new List<Bay>();
         TrailerYards.Add(tiles, bays);
         Check.That(bays.Count > 5, $"{bays.Count} trailers");

@@ -95,7 +95,7 @@ public partial class Main
         _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
-        _nav.LoadWorld(world, _session.CityGraph);
+        _nav.LoadWorld(world, _session.CoreRoads);
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
         AddChild(_dialogue);

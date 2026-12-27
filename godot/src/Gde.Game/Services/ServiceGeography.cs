@@ -45,19 +45,16 @@ public sealed class ServiceGeography
         }
     }
 
+    // the water of the same tiles as the road graph
     private void LoadWater(string worldDirectory)
     {
-        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
-        var root = index.RootElement;
         var seen = new HashSet<(long, long)>();
-        foreach (var key in root.GetProperty("cityTiles").EnumerateArray().Select(k => k.GetString()!))
+        foreach (var tile in WorldIndex.Open(worldDirectory).Core)
         {
-            var tile = root.GetProperty("tiles").GetProperty(key);
-            var pack = root.GetProperty("packs").GetProperty(tile.GetProperty("pack").GetString()!).GetProperty("file").GetString()!;
-            var blob = new byte[tile.GetProperty("len").GetInt32()];
-            using (var f = File.OpenRead(Path.Combine(worldDirectory, pack)))
+            var blob = new byte[tile.Length];
+            using (var f = File.OpenRead(tile.File))
             {
-                f.Position = tile.GetProperty("off").GetInt64();
+                f.Position = tile.Offset;
                 f.ReadExactly(blob);
             }
             if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Water, out var water)) continue;

@@ -17,7 +17,7 @@ public sealed record CrossingRoad(double X, double Y, double Angle, double Width
 
 public sealed record CrossingSite(double X, double Y, double RailAngle, IReadOnlyList<CrossingRoad> Roads);
 
-/// <summary>Track, stations and level crossings of a built world: the city layer and the province layer.</summary>
+/// <summary>Track, stations and level crossings of the world.</summary>
 public sealed class RailData
 {
     private const int RailSection = 6, MetaSection = 20;
@@ -30,8 +30,7 @@ public sealed class RailData
     {
         var data = new RailData();
         var seen = new HashSet<(Point, Point, int)>();
-        data.ReadLayer(worldDirectory, "index-provincie.json", seen);
-        data.ReadLayer(worldDirectory, "index.json", seen);
+        data.ReadIndex(worldDirectory, seen);
         var land = Path.Combine(worldDirectory, "provincie-land.json");
         if (File.Exists(land))
         {
@@ -41,9 +40,9 @@ public sealed class RailData
         return data;
     }
 
-    private void ReadLayer(string directory, string file, HashSet<(Point, Point, int)> seen)
+    private void ReadIndex(string directory, HashSet<(Point, Point, int)> seen)
     {
-        var path = Path.Combine(directory, file);
+        var path = Path.Combine(directory, "index.json");
         if (!File.Exists(path)) return;
         using var index = JsonDocument.Parse(File.ReadAllText(path));
         var root = index.RootElement;
@@ -59,7 +58,7 @@ public sealed class RailData
 
         foreach (var tile in root.GetProperty("tiles").EnumerateObject())
         {
-            // the province index counts its rows: skip the tiles without track
+            // the index counts the rows: skip the tiles without track
             if (tile.Value.TryGetProperty("n", out var n) && !n.TryGetProperty("rails", out _)) continue;
             if (!Gdt.ReadTile(Blob(tile.Value)).TryGetValue(RailSection, out var rails)) continue;
             for (var r = 0; r < rails.Rows; r++)
@@ -73,8 +72,8 @@ public sealed class RailData
         if (root.TryGetProperty("global", out var global))
         {
             if (global.TryGetProperty("stations", out var stations)) ReadStations(stations);
-            // the city keeps its global data as a tile of its own
-            else if (global.TryGetProperty("pack", out _))
+            // the pinned part of the global data is a blob of its own
+            if (global.TryGetProperty("pack", out _))
                 foreach (var meta in ReadMeta(Blob(global)))
                 {
                     using (meta)
@@ -88,7 +87,7 @@ public sealed class RailData
 
     private void ReadStations(JsonElement list)
     {
-        // the province layer is read first and wins
+        // the list of the index itself is read first and wins
         foreach (var s in list.EnumerateArray())
             Stations.TryAdd(s.GetProperty("name").GetString()!, new Point(s.GetProperty("x").GetDouble(), s.GetProperty("y").GetDouble()));
     }

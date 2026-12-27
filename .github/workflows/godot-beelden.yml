@@ -108,10 +108,14 @@ jobs:
           npm ci --ignore-scripts
           npm run stage -- --no-world
 
-      - name: Tegels bakken
+      # voor de gepinde tegels staat de grondkleur niet in de wereld (ADR 0111; alleen lezen, constitutie 4j)
+      - name: Luchtfoto voor de grondkleur
+        run: node scripts/world/aerialphoto.mjs --fetch --city
+
+      - name: Wereld bakken
         run: |
           bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
-          # zonder gebouwen of straatbeeld bakt hij door: dat hoort zichtbaar te zijn
+          # een waarschuwing van de bakker hoort zichtbaar te zijn
           grep '^warning:' "$RUNNER_TEMP/bake.log" | sed 's/^warning:/::warning::Bakker:/' || true
 
       - name: Assets importeren
@@ -120,7 +124,7 @@ jobs:
 
       - name: Scenes naar screenshots (xvfb)
         run: |
-          export GDE_WORLD="$PWD/desktop/build/game/world" GDE_SHOTS_SOURCE="$GDE_WERELD_BRON"
+          export GDE_SHOTS_SOURCE="$GDE_WERELD_BRON"
           xvfb-run -a -s "-screen 0 1920x1080x24" bash godot/scripts/shots.sh --scenes="$SCENES" "$GITHUB_WORKSPACE/godot-beelden"
 
       - name: Samenvatting

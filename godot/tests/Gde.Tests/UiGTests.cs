@@ -67,7 +67,7 @@ public static class UiGTests
     public static void EzingeHasARoute()
     {
         var world = Check.World();
-        using var json = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(world, "index-provincie.json")));
+        using var json = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(world, "index.json")));
         var routes = new MapRoutes(new Router(NavGraph.Load(world)), () => ProvinceRouter.Load(WorldIndex.Open(world)));
         // from the village of Ezinge (RD 223500, 590700 in world metres) to the Grote Markt
         var (from, to) = (Gde.Terrain.FuelStations.ToWorld(53.3108, 6.4433), Gde.Terrain.FuelStations.ToWorld(53.2190, 6.5680));
