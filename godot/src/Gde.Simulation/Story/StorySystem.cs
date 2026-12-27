@@ -268,11 +268,14 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         // a choice cannot be rebuilt cold: resume before it. Nor can a leg against the clock: trying again starts at
         // the start of the mission, too far away for the time of that leg alone
         var stage = run.Stage;
-        while (stage > 0 && (run.Step.Stages[stage].Kind == StageKind.Choice || run.Step.Stages[stage].TimeLimit > 0)) stage--;
+        var redo = false;
+        while (stage > 0 && (run.Step.Stages[stage].Kind == StageKind.Choice || run.Step.Stages[stage].TimeLimit > 0))
+            redo |= run.Step.Stages[stage--].TimeLimit > 0;
         if (stage == 0) return null;
         // choices that will be made again must not leave their tag behind
         var tags = run.Tags.Where(t => t.Value < stage).ToDictionary();
-        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, run.TimeLeft, run.Damage, tags);
+        // legs that are done over get the whole clock back
+        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, redo ? run.Step.TimeLimit : run.TimeLeft, run.Damage, tags);
     }
 
     private static void Remember(StoryRun run, PlayerStory p)

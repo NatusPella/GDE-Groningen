@@ -51,6 +51,7 @@ public sealed class StoryDriver(TerrainWorld terrain)
 
     private void Plan(Vehicle v, double x, double y, double arrive)
     {
+        if (_vehicle != v.Id.Value) _stuck = 0;
         (_vehicle, _toX, _toY, _at, _still, _bestLeft) = (v.Id.Value, x, y, 0, 0, double.MaxValue);
         var mode = v.Spec.Family == VehicleFamily.Boat ? StoryNavMode.Boat : StoryNavMode.Car;
         var cell = mode == StoryNavMode.Boat ? 4.0 : 2.0;
@@ -76,7 +77,7 @@ public sealed class StoryDriver(TerrainWorld terrain)
         if (mode == StoryNavMode.Boat && distance > 1200) cell = 10;
         // what got stuck before: another grid finds another way out
         if (mode == StoryNavMode.Boat && _stuck % 3 == 1) cell = 5;
-        _nav.Margin = mode == StoryNavMode.Boat ? _stuck % 3 == 2 ? 14 : 7 : 0;
+        _nav.Margin = mode == StoryNavMode.Boat ? _stuck % 3 == 2 ? 10 : _stuck % 3 == 1 ? 7 : 4 : 0;
         var found = _nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000);
         _nav.Margin = 0;
         found ??= _nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000);
