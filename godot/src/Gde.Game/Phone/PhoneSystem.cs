@@ -69,6 +69,9 @@ public sealed class PhoneSystem : ISystem
                 Add(money.Player, new Message(PhoneApp.Bank, new TextKey("phone.from.bank"),
                     new TextKey(money.Delta > 0 ? "phone.bank.in" : "phone.bank.out"), [Math.Abs(money.Delta).ToString(), money.Reason.Id], context.Tick));
                 break;
+            case Gde.CityLife.EchoPaper paper:
+                Add(paper.Player, new Message(PhoneApp.Feed, new TextKey("echo.paper"), paper.Line, [], context.Tick));
+                break;
             case CrimeCommitted crime:
                 News(crime.Kind, context);
                 break;

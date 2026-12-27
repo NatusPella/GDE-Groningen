@@ -1,0 +1,297 @@
+{
+ "gap": 50,
+ "reach": 13,
+ "pedCooldown": 300,
+ "fame": 4,
+ "fameMin": 3,
+ "echoes": [
+  {
+   "id": "e_bakkie",
+   "after": "M01",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 3,
+   "news": true
+  },
+  {
+   "id": "e_pinnen",
+   "after": "M02",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_loket",
+   "after": "M03",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_fietsrace",
+   "after": "M05",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_terras",
+   "after": "N10",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_eieren",
+   "after": "M09",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_wierde",
+   "after": "M10",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_bieten",
+   "after": "A1",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_voetbal",
+   "after": "V3",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_bus",
+   "after": "D2",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_trein",
+   "after": "D3",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_rondvaart",
+   "after": "Z1",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_graan",
+   "after": "M15",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_vet",
+   "after": "M07",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_fatbikes",
+   "after": "M08",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_museum",
+   "after": "M06",
+   "until": "M18",
+   "job": null,
+   "level": 0,
+   "lines": 3,
+   "news": true
+  },
+  {
+   "id": "e_skutsje",
+   "after": "M11",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_containers",
+   "after": "M13",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_dijk",
+   "after": "M14",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_kroegentocht",
+   "after": "M16",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_bruggen",
+   "after": "M17",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_onschuldig",
+   "after": "M18",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 3,
+   "news": true
+  },
+  {
+   "id": "e_stoom",
+   "after": "M19",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_beleg",
+   "after": "M20",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_snackwagen",
+   "after": "M22",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 2,
+   "news": true
+  },
+  {
+   "id": "e_ontzet",
+   "after": "M26",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 3,
+   "news": true
+  },
+  {
+   "id": "e_willemien",
+   "after": "M29",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_proefbeleg",
+   "after": "M30",
+   "until": null,
+   "job": null,
+   "level": 0,
+   "lines": 1,
+   "news": true
+  },
+  {
+   "id": "e_taxi",
+   "after": null,
+   "until": null,
+   "job": "taxi",
+   "level": 2,
+   "lines": 2,
+   "news": false
+  },
+  {
+   "id": "e_busvak",
+   "after": null,
+   "until": null,
+   "job": "bus",
+   "level": 2,
+   "lines": 1,
+   "news": false
+  },
+  {
+   "id": "e_bezorg",
+   "after": null,
+   "until": null,
+   "job": "bezorg",
+   "level": 2,
+   "lines": 2,
+   "news": false
+  },
+  {
+   "id": "e_landbouw",
+   "after": null,
+   "until": null,
+   "job": "landbouw",
+   "level": 2,
+   "lines": 1,
+   "news": false
+  }
+ ]
+}

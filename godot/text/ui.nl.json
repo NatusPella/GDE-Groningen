@@ -267,5 +267,6 @@
   "ui.moment.milestone.line": "Een nieuw stuk van de zomer.",
   "ui.logo.mark": "GDE",
   "ui.logo.place": "GRONINGEN",
-  "ui.load.to": "Onderweg naar {0}"
+  "ui.load.to": "Onderweg naar {0}",
+  "ui.bus.take_over": "{action:foot_interact}: deze busdienst overnemen"
 }

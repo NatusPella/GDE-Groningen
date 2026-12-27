@@ -1157,5 +1157,12 @@
   "activities.reward.v-30": "Gouden ketting",
   "activities.reward.v-30.hint": "30 veroverde gebieden",
   "activities.reward.e-30": "Feestoren in roze",
-  "activities.reward.e-30.hint": "alle 30 eierballen van de stad"
+  "activities.reward.e-30.hint": "alle 30 eierballen van de stad",
+  "activities.money.padel_evening": "Clubavond padel",
+  "activities.padel.pair.vaste": "Hinderk en Grietje",
+  "activities.padel.pair.lobbers": "Jannes en Fenna",
+  "activities.padel.pair.netspelers": "Menno en Sietske",
+  "activities.padel.pair.muur": "Harm en Roelf",
+  "activities.padel.pair.meppers": "Anje en Wiebke",
+  "activities.padel.pair.dorp": "Eppo en Trijn"
 }
