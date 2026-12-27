@@ -189,10 +189,11 @@ public sealed partial class HeistSystem : ISystem
 
     // Somebody sent back still reports the old place for a moment when they play over the network: what was on
     // its way must not catch them again.
-    private static bool Settling(Member member, Player player, double seconds)
+    private static bool Settling(Member member, Player player, double seconds, SimContext context)
     {
         var since = seconds - member.SentAt;
-        if (since >= LostSeconds) return false;
+        // alone, nothing is ever on its way
+        if (since >= LostSeconds || context.Players.Count < 2) return false;
         double dx = player.Position.X - member.SentTo.X, dy = player.Position.Y - member.SentTo.Y;
         return since < SettleSeconds || dx * dx + dy * dy > Arrived * Arrived;
     }
@@ -206,7 +207,7 @@ public sealed partial class HeistSystem : ISystem
         {
             if (context.Find(id) is not { Connected: true } player) continue;
             var member = MemberOf(state, id);
-            if (Settling(member, player, context.Tick * context.Delta)) continue;
+            if (Settling(member, player, context.Tick * context.Delta, context)) continue;
             var seenBy = -1;
             if (_vehicles?.VehicleOf(id) is null)
                 for (var i = 0; i < count && seenBy < 0; i++)
@@ -239,7 +240,7 @@ public sealed partial class HeistSystem : ISystem
         {
             if (context.Find(id) is not { Connected: true } player) continue;
             var member = MemberOf(state, id);
-            if (Settling(member, player, seconds)) continue;
+            if (Settling(member, player, seconds, context)) continue;
             if (!HeistPlan.Inside(room, player.Position.X, player.Position.Y, 0.5))
             {
                 member.LastC = double.NaN;
