@@ -37,6 +37,8 @@ Beoordeeld 25-12 (integratie 0.72): `pausemenu.js` (Nu) en `todoui.js` kregen el
 
 Beoordeeld 26-12 (#1431): `home.js` `lobbyDoorFirst` kreeg een rolcontrole (`coopRole === 'client'`). Dat is geen nieuw host-only-recht: een gast heeft de deurhandeling al niet (#1561), dus zijn E blijft bij het voertuig naast hem in plaats van niets te doen.
 
+Beoordeeld 26-12 (#1565, boeren): een gast kon zijn oogst niet laten afleveren en een gekocht veld niet met de gele knop oogsten (`boerderijui.js`, `bezitvelden.js`); een volle schuur zette het boeren vast. Beide zijn alleen eigen opslag en eigen geld, dus nu voor iedereen gelijk. De ene rolcontrole die bleef (`boerderijui.js`) kiest alleen de uitlegtekst.
+
 ## Zo blijft het schoon
 
 - Nieuwe missie, bijbaan, minigame of functie: eerst de Samen-spelen-regel (AGENTS.md); is het "alleen host", dan is dat een bug, geen keuze.
@@ -60,7 +62,7 @@ Beoordeeld 26-12 (#1431): `home.js` `lobbyDoorFirst` kreeg een rolcontrole (`coo
 | regel | sturen | deels |
 | voertuig | trein | deels |
 
-Code: 123 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (191 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (190 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 
