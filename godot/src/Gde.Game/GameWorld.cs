@@ -85,9 +85,12 @@ public sealed class GameWorld : IVehicleWorld
 
     public void Cars(Func<ReadOnlySpan<WorldPos>> cars) => _cars = cars;
 
+    /// <summary>The turbines and pylons of the province; their feet stand whether a tile is loaded or not.</summary>
+    public TallThings Tall { get; set; } = new();
+
     public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
     {
-        var count = 0;
+        var count = Tall.Feet(x, y, radius, found);
         if (_cars is not null)
             foreach (var car in _cars())
                 if (count < found.Length && Math.Abs(car.X - x) < radius && Math.Abs(car.Y - y) < radius)

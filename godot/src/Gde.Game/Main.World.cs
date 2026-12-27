@@ -34,6 +34,7 @@ public partial class Main
     private CityView? _cityView;
     private CharacterRenderer _people = null!;
     private CountrysideView _countrysideView = null!;
+    private TallView _tall = null!;
     private TransitScene? _transit;
     private double _thunderIn = -1, _thunderDistance;
 
@@ -63,6 +64,7 @@ public partial class Main
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         AddChild(_countrysideView);
+        AddChild(_tall = new TallView(_session.World.Tall, (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y)));
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
     }
 
@@ -174,6 +176,7 @@ public partial class Main
         _cityView?.Draw(_walkers.AsSpan(0, _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
+        _tall.Update(_originX, _originY);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawStreet();
         DrawMoves(delta);

@@ -11,7 +11,7 @@
   <!-- The parts of the Godot project that do not touch Godot, so the soak test runs the real wiring.
        Their namespace Gde.Game is renamed: inside Gde.* it would hide test helpers called Game. -->
   <ItemGroup>
-    <GameSource Include="../../src/Gde.Game/GameSession*.cs;../../src/Gde.Game/GameWorld.cs;../../src/Gde.Game/HomeStart.cs" />
+    <GameSource Include="../../src/Gde.Game/GameSession*.cs;../../src/Gde.Game/GameWorld.cs;../../src/Gde.Game/TallThings.cs;../../src/Gde.Game/HomeStart.cs" />
     <GameSource Include="../../src/Gde.Game/Services/ServicesModule.cs;../../src/Gde.Game/Services/ServiceSurroundings.cs;../../src/Gde.Game/Services/ServiceGeography.cs" />
     <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Activities/ActivitySpots.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
     <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />

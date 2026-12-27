@@ -104,6 +104,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
+        World.Tall = TallThings.Load(worldDirectory);
         Traffic.ProfileAt = ProfileAt;
     }
 
