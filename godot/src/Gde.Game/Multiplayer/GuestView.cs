@@ -261,8 +261,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
-                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm, loose: b.Looks >> 4,
-                tilt: (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
+                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
+                tilt: _own.Active && id == _ownId ? (float)_own.Tilt : (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
                 wear: (b.Looks & 8) != 0 && tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(id, spec) : 0,
                 lights: damage | (driven ? VehicleLights.None : VehicleLights.Off)
                     | ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)

@@ -34,8 +34,11 @@ void vertex() {
 	int motion = (code / 32) % 16;
 	// a part that came off in a crash: the bits travel with the steering angle, two radians apart
 	int part = code / 512;
-	int loose = int(floor(s.b / 2.0 + 0.5));
-	float steer = s.b - 2.0 * float(loose);
+	int packed_parts = int(floor(s.b / 2.0 + 0.5));
+	float steer = s.b - 2.0 * float(packed_parts);
+	int loose = packed_parts % 16;
+	// how far the doors of a bus are open, in sixteenths
+	float open = float(packed_parts / 16) / 15.0;
 	model_at = VERTEX;
 	int dents = (lights / 32) & 3;
 	if (dents > 1 && (motion == 0 || motion == 10) && VERTEX.y > 0.45) {
@@ -102,7 +105,11 @@ void vertex() {
 		VERTEX = pivot + p;
 		NORMAL = n;
 	}
-	if (part > 0 && ((loose >> (part - 1)) & 1) == 1) {
+	if (part == 5) {
+		// the leaf slides along the flank, a little outwards
+		VERTEX.z += UV2.y * 0.56 * open;
+		VERTEX.x += sign(VERTEX.x) * 0.07 * min(open * 4.0, 1.0);
+	} else if (part > 0 && ((loose >> (part - 1)) & 1) == 1) {
 		// all three corners in one spot: nothing is drawn
 		VERTEX = vec3(0.0, 0.5, 0.0);
 	}

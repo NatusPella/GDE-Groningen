@@ -246,6 +246,19 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
     group.traverse((o) => {
       if (o.isMesh && o.geometry.parameters?.height === 0.03 && motion.has(o.parent)) partOf.set(o, 3);
     });
+  // the leaves of the bus doors: part 5, with the way each leaf slides as its pivot
+  const leaves = new Map(); // object -> pair middles along the bus
+  group.traverse((o) => {
+    if (o.name !== 'deurenDicht') return;
+    const rects = o.parent.parent.userData.gatRects || group.userData.gatRects || {};
+    // bus doors only: a car cuts its own doors out too
+    if (!Object.keys(rects).every((id) => /^d\d[ab]$/.test(id)) || !Object.keys(rects).length) return;
+    const pairs = {};
+    for (const [id, r] of Object.entries(rects)) (pairs[id.slice(0, -1)] ||= []).push((r[0] + r[2]) / 2);
+    const middles = Object.values(pairs).map((xs) => xs.reduce((a, b) => a + b, 0) / xs.length);
+    partOf.set(o, 5);
+    leaves.set(o, middles);
+  });
   const simple = new Set();
   if (far)
     group.traverse((o) => {
@@ -268,6 +281,12 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
       const from = tris.length;
       emit(o, own, tris, key);
       if (part) for (let i = from; i < tris.length; i++) tris[i].part = part;
+      if (leaves.has(o))
+        for (let i = from; i < tris.length; i++) {
+          const x = (tris[i].p[0] + tris[i].p[3] + tris[i].p[6]) / 3;
+          const middle = leaves.get(o).reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+          tris[i].pivot = new THREE.Vector3(x < middle ? -1 : 1, 0, 0);
+        }
       for (let i = from, a = o; ud.riderMesh && a; a = a.parent)
         if (a === ud.riderMesh) {
           for (; i < tris.length; i++) tris[i].rider = true;

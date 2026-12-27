@@ -31,6 +31,8 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         Schedule(c);
     }
 
+    public bool DoorsOpen => _doors;
+
     /// <summary>The action button at a halt opens and shuts the doors.</summary>
     public override void Act(RunContext c, PlayerId player, int choice)
     {

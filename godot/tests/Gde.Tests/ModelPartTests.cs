@@ -19,5 +19,12 @@ public static class ModelPartTests
             if (part > 0) found |= (LooseParts)(1 << (part - 1));
         }
         Check.Equal(LooseParts.Grille | LooseParts.Mirrors | LooseParts.Hubcaps | LooseParts.Exhaust, found);
+
+        // the doors of the bus are leaves that slide one way or the other
+        var bus = pack.Models["streekbus"].Near;
+        var ways = new HashSet<float>();
+        for (var t = 0; t < pack.Triangles(bus); t++)
+            if (pack[bus, t].Motion / 16 == 5) ways.Add(pack[bus, t].Pivot.Z);
+        Check.Equal(2, ways.Count);
     }
 }

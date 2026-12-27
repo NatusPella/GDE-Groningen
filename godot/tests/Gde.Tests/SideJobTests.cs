@@ -198,7 +198,9 @@ public static class SideJobTests
         Check.That(game.Jobs.Describe(One, game.View), "on shift");
         Check.Equal(SideJobs.Texts.BusOpen, game.View.Goal);
         Check.Equal(0, game.View.Done);
+        Check.That(!game.Jobs.BusDoorsOpen(One), "open before the button");
         game.Do(new SideJobAct(One));
+        Check.That(game.Jobs.BusDoorsOpen(One), "still shut");
         Check.Equal(SideJobs.Texts.BusBoarding, game.View.Goal is var _ && game.Jobs.Describe(One, game.View) ? game.View.Goal : default);
         game.Step(30 * 3);
         game.Jobs.Describe(One, game.View);

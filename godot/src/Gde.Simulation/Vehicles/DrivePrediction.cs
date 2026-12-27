@@ -20,6 +20,8 @@ public sealed class DrivePrediction(VehicleSystem vehicles)
     public WorldPos Position => _car!.Position;
     public double Heading => _car!.Heading;
     public double Speed => _car!.Speed;
+    /// <summary>How far a bike is up on one wheel.</summary>
+    public double Tilt => _car!.Bike.Pitch;
 
     /// <summary>Aircraft and passengers are not predicted: show the host's own picture.</summary>
     public bool Covers(string spec) => !vehicles.Catalog[spec].Flies;

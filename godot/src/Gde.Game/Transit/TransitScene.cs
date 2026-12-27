@@ -149,7 +149,7 @@ public sealed class TransitScene
             var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, 0.1);
             if (Hidden?.Invoke(at) ?? false) continue;
             // the rigid 12 m bus of the Ommelandlijn
-            _buses.Set(v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1), "streekbus", at, v.Heading, new Color("1f2a3a"));
+            _buses.Set(v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1), "streekbus", at, v.Heading, new Color("1f2a3a"), doors: v.AtStop);
         }
 
         _boats.Begin();
