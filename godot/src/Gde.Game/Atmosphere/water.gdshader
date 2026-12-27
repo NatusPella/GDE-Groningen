@@ -1,12 +1,34 @@
-// Canal water: small waves, sky in the fresnel, rings in the rain. Drop-in for res://flat.gdshader (reads COLOR).
+// Canal and open water (game/js/water3d.js): depth by the distance to the bank, a foam line, duckweed and floating
+// leaves, ripples drifting along the canal, a low swell, the houses of a quay in it, boat wakes and rings in the rain.
+// COLOR of near tiles: rg = flow direction, b = distance to the bank (0..10 m), a = 128 + 1 ditch + 2 quay.
+// Coarse tiles and tiles baked before have alpha 0: open deep water.
 shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
+#include "res://Nature/wind.gdshaderinc"
+
+// boats under way: east and south in render space, heading, speed
+global uniform vec4 gde_wake0;
+global uniform vec4 gde_wake1;
+global uniform vec4 gde_wake2;
+global uniform vec4 gde_wake3;
 
 varying vec2 world;
+varying vec2 render;
+varying flat int flags;
 
 void vertex() {
-    world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz + gde_origin;
+    render = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+    world = render + gde_origin;
+    int code = int(round(COLOR.a * 255.0));
+    flags = code >= 128 ? code - 128 : -1;
+    if (code >= 128) {
+        // no swell at the bank, where it would open a gap, nor far out, where the triangles are too large for it
+        float shore = COLOR.b * 10.0;
+        float room = smoothstep(0.5, 2.0, shore) * (1.0 - smoothstep(6.0, 9.0, shore));
+        float high = (0.06 + 0.04 * min(gde_rain, 1.0)) * room;
+        VERTEX.y += (sin(dot(world, vec2(0.55, 0.3)) + TIME * 1.4) + sin(dot(world, vec2(-0.25, 0.7)) + TIME * 1.1)) * 0.5 * high;
+    }
 }
 
 vec2 slope(vec2 p, vec2 direction, float frequency, float speed) {
@@ -23,20 +45,99 @@ vec2 rings(vec2 p) {
     return from / max(r, 0.001) * wave;
 }
 
+// foam of one wake: two arms opening behind the boat and the churned water right astern
+float wake(vec4 boat, inout vec2 n) {
+    if (boat.w < 0.5) {
+        return 0.0;
+    }
+    vec2 ahead = vec2(cos(boat.z), sin(boat.z));
+    vec2 rel = render - boat.xy;
+    float behind = -dot(rel, ahead);
+    float side = dot(rel, vec2(-ahead.y, ahead.x));
+    float reach = 6.0 + boat.w * 5.0;
+    if (behind < -1.0 || behind > reach) {
+        return 0.0;
+    }
+    float fade = (1.0 - smoothstep(reach * 0.4, reach, behind)) * clamp(boat.w / 4.0, 0.2, 1.0);
+    float arm = abs(side) - (0.9 + max(behind, 0.0) * 0.34);
+    float line = smoothstep(0.7, 0.0, abs(arm));
+    float churn = smoothstep(1.4, 0.2, abs(side)) * smoothstep(reach * 0.45, 0.0, behind);
+    n += vec2(-ahead.y, ahead.x) * sign(side) * sin(arm * 5.0 - TIME * 6.0) * smoothstep(2.0, 0.0, abs(arm)) * fade * 0.12;
+    return max(line, churn) * fade * (0.55 + 0.45 * gde_noise(world * 3.0 + TIME));
+}
+
 void fragment() {
     float calm = clamp(1.3 - length(fwidth(world)) * 1.5, 0.0, 1.0);
-    vec2 n = slope(world, vec2(0.93, 0.36), 1.1, 1.3) * 0.035 + slope(world, vec2(-0.42, 0.91), 1.7, 1.0) * 0.03
+    bool known = flags >= 0;
+    bool ditch = known && (flags & 1) != 0;
+    bool quay = known && (flags & 2) != 0;
+    float shore = known ? COLOR.b * 10.0 : 10.0;
+    vec2 flow = known ? COLOR.rg * 2.0 - 1.0 : vec2(0.0);
+
+    // two layers drift along the canal, each fading out where it jumps back
+    float ph0 = fract(TIME * 0.05);
+    float ph1 = fract(TIME * 0.05 + 0.5);
+    float cross_fade = abs(ph0 * 2.0 - 1.0);
+    vec2 drift = flow * 6.0;
+    float r0 = gde_noise((world - drift * ph0) * 0.9);
+    float r1 = gde_noise((world - drift * ph1) * 0.9 + 17.0);
+    float ripple = mix(r0, r1, cross_fade);
+
+    vec2 wind_dir = gde_wind.xy;
+    vec2 n = slope(world, wind_dir, 1.1, -1.3) * 0.035 + slope(world, vec2(-0.42, 0.91), 1.7, 1.0) * 0.03
         + slope(world, vec2(0.6, -0.8), 3.4, 2.1) * 0.015;
-    n += (vec2(gde_noise(world * 1.9 + TIME * 0.4), gde_noise(world * 1.9 - TIME * 0.35)) - 0.5) * 0.09;
+    n += (vec2(ripple, gde_noise(world * 1.9 - TIME * 0.35)) - 0.5) * 0.09;
+    // a swell that only the light shows, more of it out on wide water
+    n += slope(world, wind_dir, 0.27, -1.1) * 0.05 * smoothstep(6.0, 10.0, shore) * (0.5 + gde_wind.w);
     if (gde_rain > 0.05) {
         n += rings(world * 1.6) * gde_rain * 0.35;
     }
+    float wash = wake(gde_wake0, n) + wake(gde_wake1, n) + wake(gde_wake2, n) + wake(gde_wake3, n);
     n *= calm;
-    vec3 deep = pow(COLOR.rgb, vec3(2.2)) * 0.45;
-    float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-    ALBEDO = mix(deep, deep * 0.4, fresnel);
-    ROUGHNESS = mix(0.06, 0.2, gde_rain) + (1.0 - calm) * 0.15;
-    SPECULAR = 0.6;
+
+    vec3 colour = mix(vec3(0.025, 0.068, 0.04), vec3(0.0033, 0.018, 0.0144), smoothstep(0.3, 9.0, shore));
+    // the bottom shimmers through where it is shallow
+    float shallow = 1.0 - smoothstep(0.2, 2.5, shore);
+    colour = mix(colour, vec3(0.07, 0.075, 0.035) * (0.6 + 0.8 * gde_noise(world * 2.3)), shallow * 0.55 * calm);
+    float glow = 0.0;
+    vec3 lamp = vec3(0.0);
+    if (quay) {
+        // the houses along the quay stand in the water, broken up by the ripples; at night their windows and lanterns
+        float near = 1.0 - smoothstep(2.0, 7.5, shore);
+        float along = dot(world, flow) + (ripple - 0.5) * 1.6 + sin(shore * 3.0 + TIME * 1.7) * 0.15;
+        float house = floor(along / 6.0);
+        colour = mix(colour, mix(vec3(0.06, 0.02, 0.012), vec3(0.09, 0.075, 0.055), step(0.6, gde_fract_hash(vec2(house, 3.0)))), near * 0.45);
+        float window = floor(along / 1.5);
+        float lit = step(0.7, gde_fract_hash(vec2(window, 9.0))) * smoothstep(0.42, 0.18, abs(fract(along / 1.5) - 0.5));
+        float broken = step(0.35, fract(shore * 0.9 + ripple * 1.3 - TIME * 0.2));
+        lamp += vec3(1.0, 0.6, 0.25) * lit * broken * near * 0.7;
+        float lantern = smoothstep(0.7, 0.1, abs(fract(along / 28.0) - 0.5) * 28.0);
+        lamp += vec3(1.0, 0.68, 0.32) * lantern * (1.0 - smoothstep(5.0, 10.0, shore)) * (0.5 + 0.5 * broken) * 1.4;
+        glow = smoothstep(0.25, 0.6, gde_night);
+    }
+
+    float foam = 0.0;
+    float weed = 0.0;
+    float leaf = 0.0;
+    if (known) {
+        float edge = 1.0 - smoothstep(1.0, 7.0, shore);
+        foam = (1.0 - smoothstep(0.0, 0.45 + 0.5 * r0, shore)) * (0.25 + 0.2 * r0);
+        // duckweed gathers along the bank and covers much of a still ditch
+        float patches = gde_noise(world * 0.12) * (0.55 + 0.45 * edge) + gde_noise(world * 2.5) * 0.08;
+        weed = smoothstep(ditch ? 0.5 : 0.7, ditch ? 0.56 : 0.74, patches) * (ditch ? 1.0 : edge);
+        vec2 float_at = (world - drift * ph0 * 0.5) * 2.2;
+        leaf = step(0.992, gde_fract_hash(floor(float_at))) * smoothstep(0.32, 0.18, length(fract(float_at) - 0.5)) * edge * calm;
+    }
+    colour = mix(colour, vec3(0.485, 0.533, 0.429), clamp(foam + wash, 0.0, 1.0));
+    colour = mix(colour, vec3(0.11, 0.212, 0.025) * (0.8 + 0.35 * gde_noise(world * 5.0)), weed * 0.9);
+    colour = mix(colour, mix(vec3(0.107, 0.033, 0.006), vec3(0.265, 0.147, 0.013), gde_fract_hash(floor(world * 2.2))), leaf);
+
+    float cover = max(weed, leaf);
+    float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * (1.0 - cover);
+    ALBEDO = mix(colour, colour * 0.4, fresnel);
+    ROUGHNESS = max(mix(0.06, 0.2, gde_rain) + (1.0 - calm) * 0.15, max(cover, clamp(wash, 0.0, 1.0)) * 0.8);
+    SPECULAR = 0.6 * (1.0 - cover);
     METALLIC = fresnel * 0.5;
+    EMISSION = lamp * glow * (1.0 - cover) * (0.6 + 0.4 * ripple);
     NORMAL = normalize((VIEW_MATRIX * vec4(n.x, 1.0, n.y, 0.0)).xyz);
 }

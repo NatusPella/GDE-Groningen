@@ -53,6 +53,13 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
+        Add("gde_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(0.76f, 0.64f, 0.07f, 0.22f));
+        Add("gde_focus", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
+        for (var i = 0; i < 4; i++)
+        {
+            Add("gde_push" + i, RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
+            Add("gde_wake" + i, RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
+        }
 
         static void Add(string name, RenderingServer.GlobalShaderParameterType type, Variant value)
         {
@@ -240,6 +247,13 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
         RenderingServer.GlobalShaderParameterSet("gde_origin", new Vector2((float)originX, (float)originY));
+        // game/js/treewind.js and grass.js: a breeze on a quiet day, more in rain, most in a storm
+        var storm = (float)Math.Clamp(weather.Rain, 0, 1);
+        var breeze = (float)Math.Clamp(weather.WindStrength, 0, 1);
+        var sway = Math.Min(0.55f, 0.07f + storm * (weather.Thunder ? 0.34f : 0.2f) + 0.1f * breeze);
+        var blades = 0.22f + storm * (weather.Thunder ? 1.1f : 0.7f) + 0.25f * breeze;
+        var heading = wind.LengthSquared() > 1e-6f ? wind.Normalized() : Vector2.Right;
+        RenderingServer.GlobalShaderParameterSet("gde_wind", new Vector4(heading.X, heading.Y, sway, blades));
 
         _lamps.Update(originX, originY, camera.GlobalPosition, night, delta);
     }

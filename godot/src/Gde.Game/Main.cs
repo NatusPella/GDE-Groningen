@@ -113,6 +113,8 @@ public partial class Main : Node3D
             _streamer.Rebase(_originX, _originY);
             _camera.Position += shift;
         }
+        PushGrass();
+        WakeWater();
         _streamer.Update(focusX, focusY, !_ready);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);

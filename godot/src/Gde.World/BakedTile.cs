@@ -16,6 +16,11 @@ public enum InstanceKind : byte
     GrassTuft,
     /// <summary>A tuft with flowers in meadows and parks, only close by.</summary>
     Flowers,
+    /// <summary>The further tree species (Gde.World.TreeSpecies); Tree is the lime and SmallTree the cherry.
+    /// Appended at the end, so tiles baked before keep their meaning.</summary>
+    Plane, Oak, Beech, Ash, Maple, Chestnut, Alder, PollardWillow, FruitTree,
+    /// <summary>A tuft of reed and rough grass along a ditch.</summary>
+    Reed,
 }
 
 /// <summary>

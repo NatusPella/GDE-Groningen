@@ -14,6 +14,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 {
     private const double LoadRadius = 1600, UnloadRadius = 1900, SolidRadius = 300, SignRadius = 130, TreeSwitch = 1050, FarRadius = 5000, FarUnloadRadius = 5600,
         HorizonRadius = 30000, HorizonUnloadRadius = 34000;
+    private const float TreeDetail = 260;
     private const int Readers = 3, UploadBacklog = 48;
     private const double Block = 1000.0 * BakedTileFile.HorizonBlock;
     private const ulong BudgetMicroseconds = 2000;
@@ -23,13 +24,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices);
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
     private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
-    private sealed record CellData(Vector2 Centre, Vector3[] Solid, System.Numerics.Vector3[] Drive, BakedSign[] Signs);
+    private sealed record CellData(Vector2 Centre, Vector3[] Solid, System.Numerics.Vector3[] Drive, BakedSign[] Signs, GreenScatter.Ground[]? Green);
     private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts);
 
     private sealed class Cell
     {
         public double X, Y;
         public Vector2 Centre;
+        /// <summary>World position of the south-west corner, set for near cells with ground to grow on.</summary>
+        public (double X, double Y)? Green;
         public readonly List<Rid> Instances = [];
         public readonly List<Resource> Resources = [];
         public Vector3[] Solid = [];
@@ -74,6 +77,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly Dictionary<(string, float, uint), (TextMesh Mesh, float Width)> _letters = [];
     private readonly Font _font = GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
     private readonly bool _hasFar = Directory.Exists(Path.Combine(directory, "far"));
+
+    /// <summary>The grass, flowers and shrubs round the player, grown from the ground of the near tiles.</summary>
+    private readonly Nature.GreenField _green = new(world);
+
+    /// <summary>Height of the ground under the point the camera looks at, for the crowns that hide it.</summary>
+    public float FocusHeight { get; set; }
 
     public double WorstUploadMs { get; private set; }
 
@@ -152,6 +161,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (!loading) WorstUploadMs = Math.Max(WorstUploadMs, (Time.GetTicksUsec() - before) / 1000.0);
         }
         CutHorizon(x, y);
+        if (!loading) _green.Update(x, y, FocusHeight, Atmosphere.QualityLevel.Of(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
         UpdateSolids(x, y, started);
         UpdateSigns(x, y, started, loading);
     }
@@ -161,7 +171,14 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var tile = data.Tile;
         if (tile.Gone) return;
         foreach (var cell in data.Cells)
-            tile.Cells.Add(new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, Drive = cell.Drive, Signs = cell.Signs });
+        {
+            var added = new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, Drive = cell.Drive, Signs = cell.Signs };
+            tile.Cells.Add(added);
+            if (cell.Green is not { } green) continue;
+            const float half = BakedTileFile.CellSize / 2f;
+            added.Green = (tile.X + cell.Centre.X - half, tile.Y + cell.Centre.Y - half);
+            _green.Add(added.Green.Value.X, added.Green.Value.Y, green);
+        }
         tile.Pending = data.Parts.Count;
         foreach (var part in data.Parts) _uploads.Enqueue((tile, part));
         // an empty tile has nothing to swap in
@@ -276,11 +293,44 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray());
                 foreach (var chunk in Chunks(data)) parts.Add(new Part(cells.Count, chunk, default, null));
             }
-            foreach (var (kind, items) in cell.Instances) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
+            foreach (var (kind, items) in cell.Instances)
+            {
+                // the grass grows at run time now; of the baked tufts only the reed along the ditches stays
+                if (kind is InstanceKind.GrassTuft)
+                {
+                    var reed = items.Where(i => i.Scale >= 1.55f).Select(i => i with { Scale = i.Scale / 2.3f }).ToArray();
+                    if (reed.Length > 0) parts.Add(new Part(cells.Count, null, InstanceKind.Reed, reed));
+                }
+                else if (kind is not InstanceKind.Flowers) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
+            }
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
-            cells.Add(new CellData(centre, solid, drive, cell.Signs.ToArray()));
+            const float half = BakedTileFile.CellSize / 2f;
+            cells.Add(new CellData(centre, solid, drive, cell.Signs.ToArray(), tile.Level == Level.Near ? Growing(cell, centre.X - half, centre.Y - half) : null));
         }
         return new TileData(tile, cells, parts);
+    }
+
+    // what the grass needs to know of a cell: the ground by kind, and the roofs that nothing grows under
+    private static GreenScatter.Ground[] Growing(BakedCell cell, float x, float z)
+    {
+        List<System.Numerics.Vector3> corners = [];
+        List<GreenKind> kinds = [];
+        foreach (var m in cell.Meshes)
+        {
+            if (m.Kind is not (MeshKind.Ground or MeshKind.BuildingNear)) continue;
+            for (var t = 0; t + 2 < m.Indices.Count; t += 3)
+            {
+                var first = m.Indices[t];
+                // walls hide nothing from above
+                if (m.Normals[first].Y < 0.3f) continue;
+                var colour = m.Colors[first];
+                var grass = m.Kind == MeshKind.Ground && ((colour >> 24) & 15) == Gde.World.Surface.Grass;
+                var kind = grass ? GreenKinds.Of((int)((colour & 255) << 16 | (colour & 0xff00) | ((colour >> 16) & 255))) : GreenKind.Blocked;
+                for (var k = 0; k < 3; k++) corners.Add(m.Positions[m.Indices[t + k]]);
+                kinds.Add(kind);
+            }
+        }
+        return GreenScatter.Split([.. corners], [.. kinds], x, z);
     }
 
     // triangles in their own order, each chunk with only the vertices it uses
@@ -353,8 +403,17 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
 
         var items = part.Items!;
-        var prop = Prop(part.Kind);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = prop, InstanceCount = items.Length };
+        if (tile.Level == Level.Near) Lamps?.AddLamps(cell, cell.X, cell.Y, part.Kind, items);
+        if (tile.Level == Level.Near) Signals?.Add(cell, cell.X, cell.Y, part.Kind, items);
+        // the range is measured from the middle of the instances, a cell reaches further than that
+        if (TreeSpecies.Of(part.Kind) is { } species)
+        {
+            // the full tree close by, a few faces further off
+            UploadTrees(cell, species, items, true, 0, TreeDetail);
+            UploadTrees(cell, species, items, false, TreeDetail, Props.Range(part.Kind) + 150);
+            return;
+        }
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Prop(part.Kind), InstanceCount = items.Length };
         for (var i = 0; i < items.Length; i++)
         {
             var item = items[i];
@@ -363,14 +422,28 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(size);
             multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(item.X, item.Y, item.Z)));
         }
-        if (tile.Level == Level.Near) Lamps?.AddLamps(cell, cell.X, cell.Y, part.Kind, items);
-        if (tile.Level == Level.Near) Signals?.Add(cell, cell.X, cell.Y, part.Kind, items);
-        // the range is measured from the middle of the instances, a cell reaches further than that
         // near tiles show the single trees up to here and the clumps beyond; far tiles only have clumps
         var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
         var added = Add(cell, multi);
-        if (part.Kind is InstanceKind.FarTree or InstanceKind.GrassTuft or InstanceKind.Flowers) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
+        if (part.Kind is InstanceKind.FarTree or InstanceKind.Reed) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
         Range(added, (float)from, Props.Range(part.Kind) + 150);
+    }
+
+    private void UploadTrees(Cell cell, TreeSpec species, Instance[] items, bool near, float from, float to)
+    {
+        var multi = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Nature.TreeMeshes.Get(species, near), InstanceCount = items.Length,
+        };
+        for (var i = 0; i < items.Length; i++)
+        {
+            var item = items[i];
+            var (scale, tint) = Nature.TreeMeshes.Shape(species, cell.X + item.X, cell.Y + item.Z, item.Scale);
+            var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(scale);
+            multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(item.X, item.Y, item.Z)));
+            multi.SetInstanceCustomData(i, tint);
+        }
+        Range(Add(cell, multi), from, to);
     }
 
     private Mesh Prop(InstanceKind kind)
@@ -382,7 +455,15 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>Builds the meshes of all street furniture now, behind the loading screen: on first sight it costs a frame each.</summary>
     public void PrepareProps()
     {
-        foreach (var kind in Enum.GetValues<InstanceKind>()) Prop(kind);
+        foreach (var kind in Enum.GetValues<InstanceKind>())
+        {
+            if (TreeSpecies.Of(kind) is not { } species) Prop(kind);
+            else
+            {
+                Nature.TreeMeshes.Get(species, true);
+                Nature.TreeMeshes.Get(species, false);
+            }
+        }
     }
 
     private Rid Add(Cell cell, Resource resource)
@@ -545,6 +626,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         Lamps?.RemoveLamps(cell);
         Signals?.Remove(cell);
+        if (cell.Green is var (gx, gy)) _green.Remove(gx, gy);
         FreeBody(cell);
         FreeLettering(cell);
         foreach (var instance in cell.Instances) RenderingServer.FreeRid(instance);
@@ -555,6 +637,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     public void Rebase(double x, double y)
     {
         (_originX, _originY) = (x, y);
+        _green.Rebase(x, y);
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values))
         foreach (var cell in tile.Cells)
         {
@@ -571,6 +654,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         _tiles.Clear();
         _far.Clear();
         _horizon.Clear();
+        _green.Clear();
+        Nature.TreeMeshes.Clear();
         foreach (var prop in _props.Values) prop.Dispose();
         _props.Clear();
         foreach (var (mesh, _) in _letters.Values) mesh.Dispose();
