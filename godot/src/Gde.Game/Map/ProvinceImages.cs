@@ -23,13 +23,12 @@ public sealed class ProvinceImages(ProvinceData province)
     private ulong _fogAt;
 
     /// <summary>Draws the base map around the view centre; false while tiles are still to be read.</summary>
-    public bool Base(CanvasItem canvas, in MapView view, float reach)
+    public bool Base(CanvasItem canvas, in MapView view, float reach, int loads = LoadsPerDraw)
     {
         Ground(canvas, view);
         if (pyramid is null) return true;
         var metres = reach / view.Scale;
         var want = pyramid.LevelFor(view.Scale);
-        var loads = LoadsPerDraw;
         var complete = true;
         var transform = new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(view.X, view.Y));
         canvas.DrawSetTransformMatrix(transform);

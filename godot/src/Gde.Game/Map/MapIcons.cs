@@ -48,94 +48,94 @@ public sealed class MapLayers(string? path = null)
 }
 
 /// <summary>
-/// The icons of the layers: a shape per layer, with a letter or a Phosphor icon, so colour is never the only
-/// difference.
+/// The pins of the design (.pin): a round or square sign with an ink rim, the fill of its kind and a Phosphor sign,
+/// so colour is never the only difference. Sizes are design units: 75 on a card, 63 on the map, 42 on the minimap.
 /// </summary>
 public static class MapIcons
 {
     private static readonly Dictionary<string, Texture2D?> Pictures = [];
+    private static readonly Dictionary<(Color, int, int), StyleBoxFlat> Plates = [];
 
-    public static (Color Color, string Letter, int Sides, string Icon) Style(string layer) => layer switch
+    /// <summary>The fill, the sign and whether it is square (transit and shops) of a layer.</summary>
+    public static (Color Fill, string Icon, bool Square) Style(string layer) => layer switch
     {
-        "shops" => (MapStyle.Paper, "W", 4, "basket"),
-        "shopsVoertuigen" => (MapStyle.Paper, "A", 4, "car"),
-        "shopsWapens" => (MapStyle.Paper, "J", 4, "crosshair"),
-        "horeca" => (MapStyle.Paper, "E", 0, "fork-knife"),
-        "garage" => (MapStyle.Paper, "G", 6, "wrench"),
-        "brandstof" => (MapStyle.Paper, "T", 6, "gas-pump"),
-        "zorg" => (MapStyle.PinCare, "+", 4, "first-aid-kit"),
-        "politiebureau" => (MapStyle.PinCare, "!", 3, "police-car"),
-        "trein" => (MapStyle.PinTransit, "V", 0, "train"),
-        "halte" => (MapStyle.PinTransit, "B", 0, "bus"),
-        "parkeren" => (MapStyle.PinTransit, "P", 4, ""),
-        "water" => (MapStyle.PinTransit, "~", 0, "anchor-simple"),
-        "landmark" => (MapStyle.Paper, "*", 8, "star"),
-        "padel" => (MapStyle.PinActivity, "M", 0, "game-controller"),
-        "sport" => (MapStyle.PinActivity, "S", 0, "soccer-ball"),
-        "safehuis" => (MapStyle.Green, "H", 5, "house-simple"),
-        "percelen" or "oogstklaarAlleen" => (MapStyle.Green, "L", 4, "plant"),
-        "tekoop" => (MapStyle.Paper, "€", 4, ""),
-        "woningen" => (MapStyle.Green, "W", 5, "house-simple"),
-        "standplaats" => (MapStyle.Paper, "F", 0, "hamburger"),
-        "uitkijkpunt" => (MapStyle.PinActivity, "U", 3, "binoculars"),
-        "veroverd" => (MapStyle.Green, "✓", 4, "flag"),
-        "bijbaan" => (MapStyle.PinActivity, "K", 0, "briefcase"),
-        "klussen" => (MapStyle.PinActivity, "O", 0, "arrow-clockwise"),
-        "car" => (MapStyle.Green, "R", 4, "car-profile"),
-        "flitspaal" => (MapStyle.PinCare, "F", 4, "camera"),
-        "companion" => (MapStyle.Paper, "♥", 0, "heart"),
-        _ => (MapStyle.Paper, "·", 0, ""),
+        "shops" => (MapStyle.Paper, "storefront", true),
+        "shopsVoertuigen" => (MapStyle.Paper, "car", true),
+        "shopsWapens" => (MapStyle.Paper, "crosshair", true),
+        "horeca" => (MapStyle.Paper, "fork-knife", true),
+        "standplaats" => (MapStyle.Paper, "hamburger", true),
+        "garage" => (MapStyle.Paper, "wrench", true),
+        "brandstof" => (MapStyle.Paper, "gas-pump", true),
+        "zorg" => (MapStyle.PinCare, "first-aid-kit", false),
+        "politiebureau" => (MapStyle.PinCare, "police-car", false),
+        "flitspaal" => (MapStyle.PinCare, "camera", false),
+        "trein" => (MapStyle.PinTransit, "train", true),
+        "halte" => (MapStyle.PinTransit, "bus", true),
+        "parkeren" => (MapStyle.PinTransit, "map-pin", true),
+        "water" => (MapStyle.PinTransit, "anchor-simple", true),
+        "landmark" => (MapStyle.Paper, "star", false),
+        "padel" => (MapStyle.PinActivity, "dice-five", false),
+        "sport" => (MapStyle.PinActivity, "soccer-ball", false),
+        "uitkijkpunt" => (MapStyle.PinActivity, "binoculars", false),
+        "bijbaan" => (MapStyle.PinActivity, "briefcase", false),
+        "klussen" => (MapStyle.PinActivity, "note-pencil", false),
+        "safehuis" or "home" => (MapStyle.Green, "house-simple", false),
+        "woningen" => (MapStyle.Paper, "house-line", false),
+        "percelen" or "oogstklaarAlleen" => (MapStyle.Paper, "plant", false),
+        "tekoop" => (MapStyle.Paper, "stamp", false),
+        "veroverd" => (MapStyle.Green, "flag", false),
+        "car" => (MapStyle.Green, "car-profile", false),
+        "companion" => (MapStyle.Paper, "heart", false),
+        _ => (MapStyle.Paper, "map-pin", false),
     };
 
     /// <summary>The zoom level (0 province to 4 street) of a scale in pixels per metre.</summary>
     public static int Tier(float scale) => scale < 0.03f ? 0 : scale < 0.09f ? 1 : scale < 0.3f ? 2 : scale < 0.9f ? 3 : 4;
 
-    public static void Draw(CanvasItem canvas, Font font, Vector2 at, string layer, float size = 9, Color? fill = null)
+    /// <summary>The pin of a layer; what is yours is green with a paper sign, what is taken grey.</summary>
+    public static void Draw(CanvasItem canvas, Vector2 at, string layer, float size = 63, PinTone tone = PinTone.Plain)
     {
-        var (color, letter, sides, icon) = Style(layer);
-        color = fill ?? color;
-        // dark fills carry a light glyph, the pale tints a dark one
-        var glyph = color.Luminance < 0.45f ? MapStyle.Paper : MapStyle.Ink;
-        if (sides == 0)
+        var (fill, icon, square) = Style(layer);
+        fill = tone switch { PinTone.Own => MapStyle.Green, PinTone.Taken => MapStyle.PinTaken, PinTone.Ready => MapStyle.PinActivity, _ => fill };
+        Disc(canvas, at, size, fill, square);
+        Sign(canvas, at, icon, size * 0.56f, fill.Luminance < 0.45f ? MapStyle.Paper : MapStyle.Ink);
+    }
+
+    /// <summary>The sign of a pin: a shape with its rim and hard shadow, without a sign on it.</summary>
+    public static void Disc(CanvasItem canvas, Vector2 at, float size, Color fill, bool square = false)
+    {
+        var rim = Math.Max(2, size / 15);
+        var shadow = new Vector2(size / 22, size / 22);
+        Shape(canvas, at + shadow, size, MapStyle.Ink, square);
+        Shape(canvas, at, size, MapStyle.Ink, square);
+        Shape(canvas, at, size - 2 * rim, fill, square);
+    }
+
+    private static void Shape(CanvasItem canvas, Vector2 at, float size, Color color, bool square)
+    {
+        if (!square)
         {
-            canvas.DrawCircle(at + Shadow, size + 1.5f, MapStyle.Ink);
-            canvas.DrawCircle(at, size + 1.5f, MapStyle.Ink);
-            canvas.DrawCircle(at, size, color);
-        }
-        else
-        {
-            var turn = sides == 4 ? MathF.PI / 4 : -MathF.PI / 2;
-            Shape(canvas, at + Shadow, sides, turn, size * 1.25f + 2, MapStyle.Ink);
-            Shape(canvas, at, sides, turn, size * 1.25f + 2, MapStyle.Ink);
-            Shape(canvas, at, sides, turn, size * 1.25f, color);
-        }
-        if (Picture(icon) is { } picture)
-        {
-            var side = size * 1.6f;
-            canvas.DrawTextureRect(picture, new Rect2(at - new Vector2(side, side) / 2, side, side), false, glyph);
+            canvas.DrawCircle(at, size / 2, color, true, -1, true);
             return;
         }
-        var points = (int)(size * 1.5f);
-        var width = font.GetStringSize(letter, HorizontalAlignment.Left, -1, points).X;
-        canvas.DrawString(font, at + new Vector2(-width / 2, points * 0.35f), letter, HorizontalAlignment.Left, -1, points, glyph);
+        var key = (color, (int)size, 0);
+        if (!Plates.TryGetValue(key, out var plate))
+        {
+            plate = new StyleBoxFlat { BgColor = color };
+            plate.SetCornerRadiusAll((int)(size / 5));
+            Plates[key] = plate;
+        }
+        canvas.DrawStyleBox(plate, new Rect2(at - new Vector2(size, size) / 2, new Vector2(size, size)));
     }
 
-    private static readonly Vector2 Shadow = new(1.5f, 1.5f);
-
-    private static readonly Vector2[][] Polygons = new Vector2[9][];
-
-    // one buffer per number of corners: icons are drawn by the hundred
-    private static void Shape(CanvasItem canvas, Vector2 at, int sides, float turn, float radius, Color color)
+    /// <summary>A Phosphor sign by its name, in one colour.</summary>
+    public static void Sign(CanvasItem canvas, Vector2 at, string name, float side, Color color)
     {
-        var points = Polygons[sides] ??= new Vector2[sides];
-        for (var i = 0; i < sides; i++) points[i] = at + Vector2.FromAngle(i * MathF.Tau / sides + turn) * radius;
-        canvas.DrawColoredPolygon(points, color);
+        if (Picture(name) is { } picture) canvas.DrawTextureRect(picture, new Rect2(at - new Vector2(side, side) / 2, side, side), false, color);
     }
 
-    // the icons of the interface package; without them the letter stands in
     private static Texture2D? Picture(string name)
     {
-        if (name.Length == 0) return null;
         if (Pictures.TryGetValue(name, out var found)) return found;
         var path = $"res://Ui/icons/{name}.svg";
         return Pictures[name] = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;

@@ -28,6 +28,10 @@ public sealed partial class MapState
     public Gde.Places.SiteIndex? Sites;
     public MapLayers Layers = new();
     /// <summary>The player's own settings of the minimap.</summary>
+    /// <summary>The route planner, to say why there is no route yet.</summary>
+    public MapRoutes? Routes;
+    /// <summary>Just after a jump through the world: fill the minimap at once.</summary>
+    public bool Rush;
     public float MiniZoom = 1;
     public bool MiniRoute = true, NorthUp;
 }
