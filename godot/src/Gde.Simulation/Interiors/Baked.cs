@@ -33,10 +33,14 @@ public sealed record BakedInterior(
 public sealed class BakedStore
 {
     private const uint Magic = 0x314e4947; // GIN1
+    private const int ShapeBytes = 16; // six centimetre numbers, a colour and a material
     private readonly string _directory;
     private readonly Dictionary<long, (byte[] Data, int Offset, int Length)> _records = [];
     private readonly HashSet<string> _read = [];
-    private Dictionary<ulong, ShapeBox[]>? _shapes;
+    // hundreds of thousands of shapes: the file is indexed once and a shape is decoded when a room asks for it
+    private byte[] _shapeData = [];
+    private Dictionary<ulong, int>? _shapeAt;
+    private readonly Dictionary<ulong, ShapeBox[]> _shapes = [];
 
     private BakedStore(string directory) => _directory = directory;
 
@@ -45,6 +49,12 @@ public sealed class BakedStore
         File.Exists(Path.Combine(directory, "shapes.bin")) ? new BakedStore(directory) : null;
 
     public string Directory => _directory;
+
+    /// <summary>
+    /// The id of a building, stable over runs, peers and the bake: its first corner in centimetres. North of the
+    /// origin y is negative, so it goes through a signed number (a direct cast to uint gives 0 there).
+    /// </summary>
+    public static long IdOf(double x, double y) => ((long)Math.Round(x * 100) << 32) | (uint)(long)Math.Round(y * 100);
 
     /// <summary>Reads the buildings of a tile, such as "c_226_564". False when that tile was not baked.</summary>
     public bool ReadTile(string name)
@@ -72,23 +82,38 @@ public sealed class BakedStore
     public BakedInterior? Get(long building) =>
         _records.TryGetValue(building, out var at) ? Decode(new Reader(at.Data, at.Offset)) : null;
 
+    /// <summary>Reads the furniture file; do it off the game thread, else the first room waits for it.</summary>
+    public void LoadShapes()
+    {
+        if (_shapeAt is not null) return;
+        _shapeData = Unpack(Path.Combine(_directory, "shapes.bin"));
+        var r = new Reader(_shapeData, 0);
+        var count = (int)r.U32();
+        var at = new Dictionary<ulong, int>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var key = r.U64();
+            at[key] = r.At;
+            r.Skip(r.U16() * ShapeBytes);
+        }
+        _shapeAt = at;
+    }
+
+    public int ShapeCount
+    {
+        get { LoadShapes(); return _shapeAt!.Count; }
+    }
+
     public IReadOnlyList<ShapeBox> Shape(ulong id)
     {
-        if (_shapes is null)
-        {
-            var r = new Reader(Unpack(Path.Combine(_directory, "shapes.bin")), 0);
-            var count = (int)r.U32();
-            _shapes = new Dictionary<ulong, ShapeBox[]>(count);
-            for (var i = 0; i < count; i++)
-            {
-                var key = r.U64();
-                var boxes = new ShapeBox[r.U16()];
-                for (var b = 0; b < boxes.Length; b++)
-                    boxes[b] = new ShapeBox(r.M(), r.M(), r.M(), r.M(), r.M(), r.M(), r.Rgb(), r.U8());
-                _shapes[key] = boxes;
-            }
-        }
-        return _shapes.GetValueOrDefault(id) ?? [];
+        if (_shapes.TryGetValue(id, out var known)) return known;
+        LoadShapes();
+        if (!_shapeAt!.TryGetValue(id, out var at)) return [];
+        var r = new Reader(_shapeData, at);
+        var boxes = new ShapeBox[r.U16()];
+        for (var b = 0; b < boxes.Length; b++)
+            boxes[b] = new ShapeBox(r.M(), r.M(), r.M(), r.M(), r.M(), r.M(), r.Rgb(), r.U8());
+        return _shapes[id] = boxes;
     }
 
     private static byte[] Unpack(string file)
@@ -176,6 +201,9 @@ public sealed class BakedStore
     private sealed class Reader(byte[] data, int at)
     {
         private int _at = at;
+
+        public int At => _at;
+        public void Skip(int bytes) => _at += bytes;
 
         public byte U8() => data[_at++];
         public ushort U16() { var v = BitConverter.ToUInt16(data, _at); _at += 2; return v; }

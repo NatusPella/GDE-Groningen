@@ -39,12 +39,13 @@ public sealed class BuildingIndex
     private static int Cell(double v) => (int)Math.Floor(v / CellSize);
 
     /// <summary>Stable over runs and peers: the first corner of the footprint, in centimetres.</summary>
-    private static long IdOf(Point corner) => ((long)Math.Round(corner.X * 100) << 32) | (uint)Math.Round(corner.Y * 100);
+    private static long IdOf(Point corner) => BakedStore.IdOf(corner.X, corner.Y);
 
     public static BuildingIndex Load(string worldDirectory, InteriorContent content, NavGraph streets, WorldIndex? province = null,
         string? bakedDirectory = null)
     {
         var baked = bakedDirectory is null ? null : BakedStore.Open(bakedDirectory);
+        baked?.LoadShapes(); // this runs on a background task at the start
         var index = new BuildingIndex(content, baked)
         {
             _province = province?.Tiles,

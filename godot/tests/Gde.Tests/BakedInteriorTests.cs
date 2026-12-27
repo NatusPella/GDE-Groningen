@@ -63,6 +63,13 @@ public static class BakedInteriorTests
         Check.That(shut.Count <= rooms / 100, $"no way in: {shut.Count} of {rooms} ({string.Join(",", shut.Distinct())})");
     }
 
+    [Test]
+    public static void BuildingsNorthOfTheOriginKeepTheirOwnId()
+    {
+        Check.Equal(unchecked((long)0x00000064_FFFFFF9C), BakedStore.IdOf(1, -1), "as the bake writes it");
+        Check.That(BakedStore.IdOf(5, -10) != BakedStore.IdOf(5, -20), "two buildings");
+    }
+
     private static List<long> Ids(string file)
     {
         using var zipped = new System.IO.Compression.GZipStream(File.OpenRead(file), System.IO.Compression.CompressionMode.Decompress);
