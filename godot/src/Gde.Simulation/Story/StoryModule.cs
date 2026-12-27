@@ -15,7 +15,7 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
     {
         var content = StoryContent.Load(Path.Combine(dataDirectory, "story"));
         var clock = simulation.Clock ?? throw new InvalidOperationException("the story needs the clock");
-        var story = new StorySystem(content, economy.Wallet, new StoryFacts(economy.Catalog, economy.Garage, clock, police));
+        var story = new StorySystem(content, economy.Wallet, new StoryFacts(economy.Catalog, economy.Garage, clock, police, vehicles));
         story.StageClock = (hour, onlyIfDay, run, context) =>
         {
             // the clock is everybody's: it only moves when the whole session is on this mission (ADR 0069, no host rights)

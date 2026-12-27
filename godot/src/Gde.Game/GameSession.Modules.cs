@@ -66,6 +66,7 @@ public sealed partial class GameSession
     public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
     public BridgeSystem? Bridges { get; private set; }
+    public JourneySystem Journeys { get; } = new();
     public LockSystem? Locks { get; private set; }
 
     private void AddModules(string dataDirectory, NavGraph graph, WorldIndex index)
@@ -149,7 +150,10 @@ public sealed partial class GameSession
         AddProfile();
 
         Imported.Takeover = TakeOver;
-        Map.TravelBlock = player => Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
+        AddJourneys(graph);
+        Map.TravelBlock = player => Journeys.Of(player) is not null || Trains?.Rider(player) is not null || Buses?.Riding(player) is not null
+            ? new TextKey("map.travel.riding")
+            : Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
     }
 
@@ -173,5 +177,6 @@ public sealed partial class GameSession
         Simulation.Add(Bridges);
         Simulation.Add(Locks);
         Simulation.Add(new TourBoatSystem(transit.Boat, Clock, Bridges));
+        if (transit.Real is { } real) Buses.Follow(real);
     }
 }

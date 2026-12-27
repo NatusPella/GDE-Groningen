@@ -50,6 +50,19 @@ public sealed class BusSystem : ISystem
         Stops = StopsOf(lines, placesIndexJson);
     }
 
+    /// <summary>The real timetable, once given; lines it knows follow its departures.</summary>
+    public RealTimetable? Real { get; private set; }
+
+    /// <summary>Couples every line of the world to the real timetable; returns how many it knows.</summary>
+    public int Follow(RealTimetable real)
+    {
+        Real = real;
+        var coupled = 0;
+        foreach (var line in _lines)
+            if ((line.Schedule = real.Couple(line, _clock)) is not null) coupled++;
+        return coupled;
+    }
+
     /// <summary>Live positions that replace the timetable of the lines they cover; null in the own timetable.</summary>
     public ILiveBuses? Live { get; set; }
 

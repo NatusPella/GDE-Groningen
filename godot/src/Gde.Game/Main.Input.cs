@@ -101,6 +101,7 @@ public partial class Main
         if (Guest) return GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
+        if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));

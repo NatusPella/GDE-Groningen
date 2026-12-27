@@ -24,7 +24,7 @@ public sealed partial class GameSession : IMuggingSurroundings
     bool IMuggingSurroundings.CanBeMugged(PlayerId player) =>
         Vehicles.VehicleOf(player) is null && !Combat.IsDowned(player) && Police.Status(player).Stars == 0
         && Story.MissionOf(player) is null && SideJobs.RunOf(player) is null
-        && Activities.RunOf(player) is null && Interiors.InsideOf(player) == 0 && Trains?.Rider(player) is null && Buses?.Riding(player) is null
+        && Activities.RunOf(player) is null && Interiors.InsideOf(player) == 0 && Trains?.Rider(player) is null && Buses?.Riding(player) is null && Journeys.Of(player) is null
         && Simulation.Find(player) is { } p && !World.Terrain!.IsWater(p.Position.X, p.Position.Y);
 
     bool IPedestrianEnvironment.Wanted(PlayerId player) => Police.Status(player).Stars > 0;

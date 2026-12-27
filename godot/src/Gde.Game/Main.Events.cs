@@ -91,6 +91,9 @@ public partial class Main
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);
                 break;
+            case JourneyEnded ended when ended.Player == Me:
+                Relocate(ended.To);
+                break;
             case TravelRefused refused when refused.Player == Me:
                 _hud?.Say(refused.Reason.Id);
                 break;

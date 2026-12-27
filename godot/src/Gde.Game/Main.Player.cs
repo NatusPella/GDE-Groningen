@@ -23,7 +23,8 @@ public partial class Main
     private bool OnBus => _session.Buses?.Riding(Me) is not null;
 
     /// <summary>Something else moves the player: a train, a bus, a balloon, a glider or a pigeon.</summary>
-    private bool Carried => OnTrain || OnBus || _craft?.Balloon is not null || (_transport?.Carries ?? false);
+    private bool OnJourney => _session.Journeys.Of(Me) is not null || (_transport?.Journey is not null);
+    private bool Carried => OnTrain || OnBus || OnJourney || _craft?.Balloon is not null || (_transport?.Carries ?? false);
 
     private void SetupPlayer(double x, double y, Dictionary<string, string> args, bool atHome)
     {
@@ -173,7 +174,7 @@ public partial class Main
         if (EyeCamera()) return;
         var yaw = _manual ? _cameraYaw : _heading;
         var body = _driving ? _car.Position : _walker.Position;
-        var distance = _driving || OnTrain || OnBus ? 14f : 6f;
+        var distance = _driving || OnTrain || OnBus || OnJourney ? 14f : 6f;
         var pitch = _manual ? _cameraPitch : 0.46;
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * 1.2f;

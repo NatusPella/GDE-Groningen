@@ -108,5 +108,6 @@
   "map.turn.sharp_right": "scherp rechtsaf",
   "map.turn.now": "Nu {0}",
   "map.turn.over": "Over {0} m {1}",
-  "map.turn.eta": "{0} · ± {1} min"
+  "map.turn.eta": "{0} · ± {1} min",
+  "map.travel.riding": "Je bent al onderweg"
 }

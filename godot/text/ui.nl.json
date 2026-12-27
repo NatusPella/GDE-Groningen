@@ -268,5 +268,6 @@
   "ui.load.failed": "Laden is niet gelukt",
   "ui.load.no_world": "De wereld ontbreekt. Bouw de wereld opnieuw of installeer het spel opnieuw.",
   "ui.load.stalled": "Het laden komt niet verder. Start het spel opnieuw.",
-  "ui.settings.live": "Live treinen en bussen ophalen"
+  "ui.settings.live": "Live treinen en bussen ophalen",
+  "ui.journey.skip": "{action:foot_interact}: rit overslaan"
 }
