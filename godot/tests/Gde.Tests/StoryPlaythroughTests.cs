@@ -157,13 +157,16 @@ public static class StoryPlaythroughTests
             Send(new MoveCommand(One, new WorldPos(x, y), 0));
         }
 
+        // a column behind: as a player would, the bot does not drive away from it
+        private bool Column => Guide.Movers.Exists(m => m.Kind == MoverKind.Column);
+
         /// <summary>One tick towards a spot, behind the wheel.</summary>
         private void Drive(Vehicle v, double x, double y, double arrive)
         {
             if (_driver is not null && Steer(v, x, y, arrive)) return;
             double dx = x - v.X, dy = y - v.Y, distance = Math.Sqrt(dx * dx + dy * dy);
             var angle = Math.IEEERemainder(Math.Atan2(dy, dx) - v.Heading, Math.PI * 2);
-            var wanted = distance < arrive * 0.5 ? 0 : Math.Clamp(distance * 0.4, 3, 30);
+            var wanted = distance < arrive * 0.5 ? 0 : Math.Clamp(distance * 0.4, 3, Column ? 13 : 30);
             if (Math.Abs(angle) > 0.5) wanted = Math.Min(wanted, 4);
             Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
         }
@@ -178,6 +181,7 @@ public static class StoryPlaythroughTests
                 var angle = Math.IEEERemainder(Math.Atan2(next.Y - v.Y, next.X - v.X) - v.Heading, Math.PI * 2);
                 var boat = v.Spec.Family == VehicleFamily.Boat;
                 var wanted = Math.Abs(angle) > (boat ? 1.4 : 1) ? 3 : Math.Abs(angle) > (boat ? 0.7 : 0.35) ? 6 : next.Speed;
+                if (Column) wanted = Math.Min(wanted, 13);
                 Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
             }
             return true;
@@ -242,6 +246,18 @@ public static class StoryPlaythroughTests
             var over = land && distance < 450;
             Send(new DriveCommand(One, Throttle: over ? -1 : v.Lever < 1 ? 1 : 0, Steer: v.OnGround ? Math.Clamp(angle * 2, -1, 1) : Math.Clamp(angle * 1.5, -1, 1),
                 Pitch: over ? -0.6 : v.Z < 30 ? 0.6 : v.Z > 60 ? -0.3 : 0, Brake: v.OnGround && over ? 1 : 0));
+        }
+
+        private EntityId? _bike;
+
+        // the race is on a bike: the bot has one and rides it in straight lines between the checkpoints
+        private void Pedal(PointDef to)
+        {
+            if (_bike is not { } id || Vehicles.Find(id) is null) id = (_bike = Vehicles.Spawn("omafiets", Me.Position.X, Me.Position.Y).Id).Value;
+            if (!Board(id)) return;
+            var v = Riding!;
+            double dx = to.X - v.X, dy = to.Y - v.Y, d = Math.Sqrt(dx * dx + dy * dy), step = Math.Min(d, 8 * Simulation.TickSeconds);
+            if (d > 0) (v.X, v.Y) = (v.X + dx / d * step, v.Y + dy / d * step);
         }
 
         private bool Board(EntityId id)
@@ -427,9 +443,35 @@ public static class StoryPlaythroughTests
                 // a round trip: up, and straight down again
                 else Fly(v, v.OnGround || v.Z < 25 && v.VerticalSpeed > 0 ? (v.X + Math.Cos(v.Heading) * 100, v.Y + Math.Sin(v.Heading) * 100) : null);
             }
+            else if (task is { Type: TaskKind.Rail })
+            {
+                if (Guide.PressToAct)
+                {
+                    if (Riding is not null || Me.Position.DistanceTo(Guide.Target!.Value) > 5) Walk(Guide.Target!.Value.X, Guide.Target.Value.Y);
+                    else Send(new StoryAct(One));
+                    return;
+                }
+                var end = task.Path[^1];
+                var near = Guide.Target!.Value.DistanceTo(new WorldPos(end.X, end.Y)) < task.Reach;
+                Send(new DriveCommand(One, Throttle: near ? 0 : 1, Brake: near ? 1 : 0));
+            }
             else if (task is { Type: TaskKind.Follow })
             {
                 if (Guide.Target is not { } target) return;
+                if (task.Aircraft)
+                {
+                    if (!guided || Guide.Vehicle is not { } heli || !Board(heli)) return;
+                    var craft = Riding!;
+                    if (craft.Position.DistanceTo(target) > 15) Fly(craft, (target.X, target.Y));
+                    else Send(new DriveCommand(One, Pitch: craft.Z < 30 ? 1 : 0));
+                    return;
+                }
+                // a car that is really there: get in and it is ours
+                if (task.Hits > 0 && _session is null)
+                {
+                    foreach (var other in Vehicles.Vehicles)
+                        if (other.Spec.Id == task.Look && other.Position.DistanceTo(target) < 30) { Board(other.Id); return; }
+                }
                 if (_driver is not null && guided && Guide.Vehicle is { } ride && Board(ride) && Riding is { } wheels)
                 {
                     Chase(wheels, task, target);
@@ -462,12 +504,18 @@ public static class StoryPlaythroughTests
                     break;
                 case StageKind.Goto or StageKind.Hold:
                     var area = stage.At!;
-                    if (!area.Contains(Me.Position)) Travel(area.X, area.Y, area.Radius);
+                    // in the searchlight's reach the bot stays low, as a player would
+                    Send(new SetCrouching(One, stage.Light is not null));
+                    var foot = stage.Mode == StageMode.Foot;
+                    if (foot && Riding is not null) Leave();
+                    else if (!area.Contains(Me.Position)) Travel(area.X, area.Y, area.Radius, onFoot: foot);
                     else if (Riding is { } v) Send(new DriveCommand(One, Brake: 1));
                     if (stage.NoFact == "wanted" && area.Contains(Me.Position) && Police.Status(One).Stars > 0) Send(new ResprayCommand(One));
                     break;
                 case StageKind.Route:
-                    Walk(stage.Points[run.Count].X, stage.Points[run.Count].Y);
+                    var next = stage.Points[run.Count];
+                    if (stage.Mode == StageMode.Bike) Pedal(next);
+                    else Walk(next.X, next.Y);
                     break;
                 case StageKind.Choice:
                     Send(new ChooseOption(One, 0));
