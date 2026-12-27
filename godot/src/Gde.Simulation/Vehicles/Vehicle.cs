@@ -42,6 +42,10 @@ public sealed class Vehicle
     public int Paint;
     /// <summary>Upgrades that show on the outside.</summary>
     public TuningParts Tuning;
+    public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>The gear of a manual box; 0 is neutral.</summary>
+    public int Gear = 1;
+    public double Nitro;
     /// <summary>Seat 0 is the driver.</summary>
     public PlayerId?[] Occupants { get; }
     public EntityId? Towing, TowedBy;

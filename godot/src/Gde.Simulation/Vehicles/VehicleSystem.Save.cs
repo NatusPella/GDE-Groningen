@@ -20,6 +20,7 @@ public sealed partial class VehicleSystem
                 ["burn"] = v.BurnLeft, ["lever"] = v.Lever, ["rotor"] = v.Rotor, ["disabled"] = v.Disabled, ["wrecked"] = v.Wrecked,
                 ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
                 ["sliding"] = v.Sliding, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
+                ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["nitro"] = v.Nitro,
                 ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
             });
         }
@@ -29,6 +30,7 @@ public sealed partial class VehicleSystem
     public void Load(JsonNode data)
     {
         _vehicles.Clear();
+        _strips.Clear();
         _nextId = data["nextId"]!.GetValue<long>();
         foreach (var node in data["list"]!.AsArray())
         {
@@ -43,6 +45,8 @@ public sealed partial class VehicleSystem
                 Health = D("health"), Fuel = D("fuel"), BurnLeft = D("burn"), Lever = D("lever"), Rotor = D("rotor"),
                 Disabled = B("disabled"), Wrecked = B("wrecked"), FlatTyre = B("flat"), Fallen = B("fallen"), OnGround = B("ground"),
                 Foreign = B("foreign"), Paint = o["paint"]?.GetValue<int>() ?? 0, Tuning = (TuningParts)(o["tuning"]?.GetValue<int>() ?? 0), PedalTime = D("pedal"), HoldStill = D("hold"), HoldSign = D("holdSign"),
+                Manual = o["manual"]?.GetValue<bool>() ?? false, Gear = o["gear"]?.GetValue<int>() ?? 1, HighBeam = o["high"]?.GetValue<bool>() ?? false,
+                Hazards = o["hazards"]?.GetValue<bool>() ?? false, Nitro = o["nitro"]?.GetValue<double>() ?? 0,
                 Sliding = B("sliding"), HitCooldown = D("hitCooldown"), ClimbOut = B("climbOut"), Towing = Link("towing"), TowedBy = Link("towedBy"),
             };
             var seats = o["seats"]!.AsArray();

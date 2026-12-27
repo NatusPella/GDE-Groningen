@@ -1,0 +1,111 @@
+using Gde.Core;
+using Gde.Game.Driving;
+using Gde.Game.VehicleModels;
+using Gde.Moves;
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>Jumping and crouching, the first person and cabin cameras, and the extra controls of a vehicle.</summary>
+public partial class Main
+{
+    private readonly Stance _stance = new();
+    private readonly SpeedHold _hold = new();
+    private CockpitView _cockpit = null!;
+    private bool _firstPerson, _cabinCamera;
+
+    private void SetupMoves() => AddChild(_cockpit = new CockpitView());
+
+    private bool FirstPerson => !_driving && !Carried && _firstPerson && !(_craft?.Active ?? false);
+    private bool InCabin => _driving && _cabinCamera && !(_craft?.Active ?? false) && MyVehicle is not null;
+
+    private double MinPitch => FirstPerson || InCabin ? -1.0 : -0.1;
+
+    private void StepStance(double delta)
+    {
+        if (_driving || Carried || (_combat?.Downed ?? false)) _stance.Reset();
+        else _stance.Step(delta, !Capturing && Held("foot_sneak"));
+        if (!_driving) _hold.Release();
+    }
+
+    /// <summary>The pedals with speed hold on top.</summary>
+    private double HeldThrottle(double throttle, double brake) => _hold.Throttle(throttle, brake, MyVehicle?.Speed ?? 0);
+
+    private bool PressMoves(InputEvent happened)
+    {
+        bool Is(string action) => _input.Pressed(happened, action);
+        if (_driving && MyVehicle is { } mine && !(_craft?.Active ?? false))
+        {
+            if (Is("vehicle_camera")) _cabinCamera = !_cabinCamera;
+            else if (Is("vehicle_hold"))
+            {
+                if (!_hold.Toggle(mine.Speed)) _hud?.Say("vehicle.msg.hold_slow");
+                else _hud?.Say(_hold.On ? "vehicle.msg.hold_on" : "vehicle.msg.hold_off");
+            }
+            else if (Is("vehicle_highbeam")) Send(new ToggleHighBeam(Me));
+            else if (Is("vehicle_hazards")) Send(new ToggleHazards(Me));
+            else if (Is("vehicle_gearbox") && Gearbox.Tops(mine.Spec) is not null)
+            {
+                Send(new SetGearbox(Me, !mine.Manual));
+                _hud?.Say(mine.Manual ? "vehicle.msg.gear_auto" : "vehicle.msg.gear_manual");
+            }
+            else if (Is("vehicle_gear_up")) Send(new ShiftGear(Me, 1));
+            else if (Is("vehicle_gear_down")) Send(new ShiftGear(Me, -1));
+            else return false;
+            return true;
+        }
+        if (_driving || Carried) return false;
+        if (Is("foot_jump") && !Capturing && !(_combat?.Downed ?? false)) _stance.Jump();
+        else if (Is("foot_camera")) _firstPerson = !_firstPerson;
+        else return false;
+        return true;
+    }
+
+    /// <summary>Through the eyes, on foot or behind the wheel. False when the camera outside is wanted.</summary>
+    private bool EyeCamera()
+    {
+        var pitch = -(_cameraPitch - 0.2);
+        Vector3 eye;
+        var yaw = _cameraYaw;
+        if (InCabin && MyVehicle is { } mine)
+        {
+            var (ahead, left, up) = CockpitView.Eye(mine.Spec);
+            var forward = new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading));
+            // +Z is south, so the driver's left of a heading is (cos, -sin)
+            var side = new Vector3((float)Math.Cos(_heading), 0, (float)-Math.Sin(_heading));
+            eye = _car.Position + forward * ahead + side * left + Vector3.Up * up;
+        }
+        else if (FirstPerson) eye = _walker.Position + Vector3.Up * (float)(_stance.Eye - _stance.Height);
+        else return false;
+        _camera.Position = eye;
+        var look = new Vector3((float)(Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(Math.Cos(yaw) * Math.Cos(pitch)));
+        _camera.LookAt(eye + look);
+        return true;
+    }
+
+    private void DrawMoves()
+    {
+        if (_hud is null) return;
+        var mine = _driving && !(_craft?.Active ?? false) ? MyVehicle : null;
+        var filming = _director?.Filming ?? false;
+        _cockpit.Cabin(!filming && InCabin && mine is not null && CockpitView.HasCabin(mine.Spec) ? _camera : null, mine?.Steer ?? 0);
+        var lamps = mine is { Wrecked: false } && mine.Spec.Family is not (VehicleFamily.Bicycle or VehicleFamily.Boat or VehicleFamily.Trailer);
+        _cockpit.Beam(lamps && (_session.Clock.Night > 0.3 || mine!.HighBeam), mine?.HighBeam ?? false, _car.Position, _heading);
+        var lines = new List<string>();
+        if (mine is not null && !filming && !_hud.MenuOpen)
+        {
+            if (mine.Manual) lines.Add(string.Format(T("vehicle.hud.gear"), mine.Gear == 0 ? "N" : mine.Gear.ToString()));
+            if (mine.Spec.Family == VehicleFamily.Car && mine.Nitro >= 1)
+                lines.Add(string.Format(T(mine.Boosting ? "vehicle.hud.boost_on" : "vehicle.hud.boost"), (int)mine.Nitro));
+            if (mine.HighBeam) lines.Add(T("vehicle.hud.high"));
+            if (mine.Hazards) lines.Add(T("vehicle.hud.hazards"));
+            if (_hold.On) lines.Add(string.Format(T("vehicle.hud.hold"), (int)Math.Round(_hold.Target * 3.6)));
+        }
+        _cockpit.Readout(string.Join("\n", lines));
+    }
+
+    private VehicleLights LampsOf(Vehicle v) =>
+        (v.HighBeam ? VehicleLights.HighBeam : VehicleLights.None) | (v.Hazards ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
+        | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? VehicleLights.Braking : VehicleLights.None);
+}

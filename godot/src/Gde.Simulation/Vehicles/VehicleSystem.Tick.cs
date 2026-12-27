@@ -7,6 +7,7 @@ public sealed partial class VehicleSystem
     public void Tick(SimContext context)
     {
         var dt = context.Delta;
+        TickSpikes(context);
         for (var i = 0; i < _vehicles.Count; i++)
         {
             var v = _vehicles[i];
@@ -15,6 +16,7 @@ public sealed partial class VehicleSystem
             if (v.Disabled) Burn(v, context);
             var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
             if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };
+            Burn(v, manned, dt);
             if (!manned && AtRest(v)) continue;
             Move(v, manned, context);
             if (v.Towing is { } id && Find(id) is { } trailer)
@@ -65,7 +67,8 @@ public sealed partial class VehicleSystem
                     if (sink > 0) Damage(v, Flight.LandingDamage(sink), context);
                     break;
                 default:
-                    Physics.Drive(v, h, world.Grip(v.X, v.Y), Top(v), load);
+                    var (top, pull) = Geared(v, h);
+                    Physics.Drive(v, h, world.Grip(v.X, v.Y), top, load, pull);
                     break;
             }
             Obstacles(v, fromX, fromY, context);
@@ -75,6 +78,21 @@ public sealed partial class VehicleSystem
         }
         if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
         Burnfuel(v, manned, context);
+    }
+
+    // nitro and a manual box change what the engine gives; in a gear that is too low the speed eases down on the engine
+    private (double Top, double Pull) Geared(Vehicle v, double dt)
+    {
+        var top = Top(v) * (v.Boosting ? NitroTop : 1);
+        var pull = v.Boosting ? NitroPull : 1;
+        if (!v.Manual || Gearbox.Tops(v.Spec) is not { } tops) return (top, pull);
+        var full = Physics.TopSpeed(v);
+        var throttle = v.Input.Throttle;
+        if (v.Speed < -0.2 || (throttle < 0 && v.Speed < 0.3)) return (top, pull);
+        var gearTop = v.Gear < 1 ? 0 : tops[Math.Min(v.Gear, tops.Length) - 1] * full / 0.93;
+        var torque = v.Gear < 1 ? 0 : Gearbox.Torque(Gearbox.Revs(tops, v.Gear, v.Speed, full));
+        var limit = Math.Max(Math.Min(top, gearTop), Math.Abs(v.Speed) - 2.4 * dt);
+        return (limit, throttle > 0 ? pull * torque : pull);
     }
 
     private double Top(Vehicle v)

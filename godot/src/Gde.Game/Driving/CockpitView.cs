@@ -1,0 +1,87 @@
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game.Driving;
+
+/// <summary>
+/// What the driver of this computer has around them: the cabin in the cabin camera, the beam of the headlights at night and the
+/// readout of gear, nitro and lamps. The outside of the vehicle is the model itself, which is see-through from within.
+/// </summary>
+public partial class CockpitView : Node3D
+{
+    private Node3D _cabin = null!, _wheel = null!;
+    private SpotLight3D _beam = null!;
+    private Label _readout = null!;
+
+    public override void _Ready()
+    {
+        var dark = new StandardMaterial3D { AlbedoColor = new Color(0.09f, 0.09f, 0.1f), Roughness = 0.9f };
+        var trim = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.16f, 0.18f), Roughness = 0.7f };
+        AddChild(_cabin = new Node3D { Visible = false });
+        // around the eye; -Z is forward
+        Box(_cabin, new Vector3(1.6f, 0.22f, 0.3f), new Vector3(0.38f, -0.5f, -0.72f), dark);
+        Box(_cabin, new Vector3(0.5f, 0.1f, 0.12f), new Vector3(0, -0.36f, -0.7f), trim);
+        foreach (var x in (ReadOnlySpan<float>)[-0.5f, 1.25f])
+            Box(_cabin, new Vector3(0.07f, 0.9f, 0.07f), new Vector3(x, 0.05f, -0.72f), trim, new Vector3(0.45f, 0, 0));
+        Box(_cabin, new Vector3(1.9f, 0.1f, 0.2f), new Vector3(0.38f, 0.46f, -0.5f), trim);
+        _cabin.AddChild(_wheel = new Node3D { Position = new Vector3(0, -0.42f, -0.52f), Rotation = new Vector3(-0.35f, 0, 0) });
+        var rim = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.15f, OuterRadius = 0.18f, Rings = 32, RingSegments = 8 }, MaterialOverride = dark, Rotation = new Vector3(Mathf.Pi / 2, 0, 0) };
+        _wheel.AddChild(rim);
+        Box(_wheel, new Vector3(0.3f, 0.035f, 0.02f), Vector3.Zero, trim);
+
+        AddChild(_beam = new SpotLight3D { Visible = false, LightColor = new Color(1, 0.95f, 0.82f), SpotAngle = 32, SpotAttenuation = 0.8f });
+
+        var layer = new CanvasLayer { Layer = 2 };
+        AddChild(layer);
+        _readout = new Label { HorizontalAlignment = HorizontalAlignment.Right, Visible = false };
+        _readout.AddThemeFontSizeOverride("font_size", 18);
+        _readout.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _readout.AddThemeConstantOverride("outline_size", 5);
+        layer.AddChild(_readout);
+        _readout.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
+        _readout.GrowHorizontal = Control.GrowDirection.Begin;
+        _readout.GrowVertical = Control.GrowDirection.Begin;
+        _readout.OffsetRight = -24;
+        _readout.OffsetBottom = -110;
+    }
+
+    private static void Box(Node3D parent, Vector3 size, Vector3 at, Material material, Vector3 tilt = default) =>
+        parent.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, Rotation = tilt, MaterialOverride = material });
+
+    /// <summary>Whether this vehicle has a cabin to sit in: two wheelers are ridden in the open.</summary>
+    public static bool HasCabin(VehicleSpec spec) => !spec.TwoWheeled && spec.Family is not (VehicleFamily.Boat or VehicleFamily.Trailer);
+
+    /// <summary>Where the eyes of the driver are: ahead of the middle, to the left and above the ground.</summary>
+    public static (float Ahead, float Left, float Up) Eye(VehicleSpec spec) => spec.Family switch
+    {
+        VehicleFamily.Truck or VehicleFamily.Bus => ((float)spec.Length / 2 - 0.9f, 0.5f, 2.35f),
+        VehicleFamily.Tractor => (0, 0, 2.2f),
+        VehicleFamily.Motorcycle or VehicleFamily.Scooter or VehicleFamily.Bicycle => (0.1f, 0, 1.55f),
+        _ => (0.1f, 0.38f, 1.22f),
+    };
+
+    public void Cabin(Camera3D? camera, double steer)
+    {
+        _cabin.Visible = camera is not null;
+        if (camera is null) return;
+        _cabin.GlobalTransform = camera.GlobalTransform;
+        _wheel.Rotation = new Vector3(-0.35f, 0, (float)(-steer * 2.2));
+    }
+
+    /// <summary>The beam of the own headlights; high beam reaches further and shines stronger (game/js/highbeam.js).</summary>
+    public void Beam(bool on, bool high, Vector3 from, double heading)
+    {
+        _beam.Visible = on;
+        if (!on) return;
+        _beam.Position = from + Vector3.Up * 0.9f;
+        _beam.Rotation = new Vector3(high ? -0.04f : -0.11f, (float)(heading + Math.PI), 0);
+        _beam.SpotRange = high ? 68 : 40;
+        _beam.LightEnergy = high ? 7 : 5;
+    }
+
+    public void Readout(string text)
+    {
+        _readout.Visible = text.Length > 0;
+        if (_readout.Text != text) _readout.Text = text;
+    }
+}

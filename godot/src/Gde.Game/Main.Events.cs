@@ -58,6 +58,9 @@ public partial class Main
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
                 break;
+            case GearRefused gear when gear.Player == Me:
+                _hud?.Say("vehicle.msg.gear_refused");
+                break;
             case CheatDone done when done.Player == Me:
                 _hud?.Say(done.Text.Id);
                 break;

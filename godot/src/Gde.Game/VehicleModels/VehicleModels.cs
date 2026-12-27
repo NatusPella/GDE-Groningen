@@ -22,6 +22,7 @@ public enum VehicleLights
     Dented1 = 32,
     Dented2 = 64,
     Wrecked = 128,
+    HighBeam = 256,
 }
 
 /// <summary>

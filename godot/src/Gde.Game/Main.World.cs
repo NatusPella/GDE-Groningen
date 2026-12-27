@@ -90,7 +90,7 @@ public partial class Main
         {
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
-                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v), two && v.Driver is not null, v.Tuning);
+                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v), two && v.Driver is not null, v.Tuning);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
@@ -120,13 +120,14 @@ public partial class Main
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
 
         var downed = _combat?.Downed ?? false;
-        if (_driving || (_activities?.HidesPlayer ?? false)) _people.Hide(Me);
+        if (_driving || FirstPerson || (_activities?.HidesPlayer ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
+                : _stance.Crouching ? CharacterAction.Crouch
                 : _cityView is { Waving: true } && _walkSpeed < 0.3 ? CharacterAction.Wave : CharacterAction.Move;
-            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ), facing, _walkSpeed, _stage.LeadSeed, action);
+            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, _stage.LeadSeed, action);
         }
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
 
@@ -136,6 +137,7 @@ public partial class Main
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawStreet();
+        DrawMoves();
         DrawModules(delta, blend);
 
         if (_thunderIn >= 0 && (_thunderIn -= delta) < 0) _audio?.Thunder(_thunderDistance);

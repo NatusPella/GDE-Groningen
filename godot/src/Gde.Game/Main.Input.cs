@@ -28,7 +28,7 @@ public partial class Main
             if (Input.MouseMode != Input.MouseModeEnum.Captured) return;
             var (yaw, pitch) = _input.Look(motion);
             _cameraYaw += yaw;
-            _cameraPitch = Math.Clamp(_cameraPitch + pitch, -0.1, 1.2);
+            _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
             return;
         }
         if (happened is InputEventKey { Echo: true }) return;
