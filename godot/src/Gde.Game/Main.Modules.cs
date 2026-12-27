@@ -186,6 +186,7 @@ public partial class Main
     {
         if (shop is null) _counter.OpenGarage();
         else _counter.OpenShop(shop);
+        _audio?.PlaySfx("shop_door_chime_0");
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 

@@ -141,6 +141,8 @@ public partial class Main
 
     private (string, Action) Respray() => (T("ui.respray"), () => Send(new ResprayCommand(Me)));
 
+    private Action Chime(Action then) => () => { _audio?.PlaySfx("shop_door_chime_0"); then(); };
+
     private (string, Action)? ShopAction(string shop)
     {
         if (shop == "spuit") return Respray();
@@ -151,6 +153,8 @@ public partial class Main
             "kleding" => () => Open(_clothesPages),
             _ => () => OpenCounter(shop),
         };
+        // the counter rings its own door bell; the other two are shops too
+        if (shop is "kapper" or "kleding") open = Chime(open);
         return (string.Format(T("ui.shop.open"), T(counter.Name)), open);
     }
 }

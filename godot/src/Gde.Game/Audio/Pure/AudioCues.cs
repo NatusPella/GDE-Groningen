@@ -11,6 +11,7 @@ using Gde.Services;
 using Gde.Story;
 using Gde.Transit;
 using Gde.Vehicles;
+using Gde.Wardrobe;
 using Gde.Game.Phone;
 
 namespace Gde.Game.Audio;
@@ -104,6 +105,9 @@ public static class AudioCues
             case MoneyChanged e when e.Player == me && e.Delta >= 2: Add("munten_0"); break;
             case MoneyChanged e when e.Player == me && e.Delta <= -2: Add("shop_buy_coins_0"); break;
             case ItemBought e when e.Player == me: Add("kassa_koop"); break;
+            case ArmorBought e when e.Player == me: Add("ui_item_equip_0"); break;
+            case ClothesBought e when e.Player == me: Add("shop_bag_rustle_0"); break;
+            case HairCut e when e.Player == me: Add("scissors_snip_0"); break;
             case FoodEaten e when e.Player == me: Add("snack_wrap_0"); break;
             case Refused e when e.Player == me: Add("ui_fout"); break;
             case VehicleRefused e when e.Player == me: Add("ui_fout"); break;
