@@ -1,6 +1,8 @@
 using Gde.Business;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Activities;
+using Gde.Atlas;
 using Gde.Football;
 using Gde.Game.Business;
 using Gde.Game.Progress;
@@ -68,6 +70,13 @@ public partial class Main
             var opponent = football.NextOpponent(Me);
             var buttons = new List<Button>();
             if (opponent is not null) buttons.Add(Menu.Kit.Main("play", Word("football.ui.simulate"), () => Send(new SimulateFixture(Me))));
+            // a village fixture has no start ring: go there with the map and kick off from here
+            var venue = football.VenueFor(Me);
+            if (venue is not null)
+            {
+                buttons.Add(Menu.Kit.Main("soccer-ball", Word("football.ui.kickoff"), () => Send(new StartActivity(Me, "voetbal", Option: 2))));
+                buttons.Add(UiKit.Knob("map-pin", Word("football.ui.goal"), () => Send(new SetWaypoint(Me, venue.Park.X, venue.Park.Y))));
+            }
             // offers of other clubs and sponsors stay with the diary of the career
             if (c.Offers.Count > 0 || c.Sponsors.Any(s => !s.Accepted && !s.Paid))
                 buttons.Add(UiKit.Knob("envelope-simple", Word("ui.i.football.offers"), () => Open(_careerPages)));
@@ -75,6 +84,7 @@ public partial class Main
             {
                 Menu.Kit.Fact("soccer-ball", Club(c.Owned ?? c.Club)), Menu.Kit.Fact("calendar-blank", Said("ui.i.football.round", c.Season, c.Round + 1)),
             };
+            if (venue is not null) facts.Add(Menu.Kit.Fact("map-pin", Said("football.ui.venue", venue.Park.Place)));
             if (c.Owned is not null) facts.Add(Menu.Kit.Fact("coins", Said("ui.i.money", c.ClubCash)));
             if (c.InjuredDays > 0) facts.Add(Menu.Kit.Fact("first-aid-kit", Said("football.ui.injured", c.InjuredDays)));
             return Carry("../voetbal-stadion", "soccer-ball", opponent is null ? Club(c.Club) : Said("ui.i.football.against", Club(opponent)),

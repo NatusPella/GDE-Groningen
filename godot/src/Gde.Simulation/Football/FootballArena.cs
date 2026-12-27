@@ -68,11 +68,14 @@ public sealed class FootballArena : ActivityArena
         // voetbalrules.js: a short half is half as long
         if (setup.FootballDuration == "kort") pitch = pitch with { HalfSeconds = pitch.HalfSeconds / 2 };
         (_home, _away) = (plan.HomeClub, plan.AwayClub);
+        Park = plan.Park;
         Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next());
         if (data.Commentary is { } commentary) _commentator = new Commentator(commentary, random.Next());
     }
 
     public Match Match { get; }
+    /// <summary>The village pitch of this match; null is the stadium.</summary>
+    public Park? Park { get; }
 
     protected override ArenaRun NewRun() => new FootballRun();
 

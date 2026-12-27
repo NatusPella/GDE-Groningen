@@ -159,7 +159,32 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
     {
         if (Career(player) is not { InjuredDays: 0 } c || NextOpponent(player) is not { } opponent) return null;
         var form = c.Fatigue >= 75 ? 0.9 : 1;
-        return new MatchPlan(c.Club, opponent, Side(player, c.Club, 11, Hero(c), form), Side(player, opponent, 11, null, 1));
+        return new MatchPlan(c.Club, opponent, Side(player, c.Club, 11, Hero(c), form), Side(player, opponent, 11, null, 1))
+        {
+            Park = VenueFor(player)?.Park,
+        };
+    }
+
+    // the fixture list says who is at home; in a knock-out the first of the pair
+    private bool AtHome(PlayerId player, FootballCareer c)
+    {
+        if (DueTie(c) is { } tie) return tie.Cup.Alive.IndexOf(c.Club) % 2 == 0;
+        foreach (var (home, away) in Fixtures(c, c.Round))
+        {
+            if (home == c.Club) return true;
+            if (away == c.Club) return false;
+        }
+        return true;
+    }
+
+    public MatchVenue? VenueFor(PlayerId player)
+    {
+        if (Career(player) is not { } c || NextOpponent(player) is not { } opponent) return null;
+        var home = AtHome(player, c) ? c.Club : opponent;
+        if (data.Find(home)?.Park is not { } park) return null;
+        var travel = home != c.Club && data.Find(c.Club)?.Park is { } own
+            && new WorldPos(own.X, own.Y).DistanceTo(new WorldPos(park.X, park.Y)) > MatchVenue.NearTrip;
+        return new MatchVenue(home, park, travel);
     }
 
     /// <summary>The table, best first.</summary>
