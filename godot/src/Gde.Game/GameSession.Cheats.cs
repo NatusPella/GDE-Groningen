@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Atlas;
 using Gde.Combat;
@@ -83,6 +84,6 @@ public sealed class CheatSystem(Func<PlayerId, bool> storyOpen, MapSystem map, V
     public void Load(JsonNode data)
     {
         _on.Clear();
-        foreach (var row in JsonNode.Parse(data.ToJsonString())!.AsArray()) _on.Add((row![0]!.GetValue<int>(), row[1]!.GetValue<string>()));
+        foreach (var row in data.Items()) _on.Add((row.At(0).Int(), row.At(1).Text()));
     }
 }

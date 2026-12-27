@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Vehicles;
@@ -88,9 +89,9 @@ public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicle
     public void Load(JsonNode data)
     {
         Array.Clear(_placed);
-        foreach (var id in data.AsArray())
+        foreach (var id in data.Items())
         {
-            var i = Array.FindIndex(berths, b => b.Id == id!.GetValue<string>());
+            var i = Array.FindIndex(berths, b => b.Id == id.Text());
             if (i >= 0) _placed[i] = true;
         }
     }

@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Activities;
 using Gde.Core;
@@ -74,7 +75,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     public void Load(JsonNode node)
     {
         Reset();
-        foreach (var id in node["vehicles"]?.AsArray() ?? []) _orphans.Add(id!.GetValue<long>());
+        foreach (var id in node["vehicles"].Items()) _orphans.Add(id.Long());
     }
 
     public void Tick(SimContext context)
