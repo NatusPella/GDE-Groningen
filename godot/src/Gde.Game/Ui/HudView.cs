@@ -21,7 +21,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Control _moneyCard = null!, _clockCard = null!, _starsCard = null!, _healthCard = null!, _speedCard = null!,
         _objectiveCard = null!, _promptCard = null!, _helpCard = null!, _noticeCard = null!, _inviteCard = null!;
     private ProgressBar _noticeBar = null!;
-    private Container _bottomLeft = null!;
     private Label _lesson = null!;
     private Control _lessonCard = null!;
     private CompassView _compass = null!;
@@ -78,7 +77,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _lesson.CustomMinimumSize = new Vector2(320, 0);
 
-        _bottomLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         UiZones.Register(UiZone.Top, top);
         UiZones.Register(UiZone.Bottom, bottom);
         UiZones.Register(UiZone.TopRight, topRight);
