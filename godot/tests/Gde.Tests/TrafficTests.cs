@@ -450,4 +450,46 @@ public static class TrafficTests
         Check.That(!hit.Melee && injury.Blood > 0 && crimes.Seen.Contains(CrimeKind.Collision), $"run over at {hit.Closing}");
         Check.Equal(0.0, Gde.Combat.CombatMath.Rider(hit.BikeSpeed, hit.Closing, false, false, false).Blood);
     }
+
+    private sealed class Purse : IWallet
+    {
+        public long Money;
+        public long Balance(PlayerId player) => Money;
+        public void Earn(PlayerId player, long amount, TextKey reason, SimContext context) => Money += amount;
+        public bool TrySpend(PlayerId player, long amount, TextKey reason, SimContext context) => false;
+    }
+
+    [Test]
+    public static void AnAngryDriverShovesGivesUpAndPaysWhenFloored()
+    {
+        var network = new TrafficNetwork(Grid(), new TrafficMap());
+        var (sim, traffic) = Start(network, new TrafficSettings { CarsPerPlayer = 0, BikesPerPlayer = 0 });
+        var vehicles = new Gde.Vehicles.VehicleSystem(VehicleTests.Catalog(), new Open());
+        var purse = new Purse();
+        var rage = new RoadRageSystem(traffic, vehicles, purse);
+        var hurt = new List<double>();
+        sim.Add(vehicles);
+        sim.Add(rage);
+        sim.Add(new Listen(e => { if (e is Gde.Combat.DamagePlayer d) hurt.Add(d.Amount); }));
+        var one = new PlayerId(1);
+        Put(sim, 1, 60, 3);
+        sim.Step();
+        var car = traffic.Place(EdgeAt(network, 40, 0, 50, 0), 5, VehicleKind.Car, sim.Random);
+        sim.Add(new Listen(_ => { }, context => { if (rage.Rages.Count == 0 && context.Tick == 3) rage.Start(one, View(traffic, car), null, context); }, "test.start"));
+        Run(sim, 8);
+        Check.That(rage.Rages.Count == 1 && hurt.Count > 0, "gets out and shoves");
+        Check.That(View(traffic, car).Speed == 0, "the car stands");
+        var there = rage.Rages[0].Position;
+        sim.Enqueue(new MoveCommand(one, new WorldPos(there.X - 1, there.Y), 0));
+        for (var i = 0; i < 3; i++) sim.Publish(new Gde.Combat.MeleeSwung(one, "fists", 0));
+        Run(sim, 8);
+        Check.That(purse.Money is >= 20 and <= 40 && rage.Rages.Count == 0, $"paid {purse.Money}");
+    }
+
+    private sealed class Listen(Action<IEvent> on, Action<SimContext>? tick = null, string key = "test.listen") : ISystem
+    {
+        public string Key => key;
+        public void Tick(SimContext context) => tick?.Invoke(context);
+        public void On(IEvent happened, SimContext context) => on(happened);
+    }
 }

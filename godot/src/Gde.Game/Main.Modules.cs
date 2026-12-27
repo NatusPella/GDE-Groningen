@@ -163,6 +163,7 @@ public partial class Main
         hud.AddMenu("city.pet.menu", () => Open(_petPages));
         StoryMenu(hud);
         hud.AddMenu("ui.wait_night", WaitForNight);
+        hud.AddMenu("photo.menu", TakePhoto);
         hud.Connect(ui);
         hud.GameLoaded += AfterLoad;
         hud.CommandIssued += Send;
@@ -262,7 +263,7 @@ public partial class Main
     {
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
-        _input.Suppressed = _hud.MenuOpen;
+        _input.Suppressed = _hud.MenuOpen || _photo.Active;
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
         _cameraYaw += lookYaw;

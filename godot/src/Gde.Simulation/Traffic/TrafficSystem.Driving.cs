@@ -389,6 +389,11 @@ public sealed partial class TrafficSystem
     private void Move(int v, double target, DeterministicRandom random, double time, double dt)
     {
         ref var me = ref _vehicles[v];
+        if (me.HeldFor > 0)
+        {
+            me.HeldFor -= (float)dt;
+            (target, me.Wait) = (0, 0);
+        }
         var car = me.Kind == VehicleKind.Car;
         var speed = target > me.Speed
             ? Math.Min(target, me.Speed + (car ? CarAccel : BikeAccel) * dt)

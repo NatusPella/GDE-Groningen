@@ -4,6 +4,8 @@ using Gde.Game.Combat;
 using Gde.Game.Driving;
 using Gde.Game.VehicleModels;
 using Gde.Moves;
+using Gde.Parking;
+using Gde.Traffic;
 using Gde.Vehicles;
 using Godot;
 
@@ -94,8 +96,35 @@ public partial class Main
 
     private void HandleMoves(IEvent happened)
     {
+        switch (happened)
+        {
+            case ParkingNotice notice when notice.Player == Me:
+                _hud?.SayText(string.Format(T(notice.Text), notice.Amount, notice.Minutes));
+                break;
+            case RageStarted rage when rage.Player == Me:
+                _hud?.Say(rage.Armed is null ? "rage.start" : "rage.start_armed");
+                break;
+            case RageSaid said when said.Player == Me:
+                _hud?.SayText(T(said.Line));
+                break;
+            case RageEnded ended when ended.Player == Me && ended.Paid > 0:
+                _hud?.SayText(string.Format(T("rage.money"), ended.Paid));
+                break;
+        }
         if (happened is CyclistDown down && down.Where.DistanceTo(Focus) < 200)
             _cyclists.Handle(down, _combat?.ShowGore ?? false, _originX, _originY);
+    }
+
+    private (string Prompt, Action Do)? GarageStore() =>
+        MyVehicle is { } mine && mine.Driver == Me && _session.Parking.Owns(mine) && ParkingSystem.GarageNear(_x, _y) is not null
+            ? (T("parking.store"), () => Send(new StoreInGarage(Me))) : null;
+
+    private (string Prompt, Action Do)? ParkingAction(WorldPos at)
+    {
+        if (ParkingSystem.GarageNear(at.X, at.Y) is { } garage && _session.Parking.StoredAt(Me, garage.Id) > 0)
+            return (T("parking.fetch"), () => Send(new FetchFromGarage(Me)));
+        return _session.Parking.Offer(Me, at, ParkingSystem.Now(_session.Clock)) is var (euros, minutes)
+            ? (string.Format(T("parking.buy"), euros, minutes), () => Send(new BuyParking(Me))) : null;
     }
 
     private void DrawMoves(double delta)

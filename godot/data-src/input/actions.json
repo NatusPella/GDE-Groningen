@@ -2,6 +2,7 @@
   "overlapsGlobal": ["foot", "vehicle", "activity"],
   "actions": [
     {"id": "achievements_toggle", "context": "global", "group": "menu", "keys": ["key:I"], "pad": []},
+    {"id": "photo_mode", "context": "global", "group": "menu", "keys": ["key:F8"], "pad": []},
     {"id": "business_toggle", "context": "global", "group": "menu", "keys": ["key:B"], "pad": []},
     {"id": "craft_engine", "context": "craft", "group": "action", "keys": ["key:K"], "pad": []},
     {"id": "craft_gear", "context": "craft", "group": "action", "keys": ["key:G"], "pad": []},

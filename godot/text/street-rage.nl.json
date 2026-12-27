@@ -1,0 +1,21 @@
+{
+  "rage.start": "Een boze bestuurder stapt uit.",
+  "rage.start_armed": "Een boze bestuurder stapt uit, met iets in de hand.",
+  "rage.money": "Hij laat €{0} achter voor je bumper en rent weg.",
+  "rage.paid": "Schadevergoeding voor je bumper",
+  "rage.out.1": "Zie je niet waar je rijdt?!",
+  "rage.out.2": "Kiek uut, joh!",
+  "rage.out.3": "Mijn bumper!",
+  "rage.armed.1": "Kijk, wat ik bij me heb!",
+  "rage.armed.2": "Hier, pak aan!",
+  "rage.armed.3": "Dit is mijn tweede bumper!",
+  "rage.hit.1": "Pats!",
+  "rage.hit.2": "Daar, hè!",
+  "rage.hit.3": "En nu eruit!",
+  "rage.yield.1": "Au, mijn schuld, mijn schuld!",
+  "rage.yield.2": "Ik ga al, ik ga al!",
+  "rage.yield.3": "Rustig aan, joh!",
+  "rage.back.1": "Nou, laat maar.",
+  "rage.back.2": "Vergeet het maar.",
+  "rage.back.3": "Rij maar door, hoor."
+}

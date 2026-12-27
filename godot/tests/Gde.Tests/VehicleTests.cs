@@ -482,4 +482,51 @@ public static class VehicleTests
         sim.Enqueue(new EnterVehicle(player, v.Id));
         sim.Step();
     }
+
+    [Test]
+    public static void ParkingRulesChargeAndFineAsTheMunicipalityDoes()
+    {
+        var hours = Enumerable.Repeat<int[]?>([9, 19], 7).ToArray();
+        var zone = new Gde.Parking.Zone(270, 0, 0, 120, 0, false, hours);
+        Check.Equal(135, Gde.Parking.ParkingRules.Cost(zone, 30));
+        Check.Equal(Gde.Parking.Ticket.None, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Paid, zone, 2, 12, 30, 0, 100));
+        Check.Equal(Gde.Parking.Ticket.ChargeLow, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Paid, zone, 2, 12, 70, 0, 100));
+        Check.Equal(Gde.Parking.Ticket.None, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Paid, zone, 2, 12, 70, 200, 100));
+        Check.Equal(Gde.Parking.Ticket.BlueZone, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Paid, zone, 2, 22, 130, 0, 100));
+        Check.Equal(Gde.Parking.Ticket.Loading, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Loading, zone, 2, 22, 25, 0, 100));
+        var map = Gde.Parking.ParkingMap.Load(Path.Combine(Root(), "../game/data/parkeren_groningen.json.gz"));
+        Check.That(map.Meters.Count > 100, "meters read");
+        var meter = map.Meters[0];
+        Check.That(map.Near(meter.X, meter.Y, 200) is not null, "bays read");
+    }
+
+    [Test]
+    public static void AWardenFinesAnOwnCarAndAGarageKeepsIt()
+    {
+        var (sim, vehicles) = New();
+        var purse = new Wallet();
+        var map = new Gde.Parking.ParkingMap();
+        map.Add(new Gde.Parking.ParkingMap.Bay(0, 0, Gde.Parking.BayGroup.Loading, null));
+        var parking = new Gde.Parking.ParkingSystem(map, vehicles, purse, _ => false);
+        sim.Add(parking);
+        sim.Add(new Gde.Environment.ClockSystem());
+        var v = vehicles.Spawn("mug", 0, 0);
+        Sit(sim, One, v);
+        Run(sim, 2);
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        sim.Enqueue(new MoveCommand(One, new WorldPos(200, 0), 0));
+        Run(sim, 45);
+        Check.Equal(965L, purse.Money);
+
+        var site = Gde.Parking.ParkingSystem.Garages[0];
+        var own = vehicles.Spawn("mug", site.X, site.Y);
+        Sit(sim, One, own);
+        sim.Enqueue(new Gde.Parking.StoreInGarage(One));
+        sim.Step();
+        Check.That(vehicles.Find(own.Id) is null && parking.StoredAt(One, site.Id) == 1, "stored");
+        sim.Enqueue(new Gde.Parking.FetchFromGarage(One));
+        sim.Step();
+        Check.That(parking.StoredAt(One, site.Id) == 0 && vehicles.Vehicles.Count == 2, "fetched");
+    }
 }

@@ -1,0 +1,164 @@
+using Gde.Game.Controls;
+using Godot;
+
+namespace Gde.Game.Touch;
+
+/// <summary>
+/// Playing on a touch screen (game/js/touch.js): a stick on the left, buttons on the right, and dragging the rest of the right half
+/// turns the camera. Every button presses the same action a key would, so the rest of the game knows nothing of fingers.
+/// </summary>
+public partial class TouchControls : Control
+{
+    private const float StickRadius = 90, Button = 52, Dead = 0.2f;
+
+    private readonly record struct Spot(string Label, string Action, Vector2 FromCorner);
+
+    private static readonly Spot[] OnFoot =
+    [
+        new("touch.act", "foot_interact", new(-90, -110)), new("touch.jump", "foot_jump", new(-210, -90)), new("touch.run", "foot_run", new(-90, -240)),
+        new("touch.hit", "foot_attack", new(-220, -220)), new("touch.wheel", "foot_wheel", new(-340, -90)),
+    ];
+    private static readonly Spot[] Driving =
+    [
+        new("touch.gas", "vehicle_gas", new(-90, -110)), new("touch.brake", "vehicle_brake", new(-220, -80)), new("touch.act", "vehicle_interact", new(-90, -250)),
+        new("touch.handbrake", "vehicle_handbrake", new(-230, -200)), new("touch.horn", "vehicle_horn", new(-350, -80)), new("touch.wheel", "vehicle_wheel", new(-360, -200)),
+    ];
+
+    private readonly Dictionary<int, string> _held = [];
+    private Func<string, string> _text = null!;
+    private int _stickFinger = -1, _lookFinger = -1, _wheelFinger = -1;
+    private Vector2 _stickAt, _stick;
+    private bool _driving;
+
+    /// <summary>A finger dragged over the free part of the screen, in pixels.</summary>
+    public event Action<Vector2>? Looked;
+    /// <summary>A finger dragged while it holds the wheel button.</summary>
+    public event Action<Vector2>? Pointed;
+
+    public static TouchControls Create(Func<string, string> text) => new() { _text = text };
+
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    /// <summary>Which buttons are wanted now; hidden (and released) while a menu or screen has the fingers.</summary>
+    public void Mode(bool shown, bool driving)
+    {
+        if (shown == Visible && driving == _driving) return;
+        ReleaseAll();
+        (Visible, _driving) = (shown, driving);
+        // a tap on the world must not count as a mouse click there; menus do need it
+        Godot.Input.EmulateMouseFromTouch = !shown;
+        QueueRedraw();
+    }
+
+    private Spot[] Spots => _driving ? Driving : OnFoot;
+    private Vector2 Centre(Spot spot) => Size + spot.FromCorner;
+    private Vector2 MenuSpot => new(Size.X - 60, 60);
+    private Vector2 StickHome => new(170, Size.Y - 170);
+
+    public override void _Input(InputEvent happened)
+    {
+        if (!Visible) return;
+        if (happened is InputEventScreenTouch touch)
+        {
+            if (touch.Pressed) Down(touch.Index, touch.Position);
+            else Up(touch.Index);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (happened is InputEventScreenDrag drag)
+        {
+            if (drag.Index == _stickFinger) Steer(drag.Position);
+            else if (drag.Index == _lookFinger) Looked?.Invoke(drag.Relative);
+            else if (drag.Index == _wheelFinger) Pointed?.Invoke(drag.Relative);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private void Down(int finger, Vector2 at)
+    {
+        if (at.DistanceTo(MenuSpot) < Button)
+        {
+            Press("pause", 1);
+            Press("pause", 0);
+            return;
+        }
+        foreach (var spot in Spots)
+        {
+            if (at.DistanceTo(Centre(spot)) > Button) continue;
+            _held[finger] = spot.Action;
+            if (spot.Action.EndsWith("_wheel", StringComparison.Ordinal)) _wheelFinger = finger;
+            Press(spot.Action, 1);
+            QueueRedraw();
+            return;
+        }
+        if (at.X < Size.X / 2 && at.Y > Size.Y / 3 && _stickFinger < 0)
+        {
+            (_stickFinger, _stickAt) = (finger, at);
+            QueueRedraw();
+        }
+        else if (_lookFinger < 0) _lookFinger = finger;
+    }
+
+    private void Up(int finger)
+    {
+        if (_held.Remove(finger, out var action)) Press(action, 0);
+        if (finger == _stickFinger)
+        {
+            _stickFinger = -1;
+            Push(Vector2.Zero);
+        }
+        if (finger == _lookFinger) _lookFinger = -1;
+        if (finger == _wheelFinger) _wheelFinger = -1;
+        QueueRedraw();
+    }
+
+    private void Steer(Vector2 at) => Push(((at - _stickAt) / StickRadius).LimitLength(1));
+
+    private void Push(Vector2 stick)
+    {
+        _stick = stick;
+        var prefix = _driving ? "vehicle_" : "foot_";
+        Press(prefix + "left", -stick.X);
+        Press(prefix + "right", stick.X);
+        if (!_driving)
+        {
+            Press("foot_forward", -stick.Y);
+            Press("foot_back", stick.Y);
+        }
+        QueueRedraw();
+    }
+
+    private static void Press(string action, float strength) => Godot.Input.ParseInputEvent(new InputEventAction
+    {
+        Action = GameInput.ActionName(action), Pressed = strength > Dead, Strength = strength > Dead ? strength : 0,
+    });
+
+    private void ReleaseAll()
+    {
+        foreach (var action in _held.Values) Press(action, 0);
+        _held.Clear();
+        if (_stickFinger >= 0) Push(Vector2.Zero);
+        _stickFinger = _lookFinger = _wheelFinger = -1;
+    }
+
+    public override void _Draw()
+    {
+        var font = GetThemeDefaultFont();
+        var home = _stickFinger >= 0 ? _stickAt : StickHome;
+        DrawCircle(home, StickRadius, new Color(0, 0, 0, 0.25f));
+        DrawCircle(home + (_stickFinger >= 0 ? _stick * StickRadius : Vector2.Zero), 36, new Color(1, 1, 1, 0.45f));
+        foreach (var spot in Spots) Knob(font, Centre(spot), _text(spot.Label), _held.ContainsValue(spot.Action));
+        Knob(font, MenuSpot, _text("touch.menu"), false);
+    }
+
+    private void Knob(Font font, Vector2 at, string text, bool down)
+    {
+        DrawCircle(at, Button, down ? new Color("f2c14e") : new Color(0, 0, 0, 0.35f));
+        DrawArc(at, Button, 0, Mathf.Tau, 32, new Color(1, 1, 1, 0.6f), 2);
+        var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, 17).X;
+        DrawString(font, at + new Vector2(-width / 2, 6), text, HorizontalAlignment.Left, -1, 17, down ? Colors.Black : Colors.White);
+    }
+}

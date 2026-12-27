@@ -16,9 +16,10 @@ namespace Gde.Game;
 /// <summary>Sky and weather, and everything that moves in the world.</summary>
 public partial class Main
 {
-    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42, RoadblockTwin = 1L << 30;
+    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
     private static readonly Color UniformShirt = new("1d3461"), UniformTrousers = new("131a2b");
+    private static readonly Color WardenShirt = new("c9d23a");
 
     private readonly PedestrianView[] _walkers = new PedestrianView[512];
     private int _walkerCount, _sirenCount;
@@ -88,6 +89,16 @@ public partial class Main
                 _fleet.Set(PoliceFleet + unit.Id, "politie", ground, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
             if (unit.Kind != PoliceUnitKind.Helicopter && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
         }
+        foreach (var warden in _session.Parking.Walking)
+        {
+            _people.Dress(Wardens + warden.Vehicle, WardenShirt, UniformTrousers);
+            var writing = !warden.Leaving && warden.Writing > 0;
+            _people.Set(Wardens + warden.Vehicle, Grounded(new WorldPos(warden.Position.X, warden.Position.Y)), warden.Heading,
+                writing ? 0 : 1.5, (int)warden.Vehicle, AgeGroup.Adult, writing ? CharacterAction.Talk : CharacterAction.Move);
+        }
+        foreach (var rage in _session.Rage.Rages)
+            _people.Set(AngryDrivers + rage.Player.Value, Grounded(rage.Position), rage.Heading, rage.Shouting ? 0 : 3, (int)rage.Car,
+                AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move);
         foreach (var v in _session.Vehicles.Vehicles)
         {
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
