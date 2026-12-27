@@ -131,6 +131,7 @@ public sealed partial class GameSession
                 case VehiclePlaced p when Vehicles.Find(p.Entity) is { } v && Garage.Find(p.Player, v.Spec.Id) is { } record:
                     _mine[v.Id.Value] = p.Player;
                     (v.Health, v.FlatTyre) = (Math.Max(1, record.Health), record.FlatTyre);
+                    if (record.Paint > 0) v.Paint = record.Paint;
                     Upgrade(p.Player, v);
                     break;
                 case VehicleExited e when OwnerOf(e.Vehicle) is { } owner && Vehicles.Find(e.Vehicle) is { } v:
@@ -142,6 +143,10 @@ public sealed partial class GameSession
                 case VehicleDisabled e: Damaged(e.Vehicle, context); break;
                 case VehicleWrecked e: Damaged(e.Vehicle, context); break;
                 case ItemBought e: Reupgrade(e.Player); break;
+                // a new colour stays with the vehicle, also when it is brought again
+                case VehicleResprayed e when Vehicles.VehicleOf(e.Player) is { } v && Garage.Find(e.Player, v.Spec.Id) is { } record:
+                    if (Gde.Vehicles.TrafficLooks.ShopPaint(e.Paint) is > 0 and var colour) record.Paint = colour;
+                    break;
                 case VehicleRepaired e: Mend(e.Player, e.Vehicle); break;
                 case VehicleRemoved e: Drop(e.Player, e.Vehicle); break;
                 case StepCompleted e:

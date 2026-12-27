@@ -247,6 +247,13 @@ public sealed class CheatSystem(Func<PlayerId, string, bool> stepDone, Func<Play
         if (Shows(driver, Cheats.Bouncing)) vehicles.Bounce(v, closing * 0.6);
     }
 
+    /// <summary>The player's own streken that were on in the old game; a world streek stays a choice of the group.</summary>
+    public void Import(PlayerId player, IEnumerable<string> on)
+    {
+        foreach (var id in on)
+            if (CheatList.Find(id) is { Scope: CheatScope.Own, Action: false } && _on.Add((player.Value, id))) _busy = true;
+    }
+
     public JsonNode Save() => new JsonArray([.. _on.Select(o => (JsonNode)new JsonArray(o.Player, o.Cheat))]);
 
     public void Load(JsonNode data)

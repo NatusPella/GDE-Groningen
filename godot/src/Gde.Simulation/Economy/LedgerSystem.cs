@@ -66,6 +66,45 @@ public sealed class LedgerSystem : ISystem
         return sum;
     }
 
+    // the old cash book names its categories in Dutch (finance.js noteMoney); what has no category here is "other"
+    private static string OldCategory(string name) => name switch
+    {
+        "Missies" or "Bijbaantjes" or "Vracht" => "work",
+        "Verkoop" => "sale",
+        "Winkels" or "Eten en drinken" or "Brandstof" => "shop",
+        "Garage" or "Rijden" => "vehicle",
+        "Boetes" => "fine",
+        "Ziekenhuis" => "care",
+        "Bezit" => "property",
+        "Reizen" => "travel",
+        "Snackketen" => "business",
+        "Cadeaus" => "gift",
+        "Vrije tijd" => "leisure",
+        _ => "other",
+    };
+
+    /// <summary>
+    /// The cash book of the JavaScript game (finance.js ledgerSave). Its totals are added once; its days move along so
+    /// that its last day is today.
+    /// </summary>
+    public void Import(PlayerId player, JsonObject old, int today)
+    {
+        if (!_books.TryGetValue(player, out var book)) _books[player] = book = new Book();
+        static double Number(JsonNode? node) => node is JsonValue v && v.TryGetValue(out double x) && double.IsFinite(x) ? Math.Clamp(x, 0, 1e12) : 0;
+        static long Sum(JsonNode? node) => (long)((node as JsonObject)?.Sum(p => Number(p.Value)) ?? 0);
+        foreach (var (side, map) in new[] { ("in", book.In), ("out", book.Out) })
+            foreach (var (category, value) in (old["total"] as JsonObject)?[side] as JsonObject ?? [])
+                if (Number(value) is >= 1 and var amount)
+                    map[OldCategory(category)] = map.GetValueOrDefault(OldCategory(category)) + (long)amount;
+        var shift = today - (int)Number(old["day"]);
+        foreach (var day in (old["days"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var at = (int)Number(day["day"]) + shift;
+            var sum = (In: Sum(day["in"]), Out: Sum(day["out"]));
+            if (at <= today && at > today - Days && sum != default) book.ByDay.TryAdd(at, sum);
+        }
+    }
+
     public void Tick(SimContext context) { }
 
     public void On(IEvent happened, SimContext context)

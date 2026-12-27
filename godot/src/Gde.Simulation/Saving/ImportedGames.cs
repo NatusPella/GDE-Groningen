@@ -17,7 +17,7 @@ public sealed record GameImportFailed(PlayerId Player, TextKey Reason) : IEvent;
 public sealed class ImportedGames : ISystem
 {
     /// <summary>Raise this when a later build takes over more of an old game: every save then does it once more.</summary>
-    public const int Level = 2;
+    public const int Level = 3;
 
     private readonly Dictionary<PlayerId, (string Text, ImportedGame? Game)> _games = [];
     private readonly Dictionary<PlayerId, int> _taken = [];
@@ -25,8 +25,10 @@ public sealed class ImportedGames : ISystem
     /// <summary>
     /// Hands an old game to the systems that own its parts; runs once per player, which the save remembers.
     /// Without it (the menu's own throwaway simulation) the import waits for the game that has it.
+    /// The number is the level this player's game was taken over at before (0: never), so that a later build only
+    /// does what is new and does not hand back what was spent or sold since.
     /// </summary>
-    public Action<PlayerId, ImportedGame, SimContext>? Takeover { get; set; }
+    public Action<PlayerId, ImportedGame, int, SimContext>? Takeover { get; set; }
 
     public string Key => "imported";
 
@@ -40,7 +42,7 @@ public sealed class ImportedGames : ISystem
         {
             var id = players[i].Id;
             if (!players[i].Connected || !_games.TryGetValue(id, out var entry) || entry.Game is null || _taken.GetValueOrDefault(id) >= Level) continue;
-            Takeover(id, entry.Game, context);
+            Takeover(id, entry.Game, _taken.GetValueOrDefault(id), context);
             _taken[id] = Level;
             context.Publish(new GameImported(id));
         }

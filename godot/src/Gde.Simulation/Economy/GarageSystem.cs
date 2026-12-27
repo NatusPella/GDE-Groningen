@@ -9,6 +9,8 @@ public sealed class OwnedVehicle
     public int Dents { get; internal set; }
     public bool FlatTyre { get; internal set; }
     public bool Lost { get; internal set; }
+    /// <summary>The colour of the paint shop (a number of TrafficLooks), 0 for the factory colour.</summary>
+    public int Paint { get; set; }
     /// <summary>Last place it was left, or null when it stands in the garage at home.</summary>
     public WorldPos? Parked { get; internal set; }
     public IReadOnlySet<string> Upgrades => Installed;
@@ -221,6 +223,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         foreach (var (id, v) in g.Vehicles.OrderBy(x => x.Key, StringComparer.Ordinal))
         {
             var o = new JsonObject { ["health"] = v.Health, ["dents"] = v.Dents, ["flat"] = v.FlatTyre, ["lost"] = v.Lost, ["upgrades"] = SaveJson.Strings(v.Installed) };
+            if (v.Paint > 0) o["paint"] = v.Paint;
             if (v.Parked is { } p) o["parked"] = new JsonArray(p.X, p.Y, p.Height);
             vehicles[id] = o;
         }
@@ -238,7 +241,7 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
             var v = new OwnedVehicle
             {
                 Health = Math.Clamp(SaveJson.Int(node["health"], 100), 0, 100), Dents = Math.Clamp(SaveJson.Int(node["dents"]), 0, 3),
-                FlatTyre = SaveJson.Bool(node["flat"]), Lost = SaveJson.Bool(node["lost"]),
+                FlatTyre = SaveJson.Bool(node["flat"]), Lost = SaveJson.Bool(node["lost"]), Paint = Math.Max(0, SaveJson.Int(node["paint"])),
                 Parked = node["parked"] is JsonArray { Count: 3 } p ? new WorldPos(SaveJson.Double(p[0]), SaveJson.Double(p[1]), SaveJson.Double(p[2])) : null,
             };
             v.Installed.UnionWith(SaveJson.Strings(node["upgrades"]));

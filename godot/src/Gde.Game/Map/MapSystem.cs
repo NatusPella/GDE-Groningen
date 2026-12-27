@@ -87,6 +87,17 @@ public sealed class MapSystem : ISystem
     /// <summary>Moves the clock on by the travel time; only used when one player is in the game.</summary>
     public Action<double>? PassTime { get; set; }
 
+    /// <summary>The explored map of the old game (fogmask.js) is added to this one; its waypoint only where none is set.</summary>
+    public void Import(PlayerId player, string? explored, WorldPos? waypoint)
+    {
+        if (explored is not null && FogMask.Decode(explored) is { } old)
+        {
+            if (!_explored.TryGetValue(player, out var owner)) _explored[player] = owner = new Explorer();
+            owner.Fog.Add(old);
+        }
+        if (waypoint is { } at && OnTheMap(at)) _waypoints.TryAdd(player, at);
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)

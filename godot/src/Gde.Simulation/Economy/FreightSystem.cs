@@ -640,6 +640,42 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
         return drivers;
     }
 
+    /// <summary>
+    /// The freight firm of the old game (vrachtstaat.js): trucks, hired drivers, hours at the wheel and runs done.
+    /// Runs of hired drivers under way are not taken over. Only fills a firm that is still empty here.
+    /// </summary>
+    public void Import(PlayerId player, JsonObject old)
+    {
+        var share = new JsonObject { ["board"] = old["boardSeed"]?.DeepClone(), ["runs"] = old["runs"]?.DeepClone() };
+        var trucks = new JsonArray();
+        foreach (var t in ((old["fleet"] as JsonObject)?["trucks"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var up = t["up"] as JsonObject;
+            trucks.Add((JsonNode)new JsonObject
+            {
+                ["id"] = trucks.Count + 1, ["model"] = t["model"]?.DeepClone(), ["engine"] = up?["engine"]?.DeepClone(),
+                ["brakes"] = up?["brakes"]?.DeepClone(), ["cab"] = up?["cab"]?.DeepClone(), ["wear"] = t["wear"]?.DeepClone(),
+            });
+        }
+        share["trucks"] = trucks;
+        share["hired"] = (old["fleet"] as JsonObject)?["drivers"]?.DeepClone();
+        if (old["driver"] is JsonObject wheel)
+            share["tacho"] = new JsonObject
+            {
+                ["drive"] = wheel["driveS"]?.DeepClone(), ["day"] = wheel["dayS"]?.DeepClone(),
+                ["warned"] = wheel["warned"]?.DeepClone(), ["forced"] = wheel["forced"]?.DeepClone(),
+            };
+
+        var was = Read((JsonObject)SaveJson.Reparse(share));
+        if (!_drivers.TryGetValue(player, out var now)) { _drivers[player] = was; return; }
+        now.Board = Math.Max(now.Board, was.Board);
+        now.Runs = Math.Max(now.Runs, was.Runs);
+        if (now.Fleet.Trucks.Count > 0 || now.Fleet.Drivers.Count > 0) return;
+        now.Fleet.Trucks.AddRange(was.Fleet.Trucks);
+        now.Fleet.Drivers.AddRange(was.Fleet.Drivers);
+        now.Fleet.Sequence = was.Fleet.Sequence;
+    }
+
     public void Adopt(PlayerId player, JsonObject share)
     {
         if (_drivers.TryGetValue(player, out var old) && old.Run is not null) return;

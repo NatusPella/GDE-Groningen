@@ -203,6 +203,13 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
         }
     }
 
+    /// <summary>Areas already conquered in the old game: they count, without paying the reward again.</summary>
+    public void ImportConquered(PlayerId player, IEnumerable<string> areas)
+    {
+        foreach (var id in areas)
+            if (places.Area(id) is not null) Get(player).Conquered.Add(id);
+    }
+
     public JsonNode Save()
     {
         var players = new JsonObject();

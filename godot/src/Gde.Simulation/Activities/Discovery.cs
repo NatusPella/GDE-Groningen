@@ -53,6 +53,13 @@ public sealed partial class ActivitySystem
 
     public IReadOnlyCollection<string> FishBook(PlayerId player) => Book(player.Value);
 
+    /// <summary>The fish book of the JavaScript game (visboek.js): the species caught.</summary>
+    public void ImportCatches(PlayerId player, IEnumerable<string> species)
+    {
+        foreach (var id in species)
+            if (id.Length is > 0 and <= 40) Book(player.Value).Add(id);
+    }
+
     private HashSet<string> Book(int player)
     {
         if (!_catches.TryGetValue(player, out var set)) _catches[player] = set = new(StringComparer.Ordinal);

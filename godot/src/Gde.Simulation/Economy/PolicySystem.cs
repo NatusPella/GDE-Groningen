@@ -50,6 +50,15 @@ public sealed class PolicySystem(WalletSystem wallet) : ISystem
 
     public void Tick(SimContext context) { }
 
+    /// <summary>What was bought from the policy counter of the old game (beleidswinkel.js).</summary>
+    public void Import(PlayerId player, IEnumerable<string> bought)
+    {
+        var known = bought.Where(id => Find(id) is not null).ToList();
+        if (known.Count == 0) return;
+        if (!_bought.TryGetValue(player, out var set)) _bought[player] = set = new(StringComparer.Ordinal);
+        set.UnionWith(known);
+    }
+
     public JsonNode Save() => SaveJson.Players(_bought, set => new JsonObject { ["bought"] = SaveJson.Strings(set) });
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _bought,

@@ -138,6 +138,13 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         return difficulty == Difficulty.Normal ? id : $"difficulty:{difficulty}:{id}";
     }
 
+    /// <summary>A record of the JavaScript game, shown on the activity; one set here already stays.</summary>
+    public void ImportRecord(PlayerId player, string activity, Difficulty difficulty, double best, int medal, int runs)
+    {
+        if (data.Find(activity) is null || !double.IsFinite(best)) return;
+        _records.TryAdd((player.Value, RecordKey(activity, difficulty, 0)), new ActivityRecord(best, Math.Clamp(medal, 0, 3), Math.Max(0, runs), true));
+    }
+
     private Participant? Seat(PlayerId player, out Session? session)
     {
         for (var i = 0; i < _sessions.Count; i++)
