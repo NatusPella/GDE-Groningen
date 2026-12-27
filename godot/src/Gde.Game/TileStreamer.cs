@@ -65,6 +65,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly List<(int X, int Y)> _blocks = Blocks(directory);
 
     private readonly Material _surface = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
+    private readonly Shader _plain = GD.Load<Shader>("res://building.gdshader"), _cut = GD.Load<Shader>("res://building_cut.gdshader");
     private readonly Material _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://Atmosphere/water.gdshader") };
     private readonly ShaderMaterial _distant = new() { Shader = GD.Load<Shader>("res://horizon.gdshader") };
 
@@ -453,6 +454,18 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             multi.SetInstanceCustomData(i, tint);
         }
         Range(Add(cell, multi), from, to);
+    }
+
+    /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
+    public void Cut(Vector4[] a, Vector4[] b, int count)
+    {
+        var surface = (ShaderMaterial)_surface;
+        var wanted = count > 0 ? _cut : _plain;
+        if (surface.Shader != wanted) surface.Shader = wanted;
+        if (count == 0) return;
+        surface.SetShaderParameter("cut_a", a);
+        surface.SetShaderParameter("cut_b", b);
+        surface.SetShaderParameter("cut_n", count);
     }
 
     private Mesh Prop(InstanceKind kind)

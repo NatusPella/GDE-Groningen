@@ -48,9 +48,19 @@ public sealed partial class InteriorController : Node3D
     /// <summary>The height of the ground, so that floors lie where the player walks.</summary>
     public Func<double, double, double> Ground { get; set; } = (_, _) => 0;
 
+    /// <summary>Where the boxes go in which the city is not drawn (TileStreamer.Cut).</summary>
+    public Action<Vector4[], Vector4[], int>? Cut { get; set; }
+
+    /// <summary>The floor of the room or hall somebody stands on, or null outside.</summary>
+    public double? FloorAt(double x, double y)
+    {
+        if (Inside is { } plan) return Ground(plan.Frame.Ox, plan.Frame.Oy) + 0.02;
+        return _surroundings.Buildings.Halls.At(x, y) is { } hall ? Ground(hall.X, hall.Y) + 0.03 : null;
+    }
+
     public override void _Ready()
     {
-        AddChild(_halls = new HallsView(_surroundings.Buildings.Halls, (x, y) => Ground(x, y)));
+        AddChild(_halls = new HallsView(_surroundings.Buildings.Halls, (x, y) => Ground(x, y)) { Cut = (a, b, n) => Cut?.Invoke(a, b, n) });
         var layer = new CanvasLayer();
         AddChild(layer);
         layer.AddChild(_prompt);

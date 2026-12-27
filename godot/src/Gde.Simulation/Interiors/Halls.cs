@@ -39,6 +39,15 @@ public sealed class HallSet(IReadOnlyList<Hall> halls)
         return null;
     }
 
+    /// <summary>Whether a spot lies under the roof of a hall; a door room reaches into the street (or is a passage) and does not count.</summary>
+    public bool Indoors(double x, double y)
+    {
+        foreach (var hall in halls)
+            foreach (var room in hall.Rooms)
+                if (!room.Door && room.Has(x, y)) return true;
+        return false;
+    }
+
     /// <summary>
     /// A step in or around a hall. Null: the halls have nothing to say and the outside world decides. Otherwise
     /// whether the step may be taken: from inside only to floor, or out through a door room.

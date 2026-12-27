@@ -10,7 +10,7 @@ namespace Gde.Game;
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
 /// (menu:tab/part, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
-/// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
+/// clock; --yaw=radians turns the camera (0 is north, clockwise); --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
 {
@@ -48,6 +48,7 @@ public partial class Main
 
     private void SetupStart(Dictionary<string, string> args)
     {
+        if (args.TryGetValue("--yaw", out var yaw)) _cameraYaw = double.Parse(yaw, CultureInfo.InvariantCulture);
         if (args.TryGetValue("--hour", out var hour))
             _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
         if (args.TryGetValue("--import", out var file))

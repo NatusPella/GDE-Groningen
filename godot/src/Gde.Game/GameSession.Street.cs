@@ -18,8 +18,12 @@ public sealed partial class GameSession
         Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
         Street.Use(bays);
+        Street.Indoors = InHall;
         Simulation.Add(Street);
     }
+
+    /// <summary>Under the roof of the Forum, a church or another hand made hall: no place for a car.</summary>
+    public bool InHall(double x, double y) => InteriorSurroundings?.Buildings.Halls.Indoors(x, y) == true;
 
     private TuningParts TuningOf(PlayerId player, string vehicle)
     {

@@ -116,8 +116,12 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         }
     }
 
+    /// <summary>Places under a roof: nothing is parked there, whatever the street data says.</summary>
+    public Func<double, double, bool>? Indoors { get; set; }
+
     private bool Room(Bay bay)
     {
+        if (Indoors?.Invoke(bay.X, bay.Y) == true) return false;
         if (world.SurfaceAt(bay.X, bay.Y) is Surface.Water or Surface.OpenWater) return false;
         var list = vehicles.Vehicles;
         for (var i = 0; i < list.Count; i++)

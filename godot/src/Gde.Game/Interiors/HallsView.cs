@@ -18,6 +18,32 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
 
     private readonly Dictionary<string, (Hall Hall, Node3D Node)> _built = [];
 
+    private const int MostCuts = 32;
+    private readonly Vector4[] _cutA = new Vector4[MostCuts], _cutB = new Vector4[MostCuts];
+    private (double X, double Y) _cutOrigin;
+    private bool _changed;
+
+    /// <summary>Takes the boxes in which the city is not drawn, when they change.</summary>
+    public Action<Vector4[], Vector4[], int>? Cut { get; set; }
+
+    private void Cuts(double originX, double originY)
+    {
+        if (!_changed && _cutOrigin == (originX, originY)) return;
+        (_changed, _cutOrigin) = (false, (originX, originY));
+        var n = 0;
+        foreach (var (hall, _) in _built.Values)
+        {
+            var floor = (float)ground(hall.X, hall.Y);
+            foreach (var room in hall.Rooms)
+            {
+                if (n == MostCuts) break;
+                _cutA[n] = new Vector4((float)(room.X - originX), (float)(room.Y - originY), (float)room.Ux, (float)room.Uy);
+                _cutB[n++] = new Vector4((float)room.HalfLength, (float)room.HalfWidth, floor + (float)room.Height + 0.02f, floor - 2);
+            }
+        }
+        Cut?.Invoke(_cutA, _cutB, n);
+    }
+
     /// <summary>Call every few frames with the position (world metres) and every frame with the floating origin.</summary>
     public void Update(double x, double y, double originX, double originY)
     {
@@ -30,15 +56,18 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
                 if (distance <= DropAt) continue;
                 built.Node.QueueFree();
                 _built.Remove(hall.Id);
+                _changed = true;
             }
             else if (distance < BuildAt)
             {
                 var node = Build(hall);
                 node.Position = new Vector3((float)(hall.X - originX), (float)ground(hall.X, hall.Y), (float)(hall.Y - originY));
                 _built[hall.Id] = (hall, node);
+                _changed = true;
                 AddChild(node);
             }
         }
+        Cuts(originX, originY);
     }
 
     private static Node3D Build(Hall hall)
