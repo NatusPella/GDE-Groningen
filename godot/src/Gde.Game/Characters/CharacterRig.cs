@@ -1,11 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using Gde.Anim;
 using Godot;
 
 namespace Gde.Game.Characters;
-
-/// <summary>Clips baked for every rig, in the order of the rows of the pose texture.</summary>
-public enum CharacterClip { Idle, Walk, Run, Sit, SitTalk, Talk, Wave, Crouch, Down, Dance }
 
 /// <summary>Body parts of one person; every person is one instance of each.</summary>
 public enum PartSlot { Head, Body, Legs, Feet }
@@ -37,7 +35,17 @@ public sealed class CharacterRig
     public required float Scale { get; init; }
     public required float Variation { get; init; }
     public required int BoneCount { get; init; }
+    /// <summary>Index is <see cref="Clip"/>.</summary>
     public required ClipRange[] Clips { get; init; }
+    public required ClipTimes Times { get; init; }
+    public required int[] Parents { get; init; }
+    /// <summary>Where each bone sits in bind space: a skinning matrix moves it to where it is in a pose.</summary>
+    public required Vector3[] BindPositions { get; init; }
+    /// <summary>A skeleton of this rig to solve poses with; take a <see cref="PoseSkeleton.Copy"/>.</summary>
+    public required PoseSkeleton Skeleton { get; init; }
+    /// <summary>Half the width of the hips and of the shoulders, for the ragdoll.</summary>
+    public required float HipHalf { get; init; }
+    public required float ShoulderHalf { get; init; }
     /// <summary>Row per frame, three texels (the rows of a 3x4 matrix) per bone.</summary>
     public required float[] Poses { get; init; }
     public required Part[][] Slots { get; init; }
@@ -48,7 +56,7 @@ public sealed class CharacterRig
     /// <summary>The matrix that moves a bind space point of <paramref name="bone"/> in the frame of <paramref name="row"/>.</summary>
     public Transform3D Pose(int row, int bone) => PoseAt(Poses, BoneCount, row, bone);
 
-    private static Transform3D PoseAt(float[] p, int bones, int row, int bone)
+    public static Transform3D PoseAt(float[] p, int bones, int row, int bone)
     {
         var at = (row * bones + bone) * TexelsPerBone * 4;
         return new Transform3D(
@@ -57,13 +65,7 @@ public sealed class CharacterRig
     }
     public int PoseRows => Poses.Length / (BoneCount * TexelsPerBone * 4);
 
-    private static readonly string[] ClipNames =
-    [
-        "Idle", "Walk", "Run", "UAL_Sitting_Idle_Loop", "UAL_Sitting_Talking_Loop", "UAL_Idle_Talking_Loop", "Wave",
-        "UAL_Crouch_Idle_Loop", "UAL_Death01", "UAL_Dance_Loop",
-    ];
-
-    private sealed class Clip
+    private sealed class Source
     {
         public required float[] Rotations; // frames * bones * 4
         public required int[] Moving;
@@ -95,14 +97,14 @@ public sealed class CharacterRig
         var inverses = bones.Select(b => Matrix(Floats(b.GetProperty("inv")))).ToArray();
         var armature = Matrix(Floats(man.GetProperty("armature")));
 
-        var clips = new Dictionary<string, Clip>();
+        var clips = new Dictionary<string, Source>();
         foreach (var c in man.GetProperty("clips").EnumerateArray())
         {
             var frames = c.GetProperty("frames").GetInt32();
             var raw = MemoryMarshal.Cast<byte, short>(blob.AsSpan(c.GetProperty("quats").GetInt32(), frames * bones.Length * 8));
             var rotations = new float[raw.Length];
             for (var i = 0; i < raw.Length; i++) rotations[i] = raw[i] / 32767f;
-            clips[c.GetProperty("name").GetString()!] = new Clip
+            clips[c.GetProperty("name").GetString()!] = new Source
             {
                 Frames = frames,
                 Duration = c.GetProperty("dur").GetDouble(),
@@ -121,48 +123,60 @@ public sealed class CharacterRig
         var turn = new Basis(Vector3.Up, -Mathf.Pi / 2);
         var fix = new Transform3D(turn, turn * new Vector3(-hips.X, 0, -hips.Z));
 
-        var ranges = new ClipRange[ClipNames.Length];
-        var total = 0;
-        for (var i = 0; i < ClipNames.Length; i++)
+        var skeleton = new PoseSkeleton(names, parents, fix * armature, inverses, restPositions, restRotations);
+
+        // a source clip at a frame, on top of the rest pose
+        void Frame(PoseSkeleton into, Source clip, int frame)
         {
-            var clip = clips[ClipNames[i]];
-            ranges[i] = new ClipRange(total, clip.Frames, clip.Duration);
-            total += clip.Frames;
+            into.Rest();
+            for (var m = 0; m < clip.Moving.Length; m++)
+            {
+                var p = clip.Positions[m];
+                into.Local[clip.Moving[m]] = new Vector3(p[frame * 3], p[frame * 3 + 1], p[frame * 3 + 2]);
+            }
+            for (var b = 0; b < bones.Length; b++) into.Rotation[b] = Rotation(clip.Rotations, (frame * bones.Length + b) * 4);
+            into.Changed();
+        }
+
+        void Sample(PoseSkeleton into, Gde.Anim.Clip id, float phase)
+        {
+            var clip = clips[Gde.Anim.Clips.SourceNames[(int)id]];
+            Frame(into, clip, (int)Math.Round(phase * (clip.Frames - 1)));
+        }
+
+        var all = Gde.Anim.Clips.Count;
+        var made = new PoseBaker.Made[all];
+        var ranges = new ClipRange[all];
+        var total = 0;
+        for (var i = 0; i < all; i++)
+        {
+            if (i < Gde.Anim.Clips.Source)
+            {
+                var clip = clips[Gde.Anim.Clips.SourceNames[i]];
+                made[i] = new PoseBaker.Made(clip.Frames, clip.Duration, (s, frame) => Frame(s, clip, frame));
+            }
+            else made[i] = PoseBaker.Of((Gde.Anim.Clip)i, Sample);
+            ranges[i] = new ClipRange(total, made[i].Frames, made[i].Duration);
+            total += made[i].Frames;
         }
         var poses = new float[total * bones.Length * TexelsPerBone * 4];
-        var world = new Transform3D[bones.Length];
-        var local = new Vector3[bones.Length];
-        var at = 0;
-        foreach (var clipName in ClipNames)
-        {
-            var clip = clips[clipName];
-            for (var frame = 0; frame < clip.Frames; frame++)
+        var work = skeleton.Copy();
+        for (var i = 0; i < all; i++)
+            for (var frame = 0; frame < made[i].Frames; frame++)
             {
-                restPositions.CopyTo(local, 0);
-                for (var m = 0; m < clip.Moving.Length; m++)
-                {
-                    var p = clip.Positions[m];
-                    local[clip.Moving[m]] = new Vector3(p[frame * 3], p[frame * 3 + 1], p[frame * 3 + 2]);
-                }
-                // parents come before their children
-                for (var b = 0; b < bones.Length; b++)
-                {
-                    var own = new Transform3D(new Basis(Rotation(clip.Rotations, (frame * bones.Length + b) * 4)), local[b]);
-                    world[b] = (parents[b] < 0 ? armature : world[parents[b]]) * own;
-                    var skin = fix * world[b] * inverses[b];
-                    for (var row = 0; row < 3; row++)
-                    {
-                        poses[at++] = skin.Basis.X[row];
-                        poses[at++] = skin.Basis.Y[row];
-                        poses[at++] = skin.Basis.Z[row];
-                        poses[at++] = skin.Origin[row];
-                    }
-                }
+                made[i].Pose(work, frame);
+                work.Write(poses, (ranges[i].First + frame) * bones.Length * TexelsPerBone * 4);
             }
-        }
+
+        var walk = clips["Walk"].Contact;
+        var run = clips["Run"].Contact;
+        var bind = inverses.Select(m => m.AffineInverse().Origin).ToArray();
+        int Index(string bone) => Array.IndexOf(names, bone);
+        Vector3 Rested(string bone) => PoseAt(poses, bones.Length, 0, Index(bone)) * bind[Index(bone)];
 
         var female = name == "vrouw";
         var slots = Parts(man, blob, positions, fix);
+        AddFaces(man, slots[(int)PartSlot.Head], (byte)Array.IndexOf(names, "Head"), inverses[Array.IndexOf(names, "Head")]);
         var heads = slots[(int)PartSlot.Head].ToDictionary(part => part.Id, part =>
         {
             var rest = PoseAt(poses, bones.Length, 0, Array.IndexOf(names, "Head"));
@@ -175,6 +189,13 @@ public sealed class CharacterRig
             SeatContact = female ? 0.476f : 0.444f,
             WalkSpeed = female ? 1.3f : 1.45f,
             RunSpeed = female ? 4.2f : 4.6f,
+            Times = new ClipTimes([.. ranges.Select(r => (float)r.Duration)], female ? 1.3f : 1.45f, female ? 4.2f : 4.6f,
+                (float)(walk?[0] ?? 0), (float)(run?[0] ?? 0)),
+            Parents = parents,
+            BindPositions = bind,
+            Skeleton = skeleton,
+            HipHalf = Rested("UpperLegL").DistanceTo(Rested("UpperLegR")) / 2,
+            ShoulderHalf = Rested("UpperArmL").DistanceTo(Rested("UpperArmR")) / 2,
             Scale = man.GetProperty("schaal").GetSingle(),
             Variation = man.GetProperty("variatie").GetSingle(),
             BoneCount = bones.Length,
@@ -184,6 +205,50 @@ public sealed class CharacterRig
             BoneNames = names,
             Heads = heads,
         };
+    }
+
+    /// <summary>
+    /// Two eyelids and a mouth opening on the near level of every head (modularpeople.js): kind 4 and 5, which the shader
+    /// keeps shut until this person blinks or speaks. The points are in bind space like the rest of the head.
+    /// </summary>
+    private static void AddFaces(JsonElement man, Part[] heads, byte head, Transform3D inverse)
+    {
+        foreach (var p in man.GetProperty("parts").EnumerateArray())
+        {
+            if (!p.TryGetProperty("face", out var face) || face.ValueKind != JsonValueKind.Object) continue;
+            var part = Array.Find(heads, h => h.Id == p.GetProperty("id").GetString());
+            if (part is null) continue;
+            var mesh = part.Levels[0];
+            var positions = new List<Vector3>(mesh.Positions);
+            List<float> bones = [.. mesh.Bones], weights = [.. mesh.Weights], colors = [.. mesh.Colors];
+            var indices = new List<int>(mesh.Indices);
+
+            // the face is measured in the person's own axes (x forward), as the bind space of the model is
+            void Quad(float x, float y0, float y1, float z0, float z1, int kind, float shade)
+            {
+                var first = positions.Count;
+                foreach (var (y, z) in (ReadOnlySpan<(float, float)>)[(y1, z0), (y1, z1), (y0, z1), (y0, z0)])
+                {
+                    positions.Add(new Vector3(x, y, z));
+                    bones.AddRange([head, 0, 0, 0]);
+                    weights.AddRange([1, 0, 0, 0]);
+                    // the shader opens the plate from its upper edge: red carries the height below that edge
+                    colors.AddRange([y1 - y, shade, 0, kind]);
+                }
+                // both windings: the plate is flat and its facing does not matter
+                foreach (var i in (ReadOnlySpan<int>)[0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) indices.Add(first + i);
+            }
+
+            var mouth = Floats(face.GetProperty("mouth"));
+            Quad(mouth[0] + 0.0025f, mouth[1] - 0.016f, mouth[1], mouth[2] - 0.014f, mouth[2] + 0.014f, 5, 0);
+            foreach (var eye in face.GetProperty("eyes").EnumerateArray())
+            {
+                var c = Floats(eye.GetProperty("c"));
+                float x = eye.GetProperty("x").GetSingle(), h = eye.GetProperty("h").GetSingle(), w = eye.GetProperty("w").GetSingle();
+                Quad(x + 0.003f, c[1] - h / 2 - 0.002f, c[1] + h / 2 + 0.002f, c[2] - w / 2 - 0.003f, c[2] + w / 2 + 0.003f, 4, 0);
+            }
+            part.Levels[0] = new PartMesh([.. positions], [.. bones], [.. weights], [.. colors], [.. indices]);
+        }
     }
 
     private static Part[][] Parts(JsonElement man, byte[] blob, Vector3[] positions, Transform3D fix)
@@ -275,11 +340,11 @@ public sealed class CharacterRig
         if (material.Contains("hair", StringComparison.OrdinalIgnoreCase) || (part, material) is ("Formad_Head", "Red") or ("Worker_Head", "DarkBrown")) return (2, 1);
         // the rest of a shoe follows its colour, darker: left as modelled, a dressed shoe stays the purple or red of the pack
         if (material == main) return (3, 1);
-        return (slot == PartSlot.Feet ? 4 : 0, 1);
+        return (slot == PartSlot.Feet ? 6 : 0, 1);
     }
 
     /// <summary>The left foot of the retargeted clips points outwards: take a flat reference from the walk clip (modularpeople.js).</summary>
-    private static void FixRetargetedFeet(Dictionary<string, Clip> clips, string[] bones, Quaternion[] rest)
+    private static void FixRetargetedFeet(Dictionary<string, Source> clips, string[] bones, Quaternion[] rest)
     {
         var walk = clips["Walk"];
         if (walk.Contact is null) return;

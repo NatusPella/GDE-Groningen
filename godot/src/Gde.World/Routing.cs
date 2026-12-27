@@ -30,6 +30,14 @@ public sealed class Router : IRoutePlanner
 
     private readonly double _snapMaxM;
 
+    /// <summary>Extra metres a car or bus pays for passing a point, for closed streets. Zero or more.</summary>
+    public Func<double, double, double>? Closure { get; set; }
+
+    // the extra metres of a closure as time, at town speed
+    private double Penalty(int node, TravelMode mode) =>
+        Closure is null || mode is TravelMode.Foot or TravelMode.Bike ? 0
+            : Math.Max(0, Closure(_graph.Nodes[node].X, _graph.Nodes[node].Y)) / (DefaultKmh / 3.6);
+
     /// <param name="graph">The roads to route over.</param>
     /// <param name="snapMaxM">How far from a road a start or goal may lie.</param>
     public Router(NavGraph graph, double snapMaxM = 480)
@@ -217,7 +225,7 @@ public sealed class Router : IRoutePlanner
             foreach (var e in _graph.Outgoing(node))
             {
                 var edge = _graph.Edges[e];
-                if (Usable(edge, mode)) Reach(edge.To, _cost[node] + Seconds(edge, edge.Length, mode), e, goal.At, mode);
+                if (Usable(edge, mode)) Reach(edge.To, _cost[node] + Seconds(edge, edge.Length, mode) + Penalty(edge.To, mode), e, goal.At, mode);
             }
         }
         if (bestGoalEdge < 0) return null;

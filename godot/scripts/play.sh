@@ -31,7 +31,8 @@ baked="$CITY_DIR"
 [ -f "$world/index-provincie.json" ] && baked="$PROVINCE_DIR"
 manifest="$baked/manifest.json"
 if [ "$rebake" = 1 ] || [ ! -f "$manifest" ] || [ "$world/index.json" -nt "$manifest" ] \
-    || { [ -f "$baked/.source" ] && [ "$(cat "$baked/.source")" != "$world" ]; }; then
+    || { [ -f "$baked/.source" ] && [ "$(cat "$baked/.source")" != "$world" ]; } \
+    || [ -n "$(find "$GODOT_DIR/tools/Gde.Baker" -name '*.cs' -not -path '*/obj/*' -not -path '*/bin/*' -newer "$manifest" -print -quit)" ]; then
     # in a dry run the world may not be built yet, so bake.sh is only shown
     if [ "$DRY_RUN" = 1 ]; then run bash "$GODOT_DIR/scripts/bake.sh" "$world"
     else bash "$GODOT_DIR/scripts/bake.sh" "$world"; fi

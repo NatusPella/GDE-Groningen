@@ -26,11 +26,11 @@ internal static class HeavyShapes
         });
     }
 
-    private static void Axle(MeshBuilder b, float z, float hw, float radius, bool steered = false) =>
+    internal static void Axle(MeshBuilder b, float z, float hw, float radius, bool steered = false) =>
         Sides(s => b.Wheel(s * (hw - 0.19f), radius, z, radius, 0.34f, steered));
 
     /// <summary>A flat fronted lorry cab from <paramref name="back"/> to <paramref name="front"/>.</summary>
-    private static void Cab(MeshBuilder b, float back, float front, float hw, float floor = 0.75f)
+    internal static void Cab(MeshBuilder b, float back, float front, float hw, float floor = 0.75f)
     {
         b.Loft([Ring.Chamfer(back, hw, hw, floor, 1.75f), Ring.Chamfer(front, hw, hw, floor, 1.75f)], (_, _) => (White, Surface.Paint));
         b.Loft([Ring.Chamfer(back, hw, hw * 0.95f, 1.73f, 2.85f, 0.2f), Ring.Chamfer(front - 0.5f, hw, hw * 0.95f, 1.73f, 2.85f, 0.2f), Ring.Chamfer(front - 0.05f, hw * 0.98f, hw * 0.92f, 1.73f, 2.5f, 0.1f)],
@@ -97,12 +97,16 @@ internal static class HeavyShapes
             Lamps(b, float.NaN, -hl + 0.02f, hw - 0.4f, 0, 0.65f);
             return;
         }
+        if (IsCart(id)) { TrailerShapes.Cart(b, id, length, width, axle); return; }
         b.Data.WheelRadius = 0.5f;
         b.Box(new Vector3(width * 0.5f, 0.22f, length - 0.2f), new Vector3(0, 1.1f, 0), Trim);
         foreach (var offset in (ReadOnlySpan<float>)[1.35f, 0, -1.35f]) Axle(b, z + offset, hw, 0.5f);
-        // landing legs
+        // landing legs: down when it stands loose, drawn up while coupled
+        b.Spin(Motion.Leg, Vector3.Zero);
         Sides(s => b.Box(new Vector3(0.14f, 1.0f, 0.14f), new Vector3(s * hw * 0.6f, 0.55f, hl - 3.0f), Steel));
-        if (id == "kipper")
+        b.Still();
+        if (id is "tankoplegger" or "dieplader") TrailerShapes.Deck(b, id, length, width);
+        else if (id == "kipper")
         {
             b.Loft([Ring.Chamfer(-hl + 0.1f, hw * 0.75f, hw, 1.22f, 2.7f), Ring.Chamfer(hl - 0.3f, hw * 0.75f, hw, 1.22f, 2.7f)], (_, _) => (White, Surface.Paint));
             b.Box(new Vector3(width - 0.3f, 0.3f, length - 0.8f), new Vector3(0, 2.62f, -0.1f), Hex(0x8a6a44));
@@ -120,7 +124,7 @@ internal static class HeavyShapes
             if (!b.Far)
             {
                 if (cool) Sides(s => b.Paint(new Vector3(0.02f, 0.35f, length - 1), new Vector3(s * (hw + 0.006f), 2.0f, -0.3f)));
-                else
+                else if (id == "zeiloplegger")
                     for (var k = -hl + 0.7f; k < front - 0.3f; k += 0.9f)
                         Sides(s => b.Box(new Vector3(0.02f, 2.5f, 0.06f), new Vector3(s * (hw + 0.006f), 2.55f, k), Trim));
                 b.Box(new Vector3(0.02f, 2.5f, 0.02f), new Vector3(0, 2.55f, -hl - 0.005f), Trim);
@@ -129,6 +133,8 @@ internal static class HeavyShapes
         }
         Lamps(b, float.NaN, -hl - 0.01f, hw - 0.4f, 0, 1.12f);
     }
+
+    private static bool IsCart(string id) => id is "aanhanger-gesloten" or "caravan" or "boottrailer" or "paardentrailer";
 
     public static void Bus(MeshBuilder b, float length, float width)
     {
@@ -221,54 +227,19 @@ internal static class HeavyShapes
         {
             foreach (var z in (ReadOnlySpan<float>)[0.45f, -hl + 0.55f])
                 b.Wheel(s * (hw - 0.18f), 0.45f, z, 0.45f, 0.34f, z > 0);
+            b.Spin(Motion.LoadArm, new Vector3(0, 1.5f, -0.5f));
             b.Beam(new Vector3(s * 0.45f, 1.5f, -0.5f), new Vector3(s * 0.45f, 0.55f, hl - 0.5f), 0.14f, Trim);
+            b.Still();
             b.Box(new Vector3(0.07f, 1.1f, 0.07f), new Vector3(s * 0.45f, 1.8f, -0.05f), Trim);
             b.Box(new Vector3(0.07f, 1.1f, 0.07f), new Vector3(s * 0.45f, 1.8f, -1.0f), Trim);
         });
         b.Paint(new Vector3(width * 0.55f, 0.75f, length * 0.62f), new Vector3(0, 0.85f, -hl * 0.3f));
         b.Box(new Vector3(1.05f, 0.1f, 1.1f), new Vector3(0, 2.38f, -0.52f), Trim);
         b.Box(new Vector3(0.45f, 0.5f, 0.45f), new Vector3(0, 1.45f, -0.75f), Trim);
+        b.Spin(Motion.Bucket, new Vector3(0, 0.55f, hl - 0.55f));
         b.Box(new Vector3(width, 0.12f, 0.6f), new Vector3(0, 0.16f, hl - 0.3f), Steel);
         b.Box(new Vector3(width, 0.55f, 0.1f), new Vector3(0, 0.45f, hl - 0.6f), Steel);
+        b.Still();
         Lamps(b, -hl + length * 0.62f - hl * 0.3f - 0.3f, -hl - 0.01f, 0.3f, 1.1f, 0.95f);
-    }
-
-    /// <summary>A passenger carriage; a head carriage has its cab towards +Z.</summary>
-    public static void Train(MeshBuilder b, bool head, float length)
-    {
-        const float hw = 1.45f, floor = 1.0f, radius = 0.45f;
-        float hl = length / 2;
-        b.Data.WheelRadius = radius;
-        Ring Section(float z, float w, float top) => Ring.Chamfer(z, w, w * 0.96f, floor, top, 0.35f);
-        Ring[] shell = head
-            ? [Section(-hl, hw, 3.9f), Section(hl - 2.4f, hw, 3.9f), Section(hl - 0.9f, hw * 0.94f, 3.4f), Section(hl, hw * 0.75f, 2.0f)]
-            : [Section(-hl, hw, 3.9f), Section(hl, hw, 3.9f)];
-        b.Loft(shell, (_, e) => e is Ring.Top or Ring.LeftUpper or Ring.RightUpper ? (Hex(0xa5a8ac), Surface.Matte) : (White, Surface.Paint));
-        var cabEnd = head ? hl - 2.5f : hl - 0.3f;
-        Sides(s =>
-        {
-            b.Box(new Vector3(0.04f, 0.95f, cabEnd + hl - 0.3f), new Vector3(s * (hw - 0.005f), 2.55f, (cabEnd - hl + 0.3f) / 2), Glass, Surface.LitWindow);
-            b.Box(new Vector3(0.04f, 0.18f, cabEnd + hl), new Vector3(s * (hw + 0.003f), 1.35f, (cabEnd - hl) / 2), Hex(0x3fc6d4));
-            foreach (var z in (ReadOnlySpan<float>)[-hl * 0.5f, hl * 0.4f])
-                b.Box(new Vector3(0.06f, 2.3f, 1.3f), new Vector3(s * hw, 2.15f, z), Hex(0x303236));
-        });
-        foreach (var z in (ReadOnlySpan<float>)[-hl + 3.2f, hl - 3.6f])
-        {
-            b.Box(new Vector3(2.0f, 0.35f, 3.0f), new Vector3(0, 0.7f, z), Trim);
-            foreach (var offset in (ReadOnlySpan<float>)[-0.9f, 0.9f])
-                Sides(s => b.Wheel(s * 0.75f, radius, z + offset, radius, 0.14f));
-        }
-        b.Box(new Vector3(2.4f, 0.45f, length * 0.35f), new Vector3(0, 0.75f, 0), Hex(0x2a2b2e));
-        if (head)
-        {
-            b.Oriented(new Vector3(0, 2.75f, hl - 0.43f), new Vector3(2.0f, 1.3f, 0.06f), new Basis(Vector3.Right, -0.55f), Glass, Surface.Glass);
-            Lamps(b, hl + 0.01f, float.NaN, 0.7f, 1.6f, 0);
-        }
-        else b.Box(new Vector3(1.6f, 2.4f, 0.2f), new Vector3(0, 2.3f, hl), Trim);
-        Lamps(b, float.NaN, -hl - 0.01f, 0.8f, 0, 1.6f);
-        b.Box(new Vector3(1.6f, 2.4f, 0.2f), new Vector3(0, 2.3f, -hl), Trim);
-        if (b.Far) return;
-        foreach (var z in (ReadOnlySpan<float>)[-hl * 0.4f, hl * 0.2f])
-            b.Box(new Vector3(1.2f, 0.16f, 2.2f), new Vector3(0, 3.96f, z), Cargo);
     }
 }

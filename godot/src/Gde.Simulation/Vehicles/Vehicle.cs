@@ -38,11 +38,15 @@ public sealed class Vehicle
     public bool ClimbOut;
     /// <summary>Somebody else's: the first player to drive it commits theft.</summary>
     public bool Foreign;
+    /// <summary>It came off the street or out of the traffic: such a vehicle carries its dirt and rust, also once taken.</summary>
+    public bool Street;
     /// <summary>A colour of <see cref="TrafficLooks.Paints"/> counting from 1; 0 is the model's own.</summary>
     public int Paint;
     /// <summary>Upgrades that show on the outside.</summary>
     public TuningParts Tuning;
     public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>The arm and bucket of the loader in radians from the driving position.</summary>
+    public double ArmLift, BucketTilt;
     /// <summary>The gear of a manual box; 0 is neutral.</summary>
     public int Gear = 1;
     public double Nitro;

@@ -278,6 +278,8 @@ export function cellSlotSpots(map, gx, gy) {
   return generateCell(map, gx, gy).slots.map((s) => ({ kind: s.kind, x: s.x, y: s.y, angle: s.angle, pose: s.pose }));
 }
 export const CLUTTER_CELL = CELL;
+// Every item of one cell, litter included (the Godot baker lays them out once: godot/tools/Gde.Baker/street_export.mjs).
+export function cellLayout(map, gx, gy) { return protos ? generateCell(map, gx, gy) : null; }
 
 function generateCell(map, cx, cy) {
   const rng = new SeededRng(hash(cx, cy));

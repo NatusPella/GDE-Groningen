@@ -95,6 +95,15 @@ public sealed class EmergencySystem : ISystem
         return n;
     }
 
+    /// <summary>What a guest shows: the vehicles and running sirens of the host, as far as they are near.</summary>
+    public void Mirror(IReadOnlyList<ServiceUnitView> units, IReadOnlyList<PlayerId> sirens)
+    {
+        _viewCount = 0;
+        for (var i = 0; i < units.Count && i < _views.Length; i++) _views[_viewCount++] = units[i];
+        _sirens.Clear();
+        for (var i = 0; i < sirens.Count; i++) _sirens.Add(sirens[i]);
+    }
+
     public void Reset()
     {
         for (var i = 0; i < _units.Length; i++)

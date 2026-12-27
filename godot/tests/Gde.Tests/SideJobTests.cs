@@ -110,16 +110,20 @@ public static class SideJobTests
                         break;
                     }
                     break;
-                case WatchRun w when View.Job == "brugdienst":
+                case RuleRun { Rules: BridgeRules b }:
                     Go(Jobs.Data.Jobs[View.Job].Start);
-                    if (!w.Open && View.Value > 0 && View.Target < 2 || w.Open && View.Target > 8) Sim.Enqueue(new SideJobAct(p));
+                    if (!b.Open && b.Boats > 0 && b.Cars < 2 || b.Open && b.Cars > 8) Sim.Enqueue(new SideJobAct(p));
                     break;
-                case WatchRun w when View.Job == "telefoonrave":
-                    var (low, high) = WatchRun.Band(100 - View.TimeLeft!.Value);
-                    if (w.Volume != (low + high) / 2) Sim.Enqueue(new SideJobAdjust(p, (low + high) / 2 - w.Volume));
+                case RuleRun { Rules: FairRules f }:
+                    Go(Jobs.Data.Jobs[View.Job].Start);
+                    if (f.Clock >= f.From + 0.2 && f.Clock < f.From + 0.3) Sim.Enqueue(new SideJobAct(p));
+                    break;
+                case RuleRun { Rules: BeachRules } r:
+                    if (r.Target is { } swimmer) { Go(swimmer); if (swimmer.DistanceTo(at) < 1) Sim.Enqueue(new SideJobAct(p)); }
                     break;
                 case WatchRun w:
-                    if (w.Call is { } call) { Go(call); Sim.Enqueue(new SideJobAct(p)); }
+                    var (low, high) = WatchRun.Band(100 - View.TimeLeft!.Value);
+                    if (w.Volume != (low + high) / 2) Sim.Enqueue(new SideJobAdjust(p, (low + high) / 2 - w.Volume));
                     break;
                 case PaperRun:
                     if (View.Marker is { } box) { Go(box); if (box.DistanceTo(at) < 0.5) Sim.Enqueue(new SideJobAct(p)); }

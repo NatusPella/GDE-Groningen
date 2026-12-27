@@ -1,6 +1,8 @@
 {
   "activities.carbid.title": "Carbid schieten",
   "activities.carbid.goal": "Vijf schoten op de balen, de tonnen en de stroman",
+  "activities.discgolf-dichtbij.title": "Discgolf: dichtbij",
+  "activities.discgolf-dichtbij.goal": "Drie worpen op de eerste mand; de beste telt het zwaarst",
   "activities.discgolf.title": "Discgolf",
   "activities.discgolf.goal": "Negen manden in het Stadspark met zo min mogelijk worpen",
   "activities.discgolf-achttien.title": "Discgolf: de volle ronde",
@@ -9,6 +11,8 @@
   "activities.pitchputt.goal": "Zes korte banen op de golfbaan",
   "activities.penalty.title": "Penaltyserie Euroborg",
   "activities.penalty.goal": "Vijf penalty’s op de keeper",
+  "activities.voetbaltraining.title": "Voetbaltraining",
+  "activities.voetbaltraining.goal": "Vijf oefeningen; in je carrière telt één training per dag",
   "activities.voetbal.title": "Wedstrijd spelen",
   "activities.voetbal.goal": "Een echte wedstrijd met commentaar, kaarten en herhalingen",
   "activities.padel.title": "Padel",
@@ -96,5 +100,19 @@
   "activities.event.bietencampagne": "Bietencampagne",
   "activities.event.bietencampagne.landbouw": "Lever bieten af voor de campagne.",
   "activities.event.bietencampagne.water": "Vaar een lading bieten naar de fabriek.",
-  "activities.event.bietencampagne.vracht": "Rij bieten naar de fabriek."
+  "activities.event.bietencampagne.vracht": "Rij bieten naar de fabriek.",
+  "activities.tackle.rod.werp": "Werphengel",
+  "activities.tackle.rod.peur": "Peurhengel",
+  "activities.tackle.rod.voer": "Voerhengel",
+  "activities.tackle.rod.karper": "Karperhengel",
+  "activities.tackle.line.1": "Sterkere lijn",
+  "activities.tackle.line.2": "Gevlochten lijn",
+  "activities.tackle.bait.maden": "Maden",
+  "activities.tackle.bait.worm": "Wormen",
+  "activities.tackle.bait.deeg": "Deegbal",
+  "activities.tackle.bait.kunstaas": "Kunstaas",
+  "activities.tackle.bait.zeepier": "Zeepier",
+  "activities.tackle.bait.vliegje": "Vliegje",
+  "activities.money.tackle": "Hengelspullen",
+  "activities.refused.sold_out": "Beter dan dit bestaat er niet."
 }

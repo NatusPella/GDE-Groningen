@@ -4,6 +4,15 @@ namespace Gde.Traffic;
 
 public enum VehicleKind : byte { Car, Bike }
 
+/// <summary>A vehicle with blue lights and a horn that traffic makes way for. Heading as in <see cref="VehicleView"/>.</summary>
+public readonly record struct BlueLight(double X, double Y, double Heading, double Speed);
+
+/// <summary>Called every tick: must not allocate. Returns how many were written.</summary>
+public interface IBlueLights
+{
+    int Copy(Span<BlueLight> into);
+}
+
 public enum SignalColour : byte { Red, Yellow, Green }
 
 /// <summary>Closes or reopens every road with its middle within the radius; traffic drives round it.</summary>

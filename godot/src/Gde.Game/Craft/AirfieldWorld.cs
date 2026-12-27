@@ -16,6 +16,9 @@ public sealed class AirfieldWorld(IVehicleWorld inner, Strip[] strips) : IVehicl
 
     public bool Floatable(double x, double y) => inner.Floatable(x, y);
 
+    /// <summary>False while the ground there is still being read; see <see cref="Gde.Terrain.TerrainWorld.Ready"/>.</summary>
+    public bool Ready(double x, double y) => (inner as GameWorld)?.Terrain?.Ready(x, y) ?? true;
+
     public double GroundHeight(double x, double y) => inner.GroundHeight(x, y);
 
     public double Grip(double x, double y) => inner.Grip(x, y);

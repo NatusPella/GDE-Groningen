@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Vehicles;
@@ -255,14 +256,14 @@ public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWalle
     public void Load(JsonNode data)
     {
         Reset();
-        foreach (var row in data["garages"]!.AsArray())
+        foreach (var row in data["garages"].Items())
         {
-            var player = row![0]!.GetValue<int>();
+            var player = row[0].Int();
             if (!_garages.TryGetValue(player, out var list)) _garages[player] = list = [];
-            list.Add(new Stored(row[1]!.GetValue<string>(), row[2]!.GetValue<int>(), row[3]!.GetValue<int>(), row[4]!.GetValue<double>(),
-                row[5]!.GetValue<double>(), row[6]!.GetValue<double>(), row[7]!.GetValue<string>()));
+            list.Add(new Stored(row[1].Text(), row[2].Int(), row[3].Int(), row[4].Num(),
+                row[5].Num(), row[6].Num(), row[7].Text()));
         }
-        foreach (var row in data["parked"]!.AsArray())
-            _parked.Add(new Parked { Vehicle = row![0]!.GetValue<long>(), Owner = new PlayerId(row[1]!.GetValue<int>()), PaidUntil = row[2]!.GetValue<double>() });
+        foreach (var row in data["parked"].Items())
+            _parked.Add(new Parked { Vehicle = row[0].Long(), Owner = new PlayerId(row[1].Int()), PaidUntil = row[2].Num() });
     }
 }

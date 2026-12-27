@@ -45,6 +45,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | # | Gereserveerd voor | Door |
 |---|---|---|
 | — | (0017 vervangen door 0027; 0025 openingsmontage, 0026 bootorde, 0027 taal, 0028 dev-tooling) | — |
+| 0100–0109 | Godot-port (`godot/main`); 0100–0108 gebruikt | port-docs |
 
 ## Lijst
 
@@ -137,3 +138,12 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0090](0090-een-gebouwregister.md) | Eén gebouwregister: sleutel (BAG-id), vaste voorrang gameplay > hero > kit > top 5000 > profiel, `dubbel()` en rapport; de keuze van model, LOD, kleur en rol van een gebouw staat op één plek | voorgesteld |
 | [0095](0095-stabiel-60-fps-doel.md) | Prestatiedoel: stabiel 60 fps op het referentieprofiel (throttle 1,32x), regelaar op 16,7 ms met hysterese en vroege stappen, eerste start op de 1%-low; de harde grens van 0079 (geen beeld > 100 ms, geen dip onder 20 fps) blijft; werkt 0079 bij | besloten |
 | [0096](0096-zeven-tabs-en-beeld-eerst.md) | Zeven tabs, één menu per ding (doen en beheren samen), een klein pauzeblad met eerlijk stoppen, en beeld eerst: 60 woorden, geen percentages | besloten |
+| [0100](0100-godot-en-csharp-voor-de-port.md) | De port: Godot 4.8 met C# op een eigen branch (vervangt 0023 en de Godot-afwijzing in 0076, alleen voor `godot/`) | besloten |
+| [0101](0101-lagenopbouw-godot.md) | Lagen: Core, World, Simulation en Net zonder Godot; Game erbovenop | voorgesteld |
+| [0102](0102-commandos-events-vaste-tijdstap.md) | Commando's erin, events eruit, vaste tijdstap van 30 Hz | voorgesteld |
+| [0103](0103-saveformaat-godot.md) | Eigen save-formaat met migraties; JavaScript-exports blijven woordelijk bewaard | voorgesteld |
+| [0104](0104-gebakken-tegels-gtl.md) | De wereld wordt vooraf gebakken tot `.gtl`-tegels | voorgesteld |
+| [0105](0105-replicatie-eigen-protocol.md) | Replicatie: eigen protocol, delta-snapshots en overdracht van de host | voorgesteld |
+| [0106](0106-internet-spelen-enet-stun-brokers.md) | Internet spelen: ENet, STUN en versleutelde signalering; geen WebRTC | voorgesteld |
+| [0107](0107-figuren-gpu-instancing.md) | Mensen als GPU-instanties met een posetextuur | voorgesteld |
+| [0108](0108-eigen-testrunner-godot.md) | Eigen testrunner zonder pakketten voor de port | voorgesteld |

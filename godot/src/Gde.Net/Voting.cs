@@ -229,18 +229,18 @@ public sealed class VoteSystem : ISystem
 
     public void Load(JsonNode data)
     {
-        _nextId = data["next"]!.GetValue<int>();
-        _lastVoteTick = data["last"]!.GetValue<long>();
+        _nextId = data["next"]?.GetValue<int>() ?? 0;
+        _lastVoteTick = data["last"]?.GetValue<long>() ?? 0;
         _open.Clear();
-        foreach (var n in data["open"]!.AsArray())
+        foreach (var n in (data["open"] as JsonArray ?? []).OfType<JsonNode>())
         {
             var v = new Vote
             {
-                Id = n!["id"]!.GetValue<int>(), Kind = (VoteKind)n["kind"]!.GetValue<int>(),
-                Proposer = new PlayerId(n["proposer"]!.GetValue<int>()), Target = new PlayerId(n["target"]!.GetValue<int>()),
-                Topic = n["topic"]!.GetValue<string>(), Deadline = n["deadline"]!.GetValue<long>(),
+                Id = n["id"]?.GetValue<int>() ?? 0, Kind = (VoteKind)(n["kind"]?.GetValue<int>() ?? 0),
+                Proposer = new PlayerId(n["proposer"]?.GetValue<int>() ?? 0), Target = new PlayerId(n["target"]?.GetValue<int>() ?? 0),
+                Topic = n["topic"]?.GetValue<string>() ?? "", Deadline = n["deadline"]?.GetValue<long>() ?? 0,
             };
-            foreach (var a in n["answers"]!.AsArray()) v.Answers[new PlayerId(a!["player"]!.GetValue<int>())] = a["yes"]?.GetValue<bool>();
+            foreach (var a in (n["answers"] as JsonArray ?? []).OfType<JsonNode>()) v.Answers[new PlayerId(a["player"]?.GetValue<int>() ?? 0)] = a["yes"]?.GetValue<bool>();
             _open.Add(v);
         }
     }

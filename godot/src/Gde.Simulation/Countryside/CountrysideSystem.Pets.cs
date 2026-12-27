@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -189,12 +190,14 @@ public sealed partial class CountrysideSystem
         foreach (var pet in keeper.Pets)
             if (pet.Body is { } body) body.Gone = true;
         _keepers.Clear();
-        foreach (var (id, node) in data["players"]!.AsObject())
+        foreach (var (id, node) in data["players"] as JsonObject ?? [])
         {
-            var keeper = new Keeper { Day = node!["day"]!.GetValue<int>(), Seen = node["seen"]!.GetValue<int>() };
-            foreach (var pet in node["pets"]!.AsArray())
-                keeper.Pets.Add(new Pet { Kind = Enum.Parse<AnimalKind>(pet!["kind"]!.GetValue<string>()), Care = pet["care"]!.GetValue<int>(), StrokedDay = pet["stroked"]!.GetValue<int>() });
-            _keepers[new PlayerId(int.Parse(id))] = keeper;
+            if (node is not JsonObject || !int.TryParse(id, out var number)) continue;
+            var keeper = new Keeper { Day = node["day"].Int(), Seen = node["seen"].Int() };
+            foreach (var pet in node["pets"].Items())
+                if (Enum.TryParse<AnimalKind>(pet["kind"].Text(), out var kind))
+                    keeper.Pets.Add(new Pet { Kind = kind, Care = pet["care"].Int(), StrokedDay = pet["stroked"].Int() });
+            _keepers[new PlayerId(number)] = keeper;
         }
     }
 }

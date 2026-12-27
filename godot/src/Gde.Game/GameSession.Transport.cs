@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Places;
 using Gde.Transit;
+using Gde.World;
 
 namespace Gde.Game;
 
@@ -12,6 +13,21 @@ public sealed partial class GameSession
 
     private (double X, double Y)[]? _stations;
     private readonly Gde.Pedestrians.PedestrianView[] _targets = new Gde.Pedestrians.PedestrianView[512];
+
+    private void AddJourneys(NavGraph graph)
+    {
+        Router? city = null;
+        Map.Planning = () => _ = ProvinceRoutes;
+        Journeys.Plan = (from, to, mode) => mode switch
+        {
+            RideMode.Train => Trains is { } trains ? JourneyPaths.Rail(trains.Plan, from, to) : null,
+            RideMode.Bus => Buses is { } buses ? JourneyPaths.Bus(buses.Lines, from, to) : null,
+            // the province's roads take seconds to read; until then the city's
+            _ => JourneyPaths.Road(ProvinceRoutes is { IsCompletedSuccessfully: true } province ? province.Result : city ??= new Router(graph), from, to),
+        };
+        Map.Journey = Journeys.Start;
+        Simulation.Add(Journeys);
+    }
 
     private void AddTransportServices()
     {

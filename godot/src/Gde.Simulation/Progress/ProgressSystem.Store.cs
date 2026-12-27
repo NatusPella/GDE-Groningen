@@ -254,18 +254,19 @@ public sealed partial class ProgressSystem
             if (!int.TryParse(key, CultureInfo.InvariantCulture, out var id) || node is not JsonObject o) continue;
             var s = Get(new PlayerId(id));
             foreach (var (name, at) in o["unlocked"] as JsonObject ?? [])
-                if (catalog.Find(name) is not null) s.Unlocked[name] = at!.GetValue<long>();
-            foreach (var (name, value) in o["stats"] as JsonObject ?? []) s.Stats[name] = value!.GetValue<double>();
+                if (catalog.Find(name) is not null) s.Unlocked[name] = at.Long();
+            foreach (var (name, value) in o["stats"] as JsonObject ?? []) s.Stats[name] = value.Num();
             foreach (var (name, values) in o["sets"] as JsonObject ?? [])
                 s.Sets[name] = new HashSet<string>(Strings(values), StringComparer.Ordinal);
             foreach (var r in o["records"] as JsonArray ?? [])
-                s.Records[(r!["id"]!.GetValue<string>(), r["mode"]!.GetValue<string>())] =
-                    new ProgressRecord(r["best"]?.GetValue<double>(), r["medal"]!.GetValue<int>(), r["runs"]!.GetValue<int>());
-            foreach (var (job, n) in o["jobRounds"] as JsonObject ?? []) s.JobRounds[job] = n!.GetValue<int>();
+                if (r is JsonObject)
+                    s.Records[(r["id"].Text(), r["mode"].Text(Standard))] =
+                        new ProgressRecord(r["best"] is { } best ? best.Num() : null, r["medal"].Int(), r["runs"].Int());
+            foreach (var (job, n) in o["jobRounds"] as JsonObject ?? []) s.JobRounds[job] = n.Int();
             s.Fresh.UnionWith(Strings(o["fresh"]));
             s.Milestones.UnionWith(Strings(o["milestones"]));
         }
 
-        static IEnumerable<string> Strings(JsonNode? node) => (node as JsonArray ?? []).Select(v => v!.GetValue<string>());
+        static IEnumerable<string> Strings(JsonNode? node) => node.Items().Select(v => v.Text());
     }
 }

@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Godot;
 
 namespace Gde.Game.Audio;
@@ -7,27 +6,14 @@ namespace Gde.Game.Audio;
 public sealed class ClipLibrary
 {
     private readonly Dictionary<string, AudioStream?> _cache = [];
-    private readonly Dictionary<string, (string Path, double Duration)> _voices = [];
 
     public ClipLibrary(string root)
     {
         Root = root;
-        // the voice banks are keyed "speaker|text", so an edited line goes silent instead of playing the wrong recording
-        foreach (var bank in (ReadOnlySpan<string>)["lines", "radio", "atc", "jobs", "sms", "hints"])
-        {
-            var manifest = Path.Combine(root, "voicelines", bank, "manifest.json");
-            if (!File.Exists(manifest)) continue;
-            using var document = JsonDocument.Parse(File.ReadAllText(manifest));
-            foreach (var entry in document.RootElement.EnumerateObject())
-            {
-                if (entry.Value.ValueKind != JsonValueKind.Object || !entry.Value.TryGetProperty("src", out var src)) continue;
-                var file = src.GetString()!;
-                if (!file.StartsWith(bank + "/", StringComparison.Ordinal)) file = bank + "/" + file;
-                var duration = entry.Value.TryGetProperty("dur", out var d) ? d.GetDouble() : 0;
-                _voices.TryAdd(entry.Name, ("voicelines/" + file, duration));
-            }
-        }
+        Voices = new VoiceIndex(root);
     }
+
+    public VoiceIndex Voices { get; }
 
     public string Root { get; }
 
@@ -39,8 +25,8 @@ public sealed class ClipLibrary
 
     public bool TryFindVoice(string speaker, string text, out string path, out double duration)
     {
-        var found = _voices.TryGetValue(speaker + "|" + text, out var voice);
-        (path, duration) = found ? voice : ("", 0);
+        var found = Voices.TryFind(speaker, text, out var voice);
+        (path, duration) = found ? (voice.Path, voice.Duration) : ("", 0);
         return found;
     }
 

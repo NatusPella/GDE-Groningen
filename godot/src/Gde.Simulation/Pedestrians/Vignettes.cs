@@ -5,7 +5,7 @@ public enum VignetteWeather { Dry, Any, Rain }
 public enum VignetteDays { Any, Weekend, Workday, Market }
 
 /// <summary>One figure, in metres from the spot; Heading in radians.</summary>
-public readonly record struct VignetteRole(double X, double Y, double Heading, Pose Pose, bool Child = false);
+public readonly record struct VignetteRole(double X, double Y, double Heading, Pose Pose);
 
 public sealed record Vignette(string Id, int Spot, double From, double Until, VignetteWeather Weather, VignetteDays Days, double Chance, double Weight, VignetteRole[] Roles);
 
@@ -32,8 +32,8 @@ public static class Vignettes
             [new(-0.2, 0.9, -1.4, Pose.Music), new(1.2, 1.2, -2.4, Pose.Sit), new(-1.6, 0.4, -0.2, Pose.Drink), new(-0.4, -1.6, 1.3, Pose.Clap), new(3, 0.6, 3.5, Pose.Gesture)]),
         new("frisbee", 0, 8, 20, VignetteWeather.Dry, VignetteDays.Any, 0.6, 2.5,
             [new(0, 0, 0, Pose.Frisbee), new(-2.4, 1.6, 0.2, Pose.Clap), new(-2.6, -1.2, -0.1, Pose.Talk)]),
-        new("pond_children", 1, 10, 18.5, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,
-            [new(0, -0.8, 0, Pose.Crouch, true), new(0.6, 0.9, 0.2, Pose.HandsUp, true), new(-3, 0.2, 0, Pose.Phone), new(-3.4, 1.4, 0.1, Pose.Drink)]),
+        new("pond_feeding", 1, 10, 18.5, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,
+            [new(0, -0.8, 0, Pose.Crouch), new(0.6, 0.9, 0.2, Pose.HandsUp), new(-3, 0.2, 0, Pose.Phone), new(-3.4, 1.4, 0.1, Pose.Drink)]),
         new("path_busker", 2, 11, 20.5, VignetteWeather.Dry, VignetteDays.Any, 0.55, 2,
             [new(0, 0, 0, Pose.Music), new(3.2, -1.2, 2.8, Pose.Clap), new(3.5, 0.9, 3.4, Pose.Photo)]),
         new("terrace", 3, 11, 23.5, VignetteWeather.Dry, VignetteDays.Any, 0.85, 4,
@@ -53,7 +53,7 @@ public static class Vignettes
         new("shelter_from_rain", 6, 6, 24, VignetteWeather.Rain, VignetteDays.Any, 1, 6,
             [new(1.1, 0, 3.14, Pose.Phone), new(0, 1.1, -1.57, Pose.Watch), new(-1.1, 0, 0, Pose.Talk)]),
         new("boat_watchers", 7, 10, 18, VignetteWeather.Dry, VignetteDays.Any, 0.75, 3,
-            [new(0, -1.1, 0, Pose.Photo), new(0.1, 0.1, 0.1, Pose.Gesture, true), new(-0.1, 1.2, -0.1, Pose.Talk)]),
+            [new(0, -1.1, 0, Pose.Photo), new(0.1, 0.1, 0.1, Pose.Gesture), new(-0.1, 1.2, -0.1, Pose.Talk)]),
         new("venue_queue", 8, 19, 24, VignetteWeather.Any, VignetteDays.Weekend, 0.85, 3,
             [new(0, 0.1, 0, Pose.Phone), new(0.9, 0, 0, Pose.Talk), new(1.8, 0.2, 0, Pose.Gesture), new(2.7, 0, 0, Pose.Drink)]),
     ];

@@ -8,13 +8,18 @@ namespace Gde.Game.Services;
 public sealed partial class ServicesView
 {
     private const double AlgaeRange = 600, FireworkRange = 2500;
-    private const int Rockets = 6;
+    private const int Sparks = 160;
 
     private readonly List<(AlgaePatch Patch, Node3D Node)> _algae = [];
-    private readonly GpuParticles3D[] _rockets = new GpuParticles3D[Rockets];
-    private readonly WorldPos[] _rocketAt = new WorldPos[Rockets];
+    private static readonly Color[] ShellColours = [new("ff5a3c"), new("ffd23c"), new("5ad1ff"), new("8cff6e"), new("ff7ad9"), new("ffffff")];
+    private const double Rise = 1.3;
+
+    private readonly List<(WorldPos At, double Age, Color Colour)> _shells = [];
+    private Effects.ParticlePool _fireworks = null!;
+    private OmniLight3D _burstLight = null!;
+    private float _burstGlow;
     private Mesh _disc = null!;
-    private int _rocket;
+    private int _shell;
     private double _nextShell;
     private AlgaePatch _firstPatch;
     private int _patchCount;
@@ -26,17 +31,8 @@ public sealed partial class ServicesView
             TopRadius = 1, BottomRadius = 1, Height = 0.04f, RadialSegments = 14, Rings = 0,
             Material = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.55f, 0.35f, 0.65f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 1 },
         };
-        Color[] colours = [new("ff5a3c"), new("ffd23c"), new("5ad1ff"), new("8cff6e"), new("ff7ad9"), new("ffffff")];
-        for (var i = 0; i < Rockets; i++)
-        {
-            AddChild(_rockets[i] = new GpuParticles3D
-            {
-                Amount = 120, Lifetime = 2.2, OneShot = true, Explosiveness = 1, Emitting = false,
-                VisibilityAabb = new Aabb(new Vector3(-40, -40, -40), new Vector3(80, 80, 80)),
-                ProcessMaterial = new ParticleProcessMaterial { Direction = Vector3.Up, Spread = 180, InitialVelocityMin = 9, InitialVelocityMax = 15, Gravity = new Vector3(0, -5, 0), DampingMin = 3, DampingMax = 5 },
-                DrawPass1 = new BoxMesh { Size = new Vector3(0.45f, 0.45f, 0.45f), Material = new StandardMaterial3D { AlbedoColor = colours[i], ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } },
-            });
-        }
+        AddChild(_fireworks = new Effects.ParticlePool(Sparks * 8, true));
+        AddChild(_burstLight = new OmniLight3D { OmniRange = 140, OmniAttenuation = 1, ShadowEnabled = false, Visible = false });
     }
 
     private void UpdateIncidents(double delta)
@@ -47,12 +43,36 @@ public sealed partial class ServicesView
         if (show.On && _nextShell <= 0 && FromFocus(show.Where) < FireworkRange)
         {
             _nextShell = IncidentRules.ShellGap(show.Progress, GD.Randf());
-            var i = _rocket++ % Rockets;
-            _rocketAt[i] = new WorldPos(show.Where.X + GD.RandRange(-35.0, 35.0), show.Where.Y + GD.RandRange(-35.0, 35.0), GD.RandRange(45.0, 80.0));
-            _rockets[i].Position = Scene(_rocketAt[i]);
-            _rockets[i].Restart();
+            var at = new WorldPos(show.Where.X + GD.RandRange(-35.0, 35.0), show.Where.Y + GD.RandRange(-35.0, 35.0), GD.RandRange(45.0, 80.0));
+            var colour = ShellColours[_shell++ % ShellColours.Length];
+            _shells.Add((at, 0, colour));
+            // the trail of the shell on its way up
+            for (var i = 0; i < 14; i++)
+                _fireworks.Emit(at.X, at.Y, at.Height * i / 14, new Vector3(0, 6, 0), 0.6f, 0.5f, 0.15f, new Color(1f, 0.75f, 0.4f, 1), 1, 0, 3, delay: (float)(Rise * i / 14));
         }
-        for (var i = 0; i < Rockets; i++) _rockets[i].Position = Scene(_rocketAt[i]);
+        for (var i = _shells.Count - 1; i >= 0; i--)
+        {
+            var (at, age, colour) = _shells[i];
+            if (age + delta < Rise)
+            {
+                _shells[i] = (at, age + delta, colour);
+                continue;
+            }
+            _shells.RemoveAt(i);
+            for (var n = 0; n < Sparks; n++)
+            {
+                var direction = new Vector3(GD.Randf() - 0.5f, GD.Randf() - 0.5f, GD.Randf() - 0.5f).Normalized();
+                _fireworks.Emit(at.X, at.Y, at.Height, direction * (float)GD.RandRange(16.0, 24.0), (float)GD.RandRange(1.4, 2.4), 0.7f, 0.25f,
+                    colour, 1.4f, 0, 4, 0.08f);
+            }
+            _burstLight.Position = Scene(at);
+            _burstLight.LightColor = colour;
+            _burstGlow = 1;
+        }
+        _burstGlow = Math.Max(0, _burstGlow - (float)delta * 1.6f);
+        _burstLight.Visible = _burstGlow > 0;
+        _burstLight.LightEnergy = 5 * _burstGlow;
+        _fireworks.Advance(delta, _originX, _originY);
     }
 
     private void UpdateAlgae()

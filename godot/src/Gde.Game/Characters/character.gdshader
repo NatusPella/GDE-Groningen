@@ -1,42 +1,103 @@
 shader_type spatial;
 
-// One row per animation frame, three texels (3x4 matrix rows) per bone.
+// One row per animation frame, three texels (3x4 matrix rows) per bone. Rows from 4000 on are ragdolls.
 uniform sampler2D poses : filter_nearest;
+uniform sampler2D live_poses : filter_nearest;
 uniform vec3 skin_tones[15];
 uniform vec3 hair_colors[31];
+uniform int upper_mask;
+uniform int hips_bone;
+uniform int abdomen_bone;
+uniform int neck_bone;
+uniform int head_bone;
+uniform vec3 neck_bind;
+uniform vec3 abdomen_bind;
 
 // CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (0 as is, 1 skin, 2 hair,
-// 3 clothing colour, 4 a darker part of a shoe).
+// 3 clothing colour, 4 eyelid, 5 mouth: there CUSTOM2.r is the height below the upper edge of the plate, 6 a darker
+// part of a shoe).
 // Instance colour = clothing colour (alpha 0: keep the model's own).
-// Instance custom = frame row, previous frame row, share of the previous row, skin * 128 + cover * 32 + hair.
+// Instance custom, whole numbers below 2^24:
+//   x = row0 * 4096 + row1, y = row2 * 4096 + upper row,
+//   z = weight1 * 65536 + weight2 * 256 + upper weight (each 0..255),
+//   w = (skin * 128 + cover * 32 + hair) + gaze (0..63) * 2048 + jaw (0..7) * 131072 + stoop * 1048576.
 // Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
 varying vec3 paint;
 
+vec4 pose_texel(int column, int row) {
+	return row >= 4000 ? texelFetch(live_poses, ivec2(column, row - 4000), 0) : texelFetch(poses, ivec2(column, row), 0);
+}
+
 mat4 bone(int index, int row) {
-	vec4 a = texelFetch(poses, ivec2(index * 3, row), 0);
-	vec4 b = texelFetch(poses, ivec2(index * 3 + 1, row), 0);
-	vec4 c = texelFetch(poses, ivec2(index * 3 + 2, row), 0);
+	vec4 a = pose_texel(index * 3, row);
+	vec4 b = pose_texel(index * 3 + 1, row);
+	vec4 c = pose_texel(index * 3 + 2, row);
 	return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0));
 }
 
-mat4 pose(vec4 indices, vec4 weights, int row) {
-	mat4 m = bone(int(indices.x), row) * weights.x;
-	if (weights.y > 0.0) m += bone(int(indices.y), row) * weights.y;
-	if (weights.z > 0.0) m += bone(int(indices.z), row) * weights.z;
-	if (weights.w > 0.0) m += bone(int(indices.w), row) * weights.w;
+mat4 base_bone(int index, ivec3 rows, vec2 share) {
+	mat4 m = bone(index, rows.x) * (1.0 - share.x - share.y);
+	if (share.x > 0.0) m += bone(index, rows.y) * share.x;
+	if (share.y > 0.0) m += bone(index, rows.z) * share.y;
 	return m;
 }
 
-void vertex() {
-	mat4 m = pose(CUSTOM0, CUSTOM1, int(INSTANCE_CUSTOM.x));
-	vec4 moved = m * vec4(VERTEX, 1.0);
-	if (INSTANCE_CUSTOM.z > 0.0) {
-		moved = mix(moved, pose(CUSTOM0, CUSTOM1, int(INSTANCE_CUSTOM.y)) * vec4(VERTEX, 1.0), INSTANCE_CUSTOM.z);
-	}
-	VERTEX = moved.xyz;
+mat4 mixed_bone(int index, ivec3 rows, vec2 share, int upper_row, float upper, mat4 carried) {
+	mat4 m = base_bone(index, rows, share);
+	// the upper body of another clip, carried on the hips of the base
+	if (upper > 0.0 && (upper_mask & (1 << index)) != 0) m = m * (1.0 - upper) + carried * bone(index, upper_row) * upper;
+	return m;
+}
 
-	int person = int(INSTANCE_CUSTOM.w);
+vec3 turned(vec3 point, vec3 pivot, vec3 axis, float angle) {
+	vec3 d = point - pivot;
+	return pivot + d * cos(angle) + cross(axis, d) * sin(angle) + axis * dot(axis, d) * (1.0 - cos(angle));
+}
+
+void vertex() {
+	ivec4 bits = ivec4(INSTANCE_CUSTOM + vec4(0.5));
+	ivec3 rows = ivec3(bits.x / 4096, bits.x % 4096, bits.y / 4096);
+	int upper_row = bits.y % 4096;
+	vec2 share = vec2(float(bits.z / 65536), float((bits.z / 256) % 256)) / 255.0;
+	float upper = float(bits.z % 256) / 255.0;
+	int person = bits.w % 2048;
+	float gaze = (float((bits.w / 2048) % 64) - 32.0) / 26.0;
+	float jaw = float((bits.w / 131072) % 8) / 7.0;
+	bool stoop = bits.w / 1048576 > 0;
 	int kind = int(CUSTOM2.a + 0.5);
+
+	vec3 v = VERTEX;
+	if (kind == 4) {
+		// eyelids close now and then, each person at their own moment
+		float t = fract((TIME + float(person) * 0.173) / (2.6 + float(person % 17) * 0.13));
+		v.y += CUSTOM2.r * (t < 0.045 ? 0.0 : 1.0);
+	} else if (kind == 5) v.y += CUSTOM2.r * (1.0 - jaw);
+
+	mat4 carried = mat4(1.0);
+	if (upper > 0.0) carried = base_bone(hips_bone, rows, share) * inverse(bone(hips_bone, upper_row));
+	mat4 m = mat4(0.0);
+	float head_share = 0.0;
+	float trunk_share = 0.0;
+	for (int i = 0; i < 4; i++) {
+		float w = CUSTOM1[i];
+		if (w <= 0.0) continue;
+		int b = int(CUSTOM0[i]);
+		m += mixed_bone(b, rows, share, upper_row, upper, carried) * w;
+		if (b == head_bone) head_share += w;
+		else if (b == neck_bone) head_share += w * 0.4;
+		if ((upper_mask & (1 << b)) != 0) trunk_share += w;
+	}
+	vec3 moved = (m * vec4(v, 1.0)).xyz;
+	if (head_share > 0.0 && gaze != 0.0) {
+		vec3 neck = (mixed_bone(neck_bone, rows, share, upper_row, upper, carried) * vec4(neck_bind, 1.0)).xyz;
+		moved = turned(moved, neck, vec3(0.0, 1.0, 0.0), -gaze * head_share);
+	}
+	if (stoop && trunk_share > 0.0) {
+		vec3 waist = (mixed_bone(abdomen_bone, rows, share, upper_row, upper, carried) * vec4(abdomen_bind, 1.0)).xyz;
+		moved = turned(moved, waist, vec3(1.0, 0.0, 0.0), 0.14 * trunk_share);
+	}
+	VERTEX = moved;
+
 	paint = CUSTOM2.rgb;
 	if (kind == 1) paint = pow(skin_tones[person / 128], vec3(2.2)) * CUSTOM2.r;
 	else if (kind == 2) {
@@ -45,7 +106,9 @@ void vertex() {
 		paint = pow(mix(hair_colors[person % 32], skin_tones[person / 128], bare), vec3(2.2)) * CUSTOM2.r;
 	}
 	else if (kind == 3 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2));
-	else if (kind == 4 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
+	else if (kind == 4) paint = pow(skin_tones[person / 128], vec3(2.2)) * 0.93;
+	else if (kind == 5) paint = vec3(0.035, 0.012, 0.01);
+	else if (kind == 6 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
 }
 
 void fragment() {

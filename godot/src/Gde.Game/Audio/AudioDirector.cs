@@ -69,6 +69,9 @@ public sealed partial class AudioDirector : Node
     /// <summary>Folder with the recordings; default game/audio of the repository. Set before the node enters the tree.</summary>
     public string? AudioRoot { get; set; }
 
+    /// <summary>Keep the radio choices and what was heard; off for test and screenshot runs. Set before the node enters the tree.</summary>
+    public bool Persist { get; set; }
+
     private static float Db(double linear) => (float)Mathf.LinearToDb(Math.Max(linear, 0.0001));
 
     public override void _Ready()
@@ -79,6 +82,7 @@ public sealed partial class AudioDirector : Node
         _sfx = JsonSerializer.Deserialize<Dictionary<string, SfxInfo>>(File.ReadAllText(Path.Combine(data, "sfx.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         SetupBuses();
+        SetupCategories();
         (_masterBus, _musicBus, _voiceBus) = (AudioServer.GetBusIndex(MasterBus), AudioServer.GetBusIndex(MusicBus), AudioServer.GetBusIndex(VoiceBus));
         (_worldBus, _ambienceBus, _engineBus) = (AudioServer.GetBusIndex(WorldBus), AudioServer.GetBusIndex(AmbienceBus), AudioServer.GetBusIndex(EngineBus));
         _scoreBus = AudioServer.GetBusIndex(ScoreBus);
@@ -94,7 +98,9 @@ public sealed partial class AudioDirector : Node
         SetupPeople(data);
         SetupRadio(File.ReadAllText(Path.Combine(data, "radio.json")));
         SetupUi();
+        SetupChatter(data);
         ApplyVolumes();
+        Recall();
     }
 
     private static AudioStreamPlayer3D Spatial(string bus) => new()
@@ -102,7 +108,8 @@ public sealed partial class AudioDirector : Node
         Bus = bus,
         // distance is applied with the game's own curve; Godot only pans
         AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled,
-        AttenuationFilterDb = 0,
+        AttenuationFilterDb = -24,
+        AttenuationFilterCutoffHz = 20000,
     };
 
     private static void SetupBuses()
@@ -153,6 +160,7 @@ public sealed partial class AudioDirector : Node
         BusLevel(_masterBus, _muted ? 0 : Mix.Master * _master);
         BusLevel(_worldBus, _sfxVolume * Mix.Sfx);
         BusLevel(_voiceBus, _voiceVolume);
+        AudioServer.SetBusEffectEnabled(_monoBus, 0, _monoWanted);
         BusLevel(_uiBus, _sfxVolume * Mix.Sfx);
     }
 
@@ -181,9 +189,12 @@ public sealed partial class AudioDirector : Node
     /// Plays a one-shot from game/audio/sfx by its key (data-src/audio/sfx.json). Without a position it is heard flat.
     /// False when the key is unknown, out of range or still cooling down.
     /// </summary>
-    public bool PlaySfx(string key, WorldPos? position = null, double gain = 1)
+    public bool PlaySfx(string key, WorldPos? position = null, double gain = 1) => Sound(key, position, gain, false);
+
+    private bool Sound(string key, WorldPos? position, double gain, bool arrived)
     {
         var synthetic = key.StartsWith("synth_", StringComparison.Ordinal);
+        if (!synthetic && !_sfx.ContainsKey(key)) key = Variant(key);
         if (!_sfx.TryGetValue(key, out var info))
         {
             if (!synthetic || Array.IndexOf(Synth.Keys, key) < 0) return false;
@@ -192,6 +203,12 @@ public sealed partial class AudioDirector : Node
         }
         var distance = position is { } p ? Distance(p) : 0;
         if (distance > info.Range) return false;
+        // a far bang is heard late
+        if (!arrived && Mix.ArrivalDelay(distance) is > 0.12 and var late)
+        {
+            _delayed.Add((_now + late, key, position, -gain));
+            return true;
+        }
         if (info.Gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < info.Gap) return false;
         if ((synthetic ? _clips.Synthetic(key) : _clips.Load($"sfx/{key}.ogg")) is not { } stream) return false;
         _lastPlayed[key] = _now;
@@ -201,9 +218,10 @@ public sealed partial class AudioDirector : Node
         var level = gain * info.Gain * Mix.CategoryLevel(info.Category) * Math.Pow(10, (_random.NextDouble() * 2 - 1) * 1.5 / 20);
         if (position is { } source)
         {
-            var player = _spatial[_nextSpatial++ % Voices];
+            if (Voice(info.Category) is not { } player) return false;
             player.Stream = stream;
             player.Position = Relative(source);
+            player.AttenuationFilterCutoffHz = (float)Mix.AirLowpassHz(distance);
             player.VolumeDb = Db(level * Mix.DistanceGain(distance, info.Reference));
             player.PitchScale = rate;
             player.Play();
@@ -212,12 +230,27 @@ public sealed partial class AudioDirector : Node
         {
             var player = _flat[_nextFlat++ % FlatVoices];
             player.Stream = stream;
-            player.Bus = info.Category == "ui" ? UiBus : WorldBus;
+            player.Bus = info.Category == "ui" ? UiBus : Bus(info.Category);
             player.VolumeDb = Db(level);
             player.PitchScale = rate;
             player.Play();
         }
         return true;
+    }
+
+    // a group of recordings ("ui_bag_open"): one of its numbered variants, not the last one again
+    private readonly Dictionary<string, List<string>> _variants = [];
+    private readonly Dictionary<string, int> _lastVariant = [];
+
+    private string Variant(string group)
+    {
+        if (!_variants.TryGetValue(group, out var keys))
+            _variants[group] = keys = _sfx.Keys.Where(k => k.StartsWith(group + "_", StringComparison.Ordinal) && int.TryParse(k.AsSpan(group.Length + 1), out _)).ToList();
+        if (keys.Count == 0) return group;
+        var index = _random.Next(keys.Count);
+        if (keys.Count > 1 && index == _lastVariant.GetValueOrDefault(group, -1)) index = (index + 1) % keys.Count;
+        _lastVariant[group] = index;
+        return keys[index];
     }
 
     /// <summary>A single footstep: surface is klinkers, asfalt, gras, wood, wet, grind, zand, metaal or binnen (or an alias).</summary>
@@ -244,6 +277,7 @@ public sealed partial class AudioDirector : Node
     public override void _ExitTree()
     {
         GetTree().NodeAdded -= Listen;
+        Remember();
         // let go of every stream before the engine counts what is left
         foreach (var child in GetChildren())
         {
@@ -251,6 +285,26 @@ public sealed partial class AudioDirector : Node
             else if (child is AudioStreamPlayer3D spatial) (spatial.Playing, spatial.Stream) = (false, null);
         }
         _clips.Clear();
+    }
+
+    // the radio choices and what was heard belong to the player on this machine, not to the world
+    private const string Memory = "user://audio.json";
+
+    private void Remember()
+    {
+        if (!Persist) return;
+        using var file = Godot.FileAccess.Open(Memory, Godot.FileAccess.ModeFlags.Write);
+        file?.StoreString(Save().ToJsonString());
+    }
+
+    private void Recall()
+    {
+        if (!Persist || !Godot.FileAccess.FileExists(Memory)) return;
+        try
+        {
+            if (JsonNode.Parse(Godot.FileAccess.GetFileAsString(Memory)) is JsonObject save) Load(save);
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException) { GD.PushWarning($"audio: {Memory} is unreadable"); }
     }
 
     public override void _Process(double delta)
@@ -261,7 +315,8 @@ public sealed partial class AudioDirector : Node
             var (at, key, position, gain) = _delayed[i];
             if (at > _now) continue;
             _delayed.RemoveAt(i);
-            PlaySfx(key, position, gain);
+            // a negative level marks a sound that has already travelled
+            Sound(key, position, Math.Abs(gain), gain < 0);
         }
         _speechLevel += (_speech.Duck(_now) - _speechLevel) * Math.Min(1, delta / (_speech.Duck(_now) > _speechLevel ? 0.25 : 1.2));
         UpdateVoice();
@@ -270,12 +325,17 @@ public sealed partial class AudioDirector : Node
         UpdateAmbience(delta);
         UpdateScore(delta);
         UpdateRadio(delta);
+        UpdateChatter(delta);
+        UpdateOneShots(delta);
+        DuckCategories();
     }
 
     /// <summary>The radio choices to keep in the save game.</summary>
     public JsonObject Save() => new()
     {
-        ["radio"] = RadioOn,
+        ["radio"] = RadioWanted,
+        ["banter"] = new JsonArray([.. _banter.Heard.Select(s => (JsonNode)s!)]),
+        ["routine"] = new JsonArray([.. _routine.Played.Select(s => (JsonNode)s!)]),
         ["channel"] = Channel,
         ["secrets"] = new JsonArray([.. _secrets.Select(s => (JsonNode)s!)]),
         ["history"] = new JsonArray([.. _history.Select(s => (JsonNode)s!)]),
@@ -294,6 +354,9 @@ public sealed partial class AudioDirector : Node
         _tracker.Reset();
         _feet.Reset();
         SelectChannel(save["channel"]?.GetValue<string>() ?? "gmusic");
-        RadioOn = save["radio"]?.GetValue<bool>() ?? true;
+        RadioWanted = save["radio"]?.GetValue<bool>() ?? true;
+        _banter.Load(save["banter"]?.AsArray().Select(s => s!.GetValue<string>()) ?? []);
+        _routine.Load(save["routine"]?.AsArray().Select(s => s!.GetValue<string>()) ?? []);
+        _triggers.Reset();
     }
 }

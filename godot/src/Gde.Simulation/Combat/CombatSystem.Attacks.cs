@@ -98,7 +98,7 @@ public sealed partial class CombatSystem
         for (var n = 0; n < count; n++)
         {
             var t = _near[n];
-            if (t.Child || !InCone(from, t.X, t.Y, aim, w.Range, cone) || NpcDead(t.Id)) continue;
+            if (!InCone(from, t.X, t.Y, aim, w.Range, cone) || NpcDead(t.Id)) continue;
             DamageNpc(f, t, damage, DamageKind.Melee, knock, dirX, dirY, from, context);
             landed = HitSurface.Body;
         }
@@ -186,7 +186,12 @@ public sealed partial class CombatSystem
                 VelX = Math.Cos(a) * w.Speed, VelY = Math.Sin(a) * w.Speed,
             };
         }
-        if (w.Kind == WeaponKind.Gun) context.Publish(new PedestrianDisturbance(DisturbanceKind.Gunshot, player.Position, GunshotHeard));
+        if (w.Kind == WeaponKind.Gun)
+        {
+            context.Publish(new PedestrianDisturbance(DisturbanceKind.Gunshot, player.Position, GunshotHeard));
+            // a mission handles its own police
+            if (!_around.MissionActive(f.Id)) context.Publish(new Gde.Police.PoliceOffence(f.Id, Gde.Police.Offence.Gunfire, player.Position));
+        }
     }
 
     private void TickBullets(SimContext context)
@@ -223,7 +228,7 @@ public sealed partial class CombatSystem
         for (var n = 0; n < count; n++)
         {
             var t = _near[n];
-            if (t.Child || NpcDead(t.Id)) continue;
+            if (NpcDead(t.Id)) continue;
             if (CombatMath.SegmentDistance(t.X, t.Y, from.X, from.Y, to.X, to.Y, out var u) > t.Radius + 0.12 || u >= best) continue;
             (best, surface, npc) = (u, HitSurface.Body, t);
         }
@@ -336,7 +341,7 @@ public sealed partial class CombatSystem
         for (var n = 0; n < count; n++)
         {
             var t = _near[n];
-            if (t.Child || NpcDead(t.Id)) continue;
+            if (NpcDead(t.Id)) continue;
             double dx = t.X - where.X, dy = t.Y - where.Y, d = Math.Sqrt(dx * dx + dy * dy);
             if (d >= reach) continue;
             var k = 1 - d / reach;

@@ -1,0 +1,1874 @@
+{
+ "format": 1,
+ "parts": [
+  {
+   "id": "kop",
+   "title": "diary.part.kop.title",
+   "date": "diary.part.kop.date",
+   "why": "diary.part.kop.why",
+   "recap": [],
+   "steps": [
+    "M00",
+    "h1x-flat",
+    "h1-vismarkt",
+    "M01",
+    "N3",
+    "h1x-verken",
+    "h1x-bakkie",
+    "h1x-bakkierit",
+    "N1",
+    "h1x-kopieer",
+    "W1",
+    "N2",
+    "h2-scooters",
+    "h2x-slalom",
+    "J1",
+    "h2-bon",
+    "h2x-stempel",
+    "h2x-route",
+    "M02",
+    "N4",
+    "h2x-proefrit",
+    "h2x-duif",
+    "h2x-paddepoel",
+    "h2x-loket",
+    "M03",
+    "h3-omroeper",
+    "h3-bert",
+    "h3-koos",
+    "M05",
+    "h3-fiets",
+    "N10",
+    "h3-kiezelweek",
+    "h3-borrel",
+    "h3-concierge",
+    "h3-plantsoen",
+    "h3-euroborg",
+    "h3-oosterhaven",
+    "h3x-pakketten",
+    "h3x-bezorgdag",
+    "h3x-padel",
+    "h3x-soep",
+    "h3x-soepronde",
+    "h3x-verkencentrum",
+    "h3x-dobbe",
+    "h3x-viskist",
+    "h3x-eierbal",
+    "h3x-krant",
+    "h3x-krantenwijk",
+    "h3x-verkennoord",
+    "h3x-verhuizing",
+    "h3x-verhuisbus",
+    "h3x-verkenoost",
+    "h3x-balie",
+    "h3x-studiebalie",
+    "h3x-eierbal2",
+    "h3x-kamerkoning",
+    "h3x-kamerdienst",
+    "h3x-verkenzuid",
+    "h3x-label",
+    "h3x-labelwerk",
+    "h3x-verkenwest",
+    "h3x-verkenpad",
+    "N8",
+    "h12-hoving",
+    "h12y-bus",
+    "M04",
+    "h12y-bewaking",
+    "h12d-joost",
+    "h12-henk",
+    "h12d-plattegrond",
+    "h12d-rondes",
+    "h12d-gereedschap",
+    "h12y-omroep",
+    "h12y-wolkenhal",
+    "h12y-route",
+    "h12y-oogtv",
+    "h12d-avond",
+    "M06",
+    "h16-oudwoude"
+   ]
+  },
+  {
+   "id": "romp",
+   "title": "diary.part.romp.title",
+   "date": "diary.part.romp.date",
+   "why": "diary.part.romp.why",
+   "recap": [
+    {
+     "text": "diary.part.romp.recap0",
+     "after": "M06"
+    },
+    {
+     "text": "diary.part.romp.recap1",
+     "after": "M06"
+    },
+    {
+     "text": "diary.part.romp.recap2",
+     "after": "M01"
+    },
+    {
+     "text": "diary.part.romp.recap3",
+     "after": "N8"
+    }
+   ],
+   "steps": [
+    "T1",
+    "M09",
+    "h4x-wierde",
+    "K1",
+    "h4-beheer",
+    "T2",
+    "N6",
+    "N5",
+    "h4-aaltje",
+    "h4y-markt",
+    "h4y-kraam",
+    "h4y-eieren",
+    "h4y-melk",
+    "h4y-soep",
+    "h4x-melken",
+    "h4x-melkwerk",
+    "h4x-dijk",
+    "h4x-dorpen",
+    "h4x-bel",
+    "h5-mand",
+    "J3",
+    "h5d-joost",
+    "h5-ypie",
+    "h5d-melken",
+    "h5-weer",
+    "h5d-hooi",
+    "M10",
+    "A1",
+    "h5-loonwerker",
+    "h5-oogstfeest",
+    "h5d-sleutel",
+    "h5d-rond",
+    "h5y-wieden",
+    "h5y-hooi",
+    "h5y-bieten",
+    "h5y-kraam",
+    "h5y-erf",
+    "V1",
+    "h6d-tactiek",
+    "h6-bord",
+    "h6-scheids",
+    "h6d-invaller",
+    "h6d-hilbrand",
+    "V2",
+    "h6d-handschoen",
+    "V3",
+    "h6x-training",
+    "h6x-oefenduel",
+    "h6x-folders",
+    "h6x-kantine",
+    "h6x-bekerduel",
+    "h6-cafe",
+    "h6d-baflo",
+    "N11",
+    "N7",
+    "h7g-winkel",
+    "h7g-pieper",
+    "D1",
+    "D2",
+    "h7-wijziging",
+    "h7-toren",
+    "h7-rotonde",
+    "h7-pannenkoekenschip",
+    "h7-houtwal",
+    "h7w-voortuin",
+    "h7w-carnaval",
+    "d7x-wassink",
+    "d7x-wassinkrit",
+    "d7x-megafoon",
+    "d7x-koffie",
+    "d7x-rooster",
+    "d7x-noodlijn",
+    "D3",
+    "h7x-spoor",
+    "h7x-schoolrit",
+    "h7x-nachttaxi",
+    "h7x-lijn",
+    "h7x-dienstrooster",
+    "K2",
+    "Z1",
+    "d8x-heup",
+    "Z2",
+    "d8x-eerstevaart",
+    "d8x-vaart",
+    "Z3",
+    "d8x-reitdiep",
+    "h8-rubberboot",
+    "d8x-touwtje",
+    "h8x-rondvaart",
+    "h8x-tour",
+    "h8x-veer",
+    "h8x-wad",
+    "h8x-binnenvaart",
+    "N12",
+    "M07",
+    "M08",
+    "h11-mem",
+    "h11-inschrijving",
+    "h11y-plan",
+    "d11x-eieren",
+    "h11y-meel",
+    "h11y-zout",
+    "h11y-mosterd",
+    "d11x-lijn",
+    "h11y-proef",
+    "h11y-koken",
+    "h11y-serveren",
+    "d11x-bak",
+    "h11y-jury",
+    "h11y-brief",
+    "h11y-vergunning",
+    "M11"
+   ]
+  },
+  {
+   "id": "staart",
+   "title": "diary.part.staart.title",
+   "date": "diary.part.staart.date",
+   "why": "diary.part.staart.why",
+   "recap": [
+    {
+     "text": "diary.part.staart.recap0",
+     "after": "M10"
+    },
+    {
+     "text": "diary.part.staart.recap1",
+     "after": "M08"
+    },
+    {
+     "text": "diary.part.staart.recap2",
+     "after": "h11y-zout"
+    },
+    {
+     "text": "diary.part.staart.recap3",
+     "after": "h11-mem"
+    },
+    {
+     "text": "diary.part.staart.recap4",
+     "after": "M20"
+    },
+    {
+     "text": "diary.part.staart.recap5",
+     "after": "M13"
+    }
+   ],
+   "steps": [
+    "M12",
+    "M15",
+    "L1",
+    "L2",
+    "dlx-windwijzer",
+    "dlx-vliegles",
+    "dlx-ambulance",
+    "dlx-rondvluchten",
+    "dlx-luchtfoto",
+    "dlx-spandoek",
+    "dlx-eindvlucht",
+    "dlx-brevet",
+    "h9-pont",
+    "h9-kip",
+    "h9-afslag",
+    "h9-zandbank",
+    "h9-reddingspost",
+    "h9-wadgids",
+    "h9-zeehonden",
+    "h9-dijkgraaf",
+    "h9-veer",
+    "h9g-jutter",
+    "h9-vogelhut",
+    "h9g-donker",
+    "h9y-veer",
+    "h9y-loods",
+    "h9y-strand",
+    "h9y-eems",
+    "h9y-binnen",
+    "h9y-rondvaart",
+    "J4",
+    "N9",
+    "d10x-tjeerd",
+    "d10x-wijkronde",
+    "h10-lamp",
+    "d10x-koelkast",
+    "J6",
+    "h10-euroborg",
+    "d10x-avond",
+    "h10s-straatkrant",
+    "h10s-beiaard",
+    "h10-bestelling",
+    "h10x-bieten",
+    "h10x-balen",
+    "h10x-boerderij",
+    "h10x-stand",
+    "h10x-feest",
+    "M13",
+    "K3",
+    "M14",
+    "J2",
+    "h13y-balen",
+    "W2",
+    "h13-bankje",
+    "T3",
+    "h13y-kermis",
+    "M16",
+    "A2"
+   ]
+  },
+  {
+   "id": "zuid",
+   "title": "diary.part.zuid.title",
+   "date": "diary.part.zuid.date",
+   "why": "diary.part.zuid.why",
+   "recap": [
+    {
+     "text": "diary.part.zuid.recap0",
+     "after": "M16"
+    },
+    {
+     "text": "diary.part.zuid.recap1",
+     "after": "M16"
+    },
+    {
+     "text": "diary.part.zuid.recap2",
+     "after": "M19"
+    }
+   ],
+   "steps": [
+    "M17",
+    "h14y-brug",
+    "M18",
+    "h14y-melk",
+    "J5",
+    "M19",
+    "h14-perron",
+    "h14-kanaal",
+    "h14-terapel",
+    "T4",
+    "M20",
+    "M21"
+   ]
+  },
+  {
+   "id": "ontzet",
+   "title": "diary.part.ontzet.title",
+   "date": "diary.part.ontzet.date",
+   "why": "diary.part.ontzet.why",
+   "recap": [
+    {
+     "text": "diary.part.ontzet.recap0",
+     "after": "M20"
+    },
+    {
+     "text": "diary.part.ontzet.recap1",
+     "after": "M21"
+    },
+    {
+     "text": "diary.part.ontzet.recap2",
+     "after": "M25"
+    }
+   ],
+   "steps": [
+    "F1",
+    "M22",
+    "d15x-pand",
+    "h15-horloge",
+    "h15y-geld",
+    "h15-jas",
+    "h15y-stoelen",
+    "h15-brief",
+    "d15x-tamtes",
+    "h15y-loket",
+    "h15y-zitting",
+    "h15y-uitnodigingen",
+    "h15y-nachttaxi",
+    "F2",
+    "d15x-eerstebak",
+    "d15x-proefdag",
+    "d16x-route",
+    "M23",
+    "M24",
+    "h16y-suiker",
+    "M25",
+    "h16y-school",
+    "d16x-taxi",
+    "d16x-hindrik",
+    "M26",
+    "F3",
+    "F4",
+    "F5",
+    "h16-vrijdag",
+    "h16-bankje",
+    "E"
+   ]
+  },
+  {
+   "id": "nazomer",
+   "title": "diary.part.nazomer.title",
+   "date": "diary.part.nazomer.date",
+   "why": "diary.part.nazomer.why",
+   "recap": [
+    {
+     "text": "diary.part.nazomer.recap0",
+     "after": "M26"
+    },
+    {
+     "text": "diary.part.nazomer.recap1",
+     "after": "M26"
+    },
+    {
+     "text": "diary.part.nazomer.recap2",
+     "after": "F5"
+    }
+   ],
+   "steps": [
+    "M27",
+    "M28",
+    "M29",
+    "T5",
+    "M30",
+    "F6"
+   ]
+  }
+ ],
+ "clues": [
+  {
+   "step": "W1",
+   "kind": "hart",
+   "title": "diary.clue0.title",
+   "text": "diary.clue0.text"
+  },
+  {
+   "step": "M01",
+   "kind": "taal",
+   "title": "diary.clue1.title",
+   "text": "diary.clue1.text"
+  },
+  {
+   "step": "M01",
+   "kind": "clue",
+   "title": "diary.clue2.title",
+   "text": "diary.clue2.text"
+  },
+  {
+   "step": "M01",
+   "kind": "clue",
+   "title": "diary.clue3.title",
+   "text": "diary.clue3.text"
+  },
+  {
+   "step": "M02",
+   "kind": "clue",
+   "title": "diary.clue4.title",
+   "text": "diary.clue4.text"
+  },
+  {
+   "step": "h12-hoving",
+   "kind": "hart",
+   "title": "diary.clue5.title",
+   "text": "diary.clue5.text"
+  },
+  {
+   "step": "M03",
+   "kind": "clue",
+   "title": "diary.clue6.title",
+   "text": "diary.clue6.text"
+  },
+  {
+   "step": "M03",
+   "kind": "clue",
+   "title": "diary.clue7.title",
+   "text": "diary.clue7.text"
+  },
+  {
+   "step": "M04",
+   "kind": "clue",
+   "title": "diary.clue8.title",
+   "text": "diary.clue8.text"
+  },
+  {
+   "step": "M05",
+   "kind": "clue",
+   "title": "diary.clue9.title",
+   "text": "diary.clue9.text"
+  },
+  {
+   "step": "h12-hoving",
+   "kind": "hart",
+   "title": "diary.clue10.title",
+   "text": "diary.clue10.text"
+  },
+  {
+   "step": "M06",
+   "kind": "clue",
+   "title": "diary.clue11.title",
+   "text": "diary.clue11.text"
+  },
+  {
+   "step": "M06",
+   "kind": "hart",
+   "title": "diary.clue12.title",
+   "text": "diary.clue12.text"
+  },
+  {
+   "step": "M07",
+   "kind": "clue",
+   "title": "diary.clue13.title",
+   "text": "diary.clue13.text"
+  },
+  {
+   "step": "M07",
+   "kind": "hart",
+   "title": "diary.clue14.title",
+   "text": "diary.clue14.text"
+  },
+  {
+   "step": "M08",
+   "kind": "clue",
+   "title": "diary.clue15.title",
+   "text": "diary.clue15.text"
+  },
+  {
+   "step": "M08",
+   "kind": "clue",
+   "title": "diary.clue16.title",
+   "text": "diary.clue16.text"
+  },
+  {
+   "step": "M08",
+   "kind": "hart",
+   "title": "diary.clue17.title",
+   "text": "diary.clue17.text"
+  },
+  {
+   "step": "M09",
+   "kind": "clue",
+   "title": "diary.clue18.title",
+   "text": "diary.clue18.text"
+  },
+  {
+   "step": "M09",
+   "kind": "hart",
+   "title": "diary.clue19.title",
+   "text": "diary.clue19.text"
+  },
+  {
+   "step": "M10",
+   "kind": "clue",
+   "title": "diary.clue20.title",
+   "text": "diary.clue20.text"
+  },
+  {
+   "step": "M10",
+   "kind": "hart",
+   "title": "diary.clue21.title",
+   "text": "diary.clue21.text"
+  },
+  {
+   "step": "M11",
+   "kind": "clue",
+   "title": "diary.clue22.title",
+   "text": "diary.clue22.text"
+  },
+  {
+   "step": "M11",
+   "kind": "clue",
+   "title": "diary.clue23.title",
+   "text": "diary.clue23.text"
+  },
+  {
+   "step": "M11",
+   "kind": "hart",
+   "title": "diary.clue24.title",
+   "text": "diary.clue24.text"
+  },
+  {
+   "step": "M12",
+   "kind": "clue",
+   "title": "diary.clue25.title",
+   "text": "diary.clue25.text"
+  },
+  {
+   "step": "M12",
+   "kind": "hart",
+   "title": "diary.clue26.title",
+   "text": "diary.clue26.text"
+  },
+  {
+   "step": "M13",
+   "kind": "clue",
+   "title": "diary.clue27.title",
+   "text": "diary.clue27.text"
+  },
+  {
+   "step": "M13",
+   "kind": "hart",
+   "title": "diary.clue28.title",
+   "text": "diary.clue28.text"
+  },
+  {
+   "step": "M14",
+   "kind": "clue",
+   "title": "diary.clue29.title",
+   "text": "diary.clue29.text"
+  },
+  {
+   "step": "M14",
+   "kind": "hart",
+   "title": "diary.clue30.title",
+   "text": "diary.clue30.text"
+  },
+  {
+   "step": "M15",
+   "kind": "clue",
+   "title": "diary.clue31.title",
+   "text": "diary.clue31.text"
+  },
+  {
+   "step": "M16",
+   "kind": "clue",
+   "title": "diary.clue32.title",
+   "text": "diary.clue32.text"
+  },
+  {
+   "step": "M16",
+   "kind": "hart",
+   "title": "diary.clue33.title",
+   "text": "diary.clue33.text"
+  },
+  {
+   "step": "M17",
+   "kind": "clue",
+   "title": "diary.clue34.title",
+   "text": "diary.clue34.text"
+  },
+  {
+   "step": "M17",
+   "kind": "clue",
+   "title": "diary.clue35.title",
+   "text": "diary.clue35.text"
+  },
+  {
+   "step": "M17",
+   "kind": "clue",
+   "title": "diary.clue36.title",
+   "text": "diary.clue36.text"
+  },
+  {
+   "step": "M17",
+   "kind": "hart",
+   "title": "diary.clue37.title",
+   "text": "diary.clue37.text"
+  },
+  {
+   "step": "M18",
+   "kind": "clue",
+   "title": "diary.clue38.title",
+   "text": "diary.clue38.text"
+  },
+  {
+   "step": "M18",
+   "kind": "clue",
+   "title": "diary.clue39.title",
+   "text": "diary.clue39.text"
+  },
+  {
+   "step": "M18",
+   "kind": "clue",
+   "title": "diary.clue40.title",
+   "text": "diary.clue40.text"
+  },
+  {
+   "step": "M18",
+   "kind": "hart",
+   "title": "diary.clue41.title",
+   "text": "diary.clue41.text"
+  },
+  {
+   "step": "M18",
+   "kind": "hart",
+   "title": "diary.clue42.title",
+   "text": "diary.clue42.text"
+  },
+  {
+   "step": "M19",
+   "kind": "clue",
+   "title": "diary.clue43.title",
+   "text": "diary.clue43.text"
+  },
+  {
+   "step": "M19",
+   "kind": "clue",
+   "title": "diary.clue44.title",
+   "text": "diary.clue44.text"
+  },
+  {
+   "step": "M19",
+   "kind": "hart",
+   "title": "diary.clue45.title",
+   "text": "diary.clue45.text"
+  },
+  {
+   "step": "M20",
+   "kind": "clue",
+   "title": "diary.clue46.title",
+   "text": "diary.clue46.text"
+  },
+  {
+   "step": "M20",
+   "kind": "clue",
+   "title": "diary.clue47.title",
+   "text": "diary.clue47.text"
+  },
+  {
+   "step": "M20",
+   "kind": "hart",
+   "title": "diary.clue48.title",
+   "text": "diary.clue48.text"
+  },
+  {
+   "step": "M21",
+   "kind": "clue",
+   "title": "diary.clue49.title",
+   "text": "diary.clue49.text"
+  },
+  {
+   "step": "M21",
+   "kind": "hart",
+   "title": "diary.clue50.title",
+   "text": "diary.clue50.text"
+  },
+  {
+   "step": "M22",
+   "kind": "hart",
+   "title": "diary.clue51.title",
+   "text": "diary.clue51.text"
+  },
+  {
+   "step": "M22",
+   "kind": "clue",
+   "title": "diary.clue52.title",
+   "text": "diary.clue52.text"
+  },
+  {
+   "step": "M23",
+   "kind": "clue",
+   "title": "diary.clue53.title",
+   "text": "diary.clue53.text"
+  },
+  {
+   "step": "M24",
+   "kind": "clue",
+   "title": "diary.clue54.title",
+   "text": "diary.clue54.text"
+  },
+  {
+   "step": "M25",
+   "kind": "clue",
+   "title": "diary.clue55.title",
+   "text": "diary.clue55.text"
+  },
+  {
+   "step": "M27",
+   "kind": "hart",
+   "title": "diary.clue56.title",
+   "text": "diary.clue56.text"
+  },
+  {
+   "step": "M28",
+   "kind": "hart",
+   "title": "diary.clue57.title",
+   "text": "diary.clue57.text"
+  },
+  {
+   "step": "M29",
+   "kind": "hart",
+   "title": "diary.clue58.title",
+   "text": "diary.clue58.text"
+  },
+  {
+   "step": "M30",
+   "kind": "clue",
+   "title": "diary.clue59.title",
+   "text": "diary.clue59.text"
+  },
+  {
+   "step": "M30",
+   "kind": "hart",
+   "title": "diary.clue60.title",
+   "text": "diary.clue60.text"
+  },
+  {
+   "step": "M30",
+   "kind": "clue",
+   "title": "diary.clue61.title",
+   "text": "diary.clue61.text"
+  },
+  {
+   "step": "M26",
+   "kind": "clue",
+   "title": "diary.clue62.title",
+   "text": "diary.clue62.text"
+  },
+  {
+   "step": "M26",
+   "kind": "hart",
+   "title": "diary.clue63.title",
+   "text": "diary.clue63.text"
+  },
+  {
+   "step": "h11-mem",
+   "kind": "hart",
+   "title": "diary.clue64.title",
+   "text": "diary.clue64.text"
+  },
+  {
+   "step": "h11-inschrijving",
+   "kind": "clue",
+   "title": "diary.clue65.title",
+   "text": "diary.clue65.text"
+  },
+  {
+   "step": "h12-hoving",
+   "kind": "clue",
+   "title": "diary.clue66.title",
+   "text": "diary.clue66.text"
+  },
+  {
+   "step": "h12-henk",
+   "kind": "hart",
+   "title": "diary.clue67.title",
+   "text": "diary.clue67.text"
+  },
+  {
+   "step": "h13-bankje",
+   "kind": "hart",
+   "title": "diary.clue68.title",
+   "text": "diary.clue68.text"
+  },
+  {
+   "step": "h14-perron",
+   "kind": "hart",
+   "title": "diary.clue69.title",
+   "text": "diary.clue69.text"
+  },
+  {
+   "step": "h15-horloge",
+   "kind": "hart",
+   "title": "diary.clue70.title",
+   "text": "diary.clue70.text"
+  },
+  {
+   "step": "h15-jas",
+   "kind": "hart",
+   "title": "diary.clue71.title",
+   "text": "diary.clue71.text"
+  },
+  {
+   "step": "h15-brief",
+   "kind": "clue",
+   "title": "diary.clue72.title",
+   "text": "diary.clue72.text"
+  },
+  {
+   "step": "h16-oudwoude",
+   "kind": "hart",
+   "title": "diary.clue73.title",
+   "text": "diary.clue73.text"
+  },
+  {
+   "step": "F1",
+   "kind": "hart",
+   "title": "diary.clue74.title",
+   "text": "diary.clue74.text"
+  },
+  {
+   "step": "F2",
+   "kind": "hart",
+   "title": "diary.clue75.title",
+   "text": "diary.clue75.text"
+  },
+  {
+   "step": "F3",
+   "kind": "clue",
+   "title": "diary.clue76.title",
+   "text": "diary.clue76.text"
+  },
+  {
+   "step": "F4",
+   "kind": "clue",
+   "title": "diary.clue77.title",
+   "text": "diary.clue77.text"
+  },
+  {
+   "step": "F5",
+   "kind": "hart",
+   "title": "diary.clue78.title",
+   "text": "diary.clue78.text"
+  },
+  {
+   "step": "F5",
+   "kind": "hart",
+   "title": "diary.clue79.title",
+   "text": "diary.clue79.text"
+  },
+  {
+   "step": "h16-vrijdag",
+   "kind": "clue",
+   "title": "diary.clue80.title",
+   "text": "diary.clue80.text"
+  },
+  {
+   "step": "h16-bankje",
+   "kind": "hart",
+   "title": "diary.clue81.title",
+   "text": "diary.clue81.text"
+  },
+  {
+   "step": "F6",
+   "kind": "clue",
+   "title": "diary.clue82.title",
+   "text": "diary.clue82.text"
+  }
+ ],
+ "characters": [
+  {
+   "id": "tammo",
+   "name": "diary.who.tammo.name",
+   "speakers": [
+    "speaker.tammo"
+   ],
+   "role": "diary.who.tammo.role",
+   "bio": "diary.who.tammo.bio",
+   "quote": "diary.who.tammo.quote",
+   "relation": "diary.who.tammo.relation",
+   "grows": [
+    {
+     "after": "M23",
+     "text": "diary.who.tammo.grows0"
+    },
+    {
+     "after": "M26",
+     "text": "diary.who.tammo.grows1"
+    }
+   ],
+   "always": true,
+   "firstStep": "M00",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.tammo.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.tammo.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.tammo.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.tammo.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.tammo.fact4"
+    }
+   ]
+  },
+  {
+   "id": "anita",
+   "name": "diary.who.anita.name",
+   "speakers": [
+    "speaker.tessa"
+   ],
+   "role": "diary.who.anita.role",
+   "bio": "diary.who.anita.bio",
+   "quote": "diary.who.anita.quote",
+   "relation": "diary.who.anita.relation",
+   "grows": [
+    {
+     "after": "M23",
+     "text": "diary.who.anita.grows0"
+    },
+    {
+     "after": "M26",
+     "text": "diary.who.anita.grows1"
+    }
+   ],
+   "always": true,
+   "firstStep": "M00",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.anita.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.anita.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.anita.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.anita.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.anita.fact4"
+    }
+   ]
+  },
+  {
+   "id": "rikus",
+   "name": "diary.who.rikus.name",
+   "speakers": [
+    "speaker.rikus"
+   ],
+   "role": "diary.who.rikus.role",
+   "bio": "diary.who.rikus.bio",
+   "quote": "diary.who.rikus.quote",
+   "relation": "diary.who.rikus.relation",
+   "grows": [],
+   "firstStep": "M00",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.rikus.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.rikus.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.rikus.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.rikus.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.rikus.fact4"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.rikus.fact5"
+    }
+   ]
+  },
+  {
+   "id": "berend",
+   "name": "diary.who.berend.name",
+   "speakers": [
+    "speaker.berend-bos",
+    "speaker.bommen-berend",
+    "speaker.berend"
+   ],
+   "role": "diary.who.berend.role",
+   "bio": "diary.who.berend.bio",
+   "quote": "diary.who.berend.quote",
+   "relation": "diary.who.berend.relation",
+   "grows": [],
+   "firstStep": "M01",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.berend.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.berend.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.berend.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.berend.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.berend.fact4"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.berend.fact5"
+    }
+   ]
+  },
+  {
+   "id": "jelle",
+   "name": "diary.who.jelle.name",
+   "speakers": [
+    "speaker.jelle-terpstra",
+    "speaker.jelle"
+   ],
+   "role": "diary.who.jelle.role",
+   "bio": "diary.who.jelle.bio",
+   "quote": "diary.who.jelle.quote",
+   "relation": "diary.who.jelle.relation",
+   "grows": [],
+   "firstStep": "J1",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.jelle.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.jelle.fact1"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.jelle.fact2"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.jelle.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.jelle.fact4"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.jelle.fact5",
+     "from": "M03"
+    }
+   ]
+  },
+  {
+   "id": "durk",
+   "name": "diary.who.durk.name",
+   "speakers": [
+    "speaker.durk"
+   ],
+   "role": "diary.who.durk.role",
+   "bio": "diary.who.durk.bio",
+   "quote": "diary.who.durk.quote",
+   "relation": "diary.who.durk.relation",
+   "grows": [],
+   "firstStep": "M02",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.durk.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.durk.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.durk.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.durk.fact3"
+    }
+   ]
+  },
+  {
+   "id": "douwe",
+   "name": "diary.who.douwe.name",
+   "speakers": [
+    "speaker.douwe"
+   ],
+   "role": "diary.who.douwe.role",
+   "bio": "diary.who.douwe.bio",
+   "quote": "diary.who.douwe.quote",
+   "relation": "diary.who.douwe.relation",
+   "grows": [],
+   "firstStep": "M02",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.douwe.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.douwe.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.douwe.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.douwe.fact3"
+    }
+   ]
+  },
+  {
+   "id": "mem",
+   "name": "diary.who.mem.name",
+   "speakers": [
+    "speaker.mem-terpstra",
+    "speaker.gerda-terpstra",
+    "speaker.mem"
+   ],
+   "role": "diary.who.mem.role",
+   "bio": "diary.who.mem.bio",
+   "quote": "diary.who.mem.quote",
+   "relation": "diary.who.mem.relation",
+   "grows": [],
+   "firstStep": "M10",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.mem.fact0"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.mem.fact1"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.mem.fact2"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.mem.fact3"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.mem.fact4",
+     "from": "M20"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.mem.fact5",
+     "from": "M20"
+    }
+   ]
+  },
+  {
+   "id": "trijntje",
+   "name": "diary.who.trijntje.name",
+   "speakers": [
+    "speaker.oma-trijntje",
+    "speaker.trijntje"
+   ],
+   "role": "diary.who.trijntje.role",
+   "bio": "diary.who.trijntje.bio",
+   "quote": "diary.who.trijntje.quote",
+   "relation": "diary.who.trijntje.relation",
+   "grows": [],
+   "firstStep": "N8",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.trijntje.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.trijntje.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.trijntje.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.trijntje.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.trijntje.fact4"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.trijntje.fact5"
+    }
+   ]
+  },
+  {
+   "id": "bert",
+   "name": "diary.who.bert.name",
+   "speakers": [
+    "speaker.duivenmelker-bert",
+    "speaker.bert"
+   ],
+   "role": "diary.who.bert.role",
+   "bio": "diary.who.bert.bio",
+   "quote": "diary.who.bert.quote",
+   "relation": "diary.who.bert.relation",
+   "grows": [],
+   "firstStep": "N2",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.bert.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.bert.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.bert.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.bert.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.bert.fact4"
+    }
+   ]
+  },
+  {
+   "id": "torenwachter",
+   "name": "diary.who.torenwachter.name",
+   "speakers": [
+    "speaker.torenwachter"
+   ],
+   "role": "diary.who.torenwachter.role",
+   "bio": "diary.who.torenwachter.bio",
+   "quote": "diary.who.torenwachter.quote",
+   "relation": "diary.who.torenwachter.relation",
+   "grows": [],
+   "firstStep": "M01",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.torenwachter.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.torenwachter.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.torenwachter.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.torenwachter.fact3"
+    }
+   ]
+  },
+  {
+   "id": "sjabbe",
+   "name": "diary.who.sjabbe.name",
+   "speakers": [
+    "speaker.sjabbe"
+   ],
+   "role": "diary.who.sjabbe.role",
+   "bio": "diary.who.sjabbe.bio",
+   "quote": "diary.who.sjabbe.quote",
+   "relation": "diary.who.sjabbe.relation",
+   "grows": [],
+   "firstStep": "N1",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.sjabbe.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.sjabbe.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.sjabbe.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.sjabbe.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.sjabbe.fact4"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.sjabbe.fact5"
+    }
+   ]
+  },
+  {
+   "id": "jelmer",
+   "name": "diary.who.jelmer.name",
+   "speakers": [
+    "speaker.jelmer"
+   ],
+   "role": "diary.who.jelmer.role",
+   "bio": "diary.who.jelmer.bio",
+   "quote": "diary.who.jelmer.quote",
+   "relation": "diary.who.jelmer.relation",
+   "grows": [],
+   "firstStep": "M01",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.jelmer.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.jelmer.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.jelmer.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.jelmer.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.jelmer.fact4"
+    }
+   ]
+  },
+  {
+   "id": "sjoerd",
+   "name": "diary.who.sjoerd.name",
+   "speakers": [
+    "speaker.sjoerd"
+   ],
+   "role": "diary.who.sjoerd.role",
+   "bio": "diary.who.sjoerd.bio",
+   "quote": "diary.who.sjoerd.quote",
+   "relation": "diary.who.sjoerd.relation",
+   "grows": [],
+   "firstStep": "M05",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.sjoerd.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.sjoerd.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.sjoerd.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.sjoerd.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.sjoerd.fact4"
+    }
+   ]
+  },
+  {
+   "id": "femke",
+   "name": "diary.who.femke.name",
+   "speakers": [
+    "speaker.femke"
+   ],
+   "role": "diary.who.femke.role",
+   "bio": "diary.who.femke.bio",
+   "quote": "diary.who.femke.quote",
+   "relation": "diary.who.femke.relation",
+   "grows": [],
+   "firstStep": "h6d-invaller",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.femke.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.femke.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.femke.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.femke.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.femke.fact4"
+    }
+   ]
+  },
+  {
+   "id": "snackbar",
+   "name": "diary.who.snackbar.name",
+   "speakers": [
+    "speaker.snackbarhouder"
+   ],
+   "role": "diary.who.snackbar.role",
+   "bio": "diary.who.snackbar.bio",
+   "quote": "diary.who.snackbar.quote",
+   "relation": "diary.who.snackbar.relation",
+   "grows": [],
+   "firstStep": "W1",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.snackbar.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.snackbar.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.snackbar.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.snackbar.fact3"
+    }
+   ]
+  },
+  {
+   "id": "harm",
+   "name": "diary.who.harm.name",
+   "speakers": [
+    "speaker.harm",
+    "speaker.ome-harm"
+   ],
+   "role": "diary.who.harm.role",
+   "bio": "diary.who.harm.bio",
+   "quote": "diary.who.harm.quote",
+   "relation": "diary.who.harm.relation",
+   "grows": [],
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.harm.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.harm.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.harm.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.harm.fact3"
+    }
+   ]
+  },
+  {
+   "id": "geert",
+   "name": "diary.who.geert.name",
+   "speakers": [
+    "speaker.geert"
+   ],
+   "role": "diary.who.geert.role",
+   "bio": "diary.who.geert.bio",
+   "quote": "diary.who.geert.quote",
+   "relation": "diary.who.geert.relation",
+   "grows": [],
+   "firstStep": "M15",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.geert.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.geert.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.geert.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.geert.fact3"
+    }
+   ]
+  },
+  {
+   "id": "klaas",
+   "name": "diary.who.klaas.name",
+   "speakers": [
+    "speaker.kapitein-klaas",
+    "speaker.klaas"
+   ],
+   "role": "diary.who.klaas.role",
+   "bio": "diary.who.klaas.bio",
+   "quote": "diary.who.klaas.quote",
+   "relation": "diary.who.klaas.relation",
+   "grows": [],
+   "firstStep": "T2",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.klaas.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.klaas.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.klaas.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.klaas.fact3"
+    }
+   ]
+  },
+  {
+   "id": "wiebe",
+   "name": "diary.who.wiebe.name",
+   "speakers": [
+    "speaker.schipper-wiebe",
+    "speaker.wiebe"
+   ],
+   "role": "diary.who.wiebe.role",
+   "bio": "diary.who.wiebe.bio",
+   "quote": "diary.who.wiebe.quote",
+   "relation": "diary.who.wiebe.relation",
+   "grows": [],
+   "firstStep": "d7x-megafoon",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.wiebe.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.wiebe.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.wiebe.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.wiebe.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.wiebe.fact4"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.wiebe.fact5"
+    }
+   ]
+  },
+  {
+   "id": "dijkstra",
+   "name": "diary.who.dijkstra.name",
+   "speakers": [
+    "speaker.dokter-dijkstra",
+    "speaker.dijkstra"
+   ],
+   "role": "diary.who.dijkstra.role",
+   "bio": "diary.who.dijkstra.bio",
+   "quote": "diary.who.dijkstra.quote",
+   "relation": "diary.who.dijkstra.relation",
+   "grows": [],
+   "firstStep": "M12",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.dijkstra.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.dijkstra.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.dijkstra.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.dijkstra.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tessa",
+     "text": "diary.who.dijkstra.fact4",
+     "from": "M11"
+    }
+   ]
+  },
+  {
+   "id": "hilly",
+   "name": "diary.who.hilly.name",
+   "speakers": [
+    "speaker.hilly"
+   ],
+   "role": "diary.who.hilly.role",
+   "bio": "diary.who.hilly.bio",
+   "quote": "diary.who.hilly.quote",
+   "relation": "diary.who.hilly.relation",
+   "grows": [],
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.hilly.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.hilly.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.hilly.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.hilly.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.hilly.fact4"
+    }
+   ]
+  },
+  {
+   "id": "henk",
+   "name": "diary.who.henk.name",
+   "speakers": [
+    "speaker.henk"
+   ],
+   "role": "diary.who.henk.role",
+   "bio": "diary.who.henk.bio",
+   "quote": "diary.who.henk.quote",
+   "relation": "diary.who.henk.relation",
+   "grows": [],
+   "firstStep": "h12-henk",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.henk.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.henk.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.henk.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.henk.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.henk.fact4"
+    }
+   ]
+  },
+  {
+   "id": "rotor",
+   "name": "diary.who.rotor.name",
+   "speakers": [
+    "speaker.rotor-roelf"
+   ],
+   "role": "diary.who.rotor.role",
+   "bio": "diary.who.rotor.bio",
+   "quote": "diary.who.rotor.quote",
+   "relation": "diary.who.rotor.relation",
+   "grows": [],
+   "firstStep": "M12",
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.rotor.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.rotor.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.rotor.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.rotor.fact3"
+    },
+    {
+     "label": "diary.fact.voor-tammo",
+     "text": "diary.who.rotor.fact4"
+    }
+   ]
+  },
+  {
+   "id": "roelf",
+   "name": "diary.who.roelf.name",
+   "speakers": [
+    "speaker.boer-roelf",
+    "speaker.roelf"
+   ],
+   "role": "diary.who.roelf.role",
+   "bio": "diary.who.roelf.bio",
+   "quote": "diary.who.roelf.quote",
+   "relation": "diary.who.roelf.relation",
+   "grows": [],
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.roelf.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.roelf.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.roelf.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.roelf.fact3"
+    }
+   ]
+  },
+  {
+   "id": "hilje",
+   "name": "diary.who.hilje.name",
+   "speakers": [
+    "speaker.hilje"
+   ],
+   "role": "diary.who.hilje.role",
+   "bio": "diary.who.hilje.bio",
+   "quote": "diary.who.hilje.quote",
+   "relation": "diary.who.hilje.relation",
+   "grows": [],
+   "facts": [
+    {
+     "label": "diary.fact.leeftijd",
+     "text": "diary.who.hilje.fact0"
+    },
+    {
+     "label": "diary.fact.woont",
+     "text": "diary.who.hilje.fact1"
+    },
+    {
+     "label": "diary.fact.werk",
+     "text": "diary.who.hilje.fact2"
+    },
+    {
+     "label": "diary.fact.komt-uit",
+     "text": "diary.who.hilje.fact3"
+    }
+   ]
+  }
+ ]
+}

@@ -46,7 +46,7 @@ public sealed partial class PedestrianSystem
         {
             var i = Allocate();
             if (i < 0) return false;
-            Dress(i, role.Child ? AgeGroup.Child : AgeGroup.Adult, Role.Vignette, context);
+            Dress(i, AgeGroup.Adult, Role.Vignette, context);
             (_x[i], _y[i], _heading[i]) = (x + role.X, y + role.Y, role.Heading);
             (_vignette[i], _mood[i], _pose[i]) = (spot, Mood.Stand, role.Pose);
             if (node >= 0) _edge[i] = _net.FirstEdge(node);

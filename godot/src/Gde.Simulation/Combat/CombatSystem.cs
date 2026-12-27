@@ -265,6 +265,8 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
             case PlayerJoined j: Get(j.Player); break;
             case PlayerLeft l: Get(l.Player).Calm(); break;
             case DamagePlayer d: Hurt(Get(d.Player), d.Amount, d.Kind, context); break;
+            // in a vehicle the bodywork takes it
+            case Gde.Police.PoliceShotHit shot when !Get(shot.Player).InVehicle: Hurt(Get(shot.Player), shot.Damage, DamageKind.Bullet, context); break;
             case HealPlayer h: Heal(Get(h.Player), h.Amount); break;
             case FoodEaten e:
             {

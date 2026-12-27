@@ -310,35 +310,13 @@ internal sealed partial class TileBaker
         }
     }
 
-    // the edge that faces the nearest street and is wide enough for a shop front, -1 if none
-    private int FrontEdge(List<Vector2> ring)
+    // the invented name on the sign band of a shop front (shopsign.js)
+    private void ShopSign(House h, Edge e, float s, float y, float span, int colour, string name)
     {
-        var best = -1;
-        var bestDistance = float.MaxValue;
-        for (var i = 0; i < ring.Count; i++)
-        {
-            var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-            var length = Vector2.Distance(a, b);
-            if (length < 3.5f) continue;
-            var outward = new Vector2((b - a).Y, -(b - a).X) / length;
-            var probe = (a + b) / 2 + outward * 3;
-            var distance = NearestRoad(probe, 30) is { } near ? Vector2.Distance(probe, near.Closest) : 1000 - length;
-            if (distance < bestDistance) (best, bestDistance) = (i, distance);
-        }
-        return best;
-    }
-
-    // the board above the shop window, in the band of the awning (shopsign.js)
-    private void ShopSign(BakedMesh mesh, BakedCell cell, Vector2 a, Vector2 b, float ground, float storey, Shop shop)
-    {
-        var length = Vector2.Distance(a, b);
-        var normal = new Vector2((b - a).Y, -(b - a).X) / length;
-        var width = Math.Clamp(length - 0.6f, 0.8f, 5.5f);
-        var at = (a + b) / 2;
-        var height = ground + storey * 0.86f;
-        var colour = scenery.ShopColours.GetValueOrDefault(shop.Kind, 0x232323);
+        // a landmark stands here: no board of our own in front of it
+        if (h.Near.Kind != MeshKind.BuildingNear || !h.Cell.Meshes.Contains(h.Near)) return;
         var light = 0.2126f * (colour >> 16 & 255) + 0.7152f * (colour >> 8 & 255) + 0.0722f * (colour & 255) > 140;
-        Rectangle(mesh, at, height, normal, 0.07f, 0, 0, width / 2, 0.21f, Style.Rgb(colour));
-        Text(cell, at + normal * 0.09f, height, normal, 0.26f, width - 0.2f, light ? SignBlack : Style.Rgb(0xf6f1e4), shop.Name);
+        var width = Math.Clamp(span - 0.6f, 0.8f, 5.5f);
+        Text(h.Cell, e.At(s, 0.135f), h.Ground + y, e.N, 0.26f, width, light ? SignBlack : Style.Rgb(0xf6f1e4), name);
     }
 }

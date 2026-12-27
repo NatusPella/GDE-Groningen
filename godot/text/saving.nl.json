@@ -8,6 +8,9 @@
   "saving.import.broken": "Dit bestand is kapot en kan niet gelezen worden.",
   "saving.import.notASave": "Dit bestand is geen GDE-savegame.",
   "saving.import.newer": "Deze savegame komt uit een nieuwere versie van het spel.",
+  "saving.import.all.done": "Alles is ingelezen. Elk opgeslagen spel staat op een eigen plek.",
+  "saving.import.all.partly": "Niet elk spel kon een eigen plek krijgen. Het hele bestand is wel bewaard.",
+  "saving.import.all.noGame": "Er zat geen spel in dat geladen kan worden. Het hele bestand is wel bewaard.",
   "saving.import.warn.money": "Je geld kon niet worden gelezen. Het is zo goed mogelijk hersteld.",
   "saving.import.warn.oldStory": "Het oude verhaal is vervangen door het nieuwe. Je spullen zijn bewaard; het verhaal begint opnieuw.",
   "saving.import.warn.personal": "Een deel van je persoonlijke voortgang kon niet worden gelezen. Het is wel bewaard."

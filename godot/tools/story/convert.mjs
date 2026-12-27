@@ -4,7 +4,7 @@
 // place in the story ("order"), so an act that is missing leaves a gap that the story walks over.
 import fs from 'node:fs';
 import { missions } from './missions.mjs';
-import { fromDefs } from './defs.mjs';
+import { fromDefs, extras } from './defs.mjs';
 
 // the parts of the JavaScript story arc per act
 const ACTS = { 1: 'kop', 2: 'romp', 3: 'staart', 4: 'zuid', 5: 'ontzet', 6: 'nazomer' };
@@ -39,6 +39,13 @@ const at = ([lat, lon], radius) => {
   return { x: +x.toFixed(2), y: +y.toFixed(2), radius };
 };
 
+// game/js/achievements.js MISSION_GOALS, for the missions the story still plays (N is their place in that list)
+const MEDALS = {
+  M05: { record: 'mission:3', gold: 248, silver: 297, wanted: 1 },
+  M16: { record: 'mission:6', gold: 110, silver: 138, wanted: 0 },
+  M08: { record: 'mission:7', gold: 110, silver: 138, wanted: 0 },
+};
+
 const electives = new Set(arc.ELECTIVE_STEP_IDS);
 const storyScenes = new Map(script.scenes.map((s) => [s.id, s]));
 const authored = missions(kei);
@@ -58,7 +65,9 @@ function missionStages(id, m) {
     const { inline, inlineCue, ...out } = stage;
     if (inline) out.scenes = [inlineScene(`${id}:stage${i}`, inline)];
     if (inlineCue) out.cues = [...(out.cues || []), inlineScene(`${id}:stage${i}`, inlineCue)];
-    for (const field of ['label', 'reason', 'question', 'timeUp']) if (stage[field]) out[field] = key(`${k}.${field}`, stage[field]);
+    if (stage.ticks) out.ticks = stage.ticks.map((t, n) => key(`${k}.tick${n}`, t));
+    if (stage.card) out.card = Object.fromEntries(Object.entries(stage.card).map(([f, v]) => [f, key(`${k}.card.${f}`, v)]));
+    for (const field of ['label', 'reason', 'question', 'timeUp', 'hitText', 'say']) if (stage[field]) out[field] = key(`${k}.${field}`, stage[field]);
     if (stage.options) {
       out.options = stage.options.map((o, n) => {
         const [label, reply, extra] = Array.isArray(o) ? [o[0], o[1], {}] : [o.label, o.reply, o];
@@ -122,8 +131,19 @@ function convertStep(s, order, sceneIds) {
   if (s.minReward) out.minReward = s.minReward;
   if (mission) {
     const def = authored[s.id] ?? fromDefs(s);
+    if (authored[s.id]) {
+      // the hand-taken stages of act 1 get the instructions of the JavaScript definition
+      const more = extras(s.title);
+      for (const t of def.stages) Object.assign(t, Object.fromEntries(Object.entries(more.byLabel.get(t.label) || {}).filter(([, v]) => v)));
+      const opening = def.stages.find((t) => t.kind !== 'scene');
+      if (opening && !opening.card && more.card) opening.card = more.card;
+      if (opening && !opening.say && more.say) opening.say = more.say;
+      if (more.handBack) def.handBack = more.handBack;
+    }
     const { stages, outro, fails: failing, timeUp, window, ...rest } = def;
     Object.assign(out, rest, { stages: missionStages(s.id, def), outro });
+    if (def.handBack) out.handBack = key(`story.${s.id}.handBack`, def.handBack);
+    if (MEDALS[s.id]) out.medal = MEDALS[s.id];
     if (timeUp) out.timeUp = key(`story.${s.id}.timeUp`, timeUp);
     if (failing) out.fails = fails(`story.${s.id}`, failing);
     if (window) out.window = { ...window, extend: key(`story.${s.id}.window.extend`, window.extend), reason: key(`story.${s.id}.window.reason`, window.reason) };
@@ -177,6 +197,9 @@ for (const [act, part] of Object.entries(ACTS)) {
   write(`data-src/story/dialogue.act${act}.json`, { format: 1, scenes });
   console.log(`act ${act}: ${steps.length} steps, ${scenes.length} scenes`);
 }
+// capitals that were put right by hand (Stad, the city) stay when the JavaScript text only differs in case
+const previous = json('../godot/text/story.nl.json');
+for (const [k, v] of Object.entries(text)) if (previous[k] && previous[k] !== v && previous[k].toLowerCase() === v.toLowerCase()) text[k] = previous[k];
 write('text/story.nl.json', Object.fromEntries(Object.entries(text).sort(([a], [b]) => a.localeCompare(b))));
 console.log(`${Object.keys(text).length} texts, ${unrecorded.length} lines without a recording`);
 for (const l of unrecorded) console.log('  ' + l);
