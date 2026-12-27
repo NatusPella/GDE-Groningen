@@ -631,6 +631,8 @@
  "sidejobs.ui.taxiHappy": "Tevreden klant!",
  "sidejobs.ui.taxiPale": "De klant stapt bleek uit",
  "sidejobs.ui.taxiPickup": "Haal de klant op",
+ "sidejobs.ui.taxiRegular": "Terugkerende klant: die heeft weer gebeld en vraagt om jou",
+ "sidejobs.ui.taxiOther": "Andere klant? Blader met omhoog en omlaag",
  "sidejobs.ui.taxiSick": "Oh nee, de achterbank is niet schoon meer",
  "sidejobs.ui.timeUp": "Tijd op",
  "sidejobs.ui.timing": "Druk in het groen",

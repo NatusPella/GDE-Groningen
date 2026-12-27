@@ -81,6 +81,8 @@ public static class Texts
         TaxiHappy = new("sidejobs.ui.taxiHappy"),
         TaxiPale = new("sidejobs.ui.taxiPale"),
         TaxiPickup = new("sidejobs.ui.taxiPickup"),
+        TaxiRegular = new("sidejobs.ui.taxiRegular"),
+        TaxiOther = new("sidejobs.ui.taxiOther"),
         TaxiSick = new("sidejobs.ui.taxiSick"),
         TimeUp = new("sidejobs.ui.timeUp"),
         Timing = new("sidejobs.ui.timing"),

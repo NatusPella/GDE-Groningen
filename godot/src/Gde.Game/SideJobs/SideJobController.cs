@@ -206,7 +206,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
                 Post(new SideJobAct(me));
                 return true;
             case SideJobInput.Up or SideJobInput.Down:
-                if (def.Kind != "weigh" && def.Id != "telefoonrave") return false;
+                if (def.Kind is not ("weigh" or "taxi") && def.Id != "telefoonrave") return false;
                 Post(new SideJobAdjust(me, input == SideJobInput.Up ? 1 : -1));
                 return true;
             case SideJobInput.Choice:

@@ -165,6 +165,15 @@ public static class MachinistTests
     }
 
     [Test]
+    public static void TheTaxiClockIsThatOfTheJavaScriptGame()
+    {
+        var calm = new Gde.SideJobs.Fare("a", "b", ["c"], Careful: true);
+        Check.Equal(35.0, Gde.SideJobs.TaxiRun.RideTime(calm, 0, 8, 5), "floor");
+        Check.That(Math.Abs(Gde.SideJobs.TaxiRun.RideTime(calm, 750, 0, 1) - 173) < 0.001, "careful");
+        Check.That(Math.Abs(Gde.SideJobs.TaxiRun.RideTime(calm, 750, 0, 2) - 173 * 0.97) < 0.001, "a level tightens");
+    }
+
+    [Test]
     public static void WaitingAtARedSignalDoesNotAllocate()
     {
         var service = TrainService.Start([new("H1", 1000), new("H2", 2000)], 0, 39, 0)!;
