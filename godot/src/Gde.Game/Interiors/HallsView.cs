@@ -4,7 +4,7 @@ using Godot;
 namespace Gde.Game.Interiors;
 
 /// <summary>The hand made halls (Forum, Martinikerk, ...), built within sight of the player and freed far away.</summary>
-public sealed partial class HallsView(HallSet halls) : Node3D
+public sealed partial class HallsView(HallSet halls, Func<double, double, double> ground) : Node3D
 {
     private const double BuildAt = 70, DropAt = 90;
 
@@ -26,7 +26,7 @@ public sealed partial class HallsView(HallSet halls) : Node3D
             var distance = Math.Sqrt((hall.X - x) * (hall.X - x) + (hall.Y - y) * (hall.Y - y));
             if (_built.TryGetValue(hall.Id, out var built))
             {
-                built.Node.Position = new Vector3((float)(hall.X - originX), 0, (float)(hall.Y - originY));
+                built.Node.Position = new Vector3((float)(hall.X - originX), (float)ground(hall.X, hall.Y), (float)(hall.Y - originY));
                 if (distance <= DropAt) continue;
                 built.Node.QueueFree();
                 _built.Remove(hall.Id);
@@ -34,7 +34,7 @@ public sealed partial class HallsView(HallSet halls) : Node3D
             else if (distance < BuildAt)
             {
                 var node = Build(hall);
-                node.Position = new Vector3((float)(hall.X - originX), 0, (float)(hall.Y - originY));
+                node.Position = new Vector3((float)(hall.X - originX), (float)ground(hall.X, hall.Y), (float)(hall.Y - originY));
                 _built[hall.Id] = (hall, node);
                 AddChild(node);
             }

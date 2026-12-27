@@ -45,9 +45,12 @@ public sealed partial class InteriorController : Node3D
 
     private HallsView? _halls;
 
+    /// <summary>The height of the ground, so that floors lie where the player walks.</summary>
+    public Func<double, double, double> Ground { get; set; } = (_, _) => 0;
+
     public override void _Ready()
     {
-        AddChild(_halls = new HallsView(_surroundings.Buildings.Halls));
+        AddChild(_halls = new HallsView(_surroundings.Buildings.Halls, (x, y) => Ground(x, y)));
         var layer = new CanvasLayer();
         AddChild(layer);
         layer.AddChild(_prompt);
@@ -85,7 +88,7 @@ public sealed partial class InteriorController : Node3D
         }
         foreach (var view in _views)
         {
-            view.Place(originX, originY);
+            view.Place(originX, originY, Ground(view.Plan.Frame.Ox, view.Plan.Frame.Oy));
             view.Sync(_system, _system.DoorOpen(_me, view.Plan), ShowViolence);
         }
         _halls!.Update(x, y, originX, originY);
@@ -133,7 +136,7 @@ public sealed partial class InteriorController : Node3D
     private void Figure(long id, WorldPos at, DoorFrame frame, double du, double dv, double speed, int seed, CharacterAction action)
     {
         var heading = Math.Atan2(frame.Ty * du - frame.Ny * dv, frame.Tx * du - frame.Nx * dv);
-        var position = new WorldPos(at.X, at.Y, 0.02);
+        var position = new WorldPos(at.X, at.Y, Ground(frame.Ox, frame.Oy) + 0.02);
         _people!.Set(id, position, heading, speed, seed, action: action);
     }
 
