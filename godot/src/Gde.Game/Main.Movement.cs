@@ -15,9 +15,20 @@ public partial class Main
 
     private void SetupMovement(string dataDirectory, string worldDirectory)
     {
-        _polder = new PolderTrafficView(this, _session.VehicleCatalog, worldDirectory);
+        _polder = new PolderTrafficView(this, _session.VehicleCatalog, worldDirectory, IsRealPolder);
         _rotors = new Rotors(this, dataDirectory);
         _tide = new TideView(this, dataDirectory);
+    }
+
+    // a guest runs no polder system: there the vehicle of the host stands on the same spot
+    private bool IsRealPolder(Gde.Traffic.PolderVehicle road)
+    {
+        if (_session.Polder.Handled(road.Id)) return true;
+        if (!Guest) return false;
+        var list = _session.Vehicles.Vehicles;
+        for (var i = 0; i < list.Count; i++)
+            if (Math.Abs(list[i].X - road.X) < 4 && Math.Abs(list[i].Y - road.Y) < 4) return true;
+        return false;
     }
 
     private void DrawMovement(double delta)

@@ -9,7 +9,7 @@ public enum PolderKind : byte { Tractor, Cyclist, Quad, Car }
 public readonly record struct PolderVehicle(long Id, PolderKind Kind, int Variant, double X, double Y, double Heading, double Speed);
 
 /// <summary>
-/// The quiet traffic of the Ommeland (game/js/countrylife.js), for the eye only: some roads have a tractor, cyclist, quad or
+/// The quiet traffic of the Ommeland (game/js/countrylife.js),: some roads have a tractor, cyclist, quad or
 /// car that drives to and fro. Which roads and where follows from the road and the world clock, so every player sees the same.
 /// </summary>
 public sealed class PolderRoad
@@ -23,9 +23,15 @@ public sealed class PolderRoad
     public Point Start => _points[0];
     public Point End => _points[^1];
 
+    /// <summary>The road comes within <paramref name="reach"/> of the spot (by its box).</summary>
+    public bool Passes(double x, double y, double reach) => x > _minX - reach && x < _maxX + reach && y > _minY - reach && y < _maxY + reach;
+
+    private readonly double _minX, _maxX, _minY, _maxY;
+
     private PolderRoad(List<Point> points)
     {
         _points = [.. points];
+        (_minX, _maxX, _minY, _maxY) = (_points.Min(p => p.X), _points.Max(p => p.X), _points.Min(p => p.Y), _points.Max(p => p.Y));
         _along = new double[_points.Length];
         for (var i = 1; i < _points.Length; i++)
             _along[i] = _along[i - 1] + Math.Sqrt(Square(_points[i].X - _points[i - 1].X) + Square(_points[i].Y - _points[i - 1].Y));

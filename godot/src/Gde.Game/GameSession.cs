@@ -22,6 +22,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly GameWorld World;
     public readonly EconomyModule Economy;
     public readonly TrafficSystem Traffic;
+    public readonly PolderSystem Polder;
     public readonly PoliceSystem Police;
     public readonly VehicleSystem Vehicles;
     public readonly StorySystem Story;
@@ -35,7 +36,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly PedestrianSystem Pedestrians;
     private readonly WorldPos[] _cars = new WorldPos[512];
     private int _carCount;
-    private sealed record Networks(RoadProbe Probe, TrafficNetwork Traffic, WalkNetwork Walk, RoadRouter Police, GameWorld.Walls Walls, ParkingBays Parking);
+    private sealed record Networks(RoadProbe Probe, TrafficNetwork Traffic, WalkNetwork Walk, RoadRouter Police, GameWorld.Walls Walls, ParkingBays Parking, PolderRoad[] Polder);
 
     /// <summary>The tiles around the players; the networks and walls follow them.</summary>
     private readonly WorldStreamer<Networks> _streamer;
@@ -88,6 +89,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Pedestrians);
         Simulation.Add(Vehicles);
         Simulation.Add(Traffic);
+        Polder = new PolderSystem(Vehicles, Clock);
+        Simulation.Add(Polder);
         Pedestrians.Walls = World.Terrain!.Clear;
         Simulation.Add(new RunOverSystem(Pedestrians, Vehicles));
         Simulation.Add(new WalkerHazardSystem(World.Terrain!, Vehicles));
@@ -131,7 +134,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Closures.Apply(graph);
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt));
+        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt),
+            [.. area.Tiles.Where(t => !t.Tile.City).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
     }
 
     private void Use(Networks networks)
@@ -143,6 +147,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         _roadProbe = networks.Probe;
         World.Use(networks.Walls);
         Street.Use(networks.Parking);
+        Polder.Use(networks.Polder);
     }
 
     private int Spots()

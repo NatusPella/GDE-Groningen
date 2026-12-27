@@ -8,10 +8,11 @@ using Godot;
 namespace Gde.Game.Countryside;
 
 /// <summary>
-/// The slow traffic on the country roads (<see cref="PolderRoad"/>), only to look at. The roads of the tiles of the province
+/// The slow traffic on the country roads (<see cref="PolderRoad"/>) out of reach; near a player it is a vehicle of the
+/// simulation (<see cref="PolderSystem"/>). The roads of the tiles of the province
 /// round the player are read in the background; what drives on them follows from the clock.
 /// </summary>
-public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, string worldDirectory)
+public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, string worldDirectory, Func<PolderVehicle, bool> real)
 {
     private const double Sight = 550, TileReach = 600;
     private static readonly string[] Tractors = ["trekker", "trekker-klein", "trekker-groot"];
@@ -33,7 +34,7 @@ public sealed class PolderTrafficView(Node parent, VehicleCatalog catalog, strin
             if (!task.IsCompletedSuccessfully) continue;
             foreach (var road in task.Result)
             {
-                if (road.At(seconds) is not { } v || Math.Abs(v.X - x) > Sight || Math.Abs(v.Y - y) > Sight || !_drawn.Add(v.Id)) continue;
+                if (road.At(seconds) is not { } v || Math.Abs(v.X - x) > Sight || Math.Abs(v.Y - y) > Sight || !_drawn.Add(v.Id) || real(v)) continue;
                 var at = new WorldPos(v.X, v.Y, ground(v.X, v.Y));
                 var (model, paint) = v.Kind switch
                 {

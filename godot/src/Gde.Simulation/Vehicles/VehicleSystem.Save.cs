@@ -13,6 +13,7 @@ public sealed partial class VehicleSystem
         var list = new JsonArray();
         foreach (var v in _vehicles)
         {
+            if (v.Passing) continue;
             var seats = new JsonArray();
             foreach (var p in v.Occupants) seats.Add(p?.Value);
             list.Add(new JsonObject
