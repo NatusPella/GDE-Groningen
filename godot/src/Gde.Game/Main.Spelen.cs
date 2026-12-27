@@ -59,7 +59,7 @@ public partial class Main
             ]),
             (Word("ui.spelen.jobs"), Grid(JobTiles(j => j.Vehicle is null))),
         ], Word);
-        ui.Pages["sport"] = () => new TilePage(() => [(Word("ui.part.sport"), SportTiles())], Word);
+        ui.Pages["sport"] = () => new TilePage(() => [("", SportTiles())], Word);
     }
 
     // what is known, then the nearest of what is not: a wall of question marks says no more than a few

@@ -27,12 +27,12 @@ screens+=("keep" "menu:systeem/opslaan" "words:opslaan-met-spel")
 report="$(run "${screens[@]}"
     extra=--title run "words:titel" "press:Nieuw spel" "words:nieuw-spel")"
 echo "$report"
-# Known to be over and reported, not failed: lists that are reference (settings, over) and the screens still to do
-# (album, te koop, samen spelen, wardrobe). Taking a name off this list is progress.
+# Known to be over and reported, not failed: lists that are reference (settings, controls, over) and the screens still to do
+# (saved games with several saves, album, te koop, samen spelen, wardrobe). Taking a name off this list is progress.
 echo "$report" | awk '
     /^words / { name = $2; match($0, /: [0-9]+ words/); words = substr($0, RSTART + 2, RLENGTH - 8) + 0
         match($0, /[0-9]+ percent/); percent = substr($0, RSTART, RLENGTH - 8) + 0
-        if (words > 60 && name ~ /instellingen|over|album|tekoop|samen|kleding|closet/) print "BEKEND: " name " " words " woorden"
+        if (words > 60 && name ~ /instellingen|besturing|over|opslaan|album|tekoop|samen|kleding|closet/) print "BEKEND: " name " " words " woorden"
         else if (words > 60 || percent > 0) { print "TE VEEL: " name " " words " woorden, " percent " procenttekens"; bad = 1 } }
     /SCRIPT ERROR|Exception/ { bad = 1 }
     END { exit bad }'

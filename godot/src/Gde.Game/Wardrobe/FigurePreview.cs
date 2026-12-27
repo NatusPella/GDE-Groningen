@@ -21,6 +21,8 @@ public sealed partial class FigurePreview : SubViewportContainer
     private CharacterRenderer _people = null!;
     private Camera3D _camera = null!;
     private double _turn;
+    // inside the menu the figure stands on paper, beside a sheet on a dark card
+    private bool _paper;
 
     private FigurePreview(IFigurePages pages) => _pages = pages;
 
@@ -49,7 +51,7 @@ public sealed partial class FigurePreview : SubViewportContainer
     }
 
     /// <summary>The figure as a part of a page: the caller puts it in a row next to the rows.</summary>
-    public static FigurePreview Inline(IFigurePages pages) => new(pages) { CustomMinimumSize = new Vector2(Narrow, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
+    public static FigurePreview Inline(IFigurePages pages) => new(pages) { _paper = true, CustomMinimumSize = new Vector2(Narrow, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
 
     public override void _Ready()
     {
@@ -59,7 +61,7 @@ public sealed partial class FigurePreview : SubViewportContainer
         AddChild(view);
         view.AddChild(new WorldEnvironment
         {
-            Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.1f, 0.12f, 0.16f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.6f, 0.62f, 0.68f) },
+            Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = _paper ? Ui.UiTheme.Paper.Darkened(0.08f) : new Color(0.1f, 0.12f, 0.16f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.6f, 0.62f, 0.68f) },
         });
         view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.6f, 0.5f, 0), LightEnergy = 1.1f });
         _camera = new Camera3D { Fov = 34, Position = new Vector3(0, 1.0f, 3.5f) };
