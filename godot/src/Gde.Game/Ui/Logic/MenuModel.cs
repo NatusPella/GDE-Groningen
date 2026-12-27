@@ -12,7 +12,7 @@ public sealed record MenuPart(string Id, string? Own = null)
     {
         "nu" => "hervat", "meldingen" => "bericht", "alles" => "todo", "vervoer" => "auto", "werk" => "koffer", "sport" => "voetbal",
         "album" => "fotos", "horeca" => "koffie", "winkels" => "winkel", "woningen" => "thuis", "club" => "voetbal", "tekoop" => "geld",
-        "bij_je" => "tas", "uitnodigen" => "mail", "sessie" => "wifi", "cheats" => "dobbelsteen", "kleding" => "kleding", _ => Id,
+        "bij_je" => "tas", "uitnodigen" => "mail", "sessie" => "wifi", "cheats" => "dobbelsteen", "kleding" => "kleding", "moeilijkheid" => "todo", _ => Id,
     };
 }
 

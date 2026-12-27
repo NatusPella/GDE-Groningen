@@ -350,6 +350,8 @@ public partial class Main
         if (_director?.Filming ?? false) _curtain.Hold();
         else if (_nav is not null) _nav.Visible = !screen && !_photo.Active;
         if (_nav is not null) _nav.Airborne = _driving && MyVehicle?.Spec.Family is Gde.Vehicles.VehicleFamily.Plane or Gde.Vehicles.VehicleFamily.Helicopter;
+        _combat.Targets(_walkers.AsSpan(0, _walkerCount));
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
+        _cameraYaw += _combat.CameraPull;
     }
 }

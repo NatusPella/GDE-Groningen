@@ -127,8 +127,6 @@
   "businessui.catering.accept": "Aannemen",
   "businessui.catering.deliver": "Leveren",
   "businessui.catering.none": "Vandaag geen feesten",
-  "businessui.farm.do.cultivate": "Cultiveren",
-  "businessui.farm.do.spray": "Spuiten",
   "businessui.farm.contracts": "Leveringscontracten",
   "businessui.farm.contract.running": "{0}: {2} van {1} kg geleverd, bonus € {3}, nog {4} uur",
   "businessui.farm.contract.offer": "{0}: lever {1} kg binnen {3} uur, bonus € {2}",

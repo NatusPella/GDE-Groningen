@@ -12,6 +12,9 @@ public sealed partial class PedestrianSystem
 
     private static readonly (double X, double Y, double R)[] NightSpots = [(391.97, 116.7, 90), (398.36, 200.15, 80), (161.05, 93.31, 90)];
 
+    /// <summary>"Drukte op straat" of the computer that simulates; story and event walkers are never thinned.</summary>
+    public double StreetDensity { get; set; } = 1;
+
     /// <summary>How many walkers a group of players at this spot should have around them.</summary>
     public int CrowdTarget(double x, double y, int groups)
     {
@@ -19,7 +22,7 @@ public sealed partial class PedestrianSystem
         var place = centre ? 1 : Math.Clamp(_net.LengthAround(x, y) / BusyLength, 0.1, 1);
         var time = Rhythm.HourFactor(_environment.Hour, _environment.Day, centre, _environment.Wetness);
         var share = groups <= 1 ? 1 : Math.Min(1, _config.TotalShare / groups);
-        return (int)Math.Round((_config.BaseCrowd * _config.Density * place * time + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
+        return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
     }
 
     private void ManagePopulation(SimContext context)

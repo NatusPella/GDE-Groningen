@@ -87,7 +87,8 @@ public partial class Main
         // the key on foot sets it too; only a change of the setting moves the camera
         if (before.FirstPerson != settings.FirstPerson) _firstPerson = settings.FirstPerson;
         _streamer.Reach = settings.ViewDistance switch { ViewDistance.Near => 0.6, ViewDistance.Far => 1.5, _ => 1 };
-        if (_combat is not null) (_combat.Fov, _combat.Shake) = (_fov, _shake);
+        if (_combat is not null) (_combat.Fov, _combat.Shake, _combat.AutoAim) = (_fov, _shake, settings.AutoAim);
+        _session.Pedestrians.StreetDensity = _session.Traffic.StreetDensity = settings.StreetShare;
     }
 
     private void ToggleFirstPerson()
@@ -118,8 +119,11 @@ public partial class Main
         if (mine.Manual != manual && (manual || !first)) Send(new Gde.Vehicles.SetGearbox(Me, manual));
     }
 
-    private void FollowPicture(double delta) =>
+    private void FollowPicture(double delta)
+    {
         _atmosphere.AutoScale = (float)_autoResolution.Update(delta, 1.0 / (_options.Saver ? 30 : 60), _options.AutoResolution && !_fixedQuality);
+        WatchHitches();
+    }
 
     /// <summary>Without a built world there is nothing to play; say so instead of stopping on a black screen.</summary>
     private bool WorldPresent(string data, string world)

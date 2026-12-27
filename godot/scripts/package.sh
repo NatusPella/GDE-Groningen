@@ -107,7 +107,7 @@ run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
 # the recordings of a child are not used (no minors), so they do not travel either
 run rm -rf "$pack/game/audio/voicelines/lines/kind"
 # the licences and notices that have to travel with the game (fonts, icons, sounds, models)
-run cp "$REPO_DIR/LICENSE" "$REPO_DIR/LICENSE-CONTENT.md" "$REPO_DIR/NOTICE.md" "$pack/"
+run cp "$REPO_DIR/LICENSE" "$REPO_DIR/LICENSE-CONTENT.md" "$REPO_DIR/NOTICE.md" "$REPO_DIR/CHANGELOG.md" "$pack/"
 run cp -R "$REPO_DIR/licenses" "$pack/"
 run mkdir -p "$pack/docs"
 run cp "$REPO_DIR/docs/LICENTIES.md" "$REPO_DIR/docs/AUDIO-LICENTIES.md" "$REPO_DIR/docs/ICONEN-LICENTIE.md" \
