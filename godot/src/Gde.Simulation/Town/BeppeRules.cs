@@ -14,7 +14,8 @@ public static class BeppeRules
 {
     public const string Unlock = "M01", Death = "h16-oudwoude", Nudge1 = "M03", Nudge2 = "M06";
     public const int MostVisits = 4;
-    private static readonly string[] Acts = ["kop", "romp", "staart", "zuid", "ontzet", "nazomer"];
+    public static readonly IReadOnlyList<string> ActOrder = ["kop", "romp", "staart", "zuid", "ontzet", "nazomer"];
+    private static readonly string[] Acts = [.. ActOrder];
 
     public static BeppePhase Phase(Func<string, bool> done) =>
         done(Death) ? BeppePhase.Memory : done(Unlock) ? BeppePhase.Alive : BeppePhase.Closed;

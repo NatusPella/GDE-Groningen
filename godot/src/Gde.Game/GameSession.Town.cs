@@ -12,7 +12,7 @@ public sealed partial class GameSession
 
     private void AddTown(string dataDirectory)
     {
-        var data = TownData.Load(dataDirectory);
+        var data = TownData = TownData.Load(dataDirectory);
         CityState = new CityStateSystem(data, (p, step) => Story.IsDone(p, step), (p, trade) => Economy.Career.Level(p, trade));
         Beppe = new BeppeSystem(data, (p, step) => Story.IsDone(p, step), Economy.Wallet)
         {
@@ -30,6 +30,9 @@ public sealed partial class GameSession
         Simulation.Add(Beppe);
         Simulation.Add(Land);
     }
+
+    public TownData TownData { get; private set; } = null!;
+    public string StreekOf(double x, double y) => StreekAt(x, y);
 
     /// <summary>What a guest needs of the town for his own screen.</summary>
     public IPlayerState[] TownStates => [CityState, Beppe, Land];

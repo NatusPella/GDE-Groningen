@@ -36,11 +36,13 @@ public partial class Main
         hud.AddMenu("playlist.title", () => Open(_playlistPages));
         _careerCard = new CareerCardPages(session.Economy.Catalog, session.Economy.Choices, Translate, () => _sheet?.Close()) { Me = me };
         _careerCards.Clear();
+        SetupTown(hud);
         _dialogue.Restyle = text => session.Cheating.IsOn(me, Cheats.Dialect) ? CheatList.Grunnify(text) : text;
     }
 
     private void KleinEvent(IEvent happened)
     {
+        TownEvent(happened);
         switch (happened)
         {
             case CheatChanged changed when Guest:
@@ -56,6 +58,7 @@ public partial class Main
 
     private void KleinFrame()
     {
+        DrawTown(GetProcessDeltaTime());
         _stance.GravityFactor = _session.Cheating.Active(Me, Cheats.Gravity) ? 0.35 : 1;
         CheatLooks(GetProcessDeltaTime());
         // the card waits for films, other screens and the menu

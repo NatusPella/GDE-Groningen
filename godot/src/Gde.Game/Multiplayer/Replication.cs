@@ -29,6 +29,7 @@ public static class Replication
         registry.Section(new AirSection(session));
         registry.Section(new WindowsSection(session));
         registry.Section(new WorkSection(session));
+        registry.Section(new TownSection(session));
         registry.Section(new StorySection(session));
         registry.Section(new LiveBusSection(session));
         registry.Section(new Activities.ActivitySection(session));
