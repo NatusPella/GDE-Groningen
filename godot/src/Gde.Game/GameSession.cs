@@ -40,6 +40,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     private readonly WorldStreamer<Networks> _streamer;
     private readonly Point[] _spots = new Point[64];
     private readonly ImportedGames _imported = new();
+    /// <summary>Roads shut to everything but walkers, the same for every player.</summary>
+    public RoadClosures Closures { get; }
     /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
     public NavGraph CityGraph { get; }
     private bool _settled;
@@ -54,9 +56,11 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         GameDirectory = gameDirectory ?? Path.GetFullPath(Path.Combine(dataDirectory, "..", "..", "game"));
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
         var graph = CityGraph = NavGraph.Load(worldDirectory);
+        Closures = RoadClosures.Load(dataDirectory);
+        Closures.Apply(graph);
         var index = WorldIndex.Open(worldDirectory);
-        _streamer = new WorldStreamer<Networks>(index, Build);
-        _provinceRoutes = new Lazy<Task<ProvinceRouter>>(() => Task.Run(() => ProvinceRouter.Load(index)));
+        _streamer = new WorldStreamer<Networks>(index, area => Build(area, Closures));
+        _provinceRoutes = new Lazy<Task<ProvinceRouter>>(() => Task.Run(() => ProvinceRouter.Load(index, detail => Closures.Apply(detail))));
         // until somebody is in the world: the city centre
         var start = _streamer.LoadNow([new Point(0, 0)]);
         World.Use(start.Walls);
@@ -93,12 +97,13 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         World.Cars(() => _cars.AsSpan(0, _carCount));
     }
 
-    private static Networks Build(LoadedArea area)
+    private static Networks Build(LoadedArea area, RoadClosures closures)
     {
         var graph = area.Graph();
+        closures.Apply(graph);
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles), new ParkingBays(graph, area.Tiles));
+        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, closures), new ParkingBays(graph, area.Tiles));
     }
 
     private void Use(Networks networks)
