@@ -14,7 +14,7 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
     {
         var content = StoryContent.Load(Path.Combine(dataDirectory, "story"));
         var clock = simulation.Clock ?? throw new InvalidOperationException("the story needs the clock");
-        var story = new StorySystem(content, economy.Wallet, new StoryFacts(economy.Catalog, economy.Garage, clock, police));
+        var story = new StorySystem(content, economy.Wallet, new StoryFacts(economy.Catalog, economy.Garage, clock, police, vehicles));
         var world = new StoryWorld(story, StoryWorldData.Load(dataDirectory), vehicles);
         simulation.Add(story);
         simulation.Add(world);

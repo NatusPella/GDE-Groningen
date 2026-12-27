@@ -380,6 +380,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         foreach (var scene in run.Playing) run.SceneSeconds += content.Scene(scene)?.Seconds ?? 0;
     }
 
+    private const double VehicleGrace = 20;
+
     private void NextStage(StoryRun run, SimContext context)
     {
         if (run.Stage + 1 < run.Step.Stages.Length)
@@ -453,7 +455,16 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (AnyInside(run, stage.At!, context) && !AnyHas(run, stage.NoFact)) NextStage(run, context);
                 break;
             case StageKind.Hold:
-                if (AnyWorking(run, stage.At!, context) && (run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
+                var onFoot = stage.NoFact == StoryFacts.Driving;
+                // whoever cannot get out still gets there after a while (game/js/reishandeling.js VANGNET_S)
+                if (AnyWorking(run, stage.At!, context) && (!onFoot || !AnyHas(run, stage.NoFact) || run.StageAge > VehicleGrace))
+                {
+                    if ((run.Held += context.Delta) < stage.Seconds) break;
+                    if (onFoot && stage.Reason is { } done)
+                        foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(done)));
+                    NextStage(run, context);
+                }
+                else if (onFoot) run.Held = Math.Max(0, run.Held - context.Delta / 2);
                 break;
             case StageKind.Route:
                 var point = stage.Points[run.Count];

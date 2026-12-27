@@ -160,11 +160,43 @@ public sealed class StoryContent
         return new StoryContent(steps.OrderBy(s => s.Order), scenes.Values);
     }
 
-    /// <summary>Every act in the directory (actN.json with dialogue.actN.json).</summary>
-    public static StoryContent Load(string directory) => Parse(Directory.GetFiles(directory, "act*.json")
-        .Order(StringComparer.Ordinal)
-        .Select(file => (File.ReadAllText(file), File.ReadAllText(Path.Combine(directory, "dialogue." + Path.GetFileName(file)))))
-        .ToArray());
+    /// <summary>Every act in the directory (actN.json with dialogue.actN.json), with the actions on arrival.</summary>
+    public static StoryContent Load(string directory)
+    {
+        var content = Parse(Directory.GetFiles(directory, "act*.json")
+            .Order(StringComparer.Ordinal)
+            .Select(file => (File.ReadAllText(file), File.ReadAllText(Path.Combine(directory, "dialogue." + Path.GetFileName(file)))))
+            .ToArray());
+        var arrivals = Path.Combine(directory, "arrivals.json");
+        if (File.Exists(arrivals)) content.AddArrivalActs(File.ReadAllText(arrivals));
+        return content;
+    }
+
+    private sealed record ArrivalAct(string Step, double Seconds, string Label, string Done);
+    private sealed record ArrivalFile(int Format, double Radius, ArrivalAct[] Acts);
+
+    /// <summary>
+    /// A travel step ends with something small the player does on the spot (game/js/reishandeling.js): after the
+    /// arrival and the talk, stay there on foot until the bar is full.
+    /// </summary>
+    private void AddArrivalActs(string json)
+    {
+        var file = JsonSerializer.Deserialize<ArrivalFile>(json, Json) ?? throw new InvalidDataException("empty arrivals file");
+        foreach (var act in file.Acts)
+        {
+            if (IndexOf(act.Step) is not (var i and >= 0)) continue;
+            var at = Steps[i].Stages.LastOrDefault(s => s.Kind == StageKind.Goto)?.At
+                ?? throw new InvalidDataException($"{act.Step}: an arrival action needs a place");
+            Steps[i] = Steps[i] with
+            {
+                Stages = [.. Steps[i].Stages, new StageDef
+                {
+                    Kind = StageKind.Hold, At = at with { Radius = file.Radius }, Seconds = act.Seconds,
+                    Label = act.Label, Reason = act.Done, NoFact = StoryFacts.Driving,
+                }],
+            };
+        }
+    }
 
     /// <summary>Every problem in the data; empty when it can be played. Pass the text table to check the keys too.</summary>
     public List<string> Validate(IReadOnlyDictionary<string, string>? texts = null)
