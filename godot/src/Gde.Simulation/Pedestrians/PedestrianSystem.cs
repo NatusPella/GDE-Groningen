@@ -46,6 +46,9 @@ public sealed partial class PedestrianSystem : ISystem
     private int _freeCount, _high;
     private long _nextId = 1;
 
+    /// <summary>The street furniture and trees the people walk round.</summary>
+    public Gde.Breakables.IWalkerProps? Props { get; set; }
+
     public PedestrianSystem(WalkNetwork network, IPedestrianEnvironment environment, PedestrianConfig? config = null, IPedestrianObstacles? obstacles = null)
     {
         (_net, _environment, _obstacles, _config) = (network, environment, obstacles, config ?? new PedestrianConfig());

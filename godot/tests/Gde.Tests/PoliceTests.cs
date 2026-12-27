@@ -67,6 +67,12 @@ public static class PoliceTests
         public void Run(double seconds) => Step((int)Math.Round(seconds / Core.Simulation.TickSeconds));
         public void Move(PlayerId player, double x, double y) => Sim.Enqueue(new MoveCommand(player, new WorldPos(x, y), 0));
 
+        public void Knock(PlayerId player, Gde.World.InstanceKind kind)
+        {
+            Sim.Publish(new Gde.Breakables.PropBroken(1, Sim.Find(player)!.Position, 10, kind, player));
+            Step();
+        }
+
         public void Crime(PlayerId player, CrimeKind kind)
         {
             Sim.Publish(new CrimeCommitted(player, kind, Sim.Find(player)!.Position));
@@ -99,6 +105,23 @@ public static class PoliceTests
             Run(PoliceRules.CallMax + 1);
             Around.Witness = false;
         }
+    }
+
+    [Test]
+    public static void KnockingOverASpeedCameraInSightGivesAStarAndUnseenDoesNot()
+    {
+        var game = new Game();
+        game.Knock(new PlayerId(1), Gde.World.InstanceKind.SpeedCamera);
+        Check.Equal(0, game.Police.Status(new PlayerId(1)).Stars);
+        // with an officer on the spot it costs a star
+        var one = new PlayerId(1);
+        game.Star(one);
+        game.Run(1);
+        var officer = game.Units().First(u => u.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Motor);
+        var stars = game.Police.Status(one).Stars;
+        game.Sim.Find(one)!.Position = officer.Position;
+        game.Knock(one, Gde.World.InstanceKind.SpeedCamera);
+        Check.Equal(stars + 1, game.Police.Status(one).Stars);
     }
 
     [Test]

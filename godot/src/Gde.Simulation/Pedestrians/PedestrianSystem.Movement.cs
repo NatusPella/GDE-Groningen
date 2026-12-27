@@ -169,6 +169,8 @@ public sealed partial class PedestrianSystem
         _x[i] += dx / d * step;
         _y[i] += dy / d * step;
         _speed[i] = step / dt;
+        // round posts, bins and trunks; where nothing of the world is read (far from every player) nothing is in the way
+        if (Props is not null) Props.Push(ref _x[i], ref _y[i], double.NaN, 0.3, _speed[i], true);
         if (step > 0.005) _heading[i] = Math.Atan2(dy, dx);
     }
 

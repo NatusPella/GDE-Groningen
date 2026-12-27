@@ -69,7 +69,7 @@ public partial class Main
             return;
         }
 
-        var body = _body ??= new WalkerBody(_session.World.Terrain!, _stance);
+        var body = _body ??= new WalkerBody(_session.World.Terrain!, _stance) { Props = _session.Breakables };
         // anything else may have moved the player: travel, a load, the hospital, an activity
         if (_bodyStale || body.X != _walkX || body.Y != _walkY || body.Z != _walkZ) body.Place(_walkX, _walkY, _walkZ);
         _bodyStale = false;

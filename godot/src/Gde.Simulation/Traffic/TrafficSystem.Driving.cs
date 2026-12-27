@@ -420,11 +420,10 @@ public sealed partial class TrafficSystem
         Locate(v, out var x, out var y, out _, out _);
         var width = me.Kind == VehicleKind.Car ? 1.6 : 0.9;
         var best = double.MaxValue;
-        for (var p = 0; p < players.Count; p++)
+        for (var p = 0; p < players.Count + _leftCount; p++)
         {
-            var player = players[p];
-            if (!player.Connected) continue;
-            var (px, py) = (player.Position.X, player.Position.Y);
+            if (p < players.Count && !players[p].Connected) continue;
+            var (px, py) = p < players.Count ? (players[p].Position.X, players[p].Position.Y) : _left[p - players.Count];
             var reach = lookahead + 5;
             if ((px - x) * (px - x) + (py - y) * (py - y) > reach * reach) continue;
             var start = -me.S;

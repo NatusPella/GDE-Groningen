@@ -1,5 +1,6 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
+using Gde.Breakables;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Wardrobe;
@@ -158,7 +159,28 @@ public sealed partial class PoliceSystem : ISystem
             case SpeedCameraDamaged damaged when damaged.Camera >= 0 && damaged.Camera < _broken.Length:
                 _broken[damaged.Camera] = damaged.Broken;
                 break;
+            case PropBroken { By: { } by, Kind: InstanceKind.SpeedCamera or InstanceKind.TrafficLight } felled:
+                Vandalised(by, felled, context);
+                break;
         }
+    }
+
+    public bool CameraBroken(int camera) => _broken[camera];
+
+    // knocking over a camera or a traffic light costs a star when an officer sees it (breakables.js raiseWanted)
+    private void Vandalised(PlayerId by, PropBroken felled, SimContext context)
+    {
+        if (context.Find(by) is not { } player) return;
+        var camera = felled.Kind == InstanceKind.SpeedCamera;
+        if (!PoliceSees(felled.Where))
+        {
+            if (camera) context.Publish(new PoliceNotice(by, PoliceText.CameraDownUnseen));
+            return;
+        }
+        var file = File(by);
+        SetStars(file, file.Stars + 1, context);
+        MarkSeen(file, player);
+        context.Publish(new PoliceNotice(by, camera ? PoliceText.WhyCamera : PoliceText.WhyTrafficLight));
     }
 
     private void SetStars(PlayerFile file, int stars, SimContext context)

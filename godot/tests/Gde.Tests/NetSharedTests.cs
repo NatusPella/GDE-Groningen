@@ -94,6 +94,15 @@ public static class NetSharedTests
         Check.That(car.X * car.X + car.Y * car.Y > 100, "the car did not drive");
         Check.That(worst < 5, $"prediction strayed {worst} m");
 
+        // a guest on a bike sees its own jump: a short tap of the brake while riding
+        var rider = new DrivePrediction(new VehicleSystem(VehicleTests.Catalog(), new Flat()));
+        var bike = VehicleTests.Catalog().All.First(s => s.Family == VehicleFamily.Bicycle).Id;
+        rider.Correct(new EntityId(99), bike, 0, 0, 0, 5);
+        rider.Step(new DriveInput { Brake = 1, Trick = true }, Simulation.TickSeconds);
+        rider.Step(new DriveInput { Throttle = 1, Trick = true }, Simulation.TickSeconds);
+        rider.Step(new DriveInput { Throttle = 1, Trick = true }, Simulation.TickSeconds);
+        Check.That(rider.Position.Height > 0.05, $"no jump: {rider.Position.Height:0.00}");
+
         // somewhere else altogether: follow the host at once
         prediction.Correct(car.Id, "mug", 500, 500, 0, 0);
         Check.Equal(500.0, prediction.Position.X);

@@ -12,9 +12,11 @@ public readonly record struct Prop(long Key, InstanceKind Kind, PropClass Class,
     /// <summary>From a baked instance at world position (x, y); null when this kind cannot be hit.</summary>
     public static Prop? From(InstanceKind kind, double x, double y, in Instance item)
     {
-        if (PropTable.Of(kind) is not { } c) return null;
+        var c = TreeSpecies.Of(kind) is null ? PropTable.Of(kind) : PropTable.Tree(x, y, item.Scale);
+        if (c is null) return null;
         // the scale of a fence is its length factor; the long side of a bench, bike or fence runs along the model's X
-        var half = kind is InstanceKind.PicketFence or InstanceKind.SiteFence or InstanceKind.IndustrialFence or InstanceKind.BikeRack
+        var half = kind is InstanceKind.PicketFence or InstanceKind.SiteFence or InstanceKind.IndustrialFence or InstanceKind.BikeRack or InstanceKind.GardenHedge
+            or InstanceKind.MappedFence or InstanceKind.MappedHedge or InstanceKind.GuardRail or InstanceKind.NoiseWall
             ? c.Half * Math.Clamp(item.Scale, 0.1f, 40) : c.Half;
         return new Prop(KeyOf(kind, x, y), kind, c, x, y, item.Y, Math.Cos(item.Yaw) * half, -Math.Sin(item.Yaw) * half);
     }
@@ -40,6 +42,17 @@ public sealed class PropField
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(path));
         if (manifest is null) return;
         _files = manifest.Tiles.ToDictionary(t => (t.I, t.J), t => Path.Combine(bakedDirectory, t.Key + ".gtl"));
+    }
+
+    /// <summary>A piece that is not in the tiles (a camera post, the things of an event): length is half its long side.</summary>
+    public static Prop Made(InstanceKind kind, PropClass c, double x, double y, double z, double yaw) =>
+        new(Prop.KeyOf(kind, x, y), kind, c, x, y, z, Math.Cos(yaw) * c.Half, -Math.Sin(yaw) * c.Half);
+
+    public void Remove(in Prop prop)
+    {
+        if (!_grid.TryGetValue(CellOf(prop.X, prop.Y), out var list)) return;
+        var key = prop.Key;
+        list.RemoveAll(p => p.Key == key);
     }
 
     private static (int, int) CellOf(double x, double y) => ((int)Math.Floor(x / Cell), (int)Math.Floor(y / Cell));

@@ -7,7 +7,7 @@ public readonly record struct DressItem(string Kind, double Along, double Side, 
 /// What stands round a mission spot (game/js/missiedecor.js): only during these stages of that mission. Fixed, so
 /// every player sees the same.
 /// </summary>
-public sealed record Dressing(string Mission, int FirstStage, int LastStage, double X, double Y, DressItem[] Props, DressItem[] People)
+public sealed record Dressing(string Mission, int FirstStage, int LastStage, double X, double Y, DressItem[] Props, DressItem[] People, string Banner = "square")
 {
     public bool Shows(string mission, int stage) => mission == Mission && stage >= FirstStage && stage <= LastStage;
 
@@ -19,16 +19,25 @@ public sealed record Dressing(string Mission, int FirstStage, int LastStage, dou
     private static DressItem[] Ring(string kind, int count, double radius) => Enumerable.Range(0, count)
         .Select(i => new DressItem(kind, Math.Cos(i * Math.Tau / count) * radius, Math.Sin(i * Math.Tau / count) * radius, i * Math.Tau / count + Math.PI / 2)).ToArray();
 
+    private static readonly DressItem[] Harbour =
+        [new("kist", 6, -8.5, 0.3), new("kist", 7.4, -9.4, 0.9), new("kist", 5, 9, -0.4), new("ton", -6.5, 8.2), new("ton", -5.4, 9), new("ton", 9, 7.8)];
+
+    private static readonly DressItem[] Dockers = [new("kijker", 12, -10, Math.PI / 2), new("kijker", 12.9, -9.1, Math.PI / 2 + 0.5)];
+
+    private static readonly DressItem[] StripThings =
+        [new("tractor", -9, 6.5, 1.2), new("baal", 4, -7.5, 0.3), new("baal", 5.1, -8.3, 1.1), new("baal", 4.5, -7.9, 2, 0.9), new("kist", -3.5, -6, -0.3), new("ton", 8.5, 6)];
+
+    private static readonly DressItem[] StripPeople = [new("kijker", 2.5, 4, -Math.PI / 2), new("kijker", 3.6, 5.2, -Math.PI / 2 - 0.4)];
+
+    private static Dressing TestField(int stage, double x, double y) => new("M30", stage, stage, x, y,
+        [new("kist", 4.5, 4, 0.4), new("ton", 5.2, 4.9), new("vaandel", 6, -4.2), new("spandoek", 8, 0)],
+        [new("speler", 5.6, 3, -0.6)], "test");
+
     public static readonly Dressing[] All =
     [
         // the stunt arena on the Grote Markt
         new("M01", 1, 1, 168.69, 70.04, [.. Ring("dranghek", 12, 14), new("spandoek", 0, -17)],
-            [new("kijker", 0, -12.3, 1.57), new("kijker", -10, 7.2, -0.9), new("kijker", 9, 8.6, -2.2)]),
-        // the quay where the container waits
-        new("M13", 1, 5, 18950.66, -25240,
-            [new("kist", 6, -9, 0.2), new("kist", 7.4, -9.6, 0.7), new("kist", 9.5, -8.6, -0.2), new("ton", -6, 9), new("ton", -4.8, 9.8),
-                new("ton", 8, 9.6), new("vaandel", 12, -9), new("vaandel", 12, 9)],
-            [new("kijker", 5, 7, -1.2), new("kijker", 6.2, 7.8, -1), new("kijker", -5, -8, 1.3)]),
+            [new("kijker", 0, -12.3, 1.57), new("kijker", -10, 7.2, -0.9), new("kijker", 9, 8.6, -2.2)], "arena"),
         // the platform of the steam train
         new("M19", 1, 2, 21726.5, 12340.85,
             [new("bank", 6, -8.5), new("bank", 10, -8.5), new("bank", 14, -8.5), new("perronbord", 4.5, -9.6), new("vaandel", 16, 9), new("vaandel", 16, -9)],
@@ -38,7 +47,7 @@ public sealed record Dressing(string Mission, int FirstStage, int LastStage, dou
             [new("tent", 9, -9.5, -0.25), new("tent", 13, 8.5, 0.35), new("kanon", 7.5, 7.6, -0.15), new("kanon", 8.5, -6.4, 0.2),
                 new("vaandel", 5.5, 9.4), new("vaandel", 15, -7.2), new("kist", 11, 4.8, 0.4), new("ton", 11.8, 5.6), new("spandoek", 16.5, 0)],
             [new("speler", 6.8, 6, -0.5), new("speler", 7.4, 5, -0.3), new("speler", 9, 6.6, -0.6), new("speler", 9.8, 5.2, -0.2),
-                .. Row("kijker", 3, 13.5, -11, 1.2), .. Row("kijker", 3, 13.5, 11, 1.2)]),
+                .. Row("kijker", 3, 13.5, -11, 1.2), .. Row("kijker", 3, 13.5, 11, 1.2)], "siege"),
         // the yard of Tinus' barn
         new("M22", 2, 3, -10482.8, -3167.02,
             [new("tractor", -7.5, 7, 1.2), new("baal", 6, -7.5, 0.3), new("baal", 7, -8.4, 1.1), new("baal", 6.4, -8, 2, 0.9), new("kist", -4.5, -5.8, -0.3),
@@ -50,6 +59,28 @@ public sealed record Dressing(string Mission, int FirstStage, int LastStage, dou
                 new("kraam", 11.5, 10.5, 0.1), new("vaandel", 14, -6), new("vaandel", 14, 6), new("spandoek", 17, 0)],
             [new("kijker", 11.3, -1.3, Math.PI), new("kijker", 11.3, 0, Math.PI), new("kijker", 11.3, 1.3, Math.PI), new("kijker", 9, -8.2, 1.4),
                 .. Ring("kijker", 16, 9).Select(p => p with { Along = p.Along + 12 })]),
+        // the quay of the Eemshaven, where the night starts and where it ends
+        new("M13", 0, 1, 18936.66, -25197.9, Harbour, Dockers),
+        new("M13", 5, 5, 18948.66, -25237.9, Harbour, Dockers),
+        // beside Roelfien's strip: at the plane, and with the public where she lands
+        new("M15", 1, 1, 30029.6, 1524.6, StripThings, StripPeople),
+        new("M15", 3, 3, 30102.5, 1836.2, [.. StripThings, new("spandoek", 11, 3.5)], [.. StripPeople, .. Row("kijker", 10, -5, 9, 1.9)], "welcome"),
+        // the temporary home at the Pruimenhof
+        new("M28", 2, 2, 12304, -12722,
+            [new("kist", 4.5, 3.6, 0.3), new("kist", 5.4, 4.4, -0.4), new("bank", 6, -4.5, 0.2), new("spandoek", 9, 0)],
+            [new("kijker", 5, -1.6, Math.PI), new("kijker", 6.5, 2.2, Math.PI), new("kijker", 7.2, -3.2, Math.PI), new("kijker", 4, 5.6, -1.2)], "interim"),
+        // the party on the yard when Willemien is home again
+        new("M29", 1, 3, 12071, -12647,
+            [new("jurytafel", 6, -3, Math.PI), new("jurytafel", 7.6, 3.6, Math.PI), new("bank", 4.5, -7, 1.4), new("vaandel", 9, -7), new("vaandel", 9, 7), new("spandoek", 12, 0)],
+            [new("kijker", 5.2, 0.4, Math.PI), new("kijker", 6.4, -5.2, 1.2), new("kijker", 7, 5.6, -1.3),
+                .. Ring("kijker", 10, 7).Select(p => p with { Along = p.Along + 8 })], "home"),
+        // the test siege of cardboard, flour and pigeons: at the three bastions and after each scene
+        TestField(2, 42468, 22640), TestField(4, 42505, 22712), TestField(6, 42574, 22729), TestField(8, 42580, 22889),
+        TestField(10, 42375, 22792), TestField(12, 42490, 22868),
+        // the snack wagon open on the rampart at the very end
+        new("M30", 13, 13, 42470, 22800,
+            [new("bank", 4.5, -4, 1.2), new("bank", 6.2, 4.4, -1.2), new("ton", 5, 1.6), new("kist", 7.4, -1.2, 0.3), new("vaandel", 9, -6.4), new("vaandel", 9, 6.4), new("spandoek", 11, 0)],
+            [new("kijker", 5.2, -2.4, 2.5), new("kijker", 6.6, 3, -2.4), new("kijker", 7.6, -4.8, 0.6), new("kijker", 4.2, 3.4, -2.6), new("kijker", 8.4, 2.2, -3), new("kijker", 6, -6, 1.2)], "feast"),
     ];
 }
 

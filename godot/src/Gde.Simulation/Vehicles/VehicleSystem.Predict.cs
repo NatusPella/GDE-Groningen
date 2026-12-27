@@ -53,5 +53,12 @@ public sealed partial class VehicleSystem
         if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
         else v.Z = world.GroundHeight(v.X, v.Y);
         if (v.Spec.Family == VehicleFamily.Boat) v.Z = world.FloatHeight(v.X, v.Y) ?? v.Z;
+        // the tricks on a bike, so that who rides it sees the jump at once
+        if (v.Spec.Family == VehicleFamily.Bicycle && (input.Trick || !v.Bike.Idle))
+        {
+            v.Speed *= v.Bike.Step(input.Trick, input.Throttle, input.Brake, v.Speed, Physics.TopSpeed(v), dt);
+            v.Pitch = v.Bike.Pitch;
+            v.Z += v.Bike.Lift;
+        }
     }
 }

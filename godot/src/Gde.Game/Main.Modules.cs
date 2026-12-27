@@ -107,6 +107,7 @@ public partial class Main
         _combat.Relocate += Relocate;
         AddChild(_combat);
         _servicesView = ServicesView.Create(_session.Simulation, _session.Services, _texts, Me);
+        _servicesView.EventPropBuilt = StandEventProp;
         AddChild(_servicesView);
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);

@@ -23,6 +23,9 @@ public sealed partial class ServicesView
 
     private readonly Dictionary<int, EventScene> _events = [];
 
+    /// <summary>Called for every thing of an event: name, node, world position and height.</summary>
+    public Action<string, MeshInstance3D, double, double, float>? EventPropBuilt;
+
     private void UpdateEvents(double delta)
     {
         var all = _services.Catalog.Events;
@@ -65,6 +68,7 @@ public sealed partial class ServicesView
             if (!Open(centre.X + spot.Dx, centre.Y + spot.Dy)) continue;
             var node = Prop(spot.Prop, accent, new Vector3((float)spot.Dx, 0, (float)spot.Dy), (float)spot.Angle);
             scene.Root.AddChild(node);
+            EventPropBuilt?.Invoke(spot.Prop, node, centre.X + spot.Dx, centre.Y + spot.Dy, (float)centre.Height);
             if (spot.Prop == "draaimolen") scene.Carousels.Add(node);
         }
         var crowd = EventLayout.Crowd(e);
@@ -100,22 +104,7 @@ public sealed partial class ServicesView
     /// <summary>A barrier across every car road where it enters the closed area.</summary>
     private void Barriers(Node3D root, CityEvent e)
     {
-        var radius = e.Kind.Closure * 0.75;
-        var segments = new List<ServiceGeography.Segment>();
-        _services.Geography.SegmentsNear(e.Where, radius, segments);
-        var placed = new List<WorldPos>();
-        foreach (var segment in segments)
-        {
-            if (!segment.Car) continue;
-            var (a, b) = (segment.A, segment.B);
-            var (da, db) = (a.DistanceTo(e.Where), b.DistanceTo(e.Where));
-            if (da < radius == db < radius) continue;
-            var t = (radius - da) / (db - da);
-            var at = new WorldPos(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
-            if (placed.Any(p => p.DistanceTo(at) < 5)) continue;
-            placed.Add(at);
-            var across = -Math.Atan2(b.Y - a.Y, b.X - a.X) + Math.PI / 2;
-            root.AddChild(Prop("dranghek", default, new Vector3((float)(at.X - e.Where.X), 0, (float)(at.Y - e.Where.Y)), (float)across));
-        }
+        foreach (var (at, yaw) in _services.Geography.Barriers(e))
+            root.AddChild(Prop("dranghek", default, new Vector3((float)(at.X - e.Where.X), 0, (float)(at.Y - e.Where.Y)), (float)yaw));
     }
 }
