@@ -4,7 +4,8 @@ using System.Numerics;
 namespace Gde.World;
 
 /// <summary>Drive: road surface above or below street level, only used for height queries.</summary>
-public enum MeshKind : byte { BuildingNear, BuildingFar, Ground, Water, Collision, Detail, Drive }
+/// <summary>BuildingDetail: the small parts of the facades and roofs, drawn only close by.</summary>
+public enum MeshKind : byte { BuildingNear, BuildingFar, Ground, Water, Collision, Detail, Drive, BuildingDetail }
 
 public enum InstanceKind : byte
 {
@@ -30,8 +31,27 @@ public enum InstanceKind : byte
 public static class Surface
 {
     public const byte Plain = 0, Facade = 1, TallWindows = 2, Glass = 3, Industrial = 4, RoofTiles = 5, FlatRoof = 6,
-        Grass = 7, Asphalt = 8, MarkedAsphalt = 9, Paving = 10, Ballast = 11, Brickwork = 12;
+        Grass = 7, Asphalt = 8, MarkedAsphalt = 9, Paving = 10, Ballast = 11, Brickwork = 12,
+        // glass of a modelled window: lit at night, with a room behind it
+        Pane = 13, ShopPane = 14;
     public const byte Shop = 128;
+}
+
+/// <summary>
+/// The windows of one facade, read by building.gdshader: width and height as sixteenths of a bay and a storey in bits 0-3
+/// and 4-7, the frame colour (index into <see cref="Frames"/>) in bits 8-11, a number of the building in bits 12-15.
+/// Zero is a facade without trim.
+/// </summary>
+public static class FacadeTrim
+{
+    /// <summary>Frame colours (sRGB); the shader holds the same list.</summary>
+    public static readonly int[] Frames = [0xece8de, 0x2f4a3a, 0x6b2a24, 0xd6cab0, 0x1f2a3a, 0x4a3322, 0x232323, 0x3a3c3e, 0x4a4d50, 0xf2efe6, 0x2f5a3a, 0xc9b99a];
+
+    public static ushort Pack(float width, float height, int frame, int seed)
+    {
+        static int Sixteenth(float f) => Math.Clamp((int)MathF.Round(f * 16), 1, 15);
+        return (ushort)(Sixteenth(width) | (Sixteenth(height) << 4) | ((frame & 15) << 8) | ((seed & 15) << 12));
+    }
 }
 
 public readonly record struct Instance(float X, float Y, float Z, float Scale, float Yaw);
@@ -49,6 +69,10 @@ public sealed class BakedMesh
     public List<uint> Colors { get; init; } = [];
     public List<Vector2> Uvs { get; init; } = [];
     public List<int> Indices { get; init; } = [];
+    /// <summary>Per vertex what the facade windows look like (FacadeTrim), empty when no vertex has any.</summary>
+    public List<ushort> Trims { get; init; } = [];
+    /// <summary>The trim the baker gives the vertices it adds next.</summary>
+    public ushort Trim { get; set; }
     public bool PositionsOnly => Kind is MeshKind.Collision or MeshKind.Drive;
 }
 
@@ -70,7 +94,7 @@ public static class BakedTileFile
     public const int CellSize = 250;
     /// <summary>Tiles per side of one horizon block (directory "horizon", file "bx_by.gtl", block = floor(tile index / this)).</summary>
     public const int HorizonBlock = 8;
-    private const int Magic = 0x334C5447, MagicWithoutSigns = 0x324C5447; // "GTL3", "GTL2"
+    private const int Magic = 0x344C5447, MagicWithoutTrim = 0x334C5447, MagicWithoutSigns = 0x324C5447; // "GTL4", "GTL3", "GTL2"
 
     public static void Write(string path, IReadOnlyCollection<BakedCell> cells)
     {
@@ -99,7 +123,7 @@ public static class BakedTileFile
         }
     }
 
-    private readonly record struct Vertex(ushort X, ushort Y, ushort Z, ushort Normal, uint Color, ushort U, ushort V);
+    private readonly record struct Vertex(ushort X, ushort Y, ushort Z, ushort Normal, uint Color, ushort U, ushort V, ushort Trim);
 
     private static void WriteMesh(BinaryWriter w, BakedMesh m)
     {
@@ -113,6 +137,7 @@ public static class BakedTileFile
         var step = (max - min) / 65535f;
         var uvStep = (uvMax - uvMin) / 65535f;
 
+        var trimmed = !m.PositionsOnly && m.Trims.Count == m.Positions.Count && m.Trims.Exists(t => t != 0);
         var lookup = new Dictionary<Vertex, int>();
         var vertices = new List<Vertex>();
         var indices = new int[count];
@@ -120,12 +145,13 @@ public static class BakedTileFile
         {
             var at = m.Indices.Count > 0 ? m.Indices[i] : i;
             var p = m.Positions[at];
-            var v = new Vertex(Quantise(p.X - min.X, step.X), Quantise(p.Y - min.Y, step.Y), Quantise(p.Z - min.Z, step.Z), 0, 0, 0, 0);
+            var v = new Vertex(Quantise(p.X - min.X, step.X), Quantise(p.Y - min.Y, step.Y), Quantise(p.Z - min.Z, step.Z), 0, 0, 0, 0, 0);
             if (!m.PositionsOnly)
                 v = v with
                 {
                     Normal = Pack(m.Normals[at]), Color = m.Colors[at],
                     U = Quantise(m.Uvs[at].X - uvMin.X, uvStep.X), V = Quantise(m.Uvs[at].Y - uvMin.Y, uvStep.Y),
+                    Trim = trimmed ? m.Trims[at] : (ushort)0,
                 };
             if (!lookup.TryGetValue(v, out var id))
             {
@@ -151,6 +177,8 @@ public static class BakedTileFile
             foreach (var v in vertices) w.Write(v.Color);
             foreach (var v in vertices) w.Write(v.U);
             foreach (var v in vertices) w.Write(v.V);
+            w.Write(trimmed);
+            if (trimmed) foreach (var v in vertices) w.Write(v.Trim);
         }
         // indices relative to the highest so far: a new vertex is 0
         var next = 0;
@@ -170,7 +198,7 @@ public static class BakedTileFile
     {
         var bytes = File.ReadAllBytes(path);
         var magic = bytes.Length < 4 ? 0 : BitConverter.ToInt32(bytes);
-        if (magic != Magic && magic != MagicWithoutSigns) throw new InvalidDataException($"not a baked tile of this version: {path}");
+        if (magic != Magic && magic != MagicWithoutTrim && magic != MagicWithoutSigns) throw new InvalidDataException($"not a baked tile of this version: {path}");
         var raw = _raw ??= new MemoryStream(1 << 22);
         raw.SetLength(0);
         using (var z = new BrotliStream(new MemoryStream(bytes, 4, bytes.Length - 4), CompressionMode.Decompress)) z.CopyTo(raw);
@@ -180,7 +208,7 @@ public static class BakedTileFile
         for (var c = r.ReadInt32(); c > 0; c--)
         {
             var cell = new BakedCell { X = r.ReadInt32(), Y = r.ReadInt32() };
-            for (var m = r.ReadInt32(); m > 0; m--) cell.Meshes.Add(ReadMesh(r));
+            for (var m = r.ReadInt32(); m > 0; m--) cell.Meshes.Add(ReadMesh(r, magic == Magic));
             for (var k = r.ReadInt32(); k > 0; k--)
             {
                 var kind = (InstanceKind)r.ReadByte();
@@ -189,7 +217,7 @@ public static class BakedTileFile
                 for (var i = 0; i < n; i++) list.Add(new Instance(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
                 cell.Instances[kind] = list;
             }
-            if (magic == Magic)
+            if (magic != MagicWithoutSigns)
                 for (var t = r.ReadInt32(); t > 0; t--)
                     cell.Signs.Add(new BakedSign(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadUInt32(), r.ReadString()));
             cells.Add(cell);
@@ -197,7 +225,7 @@ public static class BakedTileFile
         return cells;
     }
 
-    private static BakedMesh ReadMesh(BinaryReader r)
+    private static BakedMesh ReadMesh(BinaryReader r, bool mayHaveTrim)
     {
         var kind = (MeshKind)r.ReadByte();
         var n = r.ReadInt32();
@@ -216,6 +244,8 @@ public static class BakedTileFile
             var u = new ushort[2 * n];
             for (var i = 0; i < u.Length; i++) u[i] = r.ReadUInt16();
             for (var i = 0; i < n; i++) mesh.Uvs.Add(uvMin + new Vector2(u[i], u[n + i]) * uvStep);
+            if (mayHaveTrim && r.ReadBoolean())
+                for (var i = 0; i < n; i++) mesh.Trims.Add(r.ReadUInt16());
         }
         var next = 0;
         for (var i = 0; i < count; i++)

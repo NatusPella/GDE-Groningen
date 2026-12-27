@@ -5,6 +5,9 @@ using Gde.World;
 namespace Gde.Baker;
 
 internal sealed record Shop(double X, double Y, string Kind, string Name);
+/// <summary>The front of a shop of one type (winkelkit.js): its sign colour, awning and what stands outside.</summary>
+internal sealed record ShopLook(string Kind, int Sign, int? Awning, string Outside);
+
 internal sealed record SignType(string Shape, float Width, float Height, int Background, int Rim);
 internal sealed record TrafficSign(double X, double Y, float Angle, float Clear, string Id);
 internal sealed record PlaceBoard(double X, double Y, float Angle, string Name, bool Leaving);
@@ -20,7 +23,13 @@ internal sealed class Scenery
 
     private const double ShopCell = 32, ShopReach = 4;
     private readonly Dictionary<(long, long), List<Shop>> _shops = [];
-    public Dictionary<string, int> ShopColours { get; } = [];
+    private readonly List<ShopLook> _looks = [];
+    private static readonly ShopLook Plain = new("", 0x232323, null, "bord");
+
+    public ShopLook Look(string kind) => _looks.Find(l => l.Kind == kind) ?? Plain;
+
+    /// <summary>A shop front of a building without a known shop, picked by a number of the building.</summary>
+    public ShopLook RandomLook(float u) => _looks.Count == 0 ? Plain : _looks[Math.Min(_looks.Count - 1, (int)(u * _looks.Count))];
     public Dictionary<string, SignType> Types { get; } = [];
     public ILookup<(int, int), TrafficSign> Signs { get; private set; } = Empty<TrafficSign>();
     public ILookup<(int, int), PlaceBoard> Places { get; private set; } = Empty<PlaceBoard>();
@@ -50,7 +59,9 @@ internal sealed class Scenery
             list.Add(shop);
             shops++;
         }
-        foreach (var k in root.GetProperty("kinds").EnumerateArray()) scenery.ShopColours[k.GetProperty("kind").GetString()!] = k.GetProperty("sign").GetInt32();
+        foreach (var k in root.GetProperty("kinds").EnumerateArray()) scenery._looks.Add(new ShopLook(k.GetProperty("kind").GetString()!, k.GetProperty("sign").GetInt32(),
+            k.TryGetProperty("awning", out var awning) && awning.ValueKind == JsonValueKind.Number ? awning.GetInt32() : null,
+            k.TryGetProperty("outside", out var outside) ? outside.GetString()! : "bord"));
         foreach (var t in root.GetProperty("catalog").EnumerateObject())
             scenery.Types[t.Name] = new SignType(t.Value.GetProperty("shape").GetString()!, F(t.Value.GetProperty("w")) / 1000, F(t.Value.GetProperty("h")) / 1000,
                 Colour(t.Value.GetProperty("bg").GetString()!), Colour(t.Value.GetProperty("rim").GetString()!));

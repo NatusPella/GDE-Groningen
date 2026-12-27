@@ -7,8 +7,12 @@ shader_type spatial;
 varying vec3 local_position;
 varying vec3 render_position;
 varying float up_part;
+varying vec3 world_normal;
+varying flat float trim_value;
 
 void vertex() {
+    world_normal = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+    trim_value = UV2.x;
     local_position = VERTEX;
     render_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     up_part = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y;
@@ -30,6 +34,46 @@ float box(vec2 p, vec2 from, vec2 to) {
     return s.x * s.y;
 }
 
+// the frame colours of Gde.World.FacadeTrim, keep in step
+const vec3 FRAMES[12] = {
+    vec3(0.925, 0.910, 0.871), vec3(0.184, 0.290, 0.227), vec3(0.420, 0.165, 0.141), vec3(0.839, 0.792, 0.690),
+    vec3(0.122, 0.165, 0.227), vec3(0.290, 0.200, 0.133), vec3(0.137, 0.137, 0.137), vec3(0.227, 0.235, 0.243),
+    vec3(0.290, 0.302, 0.314), vec3(0.949, 0.937, 0.902), vec3(0.184, 0.353, 0.227), vec3(0.788, 0.725, 0.604)
+};
+
+float hash21(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// A fake room behind a pane (interiorglass.js): the view ray against a box, at is the point on the pane in metres
+// within a room of size; seed picks the colours and what hangs in it.
+vec3 room(vec3 ray, vec3 normal, vec2 at, vec2 size, float seed, bool shop) {
+    vec3 along = normalize(cross(normal, vec3(0.0, 1.0, 0.0)));
+    vec3 d = vec3(dot(ray, along), ray.y, max(-dot(ray, normal), 0.02));
+    float depth = shop ? 4.5 : 3.0;
+    float tx = (d.x > 0.0 ? size.x - at.x : -at.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x);
+    float ty = (d.y > 0.0 ? size.y - at.y : -at.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y);
+    float tz = depth / d.z;
+    float t = min(tz, min(tx, ty));
+    vec3 hit = vec3(at, 0.0) + d * t;
+    float tone = hash21(vec2(seed, 3.1));
+    vec3 wall = tone < 0.33 ? vec3(0.55, 0.47, 0.36) : tone < 0.66 ? vec3(0.38, 0.45, 0.46) : vec3(0.6, 0.56, 0.5);
+    vec3 colour;
+    if (t == tz) {
+        colour = wall;
+        // furniture against the back wall, shelves with goods in a shop
+        vec2 q = vec2(hit.x / size.x, hit.y / size.y);
+        float shelf = shop ? step(fract(q.y * 4.0), 0.6) * step(q.y, 0.75) : step(q.y, 0.34) * step(abs(q.x - 0.2 - 0.6 * hash21(vec2(seed, 7.7))), 0.22);
+        vec3 goods = vec3(hash21(floor(hit.xy * 4.0) + seed), hash21(floor(hit.xy * 4.0) + seed + 5.0), 0.35) * 0.7;
+        colour = mix(colour, shop ? goods : wall * 0.35, shelf);
+    } else if (t == ty) {
+        colour = d.y > 0.0 ? vec3(0.75, 0.73, 0.68) : vec3(0.24, 0.16, 0.1);
+    } else {
+        colour = wall * 0.75;
+    }
+    return colour * (1.0 - 0.4 * hit.z / depth);
+}
+
 void fragment() {
     int code = int(round(COLOR.a * 255.0));
     int surface = code & 15;
@@ -43,7 +87,66 @@ void fragment() {
     // patterns fade out where they would shimmer
     float close_up = clamp(1.5 - length(fwidth(p.xz)) * 3.0, 0.0, 1.0);
 
-    if (surface >= 1 && surface <= 4) {
+    int trim = int(round(trim_value));
+    vec3 ray = normalize(render_position - CAMERA_POSITION_WORLD);
+    if (surface == 13 || surface == 14) {
+        // glass of a modelled window: the UVs are metres on the pane
+        float near_by = clamp(2.0 - length(fwidth(UV)) * 4.0, 0.0, 1.0);
+        vec2 id = floor(render_position.xz * 0.6) + floor(render_position.y * 0.33);
+        bool shop_glass = surface == 14;
+        vec3 inside = room(ray, normalize(world_normal), vec2(UV.x + 0.4, UV.y + (shop_glass ? 0.4 : 0.9)), shop_glass ? vec2(UV.x + 1.6, 3.0) : vec2(2.2, 2.8), hash21(id), shop_glass);
+        colour = mix(colour, pow(inside, vec3(2.2)) * 0.45, near_by * 0.85);
+        glow = gde_window_light(id, COLOR.r) * (shop_glass ? 0.6 : 1.0) * mix(vec3(1.0), inside * 1.6, near_by);
+        if (shop_glass) {
+            glow = max(glow, vec3(1.0, 0.85, 0.6) * smoothstep(0.2, 0.6, gde_night) * step(hash21(id + 4.0), 0.7) * mix(vec3(0.6), inside, near_by));
+        }
+        rough = 0.12;
+    } else if (trim > 0 && (surface == 1 || surface == 4)) {
+        float detail = clamp(1.6 - max(fwidth(UV.x), fwidth(UV.y)) * 4.0, 0.0, 1.0);
+        vec2 cell = fract(UV);
+        float above = step(0.001, UV.x) * step(0.001, UV.y);
+        float wide = float(trim & 15) / 16.0;
+        float tall = float((trim >> 4) & 15) / 16.0;
+        int building = trim >> 12;
+        bool brickwork = colour.r > colour.b * 1.4;
+        float brick = step(0.12, fract(p.y * 13.0));
+        colour *= mix(1.0, mix(0.86, 1.04, brick), close_up * 0.5 * float(brickwork));
+        // weathering, and a soft contact shadow where the wall meets the street
+        float weather = sin(p.x * 0.83 + p.y * 0.41) * sin(p.z * 0.71 - p.y * 0.37);
+        colour *= (1.0 + 0.075 * weather) * mix(0.62, 1.0, smoothstep(0.0, 0.45, UV.y));
+        if (surface == 4) {
+            colour *= mix(1.0, 0.85 + 0.15 * step(0.5, fract((p.x + p.z) * 2.0)), close_up);
+        }
+        float sill_at = max(0.18, (1.0 - tall) * 0.55);
+        float top_at = min(sill_at + tall, 0.9);
+        vec2 q = vec2(abs(cell.x - 0.5), cell.y);
+        float pane = box(q, vec2(0.0, sill_at), vec2(wide * 0.5, top_at));
+        float outer = box(q, vec2(0.0, sill_at - 0.023), vec2(wide * 0.5 + 0.028, top_at + 0.023));
+        float transom = step(abs(cell.y - mix(sill_at, top_at, 0.72)), 0.011);
+        float mullion = step(q.x, 0.012) * step(cell.y, mix(sill_at, top_at, 0.72)) * step(0.3, wide);
+        float frame = clamp(outer - pane + pane * (transom + mullion) * detail, 0.0, 1.0);
+        pane *= 1.0 - frame;
+        float sill = box(q, vec2(0.0, sill_at - 0.047), vec2(wide * 0.5 + 0.05, sill_at - 0.023));
+        float lintel = box(q, vec2(0.0, top_at + 0.023), vec2(wide * 0.5 + 0.045, top_at + 0.075)) * float(brickwork);
+        colour = mix(colour, brickwork ? vec3(0.6, 0.57, 0.5) : colour * 0.7, sill * above * detail);
+        colour = mix(colour, colour * 0.55, lintel * above * detail);
+        pane *= above;
+        frame *= above;
+        vec3 frame_colour = pow(FRAMES[min((trim >> 8) & 15, 11)], vec3(2.2));
+        colour = mix(colour, mix(colour * 0.62, frame_colour, detail), frame * max(detail, 0.3));
+        vec3 glass = vec3(0.035, 0.055, 0.085);
+        if (pane > 0.0 && detail > 0.0) {
+            float seed = hash21(floor(UV) + float(building) * 3.7 + floor(p.xz * 0.2));
+            vec3 inside = room(ray, normalize(world_normal), vec2(cell.x * 2.6, cell.y * 3.0), vec2(2.6, 3.0), seed, false);
+            // curtains at the sides of some windows
+            float curtain = step(wide * 0.5 - q.x, wide * 0.14) * step(seed, 0.6);
+            inside = mix(inside, vec3(0.72, 0.66, 0.55) * (0.6 + 0.4 * hash21(vec2(seed, 1.0))), curtain);
+            glass = mix(glass, pow(inside, vec3(2.2)) * 0.4, detail * 0.85);
+        }
+        colour = mix(colour, glass, pane * mix(0.55, 1.0, detail));
+        rough = mix(rough, 0.12, pane);
+        glow = gde_window_light(floor(UV), COLOR.r + float(building) * 0.07) * pane;
+    } else if (surface >= 1 && surface <= 4) {
         float detail = clamp(1.6 - max(fwidth(UV.x), fwidth(UV.y)) * 4.0, 0.0, 1.0);
         vec2 cell = fract(UV);
         float above = step(0.02, UV.y) * step(0.001, UV.x);
@@ -80,9 +183,9 @@ void fragment() {
         } else if (surface == 2) {
             // church: tall arched windows
             float x = abs(cell.x - 0.5);
-            float arch = step(UV.y, 4.2 - x * x * 14.0);
+            float arch = step(UV.y, 6.4 - x * x * 30.0);
             pane = step(x, 0.17) * step(1.0, UV.y) * arch * step(mod(floor(UV.x), 2.0), 0.5);
-            frame = step(x, 0.21) * step(0.9, UV.y) * step(UV.y, 4.35 - x * x * 14.0) * step(mod(floor(UV.x), 2.0), 0.5) - pane;
+            frame = step(x, 0.21) * step(0.9, UV.y) * step(UV.y, 6.55 - x * x * 30.0) * step(mod(floor(UV.x), 2.0), 0.5) - pane;
             frame_colour = vec3(0.45, 0.4, 0.3);
         } else if (surface == 3) {
             pane = box(cell, vec2(0.05, 0.08), vec2(0.95, 0.97));

@@ -98,7 +98,7 @@ const boards = !fs.existsSync(boardsFile) ? [] : decodeWayfinding(JSON.parse(zli
 
 const marinas = json('marinas.json').marinas.map((m) => ({ name: m.name, fingers: m.fingers, berths: m.berths.map((b) => [b.x, b.y, b.a, b.k]) }));
 
-const kinds = SHOP_KINDS.map((k) => ({ kind: k, sign: WINKEL[k].sign, names: WINKEL[k].names }));
+const kinds = SHOP_KINDS.map((k) => ({ kind: k, sign: WINKEL[k].sign, awning: WINKEL[k].awning, outside: WINKEL[k].buiten, names: WINKEL[k].names }));
 fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor }));
 console.log(JSON.stringify({ shops: shops.length, signs: signs.length, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length }));
 process.exit(0);

@@ -89,7 +89,8 @@ internal sealed partial class TileBaker
             var area = MathF.Abs(Polygons.Area(ring));
             var height = (float)t.Number("hm", row, 7);
             var centre = Centre(ring);
-            var roof = style.For(t, row, originX + centre.X, originY + centre.Y, height, area, true).Roof;
+            var type = t.Text("type", row);
+            var roof = Style.Rgb(rules.Of(t, row, originX + centre.X, originY + centre.Y, (float)t.Number("h", row, 2), BuildingRules.ArchetypeOf(type, (float)t.Number("h", row, 2))).Roof);
             // towers, churches and silos stay recognisable on their own
             if (height > 22)
             {

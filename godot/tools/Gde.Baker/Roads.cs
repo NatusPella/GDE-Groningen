@@ -3,7 +3,10 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float Half, string Category, string Type, string Paving, bool Bridge, bool Tunnel, bool OneWay, int Lanes, bool BuiltUp, bool Draw);
+internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float Half, string Category, string Type, string Paving, bool Bridge, bool Tunnel, bool OneWay, int Lanes, bool BuiltUp, bool Draw)
+{
+    public string Name { get; init; } = "";
+}
 
 internal sealed partial class TileBaker
 {
@@ -36,7 +39,7 @@ internal sealed partial class TileBaker
                 for (var i = 0; i < z.Length; i++) z[i] = Terrain(points[i]);
             }
             var road = new Road(points, z, structure, (float)t.Number("width", row, 4) / 2, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
-                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]));
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0])) { Name = t.Text("name", row) };
             _roads.Add(road);
             for (var i = 1; i < points.Length; i++)
             {

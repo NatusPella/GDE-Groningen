@@ -4,7 +4,7 @@ using Gde.World;
 namespace Gde.Baker;
 
 /// <summary>Turns the tables of one tile into cells of triangles and instances, plus one coarse cell for far away.</summary>
-internal sealed partial class TileBaker(double originX, double originY, TerrainRaster? terrain, IReadOnlyDictionary<long, Profile> heights, Style style, Heroes heroes, Scenery scenery)
+internal sealed partial class TileBaker(double originX, double originY, TerrainRaster? terrain, IReadOnlyDictionary<long, Profile> heights, BuildingRules rules, Heroes heroes, Scenery scenery)
 {
     private readonly Dictionary<(int, int), BakedCell> _cells = [];
     private readonly BakedMesh _far = new() { Kind = MeshKind.BuildingFar };
@@ -15,7 +15,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
 
     public void Bake(Dictionary<int, Table> tables)
     {
-        const int rails = 6, canopies = 7, parcels = 16;
+        const int rails = 6, canopies = 7, passages = 8, parcels = 16;
         // water and cuttings first: they are the holes in everything that lies flat
         if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water);
         if (tables.TryGetValue(Gdt.Roads, out var roads)) ReadRoads(roads);
@@ -25,6 +25,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         if (tables.TryGetValue(Gdt.Green, out var green)) Areas(green, Green, "kind", true);
         Roads();
         if (tables.TryGetValue(rails, out var rail)) Rails(rail);
+        if (tables.TryGetValue(passages, out var ways)) ReadPassageWays(ways);
         if (tables.TryGetValue(Gdt.Buildings, out var buildings)) Buildings(buildings);
         if (tables.TryGetValue(canopies, out var canopy)) Canopies(canopy);
         Landmarks(Heroes.Tile(originX, originY).I, Heroes.Tile(originX, originY).J);

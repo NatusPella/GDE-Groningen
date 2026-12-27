@@ -18,6 +18,11 @@ internal enum Replaced : byte
 /// <summary>A model on the map. Model numbers index Heroes.Models, -1 is no model.</summary>
 internal readonly record struct Placement(double X, double Y, float Y0, float Angle, int Near, int Far);
 
+/// <summary>A building of the list of five thousand (top5000.js): what its typology overrides. Wall and frame -1, levels,
+/// depth and ridge 0 and a null roof mean the profile decides.</summary>
+internal sealed record Listed(int Wall, int Frame, int Levels, float Depth, float Ridge, bool Hall, bool NoAwning, Archetype Archetype, string? RoofShape,
+    (float Width, float Bay, float Height) Rhythm);
+
 internal readonly record struct ModelTriangle(Vector3 A, Vector3 B, Vector3 C, uint Color);
 
 /// <summary>
@@ -31,7 +36,11 @@ internal sealed class Heroes
     public List<ModelTriangle[]> Models { get; } = [];
     private readonly Dictionary<(int, int), List<Placement>> _places = [];
     private readonly Dictionary<(long, long), Replaced> _replaced = [];
+    private readonly Dictionary<(long, long), Listed> _listed = [];
     public int Places { get; private set; }
+    public int ListedCount => _listed.Count;
+
+    public Listed? ListedAt(Point first) => _listed.GetValueOrDefault(Key(first));
 
     public static (int I, int J) Tile(double x, double y) => ((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000));
 
@@ -44,7 +53,7 @@ internal sealed class Heroes
     public static Heroes Load(string path)
     {
         using var r = new BinaryReader(File.OpenRead(path));
-        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "GHR1") throw new InvalidDataException($"not a landmark file: {path}");
+        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "GHR2") throw new InvalidDataException($"not a landmark file: {path}");
         var heroes = new Heroes();
         for (var m = r.ReadInt32(); m > 0; m--)
         {
@@ -68,6 +77,15 @@ internal sealed class Heroes
         {
             var key = Key(new Point(r.ReadDouble(), r.ReadDouble()));
             heroes._replaced[key] = (Replaced)r.ReadByte();
+        }
+        string?[] roofs = [null, "flat", "gable", "hip", "mansard", "shed", "sawtooth"];
+        for (var n = r.ReadInt32(); n > 0; n--)
+        {
+            var key = Key(new Point(r.ReadDouble(), r.ReadDouble()));
+            var (wall, frame, levels, depth, ridge) = (r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadSingle(), r.ReadSingle());
+            var (flags, archetype, roof) = (r.ReadByte(), (Archetype)r.ReadByte(), r.ReadByte());
+            heroes._listed[key] = new Listed(wall, frame, levels, depth, ridge, (flags & 1) != 0, (flags & 2) != 0, archetype, roofs[roof],
+                (r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
         }
         return heroes;
     }
