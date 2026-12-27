@@ -42,6 +42,13 @@ public sealed class AtcSystem(double deskX, double deskY, IWallet? wallet = null
         return null;
     }
 
+    /// <summary>A guest shows the shift the host has for this player.</summary>
+    public void Mirror(PlayerId player, AtcShift? state)
+    {
+        _shifts.RemoveAll(x => x.Player == player);
+        if (state is not null) _shifts.Add(state);
+    }
+
     public bool AtDesk(double x, double y) => Math.Abs(x - deskX) <= DeskReach && Math.Abs(y - deskY) <= DeskReach;
 
     public void Handle(ICommand command, SimContext context)

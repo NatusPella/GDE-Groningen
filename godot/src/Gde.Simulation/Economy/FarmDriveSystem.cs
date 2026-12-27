@@ -41,6 +41,13 @@ public sealed class FarmDriveSystem(FarmSystem farm, VehicleSystem vehicles, Fun
 
     public FarmSystem Farm => farm;
     public Work? Of(PlayerId player) => _work.GetValueOrDefault(player);
+    /// <summary>A guest of a session shows the rows the host has for this player.</summary>
+    public void Mirror(PlayerId player, Work? work)
+    {
+        if (work is null) _work.Remove(player);
+        else _work[player] = work;
+    }
+
     public FieldSpot? Spot(string field) => spot(field);
 
     public static int RowsFor(double ha) => Math.Clamp((int)Math.Round(4 * Math.Sqrt(ha / 1.2)), 4, 12);

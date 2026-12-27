@@ -46,7 +46,8 @@ public partial class Main
     /// <summary>What F does on foot besides starting a mission.</summary>
     private (string Prompt, Action Do)? SecondAction()
     {
-        if (Guest || _driving || Carried) return null;
+        if (_driving || Carried) return null;
+        if (Guest) return GuestSecondAction();
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));
         var count = _session.Countryside.CopyTo(_animalsNear);

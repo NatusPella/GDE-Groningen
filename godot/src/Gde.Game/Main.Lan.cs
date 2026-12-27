@@ -1,6 +1,10 @@
+using Gde.Activities;
 using Gde.Core;
 using Gde.Game.Multiplayer;
+using Gde.Net.Online;
 using Gde.Story;
+using Gde.Traffic;
+using Gde.Transit;
 using Gde.Vehicles;
 using Godot;
 
@@ -15,9 +19,11 @@ public partial class Main
     private readonly List<IEvent> _guestEvents = [];
     private LanGame? _lan;
     private RemotePlayers? _remote;
+    private SocialPanel? _social;
     private bool _guestEntered;
     private string _roomShown = "";
     private TextKey? _lanMessage;
+    private string? _publishAs;
 
     private PlayerId Me => _lan?.Me ?? new PlayerId(1);
     private bool Online => _lan?.Online ?? false;
@@ -30,18 +36,24 @@ public partial class Main
     }
 
     // before the screens: the menu pages of playing together need it
-    private void SetupLan(string world) => _lan = new LanGame(_session, world, Me);
+    private void SetupLan(string world) => _lan = new LanGame(_session, world, Me)
+    {
+        Consent = new OnlineConsent(ProjectSettings.GlobalizePath("user://online-akkoord")),
+    };
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
         _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe };
         AddChild(new VotePanel(_lan!, _texts));
+        AddChild(_social = new SocialPanel(_lan!, _texts));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
+        // for trying it from the command line; --online still needs the consent given on screen
+        _publishAs = args.GetValueOrDefault("--public");
         if (!host && !args.ContainsKey("--join")) return;
         var name = args.GetValueOrDefault("--name") ?? "";
         var code = args.GetValueOrDefault("--join") ?? "";
-        var ok = host ? _lan!.Host(name)
+        var ok = host ? args.ContainsKey("--online") ? _lan!.HostOnline(name) : _lan!.Host(name)
             : args.TryGetValue("--address", out var address) ? _lan!.JoinAddress(address, code, name)
             : _lan!.Join(code, name);
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
@@ -52,7 +64,12 @@ public partial class Main
     {
         if (_lan is null) return;
         _lan.Update(delta);
+        // these enqueue into the local simulation, which a guest never steps: send them over the session instead
+        if (_interiors is not null) _interiors.Send ??= Send;
+        if (_sideJobs is not null) _sideJobs.Controller.Send ??= Send;
+        if (_servicesView is not null) _servicesView.Send ??= Send;
         _remote!.Show(_lan, _originX, _originY);
+        _social!.Show(_originX, _originY, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         // back from somebody else's game: the screens are the own player's again
         if (_guestEntered && !Guest)
         {
@@ -65,6 +82,7 @@ public partial class Main
             _hud?.Say(message.Id);
             Godot.GD.Print($"multiplayer: {message.Id}");
         }
+        if (_publishAs is { } session && _lan.Role == LanRole.Hosting && _lan.OverInternet && _lan.MakePublic(session)) _publishAs = null;
         if (_lan.RoomCode.Length == 0 || _lan.RoomCode == _roomShown || _lan.Role != LanRole.Hosting) return;
         _roomShown = _lan.RoomCode;
         _hud?.SayText(string.Format(T("ui.room"), _roomShown));
@@ -80,15 +98,23 @@ public partial class Main
             _accumulator -= Simulation.TickSeconds;
             // no movement before the host has given this player a place
             if (!guest.TryGetMe(out var me)) continue;
+            _lan.Mirror!.Step();
             if (!_guestEntered)
             {
                 RebindScreenToMe();
                 EnterGuestWorld(me.Position);
             }
-            if (guest.TryGetMyVehicle(out var mine))
+            // a train, bus, glider or pigeon: the host moves this player, or keeps them where they whistled
+            var carried = (guest.TryGetStatus(out var status) && status.Near.Carried) || (_transport?.Carries ?? false);
+            if (carried)
+            {
+                // the train or bus moves this player; the host's position is the truth
+                (_walkX, _walkY, _walkZ, _driving) = (me.Position.X, me.Position.Y, me.Position.Height, false);
+            }
+            else if (guest.TryGetMyVehicle(out var mine))
             {
                 var (throttle, steer, brake) = Driving();
-                Send(new DriveCommand(Me, throttle, steer, brake));
+                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, Sprint: Held("vehicle_boost")));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);
@@ -96,7 +122,7 @@ public partial class Main
             else
             {
                 if (_driving) (_walkX, _walkY, _walkZ, _driving) = (me.Position.X, me.Position.Y, me.Position.Height, false);
-                Send(new MoveCommand(Me, Focus, Math.PI / 2 - _heading));
+                Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
             }
         }
         _guestEvents.Clear();
@@ -124,7 +150,10 @@ public partial class Main
     private void DrawGuest()
     {
         if (!_guestEntered) return;
-        _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded);
+        var inCabin = InCabin && _lan!.Guest!.TryGetMyVehicle(out var mine) && Gde.Game.Driving.CockpitView.HasCabin(_session.VehicleCatalog[mine.Spec])
+            ? mine.Id.Value : 0;
+        _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), inCabin);
+        _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 
     private void ShowGuestHud()
@@ -143,16 +172,56 @@ public partial class Main
         _hud.Goal(goal);
     }
 
-    // a guest only knows what the host shows: the vehicles around it and its own story step
+    // The same order as Action() of the host. What moves (trains, traffic, animals) comes from the host's picture of
+    // this player; shops, homes and pumps are the same everywhere. The host checks every command again.
     private (string Prompt, Action Do)? GuestAction()
     {
         var guest = _lan!.Guest!;
+        if (_craft?.Active ?? false) return null;
+        if (!guest.TryGetStatus(out var status)) return null;
+        var near = status.Near;
+        if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
+        if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
+        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
         if (guest.TryGetMyVehicle(out var mine))
-            return Math.Abs(mine.Speed) < 1.5 ? (T("ui.exit"), () => Send(new ExitVehicle(Me))) : null;
-        if (guest.TryGetVehicleNear(_walkX, _walkY, out var near))
-            return (T("ui.enter"), () => Send(new EnterVehicle(Me, near.Id)));
-        if (guest.TryGetStatus(out var status) && status.Target is { } target && target.DistanceTo(Focus) < 5)
-            return (T("ui.story.act"), () => Send(new StoryAct(Me)));
+        {
+            if (Math.Abs(mine.Speed) >= 1.5) return null;
+            if (status.Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
+            return GarageStore() ?? Fuel() ?? (T("ui.exit"), () =>
+            {
+                Send(new ExitVehicle(Me));
+                _audio?.PlayCarDoor(mine.Position);
+            });
+        }
+        var at = Focus;
+        if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
+        if (HomeAction(at) is { } home) return home;
+        if (ParkingAction(at) is { } parking) return parking;
+        if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
+            return (T("ui.enter"), () =>
+            {
+                Send(new EnterVehicle(Me, vehicle.Id));
+                _audio?.PlayCarDoor(vehicle.Position);
+                (_x, _y, _z, _heading) = (vehicle.Position.X, vehicle.Position.Y, vehicle.Position.Height, Math.PI / 2 - vehicle.Heading);
+                (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
+            });
+        if (near.Car is { } car)
+            return (T("street.take"), () =>
+            {
+                Send(new TakeTrafficCar(Me, car));
+                _audio?.PlayCarDoor(at);
+            });
+        if (near.Train is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
+        if (near.Bus is { } bus) return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, bus)));
         return null;
+    }
+
+    // F on foot: the pet shop of the supermarket, or the animal at your feet
+    private (string Prompt, Action Do)? GuestSecondAction()
+    {
+        if (_session.PlaceCatalog.ShopAt(Focus.X, Focus.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));
+        if (!_lan!.Guest!.TryGetStatus(out var status) || status.Near.Animal is not { } animal) return null;
+        var where = status.Near.AnimalAt;
+        return (T("actions.animal.pet"), () => Send(new PetAnimal(Me, new EntityId(animal), where)));
     }
 }

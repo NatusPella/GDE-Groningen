@@ -29,6 +29,13 @@ public sealed class TradeSystem(EconomyCatalog catalog, WalletSystem wallet, Sho
     public string Key => "economy.trade";
     public IReadOnlyList<TradeOffer> Offers => _offers;
 
+    /// <summary>A guest of a session shows the open offers from and to this player.</summary>
+    public void Mirror(PlayerId player, IEnumerable<TradeOffer> offers)
+    {
+        Drop(player);
+        _offers.AddRange(offers);
+    }
+
     public int Stock(PlayerId player, string good) =>
         good == CropGood ? (int)Math.Min(MaxAmount, farm.ShedKg(player))
         : good.StartsWith(FoodPrefix, StringComparison.Ordinal) ? shop.Food(player, good[FoodPrefix.Length..]) : 0;

@@ -6,8 +6,8 @@ using Gde.Net;
 namespace Gde.Game.Multiplayer;
 
 /// <summary>
-/// Every command of a player and every event about a player that has no hand-written codec crosses the network as
-/// JSON, so a new screen works for a guest without more code here. The sender of a command is always the player of
+/// Every command of a player and every event that has no hand-written codec crosses the network as JSON, so a new
+/// screen works for a guest without more code here, and a guest hears what happens to the world. The sender of a command is always the player of
 /// the connection, whatever the text says.
 /// </summary>
 public static class JsonCodecs
@@ -21,13 +21,13 @@ public static class JsonCodecs
     /// <summary>Sent every tick: only the newest one matters.</summary>
     private static readonly HashSet<string> Latest = ["BalloonControl", "GliderControl", "PigeonControl"];
 
-    /// <summary>The command and event types with a player, without the ones in <paramref name="handWritten"/>.</summary>
+    /// <summary>The command types with a player and all event types, without the ones in <paramref name="handWritten"/>.</summary>
     public static IEnumerable<Type> Types(Type contract, IReadOnlySet<Type> handWritten) =>
         new[] { typeof(PlayerId).Assembly, typeof(Gde.Vehicles.EnterVehicle).Assembly, typeof(JsonCodecs).Assembly }
             .Distinct()
             .SelectMany(a => a.GetTypes())
             .Where(t => t is { IsClass: true, IsAbstract: false } && contract.IsAssignableFrom(t) && !handWritten.Contains(t)
-                && !Excluded.Contains(t.Name) && t.GetProperty("Player", typeof(PlayerId)) is not null)
+                && !Excluded.Contains(t.Name) && (contract == typeof(IEvent) || t.GetProperty("Player", typeof(PlayerId)) is not null))
             .OrderBy(t => t.FullName, StringComparer.Ordinal);
 
     public static string Write(object message) => JsonSerializer.Serialize(message, message.GetType(), Options);

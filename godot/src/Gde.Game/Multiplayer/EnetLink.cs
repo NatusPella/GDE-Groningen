@@ -33,10 +33,26 @@ public sealed class EnetLink : IDisposable
         return null;
     }
 
-    public static (EnetLink Link, ITransport Transport)? Connect(string address, int port)
+    /// <summary>Listens on exactly this port: the one the router already maps.</summary>
+    public static EnetLink? ListenOn(Action<ITransport> accept, int port)
+    {
+        var link = new EnetLink(accept) { Port = port };
+        if (link._connection.CreateHostBound("0.0.0.0", port, Protocol.MaxPlayers * 2, Channels) == Error.Ok) return link;
+        link._disposed = true;
+        return null;
+    }
+
+    /// <summary>A datagram from the game port itself, so the own router lets the other side in.</summary>
+    public void Punch(System.Net.IPEndPoint to)
+    {
+        if (!_disposed) _connection.SocketSend(to.Address.ToString(), to.Port, "GDEP"u8.ToArray());
+    }
+
+    public static (EnetLink Link, ITransport Transport)? Connect(string address, int port, int localPort = 0)
     {
         var link = new EnetLink(null);
-        if (link._connection.CreateHost(1, Channels) != Error.Ok) return null;
+        var made = localPort == 0 ? link._connection.CreateHost(1, Channels) : link._connection.CreateHostBound("0.0.0.0", localPort, 1, Channels);
+        if (made != Error.Ok) return null;
         var peer = link._connection.ConnectToHost(address, port, Channels);
         if (peer is null)
         {

@@ -85,7 +85,7 @@ public sealed partial class InteriorController : Node3D
         }
         DrawPeople(delta, originX, originY);
         var sneak = onFoot && GameInput.Shared.Held("foot_sneak");
-        if (sneak != _sneaking) _simulation.Enqueue(new SetSneaking(_me, _sneaking = sneak));
+        if (sneak != _sneaking) Post(new SetSneaking(_me, _sneaking = sneak));
         if ((_noticeLeft -= delta) <= 0) _notice.Text = "";
         Prompt(new WorldPos(x, y), onFoot);
     }
@@ -194,8 +194,8 @@ public sealed partial class InteriorController : Node3D
             if (inside is null && !(doorway || (v >= 0 && layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -0.6))) continue;
             if (!doorway && (!layout.Free(u, v) || view.Level > 0 && v < layout.Hall.V0 + Layout.Radius)) return true;
             (x, y) = (x + dx, y + dy);
-            if (inside is null && v > 0) _simulation.Enqueue(new EnterBuilding(_me, plan.Building));
-            else if (inside is not null && v < 0) _simulation.Enqueue(new LeaveBuilding(_me));
+            if (inside is null && v > 0) Post(new EnterBuilding(_me, plan.Building));
+            else if (inside is not null && v < 0) Post(new LeaveBuilding(_me));
             return true;
         }
         return inside is not null;
@@ -229,23 +229,32 @@ public sealed partial class InteriorController : Node3D
                 _floor = (way.Plan.Building, (way.Level + 1) % way.Floors.Levels.Length);
                 return true;
             }
-            if (Is("foot_talk")) return Send(new TalkOut(_me));
-            if (Is("foot_strike")) return Send(new StrikeResident(_me, false));
-            if (Is("foot_interact") && inside.IsHome && _system.BrokenOpen(inside.Building)) return Send(new TakeLoot(_me));
+            if (Is("foot_talk")) return Do(new TalkOut(_me));
+            if (Is("foot_strike")) return Do(new StrikeResident(_me, false));
+            if (Is("foot_interact") && inside.IsHome && _system.BrokenOpen(inside.Building)) return Do(new TakeLoot(_me));
             return false;
         }
-        if (Is("foot_lookout")) return Send(new LookoutSignal(_me, !input.Held("foot_run")));
+        if (Is("foot_lookout")) return Do(new LookoutSignal(_me, !input.Held("foot_run")));
         if (LockedDoor(me.Position) is not { } locked) return false;
         // the shot itself belongs to the weapon; the simulation knows whether a loaded gun points at the lock
-        if (Is("foot_attack")) _simulation.Enqueue(new ShootLock(_me, locked.Building));
-        if (Is("foot_use")) return Send(new KickDoor(_me, locked.Building));
+        if (Is("foot_attack")) Post(new ShootLock(_me, locked.Building));
+        if (Is("foot_use")) return Do(new KickDoor(_me, locked.Building));
         if (!Is("foot_interact")) return false;
-        return Send(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));
+        return Do(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));
     }
 
-    private bool Send(ICommand command)
+    /// <summary>Where the commands of this player go; a session of several players sets this.</summary>
+    public Action<ICommand>? Send { get; set; }
+
+    private void Post(ICommand command)
     {
-        _simulation.Enqueue(command);
+        if (Send is { } send) send(command);
+        else _simulation.Enqueue(command);
+    }
+
+    private bool Do(ICommand command)
+    {
+        Post(command);
         return true;
     }
 

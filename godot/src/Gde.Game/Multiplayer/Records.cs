@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Net;
+using Gde.Transit;
 
 namespace Gde.Game.Multiplayer;
 
@@ -7,9 +8,15 @@ public readonly record struct GuestVehicle(EntityId Id, string Spec, WorldPos Po
 
 /// <summary>What one player needs on screen besides the world. Text fields are TextKey ids, "" when absent.</summary>
 public sealed record GuestStatus(long Money, int Stars, double Hour, double SunElevation, double Night, double Overcast,
-    double Rain, double Mist, string Title, string Label, string Question, string[] Options, WorldPos? Target);
+    double Rain, double Mist, string Title, string Label, string Question, string[] Options, WorldPos? Target, NearBy Near);
 
-internal readonly record struct VehicleRecord(string Spec, WorldPos Position, double Heading, double Speed, PlayerId?[] Occupants)
+/// <summary>
+/// What the host sees within reach of a player: a guest has no traffic, trains or animals of its own, so E there
+/// asks the host's picture. <see cref="Carried"/> is riding a train or bus.
+/// </summary>
+public sealed record NearBy(bool Carried, long? Car, TrainId? Train, BusId? Bus, long? Animal, WorldPos AnimalAt);
+
+internal readonly record struct VehicleRecord(string Spec, WorldPos Position, double Heading, double Speed, PlayerId?[] Occupants, byte Lamps)
 {
     public static VehicleRecord Read(ReadOnlySpan<byte> data)
     {
@@ -23,7 +30,7 @@ internal readonly record struct VehicleRecord(string Spec, WorldPos Position, do
             var id = r.I32();
             seats[i] = id == 0 ? null : new PlayerId(id);
         }
-        return new VehicleRecord(spec, position, heading, speed, seats);
+        return new VehicleRecord(spec, position, heading, speed, seats, r.Byte());
     }
 
     public int SeatOf(PlayerId player) => Array.IndexOf(Occupants, player);

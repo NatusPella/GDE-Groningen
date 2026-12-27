@@ -133,7 +133,8 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
     }
 
     // an egg is stored beside its landmark, which may be inside a wall: move it to open ground once a player is near
-    private void PlaceEggs(SimContext context)
+    /// <summary>Public for a guest of a session, which does not tick but must see the eggs where the host has them.</summary>
+    public void PlaceEggs(SimContext context)
     {
         if (activities is null || canStand is null) return;
         _eggs ??= activities.Data.Collections.TryGetValue("eierballen", out var eggs)

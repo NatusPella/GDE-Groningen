@@ -131,9 +131,21 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public void Step()
     {
         Simulation.Step();
+        AfterStep();
+    }
+
+    /// <summary>The world around the players: tiles, walls and terrain. A guest of a session needs this without stepping.</summary>
+    public void StreamWorld()
+    {
         Stream();
         StreamTerrain();
         ApplyTownHouses();
+    }
+
+    /// <summary>What follows a simulation step; a host of a session calls this after its own step.</summary>
+    public void AfterStep()
+    {
+        StreamWorld();
         SailBoats();
         _carCount = 0;
         foreach (var car in Traffic.Vehicles)

@@ -42,6 +42,13 @@ public sealed class GliderSystem(double fieldX, double fieldY, Func<double, doub
         return null;
     }
 
+    /// <summary>A guest shows the glider the host has for this player.</summary>
+    public void Mirror(PlayerId player, Glider? state)
+    {
+        _gliders.RemoveAll(x => x.Pilot == player);
+        if (state is not null) _gliders.Add(state);
+    }
+
     public bool Near(double x, double y) => Math.Abs(x - fieldX) <= BoardReach && Math.Abs(y - fieldY) <= BoardReach;
 
     /// <summary>Upward air at a spot in metres per second: fixed columns, the same for everyone.</summary>

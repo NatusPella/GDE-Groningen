@@ -22,7 +22,7 @@ public partial class RemotePlayers : Node3D
 
     public RemotePlayers(Texts texts) => _texts = texts;
 
-    /// <summary>The wardrobe of this simulation. Only a host knows what the others wear; a guest sees a person per player.</summary>
+    /// <summary>The wardrobe of this simulation; a guest has the host's with the shared save.</summary>
     public WardrobeSystem? Wardrobe { get; set; }
 
     public void Show(LanGame lan, double originX, double originY)
@@ -50,7 +50,7 @@ public partial class RemotePlayers : Node3D
             shown.Name.Text = name.Length > 0 ? name : _texts[new TextKey("multiplayer.anonymous")];
             _shown[p.Id] = (shown.Name, at, speed);
 
-            if (Wardrobe is { } wardrobe && lan.Role == LanRole.Hosting)
+            if (Wardrobe is { } wardrobe)
                 _people.Show(p.Id, p.Position, p.Heading, speed, PersonStyle.Of(wardrobe, p.Id));
             else
                 _people.Show(p.Id, p.Position, p.Heading, speed, p.Id.Value * 7919);

@@ -106,7 +106,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         {
             case SideJobInput.Yes or SideJobInput.No:
                 if (_invite is not { } invite) return false;
-                Send(new AnswerJobCommand(me, invite.Shift, input == SideJobInput.Yes));
+                Post(new AnswerJobCommand(me, invite.Shift, input == SideJobInput.Yes));
                 _invite = null;
                 return true;
             case SideJobInput.Quit:
@@ -118,7 +118,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
                     return true;
                 }
                 _confirmLeft = 0;
-                Send(new StopJobCommand(me));
+                Post(new StopJobCommand(me));
                 Say(Summary("sidejobsui.stopped"), SummarySeconds);
                 return true;
         }
@@ -132,24 +132,24 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
                 return true;
             }
             if (jobs.Closed(me, job) is { } why) Say(T(why));
-            else Send(new StartJobCommand(me, job));
+            else Post(new StartJobCommand(me, job));
             return true;
         }
         var def = jobs.Data.Jobs[View.Job];
         switch (input)
         {
             case SideJobInput.Use:
-                if (!View.Leader && View.CanHelp) { Send(new SideJobHelp(me)); return true; }
+                if (!View.Leader && View.CanHelp) { Post(new SideJobHelp(me)); return true; }
                 if (!ActsNow(def)) return false;
-                Send(new SideJobAct(me));
+                Post(new SideJobAct(me));
                 return true;
             case SideJobInput.Up or SideJobInput.Down:
                 if (def.Kind != "weigh" && def.Id != "telefoonrave") return false;
-                Send(new SideJobAdjust(me, input == SideJobInput.Up ? 1 : -1));
+                Post(new SideJobAdjust(me, input == SideJobInput.Up ? 1 : -1));
                 return true;
             case SideJobInput.Choice:
-                if (def.Kind == "fryer" && choice is >= 1 and <= 5) Send(new SideJobAct(me, choice));
-                else if (def.Kind == "desk" && choice >= 1 && choice <= View.Options.Count) Send(new SideJobAct(me, choice - 1));
+                if (def.Kind == "fryer" && choice is >= 1 and <= 5) Post(new SideJobAct(me, choice));
+                else if (def.Kind == "desk" && choice >= 1 && choice <= View.Options.Count) Post(new SideJobAct(me, choice - 1));
                 else return false;
                 return true;
         }
@@ -175,10 +175,14 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         return false;
     }
 
-    private void Send(ICommand command)
+    /// <summary>Where the commands of this player go; a session of several players sets this.</summary>
+    public Action<ICommand>? Send { get; set; }
+
+    private void Post(ICommand command)
     {
         _askedLeft = 1;
-        simulation.Enqueue(command);
+        if (Send is { } send) send(command);
+        else simulation.Enqueue(command);
     }
 
     private void Say(string text, double seconds = MessageSeconds) => (Message, _messageLeft) = (text, seconds);

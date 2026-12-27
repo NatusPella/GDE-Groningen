@@ -22,6 +22,19 @@ public static class ReplicationTests
     }
 
     [Test]
+    public static void EveryEventCrossesTheNetwork()
+    {
+        var types = JsonCodecs.Types(typeof(IEvent), new HashSet<Type>()).ToList();
+        foreach (var type in types)
+        {
+            var sent = JsonCodecs.Read(type, "{}");
+            Check.That(sent is not null && JsonCodecs.Read(type, JsonCodecs.Write(sent)) is IEvent, $"{type.Name} cannot cross");
+        }
+        // about the world, not about one player
+        Check.That(types.Contains(typeof(Gde.Environment.TimeSkipProposed)), "a guest would not be asked about the time");
+    }
+
+    [Test]
     public static void ContentOfACommandArrives()
     {
         var sent = new Gde.Activities.ActivityControls(new PlayerId(1), 0.5, -1, Gde.Activities.Buttons.Jump | Gde.Activities.Buttons.Grab);

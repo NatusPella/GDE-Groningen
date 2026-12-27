@@ -135,9 +135,16 @@ public sealed partial class ServicesView : Node3D
         _hint.Text = _services.Surroundings.SirenVehicle(_me) ? T(new TextKey("servicesui.siren.hint")) : "";
     }
 
+    /// <summary>Where the commands of this player go; a session of several players sets this.</summary>
+    public Action<ICommand>? Send { get; set; }
+
     public override void _UnhandledInput(InputEvent happened)
     {
         if (GameInput.Shared.Pressed(happened, "vehicle_siren") && _services.Surroundings.SirenVehicle(_me))
-            _simulation.Enqueue(new ToggleSirenCommand(_me));
+        {
+            ICommand siren = new ToggleSirenCommand(_me);
+            if (Send is { } send) send(siren);
+            else _simulation.Enqueue(siren);
+        }
     }
 }

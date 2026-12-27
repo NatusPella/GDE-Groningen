@@ -43,6 +43,13 @@ public sealed class PigeonSystem : ISystem
         return null;
     }
 
+    /// <summary>A guest shows the bird the host has for this player.</summary>
+    public void Mirror(PlayerId player, Pigeon? state)
+    {
+        _pigeons.RemoveAll(x => x.Player == player);
+        if (state is not null) _pigeons.Add(state);
+    }
+
     public static bool AtSpot(double x, double y) => Spots.Any(s => Math.Abs(s.X - x) <= SpotReach && Math.Abs(s.Y - y) <= SpotReach);
 
     public void Handle(ICommand command, SimContext context)

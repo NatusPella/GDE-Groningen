@@ -48,6 +48,17 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
 
     public int? CurrentShift(PlayerId player) => ShiftOf(player)?.Id;
     public IReadOnlyList<PlayerId> Members(int shift) => Find(shift)?.Members ?? [];
+    public string? JobOf(PlayerId player) => ShiftOf(player)?.Job.Id;
+
+    /// <summary>A guest of a session knows the shift the host has for this player.</summary>
+    public void Mirror(PlayerId player, int? shift, string? job)
+    {
+        _shifts.RemoveAll(s => s.Members.Contains(player));
+        if (shift is not { } id || job is null || !catalog.Jobs.TryGetValue(job, out var def)) return;
+        var mirrored = new Shift { Id = id, Job = def };
+        mirrored.Members.Add(player);
+        _shifts.Add(mirrored);
+    }
 
     public void Handle(ICommand command, SimContext context)
     {

@@ -23,6 +23,8 @@ public sealed partial class SideJobsView : Node3D
     private MeterBar _meter = null!;
     private double _textWait;
 
+    public SideJobController Controller => _controller;
+
     public SideJobsView() => throw new NotSupportedException();
 
     public SideJobsView(SideJobController controller, Func<TextKey, string> translate) => (_controller, _translate) = (controller, translate);

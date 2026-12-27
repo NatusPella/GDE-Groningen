@@ -26,7 +26,8 @@ public partial class Main
         // chosen on the settings page: that is the difficulty of this save too
         _combat!.Command += command =>
         {
-            if (command is Gde.Combat.CombatSettingsCommand s && !Guest && _session.Profile.Chosen(Me) != s.Difficulty)
+            // a guest too: how hard it is belongs to each player
+            if (command is Gde.Combat.CombatSettingsCommand s && _session.Profile.Chosen(Me) != s.Difficulty)
             {
                 Send(new SetDifficultyCommand(Me, s.Difficulty));
                 _activities?.UseDifficulty(s.Difficulty);
