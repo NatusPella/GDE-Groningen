@@ -63,7 +63,7 @@ public partial class NavigationUi : CanvasLayer
         root.AddChild(_phone);
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
-        _map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
+        _map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
         _phone.Command += command => Command?.Invoke(command);
         _map.Closed += Release;
         _phone.Closed += Release;

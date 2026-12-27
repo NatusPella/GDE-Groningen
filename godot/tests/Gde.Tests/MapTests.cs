@@ -63,10 +63,11 @@ public static class MapTests
         var (sim, map) = Session(new WorldPos(10, 10), new WorldPos(50, 50), new WorldPos(90, 90));
         var station = new Destination("s:Test", "Test", 9000, 8000, true);
         map.Destinations = new Dictionary<string, Destination> { [station.Id] = station };
-        sim.Enqueue(new ProposeGroupVoteCommand(new PlayerId(1), MapSystem.TravelTopic(station)));
+        sim.Enqueue(new StartParticipationCommand(new PlayerId(1), MapSystem.TravelTopic(station)));
         Steps(sim, 2);
         Check.Equal(10.0, sim.Players[0].Position.X, "moved without a majority");
         sim.Enqueue(new CastVoteCommand(new PlayerId(2), 1, true));
+        sim.Enqueue(new CastVoteCommand(new PlayerId(3), 1, true));
         Steps(sim, 3);
         foreach (var player in sim.Players) Check.That(Math.Abs(player.Position.X - 9000) < 5 && player.Position.Y == 8000, "not moved");
     }
@@ -76,8 +77,7 @@ public static class MapTests
     {
         var (sim, map) = Session(new WorldPos(10, 10));
         map.TravelBlock = _ => new TextKey("map.travel.unknown");
-        map.Handle(new SetWaypoint(new PlayerId(1), 500, 500), null!);
-        sim.Enqueue(new ProposeGroupVoteCommand(new PlayerId(1), MapSystem.TravelToWaypointTopic));
+        sim.Enqueue(new StartParticipationCommand(new PlayerId(1), MapSystem.TravelToSpotTopic(500, 500)));
         Steps(sim, 3);
         Check.Equal(10.0, sim.Players[0].Position.X);
     }

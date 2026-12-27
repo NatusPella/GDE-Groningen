@@ -16,7 +16,7 @@
   "map.close": "Sluiten",
   "map.province": "Provincie",
   "map.layer.fog": "Mist",
-  "map.travel.propose": "Stel voor: samen hierheen reizen",
+  "map.travel.propose": "Reis hierheen (anderen mogen mee)",
   "map.travel.unknown": "Die bestemming is er niet meer",
   "map.travel.wanted": "Niet zolang je gezocht wordt",
   "map.travel.vehicle": "Stap eerst uit",
@@ -42,7 +42,7 @@
   "map.travel.Bus": "Met de bus {0}",
   "map.travel.Taxi": "Met de taxi",
   "map.travel.ride": "Onderweg: {0}",
-  "map.travel.together": "(samen)",
+  "map.travel.together": "(wie wil gaat mee)",
   "map.travel.skip": "Klik of druk op E om door te gaan",
   "map.legend": "Legenda"
 }
