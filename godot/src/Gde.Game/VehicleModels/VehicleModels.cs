@@ -41,6 +41,19 @@ public static class Models
     /// <summary>0 by day, 1 at night: how bright lamps and cabin windows are.</summary>
     public static void SetNight(float night) => Material.SetShaderParameter("night", night);
 
+    /// <summary>
+    /// Builds the meshes of every model now, behind the loading screen: the first sight of one costs up to 20 ms.
+    /// </summary>
+    public static void Prepare(VehicleCatalog catalog)
+    {
+        foreach (var spec in catalog.All)
+        foreach (var lod in (ReadOnlySpan<VehicleLod>)[VehicleLod.Near, VehicleLod.Far])
+        {
+            Mesh(spec, lod);
+            if (spec.TwoWheeled) Mesh(spec, lod, rider: true);
+        }
+    }
+
     /// <summary>The shared mesh of a model. <paramref name="rider"/> puts someone on a two wheeler.</summary>
     public static ArrayMesh Mesh(VehicleSpec spec, VehicleLod lod = VehicleLod.Near, bool rider = false)
     {

@@ -47,6 +47,7 @@ public partial class Main
 
     private void SetupWorldViews()
     {
+        Models.Prepare(_session.VehicleCatalog);
         _fleet = new VehicleFleet(this, _session.VehicleCatalog);
         AddChild(_policeView = new PoliceView());
         _people = CharacterRenderer.Create();
