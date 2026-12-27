@@ -37,6 +37,9 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     /// <summary>Places where nothing may be parked for now, such as the road of a chase.</summary>
     public Func<double, double, bool>? Reserved { get; set; }
 
+    /// <summary>Gives a parked car that just appeared its own look, such as at a car meet.</summary>
+    public Action<Vehicle>? Dress { get; set; }
+
     /// <summary>Vehicles of the street that still exist.</summary>
     public int Count => _held.Count;
 
@@ -115,6 +118,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             if (!Room(bay)) continue;
             var v = vehicles.Spawn(bay.Model, bay.X, bay.Y, bay.Heading, foreign: true);
             v.Paint = bay.Paint;
+            Dress?.Invoke(v);
             _held[bay.Key] = new Held(v.Id.Value, v.X, v.Y);
             around++;
         }
@@ -185,6 +189,8 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         var rig = TrafficRigs.Of(taken.Variant);
         var v = vehicles.Spawn(rig.Model, taken.Where.X, taken.Where.Y, taken.Heading, foreign: true);
         v.Paint = TrafficLooks.Of(false, taken.Variant).Paint;
+        // a tuned car of the traffic stays the car it was
+        if (Gde.Racing.CarMeet.Traffic(taken.Variant) is { } look) (v.Paint, v.Tuning) = (look.Paint, look.Parts);
         if (rig.Trailer is not null) vehicles.Couple(v, vehicles.Spawn(rig.Trailer, v.X, v.Y, v.Heading));
         _held[--_taken] = new Held(v.Id.Value, v.X, v.Y);
         vehicles.Handle(new EnterVehicle(taken.Player, v.Id), context);

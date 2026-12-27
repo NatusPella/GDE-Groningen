@@ -132,6 +132,9 @@ public sealed partial class PoliceSystem : ISystem
         {
             case PlayerJoined joined: File(joined.Player); break;
             case CrimeCommitted crime: Crime(crime, context); break;
+            case Gde.Combat.NpcHit hit: OfficerHit(hit, context); break;
+            case Gde.Combat.VehicleStruck struck: UnitStruck(struck, context); break;
+            case Gde.Pedestrians.PedestrianImpact impact: OfficerKnocked(impact, context); break;
             case PoliceOffence offence: Judge(offence, context); break;
             case JobAccident settled when Find(settled.Player) is { } boss: Clear(boss, context); break;
             case WitnessReported report: Reported(report, context); break;
@@ -325,7 +328,7 @@ public sealed partial class PoliceSystem : ISystem
     {
         var best = double.PositiveInfinity;
         for (var i = 0; i < _units.Length; i++)
-            if (_units[i].Active && _units[i].Kind != PoliceUnitKind.Helicopter) best = Math.Min(best, _units[i].Position.DistanceTo(where));
+            if (_units[i].Active && !_units[i].Down && _units[i].Kind != PoliceUnitKind.Helicopter) best = Math.Min(best, _units[i].Position.DistanceTo(where));
         return best;
     }
 
@@ -401,7 +404,7 @@ public sealed partial class PoliceSystem : ISystem
             PoliceUnitKind.Helicopter => Rules.HeliSeeRadius,
             _ => Rules.SeeRangeCar,
         };
-        return unit.Position.DistanceTo(where) < range && (unit.Kind == PoliceUnitKind.Helicopter || _surroundings.SightClear(unit.Position, where));
+        return !unit.Down && unit.Position.DistanceTo(where) < range && (unit.Kind == PoliceUnitKind.Helicopter || _surroundings.SightClear(unit.Position, where));
     }
 
     private bool PoliceSees(WorldPos where)
@@ -499,7 +502,7 @@ public sealed partial class PoliceSystem : ISystem
                 for (var i = 0; i < _units.Length && mode == 0; i++)
                 {
                     var u = _units[i];
-                    if (!u.Active || u.Kind == PoliceUnitKind.Helicopter) continue;
+                    if (!u.Active || u.Down || u.Kind == PoliceUnitKind.Helicopter) continue;
                     var d = u.Position.DistanceTo(player.Position);
                     if (u.Kind == PoliceUnitKind.Foot) { if (d < (inVehicle ? Rules.CarBustCopRange : Rules.FootBustRange)) mode = inVehicle ? 2 : 1; }
                     else if (inVehicle && u.Speed <= 3 && d < Rules.CarBustCarRange) mode = 2;
@@ -555,7 +558,7 @@ public sealed partial class PoliceSystem : ISystem
         for (var i = 0; i < _units.Length && !watched; i++)
         {
             var u = _units[i];
-            watched = u.Active && u.Position.DistanceTo(where) < Rules.SpeedingWatchRange && _surroundings.SightClear(u.Position, where);
+            watched = u.Active && !u.Down && u.Position.DistanceTo(where) < Rules.SpeedingWatchRange && _surroundings.SightClear(u.Position, where);
         }
         if (!watched) return;
         file.SpeedingAt = now;

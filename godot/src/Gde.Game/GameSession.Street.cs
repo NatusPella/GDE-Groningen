@@ -20,6 +20,9 @@ public sealed partial class GameSession
         Street.Use(bays);
         Street.Reserved = StoryWorld.KeepClear;
         Simulation.Add(Street);
+        var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);
+        Street.Dress = meet.Dress;
+        Simulation.Add(meet);
     }
 
     private TuningParts TuningOf(PlayerId player, string vehicle)

@@ -18,8 +18,8 @@ public sealed partial class PoliceSystem
 
     private sealed class Unit
     {
-        public bool Active, Sees, Deployed, Cutoff, Guard;
-        public double FireIn, RamUntil, RamReadyAt, RamBoost;
+        public bool Active, Sees, Deployed, Cutoff, Guard, Down, Dead;
+        public double Health, DownUntil, AssaultAt, FireIn, RamUntil, RamReadyAt, RamBoost;
         public int Id;
         public PoliceUnitKind Kind;
         public PlayerId Target;
@@ -58,7 +58,7 @@ public sealed partial class PoliceSystem
     public bool TryGetUnit(int slot, out PoliceUnitView view)
     {
         var u = _units[slot];
-        view = u.Active ? new PoliceUnitView(u.Id, u.Kind, u.Target, u.Position, u.Heading, u.Speed, u.Sees) : default;
+        view = u.Active ? new PoliceUnitView(u.Id, u.Kind, u.Target, u.Position, u.Heading, u.Speed, u.Sees, u.Down) : default;
         return u.Active;
     }
 
@@ -75,7 +75,8 @@ public sealed partial class PoliceSystem
             u.Position = at;
             u.Heading = Math.Atan2(facing.Y - at.Y, facing.X - at.X);
             u.Speed = u.SightTimer = u.RouteTimer = u.GoalUntil = u.Until = u.IdleSince = 0;
-            u.Sees = u.Deployed = u.Cutoff = u.Guard = false;
+            u.Sees = u.Deployed = u.Cutoff = u.Guard = u.Down = u.Dead = false;
+            (u.Health, u.DownUntil, u.AssaultAt) = (UnitHealth, 0, double.NegativeInfinity);
             u.RamUntil = u.RamReadyAt = u.RamBoost = 0;
             u.FireIn = -1;
             u.RouteCount = u.RouteAt = 0;
@@ -120,7 +121,8 @@ public sealed partial class PoliceSystem
         for (var i = 0; i < _units.Length; i++)
         {
             var u = _units[i];
-            if (!u.Active || u.Target != file.Player) continue;
+            // the dead and the wrecked are replaced (police.js counts only the living)
+            if (!u.Active || u.Dead || u.Target != file.Player) continue;
             switch (u.Kind)
             {
                 case PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor: cars++; break;
@@ -242,6 +244,8 @@ public sealed partial class PoliceSystem
                 u.Active = false;
                 continue;
             }
+            // whoever lies there stays, chase or no chase
+            if (Lies(u, context)) continue;
             var distance = u.Position.DistanceTo(player.Position);
             if (file.Stars == 0)
             {

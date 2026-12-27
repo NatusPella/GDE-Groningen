@@ -18,7 +18,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private readonly TrafficRigDraw _rigs = new();
-    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44;
+    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = Gde.Police.PoliceIds.First, RoadblockTwin = 1L << 30, AngryDrivers = 1L << 43, Wardens = 1L << 44;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
     private static readonly Color UniformShirt = new("1d3461"), UniformTrousers = new("131a2b");
     private static readonly Color WardenShirt = new("c9d23a");
@@ -89,14 +89,15 @@ public partial class Main
             if (!_session.Police.TryGetUnit(i, out var unit)) continue;
             if (unit.Kind == PoliceUnitKind.Foot)
             {
-                _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, 3, unit.Id);
+                _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, unit.Down ? 0 : 3, unit.Id,
+                    action: unit.Down ? CharacterAction.Down : CharacterAction.Move);
                 _people.Police(PoliceFoot + unit.Id);
                 continue;
             }
             var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));
             if (!_policeView.Set(unit, PoliceFleet + unit.Id, _fleet, ground, _session.Simulation.Find(unit.Target)?.Position))
-                _fleet.Set(PoliceFleet + unit.Id, Models.PoliceModel(unit.Id), ground, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
-            if (unit.Kind != PoliceUnitKind.Helicopter && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
+                _fleet.Set(PoliceFleet + unit.Id, Models.PoliceModel(unit.Id), ground, unit.Heading, PolicePaint, unit.Down ? 0 : 12, lights: unit.Down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren);
+            if (unit.Kind != PoliceUnitKind.Helicopter && !unit.Down && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
         }
         foreach (var warden in _session.Parking.Walking)
         {

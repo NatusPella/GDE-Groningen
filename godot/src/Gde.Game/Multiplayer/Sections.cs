@@ -102,6 +102,7 @@ internal sealed class PoliceSection(GameSession session) : ISnapshotSection
             // for the helicopter and the roadblock: whom they are after
             w.I32(unit.Target.Value);
             w.Bool(unit.SeesTarget);
+            w.Bool(unit.Down);
         }
     }
 }

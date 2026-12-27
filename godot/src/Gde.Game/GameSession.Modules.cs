@@ -88,6 +88,7 @@ public sealed partial class GameSession
         CombatCatalog = CombatCatalog.Load(Data("combat"));
         CombatSurroundings = new CombatSurroundings(Pedestrians, Vehicles, Traffic, World, Simulation,
             player => Story.MissionOf(player) is not null, Gde.Game.Combat.CombatSurroundings.LoadHospitals(WorldDirectory));
+        CombatSurroundings.Police = Police;
         Combat = new CombatSystem(CombatCatalog, new ShopArsenal(Economy.Shop), CombatSurroundings);
         Simulation.Add(Combat);
         Arena = new ArenaSystem(Economy.Wallet, player => !Combat.View(player).Passive && Vehicles.VehicleOf(player) is null);

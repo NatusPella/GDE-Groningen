@@ -36,6 +36,12 @@ public partial class CombatView
         }
     }
 
+    /// <summary>An officer on foot, after <see cref="Targets"/>: the police are only there while somebody is wanted.</summary>
+    public void Officer(Gde.Core.EntityId id, double x, double y, bool down)
+    {
+        if (_targetCount < _targets.Length) _targets[_targetCount++] = new AimTarget(id, x, y, true, down);
+    }
+
     public override void _Input(InputEvent happened)
     {
         if (_block && happened is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)

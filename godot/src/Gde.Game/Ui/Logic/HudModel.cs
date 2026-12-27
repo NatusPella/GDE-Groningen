@@ -123,6 +123,7 @@ public sealed class HudModel(PlayerId player)
             {
                 case MoneyChanged m when m.Player == Player: _moneyAge = 0; break;
                 case PoliceNotice n when n.Player == Player: Add(new(n.Text, Priority: Notice.Urgent), length); break;
+                case Gde.Racing.CarMeetSaid m when m.Player == Player: Add(new(m.Text), length); break;
                 case VehicleRefused r when r.Player == Player: Add(new(r.Reason), length); break;
                 case Refused r when r.Player == Player: Add(new(r.Why), length); break;
                 case JobAborted j when j.Player == Player: Add(new(new("ui.notice.job_aborted"), Priority: Notice.Mission), length); break;
