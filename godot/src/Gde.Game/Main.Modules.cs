@@ -343,6 +343,8 @@ public partial class Main
         }
         MapPins(delta);
         _craft!.Refresh(Focus, _originX, _originY);
+        _explore!.Wildlife.Quality = _atmosphere.Quality;
+        _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Choices == 0;
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;

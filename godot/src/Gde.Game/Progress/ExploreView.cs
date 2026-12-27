@@ -35,13 +35,15 @@ public partial class ExploreView : Node3D
     public override void _Ready()
     {
         AddChild(_birds = new BirdView(_session));
-        AddChild(_wildlife = new WildlifeView(_session, _sound));
+        AddChild(_wildlife = new WildlifeView(_session, _sound) { Me = _me });
         AddChild(_finds = new CollectiblesView(_session, _me));
         AddChild(_heart = new Label3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.008f, FontSize = 72, OutlineSize = 16, Visible = false,
         });
     }
+
+    public WildlifeView Wildlife => _wildlife;
 
     public void UpdateFrame(double delta, double originX, double originY, WorldPos focus)
     {
@@ -57,6 +59,7 @@ public partial class ExploreView : Node3D
 
     public void Handle(IEvent happened)
     {
+        _wildlife.Handle(happened);
         if (happened is not GestureMade made || made.Player != _me) return;
         _heart.Text = made.Kiss ? "♥" : "★";
         _heart.Modulate = made.Kiss ? new Color(0.95f, 0.3f, 0.4f) : new Color(1, 0.85f, 0.2f);

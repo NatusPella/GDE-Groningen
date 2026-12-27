@@ -75,7 +75,7 @@ internal static class FaunaMeshes
                     part = COLOR.a;
                     float t = TIME * INSTANCE_CUSTOM.w + INSTANCE_CUSTOM.z;
                     if (part > 0.7 && part < 0.8) {
-                        VERTEX.z += sin(t + sign(VERTEX.x) * 1.57 + sign(VERTEX.z) * 1.57) * 0.07 * INSTANCE_CUSTOM.x * max(0.0, 0.25 - VERTEX.y) * 4.0;
+                        VERTEX.z += sin(t + sign(VERTEX.x) * 1.57 + sign(VERTEX.z) * 1.57) * 0.07 * INSTANCE_CUSTOM.x * max(0.0, 0.35 - VERTEX.y) * 3.0;
                     } else if (part > 0.4 && part < 0.6) {
                         float out_wing = abs(VERTEX.x);
                         VERTEX.y += out_wing * INSTANCE_CUSTOM.y * sin(TIME * 9.0 + INSTANCE_CUSTOM.z);
@@ -103,6 +103,7 @@ internal static class FaunaMeshes
         FaunaKind.Heron => Heron().Mesh(material),
         FaunaKind.Seal => Seal().Mesh(material),
         FaunaKind.Fish => Fish().Mesh(material),
+        FaunaKind.Dog => Dog(coat).Mesh(material),
         _ => Cat(coat).Mesh(material),
     };
 
@@ -163,8 +164,37 @@ internal static class FaunaMeshes
 
     // a dark back just under the surface, seen from the quay
     private static Builder Fish() => new Builder()
-        .Lump(new(0, 0, 0.02f), new(0.07f, 0.05f, 0.26f), new(0.16f, 0.22f, 0.2f))
-        .Lump(new(0, 0, -0.15f), new(0.1f, 0.02f, 0.09f), new(0.2f, 0.26f, 0.22f), Tail);
+        .Lump(new(0, 0, 0.02f), new(0.07f, 0.05f, 0.26f), new(0.36f, 0.46f, 0.4f))
+        .Lump(new(0, 0, -0.15f), new(0.1f, 0.02f, 0.09f), new(0.42f, 0.52f, 0.44f), Tail);
+
+    public const int DogCoats = 3;
+
+    private static Builder Dog(int coat)
+    {
+        var (fur, patch) = (coat % DogCoats) switch
+        {
+            0 => (new Color(0.42f, 0.29f, 0.16f), new Color(0.82f, 0.68f, 0.48f)),
+            1 => (new Color(0.16f, 0.15f, 0.15f), new Color(0.55f, 0.38f, 0.22f)),
+            _ => (new Color(0.9f, 0.86f, 0.78f), new Color(0.6f, 0.42f, 0.22f)),
+        };
+        Color dark = new(0.08f, 0.07f, 0.07f);
+        var b = new Builder()
+            .Lump(new(0, 0.4f, -0.03f), new(0.27f, 0.28f, 0.62f), fur)
+            .Lump(new(0, 0.43f, 0.2f), new(0.26f, 0.3f, 0.26f), patch)
+            .Lump(new(0, 0.6f, 0.33f), new(0.23f, 0.22f, 0.23f), fur)
+            .Lump(new(0, 0.56f, 0.46f), new(0.12f, 0.1f, 0.17f), patch)
+            .Lump(new(0, 0.58f, 0.55f), new(0.05f, 0.045f, 0.04f), dark)
+            .Lump(new(0, 0.53f, 0.27f), new(0.2f, 0.05f, 0.2f), new(0.75f, 0.1f, 0.08f))
+            .Lump(new(0, 0.55f, -0.38f), new(0.06f, 0.3f, 0.06f), fur, Tail, -0.7f);
+        foreach (var x in new[] { -0.09f, 0.09f })
+        {
+            b.Lump(new(x * 1.2f, 0.64f, 0.3f), new(0.06f, 0.17f, 0.1f), dark)
+                .Lump(new(x * 0.55f, 0.63f, 0.43f), new(0.03f, 0.03f, 0.02f), dark)
+                .Lump(new(x, 0.17f, 0.2f), new(0.08f, 0.36f, 0.09f), fur, Leg)
+                .Lump(new(x, 0.17f, -0.25f), new(0.09f, 0.36f, 0.1f), fur, Leg);
+        }
+        return b;
+    }
 
     private static Builder Cat(int coat)
     {

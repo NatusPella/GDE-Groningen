@@ -19,7 +19,7 @@ public static class GuestEarnings
         "wardrobe",
     ];
     // the last one is the section of the snack wagon; written in two parts, a whole one reads as a text key
-    internal static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside", "business." + "wagon"];
+    internal static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside", "wildlife", "business." + "wagon"];
 
     // the region finds are a map from player id under "found"
     private const string Finds = "regionlife";

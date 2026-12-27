@@ -1,4 +1,10 @@
+using Gde.Activities;
+using Gde.Combat;
+using Gde.Core;
+using Gde.Environment;
+using Gde.Pedestrians;
 using Gde.Terrain;
+using Gde.Vehicles;
 using Gde.Wildlife;
 using Gde.World;
 
@@ -102,5 +108,98 @@ public static class WildlifeTests
             if (Fauna.Call(duck, time, time + 0.1) is not null) calls++;
         Check.That(calls is > 80 and < 120, $"about one call in 16 s, got {calls}");
         Check.That(Fauna.Call(new Critter { Kind = FaunaKind.Swan }, 0, 100) is null, "swans are silent");
+    }
+
+    private static (Simulation Sim, WildlifeSystem Animals, VehicleSystem Vehicles, List<IEvent> Events) Session(TerrainWorld terrain, Func<double> time)
+    {
+        var vehicles = new VehicleSystem(VehicleTests.Catalog(), new VehicleTests.TestWorld());
+        var animals = new WildlifeSystem(new Fauna(terrain, (_, _) => "overig"), terrain, time, null, vehicles.Vehicles, []);
+        var sim = new Simulation(3);
+        var heard = new Listener();
+        sim.Add(animals);
+        sim.Add(heard);
+        sim.Join(new PlayerId(1), "a");
+        return (sim, animals, vehicles, heard.Events);
+    }
+
+    private sealed class Listener : ISystem
+    {
+        public readonly List<IEvent> Events = [];
+        public string Key => "test.listener";
+        public void Tick(SimContext context) { }
+        public void On(IEvent happened, SimContext context) => Events.Add(happened);
+    }
+
+    [Test]
+    public static void WildlifeGoesIntoTheAnimalBookOncePerPlayer()
+    {
+        var terrain = World();
+        var (sim, animals, _, events) = Session(terrain, () => 100);
+        var duck = Around(animals.Fauna).First(c => c.Kind is FaunaKind.Drake or FaunaKind.Hen);
+        var at = Fauna.Pose(duck, 100);
+        sim.Enqueue(new MoveCommand(new PlayerId(1), new WorldPos(at.X, at.Y), 0));
+        for (var i = 0; i < 300; i++) sim.Step();
+        Check.Equal(1, events.OfType<WildlifeSeen>().Count(e => e.Species == "Duck"), "ducks are written down once");
+        var saved = animals.Save();
+        animals.Reset();
+        Check.That(!animals.HasSeen(new PlayerId(1), "Duck"), "a new game starts with an empty book");
+        animals.Load(saved);
+        Check.That(animals.HasSeen(new PlayerId(1), "Duck"), "the book is saved");
+    }
+
+    [Test]
+    public static void WildlifeIsRunOverByACarAndNotByABike()
+    {
+        var terrain = World();
+        foreach (var (spec, killed) in new[] { ("wervelwind", true), ("stadsfiets", false) })
+        {
+            var (sim, animals, vehicles, events) = Session(terrain, () => 100);
+            var cat = Around(animals.Fauna).First(c => c.Kind == FaunaKind.Cat);
+            var at = Fauna.Pose(cat, 100);
+            var car = vehicles.Spawn(spec, at.X, at.Y);
+            car.Speed = 12;
+            sim.Step();
+            Check.Equal(killed, events.OfType<AnimalRunOver>().Any(e => e.Animal == cat.Id), spec);
+            Check.Equal(killed, animals.Fauna.Dead(cat.Id, 101), "the body lies there");
+            Check.That(!animals.Fauna.Dead(cat.Id, 100 + Fauna.CarcassSeconds + 1), "and is gone later");
+        }
+    }
+
+    [Test]
+    public static void WildlifeFliesFromAShot()
+    {
+        var terrain = World();
+        var (sim, animals, _, _) = Session(terrain, () => 100);
+        var duck = Around(animals.Fauna).First(c => c.Kind is FaunaKind.Drake or FaunaKind.Goose or FaunaKind.Swan);
+        var at = Fauna.Pose(duck, 100);
+        animals.Fauna.Bang(at.X + 15, at.Y, 100);
+        animals.Fauna.Watch(duck, 100, []);
+        Check.Equal(100.0, duck.ScaredAt, "within three times the flight distance");
+    }
+
+    [Test]
+    public static void WildlifeSealsLieOutAtLowWaterOnly()
+    {
+        var fauna = new Fauna(World(), (_, _) => "lauwerskust");
+        var seal = Around(fauna).FirstOrDefault(c => c.Ashore) ?? new Critter
+        {
+            Kind = FaunaKind.Seal, Id = 7, Ashore = true, Water = -2.3f, Level = -1, Spots = [new Point(560, 500)],
+        };
+        double low = 0, high = 6.21 / 24 * DayClock.DaySeconds;
+        while (!Fauna.LowWater(low)) low += 10;
+        while (Fauna.LowWater(high)) high += 10;
+        Check.That(Fauna.Pose(seal, low).Z > Fauna.Pose(seal, high).Z, "up on the bank when it is dry, in the water when it is not");
+    }
+
+    [Test]
+    public static void WildlifeDogsWalkBesideTheirOwner()
+    {
+        var fauna = new Fauna(World(), (_, _) => "overig");
+        var ids = Enumerable.Range(1, 600).Select(i => new PedestrianView(new EntityId(i), 10, 10, 0, 1.3, Mood.Walk, default, Role.Walker, AgeGroup.Adult, i, null));
+        var dogs = ids.Count(w => Fauna.HasDog(w));
+        Check.That(dogs is > 20 and < 90, $"some walkers have a dog, got {dogs}");
+        var owner = ids.First(w => Fauna.HasDog(w));
+        var pose = fauna.DogPose(owner, 50);
+        Check.That(Math.Abs(pose.X - 10) < 1.5 && Math.Abs(pose.Y - 10) < 1.5, "on the lead");
     }
 }
