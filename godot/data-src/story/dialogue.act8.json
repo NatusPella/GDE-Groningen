@@ -6,13 +6,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.snackbaroverlast.intro.0",
+     "text": "sidestory.snackbaroverlast.intro.0",
      "channel": "stem",
      "seconds": 10.06
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.snackbaroverlast.intro.1",
+     "text": "sidestory.snackbaroverlast.intro.1",
      "channel": "stem",
      "seconds": 10.35
     }
@@ -23,7 +23,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.snackbaroverlast.say0.0",
+     "text": "sidestory.snackbaroverlast.say0.0",
      "channel": "stem",
      "seconds": 5.59
     }
@@ -34,7 +34,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.snackbaroverlast.say1.0",
+     "text": "sidestory.snackbaroverlast.say1.0",
      "channel": "stem",
      "seconds": 5.82
     }
@@ -45,7 +45,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.snackbaroverlast.say2.0",
+     "text": "sidestory.snackbaroverlast.say2.0",
      "channel": "stem",
      "seconds": 4.66
     }
@@ -56,7 +56,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.snackbaroverlast.outro.0",
+     "text": "sidestory.snackbaroverlast.outro.0",
      "channel": "stem",
      "seconds": 5.48
     }
@@ -67,13 +67,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.picknickgans.intro.0",
+     "text": "sidestory.picknickgans.intro.0",
      "channel": "stem",
      "seconds": 8.61
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.picknickgans.intro.1",
+     "text": "sidestory.picknickgans.intro.1",
      "channel": "stem",
      "seconds": 8.03
     }
@@ -84,7 +84,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.picknickgans.say0.0",
+     "text": "sidestory.picknickgans.say0.0",
      "channel": "stem",
      "seconds": 5.3
     }
@@ -95,7 +95,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.picknickgans.say1.0",
+     "text": "sidestory.picknickgans.say1.0",
      "channel": "stem",
      "seconds": 6.29
     }
@@ -106,7 +106,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.picknickgans.say2.0",
+     "text": "sidestory.picknickgans.say2.0",
      "channel": "stem",
      "seconds": 5.19
     }
@@ -117,7 +117,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.picknickgans.outro.0",
+     "text": "sidestory.picknickgans.outro.0",
      "channel": "stem",
      "seconds": 5.88
     }
@@ -128,13 +128,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.trouwfoto.intro.0",
+     "text": "sidestory.trouwfoto.intro.0",
      "channel": "stem",
      "seconds": 8.03
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.trouwfoto.intro.1",
+     "text": "sidestory.trouwfoto.intro.1",
      "channel": "stem",
      "seconds": 8.38
     }
@@ -145,7 +145,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.trouwfoto.say0.0",
+     "text": "sidestory.trouwfoto.say0.0",
      "channel": "stem",
      "seconds": 4.14
     }
@@ -156,7 +156,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.trouwfoto.say1.0",
+     "text": "sidestory.trouwfoto.say1.0",
      "channel": "stem",
      "seconds": 5.82
     }
@@ -167,7 +167,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.trouwfoto.say2.0",
+     "text": "sidestory.trouwfoto.say2.0",
      "channel": "stem",
      "seconds": 5.48
     }
@@ -178,7 +178,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.trouwfoto.outro.0",
+     "text": "sidestory.trouwfoto.outro.0",
      "channel": "stem",
      "seconds": 6.64
     }
@@ -189,13 +189,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.vismarktkat.intro.0",
+     "text": "sidestory.vismarktkat.intro.0",
      "channel": "stem",
      "seconds": 9.25
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.vismarktkat.intro.1",
+     "text": "sidestory.vismarktkat.intro.1",
      "channel": "stem",
      "seconds": 8.38
     }
@@ -206,7 +206,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.vismarktkat.say0.0",
+     "text": "sidestory.vismarktkat.say0.0",
      "channel": "stem",
      "seconds": 4.55
     }
@@ -217,7 +217,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.vismarktkat.say1.0",
+     "text": "sidestory.vismarktkat.say1.0",
      "channel": "stem",
      "seconds": 4.95
     }
@@ -228,7 +228,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.vismarktkat.say2.0",
+     "text": "sidestory.vismarktkat.say2.0",
      "channel": "stem",
      "seconds": 3.85
     }
@@ -239,7 +239,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.vismarktkat.outro.0",
+     "text": "sidestory.vismarktkat.outro.0",
      "channel": "stem",
      "seconds": 9.77
     }
@@ -250,13 +250,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hangendekeuken.intro.0",
+     "text": "sidestory.hangendekeuken.intro.0",
      "channel": "stem",
      "seconds": 11.04
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.hangendekeuken.intro.1",
+     "text": "sidestory.hangendekeuken.intro.1",
      "channel": "stem",
      "seconds": 7.62
     }
@@ -267,7 +267,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hangendekeuken.say0.0",
+     "text": "sidestory.hangendekeuken.say0.0",
      "channel": "stem",
      "seconds": 4.78
     }
@@ -278,7 +278,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hangendekeuken.say1.0",
+     "text": "sidestory.hangendekeuken.say1.0",
      "channel": "stem",
      "seconds": 4.08
     }
@@ -289,7 +289,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hangendekeuken.say2.0",
+     "text": "sidestory.hangendekeuken.say2.0",
      "channel": "stem",
      "seconds": 3.62
     }
@@ -300,7 +300,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hangendekeuken.outro.0",
+     "text": "sidestory.hangendekeuken.outro.0",
      "channel": "stem",
      "seconds": 6.52
     }
@@ -311,13 +311,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.schansbeleg.intro.0",
+     "text": "sidestory.schansbeleg.intro.0",
      "channel": "stem",
      "seconds": 11.04
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.schansbeleg.intro.1",
+     "text": "sidestory.schansbeleg.intro.1",
      "channel": "stem",
      "seconds": 8.78
     }
@@ -328,7 +328,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.schansbeleg.say0.0",
+     "text": "sidestory.schansbeleg.say0.0",
      "channel": "stem",
      "seconds": 4.55
     }
@@ -339,7 +339,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.schansbeleg.say1.0",
+     "text": "sidestory.schansbeleg.say1.0",
      "channel": "stem",
      "seconds": 3.79
     }
@@ -350,7 +350,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.schansbeleg.say2.0",
+     "text": "sidestory.schansbeleg.say2.0",
      "channel": "stem",
      "seconds": 3.1
     }
@@ -361,7 +361,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.schansbeleg.outro.0",
+     "text": "sidestory.schansbeleg.outro.0",
      "channel": "stem",
      "seconds": 8.32
     }
@@ -372,13 +372,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kwelderselfie.intro.0",
+     "text": "sidestory.kwelderselfie.intro.0",
      "channel": "stem",
      "seconds": 11.57
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.kwelderselfie.intro.1",
+     "text": "sidestory.kwelderselfie.intro.1",
      "channel": "stem",
      "seconds": 9.07
     }
@@ -389,7 +389,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kwelderselfie.say0.0",
+     "text": "sidestory.kwelderselfie.say0.0",
      "channel": "stem",
      "seconds": 4.2
     }
@@ -400,7 +400,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kwelderselfie.say1.0",
+     "text": "sidestory.kwelderselfie.say1.0",
      "channel": "stem",
      "seconds": 3.79
     }
@@ -411,7 +411,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kwelderselfie.say2.0",
+     "text": "sidestory.kwelderselfie.say2.0",
      "channel": "stem",
      "seconds": 2.75
     }
@@ -422,7 +422,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kwelderselfie.outro.0",
+     "text": "sidestory.kwelderselfie.outro.0",
      "channel": "stem",
      "seconds": 8.14
     }
@@ -433,13 +433,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kanoinhaven.intro.0",
+     "text": "sidestory.kanoinhaven.intro.0",
      "channel": "stem",
      "seconds": 10.06
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.kanoinhaven.intro.1",
+     "text": "sidestory.kanoinhaven.intro.1",
      "channel": "stem",
      "seconds": 6.64
     }
@@ -450,7 +450,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kanoinhaven.say0.0",
+     "text": "sidestory.kanoinhaven.say0.0",
      "channel": "stem",
      "seconds": 5.24
     }
@@ -461,7 +461,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kanoinhaven.say1.0",
+     "text": "sidestory.kanoinhaven.say1.0",
      "channel": "stem",
      "seconds": 4.72
     }
@@ -472,7 +472,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kanoinhaven.say2.0",
+     "text": "sidestory.kanoinhaven.say2.0",
      "channel": "stem",
      "seconds": 2.81
     }
@@ -483,7 +483,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.kanoinhaven.outro.0",
+     "text": "sidestory.kanoinhaven.outro.0",
      "channel": "stem",
      "seconds": 8.96
     }
@@ -494,13 +494,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.havenmeeuw.intro.0",
+     "text": "sidestory.havenmeeuw.intro.0",
      "channel": "stem",
      "seconds": 9.54
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.havenmeeuw.intro.1",
+     "text": "sidestory.havenmeeuw.intro.1",
      "channel": "stem",
      "seconds": 7.85
     }
@@ -511,7 +511,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.havenmeeuw.say0.0",
+     "text": "sidestory.havenmeeuw.say0.0",
      "channel": "stem",
      "seconds": 4.14
     }
@@ -522,7 +522,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.havenmeeuw.say1.0",
+     "text": "sidestory.havenmeeuw.say1.0",
      "channel": "stem",
      "seconds": 4.2
     }
@@ -533,7 +533,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.havenmeeuw.say2.0",
+     "text": "sidestory.havenmeeuw.say2.0",
      "channel": "stem",
      "seconds": 3.33
     }
@@ -544,7 +544,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.havenmeeuw.outro.0",
+     "text": "sidestory.havenmeeuw.outro.0",
      "channel": "stem",
      "seconds": 8.49
     }
@@ -555,13 +555,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.veenwagen.intro.0",
+     "text": "sidestory.veenwagen.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.veenwagen.intro.1",
+     "text": "sidestory.veenwagen.intro.1",
      "channel": "stem",
      "seconds": 7.16
     }
@@ -572,7 +572,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.veenwagen.say0.0",
+     "text": "sidestory.veenwagen.say0.0",
      "channel": "stem",
      "seconds": 3.85
     }
@@ -583,7 +583,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.veenwagen.say1.0",
+     "text": "sidestory.veenwagen.say1.0",
      "channel": "stem",
      "seconds": 3.91
     }
@@ -594,7 +594,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.veenwagen.say2.0",
+     "text": "sidestory.veenwagen.say2.0",
      "channel": "stem",
      "seconds": 3.39
     }
@@ -605,7 +605,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.veenwagen.outro.0",
+     "text": "sidestory.veenwagen.outro.0",
      "channel": "stem",
      "seconds": 8.26
     }
@@ -616,13 +616,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.zernikeusb.intro.0",
+     "text": "sidestory.zernikeusb.intro.0",
      "channel": "stem",
      "seconds": 10.58
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.zernikeusb.intro.1",
+     "text": "sidestory.zernikeusb.intro.1",
      "channel": "stem",
      "seconds": 7.74
     }
@@ -633,7 +633,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.zernikeusb.say0.0",
+     "text": "sidestory.zernikeusb.say0.0",
      "channel": "stem",
      "seconds": 4.9
     }
@@ -644,7 +644,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.zernikeusb.say1.0",
+     "text": "sidestory.zernikeusb.say1.0",
      "channel": "stem",
      "seconds": 3.79
     }
@@ -655,7 +655,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.zernikeusb.say2.0",
+     "text": "sidestory.zernikeusb.say2.0",
      "channel": "stem",
      "seconds": 4.84
     }
@@ -666,7 +666,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.zernikeusb.outro.0",
+     "text": "sidestory.zernikeusb.outro.0",
      "channel": "stem",
      "seconds": 9.54
     }
@@ -677,13 +677,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stationskoffer.intro.0",
+     "text": "sidestory.stationskoffer.intro.0",
      "channel": "stem",
      "seconds": 10
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.stationskoffer.intro.1",
+     "text": "sidestory.stationskoffer.intro.1",
      "channel": "stem",
      "seconds": 8.09
     }
@@ -694,7 +694,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stationskoffer.say0.0",
+     "text": "sidestory.stationskoffer.say0.0",
      "channel": "stem",
      "seconds": 3.85
     }
@@ -705,7 +705,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stationskoffer.say1.0",
+     "text": "sidestory.stationskoffer.say1.0",
      "channel": "stem",
      "seconds": 3.5
     }
@@ -716,7 +716,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stationskoffer.say2.0",
+     "text": "sidestory.stationskoffer.say2.0",
      "channel": "stem",
      "seconds": 3.5
     }
@@ -727,7 +727,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stationskoffer.outro.0",
+     "text": "sidestory.stationskoffer.outro.0",
      "channel": "stem",
      "seconds": 8.78
     }
@@ -738,13 +738,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.pauwbijnienoord.intro.0",
+     "text": "sidestory.pauwbijnienoord.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.pauwbijnienoord.intro.1",
+     "text": "sidestory.pauwbijnienoord.intro.1",
      "channel": "stem",
      "seconds": 6.81
     }
@@ -755,7 +755,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.pauwbijnienoord.say0.0",
+     "text": "sidestory.pauwbijnienoord.say0.0",
      "channel": "stem",
      "seconds": 4.14
     }
@@ -766,7 +766,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.pauwbijnienoord.say1.0",
+     "text": "sidestory.pauwbijnienoord.say1.0",
      "channel": "stem",
      "seconds": 4.49
     }
@@ -777,7 +777,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.pauwbijnienoord.say2.0",
+     "text": "sidestory.pauwbijnienoord.say2.0",
      "channel": "stem",
      "seconds": 4.32
     }
@@ -788,7 +788,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.pauwbijnienoord.outro.0",
+     "text": "sidestory.pauwbijnienoord.outro.0",
      "channel": "stem",
      "seconds": 7.8
     }
@@ -799,13 +799,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.koefietspad.intro.0",
+     "text": "sidestory.koefietspad.intro.0",
      "channel": "stem",
      "seconds": 11.16
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.koefietspad.intro.1",
+     "text": "sidestory.koefietspad.intro.1",
      "channel": "stem",
      "seconds": 7.91
     }
@@ -816,7 +816,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.koefietspad.say0.0",
+     "text": "sidestory.koefietspad.say0.0",
      "channel": "stem",
      "seconds": 3.97
     }
@@ -827,7 +827,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.koefietspad.say1.0",
+     "text": "sidestory.koefietspad.say1.0",
      "channel": "stem",
      "seconds": 4.26
     }
@@ -838,7 +838,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.koefietspad.say2.0",
+     "text": "sidestory.koefietspad.say2.0",
      "channel": "stem",
      "seconds": 3.79
     }
@@ -849,7 +849,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.koefietspad.outro.0",
+     "text": "sidestory.koefietspad.outro.0",
      "channel": "stem",
      "seconds": 9.13
     }
@@ -860,13 +860,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.aakerkklok.intro.0",
+     "text": "sidestory.aakerkklok.intro.0",
      "channel": "stem",
      "seconds": 10.23
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.aakerkklok.intro.1",
+     "text": "sidestory.aakerkklok.intro.1",
      "channel": "stem",
      "seconds": 8.03
     }
@@ -877,7 +877,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.aakerkklok.say0.0",
+     "text": "sidestory.aakerkklok.say0.0",
      "channel": "stem",
      "seconds": 4.32
     }
@@ -888,7 +888,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.aakerkklok.say1.0",
+     "text": "sidestory.aakerkklok.say1.0",
      "channel": "stem",
      "seconds": 3.39
     }
@@ -899,7 +899,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.aakerkklok.say2.0",
+     "text": "sidestory.aakerkklok.say2.0",
      "channel": "stem",
      "seconds": 3.33
     }
@@ -910,7 +910,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.aakerkklok.outro.0",
+     "text": "sidestory.aakerkklok.outro.0",
      "channel": "stem",
      "seconds": 8.96
     }
@@ -921,13 +921,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadfles.intro.0",
+     "text": "sidestory.wadfles.intro.0",
      "channel": "stem",
      "seconds": 11.16
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadfles.intro.1",
+     "text": "sidestory.wadfles.intro.1",
      "channel": "stem",
      "seconds": 7.97
     }
@@ -938,7 +938,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadfles.say0.0",
+     "text": "sidestory.wadfles.say0.0",
      "channel": "stem",
      "seconds": 5.19
     }
@@ -949,7 +949,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadfles.say1.0",
+     "text": "sidestory.wadfles.say1.0",
      "channel": "stem",
      "seconds": 3.97
     }
@@ -960,7 +960,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadfles.say2.0",
+     "text": "sidestory.wadfles.say2.0",
      "channel": "stem",
      "seconds": 4.14
     }
@@ -971,7 +971,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadfles.outro.0",
+     "text": "sidestory.wadfles.outro.0",
      "channel": "stem",
      "seconds": 8.26
     }
@@ -982,13 +982,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadklomp.intro.0",
+     "text": "sidestory.wadklomp.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadklomp.intro.1",
+     "text": "sidestory.wadklomp.intro.1",
      "channel": "stem",
      "seconds": 7.85
     }
@@ -999,7 +999,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadklomp.say0.0",
+     "text": "sidestory.wadklomp.say0.0",
      "channel": "stem",
      "seconds": 5.65
     }
@@ -1010,7 +1010,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadklomp.say1.0",
+     "text": "sidestory.wadklomp.say1.0",
      "channel": "stem",
      "seconds": 4.32
     }
@@ -1021,7 +1021,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadklomp.say2.0",
+     "text": "sidestory.wadklomp.say2.0",
      "channel": "stem",
      "seconds": 4.26
     }
@@ -1032,7 +1032,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadklomp.outro.0",
+     "text": "sidestory.wadklomp.outro.0",
      "channel": "stem",
      "seconds": 8.61
     }
@@ -1043,13 +1043,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadeenden.intro.0",
+     "text": "sidestory.wadeenden.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadeenden.intro.1",
+     "text": "sidestory.wadeenden.intro.1",
      "channel": "stem",
      "seconds": 7.56
     }
@@ -1060,7 +1060,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadeenden.say0.0",
+     "text": "sidestory.wadeenden.say0.0",
      "channel": "stem",
      "seconds": 5.13
     }
@@ -1071,7 +1071,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadeenden.say1.0",
+     "text": "sidestory.wadeenden.say1.0",
      "channel": "stem",
      "seconds": 3.74
     }
@@ -1082,7 +1082,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadeenden.say2.0",
+     "text": "sidestory.wadeenden.say2.0",
      "channel": "stem",
      "seconds": 3.68
     }
@@ -1093,7 +1093,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadeenden.outro.0",
+     "text": "sidestory.wadeenden.outro.0",
      "channel": "stem",
      "seconds": 8.78
     }
@@ -1104,13 +1104,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadlamp.intro.0",
+     "text": "sidestory.wadlamp.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadlamp.intro.1",
+     "text": "sidestory.wadlamp.intro.1",
      "channel": "stem",
      "seconds": 7.22
     }
@@ -1121,7 +1121,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadlamp.say0.0",
+     "text": "sidestory.wadlamp.say0.0",
      "channel": "stem",
      "seconds": 5.88
     }
@@ -1132,7 +1132,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadlamp.say1.0",
+     "text": "sidestory.wadlamp.say1.0",
      "channel": "stem",
      "seconds": 3.97
     }
@@ -1143,7 +1143,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadlamp.say2.0",
+     "text": "sidestory.wadlamp.say2.0",
      "channel": "stem",
      "seconds": 4.78
     }
@@ -1154,7 +1154,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadlamp.outro.0",
+     "text": "sidestory.wadlamp.outro.0",
      "channel": "stem",
      "seconds": 8.09
     }
@@ -1165,13 +1165,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadsok.intro.0",
+     "text": "sidestory.wadsok.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadsok.intro.1",
+     "text": "sidestory.wadsok.intro.1",
      "channel": "stem",
      "seconds": 7.68
     }
@@ -1182,7 +1182,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadsok.say0.0",
+     "text": "sidestory.wadsok.say0.0",
      "channel": "stem",
      "seconds": 5.77
     }
@@ -1193,7 +1193,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadsok.say1.0",
+     "text": "sidestory.wadsok.say1.0",
      "channel": "stem",
      "seconds": 4.61
     }
@@ -1204,7 +1204,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadsok.say2.0",
+     "text": "sidestory.wadsok.say2.0",
      "channel": "stem",
      "seconds": 3.5
     }
@@ -1215,7 +1215,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadsok.outro.0",
+     "text": "sidestory.wadsok.outro.0",
      "channel": "stem",
      "seconds": 9.36
     }
@@ -1226,13 +1226,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadbel.intro.0",
+     "text": "sidestory.wadbel.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadbel.intro.1",
+     "text": "sidestory.wadbel.intro.1",
      "channel": "stem",
      "seconds": 6.58
     }
@@ -1243,7 +1243,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadbel.say0.0",
+     "text": "sidestory.wadbel.say0.0",
      "channel": "stem",
      "seconds": 6
     }
@@ -1254,7 +1254,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadbel.say1.0",
+     "text": "sidestory.wadbel.say1.0",
      "channel": "stem",
      "seconds": 4.03
     }
@@ -1265,7 +1265,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadbel.say2.0",
+     "text": "sidestory.wadbel.say2.0",
      "channel": "stem",
      "seconds": 4.84
     }
@@ -1276,7 +1276,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wadbel.outro.0",
+     "text": "sidestory.wadbel.outro.0",
      "channel": "stem",
      "seconds": 8.96
     }
@@ -1287,13 +1287,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbeschuit.intro.0",
+     "text": "sidestory.hogbeschuit.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbeschuit.intro.1",
+     "text": "sidestory.hogbeschuit.intro.1",
      "channel": "stem",
      "seconds": 7.91
     }
@@ -1304,7 +1304,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbeschuit.say0.0",
+     "text": "sidestory.hogbeschuit.say0.0",
      "channel": "stem",
      "seconds": 6.4
     }
@@ -1315,7 +1315,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbeschuit.say1.0",
+     "text": "sidestory.hogbeschuit.say1.0",
      "channel": "stem",
      "seconds": 4.08
     }
@@ -1326,7 +1326,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbeschuit.say2.0",
+     "text": "sidestory.hogbeschuit.say2.0",
      "channel": "stem",
      "seconds": 3.39
     }
@@ -1337,7 +1337,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbeschuit.outro.0",
+     "text": "sidestory.hogbeschuit.outro.0",
      "channel": "stem",
      "seconds": 9.48
     }
@@ -1348,13 +1348,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogtoeter.intro.0",
+     "text": "sidestory.hogtoeter.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogtoeter.intro.1",
+     "text": "sidestory.hogtoeter.intro.1",
      "channel": "stem",
      "seconds": 7.45
     }
@@ -1365,7 +1365,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogtoeter.say0.0",
+     "text": "sidestory.hogtoeter.say0.0",
      "channel": "stem",
      "seconds": 5.82
     }
@@ -1376,7 +1376,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogtoeter.say1.0",
+     "text": "sidestory.hogtoeter.say1.0",
      "channel": "stem",
      "seconds": 4.03
     }
@@ -1387,7 +1387,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogtoeter.say2.0",
+     "text": "sidestory.hogtoeter.say2.0",
      "channel": "stem",
      "seconds": 4.03
     }
@@ -1398,7 +1398,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogtoeter.outro.0",
+     "text": "sidestory.hogtoeter.outro.0",
      "channel": "stem",
      "seconds": 8.78
     }
@@ -1409,13 +1409,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hograsnaam.intro.0",
+     "text": "sidestory.hograsnaam.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.hograsnaam.intro.1",
+     "text": "sidestory.hograsnaam.intro.1",
      "channel": "stem",
      "seconds": 7.56
     }
@@ -1426,7 +1426,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hograsnaam.say0.0",
+     "text": "sidestory.hograsnaam.say0.0",
      "channel": "stem",
      "seconds": 4.9
     }
@@ -1437,7 +1437,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hograsnaam.say1.0",
+     "text": "sidestory.hograsnaam.say1.0",
      "channel": "stem",
      "seconds": 4.03
     }
@@ -1448,7 +1448,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hograsnaam.say2.0",
+     "text": "sidestory.hograsnaam.say2.0",
      "channel": "stem",
      "seconds": 4.55
     }
@@ -1459,7 +1459,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hograsnaam.outro.0",
+     "text": "sidestory.hograsnaam.outro.0",
      "channel": "stem",
      "seconds": 9.54
     }
@@ -1470,13 +1470,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbrug.intro.0",
+     "text": "sidestory.hogbrug.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbrug.intro.1",
+     "text": "sidestory.hogbrug.intro.1",
      "channel": "stem",
      "seconds": 7.8
     }
@@ -1487,7 +1487,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbrug.say0.0",
+     "text": "sidestory.hogbrug.say0.0",
      "channel": "stem",
      "seconds": 4.43
     }
@@ -1498,7 +1498,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbrug.say1.0",
+     "text": "sidestory.hogbrug.say1.0",
      "channel": "stem",
      "seconds": 5.07
     }
@@ -1509,7 +1509,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbrug.say2.0",
+     "text": "sidestory.hogbrug.say2.0",
      "channel": "stem",
      "seconds": 3.79
     }
@@ -1520,7 +1520,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogbrug.outro.0",
+     "text": "sidestory.hogbrug.outro.0",
      "channel": "stem",
      "seconds": 9.83
     }
@@ -1531,13 +1531,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogproef.intro.0",
+     "text": "sidestory.hogproef.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogproef.intro.1",
+     "text": "sidestory.hogproef.intro.1",
      "channel": "stem",
      "seconds": 7.68
     }
@@ -1548,7 +1548,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogproef.say0.0",
+     "text": "sidestory.hogproef.say0.0",
      "channel": "stem",
      "seconds": 4.43
     }
@@ -1559,7 +1559,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogproef.say1.0",
+     "text": "sidestory.hogproef.say1.0",
      "channel": "stem",
      "seconds": 3.97
     }
@@ -1570,7 +1570,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogproef.say2.0",
+     "text": "sidestory.hogproef.say2.0",
      "channel": "stem",
      "seconds": 3.5
     }
@@ -1581,7 +1581,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogproef.outro.0",
+     "text": "sidestory.hogproef.outro.0",
      "channel": "stem",
      "seconds": 6.75
     }
@@ -1592,13 +1592,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogronde.intro.0",
+     "text": "sidestory.hogronde.intro.0",
      "channel": "stem",
      "seconds": 12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogronde.intro.1",
+     "text": "sidestory.hogronde.intro.1",
      "channel": "stem",
      "seconds": 8.03
     }
@@ -1609,7 +1609,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogronde.say0.0",
+     "text": "sidestory.hogronde.say0.0",
      "channel": "stem",
      "seconds": 4.78
     }
@@ -1620,7 +1620,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogronde.say1.0",
+     "text": "sidestory.hogronde.say1.0",
      "channel": "stem",
      "seconds": 4.43
     }
@@ -1631,7 +1631,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogronde.say2.0",
+     "text": "sidestory.hogronde.say2.0",
      "channel": "stem",
      "seconds": 4.72
     }
@@ -1642,7 +1642,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.hogronde.outro.0",
+     "text": "sidestory.hogronde.outro.0",
      "channel": "stem",
      "seconds": 10.41
     }
@@ -1653,13 +1653,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stkaasweger.intro.0",
+     "text": "sidestory.stkaasweger.intro.0",
      "channel": "stem",
      "seconds": 11.51
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.stkaasweger.intro.1",
+     "text": "sidestory.stkaasweger.intro.1",
      "channel": "stem",
      "seconds": 9.25
     }
@@ -1670,7 +1670,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stkaasweger.say0.0",
+     "text": "sidestory.stkaasweger.say0.0",
      "channel": "stem",
      "seconds": 4.43
     }
@@ -1681,7 +1681,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stkaasweger.say1.0",
+     "text": "sidestory.stkaasweger.say1.0",
      "channel": "stem",
      "seconds": 3.68
     }
@@ -1692,7 +1692,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stkaasweger.say2.0",
+     "text": "sidestory.stkaasweger.say2.0",
      "channel": "stem",
      "seconds": 4.03
     }
@@ -1703,7 +1703,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stkaasweger.outro.0",
+     "text": "sidestory.stkaasweger.outro.0",
      "channel": "stem",
      "seconds": 9.01
     }
@@ -1714,13 +1714,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stwoonboot.intro.0",
+     "text": "sidestory.stwoonboot.intro.0",
      "channel": "stem",
      "seconds": 10.12
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.stwoonboot.intro.1",
+     "text": "sidestory.stwoonboot.intro.1",
      "channel": "stem",
      "seconds": 8.84
     }
@@ -1731,7 +1731,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stwoonboot.say0.0",
+     "text": "sidestory.stwoonboot.say0.0",
      "channel": "stem",
      "seconds": 5.53
     }
@@ -1742,7 +1742,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stwoonboot.say1.0",
+     "text": "sidestory.stwoonboot.say1.0",
      "channel": "stem",
      "seconds": 4.14
     }
@@ -1753,7 +1753,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stwoonboot.say2.0",
+     "text": "sidestory.stwoonboot.say2.0",
      "channel": "stem",
      "seconds": 4.37
     }
@@ -1764,7 +1764,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stwoonboot.outro.0",
+     "text": "sidestory.stwoonboot.outro.0",
      "channel": "stem",
      "seconds": 8.84
     }
@@ -1775,13 +1775,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stspandoek.intro.0",
+     "text": "sidestory.stspandoek.intro.0",
      "channel": "stem",
      "seconds": 10.35
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.stspandoek.intro.1",
+     "text": "sidestory.stspandoek.intro.1",
      "channel": "stem",
      "seconds": 9.13
     }
@@ -1792,7 +1792,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stspandoek.say0.0",
+     "text": "sidestory.stspandoek.say0.0",
      "channel": "stem",
      "seconds": 5.88
     }
@@ -1803,7 +1803,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stspandoek.say1.0",
+     "text": "sidestory.stspandoek.say1.0",
      "channel": "stem",
      "seconds": 3.79
     }
@@ -1814,7 +1814,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stspandoek.say2.0",
+     "text": "sidestory.stspandoek.say2.0",
      "channel": "stem",
      "seconds": 3.33
     }
@@ -1825,7 +1825,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stspandoek.outro.0",
+     "text": "sidestory.stspandoek.outro.0",
      "channel": "stem",
      "seconds": 8.2
     }
@@ -1836,13 +1836,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stzonnewijzer.intro.0",
+     "text": "sidestory.stzonnewijzer.intro.0",
      "channel": "stem",
      "seconds": 9.65
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.stzonnewijzer.intro.1",
+     "text": "sidestory.stzonnewijzer.intro.1",
      "channel": "stem",
      "seconds": 8.96
     }
@@ -1853,7 +1853,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stzonnewijzer.say0.0",
+     "text": "sidestory.stzonnewijzer.say0.0",
      "channel": "stem",
      "seconds": 5.65
     }
@@ -1864,7 +1864,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stzonnewijzer.say1.0",
+     "text": "sidestory.stzonnewijzer.say1.0",
      "channel": "stem",
      "seconds": 3.74
     }
@@ -1875,7 +1875,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stzonnewijzer.say2.0",
+     "text": "sidestory.stzonnewijzer.say2.0",
      "channel": "stem",
      "seconds": 4.95
     }
@@ -1886,7 +1886,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stzonnewijzer.outro.0",
+     "text": "sidestory.stzonnewijzer.outro.0",
      "channel": "stem",
      "seconds": 8.09
     }
@@ -1897,13 +1897,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stlampionnen.intro.0",
+     "text": "sidestory.stlampionnen.intro.0",
      "channel": "stem",
      "seconds": 10.06
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.stlampionnen.intro.1",
+     "text": "sidestory.stlampionnen.intro.1",
      "channel": "stem",
      "seconds": 9.01
     }
@@ -1914,7 +1914,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stlampionnen.say0.0",
+     "text": "sidestory.stlampionnen.say0.0",
      "channel": "stem",
      "seconds": 4.9
     }
@@ -1925,7 +1925,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stlampionnen.say1.0",
+     "text": "sidestory.stlampionnen.say1.0",
      "channel": "stem",
      "seconds": 3.39
     }
@@ -1936,7 +1936,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stlampionnen.say2.0",
+     "text": "sidestory.stlampionnen.say2.0",
      "channel": "stem",
      "seconds": 4.49
     }
@@ -1947,7 +1947,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.stlampionnen.outro.0",
+     "text": "sidestory.stlampionnen.outro.0",
      "channel": "stem",
      "seconds": 9.88
     }
@@ -1958,13 +1958,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.strondleiding.intro.0",
+     "text": "sidestory.strondleiding.intro.0",
      "channel": "stem",
      "seconds": 10.17
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.strondleiding.intro.1",
+     "text": "sidestory.strondleiding.intro.1",
      "channel": "stem",
      "seconds": 8.67
     }
@@ -1975,7 +1975,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.strondleiding.say0.0",
+     "text": "sidestory.strondleiding.say0.0",
      "channel": "stem",
      "seconds": 3.85
     }
@@ -1986,7 +1986,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.strondleiding.say1.0",
+     "text": "sidestory.strondleiding.say1.0",
      "channel": "stem",
      "seconds": 3.45
     }
@@ -1997,7 +1997,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.strondleiding.say2.0",
+     "text": "sidestory.strondleiding.say2.0",
      "channel": "stem",
      "seconds": 5.01
     }
@@ -2008,7 +2008,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.strondleiding.outro.0",
+     "text": "sidestory.strondleiding.outro.0",
      "channel": "stem",
      "seconds": 9.25
     }
@@ -2019,13 +2019,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkkloostertuin.intro.0",
+     "text": "sidestory.wkkloostertuin.intro.0",
      "channel": "stem",
      "seconds": 10.87
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkkloostertuin.intro.1",
+     "text": "sidestory.wkkloostertuin.intro.1",
      "channel": "stem",
      "seconds": 8.26
     }
@@ -2036,7 +2036,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkkloostertuin.say0.0",
+     "text": "sidestory.wkkloostertuin.say0.0",
      "channel": "stem",
      "seconds": 5.48
     }
@@ -2047,7 +2047,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkkloostertuin.say1.0",
+     "text": "sidestory.wkkloostertuin.say1.0",
      "channel": "stem",
      "seconds": 3.5
     }
@@ -2058,7 +2058,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkkloostertuin.say2.0",
+     "text": "sidestory.wkkloostertuin.say2.0",
      "channel": "stem",
      "seconds": 3.45
     }
@@ -2069,7 +2069,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkkloostertuin.outro.0",
+     "text": "sidestory.wkkloostertuin.outro.0",
      "channel": "stem",
      "seconds": 8.32
     }
@@ -2080,13 +2080,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wktoerclub.intro.0",
+     "text": "sidestory.wktoerclub.intro.0",
      "channel": "stem",
      "seconds": 11.45
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wktoerclub.intro.1",
+     "text": "sidestory.wktoerclub.intro.1",
      "channel": "stem",
      "seconds": 9.25
     }
@@ -2097,7 +2097,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wktoerclub.say0.0",
+     "text": "sidestory.wktoerclub.say0.0",
      "channel": "stem",
      "seconds": 4.66
     }
@@ -2108,7 +2108,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wktoerclub.say1.0",
+     "text": "sidestory.wktoerclub.say1.0",
      "channel": "stem",
      "seconds": 4.66
     }
@@ -2119,7 +2119,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wktoerclub.say2.0",
+     "text": "sidestory.wktoerclub.say2.0",
      "channel": "stem",
      "seconds": 4.08
     }
@@ -2130,7 +2130,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wktoerclub.outro.0",
+     "text": "sidestory.wktoerclub.outro.0",
      "channel": "stem",
      "seconds": 9.71
     }
@@ -2141,13 +2141,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkmolen.intro.0",
+     "text": "sidestory.wkmolen.intro.0",
      "channel": "stem",
      "seconds": 10.52
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkmolen.intro.1",
+     "text": "sidestory.wkmolen.intro.1",
      "channel": "stem",
      "seconds": 9.54
     }
@@ -2158,7 +2158,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkmolen.say0.0",
+     "text": "sidestory.wkmolen.say0.0",
      "channel": "stem",
      "seconds": 5.77
     }
@@ -2169,7 +2169,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkmolen.say1.0",
+     "text": "sidestory.wkmolen.say1.0",
      "channel": "stem",
      "seconds": 3.74
     }
@@ -2180,7 +2180,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkmolen.say2.0",
+     "text": "sidestory.wkmolen.say2.0",
      "channel": "stem",
      "seconds": 4.03
     }
@@ -2191,7 +2191,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkmolen.outro.0",
+     "text": "sidestory.wkmolen.outro.0",
      "channel": "stem",
      "seconds": 9.3
     }
@@ -2202,13 +2202,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkstilleles.intro.0",
+     "text": "sidestory.wkstilleles.intro.0",
      "channel": "stem",
      "seconds": 11.22
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkstilleles.intro.1",
+     "text": "sidestory.wkstilleles.intro.1",
      "channel": "stem",
      "seconds": 9.07
     }
@@ -2219,7 +2219,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkstilleles.say0.0",
+     "text": "sidestory.wkstilleles.say0.0",
      "channel": "stem",
      "seconds": 5.88
     }
@@ -2230,7 +2230,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkstilleles.say1.0",
+     "text": "sidestory.wkstilleles.say1.0",
      "channel": "stem",
      "seconds": 4.84
     }
@@ -2241,7 +2241,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkstilleles.say2.0",
+     "text": "sidestory.wkstilleles.say2.0",
      "channel": "stem",
      "seconds": 3.33
     }
@@ -2252,7 +2252,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkstilleles.outro.0",
+     "text": "sidestory.wkstilleles.outro.0",
      "channel": "stem",
      "seconds": 9.77
     }
@@ -2263,13 +2263,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkcourgette.intro.0",
+     "text": "sidestory.wkcourgette.intro.0",
      "channel": "stem",
      "seconds": 11.1
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkcourgette.intro.1",
+     "text": "sidestory.wkcourgette.intro.1",
      "channel": "stem",
      "seconds": 9.19
     }
@@ -2280,7 +2280,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkcourgette.say0.0",
+     "text": "sidestory.wkcourgette.say0.0",
      "channel": "stem",
      "seconds": 4.66
     }
@@ -2291,7 +2291,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkcourgette.say1.0",
+     "text": "sidestory.wkcourgette.say1.0",
      "channel": "stem",
      "seconds": 4.26
     }
@@ -2302,7 +2302,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkcourgette.say2.0",
+     "text": "sidestory.wkcourgette.say2.0",
      "channel": "stem",
      "seconds": 3.27
     }
@@ -2313,7 +2313,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkcourgette.outro.0",
+     "text": "sidestory.wkcourgette.outro.0",
      "channel": "stem",
      "seconds": 9.36
     }
@@ -2324,13 +2324,13 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkvlieger.intro.0",
+     "text": "sidestory.wkvlieger.intro.0",
      "channel": "stem",
      "seconds": 10.06
     },
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkvlieger.intro.1",
+     "text": "sidestory.wkvlieger.intro.1",
      "channel": "stem",
      "seconds": 8.09
     }
@@ -2341,7 +2341,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkvlieger.say0.0",
+     "text": "sidestory.wkvlieger.say0.0",
      "channel": "stem",
      "seconds": 5.3
     }
@@ -2352,7 +2352,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkvlieger.say1.0",
+     "text": "sidestory.wkvlieger.say1.0",
      "channel": "stem",
      "seconds": 4.14
     }
@@ -2363,7 +2363,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkvlieger.say2.0",
+     "text": "sidestory.wkvlieger.say2.0",
      "channel": "stem",
      "seconds": 3.62
     }
@@ -2374,7 +2374,7 @@
    "lines": [
     {
      "speaker": "speaker.verteller",
-     "text": "side.wkvlieger.outro.0",
+     "text": "sidestory.wkvlieger.outro.0",
      "channel": "stem",
      "seconds": 7.27
     }

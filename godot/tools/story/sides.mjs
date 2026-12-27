@@ -59,7 +59,7 @@ const scene = (id, lines) => {
   scenes.push({
     id,
     lines: lines.map((line, n) => ({
-      speaker: speaker('Verteller'), text: key(`side.${id.replace(/:/g, '.')}.${n}`, line), channel: 'stem',
+      speaker: speaker('Verteller'), text: key(`sidestory.${id.replace(/:/g, '.')}.${n}`, line), channel: 'stem',
       seconds: +storytext.readingTime(line).toFixed(2),
     })),
   });
@@ -79,7 +79,7 @@ const tasks = {};
 const sides = [];
 const steps = defs.map((def, order) => {
   const id = def.mid;
-  const k = `side.${id}`;
+  const k = `sidestory.${id}`;
   const start = [def.start.x, def.start.y];
   let at = start, radius = 10;
   const stages = [{ kind: 'scene', scenes: [scene(`${id}:intro`, def.intro)] }];
@@ -130,9 +130,9 @@ const steps = defs.map((def, order) => {
   if (!thing) throw new Error(`${id}: no keepsake`);
   sides.push({
     id,
-    ...(arc ? { arc: key(`side.arc.${arc.id}`, `${arc.title} (${arc.area})`), arcIndex: index + 1 } : {}),
+    ...(arc ? { arc: key(`sidestory.arc.${arc.id}`, `${arc.title} (${arc.area})`), arcIndex: index + 1 } : {}),
     cost: key(`${k}.cost`, def.costRow.join(': ')),
-    kind: key(`side.kind.${thing.soort}`, ZIJ_SOORTEN[thing.soort]),
+    kind: key(`sidestory.kind.${thing.soort}`, ZIJ_SOORTEN[thing.soort]),
     keepsake: key(`${k}.keepsake`, thing.naam), note: key(`${k}.note`, thing.regel),
     twist: key(`${k}.twist`, thing.omkering), heart: key(`${k}.heart`, thing.hart),
     from: speaker(thing.bericht.van), message: key(`${k}.message`, thing.bericht.tekst),
