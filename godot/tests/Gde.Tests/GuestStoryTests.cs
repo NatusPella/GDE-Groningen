@@ -62,6 +62,12 @@ public static class GuestStoryTests
         {
             var stage = run.Current;
             var described = Describe();
+            // wanted where the police may not follow: lie low well away until they give up, as a player would
+            if (stage is { Kind: StageKind.Goto, NoFact: "wanted" } && Table.Game.Police.Status(Guest).Stars > 0)
+            {
+                Walk(stage.At!.X - 500, stage.At.Y, 1);
+                return;
+            }
             switch (stage.Kind)
             {
                 case StageKind.Scene: Send(new SceneFinished(Guest, run.Playing[^1])); break;
