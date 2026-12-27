@@ -8,10 +8,12 @@ namespace Gde.Game.Transit;
 /// <summary>The departure board of the station or bus stop the player stands at; it opens and closes by itself.</summary>
 public sealed partial class BoardPanel(GameSession session, TransitScene scene, Texts texts, LiveTransit? live) : CanvasLayer
 {
-    private const double StationReach = 90, StopReach = 9, Every = 1;
+    private const double StationReach = 90, StopReach = 9, RealReach = 12, Every = 1;
     private const int Rows = 8;
 
     private readonly Departure[] _departures = new Departure[Rows];
+    private readonly List<int> _real = [];
+    private readonly RealDeparture[] _realRows = new RealDeparture[Rows];
     private PanelContainer _panel = null!;
     private VBoxContainer _rows = null!;
     private double _wait;
@@ -43,7 +45,9 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
         }
         if ((_wait -= delta) > 0) return;
         _wait = Every;
-        if (scene.BusStopAt(at.X, at.Y, session.Clock, StopReach) is { } stop) Bus(stop);
+        var pole = scene.BusStopAt(at.X, at.Y, session.Clock, StopReach);
+        scene.RealStopsAt(at.X, at.Y, RealReach, _real);
+        if (pole is not null || _real.Count > 0) Bus(pole);
         else if (scene.StationAt(at.X, at.Y, StationReach) is { } station) Train(station);
         else _panel.Visible = false;
     }
@@ -82,9 +86,30 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
         if (count == 0) Line(T("transit.board.none"), UiTheme.TextSize);
     }
 
-    private void Bus(BusStopNear near)
+    private void Bus(BusStopNear? pole)
     {
-        Begin(T("transit.board.bus"), session.MirroredLive?.Buses ?? live?.BusState ?? LiveState.Off);
+        var title = _real.Count > 0 && scene.Real is { } timetable ? string.Format(T("transit.board.stop"), timetable.Name(_real[0])) : T("transit.board.bus");
+        Begin(title, session.MirroredLive?.Buses ?? live?.BusState ?? LiveState.Off);
+        if (pole is { } near) Coming(near);
+        if (_real.Count > 0 && scene.Real is { } real) Scheduled(real);
+    }
+
+    private void Scheduled(RealTimetable real)
+    {
+        Line(T("transit.board.real"), UiTheme.HelpSize);
+        var count = real.Departures(_real, session.Clock.Day, session.Clock.Hour, _realRows);
+        for (var i = 0; i < count; i++)
+        {
+            var (line, train, destination, time) = _realRows[i];
+            var text = string.Format(T(train ? "transit.board.real_train" : "transit.board.real_bus"), Clock(time), line, destination);
+            if (time >= 86400) text += " " + T("transit.board.tomorrow");
+            Line(text, UiTheme.TextSize);
+        }
+        if (count == 0) Line(T("transit.board.none"), UiTheme.TextSize);
+    }
+
+    private void Coming(BusStopNear near)
+    {
         var rows = BusBoard.At(session.Buses!, near.Position, session.Clock.DaySeconds);
         foreach (var row in rows.Take(Rows))
         {

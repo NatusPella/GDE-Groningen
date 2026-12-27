@@ -65,7 +65,7 @@ public partial class Main
     private bool PressExtra(InputEvent happened)
     {
         bool Is(string action) => _input.Pressed(happened, action);
-        if (OnTrain && Is("dialogue_skip") && !(_director?.Filming ?? false))
+        if ((OnTrain || OnJourney) && Is("dialogue_skip") && !(_director?.Filming ?? false))
         {
             Send(new SkipRideCommand(Me));
             return true;

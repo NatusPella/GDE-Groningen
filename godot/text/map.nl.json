@@ -44,5 +44,6 @@
   "map.travel.ride": "Onderweg: {0}",
   "map.travel.together": "(samen)",
   "map.travel.skip": "Klik of druk op E om door te gaan",
-  "map.legend": "Legenda"
+  "map.legend": "Legenda",
+  "map.travel.riding": "Je bent al onderweg"
 }
