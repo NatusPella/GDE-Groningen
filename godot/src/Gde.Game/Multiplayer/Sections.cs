@@ -17,6 +17,10 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
 {
     public string Key => SectionKeys.Vehicles;
 
+    // as VehicleModels.Damage shows it: how dented in two bits, and wrecked
+    private static int Damage(Gde.Vehicles.Vehicle v) =>
+        v.Wrecked ? 3 * 16 + 64 : (v.Disabled || v.Health < 25 ? 3 : v.Health < 55 ? 2 : v.Health < 85 ? 1 : 0) * 16;
+
     public void Capture(RecordWriter records)
     {
         var vehicles = session.Vehicles.Vehicles;
@@ -30,7 +34,7 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.F32((float)v.Speed);
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
-            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8)));
+            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8) | Damage(v)));
         }
     }
 }

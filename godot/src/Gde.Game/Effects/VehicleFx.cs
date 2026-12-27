@@ -1,0 +1,172 @@
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
+using Godot;
+using Surface = Gde.Vehicles.Surface;
+
+namespace Gde.Game.Effects;
+
+/// <summary>
+/// Tyre marks, tyre smoke, dust, spray, exhaust, wreck smoke and crash sparks of every vehicle near the camera. All of
+/// it follows from how the drawn vehicle moves and from its lamp and damage bits, so a guest sees the same as the host.
+/// </summary>
+public partial class VehicleFx : Node3D, IFleetWatcher
+{
+    private const double Range = 90;
+
+    private sealed class Track
+    {
+        public double X, Y, Up, VelX, VelY, SkidX, SkidY, SkidUp;
+        public bool Skidding, Seen;
+        public float Puff, Exhaust, Wreck, Crash;
+    }
+
+    private readonly Dictionary<long, Track> _tracks = [];
+    private readonly List<long> _gone = [];
+    private ParticlePool _smoke = null!, _sparks = null!;
+    private SkidMarks _skids = null!;
+    private double _delta, _cameraX, _cameraY;
+    private float _wet;
+
+    /// <summary>What lies under a spot.</summary>
+    public Func<double, double, Surface> SurfaceAt { get; set; } = (_, _) => Surface.Road;
+
+    public override void _Ready()
+    {
+        AddChild(_smoke = new ParticlePool(700, false));
+        AddChild(_sparks = new ParticlePool(180, true));
+        AddChild(_skids = new SkidMarks());
+    }
+
+    /// <summary>Before the fleet shows its vehicles. originX and originY: world position of the scene origin.</summary>
+    public void Start(double delta, double originX, double originY, Vector3 camera, float wet, float night)
+    {
+        _delta = delta;
+        (_cameraX, _cameraY) = (camera.X + originX, camera.Z + originY);
+        _wet = wet;
+        _smoke.Tint = Colors.White.Lerp(new Color(0.22f, 0.25f, 0.34f), night);
+        _smoke.Advance(delta, originX, originY);
+        _sparks.Advance(delta, originX, originY);
+        _skids.Advance(delta, originX, originY);
+        foreach (var track in _tracks.Values) track.Seen = false;
+    }
+
+    public void Finish()
+    {
+        _gone.Clear();
+        foreach (var (id, track) in _tracks)
+            if (!track.Seen) _gone.Add(id);
+        foreach (var id in _gone) _tracks.Remove(id);
+    }
+
+    private static float Rnd(float from, float to) => from + GD.Randf() * (to - from);
+
+    private static Vector3 Spread(float side, float up0, float up1) => new(Rnd(-side, side), Rnd(up0, up1), Rnd(-side, side));
+
+    public void See(long id, VehicleSpec spec, double x, double y, double up, double heading, VehicleLights lights)
+    {
+        if (Math.Abs(x - _cameraX) > Range || Math.Abs(y - _cameraY) > Range || _delta <= 0) return;
+        if (!_tracks.TryGetValue(id, out var t)) _tracks[id] = t = new Track { X = x, Y = y, Up = up };
+        t.Seen = true;
+        var delta = (float)_delta;
+        double vx = (x - t.X) / _delta, vy = (y - t.Y) / _delta;
+        (t.X, t.Y, t.Up) = (x, y, up);
+        // a jump (new place, entering the picture) is no speed
+        if (vx * vx + vy * vy > 100 * 100) (vx, vy) = (t.VelX, t.VelY);
+        var smooth = Math.Min(1, delta * 12);
+        var wasSpeed = Math.Sqrt(t.VelX * t.VelX + t.VelY * t.VelY);
+        t.VelX += (vx - t.VelX) * smooth;
+        t.VelY += (vy - t.VelY) * smooth;
+        var speed = Math.Sqrt(t.VelX * t.VelX + t.VelY * t.VelY);
+        var braking = (wasSpeed - speed) / _delta;
+
+        double fx = Math.Cos(heading), fy = Math.Sin(heading);
+        var forward = t.VelX * fx + t.VelY * fy;
+        var sideways = Math.Abs(t.VelX * fy - t.VelY * fx);
+        var length = spec.Length;
+        double rearX = x - fx * length * 0.36, rearY = y - fy * length * 0.36;
+        var motor = spec.Family is not (VehicleFamily.Bicycle or VehicleFamily.Boat) && !spec.Flies;
+        var surface = SurfaceAt(rearX, rearY);
+        var onWater = surface is Surface.Water or Surface.OpenWater;
+        var running = (lights & (VehicleLights.Off | VehicleLights.Wrecked)) == 0;
+
+        // tyre marks of the rear axle while sliding or standing on the brakes
+        var slide = motor && !onWater && surface != Surface.Grass && speed > 5 && (sideways > 2.6 || braking > 9);
+        if (slide)
+        {
+            if (t.Skidding)
+            {
+                double dx = rearX - t.SkidX, dy = rearY - t.SkidY, d = dx * dx + dy * dy;
+                if (d is > 0.12 and < 9)
+                {
+                    var strength = (float)Math.Min(0.62, 0.18 + Math.Max(sideways / 8, braking / 20) * 0.5);
+                    double sx = -fy * spec.Width * 0.4, sy = fx * spec.Width * 0.4;
+                    for (var side = -1; side <= 1; side += 2)
+                        _skids.Segment(t.SkidX + sx * side, t.SkidY + sy * side, t.SkidUp, rearX + sx * side, rearY + sy * side, up, 0.22f, strength);
+                    (t.SkidX, t.SkidY, t.SkidUp) = (rearX, rearY, up);
+                }
+                else if (d >= 9) (t.SkidX, t.SkidY, t.SkidUp) = (rearX, rearY, up);
+            }
+            else (t.SkidX, t.SkidY, t.SkidUp) = (rearX, rearY, up);
+        }
+        t.Skidding = slide;
+
+        t.Puff -= delta;
+        if (t.Puff <= 0 && speed > 3)
+        {
+            var back = new Vector3((float)(t.VelX * 0.2), 0, (float)(t.VelY * 0.2));
+            if (spec.Family == VehicleFamily.Boat)
+            {
+                t.Puff = 0.06f;
+                _smoke.Emit(rearX, rearY, up + 0.2, back + Spread(1.2f, 0.6f, 1.8f), Rnd(0.4f, 0.8f), 0.3f, 1.2f, new Color(0.82f, 0.9f, 0.95f, 0.55f), 1.5f, 0, 6);
+            }
+            else if (motor && slide)
+            {
+                t.Puff = 0.04f;
+                _smoke.Emit(rearX + Rnd(-0.7f, 0.7f), rearY + Rnd(-0.7f, 0.7f), up + 0.15, back + Spread(0.4f, 0.2f, 0.7f), Rnd(0.8f, 1.4f), 0.4f, 1.9f, new Color(0.78f, 0.77f, 0.76f, 0.45f));
+            }
+            else if (surface == Surface.Grass && speed > 4 && !spec.Flies)
+            {
+                t.Puff = 0.07f;
+                _smoke.Emit(rearX + Rnd(-0.8f, 0.8f), rearY + Rnd(-0.8f, 0.8f), up + 0.1, back + Spread(0.6f, 0.3f, 1f), Rnd(0.7f, 1.3f), 0.3f, 1.6f, new Color(0.55f, 0.46f, 0.3f, 0.4f));
+            }
+            else if (_wet > 0.25f && speed > 7 && !spec.Flies)
+            {
+                t.Puff = 0.05f;
+                _smoke.Emit(rearX + Rnd(-0.8f, 0.8f), rearY + Rnd(-0.8f, 0.8f), up + 0.15, back + Spread(0.7f, 0.6f, 1.7f), Rnd(0.35f, 0.7f), 0.2f, 1.1f, new Color(0.75f, 0.8f, 0.86f, 0.4f * _wet), 1.2f, 0, 6);
+            }
+        }
+
+        t.Exhaust -= delta;
+        if (motor && running && t.Exhaust <= 0 && speed < 14)
+        {
+            t.Exhaust = speed < 1 ? 0.35f : 0.12f;
+            double ex = x - fx * length * 0.52 - fy * spec.Width * 0.25, ey = y - fy * length * 0.52 + fx * spec.Width * 0.25;
+            _smoke.Emit(ex, ey, up + 0.35, new Vector3((float)(-fx * 0.8), 0.15f, (float)(-fy * 0.8)) + Spread(0.15f, 0, 0.1f), Rnd(0.6f, 1.1f), 0.1f, 0.55f,
+                new Color(0.45f, 0.45f, 0.47f, braking < -2 ? 0.28f : 0.16f));
+        }
+
+        // smoke from a wreck or a car about to burn out
+        var wrecked = (lights & VehicleLights.Wrecked) != 0;
+        var badly = (lights & (VehicleLights.Dented1 | VehicleLights.Dented2)) == (VehicleLights.Dented1 | VehicleLights.Dented2);
+        t.Wreck -= delta;
+        if ((wrecked || badly) && t.Wreck <= 0)
+        {
+            t.Wreck = 0.09f;
+            var dark = wrecked ? 0.12f : 0.3f;
+            _smoke.Emit(x + fx * length * 0.35, y + fy * length * 0.35, up + 0.9, Spread(0.3f, 0.8f, 1.6f), Rnd(1.6f, 2.8f), 0.4f, 2.4f, new Color(dark, dark, dark, 0.5f), 0.6f, 0.4f);
+        }
+
+        // a hard hit: speed gone at once, or a hard landing
+        t.Crash -= delta;
+        var hit = wasSpeed > 7 && wasSpeed - speed > 2.5 && braking > 30;
+        if (t.Crash <= 0 && hit)
+        {
+            t.Crash = 0.5f;
+            double nx = x + fx * length * 0.5, ny = y + fy * length * 0.5;
+            for (var i = 0; i < 24; i++)
+                _sparks.Emit(nx, ny, up + Rnd(0.3f, 0.9f), Spread(4, 1, 5), Rnd(0.25f, 0.7f), 0.07f, 0.03f, new Color(1f, Rnd(0.5f, 0.85f), 0.2f, 1), 0.5f, 0, 9.8f, 0.6f);
+            for (var i = 0; i < 6; i++)
+                _smoke.Emit(nx, ny, up + 0.4, Spread(2, 0.2f, 1.2f), Rnd(0.5f, 1.1f), 0.3f, 1.4f, new Color(0.6f, 0.56f, 0.48f, 0.5f));
+        }
+    }
+}

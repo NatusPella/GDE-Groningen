@@ -202,7 +202,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                 lights: ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
                     | ((b.Lamps & 2) != 0 ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
                     | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
-                    | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None));
+                    | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
+                    | (VehicleLights)((b.Lamps >> 4 & 3) * (int)VehicleLights.Dented1)
+                    | ((b.Lamps & 64) != 0 ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.None));
         }
     }
 
