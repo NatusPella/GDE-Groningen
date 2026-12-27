@@ -1,5 +1,8 @@
 using Gde.Game.Controls;
 using Gde.Core;
+using Gde.Places;
+using Gde.Police;
+using Gde.Progress;
 using Gde.Game.Settings;
 using Gde.Economy;
 using Gde.Story;
@@ -38,6 +41,8 @@ public partial class Hud : CanvasLayer
     private string? _goal, _promptText;
     private (long Money, int Stars, double Minutes)? _status;
     private Label _subtitle = null!;
+    private readonly BigMomentQueue _moments = new();
+    private BigMomentView _moment = null!;
     private bool _dashboard = true, _covered;
     private readonly List<(string Key, Action Chosen, Func<bool>? When)> _extra = [];
 
@@ -73,6 +78,7 @@ public partial class Hud : CanvasLayer
         AddChild(_root);
         _view = new HudView(_model, _texts);
         _root.AddChild(_view);
+        _root.AddChild(_moment = new BigMomentView(_moments, _texts));
         // under the menu: subtitles of films and talk
         _subtitle = UiTheme.Label("", 28, true, UiTheme.Paper);
         _subtitle.HorizontalAlignment = HorizontalAlignment.Center;
@@ -268,6 +274,7 @@ public partial class Hud : CanvasLayer
     {
         CloseTitle();
         _model.Notices.Clear();
+        _moments.Clear();
         _autosave?.Reset();
         Say(message.Id);
         GameLoaded?.Invoke();
@@ -288,8 +295,29 @@ public partial class Hud : CanvasLayer
         _autosave?.Note(happened);
         if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
         if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;
+        if (Moment(happened) is { } moment) _moments.Add(moment);
         _observed[0] = happened;
         _model.On(_observed, key => _texts[key].Length);
+    }
+
+    // only what happened to this player
+    private BigMoment? Moment(IEvent happened)
+    {
+        var me = _model.Player;
+        return happened switch
+        {
+            StepCompleted e when e.Player == me => BigMoment.Of(MomentKind.Passed, reward: e.Reward),
+            MissionFailed e when e.Player == me => e.Reason is { } why
+                ? BigMoment.Of(MomentKind.Failed) with { Line = why } : BigMoment.Of(MomentKind.Failed),
+            WantedChanged e when e.Player == me && e.Stars != e.Previous =>
+                BigMoment.Of(e.Stars > e.Previous ? MomentKind.WantedUp : MomentKind.WantedDown, stars: e.Stars),
+            JobEnded e when e.Members.Contains(me) => BigMoment.Of(MomentKind.ShiftDone) with { Line = e.Reason },
+            MilestoneReached e when e.Player == me => BigMoment.Of(MomentKind.Milestone),
+            AchievementUnlocked e when e.Player == me && _systems?.AchievementName?.Invoke(e.Id) is { } name => BigMoment.Of(MomentKind.Milestone, name),
+            AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } e when e.Player == me && _moments.FirstVisit(area)
+                && _systems?.AreaName?.Invoke(area) is { } place => BigMoment.Of(MomentKind.NewArea, place),
+            _ => null,
+        };
     }
 
     private readonly IEvent[] _observed = new IEvent[1];
@@ -348,6 +376,7 @@ public partial class Hud : CanvasLayer
         Explain(delta, input);
         UpdateAids(delta, input);
         _view.Point(_bearing);
+        _moment.Advance(delta, !_view.Visible);
     }
 
     /// <summary>The goal for the compass, seen from where the player is and where the camera looks.</summary>

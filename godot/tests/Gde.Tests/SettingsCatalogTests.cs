@@ -117,6 +117,29 @@ public static class SettingsCatalogTests
     }
 
     [Test]
+    public static void BigMomentsKeepOneAtATimeAndFitTheBudget()
+    {
+        var texts = RulesSource.Texts().ToDictionary(t => t.Key, t => t.Value);
+        foreach (var kind in Enum.GetValues<MomentKind>())
+        {
+            var moment = BigMoment.Of(kind);
+            foreach (var key in new[] { moment.Small, moment.Head, moment.Line }) Check.That(texts.ContainsKey(key.Id), key.Id);
+            Check.That(texts[moment.Line.Id].Split(' ').Length <= 14, $"{kind}: too many words");
+        }
+        var queue = new BigMomentQueue();
+        queue.Add(BigMoment.Of(MomentKind.WantedUp, stars: 1));
+        queue.Add(BigMoment.Of(MomentKind.WantedUp, stars: 2));
+        Check.Equal(2, queue.Current!.Stars);
+        for (var i = 0; i < 5; i++) queue.Add(BigMoment.Of(i == 0 ? MomentKind.Passed : MomentKind.NewArea));
+        Check.Equal(BigMomentQueue.MaxWaiting, queue.Waiting);
+        queue.Tick(100, held: true);
+        Check.Equal(2, queue.Current!.Stars);
+        queue.Tick(2);
+        Check.Equal(MomentKind.Passed, queue.Current!.Kind);
+        Check.That(queue.FirstVisit("a") && !queue.FirstVisit("a"), "first visit");
+    }
+
+    [Test]
     public static void BrokenValuesFallBack()
     {
         var clean = new GameSettings

@@ -41,7 +41,7 @@ public sealed class MapLayers(string? path = null)
     }
 }
 
-/// <summary>The icons of the places: a shape per category, with a letter, so colour is never the only difference.</summary>
+/// <summary>The icons of the places: a shape per category, with a Phosphor picture (a P for parking), so colour is never the only difference.</summary>
 public static class MapIcons
 {
     public static (Color Color, string Letter, int Sides) Style(MarkerCategory category) => category switch
@@ -62,6 +62,22 @@ public static class MapIcons
         _ => (new Color("555555"), "·", 0),
     };
 
+    // parking keeps the letter of the road sign
+    private static readonly Dictionary<MarkerCategory, Texture2D?> Pictures = [];
+
+    private static Texture2D? Picture(MarkerCategory category)
+    {
+        if (!Pictures.TryGetValue(category, out var picture))
+            Pictures[category] = picture = category switch
+            {
+                MarkerCategory.Shops => "winkel", MarkerCategory.Eateries => "koffie", MarkerCategory.Garages => "garage",
+                MarkerCategory.Fuel => "brandstof", MarkerCategory.Care => "ehbo", MarkerCategory.Emergency => "politie",
+                MarkerCategory.Transit => "bus", MarkerCategory.Water => "anker", MarkerCategory.Landmarks => "ster",
+                MarkerCategory.Sport => "voetbal", MarkerCategory.Safehouses => "thuis", MarkerCategory.Land => "gewas", _ => null,
+            } is { } meaning ? Gde.Game.Ui.Icons.Get(meaning) : null;
+        return picture;
+    }
+
     /// <summary>The zoom level (0 province to 4 street) of a scale in pixels per metre.</summary>
     public static int Tier(float scale) => scale < 0.03f ? 0 : scale < 0.09f ? 1 : scale < 0.3f ? 2 : scale < 0.9f ? 3 : 4;
 
@@ -79,6 +95,12 @@ public static class MapIcons
             Vector2[] Shape(float r) => [.. Enumerable.Range(0, sides).Select(i => at + Vector2.FromAngle(i * MathF.Tau / sides + turn) * r)];
             canvas.DrawColoredPolygon(Shape(size * 1.25f + 2), MapStyle.Cream);
             canvas.DrawColoredPolygon(Shape(size * 1.25f), color);
+        }
+        if (Picture(category) is { } picture)
+        {
+            var half = new Vector2(size, size) * 0.85f;
+            canvas.DrawTextureRect(picture, new Rect2(at - half, half * 2), false, MapStyle.Cream);
+            return;
         }
         var points = (int)(size * 1.5f);
         var width = font.GetStringSize(letter, HorizontalAlignment.Left, -1, points).X;

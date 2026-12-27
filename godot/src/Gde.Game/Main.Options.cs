@@ -145,7 +145,15 @@ public partial class Main
         }
         // a screenshot run looks at the world, not at this
         if (_hud is null || _hud.MenuOpen) return;
-        if (_loading is null) AddChild(_loading = new LoadingScreen(_texts, Quit));
+        if (_loading is null)
+        {
+            var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, x, y) ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, x, y);
+            AddChild(_loading = new LoadingScreen(_texts, Quit)
+            {
+                Destination = area is null ? null : T(area.Name),
+                Story = _session.Story.CurrentStep(Me) is { } step ? T(new TextKey(step.Title)) : null,
+            });
+        }
         _loading.Show(_streamer.Progress(x, y));
     }
 }

@@ -89,6 +89,7 @@ Wat er gezegd wordt komt als `SpokenLine` langs, per speler en alleen op het eig
 | 1 t/m 4 | keuze maken |
 | Enter | gesproken tekst overslaan |
 | Esc | menu (doorgaan, opslaan, laden, stoppen) |
+| Q / E, PageUp / PageDown | in het menu: vorig of volgend tabblad en onderdeel (pad: LB/RB en LT/RT) |
 
 Activiteiten hebben daarnaast eigen toetsen; die staan in beeld.
 

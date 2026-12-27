@@ -118,6 +118,9 @@ public static class SettingsPage
             groups[id] = button;
             rail.AddChild(button);
         }
+        // another group may be open: the extras are then not in the page and are not freed with it
+        if (extras?.Game is { } kept)
+            page.TreeExiting += () => { if (GodotObject.IsInstanceValid(kept) && kept.GetParent() is null) kept.QueueFree(); };
         Show(groups.ContainsKey(_group) ? _group : "video", focus);
         return page;
     }

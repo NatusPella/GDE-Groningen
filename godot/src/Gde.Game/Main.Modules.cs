@@ -157,6 +157,8 @@ public partial class Main
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
             Owned = Owned,
+            AreaName = id => _session.PlaceCatalog.Area(id) is { } area ? T(area.Name) : null,
+            AchievementName = id => _session.ProgressCatalog.Find(id) is { } found ? T(found.Title) : null,
             // searching is not a session yet: the page that searches is the one with Stop on it
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
