@@ -282,6 +282,7 @@ public sealed partial class ActivitiesView : Node3D
         if (finished.Medal > 0) _result += "\n" + T("activitiesui.medal." + finished.Medal);
         if (finished.Reward > 0) _result += "\n" + F("activitiesui.reward", finished.Reward);
         if (finished.NewRecord) _result += "\n" + T("activitiesui.record_new");
+        _result += "\n" + T("activitiesui.again");
         _resultLeft = ResultSeconds;
         Say(finished.Activity, ActivityBanter.End(finished.Medal));
     }

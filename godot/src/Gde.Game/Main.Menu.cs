@@ -14,7 +14,10 @@ public partial class Main
     {
         var economy = _session.Economy;
         Sheets(ui, "bij_je", new BagPages(economy.Catalog, economy.Shop, economy.Garage, economy.Wallet, _session.Wardrobe, Translate));
-        Sheets(ui, "cheats", new CheatPages(_session.Cheating, economy.Catalog, economy.Garage, Translate));
+        Sheets(ui, "cheats", new CheatPages(_session.Cheating, economy.Catalog, economy.Garage, Translate)
+        {
+            Players = () => _session.Simulation.Players.Count(p => p.Connected),
+        });
         DifficultyPage(ui);
         PicturePages(ui);
         SpelenPages(ui);

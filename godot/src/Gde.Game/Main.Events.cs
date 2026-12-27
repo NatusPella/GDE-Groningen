@@ -63,6 +63,7 @@ public partial class Main
         StoryEvent(happened);
         HandlePolice(happened);
         LifeEvent(happened);
+        KleinEvent(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)

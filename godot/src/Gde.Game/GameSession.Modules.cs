@@ -61,6 +61,8 @@ public sealed partial class GameSession
     public CollectionRewardSystem CollectionRewards { get; private set; } = null!;
     public CheatSystem Cheating { get; private set; } = null!;
     public ImportedGames Imported { get; private set; } = null!;
+    public PlaylistSystem Playlists { get; private set; } = null!;
+    public BusinessCatalog BusinessCatalog { get; private set; } = null!;
     public RoadRageSystem Rage { get; private set; } = null!;
 
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
@@ -126,7 +128,8 @@ public sealed partial class GameSession
         Simulation.Add(Places);
         AddLife(dataDirectory);
 
-        Business = BusinessModule.AddTo(Simulation, BusinessCatalog.Load(Data("business")), Economy.Wallet, new EconomyLand(Economy.Property));
+        BusinessCatalog = BusinessCatalog.Load(Data("business"));
+        Business = BusinessModule.AddTo(Simulation, BusinessCatalog, Economy.Wallet, new EconomyLand(Economy.Property));
         RegisterBusinesses(buildingIndex);
         RegisterHoldings(dataDirectory);
         Economy.Jobs.Reputation = Business.Reputation.JobFactor;
@@ -154,8 +157,13 @@ public sealed partial class GameSession
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);
-        Cheating = new CheatSystem(player => Story.IsDone(player, CheatSystem.UnlockStep), Map, Vehicles, Delivery);
+        Cheating = new CheatSystem(Story.IsDone, Progress.IsUnlocked, Map, Vehicles, Delivery,
+            new CheatWorld(Clock, Weather, Traffic, Vehicles, player => Story.MissionOf(player) is not null,
+                (player, weapon) => Economy.Shop.SetAmmo(player, weapon, Economy.Shop.Ammo(player, weapon) + 1)));
         Simulation.Add(Cheating);
+        (Vehicles.GripFactor, Vehicles.PowerFactor) = (Cheating.Grip, Cheating.Power);
+        Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
+        Simulation.Add(Playlists);
 
         Transit = transit.GetAwaiter().GetResult();
         if (Transit is not null) AddTransit(dataDirectory, Transit);

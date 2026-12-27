@@ -129,6 +129,8 @@ public static class SettingsCatalog
 
         group = "game";
         Toggle("autosave", "opslaan", s => s.Autosave, (s, v) => s with { Autosave = v });
+        Toggle("helpoffer", "hulp", s => s.HelpOffer, (s, v) => s with { HelpOffer = v }, words: "hulp aanbieden mislukt makkelijker");
+        Toggle("careerfilms", "camera", s => s.CareerFilms, (s, v) => s with { CareerFilms = v }, words: "filmmomenten loopbaan filmpjes");
         Choice("rage", "waarschuwing", [RageLevel.Off, RageLevel.Little, RageLevel.Normal, RageLevel.Often],
             s => s.Rage, (s, v) => s with { Rage = v }, words: "ruzie boze bestuurder");
         Choice("gears", "auto", [GearMode.Automatic, GearMode.Manual], s => s.Gears, (s, v) => s with { Gears = v }, words: "schakelen versnelling handbak");

@@ -213,6 +213,14 @@ public sealed partial class ActivitiesView
             _send(new QuitActivity(_me));
             return true;
         }
+        // one key for another go (game/js/herkansing.js); the simulation refuses when the start is too far away
+        if (_resultLeft > 0 && _running != "" && Pressed(happened, "menu_accept"))
+        {
+            ResetControls();
+            _resultLeft = 0;
+            _send(new StartActivity(_me, _running, _runningDifficulty, _runningOption));
+            return true;
+        }
         if (_near is not { } spot) return false;
         if (Pressed(happened, "foot_use"))
         {

@@ -38,6 +38,10 @@ public sealed record GameSettings
     public double Voice { get; init; } = 1;
     public bool Muted { get; init; }
     public bool Autosave { get; init; } = true;
+    /// <summary>Offer the light help after failing a mission twice.</summary>
+    public bool HelpOffer { get; init; } = true;
+    /// <summary>The short films of career moments.</summary>
+    public bool CareerFilms { get; init; } = true;
     /// <summary>Explanation cards for new players, and the ones already seen (ids, comma separated).</summary>
     public bool Lessons { get; init; } = true;
     public string SeenLessons { get; init; } = "";

@@ -24,6 +24,10 @@ public partial class Main
                 : session.Economy.Catalog.Items.TryGetValue(good[TradeSystem.FoodPrefix.Length..], out var item) ? new TextKey(item.Name) : null,
             CityEvent = id => session.Services.Catalog.Events.FirstOrDefault(e => e.Id == id)?.Name,
             Footballer = id => session.Football.Market(me).FirstOrDefault(p => p.Id == id)?.Name,
+            Recipe = id => session.BusinessCatalog.Wagon.Recipes.TryGetValue(id, out var dish)
+                && session.BusinessCatalog.Wagon.Items.FirstOrDefault(i => i.Id == dish) is { } item ? new TextKey(item.Name) : null,
+            Piece = id => session.Wardrobe.Catalog.Parse(id)?.Item.Name,
+            Outfit = id => session.Wardrobe.Catalog.Data.Sets.FirstOrDefault(s => s.Id == id)?.Name,
             Scene = id =>
             {
                 foreach (var scene in session.Services.Scenes.Scenes)

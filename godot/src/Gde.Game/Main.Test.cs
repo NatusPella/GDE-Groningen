@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
-/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
+/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it);
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
@@ -159,7 +159,8 @@ public partial class Main
                 Open(name switch
                 {
                     "closet" => _closetPages, "barber" => _barberPages, "clothes" => _clothesPages, "business" => _businessPages,
-                    "farm" => _farmPages, "career" => _careerPages, "pets" => _petPages, "errands" => _errandPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
+                    "farm" => _farmPages, "career" => _careerPages, "pets" => _petPages, "errands" => _errandPages, "help" => _helpPages, "playlists" => _playlistPages,
+                    "cheats" => _cheatPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
                 });
                 break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;

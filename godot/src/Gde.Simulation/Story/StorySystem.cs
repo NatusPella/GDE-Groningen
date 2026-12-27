@@ -143,6 +143,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
 
     // ---- players and steps
 
+    /// <summary>How often this player has failed this step since it last went well.</summary>
+    public int Failures(PlayerId player, string step) => Find(player)?.Fails.GetValueOrDefault(step) ?? 0;
+
     private PlayerStory? Find(PlayerId id)
     {
         foreach (var p in _players)
