@@ -110,6 +110,8 @@ public sealed class MenuModel
 
     private static int Wrap(int i, int count) => (i % count + count) % count;
 
+    public bool Shows(string tab, string part) => Tabs.First(t => t.Id == tab).Parts.FirstOrDefault(p => p.Id == part) is { } found && Shown(tab, found);
+
     private bool Shown(string tab, MenuPart part)
     {
         if (_prestart)

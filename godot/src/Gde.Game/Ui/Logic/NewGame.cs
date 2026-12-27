@@ -16,6 +16,11 @@ public sealed class NewGame(PlayerId player, WardrobeCatalog catalog)
 
     public Difficulty Difficulty { get; set; } = Difficulty.Standaard;
 
+    /// <summary>The flat to rent (startwoning.js); the ids of <see cref="Homes"/>.</summary>
+    public string Home { get; private set; } = Homes[0];
+    public static readonly string[] Homes = ["toren", "galerij", "hoek", "dak"];
+    public void NextHome() => Home = Homes[(Array.IndexOf(Homes, Home) + 1) % Homes.Length];
+
     /// <summary>Another character has another standard look.</summary>
     public Hero Hero
     {

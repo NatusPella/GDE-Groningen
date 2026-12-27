@@ -12,6 +12,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     private const double Reach = 2.5, EnterSpeed = 3, ExitSpeed = 8, BlastReach = 9, CrashScale = 0.32, PlayerCrash = 2;
     private const double GameHourSeconds = 60;
 
+    /// <summary>Each driver's own share of crash damage (difficulty); unset is all of it.</summary>
+    public Func<PlayerId, double>? DriverDamage { get; set; }
+
     private readonly List<Vehicle> _vehicles = [];
     private long _nextId = 1;
 
