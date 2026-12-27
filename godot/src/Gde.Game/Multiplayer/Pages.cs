@@ -354,7 +354,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 /// <summary>"Spelers": who is here as cards with their shape, what to do with the chosen one, and what to propose.</summary>
 public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
-    private const long Gift = 50;
+    private const long Gift = 50, ClubGift = 250;
     private const int CardHeight = 324;
 
     private readonly List<PlayerView> _players = [];
@@ -508,6 +508,12 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             Lan.Submit(new Gde.Atlas.SetWaypoint(Lan.Me, at.X, at.Y));
             _says!.Text = T("multiplayer.page.route_set");
         });
+        Add("join", "person-simple-walk", "together.travel.go", () => Lan.Submit(new JoinPlayerCommand(Lan.Me, id)));
+        Add("goal", "flag", "together.goal.share", () =>
+        {
+            Lan.Submit(new ShareGoalCommand(Lan.Me, id));
+            if (Lan.Session.Map.Waypoint(Lan.Me) is not null) _says!.Text = T("together.goal.sent");
+        });
         Add("give", "hand-coins", "multiplayer.page.give_short", () => Lan.Submit(new GiveMoneyCommand(Lan.Me, id, Gift)));
         var muted = Lan.Inbox.IsMuted(id, name);
         Add("mute", muted ? "speaker-x" : "speaker-high", muted ? "multiplayer.page.unmute" : "multiplayer.page.mute", () =>
@@ -525,6 +531,28 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         Add("remove", "x", "multiplayer.page.remove", () => Lan.Submit(new ProposeKickCommand(Lan.Me, id)));
         into.AddChild(row);
         into.AddChild(_says);
+        // a second row: the eight round buttons do not fit on one
+        var clubs = UiTheme.Row(15);
+        if (Lan.Session.Football.Career(id) is not null)
+        {
+            var friendly = Named(Round("soccer-ball", T("together.club.friendly"), () => Lan.Submit(new ProposeClubCommand(Lan.Me, id, ClubProposalKind.Friendly))), "friendly");
+            var gift = Named(Round("trophy", T("together.club.give"), () => Lan.Submit(new ProposeClubCommand(Lan.Me, id, ClubProposalKind.Gift, ClubGift))), "clubgift");
+            foreach (var button in new[] { friendly, gift })
+            {
+                button.FocusEntered += () => _says!.Text = button.TooltipText;
+                button.MouseEntered += () => _says!.Text = button.TooltipText;
+                clubs.AddChild(button);
+            }
+        }
+        into.AddChild(clubs);
+        var records = PeerRecords.Compare(Lan.Session, Lan.Me, id, 3);
+        if (records.Count == 0) return;
+        into.AddChild(UiTheme.Label(T("together.records.title"), UiTheme.HelpSize, true));
+        foreach (var (activity, mine, theirs) in records)
+        {
+            var title = Lan.Session.Activities.Data.Find(activity) is { } found ? T(found.Title.Id) : activity;
+            into.AddChild(Paragraph(string.Format(T("together.records.line"), title, mine, NameOf(id), theirs), UiTheme.HelpSize));
+        }
     }
 }
 

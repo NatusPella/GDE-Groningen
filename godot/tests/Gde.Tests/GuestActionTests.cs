@@ -28,12 +28,14 @@ public static class GuestActionTests
             // as LanGame does on both sides
             Game.Simulation.Add(new SocialSystem(Game.Economy.Wallet));
             Game.Simulation.Add(Lobby);
+            Game.Simulation.Add(new TogetherSystem(Game));
             var info = new HandshakeInfo("test");
             Host = new HostSession(Game.Simulation, Replication.Create(Game, () => Host!.LocalPlayer), new HostOptions(info) { MoveSpeed = double.PositiveInfinity, Shares = static key => key is not ("traffic" or "pedestrians") });
             Host.JoinLocal("Gastvrouw");
             var guest = Mine = Open();
             guest.Simulation.Add(new SocialSystem(guest.Economy.Wallet));
             guest.Simulation.Add(new LobbySystem());
+            guest.Simulation.Add(new TogetherSystem(guest));
             Host.Accept(_link.B);
             Client = new ClientSession(_link.A, Replication.Create(guest), new ClientOptions(info) { Name = "Gast" });
             Run(1);

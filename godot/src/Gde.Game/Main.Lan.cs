@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Core;
+using Gde.Economy;
 using Gde.Game.Characters;
 using Gde.Game.Multiplayer;
 using Gde.Net;
@@ -53,6 +54,7 @@ public partial class Main
         AddChild(new VotePanel(_lan!, _texts));
         AddChild(new LobbyPanel(_lan!, _texts, () => _hud?.SetMenu(false)));
         AddChild(_social = new SocialPanel(_lan!, _texts));
+        AddChild(new TogetherPanel(_lan!, _texts, () => _audio));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
         // for trying it from the command line; --online still needs the consent given on screen
@@ -240,6 +242,7 @@ public partial class Main
             });
         }
         var at = Focus;
+        if (_session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
         if (_cityLife?.Action(at) is { } outing) return outing;
