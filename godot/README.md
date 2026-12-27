@@ -95,6 +95,9 @@ Activiteiten hebben daarnaast eigen toetsen; die staan in beeld.
 
 ## Testen
 
+Mag er op de pc geen spelvenster open, push dan naar `ci/godot-beeld-<naam>`: de workflow `godot-beelden.yml` rendert
+de scenes van `godot/scripts/shots.sh` in Actions en bewaart ze als artifact `godot-beelden`.
+
 ```bash
 godot/scripts/test.sh            # alles
 godot/scripts/test.sh Traffic    # alleen namen met "Traffic"

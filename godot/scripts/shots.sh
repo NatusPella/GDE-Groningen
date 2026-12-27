@@ -5,6 +5,8 @@
 # Usage: shots.sh [--dry-run] [--list] [--scenes=name,prefix*] [output directory]
 # GDE_RENDERER: vulkan (default, falls back to opengl3 when the first scene gives no picture) or opengl3.
 # It does not judge how things look: it fails only when no scene at all gave a picture.
+# The scenes use only flags the game has had from the start (--at, --open=screen@seconds, --hud), so a branch with
+# half-done test flags costs a scene a remark, not the run. Whether --open really opened its screen shows in the picture.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -68,6 +70,15 @@ if [ "$DRY_RUN" != 1 ]; then
     mkdir -p "$out"
 fi
 
+# $1 log, $2 game arguments; fails when the game says it stood somewhere else than --at asked
+at_applied() {
+    [[ " $2 " =~ \ --at=(-?[0-9]+),(-?[0-9]+)\  ]] || return 0
+    local x="${BASH_REMATCH[1]}" y="${BASH_REMATCH[2]}" dx dy
+    [[ "$(grep -m1 '^shot 0 at ' "$1" || true)" =~ :\ (-?[0-9]+),(-?[0-9]+)\ h ]] || return 1
+    dx=$((BASH_REMATCH[1] - x)); dy=$((BASH_REMATCH[2] - y))
+    [ "${dx#-}" -le 30 ] && [ "${dy#-}" -le 30 ]
+}
+
 renderer="${GDE_RENDERER:-vulkan}"
 timeout_seconds="${GDE_SHOT_TIMEOUT:-420}"
 results=()
@@ -111,6 +122,7 @@ for scene in "${selected[@]}"; do
         # a picture of one colour compresses to a few kilobytes
         if [ "$(wc -c < "$out/$name.png")" -lt 60000 ]; then status="verdacht leeg beeld"
         elif grep -qE '^(SCRIPT )?ERROR:|Unhandled exception' "$out/$name.log"; then status="beeld, maar fout in het log"
+        elif ! at_applied "$out/$name.log" "$args"; then status="beeld, maar niet op de gevraagde plek (--at)"
         fi
     fi
     rm -f "$out/$name.code"
