@@ -164,6 +164,16 @@ public sealed class HeistSystem : ISystem
         return member;
     }
 
+    // Guards, cameras and lasers only act on whoever opened this world, as in game/js/heist.js: the state of the
+    // story is not sent to guests, so they cannot see what would send them back.
+    private static bool InSight(PlayerId id, SimContext context)
+    {
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+            if (players[i].Connected && players[i].Id.Value < id.Value) return false;
+        return true;
+    }
+
     private void Watch(StoryRun run, State state, SimContext context)
     {
         var count = HeistPlan.Watchers(run.Stage, context.Tick * context.Delta, state.DistractedAt, _watchers);
@@ -171,7 +181,7 @@ public sealed class HeistSystem : ISystem
         var disguised = run.HasTag("vermomd");
         foreach (var id in run.Members)
         {
-            if (context.Find(id) is not { Connected: true } player) continue;
+            if (context.Find(id) is not { Connected: true } player || !InSight(id, context)) continue;
             var member = MemberOf(state, id);
             var seenBy = -1;
             if (_vehicles?.VehicleOf(id) is null)
@@ -202,7 +212,7 @@ public sealed class HeistSystem : ISystem
         var seconds = context.Tick * context.Delta;
         foreach (var id in run.Members)
         {
-            if (context.Find(id) is not { Connected: true } player) continue;
+            if (context.Find(id) is not { Connected: true } player || !InSight(id, context)) continue;
             var member = MemberOf(state, id);
             if (!HeistPlan.Inside(room, player.Position.X, player.Position.Y, 0.5))
             {
