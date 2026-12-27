@@ -49,6 +49,7 @@ public partial class Main
     private Control _sheets = null!;
     private ClothesShopPages _clothesPages = null!;
     private ErrandPages _errandPages = null!;
+    private Release.ReleaseNode _release = null!;
     private StoryGuideView _guide = null!;
     private Transit.TransportHub? _transport;
     private Notices? _notices;
@@ -91,6 +92,7 @@ public partial class Main
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
         AddChild(_dialogue);
+        AddChild(_release = new Release.ReleaseNode(_texts, _hud.SayText));
         SetupCutscenes();
 
         _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera);
@@ -143,7 +145,7 @@ public partial class Main
             Wallet = _session.Economy.Wallet, Police = _session.Police, Story = _session.Story, Vehicles = _session.Vehicles,
             Saves = _session.Saves,
             ClockMinutes = () => _session.Clock.Hour * 60,
-            ExtraSettings = () => _combat!.Settings(),
+            ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
             MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
@@ -187,6 +189,14 @@ public partial class Main
         return page;
     };
 
+    private static Control Joined(Control first, Control second)
+    {
+        var page = UiTheme.Column(10);
+        page.AddChild(first);
+        page.AddChild(second);
+        return page;
+    }
+
     private void Rebind()
     {
         var layer = new CanvasLayer { Layer = 9 };
@@ -217,7 +227,8 @@ public partial class Main
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
-            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false),
+            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false)
+                || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
         };

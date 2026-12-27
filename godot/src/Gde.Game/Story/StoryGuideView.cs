@@ -55,7 +55,7 @@ public partial class StoryGuideView : Node3D
 
     public void Update(WorldPos player, double originX, double originY)
     {
-        _active = _session.StoryWorld.Describe(_me, _session.Simulation.TickCount, _guide);
+        _active = _session.StoryWorld.Describe(_me, _session.Simulation.TickCount, _guide, player);
         var spots = _active ? _guide.Spots.Count : 0;
         while (_spots.Count < spots)
         {

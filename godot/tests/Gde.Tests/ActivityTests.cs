@@ -280,6 +280,32 @@ public static class ActivitySharedTests
     }
 
     [Test]
+    public static void TheBestDriftRunComesBackAsAGhostAndIsSaved()
+    {
+        var bed = new ActivityBed();
+        var zone = bed.System.Data.Find("drift-oost")!;
+        void Drive()
+        {
+            bed.Play(One, "drift-oost");
+            for (var t = 0; t < 2800 && bed.System.RunOf(One) is not null; t++)
+            {
+                var a = t * Simulation.TickSeconds * 0.5;
+                bed.Move(One, zone.X + 30 * Math.Cos(a), zone.Y + 30 * Math.Sin(a), a + Math.PI / 2 + 0.6);
+            }
+        }
+        Drive();
+        Check.That(!bed.System.Ghost(One, out _, out _, out _), "a ghost without a run");
+        bed.Play(One, "drift-oost");
+        bed.Step(90);
+        Check.That(bed.System.Ghost(One, out var x, out var y, out _), "no ghost on the second run");
+        var away = Math.Sqrt((x - zone.X) * (x - zone.X) + (y - zone.Y) * (y - zone.Y));
+        Check.That(Math.Abs(away - 30) < 1, $"the ghost drives elsewhere: {away}");
+        var copy = new ActivityBed();
+        copy.Sim.Load(bed.Sim.Save());
+        Check.Equal(bed.System.Save()["ghosts"]!.ToJsonString(), copy.System.Save()["ghosts"]!.ToJsonString(), "the ghost is lost on load");
+    }
+
+    [Test]
     public static void SaveAndLoadKeepRecordsFindsAndQuota()
     {
         var bed = new ActivityBed(data: ActivityBed.Outcomes());

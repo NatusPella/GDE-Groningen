@@ -1,0 +1,369 @@
+{
+ "format": 1,
+ "scenes": [
+  {
+   "id": "carriere-voetbal-start",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.0",
+     "channel": "stem",
+     "seconds": 4.95
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.1",
+     "channel": "stem",
+     "seconds": 3.74
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.2",
+     "channel": "stem",
+     "seconds": 2.4
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.3",
+     "channel": "stem",
+     "seconds": 4.55
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.4",
+     "channel": "stem",
+     "seconds": 5.07
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.5",
+     "channel": "stem",
+     "seconds": 2.52
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.6",
+     "channel": "stem",
+     "seconds": 4.66
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.7",
+     "channel": "stem",
+     "seconds": 3.91
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.8",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.9",
+     "channel": "stem",
+     "seconds": 2.98
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.10",
+     "channel": "stem",
+     "seconds": 2.34
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.11",
+     "channel": "stem",
+     "seconds": 2.58
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.12",
+     "channel": "stem",
+     "seconds": 4.08
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.13",
+     "channel": "stem",
+     "seconds": 4.14
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.14",
+     "channel": "stem",
+     "seconds": 2.69
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.15",
+     "channel": "stem",
+     "seconds": 4.61
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.16",
+     "channel": "stem",
+     "seconds": 2.58
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.17",
+     "channel": "stem",
+     "seconds": 4.14
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.18",
+     "channel": "stem",
+     "seconds": 2.69
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.19",
+     "channel": "stem",
+     "seconds": 4.55
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.20",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.21",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.22",
+     "channel": "stem",
+     "seconds": 2.92
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.23",
+     "channel": "stem",
+     "seconds": 3.79
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-voetbal-start.24",
+     "channel": "stem",
+     "seconds": 3.79
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-voetbal-start.25",
+     "channel": "stem",
+     "seconds": 2.4
+    },
+    {
+     "speaker": "speaker.trainer-eppo",
+     "text": "story.scene.carriere-voetbal-start.26",
+     "channel": "stem",
+     "seconds": 4.14
+    }
+   ]
+  },
+  {
+   "id": "carriere-bezit-start",
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.0",
+     "channel": "stem",
+     "seconds": 3.21
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.1",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.2",
+     "channel": "stem",
+     "seconds": 2.52
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.3",
+     "channel": "stem",
+     "seconds": 3.27
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.4",
+     "channel": "stem",
+     "seconds": 4.72
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.5",
+     "channel": "stem",
+     "seconds": 4.26
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.6",
+     "channel": "stem",
+     "seconds": 3.5
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.7",
+     "channel": "stem",
+     "seconds": 6.69
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.8",
+     "channel": "stem",
+     "seconds": 3.16
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.9",
+     "channel": "stem",
+     "seconds": 2.75
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.10",
+     "channel": "stem",
+     "seconds": 3.85
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.11",
+     "channel": "stem",
+     "seconds": 3.39
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.12",
+     "channel": "stem",
+     "seconds": 3.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.13",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.14",
+     "channel": "stem",
+     "seconds": 4.95
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.15",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.16",
+     "channel": "stem",
+     "seconds": 4.08
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.17",
+     "channel": "stem",
+     "seconds": 2.58
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.18",
+     "channel": "stem",
+     "seconds": 2.58
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.19",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.20",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.21",
+     "channel": "stem",
+     "seconds": 2.92
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.22",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.23",
+     "channel": "stem",
+     "seconds": 3.27
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.24",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.carriere-bezit-start.25",
+     "channel": "stem",
+     "seconds": 2.69
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.26",
+     "channel": "stem",
+     "seconds": 2.58
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.27",
+     "channel": "stem",
+     "seconds": 3.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.28",
+     "channel": "stem",
+     "seconds": 2.29
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.29",
+     "channel": "stem",
+     "seconds": 3.68
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.carriere-bezit-start.30",
+     "channel": "stem",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.buurman-aldert",
+     "text": "story.scene.carriere-bezit-start.31",
+     "channel": "stem",
+     "seconds": 2.2
+    }
+   ]
+  }
+ ]
+}

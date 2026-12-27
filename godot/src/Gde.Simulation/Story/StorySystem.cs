@@ -432,7 +432,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
                 if (AnyInside(run, stage.At!, context) && !AnyHas(run, stage.NoFact)) NextStage(run, context);
                 break;
             case StageKind.Hold:
-                if (AnyInside(run, stage.At!, context) && (run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
+                if (AnyWorking(run, stage.At!, context) && (run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
                 break;
             case StageKind.Route:
                 var point = stage.Points[run.Count];
@@ -464,6 +464,21 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     }
 
     private static bool AnyInside(StoryRun run, AreaDef area, SimContext context) => AnyWithin(run, area.X, area.Y, area.Radius, context);
+
+    /// <summary>Whether this member's presence counts for a hold stage (a job that belongs to one of them); null: everybody's does.</summary>
+    internal Func<StoryRun, PlayerId, SimContext, bool>? MayWork { get; set; }
+
+    private bool AnyWorking(StoryRun run, AreaDef area, SimContext context)
+    {
+        if (MayWork is null) return AnyInside(run, area, context);
+        for (var i = 0; i < run.MemberList.Count; i++)
+        {
+            if (context.Find(run.MemberList[i]) is not { Connected: true } player || !MayWork(run, player.Id, context)) continue;
+            double dx = player.Position.X - area.X, dy = player.Position.Y - area.Y;
+            if (dx * dx + dy * dy <= area.Radius * area.Radius) return true;
+        }
+        return false;
+    }
 
     private static bool AllWatched(StoryRun run, SimContext context)
     {

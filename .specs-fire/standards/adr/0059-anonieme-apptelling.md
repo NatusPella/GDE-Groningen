@@ -37,3 +37,7 @@ De eigenaar wil in GoatCounter zien via welke route er gespeeld wordt. Dezelfde 
 - `scripts/appcount_test.mjs` dekt de beslissing, de urls (desktop gelijk aan het main-proces), de uitvoerder en de bedrading.
 - Het cijfer is "starts van de app", niet "spelers"; wie de schakelaar uitzet of offline speelt, valt weg.
 - Samen spelen: de telling staat los van sessies; iedereen beslist lokaal en niemand ziet of de ander telt.
+
+## Godot-port
+
+- Uitvoering in de Godot-port: dezelfde bestanden als bij ADR 0058, zelfde paden per platform. Omdat er geen browser is, stuurt de port de vaste, algemene gebruikersagent `Mozilla/5.0` mee (GoatCounter telt een verzoek zonder agent als robot). Test: `ReleaseTests`.

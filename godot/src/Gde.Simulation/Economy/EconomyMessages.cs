@@ -41,6 +41,8 @@ public sealed record AreaProgressed(PlayerId Player, string Area, double Fractio
 public sealed record AreaConquered(PlayerId Player, string Area) : IEvent;
 public sealed record FarmWorkDone(PlayerId Player, string Field, double Quality) : IEvent;
 public sealed record CropDelivered(PlayerId Player, double Quality) : IEvent;
+/// <summary><see cref="Owned"/>: how many parcels the player has with this one.</summary>
+public sealed record ParcelBought(PlayerId Player, string Parcel, int Owned) : IEvent;
 /// <summary>A round of a shift succeeded. Aboard lists who was in the vehicle, for jobs that only pay those.</summary>
 public sealed record JobRoundCompleted(int Shift, int Base, int Tip, bool Flawless, int Xp = 0, IReadOnlyList<PlayerId>? Aboard = null) : IEvent;
 public sealed record JobFailed(int Shift) : IEvent;

@@ -91,7 +91,7 @@ public partial class Main : Node3D
             if (Guest) SimulateGuest(delta);
             else Simulate(delta);
         }
-        var (focusX, focusY) = (FocusX, FocusY);
+        var (focusX, focusY) = _director?.Elsewhere ?? (FocusX, FocusY);
         if (Math.Abs(focusX - _originX) > 500 || Math.Abs(focusY - _originY) > 500)
         {
             var shift = new Vector3((float)(_originX - focusX), 0, (float)(_originY - focusY));

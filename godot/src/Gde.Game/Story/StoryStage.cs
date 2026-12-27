@@ -30,7 +30,7 @@ public partial class StoryStage : Node3D
     private readonly List<(StoryPropKind Kind, Node3D Node)> _props = [];
     private readonly List<(double X, double Y)> _trail = [];
     private readonly Dictionary<bool, int> _leads = [];
-    private readonly StandardMaterial3D[] _paint = new StandardMaterial3D[8];
+    private HeistView? _heist;
     private double _mateX, _mateY, _mateHeading, _mateSpeed;
     private bool _placed, _mateTessa;
 
@@ -67,8 +67,16 @@ public partial class StoryStage : Node3D
             var bike = mount.Model.EndsWith("fiets", StringComparison.Ordinal);
             fleet.Set(Mounts + mount.Index, mount.Model, at, mount.Heading, Paint(mount.Model), mount.Speed, rider: bike);
         }
+        (_heist ??= Heist()).Tick(people);
         Companion(people, focus, riding);
         Column(fleet, focus, riding);
+    }
+
+    private HeistView Heist()
+    {
+        var view = new HeistView(_session, _me);
+        AddChild(view);
+        return view;
     }
 
     private Color Paint(string model) => Models.DefaultPaint(_session.VehicleCatalog[model]);
@@ -166,17 +174,25 @@ public partial class StoryStage : Node3D
         }
     }
 
+    private Node3D Add(StoryPropKind kind)
+    {
+        var node = StoryProps.Build(kind);
+        AddChild(node);
+        return node;
+    }
+
     /// <summary>Once per frame: the props at their spots.</summary>
     public void Draw(double originX, double originY)
     {
+        _heist?.Draw(originX, originY);
         for (var i = 0; i < _cast.Props.Count; i++)
         {
             var prop = _cast.Props[i];
-            if (i == _props.Count) _props.Add((prop.Kind, Build(prop.Kind)));
+            if (i == _props.Count) _props.Add((prop.Kind, Add(prop.Kind)));
             else if (_props[i].Kind != prop.Kind)
             {
                 _props[i].Node.QueueFree();
-                _props[i] = (prop.Kind, Build(prop.Kind));
+                _props[i] = (prop.Kind, Add(prop.Kind));
             }
             var node = _props[i].Node;
             node.Visible = true;
@@ -185,82 +201,4 @@ public partial class StoryStage : Node3D
         }
         for (var i = _cast.Props.Count; i < _props.Count; i++) _props[i].Node.Visible = false;
     }
-
-    private Node3D Build(StoryPropKind kind)
-    {
-        var node = new Node3D();
-        AddChild(node);
-        void Box(float w, float h, float d, float x, float y, float z, int colour) =>
-            Part(new BoxMesh { Size = new Vector3(w, h, d) }, new Vector3(x, y, z), colour);
-        void Part(Mesh mesh, Vector3 at, int colour) =>
-            node.AddChild(new MeshInstance3D { Mesh = mesh, Position = at, MaterialOverride = Material(colour) });
-        switch (kind)
-        {
-            case StoryPropKind.Bird:
-                Box(0.22f, 0.18f, 0.34f, 0, 0.14f, 0, 3);
-                Box(0.14f, 0.14f, 0.14f, 0, 0.28f, 0.16f, 3);
-                Box(0.04f, 0.04f, 0.1f, 0, 0.27f, 0.27f, 2);
-                break;
-            case StoryPropKind.Safe:
-                Box(0.9f, 1, 0.8f, 0, 0.5f, 0, 4);
-                Box(0.22f, 0.22f, 0.06f, 0, 0.6f, 0.42f, 2);
-                break;
-            case StoryPropKind.Cabinet:
-                Box(0.8f, 1.4f, 0.35f, 0, 0.7f, 0, 3);
-                Box(0.3f, 0.2f, 0.05f, 0, 1.1f, 0.2f, 2);
-                break;
-            case StoryPropKind.Crate:
-                Box(0.8f, 0.6f, 0.8f, 0, 0.3f, 0, 5);
-                Box(0.5f, 0.4f, 0.5f, 0.2f, 0.8f, 0, 5);
-                break;
-            case StoryPropKind.Oven:
-                Box(1.4f, 0.9f, 0.7f, 0, 0.45f, 0, 4);
-                Box(1.2f, 0.06f, 0.55f, 0, 0.93f, 0, 1);
-                Box(0.16f, 0.14f, 0.16f, -0.3f, 1.03f, 0, 2);
-                Box(0.16f, 0.14f, 0.16f, 0.1f, 1.03f, 0.1f, 2);
-                break;
-            case StoryPropKind.Lasers:
-                for (var i = 0; i < 4; i++) Box(5, 0.03f, 0.03f, 0, 0.35f + i * 0.35f, i % 2 * 1.2f - 0.6f, 1);
-                Box(0.2f, 1.7f, 0.2f, -2.6f, 0.85f, 0, 4);
-                Box(0.2f, 1.7f, 0.2f, 2.6f, 0.85f, 0, 4);
-                break;
-            case StoryPropKind.Ball:
-                Part(new SphereMesh { Radius = 0.15f, Height = 0.3f, RadialSegments = 8, Rings = 4 }, new Vector3(0, 0.15f, 0), 0);
-                break;
-            case StoryPropKind.Net:
-                Box(0.1f, 1, 0.1f, -3, 0.5f, 0, 4);
-                Box(0.1f, 1, 0.1f, 3, 0.5f, 0, 4);
-                Box(6, 0.5f, 0.02f, 0, 0.7f, 0, 0);
-                break;
-            case StoryPropKind.Egg:
-                Part(new SphereMesh { Radius = 0.16f, Height = 0.42f, RadialSegments = 8, Rings = 5 }, new Vector3(0, 0.9f, 0), 2);
-                Box(0.4f, 0.7f, 0.4f, 0, 0.35f, 0, 5);
-                break;
-            case StoryPropKind.Flag:
-                Box(0.1f, 2.4f, 0.1f, 0, 1.2f, 0, 0);
-                Box(0.9f, 0.55f, 0.04f, 0.5f, 2.1f, 0, 1);
-                break;
-            case StoryPropKind.Ring:
-                node.AddChild(new MeshInstance3D
-                {
-                    Mesh = new TorusMesh { InnerRadius = 11, OuterRadius = 12.5f },
-                    Position = new Vector3(0, 40, 0),
-                    Rotation = new Vector3(Mathf.Pi / 2, -1.33f + Mathf.Pi / 2, 0),
-                    MaterialOverride = Material(2),
-                });
-                break;
-        }
-        return node;
-    }
-
-    // white, red, gold, slate, steel, wood
-    private StandardMaterial3D Material(int colour) => _paint[colour] ??= new StandardMaterial3D
-    {
-        AlbedoColor = colour switch
-        {
-            0 => new Color(0.9f, 0.9f, 0.86f), 1 => new Color(0.85f, 0.15f, 0.1f), 2 => new Color(1, 0.75f, 0.15f),
-            3 => new Color(0.35f, 0.4f, 0.48f), 4 => new Color(0.55f, 0.56f, 0.58f), _ => new Color(0.55f, 0.38f, 0.2f),
-        },
-        Roughness = 0.8f,
-    };
 }

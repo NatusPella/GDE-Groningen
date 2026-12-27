@@ -224,19 +224,14 @@
    "zoneTo": 0.65
   },
   "M06:11": {
-   "type": "act",
+   "type": "touch",
    "spots": [
     {
      "x": 86.6,
      "y": 818.6,
-     "radius": 9
+     "radius": 1.4
     }
-   ],
-   "speeds": [
-    0.8
-   ],
-   "zoneFrom": 0.35,
-   "zoneTo": 0.65
+   ]
   },
   "M25:1": {
    "type": "act",

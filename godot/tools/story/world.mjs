@@ -82,7 +82,8 @@ for (const id of ['M13', 'M20', 'M21', 'M22', 'M27']) {
 }
 const steady = { speeds: [0.8], zoneFrom: 0.35, zoneTo: 0.65 };
 act('M13', 'panel:M13', (i) => [at(...where(defStage('M13', 'fuse').target), 6)], steady);
-act('M06', 'heist:lasers', () => [at(86.56, 818.57, 9)], steady);
+// the walk through the lasers ends at the case (HeistSystem sends back whoever touches one)
+for (const [, i] of stagesWith('M06', 'heist:lasers')) put(`M06:${i}`, { type: 'touch', spots: [at(86.56, 818.57, 1.4)] });
 for (const id of ['M25', 'M26']) {
   const d = defStage(id, 'bake');
   act(id, `bake:${id}`, () => [at(...where(d.target), Math.min(d.radius ?? 12, 40))], steady);

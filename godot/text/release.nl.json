@@ -1,0 +1,8 @@
+{
+ "release.privacy": "Privacy",
+ "release.check": "Nieuwe versie melden (leest één bestand op GitHub, stuurt niets)",
+ "release.count": "Anoniem tellen (één pixel per start, alleen het platform)",
+ "release.available": "Nieuwe versie {0} is beschikbaar. Download hem via Instellingen.",
+ "release.newer": "Nieuwe versie {0} is beschikbaar.",
+ "release.download": "Download de nieuwe versie"
+}

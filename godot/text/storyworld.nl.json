@@ -15,5 +15,16 @@
  "story.ui.skip": "Stap overslaan",
  "story.ui.skip.explain": "Het verhaal gaat verder. Een overgeslagen missie betaalt de helft.",
  "story.ui.later": "Later",
- "story.ui.switch": "Wissel tussen Tammo en Tessa"
+ "story.ui.switch": "Wissel tussen Tammo en Tessa",
+ "story.heist.entrance": "De Entreehal. Eén bewaker loopt, één slaapt achter de balie. Druk op E, dan tik ik op het raam.",
+ "story.heist.window": "Ik tik op het raam. Nu!",
+ "story.heist.seen": "Gezien! De bewaker schijnt je recht in je gezicht. Terug het donker in.",
+ "story.heist.camera": "Gezien! Een camera piept. Terug, en wacht tot hij wegdraait.",
+ "story.heist.bucket": "Ik laat een emmer vallen. Nu, ze kijken allemaal weg!",
+ "story.heist.zap": "Piep! Die laser zag je. Terug naar het begin.",
+ "story.heist.lasers-off": "Ik zie een kastje met LASER erop. Ik druk gewoon op alles.",
+ "story.heist.role.loper.mine": "Jij bent de loper: dit stuk doe jij.",
+ "story.heist.role.loper.other": "Dit stuk is voor de loper.",
+ "story.heist.role.kluis.mine": "Jij bent de kluisspecialist: dit stuk doe jij.",
+ "story.heist.role.kluis.other": "Dit stuk is voor de kluisspecialist."
 }
