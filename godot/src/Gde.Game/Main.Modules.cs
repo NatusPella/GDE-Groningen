@@ -254,6 +254,7 @@ public partial class Main
         _sheet.Command += Send;
         _sheet.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
         _sheets.AddChild(_sheet);
+        Wardrobe.FigurePreview.Attach(_sheet, pages);
         _sheet.Open();
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }

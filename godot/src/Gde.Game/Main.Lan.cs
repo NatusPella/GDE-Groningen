@@ -34,7 +34,7 @@ public partial class Main
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
-        _remote = new RemotePlayers(_texts);
+        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe };
         AddChild(new VotePanel(_lan!, _texts));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
