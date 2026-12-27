@@ -130,6 +130,7 @@ public sealed partial class PedestrianSystem : ISystem
             if (_alive[i])
                 Step(i, context);
         Separate(context.Tick);
+        LeaveVehicles();
     }
 
     private int Allocate()

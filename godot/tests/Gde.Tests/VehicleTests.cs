@@ -188,6 +188,38 @@ public static class VehicleTests
     }
 
     [Test]
+    public static void GettingOutTakesTheFreeSideNotTheWall()
+    {
+        var world = new TestWorld();
+        var (sim, vehicles) = New(world);
+        var v = Drive(sim, vehicles, "mug");
+        // a wall close along the left (north, the car faces east): nearer than the spot beside that door
+        world.Walls.Add(new Obstacle(-10, v.Spec.Radius + 0.2, 10, v.Spec.Radius + 0.2));
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        var at = sim.Find(One)!.Position;
+        Check.That(v.SeatOf(One) < 0 && at.Y < -v.Spec.Radius, $"not on the free side: {at.X} {at.Y}");
+    }
+
+    [Test]
+    public static void ALateMoveFromTheSeatDoesNotUndoGettingOut()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "mug");
+        var seat = sim.Find(One)!.Position;
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        var spot = sim.Find(One)!.Position;
+        // a guest that has not heard of it yet
+        sim.Enqueue(new MoveCommand(One, seat, 0));
+        sim.Step();
+        Check.Equal(spot, sim.Find(One)!.Position);
+        sim.Enqueue(new MoveCommand(One, new WorldPos(v.X, v.Y + 4), 0));
+        sim.Step();
+        Check.Equal(new WorldPos(v.X, v.Y + 4), sim.Find(One)!.Position);
+    }
+
+    [Test]
     public static void NoEnteringFromAfarAndNoLeavingAtSpeed()
     {
         var (sim, vehicles) = New();
