@@ -16,6 +16,7 @@ const { buildVehicleMesh } = await js('models3d_vehicles.js');
 const { MODELLEN, catalogusModel } = await js('vehicle_catalog.js');
 const { BOAT_KINDS } = await js('boattypes.js');
 const { MOTORBIKE_MODELS, GEARED_MOPED_MODEL } = await js('motomodels.js');
+const { doorsFor } = await js('vehicledoors.js');
 const { TRAIN_TYPES } = await js('railway.js');
 const { buildCar } = await js('railway3d.js');
 
@@ -504,6 +505,105 @@ function markBumper(tris) {
   }
 }
 
+// --- door cards ------------------------------------------------------------------
+
+// What you see of a door through the window across: a card with an armrest and a handle just inside the skin. The rest
+// of the inside (pillars, roof, floor) is the back of the shell itself (vehicle_lined.gdshader). Buses have none:
+// their doors are glass leaves.
+function doorCards(tris, spec) {
+  const v = { ...spec, model: { ...spec.model } };
+  if (v.isBus) return [];
+  const out = [];
+  // a box from its two extreme corners, faces outwards, clockwise as in front
+  const box = (a, b, colour, surface = S.matte) => {
+    const lo = a.map((x, i) => Math.min(x, b[i])),
+      hi = a.map((x, i) => Math.max(x, b[i]));
+    for (let axis = 0; axis < 3; axis++)
+      for (const [at, sign] of [
+        [lo[axis], -1],
+        [hi[axis], 1],
+      ]) {
+        const [u, w] = [(axis + 1) % 3, (axis + 2) % 3];
+        const q = [
+          [lo[u], lo[w]],
+          [hi[u], lo[w]],
+          [hi[u], hi[w]],
+          [lo[u], hi[w]],
+        ].map(([x, y]) => {
+          const p = [0, 0, 0];
+          p[axis] = at;
+          p[u] = x;
+          p[w] = y;
+          return p;
+        });
+        for (const [i, j, k] of [
+          [0, 1, 2],
+          [0, 2, 3],
+        ]) {
+          const [c0, c1, c2] = sign < 0 ? [q[i], q[j], q[k]] : [q[i], q[k], q[j]];
+          out.push({ p: [...c0, ...c1, ...c2], c: [...colour, 255], surface, motion: 0, pivot: [0, 0, 0] });
+        }
+      }
+  };
+  for (const d of doorsFor(v)) {
+    if (!d.side || !d.seat) continue;
+    const side = -d.side, // +X is left here
+      mid = d.x * v.model.len,
+      half = d.w * 0.43;
+    // the window line: the lowest glass of this door on this side
+    let belt = d.y0 + d.h;
+    for (const t of tris) {
+      if (t.surface !== S.glass) continue;
+      const z = (t.p[2] + t.p[5] + t.p[8]) / 3;
+      if ((t.p[0] + t.p[3] + t.p[6]) * side < 0.9 || Math.abs(z - mid) > half) continue;
+      belt = Math.min(belt, t.p[1], t.p[4], t.p[7]);
+    }
+    const top = belt - 0.02,
+      bottom = d.y0 + 0.05;
+    if (top - bottom < 0.2) continue;
+    // the innermost of the skin where the card comes, so it never shows outside
+    let skin = null;
+    for (const z of [-0.8, 0, 0.8])
+      for (const y of [bottom + 0.1, (bottom + top) / 2, top - 0.03]) {
+        const hit = reach(tris, 0, side, mid + z * half, y);
+        if (hit !== null && hit * side > 0.3 && (skin === null || hit * side < skin)) skin = hit * side;
+      }
+    if (skin === null) continue;
+    const x = (inset) => side * (skin - inset);
+    box([x(0.07), bottom, mid - half], [x(0.1), top, mid + half], [92, 98, 108]);
+    // armrest and handle; the handle sits at the front, behind the hinge
+    const arm = bottom + (top - bottom) * 0.62;
+    box([x(0.1), arm - 0.03, mid - half * 0.55], [x(0.17), arm + 0.03, mid + half * 0.55], [36, 39, 44]);
+    box([x(0.1), arm + 0.08, mid + half * 0.4], [x(0.125), arm + 0.11, mid + half * 0.72], [185, 188, 191], S.chrome);
+  }
+  return out;
+}
+
+// Road vehicles are drawn from both sides up close, so two faces on the same spot facing each other (decals, thin
+// parts) would flicker: each moves a hair to its own front. Only those, so the skin keeps its shared corners.
+function partPairs(tris) {
+  const corners = (t) => [0, 1, 2].map((i) => t.p.slice(i * 3, i * 3 + 3).map((x) => Math.round(x / SCALE)).join(','));
+  const sides = new Map();
+  for (const t of tris) {
+    if (t.surface === S.glass) continue;
+    const c = corners(t),
+      first = c.indexOf([...c].sort()[0]),
+      way = [0, 1, 2].map((i) => c[(first + i) % 3]).join(';'),
+      key = [...c].sort().join(';');
+    (sides.get(key) || sides.set(key, []).get(key)).push([way, t]);
+  }
+  const apart = new Set([...sides.values()].filter((v) => v.some(([way]) => way !== v[0][0])).flat().map(([, t]) => t));
+  return tris.map((t) => {
+    if (!apart.has(t)) return t;
+    const [a, b, c] = [0, 1, 2].map((i) => t.p.slice(i * 3, i * 3 + 3));
+    const e = c.map((x, i) => x - a[i]),
+      f = b.map((x, i) => x - a[i]);
+    const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+    const long = Math.hypot(...n) || 1;
+    return { ...t, p: t.p.map((x, i) => x + (n[i % 3] / long) * SCALE * 1.5) };
+  });
+}
+
 // --- a light version -------------------------------------------------------------
 
 // For the models the JavaScript game has no light version of: corners in the same cell become one, and what collapses goes.
@@ -623,6 +723,8 @@ function add(key, spec, options = {}, extra = {}) {
     const cell = two ? 0.09 : 0.28;
     const plain = near.length > 500 && far.length > near.length * 0.8;
     if (plain) far = simplify(near, cell);
+    if (!two && !spec.isBoat && !spec.isPlane && !spec.isHeli && !spec.model.kar && spec.model.name !== 'aanhanger')
+      near = partPairs(near.concat(doorCards(near, spec)));
     if (spec.model.kar) {
       // a cart's origin is its (first) axle, as the simulation has it
       const dz = -Math.max(...near.filter((t) => t.motion === M.wheel).map((t) => t.pivot[2]));

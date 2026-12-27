@@ -36,10 +36,16 @@ public static class Models
 {
     private static readonly Dictionary<(string, VehicleLod, bool), ArrayMesh> Meshes = [];
     private static readonly Dictionary<string, float> Radii = [];
-    private static ShaderMaterial? _material, _glass;
+    private static ShaderMaterial? _material, _glass, _lined;
     private static ModelPack? _pack;
 
     public static ShaderMaterial Material => _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle.gdshader") };
+
+    private static ShaderMaterial LinedMaterial => _lined ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle_lined.gdshader") };
+
+    // up close you look through the windows into a road vehicle
+    private static bool Lined(VehicleSpec spec) =>
+        spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor or VehicleFamily.Trailer;
 
     /// <summary>The see-through windows: the second surface of a mesh that has them.</summary>
     public static ShaderMaterial GlassMaterial => _glass ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle_glass.gdshader") };
@@ -59,6 +65,7 @@ public static class Models
     public static void SetNight(float night)
     {
         Material.SetShaderParameter("night", night);
+        LinedMaterial.SetShaderParameter("night", night);
         GlassMaterial.SetShaderParameter("night", night);
     }
 
@@ -83,7 +90,7 @@ public static class Models
             {
             var data = Geometry(spec, lod, rider);
             Radii[spec.Id] = data.WheelRadius;
-            Meshes[(spec.Id, lod, rider)] = mesh = Upload(data);
+            Meshes[(spec.Id, lod, rider)] = mesh = Upload(data, lod == VehicleLod.Near && Lined(spec) ? LinedMaterial : Material);
         }
         return mesh;
     }
@@ -224,10 +231,10 @@ public static class Models
     }
 
     // the windows go in a surface of their own, the only one that is blended
-    private static ArrayMesh Upload(MeshData data)
+    private static ArrayMesh Upload(MeshData data, Material? body = null)
     {
         var mesh = new ArrayMesh();
-        Surface(mesh, data, false, Material);
+        Surface(mesh, data, false, body ?? Material);
         Surface(mesh, data, true, GlassMaterial);
         return mesh;
     }
