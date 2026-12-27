@@ -58,6 +58,7 @@ public sealed partial class PedestrianSystem : ISystem
         (_edge, _look, _pathAt, _pathLength, _goal) = (new int[n], new int[n], new int[n], new int[n], new int[n]);
         (_leader, _line, _path, _vignette) = (new int[n], new int[n], new int[n * MaxPath], new int[n]);
         (_leaderId, _until, _lineUntil, _bumpAt, _greetAt, _stopAt, _expires) = (new long[n], new long[n], new long[n], new long[n], new long[n], new long[n], new long[n]);
+        _resident = [.. Enumerable.Repeat(-1, n)];
         (_mood, _pose, _role, _age) = (new Mood[n], new Pose[n], new Role[n], new AgeGroup[n]);
         _free = new int[n];
         for (var i = 0; i < n; i++) _free[i] = n - 1 - i;
@@ -105,6 +106,7 @@ public sealed partial class PedestrianSystem : ISystem
         for (var i = 0; i < _capacity; i++) _free[i] = _capacity - 1 - i;
         (_freeCount, _high, _nextId) = (_capacity, 0, 1);
         (_players, _last, _refill, _freeSpawnUntil, _caller) = (0, 0, false, 0, -1);
+        ResetLife();
     }
 
     /// <summary>Writes the walkers into the buffer and returns how many.</summary>
@@ -114,7 +116,7 @@ public sealed partial class PedestrianSystem : ISystem
         for (var i = 0; i < _high && n < views.Length; i++)
             if (_alive[i])
                 views[n++] = new PedestrianView(new EntityId(_id[i]), _x[i], _y[i], _heading[i], _speed[i], _mood[i], _pose[i],
-                    _role[i], _age[i], _look[i], _lineUntil[i] > tick ? PedestrianLines.Get(_line[i]) : null);
+                    _role[i], _age[i], _look[i], _lineUntil[i] > tick ? LineKey(_line[i]) : null);
         return n;
     }
 
@@ -124,6 +126,7 @@ public sealed partial class PedestrianSystem : ISystem
         ReadObstacles();
         ReadWeather(context);
         if (context.Tick % PopulationInterval == 1 || _refill) ManagePopulation(context);
+        Chatter(context);
         BuildHash(context.Tick);
         _plansLeft = PlansPerTick;
         for (var i = 0; i < _high; i++)
@@ -140,6 +143,7 @@ public sealed partial class PedestrianSystem : ISystem
         _alive[i] = true;
         _id[i] = _nextId++;
         (_pushX[i], _pushY[i], _speed[i], _heading[i]) = (0, 0, 0, 0);
+        _resident[i] = -1;
         (_pathAt[i], _pathLength[i], _goal[i], _leader[i], _vignette[i], _edge[i]) = (0, 0, -1, -1, -1, -1);
         (_until[i], _lineUntil[i], _bumpAt[i], _greetAt[i], _stopAt[i], _expires[i]) = (0, 0, 0, 0, 0, 0);
         (_mood[i], _pose[i], _pace[i], _side[i]) = (Mood.Walk, Pose.None, 1, 1);
@@ -149,6 +153,7 @@ public sealed partial class PedestrianSystem : ISystem
     private void Remove(int i)
     {
         if (!_alive[i]) return;
+        Release(i);
         _alive[i] = false;
         _free[_freeCount++] = i;
     }

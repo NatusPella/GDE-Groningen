@@ -20,6 +20,8 @@ public interface IPedestrianEnvironment
     double GreetFactor(PlayerId player) => 1;
     /// <summary>The chance that somebody stares at this player instead of greeting.</summary>
     double StareChance(PlayerId player) => 0;
+    /// <summary>The region here for the talk on the street (regioleven.js), "stad" when there is none.</summary>
+    string Region(WorldPos where) => "stad";
     /// <summary>Walkers extra around this spot because something is on.</summary>
     int ExtraWalkers(WorldPos where) => 0;
 }

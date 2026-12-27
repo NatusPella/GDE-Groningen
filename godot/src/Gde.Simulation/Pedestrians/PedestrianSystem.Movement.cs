@@ -189,7 +189,7 @@ public sealed partial class PedestrianSystem
         if (_plansLeft <= 0) return -1; // wait a tick at the corner
         _plansLeft--;
         // a long route comes in pieces: keep the goal until it is reached
-        if (_goal[i] < 0 || _pathLength[i] < MaxPath) _goal[i] = PickGoal(node, context);
+        if (_goal[i] < 0 || _pathLength[i] < MaxPath) _goal[i] = ResidentGoal(i, node) is >= 0 and var own ? own : PickGoal(node, context);
         var found = _goal[i] < 0 ? 0 : _net.FindPath(node, _goal[i], _path.AsSpan(i * MaxPath, MaxPath));
         (_pathAt[i], _pathLength[i]) = (0, found);
         if (found > 0)

@@ -61,6 +61,7 @@ public partial class Main
         HandleMoves(happened);
         StoryEvent(happened);
         HandlePolice(happened);
+        LifeEvent(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)

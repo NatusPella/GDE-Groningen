@@ -32,6 +32,15 @@ public sealed partial class PedestrianSystem
             case CrimeCommitted crime:
                 Crime(crime, context);
                 break;
+            case CrowdRequested crowd:
+                GatherCrowd(crowd, context);
+                break;
+            case CrowdCheered cheered:
+                CheerCrowd(cheered.Key, context);
+                break;
+            case CrowdDismissed gone:
+                DismissCrowd(gone.Key);
+                break;
         }
     }
 
