@@ -40,5 +40,12 @@
  "sidejobsui.stopped": "Je bent gestopt. Verdiend: € {0:N0} in {1} rondes",
  "sidejobsui.summary": "Verdiend: € {0:N0} in {1} rondes",
  "sidejobsui.time_left": "Tijd: {0}",
- "sidejobsui.volume": "Volume: {0}"
+ "sidejobsui.volume": "Volume: {0}",
+ "sidejobsui.tank": "Tank {0} °C",
+ "sidejobsui.train.offer": "G: rijd een dienst als machinist",
+ "sidejobsui.train.board": "Dienst {0}/{1}: {2} over {3} m · max {4} km/u · remweg {5} m · vertraging {6} s · {7} reizigers",
+ "sidejobsui.train.doors": "Deuren open",
+ "sidejobsui.train.keys": "G dienst · O deuren · 1/2 keuze · Backspace stoppen",
+ "sidejobsui.train.done": "Dienst klaar: {0} · €{1} · G nieuwe dienst, Backspace sluiten",
+ "sidejobsui.train.paid": "Dienst betaald: €{0}, {1} reizigers · {2}"
 }

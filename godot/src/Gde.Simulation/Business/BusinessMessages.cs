@@ -53,6 +53,8 @@ public sealed record ReputationChanged(PlayerId Player, double Score, TextKey Ti
 public sealed record PropertyTraded(PlayerId Player, string What, long Amount, bool Sold) : IEvent;
 /// <summary>A line of the daily report.</summary>
 public sealed record BusinessNotice(PlayerId Player, TextKey Text) : IEvent;
+public sealed record AcceptCateringCommand(PlayerId Player, string Offer) : ICommand;
+public sealed record DeliverCateringCommand(PlayerId Player, string Order) : ICommand;
 public sealed record DailyTakings(PlayerId Player, DayReport Report) : IEvent;
 
 /// <summary>What a day brought. Passive is after the soft cap; Net is what moved, loan interest excluded (it goes to the debt).</summary>
@@ -62,6 +64,8 @@ public sealed record DayReport(int Day, long Premises, long Herds, long Fleet, l
 public static class Texts
 {
     public static readonly TextKey Premises = new("business.reason.premises"), Daily = new("business.reason.rent"),
+        Catering = new("business.catering.paid"),
+        ShortOfGoods = new("business.catering.short"),
         Chain = new("business.reason.chain"), Wagon = new("business.reason.wagon"), Herd = new("business.reason.herd"),
         Loan = new("business.reason.loan"), Permit = new("business.reason.permit"), Reputation = new("business.reason.reputation");
 

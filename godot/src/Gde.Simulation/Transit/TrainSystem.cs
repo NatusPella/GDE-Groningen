@@ -112,6 +112,22 @@ public sealed class TrainSystem : ISystem
         t.Leg.Path.At(t.Along + t.Leg.HalfLength).Position.DistanceTo(at) <= BoardReach + CabReach
         || t.Leg.Path.At(t.Along - t.Leg.HalfLength).Position.DistanceTo(at) <= BoardReach + CabReach;
 
+    /// <summary>Holds the power of a driver off, for the doors of a service.</summary>
+    public Func<PlayerId, bool>? PowerBlocked { get; set; }
+
+    /// <summary>The run, place and speed of the train this player drives.</summary>
+    public bool TryCab(PlayerId player, out TrainLeg leg, out double along, out double speed)
+    {
+        foreach (var r in _rides)
+            if (r.Driver == player)
+            {
+                (leg, along, speed) = (r.Leg, r.Along, r.Speed);
+                return true;
+            }
+        (leg, along, speed) = (null!, 0, 0);
+        return false;
+    }
+
     /// <summary>The speed of the train this player drives, or null.</summary>
     public double? Driving(PlayerId player)
     {
@@ -274,7 +290,7 @@ public sealed class TrainSystem : ISystem
     private void DriveByHand(Ride ride, SimContext context)
     {
         var dt = context.Delta;
-        var push = ride.Lever > 0 ? Power : ride.Lever < 0 ? -Brake : -Drag;
+        var push = ride.Lever > 0 && PowerBlocked?.Invoke(ride.Driver!.Value) != true ? Power : ride.Lever > 0 ? -Drag : ride.Lever < 0 ? -Brake : -Drag;
         ride.Speed = Math.Clamp(ride.Speed + push * dt, 0, TopSpeed);
         ride.Along = Math.Min(ride.Along + ride.Speed * dt, ride.Leg.Path.Length);
         if (ride.Along >= ride.Leg.Path.Length) ride.Speed = 0;

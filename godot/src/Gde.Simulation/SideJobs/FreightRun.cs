@@ -35,6 +35,13 @@ public sealed class FreightRun(SideJobDef def) : JobRun(def)
         return Math.Max(0, price - Math.Round(price * late) - Math.Round(price * 0.6 * Math.Clamp(damage, 0, 100) / 100) + (early ? Math.Round(price * 0.08) : 0));
     }
 
+    /// <summary>The one sentence of the dispatcher with the delivery statement (game/js/afleverstaat.js).</summary>
+    public static TextKey Dispatcher(double seconds, double deadline, double damage) => JobRules.Lit(
+        seconds > deadline && damage > 0 ? "reinder_te_laat_en_met_een_deuk"
+        : seconds > deadline ? "reinder_de_klant_heeft_op_je_gewacht"
+        : damage > 0 ? "reinder_de_lading_was_minder_heel_dan"
+        : seconds < deadline * 0.85 ? "reinder_op_tijd_en_heel_zo_hoort" : "reinder_afgeleverd_netjes");
+
     private double LoadSeconds => Math.Round(8 + _tons * 0.6);
     private double UnloadSeconds => Math.Round(6 + _tons * 0.45);
 
@@ -90,7 +97,7 @@ public sealed class FreightRun(SideJobDef def) : JobRun(def)
         // driving away only pauses the unloading
         if (c.LeaderPosition.DistanceTo(_destination) > ArriveRadius || c.Speed >= StillSpeed || (_left -= c.Delta) > 0) return;
         var whole = _load >= 100;
-        Complete(Settle(_price, _elapsed, _deadline, 100 - _load), (whole ? 12 + c.Random.NextDouble() * 16 : 0) + HelpTip, whole, whole ? Texts.CargoWhole : Texts.Done);
+        Complete(Settle(_price, _elapsed, _deadline, 100 - _load), (whole ? 12 + c.Random.NextDouble() * 16 : 0) + HelpTip, whole, Dispatcher(_elapsed, _deadline, 100 - _load));
     }
 
     protected override bool CanHelp(RunContext c, PlayerId helper) =>
