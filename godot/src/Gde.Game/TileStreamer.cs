@@ -31,7 +31,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
     private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
     private sealed record CellData(Vector2 Centre, Vector3[] Solid, Rect2 SolidBox, System.Numerics.Vector3[] Drive, BakedSign[] Signs, GreenScatter.Ground[]? Green);
-    private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts);
+    private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts, string Path, List<string> Problems);
 
     private sealed class Cell
     {
@@ -195,6 +195,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private void Accept(TileData data)
     {
         var tile = data.Tile;
+        // here and not on the reading thread, so that the log names them in order with what the engine says
+        foreach (var problem in data.Problems) GD.PushError($"tile {data.Path}: {problem}");
         if (tile.Gone) return;
         foreach (var cell in data.Cells)
         {
@@ -297,8 +299,21 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var cells = new List<CellData>();
         var parts = new List<Part>();
-        foreach (var cell in BakedTileFile.Read(path))
+        var problems = new List<string>();
+        List<BakedCell> baked;
+        try
         {
+            baked = BakedTileFile.Read(path);
+        }
+        catch (Exception e)
+        {
+            // half written or damaged: the tile stays empty instead of stopping the frame
+            baked = [];
+            problems.Add($"unreadable: {e.Message}");
+        }
+        foreach (var cell in baked)
+        {
+            problems.AddRange(BakedTileCheck.Clean(cell));
             Vector3[] solid = [];
             System.Numerics.Vector3[] drive = [];
             foreach (var m in cell.Meshes)
@@ -335,7 +350,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             const float half = BakedTileFile.CellSize / 2f;
             cells.Add(new CellData(centre, solid, Footprint(solid), drive, cell.Signs.ToArray(), tile.Level == Level.Near ? Growing(cell, centre.X - half, centre.Y - half) : null));
         }
-        return new TileData(tile, cells, parts);
+        return new TileData(tile, cells, parts, path, problems);
     }
 
     private static Rect2 Footprint(Vector3[] solid)
@@ -426,6 +441,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             arrays[(int)Mesh.ArrayType.Index] = m.Indices;
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            if (mesh.GetSurfaceCount() == 0)
+            {
+                GD.PushError($"tile {tile.Entry.Key} ({tile.Level}): the engine refused a {m.Kind} mesh of {m.Positions.Length} vertices, {m.Indices.Length} indices");
+                mesh.Dispose();
+                return;
+            }
             mesh.SurfaceSetMaterial(0, tile.Level == Level.Horizon ? _distant : m.Kind == MeshKind.Water ? _water : _surface);
             var instance = Add(cell, mesh);
             if (m.Kind != MeshKind.BuildingNear || tile.Level != Level.Near)
