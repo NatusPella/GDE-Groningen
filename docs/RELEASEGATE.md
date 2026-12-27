@@ -576,3 +576,7 @@ Het cutscene-kwaliteitssysteem dwingt tekst, camera en visuele logica van cutsce
 **Nieuwe scènes regisseren niet met de hand.** Een spec met `direct: { lines: [{ on, emotion, kind, to, humor }] }` laat de regie-engine (`game/js/cutdirector.js`) de camera kiezen: schouder en tegenschouder, close-up op emotie, een reactie na een belofte of ontboezeming, ruimte na een punch. Het is opt-in; geen bestaande scène gebruikt het.
 
 Samen spelen: alleen data en scripts; een gast speelt dezelfde cutscene-data en wordt niet apart gecontroleerd.
+
+## Godot-port
+
+`godot-release.yml` keurt hetzelfde bewijs (`release/gate-bewijs.json`). De gate heeft nog geen eigen fasen voor de Godot-port: `perf` en `visual` meten het JavaScript-spel. De port wordt gedekt door `godot.yml` (bouw en tests) en de rookproef in `godot-pakket.yml`; beelden komen uit `godot-beelden.yml`.

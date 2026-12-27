@@ -83,12 +83,14 @@ internal sealed partial class TileBaker
     private void StopMark(Near near, Vector2 sign, bool giveWay)
     {
         if (!Carriageway(near.Road) || near.Road.Tunnel) return;
+        // the junction model has its own teeth and stop lines there
+        if (_junctionPaint.Any(p => Vector2.DistanceSquared(p, near.Closest) < 225)) return;
         var side = new Vector2(-near.Direction.Y, near.Direction.X);
         var offset = Vector2.Dot(sign - near.Closest, side);
         var (from, to) = near.Road.OneWay || MathF.Abs(offset) < 0.3f ? (-near.Road.Half + 0.2f, near.Road.Half - 0.2f)
             : offset > 0 ? (0.1f, near.Road.Half - 0.2f) : (0.2f - near.Road.Half, -0.1f);
         var mesh = Mesh(Cell(near.Closest), MeshKind.Detail);
-        var h = near.Height + 0.088f;
+        var h = near.Height + Layer(near.Road) + 0.014f;
         if (!giveWay)
         {
             Vector2 x = near.Direction * 0.2f, p = near.Closest + side * from, q = near.Closest + side * to;

@@ -1,6 +1,7 @@
 using Gde.Combat;
 using Gde.Core;
 using Gde.Game.Ui;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Combat;
@@ -9,10 +10,12 @@ namespace Gde.Game.Combat;
 public partial class CombatHud : CanvasLayer
 {
     private readonly Texts _texts;
-    private Label _hunger = null!, _passive = null!, _notice = null!, _pickup = null!, _downTitle = null!, _downLine = null!, _bill = null!;
-    private Control _down = null!, _bars = null!;
+    private Label _hunger = null!, _passive = null!, _notice = null!, _pickup = null!;
+    private Control _bars = null!;
+    private LoadingScreen? _down;
     private Overlay _overlay = null!;
-    private double _noticeTime, _downTime;
+    private double _noticeTime, _downTime, _downSeconds;
+    private bool _downFree;
 
     private bool _goreOn = true;
     private Difficulty _chosen = Difficulty.Standaard;
@@ -61,11 +64,14 @@ public partial class CombatHud : CanvasLayer
         root.AddChild(safe);
         SafeArea.Keep(safe, Inset.Edge);
 
+        var beside = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.AddChild(beside);
+        SafeArea.Keep(beside, Inset.Hud);
         var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        safe.AddChild(_bars = box);
-        // right of the minimap: only hunger and, with others, passive mode; health and weapon are the HUD's
+        beside.AddChild(_bars = box);
+        // only hunger and, with others, passive mode: right of the minimap, above the health blocks of the HUD
         box.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
-        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (210, 470, -66, -66);
+        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (HudView.BlocksLeft, HudView.BlocksLeft + 260, -180, -180);
         box.GrowVertical = Control.GrowDirection.Begin;
         _hunger = Outlined(box, 20);
         _passive = Outlined(box, 20);
@@ -79,20 +85,6 @@ public partial class CombatHud : CanvasLayer
         Place(safe, _pickup, 0.25f, 0.82f, 0.75f, 0.86f);
         UiZones.Adopt(_notice, UiZone.Top, UiTheme.ButtonSize);
         UiZones.Adopt(_pickup, UiZone.Bottom);
-
-        var down = new ColorRect { Color = new Color(0.02f, 0.03f, 0.05f, 0.94f), Visible = false };
-        down.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        var center = new CenterContainer();
-        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        var lines = new VBoxContainer();
-        lines.AddThemeConstantOverride("separation", 16);
-        _downTitle = Centered(lines, 72);
-        _downLine = Centered(lines, 28);
-        _bill = Centered(lines, 28);
-        center.AddChild(lines);
-        down.AddChild(center);
-        root.AddChild(_down = down);
-
     }
 
     private static void Place(Control root, Control control, float left, float top, float right, float bottom)
@@ -107,13 +99,6 @@ public partial class CombatHud : CanvasLayer
         label.AddThemeFontSizeOverride("font_size", size);
         label.ThemeTypeVariation = "WorldLabel";
         parent.AddChild(label);
-        return label;
-    }
-
-    private static Label Centered(Control parent, int size)
-    {
-        var label = Outlined(parent, size);
-        label.HorizontalAlignment = HorizontalAlignment.Center;
         return label;
     }
 
@@ -133,7 +118,7 @@ public partial class CombatHud : CanvasLayer
         _overlay.Scoped = visible && scoped;
         _overlay.Step(view.Health, delta);
         if (_noticeTime > 0 && (_noticeTime -= delta) <= 0) _notice.Text = "";
-        if (_downTime > 0 && (_downTime -= delta) <= 0) _down.Visible = false;
+        if (_downTime > 0 && (_downTime -= delta) <= 0) _down?.Leave();
     }
 
     public void Notice(string text) => (_notice.Text, _noticeTime) = (text, 3.5);
@@ -142,23 +127,35 @@ public partial class CombatHud : CanvasLayer
 
     public void HitMark() => _overlay.HitMark();
 
+    /// <summary>Knocked out: the way to the hospital fills while the patching up takes.</summary>
     public void Down(double seconds, bool free)
     {
-        _downTitle.Text = T("combatui.down.title");
-        _downLine.Text = T("combatui.down.hospital");
-        _bill.Text = free ? T("combatui.down.free") : "";
-        _down.Visible = true;
+        (_downSeconds, _downFree) = (seconds, free);
+        Hospital(0, 0);
         // a safety net: normally the revive takes the screen away
         _downTime = seconds + 2;
     }
 
-    public void Bill(long amount) => _bill.Text = string.Format(T("combatui.down.bill"), amount);
+    private void Hospital(long bill, float from)
+    {
+        _down?.QueueFree();
+        var screen = new LoadingScreen(_texts, () => GetTree().Quit())
+        {
+            // the world loading behind it fills the rest
+            Trip = new(LoadKind.Hospital, Cost: bill, Free: _downFree), Runs = _downSeconds, Upto = 0.7f, From = from,
+        };
+        screen.TreeExited += () => { if (_down == screen) _down = null; };
+        AddChild(_down = screen);
+    }
 
-    public bool HospitalVisible => _down.Visible;
+    // the bill comes with the revive: the same screen again, with the amount on it
+    public void Bill(long amount) => Hospital(amount, 0.7f);
+
+    public bool HospitalVisible => _down is not null;
 
     public void Revived()
     {
-        if (_down.Visible) _downTime = 1.2;
+        if (_down is not null) _downTime = 0.3;
     }
 
     /// <summary>The choices as they were loaded, so the settings page shows them.</summary>

@@ -2,6 +2,7 @@
 // JavaScript direction (game/js/cutscenes*.js), which stays the source. Run again when dialogue or staging
 // changes. The world (index.json of a built game) is needed to keep the fixed scene places out of buildings:
 // GDE_WORLD=<map> node godot/data-src/cutscenes/export.mjs
+// Without GDE_WORLD the places of the previous export are kept (for a change that does not touch the staging).
 import { readFileSync, writeFileSync, readdirSync, openSync, readSync, closeSync, existsSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -11,7 +12,8 @@ const js = (f) => import(new URL('game/js/' + f, root));
 const json = (f) => JSON.parse(readFileSync(new URL(f, root)));
 const akte1 = await js('cutscenes_akte1.js');
 for (const f of readdirSync(new URL('game/js/', root)).filter((f) => /^cutscenes_.*\.js$/.test(f))) await js(f);
-const { openingActs, flatScene, missionScene, quickScene, sceneSpec } = { ...(await js('cutscenes.js')), ...akte1 };
+import { openingFilms, TOWER } from './opening.mjs';
+const { flatScene, missionScene, quickScene, sceneSpec } = { ...(await js('cutscenes.js')), ...akte1 };
 const { calmShots } = await js('cineshots.js');
 const { SPECS, MORE_SPECS } = akte1;
 const { sceneIdsFor } = await js('cutpreview.js');
@@ -22,6 +24,11 @@ const { decodeBlob, SECTION } = await js('gdt.js');
 const { wgsToWorld } = await js('rdnew.js');
 const { propFoot, CARRY_LOW } = await js('cutscenemodels.js');
 const { isClip } = await js('poseclips.js');
+const { sceneAmbience, sceneSfx, cueTime, STEP_GAIN } = await js('cutscenesfx.js');
+const { sceneMusicMode } = await js('sfx/cutmix.js');
+const { SCENE_MUSIC } = await js('sfx/cutmuziek.js');
+const { resolveShotLight } = await js('shotlight.js');
+const sfxKeys = json('godot/data-src/audio/sfx.json');
 
 const ACTS = [1, 2, 3, 4, 5, 6];
 const acts = ACTS.map((n) => ({
@@ -34,10 +41,18 @@ const texts = json('godot/text/story.nl.json');
 
 // the buildings of the world, read per tile as they are asked for
 const worldDir = process.env.GDE_WORLD;
-if (!worldDir || !existsSync(join(worldDir, 'index.json')))
-  throw new Error('set GDE_WORLD to a built world (directory with index.json)');
+if (worldDir && !existsSync(join(worldDir, 'index.json')))
+  throw new Error('GDE_WORLD must be a built world (directory with index.json)');
+const kept = worldDir
+  ? null
+  : new Map(
+      ACTS.flatMap((n) => json(`godot/data-src/cutscenes/cutscenes.act${n}.json`).cutscenes).map((c) => [
+        c.id,
+        c.place ?? null,
+      ]),
+    );
 const tileRefs = new Map();
-for (const name of ['index.json', 'index-provincie.json']) {
+for (const name of worldDir ? ['index.json', 'index-provincie.json'] : []) {
   if (!existsSync(join(worldDir, name))) continue;
   const index = JSON.parse(readFileSync(join(worldDir, name)));
   for (const t of Object.values(index.tiles)) {
@@ -104,12 +119,16 @@ function solid(x, y, z) {
 const looks = {};
 const missionstory = readFileSync(new URL('game/js/missionstory.js', root), 'utf8');
 const table = missionstory.slice(missionstory.indexOf('export const NPC = {'));
-for (const m of table.slice(0, table.indexOf('\n};')).matchAll(/^  (\w+): \{.*?name: '([^']+)'(.*)\},?$/gm)) {
+for (const m of table.slice(0, table.indexOf('\n};')).matchAll(/^ {2}(\w+): \{.*?name: '([^']+)'(.*)\},?$/gm)) {
   const hex = /shirt: (0x[0-9a-f]+)/.exec(m[3]);
-  looks[m[1]] = { name: m[2], shirt: hex ? Number(hex[1]) : undefined };
+  looks[m[1]] = { name: m[2], shirt: hex ? Number(hex[1]) : undefined, female: m[3].includes("variant: 'female'") };
 }
 const PAIR = { tammo: 0x2f6f9f, anita: 0xb23a48 };
 const colour = (n) => '#' + n.toString(16).padStart(6, '0');
+const womanOf = (look) =>
+  typeof look === 'string'
+    ? look === 'anita' || looks[look]?.female === true
+    : look?.variant === 'female' || look?.female === true;
 const shirtOf = (look, id) => {
   if (typeof look === 'string') return colour(PAIR[look] ?? looks[look]?.shirt ?? 0x6a7280);
   return colour(look?.shirt ?? [0x4a5a3a, 0x7a3f8f, 0x56709e, 0x8a5a2a, 0x2e7d4f][id.length % 5]);
@@ -143,6 +162,35 @@ const speakerNames = (lines) =>
     return { ...l, speaker: npc ? npc.name : l.speaker };
   });
 
+// an id of game/js/sfx/sfxlist.js as a key of godot/data-src/audio/sfx.json (or a synthetic one)
+const RENAMED = {
+  'ev:applause': 'applaus_klein',
+  'ev:engine_start': 'tractor_start',
+  'fx:wacht_klaar': 'station_chime',
+  'fx:hood_thump': 'hood_slam',
+  'ev:bell': 'synth_bell',
+  'ev:whistle': 'fluitje',
+  'ev:door_close': 'door_interior_close',
+  'ev:horn': 'car_horn_short',
+  'fx:regelkaart_papier': 'ui_page_turn',
+  'fx:horeca_hap': 'kopje_klink',
+  'fx:bridge_clunk': 'synth_clank',
+  'fx:hengel_vangst': 'haspel_draai',
+};
+const known = (key) => key.startsWith('synth_') || !!(sfxKeys[key] || sfxKeys[key + '_0']);
+function sfxKey(id, auto) {
+  const [family, name] = id.split(':');
+  const key =
+    id === 'ev:door_open'
+      ? auto
+        ? 'auto_deur_open'
+        : 'door_interior_open'
+      : (RENAMED[id] ?? (family === 'stap' ? 'stap_' + name : name));
+  return known(key) ? key : null;
+}
+const lost = [];
+let soundCues = 0;
+
 function compile(id, ids, def, lines, duration, extra = {}) {
   const time = (t) => {
     if (typeof t === 'number') return t;
@@ -168,6 +216,7 @@ function compile(id, ids, def, lines, duration, extra = {}) {
     gaze: a.gaze ?? null,
     shirt: shirtOf(a.look, key),
     hidden: !!a.hidden,
+    female: womanOf(a.look),
   }));
   const props = Object.entries(def.props || {}).map(([key, p]) => ({
     id: key,
@@ -187,7 +236,11 @@ function compile(id, ids, def, lines, duration, extra = {}) {
       return c;
     })
     .filter((c) => Object.keys(c).some((k) => !['t', 'actor', 'prop', 'dur', 'speed'].includes(k)));
-  const shots = calmShots(timed(def.shots), duration).map(({ light, offscreen, on, dt, ...s }) => s);
+  // the light of a shot (its own, else the scene's): only what differs from the world light
+  const shots = calmShots(timed(def.shots), duration).map(({ light, offscreen, on, dt, ...s }) => {
+    const { name, mix, ...parts } = resolveShotLight(def.light, light) ?? {};
+    return Object.keys(parts).length ? { ...s, light: { mix, ...parts } } : s;
+  });
   const fx = timed(def.fx)
     .filter((f) => ['naam', 'sfx'].includes(f.fx))
     .map((f) =>
@@ -196,12 +249,45 @@ function compile(id, ids, def, lines, duration, extra = {}) {
         : { t: f.t, fx: 'sfx', kind: f.kind },
     );
   if (!shots.length || shots[0].t !== 0) throw new Error(`${id}: no shot at t = 0`);
+  const sceneId = def.id || 'story-' + id;
+  const ambience = sceneAmbience(sceneId, def.set);
+  const cueLines = lines.map((l) => ({ text: l.text, at: l.at }));
+  const sounds = (sceneSfx(sceneId)?.cues || []).flatMap((q) => {
+    const at = cueTime(q, cueLines, duration);
+    if (at === null) {
+      lost.push(`${id}: no time for ${q.id}`);
+      return [];
+    }
+    const kind = sfxKey(q.id, q.auto);
+    if (!kind) {
+      lost.push(`${id}: no sound for ${q.id}`);
+      return [];
+    }
+    const gain = q.gain ?? (q.id.startsWith('stap:') ? STEP_GAIN : undefined);
+    return Array.from({ length: q.n || 1 }, (_, i) => ({
+      t: round(at + i * (q.every || 0)),
+      fx: 'sfx',
+      kind,
+      ...(gain === undefined ? {} : { gain }),
+      ...(q.at ? { at: q.at } : {}),
+    }));
+  });
+  fx.push(...sounds);
+  fx.sort((a, b) => a.t - b.t);
+  soundCues += sounds.length;
   return {
     id,
     scenes: ids,
     duration: round(duration),
     ...(def.set ? { set: def.set } : {}),
     ...extra,
+    ...(ambience ? { ambience: ambience.amb } : {}),
+    music: sceneMusicMode(
+      { id: sceneId, music: def.music },
+      cueLines.map((l, i) => ({ ...l, dur: lines[i].dur })),
+      duration,
+      SCENE_MUSIC,
+    ),
     lines: lines.map((l) => ({ scene: l.scene, line: l.line, at: round(l.at), dur: l.dur, actor: actorOf(l.speaker) })),
     actors,
     props,
@@ -277,6 +363,45 @@ function track(id, def, lines, duration, place) {
   cameras[id] = points;
 }
 
+// the camera of a film of opening.mjs (cut and dolly only) in world coordinates, for the same test
+function trackShots(id, def, duration, place) {
+  const [sin, cos] = [Math.sin(place.facing), Math.cos(place.facing)];
+  const points = [];
+  for (let t = 0; t <= duration; t += 0.5) {
+    const i = def.shots.findLastIndex((s) => s.t <= t),
+      s = def.shots[Math.max(0, i)];
+    if (s.shot === 'black') continue;
+    const end = def.shots[i + 1]?.t ?? duration;
+    const u = Math.min(1, (t - s.t) / Math.max(0.05, end - s.t)),
+      k = u * u * (3 - 2 * u);
+    const [f, side, h] = s.shot === 'cut' ? s.at : s.from.map((v, n) => v + (s.to[n] - v) * k);
+    points.push([round(place.x + f * cos - side * sin), round(place.y + f * sin + side * cos), round(h)]);
+  }
+  cameras[id] = points;
+}
+
+// the nearest spot and direction where no camera and nobody of a film of opening.mjs stands in a building
+function fitDoor(def, duration, place) {
+  const free = (at) => {
+    trackShots('opening-3', def, duration, at);
+    const [sin, cos] = [Math.sin(at.facing), Math.cos(at.facing)];
+    const stood = Object.values(def.actors).map((a) => [
+      at.x + a.at[0] * cos - a.at[1] * sin,
+      at.y + a.at[0] * sin + a.at[1] * cos,
+      0.9,
+    ]);
+    return ![...cameras['opening-3'], ...stood].some(([x, y, z]) => solid(x, y, z));
+  };
+  for (let r = 0; r <= 60; r += 3) {
+    for (let k = 0; k < (r ? 16 : 1) * 12; k++) {
+      const dir = (Math.floor(k / 12) / 16) * Math.PI * 2;
+      const at = { x: place.x + Math.cos(dir) * r, y: place.y + Math.sin(dir) * r, facing: ((k % 12) * Math.PI) / 6 };
+      if (free(at)) return at;
+    }
+  }
+  throw new Error('opening-3: no place without a building in the way');
+}
+
 // one film: the spec's staging, the flat or the standard staging of the JavaScript game
 function film(n, key, ids, { home = null, specKey = key, place = null, near = null } = {}) {
   const spec = home ? null : specFor(specKey);
@@ -299,10 +424,10 @@ function film(n, key, ids, { home = null, specKey = key, place = null, near = nu
     const fixed =
       place || (spec?.place?.at ? worldPlace(spec.place.at, ((spec.place.facing || 0) * Math.PI) / 180) : null);
     if (fixed) {
-      at = fitPlace(def, lines, duration, fixed, spec, false);
+      at = kept ? kept.get(key) : fitPlace(def, lines, duration, fixed, spec, false);
     } else if (near && spec?.align !== 'road' && !spec?.lift) {
       // no fixed place in the direction: the spot the step sends the player to, when a clean one is there
-      at = fitPlace(def, lines, duration, { ...near, facing: 0 }, spec, true);
+      at = kept ? kept.get(key) : fitPlace(def, lines, duration, { ...near, facing: 0 }, spec, true);
       if (!at) unfitted.push(key);
     }
   }
@@ -394,28 +519,21 @@ const studio = (lines, duration) => ({
   ),
 });
 
-// the opening: three acts over C00.1-3
+// the opening (opening.mjs): one film per scene C00.1-3. The city film stands at d'Olle Grieze and travels to the
+// streets it shows; moving day stands at the flat.
 {
   const ids = ['C00.1', 'C00.2', 'C00.3'];
-  const all = timeline(ids, 0.5);
-  const parts = openingActs(all);
-  if (parts.length !== 3) throw new Error('opening: expected three acts');
-  parts.forEach((a, i) => {
-    films[1].push(compile('opening-' + (i + 1), [ids[i]], a.def, a.lines, a.duration));
-  });
-  // the direction puts the names of the pair over the street shots, where the box figures show neither of them: here
-  // each card comes with that person's own close-up in the kitchen (the lines at 3 and 5)
-  const [street, kitchen] = ['opening-1', 'opening-2'].map((id) => films[1].find((f) => f.id === id));
-  for (const [name, line] of [
-    ['Tessa', 3],
-    ['Tammo', 5],
-  ]) {
-    const card = street.fx.find((f) => f.fx === 'name' && f.text === cardKey(name));
-    if (!card) continue;
-    street.fx.splice(street.fx.indexOf(card), 1);
-    kitchen.fx.push({ ...card, t: kitchen.lines[line].at });
-  }
-  kitchen.fx.sort((a, b) => a.t - b.t);
+  const [city, kitchen, moving] = openingFilms(timeline(ids, 0));
+  const add = (i, part, extra = {}) =>
+    films[1].push(compile('opening-' + i, [ids[i - 1]], part.def, part.lines, part.duration, extra));
+  const tower = { ...TOWER, facing: 0 };
+  trackShots('opening-1', city.def, city.duration, tower);
+  add(1, city, { place: tower, travels: true });
+  add(2, kitchen);
+  const flat = worldPlace(FLAT_AT, 0);
+  const door = kept ? kept.get('opening-3') : fitDoor(moving.def, moving.duration, flat);
+  trackShots('opening-3', moving.def, moving.duration, door);
+  add(3, moving, { place: { x: round(door.x), y: round(door.y), facing: round(door.facing) }, travels: true });
 }
 
 // which scenes the story plays as a film: the scene stages (and the scene a choice picks instead) and the
@@ -471,28 +589,6 @@ for (const d of careers.debutCatalog(looks)) {
   careerFilms.push(compile(d.id, [d.id], d.def, lines, d.duration));
 }
 
-// the city before the story starts (game/js/intromontage.js in short): the camera alone, then the title of
-// game/js/openingfilm.js. It films no scene; the game plays it once, before the first opening film
-{
-  const { TITLE } = await js('openingfilm.js');
-  const tower = [0, 0, 45];
-  const def = {
-    actors: {},
-    cues: [],
-    shots: [
-      { t: 0, shot: 'orbit', target: tower, radius: 150, start: 200, sweep: 45, h0: 90, h1: 70, fov: 50 },
-      { t: 6, shot: 'dolly', from: [-70, 40, 12], to: [-55, 25, 45], look: tower, fov: 46 },
-      { t: 12, shot: 'orbit', target: tower, radius: 90, start: 30, sweep: 50, h0: 35, h1: 55, fov: 50 },
-    ],
-    fx: [
-      { t: 1, fx: 'naam', text: 'Augustus. In Grunn heet dat zomer.', dur: 4 },
-      { t: 13, fx: 'naam', text: `${TITLE.kicker}: ${TITLE.title}. ${TITLE.tagline}`, dur: 5 },
-    ],
-  };
-  const place = { x: 213.81, y: 9.9, facing: 0 };
-  careerFilms.push(compile('montage', [], def, [], 19, { place }));
-}
-
 // every scene of the story data is either filmed or plain dialogue for a stated reason
 const REASONS = {
   cue: 'heard while travelling or during the action: the player keeps control',
@@ -532,14 +628,15 @@ writeFileSync(
   new URL('dialogue-only.json', dir),
   '{"format":1,"reasons":' + JSON.stringify(REASONS, null, 1) + ',"scenes":[\n' + lineJson(only) + '\n]}\n',
 );
-writeFileSync(
-  new URL('cameras.json', dir),
-  '{"format":1,"cameras":{\n' +
-    Object.entries(cameras)
-      .map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v))
-      .join(',\n') +
-    '\n}}\n',
-);
+if (!kept)
+  writeFileSync(
+    new URL('cameras.json', dir),
+    '{"format":1,"cameras":{\n' +
+      Object.entries(cameras)
+        .map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v))
+        .join(',\n') +
+      '\n}}\n',
+  );
 const table_ = {
   'cutscenes.skip': '{action:dialogue_skip}: overslaan',
   ...Object.fromEntries(Object.entries(nameKeys).map(([text, key]) => [key, text])),
@@ -555,6 +652,10 @@ console.log(
   `${out.length} cutscenes (${quick} from the standard staging), ${only.length} scenes as dialogue, ${fitted} places turned or moved`,
 );
 console.log('no clean spot, played at the player:', unfitted.join(' ') || '-');
+console.log(
+  `${out.filter((c) => c.ambience).length} films with their own ambience, ${soundCues} staged sounds, ${out.flatMap((c) => c.shots).filter((q) => q.light).length} lit shots`,
+);
+if (lost.length) console.log('lost sound cues:', lost.join('; '));
 console.log(
   'staging not used:',
   [...Object.keys(SPECS), ...Object.keys(MORE_SPECS)].filter((k) => !usedSpecs.has(k)).join(' '),

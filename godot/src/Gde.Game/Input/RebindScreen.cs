@@ -70,6 +70,18 @@ public partial class RebindScreen : PanelContainer
             Refresh();
         };
         foot.AddChild(reset);
+        foreach (var (id, _) in OneHandPresets.All)
+        {
+            var preset = new Button { Text = T($"bediening.preset.{id}"), TooltipText = T($"bediening.preset.{id}.help") };
+            preset.Pressed += () =>
+            {
+                OneHandPresets.Apply(_input.Profile.Bindings, id);
+                _input.Apply();
+                _status.Text = T($"bediening.preset.{id}.help");
+                Refresh();
+            };
+            foot.AddChild(preset);
+        }
         var close = new Button { Text = T("input.screen.close") };
         close.Pressed += () => Closed?.Invoke();
         foot.AddChild(close);

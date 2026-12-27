@@ -1,6 +1,7 @@
 using System.Globalization;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Game.Activities;
 using Gde.SideJobs;
 using Texts = Gde.SideJobs.Texts;
 
@@ -8,10 +9,8 @@ namespace Gde.Game.SideJobs;
 
 public enum SideJobInput { Use, Yes, No, Up, Down, Quit, Choice, Other }
 
-public sealed record SideJobPanelText(string Title, string Body, string Keys)
-{
-    public static readonly SideJobPanelText None = new("", "", "");
-}
+/// <summary>The goal of a running shift for the goal bar: two to four words and how far.</summary>
+public sealed record SideJobGoal(string Title, int Done, int Total);
 
 /// <summary>
 /// What one player sees and does with the side jobs: invitation, shift panel, messages, earnings and the mapping of
@@ -35,6 +34,8 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     private string _seenJob = "";
     private bool _failed;
     private double _age;
+    private TextKey? _seenPrompt;
+    private int _seenFacts;
 
     public SideJobView View { get; } = new();
     public bool Working { get; private set; }
@@ -76,13 +77,17 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         if (View.Shift != _seenShift)
         {
             (_seenShift, _seenJob, _seenRound, _seenStreak, _age, _failed) = (View.Shift, View.Job, View.Round, View.Streak, 0, false);
+            (_seenPrompt, _seenFacts) = (null, 0);
             _queue.Clear();
             if (View.ShiftNumber == 1 && flavor.Intro is { } intro)
                 foreach (var line in intro) Queue(flavor.Boss is { } boss ? T(boss) + ": " + T(line) : T(line), IntroSeconds);
             else if ((flavor.Tagline ?? flavor.Blurb) is { } tagline) Queue(NameOf(View.Job) + ": " + T(tagline), MessageSeconds);
             if (flavor.Arrive is { } arrive) Queue(T(arrive), IntroSeconds);
             if (flavor.Beat is { } open) Queue(T(View.ShiftNumber <= jobs.Data.Flavor.CardShifts ? open.First : open.Open), IntroSeconds);
+            // what is at stake is said once at the start, not kept on the card
+            if (View.ShiftNumber <= jobs.Data.Flavor.CardShifts && flavor.Card is { } card) Queue(T(card.End), IntroSeconds);
         }
+        Tell();
         if (View.Round > _seenRound)
         {
             _seenRound = View.Round;
@@ -96,22 +101,35 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         }
     }
 
+    // a long name of a customer or cargo is a message once; the card only keeps a few words
+    private void Tell()
+    {
+        if (jobs.Data.Jobs[View.Job].Kind == "desk") return;
+        if (View.Prompt is { } prompt && prompt != _seenPrompt && Long(T(prompt))) Queue(T(prompt), IntroSeconds);
+        _seenPrompt = View.Prompt;
+        if (View.Facts.Count > _seenFacts)
+            foreach (var fact in View.Facts)
+                if (Long(T(fact))) Queue(T(fact), IntroSeconds);
+        _seenFacts = View.Facts.Count;
+    }
+
+    private const int ShortWords = 4;
+    private static bool Long(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > ShortWords;
+
     private void Queue(string text, double seconds) => _queue.Enqueue((ActionKey(text), seconds));
 
     // the port's action key; the JavaScript texts name it as {E} or {SPACE}
     private static string ActionKey(string text) => text.Replace("{E}", "E").Replace("{SPACE}", "E");
 
-    /// <summary>The rule card of the first shifts of a job: goal, what is at stake and the steps.</summary>
-    private IEnumerable<string> Card()
+    /// <summary>The steps of the rule card of the first shifts, while their moment lasts; without its label.</summary>
+    private IEnumerable<string> Steps()
     {
         if (View.ShiftNumber > jobs.Data.Flavor.CardShifts || jobs.Data.FlavorOf(View.Job).Card is not { } card) yield break;
         foreach (var rule in card.Rules)
         {
             if (_age < rule.After || _age > rule.After + rule.Seconds) continue;
-            yield return T(card.Goal);
-            yield return T(card.End);
             var steps = rule.Steps.Length > 0 ? string.Join(" → ", rule.Steps.Select(s => T(s))) : rule.Action is { } action ? T(action) : "";
-            yield return T(rule.Label) + ": " + steps;
+            yield return ActionKey(steps);
         }
     }
 
@@ -206,7 +224,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
                 Post(new SideJobAct(me));
                 return true;
             case SideJobInput.Up or SideJobInput.Down:
-                if (def.Kind != "weigh" && def.Id != "telefoonrave") return false;
+                if (def.Kind is not ("weigh" or "taxi") && def.Id != "telefoonrave") return false;
                 Post(new SideJobAdjust(me, input == SideJobInput.Up ? 1 : -1));
                 return true;
             case SideJobInput.Choice:
@@ -222,6 +240,8 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     private bool ActsNow(SideJobDef def) => def.Kind switch
     {
         "rhythm" or "weigh" => true,
+        "moving" => Within(View.Marker, MovingRun.Reach + 0.8),
+        "depot" => Within(View.Marker, View.Aboard == SideJobLoad.None ? DepotRun.GrabRadius : DepotRun.LoadRadius) || AnyDot(Texts.DepotPick, DepotRun.GrabRadius) || AnyDot(Texts.DepotOwner, DepotRun.CalmRadius),
         "rules" => def.Id == "kermisdraai" || def.Id == "brugdienst" && def.Start.DistanceTo(Here) <= PostReach || def.Id == "strandpost" && Within(View.Marker, CallReach),
         "papers" => View.Goal == Texts.PaperDeliver && (Within(View.Marker, PaperRun.ThrowRange) || AnyDot(Texts.PaperDeliver, PaperRun.ThrowRange) || AnyDot(Texts.PaperBinMarker, BinReach)),
         "field" => def.Id == "fruitplukken" && AnyDot(Texts.Pick, FruitReach),
@@ -291,78 +311,112 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     {
         var text = T(notice.Text);
         var value = (int)Math.Round(notice.Value);
-        if (notice.Of is { } of) return text.Replace("{0}", T(of));
+        if (notice.Of is { } of) return text.Contains("{1}") ? text.Replace("{0}", value.ToString(Dutch)).Replace("{1}", T(of)) : text.Replace("{0}", T(of));
         if (text.Contains("{0}")) return text.Replace("{0}", value.ToString(Dutch));
         if (notice.Text == Texts.Collected && value > 1) return text + " · " + F("sidejobsui.addresses", value);
         if (notice.Text == Texts.Picked || notice.Text == Texts.Served || notice.Text == Texts.StageDone || notice.Text == Texts.Delivered) return value > 0 ? $"{text} ({value})" : text;
-        if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", value);
+        if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", Gde.Ui.HudText.BlockText(value / 100.0));
         if (notice.Text == Texts.Coupled || notice.Text == Texts.Unloading) return text + " · " + F("sidejobsui.seconds", value);
         return text;
     }
 
-    public SideJobPanelText Panel()
+    /// <summary>Where the running shift wants the player, for the beacon and the maps; null without a shift.</summary>
+    public WorldPos? GoalAt => Working ? View.Marker : null;
+
+    /// <summary>The goal of the running shift in a few words; the whole sentence where there is no shorter one.</summary>
+    public string ShortGoal(TextKey goal)
     {
-        if (!Working) return SideJobPanelText.None;
+        var key = "ui_c.goal." + goal.Id;
+        var text = T(key);
+        return ActionKey(text == key ? T(goal) : text);
+    }
+
+    /// <summary>For the goal bar; null without a shift, so the story comes back by itself.</summary>
+    public SideJobGoal? Goal => Working ? new SideJobGoal(ShortGoal(View.Goal), View.Done, View.Total > 1 ? View.Total : 0) : null;
+
+    /// <summary>The goal bar during a shift (hud_panel.js: the shift goes before the story); null without a shift.
+    /// The goal is the last line before the distance: that is what the bar shows of a pushed text.</summary>
+    public string? GoalText(WorldPos from)
+    {
+        if (!Working) return null;
+        var text = NameOf(View.Job);
+        if (View.Total > 1) text += "\n" + F("sidejobsui.progress", View.Done, View.Total);
+        text += "\n" + ShortGoal(View.Goal);
+        if (View.Marker is { } marker) text += $"\n{marker.DistanceTo(from):0} m";
+        return text;
+    }
+
+    private readonly CardModel _card = new();
+
+    /// <summary>The card of the running shift: only what the player needs now. Empty without a shift.</summary>
+    /// <param name="goalInBar">False while the goal bar says something else: then the card names the goal.</param>
+    public CardModel Card(bool goalInBar = true)
+    {
+        _card.Title = _card.Clock = _card.PipsIcon = "";
+        _card.Rows.Clear();
+        _card.Keys.Clear();
+        if (!Working) return _card;
         var v = View;
         var def = jobs.Data.Jobs[v.Job];
-        var lines = new List<string> { ActionKey(T(v.Goal)) };
-        lines.AddRange(Card().Select(ActionKey));
-        if (v.Prompt is { } prompt) lines.Add(T(prompt));
-        foreach (var fact in v.Facts) lines.Add("• " + T(fact));
-        if (def.Kind == "fryer") lines.AddRange(v.Options.GroupBy(o => o).Select(g => F("sidejobsui.order_line", g.Count(), T(g.Key))));
-        else
-            for (var i = 0; i < v.Options.Count; i++) lines.Add($"{i + 1}. {T(v.Options[i])}");
-        if (v.Total > 1) lines.Add(F("sidejobsui.progress", v.Done, v.Total));
-        if (Measure(def) is { Length: > 0 } measure) lines.Add(measure);
+        if ((v.TimeLeft ?? v.ShiftLeft) is { } left) _card.Clock = CardModel.Time(left);
         if (v.Quality is { } quality)
-            lines.Add(F("sidejobsui.quality." + (def.Kind is "taxi" or "delivery" or "freight" ? def.Kind : "other"), (int)Math.Round(quality * 100)));
-        if (v.TimeLeft is { } left) lines.Add(F("sidejobsui.time_left", Clock(left)));
-        if (v.ShiftLeft is { } shiftLeft) lines.Add(F("sidejobsui.shift_left", Clock(shiftLeft)));
-        if (v.Marker is { } marker) lines.Add(F("sidejobsui.distance", (int)Math.Round(marker.DistanceTo(Here))));
-        lines.Add(F("sidejobsui.earned", _earned));
-        if (!v.Leader && v.CanHelp) lines.Add(T("sidejobsui.can_help"));
-        return new SideJobPanelText(NameOf(v.Job), string.Join('\n', lines), Keys(def));
+        {
+            _card.PipsIcon = def.Kind switch { "delivery" => "thermometer", "freight" => "package", "taxi" => "heart", _ => "star" };
+            _card.Pips = (int)Math.Round(Math.Clamp(quality, 0, 1) * 5);
+        }
+        if (!goalInBar) _card.Rows.Add(new CardRow(ShortGoal(v.Goal), "navigation-arrow"));
+        foreach (var step in Steps()) _card.Rows.Add(new CardRow(step));
+        var desk = def.Kind == "desk";
+        if (v.Prompt is { } prompt && (desk || !Long(T(prompt)))) _card.Rows.Add(new CardRow(T(prompt)));
+        foreach (var fact in v.Facts)
+            if (desk || !Long(T(fact))) _card.Rows.Add(new CardRow(T(fact)));
+        if (def.Kind == "fryer")
+            foreach (var order in v.Options.GroupBy(o => o))
+                _card.Rows.Add(new CardRow(F("sidejobsui.order_line", order.Count(), T(order.Key))));
+        else
+            for (var i = 0; i < v.Options.Count; i++) _card.Rows.Add(new CardRow(T(v.Options[i]), Mark: (i + 1).ToString(Dutch)));
+        if (Measure(def) is { } measure) _card.Rows.Add(measure);
+        if (_earned > 0) _card.Rows.Add(new CardRow("€" + _earned.ToString("N0", Dutch), "coins"));
+        if (!v.Leader && v.CanHelp) _card.Keys.Add(new CardKey("handshake", ["foot_interact"]));
+        Keys(def, _card.Keys);
+        return _card;
     }
 
-    private static string Clock(double seconds)
-    {
-        var s = (int)Math.Ceiling(Math.Max(0, seconds));
-        return $"{s / 60}:{s % 60:00}";
-    }
-
-    private string Measure(SideJobDef def)
+    // a number with its sign, not a sentence
+    private CardRow? Measure(SideJobDef def)
     {
         var v = View;
         var value = (int)Math.Round(v.Value);
         var target = (int)Math.Round(v.Target);
-        if (def.Kind == "papers") return F("sidejobsui.papers", value);
-        if (def.Kind == "delivery") return F("sidejobsui.portions", value);
-        if (def.Kind == "weigh") return F("sidejobsui.scales", value, target);
-        if (def.Kind == "freight") return F("sidejobsui.freight_price", target);
+        if (def.Kind == "papers") return new(value.ToString(Dutch), "newspaper");
+        if (def.Kind == "delivery") return new(value.ToString(Dutch), "package");
+        if (def.Kind == "weigh") return new(F("ui_c.scales", value, target), "gauge");
+        if (def.Kind == "freight") return new("€" + target.ToString("N0", Dutch), "coins");
         if (def.Kind == "timetable")
-            return v.Goal == Texts.BusHold ? F("sidejobsui.hold", value) : value >= 0 ? F("sidejobsui.due_in", value) : F("sidejobsui.late", -value);
-        if (def.Id == "telefoonrave") return F("sidejobsui.volume", value);
-        if (def.Id == "brugdienst") return F("sidejobsui.bridge", value, target);
-        if (def.Id == "melkrit") return F("sidejobsui.tank", value);
-        return "";
+            return v.Goal == Texts.BusHold ? new(F("ui_c.seconds", value), "hourglass")
+                : value >= 0 ? new(F("ui_c.seconds", value), "bus") : new(F("ui_c.late", -value), "warning");
+        if (def.Id == "telefoonrave") return new(value.ToString(Dutch), "speaker-high");
+        if (def.Id == "brugdienst") return new(F("ui_c.bridge", value, target), "boat");
+        if (def.Id == "melkrit") return new(F("ui_c.tank", value), "thermometer");
+        return null;
     }
 
-    private string Keys(SideJobDef def)
+    private static void Keys(SideJobDef def, List<CardKey> into)
     {
-        var help = def.Kind switch
+        string[] use = ["foot_interact"], updown = ["menu_up", "menu_down"];
+        switch (def.Kind)
         {
-            "desk" => "sidejobsui.keys.choose",
-            "fryer" => "sidejobsui.keys.fry",
-            "weigh" => "sidejobsui.keys.weigh",
-            "rhythm" => "sidejobsui.keys.beat",
-            "papers" => "sidejobsui.keys.throw",
-            "field" when def.Id == "fruitplukken" => "sidejobsui.keys.pick",
-            "watch" => "sidejobsui.keys.volume",
-            "rules" when def.Id == "kermisdraai" => "sidejobsui.keys.beat",
-            "rules" when def.Id == "brugdienst" => "sidejobsui.keys.bridge",
-            "rules" when def.Id == "strandpost" => "sidejobsui.keys.answer",
-            _ => null,
-        };
-        return (help is null ? "" : T(help) + " · ") + T("sidejobsui.keys.quit");
+            case "desk": into.Add(new CardKey("list-checks", [], "1-3")); break;
+            case "fryer": into.Add(new CardKey("cooking-pot", [], "1-5")); break;
+            case "weigh": into.Add(new CardKey("gauge", updown)); into.Add(new CardKey("package", use)); break;
+            case "rhythm": into.Add(new CardKey("music-notes", use)); break;
+            case "papers": into.Add(new CardKey("newspaper", use)); break;
+            case "watch": into.Add(new CardKey("speaker-high", updown)); break;
+            case "field" when def.Id == "fruitplukken": into.Add(new CardKey("hand-grabbing", use)); break;
+            case "rules" when def.Id == "kermisdraai": into.Add(new CardKey("music-notes", use)); break;
+            case "rules" when def.Id == "brugdienst": into.Add(new CardKey("boat", use)); break;
+            case "rules" when def.Id == "strandpost": into.Add(new CardKey("megaphone", use)); break;
+        }
+        into.Add(new CardKey("x-circle", ["minigame_quit"]));
     }
 }

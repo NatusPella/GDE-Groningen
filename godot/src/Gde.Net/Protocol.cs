@@ -4,10 +4,10 @@ using Gde.Core;
 
 namespace Gde.Net;
 
-public enum PacketType : byte { Hello = 1, Welcome, Data, Ack, Input, Snapshot, Ping, Pong, Bye }
+public enum PacketType : byte { Hello = 1, Welcome, Data, Ack, Input, Snapshot, Ping, Pong, Bye, Session }
 
 /// <summary>First byte of every reliable message.</summary>
-internal enum MessageKind : byte { Command = 1, Event, Handover, HandoverReady, HandoverGo, HandoverAbort, HostChanging, State }
+internal enum MessageKind : byte { Command = 1, Event, Handover, HandoverReady, HandoverGo, HandoverAbort, HostChanging, State, Code }
 
 public enum RejectReason : byte { None, Game, Protocol, Version, Tiles, Story, Full, Password, Banned, Timeout, Closed }
 
@@ -27,7 +27,7 @@ public sealed record HandshakeInfo(string Version, string Tiles = "-", string St
 
 public static class Protocol
 {
-    public const int Version = 6;
+    public const int Version = 10;
     private const byte Magic = 0x47;
 
     public const int SnapshotHz = 20;
@@ -77,22 +77,41 @@ public static class Protocol
         CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(a)), SHA256.HashData(Encoding.UTF8.GetBytes(b)));
 }
 
-/// <summary>Slows down password guessing without ever locking out the whole session.</summary>
+/// <summary>
+/// Slows down password guessing per origin, so somebody who guesses never locks out the others. Memory only.
+/// </summary>
 internal sealed class GuessBrake
 {
-    private const int Allowed = 10;
+    private const int Allowed = 10, MaxSources = 1000;
     private const double Window = 600, Pace = 10;
-    private readonly List<double> _wrong = [];
-    private double _lastJudged = double.NegativeInfinity;
 
-    public bool Admit(double now)
+    private sealed class Origin
     {
-        _wrong.RemoveAll(t => now - t >= Window);
-        if (_wrong.Count < Allowed) return true;
-        if (now - _lastJudged < Pace) return false;
-        _lastJudged = now;
+        public readonly List<double> Wrong = [];
+        public double LastJudged = double.NegativeInfinity;
+    }
+
+    private readonly Dictionary<long, Origin> _origins = [];
+
+    public bool Admit(long source, double now)
+    {
+        if (!_origins.TryGetValue(source, out var origin)) return true;
+        origin.Wrong.RemoveAll(t => now - t >= Window);
+        if (origin.Wrong.Count < Allowed) return true;
+        if (now - origin.LastJudged < Pace) return false;
+        origin.LastJudged = now;
         return true;
     }
 
-    public void Wrong(double now) => _wrong.Add(now);
+    public void Wrong(long source, double now)
+    {
+        if (!_origins.TryGetValue(source, out var origin))
+        {
+            if (_origins.Count >= MaxSources)
+                foreach (var old in _origins.Where(o => o.Value.Wrong.All(t => now - t >= Window)).Select(o => o.Key).ToList()) _origins.Remove(old);
+            if (_origins.Count >= MaxSources) _origins.Clear();
+            _origins[source] = origin = new Origin();
+        }
+        if (origin.Wrong.Count < Allowed * 2) origin.Wrong.Add(now);
+    }
 }

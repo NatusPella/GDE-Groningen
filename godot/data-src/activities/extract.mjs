@@ -66,6 +66,24 @@ out('courses.json', {
       ]),
     },
     hogelandrit: { radius: HL.radius, points: HL.checkpoints.map(pt) },
+    // the eleven bridges of the Diepenring and the finish at the Spilsluizen (rondvaartchase.js CHECKPOINTS)
+    bruggen: {
+      radius: 26,
+      points: [
+        [224.09, -280.18],
+        [454.24, -58.47],
+        [513.04, 103.64],
+        [606.08, 275.25],
+        [728.05, 498.73],
+        [365.39, 756.36],
+        [73.05, 840.68],
+        [-196.58, 781.67],
+        [-373.44, 324.51],
+        [-451.86, 125.46],
+        [-273.74, -139.16],
+        [-62.93, -241.26],
+      ].map(([x, y]) => ({ x, y })),
+    },
     kartbaan: { radius: 12, points: kart },
   },
 });
@@ -118,11 +136,16 @@ const sets = {
 const meta = JSON.parse(readFileSync(new URL('../../../game/stad.json', here), 'utf8')).meta;
 sets.eierballen = {
   radius: 2.5,
+  allBonus: 1000,
   items: CITY_EGGS.map((e) => {
     const at = eggAnchor(e, meta),
       angle = ((eggHash(e.key) % 3600) / 3600) * Math.PI * 2;
     const spot = at ? pt({ x: at.x + Math.cos(angle) * at.off, y: at.y + Math.sin(angle) * at.off }) : {};
-    return item('eierballen', eggId(e.key), e.title || e.titel || eggId(e.key), { anchor: e.at || e.key, ...spot });
+    return item('eierballen', eggId(e.key), e.title || e.titel || eggId(e.key), {
+      reward: 50,
+      anchor: e.at || e.key,
+      ...spot,
+    });
   }),
 };
 sets.geheimen = {

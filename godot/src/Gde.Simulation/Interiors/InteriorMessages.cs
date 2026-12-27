@@ -38,6 +38,8 @@ public interface IInteriorSurroundings
     int Day => 1;
     int Stars(PlayerId player) => 0;
     bool Owns(PlayerId player, long building) => false;
+    /// <summary>Outside the opening hours of a business (never a home).</summary>
+    bool Closed(PlayerId player, InteriorPlan plan) => false;
     bool HasLoadedGun(PlayerId player) => false;
 }
 

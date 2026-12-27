@@ -37,9 +37,14 @@ public sealed partial class PoliceSystem : ISystem
     public string Key => "police";
 
     /// <summary>A choice of the whole group, saved by whoever owns the difficulty options.</summary>
+    /// <summary>The player's own option for what an arrest costs; without it the settings of the world decide.</summary>
+    public Func<PlayerId, double>? FineScale { get; set; }
     public PoliceSettings Settings { get; set; }
 
     public IReadOnlyList<SpeedCamera> Cameras => _cameras;
+
+    /// <summary>Share of a traffic fine this player pays (council policy); set by the game.</summary>
+    public Func<PlayerId, double> FineFactor { get; set; } = static _ => 1;
 
     public PoliceStatus Status(PlayerId player)
     {
@@ -99,6 +104,7 @@ public sealed partial class PoliceSystem : ISystem
             UpdateArrest(file, player, context);
         }
         UpdateUnits(context);
+        Crashes(context);
         UpdateShots(context);
     }
 
@@ -127,7 +133,11 @@ public sealed partial class PoliceSystem : ISystem
         {
             case PlayerJoined joined: File(joined.Player); break;
             case CrimeCommitted crime: Crime(crime, context); break;
+            case Gde.Combat.NpcHit hit: OfficerHit(hit, context); break;
+            case Gde.Combat.VehicleStruck struck: UnitStruck(struck, context); break;
+            case Gde.Pedestrians.PedestrianImpact impact: OfficerKnocked(impact, context); break;
             case PoliceOffence offence: Judge(offence, context); break;
+            case JobAccident settled when Find(settled.Player) is { } boss: Clear(boss, context); break;
             case WitnessReported report: Reported(report, context); break;
             case StoryWanted story: Staged(story, context); break;
             case Disguised disguise: Shaken(disguise, context); break;
@@ -175,9 +185,7 @@ public sealed partial class PoliceSystem : ISystem
                 Burglary(file, player, crime.Where, seen, context);
                 return;
             case CrimeKind.Collision:
-                // a bump counts against a patrol car only; whoever knocks somebody over says so with PoliceOffence
-                if (!UnitWithin(crime.Where, Rules.CopBumpRange)) return;
-                Raise(file, player, crime.Where, Rules.Weight(Police.Offence.CopBump), PoliceText.WhyCollision, false, context);
+                // a bump is no crime; hitting a person or a police car is reported with PoliceOffence
                 return;
             default:
                 Raise(file, player, crime.Where, (Rules.Severity(crime.Kind), Rules.MaxStars),
@@ -220,6 +228,13 @@ public sealed partial class PoliceSystem : ISystem
             if (now - file.GunAt < Rules.GunfireEvery) return;
             file.GunAt = now;
         }
+        if (offence.Kind == Police.Offence.CopBump)
+        {
+            // one crash, however many contacts it makes (pedestrians.js)
+            var now = Now(context);
+            if (now - file.CopCrashAt <= Rules.CopBumpEvery) return;
+            file.CopCrashAt = now;
+        }
         var why = offence.Kind switch
         {
             Police.Offence.PedHit or Police.Offence.PedKill => PoliceText.WhyPedestrian,
@@ -251,7 +266,8 @@ public sealed partial class PoliceSystem : ISystem
         SimContext context, Offence? offence = null)
     {
         var now = Now(context);
-        var seen = PoliceSees(where);
+        // the officers in a car that is hit always know (crime.js copBump seen)
+        var seen = offence == Police.Offence.CopBump || PoliceSees(where);
         file.Heat = Math.Max(0, file.Heat - Math.Max(0, now - file.HeatAt) * Rules.HeatCoolPerSecond);
         file.HeatAt = now;
         var known = now < file.KnownUntil ? Rules.KnownFactor : 1;
@@ -319,7 +335,7 @@ public sealed partial class PoliceSystem : ISystem
     {
         var best = double.PositiveInfinity;
         for (var i = 0; i < _units.Length; i++)
-            if (_units[i].Active && _units[i].Kind != PoliceUnitKind.Helicopter) best = Math.Min(best, _units[i].Position.DistanceTo(where));
+            if (_units[i].Active && !_units[i].Down && _units[i].Kind != PoliceUnitKind.Helicopter) best = Math.Min(best, _units[i].Position.DistanceTo(where));
         return best;
     }
 
@@ -395,7 +411,7 @@ public sealed partial class PoliceSystem : ISystem
             PoliceUnitKind.Helicopter => Rules.HeliSeeRadius,
             _ => Rules.SeeRangeCar,
         };
-        return unit.Position.DistanceTo(where) < range && (unit.Kind == PoliceUnitKind.Helicopter || _surroundings.SightClear(unit.Position, where));
+        return !unit.Down && unit.Position.DistanceTo(where) < range && (unit.Kind == PoliceUnitKind.Helicopter || _surroundings.SightClear(unit.Position, where));
     }
 
     private bool PoliceSees(WorldPos where)
@@ -493,7 +509,7 @@ public sealed partial class PoliceSystem : ISystem
                 for (var i = 0; i < _units.Length && mode == 0; i++)
                 {
                     var u = _units[i];
-                    if (!u.Active || u.Kind == PoliceUnitKind.Helicopter) continue;
+                    if (!u.Active || u.Down || u.Kind == PoliceUnitKind.Helicopter) continue;
                     var d = u.Position.DistanceTo(player.Position);
                     if (u.Kind == PoliceUnitKind.Foot) { if (d < (inVehicle ? Rules.CarBustCopRange : Rules.FootBustRange)) mode = inVehicle ? 2 : 1; }
                     else if (inVehicle && u.Speed <= 3 && d < Rules.CarBustCarRange) mode = 2;
@@ -520,7 +536,7 @@ public sealed partial class PoliceSystem : ISystem
     private void Arrest(PlayerFile file, Player player, SimContext context)
     {
         var stars = file.Stars;
-        var fine = _surroundings.ArrestIsFree(file.Player) ? 0 : Rules.BustFine(stars, _wallet.Balance(file.Player), Settings.Fines);
+        var fine = _surroundings.ArrestIsFree(file.Player) ? 0 : Rules.BustFine(stars, _wallet.Balance(file.Player), FineScale?.Invoke(file.Player) ?? Settings.Fines);
         if (fine > 0 && !_wallet.TrySpend(file.Player, fine, PoliceText.FineArrest, context)) fine = 0;
         file.Heat = 0;
         file.Calling = false;
@@ -534,7 +550,7 @@ public sealed partial class PoliceSystem : ISystem
 
     private long Charge(PlayerFile file, TextKey reason, SimContext context)
     {
-        var fine = Math.Min(Rules.SpeedFine, _wallet.Balance(file.Player));
+        var fine = Math.Min((long)Math.Round(Rules.SpeedFine * FineFactor(file.Player)), _wallet.Balance(file.Player));
         if (fine <= 0 || !_wallet.TrySpend(file.Player, fine, reason, context)) return 0;
         context.Publish(new PlayerFined(file.Player, fine, reason));
         return fine;
@@ -549,7 +565,7 @@ public sealed partial class PoliceSystem : ISystem
         for (var i = 0; i < _units.Length && !watched; i++)
         {
             var u = _units[i];
-            watched = u.Active && u.Position.DistanceTo(where) < Rules.SpeedingWatchRange && _surroundings.SightClear(u.Position, where);
+            watched = u.Active && !u.Down && u.Position.DistanceTo(where) < Rules.SpeedingWatchRange && _surroundings.SightClear(u.Position, where);
         }
         if (!watched) return;
         file.SpeedingAt = now;

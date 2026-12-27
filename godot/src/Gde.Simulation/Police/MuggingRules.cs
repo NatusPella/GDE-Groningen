@@ -12,8 +12,8 @@ public static class MuggingRules
     public const double Share = 0.2, Cooldown = 420, FirstGrace = 90, HazardPerSecond = 1.0 / 190, WarnFrom = 0.35;
     public const double SnatchReach = 1.3, CatchReach = 1.8, CatchGrace = 1.2, GiveUpAfter = 30, GiveUpDistance = 75;
     public const double ApproachSeconds = 7, SpawnMin = 10, SpawnMax = 15, ApproachSpeed = 3.4;
-    // game/js runs 6.0 against a runner of 6.8; here a runner does 5.5
-    public const double FleeSpeed = 4.8;
+    // muggingrules.js fleeSpeed, against a runner of Stance.RunSpeed (6.8)
+    public const double FleeSpeed = 6.0;
 
     public readonly record struct Risk(int Tier, TextKey Why);
 

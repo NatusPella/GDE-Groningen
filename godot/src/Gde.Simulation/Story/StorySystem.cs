@@ -1,5 +1,6 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
+using Gde.Challenge;
 using Gde.Core;
 using Gde.Combat;
 using Gde.Economy;
@@ -13,7 +14,7 @@ namespace Gde.Story;
 /// one player and shared by those who accept, without extra rights for anyone. Every member who finishes
 /// it gets the step in their own story and, once, the full reward.
 /// </summary>
-public sealed partial class StorySystem(StoryContent content, IWallet wallet, IStoryFacts facts) : ISystem
+public sealed partial class StorySystem(StoryContent content, IWallet wallet, IStoryFacts facts) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     /// <summary>Seconds in which a late "yes" still counts for timed missions.</summary>
     public const double JoinWindow = 15;
@@ -23,11 +24,16 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     public const double ResumeSeconds = 45;
     /// <summary>Each player's own share of a mission reward (difficulty); unset is all of it.</summary>
     public Func<PlayerId, double>? RewardScale { get; set; }
+    /// <summary>A run takes the time and quicktime options of whoever started it.</summary>
+    public Func<PlayerId, DifficultyOptions>? Options { get; set; }
+    /// <summary>Each player's own difficulty; unset is the standard one.</summary>
+    public Func<PlayerId, Difficulty>? DifficultyOf { get; set; }
     /// <summary>The light help stretches every time limit by this.</summary>
     public const double HelpTime = 1.5;
     /// <summary>A step may be skipped after one failed attempt, or after this long (game/js/storyskip.js).</summary>
     public const double SkipStuckSeconds = 300;
     public const double SkipPayShare = 0.5;
+    internal const string Hijacked = "hijacked";
 
     private readonly List<PlayerStory> _players = [];
     private readonly List<StoryRun> _missions = [];
@@ -40,6 +46,15 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     public StepDef? CurrentStep(PlayerId player) => Find(player) is { } p && Next(p) is var i && i >= 0 && i < content.Steps.Length ? content.Steps[i] : null;
     public StoryRun? ActivityOf(PlayerId player) => Find(player)?.Activity;
     public StoryRun? MissionOf(PlayerId player) => Find(player)?.Mission;
+
+    /// <summary>The side mission that starts where the player stands and that they have not done, or null.</summary>
+    public StepDef? SideAt(PlayerId player, WorldPos at)
+    {
+        var steps = content.Steps;
+        for (var i = 0; i < steps.Length; i++)
+            if (steps[i] is { Side: true, Start: { } start } step && start.Contains(at) && !IsDone(player, step.Id)) return step;
+        return null;
+    }
 
     public bool IsTessa(PlayerId player) => Find(player)?.Tessa == true;
 
@@ -107,6 +122,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         }
     }
 
+    /// <summary>A newcomer whose own progress is still on its way: nothing starts by itself for them yet.</summary>
+    public Func<PlayerId, bool>? Waits { get; set; }
+
     public void Tick(SimContext context)
     {
         var players = context.Players;
@@ -115,7 +133,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             if (!players[i].Connected) continue;
             var p = State(players[i].Id);
             if (p.Activity is { } activity) Advance(activity, context);
-            if (p.Activity is null) StartActivity(p, context);
+            if (p.Activity is null && Waits?.Invoke(p.Id) != true) StartActivity(p, context);
             if (CurrentStep(p.Id) is { } current && p.Mission is null)
             {
                 if (p.IdleStep != current.Id) (p.IdleStep, p.Idle) = (current.Id, 0);
@@ -127,6 +145,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     }
 
     // ---- players and steps
+
+    /// <summary>How often this player has failed this step since it last went well.</summary>
+    public int Failures(PlayerId player, string step) => Find(player)?.Fails.GetValueOrDefault(step) ?? 0;
 
     private PlayerStory? Find(PlayerId id)
     {
@@ -161,7 +182,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             // optional steps only, and not ahead of where the main line is
             p.Pick = null;
             p.Next = -1;
-            if (i < 0 || !content.Steps[i].Optional || p.Done.Contains(step) || i > Next(p)) return;
+            if (i < 0 || !content.Steps[i].Optional || content.Steps[i].Side || p.Done.Contains(step) || i > Next(p)) return;
         }
         p.Pick = step;
         p.Next = -1;
@@ -217,8 +238,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     {
         if (p.Mission is not null || context.Find(p.Id) is not { } player) return;
         var index = content.IndexOf(stepId);
-        if (index < 0 || index != Next(p)) return;
+        if (index < 0) return;
         var step = content.Steps[index];
+        if (step.Side ? p.Done.Contains(step.Id) : index != Next(p)) return;
         if (step.Kind != StepKind.Mission || !step.Built || !step.Start!.Contains(player.Position)) return;
         if (Unmet(step, p.Id) is { } missing)
         {
@@ -226,11 +248,19 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
 
-        var run = new StoryRun(++_lastRun, step) { TimeLeft = step.TimeLimit * (help ? HelpTime : 1), Help = help };
+        var level = DifficultyOf?.Invoke(p.Id) ?? Difficulty.Standaard;
+        var options = Options?.Invoke(p.Id);
+        var run = new StoryRun(++_lastRun, step)
+        {
+            Help = help, Level = level, QuickTime = options?.QuickTime ?? default,
+            TimeScale = (help ? HelpTime : 1) * (options?.Time ?? MissionPace.Of(level).Time),
+            CatchScale = (help ? HelpTime : 1) * (options?.TimeFactor ?? MissionPace.Of(level).Time),
+        };
+        if (step.TimeLimit > 0) run.TimeLeft = run.Limit(step.TimeLimit);
         if (p.Checkpoints.TryGetValue(step.Id, out var cp) && cp.Stage < step.Stages.Length)
         {
             run.Stage = cp.Stage;
-            if (step.TimeLimit > 0) run.TimeLeft = Math.Max(cp.TimeLeft, ResumeSeconds) * (help ? HelpTime : 1);
+            if (step.TimeLimit > 0) run.TimeLeft = Math.Max(cp.TimeLeft * (options?.Time ?? 1), ResumeSeconds);
         }
         else cp = null;
         run.MemberList.Add(p.Id);
@@ -239,7 +269,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (cp is not null)
             foreach (var (tag, at) in cp.Tags) run.Tags[tag] = at;
         // resumed inside a window: a fresh one
-        if (step.Window is { } window && run.Stage > window.From && run.Stage <= window.Until) run.WindowLeft = window.Seconds * (help ? HelpTime : 1);
+        if (step.Window is { } window && run.Stage > window.From && run.Stage <= window.Until) run.WindowLeft = run.Limit(window.Seconds);
         Cue(step, CueWhen.Start, p.Id, context);
         Enter(run, context);
         if (cp is not null && run.Stage == cp.Stage) (run.Count, run.Damage) = (cp.Count, cp.Damage);
@@ -256,13 +286,13 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private string? Unmet(StepDef step, PlayerId player)
     {
         foreach (var fact in step.Requires)
-            if (!facts.Has(player, fact)) return fact;
+            if (fact.StartsWith("done:", StringComparison.Ordinal) ? !IsDone(player, fact["done:".Length..]) : !facts.Has(player, fact)) return fact;
         return null;
     }
 
     private void Invite(StoryRun run, PlayerStory p, SimContext context) =>
         context.Publish(new MissionInvited(p.Id, run.Id, run.Step.Id, run.MemberList[0],
-            !p.Done.Contains(run.Step.Id) && content.IndexOf(run.Step.Id) > Next(p)));
+            !run.Step.Side && !p.Done.Contains(run.Step.Id) && content.IndexOf(run.Step.Id) > Next(p)));
 
     private bool MayJoin(StoryRun run, PlayerStory p)
     {
@@ -303,7 +333,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (stage == 0) return null;
         // choices that will be made again must not leave their tag behind
         var tags = run.Tags.Where(t => t.Value < stage).ToDictionary();
-        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, run.TimeLeft, run.Damage, tags);
+        // saved without the options of this run, so another level resumes fairly
+        var left = double.IsFinite(run.TimeLeft) ? Math.Max(1, run.TimeLeft / run.TimeScale) : run.Step.TimeLimit;
+        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, left, run.Damage, tags);
     }
 
     private static void Remember(StoryRun run, PlayerStory p)
@@ -346,7 +378,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     {
         var stage = run.Current;
         static TextKey? Key(string? id) => id is null ? null : new TextKey(id);
-        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, Key(stage.Label), Key(stage.Say),
+        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, Key(stage.Label), Key(run.HasTag(Hijacked) ? stage.SayHijacked ?? stage.Say : stage.Say),
             Key(stage.Card?.Goal), Key(stage.Card?.Pressure), Key(stage.Card?.Outcome)));
         foreach (var scene in run.Playing) context.Publish(new SceneCued(player, scene));
         foreach (var scene in stage.Cues) context.Publish(new SceneCued(player, scene));
@@ -367,7 +399,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         }
         Prepare(run);
         if (stage.Clock is { } hour) StageClock?.Invoke(hour, stage.ClockIfDay, run, context);
-        if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (window.Seconds * (run.Help ? HelpTime : 1), false);
+        if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (run.Limit(window.Seconds), false);
         foreach (var id in run.MemberList)
         {
             Announce(run, id, context);
@@ -443,7 +475,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private void Award(StoryRun run, StepDef step, MedalDef medal, PlayerStory p, SimContext context)
     {
         var hurt = Math.Max(run.HurtBy.GetValueOrDefault(p.Id), run.Damage);
-        HazardRules.MedalTime(run.Age, hurt, run.Stars.GetValueOrDefault(p.Id), medal, out var tier);
+        var target = MissionPace.Of(DifficultyOf?.Invoke(p.Id) ?? Difficulty.Standaard).Target;
+        HazardRules.MedalTime(run.Age, hurt, run.Stars.GetValueOrDefault(p.Id), medal with { Gold = medal.Gold * target, Silver = medal.Silver * target }, out var tier);
         context.Publish(new ResultRecorded(p.Id, medal.Record, Math.Round(run.Age, 1), tier, true));
         var extra = step.Stages.Any(s => s.Kind == StageKind.Route) && step.TimeLimit > 0
             ? run.TimeLeft >= ExtraTimeLeft
@@ -466,7 +499,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             Fail(run, run.Step.TimeUp, context);
             return;
         }
-        if (stage.TimeLimit > 0 && run.StageAge > stage.TimeLimit * (run.Help ? HelpTime : 1))
+        if (stage.TimeLimit > 0 && run.StageAge > run.Limit(stage.TimeLimit))
         {
             Fail(run, stage.TimeUp, context);
             return;
@@ -479,9 +512,10 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 Fail(run, window.Reason, context);
                 return;
             }
-            (run.Extended, run.WindowLeft) = (true, window.Extra);
+            (run.Extended, run.WindowLeft) = (true, window.Extra * run.TimeScale);
             foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(window.Extend)));
         }
+        if (stage.Kind != StageKind.Scene) Beat(run, context);
         switch (stage.Kind)
         {
             case StageKind.Scene:
@@ -513,6 +547,18 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 run.TimeLeft += stage.BonusSeconds;
                 if (++run.Count == stage.Points.Length) NextStage(run, context);
                 break;
+        }
+    }
+
+    private void Beat(StoryRun run, SimContext context)
+    {
+        if (!content.Beats.TryGetValue(run.Step.Id, out var beats)) return;
+        for (var i = 0; i < beats.Length; i++)
+        {
+            var beat = beats[i];
+            var due = beat.Stage is { } at ? run.Stage == at && run.Count >= beat.Count && run.StageAge >= beat.Delay : run.Age >= beat.Time + beat.Delay;
+            if (!due || !run.Told.Add(i)) continue;
+            foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(beat.Text)));
         }
     }
 
@@ -683,6 +729,28 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     /// <summary>Running missions are not restored: their members start again from the checkpoint.</summary>
     public void Reset() => _lastRun = 0;
 
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        if (Find(player) is { } old)
+        {
+            // never over a mission under way; an activity that just started by itself gives way
+            if (old.Mission is not null) return;
+            _players.Remove(old);
+        }
+        ReadOwn(State(player), share);
+    }
+
+    private void ReadOwn(PlayerStory p, JsonNode node)
+    {
+        foreach (var step in node["done"].Items()) p.Done.Add(step.Text());
+        foreach (var (step, cp) in node["checkpoints"] as JsonObject ?? [])
+            if (cp is JsonObject) p.Checkpoints[step] = PlayerStory.Read(cp);
+        p.Tessa = node["tessa"].Flag(false);
+        foreach (var (step, n) in node["fails"] as JsonObject ?? []) p.Fails[step] = n.Int();
+        foreach (var (step, n) in node["medals"] as JsonObject ?? []) p.Medals[step] = n.Int();
+        p.Pick = node["pick"].Text() is var pick && content.IndexOf(pick) >= 0 ? pick : null;
+    }
+
     public void Load(JsonNode data)
     {
         _players.Clear();
@@ -690,13 +758,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         foreach (var node in data["players"].Items())
         {
             var p = State(new PlayerId(node["id"].Int()));
-            foreach (var step in node["done"].Items()) p.Done.Add(step.Text());
-            foreach (var (step, cp) in node["checkpoints"] as JsonObject ?? [])
-                if (cp is JsonObject) p.Checkpoints[step] = PlayerStory.Read(cp);
-            p.Tessa = node["tessa"].Flag(false);
-            foreach (var (step, n) in node["fails"] as JsonObject ?? []) p.Fails[step] = n.Int();
-            foreach (var (step, n) in node["medals"] as JsonObject ?? []) p.Medals[step] = n.Int();
-            p.Pick = node["pick"].Text() is var pick && content.IndexOf(pick) >= 0 ? pick : null;
+            ReadOwn(p, node);
             if (node["activity"] is not { } a || content.IndexOf(a["step"].Text()) is var index && index < 0) continue;
             var activity = new StoryRun(++_lastRun, content.Steps[index]);
             var stage = a["stage"].Int();

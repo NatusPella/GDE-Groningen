@@ -1,6 +1,7 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Progress;
 using Gde.Vehicles;
 
 namespace Gde.Game.Craft;
@@ -18,7 +19,7 @@ public sealed record LessonEnded(PlayerId Player, string Lesson, int Medal, int 
 /// Flight school De Windwijzer (game/js/vliegschool.js). Every player flies an own lesson in an own school
 /// aircraft, with own medals and money. Must tick after <see cref="VehicleSystem"/>.
 /// </summary>
-public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, IVehicleWorld world, IWallet? wallet = null) : ISystem
+public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, IVehicleWorld world, IWallet? wallet = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     private const double DeskReach = 8, PlaneSink = 4, HeliSink = 4.5;
     private const int PractiseXp = 6;
@@ -130,6 +131,12 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
         if (result.Medal > before) _medals[(run.Player, id)] = result.Medal;
         if (earned > 0) wallet?.Earn(run.Player, earned, new TextKey("craft.school.title"), context);
         context.Publish(new LessonEnded(run.Player, id, result.Medal, result.Points, earned, xp, run.Lesson.Reason));
+        if (result.Medal > 0)
+        {
+            context.Publish(new AchievementEarned(run.Player, "vlieg_geslaagd"));
+            if (result.Medal >= 3) context.Publish(new AchievementEarned(run.Player, "vlieg_goud"));
+            if (Array.TrueForAll(data.Lessons, l => Medal(run.Player, l.Id) > 0)) context.Publish(new AchievementEarned(run.Player, "vlieg_brevet"));
+        }
         Remove(run, context);
     }
 
@@ -165,6 +172,12 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
         // a lesson does not survive a load; its aircraft has to go
         foreach (var run in _active) running.Add(run.Vehicle.Value);
         return new JsonObject { ["medals"] = medals, ["aircraft"] = running };
+    }
+
+    // loading the whole section would take away the aircraft of a lesson that is running
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        foreach (var m in share["medals"].Items()) _medals[(player, m["lesson"].Text())] = m["medal"].Int();
     }
 
     public void Load(JsonNode node)

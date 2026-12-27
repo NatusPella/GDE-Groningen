@@ -22,6 +22,9 @@ public sealed partial class VehicleSystem
             var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
             if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };
             Burn(v, manned, dt);
+            if (manned && v.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter or VehicleFamily.Boat)
+                && DriverAssist?.Invoke(v.Driver!.Value) is { } assist && v.Input.Assist != assist)
+                v.Input = v.Input with { Assist = assist };
             if (manned && v.Spec.Id == "laadmachine")
             {
                 // game/js/laadarm.js: calm, like hydraulics
@@ -83,7 +86,8 @@ public sealed partial class VehicleSystem
                     break;
                 default:
                     var (top, pull) = Geared(v, h);
-                    Physics.Drive(v, h, world.Grip(v.X, v.Y), top, load, pull);
+                    var power = PowerFactor?.Invoke(v) ?? 1;
+                    Physics.Drive(v, h, world.Grip(v.X, v.Y) * (GripFactor?.Invoke(v) ?? 1), top * power, load, pull * power);
                     break;
             }
             Obstacles(v, fromX, fromY, context);
@@ -111,6 +115,10 @@ public sealed partial class VehicleSystem
         return (limit, throttle > 0 ? pull * torque : pull);
     }
 
+    /// <summary>Per vehicle, 1 is ordinary (the streken).</summary>
+    public Func<Vehicle, double>? GripFactor { get; set; }
+    public Func<Vehicle, double>? PowerFactor { get; set; }
+
     private double Top(Vehicle v)
     {
         var top = Physics.TopSpeed(v);
@@ -137,6 +145,7 @@ public sealed partial class VehicleSystem
     {
         Span<Obstacle> found = stackalloc Obstacle[32];
         var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
+        if (v.Spec.Family != VehicleFamily.Bicycle) n += world.Gates(v.X, v.Y, v.Spec.Length / 2 + 1, found[n..]);
         for (var i = 0; i < n; i++)
         {
             if (found[i].Top <= v.Z + 0.05) continue;
@@ -180,9 +189,19 @@ public sealed partial class VehicleSystem
             Collision.SetVelocity(a, ax + nx * impulse / ma, ay + ny * impulse / ma);
             Collision.SetVelocity(b, bx - nx * impulse / mb, by - ny * impulse / mb);
             Impact(a, closing, context);
+            PoliceCarHit(a, b, closing, context);
+            PoliceCarHit(b, a, closing, context);
             Damage(a, Collision.VehicleDamage(closing, Math.Clamp(b.Spec.Mass / ma, 0.25, 1.6)), context);
             Damage(b, Collision.VehicleDamage(closing, Math.Clamp(ma / b.Spec.Mass, 0.25, 1.6)), context);
         }
+    }
+
+    // only a police car that nobody took and that still is one (pedestrians.js copBump)
+    private static void PoliceCarHit(Vehicle own, Vehicle other, double closing, SimContext context)
+    {
+        if (closing < Gde.Police.PoliceRules.CopClosing || own.Driver is not { } driver) return;
+        if (other.Spec.Id != "politie" || other.Driver is not null || other.StolenBy is not null || other.Wrecked) return;
+        context.Publish(new Gde.Police.PoliceOffence(driver, Gde.Police.Offence.CopBump, own.Position));
     }
 
     private static void Impact(Vehicle v, double closing, SimContext context)

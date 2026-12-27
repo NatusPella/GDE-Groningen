@@ -27,7 +27,7 @@ public sealed record AreaCompleted(PlayerId Player, string Area, long Reward) : 
 /// Playing along counts for your own progress; a player who leaves keeps it, one who joins later starts empty.
 /// </summary>
 public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalog places, IWallet wallet,
-    Func<PlayerId, bool>? kissOpen = null, ActivitySystem? activities = null, Func<double, double, bool>? canStand = null) : ISystem
+    Func<PlayerId, bool>? kissOpen = null, ActivitySystem? activities = null, Func<double, double, bool>? canStand = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     /// <summary>Fewer things to do than this and an area cannot be conquered.</summary>
     public const int Fewest = 2;
@@ -102,6 +102,9 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
     }
 
     /// <summary>Money for conquering an area of this level.</summary>
+    /// <summary>The player's own reward option.</summary>
+    public Func<PlayerId, double>? IncomeScale { get; set; }
+
     public static long Reward(AreaLevel level) => level switch
     {
         AreaLevel.Province => 10000,
@@ -193,7 +196,7 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
             context.Publish(new AreaProgressed(player, id, (double)done / list.Count));
             if (done < list.Count) continue;
             state.Conquered.Add(id);
-            var reward = Reward(area.Level);
+            var reward = (long)Math.Round(Reward(area.Level) * (IncomeScale?.Invoke(player) ?? 1));
             wallet.Earn(player, reward, new TextKey("progressui.areas.money"), context);
             context.Publish(new AreaConquered(player, id));
             context.Publish(new AreaCompleted(player, id, reward));
@@ -214,15 +217,26 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
             new(values.Order(StringComparer.Ordinal).Select(v => (JsonNode)JsonValue.Create(v)!).ToArray());
     }
 
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        _players.Remove(player);
+        Read(player, JsonNode.Parse(share.ToJsonString())!.AsObject());
+    }
+
+    private void Read(PlayerId player, JsonObject o)
+    {
+        var s = Get(player);
+        foreach (var v in o["done"].Items()) s.Done.Add(v.Text());
+        foreach (var v in o["conquered"].Items()) s.Conquered.Add(v.Text());
+    }
+
     public void Load(JsonNode data)
     {
         _players.Clear();
         foreach (var (key, node) in JsonNode.Parse(data.ToJsonString())!["players"] as JsonObject ?? [])
         {
             if (!int.TryParse(key, System.Globalization.CultureInfo.InvariantCulture, out var id) || node is not JsonObject o) continue;
-            var s = Get(new PlayerId(id));
-            foreach (var v in o["done"].Items()) s.Done.Add(v.Text());
-            foreach (var v in o["conquered"].Items()) s.Conquered.Add(v.Text());
+            Read(new PlayerId(id), o);
         }
     }
 

@@ -4,6 +4,8 @@ render_mode cull_disabled;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 #include "res://Nature/wind.gdshaderinc"
+#include "res://Nature/film.gdshaderinc"
+#include "res://Nature/ground_cover.gdshaderinc"
 
 // what presses the grass down: the player on foot and vehicles (east, south in render space, radius, on)
 global uniform vec4 gde_push0;
@@ -16,6 +18,8 @@ uniform float fade_from = 1000.0;
 uniform float fade_to = 1001.0;
 
 varying flat vec3 tint;
+// the ground the plant stands on, so it does not stand out from the photo colour and the shade round it
+varying flat vec4 cover;
 
 void press(vec4 push, vec2 p, float flex, inout vec2 offset, inout float squash) {
     vec2 away = p - push.xy;
@@ -29,6 +33,7 @@ void press(vec4 push, vec2 p, float flex, inout vec2 offset, inout float squash)
 
 void vertex() {
     vec3 base = MODEL_MATRIX[3].xyz;
+    cover = gde_cover_at(base.xz + gde_origin);
     float tall = length(MODEL_MATRIX[1].xyz);
     float flex = UV.x;
     vec2 offset = gde_sway(base.xz + gde_origin, TIME) * gde_wind.w * flex * tall * 0.45;
@@ -39,6 +44,7 @@ void vertex() {
     press(gde_push3, base.xz, flex, offset, squash);
     float shown = 1.0 - smoothstep(fade_from, fade_to, distance(base.xz, gde_focus.xz));
     VERTEX.y *= squash * shown;
+    VERTEX *= gde_film_shown(base, 0.5 * length(MODEL_MATRIX[0].xyz), base.y + 1.2 * tall, 2.0);
     VERTEX += gde_to_model(MODEL_MATRIX, offset * step(0.01, flex));
     tint = mix(vec3(1.0), pow(INSTANCE_CUSTOM.rgb, vec3(2.2)), UV.y);
     // lit as the ground is
@@ -47,6 +53,8 @@ void vertex() {
 
 void fragment() {
     vec3 albedo = pow(COLOR.rgb, vec3(2.2)) * tint;
+    // petals keep their own colour
+    albedo = gde_photo_colour(albedo, cover.gba, 0.5 * (1.0 - UV.y)) * cover.r;
     float roughness = 1.0;
     float specular = 0.2;
     ALBEDO = albedo;

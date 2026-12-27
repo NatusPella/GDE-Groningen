@@ -1,7 +1,7 @@
 namespace Gde.Ui;
 
 /// <summary>What the player is doing now, as far as the explanation cards care.</summary>
-public readonly record struct LessonMoment(bool Driving, bool HasGoal, bool Wanted, bool EarnedOrPaid, bool StepDone, bool InSession);
+public readonly record struct LessonMoment(bool Driving, bool HasGoal, bool Wanted, bool EarnedOrPaid, bool StepDone, bool InSession, bool Riding = false);
 
 /// <summary>
 /// The explanation cards of the first steps (onboarding.js): each one once, when it matters, one at a time with a
@@ -25,7 +25,7 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
     {
         if (blocked) return;
         // an explanation of driving or walking is wrong the moment the player does the other
-        if (_current == "rijden" && !moment.Driving || _current == "lopen" && moment.Driving) (_current, _pause) = (null, Pause);
+        if (_current == "rijden" && !moment.Driving || _current == "lopen" && (moment.Driving || moment.Riding)) (_current, _pause) = (null, Pause);
         if (_current is not null)
         {
             if (Hold || (_left -= delta) > 0) return;
@@ -51,7 +51,7 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
         "politie" => m.Wanted,
         // during a chase only the chase is explained
         _ when m.Wanted => false,
-        "lopen" => !m.Driving,
+        "lopen" => !m.Driving && !m.Riding,
         "rijden" => m.Driving,
         "doel" => m.HasGoal,
         "geld" => m.EarnedOrPaid,

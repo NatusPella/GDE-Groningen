@@ -1,7 +1,5 @@
 using Gde.Core;
-using Gde.Game.Controls;
 using Gde.Game.Settings;
-using Gde.Settings;
 using Godot;
 
 using Gde.Ui;
@@ -17,7 +15,7 @@ public partial class Hud
         _menu.Stand = StandNow;
         _menu.Resume = () => SetMenu(false);
         _menu.Quit = () => QuitChosen?.Invoke();
-        _menu.Short = () => _systems?.Short?.Invoke();
+        _menu.Dot = key => key == "nu/meldingen" && Unread || _systems?.Dots.TryGetValue(key, out var own) == true && own();
     }
 
     private Control Page(string part)
@@ -48,81 +46,45 @@ public partial class Hud
         return label;
     }
 
-    // what the story systems added: it stands with the story
-    private static readonly (string Key, string Icon, string Label)[] StoryActions =
-    [
-        ("ui.story.errands", "flag", "ui.tile.errands"), ("story.ui.journal", "book-open", "ui.tile.journal"),
-        ("story.ui.switch", "users", "ui.tile.switch"), ("story.ui.skip", "fast-forward", "ui.tile.skip"),
-        ("actions.mission.leave", "x-circle", "actions.mission.leave"),
-    ];
-
-    private Control Actions()
-    {
-        var row = new HFlowContainer();
-        row.AddThemeConstantOverride("h_separation", 10);
-        row.AddThemeConstantOverride("v_separation", 10);
-        foreach (var (key, icon, label) in StoryActions)
-            foreach (var chosen in Extra(key))
-            {
-                var button = UiTheme.Sign(icon, _texts[new TextKey(label)], () => { SetMenu(false); chosen(); }, iconSize: 40, textSize: 20);
-                button.CustomMinimumSize = new Vector2(160, 120);
-                row.AddChild(button);
-            }
-        return row;
-    }
-
     // the keys that have a tile of their own, here or under Spelen
-    private static readonly string[] Placed =
+    private static string[] Placed =>
     [
-        .. StoryActions.Select(a => a.Key), "eco.menu.home", "photo.menu", "ui.wait_night",
+        .. StoryActions.Select(a => a.Key), "eco.menu.home", "photo.menu", "ui.wait_night", "moves.unstuck",
         "eco.menu.sale", "eco.menu.freight", "eco.menu.trade", "city.pet.menu",
     ];
 
     private const string NowPicture = "vismarkt.jpg";
     private static Texture2D? _picture;
 
+    // the picture of what you are doing on the left, what is near and always at hand on the right
     private Control NowPage()
     {
-        var page = UiTheme.Row(20);
-        var picture = PicturePanel();
-        picture.SizeFlagsStretchRatio = 1.8f;
-        page.AddChild(picture);
-
-        // route B: what is near, and the four things that are always at hand
-        var right = UiTheme.Column(10);
-        right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        right.AddChild(UiTheme.Heading("map-pin", _texts[new("ui.spelen.near_title")]));
+        var right = UiTheme.Column(15);
+        right.AddChild(UiKit.Caption("map-pin", _texts[new("ui.spelen.near_title")]));
         foreach (var near in _systems?.Nearby?.Invoke() ?? [])
-        {
-            var row = UiTheme.Button($"{near.Name}  ·  {near.Where}", near.Mark);
-            row.Icon = Icons.Get(near.Icon, 32);
-            row.Alignment = HorizontalAlignment.Left;
-            row.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            row.ClipText = true;
-            row.CustomMinimumSize = new Vector2(0, 68);
-            right.AddChild(row);
-        }
+            right.AddChild(UiKit.RowButton(near.Icon, near.Name, near.Where, near.Mark, near.Icon == "question" ? TileState.Unknown : TileState.Normal));
         right.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
         // whatever a system added that has no place of its own yet
         var more = new HFlowContainer();
         foreach (var (key, chosen, when) in _extra)
             if (!Placed.Contains(key) && when?.Invoke() != false) more.AddChild(UiTheme.Button(_texts[new TextKey(key)], () => { SetMenu(false); chosen(); }));
         right.AddChild(more);
-        var tiles = UiTheme.Row(10);
+        var tiles = UiTheme.Row(15);
         right.AddChild(tiles);
 
         void Tile(string icon, string label, Action pressed)
         {
-            var button = UiTheme.Sign(icon, _texts[new TextKey(label)], pressed, iconSize: 32, textSize: 18);
-            button.CustomMinimumSize = new Vector2(96, 92);
+            var button = UiKit.Tile(icon, _texts[new TextKey(label)], pressed, iconSize: 48, textSize: UiTheme.TextSize);
             button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             tiles.AddChild(button);
         }
 
         if (!InSession || _systems?.Guest?.Invoke() != true) Tile("floppy-disk", "ui.save", () => OpenMenu("systeem", "opslaan"));
-        foreach (var (key, icon, label) in new[] { ("eco.menu.home", "house-simple", "ui.tile.home"), ("photo.menu", "camera", "ui.tile.photo"), ("ui.wait_night", "moon", "ui.tile.night") })
+        foreach (var (key, icon, label) in new[] { ("eco.menu.home", "house-simple", "ui.tile.home"), ("photo.menu", "camera", "ui.tile.photo"),
+            ("moves.unstuck", "question", "ui.tile.stuck"), ("ui.wait_night", "moon", "ui.tile.night") })
             foreach (var chosen in Extra(key)) Tile(icon, label, () => { SetMenu(false); chosen(); });
-        page.AddChild(right);
+
+        var page = UiKit.Columns(PictureCard(), right, 600);
         return page;
     }
 
@@ -130,116 +92,98 @@ public partial class Hud
     public IEnumerable<Action> Extra(string key) => _extra.Where(e => e.Key == key && e.When?.Invoke() != false).Select(e => e.Chosen);
 
     // what you are doing: a picture, the step and the one yellow button
-    private Control PicturePanel()
+    private Control PictureCard()
     {
-        var frame = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        var box = UiTheme.Sheet(UiTheme.Backdrop, 0);
-        box.SetContentMarginAll(2);
-        frame.AddThemeStyleboxOverride("panel", box);
-        var view = new Control { ClipContents = true };
-        frame.AddChild(view);
-
-        void Fill(Control child)
-        {
-            child.MouseFilter = Control.MouseFilterEnum.Ignore;
-            view.AddChild(child);
-            child.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        }
         if (_picture is null && File.Exists(GamePaths.Asset("img", "laad", NowPicture)))
             _picture = ImageTexture.CreateFromImage(Image.LoadFromFile(GamePaths.Asset("img", "laad", NowPicture)));
-        if (_picture is not null)
-            Fill(new TextureRect { Texture = _picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered });
-        var shade = new Gradient { Offsets = [0.35f, 1], Colors = [new Color(UiTheme.Ink, 0), new Color(UiTheme.Ink, 0.92f)] };
-        Fill(new TextureRect
-        {
-            Texture = new GradientTexture2D { Gradient = shade, FillFrom = Vector2.Zero, FillTo = new Vector2(0, 1), Width = 8, Height = 256 },
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        });
-
-        var margin = new MarginContainer();
-        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 24);
-        view.AddChild(margin);
-        margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var column = UiTheme.Column(12);
-        column.MouseFilter = Control.MouseFilterEnum.Ignore;
-        margin.AddChild(column);
-
         var step = _systems?.Story?.CurrentStep(_systems.Player);
-        var chip = UiTheme.Button(_texts[new("ui.part.verhaal")], () => OpenMenu("spelen", "verhaal"));
-        chip.Icon = Icons.Get("book-open", 24);
-        column.AddChild(chip);
-        column.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
+        var chip = UiKit.Knob("book-open", _texts[new("ui.part.verhaal")], () => OpenMenu("spelen", "verhaal"));
+        var round = UiTheme.Sheet(UiTheme.Paper, 6);
+        round.SetCornerRadiusAll(24);
+        chip.AddThemeStyleboxOverride("normal", round);
 
-        var title = UiTheme.Label(step is null ? "Grunn" : _texts[new TextKey(step.Title)], 56, true, UiTheme.Paper);
-        title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(title);
+        Button first;
+        if (_goalAt is { } goal && _systems is not null)
+            first = UiKit.Knob("path", _texts[new("ui.menu.route")], () =>
+            {
+                CommandIssued?.Invoke(new Gde.Atlas.SetWaypoint(_systems.Player, goal.X, goal.Y));
+                SetMenu(false);
+                Say("menu.marked");
+            }, true, _texts[new("title.keys.enter")]);
+        else first = UiKit.Knob("play", _texts[new("ui.menu.resume")], () => SetMenu(false), true, _texts[new("title.keys.enter")]);
+        first.AddToGroup(PauseMenu.Primary);
+        var map = UiKit.Knob("map-trifold", _texts[new("ui.part.kaart")], () => OpenMenu("kaart"));
+
         var line = step?.Lead is { } lead ? _texts[new TextKey(lead)] : _model.Input.Objective is { } objective ? _texts[objective] : "";
-        if (line.Length > 0)
-        {
-            var label = UiTheme.Label(line, UiTheme.TextSize + 2, false, UiTheme.Paper);
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            label.MaxLinesVisible = 3;
-            label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimWordEllipsis;
-            column.AddChild(label);
-        }
-
-        var actions = UiTheme.Row(16);
-        var resume = UiTheme.Button(_texts[new("ui.menu.resume")], () => SetMenu(false), true);
-        resume.Icon = Icons.Get("play", 26);
-        resume.AddToGroup(PauseMenu.Primary);
-        actions.AddChild(resume);
-        var map = UiTheme.Button(_texts[new("ui.part.kaart")], () => OpenMenu("kaart"));
-        map.Icon = Icons.Get("map-trifold", 26);
-        actions.AddChild(map);
-        column.AddChild(actions);
-        return frame;
+        return UiKit.PhotoCard(_picture, "map-pin", step is null ? "Grunn" : _texts[new TextKey(step.Title)], line, chip, first, map);
     }
 
     private MenuStand StandNow() => new(_model.Input.Money, _model.Input.ClockMinutes, _model.Input.Health, InSession);
 
+    // the newest notice the player has seen on this page
+    private (Notice, double?)? _read;
+
+    private bool Unread => _model is { Notices.Log: [.., var last] } && !last.Equals(_read);
+
+    // the notices as cards, newest on top; eight fit, the rest scrolls with keys and pad
     private Control LogPage()
     {
-        if (_model.Notices.Log.Count == 0) return Text("ui.log.empty");
-        var scroll = new ScrollContainer { FollowFocus = true };
-        var page = UiTheme.Column(6);
+        if (_model.Notices.Log is not [.., var last])
+        {
+            var empty = UiTheme.Column(18);
+            empty.Alignment = BoxContainer.AlignmentMode.Center;
+            empty.AddChild(UiKit.Picture("bell", 96, UiTheme.SoftInk));
+            var none = (Label)Text("ui.log.empty");
+            none.HorizontalAlignment = HorizontalAlignment.Center;
+            empty.AddChild(none);
+            return empty;
+        }
+        _read = last;
+        var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var page = UiTheme.Column(12);
         page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        scroll.AddChild(page);
-        // newest first
+        // room for the focus ring inside the scroll
+        var inset = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) inset.AddThemeConstantOverride(side, 12);
+        inset.AddChild(page);
+        scroll.AddChild(inset);
         for (var i = _model.Notices.Log.Count - 1; i >= 0; i--)
         {
             var (notice, clock) = _model.Notices.Log[i];
-            var line = _texts.Format(notice);
-            var label = UiTheme.Label(clock is { } minutes ? $"{UiFormat.Clock(minutes)}  {line}" : line);
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            // so keys and the pad can scroll
-            label.FocusMode = Control.FocusModeEnum.All;
-            page.AddChild(label);
+            page.AddChild(NoticeCard(notice, clock));
         }
         return scroll;
     }
 
-    private Control StoryPage()
+    private Control NoticeCard(Notice notice, double? clock)
     {
-        if (_systems?.Story?.CurrentStep(_systems.Player) is not { } step) return Text("ui.story.none");
-        var page = UiTheme.Column();
-        page.AddChild(UiTheme.Label(_texts[new TextKey(step.Title)], UiTheme.ButtonSize, true));
-        if (step.Lead is { } lead)
+        var icon = notice.From is not null ? "chat-text" : notice.Priority switch
         {
-            var label = UiTheme.Label(_texts[new TextKey(lead)]);
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            page.AddChild(label);
+            >= Notice.Urgent => "warning", >= Notice.Mission => "flag", <= Notice.Tip => "lightbulb", _ => "bell",
+        };
+        var card = new PanelContainer { CustomMinimumSize = new Vector2(0, 90), FocusMode = Control.FocusModeEnum.All };
+        var box = UiTheme.Sheet(UiTheme.Paper, 0);
+        box.ContentMarginLeft = box.ContentMarginRight = 21;
+        card.AddThemeStyleboxOverride("panel", box);
+        var chosen = UiTheme.Chosen(0);
+        chosen.ContentMarginLeft = chosen.ContentMarginRight = 21;
+        card.FocusEntered += () => card.AddThemeStyleboxOverride("panel", chosen);
+        card.FocusExited += () => card.AddThemeStyleboxOverride("panel", box);
+        var row = UiTheme.Row(21);
+        card.AddChild(row);
+        row.AddChild(UiKit.Picture(icon, 45, UiTheme.Ink));
+        var text = UiTheme.Label(_texts.Format(notice));
+        text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        text.VerticalAlignment = VerticalAlignment.Center;
+        row.AddChild(text);
+        if (clock is { } minutes)
+        {
+            var time = UiTheme.Label(UiFormat.Clock(minutes), UiTheme.HelpSize, false, UiTheme.SoftInk);
+            time.VerticalAlignment = VerticalAlignment.Center;
+            row.AddChild(time);
         }
-        page.AddChild(Actions());
-        return page;
-    }
-
-    private Control PlayersPage()
-    {
-        var page = UiTheme.Column();
-        if (_systems is not null)
-            foreach (var player in _systems.Simulation.Players)
-                if (player.Connected) page.AddChild(UiTheme.Label(player.Name, UiTheme.ButtonSize, true));
-        return page;
+        return card;
     }
 
     private Control SavePage(bool loadOnly)
@@ -254,49 +198,6 @@ public partial class Hud
         var page = UiTheme.Column();
         page.AddChild(UiTheme.Button(_texts[new("ui.save")], () => { SetMenu(false); SaveChosen?.Invoke(); }, true));
         page.AddChild(UiTheme.Button(_texts[new("ui.load")], () => { SetMenu(false); LoadChosen?.Invoke(); }));
-        return page;
-    }
-
-    // every action of the catalogue with the key it has now, so nothing that can be pressed is missing
-    private Control ControlsPage()
-    {
-        var page = UiTheme.Column(8);
-        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true };
-        var list = UiTheme.Column(6);
-        list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        scroll.AddChild(list);
-        page.AddChild(scroll);
-        var input = GameInput.Shared;
-        foreach (var group in input.Profile.Bindings.Catalog.Actions.GroupBy(a => a.Context))
-        {
-            var headed = false;
-            foreach (var action in group)
-            {
-                if (input.Glyphs.Of(action.Id) is not { } glyph) continue;
-                if (!headed) list.AddChild(UiTheme.Label(_texts[new TextKey($"input.context.{group.Key}")], UiTheme.ButtonSize, true, UiTheme.Green));
-                headed = true;
-                var line = UiTheme.Row(8);
-                // so keys and the pad can scroll
-                line.FocusMode = Control.FocusModeEnum.All;
-                var cap = UiTheme.Row(4);
-                cap.CustomMinimumSize = new Vector2(220, 0);
-                cap.AddChild(UiTheme.KeyCap(Glyphs.Word(glyph, key => _texts[new TextKey(key)])));
-                line.AddChild(cap);
-                line.AddChild(UiTheme.Label(_texts[new TextKey(action.LabelKey)]));
-                list.AddChild(line);
-            }
-        }
-        page.AddChild(UiTheme.Button(_texts[new(_practice.Active ? "ui.practice.stop" : "ui.practice.start")], TogglePractice));
-        // the rebinding screen, when the game has one
-        if (_systems?.Rebind is { } rebind) page.AddChild(UiTheme.Button(_texts[new("input.open")], rebind, true));
-        return page;
-    }
-
-    private Control AboutPage()
-    {
-        var page = UiTheme.Column();
-        page.AddChild(Text("ui.about"));
-        page.AddChild(CreditsPage.Build(_texts));
         return page;
     }
 }

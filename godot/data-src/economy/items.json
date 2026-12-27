@@ -471,5 +471,6 @@
   "name": "economy.item.eikea_tas.name",
   "desc": "economy.item.eikea_tas.desc",
   "armor": 10
- }
+ },
+ {"id": "tweedehandsvest", "kind": "armor", "shops": ["pand"], "price": 20, "armor": 30, "name": "economy.item.tweedehandsvest.name", "desc": "economy.item.tweedehandsvest.desc"}
 ]

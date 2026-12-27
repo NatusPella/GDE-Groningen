@@ -9,12 +9,18 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
-/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
-/// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
+/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
+/// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
+/// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
+/// --cam=x,y,up,yaw,pitch holds the camera;
+/// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
+/// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
 {
     private string? _shots;
+    private Queue<string> _films = new();
+    private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
@@ -23,9 +29,31 @@ public partial class Main
     private Task<IReadOnlyList<Point>?>? _goto;
     private Key? _releaseKey;
 
+    // --cam=x,y,height,yaw,pitch holds the camera there (degrees, yaw 0 looks towards +y), for pictures of the world
+    private double[]? _cam;
+
+    private bool TestCamera()
+    {
+        if (_cam is not [var x, var y, var up, var yaw, var pitch]) return false;
+        var at = Scene(x, y, _session.World.GroundHeight(x, y) + up);
+        var (a, p) = (yaw * Math.PI / 180, pitch * Math.PI / 180);
+        _camera.Position = at;
+        _camera.LookAt(at + new Vector3((float)(Math.Sin(a) * Math.Cos(p)), (float)-Math.Sin(p), (float)(Math.Cos(a) * Math.Cos(p))));
+        _camera.Fov = 70;
+        // only the world in the picture
+        (_car.Visible, _walker.Visible) = (false, false);
+        foreach (var layer in GetChildren().OfType<CanvasLayer>()) layer.Visible = false;
+        return true;
+    }
+
     private void ReadTestArguments(Dictionary<string, string> args)
     {
         _shots = args.GetValueOrDefault("--shots");
+        _figureSheet = args.GetValueOrDefault("--figures");
+        _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
+        _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
+        if (args.TryGetValue("--cam", out var cam))
+            _cam = [.. cam.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture))];
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
         _noFilms = args.ContainsKey("--no-films");
@@ -43,6 +71,7 @@ public partial class Main
 
     private void SetupStart(Dictionary<string, string> args)
     {
+        if (args.TryGetValue("--yaw", out var yaw)) _cameraYaw = double.Parse(yaw, CultureInfo.InvariantCulture);
         if (args.TryGetValue("--hour", out var hour))
             _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
         if (args.TryGetValue("--import", out var file))
@@ -75,12 +104,67 @@ public partial class Main
             _releaseKey = key;
         }
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
+        if (_figureSheet is not null)
+        {
+            ShootFigures();
+            return;
+        }
+        if (_films.Count > 0 && _shots is not null)
+        {
+            ShootFilms();
+            return;
+        }
         if (_shots is null || _shot >= _shotAt.Length || _elapsed < _shotAt[_shot]) return;
         Directory.CreateDirectory(_shots);
         GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots, $"shot-{_shot}.png"));
         GD.Print($"shot {_shot} at {_elapsed:0} s: {FocusX:0},{FocusY:0} h {FocusZ:0.0}, {Engine.GetFramesPerSecond()} fps, {_streamer.LoadedTiles} tiles, {_session.Clock.Hour:0.0} h");
         if (++_shot >= _shotAt.Length) Quit();
     }
+
+    private void ShootFilms()
+    {
+        var id = _films.Peek();
+        if (_director!.Film(id) is not { } film)
+        {
+            GD.PushError("no film " + id);
+            _films.Dequeue();
+            if (_films.Count == 0) Quit();
+            return;
+        }
+        if (_director.Showing != id)
+        {
+            if (_director.Playing) return;
+            foreach (var scene in film.Scenes) _director.Cue(_session.StoryContent.Scene(scene)!);
+            (_filmShot, _filmFrames) = (-1, 0);
+            return;
+        }
+        double Middle(int i) => (film.Shots[i].T + (i + 1 < film.Shots.Length ? film.Shots[i + 1].T : film.Duration)) / 2;
+        if (_filmShot >= 0)
+        {
+            // the world around a travelling shot first, then some frames for the figures and the tiles
+            if (_director.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y)) _filmFrames = 0;
+            else _filmFrames++;
+            // run up to the moment, so walking and sitting down have happened as in the film
+            _director.Seek(Math.Max(0, Middle(_filmShot) - Math.Max(0, 40 - _filmFrames) / 30.0));
+            if (_filmFrames < 40) return;
+            Directory.CreateDirectory(_shots!);
+            GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots!, $"{id.Replace(':', '_')}-{_filmShot:00}.png"));
+            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s");
+        }
+        do _filmShot++; while (_filmShot < film.Shots.Length && !Wanted(_filmShot, film.Shots.Length));
+        if (_filmShot < film.Shots.Length)
+        {
+            _director.Seek(Math.Max(0, Middle(_filmShot) - 40 / 30.0));
+            _filmFrames = 0;
+            return;
+        }
+        _director.Reset();
+        _films.Dequeue();
+        if (_films.Count == 0) Quit();
+    }
+
+    // with --film-shots: the first shot, then evenly spread
+    private bool Wanted(int shot, int of) => _filmShots <= 0 || _filmShots >= of || Enumerable.Range(0, _filmShots).Any(n => n * of / _filmShots == shot);
 
     private void OpenScreen(string screen)
     {
@@ -109,7 +193,8 @@ public partial class Main
                 Open(name switch
                 {
                     "closet" => _closetPages, "barber" => _barberPages, "clothes" => _clothesPages, "business" => _businessPages,
-                    "farm" => _farmPages, "career" => _careerPages, "pets" => _petPages, "errands" => _errandPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
+                    "farm" => _farmPages, "career" => _careerPages, "pets" => _petPages, "errands" => _errandPages, "help" => _helpPages, "playlists" => _playlistPages,
+                    "cheats" => _cheatPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
                 });
                 break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
@@ -127,7 +212,7 @@ public partial class Main
             case "pause": _hud.PauseOrMenu(); break;
             case "keep": _hud.Keep(); break;
             case "loading":
-                var cover = new Ui.LoadingScreen(_texts, Quit) { Boot = name == "boot", Error = name == "error" ? "ui.load.no_world" : null, Place = name is "" or "boot" or "error" ? null : name };
+                var cover = new Ui.LoadingScreen(_texts, Quit) { Boot = name == "boot", Error = name == "error" ? "ui.load.no_world" : null, Cancel = name == "join" ? () => { } : null, Place = name is "" or "boot" or "error" or "join" ? null : name };
                 AddChild(cover);
                 cover.Show(0.7f);
                 break;

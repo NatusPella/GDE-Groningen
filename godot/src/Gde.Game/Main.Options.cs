@@ -1,9 +1,11 @@
 using Gde.Core;
 using Gde.Game.Atmosphere;
 using Gde.Game.Menu;
+using Gde.Game.Multiplayer;
 using Gde.Game.Settings;
 using Gde.Game.Ui;
 using Gde.Settings;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game;
@@ -13,7 +15,9 @@ public partial class Main
 {
     private float _fov = (float)GameSettings.DefaultFov, _shake = 1;
     private bool _fixedQuality;
-    private LoadingScreen? _loading;
+    private LoadingScreen? _loading, _joining;
+    private readonly TripWatch _trips = new();
+    private (double X, double Y) _stood;
     private GameSettings _options = new();
     private readonly AutoResolution _autoResolution = new();
     private (EntityId Vehicle, GearMode Mode)? _geared;
@@ -23,21 +27,19 @@ public partial class Main
         hud.SettingsChanged += ApplyOptions;
         ApplyOptions(hud.Settings);
         hud.GameLoaded += UseSavedDifficulty;
-        hud.CommandIssued += command =>
-        {
-            if (command is not SetDifficultyCommand set) return;
-            _activities?.UseDifficulty(set.Difficulty);
-            ProposeWorldDifficulty(set.Difficulty);
-        };
+        hud.GameLoaded += () => _trips.Loaded(Now);
+        hud.CommandIssued += OnDifficulty;
         // chosen on the settings page: that is the difficulty of this save too
         _combat!.Command += command =>
         {
             // a guest too: how hard it is belongs to each player
             if (command is Gde.Combat.CombatSettingsCommand s && _session.Profile.Chosen(Me) != s.Difficulty)
             {
+                // the first time is only telling (a new seat, somebody who joins): that asks the group nothing
+                var changed = _session.Profile.Chosen(Me) is not null;
                 Send(new SetDifficultyCommand(Me, s.Difficulty));
                 _activities?.UseDifficulty(s.Difficulty);
-                ProposeWorldDifficulty(s.Difficulty);
+                if (changed) ProposeWorldDifficulty(s.Difficulty);
             }
         };
         _audio!.Sounded += (sound, at) =>
@@ -77,6 +79,8 @@ public partial class Main
         _shake = (float)settings.ShakeFactor;
         // --quality is for measuring and screenshots: it wins
         if (!_fixedQuality) _atmosphere.SetQuality((QualityName)(int)settings.Graphics);
+        // --edges, like --quality, is for measuring and screenshots
+        if (!_fixedEdges) EdgeSmoothing.Use(settings.Edges, GetViewport());
         _atmosphere.NoFlashes = settings.NoFlashes;
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
         _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);
@@ -92,7 +96,8 @@ public partial class Main
         // the key on foot sets it too; only a change of the setting moves the camera
         if (before.FirstPerson != settings.FirstPerson) _firstPerson = settings.FirstPerson;
         _streamer.Reach = settings.ViewDistance switch { ViewDistance.Near => 0.6, ViewDistance.Far => 1.5, _ => 1 };
-        if (_combat is not null) (_combat.Fov, _combat.Shake) = (_fov, _shake);
+        if (_combat is not null) (_combat.Fov, _combat.Shake, _combat.AutoAim) = (_fov, _shake, settings.AutoAim);
+        _session.Pedestrians.StreetDensity = _session.Traffic.StreetDensity = settings.StreetShare;
     }
 
     private void ToggleFirstPerson()
@@ -123,8 +128,11 @@ public partial class Main
         if (mine.Manual != manual && (manual || !first)) Send(new Gde.Vehicles.SetGearbox(Me, manual));
     }
 
-    private void FollowPicture(double delta) =>
+    private void FollowPicture(double delta)
+    {
         _atmosphere.AutoScale = (float)_autoResolution.Update(delta, 1.0 / (_options.Saver ? 30 : 60), _options.AutoResolution && !_fixedQuality);
+        WatchHitches();
+    }
 
     /// <summary>Without a built world there is nothing to play; say so instead of stopping on a black screen.</summary>
     private bool WorldPresent(string data, string world)
@@ -135,27 +143,74 @@ public partial class Main
         return false;
     }
 
+    private static double Now => Time.GetTicksMsec() / 1000.0;
+
+    /// <summary>What just happened to this player, for the picture of the next wait.</summary>
+    private void WatchTrips(IReadOnlyList<IEvent> events) => _trips.Observe(events, Me, Now);
+
     private void UpdateLoading(double x, double y)
     {
+        UpdateJoining();
+        var slept = _trips.TakeSleep();
+        // a night loads nothing, and still has its picture
+        if (slept is not null && _ready && _hud is { MenuOpen: false }) AddChild(new LoadingScreen(_texts, Quit) { Trip = slept, Runs = 2.4, Ends = true });
         if (_ready)
         {
+            _stood = (x, y);
             _booted = true;
-            _loading?.QueueFree();
+            _loading?.Leave();
             _loading = null;
             return;
         }
+        // the title screen has its own picture
+        if (_hud?.Title is not null)
+        {
+            _loading?.Leave();
+            _loading = null;
+        }
         // a screenshot run looks at the world, not at this
         if (_hud is null || _hud.MenuOpen) return;
-        if (_loading is null)
-        {
-            var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, x, y) ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, x, y);
-            AddChild(_loading = new LoadingScreen(_texts, Quit)
-            {
-                Place = area is null ? TownName(x, y) : T(area.Name),
-                Story = _session.Story.CurrentStep(Me) is { } step ? T(new TextKey(step.Title)) : null,
-                Boot = !_booted,
-            });
-        }
+        if (_loading is null) AddChild(_loading = NewLoading(x, y));
         _loading.Show(_streamer.Progress(x, y));
+    }
+
+    private LoadingScreen NewLoading(double x, double y)
+    {
+        var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, x, y) ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, x, y);
+        var metres = Math.Sqrt((x - _stood.X) * (x - _stood.X) + (y - _stood.Y) * (y - _stood.Y));
+        var trip = _booted ? _trips.Take(metres, Now) : new LoadTrip(LoadKind.Game);
+        var mission = trip.Kind == LoadKind.Mission && _session.Story.CurrentStep(Me) is { } step
+            ? new MissionBand(T(new TextKey(step.Title)), _session.Story.MissionOf(Me)?.Stage ?? 0, step.Stages.Length, step.Reward)
+            : null;
+        return new LoadingScreen(_texts, Quit)
+        {
+            Place = area is null ? TownName(x, y) : T(area.Name),
+            Boot = !_booted,
+            Trip = trip,
+            Mission = mission,
+            // a part was filled by the screen of the hospital or the station
+            From = trip.Kind is LoadKind.Hospital or LoadKind.Police ? 0.7f : 0,
+            ToTitle = Online ? null : LeaveForTitle,
+        };
+    }
+
+    // out of a wait that does not end: the loading screen goes, the title screen comes
+    private void LeaveForTitle()
+    {
+        _loading?.QueueFree();
+        _loading = null;
+        ToTitle();
+    }
+
+    // looking for and connecting to the game of somebody else: over the menu it was asked from
+    private void UpdateJoining()
+    {
+        var waiting = _hud is not null && _lan is { Role: LanRole.Searching or LanRole.Joining };
+        if (waiting && _joining is null) AddChild(_joining = new LoadingScreen(_texts, Quit) { Cancel = _lan!.Leave });
+        else if (!waiting && _joining is not null)
+        {
+            _joining.QueueFree();
+            _joining = null;
+        }
     }
 }

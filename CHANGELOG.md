@@ -8,7 +8,12 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): automatisch richten (met Tab of een veeg van muis of stick wissel je van doelwit), achterom kijken in een voertuig (middelste muisknop of U), camera die meedeint (uit te zetten), Drukte op straat, haperingen vastleggen, voorinstellingen voor spelen met een hand of alleen met het toetsenbord, en Wat is er nieuw na een update. Samen spelen: alles is van jezelf; alleen Drukte op straat telt van de computer waarop de wereld draait.
+- Godot-versie (in aanbouw, nog niet uitgegeven): wachtschermen hebben nu allemaal de stijl van de laadschermen: onderweg met trein, bus of taxi, verbinden bij samen spelen, de wachtkamer en het laden van de kaart. Het losse bericht "De Stad wordt geladen…" is weg. Samen spelen: iedereen ziet het eigen wachtscherm; de wachtkamer is voor de hele groep.
+- Godot-versie (in aanbouw, nog niet uitgegeven): de bouwstraat kan installeerbare pakketten voor alle drie de soorten computers maken en uitgeven, met alle licentieteksten erin en in de aftiteling. Nog niet op een scherm gestart. Samen spelen: geen verandering in het spel.
+- Godot-versie (in aanbouw, nog niet uitgegeven): de open fietsbrug loopt weer door het Groninger Museum; lopen en fietsen kan er onderdoor. Samen spelen: de doorgang is van de wereld en voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): samen spelen kan alleen met dezelfde versie van het spel; met een andere versie krijg je daar een melding van. Samen spelen: geldt voor iedereen die meedoet, via het netwerk in huis en via internet.
+- Godot-versie (in aanbouw, nog niet uitgegeven): mensen hebben een echt gezicht met ogen, wenkbrauwen en mond (ook voorbijgangers, tot op zo'n 45 meter) en geen harde schaduwvlekken meer. Tammo en Tessa hebben hun eigen haar en hun eigen kleding, ook als metgezel en in de filmpjes, en wat je in de kledingkast kiest zie je daar terug. De Stadjerspet heeft geen zwevende knoop en geen gat meer. Samen spelen: alleen beeld; iedere speler ziet de anderen in de kleding van hun eigen kast (nog niet met twee spelers bekeken).
 - Godot-versie (in aanbouw, nog niet uitgegeven): bouwen en inpakken is voorbereid voor alle drie de soorten computers, met de licentie in het pakket. Op twee daarvan nog niet geprobeerd. Samen spelen: geen verandering in het spel.
 
 ## [0.74.1] - 2026-12-27
@@ -22,6 +27,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [0.74.0] - 2026-12-26
 - Samen spelen: medespelers zien nu ook de lading op open opleggers en bagagekarren; eerst zagen ze altijd kisten.
+- Godot-versie (in aanbouw, nog niet uitgegeven): installeerbare pakketten voor de drie computersystemen worden in de bouwstraat gemaakt, met alle licentieteksten erin en in de aftiteling. Nog niet op een scherm gestart. Samen spelen: geen verandering in het spel.
 - Samen spelen: start een medespeler een bijbaan en doe je mee (J), dan telt die ronde nu ook in je eigen voortgang. Een verhaalstap met een dienst, zoals de eerste bezorgdag, bleef anders staan.
 - Samen spelen: bij de museumkraak krijgt alleen wie meedoet (J) nog een rol en een deel van de buit. Eerst kon het slot, de lasers of de kluis toevallen aan iemand die niet meedeed of weggevallen was, waarna de anderen bleven wachten.
 - Samen spelen: loopt er een stemming om iemand te verwijderen, dan kan het spel pas daarna worden overgedragen, en tijdens een overdracht begint zo'n stemming niet. Eerder kon de speler die het spel overnam daardoor uit de sessie vallen.

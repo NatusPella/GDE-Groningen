@@ -73,6 +73,12 @@ public static class PoliceTests
             Step();
         }
 
+        public void Bump(PlayerId player)
+        {
+            Sim.Publish(new PoliceOffence(player, Offence.CopBump, Sim.Find(player)!.Position));
+            Step();
+        }
+
         public int Stars(PlayerId player) => Police.Status(player).Stars;
 
         public List<PoliceUnitView> Units()
@@ -106,6 +112,25 @@ public static class PoliceTests
     }
 
     [Test]
+    public static void AHitPedestrianWeighsAsInTheOldGame()
+    {
+        // a witness but no police: hurting somebody is forgiven, a death gets a call
+        var g = new Game();
+        g.Around.Witness = true;
+        g.Sim.Publish(new PoliceOffence(One, Offence.PedHit, g.Sim.Find(One)!.Position));
+        g.Step();
+        g.Run(PoliceRules.CallMax + 1);
+        Check.Equal(0, g.Stars(One));
+        g.Run(60);
+        g.Sim.Publish(new PoliceOffence(One, Offence.PedKill, g.Sim.Find(One)!.Position));
+        g.Step();
+        g.Run(PoliceRules.CallMax + 1);
+        Check.Equal(1, g.Stars(One));
+        Check.Equal(45.0, PoliceRules.Weight(Offence.PedHit).Heat);
+        Check.Equal(130.0, PoliceRules.Weight(Offence.PedKill).Heat);
+    }
+
+    [Test]
     public static void WitnessCallsAfterAWhile()
     {
         var g = new Game();
@@ -128,9 +153,38 @@ public static class PoliceTests
         g.Move(One, unit.Position.X + 3, unit.Position.Y);
         g.Step();
         g.Crime(One, CrimeKind.Collision);
-        Check.Equal(1, g.Stars(One), "one bump is a warning");
         g.Crime(One, CrimeKind.Collision);
+        Check.Equal(1, g.Stars(One), "a lamp post next to a patrol car is no crime");
+        g.Bump(One);
+        Check.Equal(1, g.Stars(One), "one police car is a warning");
+        g.Bump(One);
+        Check.Equal(1, g.Stars(One), "the same crash");
+        g.Run(PoliceRules.CopBumpEvery);
+        g.Bump(One);
         Check.Equal(2, g.Stars(One));
+    }
+
+    [Test]
+    public static void DrivingIntoAPoliceUnitIsACrashAndStandingNearOneIsNot()
+    {
+        var g = new Game();
+        g.Star(One);
+        g.Around.Vehicle = true;
+        g.Run(1);
+        var unit = g.Units().First(u => u.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Motor);
+        g.Events.Clear();
+        g.Move(One, unit.Position.X + 3, unit.Position.Y);
+        g.Step(15);
+        Check.That(!g.Events.OfType<PoliceOffence>().Any(), "standing next to it");
+        // from a few metres out, straight at where it is now
+        var at = g.Units().First(u => u.Id == unit.Id).Position;
+        for (var x = 8.0; x > 0; x -= 0.5)
+        {
+            var now = g.Units().First(u => u.Id == unit.Id).Position;
+            g.Move(One, now.X - x, now.Y);
+            g.Step();
+        }
+        Check.That(g.Events.OfType<PoliceOffence>().Any(o => o.Player == One && o.Kind == Offence.CopBump), "driven into");
     }
 
     [Test]

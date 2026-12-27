@@ -7,6 +7,8 @@ namespace Gde.Economy;
 public sealed record BuyCommand(PlayerId Player, string Shop, string Item, bool TakeAway = false) : ICommand;
 public sealed record SellWeaponCommand(PlayerId Player, string Weapon) : ICommand;
 public sealed record EatCommand(PlayerId Player, string Food) : ICommand;
+/// <summary>Pull a warm snack from a machine in the wall (snackautomaat.js).</summary>
+public sealed record VendingCommand(PlayerId Player) : ICommand;
 public sealed record UpgradeVehicleCommand(PlayerId Player, string Vehicle, string Upgrade) : ICommand;
 public sealed record SellVehicleCommand(PlayerId Player, string Vehicle) : ICommand;
 public sealed record DeliverVehicleCommand(PlayerId Player, string Vehicle) : ICommand;
@@ -52,7 +54,11 @@ public sealed record CropDelivered(PlayerId Player, double Quality) : IEvent;
 /// <summary><see cref="Owned"/>: how many parcels the player has with this one.</summary>
 public sealed record ParcelBought(PlayerId Player, string Parcel, int Owned) : IEvent;
 /// <summary>A round of a shift succeeded. Aboard lists who was in the vehicle, for jobs that only pay those.</summary>
-public sealed record JobRoundCompleted(int Shift, int Base, int Tip, bool Flawless, int Xp = 0, IReadOnlyList<PlayerId>? Aboard = null) : IEvent;
+/// <summary>Factor works on the base inside the cap (night work); TempoShare is a part of the pay paid on top as tip.</summary>
+public sealed record JobRoundCompleted(int Shift, int Base, int Tip, bool Flawless, int Xp = 0, IReadOnlyList<PlayerId>? Aboard = null,
+    double Factor = 1, double TempoShare = 0, bool KeepsStreak = true, bool HelpersOnly = false) : IEvent;
+/// <summary>A traffic accident on the job: the boss smooths it over with the police, at a price.</summary>
+public sealed record JobAccident(int Shift, PlayerId Player, long Fine) : IEvent;
 public sealed record JobFailed(int Shift) : IEvent;
 
 // Events the economy publishes.

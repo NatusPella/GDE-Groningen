@@ -1,0 +1,2384 @@
+{
+ "format": 1,
+ "scenes": [
+  {
+   "id": "snackbaroverlast:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.snackbaroverlast.intro.0",
+     "channel": "stem",
+     "seconds": 10.06
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.snackbaroverlast.intro.1",
+     "channel": "stem",
+     "seconds": 10.35
+    }
+   ]
+  },
+  {
+   "id": "snackbaroverlast:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.snackbaroverlast.say0.0",
+     "channel": "stem",
+     "seconds": 5.59
+    }
+   ]
+  },
+  {
+   "id": "snackbaroverlast:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.snackbaroverlast.say1.0",
+     "channel": "stem",
+     "seconds": 5.82
+    }
+   ]
+  },
+  {
+   "id": "snackbaroverlast:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.snackbaroverlast.say2.0",
+     "channel": "stem",
+     "seconds": 4.66
+    }
+   ]
+  },
+  {
+   "id": "snackbaroverlast:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.snackbaroverlast.outro.0",
+     "channel": "stem",
+     "seconds": 5.48
+    }
+   ]
+  },
+  {
+   "id": "picknickgans:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.picknickgans.intro.0",
+     "channel": "stem",
+     "seconds": 8.61
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.picknickgans.intro.1",
+     "channel": "stem",
+     "seconds": 8.03
+    }
+   ]
+  },
+  {
+   "id": "picknickgans:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.picknickgans.say0.0",
+     "channel": "stem",
+     "seconds": 5.3
+    }
+   ]
+  },
+  {
+   "id": "picknickgans:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.picknickgans.say1.0",
+     "channel": "stem",
+     "seconds": 6.29
+    }
+   ]
+  },
+  {
+   "id": "picknickgans:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.picknickgans.say2.0",
+     "channel": "stem",
+     "seconds": 5.19
+    }
+   ]
+  },
+  {
+   "id": "picknickgans:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.picknickgans.outro.0",
+     "channel": "stem",
+     "seconds": 5.88
+    }
+   ]
+  },
+  {
+   "id": "trouwfoto:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.trouwfoto.intro.0",
+     "channel": "stem",
+     "seconds": 8.03
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.trouwfoto.intro.1",
+     "channel": "stem",
+     "seconds": 8.38
+    }
+   ]
+  },
+  {
+   "id": "trouwfoto:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.trouwfoto.say0.0",
+     "channel": "stem",
+     "seconds": 4.14
+    }
+   ]
+  },
+  {
+   "id": "trouwfoto:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.trouwfoto.say1.0",
+     "channel": "stem",
+     "seconds": 5.82
+    }
+   ]
+  },
+  {
+   "id": "trouwfoto:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.trouwfoto.say2.0",
+     "channel": "stem",
+     "seconds": 5.48
+    }
+   ]
+  },
+  {
+   "id": "trouwfoto:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.trouwfoto.outro.0",
+     "channel": "stem",
+     "seconds": 6.64
+    }
+   ]
+  },
+  {
+   "id": "vismarktkat:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.vismarktkat.intro.0",
+     "channel": "stem",
+     "seconds": 9.25
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.vismarktkat.intro.1",
+     "channel": "stem",
+     "seconds": 8.38
+    }
+   ]
+  },
+  {
+   "id": "vismarktkat:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.vismarktkat.say0.0",
+     "channel": "stem",
+     "seconds": 4.55
+    }
+   ]
+  },
+  {
+   "id": "vismarktkat:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.vismarktkat.say1.0",
+     "channel": "stem",
+     "seconds": 4.95
+    }
+   ]
+  },
+  {
+   "id": "vismarktkat:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.vismarktkat.say2.0",
+     "channel": "stem",
+     "seconds": 3.85
+    }
+   ]
+  },
+  {
+   "id": "vismarktkat:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.vismarktkat.outro.0",
+     "channel": "stem",
+     "seconds": 9.77
+    }
+   ]
+  },
+  {
+   "id": "hangendekeuken:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hangendekeuken.intro.0",
+     "channel": "stem",
+     "seconds": 11.04
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hangendekeuken.intro.1",
+     "channel": "stem",
+     "seconds": 7.62
+    }
+   ]
+  },
+  {
+   "id": "hangendekeuken:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hangendekeuken.say0.0",
+     "channel": "stem",
+     "seconds": 4.78
+    }
+   ]
+  },
+  {
+   "id": "hangendekeuken:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hangendekeuken.say1.0",
+     "channel": "stem",
+     "seconds": 4.08
+    }
+   ]
+  },
+  {
+   "id": "hangendekeuken:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hangendekeuken.say2.0",
+     "channel": "stem",
+     "seconds": 3.62
+    }
+   ]
+  },
+  {
+   "id": "hangendekeuken:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hangendekeuken.outro.0",
+     "channel": "stem",
+     "seconds": 6.52
+    }
+   ]
+  },
+  {
+   "id": "schansbeleg:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.schansbeleg.intro.0",
+     "channel": "stem",
+     "seconds": 11.04
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.schansbeleg.intro.1",
+     "channel": "stem",
+     "seconds": 8.78
+    }
+   ]
+  },
+  {
+   "id": "schansbeleg:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.schansbeleg.say0.0",
+     "channel": "stem",
+     "seconds": 4.55
+    }
+   ]
+  },
+  {
+   "id": "schansbeleg:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.schansbeleg.say1.0",
+     "channel": "stem",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "schansbeleg:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.schansbeleg.say2.0",
+     "channel": "stem",
+     "seconds": 3.1
+    }
+   ]
+  },
+  {
+   "id": "schansbeleg:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.schansbeleg.outro.0",
+     "channel": "stem",
+     "seconds": 8.32
+    }
+   ]
+  },
+  {
+   "id": "kwelderselfie:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kwelderselfie.intro.0",
+     "channel": "stem",
+     "seconds": 11.57
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kwelderselfie.intro.1",
+     "channel": "stem",
+     "seconds": 9.07
+    }
+   ]
+  },
+  {
+   "id": "kwelderselfie:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kwelderselfie.say0.0",
+     "channel": "stem",
+     "seconds": 4.2
+    }
+   ]
+  },
+  {
+   "id": "kwelderselfie:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kwelderselfie.say1.0",
+     "channel": "stem",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "kwelderselfie:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kwelderselfie.say2.0",
+     "channel": "stem",
+     "seconds": 2.75
+    }
+   ]
+  },
+  {
+   "id": "kwelderselfie:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kwelderselfie.outro.0",
+     "channel": "stem",
+     "seconds": 8.14
+    }
+   ]
+  },
+  {
+   "id": "kanoinhaven:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kanoinhaven.intro.0",
+     "channel": "stem",
+     "seconds": 10.06
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kanoinhaven.intro.1",
+     "channel": "stem",
+     "seconds": 6.64
+    }
+   ]
+  },
+  {
+   "id": "kanoinhaven:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kanoinhaven.say0.0",
+     "channel": "stem",
+     "seconds": 5.24
+    }
+   ]
+  },
+  {
+   "id": "kanoinhaven:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kanoinhaven.say1.0",
+     "channel": "stem",
+     "seconds": 4.72
+    }
+   ]
+  },
+  {
+   "id": "kanoinhaven:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kanoinhaven.say2.0",
+     "channel": "stem",
+     "seconds": 2.81
+    }
+   ]
+  },
+  {
+   "id": "kanoinhaven:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.kanoinhaven.outro.0",
+     "channel": "stem",
+     "seconds": 8.96
+    }
+   ]
+  },
+  {
+   "id": "havenmeeuw:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.havenmeeuw.intro.0",
+     "channel": "stem",
+     "seconds": 9.54
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.havenmeeuw.intro.1",
+     "channel": "stem",
+     "seconds": 7.85
+    }
+   ]
+  },
+  {
+   "id": "havenmeeuw:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.havenmeeuw.say0.0",
+     "channel": "stem",
+     "seconds": 4.14
+    }
+   ]
+  },
+  {
+   "id": "havenmeeuw:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.havenmeeuw.say1.0",
+     "channel": "stem",
+     "seconds": 4.2
+    }
+   ]
+  },
+  {
+   "id": "havenmeeuw:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.havenmeeuw.say2.0",
+     "channel": "stem",
+     "seconds": 3.33
+    }
+   ]
+  },
+  {
+   "id": "havenmeeuw:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.havenmeeuw.outro.0",
+     "channel": "stem",
+     "seconds": 8.49
+    }
+   ]
+  },
+  {
+   "id": "veenwagen:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.veenwagen.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.veenwagen.intro.1",
+     "channel": "stem",
+     "seconds": 7.16
+    }
+   ]
+  },
+  {
+   "id": "veenwagen:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.veenwagen.say0.0",
+     "channel": "stem",
+     "seconds": 3.85
+    }
+   ]
+  },
+  {
+   "id": "veenwagen:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.veenwagen.say1.0",
+     "channel": "stem",
+     "seconds": 3.91
+    }
+   ]
+  },
+  {
+   "id": "veenwagen:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.veenwagen.say2.0",
+     "channel": "stem",
+     "seconds": 3.39
+    }
+   ]
+  },
+  {
+   "id": "veenwagen:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.veenwagen.outro.0",
+     "channel": "stem",
+     "seconds": 8.26
+    }
+   ]
+  },
+  {
+   "id": "zernikeusb:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.zernikeusb.intro.0",
+     "channel": "stem",
+     "seconds": 10.58
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.zernikeusb.intro.1",
+     "channel": "stem",
+     "seconds": 7.74
+    }
+   ]
+  },
+  {
+   "id": "zernikeusb:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.zernikeusb.say0.0",
+     "channel": "stem",
+     "seconds": 4.9
+    }
+   ]
+  },
+  {
+   "id": "zernikeusb:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.zernikeusb.say1.0",
+     "channel": "stem",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "zernikeusb:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.zernikeusb.say2.0",
+     "channel": "stem",
+     "seconds": 4.84
+    }
+   ]
+  },
+  {
+   "id": "zernikeusb:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.zernikeusb.outro.0",
+     "channel": "stem",
+     "seconds": 9.54
+    }
+   ]
+  },
+  {
+   "id": "stationskoffer:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stationskoffer.intro.0",
+     "channel": "stem",
+     "seconds": 10
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stationskoffer.intro.1",
+     "channel": "stem",
+     "seconds": 8.09
+    }
+   ]
+  },
+  {
+   "id": "stationskoffer:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stationskoffer.say0.0",
+     "channel": "stem",
+     "seconds": 3.85
+    }
+   ]
+  },
+  {
+   "id": "stationskoffer:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stationskoffer.say1.0",
+     "channel": "stem",
+     "seconds": 3.5
+    }
+   ]
+  },
+  {
+   "id": "stationskoffer:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stationskoffer.say2.0",
+     "channel": "stem",
+     "seconds": 3.5
+    }
+   ]
+  },
+  {
+   "id": "stationskoffer:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stationskoffer.outro.0",
+     "channel": "stem",
+     "seconds": 8.78
+    }
+   ]
+  },
+  {
+   "id": "pauwbijnienoord:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.pauwbijnienoord.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.pauwbijnienoord.intro.1",
+     "channel": "stem",
+     "seconds": 6.81
+    }
+   ]
+  },
+  {
+   "id": "pauwbijnienoord:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.pauwbijnienoord.say0.0",
+     "channel": "stem",
+     "seconds": 4.14
+    }
+   ]
+  },
+  {
+   "id": "pauwbijnienoord:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.pauwbijnienoord.say1.0",
+     "channel": "stem",
+     "seconds": 4.49
+    }
+   ]
+  },
+  {
+   "id": "pauwbijnienoord:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.pauwbijnienoord.say2.0",
+     "channel": "stem",
+     "seconds": 4.32
+    }
+   ]
+  },
+  {
+   "id": "pauwbijnienoord:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.pauwbijnienoord.outro.0",
+     "channel": "stem",
+     "seconds": 7.8
+    }
+   ]
+  },
+  {
+   "id": "koefietspad:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.koefietspad.intro.0",
+     "channel": "stem",
+     "seconds": 11.16
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.koefietspad.intro.1",
+     "channel": "stem",
+     "seconds": 7.91
+    }
+   ]
+  },
+  {
+   "id": "koefietspad:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.koefietspad.say0.0",
+     "channel": "stem",
+     "seconds": 3.97
+    }
+   ]
+  },
+  {
+   "id": "koefietspad:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.koefietspad.say1.0",
+     "channel": "stem",
+     "seconds": 4.26
+    }
+   ]
+  },
+  {
+   "id": "koefietspad:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.koefietspad.say2.0",
+     "channel": "stem",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "koefietspad:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.koefietspad.outro.0",
+     "channel": "stem",
+     "seconds": 9.13
+    }
+   ]
+  },
+  {
+   "id": "aakerkklok:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.aakerkklok.intro.0",
+     "channel": "stem",
+     "seconds": 10.23
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.aakerkklok.intro.1",
+     "channel": "stem",
+     "seconds": 8.03
+    }
+   ]
+  },
+  {
+   "id": "aakerkklok:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.aakerkklok.say0.0",
+     "channel": "stem",
+     "seconds": 4.32
+    }
+   ]
+  },
+  {
+   "id": "aakerkklok:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.aakerkklok.say1.0",
+     "channel": "stem",
+     "seconds": 3.39
+    }
+   ]
+  },
+  {
+   "id": "aakerkklok:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.aakerkklok.say2.0",
+     "channel": "stem",
+     "seconds": 3.33
+    }
+   ]
+  },
+  {
+   "id": "aakerkklok:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.aakerkklok.outro.0",
+     "channel": "stem",
+     "seconds": 8.96
+    }
+   ]
+  },
+  {
+   "id": "wadfles:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadfles.intro.0",
+     "channel": "stem",
+     "seconds": 11.16
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadfles.intro.1",
+     "channel": "stem",
+     "seconds": 7.97
+    }
+   ]
+  },
+  {
+   "id": "wadfles:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadfles.say0.0",
+     "channel": "stem",
+     "seconds": 5.19
+    }
+   ]
+  },
+  {
+   "id": "wadfles:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadfles.say1.0",
+     "channel": "stem",
+     "seconds": 3.97
+    }
+   ]
+  },
+  {
+   "id": "wadfles:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadfles.say2.0",
+     "channel": "stem",
+     "seconds": 4.14
+    }
+   ]
+  },
+  {
+   "id": "wadfles:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadfles.outro.0",
+     "channel": "stem",
+     "seconds": 8.26
+    }
+   ]
+  },
+  {
+   "id": "wadklomp:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadklomp.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadklomp.intro.1",
+     "channel": "stem",
+     "seconds": 7.85
+    }
+   ]
+  },
+  {
+   "id": "wadklomp:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadklomp.say0.0",
+     "channel": "stem",
+     "seconds": 5.65
+    }
+   ]
+  },
+  {
+   "id": "wadklomp:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadklomp.say1.0",
+     "channel": "stem",
+     "seconds": 4.32
+    }
+   ]
+  },
+  {
+   "id": "wadklomp:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadklomp.say2.0",
+     "channel": "stem",
+     "seconds": 4.26
+    }
+   ]
+  },
+  {
+   "id": "wadklomp:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadklomp.outro.0",
+     "channel": "stem",
+     "seconds": 8.61
+    }
+   ]
+  },
+  {
+   "id": "wadeenden:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadeenden.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadeenden.intro.1",
+     "channel": "stem",
+     "seconds": 7.56
+    }
+   ]
+  },
+  {
+   "id": "wadeenden:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadeenden.say0.0",
+     "channel": "stem",
+     "seconds": 5.13
+    }
+   ]
+  },
+  {
+   "id": "wadeenden:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadeenden.say1.0",
+     "channel": "stem",
+     "seconds": 3.74
+    }
+   ]
+  },
+  {
+   "id": "wadeenden:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadeenden.say2.0",
+     "channel": "stem",
+     "seconds": 3.68
+    }
+   ]
+  },
+  {
+   "id": "wadeenden:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadeenden.outro.0",
+     "channel": "stem",
+     "seconds": 8.78
+    }
+   ]
+  },
+  {
+   "id": "wadlamp:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadlamp.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadlamp.intro.1",
+     "channel": "stem",
+     "seconds": 7.22
+    }
+   ]
+  },
+  {
+   "id": "wadlamp:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadlamp.say0.0",
+     "channel": "stem",
+     "seconds": 5.88
+    }
+   ]
+  },
+  {
+   "id": "wadlamp:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadlamp.say1.0",
+     "channel": "stem",
+     "seconds": 3.97
+    }
+   ]
+  },
+  {
+   "id": "wadlamp:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadlamp.say2.0",
+     "channel": "stem",
+     "seconds": 4.78
+    }
+   ]
+  },
+  {
+   "id": "wadlamp:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadlamp.outro.0",
+     "channel": "stem",
+     "seconds": 8.09
+    }
+   ]
+  },
+  {
+   "id": "wadsok:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadsok.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadsok.intro.1",
+     "channel": "stem",
+     "seconds": 7.68
+    }
+   ]
+  },
+  {
+   "id": "wadsok:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadsok.say0.0",
+     "channel": "stem",
+     "seconds": 5.77
+    }
+   ]
+  },
+  {
+   "id": "wadsok:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadsok.say1.0",
+     "channel": "stem",
+     "seconds": 4.61
+    }
+   ]
+  },
+  {
+   "id": "wadsok:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadsok.say2.0",
+     "channel": "stem",
+     "seconds": 3.5
+    }
+   ]
+  },
+  {
+   "id": "wadsok:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadsok.outro.0",
+     "channel": "stem",
+     "seconds": 9.36
+    }
+   ]
+  },
+  {
+   "id": "wadbel:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadbel.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadbel.intro.1",
+     "channel": "stem",
+     "seconds": 6.58
+    }
+   ]
+  },
+  {
+   "id": "wadbel:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadbel.say0.0",
+     "channel": "stem",
+     "seconds": 6
+    }
+   ]
+  },
+  {
+   "id": "wadbel:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadbel.say1.0",
+     "channel": "stem",
+     "seconds": 4.03
+    }
+   ]
+  },
+  {
+   "id": "wadbel:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadbel.say2.0",
+     "channel": "stem",
+     "seconds": 4.84
+    }
+   ]
+  },
+  {
+   "id": "wadbel:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wadbel.outro.0",
+     "channel": "stem",
+     "seconds": 8.96
+    }
+   ]
+  },
+  {
+   "id": "hogbeschuit:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbeschuit.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbeschuit.intro.1",
+     "channel": "stem",
+     "seconds": 7.91
+    }
+   ]
+  },
+  {
+   "id": "hogbeschuit:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbeschuit.say0.0",
+     "channel": "stem",
+     "seconds": 6.4
+    }
+   ]
+  },
+  {
+   "id": "hogbeschuit:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbeschuit.say1.0",
+     "channel": "stem",
+     "seconds": 4.08
+    }
+   ]
+  },
+  {
+   "id": "hogbeschuit:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbeschuit.say2.0",
+     "channel": "stem",
+     "seconds": 3.39
+    }
+   ]
+  },
+  {
+   "id": "hogbeschuit:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbeschuit.outro.0",
+     "channel": "stem",
+     "seconds": 9.48
+    }
+   ]
+  },
+  {
+   "id": "hogtoeter:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogtoeter.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogtoeter.intro.1",
+     "channel": "stem",
+     "seconds": 7.45
+    }
+   ]
+  },
+  {
+   "id": "hogtoeter:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogtoeter.say0.0",
+     "channel": "stem",
+     "seconds": 5.82
+    }
+   ]
+  },
+  {
+   "id": "hogtoeter:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogtoeter.say1.0",
+     "channel": "stem",
+     "seconds": 4.03
+    }
+   ]
+  },
+  {
+   "id": "hogtoeter:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogtoeter.say2.0",
+     "channel": "stem",
+     "seconds": 4.03
+    }
+   ]
+  },
+  {
+   "id": "hogtoeter:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogtoeter.outro.0",
+     "channel": "stem",
+     "seconds": 8.78
+    }
+   ]
+  },
+  {
+   "id": "hograsnaam:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hograsnaam.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hograsnaam.intro.1",
+     "channel": "stem",
+     "seconds": 7.56
+    }
+   ]
+  },
+  {
+   "id": "hograsnaam:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hograsnaam.say0.0",
+     "channel": "stem",
+     "seconds": 4.9
+    }
+   ]
+  },
+  {
+   "id": "hograsnaam:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hograsnaam.say1.0",
+     "channel": "stem",
+     "seconds": 4.03
+    }
+   ]
+  },
+  {
+   "id": "hograsnaam:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hograsnaam.say2.0",
+     "channel": "stem",
+     "seconds": 4.55
+    }
+   ]
+  },
+  {
+   "id": "hograsnaam:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hograsnaam.outro.0",
+     "channel": "stem",
+     "seconds": 9.54
+    }
+   ]
+  },
+  {
+   "id": "hogbrug:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbrug.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbrug.intro.1",
+     "channel": "stem",
+     "seconds": 7.8
+    }
+   ]
+  },
+  {
+   "id": "hogbrug:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbrug.say0.0",
+     "channel": "stem",
+     "seconds": 4.43
+    }
+   ]
+  },
+  {
+   "id": "hogbrug:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbrug.say1.0",
+     "channel": "stem",
+     "seconds": 5.07
+    }
+   ]
+  },
+  {
+   "id": "hogbrug:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbrug.say2.0",
+     "channel": "stem",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "hogbrug:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogbrug.outro.0",
+     "channel": "stem",
+     "seconds": 9.83
+    }
+   ]
+  },
+  {
+   "id": "hogproef:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogproef.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogproef.intro.1",
+     "channel": "stem",
+     "seconds": 7.68
+    }
+   ]
+  },
+  {
+   "id": "hogproef:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogproef.say0.0",
+     "channel": "stem",
+     "seconds": 4.43
+    }
+   ]
+  },
+  {
+   "id": "hogproef:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogproef.say1.0",
+     "channel": "stem",
+     "seconds": 3.97
+    }
+   ]
+  },
+  {
+   "id": "hogproef:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogproef.say2.0",
+     "channel": "stem",
+     "seconds": 3.5
+    }
+   ]
+  },
+  {
+   "id": "hogproef:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogproef.outro.0",
+     "channel": "stem",
+     "seconds": 6.75
+    }
+   ]
+  },
+  {
+   "id": "hogronde:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogronde.intro.0",
+     "channel": "stem",
+     "seconds": 12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogronde.intro.1",
+     "channel": "stem",
+     "seconds": 8.03
+    }
+   ]
+  },
+  {
+   "id": "hogronde:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogronde.say0.0",
+     "channel": "stem",
+     "seconds": 4.78
+    }
+   ]
+  },
+  {
+   "id": "hogronde:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogronde.say1.0",
+     "channel": "stem",
+     "seconds": 4.43
+    }
+   ]
+  },
+  {
+   "id": "hogronde:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogronde.say2.0",
+     "channel": "stem",
+     "seconds": 4.72
+    }
+   ]
+  },
+  {
+   "id": "hogronde:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.hogronde.outro.0",
+     "channel": "stem",
+     "seconds": 10.41
+    }
+   ]
+  },
+  {
+   "id": "stkaasweger:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stkaasweger.intro.0",
+     "channel": "stem",
+     "seconds": 11.51
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stkaasweger.intro.1",
+     "channel": "stem",
+     "seconds": 9.25
+    }
+   ]
+  },
+  {
+   "id": "stkaasweger:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stkaasweger.say0.0",
+     "channel": "stem",
+     "seconds": 4.43
+    }
+   ]
+  },
+  {
+   "id": "stkaasweger:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stkaasweger.say1.0",
+     "channel": "stem",
+     "seconds": 3.68
+    }
+   ]
+  },
+  {
+   "id": "stkaasweger:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stkaasweger.say2.0",
+     "channel": "stem",
+     "seconds": 4.03
+    }
+   ]
+  },
+  {
+   "id": "stkaasweger:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stkaasweger.outro.0",
+     "channel": "stem",
+     "seconds": 9.01
+    }
+   ]
+  },
+  {
+   "id": "stwoonboot:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stwoonboot.intro.0",
+     "channel": "stem",
+     "seconds": 10.12
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stwoonboot.intro.1",
+     "channel": "stem",
+     "seconds": 8.84
+    }
+   ]
+  },
+  {
+   "id": "stwoonboot:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stwoonboot.say0.0",
+     "channel": "stem",
+     "seconds": 5.53
+    }
+   ]
+  },
+  {
+   "id": "stwoonboot:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stwoonboot.say1.0",
+     "channel": "stem",
+     "seconds": 4.14
+    }
+   ]
+  },
+  {
+   "id": "stwoonboot:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stwoonboot.say2.0",
+     "channel": "stem",
+     "seconds": 4.37
+    }
+   ]
+  },
+  {
+   "id": "stwoonboot:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stwoonboot.outro.0",
+     "channel": "stem",
+     "seconds": 8.84
+    }
+   ]
+  },
+  {
+   "id": "stspandoek:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stspandoek.intro.0",
+     "channel": "stem",
+     "seconds": 10.35
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stspandoek.intro.1",
+     "channel": "stem",
+     "seconds": 9.13
+    }
+   ]
+  },
+  {
+   "id": "stspandoek:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stspandoek.say0.0",
+     "channel": "stem",
+     "seconds": 5.88
+    }
+   ]
+  },
+  {
+   "id": "stspandoek:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stspandoek.say1.0",
+     "channel": "stem",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "stspandoek:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stspandoek.say2.0",
+     "channel": "stem",
+     "seconds": 3.33
+    }
+   ]
+  },
+  {
+   "id": "stspandoek:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stspandoek.outro.0",
+     "channel": "stem",
+     "seconds": 8.2
+    }
+   ]
+  },
+  {
+   "id": "stzonnewijzer:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stzonnewijzer.intro.0",
+     "channel": "stem",
+     "seconds": 9.65
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stzonnewijzer.intro.1",
+     "channel": "stem",
+     "seconds": 8.96
+    }
+   ]
+  },
+  {
+   "id": "stzonnewijzer:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stzonnewijzer.say0.0",
+     "channel": "stem",
+     "seconds": 5.65
+    }
+   ]
+  },
+  {
+   "id": "stzonnewijzer:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stzonnewijzer.say1.0",
+     "channel": "stem",
+     "seconds": 3.74
+    }
+   ]
+  },
+  {
+   "id": "stzonnewijzer:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stzonnewijzer.say2.0",
+     "channel": "stem",
+     "seconds": 4.95
+    }
+   ]
+  },
+  {
+   "id": "stzonnewijzer:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stzonnewijzer.outro.0",
+     "channel": "stem",
+     "seconds": 8.09
+    }
+   ]
+  },
+  {
+   "id": "stlampionnen:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stlampionnen.intro.0",
+     "channel": "stem",
+     "seconds": 10.06
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stlampionnen.intro.1",
+     "channel": "stem",
+     "seconds": 9.01
+    }
+   ]
+  },
+  {
+   "id": "stlampionnen:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stlampionnen.say0.0",
+     "channel": "stem",
+     "seconds": 4.9
+    }
+   ]
+  },
+  {
+   "id": "stlampionnen:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stlampionnen.say1.0",
+     "channel": "stem",
+     "seconds": 3.39
+    }
+   ]
+  },
+  {
+   "id": "stlampionnen:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stlampionnen.say2.0",
+     "channel": "stem",
+     "seconds": 4.49
+    }
+   ]
+  },
+  {
+   "id": "stlampionnen:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.stlampionnen.outro.0",
+     "channel": "stem",
+     "seconds": 9.88
+    }
+   ]
+  },
+  {
+   "id": "strondleiding:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.strondleiding.intro.0",
+     "channel": "stem",
+     "seconds": 10.17
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.strondleiding.intro.1",
+     "channel": "stem",
+     "seconds": 8.67
+    }
+   ]
+  },
+  {
+   "id": "strondleiding:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.strondleiding.say0.0",
+     "channel": "stem",
+     "seconds": 3.85
+    }
+   ]
+  },
+  {
+   "id": "strondleiding:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.strondleiding.say1.0",
+     "channel": "stem",
+     "seconds": 3.45
+    }
+   ]
+  },
+  {
+   "id": "strondleiding:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.strondleiding.say2.0",
+     "channel": "stem",
+     "seconds": 5.01
+    }
+   ]
+  },
+  {
+   "id": "strondleiding:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.strondleiding.outro.0",
+     "channel": "stem",
+     "seconds": 9.25
+    }
+   ]
+  },
+  {
+   "id": "wkkloostertuin:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkkloostertuin.intro.0",
+     "channel": "stem",
+     "seconds": 10.87
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkkloostertuin.intro.1",
+     "channel": "stem",
+     "seconds": 8.26
+    }
+   ]
+  },
+  {
+   "id": "wkkloostertuin:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkkloostertuin.say0.0",
+     "channel": "stem",
+     "seconds": 5.48
+    }
+   ]
+  },
+  {
+   "id": "wkkloostertuin:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkkloostertuin.say1.0",
+     "channel": "stem",
+     "seconds": 3.5
+    }
+   ]
+  },
+  {
+   "id": "wkkloostertuin:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkkloostertuin.say2.0",
+     "channel": "stem",
+     "seconds": 3.45
+    }
+   ]
+  },
+  {
+   "id": "wkkloostertuin:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkkloostertuin.outro.0",
+     "channel": "stem",
+     "seconds": 8.32
+    }
+   ]
+  },
+  {
+   "id": "wktoerclub:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wktoerclub.intro.0",
+     "channel": "stem",
+     "seconds": 11.45
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wktoerclub.intro.1",
+     "channel": "stem",
+     "seconds": 9.25
+    }
+   ]
+  },
+  {
+   "id": "wktoerclub:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wktoerclub.say0.0",
+     "channel": "stem",
+     "seconds": 4.66
+    }
+   ]
+  },
+  {
+   "id": "wktoerclub:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wktoerclub.say1.0",
+     "channel": "stem",
+     "seconds": 4.66
+    }
+   ]
+  },
+  {
+   "id": "wktoerclub:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wktoerclub.say2.0",
+     "channel": "stem",
+     "seconds": 4.08
+    }
+   ]
+  },
+  {
+   "id": "wktoerclub:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wktoerclub.outro.0",
+     "channel": "stem",
+     "seconds": 9.71
+    }
+   ]
+  },
+  {
+   "id": "wkmolen:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkmolen.intro.0",
+     "channel": "stem",
+     "seconds": 10.52
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkmolen.intro.1",
+     "channel": "stem",
+     "seconds": 9.54
+    }
+   ]
+  },
+  {
+   "id": "wkmolen:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkmolen.say0.0",
+     "channel": "stem",
+     "seconds": 5.77
+    }
+   ]
+  },
+  {
+   "id": "wkmolen:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkmolen.say1.0",
+     "channel": "stem",
+     "seconds": 3.74
+    }
+   ]
+  },
+  {
+   "id": "wkmolen:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkmolen.say2.0",
+     "channel": "stem",
+     "seconds": 4.03
+    }
+   ]
+  },
+  {
+   "id": "wkmolen:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkmolen.outro.0",
+     "channel": "stem",
+     "seconds": 9.3
+    }
+   ]
+  },
+  {
+   "id": "wkstilleles:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkstilleles.intro.0",
+     "channel": "stem",
+     "seconds": 11.22
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkstilleles.intro.1",
+     "channel": "stem",
+     "seconds": 9.07
+    }
+   ]
+  },
+  {
+   "id": "wkstilleles:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkstilleles.say0.0",
+     "channel": "stem",
+     "seconds": 5.88
+    }
+   ]
+  },
+  {
+   "id": "wkstilleles:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkstilleles.say1.0",
+     "channel": "stem",
+     "seconds": 4.84
+    }
+   ]
+  },
+  {
+   "id": "wkstilleles:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkstilleles.say2.0",
+     "channel": "stem",
+     "seconds": 3.33
+    }
+   ]
+  },
+  {
+   "id": "wkstilleles:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkstilleles.outro.0",
+     "channel": "stem",
+     "seconds": 9.77
+    }
+   ]
+  },
+  {
+   "id": "wkcourgette:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkcourgette.intro.0",
+     "channel": "stem",
+     "seconds": 11.1
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkcourgette.intro.1",
+     "channel": "stem",
+     "seconds": 9.19
+    }
+   ]
+  },
+  {
+   "id": "wkcourgette:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkcourgette.say0.0",
+     "channel": "stem",
+     "seconds": 4.66
+    }
+   ]
+  },
+  {
+   "id": "wkcourgette:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkcourgette.say1.0",
+     "channel": "stem",
+     "seconds": 4.26
+    }
+   ]
+  },
+  {
+   "id": "wkcourgette:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkcourgette.say2.0",
+     "channel": "stem",
+     "seconds": 3.27
+    }
+   ]
+  },
+  {
+   "id": "wkcourgette:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkcourgette.outro.0",
+     "channel": "stem",
+     "seconds": 9.36
+    }
+   ]
+  },
+  {
+   "id": "wkvlieger:intro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkvlieger.intro.0",
+     "channel": "stem",
+     "seconds": 10.06
+    },
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkvlieger.intro.1",
+     "channel": "stem",
+     "seconds": 8.09
+    }
+   ]
+  },
+  {
+   "id": "wkvlieger:say0",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkvlieger.say0.0",
+     "channel": "stem",
+     "seconds": 5.3
+    }
+   ]
+  },
+  {
+   "id": "wkvlieger:say1",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkvlieger.say1.0",
+     "channel": "stem",
+     "seconds": 4.14
+    }
+   ]
+  },
+  {
+   "id": "wkvlieger:say2",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkvlieger.say2.0",
+     "channel": "stem",
+     "seconds": 3.62
+    }
+   ]
+  },
+  {
+   "id": "wkvlieger:outro",
+   "lines": [
+    {
+     "speaker": "speaker.verteller",
+     "text": "sidestory.wkvlieger.outro.0",
+     "channel": "stem",
+     "seconds": 7.27
+    }
+   ]
+  }
+ ]
+}

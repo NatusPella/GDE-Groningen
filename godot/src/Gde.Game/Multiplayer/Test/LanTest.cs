@@ -13,6 +13,7 @@ namespace Gde.Game.Multiplayer.Test;
 /// <c>godot --headless --path src/Gde.Game res://Multiplayer/Test/LanTest.tscn -- --role=host|guest --dir=tmp --world=dir [--data=dir] [--by=address|internet]</c>.
 /// For --by=internet set GDE_BROKERS and GDE_STUN to stand-ins on this machine; never the public ones.
 /// The guest joins, drives, and takes over when the host leaves. Exit code 0 means passed.
+/// For a restart of a guest: one --role=keep, and --role=visit twice after each other; a visit ends without a word.
 /// </summary>
 public partial class LanTest : Node
 {
@@ -27,15 +28,19 @@ public partial class LanTest : Node
     private bool _voted, _staged;
     private VoteOutcome? _outcome;
     private bool _hosting;
+    private double _patience;
 
     public override void _Ready()
     {
         Engine.MaxFps = 60;
         _args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         _hosting = _args["--role"] == "host";
+        // a slow machine needs longer for two clients and a server that restarts
+        _patience = _args.GetValueOrDefault("--scenario") switch { "dedicated" => 300, "three" or "keep" => 150, _ => 60 };
         var world = _args["--world"];
         _session = new GameSession(world, GamePaths.DataSource(), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
-        _lan = new LanGame(_session, world, new PlayerId(1));
+        _lan = new LanGame(_session, world, new PlayerId(1)) { Seats = new SeatStore(Path.Combine(_args["--dir"], "gde-seats-" + _args["--role"] + ".json")) };
+        _hosting |= _args["--role"] == "keep";
         var internet = _args.GetValueOrDefault("--by") == "internet";
         if (internet)
         {
@@ -82,7 +87,10 @@ public partial class LanTest : Node
             Drive();
             _lan.Tick();
         }
-        if (_time > 60) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
+        if (_time > _patience) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
+        else if (Three) ThreeSides();
+        else if (_args["--role"] == "keep") Keep();
+        else if (_args["--role"] == "visit") Visit();
         else if (_hosting) Host();
         else Guest();
     }
@@ -121,6 +129,36 @@ public partial class LanTest : Node
         GetTree().Quit(code);
     }
 
+    // the host of the restart test: after the second visit there is still one seat for the guest
+    private void Keep()
+    {
+        if (!File.Exists(Signal("seat2"))) return;
+        var (first, second) = (File.ReadAllText(Signal("seat1")), File.ReadAllText(Signal("seat2")));
+        if (!Check(first == second && _session.Simulation.Players.Count == 2, $"seats {first} and {second}, {_session.Simulation.Players.Count} players")) return;
+        GD.Print("PASS keep");
+        Finish(0);
+    }
+
+    private void Visit()
+    {
+        if (_phase == 0)
+        {
+            if (!File.Exists(Signal("code")) || _phaseTime < 0.5) return;
+            Check(_lan.Join(File.ReadAllText(Signal("code")), "Gast"), "join starts");
+            Next("joining");
+        }
+        else if (_lan.Guest is { } guest && guest.TryGetMe(out _) && _phaseTime > 3)
+        {
+            var number = File.Exists(Signal("seat1")) ? "seat2" : "seat1";
+            File.WriteAllText(Signal(number + ".tmp"), _lan.Me.Value.ToString());
+            File.Move(Signal(number + ".tmp"), Signal(number));
+            GD.Print($"PASS visit as player {_lan.Me.Value}");
+            // no goodbye: this is a program that was closed or crashed
+            SetProcess(false);
+            GetTree().Quit(0);
+        }
+    }
+
     private void Host()
     {
         if (_lan.OverInternet && _lan.Message?.Id == "multiplayer.hosting_online" && !File.Exists(Signal("code"))) Publish();
@@ -153,7 +191,7 @@ public partial class LanTest : Node
 
     private void Drive()
     {
-        if (_hosting || _lan.Guest is not { } guest || !guest.TryGetMe(out var me)) return;
+        if (_hosting || _args.GetValueOrDefault("--scenario") == "dedicated" || _lan.Guest is not { } guest || !guest.TryGetMe(out var me)) return;
         var seated = guest.TryGetMyVehicle(out var mine);
         _lan.Submit(new MoveCommand(_lan.Me, seated ? mine.Position : me.Position, me.Heading));
         if (seated && _phase == 2) _lan.Submit(new DriveCommand(_lan.Me, Throttle: 1));

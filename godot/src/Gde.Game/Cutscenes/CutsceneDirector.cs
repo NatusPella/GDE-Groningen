@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Game;
 using Gde.Game.Audio;
+using Gde.Game.Characters;
 using Gde.Game.Ui;
 using Gde.Story;
 using Godot;
@@ -15,7 +16,7 @@ namespace Gde.Cutscenes;
 /// </summary>
 public partial class CutsceneDirector : Node3D
 {
-    private const double FadeIn = 0.6, FadeOut = 0.5;
+    private const double FadeIn = 0.5, FadeOut = 0.5;
 
     private readonly List<SceneDef> _queue = [];
     private CutsceneLibrary _library = null!;
@@ -27,16 +28,19 @@ public partial class CutsceneDirector : Node3D
     private Func<(double X, double Y)> _origin = null!;
     private CanvasLayer _overlay = null!;
     private ColorRect _black = null!;
-    private Label _card = null!, _hint = null!;
+    private FilmPlates _plates = null!;
 
     private CutsceneDef? _film;
     private CutsceneView? _view;
+    private CharacterRenderer? _people;
+    private FilmModels _models = null!;
     private SceneDef[] _playing = [];
     private Camera3D? _previousCamera;
     private string? _spoken;
     private double _time;
     private int _line, _fx, _subtitled = -1;
     private double _cardUntil;
+    private bool _waited;
 
     /// <summary>A story scene was watched to the end or skipped.</summary>
     public event Action<string>? Finished;
@@ -44,8 +48,22 @@ public partial class CutsceneDirector : Node3D
     /// <summary>A film took over the camera (true) or gave it back (false).</summary>
     public event Action<bool>? FilmingChanged;
 
-    /// <summary>A sound effect of the staging ("bell", "horn", "door_open", "splash", ...).</summary>
-    public event Action<string>? SoundRequested;
+    /// <summary>A sound effect of the staging ("bell", "horn", "stap_klinkers", ...), where it is heard and how loud.</summary>
+    public event Action<string, WorldPos, double>? SoundRequested;
+
+    /// <summary>The light of the shot on screen, over the world's.</summary>
+    public ShotLight? Light => _view?.Light;
+
+    /// <summary>The ambience and the music of the film on screen; null outside a film or where it keeps what is there.</summary>
+    public string? Ambience => _film?.Ambience;
+
+    public string? Music => _film?.Music;
+
+    /// <summary>Is this moving thing in the way of the film on screen? It is then left out of this player's picture.</summary>
+    public bool Blocks(WorldPos at, double reach) => _view?.Blocks(at.X, at.Y, reach) ?? false;
+
+    /// <summary>The bars, the black and the cards of a film; stays over the world when the screens of the game go.</summary>
+    public CanvasLayer Overlay => _overlay;
 
     public bool Filming => _film is not null;
     public bool Playing => Filming || _spoken is not null || _queue.Count > 0;
@@ -60,8 +78,9 @@ public partial class CutsceneDirector : Node3D
 
     /// <param name="spot">Where an unplaced film is played: at the player, looking where the player looks.</param>
     /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
-    public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
+    public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Gde.Vehicles.VehicleCatalog vehicles, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
     {
+        _models = new FilmModels(vehicles);
         (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
         dialogue.Finished += id =>
         {
@@ -84,24 +103,23 @@ public partial class CutsceneDirector : Node3D
             var bar = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, AnchorRight = 1, AnchorTop = top ? 0 : 0.9f, AnchorBottom = top ? 0.1f : 1 };
             _overlay.AddChild(bar);
         }
-        _card = new Label { AnchorLeft = 0.06f, AnchorTop = 0.14f, Visible = false };
-        _card.AddThemeFontSizeOverride("font_size", 34);
-        _card.ThemeTypeVariation = "WorldLabel";
-        _overlay.AddChild(_card);
-        _hint = new Label { AnchorLeft = 1, AnchorRight = 1, OffsetLeft = -200, OffsetTop = 12, Text = _texts[new TextKey("cutscenes.skip")], ThemeTypeVariation = "WorldLabel" };
-        _overlay.AddChild(_hint);
+        _overlay.AddChild(_plates = new FilmPlates(_texts));
     }
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
 
-    /// <summary>A film without scenes of its own that plays before whatever is queued; false when there is none.</summary>
-    public void Prologue(string id)
+    // for looking at the films frame by frame (--film, Main.Test.cs)
+    public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id);
+    public string? Showing => _film?.Id;
+
+    public void Seek(double time)
     {
-        if (_film is null && _library.All.FirstOrDefault(f => f.Id == id && f.Scenes.Length == 0) is { } film) Open(film);
+        (_time, _fx, _cardUntil, _line, _subtitled) = (time, 0, 0, 0, -1);
+        while (_line < _film!.Lines.Length && _film.Lines[_line].At + _film.Lines[_line].Dur < time) _line++;
     }
 
-    /// <summary>Where a film without scenes looks, far from the player or not: the world has to be loaded there.</summary>
-    public (double X, double Y)? Elsewhere => _film is { Scenes.Length: 0, Place: { } place } ? (place.X, place.Y) : null;
+    /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
+    public (double X, double Y)? Elsewhere => _film is { Travels: true } ? _view!.Focus(_time) : null;
 
     /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
     public void Skip()
@@ -131,6 +149,10 @@ public partial class CutsceneDirector : Node3D
         if (_film is not null) Close();
     }
 
+    // the title of the game stands in the middle of its own shot of the city; a name stands above the figures
+    private static double TitleAt(CutsceneDef film) =>
+        film.Id == "opening-1" ? film.Fx.FirstOrDefault(f => f.Text == "cutscenes.card.1")?.T ?? -1 : -1;
+
     private static bool IsOpening(CutsceneDef film) => film.Id.StartsWith("opening-", StringComparison.Ordinal);
 
     /// <summary>The film for the head of the queue, when all its scenes are there with the lines it was staged on.</summary>
@@ -148,7 +170,17 @@ public partial class CutsceneDirector : Node3D
     {
         var paused = Paused?.Invoke() ?? false;
         if (_film is not null) _audio.SpeechPaused = paused;
-        if (paused) return;
+        if (paused)
+        {
+            // the world around the film is still loading: a picture, never a black screen
+            if (_film is not null && _time == 0)
+            {
+                _waited = true;
+                _plates.Wait(1);
+                _black.Color = Colors.Transparent;
+            }
+            return;
+        }
         if (_film is null)
         {
             if (_spoken is not null || _dialogue.Playing || _queue.Count == 0) return;
@@ -174,15 +206,18 @@ public partial class CutsceneDirector : Node3D
         for (; _fx < _film.Fx.Length && _film.Fx[_fx].T <= _time; _fx++)
         {
             var fx = _film.Fx[_fx];
-            if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind);
+            if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind, _view.At(fx.At), fx.Gain);
             else if (fx.Text is not null)
             {
-                _card.Text = _texts[new TextKey(fx.Text)];
+                _plates.Show(_texts[new TextKey(fx.Text)], IsOpening(_film) && fx.T == TitleAt(_film));
                 _cardUntil = fx.T + fx.Dur;
             }
         }
-        _card.Visible = _time < _cardUntil;
-        var alpha = Math.Max(1 - _time / FadeIn, 1 - (_film.Duration - _time) / FadeOut);
+        _plates.Update(_time < _cardUntil);
+        var start = 1 - _time / FadeIn;
+        _plates.Wait(_waited ? start : 0);
+        var alpha = Math.Max(_waited ? 0 : start, 1 - (_film.Duration - _time) / FadeOut);
+        if (_view.Black(_time)) alpha = 1;
         _black.Color = new Color(0, 0, 0, (float)Math.Clamp(alpha, 0, 1));
     }
 
@@ -192,16 +227,21 @@ public partial class CutsceneDirector : Node3D
         _queue.RemoveRange(0, film.Scenes.Length);
         var here = _spot();
         // a fixed place is only used when the player is near it: the world there has to be loaded
-        if (film.Place is { } place && (film.Scenes.Length == 0 || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
+        if (film.Place is { } place && (film.Travels || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _previousCamera = GetViewport().GetCamera3D();
-        _view = new CutsceneView(film, here);
+        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        _view = new CutsceneView(film, here, _people, _models.Build);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
-        _hint.Text = _texts[new TextKey("cutscenes.skip")];
+        _plates.Update(false);
+        _waited = false;
+        _plates.Wait(0);
+        // no empty plate before the first line is spoken
+        _hud.Subtitle("");
         FilmingChanged?.Invoke(true);
     }
 
@@ -231,7 +271,8 @@ public partial class CutsceneDirector : Node3D
         _audio.StopSpeech();
         _hud.Subtitle("");
         _overlay.Visible = false;
-        _view!.QueueFree();
+        _view!.Strike();
+        _view.QueueFree();
         _view = null;
         _film = null;
         _previousCamera?.MakeCurrent();

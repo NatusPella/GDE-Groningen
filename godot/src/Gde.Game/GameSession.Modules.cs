@@ -37,6 +37,8 @@ public sealed partial class GameSession
     public ServicesModule Services { get; private set; } = null!;
     public CombatCatalog CombatCatalog { get; private set; } = null!;
     public CombatSystem Combat { get; private set; } = null!;
+    public ArenaSystem Arena { get; private set; } = null!;
+    public Gde.Moves.ColourSystem Colours { get; } = new();
     public CombatSurroundings CombatSurroundings { get; private set; } = null!;
     public ActivitySystem Activities { get; private set; } = null!;
     public FootballCareerSystem Football { get; private set; } = null!;
@@ -59,6 +61,8 @@ public sealed partial class GameSession
     public CollectionRewardSystem CollectionRewards { get; private set; } = null!;
     public CheatSystem Cheating { get; private set; } = null!;
     public ImportedGames Imported { get; private set; } = null!;
+    public PlaylistSystem Playlists { get; private set; } = null!;
+    public BusinessCatalog BusinessCatalog { get; private set; } = null!;
     public RoadRageSystem Rage { get; private set; } = null!;
 
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
@@ -78,7 +82,7 @@ public sealed partial class GameSession
         var buildings = Task.Run(() =>
         {
             var content = InteriorContent.Load(Data("interiors"));
-            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index));
+            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(dataDirectory, "..", "data", "interiors")));
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
@@ -86,8 +90,11 @@ public sealed partial class GameSession
         CombatCatalog = CombatCatalog.Load(Data("combat"));
         CombatSurroundings = new CombatSurroundings(Pedestrians, Vehicles, Traffic, World, Simulation,
             player => Story.MissionOf(player) is not null, Gde.Game.Combat.CombatSurroundings.LoadHospitals(WorldDirectory));
+        CombatSurroundings.Police = Police;
         Combat = new CombatSystem(CombatCatalog, new ShopArsenal(Economy.Shop), CombatSurroundings);
         Simulation.Add(Combat);
+        Arena = new ArenaSystem(Economy.Wallet, player => !Combat.View(player).Passive && Vehicles.VehicleOf(player) is null);
+        Simulation.Add(Arena);
         Simulation.Add(new CyclistSystem(Traffic, Vehicles));
         Rage = new RoadRageSystem(Traffic, Vehicles, Economy.Wallet) { Health = player => Combat.View(player).Health };
         Simulation.Add(Rage);
@@ -109,7 +116,10 @@ public sealed partial class GameSession
         Simulation.Add(Interiors);
 
         SideJobs = SideJobHost.AddTo(Simulation, Economy, Vehicles, dataDirectory,
-            new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel),
+            new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel)
+            {
+                Rig = p => Vehicles.VehicleOf(p) is { } v ? (v.Heading, v.Speed) : null,
+            },
             player => Story.MissionOf(player) is not null);
 
         PlaceCatalog = PlaceCatalog.Load(Data("places"));
@@ -119,9 +129,13 @@ public sealed partial class GameSession
         Simulation.Add(Places);
         AddLife(dataDirectory);
 
-        Business = BusinessModule.AddTo(Simulation, BusinessCatalog.Load(Data("business")), Economy.Wallet, new EconomyLand(Economy.Property));
+        BusinessCatalog = BusinessCatalog.Load(Data("business"));
+        Business = BusinessModule.AddTo(Simulation, BusinessCatalog, Economy.Wallet, new EconomyLand(Economy.Property));
         RegisterBusinesses(buildingIndex);
         RegisterHoldings(dataDirectory);
+        Economy.Jobs.Reputation = Business.Reputation.JobFactor;
+        Economy.Career.EventFactor = trade => EventTasks.PayFactor(trade, Clock.Day);
+        Police.FineFactor = player => Economy.Policy.Has(player, PolicySystem.Speeding) ? PolicySystem.FineShare : 1;
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
             shopsClosedFor: player => Police.Status(player).Stars > 0);
         Simulation.Add(Wardrobe);
@@ -140,21 +154,29 @@ public sealed partial class GameSession
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Gde.Anim.PostureSystem());
+        Simulation.Add(Colours);
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);
-        Cheating = new CheatSystem(player => Story.IsDone(player, CheatSystem.UnlockStep), Map, Vehicles, Delivery);
+        Cheating = new CheatSystem(Story.IsDone, Progress.IsUnlocked, Map, Vehicles, Delivery,
+            new CheatWorld(Clock, Weather, Traffic, Vehicles, player => Story.MissionOf(player) is not null,
+                (player, weapon) => Economy.Shop.SetAmmo(player, weapon, Economy.Shop.Ammo(player, weapon) + 1)));
         Simulation.Add(Cheating);
+        (Vehicles.GripFactor, Vehicles.PowerFactor) = (Cheating.Grip, Cheating.Power);
+        Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
+        Simulation.Add(Playlists);
 
         Transit = transit.GetAwaiter().GetResult();
         if (Transit is not null) AddTransit(dataDirectory, Transit);
 
         AddEconomyExtras();
+        AddBooksAndChains();
         AddHomes(dataDirectory);
         AddMuggings();
         AddProfile();
         AddOwnedVehicles();
         AddPoliceHooks();
+        AddCityLife(dataDirectory);
         Simulation.Add(new Glue(this));
 
         Imported.Takeover = TakeOver;

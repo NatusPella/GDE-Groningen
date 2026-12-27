@@ -44,7 +44,9 @@ public sealed partial class ActivitiesView : Node3D
     private (string Activity, double Seconds)? _invite;
     private readonly List<ActivityFinished> _ranking = [];
     private double _resultLeft, _toastLeft;
-    private string _toast = "", _result = "";
+    private string _toast = "";
+    private ActivityFinished? _result;
+    private readonly CardModel _card = new();
     private readonly CueState _cues = new();
 
     private ActivitiesView(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me, GameInput input, Action<ICommand>? send)
@@ -100,6 +102,7 @@ public sealed partial class ActivitiesView : Node3D
         AddChild(_scene);
         _panel = new ActivityPanel();
         AddChild(_panel);
+        JobCard.Words(T);
         var seen = new HashSet<(double, double)>();
         foreach (var spot in _spots)
         {
@@ -278,44 +281,56 @@ public sealed partial class ActivitiesView : Node3D
         if (finished.Place > 0) _ranking.Add(finished);
         if (finished.Player != _me) return;
         var def = _system.Data.Find(finished.Activity)!;
-        _result = T(def.Title) + "\n" + F("activitiesui.score", ActivityFormat.Score(def, finished.Score));
-        if (finished.Medal > 0) _result += "\n" + T("activitiesui.medal." + finished.Medal);
-        if (finished.Reward > 0) _result += "\n" + F("activitiesui.reward", finished.Reward);
-        if (finished.NewRecord) _result += "\n" + T("activitiesui.record_new");
+        _result = finished;
         _resultLeft = ResultSeconds;
         Say(finished.Activity, ActivityBanter.End(finished.Medal));
     }
 
     private void ShowPanel(ActivityRun? run)
     {
-        var title = "";
-        var lines = "";
-        var help = "";
+        _card.Title = _card.Icon = _card.Clock = "";
+        _card.Medals = null;
+        _card.Rows.Clear();
+        _card.Keys.Clear();
         if (run is null && _frame.Kind != SceneKind.None && _system.Data.Find(_frame.Activity) is { } remote)
         {
-            title = T(remote.Title);
-            lines = string.Join("\n", FrameStatus());
-            help = T("activitiesui.help." + remote.Rules) + " · " + T("activitiesui.quit");
+            Head(remote);
+            if (_frame.Time > 0 && _frame.Kind is SceneKind.Race or SceneKind.SkateBike) _card.Clock = ActivityFormat.Time(_frame.Time);
+            Lines(FrameStatus());
+            _card.Keys.AddRange(SportKeys.For(remote.Rules));
         }
         else if (run is not null && _system.Data.Find(_running) is { } def)
         {
-            title = T(def.Title);
-            lines = F("activitiesui.score", ActivityFormat.Score(def, run.Score));
-            if (_system.Record(_me, def.Id, _runningDifficulty, _runningOption) is { HasBest: true } record)
-                lines += "\n" + F("activitiesui.best", ActivityFormat.Score(def, record.Best));
-            foreach (var line in _frame.Kind == SceneKind.None ? Status(run, def) : FrameStatus()) lines += "\n" + line;
+            Head(def);
+            if (def.Medals is not null) _card.Medals = _system.Record(_me, def.Id, _runningDifficulty, _runningOption)?.Medal ?? 0;
+            if (run is CheckpointRun { Time: > 0 } race) _card.Clock = ActivityFormat.Time(race.Time);
+            // a game on a field counts in its own status line
+            if (_frame.Kind == SceneKind.None) _card.Rows.Add(new CardRow(ActivityFormat.Score(def, run.Score), "star"));
+            Lines(_frame.Kind == SceneKind.None ? Status(run, def) : FrameStatus());
             foreach (var other in _simulation.Players)
                 if (other.Id != _me && _system.RunOf(other.Id) is { } theirs && theirs.GetType() == run.GetType())
-                    lines += $"\n{other.Name}: {ActivityFormat.Score(def, theirs.Score)}";
-            help = T("activitiesui.help." + def.Rules) + " · " + T("activitiesui.quit");
+                    _card.Rows.Add(new CardRow($"{other.Name}: {ActivityFormat.Score(def, theirs.Score)}", "users"));
+            _card.Keys.AddRange(SportKeys.For(def.Rules));
         }
-        else if (_resultLeft > 0)
+        else if (_resultLeft > 0 && _result is { } done && _system.Data.Find(done.Activity) is { } played)
         {
-            title = _result;
+            Head(played);
+            if (played.Medals is not null) _card.Medals = done.Medal;
+            _card.Rows.Add(new CardRow(ActivityFormat.Score(played, done.Score), "star"));
+            if (done.Reward > 0) _card.Rows.Add(new CardRow("€" + done.Reward.ToString("N0", Dutch.Culture), "coins"));
+            if (done.NewRecord) _card.Rows.Add(new CardRow(T("activitiesui.record_new"), "trophy"));
             foreach (var r in _ranking.OrderBy(r => r.Place))
-                lines += $"{r.Place}. {_simulation.Find(r.Player)?.Name} {ActivityFormat.Score(_system.Data.Find(r.Activity)!, r.Score)}\n";
+                _card.Rows.Add(new CardRow($"{_simulation.Find(r.Player)?.Name} {ActivityFormat.Score(played, r.Score)}", Mark: r.Place.ToString(Dutch.Culture)));
+            _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }
-        _panel.Show(Prompt(), title, lines, help, _toastLeft > 0 ? _toast : "");
+        _panel.Show(Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));
+    }
+
+    private void Head(ActivityDefinition def) => (_card.Title, _card.Icon) = (T(def.Title), SportKeys.IconOf(def.Rules));
+
+    private void Lines(IEnumerable<string> lines)
+    {
+        foreach (var line in lines) _card.Rows.Add(new CardRow(line));
     }
 }

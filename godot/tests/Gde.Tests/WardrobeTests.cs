@@ -210,6 +210,21 @@ public static class WardrobeTests
     }
 
     [Test]
+    public static void TheCompanionWearsTheirOwnClothes()
+    {
+        var w = new World(One);
+        var hers = w.Wardrobe.WornBy(One, Hero.Anita);
+        foreach (var (slot, piece) in Catalog.Data.DefaultWorn["anita"]) Check.Equal(piece, hers[slot], slot);
+        w.Do(new ChooseHeroCommand(One, Hero.Anita));
+        w.Do(new TakeOffCommand(One, "bottom"));
+        w.Do(new ChooseHeroCommand(One, Hero.Tammo));
+        Check.Equal(w.Wardrobe.WornBy(One, Hero.Anita)["outer"], "korte_jas.rood");
+        w.Do(new TakeOffCommand(One, "hat"));
+        w.Do(new ChooseHeroCommand(One, Hero.Anita));
+        Check.That(!w.Wardrobe.WornBy(One, Hero.Tammo).ContainsKey("hat"), "what was taken off stays off as companion");
+    }
+
+    [Test]
     public static void RequiredClothesStayOn()
     {
         var w = new World(One);

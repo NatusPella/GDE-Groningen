@@ -132,10 +132,28 @@ export function serverRegels(version, names) {
     `Wil je een sessie dag en nacht laten draaien, zonder dat iemand het spel open heeft? Download de zip voor jouw systeem (${zips.map((z) => `\`${z}\``).join(', ')}), pak hem uit en start \`start-server\`. Alleen Node.js 22 of nieuwer is nodig. De server is privé tenzij je zelf kiest voor de openbare lijst, logt geen adressen en heeft geen hostrechten in het spel. Uitleg per systeem: [docs/DEDICATED-SERVER.md](https://github.com/NatusPella/GDE-Groningen/blob/v${version}/docs/DEDICATED-SERVER.md).`, ''];
 }
 
+// De Godot-port (godot-release.yml): drie archieven, geen installer en geen Android.
+export function godotRegels(version) {
+  return `Kies het bestand voor jouw systeem, pak het uit en start het spel. Er is geen installer.
+- **Windows** (64-bit): \`GDE-Groningen-${version}-windows.zip\`; start \`GDE Groningen.exe\`. Zegt Windows "Windows heeft uw pc
+  beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
+- **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
+- **Linux** (64-bit): \`GDE-Groningen-${version}-linux.tar.gz\`; start \`./gde-groningen\`.
+
+Er is geen Android-versie. Samen spelen kan alleen met dezelfde versie van de Godot-versie, niet met het JavaScript-spel.`;
+}
+
+export const GODOT_NIET_GETEST = [
+  'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket is daar zonder venster gestart. **Niet op echte hardware gespeeld.**',
+  'De releasegate meet het JavaScript-spel: snelheid en beeld van de Godot-versie zijn er niet mee gekeurd.',
+  'De wereld-, duur- en budgettests van de Godot-versie draaien niet in Actions.',
+  'Alle pakketten zijn **niet ondertekend** met een betaald certificaat.',
+];
+
 /**
  * Bouwt de notities. `assets`: [{ naam, bytes, sha256 }]. Geeft { notes, ingekort, log } terug; `log` is de volledige sectie.
  */
-export function buildNotes({ tag, version, section, assets = [], gate = null, tests = {}, proef = false, repo = '', opmerking = '' }) {
+export function buildNotes({ tag, version, section, assets = [], gate = null, tests = {}, proef = false, repo = '', opmerking = '', godot = false }) {
   const names = assets.map((a) => a.naam);
   const installs = notesFor(version, names);
   const kop = `## GDE Groningen – Zomer vol misdaad ${version}${proef ? ' (PROEF, geen echte release)' : ''}`;
@@ -147,13 +165,11 @@ export function buildNotes({ tag, version, section, assets = [], gate = null, te
     kop, '', samenvatting, '',
     '## Installeren', '',
     '> **Let op: deze bestanden zijn niet ondertekend.** GDE Groningen is een gratis hobbyproject zonder betaalde Apple- of Microsoft-certificaten. Daarom waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten zien hoe je hem toch opent.', '',
-    windowsRegels(version), '',
-    ...installs.flatMap((s) => [s, '']),
-    ...serverRegels(version, names),
+    ...(godot ? [godotRegels(version), ''] : [windowsRegels(version), '', ...installs.flatMap((s) => [s, '']), ...serverRegels(version, names)]),
     'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
     '## Wat is getest en wat niet', '',
     ...gateRegels(gate), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',
-    '**Niet getest of niet bewezen:**', ...NIET_GETEST.map((x) => `- ${x}`), '',
+    '**Niet getest of niet bewezen:**', ...(godot ? GODOT_NIET_GETEST : NIET_GETEST).map((x) => `- ${x}`), '',
     '## Downloads en controlesommen', '',
     ...hash, '',
     `Controleer met \`sha256sum -c SHA256SUMS.txt\` (macOS: \`shasum -a 256 -c SHA256SUMS.txt\`). Herkomst controleren (alleen voor bestanden die in GitHub Actions zijn gebouwd; een lokaal gebouwd bestand heeft geen herkomstbewijs): \`gh attestation verify <bestand> -R ${repo || 'NatusPella/GDE-Groningen'}\`.`, '',
@@ -177,9 +193,10 @@ function arg(argv, k, d = '') {
 
 export function main(argv = process.argv.slice(2)) {
   const tag = arg(argv, 'tag');
-  if (!/^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(tag)) { console.error('--tag=vX.Y.Z[-proef.N] is verplicht'); return 2; }
-  const version = tag.slice(1).replace(/-.*$/, '');
-  const proef = /-/.test(tag);
+  const godot = argv.includes('--godot');
+  if (!(godot ? /^godot-v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/ : /^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/).test(tag)) { console.error('--tag=vX.Y.Z[-proef.N] is verplicht'); return 2; }
+  const version = tag.replace(/^(godot-)?v/, '').replace(/-.*$/, '');
+  const proef = /-/.test(tag.replace(/^godot-/, ''));
   const changelog = path.resolve(arg(argv, 'changelog', path.join(ROOT, 'CHANGELOG.md')));
   const section = changelogSection(fs.readFileSync(changelog, 'utf8'), version);
   if (!section) { console.error(`CHANGELOG.md heeft geen (gevulde) sectie "## [${version}]"`); return 1; }
@@ -195,7 +212,7 @@ export function main(argv = process.argv.slice(2)) {
   let gate = null;
   const gatePad = arg(argv, 'gate');
   if (gatePad && fs.existsSync(gatePad)) { try { gate = JSON.parse(fs.readFileSync(gatePad, 'utf8')); } catch { /* onleesbaar: telt als geen bewijs */ } }
-  const r = buildNotes({ tag, version, section, assets, gate, proef, repo: arg(argv, 'repo'), opmerking: arg(argv, 'opmerking'), tests: { tekst: arg(argv, 'tests'), rapportMap: arg(argv, 'rapport') } });
+  const r = buildNotes({ godot, tag, version, section, assets, gate, proef, repo: arg(argv, 'repo'), opmerking: arg(argv, 'opmerking'), tests: { tekst: arg(argv, 'tests'), rapportMap: arg(argv, 'rapport') } });
   const out = arg(argv, 'out');
   if (!out) { process.stdout.write(r.notes); } else fs.writeFileSync(out, r.notes);
   const sums = arg(argv, 'sums-uit');

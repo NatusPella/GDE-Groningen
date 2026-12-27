@@ -63,7 +63,7 @@ public sealed class TransitScene
         (_data, _bridges, _ground) = (data, bridges, ground);
         parent.AddChild(_root);
         _track = new TrackMesh(_root, data);
-        _bridgeMeshes = new BridgeMeshes(_root, bridges);
+        _bridgeMeshes = new BridgeMeshes(_root, bridges, ground);
         _air = new AirView(_root);
         _cars = new ExtraFleet(_root, 168);
         _buses = new ExtraFleet(_root, 96);
@@ -128,6 +128,9 @@ public sealed class TransitScene
     }
 
     /// <summary>Call once after every simulation step, with the point the viewer is at. Positions come from the simulation, so what you see is what you can board.</summary>
+    /// <summary>Buses that are not drawn for this player: those in the way of a film.</summary>
+    public Func<WorldPos, bool>? Hidden { get; init; }
+
     public void Tick(ClockSystem clock, TrainSystem trains, BusSystem buses, double x, double y)
     {
         (_day, _daySeconds) = (clock.Day, clock.DaySeconds);
@@ -144,6 +147,7 @@ public sealed class TransitScene
             var v = _near[i];
             // buses keep right
             var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, 0.1);
+            if (Hidden?.Invoke(at) ?? false) continue;
             // the rigid 12 m bus of the Ommelandlijn
             _buses.Set(v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1), "streekbus", at, v.Heading, new Color("1f2a3a"));
         }

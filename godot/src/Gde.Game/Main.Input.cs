@@ -71,16 +71,19 @@ public partial class Main
         else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
-        else if (Is(_driving ? "vehicle_use" : "foot_use") && _session.Story.CurrentStep(Me) is { } step) Send(new StartMission(Me, step.Id));
+        else if (Is(_driving ? "vehicle_use" : "foot_use") && StartHere() is { } step) Send(new StartMission(Me, step.Id));
     }
 
     /// <summary>Weapons are for walking around: not behind a wheel, in a game or at work.</summary>
     private bool WeaponsReady => !_driving && !Carried && !(_craft?.Active ?? false) && !(_activities?.CapturesMovement ?? false)
         && _session.Activities.RunOf(Me) is not { Done: false } && !(_sideJobs?.Controller.Busy ?? false);
 
-    private int Choices => Guest
+    private int Choices => Dialling ? 4 : Guest
         ? _lan!.Guest!.TryGetStatus(out var status) && status.Question.Length > 0 ? status.Options.Length : 0
         : Stage is { Kind: StageKind.Choice } stage ? stage.Options.Length : 0;
+
+    // the dial of the display case is turned with the choice keys
+    private bool Dialling => _session.StoryWorld.Heist?.PanelOf(Me) is { Game: HeistGame.Dial, Mine: true };
 
     private int ChoiceOf(InputEvent happened)
     {
@@ -113,8 +116,10 @@ public partial class Main
             return GarageStore() ?? Fuel() ?? (T("ui.exit"), Leave);
         }
         var at = Focus;
+        if (!Carried && _session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
+        if (_cityLife?.Action(at) is { } outing) return outing;
         if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (TakeAction(at) is { } take) return take;

@@ -5,17 +5,18 @@ namespace Gde.Story;
 /// <summary>One running step as a guest needs it to show and play it.</summary>
 public sealed record RunPicture(
     int Id, string Step, int Stage, int Count, double Held, double TimeLeft, double Damage, bool Help, double StageAge, double WindowLeft,
-    int[] Members, string[] Seen, string[] Tags, long? Vehicle, double TargetX, double TargetY, double Along, bool Engaged,
+    int Level, int[] Members, string[] Seen, string[] Tags, long? Vehicle, double TargetX, double TargetY, double Along, bool Engaged,
     double[] Movers, double Alert, double Eggs, int Home);
 
 /// <summary>The museum at night for one player.</summary>
-public sealed record HeistPicture(double Meter, bool Off, bool Tapped, double DistractedAt, bool[] DeadRows);
+public sealed record HeistPicture(
+    double Meter, bool Off, bool Tapped, double DistractedAt, bool[] DeadRows, int Done = 0, int Misses = 0, int Dial = 0, double Since = 0);
 
 /// <summary>
 /// The story of one player on the side that runs the simulation. The shared save holds no running missions, so a
 /// guest gets this beside it and puts it into its own, never stepped, story systems.
 /// </summary>
-public sealed record StoryPicture(RunPicture? Mission, RunPicture? Activity, HeistPicture? Heist);
+public sealed record StoryPicture(RunPicture? Mission, RunPicture? Activity, HeistPicture? Heist, double Drunk = 0);
 
 public sealed partial class StoryWorld
 {
@@ -33,8 +34,9 @@ public sealed partial class StoryWorld
     {
         var mission = story.MissionOf(player);
         var activity = story.ActivityOf(player) is { Ended: false } a ? a : null;
-        if (mission is null && activity is null) return null;
-        return new StoryPicture(PictureOf(mission, player), PictureOf(activity, player), Heist?.Picture(player));
+        var drunk = Math.Round(DrunkOf(player), 2);
+        if (mission is null && activity is null && drunk == 0) return null;
+        return new StoryPicture(PictureOf(mission, player), PictureOf(activity, player), Heist?.Picture(player), drunk);
     }
 
     private static double Alerted(State? state, PlayerId player) => state is null ? 0 : Alert(state.Hazards, player);
@@ -59,7 +61,7 @@ public sealed partial class StoryWorld
         for (var i = 0; i < members.Length; i++) members[i] = run.Members[i].Value;
         // rounded where only a clock moves, so the record is not new every tick
         return new RunPicture(run.Id, run.Step.Id, run.Stage, run.Count, Math.Round(run.Held, 1), Math.Ceiling(run.TimeLeft), Math.Round(run.Damage),
-            run.Help, Math.Round(run.StageAge, 2), Math.Ceiling(run.WindowLeft), members, [.. run.Seen.Order(StringComparer.Ordinal)],
+            run.Help, Math.Round(run.StageAge, 2), Math.Ceiling(run.WindowLeft), (int)run.Level, members, [.. run.Seen.Order(StringComparer.Ordinal)],
             [.. run.Tags.Keys.Order(StringComparer.Ordinal)], state?.Vehicle?.Value, state?.TargetX ?? 0, state?.TargetY ?? 0,
             state?.Along ?? 0, state?.Engaged ?? false, Flat(state), Math.Round(Alerted(state, player), 2),
             Math.Round(state?.Hazards.Eggs ?? 100), state?.Hazards.Home ?? 0);
@@ -69,6 +71,8 @@ public sealed partial class StoryWorld
     public void Mirror(PlayerId player, StoryPicture? picture, StoryContent content)
     {
         _states.Clear();
+        if (picture is { Drunk: > 0 }) _drunk[player] = (picture.Drunk, 0);
+        else _drunk.Remove(player);
         var mission = RunOf(picture?.Mission, content);
         var activity = RunOf(picture?.Activity, content);
         story.Mirror(player, mission, activity);
@@ -84,7 +88,7 @@ public sealed partial class StoryWorld
         var run = new StoryRun(from.Id, content.Steps[index])
         {
             Stage = from.Stage, Count = from.Count, Held = from.Held, TimeLeft = from.TimeLeft, Damage = from.Damage,
-            Help = from.Help, StageAge = from.StageAge, WindowLeft = from.WindowLeft,
+            Help = from.Help, Level = (Gde.Combat.Difficulty)from.Level, StageAge = from.StageAge, WindowLeft = from.WindowLeft,
         };
         foreach (var id in from.Members) run.MemberList.Add(new PlayerId(id));
         foreach (var subject in from.Seen) run.Seen.Add(subject);

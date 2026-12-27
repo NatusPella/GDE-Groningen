@@ -1,0 +1,2803 @@
+{
+ "format": 1,
+ "act": 8,
+ "steps": [
+  {
+   "id": "snackbaroverlast",
+   "order": 10000,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.snackbaroverlast.title",
+   "lead": "sidestory.snackbaroverlast.lead",
+   "reward": 120,
+   "start": {
+    "x": 100,
+    "y": 76,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.snackbaroverlast.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "snackbaroverlast:intro"
+     ]
+    },
+    {
+     "label": "sidestory.snackbaroverlast.stage0.label",
+     "cues": [
+      "snackbaroverlast:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 100,
+      "y": 76,
+      "radius": 8
+     }
+    },
+    {
+     "label": "sidestory.snackbaroverlast.stage1.label",
+     "cues": [
+      "snackbaroverlast:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.snackbaroverlast.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.snackbaroverlast.stage1.option0",
+       "reply": "sidestory.snackbaroverlast.stage1.reply0"
+      },
+      {
+       "label": "sidestory.snackbaroverlast.stage1.option1",
+       "reply": "sidestory.snackbaroverlast.stage1.reply1"
+      },
+      {
+       "label": "sidestory.snackbaroverlast.stage1.option2",
+       "reply": "sidestory.snackbaroverlast.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.snackbaroverlast.stage2.label",
+     "cues": [
+      "snackbaroverlast:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:snackbaroverlast",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "snackbaroverlast:outro"
+   ]
+  },
+  {
+   "id": "picknickgans",
+   "order": 10001,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.picknickgans.title",
+   "lead": "sidestory.picknickgans.lead",
+   "reward": 140,
+   "start": {
+    "x": -637.7,
+    "y": -380,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.picknickgans.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "picknickgans:intro"
+     ]
+    },
+    {
+     "label": "sidestory.picknickgans.stage0.label",
+     "cues": [
+      "picknickgans:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -637.7,
+      "y": -380,
+      "radius": 10
+     }
+    },
+    {
+     "label": "sidestory.picknickgans.stage1.label",
+     "cues": [
+      "picknickgans:say1"
+     ],
+     "kind": "signal",
+     "signal": "timing:picknickgans",
+     "count": 3
+    },
+    {
+     "label": "sidestory.picknickgans.stage2.label",
+     "cues": [
+      "picknickgans:say2"
+     ],
+     "kind": "hold",
+     "at": {
+      "x": -645.1,
+      "y": -424.4,
+      "radius": 12
+     },
+     "seconds": 6
+    }
+   ],
+   "outro": [
+    "picknickgans:outro"
+   ]
+  },
+  {
+   "id": "trouwfoto",
+   "order": 10002,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.trouwfoto.title",
+   "lead": "sidestory.trouwfoto.lead",
+   "reward": 140,
+   "start": {
+    "x": 200.4,
+    "y": 122.7,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.trouwfoto.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "trouwfoto:intro"
+     ]
+    },
+    {
+     "label": "sidestory.trouwfoto.stage0.label",
+     "cues": [
+      "trouwfoto:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 200.4,
+      "y": 122.7,
+      "radius": 10
+     }
+    },
+    {
+     "label": "sidestory.trouwfoto.stage1.label",
+     "cues": [
+      "trouwfoto:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.trouwfoto.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.trouwfoto.stage1.option0",
+       "reply": "sidestory.trouwfoto.stage1.reply0"
+      },
+      {
+       "label": "sidestory.trouwfoto.stage1.option1",
+       "reply": "sidestory.trouwfoto.stage1.reply1"
+      },
+      {
+       "label": "sidestory.trouwfoto.stage1.option2",
+       "reply": "sidestory.trouwfoto.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.trouwfoto.stage2.label",
+     "cues": [
+      "trouwfoto:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:trouwfoto",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "trouwfoto:outro"
+   ]
+  },
+  {
+   "id": "vismarktkat",
+   "order": 10003,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.vismarktkat.title",
+   "lead": "sidestory.vismarktkat.lead",
+   "reward": 120,
+   "start": {
+    "x": 17,
+    "y": 276,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.vismarktkat.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "vismarktkat:intro"
+     ]
+    },
+    {
+     "label": "sidestory.vismarktkat.stage0.label",
+     "cues": [
+      "vismarktkat:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 17,
+      "y": 276,
+      "radius": 10
+     }
+    },
+    {
+     "label": "sidestory.vismarktkat.stage1.label",
+     "cues": [
+      "vismarktkat:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.vismarktkat.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.vismarktkat.stage1.option0",
+       "reply": "sidestory.vismarktkat.stage1.reply0"
+      },
+      {
+       "label": "sidestory.vismarktkat.stage1.option1",
+       "reply": "sidestory.vismarktkat.stage1.reply1"
+      },
+      {
+       "label": "sidestory.vismarktkat.stage1.option2",
+       "reply": "sidestory.vismarktkat.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.vismarktkat.stage2.label",
+     "cues": [
+      "vismarktkat:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:vismarktkat",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "vismarktkat:outro"
+   ]
+  },
+  {
+   "id": "hangendekeuken",
+   "order": 10004,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.hangendekeuken.title",
+   "lead": "sidestory.hangendekeuken.lead",
+   "reward": 130,
+   "start": {
+    "x": 19302.3,
+    "y": -11408.3,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.hangendekeuken.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "hangendekeuken:intro"
+     ]
+    },
+    {
+     "label": "sidestory.hangendekeuken.stage0.label",
+     "cues": [
+      "hangendekeuken:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 19302.3,
+      "y": -11408.3,
+      "radius": 10
+     }
+    },
+    {
+     "label": "sidestory.hangendekeuken.stage1.label",
+     "cues": [
+      "hangendekeuken:say1"
+     ],
+     "kind": "signal",
+     "signal": "timing:hangendekeuken",
+     "count": 3
+    },
+    {
+     "label": "sidestory.hangendekeuken.stage2.label",
+     "cues": [
+      "hangendekeuken:say2"
+     ],
+     "kind": "hold",
+     "at": {
+      "x": 19341.4,
+      "y": -11453.7,
+      "radius": 12
+     },
+     "seconds": 5
+    }
+   ],
+   "outro": [
+    "hangendekeuken:outro"
+   ]
+  },
+  {
+   "id": "schansbeleg",
+   "order": 10005,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.schansbeleg.title",
+   "lead": "sidestory.schansbeleg.lead",
+   "reward": 130,
+   "start": {
+    "x": 42532.8,
+    "y": 22763.5,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.schansbeleg.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "schansbeleg:intro"
+     ]
+    },
+    {
+     "label": "sidestory.schansbeleg.stage0.label",
+     "cues": [
+      "schansbeleg:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 42532.8,
+      "y": 22763.5,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.schansbeleg.stage1.label",
+     "cues": [
+      "schansbeleg:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.schansbeleg.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.schansbeleg.stage1.option0",
+       "reply": "sidestory.schansbeleg.stage1.reply0"
+      },
+      {
+       "label": "sidestory.schansbeleg.stage1.option1",
+       "reply": "sidestory.schansbeleg.stage1.reply1"
+      },
+      {
+       "label": "sidestory.schansbeleg.stage1.option2",
+       "reply": "sidestory.schansbeleg.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.schansbeleg.stage2.label",
+     "cues": [
+      "schansbeleg:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:schansbeleg",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "schansbeleg:outro"
+   ]
+  },
+  {
+   "id": "kwelderselfie",
+   "order": 10006,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.kwelderselfie.title",
+   "lead": "sidestory.kwelderselfie.lead",
+   "reward": 130,
+   "start": {
+    "x": -349.6,
+    "y": -17247.3,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.kwelderselfie.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "kwelderselfie:intro"
+     ]
+    },
+    {
+     "label": "sidestory.kwelderselfie.stage0.label",
+     "cues": [
+      "kwelderselfie:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -349.6,
+      "y": -17247.3,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.kwelderselfie.stage1.label",
+     "cues": [
+      "kwelderselfie:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.kwelderselfie.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.kwelderselfie.stage1.option0",
+       "reply": "sidestory.kwelderselfie.stage1.reply0"
+      },
+      {
+       "label": "sidestory.kwelderselfie.stage1.option1",
+       "reply": "sidestory.kwelderselfie.stage1.reply1"
+      },
+      {
+       "label": "sidestory.kwelderselfie.stage1.option2",
+       "reply": "sidestory.kwelderselfie.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.kwelderselfie.stage2.label",
+     "cues": [
+      "kwelderselfie:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:kwelderselfie",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "kwelderselfie:outro"
+   ]
+  },
+  {
+   "id": "kanoinhaven",
+   "order": 10007,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.kanoinhaven.title",
+   "lead": "sidestory.kanoinhaven.lead",
+   "reward": 120,
+   "start": {
+    "x": -18545.6,
+    "y": -12276,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.kanoinhaven.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "kanoinhaven:intro"
+     ]
+    },
+    {
+     "label": "sidestory.kanoinhaven.stage0.label",
+     "cues": [
+      "kanoinhaven:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -18545.6,
+      "y": -12276,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.kanoinhaven.stage1.label",
+     "cues": [
+      "kanoinhaven:say1"
+     ],
+     "kind": "signal",
+     "signal": "timing:kanoinhaven",
+     "count": 3
+    },
+    {
+     "label": "sidestory.kanoinhaven.stage2.label",
+     "cues": [
+      "kanoinhaven:say2"
+     ],
+     "kind": "hold",
+     "at": {
+      "x": -18519.4,
+      "y": -12309.7,
+      "radius": 12
+     },
+     "seconds": 5
+    }
+   ],
+   "outro": [
+    "kanoinhaven:outro"
+   ]
+  },
+  {
+   "id": "havenmeeuw",
+   "order": 10008,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.havenmeeuw.title",
+   "lead": "sidestory.havenmeeuw.lead",
+   "reward": 120,
+   "start": {
+    "x": 23721.5,
+    "y": -12992.4,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.havenmeeuw.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "havenmeeuw:intro"
+     ]
+    },
+    {
+     "label": "sidestory.havenmeeuw.stage0.label",
+     "cues": [
+      "havenmeeuw:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 23721.5,
+      "y": -12992.4,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.havenmeeuw.stage1.label",
+     "cues": [
+      "havenmeeuw:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.havenmeeuw.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.havenmeeuw.stage1.option0",
+       "reply": "sidestory.havenmeeuw.stage1.reply0"
+      },
+      {
+       "label": "sidestory.havenmeeuw.stage1.option1",
+       "reply": "sidestory.havenmeeuw.stage1.reply1"
+      },
+      {
+       "label": "sidestory.havenmeeuw.stage1.option2",
+       "reply": "sidestory.havenmeeuw.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.havenmeeuw.stage2.label",
+     "cues": [
+      "havenmeeuw:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:havenmeeuw",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "havenmeeuw:outro"
+   ]
+  },
+  {
+   "id": "veenwagen",
+   "order": 10009,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.veenwagen.title",
+   "lead": "sidestory.veenwagen.lead",
+   "reward": 130,
+   "start": {
+    "x": 21138.8,
+    "y": 12265.1,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.veenwagen.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "veenwagen:intro"
+     ]
+    },
+    {
+     "label": "sidestory.veenwagen.stage0.label",
+     "cues": [
+      "veenwagen:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 21138.8,
+      "y": 12265.1,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.veenwagen.stage1.label",
+     "cues": [
+      "veenwagen:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.veenwagen.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.veenwagen.stage1.option0",
+       "reply": "sidestory.veenwagen.stage1.reply0"
+      },
+      {
+       "label": "sidestory.veenwagen.stage1.option1",
+       "reply": "sidestory.veenwagen.stage1.reply1"
+      },
+      {
+       "label": "sidestory.veenwagen.stage1.option2",
+       "reply": "sidestory.veenwagen.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.veenwagen.stage2.label",
+     "cues": [
+      "veenwagen:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:veenwagen",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "veenwagen:outro"
+   ]
+  },
+  {
+   "id": "zernikeusb",
+   "order": 10010,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.zernikeusb.title",
+   "lead": "sidestory.zernikeusb.lead",
+   "reward": 130,
+   "start": {
+    "x": -1973.8,
+    "y": -2227.4,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.zernikeusb.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "zernikeusb:intro"
+     ]
+    },
+    {
+     "label": "sidestory.zernikeusb.stage0.label",
+     "cues": [
+      "zernikeusb:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -1973.8,
+      "y": -2227.4,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.zernikeusb.stage1.label",
+     "cues": [
+      "zernikeusb:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.zernikeusb.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.zernikeusb.stage1.option0",
+       "reply": "sidestory.zernikeusb.stage1.reply0"
+      },
+      {
+       "label": "sidestory.zernikeusb.stage1.option1",
+       "reply": "sidestory.zernikeusb.stage1.reply1"
+      },
+      {
+       "label": "sidestory.zernikeusb.stage1.option2",
+       "reply": "sidestory.zernikeusb.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.zernikeusb.stage2.label",
+     "cues": [
+      "zernikeusb:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:zernikeusb",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "zernikeusb:outro"
+   ]
+  },
+  {
+   "id": "stationskoffer",
+   "order": 10011,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.stationskoffer.title",
+   "lead": "sidestory.stationskoffer.lead",
+   "reward": 130,
+   "start": {
+    "x": -38.5,
+    "y": 1009.3,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.stationskoffer.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "stationskoffer:intro"
+     ]
+    },
+    {
+     "label": "sidestory.stationskoffer.stage0.label",
+     "cues": [
+      "stationskoffer:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -38.5,
+      "y": 1009.3,
+      "radius": 10
+     }
+    },
+    {
+     "label": "sidestory.stationskoffer.stage1.label",
+     "cues": [
+      "stationskoffer:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.stationskoffer.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.stationskoffer.stage1.option0",
+       "reply": "sidestory.stationskoffer.stage1.reply0"
+      },
+      {
+       "label": "sidestory.stationskoffer.stage1.option1",
+       "reply": "sidestory.stationskoffer.stage1.reply1"
+      },
+      {
+       "label": "sidestory.stationskoffer.stage1.option2",
+       "reply": "sidestory.stationskoffer.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.stationskoffer.stage2.label",
+     "cues": [
+      "stationskoffer:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:stationskoffer",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "stationskoffer:outro"
+   ]
+  },
+  {
+   "id": "pauwbijnienoord",
+   "order": 10012,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.pauwbijnienoord.title",
+   "lead": "sidestory.pauwbijnienoord.lead",
+   "reward": 130,
+   "start": {
+    "x": -12272,
+    "y": 6362.7,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.pauwbijnienoord.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "pauwbijnienoord:intro"
+     ]
+    },
+    {
+     "label": "sidestory.pauwbijnienoord.stage0.label",
+     "cues": [
+      "pauwbijnienoord:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -12272,
+      "y": 6362.7,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.pauwbijnienoord.stage1.label",
+     "cues": [
+      "pauwbijnienoord:say1"
+     ],
+     "kind": "signal",
+     "signal": "timing:pauwbijnienoord",
+     "count": 3
+    },
+    {
+     "label": "sidestory.pauwbijnienoord.stage2.label",
+     "cues": [
+      "pauwbijnienoord:say2"
+     ],
+     "kind": "hold",
+     "at": {
+      "x": -12252.2,
+      "y": 6340.1,
+      "radius": 12
+     },
+     "seconds": 5
+    }
+   ],
+   "outro": [
+    "pauwbijnienoord:outro"
+   ]
+  },
+  {
+   "id": "koefietspad",
+   "order": 10013,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.koefietspad.title",
+   "lead": "sidestory.koefietspad.lead",
+   "reward": 130,
+   "start": {
+    "x": -4610.7,
+    "y": 2154.9,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.koefietspad.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "koefietspad:intro"
+     ]
+    },
+    {
+     "label": "sidestory.koefietspad.stage0.label",
+     "cues": [
+      "koefietspad:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -4610.7,
+      "y": 2154.9,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.koefietspad.stage1.label",
+     "cues": [
+      "koefietspad:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.koefietspad.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.koefietspad.stage1.option0",
+       "reply": "sidestory.koefietspad.stage1.reply0"
+      },
+      {
+       "label": "sidestory.koefietspad.stage1.option1",
+       "reply": "sidestory.koefietspad.stage1.reply1"
+      },
+      {
+       "label": "sidestory.koefietspad.stage1.option2",
+       "reply": "sidestory.koefietspad.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.koefietspad.stage2.label",
+     "cues": [
+      "koefietspad:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:koefietspad",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "koefietspad:outro"
+   ]
+  },
+  {
+   "id": "aakerkklok",
+   "order": 10014,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.aakerkklok.title",
+   "lead": "sidestory.aakerkklok.lead",
+   "reward": 130,
+   "start": {
+    "x": -195.1,
+    "y": 379.5,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.aakerkklok.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "aakerkklok:intro"
+     ]
+    },
+    {
+     "label": "sidestory.aakerkklok.stage0.label",
+     "cues": [
+      "aakerkklok:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -195.1,
+      "y": 379.5,
+      "radius": 10
+     }
+    },
+    {
+     "label": "sidestory.aakerkklok.stage1.label",
+     "cues": [
+      "aakerkklok:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.aakerkklok.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.aakerkklok.stage1.option0",
+       "reply": "sidestory.aakerkklok.stage1.reply0"
+      },
+      {
+       "label": "sidestory.aakerkklok.stage1.option1",
+       "reply": "sidestory.aakerkklok.stage1.reply1"
+      },
+      {
+       "label": "sidestory.aakerkklok.stage1.option2",
+       "reply": "sidestory.aakerkklok.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.aakerkklok.stage2.label",
+     "cues": [
+      "aakerkklok:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:aakerkklok",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "aakerkklok:outro"
+   ]
+  },
+  {
+   "id": "wadfles",
+   "order": 10015,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wadfles.title",
+   "lead": "sidestory.wadfles.lead",
+   "reward": 120,
+   "start": {
+    "x": 773.5,
+    "y": -23769,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wadfles.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wadfles:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wadfles.stage0.label",
+     "cues": [
+      "wadfles:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 773.5,
+      "y": -23769,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wadfles.stage1.label",
+     "cues": [
+      "wadfles:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wadfles.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wadfles.stage1.option0",
+       "reply": "sidestory.wadfles.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wadfles.stage1.option1",
+       "reply": "sidestory.wadfles.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wadfles.stage1.option2",
+       "reply": "sidestory.wadfles.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wadfles.stage2.label",
+     "cues": [
+      "wadfles:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wadfles",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wadfles:outro"
+   ]
+  },
+  {
+   "id": "wadklomp",
+   "order": 10016,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wadklomp.title",
+   "lead": "sidestory.wadklomp.lead",
+   "reward": 120,
+   "start": {
+    "x": -17942.7,
+    "y": -12859.1,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wadklomp.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:wadfles"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wadklomp:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wadklomp.stage0.label",
+     "cues": [
+      "wadklomp:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -17942.7,
+      "y": -12859.1,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wadklomp.stage1.label",
+     "cues": [
+      "wadklomp:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wadklomp.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wadklomp.stage1.option0",
+       "reply": "sidestory.wadklomp.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wadklomp.stage1.option1",
+       "reply": "sidestory.wadklomp.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wadklomp.stage1.option2",
+       "reply": "sidestory.wadklomp.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wadklomp.stage2.label",
+     "cues": [
+      "wadklomp:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wadklomp",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wadklomp:outro"
+   ]
+  },
+  {
+   "id": "wadeenden",
+   "order": 10017,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wadeenden.title",
+   "lead": "sidestory.wadeenden.lead",
+   "reward": 130,
+   "start": {
+    "x": -23982.3,
+    "y": -20425.2,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wadeenden.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:wadklomp"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wadeenden:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wadeenden.stage0.label",
+     "cues": [
+      "wadeenden:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -23982.3,
+      "y": -20425.2,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wadeenden.stage1.label",
+     "cues": [
+      "wadeenden:say1"
+     ],
+     "kind": "signal",
+     "signal": "timing:wadeenden",
+     "count": 3
+    },
+    {
+     "label": "sidestory.wadeenden.stage2.label",
+     "cues": [
+      "wadeenden:say2"
+     ],
+     "kind": "hold",
+     "at": {
+      "x": -23969.4,
+      "y": -20458.8,
+      "radius": 12
+     },
+     "seconds": 5
+    }
+   ],
+   "outro": [
+    "wadeenden:outro"
+   ]
+  },
+  {
+   "id": "wadlamp",
+   "order": 10018,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wadlamp.title",
+   "lead": "sidestory.wadlamp.lead",
+   "reward": 130,
+   "start": {
+    "x": -23316.3,
+    "y": -19433.4,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wadlamp.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:wadeenden"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wadlamp:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wadlamp.stage0.label",
+     "cues": [
+      "wadlamp:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -23316.3,
+      "y": -19433.4,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wadlamp.stage1.label",
+     "cues": [
+      "wadlamp:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wadlamp.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wadlamp.stage1.option0",
+       "reply": "sidestory.wadlamp.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wadlamp.stage1.option1",
+       "reply": "sidestory.wadlamp.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wadlamp.stage1.option2",
+       "reply": "sidestory.wadlamp.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wadlamp.stage2.label",
+     "cues": [
+      "wadlamp:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wadlamp",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wadlamp:outro"
+   ]
+  },
+  {
+   "id": "wadsok",
+   "order": 10019,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wadsok.title",
+   "lead": "sidestory.wadsok.lead",
+   "reward": 120,
+   "start": {
+    "x": -14321,
+    "y": -20427.5,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wadsok.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:wadlamp"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wadsok:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wadsok.stage0.label",
+     "cues": [
+      "wadsok:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -14321,
+      "y": -20427.5,
+      "radius": 14
+     }
+    },
+    {
+     "label": "sidestory.wadsok.stage1.label",
+     "cues": [
+      "wadsok:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wadsok.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wadsok.stage1.option0",
+       "reply": "sidestory.wadsok.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wadsok.stage1.option1",
+       "reply": "sidestory.wadsok.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wadsok.stage1.option2",
+       "reply": "sidestory.wadsok.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wadsok.stage2.label",
+     "cues": [
+      "wadsok:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wadsok",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wadsok:outro"
+   ]
+  },
+  {
+   "id": "wadbel",
+   "order": 10020,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wadbel.title",
+   "lead": "sidestory.wadbel.lead",
+   "reward": 150,
+   "start": {
+    "x": 793.8,
+    "y": -23747,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wadbel.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:wadsok"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wadbel:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wadbel.stage0.label",
+     "cues": [
+      "wadbel:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 793.8,
+      "y": -23747,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wadbel.stage1.label",
+     "cues": [
+      "wadbel:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wadbel.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wadbel.stage1.option0",
+       "reply": "sidestory.wadbel.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wadbel.stage1.option1",
+       "reply": "sidestory.wadbel.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wadbel.stage1.option2",
+       "reply": "sidestory.wadbel.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wadbel.stage2.label",
+     "cues": [
+      "wadbel:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wadbel",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wadbel:outro"
+   ]
+  },
+  {
+   "id": "hogbeschuit",
+   "order": 10021,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.hogbeschuit.title",
+   "lead": "sidestory.hogbeschuit.lead",
+   "reward": 120,
+   "start": {
+    "x": 2718.5,
+    "y": -20573.5,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.hogbeschuit.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "hogbeschuit:intro"
+     ]
+    },
+    {
+     "label": "sidestory.hogbeschuit.stage0.label",
+     "cues": [
+      "hogbeschuit:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 2718.5,
+      "y": -20573.5,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.hogbeschuit.stage1.label",
+     "cues": [
+      "hogbeschuit:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.hogbeschuit.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.hogbeschuit.stage1.option0",
+       "reply": "sidestory.hogbeschuit.stage1.reply0"
+      },
+      {
+       "label": "sidestory.hogbeschuit.stage1.option1",
+       "reply": "sidestory.hogbeschuit.stage1.reply1"
+      },
+      {
+       "label": "sidestory.hogbeschuit.stage1.option2",
+       "reply": "sidestory.hogbeschuit.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.hogbeschuit.stage2.label",
+     "cues": [
+      "hogbeschuit:say2"
+     ],
+     "kind": "hold",
+     "at": {
+      "x": 2744.6,
+      "y": -20607.3,
+      "radius": 12
+     },
+     "seconds": 5
+    }
+   ],
+   "outro": [
+    "hogbeschuit:outro"
+   ]
+  },
+  {
+   "id": "hogtoeter",
+   "order": 10022,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.hogtoeter.title",
+   "lead": "sidestory.hogtoeter.lead",
+   "reward": 120,
+   "start": {
+    "x": -7170,
+    "y": -15821.6,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.hogtoeter.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:hogbeschuit"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "hogtoeter:intro"
+     ]
+    },
+    {
+     "label": "sidestory.hogtoeter.stage0.label",
+     "cues": [
+      "hogtoeter:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -7170,
+      "y": -15821.6,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.hogtoeter.stage1.label",
+     "cues": [
+      "hogtoeter:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.hogtoeter.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.hogtoeter.stage1.option0",
+       "reply": "sidestory.hogtoeter.stage1.reply0"
+      },
+      {
+       "label": "sidestory.hogtoeter.stage1.option1",
+       "reply": "sidestory.hogtoeter.stage1.reply1"
+      },
+      {
+       "label": "sidestory.hogtoeter.stage1.option2",
+       "reply": "sidestory.hogtoeter.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.hogtoeter.stage2.label",
+     "cues": [
+      "hogtoeter:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:hogtoeter",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "hogtoeter:outro"
+   ]
+  },
+  {
+   "id": "hograsnaam",
+   "order": 10023,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.hograsnaam.title",
+   "lead": "sidestory.hograsnaam.lead",
+   "reward": 130,
+   "start": {
+    "x": 20216.2,
+    "y": 15334.1,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.hograsnaam.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:hogtoeter"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "hograsnaam:intro"
+     ]
+    },
+    {
+     "label": "sidestory.hograsnaam.stage0.label",
+     "cues": [
+      "hograsnaam:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 20216.2,
+      "y": 15334.1,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.hograsnaam.stage1.label",
+     "cues": [
+      "hograsnaam:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.hograsnaam.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.hograsnaam.stage1.option0",
+       "reply": "sidestory.hograsnaam.stage1.reply0"
+      },
+      {
+       "label": "sidestory.hograsnaam.stage1.option1",
+       "reply": "sidestory.hograsnaam.stage1.reply1"
+      },
+      {
+       "label": "sidestory.hograsnaam.stage1.option2",
+       "reply": "sidestory.hograsnaam.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.hograsnaam.stage2.label",
+     "cues": [
+      "hograsnaam:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:hograsnaam",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "hograsnaam:outro"
+   ]
+  },
+  {
+   "id": "hogbrug",
+   "order": 10024,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.hogbrug.title",
+   "lead": "sidestory.hogbrug.lead",
+   "reward": 130,
+   "start": {
+    "x": 30563.8,
+    "y": 31436.2,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.hogbrug.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:hograsnaam"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "hogbrug:intro"
+     ]
+    },
+    {
+     "label": "sidestory.hogbrug.stage0.label",
+     "cues": [
+      "hogbrug:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 30563.8,
+      "y": 31436.2,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.hogbrug.stage1.label",
+     "cues": [
+      "hogbrug:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.hogbrug.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.hogbrug.stage1.option0",
+       "reply": "sidestory.hogbrug.stage1.reply0"
+      },
+      {
+       "label": "sidestory.hogbrug.stage1.option1",
+       "reply": "sidestory.hogbrug.stage1.reply1"
+      },
+      {
+       "label": "sidestory.hogbrug.stage1.option2",
+       "reply": "sidestory.hogbrug.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.hogbrug.stage2.label",
+     "cues": [
+      "hogbrug:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:hogbrug",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "hogbrug:outro"
+   ]
+  },
+  {
+   "id": "hogproef",
+   "order": 10025,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.hogproef.title",
+   "lead": "sidestory.hogproef.lead",
+   "reward": 130,
+   "start": {
+    "x": 26720.4,
+    "y": 24968.1,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.hogproef.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:hogbrug"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "hogproef:intro"
+     ]
+    },
+    {
+     "label": "sidestory.hogproef.stage0.label",
+     "cues": [
+      "hogproef:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 26720.4,
+      "y": 24968.1,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.hogproef.stage1.label",
+     "cues": [
+      "hogproef:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.hogproef.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.hogproef.stage1.option0",
+       "reply": "sidestory.hogproef.stage1.reply0"
+      },
+      {
+       "label": "sidestory.hogproef.stage1.option1",
+       "reply": "sidestory.hogproef.stage1.reply1"
+      },
+      {
+       "label": "sidestory.hogproef.stage1.option2",
+       "reply": "sidestory.hogproef.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.hogproef.stage2.label",
+     "cues": [
+      "hogproef:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:hogproef",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "hogproef:outro"
+   ]
+  },
+  {
+   "id": "hogronde",
+   "order": 10026,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.hogronde.title",
+   "lead": "sidestory.hogronde.lead",
+   "reward": 150,
+   "start": {
+    "x": 7097.4,
+    "y": -20931.6,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.hogronde.timeUp",
+   "lateJoin": "window",
+   "requires": [
+    "done:hogproef"
+   ],
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "hogronde:intro"
+     ]
+    },
+    {
+     "label": "sidestory.hogronde.stage0.label",
+     "cues": [
+      "hogronde:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 7097.4,
+      "y": -20931.6,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.hogronde.stage1.label",
+     "cues": [
+      "hogronde:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.hogronde.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.hogronde.stage1.option0",
+       "reply": "sidestory.hogronde.stage1.reply0"
+      },
+      {
+       "label": "sidestory.hogronde.stage1.option1",
+       "reply": "sidestory.hogronde.stage1.reply1"
+      },
+      {
+       "label": "sidestory.hogronde.stage1.option2",
+       "reply": "sidestory.hogronde.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.hogronde.stage2.label",
+     "cues": [
+      "hogronde:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:hogronde",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "hogronde:outro"
+   ]
+  },
+  {
+   "id": "stkaasweger",
+   "order": 10027,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.stkaasweger.title",
+   "lead": "sidestory.stkaasweger.lead",
+   "reward": 130,
+   "start": {
+    "x": -8,
+    "y": 246,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.stkaasweger.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "stkaasweger:intro"
+     ]
+    },
+    {
+     "label": "sidestory.stkaasweger.stage0.label",
+     "cues": [
+      "stkaasweger:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -8,
+      "y": 246,
+      "radius": 10
+     }
+    },
+    {
+     "label": "sidestory.stkaasweger.stage1.label",
+     "cues": [
+      "stkaasweger:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.stkaasweger.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.stkaasweger.stage1.option0",
+       "reply": "sidestory.stkaasweger.stage1.reply0"
+      },
+      {
+       "label": "sidestory.stkaasweger.stage1.option1",
+       "reply": "sidestory.stkaasweger.stage1.reply1"
+      },
+      {
+       "label": "sidestory.stkaasweger.stage1.option2",
+       "reply": "sidestory.stkaasweger.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.stkaasweger.stage2.label",
+     "cues": [
+      "stkaasweger:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:stkaasweger",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "stkaasweger:outro"
+   ]
+  },
+  {
+   "id": "stwoonboot",
+   "order": 10028,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.stwoonboot.title",
+   "lead": "sidestory.stwoonboot.lead",
+   "reward": 120,
+   "start": {
+    "x": -278,
+    "y": -201.1,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.stwoonboot.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "stwoonboot:intro"
+     ]
+    },
+    {
+     "label": "sidestory.stwoonboot.stage0.label",
+     "cues": [
+      "stwoonboot:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -278,
+      "y": -201.1,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.stwoonboot.stage1.label",
+     "cues": [
+      "stwoonboot:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.stwoonboot.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.stwoonboot.stage1.option0",
+       "reply": "sidestory.stwoonboot.stage1.reply0"
+      },
+      {
+       "label": "sidestory.stwoonboot.stage1.option1",
+       "reply": "sidestory.stwoonboot.stage1.reply1"
+      },
+      {
+       "label": "sidestory.stwoonboot.stage1.option2",
+       "reply": "sidestory.stwoonboot.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.stwoonboot.stage2.label",
+     "cues": [
+      "stwoonboot:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:stwoonboot",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "stwoonboot:outro"
+   ]
+  },
+  {
+   "id": "stspandoek",
+   "order": 10029,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.stspandoek.title",
+   "lead": "sidestory.stspandoek.lead",
+   "reward": 130,
+   "start": {
+    "x": 1711.6,
+    "y": 1410.5,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.stspandoek.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "stspandoek:intro"
+     ]
+    },
+    {
+     "label": "sidestory.stspandoek.stage0.label",
+     "cues": [
+      "stspandoek:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 1711.6,
+      "y": 1410.5,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.stspandoek.stage1.label",
+     "cues": [
+      "stspandoek:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.stspandoek.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.stspandoek.stage1.option0",
+       "reply": "sidestory.stspandoek.stage1.reply0"
+      },
+      {
+       "label": "sidestory.stspandoek.stage1.option1",
+       "reply": "sidestory.stspandoek.stage1.reply1"
+      },
+      {
+       "label": "sidestory.stspandoek.stage1.option2",
+       "reply": "sidestory.stspandoek.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.stspandoek.stage2.label",
+     "cues": [
+      "stspandoek:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:stspandoek",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "stspandoek:outro"
+   ]
+  },
+  {
+   "id": "stzonnewijzer",
+   "order": 10030,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.stzonnewijzer.title",
+   "lead": "sidestory.stzonnewijzer.lead",
+   "reward": 120,
+   "start": {
+    "x": 261.5,
+    "y": -200.9,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.stzonnewijzer.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "stzonnewijzer:intro"
+     ]
+    },
+    {
+     "label": "sidestory.stzonnewijzer.stage0.label",
+     "cues": [
+      "stzonnewijzer:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 261.5,
+      "y": -200.9,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.stzonnewijzer.stage1.label",
+     "cues": [
+      "stzonnewijzer:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.stzonnewijzer.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.stzonnewijzer.stage1.option0",
+       "reply": "sidestory.stzonnewijzer.stage1.reply0"
+      },
+      {
+       "label": "sidestory.stzonnewijzer.stage1.option1",
+       "reply": "sidestory.stzonnewijzer.stage1.reply1"
+      },
+      {
+       "label": "sidestory.stzonnewijzer.stage1.option2",
+       "reply": "sidestory.stzonnewijzer.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.stzonnewijzer.stage2.label",
+     "cues": [
+      "stzonnewijzer:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:stzonnewijzer",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "stzonnewijzer:outro"
+   ]
+  },
+  {
+   "id": "stlampionnen",
+   "order": 10031,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.stlampionnen.title",
+   "lead": "sidestory.stlampionnen.lead",
+   "reward": 130,
+   "start": {
+    "x": 1375.4,
+    "y": -521,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.stlampionnen.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "stlampionnen:intro"
+     ]
+    },
+    {
+     "label": "sidestory.stlampionnen.stage0.label",
+     "cues": [
+      "stlampionnen:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 1375.4,
+      "y": -521,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.stlampionnen.stage1.label",
+     "cues": [
+      "stlampionnen:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.stlampionnen.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.stlampionnen.stage1.option0",
+       "reply": "sidestory.stlampionnen.stage1.reply0"
+      },
+      {
+       "label": "sidestory.stlampionnen.stage1.option1",
+       "reply": "sidestory.stlampionnen.stage1.reply1"
+      },
+      {
+       "label": "sidestory.stlampionnen.stage1.option2",
+       "reply": "sidestory.stlampionnen.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.stlampionnen.stage2.label",
+     "cues": [
+      "stlampionnen:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:stlampionnen",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "stlampionnen:outro"
+   ]
+  },
+  {
+   "id": "strondleiding",
+   "order": 10032,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.strondleiding.title",
+   "lead": "sidestory.strondleiding.lead",
+   "reward": 130,
+   "start": {
+    "x": 178.7,
+    "y": 80,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.strondleiding.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "strondleiding:intro"
+     ]
+    },
+    {
+     "label": "sidestory.strondleiding.stage0.label",
+     "cues": [
+      "strondleiding:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 178.7,
+      "y": 80,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.strondleiding.stage1.label",
+     "cues": [
+      "strondleiding:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.strondleiding.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.strondleiding.stage1.option0",
+       "reply": "sidestory.strondleiding.stage1.reply0"
+      },
+      {
+       "label": "sidestory.strondleiding.stage1.option1",
+       "reply": "sidestory.strondleiding.stage1.reply1"
+      },
+      {
+       "label": "sidestory.strondleiding.stage1.option2",
+       "reply": "sidestory.strondleiding.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.strondleiding.stage2.label",
+     "cues": [
+      "strondleiding:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:strondleiding",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "strondleiding:outro"
+   ]
+  },
+  {
+   "id": "wkkloostertuin",
+   "order": 10033,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wkkloostertuin.title",
+   "lead": "sidestory.wkkloostertuin.lead",
+   "reward": 130,
+   "start": {
+    "x": -7088.7,
+    "y": -4018.5,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wkkloostertuin.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wkkloostertuin:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wkkloostertuin.stage0.label",
+     "cues": [
+      "wkkloostertuin:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -7088.7,
+      "y": -4018.5,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wkkloostertuin.stage1.label",
+     "cues": [
+      "wkkloostertuin:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wkkloostertuin.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wkkloostertuin.stage1.option0",
+       "reply": "sidestory.wkkloostertuin.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wkkloostertuin.stage1.option1",
+       "reply": "sidestory.wkkloostertuin.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wkkloostertuin.stage1.option2",
+       "reply": "sidestory.wkkloostertuin.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wkkloostertuin.stage2.label",
+     "cues": [
+      "wkkloostertuin:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wkkloostertuin",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wkkloostertuin:outro"
+   ]
+  },
+  {
+   "id": "wktoerclub",
+   "order": 10034,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wktoerclub.title",
+   "lead": "sidestory.wktoerclub.lead",
+   "reward": 130,
+   "start": {
+    "x": -10716.1,
+    "y": -2819.3,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wktoerclub.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wktoerclub:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wktoerclub.stage0.label",
+     "cues": [
+      "wktoerclub:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -10716.1,
+      "y": -2819.3,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wktoerclub.stage1.label",
+     "cues": [
+      "wktoerclub:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wktoerclub.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wktoerclub.stage1.option0",
+       "reply": "sidestory.wktoerclub.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wktoerclub.stage1.option1",
+       "reply": "sidestory.wktoerclub.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wktoerclub.stage1.option2",
+       "reply": "sidestory.wktoerclub.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wktoerclub.stage2.label",
+     "cues": [
+      "wktoerclub:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wktoerclub",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wktoerclub:outro"
+   ]
+  },
+  {
+   "id": "wkmolen",
+   "order": 10035,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wkmolen.title",
+   "lead": "sidestory.wkmolen.lead",
+   "reward": 130,
+   "start": {
+    "x": -20002.7,
+    "y": 8689,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wkmolen.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wkmolen:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wkmolen.stage0.label",
+     "cues": [
+      "wkmolen:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": -20002.7,
+      "y": 8689,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wkmolen.stage1.label",
+     "cues": [
+      "wkmolen:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wkmolen.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wkmolen.stage1.option0",
+       "reply": "sidestory.wkmolen.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wkmolen.stage1.option1",
+       "reply": "sidestory.wkmolen.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wkmolen.stage1.option2",
+       "reply": "sidestory.wkmolen.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wkmolen.stage2.label",
+     "cues": [
+      "wkmolen:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wkmolen",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wkmolen:outro"
+   ]
+  },
+  {
+   "id": "wkstilleles",
+   "order": 10036,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wkstilleles.title",
+   "lead": "sidestory.wkstilleles.lead",
+   "reward": 130,
+   "start": {
+    "x": 7633.7,
+    "y": 12224.9,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wkstilleles.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wkstilleles:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wkstilleles.stage0.label",
+     "cues": [
+      "wkstilleles:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 7633.7,
+      "y": 12224.9,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wkstilleles.stage1.label",
+     "cues": [
+      "wkstilleles:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wkstilleles.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wkstilleles.stage1.option0",
+       "reply": "sidestory.wkstilleles.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wkstilleles.stage1.option1",
+       "reply": "sidestory.wkstilleles.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wkstilleles.stage1.option2",
+       "reply": "sidestory.wkstilleles.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wkstilleles.stage2.label",
+     "cues": [
+      "wkstilleles:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wkstilleles",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wkstilleles:outro"
+   ]
+  },
+  {
+   "id": "wkcourgette",
+   "order": 10037,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wkcourgette.title",
+   "lead": "sidestory.wkcourgette.lead",
+   "reward": 120,
+   "start": {
+    "x": 4692.9,
+    "y": 8714.8,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wkcourgette.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wkcourgette:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wkcourgette.stage0.label",
+     "cues": [
+      "wkcourgette:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 4692.9,
+      "y": 8714.8,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wkcourgette.stage1.label",
+     "cues": [
+      "wkcourgette:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wkcourgette.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wkcourgette.stage1.option0",
+       "reply": "sidestory.wkcourgette.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wkcourgette.stage1.option1",
+       "reply": "sidestory.wkcourgette.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wkcourgette.stage1.option2",
+       "reply": "sidestory.wkcourgette.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wkcourgette.stage2.label",
+     "cues": [
+      "wkcourgette:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wkcourgette",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wkcourgette:outro"
+   ]
+  },
+  {
+   "id": "wkvlieger",
+   "order": 10038,
+   "kind": "mission",
+   "side": true,
+   "optional": true,
+   "title": "sidestory.wkvlieger.title",
+   "lead": "sidestory.wkvlieger.lead",
+   "reward": 120,
+   "start": {
+    "x": 2721,
+    "y": -2419,
+    "radius": 12
+   },
+   "timeLimit": 300,
+   "timeUp": "sidestory.wkvlieger.timeUp",
+   "lateJoin": "window",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "wkvlieger:intro"
+     ]
+    },
+    {
+     "label": "sidestory.wkvlieger.stage0.label",
+     "cues": [
+      "wkvlieger:say0"
+     ],
+     "kind": "goto",
+     "at": {
+      "x": 2721,
+      "y": -2419,
+      "radius": 12
+     }
+    },
+    {
+     "label": "sidestory.wkvlieger.stage1.label",
+     "cues": [
+      "wkvlieger:say1"
+     ],
+     "kind": "choice",
+     "question": "sidestory.wkvlieger.stage1.question",
+     "options": [
+      {
+       "label": "sidestory.wkvlieger.stage1.option0",
+       "reply": "sidestory.wkvlieger.stage1.reply0"
+      },
+      {
+       "label": "sidestory.wkvlieger.stage1.option1",
+       "reply": "sidestory.wkvlieger.stage1.reply1"
+      },
+      {
+       "label": "sidestory.wkvlieger.stage1.option2",
+       "reply": "sidestory.wkvlieger.stage1.reply2"
+      }
+     ]
+    },
+    {
+     "label": "sidestory.wkvlieger.stage2.label",
+     "cues": [
+      "wkvlieger:say2"
+     ],
+     "kind": "signal",
+     "signal": "timing:wkvlieger",
+     "count": 3
+    }
+   ],
+   "outro": [
+    "wkvlieger:outro"
+   ]
+  }
+ ]
+}

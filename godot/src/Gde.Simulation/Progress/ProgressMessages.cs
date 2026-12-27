@@ -32,8 +32,21 @@ public readonly record struct ProgressVehicle(string Kind, double Speed, bool Dr
 /// What progress needs to know about the world. The composition root answers it from the vehicle system
 /// and the map; whatever is left at its default simply does not count.
 /// </summary>
+/// <summary>The aircraft a player is flying, as progress counts it.</summary>
+public readonly record struct ProgressCraft(bool Helicopter, bool Own, bool OnGround, bool NearBalloon = false);
+
 public interface IProgressSurroundings
 {
+    ProgressCraft? Craft(PlayerId player) => null;
+    /// <summary>The kind of a train close enough to be seen, or null.</summary>
+    string? TrainSeen(WorldPos position) => null;
+    /// <summary>True while the player drives alongside a moving train, and faster than it.</summary>
+    bool RacingTrain(PlayerId player) => false;
+    bool AtClosedCrossing(WorldPos position) => false;
+    bool Storm(WorldPos position) => false;
+    string? Station(int station) => null;
+    bool VillageStation(string station) => false;
+    int Neighbourhoods => 0;
     ProgressVehicle? Vehicle(PlayerId player) => null;
     bool Swimming(PlayerId player) => false;
     /// <summary>The neighbourhood the position is inside, never merely the nearest.</summary>

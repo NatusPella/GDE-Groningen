@@ -20,6 +20,7 @@ using Gde.Game.Ui;
 using Gde.Game.Ui.Shops;
 using Gde.Game.Wardrobe;
 using Gde.Story;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game;
@@ -38,9 +39,11 @@ public partial class Main
     private AudioDirector? _audio;
     private Dialogue _dialogue = null!;
     private CutsceneDirector? _director;
+    private readonly FilmCurtain _curtain = new();
     private CombatView? _combat;
     private ServicesView? _servicesView;
     private ActivitiesView? _activities;
+    private ArenaView? _arena;
     private InteriorController? _interiors;
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
@@ -109,9 +112,13 @@ public partial class Main
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
+        _arena = new ArenaView(_session.Arena, _session.Simulation, _texts, () => Me, _input, Send);
+        AddChild(_arena);
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
-        _interiors.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
+        _interiors.Step = to => (_walkX, _walkY) = (to.X, to.Y);
+        _interiors.Ground = _session.World.GroundHeight;
+        _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
@@ -122,7 +129,7 @@ public partial class Main
         _craft = new CraftController(_session.Craft, Me, Send, _texts);
         AddChild(_craft);
         SetupSheets();
-        AddChild(_guide = new StoryGuideView(_session, Me));
+        AddChild(_guide = new StoryGuideView(_session, Me, T));
         SetupStory();
         // no requests to the outside world from test and screenshot runs
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
@@ -135,7 +142,7 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
-        _hud.Say("ui.loading");
+        SetupKlein(_hud);
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
         if (_title) _hud.ShowTitle();
@@ -161,6 +168,7 @@ public partial class Main
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
+            HintChoice = () => _session.Profile.Options(Me).Hints,
             MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
@@ -185,6 +193,14 @@ public partial class Main
         hud.GameLoaded += AfterLoad;
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
+        _fresh ??= new FreshStart(_session.Simulation);
+        hud.NewGameChosen += StartFreshGame;
+        hud.Online = () => _lan!.Role != LanRole.Offline;
+        hud.Unfit = () => !_ready || (_director?.Filming ?? false);
+        hud.TitleRequested = ToTitle;
+        // the button under the settings opens the download; the title screen offers the same
+        hud.Update = () => _release.Settings().GetChildren().OfType<Button>().FirstOrDefault(b => b is not CheckButton) is { } download
+            ? () => download.EmitSignal(BaseButton.SignalName.Pressed) : null;
     }
 
     private static Control Joined(Control first, Control second)
@@ -215,6 +231,7 @@ public partial class Main
     {
         if (shop is null) _counter.OpenGarage();
         else _counter.OpenShop(shop);
+        if (shop is not null) FirstTime(Feedback.FirstTimes.ForShop(shop));
         _audio?.PlaySfx("shop_door_chime");
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
@@ -233,6 +250,7 @@ public partial class Main
     private void SetupCutscenes()
     {
         var data = GamePaths.DataSource("cutscenes");
+        Characters.CharacterRenderer.Leads = hero => Characters.PersonStyle.Of(_session.Wardrobe, Me, hero);
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
@@ -241,16 +259,21 @@ public partial class Main
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
         };
-        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!,
+        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.Finished += scene => Send(new SceneFinished(Me, scene));
-        _director.SoundRequested += sound => _audio?.PlayFx(sound);
+        _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
         {
             if (!filming) _camera.MakeCurrent();
-            // a film has the screen to itself
+            // a film has the screen to itself: only its own layer and the subtitles stay
             _hud!.Dashboard(!filming);
-            if (_nav is not null) _nav.Visible = !filming;
+            _hud.FilmSubtitles(filming);
+            // no start rings or name signs in the picture
+            _activities!.Visible = _sideJobs!.Visible = !filming;
+            if (_explore is not null) _explore.Visible = !filming;
+            if (filming) _curtain.Close(this, _director.Overlay, _hud);
+            else _curtain.Open();
         };
         AddChild(_director);
     }
@@ -320,12 +343,15 @@ public partial class Main
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        _arena!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY, _session.World.Terrain!.TerrainHeight, Online);
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
+        ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        if (_director?.Filming ?? false) _homeMark.Visible = false;
         if (_nav is not null)
         {
             _sideJobs.CopyMapMarkers(_nav.Markers);
@@ -338,8 +364,13 @@ public partial class Main
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
-        if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
+        if (_director?.Filming ?? false) _curtain.Hold();
+        else if (_nav is not null) _nav.Visible = !screen && !_photo.Active;
         if (_nav is not null) _nav.Airborne = _driving && MyVehicle?.Spec.Family is Gde.Vehicles.VehicleFamily.Plane or Gde.Vehicles.VehicleFamily.Helicopter;
+        _combat.Targets(_walkers.AsSpan(0, _walkerCount));
+        AimAtOfficers();
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
+        _cameraYaw += _combat.CameraPull;
+        KleinFrame();
     }
 }

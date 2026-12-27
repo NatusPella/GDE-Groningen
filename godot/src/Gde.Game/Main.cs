@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench), --report=file, --speed=m/s,
 /// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
-/// --address=ip, --name=text.
+/// --address=ip, --name=text. With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
 /// </summary>
 public partial class Main : Node3D
@@ -17,27 +17,54 @@ public partial class Main : Node3D
     private const float FarPlane = 32000;
 
     private TileStreamer _streamer = null!;
+    private Nature.GroundCoverWindow? _ground;
     private RoutePath _route = null!;
     private GameSession _session = null!;
     private Camera3D _camera = null!;
     private FrameStats? _stats;
     private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds;
     private string? _report;
-    private bool _ready, _manual, _benchVsync;
+    private bool _ready, _manual, _benchVsync, _started;
 
-    public override void _Ready()
+    public override async void _Ready()
     {
         ErrorLog.Install();
         var args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+        // the dedicated server: the same game, without anything of the scene
+        if (args.ContainsKey("--server"))
+        {
+            SetProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new Server.ServerNode(args));
+            return;
+        }
         var data = args.GetValueOrDefault("--data") ?? DefaultData();
         _bench = Number(args, "--bench", 0);
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
-        Prejit.Start();
+        // the scale check needs no world: only the line-up runs
+        if (args.TryGetValue("--lineup", out var lineup))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new LineUp(lineup));
+            return;
+        }
+        _ = Prejit.Start();
         _manual = Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
 
         if (!WorldPresent(data, args.GetValueOrDefault("--world") ?? GamePaths.Data("world"))) return;
+        // the own picture first: setting up the game takes seconds and nothing is drawn meanwhile
+        if (_manual && DisplayServer.GetName() != "headless")
+        {
+            AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GD.Print($"first own picture after {Time.GetTicksMsec() / 1000.0:0.00} s");
+        }
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
         var (x, y) = _route.At(0);
@@ -51,27 +78,48 @@ public partial class Main : Node3D
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
         _streamer.PrepareProps();
+        _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         var world = args.GetValueOrDefault("--world") ?? GamePaths.Data("world");
+        Stamp(0.1f);
         _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
+        Stamp(0.25f);
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args, atHome);
         SetupModules();
+        Stamp(0.4f);
         SetupMoves();
         SetupExtras();
         SetupTouch(args);
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
-        if (_manual || args.ContainsKey("--hud")) SetupScreen(world);
+        // a film needs the screen as well
+        if (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film")) SetupScreen(world);
+        Stamp(0.5f);
+        // the other half of the stamps fills while the world streams in
+        if (_loading is not null) _loading.From = 0.5f;
         SetupMultiplayer(args);
         SetupStart(args);
         if (_bench > 0)
         {
             FrameProbe.Wrap(_session.Simulation);
-            _session.Stepped = () => FrameProbe.Mark(FramePart.Tick);
         }
+        _session.Stepped = () =>
+        {
+            if (_bench > 0) FrameProbe.Mark(FramePart.Tick);
+            WatchTrips(_session.Simulation.LastEvents);
+        };
+        _started = true;
+    }
+
+    // one stamp further while setting up; drawn at once, the engine does not get a turn in between
+    private void Stamp(float progress)
+    {
+        if (_loading is null) return;
+        _loading.Show(progress);
+        RenderingServer.ForceDraw();
     }
 
     // the baked province when it is there, else the city alone
@@ -93,6 +141,7 @@ public partial class Main : Node3D
 
     public override void _Process(double delta)
     {
+        if (!_started) return;
         FrameProbe.Begin();
         UpdateMultiplayer(delta);
         FrameProbe.Mark(FramePart.Net);
@@ -102,7 +151,11 @@ public partial class Main : Node3D
         {
             if (!_manual) FollowRoute(delta);
             else Walk(delta);
-            if (Guest) SimulateGuest(delta);
+            if (Guest)
+            {
+                SimulateGuest(delta);
+                WatchTrips(_guestEvents);
+            }
             else Simulate(delta);
         }
         var (focusX, focusY) = _director?.Elsewhere ?? (FocusX, FocusY);
@@ -116,6 +169,7 @@ public partial class Main : Node3D
         PushGrass();
         WakeWater();
         _streamer.Update(focusX, focusY, !_ready);
+        _ground!.Update(focusX, focusY);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
         TitleCamera(delta);
@@ -178,7 +232,7 @@ public partial class Main : Node3D
         _leftForGood = true;
         var guest = Guest;
         if (!guest) SaveNow();
-        _lan?.Leave();
+        _lan?.LeaveAndWait();
         if (guest) SaveNow();
     }
 

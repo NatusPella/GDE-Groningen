@@ -9,6 +9,9 @@ public enum ColorMode { Off, Deuteranopia, Protanopia, Tritanopia }
 public enum ShakeMode { On, Less, Off }
 public enum RageLevel { Off, Little, Normal, Often }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
+/// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
+public enum EdgeMode { Off, Soft, Sharp, Extra }
+public enum StreetDensity { Quiet, Normal, Busy }
 public enum ViewDistance { Near, Normal, Far }
 public enum WorldColourMode { Off, Subtle, Print }
 public enum GearMode { Automatic, Manual }
@@ -37,6 +40,10 @@ public sealed record GameSettings
     public double Voice { get; init; } = 1;
     public bool Muted { get; init; }
     public bool Autosave { get; init; } = true;
+    /// <summary>Offer the light help after failing a mission twice.</summary>
+    public bool HelpOffer { get; init; } = true;
+    /// <summary>The short films of career moments.</summary>
+    public bool CareerFilms { get; init; } = true;
     /// <summary>Explanation cards for new players, and the ones already seen (ids, comma separated).</summary>
     public bool Lessons { get; init; } = true;
     public string SeenLessons { get; init; } = "";
@@ -55,11 +62,14 @@ public sealed record GameSettings
     /// <summary>What a fresh install starts with; the game sets it from the graphics card before the settings are read.</summary>
     public static GraphicsLevel DefaultGraphics { get; set; } = GraphicsLevel.Hoog;
     public GraphicsLevel Graphics { get; init; } = DefaultGraphics;
+    /// <summary>Set from the graphics card, like <see cref="DefaultGraphics"/>.</summary>
+    public static EdgeMode DefaultEdges { get; set; } = EdgeMode.Extra;
+    public EdgeMode Edges { get; init; } = DefaultEdges;
     public ViewDistance ViewDistance { get; init; } = ViewDistance.Normal;
 
     public bool Subtitles { get; init; } = true;
     public SubtitleSize SubtitleSize { get; init; }
-    public SubtitleBack SubtitleBack { get; init; }
+    public SubtitleBack SubtitleBack { get; init; } = SubtitleBack.Soft;
     /// <summary>The Dutch under a Gronings or Frisian line.</summary>
     public bool DialectHelp { get; init; } = true;
     /// <summary>Short words for sounds that matter.</summary>
@@ -116,6 +126,19 @@ public sealed record GameSettings
     public bool FirstPerson { get; init; }
     public double CameraDistance { get; init; } = 1;
 
+    // ---- aids
+    /// <summary>Holding aim locks softly onto a target.</summary>
+    public bool AutoAim { get; init; } = true;
+    /// <summary>The camera leans and sways with speed and bends; shaking is its own choice.</summary>
+    public bool CameraSway { get; init; } = true;
+    /// <summary>How much traffic and how many walkers, where the world is simulated: with others, on the computer that runs it.</summary>
+    public StreetDensity StreetDensity { get; init; } = StreetDensity.Busy;
+    public double StreetShare => StreetDensity switch { StreetDensity.Quiet => 0.6, StreetDensity.Normal => 0.8, _ => 1 };
+    /// <summary>Pictures that took long are written down on this computer.</summary>
+    public bool HitchLog { get; init; } = true;
+    /// <summary>The version whose news was last seen.</summary>
+    public string SeenNews { get; init; } = "";
+
     // ---- map and hints
     public const double MinMapZoom = 0.6, MaxMapZoom = 1.6;
     public double MinimapZoom { get; init; } = 1;
@@ -147,11 +170,14 @@ public sealed record GameSettings
         Sfx = Clamp(Sfx, 0, 1, DefaultSfx),
         Voice = Clamp(Voice, 0, 1, 1),
         SeenLessons = SeenLessons ?? "",
+        SeenNews = SeenNews ?? "",
+        StreetDensity = Known(StreetDensity, StreetDensity.Busy),
         UiScale = Clamp(UiScale, MinScale, MaxScale, 1),
         HudMargin = Enum.IsDefined(HudMargin) ? HudMargin : HudMargin.Normal,
         Hud = Enum.IsDefined(Hud) ? Hud : HudMode.Slim,
         Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
         Graphics = Enum.IsDefined(Graphics) ? Graphics : DefaultGraphics,
+        Edges = Known(Edges, DefaultEdges),
         ViewDistance = Enum.IsDefined(ViewDistance) ? ViewDistance : ViewDistance.Normal,
         SubtitleSize = Enum.IsDefined(SubtitleSize) ? SubtitleSize : SubtitleSize.Normal,
         SubtitleBack = Enum.IsDefined(SubtitleBack) ? SubtitleBack : SubtitleBack.None,

@@ -7,8 +7,10 @@ public sealed partial class ActivityPanel : CanvasLayer
 {
     private HBoxContainer _prompt = null!;
     private string _asked = "";
-    private Label _title = null!, _lines = null!, _help = null!, _toast = null!;
-    private PanelContainer _score = null!;
+    private Label _toast = null!;
+    private JobCard _card = null!;
+    private readonly JobCard.Neighbours _hud = new();
+    private double _look;
 
     public ActivityBoard Board { get; } = new();
 
@@ -18,24 +20,13 @@ public sealed partial class ActivityPanel : CanvasLayer
         AddChild(root);
         Ui.SafeArea.Keep(root, Ui.Inset.Hud);
 
-        _score = new PanelContainer { Visible = false };
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) };
-        _title = new Label();
-        _title.AddThemeFontSizeOverride("font_size", 28);
-        _lines = new Label();
-        box.AddChild(_title);
-        box.AddChild(_lines);
-        _score.AddChild(box);
-        Anchor(root, _score, 0.74f, 0.16f, 0.98f, 0.5f);
-        // a long line widens the board to the left, not off the screen
-        _score.GrowHorizontal = Control.GrowDirection.Begin;
+        _card = new JobCard();
+        _card.Hang(root);
 
         _toast = Centred(root, 32, 0.2f, 0.1f, 0.8f, 0.17f);
         _prompt = Ui.UiTheme.Row(16);
         _prompt.Alignment = BoxContainer.AlignmentMode.Center;
         Anchor(root, _prompt, 0.2f, 0.62f, 0.8f, 0.76f);
-        // under the scoreboard: the HUD keeps the bottom of the screen
-        _help = Centred(root, 17, 0.74f, 0.52f, 0.98f, 0.8f);
         Anchor(root, Board, 0.3f, 0.3f, 0.7f, 0.82f);
         // in the columns of the HUD, so they never lie over its messages or the subtitles
         Ui.UiZones.Adopt(_toast, Ui.UiZone.Top, Ui.UiTheme.ButtonSize);
@@ -58,14 +49,18 @@ public sealed partial class ActivityPanel : CanvasLayer
         return label;
     }
 
-    public void Show(string prompt, string title, string lines, string help, string toast)
+    public void Show(string prompt, CardModel card, string toast)
     {
         if (prompt != _asked) Ui.HudStyle.Fill(_prompt, Gde.Ui.HudText.Prompts(_asked = prompt));
-        _title.Text = title;
-        _lines.Text = lines;
-        _help.Text = help;
         _toast.Text = toast;
-        _score.Visible = title.Length > 0;
+        _card.Show(card);
+    }
+
+    public override void _Process(double delta)
+    {
+        if ((_look -= delta) > 0 || !_card.Visible) return;
+        _look = 0.2;
+        _card.Below(_hud.Corner(this));
     }
 }
 

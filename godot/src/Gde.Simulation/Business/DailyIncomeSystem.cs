@@ -39,6 +39,9 @@ public sealed class DailyIncomeSystem(BusinessCatalog catalog, IWallet wallet, R
         }
     }
 
+    /// <summary>The player's own reward option.</summary>
+    public Func<PlayerId, double>? IncomeScale { get; set; }
+
     public void On(IEvent happened, SimContext context)
     {
         if (happened is not NightPassed) return;
@@ -63,6 +66,7 @@ public sealed class DailyIncomeSystem(BusinessCatalog catalog, IWallet wallet, R
         var passive = BusinessMath.Compress(buildings + cattle + fleet, catalog.Rules.Daily.PassiveCapPerDay);
         var ownWagon = BusinessMath.Compress(own, catalog.Rules.Daily.OwnWagonCapPerDay);
         var net = passive + ownWagon - fees;
+        if (net > 0 && IncomeScale is { } scale) net = (long)Math.Round(net * scale(player));
         if (net > 0) wallet.Earn(player, net, Texts.Daily, context);
         else if (net < 0) net = -wallet.Charge(player, -net, Texts.Daily, context);
         books.Last = new DayReport(books.Day, buildings, cattle, fleet, passive, ownWagon, fees, interest, net);

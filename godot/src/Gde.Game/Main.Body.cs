@@ -40,16 +40,19 @@ public partial class Main
         if (_demo && !frozen) forward = 1;
         var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
         if (length < 0.05) length = 0;
-        var angle = _cameraYaw + Math.Atan2(-side, forward);
+        var angle = _cameraYaw + Math.Atan2(-side, forward) + Gde.Story.DrunkRules.Wander(Drunk, DrunkClock);
         var crouch = !Capturing && Held("foot_sneak");
         var sprint = Held("foot_run");
-        var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? 5.5 : 2.4)) * (_combat?.WalkFactor ?? 1) * length;
+        var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? Gde.Moves.Stance.RunSpeed : Gde.Moves.Stance.WalkSpeed)) * (_combat?.WalkFactor ?? 1) * length;
 
         // indoors the rooms decide where somebody can go
         double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;
         var moved = pace > 0 && (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false);
-        if (moved || (_interiors?.Indoors ?? false))
+        var floor = _interiors?.FloorAt(_walkX, _walkY);
+        if (moved || floor is not null)
         {
+            // the floor of the room or hall, which need not be the ground under the building
+            if (floor is { } height) _walkZ = height;
             if (jump) _stance.Jump();
             _stance.Step(delta, crouch);
             if (moved) Face(angle, pace);

@@ -108,6 +108,16 @@ public static class StoryMissionTests
     }
 
     [Test]
+    public static void ThePursuerStillCatchesInStoryMode()
+    {
+        var g = Game();
+        g.Story.Story.Options = _ => Gde.Challenge.DifficultyOptions.Normal with { StoryMode = true };
+        g.Reach("M10", 2);
+        Seconds(g, 20);
+        Check.That(Failed(g, "stage2.fail0"), "not caught: " + string.Join(",", g.Failures));
+    }
+
+    [Test]
     public static void ADrivingPlayerShakesThePursuerOff()
     {
         var g = Game();
@@ -314,6 +324,8 @@ public static class StoryMissionTests
         string Play(int misses)
         {
             var g = Game();
+            // the zones of the task itself, not the wider and slower ones of an easy setting
+            g.Story.Story.Options = _ => new Gde.Challenge.DifficultyOptions { Qte = Gde.Challenge.QteMode.Normal };
             var run = g.Reach("M13", 2);
             var task = g.World.Tasks["M13:2"];
             Stand(g, task.Spots[0].X, task.Spots[0].Y);
@@ -420,4 +432,128 @@ public static class StoryMissionTests
         Check.Equal(1, Tier(139, 0, 0));
         Check.Equal(1, Tier(100, 61, 0));
     }
+
+    // ---- chasers, stacks and finales
+
+    // a road east along y = 0 and a long way round north
+    private static Gde.Police.RoadRouter Block()
+    {
+        var graph = new Gde.World.NavGraph();
+        (double X, double Y)[] corners = [(0, 0), (0, 200), (200, 200), (200, 0)];
+        for (var i = 0; i + 1 < corners.Length; i++)
+        {
+            var (a, b) = (new Gde.World.NavNode(corners[i].X, corners[i].Y), new Gde.World.NavNode(corners[i + 1].X, corners[i + 1].Y));
+            graph.AddEdge(a, b, 200, 14, Gde.World.Access.Car);
+            graph.AddEdge(b, a, 200, 14, Gde.World.Access.Car);
+        }
+        return new Gde.Police.RoadRouter(graph);
+    }
+
+    [Test]
+    public static void AChaserTakesTheRoadAroundAShortCut()
+    {
+        var roads = Block();
+        var chaser = new RoadChaser();
+        chaser.Put(0, 0);
+        var north = 0.0;
+        for (var i = 0; i < 30 * 40; i++)
+        {
+            chaser.Step(roads, 200, 0, 20 * Simulation.TickSeconds, Simulation.TickSeconds);
+            north = Math.Max(north, chaser.Y);
+        }
+        Check.That(north > 190, "it cut across: " + north);
+        Check.That(Math.Abs(chaser.X - 200) < 1 && Math.Abs(chaser.Y) < 1, "it did not arrive");
+    }
+
+    [Test]
+    public static void ContainersBlockTheSightOfAGuard()
+    {
+        var blocks = Game().World.Tasks["M13"].Blocks;
+        var one = blocks[0];
+        Check.That(HazardRules.Blocked(blocks, one.X, one.Y - 6, one.X, one.Y + 6), "seen through a container");
+        Check.That(!HazardRules.Blocked(blocks, one.X - 40, one.Y, one.X - 30, one.Y), "nothing there");
+    }
+
+    [Test]
+    public static void DifficultyScalesTheClockAndTheMeter()
+    {
+        var g = Game();
+        g.Story.Story.DifficultyOf = _ => Difficulty.Ontspannen;
+        var run = g.Reach("M08", 1);
+        Check.That(run.TimeLeft > 200, "time " + run.TimeLeft);
+        var (from, to) = TimingRules.Zone(0.4, 0.6, Difficulty.Standaard);
+        Check.That(from < 0.4 && to > 0.6, "zone");
+        Check.That(HazardRules.PursuerCruise(10, 20, 40, 60, Difficulty.Uitdagend) > HazardRules.PursuerCruise(10, 20, 40, 60, Difficulty.Ontspannen), "pace");
+    }
+
+    [Test]
+    public static void TheHijackedTankerHasItsOwnInstructions()
+    {
+        var g = Game();
+        var run = g.Reach("M07", 2);
+        g.Step(2);
+        Leave(g);
+        var tanker = g.Vehicles.Vehicles.Single(v => v.Spec.Id == "tankwagen");
+        Stand(g, tanker.X, tanker.Y);
+        tanker.Speed = 0;
+        g.Do(new EnterVehicle(One, tanker.Id, 0), 3);
+        Check.That(run.HasTag("hijacked"), $"not hijacked: stage {run.Stage} driver {tanker.Driver} of {tanker.Id} {tanker.X:0},{tanker.Y:0} {g.Sim.Find(One)!.Position} {string.Join(",", g.Failures)}");
+        Check.That(run.Stage > 2, "stage " + run.Stage);
+    }
+
+    [Test]
+    public static void ALimoComesForTheColumnAndTheLongRoadIsCutShort()
+    {
+        var g = Game();
+        var run = g.Reach("M23", 4);
+        var goal = run.Current.At!;
+        var v = g.Vehicles.VehicleOf(One)!;
+        var guide = new StoryGuide();
+        var limo = false;
+        var jumped = 0.0;
+        for (var i = 0; i < 30 * 90 && run.Stage == 4 && jumped == 0; i++)
+        {
+            var before = v.X;
+            // drive east and west in turns: moving, without getting far
+            v.Speed = 6;
+            v.X += (i / 90 % 2 == 0 ? 6 : -6) * Simulation.TickSeconds;
+            g.Step();
+            g.Story.World.Describe(One, g.Sim.TickCount, guide);
+            limo |= guide.Movers.Any(m => m.Kind == MoverKind.Limo);
+            if (Math.Abs(v.X - before) > 100) jumped = Math.Sqrt(Math.Pow(v.X - goal.X, 2) + Math.Pow(v.Y - goal.Y, 2));
+        }
+        Check.That(limo, "no limo; " + string.Join(",", g.Failures));
+        Check.That(Math.Abs(jumped - 1800) < 5, "skipped to " + jumped + "; " + string.Join(",", g.Failures));
+    }
+
+    [Test]
+    public static void ThePigeonsStopTheLimoOfTheFinale()
+    {
+        var g = Game();
+        g.Reach("M26", 5);
+        g.Step(2);
+        var limo = g.Vehicles.Vehicles.Single(v => v.Spec.Id == "trekkerlimo");
+        limo.Health = 60;
+        var guide = new StoryGuide();
+        g.Step(3);
+        g.Story.World.Describe(One, g.Sim.TickCount, guide);
+        Check.That(guide.Movers.Any(m => m.Kind == MoverKind.Swarm), "no swarm");
+        Check.Equal(5, g.Story.Story.MissionOf(One)!.Stage, "stopped before the pigeons");
+        Seconds(g, 9);
+        Check.That(g.Story.Story.MissionOf(One)!.Stage > 5, "still driving");
+    }
+
+    [Test]
+    public static void DrinkingAlongMakesTipsyAndItWearsOff()
+    {
+        var g = Game();
+        var run = g.Reach("M16", 1);
+        var first = run.Current.Points[0];
+        Stand(g, first.X, first.Y, 3);
+        Check.That(g.Story.World.DrunkOf(One) >= 0.25, "sober: " + g.Story.World.DrunkOf(One));
+        Check.Equal(0.0, g.Story.World.DrunkOf(Two), "somebody else drank");
+        Seconds(g, 90);
+        Check.That(g.Story.World.DrunkOf(One) == 0, "still drunk");
+    }
+
 }

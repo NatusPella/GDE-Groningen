@@ -223,6 +223,17 @@ public static class PedestrianTests
     }
 
     [Test]
+    public static void ABumpIntoALampPostIsNotPhonedIn()
+    {
+        var w = Make(config: new PedestrianConfig { Density = 3 });
+        w.Run(5);
+        var close = w.Views().First(v => Distance(v, 5300, 5300) > 15);
+        w.Sim.Publish(new CrimeCommitted(new PlayerId(1), CrimeKind.Collision, new WorldPos(close.X, close.Y)));
+        w.Sim.Step();
+        Check.Equal(0, w.Views().Count(v => v.Mood == Mood.Call), "callers");
+    }
+
+    [Test]
     public static void StepsAsideForACarAndGrumblesAtTheHorn()
     {
         var w = Make();

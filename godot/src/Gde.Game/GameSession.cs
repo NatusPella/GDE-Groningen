@@ -92,6 +92,13 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent) = (story.Story, story.World, story.Content);
+        StoryWorld.Roads = start.Police;
+        StoryWorld.SightClear = World.Clear;
+        StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes
+            ? routes.Result.Find(new Point(from.X, from.Y), new Point(to.X, to.Y), TravelMode.Car)?.Points.Select(p => new PointDef(p.X, p.Y)).ToArray()
+            : null;
+        foreach (var b in StoryWorld.Blocks)
+            World.Terrain.AddSolid(b.X - b.Length / 2, b.Y - BlockDef.HalfWidth, b.X + b.Length / 2, b.Y + BlockDef.HalfWidth);
         Simulation.Add(_imported);
         Simulation.Add(Identity);
         Simulation.Add(Map);
@@ -130,6 +137,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Traffic.Use(networks.Traffic);
         Pedestrians.Use(networks.Walk);
         Police.Use(networks.Police);
+        StoryWorld.Roads = networks.Police;
         _roadProbe = networks.Probe;
         World.Use(networks.Walls);
         Street.Use(networks.Parking);
@@ -178,9 +186,19 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     {
         StreamWorld();
         SailBoats();
-        _carCount = 0;
-        foreach (var car in Traffic.Vehicles)
-            if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;
+        _carCount = SolidTraffic(Traffic.Vehicles, _cars);
+    }
+
+    /// <summary>
+    /// The traffic a driven vehicle bumps into. Cyclists are left out: a car that runs into one knocks the rider off
+    /// (CyclistSystem), which counts as hitting somebody and not also as a collision.
+    /// </summary>
+    public static int SolidTraffic(ReadOnlySpan<Gde.Traffic.VehicleView> traffic, Span<WorldPos> into)
+    {
+        var count = 0;
+        foreach (var car in traffic)
+            if (car.Kind != Gde.Traffic.VehicleKind.Bike && count < into.Length) into[count++] = car.Position;
+        return count;
     }
 
     double IPedestrianEnvironment.Hour => Clock.Hour;

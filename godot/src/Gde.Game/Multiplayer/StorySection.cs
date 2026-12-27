@@ -17,8 +17,13 @@ internal sealed class StorySection(GameSession session) : ISnapshotSection
         var players = session.Simulation.Players;
         for (var i = 0; i < players.Count; i++)
             if (players[i].Connected && session.StoryWorld.Picture(players[i].Id) is { } picture)
-                records.Begin(players[i].Id.Value).String(JsonSerializer.Serialize(picture));
+                records.Begin(players[i].Id.Value).String(Write(picture));
     }
+
+    // story mode has no clock: its time left is infinity, which plain JSON refuses
+    internal static readonly JsonSerializerOptions Json = new() { NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals };
+
+    internal static string Write(StoryPicture picture) => JsonSerializer.Serialize(picture, Json);
 }
 
 /// <summary>The guest's side: its own story systems show what the host's section says.</summary>
@@ -51,10 +56,10 @@ internal sealed class StoryMirror(GameSession session, SnapshotView view)
         session.StoryWorld.HostTick = null;
     }
 
-    private static StoryPicture? Read(string text)
+    internal static StoryPicture? Read(string text)
     {
         if (text.Length == 0) return null;
-        try { return JsonSerializer.Deserialize<StoryPicture>(text); }
+        try { return JsonSerializer.Deserialize<StoryPicture>(text, StorySection.Json); }
         catch (JsonException) { return null; }
     }
 }

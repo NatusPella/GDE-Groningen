@@ -22,6 +22,9 @@ public partial class Dialogue : Node
 
     public void Setup(Texts texts, Hud hud, AudioDirector audio) => (_texts, _hud, _audio) = (texts, hud, audio);
 
+    /// <summary>The streek that rewrites subtitles; the voice stays.</summary>
+    public Func<string, string>? Restyle { get; set; }
+
     public void Cue(SceneDef scene) => _scenes.Enqueue(scene);
 
     public void Skip()
@@ -55,7 +58,8 @@ public partial class Dialogue : Node
         }
         var line = _scene.Lines[_line];
         _left = line.Seconds + 0.25;
-        _hud.Subtitle($"{_texts[new(line.Speaker)]}: {_texts[new(line.Text)]}");
+        var spoken = _texts[new(line.Text)];
+        _hud.Subtitle($"{_texts[new(line.Speaker)]}: {(Restyle is { } restyle ? restyle(spoken) : spoken)}");
         // clip paths in the story data start with "audio/", the director wants them relative to game/audio
         if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
         else _audio.SpeakLine(new(line.Speaker), new(line.Text), SpeechClass.Story);

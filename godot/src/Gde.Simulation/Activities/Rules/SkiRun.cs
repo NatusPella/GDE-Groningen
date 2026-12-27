@@ -1,3 +1,4 @@
+using Gde.Progress;
 namespace Gde.Activities;
 
 /// <summary>Water skiing: AxisX steers, AxisY spins, Jump over the wake, Grab in the air, round the buoys.</summary>
@@ -8,7 +9,7 @@ public sealed class SkiRun : ActivityRun
         GateSlack = 2, Gravity = 9.8, SpinRate = 4.2, FallTime = 1.8, RopeMax = 22;
     private const int Tries = 3;
     private double _time, _boat = Rope, _boatSpeed, _lane, _lateral, _z, _vz, _airTime, _spin, _jumpIn, _fall, _cool;
-    private bool _air, _grab;
+    private bool _air, _grab, _bigJump;
     private int _multiplier = 1, _falls, _gate;
 
     public double Distance => Math.Max(0, _boat - Rope);
@@ -35,6 +36,7 @@ public sealed class SkiRun : ActivityRun
             _fall -= dt;
             _lane += (boat - _lane) * Math.Min(1, dt * 3);
             End(s);
+            Report(context);
             return;
         }
         _cool = Math.Max(0, _cool - dt);
@@ -74,6 +76,12 @@ public sealed class SkiRun : ActivityRun
             else Cue("miss", side);
         }
         End(s);
+        Report(context);
+    }
+
+    private void Report(in RunContext context)
+    {
+        if (Done && _bigJump) Events.Add(new AchievementEarned(context.Player, "ski_sprong"));
     }
 
     private void Land()
@@ -85,6 +93,8 @@ public sealed class SkiRun : ActivityRun
         var points = Math.Round(_airTime * 50 + Math.Round(Math.Abs(turns)) * 100 + (_grab ? 60 : 0)) * _multiplier;
         Score += points;
         if (_multiplier < 3) _multiplier++;
+        // a turn and a grab in one long jump
+        _bigJump |= Math.Abs(Math.Round(turns)) >= 1 && _grab && _airTime > 0.9;
         _cool = 1.5;
         _spin = 0;
         _grab = false;

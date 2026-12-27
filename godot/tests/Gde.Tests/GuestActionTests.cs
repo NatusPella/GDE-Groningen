@@ -29,7 +29,7 @@ public static class GuestActionTests
             Game.Simulation.Add(new SocialSystem(Game.Economy.Wallet));
             Game.Simulation.Add(Lobby);
             var info = new HandshakeInfo("test");
-            Host = new HostSession(Game.Simulation, Replication.Create(Game, () => Host!.LocalPlayer), new HostOptions(info) { Shares = static key => key is not ("traffic" or "pedestrians") });
+            Host = new HostSession(Game.Simulation, Replication.Create(Game, () => Host!.LocalPlayer), new HostOptions(info) { MoveSpeed = double.PositiveInfinity, Shares = static key => key is not ("traffic" or "pedestrians") });
             Host.JoinLocal("Gastvrouw");
             var guest = Mine = Open();
             guest.Simulation.Add(new SocialSystem(guest.Economy.Wallet));
@@ -369,6 +369,21 @@ public static class GuestActionTests
         Check.That(table.Mine.Economy.Jobs.CurrentShift(table.Guest) == table.Game.Economy.Jobs.CurrentShift(table.Guest), "the guest has no shift");
         var view = new Gde.SideJobs.SideJobView();
         Check.That(table.Mine.SideJobs.Describe(table.Guest, view) && view.Job == job.Id, "the guest has no view of the work");
+    }
+
+    [Test]
+    public static void TheJobViewKeepsItsListsOnTheWire()
+    {
+        var view = new Gde.SideJobs.SideJobView();
+        view.Dots.Add(new(new WorldPos(1, 2), new TextKey("a")));
+        view.Props.Add(new(Gde.SideJobs.SideJobPropKind.Trailer, new WorldPos(3, 4), 1));
+        view.Options.Add(new TextKey("b"));
+        var json = System.Text.Json.JsonSerializer.Serialize(view, WorkState.Json);
+        var back = System.Text.Json.JsonSerializer.Deserialize<Gde.SideJobs.SideJobView>(json, WorkState.Json)!;
+        Check.Equal(1, back.Dots.Count, "dots");
+        Check.Equal(1, back.Props.Count, "props");
+        Check.Equal(1, back.Options.Count, "options");
+        Check.Equal(3.0, back.Props[0].Where.X, "where");
     }
 
     [Test]

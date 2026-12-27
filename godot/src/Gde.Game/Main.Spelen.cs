@@ -11,12 +11,11 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// What route B puts under "Spelen" and on "Nu": tiles per game, the nearest things to do and the small pause sheet
-/// during a job.
+/// What route B puts under "Spelen" and on "Nu": tiles per game, the nearest things to do.
 /// </summary>
 public partial class Main
 {
-    private const int NearShown = 3, AllShown = 4, UnknownShown = 8;
+    private const int NearShown = 3, AllShown = 4, UnknownShown = 7;
 
     private string Word(string key) => Translate(new TextKey(key));
 
@@ -27,39 +26,43 @@ public partial class Main
     {
         ui.Nearby = () => [.. JobTiles(_ => true).OrderBy(t => t.Far).Take(NearShown).Select(t => new NearRow(t.Tile.Known ? t.Tile.Icon : "question",
             t.Tile.Known ? t.Tile.Name : Word("ui.tile.unknown"), t.Tile.Where, () => Mark(t.Job.Spot[0], t.Job.Spot[1])))];
-        ui.Short = ShortPause;
         _hud!.WireMenu();
         ui.Pages["alles"] = () => new TilePage(() =>
         {
             var jobs = JobTiles(_ => true).OrderBy(t => t.Far).ToList();
             return
             [
-                (Word("ui.spelen.known"), [.. jobs.Where(t => t.Tile.Known).Take(AllShown).Select(t => t.Tile)]),
-                (Word("ui.spelen.near"), [.. jobs.Where(t => !t.Tile.Known).Take(AllShown * 2).Select(t => t.Tile)]),
+                ("play", Word("ui.spelen.known"),
+                [
+                    // "Wat kan ik doen" (todo.js): the story, what is close by and every activity
+                    Plain("list-checks", Word("ui.tile.todo"), () => Screen(new Progress.TodoPages(_session, Translate, () => _hud!.Say("menu.marked")))),
+                    .. jobs.Where(t => t.Tile.Known).Take(AllShown - 1).Select(t => t.Tile),
+                ]),
+                ("compass", Word("ui.spelen.near"), [.. jobs.Where(t => !t.Tile.Known).Take(AllShown).Select(t => t.Tile)]),
             ];
-        }, Word, StoryBand());
+        }, Word, StoryBand(), 171);
         ui.Pages["vervoer"] = () => new TilePage(() =>
         [
-            (Word("ui.spelen.yours"),
+            ("car", Word("ui.spelen.yours"),
             [
-                Plain("car", Word("menu.transport.mine"), () => Sheet(new TransportPages(_session.Economy.Catalog, _session.Economy.Garage, _session.Economy.Wallet,
+                Plain("car", Word("menu.transport.mine"), () => Screen(new TransportPages(_session.Economy.Catalog, _session.Economy.Garage, _session.Economy.Wallet,
                     _session.CraftData, _session.Simulation.Find, Translate, () => _hud!.Say("menu.marked")))),
                 .. _hud!.Extra("eco.menu.freight").Select(open => Plain("truck", Word("ui.tile.freight"), () => Start(open))),
             ]),
-            (Word("ui.spelen.drive"), Grid(JobTiles(j => j.Vehicle is not null))),
-        ], Word);
+            ("steering-wheel", Word("ui.spelen.drive"), Grid(JobTiles(j => j.Vehicle is not null))),
+        ], Word, height: 210);
         ui.Pages["werk"] = () => new TilePage(() =>
         [
-            (Word("ui.spelen.yours"),
+            ("briefcase", Word("ui.spelen.yours"),
             [
-                Plain("briefcase", Word("ui.spelen.trades"), () => Sheet(new WorkPages(_session.Economy.Catalog, _session.Economy.Career, _session.SideJobs, Translate,
+                Plain("briefcase", Word("ui.spelen.trades"), () => Screen(new WorkPages(_session.Economy.Catalog, _session.Economy.Career, _session.SideJobs, Translate,
                     () => _hud!.Say("menu.marked"), _session.Economy.Choices))),
                 .. _hud!.Extra("eco.menu.trade").Select(open => Plain("handshake", Word("ui.tile.trade"), () => Start(open))),
                 .. _hud!.Extra("city.pet.menu").Select(open => Plain("horse", Word("ui.tile.pets"), () => Start(open))),
             ]),
-            (Word("ui.spelen.jobs"), Grid(JobTiles(j => j.Vehicle is null))),
-        ], Word);
-        ui.Pages["sport"] = () => new TilePage(() => [("", SportTiles())], Word);
+            ("hammer", Word("ui.spelen.jobs"), Grid(JobTiles(j => j.Vehicle is null))),
+        ], Word, height: 210);
+        ui.Pages["sport"] = () => new TilePage(() => [("", "", SportTiles())], Word);
     }
 
     // what is known, then the nearest of what is not: a wall of question marks says no more than a few
@@ -82,7 +85,7 @@ public partial class Main
             var known = _session.SideJobs.Rounds(Me, job.Id) > 0;
             var level = economy.Career.JobLevel(Me, job.Id);
             var icon = JobIcon(job);
-            yield return (job, new GameTile(icon, name, known, level, Far(far), () => Detail(
+            yield return (job, new GameTile(icon, name, known, level, Place(job.Spot[0], job.Spot[1], far), () => Detail(
                 [known && role.Length > 0 ? Translate(new TextKey(role)) : "", Far(far), _session.SideJobs.Closed(Me, job.Id) is { } why ? Translate(why) : ""],
                 job.Spot[0], job.Spot[1])), far);
         }
@@ -102,7 +105,7 @@ public partial class Main
 
     private IReadOnlyList<GameTile> SportTiles()
     {
-        var tiles = new List<GameTile> { Plain("soccer-ball", Word("ui.spelen.football"), () => Sheet(_careerPages)) };
+        var tiles = new List<GameTile> { Plain("soccer-ball", Word("ui.spelen.football"), () => Screen(_careerPages)) };
         var unknown = new List<(GameTile Tile, double Far)>();
         var activities = _session.Activities;
         var done = new HashSet<string>();
@@ -113,7 +116,7 @@ public partial class Main
             var far = Math.Sqrt(Math.Pow(spot.X - Focus.X, 2) + Math.Pow(spot.Y - Focus.Y, 2));
             var best = activities.Record(Me, def.Id) is { HasBest: true } record
                 ? string.Format(Word("menu.best"), ActivityFormat.Score(def, record.Best)) : "";
-            var tile = new GameTile(ActivityIcon(def.Id, def.Category), TileName(def.Title.Id), best.Length > 0, 0, Far(far),
+            var tile = new GameTile(ActivityIcon(def.Id, def.Category), TileName(def.Title.Id), best.Length > 0, 0, Place(spot.X, spot.Y, far),
                 () => Detail([Translate(def.Goal), best, Far(far)], spot.X, spot.Y));
             if (tile.Known) tiles.Add(tile);
             else unknown.Add((tile, far));
@@ -138,6 +141,11 @@ public partial class Main
 
     private static GameTile Plain(string icon, string name, Func<Control> detail) => new(icon, name, true, 0, "", detail);
 
+    // where to go and look: the name of the neighbourhood or town, else how far
+    private string Place(double x, double y, double far) =>
+        (_session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, x, y) ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Town, x, y))
+            is { } area ? Word(area.Name.Id) : Far(far);
+
     private static string Far(double metres) => metres < 950
         ? $"{Math.Round(metres / 10) * 10:0} m"
         : (metres / 1000).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) + " km";
@@ -160,7 +168,8 @@ public partial class Main
         return column;
     }
 
-    private Control Sheet(Pages pages)
+    // a sheet of another part inside the tile page
+    private Control Screen(Pages pages)
     {
         pages.Me = Me;
         WhereYouStand();
@@ -182,31 +191,48 @@ public partial class Main
     /// <summary>The story above the games, with its way in.</summary>
     private Control StoryBand()
     {
-        var band = new PanelContainer();
-        var style = UiTheme.Sheet(UiTheme.Green, 0);
-        style.SetContentMarginAll(16);
-        band.AddThemeStyleboxOverride("panel", style);
-        var row = UiTheme.Row(16);
-        band.AddChild(row);
-        row.AddChild(Icons.Picture("book-open", 40, UiTheme.Paper));
         var step = _session.Story.CurrentStep(Me);
+        var band = new PanelContainer { CustomMinimumSize = new Vector2(0, 192) };
+        var back = UiTheme.Sheet(UiTheme.Ink, 0);
+        back.SetContentMarginAll(UiTheme.Edge);
+        band.AddThemeStyleboxOverride("panel", back);
+        var view = new Control { ClipContents = true };
+        band.AddChild(view);
+        var picture = new TextureRect { Texture = Kit.Photo("vismarkt"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered };
+        view.AddChild(picture);
+        picture.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var shade = new TextureRect
+        {
+            Texture = new GradientTexture2D { Gradient = new Gradient { Offsets = [0.3f, 1], Colors = [new Color(UiTheme.Ink, 0.94f), new Color(UiTheme.Ink, 0)] },
+                Width = 256, Height = 8 },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        };
+        view.AddChild(shade);
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var margin = new MarginContainer();
+        foreach (var side in new[] { "margin_left", "margin_right" }) margin.AddThemeConstantOverride(side, 30);
+        view.AddChild(margin);
+        margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var row = UiTheme.Row(18);
+        margin.AddChild(row);
+        var words = UiTheme.Column(12);
+        words.Alignment = BoxContainer.AlignmentMode.Center;
+        words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        var act = UiTheme.Row(12);
+        act.AddChild(UiKit.Picture("book-open", 39, UiTheme.Paper));
+        act.AddChild(UiTheme.Label(Word("ui.i.act"), UiTheme.TileSize, true, UiTheme.Paper));
+        if (step is { Act: > 0 }) act.AddChild(UiKit.Pips(step.Act - 1, 5, step.Act - 1));
+        words.AddChild(act);
         var title = UiTheme.Label(step is null ? Word("ui.part.verhaal") : Word(step.Title), UiTheme.HeadingSize, true, UiTheme.Paper);
-        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        row.AddChild(title);
-        var resume = UiTheme.Button(Word("ui.menu.resume"), () => _hud!.SetMenu(false), true);
-        resume.AddToGroup(PauseMenu.Primary);
-        row.AddChild(resume);
-        row.AddChild(UiTheme.Button(Word("ui.spelen.missions"), () => _hud!.OpenMenu("spelen", "verhaal")));
+        title.ClipText = true;
+        title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimWordEllipsis;
+        words.AddChild(title);
+        row.AddChild(words);
+        row.AddChild(step?.Start is { } start
+            ? Kit.Main("path", Word("ui.menu.route"), () => { Mark(start.X, start.Y); _hud!.SetMenu(false); })
+            : Kit.Main("play", Word("ui.menu.resume"), () => _hud!.SetMenu(false)));
+        row.AddChild(UiKit.Knob("book-open", Word("ui.spelen.missions"), () => _hud!.OpenMenu("spelen", "verhaal")));
         return band;
-    }
-
-    /// <summary>During a job Esc opens a small sheet instead of the whole menu; null when there is none.</summary>
-    private ShortPause? ShortPause()
-    {
-        var view = new SideJobView();
-        if (!_session.SideJobs.Describe(Me, view)) return null;
-        var name = _session.Economy.Catalog.Jobs.TryGetValue(view.Job, out var def) ? def.Name : $"economy.job.{view.Job}.name";
-        var job = _session.SideJobs.Data.Jobs[view.Job];
-        return new ShortPause(JobIcon(job), Word(name), view.Goal is { } goal ? Translate(goal) : "", () => Send(new StopJobCommand(Me)));
     }
 }

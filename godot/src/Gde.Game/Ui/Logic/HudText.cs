@@ -1,4 +1,6 @@
 
+using System.Text.RegularExpressions;
+
 namespace Gde.Ui;
 
 /// <summary>A key and what it does, for a little cap with one word.</summary>
@@ -75,6 +77,13 @@ public static class HudText
         return f > 0 ? Math.Max(1, (int)Math.Round(f * total, MidpointRounding.AwayFromZero)) : 0;
     }
 
+    /// <summary>The same blocks inside a line of text, where a menu or the HUD never shows a percentage.</summary>
+    public static string BlockText(double fraction, int total = 5)
+    {
+        var filled = Blocks(fraction, total);
+        return new string('■', filled) + new string('□', total - filled);
+    }
+
     /// <summary>The direction arrow in whole steps of 15 degrees, so it is rarely redrawn (hudgoal.js goalBearing).</summary>
     public static int ArrowDegrees(double radians)
     {
@@ -85,4 +94,22 @@ public static class HudText
     /// <summary>Dots of a mission: how many stages are done, or nothing when the row says nothing.</summary>
     public static (int Done, int Total) Dots(int stage, int stages) =>
         stages is > 1 and <= MaxDots && stage >= 0 && stage < stages ? (stage, stages) : (0, 0);
+}
+
+/// <summary>The village behind a name from the administration: "Verspreide huizen Ezinge" is Ezinge.</summary>
+public static partial class PlaceNames
+{
+    [GeneratedRegex(@"^(?:Verspreide huizen|Buitengebied)[\s-]*|[\s-]+Buitengebied$")]
+    private static partial Regex Administrative();
+
+    [GeneratedRegex(@"^(?:(?:Noord|Zuid|Oost|West)(?:en?)?-?\s*(?:en\s+)?)+(?=\S)|^ten \S+ van |-(?:Noord|Zuid)?(?:oost|west)?$|-(?:Noord|Zuid)$|^\((.*)\)$")]
+    private static partial Regex Direction();
+
+    /// <summary>A village name, or "" when nothing of one is left; an ordinary name stays as it is.</summary>
+    public static string Village(string name)
+    {
+        var rest = Administrative().Replace(name, "");
+        if (rest == name) return name;
+        return Direction().Replace(rest.Trim(), "$1").Trim();
+    }
 }

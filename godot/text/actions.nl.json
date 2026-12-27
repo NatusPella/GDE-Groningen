@@ -1,6 +1,7 @@
 {
   "actions.mission.leave": "Missie stoppen",
   "actions.refuel": "{action:vehicle_interact}: tanken",
+  "actions.vending": "{action:foot_interact}: Muurkroket uit de muur · € 3",
   "actions.house.buy": "{action:foot_interact}: {0} kopen (€{1})",
   "actions.pets.open": "{action:foot_use}: dierenhoek",
   "actions.pets.title": "Dierenhoek",

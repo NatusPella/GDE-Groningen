@@ -142,6 +142,11 @@ internal sealed partial class TileBaker
         }
     }
 
+    /// <summary>An edge along the border of the tile: where the sea was cut, not a shore (waterindex.js onTileCut).</summary>
+    private static bool OnTileCut(Vector2 a, Vector2 b) =>
+        MathF.Abs(a.X - b.X) < 0.02f && (MathF.Abs(a.X) < 0.02f || MathF.Abs(a.X - 1000) < 0.02f) ||
+        MathF.Abs(a.Y - b.Y) < 0.02f && (MathF.Abs(a.Y) < 0.02f || MathF.Abs(a.Y - 1000) < 0.02f);
+
     private void Banks(List<Vector2> ring, float level, bool quay)
     {
         for (var i = 0; i < ring.Count; i++)
@@ -156,6 +161,7 @@ internal sealed partial class TileBaker
                 var a = Vector2.Lerp(from, to, (float)k / pieces);
                 var b = Vector2.Lerp(from, to, (float)(k + 1) / pieces);
                 var middle = (a + b) / 2;
+                if (OnTileCut(a, b)) continue;
                 if (middle.X < 0 || middle.Y < 0 || middle.X >= 1000 || middle.Y >= 1000) continue;
                 // no wall where the water goes on in another polygon
                 if (_water.Contains(middle + outward * 0.4f)) continue;
@@ -171,6 +177,15 @@ internal sealed partial class TileBaker
     }
 
     // land use and green: flat colours just above the base ground, never over water or cuttings
+    private void Draped(Vector2 a, Vector2 b, Vector2 c, float lift, uint color)
+    {
+        float ab = Vector2.Distance(a, b), bc = Vector2.Distance(b, c), ca = Vector2.Distance(c, a);
+        if (MathF.Max(ab, MathF.Max(bc, ca)) <= 8) Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
+        else if (ab >= bc && ab >= ca) { Draped(a, (a + b) / 2, c, lift, color); Draped((a + b) / 2, b, c, lift, color); }
+        else if (bc >= ca) { Draped(a, b, (b + c) / 2, lift, color); Draped(a, (b + c) / 2, c, lift, color); }
+        else { Draped(a, b, (c + a) / 2, lift, color); Draped((c + a) / 2, b, c, lift, color); }
+    }
+
     private void Areas(Table t, Func<string, (uint Color, float Lift)?> look, string key, bool far)
     {
         for (var row = 0; row < t.Rows; row++)
@@ -181,7 +196,9 @@ internal sealed partial class TileBaker
             if (ring.Count < 3) continue;
             foreach (var (a, b, c) in Polygons.Triangulate(ring))
             {
-                Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
+                // a pitch lies under the draped turf of the detail layer: one big plane would rise above it between its corners
+                if (kind == "pitch" && terrain is not null) Draped(a, b, c, lift, color);
+                else Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
                 if (far && kind == "forest") Coarse(_far, a, b, c, -0.25f, color);
             }
         }

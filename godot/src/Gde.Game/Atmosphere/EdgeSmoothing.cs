@@ -1,0 +1,39 @@
+using Gde.Settings;
+using Godot;
+
+namespace Gde.Game.Atmosphere;
+
+/// <summary>
+/// "Kartelranden": the one place that says how edges are smoothed, for the main view and for every SubViewport with
+/// a 3D world. There are no alpha cut-out materials and no image textures on the world (vertex colours and filtered
+/// patterns), so MSAA and SMAA cover the edges; text in the world gets mipmaps and anisotropic filtering.
+/// </summary>
+public static class EdgeSmoothing
+{
+    public static EdgeMode Mode { get; private set; } = EdgeMode.Extra;
+
+    /// <summary>Without a choice: a card of its own has the room for MSAA, anything else keeps to SMAA.</summary>
+    public static EdgeMode Recommended() =>
+        RenderingServer.GetVideoAdapterType() == RenderingDevice.DeviceType.DiscreteGpu ? EdgeMode.Extra : EdgeMode.Soft;
+
+    public static void Use(EdgeMode mode, Viewport main)
+    {
+        Mode = mode;
+        Apply(main);
+    }
+
+    public static void Apply(Viewport viewport)
+    {
+        // MSAA 2D is for the polygons of the map and the HUD
+        var samples = Mode switch { EdgeMode.Sharp => Viewport.Msaa.Msaa2X, EdgeMode.Extra => Viewport.Msaa.Msaa4X, _ => Viewport.Msaa.Disabled };
+        viewport.Msaa3D = samples;
+        viewport.Msaa2D = samples;
+        viewport.ScreenSpaceAA = Mode == EdgeMode.Off ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
+    }
+
+    /// <summary>For every node that enters the tree: signs and names seen at a slant stay readable.</summary>
+    public static void Prepare(Node node)
+    {
+        if (node is Label3D label) label.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+    }
+}

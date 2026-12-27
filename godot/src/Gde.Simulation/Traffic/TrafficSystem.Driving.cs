@@ -143,7 +143,7 @@ public sealed partial class TrafficSystem
                     left = _network.DirX[e] * _network.DirY[next] - _network.DirY[e] * _network.DirX[next] < -0.5;
                 }
                 var colour = _network.Signals.Colour(e, time, me.Kind, left);
-                var go = colour == SignalColour.Green || stop < -1 ||
+                var go = AlwaysGreen || colour == SignalColour.Green || stop < -1 ||
                          (colour == SignalColour.Yellow && me.Speed * me.Speed / (2 * decel * 1.75) > stop);
                 if (!go) light = Math.Min(light, Math.Sqrt(2 * decel * Math.Max(0, stop)));
                 else if (stop < 3) (me.ClearedController, me.ClearedUntil) = (controller, time + 12);

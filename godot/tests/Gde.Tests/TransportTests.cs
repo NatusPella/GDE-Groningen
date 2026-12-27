@@ -51,9 +51,7 @@ public static class TransportTests
         sim.Add(new VoteSystem());
         sim.Add(map);
         sim.Join(Me, "a").Position = new WorldPos(100, 100);
-        sim.Enqueue(new SetWaypoint(Me, 4000, 100));
-        sim.Step();
-        sim.Enqueue(new ProposeGroupVoteCommand(Me, MapSystem.With(MapSystem.TravelToWaypointTopic, RideMode.Taxi)));
+        sim.Enqueue(new StartParticipationCommand(Me, MapSystem.With(MapSystem.TravelToSpotTopic(4000, 100), RideMode.Taxi)));
         sim.Step();
         sim.Step();
         var player = sim.Find(Me)!;

@@ -17,6 +17,7 @@ public partial class ExploreView : Node3D
     private readonly Func<bool> _free = null!;
     private BirdView _birds = null!;
     private CollectiblesView _finds = null!;
+    private VendingView _machines = null!;
     private Label3D _heart = null!;
     private WorldPos _focus, _partner;
     private double _originX, _originY, _heartLeft;
@@ -34,6 +35,7 @@ public partial class ExploreView : Node3D
     {
         AddChild(_birds = new BirdView(_session));
         AddChild(_finds = new CollectiblesView(_session, _me));
+        AddChild(_machines = new VendingView(_session));
         AddChild(_heart = new Label3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.008f, FontSize = 72, OutlineSize = 16, Visible = false,
@@ -43,6 +45,7 @@ public partial class ExploreView : Node3D
     public void UpdateFrame(double delta, double originX, double originY, WorldPos focus)
     {
         (_originX, _originY, _focus) = (originX, originY, focus);
+        _machines.UpdateFrame(originX, originY, focus);
         _birds.UpdateFrame(delta, originX, originY, focus);
         _finds.UpdateFrame(delta, originX, originY, focus);
         _heartLeft -= delta;

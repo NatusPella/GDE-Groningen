@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import '../../../scripts/node3d.mjs';
+import { loadKits } from './kit_export.mjs';
 
 const js = (file) => import(new URL(`../../../game/js/${file}`, import.meta.url).href);
 const { decodeBlob, SECTION } = await js('gdt.js');
@@ -26,7 +27,7 @@ const { marktKind, buildMarktGroup } = await js('marktgebouwen.js');
 const { KUNSTWERKEN } = await js('kunst/artworks.js');
 const { kunstGeometrie } = await js('kunst/kunstmodels.js');
 
-const [world, output] = process.argv.slice(2);
+const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!world || !output) throw new Error('usage: node hero_export.mjs <built world directory> <output file>');
 
 // Surface codes of Gde.World.Surface per material group (plain, brick, glass, metal, tile, lit glass)
@@ -39,7 +40,18 @@ const models = []; // { pos: number[9 per triangle], col: number[] }
 const places = []; // { x, y, y0, angle, near, far }
 const listed = []; // buildings of the top 5000 by their first point, with what their typology overrides
 const skipped = []; // { x, y, mode }: buildings by their first point; 1 = near mesh replaced, 2 = drawn by nothing but collision
-const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, art: 0, listed: 0, failed: 0 };
+const counts = {
+  hero: 0,
+  landmark: 0,
+  covered: 0,
+  province: 0,
+  station: 0,
+  art: 0,
+  listed: 0,
+  kits: 0,
+  underKits: 0,
+  failed: 0,
+};
 
 const add = (model) => {
   if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
@@ -92,7 +104,10 @@ function hero(entry, P) {
 }
 
 function place(entry, fp) {
-  const m = hero(entry, { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk });
+  const P = { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk };
+  // the open cycle bridge through the Groninger Museum: the way itself is LandmarkWays (Gde.World), here its hole in the model
+  if (entry.id === 'museum') P.passage = { x0: -19.4, x1: -12, h: 4.2 };
+  const m = hero(entry, P);
   places.push({ x: fp.x, y: fp.y, y0: fp.y0 || 0, angle: fp.angle, ...m });
 }
 
@@ -269,6 +284,11 @@ function building(b) {
   b.bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   capBuilding(b);
   const skip = (mode) => skipped.push({ x: first[0], y: first[1], mode });
+  if (kits?.covers(b)) {
+    counts.underKits++;
+    skip(2);
+    return;
+  }
   if (stedenCovers(b) || nearSites.some((s) => coveredBy(s.site, s.entry, b))) {
     counts.covered++;
     skip(2);
@@ -293,6 +313,14 @@ function building(b) {
     return;
   }
   top5000(b, ring);
+}
+
+// without the province layer there is no countryside to put them in
+let kits = null;
+try {
+  kits = await loadKits(world);
+} catch (e) {
+  console.error(`hero export: no landmark kits (${e.message})`);
 }
 
 const seen = new Set();
@@ -346,6 +374,38 @@ for (const work of KUNSTWERKEN) {
   if (near < 0) continue;
   places.push({ x: work.x, y: work.y, y0: 0, angle: 0, near, far: -1 });
   counts.art++;
+}
+
+// the kits are built in their own frame: x along the building, rotation.y = -angle (landmarklayer3d.js placeMatrix)
+function kitModel(p, far) {
+  const g = kits.geometry(p, far);
+  const model = { pos: [], col: [] };
+  const take = (geometry, offset) => {
+    if (!geometry) return;
+    const pos = geometry.attributes.position,
+      col = geometry.attributes.color.array;
+    const count = geometry.index ? geometry.index.count : pos.count;
+    for (let v = 0; v + 2 < count; v += 3) {
+      const ids = geometry.index ? [0, 1, 2].map((k) => geometry.index.getX(v + k)) : [v, v + 1, v + 2];
+      for (const i of ids) model.pos.push(pos.getX(i) + offset[0], pos.getY(i) + offset[1], pos.getZ(i) + offset[2]);
+      model.col.push(colour(col[3 * ids[0]] / 255, col[3 * ids[0] + 1] / 255, col[3 * ids[0] + 2] / 255, 0));
+    }
+    geometry.dispose();
+  };
+  take(g.geometry, [0, 0, 0]);
+  take(g.sails, g.sailsAt ?? [0, 0, 0]); // the sails stand still in the bake
+  return add(model);
+}
+for (const p of kits?.list ?? []) {
+  try {
+    const near = kitModel(p, false);
+    if (near < 0) continue;
+    places.push({ x: p.x, y: p.y, y0: -0.05, angle: p.angle, near, far: kitModel(p, true) });
+    counts.kits++;
+  } catch (e) {
+    counts.failed++;
+    failures.set(e.message, (failures.get(e.message) || 0) + 1);
+  }
 }
 
 // --- write
@@ -402,12 +462,17 @@ for (const l of listed) {
 }
 fs.closeSync(out);
 for (const [message, n] of failures) console.error(`hero export: ${n}x ${message}`);
-console.log(
-  JSON.stringify({
-    ...counts,
-    models: models.length,
-    modelTriangles: total,
-    places: places.length,
-    buildings: seen.size,
-  }),
+const totals = {
+  ...counts,
+  models: models.length,
+  modelTriangles: total,
+  places: places.length,
+  buildings: seen.size,
+  kitsWanted: kits?.list.length ?? 0,
+};
+fs.writeFileSync(
+  process.argv.find((a) => a.startsWith('--counts='))?.slice(9) ?? `${output}.counts.json`,
+  `${JSON.stringify(totals, null, 1)}\n`,
 );
+console.log(JSON.stringify(totals));
+process.exit(0);

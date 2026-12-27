@@ -8,6 +8,21 @@ public static class ScreenLayout
     /// <summary>The design size in project.godot; the engine stretches it to the window.</summary>
     public const double DesignWidth = 1920, DesignHeight = 1080;
 
+    /// <summary>A menu is never wider than the design: on a wider screen it stands in the middle.</summary>
+    public const double MaxStageWidth = DesignWidth;
+
+    /// <summary>
+    /// Where a menu stands on a screen of this many design units: at least <paramref name="minWide"/> by
+    /// <paramref name="minHigh"/> (else scaled down), at most <see cref="MaxStageWidth"/> wide.
+    /// </summary>
+    public static (double Scale, double Left, double Width, double Height) Stage(double width, double height, double minWide, double minHigh)
+    {
+        if (width <= 0 || height <= 0) return (1, 0, 0, 0);
+        var scale = Math.Min(1, Math.Min(width / minWide, height / minHigh));
+        var wide = Math.Min(width / scale, MaxStageWidth);
+        return (scale, (width - wide * scale) / 2, wide, height / scale);
+    }
+
     /// <summary>The smallest font in the theme and the smallest text that may reach the screen, in pixels.</summary>
     public const int MinFont = 16, ReadablePixels = 13;
 

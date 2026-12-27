@@ -127,14 +127,12 @@ public static class SettingsCatalogTests
             Check.That(texts[moment.Line.Id].Split(' ').Length <= 14, $"{kind}: too many words");
         }
         var queue = new BigMomentQueue();
-        queue.Add(BigMoment.Of(MomentKind.WantedUp, stars: 1));
-        queue.Add(BigMoment.Of(MomentKind.WantedUp, stars: 2));
-        Check.Equal(2, queue.Current!.Stars);
-        for (var i = 0; i < 5; i++) queue.Add(BigMoment.Of(i == 0 ? MomentKind.Passed : MomentKind.NewArea));
+        queue.Add(BigMoment.Of(MomentKind.ShiftDone));
+        for (var i = 0; i < 5; i++) queue.Add(BigMoment.Of(i == 0 ? MomentKind.Passed : MomentKind.NewArea, "Paddepoel"));
         Check.Equal(BigMomentQueue.MaxWaiting, queue.Waiting);
         queue.Tick(100, held: true);
-        Check.Equal(2, queue.Current!.Stars);
-        queue.Tick(2);
+        Check.Equal(MomentKind.ShiftDone, queue.Current!.Kind);
+        queue.Tick(10);
         Check.Equal(MomentKind.Passed, queue.Current!.Kind);
         Check.That(queue.FirstVisit("a") && !queue.FirstVisit("a"), "first visit");
     }

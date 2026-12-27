@@ -14,8 +14,8 @@ namespace Gde.Game.Ui;
 /// </summary>
 public partial class Hud
 {
-    private static readonly int SubtitleBase = 28;
-    private const float SubtitleLine = 0.8f;
+    // .onder: 30 on a dark plate of at most 840, 60 from the bottom, the name in yellow
+    private const int SubtitleBase = 30, SubtitleWide = 840, SubtitleSide = 27, SubtitleBelow = 60;
 
     private Narrator _narrator = null!;
     private Hints _hints = null!;
@@ -25,7 +25,12 @@ public partial class Hud
     private Label _captionLines = null!;
     private Panel _dot = null!;
     private int _captionsShown = -1;
+    private bool _filming;
     private VBoxContainer _subtitles = null!;
+    private PanelContainer _subtitlePlate = null!;
+    private RichTextLabel _spoken = null!;
+    private (string Name, string Line, string Dutch) _line = ("", "", "");
+    private int _subtitleSize = SubtitleBase;
     private WorldPos? _walked;
     private string? _spokenGoal, _spokenPrompt, _focusSetting;
     private Notice? _spokenNotice;
@@ -40,12 +45,20 @@ public partial class Hud
         _dialect = new DialectHelp(JsonSerializer.Deserialize<Dictionary<string, string>>(
             File.ReadAllText(GamePaths.DataSource(Path.Combine("subtitles", "dialect.json"))))!);
 
-        // the line grows upwards from the same place, with a plate as wide as the column
+        // the line grows upwards from the same place, with a plate as wide as its words; the label of Hud only goes
         _subtitles = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, GrowVertical = Control.GrowDirection.Begin, MouseFilter = Control.MouseFilterEnum.Ignore };
-        (_subtitles.AnchorLeft, _subtitles.AnchorTop, _subtitles.AnchorRight, _subtitles.AnchorBottom) = (0.2f, 0.2f, 0.8f, SubtitleLine);
+        (_subtitles.AnchorLeft, _subtitles.AnchorTop, _subtitles.AnchorRight, _subtitles.AnchorBottom) = (0, 0, 1, 1);
         var index = _subtitle.GetIndex();
         _root.RemoveChild(_subtitle);
-        _subtitles.AddChild(_subtitle);
+        // Hud still shows and hides it with the menu, so it stays, out of sight
+        var unused = new Control { Visible = false };
+        unused.AddChild(_subtitle);
+        _root.AddChild(unused);
+        _spoken = new RichTextLabel { HorizontalAlignment = HorizontalAlignment.Center, BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _subtitlePlate = UiTheme.Card(_spoken);
+        _subtitlePlate.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        _subtitlePlate.Visible = false;
+        _subtitles.AddChild(_subtitlePlate);
         _root.AddChild(_subtitles);
         _root.MoveChild(_subtitles, index);
 
@@ -73,32 +86,69 @@ public partial class Hud
     private void ApplyAids(GameSettings settings)
     {
         _narrator.Enabled = settings.Narration;
-        var size = (int)Math.Round(SubtitleBase * (settings.SubtitleSize switch
+        _subtitleSize = (int)Math.Round(SubtitleBase * (settings.SubtitleSize switch
         {
             SubtitleSize.Small => 0.85, SubtitleSize.Large => 1.25, SubtitleSize.Larger => 1.5, SubtitleSize.Huge => 2, _ => 1.0,
         }));
-        UiTheme.SetSize(_subtitle, size);
-        // high contrast: white on a solid plate with heavier letters
-        _subtitle.AddThemeColorOverride("font_color", settings.SubtitleContrast ? Colors.White : UiTheme.Paper);
-        _subtitle.AddThemeFontOverride("font", settings.SubtitleContrast ? UiTheme.BodyBold : UiTheme.Condensed);
-        var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.55f, SubtitleBack.Full => 1f, _ => 0f };
-        var box = new StyleBoxFlat { BgColor = new Color(settings.SubtitleContrast ? Colors.Black : UiTheme.Ink, alpha) };
-        box.SetCornerRadiusAll(6);
-        box.SetContentMarginAll(8);
-        _subtitle.AddThemeStyleboxOverride("normal", box);
+        Plate(settings);
         if (!settings.Lessons) _hints.Clear();
         _dot.Visible = settings.CentreDot;
     }
 
-    /// <summary>A spoken line, with the Dutch under a Gronings or Frisian one.</summary>
+    /// <summary>Over the picture of a film a line always has a plate, a soft one at least.</summary>
+    public void FilmSubtitles(bool filming)
+    {
+        _filming = filming;
+        Plate(_settings.Current);
+    }
+
+    private void Plate(GameSettings settings)
+    {
+        // high contrast: white on a solid plate with heavier letters
+        var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.86f, SubtitleBack.Full => 1f, _ => _filming ? 0.55f : 0f };
+        var box = new StyleBoxFlat { BgColor = new Color(settings.SubtitleContrast ? Colors.Black : UiTheme.Ink, alpha) };
+        box.SetCornerRadiusAll(12);
+        (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (SubtitleSide, SubtitleSide, 14, 14);
+        _subtitlePlate.AddThemeStyleboxOverride("panel", box);
+        _spoken.AddThemeColorOverride("default_color", settings.SubtitleContrast ? Colors.White : UiTheme.Paper);
+        _spoken.AddThemeFontOverride("normal_font", settings.SubtitleContrast ? UiTheme.BodyBold : UiTheme.Body);
+        _spoken.AddThemeFontOverride("bold_font", UiTheme.BodyBold);
+        // without a plate the letters carry their own edge
+        _spoken.AddThemeConstantOverride("outline_size", alpha > 0 ? 0 : 8);
+        _spoken.AddThemeColorOverride("font_outline_color", Colors.Black);
+        ShowSubtitle();
+    }
+
+    /// <summary>A spoken line "Name: words", with the Dutch small under a Gronings or Frisian one.</summary>
     public void Subtitle(string text)
     {
         if (!_settings.Current.Subtitles) text = "";
-        else if (_settings.Current.DialectHelp && text.Length > 0 && _dialect.For(text) is { } dutch) text += $"\n({dutch})";
-        _subtitle.Text = text;
-        // an empty line must not leave its plate on screen
-        _subtitle.SelfModulate = text.Length > 0 ? Colors.White : Colors.Transparent;
+        var (name, line) = DialectHelp.Split(text);
+        // the name is on the line above already
+        var dutch = _settings.Current.DialectHelp && line.Length > 0 ? _dialect.For(line) ?? "" : "";
+        _line = (name, line, dutch);
+        ShowSubtitle();
     }
+
+    private void ShowSubtitle()
+    {
+        var (name, line, dutch) = _line;
+        _subtitlePlate.Visible = line.Length > 0;
+        if (line.Length == 0) return;
+        var small = (int)Math.Round(_subtitleSize * 0.75);
+        var whole = name.Length > 0 ? $"{name} {line}" : line;
+        var font = UiTheme.BodyBold;
+        var wide = Math.Max(font.GetStringSize(whole, HorizontalAlignment.Left, -1, _subtitleSize).X, font.GetStringSize(dutch, HorizontalAlignment.Left, -1, small).X);
+        var most = SubtitleWide * Math.Max(1, _subtitleSize / (float)SubtitleBase) - 2 * SubtitleSide;
+        _spoken.CustomMinimumSize = new Vector2(Math.Min(MathF.Ceiling(wide) + 2, most), 0);
+        foreach (var size in (ReadOnlySpan<string>)["normal_font_size", "bold_font_size"]) _spoken.AddThemeFontSizeOverride(size, _subtitleSize);
+        var yellow = UiTheme.Yellow.ToHtml(false);
+        _spoken.Text = (name.Length > 0 ? $"[b][color=#{yellow}]{Plain(name)}[/color][/b] " : "") + Plain(line)
+            + (dutch.Length > 0 ? $"\n[font_size={small}]{Plain(dutch)}[/font_size]" : "");
+    }
+
+    // a bracket in a line is no tag
+    private static string Plain(string text) => text.Replace("[", "[lb]");
 
     /// <summary>A sound that was just played, for the captions.</summary>
     public void Heard(string sound, WorldPos? source, WorldPos listener, double cameraYaw)
@@ -119,14 +169,17 @@ public partial class Hud
         var blocked = !_view.Visible;
         var position = _systems?.Simulation.Find(_systems.Player)?.Position;
         var vehicle = _systems?.Vehicles?.VehicleOf(_systems.Player);
+        // a passenger gets no explanation of driving
+        var riding = vehicle is not null && vehicle.Driver != _systems!.Player;
         var metres = position is { } now && _walked is { } before ? now.DistanceTo(before) : 0;
         _walked = position;
         // a jump is not walking
         if (metres > 30) metres = 0;
-        _practice.Update(new PracticeMoment(metres, delta, vehicle is not null, GameInput.Shared.Held("foot_run"),
+        _practice.Update(new PracticeMoment(metres, delta, vehicle is not null && !riding, GameInput.Shared.Held("foot_run"),
             _systems?.MapOpen?.Invoke() ?? false, _menuModel.IsOpen), blocked);
 
-        if (!_settings.Current.Lessons)
+        var wanted = _systems?.HintChoice?.Invoke() switch { Gde.Challenge.Choice.On => true, Gde.Challenge.Choice.Off => false, _ => _settings.Current.Lessons };
+        if (!wanted)
         {
             _lessons.Clear();
             _hints.Clear();
@@ -134,8 +187,8 @@ public partial class Hud
         else
         {
             if (!_practice.Active)
-                _lessons.Update(delta, new LessonMoment(input.Kmh is not null, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession), blocked);
-            _hints.Update(delta, Hints.IdOf(vehicle?.Spec.Family), blocked || _practice.Active || _lessons.Current is not null);
+                _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession, riding), blocked);
+            _hints.Update(delta, Hints.IdOf(riding ? null : vehicle?.Spec.Family), blocked || _practice.Active || _lessons.Current is not null);
         }
         if (_practice.Current is { } step) _view.ShowLesson(new TextKey($"ui.practice.{step}"), new TextKey($"ui.practice.{step}.title"));
         else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey(id == "doel" ? "hud.lesson.doel" : $"ui.lesson.{id}"));
@@ -144,8 +197,9 @@ public partial class Hud
 
     private void UpdateAids(double delta, in HudInput input)
     {
-        // above whatever stands low in the middle just now
-        _subtitles.OffsetBottom = Math.Min(0, _view.LowTop - HudStyle.Gap - SubtitleLine * _root.Size.Y);
+        // 60 from the bottom, or above whatever stands low in the middle just now
+        _subtitles.Visible = !MenuOpen;
+        _subtitles.OffsetBottom = Math.Min(-SubtitleBelow, _view.LowTop - HudStyle.Gap - _root.Size.Y);
         _captions.Tick(delta);
         if (_captionsShown != _captions.Version || !_settings.Current.Captions)
         {
@@ -168,12 +222,17 @@ public partial class Hud
     private void ReadFocus(Control control)
     {
         if (!_settings.Current.Narration || !MenuOpen) return;
-        var text = control is Button button ? button.Text : control is Label label ? label.Text : "";
+        var text = control is Button button ? Words(button) : control is Label label ? label.Text : "";
         // a setting is a name with a button or slider beside it
         if (control.GetParent() is HBoxContainer line && line.GetChildOrNull<Label>(0) is { } name && name != control)
             text = $"{name.Text}: {(control is Godot.Range range ? $"{range.Value:0.##}" : text)}";
         _narrator.Say(text);
     }
+
+    // a sign has its words in labels, not on the button itself
+    private static string Words(Node node) => node is Button { Text.Length: > 0 } button ? button.Text
+        : node is Label label ? label.Text
+        : string.Join(", ", node.GetChildren().Select(Words).Where(w => w.Length > 0));
 
     private List<SearchLine> SearchLines()
     {

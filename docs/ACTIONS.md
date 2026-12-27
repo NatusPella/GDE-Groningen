@@ -12,7 +12,9 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 |---|---|---|---|
 | `test.yml` (Tests) | nu: elke push (`**`), fork-PR's en met de hand (doelbeleid: `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits`) | de volledige testsuite in 4 delen + rapport | zie onder |
 | `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
-| `godot.yml` | push en PR naar `godot/main`; met de hand | Godot-port: scripts nakijken, `dotnet build` van `godot/Gde.slnx` en de tests op Linux met .NET 10, zonder wereld | nog niet gemeten |
+| `godot.yml` | PR naar `main` en `godot/main`, push naar `godot/main` en `ci/godot-test-*`; met de hand; door `godot-release.yml` | Godot-port: geheimenscan, `spec_check`, `godot_workflow_test`, `dotnet build` en de tests op Linux, zonder wereld | ca. 1,5 min zonder de repocontroles (26-12); daarmee nog niet gemeten |
+| `godot-beelden.yml` | push naar `ci/godot-beeld-*`; met de hand (pas op `main`) | screenshots van de Godot-port onder Xvfb, artifact `godot-beelden` | ca. 60 min (27-12) |
+| `godot-release.yml` | tag `godot-vX.Y.Z` (of `-proef.N`), push naar `ci/godot-release-proef`, met de hand (pas op `main`) | release van de Godot-port, zie "Godot-port" | nog niet gedraaid |
 | `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
 | `beeld.yml` | met de hand; beleid: push naar `ci/beeld-*` en `ci/integratie` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
 | `samen-vensters.yml` | met de hand; push naar `ci/samen-**` | de Samen-spelen-testbank (`scripts/coop/testbank.mjs`) met een host en 1 of 2 gasten als echte Electron-vensters onder Xvfb, per suite een keuring en beelden, artifact `samen-vensters` (zie Samen spelen in vensters) | nog niet gemeten |
@@ -22,6 +24,7 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 | `perf-metingen.yml` | push naar `ci/**` die de workflow of `scripts/perf/metingen_alles.txt` raakt; met de hand | prestatiemetingen (`soak`, `haperen`, `shaders`, `popin`, `verkeer`, `bench`) in Electron onder Xvfb, niet-blokkerend (exit 1), artifacts `perf-metingen-*` | nog niet gemeten |
 | `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
 | `windows-build.yml`, `mac-build.yml`, `linux-build.yml`, `android-build.yml` | alleen aangeroepen (`workflow_call`) | de platformbouw zonder schrijfrechten | zie "Release" |
+| `godot-pakket.yml` | push naar `ci/godot-pakket-*`; met de hand (pas op `main`); door `godot-release.yml` | pakketten van de Godot-port (Windows, Linux, macOS) als artifact, rookproef op Linux; geen release | ca. 20 min met een bestaande wereld (27-12: bakken 10, pakken 8) |
 | `world-publish.yml` | met de hand (eigenaar) | `gde-world.tgz` aan een bestaande release hangen | zie "Wereld bouwen" |
 | `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand; `pages-deploy.yml` ook aangeroepen door `release.yml` | publicatie van de webversie en de Android-branchbouw | zie RELEASEN.md |
 
@@ -88,6 +91,30 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 - **De AI-review en de TTS-sleutel (LiteLLM)** staan niet in Actions (constitutie 5; ADR 0034): de review is lokaal en alleen het bewijs gaat de repo in.
 - **Environment `release` zonder beoordelaar:** zolang de eigenaar er geen verplichte beoordelaar op zet, is de owner-guard het enige slot (zie RELEASEN.md). `main` is met een regelset alleen voor de eigenaar: het bijwerken van `update/latest.json` uit de run wordt daarom geweigerd (waarschuwing in de run); draai dan `node scripts/update_manifest.mjs vX.Y.Z --push` zelf.
 - **De wereld uit Actions is niet bit-voor-bit de lokale** (andere Geofabrik-datum, zie "Bekende afwijkingen"). Daarom hergebruikt `auto` de wereld van de vorige release zolang de wereldbouw niet is aangeraakt; pin de ruwe data (zie hierboven) voordat je een in Actions gebouwde wereld uitbrengt.
+
+## Godot-port (`godot.yml`, `godot-beelden.yml`, `godot-pakket.yml`, `godot-release.yml`)
+
+**Godot zelf** wordt alleen in deze workflows gedownload (nieuw ten opzichte van het JavaScript-spel): `.github/actions/godot-setup` haalt Godot 4.8 (.NET) en zo nodig de exportsjablonen (ca. 1,1 GB) van `github.com/godotengine/godot-builds`, met vaste versie en sha256. Een nieuwe Godot-versie is daar aanpassen, samen met `Godot.NET.Sdk` in `Gde.Game.csproj`. Voor de export komen de .NET-runtimepakketten van nuget.org; de beelden installeren Xvfb en Mesa met `apt-get`.
+
+**De wereld** staat niet in git. `.github/actions/godot-wereld` pakt `gde-world.tgz` uit een artifact van de run, een `world-build`-run of een release (standaard de nieuwste), dezelfde bronnen als het JavaScript-spel. De tegels worden daarna in de run gebakken (`godot/scripts/bake.sh`, met Node en de vastgepinde three.js). Zonder wereld slaan de wereldtests zichzelf over.
+
+**Proeven** (de coördinator pusht):
+
+| Workflow | Branch |
+|---|---|
+| `godot.yml` | `git push origin <branch>:refs/heads/ci/godot-test-<naam>` |
+| `godot-beelden.yml` | `ci/godot-beeld-<naam>` |
+| `godot-pakket.yml` | `ci/godot-pakket-<naam>` |
+| `godot-release.yml` (droogloop) | `ci/godot-release-proef` |
+
+Elke push naar zo'n branch start ook `test.yml` en `klein.yml`.
+
+**Release.** Zelfde poorten als `release.yml`: versie uit `desktop/package.json` (en gelijk in `android/`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`, `release/gate-bewijs.json` en de eigenaar-review, de volledige suite en de Godot-tests. Daarna: wereld, drie pakketten, Nederlandse notities (`release_notes.mjs --godot`), `SHA256SUMS.txt`, pre-release met `gde-world.tgz` erbij, comment op #116. Publiceren kan alleen op een tag `godot-vX.Y.Z` (environment `release`); `release.yml` start daar niet op.
+
+- **`update/latest.json`** leest ook het JavaScript-spel. De run werkt het alleen bij als de repovariabele `GDE_GODOT_UPDATE` op `true` staat (besluit eigenaar); tot dan krijgt niemand een melding over een Godot-release. `update_manifest.mjs` op `main` moet dan de Godot-bestandsnamen kennen.
+- **Bestanden:** `GDE-Groningen-X.Y.Z-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`. Geen installer, niet ondertekend (macOS ad hoc), geen Pages, **geen Android** (de port heeft geen Android-preset).
+- **Grootte:** de pakketten zijn ca. 2 GB en GitHub weigert een bijlage vanaf 2 GiB; `godot-pakket.yml` stopt dan. Eén run slaat ca. 6 GB pakketten plus 1,4 GB wereld en tegels op als artifact.
+- **Releasegate:** de fasen `perf` en `visual` meten het JavaScript-spel; er is nog geen Godot-meting in de gate.
 
 ## Zware audits (`zware-audits.yml`)
 

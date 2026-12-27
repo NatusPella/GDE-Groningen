@@ -49,12 +49,15 @@ public partial class Main
         _remote?.Hear(happened);
         _cityView?.Handle(happened, Focus);
         _activities?.Handle(happened);
+        _arena?.Handle(happened);
         _interiors?.Handle(happened);
         _sideJobs?.Handle(happened);
         _craft?.Handle(happened);
         _transport?.Handle(happened);
         _audio?.Handle(happened);
-        _notices?.Observe(happened);
+        // an achievement has its big moment: not a message about it as well
+        if (_hud is null || happened is not Gde.Progress.AchievementUnlocked) _notices?.Observe(happened);
+        Interruption(happened);
         _explore?.Handle(happened);
         Rumble(happened);
         HandleStreet(happened);
@@ -62,6 +65,7 @@ public partial class Main
         StoryEvent(happened);
         HandlePolice(happened);
         LifeEvent(happened);
+        KleinEvent(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
@@ -80,8 +84,6 @@ public partial class Main
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
-                // the city first; the player stays where the story starts
-                if (cued.Scene == "C00.1") _director.Prologue("montage");
                 break;
             case GearRefused gear when gear.Player == Me:
                 _hud?.Say("vehicle.msg.gear_refused");
@@ -118,6 +120,21 @@ public partial class Main
             case CountrysideNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;
+        }
+    }
+
+    private const double ArrestSeconds = 6.4;
+    private double _arrestLeft;
+    private bool _asking;
+
+    // what takes the screen: the big moments wait for it
+    private void Interruption(IEvent happened)
+    {
+        switch (happened)
+        {
+            case PlayerArrested arrest when arrest.Player == Me: _arrestLeft = ArrestSeconds; break;
+            case VoteOpened { Kind: VoteKind.Group }: _asking = true; break;
+            case VoteResolved: _asking = false; break;
         }
     }
 

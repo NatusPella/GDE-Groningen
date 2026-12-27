@@ -9,7 +9,7 @@ namespace Gde.Game.Story;
 /// what is known and the chapters.
 /// </summary>
 public sealed class JournalPages(StorySystem story, StoryContent content, TalkContent talk, Func<BriefStage?> card, Action replay,
-    Func<TextKey, string> texts) : Pages(texts)
+    Func<TextKey, string> texts, SideStories? sides = null) : Pages(texts)
 {
     private string? _person;
 
@@ -17,7 +17,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
     public override string Title => T("story.ui.journal");
 
     public override IReadOnlyList<string> Tabs =>
-        [T("story.ui.now"), T("story.ui.past"), T("story.ui.people"), T("story.ui.clues"), T("story.ui.chapters")];
+        [T("story.ui.now"), T("story.ui.past"), T("story.ui.people"), T("story.ui.clues"), T("story.ui.chapters"), T("story.ui.sides")];
 
     public override void Opened() => _person = null;
 
@@ -30,7 +30,8 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
             case 1: Past(sheet); break;
             case 2: People(sheet); break;
             case 3: Clues(sheet); break;
-            default: Chapters(sheet); break;
+            case 4: Chapters(sheet); break;
+            default: Sides(sheet); break;
         }
         if (sheet.Rows.Count == 0) sheet.Line(T("story.ui.nothing"));
         return sheet;
@@ -58,7 +59,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
         for (var i = content.Steps.Length - 1; i >= 0; i--)
         {
             var step = content.Steps[i];
-            if (!Done(step.Id)) continue;
+            if (step.Side || !Done(step.Id)) continue;
             var part = Array.Find(talk.Diary.Parts, p => p.Steps.Contains(step.Id));
             if (part is not null && part.Id != chapter)
             {
@@ -111,6 +112,30 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
         if (Done("M00")) sheet.Line(T("story.ui.opening"), new Choice(T("story.ui.replay"), Local: replay));
     }
 
+    // the side stories: what each finished one left behind, and where the others begin
+    private void Sides(Sheet sheet)
+    {
+        if (sides is null) return;
+        var open = 0;
+        foreach (var side in sides.All)
+        {
+            if (content.IndexOf(side.Id) is var i && i < 0) continue;
+            var step = content.Steps[i];
+            if (!Done(side.Id))
+            {
+                open++;
+                var waits = step.Requires.Length > 0 && !Done(step.Requires[0]["done:".Length..]);
+                if (!waits) sheet.Line(step.Lead is { } lead ? F("story.ui.fact", T(step.Title), T(lead)) : T(step.Title));
+                continue;
+            }
+            sheet.Heading(T(step.Title));
+            if (side.Arc is { } arc) sheet.Line(F("story.ui.fact", T(arc), side.ArcIndex.ToString()));
+            sheet.Line(F("story.ui.fact", T(side.Kind), T(side.Keepsake)));
+            foreach (var text in new[] { side.Note, side.Twist, side.Heart, side.Message }) sheet.Line(T(text));
+        }
+        if (open > 0) sheet.Line(F("story.ui.sides.open", open));
+    }
+
     private void Entry(Sheet sheet, StepDef step)
     {
         sheet.Heading(T(step.Title));
@@ -125,6 +150,8 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
     /// <summary>The mission that failed and why.</summary>
     public string Step { get; set; } = "";
     public TextKey? Reason { get; set; }
+    /// <summary>The setting that lets the game offer help.</summary>
+    public Func<bool> OfferHelp { get; set; } = () => true;
 
     public override string Title => T("story.ui.failed");
 
@@ -135,8 +162,19 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
         var sheet = new Sheet();
         if (content.IndexOf(Step) is var i && i >= 0) sheet.Heading(T(content.Steps[i].Title));
         if (Reason is { } reason) sheet.Line(T(reason));
-        sheet.Line("", new Choice(T("story.ui.retry"), Local: () => retry(Step, false)));
-        sheet.Line(T("story.ui.help.explain"), new Choice(T("story.ui.retry.help"), Local: () => retry(Step, true)));
+        // the first button has the focus, so one key tries again; after two failures that one is the help
+        var again = new Choice(T("story.ui.retry"), Local: () => retry(Step, false));
+        var helped = new Choice(T("story.ui.retry.help"), Local: () => retry(Step, true));
+        if (Gde.Game.Feedback.Retry.OfferHelp(story.Failures(Me, Step), OfferHelp()))
+        {
+            sheet.Line(T("story.ui.help.offer"), helped);
+            sheet.Line("", again);
+        }
+        else
+        {
+            sheet.Line(T("story.ui.retry.key"), again);
+            sheet.Line(T("story.ui.help.explain"), helped);
+        }
         if (story.CanSkip(Me)) sheet.Line(T("story.ui.skip.explain"), new Choice(T("story.ui.skip"), new SkipStoryStep(Me), Local: close));
         sheet.Line("", new Choice(T("story.ui.later"), Local: close));
         return sheet;

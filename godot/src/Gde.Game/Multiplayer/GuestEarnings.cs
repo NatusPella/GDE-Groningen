@@ -12,16 +12,49 @@ namespace Gde.Game.Multiplayer;
 public static class GuestEarnings
 {
     // sections that are a map from player id, at the top or under "players"
-    private static readonly string[] ById =
+    internal static readonly string[] ById =
     [
-        .. "wallet garage shop home property career moments farm freight housing homelife leisure look".Split(' ').Select(name => "economy." + name),
-        .. "premises loan herds reputation chain wagon".Split(' ').Select(name => "business." + name),
+        .. "wallet garage shop home property career moments farm freight housing homelife leisure look policy choices ledger".Split(' ').Select(name => "economy." + name),
+        .. "premises loan herds reputation chain supply".Split(' ').Select(name => "business." + name),
         "wardrobe",
     ];
-    private static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside"];
+    // the same one level deeper; the snack wagon is written in two parts, a whole one reads as a text key
+    internal static readonly (string Section, string Under)[] UnderPlayers =
+    [
+        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("business." + "wagon", "players"),
+        ("regionlife", "found"),
+        // the dates of the village events a player saw: the passport counts them
+        ("citylife." + "villages", "seen"),
+    ];
+
+    // sections that keep lists with a "player" field: what tells the entries of one player apart, and how a change comes home.
+    // The order matters: a ghost is judged against the own record from before the records are merged.
+    private sealed record Listed(string Section, string List, string? Id, Func<JsonObject?, JsonObject, JsonObject?, Func<string, bool>, JsonObject?> Rule);
+
+    private static readonly Listed[] Lists =
+    [
+        new("sidejobs", "rounds", "job", (was, now, had, _) => Added(was, now, had, "rounds")),
+        new("sidejobs", "shifts", "job", (was, now, had, _) => Added(was, now, had, "shifts")),
+        new("activities", "ghosts", "key", (_, now, had, _) => now),
+        new("activities", "records", "key", Record),
+        new("activities", "quota", "key", (_, now, had, _) => Number(had?["day"]) > Number(now["day"]) ? had : now),
+        new("activities", "found", null, (was, now, had, _) => Joined(was, now, had, "items")),
+        new("activities", "catches", null, (was, now, had, _) => Joined(was, now, had, "items")),
+        new("activities", "tackle", null, Tackle),
+        new("rewards", "have", "source", (was, now, had, _) => Joined(was, now, had, "items")),
+        new("rewards", "earned", null, (was, now, had, _) => Joined(was, now, had, "rewards")),
+        // a career is one whole: one started on a visit never replaces the career the player already has at home
+        new("football", "careers", null, (was, now, had, _) => was is null && had is not null ? had : now),
+        // a flight lesson medal only gets better
+        new("craft." + "school", "medals", "lesson", (_, now, had, _) => Number(had?["medal"]) > Number(now["medal"]) ? had : now),
+    ];
+
+    /// <summary>Every section that comes home; a new one belongs here or in the list of what stays in the host's world.</summary>
+    internal static IEnumerable<string> Returned => [.. ById, .. UnderPlayers.Select(u => u.Section), .. Lists.Select(l => l.Section).Distinct(), "story", "map", "acquaintances"];
 
     /// <summary>A copy of the own state with what changed for <paramref name="guest"/> between the two host states.</summary>
-    public static JsonObject Merge(JsonObject own, JsonObject joined, JsonObject left, PlayerId guest, PlayerId self, long startMoney)
+    public static JsonObject Merge(JsonObject own, JsonObject joined, JsonObject left, PlayerId guest, PlayerId self, long startMoney,
+        Func<string, bool>? lowerIsBetter = null)
     {
         var result = Parsed(own);
         var (before, after) = (Parsed(joined), Parsed(left));
@@ -29,10 +62,68 @@ public static class GuestEarnings
         var (their, my) = (guest.Value.ToString(CultureInfo.InvariantCulture), self.Value.ToString(CultureInfo.InvariantCulture));
 
         foreach (var key in ById) Entry(key, null);
-        foreach (var key in UnderPlayers) Entry(key, "players");
+        foreach (var (key, under) in UnderPlayers) Entry(key, under);
+        Met();
         Story(mine, before["systems"]?["story"], theirs["story"], guest.Value, self.Value);
+        foreach (var listed in Lists) List(listed);
+        Fog();
         // as if read from a file: systems read numbers made here and numbers read there differently
         return Parsed(result);
+
+        void List(Listed listed)
+        {
+            if (theirs[listed.Section]?[listed.List] is not JsonArray entries) return;
+            var earlier = before["systems"]?[listed.Section]?[listed.List] as JsonArray;
+            foreach (var entry in entries.OfType<JsonObject>().Where(e => Number(e["player"]) == guest.Value))
+            {
+                var was = EntryOf(earlier, listed, entry, guest.Value);
+                if (was is not null && JsonNode.DeepEquals(was, entry)) continue;
+                var section = mine[listed.Section] as JsonObject ?? (JsonObject)(mine[listed.Section] = new JsonObject());
+                var target = section[listed.List] as JsonArray ?? (JsonArray)(section[listed.List] = new JsonArray());
+                var had = EntryOf(target, listed, entry, self.Value);
+                // the ghost goes with the better time or score, not with the latest one
+                if (listed.List == "ghosts" && had is not null && !Better(Records(theirs, guest.Value), Records(mine, self.Value))) continue;
+                if (listed.Rule(was, entry, had, lowerIsBetter ?? (_ => false))?.DeepClone() is not JsonObject merged) continue;
+                merged["player"] = self.Value;
+                if (had is null) target.Add((JsonNode)merged);
+                else target[target.IndexOf(had)] = merged;
+
+                JsonObject? Records(JsonObject systems, int player) =>
+                    EntryOf(systems["activities"]?["records"] as JsonArray, new Listed("activities", "records", "key", Record), entry, player);
+                bool Better(JsonObject? visit, JsonObject? home) =>
+                    home is null || Number(visit?["best"]) is { } a && Number(home["best"]) is { } b
+                    && (lowerIsBetter?.Invoke(entry["key"]?.ToString() ?? "") == true ? a < b : a > b);
+            }
+        }
+
+        // the days someone was met during the visit add up; the day of the last meeting is the own world's where there is one
+        void Met()
+        {
+            if (theirs["acquaintances"]?["met"] is not JsonArray rows) return;
+            var earlier = before["systems"]?["acquaintances"]?["met"] as JsonArray;
+            foreach (var row in rows.OfType<JsonArray>().Where(r => Number(r[0]) == guest.Value))
+            {
+                var days = (Number(row[2]) ?? 0) - (Number(Row(earlier, guest.Value, row[1])?[2]) ?? 0);
+                if (days <= 0) continue;
+                var section = mine["acquaintances"] as JsonObject ?? (JsonObject)(mine["acquaintances"] = new JsonObject());
+                var target = section["met"] as JsonArray ?? (JsonArray)(section["met"] = new JsonArray());
+                if (Row(target, self.Value, row[1]) is { } had) had[2] = Node(Math.Min(999, (Number(had[2]) ?? 0) + days));
+                else target.Add((JsonNode)new JsonArray(self.Value, row[1]!.DeepClone(), Node(Math.Min(999, days)), row[3]!.DeepClone()));
+            }
+
+            static JsonArray? Row(JsonArray? list, int player, JsonNode? who) =>
+                list?.OfType<JsonArray>().FirstOrDefault(r => Number(r[0]) == player && JsonNode.DeepEquals(r[1], who));
+        }
+
+        // the explored map only grows
+        void Fog()
+        {
+            if (theirs["map"]?["fog"]?[their] is not { } seen || FogMask.Decode(seen.ToString()) is not { } visit) return;
+            var section = mine["map"] as JsonObject ?? (JsonObject)(mine["map"] = new JsonObject());
+            var fog = section["fog"] as JsonObject ?? (JsonObject)(section["fog"] = new JsonObject());
+            if (fog[my] is { } kept && FogMask.Decode(kept.ToString()) is { } home) visit.Add(home);
+            fog[my] = visit.Encode();
+        }
 
         void Entry(string key, string? inner)
         {
@@ -41,6 +132,8 @@ public static class GuestEarnings
             if (inner is not null) (section, earlier) = (section?[inner], earlier?[inner]);
             if (section?[their] is not { } now) return;
             var was = earlier?[their];
+            // the days of a cash book count the nights of one world: only its totals travel
+            if (key.EndsWith(".ledger", StringComparison.Ordinal)) (now, was) = (Without(now, "days"), was is null ? null : Without(was, "days"));
             var target = mine[key] as JsonObject ?? (JsonObject)(mine[key] = new JsonObject());
             if (inner is not null) target = target[inner] as JsonObject ?? (JsonObject)(target[inner] = new JsonObject());
             var had = target[my];
@@ -50,13 +143,60 @@ public static class GuestEarnings
         }
     }
 
+    private static JsonObject? EntryOf(JsonArray? list, Listed listed, JsonObject like, int player) =>
+        list?.OfType<JsonObject>().FirstOrDefault(e => Number(e["player"]) == player
+            && (listed.Id is null || JsonNode.DeepEquals(e[listed.Id], like[listed.Id])));
+
+    private static JsonObject Added(JsonObject? was, JsonObject now, JsonObject? had, string count)
+    {
+        var result = (JsonObject)now.DeepClone();
+        result[count] = Node(Math.Max(0, (Number(had?[count]) ?? 0) + (Number(now[count]) ?? 0) - (Number(was?[count]) ?? 0)));
+        return result;
+    }
+
+    private static JsonObject Joined(JsonObject? was, JsonObject now, JsonObject? had, string field)
+    {
+        var result = (JsonObject)now.DeepClone();
+        result[field] = Change(was?[field] ?? new JsonArray(), now[field], had?[field], field);
+        return result;
+    }
+
+    private static JsonObject Record(JsonObject? was, JsonObject now, JsonObject? had, Func<string, bool> lowerIsBetter)
+    {
+        var result = Added(was, now, had, "runs");
+        if (had is null) return result;
+        result["medal"] = Node(Math.Max(Number(had["medal"]) ?? 0, Number(now["medal"]) ?? 0));
+        if (Number(had["best"]) is { } home && Number(now["best"]) is { } visit)
+            result["best"] = Node(lowerIsBetter(now["key"]?.ToString() ?? "") ? Math.Min(home, visit) : Math.Max(home, visit));
+        return result;
+    }
+
+    // rods and lines only get better; the bait is what was last in the bag
+    private static JsonObject Tackle(JsonObject? was, JsonObject now, JsonObject? had, Func<string, bool> lowerIsBetter)
+    {
+        var result = (JsonObject)now.DeepClone();
+        if (had is null) return result;
+        foreach (var level in (string[])["rod", "upgrades"]) result[level] = Node(Math.Max(Number(had[level]) ?? 0, Number(now[level]) ?? 0));
+        var untouched = was is null ? now["bait"] is null
+            : JsonNode.DeepEquals(was["bait"], now["bait"]) && JsonNode.DeepEquals(was["left"], now["left"]);
+        if (untouched) (result["bait"], result["left"]) = (had["bait"]?.DeepClone(), had["left"]?.DeepClone());
+        return result;
+    }
+
+    private static JsonObject Without(JsonNode node, string name)
+    {
+        var copy = node.DeepClone().AsObject();
+        copy.Remove(name);
+        return copy;
+    }
+
     private static JsonObject Account(long money) => new() { ["money"] = money, ["stars"] = 0 };
 
     private static JsonObject Parsed(JsonObject state) => JsonNode.Parse(state.ToJsonString())!.AsObject();
 
     private static bool Counts(string parent, string key) =>
         key is "money" or "xp" or "n" or "rounds" or "weighted" or "earned" or "debt" or "runs" or "bought"
-        || parent is "food" or "weapons" or "found" or "jobRounds"
+        || parent is "food" or "weapons" or "found" or "jobRounds" or "in" or "out"
         || parent == "stats" && !key.StartsWith("max", StringComparison.Ordinal) && !key.EndsWith("streak", StringComparison.OrdinalIgnoreCase) && key != "topSpeed";
 
     /// <summary>The own value after the change from <paramref name="was"/> to <paramref name="now"/>; always a new node.</summary>

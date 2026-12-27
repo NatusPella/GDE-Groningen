@@ -94,6 +94,8 @@ public static class SettingsCatalog
         Toggle("vsync", "omdraaien", s => s.VSync, (s, v) => s with { VSync = v }, words: "beeld tearing");
         Choice("graphics", "ster", [GraphicsLevel.Laag, GraphicsLevel.Middel, GraphicsLevel.Hoog, GraphicsLevel.Ultra],
             s => s.Graphics, (s, v) => s with { Graphics = v }, words: "kwaliteit licht prestaties");
+        Choice("edges", "ster", [EdgeMode.Off, EdgeMode.Soft, EdgeMode.Sharp, EdgeMode.Extra],
+            s => s.Edges, (s, v) => s with { Edges = v }, words: "kartels anti-aliasing msaa smaa gladde randen scherp");
         Choice("worldcolour", "gewas", [WorldColourMode.Off, WorldColourMode.Subtle, WorldColourMode.Print],
             s => s.WorldColour, (s, v) => s with { WorldColour = v }, words: "kleuren drukwerk raster");
         Choice("distance", "zoek", [ViewDistance.Near, ViewDistance.Normal, ViewDistance.Far],
@@ -105,6 +107,9 @@ public static class SettingsCatalog
         Toggle("autoresolution", "tijd", s => s.AutoResolution, (s, v) => s with { AutoResolution = v }, words: "haperen fps");
         Toggle("saver", "blad", s => s.Saver, (s, v) => s with { Saver = v }, words: "zuinig accu batterij warmte 30");
         Toggle("farskyline", "gebouw", s => s.FarSkyline, (s, v) => s with { FarSkyline = v }, words: "horizon verte");
+
+        Choice("density", "samen", [StreetDensity.Quiet, StreetDensity.Normal, StreetDensity.Busy],
+            s => s.StreetDensity, (s, v) => s with { StreetDensity = v }, words: "drukte verkeer voetgangers wereld dichtheid");
 
         group = "sound";
         Slider("volume", "geluid", 0, 1, s => s.Volume, (s, v) => s with { Volume = v }, words: "hoofdvolume");
@@ -126,6 +131,8 @@ public static class SettingsCatalog
 
         group = "game";
         Toggle("autosave", "opslaan", s => s.Autosave, (s, v) => s with { Autosave = v });
+        Toggle("helpoffer", "hulp", s => s.HelpOffer, (s, v) => s with { HelpOffer = v }, words: "hulp aanbieden mislukt makkelijker");
+        Toggle("careerfilms", "camera", s => s.CareerFilms, (s, v) => s with { CareerFilms = v }, words: "filmmomenten loopbaan filmpjes");
         Choice("rage", "waarschuwing", [RageLevel.Off, RageLevel.Little, RageLevel.Normal, RageLevel.Often],
             s => s.Rage, (s, v) => s with { Rage = v }, words: "ruzie boze bestuurder");
         Choice("gears", "auto", [GearMode.Automatic, GearMode.Manual], s => s.Gears, (s, v) => s with { Gears = v }, words: "schakelen versnelling handbak");
@@ -135,6 +142,8 @@ public static class SettingsCatalog
         Choice("flight", "vliegtuig", [FlightMode.Follow, FlightMode.Relaxed, FlightMode.Sharp], s => s.Flight, (s, v) => s with { Flight = v }, words: "vliegen hulp");
         Toggle("livebuses", "bus", s => s.LiveTransit, (s, v) => s with { LiveTransit = v }, words: "live bussen echt");
         Toggle("livetrains", "trein", s => s.LiveTrains, (s, v) => s with { LiveTrains = v }, words: "live treinen vertraging");
+
+        Toggle("hitchlog", "tijd", s => s.HitchLog, (s, v) => s with { HitchLog = v }, words: "haperlog haperingen vastleggen");
 
         group = "controls";
         if (input is not null)
@@ -184,6 +193,8 @@ public static class SettingsCatalog
         Slider("cameradistance", "plek", GameSettings.MinCameraDistance, GameSettings.MaxCameraDistance, s => s.CameraDistance,
             (s, v) => s with { CameraDistance = v }, s => s.FirstPerson ? "ui.why.first_person" : null, unit: SliderUnit.Times, words: "camera afstand");
 
+        Toggle("autoaim", "doel", s => s.AutoAim, (s, v) => s with { AutoAim = v }, words: "richthulp richten mikken aim");
+
         group = "screen";
         Choice("hud", "overzicht", [HudMode.Slim, HudMode.All, HudMode.Minimal], s => s.Hud, (s, v) => s with { Hud = v });
         Toggle("minimap", "kaart", s => s.Minimap, (s, v) => s with { Minimap = v }, words: "kaartje");
@@ -211,6 +222,7 @@ public static class SettingsCatalog
         Toggle("hudwide", "pijl_rechts", s => s.HudAutoWide, (s, v) => s with { HudAutoWide = v }, words: "ultrabreed 21:9");
         Toggle("reducemotion", "stop", s => s.ReduceMotion, (s, v) => s with { ReduceMotion = v }, words: "misselijk bewegingsziekte minder beweging");
         Choice("shake", "energie", [ShakeMode.On, ShakeMode.Less, ShakeMode.Off], s => s.Shake, (s, v) => s with { Shake = v }, Still, "camera schudden");
+        Toggle("camerasway", "omdraaien", s => s.CameraSway, (s, v) => s with { CameraSway = v }, Still, "camera deinen hellen misselijk");
         Toggle("calmprint", "bord", s => s.CalmPrint, (s, v) => s with { CalmPrint = v }, words: "rustig drukwerk contrast");
         Toggle("centredot", "doel", s => s.CentreDot, (s, v) => s with { CentreDot = v }, words: "middenstip");
         Toggle("reduceflash", "zon", s => s.ReduceFlash, (s, v) => s with { ReduceFlash = v }, Still, "flitsen");

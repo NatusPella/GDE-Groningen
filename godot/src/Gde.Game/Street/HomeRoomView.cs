@@ -33,6 +33,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(screen);
         var viewport = new SubViewport { OwnWorld3D = true };
+        Atmosphere.EdgeSmoothing.Apply(viewport);
         screen.AddChild(viewport);
 
         viewport.AddChild(new WorldEnvironment

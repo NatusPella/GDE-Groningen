@@ -24,7 +24,11 @@ public partial class NavigationUi : CanvasLayer
     private PhoneScreen _phone = null!;
     private PhoneCard _card = null!;
     private Task<MapData>? _loading;
-    private double _clock;
+    private double _clock, _rush;
+    private MapRoutes? _routes;
+    private MapScreen? _embedded;
+    private string _world = "";
+    private readonly List<MapData.Tile> _ahead = [];
     private bool _arriving;
     private Input.MouseModeEnum _mouse;
 
@@ -56,6 +60,14 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>True while the map or the phone is open: the game must not read movement keys then.</summary>
     public bool Capturing => _map.Visible || _phone.Visible;
 
+    /// <summary>Opens the map tab of the menu, so that M and the tab show the same; without it the map stands alone.</summary>
+    public Action? ShowInMenu { get; set; }
+
+    /// <summary>Closes the menu again when M is pressed on its map.</summary>
+    public Action? CloseMenu { get; set; }
+
+    private bool OnMenuMap => _embedded is { } map && IsInstanceValid(map) && map.IsVisibleInTree();
+
     /// <summary>The route to the waypoint of the local player, for a beacon or a line in the world.</summary>
     public RouteTracker? Route => _state.Tracker;
     /// <summary>The named places of the map, once it is loaded.</summary>
@@ -69,6 +81,9 @@ public partial class NavigationUi : CanvasLayer
 
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName => _minimap.AreaName;
+
+    /// <summary>The minimap is on screen, and says the neighbourhood itself.</summary>
+    public bool MinimapShown => _minimap.Visible;
 
     /// <summary>The story's goal: on both maps, with the route to it while no own waypoint is set.</summary>
     public WorldPos? Objective { set => _state.Objective = value; }
@@ -91,17 +106,21 @@ public partial class NavigationUi : CanvasLayer
         var safe = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.AddChild(safe);
         SafeArea.Keep(safe, Inset.Edge);
-        safe.AddChild(_minimap);
+        // the minimap keeps its own 48 from the screen edge, as the design has it
+        var corner = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.AddChild(corner);
+        SafeArea.Keep(corner, Inset.Hud);
+        corner.AddChild(_minimap);
         safe.AddChild(_card);
         root.AddChild(_map);
         root.AddChild(_phone);
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
-        _map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
+        _map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
         _phone.Command += command => Command?.Invoke(command);
         _minimap.Tapped += () =>
         {
-            if (Enabled && !Capturing) Toggle(_map);
+            if (Enabled && !Capturing) OpenMap();
         };
         _map.Closed += Release;
         _phone.Closed += Release;
@@ -109,7 +128,7 @@ public partial class NavigationUi : CanvasLayer
     }
 
     /// <summary>Loads the map in the background from a built world (the directory with index.json).</summary>
-    public void LoadWorld(string worldDirectory, NavGraph? roads = null) => _loading = MapData.LoadAsync(worldDirectory, roads);
+    public void LoadWorld(string worldDirectory, NavGraph? roads = null) => (_world, _loading) = (worldDirectory, MapData.LoadAsync(worldDirectory, roads));
 
     public void Refresh(PlayerId me, IReadOnlyList<Player> players, double x, double y, double heading, double cameraYaw, double speed, TravelMode mode, bool wanted, double delta)
     {
@@ -119,12 +138,24 @@ public partial class NavigationUi : CanvasLayer
             if (_loading.IsFaulted) GD.PushError($"map not loaded: {_loading.Exception!.InnerException}");
             else
             {
-                (_state.Map, _state.Tracker) = (_loading.Result, new RouteTracker(_loading.Result.Router));
+                // outside the city the roads of the whole province, read only when they are needed
+                var world = _world;
+                _routes = new MapRoutes(_loading.Result.Router, () => ProvinceRouter.Load(WorldIndex.Open(world)));
+                (_state.Map, _state.Tracker, _state.Routes) = (_loading.Result, new RouteTracker(_routes), _routes);
+                _rush = 3;
                 _state.Images = new ProvinceImages(_state.Map.Province);
                 _waypoints.Destinations = _state.Map.Province.Destinations;
                 Loaded?.Invoke(_state.Map);
             }
             _loading = null;
+        }
+        // a jump through the world (travel, loading): fetch the surroundings at once
+        if (Router.Distance(_state.At, new Gde.World.Point(x, y)) > 300) _rush = 3;
+        _state.Rush = (_rush -= delta) > 0;
+        if (_state.Rush && _state.Map is { } around)
+        {
+            _ahead.Clear();
+            around.Countryside(x, y, 300, _ahead);
         }
         (_state.Me, _state.Players, _state.At, _state.Heading, _state.CameraYaw) = (me, players, new Gde.World.Point(x, y), heading, cameraYaw);
         (_state.Speed, _state.Mode, _state.Wanted, _state.Waypoint) = (speed, mode, wanted, _waypoints.Waypoint(me));
@@ -170,13 +201,13 @@ public partial class NavigationUi : CanvasLayer
     public MapState Overlay => _state;
 
     public PhoneScreen Phone => _phone;
-    public MapScreen Map => _map;
+    /// <summary>The map that is on screen: the one in the menu, or the one on its own.</summary>
+    public MapScreen Map => _embedded is { } map && IsInstanceValid(map) && !_map.Visible ? map : _map;
 
     /// <summary>The places to show and where the legend switches are kept.</summary>
     public void Show(Gde.Places.SiteIndex sites, MapLayers layers)
     {
         (_state.Sites, _state.Layers) = (sites, layers);
-        _map.BuildLegend();
     }
 
     /// <summary>The map as a page of the menu, on the same state: a new one each time.</summary>
@@ -185,16 +216,21 @@ public partial class NavigationUi : CanvasLayer
         var map = new MapScreen(_state, _texts, true) { Rides = _map.Rides };
         map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
-        map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
-        if (_state.Sites is not null) map.BuildLegend();
+        map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
         map.Open();
+        _embedded = map;
         return map;
     }
 
     /// <summary>Opens the map, for the menu.</summary>
     public void OpenMap()
     {
-        if (!_map.Visible) Toggle(_map);
+        if (ShowInMenu is { } menu)
+        {
+            CloseAll();
+            menu();
+        }
+        else if (!_map.Visible) Toggle(_map);
     }
 
     public void CloseAll()
@@ -230,10 +266,18 @@ public partial class NavigationUi : CanvasLayer
 
     public override void _UnhandledInput(InputEvent happened)
     {
+        // M on the map of the menu closes it again
+        if (OnMenuMap && GetViewport().GuiGetFocusOwner() is not LineEdit && GameInput.Shared.Pressed(happened, "map_toggle"))
+        {
+            CloseMenu?.Invoke();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (!Enabled || !Capturing && (Taken?.Invoke(happened) ?? false)) return;
         if (happened is InputEventKey && GetViewport().GuiGetFocusOwner() is LineEdit) return;
         var input = GameInput.Shared;
-        if (input.Pressed(happened, "map_toggle")) Toggle(_map);
+        if (input.Pressed(happened, "map_toggle") && !_map.Visible) OpenMap();
+        else if (input.Pressed(happened, "map_toggle")) Toggle(_map);
         else if (input.Pressed(happened, "phone_toggle")) Toggle(_phone);
         else if (Capturing && input.Pressed(happened, "menu_cancel"))
         {

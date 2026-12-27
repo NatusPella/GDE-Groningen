@@ -15,6 +15,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     /// <summary>Each driver's own share of crash damage (difficulty); unset is all of it.</summary>
     public Func<PlayerId, double>? DriverDamage { get; set; }
 
+    /// <summary>The driver's own drift and cycling help on the road; null leaves the input as it came.</summary>
+    public Func<PlayerId, bool?>? DriverAssist { get; set; }
+
     private readonly List<Vehicle> _vehicles = [];
     private long _nextId = 1;
 

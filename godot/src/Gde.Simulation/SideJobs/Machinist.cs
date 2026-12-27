@@ -46,6 +46,10 @@ public sealed class TrainService
         public double S, TriggeredAt, Waited;
         public State State;
         public bool Passed, TooFast;
+        // the board line, rebuilt only when what it says changes: this runs every tick
+        public ServiceNotice? Board;
+        public int BoardValue;
+        public bool BoardStanding;
     }
 
     private readonly List<Disruption> _disruptions = [];
@@ -309,10 +313,17 @@ public sealed class TrainService
                     if (g.State == State.Active)
                     {
                         limit = Math.Min(limit, Math.Sqrt(2 * Brake * Math.Max(0, to - 12)));
-                        var left = Number(Math.Ceiling(wait - g.Waited));
-                        Ahead = to < 90 && speed < 1
-                            ? new(JobRules.Lit(signal ? "sein_op_rood_wacht_nog_0_s" : "tak_op_het_spoor_de_baanwachter_ruimt"), [left])
-                            : new(JobRules.Lit(signal ? "sein_op_rood_over_0_m_stop" : "tak_op_het_spoor_over_0_m"), [Number(to)]);
+                        var standing = to < 90 && speed < 1;
+                        var value = Math.Max(0, Whole(standing ? Math.Ceiling(wait - g.Waited) : to));
+                        if (g.Board is null || g.BoardValue != value || g.BoardStanding != standing)
+                        {
+                            (g.BoardValue, g.BoardStanding) = (value, standing);
+                            var slug = standing
+                                ? signal ? "sein_op_rood_wacht_nog_0_s" : "tak_op_het_spoor_de_baanwachter_ruimt"
+                                : signal ? "sein_op_rood_over_0_m_stop" : "tak_op_het_spoor_over_0_m";
+                            g.Board = new(JobRules.Lit(slug), [Number(value)]);
+                        }
+                        Ahead = g.Board;
                     }
                     if (to < -2)
                     {

@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using System.Text;
+using Gde.Net;
 using Godot;
 using RandomNumberGenerator = System.Security.Cryptography.RandomNumberGenerator;
 
@@ -12,7 +12,8 @@ namespace Gde.Game.Multiplayer;
 public static class RoomCode
 {
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    public const int Length = 6;
+    // long enough that guessing it from a captured search, at one slow derivation per try, leads nowhere
+    public const int Length = 8;
 
     public static string New() => RandomNumberGenerator.GetString(Alphabet, Length);
 
@@ -23,7 +24,7 @@ public static class RoomCode
         var input = new byte[nonce.Length + 1];
         nonce.CopyTo(input);
         input[^1] = side;
-        return HMACSHA256.HashData(Encoding.ASCII.GetBytes(code), input);
+        return HMACSHA256.HashData(CodeKey.For(code, "lan"), input);
     }
 }
 
@@ -37,33 +38,43 @@ internal static class Discovery
 /// <summary>The host side.</summary>
 public sealed class RoomBeacon : IDisposable
 {
-    private const int PerSecond = 20;
+    private const int PerSource = 8, Sources = 256;
+    // who asked how often this second; in memory only
+    private readonly Dictionary<string, int> _asked = [];
 
     private readonly PacketPeerUdp _socket;
     private readonly string _code;
     private readonly int _gamePort;
-    private double _budget = PerSecond;
+    private double _second;
 
     private RoomBeacon(PacketPeerUdp socket, string code, int gamePort) => (_socket, _code, _gamePort) = (socket, code, gamePort);
 
-    public static RoomBeacon? Start(string code, int gamePort)
+    public static RoomBeacon? Start(string code, int gamePort, string bind = "0.0.0.0")
     {
         for (var i = 0; i < Discovery.PortTries; i++)
         {
             var socket = new PacketPeerUdp();
-            if (socket.Bind(Discovery.Port + i, "0.0.0.0") == Error.Ok) return new RoomBeacon(socket, code, gamePort);
+            if (socket.Bind(Discovery.Port + i, bind) == Error.Ok) return new RoomBeacon(socket, code, gamePort);
         }
         return null;
     }
 
     public void Poll(double delta)
     {
-        _budget = Math.Min(PerSecond, _budget + delta * PerSecond);
+        if ((_second += delta) >= 1)
+        {
+            _second = 0;
+            _asked.Clear();
+        }
         while (_socket.GetAvailablePacketCount() > 0)
         {
             var packet = _socket.GetPacket();
-            if (_budget < 1 || packet.Length != Discovery.Query.Length + Discovery.Nonce + Discovery.Hash) continue;
-            _budget--;
+            if (packet.Length != Discovery.Query.Length + Discovery.Nonce + Discovery.Hash) continue;
+            // per source, so one that floods does not shut out the others
+            var source = _socket.GetPacketIP();
+            var asked = _asked.GetValueOrDefault(source);
+            if (asked >= PerSource || asked == 0 && _asked.Count >= Sources) continue;
+            _asked[source] = asked + 1;
             var nonce = packet.AsSpan(Discovery.Query.Length, Discovery.Nonce);
             if (!packet.AsSpan().StartsWith(Discovery.Query) ||
                 !CryptographicOperations.FixedTimeEquals(packet.AsSpan(packet.Length - Discovery.Hash), RoomCode.Proof(_code, nonce, 1))) continue;

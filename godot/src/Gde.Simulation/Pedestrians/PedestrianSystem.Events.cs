@@ -93,11 +93,11 @@ public sealed partial class PedestrianSystem
         if (Array.IndexOf(_crowds, request.Key) >= 0) return;
         var c = Array.IndexOf(_crowds, null);
         if (c < 0) return;
-        var n = Crowds.Ring(request.Centre, request.Radius, request.Count, Crowds.Seed(request.Key), null, _ring);
+        var n = Crowds.Ring(request.Centre, request.Radius, request.Count, Crowds.Seed(request.Key), null, _ring, request.Small ? 2 : Crowds.Min);
         for (var k = 0; k < n; k++)
         {
             var at = _ring[k];
-            if (!Figure(CrowdSpot(c), at.X, at.Y, Math.Atan2(request.Centre.Y - at.Y, request.Centre.X - at.X), k % 3 == 0 ? Pose.Photo : Pose.Watch, context)) break;
+            if (!Figure(CrowdSpot(c), at.X, at.Y, Math.Atan2(request.Centre.Y - at.Y, request.Centre.X - at.X), k % 3 == 0 && !request.Small ? Pose.Photo : Pose.Watch, context)) break;
             (_crowds[c], _crowdAt[c]) = (request.Key, request.Centre);
         }
     }

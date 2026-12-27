@@ -6,7 +6,7 @@ namespace Gde.Tests;
 /// <summary>The played sports: padel, bumper cars and the skate park.</summary>
 public static class ActivitySportTests
 {
-    private static readonly PlayerId One = ActivityBed.One;
+    private static readonly PlayerId One = ActivityBed.One, Two = ActivityBed.Two;
 
     [Test]
     public static void PadelAgainstTheComputerEndsAndRalliesHappen()
@@ -50,6 +50,28 @@ public static class ActivitySportTests
         }
         var done = bed.Finished(One)!;
         Check.That(done.Score > 0, "never hit anyone");
+    }
+
+    [Test]
+    public static void ASharedBumperRideRefundsWhoeverPaid()
+    {
+        var shared = new ActivityBed(players: 2);
+        shared.Money.Give(One, 10);
+        shared.Money.Give(Two, 10);
+        shared.Send(new StartActivity(One, "kermis"));
+        shared.Send(new AnswerInvite(Two, true));
+        Check.Equal(10L, shared.Money.Balance(One));
+        Check.Equal(10L, shared.Money.Balance(Two));
+
+        var alone = new ActivityBed(players: 2);
+        alone.Money.Give(One, 10);
+        alone.Money.Give(Two, 10);
+        alone.Send(new StartActivity(One, "kermis"));
+        var paid = alone.Money.Balance(One);
+        alone.Send(new QuitActivity(One));
+        alone.Send(new AnswerInvite(Two, true));
+        Check.Equal(paid, alone.Money.Balance(One));
+        Check.Equal(paid, alone.Money.Balance(Two));
     }
 
     [Test]
@@ -113,7 +135,7 @@ public static class ActivitySportTests
             bed.Move(One, cow.CowX + dx / d * 8, cow.CowY + dy / d * 8);
         }
         Check.Equal(3, bed.Finished(One)!.Medal);
-        Check.Equal(250L, bed.Money.Balance(One));
+        Check.Equal(1500L, bed.Money.Balance(One), "a rematch pays every medal step once");
 
         bed.GoTo(One, "fierljep-duel");
         bed.Send(new StartActivity(One, "fierljep-duel"));

@@ -57,6 +57,14 @@ public sealed partial class TrafficSystem : ISystem
     /// <summary>Busier or quieter than usual, on top of what the story asks; the difficulty sets it.</summary>
     public double DifficultyDensity { get; set; } = 1;
 
+    /// <summary>"Drukte op straat" of the computer that simulates (game/js/qualityladder.js); not saved.</summary>
+    public double StreetDensity { get; set; } = 1;
+
+    /// <summary>The traffic streken; not saved, the streken set them again.</summary>
+    public double CheatCars { get; set; } = 1;
+    public double CheatBikes { get; set; } = 1;
+    public bool AlwaysGreen { get; set; }
+
     public TrafficSystem(TrafficNetwork network, TrafficSettings? settings = null)
     {
         _network = network;

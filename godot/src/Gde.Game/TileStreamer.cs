@@ -12,19 +12,25 @@ namespace Gde.Game;
 /// </summary>
 public sealed class TileStreamer(World3D world, string directory, BakedManifest manifest)
 {
-    private const double LoadRadius = 1600, UnloadRadius = 1900, SolidRadius = 300, SignRadius = 130, TreeSwitch = 1050, FarRadius = 5000, FarUnloadRadius = 5600,
+    private const double LoadRadius = 1600, UnloadRadius = 1900, SignRadius = 130, TreeSwitch = 1050, FarRadius = 5000, FarUnloadRadius = 5600,
         HorizonRadius = 30000, HorizonUnloadRadius = 34000;
     private const float TreeDetail = 260;
+    // Walls are only in the physics server for the camera, whose arm reaches some 25 m. Measured to the box of the
+    // walls themselves, not to their cell: a building may stick a long way out of the cell it was baked in.
+    private const float SolidReach = 40, SolidDrop = 60;
     private const int Readers = 3, UploadBacklog = 48;
     private const double Block = 1000.0 * BakedTileFile.HorizonBlock;
     private const ulong BudgetMicroseconds = 2000;
-    /// <summary>The engine packs a surface on the game thread: about 10 ms for this many vertices, 50 for a whole city block at once.</summary>
-    private const int ChunkVertices = 100_000;
+    /// <summary>
+    /// The engine packs a surface on the game thread: about 10 ms for 100,000 vertices, so this many stays near 3 ms. Only
+    /// one cell mesh in sixty of the city is larger and gets split.
+    /// </summary>
+    private const int ChunkVertices = 30_000;
 
     private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices, Vector2[]? Trims = null);
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
     private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
-    private sealed record CellData(Vector2 Centre, Vector3[] Solid, System.Numerics.Vector3[] Drive, BakedSign[] Signs, GreenScatter.Ground[]? Green);
+    private sealed record CellData(Vector2 Centre, Vector3[] Solid, Rect2 SolidBox, System.Numerics.Vector3[] Drive, BakedSign[] Signs, GreenScatter.Ground[]? Green);
     private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts);
 
     private sealed class Cell
@@ -36,6 +42,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         public readonly List<Rid> Instances = [];
         public readonly List<Resource> Resources = [];
         public Vector3[] Solid = [];
+        /// <summary>The ground the walls stand on, relative to the tile.</summary>
+        public Rect2 SolidBox;
         public System.Numerics.Vector3[] Drive = [];
         public Rid Body;
         public ConcavePolygonShape3D? Shape;
@@ -165,9 +173,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         StartReads(x, y);
 
         var started = Time.GetTicksUsec();
-        // behind the loading screen there is no frame to protect
-        while (_uploads.Count > 0 && (loading || Time.GetTicksUsec() - started < BudgetMicroseconds))
+        // behind the loading screen there is no frame to protect; during play a further part only starts while there is
+        // half of the budget left, as one part can take longer than all of it
+        var limit = BudgetMicroseconds;
+        while (_uploads.Count > 0 && (loading || Time.GetTicksUsec() - started < limit))
         {
+            limit = BudgetMicroseconds / 2;
             var (tile, part) = _uploads.Dequeue();
             if (tile.Gone) continue;
             var before = Time.GetTicksUsec();
@@ -187,7 +198,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (tile.Gone) return;
         foreach (var cell in data.Cells)
         {
-            var added = new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, Drive = cell.Drive, Signs = cell.Signs };
+            var added = new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, SolidBox = cell.SolidBox, Drive = cell.Drive, Signs = cell.Signs };
             tile.Cells.Add(added);
             if (cell.Green is not { } green) continue;
             const float half = BakedTileFile.CellSize / 2f;
@@ -322,9 +333,17 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             }
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
             const float half = BakedTileFile.CellSize / 2f;
-            cells.Add(new CellData(centre, solid, drive, cell.Signs.ToArray(), tile.Level == Level.Near ? Growing(cell, centre.X - half, centre.Y - half) : null));
+            cells.Add(new CellData(centre, solid, Footprint(solid), drive, cell.Signs.ToArray(), tile.Level == Level.Near ? Growing(cell, centre.X - half, centre.Y - half) : null));
         }
         return new TileData(tile, cells, parts);
+    }
+
+    private static Rect2 Footprint(Vector3[] solid)
+    {
+        if (solid.Length == 0) return default;
+        var box = new Rect2(solid[0].X, solid[0].Z, 0, 0);
+        foreach (var p in solid) box = box.Expand(new Vector2(p.X, p.Z));
+        return box;
     }
 
     // what the grass needs to know of a cell: the ground by kind, and the roofs that nothing grows under
@@ -437,6 +456,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var tints = Props.Tints(part.Kind);
         var stretched = Props.Stretched(part.Kind);
         var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0, Mesh = Prop(part.Kind), InstanceCount = items.Length };
+        var stride = tints.Length > 0 ? 16 : 12;
+        var buffer = new float[items.Length * stride];
         for (var i = 0; i < items.Length; i++)
         {
             var item = items[i];
@@ -444,10 +465,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             // the scale of a kind with colour variants names the variant, of a stretched kind the length
             var size = tints.Length > 0 ? Vector3.One : stretched ? new Vector3(Math.Clamp(item.Scale, 0.1f, 40), 1, 1)
                 : part.Kind == InstanceKind.Column ? new Vector3(1, scale, 1) : Vector3.One * scale;
-            if (tints.Length > 0) multi.SetInstanceCustomData(i, tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)]);
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(size);
-            multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(item.X, item.Y, item.Z)));
+            Write(buffer.AsSpan(i * stride), basis, item);
+            if (tints.Length > 0) Write(buffer.AsSpan(i * stride + 12), tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)]);
         }
+        if (items.Length > 0) multi.Buffer = buffer;
         // near tiles show the single trees up to here and the clumps beyond; far tiles only have clumps
         var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
         var added = Add(cell, multi);
@@ -461,15 +483,38 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Nature.TreeMeshes.Get(species, near), InstanceCount = items.Length,
         };
+        var buffer = new float[items.Length * 16];
         for (var i = 0; i < items.Length; i++)
         {
             var item = items[i];
             var (scale, tint) = Nature.TreeMeshes.Shape(species, cell.X + item.X, cell.Y + item.Z, item.Scale);
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(scale);
-            multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(item.X, item.Y, item.Z)));
-            multi.SetInstanceCustomData(i, tint);
+            Write(buffer.AsSpan(i * 16), basis, item);
+            Write(buffer.AsSpan(i * 16 + 12), tint);
         }
+        if (items.Length > 0) multi.Buffer = buffer;
         Range(Add(cell, multi), from, to);
+    }
+
+    // the layout of a multimesh buffer: the three rows of the basis, each with its part of the origin
+    private static void Write(Span<float> into, in Basis basis, in Instance item)
+    {
+        (into[0], into[1], into[2], into[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, item.X);
+        (into[4], into[5], into[6], into[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, item.Y);
+        (into[8], into[9], into[10], into[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, item.Z);
+    }
+
+    private static void Write(Span<float> into, Color data) => (into[0], into[1], into[2], into[3]) = (data.R, data.G, data.B, data.A);
+
+    /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
+    public void Cut(Vector4[] a, Vector4[] b, int count)
+    {
+        var surface = (ShaderMaterial)_surface;
+        surface.SetShaderParameter("cut_n", 0);
+        if (count == 0) return;
+        surface.SetShaderParameter("cut_a", a);
+        surface.SetShaderParameter("cut_b", b);
+        surface.SetShaderParameter("cut_n", count);
     }
 
     private Mesh Prop(InstanceKind kind)
@@ -528,7 +573,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         foreach (var cell in tile.Cells)
         {
             if (cell.Solid.Length == 0) continue;
-            var near = Math.Abs(cell.X + cell.Centre.X - x) < SolidRadius && Math.Abs(cell.Y + cell.Centre.Y - y) < SolidRadius;
+            var at = new Vector2((float)(x - cell.X), (float)(y - cell.Y));
+            // a wider margin to let go than to build, so walking to and fro on the edge does not rebuild
+            var near = cell.SolidBox.Grow(cell.Body.IsValid ? SolidDrop : SolidReach).HasPoint(at);
             if (near == cell.Body.IsValid) continue;
             if (!near)
             {
@@ -601,7 +648,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var width = _letters[(sign.Text, sign.Height, sign.Color)].Width;
         var squeeze = width > sign.MaxWidth ? sign.MaxWidth / width : 1;
-        var basis = new Basis(Vector3.Up, sign.Yaw) * Basis.FromScale(new Vector3(squeeze, 1, 1));
+        // paint on the road lies flat and keeps its shape when it has to shrink
+        var flat = sign.Color >> 24 == SignInk.Flat;
+        var basis = new Basis(Vector3.Up, sign.Yaw) * (flat ? new Basis(Vector3.Right, -Mathf.Pi / 2) * Basis.FromScale(new Vector3(squeeze, squeeze, 1))
+            : Basis.FromScale(new Vector3(squeeze, 1, 1)));
         return Place(cell.X, cell.Y) * new Transform3D(basis, new Vector3(sign.X, sign.Y, sign.Z));
     }
 

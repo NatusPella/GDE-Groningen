@@ -1,90 +1,126 @@
 using Gde.Core;
-using Gde.Game.Business;
+using Gde.Economy;
 using Gde.Game.Characters;
 using Gde.Wardrobe;
 
 namespace Gde.Game.Wardrobe;
 
-/// <summary>A clothes shop: one tab per kind of garment, a button per colour. Closing it makes the purchase final.</summary>
-public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Func<long> tick, Func<TextKey, string> texts) : Pages(texts), IFigurePages
+/// <summary>
+/// A clothes shop: try on as much as you like, pay once. Walking out without paying leaves everything as it was,
+/// because trying is only on the own screen.
+/// </summary>
+public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Func<long> tick, Func<TextKey, string> texts) : FigurePages(wardrobe, texts)
 {
     private const string Shop = "kleding";
-    private string[] _slots = [];
+
     // pieces tried on, per slot; nothing is bought by trying
     private readonly Dictionary<string, string> _trying = [];
+    // set when a whole set was tried on: it is then sold as one, for the pieces still missing
+    private SetDef? _set;
 
     public override string Icon => "t-shirt";
     public override string Title => T("economy.shop.kleding.name");
+    public override long? Money => wallet.Balance(Me);
 
-    public override IReadOnlyList<string> Tabs => [.. _slots.Select(s => T($"wardrobe.slot.{s}.name")), T("wardrobeui.tab.sets")];
-
-    public PersonStyle Figure()
+    public override IReadOnlyList<Place> Places
     {
-        var worn = new Dictionary<string, string>(wardrobe.EffectiveWorn(Me), StringComparer.Ordinal);
-        foreach (var (slot, piece) in _trying) worn[slot] = piece;
-        return PersonStyle.From(wardrobe.Catalog, wardrobe.HeroOf(Me), worn, wardrobe.AppearanceOf(Me));
+        get
+        {
+            var sold = Wardrobe.Stock(Shop).Select(p => PlaceOf(Catalog.SlotOf(p)!)).ToHashSet();
+            return [.. new[] { "hat", "glasses", "top", "outer", "bottom", "shoes", "back", "extra" }.Where(sold.Contains).Append("sets").Select(PlaceFor)];
+        }
     }
 
     public override void Opened()
     {
         _trying.Clear();
-        var sold = wardrobe.Stock(Shop).Select(wardrobe.Catalog.SlotOf).ToHashSet();
-        _slots = [.. wardrobe.Catalog.Data.Slots.Where(sold.Contains)];
+        _set = null;
     }
+
+    public override string Stamp() => base.Stamp() + $"|{string.Join(';', _trying.Values)}|{Left}";
+
+    private int Left => (int)Math.Ceiling(Wardrobe.UndoSecondsLeft(Me, tick()));
+
+    public override PersonStyle Figure() => With(_trying.Values);
 
     public override ICommand Closing() => new CloseShopCommand(Me);
 
-    public override Sheet Build(int tab)
+    private void Try(string piece)
     {
-        var sheet = new Sheet();
-        sheet.Line(F("wardrobeui.barber.balance", wallet.Balance(Me)));
-        var left = (int)Math.Ceiling(wardrobe.UndoSecondsLeft(Me, tick()));
-        if (left > 0) sheet.Line(F("wardrobeui.barber.undo_left", left), new Choice(T("wardrobeui.barber.undo"), new UndoPurchaseCommand(Me)));
-        if (tab >= _slots.Length)
+        _set = null;
+        _trying[Catalog.SlotOf(piece)!] = piece;
+    }
+
+    public override Rack Rack(string place)
+    {
+        var owned = Wardrobe.Owned(Me);
+        var worn = Wardrobe.OwnOutfit(Me);
+        var cards = new List<Card>();
+        var swatches = new List<Swatch>();
+        if (place == "sets") Sets(cards, owned);
+        else
         {
-            Sets(sheet);
-            return sheet;
+            var stock = Wardrobe.Stock(Shop).Where(p => PlaceOf(Catalog.SlotOf(p)!) == place);
+            foreach (var kind in stock.GroupBy(p => Catalog.Parse(p)!.Value.Item))
+            {
+                var tried = kind.FirstOrDefault(p => _trying.ContainsValue(p));
+                var piece = tried ?? kind.FirstOrDefault(p => worn.Values.Contains(p)) ?? kind.First();
+                cards.Add(new Card("item:" + kind.Key.Id, T(kind.Key.Name), With([piece]), CropOf(kind.Key.Slot), tried is not null,
+                    () => Try(piece), owned.Contains(piece) ? 0 : Wardrobe.Price(piece, Shop), kind.Any(owned.Contains)));
+                if (tried is null) continue;
+                swatches.AddRange(kind.Select(p =>
+                {
+                    var colour = Catalog.Parse(p)!.Value.Color;
+                    return new Swatch(ColourName(colour), ColourOf(colour), p == tried, () => Try(p));
+                }));
+            }
         }
 
-        var owned = wardrobe.Owned(Me);
-        var worn = wardrobe.OwnOutfit(Me);
-        foreach (var item in wardrobe.Stock(Shop)
-            .Select(piece => (Piece: piece, Parsed: wardrobe.Catalog.Parse(piece)))
-            .Where(p => p.Parsed is not null && wardrobe.Catalog.SlotOf(p.Piece) == _slots[tab])
-            .GroupBy(p => p.Parsed!.Value.Item.Name))
+        var unpaid = _trying.Values.Where(p => !owned.Contains(p)).ToList();
+        var price = unpaid.Count == 0 ? 0 : _set is { } whole ? Wardrobe.SetPrice(Me, whole) : unpaid.Sum(p => (long)Wardrobe.Price(p, Shop));
+        var money = wallet.Balance(Me);
+        var deeds = new List<Deed>();
+        if (Left > 0) deeds.Add(new Deed(F("wardrobeui.undo_short", Left), "arrow-counter-clockwise", () => Send?.Invoke(new UndoPurchaseCommand(Me))));
+        if (_trying.Count > 0) deeds.Add(new Deed(T("wardrobeui.own_clothes"), "x", Opened));
+        if (unpaid.Count > 0) deeds.Add(new Deed(F("wardrobeui.buy", price), "coins", () => Pay(unpaid), true, money >= price));
+        else if (_trying.Values.Any(p => !worn.Values.Contains(p))) deeds.Add(new Deed(T("wardrobeui.wear"), "check", () => Pay(unpaid), true));
+
+        var bons = unpaid.Select(p => new Bon(T(Catalog.Parse(p)!.Value.Item.Name), With([p]), CropOf(Catalog.SlotOf(p)!), Wardrobe.Price(p, Shop), () =>
         {
-            sheet.Line(F("wardrobeui.try_line", T(item.Key)), [.. item.Select(p => new Choice(F("wardrobeui.try", T($"wardrobe.color.{p.Parsed!.Value.Color}")),
-                Local: () => _trying[wardrobe.Catalog.SlotOf(p.Piece)!] = p.Piece))]);
-            sheet.Line("", [.. item.Select(p =>
-            {
-                var colour = T($"wardrobe.color.{p.Parsed!.Value.Color}");
-                if (worn.Values.Contains(p.Piece)) return new Choice(F("businessui.selected", colour), Enabled: false);
-                if (owned.Contains(p.Piece)) return new Choice(F("menu.shop.wear", colour), new WearPieceCommand(Me, p.Piece));
-                var price = wardrobe.Price(p.Piece, Shop);
-                return new Choice(F("wardrobeui.priced", colour, price), new BuyClothesCommand(Me, Shop, [p.Piece]), wallet.Balance(Me) >= price);
-            })]);
+            _set = null;
+            _trying.Remove(Catalog.SlotOf(p)!);
+        })).ToList();
+        var note = unpaid.Count > 0 && money < price ? F("wardrobeui.save_up", price - money) : _trying.Count == 0 ? T("wardrobeui.try_freely") : "";
+        return new Rack(cards, swatches, deeds, bons, note);
+    }
+
+    // pays for what is not yet owned and puts on all that was tried
+    private void Pay(List<string> unpaid)
+    {
+        var mine = _trying.Values.Where(p => !unpaid.Contains(p)).ToList();
+        if (_set is { } set && unpaid.Count > 0) Send?.Invoke(new BuySetCommand(Me, set.Id));
+        else
+        {
+            if (unpaid.Count > 0) Send?.Invoke(new BuyClothesCommand(Me, Shop, unpaid));
+            foreach (var piece in mine) Send?.Invoke(new WearPieceCommand(Me, piece));
         }
-        return sheet;
+        Opened();
     }
 
     // whole looks for this character: what is owned already is not paid again
-    private void Sets(Sheet sheet)
+    private void Sets(List<Card> cards, IReadOnlyCollection<string> owned)
     {
-        var hero = wardrobe.HeroOf(Me).Id();
-        var owned = wardrobe.Owned(Me);
-        foreach (var set in wardrobe.Catalog.Data.Sets)
+        var hero = Wardrobe.HeroOf(Me).Id();
+        foreach (var set in Catalog.Data.Sets)
         {
             if (set.Story || set.Price is null || set.Character is not null && set.Character != hero) continue;
             var have = set.Pieces.All(owned.Contains);
-            var price = have ? 0 : wardrobe.SetPrice(Me, set);
-            sheet.Line(F("wardrobeui.set", T(set.Name), T(set.Description)),
-                new Choice(T("wardrobeui.try_set"), Local: () =>
-                {
-                    _trying.Clear();
-                    foreach (var piece in set.Pieces) _trying[wardrobe.Catalog.SlotOf(piece)!] = piece;
-                }),
-                have ? new Choice(T("wardrobeui.wear"), new WearSetCommand(Me, set.Id))
-                    : new Choice(F("wardrobeui.priced", T("wardrobeui.buy_set"), price), new BuySetCommand(Me, set.Id), wallet.Balance(Me) >= price));
+            cards.Add(new Card("set:" + set.Id, T(set.Name), With(set.Pieces), Crop.Full, _set == set, () =>
+            {
+                _trying.Clear();
+                foreach (var piece in set.Pieces) _trying[Catalog.SlotOf(piece)!] = piece;
+                _set = set;
+            }, have ? 0 : Wardrobe.SetPrice(Me, set), have));
         }
     }
 }

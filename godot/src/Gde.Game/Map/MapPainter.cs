@@ -22,16 +22,22 @@ public static class MapPainter
     /// <summary>Below this scale the base map images say enough and vector tiles are left out.</summary>
     public const float TileScale = 0.08f, CountryScale = 0.3f;
 
+    // drawn every frame: kept, and only used on the main thread. The draw calls copy what they are given.
+    private static readonly List<(MapData.Tile Tile, Transform2D Transform)> _visible = [];
+    private static readonly List<MapData.Tile> _candidates = [];
+    private static readonly MapLayer[] _layers = Enum.GetValues<MapLayer>();
+
     /// <summary>Draws the tiles within reach (screen pixels) of the view centre; builds a few new meshes per call.</summary>
     public static bool Land(CanvasItem canvas, MapData map, in MapView view, float reach, bool buildings, bool paths, int newTiles = 6)
     {
         var metres = reach / view.Scale + 710;
         var built = 0;
         var complete = true;
-        var visible = new List<(MapData.Tile Tile, Transform2D Transform)>();
-        var candidates = new List<MapData.Tile>(map.Tiles);
-        if (view.Scale >= CountryScale) complete = map.Countryside(view.X, view.Y, metres - 500, candidates);
-        foreach (var tile in candidates)
+        _visible.Clear();
+        _candidates.Clear();
+        _candidates.AddRange(map.Tiles);
+        if (view.Scale >= CountryScale) complete = map.Countryside(view.X, view.Y, metres - 500, _candidates);
+        foreach (var tile in _candidates)
         {
             if (Math.Abs(tile.X + 500 - view.X) > metres || Math.Abs(tile.Y + 500 - view.Y) > metres) continue;
             if (!tile.HasMeshes && built++ >= newTiles)
@@ -39,15 +45,15 @@ public static class MapPainter
                 complete = false;
                 continue;
             }
-            visible.Add((tile, new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(tile.X, tile.Y))));
+            _visible.Add((tile, new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(tile.X, tile.Y))));
         }
         // layer by layer over all tiles, so that roads of one tile are not covered by the next
-        foreach (var layer in Enum.GetValues<MapLayer>())
+        foreach (var layer in _layers)
         {
             // churches stay as landmarks when the houses are left out
             if (layer is MapLayer.Building or MapLayer.WaterEdge && !buildings) continue;
             if (layer == MapLayer.Path && !paths) continue;
-            foreach (var (tile, transform) in visible)
+            foreach (var (tile, transform) in _visible)
                 if (tile.Mesh(layer) is { } mesh) canvas.DrawMesh(mesh, null, transform);
         }
         return complete;
@@ -61,17 +67,25 @@ public static class MapPainter
         canvas.DrawRect(board, MapStyle.Cream, false, 1.5f);
     }
 
-    /// <summary>The route to your own goal: paper halo, ink casing, purple dashes and, if asked, chevrons.</summary>
-    public static void Route(CanvasItem canvas, in MapView view, Gde.World.NavRoute route, int segment, Gde.World.Point at, bool chevrons)
+    /// <summary>
+    /// The route in three layers (.r1-.r3): paper, ink and on it yellow for the story or purple dashes for your own
+    /// goal. <paramref name="size"/> 1 is the big map.
+    /// </summary>
+    public static void Route(CanvasItem canvas, in MapView view, Gde.World.NavRoute route, int segment, Gde.World.Point at, bool own, float size = 1)
     {
         var points = new List<Vector2> { view.ToScreen(at.X, at.Y) };
         for (var i = segment + 1; i < route.Points.Count; i++) points.Add(view.ToScreen(route.Points[i].X, route.Points[i].Y));
         if (points.Count < 2) return;
         var line = points.ToArray();
-        canvas.DrawPolyline(line, MapStyle.Paper, 11, true);
-        canvas.DrawPolyline(line, MapStyle.Ink, 8, true);
-        var (dash, gap, step) = (11f, 4f, 26f);
-        float phase = 0, chevron = step;
+        Stroke(canvas, line, MapStyle.Paper, 22 * size);
+        Stroke(canvas, line, MapStyle.Ink, 16 * size);
+        if (!own)
+        {
+            Stroke(canvas, line, UiTheme.Yellow, 9 * size);
+            return;
+        }
+        var (dash, gap) = (18f, 9f);
+        var phase = 0f;
         for (var i = 0; i + 1 < line.Length; i++)
         {
             var (a, b) = (line[i], line[i + 1]);
@@ -81,81 +95,73 @@ public static class MapPainter
             // off-screen stretches can be very long when zoomed in; only the phase matters there
             if (length < 4000)
                 for (var s = -phase; s < length; s += dash + gap)
-                    if (s + dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + dash, length), MapStyle.OwnRoute, 5);
+                    if (s + dash > 0) canvas.DrawLine(a + direction * Math.Max(s, 0), a + direction * Math.Min(s + dash, length), MapStyle.OwnRoute, 9 * size);
             phase = (phase + length) % (dash + gap);
-            if (!chevrons) continue;
-            for (; chevron < Math.Min(length, 4000); chevron += step)
-            {
-                var tip = a + direction * chevron;
-                var side = direction.Orthogonal() * 3;
-                canvas.DrawPolyline([tip - direction * 3 + side, tip, tip - direction * 3 - side], MapStyle.Ink, 1.6f, true);
-            }
-            chevron = Math.Max(0, chevron - length);
         }
     }
 
-    /// <summary>Player arrow; heading as in the game (0 is south, the angle of (sin, cos)).</summary>
-    public static void Arrow(CanvasItem canvas, Vector2 at, double heading, float mapRotation, Color fill, float size = 1)
+    // round joins: a wide polyline has gaps and spikes at sharp bends
+    private static void Stroke(CanvasItem canvas, Vector2[] line, Color color, float width)
+    {
+        canvas.DrawPolyline(line, color, width, true);
+        foreach (var point in line) canvas.DrawCircle(point, width / 2, color);
+    }
+
+    /// <summary>Player arrow; heading as in the game (0 is south, the angle of (sin, cos)). Size in design units.</summary>
+    public static void Arrow(CanvasItem canvas, Vector2 at, double heading, float mapRotation, Color fill, float size = 51)
     {
         var angle = new Vector2((float)Math.Sin(heading), (float)Math.Cos(heading)).Angle() + mapRotation;
-        Vector2[] shape = [new(9, 0), new(-6.5f, 6.2f), new(-3.2f, 0), new(-6.5f, -6.2f)];
-        var points = shape.Select(p => at + (p * size * 1.3f).Rotated(angle)).ToArray();
-        canvas.DrawColoredPolygon(points.Select(p => p + new Vector2(1.4f, 1.4f)).ToArray(), MapStyle.Ink);
-        canvas.DrawColoredPolygon(points, fill);
-        canvas.DrawPolyline([.. points, points[0]], MapStyle.Cream, 2, true);
+        for (var i = 0; i < _arrow.Length; i++)
+        {
+            _body[i] = at + (_arrow[i] * (size / 16)).Rotated(angle);
+            _shadow[i] = _body[i] + new Vector2(3, 3);
+            _outline[i] = _body[i];
+        }
+        _outline[^1] = _outline[0];
+        canvas.DrawColoredPolygon(_shadow, MapStyle.Ink);
+        canvas.DrawColoredPolygon(_body, fill);
+        canvas.DrawPolyline(_outline, MapStyle.Ink, size / 14, true);
     }
+
+    /// <summary>Another player: the shape and colour of their seat, with a person on it.</summary>
+    public static void Seat(CanvasItem canvas, Vector2 at, int seat, float size = 63)
+    {
+        var (shape, colour) = MapStyle.Seat(seat);
+        var half = size / 2;
+        Vector2[] ring = shape switch
+        {
+            'w' => [new(0, -half), new(half, 0), new(0, half), new(-half, 0)],
+            'h' => [.. Enumerable.Range(0, 9).Select(i => Vector2.FromAngle(MathF.PI + i * MathF.PI / 8) * half), new(half, half * 0.85f), new(-half, half * 0.85f)],
+            _ => [],
+        };
+        if (ring.Length == 0) MapIcons.Disc(canvas, at, size, colour, shape == 'r');
+        else
+        {
+            var points = ring.Select(p => at + p).ToArray();
+            canvas.DrawColoredPolygon(points.Select(p => p + new Vector2(3, 3)).ToArray(), MapStyle.Ink);
+            canvas.DrawColoredPolygon(points, colour);
+            canvas.DrawPolyline([.. points, points[0]], MapStyle.Ink, size / 14, true);
+        }
+        MapIcons.Sign(canvas, at, "user", size * 0.5f, MapStyle.Ink);
+    }
+
+    private static readonly Vector2[] _arrow = [new(9, 0), new(-6.5f, 6.2f), new(-3.2f, 0), new(-6.5f, -6.2f)];
+    private static readonly Vector2[] _shadow = new Vector2[4], _body = new Vector2[4], _outline = new Vector2[5];
 
     /// <summary>The waypoint: a purple pin, its point on the spot.</summary>
-    public static void Pin(CanvasItem canvas, Vector2 at)
+    public static void Pin(CanvasItem canvas, Vector2 at, float size = 63)
     {
-        var head = at + new Vector2(0, -18);
-        canvas.DrawColoredPolygon([at, head + new Vector2(-8, 4), head + new Vector2(8, 4)], MapStyle.Ink);
-        canvas.DrawCircle(head, 11, MapStyle.Ink);
-        canvas.DrawCircle(head, 9, MapStyle.Cream);
-        canvas.DrawCircle(head, 7, MapStyle.OwnRoute);
-        canvas.DrawCircle(head, 2.5f, MapStyle.Cream);
+        var head = at + new Vector2(0, -size * 0.8f);
+        canvas.DrawColoredPolygon([at, head + new Vector2(-size / 4, size / 4), head + new Vector2(size / 4, size / 4)], MapStyle.Ink);
+        MapIcons.Disc(canvas, head, size, MapStyle.OwnRoute);
+        MapIcons.Sign(canvas, head, "map-pin", size * 0.56f, MapStyle.Ink);
     }
 
-    /// <summary>The goal of the story: a yellow diamond.</summary>
-    public static void Objective(CanvasItem canvas, Vector2 at)
+    /// <summary>The goal of the story: the big yellow pin with the finish flag (90 on the map).</summary>
+    public static void Objective(CanvasItem canvas, Vector2 at, float size = 90)
     {
-        Vector2[] Diamond(float r) => [at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)];
-        canvas.DrawColoredPolygon(Diamond(13), MapStyle.Ink);
-        canvas.DrawColoredPolygon(Diamond(9), UiTheme.Yellow);
-    }
-
-    /// <summary>The own home: a little house.</summary>
-    public static void House(CanvasItem canvas, Vector2 at)
-    {
-        canvas.DrawCircle(at, 12, MapStyle.Ink);
-        canvas.DrawColoredPolygon([at + new Vector2(0, -8), at + new Vector2(8, -1), at + new Vector2(-8, -1)], MapStyle.Cream);
-        canvas.DrawRect(new Rect2(at + new Vector2(-6, -1), new Vector2(12, 8)), MapStyle.Cream);
-        canvas.DrawRect(new Rect2(at + new Vector2(-2, 2), new Vector2(4, 5)), MapStyle.Ink);
-    }
-
-    /// <summary>A place of another system, such as where a side job starts.</summary>
-    public static void Spot(CanvasItem canvas, Vector2 at)
-    {
-        canvas.DrawCircle(at, 8, MapStyle.Ink);
-        canvas.DrawCircle(at, 6, MapStyle.LightGreen);
-        canvas.DrawCircle(at, 2, MapStyle.Ink);
-    }
-
-    /// <summary>Landmark: cream disc with a star. Garage: blue hexagon.</summary>
-    public static void Badge(CanvasItem canvas, Vector2 at, PlaceKind kind)
-    {
-        if (kind == PlaceKind.Garage)
-        {
-            Vector2[] hexagon = Enumerable.Range(0, 6).Select(i => at + Vector2.FromAngle(i * MathF.Tau / 6) * 10).ToArray();
-            canvas.DrawColoredPolygon(hexagon, new Color("1f4e7a"));
-            canvas.DrawPolyline([.. hexagon, hexagon[0]], MapStyle.Cream, 2, true);
-            canvas.DrawRect(new Rect2(at - new Vector2(5, 2), new Vector2(10, 5)), MapStyle.Cream);
-            return;
-        }
-        canvas.DrawCircle(at, 11, MapStyle.Ink);
-        canvas.DrawCircle(at, 9.5f, MapStyle.Cream);
-        var star = Enumerable.Range(0, 10).Select(i => at + Vector2.FromAngle(i * MathF.Tau / 10 - MathF.PI / 2) * (i % 2 == 0 ? 7 : 3)).ToArray();
-        canvas.DrawColoredPolygon(star, MapStyle.Ink);
+        MapIcons.Disc(canvas, at, size, UiTheme.Yellow);
+        MapIcons.Sign(canvas, at, "flag-checkered", size * 0.58f, MapStyle.Ink);
     }
 
     /// <summary>Centred text with a halo, for names on the land.</summary>
@@ -163,7 +169,7 @@ public static class MapPainter
     {
         var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
         var origin = at - new Vector2(width / 2, -size / 3f);
-        canvas.DrawStringOutline(font, origin, text, HorizontalAlignment.Left, -1, size, 5, halo);
+        canvas.DrawStringOutline(font, origin, text, HorizontalAlignment.Left, -1, size, 6, halo);
         canvas.DrawString(font, origin, text, HorizontalAlignment.Left, -1, size, color);
     }
 

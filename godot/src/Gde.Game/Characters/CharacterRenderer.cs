@@ -56,6 +56,7 @@ public partial class CharacterRenderer : Node3D
         public bool Fresh = true, Player, Airborne;
         public double Height, VerticalSpeed, LastHeading;
         public float Turn, Gaze, Override, Time, Interacting;
+        public float? Watch;
         public Gde.Anim.Clip OverrideClip;
         public PoseMix Mix;
         public CharacterRagdolls.Body? Body;
@@ -118,11 +119,32 @@ public partial class CharacterRenderer : Node3D
     private readonly List<long> _gone = [];
     private int _tick;
 
+    /// <summary>
+    /// How Tammo and Tessa look on this screen: their own clothes, hair and face from the wardrobe. Whoever is set
+    /// with the seed of one of them (the companion, a film) is drawn like this, not as a passer-by.
+    /// </summary>
+    public static Func<Gde.Wardrobe.Hero, PersonStyle>? Leads { get; set; }
+
+    private static readonly int TammoSeed = Gde.Cutscenes.FilmHeads.Seed("speaker.tammo", false);
+    private static readonly int TessaSeed = Gde.Cutscenes.FilmHeads.Seed("speaker.tessa", true);
+
+    private static PersonStyle? Lead(int seed) =>
+        seed == TammoSeed ? Leads?.Invoke(Gde.Wardrobe.Hero.Tammo) : seed == TessaSeed ? Leads?.Invoke(Gde.Wardrobe.Hero.Anita) : null;
+
     /// <summary>Height of the seat above the feet when sitting, for a look: put a sitter this far below the seat.</summary>
     public float SeatContact(int seed, AgeGroup age = AgeGroup.Adult)
     {
+        if (Lead(seed) is { } lead) return _rigs[lead.Female ? 1 : 0].SeatContact * CharacterLook.From(_rigs, lead).Scale;
         var look = CharacterLook.From(_rigs, seed, age);
         return _rigs[look.Rig].SeatContact * look.Scale;
+    }
+
+    /// <summary>The head of the figure with this look, for framing it.</summary>
+    public Gde.Cutscenes.ActorBuild Build(int seed, AgeGroup age = AgeGroup.Adult)
+    {
+        if (Lead(seed) is not { } lead) return Gde.Cutscenes.FilmHeads.Build(_rigs, seed, age);
+        var look = CharacterLook.From(_rigs, lead);
+        return Gde.Cutscenes.FilmHeads.Measure(_rigs[look.Rig], _figures!.HeadOf(lead.Female, lead.HairStyle), look.Scale);
     }
 
     /// <summary>Loads the rigs from game/models/mensen (outside the Godot project; nothing is copied).</summary>
@@ -184,6 +206,7 @@ public partial class CharacterRenderer : Node3D
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = positions;
+        arrays[(int)Mesh.ArrayType.Normal] = Normals(positions, indices);
         arrays[(int)Mesh.ArrayType.Custom0] = bones;
         arrays[(int)Mesh.ArrayType.Custom1] = weights;
         arrays[(int)Mesh.ArrayType.Custom2] = colors;
@@ -194,6 +217,32 @@ public partial class CharacterRenderer : Node3D
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: format);
         return mesh;
+    }
+
+    // the average of the faces around each point, also across the seams between colours: the shader blends it with
+    // the facet it is on, so that faces and cloth are rounded without losing the low-poly shape
+    private static Vector3[] Normals(Vector3[] positions, int[] indices)
+    {
+        static Vector3I Key(Vector3 p) => (Vector3I)(p * 4096).Round();
+        var sums = new Dictionary<Vector3I, Vector3>(positions.Length);
+        for (var i = 0; i + 2 < indices.Length; i += 3)
+        {
+            Vector3 a = positions[indices[i]], b = positions[indices[i + 1]], c = positions[indices[i + 2]];
+            // clockwise is the front
+            var face = (c - a).Cross(b - a);
+            foreach (var corner in (ReadOnlySpan<Vector3>)[a, b, c])
+            {
+                var key = Key(corner);
+                sums[key] = sums.GetValueOrDefault(key) + face;
+            }
+        }
+        var normals = new Vector3[positions.Length];
+        for (var i = 0; i < positions.Length; i++)
+        {
+            var sum = sums.GetValueOrDefault(Key(positions[i]));
+            normals[i] = sum.LengthSquared() > 1e-16f ? sum.Normalized() : Vector3.Up;
+        }
+        return normals;
     }
 
     private Batch NewBatch(PartMesh data, Material material, int level) => NewBatch(PartArrayMesh(data), material, level);
@@ -245,7 +294,13 @@ public partial class CharacterRenderer : Node3D
         var fresh = !_walkers.TryGetValue(id, out var person);
         person ??= _walkers[id] = New(id);
         (person.Previous, person.PreviousHeading) = fresh ? (position, heading) : (person.Position, person.Heading);
-        Update(person, position, heading, speed, seed, age, action);
+        if (Lead(seed) is { } lead)
+        {
+            (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
+            Wear(person, lead, seed);
+            (person.Seed, person.Age, person.Cast) = (seed, age, null);
+        }
+        else Update(person, position, heading, speed, seed, age, action);
         person.Seen = _tick;
     }
 
@@ -255,6 +310,12 @@ public partial class CharacterRenderer : Node3D
         Begin();
         foreach (var w in walkers)
             Set(w.Id.Value, new WorldPos(w.X, w.Y), w.Heading, w.Speed, w.LookSeed, w.Age, ActionOf(w));
+    }
+
+    /// <summary>Turns a walker's head (radians, positive to the right) instead of what they would look at themselves.</summary>
+    public void Watch(long id, float turn)
+    {
+        if (_walkers.TryGetValue(id, out var person)) person.Watch = turn;
     }
 
     /// <summary>A player character, every frame, already smoothed by the caller. Stays until <see cref="Hide"/>.</summary>
@@ -272,12 +333,17 @@ public partial class CharacterRenderer : Node3D
         var person = Shown(player);
         (person.Previous, person.PreviousHeading) = (position, heading);
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
+        Wear(person, style, player.Value);
+    }
+
+    private void Wear(Person person, PersonStyle style, int identity)
+    {
         if (person.Style == style.Key) return;
         (person.Style, person.Look, person.Seed) = (style.Key, CharacterLook.From(_rigs, style), int.MinValue);
-        Identify(person, player.Value);
+        Identify(person, identity);
         var rig = person.Look.Rig;
         person.Outfit = new Outfit(style.MeshKey, rig, _figures!.HeadOf(style.Female, style.HairStyle),
-            (head, level) => _figures.Dressed(style.Female, style.HairStyle, style.Pieces, head, level, Grip(rig, false), Grip(rig, true)));
+            (head, level) => _figures.Dressed(style.Female, style.HairStyle, style.Pieces, head, level, Grip(rig, false), Grip(rig, true), style.Eyes));
     }
 
     /// <summary>Where a carried thing sits: in the right hand or on the ground before the feet, upright in the idle pose.</summary>
@@ -422,7 +488,7 @@ public partial class CharacterRenderer : Node3D
         if (person.Seed != seed || person.Age != age)
         {
             (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
-            (person.Outfit, person.Cast) = (null, null);
+            (person.Outfit, person.Cast, person.Style) = (null, null, "");
             Identify(person, seed);
         }
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
@@ -723,7 +789,7 @@ public partial class CharacterRenderer : Node3D
         {
             var slot = (PartSlot)s;
             var part = look.Part(slot);
-            var batch = outfit is not null ? Dressed(outfit, level) : _batches[look.Rig][s][part][level] ??= NewBatch(rig.Slots[s][part].Levels[level], _materials[look.Rig], level);
+            var batch = outfit is not null ? Dressed(outfit, level) : _batches[look.Rig][s][part][level] ??= NewBatch(rig.Slots[s][part].Levels[Detail(slot, level)], _materials[look.Rig], level);
             if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
             var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
             b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
@@ -742,6 +808,9 @@ public partial class CharacterRenderer : Node3D
         if (level < 2 && !lying) Hold(person, rig, instance, live);
     }
 
+    // only the near head of the pack has a real face; up to Middle one would still see its square eyes
+    private static int Detail(PartSlot slot, int level) => slot == PartSlot.Head && level == 1 ? 0 : level;
+
     private Batch Dressed(Outfit outfit, int level)
     {
         var key = (outfit.Key, level);
@@ -750,7 +819,7 @@ public partial class CharacterRenderer : Node3D
         {
             if (FigureMeshes.Count > OutfitCache * 4) FigureMeshes.Clear();
             var head = _rigs[outfit.Rig].Slots[(int)PartSlot.Head];
-            var data = (Array.Find(head, p => p.Id == outfit.Head) ?? head[0]).Levels[level];
+            var data = (Array.Find(head, p => p.Id == outfit.Head) ?? head[0]).Levels[Detail(PartSlot.Head, level)];
             var figure = outfit.Build(Flat(data), level).Mesh;
             FigureMeshes[(outfit.Rig, outfit.Key, level)] = mesh = ArrayMeshOf(
                 [.. Enumerable.Range(0, figure.Positions.Length / 3).Select(i => new Vector3(figure.Positions[i * 3], figure.Positions[i * 3 + 1], figure.Positions[i * 3 + 2]))],
@@ -783,7 +852,8 @@ public partial class CharacterRenderer : Node3D
     private float Look(Person person, WorldPos at, double heading, int level, float delta)
     {
         var target = 0.0;
-        if (level == 0 && !person.Player)
+        if (person.Watch is { } watched) target = watched;
+        else if (level == 0 && !person.Player)
         {
             if (person.Action == CharacterAction.LookAround) target = Math.Sin(person.Time * 0.7) * 0.9;
             else

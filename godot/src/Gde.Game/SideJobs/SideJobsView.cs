@@ -1,4 +1,7 @@
+using Gde.Game.Activities;
+using Gde.Game.Characters;
 using Gde.Game.Controls;
+using Gde.Pedestrians;
 using Gde.Core;
 using Gde.SideJobs;
 using Gde.Game.Ui;
@@ -10,16 +13,20 @@ namespace Gde.Game.SideJobs;
 public sealed partial class SideJobsView : Node3D
 {
     private const double SpotRange = 400, MarkerRange = 1500;
-    private const int DotCount = 24;
+    private const int DotCount = 24, PropCount = 32;
 
     private readonly SideJobController _controller;
     private readonly Func<TextKey, string> _translate;
     private readonly List<(SideJobDef Job, Node3D Node)> _spots = [];
     private readonly Node3D[] _dots = new Node3D[DotCount];
     private Node3D _goal = null!;
-    private readonly Carried _atMarker = new(false), _aboard = new(true);
-    private Label _prompt = null!, _title = null!, _body = null!, _keys = null!, _message = null!;
-    private PanelContainer _panel = null!;
+    private readonly MeshInstance3D[] _props = new MeshInstance3D[PropCount];
+    private readonly (Mesh Mesh, float Lift)[] _propMeshes = new (Mesh, float)[7];
+    private readonly Carried _atMarker = new(), _aboard = new();
+    private CharacterRenderer? _people;
+    private Label _prompt = null!, _message = null!;
+    private JobCard _card = null!;
+    private readonly JobCard.Neighbours _hud = new();
     private MeterBar _meter = null!;
     private double _textWait;
 
@@ -45,7 +52,23 @@ public sealed partial class SideJobsView : Node3D
         var dot = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 5, RadialSegments = 8 };
         var dotMaterial = Unshaded(new Color(1f, 0.85f, 0.2f, 0.6f));
         for (var i = 0; i < DotCount; i++) AddChild(_dots[i] = new MeshInstance3D { Mesh = dot, MaterialOverride = dotMaterial, Visible = false });
+        PropMeshes();
+        for (var i = 0; i < PropCount; i++) AddChild(_props[i] = new MeshInstance3D { Visible = false });
         Screen();
+    }
+
+    // simple blocks in the low-poly style; the length runs along x, like a heading of zero
+    private void PropMeshes()
+    {
+        void Make(SideJobPropKind kind, Vector3 size, Color colour, float lift) =>
+            _propMeshes[(int)kind] = (new BoxMesh { Size = size, Material = new StandardMaterial3D { AlbedoColor = colour } }, lift);
+        Make(SideJobPropKind.Trailer, new Vector3(13, 2.6f, 2.55f), new Color(0.87f, 0.9f, 0.92f), 2.3f);
+        Make(SideJobPropKind.Bike, new Vector3(1.8f, 1, 0.2f), new Color(0.75f, 0.2f, 0.15f), 0.5f);
+        Make(SideJobPropKind.Thing, new Vector3(0.55f, 0.55f, 0.55f), new Color(0.72f, 0.57f, 0.37f), 0.28f);
+        Make(SideJobPropKind.Letterbox, new Vector3(0.3f, 1.1f, 0.4f), new Color(0.8f, 0.3f, 0.1f), 0.55f);
+        Make(SideJobPropKind.PaperBin, new Vector3(1.4f, 1.4f, 1.4f), new Color(0.15f, 0.35f, 0.6f), 0.7f);
+        Make(SideJobPropKind.Tree, new Vector3(2.2f, 2.8f, 2.2f), new Color(0.2f, 0.45f, 0.18f), 1.6f);
+        Make(SideJobPropKind.RipeTree, new Vector3(2.2f, 2.8f, 2.2f), new Color(0.55f, 0.32f, 0.16f), 1.6f);
     }
 
     private static StandardMaterial3D Unshaded(Color colour) =>
@@ -73,26 +96,19 @@ public sealed partial class SideJobsView : Node3D
         layer.AddChild(root);
         SafeArea.Keep(root, Inset.Hud);
 
-        _panel = new PanelContainer { Visible = false };
-        var box = new VBoxContainer();
-        _title = new Label();
-        _title.AddThemeFontSizeOverride("font_size", 26);
-        _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _meter = new MeterBar { CustomMinimumSize = new Vector2(0, 22), Visible = false };
-        _keys = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _keys.AddThemeFontSizeOverride("font_size", 16);
-        box.AddChild(_title);
-        box.AddChild(_body);
-        box.AddChild(_meter);
-        box.AddChild(_keys);
-        _panel.AddChild(box);
-        Place(root, _panel, 0.74f, 0.16f, 0.98f, 0.5f);
+        // not in the zones of the HUD: route B puts those top left, and this card stands top right
+        var corner = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        layer.AddChild(corner);
+        SafeArea.Keep(corner, Inset.Hud);
+        _meter = new MeterBar { CustomMinimumSize = new Vector2(237, 27), Visible = false };
+        _card = new JobCard(_meter);
+        _card.Hang(corner);
+        JobCard.Words(key => _translate(new TextKey(key)));
 
         _message = Centred(root, 30, 0.2f, 0.18f, 0.8f, 0.3f);
         _prompt = Centred(root, 22, 0.2f, 0.56f, 0.8f, 0.76f);
         UiZones.Adopt(_message, UiZone.Top, UiTheme.ButtonSize);
         UiZones.Adopt(_prompt, UiZone.Bottom);
-        UiZones.Adopt(_panel, UiZone.TopRight);
     }
 
     private static void Place(Control root, Control child, float left, float top, float right, float bottom)
@@ -134,9 +150,25 @@ public sealed partial class SideJobsView : Node3D
             Put(_dots[i], on, on ? view.Dots[i].Where.X : 0, on ? view.Dots[i].Where.Y : 0, 2.5f);
         }
 
-        _atMarker.Show(this, working && goal is not null ? view.AtMarker : SideJobLoad.None);
+        for (var i = 0; i < PropCount; i++)
+        {
+            var on = working && i < view.Props.Count;
+            _props[i].Visible = on;
+            if (!on) continue;
+            var prop = view.Props[i];
+            var (mesh, lift) = _propMeshes[(int)prop.Kind];
+            if (_props[i].Mesh != mesh) _props[i].Mesh = mesh;
+            // without a height of its own a prop stands on the ground the player is on
+            var ground = prop.Where.Height != 0 ? prop.Where.Height : _controller.Pose.Position.Height;
+            Put(_props[i], true, prop.Where.X, prop.Where.Y, (float)ground + lift);
+            _props[i].Rotation = new Vector3(0, (float)-prop.Heading, 0);
+        }
+
+        var waiting = working && goal is not null ? view.AtMarker : SideJobLoad.None;
+        var riding = working ? view.Aboard : SideJobLoad.None;
+        _atMarker.Show(this, waiting);
         if (goal is { } load) Put(_atMarker.Node, _atMarker.Node.Visible, load.X, load.Y, (float)load.Height);
-        _aboard.Show(this, working ? view.Aboard : SideJobLoad.None);
+        _aboard.Show(this, riding);
         if (_aboard.Node.Visible)
         {
             // behind the driver, riding along: on the back of a bike it shows, in a closed cab it does not
@@ -144,6 +176,7 @@ public sealed partial class SideJobsView : Node3D
             Put(_aboard.Node, true, at.X - Math.Cos(heading) * 0.8, at.Y - Math.Sin(heading) * 0.8, (float)at.Height + 0.55f);
             _aboard.Node.Rotation = new Vector3(0, (float)(Math.PI / 2 - heading), 0);
         }
+        Passengers(delta, originX, originY, focusX, focusY, waiting == SideJobLoad.Person ? goal : null, riding == SideJobLoad.Person);
 
         _meter.Show(working ? view.Meter : null, view.MeterFrom, view.MeterTo);
         _message.Text = _controller.Message;
@@ -153,9 +186,8 @@ public sealed partial class SideJobsView : Node3D
         {
             _textWait = 0.1;
             _prompt.Text = invitation.Length > 0 ? invitation : _controller.Prompt();
-            var panel = _controller.Panel();
-            (_title.Text, _body.Text, _keys.Text) = (panel.Title, panel.Body, panel.Keys);
-            _panel.Visible = panel.Title.Length > 0;
+            _card.Below(_hud.Corner(this));
+            _card.Show(_controller.Card(_controller.Goal is not { } aim || _hud.BarSays(this, aim.Title)));
         }
 
         void Put(Node3D node, bool visible, double x, double y, float height)
@@ -186,32 +218,47 @@ public sealed partial class SideJobsView : Node3D
         return used;
     }
 
-    /// <summary>The passenger or the cargo of a job as a model, built when the kind changes.</summary>
-    private sealed class Carried(bool riding)
+    private const long Waiting = 1, Riding = 2;
+    private const int Passenger = 4127;
+
+    // the passenger of a job: a real figure, waiting at the marker or on the seat behind the driver
+    private void Passengers(double delta, double originX, double originY, double focusX, double focusY, WorldPos? waiting, bool riding)
+    {
+        if (_people is null)
+        {
+            if (waiting is null && !riding) return;
+            AddChild(_people = CharacterRenderer.Create());
+        }
+        _people.Begin();
+        if (waiting is { } at)
+            _people.Set(Waiting, at, Math.Atan2(focusY - at.Y, focusX - at.X), 0, Passenger, AgeGroup.Adult, CharacterAction.Wave);
+        if (riding)
+        {
+            var (pose, heading) = _controller.Pose;
+            var seat = new WorldPos(pose.X - Math.Cos(heading) * 0.6, pose.Y - Math.Sin(heading) * 0.6, pose.Height + 0.85 - _people.SeatContact(Passenger));
+            _people.Set(Riding, seat, heading, 0, Passenger, AgeGroup.Adult, CharacterAction.Passenger);
+        }
+        _people.Draw(1, originX, originY, GetViewport().GetCamera3D(), (float)delta);
+    }
+
+    /// <summary>The cargo of a job as a model, built when the kind changes.</summary>
+    private sealed class Carried
     {
         private SideJobLoad _kind;
-        public Node3D Node { get; private set; } = new() { Visible = false };
+        public Node3D Node { get; } = new() { Visible = false };
 
         public void Show(Node parent, SideJobLoad kind)
         {
             if (Node.GetParent() is null) parent.AddChild(Node);
-            Node.Visible = kind != SideJobLoad.None;
+            Node.Visible = kind is not (SideJobLoad.None or SideJobLoad.Person);
             if (kind == _kind) return;
             _kind = kind;
             foreach (var child in Node.GetChildren()) child.QueueFree();
-            if (kind == SideJobLoad.Person)
-            {
-                var figure = new Gde.Cutscenes.Figure(new Color(0.2f, 0.45f, 0.55f));
-                Node.AddChild(figure);
-                figure.Pose(riding ? "idle" : "wave", 0, riding ? 0.5f : 0, 0);
-            }
-            else if (kind != SideJobLoad.None)
-            {
-                var colour = new StandardMaterial3D { AlbedoColor = kind == SideJobLoad.Parcels ? new Color(0.65f, 0.5f, 0.3f) : new Color(0.4f, 0.3f, 0.18f) };
-                var size = kind == SideJobLoad.Parcels ? 0.35f : 0.6f;
-                foreach (var at in new[] { new Vector3(0, size / 2, 0), new Vector3(size, size / 2, 0), new Vector3(size / 2, size * 1.5f, 0) })
-                    Node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * (size * 0.95f) }, MaterialOverride = colour, Position = at - new Vector3(size / 2, 0, 0) });
-            }
+            if (!Node.Visible) return;
+            var colour = new StandardMaterial3D { AlbedoColor = kind == SideJobLoad.Parcels ? new Color(0.65f, 0.5f, 0.3f) : new Color(0.4f, 0.3f, 0.18f) };
+            var size = kind == SideJobLoad.Parcels ? 0.35f : 0.6f;
+            foreach (var at in new[] { new Vector3(0, size / 2, 0), new Vector3(size, size / 2, 0), new Vector3(size / 2, size * 1.5f, 0) })
+                Node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * (size * 0.95f) }, MaterialOverride = colour, Position = at - new Vector3(size / 2, 0, 0) });
         }
     }
 

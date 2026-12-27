@@ -1,22 +1,22 @@
 using Gde.Atlas;
 using Gde.Core;
 using Gde.Game.Controls;
-using Gde.Game.Map;
 using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Transit;
 
 /// <summary>
-/// The picture of a journey: the line from here to there with the vehicle moving along it. The player is at the goal
-/// already, so it can be skipped at any moment and holds nothing up.
+/// The picture of a journey, in the style of the loading screens: the way there with the vehicle moving along it. The
+/// player is at the goal already, so it can be skipped at any moment and holds nothing up.
 /// </summary>
 public sealed partial class RideCard(Texts texts) : CanvasLayer
 {
     private const double Length = 4;
 
-    private MapCanvas _picture = null!;
     private Control _root = null!;
+    private Control? _card;
+    private Track? _track;
     private Travelled? _ride;
     private double _time;
 
@@ -24,21 +24,43 @@ public sealed partial class RideCard(Texts texts) : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = 6;
+        // over the HUD and the map; a loading screen takes its place (see _Process)
+        Layer = 10;
         _root = new Control { Visible = false };
-        _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.GuiInput += happened =>
         {
             if (happened is InputEventMouseButton { Pressed: true }) End();
         };
         AddChild(_root);
-        _root.AddChild(_picture = new MapCanvas(Paint));
     }
 
     public void Start(Travelled ride)
     {
         (_ride, _time) = (ride, 0);
+        Build(ride);
         _root.Visible = true;
+    }
+
+    private void Build(Travelled ride)
+    {
+        _card?.QueueFree();
+        var (icon, photo) = ride.Mode switch
+        {
+            "Train" => ("trein", "luchtfoto"),
+            "Bus" => ("bus", "ringrace"),
+            _ => ("auto", "achtervolging"),
+        };
+        var s = TitleArt.Scale(_root.GetViewportRect().Size);
+        _card = LoadingScreen.Background(photo);
+        _card.MouseFilter = Control.MouseFilterEnum.Ignore;
+        var mode = string.Format(texts[new TextKey($"map.travel.{ride.Mode}")], "").Trim().ToLowerInvariant();
+        var minutes = Math.Max(1, (int)Math.Round(ride.Seconds / 60));
+        var column = LoadingScreen.Headed(s, icon, $"{string.Format(texts[new TextKey("map.travel.ride")], mode)} · ± {minutes} min");
+        column.AddChild(_track = new Track(s, "plek", icon));
+        column.AddChild(TitleArt.Label(texts[new TextKey("map.travel.skip")], (int)(20 * s), false));
+        LoadingScreen.Strip(_card, column, s);
+        _root.AddChild(_card);
     }
 
     private void End()
@@ -50,8 +72,14 @@ public sealed partial class RideCard(Texts texts) : CanvasLayer
     public override void _Process(double delta)
     {
         if (_ride is null) return;
+        // the goal has to load: that screen shows the journey, never two pictures on top of each other
+        if (LoadingScreen.Up)
+        {
+            End();
+            return;
+        }
         if ((_time += delta) >= Length) End();
-        else _picture.QueueRedraw();
+        else _track!.Progress = (float)Mathf.SmoothStep(0, 1, _time / Length);
     }
 
     // the key that ends the picture does nothing else
@@ -60,35 +88,5 @@ public sealed partial class RideCard(Texts texts) : CanvasLayer
         if (_ride is null || !GameInput.Shared.Pressed(happened, "foot_interact")) return;
         End();
         GetViewport().SetInputAsHandled();
-    }
-
-    private void Paint(MapCanvas canvas)
-    {
-        if (_ride is not { } ride) return;
-        var size = _root.Size;
-        canvas.DrawRect(new Rect2(Vector2.Zero, size), UiTheme.Backdrop);
-        // north up, the trip filling the middle of the screen
-        var offset = new Vector2((float)(ride.To.X - ride.From.X), (float)(ride.To.Y - ride.From.Y));
-        var scale = Math.Min(size.X * 0.6f / Math.Max(Math.Abs(offset.X), 1), size.Y * 0.4f / Math.Max(Math.Abs(offset.Y), 1));
-        var (a, b) = (size / 2 - offset * scale / 2, size / 2 + offset * scale / 2);
-        canvas.DrawLine(a, b, MapStyle.Paper, 10, true);
-        canvas.DrawDashedLine(a, b, MapStyle.Ink, 4, 16);
-        canvas.DrawCircle(a, 10, MapStyle.Paper);
-        canvas.DrawCircle(b, 12, UiTheme.Yellow);
-        var at = a.Lerp(b, (float)Mathf.SmoothStep(0, 1, _time / Length));
-        var (color, width) = ride.Mode switch
-        {
-            "Train" => (UiTheme.Yellow, 60f),
-            "Bus" => (UiTheme.Pink, 38f),
-            _ => (MapStyle.Paper, 26f),
-        };
-        canvas.DrawRect(new Rect2(at - new Vector2(width / 2, 22), new Vector2(width, 22)), color);
-        canvas.DrawCircle(at + new Vector2(-width / 3, 0), 6, MapStyle.Ink);
-        canvas.DrawCircle(at + new Vector2(width / 3, 0), 6, MapStyle.Ink);
-        var font = canvas.GetThemeDefaultFont();
-        var title = string.Format(texts[new TextKey("map.travel.ride")], string.Format(texts[new TextKey($"map.travel.{ride.Mode}")], "").Trim().ToLowerInvariant());
-        var minutes = Math.Max(1, (int)Math.Round(ride.Seconds / 60));
-        MapPainter.Name(canvas, font, new Vector2(size.X / 2, size.Y * 0.15f), $"{title} · ± {minutes} min", 40, MapStyle.Paper, MapStyle.Ink);
-        MapPainter.Name(canvas, font, new Vector2(size.X / 2, size.Y * 0.9f), texts[new TextKey("map.travel.skip")], 20, MapStyle.Paper, MapStyle.Ink);
     }
 }

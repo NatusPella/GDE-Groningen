@@ -4,6 +4,7 @@ shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 #include "res://Nature/ground.gdshaderinc"
+#include "res://Nature/ground_cover.gdshaderinc"
 
 // 0 on the lowest level: flat colours, no relief
 global uniform float gde_detail;
@@ -103,13 +104,27 @@ vec4 bond(vec2 at, vec2 w, vec2 gap) {
     float sharp = clamp(1.4 - max(w.x, w.y) * 3.5, 0.0, 1.0);
     return vec4(joint, tone, edge * sharp);
 }
+// Inside a hand made hall nothing of the city is drawn (portalcut3d.js): a box per room, in render space. Always in
+// the shader: swapping shaders on the material while tiles stream in crashed the game.
+uniform vec4 cut_a[32];
+uniform vec4 cut_b[32];
+uniform int cut_n = 0;
 
 void fragment() {
+    for (int i = 0; i < cut_n; i++) {
+        vec2 d = render_position.xz - cut_a[i].xy;
+        if (abs(dot(d, cut_a[i].zw)) < cut_b[i].x && abs(dot(d, vec2(-cut_a[i].w, cut_a[i].z))) < cut_b[i].y
+            && render_position.y < cut_b[i].z && render_position.y > cut_b[i].w) {
+            discard;
+        }
+    }
     int code = int(round(COLOR.a * 255.0));
     int surface = code & 15;
     int style = (code >> 4) & 7;
     bool shop = code >= 128;
     vec3 colour = pow(COLOR.rgb, vec3(2.2));
+    // what lies flat on the ground (grass, roads, paving, ballast, brickwork): not the walls and roofs
+    vec4 cover = surface >= 7 && surface <= 12 && normalize(face_normal).y > 0.8 ? gde_cover_at(render_position.xz + gde_origin) : vec4(1.0, 0.0, 0.0, 0.0);
     float rough = 0.92;
     float spec = 0.5;
     float metal = 0.0;
@@ -327,6 +342,8 @@ void fragment() {
     } else if (surface == 6) {
         colour *= 0.82 + 0.24 * noise(p.xz * 0.7) + 0.12 * grain(p.xz * 14.0, fw * 14.0);
     } else if (surface == 7) {
+        // the photo goes under the patches and stripes; they are told apart by the painted COLOR, which stays
+        colour = gde_photo_colour(colour, cover.gba, 0.72);
         float patches = noise(p.xz * 0.11);
         // turned, so the cells of the noise do not show as squares
         vec2 turned = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p.xz;
@@ -343,11 +360,67 @@ void fragment() {
         float mottle = grain(p.xz * 1.3, fw * 1.3);
         colour *= 0.82 + 0.3 * stones * detailed + 0.12 * mottle + 0.1 * noise(p.xz * 0.17);
         bump = vec3(noise(p.xz * 22.0) - 0.5, 0.0, noise(p.xz * 22.0 + 31.0) - 0.5) * 0.3 * clamp(1.0 - fw * 25.0, 0.0, 1.0) * detailed;
+        if (surface == 8 && style > 0) {
+            // road asphalt: aggregate, worn patches and fine cracks
+            float fine = clamp(1.4 - length(fwidth(p.xz)) * 14.0, 0.0, 1.0);
+            colour *= 0.88 + 0.24 * noise(p.xz * 0.07);
+            colour *= 1.0 + ((noise(p.xz * 38.0) - 0.5) * 0.3 + step(0.8, noise(p.xz * 27.0 + 7.0)) * 0.25) * fine;
+            colour *= 1.0 - smoothstep(0.55, 0.85, noise(p.xz * 0.23 + 20.0)) * 0.08;
+            float vein = noise(p.xz * 0.6 + vec2(noise(p.xz * 1.9), noise(p.xz * 1.9 + 9.0)) * 0.8);
+            colour *= 1.0 - (1.0 - smoothstep(0.002, 0.005, abs(vein - 0.5))) * smoothstep(0.66, 0.78, noise(p.xz * 0.05 + 11.0)) * fine * 0.3;
+        }
         if (surface == 9) {
             float dash = step(abs(UV.y), 0.07) * step(fract(UV.x / 9.0), 0.33);
             colour = mix(colour, vec3(0.62) * (0.85 + 0.3 * stones), dash * clamp(1.4 - fwidth(UV.y) * 6.0, 0.0, 1.0));
         }
         rough = 0.82;
+    } else if (surface == 10 && style == 1) {
+        // street bricks of 21 x 10.5 cm in herringbone (keperverband)
+        vec2 kp = p.xz / 0.105;
+        vec2 kc = floor(kp);
+        float kd = mod(kc.x - kc.y, 4.0);
+        vec2 at, size, id;
+        if (kd < 1.5) {
+            float left = kc.y + 4.0 * floor((kc.x - kc.y) / 4.0);
+            at = vec2((kp.x - left) * 0.5, kp.y - kc.y);
+            size = vec2(2.0, 1.0);
+            id = vec2(left, kc.y);
+        } else {
+            float bottom = kd > 2.5 ? kc.y : kc.y - 1.0;
+            at = vec2(kp.x - kc.x, (kp.y - bottom) * 0.5);
+            size = vec2(1.0, 2.0);
+            id = vec2(kc.x + 500.0, bottom);
+        }
+        vec2 edge = min(at, 1.0 - at) * size * 0.105;
+        float pixel = length(fwidth(p.xz));
+        float joint = 1.0 - smoothstep(0.004, 0.004 + pixel, min(edge.x, edge.y));
+        float tone = hash21(id);
+        float shown = clamp(1.6 - pixel * 14.0, 0.0, 1.0);
+        colour *= 0.88 + 0.24 * noise(p.xz * 0.09);
+        colour *= mix(1.0, (0.8 + 0.4 * tone) * (1.0 - 0.45 * joint), shown);
+        colour = mix(colour, colour * vec3(0.7, 0.72, 0.82), step(0.93, hash21(id + 7.7)) * shown);
+        rough = 0.9;
+    } else if (surface == 10 && style == 2) {
+        // pavement flags of 30 x 30 cm
+        vec2 q = p.xz / 0.3;
+        vec2 edge = min(fract(q), 1.0 - fract(q)) * 0.3;
+        float pixel = length(fwidth(p.xz));
+        float joint = 1.0 - smoothstep(0.004, 0.004 + pixel, min(edge.x, edge.y));
+        float tone = hash21(floor(q));
+        float shown = clamp(1.6 - pixel * 7.0, 0.0, 1.0);
+        colour *= 0.86 + 0.28 * noise(p.xz * 0.13);
+        colour *= mix(1.0, (0.9 + 0.18 * tone) * (1.0 - 0.3 * joint) * (1.0 - 0.14 * step(0.92, hash21(floor(q) + 3.3))), shown);
+    } else if (surface == 10 && style == 3) {
+        // gravel and packed shells
+        float shown = clamp(1.5 - length(fwidth(p.xz)) * 12.0, 0.0, 1.0);
+        colour *= 0.85 + 0.3 * noise(p.xz * 0.4);
+        colour *= 1.0 + ((hash21(floor(p.xz * 40.0)) - 0.5) * 0.55 + (noise(p.xz * 12.0) - 0.5) * 0.35) * shown;
+        rough = 0.97;
+    } else if (surface == 10 && style == 4) {
+        // concrete slabs with a joint every five metres
+        colour *= 0.9 + 0.2 * noise(p.xz * 0.5) + (noise(p.xz * 20.0) - 0.5) * 0.12 * close_up;
+        float joint = step(fract((p.x + p.z) / 5.0), 0.006) + step(fract((p.x - p.z) / 5.0), 0.006);
+        colour *= 1.0 - 0.3 * min(joint, 1.0) * close_up;
     } else if (surface == 10) {
         vec2 unit = vec2(0.42, 0.21);
         vec4 b = bond(p.xz / unit, fwidth(p.xz) / unit, vec2(0.045, 0.09));
@@ -365,6 +438,8 @@ void fragment() {
         colour *= (0.78 + 0.44 * b.y) * (1.0 - 0.3 * b.x);
         bump = (tangent * b.z + vec3(0.0, b.w, 0.0)) * 0.35 * detailed;
     }
+
+    colour *= cover.r;
 
     // grass and soil soak up most of the rain
     gde_wet_surface(render_position, n.y, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);

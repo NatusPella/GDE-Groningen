@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Saving;
+using Gde.Wardrobe;
 
 namespace Gde.Progress;
 
@@ -33,8 +34,17 @@ public sealed partial class ProgressSystem
         public double WantedSeconds, Dwell;
         public string? VehicleKind, District;
 
+        public WorldPos BoardedAt;
+        public bool Swam, Flew, Riding, Balloon;
+        public double Racing, Waiting, Storm, LastNearMiss = double.NegativeInfinity, Aloft;
+        public int Streak;
+
         public void Reset()
         {
+            Swam = Flew = Riding = Balloon = false;
+            Racing = Waiting = Storm = Aloft = 0;
+            LastNearMiss = double.NegativeInfinity;
+            Streak = 0;
             HasPosition = HadFive = Escaped = false;
             Wanted = 0;
             WantedSeconds = Dwell = 0;
@@ -56,6 +66,11 @@ public sealed partial class ProgressSystem
         _players.TryGetValue(player, out var s) && s.Sets.TryGetValue(set, out var found) ? found : [];
     public ProgressRecord? Result(PlayerId player, string record, string mode = Standard) =>
         _players.TryGetValue(player, out var s) ? s.Records.GetValueOrDefault((record, mode)) : null;
+    /// <summary>Every record of this player, by id and difficulty.</summary>
+    public IEnumerable<(string Id, string Mode, ProgressRecord Record)> Records(PlayerId player) =>
+        _players.TryGetValue(player, out var s)
+            ? s.Records.Select(r => (r.Key.Id, r.Key.Mode, r.Value)).OrderBy(r => r.Id, StringComparer.Ordinal).ThenBy(r => r.Mode, StringComparer.Ordinal)
+            : [];
     public int Unseen(PlayerId player) => _players.TryGetValue(player, out var s) ? s.Fresh.Count : 0;
 
     /// <summary>The list as a player sees it: retired achievements only when earned long ago.</summary>
@@ -139,6 +154,7 @@ public sealed partial class ProgressSystem
         if (catalog.Find(id) is not { } a || !state.Unlocked.TryAdd(id, context.Tick)) return;
         state.Fresh.Add(id);
         context.Publish(new AchievementUnlocked(player, id));
+        if (a.Piece is { } piece) context.Publish(new PieceGranted(player, piece));
         foreach (var counted in catalog.Counted)
             if (Derived(state, counted.Key!) >= counted.Goal) Unlock(player, counted.Id, context);
         Milestones(player, state, a.Category, context);
@@ -155,9 +171,28 @@ public sealed partial class ProgressSystem
         }
         var def = catalog.Categories.First(c => c.Id == category);
         if (done * 2 >= total && def.HalfPiece is { } half && state.Milestones.Add(category + ":half"))
+        {
             context.Publish(new MilestoneReached(player, category, false, half));
+            context.Publish(new PieceGranted(player, half));
+        }
         if (done >= total && def.FullPiece is { } full && state.Milestones.Add(category + ":vol"))
+        {
             context.Publish(new MilestoneReached(player, category, true, full));
+            context.Publish(new PieceGranted(player, full));
+        }
+    }
+
+    // pieces belong to the wardrobe, which may be newer than the progress that earned them
+    private void HandOutPieces(PlayerId player, State state, SimContext context)
+    {
+        foreach (var a in catalog.Achievements)
+            if (a.Piece is { } piece && state.Unlocked.ContainsKey(a.Id)) context.Publish(new PieceGranted(player, piece));
+        foreach (var c in catalog.Categories)
+        {
+            Milestones(player, state, c.Id, context);
+            if (c.HalfPiece is { } half && state.Milestones.Contains(c.Id + ":half")) context.Publish(new PieceGranted(player, half));
+            if (c.FullPiece is { } full && state.Milestones.Contains(c.Id + ":vol")) context.Publish(new PieceGranted(player, full));
+        }
     }
 
     private void Record(ResultRecorded e, SimContext context)
@@ -208,6 +243,7 @@ public sealed partial class ProgressSystem
         // anything the old numbers already reach
         foreach (var a in catalog.Achievements)
             if (a.Kind != GoalKind.Once && Current(state, a) >= a.Goal) Unlock(player, a.Id, context);
+        HandOutPieces(player, state, context);
     }
 
     // ---- save ----
@@ -240,6 +276,31 @@ public sealed partial class ProgressSystem
             new(values.Order(StringComparer.Ordinal).Select(v => (JsonNode)JsonValue.Create(v)!).ToArray());
     }
 
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        _players.Remove(player);
+        Read(player, JsonNode.Parse(share.ToJsonString())!.AsObject());
+    }
+
+    private void Read(PlayerId player, JsonObject o)
+    {
+        var s = Get(player);
+        foreach (var (name, at) in o["unlocked"] as JsonObject ?? [])
+            if (catalog.Find(name) is not null) s.Unlocked[name] = at.Long();
+        foreach (var (name, value) in o["stats"] as JsonObject ?? []) s.Stats[name] = value.Num();
+        foreach (var (name, values) in o["sets"] as JsonObject ?? [])
+            s.Sets[name] = new HashSet<string>(Strings(values), StringComparer.Ordinal);
+        foreach (var r in o["records"] as JsonArray ?? [])
+            if (r is JsonObject)
+                s.Records[(r["id"].Text(), r["mode"].Text(Standard))] =
+                    new ProgressRecord(r["best"] is { } best ? best.Num() : null, r["medal"].Int(), r["runs"].Int());
+        foreach (var (job, n) in o["jobRounds"] as JsonObject ?? []) s.JobRounds[job] = n.Int();
+        s.Fresh.UnionWith(Strings(o["fresh"]));
+        s.Milestones.UnionWith(Strings(o["milestones"]));
+
+    static IEnumerable<string> Strings(JsonNode? node) => node.Items().Select(v => v.Text());
+    }
+
     public void Load(JsonNode data)
     {
         _players.Clear();
@@ -252,21 +313,7 @@ public sealed partial class ProgressSystem
         foreach (var (key, node) in JsonNode.Parse(data.ToJsonString())!["players"] as JsonObject ?? [])
         {
             if (!int.TryParse(key, CultureInfo.InvariantCulture, out var id) || node is not JsonObject o) continue;
-            var s = Get(new PlayerId(id));
-            foreach (var (name, at) in o["unlocked"] as JsonObject ?? [])
-                if (catalog.Find(name) is not null) s.Unlocked[name] = at.Long();
-            foreach (var (name, value) in o["stats"] as JsonObject ?? []) s.Stats[name] = value.Num();
-            foreach (var (name, values) in o["sets"] as JsonObject ?? [])
-                s.Sets[name] = new HashSet<string>(Strings(values), StringComparer.Ordinal);
-            foreach (var r in o["records"] as JsonArray ?? [])
-                if (r is JsonObject)
-                    s.Records[(r["id"].Text(), r["mode"].Text(Standard))] =
-                        new ProgressRecord(r["best"] is { } best ? best.Num() : null, r["medal"].Int(), r["runs"].Int());
-            foreach (var (job, n) in o["jobRounds"] as JsonObject ?? []) s.JobRounds[job] = n.Int();
-            s.Fresh.UnionWith(Strings(o["fresh"]));
-            s.Milestones.UnionWith(Strings(o["milestones"]));
+            Read(new PlayerId(id), o);
         }
-
-        static IEnumerable<string> Strings(JsonNode? node) => node.Items().Select(v => v.Text());
     }
 }

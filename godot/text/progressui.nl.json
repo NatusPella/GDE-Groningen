@@ -1,4 +1,8 @@
 {
+  "progressui.policy.title": "Beleidswinkel",
+  "progressui.policy.line": "{0}: {1}",
+  "progressui.policy.bought": "Aangenomen. {0}",
+  "progressui.policy.buy": "€{0} kopen",
   "progressui.title": "Prestaties",
   "progressui.total": "{0} van {1} behaald",
   "progressui.category": "{0}: {1} van {2}",
@@ -15,6 +19,7 @@
   "progressui.bought": "Gekocht voor €{0}",
   "progressui.sold": "Verkocht voor €{0}",
   "progressui.haircut": "{0} {1}",
+  "progressui.vending": "Muurkroket: warm uit de muur en iets te zout.",
   "progressui.undone": "Teruggedraaid: €{0} terug",
   "progressui.missing": "Niet alles van deze outfit is van jou ({0} stuks ontbreken).",
   "progressui.todo.title": "Wat kan ik doen",

@@ -119,6 +119,9 @@ public sealed class TerrainTile
                 var half = t.Text("hw", r) switch { "footway" or "path" or "steps" or "pedestrian" => 1.2, "cycleway" => 1.5, _ => 2.2 };
                 for (var i = 1; i < points.Length; i++) result.Add(new(points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y, half));
             }
+        if (tables.TryGetValue(Buildings, out var buildings))
+            foreach (var way in LandmarkWays.Of(buildings))
+                for (var i = 1; i < way.Points.Length; i++) result.Add(new(way.Points[i - 1].X, way.Points[i - 1].Y, way.Points[i].X, way.Points[i].Y, way.Half));
         return [.. result];
     }
 
@@ -176,7 +179,9 @@ public sealed class TerrainTile
             var points = t.Points("pts", r);
             if (points.Length < 2) continue;
             var tunnel = t.Get("tunnel", r) is true;
-            var profile = profiles?.GetValueOrDefault((long)t.Number("gid", r, -1));
+            var gid = (long)t.Number("gid", r, -1);
+            var profile = profiles?.GetValueOrDefault(gid);
+            if (profile is not null && BridgeFixes.Flattens(gid, points)) profile = null;
             if (profile?.Z.Length != points.Length) profile = null;
             // a tunnel without a profile has no known depth and stays out, as in the baker
             if (tunnel && profile is null) continue;

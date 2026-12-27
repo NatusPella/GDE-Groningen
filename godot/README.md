@@ -12,7 +12,7 @@ Regels voor wie meebouwt: [AGENTS.md](AGENTS.md).
 | `src/Gde.World` | tegelformaten (`.gdt`, `.gtl`), ondergrond, wegennet, routes | Core |
 | `src/Gde.Simulation` | de spelsystemen (verkeer, politie, verhaal, economie, opslaan, ...) | Core, World |
 | `src/Gde.Net` | protocol, sessie, snapshots, stemmen, online (STUN, brokers) | Core |
-| `src/Gde.Game` | Godot-project: beeld, geluid, invoer, UI, ENet, bedrading (`GameSession`) | alles, plus Godot |
+| `src/Gde.Game` | Godot-project: beeld, geluid, invoer, UI, ENet, bedrading (`GameSession`), dedicated server (`Server/`) | alles, plus Godot |
 | `tools/Gde.Baker` | gebouwde wereld naar gebakken tegels | World |
 | `tests/Gde.Tests` | testprogramma met eigen runner | alles behalve Godot |
 | `data-src` | spelinhoud als JSON, met scripts die een deel uit de JavaScript-game halen | |
@@ -68,6 +68,13 @@ waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De 
 
 De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
 JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
+Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond gebouwen (zelf uitgerekend) en de
+grondkleur uit de luchtfoto, als de wereld die heeft (BLOB `gk1`, gezet door `scripts/world/groundcolor_bake.mjs`;
+de gepinde stadstegels hebben hem standaard niet).
+
+De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
+het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
+(onderdeel van `bake.sh`) schrijft ze naar `data/interiors`. Zonder die map plant de port eenvoudiger eigen kamers.
 
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
 (bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
@@ -107,11 +114,25 @@ godot/scripts/visual_test.sh     # speelt op een paar plekken en bewaart scherma
 ```
 
 Zonder gebouwde wereld worden de wereldtests overgeslagen. GitHub Actions (`.github/workflows/godot.yml`)
-bouwt en test `godot/main` en pull requests daarheen, ook zonder wereld: wereld-, duur- en budgettests
+bouwt en test `godot/main` en pull requests naar `main` en `godot/main`, zonder wereld: wereld-, duur- en budgettests
 draaien dus alleen lokaal. De beeldtest oordeelt niet over het beeld; bekijk de plaatjes in `reports/visual`.
 Netwerktests over echte sockets staan in `src/Gde.Game/Multiplayer/Test/`.
 
 Een rijproef met metingen: start het spel met `-- --bench=90` (zie [FASE0.md](FASE0.md)).
+
+## Dedicated server
+
+Een sessie zonder speler: het spel zelf, headless (ADR 0110). Eerst bouwen (`dotnet build godot/Gde.slnx`).
+
+```bash
+godot --headless --path godot/src/Gde.Game -- --server --world=<wereldmap> [--config=server.config.json]
+```
+
+Opties: `--help`. Commando's tijdens het draaien: `status`, `spelers`, `code`, `opslaan`, `blokkeer speler-<n>`,
+`herstart`, `help`, `stop`. Het configuratiebestand heeft de velden van de server van de JavaScript-game, plus
+`code` en `internet`; `wachtwoord` en `staatBestand` blijven leeg (de kamercode is het wachtwoord, de wereld staat
+in de opslagmap `--saves`). Spelers kiezen Samen spelen en verbinden met de kamercode (eigen netwerk) of op adres en
+poort (UDP). De hele keten test `godot/scripts/server_test.sh`.
 
 ## Uitgave
 
@@ -131,10 +152,17 @@ Voor een geëxporteerd programma is meer nodig dan dit script, en dat haalt het 
   voor `osx-x64` (de universele macOS-versie), `win-x64` en `linux-x64` moet nuget.org erbij;
 - de macOS-versie maak je op een Mac; het script ondertekent ad hoc, zonder notarisatie.
 
-Nog niet gedraaid: de scripts op Windows en Linux, en een echte export op welk platform dan ook.
+Elk pakket heeft in `gde/licenses/` de licentieteksten (spel, lettertypen, Phosphor, .NET, onderdelen van derden in
+Godot, de registers van geluiden en modellen; `scripts/licenses.sh`). De aftiteling in het spel toont ze.
 
-Er is nog geen releaseketen voor de Godot-game: geen bouw in Actions, geen releasegate, geen notarisatie,
-geen Android-preset en geen Steam. Uitgeven gebeurt alleen door de coördinator en de eigenaar.
+In GitHub Actions maakt `godot-pakket.yml` de pakketten voor Windows, Linux en macOS, met een rookproef zonder venster
+op Linux; `godot-beelden.yml` maakt screenshots (`scripts/shots.sh`, nooit op een pc waar iemand werkt) en
+`godot-release.yml` brengt een pre-release uit op een tag `godot-vX.Y.Z`. Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
+"Godot-port".
+
+Nog niet gedraaid: de scripts op Windows, de releaseworkflow, en de pakketten zijn nog niet op een echt scherm gestart.
+Er is geen ondertekening of notarisatie, geen installer, geen Android-preset en geen Steam. Uitgeven gebeurt alleen door
+de coördinator en de eigenaar.
 
 ## Saves en samen spelen
 

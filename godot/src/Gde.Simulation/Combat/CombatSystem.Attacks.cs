@@ -27,6 +27,7 @@ public sealed partial class CombatSystem
     {
         public EntityId Id;
         public double Health, LastHit;
+        public bool Dropped;
     }
 
     private readonly Bullet[] _bullets = new Bullet[MaxBullets];
@@ -164,8 +165,14 @@ public sealed partial class CombatSystem
         context.Publish(new PedestrianImpact(t.Id, floored ? CombatMath.HitMinSpeed + knock * 2 : 1, from));
         var where = new WorldPos(t.X, t.Y, from.Height);
         context.Publish(new PedestrianDisturbance(DisturbanceKind.Assault, where, ScuffleHeard));
-        context.Publish(new CrimeCommitted(f.Id, CrimeKind.Assault, where));
-        if (lethal && t.IsCop) Drop("pistol", where, true, context);
+        // for an officer the police judge it themselves, from the hit
+        if (!t.IsCop) context.Publish(new CrimeCommitted(f.Id, CrimeKind.Assault, where));
+        // policedrop.js: floored or worse, the service pistol falls once
+        else if (floored && !record.Dropped)
+        {
+            record.Dropped = true;
+            Drop("pistol", where, true, context);
+        }
     }
 
     // ---- bullets
@@ -252,7 +259,11 @@ public sealed partial class CombatSystem
         if (victim is not null) PvpHit(shooter, victim, w.Damage, DamageKind.Bullet, dirX, dirY, context);
         else if (surface == HitSurface.Body)
         {
-            if (w.Kind == WeaponKind.Water) context.Publish(new PedestrianImpact(npc.Id, 1, from));
+            if (w.Kind == WeaponKind.Water)
+            {
+                context.Publish(new PedestrianImpact(npc.Id, 1, from));
+                if (npc.IsCop) context.Publish(new Gde.Police.PoliceOffence(b.Owner, Gde.Police.Offence.CopBump, impact));
+            }
             else DamageNpc(shooter, npc, w.Damage, DamageKind.Bullet, 0, dirX, dirY, from, context);
         }
         else if (surface == HitSurface.Vehicle && w.Damage > 0) context.Publish(new VehicleStruck(shooter.Id, vehicle, w.Damage * BulletVehicleScale));

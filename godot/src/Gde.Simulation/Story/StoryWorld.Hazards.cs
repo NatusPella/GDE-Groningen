@@ -3,7 +3,7 @@ using Gde.Vehicles;
 
 namespace Gde.Story;
 
-public enum MoverKind { Pursuer, Column, Rival, Fatbike, Shell, Watcher, Light, Crowd }
+public enum MoverKind { Pursuer, Column, Rival, Fatbike, Shell, Watcher, Light, Crowd, Limo, Swarm }
 
 /// <summary>Something a running stage moves that is not a vehicle of the vehicle system.</summary>
 public readonly record struct Mover(MoverKind Kind, double X, double Y, double Angle = 0);
@@ -21,14 +21,16 @@ public sealed partial class StoryWorld
 
     private sealed class Participant
     {
-        public double Meter, ShoveAt, LaneAlong;
+        public double Meter, ShoveAt, LaneAlong, LastAlong = -1, Idle, IdleCool;
+        public bool Halfway;
+        public int Extra;
         public bool Warned;
         public int Hits, Fired;
     }
 
     private sealed class Columnist
     {
-        public double Along, Lag, WarnIn;
+        public double Along, Lag, WarnIn, Slow;
         public VehicleSpec Spec = null!;
     }
 
@@ -45,6 +47,10 @@ public sealed partial class StoryWorld
         public readonly Dictionary<PlayerId, Participant> Members = [];
         public readonly Trail Trail = new();
         public double PursuerAlong, Caught, Far;
+        public RoadChaser? Chaser, Limo;
+        public double CutIn;
+        public bool Skipped;
+        public (double X, double Y, double Angle)? SkipTo;
         public bool PursuerOut, PursuerGone, Failed;
         public double ShellIn = 1.5;
         public readonly List<(double X, double Y, double Left)> Shells = [];
@@ -81,6 +87,7 @@ public sealed partial class StoryWorld
         if (old is not null)
         {
             now.Columns.AddRange(old.Columns);
+            now.Limo = old.Limo;
             (now.Eggs, now.EggWarned, now.Home, now.PlayerAlong, now.Rivals) = (old.Eggs, old.EggWarned, old.Home, old.PlayerAlong, old.Rivals);
             foreach (var (id, m) in old.Members) now.Members[id] = new Participant { Hits = m.Hits };
         }
@@ -92,6 +99,7 @@ public sealed partial class StoryWorld
         var run = state.Run;
         var h = state.Hazards;
         h.Movers.Clear();
+        if (stage.Mud) Mud(state, stage, context);
         if (stage.Kind is StageKind.Scene or StageKind.Choice) return;
         if (stage.Pursuer is { } pursuer) Pursue(state, pursuer, context);
         if (stage.Light is { } light) Search(state, light, context);
@@ -111,6 +119,56 @@ public sealed partial class StoryWorld
         Report(state.Run, who, signal ?? $"{kind}:{state.Run.Step.Id}", context);
     }
 
+    // ---- mud (missions.js sinkInMud)
+
+    private void Mud(State state, StageDef stage, SimContext context)
+    {
+        if (stage.At is not { } area || stage.Kind is not (StageKind.Goto or StageKind.Hold)) return;
+        var hold = stage.Kind == StageKind.Hold;
+        foreach (var id in state.Run.Members)
+        {
+            if (vehicles.VehicleOf(id) is not { } v || v.Driver != id || Math.Abs(v.Speed) < 0.05) continue;
+            if (!hold && (v.X - area.X) * (v.X - area.X) + (v.Y - area.Y) * (v.Y - area.Y) > 4 * area.Radius * area.Radius) continue;
+            v.Speed *= Math.Max(0, 1 - (hold ? 4 : 1.2) * context.Delta);
+            (v.DriftX, v.DriftY) = (v.DriftX * 0.9, v.DriftY * 0.9);
+        }
+    }
+
+    // ---- drink
+
+    private readonly Dictionary<PlayerId, (double Level, double Hold)> _drunk = [];
+    private readonly List<PlayerId> _drinkers = [];
+
+    /// <summary>How tipsy a player is, 0 to 1.</summary>
+    public double DrunkOf(PlayerId player) => _drunk.GetValueOrDefault(player).Level;
+
+    // one glass for every point of the route that was reached since the last look
+    private void Drink(State state)
+    {
+        if (state.Task is not { Drunk: > 0 } task || state.Stage < 0) return;
+        var run = state.Run;
+        var stage = run.Step.Stages[state.Stage];
+        var reached = run.Stage != state.Stage ? stage.Points.Length : run.Ended && run.Count == 0 ? state.Drunk : run.Count;
+        if (reached <= state.Drunk) return;
+        foreach (var id in run.Members)
+            _drunk[id] = (Math.Min(1, DrunkOf(id) + task.Drunk * (reached - state.Drunk)), DrunkRules.HoldSeconds);
+        state.Drunk = reached;
+    }
+
+    private void SoberUp(SimContext context)
+    {
+        if (_drunk.Count == 0) return;
+        _drinkers.Clear();
+        foreach (var id in _drunk.Keys) _drinkers.Add(id);
+        foreach (var id in _drinkers)
+        {
+            var (level, hold) = _drunk[id];
+            if (hold > 0) _drunk[id] = (level, hold - context.Delta);
+            else if ((level -= DrunkRules.DecayPerSecond * context.Delta) > 0) _drunk[id] = (level, 0);
+            else _drunk.Remove(id);
+        }
+    }
+
     // ---- a car on your tail
 
     private void Pursue(State state, PursuerDef def, SimContext context)
@@ -119,27 +177,48 @@ public sealed partial class StoryWorld
         if (h.PursuerGone || Lead(state, context) is not { } lead) return;
         var v = vehicles.VehicleOf(lead.Id);
         var (x, y) = (lead.Position.X, lead.Position.Y);
+        var mode = state.Run.Level;
+        var heading = v?.Heading ?? 0;
         if (!h.PursuerOut)
         {
-            var heading = v?.Heading ?? 0;
-            h.Trail.Push(x - Math.Cos(heading) * def.Behind, y - Math.Sin(heading) * def.Behind);
-            h.Trail.Push(x, y);
+            var (bx, by) = (x - Math.Cos(heading) * def.Behind, y - Math.Sin(heading) * def.Behind);
             h.PursuerOut = true;
+            if (Roads is { } roads)
+            {
+                // it appears on the road behind, where there is one
+                var node = roads.Nearest(bx, by, Gde.World.Access.Car);
+                if (node >= 0 && Math.Abs(roads.Node(node).X - bx) + Math.Abs(roads.Node(node).Y - by) < def.Behind) (bx, by) = (roads.Node(node).X, roads.Node(node).Y);
+                h.Chaser = new RoadChaser();
+                h.Chaser.Put(bx, by);
+            }
+            else
+            {
+                h.Trail.Push(bx, by);
+                h.Trail.Push(x, y);
+            }
         }
-        h.Trail.Push(x, y);
-        var (px, py) = h.Trail.At(h.PursuerAlong);
+        if (h.Chaser is null) h.Trail.Push(x, y);
+        var (px, py) = h.Chaser is { } c ? (c.X, c.Y) : h.Trail.At(h.PursuerAlong);
         var distance = Math.Sqrt((x - px) * (x - px) + (y - py) * (y - py));
-        var speed = HazardRules.PursuerCruise(def.Cruise, v?.Speed ?? 0, v?.Spec.TopSpeed ?? 0, distance);
-        h.PursuerAlong = Math.Min(h.Trail.Length, h.PursuerAlong + speed * context.Delta);
-        (px, py) = h.Trail.At(h.PursuerAlong);
+        var speed = HazardRules.PursuerCruise(def.Cruise, v?.Speed ?? 0, v?.Spec.TopSpeed ?? 0, distance, mode);
+        if (h.Chaser is { } chaser)
+        {
+            chaser.Step(Roads, x, y, Math.Min(speed * context.Delta, Math.Max(0, distance - 4)), context.Delta);
+            (px, py) = (chaser.X, chaser.Y);
+        }
+        else
+        {
+            h.PursuerAlong = Math.Min(h.Trail.Length, h.PursuerAlong + speed * context.Delta);
+            (px, py) = h.Trail.At(h.PursuerAlong);
+        }
         distance = Math.Sqrt((x - px) * (x - px) + (y - py) * (y - py));
         h.Movers.Add(new Mover(MoverKind.Pursuer, px, py, Math.Atan2(y - py, x - px)));
 
         h.Caught = distance < def.Caught ? h.Caught + context.Delta : Math.Max(0, h.Caught - context.Delta * 0.7);
-        var allowed = def.CaughtFor * (state.Run.Help ? StorySystem.HelpTime : 1);
+        var allowed = Math.Round(def.CaughtFor * state.Run.CatchScale);
         if (h.Caught > allowed) { Fail(state, lead.Id, "caught", context); return; }
         h.Far = HazardRules.PursuerFar(h.Far, distance, def.Shake, context.Delta);
-        if (distance <= def.Shake && h.Far <= HazardRules.PursuerGiveUp) return;
+        if (distance <= def.Shake && h.Far <= MissionPace.Of(mode).PursuerGiveUp) return;
         h.PursuerGone = true;
         h.Movers.Clear();
         context.Publish(new StoryNotice(lead.Id, new TextKey("story.world.shaken")));
@@ -222,6 +301,9 @@ public sealed partial class StoryWorld
             var (qx, qy) = (from.X + dx * share, from.Y + dy * share);
             var offset = camera ? 5.0 : 4.0;
             var (x, y) = (qx - ty * offset, qy + tx * offset);
+            var blocks = data.Tasks.GetValueOrDefault(run.Step.Id)?.Blocks ?? [];
+            // nobody stands inside a stack: the other side of the path then
+            if (HazardRules.Blocked(blocks, x, y, x, y)) (x, y) = (qx + ty * offset, qy - tx * offset);
             var centre = Math.Atan2(qy - y, qx - x);
             var (amp, period, half, range) = camera ? (0.95, 6.0, 0.38, offset + 5) : (1.1, 7.0, 0.5, offset + 5.5);
             var angle = centre + amp * Math.Sin((seconds + i * 1.7) * Math.PI * 2 / period);
@@ -230,6 +312,7 @@ public sealed partial class StoryWorld
             foreach (var id in run.Members)
             {
                 if (context.Find(id) is not { Connected: true } p || !HeistPlan.Sees(watcher, p.Position.X, p.Position.Y, false)) continue;
+                if (HazardRules.Blocked(blocks, x, y, p.Position.X, p.Position.Y) || SightClear?.Invoke(x, y, p.Position.X, p.Position.Y) == false) continue;
                 Of(h, id).Warned = true;
             }
         }
@@ -298,6 +381,7 @@ public sealed partial class StoryWorld
             var link = ahead - c.Along;
             var top = HazardRules.ConvoyTop(c.Spec.TopSpeed, speed, h.Column.Length - c.Along);
             var cruise = HazardRules.ConvoyCruise(aheadSpeed, link, top, i == 0);
+            if ((c.Slow -= context.Delta) > 0) cruise *= 0.25;
             var before = c.Along;
             c.Along = Math.Max(c.Along, Math.Min(c.Along + cruise * context.Delta, ahead - 8));
             link = ahead - c.Along;
@@ -313,6 +397,73 @@ public sealed partial class StoryWorld
             h.Movers.Add(new Mover(MoverKind.Column, cx, cy));
             (ahead, aheadSpeed) = (c.Along, (c.Along - before) / context.Delta);
         }
+        Limo(state, lead, context);
+        Skip(state, lead, v, context);
+    }
+
+    /// <summary>A car that comes at the middle of the column and cuts off whoever it reaches (convoy.js).</summary>
+    private void Limo(State state, Player lead, SimContext context)
+    {
+        var (h, run) = (state.Hazards, state.Run);
+        if (h.Limo is null)
+        {
+            if (state.Task is not { LimoAfter: > 0 } task) return;
+            var after = task.LimoAfter;
+            foreach (var (tag, seconds) in task.LimoAfterByTag)
+                if (run.HasTag(tag)) after = seconds;
+            if (run.StageAge <= after) return;
+            var a = vehicles.VehicleOf(lead.Id)?.Heading ?? 0;
+            var (x, y) = (lead.Position.X - Math.Sin(a) * 120 + Math.Cos(a) * 60, lead.Position.Y + Math.Cos(a) * 120 + Math.Sin(a) * 60);
+            if (Roads?.Nearest(x, y, Gde.World.Access.Car) is { } node and >= 0) (x, y) = (Roads.Node(node).X, Roads.Node(node).Y);
+            h.Limo = new RoadChaser();
+            h.Limo.Put(x, y);
+            foreach (var id in run.Members) context.Publish(new StoryNotice(id, new TextKey("story.world.limo.comes")));
+        }
+        var (mx, my) = h.Column.At(h.Columns[h.Columns.Count / 2].Along);
+        h.Limo.Step(Roads, mx, my, HazardRules.LimoSpeed * context.Delta, context.Delta);
+        h.Movers.Add(new Mover(MoverKind.Limo, h.Limo.X, h.Limo.Y, h.Limo.Heading));
+        if ((h.CutIn -= context.Delta) > 0) return;
+        foreach (var c in h.Columns)
+        {
+            var (x, y) = h.Column.At(c.Along);
+            if (Math.Pow(x - h.Limo.X, 2) + Math.Pow(y - h.Limo.Y, 2) >= HazardRules.CutReach * HazardRules.CutReach) continue;
+            (c.Slow, h.CutIn) = (HazardRules.CutSlow, HazardRules.CutEvery);
+            context.Publish(new StoryNotice(lead.Id, new TextKey("story.world.limo.cut")));
+            return;
+        }
+    }
+
+    // the long road is cut short (missions.js skipAhead): once, on the way, with the column together
+    private void Skip(State state, Player lead, Vehicle? v, SimContext context)
+    {
+        var (h, run) = (state.Hazards, state.Run);
+        if (h.Skipped || state.Task is not { SkipAfter: > 0 } task || run.Current.At is not { } goal || run.StageAge < task.SkipAfter) return;
+        if (v is null || v.Id != state.Vehicle || v.Driver != lead.Id || Math.Abs(v.Speed) < HazardRules.SkipSpeed || ColumnBehind(run)) return;
+        if (h.SkipTo is null)
+        {
+            // the route is planned once, and asked for again only every few seconds while it is not there yet
+            if (context.Tick % 30 != 0 && RoadPath is not null) return;
+            var (from, to) = (new PointDef(v.X, v.Y), new PointDef(goal.X, goal.Y));
+            var path = RoadPath is null ? [from, to] : RoadPath(from, to);
+            if (path is null) return;
+            h.SkipTo = HazardRules.BeforeEnd(path, task.SkipKeep);
+            if (h.SkipTo is null) { h.Skipped = true; return; }
+        }
+        var (x, y, angle) = h.SkipTo.Value;
+        double left = Math.Sqrt(Math.Pow(x - goal.X, 2) + Math.Pow(y - goal.Y, 2)), now = Math.Sqrt(Math.Pow(v.X - goal.X, 2) + Math.Pow(v.Y - goal.Y, 2));
+        h.Skipped = true;
+        if (now <= left + HazardRules.SkipRest) return;
+        (v.X, v.Y, v.Heading, v.Speed, v.DriftX, v.DriftY) = (x, y, angle, 0, 0, 0);
+        var beside = 0;
+        foreach (var id in run.Members)
+        {
+            if (context.Find(id) is not { Connected: true } p) continue;
+            p.Position = v.SeatOf(id) >= 0 ? v.Position : new WorldPos(x + 3 + beside++, y);
+            context.Publish(new StoryCarried(id, p.Position));
+            if (task.SkipText is { } text) context.Publish(new StoryNotice(id, new TextKey(text)));
+        }
+        h.Column.Clear();
+        h.Limo?.Put(x - Math.Cos(angle) * 150, y - Math.Sin(angle) * 150);
     }
 
     /// <summary>The arrival waits until most of the column is there.</summary>
@@ -376,6 +527,7 @@ public sealed partial class StoryWorld
         for (var i = 0; i < h.Rivals.Length; i++)
         {
             var (rivalTop, skill) = HazardRules.Students[i];
+            skill *= MissionPace.Of(state.Run.Level).RaceSkill;
             if (top > 0) rivalTop = Math.Min(rivalTop, top + HazardRules.StudentMargin);
             if (h.Rivals[i] < length)
                 h.Rivals[i] += rivalTop * skill * HazardRules.RubberBand(h.Rivals[i] - h.PlayerAlong) * context.Delta;
@@ -401,7 +553,24 @@ public sealed partial class StoryWorld
             m.LaneAlong = Progress(lane, m.LaneAlong, length, p.Position.X, p.Position.Y);
             // fatbikes.js planWaves: the column gets faster, and alternates from ahead, across, in a row and from behind
             while (m.Fired < waves && m.LaneAlong >= (m.Fired + 0.4) / waves * length * 0.96 - 30)
-                Wave(h, id, m.Fired++, m.LaneAlong);
+                Wave(h, id, m.Fired++, m.LaneAlong, run.Id);
+            if (!m.Halfway && m.LaneAlong >= length * 0.5)
+            {
+                m.Halfway = true;
+                context.Publish(new StoryNotice(id, new TextKey("story.world.fatbike.courier")));
+            }
+            // whoever stands still gets an extra wave from behind: the column goes on
+            var moving = m.LastAlong < 0 || (m.LaneAlong - m.LastAlong) / context.Delta >= 0.5;
+            m.LastAlong = m.LaneAlong;
+            m.Idle = moving ? Math.Max(0, m.Idle - context.Delta * 2) : m.Idle + context.Delta;
+            m.IdleCool = Math.Max(0, m.IdleCool - context.Delta);
+            if (m.Idle >= 4 && m.IdleCool <= 0 && m.LaneAlong < length - 5)
+            {
+                (m.Idle, m.IdleCool) = (0, 12);
+                m.Extra++;
+                for (var i = 0; i < 2; i++)
+                    h.Bikes.Add(new Bike { Of = id, Direction = 1, Speed = 7.6, Along = m.LaneAlong - 34 - i * 6.3, Lateral = ((i + m.Extra) % 2 == 0 ? -1 : 1) * HalfLane * 0.5 });
+            }
         }
         for (var i = h.Bikes.Count - 1; i >= 0; i--)
         {
@@ -424,14 +593,16 @@ public sealed partial class StoryWorld
         }
     }
 
-    private static void Wave(Hazards h, PlayerId of, int k, double from)
+    private static void Wave(Hazards h, PlayerId of, int k, double from, int seed)
     {
         ReadOnlySpan<int> pattern = [0, 1, 2, 1, 3, 0, 1, 2]; // ahead, across, row, behind
         var kind = pattern[k % pattern.Length];
-        var n = Math.Min(5, 2 + k / 2);
-        var gap = 8 + (k * 3) % 6;
-        var side = k % 2 == 0 ? 1 : -1;
-        var speed = 5.4 + Math.Min(2.4, k * 0.35) + 0.4;
+        // another mix every run, the same for the same run
+        var luck = Math.Abs(Math.Sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
+        var n = Math.Min(5, 2 + k / 2 + (luck < 0.4 ? 1 : 0));
+        var gap = 8 + (int)(luck * 977) % 6;
+        var side = (int)(luck * 3571) % 2 == 0 ? 1 : -1;
+        var speed = 5.4 + Math.Min(2.4, k * 0.35) + luck * 0.8;
         for (var i = 0; i < n; i++)
         {
             var bike = new Bike { Of = of, Direction = kind == 3 ? 1 : -1, Speed = speed };
@@ -463,6 +634,7 @@ public sealed partial class StoryWorld
         context.Publish(new StoryCarried(id, p.Position));
         context.Publish(new StoryNotice(id, new TextKey("story.world.fatbike.restart")));
         h.Bikes.RemoveAll(b => b.Of == id);
+        m.LastAlong = -1;
         (m.LaneAlong, m.Fired) = (start, (int)(start / Math.Max(length, 1) * Math.Clamp((int)Math.Round(length / 55), 4, 8)));
         run.TimeLeft += RestartSeconds;
     }

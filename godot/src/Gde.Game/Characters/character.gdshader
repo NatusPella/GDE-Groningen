@@ -13,8 +13,9 @@ uniform int head_bone;
 uniform vec3 neck_bind;
 uniform vec3 abdomen_bind;
 
-// CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (4 eyelid, 5 mouth: there
-// CUSTOM2.r is the height below the upper edge of the plate).
+// CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (0 as is, 1 skin, 2 hair,
+// 3 clothing colour, 4 eyelid, 5 mouth: there CUSTOM2.r is the height below the upper edge of the plate, 6 a darker
+// part of a shoe).
 // Instance colour = clothing colour (alpha 0: keep the model's own).
 // Instance custom, whole numbers below 2^24:
 //   x = row0 * 4096 + row1, y = row2 * 4096 + upper row,
@@ -22,6 +23,8 @@ uniform vec3 abdomen_bind;
 //   w = (skin * 128 + cover * 32 + hair) + gaze (0..63) * 2048 + jaw (0..7) * 131072 + stoop * 1048576.
 // Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
 varying vec3 paint;
+// how much of the rounded normal shows: skin the most, hair and cloth less
+varying float soft;
 
 vec4 pose_texel(int column, int row) {
 	return row >= 4000 ? texelFetch(live_poses, ivec2(column, row - 4000), 0) : texelFetch(poses, ivec2(column, row), 0);
@@ -96,6 +99,9 @@ void vertex() {
 		moved = turned(moved, waist, vec3(1.0, 0.0, 0.0), 0.14 * trunk_share);
 	}
 	VERTEX = moved;
+	vec3 rounded = mat3(m) * NORMAL;
+	NORMAL = dot(rounded, rounded) > 0.0 ? normalize(rounded) : NORMAL;
+	soft = kind == 1 || kind == 4 ? 0.85 : kind == 2 ? 0.45 : 0.4;
 
 	paint = CUSTOM2.rgb;
 	if (kind == 1) paint = pow(skin_tones[person / 128], vec3(2.2)) * CUSTOM2.r;
@@ -107,11 +113,25 @@ void vertex() {
 	else if (kind == 3 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2));
 	else if (kind == 4) paint = pow(skin_tones[person / 128], vec3(2.2)) * 0.93;
 	else if (kind == 5) paint = vec3(0.035, 0.012, 0.01);
+	else if (kind == 6 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
 }
 
 void fragment() {
-	// flat shading like the JavaScript game: the models carry no normals
-	NORMAL = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
+	// flat facets like the JavaScript game, rounded towards the normals of the model; a sharp fold stays sharp
+	vec3 facet = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
+	vec3 rounded = normalize(NORMAL);
+	NORMAL = normalize(mix(facet, rounded, soft * smoothstep(0.25, 0.75, dot(facet, rounded))));
 	ALBEDO = paint;
 	ROUGHNESS = 0.82;
+	// a little light of their own, and a soft edge: people stay readable in shade, at night and in a room
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	// skin a bit more, so that the shadow of hair or a cap does not cut a face in two
+	EMISSION = paint * ((soft > 0.8 ? 0.17 : 0.07) + 0.22 * edge);
+}
+
+// Lambert as usual, but skin takes little of the sun's shadow: hair or a cap would cut hard dark shapes across a face
+void light() {
+	float lit = ATTENUATION;
+	if (LIGHT_IS_DIRECTIONAL && soft > 0.8) lit = mix(lit, 1.0, 0.75);
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * lit * LIGHT_COLOR / PI;
 }

@@ -31,7 +31,7 @@ public readonly record struct CharacterLook(
     {
         // the parts and clothing colours are unused: a dressed character is one mesh of the figure pack
         var rig = rigs[style.Female ? 1 : 0];
-        return new CharacterLook(style.Female ? 1 : 0, 0, 0, 0, 0, StreetSkins + style.Skin, StreetHairs + style.Hair, null, null,
+        return new CharacterLook(style.Female ? 1 : 0, 0, 0, 0, 0, StreetSkins + style.Skin, style.Hair < 0 ? -1 - style.Hair : StreetHairs + style.Hair, null, null,
             rig.Scale * style.Height, style.Width, null, style.Cover);
     }
 

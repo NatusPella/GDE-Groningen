@@ -14,7 +14,7 @@ namespace Gde.Progress;
 /// else's world counts for your own progress; nothing is shared and nothing is lost on leaving.
 /// </summary>
 public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wallet = null,
-    IProgressSurroundings? surroundings = null, Func<PlayerId, ImportedAchievements?>? imported = null) : ISystem
+    IProgressSurroundings? surroundings = null, Func<PlayerId, ImportedAchievements?>? imported = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     private const int SampleTicks = 15;
     private const int SlowTicks = 60;
@@ -65,7 +65,11 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
                 Unlock(player.Id, "ontsnapt_5", context);
             }
             if (sunrise) Unlock(player.Id, "zonsopgang", context);
-            if (context.Tick % SampleTicks == 0) Look(player, state, context);
+            if (context.Tick % SampleTicks == 0)
+            {
+                Look(player, state, context);
+                LookFurther(player, state, context);
+            }
             if (context.Tick % SlowTicks == 0 && wallet is not null) Max(player.Id, "maxMoney", wallet.Balance(player.Id), context);
         }
     }
@@ -82,6 +86,10 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
                 Add(player.Id, vehicle is { } v ? v.Kind == "boot" ? "sailed" : "driven" : _world.Swimming(player.Id) ? "swum" : "walked", d, context);
         }
         (state.Position, state.HasPosition) = (at, true);
+        var swimming = vehicle is null && _world.Swimming(player.Id);
+        // out of the water within the ring of canals: up the quay
+        if (state.Swam && !swimming && vehicle is null && at.DistanceTo(Martini) < CanalRing) Unlock(player.Id, "kade_klim", context);
+        state.Swam = swimming;
 
         if (vehicle is not { } now)
         {
@@ -101,6 +109,8 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
     {
         var at = player.Position;
         var district = _world.District(at);
+        if (district is not null && _world.Neighbourhoods is > 0 and var total && Find(player.Id, "bezocht", district, context))
+            Max(player.Id, "kaartVerkend", new Tally(Get(player.Id).Sets["bezocht"].Count, total).Percentage, context);
         if (district != state.District) (state.District, state.Dwell) = (district, 0);
         else if (district is not null && (state.Dwell += SampleTicks * context.Delta) >= DwellSeconds) Find(player.Id, "wijken", district, context);
         if (_world.Landmark(at) is { } landmark) Find(player.Id, "landmarks", landmark, context);
@@ -157,6 +167,7 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
                     if (_streaks.ContainsKey((e.Shift, player.Id)) || e.Aboard?.Contains(player.Id) == true) Unlock(player.Id, id, context);
                 break;
             case JobEnded e: Ended(e.Shift); break;
+            default: Source(happened, context); break;
             case GameImported e when imported?.Invoke(e.Player) is { } old: Import(e.Player, old, context); break;
         }
     }
@@ -209,6 +220,10 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
             foreach (var id in feed.Win ?? []) Unlock(e.Player, id, context);
         if (e.Place == 1)
             foreach (var id in feed.First ?? []) Unlock(e.Player, id, context);
+        // silver or better against Jelle in every one of his challenges
+        if (feed.Duel && e.Medal >= 2 && Find(e.Player, "jelle", e.Activity, context)
+            && Get(e.Player).Sets["jelle"].Count >= catalog.Feeds.Activities.Count(f => f.Value.Duel))
+            Unlock(e.Player, "jelle_alles", context);
         if (feed.Clean is { } clean && !fell) Unlock(e.Player, clean, context);
         if (feed.Big is { } big && e.Score >= big.At) Unlock(e.Player, big.Id, context);
         if (feed.Fast is { } fast && e.Score > 0 && e.Score <= fast.At) Unlock(e.Player, fast.Id, context);

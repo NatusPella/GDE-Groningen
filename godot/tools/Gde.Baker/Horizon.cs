@@ -16,8 +16,7 @@ internal sealed partial class TileBaker
         const int rails = 6, parcels = 16;
         var land = new BakedMesh { Kind = MeshKind.Ground };
         var water = new BakedMesh { Kind = MeshKind.Water };
-        Coarse(land, Vector2.Zero, new(1000, 0), new(1000, 1000), -0.6f, Land);
-        Coarse(land, Vector2.Zero, new(1000, 1000), new(0, 1000), -0.6f, Land);
+        CoarseGround(land, 4, -0.6f);
 
         void Fields(int section, string key, Func<string, (uint Color, float Lift)?> look, float height)
         {
@@ -27,7 +26,7 @@ internal sealed partial class TileBaker
                 if (look(t.Text(key, row)) is not var (color, _)) continue;
                 var ring = Ring(t.Points("pts", row));
                 if (ring.Count < 3 || MathF.Abs(Polygons.Area(ring)) < MinimumField) continue;
-                foreach (var (a, b, c) in Polygons.Triangulate(ring)) Coarse(land, a, b, c, height, color);
+                foreach (var (a, b, c) in Polygons.Triangulate(ring)) Coarse(land, a, b, c, height, Photographed(color, (a + b + c) / 3, 60));
             }
         }
         Fields(parcels, "use", Parcel, -0.5f);
