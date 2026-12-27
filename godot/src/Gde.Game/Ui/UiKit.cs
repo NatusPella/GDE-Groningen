@@ -377,11 +377,16 @@ public static class UiKit
         button.AddChild(content);
         content.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         (content.OffsetLeft, content.OffsetTop, content.OffsetRight, content.OffsetBottom) = (padX, padY, -padX, -padY);
+        // a height or width the caller sets afterwards takes the place of ours
+        var (own, set) = (Vector2.Zero, Vector2.Zero);
         void Grow()
         {
+            if (button.CustomMinimumSize != set) own = button.CustomMinimumSize;
+            var floor = new Vector2(own.X > 0 ? own.X : least.X, own.Y > 0 ? own.Y : least.Y);
             var need = content.GetCombinedMinimumSize() + new Vector2(padX, padY) * 2;
             // a wrapping label asks for no width of its own
-            button.CustomMinimumSize = new Vector2(Math.Max(least.X, need.X), Math.Max(least.Y, need.Y));
+            set = new Vector2(Math.Max(floor.X, need.X), Math.Max(floor.Y, need.Y));
+            button.CustomMinimumSize = set;
         }
         content.MinimumSizeChanged += Grow;
         content.TreeEntered += Grow;

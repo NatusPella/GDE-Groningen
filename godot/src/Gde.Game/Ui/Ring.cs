@@ -20,7 +20,10 @@ public sealed partial class Ring : Control
         if (icon is null) return;
         var sign = Icons.Picture(icon, size / 2);
         AddChild(sign);
-        sign.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.KeepSize);
+        // the sign has no size of its own yet, so a preset would hang it by its corner
+        (sign.AnchorLeft, sign.AnchorTop, sign.AnchorRight, sign.AnchorBottom) = (0.5f, 0.5f, 0.5f, 0.5f);
+        var half = size / 4f;
+        (sign.OffsetLeft, sign.OffsetTop, sign.OffsetRight, sign.OffsetBottom) = (-half, -half, half, half);
     }
 
     public override void _Draw()
