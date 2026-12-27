@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kentekens, grilles, lampranden, uitlaten, roestplekken, dakdragers en de zwaailichtbalk zweven niet meer los van auto's: ze liggen op de carrosserie en veren mee. Ook het opschrift van de ambulance is weer overal te zien. Samen spelen: puur uiterlijk, iedereen ziet hetzelfde.
+
 ## [0.74.0] - 2026-12-26
 - Samen spelen: medespelers zien nu ook de lading op open opleggers en bagagekarren; eerst zagen ze altijd kisten.
 - Samen spelen: start een medespeler een bijbaan en doe je mee (J), dan telt die ronde nu ook in je eigen voortgang. Een verhaalstap met een dienst, zoals de eerste bezorgdag, bleef anders staan.
