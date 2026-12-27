@@ -119,6 +119,7 @@ public sealed partial class GameSession
         ProgressCatalog = ProgressCatalog.Load(Data("progress"));
         Progress = new ProgressSystem(ProgressCatalog, Economy.Wallet, this, player => Imported.Get(player)?.Achievements);
         Simulation.Add(Progress);
+        AddExploration();
 
         CountrysideData = CountrysideData.Load(Data("countryside"));
         var countryIndex = File.Exists(Path.Combine(WorldDirectory, "index-provincie.json")) ? "index-provincie.json" : "index.json";
