@@ -226,6 +226,7 @@ public partial class Main
         _speed = 0;
         (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
         _ready = false;
+        _hud?.Jumped();
         _hud?.Say("ui.loading");
     }
 

@@ -34,8 +34,8 @@ public sealed record BigMoment(MomentKind Kind, TextKey Head, TextKey Line, stri
 public enum MomentForm { Band, Place, Edge }
 
 /// <summary>
-/// One moment at a time and at most three waiting. Local to one player: nothing here is sent over the network. A
-/// new wanted level replaces the one before it; an area is greeted once per session.
+/// One moment at a time and at most three waiting. Local to one player: nothing here is sent over the network. The
+/// wanted level has its own stars and no card; an area is greeted once per session.
 /// </summary>
 public sealed class BigMomentQueue
 {
@@ -53,10 +53,15 @@ public sealed class BigMomentQueue
 
     public void Add(BigMoment moment)
     {
-        if (moment.Form == MomentForm.Edge)
+        // the block of stars says it: a second card would be a second message
+        if (moment.Kind is MomentKind.WantedUp or MomentKind.WantedDown) return;
+        // a milestone without a name is what the message already says
+        if (moment.Kind == MomentKind.Milestone && moment.Title is null) return;
+        if (moment.Kind == MomentKind.NewArea)
         {
-            _waiting.RemoveAll(m => m.Form == MomentForm.Edge);
-            if (Current?.Form == MomentForm.Edge) Current = null;
+            var village = PlaceNames.Village(moment.Title ?? "");
+            if (village.Length == 0) return;
+            moment = moment with { Title = village };
         }
         if (_waiting.Count >= MaxWaiting)
         {
@@ -74,6 +79,13 @@ public sealed class BigMomentQueue
     {
         if (held || Current is null) return;
         if ((_left -= delta) <= 0) Next();
+    }
+
+    /// <summary>After a journey the name of the place that was left no longer holds.</summary>
+    public void Jumped()
+    {
+        _waiting.RemoveAll(m => m.Kind == MomentKind.NewArea);
+        if (Current?.Kind == MomentKind.NewArea) Next();
     }
 
     public void Clear()

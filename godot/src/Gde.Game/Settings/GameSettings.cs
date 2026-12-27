@@ -59,7 +59,7 @@ public sealed record GameSettings
 
     public bool Subtitles { get; init; } = true;
     public SubtitleSize SubtitleSize { get; init; }
-    public SubtitleBack SubtitleBack { get; init; }
+    public SubtitleBack SubtitleBack { get; init; } = SubtitleBack.Soft;
     /// <summary>The Dutch under a Gronings or Frisian line.</summary>
     public bool DialectHelp { get; init; } = true;
     /// <summary>Short words for sounds that matter.</summary>

@@ -54,7 +54,9 @@ public partial class Main
         _craft?.Handle(happened);
         _transport?.Handle(happened);
         _audio?.Handle(happened);
-        _notices?.Observe(happened);
+        // an achievement has its big moment: not a message about it as well
+        if (_hud is null || happened is not Gde.Progress.AchievementUnlocked) _notices?.Observe(happened);
+        Interruption(happened);
         _explore?.Handle(happened);
         Rumble(happened);
         HandleStreet(happened);
@@ -118,6 +120,21 @@ public partial class Main
             case CountrysideNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;
+        }
+    }
+
+    private const double ArrestSeconds = 6.4;
+    private double _arrestLeft;
+    private bool _asking;
+
+    // what takes the screen: the big moments wait for it
+    private void Interruption(IEvent happened)
+    {
+        switch (happened)
+        {
+            case PlayerArrested arrest when arrest.Player == Me: _arrestLeft = ArrestSeconds; break;
+            case VoteOpened { Kind: VoteKind.Group }: _asking = true; break;
+            case VoteResolved: _asking = false; break;
         }
     }
 

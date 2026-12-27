@@ -47,6 +47,13 @@ public sealed partial class NoticeQueue
     /// <summary>"en N meer": how many messages were left out before the one on screen (they stay in the log).</summary>
     public int More { get; private set; }
 
+    /// <summary>What no longer holds goes, on screen or waiting.</summary>
+    public void Drop(string id)
+    {
+        _waiting.RemoveAll(w => w.Notice.Text.Id == id);
+        if (Current?.Text.Id == id) Next();
+    }
+
     /// <summary>The player sends the message on screen away.</summary>
     public void Dismiss()
     {
