@@ -6,7 +6,8 @@ namespace Gde.Baker;
 internal sealed partial class TileBaker
 {
     private const float WaterDefault = -2.3f;
-    private static readonly uint Land = Style.Rgb(0x939679, Surface.Grass), Stone = Style.Rgb(0x8a7264, Surface.Brickwork), Coping = Style.Rgb(0xb4ada0),
+    private static readonly uint Land = Style.Rgb(0x939679, Surface.Grass), Meadowland = Style.Rgb(0x7f9a50, Surface.Grass),
+        Stone = Style.Rgb(0x8a7264, Surface.Brickwork), Coping = Style.Rgb(0xb4ada0),
         Bank = Style.Rgb(0x56663c, Surface.Grass), Wet = Style.Rgb(0x3d6f8e);
 
     private readonly List<(List<Vector2> Ring, float Level, bool Quay, List<(Vector2, Vector2, Vector2)> Triangles)> _waters = [];
@@ -80,7 +81,7 @@ internal sealed partial class TileBaker
             {
                 Vector2 o = corner + new Vector2(x, y) * step;
                 foreach (var part in _holes.Carve([o, o + new Vector2(step, 0), o + new Vector2(step, step), o + new Vector2(0, step)]))
-                    Fan(mesh, part, -0.04f, Land, true);
+                    Fan(mesh, part, -0.04f, Rural ? Meadowland : Land, true);
             }
         }
     }

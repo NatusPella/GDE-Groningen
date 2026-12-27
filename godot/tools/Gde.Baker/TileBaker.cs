@@ -11,6 +11,8 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
     private readonly BakedMesh _farWater = new() { Kind = MeshKind.Water };
 
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
+    /// <summary>Outside the city the land between roads and parcels is grass, not the grey of the city.</summary>
+    public bool Rural { get; init; }
     public int Trees_ { get; private set; }
 
     public void Bake(Dictionary<int, Table> tables)
@@ -51,7 +53,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
     public BakedCell Far()
     {
         var ground = new BakedMesh { Kind = MeshKind.Ground };
-        Geometry.Polygon(ground, [new(0, 0), new(1000, 0), new(1000, 1000), new(0, 1000)], -0.4f, Land);
+        Geometry.Polygon(ground, [new(0, 0), new(1000, 0), new(1000, 1000), new(0, 1000)], -0.4f, Rural ? Meadowland : Land);
         var far = new BakedCell { Meshes = new[] { ground, _farWater, _far }.Where(m => m.Positions.Count > 0).ToList() };
         if (_farTrees.Count > 0) far.Instances[InstanceKind.FarTree] = _farTrees;
         return far;

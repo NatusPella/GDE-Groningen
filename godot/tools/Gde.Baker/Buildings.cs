@@ -28,11 +28,10 @@ internal sealed partial class TileBaker
         }
         var centre = Centre(ring);
         var (wx, wy) = (originX + centre.X, originY + centre.Y);
-        var ridge = (float)t.Number("hm", row, 7);
-        var eave = Math.Clamp((float)t.Number("eave", row, ridge), 2.2f, Math.Max(2.2f, ridge));
-        var shape = t.Text("rk", row);
-        var pitched = ridge - eave > 0.5f && shape != "flat";
-        if (!pitched) eave = Math.Max(eave, ridge);
+        var measured = Heights.Of(t.Get("h", row) as double?, t.Get("hm", row) as double?, t.Get("eave", row) as double?, t.Text("rk", row),
+            t.Text("type", row), t.Text("hsrc", row), t.Text("name", row).Length > 0, area, t.Number("lift", row, 0));
+        var (eave, ridge, shape) = (measured.Walls, measured.Ridge, measured.Roof);
+        var pitched = ridge - eave > 0.3f;
         var look = style.For(t, row, wx, wy, eave, area, pitched);
         var ground = Terrain(centre);
         var wet = _water.Contains(centre) || ring.Exists(p => _water.Contains(p));

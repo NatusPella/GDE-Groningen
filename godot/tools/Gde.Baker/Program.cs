@@ -36,7 +36,7 @@ Parallel.ForEach(tiles, tile =>
 {
     var tables = source.Read(tile, out var terrain);
     double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
-    var baker = new TileBaker(originX, originY, terrain, heights, style, heroes, scenery);
+    var baker = new TileBaker(originX, originY, terrain, heights, style, heroes, scenery) { Rural = !tile.City };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
