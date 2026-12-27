@@ -142,6 +142,7 @@ public partial class Main
             if (InFilm(new WorldPos(w.X, w.Y), 0.6)) continue;
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             _people.Casual(w.Id.Value, w.Role);
+            MatchDay(w);
         }
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
@@ -150,6 +151,14 @@ public partial class Main
         _servicesView?.OnTick();
         StoryTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
+    }
+
+    // around the stadium on a home match day some passers-by wear the club shirt; chosen when they appear
+    private void MatchDay(in Gde.Pedestrians.PedestrianView w)
+    {
+        if (!_people.Newcomer(w.Id.Value)) return;
+        var share = Characters.RoleOutfits.SupporterShare(_session.Clock.Day, _session.Clock.Hour, w.X, w.Y);
+        if (Characters.RoleOutfits.IsSupporter(w.LookSeed, share)) _people.Clothe(w.Id.Value, Characters.RoleOutfits.Supporter);
     }
 
     private void Draw(double delta)

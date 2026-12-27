@@ -37,6 +37,8 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
     public WaterState Water { get; private set; }
     /// <summary>Breath for sprinting in the water, 0 to 1.</summary>
     public double Stamina { get; private set; } = 1;
+    /// <summary>How fast a sprint in the water uses the breath; below 1 for whoever has collected a lot.</summary>
+    public double BreathUse { get; set; } = 1;
     public bool CanClimbOut => Water == WaterState.Swimming && _spot;
     public bool OnRoof => _roof is not null;
     public bool Climbing => Water == WaterState.Climbing || _climbing is not null;
@@ -173,7 +175,7 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         Z = ground.WaterLevel(X, Y);
         var moving = input.Pace > 0;
         var sprint = input.Sprint && moving && Stamina > 0;
-        Stamina = Math.Clamp(Stamina + (sprint ? -delta / 6 : delta / 5), 0, 1);
+        Stamina = Math.Clamp(Stamina + (sprint ? -delta / 6 * BreathUse : delta / 5), 0, 1);
         if (moving) _waterAngle = input.Angle;
         var speed = !moving ? 0 : sprint ? SwimSprint : SwimSpeed;
         var k = Math.Min(1, delta * 3);

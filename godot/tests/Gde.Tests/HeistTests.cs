@@ -99,6 +99,21 @@ public static class HeistTests
     }
 
     [Test]
+    public static void TheDisguiseGoesOnAndComesOffAlsoAfterALoad()
+    {
+        var night = new Night(One);
+        var run = night.PlayTo(HeistPlan.Pickpocket, option: 1);
+        Check.That(run.HasTag("vermomd"), "the plan with the disguise");
+        var dressed = night.Events.OfType<Gde.Wardrobe.StoryLookForced>().ToArray();
+        Check.That(dressed.Length == 1 && dressed[0].Set == "schoonmaakpak", "overalls on, once");
+        var saved = night.Heist.Save()!;
+        var later = new Night(One);
+        later.Heist.Load(saved);
+        later.Step(2);
+        Check.That(later.Events.OfType<Gde.Wardrobe.StoryLookForced>().Single().Set is null, "the run is gone, so they come off");
+    }
+
+    [Test]
     public static void SeenByAGuardSendsBackAndAfterThreeTimesTheyLookAway()
     {
         var night = new Night(One);

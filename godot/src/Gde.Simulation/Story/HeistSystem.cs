@@ -44,6 +44,9 @@ public sealed partial class HeistSystem : ISystem
     private readonly VehicleSystem? _vehicles;
     private readonly Dictionary<int, State> _states = [];
     private readonly List<int> _ended = [];
+    private const string Overalls = "schoonmaakpak";
+    // who got the overalls from the heist; saved, so that they come off again after a load
+    private readonly SortedSet<int> _dressed = [];
     private readonly HeistWatcher[] _watchers = new HeistWatcher[HeistPlan.MaxWatchers];
 
     public HeistSystem(StorySystem story, VehicleSystem? vehicles = null)
@@ -54,9 +57,19 @@ public sealed partial class HeistSystem : ISystem
 
     public string Key => "story.heist";
 
-    public void Reset() => _states.Clear();
+    public void Reset()
+    {
+        _states.Clear();
+        _dressed.Clear();
+    }
 
-    public JsonNode? Save() => null;
+    public JsonNode? Save() => new JsonArray([.. _dressed.Select(id => (JsonNode)id!)]);
+
+    public void Load(JsonNode node)
+    {
+        Reset();
+        foreach (var id in node.AsArray()) _dressed.Add((int)id!);
+    }
 
     private State? Of(PlayerId player) =>
         _story.MissionOf(player) is { Ended: false } run && run.Step.Id == HeistPlan.Mission && _states.TryGetValue(run.Id, out var s) && s.Stage == run.Stage ? s : null;
@@ -164,6 +177,21 @@ public sealed partial class HeistSystem : ISystem
         foreach (var (id, s) in _states)
             if (!s.Seen) _ended.Add(id);
         foreach (var id in _ended) _states.Remove(id);
+        Dress(context);
+    }
+
+    // the plan "disguised as cleaners" puts the overalls on every member, seen by the others too; they come off
+    // when the mission is over, whichever way
+    private void Dress(SimContext context)
+    {
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            var id = players[i].Id;
+            var wanted = _story.MissionOf(id) is { Ended: false } run && run.Step.Id == HeistPlan.Mission && run.HasTag("vermomd");
+            if (wanted ? _dressed.Add(id.Value) : _dressed.Remove(id.Value))
+                context.Publish(new Gde.Wardrobe.StoryLookForced(id, wanted ? Overalls : null));
+        }
     }
 
     private void Update(StoryRun run, State state, SimContext context)

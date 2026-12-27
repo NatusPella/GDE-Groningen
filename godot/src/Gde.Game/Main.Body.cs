@@ -52,7 +52,7 @@ public partial class Main
         var angle = _cameraYaw + Math.Atan2(-side, forward) + Gde.Story.DrunkRules.Wander(Drunk, DrunkClock);
         var crouch = !Capturing && Held("foot_sneak");
         var sprint = Held("foot_run");
-        var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? Gde.Moves.Stance.RunSpeed : Gde.Moves.Stance.WalkSpeed)) * (_combat?.WalkFactor ?? 1) * length;
+        var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? Gde.Moves.Stance.RunSpeed : Gde.Moves.Stance.WalkSpeed)) * (_combat?.WalkFactor ?? 1) * _session.CollectionRewards.Pace(Me) * length;
 
         // indoors the rooms decide where somebody can go
         double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;
@@ -73,6 +73,7 @@ public partial class Main
         // anything else may have moved the player: travel, a load, the hospital, an activity
         if (_bodyStale || body.X != _walkX || body.Y != _walkY || body.Z != _walkZ) body.Place(_walkX, _walkY, _walkZ);
         _bodyStale = false;
+        body.BreathUse = _session.CollectionRewards.BreathUse(Me);
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
         var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));

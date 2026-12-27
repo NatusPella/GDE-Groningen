@@ -46,6 +46,7 @@ const assets = [
   'GDE-Groningen-1.2.3-mac.tar.gz',
   'GDE-Groningen-1.2.3-linux.tar.gz',
   'gde-world.tgz',
+  'GDE-Groningen-1.2.3-server-windows.zip',
 ];
 const manifest = bouwManifest({ tag: 'godot-v1.2.3', datum: '2026-01-01', assets });
 assert.equal(manifest.versie, '1.2.3');
@@ -59,4 +60,9 @@ assert.ok(both.downloads.linux.endsWith('.AppImage'), 'de AppImage gaat voor');
 
 const { notes } = buildNotes({ godot: true, tag: 'godot-v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
 assert.ok(notes.includes('mac.tar.gz') && !notes.includes('windows-setup.exe'), 'Godot-installatieregels');
+const served = buildNotes({ godot: true, tag: 'godot-v1.2.3', version: '1.2.3', section: '- Iets.', assets: assets.map((naam) => ({ naam, bytes: 1, sha256: 'x' })) });
+assert.ok(served.notes.includes('## Een server hosten') && served.notes.includes('server-windows.zip'), 'serverregels bij een serverzip');
+assert.ok(!manifest.downloads['windows-zip'].includes('server'), 'de serverzip is geen spelerdownload');
+assert.ok(workflow('godot-pakket').includes('server_pack.sh'), 'de pakketworkflow maakt de serverzip');
+assert.ok(read('godot/scripts/package.sh').includes('dienstregeling_groningen.json" "$pack/game/data/"'), 'het pakket neemt de dienstregeling mee (#1731)');
 console.log('godot_workflow_test: ok');

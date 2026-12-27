@@ -43,6 +43,21 @@ public partial class CollectiblesView : Node3D
                     if (item is { X: { } x, Y: { } y }) _spots.Add(new Spot(set, item) { X = x, Y = y });
     }
 
+    /// <summary>Metres to the nearest egg standing in the street and not yet found, else infinity.</summary>
+    public double NearestEgg(WorldPos focus, out WorldPos where)
+    {
+        var best = double.PositiveInfinity;
+        where = default;
+        foreach (var spot in _spots)
+        {
+            if (spot.Node is null || spot.Set != "eierballen") continue;
+            var at = new WorldPos(spot.X, spot.Y, spot.Height);
+            var d = Math.Sqrt((spot.X - focus.X) * (spot.X - focus.X) + (spot.Y - focus.Y) * (spot.Y - focus.Y));
+            if (d < best) (best, where) = (d, at);
+        }
+        return best;
+    }
+
     public void UpdateFrame(double delta, double originX, double originY, WorldPos focus)
     {
         _time += delta;

@@ -46,6 +46,8 @@ public sealed record ActivityFinished(PlayerId Player, string Activity, double S
 /// <summary>Career points; the career system applies its own factor.</summary>
 public sealed record ActivityXp(PlayerId Player, string Trade, int Xp) : IEvent;
 
+/// <summary>Standing for the first time on a terp, dyke, dune or hill: Kind is "terp", "dijk", "duin" or "heuvel".</summary>
+public sealed record HighPlaceReached(PlayerId Player, string Kind) : IEvent;
 public sealed record ItemDiscovered(PlayerId Player, string Set, string Item, int Found, int Total, long Reward) : IEvent;
 public sealed record AnimalPetted(PlayerId Player, EntityId Animal, int Health) : IEvent;
 
@@ -58,6 +60,8 @@ public interface IActivityWorld
     double WindX => 0;
     double WindY => 0;
     bool IsWater(double x, double y) => false;
+    /// <summary>Height of the land itself, without buildings.</summary>
+    double Land(double x, double y) => 0;
     double WaterDepth(double x, double y) => 0;
     /// <summary>Fish water type at a spot (gracht, plas, meer, kanaal, rivier, sloot, wad) or null.</summary>
     string? WaterType(double x, double y) => "plas";

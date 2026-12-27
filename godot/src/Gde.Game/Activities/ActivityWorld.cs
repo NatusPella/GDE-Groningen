@@ -17,6 +17,7 @@ public sealed class ActivityWorld(ClockSystem clock, WeatherSystem weather, Terr
     public int Day => clock.Day;
     public double Hour => clock.Hour;
     public bool Rain => weather.In(Region.Stad).Kind is WeatherKind.Motregen or WeatherKind.Regenbui or WeatherKind.Onweer;
+    public double Land(double x, double y) => terrain.TerrainHeight(x, y);
     public bool IsWater(double x, double y) => terrain.IsWater(x, y);
     public string? WaterType(double x, double y) => terrain.FishingWater(x, y);
     // the wind of the weather; discgolf.js blew at most 4.6 m/s on a hole

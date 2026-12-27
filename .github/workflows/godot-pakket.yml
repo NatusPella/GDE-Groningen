@@ -181,6 +181,10 @@ jobs:
             Linux) tar czf "$stem-linux.tar.gz" . ;;
             macOS) tar czf "$stem-mac.tar.gz" . ;;
           esac
+          # the dedicated server as its own download (#1734)
+          system="$(printf '%s' "$PRESET" | tr '[:upper:]' '[:lower:]')"
+          bash "$GITHUB_WORKSPACE/godot/scripts/server_pack.sh" "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/server"
+          (cd "${RUNNER_TEMP:?}/server" && zip -qry "$stem-server-$system.zip" .)
           ls -l "$RUNNER_TEMP/uit"
           # GitHub weigert een bijlage bij een release vanaf 2 GiB
           for f in "$RUNNER_TEMP"/uit/*; do
