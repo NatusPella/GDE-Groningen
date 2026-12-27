@@ -102,6 +102,8 @@ run cp -R "$REPO_DIR/game/models/mensen" "$REPO_DIR/game/models/dieren" "$pack/g
 run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
 # the parking bays: without it the game silently has no parking rules
 run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$pack/game/data/"
+# how busy it is, what the neighbourhoods are like and when businesses open
+run cp "$REPO_DIR/game/data/drukte_profielen.json" "$REPO_DIR/game/data/buurtprofielen.json" "$REPO_DIR/game/data/openingstijden.json" "$pack/game/data/"
 # the fuel stations of the province: the terrain looks for them next to the world
 run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
 # the recordings of a child are not used (no minors), so they do not travel either
@@ -121,7 +123,7 @@ if [ "$DRY_RUN" != 1 ]; then
         game/fonts/input/LICENSE-Kenney.txt docs/LICENTIES.md docs/AUDIO-LICENTIES.md licenses/GODOT-COPYRIGHT.txt VERSION data-src text data/world/index.json "data/$tiles/manifest.json" data/facilities.json \
         game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
         game/audio/police game/audio/npc game/fonts game/img/laad game/models/mensen game/models/dieren \
-        game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz; do
+        game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz game/data/drukte_profielen.json game/data/buurtprofielen.json game/data/openingstijden.json; do
         [ -e "$pack/$need" ] || { echo "Ontbreekt in het pakket: $need" >&2; missing=1; }
     done
     [ "$missing" = 0 ] || die "het pakket is niet compleet."

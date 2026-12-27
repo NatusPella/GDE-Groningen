@@ -41,6 +41,9 @@ public sealed partial class TrafficSystem : ISystem
         public long PassId, IgnoreId;
         public double PassUntil, IgnoreUntil, ClearedUntil;
         public int ClearedController;
+        /// <summary>The reaction to a shot: from when, until when, and whether the driver speeds off or stops.</summary>
+        public double ShotFrom, ShotUntil;
+        public bool ShotGas;
     }
 
     private TrafficNetwork _network;
@@ -84,6 +87,11 @@ public sealed partial class TrafficSystem : ISystem
 
     /// <summary>The hour and how wet it is, for who drives and how many; null keeps the full streets.</summary>
     public Func<(double Hour, double Wet)>? Conditions { get; set; }
+
+    /// <summary>The counted rhythm of the day, the game day it is for, and the neighbourhoods; null keeps the fleet's own rhythm.</summary>
+    public TrafficProfiles? Profiles { get; set; }
+    public Func<int>? GameDay { get; set; }
+    public Gde.CityLife.Neighbourhoods? Neighbourhoods { get; set; }
 
     /// <summary>Who drives with a siren right now.</summary>
     public IBlueLights? Sirens { get; set; }
@@ -249,6 +257,12 @@ public sealed partial class TrafficSystem : ISystem
     {
         switch (happened)
         {
+            case Gde.Pedestrians.PedestrianDisturbance { Kind: Gde.Pedestrians.DisturbanceKind.Gunshot or Gde.Pedestrians.DisturbanceKind.Explosion } bang:
+                ShotAlarm(bang.Where.X, bang.Where.Y, context);
+                break;
+            case Gde.Police.PoliceShotFired shot:
+                ShotAlarm(shot.From.X, shot.From.Y, context);
+                break;
             case RoadClosureChanged closure:
                 var at = (closure.Where.X, closure.Where.Y, closure.Radius);
                 _closures.Remove(at);

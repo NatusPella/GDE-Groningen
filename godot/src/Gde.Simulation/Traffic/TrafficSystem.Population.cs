@@ -75,7 +75,7 @@ public sealed partial class TrafficSystem
         if (Fleet is not null && Conditions is not null)
         {
             var (hour, wet) = Conditions();
-            wanted = (int)Math.Round(wanted * (car ? Fleet.CarShare(centre.X, centre.Y, hour, wet) : FleetMix.BikeShare(hour, wet)));
+            wanted = (int)Math.Round(wanted * HourShare(centre, car, hour, wet));
         }
 
         int near = 0, total = 0;
@@ -109,6 +109,19 @@ public sealed partial class TrafficSystem
             total++;
             budget--;
         }
+    }
+
+    // the counted figures where they are loaded, else the rhythm of the fleet
+    private double HourShare(WorldPos centre, bool car, double hour, double wet)
+    {
+        if (Profiles is null || GameDay is null)
+            return car ? Fleet!.CarShare(centre.X, centre.Y, hour, wet) : FleetMix.BikeShare(hour, wet);
+        var day = GameDay();
+        var weekday = Gde.Environment.Calendar.WeekdayOf(day);
+        if (!car) return Profiles.Bikes(hour, weekday, day, wet);
+        var inCentre = Fleet!.Profile(centre.X, centre.Y) == "centrum";
+        var kind = inCentre ? RoadKind.Ring : Neighbourhoods?.At(centre.X, centre.Y) is { Urbanity: >= 4 } ? RoadKind.Village : RoadKind.Street;
+        return Profiles.Cars(kind, hour, weekday, day, wet) * (inCentre ? FleetMix.CentreCars : 1);
     }
 
     private bool TrySpawn(SimContext context, int edge, double s, VehicleKind kind, double minPlayerDistance)

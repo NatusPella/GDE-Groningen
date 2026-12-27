@@ -41,7 +41,7 @@ public sealed partial class GameSession : IVillageFacts
 
     // a shut door is atmosphere and never a lock on the game: whoever is at work, on a mission or the owner gets in
     private bool Shut(PlayerId player, Gde.Interiors.InteriorPlan plan) =>
-        !OpeningHours.Open(plan.Kind, plan.Variant, Clock.Hour)
+        !OpenNow(plan)
         && Story.MissionOf(player) is null && SideJobs.RunOf(player) is null
         && PlaceCatalog.ShopAt(plan.Door.X, plan.Door.Y, ShopDoor) is null
         && (InteriorSurroundings.Buildings.Info(plan.Building) is not { } info || Business.Premises.Find(player, info.PropertyId) is null);
