@@ -200,7 +200,7 @@ public partial class StoryStage : Node3D
             var node = _props[i].Node;
             node.Visible = true;
             var height = _session.World.Terrain!.TerrainHeight(prop.X, prop.Y);
-            node.Position = new Vector3((float)(prop.X - originX), (float)height, (float)(prop.Y - originY));
+            node.Position = new Vector3((float)(prop.X - originX), (float)height + prop.Level * 2.5f, (float)(prop.Y - originY));
         }
         for (var i = _cast.Props.Count; i < _props.Count; i++) _props[i].Node.Visible = false;
     }

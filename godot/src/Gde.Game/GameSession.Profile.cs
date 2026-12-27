@@ -12,6 +12,7 @@ public sealed partial class GameSession
         Profile.World = factors => (Police.Settings, Traffic.DifficultyDensity) = (factors.Police, factors.Traffic);
         Vehicles.DriverDamage = player => Profile.Factors(player).VehicleDamage;
         Story.RewardScale = player => Profile.Factors(player).Income;
+        Story.DifficultyOf = player => Profile.Chosen(player) ?? Gde.Combat.Difficulty.Standaard;
         Simulation.Add(Profile);
     }
 }

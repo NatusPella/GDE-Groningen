@@ -1,5 +1,6 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
+using Gde.Combat;
 using Gde.Core;
 
 namespace Gde.Story;
@@ -18,6 +19,11 @@ public sealed class StoryRun
     public double Damage { get; internal set; }
     /// <summary>Started with the light help: more time, a wider meter, a chase that lets go later.</summary>
     public bool Help { get; internal set; }
+    /// <summary>The difficulty of whoever started it; a shared run has one clock and one set of chasers.</summary>
+    public Difficulty Level { get; internal set; } = Difficulty.Standaard;
+    /// <summary>A time limit of the data, on this run's difficulty and with the light help.</summary>
+    public double Limit(double seconds) => Math.Round(seconds * MissionPace.Of(Level).Time) * (Help ? StorySystem.HelpTime : 1);
+    internal HashSet<int> Told { get; } = [];
     internal double Age { get; set; }
     internal double StageAge { get; set; }
     internal double SceneSeconds { get; set; }
@@ -46,7 +52,7 @@ public sealed class StoryRun
         get
         {
             double? left = Step.TimeLimit > 0 ? TimeLeft : null;
-            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Current.TimeLimit * (Help ? StorySystem.HelpTime : 1) - StageAge);
+            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Limit(Current.TimeLimit) - StageAge);
             if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.MaxValue, WindowLeft);
             return left;
         }

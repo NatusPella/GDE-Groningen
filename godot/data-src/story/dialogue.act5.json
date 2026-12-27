@@ -2675,6 +2675,39 @@
    ]
   },
   {
+   "id": "M26.4:3-7",
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M26.4.3",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/bert_mijn_duiven_24ab59dc.mp3",
+     "seconds": 2.18
+    },
+    {
+     "speaker": "speaker.duivenmelker-bert",
+     "text": "story.scene.M26.4.4",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/duivenmelker_bert/ze_staan_klaar_jong_79334dc5.mp3",
+     "seconds": 1.98
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.M26.4.5",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/ik_fluit_87e258bc.mp3",
+     "seconds": 0.99
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.M26.4.6",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/anita/hij_fluit_61a5969f.mp3",
+     "seconds": 2.63
+    }
+   ]
+  },
+  {
    "id": "M26.4:7-14",
    "lines": [
     {
