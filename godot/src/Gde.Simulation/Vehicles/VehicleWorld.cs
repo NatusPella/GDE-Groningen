@@ -21,6 +21,9 @@ public interface IVehicleWorld
     /// <summary>Whether a boat floats here; a bridge over the water does not count.</summary>
     bool Floatable(double x, double y) => SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
 
+    /// <summary>Height of the water surface, where there is water.</summary>
+    double WaterLevel(double x, double y) => -2.3;
+
     /// <summary>0..1, lower on a wet road.</summary>
     double Grip(double x, double y) => 1;
 

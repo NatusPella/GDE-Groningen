@@ -22,7 +22,7 @@ public sealed partial class VehicleSystem
                 ["vertical"] = v.VerticalSpeed, ["pitch"] = v.Pitch, ["roll"] = v.Roll, ["health"] = v.Health, ["fuel"] = v.Fuel,
                 ["burn"] = v.BurnLeft, ["lever"] = v.Lever, ["rotor"] = v.Rotor, ["disabled"] = v.Disabled, ["wrecked"] = v.Wrecked,
                 ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["street"] = v.Street, ["stolenBy"] = v.StolenBy?.Value, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
-                ["sliding"] = v.Sliding, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
+                ["sliding"] = v.Sliding, ["sink"] = (int)v.Sink, ["sinkTime"] = v.SinkTime, ["sinkDir"] = v.SinkDirection, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
                 ["arm"] = v.ArmLift, ["bucket"] = v.BucketTilt, ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["nitro"] = v.Nitro,
                 ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
             });
@@ -61,6 +61,7 @@ public sealed partial class VehicleSystem
                 Foreign = B("foreign"), Street = o["street"].Flag(B("foreign")), Paint = o["paint"].Int(), Tuning = (TuningParts)o["tuning"].Int(), PedalTime = D("pedal"), HoldStill = D("hold"), HoldSign = D("holdSign"),
                 ArmLift = D("arm"), BucketTilt = D("bucket"), Manual = B("manual"), Gear = o["gear"].Int(1), HighBeam = B("high"),
                 Hazards = B("hazards"), Nitro = D("nitro"),
+                Sink = (SinkPhase)o["sink"].Int(), SinkTime = D("sinkTime"), SinkDirection = D("sinkDir"),
                 Sliding = B("sliding"), HitCooldown = D("hitCooldown"), ClimbOut = B("climbOut"), Towing = Link("towing"), TowedBy = Link("towedBy"),
             };
             var seats = o["seats"];

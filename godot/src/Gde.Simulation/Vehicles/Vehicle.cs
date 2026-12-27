@@ -15,6 +15,8 @@ public readonly record struct DriveBoost(double Speed, double Accel, double Brak
     public static readonly DriveBoost None = new(1, 1, 1, 1, false);
 }
 
+public enum SinkPhase : byte { None, Falling, Floating, Going, Sunk }
+
 /// <summary>State of one vehicle in the world. Only <see cref="VehicleSystem"/> changes it.</summary>
 public sealed class Vehicle
 {
@@ -44,6 +46,9 @@ public sealed class Vehicle
     public double Lever;
     public double Rotor;
     public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;
+    /// <summary>Over the edge of the water; anything but <see cref="SinkPhase.None"/> is no longer driven.</summary>
+    public SinkPhase Sink;
+    internal double SinkTime, SinkDirection;
     /// <summary>Relaxed flying climbs gently away after take-off.</summary>
     public bool ClimbOut;
     /// <summary>Somebody else's: the first player to drive it commits theft.</summary>

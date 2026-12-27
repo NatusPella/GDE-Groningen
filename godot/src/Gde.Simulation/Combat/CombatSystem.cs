@@ -293,6 +293,8 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
             case PlayerArrested a: Released(Get(a.Player)); break;
             case WantedChanged w: Get(w.Player).Stars = w.Stars; break;
             case PlayerSwimming s: Get(s.Player).Exhausted = s.Exhausted; break;
+            // hitting the water hurts (game/js/vehicle.js)
+            case PlayerPlunged p: Hurt(Get(p.Player), p.Small ? 5 : 10, DamageKind.Vehicle, context); break;
             case VehicleEntered v:
             {
                 var f = Get(v.Player);

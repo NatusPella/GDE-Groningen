@@ -95,7 +95,8 @@ public static partial class AudioCues
                 Add("npc_gasp", e.From, delay: 0.15);
                 break;
             case PlayerHurt e when e.Player == me: Add("synth_punch", gain: 0.6); break;
-            case PlayerSwimming e: At("plons_groot", places.Player(e.Player), 0.6); break;
+            case VehicleSplashed e: Add("plons_groot", e.Where); break;
+            case PlayerSwimming { Exhausted: false } e: At("plons_groot", places.Player(e.Player), 0.6); break;
 
             case WolfHowled e: Add("synth_howl", e.Where); break;
             case AnimalDiscovered e when e.Player == me: Add(Animal(e.Kind) ?? "ui_notify_pop"); break;

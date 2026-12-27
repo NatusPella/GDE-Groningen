@@ -17,6 +17,8 @@ public sealed partial class VehicleSystem
         if (v.Spec.Flies && !v.OnGround && !v.Wrecked) { Refuse(id, "airborne", context); return; }
         if (Math.Abs(v.Speed) > ExitSpeed) { Refuse(id, "moving", context); return; }
         var seat = v.SeatOf(id);
+        // out of a car in the water there is only the water to step into
+        if (v.Sink != SinkPhase.None) { IntoTheWater(v, seat, player, context); return; }
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), side = v.Spec.Radius + 0.7, end = v.Spec.Length / 2 + 0.7;
         var near = seat % 2 == 0 ? -1 : 1;
         for (var attempt = 0; attempt < 4; attempt++)

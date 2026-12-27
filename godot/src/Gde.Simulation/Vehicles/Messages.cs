@@ -40,6 +40,12 @@ public sealed record VehicleExploded(EntityId Vehicle, WorldPos Where) : IEvent;
 
 public sealed record VehicleWrecked(EntityId Vehicle) : IEvent;
 
+/// <summary>A vehicle hits the water.</summary>
+public sealed record VehicleSplashed(EntityId Vehicle, WorldPos Where) : IEvent;
+
+/// <summary>A player hits the water in or on a vehicle; small is a two-wheeler, which lets go at once.</summary>
+public sealed record PlayerPlunged(PlayerId Player, EntityId Vehicle, bool Small) : IEvent;
+
 public sealed record TyrePunctured(EntityId Vehicle) : IEvent;
 
 public sealed record FuelEmpty(EntityId Vehicle) : IEvent;
