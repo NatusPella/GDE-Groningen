@@ -22,6 +22,7 @@ public partial class Main
 {
     private string? _shots;
     private Queue<string> _films = new();
+    private Gde.Cutscenes.CutsceneDef? _madeFilm;
     private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
     private double[] _shotAt = [3, 11, 19, 28];
@@ -148,17 +149,29 @@ public partial class Main
     private void ShootFilms()
     {
         var id = _films.Peek();
-        if (_director!.Film(id) is not { } film)
+        // the return scenes (return.f1-pan) are made on the spot; the library of films does not hold those
+        if (_madeFilm?.Id != id && Gde.Story.ReturnScenes.All.FirstOrDefault(r => Gde.Cutscenes.ReturnFilm.SceneId(r) == id) is { } back)
+        {
+            var (made, spoken) = Gde.Cutscenes.ReturnFilm.Build(back, T);
+            // not behind whatever a new game opens with
+            _director!.Reset();
+            _director.Play(made, spoken);
+            (_madeFilm, _filmShot, _filmFrames) = (made, -1, 0);
+            return;
+        }
+        if ((_madeFilm?.Id == id ? _madeFilm : _director!.Film(id)) is not { } film)
         {
             GD.PushError("no film " + id);
             _films.Dequeue();
             if (_films.Count == 0) Quit();
             return;
         }
-        if (_director.Showing != id)
+        if (_director!.Showing != id)
         {
             if (_director.Playing) return;
-            foreach (var scene in film.Scenes) _director.Cue(_session.StoryContent.Scene(scene)!);
+            // a return scene is queued already
+            foreach (var scene in film.Scenes)
+                if (_session.StoryContent.Scene(scene) is { } known) _director.Cue(known);
             (_filmShot, _filmFrames) = (-1, 0);
             return;
         }
@@ -223,6 +236,8 @@ public partial class Main
                     "cheats" => _cheatPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
                 });
                 break;
+            // the licences page sits behind a tile of the menu; the package smoke test opens it directly
+            case "licences": AddChild(Ui.CreditsPage.Build(_texts)); break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
             case "rebind": Rebind(); break;
             // "map:province" shows the whole province, "goal:x;y" sets your own waypoint there

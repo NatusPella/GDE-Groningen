@@ -39,6 +39,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private readonly List<StoryRun> _missions = [];
     private int _lastRun;
 
+    /// <summary>Whether two players play the story together (<see cref="StoryGroups"/>); unset: everybody does.</summary>
+    public Func<PlayerId, PlayerId, bool>? Together { get; set; }
+
     public string Key => "story";
     public IReadOnlyList<StoryRun> Missions => _missions;
 
@@ -277,7 +280,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
         {
-            if (players[i].Id == p.Id || !players[i].Connected) continue;
+            if (players[i].Id == p.Id || !players[i].Connected || !WithRun(run, players[i].Id)) continue;
             var other = State(players[i].Id);
             if (other.Mission is null) Invite(run, other, context);
         }
@@ -294,8 +297,18 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         context.Publish(new MissionInvited(p.Id, run.Id, run.Step.Id, run.MemberList[0],
             !run.Step.Side && !p.Done.Contains(run.Step.Id) && content.IndexOf(run.Step.Id) > Next(p)));
 
+    // a mission belongs to the group of those on it; others neither hear of it nor step in
+    internal bool WithRun(StoryRun run, PlayerId player)
+    {
+        if (Together is null) return true;
+        foreach (var member in run.MemberList)
+            if (!Together(player, member)) return false;
+        return true;
+    }
+
     private bool MayJoin(StoryRun run, PlayerStory p)
     {
+        if (!WithRun(run, p.Id)) return false;
         if (Unmet(run.Step, p.Id) is not null) return false;
         if (run.Age <= JoinWindow) return true;
         // later than the window: never for races and timed missions, and not once the last stage runs
@@ -313,6 +326,33 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             Announce(run, p.Id, context);
             return;
         }
+    }
+
+    /// <summary>
+    /// A player left the group in the middle of a mission: those left behind change nothing, and the one who went
+    /// plays on from the same place in a run of their own.
+    /// </summary>
+    internal void Fork(PlayerId leaver, StoryGroups groups, SimContext context)
+    {
+        if (Find(leaver) is not { Mission: { } old } p || old.MemberList.All(m => groups.Together(leaver, m))) return;
+        var run = new StoryRun(++_lastRun, old.Step)
+        {
+            Stage = old.Stage, Count = old.Count, Held = old.Held, TimeLeft = old.TimeLeft, Damage = old.Damage, Help = old.Help,
+            Level = old.Level, QuickTime = old.QuickTime, TimeScale = old.TimeScale, CatchScale = old.CatchScale, Age = old.Age,
+            StageAge = old.StageAge, WindowLeft = old.WindowLeft, Extended = old.Extended, Forked = true,
+        };
+        foreach (var (tag, stage) in old.Tags) run.Tags[tag] = stage;
+        foreach (var subject in old.Seen) run.Seen.Add(subject);
+        run.Told.UnionWith(old.Told);
+        if (old.Watched.Contains(leaver)) run.Watched.Add(leaver);
+        if (old.HurtBy.TryGetValue(leaver, out var hurt)) run.HurtBy[leaver] = hurt;
+        if (old.Stars.TryGetValue(leaver, out var stars)) run.Stars[leaver] = stars;
+        old.MemberList.Remove(leaver);
+        run.MemberList.Add(leaver);
+        p.Mission = run;
+        _missions.Add(run);
+        Prepare(run);
+        Announce(run, leaver, context);
     }
 
     private void Drop(PlayerStory p, SimContext context)

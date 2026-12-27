@@ -88,6 +88,9 @@ internal sealed class HostRules : ISystem
         if (!Hosting) return;
         switch (happened)
         {
+            case Gde.Net.PlayerVotedOut gone:
+                _session.Groups.Forget(gone.Player);
+                break;
             case PlayerJoined joined when context.Find(joined.Player) is { Position: var at } && at == default:
                 _newcomers.Add(joined.Player);
                 _fresh.Add(joined.Player);

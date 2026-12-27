@@ -72,7 +72,7 @@ internal sealed partial class TileBaker
 
     private void IndexNodes(Road road)
     {
-        for (var i = 0; i < road.Points.Length; i++)
+        foreach (var i in road.Original)
         {
             var key = Node(road.Points[i]);
             if (!_nodes.TryGetValue(key, out var list)) _nodes[key] = list = [];
@@ -118,7 +118,7 @@ internal sealed partial class TileBaker
             Vector2 At(int k) => p + (outward * MathF.Sin(k * MathF.PI / 8) + side * MathF.Cos(k * MathF.PI / 8)) * radius;
             for (var k = 0; k < 8; k++)
                 Geometry.Triangle(mesh, Geometry.At(p, y), Geometry.At(At(k), y), Geometry.At(At(k + 1), y), Vector3.UnitY, color);
-            if (MathF.Abs(road.Z[end]) > 0.2f && !sidewalk)
+            if (MathF.Abs(road.Above[end]) > 0.2f && !sidewalk)
                 for (var k = 0; k < 8; k++)
                     Geometry.Triangle(Mesh(Cell(p), MeshKind.Drive), Geometry.At(p, y), Geometry.At(At(k), y), Geometry.At(At(k + 1), y), Vector3.UnitY, 0);
         }
@@ -204,7 +204,8 @@ internal sealed partial class TileBaker
             {
                 if (!_byGid.TryGetValue(a[0].GetInt64(), out var road)) continue;
                 var vertex = a[1].GetInt32();
-                if (vertex < 0 || vertex >= road.Points.Length) continue;
+                if (vertex < 0 || vertex >= road.Original.Length) continue;
+                vertex = road.Original[vertex];
                 arms.Add(new Arm(road, vertex, a[2].GetInt32(), a[3].GetInt32(), (float)a[4].GetDouble(), a[5].GetInt32() == 1));
             }
             if (arms.Count > 0) yield return (rows.Text("k", row), arms);
@@ -238,7 +239,7 @@ internal sealed partial class TileBaker
                     if (away.LengthSquared() > 0.01f) found.Add((road, vertex, d, Vector2.Normalize(away)));
                 }
             }
-            if (found.Count < 3 || found.Any(a => MathF.Abs(a.Road.Z[a.Vertex]) > 0.3f)) continue;
+            if (found.Count < 3 || found.Any(a => MathF.Abs(a.Road.Above[a.Vertex]) > 0.3f)) continue;
             var signalled = lights.Any(l => Vector2.DistanceSquared(l, p) < 900);
             var arms = new List<Arm>();
             foreach (var (road, vertex, d, direction) in found)
@@ -369,9 +370,10 @@ internal sealed partial class TileBaker
         var paint = (Paint & 0xffffff) | (SignInk.Flat << 24);
         foreach (var road in _roads)
         {
-            if (road.Name.Length == 0 || road.Bridge || road.Tunnel || !Cars(road) || road.Z.Any(z => MathF.Abs(z) > 0.3f)) continue;
-            var n = road.Points.Length;
-            foreach (var (a, b) in new[] { (road.Points[0], road.Points[1]), (road.Points[n - 1], road.Points[n - 2]) })
+            if (road.Name.Length == 0 || road.Bridge || road.Tunnel || !Cars(road) || road.Above.Any(z => MathF.Abs(z) > 0.3f)) continue;
+            var n = road.Original.Length;
+            Vector2 At(int i) => road.Points[road.Original[i]];
+            foreach (var (a, b) in new[] { (At(0), At(1)), (At(n - 1), At(n - 2)) })
             {
                 var length = Vector2.Distance(a, b);
                 if (length < textAt * 1.5f) continue;

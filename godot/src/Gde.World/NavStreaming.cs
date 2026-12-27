@@ -29,6 +29,20 @@ public sealed class WorldIndex
         return index;
     }
 
+    /// <summary>Whether the folder holds a world that can be read: its index and every pack the index names.</summary>
+    public static bool Complete(string worldDirectory)
+    {
+        if (!System.IO.File.Exists(Path.Combine(worldDirectory, "index.json"))) return false;
+        try
+        {
+            foreach (var file in Open(worldDirectory).Tiles.Values.Select(t => t.File).Distinct())
+                if (!System.IO.File.Exists(file)) return false;
+            return true;
+        }
+        // a damaged index is no world either
+        catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return false; }
+    }
+
     private void Add(string directory, string name, bool city)
     {
         using var json = JsonDocument.Parse(System.IO.File.ReadAllBytes(Path.Combine(directory, name)));

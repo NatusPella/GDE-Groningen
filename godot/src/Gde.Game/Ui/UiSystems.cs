@@ -53,6 +53,8 @@ public sealed class UiSystems
     public Func<Gde.Challenge.Choice>? HintChoice { get; init; }
     /// <summary>This side shows somebody else's game: no saving or loading.</summary>
     public Func<bool>? Guest { get; init; }
+    /// <summary>A test or screenshot run: it never saves by itself over the games of the player.</summary>
+    public Func<bool>? NoAutosave { get; init; }
     public Func<int>? Health { get; init; }
     /// <summary>The Dutch name of an area and of an achievement, for the big moments.</summary>
     public Func<string, string?>? AreaName { get; init; }

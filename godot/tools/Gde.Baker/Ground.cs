@@ -10,6 +10,8 @@ internal sealed partial class TileBaker
         Coping = Style.Rgb(0xb4ada0), Bank = Style.Rgb(GreenKinds.BankColour, Gde.World.Surface.Grass), Wet = Style.Rgb(0x1c3a30);
 
     private readonly List<(List<Vector2> Ring, float Level, bool Quay, bool Ditch, List<(Vector2, Vector2, Vector2)> Triangles)> _waters = [];
+    // the rings of the sea: the tide lifts them
+    private readonly HashSet<List<Vector2>> _seas = [];
     private readonly TriangleSet _water = new(), _holes = new();
     private readonly List<List<Vector2>> _ditches = [];
 
@@ -28,7 +30,15 @@ internal sealed partial class TileBaker
         return angle;
     }
 
-    private float Terrain(Vector2 p) => terrain?.Sample(originX + p.X, originY + p.Y) ?? 0;
+    private float Terrain(Vector2 p) => (float)ground(originX + p.X, originY + p.Y);
+
+    // the terrain at a world point, also over the border: a road goes on where the tile ends
+    private double ground(double x, double y)
+    {
+        var at = ((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000));
+        var raster = at == Heroes.Tile(originX, originY) ? terrain : rasters.GetValueOrDefault(at);
+        return raster?.Sample(x, y) ?? 0;
+    }
 
     private float WaterLevelAt(Vector2 p, float fallback)
     {
@@ -54,6 +64,7 @@ internal sealed partial class TileBaker
             }
             var ditch = t.Text("kind", row) == "sloot";
             if (ditch) _ditches.Add(ring);
+            if (t.Text("kind", row) == "zee") _seas.Add(ring);
             _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", ditch, triangles));
         }
     }
@@ -150,10 +161,12 @@ internal sealed partial class TileBaker
         Shores();
         foreach (var w in _waters)
         {
+            var sea = _seas.Contains(w.Ring);
             foreach (var (a, b, c) in w.Triangles)
             {
-                WaterSurface(a, b, c, w.Level, w.Ditch, w.Quay);
-                Coarse(_farWater, a, b, c, -0.2f, Wet);
+                WaterSurface(a, b, c, w.Level, w.Ditch, w.Quay, sea);
+                // alpha 4: open deep sea, which the tide lifts
+                Coarse(_farWater, a, b, c, -0.2f, sea ? Style.WithSurface(Wet, 4) : Wet);
             }
             Banks(w.Ring, w.Level, w.Quay);
         }

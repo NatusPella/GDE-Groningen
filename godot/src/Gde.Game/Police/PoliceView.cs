@@ -68,14 +68,11 @@ public partial class PoliceView : Node3D
         }
     }
 
-    private const int MaxMounted = 16;
     // apart from the ids of the fleets
-    private const long HorseRiders = 1L << 47;
-    private readonly List<(int Unit, WorldPos At, double Heading)> _mounted = [];
+    private readonly List<(int Unit, WorldPos At, double Heading, double Speed)> _mounted = [];
 
-    /// <summary>Draws the officers on the horses; the baked horse has nobody on it.</summary>
+    /// <summary>Draws the officers on the horses of <see cref="MountedHorses"/>.</summary>
     public IRiderSink? Riders { get; set; }
-    private readonly MultiMesh?[] _horses = new MultiMesh?[3];
 
     private static StandardMaterial3D Flat(Color color) => new()
     {
@@ -155,7 +152,7 @@ public partial class PoliceView : Node3D
                 fleet.Set(id, "stormvogel", ground, unit.Heading, Paint, unit.Speed, lights: VehicleLights.Siren, rider: true, who: new RiderWho(unit.Id, Police: true));
                 return true;
             case PoliceUnitKind.Horse:
-                _mounted.Add((unit.Id, ground, unit.Heading));
+                _mounted.Add((unit.Id, ground, unit.Heading, unit.Speed));
                 return true;
             case PoliceUnitKind.Helicopter:
                 // the unit is the spot of the searchlight; the machine hangs above and a little behind it
@@ -175,28 +172,25 @@ public partial class PoliceView : Node3D
         }
     }
 
-    // one multimesh per coat, made the first time a horse shows
-    private void DrawMounted(double originX, double originY)
+    private MountedHorses? _horses;
+
+    private void DrawMounted(double originX, double originY, Vector3 camera)
     {
-        foreach (var horses in _horses)
-            if (horses is not null) horses.VisibleInstanceCount = 0;
-        foreach (var (unit, at, heading) in _mounted)
+        if (_horses is null)
         {
-            var coat = unit % 3;
-            var horses = _horses[coat] ??= Many(Models.Extra(coat == 0 ? "politiepaard" : coat == 1 ? "politiepaard-3" : "politiepaard-1"), MaxMounted);
-            if (horses.VisibleInstanceCount == MaxMounted) continue;
-            var i = horses.VisibleInstanceCount;
-            var there = new Vector3((float)(at.X - originX), (float)at.Height, (float)(at.Y - originY));
-            horses.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), there));
-            Riders?.Ride(HorseRiders + unit, "politiepaard", there, (float)heading, 0, new RiderWho(unit, Police: true));
-            horses.VisibleInstanceCount = i + 1;
+            if (_mounted.Count == 0) return;
+            AddChild(_horses = new MountedHorses(GamePaths.Asset("models", "dieren")));
         }
+        _horses.Begin();
+        foreach (var (unit, at, heading, speed) in _mounted)
+            _horses.Set(unit, new Vector3((float)(at.X - originX), (float)at.Height, (float)(at.Y - originY)), (float)heading, speed, camera, Riders);
+        _horses.End();
     }
 
     public void Draw(float blend, double originX, double originY, double night, Vector3 camera, double time)
     {
         DrawTracers(originX, originY, time, _tracerGround);
-        DrawMounted(originX, originY);
+        DrawMounted(originX, originY, camera);
         var barriers = 0;
         var cones = 0;
         foreach (var (at, facing) in _blocks)

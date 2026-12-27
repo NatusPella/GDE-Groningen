@@ -13,6 +13,7 @@ public sealed partial class TerrainWorld
     private readonly Dictionary<(int, int), Source> _sources = [];
     private readonly Dictionary<(int, int), TerrainTile?> _tiles = [];
     private readonly Dictionary<(int, int), Dictionary<long, RoadProfile>> _profiles = [];
+    private readonly Dictionary<(int, int), TerrainRaster?> _rasters = [];
     private readonly Dictionary<(int, int), Task<TerrainTile?>> _coming = [];
     private readonly List<(int, int)> _drop = [];
     private Point[] _stations = [];
@@ -72,7 +73,22 @@ public sealed partial class TerrainWorld
         for (var y = j - 1; y <= j + 1; y++)
             foreach (var (gid, profile) in ProfilesOf(x, y))
                 profiles[gid] = profile;
-        return TerrainTile.Build(i, j, tables, raster, profiles);
+        return TerrainTile.Build(i, j, tables, raster, profiles, (x, y) =>
+        {
+            var at = TileOf(x, y);
+            return (at == (i, j) ? raster : RasterOf(at.I, at.J))?.Sample(x, y) ?? 0;
+        });
+    }
+
+    // only for the few roads that run on over the border of a tile
+    private TerrainRaster? RasterOf(int i, int j)
+    {
+        lock (_profiles)
+            if (_rasters.TryGetValue((i, j), out var known)) return known;
+        TerrainRaster? raster = null;
+        if (_sources.TryGetValue((i, j), out var source)) ReadTables(source, Gdt.RasterSection, out raster);
+        lock (_profiles) _rasters[(i, j)] = raster;
+        return raster;
     }
 
     /// <summary>True when the tile is in, or there is none to load. For whoever streams tiles in the background.</summary>
@@ -155,6 +171,8 @@ public sealed partial class TerrainWorld
     private void TrimProfiles()
     {
         lock (_profiles)
+        {
+            _rasters.Clear();
             foreach (var key in _profiles.Keys)
             {
                 var used = false;
@@ -163,6 +181,7 @@ public sealed partial class TerrainWorld
                     used |= _tiles.ContainsKey((i, j));
                 if (!used) _profiles.Remove(key);
             }
+        }
     }
 
     private TerrainTile? Tile(int i, int j)

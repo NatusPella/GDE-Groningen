@@ -4,7 +4,7 @@ using Gde.World;
 namespace Gde.Baker;
 
 /// <summary>Turns the tables of one tile into cells of triangles and instances, plus one coarse cell for far away.</summary>
-internal sealed partial class TileBaker(double originX, double originY, TerrainRaster? terrain, IReadOnlyDictionary<long, Profile> heights, BuildingRules rules, Heroes heroes, Scenery scenery, Details details)
+internal sealed partial class TileBaker(double originX, double originY, TerrainRaster? terrain, IReadOnlyDictionary<long, Profile> heights, BuildingRules rules, Heroes heroes, Scenery scenery, Details details, IReadOnlyDictionary<(int, int), TerrainRaster> rasters)
 {
     private readonly Dictionary<(int, int), BakedCell> _cells = [];
     private readonly BakedMesh _far = new() { Kind = MeshKind.BuildingFar };

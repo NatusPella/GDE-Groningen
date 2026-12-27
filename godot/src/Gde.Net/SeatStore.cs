@@ -1,5 +1,7 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Gde.Core;
 
 namespace Gde.Net;
 
@@ -31,9 +33,7 @@ public sealed class SeatStore(string? path = null)
         if (path is null) return;
         try
         {
-            var temporary = path + ".tmp";
-            File.WriteAllText(temporary, new JsonObject { [Root] = _seats.DeepClone() }.ToJsonString());
-            File.Move(temporary, path, overwrite: true);
+            AtomicFile.Write(path, Encoding.UTF8.GetBytes(new JsonObject { [Root] = _seats.DeepClone() }.ToJsonString()));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }

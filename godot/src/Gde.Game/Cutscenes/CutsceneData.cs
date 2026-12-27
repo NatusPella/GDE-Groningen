@@ -131,6 +131,9 @@ public sealed class CutsceneLibrary
         foreach (var c in All.Where(c => c.Scenes.Length > 0)) _byFirstScene.TryAdd(c.Scenes[0], c);
     }
 
+    /// <summary>A film staged at run time.</summary>
+    public void Add(CutsceneDef film) => _byFirstScene[film.Scenes[0]] = film;
+
     /// <summary>The film that starts with this story scene, or null when the scene is only spoken.</summary>
     public CutsceneDef? StartingWith(string scene) => _byFirstScene.GetValueOrDefault(scene);
 

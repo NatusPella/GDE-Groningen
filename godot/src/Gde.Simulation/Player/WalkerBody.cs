@@ -9,7 +9,7 @@ public enum WaterState { Dry, Falling, Swimming, Climbing }
 /// What a player on foot wants this step. <paramref name="Angle"/> is 0 to the north and grows to the east;
 /// <paramref name="Pace"/> is the speed on land in m/s, 0 when standing; <paramref name="Open"/> ignores walls.
 /// </summary>
-public readonly record struct WalkInput(double Angle, double Pace, bool Sprint, bool Crouch, bool Jump, bool Open);
+public readonly record struct WalkInput(double Angle, double Pace, bool Sprint, bool Crouch, bool Jump, bool Open, double Pole = 0);
 
 /// <summary>
 /// The body of one player on foot, from game/js/player.js: walking, falling off things, deep water, climbing
@@ -45,11 +45,20 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
     /// <summary>The way the body faces, as <see cref="WalkInput.Angle"/>.</summary>
     public double Facing { get; private set; }
 
+    // the pole vault under way
+    private readonly List<(double X, double Y, double Z)> _pole = new(PoleVault.Samples + 2);
+    private double _poleTime, _poleSeconds, _poleBase, _poleCool;
+
+    public bool Vaulting => _poleSeconds > 0;
+    /// <summary>The last step was asked for a vault that would not make it.</summary>
+    public bool VaultRefused { get; private set; }
+
     /// <summary>Puts the body somewhere at once: after driving, travelling, loading or being carried.</summary>
     public void Place(double x, double y, double z)
     {
         (X, Y, Z) = (x, y, z);
         (Water, _roof, _climbing, _spot, _vx, _vy, _grace, Speed) = (WaterState.Dry, null, null, false, 0, 0, 0, 0);
+        (_poleSeconds, _poleCool) = (0, 0);
         stance.Reset();
     }
 
@@ -59,6 +68,9 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
     {
         Speed = 0;
         _grace = Math.Max(0, _grace - delta);
+        VaultRefused = false;
+        _poleCool = Math.Max(0, _poleCool - delta);
+        if (Vaulting) { Vault(delta); return 0; }
         if (input.Pace > 0) Facing = input.Angle;
         if (_climbing is not null) { ClimbRoof(delta); return 0; }
         if (_roof is not null) return Perched(delta, input);
@@ -68,6 +80,16 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
 
         // a boat left in deep water, or a bridge that ends under the feet
         if (Deep(X, Y)) { IntoWater(); return 0; }
+        if (input.Pole >= PoleVault.MinCharge && !stance.Airborne && _poleCool <= 0)
+        {
+            if (!PoleVault.Plan(ground, X, Y, Z, Facing, input.Pole, _pole)) VaultRefused = true;
+            else
+            {
+                (_poleTime, _poleSeconds) = (0, PoleVault.Arc(input.Pole).Seconds);
+                _poleBase = Math.Min(Z, _pole[^1].Z);
+                return 0;
+            }
+        }
         if (input.Jump && !stance.Airborne)
         {
             if (RoofAhead(input, vehicles)) return 0;
@@ -76,6 +98,24 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         // standing still too: a car may stop on top of somebody, and they step out of it
         if (input.Pace > 0 || !solids.IsEmpty) Walk(delta, input, solids);
         return Water == WaterState.Dry ? stance.Step(delta, input.Crouch) : 0;
+    }
+
+    private void Vault(double delta)
+    {
+        var f = Math.Min(1, (_poleTime += delta) / _poleSeconds) * (_pole.Count - 1);
+        var i = Math.Min(_pole.Count - 2, (int)f);
+        var (a, b, w) = (_pole[i], _pole[i + 1], f - i);
+        (X, Y) = (a.X + (b.X - a.X) * w, a.Y + (b.Y - a.Y) * w);
+        Speed = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)) * (_pole.Count - 1) / _poleSeconds;
+        var height = a.Z + (b.Z - a.Z) * w;
+        if (_poleTime < _poleSeconds)
+        {
+            Z = _poleBase;
+            stance.Perch(Math.Max(0, height - _poleBase));
+            return;
+        }
+        (Z, _poleSeconds, _poleCool) = (_pole[^1].Z, 0, PoleVault.Cooldown);
+        stance.Reset();
     }
 
     private bool Deep(double x, double y) => ground.IsDeepWater(x, y) && !ground.CanStand(x, y, Z);

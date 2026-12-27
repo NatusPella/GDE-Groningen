@@ -25,7 +25,7 @@ public partial class LanTest : Node
     private int _phase;
     private WorldPos _start;
     private VotePanel _votes = null!;
-    private bool _voted, _staged;
+    private bool _voted, _staged, _split, _asked;
     private VoteOutcome? _outcome;
     private bool _hosting;
     private double _patience;
@@ -173,7 +173,13 @@ public partial class LanTest : Node
         }
         switch (_phase)
         {
-            case 0 when _session.Simulation.Players.Count == 2 && _phaseTime > 8:
+            // story groups: the guest goes its own way, anybody may ask it back, and it says yes
+            case 0 when !_asked && _session.Simulation.Players.Count == 2 && !_session.Groups.Together(_lan.Me, new PlayerId(2)):
+                _asked = true;
+                _lan.Submit(new Gde.Story.InviteToGroup(_lan.Me, new PlayerId(2)));
+                GD.Print("host: the guest plays its own story, asking it back");
+                break;
+            case 0 when _asked && _session.Groups.Together(_lan.Me, new PlayerId(2)) && _phaseTime > 8:
                 _lan.Submit(new StartParticipationCommand(_lan.Me, "test"));
                 Next("guest joined");
                 break;
@@ -230,10 +236,22 @@ public partial class LanTest : Node
         }
         foreach (var refused in _events.OfType<VehicleRefused>())
             if (refused.Player == _lan.Me) GD.Print($"guest: refused, {refused.Reason.Id}");
+        if (!_split && _phase == 1 && _lan.Role == LanRole.Guest && guest.TryGetMe(out _))
+        {
+            _split = true;
+            _lan.Submit(new Gde.Story.GoOwnStory(_lan.Me));
+        }
+        // the question is on the panel: J
+        if (_events.OfType<Gde.Story.GroupInvited>().Any(i => i.Player == _lan.Me))
+        {
+            _votes.Answer(true);
+            GD.Print("guest: said yes to playing together");
+        }
         _outcome ??= _events.OfType<VoteResolved>().FirstOrDefault()?.Outcome;
         switch (_phase)
         {
-            case 1 when guest.TryGetMe(out var me) && _phaseTime > 3:
+            // the living world reaches a guest with the shared save, once a second: on a busy machine that is later than 3 s
+            case 1 when guest.TryGetMe(out var me) && _phaseTime > 3 && (_lan.Session.Services.Scenes.Scenes.Length > 0 || _phaseTime > 30):
                 _start = me.Position;
                 int traffic = guest.Count("traffic"), walkers = guest.Count("walkers"), vehicles = guest.Count("vehicles");
                 GD.Print($"guest sees {traffic} traffic, {walkers} walkers, {vehicles} vehicles");

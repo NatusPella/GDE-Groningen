@@ -23,6 +23,10 @@ public sealed class Route
     private static double Distance((double X, double Y) a, (double X, double Y) b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
     public double Length => _along[^1];
+    public IEnumerable<(double X, double Y)> Points => _x.Zip(_y, static (x, y) => (x, y));
+
+    /// <summary>The same track the other way round.</summary>
+    public Route Reversed() => new([.. _x.Zip(_y, static (x, y) => (x, y)).Reverse()]);
     public bool Loop => Distance((_x[0], _y[0]), (_x[^1], _y[^1])) < 150;
 
     public (WorldPos Position, double Heading) At(double s)

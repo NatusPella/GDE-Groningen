@@ -47,6 +47,23 @@ public static class TerrainTests
     }
 
     [Test]
+    public static void TheTideLiftsTheSeaAndItsBoats()
+    {
+        var world = new TerrainWorld();
+        world.Add(TerrainTile.Build(0, 0, new Dictionary<int, Table>
+        {
+            [TerrainTile.Water] = Rows(
+                [("pts", Rect(500, 100, 540, 900)), ("kind", "zee"), ("lv", -2.3)],
+                [("pts", Rect(600, 100, 640, 900)), ("kind", "kanaal"), ("lv", -2.3)]),
+        }));
+        world.SeaLift = (_, _) => 1.5;
+        Check.That(Math.Abs(world.WaterLevel(520, 500) - (-0.8)) < 1e-9, "water level");
+        Check.That(Math.Abs((world.FloatHeight(520, 500) ?? 0) - (-0.8)) < 1e-9, "water level");
+        Check.That(Math.Abs((world.FloatHeight(620, 500) ?? 0) - (-2.3)) < 1e-9, "water level");
+        Check.That(world.FloatHeight(560, 500) is null, "land floats nothing");
+    }
+
+    [Test]
     public static void TerrainSurfaces()
     {
         var world = World();

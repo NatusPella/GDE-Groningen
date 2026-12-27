@@ -83,6 +83,8 @@ public partial class CutsceneView : Node3D
             var action = pose.Anim switch
             {
                 "walk" or "run" => CharacterAction.Move,
+                // sits still while speaking: the gestures of the talking clip look like a knot of hands up close
+                "rest" => CharacterAction.Move,
                 "wave" => CharacterAction.Wave,
                 "phone" => CharacterAction.Phone,
                 "clap" => CharacterAction.Clap,
