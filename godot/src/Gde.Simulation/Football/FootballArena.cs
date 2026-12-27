@@ -1,3 +1,4 @@
+using Gde.Progress;
 using Gde.Activities;
 using Gde.Core;
 
@@ -39,13 +40,16 @@ public sealed class FootballArena : ActivityArena
     private readonly Commentator? _commentator;
     private readonly List<CommentLine> _spoken = new(4);
 
+    private readonly bool _fiveASide;
+
     public FootballArena(FootballData data, RunSetup setup)
     {
         _coach = setup.Option == 3 && setup.Fixtures?.CanCoach(setup.Starter) == true;
         var plan = setup.Option == 2 || _coach ? setup.Fixtures?.PlanFor(setup.Starter) : null;
         _career = plan is not null;
         var random = new DeterministicRandom(setup.Seed);
-        var pitch = setup.Option == 0 ? Pitch.Small : Pitch.Big;
+        _fiveASide = setup.Option == 0;
+        var pitch = _fiveASide ? Pitch.Small : Pitch.Big;
         if (plan is null)
         {
             var opponents = data.Division("terp");
@@ -118,6 +122,8 @@ public sealed class FootballArena : ActivityArena
             }
             seat.Tell(new FootballMatchFinished(seat.Player, _career && seat.Seat == 0, _home, _away, goals, against,
                 own, mine?.Shots ?? 0, mine?.Passes ?? 0, mine?.Assists ?? 0, mine?.Tackles ?? 0, Match.Played / 60));
+            if (_fiveASide && goals > against) seat.Tell(new AchievementEarned(seat.Player, "voetbal_winst"));
+            if (own >= 3) seat.Tell(new AchievementEarned(seat.Player, "voetbal_hattrick"));
             seat.Complete(Math.Max(0, goals - against), medal);
         }
     }
