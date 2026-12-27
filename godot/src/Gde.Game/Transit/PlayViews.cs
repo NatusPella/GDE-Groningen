@@ -2,6 +2,8 @@ using Gde.Core;
 using Gde.Game.Controls;
 using Gde.Game.Craft;
 using Gde.Game.Ui;
+using Gde.SideJobs;
+using Texts = Gde.Game.Ui.Texts;
 using Gde.Transit;
 using Godot;
 
@@ -18,7 +20,9 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     private Camera3D? _before;
     private Node3D _glider = null!, _bird = null!;
     private int _lever;
-    private bool _prompting, _onFoot, _blocked;
+    private bool _prompting, _onFoot, _blocked, _driving;
+    private string _line = "";
+    private double _lineLeft;
     private WorldPos _at;
 
     /// <summary>Something here moves the player, so walking keys must not.</summary>
@@ -32,7 +36,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     {
         var layer = new CanvasLayer { Layer = 3 };
         AddChild(layer);
-        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(root);
         root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));
@@ -75,7 +79,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
 
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (happened is InputEventKey { Echo: true } || _blocked || !_onFoot && !Controlling) return;
+        if (happened is InputEventKey { Echo: true } || _blocked || !_onFoot && !Controlling && !_driving) return;
         var (id, input) = (me(), GameInput.Shared);
         bool Is(string action) => input.Pressed(happened, action);
         bool Key(Key key) => happened is InputEventKey { Pressed: true } k && k.PhysicalKeycode == key;
@@ -97,6 +101,15 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             if (!interact) return;
             send(new LeaveGlider(id));
         }
+        else if (session.Machinist is not null && _driving)
+        {
+            if (Key(Godot.Key.G)) send(new StartServiceCommand(id));
+            else if (Key(Godot.Key.O)) send(new ServiceDoorsCommand(id));
+            else if (Is("choose_1")) send(new ServiceChoiceCommand(id, 0));
+            else if (Is("choose_2")) send(new ServiceChoiceCommand(id, 1));
+            else if (Key(Godot.Key.Backspace)) send(new StopServiceCommand(id));
+            else return;
+        }
         else if (!_prompting) return;
         else if (Is("foot_use") && session.Trains?.CabNear(_at) is { } train) send(new DriveTrainCommand(id, train));
         else if (interact && session.Craft.Gliders.Near(_at.X, _at.Y)) send(new BoardGlider(id));
@@ -116,6 +129,9 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         var bird = session.Craft.Pigeons.Of(id);
         var atc = session.Craft.Atc.Of(id);
         var speed = session.Trains?.Driving(id);
+        var service = session.Machinist?.Describe(id);
+        _driving = speed is not null || service is not null;
+        _lineLeft -= delta;
 
         _prompting = _onFoot && !Controlling && speed is null;
         Say(_prompt, !_prompting ? null
@@ -130,7 +146,8 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             var lever = input.Strength("vehicle_gas") > 0.2 ? 1 : input.Strength("vehicle_brake") > 0.2 ? -1 : 0;
             if (lever != _lever) send(new ThrottleCommand(id, _lever = lever));
             Say(_info, T("transit.train.speed", (int)Math.Round(metres * 3.6),
-                T(lever > 0 ? "transit.train.power" : lever < 0 ? "transit.train.braking" : "transit.train.coast")));
+                T(lever > 0 ? "transit.train.power" : lever < 0 ? "transit.train.braking" : "transit.train.coast"))
+                + "\n" + Board(service));
         }
         else _lever = 0;
 
@@ -152,7 +169,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         else if (atc is not null)
             Say(_info, string.Join("\n", T("transit.atc.title", atc.Done + 1, AtcSystem.Requests, atc.Good), T($"transit.atc.{atc.Ask}", atc.Callsign),
                 atc.Busy > 0 ? T("transit.atc.busy", (int)Math.Ceiling(atc.Busy)) : T("transit.atc.free"), T("transit.atc.help")));
-        else if (speed is null) Say(_info, null);
+        else if (speed is null) Say(_info, service is null ? null : Board(service));
 
         _glider.Visible = glider is not null;
         _bird.Visible = bird is not null;
@@ -161,6 +178,35 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
             _before.MakeCurrent();
             _before = null;
         }
+    }
+
+    /// <summary>A line of the running service, under the speed.</summary>
+    public void Handle(IEvent happened)
+    {
+        if (happened is MachinistNotice n && n.Player == me()) (_line, _lineLeft) = (Fill(n.Text, n.Args), 6);
+        else if (happened is ServiceFinished f && f.Player == me())
+            (_line, _lineLeft) = (f.Pay > 0 ? T("sidejobsui.train.paid", f.Pay, f.Result.Riders, T($"sidejobs.flavor.medal.{f.Medal}")) : T($"sidejobs.flavor.medal.{f.Medal}"), 8);
+    }
+
+    private string Fill(TextKey key, string[] args)
+    {
+        var text = texts[key];
+        // the conductor's question comes with its two answers
+        if (args.Length == 2 && !text.Contains("{0}")) return $"{text}  1: {texts[new TextKey(args[0])]} · 2: {texts[new TextKey(args[1])]}";
+        for (var i = 0; i < args.Length; i++) text = text.Replace($"{{{i}}}", args[i]);
+        return text.Replace("{G}", "G");
+    }
+
+    private string Board(ServiceView? v)
+    {
+        var line = _lineLeft > 0 ? "\n" + _line : "";
+        if (v is null) return T("sidejobsui.train.offer") + line;
+        if (v.Done) return T("sidejobsui.train.done", string.Join(" ", v.Scores), v.Pay) + line;
+        var board = T("sidejobsui.train.board", v.Stop + 1, v.Stops, v.Station ?? "", v.ToStop, v.LimitKmh, v.BrakeMetres, v.DelaySeconds, v.Riders);
+        if (v.Doors) board += "\n" + T("sidejobsui.train.doors");
+        if (v.Kmh > v.LimitKmh + 3 && !v.Doors) board += "\n" + T("sidejobs.lit.te_hard_rem_af");
+        else if (v.Ahead is { } ahead) board += "\n" + Fill(ahead, v.AheadArgs ?? []);
+        return board + line + "\n" + T("sidejobsui.train.keys");
     }
 
     private void Fly(Node3D model, double x, double y, double height, double heading, float roll, float back, float up, double originX, double originY, double delta)

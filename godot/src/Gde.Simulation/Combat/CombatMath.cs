@@ -22,17 +22,17 @@ public static class CombatMath
         return !(s >= HitMinSpeed) ? HitTier.None : s < FlingSpeed ? HitTier.Bump : s < OverrunSpeed ? HitTier.Fling : HitTier.Overrun;
     }
 
-    /// <summary>What blood a hit shows. Gore off or a child: nothing, the ragdoll stays.</summary>
-    public static GorePlan Gore(HitTier tier, bool dead, bool light, bool goreOn, bool child)
+    /// <summary>What blood a hit shows. Gore off: nothing, the ragdoll stays.</summary>
+    public static GorePlan Gore(HitTier tier, bool dead, bool light, bool goreOn)
     {
-        if (!goreOn || child || tier is HitTier.None or HitTier.Bump) return default;
+        if (!goreOn || tier is HitTier.None or HitTier.Bump) return default;
         return tier == HitTier.Fling
             ? new GorePlan(false, dead, dead ? 0.5 : 0.3, dead && !light)
             : new GorePlan(dead && !light, dead, 1, !light);
     }
 
-    /// <summary>A cyclist knocked over (ADR 0065): injury by impact speed; blood only with gore on and never for a child.</summary>
-    public static RiderInjury Rider(double bikeSpeed, double closing, bool melee, bool goreOn, bool child)
+    /// <summary>A cyclist knocked over (ADR 0065): injury by impact speed; blood only with gore on.</summary>
+    public static RiderInjury Rider(double bikeSpeed, double closing, bool melee, bool goreOn)
     {
         static double F(double v) => double.IsFinite(v) ? Math.Abs(v) : 0;
         var impact = F(bikeSpeed) + F(closing) * (melee ? 0.9 : 0.6);
@@ -44,7 +44,7 @@ public static class CombatMath
             RiderTier.Heavy => (Math.Min(27, 17 + impact * 0.9), 3.4, 1.0, 0.45, 12.0),
             _ => (100.0, 4.0, 1.3, 0.7, 0.0),
         };
-        var shown = goreOn && !child;
+        var shown = goreOn;
         return new RiderInjury(tier, Math.Round(damage), lie, shown ? blood : 0, shown ? spray : 0, limp);
     }
 

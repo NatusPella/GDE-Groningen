@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -46,11 +47,12 @@ public sealed class GhostTrack
         return list;
     }
 
-    internal static GhostTrack Load(JsonArray list)
+    internal static GhostTrack Load(IEnumerable<JsonNode> saved)
     {
         var track = new GhostTrack();
+        var list = saved.ToList();
         if (list.Count % 3 != 0) return track;
-        foreach (var v in list) track._samples.Add((float)v!.GetValue<double>());
+        foreach (var v in list) track._samples.Add((float)v.Num());
         return track;
     }
 }
@@ -78,10 +80,10 @@ public sealed partial class ActivitySystem
         return list;
     }
 
-    private void LoadGhosts(JsonArray? list)
+    private void LoadGhosts(IEnumerable<JsonNode> list)
     {
         _ghosts.Clear();
-        foreach (var g in list ?? [])
-            _ghosts[(g!["player"]!.GetValue<int>(), g["key"]!.GetValue<string>())] = GhostTrack.Load(g["path"]!.AsArray());
+        foreach (var g in list)
+            _ghosts[(g["player"].Int(), g["key"].Text())] = GhostTrack.Load(g["path"].Items());
     }
 }

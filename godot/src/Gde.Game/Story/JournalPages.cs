@@ -4,34 +4,111 @@ using Gde.Story;
 
 namespace Gde.Game.Story;
 
-/// <summary>The story so far: what is next, and the steps already done, newest first.</summary>
-public sealed class JournalPages(StorySystem story, StoryContent content, Func<TextKey, string> texts) : Pages(texts)
+/// <summary>
+/// The story diary of one player: what is next with the card of the running mission, every step done, the people met,
+/// what is known and the chapters.
+/// </summary>
+public sealed class JournalPages(StorySystem story, StoryContent content, TalkContent talk, Func<BriefStage?> card, Action replay,
+    Func<TextKey, string> texts) : Pages(texts)
 {
-    private const int Shown = 40;
+    private string? _person;
 
     public override string Icon => "book-open";
     public override string Title => T("story.ui.journal");
 
-    public override IReadOnlyList<string> Tabs => [T("story.ui.now"), T("story.ui.past")];
+    public override IReadOnlyList<string> Tabs =>
+        [T("story.ui.now"), T("story.ui.past"), T("story.ui.people"), T("story.ui.clues"), T("story.ui.chapters")];
+
+    public override void Opened() => _person = null;
 
     public override Sheet Build(int tab)
     {
         var sheet = new Sheet();
-        if (tab == 0)
+        switch (tab)
         {
-            if (story.CurrentStep(Me) is not { } step) sheet.Line(T("story.ui.end"));
-            else Entry(sheet, step);
-            return sheet;
+            case 0: Now(sheet); break;
+            case 1: Past(sheet); break;
+            case 2: People(sheet); break;
+            case 3: Clues(sheet); break;
+            default: Chapters(sheet); break;
         }
-        var count = 0;
-        for (var i = content.Steps.Length - 1; i >= 0 && count < Shown; i--)
-            if (story.IsDone(Me, content.Steps[i].Id))
-            {
-                Entry(sheet, content.Steps[i]);
-                count++;
-            }
-        if (count == 0) sheet.Line(T("story.ui.nothing"));
+        if (sheet.Rows.Count == 0) sheet.Line(T("story.ui.nothing"));
         return sheet;
+    }
+
+    private bool Done(string step) => story.IsDone(Me, step);
+
+    private void Now(Sheet sheet)
+    {
+        if (story.CurrentStep(Me) is not { } step)
+        {
+            sheet.Line(T("story.ui.end"));
+            return;
+        }
+        Entry(sheet, step);
+        if (card() is { } running)
+            foreach (var (label, text) in new[] { ("story.ui.goal", running.Goal), ("story.ui.pressure", running.Pressure), ("story.ui.outcome", running.Outcome) })
+                if (text is not null) sheet.Line(F(label, T(text)));
+    }
+
+    // newest first, under the chapter it belongs to
+    private void Past(Sheet sheet)
+    {
+        string? chapter = null;
+        for (var i = content.Steps.Length - 1; i >= 0; i--)
+        {
+            var step = content.Steps[i];
+            if (!Done(step.Id)) continue;
+            var part = Array.Find(talk.Diary.Parts, p => p.Steps.Contains(step.Id));
+            if (part is not null && part.Id != chapter)
+            {
+                chapter = part.Id;
+                sheet.Heading(T(part.Title));
+            }
+            Entry(sheet, step);
+            if (step.Done is { } said) sheet.Line(T(said));
+        }
+    }
+
+    private void People(Sheet sheet)
+    {
+        var known = Diary.Known(talk.Diary, content, Done);
+        if (known.Find(c => c.Id == _person) is { } who)
+        {
+            sheet.Line("", new Choice(T("story.ui.back"), Local: () => _person = null));
+            sheet.Heading(T(who.Name));
+            foreach (var text in new[] { who.Role, who.Bio, Diary.Relation(who, Done) })
+                if (text is not null) sheet.Line(T(text));
+            if (who.Quote is { } quote) sheet.Line(F("story.ui.quote", T(quote)));
+            foreach (var fact in Diary.Facts(who, Done)) sheet.Line(F("story.ui.fact", T(fact.Label), T(fact.Text)));
+            return;
+        }
+        foreach (var c in known)
+            sheet.Line(c.Role is { } role ? F("story.ui.fact", T(c.Name), T(role)) : T(c.Name),
+                new Choice(T("story.ui.more"), Local: () => _person = c.Id));
+        var strangers = talk.Diary.Characters.Length - known.Count;
+        if (strangers > 0) sheet.Line(F("story.ui.strangers", strangers));
+    }
+
+    private void Clues(Sheet sheet)
+    {
+        foreach (var clue in Diary.Clues(talk.Diary, Done).Reverse())
+        {
+            sheet.Heading(T(clue.Title));
+            sheet.Line(T(clue.Text));
+        }
+    }
+
+    private void Chapters(Sheet sheet)
+    {
+        foreach (var part in Diary.Parts(talk.Diary, Done, story.CurrentStep(Me)?.Id))
+        {
+            sheet.Heading(part.Date is { } date ? F("story.ui.fact", T(part.Title), T(date)) : T(part.Title));
+            if (part.Why is { } why) sheet.Line(T(why));
+            foreach (var line in part.Recap)
+                if (line.After is null || Done(line.After)) sheet.Line(T(line.Text));
+        }
+        if (Done("M00")) sheet.Line(T("story.ui.opening"), new Choice(T("story.ui.replay"), Local: replay));
     }
 
     private void Entry(Sheet sheet, StepDef step)

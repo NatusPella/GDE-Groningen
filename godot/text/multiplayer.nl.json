@@ -1,5 +1,10 @@
 {
   "multiplayer.title": "Samen spelen",
+  "multiplayer.lobby.wait": "Eerst in de wachtkamer",
+  "multiplayer.lobby.title": "Wachtkamer",
+  "multiplayer.lobby.alone": "Wacht op een medespeler: starten kan met minstens twee spelers.",
+  "multiplayer.lobby.ready": "Iedereen is er? Elke speler kan starten; jullie zien de opening samen.",
+  "multiplayer.lobby.start": "Spel starten",
   "multiplayer.host": "Spel openen",
   "multiplayer.join": "Meedoen met een code",
   "multiplayer.join_address": "Meedoen op adres",
@@ -95,5 +100,6 @@
   "multiplayer.page.give": "Geef €{0}",
   "multiplayer.page.pings": "Roepen: 7 is Kom hier, 8 is Help!, 9 is Kijk daar.",
   "multiplayer.phrases.on": "Zinnen en emotes aanzetten",
-  "multiplayer.phrases.off": "Zinnen en emotes uitzetten"
+  "multiplayer.phrases.off": "Zinnen en emotes uitzetten",
+  "multiplayer.open_session": "Open spel"
 }

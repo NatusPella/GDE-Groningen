@@ -5,10 +5,12 @@ namespace Gde.Game.Map;
 /// <summary>Textures of the base map pyramid and of the explored map; main thread only.</summary>
 public sealed class ProvinceImages(Pyramid? pyramid)
 {
-    private const int Capacity = 96, LoadsPerDraw = 3, FogAlpha = 219;
+    private const int Capacity = 96, LoadsPerDraw = 1, Decoders = 6, FogAlpha = 219;
 
     private readonly Dictionary<(int, int, int), (ImageTexture? Texture, long Used)> _textures = [];
     private long _use;
+    // decoded on a worker: reading and unpacking a picture on the game thread costs several milliseconds each
+    private readonly Dictionary<(int, int, int), Task<Image?>> _decoding = [];
     private byte[]? _pixels;
     private ImageTexture? _fog;
     private FogMask? _fogOf;
@@ -54,12 +56,31 @@ public sealed class ProvinceImages(Pyramid? pyramid)
             _textures[key] = (entry.Texture, ++_use);
             return entry.Texture;
         }
-        if (loads-- <= 0) return null;
-        var path = pyramid!.File(level, x, y);
-        var texture = System.IO.File.Exists(path) && Image.LoadFromFile(path) is { } image ? ImageTexture.CreateFromImage(image) : null;
+        if (!_decoding.TryGetValue(key, out var decoding))
+        {
+            if (_decoding.Count >= Decoders && !Forget()) return null;
+            var path = pyramid!.File(level, x, y);
+            _decoding[key] = Task.Run(() => System.IO.File.Exists(path) ? Image.LoadFromFile(path) : null);
+            return null;
+        }
+        if (!decoding.IsCompleted || loads-- <= 0) return null;
+        _decoding.Remove(key);
+        var texture = decoding.IsCompletedSuccessfully && decoding.Result is { } image ? ImageTexture.CreateFromImage(image) : null;
         if (_textures.Count >= Capacity) _textures.Remove(_textures.MinBy(t => t.Value.Used).Key);
         _textures[key] = (texture, ++_use);
         return texture;
+    }
+
+    // one that is done and was not asked for again: the view has moved on
+    private bool Forget()
+    {
+        foreach (var (key, decoding) in _decoding)
+        {
+            if (!decoding.IsCompleted) continue;
+            _decoding.Remove(key);
+            return true;
+        }
+        return false;
     }
 
     /// <summary>Paper over everything this player has not seen; rebuilt at most twice a second.</summary>

@@ -48,7 +48,7 @@ public partial class CompassView(Texts texts) : VBoxContainer
         _ring.DrawCircle(centre, Side / 2 - 2, UiTheme.Paper);
         _ring.DrawArc(centre, Side / 2 - 2, 0, Mathf.Tau, 48, UiTheme.Ink, 3, true);
         var north = Vector2.Up.Rotated((float)_bearing.North);
-        _ring.DrawString(GetThemeDefaultFont(), centre + north * (Side / 2 - 13) + new Vector2(-5, 5), texts[new("map.north")], fontSize: 14, modulate: UiTheme.Ink);
+        _ring.DrawString(GetThemeDefaultFont(), centre + north * (Side / 2 - 13) + new Vector2(-5, 5), texts[new("map.north")], fontSize: 16, modulate: UiTheme.Ink);
         if (_bearing.Metres < Bearing.Near)
         {
             _ring.DrawCircle(centre, 9, UiTheme.Green);

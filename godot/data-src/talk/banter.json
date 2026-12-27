@@ -1,0 +1,2924 @@
+{
+ "format": 1,
+ "exchanges": [
+  {
+   "id": "n-M04.5",
+   "trigger": "after:M04:pass",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M04.5.0",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_0_t_ccd69d.mp3",
+     "seconds": 1.22
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M04.5.1",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_1_a_1189ed.mp3",
+     "seconds": 3.32
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M04.5.2",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_2_t_e95cbe.mp3",
+     "seconds": 2.37
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M04.5.3",
+     "clip": "audio/voicelines/lines/anita/als_het_niet_gaat_zoals_het_moet_c096e57e.mp3",
+     "seconds": 2.94
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M04.5.4",
+     "clip": "audio/voicelines/banter/h4-pass-tegeltje_4_t_9c4571.mp3",
+     "seconds": 2.89
+    }
+   ]
+  },
+  {
+   "id": "n-B1-0",
+   "trigger": "idle",
+   "needs": [],
+   "until": [
+    "M07"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-0.0",
+     "clip": "audio/voicelines/lines/tammo/dat_is_de_krolbrug_hij_gaat_zo_o_cb4cc8f7.mp3",
+     "seconds": 2.11
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1-0.1",
+     "clip": "audio/voicelines/lines/anita/dat_is_een_regel_geen_brug_df6c3b96.mp3",
+     "seconds": 2.28
+    }
+   ]
+  },
+  {
+   "id": "n-B1-1",
+   "trigger": "idle",
+   "needs": [],
+   "until": [
+    "M07"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-1.0",
+     "clip": "audio/voicelines/lines/tammo/dat_is_de_kiekdeuse_8b44a83a.mp3",
+     "seconds": 1.42
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1-1.1",
+     "clip": "audio/voicelines/lines/anita/dat_is_het_forum_3df26169.mp3",
+     "seconds": 1.73
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-1.2",
+     "clip": "audio/voicelines/banter/h10-pass-team_4_t_cc5cf0.mp3",
+     "seconds": 1.1
+    }
+   ]
+  },
+  {
+   "id": "n-B1-2",
+   "trigger": "idle",
+   "needs": [],
+   "until": [
+    "M07"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-2.0",
+     "clip": "audio/voicelines/lines/tammo/daar_gaat_tessa_de_wandelende_en_4e7e7a2b.mp3",
+     "seconds": 3.52
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1-2.1",
+     "clip": "audio/voicelines/lines/anita/ik_ken_grunn_van_de_passagiersst_265780de.mp3",
+     "seconds": 3.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-2.2",
+     "clip": "audio/voicelines/lines/tammo/dan_ken_je_het_slecht_04ba58d1.mp3",
+     "seconds": 1.54
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1-2.3",
+     "clip": "audio/voicelines/lines/anita/dan_laat_jij_het_me_zien_de288af7.mp3",
+     "seconds": 1.84
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-2.4",
+     "clip": "audio/voicelines/lines/tammo/reken_op_een_rondleiding_d42fb457.mp3",
+     "seconds": 1.57
+    }
+   ]
+  },
+  {
+   "id": "n-B1-3",
+   "trigger": "idle",
+   "needs": [],
+   "until": [
+    "M07"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-3.0",
+     "clip": "audio/voicelines/lines/tammo/de_ring_daar_sta_ik_elke_dag_201234dc.mp3",
+     "seconds": 2.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1-3.1",
+     "clip": "audio/voicelines/lines/anita/daar_sta_je_alleen_als_je_omrijd_f0243200.mp3",
+     "seconds": 2.11
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1-3.2",
+     "clip": "audio/voicelines/lines/tammo/ik_haat_omleidingen_1f85b581.mp3",
+     "seconds": 1.79
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1-3.3",
+     "clip": "audio/voicelines/lines/anita/je_haat_alles_wat_langer_duurt_d_5523ab6f.mp3",
+     "seconds": 2.17
+    }
+   ]
+  },
+  {
+   "id": "n-B1.1-0",
+   "trigger": "idle",
+   "needs": [],
+   "until": [
+    "M07"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1.1-0.0",
+     "clip": "audio/voicelines/lines/anita/waarom_denkt_iedereen_dat_wij_ee_06e3818b.mp3",
+     "seconds": 2.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1.1-0.1",
+     "clip": "audio/voicelines/lines/tammo/wij_delen_een_koelkast_b1c77566.mp3",
+     "seconds": 1.18
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1.1-0.2",
+     "clip": "audio/voicelines/lines/anita/dat_is_geen_argument_a460f66b.mp3",
+     "seconds": 1.91
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1.1-0.3",
+     "clip": "audio/voicelines/lines/tammo/het_is_een_hele_goede_koelkast_2dd411ff.mp3",
+     "seconds": 1.75
+    }
+   ]
+  },
+  {
+   "id": "n-B1.2-0",
+   "trigger": "idle",
+   "needs": [],
+   "until": [
+    "M07"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1.2-0.0",
+     "clip": "audio/voicelines/lines/anita/kijk_een_mus_af57b7fc.mp3",
+     "seconds": 1.16
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1.2-0.1",
+     "clip": "audio/voicelines/lines/tammo/eigenlijk_een_ringmus_hij_heeft__b67df498.mp3",
+     "seconds": 2.75
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1.2-0.2",
+     "clip": "audio/voicelines/lines/anita/dat_is_het_leukste_wat_je_vandaa_e6e26c77.mp3",
+     "seconds": 3.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1.2-0.3",
+     "clip": "audio/voicelines/lines/tammo/het_was_het_enige_ac7e1924.mp3",
+     "seconds": 1.64
+    }
+   ]
+  },
+  {
+   "id": "n-B1.3-0",
+   "trigger": "idle",
+   "needs": [],
+   "until": [
+    "M07"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1.3-0.0",
+     "clip": "audio/voicelines/lines/anita/vraag_van_de_dag_hoe_lang_kan_ee_410982c7.mp3",
+     "seconds": 4.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1.3-0.1",
+     "clip": "audio/voicelines/lines/tammo/dat_hangt_van_de_jas_af_8fc2a60c.mp3",
+     "seconds": 1.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B1.3-0.2",
+     "clip": "audio/voicelines/lines/anita/dat_is_een_prijs_geen_antwoord_d5c13eed.mp3",
+     "seconds": 2.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B1.3-0.3",
+     "clip": "audio/voicelines/lines/tammo/het_is_een_eerlijk_antwoord_9f34899b.mp3",
+     "seconds": 1.67
+    }
+   ]
+  },
+  {
+   "id": "n-M07.4",
+   "trigger": "after:M07:pass",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M07.4.0",
+     "clip": "audio/voicelines/banter/h8-pass-fierljepper_0_t_6f734b.mp3",
+     "seconds": 1.65
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M07.4.1",
+     "clip": "audio/voicelines/banter/h8-pass-fierljepper_1_a_9ca1d5.mp3",
+     "seconds": 2.13
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M07.4.2",
+     "clip": "audio/voicelines/banter/h8-pass-fierljepper_2_t_e4a8ee.mp3",
+     "seconds": 0.85
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M07.4.3",
+     "clip": "audio/voicelines/lines/anita/tammo_970a6793.mp3",
+     "seconds": 0.98
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M07.4.4",
+     "clip": "audio/voicelines/banter/h8-pass-fierljepper_4_t_139a72.mp3",
+     "seconds": 1.29
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M07.4.5",
+     "clip": "audio/voicelines/banter/h8-pass-fierljepper_5_a_cf2581.mp3",
+     "seconds": 2.06
+    }
+   ]
+  },
+  {
+   "id": "n-M08.4",
+   "trigger": "after:M08:pass",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M08.4.0",
+     "clip": "audio/voicelines/banter/h12-pass-niettegenhaar_0_a_60ebe7.mp3",
+     "seconds": 2.98
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M08.4.1",
+     "clip": "audio/voicelines/banter/h12-pass-niettegenhaar_1_t_a78349.mp3",
+     "seconds": 2.11
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M08.4.2",
+     "clip": "audio/voicelines/lines/anita/tammo_970a6793.mp3",
+     "seconds": 0.98
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M08.4.3",
+     "clip": "audio/voicelines/banter/h12-pass-niettegenhaar_3_t_82da54.mp3",
+     "seconds": 2.9
+    }
+   ]
+  },
+  {
+   "id": "n-M10.4",
+   "trigger": "after:M10:pass",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M10.4.0",
+     "clip": "audio/voicelines/lines/anita/hij_kijkt_eerst_of_de_koffer_dro_1039545e.mp3",
+     "seconds": 3.9
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M10.4.1",
+     "clip": "audio/voicelines/lines/tammo/dat_is_een_prioriteit_aac6cc6b.mp3",
+     "seconds": 1.89
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M10.4.2",
+     "clip": "audio/voicelines/lines/anita/dat_is_liefde_of_een_contract_96fb3017.mp3",
+     "seconds": 2.07
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M10.4.3",
+     "clip": "audio/voicelines/lines/tammo/bij_hem_is_dat_hetzelfde_2d83f938.mp3",
+     "seconds": 1.76
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M10.4.4",
+     "clip": "audio/voicelines/lines/tammo/of_hij_mist_haar_dat_staat_niet__09360fa0.mp3",
+     "seconds": 2.67
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M10.4.5",
+     "clip": "audio/voicelines/lines/anita/hij_heeft_een_brief_wij_hebben_e_d0deedc2.mp3",
+     "seconds": 2.83
+    }
+   ]
+  },
+  {
+   "id": "n-M10.5",
+   "trigger": "after:M10:pass",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M10.5.0",
+     "clip": "audio/voicelines/lines/tammo/ik_wil_dit_niet_kwijt_99d79126.mp3",
+     "seconds": 2.1
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M10.5.1",
+     "clip": "audio/voicelines/lines/anita/de_escapade_die_wil_niemand_hebb_65361ae8.mp3",
+     "seconds": 4.75
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M10.5.2",
+     "clip": "audio/voicelines/lines/tammo/nee_dit_alles_7ea1851f.mp3",
+     "seconds": 2.78
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M10.5.3",
+     "clip": "audio/voicelines/lines/anita/de_recepten_oma_heeft_kopiee_n_fecd25aa.mp3",
+     "seconds": 2.9
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-M10.5.4",
+     "clip": "audio/voicelines/lines/tammo/ik_bedoel_ik_blijf_a2a85644.mp3",
+     "seconds": 1.6
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-M10.5.5",
+     "clip": "audio/voicelines/lines/anita/natuurlijk_blijf_je_je_hebt_een__630c4b10.mp3",
+     "seconds": 2.91
+    }
+   ]
+  },
+  {
+   "id": "n-B2-0",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-0.0",
+     "clip": "audio/voicelines/lines/anita/kijk_dat_is_de_waddenzee_06807efb.mp3",
+     "seconds": 2.15
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2-0.1",
+     "clip": "audio/voicelines/lines/tammo/een_groot_nat_veld_fde19033.mp3",
+     "seconds": 1.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-0.2",
+     "clip": "audio/voicelines/lines/anita/het_is_werelderfgoed_b6d3b3d8.mp3",
+     "seconds": 2.14
+    }
+   ]
+  },
+  {
+   "id": "n-B2-1",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2-1.0",
+     "clip": "audio/voicelines/lines/tammo/dan_is_het_een_groot_nat_erfgoed_30b97353.mp3",
+     "seconds": 2.46
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-1.1",
+     "clip": "audio/voicelines/lines/anita/daar_een_kerk_honderd_kerken_in__d597cc32.mp3",
+     "seconds": 3.16
+    }
+   ]
+  },
+  {
+   "id": "n-B2-2",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2-2.0",
+     "clip": "audio/voicelines/lines/tammo/voor_honderd_mensen_a5bea9be.mp3",
+     "seconds": 1.99
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-2.1",
+     "clip": "audio/voicelines/lines/anita/voor_honderd_keer_e_e_n_2d9aa6bf.mp3",
+     "seconds": 2.24
+    }
+   ]
+  },
+  {
+   "id": "n-B2-3",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2-3.0",
+     "clip": "audio/voicelines/lines/tammo/in_de_stad_hebben_we_de_martinit_440e8896.mp3",
+     "seconds": 2.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-3.1",
+     "clip": "audio/voicelines/lines/anita/die_is_ook_van_de_provincie_8c595a7a.mp3",
+     "seconds": 2.71
+    }
+   ]
+  },
+  {
+   "id": "n-B2-4",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2-4.0",
+     "clip": "audio/voicelines/lines/tammo/waarom_ken_je_dit_allemaal_d65e636d.mp3",
+     "seconds": 1.42
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-4.1",
+     "clip": "audio/voicelines/lines/anita/ik_heb_veel_gelezen_d1ccf39b.mp3",
+     "seconds": 2.94
+    }
+   ]
+  },
+  {
+   "id": "n-B2-5",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2-5.0",
+     "clip": "audio/voicelines/lines/tammo/tijdens_het_rijden_2a61c644.mp3",
+     "seconds": 1.29
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-5.1",
+     "clip": "audio/voicelines/lines/anita/jij_rijdt_ik_lees_zo_hebben_we_h_27ff2d29.mp3",
+     "seconds": 2.92
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-5.2",
+     "clip": "audio/voicelines/lines/anita/knooppunt_negenentachtig_dan_neg_03addd7f.mp3",
+     "seconds": 4.12
+    }
+   ]
+  },
+  {
+   "id": "n-B2-6",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2-6.0",
+     "clip": "audio/voicelines/lines/tammo/ik_navigeer_op_gevoel_8e76e445.mp3",
+     "seconds": 1.48
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2-6.1",
+     "clip": "audio/voicelines/lines/anita/daarom_staan_we_hier_43240e86.mp3",
+     "seconds": 1.77
+    }
+   ]
+  },
+  {
+   "id": "n-B2.1-0",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2.1-0.0",
+     "clip": "audio/voicelines/lines/tammo/tessa_eigenlijk_b1837532.mp3",
+     "seconds": 1.44
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2.1-0.1",
+     "clip": "audio/voicelines/lines/anita/zeg_het_maar_d81e9290.mp3",
+     "seconds": 1.71
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2.1-0.2",
+     "clip": "audio/voicelines/lines/tammo/koe_4ab375ce.mp3",
+     "seconds": 0.55
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2.1-0.3",
+     "clip": "audio/voicelines/lines/anita/remmen_tammo_272d3adf.mp3",
+     "seconds": 1.15
+    }
+   ]
+  },
+  {
+   "id": "n-B2.2-0",
+   "trigger": "idle",
+   "needs": [
+    "M07"
+   ],
+   "until": [
+    "M12"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2.2-0.0",
+     "clip": "audio/voicelines/lines/anita/vraag_van_de_dag_hoeveel_eieren__09028774.mp3",
+     "seconds": 4.5
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2.2-0.1",
+     "clip": "audio/voicelines/lines/tammo/ee_n_f2b225c3.mp3",
+     "seconds": 0.43
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B2.2-0.2",
+     "clip": "audio/voicelines/lines/anita/ik_bedoel_in_oma_s_recept_0c88d287.mp3",
+     "seconds": 1.94
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B2.2-0.3",
+     "clip": "audio/voicelines/lines/tammo/ee_n_en_zeventig_jaar_a5991b8d.mp3",
+     "seconds": 2.47
+    }
+   ]
+  },
+  {
+   "id": "n-B3-0",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-0.0",
+     "clip": "audio/voicelines/lines/tammo/wat_draait_daar_84103f1b.mp3",
+     "seconds": 1.09
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3-0.1",
+     "clip": "audio/voicelines/lines/anita/een_windturbine_honderd_meter_ho_b16dff19.mp3",
+     "seconds": 3.2
+    }
+   ]
+  },
+  {
+   "id": "n-B3-1",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-1.0",
+     "clip": "audio/voicelines/lines/tammo/dan_is_het_een_grote_molen_8568dbd0.mp3",
+     "seconds": 1.71
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3-1.1",
+     "clip": "audio/voicelines/banter/h11-pass-moi_2_a_e2dbf1.mp3",
+     "seconds": 0.41
+    }
+   ]
+  },
+  {
+   "id": "n-B3-2",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-2.0",
+     "clip": "audio/voicelines/lines/tammo/wel_1d98e767.mp3",
+     "seconds": 0.46
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3-2.1",
+     "clip": "audio/voicelines/lines/anita/daar_appingedam_die_balkons_hang_dd20bf72.mp3",
+     "seconds": 3.6
+    }
+   ]
+  },
+  {
+   "id": "n-B3-3",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-3.0",
+     "clip": "audio/voicelines/lines/tammo/keukens_75178e14.mp3",
+     "seconds": 0.78
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3-3.1",
+     "clip": "audio/voicelines/lines/anita/hoe_weet_jij_dat_089a86d9.mp3",
+     "seconds": 1.8
+    }
+   ]
+  },
+  {
+   "id": "n-B3-4",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-4.0",
+     "clip": "audio/voicelines/lines/tammo/een_tante_van_mij_kookte_erin_ze_030c6fcd.mp3",
+     "seconds": 4.77
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-4.1",
+     "clip": "audio/voicelines/lines/tammo/dan_zet_ik_mijn_friteuse_daar_9f65225e.mp3",
+     "seconds": 1.59
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3-4.2",
+     "clip": "audio/voicelines/lines/anita/dan_krijgt_het_damsterdiep_een_v_96436923.mp3",
+     "seconds": 3.83
+    }
+   ]
+  },
+  {
+   "id": "n-B3-5",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-5.0",
+     "clip": "audio/voicelines/lines/tammo/de_dollard_een_bocht_in_de_zee_f8eb40bc.mp3",
+     "seconds": 2.02
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3-5.1",
+     "clip": "audio/voicelines/lines/anita/een_inham_7dda068d.mp3",
+     "seconds": 1.1
+    }
+   ]
+  },
+  {
+   "id": "n-B3-6",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-6.0",
+     "clip": "audio/voicelines/lines/tammo/een_bocht_met_ambitie_8acfa9c2.mp3",
+     "seconds": 1.83
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3-6.1",
+     "clip": "audio/voicelines/lines/anita/je_geeft_nooit_toe_bcc9a8d0.mp3",
+     "seconds": 2.7
+    }
+   ]
+  },
+  {
+   "id": "n-B3-7",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3-7.0",
+     "clip": "audio/voicelines/lines/tammo/jij_ook_niet_421865b6.mp3",
+     "seconds": 0.88
+    }
+   ]
+  },
+  {
+   "id": "n-B3.1-0",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3.1-0.0",
+     "clip": "audio/voicelines/lines/tammo/tessa_eigenlijk_b1837532.mp3",
+     "seconds": 1.44
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3.1-0.1",
+     "clip": "audio/voicelines/lines/anita/wat_dan_3d929414.mp3",
+     "seconds": 1.22
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3.1-0.2",
+     "clip": "audio/voicelines/lines/tammo/eigenlijk_heet_een_groep_van_die_4edc6370.mp3",
+     "seconds": 3.28
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3.1-0.3",
+     "clip": "audio/voicelines/lines/anita/ik_dacht_even_dat_het_iets_was_9fae63f7.mp3",
+     "seconds": 2.91
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3.1-0.4",
+     "clip": "audio/voicelines/lines/tammo/het_is_ook_iets_een_park_97f9758d.mp3",
+     "seconds": 1.78
+    }
+   ]
+  },
+  {
+   "id": "n-B3.2-0",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3.2-0.0",
+     "clip": "audio/voicelines/lines/anita/vraag_van_de_dag_hoe_hoog_vliegt_92071e8d.mp3",
+     "seconds": 3.46
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3.2-0.1",
+     "clip": "audio/voicelines/lines/tammo/net_zo_hoog_als_zijn_frikandel_7167ca90.mp3",
+     "seconds": 1.78
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3.2-0.2",
+     "clip": "audio/voicelines/lines/anita/dat_is_geen_hoogte_95160d63.mp3",
+     "seconds": 1.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3.2-0.3",
+     "clip": "audio/voicelines/lines/tammo/het_is_een_eenheid_8ac9190e.mp3",
+     "seconds": 1.16
+    }
+   ]
+  },
+  {
+   "id": "n-B3.3-0",
+   "trigger": "idle",
+   "needs": [
+    "M12"
+   ],
+   "until": [
+    "M17"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3.3-0.0",
+     "clip": "audio/voicelines/lines/anita/dit_nummer_ken_ik_zet_harder_195cabbc.mp3",
+     "seconds": 3.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3.3-0.1",
+     "clip": "audio/voicelines/lines/tammo/jij_zingt_het_refrein_ik_de_bas_7d9652b7.mp3",
+     "seconds": 2.43
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B3.3-0.2",
+     "clip": "audio/voicelines/lines/anita/jij_zingt_altijd_de_bas_3ad6dc54.mp3",
+     "seconds": 1.89
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B3.3-0.3",
+     "clip": "audio/voicelines/lines/tammo/iemand_moet_de_bodem_leggen_f53c93fc.mp3",
+     "seconds": 1.56
+    }
+   ]
+  },
+  {
+   "id": "n-B4-0",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4-0.0",
+     "clip": "audio/voicelines/lines/tammo/een_veldje_met_doelen_ik_regel_e_c7dcc2b3.mp3",
+     "seconds": 3.78
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4-0.1",
+     "clip": "audio/voicelines/lines/anita/ik_speelde_thuis_in_een_dorpstea_03583ba1.mp3",
+     "seconds": 4.18
+    }
+   ]
+  },
+  {
+   "id": "n-B4-1",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4-1.0",
+     "clip": "audio/voicelines/lines/tammo/dat_is_veendam_bijna_net_zo_groo_43a39943.mp3",
+     "seconds": 3.16
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4-1.1",
+     "clip": "audio/voicelines/lines/anita/het_is_een_negende_van_de_stad_cda0d42d.mp3",
+     "seconds": 3.21
+    }
+   ]
+  },
+  {
+   "id": "n-B4-2",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4-2.0",
+     "clip": "audio/voicelines/lines/tammo/ik_ben_hier_nog_nooit_afgeslagen_28ba0df3.mp3",
+     "seconds": 2.06
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4-2.1",
+     "clip": "audio/voicelines/lines/anita/er_is_ook_niks_om_af_te_slaan_55f542b7.mp3",
+     "seconds": 2.03
+    }
+   ]
+  },
+  {
+   "id": "n-B4-3",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4-3.0",
+     "clip": "audio/voicelines/lines/tammo/dat_bedoel_ik_8151fda0.mp3",
+     "seconds": 0.77
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4-3.1",
+     "clip": "audio/voicelines/lines/anita/ruik_je_dat_dat_is_zetmeel_ee2949ee.mp3",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "n-B4-4",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4-4.0",
+     "clip": "audio/voicelines/lines/tammo/ik_dacht_dat_het_de_buren_waren_6b421007.mp3",
+     "seconds": 1.92
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4-4.1",
+     "clip": "audio/voicelines/lines/anita/je_zegt_niks_over_zaterdag_b9b6e9e1.mp3",
+     "seconds": 2.11
+    }
+   ]
+  },
+  {
+   "id": "n-B4-5",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4-5.0",
+     "clip": "audio/voicelines/lines/tammo/dat_is_ook_een_antwoord_456219aa.mp3",
+     "seconds": 1.42
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4-5.1",
+     "clip": "audio/voicelines/lines/anita/dat_is_een_antwoord_dat_ik_niet__ce9876c3.mp3",
+     "seconds": 2.23
+    }
+   ]
+  },
+  {
+   "id": "n-B4-6",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4-6.0",
+     "clip": "audio/voicelines/lines/tammo/een_goed_antwoord_5dbb9c27.mp3",
+     "seconds": 0.9
+    }
+   ]
+  },
+  {
+   "id": "n-B4.1-0",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4.1-0.0",
+     "clip": "audio/voicelines/lines/tammo/tessa_eigenlijk_b1837532.mp3",
+     "seconds": 1.44
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4.1-0.1",
+     "clip": "audio/voicelines/lines/anita/dat_ik_te_veel_praat_fab06448.mp3",
+     "seconds": 1.37
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4.1-0.2",
+     "clip": "audio/voicelines/lines/tammo/precies_dat_bedoelde_ik_e998a39f.mp3",
+     "seconds": 1.62
+    }
+   ]
+  },
+  {
+   "id": "n-B4.2-0",
+   "trigger": "idle",
+   "needs": [
+    "M17"
+   ],
+   "until": [
+    "M22"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4.2-0.0",
+     "clip": "audio/voicelines/lines/anita/mijn_moeder_belde_anneke_ze_komt_0e422942.mp3",
+     "seconds": 3.7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4.2-0.1",
+     "clip": "audio/voicelines/lines/tammo/nemen_ze_de_koe_mee_3089f0a5.mp3",
+     "seconds": 1.29
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B4.2-0.2",
+     "clip": "audio/voicelines/lines/anita/alleen_lieke_mijn_nichtje_ze_is__b83d53c0.mp3",
+     "seconds": 3.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B4.2-0.3",
+     "clip": "audio/voicelines/lines/tammo/dan_weet_zij_het_eerder_dan_ik_d5efa224.mp3",
+     "seconds": 1.41
+    }
+   ]
+  },
+  {
+   "id": "n-B5-0",
+   "trigger": "idle",
+   "needs": [
+    "M22"
+   ],
+   "until": [
+    "M26"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B5-0.0",
+     "clip": "audio/voicelines/lines/anita/dat_is_aduard_hier_houdt_het_wes_453ac4c3.mp3",
+     "seconds": 3.49
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B5-0.1",
+     "clip": "audio/voicelines/lines/tammo/waar_zie_je_dat_aan_dc2be555.mp3",
+     "seconds": 1.19
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B5-0.2",
+     "clip": "audio/voicelines/lines/anita/meer_fietsers_minder_trekkers_da_998a6bd0.mp3",
+     "seconds": 3.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B5-0.3",
+     "clip": "audio/voicelines/lines/anita/ik_ben_nog_nooit_zo_lang_van_het_a93d2808.mp3",
+     "seconds": 2.48
+    }
+   ]
+  },
+  {
+   "id": "n-B5-1",
+   "trigger": "idle",
+   "needs": [
+    "M22"
+   ],
+   "until": [
+    "M26"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B5-1.0",
+     "clip": "audio/voicelines/lines/tammo/ik_heb_nooit_ergens_anders_gewoo_baac3006.mp3",
+     "seconds": 1.95
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B5-1.1",
+     "clip": "audio/voicelines/lines/anita/dan_is_dit_een_goed_begin_dcd90740.mp3",
+     "seconds": 1.24
+    }
+   ]
+  },
+  {
+   "id": "n-B5-2",
+   "trigger": "idle",
+   "needs": [
+    "M22"
+   ],
+   "until": [
+    "M26"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.n-B5-2.0",
+     "clip": "audio/voicelines/lines/tammo/een_tegeltje_651cb7f2.mp3",
+     "seconds": 1.03
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.n-B5-2.1",
+     "clip": "audio/voicelines/lines/anita/een_goed_tegeltje_06059969.mp3",
+     "seconds": 3.51
+    }
+   ]
+  },
+  {
+   "id": "pl-martinitoren",
+   "trigger": "place:Martinitoren",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-martinitoren.0",
+     "clip": "audio/voicelines/banter/pl-martinitoren_0_t_0e1b08.mp3",
+     "seconds": 3.1
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-martinitoren.1",
+     "clip": "audio/voicelines/banter/pl-martinitoren_1_a_118ab7.mp3",
+     "seconds": 2.97
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-martinitoren.2",
+     "clip": "audio/voicelines/banter/pl-martinitoren_2_t_9755b1.mp3",
+     "seconds": 2
+    }
+   ]
+  },
+  {
+   "id": "pl-martinitoren-thuis",
+   "trigger": "place:Martinitoren",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-martinitoren-thuis.0",
+     "clip": "audio/voicelines/banter/pl-martinitoren-thuis_0_a_70298f.mp3",
+     "seconds": 2.08
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-martinitoren-thuis.1",
+     "clip": "audio/voicelines/banter/pl-martinitoren-thuis_1_t_518dd4.mp3",
+     "seconds": 0.86
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-martinitoren-thuis.2",
+     "clip": "audio/voicelines/banter/pl-martinitoren-thuis_2_a_9287c6.mp3",
+     "seconds": 2.31
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-martinitoren-thuis.3",
+     "clip": "audio/voicelines/banter/pl-martinitoren-thuis_3_t_56caa2.mp3",
+     "seconds": 3.15
+    }
+   ]
+  },
+  {
+   "id": "pl-martinitoren-steiger",
+   "trigger": "place:Martinitoren",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-martinitoren-steiger.0",
+     "clip": "audio/voicelines/banter/pl-martinitoren-steiger_0_t_ca27b8.mp3",
+     "seconds": 3.35
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-martinitoren-steiger.1",
+     "clip": "audio/voicelines/banter/pl-martinitoren-steiger_1_a_e85e0d.mp3",
+     "seconds": 1.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-martinitoren-steiger.2",
+     "clip": "audio/voicelines/banter/pl-martinitoren-steiger_2_t_f6afb9.mp3",
+     "seconds": 0.98
+    }
+   ]
+  },
+  {
+   "id": "pl-grotemarkt",
+   "trigger": "place:Grote Markt",
+   "needs": [],
+   "until": [
+    "H3"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-grotemarkt.0",
+     "clip": "audio/voicelines/banter/pl-grotemarkt_0_t_2df96d.mp3",
+     "seconds": 2.13
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-grotemarkt.1",
+     "clip": "audio/voicelines/banter/pl-grotemarkt_1_a_0a47cc.mp3",
+     "seconds": 1.77
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-grotemarkt.2",
+     "clip": "audio/voicelines/banter/pl-grotemarkt_2_t_38fe01.mp3",
+     "seconds": 2.33
+    }
+   ]
+  },
+  {
+   "id": "pl-vismarkt",
+   "trigger": "place:Vismarkt",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-vismarkt.0",
+     "clip": "audio/voicelines/banter/pl-vismarkt_0_t_486d3f.mp3",
+     "seconds": 3.32
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-vismarkt.1",
+     "clip": "audio/voicelines/banter/pl-vismarkt_1_a_7afb7e.mp3",
+     "seconds": 0.77
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-vismarkt.2",
+     "clip": "audio/voicelines/banter/pl-vismarkt_2_t_f21213.mp3",
+     "seconds": 2.2
+    }
+   ]
+  },
+  {
+   "id": "pl-vismarkt-terras",
+   "trigger": "place:Vismarkt",
+   "needs": [],
+   "until": [
+    "H18"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-vismarkt-terras.0",
+     "clip": "audio/voicelines/banter/pl-vismarkt-terras_0_a_204c9a.mp3",
+     "seconds": 1.92
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-vismarkt-terras.1",
+     "clip": "audio/voicelines/banter/pl-vismarkt-terras_1_t_0606c4.mp3",
+     "seconds": 2.32
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-vismarkt-terras.2",
+     "clip": "audio/voicelines/banter/pl-vismarkt-terras_2_a_56e832.mp3",
+     "seconds": 2.62
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-vismarkt-terras.3",
+     "clip": "audio/voicelines/banter/pl-vismarkt-terras_3_t_c01889.mp3",
+     "seconds": 2.34
+    }
+   ]
+  },
+  {
+   "id": "pl-aakerk",
+   "trigger": "place:Der Aa-kerk",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-aakerk.0",
+     "clip": "audio/voicelines/banter/pl-aakerk_0_a_aaa68d.mp3",
+     "seconds": 3.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-aakerk.1",
+     "clip": "audio/voicelines/banter/pl-aakerk_1_t_ce84c1.mp3",
+     "seconds": 1.47
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-aakerk.2",
+     "clip": "audio/voicelines/banter/pl-aakerk_2_a_459601.mp3",
+     "seconds": 1.6
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-aakerk.3",
+     "clip": "audio/voicelines/banter/pl-aakerk_3_t_1f69cc.mp3",
+     "seconds": 1.56
+    }
+   ]
+  },
+  {
+   "id": "pl-forum",
+   "trigger": "place:Forum Groningen",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-forum.0",
+     "clip": "audio/voicelines/banter/pl-forum_0_t_61079a.mp3",
+     "seconds": 3.51
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-forum.1",
+     "clip": "audio/voicelines/banter/pl-forum_1_a_9af713.mp3",
+     "seconds": 2.88
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-forum.2",
+     "clip": "audio/voicelines/banter/pl-forum_2_t_ba59d7.mp3",
+     "seconds": 2.89
+    }
+   ]
+  },
+  {
+   "id": "pl-museum-voor",
+   "trigger": "place:Groninger Museum",
+   "needs": [],
+   "until": [
+    "H6"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-museum-voor.0",
+     "clip": "audio/voicelines/banter/pl-museum-voor_0_a_1d7279.mp3",
+     "seconds": 3.27
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-museum-voor.1",
+     "clip": "audio/voicelines/banter/pl-museum-voor_1_t_fe9282.mp3",
+     "seconds": 2.4
+    }
+   ]
+  },
+  {
+   "id": "pl-station",
+   "trigger": "place:Hoofdstation Groningen",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-station.0",
+     "clip": "audio/voicelines/banter/pl-station_0_a_e14f86.mp3",
+     "seconds": 3.13
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-station.1",
+     "clip": "audio/voicelines/banter/pl-station_1_t_941e81.mp3",
+     "seconds": 1.08
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-station.2",
+     "clip": "audio/voicelines/banter/pl-station_2_a_b134ea.mp3",
+     "seconds": 2.63
+    }
+   ]
+  },
+  {
+   "id": "pl-station-peerd",
+   "trigger": "place:Hoofdstation Groningen",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-station-peerd.0",
+     "clip": "audio/voicelines/banter/pl-station-peerd_0_t_5dc748.mp3",
+     "seconds": 2.47
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-station-peerd.1",
+     "seconds": 5.65
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-station-peerd.2",
+     "clip": "audio/voicelines/banter/pl-station-peerd_2_t_0b0591.mp3",
+     "seconds": 1.83
+    }
+   ]
+  },
+  {
+   "id": "pl-prinsentuin",
+   "trigger": "place:Prinsentuin",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-prinsentuin.0",
+     "clip": "audio/voicelines/banter/pl-prinsentuin_0_t_457a21.mp3",
+     "seconds": 4.93
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-prinsentuin.1",
+     "clip": "audio/voicelines/banter/pl-prinsentuin_1_a_a0d6da.mp3",
+     "seconds": 1.32
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-prinsentuin.2",
+     "clip": "audio/voicelines/banter/pl-prinsentuin_2_t_e11011.mp3",
+     "seconds": 2.81
+    }
+   ]
+  },
+  {
+   "id": "pl-academie",
+   "trigger": "place:Academiegebouw",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-academie.0",
+     "clip": "audio/voicelines/banter/pl-academie_0_a_84f14a.mp3",
+     "seconds": 4.14
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-academie.1",
+     "seconds": 3.45
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-academie.2",
+     "clip": "audio/voicelines/banter/pl-academie_2_a_e21114.mp3",
+     "seconds": 1.23
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-academie.3",
+     "clip": "audio/voicelines/banter/pl-academie_3_t_60ac25.mp3",
+     "seconds": 2.2
+    }
+   ]
+  },
+  {
+   "id": "pl-goudkantoor",
+   "trigger": "place:Goudkantoor",
+   "needs": [],
+   "until": [
+    "H6"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-goudkantoor.0",
+     "clip": "audio/voicelines/banter/pl-goudkantoor_0_t_becb7d.mp3",
+     "seconds": 3.21
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-goudkantoor.1",
+     "clip": "audio/voicelines/banter/pl-goudkantoor_1_a_91e8da.mp3",
+     "seconds": 5.48
+    }
+   ]
+  },
+  {
+   "id": "pl-paddepoel",
+   "trigger": "place:Winkelcentrum Paddepoel",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-paddepoel.0",
+     "clip": "audio/voicelines/banter/pl-paddepoel_0_t_d7040c.mp3",
+     "seconds": 1.92
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-paddepoel.1",
+     "clip": "audio/voicelines/banter/pl-paddepoel_1_a_c3d4f7.mp3",
+     "seconds": 1.65
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-paddepoel.2",
+     "clip": "audio/voicelines/banter/pl-paddepoel_2_t_203dac.mp3",
+     "seconds": 1.85
+    }
+   ]
+  },
+  {
+   "id": "pl-euroborg",
+   "trigger": "place:Euroborg",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-euroborg.0",
+     "clip": "audio/voicelines/banter/pl-euroborg_0_a_7fe02d.mp3",
+     "seconds": 3.4
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-euroborg.1",
+     "clip": "audio/voicelines/banter/pl-euroborg_1_t_1a40dd.mp3",
+     "seconds": 1.81
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-euroborg.2",
+     "clip": "audio/voicelines/banter/pl-euroborg_2_a_f8cc16.mp3",
+     "seconds": 3.73
+    }
+   ]
+  },
+  {
+   "id": "pl-eikea",
+   "trigger": "place:Bouwpakhuis",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-eikea.0",
+     "seconds": 4.2
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.pl-eikea.1",
+     "clip": "audio/voicelines/banter/pl-eikea_1_a_136822.mp3",
+     "seconds": 2.42
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.pl-eikea.2",
+     "clip": "audio/voicelines/banter/pl-eikea_2_t_28d413.mp3",
+     "seconds": 2.63
+    }
+   ]
+  },
+  {
+   "id": "wk-binnenstad",
+   "trigger": "wijk:Binnenstad",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-binnenstad.0",
+     "clip": "audio/voicelines/banter/wk-binnenstad_0_a_5287b5.mp3",
+     "seconds": 5.03
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-binnenstad.1",
+     "clip": "audio/voicelines/banter/wk-binnenstad_1_t_55025c.mp3",
+     "seconds": 1.97
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-binnenstad.2",
+     "clip": "audio/voicelines/banter/wk-binnenstad_2_a_2b5bc3.mp3",
+     "seconds": 3.54
+    }
+   ]
+  },
+  {
+   "id": "wk-oosterpoort",
+   "trigger": "wijk:Oosterpoort",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpoort.0",
+     "clip": "audio/voicelines/banter/wk-oosterpoort_0_a_917385.mp3",
+     "seconds": 2.68
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpoort.1",
+     "clip": "audio/voicelines/banter/wk-oosterpoort_1_t_bf7042.mp3",
+     "seconds": 1.09
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpoort.2",
+     "clip": "audio/voicelines/banter/wk-oosterpoort_2_a_6f6587.mp3",
+     "seconds": 3.08
+    }
+   ]
+  },
+  {
+   "id": "wk-zuiderpark",
+   "trigger": "wijk:Zuiderpark",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-zuiderpark.0",
+     "clip": "audio/voicelines/banter/wk-zuiderpark_0_t_845fa3.mp3",
+     "seconds": 3.24
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-zuiderpark.1",
+     "clip": "audio/voicelines/banter/wk-zuiderpark_1_a_f14f9e.mp3",
+     "seconds": 4.88
+    }
+   ]
+  },
+  {
+   "id": "wk-selwerd",
+   "trigger": "wijk:Selwerd",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-selwerd.0",
+     "clip": "audio/voicelines/banter/wk-selwerd_0_a_b3d495.mp3",
+     "seconds": 2.9
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-selwerd.1",
+     "clip": "audio/voicelines/banter/wk-selwerd_1_t_11f07f.mp3",
+     "seconds": 1.06
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-selwerd.2",
+     "clip": "audio/voicelines/banter/wk-selwerd_2_a_f65e45.mp3",
+     "seconds": 1.37
+    }
+   ]
+  },
+  {
+   "id": "wk-korreweg",
+   "trigger": "wijk:Korrewegwijk",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-korreweg.0",
+     "clip": "audio/voicelines/banter/wk-korreweg_0_t_8251ed.mp3",
+     "seconds": 3.83
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-korreweg.1",
+     "clip": "audio/voicelines/banter/wk-korreweg_1_a_f03b44.mp3",
+     "seconds": 2.38
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-korreweg.2",
+     "clip": "audio/voicelines/banter/wk-korreweg_2_t_bd2b43.mp3",
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "id": "wk-oosterpark",
+   "trigger": "wijk:Oosterparkwijk",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpark.0",
+     "clip": "audio/voicelines/banter/wk-oosterpark_0_a_64ef9f.mp3",
+     "seconds": 3.71
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpark.1",
+     "clip": "audio/voicelines/banter/wk-oosterpark_1_t_d31157.mp3",
+     "seconds": 2.34
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpark.2",
+     "clip": "audio/voicelines/banter/wk-oosterpark_2_a_83f2e3.mp3",
+     "seconds": 2.74
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpark.3",
+     "clip": "audio/voicelines/banter/wk-oosterpark_3_t_94c32f.mp3",
+     "seconds": 2.51
+    }
+   ]
+  },
+  {
+   "id": "wk-oosterpark-zolder",
+   "trigger": "wijk:Oosterparkwijk",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpark-zolder.0",
+     "clip": "audio/voicelines/banter/wk-oosterpark-zolder_0_a_7e902b.mp3",
+     "seconds": 2.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpark-zolder.1",
+     "clip": "audio/voicelines/banter/wk-oosterpark-zolder_1_t_b3c039.mp3",
+     "seconds": 1.5
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpark-zolder.2",
+     "clip": "audio/voicelines/banter/wk-oosterpark-zolder_2_a_2c3b3f.mp3",
+     "seconds": 4.04
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpark-zolder.3",
+     "clip": "audio/voicelines/banter/wk-oosterpark-zolder_3_t_d1ba6b.mp3",
+     "seconds": 1.71
+    }
+   ]
+  },
+  {
+   "id": "wk-oosterpark-stoep",
+   "trigger": "wijk:Oosterparkwijk",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpark-stoep.0",
+     "clip": "audio/voicelines/banter/wk-oosterpark-stoep_0_t_11b6d6.mp3",
+     "seconds": 0.96
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpark-stoep.1",
+     "clip": "audio/voicelines/banter/wk-oosterpark-stoep_1_a_4b3c51.mp3",
+     "seconds": 5.44
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpark-stoep.2",
+     "clip": "audio/voicelines/banter/wk-oosterpark-stoep_2_t_c63822.mp3",
+     "seconds": 1.6
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-oosterpark-stoep.3",
+     "clip": "audio/voicelines/banter/wk-oosterpark-stoep_3_a_033661.mp3",
+     "seconds": 0.8
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-oosterpark-stoep.4",
+     "clip": "audio/voicelines/banter/wk-oosterpark-stoep_4_t_d7e691.mp3",
+     "seconds": 1.13
+    }
+   ]
+  },
+  {
+   "id": "wk-hereweg",
+   "trigger": "wijk:Herewegbuurt",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-hereweg.0",
+     "clip": "audio/voicelines/banter/wk-hereweg_0_a_b065d7.mp3",
+     "seconds": 4.29
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-hereweg.1",
+     "clip": "audio/voicelines/banter/wk-hereweg_1_t_59043f.mp3",
+     "seconds": 2.03
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-hereweg.2",
+     "clip": "audio/voicelines/banter/wk-hereweg_2_a_eab02f.mp3",
+     "seconds": 4.31
+    }
+   ]
+  },
+  {
+   "id": "wk-europapark",
+   "trigger": "wijk:Europapark",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-europapark.0",
+     "clip": "audio/voicelines/banter/wk-europapark_0_t_a685eb.mp3",
+     "seconds": 4.55
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-europapark.1",
+     "clip": "audio/voicelines/banter/wk-europapark_1_a_108f8d.mp3",
+     "seconds": 2.72
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-europapark.2",
+     "clip": "audio/voicelines/banter/wk-europapark_2_t_021f17.mp3",
+     "seconds": 2.42
+    }
+   ]
+  },
+  {
+   "id": "wk-blauwedorp",
+   "trigger": "wijk:Het Blauwe Dorp",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-blauwedorp.0",
+     "clip": "audio/voicelines/banter/wk-blauwedorp_0_a_1f4d19.mp3",
+     "seconds": 1.83
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-blauwedorp.1",
+     "clip": "audio/voicelines/banter/wk-blauwedorp_1_t_e80df0.mp3",
+     "seconds": 2.91
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-blauwedorp.2",
+     "clip": "audio/voicelines/banter/wk-blauwedorp_2_a_d84daf.mp3",
+     "seconds": 2.33
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-blauwedorp.3",
+     "clip": "audio/voicelines/banter/wk-blauwedorp_3_t_602305.mp3",
+     "seconds": 1.39
+    }
+   ]
+  },
+  {
+   "id": "wk-reitdiep",
+   "trigger": "wijk:Reitdiepswaard",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-reitdiep.0",
+     "clip": "audio/voicelines/banter/wk-reitdiep_0_t_281b91.mp3",
+     "seconds": 3.38
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-reitdiep.1",
+     "clip": "audio/voicelines/banter/wk-reitdiep_1_a_a2de04.mp3",
+     "seconds": 1.69
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-reitdiep.2",
+     "clip": "audio/voicelines/banter/wk-reitdiep_2_t_14dbf4.mp3",
+     "seconds": 1.57
+    }
+   ]
+  },
+  {
+   "id": "wk-hoendiep",
+   "trigger": "wijk:Hoendiep",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-hoendiep.0",
+     "clip": "audio/voicelines/banter/wk-hoendiep_0_t_f2e308.mp3",
+     "seconds": 2.98
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-hoendiep.1",
+     "clip": "audio/voicelines/banter/wk-hoendiep_1_a_899eed.mp3",
+     "seconds": 2.84
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-hoendiep.2",
+     "clip": "audio/voicelines/banter/wk-hoendiep_2_t_8518c0.mp3",
+     "seconds": 1.3
+    }
+   ]
+  },
+  {
+   "id": "wk-damsterdiep",
+   "trigger": "wijk:Damsterdiep",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-damsterdiep.0",
+     "clip": "audio/voicelines/banter/wk-damsterdiep_0_a_2819e6.mp3",
+     "seconds": 4.04
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-damsterdiep.1",
+     "clip": "audio/voicelines/banter/wk-damsterdiep_1_t_dcafef.mp3",
+     "seconds": 0.59
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-damsterdiep.2",
+     "clip": "audio/voicelines/banter/wk-damsterdiep_2_a_b1b68f.mp3",
+     "seconds": 2.46
+    }
+   ]
+  },
+  {
+   "id": "wk-grunobuurt",
+   "trigger": "wijk:Grunobuurt",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-grunobuurt.0",
+     "clip": "audio/voicelines/banter/wk-grunobuurt_0_t_9bcaf5.mp3",
+     "seconds": 4.51
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-grunobuurt.1",
+     "clip": "audio/voicelines/banter/wk-grunobuurt_1_a_3555cb.mp3",
+     "seconds": 2.99
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-grunobuurt.2",
+     "clip": "audio/voicelines/banter/wk-grunobuurt_2_t_7e3a0d.mp3",
+     "seconds": 1.66
+    }
+   ]
+  },
+  {
+   "id": "wk-paddepoel",
+   "trigger": "wijk:Paddepoel",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-paddepoel.0",
+     "clip": "audio/voicelines/banter/wk-paddepoel_0_t_11c9ee.mp3",
+     "seconds": 3.38
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-paddepoel.1",
+     "clip": "audio/voicelines/banter/wk-paddepoel_1_a_d12cab.mp3",
+     "seconds": 5.02
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-paddepoel.2",
+     "clip": "audio/voicelines/banter/wk-paddepoel_2_t_27feb7.mp3",
+     "seconds": 2.63
+    }
+   ]
+  },
+  {
+   "id": "wk-hoogte",
+   "trigger": "wijk:De Hoogte",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-hoogte.0",
+     "clip": "audio/voicelines/banter/wk-hoogte_0_t_d3db29.mp3",
+     "seconds": 3.36
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-hoogte.1",
+     "clip": "audio/voicelines/banter/wk-hoogte_1_a_687553.mp3",
+     "seconds": 3.62
+    }
+   ]
+  },
+  {
+   "id": "wk-ebbinge",
+   "trigger": "wijk:Ebbingekwartier",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-ebbinge.0",
+     "clip": "audio/voicelines/banter/wk-ebbinge_0_a_05cb52.mp3",
+     "seconds": 3.75
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-ebbinge.1",
+     "clip": "audio/voicelines/banter/end-staart-bakken_0_t_79487c.mp3",
+     "seconds": 0.53
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-ebbinge.2",
+     "clip": "audio/voicelines/banter/wk-ebbinge_2_a_09786c.mp3",
+     "seconds": 2.63
+    }
+   ]
+  },
+  {
+   "id": "wk-akwartier",
+   "trigger": "wijk:A-kwartier",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-akwartier.0",
+     "clip": "audio/voicelines/banter/wk-akwartier_0_t_03fc90.mp3",
+     "seconds": 3.23
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-akwartier.1",
+     "clip": "audio/voicelines/banter/wk-akwartier_1_a_6b5e7c.mp3",
+     "seconds": 1.21
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-akwartier.2",
+     "clip": "audio/voicelines/banter/wk-akwartier_2_t_b6be0f.mp3",
+     "seconds": 1.64
+    }
+   ]
+  },
+  {
+   "id": "wk-station",
+   "trigger": "wijk:Stationsgebied",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-station.0",
+     "clip": "audio/voicelines/banter/wk-station_0_a_e0ea9e.mp3",
+     "seconds": 2.6
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-station.1",
+     "clip": "audio/voicelines/banter/wk-station_1_t_c87ce3.mp3",
+     "seconds": 1.56
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-station.2",
+     "clip": "audio/voicelines/banter/wk-station_2_a_aa7262.mp3",
+     "seconds": 3.6
+    }
+   ]
+  },
+  {
+   "id": "wk-zeehelden",
+   "trigger": "wijk:Zeeheldenbuurt",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-zeehelden.0",
+     "clip": "audio/voicelines/banter/wk-zeehelden_0_t_47c222.mp3",
+     "seconds": 4.01
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-zeehelden.1",
+     "clip": "audio/voicelines/banter/wk-zeehelden_1_a_ef8a00.mp3",
+     "seconds": 3.04
+    }
+   ]
+  },
+  {
+   "id": "wk-noorderplantsoen",
+   "trigger": "wijk:Noorderplantsoenbuurt",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-noorderplantsoen.0",
+     "clip": "audio/voicelines/banter/wk-noorderplantsoen_0_a_7bc523.mp3",
+     "seconds": 3.33
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-noorderplantsoen.1",
+     "clip": "audio/voicelines/banter/wk-noorderplantsoen_1_t_d29e32.mp3",
+     "seconds": 1.76
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-noorderplantsoen.2",
+     "clip": "audio/voicelines/banter/wk-noorderplantsoen_2_a_40cb2d.mp3",
+     "seconds": 1.29
+    }
+   ]
+  },
+  {
+   "id": "wk-professoren",
+   "trigger": "wijk:Professorenbuurt",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-professoren.0",
+     "clip": "audio/voicelines/banter/wk-professoren_0_t_3ded2e.mp3",
+     "seconds": 1.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-professoren.1",
+     "clip": "audio/voicelines/banter/wk-professoren_1_a_d8ba48.mp3",
+     "seconds": 0.83
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-professoren.2",
+     "clip": "audio/voicelines/banter/wk-professoren_2_t_7a471a.mp3",
+     "seconds": 2.12
+    }
+   ]
+  },
+  {
+   "id": "wk-westerhaven",
+   "trigger": "wijk:Westerhaven",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-westerhaven.0",
+     "clip": "audio/voicelines/banter/wk-westerhaven_0_a_4563f5.mp3",
+     "seconds": 3.34
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-westerhaven.1",
+     "clip": "audio/voicelines/banter/pl-grotemarkt-kliko_1_t_f18a27.mp3",
+     "seconds": 0.84
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-westerhaven.2",
+     "clip": "audio/voicelines/banter/wk-westerhaven_2_a_87f029.mp3",
+     "seconds": 3.2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.wk-westerhaven.3",
+     "clip": "audio/voicelines/banter/wk-westerhaven_3_t_6f3d30.mp3",
+     "seconds": 1.21
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.wk-westerhaven.4",
+     "clip": "audio/voicelines/banter/wk-westerhaven_4_a_9535e6.mp3",
+     "seconds": 2.7
+    }
+   ]
+  },
+  {
+   "id": "si-storm",
+   "trigger": "situation:storm",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-storm.0",
+     "clip": "audio/voicelines/banter/si-storm_0_t_2b4a77.mp3",
+     "seconds": 0.74
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-storm.1",
+     "clip": "audio/voicelines/banter/si-storm_1_a_504fc5.mp3",
+     "seconds": 2.13
+    }
+   ]
+  },
+  {
+   "id": "si-onweer",
+   "trigger": "situation:onweer",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-onweer.0",
+     "clip": "audio/voicelines/banter/si-onweer_0_a_f92a65.mp3",
+     "seconds": 2.96
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-onweer.1",
+     "clip": "audio/voicelines/banter/si-onweer_1_t_4ea3a9.mp3",
+     "seconds": 1.05
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-onweer.2",
+     "clip": "audio/voicelines/banter/si-onweer_2_a_7bc93d.mp3",
+     "seconds": 1.93
+    }
+   ]
+  },
+  {
+   "id": "si-regen",
+   "trigger": "situation:rain",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-regen.0",
+     "clip": "audio/voicelines/banter/si-regen_0_t_1da005.mp3",
+     "seconds": 0.9
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-regen.1",
+     "clip": "audio/voicelines/banter/si-regen_1_a_579aec.mp3",
+     "seconds": 3.83
+    }
+   ]
+  },
+  {
+   "id": "si-regen-paraplu",
+   "trigger": "situation:rain",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-regen-paraplu.0",
+     "clip": "audio/voicelines/banter/si-regen-paraplu_0_a_5bc98b.mp3",
+     "seconds": 4.5
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-regen-paraplu.1",
+     "clip": "audio/voicelines/banter/si-regen-paraplu_1_t_679aab.mp3",
+     "seconds": 3.34
+    }
+   ]
+  },
+  {
+   "id": "si-regen-zomer",
+   "trigger": "situation:rain",
+   "needs": [],
+   "until": [
+    "H18"
+   ],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-regen-zomer.0",
+     "clip": "audio/voicelines/banter/si-regen-zomer_0_t_778f86.mp3",
+     "seconds": 1.73
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-regen-zomer.1",
+     "clip": "audio/voicelines/banter/si-regen-zomer_1_a_459b7a.mp3",
+     "seconds": 3.64
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-regen-zomer.2",
+     "clip": "audio/voicelines/banter/si-regen-zomer_2_t_e8b369.mp3",
+     "seconds": 1.65
+    }
+   ]
+  },
+  {
+   "id": "si-nacht",
+   "trigger": "situation:night",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-nacht.0",
+     "clip": "audio/voicelines/banter/si-nacht_0_t_dfae99.mp3",
+     "seconds": 2.9
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-nacht.1",
+     "clip": "audio/voicelines/banter/si-nacht_1_a_bf5a65.mp3",
+     "seconds": 1.66
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-nacht.2",
+     "clip": "audio/voicelines/banter/si-nacht_2_t_7c1471.mp3",
+     "seconds": 1.13
+    }
+   ]
+  },
+  {
+   "id": "si-dageraad",
+   "trigger": "situation:dawn",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-dageraad.0",
+     "clip": "audio/voicelines/banter/si-dageraad_0_a_40e7fd.mp3",
+     "seconds": 4.61
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-dageraad.1",
+     "clip": "audio/voicelines/banter/si-dageraad_1_t_0b2738.mp3",
+     "seconds": 1.52
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-dageraad.2",
+     "clip": "audio/voicelines/banter/si-dageraad_2_a_2f7390.mp3",
+     "seconds": 3.66
+    }
+   ]
+  },
+  {
+   "id": "si-snelheid",
+   "trigger": "situation:speed",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-snelheid.0",
+     "clip": "audio/voicelines/banter/si-snelheid_0_t_9dc6e5.mp3",
+     "seconds": 2.82
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-snelheid.1",
+     "clip": "audio/voicelines/banter/si-snelheid_1_a_f060d3.mp3",
+     "seconds": 1.36
+    }
+   ]
+  },
+  {
+   "id": "si-flitser",
+   "trigger": "situation:flitser",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-flitser.0",
+     "clip": "audio/voicelines/banter/si-flitser_0_a_593b20.mp3",
+     "seconds": 4.68
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-flitser.1",
+     "clip": "audio/voicelines/banter/si-flitser_1_t_9261c5.mp3",
+     "seconds": 2.29
+    }
+   ]
+  },
+  {
+   "id": "si-flitser-album",
+   "trigger": "situation:flitser",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-flitser-album.0",
+     "clip": "audio/voicelines/banter/si-flitser-album_0_t_03910f.mp3",
+     "seconds": 2.66
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-flitser-album.1",
+     "clip": "audio/voicelines/banter/si-flitser-album_1_a_d32eda.mp3",
+     "seconds": 3.95
+    }
+   ]
+  },
+  {
+   "id": "si-heli-hemel",
+   "trigger": "situation:heli",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-heli-hemel.0",
+     "clip": "audio/voicelines/banter/si-heli-hemel_0_t_ed3ab0.mp3",
+     "seconds": 4.32
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-heli-hemel.1",
+     "clip": "audio/voicelines/banter/si-heli-hemel_1_a_5b8b93.mp3",
+     "seconds": 3.29
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-heli-hemel.2",
+     "clip": "audio/voicelines/banter/si-heli-hemel_2_t_3de688.mp3",
+     "seconds": 2.88
+    }
+   ]
+  },
+  {
+   "id": "si-heli-maquette",
+   "trigger": "situation:heli",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-heli-maquette.0",
+     "clip": "audio/voicelines/banter/si-heli-maquette_0_a_797bee.mp3",
+     "seconds": 4.44
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-heli-maquette.1",
+     "clip": "audio/voicelines/banter/si-heli-maquette_1_t_f8c427.mp3",
+     "seconds": 3.79
+    }
+   ]
+  },
+  {
+   "id": "si-heli-eierbal",
+   "trigger": "situation:heli",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.si-heli-eierbal.0",
+     "clip": "audio/voicelines/banter/si-heli-eierbal_0_t_f3f87e.mp3",
+     "seconds": 3.15
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.si-heli-eierbal.1",
+     "clip": "audio/voicelines/banter/si-heli-eierbal_1_a_e7f212.mp3",
+     "seconds": 2.85
+    }
+   ]
+  },
+  {
+   "id": "opening-rit",
+   "trigger": "story:h1-vismarkt",
+   "needs": [],
+   "until": [],
+   "soon": true,
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.0",
+     "clip": "audio/voicelines/lines/anita/zonder_bank_blijft_er_e_e_n_weg__5844bb5d.mp3",
+     "seconds": 8.53
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.1",
+     "clip": "audio/voicelines/lines/tammo/de_prijs_voor_de_beste_eierbal_fe766b6b.mp3",
+     "seconds": 2.51
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.2",
+     "clip": "audio/voicelines/lines/anita/wij_winnen_op_28_augustus_wij_kr_2172b078.mp3",
+     "seconds": 6.42
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.3",
+     "clip": "audio/voicelines/lines/tammo/is_dat_het_plan_een_frietwagen_0c0dafc8.mp3",
+     "seconds": 2.26
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.4",
+     "clip": "audio/voicelines/lines/anita/het_is_een_tekening_tammo_ik_wee_4aa5d29d.mp3",
+     "seconds": 4.7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.5",
+     "clip": "audio/voicelines/lines/tammo/dan_rijd_ik_hem_tot_je_het_weet_768701fb.mp3",
+     "seconds": 1.66
+    }
+   ]
+  },
+  {
+   "id": "opening-rit",
+   "trigger": "story:h1x-bakkie",
+   "needs": [],
+   "until": [],
+   "soon": true,
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.0",
+     "clip": "audio/voicelines/lines/anita/zonder_bank_blijft_er_e_e_n_weg__5844bb5d.mp3",
+     "seconds": 8.53
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.1",
+     "clip": "audio/voicelines/lines/tammo/de_prijs_voor_de_beste_eierbal_fe766b6b.mp3",
+     "seconds": 2.51
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.2",
+     "clip": "audio/voicelines/lines/anita/wij_winnen_op_28_augustus_wij_kr_2172b078.mp3",
+     "seconds": 6.42
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.3",
+     "clip": "audio/voicelines/lines/tammo/is_dat_het_plan_een_frietwagen_0c0dafc8.mp3",
+     "seconds": 2.26
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.4",
+     "clip": "audio/voicelines/lines/anita/het_is_een_tekening_tammo_ik_wee_4aa5d29d.mp3",
+     "seconds": 4.7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.5",
+     "clip": "audio/voicelines/lines/tammo/dan_rijd_ik_hem_tot_je_het_weet_768701fb.mp3",
+     "seconds": 1.66
+    }
+   ]
+  },
+  {
+   "id": "opening-rit",
+   "trigger": "story:N1",
+   "needs": [],
+   "until": [],
+   "soon": true,
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.0",
+     "clip": "audio/voicelines/lines/anita/zonder_bank_blijft_er_e_e_n_weg__5844bb5d.mp3",
+     "seconds": 8.53
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.1",
+     "clip": "audio/voicelines/lines/tammo/de_prijs_voor_de_beste_eierbal_fe766b6b.mp3",
+     "seconds": 2.51
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.2",
+     "clip": "audio/voicelines/lines/anita/wij_winnen_op_28_augustus_wij_kr_2172b078.mp3",
+     "seconds": 6.42
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.3",
+     "clip": "audio/voicelines/lines/tammo/is_dat_het_plan_een_frietwagen_0c0dafc8.mp3",
+     "seconds": 2.26
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.opening-rit.4",
+     "clip": "audio/voicelines/lines/anita/het_is_een_tekening_tammo_ik_wee_4aa5d29d.mp3",
+     "seconds": 4.7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.opening-rit.5",
+     "clip": "audio/voicelines/lines/tammo/dan_rijd_ik_hem_tot_je_het_weet_768701fb.mp3",
+     "seconds": 1.66
+    }
+   ]
+  }
+ ],
+ "reactions": {
+  "crash": [
+   {
+    "speaker": "speaker.tammo",
+    "text": "banter.react.crash.0",
+    "clip": "audio/voicelines/banter/react-crash_0_t_bb6dbb.mp3",
+    "seconds": 2.07
+   },
+   {
+    "speaker": "speaker.tessa",
+    "text": "banter.react.crash.1",
+    "clip": "audio/voicelines/banter/react-crash_1_a_713d30.mp3",
+    "seconds": 1.99
+   },
+   {
+    "speaker": "speaker.tammo",
+    "text": "banter.react.crash.2",
+    "clip": "audio/voicelines/banter/react-crash_2_t_82bab0.mp3",
+    "seconds": 1.42
+   },
+   {
+    "speaker": "speaker.tessa",
+    "text": "banter.react.crash.3",
+    "clip": "audio/voicelines/banter/react-crash_3_a_dfe90c.mp3",
+    "seconds": 2.39
+   },
+   {
+    "speaker": "speaker.tammo",
+    "text": "banter.react.crash.4",
+    "clip": "audio/voicelines/banter/react-crash_4_t_e02072.mp3",
+    "seconds": 2.33
+   }
+  ],
+  "stars": [
+   {
+    "speaker": "speaker.tessa",
+    "text": "banter.react.stars.0",
+    "clip": "audio/voicelines/banter/react-stars_0_a_7b040f.mp3",
+    "seconds": 0.93
+   },
+   {
+    "speaker": "speaker.tammo",
+    "text": "banter.react.stars.1",
+    "clip": "audio/voicelines/banter/react-stars_1_t_105b94.mp3",
+    "seconds": 1.9
+   },
+   {
+    "speaker": "speaker.tessa",
+    "text": "banter.react.stars.2",
+    "clip": "audio/voicelines/banter/react-stars_2_a_b56a29.mp3",
+    "seconds": 2.7
+   },
+   {
+    "speaker": "speaker.tammo",
+    "text": "banter.react.stars.3",
+    "clip": "audio/voicelines/banter/react-stars_3_t_46c0a9.mp3",
+    "seconds": 1.91
+   }
+  ]
+ },
+ "aliases": {
+  "H1": "M01",
+  "H2": "M02",
+  "H3": "M01",
+  "H4": "M04",
+  "H5": "M05",
+  "H6": "M06",
+  "H7": "M09",
+  "H8": "M07",
+  "H9": "M14",
+  "H10": "M24",
+  "H11": "M16",
+  "H12": "M08",
+  "H13": "M11",
+  "H14": "M11",
+  "H15": "M12",
+  "H16": "M21",
+  "H17": "M25",
+  "H18": "M26",
+  "k-eikea": "M01",
+  "k-fiets": "M04",
+  "k-kraakspullen": "M06",
+  "k-nacht": "M06",
+  "r-trein": "T1",
+  "r-tuning": "M22",
+  "r-kermis": "M16"
+ }
+}

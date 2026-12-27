@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -208,17 +209,17 @@ public sealed class WeatherSystem : ISystem
 
     public void Load(JsonNode data)
     {
-        _random.State = data["random"]!.GetValue<ulong>();
-        _front = data["front"]!.GetValue<double>();
-        _windAngle = data["wind"]!.GetValue<double>();
-        var regions = data["regions"]!.AsArray();
+        _random.State = data["random"].ULong(_random.State);
+        _front = data["front"].Num(_front);
+        _windAngle = data["wind"].Num(_windAngle);
+        var regions = data["regions"].Items().ToList();
         for (var i = 0; i < RegionCount && i < regions.Count; i++)
         {
-            var r = regions[i]!.AsArray();
-            double N(int k) => r[k]!.GetValue<double>();
+            var r = regions[i];
+            double N(int k) => r.At(k).Num();
             _regions[i] = new State
             {
-                Kind = (WeatherKind)r[0]!.GetValue<int>(), Shown = (WeatherKind)r[1]!.GetValue<int>(),
+                Kind = (WeatherKind)r.At(0).Int(), Shown = (WeatherKind)r.At(1).Int(),
                 Age = N(2), Duration = N(3), Rain = N(4), Overcast = N(5), Mist = N(6), Wet = N(7),
             };
         }

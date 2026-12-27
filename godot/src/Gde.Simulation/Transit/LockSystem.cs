@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Gde.Core;
@@ -186,14 +187,14 @@ public sealed class LockSystem : ISystem
             (l.State, l.At, l.T, l.From, l.Level, l.Gate0, l.Gate1) = (LockState.Ready, 0, 0, l.Definition.Level0, l.Definition.Level0, 1, 0);
             l.Queue.Clear();
         }
-        foreach (var n in data["locks"]!.AsArray())
+        foreach (var n in data["locks"].Items())
         {
-            if (Find(n!["id"]!.GetValue<long>()) is not { } l) continue;
-            double N(string key) => n[key]!.GetValue<double>();
-            (l.State, l.At) = ((LockState)n["state"]!.GetValue<int>(), n["at"]!.GetValue<int>());
-            (l.T, l.From, l.Level, l.Gate0, l.Gate1) = (N("t"), N("from"), N("level"), N("gate0"), N("gate1"));
-            foreach (var e in n["queue"]!.AsArray())
-                l.Queue.Add(new Entry { Player = new PlayerId(e![0]!.GetValue<int>()), Side = e[1]!.GetValue<int>(), Inside = e[2]!.GetValue<bool>() });
+            if (Find(n["id"].Long()) is not { } l) continue;
+            double N(string key, double fallback) => n[key].Num(fallback);
+            (l.State, l.At) = ((LockState)n["state"].Int(), n["at"].Int());
+            (l.T, l.From, l.Level, l.Gate0, l.Gate1) = (N("t", l.T), N("from", l.From), N("level", l.Level), N("gate0", l.Gate0), N("gate1", l.Gate1));
+            foreach (var e in n["queue"].Items())
+                l.Queue.Add(new Entry { Player = new PlayerId(e[0].Int()), Side = e[1].Int(), Inside = e[2].Flag() });
         }
     }
 }

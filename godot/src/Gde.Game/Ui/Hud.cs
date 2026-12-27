@@ -31,13 +31,15 @@ public partial class Hud : CanvasLayer
     private HudView _view = null!;
     private PauseMenu _menu = null!;
     private TitleScreen? _title;
+    /// <summary>Closes the screen that lies over the title screen.</summary>
+    private Action? _closeSheet;
     private TextKey? _prompt, _help;
     private int? _kmh;
     private string? _goal, _promptText;
     private (long Money, int Stars, double Minutes)? _status;
     private Label _subtitle = null!;
     private bool _dashboard = true, _covered;
-    private readonly List<(string Key, Action Chosen)> _extra = [];
+    private readonly List<(string Key, Action Chosen, Func<bool>? When)> _extra = [];
 
     public event Action? SaveChosen;
     public event Action? LoadChosen;
@@ -63,7 +65,7 @@ public partial class Hud : CanvasLayer
         Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
         _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
-        _root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
         _view = new HudView(_model, _texts);
@@ -81,6 +83,8 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_menu);
         SetupAids();
         _settings.Changed += Apply;
+        Fit();
+        GetTree().Root.SizeChanged += Fit;
         // another device or other bindings: what names a key changes
         if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => _view.Refresh(true)).CallDeferred();
         Apply(_settings.Current);
@@ -89,26 +93,22 @@ public partial class Hud : CanvasLayer
     public void Connect(UiSystems systems)
     {
         _systems = systems;
-        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud };
+        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText };
         _model.Notices.Level = _settings.Current.Notices;
         _view.Use(_model);
-        if (systems.Minimap is { } minimap) _view.SetMinimap(minimap);
-        _view.ShowMinimap(_settings.Current.Minimap);
-        _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName)
+        _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName, systems.Identity)
         {
             Capture = systems.CaptureSave,
+            Settings = _settings,
             Applied = systems.ApplySave,
             Wrote = Photograph,
+            Seated = systems.Seated,
         };
         _autosave = _saves is null ? null : new Autosave(systems.Player);
         systems.Audio?.Invoke(_settings.Current);
     }
 
-    /// <summary>Call after every simulation step, so no event is missed.</summary>
-    public void OnStep()
-    {
-        if (_systems is not null) _model.On(_systems.Simulation.LastEvents, key => _texts[key].Length);
-    }
+    private void Fit() => SettingsApplier.Fit(_settings.Current, GetTree().Root);
 
     private void Apply(GameSettings settings)
     {
@@ -116,9 +116,10 @@ public partial class Hud : CanvasLayer
         _model.Mode = settings.Hud;
         _model.Notices.Level = settings.Notices;
         UiTheme.UseColors(settings.Colors);
+        UiTheme.ReducedMotion = settings.ReduceMotion;
+        if (GameInput.Shared is { } input) input.ReduceMotion = settings.ReduceMotion;
         _view.Refresh(true);
         ApplyAids(settings);
-        _view.ShowMinimap(settings.Minimap);
         _systems?.Audio?.Invoke(settings);
         SettingsChanged?.Invoke(settings);
     }
@@ -176,22 +177,29 @@ public partial class Hud : CanvasLayer
         _menuModel.Close();
         _menuModel.Prestart = true;
         _title = CreateTitle();
-        _title.ContinueChosen += () =>
-        {
-            if (_saves!.Latest is not { } slot) return;
-            var result = _saves.Load(slot);
-            if (result.Ok) OnLoaded(result.Message);
-            else Say(result.Message.Id);
-        };
+        _title.ContinueChosen += Continue;
         _title.NewGameChosen += ShowNewGame;
         _title.SavedGamesChosen += ShowSavedGames;
-        _title.TogetherChosen += () => OpenMenu("samen");
+        // playing together is done with one's own game: what is earned there goes back into it
+        _title.TogetherChosen += () =>
+        {
+            Continue();
+            OpenMenu("samen");
+        };
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
         _title.AboutChosen += () => OpenMenu("systeem", "over");
         _title.QuitChosen += () => QuitChosen?.Invoke();
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
+    }
+
+    private void Continue()
+    {
+        if (_saves?.Latest is not { } slot) return;
+        var result = _saves.Load(slot);
+        if (result.Ok) OnLoaded(result.Message);
+        else Say(result.Message.Id);
     }
 
     private void ShowNewGame()
@@ -204,8 +212,8 @@ public partial class Hud : CanvasLayer
         var choices = new NewGame(_systems.Player, looks);
         var screen = new NewGameScreen(choices, _texts);
         screen.Started += () => StartNewGame(choices);
-        screen.Cancelled += () => { screen.QueueFree(); _title?.Focus(); };
-        _title!.AddChild(screen);
+        screen.Cancelled += () => _closeSheet?.Invoke();
+        OverTitle(screen);
     }
 
     private void StartNewGame(NewGame? choices)
@@ -232,14 +240,26 @@ public partial class Hud : CanvasLayer
         var page = SavePage(true);
         page.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         column.AddChild(page);
-        var back = UiTheme.Button(_texts[new("ui.back")], () => { sheet.QueueFree(); _title?.Focus(); });
+        var back = UiTheme.Button(_texts[new("ui.back")], () => _closeSheet?.Invoke());
         column.AddChild(back);
-        _title!.AddChild(sheet);
+        OverTitle(sheet);
         back.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    private void OverTitle(Control sheet)
+    {
+        _closeSheet = () =>
+        {
+            _closeSheet = null;
+            sheet.QueueFree();
+            _title?.Focus();
+        };
+        _title!.AddChild(sheet);
     }
 
     private void CloseTitle()
     {
+        _closeSheet = null;
         _title?.QueueFree();
         _title = null;
         _menuModel.Prestart = false;
@@ -301,7 +321,8 @@ public partial class Hud : CanvasLayer
     private void ShowView() => _view.Visible = _dashboard && !_covered && !MenuOpen;
 
     /// <summary>An extra line on the first menu page. Choosing it closes the menu.</summary>
-    public void AddMenu(string key, Action chosen) => _extra.Add((key, chosen));
+    /// <param name="when">Leaves the line out while it could do nothing.</param>
+    public void AddMenu(string key, Action chosen, Func<bool>? when = null) => _extra.Add((key, chosen, when));
 
     /// <summary>What only the presentation knows: the prompt, the help line and the speed.</summary>
     public void Show(string? promptKey, string? helpKey, int? kmh)
@@ -344,6 +365,21 @@ public partial class Hud : CanvasLayer
         Say(result.Ok ? "ui.autosaved" : result.Message.Id);
     }
 
+    /// <summary>The autosave of a game that is being closed; nothing on the title screen or as a guest.</summary>
+    public void SaveOnExit()
+    {
+        if (_saves is null || !_settings.Current.Autosave || _title is not null || _systems?.Guest?.Invoke() == true) return;
+        var result = _saves.Auto(_texts[new("ui.save.auto")]);
+        if (!result.Ok) GD.PushWarning($"autosave on exit: {result.Message.Id}");
+    }
+
+    /// <summary>Puts away the player's own game while another one runs.</summary>
+    public void KeepOwnGame(System.Text.Json.Nodes.JsonObject state)
+    {
+        var result = _saves?.Auto(_texts[new("ui.save.auto")], state);
+        if (result is { Ok: false } failed) Say(failed.Message.Id);
+    }
+
     // Opening is the game's business (another screen may want the key first); closing and moving are ours.
     public override void _Input(InputEvent happened)
     {
@@ -371,6 +407,7 @@ public partial class Hud : CanvasLayer
                 MenuChanged();
             }
         }
+        else if (_closeSheet is { } close && (input.Pressed(happened, "menu_cancel") || input.Pressed(happened, "pause"))) close();
         else if (_title is null && _model.Invite is not null && (input.Pressed(happened, "activity_yes") || input.Pressed(happened, "activity_no")))
         {
             if (_model.Answer(input.Pressed(happened, "activity_yes")) is { } answer) CommandIssued?.Invoke(answer);

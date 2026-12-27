@@ -23,7 +23,18 @@ public partial class Main
     public override void _UnhandledInput(InputEvent happened)
     {
         if (_hud is null || !_ready) return;
-        if (happened is not InputEventKey { Echo: true } && ExtraInput(happened)) return;
+        _combat?.Release(happened);
+        // a film or the waiting room has the screen: nothing but skipping and the pause menu
+        var filming = _director?.Filming ?? false;
+        if (filming || (_lan?.InLobby ?? false))
+        {
+            if (happened is InputEventKey { Echo: true } || _hud.MenuOpen || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) return;
+            if (_input.Pressed(happened, "pause")) _hud.OpenMenu();
+            else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.Skip();
+            return;
+        }
+        // a running game owns the wheel and photo keys too
+        if (happened is not InputEventKey { Echo: true } && (_wheel.Open || !(_activities?.CapturesMovement ?? false)) && ExtraInput(happened)) return;
         if (happened is InputEventMouseMotion motion)
         {
             if (Input.MouseMode != Input.MouseModeEnum.Captured) return;
@@ -40,6 +51,8 @@ public partial class Main
             if (!_hud.MenuOpen) _hud.PauseOrMenu();
         }
         else if (_hud.MenuOpen) return;
+        // the answers of a story choice share their pad buttons with other actions and come first
+        else if (ChoiceOf(happened) is >= 0 and var choice) Send(new ChooseOption(Me, choice));
         // the running activity also needs the releases, to charge a throw
         else if (!_activities!.HandleInput(happened)) Press(happened);
     }
@@ -50,6 +63,7 @@ public partial class Main
         if (PressExtra(happened)) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && _interiors!.Press(happened)) return;
+        if (WeaponsReady && _combat!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
         else if (Is("dialogue_skip")) _director?.Skip();
@@ -58,17 +72,36 @@ public partial class Main
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
         else if (Is(_driving ? "vehicle_use" : "foot_use") && _session.Story.CurrentStep(Me) is { } step) Send(new StartMission(Me, step.Id));
-        else
-            for (var i = 0; i < 4; i++)
-                if (Is("choose_" + (i + 1))) Send(new ChooseOption(Me, i));
     }
+
+    /// <summary>Weapons are for walking around: not behind a wheel, in a game or at work.</summary>
+    private bool WeaponsReady => !_driving && !Carried && !(_craft?.Active ?? false) && !(_activities?.CapturesMovement ?? false)
+        && _session.Activities.RunOf(Me) is not { Done: false } && !(_sideJobs?.Controller.Busy ?? false);
+
+    private int Choices => Guest
+        ? _lan!.Guest!.TryGetStatus(out var status) && status.Question.Length > 0 ? status.Options.Length : 0
+        : Stage is { Kind: StageKind.Choice } stage ? stage.Options.Length : 0;
+
+    private int ChoiceOf(InputEvent happened)
+    {
+        for (var i = 0; i < Math.Min(4, Choices); i++)
+            if (_input.Pressed(happened, "choose_" + (i + 1))) return i;
+        return -1;
+    }
+
+    /// <summary>Keys the map and the phone must leave alone.</summary>
+    private bool MapKeysTaken(InputEvent happened) =>
+        (_director?.Filming ?? false) || (_lan?.InLobby ?? false) || ChoiceOf(happened) >= 0 || (_activities?.CapturesMovement ?? false);
 
     /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>
     private (string Prompt, Action Do)? Action()
     {
+        // at a lock E is for the lock, and only the lock's prompt shows
+        if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
         if (Guest) return GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
+        if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
@@ -114,7 +147,8 @@ public partial class Main
             var bestDistance = double.PositiveInfinity;
             foreach (var v in _session.Vehicles.Vehicles)
             {
-                if (Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
+                // a loose trailer has no seat and would hide the car next to it
+                if (v.Spec.Seats == 0 || Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
                 var d = (v.X - _walkX) * (v.X - _walkX) + (v.Y - _walkY) * (v.Y - _walkY);
                 if (d < bestDistance) (best, bestDistance) = (v, d);
             }
@@ -139,7 +173,7 @@ public partial class Main
 
     private (string, Action) Respray() => (T("ui.respray"), () => Send(new ResprayCommand(Me)));
 
-    private Action Chime(Action then) => () => { _audio?.PlaySfx("shop_door_chime_0"); then(); };
+    private Action Chime(Action then) => () => { _audio?.PlaySfx("shop_door_chime"); then(); };
 
     private (string, Action)? ShopAction(string shop)
     {

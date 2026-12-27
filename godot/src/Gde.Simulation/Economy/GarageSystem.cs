@@ -55,6 +55,19 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         }
     }
 
+    /// <summary>A vehicle of an old game. False when it is already owned or this build does not know it.</summary>
+    public bool Import(PlayerId player, string id, IEnumerable<string> upgrades, bool lost, WorldPos? parked, int health, int dents, bool flat)
+    {
+        if (!catalog.Vehicles.TryGetValue(id, out var def) || Find(player, id) is not null) return false;
+        var vehicle = new OwnedVehicle
+        {
+            Health = Math.Clamp(health, 0, 100), Dents = Math.Clamp(dents, 0, 3), FlatTyre = flat, Lost = lost, Parked = lost ? null : parked,
+        };
+        vehicle.Installed.UnionWith(upgrades.Where(u => catalog.Upgrades.Any(x => x.Class == def.Upgrades && x.Id == u)));
+        Get(player).Vehicles[id] = vehicle;
+        return true;
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)

@@ -70,9 +70,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         AddChild(_stage);
         var margin = new MarginContainer();
         margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var (side, size) in new[] { ("margin_left", 56), ("margin_right", 56), ("margin_top", 32), ("margin_bottom", 24) })
-            margin.AddThemeConstantOverride(side, size);
         _stage.AddChild(margin);
+        SafeArea.Pad(margin, Inset.Device, 32);
         _full = margin;
         _short = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         _short.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

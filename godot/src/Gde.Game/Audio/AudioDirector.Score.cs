@@ -1,3 +1,5 @@
+using Gde.Activities;
+using Gde.Core;
 using Godot;
 
 namespace Gde.Game.Audio;
@@ -35,6 +37,41 @@ public sealed partial class AudioDirector
     }
 
     public void StopTheme() => _theme = false;
+
+    public bool PhotoMode
+    {
+        set => _tracker.Photo = value;
+    }
+
+    private string? _beforeMatch;
+
+    // Stadion FM during a match, and the football stings (footballmusic.js)
+    private void Stadium(IEvent happened)
+    {
+        switch (happened)
+        {
+            case ActivityStarted e when e.Player == _me && e.Activity is "voetbal" or "penalty":
+                var before = Channel;
+                if (SelectChannel("stadion")) _beforeMatch ??= before;
+                break;
+            case ActivityCue e when e.Player == _me && e.Activity is "voetbal" or "penalty" && e.Cue.EndsWith("goal", StringComparison.Ordinal): Sting("sting_doelpunt"); break;
+            case ActivityFinished e when e.Player == _me && e.Activity is "voetbal" or "penalty":
+                Sting(e.Medal > 0 || e.Place == 1 ? "sting_winst" : "troost");
+                if (_beforeMatch is { } channel) SelectChannel(channel);
+                _beforeMatch = null;
+                break;
+            case Gde.Football.FootballRoundPlayed e when e.Player == _me: Sting(e.For > e.Against ? "sting_winst" : "troost"); break;
+            case Gde.Football.FootballSeasonEnded e when e.Player == _me: Sting(e.Champion ? "opkomst" : "club_ambient"); break;
+        }
+    }
+
+    private void Sting(string name)
+    {
+        if (_clips.Load($"voetbal/{name}.mp3", cache: false) is not { } stream) return;
+        var player = _flat[_nextFlat++ % FlatVoices];
+        (player.Stream, player.Bus, player.VolumeDb, player.PitchScale) = (stream, ScoreBus, 0, 1);
+        player.Play();
+    }
 
     private void StartScore(string? key, AudioStream? stream, double from)
     {

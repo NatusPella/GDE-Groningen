@@ -61,6 +61,8 @@ public partial class Figure : Node3D
             case "cheer": leftOut = 2.7f + wave * 0.15f; rightOut = -2.7f - wave * 0.15f; break;
             case "clap": leftArm = rightArm = -1.2f; leftOut = -Mathf.Abs(wave) * 0.3f; rightOut = -leftOut; break;
             case "look": turn = Mathf.Sin(time * 1.2f) * 0.25f; break;
+            case "sprong": bob = Mathf.Abs(Mathf.Sin(time * 4)) * 0.5f; leftOut = 2.4f; rightOut = -2.4f; leg = 0.3f; break;
+            case "klim": leftArm = -2.6f + wave * 0.4f; rightArm = -2.6f - wave * 0.4f; leg = Mathf.Sin(time * 9) * 0.6f; lean = 0.15f; break;
             case "ride": lean = 0.35f; leftArm = rightArm = -1.1f; sit = 0.85f; break;
         }
         var seated = sit > 0;

@@ -33,7 +33,9 @@ public sealed record VehicleSpec
     public double LitresPerHourDrive { get; init; }
     public double MassFactor { get; init; } = 1;
     public double CoastFactor { get; init; } = 1;
-    /// <summary>Coupling this vehicle offers to trailers: "ball", "fifthwheel" or null.</summary>
+    /// <summary>The unit that always hangs behind this one: the rear of an articulated bus.</summary>
+    public string? Rear { get; init; }
+    /// <summary>Coupling this vehicle offers to trailers: "ball", "fifthwheel", "turntable" or null.</summary>
     public string? Hitch { get; init; }
     /// <summary>Coupling a trailer needs.</summary>
     public string? Coupling { get; init; }
@@ -62,6 +64,8 @@ public sealed class VehicleCatalog
 
     public IReadOnlyList<VehicleSpec> All => _all;
     public VehicleSpec this[string id] => _byId.TryGetValue(id, out var spec) ? spec : throw new KeyNotFoundException($"unknown vehicle '{id}'");
+
+    public bool TryGet(string id, out VehicleSpec spec) => _byId.TryGetValue(id, out spec!);
 
     public static VehicleCatalog Parse(string json)
     {

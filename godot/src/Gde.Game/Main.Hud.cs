@@ -34,9 +34,11 @@ public partial class Main
         var stage = Stage;
         var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
-        Beacon(target is null ? null : new WorldPos(target.X, target.Y));
+        WorldPos? goalAt = target is null ? null : new WorldPos(target.X, target.Y);
+        Beacon(goalAt);
+        if (_nav is not null) _nav.Objective = goalAt;
         if (_hud is null) return;
-        _hud.Target(target is null ? null : new WorldPos(target.X, target.Y), Focus, _cameraYaw);
+        _hud.Target(goalAt, Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
@@ -47,10 +49,34 @@ public partial class Main
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
         var goal = step is null ? "" : T(step.Title);
         if (stage?.Label is { } label) goal += "\n" + T(label);
+        if ((_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run && Progress(run) is { Length: > 0 } progress) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
         _hud.Goal(goal);
+    }
+
+    // what a mission counts: how far, how long still and what the damage costs
+    private string Progress(StoryRun run)
+    {
+        var stage = run.Current;
+        var parts = new List<string>(5);
+        var stages = run.Step.Stages.Length;
+        if (stages > 1) parts.Add(string.Format(T("ui.goal.step"), run.Stage + 1, stages, new string('●', run.Stage + 1) + new string('○', Math.Max(0, stages - run.Stage - 1))));
+        if (stage is { Kind: StageKind.Hold, Seconds: > 0 } && run.Held > 0)
+        {
+            var filled = Math.Clamp((int)(run.Held / stage.Seconds * 10), 0, 10);
+            parts.Add(string.Format(T("ui.goal.hold"), new string('▮', filled) + new string('▯', 10 - filled)));
+        }
+        var total = stage.Kind switch { StageKind.Route => stage.Points.Length, StageKind.Signal => stage.Count, _ => 0 };
+        if (total > 1) parts.Add(string.Format(T("ui.goal.count"), Math.Min(run.Count, total), total));
+        if (stage.Kind != StageKind.Scene && run.SecondsLeft is { } left)
+        {
+            var seconds = (int)Math.Ceiling(Math.Max(0, left));
+            parts.Add(string.Format(T("ui.goal.time"), $"{seconds / 60}:{seconds % 60:00}"));
+        }
+        if (run.Step.DamageFine > 0 && run.Damage >= 1) parts.Add(string.Format(T("ui.goal.damage"), (int)Math.Round(run.Damage * run.Step.DamageFine)));
+        return string.Join("   ", parts);
     }
 
     private string Prompts()
@@ -81,29 +107,36 @@ public partial class Main
         if (_nav is not null)
         {
             _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false);
+            AvoidClosures();
             _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, Math.PI / 2 - (_driving ? _heading : _walker.Rotation.Y), _cameraYaw,
                 _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);
         }
         if (_audio is null) return;
         _audio.SetListener(new WorldPos(_originX + _camera.Position.X, _originY + _camera.Position.Z, _camera.Position.Y), _cameraYaw);
         _audio.SetMuffled(_hud!.MenuOpen);
-        _audio.RadioOn = _driving;
+        _audio.InVehicle = _driving;
         var craft = _craft?.Craft;
-        _audio.SetVehicle(_driving && craft?.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter)
-            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Driving().Throttle, Horn: Held("vehicle_horn"),
-                EngineOn: MyVehicle?.Spec.Family != VehicleFamily.Bicycle)
-            : null);
+        _audio.SetVehicle(DrivingSound());
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
             ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
             : null);
         var weather = _session.Weather.At(FocusX, FocusY);
         var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;
-        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, Indoors: indoors, ClosedCabin: _driving));
+        // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
+        var on = Gde.Services.AgendaRules.SoundAt(_session.Services.Catalog, Focus, _session.Clock.Day, _session.Clock.Hour, out var gain);
+        var fair = on?.Kind.Sound == "kermis";
+        _audio.SetEnvironment(Surroundings(delta) with
+        {
+            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
+        });
+        _sinceHeight += delta;
+        TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
         var near = 0;
-        foreach (var car in _session.Traffic.Vehicles)
+        if (Guest) near = _lan!.Guest!.CopyTraffic(_guestTraffic, Focus);
+        else foreach (var car in _session.Traffic.Vehicles)
             if (near < _nearTraffic.Length && car.Kind != VehicleKind.Bike && Math.Abs(car.Position.X - FocusX) < 40 && Math.Abs(car.Position.Y - FocusY) < 40)
                 _nearTraffic[near++] = new TrafficSound(car.Position, car.Speed, EngineKind.Petrol);
-        _audio.SetTraffic(_nearTraffic.AsSpan(0, near));
+        _audio.SetTraffic((Guest ? _guestTraffic : _nearTraffic).AsSpan(0, near));
         _sirens.AsSpan(0, _sirenCount).CopyTo(_allSirens);
         var sirens = _sirenCount + (_servicesView?.CopySirens(_allSirens.AsSpan(_sirenCount)) ?? 0);
         _audio.SetSirens(_allSirens.AsSpan(0, sirens));
@@ -116,7 +149,8 @@ public partial class Main
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
         if (_driving) return;
-        _audio.SetFeet(Focus);
+        _audio.PhotoMode = _photo.Active;
+        _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching);
         var people = 0;
         for (var i = 0; i < _walkerCount && people < _passersby.Length; i++)
         {
@@ -127,12 +161,13 @@ public partial class Main
         _audio.SetPassersby(_passersby.AsSpan(0, people));
     }
 
-    private static EngineKind EngineOf(VehicleFamily? family) => family switch
+    // the route planner goes around streets an event closed (#203)
+    private void AvoidClosures()
     {
-        VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor => EngineKind.Diesel,
-        VehicleFamily.Motorcycle => EngineKind.SportBike,
-        VehicleFamily.Scooter => EngineKind.Moped,
-        VehicleFamily.Boat => EngineKind.Outboard,
-        _ => EngineKind.Petrol,
-    };
+        var (catalog, day, hour) = (_session.Services.Catalog, _session.Clock.Day, _session.Clock.Hour);
+        var key = 0L;
+        for (var i = 0; i < catalog.Events.Count; i++)
+            if (Gde.Services.AgendaRules.IsActive(catalog.Events[i], day, hour)) key |= 1L << (i % 64);
+        _nav!.Avoid(key == 0 ? "" : key.ToString(), key == 0 ? null : (x, y) => Gde.Services.AgendaRules.RoutePenalty(catalog, new WorldPos(x, y), _session.Clock.Day, _session.Clock.Hour));
+    }
 }

@@ -85,6 +85,7 @@ public sealed class CareerSystem(EconomyCatalog catalog, WalletSystem wallet) : 
         t.Xp = (int)Math.Min(_def.MaxXp, (long)t.Xp + points);
         var after = LevelFor(t.Xp);
         if (after > before) context.Publish(new CareerLevelUp(player, trade, after, new TextKey(def.Titles[after - 1])));
+        else if (points > 0 || count > 0) context.Publish(new CareerWork(player, trade, Math.Max(1, after)));
         PayAllStarted(player, profile, context);
     }
 

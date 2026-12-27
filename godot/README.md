@@ -1,6 +1,26 @@
 # GDE Groningen in Godot (C#)
 
 De port van het spel naar Godot. Nog in opbouw; de JavaScript-game blijft de functionele specificatie.
+Waarom en waarom niet: ADR [0100](../.specs-fire/standards/adr/0100-godot-en-csharp-voor-de-port.md) t/m 0108.
+Regels voor wie meebouwt: [AGENTS.md](AGENTS.md).
+
+## Mappen
+
+| Map | Inhoud | Gebruikt |
+| --- | --- | --- |
+| `src/Gde.Core` | spelers, commando's, events, `Simulation`, gedeelde interfaces | niets |
+| `src/Gde.World` | tegelformaten (`.gdt`, `.gtl`), ondergrond, wegennet, routes | Core |
+| `src/Gde.Simulation` | de spelsystemen (verkeer, politie, verhaal, economie, opslaan, ...) | Core, World |
+| `src/Gde.Net` | protocol, sessie, snapshots, stemmen, online (STUN, brokers) | Core |
+| `src/Gde.Game` | Godot-project: beeld, geluid, invoer, UI, ENet, bedrading (`GameSession`) | alles, plus Godot |
+| `tools/Gde.Baker` | gebouwde wereld naar gebakken tegels | World |
+| `tests/Gde.Tests` | testprogramma met eigen runner | alles behalve Godot |
+| `data-src` | spelinhoud als JSON, met scripts die een deel uit de JavaScript-game halen | |
+| `text` | Nederlandse teksttabellen (`<systeem>.nl.json`) | |
+| `scripts` | spelen, bakken, testen, beeldtest, pakket | |
+| `data`, `reports` | gebakken tegels en uitvoer; niet in git | |
+
+Modellen, audio en lettertypen komen uit `game/` van de JavaScript-game (`GamePaths`).
 
 ## Nodig
 
@@ -19,8 +39,36 @@ gebouwde wereld. De eerste keer haalt die bouw ook three.js en lettertypen op.
 godot/scripts/play.sh
 ```
 
-Het script bakt de stad als dat nodig is, bouwt de C#-code en start het spel. `--rebake` bakt opnieuw,
-`--dry-run` toont alleen wat er zou gebeuren. Alleen bakken: `godot/scripts/bake.sh [wereldmap]`.
+Het script bakt als dat nodig is, bouwt de C#-code, importeert en start het spel. `--rebake` bakt opnieuw,
+`--dry-run` toont alleen wat er zou gebeuren.
+
+## Bouwen
+
+```bash
+dotnet build godot/Gde.slnx
+```
+
+Waarschuwingen zijn fouten (`Directory.Build.props`). Ook de Debug-bouw is geoptimaliseerd, omdat Godot die
+draait vanuit het project. De scripts schrijven `nuget.config` (niet in git), dat naar de pakketten in de
+Godot-installatie wijst.
+
+## Bakken
+
+```bash
+godot/scripts/bake.sh [wereldmap]     # --city: alleen de stad
+```
+
+Heeft de wereld `index-provincie.json`, dan bakt het de hele provincie naar `data/provincie`, anders de stad
+naar `data/city`. Voor herkenningspunten, borden, winkels en al het straatmeubilair (voortuinen, fietsen, kliko's,
+terrassen, zwerfafval, vangrails, portalen) draait de baker code van de JavaScript-game: dat
+vraagt Node en `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`). Ontbreekt dat, dan bakt hij zonder, met een
+waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De spelregels lezen daarnaast de
+`.gdt`-wereld zelf, dus die blijft nodig (ADR 0104).
+
+De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
+(bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
+uit `node godot/tools/story/talk.mjs` (naar `data-src/talk` en `text/{talk,barks}.nl.json`), na `convert.mjs`.
+Wat er gezegd wordt komt als `SpokenLine` langs, per speler en alleen op het eigen scherm.
 
 ## Besturing
 
@@ -50,9 +98,32 @@ Activiteiten hebben daarnaast eigen toetsen; die staan in beeld.
 ```bash
 godot/scripts/test.sh            # alles
 godot/scripts/test.sh Traffic    # alleen namen met "Traffic"
+godot/scripts/visual_test.sh     # speelt op een paar plekken en bewaart schermafbeeldingen
 ```
 
 Zonder gebouwde wereld worden de wereldtests overgeslagen. GitHub Actions (`.github/workflows/godot.yml`)
-bouwt en test `godot/main` en pull requests daarheen, ook zonder wereld.
+bouwt en test `godot/main` en pull requests daarheen, ook zonder wereld: wereld-, duur- en budgettests
+draaien dus alleen lokaal. De beeldtest oordeelt niet over het beeld; bekijk de plaatjes in `reports/visual`.
+Netwerktests over echte sockets staan in `src/Gde.Game/Multiplayer/Test/`.
 
-Regels voor wie meebouwt: [AGENTS.md](AGENTS.md).
+Een rijproef met metingen: start het spel met `-- --bench=90` (zie [FASE0.md](FASE0.md)).
+
+## Uitgave
+
+```bash
+godot/scripts/package.sh [--preset=macOS|Windows|Linux] [uitvoermap]
+```
+
+Eerst bakken. Het script zet spel en gegevens in een map die zonder de repository draait, en stopt als er iets
+ontbreekt of de map al bestaat. Zonder `--preset` levert het het project met `start.sh` (vraagt Godot .NET op
+de doelmachine); met `--preset` een programma, waarvoor de export templates van Godot nodig zijn (het script
+downloadt niets). Het versienummer komt uit `desktop/package.json`.
+
+Er is nog geen releaseketen voor de Godot-game: geen bouw in Actions, geen releasegate, geen notarisatie,
+geen Android-preset en geen Steam. Uitgeven gebeurt alleen door de coördinator en de eigenaar.
+
+## Saves en samen spelen
+
+Saves staan per slot in de gebruikersmap van Godot (`user://saves`), ADR 0103. Een export uit de
+JavaScript-game is te importeren, maar nog niet alles wordt overgenomen (zie 0103). Samen spelen: ADR 0105 en
+0106; let op het open punt over versleuteling in 0106. Spelen met iemand in de JavaScript-game kan niet.

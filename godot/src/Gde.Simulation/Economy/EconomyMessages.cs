@@ -30,6 +30,9 @@ public sealed record StopJobCommand(PlayerId Player) : ICommand;
 // Events other systems publish for the economy.
 
 /// <summary>A reward shared by everyone who took part (mission, race): each one gets the full amount.</summary>
+/// <summary>A job that was running when the game was saved is gone after loading it.</summary>
+public sealed record JobAborted(PlayerId Player) : IEvent;
+
 public sealed record SharedReward(IReadOnlyList<PlayerId> Participants, long Amount, TextKey Reason, string? Trade = null, int Xp = 0) : IEvent;
 public sealed record StatRecorded(PlayerId Player, string Stat, int Count = 1) : IEvent;
 public sealed record DistanceTravelled(PlayerId Player, string Trade, double Metres) : IEvent;
@@ -59,6 +62,8 @@ public sealed record VehicleDeliveryPaid(PlayerId Player, string Vehicle) : IEve
 public sealed record VehicleRepaired(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleResprayed(PlayerId Player) : IEvent;
 public sealed record CareerLevelUp(PlayerId Player, string Trade, int Level, TextKey Title) : IEvent;
+/// <summary>Work counted in a trade that did not bring a new level; the player may remark on it.</summary>
+public sealed record CareerWork(PlayerId Player, string Trade, int Level) : IEvent;
 public sealed record JobInvited(PlayerId Player, int Shift, PlayerId Starter, string Job) : IEvent;
 public sealed record JobStarted(int Shift, PlayerId Starter, string Job) : IEvent;
 public sealed record JobJoined(PlayerId Player, int Shift) : IEvent;

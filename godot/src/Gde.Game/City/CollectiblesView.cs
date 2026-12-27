@@ -28,6 +28,8 @@ public partial class CollectiblesView : Node3D
     private readonly StandardMaterial3D _gold = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Metallic = 0.7f, Roughness = 0.3f, EmissionEnabled = true, Emission = new(0.25f, 0.18f, 0.02f) };
     private double _look, _time;
 
+    private readonly Ui.Texts _texts = Ui.Texts.Load();
+
     public CollectiblesView() => throw new NotSupportedException();
 
     public CollectiblesView(GameSession session, PlayerId me) => (_session, _me) = (session, me);
@@ -111,9 +113,9 @@ public partial class CollectiblesView : Node3D
         else spot.Height = terrain.TerrainHeight(spot.X, spot.Y);
         if (!_meshes.TryGetValue(kind, out var mesh)) _meshes[kind] = mesh = Shape(kind);
         node.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = kind is "eierballen" or "peerd" or "jelle" ? _gold : _paint });
-        if (id == "automaat") node.AddChild(Board("EIERBAL · €2", new Vector3(0, 1.75f, 0.2f), 0.004f));
-        if (id == "bankje") node.AddChild(Board("Kon minder", new Vector3(0, 0.7f, -0.2f), 0.0016f));
-        if (id == "eendjes") node.AddChild(Board("BADEENDJESRACE", new Vector3(29.8f, 3.5f, -16), 0.004f));
+        if (id == "automaat") node.AddChild(Board(_texts[new("city.board.automat")], new Vector3(0, 1.75f, 0.2f), 0.004f));
+        if (id == "bankje") node.AddChild(Board(_texts[new("city.board.bench")], new Vector3(0, 0.7f, -0.2f), 0.0016f));
+        if (id == "eendjes") node.AddChild(Board(_texts[new("city.board.ducks")], new Vector3(29.8f, 3.5f, -16), 0.004f));
         AddChild(node);
         return node;
     }

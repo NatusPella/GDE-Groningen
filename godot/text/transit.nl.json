@@ -41,5 +41,11 @@
   "transit.atc.Cross": "Trekker {0}: \"Toren, mag ik de baan oversteken?\"",
   "transit.atc.free": "De baan is vrij",
   "transit.atc.busy": "De baan is nog bezet ({0} s)",
-  "transit.atc.help": "1 toestemming · 2 wachten · X stoppen"
+  "transit.atc.help": "1 toestemming · 2 wachten · X stoppen",
+  "transit.board.stop": "Halte {0}",
+  "transit.board.real": "Dienstregeling",
+  "transit.board.real_bus": "{0}  bus {1} naar {2}",
+  "transit.board.real_train": "{0}  trein {1} naar {2}",
+  "transit.board.tomorrow": "(morgen)",
+  "transit.journey.started": "Onderweg! Sla over als je er al wilt zijn."
 }

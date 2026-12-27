@@ -40,9 +40,11 @@ public sealed partial class ServicesView : Node3D
         AddChild(_people);
         var layer = new CanvasLayer();
         AddChild(layer);
-        var theme = new Theme { DefaultFont = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf") };
-        _notice = ScreenLabel(layer, theme, 24, 0.2f, 0.13f, 0.8f, 0.3f);
-        _hint = ScreenLabel(layer, theme, 20, 0.25f, 0.93f, 0.75f, 0.98f);
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        layer.AddChild(root);
+        SafeArea.Keep(root, Inset.Hud);
+        _notice = ScreenLabel(root, 24, 0.2f, 0.13f, 0.8f, 0.3f);
+        _hint = ScreenLabel(root, 20, 0.25f, 0.93f, 0.75f, 0.98f);
         UiZones.Adopt(_notice, UiZone.Top);
         UiZones.Adopt(_hint, UiZone.Bottom, UiTheme.HelpSize);
         _services.Surroundings.InView = InView;
@@ -50,13 +52,12 @@ public sealed partial class ServicesView : Node3D
         ReadyIncidents();
     }
 
-    private static Label ScreenLabel(CanvasLayer layer, Theme theme, int size, float left, float top, float right, float bottom)
+    private static Label ScreenLabel(Control root, int size, float left, float top, float right, float bottom)
     {
-        var label = new Label { Theme = theme, HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeConstantOverride("outline_size", 6);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        layer.AddChild(label);
+        label.ThemeTypeVariation = "WorldLabel";
+        root.AddChild(label);
         (label.AnchorLeft, label.AnchorTop, label.AnchorRight, label.AnchorBottom) = (left, top, right, bottom);
         return label;
     }
@@ -80,37 +81,42 @@ public sealed partial class ServicesView : Node3D
     public void OnTick()
     {
         TickEmergency();
-        foreach (var happened in _simulation.LastEvents)
-            switch (happened)
-            {
-                case CityEventStarted started when _services.Catalog.Events.FirstOrDefault(e => e.Id == started.Id) is { } e:
-                    Notice(F("servicesui.event.started", T(e.Name), T(e.Place)));
-                    break;
-                case CityEventVisited visit when visit.Player == _me:
-                    Notice(T(visit.Name) + "\n" + T(visit.Body));
-                    break;
-                case EmergencyCallStarted call when FromFocus(call.Where) < CallNoticeRange:
-                    Notice(T(call.Text));
-                    break;
-                case SirenToggled siren when siren.Player == _me:
-                    Notice(T(siren.Text));
-                    break;
-                case QuakeReaction reaction:
-                    Notice(F("servicesui.quake.voices", T(reaction.First), T(reaction.Second)));
-                    break;
-                case QuakeNews news:
-                    Notice(T(news.Text).Replace("{m}", news.Magnitude.ToString("0.0", CultureInfo.GetCultureInfo("nl-NL"))));
-                    break;
-                case AlgaeNews algae when algae.Player == _me:
-                    Notice(T(algae.Text));
-                    break;
-                case AlgaeSwimWarning warning when warning.Player == _me:
-                    Notice(T(warning.Text));
-                    break;
-                case StreetSceneLine line:
-                    SceneLine(line);
-                    break;
-            }
+        foreach (var happened in _simulation.LastEvents) Handle(happened);
+    }
+
+    /// <summary>One thing that happened; a guest hears it from the host instead of from its own step.</summary>
+    public void Handle(IEvent happened)
+    {
+        switch (happened)
+        {
+            case CityEventStarted started when _services.Catalog.Events.FirstOrDefault(e => e.Id == started.Id) is { } e:
+                Notice(F("servicesui.event.started", T(e.Name), T(e.Place)));
+                break;
+            case CityEventVisited visit when visit.Player == _me:
+                Notice(T(visit.Name) + "\n" + T(visit.Body));
+                break;
+            case EmergencyCallStarted call when FromFocus(call.Where) < CallNoticeRange:
+                Notice(T(call.Text));
+                break;
+            case SirenToggled siren when siren.Player == _me:
+                Notice(T(siren.Text));
+                break;
+            case QuakeReaction reaction:
+                Notice(F("servicesui.quake.voices", T(reaction.First), T(reaction.Second)));
+                break;
+            case QuakeNews news:
+                Notice(T(news.Text).Replace("{m}", news.Magnitude.ToString("0.0", CultureInfo.GetCultureInfo("nl-NL"))));
+                break;
+            case AlgaeNews algae when algae.Player == _me:
+                Notice(T(algae.Text));
+                break;
+            case AlgaeSwimWarning warning when warning.Player == _me:
+                Notice(T(warning.Text));
+                break;
+            case StreetSceneLine line:
+                SceneLine(line);
+                break;
+        }
     }
 
     /// <summary>Coordinates in world metres; <paramref name="blend"/> between the last two ticks.</summary>

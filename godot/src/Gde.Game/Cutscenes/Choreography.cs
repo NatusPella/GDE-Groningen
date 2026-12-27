@@ -43,6 +43,7 @@ public sealed class Choreography
         public readonly List<(double T, double Value)> Spins = [], Bobs = [];
         public readonly List<(double T, bool Value)> Visible = [];
         public readonly List<(double T, string Actor)> Drops = [];
+        public readonly List<(double T, string Value)> Anims = [];
     }
 
     private readonly CutsceneDef _def;
@@ -108,6 +109,7 @@ public sealed class Choreography
             var path = c.Path.Select(q => new[] { q[0], q[1], q.Length > 2 ? q[2] : height }).ToArray();
             p.Motions.Add(new Motion(c.T, c.T + (c.Dur > 0 ? c.Dur : Length(path) / (c.Speed > 0 ? c.Speed : 3)), path));
         }
+        if (c.Anim is not null) p.Anims.Add((c.T, c.Anim));
         if (c.Spin is { } spin) p.Spins.Add((c.T, spin));
         if (c.Bob is { } bob) p.Bobs.Add((c.T, bob));
         if (c.Show is not null) p.Visible.Add((c.T, true));
@@ -224,6 +226,9 @@ public sealed class Choreography
     }
 
     public PropPose Prop(int index, double t) => Prop(index, t, raw: false);
+
+    /// <summary>What a living prop (the cat) is doing; null for one that only lies there.</summary>
+    public string? PropAnim(int index, double t) => Last(_props[index].Anims, t);
 
     /// <summary><paramref name="raw"/>: where it was put, not in a carrier's hands, so turning towards it cannot loop.</summary>
     private PropPose Prop(int index, double t, bool raw)

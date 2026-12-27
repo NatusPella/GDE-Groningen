@@ -1,6 +1,7 @@
 # 0076 - Rust naar WASM voor zware rekenkernen; JavaScript blijft de taal van de spelcode
 
 - **Status:** besloten (eigenaar, 19-12-2026, optie A)
+- **Godot-port:** de afwijzing van Godot is voor `godot/` vervangen door [0100](0100-godot-en-csharp-voor-de-port.md); voor `main` blijft dit gelden
 - **Datum:** 2026-12-19
 - **Spec:** `.specs-fire/standards/tech-stack.md` (§ Taal en § Rekenkernen)
 - **Code:** `wasm/` (crate `gde-kernels`), `scripts/wasm_build.mjs`, `game/js/wasm/` (loader, terugvallen, facade), tests `scripts/wasm_*_test.mjs`

@@ -21,14 +21,21 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Control _moneyCard = null!, _clockCard = null!, _starsCard = null!, _healthCard = null!, _speedCard = null!,
         _objectiveCard = null!, _promptCard = null!, _helpCard = null!, _noticeCard = null!, _inviteCard = null!;
     private ProgressBar _noticeBar = null!;
-    private Container _bottomLeft = null!;
-    private Control? _minimap;
     private Label _lesson = null!;
     private Control _lessonCard = null!;
     private CompassView _compass = null!;
     private HudInput _shown;
     private Notice? _shownNotice;
     private Invite? _shownInvite;
+    private int _shownMore;
+
+    // Delete sends the message on screen away
+    public override void _UnhandledKeyInput(InputEvent happened)
+    {
+        if (happened is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Delete } || model.Notices.Current is null || !IsVisibleInTree()) return;
+        model.Notices.Dismiss();
+        GetViewport().SetInputAsHandled();
+    }
 
     public override void _Ready()
     {
@@ -37,8 +44,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // every zone shares one margin box and picks its corner with size flags, so it grows inwards
         var screen = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) screen.AddThemeConstantOverride(side, 20);
         AddChild(screen);
+        SafeArea.Pad(screen, Inset.Edge);
 
         var topRight = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         _stars = Plate(topRight, out _starsCard, UiTheme.NumberSize, UiTheme.Pink);
@@ -59,9 +66,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _notice.CustomMinimumSize = new Vector2(480, 0);
         notice.AddChild(_notice);
-        _noticeBar = new ProgressBar { ShowPercentage = false, MaxValue = 1, Step = 0, CustomMinimumSize = new Vector2(0, 5) };
-        _noticeBar.AddThemeStyleboxOverride("background", new StyleBoxEmpty());
-        _noticeBar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = UiTheme.Green });
+        _noticeBar = new ProgressBar { ShowPercentage = false, MaxValue = 1, Step = 0, CustomMinimumSize = new Vector2(0, 5), ThemeTypeVariation = "NoticeBar" };
         notice.AddChild(_noticeBar);
         top.AddChild(_noticeCard = UiTheme.Card(notice));
         _invite = Plate(top, out _inviteCard, UiTheme.ButtonSize);
@@ -81,7 +86,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _lesson.CustomMinimumSize = new Vector2(320, 0);
 
-        _bottomLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         UiZones.Register(UiZone.Top, top);
         UiZones.Register(UiZone.Bottom, bottom);
         UiZones.Register(UiZone.TopRight, topRight);
@@ -117,17 +121,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _lessonCard.Visible = lesson is not null;
         // the text follows the device in use; a label only changes when it differs
         if (lesson is { } key) _lesson.Text = title is { } t ? $"{texts[t]}\n{texts[key]}" : texts[key];
-    }
-
-    public void SetMinimap(Control minimap)
-    {
-        _minimap = minimap;
-        _bottomLeft.AddChild(minimap);
-    }
-
-    public void ShowMinimap(bool show)
-    {
-        if (_minimap is not null) _minimap.Visible = show;
     }
 
     public void Refresh(bool everything = false)
@@ -176,7 +169,12 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _noticeCard.Visible = notice is not null;
         if (notice is { } n)
         {
-            if (everything || n != _shownNotice) _notice.Text = texts.Format(n);
+            if (everything || n != _shownNotice || model.Notices.More != _shownMore)
+            {
+                _shownMore = model.Notices.More;
+                _notice.Text = _shownMore == 0 ? texts.Format(n)
+                    : string.Format(texts[new(_shownMore > NoticeQueue.MostCounted ? "ui.notice.much_more" : "ui.notice.more")], texts.Format(n), _shownMore);
+            }
             _noticeBar.Value = model.Notices.Remaining;
         }
         _shownNotice = notice;

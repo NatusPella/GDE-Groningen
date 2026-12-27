@@ -17,6 +17,8 @@ public enum TaskKind
     Land,
     /// <summary>Every take-off with a landing counts.</summary>
     Flight,
+    /// <summary>Drive the standing train along the path to the next platform, with gas and brake.</summary>
+    Rail,
 }
 
 public sealed record TaskSpot(double X, double Y, double Radius, string? Id = null);
@@ -37,6 +39,8 @@ public sealed record TaskDef
     public TaskSpot[] Spots { get; init; } = [];
     /// <summary>Everybody on the mission is taken here on entering the stage.</summary>
     public PointDef? Warp { get; init; }
+    /// <summary>The mission aircraft is cut to this place, with everybody in it, on entering the stage.</summary>
+    public PointDef? Lift { get; init; }
     /// <summary>Meter speed per round; empty means no timing.</summary>
     public double[] Speeds { get; init; } = [];
     public double ZoneFrom { get; init; }
@@ -49,6 +53,25 @@ public sealed record TaskDef
     public bool Race { get; init; }
     public bool Escort { get; init; }
     public bool Aircraft { get; init; }
+    /// <summary>Above 0: the chased vehicle is real; it stops after losing this much health, or when somebody takes the wheel.</summary>
+    public double Hits { get; init; }
+    /// <summary>Metres within which the chase starts; it waits until then.</summary>
+    public double Parked { get; init; }
+    /// <summary>Seconds close behind (within <see cref="CloseWithin"/>) after which the chase is stopped anyway.</summary>
+    public double CloseFor { get; init; }
+    public double CloseWithin { get; init; }
+    /// <summary>Hits needed for <see cref="TagGood"/>; fewer give <see cref="TagLow"/>. A miss then counts as a round.</summary>
+    public int GoodAt { get; init; }
+    public string? TagGood { get; init; }
+    public string? TagLow { get; init; }
+    /// <summary>The press happens by itself after this many seconds (a gesture, not a test).</summary>
+    public double Auto { get; init; }
+    /// <summary>For a timed route: students racing along these points; a third one home first fails the mission.</summary>
+    public PointDef[] Rivals { get; init; } = [];
+    /// <summary>Fatbikes come down this lane; two hits send a player back a third.</summary>
+    public PointDef[] Lane { get; init; } = [];
+    /// <summary>Drunk crowds that shove players on foot.</summary>
+    public PointDef[] Crowds { get; init; } = [];
 }
 
 /// <summary>What the world offers the story: tasks per "step:stage" (a key without stage is there from the start), shops and landmarks.</summary>
@@ -106,6 +129,15 @@ public sealed class StoryWorldData
                 errors.Add($"{key}: no such stage");
         }
         foreach (var step in content.Steps)
+        {
+            foreach (var f in step.Fails)
+                if (!f.Signal.StartsWith("vehicle:", StringComparison.Ordinal) && !Sends(step, null, f.Signal))
+                    errors.Add($"{step.Id}: nothing reports {f.Signal}");
+            for (var i = 0; i < step.Stages.Length; i++)
+                foreach (var f in step.Stages[i].Fails)
+                    if (!Sends(step, i, f.Signal)) errors.Add($"{step.Id}:{i}: nothing reports {f.Signal}");
+        }
+        foreach (var step in content.Steps)
             for (var i = 0; i < step.Stages.Length; i++)
             {
                 if (step.Stages[i] is not { Kind: StageKind.Signal, Signal: { } signal } stage) continue;
@@ -117,6 +149,7 @@ public sealed class StoryWorldData
                     TaskKind.Follow => task.Path.Length > 1 && task.Speed > 0 && task.Reach > 0,
                     TaskKind.Land => task.Spots.Length > 0,
                     TaskKind.Flight => true,
+                    TaskKind.Rail => task.Path.Length > 1 && task.Speed > 0 && task.Reach > 0,
                     _ => signal is "stunt-points" or "landmark" or "garage:resprayed" or "race:podium" or "telling:trein" or "kermis:ride"
                         || signal.StartsWith("sidejob:", StringComparison.Ordinal)
                         || signal.StartsWith("arrive:shop:", StringComparison.Ordinal) && Shops.ContainsKey(signal["arrive:shop:".Length..]),
@@ -124,5 +157,28 @@ public sealed class StoryWorldData
                 if (!provided) errors.Add($"{step.Id}:{i}: nothing reports {signal}");
             }
         return errors;
+    }
+
+    /// <summary>Whether something really reports this failure: in this stage, or for a step failure in any of its stages.</summary>
+    private bool Sends(StepDef step, int? stage, string signal)
+    {
+        var kind = signal[..signal.IndexOf(':')];
+        for (var i = 0; i < step.Stages.Length; i++)
+        {
+            if (stage is { } only && only != i) continue;
+            var s = step.Stages[i];
+            var task = Tasks.GetValueOrDefault($"{step.Id}:{i}");
+            if (kind switch
+            {
+                "caught" => s.Pursuer is not null,
+                "light" => s.Light is not null,
+                "lost" => task?.Type is TaskKind.Follow or TaskKind.Rail
+                    || s.Kind == StageKind.Goto && Tasks.GetValueOrDefault(step.Id)?.Convoy.Length > 0,
+                "eggs" => step.Eggs is { FailAt: > 0 } eggs && i >= eggs.From,
+                "race" => task?.Rivals.Length > 1,
+                _ => false,
+            }) return true;
+        }
+        return false;
     }
 }
