@@ -25,13 +25,17 @@ export function platformVanBijlage(naam) {
   if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';
   if (/-mac\.dmg$/.test(naam)) return 'mac';
   if (/-(?:x86_64|linux)\.AppImage$/.test(naam)) return 'linux'; // -x86_64 sinds 0.70 (AppImage-catalogus), -linux daarvoor
+  if (/-mac\.tar\.gz$/.test(naam)) return 'mac'; // Godot-port (godot-release.yml)
   if (/-android-debug\.apk$/.test(naam)) return 'android';
   return null;
 }
 
+// vX.Y.Z, of godot-vX.Y.Z van de Godot-port
+const versieVanTag = (tag) => parseVersie(String(tag).replace(/^godot-/, ''));
+
 // Puur: de inhoud van het bestand uit tag, datum en bijlagen.
 export function bouwManifest({ tag, datum, assets = [], pre = true }) {
-  const v = parseVersie(tag);
+  const v = versieVanTag(tag);
   if (!v) throw new Error(`geen versie in tag ${tag}`);
   const versie = v.join('.');
   const downloads = {};
@@ -39,6 +43,9 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
     const p = platformVanBijlage(a);
     if (p && !downloads[p]) downloads[p] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
+  // de Godot-port heeft voor Linux alleen een tar.gz; het JavaScript-spel wijst liever naar de AppImage
+  const tar = assets.find((a) => /-linux\.tar\.gz$/.test(a));
+  if (!downloads.linux && tar) downloads.linux = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(tar)}`;
   // een release zonder installer (zoals tot en met 0.69): 'windows' wijst dan naar de zip of de portable, zodat oude versies een link houden
   if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];
   return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads };
@@ -46,7 +53,7 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
 
 export function main(argv = process.argv.slice(2)) {
   const tag = argv.find((a) => !a.startsWith('--'));
-  if (!tag || !parseVersie(tag)) { console.error('Gebruik: node scripts/update_manifest.mjs v0.69.0 [--droog] [--push]'); return 2; }
+  if (!tag || !versieVanTag(tag)) { console.error('Gebruik: node scripts/update_manifest.mjs v0.69.0 [--droog] [--push]'); return 2; }
   const gh = process.env.GH_BIN || 'gh';
   const info = JSON.parse(execFileSync(gh, ['release', 'view', tag, '--repo', REPO, '--json', 'assets,isPrerelease,publishedAt'], { encoding: 'utf8' }));
   const nieuw = bouwManifest({ tag, datum: String(info.publishedAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10), assets: (info.assets || []).map((a) => a.name), pre: info.isPrerelease });

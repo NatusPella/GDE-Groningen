@@ -1,0 +1,56 @@
+# De gebouwde wereld (niet in git) naar desktop/build/game/world, uit dezelfde bronnen als de releases van het
+# JavaScript-spel: een artifact van deze run, een world-build-run, of gde-world.tgz van een release.
+name: godot-wereld
+description: gde-world.tgz ophalen en uitpakken
+inputs:
+  artifact:
+    description: 'Artifact van deze run met gde-world.tgz (release)'
+    required: false
+    default: ''
+  run:
+    description: 'Run-ID van een world-build-run (artifact gde-world)'
+    required: false
+    default: ''
+  tag:
+    description: 'Release met gde-world.tgz; leeg = de nieuwste release'
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      if: inputs.artifact != ''
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ runner.temp }}/wereld
+
+    - uses: actions/download-artifact@v8
+      if: inputs.artifact == '' && inputs.run != ''
+      with:
+        name: gde-world
+        path: ${{ runner.temp }}/wereld
+        run-id: ${{ inputs.run }}
+        github-token: ${{ github.token }}
+
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARTIFACT: ${{ inputs.artifact }}
+        RUN: ${{ inputs.run }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/wereld" desktop/build/game
+        if [ -n "$ARTIFACT" ]; then bron="artifact $ARTIFACT"
+        elif [ -n "$RUN" ]; then bron="run $RUN"
+        else
+          [ -n "$TAG" ] || TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern gde-world.tgz --dir "$RUNNER_TEMP/wereld"
+          bron="release $TAG"
+        fi
+        tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
+        test -f desktop/build/game/world/index.json
+        # de tankstations: het terrein zoekt ze naast de wereld (zie package.sh)
+        cp game/facilities.json desktop/build/game/
+        echo "Wereld uit $bron (sha256 $(sha256sum "$RUNNER_TEMP/wereld/gde-world.tgz" | cut -c1-16))" | tee -a "$GITHUB_STEP_SUMMARY"
+        echo "GDE_WERELD_BRON=wereld uit $bron" >> "$GITHUB_ENV"

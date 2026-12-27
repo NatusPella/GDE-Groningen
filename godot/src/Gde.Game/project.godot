@@ -34,6 +34,8 @@ common/physics_ticks_per_second=60
 
 [rendering]
 anti_aliasing/quality/msaa_3d=1
+; asked for by the universal export for macOS
+textures/vram_compression/import_etc2_astc=true
 
 [threading]
 
