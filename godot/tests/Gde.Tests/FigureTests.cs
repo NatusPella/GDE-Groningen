@@ -36,6 +36,20 @@ public static class FigureTests
     }
 
     [Test]
+    public static void AJackIsNotASuitAndStubbleIsNotAMoustache()
+    {
+        var catalog = Data.Value;
+        var worn = new Dictionary<string, string>(catalog.Data.DefaultWorn["tammo"]);
+        var start = PersonStyle.From(catalog, Hero.Tammo, worn, null);
+        Check.Equal("Casual_Body", start.Body, "a man's jack has no tie");
+        var hair = start.Extras.Single(e => e.Kind == "face.stubble").Color;
+        Check.That(hair != PersonStyle.NaturalHair && (hair >> 16) > (PersonStyle.NaturalHair >> 16), "stubble is lighter than the hair");
+
+        worn.Remove("outer");
+        Check.Equal("Casual2_Body", PersonStyle.From(catalog, Hero.Tammo, worn, null).Body, "without a shirt a plain T-shirt");
+    }
+
+    [Test]
     public static void EveryOutfitGivesAFigure()
     {
         var catalog = Data.Value;
