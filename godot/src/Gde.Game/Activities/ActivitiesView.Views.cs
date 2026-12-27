@@ -20,6 +20,19 @@ public sealed partial class ActivitiesView
                 var lie = golf.Strokes == 0 ? hole.Tee : golf.Lie;
                 yield return F("activitiesui.distance", Math.Sqrt(Math.Pow(hole.Target.X - lie.X, 2) + Math.Pow(hole.Target.Y - lie.Y, 2)));
                 if (golf is DiscGolfRun) yield return T($"activitiesui.disc.{_aim.Disc}");
+                if (golf is PitchPuttRun putt)
+                {
+                    yield return F("activitiesui.club", T("activitiesui.club." + putt.Club), T("activitiesui.loft." + (int)_aim.Loft), WindText(golf.Hole));
+                    if (!putt.MyTurn) yield return T("activitiesui.wait_turn");
+                }
+                break;
+            case MidgetRun midget:
+                yield return F("activitiesui.hole", midget.Lane + 1, midget.Current.Par, midget.Strokes);
+                break;
+            case RangeRun range:
+                yield return F("activitiesui.shots", Math.Min(range.Thrown + 1, RangeRun.Balls), RangeRun.Balls);
+                yield return F("activitiesui.flag", range.Flag);
+                yield return F("activitiesui.club", T("activitiesui.club.iron"), T("activitiesui.loft." + (int)_aim.Loft), WindText(range.Thrown));
                 break;
             case PenaltyRun p:
                 yield return F("activitiesui.shots", Math.Min(p.Taken + 1, 5), 5);
@@ -124,9 +137,17 @@ public sealed partial class ActivitiesView
         FierljepRun f => p => SportPictures.Fierljep(p, f),
         HerdRun h => p => SportPictures.Arrow(p, h.CowX - _focusX, h.CowY - _focusY),
         DrillRun d => p => SportPictures.Drill(p, d),
+        MidgetRun m => p => SportPictures.Midget(p, m, _aim),
+        RangeRun r => p => SportPictures.Range(p, r, _aim),
         CheckpointRun { Next: { } next } => p => Pictures.Arrow(p, next.X - _focusX, next.Y - _focusY),
         _ => null,
     };
+
+    private string WindText(int hole)
+    {
+        var (speed, _) = GolfStrike.WindOfHole(hole);
+        return speed < 0.6 ? T("activitiesui.calm") : F("activitiesui.wind_speed", speed);
+    }
 
     internal string Label(string key) => T("activitiesui." + key);
 }

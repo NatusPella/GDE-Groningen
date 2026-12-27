@@ -186,6 +186,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (context.Find(setup.Starter) is { } starter) setup = setup with { Position = starter.Position };
         if (shared == false) setup = setup with { Difficulty = session.Players[0].Difficulty };
         session.Arena = RuleBook.CreateArena(setup);
+        var turns = shared ? new GolfTurns() : null;
         foreach (var p in session.Players)
         {
             // a contest runs on one clock and one course for everyone
@@ -197,6 +198,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 p.Run = seat;
             }
             else p.Run = RuleBook.Create(setup with { Difficulty = p.Difficulty, Starter = p.Id });
+            if (p.Run is GolfRun golf && turns is not null)
+            {
+                (golf.Turns, golf.Player) = (turns, p.Id);
+                turns.Join(p.Id);
+            }
             if (p.Run is FishingRun fishing) (fishing.Book, fishing.Box) = (Book(p.Id.Value), Box(p.Id));
             context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
         }
@@ -207,6 +213,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (Seat(player, out var session) is not { } seat) return;
         session!.Players.Remove(seat);
         if (seat.Run is ArenaRun gone) session.Arena?.Leave(gone);
+        if (seat.Run is GolfRun golf) golf.Turns?.Leave(player);
         if (aborted) context.Publish(new ActivityAborted(player, session.Definition.Id));
         if (!session.Running && !session.Players.Exists(p => p.State == State.Invited)) Begin(session, context);
         if (session.Players.Count == 0) _sessions.Remove(session);

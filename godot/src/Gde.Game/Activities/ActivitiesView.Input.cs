@@ -11,6 +11,10 @@ internal sealed class Aim
     public double Yaw, Lift, Across, Height = 0.5, Release, Power;
     public int Disc;
     public bool Charging;
+    /// <summary>The strike moment: running after the power is set, until a second press or the end of the bar.</summary>
+    public bool Striking;
+    public double StrikeTime;
+    public GolfStrike.Loft Loft = GolfStrike.Loft.Normal;
 }
 
 public sealed partial class ActivitiesView
@@ -46,12 +50,24 @@ public sealed partial class ActivitiesView
     private void ResetControls()
     {
         _sent = default;
-        _aim.Charging = false;
+        _aim.Charging = _aim.Striking = false;
         _aim.Power = 0;
         _aimedFrom = null;
     }
 
-    private static bool Charged(ActivityRun run) => run is GolfRun or ClosestRun or PenaltyRun;
+    private static bool Charged(ActivityRun run) => run is GolfRun or ClosestRun or PenaltyRun or MidgetRun or RangeRun;
+
+    private bool NeedsStrike(ActivityRun run) => run is RangeRun
+        || (run is PitchPuttRun && ActivityCourse.Hole(_system.Data, (GolfRun)run) is { } hole
+            && !GolfPhysics.OnGreen(_system.Data.Courses.Pitchputt[((GolfRun)run).Hole], ((GolfRun)run).Strokes == 0 ? hole.Tee.X : ((GolfRun)run).Lie.X, ((GolfRun)run).Strokes == 0 ? hole.Tee.Y : ((GolfRun)run).Lie.Y));
+
+    private void Strike(ActivityRun run, double deviation)
+    {
+        _aim.Striking = false;
+        Press(Buttons.Primary, (int)_aim.Loft, _aim.Yaw, _aim.Power, deviation);
+    }
+
+    private double StrikeWindow(ActivityRun run) => GolfStrike.Window(run is PitchPuttRun { InSand: true }, _runningDifficulty);
 
     private int _bait;
 
@@ -69,7 +85,18 @@ public sealed partial class ActivitiesView
             case GolfRun golf:
                 FaceTarget(golf);
                 _aim.Yaw += Move().X * TurnRate * delta;
-                _aim.Release = Math.Clamp(_aim.Release + Move().Y * 1.2 * delta, -1, 1);
+                if (golf is DiscGolfRun) _aim.Release = Math.Clamp(_aim.Release + Move().Y * 1.2 * delta, -1, 1);
+                break;
+            case MidgetRun midget:
+                if (_aimedFrom != (midget.Lane, midget.Lie))
+                {
+                    _aimedFrom = (midget.Lane, midget.Lie);
+                    _aim.Yaw = Math.Atan2(midget.Current.CupX - midget.Lie.X, midget.Current.Length - midget.Lie.Y);
+                }
+                _aim.Yaw = Math.Clamp(_aim.Yaw + Move().X * TurnRate * delta, -1.2, 1.2);
+                break;
+            case RangeRun:
+                _aim.Yaw = Math.Clamp(_aim.Yaw + Move().X * TurnRate * delta, -0.6, 0.6);
                 break;
             case ClosestRun closest:
                 // face the basket once, before the first throw
@@ -97,6 +124,7 @@ public sealed partial class ActivitiesView
                 held = Holds(("minigame_primary", Buttons.Primary));
                 break;
         }
+        if (_aim.Striking && (_aim.StrikeTime += delta) >= GolfStrike.Duration) Strike(run, 1);
         if (_aim.Charging) _aim.Power = Math.Min(1, _aim.Power + delta / ChargeSeconds);
         Send(x, y, held);
     }
@@ -209,6 +237,16 @@ public sealed partial class ActivitiesView
             _send(new QuitActivity(_me));
             return true;
         }
+        if (run is PitchPuttRun or RangeRun && Picked(happened, "minigame_pick_", 3) is >= 0 and var loft)
+        {
+            _aim.Loft = (GolfStrike.Loft)loft;
+            return true;
+        }
+        if (_aim.Striking && Pressed(happened, "minigame_primary"))
+        {
+            Strike(run, GolfStrike.Deviation(_aim.StrikeTime, StrikeWindow(run)));
+            return true;
+        }
         if (Charged(run))
         {
             if (Pressed(happened, "minigame_primary"))
@@ -219,7 +257,9 @@ public sealed partial class ActivitiesView
             if (_input.Released(happened, "minigame_primary") && _aim.Charging)
             {
                 _aim.Charging = false;
-                if (run is PenaltyRun) Press(Buttons.Primary, a: _aim.Across, b: _aim.Height, c: _aim.Power);
+                if (NeedsStrike(run)) (_aim.Striking, _aim.StrikeTime) = (true, 0);
+                else if (run is MidgetRun) Press(Buttons.Primary, a: _aim.Yaw, b: _aim.Power);
+                else if (run is PenaltyRun) Press(Buttons.Primary, a: _aim.Across, b: _aim.Height, c: _aim.Power);
                 else Press(Buttons.Primary, _aim.Disc, _aim.Yaw, _aim.Power, _aim.Release);
                 return true;
             }

@@ -31,6 +31,8 @@ public static class RuleBook
         ["skatebike"] = s => new SkateBikeRun(),
         ["drill"] = s => new DrillRun(s),
         ["closest"] = s => new ClosestRun(s),
+        ["midget"] = s => new MidgetRun(s),
+        ["range"] = s => new RangeRun(s),
     };
 
     private static readonly Dictionary<string, Func<RunSetup, ActivityArena?>> Arenas = new(StringComparer.Ordinal)

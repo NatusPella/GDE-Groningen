@@ -28,7 +28,7 @@ public static class GolfPhysics
         ? (Math.Cos(h.SlopeDir) * h.SlopeMag + (h.Cup.X - x) * 0.0011, Math.Sin(h.SlopeDir) * h.SlopeMag + (h.Cup.Y - y) * 0.0011)
         : (0, 0);
 
-    public static Shot Roll(PuttHole h, double x, double y, double vx, double vy, double vz = 0)
+    public static Shot Roll(PuttHole h, double x, double y, double vx, double vy, double vz = 0, double windX = 0, double windY = 0)
     {
         double z = BallRadius, t = 0;
         var inCup = false;
@@ -38,7 +38,7 @@ public static class GolfPhysics
             {
                 vz -= G * Dt;
                 var f = 1 - 0.012 * Dt;
-                vx *= f; vy *= f;
+                vx = vx * f + windX * Dt; vy = vy * f + windY * Dt;
                 x += vx * Dt; y += vy * Dt; z += vz * Dt; t += Dt;
                 if (z <= BallRadius && vz < 0)
                 {
