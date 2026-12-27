@@ -65,8 +65,9 @@ void fragment() {
 		color *= paint;
 	}
 	int dents = (lights / 32) & 3;
-	if (dents > 0 && surface == 0 && hash(model_at * vec3(9.0, 14.0, 4.0)) > 1.0 - 0.07 * float(dents)) {
-		color = vec3(0.36, 0.35, 0.34);
+	// thin short scratches along the body, more of them with more damage
+	if (dents > 0 && surface == 0 && hash(model_at * vec3(30.0, 45.0, 6.0)) > 1.0 - 0.025 * float(dents)) {
+		color = mix(color, vec3(0.45, 0.44, 0.42), 0.8);
 	}
 	if (has(128)) {
 		color = vec3(0.09, 0.08, 0.075) * (0.7 + 0.6 * hash(model_at * 5.0));

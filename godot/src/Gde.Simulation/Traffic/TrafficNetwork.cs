@@ -33,6 +33,8 @@ public sealed class TrafficNetwork
     public bool Drivable(int edge, VehicleKind kind) => kind == VehicleKind.Car ? CarEdge[edge] : BikeEdge[edge];
     public NavEdge Edge(int edge) => Edges[edge];
     public NavNode Node(int node) => Nodes[node];
+    /// <summary>Metres from the end node of an edge back to its stop line.</summary>
+    public double StopDistance(int edge) => Stop[edge];
 
     /// <summary>A part of at least this many nodes is driven on even when it does not reach the edge of the loaded area.</summary>
     private const int LooseNodes = 100;

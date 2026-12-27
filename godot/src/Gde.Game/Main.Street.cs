@@ -15,7 +15,7 @@ public partial class Main
     private void SetupStreet()
     {
         AddChild(_street = new StreetView(_session));
-        AddChild(_signals = new SignalLamps());
+        AddChild(_signals = new SignalLamps((x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
         _streamer.Signals = _signals;
     }
 

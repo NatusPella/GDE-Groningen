@@ -19,13 +19,13 @@ public sealed partial class StreetView(GameSession session) : Node3D
 
     public override void _Ready()
     {
-        var puff = new QuadMesh
+        var puff = new SphereMesh
         {
-            Size = new Vector2(0.7f, 0.7f),
+            Radius = 0.22f, Height = 0.44f, RadialSegments = 7, Rings = 3,
             Material = new StandardMaterial3D
             {
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, AlbedoColor = new Color(0.2f, 0.19f, 0.18f, 0.45f),
+                AlbedoColor = new Color(0.22f, 0.21f, 0.2f, 0.3f),
             },
         };
         for (var i = 0; i < Smokes; i++)
