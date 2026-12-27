@@ -136,6 +136,7 @@ public partial class Main
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
+        LeanCamera(delta);
         FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);

@@ -103,7 +103,7 @@ run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/ga
 run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$pack/game/data/"
 # the fuel stations of the province: the terrain looks for them next to the world
 run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
-run cp "$REPO_DIR/LICENSE" "$pack/"
+run cp "$REPO_DIR/LICENSE" "$REPO_DIR/CHANGELOG.md" "$pack/"
 # Everything the game reads at run time: some of it falls back to nothing without a word, so fail here.
 if [ "$DRY_RUN" != 1 ]; then
     missing=0

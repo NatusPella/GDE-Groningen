@@ -218,6 +218,7 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
+        CheckNews();
     }
 
     private void Continue()

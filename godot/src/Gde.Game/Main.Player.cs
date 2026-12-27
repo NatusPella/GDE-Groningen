@@ -185,7 +185,7 @@ public partial class Main
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
         if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
-        var fov = _fov + (_driving ? (float)Handling.SpeedFov(_speed, _options) : 0);
+        var fov = _fov + (_driving ? (float)(Handling.SpeedFov(_speed, _options) + _lean.Fov) : 0);
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
@@ -196,7 +196,8 @@ public partial class Main
             return;
         }
         if (EyeCamera()) return;
-        var yaw = _manual ? _cameraYaw : _heading;
+        var yaw = ViewYaw;
+        var cut = TurnedRound();
         var body = _driving ? _car.Position : _walker.Position;
         var distance = (_driving || OnTrain || OnBus || OnJourney ? 14f : 6f) * (float)_options.CameraDistance;
         var pitch = _manual ? _cameraPitch : 0.46;
@@ -218,7 +219,8 @@ public partial class Main
             }, (d, p) => InVehicle(pivot + Back(p) * (float)d));
             wanted = pivot + Back(tilt) * (float)arm;
         }
-        var eased = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
+        // looking back is rigid: a lagging camera would trail the car and look forward again
+        var eased = _ready && !cut && !LookingBack ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         _camera.Position = Unblocked(pivot, eased);
         // easing towards it may cut through a vehicle: then jump
         if (_manual && InVehicle(_camera.Position)) _camera.Position = wanted;

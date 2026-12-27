@@ -83,7 +83,7 @@ public partial class Main
     {
         var pitch = -(_cameraPitch - 0.2);
         Vector3 eye;
-        var yaw = _cameraYaw;
+        var yaw = ViewYaw;
         if (InCabin && MyVehicle is { } mine)
         {
             eye = CabinEye(mine);
