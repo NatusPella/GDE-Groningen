@@ -190,7 +190,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var ground = grounded(new WorldPos(pose.Position.X, pose.Position.Y));
             var unit = new Gde.Police.PoliceUnitView((int)id, kind, target, pose.Position, pose.Heading, 12, sees);
             if (!police.Set(unit, PoliceFleet + id, fleet, ground, client.View.TryGetPlayer(target, out var chased) ? chased.Position : null))
-                fleet.Set(PoliceFleet + id, "politie", ground, pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+                fleet.Set(PoliceFleet + id, Gde.Game.VehicleModels.Models.PoliceModel(id), ground, pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
             if (kind != Gde.Police.PoliceUnitKind.Helicopter && sirenCount < sirens.Length) sirens[sirenCount++] = pose.Position;
         }
         client.View.Ids(ExtraPeopleSection.Key_, _ids);
@@ -212,13 +212,20 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
             var spec = catalog[b.Spec];
             if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
-            fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading, b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
-                lights: ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
+            // dented and wrecked are the three bits from Dented1 up
+            var damage = (VehicleLights)((b.Looks & 7) * (int)VehicleLights.Dented1);
+            var driven = b.Occupants.Length > 0 && b.Occupants[0] is not null;
+            var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
+            fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
+                b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
+                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm,
+                wear: (b.Looks & 8) != 0 && tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(id, spec) : 0,
+                lights: damage | (driven ? VehicleLights.None : VehicleLights.Off)
+                    | ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
                     | ((b.Lamps & 2) != 0 ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
                     | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
-                    | (VehicleLights)((b.Lamps >> 4 & 3) * (int)VehicleLights.Dented1)
-                    | ((b.Lamps & 64) != 0 ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.None));
+                    | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));
         }
     }
 

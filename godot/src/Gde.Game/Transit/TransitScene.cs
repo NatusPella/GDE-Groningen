@@ -16,8 +16,17 @@ public readonly record struct BusStopNear(ServiceLine Line, int Stop, WorldPos P
 /// </summary>
 public sealed class TransitScene
 {
-    private const double TrainReach = 1500, BusReach = 1200, StopReach = 350, Lane = 1.8, Gap = 0.35;
+    private const double Siding = 4.5, TrainReach = 1500, BusReach = 1200, StopReach = 350, Lane = 1.8, Gap = 0.35;
     private const float Water = -0.05f;
+
+    // the sets of game/js/railway.js: a regional one has its short motor module in the middle
+    private static readonly (string Model, double Length)[]
+        Gtw = [("trein-gtw-car-kop", 17.5), ("trein-gtw-power", 4.6), ("trein-gtw-car-staart", 17.5)],
+        Wink = [("trein-wink-car-kop", 19.5), ("trein-wink-power", 5), ("trein-wink-car-staart", 19.5)],
+        Virm = [("trein-virm-car-kop", 26.5), ("trein-virm-car", 26.5), ("trein-virm-car-staart", 26.5)],
+        Goods = [("trein-goederen-loco", 17), ("trein-goederen-flat", 14), ("trein-goederen-flat", 14), ("trein-goederen-flat", 14)],
+        Steam = [("trein-stoom-car-kop", 17.5), ("trein-stoom-power", 4.6), ("trein-stoom-car-staart", 17.5)];
+    private readonly (Route Path, double Along, (string Model, double Length)[] Set)[] _standing;
 
     private readonly Node3D _root = new() { Name = "Transit" };
     private readonly TransitData _data;
@@ -51,6 +60,7 @@ public sealed class TransitScene
         _cars = new ExtraFleet(_root, 168);
         _buses = new ExtraFleet(_root, 96);
         _boats = new ExtraFleet(_root, 32);
+        _standing = Standing();
         _stops = Stops();
         Platforms();
         foreach (var station in data.Stations) Sign(station);
@@ -116,6 +126,7 @@ public sealed class TransitScene
         _trains = trains;
         _cars.Begin();
         foreach (var train in trains.Trains) Compose(train, x, y);
+        for (var i = 0; i < _standing.Length; i++) Stand(i, x, y);
 
         _buses.Begin();
         var count = buses.Near(new WorldPos(x, y), BusReach, _near);
@@ -137,34 +148,64 @@ public sealed class TransitScene
         }
     }
 
+    // the goods train of H16 and the museum steam train of M19 wait beside the running line (game/js/fjordtrain.js,
+    // missions_akte4.js); the story of the port does not drive them yet
+    private (Route Path, double Along, (string Model, double Length)[] Set)[] Standing()
+    {
+        var found = new List<(Route, double, (string, double)[])>();
+        if (_data.Lines.FirstOrDefault(l => l.Name == "Stoptrein Leeuwarden") is { } west) found.Add((west.Route, 520 + 33, Goods));
+        foreach (var line in _data.Lines)
+            if (line.Stops.FirstOrDefault(s => !s.OffMap && s.Name.Contains("Veendam")) is { } stop)
+            {
+                found.Add((line.Route, stop.S, Steam));
+                break;
+            }
+        return [.. found];
+    }
+
+    private void Stand(int i, double x, double y)
+    {
+        var (path, along, set) = _standing[i];
+        var (at, _) = path.At(along);
+        if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach) return;
+        Consist(-1 - i, path, along, set, Siding);
+    }
+
+    private void Consist(long id, Route route, double along, (string Model, double Length)[] set, double aside)
+    {
+        var front = 0.0;
+        foreach (var (_, segment) in set) front += (segment + Gap) / 2;
+        var behindFront = 0.0;
+        for (var k = 0; k < set.Length; k++)
+        {
+            var (model, length) = set[k];
+            var s = Math.Clamp(along + front - behindFront - length / 2, 0, route.Length);
+            behindFront += length + Gap;
+            var (ahead, _) = route.At(Math.Min(route.Length, s + length * 0.35));
+            var (behind, _) = route.At(Math.Max(0, s - length * 0.35));
+            var (p, tangent) = route.At(s);
+            var heading = ahead == behind ? tangent : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
+            var height = _data.RailHeight(p.X, p.Y) + 0.2;
+            _cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White);
+        }
+    }
+
     private void Compose(in TrainView train, double x, double y)
     {
         var route = train.Leg.Path;
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
-        var doubleDeck = train.Leg.Intercity;
-        var count = doubleDeck ? 3 : 2;
-        var length = doubleDeck ? 26.5 : 19.5;
-        var front = count * (length + Gap) / 2;
+        var set = train.Leg.Intercity ? Virm : train.Leg.Destination.Contains("Winschoten") || train.Leg.Destination.Contains("Veendam") ? Wink : Gtw;
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
-        for (var k = 0; k < count; k++)
-        {
-            var s = Math.Clamp(train.Along + front - length / 2 - k * (length + Gap), 0, route.Length);
-            var (ahead, _) = route.At(Math.Min(route.Length, s + length * 0.35));
-            var (behind, _) = route.At(Math.Max(0, s - length * 0.35));
-            var (p, along) = route.At(s);
-            var heading = ahead == behind ? along : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
-            var model = (doubleDeck ? "trein-virm-car" : "trein-wink-car") + (k == 0 ? "-kop" : k == count - 1 ? "-staart" : "");
-            _cars.Set(id * 8 + k, model, p with { Height = _data.RailHeight(p.X, p.Y) + 0.2 }, heading, Colors.White);
-        }
+        Consist(id, route, train.Along, set, 0);
     }
 
     /// <summary>Call once per frame. <paramref name="blend"/> is the part of a tick passed since the last step.</summary>
     public void Draw(double delta, float blend, double x, double y, double originX, double originY, bool rain = false)
     {
         _air.Draw(_day, _daySeconds + blend * Simulation.TickSeconds, rain, originX, originY);
-        _cars.Draw(blend, originX, originY);
-        _buses.Draw(blend, originX, originY);
-        _boats.Draw(blend, originX, originY);
+        _cars.Draw(blend, x, y, originX, originY);
+        _buses.Draw(blend, x, y, originX, originY);
+        _boats.Draw(blend, x, y, originX, originY);
         _track.Update(x, y, originX, originY);
         _bridgeMeshes.Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
         if (_trains is not null) (_crossings ??= new CrossingMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);

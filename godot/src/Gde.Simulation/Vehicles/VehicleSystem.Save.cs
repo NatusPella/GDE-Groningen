@@ -21,7 +21,7 @@ public sealed partial class VehicleSystem
                 ["speed"] = v.Speed, ["driftX"] = v.DriftX, ["driftY"] = v.DriftY, ["spin"] = v.Spin, ["steer"] = v.Steer,
                 ["vertical"] = v.VerticalSpeed, ["pitch"] = v.Pitch, ["roll"] = v.Roll, ["health"] = v.Health, ["fuel"] = v.Fuel,
                 ["burn"] = v.BurnLeft, ["lever"] = v.Lever, ["rotor"] = v.Rotor, ["disabled"] = v.Disabled, ["wrecked"] = v.Wrecked,
-                ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
+                ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["street"] = v.Street, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
                 ["sliding"] = v.Sliding, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
                 ["arm"] = v.ArmLift, ["bucket"] = v.BucketTilt, ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["nitro"] = v.Nitro,
                 ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
@@ -56,7 +56,7 @@ public sealed partial class VehicleSystem
                 Spin = D("spin"), Steer = D("steer"), VerticalSpeed = D("vertical"), Pitch = D("pitch"), Roll = D("roll"),
                 Health = D("health", 100), Fuel = D("fuel", spec.TankLitres), BurnLeft = D("burn"), Lever = D("lever"), Rotor = D("rotor"),
                 Disabled = B("disabled"), Wrecked = B("wrecked"), FlatTyre = B("flat"), Fallen = B("fallen"), OnGround = B("ground", true),
-                Foreign = B("foreign"), Paint = o["paint"].Int(), Tuning = (TuningParts)o["tuning"].Int(), PedalTime = D("pedal"), HoldStill = D("hold"), HoldSign = D("holdSign"),
+                Foreign = B("foreign"), Street = o["street"].Flag(B("foreign")), Paint = o["paint"].Int(), Tuning = (TuningParts)o["tuning"].Int(), PedalTime = D("pedal"), HoldStill = D("hold"), HoldSign = D("holdSign"),
                 ArmLift = D("arm"), BucketTilt = D("bucket"), Manual = B("manual"), Gear = o["gear"].Int(1), HighBeam = B("high"),
                 Hazards = B("hazards"), Nitro = D("nitro"),
                 Sliding = B("sliding"), HitCooldown = D("hitCooldown"), ClimbOut = B("climbOut"), Towing = Link("towing"), TowedBy = Link("towedBy"),
@@ -66,5 +66,7 @@ public sealed partial class VehicleSystem
                 v.Occupants[i] = seats.At(i) is { } p ? new PlayerId(p.Int()) : null;
             _vehicles.Add(v);
         }
+        // a bus saved before its rear was a unit of its own gets it now
+        for (int i = 0, n = _vehicles.Count; i < n; i++) AddRear(_vehicles[i]);
     }
 }

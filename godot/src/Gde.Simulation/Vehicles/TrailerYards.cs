@@ -57,7 +57,7 @@ public static class TrailerYards
             double x = from.X + tx * t + nx * (Clear + Length / 2), y = from.Y + ty * t + ny * (Clear + Length / 2);
             if (!Free(tile, boxes, x, y, nx, ny)) continue;
             var model = Trailers[(h >> 8) % (ulong)Trailers.Length];
-            into.Add(new Bay((long)(h & long.MaxValue) | 1, x, y, Math.Atan2(ny, nx), model, 1 + (int)((h >> 20) % (ulong)TrafficLooks.Paints.Length)));
+            into.Add(new Bay((long)(h & long.MaxValue) | 1, x, y, Math.Atan2(ny, nx), model, 1 + (int)((h >> 20) % TrafficLooks.Standard)));
             placed++;
         }
     }

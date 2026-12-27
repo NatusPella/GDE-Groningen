@@ -19,7 +19,8 @@ public sealed class ParkingBays
 
     public int Count { get; private set; }
 
-    public ParkingBays(NavGraph graph, IReadOnlyList<TileContent>? tiles = null)
+    /// <param name="profile">The neighbourhood profile of <see cref="TrafficLooks.Profiles"/> at a spot.</param>
+    public ParkingBays(NavGraph graph, IReadOnlyList<TileContent>? tiles = null, Func<double, double, int>? profile = null)
     {
         if (tiles is not null)
         {
@@ -57,18 +58,16 @@ public sealed class ParkingBays
                     if ((hash & 1023) >= Fill * 1024) continue;
                     double x = a.X + dx * along - dy * side * Kerb, y = a.Y + dy * along + dx * side * Kerb;
                     if (OnOtherRoad(x, y, s)) continue;
-                    var variant = (int)((hash >> 16) & 0x7fffffff);
+                    var variant = TrafficLooks.Variant((int)((hash >> 16) & 0x7fffffff), profile?.Invoke(x, y) ?? 0, 12);
                     var roll = (int)((hash >> 10) % 100);
+                    var look = TrafficLooks.Of(roll < 14, variant, parked: true);
                     var model = roll switch
                     {
-                        < 14 => TrafficLooks.Model(true, variant),
-                        < 16 => "barrel",
-                        < 18 => "brommer",
-                        < 19 => "klassieker",
-                        _ => TrafficLooks.Model(false, variant),
+                        >= 16 and < 18 => "brommer",
+                        18 => "klassieker",
+                        _ => look.Model,
                     };
-                    var bay = new Bay((long)(hash & long.MaxValue) | 1, x, y, Math.Atan2(dy, dx) + (side > 0 ? 0 : Math.PI), model,
-                        TrafficLooks.Paint(model, variant));
+                    var bay = new Bay((long)(hash & long.MaxValue) | 1, x, y, Math.Atan2(dy, dx) + (side > 0 ? 0 : Math.PI), model, look.Paint);
                     Keep(bay);
                 }
         }

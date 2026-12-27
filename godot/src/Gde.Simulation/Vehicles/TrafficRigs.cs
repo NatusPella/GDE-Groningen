@@ -25,8 +25,6 @@ public readonly record struct TrafficRig(string Model, string? Trailer, double L
 /// </summary>
 public static class TrafficRigs
 {
-    private static readonly string[] Lorries = ["verhuiswagen", "verhuiswagen", "bakwagen", "bakwagen", "tankwagen"];
-    private static readonly string[] Tractors = ["vrachttrekker", "vrachttrekker-slaap", "vrachttrekker-drieas"];
     private static readonly (string Id, double Length, double Axle)[] Semis =
         [("oplegger", 11.9, 8.6), ("koeloplegger", 12.8, 9.2), ("zeiloplegger", 13.6, 10.0), ("tankoplegger", 11.9, 8.6), ("dieplader", 11.9, 8.6)];
     // the trailers behind a ball coupling: bagagekar, gesloten, caravan, boot, paard
@@ -37,50 +35,33 @@ public static class TrafficRigs
 
     public static TrafficRig Of(int variant)
     {
+        var look = TrafficLooks.Of(false, variant);
+        var model = look.Model;
+        var size = FleetData.Lengths[model];
+        if (Semi(model))
+        {
+            var semi = Semis[0];
+            foreach (var one in Semis)
+                if (one.Id == look.Kind) semi = one;
+            return new TrafficRig(model, semi.Id, size, semi.Length, semi.Axle);
+        }
         // a mix of its own, so the choice of car and paint stays as it was
         var h = (uint)variant * 2654435761u;
         h ^= h >> 15;
         h *= 2246822519u;
         h ^= h >> 13;
-        var roll = (int)(h % 1000);
-        var pick = (int)((h / 1000) % 1000);
-        if (roll < 40) return Lorry(Lorries[pick % Lorries.Length]);
-        if (roll < 90)
+        var (chance, carts) = look.Kind switch
         {
-            var (id, length, axle) = Semis[pick % Semis.Length];
-            return new TrafficRig(Tractors[(int)(h / 1000000 % 3)], id, 6.4, length, axle);
-        }
-        var model = TrafficLooks.Model(false, variant);
-        // ladders on the roof of a tradesman's van
-        if (model == "klusbus" && pick < 300) model = "klusbus-ladders";
-        var (chance, carts) = model switch
-        {
-            "mug" or "knakker" or "pienter" or "roestbak" => (20, "0"),
-            "statig" or "kanselier" => (40, "02"),
-            "koopman" => (80, "01234"),
-            "landjonker" => (100, "01234"),
-            "laadbak" => (200, "0134"),
-            "klusbus" or "klusbus-ladders" => (100, "01"),
+            "hatch" or "roestbak" => (20, "0"),
+            "sedan" => (40, "02"),
+            "wagon" => (80, "01234"),
+            "suv" => (100, "01234"),
+            "pickup" => (200, "0134"),
+            "van" => (100, "01"),
             _ => (0, ""),
         };
-        var size = CarLength(model);
         if ((int)((h >> 7) % 1000) >= chance) return new TrafficRig(model, null, size, 0, 0);
-        var cart = Carts[carts[pick % carts.Length] - '0'];
+        var cart = Carts[carts[(int)(h % (uint)carts.Length)] - '0'];
         return new TrafficRig(model, cart.Id, size, cart.Length, cart.Axle);
     }
-
-    private static TrafficRig Lorry(string id) => new(id, null, id == "verhuiswagen" ? 8.8 : 7.2, 0, 0);
-
-    private static double CarLength(string model) => model switch
-    {
-        "mug" or "knakker" or "pienter" => 3.8,
-        "roestbak" => 3.7,
-        "statig" or "kanselier" => 4.3,
-        "koopman" => 4.5,
-        "landjonker" => 4.7,
-        "laadbak" => 5.2,
-        "wervelwind" => 4.1,
-        "taxi" => 4.6,
-        _ => 5.0,
-    };
 }

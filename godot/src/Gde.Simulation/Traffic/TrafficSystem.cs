@@ -165,6 +165,9 @@ public sealed partial class TrafficSystem : ISystem
         return false;
     }
 
+    /// <summary>The neighbourhood profile at a spot; null takes it from <see cref="Fleet"/>. What appears depends on it.</summary>
+    public Func<double, double, int>? ProfileAt { get; set; }
+
     /// <summary>Puts one vehicle on the road (missions, tests). Returns its id, or 0 when there is no slot or no road.</summary>
     public long Place(int edge, double s, VehicleKind kind, DeterministicRandom random)
     {
@@ -173,7 +176,6 @@ public sealed partial class TrafficSystem : ISystem
         while (slot < _vehicles.Length && _vehicles[slot].Alive) slot++;
         if (slot == _vehicles.Length) return 0;
         var car = kind == VehicleKind.Car;
-        var variant = 0;
         _vehicles[slot] = new Vehicle
         {
             Id = _nextId++,
@@ -185,8 +187,12 @@ public sealed partial class TrafficSystem : ISystem
             RouteCount = 1,
             Previous = -1,
             ClearedController = -1,
-            Variant = variant = Variant(edge, s, car, random),
         };
+        _routes[slot * RouteLength] = edge;
+        Locate(slot, out var x, out var y, out _, out _);
+        var variant = Gde.Vehicles.TrafficLooks.Variant((int)(random.Next() & 0x7fffffff), ProfileAt?.Invoke(x, y) ?? Fleet?.ProfileIndex(x, y) ?? 0,
+            (int)(Conditions?.Invoke().Hour ?? 12));
+        _vehicles[slot].Variant = variant;
         var rig = car ? Gde.Vehicles.TrafficRigs.Of(variant) : default;
         _vehicles[slot].Front = (float)((car ? rig.Length : BikeLength) / 2);
         _vehicles[slot].Rear = (float)(car ? rig.Rear : BikeLength / 2);
@@ -196,19 +202,10 @@ public sealed partial class TrafficSystem : ISystem
             _vehicles[slot].Cruise *= 0.88;
             if (Narrow(edge)) { _vehicles[slot].Alive = false; return 0; }
         }
-        _routes[slot * RouteLength] = edge;
         ExtendRoute(slot, random);
         _vehicles[slot].Speed = car ? Math.Min(4, _network.Edges[edge].SpeedMps) : 2;
         BuildViews();
         return _vehicles[slot].Id;
-    }
-
-    private int Variant(int edge, double s, bool car, DeterministicRandom random)
-    {
-        if (Fleet is null) return (int)(random.Next() & 0x7fffffff);
-        var from = _network.Nodes[_network.Edges[edge].From];
-        var (x, y) = (from.X + _network.DirX[edge] * s, from.Y + _network.DirY[edge] * s);
-        return car ? Fleet.Car(x, y, Conditions?.Invoke().Hour ?? 12, random) : Fleet.Bike(x, y, random);
     }
 
     public void Tick(SimContext context)

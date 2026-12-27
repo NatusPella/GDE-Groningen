@@ -40,6 +40,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     private readonly WorldStreamer<Networks> _streamer;
     private readonly Point[] _spots = new Point[64];
     private readonly ImportedGames _imported = new();
+    private readonly FleetMix? _fleetMix;
     public readonly GameIdentity Identity = new();
     /// <summary>Roads shut to everything but walkers, the same for every player.</summary>
     public RoadClosures Closures { get; }
@@ -59,8 +60,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var graph = CityGraph = NavGraph.Load(worldDirectory);
         Closures = RoadClosures.Load(dataDirectory);
         Closures.Apply(graph);
+        _fleetMix = FleetMix.Load(dataDirectory);
         var index = WorldIndex.Open(worldDirectory);
-        _streamer = new WorldStreamer<Networks>(index, area => Build(area, Closures));
+        _streamer = new WorldStreamer<Networks>(index, Build);
         _provinceRoutes = new Lazy<Task<ProvinceRouter>>(() => Task.Run(() => ProvinceRouter.Load(index, detail => Closures.Apply(detail))));
         // until somebody is in the world: the city centre
         var start = _streamer.LoadNow([new Point(0, 0)]);
@@ -92,21 +94,31 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);
         AddStreet(start.Parking);
-        AddTrafficLaw(start.Probe, dataDirectory);
+        AddTrafficLaw(start.Probe);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         AddTransportServices();
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
+        Traffic.ProfileAt = ProfileAt;
     }
 
-    private static Networks Build(LoadedArea area, RoadClosures closures)
+    // which fleet drives here; also asked off the game thread, while the parking places are built
+    private int ProfileAt(double x, double y)
+    {
+        foreach (var level in (ReadOnlySpan<Gde.Places.AreaLevel>)[Gde.Places.AreaLevel.Neighbourhood, Gde.Places.AreaLevel.District])
+            if (PlaceCatalog?.AreaAt(level, x, y) is { } area && TrafficLooks.ProfileOfArea(area.Id) is { } profile) return profile;
+        // outside the districts: the named neighbourhood points of the fleet
+        return _fleetMix?.ProfileIndex(x, y) ?? 0;
+    }
+
+    private Networks Build(LoadedArea area)
     {
         var graph = area.Graph();
-        closures.Apply(graph);
+        Closures.Apply(graph);
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, closures), new ParkingBays(graph, area.Tiles));
+        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt));
     }
 
     private void Use(Networks networks)

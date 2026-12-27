@@ -16,6 +16,19 @@ void fragment() {
 	if (dents > 0 && surface == 0 && hash(model_at * vec3(30.0, 45.0, 6.0)) > 1.0 - 0.025 * float(dents)) {
 		color = mix(color, vec3(0.45, 0.44, 0.42), 0.8);
 	}
+	// dirt, rust and a sticker (game/js/vehiclewear.js): two bits, two bits, three bits
+	float dirt = float(wear & 3) * 0.25;
+	int rust = (wear >> 2) & 3;
+	int sticker = (wear >> 4) & 7;
+	if (rust > 0 && surface == 0 && hash(model_at * 4.5) > 1.0 - 0.02 * float(rust)) {
+		color = vec3(0.45, 0.26, 0.13) * (0.8 + 0.4 * hash(model_at * 19.0));
+	}
+	if (sticker > 0 && surface == 0 && abs(model_at.x) > 0.6 && length(vec2(model_at.z + 0.55, (model_at.y - 0.72) * 1.5)) < 0.17) {
+		color = sticker == 1 ? vec3(0.85, 0.16, 0.14) : sticker == 2 ? vec3(0.13, 0.45, 0.8) : sticker == 3 ? vec3(0.96, 0.94, 0.88) : vec3(0.97, 0.78, 0.1);
+	}
+	// thicker low down, where the road throws it up
+	float grime = dirt * (surface == 0 || surface == 1 || surface == 12 ? 1.0 : 0.3) * (1.0 - 0.6 * smoothstep(0.5, 1.4, model_at.y));
+	color = mix(color, vec3(0.5, 0.44, 0.34), grime * 0.8);
 	if (has(128)) {
 		color = vec3(0.09, 0.08, 0.075) * (0.7 + 0.6 * hash(model_at * 5.0));
 	}
@@ -26,8 +39,8 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	METALLIC = 0.0;
 	if (surface == 0) {
-		ROUGHNESS = 0.45;
-		METALLIC = 0.15;
+		ROUGHNESS = 0.45 + dirt * 0.35;
+		METALLIC = 0.15 * (1.0 - dirt);
 	} else if (surface == 2) {
 		ROUGHNESS = 0.15;
 	} else if (surface == 3) {

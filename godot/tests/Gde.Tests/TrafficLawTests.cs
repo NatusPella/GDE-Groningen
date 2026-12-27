@@ -206,16 +206,17 @@ public static class TrafficLawTests
     {
         var fleet = FleetMix.Load(Path.Combine(RulesSource.Godot, "data-src"))!;
         var random = new DeterministicRandom(5);
+        var profile = fleet.ProfileIndex(100_000, 100_000);
         int roest = 0, other = 0;
         for (var i = 0; i < 2000; i++)
         {
-            var variant = fleet.Car(100_000, 100_000, 12, random);
+            var variant = Gde.Vehicles.TrafficLooks.Variant((int)(random.Next() & 0x7fffffff), profile, 12);
             var rig = Gde.Vehicles.TrafficRigs.Of(variant);
             if (rig.Model == "roestbak") roest++;
             else other++;
         }
         Check.That(roest > 0 && other > 10 * roest, $"{roest} of {roest + other} rusty far from any wijk");
-        Check.That(FleetMix.HourFactor("taxi", 1) > FleetMix.HourFactor("taxi", 12), "taxis at night");
+        Check.That(Gde.Vehicles.TrafficLooks.HourFactor("taxi", 1) > Gde.Vehicles.TrafficLooks.HourFactor("taxi", 12), "taxis at night");
         Check.That(FleetMix.BikeShare(3, 0) >= 0.35, "bikes at night");
         Check.That(fleet.CarShare(100_000, 100_000, 3, 0) < fleet.CarShare(100_000, 100_000, 8, 0), "quiet night");
     }
@@ -227,7 +228,8 @@ public static class TrafficLawTests
         var random = new DeterministicRandom(5);
         var bytes = Check.Allocated(() =>
         {
-            for (var i = 0; i < 500; i++) fleet.Car(0, 0, 8, random);
+            for (var i = 0; i < 500; i++)
+                Gde.Vehicles.TrafficRigs.Of(Gde.Vehicles.TrafficLooks.Variant((int)(random.Next() & 0x7fffffff), fleet.ProfileIndex(0, 0), 8));
         });
         Check.Equal(0L, bytes);
     }

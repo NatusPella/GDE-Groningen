@@ -91,7 +91,7 @@ public partial class Main
             }
             var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));
             if (!_policeView.Set(unit, PoliceFleet + unit.Id, _fleet, ground, _session.Simulation.Find(unit.Target)?.Position))
-                _fleet.Set(PoliceFleet + unit.Id, "politie", ground, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+                _fleet.Set(PoliceFleet + unit.Id, Models.PoliceModel(unit.Id), ground, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
             if (unit.Kind != PoliceUnitKind.Helicopter && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
         }
         foreach (var warden in _session.Parking.Walking)
@@ -114,7 +114,8 @@ public partial class Main
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
                 (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
-                two && v.Driver is not null, v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt));
+                two && v.Driver is not null, v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
+                v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)

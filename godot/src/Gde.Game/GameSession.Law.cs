@@ -11,10 +11,10 @@ public sealed partial class GameSession : ILawSurroundings, IBlueLights
     public TrafficLawSystem TrafficLaws { get; private set; } = null!;
     private RoadProbe _roadProbe = null!;
 
-    private void AddTrafficLaw(RoadProbe probe, string dataDirectory)
+    private void AddTrafficLaw(RoadProbe probe)
     {
         _roadProbe = probe;
-        Traffic.Fleet = FleetMix.Load(dataDirectory);
+        Traffic.Fleet = _fleetMix;
         Traffic.Conditions = () => (Clock.Hour, Weather.In(Gde.Environment.Region.Stad).Wet);
         Traffic.Sirens = this;
         Simulation.Add(TrafficLaws = new TrafficLawSystem(Economy.Wallet, Police, this));

@@ -23,7 +23,7 @@ public sealed class TrafficRigDraw
     public void Set(VehicleFleet fleet, long id, bool bicycle, int variant, WorldPos position, double heading, double speed)
     {
         var (model, paint) = Models.Traffic(bicycle, variant);
-        fleet.Set(id, model, position, heading, paint, speed, rider: bicycle);
+        fleet.Set(id, model, position, heading, paint, speed, rider: bicycle, wear: bicycle ? 0 : VehicleWear.Code(variant, fleet.Spec(model)));
         if (bicycle) return;
         var rig = TrafficRigs.Of(variant);
         if (rig.Trailer is null) return;
