@@ -3,200 +3,264 @@ using Gde.World;
 
 namespace Gde.Baker;
 
+/// <summary>
+/// Buildings after game/js/models3d_buildings.js. Walls, roofs and what changes the silhouette are geometry of the near mesh;
+/// the windows are drawn by building.gdshader from the bay and storey numbers in the UVs and the facade trim; the small parts
+/// go into the BuildingDetail mesh, which only exists close by.
+/// </summary>
 internal sealed partial class TileBaker
 {
-    private const float FarArea = 25, ProvinceFarArea = 70, PlinthDepth = 2.5f;
+    private const float FarArea = 25, ProvinceFarArea = 70, PlinthDepth = 2.5f, Storey = 3.1f;
+    private const int CopingStone = 0xcdc8bd, Hardstone = 0x55575a, TrimDark = 0x2e2c2a, FrameWhite = 0xece8de, MetalGrey = 0x7b7e82;
+
+    private sealed class Edge
+    {
+        public Vector2 A, B, T, N;
+        public float Length, PartyTop = float.MaxValue;
+        public bool Party;
+        public Vector2 At(float s, float d = 0) => A + T * s + N * d;
+    }
+
+    private sealed record Neighbour(int Row, List<Vector2> Ring, Vector2 Min, Vector2 Max, float Top);
+
+    /// <summary>One building while it is drawn: where it stands, its colours, the meshes and its own dice.</summary>
+    private sealed class House
+    {
+        public required BakedCell Cell;
+        public required BakedMesh Near, Detail;
+        public required BakedMesh? Far;
+        public required List<Vector2> Ring;
+        public required List<Edge> Edges, Open;
+        public required BuildingProfile Profile;
+        public required Archetype Archetype;
+        public required Vector2 Centre;
+        public double X, Y;
+        public float Ground, Depth, Ridge, Area, Lift;
+        public int Floors = 1;
+        public bool Wet;
+        public MonumentFacade? Monument;
+        public float FloorHeight => Depth / Floors;
+
+        /// <summary>The k-th number of this building (0..1).</summary>
+        public float R(int k) => Style.Unit(X, Y, 20 + k);
+
+        public Vector3 P(Edge e, float s, float y, float d = 0) => Geometry.At(e.At(s, d), Ground + y);
+        public Vector3 P(Vector2 p, float y) => Geometry.At(p, Ground + y);
+    }
+
+    private static uint Paint3(int hex) => Style.Rgb(hex);
+    private static uint Masonry(int hex) => Style.Rgb(hex, Surface.Brickwork);
+    private static uint Tiles(int hex) => Style.Rgb(hex, Surface.RoofTiles);
+
+    private static int Shade(int hex, float f)
+    {
+        static int Scale(int v, float f) => Math.Min(255, (int)MathF.Round(v * f));
+        return (Scale(hex >> 16 & 255, f) << 16) | (Scale(hex >> 8 & 255, f) << 8) | Scale(hex & 255, f);
+    }
+
+    private static bool IsBrick(int hex) => (hex >> 16 & 255) * 5 > (hex & 255) * 7;
 
     private void Buildings(Table t)
     {
+        var neighbours = new Dictionary<(int, int), List<Neighbour>>();
+        var rows = new List<(int Row, List<Vector2> Ring, Point First)>();
         for (var row = 0; row < t.Rows; row++)
         {
+            if (t.Points("pts", row) is not [var first, ..] points) continue;
+            var ring = Clean(Ring(points));
+            if (ring.Count < 3) continue;
+            var (min, max) = Bounds(ring);
+            var top = t.Get("landmark", row) is true ? float.MaxValue : MathF.Max(2.4f, (float)t.Number("h", row, 2) * Storey) + (float)t.Number("lift", row, 0);
+            var neighbour = new Neighbour(row, ring, min, max, top);
+            for (var x = (int)MathF.Floor(min.X / 40); x <= (int)MathF.Floor(max.X / 40); x++)
+            for (var y = (int)MathF.Floor(min.Y / 40); y <= (int)MathF.Floor(max.Y / 40); y++)
+            {
+                if (!neighbours.TryGetValue((x, y), out var list)) neighbours[(x, y)] = list = [];
+                list.Add(neighbour);
+            }
             // a shape is written into every tile it touches; only the tile of its first point draws it
-            if (t.Points("pts", row) is not [var first, ..] points || !Inside(first)) continue;
-            Building(t, row, Ring(points), heroes.At(first));
+            if (Inside(first)) rows.Add((row, ring, points[0]));
+        }
+        foreach (var (row, ring, first) in rows) Building(t, row, ring, heroes.At(first), heroes.ListedAt(first), neighbours);
+    }
+
+    // near-duplicate points and points on a straight wall go (sanitizeFootprint)
+    private static List<Vector2> Clean(List<Vector2> ring)
+    {
+        for (var i = 0; ring.Count > 3 && i < ring.Count; i++)
+        {
+            Vector2 a = ring[(i + ring.Count - 1) % ring.Count], b = ring[i], c = ring[(i + 1) % ring.Count];
+            if (MathF.Abs(Polygons.Cross(b - a, c - b)) <= 0.02f * Vector2.Distance(a, c) && Vector2.Dot(b - a, c - b) > 0) ring.RemoveAt(i--);
+        }
+        if (Polygons.Area(ring) < 0) ring.Reverse();
+        return ring;
+    }
+
+    private static List<Edge> EdgesOf(List<Vector2> ring)
+    {
+        var edges = new List<Edge>(ring.Count);
+        for (var i = 0; i < ring.Count; i++)
+        {
+            var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
+            var length = Vector2.Distance(a, b);
+            if (length < 0.05f) continue;
+            var along = (b - a) / length;
+            edges.Add(new Edge { A = a, B = b, Length = length, T = along, N = new Vector2(along.Y, -along.X) });
+        }
+        return edges;
+    }
+
+    private static bool Contains(List<Vector2> ring, Vector2 p)
+    {
+        var inside = false;
+        for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
+        {
+            Vector2 a = ring[i], b = ring[j];
+            if (a.Y > p.Y != b.Y > p.Y && p.X < (b.X - a.X) * (p.Y - a.Y) / (b.Y - a.Y) + a.X) inside = !inside;
+        }
+        return inside;
+    }
+
+    private static Neighbour? BuildingAt(Dictionary<(int, int), List<Neighbour>> grid, Vector2 p, int except)
+    {
+        if (!grid.TryGetValue(((int)MathF.Floor(p.X / 40), (int)MathF.Floor(p.Y / 40)), out var list)) return null;
+        foreach (var n in list)
+            if (n.Row != except && p.X >= n.Min.X && p.X <= n.Max.X && p.Y >= n.Min.Y && p.Y <= n.Max.Y && Contains(n.Ring, p)) return n;
+        return null;
+    }
+
+    // walls that touch a neighbour get no windows; above the lowest neighbour they show (markPartyWalls)
+    private static void MarkPartyWalls(List<Edge> edges, Dictionary<(int, int), List<Neighbour>> grid, int row)
+    {
+        foreach (var e in edges)
+        {
+            ReadOnlySpan<float> samples = e.Length > 3 ? [0.2f, 0.5f, 0.8f] : [0.5f];
+            var hits = 0;
+            var top = float.MaxValue;
+            foreach (var f in samples)
+                if (BuildingAt(grid, e.At(e.Length * f, 0.6f), row) is { } o)
+                {
+                    hits++;
+                    top = MathF.Min(top, o.Top);
+                }
+            e.Party = hits * 2 > samples.Length;
+            if (e.Party) e.PartyTop = top;
         }
     }
 
-    private void Building(Table t, int row, List<Vector2> ring, Replaced replaced)
+    private void Building(Table t, int row, List<Vector2> ring, Replaced replaced, Listed? listed, Dictionary<(int, int), List<Neighbour>> neighbours)
     {
-        if (ring.Count < 3) return;
         var area = Polygons.Area(ring);
-        if (area < 0)
-        {
-            ring.Reverse();
-            area = -area;
-        }
         var centre = Centre(ring);
-        var (wx, wy) = (originX + centre.X, originY + centre.Y);
-        var ridge = (float)t.Number("hm", row, 7);
-        var eave = Math.Clamp((float)t.Number("eave", row, ridge), 2.2f, Math.Max(2.2f, ridge));
-        var shape = t.Text("rk", row);
-        var pitched = ridge - eave > 0.5f && shape != "flat";
-        if (!pitched) eave = Math.Max(eave, ridge);
-        var look = style.For(t, row, wx, wy, eave, area, pitched);
+        var (min, max) = Bounds(ring);
+        // the colours are seeded and looked up with the middle of the bounding box, as in the JavaScript game
+        var middle = (min + max) / 2;
+        var (wx, wy) = (originX + middle.X, originY + middle.Y);
+        var type = t.Text("type", row) is { Length: > 0 } s ? s : "yes";
+        var levels = (float)t.Number("h", row, 2);
+        var limits = BuildingRules.HeightLimits(type, t.Text("hsrc", row), t.Text("name", row).Length > 0, (float)t.Number("hm", row, levels * Storey), area);
+        var ridge = MathF.Min((float)t.Number("hm", row, levels * Storey), limits.Ridge);
+        var wall = MathF.Min((float)t.Number("eave", row, levels * Storey), limits.Wall);
+        levels = MathF.Min(levels, limits.Wall / Storey);
+        var lift = (float)t.Number("lift", row, 0);
+        var archetype = listed?.Archetype ?? BuildingRules.ArchetypeOf(type, levels);
+        var landmark = t.Get("landmark", row) is true;
+        var site = type == "construction" && area > 1500;
+        var houseboat = archetype == Archetype.Houseboat;
+
+        var depth = landmark && t.Text("landmarkKind", row) == "tower" ? 57
+            : houseboat ? Math.Clamp(levels * Storey, 2.6f, 4.2f)
+            : site ? 0.35f
+            : MathF.Max(2.4f, wall);
+        if (listed is { Depth: > 0 } && !landmark && !site) depth = listed.Depth;
+        depth += lift;
+        var profile = rules.Of(t, row, wx, wy, levels, archetype);
+        if (listed is not null)
+            profile = profile with
+            {
+                Wall = listed.Wall >= 0 && !profile.Measured ? listed.Wall : profile.Wall,
+                Frame = listed.Frame >= 0 ? listed.Frame : profile.Frame,
+                RoofShape = listed.RoofShape ?? profile.RoofShape,
+                Rhythm = listed.Rhythm,
+            };
+
         var ground = Terrain(centre);
         var wet = _water.Contains(centre) || ring.Exists(p => _water.Contains(p));
-        if (look.Kind == "houseboat") (ground, wet) = (WaterLevelAt(centre, ground - 2.3f), false);
+        if (houseboat) (ground, wet) = (WaterLevelAt(centre, ground - 2.3f) - 0.45f, false);
 
         var cell = Cell(centre);
         // a landmark model takes over what is seen; the walls to bump into stay those of the footprint
-        var near = replaced == Replaced.None ? Mesh(cell, MeshKind.BuildingNear) : new BakedMesh { Kind = MeshKind.BuildingNear };
-        var solid = Mesh(cell, MeshKind.Collision);
-        var far = area >= FarArea && replaced != Replaced.Everything ? Mesh(cell, MeshKind.BuildingFar) : null;
+        var own = replaced == Replaced.None;
+        var edges = EdgesOf(ring);
+        var h = new House
+        {
+            Cell = cell,
+            Near = own ? Mesh(cell, MeshKind.BuildingNear) : new BakedMesh { Kind = MeshKind.BuildingNear },
+            Detail = own ? Mesh(cell, MeshKind.BuildingDetail) : new BakedMesh { Kind = MeshKind.BuildingDetail },
+            Far = area >= FarArea && replaced != Replaced.Everything ? Mesh(cell, MeshKind.BuildingFar) : null,
+            Ring = ring, Edges = edges, Open = [], Profile = profile, Archetype = archetype, Centre = centre, X = wx, Y = wy,
+            Ground = ground, Depth = depth, Ridge = ridge, Area = area, Lift = lift, Wet = wet,
+            Monument = BuildingRules.FacadeAt(wx, wy, t.Get("mon", row) is not null),
+        };
+        Collision(h);
         var province = area >= ProvinceFarArea && replaced != Replaced.Everything ? _far : null;
+        if (province is not null) Coarse(h, province, wall: depth);
+        if (!own && h.Far is null) return;
 
-        var front = scenery.ShopAt(ring, originX, originY) is { } shop && look.WallSurface == Surface.Facade && replaced == Replaced.None
-            ? (shop, Edge: FrontEdge(ring))
-            : default;
-        if (front.shop is not null && front.Edge >= 0) look = look with { Shop = true };
-        var wallColor = Style.WithSurface(look.Wall, look.WallSurface | (look.Style << 4) | (look.Shop ? Surface.Shop : 0));
-        var plain = Style.WithSurface(look.Wall, Surface.Brickwork);
-        var bay = look.Style switch { 1 => 2.2f, 2 => 2.4f, 3 => 3.0f, 4 => 2.4f, 5 => 2.8f, _ => 2.4f };
-        var storeys = Math.Max(1, MathF.Round(eave / 2.9f));
-        var top = ground + eave;
-        var bottom = ground - (wet ? PlinthDepth : 0.1f);
+        if (houseboat) Houseboat(h);
+        else if (archetype == Archetype.Church) Church(h, t, row);
+        else if (landmark) LandmarkMassing(h, t.Text("landmarkKind", row));
+        else if (profile.Kind == "molen") Mill(h);
+        else if (site) BuildingSite(h);
+        else Facades(h, t, row, neighbours, listed);
+    }
 
-        for (var i = 0; i < ring.Count; i++)
+    private void Collision(House h)
+    {
+        var solid = Mesh(h.Cell, MeshKind.Collision);
+        var bottom = h.Ground - (h.Wet ? PlinthDepth : 0.1f);
+        foreach (var e in h.Edges) Geometry.Wall(solid, e.A, e.B, bottom, bottom, h.Ground + h.Depth, h.Ground + h.Depth, e.N, 0);
+    }
+
+    // the whole building as one block for the horizon of the province
+    private void Coarse(House h, BakedMesh mesh, float wall)
+    {
+        var top = h.Ground + wall + MathF.Max(0, h.Ridge - wall) / 2;
+        var colour = Masonry(h.Profile.Wall);
+        foreach (var e in h.Edges) Geometry.Wall(mesh, e.A, e.B, h.Ground, h.Ground, top, top, e.N, colour);
+        Geometry.Polygon(mesh, h.Ring, top, Paint3(h.Profile.Roof));
+    }
+
+    /// <summary>A part of a wall with its own bays and storeys; no bays is a blank wall.</summary>
+    private static void Panel(BakedMesh mesh, House h, Edge e, float s0, float s1, float y0, float y1, uint colour, float u0, float u1)
+    {
+        if (s1 - s0 < 0.01f || y1 - y0 < 0.01f) return;
+        Geometry.Wall(mesh, e.At(s0), e.At(s1), h.Ground + y0, h.Ground + y0, h.Ground + y1, h.Ground + y1, e.N, colour,
+            u0, u1, y0 / h.FloorHeight, y1 / h.FloorHeight);
+    }
+
+    // the foundation down to the ground (or below the water) under a wall
+    private static void Foundation(House h, Edge e)
+    {
+        var bottom = h.Wet ? -PlinthDepth : -0.1f;
+        Geometry.Wall(h.Near, e.A, e.B, h.Ground + bottom, h.Ground + bottom, h.Ground, h.Ground, e.N, Masonry(h.Profile.Wall));
+        if (h.Far is not null && h.Wet) Geometry.Wall(h.Far, e.A, e.B, h.Ground + bottom, h.Ground + bottom, h.Ground, h.Ground, e.N, Masonry(h.Profile.Wall));
+    }
+
+    /// <summary>All walls without windows, in one colour.</summary>
+    private static void BlankWalls(House h, uint colour)
+    {
+        foreach (var e in h.Edges)
         {
-            var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-            var d = b - a;
-            var length = d.Length();
-            if (length < 0.05f) continue;
-            var normal = new Vector2(d.Y, -d.X) / length;
-            var bays = length < 1.4f ? 0 : MathF.Max(1, MathF.Round(length / bay));
-            Geometry.Wall(near, a, b, ground, ground, top, top, normal, wallColor, 0, bays, 0, storeys);
-            if (bottom < ground) Geometry.Wall(near, a, b, bottom, bottom, ground, ground, normal, plain);
-            Geometry.Wall(solid, a, b, bottom, bottom, top, top, normal, 0);
-            var farTop = pitched ? ground + (eave + ridge) / 2 : top;
-            if (far is not null) Geometry.Wall(far, a, b, bottom, bottom, farTop, farTop, normal, wallColor, 0, bays, 0, storeys);
-            if (province is not null) Geometry.Wall(province, a, b, ground, ground, farTop, farTop, normal, plain);
-        }
-
-        if (front.shop is not null && front.Edge >= 0)
-            ShopSign(near, cell, ring[front.Edge], ring[(front.Edge + 1) % ring.Count], ground, eave / storeys, front.shop);
-
-        var flatRoof = Style.WithSurface(look.Roof, Surface.FlatRoof);
-        var tiles = Style.WithSurface(look.Roof, Surface.RoofTiles);
-        if (far is not null) Geometry.Polygon(far, ring, pitched ? ground + (eave + ridge) / 2 : top, pitched ? tiles : flatRoof);
-        if (province is not null) Geometry.Polygon(province, ring, pitched ? ground + (eave + ridge) / 2 : top, look.Roof);
-
-        if (!pitched)
-        {
-            Geometry.Polygon(near, ring, top, flatRoof);
-            // a parapet edge, so flat roofs read as roofs and not as lids
-            if (area > 60 && eave > 4)
-                for (var i = 0; i < ring.Count; i++)
-                {
-                    var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-                    if (Vector2.DistanceSquared(a, b) < 1) continue;
-                    var normal = Vector2.Normalize(new Vector2((b - a).Y, -(b - a).X));
-                    var inner = -normal * 0.25f;
-                    Geometry.Wall(near, a, b, top, top, top + 0.35f, top + 0.35f, normal, plain);
-                    Geometry.Wall(near, a + inner, b + inner, top, top, top + 0.35f, top + 0.35f, -normal, plain);
-                    Geometry.Quad(near, Geometry.At(a, top + 0.35f), Geometry.At(b, top + 0.35f), Geometry.At(b + inner, top + 0.35f), Geometry.At(a + inner, top + 0.35f), Vector3.UnitY, plain);
-                }
-            return;
-        }
-
-        var degrees = t.Get("rd", row) as double?;
-        PitchedRoof(near, ring, centre, top, ground + ridge, shape, degrees, tiles, plain);
-        if (look.Kind == "mill") Sails(near, centre, ground + ridge);
-        else if (look.Kind == "house" && look.Style is >= 1 and <= 3 && area is > 30 and < 220 && Style.Unit(wx, wy, 8) < 0.75f)
-        {
-            var (axis, _) = RidgeAxis(ring, degrees);
-            var at = centre + axis * (Style.Unit(wx, wy, 9) - 0.5f) * MathF.Sqrt(area) * 0.6f;
-            Geometry.Box(near, at, ground + ridge - 0.8f, ground + ridge + 0.7f, 0.28f, 0.28f, MathF.Atan2(axis.Y, axis.X), Style.Rgb(0x6e3a2c, Surface.Brickwork));
+            Foundation(h, e);
+            Panel(h.Near, h, e, 0, e.Length, 0, h.Depth, colour, 0, 0);
+            if (h.Far is not null) Panel(h.Far, h, e, 0, e.Length, 0, h.Depth, colour, 0, 0);
         }
     }
 
-    private static (Vector2 Axis, float Length) RidgeAxis(List<Vector2> ring, double? degrees)
+    private static void FlatCap(House h, uint colour, bool near = true)
     {
-        var axis = Vector2.UnitX;
-        var longest = 0f;
-        for (var i = 0; i < ring.Count; i++)
-        {
-            var d = ring[(i + 1) % ring.Count] - ring[i];
-            if (d.LengthSquared() <= longest) continue;
-            longest = d.LengthSquared();
-            axis = Vector2.Normalize(d);
-        }
-        if (degrees is { } deg) axis = new Vector2((float)Math.Cos(deg * Math.PI / 180), (float)Math.Sin(deg * Math.PI / 180));
-        return (axis, MathF.Sqrt(longest));
-    }
-
-    // every footprint edge rises to the nearest part of the ridge line; end walls become gables by themselves
-    private static void PitchedRoof(BakedMesh mesh, List<Vector2> ring, Vector2 centre, float eave, float ridge, string shape, double? degrees, uint tiles, uint gable)
-    {
-        var (axis, _) = RidgeAxis(ring, degrees);
-        var side = new Vector2(-axis.Y, axis.X);
-        float alongMin = float.MaxValue, alongMax = float.MinValue, acrossMin = float.MaxValue, acrossMax = float.MinValue;
-        foreach (var p in ring)
-        {
-            float u = Vector2.Dot(p - centre, axis), v = Vector2.Dot(p - centre, side);
-            (alongMin, alongMax, acrossMin, acrossMax) = (MathF.Min(alongMin, u), MathF.Max(alongMax, u), MathF.Min(acrossMin, v), MathF.Max(acrossMax, v));
-        }
-
-        if (shape == "shed")
-        {
-            float Height(Vector2 p) => eave + (ridge - eave) * (Vector2.Dot(p - centre, side) - acrossMin) / MathF.Max(0.1f, acrossMax - acrossMin);
-            foreach (var (a, b, c) in Polygons.Triangulate(ring)) Geometry.Slope(mesh, Geometry.At(a, Height(a)), Geometry.At(b, Height(b)), Geometry.At(c, Height(c)), tiles);
-            for (var i = 0; i < ring.Count; i++)
-            {
-                var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-                if (Vector2.DistanceSquared(a, b) < 0.01f) continue;
-                Geometry.Wall(mesh, a, b, eave, eave, Height(a), Height(b), Vector2.Normalize(new Vector2((b - a).Y, -(b - a).X)), gable);
-            }
-            return;
-        }
-
-        var middle = (acrossMin + acrossMax) / 2;
-        var inset = shape is "hip" or "mansard" ? MathF.Min((acrossMax - acrossMin) / 2, (alongMax - alongMin) / 2) : 0;
-        float from = alongMin + inset, to = MathF.Max(from, alongMax - inset);
-        Vector2 Ridge(Vector2 p) => centre + axis * Math.Clamp(Vector2.Dot(p - centre, axis), from, to) + side * middle;
-
-        void Face(Vector3 a, Vector3 b, Vector3 c)
-        {
-            var n = Vector3.Cross(b - a, c - a);
-            if (n.LengthSquared() < 1e-6f) return;
-            n = Vector3.Normalize(n);
-            // a vertical face is a gable wall: brick, facing away from the middle of the house
-            if (MathF.Abs(n.Y) < 0.15f)
-            {
-                var outward = (a + b + c) / 3 - Geometry.At(centre, a.Y);
-                Geometry.Triangle(mesh, a, b, c, Vector3.Dot(n, outward) < 0 ? -n : n, gable);
-                return;
-            }
-            Geometry.Slope(mesh, a, b, c, tiles);
-        }
-
-        for (var i = 0; i < ring.Count; i++)
-        {
-            var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
-            Vector3 a0 = Geometry.At(a, eave), b0 = Geometry.At(b, eave), a1 = Geometry.At(Ridge(a), ridge), b1 = Geometry.At(Ridge(b), ridge);
-            if (shape == "mansard")
-            {
-                Vector3 am = Geometry.At(Vector2.Lerp(a, Ridge(a), 0.25f), eave + (ridge - eave) * 0.65f), bm = Geometry.At(Vector2.Lerp(b, Ridge(b), 0.25f), eave + (ridge - eave) * 0.65f);
-                Face(a0, b0, bm);
-                Face(a0, bm, am);
-                (a0, b0) = (am, bm);
-            }
-            Face(a0, b0, b1);
-            Face(a0, b1, a1);
-        }
-    }
-
-    private static void Sails(BakedMesh mesh, Vector2 centre, float height)
-    {
-        var white = Style.Rgb(0xe3ddd0);
-        var hub = Geometry.At(centre + new Vector2(0, 4), height - 2);
-        for (var k = 0; k < 4; k++)
-        {
-            var angle = MathF.PI / 4 + k * MathF.PI / 2;
-            var out_ = new Vector3(MathF.Cos(angle), MathF.Sin(angle), 0);
-            var wide = new Vector3(-out_.Y, out_.X, 0) * 0.9f;
-            Geometry.Quad(mesh, hub + out_, hub + out_ * 11, hub + out_ * 11 + wide, hub + out_ + wide, Vector3.UnitZ, white);
-            Geometry.Quad(mesh, hub + out_, hub + out_ * 11, hub + out_ * 11 + wide, hub + out_ + wide, -Vector3.UnitZ, white);
-        }
-        Geometry.Box(mesh, centre + new Vector2(0, 2.5f), height - 2.3f, height - 1.7f, 0.3f, 1.6f, 0, Style.Rgb(0x4a3a2c));
+        if (near) Geometry.Polygon(h.Near, h.Ring, h.Ground + h.Depth, colour);
+        if (h.Far is not null) Geometry.Polygon(h.Far, h.Ring, h.Ground + h.Depth, colour);
     }
 }

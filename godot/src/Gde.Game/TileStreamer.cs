@@ -20,7 +20,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>The engine packs a surface on the game thread: about 10 ms for this many vertices, 50 for a whole city block at once.</summary>
     private const int ChunkVertices = 100_000;
 
-    private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices);
+    private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices, Vector2[]? Trims = null);
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
     private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
     private sealed record CellData(Vector2 Centre, Vector3[] Solid, System.Numerics.Vector3[] Drive, BakedSign[] Signs);
@@ -273,7 +273,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 var data = new MeshData(m.Kind, m.Positions.Select(Convert).ToArray(),
                     m.Normals.Select(Convert).ToArray(),
                     m.Colors.Select(c => Color.Color8((byte)c, (byte)(c >> 8), (byte)(c >> 16), (byte)(c >> 24))).ToArray(),
-                    m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray());
+                    m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray(),
+                    m.Trims.Count == 0 ? null : m.Trims.Select(t => new Vector2(t, 0)).ToArray());
                 foreach (var chunk in Chunks(data)) parts.Add(new Part(cells.Count, chunk, default, null));
             }
             foreach (var (kind, items) in cell.Instances) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
@@ -308,7 +309,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 indices.Add(local[v]);
             }
             if (used.Count < ChunkVertices && t + 3 < whole.Indices.Length) continue;
-            yield return new MeshData(whole.Kind, Pick(whole.Positions, used), Pick(whole.Normals!, used), Pick(whole.Colors!, used), Pick(whole.Uvs!, used), [.. indices]);
+            yield return new MeshData(whole.Kind, Pick(whole.Positions, used), Pick(whole.Normals!, used), Pick(whole.Colors!, used), Pick(whole.Uvs!, used), [.. indices],
+                whole.Trims is null ? null : Pick(whole.Trims, used));
             foreach (var v in used) local[v] = -1;
             used.Clear();
             indices.Clear();
@@ -335,6 +337,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             arrays[(int)Mesh.ArrayType.Normal] = m.Normals!;
             arrays[(int)Mesh.ArrayType.Color] = m.Colors!;
             arrays[(int)Mesh.ArrayType.TexUV] = m.Uvs!;
+            if (m.Trims is not null) arrays[(int)Mesh.ArrayType.TexUV2] = m.Trims;
             arrays[(int)Mesh.ArrayType.Index] = m.Indices;
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
@@ -344,11 +347,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 RenderingServer.InstanceGeometrySetCastShadowsSetting(instance, RenderingServer.ShadowCastingSetting.Off);
             if (tile.Level != Level.Near) return;
             // one box per cell, so that near and far buildings switch at the same distance
-            if (m.Kind is MeshKind.BuildingNear or MeshKind.BuildingFar or MeshKind.Detail)
+            if (m.Kind is MeshKind.BuildingNear or MeshKind.BuildingFar or MeshKind.Detail or MeshKind.BuildingDetail)
                 RenderingServer.InstanceSetCustomAabb(instance, new Aabb(new Vector3(cell.Centre.X - 250, -150, cell.Centre.Y - 250), new Vector3(500, 300, 500)));
             if (m.Kind == MeshKind.BuildingNear) Range(instance, 0, 450);
             if (m.Kind == MeshKind.BuildingFar) Range(instance, 450, 2200);
             if (m.Kind == MeshKind.Detail) Range(instance, 0, 500);
+            if (m.Kind == MeshKind.BuildingDetail) Range(instance, 0, 300);
             return;
         }
 

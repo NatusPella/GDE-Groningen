@@ -21,7 +21,7 @@ var source = new Source(input, options.ContainsKey("--province"));
 var tiles = source.Tiles.ToList();
 if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.Split(',').Contains(t.Key)).ToList();
 var heights = source.Heights(source.Tiles);
-var style = new Style(game);
+var rules = new BuildingRules(game);
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, input);
@@ -36,7 +36,7 @@ Parallel.ForEach(tiles, tile =>
 {
     var tables = source.Read(tile, out var terrain);
     double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
-    var baker = new TileBaker(originX, originY, terrain, heights, style, heroes, scenery);
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery);
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
@@ -86,7 +86,9 @@ Console.WriteLine(JsonSerializer.Serialize(new
     roads,
     trees,
     roadProfiles = heights.Count,
-    measuredFacades = style.Landmarks,
+    measuredFacades = rules.Landmarks,
+    streetViewFacades = rules.StreetViews,
+    listedBuildings = heroes.ListedCount,
     landmarkModels = heroes.Models.Count,
     landmarkPlaces = heroes.Places,
     scenery = scenery.Summary,
@@ -120,6 +122,7 @@ static long WriteHorizon(string directory, IReadOnlyDictionary<(int, int), (Bake
                 to.Normals.AddRange(from.Normals);
                 to.Colors.AddRange(from.Colors);
                 to.Uvs.AddRange(from.Uvs);
+                to.Trims.AddRange(from.Trims);
             }
         }
         var path = Path.Combine(directory, $"{block.Key.X}_{block.Key.Y}.gtl");
