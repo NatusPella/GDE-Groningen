@@ -1,9 +1,8 @@
-extern alias server;
-using System.Net;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Net;
-using server::Gde.Server;
+using Gde.Linked.Multiplayer;
+using Gde.Linked.Server;
 
 namespace Gde.Tests;
 
@@ -14,24 +13,49 @@ public static class SeatTests
 
     private static string Folder() => Directory.CreateTempSubdirectory("gde-seats").FullName;
 
-    // a real dedicated server over UDP on this machine, and every guest as a fresh program would start
+    private sealed class Side(HostSession session) : IServerSide
+    {
+        public HostSession Session => session;
+        public int Port => 1;
+        public void Step() => session.Step();
+        public void End() => session.End();
+        public void Dispose() { }
+    }
+
+    // the dedicated server over links in memory, and every guest as a fresh program would start
     private sealed class Table : IDisposable
     {
-        public readonly Simulation Sim = new();
+        public readonly NetSide World = new();
         public readonly DedicatedServer Server;
         private readonly List<ClientSession> _clients = [];
+        private readonly Dictionary<ClientSession, MemoryLink> _links = [];
+        private int _made;
+
+        public Simulation Sim => World.Sim;
 
         public Table()
         {
-            Sim.Add(new VoteSystem());
-            Server = DedicatedServer.Open(Sim, NetSide.NewRegistry(Sim), new ServerSettings(NetRig.Info, Folder()) { Address = IPAddress.Loopback, Code = Code });
+            var settings = new ServerSettings(Folder())
+            {
+                Code = Code, NewCode = () => "NEW" + Random.Shared.Next(10000, 100000),
+                ParseCode = typed => typed.Length == 8 ? typed : null,
+            };
+            Server = DedicatedServer.Open(World.Sim, settings, (saved, room) =>
+            {
+                var options = new HostOptions(NetRig.Info) { Password = room, NewPassword = () => "XYZ98765" };
+                return new Side(saved is null
+                    ? new HostSession(World.Sim, World.Registry, options)
+                    : HostSession.Resume(saved, World.Sim, World.Registry, options, localPlayer: null));
+            });
         }
 
         public ClientSession Join(string seats, string code)
         {
-            var client = new ClientSession(new UdpClientTransport(new IPEndPoint(IPAddress.Loopback, Server.Port)), NetSide.NewRegistry(),
-                new ClientOptions(NetRig.Info) { Password = code, TokenFor = new SeatStore(seats).Get });
+            var link = new MemoryLink(0.02, 0, 0, (ulong)++_made + 7);
+            Server.Session.Accept(link.B);
+            var client = new ClientSession(link.A, NetSide.NewRegistry(), new ClientOptions(NetRig.Info) { Password = code, TokenFor = new SeatStore(seats).Get });
             _clients.Add(client);
+            _links[client] = link;
             Until(() => client.Status is ClientStatus.Joined or ClientStatus.Rejected);
             if (client.Status == ClientStatus.Joined) new SeatStore(seats).Set(client.SessionId, client.Token);
             return client;
@@ -42,16 +66,16 @@ public static class SeatTests
 
         public void Until(Func<bool> done)
         {
-            for (var i = 0; i < 1000 && !done(); i++)
+            for (var i = 0; i < 2000 && !done(); i++)
             {
+                foreach (var link in _links.Values) link.Advance(Simulation.TickSeconds);
                 Server.Step();
                 foreach (var client in _clients) client.Update(Simulation.TickSeconds);
-                Thread.Sleep(2);
             }
             Check.That(done(), "nothing happened");
         }
 
-        public void Dispose() => Server.Stop();
+        public void Dispose() => Server.Dispose();
     }
 
     [Test]

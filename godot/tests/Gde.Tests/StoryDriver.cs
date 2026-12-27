@@ -1,6 +1,7 @@
 using Gde.Terrain;
 using Gde.Vehicles;
 using Gde.World;
+using Surface = Gde.Vehicles.Surface;
 
 namespace Gde.Tests;
 
@@ -29,7 +30,9 @@ public sealed class StoryDriver(TerrainWorld terrain)
         }
         var boat = v.Spec.Family == VehicleFamily.Boat;
         // a boat looks further ahead: the grid path zigzags and water has no lanes
-        while (_at < _path.Count - 1 && Near(v, _path[_at], Math.Max(boat ? 9 : 5, Math.Abs(v.Speed) * 0.7))) _at++;
+        // a long vehicle circles around a point that lies inside its turn: it takes the next one sooner
+        var reach = Math.Max(5, v.Spec.Length * 1.6);
+        while (_at < _path.Count - 1 && Near(v, _path[_at], Math.Max(boat ? 9 : reach, Math.Abs(v.Speed) * 0.7))) _at++;
         if (_path.Count == 0) return null;
         var (px, py) = _path[_at];
         var remaining = Math.Sqrt((px - v.X) * (px - v.X) + (py - v.Y) * (py - v.Y)) + (_path.Count - _at);
@@ -41,7 +44,21 @@ public sealed class StoryDriver(TerrainWorld terrain)
         }
         if (_at == _path.Count - 1 && Near(v, _path[_at], 4)) return null;
         var corner = !boat && _at + 3 < _path.Count && Bend(v, _path[_at], _path[_at + 3]) > 0.5;
-        return new Aim(px, py, corner ? 6 : Math.Clamp(left * 0.4, 4, 16), false, 0);
+        var speed = corner ? 6 : Math.Clamp(left * 0.4, 4, 16);
+        // by the water a car goes slowly enough to bounce off the quay instead of going over it (above 9 m/s it sinks)
+        if (!boat && ByWater(v)) speed = Math.Min(speed, 8);
+        return new Aim(px, py, speed, false, 0);
+    }
+
+    private bool ByWater(Vehicle v)
+    {
+        for (var ahead = 4.0; ahead <= 24; ahead += 4)
+            for (var side = -6.0; side <= 6; side += 3)
+            {
+                double c = Math.Cos(v.Heading), n = Math.Sin(v.Heading);
+                if (terrain.SurfaceAt(v.X + c * ahead - n * side, v.Y + n * ahead + c * side) is Surface.Water or Surface.OpenWater) return true;
+            }
+        return false;
     }
 
     private static double Bend(Vehicle v, (double X, double Y) a, (double X, double Y) b) =>
@@ -59,7 +76,8 @@ public sealed class StoryDriver(TerrainWorld terrain)
         var from = (v.X, v.Y);
         _path = [];
         // every other time it got stuck, the grid alone: the road router may want a turn this vehicle cannot make
-        if (mode == StoryNavMode.Car && distance > 300 && _stuck % 4 < 2)
+        // (over a long way the grid alone takes minutes to plan and finds nothing)
+        if (mode == StoryNavMode.Car && distance > 300 && (distance > 1500 || _stuck % 4 < 2))
         {
             _router ??= ProvinceRouter.Load(WorldIndex.Open(Check.World()));
             if (_router.Find(new(v.X, v.Y), new(x, y), TravelMode.Car) is { } route)

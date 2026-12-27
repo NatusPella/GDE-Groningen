@@ -124,7 +124,11 @@ public static class StoryPlaythroughTests
             for (var i = 0; i < ticks; i++)
             {
                 if (_session is null) Sim.Step();
-                else _session.Step();
+                else
+                {
+                    ClearCyclists();
+                    _session.Step();
+                }
                 foreach (var e in Sim.LastEvents)
                     if (e is MissionFailed f)
                     {
@@ -132,6 +136,19 @@ public static class StoryPlaythroughTests
                         if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"failed {f.Step}: {f.Reason?.Id} at ({Me.Position.X:0},{Me.Position.Y:0})");
                     }
             }
+        }
+
+        // a player steers around cyclists, the bot cannot: those just ahead of its car are not there
+        private void ClearCyclists()
+        {
+            if (Riding is not { } v || v.Spec.Family is not (VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor)) return;
+            var bikes = _session!.Traffic.Vehicles;
+            for (var i = 0; i < bikes.Length; i++)
+                if (bikes[i].Kind == Gde.Traffic.VehicleKind.Bike && bikes[i].Position.DistanceTo(v.Position) < 30 && _session.Traffic.Remove(bikes[i].Id))
+                {
+                    bikes = _session.Traffic.Vehicles;
+                    i = -1;
+                }
         }
 
         private void Send(ICommand command) => Sim.Enqueue(command);
@@ -182,6 +199,9 @@ public static class StoryPlaythroughTests
                 var boat = v.Spec.Family == VehicleFamily.Boat;
                 var wanted = Math.Abs(angle) > (boat ? 1.4 : 1) ? 3 : Math.Abs(angle) > (boat ? 0.7 : 0.35) ? 6 : next.Speed;
                 if (Column) wanted = Math.Min(wanted, 13);
+                // with somebody on its tail a player floors it: only that is faster than the chaser
+                if (Guide.Movers.Exists(m => m.Kind == MoverKind.Pursuer))
+                    wanted = Math.Abs(angle) > 1 ? 6 : Math.Abs(angle) > 0.5 ? 12 : v.Spec.TopSpeed;
                 Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
             }
             return true;
@@ -227,10 +247,26 @@ public static class StoryPlaythroughTests
                 return;
             }
             var wanted = near ? task.Speed : Math.Abs(angle) > 0.8 ? 5 : Math.Abs(angle) > 0.3 ? 9 : 18;
+            if (SomebodyAhead(v)) wanted = Math.Min(wanted, 3);
             Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
         }
 
         private int _stuck, _reversing;
+        private readonly Gde.Pedestrians.PedestrianView[] _walkers = new Gde.Pedestrians.PedestrianView[512];
+
+        // whoever runs people over gets the police after the car: brake for who is in the way, under 4 m/s nobody is hurt
+        private bool SomebodyAhead(Vehicle v)
+        {
+            if (_session is null) return false;
+            var count = _session.Pedestrians.CopyTo(_walkers, Sim.TickCount);
+            double fx = Math.Cos(v.Heading), fy = Math.Sin(v.Heading), reach = 6 + Math.Abs(v.Speed) * 1.5;
+            for (var i = 0; i < count; i++)
+            {
+                double dx = _walkers[i].X - v.X, dy = _walkers[i].Y - v.Y, ahead = dx * fx + dy * fy;
+                if (ahead > 0 && ahead < reach && Math.Abs(dy * fx - dx * fy) < 2.5 && _walkers[i].Mood != Gde.Pedestrians.Mood.Down) return true;
+            }
+            return false;
+        }
 
         private void Fly(Vehicle v, (double X, double Y)? to, bool land = false)
         {
@@ -250,12 +286,35 @@ public static class StoryPlaythroughTests
 
         private EntityId? _bike;
 
+        private int _lane, _slow, _back;
+
+        // the real streets bend: ride the lap the riders take, with the handlebars and pedals a player has
+        private void Ride(Vehicle v, PointDef[] lap, PointDef to)
+        {
+            double To(int i) => v.Position.DistanceTo(new WorldPos(lap[i].X, lap[i].Y));
+            // not past the checkpoint that is wanted now: the lap ends where it starts
+            var stop = _lane;
+            while (stop < lap.Length - 1 && new WorldPos(lap[stop].X, lap[stop].Y).DistanceTo(new WorldPos(to.X, to.Y)) > 6) stop++;
+            while (_lane < stop && To(_lane) < 6) _lane++;
+            var angle = Math.IEEERemainder(Math.Atan2(lap[_lane].Y - v.Y, lap[_lane].X - v.X) - v.Heading, Math.PI * 2);
+            if (_back > 0 || Math.Abs(v.Speed) < 0.5 && ++_slow > 60)
+            {
+                if (_back == 0) (_back, _slow) = (30, 0);
+                _back--;
+                Send(new DriveCommand(One, Throttle: -1, Steer: -Math.Sign(angle)));
+                return;
+            }
+            var wanted = Math.Abs(angle) > 0.8 ? 3 : 7.0;
+            Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
+        }
+
         // the race is on a bike: the bot has one and rides it in straight lines between the checkpoints
-        private void Pedal(PointDef to)
+        private void Pedal(PointDef to, PointDef[]? lap)
         {
             if (_bike is not { } id || Vehicles.Find(id) is null) id = (_bike = Vehicles.Spawn("omafiets", Me.Position.X, Me.Position.Y).Id).Value;
             if (!Board(id)) return;
             var v = Riding!;
+            if (Real && lap is { Length: > 1 }) { Ride(v, lap, to); return; }
             double dx = to.X - v.X, dy = to.Y - v.Y, d = Math.Sqrt(dx * dx + dy * dy), step = Math.Min(d, 8 * Simulation.TickSeconds);
             if (d > 0) (v.X, v.Y) = (v.X + dx / d * step, v.Y + dy / d * step);
         }
@@ -475,8 +534,14 @@ public static class StoryPlaythroughTests
                 {
                     if (!guided || Guide.Vehicle is not { } heli || !Board(heli)) return;
                     var craft = Riding!;
-                    if (craft.Position.DistanceTo(target) > 15) Fly(craft, (target.X, target.Y));
-                    else Send(new DriveCommand(One, Pitch: craft.Z < 30 ? 1 : 0));
+                    // the basket of a balloon is only near at its own height
+                    var height = task.Height > 0 ? task.Height : 30;
+                    var pitch = craft.Z < height ? 1 : craft.Z > height + 8 ? -1 : 0;
+                    double dx = target.X - craft.X, dy = target.Y - craft.Y;
+                    var turn = Math.IEEERemainder(Math.Atan2(dy, dx) - craft.Heading, Math.PI * 2);
+                    var far = craft.Position.DistanceTo(target);
+                    if (far > 15) Send(new DriveCommand(One, Throttle: Math.Abs(turn) > 0.5 ? 0 : Math.Clamp(far / 200, 0.15, 1), Steer: Math.Clamp(turn * 2, -1, 1), Pitch: pitch));
+                    else Send(new DriveCommand(One, Pitch: pitch));
                     return;
                 }
                 // a car that is really there: get in and it is ours
@@ -500,6 +565,7 @@ public static class StoryPlaythroughTests
             var run = Story.Story.MissionOf(One) ?? Story.Story.ActivityOf(One);
             if (run is null)
             {
+                (_lane, _chasing) = (0, null);
                 if (step.Kind != StepKind.Mission) { Step(); return; }
                 if (step.Requires.Contains("night")) Night();
                 if (step.Requires.Contains("owns:bike") && Economy.Garage.Find(One, "omafiets") is null) Send(new BuyCommand(One, "fietsen", "omafiets"));
@@ -534,7 +600,7 @@ public static class StoryPlaythroughTests
                     break;
                 case StageKind.Route:
                     var next = stage.Points[run.Count];
-                    if (stage.Mode == StageMode.Bike) Pedal(next);
+                    if (stage.Mode == StageMode.Bike) Pedal(next, World.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}")?.Rivals);
                     else Walk(next.X, next.Y);
                     break;
                 case StageKind.Choice:
@@ -620,6 +686,7 @@ public static class StoryPlaythroughTests
         var content = game.Story.Content;
         var story = game.Story.Story;
         var played = 0;
+        var unfinished = new List<string>();
         // GDE_STORY_SKIP: mark the steps before it as done, to look at one part quickly
         if (Environment.GetEnvironmentVariable("GDE_STORY_SKIP") is { Length: > 0 } from)
             foreach (var s in content.Steps.TakeWhile(s => s.Id != from)) story.MarkDone(One, s.Id);
@@ -633,12 +700,21 @@ public static class StoryPlaythroughTests
             if (step is null) break;
             if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, side.Id));
             var started = game.Sim.TickCount;
-            if (game.Play(step) is { } stuck) throw new InvalidOperationException($"after {played} steps: {stuck}");
+            if (game.Play(step) is { } stuck)
+            {
+                if (!game.Real) throw new InvalidOperationException($"after {played} steps: {stuck}");
+                // in the real world: note it and go on, so that one run names every step the bot cannot finish
+                unfinished.Add(stuck);
+                Console.WriteLine("stuck: " + stuck);
+                game.Do(new LeaveMission(One));
+                story.MarkDone(One, step.Id);
+            }
             if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, null));
             game.Step();
             played++;
             if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"{step.Id} {(game.Sim.TickCount - started) / 30.0:0}s");
         }
+        Check.That(unfinished.Count == 0, $"{unfinished.Count} steps not finished:\n  " + string.Join("\n  ", unfinished));
         Check.Equal(content.Steps.Count(s => !s.Side), played + skipped, "steps played");
         // in the real world the bot may wreck a car on the way; trying again then has to work, which the count above shows
         if (!game.Real) Check.Equal("", string.Join("; ", game.Failures), "failed missions on the way");
