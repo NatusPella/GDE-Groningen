@@ -9,6 +9,7 @@ using Gde.Game.Controls;
 using Gde.Game.Craft;
 using Gde.Game.Interiors;
 using Gde.Game.Map;
+using Gde.Game.Multiplayer;
 using Gde.Game.Places;
 using Gde.Game.Progress;
 using Gde.Game.Services;
@@ -113,6 +114,7 @@ public partial class Main
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
         if (_title) _hud.ShowTitle();
+        _title = false;
         for (var i = before; i < GetChildCount(); i++) _screenNodes.Add(GetChild(i));
     }
 
@@ -129,6 +131,9 @@ public partial class Main
             ExtraSettings = () => _combat!.Settings(),
             Rebind = Rebind,
             Owned = Owned,
+            // searching is not a session yet: the page that searches is the one with Stop on it
+            InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
+            Guest = () => Guest,
         };
         Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
         Part(ui, "album", "progressui.title", () => Open(_achievementPages));
@@ -143,6 +148,7 @@ public partial class Main
         Part(ui, "club", "football.ui.title", () => Open(_careerPages));
         Part(ui, "garage", "shops.garage.title", () => OpenCounter(null));
         MenuPages(ui);
+        MultiplayerPages.Register(ui.Pages, _lan!, _texts);
         hud.AddMenu("ui.story.errands", ShowErrands);
         hud.AddMenu("ui.wait_night", WaitForNight);
         hud.Connect(ui);

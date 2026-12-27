@@ -34,7 +34,7 @@ public sealed class MenuModel
     private readonly HashSet<string> _owned = [];
     private readonly List<MenuTab> _tabs = [];
     private readonly List<MenuPart> _parts = [];
-    private bool _prestart, _session;
+    private bool _prestart, _session, _guest;
     private int _tab, _part;
 
     public MenuModel() => Refresh();
@@ -56,6 +56,13 @@ public sealed class MenuModel
     {
         get => _session;
         set { if (_session == value) return; _session = value; Refresh(); }
+    }
+
+    /// <summary>A guest in somebody else's game: nothing to save or load.</summary>
+    public bool Guest
+    {
+        get => _guest;
+        set { if (_guest == value) return; _guest = value; Refresh(); }
     }
 
     public void SetOwned(IEnumerable<string> owned)
@@ -107,6 +114,7 @@ public sealed class MenuModel
     {
         if (_prestart)
             return tab == "samen" && part.Id == "samen" || tab == "systeem" && part.Id is "instellingen" or "besturing" or "over";
+        if (_guest && part.Id == "opslaan") return false;
         if (tab == "samen") return part.Id == "samen" != _session;
         if (part.Own is null) return true;
         return part.Own == "iets" ? _owned.Any(o => o != "cheats") : _owned.Contains(part.Own);

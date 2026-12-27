@@ -14,6 +14,8 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
 
     /// <summary>Before a game runs there is nothing to save.</summary>
     public bool LoadOnly { get; init; }
+    /// <summary>With others in the session loading is not offered.</summary>
+    public bool NoLoad { get; init; }
     public Action<int>? ProposeLoad { get; init; }
     public event Action<TextKey>? Loaded;
 
@@ -58,7 +60,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         about.AddChild(UiTheme.Label(row.Problem is { } problem ? texts[problem] : UiFormat.Date(row.SavedAt.ToLocalTime()), UiTheme.HelpSize));
         line.AddChild(about);
 
-        if (row.CanLoad) line.AddChild(UiTheme.Button(texts[new("ui.load")], () => Load(row.Slot)));
+        if (row.CanLoad && !NoLoad) line.AddChild(UiTheme.Button(texts[new("ui.load")], () => Load(row.Slot)));
         if (!LoadOnly && row.CanOverwrite)
             line.AddChild(UiTheme.Button(texts[new("ui.save.over")], () => Confirm(line, "ui.save.overwrite", () => Report(saves.Save(row.Slot, row.Name)))));
         if (row.CanLoad) line.AddChild(UiTheme.Button(texts[new("ui.save.rename")], () => Rename(line, row)));

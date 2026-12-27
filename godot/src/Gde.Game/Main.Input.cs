@@ -45,12 +45,6 @@ public partial class Main
     private void Press(InputEvent happened)
     {
         bool Is(string action) => _input.Pressed(happened, action);
-        if (_vote is { } vote && (Is("activity_yes") || Is("activity_no")))
-        {
-            Send(new CastVoteCommand(Me, vote, Is("activity_yes")));
-            _vote = null;
-            return;
-        }
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && _interiors!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();

@@ -70,6 +70,8 @@ public static class UiTheme
         foreach (var type in new[] { "Button", "CheckButton", "CheckBox", "OptionButton", "LineEdit", "HSlider" })
             theme.SetStylebox("focus", type, focus);
         theme.SetStylebox("normal", "LineEdit", Sheet(Paper, 0));
+        theme.SetColor("font_placeholder_color", "LineEdit", new Color(Ink, 0.5f));
+        theme.SetColor("caret_color", "LineEdit", Ink);
         theme.SetStylebox("panel", "PanelContainer", Sheet(Paper, 4));
         theme.SetStylebox("slider", "HSlider", new StyleBoxFlat { BgColor = new Color(Ink, 0.25f), ContentMarginTop = 4, ContentMarginBottom = 4 });
         foreach (var area in new[] { "grabber_area", "grabber_area_highlight" })

@@ -50,7 +50,7 @@ public partial class Hud
         if (input.Money is { } money) page.AddChild(UiTheme.Label(UiFormat.Money(money), UiTheme.NumberSize, true, UiTheme.Green));
         if (input.Objective is { } objective) page.AddChild(UiTheme.Label(_texts[objective]));
         page.AddChild(UiTheme.Button(_texts[new("ui.resume")], () => SetMenu(false), true));
-        page.AddChild(UiTheme.Button(_texts[new("ui.save")], () => OpenMenu("systeem", "opslaan")));
+        if (_systems?.Guest?.Invoke() != true) page.AddChild(UiTheme.Button(_texts[new("ui.save")], () => OpenMenu("systeem", "opslaan")));
         foreach (var (key, chosen) in _extra)
             page.AddChild(UiTheme.Button(_texts[new TextKey(key)], () => { SetMenu(false); chosen(); }));
         return page;
@@ -83,7 +83,7 @@ public partial class Hud
     {
         if (_saves is not null)
         {
-            var screen = new SaveScreen(_saves, _texts) { LoadOnly = loadOnly, ProposeLoad = _systems!.ProposeLoad };
+            var screen = new SaveScreen(_saves, _texts) { LoadOnly = loadOnly, ProposeLoad = _systems!.ProposeLoad, NoLoad = InSession };
             screen.Loaded += OnLoaded;
             return screen;
         }

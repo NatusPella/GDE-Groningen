@@ -7,7 +7,7 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// Playing together on the local network (--host or --join=code). The host sees everything this game shows; a guest
+/// Playing together on the local network (from the menu, --host or --join=code). The host sees everything this game shows; a guest
 /// sees the streets, vehicles, walkers and other players, and can walk and drive. See <see cref="LanGame"/>.
 /// </summary>
 public partial class Main
@@ -29,20 +29,22 @@ public partial class Main
         else _lan.Submit(command);
     }
 
-    private void SetupMultiplayer(string world, Dictionary<string, string> args)
+    // before the screens: the menu pages of playing together need it
+    private void SetupLan(string world) => _lan = new LanGame(_session, world, Me);
+
+    private void SetupMultiplayer(Dictionary<string, string> args)
     {
+        _remote = new RemotePlayers(_texts);
+        AddChild(new VotePanel(_lan!, _texts));
+        AddChild(_remote);
         var host = args.ContainsKey("--host");
         if (!host && !args.ContainsKey("--join")) return;
-        _lan = new LanGame(_session, world, Me);
         var name = args.GetValueOrDefault("--name") ?? "";
         var code = args.GetValueOrDefault("--join") ?? "";
-        var ok = host ? _lan.Host(name)
-            : args.TryGetValue("--address", out var address) ? _lan.JoinAddress(address, code, name)
-            : _lan.Join(code, name);
-        if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan.Message?.Id}");
-        _remote = new RemotePlayers(_texts);
-        AddChild(new VotePanel(_lan, _texts));
-        AddChild(_remote);
+        var ok = host ? _lan!.Host(name)
+            : args.TryGetValue("--address", out var address) ? _lan!.JoinAddress(address, code, name)
+            : _lan!.Join(code, name);
+        if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
         _hud?.Say("multiplayer.visible");
     }
 
@@ -51,6 +53,12 @@ public partial class Main
         if (_lan is null) return;
         _lan.Update(delta);
         _remote!.Show(_lan, _originX, _originY);
+        // back from somebody else's game: the screens are the own player's again
+        if (_guestEntered && !Guest)
+        {
+            _guestEntered = false;
+            RebindScreenToMe();
+        }
         if (_lan.Message is { } message && message != _lanMessage)
         {
             _lanMessage = message;

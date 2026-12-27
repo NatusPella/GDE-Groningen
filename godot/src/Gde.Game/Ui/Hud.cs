@@ -123,11 +123,24 @@ public partial class Hud : CanvasLayer
     {
         if (_systems is not null)
         {
-            _menuModel.Session = _systems.Simulation.Players.Count(p => p.Connected) > 1;
+            (_menuModel.Session, _menuModel.Guest) = (InSession, _systems.Guest?.Invoke() ?? false);
             if (_systems.Owned is { } owned) _menuModel.SetOwned(owned());
         }
         _menuModel.Open(tab, part);
         MenuChanged();
+    }
+
+    private bool InSession => _systems?.InSession?.Invoke() ?? _systems?.Simulation.Players.Count(p => p.Connected) > 1;
+
+    // a session can start or end while the menu or the title screen is up
+    private void FollowSession()
+    {
+        if (_systems?.InSession is null) return;
+        var (session, guest) = (InSession, _systems.Guest?.Invoke() ?? false);
+        if (_title is not null && session) CloseTitle();
+        if (session == _menuModel.Session && guest == _menuModel.Guest) return;
+        (_menuModel.Session, _menuModel.Guest) = (session, guest);
+        if (_menuModel.IsOpen) _menu.Refresh();
     }
 
     private void MenuChanged()
@@ -265,6 +278,7 @@ public partial class Hud : CanvasLayer
         input.PromptText = _prompt is null ? _promptText : null;
         if (_status is { } status) (input.Money, input.Stars, input.ClockMinutes) = (status.Money, status.Stars, status.Minutes);
         _model.Update(input, delta, MenuOpen);
+        FollowSession();
         _view.Refresh();
     }
 

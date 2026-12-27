@@ -21,7 +21,6 @@
   "ui.train.leave": "{action:foot_interact}: uitstappen",
   "ui.bus.board": "{action:foot_interact}: instappen in de bus",
   "ui.bus.leave": "{action:foot_interact}: uitstappen",
-  "ui.vote": "Stemming: samen reizen? {action:activity_yes} ja · {action:activity_no} nee",
   "ui.vote.done_yes": "De stemming is aangenomen",
   "ui.vote.done_no": "De stemming is afgewezen",
   "ui.area": "{0}",

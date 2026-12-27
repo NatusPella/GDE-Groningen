@@ -68,8 +68,8 @@ public partial class Main
                 _hud?.Say(refused.Reason.Id);
                 break;
             case VoteOpened opened when opened.Proposer != Me && opened.Kind == VoteKind.Group:
+                // the VotePanel asks; here only the outcome is remembered
                 _vote = opened.Vote;
-                _hud?.Say("ui.vote");
                 break;
             case VoteResolved resolved when resolved.Vote == _vote:
                 _vote = null;

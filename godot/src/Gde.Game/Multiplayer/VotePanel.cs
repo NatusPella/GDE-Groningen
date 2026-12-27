@@ -43,12 +43,16 @@ public partial class VotePanel : CanvasLayer
         _question.CustomMinimumSize = new Vector2(460, 0);
         column.AddChild(_question);
         var row = UiTheme.Row(8);
-        foreach (var (key, answer) in new[] { ("J", "multiplayer.vote.yes"), ("N", "multiplayer.vote.no") })
+        foreach (var (action, key, answer) in new[] { ("activity_yes", "J", "multiplayer.vote.yes"), ("activity_no", "N", "multiplayer.vote.no") })
         {
-            row.AddChild(UiTheme.KeyCap(key));
+            // the player's own key or button; the headless test has no input layer
+            row.AddChild(UiTheme.KeyCap(GameInput.Shared is { } own && own.Glyphs.Of(action) is { } glyph ? Glyphs.Word(glyph, T) : key));
             row.AddChild(UiTheme.Label(T(answer)));
         }
-        row.AddChild(_seconds = UiTheme.Label(""));
+        _seconds = UiTheme.Label("");
+        _seconds.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _seconds.HorizontalAlignment = HorizontalAlignment.Right;
+        row.AddChild(_seconds);
         column.AddChild(row);
         _card = UiTheme.Card(column);
         (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom) = (0.5f, 0.5f, 0.12f, 0.12f);

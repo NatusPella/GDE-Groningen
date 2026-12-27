@@ -49,9 +49,10 @@ public partial class Main : Node3D
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args);
         SetupModules();
+        SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
         if (_manual || args.ContainsKey("--hud")) SetupScreen(world);
-        SetupMultiplayer(world, args);
+        SetupMultiplayer(args);
         SetupStart(args);
     }
 

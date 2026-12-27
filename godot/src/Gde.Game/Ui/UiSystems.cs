@@ -29,6 +29,10 @@ public sealed class UiSystems
 
     public Func<double>? ClockMinutes { get; init; }
     public Action? Rebind { get; init; }
+    /// <summary>A session with others runs; without it, more than one connected player counts.</summary>
+    public Func<bool>? InSession { get; init; }
+    /// <summary>This side shows somebody else's game: no saving or loading.</summary>
+    public Func<bool>? Guest { get; init; }
     public Func<int>? Health { get; init; }
     /// <summary>The ids of what this player owns: boerderij, snack, winkels, woningen, club.</summary>
     public Func<IEnumerable<string>>? Owned { get; init; }
