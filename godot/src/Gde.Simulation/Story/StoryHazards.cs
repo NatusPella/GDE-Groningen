@@ -7,7 +7,8 @@ public sealed class Trail
 {
     private const int Size = 512;
     private const double Step = 4;
-    private readonly double[] _x = new double[Size], _y = new double[Size], _at = new double[Size];
+    // only reserved once something is followed: every stage has its hazards, few have a trail
+    private double[] _x = [], _y = [], _at = [];
     private int _count, _head;
 
     /// <summary>Metres travelled along the whole trail, including what fell off the end.</summary>
@@ -18,6 +19,7 @@ public sealed class Trail
 
     public void Push(double x, double y)
     {
+        if (_x.Length == 0) (_x, _y, _at) = (new double[Size], new double[Size], new double[Size]);
         if (_count > 0)
         {
             var last = (_head + Size - 1) % Size;
