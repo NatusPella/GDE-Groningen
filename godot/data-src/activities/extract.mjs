@@ -58,6 +58,21 @@ sets.geheimen = { radius: 4, items: [
   ['eendjes', 'De badeendjesrace', 105.79, -710.1, 25],
   ['fiets', 'Een fiets in een boom', -1980.48, -2015.21, 25, 18],
 ].map(([id, naam, x, y, reward, radius, time]) => item('geheimen', id, naam, { x, y, reward, ...(radius ? { radius } : {}), ...(time ? { time } : {}) })) };
+// the measured dive spots (#1578): three finds on the bottom of each, and a wreck at some of them
+const dive = await js('divespots');
+const spots = JSON.parse(readFileSync(new URL('../../../game/duikplekken.json', here), 'utf8')).plekken;
+for (const v of dive.VONDSTEN) {
+  texts[`activities.find.${v.id}`] = v.naam;
+  texts[`activities.find.${v.id}.text`] = v.tekst;
+}
+const finds = [];
+for (const p of spots) {
+  for (const q of dive.bodemvondsten(p)) finds.push(item('duikvondsten', q.id.replace(':', '-'), q.vondst.naam, { ...pt(q), depth: r(q.diepte) }));
+  const w = dive.wrakVanPlek(p);
+  if (w) finds.push(item('duikvondsten', w.id.replace(':', '-'), `${w.naam}: ${w.vondst.naam}`, { ...pt(w), radius: 10, depth: r(w.diepte - 1) }));
+}
+sets.duikvondsten = { radius: 5, dive: true, items: finds };
+out('divespots.json', spots.map((p) => ({ x: p.x, y: p.y })));
 out('collections.json', sets);
 
 // tangible rewards for collecting; labels and hints are player text

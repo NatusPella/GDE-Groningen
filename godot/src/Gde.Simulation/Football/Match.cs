@@ -82,6 +82,8 @@ public sealed class Match
     public IReadOnlyList<FormationSpot> Formation { get; }
     public Footballer[] Players { get; }
     public Ball Ball { get; } = new();
+    /// <summary>The coach's style per team: how far the lines move up (positive) or drop back, in pitch lengths.</summary>
+    public double[] Push { get; } = new double[2];
     public int Owner { get; private set; } = -1;
     public int[] Score { get; } = new int[2];
     public int Half { get; private set; } = 1;
@@ -115,7 +117,7 @@ public sealed class Match
                 Role.Middenvelder => (0.43, 0.14, 0.76, 0.08),
                 _ => (0.5, 0.18, 0.9, 0.1),
             };
-            d = Math.Clamp(spot.D + (progress - 0.5) * shift + (attacking ? push : -0.04), min, max);
+            d = Math.Clamp(spot.D + (progress - 0.5) * shift + (attacking ? push : -0.04) + Push[p.Team], min, max);
             if (Phase == MatchPhase.Restart && Restarting == RestartKind.Kickoff) d = Math.Min(spot.D, 0.44);
             x = spot.U * (attacking ? 1.05 : 0.8) * (Pitch.Width / 2 - 2.5) * Forward(p.Team) + Math.Clamp(Ball.X * 0.22, -3, 3);
         }

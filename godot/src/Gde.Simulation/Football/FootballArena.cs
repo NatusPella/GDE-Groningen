@@ -16,23 +16,33 @@ public sealed class FootballRun : ArenaRun, IMatchControls
     bool IMatchControls.Switch => Holding(Buttons.Left);
 
     public Match Match => ((FootballArena)Arena!).Match;
+    internal bool Switching => Holding(Buttons.Left);
 }
 
 /// <summary>
 /// A match as an activity; all participants play in the home team. Option 0: five a side, 1: eleven a side,
-/// 2: the career fixture of whoever started.
+/// 2: the career fixture of whoever started, 3: coaching that fixture (the computer plays, the seat changes the style
+/// with Left, at most six times with forty seconds in between).
 /// </summary>
 public sealed class FootballArena : ActivityArena
 {
     private readonly bool _career;
     private readonly string _home, _away;
     private bool _over;
+    private const double CoachWait = 40;
+    private const int CoachChanges = 6;
+    private static readonly double[] Styles = [0, 0.08, -0.08];
+    private readonly bool _coach;
+    private double _sinceChange = CoachWait;
+    private int _changes, _style;
+    private bool _pressed;
     private readonly Commentator? _commentator;
     private readonly List<CommentLine> _spoken = new(4);
 
     public FootballArena(FootballData data, RunSetup setup)
     {
-        var plan = setup.Option == 2 ? setup.Fixtures?.PlanFor(setup.Starter) : null;
+        _coach = setup.Option == 3 && setup.Fixtures?.CanCoach(setup.Starter) == true;
+        var plan = setup.Option == 2 || _coach ? setup.Fixtures?.PlanFor(setup.Starter) : null;
         _career = plan is not null;
         var random = new DeterministicRandom(setup.Seed);
         var pitch = setup.Option == 0 ? Pitch.Small : Pitch.Big;
@@ -54,6 +64,7 @@ public sealed class FootballArena : ActivityArena
 
     protected override void Seated(ArenaRun run)
     {
+        if (_coach) return;
         // forwards first; a career player takes the first place of the plan
         var size = Match.Players.Length / 2;
         for (var i = size - 1; i > 0; i--)
@@ -77,6 +88,7 @@ public sealed class FootballArena : ActivityArena
     public override void Tick(double dt)
     {
         if (_over) return;
+        if (_coach) Coach(dt);
         Match.News.Clear();
         Match.Tick(dt);
         foreach (var news in Match.News)
@@ -97,10 +109,40 @@ public sealed class FootballArena : ActivityArena
                 if (ReferenceEquals(p.Human, seat)) mine = p;
             var own = mine?.Goals ?? 0;
             var medal = goals <= against ? 0 : own >= 3 ? 3 : against == 0 ? 2 : 1;
+            if (_coach)
+            {
+                // the trainer did not play: the result counts, the hero does not grow from it
+                seat.Tell(new FootballMatchFinished(seat.Player, seat.Seat == 0, _home, _away, goals, against, 0, 0, 0, 0, 0, 0));
+                seat.Complete(Math.Max(0, goals - against), goals > against ? 1 : 0);
+                continue;
+            }
             seat.Tell(new FootballMatchFinished(seat.Player, _career && seat.Seat == 0, _home, _away, goals, against,
                 own, mine?.Shots ?? 0, mine?.Passes ?? 0, mine?.Assists ?? 0, mine?.Tackles ?? 0, Match.Played / 60));
             seat.Complete(Math.Max(0, goals - against), medal);
         }
+    }
+
+    /// <summary>0 balanced, 1 attacking, 2 defending.</summary>
+    public int Style => _style;
+
+    private void Coach(double dt)
+    {
+        _sinceChange += dt;
+        var press = false;
+        foreach (var seat in Seats) press |= seat.Seat == 0 && ((FootballRun)seat).Switching;
+        var wants = press && !_pressed;
+        _pressed = press;
+        if (!wants || Match.Phase is MatchPhase.Goal or MatchPhase.Full) return;
+        if (_changes >= CoachChanges || (Match.Phase != MatchPhase.HalfTime && _sinceChange < CoachWait))
+        {
+            foreach (var seat in Seats) seat.Say("coach_wait", Math.Max(0, Math.Ceiling(CoachWait - _sinceChange)));
+            return;
+        }
+        _style = (_style + 1) % Styles.Length;
+        _changes++;
+        _sinceChange = 0;
+        Match.Push[0] = Styles[_style];
+        foreach (var seat in Seats) seat.Say("coach_style_" + _style, CoachChanges - _changes);
     }
 
     // every player hears the same two voices; the line carries what the subtitle needs
