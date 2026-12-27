@@ -6,21 +6,22 @@ using Godot;
 namespace Gde.Game.Map;
 
 /// <summary>
-/// Rounded square at the bottom left that turns with the camera, zooms out with speed, and has the
-/// neighbourhood name underneath (minimapstyle.js, DESIGN_SYSTEM "Minimap").
+/// Small rounded square at the bottom left that turns with the camera and zooms out with speed. It shows the
+/// streets, the route, its end, north and you (route B); the HUD names the neighbourhood when it changes.
 /// </summary>
 public partial class Minimap : Control
 {
-    private const float Side = 250, Margin = 24, Below = 90;
+    private const float Side = 196, Margin = 32, Below = 32, Corner = 16;
 
     private readonly MapState _state;
     private readonly Texts _texts;
     private readonly MapCanvas _land, _frame;
-    private readonly StyleBoxFlat _ring = new() { DrawCenter = false, BorderColor = MapStyle.Green };
+    private readonly StyleBoxFlat _ring = new() { DrawCenter = false, BorderColor = UiTheme.Ink };
     private MapView _view;
     private float _scale, _rotation;
     private double _speed;
-    private string _area = "";
+    /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
+    public string AreaName { get; private set; } = "";
 
     public Minimap() : this(new MapState(), Texts.Load()) { }
 
@@ -37,13 +38,13 @@ public partial class Minimap : Control
         var clip = new Panel { MouseFilter = MouseFilterEnum.Ignore, ClipChildren = ClipChildrenMode.Only };
         clip.SetAnchorsPreset(LayoutPreset.FullRect);
         var paper = new StyleBoxFlat { BgColor = MapStyle.Meadow };
-        paper.SetCornerRadiusAll(18);
+        paper.SetCornerRadiusAll((int)Corner);
         clip.AddThemeStyleboxOverride("panel", paper);
         _land = new MapCanvas(Paint);
         clip.AddChild(_land);
         AddChild(clip);
-        _ring.SetCornerRadiusAll(18);
-        _ring.SetBorderWidthAll(4);
+        _ring.SetCornerRadiusAll((int)Corner);
+        _ring.SetBorderWidthAll(3);
         _frame = new MapCanvas(PaintFrame);
         AddChild(_frame);
     }
@@ -64,7 +65,7 @@ public partial class Minimap : Control
         _rotation = Mathf.LerpAngle(_rotation, (float)_state.CameraYaw - MathF.PI, (float)(1 - Math.Exp(-delta * 9)));
         var centre = new Vector2(Side / 2, _state.Mode == TravelMode.Car ? Side * 0.64f : Side / 2);
         _view = new MapView(_state.At.X, _state.At.Y, centre, _scale, _rotation);
-        _area = Area();
+        AreaName = Area();
         _land.QueueRedraw();
         _frame.QueueRedraw();
     }
@@ -91,54 +92,37 @@ public partial class Minimap : Control
         MapPainter.Land(canvas, map, _view, Side, true, true);
         if (_state.Fog is { } fog) _state.Images?.Fog(canvas, _view, fog);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
-        PaintSites(canvas);
-        foreach (var place in map.Places)
-        {
-            if (_state.Sites is not null || place.Kind == PlaceKind.Neighbourhood) continue;
-            var at = _view.ToScreen(place.X, place.Y);
-            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Badge(canvas, at, place.Kind);
-        }
         foreach (var (where, _) in _state.Markers)
         {
             var at = _view.ToScreen(where.X, where.Y);
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Spot(canvas, at);
         }
-        if (_state.Waypoint is { } goal)
+        if ((_state.Waypoint is { } mark ? new Gde.World.Point(mark.X, mark.Y) : _state.Goal) is { } goal)
         {
             // a goal outside the frame stays visible at the edge, in its direction
             var at = _view.ToScreen(goal.X, goal.Y);
             var offset = at - _view.Centre;
             var room = new Vector2(offset.X < 0 ? _view.Centre.X - 14 : Side - _view.Centre.X - 14, offset.Y < 0 ? _view.Centre.Y - 30 : Side - _view.Centre.Y - 14);
             var factor = Math.Max(Math.Abs(offset.X) / room.X, Math.Abs(offset.Y) / room.Y);
-            MapPainter.Pin(canvas, factor > 1 ? _view.Centre + offset / factor : at);
+            Flag(canvas, factor > 1 ? _view.Centre + offset / factor : at);
         }
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
             MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
     }
 
-    private readonly int[] _sites = new int[256];
-
-    // only the nearest few of each switch that is on in the legend
-    private void PaintSites(MapCanvas canvas)
+    // the end of the route: a yellow dot with the flag
+    private static void Flag(CanvasItem canvas, Vector2 at)
     {
-        if (_state.Sites is not { } sites) return;
-        var reach = Side / _view.Scale;
-        var count = Gde.Places.Markers.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Hidden, _sites);
-        var font = canvas.GetThemeDefaultFont();
-        for (var i = 0; i < count; i++)
-        {
-            var site = sites[_sites[i]];
-            var at = _view.ToScreen(site.X, site.Y);
-            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side && Gde.Places.Markers.Category(site.Kind) is { } category)
-                MapIcons.Draw(canvas, font, at, category, 7);
-        }
+        canvas.DrawCircle(at, 13, UiTheme.Yellow);
+        canvas.DrawArc(at, 13, 0, Mathf.Tau, 24, UiTheme.Ink, 2.5f, true);
+        HudIcons.Draw(canvas, HudIcon.Flag, at, 17, UiTheme.Ink);
     }
 
     private void PaintFrame(MapCanvas canvas)
     {
         var font = canvas.GetThemeDefaultFont();
-        _ring.BorderColor = _state.Wanted ? MapStyle.Danger : MapStyle.Green;
+        _ring.BorderColor = _state.Wanted ? UiTheme.Alert : UiTheme.Ink;
         canvas.DrawStyleBox(_ring, new Rect2(0, 0, Side, Side));
 
         var north = new Vector2(0, -1).Rotated(_rotation);
@@ -147,13 +131,6 @@ public partial class Minimap : Control
         canvas.DrawCircle(badge, 10, MapStyle.Ink);
         canvas.DrawCircle(badge, 8.5f, MapStyle.Paper);
         MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 13, MapStyle.Ink, MapStyle.Paper);
-
-        var label = _state.Map is null ? _texts[new TextKey("map.loading")] : _area;
-        if (_state.Tracker is { Target: not null } tracker) label = string.Format(_texts[new TextKey("map.minimap_goal")], label, MapText.Distance(_texts, tracker.RemainingM));
-        if (label.Length == 0) return;
-        var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, 17).X + 20;
-        canvas.DrawRect(new Rect2((Side - width) / 2, Side + 6, width, 28), MapStyle.Ink);
-        canvas.DrawString(font, new Vector2((Side - width) / 2 + 10, Side + 26), label, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
     }
 }
 

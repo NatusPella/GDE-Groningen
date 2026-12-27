@@ -95,9 +95,6 @@ public partial class Main
             case CountrysideNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;
-            case AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } entered when entered.Player == Me:
-                if (_session.PlaceCatalog.Area(area) is { } named) _hud?.SayText(T(named.Name.Id));
-                break;
         }
     }
 

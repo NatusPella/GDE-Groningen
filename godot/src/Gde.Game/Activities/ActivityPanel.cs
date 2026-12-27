@@ -5,7 +5,9 @@ namespace Gde.Game.Activities;
 /// <summary>The screen layer of the activities: prompt, scoreboard, key help, short messages and the drawing.</summary>
 public sealed partial class ActivityPanel : CanvasLayer
 {
-    private Label _prompt = null!, _title = null!, _lines = null!, _help = null!, _toast = null!;
+    private HBoxContainer _prompt = null!;
+    private string _asked = "";
+    private Label _title = null!, _lines = null!, _help = null!, _toast = null!;
     private PanelContainer _score = null!;
 
     public ActivityBoard Board { get; } = new();
@@ -30,13 +32,15 @@ public sealed partial class ActivityPanel : CanvasLayer
         _score.GrowHorizontal = Control.GrowDirection.Begin;
 
         _toast = Centred(root, 32, 0.2f, 0.1f, 0.8f, 0.17f);
-        _prompt = Centred(root, 24, 0.2f, 0.62f, 0.8f, 0.76f);
+        _prompt = Ui.UiTheme.Row(16);
+        _prompt.Alignment = BoxContainer.AlignmentMode.Center;
+        Anchor(root, _prompt, 0.2f, 0.62f, 0.8f, 0.76f);
         // under the scoreboard: the HUD keeps the bottom of the screen
         _help = Centred(root, 17, 0.74f, 0.52f, 0.98f, 0.8f);
         Anchor(root, Board, 0.3f, 0.3f, 0.7f, 0.82f);
         // in the columns of the HUD, so they never lie over its messages or the subtitles
         Ui.UiZones.Adopt(_toast, Ui.UiZone.Top, Ui.UiTheme.ButtonSize);
-        Ui.UiZones.Adopt(_prompt, Ui.UiZone.Bottom);
+        Ui.UiZones.Adopt(_prompt, Ui.UiZone.Bottom, () => _asked.Length > 0);
     }
 
     private static void Anchor(Control root, Control child, float left, float top, float right, float bottom)
@@ -58,7 +62,7 @@ public sealed partial class ActivityPanel : CanvasLayer
 
     public void Show(string prompt, string title, string lines, string help, string toast)
     {
-        _prompt.Text = prompt;
+        if (prompt != _asked) Ui.HudStyle.Fill(_prompt, Gde.Ui.HudText.Prompts(_asked = prompt));
         _title.Text = title;
         _lines.Text = lines;
         _help.Text = help;

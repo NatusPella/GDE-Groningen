@@ -1,3 +1,4 @@
+using Gde.World;
 using System.Text.Json;
 using Gde.Core;
 using Gde.Economy;
@@ -129,6 +130,38 @@ public static class UiTests
         Check.Equal(-40L, model.MoneyDelta);
         for (var i = 0; i < 6; i++) model.Update(input, 1);
         Check.Equal(0L, model.MoneyDelta);
+    }
+
+    [Test]
+    public static void HealthShowsOnlyWhenNotWhole()
+    {
+        var model = new HudModel(default);
+        model.Update(new HudInput { Health = 100 }, 0.1);
+        Check.That(!model.Visible.Health, "whole health shown");
+        model.Update(new HudInput { Health = 80 }, 0.1);
+        model.Update(new HudInput { Health = 80 }, 60);
+        Check.That(model.Visible.Health, "damage forgotten");
+        model.Update(new HudInput { Health = 100, Weapon = "x" }, 0.1);
+        Check.That(model.Visible.Health, "no health with a weapon");
+    }
+
+    [Test]
+    public static void GearFollowsSpeed()
+    {
+        Check.Equal(1, HudText.Engine(0, 40).Gear);
+        Check.Equal(5, HudText.Engine(40, 40).Gear);
+        Check.Equal(0, HudText.Engine(-3, 40).Gear);
+        Check.That(HudText.Engine(40, 40).Revs is > 0 and <= 1, "revs outside the arc");
+    }
+
+    [Test]
+    public static void NextTurnNamesTheSide()
+    {
+        // world y runs south: east, then south, is to the right
+        Point[] route = [new(0, 0), new(50, 0), new(100, 0), new(100, 50)];
+        var turn = HudText.NextTurn(route, 0, new Point(0, 0));
+        Check.That(turn is { Way: 1, Metres: > 99 and < 101 }, "right turn");
+        Check.That(HudText.NextTurn(route[..3], 0, new Point(0, 0)) is null, "turn on a straight road");
     }
 
     [Test]

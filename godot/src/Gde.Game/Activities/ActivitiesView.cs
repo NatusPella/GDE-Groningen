@@ -180,11 +180,12 @@ public sealed partial class ActivitiesView : Node3D
         if (_invite is { } invite) return F("activitiesui.invite", Title(invite.Activity), (int)Math.Ceiling(invite.Seconds));
         if (_near is not { } spot) return "";
         var def = spot.Definition;
-        var text = F("activitiesui.start", T(def.Title)) + "\n" + T(def.Goal);
+        // keys with one word each: three spaces make the next key cap (route B: the HUD says no more than it must)
+        var text = F("activitiesui.start", T(def.Title));
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
-        text += "\n" + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += " · " + T($"activitiesui.{(def.Rules == "football" ? "football" : "tune")}.{_option % Options(def)}");
-        if (InReach().Count > 1) text += " · " + T("activitiesui.next");
+        text += "   " + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
+        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules == "football" ? "football" : "tune")}.{_option % Options(def)}");
+        if (InReach().Count > 1) text += "   " + T("activitiesui.next");
         return text;
     }
 
@@ -218,7 +219,8 @@ public sealed partial class ActivitiesView : Node3D
             case ActivityFinished finished:
                 Finished(finished);
                 break;
-            case ItemDiscovered item when item.Player == _me:
+            // a landmark is already named by the progress notice: one fact, one place
+            case ItemDiscovered item when item.Player == _me && item.Set != "herkenningspunten":
                 Toast(F("activitiesui.found", T("activitiesui.set." + item.Set), item.Found, item.Total));
                 break;
         }

@@ -13,6 +13,8 @@ public sealed class MapState
     public bool Wanted;
     public IReadOnlyList<Player> Players = [];
     public WorldPos? Waypoint;
+    /// <summary>The goal of the story or job, followed when there is no waypoint.</summary>
+    public Gde.World.Point? Goal { get; set; }
     /// <summary>Places of other systems (side jobs), with their Dutch names.</summary>
     public readonly List<(WorldPos Where, string Label)> Markers = [];
     public RouteTracker? Tracker;

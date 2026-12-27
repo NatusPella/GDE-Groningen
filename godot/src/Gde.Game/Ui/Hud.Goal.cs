@@ -6,8 +6,8 @@ using Gde.Ui;
 namespace Gde.Game.Ui;
 
 /// <summary>
-/// What the goal bar says, in the order of hud_panel.js: a mission or shift of this player, else the police, else
-/// the next step of the story. A guest has no story of its own and shows what the game pushes.
+/// What the goal bar says: the police while they are after you (route B), else a mission or shift of this player,
+/// else the next step of the story. A guest has no story of its own and shows what the game pushes.
 /// </summary>
 public partial class Hud
 {
@@ -32,6 +32,8 @@ public partial class Hud
 
     private GoalView? GoalFor(StoryRun? run, StepDef? step, in HudInput input, string? pushed)
     {
+        if (input.Stars > 0)
+            return new GoalView(HudIcon.Police, T(input.Phase == PolicePhase.Search ? "hud.police.hide" : "hud.police.shake"));
         if (run is not null)
         {
             var stage = run.Current;
@@ -41,8 +43,6 @@ public partial class Hud
             var (done, total) = HudText.Dots(run.Stage, run.Step.Stages.Length);
             return new GoalView(HudIcon.Mission, T(stage.Label ?? run.Step.Title), sub, done, total);
         }
-        if (input.Stars > 0)
-            return new GoalView(HudIcon.Police, T(input.Phase == PolicePhase.Search ? "hud.police.hide" : "hud.police.shake"));
         if (step is not null) return new GoalView(HudIcon.Story, T(step.Title));
         var lines = HudText.GoalLines(pushed ?? "");
         if (lines.Length > 0) return new GoalView(HudIcon.Goal, lines[^1], "");

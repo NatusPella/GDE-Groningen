@@ -3,6 +3,7 @@ using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Game.Ui;
 using Gde.Net;
+using Gde.Ui;
 using Gde.World;
 using Godot;
 
@@ -42,6 +43,16 @@ public partial class NavigationUi : CanvasLayer
     public RouteTracker? Route => _state.Tracker;
 
     public List<(WorldPos Where, string Label)> Markers => _state.Markers;
+
+    /// <summary>Where the current goal is: the route leads there as long as the player set no waypoint of its own.</summary>
+    public WorldPos? Goal
+    {
+        set => _state.Goal = value is { } at ? new Gde.World.Point(at.X, at.Y) : null;
+    }
+
+    /// <summary>The next corner of the route, while driving.</summary>
+    public (double Metres, int Way)? Turn => _state.Mode == TravelMode.Car && _state.Tracker is { Route: { } route } tracker
+        ? HudText.NextTurn(route.Points, tracker.Segment, _state.At) : null;
 
     public NavigationUi() : this(new MapSystem(), new PhoneSystem(), Texts.Load()) { }
 
@@ -92,15 +103,16 @@ public partial class NavigationUi : CanvasLayer
         _state.Fog = _waypoints.Fog(me);
         _phone.Me = _card.Me = me;
 
-        if (_state.Waypoint is not { } goal)
+        var waypoint = _state.Waypoint is { } set ? new Gde.World.Point(set.X, set.Y) : (Gde.World.Point?)null;
+        if ((waypoint ?? _state.Goal) is not { } target)
         {
             _state.Tracker?.Clear();
             _arriving = false;
             return;
         }
         if (_state.Tracker is not { } tracker || _arriving) return;
-        tracker.Head(new Gde.World.Point(goal.X, goal.Y));
-        if (!tracker.Update(_state.At, _map.Visible ? _map.PreferredMode ?? mode : mode, _clock)) return;
+        tracker.Head(target);
+        if (!tracker.Update(_state.At, _map.Visible ? _map.PreferredMode ?? mode : mode, _clock) || waypoint is null) return;
         _arriving = true;
         Command?.Invoke(new ArriveAtWaypoint(me));
     }

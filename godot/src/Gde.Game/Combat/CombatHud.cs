@@ -9,8 +9,7 @@ namespace Gde.Game.Combat;
 public partial class CombatHud : CanvasLayer
 {
     private readonly Texts _texts;
-    private ProgressBar _health = null!, _armor = null!;
-    private Label _weapon = null!, _hunger = null!, _passive = null!, _notice = null!, _pickup = null!, _downTitle = null!, _downLine = null!, _bill = null!;
+    private Label _hunger = null!, _passive = null!, _notice = null!, _pickup = null!, _downTitle = null!, _downLine = null!, _bill = null!;
     private Control _down = null!, _bars = null!;
     private Overlay _overlay = null!;
     private double _noticeTime, _downTime;
@@ -62,13 +61,10 @@ public partial class CombatHud : CanvasLayer
 
         var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.AddChild(_bars = box);
-        // right of the minimap, above the help line
+        // right of the minimap: only hunger and, with others, passive mode; health and weapon are the HUD's
         box.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
-        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (300, 560, -90, -90);
+        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (240, 500, -100, -100);
         box.GrowVertical = Control.GrowDirection.Begin;
-        _weapon = Outlined(box, 26);
-        _health = Bar(box, "combatui.health", new Color("c8322b"));
-        _armor = Bar(box, "combatui.armor", new Color("3e7cc4"));
         _hunger = Outlined(box, 20);
         _passive = Outlined(box, 20);
 
@@ -120,25 +116,9 @@ public partial class CombatHud : CanvasLayer
         return label;
     }
 
-    private ProgressBar Bar(Container box, string key, Color color)
-    {
-        var bar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(260, 22), MaxValue = 100 };
-        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = color });
-        bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.55f) });
-        var name = Outlined(bar, 16);
-        name.Text = T(key);
-        name.Position = new Vector2(8, -1);
-        box.AddChild(bar);
-        return bar;
-    }
-
-    public void Show(in FighterView view, double maxHealth, double maxArmor, WeaponDef weapon, bool crosshair, bool scoped, bool visible, double delta)
+    public void Show(in FighterView view, bool crosshair, bool scoped, bool visible, double delta)
     {
         _bars.Visible = visible;
-        _health.Value = 100 * view.Health / maxHealth;
-        _armor.Value = 100 * view.Armor / maxArmor;
-        _armor.Visible = view.Armor > 0.5;
-        _weapon.Text = weapon.Kind == WeaponKind.Melee ? _texts[weapon.Name] : $"{_texts[weapon.Name]}  {view.Rounds}";
         _hunger.Text = view.Hunger switch
         {
             HungerLevel.Full => T("combat.hunger.full"),

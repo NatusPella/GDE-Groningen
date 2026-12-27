@@ -35,12 +35,16 @@ public partial class Main
         var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
         Beacon(target is null ? null : new WorldPos(target.X, target.Y));
+        Guide(target is null || _session.Police.Status(Me).Stars > 0 ? null : new WorldPos(target.X, target.Y));
         if (_hud is null) return;
         _hud.Target(target is null ? null : new WorldPos(target.X, target.Y), Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
             _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if (_driving && !flying && MyVehicle is { } car)
+            _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
+        _hud.Turn(_nav?.Turn);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;

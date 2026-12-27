@@ -12,7 +12,14 @@ public static partial class UiZones
 {
     private static readonly Dictionary<UiZone, Container> Zones = [];
 
-    public static void Register(UiZone zone, Container box) => Zones[zone] = box;
+    private static readonly HashSet<Container> Single = [];
+
+    /// <summary>With <paramref name="oneAtATime"/> the box shows only the first of its plates that has something to say.</summary>
+    public static void Register(UiZone zone, Container box, bool oneAtATime = false)
+    {
+        Zones[zone] = box;
+        if (oneAtATime) Single.Add(box);
+    }
 
     /// <summary>A label with the text on a plate; it takes room only while it says something.</summary>
     public static bool Adopt(Label label, UiZone zone, int size = UiTheme.TextSize)
@@ -50,7 +57,12 @@ public static partial class UiZones
     {
         public override void _Process(double delta)
         {
-            if (GodotObject.IsInstanceValid(plate)) plate.Visible = shown();
+            if (!GodotObject.IsInstanceValid(plate)) return;
+            var show = shown();
+            if (show && plate.GetParent() is Container box && Single.Contains(box))
+                for (var i = 0; i < plate.GetIndex() && show; i++)
+                    if (box.GetChild(i) is Control { Visible: true }) show = false;
+            plate.Visible = show;
         }
     }
 }

@@ -1,3 +1,5 @@
+using Gde.World;
+
 namespace Gde.Ui;
 
 /// <summary>A key and what it does, for a little cap with one word.</summary>
@@ -9,6 +11,46 @@ public readonly record struct KeyHint(string Keys, string Word);
 /// </summary>
 public static class HudText
 {
+    // the same gear tops as the engine sound of the JavaScript game (hud_panel.js, fallbackEngine)
+    private static readonly double[] GearTops = [0.15, 0.3, 0.48, 0.7, 1.05];
+
+    /// <summary>The gear (1 to 5, 0 is reverse) and the share of the rev arc, from the speed alone.</summary>
+    public static (int Gear, double Revs) Engine(double speed, double topSpeed)
+    {
+        if (speed < -0.2) return (0, (1500 + Math.Min(1, -speed / 6) * 2500) / RevsFull);
+        var share = Math.Abs(speed) / (topSpeed > 0 ? topSpeed : 30);
+        var gear = 0;
+        while (gear < GearTops.Length - 1 && share > GearTops[gear]) gear++;
+        var revs = Math.Max(900, RedLine * 0.93 * share / GearTops[gear]);
+        return (gear + 1, Math.Min(1, revs / RevsFull));
+    }
+
+    // the arc ends a little past the red line, which sits at 85%
+    private const double RedLine = 7000, RevsFull = RedLine / 0.85;
+
+    /// <summary>
+    /// The next corner of the route: how far it is and which way (-1 left, 1 right). Null when the road ahead
+    /// runs on for more than <paramref name="within"/> metres.
+    /// </summary>
+    public static (double Metres, int Way)? NextTurn(IReadOnlyList<Point> route, int segment, Point at, double within = 600)
+    {
+        var run = 0.0;
+        var from = at;
+        for (var i = segment + 1; i + 1 < route.Count && run <= within; i++)
+        {
+            var (a, b) = (route[i], route[i + 1]);
+            run += Math.Sqrt((a.X - from.X) * (a.X - from.X) + (a.Y - from.Y) * (a.Y - from.Y));
+            // a corner is a clear change of heading over the piece before and after this point
+            var before = route[i - 1];
+            var turn = Math.Atan2(b.Y - a.Y, b.X - a.X) - Math.Atan2(a.Y - before.Y, a.X - before.X);
+            turn = Math.IEEERemainder(turn, 2 * Math.PI);
+            // world y runs south, so a positive change is to the right
+            if (Math.Abs(turn) > 0.7 && run > 10) return (run, turn > 0 ? 1 : -1);
+            from = a;
+        }
+        return null;
+    }
+
     /// <summary>More stages than this is no row of dots any more (hudgoal.js MAX_DOTS).</summary>
     public const int MaxDots = 12;
     /// <summary>Closer than this the goal bar shows no distance and no arrow.</summary>

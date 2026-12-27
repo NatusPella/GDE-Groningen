@@ -61,7 +61,5 @@ public partial class Main
             (_failPages.Step, _failPages.Reason) = (failed.Step, failed.Reason);
             Open(_failPages);
         }
-        else if (happened is StepCompleted done && done.Player == Me && _session.Story.CurrentStep(Me) is { } next)
-            _hud?.SayText(string.Format(T("story.ui.next"), T(next.Title)));
     }
 }

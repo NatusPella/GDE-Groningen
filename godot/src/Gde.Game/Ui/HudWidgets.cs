@@ -92,20 +92,20 @@ public partial class WantedView : Control
         for (var i = 0; i < PoliceRules.MaxStars; i++)
         {
             var at = new Vector2(Eye + 8 + i * (Star + 2) + Star / 2, Eye / 2);
-            if (i < _stars) HudIcons.Draw(this, HudIcon.StarFull, at, Star, UiTheme.Yellow);
+            if (i < _stars) HudIcons.Draw(this, HudIcon.StarFull, at, Star, UiTheme.Alert);
             HudIcons.Draw(this, HudIcon.Star, at, Star, i < _stars ? UiTheme.Ink : HudStyle.Faint);
         }
     }
 }
 
-/// <summary>Health as a heart and five blocks: an empty block is an outline, one left is in the danger colour.</summary>
-public partial class BlocksView : Control
+/// <summary>A sign and five blocks, for health and armour: an empty block is a dotted outline.</summary>
+public partial class BlocksView(HudIcon sign, Color full) : Control
 {
-    private const float Icon = 18, Block = 16, Total = 5;
+    private const float Icon = 20, Block = 15, Total = 5;
 
     private int _filled = -1;
 
-    public BlocksView()
+    public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
         CustomMinimumSize = new Vector2(Icon + 8 + Total * (Block + 3), 20);
@@ -121,23 +121,29 @@ public partial class BlocksView : Control
 
     public override void _Draw()
     {
-        HudIcons.Draw(this, HudIcon.Heart, new Vector2(Icon / 2, 10), Icon, _filled <= 1 ? UiTheme.Bad : UiTheme.Ink);
+        // one block left is the danger colour, and the count says the same without it
+        var color = _filled <= 1 && sign == HudIcon.Heart ? UiTheme.Bad : full;
+        HudIcons.Draw(this, sign, new Vector2(Icon / 2, 10), Icon, UiTheme.Ink);
         for (var i = 0; i < Total; i++)
         {
-            var box = new Rect2(Icon + 8 + i * (Block + 3), 2, Block, 16);
-            if (i < _filled) DrawRect(box, _filled <= 1 ? UiTheme.Bad : UiTheme.Ink);
-            else DrawRect(box.Grow(-1), HudStyle.Faint, false, 2);
+            var box = new Rect2(Icon + 8 + i * (Block + 3), 1, Block, 18);
+            if (i < _filled) DrawRect(box, color);
+            DrawRect(box.Grow(-1), i < _filled ? UiTheme.Ink : HudStyle.Faint, false, 2);
         }
     }
 }
 
-/// <summary>Speed on a round dial: the big number and the unit under it.</summary>
+/// <summary>Speed on a round dial: the rev arc, the big number, the unit and the gear.</summary>
 public partial class SpeedView : Control
 {
-    private const float Side = 178;
+    private const float Side = 178, Arc = 72;
+    // a dial of 260 degrees, open at the bottom (hud_panel.js, RPM_ARC)
+    private static readonly float From = Mathf.DegToRad(140), Sweep = Mathf.DegToRad(260);
+    private static readonly Color Track = new("e6dabd");
 
     private readonly string _unit;
     private string _speed = "";
+    private int _gear = -1, _revs;
 
     public SpeedView(string unit)
     {
@@ -157,14 +163,25 @@ public partial class SpeedView : Control
         QueueRedraw();
     }
 
+    public void Engine((int Gear, double Revs) engine)
+    {
+        var revs = (int)(engine.Revs * 50);
+        if (engine.Gear == _gear && revs == _revs) return;
+        (_gear, _revs) = (engine.Gear, revs);
+        QueueRedraw();
+    }
+
     public override void _Draw()
     {
         var centre = new Vector2(Side, Side) / 2;
         DrawCircle(centre + new Vector2(4, 4), Side / 2 - 2, UiTheme.Ink);
         DrawCircle(centre, Side / 2 - 2, UiTheme.Paper);
         DrawArc(centre, Side / 2 - 2, 0, Mathf.Tau, 64, UiTheme.Ink, 2, true);
+        DrawArc(centre, Arc, From, From + Sweep, 64, Track, 13, true);
+        if (_revs > 0) DrawArc(centre, Arc, From, From + Sweep * _revs / 50, 64, _revs >= 43 ? UiTheme.Bad : UiTheme.Green, 13, true);
         Text(UiTheme.Condensed, _speed, 62, centre.Y + 14);
-        Text(UiTheme.Body, _unit, UiTheme.HelpSize, centre.Y + 40);
+        Text(UiTheme.Body, _unit, 15, centre.Y + 34);
+        if (_gear >= 0) Text(UiTheme.Condensed, _gear == 0 ? "R" : _gear.ToString(), 22, Side - 16);
     }
 
     private void Text(Font font, string text, int size, float baseline) =>

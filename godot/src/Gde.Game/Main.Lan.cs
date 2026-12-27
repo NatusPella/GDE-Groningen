@@ -163,6 +163,7 @@ public partial class Main
         _hud.Show(null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
         Beacon(status.Target);
+        Guide(status.Target);
         _hud.Target(status.Target, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);
