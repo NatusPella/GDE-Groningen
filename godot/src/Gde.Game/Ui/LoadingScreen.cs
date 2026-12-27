@@ -62,6 +62,15 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     /// <summary>Without progress for this long, the screen says so and offers a way out.</summary>
     public double StallSeconds { get; init; } = 45;
 
+    private static int _up;
+
+    /// <summary>A loading screen is on screen, so no other full picture belongs over it.</summary>
+    public static bool Up => _up > 0;
+
+    public override void _EnterTree() => _up++;
+
+    public override void _ExitTree() => _up--;
+
     public override void _Ready()
     {
         Layer = 9;

@@ -24,7 +24,7 @@ public sealed partial class RideCard(Texts texts) : CanvasLayer
 
     public override void _Ready()
     {
-        // above the loading screen: the ride is what is seen while the goal loads
+        // over the HUD and the map; a loading screen takes its place (see _Process)
         Layer = 10;
         _root = new Control { Visible = false };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -72,6 +72,12 @@ public sealed partial class RideCard(Texts texts) : CanvasLayer
     public override void _Process(double delta)
     {
         if (_ride is null) return;
+        // the goal has to load: that screen shows the journey, never two pictures on top of each other
+        if (LoadingScreen.Up)
+        {
+            End();
+            return;
+        }
         if ((_time += delta) >= Length) End();
         else _track!.Progress = (float)Mathf.SmoothStep(0, 1, _time / Length);
     }
