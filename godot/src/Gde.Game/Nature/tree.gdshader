@@ -6,6 +6,7 @@ shader_type spatial;
 
 varying vec3 at;
 varying flat vec3 tint;
+varying flat vec3 camera;
 
 void vertex() {
     vec2 base = MODEL_MATRIX[3].xz + gde_origin;
@@ -15,11 +16,11 @@ void vertex() {
     VERTEX += gde_to_model(MODEL_MATRIX, offset + gde_wind.xy * flutter);
     at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     tint = mix(vec3(1.0), INSTANCE_CUSTOM.rgb, UV.y);
+    camera = MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
 }
 
 void fragment() {
     // only a crown that hides the player dissolves, and never in the shadow pass: the shade stays on the street
-    vec3 camera = MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
     if (UV.y > 0.5 && distance(INV_VIEW_MATRIX[3].xyz, camera) < 0.01) {
         vec3 to = gde_focus - camera;
         float t = clamp(dot(at - camera, to) / max(dot(to, to), 0.01), 0.0, 1.0);
