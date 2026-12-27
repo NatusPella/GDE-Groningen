@@ -74,7 +74,8 @@ public partial class Main : Node3D
         SetupTouch(args);
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
-        if (_manual || args.ContainsKey("--hud")) SetupScreen(world);
+        // a film needs the screen as well
+        if (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film")) SetupScreen(world);
         Stamp(0.5f);
         // the other half of the stamps fills while the world streams in
         if (_loading is not null) _loading.From = 0.5f;

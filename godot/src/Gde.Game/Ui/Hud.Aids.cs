@@ -25,6 +25,7 @@ public partial class Hud
     private Label _captionLines = null!;
     private Panel _dot = null!;
     private int _captionsShown = -1;
+    private bool _filming;
     private VBoxContainer _subtitles = null!;
     private PanelContainer _subtitlePlate = null!;
     private RichTextLabel _spoken = null!;
@@ -89,8 +90,22 @@ public partial class Hud
         {
             SubtitleSize.Small => 0.85, SubtitleSize.Large => 1.25, SubtitleSize.Larger => 1.5, SubtitleSize.Huge => 2, _ => 1.0,
         }));
+        Plate(settings);
+        if (!settings.Lessons) _hints.Clear();
+        _dot.Visible = settings.CentreDot;
+    }
+
+    /// <summary>Over the picture of a film a line always has a plate, a soft one at least.</summary>
+    public void FilmSubtitles(bool filming)
+    {
+        _filming = filming;
+        Plate(_settings.Current);
+    }
+
+    private void Plate(GameSettings settings)
+    {
         // high contrast: white on a solid plate with heavier letters
-        var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.86f, SubtitleBack.Full => 1f, _ => 0f };
+        var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.86f, SubtitleBack.Full => 1f, _ => _filming ? 0.55f : 0f };
         var box = new StyleBoxFlat { BgColor = new Color(settings.SubtitleContrast ? Colors.Black : UiTheme.Ink, alpha) };
         box.SetCornerRadiusAll(12);
         (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (SubtitleSide, SubtitleSide, 14, 14);
@@ -102,8 +117,6 @@ public partial class Hud
         _spoken.AddThemeConstantOverride("outline_size", alpha > 0 ? 0 : 8);
         _spoken.AddThemeColorOverride("font_outline_color", Colors.Black);
         ShowSubtitle();
-        if (!settings.Lessons) _hints.Clear();
-        _dot.Visible = settings.CentreDot;
     }
 
     /// <summary>A spoken line "Name: words", with the Dutch small under a Gronings or Frisian one.</summary>

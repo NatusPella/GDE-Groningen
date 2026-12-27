@@ -4,6 +4,7 @@ render_mode cull_disabled;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 #include "res://Nature/wind.gdshaderinc"
+#include "res://Nature/film.gdshaderinc"
 
 // what presses the grass down: the player on foot and vehicles (east, south in render space, radius, on)
 global uniform vec4 gde_push0;
@@ -39,6 +40,7 @@ void vertex() {
     press(gde_push3, base.xz, flex, offset, squash);
     float shown = 1.0 - smoothstep(fade_from, fade_to, distance(base.xz, gde_focus.xz));
     VERTEX.y *= squash * shown;
+    VERTEX *= gde_film_shown(base, 0.5 * length(MODEL_MATRIX[0].xyz), base.y + 1.2 * tall, 2.0);
     VERTEX += gde_to_model(MODEL_MATRIX, offset * step(0.01, flex));
     tint = mix(vec3(1.0), pow(INSTANCE_CUSTOM.rgb, vec3(2.2)), UV.y);
     // lit as the ground is
