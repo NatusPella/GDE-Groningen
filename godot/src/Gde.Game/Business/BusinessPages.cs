@@ -137,7 +137,8 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         {
             var held = mine is not null && mine.Spots.TryGetValue(spot.Id, out var permit) && permit.Until >= mine.Day;
             var choices = new List<Choice>();
-            if (!held) choices.Add(Pay("businessui.wagon.permit", wagons.PermitPrice(Me, spot.Id), new BuyPermitCommand(Me, spot.Id)));
+            if (!held && wagons.RivalHolds(Me, spot.Id)) choices.Add(Pay("businessui.wagon.takeover", wagons.TakeoverPrice(spot.Id), new BidForSpotCommand(Me, spot.Id)));
+            else if (!held) choices.Add(Pay("businessui.wagon.permit", wagons.PermitPrice(Me, spot.Id), new BuyPermitCommand(Me, spot.Id)));
             else
             {
                 var taken = mine!.Own?.Spot == spot.Id || mine.FleetWagons.Any(w => w.Spot == spot.Id);

@@ -16,6 +16,7 @@ public enum Payout
     NewSteps,        // Prizes[m] once for every medal tier newly reached
     FirstMedal,      // Prizes[medal] only for the first medal on this record
     DailyGold,       // carbid: full gold once a day, otherwise a small prize per medal
+    DailyMedal,      // Prizes[medal] once a day: the shift bonus of the snack wagon
 }
 
 /// <summary>One activity, as data. Player text: activities.{Id}.title and .goal.</summary>
@@ -94,6 +95,8 @@ public sealed class ActivityData
     public FootballData? Football { get; set; }
     /// <summary>The flight lessons, in the order of the activity's option.</summary>
     public Lesson[] Lessons { get; set; } = [];
+    /// <summary>The lanes of each midget golf, by the id of its activity.</summary>
+    public Dictionary<string, MidgetLane[]> Midget { get; set; } = [];
     public ActivityBanter? Banter { get; set; }
     /// <summary>The measured places to dive (game/duikplekken.json), each with finds on the bottom.</summary>
     public Spot[] DiveSpots { get; set; } = [];
@@ -114,6 +117,7 @@ public sealed class ActivityData
         string File(string name) => System.IO.File.ReadAllText(Path.Combine(directory, name));
         var data = new ActivityData(File("activities.json"), File("courses.json"), File("fish.json"), File("collections.json"));
         data.Lessons = Read<Lesson[]>(File("lessons.json"));
+        data.Midget = Read<Dictionary<string, MidgetLane[]>>(File("midget.json"));
         data.Banter = new ActivityBanter(File("banter.json"));
         data.DiveSpots = Read<Spot[]>(File("divespots.json"));
         var football = Path.Combine(directory, "..", "football");

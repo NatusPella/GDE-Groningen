@@ -20,6 +20,8 @@ public sealed record SellSnackBarCommand(PlayerId Player, string Bar) : ICommand
 /// <summary>Wagon 0 is the own wagon, 1 and up the fleet.</summary>
 public sealed record BuyWagonCommand(PlayerId Player) : ICommand;
 public sealed record BuyPermitCommand(PlayerId Player, string Spot) : ICommand;
+/// <summary>Take a pitch over from Us Mem Snacks.</summary>
+public sealed record BidForSpotCommand(PlayerId Player, string Spot) : ICommand;
 public sealed record PlaceWagonCommand(PlayerId Player, int Wagon, string? Spot) : ICommand;
 public sealed record SetWagonHoursCommand(PlayerId Player, int From, int Hours) : ICommand;
 public sealed record SetWagonPriceCommand(PlayerId Player, double Level) : ICommand;
@@ -67,7 +69,8 @@ public static class Texts
         Catering = new("business.catering.paid"),
         ShortOfGoods = new("business.catering.short"),
         Chain = new("business.reason.chain"), Wagon = new("business.reason.wagon"), Herd = new("business.reason.herd"),
-        Loan = new("business.reason.loan"), Permit = new("business.reason.permit"), Reputation = new("business.reason.reputation");
+        Loan = new("business.reason.loan"), Permit = new("business.reason.permit"), Reputation = new("business.reason.reputation"),
+        Takeover = new("business.reason.takeover"), RivalSpot = new("business.no.rival");
 
     public static readonly TextKey TooFar = new("business.no.tooFar"), Staffed = new("business.no.staffed"),
         NotStaff = new("business.no.notStaff"), NotShop = new("business.no.notShop"), InOrder = new("business.no.inOrder"),

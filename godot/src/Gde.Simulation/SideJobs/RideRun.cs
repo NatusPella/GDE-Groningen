@@ -65,6 +65,8 @@ public sealed class RideRun(SideJobDef def) : JobRun(def)
         _dwell += c.Delta;
         if (_dwell + 1e-9 < s.Seconds) return;
         c.Say(Texts.StageDone, _at + 1);
+        // a fresh cooling element at every door
+        _quality = Math.Min(100, _quality + (Ride.Wear?.Refill ?? 0));
         Next(c);
     }
 

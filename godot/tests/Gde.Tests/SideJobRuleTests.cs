@@ -165,6 +165,34 @@ public static class MachinistTests
     }
 
     [Test]
+    public static void TheTaxiClockIsThatOfTheJavaScriptGame()
+    {
+        var calm = new Gde.SideJobs.Fare("a", "b", ["c"], Careful: true);
+        Check.Equal(35.0, Gde.SideJobs.TaxiRun.RideTime(calm, 0, 8, 5), "floor");
+        Check.That(Math.Abs(Gde.SideJobs.TaxiRun.RideTime(calm, 750, 0, 1) - 173) < 0.001, "careful");
+        Check.That(Math.Abs(Gde.SideJobs.TaxiRun.RideTime(calm, 750, 0, 2) - 173 * 0.97) < 0.001, "a level tightens");
+    }
+
+    [Test]
+    public static void FreightFinesAndConvoyBonus()
+    {
+        Check.Equal(0, Gde.SideJobs.FreightRun.SpeedFine(20.8, 19), "ten percent is free");
+        Check.Equal(40 + 24, Gde.SideJobs.FreightRun.SpeedFine(22.9, 19), "over");
+        Check.Equal(0, Gde.SideJobs.FreightRun.SpeedFine(30, Gde.SideJobs.FreightRun.LoadLimit("cold")), "no limit");
+        Check.Equal(0, Gde.SideJobs.FreightRun.Convoy(1000, 29, 30), "too short together");
+        Check.Equal(60, Gde.SideJobs.FreightRun.Convoy(1000, 50, 100), "half the time together");
+    }
+
+    [Test]
+    public static void WaitingAtARedSignalDoesNotAllocate()
+    {
+        var service = TrainService.Start([new("H1", 1000), new("H2", 2000)], 0, 39, 0)!;
+        service.Step(0.01, 400, 440, 0, 1);
+        Check.That(service.Ahead?.Text.Id == "sidejobs.lit.sein_op_rood_wacht_nog_0_s", "standing at the signal");
+        Check.Equal(0L, Check.Allocated(() => { for (var i = 0; i < 100; i++) service.Step(0.001, 400, 440, 0, 1); }), "bytes");
+    }
+
+    [Test]
     public static void TheDoorsOpenOnlyAtAPlatform()
     {
         var service = TrainService.Start([new("H1", 100), new("H2", 900)], 0, 39, 0, false)!;
