@@ -5,14 +5,14 @@ namespace Gde.SideJobs;
 /// <summary>Keep watch: the beach post (calls to answer), the bridge (open and close) and the rave (keep the volume right).</summary>
 public sealed class WatchRun(SideJobDef def) : JobRun(def)
 {
-    private const double BridgeShift = 90, RaveLength = 100;
+    private const double BridgeShift = 90, RaveLength = 90;
 
     private bool Beach => Def.Id == "strandpost";
     private bool Bridge => Def.Id == "brugdienst";
 
     private WorldPos? _call;
     private int _calls, _answered, _missed, _boats, _passed, _complaints, _volume;
-    private double _t, _gap, _callLeft, _cars, _openT, _complaintT, _mood, _annoy, _inBand;
+    private double _t, _gap, _callLeft, _cars, _openT, _complaintT, _mood, _annoy, _inBand, _waiting;
     private bool _open;
 
     public WorldPos? Call => _call;
@@ -20,12 +20,12 @@ public sealed class WatchRun(SideJobDef def) : JobRun(def)
     public int Volume => _volume;
 
     /// <summary>The volume the party wants, rising and falling over the evening (0..10).</summary>
-    public static (int Low, int High) Band(double t) => t < 25 ? (3, 5) : t < 50 ? (6, 8) : t < 75 ? (5, 7) : (2, 4);
+    public static (int Low, int High) Band(double t) => t < 20 ? (3, 6) : t < 45 ? (5, 8) : t < 70 ? (7, 9) : (3, 6);
 
     protected override void Start(RunContext c)
     {
         (_call, _answered, _missed, _boats, _passed, _complaints, _volume) = (null, 0, 0, 0, 0, 0, 5);
-        (_t, _cars, _openT, _complaintT, _mood, _annoy, _inBand, _open) = (0, 0, 0, 0, 100, 0, 0, false);
+        (_t, _cars, _openT, _complaintT, _mood, _annoy, _inBand, _open, _waiting) = (0, 0, 0, 0, 100, 0, 0, false, 0);
         _calls = 2 + (int)Math.Round(c.LevelPart * 3);
         _gap = 8 + c.Random.NextDouble() * 6;
     }
@@ -73,18 +73,20 @@ public sealed class WatchRun(SideJobDef def) : JobRun(def)
         else if (_open && (_complaintT += c.Delta) >= 8) { _complaintT = 0; _complaints++; c.Say(Texts.Complaint); }
         if (_open && _openT > 3 && _boats > 0) { _boats--; _passed++; _openT = 1; }
         if (!_open) _cars = Math.Max(0, _cars - c.Delta * rate * 10);
+        // everybody who waits costs a bit of the tip
+        _waiting += (_open ? _cars * 0.02 : _boats * 0.05) * c.Delta;
         if (_complaints >= 4) Fail(Texts.TooManyComplaints);
         else if (_t >= BridgeShift)
         {
             if (_passed == 0) Fail(Texts.NoBoats);
-            else Complete(6 + _passed * 3.5, Math.Max(0, 20 - _complaints * 8) + HelpTip, _complaints == 0, Texts.Done);
+            else Complete(6 + _passed * 3.5, Math.Max(0, 20 - _complaints * 8 - _waiting) + HelpTip, _complaints == 0, Texts.Done);
         }
     }
 
     private void TickRave(RunContext c)
     {
         var (low, high) = Band(_t);
-        if (_volume >= low && _volume <= high) { _inBand += c.Delta; _mood = Math.Min(100, _mood + 2 * c.Delta); }
+        if (_volume >= low && _volume <= high) { _inBand += c.Delta; _annoy = Math.Max(0, _annoy - c.Delta); _mood = Math.Min(100, _mood + 1.5 * c.Delta); }
         else if (_volume < low) _mood -= 4 * c.Delta;
         else if ((_annoy += c.Delta) >= 6) { _annoy = 0; _complaints++; c.Say(Texts.Complaint); }
         if (_mood <= 0 || _complaints >= 3) Fail(Texts.TooManyComplaints);

@@ -312,7 +312,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
         foreach (var p in s.Context.Members)
             if (s.Context.Position(p).DistanceTo(leader) <= AboardRadius) aboard.Add(p);
         context.Publish(new JobRoundCompleted(id, outcome.Base, outcome.Tip, outcome.Flawless, outcome.Xp, aboard,
-            s.Def.Night ? NightBonus : 1, share, outcome.KeepsStreak));
+            s.Def.Night ? NightBonus : 1, share, outcome.KeepsStreak, outcome.HelpersOnly));
         s.Context.Streak = outcome.KeepsStreak ? s.Context.Streak + 1 : 0;
         (s.Between, s.Wait) = (true, NextRoundDelay);
         if (s.Def.Once) Over(s, context);

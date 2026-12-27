@@ -115,7 +115,7 @@ public static class SideJobTests
                     if (!w.Open && View.Value > 0 && View.Target < 2 || w.Open && View.Target > 8) Sim.Enqueue(new SideJobAct(p));
                     break;
                 case WatchRun w when View.Job == "telefoonrave":
-                    var (low, high) = WatchRun.Band(100 - View.TimeLeft!.Value);
+                    var (low, high) = WatchRun.Band(90 - View.TimeLeft!.Value);
                     if (w.Volume != (low + high) / 2) Sim.Enqueue(new SideJobAdjust(p, (low + high) / 2 - w.Volume));
                     break;
                 case WatchRun w:

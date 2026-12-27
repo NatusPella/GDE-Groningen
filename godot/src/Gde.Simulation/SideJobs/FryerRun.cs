@@ -5,7 +5,8 @@ namespace Gde.SideJobs;
 /// <summary>Behind the hatch of the snack wagon. Keys 1..4 lower or lift a basket, 5 adds mayonnaise. Mistakes cost tip, never the shift.</summary>
 public sealed class FryerRun(SideJobDef def) : JobRun(def)
 {
-    public const int Baskets = 3, Customers = 3;
+    public const int Baskets = 3;
+    private const double Patience = 40;
     private static readonly double[] Cook = [5, 4, 3.5, 4.5];
     private static readonly TextKey[] Snacks = [new("sidejobs.snack.friet"), new("sidejobs.snack.kroket"), new("sidejobs.snack.frikandel"), new("sidejobs.snack.eierbal"), new("sidejobs.snack.saus")];
 
@@ -13,8 +14,8 @@ public sealed class FryerRun(SideJobDef def) : JobRun(def)
     private readonly int[] _tray = new int[5];
     private readonly double[] _basket = new double[Baskets];
     private readonly int[] _in = new int[Baskets];
-    private int _served, _mistakes, _customerMistakes, _snacks;
-    private double _wait, _pay, _tip;
+    private int _mistakes, _snacks;
+    private double _wait;
 
     public IReadOnlyList<int> Order => _order;
     public IReadOnlyList<int> Tray => _tray;
@@ -30,25 +31,20 @@ public sealed class FryerRun(SideJobDef def) : JobRun(def)
 
     protected override void Start(RunContext c)
     {
-        (_served, _mistakes, _pay, _tip) = (0, 0, 0, 0);
+        _mistakes = 0;
         Array.Fill(_in, -1);
-        Customer(c);
-    }
-
-    private void Customer(RunContext c)
-    {
         Array.Clear(_order);
         Array.Clear(_tray);
-        _snacks = 1 + c.Random.Below(1 + Math.Min(2, _served));
+        // the queue gets busier: one snack, then one or two, then two or three
+        _snacks = c.Round < 2 ? 1 : c.Round < 6 ? 1 + c.Random.Below(2) : 2 + c.Random.Below(2);
         for (var i = 0; i < _snacks; i++) _order[c.Random.Below(4)]++;
         if (c.Random.Below(2) == 0) _order[4] = 1;
-        (_wait, _customerMistakes) = (0, 0);
+        _wait = 0;
     }
 
     private void Mistake(RunContext c)
     {
         _mistakes++;
-        _customerMistakes++;
         c.Say(Texts.Burnt);
     }
 
@@ -94,11 +90,10 @@ public sealed class FryerRun(SideJobDef def) : JobRun(def)
         }
         for (var i = 0; i < 5; i++)
             if (_tray[i] < _order[i]) return;
-        _pay += 0.5 + 0.4 * _snacks;
-        _tip += _wait > 40 + 4 * _snacks ? 0 : Math.Max(0, 2 - _customerMistakes);
-        c.Say(Texts.Served, ++_served);
-        if (_served < Customers) { Customer(c); return; }
-        Complete(_pay, _tip + HelpTip, _mistakes == 0, _mistakes == 0 ? Texts.DoneClean : Texts.Done);
+        var grumpy = _wait > Patience;
+        var clean = !grumpy && _mistakes == 0;
+        c.Say(Texts.Served, c.Round + 1);
+        Complete(0.5 + 0.4 * _snacks, (grumpy ? 0 : Math.Max(0, 2 - _mistakes)) + HelpTip, clean, clean ? Texts.DoneClean : Texts.Done);
     }
 
     protected override bool CanHelp(RunContext c, PlayerId helper) => HelperNear(c, helper, Def.Start);
@@ -107,7 +102,7 @@ public sealed class FryerRun(SideJobDef def) : JobRun(def)
     public override void Describe(RunContext c, PlayerId player, SideJobView view)
     {
         view.Goal = Texts.Fry;
-        (view.Done, view.Total) = (_served, Customers);
+        (view.Done, view.Total) = (c.Round, 0);
         view.Marker = c.Near(Def.Start, 5) ? null : Def.Start;
         for (var i = 0; i < 5; i++)
             for (var k = _tray[i]; k < _order[i]; k++) view.Options.Add(Snacks[i]);

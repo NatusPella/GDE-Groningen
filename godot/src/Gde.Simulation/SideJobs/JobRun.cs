@@ -34,7 +34,7 @@ public sealed class SideJobView
     public bool CanHelp;
 }
 
-public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, bool KeepsStreak = true);
+public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, bool KeepsStreak = true, bool HelpersOnly = false);
 
 /// <summary>The shared surroundings of one shift, reused every tick.</summary>
 public sealed class RunContext
@@ -81,7 +81,20 @@ public abstract class JobRun(SideJobDef def)
         "papers" => new PaperRun(def),
         "freight" => new FreightRun(def),
         "timetable" => new TimetableRun(def),
-        "ride" => new RideRun(def),
+        "ride" => def.Id switch
+        {
+            "fietssoep" => new SoupRun(def),
+            "balenrit" => new HayRun(def),
+            "berging" => new TowRun(def),
+            "melkrit" => new MilkRun(def),
+            "schoolrit" => new StudentRun(def),
+            "taxinacht" => new NightTaxiRun(def),
+            "veerdienst" => new FerryRun(def),
+            "vismarktkoerier" => new FishRun(def),
+            "fietsdepot" => new DepotRun(def),
+            "verhuizing" => new MoveRun(def),
+            _ => new RideRun(def),
+        },
         "desk" => new DeskRun(def, data.Questions[def.Desk!.Set]),
         "rhythm" => new RhythmRun(def),
         "weigh" => new WeighRun(def),
@@ -136,8 +149,8 @@ public abstract class JobRun(SideJobDef def)
     protected int HelpTip => Helped * (Def.Help?.Tip ?? 0);
     protected bool HelperNear(RunContext c, PlayerId helper, WorldPos target) => c.Position(helper).DistanceTo(target) <= (Def.Help?.Range ?? 8);
 
-    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0, bool keepsStreak = true) =>
-        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp, keepsStreak);
+    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0, bool keepsStreak = true, bool helpersOnly = false) =>
+        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp, keepsStreak, helpersOnly);
 
     protected void Fail(TextKey why) => Outcome ??= new RoundOutcome(true, 0, 0, false, why);
 

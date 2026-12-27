@@ -179,6 +179,8 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
         {
             if (context.Find(player) is not { Connected: true }) continue;
             if (shift.Job.PaysAboardOnly && (round.Aboard is null || !round.Aboard.Contains(player))) continue;
+            // the farmer earns on the land, only the helpers get wages for the round
+            if (round.HelpersOnly && player == shift.Members[0]) continue;
             paid.Add(player);
         }
         var basis = Math.Max(0, round.Base);

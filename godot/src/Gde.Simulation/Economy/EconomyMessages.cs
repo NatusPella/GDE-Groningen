@@ -46,7 +46,7 @@ public sealed record ParcelBought(PlayerId Player, string Parcel, int Owned) : I
 /// <summary>A round of a shift succeeded. Aboard lists who was in the vehicle, for jobs that only pay those.</summary>
 /// <summary>Factor works on the base inside the cap (night work); TempoShare is a part of the pay paid on top as tip.</summary>
 public sealed record JobRoundCompleted(int Shift, int Base, int Tip, bool Flawless, int Xp = 0, IReadOnlyList<PlayerId>? Aboard = null,
-    double Factor = 1, double TempoShare = 0, bool KeepsStreak = true) : IEvent;
+    double Factor = 1, double TempoShare = 0, bool KeepsStreak = true, bool HelpersOnly = false) : IEvent;
 /// <summary>A traffic accident on the job: the boss smooths it over with the police, at a price.</summary>
 public sealed record JobAccident(int Shift, PlayerId Player, long Fine) : IEvent;
 public sealed record JobFailed(int Shift) : IEvent;

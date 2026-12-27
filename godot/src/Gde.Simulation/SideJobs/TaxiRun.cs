@@ -37,12 +37,12 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         return new WorldPos(p.X, p.Y);
     }
 
-    /// <summary>Seconds for the ride: a careful customer gets a slower clock, a streak a tighter one.</summary>
+    /// <summary>Seconds for the ride: a careful customer gets a slower clock, a streak a tighter one; never below 35.</summary>
     public static double RideTime(Fare fare, double distance, int streak, int level)
     {
-        var speed = fare.Careful ? 9.0 : fare.Rush ? 12.0 : 10.0;
-        var tight = (1 - 0.03 * Math.Min(streak, 8)) * (1 - 0.02 * (level - 1));
-        return (distance * 1.4 / speed + 30) * Math.Max(0.7, tight);
+        var speed = fare.Rush ? 14.0 : fare.Careful ? 7.5 : 11.0;
+        var tight = (1 - 0.03 * Math.Min(streak, 8)) * (1 - 0.03 * (Math.Max(1, level) - 1));
+        return Math.Max(35, (distance * 1.45 / speed + (fare.Rush ? 10 : 28)) * tight);
     }
 
     protected override void Tick(RunContext c)
@@ -67,7 +67,7 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         if (c.Speed > limit) _comfort = Math.Max(0, _comfort - (_fare.Careful ? 10 : 6) * c.Delta);
         if (_fare.Drunk && !_vomited && _comfort < 35) { _vomited = true; c.Say(Texts.TaxiSick); }
         if (!c.Near(_to, DropRadius) || c.Speed >= StopSpeed) return;
-        var tip = _comfort >= 80 ? 8 + c.Random.NextDouble() * 6 : _comfort >= 60 ? 4 + c.Random.NextDouble() * 4 : _comfort >= 40 ? 1 + c.Random.NextDouble() * 3 : 0;
+        var tip = _comfort >= 80 ? 8 + c.Random.NextDouble() * 8 : _comfort >= 50 ? 2 + c.Random.NextDouble() * 4 : 0;
         var pay = Math.Max(5, 12 + _distance / 35 + (_fare.Rush ? 10 : 0) - (_vomited ? 25 : 0));
         c.Say(new TextKey($"sidejobs.fare.{_fare.Id}.done"));
         Complete(pay, tip + HelpTip, _comfort >= 80, _comfort >= 80 ? Texts.TaxiHappy : _comfort < 40 ? Texts.TaxiPale : Texts.Done);
