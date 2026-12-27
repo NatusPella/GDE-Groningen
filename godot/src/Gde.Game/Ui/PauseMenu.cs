@@ -20,6 +20,22 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
 
     // the menu is laid out on at least this much room and scaled down on a smaller window
     private const float MinWide = 1600, MinHigh = 900;
+    // the measures of the design on 1920 by 1080: bar at y 36 and 117 high, one sheet from 183 to 969, foot 981 to 1059
+    private const int SideMargin = 48, TopMargin = 36, BottomMargin = 21, BarHigh = 117, RailWide = 156, RailHigh = 138, RailLow = 99, RailGap = 9, RailPad = 12;
+
+    // the world behind the menu: blurred and at 42 percent, from the smaller copies of the screen
+    private const string Behind = """
+        shader_type canvas_item;
+        uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+        void fragment() {
+            vec2 step = SCREEN_PIXEL_SIZE * 6.0;
+            vec3 sum = vec3(0.0);
+            for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                    sum += textureLod(screen, SCREEN_UV + vec2(float(x), float(y)) * step, 2.0).rgb;
+            COLOR = vec4(sum / 9.0 * 0.42, 1.0);
+        }
+        """;
     private static readonly Dictionary<string, string> TabIcons = new()
     {
         ["nu"] = "house-simple", ["kaart"] = "map-trifold", ["spelen"] = "play", ["bedrijven"] = "briefcase",
@@ -39,14 +55,11 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
 
     private Control _stage = null!;
     private HBoxContainer _bar = null!, _stand = null!, _hints = null!;
-    private VBoxContainer _side = null!, _content = null!;
-    private ScrollContainer _rail = null!;
+    private VBoxContainer _column = null!, _side = null!, _content = null!;
+    private ScrollContainer _rail = null!, _page = null!;
     private PanelContainer _railSheet = null!;
-    private Button _resume = null!, _quit = null!;
+    private Button _resume = null!, _quit = null!, _find = null!;
     private LineEdit _search = null!;
-    private Control _full = null!, _short = null!;
-    // "Hele menu" was chosen while a job runs
-    private bool _whole;
     private string _shown = "";
 
     public Func<string, Control> Page { get; set; } = _ => new Control();
@@ -55,13 +68,14 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     public Func<MenuStand>? Stand { get; set; }
     public Action? Resume { get; set; }
     public Action? Quit { get; set; }
-    public Func<ShortPause?>? Short { get; set; }
+    /// <summary>Whether something is new under "tab" or "tab/part": a pink dot on it.</summary>
+    public Func<string, bool> Dot { get; set; } = _ => false;
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Visible = false;
-        var shade = new ColorRect { Color = new Color(UiTheme.Ink, 0.6f) };
+        var shade = new ColorRect { Material = new ShaderMaterial { Shader = new Shader { Code = Behind } } };
         shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(shade);
         _stage = new Control { MouseFilter = MouseFilterEnum.Ignore };
@@ -69,76 +83,132 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var margin = new MarginContainer();
         margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _stage.AddChild(margin);
-        SafeArea.Pad(margin, Inset.Device, 32);
-        _full = margin;
-        _short = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        _short.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _stage.AddChild(_short);
-        var column = UiTheme.Column(16);
-        margin.AddChild(column);
+        var safe = new MarginContainer();
+        SafeArea.Pad(safe, Inset.Device);
+        margin.AddChild(safe);
+        margin.AddThemeConstantOverride("margin_left", SideMargin);
+        margin.AddThemeConstantOverride("margin_right", SideMargin);
+        margin.AddThemeConstantOverride("margin_top", TopMargin);
+        margin.AddThemeConstantOverride("margin_bottom", BottomMargin);
+        _column = UiTheme.Column(0);
+        safe.AddChild(_column);
 
-        var top = UiTheme.Row(8);
-        _bar = UiTheme.Row(4);
+        // the bar: Q, seven tabs, E and what is yours
+        var top = UiTheme.Row(0);
+        _bar = UiTheme.Row(0);
         _bar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _stand = UiTheme.Row(20);
+        _stand = UiTheme.Row(27);
         top.AddChild(_bar);
-        top.AddChild(new VSeparator());
-        top.AddChild(_stand);
-        var strip = new PanelContainer();
+        top.AddChild(new ColorRect { Color = UiTheme.Ink, CustomMinimumSize = new Vector2(UiTheme.Edge, 0), MouseFilter = MouseFilterEnum.Ignore });
+        top.AddChild(Padded(_stand, 30, 0, 27, 0));
+        var strip = new PanelContainer { CustomMinimumSize = new Vector2(0, BarHigh) };
+        var paper = UiTheme.Sheet(UiTheme.Paper, 6);
+        paper.SetContentMarginAll(UiTheme.Edge);
+        paper.ContentMarginLeft = 12;
+        strip.AddThemeStyleboxOverride("panel", paper);
         strip.AddChild(top);
-        column.AddChild(strip);
+        _column.AddChild(strip);
+        _column.AddChild(Space(30));
 
-        var body = UiTheme.Row(16);
-        body.SizeFlagsVertical = SizeFlags.ExpandFill;
-        column.AddChild(body);
-        _railSheet = new PanelContainer();
-        _rail = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(156, 0) };
-        _side = UiTheme.Column(8);
+        // one sheet with the parts and the page on it
+        var body = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
+        sheet.SetContentMarginAll(UiTheme.Edge);
+        body.AddThemeStyleboxOverride("panel", sheet);
+        var halves = UiTheme.Row(0);
+        body.AddChild(halves);
+        _column.AddChild(body);
+        _railSheet = new PanelContainer { CustomMinimumSize = new Vector2(RailWide, 0) };
+        var edge = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = UiTheme.Ink, BorderWidthRight = UiTheme.Edge, ContentMarginRight = UiTheme.Edge };
+        _railSheet.AddThemeStyleboxOverride("panel", edge);
+        _rail = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever };
+        _side = UiTheme.Column(RailGap);
         _side.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        // room for the hard shadows of the buttons inside the scroll
-        var inset = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        inset.AddThemeConstantOverride("margin_right", 6);
-        inset.AddThemeConstantOverride("margin_bottom", 6);
-        inset.AddChild(_side);
+        // the margin is inside the scroll, so the focus ring is not cut off
+        var inset = Padded(_side, RailPad, RailPad, RailPad, RailPad);
+        inset.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _rail.AddChild(inset);
         _railSheet.AddChild(_rail);
-        body.AddChild(_railSheet);
-        var sheet = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
-        body.AddChild(sheet);
-        _content = UiTheme.Column(12);
-        sheet.AddChild(_content);
+        halves.AddChild(_railSheet);
+        _content = UiTheme.Column(18);
+        _content.SizeFlagsHorizontal = _content.SizeFlagsVertical = SizeFlags.ExpandFill;
+        var padded = Padded(_content, 36, 30, 36, 30);
+        padded.SizeFlagsHorizontal = padded.SizeFlagsVertical = SizeFlags.ExpandFill;
+        // a page that asks for more than there is scrolls; it never pushes the foot off the screen
+        _page = new ScrollContainer { FollowFocus = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _page.AddChild(padded);
+        halves.AddChild(_page);
+        _column.AddChild(Space(12));
 
-        var foot = UiTheme.Row(16);
-        column.AddChild(foot);
-        _resume = new Button { Icon = Icons.Get("play", 24), FocusMode = FocusModeEnum.All };
-        _resume.Pressed += () => Resume?.Invoke();
+        var foot = UiTheme.Row(18);
+        foot.CustomMinimumSize = new Vector2(0, 78);
+        _column.AddChild(foot);
+        _resume = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: texts[new("title.keys.esc")]);
         foot.AddChild(_resume);
-        _quit = new Button { Icon = Icons.Get("x-circle", 24) };
-        _quit.Pressed += () => Quit?.Invoke();
-        foot.AddChild(_quit);
+        _find = new Button { Icon = Icons.Get("magnifying-glass", 36), IconAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var round = UiTheme.Sheet(UiTheme.Paper, 5);
+        round.SetCornerRadiusAll(36);
+        round.SetContentMarginAll(0);
+        var lit = (StyleBoxFlat)round.Duplicate();
+        lit.BgColor = UiTheme.Yellow;
+        Looks(_find, round, lit);
+        _find.Pressed += OpenSearch;
+        foot.AddChild(_find);
         _search = new LineEdit
         {
-            PlaceholderText = texts[new("ui.search")], CustomMinimumSize = new Vector2(300, 0), MaxLength = 40,
-            RightIcon = Icons.Get("magnifying-glass", 24),
+            PlaceholderText = texts[new("ui.search")], CustomMinimumSize = new Vector2(360, 0), MaxLength = 40,
+            Visible = false, SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
         _search.TextChanged += Results;
         _search.TextSubmitted += query => { if (MenuSearch.Find(Lines(), query, 1) is [var first]) Choose(first); };
+        _search.FocusExited += () => { if (_search.Text.Length == 0) _search.Visible = false; };
         foot.AddChild(_search);
+        _quit = UiKit.Knob("x-circle", texts[new("ui.quit")], () => Quit?.Invoke());
+        foot.AddChild(_quit);
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        _hints = UiTheme.Row(8);
-        var hints = new PanelContainer();
+        _hints = UiTheme.Row(21);
+        var hints = new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var plate = UiTheme.Sheet(UiTheme.Paper, 5);
+        (plate.ContentMarginLeft, plate.ContentMarginRight, plate.ContentMarginTop, plate.ContentMarginBottom) = (21, 21, 10, 10);
+        hints.AddThemeStyleboxOverride("panel", plate);
         hints.AddChild(_hints);
         foot.AddChild(hints);
         Resized += Fit;
         Fit();
     }
 
+    private static MarginContainer Padded(Control child, int left, int top, int right, int bottom)
+    {
+        var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        foreach (var (side, value) in new[] { ("margin_left", left), ("margin_top", top), ("margin_right", right), ("margin_bottom", bottom) })
+            margin.AddThemeConstantOverride(side, value);
+        margin.AddChild(child);
+        return margin;
+    }
+
+    private static Control Space(int high) => new() { CustomMinimumSize = new Vector2(0, high), MouseFilter = MouseFilterEnum.Ignore };
+
     private void Fit()
     {
         if (Size.X <= 0 || Size.Y <= 0) return;
-        var scale = Math.Min(1, Math.Min(Size.X / MinWide, Size.Y / MinHigh));
-        _stage.Scale = new Vector2(scale, scale);
-        _stage.Size = Size / scale;
+        var (scale, left, width, height) = ScreenLayout.Stage(Size.X, Size.Y, MinWide, MinHigh);
+        _stage.Scale = new Vector2((float)scale, (float)scale);
+        _stage.Position = new Vector2((float)left, 0);
+        _stage.Size = new Vector2((float)width, (float)height);
+    }
+
+    // the parts are 138 high and shrink to 99 when there are many; then the rail scrolls
+    private void SizeRail()
+    {
+        var parts = _side.GetChildren().OfType<Button>().ToList();
+        if (parts.Count == 0 || _rail.Size.Y <= 0) return;
+        var high = Math.Clamp((_rail.Size.Y - 2 * RailPad - RailGap * (parts.Count - 1)) / parts.Count, RailLow, RailHigh);
+        foreach (var part in parts)
+        {
+            // with large text the longest word sets the width of the rail
+            var size = new Vector2(part.GetChild<Control>(0).GetCombinedMinimumSize().X + 2 * UiTheme.Edge + 8, MathF.Floor(high));
+            if (part.CustomMinimumSize != size) part.CustomMinimumSize = size;
+        }
     }
 
     /// <summary>Rebuilds from the model and puts the focus on the primary action of the page.</summary>
@@ -149,69 +219,108 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         Visible = model.IsOpen;
         if (!model.IsOpen)
         {
-            _whole = false;
             _shown = "";
             return;
         }
         Fit();
-        var job = !_whole && model.Tab.Id == "nu" && model.Part.Id == "nu" ? Short?.Invoke() : null;
-        _full.Visible = job is null;
-        _short.Visible = job is not null;
-        if (job is not null)
-        {
-            DrawShort(job);
-            return;
-        }
-        _whole = true;
         _search.Text = "";
+        _search.Visible = false;
         var part = model.Part.Id;
 
-        Clear(_bar);
-        _bar.AddChild(Cap("menu_prev", "Q"));
-        Button? current = null;
-        foreach (var tab in model.VisibleTabs)
-        {
-            var on = tab == model.Tab;
-            var button = UiTheme.Sign(TabIcons[tab.Id], texts[tab.Label], () => { model.Select(tab.Id); Refresh(); }, on, 34);
-            if (!on) UiTheme.Flat(button);
-            button.AutowrapMode = TextServer.AutowrapMode.Off;
-            button.CustomMinimumSize = new Vector2(132, 84);
-            button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            _bar.AddChild(button);
-            if (on) current = button;
-        }
-        _bar.AddChild(Cap("menu_next", "E"));
-
-        Clear(_side);
-        _railSheet.Visible = model.VisibleParts.Count > 1;
-        foreach (var item in model.VisibleParts)
-        {
-            var on = item == model.Part;
-            var button = UiTheme.Sign(PartIcons[item.Id], texts[item.Label], () => { model.Select(model.Tab.Id, item.Id); Refresh(); }, on, 26, 18);
-            button.CustomMinimumSize = new Vector2(140, 66);
-            _side.AddChild(button);
-            if (on && _railSheet.Visible) current = button;
-        }
-
+        // the page first: what it shows as read carries no dot any more
+        _page.ScrollVertical = _page.ScrollHorizontal = 0;
         Clear(_content);
         // the picture page and the map speak for themselves
         if (part is not ("nu" or "kaart")) _content.AddChild(UiTheme.Title(PartIcons[part], texts[model.Part.Label]));
         var page = Page(part);
         page.SizeFlagsVertical = SizeFlags.ExpandFill;
         _content.AddChild(page);
-        // one place per fact: the picture page and the story band have their own way back into the game
-        _resume.Visible = part is not ("nu" or "alles");
-        _resume.Text = texts[new("ui.menu.resume")];
+
+        Clear(_bar);
+        _bar.AddChild(Padded(Cap("menu_prev", "Q"), 0, 0, 12, 0));
+        Button? current = null;
+        foreach (var tab in model.VisibleTabs)
+        {
+            var on = tab == model.Tab;
+            var button = TabButton(tab, on);
+            if (Dot(tab.Id) || tab.Parts.Any(p => Dot($"{tab.Id}/{p.Id}"))) UiKit.Pin(button, UiKit.Dot(21), 21, 9);
+            _bar.AddChild(button);
+            if (on) current = button;
+        }
+        _bar.AddChild(Padded(Cap("menu_next", "E"), 12, 0, 12, 0));
+
+        Clear(_side);
+        _railSheet.Visible = model.VisibleParts.Count > 1;
+        foreach (var item in model.VisibleParts)
+        {
+            var on = item == model.Part;
+            var button = RailButton(item, on);
+            if (Dot($"{model.Tab.Id}/{item.Id}")) UiKit.Pin(button, UiKit.Dot(21), 21, 6);
+            _side.AddChild(button);
+            if (on && _railSheet.Visible) current = button;
+        }
+
+        // "Spelen, Alles" has the way back on the story band
+        _resume.Visible = part != "alles";
         _quit.Visible = model.Tab.Id == "systeem";
-        _quit.Text = texts[new("ui.quit")];
         DrawStand();
         DrawHints();
-        // the page slides in when the menu opens or another part comes up
+        // the page comes up when the menu opens or another part is chosen
         var now = $"{model.Tab.Id}/{part}";
-        if (opened) UiMotion.Appear(this, UiMotion.Normal, 1.02f);
-        else if (now != _shown) UiMotion.Appear(_content, UiMotion.Normal, 0.98f);
+        if (opened) UiKit.Rise(_column);
+        else if (now != _shown) UiKit.Rise(_content);
         _shown = now;
         Callable.From(() => Focus(page, current)).CallDeferred();
+    }
+
+    private Button TabButton(MenuTab tab, bool on)
+    {
+        var flat = new StyleBoxFlat { BgColor = on ? UiTheme.Green : Colors.Transparent };
+        if (on) (flat.BorderColor, flat.BorderWidthLeft, flat.BorderWidthRight) = (UiTheme.Ink, UiTheme.Edge, UiTheme.Edge);
+        var over = new StyleBoxFlat { BgColor = UiTheme.Yellow };
+        over.SetCornerRadiusAll(12);
+        var button = Stacked(TabIcons[tab.Id], texts[tab.Label], 48, 26, on ? UiTheme.Paper : UiTheme.Ink, flat, on ? flat : over);
+        button.CustomMinimumSize = new Vector2(111, 0);
+        button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        button.Pressed += () => { model.Select(tab.Id); Refresh(); };
+        return button;
+    }
+
+    private Button RailButton(MenuPart item, bool on)
+    {
+        var box = new StyleBoxFlat { BgColor = on ? UiTheme.Selected : Colors.Transparent, BorderColor = UiTheme.Green };
+        box.SetCornerRadiusAll(12);
+        box.SetBorderWidthAll(on ? UiTheme.Edge : 0);
+        var over = (StyleBoxFlat)box.Duplicate();
+        if (!on) over.BgColor = UiTheme.Yellow;
+        var button = Stacked(PartIcons[item.Id], texts[item.Label], 51, 23, UiTheme.Ink, box, over);
+        button.CustomMinimumSize = new Vector2(0, RailHigh);
+        button.Pressed += () => { model.Select(model.Tab.Id, item.Id); Refresh(); };
+        return button;
+    }
+
+    // a sign with its word under it, in the middle: a Button of its own icon and text does not get as low as the design
+    private static Button Stacked(string icon, string text, int iconSize, int textSize, Color ink, StyleBox box, StyleBox hover)
+    {
+        var button = new Button();
+        Looks(button, box, hover);
+        var column = UiTheme.Column(6);
+        column.Alignment = BoxContainer.AlignmentMode.Center;
+        column.MouseFilter = MouseFilterEnum.Ignore;
+        column.AddChild(Icons.Picture(icon, iconSize, ink));
+        var label = UiTheme.Label(text, textSize, true, ink);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        column.AddChild(label);
+        button.AddChild(column);
+        column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        return button;
+    }
+
+    // every state, also the unused ones: a Button is as large as its largest stylebox
+    private static void Looks(Button button, StyleBox box, StyleBox hover)
+    {
+        foreach (var state in new[] { "normal", "pressed", "disabled" }) button.AddThemeStyleboxOverride(state, box);
+        foreach (var state in new[] { "hover", "hover_pressed" }) button.AddThemeStyleboxOverride(state, hover);
     }
 
     private void Focus(Control page, Button? current)
@@ -233,69 +342,26 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         return null;
     }
 
-    // route B: during a job Esc gives a small sheet; the whole menu is one button further
-    private void DrawShort(ShortPause job)
-    {
-        foreach (var child in _short.GetChildren()) { _short.RemoveChild(child); child.QueueFree(); }
-        var column = UiTheme.Column(12);
-        column.CustomMinimumSize = new Vector2(480, 0);
-        column.AddChild(UiTheme.Title(job.Icon, job.Title));
-        if (job.Line.Length > 0)
-        {
-            var line = UiTheme.Label(job.Line);
-            line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            column.AddChild(line);
-        }
-        var resume = UiTheme.Button(texts[new("ui.menu.resume")], () => Resume?.Invoke(), true);
-        resume.Icon = Icons.Get("play", 26);
-        column.AddChild(resume);
-        var keys = UiTheme.Button(texts[new("ui.part.besturing")], () => Whole("systeem", "besturing"));
-        keys.Icon = Icons.Get("keyboard", 26);
-        column.AddChild(keys);
-        // stopping loses the job: held, not asked
-        var stop = new HoldButton { Text = texts[new("ui.menu.stop_job")], Icon = Icons.Get("x-circle", 26) };
-        stop.Held += () =>
-        {
-            job.Stop();
-            Resume?.Invoke();
-        };
-        column.AddChild(stop);
-        var whole = UiTheme.Button(texts[new("ui.menu.whole")], () => Whole("nu", "nu"));
-        column.AddChild(whole);
-        foreach (var button in column.GetChildren().OfType<Button>()) button.SizeFlagsHorizontal = SizeFlags.Fill;
-        var card = UiTheme.Card(column);
-        card.Position = new Vector2(56, 56);
-        _short.AddChild(card);
-        resume.CallDeferred(Control.MethodName.GrabFocus);
-    }
-
-    private void Whole(string tab, string part)
-    {
-        _whole = true;
-        model.Select(tab, part);
-        Refresh();
-    }
-
     private void DrawStand()
     {
         Clear(_stand);
         if (Stand?.Invoke() is not { } stand) return;
-        if (stand.Health is { } health) _stand.AddChild(Fact("heart", new Blocks((int)Math.Ceiling(health / 20.0), 5)));
+        if (stand.Health is { } health) _stand.AddChild(Fact("heart", new Blocks((int)Math.Ceiling(health / 20.0), 5, true)));
         if (stand.Money is { } money) _stand.AddChild(Fact("coins", UiTheme.Label(UiFormat.Money(money), UiTheme.NumberSize, true)));
         if (stand.ClockMinutes is { } clock) _stand.AddChild(Fact("clock", UiTheme.Label(UiFormat.Clock(clock), UiTheme.NumberSize, true)));
         if (stand.WorldRuns)
         {
             var runs = UiTheme.Label(texts[new("ui.menu.world_runs")], UiTheme.HelpSize);
             runs.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            runs.CustomMinimumSize = new Vector2(100, 0);
+            runs.CustomMinimumSize = new Vector2(130, 0);
             _stand.AddChild(runs);
         }
     }
 
     private static HBoxContainer Fact(string icon, Control value)
     {
-        var row = UiTheme.Row(8);
-        row.AddChild(Icons.Picture(icon, 26));
+        var row = UiTheme.Row(10);
+        row.AddChild(Icons.Picture(icon, 36));
         value.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(value);
         return row;
@@ -316,8 +382,10 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         Clear(_hints);
         void Hint(string key, params Control[] caps)
         {
-            foreach (var cap in caps) _hints.AddChild(cap);
-            _hints.AddChild(UiTheme.Label(texts[new(key)], UiTheme.HelpSize));
+            var row = UiTheme.Row(9);
+            foreach (var cap in caps) row.AddChild(cap);
+            row.AddChild(UiTheme.Label(texts[new(key)], 26, true));
+            _hints.AddChild(row);
         }
         Hint("ui.menu.hint.choose", Cap("menu_accept", "Enter"));
         if (model.VisibleParts.Count > 1)
@@ -325,7 +393,13 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             var pad = GameInput.Shared?.Device == Controls.InputDevice.Pad;
             Hint("ui.menu.hint.part", UiTheme.KeyCap(pad ? "LT" : "["), UiTheme.KeyCap(pad ? "RT" : "]"));
         }
-        Hint("ui.menu.hint.back", Cap("menu_cancel", "Esc"));
+        Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
+    }
+
+    private void OpenSearch()
+    {
+        _search.Visible = true;
+        _search.GrabFocus();
     }
 
     public override void _Input(InputEvent happened)
@@ -338,10 +412,16 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             else if (key.PhysicalKeycode == Godot.Key.Bracketright) step = 1;
             else if (key.PhysicalKeycode == Godot.Key.Slash)
             {
-                _search.GrabFocus();
+                OpenSearch();
                 GetViewport().SetInputAsHandled();
                 return;
             }
+        }
+        else if (happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
+        {
+            OpenSearch();
+            GetViewport().SetInputAsHandled();
+            return;
         }
         if (step == 0) return;
         model.StepPart(step);
@@ -352,9 +432,12 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     // the right stick scrolls a page that has nothing to walk through
     public override void _Process(double delta)
     {
-        if (!Visible || GameInput.Shared is not { } input) return;
+        if (!Visible) return;
+        SizeRail();
+        if (GameInput.Shared is not { } input) return;
         var stick = input.RightStick().Y;
-        if (Math.Abs(stick) < 0.3 || FindScroll(_content) is not { } scroll) return;
+        if (Math.Abs(stick) < 0.3) return;
+        var scroll = FindScroll(_content) ?? _page;
         scroll.ScrollVertical += (int)(stick * 900 * delta);
     }
 
@@ -373,7 +456,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         if (query.Trim().Length == 0)
         {
             Refresh();
-            _search.CallDeferred(Control.MethodName.GrabFocus);
+            OpenSearch();
             return;
         }
         Clear(_content);
@@ -386,6 +469,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     {
         _search.Text = "";
         _search.ReleaseFocus();
+        _search.Visible = false;
         Chosen(line);
     }
 

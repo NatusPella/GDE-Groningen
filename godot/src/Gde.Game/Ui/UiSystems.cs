@@ -17,9 +17,6 @@ namespace Gde.Game.Ui;
 /// <summary>Something to do close by: choosing it puts it on the map.</summary>
 public sealed record NearRow(string Icon, string Name, string Where, Action Mark);
 
-/// <summary>What the small pause sheet of route B shows during a job.</summary>
-public sealed record ShortPause(string Icon, string Title, string Line, Action Stop);
-
 /// <summary>
 /// What the game hands to the UI with <see cref="Hud.Connect"/>. Everything but the simulation and the
 /// local player is optional: what is missing is left out or says it is not there yet.
@@ -63,8 +60,8 @@ public sealed class UiSystems
     public Func<IEnumerable<string>>? Owned { get; init; }
     /// <summary>The nearest things to do, for "Nu".</summary>
     public Func<IReadOnlyList<NearRow>>? Nearby { get; set; }
-    /// <summary>The job or ride the player is in, for the small pause sheet.</summary>
-    public Func<ShortPause?>? Short { get; set; }
+    /// <summary>Something new under "tab" or "tab/part": the menu hangs a dot on it.</summary>
+    public Dictionary<string, Func<bool>> Dots { get; } = [];
 
     /// <summary>Own pages per part id ("kaart", "tekoop", "garage", "samen", ...); a new control each call.</summary>
     public Dictionary<string, Func<Control>> Pages { get; } = [];

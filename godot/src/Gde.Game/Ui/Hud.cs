@@ -403,8 +403,14 @@ public partial class Hud : CanvasLayer
     }
 
     /// <summary>The goal for the compass, seen from where the player is and where the camera looks.</summary>
-    public void Target(WorldPos? target, WorldPos from, double cameraYaw) =>
+    public void Target(WorldPos? target, WorldPos from, double cameraYaw)
+    {
+        _goalAt = target;
         _bearing = target is { } to ? Bearing.To(from.X, from.Y, to.X, to.Y, cameraYaw) : null;
+    }
+
+    // where the current step is, for "Volg de route"
+    private WorldPos? _goalAt;
 
     private void SaveByItself(double delta)
     {
