@@ -169,7 +169,7 @@ public partial class Main
     {
         for (var i = 0; i < _arrows.Length; i++)
         {
-            var show = i < map.TurnCount && map.Turns[i].Metres is > 4 and < 160 && map.Tracker?.Route is not null;
+            var show = _options.RouteArrows && i < map.TurnCount && map.Turns[i].Metres is > 4 and < 160 && map.Tracker?.Route is not null;
             if (!show)
             {
                 if (_arrows[i] is { } hidden) hidden.Visible = false;

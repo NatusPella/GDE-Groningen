@@ -63,6 +63,11 @@ public static class JsSettings
             UiScale = Number("uiScale", current.UiScale),
             Hud = Choice("hudMode", current.Hud, ("slim", HudMode.Slim), ("alles", HudMode.All), ("minimaal", HudMode.Minimal)),
             Minimap = Flag("showMinimap", current.Minimap),
+            RouteArrows = Flag("routeArrows", current.RouteArrows),
+            FootballCuts = Choice("footballCameraCuts", current.FootballCuts, ("uit", Gde.Football.CameraCuts.Off),
+                ("dodebal", Gde.Football.CameraCuts.DeadBall), ("uitzending", Gde.Football.CameraCuts.Broadcast)),
+            ShopsAlwaysOpen = Flag("winkelsAltijdOpen", current.ShopsAlwaysOpen),
+            AllDoorsOpen = Flag("alleDeurenOpen", current.AllDoorsOpen),
             HudMargin = Choice("hudMarge", current.HudMargin, ("normaal", HudMargin.Normal), ("ruim", HudMargin.Wide), ("extra", HudMargin.Extra)),
             HudAutoWide = Flag("hudAutoBreed", current.HudAutoWide),
             // one switch here for two there: off when either was off, so nothing is read that was refused

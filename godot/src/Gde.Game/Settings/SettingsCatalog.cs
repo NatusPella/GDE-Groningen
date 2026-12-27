@@ -143,6 +143,10 @@ public static class SettingsCatalog
 
         group = "game";
         Toggle("autosave", "opslaan", s => s.Autosave, (s, v) => s with { Autosave = v });
+        Toggle("shopsopen", "thuis", s => s.ShopsAlwaysOpen, (s, v) => s with { ShopsAlwaysOpen = v }, words: "winkels altijd open openingstijden horeca");
+        Toggle("alldoors", "thuis", s => s.AllDoorsOpen, (s, v) => s with { AllDoorsOpen = v }, words: "deuren open woningen aanbellen sleutel toegankelijkheid");
+        Choice("footballcuts", "camera", [Gde.Football.CameraCuts.Off, Gde.Football.CameraCuts.DeadBall, Gde.Football.CameraCuts.Broadcast],
+            s => s.FootballCuts, (s, v) => s with { FootballCuts = v }, words: "voetbal camera wissels wedstrijd");
         Toggle("helpoffer", "hulp", s => s.HelpOffer, (s, v) => s with { HelpOffer = v }, words: "hulp aanbieden mislukt makkelijker");
         Toggle("careerfilms", "camera", s => s.CareerFilms, (s, v) => s with { CareerFilms = v }, words: "filmmomenten loopbaan filmpjes");
         Choice("rage", "waarschuwing", [RageLevel.Off, RageLevel.Little, RageLevel.Normal, RageLevel.Often],
@@ -209,6 +213,7 @@ public static class SettingsCatalog
 
         group = "screen";
         Choice("hud", "overzicht", [HudMode.Slim, HudMode.All, HudMode.Minimal], s => s.Hud, (s, v) => s with { Hud = v });
+        Toggle("routearrows", "route", s => s.RouteArrows, (s, v) => s with { RouteArrows = v }, words: "route pijlen afslag navigatie");
         Toggle("minimap", "kaart", s => s.Minimap, (s, v) => s with { Minimap = v }, words: "kaartje");
         Slider("mapzoom", "zoek", GameSettings.MinMapZoom, GameSettings.MaxMapZoom, s => s.MinimapZoom, (s, v) => s with { MinimapZoom = v }, NoMinimap,
             unit: SliderUnit.Times, words: "kaartzoom");

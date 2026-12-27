@@ -336,6 +336,7 @@ public partial class Main
         var onFoot = !_driving && !Carried;
         TellRoadRage();
         FollowGears();
+        FollowAccess();
         FollowPicture(delta);
         _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);

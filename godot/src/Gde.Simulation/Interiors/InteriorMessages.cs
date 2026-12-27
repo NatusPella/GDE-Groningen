@@ -5,6 +5,7 @@ namespace Gde.Interiors;
 public sealed record EnterBuilding(PlayerId Player, long Building) : ICommand;
 public sealed record LeaveBuilding(PlayerId Player) : ICommand;
 public sealed record SetSneaking(PlayerId Player, bool Sneaking) : ICommand;
+public sealed record SetDoorAccess(PlayerId Player, bool ShopsAlwaysOpen, bool AllDoorsOpen) : ICommand;
 public sealed record StartLockPick(PlayerId Player, long Building) : ICommand;
 public sealed record PressLockPick(PlayerId Player) : ICommand;
 public sealed record KickDoor(PlayerId Player, long Building) : ICommand;
