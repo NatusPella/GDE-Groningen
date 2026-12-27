@@ -71,7 +71,13 @@ public sealed partial class StreetSceneSystem
 
     public void Handle(ICommand command, SimContext context)
     {
-        if (command is not StreetHelp help || context.Find(help.Player) is not { } player) return;
+        // apart: the closure below would otherwise be made for every command of the game
+        if (command is StreetHelp help) Help(help, context);
+    }
+
+    private void Help(StreetHelp help, SimContext context)
+    {
+        if (context.Find(help.Player) is not { } player) return;
         var (scene, kind) = StreetDeeds.Near(this, player.Position, _helped.Contains);
         if (scene == 0) return;
         _helped.Add(scene);
