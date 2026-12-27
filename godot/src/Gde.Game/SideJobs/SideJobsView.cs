@@ -17,6 +17,7 @@ public sealed partial class SideJobsView : Node3D
     private readonly List<(SideJobDef Job, Node3D Node)> _spots = [];
     private readonly Node3D[] _dots = new Node3D[DotCount];
     private Node3D _goal = null!;
+    private readonly Carried _atMarker = new(false), _aboard = new(true);
     private Label _prompt = null!, _title = null!, _body = null!, _keys = null!, _message = null!;
     private PanelContainer _panel = null!;
     private MeterBar _meter = null!;
@@ -133,6 +134,17 @@ public sealed partial class SideJobsView : Node3D
             Put(_dots[i], on, on ? view.Dots[i].Where.X : 0, on ? view.Dots[i].Where.Y : 0, 2.5f);
         }
 
+        _atMarker.Show(this, working && goal is not null ? view.AtMarker : SideJobLoad.None);
+        if (goal is { } load) Put(_atMarker.Node, _atMarker.Node.Visible, load.X, load.Y, (float)load.Height);
+        _aboard.Show(this, working ? view.Aboard : SideJobLoad.None);
+        if (_aboard.Node.Visible)
+        {
+            // behind the driver, riding along: on the back of a bike it shows, in a closed cab it does not
+            var (at, heading) = _controller.Pose;
+            Put(_aboard.Node, true, at.X - Math.Cos(heading) * 0.8, at.Y - Math.Sin(heading) * 0.8, (float)at.Height + 0.55f);
+            _aboard.Node.Rotation = new Vector3(0, (float)(Math.PI / 2 - heading), 0);
+        }
+
         _meter.Show(working ? view.Meter : null, view.MeterFrom, view.MeterTo);
         _message.Text = _controller.Message;
         var invitation = _controller.Invitation;
@@ -172,6 +184,35 @@ public sealed partial class SideJobsView : Node3D
                 && _controller.Input(SideJobInput.Choice, (int)(key.PhysicalKeycode - Key.Key1) + 1);
         if (used) _textWait = 0;
         return used;
+    }
+
+    /// <summary>The passenger or the cargo of a job as a model, built when the kind changes.</summary>
+    private sealed class Carried(bool riding)
+    {
+        private SideJobLoad _kind;
+        public Node3D Node { get; private set; } = new() { Visible = false };
+
+        public void Show(Node parent, SideJobLoad kind)
+        {
+            if (Node.GetParent() is null) parent.AddChild(Node);
+            Node.Visible = kind != SideJobLoad.None;
+            if (kind == _kind) return;
+            _kind = kind;
+            foreach (var child in Node.GetChildren()) child.QueueFree();
+            if (kind == SideJobLoad.Person)
+            {
+                var figure = new Gde.Cutscenes.Figure(new Color(0.2f, 0.45f, 0.55f));
+                Node.AddChild(figure);
+                figure.Pose(riding ? "idle" : "wave", 0, riding ? 0.5f : 0, 0);
+            }
+            else if (kind != SideJobLoad.None)
+            {
+                var colour = new StandardMaterial3D { AlbedoColor = kind == SideJobLoad.Parcels ? new Color(0.65f, 0.5f, 0.3f) : new Color(0.4f, 0.3f, 0.18f) };
+                var size = kind == SideJobLoad.Parcels ? 0.35f : 0.6f;
+                foreach (var at in new[] { new Vector3(0, size / 2, 0), new Vector3(size, size / 2, 0), new Vector3(size / 2, size * 1.5f, 0) })
+                    Node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * (size * 0.95f) }, MaterialOverride = colour, Position = at - new Vector3(size / 2, 0, 0) });
+            }
+        }
     }
 
     private sealed partial class MeterBar : Control

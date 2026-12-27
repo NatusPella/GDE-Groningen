@@ -115,6 +115,9 @@ public sealed class RideRun(SideJobDef def) : JobRun(def)
         var leg = _legs[_at];
         view.Goal = new TextKey(leg.Stage.Label);
         view.Marker = leg.Target;
+        // a bus takes people along, the other rides take goods
+        var load = Def.Vehicle is "stadsbus" or "midibus" ? SideJobLoad.Person : Def.Vehicle is "bakwagen" or "tankwagen" or "klusbus" or "bezorgbus" or "pakezel" or "bakfiets" or "transportfiets" or "fatbike" ? SideJobLoad.Crates : SideJobLoad.None;
+        (view.AtMarker, view.Aboard) = (load, _at > 0 ? load : SideJobLoad.None);
         for (var i = _at + 1; i < _legs.Count && view.Dots.Count < 5; i++) view.Dots.Add(new SideJobMarker(_legs[i].Target, new TextKey(_legs[i].Stage.Label)));
     }
 }

@@ -103,6 +103,7 @@ public sealed class FreightRun(SideJobDef def) : JobRun(def)
         view.Prompt = new TextKey($"sidejobs.cargo.{_cargo.Id}");
         view.Goal = _phase switch { Phase.Couple => Texts.Couple, Phase.Load => Texts.Loading, Phase.Haul => Texts.Haul, _ => Texts.Unload };
         view.Marker = _phase is Phase.Couple or Phase.Load ? _trailer : _destination;
+        (view.AtMarker, view.Aboard) = _phase switch { Phase.Load => (SideJobLoad.Crates, SideJobLoad.None), Phase.Haul or Phase.Unload => (SideJobLoad.None, SideJobLoad.Crates), _ => (SideJobLoad.None, SideJobLoad.None) };
         (view.Done, view.Total, view.Quality, view.Value, view.Target) = ((int)_phase, 4, _load / 100, _phase is Phase.Load or Phase.Unload ? _left : _elapsed, _price);
     }
 }

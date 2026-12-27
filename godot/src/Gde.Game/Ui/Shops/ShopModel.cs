@@ -40,7 +40,10 @@ public sealed record EntryAction(string Id, Line Label, ICommand Command, long P
 public sealed record StatBar(Line Label, double Now, double? After = null, Line? Value = null);
 
 public sealed record Entry(string Id, Line Title, Line? Description, EntryStatus Status, Line? Chip,
-    IReadOnlyList<EntryAction> Actions, IReadOnlyList<StatBar> Stats, Line? Effect = null);
+    IReadOnlyList<EntryAction> Actions, IReadOnlyList<StatBar> Stats, Line? Effect = null, VehiclePreview? Preview = null);
+
+/// <summary>A vehicle to show turning: with these upgrades on it.</summary>
+public sealed record VehiclePreview(string Vehicle, Gde.Vehicles.TuningParts Parts);
 
 public sealed record Section(Line Title, IReadOnlyList<Entry> Entries, Line? Note = null);
 
