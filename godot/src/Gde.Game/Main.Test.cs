@@ -22,6 +22,7 @@ public partial class Main
 {
     private string? _shots;
     private Queue<string> _films = new();
+    private Gde.Cutscenes.CutsceneDef? _madeFilm;
     private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
     private double[] _shotAt = [3, 11, 19, 28];
@@ -148,22 +149,24 @@ public partial class Main
     private void ShootFilms()
     {
         var id = _films.Peek();
-        // the return scenes (return.f1-pan) are made on the spot
-        if (_director!.Film(id) is null && Gde.Story.ReturnScenes.All.FirstOrDefault(s => Gde.Cutscenes.ReturnFilm.SceneId(s) == id) is { } back)
+        // the return scenes (return.f1-pan) are made on the spot; the library of films does not hold those
+        if (_madeFilm?.Id != id && Gde.Story.ReturnScenes.All.FirstOrDefault(r => Gde.Cutscenes.ReturnFilm.SceneId(r) == id) is { } back)
         {
             var (made, spoken) = Gde.Cutscenes.ReturnFilm.Build(back, T);
+            // not behind whatever a new game opens with
+            _director!.Reset();
             _director.Play(made, spoken);
-            (_filmShot, _filmFrames) = (-1, 0);
+            (_madeFilm, _filmShot, _filmFrames) = (made, -1, 0);
             return;
         }
-        if (_director.Film(id) is not { } film)
+        if ((_madeFilm?.Id == id ? _madeFilm : _director!.Film(id)) is not { } film)
         {
             GD.PushError("no film " + id);
             _films.Dequeue();
             if (_films.Count == 0) Quit();
             return;
         }
-        if (_director.Showing != id)
+        if (_director!.Showing != id)
         {
             if (_director.Playing) return;
             // a return scene is queued already

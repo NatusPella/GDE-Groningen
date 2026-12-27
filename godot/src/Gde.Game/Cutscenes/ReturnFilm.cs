@@ -47,8 +47,8 @@ public static class ReturnFilm
             Lines = cues,
             Actors =
             [
-                new ActorDef("tessa", tessa, new Ref(kitchen ? 0 : 180, null, null), "idle", 0.46, null, "#b23a48", false, true),
-                new ActorDef("tammo", tammo, new Ref(180, null, null), "idle", 0.46, null, "#2f6f9f", false),
+                new ActorDef("tessa", tessa, new Ref(kitchen ? 0 : 180, null, null), "rest", 0.46, null, "#b23a48", false, true),
+                new ActorDef("tammo", tammo, new Ref(180, null, null), "rest", 0.46, null, "#2f6f9f", false),
             ],
             Props = [],
             Cues = [],
