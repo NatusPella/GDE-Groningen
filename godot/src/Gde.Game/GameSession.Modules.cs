@@ -38,6 +38,7 @@ public sealed partial class GameSession
     public CombatCatalog CombatCatalog { get; private set; } = null!;
     public CombatSystem Combat { get; private set; } = null!;
     public ArenaSystem Arena { get; private set; } = null!;
+    public Gde.Moves.ColourSystem Colours { get; } = new();
     public CombatSurroundings CombatSurroundings { get; private set; } = null!;
     public ActivitySystem Activities { get; private set; } = null!;
     public FootballCareerSystem Football { get; private set; } = null!;
@@ -138,6 +139,7 @@ public sealed partial class GameSession
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Gde.Anim.PostureSystem());
+        Simulation.Add(Colours);
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);
