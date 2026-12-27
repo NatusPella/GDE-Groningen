@@ -20,8 +20,10 @@ public partial class CutsceneView : Node3D
     private readonly int[] _seeds;
     private readonly (double X, double Y)[] _stood;
     private readonly Node3D[] _props;
+    private readonly Node3D?[] _wings;
     private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false };
     private double _last = -1;
+    private readonly List<(double X, double Y)> _targets = [];
     private readonly double _base;
     private Node3D? _room;
 
@@ -44,6 +46,9 @@ public partial class CutsceneView : Node3D
         _stood = new (double, double)[def.Actors.Length];
         _props = def.Props.Select(p => model(p.Kind) ?? Shapes.Prop(p.Kind, p.Foot)).ToArray();
         foreach (var p in _props) AddChild(p);
+        _wings = new Node3D?[_props.Length];
+        for (var i = 0; i < _props.Length; i++)
+            if (def.Props[i].Kind == "duif") _props[i].AddChild(_wings[i] = Shapes.Box(new Vector3(0.46f, 0.015f, 0.11f), new Vector3(0, 0.11f, 0), new Color(0.45f, 0.47f, 0.52f)));
         AddChild(_rim);
         AddChild(Camera);
         for (var i = 0; i < def.Actors.Length; i++)
@@ -59,6 +64,8 @@ public partial class CutsceneView : Node3D
     private void Stage(double t, double originX, double originY, float delta)
     {
         _people.Begin();
+        var camera = _choreography.Camera(t);
+        var subjects = Subjects(t);
         for (var i = 0; i < _def.Actors.Length; i++)
         {
             var pose = _choreography.Actor(i, t);
@@ -66,6 +73,8 @@ public partial class CutsceneView : Node3D
             var (wasX, wasY) = _stood[i];
             _stood[i] = (x, y);
             if (!pose.Visible) continue;
+            var (head, half) = _choreography.Head(i, t);
+            if (subjects.Count > 0 && !subjects.Contains(i) && FilmSight.Looms(camera, head, half)) continue;
             var speed = delta > 0 ? Math.Min(6, Math.Sqrt((x - wasX) * (x - wasX) + (y - wasY) * (y - wasY)) / delta) : 0;
             var height = _base + pose.At.H;
             var action = pose.Anim switch
@@ -100,6 +109,7 @@ public partial class CutsceneView : Node3D
     /// <summary>Takes the figures off the screen.</summary>
     public void Strike()
     {
+        foreach (var name in (ReadOnlySpan<string>)["gde_film_eye", "gde_film_a", "gde_film_b", "gde_film_c"]) Sight(name, null);
         _people.Begin();
         _people.Draw(1, 0, 0, Camera, 0);
     }
@@ -153,6 +163,7 @@ public partial class CutsceneView : Node3D
             _props[i].Position = Place(pose.At, originX, originY);
             _props[i].Rotation = new Vector3(0, Yaw(pose.Facing), 0);
             _props[i].Scale = Vector3.One;
+            if (_wings[i] is { } wings) wings.Visible = pose.At.H > 0.25 && _choreography.Prop(i, t + 0.05).At != pose.At;
             if (_choreography.PropAnim(i, t) is { } anim) Cat(_props[i], anim, (float)t);
         }
         var camera = _choreography.Camera(t);
@@ -160,24 +171,35 @@ public partial class CutsceneView : Node3D
         var look = Place(camera.Look, originX, originY);
         if (_def.Set is null && clear is not null && camera.At.H < 6)
         {
-            var (lx, ly) = World(camera.Look);
-            var (cx, cy) = World(camera.At);
-            for (var part = 1.0; part > 0.3; part -= 0.15)
-            {
-                if (!clear(lx, ly, lx + (cx - lx) * part, ly + (cy - ly) * part)) continue;
-                at = look.Lerp(at, (float)part);
-                break;
-            }
+            _targets.Clear();
+            foreach (var i in Subjects(t)) _targets.Add(World(_choreography.Head(i, t).At));
+            at = look.Lerp(at, (float)FilmSight.PullIn(World(camera.Look), World(camera.At), _targets, clear));
         }
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_def.Set is not null) PlaceRoom(originX, originY);
+        ClearSight(t, at, look, originX, originY);
         Lights(t, at, look);
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);
     }
+
+    private IReadOnlyList<int> Subjects(double t) => _choreography.Subjects(_choreography.ShotIndex(t), t);
+
+    // no plant between the camera and what the shot is about (FilmSight)
+    private void ClearSight(double t, Vector3 eye, Vector3 look, double originX, double originY)
+    {
+        var subjects = Subjects(t);
+        Sight("gde_film_eye", eye);
+        Sight("gde_film_a", look);
+        Sight("gde_film_b", subjects.Count > 0 ? Place(_choreography.Head(subjects[0], t).At, originX, originY) : null);
+        Sight("gde_film_c", subjects.Count > 1 ? Place(_choreography.Head(subjects[1], t).At, originX, originY) : null);
+    }
+
+    private static void Sight(string name, Vector3? at) =>
+        RenderingServer.GlobalShaderParameterSet(name, at is { } a ? new Vector4(a.X, a.Y, a.Z, 1) : Vector4.Zero);
 
     // the cat of the films: what it does shows in its whole body
     private static void Cat(Node3D cat, string anim, float time)

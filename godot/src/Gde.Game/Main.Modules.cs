@@ -243,6 +243,7 @@ public partial class Main
             if (!filming) _camera.MakeCurrent();
             // a film has the screen to itself: only its own layer and the subtitles stay
             _hud!.Dashboard(!filming);
+            _hud.FilmSubtitles(filming);
             if (filming) _curtain.Close(this, _director.Overlay, _hud);
             else _curtain.Open();
         };

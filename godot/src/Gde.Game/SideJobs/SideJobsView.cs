@@ -1,4 +1,6 @@
+using Gde.Game.Characters;
 using Gde.Game.Controls;
+using Gde.Pedestrians;
 using Gde.Core;
 using Gde.SideJobs;
 using Gde.Game.Ui;
@@ -17,7 +19,8 @@ public sealed partial class SideJobsView : Node3D
     private readonly List<(SideJobDef Job, Node3D Node)> _spots = [];
     private readonly Node3D[] _dots = new Node3D[DotCount];
     private Node3D _goal = null!;
-    private readonly Carried _atMarker = new(false), _aboard = new(true);
+    private readonly Carried _atMarker = new(), _aboard = new();
+    private CharacterRenderer? _people;
     private Label _prompt = null!, _title = null!, _body = null!, _keys = null!, _message = null!;
     private PanelContainer _panel = null!;
     private MeterBar _meter = null!;
@@ -134,9 +137,11 @@ public sealed partial class SideJobsView : Node3D
             Put(_dots[i], on, on ? view.Dots[i].Where.X : 0, on ? view.Dots[i].Where.Y : 0, 2.5f);
         }
 
-        _atMarker.Show(this, working && goal is not null ? view.AtMarker : SideJobLoad.None);
+        var waiting = working && goal is not null ? view.AtMarker : SideJobLoad.None;
+        var riding = working ? view.Aboard : SideJobLoad.None;
+        _atMarker.Show(this, waiting);
         if (goal is { } load) Put(_atMarker.Node, _atMarker.Node.Visible, load.X, load.Y, (float)load.Height);
-        _aboard.Show(this, working ? view.Aboard : SideJobLoad.None);
+        _aboard.Show(this, riding);
         if (_aboard.Node.Visible)
         {
             // behind the driver, riding along: on the back of a bike it shows, in a closed cab it does not
@@ -144,6 +149,7 @@ public sealed partial class SideJobsView : Node3D
             Put(_aboard.Node, true, at.X - Math.Cos(heading) * 0.8, at.Y - Math.Sin(heading) * 0.8, (float)at.Height + 0.55f);
             _aboard.Node.Rotation = new Vector3(0, (float)(Math.PI / 2 - heading), 0);
         }
+        Passengers(delta, originX, originY, focusX, focusY, waiting == SideJobLoad.Person ? goal : null, riding == SideJobLoad.Person);
 
         _meter.Show(working ? view.Meter : null, view.MeterFrom, view.MeterTo);
         _message.Text = _controller.Message;
@@ -186,32 +192,47 @@ public sealed partial class SideJobsView : Node3D
         return used;
     }
 
-    /// <summary>The passenger or the cargo of a job as a model, built when the kind changes.</summary>
-    private sealed class Carried(bool riding)
+    private const long Waiting = 1, Riding = 2;
+    private const int Passenger = 4127;
+
+    // the passenger of a job: a real figure, waiting at the marker or on the seat behind the driver
+    private void Passengers(double delta, double originX, double originY, double focusX, double focusY, WorldPos? waiting, bool riding)
+    {
+        if (_people is null)
+        {
+            if (waiting is null && !riding) return;
+            AddChild(_people = CharacterRenderer.Create());
+        }
+        _people.Begin();
+        if (waiting is { } at)
+            _people.Set(Waiting, at, Math.Atan2(focusY - at.Y, focusX - at.X), 0, Passenger, AgeGroup.Adult, CharacterAction.Wave);
+        if (riding)
+        {
+            var (pose, heading) = _controller.Pose;
+            var seat = new WorldPos(pose.X - Math.Cos(heading) * 0.6, pose.Y - Math.Sin(heading) * 0.6, pose.Height + 0.85 - _people.SeatContact(Passenger));
+            _people.Set(Riding, seat, heading, 0, Passenger, AgeGroup.Adult, CharacterAction.Passenger);
+        }
+        _people.Draw(1, originX, originY, GetViewport().GetCamera3D(), (float)delta);
+    }
+
+    /// <summary>The cargo of a job as a model, built when the kind changes.</summary>
+    private sealed class Carried
     {
         private SideJobLoad _kind;
-        public Node3D Node { get; private set; } = new() { Visible = false };
+        public Node3D Node { get; } = new() { Visible = false };
 
         public void Show(Node parent, SideJobLoad kind)
         {
             if (Node.GetParent() is null) parent.AddChild(Node);
-            Node.Visible = kind != SideJobLoad.None;
+            Node.Visible = kind is not (SideJobLoad.None or SideJobLoad.Person);
             if (kind == _kind) return;
             _kind = kind;
             foreach (var child in Node.GetChildren()) child.QueueFree();
-            if (kind == SideJobLoad.Person)
-            {
-                var figure = new Gde.Cutscenes.Figure(new Color(0.2f, 0.45f, 0.55f));
-                Node.AddChild(figure);
-                figure.Pose(riding ? "idle" : "wave", 0, riding ? 0.5f : 0, 0);
-            }
-            else if (kind != SideJobLoad.None)
-            {
-                var colour = new StandardMaterial3D { AlbedoColor = kind == SideJobLoad.Parcels ? new Color(0.65f, 0.5f, 0.3f) : new Color(0.4f, 0.3f, 0.18f) };
-                var size = kind == SideJobLoad.Parcels ? 0.35f : 0.6f;
-                foreach (var at in new[] { new Vector3(0, size / 2, 0), new Vector3(size, size / 2, 0), new Vector3(size / 2, size * 1.5f, 0) })
-                    Node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * (size * 0.95f) }, MaterialOverride = colour, Position = at - new Vector3(size / 2, 0, 0) });
-            }
+            if (!Node.Visible) return;
+            var colour = new StandardMaterial3D { AlbedoColor = kind == SideJobLoad.Parcels ? new Color(0.65f, 0.5f, 0.3f) : new Color(0.4f, 0.3f, 0.18f) };
+            var size = kind == SideJobLoad.Parcels ? 0.35f : 0.6f;
+            foreach (var at in new[] { new Vector3(0, size / 2, 0), new Vector3(size, size / 2, 0), new Vector3(size / 2, size * 1.5f, 0) })
+                Node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * (size * 0.95f) }, MaterialOverride = colour, Position = at - new Vector3(size / 2, 0, 0) });
         }
     }
 

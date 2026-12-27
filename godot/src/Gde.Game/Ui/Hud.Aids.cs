@@ -23,6 +23,7 @@ public partial class Hud
     private DialectHelp _dialect = null!;
     private Label _captionLines = null!;
     private int _captionsShown = -1;
+    private bool _filming;
     private VBoxContainer _subtitles = null!;
     private WorldPos? _walked;
     private string? _spokenGoal, _spokenPrompt, _focusSetting;
@@ -63,12 +64,24 @@ public partial class Hud
         _narrator.Enabled = settings.Narration;
         var size = (int)Math.Round(SubtitleBase * (settings.SubtitleSize switch { SubtitleSize.Large => 1.25, SubtitleSize.Larger => 1.5, _ => 1.0 }));
         _subtitle.AddThemeFontSizeOverride("font_size", size);
-        var alpha = settings.SubtitleBack switch { SubtitleBack.Soft => 0.55f, SubtitleBack.Full => 1f, _ => 0f };
+        Plate(settings.SubtitleBack);
+        if (!settings.Lessons) _hints.Clear();
+    }
+
+    /// <summary>Over the picture of a film a line always has a plate, a soft one at least.</summary>
+    public void FilmSubtitles(bool filming)
+    {
+        _filming = filming;
+        Plate(_settings.Current.SubtitleBack);
+    }
+
+    private void Plate(SubtitleBack back)
+    {
+        var alpha = back switch { SubtitleBack.Full => 1f, SubtitleBack.Soft => 0.55f, _ => _filming ? 0.55f : 0f };
         var box = new StyleBoxFlat { BgColor = new Color(0, 0, 0, alpha) };
         box.SetCornerRadiusAll(6);
         box.SetContentMarginAll(8);
         _subtitle.AddThemeStyleboxOverride("normal", box);
-        if (!settings.Lessons) _hints.Clear();
     }
 
     /// <summary>A spoken line, with the Dutch under a Gronings or Frisian one.</summary>
