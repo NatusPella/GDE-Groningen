@@ -644,5 +644,21 @@
  "economy.vehicle.wiekenwubbo.desc": "Tweezits helikopter. Landt op elk plat stuk: het weiland, een plat dak of je eigen helidek",
  "economy.vehicle.wiekenwubbo.name": "Wieken Wubbo",
  "economy.vehicle.zeilboot.desc": "Geen motor: zeil aanhalen met {Q}, vieren met {Z} en kruisen tegen de wind",
- "economy.vehicle.zeilboot.name": "Zeilboot Lekker Windje"
+ "economy.vehicle.zeilboot.name": "Zeilboot Lekker Windje",
+  "economy.item.tabak_eierbal.name": "Eierbal",
+  "economy.item.tabak_eierbal.desc": "Warm uit de automaat naast de deur",
+  "economy.item.tabak_koek.name": "Grunneger koek",
+  "economy.item.tabak_koek.desc": "Plak kruidkoek voor onderweg",
+  "economy.item.tabak_drop.name": "Zak zoute drop",
+  "economy.item.tabak_drop.desc": "Dubbelzout, voor de echte Stadjer",
+  "economy.item.tabak_kauwgom.name": "Kauwgom \"Frisse Adem\"",
+  "economy.item.tabak_kauwgom.desc": "Voor na de eierbal",
+  "economy.item.eikea_ballen.name": "Gehaktballetjes \"Kötbullen\"",
+  "economy.item.eikea_ballen.desc": "Tien stuks met jam en jus",
+  "economy.item.eikea_hotdog.name": "Hotdog bij de kassa",
+  "economy.item.eikea_hotdog.desc": "Eentje voor onderweg, één euro",
+  "economy.item.eikea_eierbal.name": "Eierbal \"Äggbål\"",
+  "economy.item.eikea_eierbal.desc": "Zweeds? Nee hoor, gewoon Gronings",
+  "economy.item.eikea_tas.name": "Grote blauwe tas",
+  "economy.item.eikea_tas.desc": "Onverwoestbaar. Werkt ook als pantser"
 }
