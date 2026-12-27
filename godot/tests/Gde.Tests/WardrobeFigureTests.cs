@@ -185,6 +185,9 @@ public static class WardrobeFigureTests
                 var figure = pack.CastDressed(name, Head, level);
                 Sound(figure, name);
                 Check.That(figure.Chunks.Any(c => c.Source == "body" && c.Indices > 0), name);
+                var cap = pack.Cast(name).Cap;
+                if (cap is "cap" or "beanie" or "flatcap")
+                    Check.That(figure.Chunks.Any(c => c.Source is "pet" or "mutsje" or "platpet" && c.Indices > 0), $"{name} has its cap");
             }
         Check.That(pack.Figures.Contains("politie") && pack.Figures.Contains("politie_vrouw"), "police");
         Check.That(pack.FigureOf("berend-bos") is not null, "a speaker finds the figure");

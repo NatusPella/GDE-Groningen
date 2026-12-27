@@ -18,7 +18,7 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     private const double Reach = 5;
 
     /// <summary>The flat of Tammo and Tessa in Paddepoel (game/js/home.js), everybody's from the start.</summary>
-    private static readonly Home Flat = new(null, new("street.home.flat"), new("street.home.flat.address"), HomeStart.DoorX, HomeStart.DoorY);
+    public static readonly Home Flat = new(null, new("street.home.flat"), new("street.home.flat.address"), HomeStart.DoorX, HomeStart.DoorY);
 
     private static readonly (string Key, double Hour)[] Waking = [("morning", 7.5), ("noon", 13), ("evening", 21.5), ("night", 1)];
 

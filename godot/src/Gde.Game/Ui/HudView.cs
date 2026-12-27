@@ -254,7 +254,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         var size = _promptCard.GetCombinedMinimumSize();
         var spot = _promptAt is { } at ? new Vector2(at.X - size.X / 2, at.Y - size.Y) : default;
-        var there = _promptAt is not null && new Rect2(Vector2.Zero, Size).Encloses(new Rect2(spot, size));
+        // low on the screen it would lie over the subtitles and the map: then it stays in its column, which they respect
+        var there = _promptAt is not null && new Rect2(0, 0, Size.X, Size.Y * 0.6f).Encloses(new Rect2(spot, size));
         var parent = there ? _floating : _low;
         if (_promptCard.GetParent() != parent)
         {

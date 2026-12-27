@@ -191,10 +191,29 @@ public sealed class FigurePack
         var into = new Builder();
         into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"), who.Stubble);
         if (meshes[level] >= 0) into.Add("body", Read(meshes[level]), _figureGroups, 0, false, false);
-        var shell = Style(rig, who.HairStyle).Meshes[who.Capped ? 1 : 0];
+        var hat = false;
+        // the JavaScript game built a person's cap at run time, so the bake has none: the wardrobe's hat goes on, else
+        // the hair is pressed flat under a cap that is not there
+        if (!who.Capped && who.Cap is { } cap && CastHat(cap) is { } worn && _items[worn.Id].Meshes[rig].TryGetValue("@" + who.Head, out var colors))
+        {
+            var color = Math.Min(worn.Color, colors.Length - 1);
+            var mesh = colors[color][level == 1 ? 0 : level];
+            if (mesh >= 0) into.Add(worn.Id, Read(mesh), _items[worn.Id].Groups, color, false, false);
+            hat = mesh >= 0;
+        }
+        var shell = Style(rig, who.HairStyle).Meshes[who.Capped || hat ? 1 : 0];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
         return into.Build();
     }
+
+    // the police cap is baked with the uniform
+    private static (string Id, int Color)? CastHat(string cap) => cap switch
+    {
+        "cap" => ("pet", 1),
+        "beanie" => ("mutsje", 0),
+        "flatcap" => ("platpet", 1),
+        _ => null,
+    };
 
     // the skin and underwear, without what the clothes cover
     private void Body(Builder into, int rig, int level, List<string> worn)

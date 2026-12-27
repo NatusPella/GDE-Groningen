@@ -1,14 +1,17 @@
 using Gde.Core;
 using Gde.Economy;
+using Gde.Game.Characters;
 using Gde.Game.Controls;
+using Gde.Rooms;
 using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Street;
 
 /// <summary>
-/// The own flat from inside, with the furniture where this player put it: a small world of its own over the screen.
-/// Local to the player; the street goes on meanwhile.
+/// The own home from inside: a small world of its own over the screen, entered and left through a fade. The tower flat
+/// is the one of the JavaScript game (FlatScene) with its bed, closet, fridge, laptop and front door; the other homes
+/// show their floor plan. Local to the player; the street goes on meanwhile.
 /// </summary>
 public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<TextKey, string> texts) : CanvasLayer
 {
@@ -18,17 +21,80 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private const float Height = 2.6f, Eye = 1.6f;
     private const double Speed = 2.2;
 
-    private RoomWalk _walk = null!;
+    private RoomWalk? _walk;
     private Camera3D _camera = null!;
     private double _x, _z, _yaw, _pitch;
 
-    public bool Open => IsInsideTree() && Visible;
+    /// <summary>Who walks in: the own look and whether that is Tessa.</summary>
+    public Func<PlayerId, (PersonStyle Style, bool Tessa)>? Who { get; set; }
+    public Func<double>? Hour { get; set; }
+    public Action<ICommand>? Command { get; set; }
+    public Action<string>? Say { get; set; }
+    public Action? Closet { get; set; }
+    /// <summary>The page of the home: sleeping, the garage, the board with homes.</summary>
+    public Action? Desk { get; set; }
+    /// <summary>A screen of the game lies over the room and has the keys.</summary>
+    public Func<bool>? Covered { get; set; }
+    /// <summary>The room took over the screen (true) or gave it back (false).</summary>
+    public event Action<bool>? Shown;
 
-    public void Show(PlayerId me)
+    private const double FadeOut = 0.32, FadeIn = 0.42;
+
+    private enum Phase { Closed, Entering, Inside, Leaving }
+
+    private Phase _phase;
+    private ColorRect? _black;
+    private double _fade, _heading, _speed;
+    private PlayerId _me;
+    private FlatScene? _flat;
+    private bool _tower;
+    private PersonStyle? _style;
+    private bool _tessa;
+    private int _companion;
+
+    public bool Open => _phase != Phase.Closed;
+
+    /// <summary>What the key does here, for the HUD.</summary>
+    public string Prompt { get; private set; } = "";
+
+    /// <summary>Walks in: through black, to the spot inside the front door or to a named place in the flat.</summary>
+    public void Show(PlayerId me, string? spot = null)
     {
+        if (Open) return;
+        _me = me;
+        _spot = spot;
+        _phase = Phase.Entering;
+        _fade = 0;
+        Visible = true;
+        Black();
+    }
+
+    private string? _spot;
+
+    /// <summary>Stands the player at a named thing of the flat, for screenshots.</summary>
+    public void Go(string spot)
+    {
+        if (_walk is not null && Array.Find(FlatModel.Uses, u => u.Id == spot) is { Id: not null } use) (_x, _z) = _walk.Entrance(use.X, use.Z);
+    }
+
+    private void Black()
+    {
+        if (_black is null)
+        {
+            AddChild(_black = new ColorRect { Color = Colors.Transparent, MouseFilter = Control.MouseFilterEnum.Ignore });
+            _black.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        }
+        MoveChild(_black, -1);
+        _black.Color = new Color(0, 0, 0, (float)_fade);
+    }
+
+    private void Build()
+    {
+        var me = _me;
         var (id, plan, palette) = Layout!(me);
         float width = (float)plan.W, depth = (float)plan.D;
-        foreach (var child in GetChildren()) child.QueueFree();
+        Clear();
+        _tower = InTower(id);
         var screen = new SubViewportContainer { Stretch = true };
         screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(screen);
@@ -36,23 +102,33 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         Atmosphere.EdgeSmoothing.Apply(viewport);
         screen.AddChild(viewport);
 
-        viewport.AddChild(new WorldEnvironment
-        {
-            Environment = new Godot.Environment
-            {
-                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.55f, 0.72f, 0.88f),
-                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.6f,
-            },
-        });
-        viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 30, 0), LightEnergy = 0.6f });
-        Box(viewport, width / 2, -0.05f, depth / 2, width, 0.1f, depth, Hex(palette.Floor));
+        _flat = null;
         var wall = Hex(palette.Wall);
-        // the plan leaves the window side open; here it is a wall as well
-        foreach (var w in plan.Walls.Append([0, 0, width, 0]))
+        if (_tower)
         {
-            var length = new Vector2(w[2] - w[0], w[3] - w[1]).Length();
-            Box(viewport, (w[0] + w[2]) / 2, Height / 2, (w[1] + w[3]) / 2, Math.Abs(w[2] - w[0]) > 0.01f ? length : 0.12f, Height,
-                Math.Abs(w[3] - w[1]) > 0.01f ? length : 0.12f, wall);
+            (_style, _tessa) = Who!(me);
+            _companion = Gde.Cutscenes.FilmHeads.Seed(_tessa ? "speaker.tammo" : "speaker.tessa", !_tessa);
+            viewport.AddChild(_flat = new FlatScene(plan.Walls, wall, plan.W, plan.D, Hour!()));
+        }
+        else
+        {
+            viewport.AddChild(new WorldEnvironment
+            {
+                Environment = new Godot.Environment
+                {
+                    BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.55f, 0.72f, 0.88f),
+                    AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.6f,
+                },
+            });
+            viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 30, 0), LightEnergy = 0.6f });
+            Box(viewport, width / 2, -0.05f, depth / 2, width, 0.1f, depth, Hex(palette.Floor));
+            // the plan leaves the window side open; here it is a wall as well
+            foreach (var w in plan.Walls.Append([0, 0, width, 0]))
+            {
+                var length = new Vector2(w[2] - w[0], w[3] - w[1]).Length();
+                Box(viewport, (w[0] + w[2]) / 2, Height / 2, (w[1] + w[3]) / 2, Math.Abs(w[2] - w[0]) > 0.01f ? length : 0.12f, Height,
+                    Math.Abs(w[3] - w[1]) > 0.01f ? length : 0.12f, wall);
+            }
         }
 
         var pieces = new List<FloorBox>();
@@ -60,13 +136,15 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         {
             var box = new FloorBox(s[0], s[1], s[2], s[3]);
             pieces.Add(box);
-            Box(viewport, (float)box.X, 0.35f, (float)box.Z, s[2] - s[0], 0.7f, s[3] - s[1], Hex(palette.Fabric));
+            // the baked flat has its own furniture on these spots
+            if (!_tower) Box(viewport, (float)box.X, 0.35f, (float)box.Z, s[2] - s[0], 0.7f, s[3] - s[1], Hex(palette.Fabric));
         }
         // bought furniture has its spots in the flats of the tower
         foreach (var piece in HomeSystem.Furniture)
         {
             if (!InTower(id) || home.SpotOf(me, piece.Id) is not { } spot) continue;
             var (tall, colour) = Look(piece.Id);
+            _flat?.Replace(piece.Id);
             foreach (var box in HomeSystem.Boxes(spot))
             {
                 pieces.Add(box);
@@ -80,16 +158,23 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
 
         _walk = new RoomWalk(plan.W, plan.D, plan.Walls, pieces);
-        (_x, _z) = _walk.Entrance(InTower(id) ? 5.9 : plan.W / 2, InTower(id) ? 2.6 : 3);
-        (_yaw, _pitch) = (0, -0.15);
-        viewport.AddChild(_camera = new Camera3D { Fov = 70, Current = true });
-        Place();
-
-        var hint = UiTheme.Card(UiTheme.Label(texts(new TextKey("street.home.leave"))));
-        (hint.AnchorLeft, hint.AnchorRight, hint.AnchorTop, hint.AnchorBottom) = (0.5f, 0.5f, 0.9f, 0.9f);
-        hint.GrowHorizontal = Control.GrowDirection.Both;
-        AddChild(hint);
-        Visible = true;
+        var start = _tower ? FlatModel.Entry : (X: plan.W / 2, Z: 3.0);
+        if (_tower && _spot is not null && Array.Find(FlatModel.Uses, u => u.Id == _spot) is { Id: not null } use) start = (use.X, use.Z);
+        (_x, _z) = _walk!.Entrance(start.X, start.Z);
+        // out of the lift you look towards the glass
+        (_yaw, _pitch) = _tower ? (Math.PI, 0.65) : (0, -0.15);
+        _heading = -Math.PI / 2;
+        _speed = 0;
+        if (!_tower)
+        {
+            viewport.AddChild(_camera = new Camera3D { Fov = 70, Current = true });
+            var hint = UiTheme.Card(UiTheme.Label(texts(new TextKey("street.home.leave"))));
+            (hint.AnchorLeft, hint.AnchorRight, hint.AnchorTop, hint.AnchorBottom) = (0.5f, 0.5f, 0.9f, 0.9f);
+            hint.GrowHorizontal = Control.GrowDirection.Both;
+            AddChild(hint);
+        }
+        Place(0);
+        Black();
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -97,10 +182,30 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
     private static Color Hex(int rgb) => new(((uint)rgb << 8) | 0xffu);
 
+    /// <summary>Out through black.</summary>
     public void Close()
     {
+        if (_phase is Phase.Closed or Phase.Leaving) return;
+        if (_phase == Phase.Entering && _walk is null) Abort();
+        else _phase = Phase.Leaving;
+    }
+
+    /// <summary>Gone at once: a film, another saved game or a jump elsewhere took over.</summary>
+    public void Abort()
+    {
+        if (_phase == Phase.Closed) return;
+        var was = _walk is not null;
+        Clear();
         Visible = false;
-        foreach (var child in GetChildren()) child.QueueFree();
+        (_phase, _fade, Prompt) = (Phase.Closed, 0, "");
+        if (was) Shown?.Invoke(false);
+    }
+
+    private void Clear()
+    {
+        foreach (var child in GetChildren())
+            if (child != _black) child.QueueFree();
+        (_flat, _walk) = (null, null);
     }
 
     private static (float Height, Color Colour) Look(string piece) => piece switch
@@ -121,36 +226,125 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             Position = new Vector3(x, y, z),
         });
 
-    private void Place()
+    private void Place(double delta)
     {
-        _camera.Position = new Vector3((float)_x, Eye, (float)_z);
-        _camera.Rotation = new Vector3((float)_pitch, (float)_yaw, 0);
+        if (_flat is not null) _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _companion, _yaw, _pitch, delta);
+        else
+        {
+            _camera.Position = new Vector3((float)_x, Eye, (float)_z);
+            _camera.Rotation = new Vector3((float)_pitch, (float)_yaw, 0);
+        }
     }
 
     public override void _Process(double delta)
     {
         if (!Open) return;
-        var (side, forward) = input.Move();
-        var (turn, look) = input.Look(delta);
+        if (_phase == Phase.Entering && _walk is null)
+        {
+            _fade = Math.Min(1, _fade + delta / FadeOut);
+            Black();
+            if (_fade < 1) return;
+            Build();
+            Shown?.Invoke(true);
+            return;
+        }
+        if (_phase == Phase.Leaving && _walk is not null)
+        {
+            _fade = Math.Min(1, _fade + delta / FadeOut);
+            Black();
+            if (_fade < 1) return;
+            Clear();
+            Shown?.Invoke(false);
+            return;
+        }
+        // black has done its work, on the way in as on the way out
+        _fade = Math.Max(0, _fade - delta / FadeIn);
+        Black();
+        if (_fade <= 0 && _phase == Phase.Entering) _phase = Phase.Inside;
+        if (_phase == Phase.Leaving)
+        {
+            if (_fade > 0) return;
+            (_phase, Visible) = (Phase.Closed, false);
+            return;
+        }
+        var covered = Covered?.Invoke() ?? false;
+        var (side, forward) = covered ? default : input.Move();
+        var (turn, look) = covered ? default : input.Look(delta);
         Turn(turn, look);
         var length = Math.Sqrt(side * side + forward * forward);
+        var (was, wasZ) = (_x, _z);
         if (length > 0.05)
         {
             var step = Speed * delta / Math.Max(1, length);
             double sin = Math.Sin(_yaw), cos = Math.Cos(_yaw);
-            _walk.Move(ref _x, ref _z, (side * cos - forward * sin) * step, (-side * sin - forward * cos) * step);
+            if (_tower) _walk!.Move(ref _x, ref _z, (forward * sin - side * cos) * step, (forward * cos + side * sin) * step);
+            else _walk!.Move(ref _x, ref _z, (side * cos - forward * sin) * step, (-side * sin - forward * cos) * step);
         }
-        Place();
+        var moved = Math.Sqrt((_x - was) * (_x - was) + (_z - wasZ) * (_z - wasZ));
+        _speed = delta > 0 ? moved / delta : 0;
+        if (moved > 1e-4) _heading = Math.Atan2(_z - wasZ, _x - was);
+        Prompt = covered || !_tower ? "" : PromptFor(FlatModel.UseAt(_x, _z));
+        Place(delta);
+    }
+
+    private string T(string key) => texts(new TextKey(key));
+
+    private bool OwnBed(string use) => use == (_tessa ? "bed2" : "bed");
+
+    private string PromptFor(string? use) => use switch
+    {
+        null => "",
+        "bed" or "bed2" => T(OwnBed(use) ? "street.flat.bed" : _tessa ? "street.flat.bed.tammo" : "street.flat.bed.tessa"),
+        "wardrobe" or "wardrobe2" => T("street.flat.closet"),
+        "fridge" or "fryer" => T("street.flat.eierbal"),
+        "door" => T("street.flat.door"),
+        "roof" => T("street.flat.roof"),
+        _ => T("street.flat.desk"),
+    };
+
+    private void Use(string use)
+    {
+        switch (use)
+        {
+            // by day the page asks until when; at night you just sleep till morning
+            case "bed" or "bed2" when OwnBed(use):
+                if (Hour!() is >= 6 and < 20) Desk?.Invoke();
+                else Command?.Invoke(new Gde.Environment.ProposeTimeSkipCommand(_me, Gde.Environment.SkipKind.Sleep, 7.5));
+                break;
+            case "bed" or "bed2": Say?.Invoke(_tessa ? "street.flat.bed.not.tammo" : "street.flat.bed.not.tessa"); break;
+            case "wardrobe" or "wardrobe2": Closet?.Invoke(); break;
+            case "fridge" or "fryer": Command?.Invoke(new EatEierbalCommand(_me)); break;
+            case "door": Close(); break;
+            case "roof": Say?.Invoke("street.flat.roof.empty"); break;
+            case "desk": Desk?.Invoke(); break;
+        }
+    }
+
+    /// <summary>Night falls or the morning comes: through black, the light of the new hour behind it.</summary>
+    public void Slept()
+    {
+        if (_phase != Phase.Inside) return;
+        _spot = "bed" + (_tessa ? "2" : "");
+        (_fade, _phase) = (1, Phase.Entering);
+        Black();
+        Build();
     }
 
     // the same signs as the camera outside: yaw to the left grows, pitch is positive looking down
-    private void Turn(double yaw, double pitch) => (_yaw, _pitch) = (_yaw + yaw, Math.Clamp(_pitch - pitch, -1.2, 1.2));
+    private void Turn(double yaw, double pitch) =>
+        (_yaw, _pitch) = _tower
+            ? (_yaw + yaw, Math.Clamp(_pitch + pitch, 0.25, 1.2))
+            : (_yaw + yaw, Math.Clamp(_pitch - pitch, -1.2, 1.2));
 
-    // nothing of this reaches the street: E and the number keys do nothing from inside
+    // nothing of this reaches the street: E and the number keys do nothing out there while inside
     public override void _Input(InputEvent happened)
     {
-        if (!Open) return;
+        if (!Open || (Covered?.Invoke() ?? false)) return;
         if (input.Pressed(happened, "pause") || happened.IsActionPressed("ui_cancel")) Close();
+        else if (_phase == Phase.Inside && _tower && input.Pressed(happened, "foot_interact"))
+        {
+            if (FlatModel.UseAt(_x, _z) is { } use) Use(use);
+        }
         else if (happened is InputEventMouseMotion motion)
         {
             var (yaw, pitch) = input.Look(motion);
