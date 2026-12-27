@@ -34,6 +34,9 @@ public sealed partial class ActivityPanel : CanvasLayer
         // under the scoreboard: the HUD keeps the bottom of the screen
         _help = Centred(root, 17, 0.74f, 0.52f, 0.98f, 0.8f);
         Anchor(root, Board, 0.3f, 0.3f, 0.7f, 0.82f);
+        // in the columns of the HUD, so they never lie over its messages or the subtitles
+        Ui.UiZones.Adopt(_toast, Ui.UiZone.Top, Ui.UiTheme.ButtonSize);
+        Ui.UiZones.Adopt(_prompt, Ui.UiZone.Bottom);
     }
 
     private static void Anchor(Control root, Control child, float left, float top, float right, float bottom)

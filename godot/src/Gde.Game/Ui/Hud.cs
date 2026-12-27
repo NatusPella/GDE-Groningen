@@ -325,6 +325,7 @@ public partial class Hud : CanvasLayer
         _model.Update(input, delta, MenuOpen);
         FollowSession();
         _view.Refresh();
+        ShowGoal(input);
         SaveByItself(delta);
         Explain(delta, input);
         UpdateAids(delta, input);

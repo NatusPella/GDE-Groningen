@@ -22,6 +22,8 @@ public sealed class Lessons(Func<string> seen, Action<string> remember)
     public void Update(double delta, in LessonMoment moment, bool blocked)
     {
         if (blocked) return;
+        // an explanation of driving or walking is wrong the moment the player does the other
+        if (_current == "rijden" && !moment.Driving || _current == "lopen" && moment.Driving) (_current, _pause) = (null, Pause);
         if (_current is not null)
         {
             if ((_left -= delta) > 0) return;

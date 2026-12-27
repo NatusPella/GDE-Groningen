@@ -26,7 +26,7 @@ public static partial class UiZones
         label.AddThemeColorOverride("font_color", UiTheme.Ink);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         var narrow = zone is UiZone.TopRight or UiZone.TopLeft;
-        if (label.AutowrapMode != TextServer.AutowrapMode.Off) label.CustomMinimumSize = new Vector2(narrow ? 320 : 560, 0);
+        if (label.AutowrapMode != TextServer.AutowrapMode.Off) label.CustomMinimumSize = new Vector2(narrow ? 320 : zone == UiZone.Top ? 440 : 380, 0);
         Adopt((Control)label, zone, () => label.Visible && label.Text.Length > 0);
         return true;
     }
