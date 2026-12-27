@@ -43,5 +43,5 @@ void vertex() {
 void fragment() {
     float r = length(UV * 2.0 - 1.0);
     ALPHA = alpha * smoothstep(1.0, 0.3, r);
-    ALBEDO = COLOR.rgb * tint;
+    ALBEDO = pow(COLOR.rgb, vec3(2.2)) * tint;
 }

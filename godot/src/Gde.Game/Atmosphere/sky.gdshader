@@ -51,7 +51,7 @@ void sky() {
             vec2 q = vec2(dot(d, side), dot(d, cross(side, moon_direction))) / 0.02;
             float disc = smoothstep(1.05, 0.9, length(q));
             float limb = cos(moon_phase * TAU) * sqrt(max(0.0, 1.0 - q.y * q.y));
-            float lit = moon_phase < 0.5 ? smoothstep(limb - 0.08, limb + 0.08, q.x) : smoothstep(-limb + 0.08, -limb - 0.08, q.x);
+            float lit = moon_phase < 0.5 ? smoothstep(limb - 0.08, limb + 0.08, q.x) : 1.0 - smoothstep(-limb - 0.08, -limb + 0.08, q.x);
             colour += vec3(0.85, 0.9, 1.0) * disc * (0.04 + 0.96 * lit) * night * (1.0 - cover);
         }
         if (!AT_CUBEMAP_PASS && d.y > 0.02) {
