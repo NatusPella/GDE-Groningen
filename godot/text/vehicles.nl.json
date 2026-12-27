@@ -88,6 +88,8 @@
   "vehicle.msg.moving": "Wacht tot het voertuig stilstaat.",
   "vehicle.msg.full": "Er is geen plek meer vrij.",
   "vehicle.msg.seat_taken": "Die plek is bezet.",
+  "vehicle.msg.plunge": "Plons! Je auto zinkt. Stap uit!",
+  "vehicle.msg.plunge_bike": "Nat geworden!",
   "vehicle.msg.broken": "Dit voertuig is te zwaar beschadigd.",
   "vehicle.msg.airborne": "Eerst landen voor je uitstapt.",
   "vehicle.msg.blocked": "Hier is geen ruimte om uit te stappen.",

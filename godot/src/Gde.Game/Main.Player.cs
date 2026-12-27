@@ -140,6 +140,9 @@ public partial class Main
             _driving = false;
             _speed = 0;
             (_walkX, _walkY, _walkZ) = (_x + Math.Cos(_heading) * 1.8, _y - Math.Sin(_heading) * 1.8, _z);
+            // out of a sinking vehicle the simulation puts you in the water, and the walker swims from there
+            if (_session.Simulation.Find(Me) is { } swimmer && _session.World.Terrain!.IsDeepWater(swimmer.Position.X, swimmer.Position.Y))
+                (_walkX, _walkY, _walkZ) = (swimmer.Position.X, swimmer.Position.Y, swimmer.Position.Height);
         }
         if (Carried && _session.Simulation.Find(Me) is { } player)
             (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);

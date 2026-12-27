@@ -80,6 +80,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         v.Health = 100;
         v.Disabled = v.Wrecked = v.FlatTyre = v.Fallen = false;
         v.BurnLeft = 0;
+        v.Sink = SinkPhase.None;
+        v.Pitch = v.VerticalSpeed = 0;
     }
 
     public void Handle(ICommand command, SimContext context)
@@ -142,7 +144,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         if (context.Find(command.Player) is not { } player || VehicleOf(player.Id) is not null) return;
         if (Find(command.Vehicle) is not { } v || v.Spec.Seats == 0) return;
-        if (v.Wrecked || v.Disabled) { Refuse(player.Id, "broken", context); return; }
+        if (v.Wrecked || v.Disabled || v.Sink != SinkPhase.None) { Refuse(player.Id, "broken", context); return; }
         if (Gap(v, player.Position) > Reach || Math.Abs(v.Z - player.Position.Height) > 3) { Refuse(player.Id, "too_far", context); return; }
         if (Math.Abs(v.Speed) > EnterSpeed) { Refuse(player.Id, "moving", context); return; }
         var seat = command.Seat;
@@ -190,6 +192,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (v.Spec.Flies && !v.OnGround && !v.Wrecked) { Refuse(id, "airborne", context); return; }
         if (Math.Abs(v.Speed) > ExitSpeed) { Refuse(id, "moving", context); return; }
         var seat = v.SeatOf(id);
+        // out of a car in the water there is only the water to step into
+        if (v.Sink != SinkPhase.None) { IntoTheWater(v, seat, player, context); return; }
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), side = v.Spec.Radius + 0.7, back = v.Spec.Length / 2 + 0.7;
         var near = seat % 2 == 0 ? -1 : 1;
         for (var attempt = 0; attempt < 3; attempt++)

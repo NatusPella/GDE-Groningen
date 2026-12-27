@@ -273,6 +273,54 @@ public static class VehicleTests
     }
 
     [Test]
+    public static void ACarOverTheEdgeFallsFloatsAndSinks()
+    {
+        var (sim, vehicles) = New(new TestWorld { WaterFromX = 5 });
+        var v = Drive(sim, vehicles, "statig");
+        v.Speed = 25;
+        var splashed = false;
+        for (var i = 0; i < 90 && !splashed; i++)
+        {
+            sim.Step();
+            splashed = sim.LastEvents.OfType<PlayerPlunged>().Any(p => p.Player == One);
+        }
+        Check.That(splashed && v.Sink == SinkPhase.Floating && v.Wrecked, "no splash");
+        Check.That(v.Z < -2.3 && v.Z > -3.2, $"floats at the water, not on it at street height: {v.Z}");
+        Check.Equal((PlayerId?)One, v.Driver, "still inside while it floats");
+        Run(sim, 6);
+        Check.Equal(SinkPhase.Sunk, v.Sink);
+        Check.That(v.Z < -4.5, $"not under: {v.Z}");
+        Check.Equal((PlayerId?)null, v.Driver);
+        Check.Equal(-2.3, sim.Find(One)!.Position.Height, "let out at the surface");
+        sim.Enqueue(new EnterVehicle(One, v.Id));
+        sim.Step();
+        Check.Equal((PlayerId?)null, v.Driver, "a sunk car cannot be entered");
+    }
+
+    [Test]
+    public static void TheExitKeyGetsOutOfASinkingCarAndABikeLetsGoAtOnce()
+    {
+        var (sim, vehicles) = New(new TestWorld { WaterFromX = 5 });
+        var v = Drive(sim, vehicles, "statig");
+        v.Speed = 25;
+        Run(sim, 1.5);
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        Check.Equal((PlayerId?)null, v.Driver, "still inside");
+        Check.Equal(-2.3, sim.Find(One)!.Position.Height, "into the water, not onto it at street height");
+        var saved = sim.Save();
+        sim.Load(saved);
+        Check.That(vehicles.Vehicles[0].Sink != SinkPhase.None, "sinking was not saved");
+
+        var (other, bikes) = New(new TestWorld { WaterFromX = 5 });
+        var bike = Drive(other, bikes, bikes.Catalog.All.First(s => s.TwoWheeled).Id);
+        bike.Speed = 15;
+        Run(other, 2);
+        Check.That(bike.Sink != SinkPhase.None, "bike stayed dry");
+        Check.Equal((PlayerId?)null, bike.Driver, "stayed on the bike");
+    }
+
+    [Test]
     public static void DieselRunsOutAndIsBoughtBack()
     {
         var world = new TestWorld { Price = 2 };
