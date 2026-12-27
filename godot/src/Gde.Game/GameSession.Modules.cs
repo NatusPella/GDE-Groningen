@@ -88,6 +88,7 @@ public sealed partial class GameSession
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
+        AddMadeProps();
 
         CombatCatalog = CombatCatalog.Load(Data("combat"));
         CombatSurroundings = new CombatSurroundings(Pedestrians, Vehicles, Traffic, World, Simulation,

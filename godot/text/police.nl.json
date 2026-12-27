@@ -1,4 +1,7 @@
 {
+  "police.camera.downUnseen": "Flitspaal gesloopt. Niemand heeft het gezien…",
+  "police.why.camera": "De politie zag je die flitspaal slopen!",
+  "police.why.trafficLight": "De politie zag je dat verkeerslicht slopen!",
   "police.why.collision": "Politiewagen geraakt: de politie komt",
   "police.why.theft": "Een diefstal: de politie zag het",
   "police.why.assault": "Een agent aangevallen: de politie komt",
