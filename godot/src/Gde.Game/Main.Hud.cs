@@ -21,7 +21,12 @@ public partial class Main
 
     private StageDef? Stage => (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me))?.Current;
 
-    private bool Startable => _session.Story.MissionOf(Me) is null && _session.Story.CurrentStep(Me) is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+    private bool Startable => _session.Story.MissionOf(Me) is null && StartHere() is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+
+    // the story mission where its own start is under the player, else a side mission that is
+    private StepDef? StartHere() => _session.Story.CurrentStep(Me) is { Start: { } main } step && main.Contains(Focus)
+        ? step
+        : _session.Story.SideAt(Me, Focus) ?? _session.Story.CurrentStep(Me);
 
     private void ShowHud(double delta)
     {
@@ -52,8 +57,23 @@ public partial class Main
         if ((_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run && Progress(run) is { Length: > 0 } progress) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
+        goal += PanelText();
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
         _hud.Goal(goal);
+    }
+
+    // the panel of the night at the museum: what it asks and how the dial feels
+    private string PanelText()
+    {
+        if (_session.StoryWorld.Heist?.PanelOf(Me) is not { Mine: true } panel) return "";
+        var next = Math.Min(panel.Done + 1, panel.Total);
+        if (panel.Game != HeistGame.Dial)
+            return "\n" + string.Format(T(panel.Game == HeistGame.Fuses ? "story.heist.ui.fuses" : "story.heist.ui.lock"), next, panel.Total);
+        var off = Math.Abs(panel.Dial - HeistSystem.DialTarget(panel.Done));
+        off = Math.Min(off, HeistSystem.DialSize - off);
+        var feel = T(off == 0 ? "story.heist.ui.feel.click" : off <= 3 ? "story.heist.ui.feel.warm" : "story.heist.ui.feel.cold");
+        var text = "\n" + string.Format(T("story.heist.ui.dial"), next, panel.Total, panel.Dial, feel);
+        return panel.ShowCode ? text + "\n" + T("story.heist.ui.code") : text;
     }
 
     // what a mission counts: how far, how long still and what the damage costs

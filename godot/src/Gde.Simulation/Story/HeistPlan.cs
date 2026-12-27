@@ -13,7 +13,7 @@ public readonly record struct HeistRow(double C, double On, double Off, double S
 public static class HeistPlan
 {
     public const string Mission = "M06";
-    public const int Outside = 3, Fuse = 4, Lock = 6, Zaal1 = 7, Pickpocket = 8, Entrance = 10, Lasers = 11, Alarm = 14;
+    public const int Outside = 3, Fuse = 4, Lock = 6, Zaal1 = 7, Pickpocket = 8, Entrance = 10, Lasers = 11, Crack = 12, Alarm = 14;
     public const int MaxWatchers = 3;
     public const double Disguise = 0.55, DistractSeconds = 11, WalkToWindow = 1.6, CornerWait = 1.4;
     public const double LaserBand = 0.22, CaseX = 86.64, CaseY = 819.62;

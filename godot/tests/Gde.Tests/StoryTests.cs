@@ -173,7 +173,7 @@ public static class StoryTests
         Check.That(errors.Count == 0, string.Join("; ", errors.Take(10)));
         Check.Equal("M00", content.Steps[0].Id);
         Check.Equal("", string.Join(",", content.Steps.Where(s => !s.Built).Select(s => s.Id)), "unconverted:");
-        Check.Equal(30, content.Steps.Count(s => s.Kind == StepKind.Mission), "missions:");
+        Check.Equal(30, content.Steps.Count(s => s.Kind == StepKind.Mission && !s.Side), "missions:");
         Check.That(content.Steps.Zip(content.Steps.Skip(1)).All(p => p.First.Order < p.Second.Order), "steps out of order");
     }
 

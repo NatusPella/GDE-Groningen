@@ -20,7 +20,7 @@ public sealed class ErrandPages(StorySystem story, StoryContent content, Func<Te
         for (var i = 0; i < Math.Min(reached + 1, steps.Length); i++)
         {
             var step = steps[i];
-            if (step.Optional) sheet.Line("", new Choice(T(step.Title), new PickStoryStep(Me, step.Id), Local: chosen));
+            if (step.Optional && !step.Side) sheet.Line("", new Choice(T(step.Title), new PickStoryStep(Me, step.Id), Local: chosen));
         }
         return sheet;
     }

@@ -43,6 +43,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public string? VehicleKey;
         public bool Boarded, Reported, Seen;
         public double Away, Stunt, Near, Far, Along, TargetX, TargetY, PressedAt = -1;
+        /// <summary>Side mission rounds hit, or hold lines told.</summary>
+        public int Hits;
         public bool Engaged, Close;
         public readonly HashSet<PlayerId> Airborne = [];
     }
@@ -122,6 +124,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         if (state.Stage != run.Stage) Enter(state, context);
         var stage = run.Current;
         Guard(state, context);
+        if (state.Task?.Type == TaskKind.Ticks) Ticks(state, context);
         if (stage is not { Kind: StageKind.Signal, Signal: { } signal }) return;
 
         switch (state.Task?.Type)
@@ -143,10 +146,11 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         var first = state.Stage < 0;
         state.Stage = run.Stage;
         state.Task = data.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}");
-        (state.Reported, state.Engaged, state.Close) = (false, false, false);
+        (state.Reported, state.Engaged, state.Close, state.Hits) = (false, false, false, 0);
         (state.Stunt, state.Near, state.Far, state.Along, state.PressedAt) = (0, 0, 0, 0, -1);
         state.Airborne.Clear();
         if (state.Task?.Warp is { } warp) Carry(run, warp, context);
+        if (state.Task is { Type: TaskKind.Rounds } rounds && run.Count == 0) Tell(run, rounds.Rounds[0].Text, context);
         if (state.Task is { Type: TaskKind.Follow } follow) (state.TargetX, state.TargetY) = (follow.Path[0].X, follow.Path[0].Y);
 
         // the vehicle of this stage, or else the latest one the step brought before it
@@ -463,6 +467,11 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     private static void Act(State? state, Player player, long tick, SimContext context)
     {
+        if (state is { Task.Type: TaskKind.Rounds, Run.Current: { Kind: StageKind.Signal, Signal: { } round } })
+        {
+            ActRound(state, round, player, tick, context);
+            return;
+        }
         if (state is not { Task: { Type: TaskKind.Act } task, Run.Current: { Kind: StageKind.Signal, Signal: { } signal } }) return;
         foreach (var spot in task.Spots)
         {
@@ -493,6 +502,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             case TrainAlighted train: Offer(train.Player, "telling:trein", context); break;
             case ActivityStarted { Activity: "kermis" or "hoogvlieger" } ride: Offer(ride.Player, "kermis:ride", context); break;
             case ActivityFinished { Activity: "penalty" or "voetbal" } match: Offer(match.Player, "telling:wedstrijd", context); break;
+            case StepCompleted done: Reward(done, context); break;
             case ItemDiscovered { Set: "eierballen" } egg: Offer(egg.Player, "egg", context, egg.Item); break;
             case VehicleImpact impact:
                 foreach (var state in _states.Values)
@@ -519,11 +529,12 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         (guide.ZoneFrom, guide.ZoneTo) = (0, 0);
         if ((StateOf(story.MissionOf(player)) ?? StateOf(story.ActivityOf(player))) is not { } state) return false;
         guide.Vehicle = state.Vehicle;
-        if (Heist?.Describe(player, at, guide) == true) return true;
+        if (Heist?.Describe(player, at, guide, tick) == true) return true;
         if (state.Task is not { } task) return guide.Vehicle is not null;
         foreach (var spot in task.Spots)
             if (spot.Id is null || !state.Run.Seen.Contains(spot.Id)) guide.Spots.Add(spot);
         guide.PressToAct = task.Type == TaskKind.Act;
+        DescribeRound(state, tick, guide);
         if (guide.PressToAct && task.Speeds.Length > 0)
         {
             guide.Meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], tick);

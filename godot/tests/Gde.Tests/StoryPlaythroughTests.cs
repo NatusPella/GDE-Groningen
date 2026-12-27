@@ -460,6 +460,13 @@ public static class StoryPlaythroughTests
                 case StageKind.Scene:
                     foreach (var scene in run.Playing) Send(new SceneFinished(One, scene));
                     break;
+                case StageKind.Hold when Story.World.Heist?.PanelOf(One) is { } panel && stage.At!.Contains(Me.Position):
+                    // the night at the museum: press on the needle, turn the dial to the number and press
+                    if (panel.Game == HeistGame.Dial)
+                        Send(panel.Dial == HeistSystem.DialTarget(panel.Done) ? new StoryAct(One) : new ChooseOption(One, 1));
+                    else if (Story.World.Describe(One, Sim.TickCount, Guide, Me.Position) && Guide.Meter is { } needle && needle >= Guide.ZoneFrom && needle <= Guide.ZoneTo)
+                        Send(new StoryAct(One));
+                    break;
                 case StageKind.Goto or StageKind.Hold:
                     var area = stage.At!;
                     if (!area.Contains(Me.Position)) Travel(area.X, area.Y, area.Radius);
@@ -525,7 +532,7 @@ public static class StoryPlaythroughTests
         {
             var main = story.CurrentStep(One);
             var end = main is null ? content.Steps.Length : content.IndexOf(main.Id);
-            var side = content.Steps.Take(end).FirstOrDefault(s => s.Optional && !story.IsDone(One, s.Id));
+            var side = content.Steps.Take(end).FirstOrDefault(s => s.Optional && !s.Side && !story.IsDone(One, s.Id));
             var step = side ?? main;
             if (step is null) break;
             if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, side.Id));
@@ -536,7 +543,7 @@ public static class StoryPlaythroughTests
             played++;
             if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"{step.Id} {(game.Sim.TickCount - started) / 30.0:0}s");
         }
-        Check.Equal(content.Steps.Length, played + skipped, "steps played");
+        Check.Equal(content.Steps.Count(s => !s.Side), played + skipped, "steps played");
         // in the real world the bot may wreck a car on the way; trying again then has to work, which the count above shows
         if (!game.Real) Check.Equal("", string.Join("; ", game.Failures), "failed missions on the way");
     }

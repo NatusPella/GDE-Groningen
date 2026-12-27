@@ -9,14 +9,14 @@ namespace Gde.Game.Story;
 /// what is known and the chapters.
 /// </summary>
 public sealed class JournalPages(StorySystem story, StoryContent content, TalkContent talk, Func<BriefStage?> card, Action replay,
-    Func<TextKey, string> texts) : Pages(texts)
+    Func<TextKey, string> texts, SideStories? sides = null) : Pages(texts)
 {
     private string? _person;
 
     public override string Title => T("story.ui.journal");
 
     public override IReadOnlyList<string> Tabs =>
-        [T("story.ui.now"), T("story.ui.past"), T("story.ui.people"), T("story.ui.clues"), T("story.ui.chapters")];
+        [T("story.ui.now"), T("story.ui.past"), T("story.ui.people"), T("story.ui.clues"), T("story.ui.chapters"), T("story.ui.sides")];
 
     public override void Opened() => _person = null;
 
@@ -29,7 +29,8 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
             case 1: Past(sheet); break;
             case 2: People(sheet); break;
             case 3: Clues(sheet); break;
-            default: Chapters(sheet); break;
+            case 4: Chapters(sheet); break;
+            default: Sides(sheet); break;
         }
         if (sheet.Rows.Count == 0) sheet.Line(T("story.ui.nothing"));
         return sheet;
@@ -57,7 +58,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
         for (var i = content.Steps.Length - 1; i >= 0; i--)
         {
             var step = content.Steps[i];
-            if (!Done(step.Id)) continue;
+            if (step.Side || !Done(step.Id)) continue;
             var part = Array.Find(talk.Diary.Parts, p => p.Steps.Contains(step.Id));
             if (part is not null && part.Id != chapter)
             {
@@ -108,6 +109,30 @@ public sealed class JournalPages(StorySystem story, StoryContent content, TalkCo
                 if (line.After is null || Done(line.After)) sheet.Line(T(line.Text));
         }
         if (Done("M00")) sheet.Line(T("story.ui.opening"), new Choice(T("story.ui.replay"), Local: replay));
+    }
+
+    // the side stories: what each finished one left behind, and where the others begin
+    private void Sides(Sheet sheet)
+    {
+        if (sides is null) return;
+        var open = 0;
+        foreach (var side in sides.All)
+        {
+            if (content.IndexOf(side.Id) is var i && i < 0) continue;
+            var step = content.Steps[i];
+            if (!Done(side.Id))
+            {
+                open++;
+                var waits = step.Requires.Length > 0 && !Done(step.Requires[0]["done:".Length..]);
+                if (!waits) sheet.Line(step.Lead is { } lead ? F("story.ui.fact", T(step.Title), T(lead)) : T(step.Title));
+                continue;
+            }
+            sheet.Heading(T(step.Title));
+            if (side.Arc is { } arc) sheet.Line(F("story.ui.fact", T(arc), side.ArcIndex.ToString()));
+            sheet.Line(F("story.ui.fact", T(side.Kind), T(side.Keepsake)));
+            foreach (var text in new[] { side.Note, side.Twist, side.Heart, side.Message }) sheet.Line(T(text));
+        }
+        if (open > 0) sheet.Line(F("story.ui.sides.open", open));
     }
 
     private void Entry(Sheet sheet, StepDef step)
