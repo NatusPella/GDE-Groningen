@@ -1,0 +1,1158 @@
+module	feature	status	bewijs	reden	vraag
+game/index.html	scherm: laadscherm met logo, balk, leeftijd en versie	csharp	godot/src/Gde.Game/UI/LoadingScreen.cs		
+game/index.html	scherm: titelscherm	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/js/startkaart.js	scherm: nieuw spel / startkaart	csharp	godot/src/Gde.Game/UI/NewGameScreen.cs		
+game/js/pausemenu.js	scherm: pauzemenu	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/saveslotsui.js	scherm: opgeslagen spellen	csharp	godot/src/Gde.Game/UI/SaveScreen.cs		
+game/js/settingsui.js	scherm: instellingen	csharp	godot/src/Gde.Game/UI/SettingsPage.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Doorgaan	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Nieuw spel	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Spellen	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Samen spelen	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Instellingen	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Afsluiten	csharp	godot/src/Gde.Game/UI/TitleScreen.cs		
+game/js/hoofdmenu.js	menu-item titelscherm: Nieuwe versie	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs	melding in het spel; geen aparte knop op het titelscherm gecontroleerd	
+game/js/menutabs.js	menutab: Nu	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/menutabs.js	menutab: Kaart	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/menutabs.js	menutab: Spelen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/menutabs.js	menutab: Bedrijven	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/menutabs.js	menutab: Spullen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/menutabs.js	menutab: Samen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/menutabs.js	menutab: Systeem	csharp	godot/src/Gde.Game/UI/PauseMenu.cs		
+game/js/menutabs.js	menu-onderdeel: nu/Nu	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: kaart/Kaart	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Alles	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Verhaal	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Vervoer	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Werk	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Sport	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: spelen/Album	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Overzicht	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Boerderij	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Snackwagen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Winkels	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Woningen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Club	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bedrijven/Te koop	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bezit/Bij je	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bezit/Kleding	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: bezit/Garage	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Samen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Spelers	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Uitnodigen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: samen/Sessie	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Opslaan	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Instellingen	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Besturing	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Cheats	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/js/menutabs.js	menu-onderdeel: systeem/Over	csharp	godot/src/Gde.Game/UI/PauseMenu.cs	paginanamen niet in beeld vergeleken	
+game/ds-galerij.html	ontwikkelpagina: galerij van het designsysteem	niet-overgenomen		Alleen voor ontwikkeling; een speler ziet dit niet.	Akkoord dat de HTML-designgalerij niet terugkomt?
+game/cutpreview.html	ontwikkelpagina: filmpjes bekijken	niet-overgenomen		Alleen voor ontwikkeling.	Akkoord dat deze previewpagina niet terugkomt?
+game/index.html	vormgeving: kleuren, lettertypen en zeefdrukstijl (CSS)	godot	godot/src/Gde.Game/UI/UiTheme.cs	CSS vervangen door Godot Theme en C#	
+game/fonts/fonts.css	lettertypen	godot	godot/src/Gde.Game/fonts		
+game/js/inputglyphs.js	knop- en toetsplaatjes (lettertypen Xbox, PS, Deck, toetsen)	csharp	godot/src/Gde.Game/Input/KenneyFonts.cs		
+game/js/menuicons	iconen in menu en HUD	csharp	godot/src/Gde.Game/UI/Icons.cs		
+game/js/settings.js	instelling: ritCamera	ontbreekt		Ritcamera in taxi en trein (cabine, achter, zij, boven) als keuze niet gevonden in GameSettings.	
+game/js/settings.js	instelling: masterVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: musicVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: polsstokToets	csharp	godot/src/Gde.Game/Input/RebindScreen.cs	via toetsen herindelen (foot_pole)	
+game/js/settings.js	instelling: zweven	ontbreekt		Keuze zweven na een val niet gevonden.	
+game/js/settings.js	instelling: voetbalIndeling	ontbreekt		Keuze voetbalindeling standaard/klassiek niet gevonden.	
+game/js/settings.js	instelling: footballCameraCuts	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: sfxVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: voiceVolume	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: brightness	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: uiScale	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: quality	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	vier standen	
+game/js/settings.js	instelling: shadows	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: fov	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: cameraDistance	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: showMinimap	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: minimapRoute	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: routeArrows	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: mapShiftTeleport	ontbreekt		Instelling shift+klik verplaatsen op de kaart niet gevonden.	
+game/js/settings.js	instelling: showHints	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	keyhints	
+game/js/settings.js	instelling: liveBussen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: liveTreinen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: levendeVignetten	ontbreekt		Schakelaar voor levende vignetten niet gevonden.	
+game/js/settings.js	instelling: verreSkyline	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: gebakkenLicht	ontbreekt		Geen schakelaar; de grondschaduw wordt altijd gebakken (Gde.Baker).	Akkoord dat gebakken licht altijd aan staat zonder schakelaar?
+game/js/settings.js	instelling: luchtverkeersleiding	ontbreekt		Schakelaar voor luchtverkeersleiding niet gevonden.	
+game/js/settings.js	instelling: vliegstand	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: webTelling	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs	als apptelling; de webversie zelf vervalt	
+game/js/settings.js	instelling: updateControle	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs		
+game/js/settings.js	instelling: haperlog	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: startBinnen	ontbreekt		Instelling Start binnen (thuis) niet gevonden.	
+game/js/settings.js	instelling: lijstActiviteit	ontbreekt		Woord over de bezigheid in de openbare lijst als keuze niet gevonden.	
+game/js/settings.js	instelling: winkelsAltijdOpen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: alleDeurenOpen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: hintSource	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
+game/js/settings.js	instelling: touchControls	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: touchGrootte	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: touchDoorzicht	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: hudMode	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: nieuwsInBeeld	ontbreekt		Schakelaar nieuws als kaart in de HUD niet gevonden (notices dekt alleen meldingsniveau).	
+game/js/settings.js	instelling: minimapZoom	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: minimapNorth	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: parkeerbeleid	ontbreekt		Schakelaar parkeerbeleid niet gevonden in de instellingen.	
+game/js/settings.js	instelling: onboardingTips	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: uitlegIconen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: qteStand	ontbreekt		Keuze quicktime-events (normaal, makkelijk, overslaan) niet gevonden in de instellingen.	
+game/js/settings.js	instelling: readingTime	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: notifyLevel	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	twee standen in plaats van vier	
+game/js/settings.js	instelling: reduceMotion	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: rustigDrukwerk	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: worldColor	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: stapAnimatie	ontbreekt		Schakelaar instapanimatie niet gevonden.	
+game/js/settings.js	instelling: showFog	csharp	godot/src/Gde.Game/Settings/GameSettings.cs	vervangen door hele kaart tonen	
+game/js/settings.js	instelling: heleKaart	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: cinematicMoments	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	careerfilms	
+game/js/settings.js	instelling: terugkeerScene	ontbreekt		Schakelaar terugkeerscene niet gevonden.	
+game/js/settings.js	instelling: gore	ontbreekt		Uitzetter voor bloed en ragdolls (constitution 6b) niet gevonden in GameSettings.	
+game/js/settings.js	instelling: drawDistance	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: gfxAuto	csharp	godot/src/Gde.Game/Settings/GameSettings.cs	DefaultGraphics volgt de videokaart, zonder meting	
+game/js/settings.js	instelling: gfxGov	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	autoresolution	
+game/js/settings.js	instelling: resolution	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: autoResolution	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: bloom	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: worldDensity	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: interieurDetail	ontbreekt		Keuze interieurdetail niet gevonden.	
+game/js/settings.js	instelling: zuinig	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: mouseSensitivity	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: steerSensitivity	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: invertY	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: cameraTerug	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: heliCurve	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: heliDood	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: bukMode	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	latchsneak	
+game/js/settings.js	instelling: invertPadY	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: firstPersoon	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: autoAim	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: drunkFx	ontbreekt		Keuze dronken-effect niet gevonden.	
+game/js/settings.js	instelling: ruzie	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: shiftMode	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	automaat of handbak; koppeling ontbreekt	
+game/js/settings.js	instelling: speedFeel	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: driftAssist	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: bikeAssist	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: truckRealistic	ontbreekt		Keuze realistische rijtijden truck niet gevonden.	
+game/js/settings.js	instelling: keyBinds	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
+game/js/settings.js	instelling: muisBinds	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
+game/js/settings.js	instelling: padBinds	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
+game/js/settings.js	instelling: padLayout	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: padLookSensitivity	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: padDeadzone	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: padSteerCurve	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: rumble	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: rumbleStrength	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: subtitleSize	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: subtitleBox	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	subback	
+game/js/settings.js	instelling: showSubtitles	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: soundCaptions	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: omgevingsgeluid	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	schakelaar ambience; volgt niet de RIVM-geluidskaart	
+game/js/settings.js	instelling: monoGeluid	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: screenNarration	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: subtitleContrast	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: textSize	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: hudAutoBreed	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: hudMarge	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: reduceFlash	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: cameraDeinen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: middenstip	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: screenShake	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: subtitleVlak	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	subback	
+game/js/settings.js	instelling: markerVormen	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: tikStand	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs	latchrun en latchaim	
+game/js/settings.js	instelling: helpTime	csharp	godot/src/Gde.Game/Menu/DifficultyPages.cs	via moeilijkheid	
+game/js/settings.js	instelling: helpDamage	csharp	godot/src/Gde.Game/Menu/DifficultyPages.cs	via moeilijkheid	
+game/js/settings.js	instelling: helpGates	csharp	godot/src/Gde.Game/Menu/DifficultyPages.cs	via moeilijkheid	
+game/js/settings.js	instelling: helpOffer	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: difficulty	csharp	godot/src/Gde.Game/Menu/DifficultyPages.cs		
+game/js/settings.js	instelling: colorBlind	csharp	godot/src/Gde.Game/Settings/SettingsCatalog.cs		
+game/js/settings.js	instelling: onlineNaam	csharp	godot/src/Gde.Game/Multiplayer/Pages.cs		
+game/js/settings.js	instelling: onlineKleur	csharp	godot/src/Gde.Game/Multiplayer/PlayerMark.cs	niet gecontroleerd of de speler de kleur kiest	
+game/js/settings.js	instelling: onlineFiguur	csharp	godot/src/Gde.Game/Wardrobe/FigurePages.cs		
+game/js/settings.js	instelling: onlineMeedoen	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs		
+game/js/settings.js	instelling: samenZinnen	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs		
+game/js/settings.js	instelling: startKeuze	ontbreekt		Voorselectie Alleen of Samen niet gevonden.	
+game/js/settings.js	instelling: samenRol	ontbreekt		Voorselectie laatste rol bij Samen spelen niet gevonden.	
+game/js/settings.js	instelling: multiplayerConsentRemembered	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs	niet gecontroleerd of Niet meer vragen onthouden wordt	
+game/js/controls.js	toets w: Vooruit, gas geven; heli: vooruit; vliegtuig: gas; trein: gas	csharp	godot/data-src/input/actions.json	foot_forward, vehicle_gas	
+game/js/controls.js	toets s: Achteruit, remmen; heli: remmen, achteruit; vliegtuig: gas terug; trein: rem	csharp	godot/data-src/input/actions.json	foot_back, vehicle_brake	
+game/js/controls.js	toets a: Links, sturen; heli: draaien; vliegtuig: links rollen	csharp	godot/data-src/input/actions.json	foot_left, vehicle_left	
+game/js/controls.js	toets d: Rechts, sturen; heli: draaien; vliegtuig: rechts rollen	csharp	godot/data-src/input/actions.json	foot_right, vehicle_right	
+game/js/controls.js	toets spatie: Springen, over hek of auto klimmen, uit het water klimmen, handrem, klapwieken; heli: omhoog; vliegtuig: neus omhoog (ook het pijltje omhoog); trein: noodrem	csharp	godot/data-src/input/actions.json	foot_jump, vehicle_handbrake	
+game/js/controls.js	toets shift: Rennen, versnelling, duiken; heli: sneller; vliegtuig: remmen op de baan	csharp	godot/data-src/input/actions.json	foot_run, vehicle_boost	
+game/js/controls.js	toets control: Bukken; duif: pikken en landen; heli: omlaag; vliegtuig: neus omlaag (ook het pijltje omlaag)	csharp	godot/data-src/input/actions.json	foot_sneak	
+game/js/controls.js	toets .: Rijden, handmatig schakelen: een versnelling hoger	csharp	godot/data-src/input/actions.json	vehicle_gear_up	
+game/js/controls.js	toets ,: Rijden, handmatig schakelen: een versnelling lager	csharp	godot/data-src/input/actions.json	vehicle_gear_down	
+game/js/controls.js	toets j: Rijden, handmatig met koppeling: koppeling indrukken	ontbreekt		Koppeling indrukken ontbreekt (Gearbox.cs: zonder koppeling); J wisselt alleen automaat en handbak.	
+game/js/controls.js	toets e: Instappen (ook vanuit het water in een boot), praten, gebruiken, gaan zitten op een bankje of stoel en weer opstaan; duif: pikken; vliegtuig: roer rechts	csharp	godot/data-src/input/actions.json	foot_interact, vehicle_interact	
+game/js/controls.js	toets f: Instappen (tweede toets); duif: poepen	csharp	godot/data-src/input/actions.json	foot_use, vehicle_use	
+game/js/controls.js	toets k: Kusje	csharp	godot/data-src/input/actions.json	foot_kiss	
+game/js/controls.js	toets 0: Iemand groeten of aanspreken (de dichtstbijzijnde voorbijganger); bij een bellende getuige: sorry zeggen en het goedmaken met geld	csharp	godot/data-src/input/actions.json	foot_talk	
+game/js/controls.js	toets 6: Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5); te voet en in een voertuig, niet in een menu of minigame	ontbreekt		Sneltoets andere outfit niet gevonden; wel via de kast.	
+game/js/controls.js	toets i: Hengelen: aan de waterkant of in een boot die stilligt	csharp	godot/src/Gde.Game/Activities/ActivitySpots.cs	hengelen start op de stek met de gebruiktoets; vrij hengelen vanuit een boot niet gecontroleerd	
+game/js/controls.js	toets y: Samen spelen: het stuur aan je bijrijder geven of terugnemen; als bijrijder om het stuur vragen of het teruggeven	csharp	godot/src/Gde.Game/Main.Actions.cs	stuur wisselen via vehicle_seat	
+game/js/controls.js	toets 7: Samen spelen: roepen "Kom hier" (een baken voor iedereen)	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs		
+game/js/controls.js	toets 8: Samen spelen: roepen "Help!"	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs		
+game/js/controls.js	toets 9: Samen spelen: wijzen "Kijk daar" (een stuk voor je uit)	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs		
+game/js/controls.js	toets t: Samen spelen: het wiel met snelle zinnen, emotes en doel delen (controller: X); trekker: hef omhoog of omlaag	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs	zinnenwiel; trekkerhef niet gecontroleerd	
+game/js/controls.js	toets q: Achterom kijken; skûtsje: zeil aanhalen; vliegtuig: roer links	csharp	godot/data-src/input/actions.json	vehicle_lookback	
+game/js/controls.js	toets z: Skûtsje: zeil vieren	ontbreekt		Zeil vieren met Z niet als actie gevonden.	
+game/js/controls.js	toets -: Snelheid vasthouden aan of uit (gas of rem laat los); op de trekker en in de truck een rustig stuk rijden	csharp	godot/data-src/input/actions.json	vehicle_hold	
+game/js/controls.js	toets h: Toeteren; te voet in een sessie bij een inbraak van een medespeler: de bewoner afleiden (met Shift: de inbreker waarschuwen)	csharp	godot/data-src/input/actions.json	vehicle_horn	
+game/js/controls.js	toets l: Zwaailicht en sirene	csharp	godot/data-src/input/actions.json	vehicle_siren	
+game/js/controls.js	toets [: Richtingaanwijzer links (nog eens: uit)	ontbreekt		Richtingaanwijzer links niet gevonden.	
+game/js/controls.js	toets ]: Richtingaanwijzer rechts (nog eens: uit)	ontbreekt		Richtingaanwijzer rechts niet gevonden.	
+game/js/controls.js	toets p: Alarmlichten aan of uit	csharp	godot/data-src/input/actions.json	vehicle_hazards	
+game/js/controls.js	toets v: Filmcamera	ontbreekt		Filmcamera niet gevonden.	
+game/js/controls.js	toets r: Lak of garagemenu	ontbreekt		Sneltoets voor lak- of garagemenu niet gevonden.	
+game/js/controls.js	toets c: Eerste persoon aan of uit (in de browser {G}); duif: koeren	csharp	godot/data-src/input/actions.json	foot_camera, vehicle_camera	
+game/js/controls.js	toets x: Duif: weer mens worden; trekker: werktuig ontkoppelen (stilstaand); trekker of quad buiten het boerenwerk: een aanhanger koppelen of ontkoppelen (stilstaand); te voet: polsstok (vasthouden laadt, loslaten springt; de toets kies je in Instellingen)	csharp	godot/data-src/input/actions.json	foot_pole, vehicle_trailer	
+game/js/controls.js	toets g: Bus: de dienst overnemen; rondvaartboot: kadedienst starten; trein: de dienst beginnen; trekker: aftakas aan of uit	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	bus, boot en trein; aftakas van de trekker ontbreekt	
+game/js/controls.js	toets =: Snel eten of EHBO gebruiken (kiest zelf EHBO bij lage gezondheid, anders eten)	csharp	godot/src/Gde.Game/Main.Extras.cs	snel eten via het actiewiel; vaste toets niet gecontroleerd	
+game/js/controls.js	toets tab: Volgend doelwit tijdens het richten; in een sessie: de spelerslijst (controller: rechterstick indrukken)	csharp	godot/data-src/input/actions.json	foot_aim_next	
+game/js/controls.js	toets 1: Slaan	csharp	godot/data-src/input/actions.json	foot_weapon_1	
+game/js/controls.js	toets 2: Pistool	csharp	godot/data-src/input/actions.json	foot_weapon_2	
+game/js/controls.js	toets 3: Geweer	csharp	godot/data-src/input/actions.json	foot_weapon_3	
+game/js/controls.js	toets 4: Gooien: carbidbus, vuurwerk	csharp	godot/data-src/input/actions.json	foot_weapon_4	
+game/js/controls.js	toets 5: Routepunt naar je eigen doel (nog eens: weg)	ontbreekt		Sneltoets routepunt naar eigen doel niet gevonden; routepunt zet je op de kaart.	
+game/js/controls.js	toets m: Kaart	csharp	godot/data-src/input/actions.json	map_toggle	
+game/js/controls.js	toets o: Verhaalstap overslaan	csharp	godot/src/Gde.Game/Main.Story.cs	via menuknop, niet als toets	
+game/js/controls.js	toets n: Volgende zender (ook te voet; staat de radio uit, dan gaat hij aan); vasthouden: het zenderwiel; met Shift ingedrukt: radio aan of uit, met Alt: de vorige zender	csharp	godot/data-src/input/actions.json	vehicle_radio_next, vehicle_radio_prev	
+game/js/controls.js	toets u: Geluid aan of uit	ontbreekt		Toets geluid aan of uit niet gevonden; wel een instelling.	
+game/js/controls.js	toets backspace: Minigame stoppen	csharp	godot/data-src/input/actions.json	minigame_quit	
+game/js/controls.js	controllerindeling: foot	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: vehicle	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: bus	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: vehicleManual	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: skutsje	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: heli	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: plane	csharp	godot/src/Gde.Game/Craft	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: pigeon	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: train	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: minigame	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: zit	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: coopvraag	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: zinnenwiel	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: hengelen	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: trekker	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: klokken	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: pannenkoek	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: klimtoren	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: voetbal	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: foodtruck	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: vliegschool	csharp	godot/src/Gde.Game/Craft	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: osk	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: film	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
+game/js/controls.js	controllerindeling: menu	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllertype: xbox	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
+game/js/controls.js	controllertype: ps	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
+game/js/controls.js	controllertype: switch	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
+game/js/controls.js	controllertype: deck	csharp	godot/src/Gde.Game/Input/InputOptions.cs		
+game/js/actionradial.js	actiewiel (toets vasthouden, muis of stick)	csharp	godot/src/Gde.Game/Driving/ActionWheel.cs	niet elk onderdeel van het wiel vergeleken	
+game/js/muisbinds.js	muisknoppen voor schieten, richten en achterom kijken	csharp	godot/data-src/input/actions.json		
+game/js/gamepad.js	controller en trillen	csharp	godot/src/Gde.Game/Input/Vibration.cs		
+game/js/touchlogic.js	aanraakbediening	csharp	godot/src/Gde.Game/Touch/TouchControls.cs	zonder Android-bouw alleen op aanraakschermen van desktop	
+game/js/storyarc.js	verhaalstap M00 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h1x-flat (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h1-vismarkt (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M01 (mission)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N3 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h1x-verken (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h1x-bakkie (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h1x-bakkierit (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N1 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h1x-kopieer (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap W1 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N2 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2-scooters (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2x-slalom (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap J1 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2-bon (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2x-stempel (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2x-route (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M02 (mission)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N4 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2x-proefrit (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2x-duif (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2x-paddepoel (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h2x-loket (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M03 (mission)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-omroeper (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-bert (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-koos (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M05 (mission)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-fiets (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N10 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-kiezelweek (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-borrel (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-concierge (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-plantsoen (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-euroborg (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3-oosterhaven (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-pakketten (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-bezorgdag (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-padel (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-soep (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-soepronde (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verkencentrum (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-dobbe (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-viskist (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-eierbal (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-krant (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-krantenwijk (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verkennoord (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verhuizing (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verhuisbus (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verkenoost (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-balie (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-studiebalie (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-eierbal2 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-kamerkoning (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-kamerdienst (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verkenzuid (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-label (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-labelwerk (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verkenwest (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h3x-verkenpad (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N8 (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12-hoving (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12y-bus (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M04 (mission)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12y-bewaking (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12d-joost (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12-henk (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12d-plattegrond (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12d-rondes (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12d-gereedschap (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12y-omroep (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12y-wolkenhal (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12y-route (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12y-oogtv (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h12d-avond (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M06 (mission)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h16-oudwoude (activity)	csharp	godot/data-src/story/act1.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap T1 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M09 (mission)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4x-wierde (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap K1 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4-beheer (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap T2 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N6 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N5 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4-aaltje (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4y-markt (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4y-kraam (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4y-eieren (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4y-melk (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4y-soep (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4x-melken (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4x-melkwerk (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4x-dijk (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4x-dorpen (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h4x-bel (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5-mand (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap J3 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5d-joost (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5-ypie (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5d-melken (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5-weer (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5d-hooi (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M10 (mission)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap A1 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5-loonwerker (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5-oogstfeest (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5d-sleutel (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5d-rond (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5y-wieden (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5y-hooi (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5y-bieten (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5y-kraam (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h5y-erf (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap V1 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6d-tactiek (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6-bord (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6-scheids (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6d-invaller (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6d-hilbrand (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap V2 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6d-handschoen (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap V3 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6x-training (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6x-oefenduel (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6x-folders (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6x-kantine (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6x-bekerduel (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6-cafe (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h6d-baflo (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N11 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N7 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7g-winkel (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7g-pieper (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap D1 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap D2 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7-wijziging (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7-toren (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7-rotonde (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7-pannenkoekenschip (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7-houtwal (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7w-voortuin (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7w-carnaval (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d7x-wassink (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d7x-wassinkrit (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d7x-megafoon (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d7x-koffie (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d7x-rooster (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d7x-noodlijn (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap D3 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7x-spoor (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7x-schoolrit (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7x-nachttaxi (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7x-lijn (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h7x-dienstrooster (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap K2 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap Z1 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d8x-heup (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap Z2 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d8x-eerstevaart (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d8x-vaart (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap Z3 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d8x-reitdiep (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h8-rubberboot (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d8x-touwtje (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h8x-rondvaart (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h8x-tour (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h8x-veer (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h8x-wad (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h8x-binnenvaart (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N12 (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M07 (mission)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M08 (mission)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11-mem (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11-inschrijving (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-plan (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d11x-eieren (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-meel (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-zout (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-mosterd (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d11x-lijn (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-proef (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-koken (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-serveren (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d11x-bak (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-jury (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-brief (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h11y-vergunning (activity)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M11 (mission)	csharp	godot/data-src/story/act2.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M12 (mission)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M15 (mission)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap L1 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap L2 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-windwijzer (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-vliegles (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-ambulance (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-rondvluchten (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-luchtfoto (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-spandoek (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-eindvlucht (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap dlx-brevet (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-pont (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-kip (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-afslag (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-zandbank (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-reddingspost (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-wadgids (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-zeehonden (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-dijkgraaf (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-veer (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9g-jutter (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9-vogelhut (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9g-donker (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9y-veer (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9y-loods (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9y-strand (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9y-eems (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9y-binnen (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h9y-rondvaart (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap J4 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap N9 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d10x-tjeerd (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d10x-wijkronde (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10-lamp (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d10x-koelkast (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap J6 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10-euroborg (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d10x-avond (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10s-straatkrant (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10s-beiaard (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10-bestelling (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10x-bieten (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10x-balen (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10x-boerderij (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10x-stand (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h10x-feest (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M13 (mission)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap K3 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M14 (mission)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap J2 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h13y-balen (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap W2 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h13-bankje (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap T3 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h13y-kermis (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M16 (mission)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap A2 (activity)	csharp	godot/data-src/story/act3.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M17 (mission)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h14y-brug (activity)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M18 (mission)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h14y-melk (activity)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap J5 (activity)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M19 (mission)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h14-perron (activity)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h14-kanaal (activity)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h14-terapel (activity)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap T4 (activity)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M20 (mission)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M21 (mission)	csharp	godot/data-src/story/act4.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap F1 (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M22 (mission)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d15x-pand (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15-horloge (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15y-geld (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15-jas (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15y-stoelen (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15-brief (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d15x-tamtes (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15y-loket (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15y-zitting (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15y-uitnodigingen (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h15y-nachttaxi (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap F2 (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d15x-eerstebak (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d15x-proefdag (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d16x-route (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M23 (mission)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M24 (mission)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h16y-suiker (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M25 (mission)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h16y-school (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d16x-taxi (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap d16x-hindrik (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M26 (mission)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap F3 (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap F4 (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap F5 (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h16-vrijdag (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap h16-bankje (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap E (activity)	csharp	godot/data-src/story/act5.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M27 (mission)	csharp	godot/data-src/story/act6.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M28 (mission)	csharp	godot/data-src/story/act6.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M29 (mission)	csharp	godot/data-src/story/act6.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap T5 (activity)	csharp	godot/data-src/story/act6.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap M30 (mission)	csharp	godot/data-src/story/act6.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap F6 (activity)	csharp	godot/data-src/story/act6.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap snackbaroverlast (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap picknickgans (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap trouwfoto (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap vismarktkat (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap hangendekeuken (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap schansbeleg (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap kwelderselfie (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap kanoinhaven (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap havenmeeuw (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap veenwagen (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap zernikeusb (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap stationskoffer (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap pauwbijnienoord (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap koefietspad (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap aakerkklok (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wadfles (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wadklomp (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wadeenden (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wadlamp (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wadsok (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wadbel (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap hogbeschuit (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap hogtoeter (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap hograsnaam (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap hogbrug (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap hogproef (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap hogronde (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap stkaasweger (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap stwoonboot (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap stspandoek (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap stzonnewijzer (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap stlampionnen (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap strondleiding (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wkkloostertuin (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wktoerclub (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wkmolen (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wkstilleles (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wkcourgette (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/storyarc.js	verhaalstap wkvlieger (mission, zijverhaal)	csharp	godot/data-src/story/act8.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: carbid	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: discgolf	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: discgolf-dichtbij	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: discgolf-achttien	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: pitchputt	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: midget-plantsoen	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: midget-meer	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: midget-sportpark	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: range-borgercompagnie	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: range-glimmen	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: range-hunzepark	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: range-losdorp	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: penalty	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: voetbaltraining	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: voetbal	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: padel	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: skatepark	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: skatefiets	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: kermis	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: hoogvlieger	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: kartbaan	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: kart-tijdattack	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: ringrace	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: hogelandrit	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: wandeling	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: bruggen	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: regatta	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: zwembad	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: klimtoren	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: waterski	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: duiken	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: hengelen	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: hengelen-vrij	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: carillon	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: pannenkoek	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: drift-oost	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: drift-station	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: drift-hoendiep	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: vliegschool	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: bruggenrace	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: fjord-grotemarkt	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: fjord-vismarkt	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: fjord-noorderplantsoen	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: fjord-euroborg	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: fjord-poelestraat	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: fierljep-duel	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: koe	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/activities.js	activiteit: skutsje	csharp	godot/data-src/activities/activities.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: taxi	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: bezorger	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: nachtbezorger	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: krantenwijk	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: vracht	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: bus	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: lijn	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: museumbus	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: suikerbieten	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: herstelploeg	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: oogtv	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: vandermeden	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: schouwburg	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: bernardrit	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: fietssoep	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: taxinacht	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: balenrit	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: berging	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: schoolrit	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: melkrit	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: rondvaart	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: rondvaarttour	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: veerdienst	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: binnenvaart	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: zeeschipwad	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: zeeschipeems	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: fietsdepot	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: verhuizing	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: tjalke	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: vismarktkoerier	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: loket	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: studiestaat	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: vigilantia	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: promotie	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: kamerkoning	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: wolkenhal	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: helix	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: niemeyer	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: bernard	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: energielabel	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: rechtbank	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: boa	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: snackoverlast	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: studentenfeest	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: toeristengids	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: cabaret	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: kermisdraai	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: melken	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: marktkraam	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: snackwagen	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: strandpost	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: brugdienst	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: telefoonrave	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: boerderij	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: bietenoogst	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: hooien	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/sidejobs.js	bijbaan: fruitplukken	csharp	godot/data-src/sidejobs/jobs.json	data overgezet; niet gespeeld	
+game/js/achievements.js	prestatie m1_klaar: Berend telt de krassen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m1_goud: Berend telt de krassen: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m1_extra: Geen schampje	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m2_klaar: Iets met de Grote Markt	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m2_goud: Iets met de Grote Markt: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m2_extra: Kijkcijferrecord	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m3_klaar: Wind tegen, beide kanten op	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m3_goud: Wind tegen, beide kanten op: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m3_extra: Achterlichten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m4_klaar: Heel aankomen is ook een kunst	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m4_goud: Heel aankomen is ook een kunst: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m4_extra: Decor in één stuk	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m5_klaar: Ring Zuid, laatste fase	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m5_goud: Ring Zuid, laatste fase: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m5_extra: Netjes ingehaald	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m6_klaar: Nog eentje dan	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m6_goud: Nog eentje dan: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m6_extra: Laatste ronde	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m7_klaar: Fatbikes tellen niet als fiets	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m7_goud: Fatbikes tellen niet als fiets: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m7_extra: Geen bandafdruk	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m8_klaar: Alles klopt, behalve de papieren	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m8_goud: Alles klopt, behalve de papieren: goud	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie m8_extra: Glad water	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie alle_missies: Medaillejager	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie alle_zilver: Zilveren Stadjer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie alle_goud: Gouden Eierbal	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie alle_uitdagend: Geen genade	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie snel_100: Honderd op de teller	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie snel_140: Harder dan de flitspaal kan tellen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie rijden_25: Rondje Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bijna_10: Scheer-rijder	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bijna_50: Zijspiegels ingeklapt	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bijna_reeks: Op een haar, vijf keer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wrakken_25: Sloopkampioen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gejat_10: Even lenen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gejat_50: Autohandel Ome Stadjer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bus: Lijn 5 rijdt vandaag anders	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie alle_typen: Van fiets tot rondvaartboot	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie politieauto: Zwaailicht erop	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie drift_1: Eerste slip	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie drift_10: Rubber op de rotonde	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie drift_goud: Koning van de rotonde	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie geflitst: Even lachen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie lopen_5: Wandelen op de Diepenring	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie zwemmen: Kanaalzwemmer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kade_klim: Kadeklimmer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie zelfverdediging: Zelfverdediging	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ster_3: Bekend bij de politie	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ster_5: Heel Grunn zoekt je	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ontsnapt_5: Foetsie	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gezocht_3m: Kat en muis	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie opgepakt: Even brommen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wasted: Even plat	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wijken_10: Stadjer in wording	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wijken_33: Halve Stadjer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wijken_alle: Kenner van Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie landmarks: Toerist in eigen stad	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kaart_25: Kaartlezer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kaart_50: Halve kaart gezien	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kaart_75: Driekwart verkend	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kaart_alle: De hele kaart verkend	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gebied_buurt: Deelgebied-held	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gebied_wijk: Wijkheld	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gebied_wijk_5: Wijk voor wijk	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gebied_woonplaats: Burgemeester	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gebied_gemeente: Gemeentebaas	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie gebied_provincie: Provinciebaas van Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ommelanden: Ommelander	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie umcg_heli: Traumaduif	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ballonjacht: Ballonjacht	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ballonjacht_goud: Gouden rotor	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ballonvaart: Meevaren	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie eigen_vleugels: Eigen vleugels	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie helidak: Thuis op het dak	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie weiland: Boer zoekt landing	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie padel_klaar: Glazen kooi	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie padel_winst: Tegen het glas	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie padel_goud: Padelkoning van Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie carbid_klaar: Knal in de polder	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie carbid_goud: Carbidknaller	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie botsauto_klaar: Kermisklant	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie botsauto_goud: Koning van de kermis	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie discgolf_klaar: Disc in de mand	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie discgolf_goud: Onder par in het park	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie discgolf_ace: Ace in het Stadspark	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie putt_klaar: Korte gras	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie putt_goud: Groene vingers	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie skate_klaar: Vier wielen en een plank	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie skate_goud: Koning van het skatepark	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie skate_combo: Keten van toeren	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kart_klaar: Ronde na ronde	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kart_goud: Eerst over de streep	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kart_snel: Snelle ronde	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ringrace_klaar: Rondje ringweg	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ringrace_goud: Koning van de ring	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie zwem_klaar: Baantjes trekken	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie zwem_goud: Snelste van het bad	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie zwem_keer: Keerpunt als een profi	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie klim_klaar: Naar de top	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie klim_goud: Koning van de klimtoren	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie voetbal_winst: Winst in de Euroborg	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie voetbal_hattrick: Hattrick op het Euroborggras	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie voetbal_kampioen: Kampioen van de Euroborg	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_debuut: Debuut op het sportpark	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_doelpunt_terp: Eerste doelpunt in de Terpklasse	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_basis: Basisspeler	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_promotie: Promotie	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_kampioen_terp: Kampioen van de Terpklasse	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_beker: Bekerwinnaar	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_kroon: Kroonklasse bereikt	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_kapitein: Kapitein	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_waddenbeker: Waddenbeker	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_trainer: Trainer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vc_manager: Manager	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie klim_foutloos: Niet één keer gevallen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ski_klaar: Achter de boot	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ski_goud: Koning van het meer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vlieg_geslaagd: Eerste vlieglesje	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vlieg_goud: Goud in de lucht	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vlieg_brevet: Vliegbrevet	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie carillon_klaar: Klokkenspeler	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie carillon_goud: Stadsbeiaardier	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie snackketen_eerste: Eigen snackbar	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie snackketen_keten: Een keten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie snackketen_rijk: Kroketkoning-rijk	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie pannenkoek_klaar: Kok aan boord	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie pannenkoek_goud: Kok van het schip	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie hengel_klaar: Aan de waterkant	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie hengel_karper: De dikke karper	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wandel_klaar: Pieterpadganger	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wandel_goud: Snelste wandelaar	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie discgolf_achterkant: Andersom	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie discgolf_achttien: Heen en terug	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie discgolf_dichtbij_goud: Recht op de mand	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ski_sprong: Hoog en schoon	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie geheimen_alle: Stadjer met geheimen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie streek_verzameld: Streekverzamelaar	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie album_100: Stadsgids	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie album_alles: Het volledige album	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie onderdelen_5: Eigen Maaksel	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wrakduiken_3: Waddengeheimen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie dierenboek: Dierenvriend	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie aaien_5: Zachte hand	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie aaien_25: Poezenpraatje	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie aaien_100: Knuffelkampioen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie streek_geheimen: Kenner van de streek	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie zonsopgang: Vroege vogel	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wereldeinde_1: Rand van de kaart	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wereldeinde_alle: Einde van de wereld	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie dorpen_alle: Ommelander in hart en nieren	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie goed_eten: Goed eten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bruggen_klaar: Elf bruggen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bruggen_goud: Brêgekening	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie fierljep_klaar: Polsstokhoogte	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie fierljep_goud: Fierljepkening	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie skutsje_klaar: Wind in de zeilen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie skutsje_goud: Skûtsjekening	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie jelle_alles: Better as ús	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie fjord_klaar: Luik open	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie fjord_goud: Kon minder	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie koe_klaar: Geertje is thuis	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie koe_goud: Koeienfluisteraar	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie fjord_1000: Frituurbaron	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie trein_stations: Alle haltes af	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie trein_dorp: Dorpsstation	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie treinen: Treinspotter	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie trein_race: Sneller dan de sprinter	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie trein_1: Instappen, deuren sluiten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie forens: Forens	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie overweg: Netjes gewacht	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie storm: Code Rood	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie onweer: Donder en bliksem	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie straatscenes_3: Erbij geweest	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie personages_half: Bekende gezichten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie personages_20: Half Grunn kent je	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kusje_1: Moi schat	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kusje_25: Tortelduifjes	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie horeca_5: Kroegtijger	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie horeca_25: Bitterbal-sommelier	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie rijk: Groninger koopman	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie koop_1: Klant is koning	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie koop_10: Winkelverslaafde	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie pimp_1: Opgepimpt	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie garagebaas: Garagebaas	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie hele_show: Hele show	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ingericht: Helemaal ingericht	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie schroefje: Eén schroefje te weinig	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie spaarkaart: Stempeltje erbij	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie uitgaven: Geld moet rollen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kleding_nieuw: Nieuwe look	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kleding_set: Past als gegoten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie wereld_levend: Er is altijd wat te doen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kapsel_nieuw: Nieuw kapsel	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kleding_kast: Hele kast	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie eierbal_1: Eerste eierbal	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie eierbal_15: Halve portie	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie eierbal_alle: Eierbalkoning	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie dorpseierbal_alle: Eierballen van het Ommeland	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_martini: Hoogste duif van Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_forum: Uitzicht vanaf het Forum	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_station: Stationsduif	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_aakerk: Kerkduif	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_bus: Zwartrijder	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_boot: Grachtenduif	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_auto: Liftduif	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_loft: Thuis bij de duivenmelker	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duif_meeuw: Meeuw te slim af	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_eerste: Eerste loonstrookje	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_50: Harde werker	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie boerendochter: Boerendochter	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_perceel: Eerste akte	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_tien: Grondbezitter	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_winkel: Eigen zaak	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_keten: Van akker tot toonbank	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_streken: Heel Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_snack_eerste: Eerste standplaats	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_snack_tien: Tien standplaatsen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie bz_usmem: Us Mem overtroefd	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_alle: Duizendpoot	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_geld: Eerlijk verdiend	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_bezorger: Nog warm!	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_krantenwijk: Elke bus raak	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_taxi: Moi, waar mag het heen?	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_bus: Keurig op tijd	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_lijn: Volgens de dienstregeling	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_machinist: Gouden dienst	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_rondvaart: Links ziet u…	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_fietsdepot: Stationsplein leeg	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_verhuizing: Niks gebroken	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_legende: Legende van Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie sj_kots: Kotszakje vergeten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie duizendpoot: Van alle markten thuis	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie coop_uur: Samen is beter	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie reuzenrad_1: Boven de kermis	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie reuzenrad_5: Rad van avontuur	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie botsauto_10: Kermisvaste	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kart_5: Kartvaste	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie drift_5: Dwars door de bocht	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie padel_10: Padelvaste	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie varen_5: Zeebenen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie varen_25: Kapitein van de Diepenring	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie ster_5_lang: Op de vlucht	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie reizen_25: Vaste klant op het spoor	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie slapen_5: Goed uitgerust	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie hengel_5: Geduldige visser	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_10: Tien soorten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_20: Twintig soorten	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_alles: Alle vis van het Noorden	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_plekken_5: Vijf viswateren	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_plekken_15: Vaste bezoeker van het water	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kunst_25: Kunstkenner	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kunst_50: Kunstkenner van de halve honderd	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie kunst_100: Kunstkenner: alle honderd	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_100: Honderd vissen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_gracht: Grachtenvisser	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_plas: Plasvisser	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_meer: Heer van het meer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_kanaal: Kanaaljager	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_rivier: Riviermeester	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_sloot: Slootjesspringer	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_wad: Waddenvisser	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie vis_meerval: De reus van het Noorden	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie skate_10: Skatepark-vaste	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie drift_5000: Rookwolk	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie trein_meerijden_5: Raampje open	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie oefenronde_klaar: Eerst oefenen	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie opnieuw_3: Nog een keertje	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/achievements.js	prestatie heli_10: Piloot van Grunn	csharp	godot/data-src/progress/achievements.json	staat in de data; voorwaarde niet getest	
+game/js/cheatlist.js	cheat teleport: Overal en nergens	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat voertuig: Voertuig hier	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat zwaartekracht: Eierbal-zwaartekracht	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat grotekoppen: Grote koppen	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat gronings: Gronings ondertiteld	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat zomeravond: Altijd zomeravond	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat nachtstad: Nachtstad	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat geenverkeer: Zondagochtend	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat fietsenstad: Fietsenstad	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat stilleweg: Stille weg	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat brommerstad: Brommerstad	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat avondspits: Avondspits	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat oranjekoorts: Oranjekoorts	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat regenboogverkeer: Regenboogverkeer	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat minimobielen: Minimobielen	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat alleentrekkers: Alleen trekkers	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat reuzenwagens: Reuzenwagens	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat kliko: Alles is een kliko	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat trekkerlimo: Jelle's trekker-limo	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat spiegelstad: Spiegelstad	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat disco: Disco-zwaailicht	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat kleinemensjes: Kleine mensjes	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat reuzenduif: Reuzenduif	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat altijdgroen: Altijd groen	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat slowmo: Slow-mo bij botsingen	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat duivenstorm: Duivenstorm	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat storm: Zomer? Ja.	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat geenpolitie: Geen politie	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat eeuwig: Eeuwige eierbal	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat frituurvet: Frituurvet-wegen	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat turbo: Turbo-Escapade	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat stuiter: Stuiterwagens	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat snelletijd: De dag vliegt	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat magazijn: Vol magazijn	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/cheatlist.js	cheat alles: Showroom	csharp	godot/src/Gde.Game/GameSession.CheatList.cs	effect niet in beeld bekeken	
+game/js/savegame.js	saveveld v (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld arc (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld spelId (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsExportAll.cs		
+game/js/savegame.js	saveveld savedAt (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld speeltijd (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld money (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld moneyBackup (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld health (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld armor (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld armorBag (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld weapon (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld ammo (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld eten (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld honger (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld stats (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld buren (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld straatVervolg (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld character (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld pos (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld plek (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	Mag dit veld (alleen voor savekaart of hervatplek van de oude game) vervallen?
+game/js/savegame.js	saveveld ctx (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	Mag dit veld (alleen voor savekaart of hervatplek van de oude game) vervallen?
+game/js/savegame.js	saveveld missions (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld story (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld visitedLandmarks (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld wijken (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld evenementen (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld shops (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
+game/js/savegame.js	saveveld prestaties (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs		
+game/js/savegame.js	saveveld duif (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld bijbaan (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld postgame (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld meubels (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
+game/js/savegame.js	saveveld financien (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld vracht (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld thuis (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld startwoning (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld thuisstand (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld woningmarkt (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld stad (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld dagen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld doel (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld radio (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/Audio/AudioDirector.cs		
+game/js/savegame.js	saveveld streken (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld kalender (overnemen uit de JavaScript-save)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
+game/js/savegame.js	saveveld moeilijkheid (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld kaart (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld coopGebeurtenissen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	
+game/js/savegame.js	saveveld legacyCardSeen (overnemen uit de JavaScript-save)	ontbreekt		Alleen onverwerkt bewaard in de import (Unmodelled); geen systeem leest het.	Mag dit veld (alleen voor savekaart of hervatplek van de oude game) vervallen?
+game/js/savescope.js	persoonlijke gegevens per speler (gebieden, boerderij, loopbaan, bezit)	csharp	godot/src/Gde.Game/GameSession.Import.cs		
+game/js/saveexport.js	save exporteren en importeren als bestand	csharp	godot/src/Gde.Game/UI/SaveScreen.cs		
+game/js/savestore.js	bestaande voortgang van de oude desktop-app vinden	csharp	godot/src/Gde.Simulation/Saving/OldDesktopApp.cs		
+game/borderplaces.json	plaatsen aan de grens	csharp	godot/data-src/places/export.mjs		
+game/bridge_fixes.json	brugcorrecties	csharp	godot/src/Gde.World/BridgeFixes.cs		
+game/duikplekken.json	duikplekken	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs		
+game/echteplekken.json	echte plekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/facilities.json	voorzieningen en tankstations	csharp	godot/src/Gde.Simulation/Terrain/FuelStations.cs		
+game/grenzen.json	gebiedsgrenzen en plaatsnamen	csharp	godot/src/Gde.Simulation/Places/Areas.cs		
+game/horecazaken.json	horecazaken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/landmarkkits.json	herkenningspunten	csharp	godot/tools/Gde.Baker/kit_export.mjs		
+game/marinas.json	jachthavens	csharp	godot/tools/Gde.Baker/Scenery.cs		
+game/shopplaces.json	winkelplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/sluizen.json	sluizen	csharp	godot/src/Gde.Simulation/Transit/LockSystem.cs		
+game/stad.json	stadsgegevens voor filmpjes en geluid	csharp	godot/src/Gde.Game/Cutscenes/CutsceneData.cs	gebruik niet volledig nagegaan	
+game/streekplekken.json	streekplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/trainschedule.json	treindienstregeling	csharp	godot/src/Gde.Simulation/Transit/TrainTimetable.cs		
+game/vaarnet.json	vaarnet	csharp	godot/src/Gde.Simulation/Transit/TourBoat.cs		
+game/vliegplekken.json	vliegvelden	csharp	godot/src/Gde.Game/Transit/AirTraffic.cs		
+game/voetbalvelden.json	voetbalvelden	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/waterplekken.json	waterplekken	csharp	godot/tools/Gde.Baker/detail_export.mjs		
+game/mapextras.json	kaartaanvullingen (gaan bij de wereldbouw de wereld in)	csharp	godot/tools/Gde.Baker/Source.cs	via de gebouwde wereld; niet apart gecontroleerd	
+game/vaarnet_fixes.json	correcties op het vaarnet bij het laden	ontbreekt		Godot leest vaarnet.json; deze aanvulling wordt nergens gelezen.	
+game/data/dienstregeling_groningen.json	busdienstregeling	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs		
+game/data/openingstijden.json	openingstijden van zaken	csharp	godot/src/Gde.Simulation/CityLife/OpeningHours.cs	regels in C#; echte openingstijden uit het bestand worden niet gelezen	
+game/data/gevelkleuren_buurten.json	gevelkleuren	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
+game/data/gevelkleuren_landmarks.json	gevelkleuren	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
+game/data/gevelkleuren_straatbeeld.json.gz	gevelkleuren	csharp	godot/tools/Gde.Baker/BuildingRules.cs		
+game/data/gevelkleuren_overrides.json	handmatige gevelkleuren (verwerkt in de gevelkleurbestanden bij het bouwen)	csharp	godot/tools/Gde.Baker/BuildingRules.cs	bouwinvoer van gevel_bouw.mjs	
+game/data/mapillary_borden.json.gz	verkeersborden	csharp	godot/tools/Gde.Baker/scenery_export.mjs		
+game/data/mapillary_meubilair.json.gz	meubilair uit straatfotos (invoer voor borden)	csharp	godot/tools/Gde.Baker/scenery_export.mjs	niet apart gecontroleerd	
+game/data/stadsmeubilair_groningen.json.gz	straatmeubilair van de gemeente	csharp	godot/tools/Gde.Baker/street_export.mjs	niet gecontroleerd of de gemeentedata in de export zit	
+game/data/top5000.json.gz	echte hoogte en vorm van 5000 panden	csharp	godot/tools/Gde.Baker/hero_export.mjs		
+game/data/top5000_straatbeeld.json	straatbeeld van die panden	csharp	godot/tools/Gde.Baker/hero_export.mjs		
+game/data/parkeren_groningen.json.gz	betaald parkeren (zones)	csharp	godot/src/Gde.Simulation/Economy/Parking/ParkingRules.cs		
+game/data/buurtprofielen.json	buurtprofielen: wie er in welke buurt loopt	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/drukte_profielen.json	drukte per plek en uur	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/fauna_grid.json	welke dieren waar voorkomen	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/geluid_lden.bin	omgevingsgeluid volgens de RIVM-kaart	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/msi_groningen.json	matrixborden boven de snelweg	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/parkeren_bgt.json.gz	parkeervakken uit de BGT	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/parkeren_osm.json.gz	parkeerplaatsen uit OSM	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/data/sportplekken.json	sportplekken	ontbreekt		Geen lezer van dit bestand gevonden in godot/.	
+game/storydata/script.json	verhaalteksten en dialogen	csharp	godot/tools/story/convert.mjs		
+game/storydata/humor.json	grappen per akte (humor*.json, samengevoegd in script.json)	csharp	godot/tools/story/convert.mjs	via script.json	
+game/models/dieren	dierenmodellen	csharp	godot/src/Gde.Game/Countryside/AnimalMeshes.cs		
+game/audio/voicelines	ingesproken stemmen	csharp	godot/src/Gde.Game/Audio/AudioDirector.Voice.cs		
+game/audio	radio en muziek	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs		
+game/audio/sfx	geluidseffecten	csharp	godot/src/Gde.Game/Audio/AudioDirector.OneShots.cs		
+game/js/credits.js	credits en licentievermeldingen	csharp	godot/src/Gde.Game/UI/CreditsPage.cs		
+NOTICE.md	licenties van de engine in het pakket	godot	godot/scripts/godot_notices.gd		
+desktop/main.js	venster, volledig scherm en app starten	godot	godot/src/Gde.Game/Settings/SettingsApplier.cs		
+desktop/build.mjs	downloadbare app voor macOS, Windows en Linux	godot	godot/src/Gde.Game/export_presets.cfg		
+desktop/windistro.cjs	drie Windows-varianten: installer, zip en portable	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs	alleen de updatemelding; installer en portable niet gecontroleerd	
+desktop/windistro.cjs	Windows-installer	ontbreekt		Alleen een exportpreset; geen installer gevonden.	Wil je voor de Godot-versie weer een installer, of is een zip genoeg?
+desktop/appcount.cjs	anonieme apptelling	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
+desktop/updatecheck.cjs	nieuwe versie melden	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
+desktop/livebussen.cjs	live bussen ophalen	csharp	godot/src/Gde.Game/Transit/HttpLiveSource.cs		
+desktop/livetrains.cjs	live treinen ophalen	csharp	godot/src/Gde.Game/Transit/HttpLiveSource.cs		
+desktop/fotomap.cjs	foto bewaren in een vaste map	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs	bewaart in user://fotos, niet in Afbeeldingen	
+desktop/fotomap.cjs	fotomap in Afbeeldingen en openen vanuit het spel	ontbreekt		Fotos staan in de gebruikersmap van het spel.	
+desktop/coopcore.cjs	Samen spelen over het netwerk	godot	godot/src/Gde.Game/Multiplayer/EnetLink.cs		
+desktop/coopcore.cjs	poort openen met UPnP bij hosten in de app	csharp	godot/src/Gde.Game/Server/ServerNode.cs	gevonden bij de dedicated server; bij hosten in het spel niet gecontroleerd	
+desktop/deeplink.cjs	uitnodigingslink gde:// opent het spel	ontbreekt		Geen afhandeling van gde:// gevonden.	Wil je uitnodigingslinks houden, of is de code genoeg?
+desktop/userdata.js	waar saves en instellingen staan	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs		
+desktop/envcompat.js	oude GTE-namen blijven werken	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs	alleen voor saves; de oude GTE_-omgevingsvariabelen zijn niet van toepassing	
+desktop/guards.cjs	toetscombinaties van de schil (volledig scherm, afsluiten)	godot	godot/src/Gde.Game/Main.cs	niet toets voor toets gecontroleerd	
+desktop/gpuinfo.cjs	technische info over de videokaart	csharp	godot/src/Gde.Game/FrameProbe.cs	niet gecontroleerd of de speler dit kan zien	
+game/js/errorlog.js	foutlogboek	csharp	godot/src/Gde.Game/ErrorLog.cs		
+desktop/csp.cjs	beveiligingsbeleid voor de webpagina (CSP)	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/ipcguard.cjs	bewaking van berichten tussen pagina en app	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/httpcache.cjs	cache van de app-server	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/servefout.cjs	foutmeldingen van de app-server	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/externurl.cjs	controle van adressen die de pagina opent	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/gpuflags.cjs	Chromium-instellingen voor de GPU	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/gpuevents.cjs	afhandeling van een weggevallen GPU-proces van Chromium	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/steamflags.cjs	Chromium-instellingen bij starten via Steam	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/preload.js	brug tussen pagina en app	niet-overgenomen		Hoort bij Electron en Chromium; Godot heeft geen webpagina of app-server.	Akkoord dat deze Electron-onderdelen vervallen?
+desktop/args.cjs	opdrachtregelschakelaars van de Electron-schil	niet-overgenomen		Godot heeft eigen argumenten (Main.cs) voor meten en testen.	Akkoord dat de Electron-schakelaars niet een op een terugkomen?
+desktop/devtools.js	testgereedschap van de app (benchmark, rooktest)	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
+desktop/testvisible.cjs	zichtbare testrun	niet-overgenomen		Ontwikkelgereedschap; de Godot-port heeft eigen test- en meetscripts.	Akkoord dat dit ontwikkelgereedschap niet terugkomt?
+desktop/clipvideo.js	opnamestand voor trailerclips	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
+desktop/trailervideo.js	trailer als video opnemen	ontbreekt		Geen opnamestand gevonden in godot/.	Moet de opnamestand voor de trailer terugkomen in Godot?
+server/gde-server.mjs	dedicated server	csharp	godot/src/Gde.Game/Server/DedicatedServer.cs		
+server/config.mjs	serverinstellingen (server.config.json)	csharp	godot/src/Gde.Game/Server/ServerConfig.cs		
+server/log.mjs	serverlog zonder adressen en namen	csharp	godot/src/Gde.Game/Server/ServerConsole.cs		
+server/pakket	serverpakket met startscripts en dienstbestanden	csharp	godot/scripts/server_test.sh	server draait uit het spel; dienstbestanden niet gecontroleerd	
+server/pakket	dienst installeren, systemd, launchd en Docker-voorbeeld	ontbreekt		Geen dienstbestanden voor de Godot-server gevonden.	Zijn de dienstbestanden nog nodig?
+game/js/net	openbare sessielijst	csharp	godot/src/Gde.Net/Online/PublicList.cs		
+game/js/net	verbinden met code via STUN en brokers, versleuteld	csharp	godot/src/Gde.Net/Online/Signalling.cs		
+game/js/net	kicken door stemming	csharp	godot/src/Gde.Net/Voting.cs		
+android/scripts/build.mjs	Android-app (APK)	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
+android/android/app/src/main/java/nl/natuspella/gde/groningen/MainActivity.java	Android: volledig scherm, liggend, scherm blijft aan, terugknop opent pauze	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
+android/android/app/src/main/java/nl/natuspella/gde/groningen/SaveExportPlugin.java	Android: save opslaan als bestand	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
+android/scripts/android-bridge.js	Android: brug tussen spel en toestel	ontbreekt		Geen Android-exportpreset in export_presets.cfg.	Moet de Godot-versie ook op Android uitkomen?
+web/build.mjs	speelbare webversie op GitHub Pages	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+web/sw.js	offline spelen in de browser (service worker)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+web/retire-sw.js	opruimen van de oude service worker	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+web/web.js	laden in de browser	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+game/manifest.webmanifest	spel op het beginscherm zetten (webapp)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+web/seo.mjs	vindbaarheid van de webversie	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+web/start/index.html	startpagina van de webversie	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+game/js/webcount.js	anoniem bezoek tellen (webversie)	niet-overgenomen		Godot 4 met C# heeft geen webexport.	Akkoord dat de webversie vervalt (Godot met C# kan niet naar het web), of blijft de JavaScript-webversie ernaast bestaan?
+website	projectwebsite met uitleg en beelden	niet-overgenomen		Losse site, geen onderdeel van het spel; blijft zoals hij is.	Akkoord dat de website buiten de port valt?
+steam/make-build-vdf.mjs	Steam-bestanden en builds	ontbreekt		Scripts verpakken de Electron-build.	Moeten de Steam-scripts nu al op de Godot-build worden aangepast?
+steam/steam_input/game_actions_APP_ID.vdf	Steam Input-actiebestand	ontbreekt		Niet vergeleken met de acties van Godot.	
+steam/achievements.json	prestaties doorgeven aan Steam	ontbreekt		Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen.	Wil je Steam-prestaties echt koppelen in de Godot-versie?
+update/latest.json	updatebestand met versie en downloadlinks	csharp	godot/src/Gde.Net/Release/ReleaseNotice.cs		
