@@ -36,6 +36,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
 
     private readonly Buses _buses = new();
     private readonly List<long> _ids = [];
+    private readonly StoryMirror _story = new(session, view);
     private ILiveBuses? _own;
     private bool _mirroring;
 
@@ -65,6 +66,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         ReadBuses();
         ReadSpikes();
         ReadWork(me);
+        _story.Apply(me);
     }
 
     private void ReadWork(PlayerId me)
@@ -145,6 +147,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     {
         if (_mirroring && session.Buses is { } buses) buses.Live = _own;
         session.SideJobs.Remote = null;
+        _story.Clear();
         _mirroring = false;
     }
 }

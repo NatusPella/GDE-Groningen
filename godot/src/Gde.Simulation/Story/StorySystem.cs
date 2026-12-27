@@ -9,7 +9,7 @@ namespace Gde.Story;
 /// one player and shared by those who accept, without extra rights for anyone. Every member who finishes
 /// it gets the step in their own story and, once, the full reward.
 /// </summary>
-public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFacts facts) : ISystem
+public sealed partial class StorySystem(StoryContent content, IWallet wallet, IStoryFacts facts) : ISystem
 {
     /// <summary>Seconds in which a late "yes" still counts for timed missions.</summary>
     public const double JoinWindow = 15;
@@ -166,6 +166,15 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         p.Next = -1;
         if (paid > 0) wallet.Earn(p.Id, paid, new TextKey(step.Title), context);
         context.Publish(new StepCompleted(p.Id, step.Id, paid));
+    }
+
+    /// <summary>On a guest, whose story never steps: the runs the host says this player is in.</summary>
+    internal void Mirror(PlayerId player, StoryRun? mission, StoryRun? activity)
+    {
+        var p = State(player);
+        if (p.Mission is { } old) _missions.Remove(old);
+        (p.Mission, p.Activity) = (mission, activity);
+        if (mission is not null) _missions.Add(mission);
     }
 
     // ---- runs
@@ -350,7 +359,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     }
 
     /// <summary>Picks the scenes of the current stage and times them.</summary>
-    private void Prepare(StoryRun run)
+    internal void Prepare(StoryRun run)
     {
         run.Playing = run.Current.Scenes;
         foreach (var c in run.Current.ScenesByTag)

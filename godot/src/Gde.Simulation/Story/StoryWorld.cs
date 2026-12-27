@@ -59,6 +59,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     {
         _states.Clear();
         _orphans.Clear();
+        HostTick = null;
     }
 
     /// <summary>Running missions are not restored, so their vehicles are cleared away after a load.</summary>
@@ -446,14 +447,20 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     private State? StateOf(StoryRun? run) => run is not null && _states.TryGetValue(run.Id, out var state) && state.Stage == run.Stage ? state : null;
 
+    /// <summary>How far back a guest's press may reach: the way there and back over the internet.</summary>
+    private const int LatePress = 45;
+
     public void Handle(ICommand command, SimContext context)
     {
-        if (command is not StoryAct act || context.Find(act.Player) is not { } player) return;
-        Act(StateOf(story.MissionOf(act.Player)), player, context);
-        Act(StateOf(story.ActivityOf(act.Player)), player, context);
+        var tick = context.Tick;
+        if (command is StoryActAt at) tick = Math.Clamp(at.Tick, context.Tick - LatePress, context.Tick);
+        else if (command is not StoryAct) return;
+        if (context.Find(command.Player) is not { } player) return;
+        Act(StateOf(story.MissionOf(player.Id)), player, tick, context);
+        Act(StateOf(story.ActivityOf(player.Id)), player, tick, context);
     }
 
-    private static void Act(State? state, Player player, SimContext context)
+    private static void Act(State? state, Player player, long tick, SimContext context)
     {
         if (state is not { Task: { Type: TaskKind.Act } task, Run.Current: { Kind: StageKind.Signal, Signal: { } signal } }) return;
         foreach (var spot in task.Spots)
@@ -464,7 +471,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (state.PressedAt >= 0 && now - state.PressedAt < 0.8) return;
             if (task.Speeds.Length > 0)
             {
-                var meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], context.Tick);
+                var meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], tick);
                 var slack = state.Run.Help ? HelpZone : 0;
                 if (meter < task.ZoneFrom - slack || meter > task.ZoneTo + slack)
                 {

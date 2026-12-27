@@ -11,7 +11,7 @@ public enum HeistRole { Loper, Kluis }
 /// the tap on the window and who does which job when there are more players. The stages themselves are the story's.
 /// A running mission is not saved, so neither is this.
 /// </summary>
-public sealed class HeistSystem : ISystem
+public sealed partial class HeistSystem : ISystem
 {
     public const double FillSeconds = 0.7, DrainSeconds = 1.6;
     public const int SpotsBeforeHelp = 3, LaserHelp = 2, LaserAllOff = 6;
@@ -20,7 +20,11 @@ public sealed class HeistSystem : ISystem
     {
         public double Meter;
         public double LastC = double.NaN;
+        public (double X, double Y) SentTo;
+        public double SentAt = double.NegativeInfinity;
     }
+
+    private const double SettleSeconds = 0.5, LostSeconds = 2.5, Arrived = 3;
 
     private sealed class State
     {
@@ -74,6 +78,25 @@ public sealed class HeistSystem : ISystem
         guide.PressToAct = true;
         guide.Spots.Add(new TaskSpot(at.X, at.Y, 1));
         return true;
+    }
+
+    // ---- over the network
+
+    internal HeistPicture? Picture(PlayerId player)
+    {
+        if (Of(player) is not { } s) return null;
+        var meter = s.Members.GetValueOrDefault(player)?.Meter ?? 0;
+        return new HeistPicture(Math.Round(meter, 2), s.Off, s.Tapped, s.DistractedAt, [.. s.DeadRows]);
+    }
+
+    internal void Mirror(PlayerId player, StoryRun? run, HeistPicture? from)
+    {
+        _states.Clear();
+        if (run is null || from is null) return;
+        var s = new State { Stage = run.Stage, Off = from.Off, Tapped = from.Tapped, DistractedAt = from.DistractedAt };
+        Array.Copy(from.DeadRows, s.DeadRows, Math.Min(from.DeadRows.Length, s.DeadRows.Length));
+        s.Members[player] = new Member { Meter = from.Meter };
+        _states[run.Id] = s;
     }
 
     // ---- rules
@@ -164,14 +187,14 @@ public sealed class HeistSystem : ISystem
         return member;
     }
 
-    // Guards, cameras and lasers only act on whoever opened this world, as in game/js/heist.js: the state of the
-    // story is not sent to guests, so they cannot see what would send them back.
-    private static bool InSight(PlayerId id, SimContext context)
+    // Somebody sent back still reports the old place for a moment when they play over the network: what was on
+    // its way must not catch them again.
+    private static bool Settling(Member member, Player player, double seconds)
     {
-        var players = context.Players;
-        for (var i = 0; i < players.Count; i++)
-            if (players[i].Connected && players[i].Id.Value < id.Value) return false;
-        return true;
+        var since = seconds - member.SentAt;
+        if (since >= LostSeconds) return false;
+        double dx = player.Position.X - member.SentTo.X, dy = player.Position.Y - member.SentTo.Y;
+        return since < SettleSeconds || dx * dx + dy * dy > Arrived * Arrived;
     }
 
     private void Watch(StoryRun run, State state, SimContext context)
@@ -181,8 +204,9 @@ public sealed class HeistSystem : ISystem
         var disguised = run.HasTag("vermomd");
         foreach (var id in run.Members)
         {
-            if (context.Find(id) is not { Connected: true } player || !InSight(id, context)) continue;
+            if (context.Find(id) is not { Connected: true } player) continue;
             var member = MemberOf(state, id);
+            if (Settling(member, player, context.Tick * context.Delta)) continue;
             var seenBy = -1;
             if (_vehicles?.VehicleOf(id) is null)
                 for (var i = 0; i < count && seenBy < 0; i++)
@@ -192,7 +216,7 @@ public sealed class HeistSystem : ISystem
             member.Meter = 0;
             state.Spotted++;
             context.Publish(new StoryNotice(id, new TextKey(_watchers[seenBy].Camera ? "story.heist.camera" : "story.heist.seen")));
-            Carry(player, HeistPlan.Back(run.Stage, disguised), context);
+            Carry(player, member, HeistPlan.Back(run.Stage, disguised), context);
             if (state.Spotted < SpotsBeforeHelp) continue;
             state.Off = true;
             Tell(run, "story.heist.bucket", context);
@@ -200,8 +224,9 @@ public sealed class HeistSystem : ISystem
         }
     }
 
-    private static void Carry(Player player, (double X, double Y) to, SimContext context)
+    private static void Carry(Player player, Member member, (double X, double Y) to, SimContext context)
     {
+        (member.SentTo, member.SentAt) = (to, context.Tick * context.Delta);
         player.Position = new WorldPos(to.X, to.Y);
         context.Publish(new StoryCarried(player.Id, player.Position));
     }
@@ -212,8 +237,9 @@ public sealed class HeistSystem : ISystem
         var seconds = context.Tick * context.Delta;
         foreach (var id in run.Members)
         {
-            if (context.Find(id) is not { Connected: true } player || !InSight(id, context)) continue;
+            if (context.Find(id) is not { Connected: true } player) continue;
             var member = MemberOf(state, id);
+            if (Settling(member, player, seconds)) continue;
             if (!HeistPlan.Inside(room, player.Position.X, player.Position.Y, 0.5))
             {
                 member.LastC = double.NaN;
@@ -240,7 +266,7 @@ public sealed class HeistSystem : ISystem
         state.RowHits[row]++;
         state.Zapped++;
         member.LastC = double.NaN;
-        Carry(player, HeistPlan.LaserStart, context);
+        Carry(player, member, HeistPlan.LaserStart, context);
         if (state.Zapped >= LaserAllOff) Array.Fill(state.DeadRows, true);
         else if (state.Zapped == LaserHelp) state.DeadRows[Array.IndexOf(state.RowHits, state.RowHits.Max())] = true;
         else
@@ -253,9 +279,9 @@ public sealed class HeistSystem : ISystem
 
     public void Handle(ICommand command, SimContext context)
     {
-        if (command is not StoryAct act || context.Find(act.Player) is not { } player) return;
-        if (Of(act.Player) is not { Stage: HeistPlan.Entrance, Tapped: false, Off: false } state || !HeistPlan.InMuseum(player.Position.X, player.Position.Y)) return;
+        if (command is not (StoryAct or StoryActAt) || context.Find(command.Player) is not { } player) return;
+        if (Of(player.Id) is not { Stage: HeistPlan.Entrance, Tapped: false, Off: false } state || !HeistPlan.InMuseum(player.Position.X, player.Position.Y)) return;
         (state.Tapped, state.DistractedAt) = (true, context.Tick * context.Delta);
-        Tell(_story.MissionOf(act.Player)!, "story.heist.window", context);
+        Tell(_story.MissionOf(player.Id)!, "story.heist.window", context);
     }
 }

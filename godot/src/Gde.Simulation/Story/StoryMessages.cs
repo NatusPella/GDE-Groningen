@@ -21,6 +21,9 @@ public sealed record LeaveMission(PlayerId Player) : ICommand;
 /// <summary>The action button at a story spot (<see cref="StoryGuide.PressToAct"/>).</summary>
 public sealed record StoryAct(PlayerId Player) : ICommand;
 
+/// <summary>The same from a guest, with the host tick its meter showed (<see cref="StoryWorld.PressFor"/>).</summary>
+public sealed record StoryActAt(PlayerId Player, long Tick) : ICommand;
+
 /// <summary>The player's presentation played the scene to the end, or the player skipped it (for themselves).</summary>
 public sealed record SceneFinished(PlayerId Player, string Scene) : ICommand;
 

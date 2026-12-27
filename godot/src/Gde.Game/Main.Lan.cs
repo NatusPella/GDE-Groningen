@@ -153,6 +153,7 @@ public partial class Main
         var inCabin = InCabin && _lan!.Guest!.TryGetMyVehicle(out var mine) && Gde.Game.Driving.CockpitView.HasCabin(_session.VehicleCatalog[mine.Spec])
             ? mine.Id.Value : 0;
         _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), inCabin);
+        StoryTick();
         _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 
@@ -160,8 +161,8 @@ public partial class Main
     {
         if (_hud is null || !_lan!.Guest!.TryGetStatus(out var status)) return;
         _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(status.Hour));
-        _hud.Show(null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
-        _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
+        _hud.Show(Startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
         Beacon(status.Target);
         _hud.Target(status.Target, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
@@ -182,7 +183,7 @@ public partial class Main
         var near = status.Near;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
-        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
+        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(_session.StoryWorld.PressFor(Me)));
         if (guest.TryGetMyVehicle(out var mine))
         {
             if (Math.Abs(mine.Speed) >= 1.5) return null;
