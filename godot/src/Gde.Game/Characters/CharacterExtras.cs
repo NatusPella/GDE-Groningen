@@ -14,8 +14,8 @@ public sealed partial class CharacterExtras : Node3D
     public void Place(Transform3D instance, CharacterRig rig, int row)
     {
         Transform = instance;
-        var rest = rig.Fix.AffineInverse();
-        foreach (var (node, bone) in _bones) node.Transform = rig.Pose(row, bone) * rest;
+        // the pieces are modelled on the figure as it stands in the first frame of the idle clip
+        foreach (var (node, bone) in _bones) node.Transform = rig.Pose(row, bone) * rig.Pose(0, bone).AffineInverse();
     }
 
     public static CharacterExtras Build(CharacterRig rig, PersonStyle style)
@@ -25,9 +25,9 @@ public sealed partial class CharacterExtras : Node3D
         // model space: feet on 0, facing +Z. Heights of the body as shares of the top of the head
         var top = head.End.Y;
         var centre = head.GetCenter();
-        float wide = Math.Min(head.Size.X, 0.34f), deep = Math.Min(head.Size.Z, 0.34f);
+        float wide = Math.Min(head.Size.X, 0.2f), deep = Math.Min(head.Size.Z, 0.22f);
         float front = centre.Z + deep / 2, back = centre.Z - deep / 2;
-        float eyes = top - 0.17f, mouth = top - 0.27f, chest = top * 0.72f, hips = top * 0.52f;
+        float eyes = top - 0.14f, mouth = top - 0.205f, chest = top * 0.72f, hips = top * 0.52f;
 
         foreach (var (kind, color) in style.Extras)
         {
@@ -42,14 +42,14 @@ public sealed partial class CharacterExtras : Node3D
                 case "hat":
                 {
                     var n = on("Head");
-                    if (sort == "band") Box(n, 0, top - 0.07f, centre.Z, wide + 0.02f, 0.035f, deep + 0.02f, color);
+                    if (sort == "band") Box(n, 0, top - 0.1f, centre.Z, wide + 0.02f, 0.035f, deep + 0.02f, color);
                     else if (sort is "tiara" or "krans") Box(n, 0, top - 0.02f, centre.Z, wide * 0.8f, 0.04f, deep * 0.8f, color);
                     else
                     {
-                        var high = sort == "beanie" ? 0.14f : sort == "konijn" ? 0.2f : 0.09f;
-                        Box(n, 0, top - 0.06f + high / 2, centre.Z - 0.01f, wide + 0.03f, high, deep + 0.03f, color);
-                        if (sort is "cap" or "tammo" or "polhat") Box(n, 0, top - 0.05f, front + 0.07f, wide * 0.8f, 0.025f, 0.11f, color);
-                        if (sort == "flatcap") Box(n, 0, top - 0.04f, front + 0.03f, wide * 0.9f, 0.03f, 0.07f, color);
+                        var high = sort == "beanie" ? 0.13f : sort == "konijn" ? 0.19f : 0.085f;
+                        Box(n, 0, top - 0.115f + high / 2, centre.Z - 0.01f, wide + 0.03f, high, deep + 0.03f, color);
+                        if (sort is "cap" or "tammo" or "polhat") Box(n, 0, top - 0.105f, front + 0.05f, wide * 0.8f, 0.02f, 0.09f, color);
+                        if (sort == "flatcap") Box(n, 0, top - 0.095f, front + 0.03f, wide * 0.9f, 0.03f, 0.07f, color);
                         if (sort == "sluier") Box(n, 0, top - 0.3f, back - 0.02f, wide + 0.04f, 0.5f, 0.03f, color);
                     }
                     break;
@@ -66,8 +66,8 @@ public sealed partial class CharacterExtras : Node3D
                     var n = on("Head");
                     if (sort is "moustache" or "goatee") Box(n, 0, mouth + 0.03f, front + 0.008f, 0.1f, 0.025f, 0.02f, color);
                     if (sort == "goatee") Box(n, 0, mouth - 0.035f, front, 0.06f, 0.05f, 0.03f, color);
-                    if (sort == "beard") Box(n, 0, mouth - 0.035f, front - 0.04f, wide * 0.75f, 0.09f, 0.11f, color);
-                    if (sort == "stubble") Box(n, 0, mouth - 0.04f, front - 0.035f, wide * 0.65f, 0.035f, 0.085f, color);
+                    if (sort == "beard") Box(n, 0, mouth - 0.025f, front - 0.04f, wide * 0.75f, 0.07f, 0.1f, color);
+                    if (sort == "stubble") Box(n, 0, mouth - 0.055f, front - 0.04f, wide * 0.55f, 0.03f, 0.08f, color);
                     break;
                 }
                 case "neck":

@@ -41,7 +41,7 @@ public sealed partial class FigurePreview : SubViewportContainer
     {
         Stretch = true;
         MouseFilter = MouseFilterEnum.Ignore;
-        var view = new SubViewport { OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X };
+        var view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X };
         AddChild(view);
         view.AddChild(new WorldEnvironment
         {
@@ -57,8 +57,8 @@ public sealed partial class FigurePreview : SubViewportContainer
     {
         if (!IsVisibleInTree()) return;
         _turn += delta * 0.5;
-        // heading: the simulation's angle, -90 degrees looks at the camera
-        _people.Show(new PlayerId(1), new WorldPos(0, 0), -Math.PI / 2 + Math.Sin(_turn) * 0.9, 0, _pages.Figure());
+        // heading: the simulation's angle, 90 degrees looks at the camera
+        _people.Show(new PlayerId(1), new WorldPos(0, 0), Math.PI / 2 + Math.Sin(_turn) * 0.9, 0, _pages.Figure());
         _people.Draw(1, 0, 0, _camera, delta);
     }
 }
