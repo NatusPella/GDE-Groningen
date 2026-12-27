@@ -16,7 +16,7 @@ namespace Gde.Cutscenes;
 /// </summary>
 public partial class CutsceneDirector : Node3D
 {
-    private const double FadeIn = 0.6, FadeOut = 0.5;
+    private const double FadeIn = 0.5, FadeOut = 0.5;
 
     private readonly List<SceneDef> _queue = [];
     private CutsceneLibrary _library = null!;
@@ -28,7 +28,7 @@ public partial class CutsceneDirector : Node3D
     private Func<(double X, double Y)> _origin = null!;
     private CanvasLayer _overlay = null!;
     private ColorRect _black = null!;
-    private Label _card = null!, _hint = null!;
+    private FilmPlates _plates = null!;
 
     private CutsceneDef? _film;
     private CutsceneView? _view;
@@ -40,6 +40,7 @@ public partial class CutsceneDirector : Node3D
     private double _time;
     private int _line, _fx, _subtitled = -1;
     private double _cardUntil;
+    private bool _waited;
 
     /// <summary>A story scene was watched to the end or skipped.</summary>
     public event Action<string>? Finished;
@@ -102,12 +103,7 @@ public partial class CutsceneDirector : Node3D
             var bar = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, AnchorRight = 1, AnchorTop = top ? 0 : 0.9f, AnchorBottom = top ? 0.1f : 1 };
             _overlay.AddChild(bar);
         }
-        _card = new Label { AnchorLeft = 0.06f, AnchorTop = 0.14f, Visible = false };
-        _card.AddThemeFontSizeOverride("font_size", 34);
-        _card.ThemeTypeVariation = "WorldLabel";
-        _overlay.AddChild(_card);
-        _hint = new Label { AnchorLeft = 1, AnchorRight = 1, OffsetLeft = -200, OffsetTop = 12, Text = _texts[new TextKey("cutscenes.skip")], ThemeTypeVariation = "WorldLabel" };
-        _overlay.AddChild(_hint);
+        _overlay.AddChild(_plates = new FilmPlates(_texts));
     }
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
@@ -153,6 +149,10 @@ public partial class CutsceneDirector : Node3D
         if (_film is not null) Close();
     }
 
+    // the title of the game stands in the middle of its own shot of the city; a name stands above the figures
+    private static double TitleAt(CutsceneDef film) =>
+        film.Id == "opening-1" ? film.Fx.FirstOrDefault(f => f.Text == "cutscenes.card.1")?.T ?? -1 : -1;
+
     private static bool IsOpening(CutsceneDef film) => film.Id.StartsWith("opening-", StringComparison.Ordinal);
 
     /// <summary>The film for the head of the queue, when all its scenes are there with the lines it was staged on.</summary>
@@ -170,7 +170,17 @@ public partial class CutsceneDirector : Node3D
     {
         var paused = Paused?.Invoke() ?? false;
         if (_film is not null) _audio.SpeechPaused = paused;
-        if (paused) return;
+        if (paused)
+        {
+            // the world around the film is still loading: a picture, never a black screen
+            if (_film is not null && _time == 0)
+            {
+                _waited = true;
+                _plates.Wait(1);
+                _black.Color = Colors.Transparent;
+            }
+            return;
+        }
         if (_film is null)
         {
             if (_spoken is not null || _dialogue.Playing || _queue.Count == 0) return;
@@ -199,12 +209,14 @@ public partial class CutsceneDirector : Node3D
             if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind, _view.At(fx.At), fx.Gain);
             else if (fx.Text is not null)
             {
-                _card.Text = _texts[new TextKey(fx.Text)];
+                _plates.Show(_texts[new TextKey(fx.Text)], IsOpening(_film) && fx.T == TitleAt(_film));
                 _cardUntil = fx.T + fx.Dur;
             }
         }
-        _card.Visible = _time < _cardUntil;
-        var alpha = Math.Max(1 - _time / FadeIn, 1 - (_film.Duration - _time) / FadeOut);
+        _plates.Update(_time < _cardUntil);
+        var start = 1 - _time / FadeIn;
+        _plates.Wait(_waited ? start : 0);
+        var alpha = Math.Max(_waited ? 0 : start, 1 - (_film.Duration - _time) / FadeOut);
         if (_view.Black(_time)) alpha = 1;
         _black.Color = new Color(0, 0, 0, (float)Math.Clamp(alpha, 0, 1));
     }
@@ -225,7 +237,11 @@ public partial class CutsceneDirector : Node3D
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
-        _hint.Text = _texts[new TextKey("cutscenes.skip")];
+        _plates.Update(false);
+        _waited = false;
+        _plates.Wait(0);
+        // no empty plate before the first line is spoken
+        _hud.Subtitle("");
         FilmingChanged?.Invoke(true);
     }
 
