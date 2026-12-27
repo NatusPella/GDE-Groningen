@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Economy;
+using Gde.Environment;
 using Gde.Police;
 using Gde.Vehicles;
 
@@ -15,9 +16,19 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         var content = StoryContent.Load(Path.Combine(dataDirectory, "story"));
         var clock = simulation.Clock ?? throw new InvalidOperationException("the story needs the clock");
         var story = new StorySystem(content, economy.Wallet, new StoryFacts(economy.Catalog, economy.Garage, clock, police));
+        story.StageClock = (hour, onlyIfDay, run, context) =>
+        {
+            // the clock is everybody's: it only moves when the whole session is on this mission (ADR 0069, no host rights)
+            var players = context.Players;
+            for (var i = 0; i < players.Count; i++)
+                if (players[i].Connected && !run.Members.Contains(players[i].Id)) return;
+            var night = clock.Hour >= StoryFacts.NightFrom || clock.Hour < StoryFacts.NightUntil;
+            if (!onlyIfDay || !night) (clock as ClockSystem)?.StageHour(hour);
+        };
         var world = new StoryWorld(story, StoryWorldData.Load(dataDirectory), vehicles);
         simulation.Add(story);
         simulation.Add(world);
+        world.Wire();
         world.Heist = new HeistSystem(story, vehicles);
         simulation.Add(world.Heist);
         return new StoryModule(story, world, content);

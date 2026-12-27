@@ -28,16 +28,22 @@
      "signal": "heli:M12",
      "count": 1,
      "label": "story.M12.stage1.label",
-     "fails": [
-      {
-       "signal": "lost:M12",
-       "reason": "story.M12.stage1.fail0"
-      }
-     ],
      "cues": [
       "M12.2",
       "M12.3:0-8",
       "M12.3:8-"
+     ]
+    },
+    {
+     "kind": "signal",
+     "signal": "balloon:M12",
+     "count": 1,
+     "label": "story.M12.stage2.label",
+     "fails": [
+      {
+       "signal": "lost:M12",
+       "reason": "story.M12.stage2.fail0"
+      }
      ]
     }
    ],
@@ -1330,7 +1336,14 @@
       "y": -25231.9,
       "radius": 7
      },
-     "label": "story.M13.stage1.label"
+     "label": "story.M13.stage1.label",
+     "mode": "foot",
+     "watch": {
+      "guards": 1,
+      "cameras": 1
+     },
+     "clock": 23.5,
+     "clockIfDay": true
     },
     {
      "kind": "signal",
@@ -1351,7 +1364,12 @@
      "label": "story.M13.stage3.label",
      "cues": [
       "M13.2:2-"
-     ]
+     ],
+     "mode": "foot",
+     "watch": {
+      "guards": 3,
+      "cameras": 1
+     }
     },
     {
      "kind": "signal",
@@ -1368,7 +1386,12 @@
      },
      "timeLimit": 90,
      "timeUp": "story.M13.stage5.timeUp",
-     "label": "story.M13.stage5.label"
+     "label": "story.M13.stage5.label",
+     "mode": "foot",
+     "watch": {
+      "guards": 2,
+      "cameras": 0
+     }
     }
    ],
    "outro": [
@@ -1690,6 +1713,7 @@
      "label": "story.M16.stage1.label",
      "radius": 6,
      "bonusSeconds": 25,
+     "mode": "foot",
      "points": [
       {
        "x": 31635.25,
@@ -1715,6 +1739,12 @@
     "M16.5",
     "M16.6"
    ],
+   "medal": {
+    "record": "mission:6",
+    "gold": 110,
+    "silver": 138,
+    "wanted": 0
+   },
    "timeUp": "story.M16.timeUp",
    "cues": [
     {

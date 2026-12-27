@@ -88,7 +88,8 @@
       "y": -3167.02,
       "radius": 20
      },
-     "label": "story.M22.stage5.label"
+     "label": "story.M22.stage5.label",
+     "mode": "vehicle"
     },
     {
      "kind": "goto",
@@ -103,7 +104,15 @@
        "signal": "caught:M22",
        "reason": "story.M22.stage6.fail0"
       }
-     ]
+     ],
+     "mode": "vehicle",
+     "pursuer": {
+      "behind": 35,
+      "cruise": 13,
+      "caught": 6,
+      "caughtFor": 5,
+      "shake": 140
+     }
     },
     {
      "kind": "goto",
@@ -115,7 +124,8 @@
      "label": "story.M22.stage7.label",
      "cues": [
       "M22.3:0-4"
-     ]
+     ],
+     "mode": "vehicle"
     },
     {
      "kind": "signal",
@@ -547,7 +557,8 @@
        "signal": "lost:M23",
        "reason": "story.M23.stage4.fail0"
       }
-     ]
+     ],
+     "mode": "vehicle"
     },
     {
      "kind": "scene",
@@ -569,7 +580,8 @@
        "signal": "lost:M23",
        "reason": "story.M23.stage6.fail0"
       }
-     ]
+     ],
+     "mode": "vehicle"
     },
     {
      "kind": "goto",
@@ -584,7 +596,8 @@
        "signal": "lost:M23",
        "reason": "story.M23.stage7.fail0"
       }
-     ]
+     ],
+     "mode": "vehicle"
     }
    ],
    "outro": [
@@ -847,7 +860,15 @@
      "label": "story.M26.stage2.label",
      "cues": [
       "M26.3:5-"
-     ]
+     ],
+     "mode": "foot",
+     "fireworks": {
+      "everyMin": 1,
+      "everyMax": 1.8,
+      "hit": 1.9,
+      "cost": 2
+     },
+     "hitText": "story.M26.stage2.hitText"
     },
     {
      "kind": "signal",

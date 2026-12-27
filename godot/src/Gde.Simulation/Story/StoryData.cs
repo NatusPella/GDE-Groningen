@@ -13,6 +13,27 @@ public enum LateJoin { Open, Window }
 
 public enum CueWhen { Start, After }
 
+/// <summary>What a member has to be doing for a goto, hold or route to count (game/js/missions.js modeOk).</summary>
+public enum StageMode { Any, Foot, Vehicle, Boat, Bike }
+
+/// <summary>A car that follows the players along their own trail and ends the mission when it stays on them (missions.js updatePursuer).</summary>
+public sealed record PursuerDef(double Behind, double Cruise, double Caught, double CaughtFor, double Shake);
+
+/// <summary>A searchlight that sweeps between two angles; who stays in it is seen (game/js/searchlightlogic.js).</summary>
+public sealed record LightDef(double X, double Y, double From, double To, double Speed, double Range, double Half, double Rate, double CrouchRate, double Decay);
+
+/// <summary>Shells around the stage's spot that knock players on foot down and cost held time (missions.js updateFireworks).</summary>
+public sealed record FireworksDef(double EveryMin, double EveryMax, double Hit, double Cost);
+
+/// <summary>Guards and cameras along the way from the previous stage to this one (game/js/heist.js guardRoute).</summary>
+public sealed record WatchDef(int Guards, int Cameras);
+
+/// <summary>Fragile cargo in the mission vehicle from stage <see cref="From"/> on (game/js/missions.js updateEggs).</summary>
+public sealed record EggsDef(int From, int Count, double FailAt, double RoughSpeed, double RoughPer);
+
+/// <summary>Medal times of a mission (game/js/achievements.js MISSION_GOALS) and its extra goal.</summary>
+public sealed record MedalDef(string Record, double Gold, double Silver, int Wanted);
+
 public sealed record AreaDef(double X, double Y, double Radius)
 {
     public bool Contains(WorldPos p) => (p.X - X) * (p.X - X) + (p.Y - Y) * (p.Y - Y) <= Radius * Radius;
@@ -66,6 +87,19 @@ public sealed record StageDef
     /// <summary>The stage only completes while no member has this <see cref="IStoryFacts"/> fact.</summary>
     public string? NoFact { get; init; }
     public FailDef[] Fails { get; init; } = [];
+    public StageMode Mode { get; init; }
+    /// <summary>Above 0: that many seconds (nearly) standing still at the goal.</summary>
+    public double Stop { get; init; }
+    /// <summary>The hour the story sets on entering, when everybody in the session is on the mission.</summary>
+    public double? Clock { get; init; }
+    /// <summary><see cref="Clock"/> only while it is still day.</summary>
+    public bool ClockIfDay { get; init; }
+    public PursuerDef? Pursuer { get; init; }
+    public LightDef? Light { get; init; }
+    public FireworksDef? Fireworks { get; init; }
+    public WatchDef? Watch { get; init; }
+    /// <summary>Shown when a shell hits.</summary>
+    public string? HitText { get; init; }
 }
 
 public sealed record CueDef(CueWhen When, string Scene);
@@ -95,6 +129,8 @@ public sealed record StepDef
     public WindowDef? Window { get; init; }
     public LateJoin LateJoin { get; init; }
     public bool Checkpoints { get; init; } = true;
+    public EggsDef? Eggs { get; init; }
+    public MedalDef? Medal { get; init; }
     public string[] Requires { get; init; } = [];
     /// <summary>Euro taken off the reward per point of "damage" reported during the mission (at most 75%).</summary>
     public double DamageFine { get; init; }
@@ -218,6 +254,8 @@ public sealed class StoryContent
                 Refs(where, stage.Cues);
                 Refs(where, stage.ScenesByTag.Select(c => c.Scene));
                 Text(where, stage.TimeUp);
+                Text(where, stage.HitText);
+                Need(stage.Fireworks is null || stage.Kind == StageKind.Hold, "fireworks outside a hold stage");
                 foreach (var f in stage.Fails) Text(where, f.Reason);
                 var complete = stage.Kind switch
                 {

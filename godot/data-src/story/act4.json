@@ -39,7 +39,8 @@
      },
      "timeLimit": 220,
      "timeUp": "story.M17.stage2.timeUp",
-     "label": "story.M17.stage2.label"
+     "label": "story.M17.stage2.label",
+     "mode": "boat"
     },
     {
      "kind": "goto",
@@ -53,7 +54,8 @@
      "label": "story.M17.stage3.label",
      "cues": [
       "M17.2"
-     ]
+     ],
+     "mode": "boat"
     },
     {
      "kind": "goto",
@@ -64,7 +66,8 @@
      },
      "timeLimit": 140,
      "timeUp": "story.M17.stage4.timeUp",
-     "label": "story.M17.stage4.label"
+     "label": "story.M17.stage4.label",
+     "mode": "boat"
     },
     {
      "kind": "goto",
@@ -75,7 +78,9 @@
      },
      "timeLimit": 100,
      "timeUp": "story.M17.stage5.timeUp",
-     "label": "story.M17.stage5.label"
+     "label": "story.M17.stage5.label",
+     "mode": "boat",
+     "stop": 0.8
     }
    ],
    "outro": [
@@ -130,7 +135,8 @@
       "y": 3054.4,
       "radius": 14
      },
-     "label": "story.M18.stage1.label"
+     "label": "story.M18.stage1.label",
+     "mode": "foot"
     },
     {
      "kind": "choice",
@@ -221,7 +227,8 @@
       "y": 3047.76,
       "radius": 5
      },
-     "label": "story.M18.stage6.label"
+     "label": "story.M18.stage6.label",
+     "mode": "foot"
     },
     {
      "kind": "scene",
@@ -247,7 +254,8 @@
       "radius": 6
      },
      "seconds": 8,
-     "label": "story.M18.stage9.label"
+     "label": "story.M18.stage9.label",
+     "mode": "foot"
     },
     {
      "kind": "scene",
@@ -369,7 +377,8 @@
       "y": 12340.85,
       "radius": 14
      },
-     "label": "story.M19.stage1.label"
+     "label": "story.M19.stage1.label",
+     "mode": "foot"
     },
     {
      "kind": "signal",
@@ -378,6 +387,12 @@
      "label": "story.M19.stage2.label",
      "cues": [
       "M19.2"
+     ],
+     "fails": [
+      {
+       "signal": "lost:M19",
+       "reason": "story.M19.stage2.fail0"
+      }
      ]
     }
    ],
@@ -552,7 +567,8 @@
       "y": 22844.48,
       "radius": 18
      },
-     "label": "story.M20.stage1.label"
+     "label": "story.M20.stage1.label",
+     "mode": "foot"
     },
     {
      "kind": "hold",
@@ -562,7 +578,15 @@
       "radius": 12
      },
      "seconds": 12,
-     "label": "story.M20.stage2.label"
+     "label": "story.M20.stage2.label",
+     "mode": "foot",
+     "fireworks": {
+      "everyMin": 2.5,
+      "everyMax": 4.5,
+      "hit": 1.9,
+      "cost": 2
+     },
+     "hitText": "story.M20.stage2.hitText"
     },
     {
      "kind": "goto",
@@ -573,7 +597,8 @@
      },
      "timeLimit": 40,
      "timeUp": "story.M20.stage3.timeUp",
-     "label": "story.M20.stage3.label"
+     "label": "story.M20.stage3.label",
+     "mode": "foot"
     },
     {
      "kind": "hold",
@@ -583,7 +608,15 @@
       "radius": 12
      },
      "seconds": 10,
-     "label": "story.M20.stage4.label"
+     "label": "story.M20.stage4.label",
+     "mode": "foot",
+     "fireworks": {
+      "everyMin": 2,
+      "everyMax": 3.8,
+      "hit": 1.9,
+      "cost": 2
+     },
+     "hitText": "story.M20.stage4.hitText"
     },
     {
      "kind": "goto",
@@ -592,7 +625,8 @@
       "y": 22638.01,
       "radius": 12
      },
-     "label": "story.M20.stage5.label"
+     "label": "story.M20.stage5.label",
+     "mode": "foot"
     },
     {
      "kind": "signal",
@@ -614,7 +648,8 @@
       "y": 22761,
       "radius": 6
      },
-     "label": "story.M20.stage8.label"
+     "label": "story.M20.stage8.label",
+     "mode": "foot"
     },
     {
      "kind": "scene",
@@ -634,7 +669,15 @@
      "label": "story.M20.stage10.label",
      "cues": [
       "M20.4"
-     ]
+     ],
+     "mode": "foot",
+     "fireworks": {
+      "everyMin": 2,
+      "everyMax": 3.5,
+      "hit": 1.9,
+      "cost": 3
+     },
+     "hitText": "story.M20.stage10.hitText"
     },
     {
      "kind": "goto",
@@ -645,7 +688,8 @@
      },
      "timeLimit": 25,
      "timeUp": "story.M20.stage11.timeUp",
-     "label": "story.M20.stage11.label"
+     "label": "story.M20.stage11.label",
+     "mode": "foot"
     },
     {
      "kind": "hold",
@@ -655,7 +699,15 @@
       "radius": 7
      },
      "seconds": 10,
-     "label": "story.M20.stage12.label"
+     "label": "story.M20.stage12.label",
+     "mode": "foot",
+     "fireworks": {
+      "everyMin": 1.8,
+      "everyMax": 3.2,
+      "hit": 1.9,
+      "cost": 3
+     },
+     "hitText": "story.M20.stage12.hitText"
     },
     {
      "kind": "goto",
@@ -664,7 +716,8 @@
       "y": 22777.05,
       "radius": 6
      },
-     "label": "story.M20.stage13.label"
+     "label": "story.M20.stage13.label",
+     "mode": "foot"
     },
     {
      "kind": "hold",
@@ -674,7 +727,15 @@
       "radius": 7
      },
      "seconds": 10,
-     "label": "story.M20.stage14.label"
+     "label": "story.M20.stage14.label",
+     "mode": "foot",
+     "fireworks": {
+      "everyMin": 1.6,
+      "everyMax": 3,
+      "hit": 1.9,
+      "cost": 3
+     },
+     "hitText": "story.M20.stage14.hitText"
     },
     {
      "kind": "goto",
@@ -683,7 +744,9 @@
       "y": 22877.97,
       "radius": 9
      },
-     "label": "story.M20.stage15.label"
+     "label": "story.M20.stage15.label",
+     "mode": "foot",
+     "stop": 1
     },
     {
      "kind": "hold",
@@ -693,7 +756,8 @@
       "radius": 9
      },
      "seconds": 5,
-     "label": "story.M20.stage16.label"
+     "label": "story.M20.stage16.label",
+     "mode": "foot"
     }
    ],
    "outro": [

@@ -26,5 +26,18 @@
  "story.heist.role.loper.mine": "Jij bent de loper: dit stuk doe jij.",
  "story.heist.role.loper.other": "Dit stuk is voor de loper.",
  "story.heist.role.kluis.mine": "Jij bent de kluisspecialist: dit stuk doe jij.",
- "story.heist.role.kluis.other": "Dit stuk is voor de kluisspecialist."
+ "story.heist.role.kluis.other": "Dit stuk is voor de kluisspecialist.",
+ "story.world.shaken": "Je hebt hem afgeschud.",
+ "story.world.light": "Het licht komt! Bukken, dan zien ze je niet.",
+ "story.world.hit": "Vol geraakt. Even bijkomen, dan weer verder.",
+ "story.world.seen": "Gezien! Terug naar waar je vandaan kwam.",
+ "story.world.eggs.75": "Krak. Achterin breekt een ei.",
+ "story.world.eggs.60": "Nog een krat omgegooid en het is omelet.",
+ "story.world.eggs.45": "Voorzichtig. Nog één stoot.",
+ "story.world.column.lag": "De colonne raakt achterop. Even wachten.",
+ "story.world.fatbike.hit": "Geschept door een fatbike!",
+ "story.world.fatbike.restart": "Twee keer geraakt: dit stuk opnieuw.",
+ "story.world.crowd": "Een feestvierder duwt je opzij.",
+ "story.world.chase.stopped": "Hij staat stil!",
+ "story.world.medal": "Medaillebonus"
 }

@@ -29,6 +29,9 @@ public sealed record SceneFinished(PlayerId Player, string Scene) : ICommand;
 
 public sealed record ChooseOption(PlayerId Player, int Option) : ICommand;
 
+/// <summary>Whether the player is crouching; a searchlight sees a crouching player slower.</summary>
+public sealed record SetCrouching(PlayerId Player, bool Crouching) : ICommand;
+
 /// <summary>Do an optional step now; null goes back to the main line.</summary>
 public sealed record PickStoryStep(PlayerId Player, string? Step) : ICommand;
 

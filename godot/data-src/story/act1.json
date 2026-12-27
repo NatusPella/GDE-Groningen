@@ -693,6 +693,8 @@
       "y": 108,
       "radius": 5
      },
+     "mode": "foot",
+     "stop": 0.8,
      "label": "story.M03.stage1.label"
     },
     {
@@ -895,6 +897,7 @@
      "kind": "route",
      "radius": 6,
      "bonusSeconds": 33,
+     "mode": "bike",
      "label": "story.M05.stage1.label",
      "cues": [
       "M05.2"
@@ -948,6 +951,12 @@
    "outro": [
     "M05.3"
    ],
+   "medal": {
+    "record": "mission:3",
+    "gold": 248,
+    "silver": 297,
+    "wanted": 1
+   },
    "timeUp": "story.M05.timeUp",
    "fails": [
     {
@@ -2125,6 +2134,7 @@
       "y": 764.56,
       "radius": 5
      },
+     "mode": "foot",
      "label": "story.M06.stage3.label"
     },
     {
@@ -2144,6 +2154,7 @@
       "y": 785.96,
       "radius": 1.6
      },
+     "mode": "foot",
      "label": "story.M06.stage5.label",
      "ifTag": "sluip"
     },
@@ -2165,6 +2176,7 @@
       "y": 796.81,
       "radius": 1.4
      },
+     "mode": "foot",
      "label": "story.M06.stage7.label",
      "ifTag": "sluip"
     },
@@ -2186,6 +2198,7 @@
       "y": 803.22,
       "radius": 1.4
      },
+     "mode": "foot",
      "label": "story.M06.stage9.label",
      "ifTag": "vermomd"
     },
@@ -2196,6 +2209,7 @@
       "y": 808.27,
       "radius": 1.3
      },
+     "mode": "foot",
      "label": "story.M06.stage10.label",
      "cues": [
       "M06.2"
@@ -2231,6 +2245,7 @@
       "y": 776.83,
       "radius": 6
      },
+     "mode": "any",
      "label": "story.M06.stage14.label",
      "stars": 2,
      "cues": [
@@ -2244,6 +2259,7 @@
       "y": 855.4,
       "radius": 14
      },
+     "mode": "boat",
      "label": "story.M06.stage15.label",
      "noFact": "wanted",
      "cues": [

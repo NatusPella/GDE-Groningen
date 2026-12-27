@@ -27,6 +27,8 @@ public sealed class StoryRun
     public bool HasSeen(string subject) => Seen.Contains(subject);
     internal HashSet<PlayerId> Watched { get; } = [];
     internal bool Ended { get; set; }
+    internal Dictionary<PlayerId, double> HurtBy { get; } = [];
+    internal Dictionary<PlayerId, int> Stars { get; } = [];
     /// <summary>Tags from choices, each with the stage that set it.</summary>
     internal Dictionary<string, int> Tags { get; } = [];
     public bool HasTag(string tag) => Tags.ContainsKey(tag);
@@ -60,6 +62,8 @@ internal sealed class PlayerStory(PlayerId id)
     public string? Pick { get; set; }
     public bool Tessa { get; set; }
     public Dictionary<string, int> Fails { get; } = [];
+    /// <summary>The best medal whose bonus this player has been paid, per mission.</summary>
+    public Dictionary<string, int> Medals { get; } = [];
     /// <summary>Since when the current step is current, for the offer to skip it.</summary>
     public double Idle { get; set; }
     public string? IdleStep { get; set; }
@@ -83,6 +87,12 @@ internal sealed class PlayerStory(PlayerId id)
             var fails = new JsonObject();
             foreach (var (step, n) in Fails.OrderBy(f => f.Key, StringComparer.Ordinal)) fails[step] = n;
             data["fails"] = fails;
+        }
+        if (Medals.Count > 0)
+        {
+            var medals = new JsonObject();
+            foreach (var (step, n) in Medals.OrderBy(f => f.Key, StringComparer.Ordinal)) medals[step] = n;
+            data["medals"] = medals;
         }
         if (Activity is { } a)
         {

@@ -48,6 +48,13 @@
     "y": -19173.8,
     "radius": 5
    },
+   "eggs": {
+    "from": 2,
+    "count": 60,
+    "failAt": 38,
+    "roughSpeed": 11.2,
+    "roughPer": 0.35
+   },
    "lateJoin": "open",
    "stages": [
     {
@@ -72,7 +79,8 @@
      "label": "story.M09.stage2.label",
      "cues": [
       "M09.2"
-     ]
+     ],
+     "mode": "vehicle"
     },
     {
      "kind": "goto",
@@ -84,7 +92,8 @@
      "label": "story.M09.stage3.label",
      "cues": [
       "M09.2"
-     ]
+     ],
+     "mode": "vehicle"
     },
     {
      "kind": "goto",
@@ -96,7 +105,9 @@
      "label": "story.M09.stage4.label",
      "cues": [
       "M09.3"
-     ]
+     ],
+     "mode": "vehicle",
+     "stop": 1
     }
    ],
    "outro": [
@@ -771,7 +782,15 @@
        "signal": "caught:M10",
        "reason": "story.M10.stage2.fail0"
       }
-     ]
+     ],
+     "mode": "vehicle",
+     "pursuer": {
+      "behind": 40,
+      "cruise": 15,
+      "caught": 7,
+      "caughtFor": 5,
+      "shake": 170
+     }
     },
     {
      "kind": "goto",
@@ -786,7 +805,15 @@
        "signal": "caught:M10",
        "reason": "story.M10.stage3.fail0"
       }
-     ]
+     ],
+     "mode": "vehicle",
+     "pursuer": {
+      "behind": 40,
+      "cruise": 15,
+      "caught": 7,
+      "caughtFor": 5,
+      "shake": 170
+     }
     },
     {
      "kind": "signal",
@@ -2771,7 +2798,9 @@
      "label": "story.M07.stage4.label",
      "cues": [
       "M07.2"
-     ]
+     ],
+     "mode": "vehicle",
+     "stop": 1
     }
    ],
    "outro": [
@@ -2842,6 +2871,7 @@
       "y": -106.7,
       "radius": 5
      },
+     "mode": "foot",
      "label": "story.M08.stage1.label",
      "cues": [
       "M08.2"
@@ -2851,6 +2881,12 @@
    "outro": [
     "M08.3"
    ],
+   "medal": {
+    "record": "mission:7",
+    "gold": 110,
+    "silver": 138,
+    "wanted": 0
+   },
    "timeUp": "story.M08.timeUp",
    "cues": [
     {
@@ -3279,7 +3315,8 @@
      "kind": "signal",
      "signal": "boarded:M11",
      "count": 1,
-     "label": "story.M11.stage1.label"
+     "label": "story.M11.stage1.label",
+     "mode": "boat"
     },
     {
      "kind": "signal",
@@ -3313,21 +3350,24 @@
      "label": "story.M11.stage4.label",
      "cues": [
       "M11.4"
-     ]
+     ],
+     "mode": "boat"
     },
     {
      "kind": "scene",
      "scenes": [
       "M11.5"
      ],
-     "label": "story.M11.stage5.label"
+     "label": "story.M11.stage5.label",
+     "clock": 22.4
     },
     {
      "kind": "scene",
      "scenes": [
       "M11.6"
      ],
-     "label": "story.M11.stage6.label"
+     "label": "story.M11.stage6.label",
+     "clock": 23.1
     },
     {
      "kind": "hold",
@@ -3346,7 +3386,20 @@
        "signal": "light:M11",
        "reason": "story.M11.stage7.fail0"
       }
-     ]
+     ],
+     "mode": "foot",
+     "light": {
+      "x": 706,
+      "y": -24046,
+      "from": 1.4,
+      "to": 2.65,
+      "speed": 0.32,
+      "range": 520,
+      "half": 0.17,
+      "rate": 1.5,
+      "crouchRate": 0.3,
+      "decay": 0.3
+     }
     },
     {
      "kind": "hold",
@@ -3362,7 +3415,20 @@
        "signal": "light:M11",
        "reason": "story.M11.stage8.fail0"
       }
-     ]
+     ],
+     "mode": "foot",
+     "light": {
+      "x": 706,
+      "y": -24046,
+      "from": 1.4,
+      "to": 2.65,
+      "speed": 0.32,
+      "range": 520,
+      "half": 0.17,
+      "rate": 1.5,
+      "crouchRate": 0.3,
+      "decay": 0.3
+     }
     },
     {
      "kind": "hold",
@@ -3381,7 +3447,20 @@
        "signal": "light:M11",
        "reason": "story.M11.stage9.fail0"
       }
-     ]
+     ],
+     "mode": "foot",
+     "light": {
+      "x": 706,
+      "y": -24046,
+      "from": 1.4,
+      "to": 2.65,
+      "speed": 0.32,
+      "range": 520,
+      "half": 0.17,
+      "rate": 1.5,
+      "crouchRate": 0.3,
+      "decay": 0.3
+     }
     },
     {
      "kind": "goto",
@@ -3399,7 +3478,20 @@
        "signal": "light:M11",
        "reason": "story.M11.stage10.fail0"
       }
-     ]
+     ],
+     "mode": "foot",
+     "light": {
+      "x": 706,
+      "y": -24046,
+      "from": 1.4,
+      "to": 2.65,
+      "speed": 0.32,
+      "range": 520,
+      "half": 0.17,
+      "rate": 1.5,
+      "crouchRate": 0.3,
+      "decay": 0.3
+     }
     }
    ],
    "outro": [
