@@ -53,6 +53,11 @@ public partial class CombatView : Node
     /// <summary>No walking while down.</summary>
     public bool Downed => _combat.IsDowned(_me);
 
+    /// <summary>Health and armour as a share of the most there is, and the weapon that is no bare hand.</summary>
+    public int HealthPercent => (int)Math.Ceiling(100 * _combat.View(_me).Health / _catalog.Rules.MaxHealth);
+    public int ArmorPercent => (int)Math.Ceiling(100 * _combat.View(_me).Armor / _catalog.Rules.MaxArmor);
+    public (string Name, int Rounds)? Held => Weapon is { Kind: not WeaponKind.Melee } gun ? (_texts[gun.Name], _combat.View(_me).Rounds) : null;
+
     /// <summary>Multiply the walking pace by this: hurt and hungry players are slower.</summary>
     public double WalkFactor => _combat.View(_me).WalkFactor;
 
@@ -317,7 +322,7 @@ public partial class CombatView : Node
         for (var i = 0; i < _players.Count; i++)
             if (_players[i].Connected) others++;
         _hud.InSession = others > 1;
-        _hud.Show(view, _catalog.Rules.MaxHealth, _catalog.Rules.MaxArmor, weapon, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
+        _hud.Show(view, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();
         _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));
         _hud.Visible = !paused;

@@ -1,3 +1,4 @@
+using Gde.World;
 using System.Text.Json;
 using Gde.Core;
 using Gde.Economy;
@@ -129,6 +130,28 @@ public static class UiTests
         Check.Equal(-40L, model.MoneyDelta);
         for (var i = 0; i < 6; i++) model.Update(input, 1);
         Check.Equal(0L, model.MoneyDelta);
+    }
+
+    [Test]
+    public static void HealthShowsOnlyWhenNotWhole()
+    {
+        var model = new HudModel(default);
+        model.Update(new HudInput { Health = 100 }, 0.1);
+        Check.That(!model.Visible.Health, "whole health shown");
+        model.Update(new HudInput { Health = 80 }, 0.1);
+        model.Update(new HudInput { Health = 80 }, 60);
+        Check.That(model.Visible.Health, "damage forgotten");
+        model.Update(new HudInput { Health = 100, Weapon = "x" }, 0.1);
+        Check.That(model.Visible.Health, "no health with a weapon");
+    }
+
+    [Test]
+    public static void GearFollowsSpeed()
+    {
+        Check.Equal(1, HudText.Engine(0, 40).Gear);
+        Check.Equal(5, HudText.Engine(40, 40).Gear);
+        Check.Equal(0, HudText.Engine(-3, 40).Gear);
+        Check.That(HudText.Engine(40, 40).Revs is > 0 and <= 1, "revs outside the arc");
     }
 
     [Test]
