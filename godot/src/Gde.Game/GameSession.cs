@@ -80,7 +80,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
-        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles));
+        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles)) { Gate = this };
         Simulation.Add(Clock);
         Simulation.Add(Weather);
         Simulation.Add(Pedestrians);

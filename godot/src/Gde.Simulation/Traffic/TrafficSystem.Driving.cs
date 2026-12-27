@@ -92,6 +92,7 @@ public sealed partial class TrafficSystem
         var follow = double.MaxValue;
         var leader = -1;
         var leaderGap = double.MaxValue;
+        var (rail, railDepth) = (double.MaxValue, 0d); // the next level crossing ahead
         var lookahead = Math.Clamp(me.Speed * me.Speed / (2 * decel) + me.Speed * 1.5 + 30, 30, MaxLookahead);
 
         var start = -me.S; // distance from the vehicle to the start of the route edge
@@ -130,6 +131,15 @@ public sealed partial class TrafficSystem
                 if (gap < leaderGap) { leaderGap = gap; leader = o; }
             }
 
+            // a level crossing on this piece
+            if (_railStops.TryGetValue(e, out var crossing) && start + crossing.S - half > -1)
+            {
+                var stop = start + crossing.S - half;
+                if (rail == double.MaxValue) (rail, railDepth) = (stop, crossing.Depth);
+                if (_crossings!.Closed(crossing.Crossing) && me.Speed * me.Speed / (2 * (car ? CarBrake : BikeBrake)) <= stop + 2)
+                    light = Math.Min(light, Math.Sqrt(2 * decel * Math.Max(0, stop)));
+            }
+
             // a stop line at the end of this piece
             var controller = _network.Signals.ControllerOf(e);
             if (controller >= 0 && !(controller == me.ClearedController && time < me.ClearedUntil))
@@ -154,6 +164,9 @@ public sealed partial class TrafficSystem
             start = end;
         }
 
+        // never stand on the rails: wait in front until there is room on the other side
+        if (rail < double.MaxValue && leader >= 0 && _vehicles[leader].Speed < 1 && leaderGap > rail && leaderGap < rail + railDepth + 2 * half)
+            light = Math.Min(light, Math.Sqrt(2 * decel * Math.Max(0, rail)));
         _leaderOf[v] = leader;
         var stopGap = car ? 1.8 : 0.8;
         if (leader >= 0)

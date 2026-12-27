@@ -226,6 +226,28 @@ public static class TrafficTests
         Check.That(northAt > 0 && eastAt > northAt, $"right of way ignored: east {eastAt}, north {northAt}");
     }
 
+    [Test]
+    public static void WalkersWaitForRedCars()
+    {
+        var (network, _) = SignalCross();
+        var signals = network.Signals;
+        // just before the stop line of the approach from the east (driving west), stepping onto the road from the side
+        var held = 0;
+        var free = 0;
+        for (var t = 0.0; t < 60; t += 0.5)
+        {
+            var wait = signals.WalkerWaits(7, 5, 7, 3, t);
+            if (wait) held++;
+            else free++;
+            var approach = Enumerable.Range(0, network.EdgeCount).First(e => signals.ControllerOf(e) >= 0
+                && network.Node(network.Edge(e).To) is { X: 0, Y: 0 } && network.Node(network.Edge(e).From).X > 1);
+            var red = signals.Colour(approach, t) == SignalColour.Red && signals.Colour(approach, t, VehicleKind.Car, true) == SignalColour.Red;
+            Check.That(wait != red, $"walker and cars at {t}: wait {wait}, red {red}");
+        }
+        Check.That(held > 0 && free > 0, "never changes");
+        Check.That(!signals.WalkerWaits(7, 1, 7, -1, 0), "already on the road");
+    }
+
     private static (TrafficNetwork Network, TrafficMap Map) SignalCross()
     {
         var graph = new NavGraph();

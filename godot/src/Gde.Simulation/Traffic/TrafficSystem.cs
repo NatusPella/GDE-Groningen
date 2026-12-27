@@ -120,6 +120,7 @@ public sealed partial class TrafficSystem : ISystem
         MarkClosed();
         _usedEdgeCount = _usedNodeCount = _claimCount = 0;
         InitDriving(_vehicles.Length);
+        PlaceRailStops();
         BuildViews();
     }
 

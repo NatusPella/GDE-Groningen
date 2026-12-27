@@ -6,7 +6,7 @@ using Gde.Vehicles;
 namespace Gde.Game;
 
 /// <summary>The rules of the road and what they need to know about each player.</summary>
-public sealed partial class GameSession : ILawSurroundings, IBlueLights
+public sealed partial class GameSession : ILawSurroundings, IBlueLights, Gde.Pedestrians.IPedestrianGate
 {
     public TrafficLawSystem TrafficLaws { get; private set; } = null!;
     private RoadProbe _roadProbe = null!;
@@ -53,6 +53,10 @@ public sealed partial class GameSession : ILawSurroundings, IBlueLights
         || Combat.IsDowned(player);
 
     bool ILawSurroundings.RoadAt(WorldPos where, double heading, out RoadUnder road) => _roadProbe.TryFind(where, heading, out road);
+
+    bool Gde.Pedestrians.IPedestrianGate.MustWait(double x, double y, double aheadX, double aheadY) =>
+        Trains is { } trains && CrossingGate.Entering(trains, x, y, aheadX, aheadY)
+        || Traffic.Network.Signals.WalkerWaits(x, y, aheadX, aheadY, Simulation.TickCount * Core.Simulation.TickSeconds);
 
     bool ILawSurroundings.RanRed(WorldPos from, WorldPos to, double heading, VehicleKind kind) =>
         Traffic.Network.Signals.RanRed(from.X, from.Y, to.X, to.Y, heading, Simulation.TickCount * Core.Simulation.TickSeconds, kind);

@@ -41,6 +41,13 @@ public sealed class PedestrianEnvironment : IPedestrianEnvironment
 /// <summary>A moving vehicle. Heading in radians, atan2(dy, dx) in the world frame.</summary>
 public readonly record struct Obstacle(double X, double Y, double Heading, double Speed, double HalfLength, double HalfWidth, bool Horn, bool OffRoad);
 
+/// <summary>The lights and level crossings somebody on foot waits for.</summary>
+public interface IPedestrianGate
+{
+    /// <summary>Whether the step from a spot to one a little further on the way goes into a road or track that is not free.</summary>
+    bool MustWait(double x, double y, double aheadX, double aheadY);
+}
+
 public interface IPedestrianObstacles
 {
     /// <summary>Writes the vehicles into the buffer and returns how many.</summary>
