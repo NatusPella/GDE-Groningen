@@ -165,7 +165,7 @@ public partial class StoryStage : Node3D
     }
 
     // a seed whose look is a woman or a man, the same for one name on every screen (CharacterLook.From picks the rig by its hash)
-    private static int Seed(string speaker) =>
+    internal static int Seed(string speaker) =>
         Seed(speaker, Array.Exists(Women, w => speaker.EndsWith("." + w, StringComparison.Ordinal)) || speaker.Contains(".mevrouw-", StringComparison.Ordinal));
 
     /// <summary>The seed of a named person: a look that is a woman or a man, the same on every screen.</summary>

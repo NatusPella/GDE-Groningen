@@ -2,6 +2,7 @@ using System.Text.Json;
 using Gde.Core;
 using Gde.Cutscenes;
 using Gde.Economy;
+using Gde.Game.Characters;
 using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Godot;
@@ -16,7 +17,7 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
     Func<(double X, double Y)> origin, Func<(double X, double Y, double Heading)> player, Func<bool> free, Camera3D game) : Node3D
 {
     private const double CardSeconds = 2.5, Ahead = 4;
-    private const float Apart = 0.8f;
+    private const double Apart = 0.8;
 
     private static readonly Dictionary<string, string[]> Speakers =
         JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(Path.Combine(GamePaths.DataSource("economy"), "moments.json")))!;
@@ -24,7 +25,8 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
     private string? _moment, _script;
     private Node3D? _stage;
     private Camera3D? _camera;
-    private Figure _first = null!, _second = null!;
+    private CharacterRenderer? _people;
+    private int _firstSeed, _secondSeed;
     private Label _card = null!;
     private double _time, _lineAt, _lineFor;
     private int _line;
@@ -58,8 +60,7 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
         var lines = Speakers[_script!];
         var talking = _line > 0 ? lines[_line - 1] : "";
         var tammo = talking == "speaker.tammo";
-        _first.Pose(tammo ? "talk" : "idle", 0, 0, (float)_time);
-        _second.Pose(!tammo && talking.Length > 0 ? "talk" : "idle", 0, 0, (float)_time);
+        Stand(tammo, !tammo && talking.Length > 0, ox, oy, delta);
         _card.Visible = _time < CardSeconds;
         if (_time < _lineAt + _lineFor) return;
         if (_line >= lines.Length)
@@ -88,8 +89,9 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
         var (ax, ay) = (x + Math.Sin(heading) * Ahead, y - Math.Cos(heading) * Ahead);
         _anchor = (ax, ay, session.World.Terrain!.TerrainHeight(ax, ay));
         AddChild(_stage = new Node3D());
-        _stage.AddChild(_first = new Figure(new Color(0.16f, 0.3f, 0.6f)) { Position = new Vector3(-Apart, 0, 0), Rotation = new Vector3(0, Mathf.Pi / 2, 0) });
-        _stage.AddChild(_second = new Figure(new Color(0.75f, 0.3f, 0.2f)) { Position = new Vector3(Apart, 0, 0), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
+        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        _firstSeed = Story.StoryStage.Seed("speaker.tammo");
+        _secondSeed = Story.StoryStage.Seed(Speakers[script].FirstOrDefault(s => s != "speaker.tammo") ?? "speaker.tessa");
         AddChild(_camera = new Camera3D { Fov = 55 });
         _camera.MakeCurrent();
         var name = texts(new TextKey(def.Name));
@@ -99,8 +101,19 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
         hud.Dashboard(false);
     }
 
+    // the two stand facing each other, along the x axis
+    private void Stand(bool first, bool second, double originX, double originY, double delta)
+    {
+        _people!.Begin();
+        _people.Set(1, new WorldPos(_anchor.X - Apart, _anchor.Y, _anchor.Height), 0, 0, _firstSeed, action: first ? CharacterAction.Talk : CharacterAction.Move);
+        _people.Set(2, new WorldPos(_anchor.X + Apart, _anchor.Y, _anchor.Height), Math.PI, 0, _secondSeed, action: second ? CharacterAction.Talk : CharacterAction.Move);
+        _people.Draw(1, originX, originY, _camera!, delta);
+    }
+
     private void End()
     {
+        _people?.Begin();
+        _people?.Draw(1, 0, 0, _camera!, 0);
         send(new SeenMomentCommand(me, _moment!));
         _moment = null;
         hud.Subtitle("");
