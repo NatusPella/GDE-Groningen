@@ -244,6 +244,9 @@ public partial class Main
             // a film has the screen to itself: only its own layer and the subtitles stay
             _hud!.Dashboard(!filming);
             _hud.FilmSubtitles(filming);
+            // no start rings or name signs in the picture
+            _activities!.Visible = _sideJobs!.Visible = !filming;
+            if (_explore is not null) _explore.Visible = !filming;
             if (filming) _curtain.Close(this, _director.Overlay, _hud);
             else _curtain.Open();
         };
@@ -319,6 +322,7 @@ public partial class Main
         _transport!.Update(Focus, onFoot, blocked, _hud.Settings.LiveTransit && !Guest, _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        if (_director?.Filming ?? false) _homeMark.Visible = false;
         if (_nav is not null)
         {
             _sideJobs.CopyMapMarkers(_nav.Markers);
