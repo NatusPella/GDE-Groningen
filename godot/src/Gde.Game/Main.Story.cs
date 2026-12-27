@@ -39,16 +39,10 @@ public partial class Main
         _retry = (step, help, 3);
     }
 
-    // the city first, seen from the Martinitoren, then back to where the story starts
-    private void Montage()
-    {
-        var back = Focus;
-        if (_director!.Prologue("montage", () => Relocate(back))) Relocate(GroteMarkt);
-    }
-
     private void StoryTick()
     {
-        _stage.Tick(_people, _fleet, Focus, _driving || Carried);
+        // without a screen (a benchmark) there is no stage
+        _stage?.Tick(_people, _fleet, Focus, _driving || Carried);
         if (_retry is not { } retry) return;
         if (retry.Ticks > 0) _retry = retry with { Ticks = retry.Ticks - 1 };
         else
@@ -60,7 +54,7 @@ public partial class Main
 
     private void StoryEvent(IEvent happened)
     {
-        if (_careerFilms.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
+        if (_careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StoryCarried carried && carried.Player == Me) Relocate(carried.To);
         else if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))
         {

@@ -96,16 +96,14 @@ public partial class CutsceneDirector : Node3D
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
 
-    private Action? _afterPrologue;
-
     /// <summary>A film without scenes of its own that plays before whatever is queued; false when there is none.</summary>
-    public bool Prologue(string id, Action after)
+    public void Prologue(string id)
     {
-        if (_film is not null || _library.All.FirstOrDefault(f => f.Id == id) is not { } film) return false;
-        _afterPrologue = after;
-        Open(film);
-        return true;
+        if (_film is null && _library.All.FirstOrDefault(f => f.Id == id && f.Scenes.Length == 0) is { } film) Open(film);
     }
+
+    /// <summary>Where a film without scenes looks, far from the player or not: the world has to be loaded there.</summary>
+    public (double X, double Y)? Elsewhere => _film is { Scenes.Length: 0, Place: { } place } ? (place.X, place.Y) : null;
 
     /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
     public void Skip()
@@ -132,7 +130,6 @@ public partial class CutsceneDirector : Node3D
     {
         _queue.Clear();
         _spoken = null;
-        _afterPrologue = null;
         if (_film is not null) Close();
     }
 
@@ -197,7 +194,7 @@ public partial class CutsceneDirector : Node3D
         _queue.RemoveRange(0, film.Scenes.Length);
         var here = _spot();
         // a fixed place is only used when the player is near it: the world there has to be loaded
-        if (film.Place is { } place && Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700)
+        if (film.Place is { } place && (film.Scenes.Length == 0 || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
@@ -251,9 +248,7 @@ public partial class CutsceneDirector : Node3D
         var watched = _playing;
         _playing = [];
         Close();
-        var after = _afterPrologue;
-        _afterPrologue = null;
-        after?.Invoke();
+
         foreach (var scene in watched) Finished?.Invoke(scene.Id);
     }
 }

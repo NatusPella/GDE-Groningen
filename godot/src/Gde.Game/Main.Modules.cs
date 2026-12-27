@@ -216,7 +216,8 @@ public partial class Main
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
-            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false),
+            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false)
+                || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
         };
