@@ -218,6 +218,21 @@ public static class PoliceTests
     }
 
     [Test]
+    public static void HowToShakeThemIsExplainedOnce()
+    {
+        var g = new Game();
+        g.Around.Vehicle = true;
+        g.Around.Look = 1;
+        g.Star(One);
+        g.Around.Blind = true;
+        g.Run(6);
+        g.Around.Vehicle = false;
+        g.Run(1);
+        g.Run(1);
+        Check.Equal(1, g.Events.Count(e => e is PoliceNotice n && n.Text == PoliceText.HintOnFoot));
+    }
+
+    [Test]
     public static void StandingStillGetsArrestedAndFined()
     {
         var g = new Game();

@@ -66,11 +66,17 @@ public partial class Main
             if (happened is InputEventMouseMotion motion) _wheel.Point(motion.Relative);
             else if (_input.Released(happened, "foot_wheel") || _input.Released(happened, "vehicle_wheel")) _wheel.Release();
             else if (_input.Pressed(happened, "pause")) _wheel.Cancel();
+            // the stations came from a choice on the wheel: no key is held, so a click chooses
+            else if (_radioWheel && (happened is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } || happened.IsActionPressed("ui_accept"))) _wheel.Release();
             return true;
         }
         if (Capturing || _hud!.MenuOpen) return false;
         if (_input.Pressed(happened, "photo_mode")) TakePhoto();
-        else if (_input.Pressed(happened, _driving ? "vehicle_wheel" : "foot_wheel")) _wheel.Show(WheelItems());
+        else if (_input.Pressed(happened, _driving ? "vehicle_wheel" : "foot_wheel"))
+        {
+            _radioWheel = false;
+            _wheel.Show(WheelItems());
+        }
         else return false;
         return true;
     }
@@ -90,12 +96,44 @@ public partial class Main
         if (held && _viewHeld >= WheelHoldSeconds && !_wheel.Open)
         {
             _nav?.CloseAll();
+            _radioWheel = false;
             _wheel.Show(WheelItems());
         }
         if (!_wheel.Open) return;
         var (x, y) = _input.RightStick();
         _wheel.Stick(new Vector2((float)x, (float)y));
-        if (_viewHeld < 0 && _input.Device == Controls.InputDevice.Pad) _wheel.Release();
+        if (_viewHeld < 0 && !_radioWheel && _input.Device == Controls.InputDevice.Pad) _wheel.Release();
+    }
+
+    private double _ate = double.NegativeInfinity;
+
+    // the best thing to eat or drink from the bag, without opening it
+    private void EatSomething()
+    {
+        if (Now - _ate < Gde.Economy.QuickEat.Cooldown) return;
+        var shops = _session.Economy.Shop;
+        var bag = _session.Economy.Catalog.Items.Values.Where(i => i.Kind == "food").Select(i => (i.Id, i.Health, shops.Food(Me, i.Id)));
+        if (Gde.Economy.QuickEat.Pick(bag, _combat?.HealthPercent ?? 100) is not { } food)
+        {
+            _hud?.Say("wheel.eat.none");
+            return;
+        }
+        _ate = Now;
+        Send(new Gde.Economy.EatCommand(Me, food));
+    }
+
+    private bool _radioWheel;
+
+    // the stations on a wheel of their own, the last wedge is off; only this player hears it
+    private void ShowRadioWheel()
+    {
+        if (_audio is not { } audio) return;
+        var items = audio.Channels.Take(13)
+            .Select(c => (T(c.Name), (Action)(() => { if (audio.SelectChannel(c.Id)) audio.RadioWanted = true; })))
+            .ToList();
+        items.Add((T("wheel.radio.off"), () => audio.RadioWanted = false));
+        _radioWheel = true;
+        _wheel.Show(items);
     }
 
     private List<(string, Action)> WheelItems()
@@ -117,6 +155,8 @@ public partial class Main
             Add("wheel.jump", () => _jumpPressed = true);
             Add("wheel.view", ToggleFirstPerson);
         }
+        Add("wheel.eat", EatSomething);
+        if (_driving) Add("wheel.radio", ShowRadioWheel);
         Add("wheel.photo", TakePhoto);
         Add("wheel.map", () => _nav?.OpenMap());
         return items;

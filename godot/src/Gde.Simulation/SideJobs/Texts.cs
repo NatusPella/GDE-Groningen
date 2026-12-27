@@ -19,6 +19,8 @@ public static class Texts
         BusBump = new("sidejobs.ui.busBump"),
         BusClean = new("sidejobs.ui.busClean"),
         BusDoors = new("sidejobs.ui.busDoors"),
+        BusOpen = new("sidejobs.ui.busOpen"),
+        BusClose = new("sidejobs.ui.busClose"),
         BusEarly = new("sidejobs.ui.busEarly"),
         BusHold = new("sidejobs.ui.busHold"),
         BusLate = new("sidejobs.ui.busLate"),

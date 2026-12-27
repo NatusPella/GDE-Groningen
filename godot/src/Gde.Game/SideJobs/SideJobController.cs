@@ -240,6 +240,8 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     private bool ActsNow(SideJobDef def) => def.Kind switch
     {
         "rhythm" or "weigh" => true,
+        // the doors of the bus; anywhere else the button gets out
+        "timetable" => View.Goal == Texts.BusOpen || View.Goal == Texts.BusClose || View.Goal == Texts.BusBoarding,
         "moving" => Within(View.Marker, MovingRun.Reach + 0.8),
         "depot" => Within(View.Marker, View.Aboard == SideJobLoad.None ? DepotRun.GrabRadius : DepotRun.LoadRadius) || AnyDot(Texts.DepotPick, DepotRun.GrabRadius) || AnyDot(Texts.DepotOwner, DepotRun.CalmRadius),
         "rules" => def.Id == "kermisdraai" || def.Id == "brugdienst" && def.Start.DistanceTo(Here) <= PostReach || def.Id == "strandpost" && Within(View.Marker, CallReach),

@@ -97,6 +97,12 @@ public sealed partial class VehicleSystem
             if (v.Sink != SinkPhase.None) return;
         }
         if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
+        if (spec.Family == VehicleFamily.Bicycle && (v.Input.Trick || !v.Bike.Idle))
+        {
+            v.Speed *= v.Bike.Step(manned && v.Input.Trick && !v.Fallen, v.Input.Throttle, v.Input.Brake, v.Speed, Physics.TopSpeed(v), dt);
+            v.Pitch = v.Bike.Pitch;
+            v.Z += v.Bike.Lift;
+        }
         Burnfuel(v, manned, context);
     }
 
@@ -159,6 +165,7 @@ public sealed partial class VehicleSystem
             Collision.SetVelocity(v, vx + ix, vy + iy);
             if (closing > 2) Collision.Twist(v, px, py, ix * 0.5, iy * 0.5);
             Impact(v, closing, context);
+            v.Dents.Add(v.Heading, nx, ny, closing);
             var damage = v.Spec.Flies && !v.OnGround ? Math.Max(0, (closing - 2.5) * 2.6) : Collision.WallDamage(closing);
             Damage(v, damage, context);
         }
@@ -191,6 +198,8 @@ public sealed partial class VehicleSystem
             Impact(a, closing, context);
             PoliceCarHit(a, b, closing, context);
             PoliceCarHit(b, a, closing, context);
+            a.Dents.Add(a.Heading, nx, ny, closing);
+            b.Dents.Add(b.Heading, -nx, -ny, closing);
             Damage(a, Collision.VehicleDamage(closing, Math.Clamp(b.Spec.Mass / ma, 0.25, 1.6)), context);
             Damage(b, Collision.VehicleDamage(closing, Math.Clamp(ma / b.Spec.Mass, 0.25, 1.6)), context);
         }

@@ -73,6 +73,7 @@ public static partial class AudioCues
         switch (happened)
         {
             case VehicleImpact e: Add("synth_crash", e.Where, Math.Clamp(e.Strength, 0.2, 1)); break;
+            case Gde.Interiors.ShopWindowBroken e: Add("bar_glass_clink_0", e.Where); break;
             case VehicleExploded e: Add("synth_explosion", e.Where); break;
             case Explosion e: Add(e.Carbid ? "synth_carbid" : "synth_explosion", e.Where); break;
             case WeaponFired e:

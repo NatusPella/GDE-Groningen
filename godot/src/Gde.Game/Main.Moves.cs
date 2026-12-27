@@ -20,11 +20,16 @@ public partial class Main
     private bool _firstPerson, _cabinCamera;
 
     private CyclistView _cyclists = null!;
+    private LoosePartsView _parts = null!;
+    private Gde.Game.Interiors.BrokenWindowsView _windows = null!;
+    private readonly List<Gde.Interiors.ShopPane> _panes = [];
     private bool _goreShown;
 
     private void SetupMoves()
     {
         AddChild(_cockpit = new CockpitView());
+        AddChild(_parts = new LoosePartsView());
+        AddChild(_windows = new Gde.Game.Interiors.BrokenWindowsView());
         AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y)));
     }
 
@@ -135,6 +140,16 @@ public partial class Main
         if (_goreShown && !gore) _cyclists.ClearBlood();
         _goreShown = gore;
         _cyclists.Advance(delta, _originX, _originY);
+        _parts.Advance(delta, _originX, _originY);
+        if (Guest) _lan!.Guest!.Windows(_panes);
+        else
+        {
+            _panes.Clear();
+            for (var i = 0; i < _session.ShopWindows.Count; i++) _panes.Add(_session.ShopWindows[i]);
+        }
+        _windows.Show(_panes, _session.World.Terrain!.GroundHeight, _originX, _originY);
+        _parts.Markers(_session.PartsCar.Mask(Me), Focus.X, Focus.Y, _originX, _originY, _session.World.Terrain!.GroundHeight);
+        if (Guest) _lan!.Guest!.Parts ??= _parts.See;
         if (_hud is null) return;
         var mine = _driving && !(_craft?.Active ?? false) ? MyVehicle : null;
         var filming = _director?.Filming ?? false;
