@@ -7,7 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <!-- Godot runs the Debug build when the game is started from the project, as play.sh and the benchmark do. -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+  <!-- An export builds ExportRelease or ExportDebug, which the .NET SDK does not optimise by itself. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'ExportDebug' Or '$(Configuration)' == 'ExportRelease'">
     <Optimize>true</Optimize>
   </PropertyGroup>
 </Project>

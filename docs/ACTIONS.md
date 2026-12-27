@@ -22,6 +22,7 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 | `perf-metingen.yml` | push naar `ci/**` die de workflow of `scripts/perf/metingen_alles.txt` raakt; met de hand | prestatiemetingen (`soak`, `haperen`, `shaders`, `popin`, `verkeer`, `bench`) in Electron onder Xvfb, niet-blokkerend (exit 1), artifacts `perf-metingen-*` | nog niet gemeten |
 | `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
 | `windows-build.yml`, `mac-build.yml`, `linux-build.yml`, `android-build.yml` | alleen aangeroepen (`workflow_call`) | de platformbouw zonder schrijfrechten | zie "Release" |
+| `godot-pakket.yml` | push naar `ci/godot-pakket-*`; met de hand (pas op `main`) | pakketten van de Godot-port (Windows, Linux, macOS) als artifact, met rookproef op Linux; geen release | nog niet gemeten |
 | `world-publish.yml` | met de hand (eigenaar) | `gde-world.tgz` aan een bestaande release hangen | zie "Wereld bouwen" |
 | `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand; `pages-deploy.yml` ook aangeroepen door `release.yml` | publicatie van de webversie en de Android-branchbouw | zie RELEASEN.md |
 

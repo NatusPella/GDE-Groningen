@@ -127,9 +127,16 @@ Voor een geëxporteerd programma is meer nodig dan dit script, en dat haalt het 
   voor `osx-x64` (de universele macOS-versie), `win-x64` en `linux-x64` moet nuget.org erbij;
 - de macOS-versie maak je op een Mac; het script ondertekent ad hoc, zonder notarisatie.
 
-Nog niet gedraaid: de scripts op Windows en Linux, en een echte export op welk platform dan ook.
+Elk pakket heeft in `gde/licenses/` de licentieteksten (spel, lettertypen, Phosphor, .NET, onderdelen van derden in
+Godot, de registers van geluiden en modellen; `scripts/licenses.sh`). De aftiteling in het spel toont ze.
 
-Er is nog geen releaseketen voor de Godot-game: geen bouw in Actions, geen releasegate, geen notarisatie,
+In GitHub Actions maakt `godot-pakket.yml` de pakketten voor Windows, Linux en macOS als artifact (3 dagen), met een
+rookproef zonder venster op Linux: `git push origin <branch>:refs/heads/ci/godot-pakket-<naam>`. Er komt geen release
+en geen tag.
+
+Nog niet gedraaid: de scripts op Windows, en de pakketten zijn nog niet op een echt scherm gestart.
+
+Er is nog geen releaseketen voor de Godot-game: geen releasegate, geen notarisatie of ondertekening, geen installer,
 geen Android-preset en geen Steam. Uitgeven gebeurt alleen door de coördinator en de eigenaar.
 
 ## Saves en samen spelen

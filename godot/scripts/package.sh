@@ -102,10 +102,12 @@ run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$pack/game/data/"
 # the fuel stations of the province: the terrain looks for them next to the world
 run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
 run cp "$REPO_DIR/LICENSE" "$pack/"
+run bash "$GODOT_DIR/scripts/licenses.sh" "$pack"
 # Everything the game reads at run time: some of it falls back to nothing without a word, so fail here.
 if [ "$DRY_RUN" != 1 ]; then
     missing=0
     for need in VERSION data-src text data/world/index.json "data/$tiles/manifest.json" data/facilities.json \
+        licenses/GODOT-COPYRIGHT.txt licenses/AUDIO-LICENTIES.md \
         game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
         game/audio/police game/audio/npc game/fonts game/models/mensen game/models/dieren \
         game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz; do

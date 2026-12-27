@@ -1,0 +1,227 @@
+# Installeerbare pakketten van de Godot-port (Windows, Linux, macOS) als artifact, zonder iets op een pc te installeren.
+# Start: git push origin <branch>:refs/heads/ci/godot-pakket-<naam>. workflow_dispatch werkt pas als dit bestand
+# op main staat; alleen daarmee is de wereld van een eerdere run te hergebruiken (wereld_run).
+# Maakt geen release of tag, publiceert niets en gebruikt geen geheimen. Uitleg: godot/README.md, "Uitgave".
+name: godot-pakket
+
+on:
+  push:
+    branches: ['ci/godot-pakket-*']
+  workflow_dispatch:
+    inputs:
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world) om te hergebruiken; leeg = de wereld bouwen'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-pakket-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # gelijk aan Godot.NET.Sdk in Gde.Game.csproj; de sha256 zijn die van github.com/godotengine/godot-builds
+  GODOT_VERSION: '4.8'
+  GODOT_SHA_LINUX: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
+  GODOT_SHA_MACOS: 71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22
+  GODOT_SHA_TEMPLATES: f2c760514f465d963bd50a213e3f13c8eac1dd225cd2ed1985f854e80ff79cfd
+
+jobs:
+  wereld:
+    name: Wereld
+    if: github.actor == github.repository_owner
+    uses: ./.github/workflows/world-build.yml
+    with:
+      wereld_run: ${{ inputs.wereld_run }}
+      testen: false
+
+  bakken:
+    name: Tegels bakken
+    needs: wereld
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      # de baker draait code van de JavaScript-game en heeft daarvoor desktop/vendor-cache (three.js) nodig
+      - name: npm ci en stage (zonder wereld)
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run stage -- --no-world
+
+      - name: De gebouwde wereld
+        uses: actions/download-artifact@v8
+        with:
+          name: gde-world
+          path: ${{ runner.temp }}/wereld
+          run-id: ${{ inputs.wereld_run || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Uitpakken
+        run: |
+          mkdir -p desktop/build/game
+          (cd "$RUNNER_TEMP/wereld" && sha256sum -c SHA256SUMS-wereld.txt)
+          tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
+          test -f desktop/build/game/world/index-provincie.json
+
+      - name: Bakken
+        run: |
+          set -o pipefail
+          bash godot/scripts/bake.sh desktop/build/game/world 2>&1 | tee "$RUNNER_TEMP/bake.log"
+          # zonder node of three.js bakt de baker door zonder herkenningspunten en borden: dat is hier een fout
+          if grep '^warning: ' "$RUNNER_TEMP/bake.log"; then echo "::error::de baker heeft iets overgeslagen"; exit 1; fi
+          test -f godot/data/provincie/manifest.json
+
+      - name: Wereld en tegels inpakken
+        run: |
+          tar czf "$RUNNER_TEMP/godot-data.tgz" desktop/build/game/world godot/data/provincie
+          du -h "$RUNNER_TEMP/godot-data.tgz" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: godot-data
+          path: ${{ runner.temp }}/godot-data.tgz
+          retention-days: 1
+          compression-level: 0
+
+  pakket:
+    name: Pakket ${{ matrix.preset }}
+    needs: bakken
+    if: github.actor == github.repository_owner
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: Linux
+            runner: ubuntu-latest
+          - preset: Windows
+            runner: ubuntu-latest
+          # ondertekenen (ad hoc) kan alleen op een Mac
+          - preset: macOS
+            runner: macos-latest
+    env:
+      PRESET: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Wereld en tegels
+        uses: actions/download-artifact@v8
+        with:
+          name: godot-data
+          path: ${{ runner.temp }}/data
+
+      - name: Uitpakken
+        run: |
+          tar xzf "${RUNNER_TEMP:?}/data/godot-data.tgz"
+          rm "${RUNNER_TEMP:?}/data/godot-data.tgz"
+
+      - name: Godot en exportsjablonen
+        run: |
+          set -euo pipefail
+          grep -q "Godot.NET.Sdk/$GODOT_VERSION.0\"" godot/src/Gde.Game/Gde.Game.csproj \
+            || { echo "::error::GODOT_VERSION past niet bij Gde.Game.csproj"; exit 1; }
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION-stable"
+          name="Godot_v$GODOT_VERSION-stable_mono"
+          fetch() {
+            curl -fL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/$1" "$base/$1"
+            echo "$2  $RUNNER_TEMP/$1" | shasum -a 256 -c -
+          }
+          mkdir -p "$RUNNER_TEMP/godot"
+          if [ "$RUNNER_OS" = macOS ]; then
+            editor="${name}_macos.arm64.zip"
+            fetch "$editor" "$GODOT_SHA_MACOS"
+            program="$RUNNER_TEMP/godot/Godot_mono.app/Contents/MacOS/Godot"
+            templates="$HOME/Library/Application Support/Godot/export_templates/$GODOT_VERSION.stable.mono"
+            wanted='templates/macos.zip'
+          else
+            editor="${name}_linux_x86_64.zip"
+            fetch "$editor" "$GODOT_SHA_LINUX"
+            program="$RUNNER_TEMP/godot/${name}_linux_x86_64/${name}_linux.x86_64"
+            templates="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable.mono"
+            if [ "$PRESET" = Windows ]; then wanted='templates/windows_*x86_64*'; else wanted='templates/linux_*x86_64*'; fi
+          fi
+          unzip -q "$RUNNER_TEMP/$editor" -d "$RUNNER_TEMP/godot"
+          test -x "$program"
+          fetch "${name}_export_templates.tpz" "$GODOT_SHA_TEMPLATES"
+          mkdir -p "$templates"
+          unzip -q -j "$RUNNER_TEMP/${name}_export_templates.tpz" templates/version.txt "$wanted" -d "$templates"
+          rm "${RUNNER_TEMP:?}/${name:?}_export_templates.tpz" "${RUNNER_TEMP:?}/${editor:?}"
+          echo "GODOT=$program" >> "$GITHUB_ENV"
+          # de runtimepakketten voor de export staan niet bij Godot; godot/nuget.config staat niet in git
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<configuration><packageSources><clear />' \
+            '<add key="nuget" value="https://api.nuget.org/v3/index.json" />' '</packageSources></configuration>' > godot/nuget.config
+
+      - name: Pakket maken
+        run: |
+          export GDE_WORLD="$PWD/desktop/build/game/world"
+          bash godot/scripts/package.sh --preset="$PRESET" "$RUNNER_TEMP/pakket"
+          # de export van Godot kan slagen zonder de C#-code
+          find "$RUNNER_TEMP/pakket" -name Gde.Game.dll | grep -q . || { echo "::error::Gde.Game.dll ontbreekt"; exit 1; }
+          if [ "$PRESET" = macOS ]; then codesign --verify --deep "$RUNNER_TEMP/pakket/GDE Groningen.app"; fi
+          du -sh "$RUNNER_TEMP/pakket" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # zonder venster: laden, vijf seconden spelen en de aftiteling openen, buiten de checkout
+      - name: Rookproef (Linux)
+        if: matrix.preset == 'Linux'
+        working-directory: ${{ runner.temp }}/pakket
+        run: |
+          status=0
+          timeout 900 ./gde-groningen --headless -- --demo --bench=5 --open=menu:systeem/over@1 > "$RUNNER_TEMP/rook.log" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/rook.log"
+          [ "$status" = 0 ] || { echo "::error::het spel stopte met code $status"; exit 1; }
+          grep -q '^ready after' "$RUNNER_TEMP/rook.log" || { echo "::error::de wereld is niet geladen"; exit 1; }
+          grep -q '^credits: sound list found' "$RUNNER_TEMP/rook.log" || { echo "::error::aftiteling zonder geluidenlijst"; exit 1; }
+          if grep -E 'Exception|SCRIPT ERROR' "$RUNNER_TEMP/rook.log"; then echo "::error::fouten tijdens de rookproef"; exit 1; fi
+
+      - name: Inpakken
+        working-directory: ${{ runner.temp }}/pakket
+        run: |
+          mkdir -p "$RUNNER_TEMP/uit"
+          data=gde
+          if [ "$PRESET" = macOS ]; then data='GDE Groningen.app/Contents/Resources/gde'; fi
+          version="$(cat "$data/VERSION")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          # tar bewaart de uitvoerrechten; de zip van het artifact doet dat niet
+          if [ "$PRESET" != Windows ]; then tar czf "$RUNNER_TEMP/uit/GDE-Groningen-godot-$version-$PRESET.tar.gz" .; fi
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.preset != 'Windows'
+        with:
+          name: godot-${{ matrix.preset }}-${{ env.VERSION }}
+          path: ${{ runner.temp }}/uit/*
+          retention-days: 3
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.preset == 'Windows'
+        with:
+          name: godot-Windows-${{ env.VERSION }}
+          path: ${{ runner.temp }}/pakket
+          retention-days: 3
