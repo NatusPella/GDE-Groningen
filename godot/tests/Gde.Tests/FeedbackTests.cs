@@ -1,0 +1,182 @@
+using System.Text.Json;
+using Gde.Business;
+using Gde.Core;
+using Gde.Economy;
+using Gde.Environment;
+using Gde.Linked.Feedback;
+using Gde.Linked.Multiplayer;
+using Gde.Police;
+using Gde.Vehicles;
+using Texts = Gde.Business.Texts;
+
+namespace Gde.Tests;
+
+public static class FeedbackTests
+{
+    private static readonly PlayerId One = new(1), Two = new(2);
+    private const long Works = 200;
+
+    private static string Data => Path.Combine(RulesSource.Godot, "data-src");
+
+    private static Dictionary<string, string> Words() => Directory.GetFiles(Path.Combine(RulesSource.Godot, "text"), "*.nl.json")
+        .SelectMany(f => JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(f))!)
+        .ToDictionary(p => p.Key, p => p.Value);
+
+    private sealed class World
+    {
+        public readonly Simulation Sim = new(seed: 3);
+        public readonly EconomyModule Economy;
+        public readonly BusinessModule Business;
+        public readonly LedgerSystem Ledger = new();
+        public readonly SupplyChainSystem Supply;
+
+        public World()
+        {
+            Economy = EconomyModule.AddTo(Sim, EconomyCatalog.Load(Path.Combine(Data, "economy")));
+            Business = BusinessModule.AddTo(Sim, BusinessCatalog.Load(Path.Combine(Data, "business")), Economy.Wallet, new EconomyLand(Economy.Property));
+            Supply = new SupplyChainSystem(Business, Economy);
+            Sim.Add(Ledger);
+            Sim.Add(Supply);
+            Business.Premises.AddBuilding(new BuildingDef(Works, "industrial", 100, 4, "Winsum", 3000));
+            Economy.Property.AddParcel(new ParcelDef("meadow", "w", 8, "weg", "overig"));
+            Sim.Join(One, "een");
+            Sim.Join(Two, "twee");
+            Step();
+        }
+
+        public void Step()
+        {
+            Sim.Step();
+            Sim.Step();
+        }
+
+        public void Do(ICommand command)
+        {
+            Sim.Enqueue(command);
+            Step();
+        }
+
+        public void Happen(IEvent happened)
+        {
+            Sim.Publish(happened);
+            Step();
+        }
+    }
+
+    [Test]
+    public static void Every_silent_event_speaks_to_the_right_player()
+    {
+        var words = Words();
+        var lines = new FeedbackLines(k => words.TryGetValue(k.Id, out var w) ? w : throw new InvalidOperationException("no text " + k.Id))
+        {
+            Me = One, MyVehicle = v => v.Value == 7, Distance = _ => 10, Inside = () => 5,
+            CityEvent = _ => new TextKey("feedback.quake"), Scene = _ => (default, new TextKey("feedback.quake")),
+            SceneName = _ => new TextKey("feedback.quake"), Reward = _ => new TextKey("feedback.quake"),
+        };
+        IEvent[] heard =
+        [
+            new Gde.Atlas.WaypointReached(One), new Gde.Activities.RewardEarned(One, "x", "lak", "y"),
+            new Gde.Combat.VehicleStruck(One, new EntityId(3), 2), new TradeOffered(One, 1), new TradeDone(One, Two, 1, 10), new TradeDone(Two, One, 1, 10),
+            new TimeSkipRefused(One, new TextKey("env.skip.refused_busy")), new DayChanged(1, 2),
+            new Gde.Football.FootballRefused(One, new TextKey("football.refused.unknown")), new Gde.Football.FootballScouted(One, "p", 50, 70),
+            new Gde.Football.FootballSponsorPaid(One, 0, 100), new Gde.Football.FootballCupTie(One, false, 1, 2, 1, true, false),
+            new Gde.Interiors.ResidentChanged(5, Gde.Interiors.ResidentState.Awake), new PlayerFined(One, 100, new TextKey("police.fine.speeding")),
+            new Gde.Services.CityEventEnded("x"), new Gde.Services.EmergencyCallEnded(1, Gde.Services.ServiceKind.Fire, default, true),
+            new Gde.Services.QuakeAlarms(), new Gde.Services.StreetSceneStarted(1, "x"), new Gde.Services.StreetSceneEnded(1, "x", false),
+            new Gde.Services.StreetSceneWitnessed(One, "x"), new VehicleDisabled(new EntityId(7)), new FuelEmpty(new EntityId(7)),
+            new Gde.Wardrobe.AppearanceChanged(One), new Gde.Wardrobe.PurchaseSettled(One, ["a"], null), new SupplyDayClosed(One, -5),
+        ];
+        foreach (var e in heard) Check.That(lines.For(e) is { Length: > 0 }, $"silent: {e}");
+
+        lines.Me = Two;
+        foreach (var e in new IEvent[] { new TradeOffered(One, 1), new PlayerFined(One, 100, new TextKey("police.fine.speeding")) })
+            Check.That(lines.For(e) is null, $"told to the wrong player: {e}");
+        Check.That(lines.For(new FuelEmpty(new EntityId(8))) is null, "somebody else's tank");
+    }
+
+    [Test]
+    public static void Reactions_reach_a_guest()
+    {
+        IEvent[] sent =
+        [
+            new FuelEmpty(new EntityId(7)), new SupplyDayClosed(Two, 12),
+            new Gde.Services.EmergencyCallEnded(1, Gde.Services.ServiceKind.Fire, new WorldPos(3, 4), true),
+        ];
+        foreach (var e in sent) Check.Equal(e, (IEvent?)JsonCodecs.Read(e.GetType(), JsonCodecs.Write(e)), "over the network");
+        var bind = new BindSupplyLinkCommand(Two, "friet", "frietfabriek", Works);
+        Check.Equal<ICommand>(bind, (ICommand)JsonCodecs.Read(typeof(BindSupplyLinkCommand), JsonCodecs.Write(bind), Two)!);
+    }
+
+    [Test]
+    public static void The_cash_book_keeps_each_players_money_by_kind()
+    {
+        var w = new World();
+        w.Happen(new SharedReward([One], 500, Gde.Economy.Texts.Sale));
+        w.Happen(new MoneyChanged(One, -200, new TextKey("police.fine.speeding")));
+        var totals = w.Ledger.Totals(One);
+        Check.Equal(500L, totals.Single(l => l.Category == "sale").In);
+        Check.Equal(200L, totals.Single(l => l.Category == "fine").Out);
+        Check.Equal(0, w.Ledger.Totals(Two).Count);
+        Check.Equal((500L, 200L), w.Ledger.Recent(One, 0, 1));
+
+        var loaded = new LedgerSystem();
+        loaded.Load(w.Ledger.Save());
+        Check.Equal((500L, 200L), loaded.Recent(One, 6, LedgerSystem.Week));
+        Check.Equal((0L, 0L), loaded.Recent(One, 7, LedgerSystem.Week));
+    }
+
+    [Test]
+    public static void The_savings_goal_is_the_cheapest_thing_out_of_reach()
+    {
+        var w = new World();
+        var all = SavingsGoal.Candidates(w.Economy, One, 2, 9000).ToList();
+        var goal = SavingsGoal.Pick(550, all)!.Value;
+        Check.Equal(all.Where(c => c.Price > 550).Min(c => c.Price), goal.Price);
+        Check.That(goal.Missing(550) > 0 && goal.Share(550) < 1, "still to save");
+        Check.That(SavingsGoal.Pick(long.MaxValue, all) is null, "rich players have no goal");
+        Check.That(SavingsGoal.Candidates(w.Economy, One, 1, null).All(c => c.Kind != "machine"), "machines from the second act");
+    }
+
+    [Test]
+    public static void A_chain_runs_as_in_the_javascript_game()
+    {
+        var friet = SupplyChain.Find("friet")!;
+        double[] stock = [20000, 0, 0];
+        var day = SupplyChain.Step(friet, stock, [0, 0, 0], [0, 0, 0], _ => true, 0, 1);
+        // a day from the back: the field sends 12000, the factory takes 9000 of it the next day and makes 65% friet
+        Check.Equal(8000d, stock[0]);
+        Check.Equal(12000d, stock[1]);
+        SupplyChain.Step(friet, stock, [0, 0, 0], [0, 0, 0], _ => true, 0, 1);
+        Check.Equal(5850d, stock[2]);
+        stock[0] = 20000;
+        day = SupplyChain.Step(friet, stock, [2000, 0, 0], [0, 0, 0], _ => true, 0, 1);
+        Check.Equal(3500d, day.Sold);
+        Check.That(day.Stuck.Any(s => s is { Link: 0, Transport: true }), "no truck over two kilometres");
+        Check.Equal(SupplyChain.MarginBoth, day.Margin);
+        Check.Equal(1885L, SupplyChain.Bonus(friet, day, 1));
+    }
+
+    [Test]
+    public static void An_own_link_pays_the_extra_at_night_and_survives_a_save()
+    {
+        var w = new World();
+        w.Happen(new SharedReward([One], 2_000_000, Gde.Economy.Texts.Sale));
+        w.Do(new BuyBuildingCommand(One, Works));
+        w.Do(new BuyParcelCommand(One, "meadow"));
+        w.Do(new BuyHerdCommand(One, "meadow", "melkvee"));
+        var (kg, _) = w.Supply.Source(One, "melk");
+        Check.That(kg > 0, "the herd gives milk");
+        w.Do(new BindSupplyLinkCommand(Two, "kaas", "kaasmakerij", Works));
+        Check.Equal(0L, w.Supply.Of(Two, SupplyChain.Find("kaas")!).Buildings[1]);
+        w.Do(new BindSupplyLinkCommand(One, "kaas", "kaasmakerij", Works));
+        var before = w.Ledger.Totals(One).FirstOrDefault(l => l.Category == "business").In;
+        for (var i = 1; i <= 4; i++) w.Happen(new NightPassed(i));
+        var chain = w.Supply.Of(One, SupplyChain.Find("kaas")!);
+        Check.That(chain.LastNet > 0, $"cheese sold with a margin, got {chain.LastNet}");
+        Check.That(w.Ledger.Totals(One).First(l => l.Category == "business").In > before, "booked");
+
+        var loaded = new SupplyChainSystem(w.Business, w.Economy);
+        loaded.Load(w.Supply.Save());
+        Check.Equal(w.Supply.Save().ToJsonString(), loaded.Save().ToJsonString());
+    }
+}

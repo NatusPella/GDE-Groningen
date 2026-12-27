@@ -150,6 +150,7 @@ public sealed partial class GameSession
         if (Transit is not null) AddTransit(dataDirectory, Transit);
 
         AddEconomyExtras();
+        AddBooksAndChains();
         AddHomes(dataDirectory);
         AddMuggings();
         AddProfile();

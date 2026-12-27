@@ -119,6 +119,8 @@ public sealed record StepDef
     public required string Id { get; init; }
     /// <summary>Place in the story; the act files are merged on it, so a missing act leaves no hole.</summary>
     public int Order { get; init; } = int.MaxValue;
+    /// <summary>The act whose file holds the step; 0 for steps made in code.</summary>
+    public int Act { get; init; }
     public required StepKind Kind { get; init; }
     public required string Title { get; init; }
     public string? Lead { get; init; }
@@ -198,7 +200,7 @@ public sealed class StoryContent
             var act = JsonSerializer.Deserialize<ActFile>(actJson, Json) ?? throw new InvalidDataException("empty act file");
             var dialogue = JsonSerializer.Deserialize<DialogueFile>(dialogueJson, Json) ?? throw new InvalidDataException("empty dialogue file");
             if (act.Format != 1 || dialogue.Format != 1) throw new InvalidDataException("unknown story format");
-            steps.AddRange(act.Steps);
+            steps.AddRange(act.Steps.Select(s => s with { Act = act.Act }));
             // two acts may bring the same scene (a radio spot, a bridge): the first one counts
             foreach (var scene in dialogue.Scenes) scenes.TryAdd(scene.Id, scene);
         }

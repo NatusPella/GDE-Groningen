@@ -27,6 +27,9 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
 
     public PlayerId Me { get; set; }
 
+    /// <summary>The words for events of systems that have no message of their own here (Feedback/FeedbackLines).</summary>
+    public Func<IEvent, string?>? Extra { get; set; }
+
     /// <summary>Set while a business, farm, wardrobe or barber screen is open: only then refusals are ours to tell.</summary>
     public bool ShowRefusals { get; set; }
 
@@ -57,7 +60,7 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             PresetWorn e when e.Player == Me && e.Missing.Count > 0 => F("progressui.missing", e.Missing.Count),
             WardrobeRefused e when e.Player == Me => T(e.Why),
             Refused e when e.Player == Me && ShowRefusals => T(e.Why),
-            _ => null,
+            _ => Extra?.Invoke(happened),
         };
         if (text is null) return;
         // the same message again only stays a little longer
