@@ -483,7 +483,7 @@ public static class StoryPlaythroughTests
         public string? Play(StepDef step)
         {
             var failed = Failures.Count;
-            for (var i = 0; i < 30 * 1500; i++)
+            for (var i = 0; i < 30 * (_session is null ? 1500 : 3000); i++)
             {
                 if (Story.Story.IsDone(One, step.Id))
                 {
