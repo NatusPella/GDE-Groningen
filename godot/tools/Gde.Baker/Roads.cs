@@ -25,6 +25,10 @@ internal sealed partial class TileBaker
 
     private void ReadRoads(Table t)
     {
+        Profile? HeightsOf(int row) =>
+            heights.TryGetValue((long)t.Number("gid", row, -1), out var p) && !BridgeFixes.Flattens((long)t.Number("gid", row, -1), t.Points("pts", row)) ? p : null;
+        // the deck of a movable bridge is the leaf the game draws (BridgeMeshes), not part of the baked world
+        var onLeaf = MovableDecks.OnLeaf(t, row => HeightsOf(row) is { } p && p.Z.Any(z => Math.Abs(z) > 0.01));
         for (var row = 0; row < t.Rows; row++)
         {
             var source = t.Points("pts", row);
@@ -34,7 +38,7 @@ internal sealed partial class TileBaker
             var tunnel = t.Get("tunnel", row) is true;
             var z = new float[points.Length];
             var structure = new int[points.Length - 1];
-            if (heights.TryGetValue((long)t.Number("gid", row, -1), out var profile) && profile.Z.Length == points.Length)
+            if (HeightsOf(row) is { } profile && profile.Z.Length == points.Length)
             {
                 for (var i = 0; i < z.Length; i++) z[i] = (float)profile.Z[i];
                 for (var i = 0; i < structure.Length && i < profile.Structure.Length; i++) structure[i] = (int)profile.Structure[i];
@@ -46,7 +50,7 @@ internal sealed partial class TileBaker
                 for (var i = 0; i < z.Length; i++) z[i] = Terrain(points[i]);
             }
             var road = new Road(points, z, structure, (float)t.Number("width", row, 4) / 2, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
-                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0])) { Name = t.Text("name", row) };
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row]) { Name = t.Text("name", row) };
             var bus = t.Get("busLane", row) as System.Text.Json.JsonElement?;
             bool Lane(string name) => bus is { ValueKind: System.Text.Json.JsonValueKind.Object } b && b.TryGetProperty(name, out var v)
                 && v.ValueKind is not (System.Text.Json.JsonValueKind.False or System.Text.Json.JsonValueKind.Null);

@@ -13,6 +13,7 @@ public sealed class AirfieldWorld(IVehicleWorld inner, Strip[] strips) : IVehicl
     }
 
     public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => inner.Obstacles(x, y, radius, found);
+    public int Gates(double x, double y, double radius, Span<Obstacle> found) => inner.Gates(x, y, radius, found);
 
     public bool Floatable(double x, double y) => inner.Floatable(x, y);
 

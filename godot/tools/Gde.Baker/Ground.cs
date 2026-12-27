@@ -177,6 +177,15 @@ internal sealed partial class TileBaker
     }
 
     // land use and green: flat colours just above the base ground, never over water or cuttings
+    private void Draped(Vector2 a, Vector2 b, Vector2 c, float lift, uint color)
+    {
+        float ab = Vector2.Distance(a, b), bc = Vector2.Distance(b, c), ca = Vector2.Distance(c, a);
+        if (MathF.Max(ab, MathF.Max(bc, ca)) <= 8) Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
+        else if (ab >= bc && ab >= ca) { Draped(a, (a + b) / 2, c, lift, color); Draped((a + b) / 2, b, c, lift, color); }
+        else if (bc >= ca) { Draped(a, b, (b + c) / 2, lift, color); Draped(a, (b + c) / 2, c, lift, color); }
+        else { Draped(a, b, (c + a) / 2, lift, color); Draped((c + a) / 2, b, c, lift, color); }
+    }
+
     private void Areas(Table t, Func<string, (uint Color, float Lift)?> look, string key, bool far)
     {
         for (var row = 0; row < t.Rows; row++)
@@ -187,7 +196,9 @@ internal sealed partial class TileBaker
             if (ring.Count < 3) continue;
             foreach (var (a, b, c) in Polygons.Triangulate(ring))
             {
-                Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
+                // a pitch lies under the draped turf of the detail layer: one big plane would rise above it between its corners
+                if (kind == "pitch" && terrain is not null) Draped(a, b, c, lift, color);
+                else Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
                 if (far && kind == "forest") Coarse(_far, a, b, c, -0.25f, color);
             }
         }

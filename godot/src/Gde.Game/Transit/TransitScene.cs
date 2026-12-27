@@ -63,7 +63,7 @@ public sealed class TransitScene
         (_data, _bridges, _ground) = (data, bridges, ground);
         parent.AddChild(_root);
         _track = new TrackMesh(_root, data);
-        _bridgeMeshes = new BridgeMeshes(_root, bridges);
+        _bridgeMeshes = new BridgeMeshes(_root, bridges, ground);
         _air = new AirView(_root);
         _cars = new ExtraFleet(_root, 168);
         _buses = new ExtraFleet(_root, 96);

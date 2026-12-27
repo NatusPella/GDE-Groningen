@@ -86,6 +86,8 @@ public sealed class GameWorld : IVehicleWorld
 
     public void Cars(Func<ReadOnlySpan<WorldPos>> cars) => _cars = cars;
 
+    public int Gates(double x, double y, double radius, Span<Obstacle> found) => Terrain?.Gates(x, y, radius, found) ?? 0;
+
     public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
     {
         var count = 0;

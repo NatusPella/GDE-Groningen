@@ -179,7 +179,9 @@ public sealed class TerrainTile
             var points = t.Points("pts", r);
             if (points.Length < 2) continue;
             var tunnel = t.Get("tunnel", r) is true;
-            var profile = profiles?.GetValueOrDefault((long)t.Number("gid", r, -1));
+            var gid = (long)t.Number("gid", r, -1);
+            var profile = profiles?.GetValueOrDefault(gid);
+            if (profile is not null && BridgeFixes.Flattens(gid, points)) profile = null;
             if (profile?.Z.Length != points.Length) profile = null;
             // a tunnel without a profile has no known depth and stays out, as in the baker
             if (tunnel && profile is null) continue;

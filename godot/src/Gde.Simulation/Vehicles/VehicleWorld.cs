@@ -14,6 +14,9 @@ public interface IVehicleWorld
     /// <summary>Writes obstacles within radius of the point into found and returns how many.</summary>
     int Obstacles(double x, double y, double radius, Span<Obstacle> found);
 
+    /// <summary>Like <see cref="Obstacles"/>, for what only stops motor vehicles (the bike passage through a landmark).</summary>
+    int Gates(double x, double y, double radius, Span<Obstacle> found) => 0;
+
     Surface SurfaceAt(double x, double y) => Surface.Road;
 
     double GroundHeight(double x, double y) => 0;

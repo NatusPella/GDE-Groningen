@@ -21,6 +21,7 @@ public sealed partial class VehicleSystem
         Physics.Drive(v, dt, world.Grip(v.X, v.Y), Top(v), 1);
         Span<Obstacle> found = stackalloc Obstacle[32];
         var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
+        if (v.Spec.Family != VehicleFamily.Bicycle) n += world.Gates(v.X, v.Y, v.Spec.Length / 2 + 1, found[n..]);
         for (var i = 0; i < n; i++)
         {
             if (found[i].Top <= v.Z + 0.05) continue;
