@@ -30,7 +30,7 @@
  "activities": {
   "carbid": {"finished": "always", "done": ["carbid_klaar"], "gold": ["carbid_goud"]},
   "discgolf": {"finished": "always", "done": ["discgolf_klaar"], "gold": ["discgolf_goud"], "ace": "discgolf_ace"},
-  "discgolf-achttien": {"finished": "always", "done": ["discgolf_klaar", "discgolf_achttien"], "gold": ["discgolf_goud"], "ace": "discgolf_ace"},
+  "discgolf-achttien": {"finished": "always", "done": ["discgolf_klaar", "discgolf_achttien", "discgolf_achterkant"], "gold": ["discgolf_goud"], "ace": "discgolf_ace"},
   "pitchputt": {"finished": "always", "done": ["putt_klaar"], "gold": ["putt_goud"]},
   "padel": {"finished": "always", "done": ["padel_klaar"], "win": ["padel_winst"], "stats": ["padelMatches"]},
   "skatepark": {"finished": "always", "done": ["skate_klaar"], "gold": ["skate_goud"], "stats": ["skateRuns"]},
@@ -49,7 +49,12 @@
   "drift-oost": {"finished": "score", "done": [], "gold": ["drift_goud"], "stats": ["driftRuns"], "big": {"id": "drift_5000", "at": 5000}},
   "drift-station": {"finished": "score", "done": [], "gold": ["drift_goud"], "stats": ["driftRuns"], "big": {"id": "drift_5000", "at": 5000}},
   "drift-hoendiep": {"finished": "score", "done": [], "gold": ["drift_goud"], "stats": ["driftRuns"], "big": {"id": "drift_5000", "at": 5000}},
-  "vliegschool": {"finished": "always", "done": ["vlieg_geslaagd"], "gold": ["vlieg_goud"]}
+  "vliegschool": {"finished": "always", "done": ["vlieg_geslaagd"], "gold": ["vlieg_goud"]},
+  "discgolf-dichtbij": {"finished": "always", "done": ["discgolf_klaar"], "gold": ["discgolf_dichtbij_goud"]},
+  "fierljep-duel": {"finished": "result", "done": ["fierljep_klaar"], "gold": ["fierljep_goud"], "duel": true},
+  "bruggen": {"finished": "result", "done": ["bruggen_klaar"], "gold": ["bruggen_goud"], "duel": true},
+  "skutsje": {"finished": "result", "done": ["skutsje_klaar"], "gold": ["skutsje_goud"], "duel": true},
+  "koe": {"finished": "result", "done": ["koe_klaar"], "gold": ["koe_goud"]}
  },
  "fish": {
   "all": ["baars", "bittervoorn", "bot", "brasem", "giebel", "harder", "haring", "houting", "kabeljauw", "karper", "kolblei", "kroeskarper", "meerval", "modderkruiper", "paling", "rivierprik", "ruisvoorn", "schol", "snoek", "snoekbaars", "spiering", "stekelbaars", "tong", "voorn", "wijting", "winde", "zeebaars", "zeeforel", "zeelt"],

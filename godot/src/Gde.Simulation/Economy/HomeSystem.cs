@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Progress;
 
 namespace Gde.Economy;
 
@@ -9,6 +10,8 @@ namespace Gde.Economy;
 public sealed record ChooseHomeCommand(PlayerId Player, string Home) : ICommand;
 public sealed record BuyFurnitureCommand(PlayerId Player, string Item) : ICommand;
 public sealed record PlaceFurnitureCommand(PlayerId Player, string Item, string Spot) : ICommand;
+/// <summary>Put the flat-pack bookcase together: yourself, or let your companion do it.</summary>
+public sealed record AssembleBookcaseCommand(PlayerId Player, bool Self) : ICommand;
 
 /// <summary>A rectangle on the floor of the flat, metres.</summary>
 public readonly record struct FloorBox(double X0, double Z0, double X1, double Z1)
@@ -77,6 +80,7 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
     private sealed class Home
     {
         public string Active = Flat;
+        public bool Built;
         public readonly Dictionary<string, string> Placed = new(StringComparer.Ordinal);
     }
 
@@ -122,6 +126,10 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
                 break;
             case BuyFurnitureCommand c: Buy(c, context); break;
             case PlaceFurnitureCommand c: Place(c, context); break;
+            case AssembleBookcaseCommand c when SpotOf(c.Player, "kast") is not null && !Assembled(c.Player):
+                Get(c.Player).Built = true;
+                if (c.Self) context.Publish(new AchievementEarned(c.Player, "schroefje"));
+                break;
         }
     }
 
@@ -138,8 +146,11 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
         {
             Get(c.Player).Placed[c.Item] = free;
             context.Publish(new ItemBought(c.Player, c.Item, def.Price));
+            if (Get(c.Player).Placed.Count == Furniture.Count) context.Publish(new AchievementEarned(c.Player, "ingericht"));
         }
     }
+
+    public bool Assembled(PlayerId player) => _homes.TryGetValue(player, out var h) && h.Built;
 
     private string? FreeSpot(PlayerId player, FurnitureDef def) => def.Spots.FirstOrDefault(s => Fits(player, def.Id, s));
 
@@ -164,12 +175,12 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
     {
         var placed = new JsonObject();
         foreach (var (item, spot) in h.Placed.OrderBy(p => p.Key, StringComparer.Ordinal)) placed[item] = spot;
-        return new JsonObject { ["home"] = h.Active, ["placed"] = placed };
+        return new JsonObject { ["home"] = h.Active, ["placed"] = placed, ["built"] = h.Built };
     });
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _homes, o =>
     {
-        var h = new Home { Active = SaveJson.String(o["home"]) is { } a && Homes.Contains(a) ? a : Flat };
+        var h = new Home { Active = SaveJson.String(o["home"]) is { } a && Homes.Contains(a) ? a : Flat, Built = o["built"]?.GetValue<bool>() ?? false };
         foreach (var (item, spot) in o["placed"] as JsonObject ?? [])
             if (SaveJson.String(spot) is { } s && Furniture.Any(f => f.Id == item && f.Spots.Contains(s))) h.Placed[item] = s;
         return h;

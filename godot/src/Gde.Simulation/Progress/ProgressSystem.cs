@@ -220,6 +220,10 @@ public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wal
             foreach (var id in feed.Win ?? []) Unlock(e.Player, id, context);
         if (e.Place == 1)
             foreach (var id in feed.First ?? []) Unlock(e.Player, id, context);
+        // silver or better against Jelle in every one of his challenges
+        if (feed.Duel && e.Medal >= 2 && Find(e.Player, "jelle", e.Activity, context)
+            && Get(e.Player).Sets["jelle"].Count >= catalog.Feeds.Activities.Count(f => f.Value.Duel))
+            Unlock(e.Player, "jelle_alles", context);
         if (feed.Clean is { } clean && !fell) Unlock(e.Player, clean, context);
         if (feed.Big is { } big && e.Score >= big.At) Unlock(e.Player, big.Id, context);
         if (feed.Fast is { } fast && e.Score > 0 && e.Score <= fast.At) Unlock(e.Player, fast.Id, context);
