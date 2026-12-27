@@ -3,24 +3,29 @@ namespace Gde.Traffic;
 /// <summary>
 /// Fixed-time signal controllers (game/js/trafficlights.js): every approach belongs to an axis of parallel or
 /// opposite streams, each axis gets its own green with amber and all-red after it, then the Groningen bike
-/// phase. The colour is a pure function of the game time, so it needs no state, saving or syncing.
+/// phase. An axis with traffic from both sides gives its left turners an arrow of their own on a main road, and
+/// each direction its own green on a narrower one. The colour is a pure function of the game time, so it needs no state, saving or syncing.
 /// </summary>
 public sealed class TrafficSignals
 {
     private const double ClusterRadius = 45, MainGreen = 7, CrossGreen = 5, BikeGreen = 5, Amber = 3, BikeAmber = 2,
-        AllRed = 1.5, MaxCycle = 48, MinGreen = 3, SameDot = 0.8, OppositeDot = -0.55;
+        AllRed = 1.5, MaxCycle = 48, MinGreen = 3, SameDot = 0.8, OppositeDot = -0.55,
+        LeftGreen = 4, SplitGreen = 4.5;
+    /// <summary>A main road is wide enough for a turning lane (the game takes nine metres or more).</summary>
+    private const int MainRank = 3;
 
     public sealed class Controller
     {
         public double X, Y, Cycle, Offset;
         internal readonly List<int> Approaches = [];
         internal double[] Start = [], Green = [];
-        public int Axes => Start.Length;
+        public int Axes { get; internal set; }
+        public int Phases => Start.Length;
         internal double BikeStart;
     }
 
     private readonly List<Controller> _controllers = [];
-    private readonly int[] _controller, _axis;
+    private readonly int[] _controller, _through, _left;
     private readonly TrafficNetwork _network;
 
     public IReadOnlyList<Controller> Controllers => _controllers;
@@ -34,7 +39,8 @@ public sealed class TrafficSignals
     {
         _network = network;
         _controller = new int[network.EdgeCount];
-        _axis = new int[network.EdgeCount];
+        _through = new int[network.EdgeCount];
+        _left = new int[network.EdgeCount];
         Array.Fill(_controller, -1);
         // in order of place, so that a rebuilt network groups the same stop lines and keeps the same phase
         var lines = Enumerable.Range(0, network.EdgeCount)
@@ -78,22 +84,42 @@ public sealed class TrafficSignals
                 axes.Add([]);
             }
             axes[axis].Add(e);
-            _axis[e] = axis;
         }
         foreach (var e in controller.Approaches)
-            if (!_network.CarEdge[e]) _axis[e] = -1; // only reachable by bike: the bike phase
+            if (!_network.CarEdge[e]) _through[e] = _left[e] = -1; // only reachable by bike: the bike phase
 
-        var green = new double[axes.Count];
-        for (var i = 0; i < green.Length; i++) green[i] = i == 0 ? MainGreen : CrossGreen;
-        var fixedTime = green.Length * (Amber + AllRed) + BikeAmber + AllRed;
+        // one phase for an axis, or two when both directions come at each other
+        var green = new List<double>();
+        for (var i = 0; i < axes.Count; i++)
+        {
+            var reference = axes[i][0];
+            var opposing = axes[i].FindAll(e => _network.DirX[e] * _network.DirX[reference] + _network.DirY[e] * _network.DirY[reference] <= 0);
+            var main = axes[i].Exists(e => _network.Rank[e] >= MainRank);
+            var first = green.Count;
+            green.Add(i == 0 ? MainGreen : CrossGreen);
+            if (opposing.Count == 0)
+            {
+                foreach (var e in axes[i]) _through[e] = _left[e] = first;
+                continue;
+            }
+            if (main) green.Add(LeftGreen);
+            else (green[first], _) = (SplitGreen, 0);
+            if (!main) green.Add(SplitGreen);
+            foreach (var e in axes[i])
+                if (main) (_through[e], _left[e]) = (first, first + 1);
+                else _through[e] = _left[e] = opposing.Contains(e) ? first + 1 : first;
+        }
+
+        var fixedTime = green.Count * (Amber + AllRed) + BikeAmber + AllRed;
         var room = MaxCycle - fixedTime - BikeGreen;
         var wanted = green.Sum();
         if (wanted > room)
-            for (var i = 0; i < green.Length; i++) green[i] = Math.Max(MinGreen, Math.Round(green[i] * room / wanted * 2) / 2);
-        controller.Green = green;
-        controller.Start = new double[axes.Count];
+            for (var i = 0; i < green.Count; i++) green[i] = Math.Max(MinGreen, Math.Round(green[i] * room / wanted * 2) / 2);
+        controller.Axes = axes.Count;
+        controller.Green = [.. green];
+        controller.Start = new double[green.Count];
         double t = 0;
-        for (var i = 0; i < green.Length; i++)
+        for (var i = 0; i < green.Count; i++)
         {
             controller.Start[i] = t;
             t += green[i] + Amber + AllRed;
@@ -115,21 +141,22 @@ public sealed class TrafficSignals
         }
     }
 
-    /// <summary>Colour at the end of a signal edge. Bikes also get green in the bike phase.</summary>
-    public SignalColour Colour(int edge, double time, VehicleKind kind = VehicleKind.Car)
+    /// <summary>Colour at the end of a signal edge, for straight on and right or for turning left.
+    /// Bikes also get green in the bike phase.</summary>
+    public SignalColour Colour(int edge, double time, VehicleKind kind = VehicleKind.Car, bool left = false)
     {
         var index = _controller[edge];
         if (index < 0) return SignalColour.Green;
         var c = _controllers[index];
         var t = (time + c.Offset) % c.Cycle;
-        var axis = _axis[edge];
+        var phase = left ? _left[edge] : _through[edge];
         if (kind == VehicleKind.Bike)
         {
             var bike = Phase(t - c.BikeStart, BikeGreen, BikeAmber);
-            if (bike != SignalColour.Red || axis < 0) return bike;
+            if (bike != SignalColour.Red || phase < 0) return bike;
         }
-        if (axis < 0) return SignalColour.Red;
-        return Phase(t - c.Start[axis], c.Green[axis], Amber);
+        if (phase < 0) return SignalColour.Red;
+        return Phase(t - c.Start[phase], c.Green[phase], Amber);
     }
 
     /// <summary>
@@ -155,7 +182,8 @@ public sealed class TrafficSignals
                 var before = (fromX - lx) * dx + (fromY - ly) * dy;
                 var after = (toX - lx) * dx + (toY - ly) * dy;
                 if (before >= 0 || after < 0 || Math.Abs(-(toX - lx) * dy + (toY - ly) * dx) > 5) continue;
-                if (Colour(e, time, kind) == SignalColour.Red) return true;
+                // a left turn on its arrow is not a red light
+                if (Colour(e, time, kind) == SignalColour.Red && Colour(e, time, kind, true) == SignalColour.Red) return true;
             }
         }
         return false;

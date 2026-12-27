@@ -135,7 +135,14 @@ public sealed partial class TrafficSystem
             if (controller >= 0 && !(controller == me.ClearedController && time < me.ClearedUntil))
             {
                 var stop = end - _network.Stop[e] - half;
-                var colour = _network.Signals.Colour(e, time, me.Kind);
+                var left = false;
+                if (i + 1 < me.RouteCount)
+                {
+                    var next = _routes[at + i + 1];
+                    // x east, y south: a negative cross product turns left
+                    left = _network.DirX[e] * _network.DirY[next] - _network.DirY[e] * _network.DirX[next] < -0.5;
+                }
+                var colour = _network.Signals.Colour(e, time, me.Kind, left);
                 var go = colour == SignalColour.Green || stop < -1 ||
                          (colour == SignalColour.Yellow && me.Speed * me.Speed / (2 * decel * 1.75) > stop);
                 if (!go) light = Math.Min(light, Math.Sqrt(2 * decel * Math.Max(0, stop)));
