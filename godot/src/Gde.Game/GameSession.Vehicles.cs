@@ -141,16 +141,9 @@ public sealed partial class GameSession
                 case TyrePunctured e: Damaged(e.Vehicle, context); break;
                 case VehicleDisabled e: Damaged(e.Vehicle, context); break;
                 case VehicleWrecked e: Damaged(e.Vehicle, context); break;
-                case ItemBought e: Each(e.Player, null, (id, v) => Upgrade(e.Player, v)); break;
-                case VehicleRepaired e: Each(e.Player, e.Vehicle, (id, v) => Vehicles.Repair(id)); break;
-                case VehicleRemoved e:
-                    Each(e.Player, e.Vehicle, (id, v) =>
-                    {
-                        _mine.Remove(id.Value);
-                        if (Array.TrueForAll(v.Occupants, o => o is null)) Vehicles.Remove(id);
-                        else Vehicles.SetBoost(v, DriveBoost.None);
-                    });
-                    break;
+                case ItemBought e: Reupgrade(e.Player); break;
+                case VehicleRepaired e: Mend(e.Player, e.Vehicle); break;
+                case VehicleRemoved e: Drop(e.Player, e.Vehicle); break;
                 case StepCompleted e:
                     foreach (var (unlock, step) in unlockSteps)
                         if (step == e.Step) Announce(e.Player, unlock, context);
@@ -173,11 +166,23 @@ public sealed partial class GameSession
             context.Publish(new VehicleDamaged(owner, v.Spec.Id, health, Math.Clamp((100 - health) / 25, 0, 3), v.FlatTyre, v.Wrecked));
         }
 
-        private void Each(PlayerId player, string? spec, Action<EntityId, Vehicle> act)
+        // separate methods: a lambda in On would make an object for every event that passes
+        private void Reupgrade(PlayerId player) => Each(player, null, v => Upgrade(player, v));
+
+        private void Mend(PlayerId player, string spec) => Each(player, spec, v => Vehicles.Repair(v.Id));
+
+        private void Drop(PlayerId player, string spec) => Each(player, spec, v =>
+        {
+            _mine.Remove(v.Id.Value);
+            if (Array.TrueForAll(v.Occupants, o => o is null)) Vehicles.Remove(v.Id);
+            else Vehicles.SetBoost(v, DriveBoost.None);
+        });
+
+        private void Each(PlayerId player, string? spec, Action<Vehicle> act)
         {
             foreach (var (entity, owner) in _mine.ToArray())
                 if (owner == player && Vehicles.Find(new EntityId(entity)) is { } v && (spec is null || v.Spec.Id == spec))
-                    act(v.Id, v);
+                    act(v);
         }
 
         private void Upgrade(PlayerId player, Vehicle v)
