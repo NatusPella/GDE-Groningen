@@ -60,6 +60,10 @@ public partial class CraftHud : CanvasLayer
         _prompt = Text(root, 30, 0.2f, 0.8f, 0.8f, 0.86f, HorizontalAlignment.Center);
         _help = Text(root, 18, 0.02f, 0.93f, 0.7f, 0.99f, HorizontalAlignment.Left);
         _menu = Text(root, 22, 0.28f, 0.1f, 0.72f, 0.92f, HorizontalAlignment.Left);
+        // the lines of boat and aircraft share the places of the HUD, so they stack instead of overlapping
+        if (Ui.UiZones.Adopt(_warning, Ui.UiZone.Top, Ui.UiTheme.ButtonSize)) _warning.AddThemeColorOverride("font_color", new Color(0.7f, 0.15f, 0.05f));
+        Ui.UiZones.Adopt(_message, Ui.UiZone.Top, Ui.UiTheme.ButtonSize);
+        Ui.UiZones.Adopt(_prompt, Ui.UiZone.Bottom);
         _horizon = new Horizon { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         (_horizon.AnchorLeft, _horizon.AnchorTop, _horizon.AnchorRight, _horizon.AnchorBottom) = (0.5f, 1, 0.5f, 1);
         (_horizon.OffsetLeft, _horizon.OffsetTop, _horizon.OffsetRight, _horizon.OffsetBottom) = (-80, -270, 80, -110);
