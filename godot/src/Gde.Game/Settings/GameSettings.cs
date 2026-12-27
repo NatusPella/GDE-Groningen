@@ -24,6 +24,8 @@ public sealed record GameSettings
     public bool Minimap { get; init; } = true;
     public double MouseSensitivity { get; init; } = 1;
     public bool InvertLook { get; init; }
+    /// <summary>Read the public positions and delays of real buses and trains (constitution 4f).</summary>
+    public bool LiveTransit { get; init; } = true;
 
     public GameSettings Clamped() => this with
     {

@@ -1,0 +1,100 @@
+using Gde.Atlas;
+using Gde.Core;
+using Gde.Game.Audio;
+using Gde.Game.Map;
+using Gde.Game.Phone;
+using Gde.Game.Ui;
+using Gde.Story;
+using Gde.Transit;
+using Godot;
+
+namespace Gde.Game.Transit;
+
+/// <summary>
+/// The transport extras around the local player: departure boards and the live feeds. Only the machine that
+/// simulates (solo or whoever hosts) asks the public source.
+/// </summary>
+public sealed partial class TransportHub : Node
+{
+    private readonly GameSession _session;
+    private readonly BoardPanel? _board;
+    private readonly LiveTransit? _live;
+    private readonly PlayViews _play;
+    private readonly RideCard _ride;
+    private readonly NavigationUi _nav;
+    private readonly AudioDirector _audio;
+    private readonly Func<PlayerId> _me;
+    private readonly Action<ICommand> _send;
+    private readonly Action<string> _say;
+    private readonly Texts _texts;
+    // story messages wait for a quiet moment to be read out
+    private readonly Queue<(TextKey From, TextKey Text, double Until)> _voices = new();
+    private double _clock;
+
+    /// <param name="source">Null in test and screenshot runs: nothing goes to the outside world there.</param>
+    public TransportHub(GameSession session, Texts texts, TransitScene? scene, ILiveSource? source,
+        NavigationUi nav, AudioDirector audio, Func<PlayerId> me, Action<ICommand> send, Action<string> say)
+    {
+        (_session, _texts, _nav, _audio, _me, _send, _say) = (session, texts, nav, audio, me, send, say);
+        nav.Map.Rides = session.Map.Rides;
+        nav.Show(session.PlaceCatalog.Sites, new MapLayers(ProjectSettings.GlobalizePath("user://map-layers.json")));
+        nav.Phone.Service = new PhoneDesk(session, texts, me).Answer;
+        AddChild(_ride = new RideCard(texts));
+        AddChild(_play = new PlayViews(session, texts, me, send));
+        if (source is not null && session is { Transit: { } data, Buses: { } buses })
+        {
+            _live = new LiveTransit(source, data.Buses, data.Timetable.Stations.Select(s => s.Code),
+                () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            buses.Live = _live.Buses;
+        }
+        if (scene is not null) AddChild(_board = new BoardPanel(session, scene, texts, _live));
+    }
+
+    /// <summary>Call every frame. <paramref name="live"/>: the setting is on and this machine simulates.</summary>
+    public void Update(WorldPos at, bool onFoot, bool blocked, bool live, double originX, double originY, double delta)
+    {
+        _play.Update(at, onFoot, blocked, originX, originY, delta);
+        _clock += delta;
+        Read();
+        _live?.Tick(live);
+        _board?.Update(at, onFoot && !blocked, delta);
+    }
+
+    /// <summary>A glider or a pigeon moves the player.</summary>
+    public bool Carries => _play.Flying;
+
+    /// <summary>What happens after a tick, for the local player.</summary>
+    public void Handle(IEvent happened)
+    {
+        var me = _me();
+        switch (happened)
+        {
+            case TrainTaken t when t.Player == me:
+                _say(_texts[new TextKey("transit.train.taken")]);
+                break;
+            case Travelled t when t.Player == me && t.Mode.Length > 0:
+                _ride.Start(t);
+                break;
+            case StoryMessage m when m.Player == me:
+                _voices.Enqueue((m.From, m.Text, _clock + 30));
+                break;
+            case TaxiArrived t when t.Player == me:
+                _say(_texts[new TextKey("phone.taxi.arrived")]);
+                _nav.OpenMap();
+                break;
+            case WatchSpot w when w.Player == me:
+                _send(new SetWaypoint(me, w.X, w.Y));
+                _say(string.Format(_texts[new TextKey("phone.watch.spot")], w.Number));
+                break;
+            case PhoneNotice n when n.Player == me:
+                _say(string.Format(_texts[n.Text], n.Value));
+                break;
+        }
+    }
+
+    private void Read()
+    {
+        if (!_voices.TryPeek(out var next)) return;
+        if (_audio.SpeakLine(next.From, next.Text) || _clock > next.Until) _voices.Dequeue();
+    }
+}

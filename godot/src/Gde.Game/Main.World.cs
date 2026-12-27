@@ -120,7 +120,7 @@ public partial class Main
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
 
         var downed = _combat?.Downed ?? false;
-        if (_driving || (_activities?.HidesPlayer ?? false)) _people.Hide(Me);
+        if (_driving || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;

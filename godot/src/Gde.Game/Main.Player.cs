@@ -22,8 +22,8 @@ public partial class Main
     private bool OnTrain => _session.Trains?.Rider(Me) is not null;
     private bool OnBus => _session.Buses?.Riding(Me) is not null;
 
-    /// <summary>Something else moves the player: a train, a bus or a balloon.</summary>
-    private bool Carried => OnTrain || OnBus || _craft?.Balloon is not null;
+    /// <summary>Something else moves the player: a train, a bus, a balloon, a glider or a pigeon.</summary>
+    private bool Carried => OnTrain || OnBus || _craft?.Balloon is not null || (_transport?.Carries ?? false);
 
     private void SetupPlayer(double x, double y, Dictionary<string, string> args)
     {

@@ -112,6 +112,16 @@ public partial class NavigationUi : CanvasLayer
         _card.Forget();
     }
 
+    public PhoneScreen Phone => _phone;
+    public MapScreen Map => _map;
+
+    /// <summary>The places to show and where the legend switches are kept.</summary>
+    public void Show(Gde.Places.SiteIndex sites, MapLayers layers)
+    {
+        (_state.Sites, _state.Layers) = (sites, layers);
+        _map.BuildLegend();
+    }
+
     /// <summary>Opens the map, for the menu.</summary>
     public void OpenMap()
     {

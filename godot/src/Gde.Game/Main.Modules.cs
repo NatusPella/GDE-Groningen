@@ -50,6 +50,7 @@ public partial class Main
     private ClothesShopPages _clothesPages = null!;
     private ErrandPages _errandPages = null!;
     private StoryGuideView _guide = null!;
+    private Transit.TransportHub? _transport;
     private Notices? _notices;
     private BusinessPages _businessPages = null!;
     private FarmPages _farmPages = null!;
@@ -112,6 +113,10 @@ public partial class Main
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me));
         SetupStory();
+        // no requests to the outside world from test and screenshot runs
+        AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
+            _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
+            _nav, _audio, () => Me, Send, _hud.SayText));
         _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles), Me, Translate, Send);
         _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
         _sheets.AddChild(_counter);
@@ -274,6 +279,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
+        _transport!.Update(Focus, onFoot, blocked, _hud.Settings.LiveTransit && !Guest, _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         if (_nav is not null) _sideJobs.CopyMapMarkers(_nav.Markers);

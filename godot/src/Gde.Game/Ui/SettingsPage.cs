@@ -29,6 +29,7 @@ public static class SettingsPage
         Heading(page, texts, "ui.settings.game");
         Toggle(page, texts, "ui.settings.autosave", now.Autosave, on => store.Set(s => s with { Autosave = on }));
         Toggle(page, texts, "ui.settings.lessons", now.Lessons, on => store.Set(s => s with { Lessons = on }));
+        Toggle(page, texts, "ui.settings.live", now.LiveTransit, on => store.Set(s => s with { LiveTransit = on }));
         var again = UiTheme.Button(texts[new("ui.settings.lessons_again")], () => { });
         again.Pressed += () => { store.Set(s => s with { SeenLessons = "" }); again.Disabled = true; };
         page.AddChild(again);

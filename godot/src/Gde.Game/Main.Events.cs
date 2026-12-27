@@ -40,6 +40,7 @@ public partial class Main
         _interiors?.Handle(happened);
         _sideJobs?.Handle(happened);
         _craft?.Handle(happened);
+        _transport?.Handle(happened);
         _audio?.Handle(happened);
         _notices?.Observe(happened);
         Rumble(happened);
