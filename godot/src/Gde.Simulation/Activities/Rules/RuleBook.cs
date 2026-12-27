@@ -29,6 +29,8 @@ public static class RuleBook
         ["herd"] = s => new HerdRun(s),
         ["lesson"] = s => new LessonRun(s),
         ["skatebike"] = s => new SkateBikeRun(),
+        ["drill"] = s => new DrillRun(s),
+        ["closest"] = s => new ClosestRun(s),
     };
 
     private static readonly Dictionary<string, Func<RunSetup, ActivityArena?>> Arenas = new(StringComparer.Ordinal)
@@ -48,7 +50,8 @@ public static class RuleBook
         "carillon" => option >= 0 && option < CarillonRun.TuneCount,
         "outcome" => option >= 0 && option < 20,
         "lesson" => LessonRun.Valid(data, option),
-        "football" => option >= 0 && option < 3 && data.Football is not null,
+        "drill" => option is >= 0 and < 5,
+        "football" => option >= 0 && option < 4 && data.Football is not null,
         _ => option == 0,
     };
 

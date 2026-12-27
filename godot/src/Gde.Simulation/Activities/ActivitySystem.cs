@@ -104,6 +104,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 Flush(session!, p.Player, run, context);
                 break;
             case PetAnimal pet: Pet(pet, context); break;
+            case BuyTackle buy when context.Find(buy.Player) is not null: Buy(buy, context); break;
         }
     }
 
@@ -196,7 +197,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 p.Run = seat;
             }
             else p.Run = RuleBook.Create(setup with { Difficulty = p.Difficulty, Starter = p.Id });
-            if (p.Run is FishingRun fishing) fishing.Book = Book(p.Id.Value);
+            if (p.Run is FishingRun fishing) (fishing.Book, fishing.Box) = (Book(p.Id.Value), Box(p.Id));
             context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
         }
     }
@@ -344,7 +345,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             records.Add(new JsonObject { ["player"] = player, ["key"] = key, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
         var quota = new JsonArray();
         foreach (var ((player, key), day) in _quota) quota.Add(new JsonObject { ["player"] = player, ["key"] = key, ["day"] = day });
-        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts() };
+        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
     }
 
     public void Load(JsonNode node)
@@ -360,5 +361,6 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         LoadFound(node["found"].Items());
         LoadCatches(node["catches"].Items());
         LoadGhosts(node["ghosts"].Items());
+        LoadTackle(node["tackle"].Items());
     }
 }

@@ -22,6 +22,11 @@ internal static class Pictures
         }
         var (ax, ay) = At(Math.Cos(aim.Yaw) * 30, Math.Sin(aim.Yaw) * 30);
         p.Line(0.5, 0.95, ax, ay, Colors.White);
+        if (run.Landing(aim.Yaw, aim.Lift) is { } landing)
+        {
+            var (rx, ry) = At(landing.U, landing.V);
+            p.Dot(rx, ry, 10, new Color(1, 1, 1, 0.45f));
+        }
         var (lu, lv, lz) = run.Lid;
         if (lz > 0.05 || lu > 1)
         {
@@ -55,6 +60,18 @@ internal static class Pictures
         p.Line(lx, ly, ex, ey, Accent);
         p.Bar(0.05, 0.93, 0.5, aim.Power, Accent);
         if (run is DiscGolfRun) p.Bar(0.65, 0.93, 0.3, (aim.Release + 1) / 2, Colors.White);
+    }
+
+    public static void Closest(Painter p, DiscHole hole, Aim aim)
+    {
+        p.Back(Grass);
+        var yaw = Math.Atan2(hole.Basket.Y - hole.Tee.Y, hole.Basket.X - hole.Tee.X);
+        var off = aim.Yaw - yaw;
+        p.Dot(0.5, 0.2, 9, Red);
+        p.Line(0.5, 0.82, 0.5 + Math.Sin(off) * 0.5, 0.82 - Math.Cos(off) * 0.5, Accent);
+        p.Dot(0.5, 0.82, 6, Colors.White);
+        p.Bar(0.05, 0.93, 0.5, aim.Power, Accent);
+        p.Bar(0.65, 0.93, 0.3, (aim.Release + 1) / 2, Colors.White);
     }
 
     public static void Penalty(Painter p, Aim aim)

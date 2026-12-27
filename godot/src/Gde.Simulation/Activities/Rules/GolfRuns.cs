@@ -32,6 +32,8 @@ public abstract class GolfRun(RunSetup setup, int holes) : ActivityRun
         var taken = Math.Min(Strokes, limit);
         Score += taken - Par(Hole);
         Cue("hole", taken);
+        if (shot.Holed && taken == 1) Cue("ace");
+        else Cue("over_par", taken - Par(Hole));
         Strokes = 0;
         _placed = false;
         if (++Hole >= holes) Finish(Score);
@@ -94,5 +96,44 @@ public sealed class PitchPuttRun(RunSetup setup) : GolfRun(setup, setup.Data.Cou
         var yaw = press.A + Gauss() * 0.012;
         var speed = Math.Sqrt(carry * GolfPhysics.G / Math.Sin(2 * Loft));
         return GolfPhysics.Roll(hole, Lie.X, Lie.Y, Math.Cos(yaw) * speed * Math.Cos(Loft), Math.Sin(yaw) * speed * Math.Cos(Loft), speed * Math.Sin(Loft));
+    }
+}
+
+/// <summary>
+/// Closest to the basket (game/js/discgolfext.js): three throws at the first hole. The best counts fully, the others half.
+/// </summary>
+public sealed class ClosestRun(RunSetup setup) : ActivityRun
+{
+    private const int Throws = 3;
+    private const double Falloff = 40, Circle = 10, Bonus = 25;
+    private readonly DeterministicRandom _random = new(setup.Seed);
+    private readonly DiscHole _hole = setup.Data.Courses.Discgolf[0];
+    private readonly List<int> _points = new(Throws);
+    private double _flight;
+
+    public int Thrown => _points.Count;
+
+    /// <summary>Points for one throw ending this far from the basket.</summary>
+    public static int Points(double distance) =>
+        (int)Math.Round(Math.Max(0, 100 * (1 - distance / Falloff)) + (distance <= Circle ? Bonus : 0));
+
+    public override void Press(ActivityPress press, in RunContext context)
+    {
+        if (Done || _flight > 0 || Thrown >= Throws || press.Button != Buttons.Primary || press.Index is < 0 or > 2) return;
+        var shot = GolfPhysics.Throw(_hole.Tee.X, _hole.Tee.Y, press.A, press.B, press.Index, Math.Clamp(press.C, -1, 1),
+            press.Index == 2 ? 0.08 : 0.17, _hole.Basket, context.World.WindX, context.World.WindY, _random);
+        _flight = shot.Time;
+        var wet = !shot.Holed && context.World.IsWater(shot.X, shot.Y);
+        var distance = shot.Holed ? 0 : Math.Sqrt(Math.Pow(_hole.Basket.X - shot.X, 2) + Math.Pow(_hole.Basket.Y - shot.Y, 2));
+        _points.Add(wet ? 0 : Points(distance));
+        if (wet) Cue("water");
+        else Cue("closest", Math.Round(distance));
+        var best = _points.Max();
+        Score = best + _points.Sum(p => (int)Math.Round(p / 2.0)) - (int)Math.Round(best / 2.0);
+    }
+
+    public override void Tick(in RunContext context)
+    {
+        if (_flight > 0 && (_flight -= context.Delta) <= 0 && Thrown >= Throws) Finish(Score);
     }
 }
