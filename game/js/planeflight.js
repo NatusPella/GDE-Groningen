@@ -104,6 +104,15 @@ function veldenVan() {
   return uit;
 }
 
+/** The fields of a list of places (vliegplekken.json), for the Godot baker. */
+export function airfieldsFrom(rows) {
+  const kept = plekken;
+  plekken = rows;
+  const out = veldenVan();
+  plekken = kept;
+  return out;
+}
+
 function laadPlekken(w) {
   if (plekken) { w.planeVelden = veldenVan(); return; }
   if (typeof fetch === 'undefined' || typeof location === 'undefined') return;

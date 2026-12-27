@@ -107,7 +107,7 @@ function profileMesh(points, width, mat) {
   return m;
 }
 
-function buildPark() {
+export function buildPark() {
   const M = materials();
   const park = new THREE.Group();
   park.position.set(ORIGIN.x, 0.02, ORIGIN.y);
@@ -187,7 +187,7 @@ function buildPark() {
   bd.visible = false;
   const skater = buildPersonMesh(skaterLook.shirt, skaterLook.skin, skaterLook);
   skater.visible = false;
-  getScene().add(park, bd, skater);
+  getScene()?.add(park, bd, skater);
   return { park, bd, skater };
 }
 

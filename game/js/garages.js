@@ -99,7 +99,7 @@ function onOtherRoad(map, x, y, own) {
 
 // A free BAY_W x BAY_D rectangle right behind the pavement of a street near
 // the POI, door facing that street.
-function placeSite(map, poi) {
+export function placeSite(map, poi) {
   let best = null;
   for (const road of map.roadsNear(poi.x, poi.y, 70)) {
     if ((road.cat !== 'normal' && road.cat !== 'minor' && road.cat !== 'major') || road.bridge || road.z || road.busOnly || road.type === 'track') continue;

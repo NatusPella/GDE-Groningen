@@ -185,7 +185,7 @@ function treeMesh(M) {
   return g;
 }
 
-function buildCourse(w) {
+export function buildCourse(w) {
   const M = materials();
   const root = new THREE.Group();
   const holes = MESH_HOLES.map((h, i) => {
@@ -232,7 +232,7 @@ function buildCourse(w) {
   lie.visible = false;
   const caddie = buildPersonMesh(caddieLook.shirt, caddieLook.skin, caddieLook);
   caddie.visible = false;
-  getScene().add(root, disc, marker, line, lie, caddie);
+  getScene()?.add(root, disc, marker, line, lie, caddie);
   return { root, holes, trees, disc, marker, line, lie, caddie };
 }
 

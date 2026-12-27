@@ -491,7 +491,8 @@ function buildBankRun(run, wy, B, rnd, map, index, ditch = false) {
       const t = s / len;
       const o = ditch ? -0.2 - rnd() * 0.25 : -1.3 - rnd() * 0.7;
       const x = p0[0] + (p1[0] - p0[0]) * t + n[0] * o, z = p0[1] + (p1[1] - p0[1]) * t + n[1] * o;
-      reedTuft(B('extras', x, z), x, wy - 0.08, z, rnd);
+      // the Godot baker takes the spots and places its own reed there
+      if (sink?.reeds) sink.reeds.push([x, wy - 0.08, z]); else reedTuft(B('extras', x, z), x, wy - 0.08, z, rnd);
     }
   }
 }
@@ -807,8 +808,8 @@ const MATERIAL_OF = { wall: 'brick', stone: 'stone', extras: 'extras', glass: 'g
 // places (applied by shoreGroup); no materials, scene or DOM, so it also runs
 // in the geometry worker.
 let sink = null;
-export function shoreParts(poly, map, waterY, withApron) {
-  sink = { seats: [], hulls: [] };
+export function shoreParts(poly, map, waterY, withApron, reeds = null) {
+  sink = { seats: [], hulls: [], reeds };
   const index = getWaterIndex(map, poly);
   const runs = shoreRuns(poly, map, index);
   const buckets = new Map();

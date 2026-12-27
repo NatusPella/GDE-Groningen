@@ -172,7 +172,7 @@ function searchCourt(map, x, y, rot0) {
   return null;
 }
 
-function placeSite(map, def, idx) {
+export function placeSite(map, def, idx) {
   const courts = [];
   for (const c of def.courts || []) {
     if (courts.length >= 4) break;
@@ -277,7 +277,7 @@ function panel(x0, z0, x1, z1, y0, y1) {
 }
 
 // Local 3D: x = -u, z = v (the group turns x to the court's u axis).
-function buildCourt(f) {
+export function buildCourt(f) {
   const m = materials();
   const group = new THREE.Group();
   group.position.set(f.cx, 0, f.cy);
@@ -349,7 +349,7 @@ function buildCourt(f) {
   cone.visible = false;
   cone.renderOrder = 3;
   group.add(cone);
-  getScene().add(group);
+  getScene()?.add(group);
   return { group, detail, cone, near };
 }
 

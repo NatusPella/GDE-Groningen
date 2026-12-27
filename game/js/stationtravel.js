@@ -508,6 +508,7 @@ function placeStation(map, def, scene) {
 }
 
 let stationSitesGroup = null;
+export const getMachineSpots = () => machineSpots;
 export function initStationTravel(w) {
   world = w;
   const scene = getScene() || { add() {} };

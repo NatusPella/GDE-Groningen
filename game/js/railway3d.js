@@ -687,7 +687,7 @@ function applyCrossingHeight(view) {
   }
 }
 
-function buildCrossingView(c) {
+export function buildCrossingView(c) {
   ensureCrossingMats();
   const group = new THREE.Group();
   const parts = [];
