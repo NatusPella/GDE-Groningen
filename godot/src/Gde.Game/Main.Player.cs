@@ -25,7 +25,7 @@ public partial class Main
     /// <summary>Something else moves the player: a train, a bus, a balloon, a glider or a pigeon.</summary>
     private bool Carried => OnTrain || OnBus || _craft?.Balloon is not null || (_transport?.Carries ?? false);
 
-    private void SetupPlayer(double x, double y, Dictionary<string, string> args)
+    private void SetupPlayer(double x, double y, Dictionary<string, string> args, bool atHome)
     {
         _autoSpeed = Number(args, "--speed", 25);
         _walker = new Node3D { Visible = false };
@@ -35,6 +35,11 @@ public partial class Main
         if (!_manual) _car.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.8f, 1.2f, 4.2f) }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.05f, 0.05f) } });
         AddChild(_car);
 
+        if (atHome)
+        {
+            StartAtHome();
+            return;
+        }
         (_x, _y) = (x, y);
         _z = _walkZ = _session.World.GroundHeight(x, y);
         (_walkX, _walkY) = (x + 2.5, y);
@@ -48,6 +53,17 @@ public partial class Main
         _session.Simulation.Enqueue(new MoveCommand(Me, new WorldPos(_x, _y), Math.PI / 2 - _heading));
         if (args.ContainsKey("--at")) _driving = false;
         else _session.Simulation.Enqueue(new EnterVehicle(Me, own.Id));
+    }
+
+    private void StartAtHome()
+    {
+        (_walkX, _walkY, _walkZ) = (HomeStart.WalkX, HomeStart.WalkY, _session.World.GroundHeight(HomeStart.WalkX, HomeStart.WalkY));
+        _heading = _cameraYaw = Math.PI / 2 - HomeStart.WalkAngle;
+        _walker.Rotation = new Vector3(0, (float)_heading, 0);
+        (_x, _y, _z) = (HomeStart.CarX, HomeStart.CarY, _session.World.GroundHeight(HomeStart.CarX, HomeStart.CarY));
+        (_previousX, _previousY) = (_x, _y);
+        _session.Vehicles.Spawn("escapade", HomeStart.CarX, HomeStart.CarY, HomeStart.CarAngle);
+        _session.Simulation.Enqueue(new MoveCommand(Me, Focus, HomeStart.WalkAngle));
     }
 
     private bool Held(string action) => _manual && !Capturing && _input.Held(action);
@@ -70,10 +86,12 @@ public partial class Main
         {
             _accumulator -= Simulation.TickSeconds;
             Steer();
+            var before = _session.Simulation.TickCount;
             if (_lan is null) _session.Step();
             else _lan.Tick();
             FrameProbe.Mark(FramePart.World);
-            AfterTick();
+            // no step (no host yet): the events of the last one must not happen again
+            if (_session.Simulation.TickCount != before) AfterTick();
             FrameProbe.Mark(FramePart.Fill);
         }
         Follow(delta);
@@ -231,6 +249,10 @@ public partial class Main
         _cameraYaw = _heading;
         _director?.Reset();
         _nav?.AfterLoad();
+        _combat?.Reset();
+        _retry = null;
+        // the simulation does not save how angry drivers may get: tell it again
+        _rageTold = default;
         // the world around the new place loads behind the loading message
         _ready = false;
     }

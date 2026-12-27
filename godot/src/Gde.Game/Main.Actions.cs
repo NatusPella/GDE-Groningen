@@ -22,7 +22,7 @@ public partial class Main
     private void SetupActions()
     {
         _petPages = new PetPages(_session.Countryside, _session.CountrysideData, _session.Economy.Wallet, Translate) { Me = Me };
-        _hud!.AddMenu("actions.mission.leave", () => Send(new LeaveMission(Me)));
+        _hud!.AddMenu("actions.mission.leave", () => Send(new LeaveMission(Me)), () => Guest || _session.Story.MissionOf(Me) is not null);
         _audio!.Subtitle += (speaker, line) =>
         {
             // the story and the films have the subtitle line first

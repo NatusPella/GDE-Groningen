@@ -41,6 +41,9 @@ public partial class Main : Node3D
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
         var (x, y) = _route.At(0);
+        // whoever plays starts at home; benchmark and screenshot runs keep the start of the measured route
+        var atHome = !args.ContainsKey("--at") && (_title || _bench == 0 && _shots is null && !_demo);
+        if (atHome) (x, y) = (HomeStart.WalkX, HomeStart.WalkY);
         if (ArgumentPosition(args, "--at") is { } at) (x, y) = (at.X, at.Y);
         (_originX, _originY) = (x, y);
         _fixedQuality = args.ContainsKey("--quality");
@@ -54,7 +57,7 @@ public partial class Main : Node3D
         _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
-        SetupPlayer(x, y, args);
+        SetupPlayer(x, y, args, atHome);
         SetupModules();
         SetupMoves();
         SetupExtras();

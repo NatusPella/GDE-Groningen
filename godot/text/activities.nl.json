@@ -20,7 +20,7 @@
   "activities.kermis.title": "Botsauto’s",
   "activities.kermis.goal": "Bots de anderen in de flank, 75 seconden lang",
   "activities.hoogvlieger.title": "Reuzenrad",
-  "activities.hoogvlieger.goal": "Draai mee in het rad en kijk over de stad uit",
+  "activities.hoogvlieger.goal": "Draai mee in het rad en kijk over de Stad uit",
   "activities.kartbaan.title": "Karten in Ulrum",
   "activities.kartbaan.goal": "Drie ronden over de baan",
   "activities.kart-tijdattack.title": "Kartbaan: tijdattack",
@@ -873,5 +873,5 @@
   "activities.reward.v-30": "Gouden ketting",
   "activities.reward.v-30.hint": "30 veroverde gebieden",
   "activities.reward.e-30": "Feestoren in roze",
-  "activities.reward.e-30.hint": "alle 30 eierballen van de stad"
+  "activities.reward.e-30.hint": "alle 30 eierballen van de Stad"
 }

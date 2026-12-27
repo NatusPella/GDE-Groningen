@@ -239,9 +239,16 @@ public sealed partial class InteriorController : Node3D
         // the shot itself belongs to the weapon; the simulation knows whether a loaded gun points at the lock
         if (Is("foot_attack")) Post(new ShootLock(_me, locked.Building));
         if (Is("foot_use")) return Do(new KickDoor(_me, locked.Building));
-        if (!Is("foot_interact")) return false;
+        if (!Is("foot_interact") || !UsesInteract(me.Position)) return false;
         return Do(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));
     }
+
+    /// <summary>True when something else at hand goes before the lock of this door, such as a car right there.</summary>
+    public Func<WorldPos, bool>? Yields { get; set; }
+
+    /// <summary>Whether E works on a lock here; the prompts on screen go by the same answer.</summary>
+    public bool UsesInteract(WorldPos at) => Inside is null && LockedDoor(at) is { } locked
+        && (_system.TryGetPick(_me, out _, out _, out _, out _, out _) || Yields?.Invoke(locked.Door) != true);
 
     /// <summary>Where the commands of this player go; a session of several players sets this.</summary>
     public Action<ICommand>? Send { get; set; }
@@ -292,7 +299,7 @@ public sealed partial class InteriorController : Node3D
             if (_system.TryGetResident(inside.Building, out var resident, out _) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
             else if (_system.LootSpots(inside.Building).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
         }
-        else if (onFoot && LockedDoor(at) is not null) key = "interiors.prompt.burgle";
+        else if (onFoot && UsesInteract(at)) key = "interiors.prompt.burgle";
         // inside without anything to do: say where you are
         if (key.Length == 0 && Inside is { } here) key = "interiors.kind." + (here.Variant ?? here.Kind);
         _prompt.Text = key.Length == 0 ? "" : Text(key);

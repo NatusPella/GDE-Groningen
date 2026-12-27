@@ -13,6 +13,10 @@ public sealed class MapState
     public bool Wanted;
     public IReadOnlyList<Player> Players = [];
     public WorldPos? Waypoint;
+    /// <summary>Where the story asks this player to go.</summary>
+    public WorldPos? Objective;
+    /// <summary>The own front door.</summary>
+    public WorldPos? Home;
     /// <summary>Places of other systems (side jobs), with their Dutch names.</summary>
     public readonly List<(WorldPos Where, string Label)> Markers = [];
     public RouteTracker? Tracker;

@@ -99,6 +99,9 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         return _here[(_other % _here.Count + _here.Count) % _here.Count].Id;
     }
 
+    /// <summary>At work, or asked along: the job's panel is up.</summary>
+    public bool Busy => shifts.CurrentShift(me) is not null || _invite is not null;
+
     /// <summary>Returns true when the key was used; otherwise the game handles it as usual.</summary>
     public bool Input(SideJobInput input, int choice = 0)
     {

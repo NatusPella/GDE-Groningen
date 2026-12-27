@@ -102,5 +102,9 @@
   "football.ui.quit": "Carrière stoppen",
   "football.ui.tab.career": "Carrière",
   "football.ui.tab.table": "Stand",
-  "football.ui.tab.squad": "Selectie"
+  "football.ui.tab.squad": "Selectie",
+  "football.board.wiebelwerk": "WIEBELWERK",
+  "football.board.delfstof": "DELFSTOF NOORD",
+  "football.board.grunn": "GRUNN",
+  "football.board.summer": "ZOMERSPELEN"
 }

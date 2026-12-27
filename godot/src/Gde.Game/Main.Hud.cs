@@ -34,9 +34,11 @@ public partial class Main
         var stage = Stage;
         var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
-        Beacon(target is null ? null : new WorldPos(target.X, target.Y));
+        WorldPos? goalAt = target is null ? null : new WorldPos(target.X, target.Y);
+        Beacon(goalAt);
+        if (_nav is not null) _nav.Objective = goalAt;
         if (_hud is null) return;
-        _hud.Target(target is null ? null : new WorldPos(target.X, target.Y), Focus, _cameraYaw);
+        _hud.Target(goalAt, Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
@@ -47,10 +49,27 @@ public partial class Main
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
         var goal = step is null ? "" : T(step.Title);
         if (stage?.Label is { } label) goal += "\n" + T(label);
+        if ((_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run && Progress(run) is { Length: > 0 } progress) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
         _hud.Goal(goal);
+    }
+
+    // what a mission counts: how far, how long still and what the damage costs
+    private string Progress(StoryRun run)
+    {
+        var stage = run.Current;
+        var parts = new List<string>(3);
+        var total = stage.Kind switch { StageKind.Route => stage.Points.Length, StageKind.Signal => stage.Count, _ => 0 };
+        if (total > 1) parts.Add(string.Format(T("ui.goal.count"), Math.Min(run.Count, total), total));
+        if (stage.Kind != StageKind.Scene && run.SecondsLeft is { } left)
+        {
+            var seconds = (int)Math.Ceiling(Math.Max(0, left));
+            parts.Add(string.Format(T("ui.goal.time"), $"{seconds / 60}:{seconds % 60:00}"));
+        }
+        if (run.Step.DamageFine > 0 && run.Damage >= 1) parts.Add(string.Format(T("ui.goal.damage"), (int)Math.Round(run.Damage * run.Step.DamageFine)));
+        return string.Join("   ", parts);
     }
 
     private string Prompts()

@@ -104,18 +104,26 @@ public partial class Minimap : Control
             var at = _view.ToScreen(where.X, where.Y);
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Spot(canvas, at);
         }
-        if (_state.Waypoint is { } goal)
+        if (_state.Home is { } home)
         {
-            // a goal outside the frame stays visible at the edge, in its direction
-            var at = _view.ToScreen(goal.X, goal.Y);
-            var offset = at - _view.Centre;
-            var room = new Vector2(offset.X < 0 ? _view.Centre.X - 14 : Side - _view.Centre.X - 14, offset.Y < 0 ? _view.Centre.Y - 30 : Side - _view.Centre.Y - 14);
-            var factor = Math.Max(Math.Abs(offset.X) / room.X, Math.Abs(offset.Y) / room.Y);
-            MapPainter.Pin(canvas, factor > 1 ? _view.Centre + offset / factor : at);
+            var at = _view.ToScreen(home.X, home.Y);
+            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.House(canvas, at);
         }
+        if (_state.Objective is { } objective) MapPainter.Objective(canvas, InFrame(objective));
+        if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, InFrame(goal));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
             MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
+    }
+
+    // a goal outside the frame stays visible at the edge, in its direction
+    private Vector2 InFrame(WorldPos goal)
+    {
+        var at = _view.ToScreen(goal.X, goal.Y);
+        var offset = at - _view.Centre;
+        var room = new Vector2(offset.X < 0 ? _view.Centre.X - 14 : Side - _view.Centre.X - 14, offset.Y < 0 ? _view.Centre.Y - 30 : Side - _view.Centre.Y - 14);
+        var factor = Math.Max(Math.Abs(offset.X) / room.X, Math.Abs(offset.Y) / room.Y);
+        return factor > 1 ? _view.Centre + offset / factor : at;
     }
 
     private readonly int[] _sites = new int[256];

@@ -36,6 +36,18 @@ public sealed class StoryRun
     public double WindowLeft { get; internal set; }
     internal bool Extended { get; set; }
     public StageDef Current => Step.Stages[Stage];
+
+    /// <summary>Seconds left on the clock that fails this run first, or null without one.</summary>
+    public double? SecondsLeft
+    {
+        get
+        {
+            double? left = Step.TimeLimit > 0 ? TimeLeft : null;
+            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Current.TimeLimit * (Help ? StorySystem.HelpTime : 1) - StageAge);
+            if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.MaxValue, WindowLeft);
+            return left;
+        }
+    }
 }
 
 internal sealed record Checkpoint(int Stage, int Count, double TimeLeft, double Damage, Dictionary<string, int> Tags);

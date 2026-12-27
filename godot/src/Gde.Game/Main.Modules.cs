@@ -86,6 +86,8 @@ public partial class Main
         _audio.Attach(Me, new AudioPlaces(_session));
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
         _nav.Command += Send;
+        _nav.Taken = MapKeysTaken;
+        _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
         _nav.LoadWorld(world, _session.CityGraph);
@@ -106,6 +108,7 @@ public partial class Main
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
+        _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
@@ -329,7 +332,7 @@ public partial class Main
         }
         _craft!.Refresh(Focus, _originX, _originY);
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
-        _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
+        _combat!.SlotKeys = Choices == 0;
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen

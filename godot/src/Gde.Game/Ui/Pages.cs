@@ -11,14 +11,6 @@ namespace Gde.Game.Ui;
 /// <summary>The built-in pages of the menu. A page in <see cref="UiSystems.Pages"/> goes before these.</summary>
 public partial class Hud
 {
-    // the actions behind each line of the controls page, and what they do
-    private static readonly (string[] Actions, string Line)[] Controls =
-    [
-        (["foot_forward", "foot_left", "foot_back", "foot_right"], "ui.control.move"), (["foot_run"], "ui.control.run"),
-        (["foot_interact"], "ui.control.use"), (["vehicle_handbrake"], "ui.control.brake"), (["pause"], "ui.control.menu"),
-        (["menu_prev", "menu_next"], "ui.control.tabs"), (["menu_cancel"], "ui.control.back"), (["activity_yes", "activity_no"], "ui.control.answer"),
-    ];
-
     private Control Page(string part)
     {
         if (_systems?.Pages.TryGetValue(part, out var own) == true) return own();
@@ -55,8 +47,8 @@ public partial class Hud
         if (input.Objective is { } objective) page.AddChild(UiTheme.Label(_texts[objective]));
         page.AddChild(UiTheme.Button(_texts[new("ui.resume")], () => SetMenu(false), true));
         if (_systems?.Guest?.Invoke() != true) page.AddChild(UiTheme.Button(_texts[new("ui.save")], () => OpenMenu("systeem", "opslaan")));
-        foreach (var (key, chosen) in _extra)
-            page.AddChild(UiTheme.Button(_texts[new TextKey(key)], () => { SetMenu(false); chosen(); }));
+        foreach (var (key, chosen, when) in _extra)
+            if (when?.Invoke() != false) page.AddChild(UiTheme.Button(_texts[new TextKey(key)], () => { SetMenu(false); chosen(); }));
         return page;
     }
 
@@ -119,20 +111,34 @@ public partial class Hud
         return page;
     }
 
+    // every action of the catalogue with the key it has now, so nothing that can be pressed is missing
     private Control ControlsPage()
     {
         var page = UiTheme.Column(8);
-        var glyphs = GameInput.Shared.Glyphs;
-        foreach (var (actions, text) in Controls)
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true };
+        var list = UiTheme.Column(6);
+        list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(list);
+        page.AddChild(scroll);
+        var input = GameInput.Shared;
+        foreach (var group in input.Profile.Bindings.Catalog.Actions.GroupBy(a => a.Context))
         {
-            var line = UiTheme.Row(8);
-            var caps = UiTheme.Row(4);
-            caps.CustomMinimumSize = new Vector2(220, 0);
-            foreach (var action in actions)
-                if (glyphs.Of(action) is { } glyph) caps.AddChild(UiTheme.KeyCap(Glyphs.Word(glyph, key => _texts[new TextKey(key)])));
-            line.AddChild(caps);
-            line.AddChild(UiTheme.Label(_texts[new TextKey(text)]));
-            page.AddChild(line);
+            var headed = false;
+            foreach (var action in group)
+            {
+                if (input.Glyphs.Of(action.Id) is not { } glyph) continue;
+                if (!headed) list.AddChild(UiTheme.Label(_texts[new TextKey($"input.context.{group.Key}")], UiTheme.ButtonSize, true, UiTheme.Green));
+                headed = true;
+                var line = UiTheme.Row(8);
+                // so keys and the pad can scroll
+                line.FocusMode = Control.FocusModeEnum.All;
+                var cap = UiTheme.Row(4);
+                cap.CustomMinimumSize = new Vector2(220, 0);
+                cap.AddChild(UiTheme.KeyCap(Glyphs.Word(glyph, key => _texts[new TextKey(key)])));
+                line.AddChild(cap);
+                line.AddChild(UiTheme.Label(_texts[new TextKey(action.LabelKey)]));
+                list.AddChild(line);
+            }
         }
         page.AddChild(UiTheme.Button(_texts[new(_practice.Active ? "ui.practice.stop" : "ui.practice.start")], TogglePractice));
         // the rebinding screen, when the game has one

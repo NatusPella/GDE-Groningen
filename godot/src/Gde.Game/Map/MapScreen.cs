@@ -433,6 +433,8 @@ public partial class MapScreen : Control
             MapPainter.Spot(canvas, at);
             if (_names && _scale > 0.35f) MapPainter.Name(canvas, font, at + new Vector2(0, 20), label, 15, MapStyle.Ink, MapStyle.Paper);
         }
+        if (_state.Home is { } home) MapPainter.House(canvas, view.ToScreen(home.X, home.Y));
+        if (_state.Objective is { } objective) MapPainter.Objective(canvas, view.ToScreen(objective.X, objective.Y));
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, view.ToScreen(goal.X, goal.Y));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
         {

@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Map;
@@ -112,6 +113,23 @@ public static class MapPainter
         canvas.DrawCircle(head, 9, MapStyle.Cream);
         canvas.DrawCircle(head, 7, MapStyle.OwnRoute);
         canvas.DrawCircle(head, 2.5f, MapStyle.Cream);
+    }
+
+    /// <summary>The goal of the story: a yellow diamond.</summary>
+    public static void Objective(CanvasItem canvas, Vector2 at)
+    {
+        Vector2[] Diamond(float r) => [at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)];
+        canvas.DrawColoredPolygon(Diamond(13), MapStyle.Ink);
+        canvas.DrawColoredPolygon(Diamond(9), UiTheme.Yellow);
+    }
+
+    /// <summary>The own home: a little house.</summary>
+    public static void House(CanvasItem canvas, Vector2 at)
+    {
+        canvas.DrawCircle(at, 12, MapStyle.Ink);
+        canvas.DrawColoredPolygon([at + new Vector2(0, -8), at + new Vector2(8, -1), at + new Vector2(-8, -1)], MapStyle.Cream);
+        canvas.DrawRect(new Rect2(at + new Vector2(-6, -1), new Vector2(12, 8)), MapStyle.Cream);
+        canvas.DrawRect(new Rect2(at + new Vector2(-2, 2), new Vector2(4, 5)), MapStyle.Ink);
     }
 
     /// <summary>A place of another system, such as where a side job starts.</summary>
