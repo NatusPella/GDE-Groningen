@@ -18,6 +18,7 @@ internal sealed partial class TileBaker
         public Vector2 A, B, T, N;
         public float Length, PartyTop = float.MaxValue;
         public bool Party;
+        public List<(float From, float To)>? Gaps;
         public Vector2 At(float s, float d = 0) => A + T * s + N * d;
     }
 
@@ -203,6 +204,7 @@ internal sealed partial class TileBaker
             Monument = BuildingRules.FacadeAt(wx, wy, t.Get("mon", row) is not null),
         };
         Collision(h);
+        if (own) OpenPassages(h);
         var province = area >= ProvinceFarArea && replaced != Replaced.Everything ? _far : null;
         if (province is not null) Coarse(h, province, wall: depth);
         if (!own && h.Far is null) return;
@@ -235,8 +237,22 @@ internal sealed partial class TileBaker
     private static void Panel(BakedMesh mesh, House h, Edge e, float s0, float s1, float y0, float y1, uint colour, float u0, float u1)
     {
         if (s1 - s0 < 0.01f || y1 - y0 < 0.01f) return;
-        Geometry.Wall(mesh, e.At(s0), e.At(s1), h.Ground + y0, h.Ground + y0, h.Ground + y1, h.Ground + y1, e.N, colour,
-            u0, u1, y0 / h.FloorHeight, y1 / h.FloorHeight);
+        // a passage goes through the ground storey
+        if (e.Gaps is not null && mesh.Kind != MeshKind.BuildingFar && y0 < PassageHeight)
+        {
+            var above = MathF.Min(y1, PassageHeight);
+            foreach (var (from, to, open) in Spans(e, s0, s1))
+                if (!open) Quad(from, to, y0, above);
+            if (y1 > PassageHeight) Quad(s0, s1, PassageHeight, y1);
+            return;
+        }
+        Quad(s0, s1, y0, y1);
+        void Quad(float from, float to, float low, float high)
+        {
+            float U(float s) => u0 + (u1 - u0) * (s - s0) / (s1 - s0);
+            Geometry.Wall(mesh, e.At(from), e.At(to), h.Ground + low, h.Ground + low, h.Ground + high, h.Ground + high, e.N, colour,
+                U(from), U(to), low / h.FloorHeight, high / h.FloorHeight);
+        }
     }
 
     // the foundation down to the ground (or below the water) under a wall

@@ -14,6 +14,13 @@ internal sealed partial class TileBaker
 
     private static void WallBox(BakedMesh mesh, House h, Edge e, float s0, float s1, float y0, float y1, float d0, float d1, uint colour, Faces faces = Faces.All)
     {
+        // nothing hangs across the mouth of a passage
+        if (e.Gaps is not null && y0 < PassageHeight && e.Gaps.Exists(g => g.From < s1 && g.To > s0))
+        {
+            foreach (var (from, to, open) in Spans(e, s0, s1).ToList())
+                if (!open) WallBox(mesh, h, e, from, to, y0, y1, d0, d1, colour, faces);
+            return;
+        }
         var n = new Vector3(e.N.X, 0, e.N.Y);
         var t = new Vector3(e.T.X, 0, e.T.Y);
         if ((faces & Faces.Front) != 0) Geometry.Quad(mesh, h.P(e, s0, y0, d1), h.P(e, s1, y0, d1), h.P(e, s1, y1, d1), h.P(e, s0, y1, d1), n, colour);
@@ -29,6 +36,7 @@ internal sealed partial class TileBaker
 
     private static void WallQuad(BakedMesh mesh, House h, Edge e, float s0, float s1, float y0, float y1, float d, uint colour)
     {
+        if (e.Gaps is not null && y0 < PassageHeight && e.Gaps.Exists(g => g.From < s1 && g.To > s0)) return;
         // the coordinates of a pane are its own, in metres, so the shader can put a room behind it
         float w = s1 - s0, tall = y1 - y0;
         Geometry.Quad(mesh, h.P(e, s0, y0, d), h.P(e, s1, y0, d), h.P(e, s1, y1, d), h.P(e, s0, y1, d), new Vector3(e.N.X, 0, e.N.Y), colour,
