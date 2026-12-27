@@ -90,6 +90,20 @@ public static class AviationTests
     }
 
     [Test]
+    public static void AGuestBringsHisRecordsHomeWithoutLosingHisOwn()
+    {
+        static System.Text.Json.Nodes.JsonObject State(string pilots) =>
+            System.Text.Json.Nodes.JsonNode.Parse($"{{\"systems\":{{\"aviation\":{{\"pilots\":{pilots}}}}}}}")!.AsObject();
+        var own = State("""[{"player":1,"records":{"eelde":9,"veld-1":4},"challenges":1,"duties":2,"exam":true}]""");
+        var left = State("""[{"player":2,"records":{"eelde":6,"veld-1":7},"challenges":4,"duties":1,"exam":false}]""");
+        var pilot = Gde.Linked.Multiplayer.GuestEarnings.Merge(own, State("[]"), left, Two, One, 0)["systems"]!["aviation"]!["pilots"]![0]!;
+        Check.Equal("""{"eelde":9,"veld-1":7}""", pilot["records"]!.ToJsonString());
+        Check.Equal(5, (int)pilot["challenges"]!);
+        Check.Equal(3, (int)pilot["duties"]!);
+        Check.That((bool)pilot["exam"]!, "the exam was lost");
+    }
+
+    [Test]
     public static void AHardLandingCostsTheGearAndASchoolPlaneGetsNoCard()
     {
         var r = new Rig();
