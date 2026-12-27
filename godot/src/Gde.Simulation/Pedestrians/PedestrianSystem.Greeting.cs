@@ -51,11 +51,23 @@ public sealed partial class PedestrianSystem
         }
         // one answer at a time: greeting again while they speak changes nothing
         if (_lineUntil[best] > context.Tick) return;
+        // a poor name: they walk on as if nothing was said (game/js/reputation.js greetFactor)
+        var factor = _environment.GreetFactor(id);
+        if (factor < 1 && context.Random.NextDouble() >= factor)
+        {
+            _greetAt[best] = context.Tick + Ticks(90);
+            context.Publish(new PlayerGreeted(id, true));
+            return;
+        }
         Face(best, player.Position.X, player.Position.Y);
-        if (_mood[best] == Mood.Stand) _pose[best] = Pose.Wave;
-        else Stand(best, Pose.Wave, 1.8, context);
+        var stare = _environment.StareChance(id);
+        var stares = stare > 0 && context.Random.NextDouble() < stare;
+        var pose = stares ? Pose.LookAround : Pose.Wave;
+        if (_mood[best] == Mood.Stand) _pose[best] = pose;
+        else Stand(best, pose, 1.8, context);
         // talking back (game/js/praatterug.js): wanted people are avoided, otherwise a greeting or a bit of small talk
         var group = _environment.Wanted(id) ? LineGroup.Fear
+            : stares ? LineGroup.Stare
             : _environment.Conquered(id, player.Position) && context.Random.NextDouble() < MayorChance ? LineGroup.Mayor
             : context.Random.NextDouble() < ChatChance ? LineGroup.Chat : LineGroup.Greet;
         Say(best, group, context, 2.6);

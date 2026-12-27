@@ -71,6 +71,37 @@ public static class PedestrianTests
 
     private static double Distance(PedestrianView v, double x, double y) => Math.Sqrt((v.X - x) * (v.X - x) + (v.Y - y) * (v.Y - y));
 
+    /// <summary>Greets somebody who is close by and returns what was said, if anything.</summary>
+    private static string? Greeted(Action<PedestrianEnvironment> setup)
+    {
+        var w = Make();
+        setup(w.Env);
+        w.Run(4);
+        var near = w.Views().First(v => v.Line is null);
+        w.Move(1, near.X + 1, near.Y);
+        w.Run(0.1);
+        w.Sim.Enqueue(new GreetCommand(new PlayerId(1)));
+        w.Run(0.2);
+        return w.Views().FirstOrDefault(v => v.Line?.Id is { } id && (id.StartsWith("ped.greet.") || id.StartsWith("ped.chat.") || id.StartsWith("ped.stare."))).Line?.Id;
+    }
+
+    [Test]
+    public static void ReputationDecidesWhetherPeopleAnswerOrStare()
+    {
+        Check.That(Greeted(_ => { }) is not null, "an ordinary name gets an answer");
+        Check.That(Greeted(e => e.Greet = 0) is null, "a poor name is ignored");
+        Check.That(Greeted(e => e.Stare = 1)?.StartsWith("ped.stare.") == true, "a bad name is stared at");
+    }
+
+    [Test]
+    public static void AnEventAddsWalkers()
+    {
+        var w = Make();
+        var usual = w.Peds.CrowdTarget(5300, 5300, 1);
+        w.Env.Extra = 20;
+        Check.Equal(usual + 20, w.Peds.CrowdTarget(5300, 5300, 1));
+    }
+
     [Test]
     public static void NobodyWithoutPlayersAndStreetEmptiesWhenAllLeave()
     {
