@@ -67,6 +67,7 @@ public sealed record DayReport(int Day, long Premises, long Herds, long Fleet, l
 /// <summary>Text keys used by code; the Dutch text is in text/business.nl.json.</summary>
 public static class Texts
 {
+    public static readonly TextKey Supply = new("business.reason.supply");
     public static readonly TextKey Premises = new("business.reason.premises"), Daily = new("business.reason.rent"),
         Catering = new("business.catering.paid"),
         ShortOfGoods = new("business.catering.short"),

@@ -14,8 +14,8 @@ public static class GuestEarnings
     // sections that are a map from player id, at the top or under "players"
     internal static readonly string[] ById =
     [
-        .. "wallet garage shop home property career moments farm freight housing homelife leisure look policy choices".Split(' ').Select(name => "economy." + name),
-        .. "premises loan herds reputation chain".Split(' ').Select(name => "business." + name),
+        .. "wallet garage shop home property career moments farm freight housing homelife leisure look policy choices ledger".Split(' ').Select(name => "economy." + name),
+        .. "premises loan herds reputation chain supply".Split(' ').Select(name => "business." + name),
         "wardrobe",
     ];
     // the last one is the section of the snack wagon; written in two parts, a whole one reads as a text key
@@ -132,6 +132,8 @@ public static class GuestEarnings
             if (inner is not null) (section, earlier) = (section?[inner], earlier?[inner]);
             if (section?[their] is not { } now) return;
             var was = earlier?[their];
+            // the days of a cash book count the nights of one world: only its totals travel
+            if (key.EndsWith(".ledger", StringComparison.Ordinal)) (now, was) = (Without(now, "days"), was is null ? null : Without(was, "days"));
             var target = mine[key] as JsonObject ?? (JsonObject)(mine[key] = new JsonObject());
             if (inner is not null) target = target[inner] as JsonObject ?? (JsonObject)(target[inner] = new JsonObject());
             var had = target[my];
@@ -181,13 +183,20 @@ public static class GuestEarnings
         return result;
     }
 
+    private static JsonObject Without(JsonNode node, string name)
+    {
+        var copy = node.DeepClone().AsObject();
+        copy.Remove(name);
+        return copy;
+    }
+
     private static JsonObject Account(long money) => new() { ["money"] = money, ["stars"] = 0 };
 
     private static JsonObject Parsed(JsonObject state) => JsonNode.Parse(state.ToJsonString())!.AsObject();
 
     private static bool Counts(string parent, string key) =>
         key is "money" or "xp" or "n" or "rounds" or "weighted" or "earned" or "debt" or "runs" or "bought"
-        || parent is "food" or "weapons" or "found" or "jobRounds"
+        || parent is "food" or "weapons" or "found" or "jobRounds" or "in" or "out"
         || parent == "stats" && !key.StartsWith("max", StringComparison.Ordinal) && !key.EndsWith("streak", StringComparison.OrdinalIgnoreCase) && key != "topSpeed";
 
     /// <summary>The own value after the change from <paramref name="was"/> to <paramref name="now"/>; always a new node.</summary>

@@ -28,6 +28,9 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
 
     public PlayerId Me { get; set; }
 
+    /// <summary>The words for events of systems that have no message of their own here (Feedback/FeedbackLines).</summary>
+    public Func<IEvent, string?>? Extra { get; set; }
+
     /// <summary>Set while a business, farm, wardrobe or barber screen is open: only then refusals are ours to tell.</summary>
     public bool ShowRefusals { get; set; }
 
@@ -70,7 +73,7 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             FootballContractEnded e when e.Player == Me => F("football.ui.contract_ended", e.Name),
             ClubTradeOffered e when e.Player == Me => F("football.ui.trade_offered", e.Name, e.Price),
             ClubTradeDone e when e.Player == Me => F(e.Accepted ? "football.ui.trade_done" : "football.ui.trade_declined", e.Name, e.Price),
-            _ => null,
+            _ => Extra?.Invoke(happened),
         };
         if (text is not null) Add(text);
     }
