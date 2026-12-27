@@ -95,7 +95,8 @@ public sealed class GliderSystem(double fieldX, double fieldY, Func<double, doub
             g.Heading += g.Turn * 0.5 * dt;
             if (g.Towing)
             {
-                g.Altitude += Release / TowSeconds * dt;
+                g.Sink = -Release / TowSeconds;
+                g.Altitude -= g.Sink * dt;
                 if (g.Altitude >= Release)
                 {
                     g.Towing = false;
