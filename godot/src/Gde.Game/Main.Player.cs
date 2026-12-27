@@ -77,6 +77,10 @@ public partial class Main
         Follow(delta);
     }
 
+    // game/js/laadarm.js: Z lifts, X lowers, comma and period tip the bucket
+    private (double Arm, double Bucket) LoaderKeys(string vehicle) => vehicle != "laadmachine" ? default :
+        ((Held("vehicle_seat") ? 1 : 0) - (Held("vehicle_trailer") ? 1 : 0), (Held("vehicle_gear_down") ? 1 : 0) - (Held("vehicle_gear_up") ? 1 : 0));
+
     /// <summary>What the player wants this tick.</summary>
     private void Steer()
     {
@@ -85,7 +89,8 @@ public partial class Main
         else if (MyVehicle is not null)
         {
             var (throttle, steer, brake) = Driving();
-            Send(new DriveCommand(Me, HeldThrottle(throttle, brake), steer, brake, Sprint: Held("vehicle_boost")));
+            var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
+            Send(new DriveCommand(Me, HeldThrottle(throttle, brake), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
         }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));

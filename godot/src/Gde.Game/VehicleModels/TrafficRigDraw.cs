@@ -1,0 +1,47 @@
+using Gde.Core;
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game.VehicleModels;
+
+/// <summary>
+/// Draws a car of the traffic with the trailer behind it. The trailer follows on screen only, from where the car
+/// has been, so host and guest need nothing but the car's variant.
+/// </summary>
+public sealed class TrafficRigDraw
+{
+    private const long Behind = 1L << 45;
+    private Dictionary<long, (double X, double Y)> _axles = [], _next = [];
+
+    /// <summary>Once before all cars of a frame or tick.</summary>
+    public void Begin()
+    {
+        (_axles, _next) = (_next, _axles);
+        _next.Clear();
+    }
+
+    public void Set(VehicleFleet fleet, long id, bool bicycle, int variant, WorldPos position, double heading, double speed)
+    {
+        var (model, paint) = Models.Traffic(bicycle, variant);
+        fleet.Set(id, model, position, heading, paint, speed, rider: bicycle);
+        if (bicycle) return;
+        var rig = TrafficRigs.Of(variant);
+        if (rig.Trailer is null) return;
+        double hx = position.X - Math.Cos(heading) * rig.Hitch, hy = position.Y - Math.Sin(heading) * rig.Hitch;
+        var trailing = heading;
+        if (_axles.TryGetValue(id, out var axle))
+        {
+            double dx = hx - axle.X, dy = hy - axle.Y;
+            // a jump through the world starts it in line again
+            if (dx * dx + dy * dy is > 0.01 and < 400)
+            {
+                var fold = Math.IEEERemainder(Math.Atan2(dy, dx) - heading, Math.Tau);
+                trailing = heading + Math.Clamp(fold, -1.4, 1.4);
+            }
+        }
+        double c = Math.Cos(trailing), s = Math.Sin(trailing);
+        _next[id] = (hx - c * rig.Wheelbase, hy - s * rig.Wheelbase);
+        fleet.Set(Behind + id, rig.Trailer, new WorldPos(hx - c * rig.Ahead, hy - s * rig.Ahead, position.Height), trailing, paint, speed,
+            lights: VehicleLights.Coupled);
+    }
+}

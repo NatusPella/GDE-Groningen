@@ -23,6 +23,8 @@ public enum VehicleLights
     Dented2 = 64,
     Wrecked = 128,
     HighBeam = 256,
+    /// <summary>A trailer behind its tractor: the legs are up.</summary>
+    Coupled = 512,
 }
 
 /// <summary>
@@ -81,6 +83,8 @@ public static class Models
         switch (spec.Family)
         {
             case VehicleFamily.Car: Car(b, id, length, width, hl); break;
+            case VehicleFamily.Truck when TrafficRigs.Semi(id): TrailerShapes.Unit(b, id, length, width); break;
+            case VehicleFamily.Truck when id == "verhuiswagen": TrailerShapes.Removal(b, length, width); break;
             case VehicleFamily.Truck: HeavyShapes.Truck(b, length, width, id == "tankwagen"); break;
             case VehicleFamily.Bus: HeavyShapes.Bus(b, length, width); break;
             case VehicleFamily.Tractor when id == "maaidorser": HeavyShapes.Combine(b, length, width); break;
@@ -107,6 +111,10 @@ public static class Models
             case "fjordfrituur": RoadShapes.Foodtruck(b, length, width); break;
             case "quad": RoadShapes.Quad(b, length, width); break;
             case "klusbus" or "pakezel" or "bezorgbus" or "wendbus" or "poen": RoadShapes.Van(b, length, width); break;
+            case "klusbus-ladders":
+                RoadShapes.Van(b, length, width);
+                TrailerShapes.Ladders(b, CarProfile.Van(hl).Roof, length, width);
+                break;
             case "trekkerlimo":
                 // a stretched limousine on big farm wheels at the back
                 var limo = CarProfile.Sedan(hl) with { XD = -hl + 0.7f, XC = -hl + 1.0f, XB = hl - 2.4f, XA = hl - 1.8f, Wheel = 0.45f, Roof = 1.6f, Rear = -hl + 1.6f };
@@ -165,8 +173,11 @@ public static class Models
     /// Per instance state as the shader reads it: paint as one 24 bit number, wheel or rotor angle, steering angle
     /// (positive is to the left) and the lights plus one, so zero means "not set".
     /// </summary>
-    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0) =>
-        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, spin, steer, (int)lights + 1);
+    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0) =>
+        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, spin, steer, (int)lights + 1 + 2048 * arm);
+
+    /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
+    public static int ArmCode(double lift, double tilt) => ((int)Math.Round(lift / 0.012) & 63) | (((int)Math.Round(tilt / 0.03) & 63) << 6);
 
     /// <summary>For a single MeshInstance3D; a multimesh takes <see cref="Pack"/> as custom data.</summary>
     public static void Apply(GeometryInstance3D instance, Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0)
@@ -175,10 +186,23 @@ public static class Models
         instance.SetInstanceShaderParameter("state", new Vector4(s.R, s.G, s.B, s.A));
     }
 
+    /// <summary>The load on an open trailer, one shared mesh per model and cargo.</summary>
+    public static ArrayMesh Load(VehicleSpec spec, Cargo cargo)
+    {
+        var key = ($"{spec.Id}|load{(int)cargo}", VehicleLod.Near, false);
+        if (!Meshes.TryGetValue(key, out var mesh))
+        {
+            var b = new MeshBuilder(false);
+            TrailerShapes.Load(b, spec.Id, cargo, (float)spec.Length, (float)spec.Width, (float)spec.Axle);
+            Meshes[key] = mesh = Upload(b.Data);
+        }
+        return mesh;
+    }
+
     /// <summary>Which model and paint an anonymous traffic vehicle gets; stable for one variant number.</summary>
     public static (string Id, Color Paint) Traffic(bool bicycle, int variant)
     {
-        var id = TrafficLooks.Model(bicycle, variant);
+        var id = bicycle ? TrafficLooks.Model(true, variant) : TrafficRigs.Of(variant).Model;
         return (id, PaintColor(TrafficLooks.Paint(id, variant)));
     }
 
@@ -223,7 +247,7 @@ public static class Models
         "quad" => "b8322a",
         "politieboot" => "e8e6e0",
         "wiekenwubbo" => "c94b3a",
-        "kist" => "e8e6e0",
+        "kist" or "caravan" or "aanhanger-gesloten" or "oplegger" or "koeloplegger" or "boottrailer" => "e8e6e0",
         _ => TrafficLooks.Paints[Stable(spec.Id) % TrafficLooks.Paints.Length].ToString("x6"),
     });
 

@@ -4,7 +4,7 @@ namespace Gde.Traffic;
 
 public sealed partial class TrafficSystem
 {
-    private const double CarLength = 4.3, BikeLength = 1.8, CarAccel = 4, BikeAccel = 1.8, CarBrake = 8, BikeBrake = 4,
+    private const double BikeLength = 1.8, CarAccel = 4, BikeAccel = 1.8, CarBrake = 8, BikeBrake = 4,
         CarComfort = 3.5, BikeComfort = 2, TimeGap = 0.9, MaxLookahead = 110, JunctionReach = 18, LateralSpeed = 2.5;
 
     private struct Claim
@@ -43,8 +43,6 @@ public sealed partial class TrafficSystem
     {
         if (array is null || array.Length < needed) array = new T[needed + needed / 2];
     }
-
-    private static double LengthOf(VehicleKind kind) => kind == VehicleKind.Car ? CarLength : BikeLength;
 
     private void Drive(SimContext context)
     {
@@ -85,7 +83,7 @@ public sealed partial class TrafficSystem
         var at = v * RouteLength;
         var car = me.Kind == VehicleKind.Car;
         var decel = car ? CarComfort : BikeComfort;
-        var half = LengthOf(me.Kind) / 2;
+        double half = me.Front;
         var first = _network.Edges[_routes[at]];
 
         var cruise = car ? first.SpeedMps * me.Cruise : me.Cruise;
@@ -128,7 +126,7 @@ public sealed partial class TrafficSystem
                 if (distance < 0 || (distance == 0 && other.Id > me.Id)) continue;
                 if (other.Id == me.PassId && time < me.PassUntil) continue;
                 if (other.Id == me.IgnoreId && time < me.IgnoreUntil) continue;
-                var gap = distance - half - LengthOf(other.Kind) / 2;
+                var gap = distance - half - other.Rear;
                 if (gap < leaderGap) { leaderGap = gap; leader = o; }
             }
 
@@ -185,9 +183,9 @@ public sealed partial class TrafficSystem
     {
         if (_vehicles[leader].Speed > 1) return double.MaxValue;
         var junction = NextJunction(v, 14, out var distance, out _);
-        var half = LengthOf(_vehicles[v].Kind) / 2;
-        var leaderAt = gap + half + LengthOf(_vehicles[leader].Kind) / 2;
-        if (junction < 0 || leaderAt < distance || leaderAt - distance > 2 * half + 4) return double.MaxValue;
+        double half = _vehicles[v].Front;
+        var leaderAt = gap + half + _vehicles[leader].Rear;
+        if (junction < 0 || leaderAt < distance || leaderAt - distance > half + _vehicles[v].Rear + 4) return double.MaxValue;
         var stop = distance - 4 - half;
         return stop < 1 ? double.MaxValue : Math.Sqrt(2 * decel * stop);
     }
@@ -224,7 +222,7 @@ public sealed partial class TrafficSystem
         var e = _routes[v * RouteLength];
         // still on the junction just passed
         var passed = _network.Edges[e].From;
-        if (me.Previous >= 0 && me.S < LengthOf(me.Kind) / 2 + 3 && _network.Junction[passed])
+        if (me.Previous >= 0 && me.S < me.Rear + 3 && _network.Junction[passed])
             AddClaim(passed, new Claim
             {
                 Vehicle = v, From = me.Previous, Eta = 0, Rank = 255,
@@ -289,7 +287,7 @@ public sealed partial class TrafficSystem
             minimum = Math.Min(minimum, id);
         }
         if (!yield || (me.YieldWait > 2.5 && othersWaiting && me.Id <= minimum) || me.YieldWait > 8 + me.Id % 5) return double.MaxValue;
-        var half = LengthOf(me.Kind) / 2;
+        double half = me.Front;
         var distance = claim.Eta * Math.Max(me.Speed, 1.5);
         var stop = distance - Math.Clamp(_network.Stop[claim.From], 3, 10) - half;
         if (stop < -0.5) return double.MaxValue;

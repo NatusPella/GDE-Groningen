@@ -35,6 +35,7 @@
     {"id": "pakezel", "family": "car", "length": 5.0, "width": 2.0, "topSpeed": 38, "accel": 3.5, "brake": 13, "turnRate": 2.0, "price": 1250, "turnRadius": 6.25},
     {"id": "bezorgbus", "family": "car", "length": 5.0, "width": 2.0, "topSpeed": 39, "accel": 3.75, "brake": 13, "turnRate": 2.0, "price": 1400, "turnRadius": 6.25},
     {"id": "wendbus", "family": "car", "length": 4.4, "width": 1.85, "topSpeed": 40, "accel": 4.0, "brake": 17, "turnRate": 2.6, "price": 1500, "turnRadius": 5.5},
+    {"id": "klusbus-ladders", "family": "car", "length": 5.0, "width": 2.0, "topSpeed": 39, "accel": 3.5, "brake": 13, "turnRate": 2.0, "price": 0, "shop": null, "turnRadius": 6.25},
     {"id": "quad", "family": "car", "length": 2.1, "width": 1.2, "topSpeed": 17, "accel": 4.5, "brake": 14, "turnRate": 3.2, "price": 950, "seats": 2, "offroad": 1, "hitch": null, "turnRadius": 2.625},
     {"id": "poen", "family": "car", "length": 5.2, "width": 2.0, "topSpeed": 36, "accel": 3.25, "brake": 13, "turnRate": 2.0, "price": 0, "turnRadius": 6.5},
     {"id": "ambulance", "family": "car", "length": 5.6, "width": 2.0, "topSpeed": 46, "accel": 4.5, "brake": 17, "turnRate": 2.6, "price": 0, "turnRadius": 7.0},
@@ -49,6 +50,10 @@
     {"id": "trekker-groot", "family": "tractor", "length": 4.3, "width": 2.3, "topSpeed": 11, "accel": 3.25, "brake": 11, "turnRate": 1.9, "price": 0, "shop": null, "tankLitres": 160, "litresPerHourIdle": 2.5, "litresPerHourDrive": 8, "offroad": 0.9, "seats": 2, "turnRadius": 5.375},
     {"id": "maaidorser", "family": "tractor", "length": 7.4, "width": 3.3, "topSpeed": 7, "accel": 1.6, "brake": 7, "turnRate": 1.0, "price": 0, "shop": null, "tankLitres": 320, "litresPerHourIdle": 4, "litresPerHourDrive": 14, "offroad": 0.9, "seats": 1, "turnRadius": 9.25},
     {"id": "laadmachine", "family": "tractor", "length": 3.4, "width": 1.8, "topSpeed": 7.5, "accel": 2.5, "brake": 9, "turnRate": 2.2, "price": 0, "shop": null, "tankLitres": 70, "litresPerHourIdle": 1, "litresPerHourDrive": 4, "offroad": 0.95, "seats": 1, "turnRadius": 4.25},
+    {"id": "verhuiswagen", "family": "truck", "length": 8.8, "width": 2.5, "topSpeed": 29, "accel": 2.3, "brake": 12, "turnRate": 1.45, "price": 0, "shop": null, "turnRadius": 10.0},
+    {"id": "vrachttrekker", "family": "truck", "length": 6.4, "width": 2.5, "topSpeed": 30, "accel": 2.5, "brake": 13, "turnRate": 1.5, "price": 0, "shop": null, "turnRadius": 8.0},
+    {"id": "vrachttrekker-slaap", "family": "truck", "length": 6.4, "width": 2.5, "topSpeed": 30, "accel": 2.5, "brake": 13, "turnRate": 1.5, "price": 0, "shop": null, "turnRadius": 8.0},
+    {"id": "vrachttrekker-drieas", "family": "truck", "length": 6.4, "width": 2.5, "topSpeed": 29, "accel": 2.6, "brake": 13, "turnRate": 1.45, "price": 0, "shop": null, "massFactor": 1.2, "turnRadius": 8.5},
     {"id": "stadsbus", "family": "bus", "length": 11.2, "width": 2.55, "turnRate": 1.1, "turnRadius": 10.5, "price": 0},
     {"id": "midibus", "family": "bus", "length": 8.4, "width": 2.3, "turnRate": 1.3, "turnRadius": 8.5, "price": 3800},
     {"id": "stormvogel", "family": "motorcycle", "length": 2.05, "width": 0.7, "topSpeed": 62, "accel": 11.5, "brake": 21, "turnRate": 3.4, "price": 4200},
@@ -84,6 +89,13 @@
     {"id": "bagagekar", "family": "trailer", "length": 2.4, "width": 1.4, "coupling": "ball", "axle": 1.6, "trailerMass": 0.3, "price": 0},
     {"id": "koeloplegger", "family": "trailer", "length": 12.8, "width": 2.55, "coupling": "fifthwheel", "axle": 9.2, "trailerMass": 1.0, "price": 0},
     {"id": "zeiloplegger", "family": "trailer", "length": 13.6, "width": 2.55, "coupling": "fifthwheel", "axle": 10.0, "trailerMass": 1.2, "price": 0},
-    {"id": "kipper", "family": "trailer", "length": 9.5, "width": 2.5, "coupling": "fifthwheel", "axle": 6.4, "trailerMass": 1.4, "price": 0}
+    {"id": "kipper", "family": "trailer", "length": 9.5, "width": 2.5, "coupling": "fifthwheel", "axle": 6.4, "trailerMass": 1.4, "price": 0},
+    {"id": "oplegger", "family": "trailer", "length": 11.9, "width": 2.5, "coupling": "fifthwheel", "axle": 8.6, "trailerMass": 1.2, "price": 0},
+    {"id": "tankoplegger", "family": "trailer", "length": 11.9, "width": 2.5, "coupling": "fifthwheel", "axle": 8.6, "trailerMass": 1.6, "price": 0},
+    {"id": "dieplader", "family": "trailer", "length": 11.9, "width": 2.5, "coupling": "fifthwheel", "axle": 8.6, "trailerMass": 1.5, "price": 0},
+    {"id": "aanhanger-gesloten", "family": "trailer", "length": 3.2, "width": 1.8, "coupling": "ball", "axle": 2.1, "trailerMass": 0.4, "price": 0},
+    {"id": "caravan", "family": "trailer", "length": 4.6, "width": 2.1, "coupling": "ball", "axle": 3.0, "trailerMass": 0.6, "price": 0},
+    {"id": "boottrailer", "family": "trailer", "length": 4.4, "width": 1.9, "coupling": "ball", "axle": 2.9, "trailerMass": 0.5, "price": 0},
+    {"id": "paardentrailer", "family": "trailer", "length": 3.6, "width": 1.9, "coupling": "ball", "axle": 2.3, "trailerMass": 0.7, "price": 0}
   ]
 }

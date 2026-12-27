@@ -33,6 +33,8 @@ public sealed partial class TrafficSystem : ISystem
         public double S, Speed, Target, Cruise, Lateral;
         public int RouteCount, Variant, Previous;
         public float Wait, YieldWait, ObstacleWait, HeldFor;
+        /// <summary>Metres from the middle to the nose and to the far end of the trailer.</summary>
+        public float Front, Rear;
         public long PassId, IgnoreId;
         public double PassUntil, IgnoreUntil, ClearedUntil;
         public int ClearedController;
@@ -159,6 +161,7 @@ public sealed partial class TrafficSystem : ISystem
         while (slot < _vehicles.Length && _vehicles[slot].Alive) slot++;
         if (slot == _vehicles.Length) return 0;
         var car = kind == VehicleKind.Car;
+        var variant = 0;
         _vehicles[slot] = new Vehicle
         {
             Id = _nextId++,
@@ -170,8 +173,17 @@ public sealed partial class TrafficSystem : ISystem
             RouteCount = 1,
             Previous = -1,
             ClearedController = -1,
-            Variant = (int)(random.Next() & 0x7fffffff),
+            Variant = variant = (int)(random.Next() & 0x7fffffff),
         };
+        var rig = car ? Gde.Vehicles.TrafficRigs.Of(variant) : default;
+        _vehicles[slot].Front = (float)((car ? rig.Length : BikeLength) / 2);
+        _vehicles[slot].Rear = (float)(car ? rig.Rear : BikeLength / 2);
+        if (car && rig.Long)
+        {
+            // a lorry drives calmer and never starts in a narrow street
+            _vehicles[slot].Cruise *= 0.88;
+            if (Narrow(edge)) { _vehicles[slot].Alive = false; return 0; }
+        }
         _routes[slot * RouteLength] = edge;
         ExtendRoute(slot, random);
         _vehicles[slot].Speed = car ? Math.Min(4, _network.Edges[edge].SpeedMps) : 2;
@@ -277,14 +289,14 @@ public sealed partial class TrafficSystem : ISystem
         var at = v * RouteLength;
         while (vehicle.RouteCount < RouteLength)
         {
-            var next = ChooseNext(_routes[at + vehicle.RouteCount - 1], vehicle.Kind, random);
+            var next = ChooseNext(_routes[at + vehicle.RouteCount - 1], vehicle.Kind, random, vehicle.Rear > 3.5f);
             if (next < 0) break;
             _routes[at + vehicle.RouteCount++] = next;
         }
     }
 
     /// <summary>A weighted turn: straight on and bigger roads are likelier; turning back only when nothing else is open.</summary>
-    private int ChooseNext(int edge, VehicleKind kind, DeterministicRandom random)
+    private int ChooseNext(int edge, VehicleKind kind, DeterministicRandom random, bool wide = false)
     {
         var (from, to) = (_network.Edges[edge].From, _network.Edges[edge].To);
         var outgoing = _network.Outgoing[to];
@@ -296,14 +308,15 @@ public sealed partial class TrafficSystem : ISystem
         {
             var e = outgoing[i];
             weights[i] = 0;
-            if (!_network.Drivable(e, kind) || _closed[e]) continue;
+            if (!_network.Drivable(e, kind) || _closed[e] || (wide && Narrow(e))) continue;
             if (_network.Edges[e].To == from) { back = e; continue; }
             var straight = _network.DirX[edge] * _network.DirX[e] + _network.DirY[edge] * _network.DirY[e];
             var straightness = 0.15 + (1 + straight) * (1 + straight);
             weights[i] = straightness * (kind == VehicleKind.Car ? 0.5 + _network.Rank[e] : 1);
             total += weights[i];
         }
-        if (total <= 0) return back;
+        // only narrow ways on: better through them than turning round in the road
+        if (total <= 0) return wide ? ChooseNext(edge, kind, random) : back;
         var roll = random.NextDouble() * total;
         for (var i = 0; i < count; i++)
         {
@@ -312,6 +325,8 @@ public sealed partial class TrafficSystem : ISystem
         }
         return back;
     }
+
+    private bool Narrow(int edge) => _network.Rank[edge] == 0;
 
     private void BuildViews()
     {

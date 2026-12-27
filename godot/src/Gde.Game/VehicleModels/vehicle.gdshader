@@ -21,7 +21,12 @@ vec2 turn(vec2 p, float a) {
 void vertex() {
 	vec4 s = INSTANCE_CUSTOM.a > 0.5 ? INSTANCE_CUSTOM : state;
 	paint = vec3(floor(s.r / 65536.0), mod(floor(s.r / 256.0), 256.0), mod(s.r, 256.0)) / 255.0;
-	lights = int(s.a + 0.5) - 1;
+	// lights, then the arm and the bucket of the loader in six bits each
+	int packed = int(s.a + 0.5);
+	lights = (packed % 2048) - 1;
+	float arm = float((packed / 2048) % 64) * 0.012;
+	int tipped = (packed / 131072) % 64;
+	float bucket = float(tipped > 31 ? tipped - 64 : tipped) * 0.03;
 	int code = int(UV.x + 0.5);
 	surface = code % 32;
 	int motion = code / 32;
@@ -32,7 +37,27 @@ void vertex() {
 		vec3 cell = VERTEX * 3.1;
 		VERTEX += (vec3(hash(cell), hash(cell + 7.0), hash(cell + 13.0)) - 0.5) * 0.07 * float(dents - 1);
 	}
-	if (motion != 0) {
+	if (motion == 5) {
+		// the legs of a coupled trailer are drawn up
+		if ((lights & 512) != 0) {
+			VERTEX.y += 0.45;
+		}
+	} else if (motion >= 6) {
+		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
+		vec3 p = VERTEX - pivot;
+		vec3 n = NORMAL;
+		if (motion == 7) {
+			p.yz = turn(p.yz, -bucket);
+			n.yz = turn(n.yz, -bucket);
+			// then along with the arm, round the hinge behind the cab
+			p += pivot - vec3(0.0, 1.5, -0.5);
+			pivot = vec3(0.0, 1.5, -0.5);
+		}
+		p.yz = turn(p.yz, -arm);
+		n.yz = turn(n.yz, -arm);
+		VERTEX = pivot + p;
+		NORMAL = n;
+	} else if (motion != 0) {
 		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
 		vec3 p = VERTEX - pivot;
 		vec3 n = NORMAL;

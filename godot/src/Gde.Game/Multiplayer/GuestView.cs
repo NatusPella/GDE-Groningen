@@ -13,6 +13,7 @@ public readonly record struct GuestOutfits(Color PoliceShirt, Color WardenShirt,
 /// <summary>What a guest sees: the host's world, a little in the past and interpolated.</summary>
 public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
+    private readonly TrafficRigDraw _rigs = new();
     private const long Own = 1L << 40, PoliceFleet = 1L << 41;
     private static readonly Color PolicePaint = new("eceae4"), OwnPaint = new("d8231f");
 
@@ -125,13 +126,13 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     {
         fleet.Begin();
         people.Begin();
+        _rigs.Begin();
         client.View.Ids(SectionKeys.Traffic, _ids);
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Traffic, id, out var pose, out var rest)) continue;
             var bike = (Gde.Traffic.VehicleKind)rest.Byte() == Gde.Traffic.VehicleKind.Bike;
-            var (model, paint) = Models.Traffic(bike, rest.I32());
-            fleet.Set(id, model, grounded(pose.Position), pose.Heading, paint, 8, rider: bike);
+            _rigs.Set(fleet, id, bike, rest.I32(), grounded(pose.Position), pose.Heading, 8);
         }
         client.View.Ids(SectionKeys.Police, _ids);
         foreach (var id in _ids)
@@ -175,7 +176,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading, b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
                 lights: ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
                     | ((b.Lamps & 2) != 0 ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
-                    | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None));
+                    | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
+                    | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None));
         }
     }
 

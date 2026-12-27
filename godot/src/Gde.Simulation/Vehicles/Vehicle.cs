@@ -43,6 +43,8 @@ public sealed class Vehicle
     /// <summary>Upgrades that show on the outside.</summary>
     public TuningParts Tuning;
     public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>The arm and bucket of the loader in radians from the driving position.</summary>
+    public double ArmLift, BucketTilt;
     /// <summary>The gear of a manual box; 0 is neutral.</summary>
     public int Gear = 1;
     public double Nitro;

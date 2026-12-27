@@ -19,8 +19,14 @@ public sealed class ParkingBays
 
     public int Count { get; private set; }
 
-    public ParkingBays(NavGraph graph)
+    public ParkingBays(NavGraph graph, IReadOnlyList<TileContent>? tiles = null)
     {
+        if (tiles is not null)
+        {
+            var yards = new List<Bay>();
+            TrailerYards.Add(tiles, yards);
+            foreach (var bay in yards) Keep(bay);
+        }
         var streets = new List<(NavNode A, NavNode B, double Speed, bool Bridge)>();
         var segments = new Dictionary<(int, int), List<int>>();
         foreach (var edge in graph.Edges)
@@ -63,9 +69,7 @@ public sealed class ParkingBays
                     };
                     var bay = new Bay((long)(hash & long.MaxValue) | 1, x, y, Math.Atan2(dy, dx) + (side > 0 ? 0 : Math.PI), model,
                         TrafficLooks.Paint(model, variant));
-                    if (!_cells.TryGetValue((Index(x), Index(y)), out var cell)) _cells[(Index(x), Index(y))] = cell = [];
-                    cell.Add(bay);
-                    Count++;
+                    Keep(bay);
                 }
         }
 
@@ -83,6 +87,14 @@ public sealed class ParkingBays
             }
             return false;
         }
+    }
+
+    private void Keep(Bay bay)
+    {
+        var key = (Index(bay.X), Index(bay.Y));
+        if (!_cells.TryGetValue(key, out var cell)) _cells[key] = cell = [];
+        cell.Add(bay);
+        Count++;
     }
 
     private static int Index(double v) => (int)Math.Floor(v / Cell);

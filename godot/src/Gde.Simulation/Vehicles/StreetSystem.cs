@@ -171,9 +171,10 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     /// <summary>The driver gets out and the car is taken: theft, without violence.</summary>
     private void TakeOver(TrafficCarTaken taken, SimContext context)
     {
-        var model = TrafficLooks.Model(false, taken.Variant);
-        var v = vehicles.Spawn(model, taken.Where.X, taken.Where.Y, taken.Heading, foreign: true);
-        v.Paint = TrafficLooks.Paint(model, taken.Variant);
+        var rig = TrafficRigs.Of(taken.Variant);
+        var v = vehicles.Spawn(rig.Model, taken.Where.X, taken.Where.Y, taken.Heading, foreign: true);
+        v.Paint = TrafficLooks.Paint(rig.Model, taken.Variant);
+        if (rig.Trailer is not null) vehicles.Couple(v, vehicles.Spawn(rig.Trailer, v.X, v.Y, v.Heading));
         _held[--_taken] = new Held(v.Id.Value, v.X, v.Y);
         vehicles.Handle(new EnterVehicle(taken.Player, v.Id), context);
     }
