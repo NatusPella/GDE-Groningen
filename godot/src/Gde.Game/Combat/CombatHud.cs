@@ -76,6 +76,8 @@ public partial class CombatHud : CanvasLayer
         _pickup = Outlined(root, 26);
         _pickup.HorizontalAlignment = HorizontalAlignment.Center;
         Place(root, _pickup, 0.25f, 0.82f, 0.75f, 0.86f);
+        UiZones.Adopt(_notice, UiZone.Top, UiTheme.ButtonSize);
+        UiZones.Adopt(_pickup, UiZone.Bottom);
 
         var down = new ColorRect { Color = new Color(0.02f, 0.03f, 0.05f, 0.94f), Visible = false };
         down.SetAnchorsPreset(Control.LayoutPreset.FullRect);

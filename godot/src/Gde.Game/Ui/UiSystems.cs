@@ -37,6 +37,8 @@ public sealed class UiSystems
     public WardrobeCatalog? Looks { get; init; }
     public Action<Difficulty>? ChooseDifficulty { get; init; }
     public Action? Rebind { get; init; }
+    /// <summary>The big map is on screen; the practice round asks to open it.</summary>
+    public Func<bool>? MapOpen { get; init; }
     /// <summary>A session with others runs; without it, more than one connected player counts.</summary>
     public Func<bool>? InSession { get; init; }
     /// <summary>This side shows somebody else's game: no saving or loading.</summary>

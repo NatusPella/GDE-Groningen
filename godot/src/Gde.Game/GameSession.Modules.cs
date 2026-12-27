@@ -137,6 +137,7 @@ public sealed partial class GameSession
         if (Transit is not null) AddTransit(dataDirectory, Transit);
 
         AddMuggings();
+        AddProfile();
 
         Simulation.Add(new Glue(this));
         Map.TravelBlock = player => Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")

@@ -16,7 +16,8 @@ public readonly record struct SaveResult(bool Ok, TextKey Message);
 public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, string playerName)
 {
     public static readonly TextKey Saved = new("ui.saved"), Loaded = new("ui.loaded"), Empty = new("ui.no_save"),
-        GroupDecides = new("ui.save.group"), Deleted = new("ui.save.deleted"), Imported = new("ui.notice.imported");
+        GroupDecides = new("ui.save.group"), Deleted = new("ui.save.deleted"), Imported = new("ui.notice.imported"),
+        Exported = new("ui.save.exported");
 
     /// <summary>The state to write; the game adds what only its presentation knows.</summary>
     public Func<JsonObject>? Capture { get; set; }
@@ -103,9 +104,30 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         }
     }
 
-    /// <summary>An export of the JavaScript game goes into a new slot; nothing is overwritten.</summary>
+    /// <summary>Writes a slot to a file of the player's own choosing, to keep or take to another computer.</summary>
+    public SaveResult Export(int slot, string path)
+    {
+        if (store.Load(slot).Document is null) return new(false, Empty);
+        try
+        {
+            File.Copy(store.PathOf(slot), path, overwrite: true);
+            return new(true, Exported);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new(false, SavingTexts.WriteFailed);
+        }
+    }
+
+    /// <summary>An export of this game or of the JavaScript game goes into a new slot; nothing is overwritten.</summary>
     public SaveResult Import(string text)
     {
+        var (status, document) = SaveFormat.Current.Read(System.Text.Encoding.UTF8.GetBytes(text));
+        if (status == ReadStatus.Newer) return new(false, SavingTexts.Newer);
+        if (document is not null)
+            return store.Write(store.FreeSlot(), document.State, document.Name) == WriteStatus.Ok
+                ? new(true, Imported)
+                : new(false, SavingTexts.WriteFailed);
         var import = store.ImportAsNewSlot(text, playerName);
         return import.Error == ImportError.None ? new(true, Imported) : new(false, JsImporter.Message(import.Error));
     }

@@ -14,6 +14,10 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     private VBoxContainer _side = null!, _content = null!;
 
     public Func<string, Control> Page { get; set; } = _ => new Control();
+    public Func<List<SearchLine>> Lines { get; set; } = () => [];
+    public Action<SearchLine> Chosen { get; set; } = _ => { };
+
+    private LineEdit _search = null!;
 
     public override void _Ready()
     {
@@ -28,8 +32,15 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         AddChild(margin);
         var column = UiTheme.Column(16);
         margin.AddChild(column);
+        var top = UiTheme.Row(16);
+        column.AddChild(top);
         _bar = UiTheme.Row();
-        column.AddChild(_bar);
+        _bar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        top.AddChild(_bar);
+        _search = new LineEdit { PlaceholderText = texts[new("ui.search")], CustomMinimumSize = new Vector2(280, 0), MaxLength = 40 };
+        _search.TextChanged += Results;
+        _search.TextSubmitted += query => { if (MenuSearch.Find(Lines(), query, 1) is [var first]) Choose(first); };
+        top.AddChild(_search);
         var body = UiTheme.Row(16);
         body.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(body);
@@ -47,6 +58,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     {
         Visible = model.IsOpen;
         if (!model.IsOpen) return;
+        _search.Text = "";
         Clear(_bar);
         Button? focus = null;
         foreach (var tab in model.VisibleTabs)
@@ -70,6 +82,26 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         page.SizeFlagsVertical = SizeFlags.ExpandFill;
         _content.AddChild(page);
         focus?.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    private void Results(string query)
+    {
+        if (query.Trim().Length == 0)
+        {
+            Refresh();
+            _search.CallDeferred(Control.MethodName.GrabFocus);
+            return;
+        }
+        Clear(_content);
+        var found = MenuSearch.Find(Lines(), query);
+        if (found.Count == 0) _content.AddChild(UiTheme.Label(texts[new("ui.search.none")]));
+        foreach (var line in found) _content.AddChild(UiTheme.Button($"{line.Label}  ·  {line.Place}", () => Choose(line)));
+    }
+
+    private void Choose(SearchLine line)
+    {
+        _search.Text = "";
+        Chosen(line);
     }
 
     private static void Clear(Container container)

@@ -16,7 +16,11 @@ public partial class CombatView : Node
     private sealed record Drop(int Id, string Weapon, WorldPos Where, double Until, Node3D Model);
 
     private const double WheelCooldown = 0.12;
-    private const float NormalFov = 70, ScopeFov = 18;
+    private const float ScopeFov = 18;
+
+    /// <summary>The field of view and how much the view kicks, from the settings.</summary>
+    public float Fov { get; set; } = 70;
+    public float Shake { get; set; } = 1;
 
     private readonly CombatSystem _combat;
     private readonly CombatCatalog _catalog;
@@ -278,7 +282,7 @@ public partial class CombatView : Node
         Body(view, weapon, paused ? 0 : delta);
         Place(paused ? 0 : delta);
         var scoped = Scoped;
-        _camera.Fov = scoped ? ScopeFov : NormalFov;
+        _camera.Fov = scoped ? ScopeFov : Fov;
         if (scoped)
         {
             _walker.Visible = false;
@@ -287,7 +291,7 @@ public partial class CombatView : Node
             _camera.Position = eye;
             _camera.Rotation = new Vector3(pitch, (float)cameraYaw + Mathf.Pi, 0);
         }
-        if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02));
+        if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02) * Shake);
 
         _hud.Show(view, _catalog.Rules.MaxHealth, _catalog.Rules.MaxArmor, weapon, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();

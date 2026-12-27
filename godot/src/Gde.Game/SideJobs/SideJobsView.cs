@@ -1,6 +1,7 @@
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.SideJobs;
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.SideJobs;
@@ -87,6 +88,9 @@ public sealed partial class SideJobsView : Node3D
 
         _message = Centred(root, 30, 0.2f, 0.18f, 0.8f, 0.3f);
         _prompt = Centred(root, 22, 0.2f, 0.56f, 0.8f, 0.76f);
+        UiZones.Adopt(_message, UiZone.Top, UiTheme.ButtonSize);
+        UiZones.Adopt(_prompt, UiZone.Bottom);
+        UiZones.Adopt(_panel, UiZone.TopRight);
     }
 
     private static void Place(Control root, Control child, float left, float top, float right, float bottom)

@@ -17,6 +17,8 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     /// <summary>A scene stage moves on by itself this long after its lines, so nobody can block the group.</summary>
     public const double SceneGrace = 5;
     public const double ResumeSeconds = 45;
+    /// <summary>Each player's own share of a mission reward (difficulty); unset is all of it.</summary>
+    public Func<PlayerId, double>? RewardScale { get; set; }
     /// <summary>The light help stretches every time limit by this.</summary>
     public const double HelpTime = 1.5;
     /// <summary>A step may be skipped after one failed attempt, or after this long (game/js/storyskip.js).</summary>
@@ -384,7 +386,7 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
             p.Fails.Remove(step.Id);
             if (p.Activity == run) p.Activity = null;
             // once per player: playing along again pays nothing
-            var paid = p.Done.Add(step.Id) ? reward : 0;
+            var paid = p.Done.Add(step.Id) ? (long)Math.Round(reward * (RewardScale?.Invoke(id) ?? 1), MidpointRounding.AwayFromZero) : 0;
             p.Next = -1;
             if (paid > 0) wallet.Earn(id, paid, new TextKey(step.Title), context);
             context.Publish(new StepCompleted(id, step.Id, paid));

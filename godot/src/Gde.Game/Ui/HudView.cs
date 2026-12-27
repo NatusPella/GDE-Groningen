@@ -9,6 +9,13 @@ namespace Gde.Game.Ui;
 /// <summary>Draws a <see cref="HudModel"/>: paper plates in the corners, text only set when it changes.</summary>
 public partial class HudView(HudModel model, Texts texts) : Control
 {
+    /// <summary>Another simulation or player: the plates stay, with what others put between them.</summary>
+    public void Use(HudModel next)
+    {
+        model = next;
+        Refresh(true);
+    }
+
     private Label _money = null!, _clock = null!, _stars = null!, _police = null!, _health = null!, _speed = null!,
         _objective = null!, _prompt = null!, _help = null!, _notice = null!, _invite = null!;
     private Control _moneyCard = null!, _clockCard = null!, _starsCard = null!, _healthCard = null!, _speedCard = null!,
@@ -75,6 +82,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _lesson.CustomMinimumSize = new Vector2(320, 0);
 
         _bottomLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
+        UiZones.Register(UiZone.Top, top);
+        UiZones.Register(UiZone.Bottom, bottom);
+        UiZones.Register(UiZone.TopRight, topRight);
+        UiZones.Register(UiZone.TopLeft, topLeft);
         Refresh(true);
     }
 
@@ -101,11 +112,11 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
     public void Point(Bearing? bearing) => _compass.Point(bearing);
 
-    public void ShowLesson(TextKey? lesson)
+    public void ShowLesson(TextKey? lesson, TextKey? title = null)
     {
         _lessonCard.Visible = lesson is not null;
         // the text follows the device in use; a label only changes when it differs
-        if (lesson is { } key) _lesson.Text = texts[key];
+        if (lesson is { } key) _lesson.Text = title is { } t ? $"{texts[t]}\n{texts[key]}" : texts[key];
     }
 
     public void SetMinimap(Control minimap)
@@ -123,8 +134,16 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         var input = model.Input;
         var visible = model.Visible;
+        if (everything)
+        {
+            _money.AddThemeColorOverride("font_color", UiTheme.Good);
+            _stars.AddThemeColorOverride("font_color", UiTheme.Alert);
+            _health.AddThemeColorOverride("font_color", UiTheme.Bad);
+        }
         if (everything || input.Money != _shown.Money) _money.Text = input.Money is { } m ? UiFormat.Money(m) : "";
-        if (everything || input.Stars != _shown.Stars) _stars.Text = new string('★', Math.Max(0, input.Stars));
+        // with a colour mode the number goes along with the stars, so it is never colour or shape alone
+        if (everything || input.Stars != _shown.Stars)
+            _stars.Text = new string('★', Math.Max(0, input.Stars)) + (UiTheme.ExtraShapes && input.Stars > 0 ? $" {input.Stars}" : "");
         if (everything || input.Phase != _shown.Phase)
             _police.Text = input.Phase switch
             {

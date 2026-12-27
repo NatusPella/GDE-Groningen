@@ -49,6 +49,9 @@ public sealed partial class TrafficSystem : ISystem
     private long _nextId = 1;
     private double _carDensity = 1, _bikeDensity = 1;
 
+    /// <summary>Busier or quieter than usual, on top of what the story asks; the difficulty sets it.</summary>
+    public double DifficultyDensity { get; set; } = 1;
+
     public TrafficSystem(TrafficNetwork network, TrafficSettings? settings = null)
     {
         _network = network;

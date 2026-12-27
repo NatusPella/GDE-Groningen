@@ -24,7 +24,11 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
 
     public Home? Current { get; set; }
 
-    public override string Title => T(Current?.Name ?? Flat.Name);
+    /// <summary>The id of the flat this player rents (startwoning.js).</summary>
+    public Func<PlayerId, string>? Rented { get; set; }
+
+    public override string Title => IsFlat && Rented is { } rented ? T($"ui.home.{rented(Me)}") : T(Current?.Name ?? Flat.Name);
+    private bool IsFlat => Current is null or { Area: null };
     public override IReadOnlyList<string> Tabs => [T("street.home.tab")];
 
     /// <summary>The home whose door the spot is at, or null.</summary>
@@ -42,6 +46,7 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
         var sheet = new Sheet();
         if (Current is not { } home) return sheet;
         if (home.Address is { } address) sheet.Line(T(address));
+        if (IsFlat && Rented is { } rented) sheet.Line(T($"ui.home.{rented(Me)}.info"));
         if (home.Area is { } area && !property.OwnsHouse(Me, area))
         {
             var price = property.HousePrice(Me, area);

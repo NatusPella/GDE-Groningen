@@ -43,6 +43,8 @@ public sealed partial class ServicesView : Node3D
         var theme = new Theme { DefaultFont = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf") };
         _notice = ScreenLabel(layer, theme, 24, 0.2f, 0.13f, 0.8f, 0.3f);
         _hint = ScreenLabel(layer, theme, 20, 0.25f, 0.93f, 0.75f, 0.98f);
+        UiZones.Adopt(_notice, UiZone.Top);
+        UiZones.Adopt(_hint, UiZone.Bottom, UiTheme.HelpSize);
         _services.Surroundings.InView = InView;
         ReadyEmergency();
         ReadyIncidents();

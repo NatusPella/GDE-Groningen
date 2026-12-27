@@ -64,6 +64,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         if (!LoadOnly && row.CanOverwrite)
             line.AddChild(UiTheme.Button(texts[new("ui.save.over")], () => Confirm(line, "ui.save.overwrite", () => Report(saves.Save(row.Slot, row.Name)))));
         if (row.CanLoad) line.AddChild(UiTheme.Button(texts[new("ui.save.rename")], () => Rename(line, row)));
+        if (row.CanLoad) line.AddChild(UiTheme.Button(texts[new("ui.save.export")], () => PickExport(row)));
         line.AddChild(UiTheme.Button(texts[new("ui.save.delete")], () => Confirm(line, "ui.save.delete_ask", () => Report(saves.Delete(row.Slot)))));
         return line;
     }
@@ -119,6 +120,22 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         _status.Visible = true;
         List();
         if (_new.Visible) _new.GrabFocus();
+    }
+
+    private void PickExport(SaveRow row)
+    {
+        var dialog = new FileDialog
+        {
+            FileMode = FileDialog.FileModeEnum.SaveFile,
+            Access = FileDialog.AccessEnum.Filesystem,
+            UseNativeDialog = true,
+            Filters = ["*.json"],
+            CurrentFile = $"gde-opslag-{row.Slot}.json",
+        };
+        dialog.FileSelected += path => { Report(saves.Export(row.Slot, path)); dialog.QueueFree(); };
+        dialog.Canceled += dialog.QueueFree;
+        AddChild(dialog);
+        dialog.PopupCentered(new Vector2I(800, 600));
     }
 
     private void PickImport()
