@@ -219,6 +219,7 @@ public partial class Main
         _barberPages = new BarberPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
         _achievementPages = new AchievementPages(_session.Progress, _session.ProgressCatalog, Translate) { Me = Me };
         _careerPages = new CareerPages(_session.Football, Translate) { Me = Me };
+        SetupHome();
         var layer = new CanvasLayer { Layer = 4 };
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });

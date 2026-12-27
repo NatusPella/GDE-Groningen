@@ -1,0 +1,150 @@
+using Gde.Core;
+using Gde.Economy;
+using Gde.Traffic;
+using Gde.Vehicles;
+using Gde.World;
+
+namespace Gde.Tests;
+
+public static class StreetTests
+{
+    private sealed class Flat : IVehicleWorld
+    {
+        public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => 0;
+    }
+
+    private static readonly PlayerId One = new(1);
+
+    // one residential street of a kilometre to the east
+    private static NavGraph Street(double speed = 8.3)
+    {
+        var graph = new NavGraph();
+        NavNode a = new(0, 0), b = new(1000, 0);
+        graph.AddEdge(a, b, 1000, speed, Access.Car | Access.Bike | Access.Foot);
+        graph.AddEdge(b, a, 1000, speed, Access.Car | Access.Bike | Access.Foot);
+        return graph;
+    }
+
+    private static (Simulation, VehicleSystem, StreetSystem) New(TuningParts tuning = TuningParts.None)
+    {
+        var simulation = new Simulation();
+        var world = new Flat();
+        var vehicles = new VehicleSystem(VehicleTests.Catalog(), world);
+        var street = new StreetSystem(vehicles, world, (_, _) => tuning);
+        street.Use(new ParkingBays(Street()));
+        simulation.Add(vehicles);
+        simulation.Add(street);
+        simulation.Join(One, "one");
+        return (simulation, vehicles, street);
+    }
+
+    private static void Put(Simulation simulation, double x) => simulation.Enqueue(new MoveCommand(One, new WorldPos(x, 0), 0));
+
+    private static void Run(Simulation simulation, int ticks)
+    {
+        for (var i = 0; i < ticks; i++) simulation.Step();
+    }
+
+    [Test]
+    public static void ParkedVehiclesStandAtTheKerbAndFollowThePlayer()
+    {
+        var (sim, vehicles, street) = New();
+        Put(sim, 100);
+        Run(sim, 30);
+        Check.That(street.Count > 3, $"parked: {street.Count}");
+        Check.That(vehicles.Vehicles.All(v => v.Foreign && Math.Abs(Math.Abs(v.Y) - 3.4) < 0.1), "at the kerb, somebody else's");
+        var first = vehicles.Vehicles.Select(v => (v.Spec.Id, v.X, v.Y)).ToHashSet();
+        Put(sim, 800);
+        Run(sim, 30);
+        Check.That(vehicles.Vehicles.All(v => v.X > 600), "the old ones are gone");
+        Put(sim, 100);
+        Run(sim, 30);
+        Check.That(first.SetEquals(vehicles.Vehicles.Select(v => (v.Spec.Id, v.X, v.Y))), "the same street, the same vehicles");
+    }
+
+    [Test]
+    public static void ATakenVehicleStaysAndIsSaved()
+    {
+        var (sim, vehicles, street) = New();
+        Put(sim, 100);
+        Run(sim, 30);
+        var car = vehicles.Vehicles[0];
+        Put(sim, car.X);
+        sim.Enqueue(new MoveCommand(One, car.Position, 0));
+        sim.Enqueue(new EnterVehicle(One, car.Id));
+        Run(sim, 2);
+        Check.Equal(car.Id, vehicles.VehicleOf(One)!.Id);
+        Check.That(!car.Foreign, "theft is committed once");
+
+        Run(sim, 30);
+        var save = sim.Save();
+        var (other, again, street2) = New();
+        other.Load(System.Text.Json.Nodes.JsonNode.Parse(save.ToJsonString())!.AsObject());
+        Check.Equal(street.Count, street2.Count);
+        other.Join(One, "one");
+        Run(other, 30);
+        Check.Equal(vehicles.Vehicles.Count, again.Vehicles.Count, "nothing doubles after loading");
+    }
+
+    [Test]
+    public static void ACarIsTakenOutOfTheTraffic()
+    {
+        var sim = new Simulation();
+        var world = new Flat();
+        var traffic = new TrafficSystem(new TrafficNetwork(Street(20)), new TrafficSettings { CarsPerPlayer = 0, BikesPerPlayer = 0 });
+        var vehicles = new VehicleSystem(VehicleTests.Catalog(), world);
+        var street = new StreetSystem(vehicles, world);
+        sim.Add(traffic);
+        sim.Add(vehicles);
+        sim.Add(street);
+        sim.Join(One, "one");
+        sim.Step();
+        var fast = traffic.Place(0, 500, VehicleKind.Car, new DeterministicRandom(4));
+        sim.Enqueue(new MoveCommand(One, traffic.Vehicles[0].Position, 0));
+        sim.Enqueue(new TakeTrafficCar(One, fast));
+        sim.Step();
+        Check.Equal(0, vehicles.Vehicles.Count, "a car at speed cannot be taken");
+
+        traffic.Use(new TrafficNetwork(Street(1.5)));
+        for (var i = 0; i < 600 && traffic.Vehicles[0].Speed > TrafficSystem.TakeSpeed; i++) sim.Step();
+        sim.Enqueue(new MoveCommand(One, traffic.Vehicles[0].Position, 0));
+        sim.Enqueue(new TakeTrafficCar(One, fast));
+        sim.Step();
+        sim.Step();
+        Check.Equal(0, traffic.Vehicles.Length);
+        var taken = vehicles.VehicleOf(One) ?? throw new InvalidOperationException("not at the wheel");
+        Check.That(street.IsStreet(taken.Id) && taken.Paint > 0 && !taken.Foreign, "a stolen car of the street");
+        Check.That(sim.LastEvents.Any(e => e is CrimeCommitted { Kind: CrimeKind.Theft }), "theft");
+    }
+
+    [Test]
+    public static void UpgradesAndAResprayShow()
+    {
+        var (sim, vehicles, _) = New(TuningParts.Exhaust);
+        var own = vehicles.Spawn("mug", 2000, 0);
+        sim.Enqueue(new MoveCommand(One, own.Position, 0));
+        sim.Enqueue(new EnterVehicle(One, own.Id));
+        Run(sim, 30);
+        Check.Equal(TuningParts.Exhaust, own.Tuning);
+        sim.Publish(new VehicleResprayed(One));
+        sim.Step();
+        var paint = own.Paint;
+        Check.That(paint > 0, "painted");
+        sim.Publish(new VehicleResprayed(One));
+        sim.Step();
+        Check.That(own.Paint != paint, "another colour");
+    }
+
+    [Test]
+    public static void AQuietStreetCostsNoMemory()
+    {
+        var (sim, _, street) = New();
+        Put(sim, 100);
+        Run(sim, 60);
+        var context = new SimContext(sim);
+        Check.Equal(0L, Check.Allocated(() =>
+        {
+            for (var i = 0; i < 90; i++) street.Tick(context);
+        }));
+    }
+}

@@ -158,6 +158,26 @@ public sealed partial class TrafficSystem : ISystem
         BuildViews();
     }
 
+    /// <summary>How fast a car may go and how far its middle may be to be taken over.</summary>
+    public const double TakeSpeed = 2.5, TakeReach = 3.2;
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        if (command is not TakeTrafficCar take || context.Find(take.Player) is not { } player) return;
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            ref var vehicle = ref _vehicles[v];
+            if (!vehicle.Alive || vehicle.Id != take.Car) continue;
+            Locate(v, out var x, out var y, out var dx, out var dy);
+            if (vehicle.Kind != VehicleKind.Car || vehicle.Speed > TakeSpeed
+                || (x - player.Position.X) * (x - player.Position.X) + (y - player.Position.Y) * (y - player.Position.Y) > TakeReach * TakeReach) return;
+            vehicle.Alive = false;
+            context.Publish(new TrafficCarTaken(player.Id, new WorldPos(x, y, player.Position.Height), Math.Atan2(dy, dx), vehicle.Variant));
+            BuildViews();
+            return;
+        }
+    }
+
     public void On(IEvent happened, SimContext context)
     {
         switch (happened)
