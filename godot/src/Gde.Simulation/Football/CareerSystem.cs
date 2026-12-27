@@ -326,38 +326,41 @@ public sealed class FootballCareerSystem(FootballData data, IWallet wallet) : IS
                 }
                 break;
             }
-            case SignFootballer s when Need(s.Player, context) is { } c:
-            {
-                if (c.Owned is null) { Refuse(s.Player, "not_owner", context); break; }
-                if (Market(s.Player).Find(p => p.Id == s.Id) is not { } signing) Refuse(s.Player, "unknown", context);
-                else if (signing.Price > c.ClubCash) Refuse(s.Player, "no_money", context);
-                else
-                {
-                    c.ClubCash -= signing.Price;
-                    c.Signed.Add(signing);
-                    context.Publish(new FootballCareerChanged(s.Player));
-                }
-                break;
-            }
-            case SellFootballer s when Need(s.Player, context) is { } c:
-            {
-                if (c.Owned is null) { Refuse(s.Player, "not_owner", context); break; }
-                var squad = Squad(s.Player, c.Owned);
-                if (squad.Find(p => p.Id == s.Id) is not { } sold) Refuse(s.Player, "unknown", context);
-                else if (squad.Count <= 13) Refuse(s.Player, "squad", context);
-                else
-                {
-                    // 80 percent, less a tenth of tax: buying and selling always costs
-                    c.ClubCash += sold.Price * 72 / 100;
-                    c.Signed.RemoveAll(p => p.Id == sold.Id);
-                    c.Sold.Add(sold.Id);
-                    context.Publish(new FootballCareerChanged(s.Player));
-                }
-                break;
-            }
+            case SignFootballer s when Need(s.Player, context) is { } c: Sign(c, s, context); break;
+            case SellFootballer s when Need(s.Player, context) is { } c: Sell(c, s, context); break;
             case QuitFootballCareer q:
                 if (_careers.Remove(q.Player.Value)) context.Publish(new FootballCareerChanged(q.Player));
                 break;
+        }
+    }
+
+    // the transfers have their own methods: their lambdas would make Handle allocate for every command of the game
+    private void Sign(FootballCareer c, SignFootballer s, SimContext context)
+    {
+        if (c.Owned is null) { Refuse(s.Player, "not_owner", context); return; }
+        if (Market(s.Player).Find(p => p.Id == s.Id) is not { } signing) Refuse(s.Player, "unknown", context);
+        else if (signing.Price > c.ClubCash) Refuse(s.Player, "no_money", context);
+        else
+        {
+            c.ClubCash -= signing.Price;
+            c.Signed.Add(signing);
+            context.Publish(new FootballCareerChanged(s.Player));
+        }
+    }
+
+    private void Sell(FootballCareer c, SellFootballer s, SimContext context)
+    {
+        if (c.Owned is null) { Refuse(s.Player, "not_owner", context); return; }
+        var squad = Squad(s.Player, c.Owned);
+        if (squad.Find(p => p.Id == s.Id) is not { } sold) Refuse(s.Player, "unknown", context);
+        else if (squad.Count <= 13) Refuse(s.Player, "squad", context);
+        else
+        {
+            // 80 percent, less a tenth of tax: buying and selling always costs
+            c.ClubCash += sold.Price * 72 / 100;
+            c.Signed.RemoveAll(p => p.Id == sold.Id);
+            c.Sold.Add(sold.Id);
+            context.Publish(new FootballCareerChanged(s.Player));
         }
     }
 
