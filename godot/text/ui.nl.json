@@ -209,8 +209,8 @@
   "ui.hint.heli": "Helikopter: omhoog en omlaag met {action:craft_up} en {action:craft_down}. Land laag en langzaam boven een vlak stuk.",
   "ui.hint.vliegtuig": "Vliegtuig: eerst vaart maken op de baan, dan pas optrekken. Land laag, langzaam en recht.",
   "ui.hint.auto": "Rijden: handrem met {action:vehicle_handbrake}, toeteren met {action:vehicle_horn}.",
-  "ui.load.failed": "Laden is niet gelukt",
-  "ui.load.no_world": "De wereld ontbreekt. Bouw de wereld opnieuw of installeer het spel opnieuw.",
+  "ui.load.failed": "Laden mislukt",
+  "ui.load.no_world": "Een deel van de wereld ontbreekt.",
   "ui.load.stalled": "Het laden komt niet verder. Start het spel opnieuw.",
   "ui.tile.unknown": "Onbekend",
   "ui.spelen.known": "Dit ken je al",
@@ -265,6 +265,5 @@
   "ui.moment.milestone.line": "Een nieuw stuk van de zomer.",
   "ui.logo.mark": "GDE",
   "ui.logo.place": "GRONINGEN",
-  "ui.load.to": "Onderweg naar {0}",
-  "ui.load.story": "Waar waren we?"
+  "ui.load.to": "Onderweg naar {0}"
 }
