@@ -72,6 +72,18 @@ public partial class Main
         return true;
     }
 
+    private Vector3 CabinEye(Vehicle mine)
+    {
+        var (ahead, left, up) = CockpitView.Eye(mine.Spec);
+        var forward = new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading));
+        // +Z is south, so the driver's left of a heading is (cos, -sin)
+        var side = new Vector3((float)Math.Cos(_heading), 0, (float)-Math.Sin(_heading));
+        return _car.Position + forward * ahead + side * left + Vector3.Up * up;
+    }
+
+    // from inside, the own vehicle is replaced by its cabin
+    private bool Hidden(Vehicle v) => InCabin && v == MyVehicle && CockpitView.HasCabin(v.Spec);
+
     /// <summary>Through the eyes, on foot or behind the wheel. False when the camera outside is wanted.</summary>
     private bool EyeCamera()
     {
@@ -80,11 +92,7 @@ public partial class Main
         var yaw = _cameraYaw;
         if (InCabin && MyVehicle is { } mine)
         {
-            var (ahead, left, up) = CockpitView.Eye(mine.Spec);
-            var forward = new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading));
-            // +Z is south, so the driver's left of a heading is (cos, -sin)
-            var side = new Vector3((float)Math.Cos(_heading), 0, (float)-Math.Sin(_heading));
-            eye = _car.Position + forward * ahead + side * left + Vector3.Up * up;
+            eye = CabinEye(mine);
         }
         else if (FirstPerson) eye = _walker.Position + Vector3.Up * (float)(_stance.Eye - _stance.Height);
         else return false;
@@ -133,9 +141,12 @@ public partial class Main
         if (_hud is null) return;
         var mine = _driving && !(_craft?.Active ?? false) ? MyVehicle : null;
         var filming = _director?.Filming ?? false;
-        _cockpit.Cabin(!filming && InCabin && mine is not null && CockpitView.HasCabin(mine.Spec) ? _camera : null, mine?.Steer ?? 0);
+        _cockpit.Cabin(!filming && InCabin && mine is not null && CockpitView.HasCabin(mine.Spec)
+            ? (CabinEye(mine), _heading, mine.Spec, mine.Spec.Id == "mug" && mine.Paint == 0 ? OwnPaint : Models.PaintOf(mine), mine.Steer) : null);
         var lamps = mine is { Wrecked: false } && mine.Spec.Family is not (VehicleFamily.Bicycle or VehicleFamily.Boat or VehicleFamily.Trailer);
-        _cockpit.Beam(lamps && (_session.Clock.Night > 0.3 || mine!.HighBeam), mine?.HighBeam ?? false, _car.Position, _heading);
+        _cockpit.Beam(lamps && (_session.Clock.Night > 0.3 || mine!.HighBeam), mine?.HighBeam ?? false,
+            // from the nose, not from inside: it would light the cabin
+            _car.Position + new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading)) * (float)((mine?.Spec.Length ?? 0) / 2 + 0.1), _heading);
         var lines = new List<string>();
         if (mine is not null && !filming && !_hud.MenuOpen)
         {

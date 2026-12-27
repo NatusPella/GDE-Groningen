@@ -10,6 +10,8 @@ namespace Gde.Game.Driving;
 public partial class CockpitView : Node3D
 {
     private Node3D _cabin = null!, _wheel = null!;
+    private MeshInstance3D _bonnet = null!;
+    private readonly StandardMaterial3D _paint = new() { Roughness = 0.45f };
     private SpotLight3D _beam = null!;
     private Label _readout = null!;
 
@@ -19,12 +21,13 @@ public partial class CockpitView : Node3D
         var trim = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.16f, 0.18f), Roughness = 0.7f };
         AddChild(_cabin = new Node3D { Visible = false });
         // around the eye; -Z is forward
+        _cabin.AddChild(_bonnet = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.66f, 0.08f, 1.1f) }, Position = new Vector3(0.38f, -0.5f, -1.45f), Rotation = new Vector3(-0.05f, 0, 0), MaterialOverride = _paint });
         Box(_cabin, new Vector3(1.6f, 0.22f, 0.3f), new Vector3(0.38f, -0.5f, -0.72f), dark);
         Box(_cabin, new Vector3(0.5f, 0.1f, 0.12f), new Vector3(0, -0.36f, -0.7f), trim);
         foreach (var x in (ReadOnlySpan<float>)[-0.5f, 1.25f])
             Box(_cabin, new Vector3(0.07f, 0.9f, 0.07f), new Vector3(x, 0.05f, -0.72f), trim, new Vector3(0.45f, 0, 0));
-        Box(_cabin, new Vector3(1.9f, 0.1f, 0.2f), new Vector3(0.38f, 0.46f, -0.5f), trim);
-        _cabin.AddChild(_wheel = new Node3D { Position = new Vector3(0, -0.42f, -0.52f), Rotation = new Vector3(-0.35f, 0, 0) });
+        Box(_cabin, new Vector3(1.9f, 0.1f, 0.2f), new Vector3(0.38f, 0.36f, -0.62f), trim);
+        _cabin.AddChild(_wheel = new Node3D { Position = new Vector3(0, -0.47f, -0.54f), Rotation = new Vector3(-0.35f, 0, 0) });
         var rim = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.15f, OuterRadius = 0.18f, Rings = 32, RingSegments = 8 }, MaterialOverride = dark, Rotation = new Vector3(Mathf.Pi / 2, 0, 0) };
         _wheel.AddChild(rim);
         Box(_wheel, new Vector3(0.3f, 0.035f, 0.02f), Vector3.Zero, trim);
@@ -60,11 +63,16 @@ public partial class CockpitView : Node3D
         _ => (0.1f, 0.38f, 1.22f),
     };
 
-    public void Cabin(Camera3D? camera, double steer)
+    /// <summary>The cabin round the eye of the driver, turned with the vehicle; null when the view is not from inside.</summary>
+    public void Cabin((Vector3 At, double Heading, VehicleSpec Spec, Color Paint, double Steer)? seat)
     {
-        _cabin.Visible = camera is not null;
-        if (camera is null) return;
-        _cabin.GlobalTransform = camera.GlobalTransform;
+        _cabin.Visible = seat is not null;
+        if (seat is not var (at, heading, spec, paint, steer)) return;
+        _cabin.Position = at;
+        _cabin.Rotation = new Vector3(0, (float)(heading + Math.PI), 0);
+        // a cab over the engine has no bonnet ahead of the glass
+        _bonnet.Visible = spec.Family is VehicleFamily.Car or VehicleFamily.Tractor;
+        _paint.AlbedoColor = paint;
         _wheel.Rotation = new Vector3(-0.35f, 0, (float)(-steer * 2.2));
     }
 

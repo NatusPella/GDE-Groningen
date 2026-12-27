@@ -283,7 +283,7 @@ public partial class Main
         var screen = (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
-        if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen;
+        if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
     }
 

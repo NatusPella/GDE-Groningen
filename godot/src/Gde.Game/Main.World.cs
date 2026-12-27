@@ -101,6 +101,7 @@ public partial class Main
                 AgeGroup.Adult, rage.Shouting ? CharacterAction.Talk : CharacterAction.Move);
         foreach (var v in _session.Vehicles.Vehicles)
         {
+            if (Hidden(v)) continue;
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
                 (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v), two && v.Driver is not null, v.Tuning);

@@ -15,13 +15,13 @@ public partial class TouchControls : Control
 
     private static readonly Spot[] OnFoot =
     [
-        new("touch.act", "foot_interact", new(-90, -110)), new("touch.jump", "foot_jump", new(-210, -90)), new("touch.run", "foot_run", new(-90, -240)),
-        new("touch.hit", "foot_attack", new(-220, -220)), new("touch.wheel", "foot_wheel", new(-340, -90)),
+        new("touch.act", "foot_interact", new(-90, -170)), new("touch.jump", "foot_jump", new(-210, -150)), new("touch.run", "foot_run", new(-90, -300)),
+        new("touch.hit", "foot_attack", new(-220, -280)), new("touch.wheel", "foot_wheel", new(-340, -150)),
     ];
     private static readonly Spot[] Driving =
     [
-        new("touch.gas", "vehicle_gas", new(-90, -110)), new("touch.brake", "vehicle_brake", new(-220, -80)), new("touch.act", "vehicle_interact", new(-90, -250)),
-        new("touch.handbrake", "vehicle_handbrake", new(-230, -200)), new("touch.horn", "vehicle_horn", new(-350, -80)), new("touch.wheel", "vehicle_wheel", new(-360, -200)),
+        new("touch.gas", "vehicle_gas", new(-90, -170)), new("touch.brake", "vehicle_brake", new(-220, -140)), new("touch.act", "vehicle_interact", new(-90, -310)),
+        new("touch.handbrake", "vehicle_handbrake", new(-230, -260)), new("touch.horn", "vehicle_horn", new(-350, -140)), new("touch.wheel", "vehicle_wheel", new(-360, -260)),
     ];
 
     private readonly Dictionary<int, string> _held = [];
@@ -57,7 +57,7 @@ public partial class TouchControls : Control
     private Spot[] Spots => _driving ? Driving : OnFoot;
     private Vector2 Centre(Spot spot) => Size + spot.FromCorner;
     private Vector2 MenuSpot => new(Size.X - 60, 60);
-    private Vector2 StickHome => new(170, Size.Y - 170);
+    private Vector2 StickHome => new(190, Size.Y - 460);
 
     public override void _Input(InputEvent happened)
     {
