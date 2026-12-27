@@ -52,18 +52,22 @@ internal sealed class TrafficSection(GameSession session) : ISnapshotSection
     }
 }
 
-internal sealed class WalkersSection(GameSession session) : ISnapshotSection
+internal sealed class WalkersSection(GameSession session, Interest interest) : ISnapshotSection
 {
+    private const double Reach = 250;
+
     private readonly PedestrianView[] _buffer = new PedestrianView[512];
 
     public string Key => SectionKeys.Walkers;
 
     public void Capture(RecordWriter records)
     {
+        if (interest.Look().Count == 0) return;
         var count = session.Pedestrians.CopyTo(_buffer, session.Simulation.TickCount);
         for (var i = 0; i < count; i++)
         {
             var p = _buffer[i];
+            if (!interest.Near(p.X, p.Y, Reach)) continue;
             var w = records.Begin(p.Id.Value);
             w.Position(new WorldPos(p.X, p.Y));
             w.F32((float)p.Heading);
@@ -72,6 +76,7 @@ internal sealed class WalkersSection(GameSession session) : ISnapshotSection
             w.Byte((byte)p.Age);
             w.I32(p.LookSeed);
             w.String(p.Line?.Id ?? "");
+            w.F32((float)Math.Round(p.Speed, 1));
         }
     }
 }
@@ -89,6 +94,9 @@ internal sealed class PoliceSection(GameSession session) : ISnapshotSection
             w.Position(unit.Position);
             w.F32((float)unit.Heading);
             w.Byte((byte)unit.Kind);
+            // for the helicopter and the roadblock: whom they are after
+            w.I32(unit.Target.Value);
+            w.Bool(unit.SeesTarget);
         }
     }
 }

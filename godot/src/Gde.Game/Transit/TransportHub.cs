@@ -46,6 +46,7 @@ public sealed partial class TransportHub : Node
             _live = new LiveTransit(source, data.Buses, data.Timetable.Stations.Select(s => s.Code),
                 () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             buses.Live = _live.Buses;
+            session.LiveFeeds = _live;
         }
         if (scene is not null) AddChild(_board = new BoardPanel(session, scene, texts, _live));
     }

@@ -17,6 +17,9 @@ public sealed partial class StreetView(GameSession session) : Node3D
     private readonly CpuParticles3D[] _smoke = new CpuParticles3D[Smokes];
     private long _next;
 
+    /// <summary>The steps of the world: a guest follows those of the host.</summary>
+    public Func<long> Time { get; set; } = () => session.Simulation.TickCount;
+
     public override void _Ready()
     {
         var puff = new SphereMesh
@@ -54,7 +57,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
         // out on the driver's side, on the left of the car
         double side = taken.Heading - Math.PI / 2;
         var at = new WorldPos(taken.Where.X + Math.Cos(side) * 1.8, taken.Where.Y + Math.Sin(side) * 1.8, taken.Where.Height);
-        _leaving.Add((at, side, taken.Variant, session.Simulation.TickCount, Leavers + _next++));
+        _leaving.Add((at, side, taken.Variant, Time(), Leavers + _next++));
     }
 
     /// <summary>The drivers on their way, for this tick: first they shake a fist at the car, then they walk off.</summary>
@@ -63,7 +66,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
         for (var i = _leaving.Count - 1; i >= 0; i--)
         {
             var (at, heading, seed, since, id) = _leaving[i];
-            var age = (session.Simulation.TickCount - since) * Simulation.TickSeconds;
+            var age = (Time() - since) * Simulation.TickSeconds;
             if (age is > Gone or < 0) { _leaving.RemoveAt(i); continue; }
             var gone = Math.Max(0, age - Protest) * Walk;
             var x = at.X + Math.Cos(heading) * gone;

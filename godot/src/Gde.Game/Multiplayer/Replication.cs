@@ -9,8 +9,10 @@ namespace Gde.Game.Multiplayer;
 /// <summary>What crosses the network. Both sides build this the same way, in the same order.</summary>
 public static class Replication
 {
-    public static NetRegistry Create(GameSession session)
+    /// <param name="local">The player on this machine while it hosts: nothing needs to be sent for them.</param>
+    public static NetRegistry Create(GameSession session, Func<PlayerId?>? local = null)
     {
+        var interest = new Interest(session, local);
         var registry = NetRegistry.CreateDefault(session.Simulation);
         Commands(registry);
         Events(registry);
@@ -18,7 +20,7 @@ public static class Replication
         JsonCodecs.Register(registry, HandWritten);
         registry.Section(new VehiclesSection(session));
         registry.Section(new TrafficSection(session));
-        registry.Section(new WalkersSection(session));
+        registry.Section(new WalkersSection(session, interest));
         registry.Section(new PoliceSection(session));
         registry.Section(new StatusSection(session));
         registry.Section(new PlaySection(session));
@@ -27,6 +29,11 @@ public static class Replication
         registry.Section(new WorkSection(session));
         registry.Section(new LiveBusSection(session));
         registry.Section(new Activities.ActivitySection(session));
+        registry.Section(new AnimalsSection(session, interest));
+        registry.Section(new FarmersSection(session, interest));
+        registry.Section(new EmergencySection(session, interest));
+        registry.Section(new ScenesSection(session, interest));
+        registry.Section(new DelaysSection(session, interest));
         return registry;
     }
 

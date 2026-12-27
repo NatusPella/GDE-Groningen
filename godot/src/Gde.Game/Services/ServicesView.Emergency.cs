@@ -49,7 +49,8 @@ public sealed partial class ServicesView
         right.MaterialOverride = on && !first ? _lampOn : _lampOff;
     }
 
-    private void TickEmergency()
+    /// <summary>Takes over the vehicles of this step.</summary>
+    public void TickEmergency()
     {
         foreach (var node in _units.Values) node.Seen = false;
         foreach (var unit in _services.Emergency.Units)

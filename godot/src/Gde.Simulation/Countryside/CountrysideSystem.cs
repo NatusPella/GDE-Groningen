@@ -72,11 +72,16 @@ public sealed partial class CountrysideSystem : ISystem
 
     public string Key => "countryside";
     public Fields Fields => _fields;
-    public int AnimalCount => _animals.Count;
+    public int AnimalCount => _mirroring ? _mirrorAnimals.Count : _animals.Count;
 
     public int CopyTo(Span<AnimalView> buffer)
     {
         var n = 0;
+        if (_mirroring)
+        {
+            for (; n < buffer.Length && n < _mirrorAnimals.Count; n++) buffer[n] = _mirrorAnimals[n];
+            return n;
+        }
         foreach (var a in _animals)
         {
             if (n == buffer.Length) break;
@@ -97,10 +102,14 @@ public sealed partial class CountrysideSystem : ISystem
     public void Reset()
     {
         for (var i = _animals.Count - 1; i >= 0; i--) Release(i);
-        _tiles.Clear();
-        _empty.Clear();
-        _reading.Clear();
-        _ahead = null;
+        // a guest loads the shared save every second: its parcels stay
+        if (!_mirroring)
+        {
+            _tiles.Clear();
+            _empty.Clear();
+            _reading.Clear();
+            _ahead = null;
+        }
         _players.Clear();
         _keepers.Clear();
         (_vehicleCount, _nextId) = (0, 1);

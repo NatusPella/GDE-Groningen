@@ -29,7 +29,7 @@ public static class GuestActionTests
             Game.Simulation.Add(new SocialSystem(Game.Economy.Wallet));
             Game.Simulation.Add(Lobby);
             var info = new HandshakeInfo("test");
-            Host = new HostSession(Game.Simulation, Replication.Create(Game), new HostOptions(info) { Shares = static key => key is not ("traffic" or "pedestrians") });
+            Host = new HostSession(Game.Simulation, Replication.Create(Game, () => Host!.LocalPlayer), new HostOptions(info) { Shares = static key => key is not ("traffic" or "pedestrians") });
             Host.JoinLocal("Gastvrouw");
             var guest = Mine = Open();
             guest.Simulation.Add(new SocialSystem(guest.Economy.Wallet));

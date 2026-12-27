@@ -41,9 +41,17 @@ public sealed class CombatSurroundings(PedestrianSystem pedestrians, VehicleSyst
         return n;
     }
 
+    /// <summary>Where a walker of another machine is; a guest has none of its own.</summary>
+    public Func<EntityId, WorldPos?>? Elsewhere { get; set; }
+
     /// <summary>Where a walker is now, for effects; false when gone.</summary>
     public bool TryLocate(EntityId id, out WorldPos where)
     {
+        if (Elsewhere?.Invoke(id) is { } there)
+        {
+            where = there;
+            return true;
+        }
         Read();
         for (var i = 0; i < _count; i++)
             if (_walkers[i].Id == id)

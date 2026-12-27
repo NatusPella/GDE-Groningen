@@ -322,7 +322,11 @@ public partial class Main
         _transport!.Update(Focus, onFoot, blocked, _hud.Settings.LiveTransit && !Guest, _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
-        if (_nav is not null) _sideJobs.CopyMapMarkers(_nav.Markers);
+        if (_nav is not null)
+        {
+            _sideJobs.CopyMapMarkers(_nav.Markers);
+            _social?.CopyMarkers(_nav.Markers);
+        }
         _craft!.Refresh(Focus, _originX, _originY);
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };

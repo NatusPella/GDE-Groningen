@@ -9,6 +9,12 @@ public sealed partial class CountrysideSystem
     public int CopyFarmers(double x, double y, Span<FarmerView> buffer)
     {
         var n = 0;
+        if (_mirroring)
+        {
+            foreach (var farmer in _mirrorFarmers)
+                if (n < buffer.Length && Math.Abs(farmer.X - x) <= FarmerReach && Math.Abs(farmer.Y - y) <= FarmerReach) buffer[n++] = farmer;
+            return n;
+        }
         var day = _environment.Day;
         double hour = _environment.Hour, wetness = _environment.Wetness;
         foreach (var tile in _tiles)

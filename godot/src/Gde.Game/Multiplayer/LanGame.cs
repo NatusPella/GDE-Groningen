@@ -98,7 +98,7 @@ public sealed partial class LanGame
     private bool Open(string name, int port, string code)
     {
         if (Role != LanRole.Offline || !CheckName(name)) return false;
-        _registry = Replication.Create(_session);
+        _registry = Replication.Create(_session, () => _host?.LocalPlayer);
         RoomCode = code;
         var link = EnetLink.Listen(t => _host?.Accept(t), port);
         if (link is null) return Fail("multiplayer.host_failed");
@@ -163,7 +163,7 @@ public sealed partial class LanGame
         _link = link;
         if (_client is null)
         {
-            _registry = Replication.Create(_session);
+            _registry = Replication.Create(_session, () => _host?.LocalPlayer);
             _client = new ClientSession(transport, _registry, new ClientOptions(Info) { Name = _name, Password = RoomCode });
             Guest = new GuestView(_client, _session.Vehicles);
             var client = _client;
