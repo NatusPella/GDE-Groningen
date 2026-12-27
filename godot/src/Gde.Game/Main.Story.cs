@@ -17,9 +17,17 @@ public partial class Main
     private void SetupStory()
     {
         AddChild(_stage = new StoryStage(_session, Me));
+        SetupTalk();
         _careerFilms = new CareerFilms(_session.Football.Career);
-        _journal = new JournalPages(_session.Story, _session.StoryContent, Translate) { Me = Me };
+        _journal = new JournalPages(_session.Story, _session.StoryContent, _talk, () => _briefer.Current, ReplayOpening, Translate) { Me = Me };
         _failPages = new FailPages(_session.Story, _session.StoryContent, Translate, RetryStep, () => _sheet?.Close()) { Me = Me };
+    }
+
+    private void ReplayOpening()
+    {
+        _sheet?.Close();
+        foreach (var scene in _session.StoryContent.Steps.FirstOrDefault(x => x.Id == "M00")?.Stages.SelectMany(x => x.Scenes) ?? [])
+            Handle(new SceneCued(Me, scene));
     }
 
     private void StoryMenu(Ui.Hud hud)
@@ -42,9 +50,11 @@ public partial class Main
 
     private void StoryTick()
     {
-        // without a screen (a benchmark) there is no stage
         // a guest has no fixed tick here: it is called every frame
-        _stage?.Tick(_people, _fleet, Focus, _driving || Carried, Guest ? GetProcessDeltaTime() : Simulation.TickSeconds);
+        var seconds = Guest ? GetProcessDeltaTime() : Simulation.TickSeconds;
+        TalkTick(seconds);
+        // without a screen (a benchmark) there is no stage
+        _stage?.Tick(_people, _fleet, Focus, _driving || Carried, seconds);
         if (_retry is not { } retry) return;
         if (retry.Ticks > 0) _retry = retry with { Ticks = retry.Ticks - 1 };
         else
@@ -56,6 +66,7 @@ public partial class Main
 
     private void StoryEvent(IEvent happened)
     {
+        TalkEvent(happened);
         if (_careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StoryCarried carried && carried.Player == Me) Relocate(carried.To);
         else if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))

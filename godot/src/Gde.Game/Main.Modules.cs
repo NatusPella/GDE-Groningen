@@ -149,6 +149,7 @@ public partial class Main
             Simulation = _session.Simulation, Player = Me, PlayerName = "speler",
             Wallet = _session.Economy.Wallet, Police = _session.Police, Story = _session.Story, Vehicles = _session.Vehicles,
             Saves = _session.Saves,
+            DoneText = step => _session.StoryContent.IndexOf(step) is var i && i >= 0 && _session.StoryContent.Steps[i].Done is { } done ? new TextKey(done) : null,
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,

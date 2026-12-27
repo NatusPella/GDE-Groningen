@@ -65,7 +65,9 @@ waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De 
 `.gdt`-wereld zelf, dus die blijft nodig (ADR 0104).
 
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
-(bijvoorbeeld `node godot/data-src/audio/export.mjs`).
+(bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
+uit `node godot/tools/story/talk.mjs` (naar `data-src/talk` en `text/{talk,barks}.nl.json`), na `convert.mjs`.
+Wat er gezegd wordt komt als `SpokenLine` langs, per speler en alleen op het eigen scherm.
 
 ## Besturing
 
