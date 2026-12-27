@@ -72,13 +72,38 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public PlayerId? Engineer;
         public double Throttle;
         public bool Reached, Braking;
+        /// <summary>The road the chase of this step takes, kept free of parked cars from the start of the step.</summary>
+        public PointDef[]? Route;
     }
 
     private readonly Dictionary<int, State> _states = [];
     private readonly List<int> _ended = [];
     private readonly List<long> _orphans = [];
 
+    /// <summary>Metres from the middle of a chase route that stay free of parked cars; the kerb bays of a street lie at 3.4.</summary>
+    public const double RouteClearance = 3;
+
     public string Key => "story.world";
+
+    /// <summary>Whether this place is on the road of a chase somebody is busy with: nothing is parked there.</summary>
+    public bool KeepClear(double x, double y)
+    {
+        foreach (var state in _states.Values)
+            if (state.Route is { } route && OnRoute(route, x, y)) return true;
+        return false;
+    }
+
+    public static bool OnRoute(PointDef[] path, double x, double y)
+    {
+        for (var i = 1; i < path.Length; i++)
+        {
+            double ax = path[i - 1].X, ay = path[i - 1].Y, dx = path[i].X - ax, dy = path[i].Y - ay, l2 = dx * dx + dy * dy;
+            var t = l2 > 0 ? Math.Clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1) : 0;
+            double ex = x - ax - dx * t, ey = y - ay - dy * t;
+            if (ex * ex + ey * ey < RouteClearance * RouteClearance) return true;
+        }
+        return false;
+    }
 
     /// <summary>The rules of the museum at night, when they are wired in.</summary>
     public HeistSystem? Heist { get; set; }
@@ -202,6 +227,9 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         (state.Swarming, state.Swarmed, state.Drunk) = (0, false, 0);
         NewStage(state);
         state.Airborne.Clear();
+        state.Route = null;
+        for (var i = 0; i < run.Step.Stages.Length; i++)
+            if (data.Tasks.GetValueOrDefault($"{run.Step.Id}:{i}") is { Type: TaskKind.Follow, Aircraft: false } chase) state.Route = chase.Path;
         if (state.Task?.Warp is { } warp) Carry(run, warp, context);
         if (state.Task is { Type: TaskKind.Rounds } rounds && run.Count == 0) Tell(run, rounds.Rounds[0].Text, context);
         if (state.Task is { Type: TaskKind.Follow or TaskKind.Rail } follow) (state.TargetX, state.TargetY) = (follow.Path[0].X, follow.Path[0].Y);

@@ -41,9 +41,11 @@ public partial class Main
             StartAtHome();
             return;
         }
-        (_x, _y) = (x, y);
-        _z = _walkZ = _session.World.GroundHeight(x, y);
-        (_walkX, _walkY) = (x + 2.5, y);
+        // a place inside a building (a shop's map point) would show nothing but the inside of its walls
+        _session.World.Terrain!.OpenSpot(x, y, 2.5, out var car, out var walker);
+        (_x, _y) = (car.X, car.Y);
+        _z = _walkZ = _session.World.GroundHeight(car.X, car.Y);
+        (_walkX, _walkY) = (walker.X, walker.Y);
         var (from, next) = (_route.At(0), _route.At(8));
         _heading = _cameraYaw = Math.Atan2(next.X - from.X, next.Y - from.Y);
         (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
