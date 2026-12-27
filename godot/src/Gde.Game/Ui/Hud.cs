@@ -59,6 +59,9 @@ public partial class Hud : CanvasLayer
     /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>
     public GameSettings Settings => _settings.Current;
 
+    /// <summary>A setting changed by a key in the game, so that it stays.</summary>
+    public void Change(Func<GameSettings, GameSettings> change) => _settings.Set(change);
+
     public override void _Ready()
     {
         // over every other layer: the menu and the title screen cover what the game shows
@@ -112,8 +115,15 @@ public partial class Hud : CanvasLayer
         SettingsApplier.Apply(settings, GetTree().Root);
         _model.Mode = settings.Hud;
         _model.Notices.Level = settings.Notices;
+        (_model.Notices.TimeFactor, _model.Notices.Hold) = (settings.ReadingFactor, settings.ReadingTime == ReadingTime.NoTimer);
+        _lessons.Hold = _hints.Hold = settings.ReadingTime == ReadingTime.NoTimer;
+        (_view.KeyHints, _view.LessonIcons) = (settings.KeyHints, settings.LessonIcons);
         UiTheme.UseColors(settings.Colors);
+        if (settings.MarkerShapes) UiTheme.ExtraShapes = true;
         UiTheme.ReducedMotion = settings.ReduceMotion;
+        UiMotion.Still = settings.StillInterface;
+        UiTheme.UseText(GetTree().Root, (float)settings.TextFactor);
+        UiTheme.UseCalm(settings.CalmPrint);
         if (GameInput.Shared is { } input) input.ReduceMotion = settings.ReduceMotion;
         _view.Refresh(true);
         ApplyAids(settings);
@@ -379,6 +389,12 @@ public partial class Hud : CanvasLayer
         else if (_title is null && _model.Invite is not null && (input.Pressed(happened, "activity_yes") || input.Pressed(happened, "activity_no")))
         {
             if (_model.Answer(input.Pressed(happened, "activity_yes")) is { } answer) CommandIssued?.Invoke(answer);
+        }
+        else if (_settings.Current.ReadingTime == ReadingTime.NoTimer && (_lessons.Current ?? _hints.Current) is not null
+            && input.Pressed(happened, "menu_accept"))
+        {
+            _lessons.Clear();
+            _hints.Clear();
         }
         else return;
         GetViewport().SetInputAsHandled();

@@ -3,13 +3,25 @@ using Gde.Ui;
 namespace Gde.Settings;
 
 public enum HudMargin { Normal, Wide, Extra }
-public enum SubtitleSize { Normal, Large, Larger }
+public enum SubtitleSize { Normal, Large, Larger, Small, Huge }
 public enum SubtitleBack { None, Soft, Full }
 public enum ColorMode { Off, Deuteranopia, Protanopia, Tritanopia }
 public enum ShakeMode { On, Less, Off }
 public enum RageLevel { Off, Little, Normal, Often }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
 public enum ViewDistance { Near, Normal, Far }
+public enum WorldColourMode { Off, Subtle, Print }
+public enum GearMode { Automatic, Manual }
+public enum FlightMode { Follow, Relaxed, Sharp }
+public enum RecenterSpeed { Normal, Fast, Slow, Off }
+public enum HeliStick { Soft, Linear, Sharp }
+public enum HeliDeadZone { Small, Normal, Large }
+public enum TouchMode { Auto, On, Off }
+public enum TouchSize { Normal, Large, Huge }
+public enum TouchFade { Solid, Light, Strong }
+public enum NorthUp { Never, InTheAir, Always }
+public enum ReadingTime { Normal, Long, NoTimer }
+public enum TextSize { Normal, Large, Larger }
 
 /// <summary>The choices of one player on this machine. Never shared and never part of a save.</summary>
 public sealed record GameSettings
@@ -63,6 +75,67 @@ public sealed record GameSettings
     /// <summary>Read notices, prompts and menu choices aloud with the voice of the computer.</summary>
     public bool Narration { get; init; }
 
+    // ---- picture
+    public const double MinBrightness = 0.6, MaxBrightness = 1.4, MinResolution = 0.5;
+    public double Brightness { get; init; } = 1;
+    /// <summary>Off takes the shadows away at any graphics level; the same for the glow.</summary>
+    public bool Shadows { get; init; } = true;
+    public bool Bloom { get; init; } = true;
+    public double Resolution { get; init; } = 1;
+    public bool AutoResolution { get; init; } = true;
+    /// <summary>Thirty pictures a second, for the battery and the heat.</summary>
+    public bool Saver { get; init; }
+    public bool FarSkyline { get; init; } = true;
+    public WorldColourMode WorldColour { get; init; } = WorldColourMode.Subtle;
+
+    // ---- sound and subtitles
+    public bool Mono { get; init; }
+    public bool Ambience { get; init; } = true;
+    public bool SubtitleContrast { get; init; }
+
+    // ---- riding and flying
+    public GearMode Gears { get; init; }
+    /// <summary>The picture widens at speed.</summary>
+    public bool SpeedFeel { get; init; } = true;
+    public bool DriftAssist { get; init; } = true;
+    public bool BikeAssist { get; init; } = true;
+    public FlightMode Flight { get; init; }
+    public bool LiveTrains { get; init; } = true;
+
+    // ---- handling
+    public const double MinSteer = 0.5, MaxSteer = 1.5, MinCameraDistance = 0.8, MaxCameraDistance = 1.6;
+    public double SteerSensitivity { get; init; } = 1;
+    public RecenterSpeed CameraBack { get; init; }
+    public HeliStick HeliStick { get; init; }
+    public HeliDeadZone HeliDeadZone { get; init; } = HeliDeadZone.Normal;
+    public TouchMode Touch { get; init; }
+    public TouchSize TouchSize { get; init; }
+    public TouchFade TouchFade { get; init; }
+    public bool FirstPerson { get; init; }
+    public double CameraDistance { get; init; } = 1;
+
+    // ---- map and hints
+    public const double MinMapZoom = 0.6, MaxMapZoom = 1.6;
+    public double MinimapZoom { get; init; } = 1;
+    public NorthUp MinimapNorth { get; init; } = NorthUp.InTheAir;
+    public bool MinimapRoute { get; init; } = true;
+    public bool WholeMap { get; init; }
+    public bool KeyHints { get; init; } = true;
+    public bool LessonIcons { get; init; } = true;
+    public ReadingTime ReadingTime { get; init; }
+    public double ReadingFactor => ReadingTime == ReadingTime.Long ? 1.8 : 1;
+
+    // ---- access
+    public TextSize TextSize { get; init; }
+    public double TextFactor => TextSize switch { TextSize.Large => 1.15, TextSize.Larger => 1.3, _ => 1 };
+    public bool MarkerShapes { get; init; }
+    public bool CalmPrint { get; init; }
+    public bool CentreDot { get; init; }
+    public bool ReduceFlash { get; init; }
+    public bool NoFlashes => ReduceMotion || ReduceFlash;
+    /// <summary>Nothing slides, fades or counts.</summary>
+    public bool StillInterface => ReduceMotion || CalmPrint;
+
     public double ShakeFactor => ReduceMotion || Shake == ShakeMode.Off ? 0 : Shake == ShakeMode.Less ? 0.35 : 1;
 
     public GameSettings Clamped() => this with
@@ -84,7 +157,26 @@ public sealed record GameSettings
         Colors = Enum.IsDefined(Colors) ? Colors : ColorMode.Off,
         Shake = Enum.IsDefined(Shake) ? Shake : ShakeMode.On,
         Rage = Enum.IsDefined(Rage) ? Rage : RageLevel.Normal,
+        Brightness = Clamp(Brightness, MinBrightness, MaxBrightness, 1),
+        Resolution = Clamp(Resolution, MinResolution, 1, 1),
+        SteerSensitivity = Clamp(SteerSensitivity, MinSteer, MaxSteer, 1),
+        CameraDistance = Clamp(CameraDistance, MinCameraDistance, MaxCameraDistance, 1),
+        MinimapZoom = Clamp(MinimapZoom, MinMapZoom, MaxMapZoom, 1),
+        WorldColour = Known(WorldColour, WorldColourMode.Subtle),
+        Gears = Known(Gears, GearMode.Automatic),
+        Flight = Known(Flight, FlightMode.Follow),
+        CameraBack = Known(CameraBack, RecenterSpeed.Normal),
+        HeliStick = Known(HeliStick, HeliStick.Soft),
+        HeliDeadZone = Known(HeliDeadZone, HeliDeadZone.Normal),
+        Touch = Known(Touch, TouchMode.Auto),
+        TouchSize = Known(TouchSize, TouchSize.Normal),
+        TouchFade = Known(TouchFade, TouchFade.Solid),
+        MinimapNorth = Known(MinimapNorth, NorthUp.InTheAir),
+        ReadingTime = Known(ReadingTime, ReadingTime.Normal),
+        TextSize = Known(TextSize, TextSize.Normal),
     };
+
+    private static T Known<T>(T value, T fallback) where T : struct, Enum => Enum.IsDefined(value) ? value : fallback;
 
     private static double Clamp(double value, double min, double max, double fallback) =>
         double.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;

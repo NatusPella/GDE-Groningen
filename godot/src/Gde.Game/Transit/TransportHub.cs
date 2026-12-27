@@ -52,12 +52,12 @@ public sealed partial class TransportHub : Node
     }
 
     /// <summary>Call every frame. <paramref name="live"/>: the setting is on and this machine simulates.</summary>
-    public void Update(WorldPos at, bool onFoot, bool blocked, bool live, double originX, double originY, double delta)
+    public void Update(WorldPos at, bool onFoot, bool blocked, (bool Buses, bool Trains) live, double originX, double originY, double delta)
     {
         _play.Update(at, onFoot, blocked, originX, originY, delta);
         _clock += delta;
         Read();
-        _live?.Tick(live);
+        _live?.Tick(live.Buses, live.Trains);
         _board?.Update(at, onFoot && !blocked, delta);
     }
 

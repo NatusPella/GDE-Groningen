@@ -25,6 +25,11 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Control _lessonCard = null!;
     private CompassView _compass = null!;
     private HudInput _shown;
+    private Tween? _counting;
+    private TextureRect _lessonIcon = null!;
+
+    public bool KeyHints { get; set; } = true;
+    public bool LessonIcons { get; set; } = true;
     private Notice? _shownNotice;
     private Invite? _shownInvite;
 
@@ -46,9 +51,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
         wanted.AddChild(_stars);
         wanted.AddChild(_police);
         _starsCard.AddChild(wanted);
-        _money = Plate(topRight, out _moneyCard, UiTheme.NumberSize, UiTheme.Green);
-        _health = Plate(topRight, out _healthCard, UiTheme.NumberSize, UiTheme.Danger);
-        _clock = Plate(topRight, out _clockCard, UiTheme.NumberSize);
+        _money = Plate(topRight, out _moneyCard, UiTheme.NumberSize, UiTheme.Green, "geld");
+        _health = Plate(topRight, out _healthCard, UiTheme.NumberSize, UiTheme.Danger, "hart");
+        _clock = Plate(topRight, out _clockCard, UiTheme.NumberSize, icon: "tijd");
 
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
         var notice = UiTheme.Column(6);
@@ -64,16 +69,17 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
         var bottom = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkEnd);
         _prompt = Plate(bottom, out _promptCard, UiTheme.TextSize);
-        _objective = Plate(bottom, out _objectiveCard, UiTheme.ButtonSize);
+        _objective = Plate(bottom, out _objectiveCard, UiTheme.ButtonSize, icon: "doel");
 
         var right = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkEnd);
-        _speed = Plate(right, out _speedCard, UiTheme.HeadingSize);
+        _speed = Plate(right, out _speedCard, UiTheme.HeadingSize, icon: "tempo");
         _help = Plate(right, out _helpCard, UiTheme.HelpSize);
 
         var topLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkBegin);
         _compass = new CompassView(texts) { SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
         topLeft.AddChild(_compass);
-        _lesson = Plate(topLeft, out _lessonCard, UiTheme.TextSize);
+        _lesson = Plate(topLeft, out _lessonCard, UiTheme.TextSize, icon: "idee");
+        _lessonIcon = (TextureRect)_lesson.GetParent().GetChild(0);
         _lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _lesson.CustomMinimumSize = new Vector2(320, 0);
 
@@ -94,11 +100,19 @@ public partial class HudView(HudModel model, Texts texts) : Control
         return box;
     }
 
-    private static Label Plate(Container zone, out Control card, int size, Color? color = null)
+    private static Label Plate(Container zone, out Control card, int size, Color? color = null, string? icon = null)
     {
         var label = UiTheme.Label("", size, size > UiTheme.TextSize, color);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        card = UiTheme.Card(label);
+        if (icon is null) card = UiTheme.Card(label);
+        else
+        {
+            var line = UiTheme.Row(8);
+            line.MouseFilter = MouseFilterEnum.Ignore;
+            line.AddChild(Icons.Rect(icon, Math.Max(24, size - 4), color ?? UiTheme.Ink));
+            line.AddChild(label);
+            card = UiTheme.Card(line);
+        }
         card.SizeFlagsHorizontal = zone.SizeFlagsHorizontal;
         card.Visible = false;
         zone.AddChild(card);
@@ -109,7 +123,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
     public void ShowLesson(TextKey? lesson, TextKey? title = null)
     {
-        _lessonCard.Visible = lesson is not null;
+        UiMotion.Show(_lessonCard, lesson is not null, UiMotion.Slow);
+        _lessonIcon.Visible = LessonIcons;
         // the text follows the device in use; a label only changes when it differs
         if (lesson is { } key) _lesson.Text = title is { } t ? $"{texts[t]}\n{texts[key]}" : texts[key];
     }
@@ -124,10 +139,20 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _stars.AddThemeColorOverride("font_color", UiTheme.Alert);
             _health.AddThemeColorOverride("font_color", UiTheme.Bad);
         }
-        if (everything || input.Money != _shown.Money) _money.Text = input.Money is { } m ? UiFormat.Money(m) : "";
+        if (everything || input.Money != _shown.Money)
+        {
+            _counting?.Kill();
+            if (input.Money is not { } m) _money.Text = "";
+            // the amount runs to where it went
+            else _counting = UiMotion.Count(this, everything ? m : _shown.Money ?? m, m, v => _money.Text = UiFormat.Money(v));
+            if (!everything && _shown.Money is not null) UiMotion.Bump(_moneyCard);
+        }
         // with a colour mode the number goes along with the stars, so it is never colour or shape alone
         if (everything || input.Stars != _shown.Stars)
+        {
             _stars.Text = new string('★', Math.Max(0, input.Stars)) + (UiTheme.ExtraShapes && input.Stars > 0 ? $" {input.Stars}" : "");
+            if (!everything) UiMotion.Bump(_starsCard);
+        }
         if (everything || input.Phase != _shown.Phase)
             _police.Text = input.Phase switch
             {
@@ -147,20 +172,24 @@ public partial class HudView(HudModel model, Texts texts) : Control
         if (everything || input.Help != _shown.Help) _help.Text = input.Help is { } h ? texts[h] : "";
         _shown = input;
 
-        _moneyCard.Visible = visible.Money;
-        _starsCard.Visible = visible.Stars;
-        _healthCard.Visible = visible.Health;
-        _clockCard.Visible = visible.Clock;
+        UiMotion.Show(_moneyCard, visible.Money);
+        UiMotion.Show(_starsCard, visible.Stars);
+        UiMotion.Show(_healthCard, visible.Health);
+        UiMotion.Show(_clockCard, visible.Clock);
         _speedCard.Visible = visible.Speed;
-        _objectiveCard.Visible = visible.Objective;
-        _promptCard.Visible = visible.Prompt;
-        _helpCard.Visible = visible.Help;
+        UiMotion.Show(_objectiveCard, visible.Objective);
+        UiMotion.Show(_promptCard, visible.Prompt, UiMotion.Quick);
+        UiMotion.Show(_helpCard, visible.Help && KeyHints);
 
         var notice = model.Notices.Current;
         _noticeCard.Visible = notice is not null;
         if (notice is { } n)
         {
-            if (everything || n != _shownNotice) _notice.Text = texts.Format(n);
+            if (everything || n != _shownNotice)
+            {
+                _notice.Text = texts.Format(n);
+                if (!everything) UiMotion.Appear(_noticeCard, UiMotion.Slow, 0.9f);
+            }
             _noticeBar.Value = model.Notices.Remaining;
         }
         _shownNotice = notice;

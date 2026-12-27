@@ -68,7 +68,7 @@ public partial class Main
         }
         if (_driving || Carried) return false;
         if (Is("foot_jump") && !Capturing && !(_combat?.Downed ?? false)) _stance.Jump();
-        else if (Is("foot_camera")) _firstPerson = !_firstPerson;
+        else if (Is("foot_camera")) ToggleFirstPerson();
         else return false;
         return true;
     }

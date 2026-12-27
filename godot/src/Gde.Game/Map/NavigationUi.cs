@@ -40,6 +40,18 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>The setting "Minikaart".</summary>
     public bool ShowMinimap { get; set; } = true;
 
+    private Gde.Settings.NorthUp _north = Gde.Settings.NorthUp.InTheAir;
+    private bool _wholeMap;
+
+    /// <summary>The player flies: "noord boven in de lucht" looks at this.</summary>
+    public bool Airborne { get; set; }
+
+    public void Look(Gde.Settings.GameSettings settings)
+    {
+        (_state.MiniZoom, _state.MiniRoute) = ((float)settings.MinimapZoom, settings.MinimapRoute);
+        (_north, _wholeMap) = (settings.MinimapNorth, settings.WholeMap);
+    }
+
     /// <summary>True while the map or the phone is open: the game must not read movement keys then.</summary>
     public bool Capturing => _map.Visible || _phone.Visible;
 
@@ -103,7 +115,8 @@ public partial class NavigationUi : CanvasLayer
         }
         (_state.Me, _state.Players, _state.At, _state.Heading, _state.CameraYaw) = (me, players, new Gde.World.Point(x, y), heading, cameraYaw);
         (_state.Speed, _state.Mode, _state.Wanted, _state.Waypoint) = (speed, mode, wanted, _waypoints.Waypoint(me));
-        _state.Fog = _waypoints.Fog(me);
+        _state.Fog = _wholeMap ? null : _waypoints.Fog(me);
+        _state.NorthUp = _north == Gde.Settings.NorthUp.Always || _north == Gde.Settings.NorthUp.InTheAir && Airborne;
         _phone.Me = _card.Me = me;
 
         if ((_state.Waypoint ?? _state.Objective) is not { } goal)

@@ -22,6 +22,9 @@ public sealed partial class AudioDirector
     /// <summary>Time, weather and surroundings; also drives the radio's programme schedule.</summary>
     public void SetEnvironment(EnvironmentState environment) => _environment = environment;
 
+    /// <summary>The setting "Echte omgeving": birds, wind, water and the street.</summary>
+    public bool Ambience { get; set; } = true;
+
     private void UpdateAmbience(double delta)
     {
         var e = _environment;
@@ -51,6 +54,6 @@ public sealed partial class AudioDirector
         for (var i = 0; i < _beds.Length; i++)
             _beds[i].Update(_targets[i] * (_sfx.GetValueOrDefault(BedKeys[i])?.Gain ?? 1), delta, 1.5);
         // the surroundings give way to speech, down to under half
-        BusLevel(_ambienceBus, Mix.Ambience * (1 - 0.55 * _speechLevel));
+        BusLevel(_ambienceBus, Ambience ? Mix.Ambience * (1 - 0.55 * _speechLevel) : 0);
     }
 }

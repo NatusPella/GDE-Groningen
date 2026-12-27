@@ -4,7 +4,7 @@ using Godot;
 
 namespace Gde.Game.Controls;
 
-/// <summary>Rebinding and handling options. The menu adds it, and removes it on Closed.</summary>
+/// <summary>Rebinding; the handling options are rows of the settings page. The menu adds it, and removes it on Closed.</summary>
 public partial class RebindScreen : PanelContainer
 {
     private readonly GameInput _input;
@@ -39,7 +39,6 @@ public partial class RebindScreen : PanelContainer
         var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         scroll.AddChild(list);
 
-        Options(list);
         var grid = new GridContainer { Columns = 3 };
         list.AddChild(grid);
         foreach (var group in _input.Profile.Bindings.Catalog.Actions.Where(a => !a.Fixed).GroupBy(a => a.Context))
@@ -112,54 +111,6 @@ public partial class RebindScreen : PanelContainer
         {
             var codes = _input.Profile.Bindings.Of(action, device);
             button.Text = codes.Count == 0 ? T("input.key.none") : string.Join(" / ", codes.Select(c => Glyphs.Word(glyphs.Of(c), T)));
-        }
-    }
-
-    private void Options(VBoxContainer list)
-    {
-        var o = _input.Profile.Options;
-        Check("latch_run", o.LatchRun, v => o.LatchRun = v);
-        Check("latch_aim", o.LatchAim, v => o.LatchAim = v);
-        Check("latch_sneak", o.LatchSneak, v => o.LatchSneak = v);
-        Check("rumble", o.Rumble, v => o.Rumble = v);
-        Slide("rumble_strength", o.RumbleStrength, 0, 1.5, v => o.RumbleStrength = v);
-        Check("invert_pad_y", o.InvertPadY, v => o.InvertPadY = v);
-        Slide("look_sensitivity", o.LookSensitivity, 0.3, 2.5, v => o.LookSensitivity = v);
-        Slide("deadzone", o.Deadzone, 0.05, 0.35, v => o.Deadzone = v);
-        Slide("steer_curve", o.SteerCurve, 0, 1, v => o.SteerCurve = v);
-        Choose("hints", (int)o.Hints, ["auto", "keys", "pad"], v => o.Hints = (HintSource)v);
-        Choose("layout", (int)o.Layout, ["auto", "letters", "shapes", "swapped", "handheld"], v => o.Layout = (PadLayout)v);
-
-        void Check(string name, bool value, Action<bool> set)
-        {
-            var box = new CheckBox { Text = T($"input.option.{name}"), ButtonPressed = value };
-            box.Toggled += v => Change(() => set(v));
-            list.AddChild(box);
-        }
-
-        void Slide(string name, double value, double min, double max, Action<double> set)
-        {
-            list.AddChild(new Label { Text = T($"input.option.{name}") });
-            var slider = new HSlider { MinValue = min, MaxValue = max, Step = 0.05, Value = value };
-            slider.ValueChanged += v => Change(() => set(v));
-            list.AddChild(slider);
-        }
-
-        void Choose(string name, int value, string[] choices, Action<int> set)
-        {
-            list.AddChild(new Label { Text = T($"input.option.{name}") });
-            var pick = new OptionButton();
-            foreach (var choice in choices) pick.AddItem(T($"input.option.{name}.{choice}"));
-            pick.Selected = value;
-            pick.ItemSelected += v => Change(() => set((int)v));
-            list.AddChild(pick);
-        }
-
-        void Change(Action change)
-        {
-            change();
-            _input.Apply();
-            Refresh();
         }
     }
 }

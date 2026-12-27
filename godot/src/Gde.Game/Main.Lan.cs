@@ -121,7 +121,7 @@ public partial class Main
             {
                 var (throttle, steer, brake) = Driving();
                 var (arm, bucket) = LoaderKeys(mine.Spec);
-                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
+                Send(Drive(_session.VehicleCatalog[mine.Spec].Family, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, arm, bucket));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);

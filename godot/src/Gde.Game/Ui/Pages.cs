@@ -24,7 +24,8 @@ public partial class Hud
             case "instellingen":
                 var focus = _focusSetting;
                 _focusSetting = null;
-                return SettingsPage.Build(_settings, _texts, _systems?.ExtraSettings?.Invoke(), focus);
+                return SettingsPage.Build(_settings, _texts,
+                    new SettingsExtras { Game = _systems?.ExtraSettings?.Invoke(), Rebind = _systems?.Rebind }, focus);
             case "besturing": return ControlsPage();
             case "over": return AboutPage();
             default: return Text("ui.not_yet");
