@@ -75,6 +75,9 @@ public partial class AtmosphereDirector : Node3D
             Add("gde_push" + i, RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
             Add("gde_wake" + i, RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
         }
+        // the ground round the player (Nature/GroundCoverWindow.cs); a zero block means none
+        Add(Nature.GroundCoverWindow.Texture, RenderingServer.GlobalShaderParameterType.Sampler2D, default(Variant));
+        Add(Nature.GroundCoverWindow.Block, RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
         Add("gde_cloud", RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
         Add("gde_cloud_edge", RenderingServer.GlobalShaderParameterType.Float, 0.6f);
         // what moves every frame in the sky, outside its material: see SkyInterval

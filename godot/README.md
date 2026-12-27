@@ -68,6 +68,9 @@ waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De 
 
 De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
 JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
+Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond gebouwen (zelf uitgerekend) en de
+grondkleur uit de luchtfoto, als de wereld die heeft (BLOB `gk1`, gezet door `scripts/world/groundcolor_bake.mjs`;
+de gepinde stadstegels hebben hem standaard niet).
 
 De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
 het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`

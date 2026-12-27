@@ -4,6 +4,7 @@ shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 #include "res://Nature/ground.gdshaderinc"
+#include "res://Nature/ground_cover.gdshaderinc"
 
 // 0 on the lowest level: flat colours, no relief
 global uniform float gde_detail;
@@ -122,6 +123,8 @@ void fragment() {
     int style = (code >> 4) & 7;
     bool shop = code >= 128;
     vec3 colour = pow(COLOR.rgb, vec3(2.2));
+    // what lies flat on the ground (grass, roads, paving, ballast, brickwork): not the walls and roofs
+    vec4 cover = surface >= 7 && surface <= 12 && normalize(face_normal).y > 0.8 ? gde_cover_at(render_position.xz + gde_origin) : vec4(1.0, 0.0, 0.0, 0.0);
     float rough = 0.92;
     float spec = 0.5;
     float metal = 0.0;
@@ -339,6 +342,8 @@ void fragment() {
     } else if (surface == 6) {
         colour *= 0.82 + 0.24 * noise(p.xz * 0.7) + 0.12 * grain(p.xz * 14.0, fw * 14.0);
     } else if (surface == 7) {
+        // the photo goes under the patches and stripes; they are told apart by the painted COLOR, which stays
+        colour = gde_photo_colour(colour, cover.gba, 0.72);
         float patches = noise(p.xz * 0.11);
         // turned, so the cells of the noise do not show as squares
         vec2 turned = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p.xz;
@@ -433,6 +438,8 @@ void fragment() {
         colour *= (0.78 + 0.44 * b.y) * (1.0 - 0.3 * b.x);
         bump = (tangent * b.z + vec3(0.0, b.w, 0.0)) * 0.35 * detailed;
     }
+
+    colour *= cover.r;
 
     // grass and soil soak up most of the rain
     gde_wet_surface(render_position, n.y, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);

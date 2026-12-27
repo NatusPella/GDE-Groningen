@@ -49,7 +49,13 @@ internal sealed class Source
         }
     }
 
-    private Dictionary<int, Table> Read(Blob blob, out TerrainRaster? terrain)
+    /// <summary>A named BLOB section of the tile, from the city data or else its overlay.</summary>
+    public byte[]? Section(TileInfo tile, string name) =>
+        Gdt.ReadBlob(Bytes(tile.Main), name) ?? (tile.Overlay is null ? null : Gdt.ReadBlob(Bytes(tile.Overlay), name));
+
+    private Dictionary<int, Table> Read(Blob blob, out TerrainRaster? terrain) => Gdt.ReadTile(Bytes(blob), out terrain);
+
+    private byte[] Bytes(Blob blob)
     {
         var bytes = new byte[blob.Length];
         using (var f = File.OpenRead(Path.Combine(_directory, blob.Pack)))
@@ -57,7 +63,7 @@ internal sealed class Source
             f.Position = blob.Offset;
             f.ReadExactly(bytes);
         }
-        return Gdt.ReadTile(bytes, out terrain);
+        return bytes;
     }
 
     public Dictionary<int, Table> Read(TileInfo tile, out TerrainRaster? terrain)
