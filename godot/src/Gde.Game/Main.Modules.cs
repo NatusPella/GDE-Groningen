@@ -184,6 +184,7 @@ public partial class Main
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
             NoAutosave = () => TestRun,
+            GuestSave = () => Guest ? _lan?.OwnWithEarnings() : null,
         };
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
@@ -288,6 +289,7 @@ public partial class Main
             _hud.FilmSubtitles(filming);
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
+            _fleet.Filming = filming;
             if (_explore is not null) _explore.Visible = !filming;
             // nor what passers-by say
             if (_cityView is not null) _cityView.Visible = !filming;

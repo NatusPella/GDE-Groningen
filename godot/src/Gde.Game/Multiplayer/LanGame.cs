@@ -367,6 +367,9 @@ public sealed partial class LanGame
         Mirror!.Apply();
     }
 
+    /// <summary>What a guest may keep in a slot: the own game as it would come back now.</summary>
+    public JsonObject? OwnWithEarnings() => Returned()?.DeepClone() as JsonObject;
+
     // the own game as it was, plus what this player got out of the visit
     private JsonObject? Returned()
     {

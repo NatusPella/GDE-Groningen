@@ -250,6 +250,39 @@ public static class SavingSafetyTests
         Check.Equal(1, SavingSupport.Value(store.Load(1)), "the slot holds the good one");
     }
 
+    /// <summary>#565, #566: what a guest saves is the own game, not the world of the group.</summary>
+    [Test]
+    public static void AGuestSavesTheOwnGameAndNotTheGroups()
+    {
+        using var folder = new SavingFolder();
+        var store = new SaveStore(folder.Path);
+        var (own, _) = SavingSupport.Game(1);
+        var (group, _) = SavingSupport.Game(2);
+        var kept = own.Save();
+        kept["local"] = 1;
+        var guest = true;
+        var menu = new SaveMenu(store, group, Two, "twee") { GuestOwn = () => guest ? kept.DeepClone().AsObject() : null };
+        Check.That(menu.Quick("a").Ok, "save");
+        Check.Equal(1, SavingSupport.Value(store.Load(store.Latest()!.Value)), "the group's world went into the slot");
+        guest = false;
+        Check.That(menu.Save(5, "b").Ok, "save");
+        Check.Equal(2, SavingSupport.Value(store.Load(5)), "after the visit");
+    }
+
+    /// <summary>#563: a failed save on the way out is told before the game is left.</summary>
+    [Test]
+    public static void AFailedSaveHoldsThePlayerOnce()
+    {
+        using var folder = new SavingFolder();
+        var (game, _) = SavingSupport.Game(1);
+        var menu = new SaveMenu(new SaveStore(folder.Path), game, One, "een");
+        var failed = new SaveResult(false, SavingTexts.DiskFull);
+        var fine = new SaveResult(true, SaveMenu.Saved);
+        Check.That(!menu.MayLeave(failed), "left without a word");
+        Check.That(menu.MayLeave(failed), "held for ever");
+        Check.That(!menu.MayLeave(failed) && menu.MayLeave(fine) && !menu.MayLeave(failed), "a good save starts over");
+    }
+
     [Test]
     public static void OneGameNeverAutosavesOverAnother()
     {
