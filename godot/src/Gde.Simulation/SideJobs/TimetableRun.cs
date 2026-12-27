@@ -5,9 +5,11 @@ namespace Gde.SideJobs;
 /// <summary>Stads- and streekbus: stop at every halt, not too early, not too hard on the brakes. Pays only who is aboard.</summary>
 public sealed class TimetableRun(SideJobDef def) : JobRun(def)
 {
-    public const double StopRadius = 9, StopSpeed = 0.8, Dwell = 2, EarlyOk = 12, MaxHold = 30, LateOk = 10, LateFail = 75, Cruise = 8.5, LegExtra = 12;
+    public const double StopRadius = 9, StopSpeed = 0.8, Dwell = 2, EarlyOk = 12, MaxHold = 30, LateOk = 10, LateFail = 75, Cruise = 8.5, LegExtra = 12, SlamSpeed = 3;
 
     private int _next, _onTime, _early;
+    // at a halt: nobody gets on or off while the doors are shut
+    private bool _atStop, _doors;
     private double _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait;
 
     public int Next => _next;
@@ -25,7 +27,15 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
     protected override void Start(RunContext c)
     {
         (_next, _onTime, _early, _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait) = (1, 0, 0, 0, 0, 100, 0, 0, 0, 0);
+        (_atStop, _doors) = (false, false);
         Schedule(c);
+    }
+
+    /// <summary>The action button at a halt opens and shuts the doors.</summary>
+    public override void Act(RunContext c, PlayerId player, int choice)
+    {
+        if (player != c.Leader || !_atStop || c.Speed >= StopSpeed) return;
+        _doors = !_doors;
     }
 
     protected override void Tick(RunContext c)
@@ -41,6 +51,13 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         var stop = Stop(c);
         var at = new WorldPos(stop.X, stop.Y);
         var late = _clock - _due;
+        // driving off with the doors open: they slam shut
+        if (_doors && c.Speed > SlamSpeed)
+        {
+            _doors = false;
+            _comfort = Math.Max(0, _comfort - 10);
+            c.Say(Texts.BusDoors);
+        }
         if (_hold > 0)
         {
             _hold -= c.Delta;
@@ -48,28 +65,32 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
             else if (_hold <= 0 || _due - _clock <= EarlyOk) Depart(c);
             return;
         }
-        if (late > LateFail && _dwell <= 0) { Fail(Texts.BusLate); return; }
-        var there = c.LeaderPosition.DistanceTo(at) < StopRadius && c.Speed < StopSpeed;
-        if (_dwell <= 0)
+        if (late > LateFail && !_atStop) { Fail(Texts.BusLate); return; }
+        if (!_atStop)
         {
-            if (!there) return;
-            _dwell = Dwell;
-            _lateMax = Math.Max(_lateMax, late);
-            if (late <= LateOk) _onTime++;
+            if (c.LeaderPosition.DistanceTo(at) >= StopRadius || c.Speed >= StopSpeed) return;
+            (_atStop, _dwell) = (true, Dwell);
             c.Say(new TextKey($"sidejobs.stop.{stop.Id}"));
             return;
         }
-        if (c.Speed > 1.5) { _dwell = 0; _comfort = Math.Max(0, _comfort - 10); c.Say(Texts.BusDoors); return; }
-        if ((_dwell -= c.Delta) > 0) return;
+        if (_dwell > 0)
+        {
+            // gone before everybody was aboard: the halt does not count yet
+            if (c.Speed > 1.5) { _atStop = false; return; }
+            if (!_doors || (_dwell -= c.Delta) > 0) return;
+            _lateMax = Math.Max(_lateMax, late);
+            if (late <= LateOk) _onTime++;
+        }
+        if (_doors) return;
         var early = _due - _clock - EarlyOk;
-        if (early > 1) _hold = Math.Min(early, MaxHold);
+        if (early > 1) { _atStop = false; _hold = Math.Min(early, MaxHold); }
         else Depart(c);
     }
 
     private void Depart(RunContext c)
     {
         if (_due - _clock > EarlyOk) _clock = _due - EarlyOk;
-        (_hold, _dwell) = (0, 0);
+        (_hold, _dwell, _atStop) = (0, 0, false);
         _next++;
         var n = Stops(c).Length;
         if (_next <= n) { Schedule(c); return; }
@@ -80,14 +101,14 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
     }
 
     // the helper gets the travellers aboard at a halt with the doors open
-    protected override bool CanHelp(RunContext c, PlayerId helper) => _dwell > 0.2 && HelperNear(c, helper, c.LeaderPosition);
+    protected override bool CanHelp(RunContext c, PlayerId helper) => _doors && _dwell > 0.2 && HelperNear(c, helper, c.LeaderPosition);
     protected override void ApplyHelp(RunContext c, PlayerId helper) => _dwell = 0.2;
 
     public override void Describe(RunContext c, PlayerId player, SideJobView view)
     {
         var n = Stops(c).Length;
         var stop = Stop(c);
-        view.Goal = _hold > 0 ? Texts.BusHold : _dwell > 0 ? Texts.BusBoarding : Texts.BusNext;
+        view.Goal = _hold > 0 ? Texts.BusHold : !_atStop ? Texts.BusNext : _dwell <= 0 ? Texts.BusClose : _doors ? Texts.BusBoarding : Texts.BusOpen;
         view.Prompt = new TextKey($"sidejobs.stop.{stop.Id}");
         view.Marker = new WorldPos(stop.X, stop.Y);
         for (var k = 1; k <= 2 && _next + k <= n; k++)

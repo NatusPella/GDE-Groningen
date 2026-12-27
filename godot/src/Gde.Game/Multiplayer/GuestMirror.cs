@@ -193,6 +193,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             ? new Gde.Economy.FarmDriveSystem.Work { Field = f.Field, Task = f.Task, Rows = f.Rows, Cells = f.Cells.Select(c => c == '1').ToArray(), Count = f.Count, Quality = f.Quality }
             : null);
         session.Economy.Jobs.Mirror(me, work?.Shift, work?.Job);
+        session.PartsCar.Mirror(me, work?.Parts ?? 0);
         _job = work?.View;
         session.SideJobs.Remote ??= Describe;
         _service = work?.Service;

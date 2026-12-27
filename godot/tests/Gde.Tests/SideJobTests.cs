@@ -162,6 +162,10 @@ public static class SideJobTests
                 case PaperRun:
                     if (View.Marker is { } box) { Go(box); if (box.DistanceTo(at) < 0.5) Sim.Enqueue(new SideJobAct(p)); }
                     break;
+                case TimetableRun:
+                    if (View.Marker is { } halt) Go(halt);
+                    if (View.Goal == SideJobs.Texts.BusOpen || View.Goal == SideJobs.Texts.BusClose) Sim.Enqueue(new SideJobAct(p));
+                    break;
                 default:
                     if (View.Marker is { } target) Go(target);
                     break;
@@ -182,6 +186,27 @@ public static class SideJobTests
             }
             return false;
         }
+    }
+
+    [Test]
+    public static void NobodyBoardsTheLineBusWhileTheDoorsAreShut()
+    {
+        var game = new Game();
+        game.Start("lijn");
+        game.Play(One);
+        game.Step(30 * 12);
+        Check.That(game.Jobs.Describe(One, game.View), "on shift");
+        Check.Equal(SideJobs.Texts.BusOpen, game.View.Goal);
+        Check.Equal(0, game.View.Done);
+        game.Do(new SideJobAct(One));
+        Check.Equal(SideJobs.Texts.BusBoarding, game.View.Goal is var _ && game.Jobs.Describe(One, game.View) ? game.View.Goal : default);
+        game.Step(30 * 3);
+        game.Jobs.Describe(One, game.View);
+        Check.Equal(SideJobs.Texts.BusClose, game.View.Goal);
+        game.Do(new SideJobAct(One));
+        game.Step(30 * 40);
+        game.Jobs.Describe(One, game.View);
+        Check.Equal(1, game.View.Done, "the halt counts once the doors are shut");
     }
 
     [Test]

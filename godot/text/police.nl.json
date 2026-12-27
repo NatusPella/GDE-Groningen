@@ -35,5 +35,11 @@
   "police.fine.noLight": "Fietsen zonder licht in het donker",
   "police.fine.ticket": "De agent schrijft de boete uit",
   "police.ticket.offer": "De agent komt aan het raam met een boete. Stop en betaal, of rij door en krijg gedoe.",
-  "police.ticket.refused": "Je rijdt door terwijl de agent een boete schrijft."
+  "police.ticket.refused": "Je rijdt door terwijl de agent een boete schrijft.",
+ "police.hint.respray": "Schud ze van je af: uit het zicht blijven, of laat je bak spuiten bij Spuit & Klaar.",
+ "police.hint.run": "Schud ze van je af: pak een bak en smeer hem, of blijf uit het zicht.",
+ "police.hint.search": "Ze zijn je kwijt: blijf uit het zicht. Buiten de cirkel gaat het twee keer zo snel.",
+ "police.hint.otherVehicle": "De politie zoekt je oude voertuig. Dit is een andere: blijf uit het zicht.",
+ "police.hint.onFoot": "De politie zoekt je voertuig. Te voet ben je moeilijker te vinden: blijf uit het zicht.",
+ "police.hint.outfit": "De politie zoekt iemand in andere kleren. Blijf uit het zicht, dan vergeten ze je sneller."
 }

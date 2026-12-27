@@ -10,7 +10,7 @@ namespace Gde.Game.Multiplayer;
 /// The work one player has under way: these systems do not save it, so it does not come with the shared save.
 /// </summary>
 public sealed record WorkState(FreightState? Freight, TradeOffer[] Offers, FieldWork? Field, int? Shift, string? Job, SideJobView? View, ServiceView? Service = null,
-    string? Trucker = null, PlayerId[][]? Convoys = null)
+    string? Trucker = null, PlayerId[][]? Convoys = null, int Parts = 0)
 {
     public static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
 }
@@ -48,7 +48,8 @@ internal sealed class WorkSection(GameSession session) : ISnapshotSection
         var service = session.Machinist?.Describe(id);
         var trucker = session.Freight.Kept(id);
         var convoys = session.Freight.Convoys.Select(c => c.Members.Select(m => m.Player).ToArray()).ToArray();
-        if (run is null && work is null && shift is null && !described && service is null && offers.Length == 0
+        var parts = session.PartsCar.Mask(id);
+        if (parts == 0 && run is null && work is null && shift is null && !described && service is null && offers.Length == 0
             && trucker is null && convoys.Length == 0) return null;
         // rounded, so that a record is not sent again for every hundredth of a second
         if (described) (_view.TimeLeft, _view.ShiftLeft) = (Round(_view.TimeLeft), Round(_view.ShiftLeft));
@@ -57,7 +58,7 @@ internal sealed class WorkSection(GameSession session) : ISnapshotSection
                 Math.Floor(run.Elapsed), run.Damage, run.PriceLeft),
             offers,
             work is null ? null : new FieldWork(work.Field, work.Task, work.Rows, string.Concat(work.Cells.Select(c => c ? '1' : '0')), work.Count, work.Quality),
-            shift, described ? _view.Job : session.Economy.Jobs.JobOf(id), described ? _view : null, service, trucker, convoys.Length > 0 ? convoys : null);
+            shift, described ? _view.Job : session.Economy.Jobs.JobOf(id), described ? _view : null, service, trucker, convoys.Length > 0 ? convoys : null, parts);
     }
 
     private static double? Round(double? seconds) => seconds is { } s ? Math.Ceiling(s) : null;

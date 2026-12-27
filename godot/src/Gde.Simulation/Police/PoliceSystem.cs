@@ -464,6 +464,8 @@ public sealed partial class PoliceSystem : ISystem
         }
         if (file.Seen)
         {
+            var driving = _surroundings.InVehicle(file.Player);
+            Hint(file, driving ? 1 : 2, driving ? PoliceText.HintRespray : PoliceText.HintRun, context);
             MarkSeen(file, player);
             return;
         }
@@ -494,10 +496,21 @@ public sealed partial class PoliceSystem : ISystem
         file.SearchRadius = Math.Max(Rules.SearchMinRadius, file.SearchRadius - level.Shrink * delta);
         var outside = player.Position.DistanceTo(file.SearchCenter) > file.SearchRadius;
         var mismatch = appearance != file.Described || inVehicle != file.DescribedInVehicle;
+        if (!mismatch) Hint(file, 4, PoliceText.HintSearch, context);
+        else if (file.DescribedInVehicle) Hint(file, inVehicle ? 8 : 16, inVehicle ? PoliceText.HintOtherVehicle : PoliceText.HintOnFoot, context);
+        else if (!inVehicle) Hint(file, 32, PoliceText.HintOutfit, context);
         file.Decay += delta * (outside ? 2 : 1) * (mismatch ? Rules.MismatchDecay : 1);
         if (file.Decay < level.Cooldown * Settings.Escape) return;
         if (file.Stars == 1) context.Publish(new PoliceNotice(file.Player, PoliceText.Escaped));
         SetStars(file, file.Stars - 1, context);
+    }
+
+    // the how and why of shaking them off, the first time it matters
+    private static void Hint(PlayerFile file, int bit, TextKey text, SimContext context)
+    {
+        if ((file.Hinted & bit) != 0) return;
+        file.Hinted |= bit;
+        context.Publish(new PoliceNotice(file.Player, text));
     }
 
     // ---- arrest (police.js updateBust) ----

@@ -7,6 +7,8 @@ public struct DriveInput
     public double Throttle, Steer, Brake, Pitch, Yaw;
     public bool Sprint, Assist, Horn, GearDown;
     public int Flaps;
+    /// <summary>The trick key of a bicycle.</summary>
+    public bool Trick;
 }
 
 /// <summary>What the upgrades of its owner do to a vehicle (factors on the catalogue figures).</summary>
@@ -50,6 +52,9 @@ public sealed class Vehicle
     public double Hop, HopSpeed;
     public double Health = 100;
     public double Fuel;
+    /// <summary>Where it was hit; decides the loose parts.</summary>
+    public VehicleDents Dents;
+    public BikeTricks Bike;
     public double BurnLeft;
     public double Lever;
     public double Rotor;
