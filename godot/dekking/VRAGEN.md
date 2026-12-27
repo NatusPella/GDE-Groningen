@@ -1,6 +1,6 @@
 # Vragen over wat niet is overgenomen
 
-Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen. Wat spelers merken staat eerst. Antwoorden kan kort, bijvoorbeeld "1 ja, 2 ja, 12 nee". Vraag 2 en 10 komen niet uit zulke regels maar uit ontbrekende onderdelen en de bouwstap.
+Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen. Wat spelers merken staat eerst. Antwoorden kan kort, bijvoorbeeld "1 ja, 2 ja, 12 nee". Vraag 2 en 11 komen niet uit zulke regels maar uit ontbrekende onderdelen en de bouwstap.
 
 ## 1. Mag de webversie (spelen in de browser) vervallen?
 
@@ -54,7 +54,16 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Bij ja:** Geen zichtbaar verlies in het normale verhaal. Oude saves die nog op de oude stap staan lopen via de nieuwe missie M01.
 - **Bij nee:** Elk onderdeel moet alsnog gebouwd en ingesproken of getest worden (S tot M per stuk).
 
-## 7. Mag de benchmark voor spelers vervallen?
+## 7. Mag de automatische doorspeeltest van het hele verhaal later komen?
+
+- **Gaat over** (2 registerregels): De verhaaltest en ketentest van de webversie. Godot heeft nu eigen tests per onderdeel.
+- **Voorbeelden:** Geautomatiseerde verhaaltest.
+- **Modules:** storyketentest.js, storytest.js.
+- **Aanbeveling:** Nee: bouw hem vóór de release, want een vastloper in het verhaal raakt elke speler.
+- **Bij ja:** Vastlopers komen pas bij spelers of handmatig spelen aan het licht.
+- **Bij nee:** Er komt een automatische doorspeeltest in Godot (omvang M) voor de release.
+
+## 8. Mag de benchmark voor spelers vervallen?
 
 - **Gaat over** (5 registerregels): De benchmarkschermen, vaste route, rapport en kwaliteitsadvies. Godot stelt de resolutie zelf bij.
 - **Voorbeelden:** Benchmark-keuzes en rapportmodel; Benchmark raakt je opslag niet; Benchmarkschermen; Benchmark start pas als de wereld geladen is.
@@ -63,7 +72,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Bij ja:** Spelers kunnen hun pc niet meer laten doormeten; ze kiezen zelf een kwaliteitsstand of vertrouwen op automatisch.
 - **Bij nee:** De benchmark wordt nagebouwd (omvang M); handig bij klachten over haperen.
 
-## 8. Mogen kleine vangnetten en visuele correcties van de oude versie vervallen tot iemand het in beeld mist?
+## 9. Mogen kleine vangnetten en visuele correcties van de oude versie vervallen tot iemand het in beeld mist?
 
 - **Gaat over** (11 registerregels): Boot in de opening op het water, doorsteken in interieurs, gebaren die een keer spelen, golficonen, rompvorm, geluidsniveaus per muziekstuk, dubbel water, opruimen van dubbele voertuigen en kapotte posities. Een deel is nog niet in beeld bekeken.
 - **Voorbeelden:** Dubbele voertuigen periodiek opruimen; Grens op diermodelschaal uit netwerkberichten; Verre eigen voertuigen laten inslapen; NaN-posities uit lijsten opruimen.
@@ -72,7 +81,7 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Bij ja:** Er kunnen kleine zichtbare of hoorbare foutjes zijn die pas bij het spelen opvallen.
 - **Bij nee:** Alles eerst een voor een nakijken en waar nodig nabouwen voor de release (samen omvang M).
 
-## 9. Mag de eis van een LOD-register per model vervallen?
+## 10. Mag de eis van een LOD-register per model vervallen?
 
 - **Gaat over** (1 registerregels): Het register met 2 tot 3 detailniveaus per model. Godot en de baker regelen detail op afstand zelf.
 - **Voorbeelden:** Register van LOD-niveaus per model.
@@ -81,14 +90,14 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Bij ja:** Geen controle meer dat elk model lichtere versies heeft; zware modellen vallen pas op in de fps-meting.
 - **Bij nee:** Register en niveaus worden overgenomen en gecontroleerd in de baker (omvang M); mogelijk betere fps op zwakke pc's.
 
-## 10. Mag de baker voorlopig JavaScript uit game/js blijven draaien?
+## 11. Mag de baker voorlopig JavaScript uit game/js blijven draaien?
 
 - **Gaat over** (geen "niet-overgenomen"-regels): De bouwstap die de Godot-wereld, voertuigen, kleding, interieurs, verhaal en iconen maakt, laadt modules uit game/js via Node. Dit is geen registerregel maar geldt voor het bouwen (scenery_export, detail_export, hero_export, kit_export, godot/tools/*-bake, story). De speler merkt er niets van.
 - **Aanbeveling:** Ja, voorlopig; game/js niet verwijderen. Later per exporter omzetten of de uitvoer als vaste data bewaren.
 - **Bij ja:** Node en game/js blijven nodig om te bouwen. Een wijziging in game/js kan de Godot-wereld veranderen.
 - **Bij nee:** De bouwers moeten naar C# of naar bevroren databestanden voordat game/js weg kan (omvang L).
 
-## 11. Mag de trailermontage vervallen in Godot?
+## 12. Mag de trailermontage vervallen in Godot?
 
 - **Gaat over** (4 registerregels): Het opnamegereedschap voor trailer en opening. De opening zelf is een film in het spel.
 - **Voorbeelden:** Trailer- en openingsmontage voor promotie.
@@ -96,15 +105,6 @@ Uit het register: 177 regels "niet-overgenomen", samengevat tot 15 ja/nee-vragen
 - **Aanbeveling:** Ja; bouwen als er een nieuwe trailer nodig is.
 - **Bij ja:** Een nieuwe trailer kan niet op dezelfde manier worden opgenomen.
 - **Bij nee:** Opnametooling opnieuw bouwen (omvang M).
-
-## 12. Mag de automatische doorspeeltest van het hele verhaal later komen?
-
-- **Gaat over** (2 registerregels): De verhaaltest en ketentest van de webversie. Godot heeft nu eigen tests per onderdeel.
-- **Voorbeelden:** Geautomatiseerde verhaaltest.
-- **Modules:** storyketentest.js, storytest.js.
-- **Aanbeveling:** Nee: bouw hem vóór de release, want een vastloper in het verhaal raakt elke speler.
-- **Bij ja:** Vastlopers komen pas bij spelers of handmatig spelen aan het licht.
-- **Bij nee:** Er komt een automatische doorspeeltest in Godot (omvang M) voor de release.
 
 ## 13. Mag techniek die alleen bij de browser of de JavaScript-code hoort vervallen?
 
