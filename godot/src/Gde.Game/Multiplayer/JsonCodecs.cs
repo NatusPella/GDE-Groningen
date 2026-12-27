@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Gde.Core;
 using Gde.Net;
 
@@ -13,7 +14,34 @@ namespace Gde.Game.Multiplayer;
 public static class JsonCodecs
 {
     private const int MaxBytes = 8192;
-    private static readonly JsonSerializerOptions Options = new() { IncludeFields = false };
+    // strict: what comes over the line is untrusted, and one null text or 1e999 would break the host or its save
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        IncludeFields = false,
+        AllowDuplicateProperties = false,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        Converters = { new FiniteDouble(), new FiniteSingle() },
+    };
+
+    /// <summary>No number in the game is anywhere near this; beyond it sums overflow to infinity.</summary>
+    private const double MaxNumber = 1e12;
+
+    private sealed class FiniteDouble : JsonConverter<double>
+    {
+        public override double Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
+            reader.GetDouble() is var v && Math.Abs(v) <= MaxNumber ? v : throw new JsonException("number out of range");
+
+        public override void Write(Utf8JsonWriter writer, double value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+    }
+
+    private sealed class FiniteSingle : JsonConverter<float>
+    {
+        public override float Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
+            reader.GetSingle() is var v && Math.Abs(v) <= MaxNumber ? v : throw new JsonException("number out of range");
+
+        public override void Write(Utf8JsonWriter writer, float value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+    }
 
     // an old save is far too big for a command; a guest brings it along before joining
     private static readonly HashSet<string> Excluded = ["ImportGameCommand", "MoveCommand"];
@@ -41,7 +69,7 @@ public static class JsonCodecs
             if (message is not null && sender is { } player) type.GetProperty("Player")!.SetValue(message, player);
             return message;
         }
-        catch (Exception e) when (e is JsonException or NotSupportedException or ArgumentException)
+        catch (Exception e) when (e is JsonException or NotSupportedException or ArgumentException or InvalidOperationException or FormatException or NullReferenceException)
         {
             return null;
         }

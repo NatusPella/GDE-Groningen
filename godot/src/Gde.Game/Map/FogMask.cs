@@ -26,6 +26,13 @@ public sealed class FogMask
         return i >= 0 && j >= 0 && i < Width && j < Height && _bits[j * Width + i] != 0;
     }
 
+    /// <summary>Also sees what <paramref name="other"/> saw.</summary>
+    public void Add(FogMask other)
+    {
+        for (var i = 0; i < _bits.Length; i++)
+            if (other._bits[i] != 0 && _bits[i] == 0) { _bits[i] = 1; Count++; Stamp++; }
+    }
+
     /// <summary>Reveals the cells whose middle lies in the circle; returns how many were new.</summary>
     public int Reveal(double x, double y, double radius)
     {

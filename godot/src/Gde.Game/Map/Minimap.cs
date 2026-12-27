@@ -87,7 +87,8 @@ public partial class Minimap : Control
 
     private void Paint(MapCanvas canvas)
     {
-        if (_state.Map is not { } map) return;
+        // the engine draws a minimap built during a film before its first _Process: there is no view yet
+        if (_state.Map is not { } map || _view.Scale <= 0) return;
         _state.Images?.Base(canvas, _view, Side);
         // one new tile a frame: the minimap is drawn during play
         MapPainter.Land(canvas, map, _view, Side, _state.Layers.On("buildings"), true, newTiles: 1);
