@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench), --report=file, --speed=m/s,
 /// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
-/// --address=ip, --name=text.
+/// --address=ip, --name=text. With --server it is the dedicated server (Server/ServerNode.cs).
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
 /// </summary>
 public partial class Main : Node3D
@@ -29,6 +29,15 @@ public partial class Main : Node3D
     {
         ErrorLog.Install();
         var args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+        // the dedicated server: the same game, without anything of the scene
+        if (args.ContainsKey("--server"))
+        {
+            SetProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new Server.ServerNode(args));
+            return;
+        }
         var data = args.GetValueOrDefault("--data") ?? DefaultData();
         _bench = Number(args, "--bench", 0);
         _report = args.GetValueOrDefault("--report");

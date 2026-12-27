@@ -13,6 +13,7 @@ public sealed class EnetLink : IDisposable
 {
     public const int DefaultPort = 24640;
     private const int PortTries = 4, Channels = 1;
+    private const ulong GoodbyeMs = 250;
 
     // turns an address into a number that says nothing outside this run
     private static readonly byte[] Salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
@@ -21,6 +22,8 @@ public sealed class EnetLink : IDisposable
     private readonly Dictionary<ulong, Transport> _peers = [];
     private readonly Action<ITransport>? _accept;
     private bool _disposed;
+    // closed peers that are told to disconnect a moment later, see Transport.Close
+    private readonly List<(ENetPacketPeer Peer, ulong At)> _closing = [];
 
     private EnetLink(Action<ITransport>? accept) => _accept = accept;
 
@@ -39,10 +42,10 @@ public sealed class EnetLink : IDisposable
     }
 
     /// <summary>Listens on exactly this port: the one the router already maps.</summary>
-    public static EnetLink? ListenOn(Action<ITransport> accept, int port)
+    public static EnetLink? ListenOn(Action<ITransport> accept, int port, string bind = "0.0.0.0")
     {
         var link = new EnetLink(accept) { Port = port };
-        if (link._connection.CreateHostBound("0.0.0.0", port, Protocol.MaxPlayers * 2, Channels) == Error.Ok) return link;
+        if (link._connection.CreateHostBound(bind, port, Protocol.MaxPlayers * 2, Channels) == Error.Ok) return link;
         link._disposed = true;
         return null;
     }
@@ -67,10 +70,16 @@ public sealed class EnetLink : IDisposable
         return (link, link.Add(peer));
     }
 
-    private Transport Add(ENetPacketPeer peer) => _peers[peer.GetInstanceId()] = new Transport(peer);
+    private Transport Add(ENetPacketPeer peer) => _peers[peer.GetInstanceId()] = new Transport(this, peer);
 
     public void Poll()
     {
+        while (!_disposed && _closing.Count > 0 && _closing[0].At <= Time.GetTicksMsec())
+        {
+            var closed = _closing[0].Peer;
+            _closing.RemoveAt(0);
+            if (closed.GetState() == ENetPacketPeer.PeerState.Connected) closed.PeerDisconnectLater();
+        }
         while (!_disposed)
         {
             var happened = _connection.Service();
@@ -108,7 +117,7 @@ public sealed class EnetLink : IDisposable
         _disposed = true;
     }
 
-    private sealed class Transport(ENetPacketPeer peer) : ITransport
+    private sealed class Transport(EnetLink link, ENetPacketPeer peer) : ITransport
     {
         public readonly Queue<byte[]> Inbox = new();
         private bool _closed;
@@ -129,7 +138,9 @@ public sealed class EnetLink : IDisposable
         {
             if (_closed) return;
             _closed = true;
-            if (peer.GetState() == ENetPacketPeer.PeerState.Connected) peer.PeerDisconnectLater();
+            // not at once: a disconnect that arrives together with the goodbye makes the other side's ENet throw
+            // the unread goodbye away. A link that is disposed first says nothing but the goodbye.
+            if (peer.GetState() == ENetPacketPeer.PeerState.Connected) link._closing.Add((peer, Time.GetTicksMsec() + GoodbyeMs));
             else peer.Reset();
         }
     }

@@ -1,40 +1,66 @@
-extern alias server;
-
-using System.Net;
-using System.Security.Cryptography;
+using System.Text;
 using Gde.Core;
 using Gde.Net;
-using server::Gde.Server;
-using Live = server::Gde.Game;
+using Gde.Linked.Multiplayer;
+using Gde.Linked.Server;
 
 namespace Gde.Tests;
 
-/// <summary>The dedicated server, over UDP on the loopback address and free ports only.</summary>
+/// <summary>
+/// The logic of the dedicated server over links in memory. The server itself runs headless in Godot; that is
+/// tested end to end by scripts/server_test.sh.
+/// </summary>
 public static class ServerTests
 {
     private const string Code = "ABC23456";
 
+    private sealed class Side(HostSession session) : IServerSide
+    {
+        public HostSession Session => session;
+        public int Port => 1;
+        public void Step() => session.Step();
+        public void End() => session.End();
+        public void Dispose() { }
+    }
+
     private sealed class Run : IDisposable
     {
-        public readonly NetSide Side = new();
+        public readonly NetSide World = new();
         public readonly DedicatedServer Server;
+        private readonly List<MemoryLink> _links = [];
 
-        public Run(string saves, string code = Code) =>
-            Server = DedicatedServer.Open(Side.Sim, Side.Registry, new ServerSettings(NetRig.Info, saves) { Address = IPAddress.Loopback, Code = code });
+        public Run(string saves, string code = Code)
+        {
+            var settings = new ServerSettings(saves)
+            {
+                Code = code, NewCode = () => "NEW" + Random.Shared.Next(10000, 100000),
+                ParseCode = typed => typed.Length == 8 ? typed : null,
+            };
+            Server = DedicatedServer.Open(World.Sim, settings, (saved, room) =>
+            {
+                var options = new HostOptions(NetRig.Info) { Password = room, NewPassword = () => "XYZ98765" };
+                return new Side(saved is null
+                    ? new HostSession(World.Sim, World.Registry, options)
+                    : HostSession.Resume(saved, World.Sim, World.Registry, options, localPlayer: null));
+            });
+        }
 
-        public ClientSession Join(string name, string token = "", string code = Code) => new(
-            new UdpClientTransport(new IPEndPoint(IPAddress.Loopback, Server.Port)),
-            NetSide.NewRegistry(), new ClientOptions(NetRig.Info) { Name = name, Token = token, Password = code });
+        public ClientSession Join(string name, string token = "", string code = Code)
+        {
+            var link = new MemoryLink(0.02, 0, 0, (ulong)_links.Count + 7);
+            _links.Add(link);
+            Server.Session.Accept(link.B);
+            return new ClientSession(link.A, NetSide.NewRegistry(), new ClientOptions(NetRig.Info) { Name = name, Token = token, Password = code });
+        }
 
-        /// <summary>Runs both sides until it is true; loopback needs no real time.</summary>
         public void Until(Func<bool> done, string what, params ClientSession[] clients)
         {
             for (var i = 0; i < 600; i++)
             {
+                foreach (var link in _links) link.Advance(Simulation.TickSeconds);
                 Server.Step();
                 foreach (var c in clients) c.Update(Simulation.TickSeconds);
                 if (done()) return;
-                Thread.Sleep(1);
             }
             throw new InvalidOperationException("did not happen: " + what);
         }
@@ -43,48 +69,6 @@ public static class ServerTests
     }
 
     private static string Temporary() => Directory.CreateTempSubdirectory("gde-server").FullName;
-
-    [Test]
-    public static void LargePacketsCrossInParts()
-    {
-        using var listener = new Listening();
-        var client = new UdpClientTransport(new IPEndPoint(IPAddress.Loopback, listener.Udp.Port));
-        var hello = new PacketWriter();
-        Protocol.Begin(hello, PacketType.Hello);
-        client.Send(hello.Span);
-        listener.Until(() => listener.Accepted is not null);
-        var large = RandomNumberGenerator.GetBytes(20_000);
-        byte[] back = [], data = [];
-        listener.Accepted!.TryReceive(out _);
-        client.Send(large);
-        listener.Until(() => listener.Accepted.TryReceive(out back));
-        Check.That(back.SequenceEqual(large), "to the server");
-        listener.Accepted.Send(large);
-        listener.Until(() => client.TryReceive(out data));
-        Check.That(data.SequenceEqual(large), "to the client");
-        client.Close();
-    }
-
-    private sealed class Listening : IDisposable
-    {
-        public ITransport? Accepted;
-        public readonly UdpListener Udp;
-
-        public Listening() => Udp = new UdpListener(IPAddress.Loopback, 0, t => Accepted = t);
-
-        public void Until(Func<bool> done)
-        {
-            for (var i = 0; i < 500; i++)
-            {
-                Udp.Poll();
-                if (done()) return;
-                Thread.Sleep(1);
-            }
-            throw new InvalidOperationException("nothing arrived");
-        }
-
-        public void Dispose() => Udp.Dispose();
-    }
 
     [Test]
     public static void RestartKeepsWorldAndSeats()
@@ -98,20 +82,19 @@ public static class ServerTests
             var guest = run.Join("een");
             run.Until(() => guest.Status == ClientStatus.Joined, "join", guest);
             guest.Submit(new NetCountCommand(guest.Player, 5));
-            run.Until(() => run.Side.Tally.Counts.GetValueOrDefault(guest.Player.Value) == 5, "command", guest);
+            run.Until(() => run.World.Tally.Counts.GetValueOrDefault(guest.Player.Value) == 5, "command", guest);
             (token, player, session) = (guest.Token, guest.Player, guest.SessionId);
             Check.That(run.Server.Stop(), "saved on stop");
         }
         var file = File.ReadAllText(Path.Combine(saves, "slot-1.json"));
         Check.That(!file.Contains(token), "no session token in the save");
-        Check.That(!file.Contains("127.0.0.1"), "no address in the save");
 
         // no code given: the saved one stays
         using (var run = new Run(saves, code: ""))
         {
             Check.That(run.Server.Resumed, "resumed");
             Check.Equal(Code, run.Server.Code, "code");
-            Check.Equal(5, run.Side.Tally.Counts[player.Value], "world");
+            Check.Equal(5, run.World.Tally.Counts[player.Value], "world");
             var stranger = run.Join("twee");
             var again = run.Join("een", token);
             run.Until(() => again.Status == ClientStatus.Joined && stranger.Status == ClientStatus.Joined, "rejoin", again, stranger);
@@ -154,7 +137,6 @@ public static class ServerTests
         console.Run("stop");
         Check.That(console.StopRequested, "stop");
         Check.That(!output.ToString().Contains("server."), "every key has a text:\n" + output);
-        Check.That(!output.ToString().Contains("127.0.0.1"), "no address on the console");
     }
 
     [Test]
@@ -178,38 +160,33 @@ public static class ServerTests
     [Test]
     public static void RoomCodeAndSeatsAreNotShared()
     {
-        Check.That(!ServerGame.Shared("server.seats"), "seats");
-        Check.That(!ServerGame.Shared("traffic") && !ServerGame.Shared("pedestrians"), "the streets come with the snapshots");
-        Check.That(ServerGame.Shared("economy.wallet"), "money");
+        Func<string, bool> shared = HostRules.Shared;
+        Check.That(!shared("server.seats"), "seats");
+        Check.That(!shared("traffic") && !shared("pedestrians"), "the streets come with the snapshots");
+        Check.That(shared("economy.wallet"), "money");
     }
 
     [Test]
-    public static void GameReplicatesFromTheServer()
+    public static void ConfigurationIsPrivateAndCheckedPerField()
     {
-        var world = Check.World();
-        var data = Path.Combine(RulesSource.Godot, "data-src");
-        Live.GameSession Open() => ServerGame.Load(world, data, Temporary(), Path.Combine(RulesSource.Repo, "game"));
+        var errors = new List<ConfigError>();
+        var config = ServerConfig.Parse("{}", errors);
+        Check.That(errors.Count == 0 && !config.Public && !config.Internet && !config.Upnp, "private by default");
 
-        using var server = ServerGame.Open(Open(), new ServerSettings(NetRig.Info, Temporary()) { Address = IPAddress.Loopback, Code = Code });
+        // the example file of the server of the JavaScript game loads, apart from nothing
+        config = ServerConfig.Parse(File.ReadAllText(Path.Combine(RulesSource.Repo, "server", "server.config.json")), errors);
+        Check.That(errors.Count == 0, "the old example: " + string.Join(", ", errors.Select(e => e.Key.Id + " " + e.Detail)));
+        Check.Equal(41234, config.Port, "port");
 
-        var mine = Open();
-        var client = new ClientSession(new UdpClientTransport(new IPEndPoint(IPAddress.Loopback, server.Port)),
-            Live.Multiplayer.Replication.Create(mine), new ClientOptions(NetRig.Info) { Password = Code });
-        var seen = new List<long>();
-        System.Text.Json.Nodes.JsonObject? shared = null;
-        for (var i = 0; i < 300; i++)
-        {
-            server.Step();
-            client.Update(Simulation.TickSeconds);
-            if (shared is null && client.TryTakeState(out var state)) shared = state;
-            Thread.Sleep(2);
-        }
-        var systems = shared?["systems"]?.AsObject();
-        Check.That(systems is { Count: > 0 }, "a guest gets the shared state");
-        Check.That(systems!.All(s => ServerGame.Shared(s.Key)), "nothing the server keeps to itself");
-        Check.That(!shared!.ToJsonString().Contains(Code), "no room code in the shared state");
-        Check.That(client.View.TryGetPlayer(client.Player, out var me) && me.Position.DistanceTo(ServerGame.Start) < 1, "a place to stand");
-        client.View.Ids("game.traffic", seen);
-        Check.That(seen.Count > 0, "traffic around the player");
+        ServerConfig.Parse("""{"wachtwoord":"geheim","poort":9,"raar":1,"openbaar":true,"staatBestand":"x.json"}""", errors);
+        var keys = errors.Select(e => e.Key.Id).Order().ToArray();
+        Check.That(keys.SequenceEqual(new[] { "server.config.no_name", "server.config.password", "server.config.state_file", "server.config.unknown", "server.config.wrong" }),
+            "errors: " + string.Join(", ", keys));
+
+        var texts = ServerTexts.Load(Path.Combine(RulesSource.Godot, "text", "server.nl.json"));
+        foreach (var error in errors) Check.That(!texts.Get(error.Key, error.Detail).StartsWith("server."), "a text for " + error.Key.Id);
+
+        errors.Clear();
+        Check.That(ServerConfig.Parse("""{"openbaar":true,"sessienaam":"Zomeravond"}""", errors).Internet && errors.Count == 0, "public means over the internet");
     }
 }

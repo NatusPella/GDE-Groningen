@@ -3,7 +3,6 @@
     <Project Path="src/Gde.Core/Gde.Core.csproj" />
     <Project Path="src/Gde.Game/Gde.Game.csproj" />
     <Project Path="src/Gde.Net/Gde.Net.csproj" />
-    <Project Path="src/Gde.Server/Gde.Server.csproj" />
     <Project Path="src/Gde.Simulation/Gde.Simulation.csproj" />
     <Project Path="src/Gde.World/Gde.World.csproj" />
   </Folder>

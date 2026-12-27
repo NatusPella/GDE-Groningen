@@ -27,12 +27,15 @@ public partial class LanTest : Node
     private bool _voted, _staged;
     private VoteOutcome? _outcome;
     private bool _hosting;
+    private double _patience;
 
     public override void _Ready()
     {
         Engine.MaxFps = 60;
         _args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         _hosting = _args["--role"] == "host";
+        // a slow machine needs longer for two clients and a server that restarts
+        _patience = _args.GetValueOrDefault("--scenario") switch { "dedicated" => 300, "three" => 150, _ => 60 };
         var world = _args["--world"];
         _session = new GameSession(world, GamePaths.DataSource(), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
         _lan = new LanGame(_session, world, new PlayerId(1));
@@ -82,7 +85,7 @@ public partial class LanTest : Node
             Drive();
             _lan.Tick();
         }
-        if (_time > (Three ? 150 : 60)) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
+        if (_time > _patience) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
         else if (Three) ThreeSides();
         else if (_hosting) Host();
         else Guest();
@@ -154,7 +157,7 @@ public partial class LanTest : Node
 
     private void Drive()
     {
-        if (_hosting || _lan.Guest is not { } guest || !guest.TryGetMe(out var me)) return;
+        if (_hosting || _args.GetValueOrDefault("--scenario") == "dedicated" || _lan.Guest is not { } guest || !guest.TryGetMe(out var me)) return;
         var seated = guest.TryGetMyVehicle(out var mine);
         _lan.Submit(new MoveCommand(_lan.Me, seated ? mine.Position : me.Position, me.Heading));
         if (seated && _phase == 2) _lan.Submit(new DriveCommand(_lan.Me, Throttle: 1));

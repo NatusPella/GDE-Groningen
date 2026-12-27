@@ -49,12 +49,12 @@ public sealed class RoomBeacon : IDisposable
 
     private RoomBeacon(PacketPeerUdp socket, string code, int gamePort) => (_socket, _code, _gamePort) = (socket, code, gamePort);
 
-    public static RoomBeacon? Start(string code, int gamePort)
+    public static RoomBeacon? Start(string code, int gamePort, string bind = "0.0.0.0")
     {
         for (var i = 0; i < Discovery.PortTries; i++)
         {
             var socket = new PacketPeerUdp();
-            if (socket.Bind(Discovery.Port + i, "0.0.0.0") == Error.Ok) return new RoomBeacon(socket, code, gamePort);
+            if (socket.Bind(Discovery.Port + i, bind) == Error.Ok) return new RoomBeacon(socket, code, gamePort);
         }
         return null;
     }
