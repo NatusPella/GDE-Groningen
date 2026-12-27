@@ -41,6 +41,42 @@ public static class WorldTests
     }
 
     [Test]
+    public static void BakedTileRoundTripKeepsSigns()
+    {
+        var cell = new BakedCell { X = 1, Y = 2 };
+        var sign = new BakedSign(1, 2, 3, 0.5f, 0.26f, 2.4f, 0x123456, "Bakkerij de Gouden Korst");
+        cell.Signs.Add(sign);
+        var path = Path.GetTempFileName();
+        try
+        {
+            BakedTileFile.Write(path, [cell]);
+            Check.Equal(sign, BakedTileFile.Read(path).Single().Signs.Single());
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>A bake from before the signs stays readable.</summary>
+    [Test]
+    public static void BakedTileWithoutSignsStillReads()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            using (var file = File.Create(path))
+            {
+                file.Write("GTL2"u8);
+                using var w = new BinaryWriter(new System.IO.Compression.BrotliStream(file, System.IO.Compression.CompressionLevel.Fastest));
+                // one empty cell: x, y, no meshes, no instances
+                foreach (var v in (int[])[1, 4, 5, 0, 0]) w.Write(v);
+            }
+            var cell = BakedTileFile.Read(path).Single();
+            Check.Equal(4, cell.X);
+            Check.Equal(0, cell.Signs.Count);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Test]
     public static void CarvingTakesTheHoleArea()
     {
         var holes = new TriangleSet();

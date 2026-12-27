@@ -43,6 +43,9 @@ public static class Props
         public Builder Blob(float x, float y, float z, float radius, float height, Color color) =>
             Append(new SphereMesh { Radius = radius, Height = height, RadialSegments = 7, Rings = 3 }, new Transform3D(Basis.Identity, new Vector3(x, y, z)), color);
 
+        public Builder Canopy(float x, float y, float z, float radius, float height, Color color) =>
+            Append(new SphereMesh { Radius = radius, Height = height, RadialSegments = 4, Rings = 1 }, new Transform3D(Basis.Identity, new Vector3(x, y, z)), color);
+
         public Mesh Build()
         {
             var arrays = new Godot.Collections.Array();
@@ -79,6 +82,10 @@ public static class Props
                 break;
             case InstanceKind.SmallTree:
                 b.Post(0, 0, 0, 4, 0.45f, Trunk).Blob(0, 6.6f, 0, 3.6f, 6.6f, new(0.36f, 0.54f, 0.25f));
+                break;
+            case InstanceKind.FarTree:
+                // no trunk and very few faces: thousands of these are on screen at once
+                b.Canopy(0, 5, 0, 5.5f, 9, new(0.29f, 0.46f, 0.22f));
                 break;
             case InstanceKind.Lamp:
                 b.Post(0, 0, 0, 7, 0.09f, Metal).Box(0, 7, 0.8f, 0.08f, 0.08f, 1.6f, Metal).Box(0, 6.92f, 1.55f, 0.28f, 0.14f, 0.5f, Light);
@@ -154,6 +161,7 @@ public static class Props
     public static float Range(InstanceKind kind) => kind switch
     {
         InstanceKind.Tree or InstanceKind.Conifer or InstanceKind.Poplar or InstanceKind.Willow or InstanceKind.Birch or InstanceKind.SmallTree => 900,
+        InstanceKind.FarTree => 3000,
         InstanceKind.Lamp or InstanceKind.Mast or InstanceKind.CatenaryPole or InstanceKind.Column or InstanceKind.Shelter => 450,
         InstanceKind.Lantern or InstanceKind.PathLamp or InstanceKind.TrafficLight or InstanceKind.Container or InstanceKind.Playground => 300,
         _ => 180,

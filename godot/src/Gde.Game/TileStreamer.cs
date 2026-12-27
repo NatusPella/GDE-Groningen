@@ -12,7 +12,7 @@ namespace Gde.Game;
 /// </summary>
 public sealed class TileStreamer(World3D world, string directory, BakedManifest manifest)
 {
-    private const double LoadRadius = 1600, UnloadRadius = 1900, SolidRadius = 300, FarRadius = 5000, FarUnloadRadius = 5600,
+    private const double LoadRadius = 1600, UnloadRadius = 1900, SolidRadius = 300, SignRadius = 130, TreeSwitch = 1050, FarRadius = 5000, FarUnloadRadius = 5600,
         HorizonRadius = 30000, HorizonUnloadRadius = 34000;
     private const int Readers = 3, UploadBacklog = 48;
     private const double Block = 1000.0 * BakedTileFile.HorizonBlock;
@@ -21,7 +21,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices);
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
     private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
-    private sealed record CellData(Vector2 Centre, Vector3[] Solid, System.Numerics.Vector3[] Drive);
+    private sealed record CellData(Vector2 Centre, Vector3[] Solid, System.Numerics.Vector3[] Drive, BakedSign[] Signs);
     private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts);
 
     private sealed class Cell
@@ -34,6 +34,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         public System.Numerics.Vector3[] Drive = [];
         public Rid Body;
         public ConcavePolygonShape3D? Shape;
+        public BakedSign[] Signs = [];
+        public readonly List<Rid> Lettering = [];
     }
 
     private enum Level { Near, Far, Horizon }
@@ -64,6 +66,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>Told of the street lamps of near cells, so they shine at night.</summary>
     public Atmosphere.AtmosphereDirector? Lamps { get; set; }
     private readonly Dictionary<InstanceKind, Mesh> _props = [];
+    // one mesh per line of text on a board, shared by every board that says the same
+    private readonly Dictionary<(string, float, uint), (TextMesh Mesh, float Width)> _letters = [];
+    private readonly Font _font = GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
     private readonly bool _hasFar = Directory.Exists(Path.Combine(directory, "far"));
 
     public double WorstUploadMs { get; private set; }
@@ -129,6 +134,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         CutHorizon(x, y);
         UpdateSolids(x, y, started);
+        UpdateSigns(x, y, started, loading);
     }
 
     private void Accept(TileData data)
@@ -136,7 +142,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var tile = data.Tile;
         if (tile.Gone) return;
         foreach (var cell in data.Cells)
-            tile.Cells.Add(new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, Drive = cell.Drive });
+            tile.Cells.Add(new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, Drive = cell.Drive, Signs = cell.Signs });
         tile.Pending = data.Parts.Count;
         foreach (var part in data.Parts) _uploads.Enqueue((tile, part));
         // an empty tile has nothing to swap in
@@ -253,7 +259,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             }
             foreach (var (kind, items) in cell.Instances) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
-            cells.Add(new CellData(centre, solid, drive));
+            cells.Add(new CellData(centre, solid, drive, cell.Signs.ToArray()));
         }
         return new TileData(tile, cells, parts);
     }
@@ -301,7 +307,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         if (tile.Level == Level.Near) Lamps?.AddLamps(cell, cell.X, cell.Y, part.Kind, items);
         // the range is measured from the middle of the instances, a cell reaches further than that
-        Range(Add(cell, multi), 0, Props.Range(part.Kind) + 150);
+        // near tiles show the single trees up to here and the clumps beyond; far tiles only have clumps
+        var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
+        var added = Add(cell, multi);
+        if (part.Kind == InstanceKind.FarTree) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
+        Range(added, (float)from, Props.Range(part.Kind) + 150);
     }
 
     private Rid Add(Cell cell, Resource resource)
@@ -366,6 +376,72 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         cell.Shape = null;
     }
 
+    // text is only made for the cells close by, and within what is left of the frame's budget
+    private void UpdateSigns(double x, double y, ulong started, bool loading)
+    {
+        foreach (var tile in _tiles.Values)
+        foreach (var cell in tile.Cells)
+        {
+            if (cell.Signs.Length == 0) continue;
+            var dx = Math.Abs(cell.X + cell.Centre.X - x);
+            var dy = Math.Abs(cell.Y + cell.Centre.Y - y);
+            var near = Math.Max(dx, dy) < SignRadius + BakedTileFile.CellSize / 2;
+            if (!near)
+            {
+                if (cell.Lettering.Count > 0 && Math.Max(dx, dy) > SignRadius + BakedTileFile.CellSize) FreeLettering(cell);
+                continue;
+            }
+            // lines are added one by one, a busy cell can take a few frames
+            while (cell.Lettering.Count < cell.Signs.Length)
+            {
+                if (!loading && Time.GetTicksUsec() - started >= BudgetMicroseconds) return;
+                cell.Lettering.Add(Letter(cell, cell.Signs[cell.Lettering.Count]));
+            }
+        }
+    }
+
+    private Rid Letter(Cell cell, BakedSign sign)
+    {
+        const int size = 48;
+        if (!_letters.TryGetValue((sign.Text, sign.Height, sign.Color), out var line))
+        {
+            var mesh = new TextMesh
+            {
+                Text = sign.Text, Font = _font, FontSize = size, PixelSize = sign.Height / size, Depth = 0, CurveStep = 4,
+                Material = Ink(sign.Color),
+            };
+            _letters[(sign.Text, sign.Height, sign.Color)] = line = (mesh, _font.GetStringSize(sign.Text, HorizontalAlignment.Left, -1, size).X * sign.Height / size);
+        }
+        var instance = RenderingServer.InstanceCreate2(line.Mesh.GetRid(), world.Scenario);
+        RenderingServer.InstanceSetTransform(instance, Lettered(cell, sign));
+        RenderingServer.InstanceGeometrySetCastShadowsSetting(instance, RenderingServer.ShadowCastingSetting.Off);
+        Range(instance, 0, (float)SignRadius);
+        return instance;
+    }
+
+    private Transform3D Lettered(Cell cell, BakedSign sign)
+    {
+        var width = _letters[(sign.Text, sign.Height, sign.Color)].Width;
+        var squeeze = width > sign.MaxWidth ? sign.MaxWidth / width : 1;
+        var basis = new Basis(Vector3.Up, sign.Yaw) * Basis.FromScale(new Vector3(squeeze, 1, 1));
+        return Place(cell.X, cell.Y) * new Transform3D(basis, new Vector3(sign.X, sign.Y, sign.Z));
+    }
+
+    private readonly Dictionary<uint, StandardMaterial3D> _inks = [];
+
+    private StandardMaterial3D Ink(uint color)
+    {
+        if (!_inks.TryGetValue(color, out var ink))
+            _inks[color] = ink = new StandardMaterial3D { AlbedoColor = Color.Color8((byte)color, (byte)(color >> 8), (byte)(color >> 16)), Roughness = 0.8f };
+        return ink;
+    }
+
+    private static void FreeLettering(Cell cell)
+    {
+        foreach (var instance in cell.Lettering) RenderingServer.FreeRid(instance);
+        cell.Lettering.Clear();
+    }
+
     // one tile per frame and level
     private void Unload(double x, double y)
     {
@@ -398,6 +474,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         Lamps?.RemoveLamps(cell);
         FreeBody(cell);
+        FreeLettering(cell);
         foreach (var instance in cell.Instances) RenderingServer.FreeRid(instance);
         foreach (var resource in cell.Resources) resource.Dispose();
     }
@@ -411,6 +488,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         {
             var place = Place(cell.X, cell.Y);
             foreach (var instance in cell.Instances) RenderingServer.InstanceSetTransform(instance, place);
+            for (var i = 0; i < cell.Lettering.Count; i++) RenderingServer.InstanceSetTransform(cell.Lettering[i], Lettered(cell, cell.Signs[i]));
             if (cell.Body.IsValid) PhysicsServer3D.BodySetState(cell.Body, PhysicsServer3D.BodyState.Transform, place);
         }
     }
@@ -423,5 +501,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         _horizon.Clear();
         foreach (var prop in _props.Values) prop.Dispose();
         _props.Clear();
+        foreach (var (mesh, _) in _letters.Values) mesh.Dispose();
+        _letters.Clear();
+        foreach (var ink in _inks.Values) ink.Dispose();
+        _inks.Clear();
     }
 }

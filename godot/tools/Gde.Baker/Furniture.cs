@@ -5,8 +5,12 @@ namespace Gde.Baker;
 
 internal sealed partial class TileBaker
 {
+    private const float ClumpSize = 25;
+    private readonly List<Instance> _farTrees = [];
+
     private void Trees(Table t)
     {
+        var clumps = new SortedDictionary<(int, int), (Vector2 Sum, float Height, int Count)>();
         for (var row = 0; row < t.Rows; row++)
         {
             if (t.Points("p", row) is not [var p, ..] || !Inside(p)) continue;
@@ -25,6 +29,19 @@ internal sealed partial class TileBaker
             if (height <= 0) height = kind == InstanceKind.SmallTree ? 55 : 130;
             Instance(kind, at, Terrain(at), height / 100, Style.Unit(p.X, p.Y, 1) * MathF.Tau);
             Trees_++;
+            var key = ((int)MathF.Floor(at.X / ClumpSize), (int)MathF.Floor(at.Y / ClumpSize));
+            var clump = clumps.GetValueOrDefault(key);
+            clumps[key] = (clump.Sum + at, clump.Height + height, clump.Count + 1);
+        }
+        foreach (var (sum, height, count) in clumps.Values)
+        {
+            var at = sum / count;
+            // a clump of several trees is drawn as one, a bit larger than its average tree
+            var scale = height / count / 100 * Math.Clamp(0.7f + 0.15f * count, 0.8f, 1.5f);
+            var yaw = Style.Unit(originX + at.X, originY + at.Y, 1) * MathF.Tau;
+            var ground = Terrain(at);
+            Instance(InstanceKind.FarTree, at, ground, scale, yaw);
+            _farTrees.Add(new Instance(at.X, ground, at.Y, scale, yaw));
         }
     }
 
