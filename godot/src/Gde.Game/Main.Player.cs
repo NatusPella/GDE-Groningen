@@ -234,6 +234,7 @@ public partial class Main
         _speed = 0;
         (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
         _ready = false;
+        _hud?.Jumped();
     }
 
     /// <summary>A save slot was applied to the simulation: take over where the player now is.</summary>

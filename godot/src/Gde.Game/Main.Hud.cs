@@ -32,6 +32,9 @@ public partial class Main
     private void ShowHud(double delta)
     {
         _hud?.Area(_nav?.AreaName ?? "");
+        _arrestLeft = Math.Max(0, _arrestLeft - delta);
+        _hud?.Busy(_wheel is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
+        if (_ready) _hud?.Loaded();
         if (Guest)
         {
             ShowGuestHud();
@@ -56,6 +59,7 @@ public partial class Main
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
         _hud.Turn(_nav?.Turn);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
+        _hud.PromptAt(PromptSpot(startable ? goalAt : null));
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
@@ -118,6 +122,17 @@ public partial class Main
         return first is null ? second : first + "   " + second;
     }
 
+    // where on screen the thing is that the key is for; null when it is not in view (or when driving)
+    private Vector2? PromptSpot(WorldPos? start)
+    {
+        if (_driving || Carried || _camera is null) return null;
+        var (x, y, up) = start is { } at ? (at.X, at.Y, 1.6)
+            : NearVehicle is { } near ? (near.X, near.Y, 1.7)
+            : (FocusX + Math.Sin(_cameraYaw) * 1.2, FocusY + Math.Cos(_cameraYaw) * 1.2, 1.3);
+        var spot = Scene(x, y, _session.World.GroundHeight(x, y) + up);
+        return _camera.IsPositionBehind(spot) ? null : _camera.UnprojectPosition(spot);
+    }
+
     private void Beacon(WorldPos? at)
     {
         if (_beacon is null)
@@ -138,7 +153,7 @@ public partial class Main
         var stars = !Guest && _session.Police.Status(Me).Stars > 0;
         if (_nav is not null)
         {
-            _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false);
+            _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false) && _wheel is not { Open: true };
             AvoidClosures();
             _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, Math.PI / 2 - (_driving ? _heading : _walker.Rotation.Y), _cameraYaw,
                 _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);

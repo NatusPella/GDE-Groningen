@@ -4,11 +4,14 @@ using Godot;
 namespace Gde.Game.Ui;
 
 /// <summary>
-/// Draws the big moment of the queue: a tilted yellow band, a place card or a tag at the edge. It never takes input
+/// Draws the big moment of the queue as a tilted yellow band across the middle. It never takes input
 /// and never pauses the game. Without motion (reduced motion, calm print) it is straight and simply there.
 /// </summary>
 public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : Control
 {
+    /// <summary>Something else has the screen (wheel, vote, arrest, loading): the moment waits.</summary>
+    public bool Blocked { get; set; }
+
     private BigMoment? _shown;
     private Control? _card;
 
@@ -21,6 +24,7 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
     /// <summary>Call every frame; <paramref name="held"/> hides it and stops its time.</summary>
     public void Advance(double delta, bool held)
     {
+        held |= Blocked;
         queue.Tick(delta, held);
         Visible = !held;
         if (queue.Current == _shown) return;
@@ -30,7 +34,7 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         if (_shown is null || held && _card is not null) return;
         _card = Build(_shown);
         AddChild(_card);
-        Arrive(_card, _shown.Form);
+        Arrive(_card);
     }
 
     private static void Leave(Control? card)
@@ -46,65 +50,53 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         tween.TweenCallback(Callable.From(card.QueueFree));
     }
 
-    private static void Arrive(Control card, MomentForm form)
+    // the band slams in from the side
+    private static void Arrive(Control card)
     {
         if (UiMotion.Still) return;
-        // the band slams in from the side, a card is stamped on, a tag slides
-        card.PivotOffset = card.Size / 2;
-        var tween = card.CreateTween().SetParallel().SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
         card.Modulate = new Color(1, 1, 1, 0);
-        tween.TweenProperty(card, "modulate:a", 1.0, UiMotion.Normal);
-        if (form == MomentForm.Place)
-        {
-            card.Scale = new Vector2(1.3f, 1.3f);
-            tween.TweenProperty(card, "scale", Vector2.One, UiMotion.Slow);
-        }
-        else
-        {
-            var rest = card.Position;
-            card.Position = rest + new Vector2(form == MomentForm.Band ? -240 : 160, 0);
-            tween.TweenProperty(card, "position", rest, UiMotion.Slow);
-        }
+        card.CreateTween().TweenProperty(card, "modulate:a", 1.0, UiMotion.Normal);
     }
 
     private Control Build(BigMoment moment)
     {
-        var column = UiTheme.Column(4);
+        var column = UiTheme.Column(12);
         column.MouseFilter = MouseFilterEnum.Ignore;
-        var edge = moment.Form == MomentForm.Edge;
         var head = moment.Title ?? texts[moment.Head];
+        // the line says what happened; after a failure or a shift why it did
+        var line = moment.Kind is MomentKind.Failed or MomentKind.ShiftDone ? texts[moment.Line] : texts[moment.Small];
         // a long name gets smaller letters rather than a broken word
-        var size = edge ? UiTheme.NumberSize : head.Length > (moment.Form == MomentForm.Place ? 10 : 16) ? 56 : 80;
-        foreach (var (text, points, condensed) in new[] { (texts[moment.Small], UiTheme.ButtonSize, true), (head, size, true), (texts[moment.Line], UiTheme.TextSize, false) })
+        var big = UiTheme.Label(head, head.Length > 20 ? 96 : 132, true, UiTheme.Ink);
+        big.ThemeTypeVariation = UiTheme.Misprint;
+        big.AddThemeConstantOverride("shadow_offset_x", 6);
+        big.AddThemeConstantOverride("shadow_offset_y", 6);
+        foreach (var label in new[] { big, UiTheme.Label(line, 39, true, UiTheme.Ink) })
         {
-            var label = UiTheme.Label(text, points, condensed, UiTheme.Ink);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             column.AddChild(label);
         }
-        if (moment.Reward > 0 || moment.Stars > 0)
+        if (moment.Reward > 0)
         {
-            var extra = UiTheme.Label(moment.Stars > 0 ? new string('★', moment.Stars) + (UiTheme.ExtraShapes ? $" {moment.Stars}" : "") : UiFormat.Money(moment.Reward),
-                UiTheme.HeadingSize, true, moment.Stars > 0 ? UiTheme.Alert : UiTheme.Good);
-            extra.HorizontalAlignment = HorizontalAlignment.Center;
-            column.AddChild(extra);
+            var pay = UiTheme.Row(18);
+            pay.Alignment = BoxContainer.AlignmentMode.Center;
+            pay.AddChild(Icons.Picture("coins", 72));
+            pay.AddChild(UiTheme.Label(UiFormat.Money(moment.Reward), 90, true, UiTheme.Ink));
+            column.AddChild(pay);
         }
-        var plate = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        if (moment.Form == MomentForm.Band)
+        // .moment .band: yellow (paper when it went wrong), ink edges of 8 and a pink shadow of 14 below
+        var band = new StyleBoxFlat
         {
-            var yellow = new StyleBoxFlat { BgColor = moment.Kind == MomentKind.Passed ? UiTheme.Yellow : UiTheme.Paper, BorderColor = UiTheme.Ink };
-            (yellow.BorderWidthTop, yellow.BorderWidthBottom) = (6, 6);
-            yellow.SetContentMarginAll(20);
-            plate.AddThemeStyleboxOverride("panel", yellow);
-        }
-        plate.AddChild(column);
-        var (left, top, right) = moment.Form switch
-        {
-            MomentForm.Band => (-0.05f, 0.18f, 1.05f),
-            MomentForm.Edge => (0.76f, 0.4f, 0.98f),
-            _ => (0.3f, 0.16f, 0.7f),
+            BgColor = moment.Kind == MomentKind.Failed ? UiTheme.Paper : UiTheme.Yellow, BorderColor = UiTheme.Ink,
+            ShadowColor = UiTheme.Pink, ShadowSize = UiTheme.Calm ? 0 : 1, ShadowOffset = new Vector2(0, 14),
         };
-        (plate.AnchorLeft, plate.AnchorTop, plate.AnchorRight, plate.AnchorBottom) = (left, top, right, top);
-        if (!UiMotion.Still) plate.RotationDegrees = moment.Form == MomentForm.Edge ? 3 : -2;
+        (band.BorderWidthTop, band.BorderWidthBottom) = (8, 8);
+        (band.ContentMarginTop, band.ContentMarginBottom) = (45, 45);
+        var plate = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
+        plate.AddThemeStyleboxOverride("panel", band);
+        plate.AddChild(column);
+        (plate.AnchorLeft, plate.AnchorTop, plate.AnchorRight, plate.AnchorBottom) = (-0.05f, 0.5f, 1.05f, 0.5f);
+        plate.GrowVertical = GrowDirection.Both;
+        if (!UiMotion.Still) plate.Resized += () => (plate.PivotOffset, plate.RotationDegrees) = (plate.Size / 2, -2.5f);
         return plate;
     }
 }
