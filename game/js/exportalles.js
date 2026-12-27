@@ -12,10 +12,10 @@ import { getActiveSlotStorage, isIdbSlotMode, isSlotStoreUnavailable } from './s
 import { getSlotIdbBackend, getSaveIdbBackend } from './savestoreidb.js';
 import { VERSION } from './version.js';
 
-export const ALL_KIND = 'GDE-alles';
-export const ALL_VERSION = 1;
+const ALL_KIND = 'GDE-alles';
+const ALL_VERSION = 1;
 // desktop/main.js hanteert dezelfde grens bij het schrijven van een .json-bestand
-export const MAX_ALL_CHARS = 128_000_000;
+const MAX_ALL_CHARS = 128_000_000;
 
 const OWN_KEY = /^(?:gde|gte)-/;
 const PREFIXES = /^(?:(?:gde|gte)-dev:|gde-scope-\d+:)+/;
@@ -26,9 +26,11 @@ const IPV4 = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d
 const IPV6 = /\b(?:[23][0-9a-f]{3}|fe80|f[cd][0-9a-f]{2}):[0-9a-f:]{2,}:[0-9a-f]{1,4}\b/i;
 
 // 127.x, 0.0.0.0 en versienummers als 140.0.0.0 zijn geen adres van iemand
-const hasIp = (text) => (text.match(IPV4) || []).some((a) => !a.startsWith('127.') && !a.endsWith('.0.0.0') && a !== '0.0.0.0') || IPV6.test(text);
+const hasIp = (text) =>
+  (text.match(IPV4) || []).some((a) => !a.startsWith('127.') && !a.endsWith('.0.0.0') && a !== '0.0.0.0') ||
+  IPV6.test(text);
 
-export function skipReason(key, value) {
+function skipReason(key, value) {
   const base = key.replace(PREFIXES, '');
   if (base === KEYS.coopSession) return 'sessiecode van Samen spelen';
   if (ALWAYS_KEPT.test(base)) return '';
@@ -36,7 +38,7 @@ export function skipReason(key, value) {
   return '';
 }
 
-export const allFileName = (now = new Date()) => `gde-alles-${now.toISOString().slice(0, 10)}.json`;
+const allFileName = (now = new Date()) => `gde-alles-${now.toISOString().slice(0, 10)}.json`;
 
 function dumpKeys(ls, skipped) {
   const names = [];
@@ -49,7 +51,8 @@ function dumpKeys(ls, skipped) {
     const v = ls.getItem(k);
     if (v == null) continue;
     const why = skipReason(k, v);
-    if (why) skipped.push({ key: k, reden: why }); else out[k] = v;
+    if (why) skipped.push({ key: k, reden: why });
+    else out[k] = v;
   }
   return out;
 }
@@ -62,8 +65,14 @@ function dumpSlots(ls, stash) {
     const recovery = stash.getItem(slotRecoveryKey(n));
     if (save == null && recovery == null) continue;
     out.push({
-      n, name: idx.names[n] || defaultName(n), active: idx.active === n, state: readSlot(stash, n).state,
-      save, recovery, thumb: stash.getItem(slotThumbKey(n)), scope: readScope(ls, n, stash),
+      n,
+      name: idx.names[n] || defaultName(n),
+      active: idx.active === n,
+      state: readSlot(stash, n).state,
+      save,
+      recovery,
+      thumb: stash.getItem(slotThumbKey(n)),
+      scope: readScope(ls, n, stash),
     });
   }
   return out;
@@ -91,21 +100,40 @@ export async function exportAll({
 } = {}) {
   if (unavailable) return { ok: false, why: 'niet-beschikbaar' };
   if (slotStorage && typeof slotStorage.flush === 'function') {
-    try { await slotStorage.flush(); } catch (e) { /* een geweigerde schrijfactie staat niet op schijf; wat er wel staat gaat mee */ }
+    try {
+      await slotStorage.flush();
+    } catch (e) {
+      /* een geweigerde schrijfactie staat niet op schijf; wat er wel staat gaat mee */
+    }
   }
-  const skipped = [], missing = [], indexedDB = {};
+  const skipped = [],
+    missing = [],
+    indexedDB = {};
   let keys, slots;
   try {
     keys = dumpKeys(ls, skipped);
     slots = dumpSlots(ls, slotStorage || ls);
     if (slotBackend) indexedDB[KEYS.slotStore] = await slotBackend.loadAll();
-  } catch (e) { return { ok: false, why: 'lezen' }; }
+  } catch (e) {
+    return { ok: false, why: 'lezen' };
+  }
   if (saveBackend) {
-    try { indexedDB[KEYS.saveStore] = await dumpSaveStore(saveBackend); } catch (e) { missing.push(KEYS.saveStore); }
+    try {
+      indexedDB[KEYS.saveStore] = await dumpSaveStore(saveBackend);
+    } catch (e) {
+      missing.push(KEYS.saveStore);
+    }
   }
   const text = JSON.stringify({
-    kind: ALL_KIND, v: ALL_VERSION, game: VERSION, exportedAt: now.toISOString(),
-    slots, localStorage: keys, indexedDB, overgeslagen: skipped, nietGelezen: missing,
+    kind: ALL_KIND,
+    v: ALL_VERSION,
+    game: VERSION,
+    exportedAt: now.toISOString(),
+    slots,
+    localStorage: keys,
+    indexedDB,
+    overgeslagen: skipped,
+    nietGelezen: missing,
   });
   if (text.length > MAX_ALL_CHARS) return { ok: false, why: 'groot' };
   const bewaard = indexedDB[KEYS.saveStore] ? indexedDB[KEYS.saveStore].meta.length : 0;
@@ -121,8 +149,11 @@ export function exportAllMessage(r, filename) {
 
 export function exportAllErrorText(why) {
   switch (why) {
-    case 'niet-beschikbaar': return 'De opslag is nu niet beschikbaar; er is niets geëxporteerd.';
-    case 'groot': return 'Alles samen is te groot voor één bestand. Verwijder eerst een paar savegames.';
-    default: return 'Exporteren mislukt: de opslag kon niet gelezen worden.';
+    case 'niet-beschikbaar':
+      return 'De opslag is nu niet beschikbaar; er is niets geëxporteerd.';
+    case 'groot':
+      return 'Alles samen is te groot voor één bestand. Verwijder eerst een paar savegames.';
+    default:
+      return 'Exporteren mislukt: de opslag kon niet gelezen worden.';
   }
 }

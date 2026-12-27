@@ -403,10 +403,10 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle('gde:live-treinen', () => haalLiveTreinen()); // #1085: idem, de vertragingen van de treinen
   ipcMain.handle('gde:clipboard-write', (e, text) => { if (!isGameSender(e, SCHEME, HOST)) return false; try { clipboard.writeText(String(text).slice(0, 200000)); return true; } catch (er) { return false; } });
   ipcMain.handle('gde:clipboard-read', (e) => { if (!isGameSender(e, SCHEME, HOST)) return null; try { return clipboard.readText(); } catch (er) { return ''; } });
+  // een .json is een export van saves; 'Alles exporteren' (exportalles.js, MAX_ALL_CHARS) is veel groter dan een
+  // rapport en wordt nooit afgekapt: een half bestand is niet te lezen
   ipcMain.handle('gde:save-text', async (e, name, text) => {
-    // een .json is een export van saves; 'Alles exporteren' (exportalles.js MAX_ALL_CHARS) is veel groter dan een rapport
     const json = String(name).endsWith('.json');
-    // nooit afkappen bij een .json: een half bestand is niet te lezen
     if (json && String(text).length > 128_000_000) return false;
     const w = BrowserWindow.fromWebContents(e.sender);
     const res = await dialog.showSaveDialog(w, {
