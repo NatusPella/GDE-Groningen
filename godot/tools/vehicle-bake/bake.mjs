@@ -702,14 +702,14 @@ for (const coat of [0, 3, 1]) {
   );
 }
 // the hot air balloon (skyprops3d.js), without the flame: that only shows while the burner is on
-const { buildBalloon } = await js('skyprops3d.js');
+const { buildBalloonWarmup } = await js('skyprops3d.js');
 for (const [i, seed] of [7, 11, 23].entries()) {
   add(
     `luchtballon-${i}`,
     { model: { name: 'balloon' } },
     {
       group: () => {
-        const g = buildBalloon({ seed });
+        const g = buildBalloonWarmup(seed);
         g.traverse((o) => {
           if (o.isMesh && o.material.opacity === 0) o.visible = false;
         });

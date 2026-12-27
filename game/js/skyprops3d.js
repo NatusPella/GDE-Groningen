@@ -318,7 +318,7 @@ const BURNER = lambert(0x3a3c40);
 const CABLE = new THREE.LineBasicMaterial({ color: 0x2b2620 });
 const ENV_Y = 4.2;
 
-export function buildBalloon(b) {
+function buildBalloon(b) {
   const g = new THREE.Group();
   const envMat = lambert(0xffffff, { vertexColors: true, emissive: 0x000000 });
   const env = new THREE.Mesh(buildEnvelopeGeometry(b.seed), envMat);
@@ -359,8 +359,9 @@ export function buildBalloon(b) {
 // A balloon for the load-time warm-up (scene3d.js queueWarmup): its programs
 // otherwise link on the frame the first balloon appears (0.4 s on an M1).
 // The materials are kept, so the programs stay alive between balloons.
-export function buildBalloonWarmup() {
-  const g = buildBalloon({ seed: 7 });
+// The vehicle bake of the Godot port (godot/tools) builds its balloons here too, one per seed.
+export function buildBalloonWarmup(seed = 7) {
+  const g = buildBalloon({ seed });
   g.traverse((o) => { if (o.material) o.material.userData.shared = true; });
   return g;
 }

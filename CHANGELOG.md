@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 - Godot-versie (in aanbouw, nog niet uitgegeven): samen spelen kan alleen met dezelfde versie van het spel; met een andere versie krijg je daar een melding van. Samen spelen: geldt voor iedereen die meedoet, via het netwerk in huis en via internet.
-- Godot-versie (in aanbouw, nog niet uitgegeven): bouwen en inpakken is voorbereid voor macOS, Windows en Linux, met de licentie in het pakket. Nog niet op Windows of Linux geprobeerd. Samen spelen: geen verandering in het spel.
+- Godot-versie (in aanbouw, nog niet uitgegeven): bouwen en inpakken is voorbereid voor alle drie de soorten computers, met de licentie in het pakket. Op twee daarvan nog niet geprobeerd. Samen spelen: geen verandering in het spel.
 
 ## [0.74.1] - 2026-12-27
 - Kentekens, grilles, lampranden, uitlaten, roestplekken, dakdragers en de zwaailichtbalk zweven niet meer los van auto's: ze liggen op de carrosserie en veren mee. Ook het opschrift van de ambulance is weer overal te zien. Samen spelen: puur uiterlijk, iedereen ziet hetzelfde.
