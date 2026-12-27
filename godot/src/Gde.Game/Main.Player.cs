@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.VehicleModels;
 using Gde.Vehicles;
 using Gde.World;
 using Godot;
@@ -9,7 +10,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private Node3D _walker = null!, _car = null!;
-    private double _walkX, _walkY, _walkZ, _cameraYaw, _cameraPitch = 0.35, _walkSpeed;
+    private double _walkX, _walkY, _walkZ, _cameraYaw, _cameraPitch = FollowRig.DefaultPitch, _walkSpeed;
     private double _x, _y, _z, _heading, _speed, _previousX, _previousY, _previousHeading, _travelled, _autoSpeed = 25;
     private bool _driving;
 
@@ -174,11 +175,12 @@ public partial class Main
         if (EyeCamera()) return;
         var yaw = _manual ? _cameraYaw : _heading;
         var body = _driving ? _car.Position : _walker.Position;
-        var distance = _driving || OnTrain || OnBus || OnJourney ? 14f : 6f;
-        var pitch = _manual ? _cameraPitch : 0.46;
+        var rig = OnTrain || OnBus || OnJourney ? new FollowRig(14, 1.2, 0)
+            : _driving && MyVehicle is { } own ? FollowRig.Of(own.Spec, Models.Mesh(own.Spec).GetAabb().End.Y) : FollowRig.Foot;
+        var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
-        var pivot = body + Vector3.Up * 1.2f;
-        var wanted = pivot + back * distance;
+        var pivot = body + Vector3.Up * (float)rig.Eye;
+        var wanted = pivot + back * (float)rig.Radius;
         var eased = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         _camera.Position = Unblocked(pivot, eased);
         // the camera never goes under the ground behind the player, and hovers above water
@@ -186,7 +188,8 @@ public partial class Main
         double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
         var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : terrain.TerrainHeight(cx, cy) + 0.5);
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
-        _camera.LookAt(body + Vector3.Up * 1.5f);
+        var ahead = new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw)) * (float)rig.Ahead;
+        _camera.LookAt(body + ahead + Vector3.Up * (float)(_driving ? rig.Eye * 0.85 : rig.Eye));
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
 
