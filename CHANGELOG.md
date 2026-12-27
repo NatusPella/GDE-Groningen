@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): bij een nieuw spel maak je Tammo en Tessa in "Wie ben je?": lijf, lengte, huid, ogen, haar, baard en beginkleding, met een draaibaar 3D-voorbeeld, ook met de controller. Samen spelen: iedereen maakt zijn eigen personage, niets is alleen van de host.
 - Godot-versie (in aanbouw, nog niet uitgegeven): automatisch richten (met Tab of een veeg van muis of stick wissel je van doelwit), achterom kijken in een voertuig (middelste muisknop of U), camera die meedeint (uit te zetten), Drukte op straat, haperingen vastleggen, voorinstellingen voor spelen met een hand of alleen met het toetsenbord, en Wat is er nieuw na een update. Samen spelen: alles is van jezelf; alleen Drukte op straat telt van de computer waarop de wereld draait.
 - Godot-versie (in aanbouw, nog niet uitgegeven): wachtschermen hebben nu allemaal de stijl van de laadschermen: onderweg met trein, bus of taxi, verbinden bij samen spelen, de wachtkamer en het laden van de kaart. Het losse bericht "De Stad wordt geladen…" is weg. Samen spelen: ieder ziet zijn eigen wachtscherm; de wachtkamer is voor de hele groep.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de open fietsbrug loopt weer door het Groninger Museum; lopen en fietsen kan er onderdoor. Samen spelen: de doorgang is van de wereld en voor iedereen gelijk.

@@ -15,7 +15,7 @@ public partial class Main
     // the screen on top goes first
     private static readonly Type[] Screens =
     [
-        typeof(LoadingScreen), typeof(NewGameScreen), typeof(SheetScreen), typeof(ShopScreen), typeof(PauseSheet),
+        typeof(LoadingScreen), typeof(Wardrobe.CreatorScreen), typeof(NewGameScreen), typeof(SheetScreen), typeof(ShopScreen), typeof(PauseSheet),
         typeof(PauseMenu), typeof(SaveScreen), typeof(TitleScreen),
     ];
 
