@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Opgeslagen spellen: met Alles exporteren bewaar je al je spellen, savegames, instellingen en voortgang in één bestand, zodat er bij een overstap niets verloren gaat. De sessiecode van Samen spelen en gegevens met een IP-adres gaan niet mee. Er gaat niets over het netwerk. Samen spelen: elke speler exporteert alleen de eigen opslag.
 
 ## [0.74.1] - 2026-12-27
 - Kentekens, grilles, lampranden, uitlaten, roestplekken, dakdragers en de zwaailichtbalk zweven niet meer los van auto's: ze liggen op de carrosserie en veren mee. Ook het opschrift van de ambulance is weer overal te zien. Samen spelen: puur uiterlijk, iedereen ziet hetzelfde.
