@@ -4,6 +4,7 @@ using Gde.Game.Ui;
 using Gde.Net;
 using Gde.Wardrobe;
 using Godot;
+using Texts = Gde.Game.Ui.Texts;
 
 namespace Gde.Game.Multiplayer;
 

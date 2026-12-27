@@ -1,3 +1,4 @@
+using Gde.Game.Characters;
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
@@ -29,6 +30,10 @@ public sealed partial class InteriorController : Node3D
     private readonly ColorRect _ticker = new() { Color = Colors.White, Size = new Vector2(4, 18) };
     private double _noticeLeft, _scan;
     private bool _sneaking;
+    private const long Figures = 9_200_000_000;
+    private const double AtTheWay = 1.1;
+    private CharacterRenderer? _people;
+    private (long Building, int Level) _floor;
 
     public InteriorController(Simulation simulation, InteriorSystem system, InteriorSurroundings surroundings, InteriorContent content, Texts texts, PlayerId me)
     {
@@ -76,10 +81,61 @@ public sealed partial class InteriorController : Node3D
             view.Place(originX, originY);
             view.Sync(_system, _system.DoorOpen(_me, view.Plan), ShowViolence);
         }
+        DrawPeople(delta, originX, originY);
         var sneak = onFoot && GameInput.Shared.Held("foot_sneak");
         if (sneak != _sneaking) _simulation.Enqueue(new SetSneaking(_me, _sneaking = sneak));
         if ((_noticeLeft -= delta) <= 0) _notice.Text = "";
         Prompt(new WorldPos(x, y), onFoot);
+    }
+
+    // everybody inside the built interiors: staff, visitors and the resident
+    private void DrawPeople(double delta, double originX, double originY)
+    {
+        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        var inside = _system.InsideOf(_me);
+        if (_floor.Building != inside) _floor = (inside, 0);
+        _people.Begin();
+        for (var v = 0; v < _views.Count; v++)
+        {
+            var view = _views[v];
+            view.Show(view.Plan.Building == _floor.Building ? _floor.Level : 0);
+            view.Walkers.Step(delta);
+            var frame = view.Plan.Frame;
+            var accent = new Color(view.Layout.Palette.Accent);
+            var all = view.Walkers.All;
+            for (var i = 0; i < all.Count; i++)
+            {
+                var w = all[i];
+                var id = Figures + (long)(view.Plan.Seed % 100_000) * 1000 + view.Level * 100 + i;
+                var seed = (int)((view.Plan.Seed + (ulong)(view.Level * 31 + i) * 7919) % 100_000);
+                if (w.Person.Staff) _people.Dress(id, accent, new Color("2a2f3a"));
+                var action = w.Sitting ? CharacterAction.Sit : w.Talking ? CharacterAction.Talk : CharacterAction.Move;
+                var at = frame.ToWorld(w.U, w.V);
+                Figure(id, at, frame, w.Du, w.Dv, w.Moving, seed, action);
+            }
+            if (view.Level == 0 && _system.TryGetResident(view.Plan.Building, out var resident, out var spot))
+            {
+                var lying = resident.State is ResidentState.Asleep or ResidentState.Down;
+                Figure(Figures - 1 - v, spot, frame, 0, -1, 0, (int)(view.Plan.Seed % 100_000), lying ? CharacterAction.Down : CharacterAction.Move);
+            }
+        }
+        if (GetViewport().GetCamera3D() is { } camera) _people.Draw(1, originX, originY, camera, delta);
+    }
+
+    private void Figure(long id, WorldPos at, DoorFrame frame, double du, double dv, double speed, int seed, CharacterAction action)
+    {
+        var heading = Math.Atan2(frame.Ty * du - frame.Ny * dv, frame.Tx * du - frame.Nx * dv);
+        var position = new WorldPos(at.X, at.Y, 0.02);
+        _people!.Set(id, position, heading, speed, seed, action: action);
+    }
+
+    // near the stairs or the lift of the building the player is in; not while burgling it
+    private InteriorView? AtWay(WorldPos at)
+    {
+        var view = _views.Find(v => v.Plan.Building == _system.InsideOf(_me));
+        if (view is null || view.Floors.Way == WayUp.None || _system.BrokenOpen(view.Plan.Building)) return null;
+        var (u, v) = view.Plan.Frame.ToLocal(at.X, at.Y);
+        return Math.Abs(u - view.Floors.U) <= AtTheWay && Math.Abs(v - view.Floors.V) <= AtTheWay ? view : null;
     }
 
     /// <summary>Builds the two nearest interiors within reach, one per scan so no frame does two.</summary>
@@ -111,7 +167,8 @@ public sealed partial class InteriorController : Node3D
             far.QueueFree();
             _views.Remove(far);
         }
-        var view = new InteriorView(best, _table);
+        var height = _surroundings.Buildings.Info(best.Building)?.Height ?? 0;
+        var view = new InteriorView(best, _table, InteriorFloors.For(_table, best, height));
         _views.Add(view);
         AddChild(view);
     }
@@ -128,10 +185,12 @@ public sealed partial class InteriorController : Node3D
             var plan = view.Plan;
             if (inside is not null && plan.Building != inside.Building) continue;
             if (!_system.DoorOpen(_me, plan)) continue;
+            var layout = view.Layout;
             var (u, v) = plan.Frame.ToLocal(x + dx, y + dy);
-            var doorway = Math.Abs(u) <= DoorHalf && v > -0.6 && v < plan.Layout.Hall.V0 + Layout.Radius;
-            if (inside is null && !(doorway || (v >= 0 && plan.Layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -0.6))) continue;
-            if (!doorway && !plan.Layout.Free(u, v)) return true;
+            // the front door is on the ground floor only
+            var doorway = view.Level == 0 && Math.Abs(u) <= DoorHalf && v > -0.6 && v < layout.Hall.V0 + Layout.Radius;
+            if (inside is null && !(doorway || (v >= 0 && layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -0.6))) continue;
+            if (!doorway && (!layout.Free(u, v) || view.Level > 0 && v < layout.Hall.V0 + Layout.Radius)) return true;
             (x, y) = (x + dx, y + dy);
             if (inside is null && v > 0) _simulation.Enqueue(new EnterBuilding(_me, plan.Building));
             else if (inside is not null && v < 0) _simulation.Enqueue(new LeaveBuilding(_me));
@@ -163,6 +222,11 @@ public sealed partial class InteriorController : Node3D
         var inside = Inside;
         if (inside is not null)
         {
+            if (Is("foot_interact") && AtWay(me.Position) is { } way)
+            {
+                _floor = (way.Plan.Building, (way.Level + 1) % way.Floors.Levels.Length);
+                return true;
+            }
             if (Is("foot_talk")) return Send(new TalkOut(_me));
             if (Is("foot_strike")) return Send(new StrikeResident(_me, false));
             if (Is("foot_interact") && inside.IsHome && _system.BrokenOpen(inside.Building)) return Send(new TakeLoot(_me));
@@ -200,6 +264,18 @@ public sealed partial class InteriorController : Node3D
             return;
         }
         var key = "";
+        if (onFoot && AtWay(at) is { } way)
+        {
+            var next = (way.Level + 1) % way.Floors.Levels.Length;
+            var floor = next == 0 ? Text("interiors.floor.ground") : string.Format(Text("interiors.floor.up"), next);
+            _prompt.Text = string.Format(Text(way.Floors.Way == WayUp.Lift ? "interiors.prompt.lift" : "interiors.prompt.stairs"), floor);
+            return;
+        }
+        if (onFoot && _floor.Level > 0)
+        {
+            _prompt.Text = string.Format(Text("interiors.floor.up"), _floor.Level);
+            return;
+        }
         if (onFoot && Inside is { } inside)
         {
             if (_system.TryGetResident(inside.Building, out var resident, out _) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
