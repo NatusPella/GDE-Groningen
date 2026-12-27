@@ -250,7 +250,7 @@ public partial class Main
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _session.GameDirectory,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.Finished += scene => Send(new SceneFinished(Me, scene));
-        _director.SoundRequested += sound => _audio?.PlaySfx(sound);
+        _director.SoundRequested += sound => _audio?.PlaySfx(AudioCues.Staging(sound));
         _director.FilmingChanged += filming =>
         {
             if (!filming) _camera.MakeCurrent();
@@ -345,7 +345,16 @@ public partial class Main
     {
         public WorldPos? Player(PlayerId player) => session.Simulation.Find(player)?.Position;
         public string? VehicleFamily(EntityId vehicle) => session.Vehicles.Find(vehicle)?.Spec.Family.ToString().ToLowerInvariant();
-        public WorldPos? Station(int station) => null;
+        public WorldPos? Station(int station) => session.Trains?.Plan.Stations is { } stations && station >= 0 && station < stations.Count
+            && stations[station].InWorld ? new WorldPos(stations[station].Position.X, stations[station].Position.Y) : null;
+
+        public WorldPos? Lock(long id)
+        {
+            for (var i = 0; i < (session.Locks?.Count ?? 0); i++)
+                if (session.Locks!.View(i).Lock is var found && found.Id == id) return new WorldPos(found.X, found.Y);
+            return null;
+        }
+
         public WorldPos? Crossing(int crossing) => session.Trains?.Crossing(crossing).Site is { } site ? new WorldPos(site.X, site.Y) : null;
 
         public WorldPos? Bridge(long bridge)

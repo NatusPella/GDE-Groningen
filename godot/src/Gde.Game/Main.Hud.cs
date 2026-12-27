@@ -110,8 +110,7 @@ public partial class Main
         _audio.RadioOn = _driving;
         var craft = _craft?.Craft;
         _audio.SetVehicle(_driving && craft?.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter)
-            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Driving().Throttle, Horn: Held("vehicle_horn"),
-                EngineOn: MyVehicle?.Spec.Family != VehicleFamily.Bicycle)
+            ? MyEngine(MyVehicle)
             : null);
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
             ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
@@ -121,7 +120,9 @@ public partial class Main
         // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
         var on = Gde.Services.AgendaRules.SoundAt(_session.Services.Catalog, Focus, _session.Clock.Day, _session.Clock.Hour, out var gain);
         var fair = on?.Kind.Sound == "kermis";
-        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, Indoors: indoors, ClosedCabin: _driving,
+        ListenAround(delta);
+        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, _around.Density, _around.Green, _around.Rural,
+            _around.Open, _around.Water, Indoors: indoors, ClosedCabin: _driving,
             Crowd: fair ? 0 : gain, Fair: fair ? gain : 0));
         var near = 0;
         foreach (var car in _session.Traffic.Vehicles)
@@ -140,7 +141,7 @@ public partial class Main
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
         if (_driving) return;
-        _audio.SetFeet(Focus);
+        _audio.SetFeet(Focus, indoors ? "binnen" : GroundSound.Feet(_session.World.Terrain!.KindAt(FocusX, FocusY)), Held("foot_sneak"));
         var people = 0;
         for (var i = 0; i < _walkerCount && people < _passersby.Length; i++)
         {
