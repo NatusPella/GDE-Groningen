@@ -29,6 +29,9 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
 {
     public const string Flat = "flat", Farm = "hoeve", Museum = "museum";
 
+    /// <summary>A desk at home pays on side jobs.</summary>
+    public const double DeskBonus = 1.1;
+
     public static readonly string[] Homes = [Flat, Farm, Museum];
 
     /// <summary>The story step that opens a home; the flat is always open.</summary>

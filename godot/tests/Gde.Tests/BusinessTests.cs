@@ -108,7 +108,7 @@ public static class BusinessTests
         w.Happen(new ItemBought(One, "x", 200));
         Check.Equal(before + 20, w.Money(One), "discount paid back");
         w.Happen(new JobPaid(One, 1, 100));
-        Check.Equal(before + 35, w.Money(One), "wage bonus");
+        Check.Equal(before + 20, w.Money(One), "the factor is part of the wage, not paid afterwards");
 
         w.Happen(new WantedChanged(One, 2));
         w.Happen(new WantedChanged(One, 1));
@@ -117,6 +117,8 @@ public static class BusinessTests
         Check.Equal(1.5, rep.HeatFactor(One));
         Check.Equal(0.9, rep.JobFactor(One));
         Check.Equal(50.0, rep.Score(Two), "per player");
+        w.Happen(new JobPaid(Two, 1, 100));
+        Check.Equal(50.5, rep.Score(Two), "half a point per paid round");
     }
 
     [Test]

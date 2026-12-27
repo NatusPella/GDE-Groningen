@@ -116,6 +116,9 @@ public sealed partial class GameSession
 
         Business = BusinessModule.AddTo(Simulation, BusinessCatalog.Load(Data("business")), Economy.Wallet, new EconomyLand(Economy.Property));
         RegisterBusinesses(buildingIndex);
+        Economy.Jobs.Reputation = Business.Reputation.JobFactor;
+        Economy.Career.EventFactor = trade => EventTasks.PayFactor(trade, Clock.Day);
+        Police.FineFactor = player => Economy.Policy.Has(player, PolicySystem.Speeding) ? PolicySystem.FineShare : 1;
         Wardrobe = new WardrobeSystem(WardrobeCatalog.Load(Data("wardrobe")), Economy.Wallet, () => Clock.Day,
             shopsClosedFor: player => Police.Status(player).Stars > 0);
         Simulation.Add(Wardrobe);

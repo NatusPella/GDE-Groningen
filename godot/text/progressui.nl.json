@@ -1,4 +1,8 @@
 {
+  "progressui.policy.title": "Beleidswinkel",
+  "progressui.policy.line": "{0}: {1}",
+  "progressui.policy.bought": "Aangenomen. {0}",
+  "progressui.policy.buy": "€{0} kopen",
   "progressui.title": "Prestaties",
   "progressui.total": "{0} van {1} behaald",
   "progressui.category": "{0}: {1} van {2}",

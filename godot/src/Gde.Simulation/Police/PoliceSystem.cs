@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Economy;
 using Gde.Wardrobe;
 using Gde.Story;
 using Gde.Pedestrians;
@@ -38,6 +39,9 @@ public sealed partial class PoliceSystem : ISystem
     public PoliceSettings Settings { get; set; }
 
     public IReadOnlyList<SpeedCamera> Cameras => _cameras;
+
+    /// <summary>Share of a traffic fine this player pays (council policy); set by the game.</summary>
+    public Func<PlayerId, double> FineFactor { get; set; } = static _ => 1;
 
     public PoliceStatus Status(PlayerId player)
     {
@@ -97,6 +101,7 @@ public sealed partial class PoliceSystem : ISystem
         {
             case PlayerJoined joined: File(joined.Player); break;
             case CrimeCommitted crime: Offence(crime, context); break;
+            case JobAccident settled when Find(settled.Player) is { } boss: Clear(boss, context); break;
             case WitnessReported report: Reported(report, context); break;
             case StoryWanted story: Staged(story, context); break;
             case Disguised disguise: Shaken(disguise, context); break;
@@ -400,7 +405,7 @@ public sealed partial class PoliceSystem : ISystem
 
     private long Charge(PlayerFile file, TextKey reason, SimContext context)
     {
-        var fine = Math.Min(Rules.SpeedFine, _wallet.Balance(file.Player));
+        var fine = Math.Min((long)Math.Round(Rules.SpeedFine * FineFactor(file.Player)), _wallet.Balance(file.Player));
         if (fine <= 0 || !_wallet.TrySpend(file.Player, fine, reason, context)) return 0;
         context.Publish(new PlayerFined(file.Player, fine, reason));
         return fine;
