@@ -1,7 +1,9 @@
 using System.Net;
 using System.Security.Cryptography;
+using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Net;
+using Gde.Vehicles;
 
 namespace Gde.Game.Multiplayer;
 
@@ -47,6 +49,15 @@ public sealed class LanGame
     private NetRegistry? _registry;
     private string _name = "";
     private double _leaving, _handedOver;
+    /// <summary>This side's own game, set aside while a guest shows the host's state in it.</summary>
+    private JsonObject? _own;
+    private readonly List<IEvent> _drained = [];
+
+    /// <summary>Every event of the session as this side sees it, host or guest.</summary>
+    public event Action<IEvent>? Happened;
+
+    /// <summary>The simulation; on a guest it holds what the host shares, for reading only.</summary>
+    public GameSession Session => _session;
 
     public LanGame(GameSession session, string worldDirectory, PlayerId offlinePlayer)
     {
@@ -66,6 +77,13 @@ public sealed class LanGame
 
     private HandshakeInfo Info => new("godot-lan-1", _tiles, "gde");
 
+    private HostOptions Options() => new(Info)
+    {
+        Password = RoomCode,
+        // the streets come with the snapshots, and are too much to send as a save
+        Shares = static key => key is not ("traffic" or "pedestrians"),
+    };
+
     public bool Host(string name, int port = EnetLink.DefaultPort)
     {
         if (Role != LanRole.Offline || !CheckName(name)) return false;
@@ -74,7 +92,7 @@ public sealed class LanGame
         var link = EnetLink.Listen(t => _host?.Accept(t), port);
         if (link is null) return Fail("multiplayer.host_failed");
         _link = link;
-        _host = new HostSession(_session.Simulation, _registry, new HostOptions(Info) { Password = RoomCode });
+        _host = new HostSession(_session.Simulation, _registry, Options());
         // the player already in the game keeps their seat
         (Me, _) = _host.JoinLocal(_name);
         if (_session.Simulation.Find(Me) is { } me) me.Name = _name;
@@ -133,7 +151,7 @@ public sealed class LanGame
         {
             _registry = Replication.Create(_session);
             _client = new ClientSession(transport, _registry, new ClientOptions(Info) { Name = _name, Password = RoomCode });
-            Guest = new GuestView(_client);
+            Guest = new GuestView(_client, _session.Vehicles);
             Role = LanRole.Joining;
             Message = new TextKey("multiplayer.joining");
         }
@@ -147,7 +165,11 @@ public sealed class LanGame
         {
             case LanRole.Offline: _session.Simulation.Enqueue(command); break;
             case LanRole.Hosting: _host!.Submit(command); break;
-            case LanRole.Guest: _client!.Submit(command); break;
+            case LanRole.Guest:
+                _client!.Submit(command);
+                // the guest sends one of these per fixed step while at the wheel
+                if (command is DriveCommand drive) Guest!.Predict(drive);
+                break;
         }
     }
 
@@ -161,6 +183,9 @@ public sealed class LanGame
             _host.Step();
             _link?.Flush();
         }
+        else return;
+        if (Happened is { } heard)
+            foreach (var e in _session.Simulation.LastEvents) heard(e);
     }
 
     public void Update(double delta)
@@ -207,6 +232,7 @@ public sealed class LanGame
             Message = new TextKey("multiplayer.joined");
         }
         Me = client.Player;
+        if (client.TryTakeState(out var shared)) Show(shared);
 
         if (client.Offer is null)
         {
@@ -232,11 +258,30 @@ public sealed class LanGame
         else StopSearch();
     }
 
+    // the screens read money, progress and businesses from the local simulation, which a guest never steps
+    private void Show(JsonObject shared)
+    {
+        var simulation = _session.Simulation;
+        _own ??= simulation.Save();
+        simulation.Load(shared);
+        foreach (var player in simulation.Players)
+            player.Connected = _client!.View.TryGetPlayer(player.Id, out var seen) && seen.Connected;
+    }
+
+    private void GiveBack()
+    {
+        if (_own is null) return;
+        _session.Simulation.Load(_own);
+        _own = null;
+        if (_session.Simulation.Find(_offlinePlayer) is { } me) me.Connected = true;
+    }
+
     private void TakeOver(ClientSession client)
     {
         _link?.Dispose();
         (_link, _spare) = (_spare, null);
-        _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, new HostOptions(Info) { Password = RoomCode }, client.Player);
+        _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, Options(), client.Player);
+        _own = null;
         (_client, Guest) = (null, null);
         StopSearch();
         StartHosting();
@@ -303,7 +348,15 @@ public sealed class LanGame
     public bool InVehicle(PlayerId player) => Guest?.InVehicle(player) ?? _session.Vehicles.VehicleOf(player) is not null;
 
     /// <summary>Events for presentation on a guest; a host reads Simulation.LastEvents after Tick.</summary>
-    public void DrainEvents(List<IEvent> into) => _client?.DrainEvents(into);
+    public void DrainEvents(List<IEvent> into)
+    {
+        if (_client is null) return;
+        _drained.Clear();
+        _client.DrainEvents(_drained);
+        into.AddRange(_drained);
+        if (Happened is { } heard)
+            foreach (var e in _drained) heard(e);
+    }
 
     private void StopSearch()
     {
@@ -328,6 +381,7 @@ public sealed class LanGame
         (_beacon, _link, _spare, _host, _client, Guest) = (null, null, null, null, null, null);
         var wasHost = _rules.Hosting;
         _rules.Hosting = false;
+        GiveBack();
         // others leave the world that goes on offline here
         if (wasHost)
             foreach (var p in _session.Simulation.Players.ToArray())

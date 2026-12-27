@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Gde.Core;
+using Gde.Game.Ui;
 using Gde.Net;
 using Gde.Vehicles;
 using Gde.World;
@@ -21,6 +22,9 @@ public partial class LanTest : Node
     private double _time, _phaseTime, _accumulator;
     private int _phase;
     private WorldPos _start;
+    private VotePanel _votes = null!;
+    private bool _voted;
+    private VoteOutcome? _outcome;
     private bool _hosting;
 
     public override void _Ready()
@@ -31,6 +35,11 @@ public partial class LanTest : Node
         var world = _args["--world"];
         _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
         _lan = new LanGame(_session, world, new PlayerId(1));
+        var texts = Texts.Load();
+        AddChild(_votes = new VotePanel(_lan, texts));
+        var pages = new Dictionary<string, Func<Control>>();
+        MultiplayerPages.Register(pages, _lan, texts);
+        foreach (var page in pages.Values) AddChild(page());
         if (!_hosting) return;
 
         var data = _args.GetValueOrDefault("--data") ?? Path.Combine(world, "../city");
@@ -39,7 +48,9 @@ public partial class LanTest : Node
         _session.Simulation.Join(new PlayerId(1), "");
         _session.Simulation.Enqueue(new MoveCommand(new PlayerId(1), new WorldPos(x, y), 0));
         Check(_lan.Host("Gastvrouw"), "host opens");
-        File.WriteAllText(Signal("code"), _lan.RoomCode);
+        // moved into place whole: the guest must not read a half written code
+        File.WriteAllText(Signal("code.tmp"), _lan.RoomCode);
+        File.Move(Signal("code.tmp"), Signal("code"));
     }
 
     private string Signal(string name) => Path.Combine(_args["--dir"], name);
@@ -91,7 +102,8 @@ public partial class LanTest : Node
     {
         switch (_phase)
         {
-            case 0 when _session.Simulation.Players.Count == 2:
+            case 0 when _session.Simulation.Players.Count == 2 && _phaseTime > 8:
+                _lan.Submit(new StartParticipationCommand(_lan.Me, "test"));
                 Next("guest joined");
                 break;
             case 1 when File.Exists(Signal("drove")):
@@ -139,6 +151,13 @@ public partial class LanTest : Node
         if (_lan.Guest is not { } guest) return;
         _events.Clear();
         _lan.DrainEvents(_events);
+        // the panel heard them through LanGame; answer the group's question like the player would
+        if (!_voted && _events.OfType<VoteOpened>().Any())
+        {
+            _voted = true;
+            _votes.Answer(true);
+        }
+        _outcome ??= _events.OfType<VoteResolved>().FirstOrDefault()?.Outcome;
         switch (_phase)
         {
             case 1 when guest.TryGetMe(out var me) && _phaseTime > 3:
@@ -149,10 +168,12 @@ public partial class LanTest : Node
                 Check(guest.TryGetStatus(out var status) && status.Money > 0 && status.Title.Length > 0, "status replicated");
                 if (!Check(guest.TryGetVehicleNear(me.Position.X + 2.5, me.Position.Y, out var near), "car for the newcomer")) return;
                 Check(_lan.NameOf(new PlayerId(1)) == "Gastvrouw", "names replicated");
+                // the screens read the local simulation: it must show the own wallet, not an empty one
+                Check(_lan.Session.Economy.Wallet.Balance(_lan.Me) == status!.Money, "own state shared");
                 _lan.Submit(new EnterVehicle(_lan.Me, near.Id));
                 Next("entering");
                 break;
-            case 2 when guest.TryGetMyVehicle(out var mine) && mine.Position.DistanceTo(_start) > 8:
+            case 2 when _outcome == VoteOutcome.Yes && guest.TryGetMyVehicle(out var mine) && mine.Position.DistanceTo(_start) > 8:
                 File.WriteAllText(Signal("drove"), "");
                 Next($"drove {mine.Position.DistanceTo(_start):0} m");
                 break;

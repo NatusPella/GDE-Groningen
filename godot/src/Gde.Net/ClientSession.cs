@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Gde.Core;
 
 namespace Gde.Net;
@@ -29,6 +31,8 @@ public sealed class ClientSession
     private double _now, _lastReceived, _helloAt = double.NegativeInfinity, _connectingSince, _inputAccumulator, _readyAt = double.NaN;
     private uint _inputSeq;
     private HandoverPackage? _standby;
+    private JsonObject? _state;
+    private bool _stateChanged;
 
     public ClientSession(ITransport transport, NetRegistry registry, ClientOptions options)
     {
@@ -57,6 +61,39 @@ public sealed class ClientSession
     {
         into.AddRange(_events);
         _events.Clear();
+    }
+
+    /// <summary>
+    /// The host's shared state as a save the simulation can load, when it changed since the previous call.
+    /// </summary>
+    public bool TryTakeState(out JsonObject save)
+    {
+        save = null!;
+        if (!_stateChanged) return false;
+        _stateChanged = false;
+        save = (JsonObject)_state!.DeepClone();
+        return true;
+    }
+
+    private void Merge(ReadOnlySpan<byte> json)
+    {
+        try
+        {
+            var update = JsonNode.Parse(json)!.AsObject();
+            var systems = update["systems"]!.AsObject();
+            var merged = _state?["systems"]?.AsObject() ?? [];
+            foreach (var (key, data) in systems) merged[key] = data?.DeepClone();
+            _state?.Remove("systems");
+            _state = new JsonObject
+            {
+                ["version"] = 1, ["tick"] = update["tick"]!.DeepClone(), ["random"] = update["random"]!.DeepClone(),
+                ["players"] = update["players"]!.DeepClone(), ["systems"] = merged,
+            };
+            _stateChanged = true;
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException)
+        {
+        }
     }
 
     public void Submit(ICommand command)
@@ -245,6 +282,7 @@ public sealed class ClientSession
         }
         (Player, Token, SessionId, Resumed) = (player, token, session, resumed);
         View.Clear();
+        (_state, _stateChanged) = (null, false);
         (_standby, Offer, TakeOver, _readyAt) = (null, null, false, double.NaN);
         _lastReceived = _now;
         Status = ClientStatus.Joined;
@@ -258,6 +296,9 @@ public sealed class ClientSession
             case MessageKind.Event:
                 var id = r.U32();
                 if (_registry.EventFor(id) is { } codec && codec.Read(ref r) is { } happened && r.Complete) _events.Add(happened);
+                break;
+            case MessageKind.State:
+                Merge(r.Rest());
                 break;
             case MessageKind.Handover:
                 var standby = r.Bool();

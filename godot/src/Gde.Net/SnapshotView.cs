@@ -107,6 +107,14 @@ public sealed class SnapshotView
         return true;
     }
 
+    /// <summary>The newest record as received, without interpolation; for predicting one's own movement.</summary>
+    public bool TryLatest(string section, long id, out ReadOnlySpan<byte> data, out long tick)
+    {
+        data = default;
+        tick = LatestTick;
+        return _received.Count > 0 && _received[^1].Sections[IndexOf(section)].TryGet(id, out data);
+    }
+
     /// <summary>Fills <paramref name="ids"/> with the ids present in a section.</summary>
     public void Ids(string section, List<long> ids)
     {
@@ -123,7 +131,8 @@ public sealed class SnapshotView
         var a = PlayerSection.Read(id, from);
         var b = PlayerSection.Read(id, to);
         player = b;
-        if (!(a.Position.DistanceTo(b.Position) <= TeleportMetres)) return true;
+        // no place yet is not a place to move from
+        if (a.Position == default || !(a.Position.DistanceTo(b.Position) <= TeleportMetres)) return true;
         var turn = Math.IEEERemainder(b.Heading - a.Heading, Math.Tau);
         player = b with
         {
@@ -133,6 +142,18 @@ public sealed class SnapshotView
                 a.Position.Height + (b.Position.Height - a.Position.Height) * Math.Min(1, k)),
             Heading = a.Heading + turn * k,
         };
+        return true;
+    }
+
+    /// <summary>
+    /// The player as last received. For one's own player: a guest that sends back an interpolated or
+    /// extrapolated position of itself moves itself, further with every round.
+    /// </summary>
+    public bool TryGetLatestPlayer(PlayerId id, out PlayerView player)
+    {
+        player = default;
+        if (!TryLatest(PlayerSection.SectionKey, id.Value, out var data, out _)) return false;
+        player = PlayerSection.Read(id, data);
         return true;
     }
 
