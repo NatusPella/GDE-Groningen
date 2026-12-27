@@ -29,6 +29,9 @@ public sealed class UiSystems
     public StorySystem? Story { get; init; }
     public VehicleSystem? Vehicles { get; init; }
     public SaveStore? Saves { get; init; }
+    public GameIdentity? Identity { get; init; }
+    /// <summary>A loaded game is played by this seat from now on.</summary>
+    public Action<PlayerId>? Seated { get; init; }
 
     public Func<double>? ClockMinutes { get; init; }
     /// <summary>Puts the volumes into effect; called on connect and on every change.</summary>

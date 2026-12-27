@@ -152,10 +152,34 @@ public partial class Main : Node3D
         Quit();
     }
 
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) LeaveAndSave();
+    }
+
+    // test and benchmark runs never touch the saves of the player
+    private void SaveNow()
+    {
+        if (_ready && _bench == 0 && _shots is null && !_demo && _presses.Count == 0) _hud?.SaveOnExit();
+    }
+
+    private bool _leftForGood;
+
+    // a host saves the world as it is before handing it on; a guest first gets the own game back
+    private void LeaveAndSave()
+    {
+        if (_leftForGood) return;
+        _leftForGood = true;
+        var guest = Guest;
+        if (!guest) SaveNow();
+        _lan?.Leave();
+        if (guest) SaveNow();
+    }
+
     private void Quit()
     {
         SetProcess(false);
-        _lan?.Leave();
+        LeaveAndSave();
         _streamer.Clear();
         GetTree().Quit();
     }

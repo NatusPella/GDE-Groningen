@@ -233,5 +233,7 @@ public partial class Main
         _nav?.AfterLoad();
         // the world around the new place loads behind the loading message
         _ready = false;
+        // a save of another seat: the screens are built for that one, after this click is done
+        if (Me != _screenPlayer) Callable.From(RebindScreenToMe).CallDeferred();
     }
 }

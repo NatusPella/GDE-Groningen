@@ -145,6 +145,8 @@ public partial class Main
             Simulation = _session.Simulation, Player = Me, PlayerName = "speler",
             Wallet = _session.Economy.Wallet, Police = _session.Police, Story = _session.Story, Vehicles = _session.Vehicles,
             Saves = _session.Saves,
+            Identity = _session.Identity,
+            Seated = seat => _lan!.PlayAs(seat),
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,

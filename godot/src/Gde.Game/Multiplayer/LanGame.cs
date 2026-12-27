@@ -40,7 +40,7 @@ public sealed partial class LanGame
     private readonly GameSession _session;
     private readonly HostRules _rules;
     private readonly string _tiles;
-    private readonly PlayerId _offlinePlayer;
+    private PlayerId _offlinePlayer;
     private EnetLink? _link, _spare;
     private RoomBeacon? _beacon;
     private RoomSearch? _search;
@@ -51,6 +51,9 @@ public sealed partial class LanGame
     private double _leaving, _handedOver;
     /// <summary>This side's own game, set aside while a guest shows the host's state in it.</summary>
     private JsonObject? _own;
+    /// <summary>The host's state as a guest first and last saw it.</summary>
+    private JsonObject? _joined, _left;
+    private JsonObject? _ownToKeep;
     private readonly List<IEvent> _drained = [];
 
     /// <summary>Every event of the session as this side sees it, host or guest.</summary>
@@ -90,7 +93,8 @@ public sealed partial class LanGame
     {
         Password = RoomCode,
         // the streets come with the snapshots, and are too much to send as a save
-        Shares = static key => key is not ("traffic" or "pedestrians"),
+        // an imported game is its owner's alone
+        Shares = static key => key is not ("traffic" or "pedestrians" or "imported"),
     };
 
     public bool Host(string name, int port = EnetLink.DefaultPort) => Open(name, port, Multiplayer.RoomCode.New());
@@ -173,6 +177,23 @@ public sealed partial class LanGame
         }
         else _client.Reconnect(transport);
         return true;
+    }
+
+    /// <summary>A game of this player's own was loaded and it is played by somebody else than before.</summary>
+    public void PlayAs(PlayerId player)
+    {
+        if (Role == LanRole.Offline) _offlinePlayer = Me = player;
+    }
+
+    /// <summary>
+    /// The own game with what was earned as a guest, once, when this side took over hosting: the simulation now holds
+    /// the group's world, so the game has to put this away itself.
+    /// </summary>
+    public JsonObject? TakeOwnGame()
+    {
+        var own = _ownToKeep;
+        _ownToKeep = null;
+        return own;
     }
 
     public void Submit(ICommand command)
@@ -289,6 +310,8 @@ public sealed partial class LanGame
     {
         var simulation = _session.Simulation;
         _own ??= simulation.Save();
+        _joined ??= (JsonObject)shared.DeepClone();
+        _left = (JsonObject)shared.DeepClone();
         simulation.Load(shared);
         foreach (var player in simulation.Players)
             player.Connected = _client!.View.TryGetPlayer(player.Id, out var seen) && seen.Connected;
@@ -296,22 +319,38 @@ public sealed partial class LanGame
         Mirror!.Apply();
     }
 
+    // the own game as it was, plus what this player got out of the visit
+    private JsonObject? Returned()
+    {
+        if (_own is null) return null;
+        var own = _joined is null || _left is null ? _own
+            : GuestEarnings.Merge(_own, _joined, _left, Me, _offlinePlayer, _session.Economy.Catalog.Rules.StartMoney);
+        own["local"] = _offlinePlayer.Value;
+        return own;
+    }
+
     private void GiveBack()
     {
         Mirror?.Restore();
         Mirror = null;
-        if (_own is null) return;
-        _session.Simulation.Load(_own);
-        _own = null;
-        if (_session.Simulation.Find(_offlinePlayer) is { } me) me.Connected = true;
+        if (Returned() is { } own)
+        {
+            try { _session.Simulation.Load(own); }
+            catch (Exception) { _session.Simulation.Load(_own!); }
+            if (_session.Simulation.Find(_offlinePlayer) is { } me) me.Connected = true;
+        }
+        (_own, _joined, _left) = (null, null, null);
     }
 
     private void TakeOver(ClientSession client)
     {
         _link?.Dispose();
         (_link, _spare) = (_spare, null);
+        _ownToKeep = Returned();
         _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, Options(), client.Player);
-        _own = null;
+        (_own, _joined, _left) = (null, null, null);
+        // the group's world is not this player's own game: it gets autosaves of its own
+        _session.Identity.Renew();
         Mirror?.Restore();
         (_client, Guest, Mirror) = (null, null, null);
         StopSearch();

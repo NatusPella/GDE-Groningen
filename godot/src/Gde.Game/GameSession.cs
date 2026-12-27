@@ -40,6 +40,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     private readonly WorldStreamer<Networks> _streamer;
     private readonly Point[] _spots = new Point[64];
     private readonly ImportedGames _imported = new();
+    public readonly GameIdentity Identity = new();
     /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
     public NavGraph CityGraph { get; }
     private bool _settled;
@@ -82,6 +83,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent) = (story.Story, story.World, story.Content);
         Simulation.Add(_imported);
+        Simulation.Add(Identity);
         Simulation.Add(Map);
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);

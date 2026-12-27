@@ -13,7 +13,7 @@ public readonly record struct SaveResult(bool Ok, TextKey Message);
 /// What the save slot screens do, on top of <see cref="SaveStore"/>. Loading replaces the world of everyone,
 /// so with others connected it is a proposal to the group and never one player's (or the host's) right.
 /// </summary>
-public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, string playerName)
+public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, string playerName, GameIdentity? identity = null)
 {
     public static readonly TextKey Saved = new("ui.saved"), Loaded = new("ui.loaded"), Empty = new("ui.no_save"),
         GroupDecides = new("ui.save.group"), Deleted = new("ui.save.deleted"), Imported = new("ui.notice.imported"),
@@ -30,6 +30,12 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
 
     // the autosave of the game that runs now; a manual save is never written over
     private int? _auto;
+
+    /// <summary>Who plays on this side; a loaded game can have been saved by another seat.</summary>
+    public PlayerId Player => player;
+
+    /// <summary>A loaded game is played by another seat than before.</summary>
+    public Action<PlayerId>? Seated { get; set; }
 
     public bool Alone => simulation.Players.All(p => !p.Connected || p.Id == player);
 
@@ -53,7 +59,14 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>A null slot takes a free one.</summary>
     public SaveResult Save(int? slot, string name)
     {
+        _ = identity?.Id;
         var state = Capture?.Invoke() ?? simulation.Save();
+        state["local"] = player.Value;
+        return Write(slot, state, name);
+    }
+
+    private SaveResult Write(int? slot, JsonObject state, string name)
+    {
         return store.Write(slot ?? store.FreeSlot(), state, name) switch
         {
             WriteStatus.Ok => new(true, Saved),
@@ -63,16 +76,23 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     }
 
     /// <summary>
-    /// Saves into the autosave slot of this game, recognised by its name; a renamed one is the player's own.
-    /// A new game takes a new slot, until there are <see cref="AutoSlots"/>: then the oldest one.
+    /// Saves into an autosave slot of this game, recognised by its name and identity: a renamed one is the player's own,
+    /// and another game's is never written over. A game takes new slots until it has <see cref="AutoSlots"/>: then its
+    /// oldest one. <paramref name="other"/> puts away a game that is not the one running.
     /// </summary>
-    public SaveResult Auto(string name)
+    public SaveResult Auto(string name, JsonObject? other = null)
     {
-        var mine = Rows().Where(r => r.Name == SaveStore.CleanName(name) && r.CanOverwrite).ToList();
-        var slot = mine.Any(r => r.Slot == _auto) ? _auto!.Value
+        var game = other is null ? identity?.Id : GameIdentity.Of(other);
+        var clean = SaveStore.CleanName(name);
+        var mine = store.List()
+            .Where(s => s.Name == clean && s.Status != ReadStatus.Newer
+                && (identity is null && other is null || game is not null && s.Game == game || other is null && s.Slot == _auto && s.Game is null))
+            .OrderByDescending(s => s.SavedAt)
+            .ToList();
+        var slot = other is null && mine.Any(r => r.Slot == _auto) ? _auto!.Value
             : mine.Count < AutoSlots ? store.FreeSlot() : mine[^1].Slot;
-        var result = Save(slot, name);
-        if (result.Ok) _auto = slot;
+        var result = other is null ? Save(slot, name) : Write(slot, other, name);
+        if (result.Ok && other is null) _auto = slot;
         return result;
     }
 
@@ -82,11 +102,21 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         var result = store.Load(slot);
         if (result.Document is not { } document || result.Status == ReadStatus.Newer)
             return new(false, result.Message ?? Empty);
-        if (!SaveStore.TryApply(simulation, document)) return new(false, SavingTexts.Broken);
+        var message = result.Message ?? Loaded;
+        if (!SaveStore.TryApply(simulation, document))
+        {
+            if (store.Revert(slot) is not { } earlier || !SaveStore.TryApply(simulation, earlier)) return new(false, SavingTexts.Broken);
+            (document, message) = (earlier, SavingTexts.Recovered);
+        }
+        var before = player;
+        if (document.State["local"] is JsonValue local && int.TryParse(local.ToJsonString(), out var seat)
+            && simulation.Find(new PlayerId(seat)) is not null)
+            player = new PlayerId(seat);
         simulation.Join(player, playerName);
+        if (player != before) Seated?.Invoke(player);
         _auto = slot;
         Applied?.Invoke(document.State);
-        return new(true, result.Message ?? Loaded);
+        return new(true, message);
     }
 
     public bool Rename(int slot, string name) => store.Rename(slot, name);
