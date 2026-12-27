@@ -33,6 +33,8 @@ public sealed partial class TrafficSystem : ISystem
         public double S, Speed, Target, Cruise, Lateral;
         public int RouteCount, Variant, Previous;
         public float Wait, YieldWait, ObstacleWait, HeldFor;
+        /// <summary>Metres extra to the right while making way for a siren.</summary>
+        public float Aside;
         /// <summary>Metres from the middle to the nose and to the far end of the trailer.</summary>
         public float Front, Rear;
         public long PassId, IgnoreId;
@@ -67,6 +69,15 @@ public sealed partial class TrafficSystem : ISystem
     }
 
     public string Key => "traffic";
+
+    /// <summary>The wijk fleets; null takes any model anywhere.</summary>
+    public FleetMix? Fleet { get; set; }
+
+    /// <summary>The hour and how wet it is, for who drives and how many; null keeps the full streets.</summary>
+    public Func<(double Hour, double Wet)>? Conditions { get; set; }
+
+    /// <summary>Who drives with a siren right now.</summary>
+    public IBlueLights? Sirens { get; set; }
 
     public TrafficNetwork Network => _network;
 
@@ -173,7 +184,7 @@ public sealed partial class TrafficSystem : ISystem
             RouteCount = 1,
             Previous = -1,
             ClearedController = -1,
-            Variant = variant = (int)(random.Next() & 0x7fffffff),
+            Variant = variant = Variant(edge, s, car, random),
         };
         var rig = car ? Gde.Vehicles.TrafficRigs.Of(variant) : default;
         _vehicles[slot].Front = (float)((car ? rig.Length : BikeLength) / 2);
@@ -191,8 +202,17 @@ public sealed partial class TrafficSystem : ISystem
         return _vehicles[slot].Id;
     }
 
+    private int Variant(int edge, double s, bool car, DeterministicRandom random)
+    {
+        if (Fleet is null) return (int)(random.Next() & 0x7fffffff);
+        var from = _network.Nodes[_network.Edges[edge].From];
+        var (x, y) = (from.X + _network.DirX[edge] * s, from.Y + _network.DirY[edge] * s);
+        return car ? Fleet.Car(x, y, Conditions?.Invoke().Hour ?? 12, random) : Fleet.Bike(x, y, random);
+    }
+
     public void Tick(SimContext context)
     {
+        _sirenCount = Sirens?.Copy(_sirens) ?? 0;
         ManagePopulation(context);
         Drive(context);
         BuildViews();

@@ -90,7 +90,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);
         AddStreet(start.Parking);
-        AddTrafficLaw(start.Probe);
+        AddTrafficLaw(start.Probe, dataDirectory);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         AddTransportServices();
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);

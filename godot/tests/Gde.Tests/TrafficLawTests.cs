@@ -200,4 +200,35 @@ public static class TrafficLawTests
         });
         Check.That(context == 0, $"{context} bytes");
     }
+
+    [Test]
+    public static void TheFleetFitsTheWijkAndTheHour()
+    {
+        var fleet = FleetMix.Load(Path.Combine(RulesSource.Godot, "data-src"))!;
+        var random = new DeterministicRandom(5);
+        int roest = 0, other = 0;
+        for (var i = 0; i < 2000; i++)
+        {
+            var variant = fleet.Car(100_000, 100_000, 12, random);
+            var rig = Gde.Vehicles.TrafficRigs.Of(variant);
+            if (rig.Model == "roestbak") roest++;
+            else other++;
+        }
+        Check.That(roest > 0 && other > 10 * roest, $"{roest} of {roest + other} rusty far from any wijk");
+        Check.That(FleetMix.HourFactor("taxi", 1) > FleetMix.HourFactor("taxi", 12), "taxis at night");
+        Check.That(FleetMix.BikeShare(3, 0) >= 0.35, "bikes at night");
+        Check.That(fleet.CarShare(100_000, 100_000, 3, 0) < fleet.CarShare(100_000, 100_000, 8, 0), "quiet night");
+    }
+
+    [Test]
+    public static void PickingACarDoesNotAllocate()
+    {
+        var fleet = FleetMix.Load(Path.Combine(RulesSource.Godot, "data-src"))!;
+        var random = new DeterministicRandom(5);
+        var bytes = Check.Allocated(() =>
+        {
+            for (var i = 0; i < 500; i++) fleet.Car(0, 0, 8, random);
+        });
+        Check.Equal(0L, bytes);
+    }
 }

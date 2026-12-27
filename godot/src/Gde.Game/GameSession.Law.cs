@@ -6,19 +6,31 @@ using Gde.Vehicles;
 namespace Gde.Game;
 
 /// <summary>The rules of the road and what they need to know about each player.</summary>
-public sealed partial class GameSession : ILawSurroundings
+public sealed partial class GameSession : ILawSurroundings, IBlueLights
 {
     public TrafficLawSystem TrafficLaws { get; private set; } = null!;
     private RoadProbe _roadProbe = null!;
 
-    private void AddTrafficLaw(RoadProbe probe)
+    private void AddTrafficLaw(RoadProbe probe, string dataDirectory)
     {
         _roadProbe = probe;
+        Traffic.Fleet = FleetMix.Load(dataDirectory);
+        Traffic.Conditions = () => (Clock.Hour, Weather.In(Gde.Environment.Region.Stad).Wet);
+        Traffic.Sirens = this;
         Simulation.Add(TrafficLaws = new TrafficLawSystem(Economy.Wallet, Police, this));
     }
 
     bool IPoliceSurroundings.OnTwoWheels(PlayerId player) => Vehicles.VehicleOf(player)?.Spec.Family is
         VehicleFamily.Bicycle or VehicleFamily.Motorcycle or VehicleFamily.Scooter;
+
+    int IBlueLights.Copy(Span<BlueLight> into)
+    {
+        var count = 0;
+        for (var i = 0; i < Police.UnitSlots && count < into.Length; i++)
+            if (Police.TryGetUnit(i, out var unit) && unit.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Motor && unit.Speed >= 1.5)
+                into[count++] = new BlueLight(unit.Position.X, unit.Position.Y, unit.Heading, unit.Speed);
+        return count;
+    }
 
     Ride ILawSurroundings.RideOf(PlayerId player)
     {
