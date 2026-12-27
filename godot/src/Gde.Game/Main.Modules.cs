@@ -107,6 +107,7 @@ public partial class Main
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
+        _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);

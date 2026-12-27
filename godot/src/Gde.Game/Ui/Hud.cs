@@ -133,6 +133,9 @@ public partial class Hud : CanvasLayer
         }
     }
 
+    /// <summary>The name of a tab by its place in the menu, for the command line.</summary>
+    public string? TabId(int index) => _menuModel.VisibleTabs.ElementAtOrDefault(index)?.Id;
+
     public void OpenMenu(string? tab = null, string? part = null)
     {
         if (_systems is not null)
