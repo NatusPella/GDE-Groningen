@@ -47,7 +47,7 @@ public static class VehicleTests
         return dir.FullName;
     }
 
-    private static VehicleCatalog Catalog() => VehicleCatalog.Parse(File.ReadAllText(Path.Combine(Root(), "data-src/vehicles/vehicles.json")));
+    internal static VehicleCatalog Catalog() => VehicleCatalog.Parse(File.ReadAllText(Path.Combine(Root(), "data-src/vehicles/vehicles.json")));
 
     [Test]
     public static void GunfireWrecksAVehicle()

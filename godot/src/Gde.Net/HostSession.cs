@@ -1,4 +1,6 @@
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
 using Gde.Core;
 
 namespace Gde.Net;
@@ -8,6 +10,10 @@ public sealed record HostOptions(HandshakeInfo Info)
     public string Password { get; init; } = "";
     public int MaxPlayers { get; init; } = Protocol.MaxPlayers;
     public double KickBanSeconds { get; init; } = 600;
+    /// <summary>
+    /// The save sections guests get to keep their own screens true (money, progress, businesses); null sends none.
+    /// </summary>
+    public Func<string, bool>? Shares { get; init; }
 }
 
 public enum LinkStatus { Ok, Lag, Lost }
@@ -21,7 +27,7 @@ public enum HostState { Running, HandingOver, HandedOver }
 public sealed class HostSession
 {
     private const int BadHelloMax = 5;
-    private const double PacketsPerSecond = 240, PacketBurst = 360;
+    private const double PacketsPerSecond = 240, PacketBurst = 360, ShareEvery = 1;
 
     private sealed class Peer
     {
@@ -35,6 +41,8 @@ public sealed class HostSession
         public int BadHellos;
         public bool Closed;
         public string TokenHash = "";
+        /// <summary>The sections this guest has, as sent.</summary>
+        public readonly Dictionary<string, string> Shared = [];
     }
 
     private readonly Simulation _sim;
@@ -50,7 +58,7 @@ public sealed class HostSession
     private readonly List<byte[]> _delivered = [];
     private int _nextPlayerId = 1, _snapshotAccumulator;
     private uint _snapshotSeq;
-    private double _now, _checkpointAt, _handoverAt, _accumulator;
+    private double _now, _sharedAt, _checkpointAt, _handoverAt, _accumulator;
     private Peer? _successor, _standbyHolder;
     private readonly List<PlayerId> _expected = [];
     private double _expectedUntil;
@@ -148,6 +156,7 @@ public sealed class HostSession
             Forward();
             Snapshot();
             Checkpoint();
+            Share();
         }
         else if (State == HostState.HandingOver && _now - _handoverAt >= Protocol.HandoverTimeout) AbortHandover();
 
@@ -301,6 +310,7 @@ public sealed class HostSession
     private void Welcome(Peer peer, string token, bool resumed)
     {
         peer.WelcomedAt = _now;
+        peer.Shared.Clear();
         Protocol.Begin(_out, PacketType.Welcome);
         _out.Byte((byte)RejectReason.None);
         _out.U32(peer.Channel.RemoteId);
@@ -472,6 +482,42 @@ public sealed class HostSession
         if (_standbyHolder != successor) _standbyHolder?.Channel.Send([(byte)MessageKind.HandoverAbort]);
         _standbyHolder = successor;
         successor.Channel.Send(Package().Encode(MessageKind.Handover, standby: true));
+    }
+
+    // once a second, and only what changed for that guest; a guest that is still busy receiving waits
+    private void Share()
+    {
+        if (_options.Shares is not { } shares || _now - _sharedAt < ShareEvery) return;
+        _sharedAt = _now;
+        JsonObject? save = null;
+        List<(string Key, string Json)>? sections = null;
+        foreach (var peer in _peers)
+        {
+            if (!peer.Joined || peer.Closed || peer.Status == LinkStatus.Lost || peer.Channel.Pending > 0) continue;
+            if (save is null)
+            {
+                save = _sim.Save();
+                sections = [];
+                foreach (var (key, data) in save["systems"]!.AsObject())
+                    if (data is not null && shares(key)) sections.Add((key, data.ToJsonString()));
+            }
+            var changed = new JsonObject();
+            foreach (var (key, json) in sections!)
+            {
+                if (peer.Shared.GetValueOrDefault(key) == json) continue;
+                peer.Shared[key] = json;
+                changed[key] = JsonNode.Parse(json);
+            }
+            var message = new JsonObject
+            {
+                ["tick"] = save["tick"]!.DeepClone(), ["random"] = save["random"]!.DeepClone(),
+                ["players"] = save["players"]!.DeepClone(), ["systems"] = changed,
+            }.ToJsonString();
+            var body = new byte[1 + Encoding.UTF8.GetByteCount(message)];
+            body[0] = (byte)MessageKind.State;
+            Encoding.UTF8.GetBytes(message, body.AsSpan(1));
+            if (!peer.Channel.Send(body)) peer.Shared.Clear();
+        }
     }
 
     private HandoverPackage Package() => new(_sim.Save(), SessionId, _nextPlayerId, new Dictionary<string, PlayerId>(_seats));
