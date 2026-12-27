@@ -25,11 +25,14 @@ public sealed partial class ActivityPanel : CanvasLayer
         box.AddChild(_title);
         box.AddChild(_lines);
         _score.AddChild(box);
-        Anchor(root, _score, 0.78f, 0.16f, 0.98f, 0.5f);
+        Anchor(root, _score, 0.74f, 0.16f, 0.98f, 0.5f);
+        // a long line widens the board to the left, not off the screen
+        _score.GrowHorizontal = Control.GrowDirection.Begin;
 
         _toast = Centred(root, 32, 0.2f, 0.1f, 0.8f, 0.17f);
         _prompt = Centred(root, 24, 0.2f, 0.62f, 0.8f, 0.76f);
-        _help = Centred(root, 20, 0.1f, 0.94f, 0.9f, 0.99f);
+        // under the scoreboard: the HUD keeps the bottom of the screen
+        _help = Centred(root, 17, 0.74f, 0.52f, 0.98f, 0.8f);
         Anchor(root, Board, 0.3f, 0.3f, 0.7f, 0.82f);
     }
 

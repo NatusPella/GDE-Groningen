@@ -75,6 +75,8 @@ internal sealed partial class RegattaStage : ActivityStage
             if (i == _boats.Count) _boats.Add(Boat(i));
             var (boat, sail) = _boats[i];
             var (at, heading, _) = Smooth(i, new Vector3((float)(actor.X - Field.X), 0, (float)(actor.Y - Field.Y)), actor.Heading, delta);
+            // the deck rides clear of the waves
+            at.Y = 0.25f;
             // the sail hangs away from the wind, further out when the sheet is eased
             var wind = Math.IEEERemainder(frame.Value - heading, Math.Tau);
             var swing = (float)(Math.Sign(wind) * Math.Clamp(1.35 - actor.Z * 1.2, 0.12, 1.35));

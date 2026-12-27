@@ -118,7 +118,9 @@ public sealed partial class ActivitiesView : Node3D
         (_focusX, _focusY) = (focusX, focusY);
         foreach (var (spot, node) in _markers)
         {
-            var near = Math.Abs(spot.X - focusX) < MarkerRange && Math.Abs(spot.Y - focusY) < MarkerRange;
+            // no start rings across a set that is being played on
+            var near = _frame.Kind == SceneKind.None
+                && Math.Abs(spot.X - focusX) < MarkerRange && Math.Abs(spot.Y - focusY) < MarkerRange;
             node.Visible = near;
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));
         }

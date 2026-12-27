@@ -20,7 +20,8 @@ internal sealed partial class BumperStage : ActivityStage
 
     public override (Vector3 Eye, Vector3 Target)? View => (_eye, _target);
 
-    protected override Field Place(SceneFrame frame) => Field.South(160.5, 109.2);
+    // the tent of game/js/roadaccess.js; the spot to start at is its ticket office
+    protected override Field Place(SceneFrame frame) => Field.Turned(173.32, 108.21, -0.0164);
 
     public override void Build(SceneFrame frame, Func<string, string> text)
     {
