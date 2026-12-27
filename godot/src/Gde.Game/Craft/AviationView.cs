@@ -26,7 +26,7 @@ public partial class AviationView : Node3D
         new(new(3.45f, 0.95f, 0), null, new Color(1f, 0.91f, 0.75f), 0.8f, 0.8f),
     ];
 
-    private sealed class Set
+    private sealed class Rigging
     {
         public required Node3D Root;
         public readonly MeshInstance3D[] Lamps = new MeshInstance3D[AviationView.Lamps.Length];
@@ -40,7 +40,7 @@ public partial class AviationView : Node3D
     private static readonly StandardMaterial3D RingGlow = Glow(new Color(0.45f, 0.85f, 1f, 0.6f)), LineGlow = Glow(new Color(0.45f, 0.85f, 1f, 0.45f)),
         FlameGlow = Glow(new Color(1f, 0.5f, 0.1f, 0.85f));
 
-    private readonly Dictionary<EntityId, Set> _sets = [];
+    private readonly Dictionary<EntityId, Rigging> _sets = [];
     private readonly MeshInstance3D[] _rings = new MeshInstance3D[Rings];
     private MeshInstance3D _line = null!;
     private double _time;
@@ -135,16 +135,16 @@ public partial class AviationView : Node3D
         }
     }
 
-    private Set Build()
+    private Rigging Build()
     {
-        var set = new Set { Root = new Node3D() };
+        var set = new Rigging { Root = new Node3D() };
         AddChild(set.Root);
         for (var k = 0; k < Lamps.Length; k++)
             set.Root.AddChild(set.Lamps[k] = new MeshInstance3D { Mesh = Ball, MaterialOverride = Glows[k], Visible = false });
         return set;
     }
 
-    private static void AddFire(Set set)
+    private static void AddFire(Rigging set)
     {
         var dark = Glow(new Color(0.16f, 0.15f, 0.14f, 0.5f));
         set.Smoke = new CpuParticles3D

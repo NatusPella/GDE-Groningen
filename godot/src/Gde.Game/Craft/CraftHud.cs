@@ -66,9 +66,9 @@ public partial class CraftHud : CanvasLayer
         _help = Text(root, 18, 0.02f, 0.93f, 0.7f, 0.99f, HorizontalAlignment.Left);
         _menu = Text(root, 22, 0.28f, 0.1f, 0.72f, 0.92f, HorizontalAlignment.Left);
         _card = Text(root, 22, 0.3f, 0.36f, 0.7f, 0.62f, HorizontalAlignment.Center);
-        _guide = Text(root, 22, 0.2f, 0.02f, 0.8f, 0.1f, HorizontalAlignment.Center);
+        _guide = Text(root, 22, 0.2f, 0.12f, 0.8f, 0.2f, HorizontalAlignment.Center);
         _damage = Text(root, 18, 0.74f, 0.47f, 0.98f, 0.54f, HorizontalAlignment.Right);
-        _lights = Text(root, 18, 0.74f, 0.82f, 0.98f, 0.86f, HorizontalAlignment.Right);
+        _lights = Text(root, 18, 0.74f, 0.31f, 0.98f, 0.35f, HorizontalAlignment.Right);
         _shape = new Silhouette { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         (_shape.AnchorLeft, _shape.AnchorTop, _shape.AnchorRight, _shape.AnchorBottom) = (0.98f, 0.36f, 0.98f, 0.36f);
         (_shape.OffsetLeft, _shape.OffsetTop, _shape.OffsetRight, _shape.OffsetBottom) = (-160, 0, 0, 96);
