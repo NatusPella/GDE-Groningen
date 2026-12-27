@@ -45,6 +45,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     private readonly FigureView[] _figures = new FigureView[StreetSceneSystem.MaxFigures];
     private readonly LiveTrains _delays = new([]);
     private readonly StoryMirror _story = new(session, view);
+    private readonly Activities.ActivityRunMirror _turn = new(session, view);
     private ILiveBuses? _own;
     private bool _mirroring;
 
@@ -84,6 +85,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         ReadCountryside();
         ReadServices();
         _story.Apply(me);
+        _turn.Apply(me);
     }
 
     private void ReadCountryside()
@@ -243,6 +245,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Countryside.Unmirror();
         session.MirroredLive = null;
         _story.Clear();
+        _turn.Clear();
         _mirroring = false;
     }
 }
