@@ -100,7 +100,8 @@ internal sealed partial class TileBaker
             var at = Local(new Point(place.X, place.Y));
             var ground = Terrain(at) + place.Y0;
             var cell = Cell(at);
-            if (place.Near >= 0) Stamp(Mesh(cell, MeshKind.BuildingNear), heroes.Models[place.Near], at, ground, place.Angle);
+            // far -2: the small parts of a listed building, drawn only close by
+            if (place.Near >= 0) Stamp(Mesh(cell, place.Far == -2 ? MeshKind.BuildingDetail : MeshKind.BuildingNear), heroes.Models[place.Near], at, ground, place.Angle);
             if (place.Far < 0) continue;
             Stamp(Mesh(cell, MeshKind.BuildingFar), heroes.Models[place.Far], at, ground, place.Angle);
             Stamp(_far, heroes.Models[place.Far], at, ground, place.Angle);

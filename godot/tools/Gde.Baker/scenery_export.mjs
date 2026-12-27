@@ -67,6 +67,12 @@ for (const t of Object.values(T.index.tiles)) {
   if (!blocks.has(key)) blocks.set(key, [Math.floor(t.i / BLOCK), Math.floor(t.j / BLOCK)]);
 }
 
+const { partsToWorld } = await js('waterplekken.js');
+const { dropWaterParts } = await js('propfilter.js');
+const { WATER_Y } = await js('util.js');
+const waterSpots = json('waterplekken.json').plekken;
+const water = []; // [shape, x, y, height of the underside, width, height, depth, yaw, colour]
+
 const [fort] = monumentDecorItems('bourtange');
 const fortTile = fort && tileIndexOf(fort.x, fort.y);
 let done = 0;
@@ -102,6 +108,10 @@ for (const [bi, bj] of blocks.values()) {
   }
   if (fort && inside(fort.x, fort.y)) {
     for (const it of fitMonumentDecor(map, monumentDecorItems('bourtange'))) decor.push([it.kind, it.x, it.y, it.a]);
+  }
+  for (const p of waterSpots) {
+    if (!inside(p.x, p.y)) continue;
+    for (const q of dropWaterParts(partsToWorld(p), map, p)) water.push([q.s, round(q.x), round(q.z), round(WATER_Y + q.y), round(q.w), round(q.h), round(q.d), round(q.ry), q.c]);
   }
   for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
     for (let j = bj * BLOCK; j < (bj + 1) * BLOCK; j++) {
@@ -139,7 +149,23 @@ for (const z of json('horecazaken.json').zaken) {
   const side = (rnd() < 0.5 ? -1 : 1) * Math.min(1.9, Math.max(0.9, z[3] * 0.3));
   neon.push([z[0], z[1], z[2], round(side), round(NEON.hoogte + 0.35 + rnd() * 0.3), round(NEON.breed * (0.85 + rnd() * 0.3)), text.tekst, text.kleur]);
 }
+// football pitches (soccerfield3d.js): stripes, lines, goals, flags and benches; nets are left out. Per pitch the quads
+// about its middle: [x, y, turf [12 numbers and a colour per quad], props [the same]]
+const { bouwVeldLagen } = await js('soccerfieldmesh.js');
+const fields = json('voetbalvelden.json').velden.filter((v) => !cityOnly || cityTiles.has(tileKey(...tileIndexOf(v.x, v.y)))).map((v) => {
+  const layers = bouwVeldLagen([v], () => 0, v);
+  const quads = (layer) => {
+    const out = [];
+    for (let q = 0; q < layer.pos.length; q += 12) {
+      for (let k = 0; k < 12; k += 3) out.push(round(layer.pos[q + k] - v.x), Math.round(layer.pos[q + k + 1] * 1000) / 1000, round(layer.pos[q + k + 2] - v.y));
+      const [r, g, b] = [0, 1, 2].map((c) => Math.round(layer.col[q + c] ** (1 / 2.2) * 255));
+      out.push((r << 16) | (g << 8) | b);
+    }
+    return out;
+  };
+  return [v.x, v.y, quads(layers.turf), quads(layers.props)];
+});
 fs.writeFileSync(`${output}.street`, laid.data);
-fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor, streetKinds: laid.kinds, works: laid.works, neon }));
-console.log(JSON.stringify({ shops: shops.length, signs: signs.length, realSigns, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length, street: laid.counts, neon: neon.length }));
+fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor, streetKinds: laid.kinds, works: laid.works, neon, water, fields }));
+console.log(JSON.stringify({ shops: shops.length, signs: signs.length, realSigns, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length, street: laid.counts, neon: neon.length, waterParts: water.length, fields: fields.length }));
 process.exit(0);

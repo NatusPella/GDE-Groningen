@@ -19,6 +19,10 @@ internal sealed record PostPanel(float Degrees, List<(string Name, double Km)> L
 internal sealed record Post(double X, double Y, float Angle, List<PostPanel> Panels);
 internal sealed record Marina(string Name, List<double[]> Fingers, List<(double X, double Y, float Angle, string Kind)> Berths);
 internal sealed record Decor(string Kind, double X, double Y, float Angle);
+/// <summary>One box, cylinder or cone of a water landmark (waterplekken.js): the height is that of its underside.</summary>
+internal sealed record WaterPart(string Shape, double X, double Y, float Base, float Width, float Height, float Depth, float Yaw, int Colour);
+/// <summary>A football pitch: its quads about the middle, per quad twelve numbers and a colour.</summary>
+internal sealed record Pitch(double X, double Y, float[] Turf, float[] Props);
 /// <summary>A neon sign beside a café or snack bar door: the angle points out of the facade, Side steps along it.</summary>
 internal sealed record Neon(double X, double Y, float Angle, float Side, float Height, float Width, string Text, int Colour);
 /// <summary>One piece of street detail or clutter (street_export.mjs): height above the ground, yaw and scale as of an instance.</summary>
@@ -47,6 +51,8 @@ internal sealed class Scenery
     public ILookup<(int, int), Marina> Marinas { get; private set; } = Empty<Marina>();
     public ILookup<(int, int), Decor> Decor { get; private set; } = Empty<Decor>();
     public ILookup<(int, int), Neon> Neons { get; private set; } = Empty<Neon>();
+    public ILookup<(int, int), WaterPart> WaterParts { get; private set; } = Empty<WaterPart>();
+    public ILookup<(int, int), Pitch> Pitches { get; private set; } = Empty<Pitch>();
     public ILookup<(int, int), StreetPiece> Street { get; private set; } = Empty<StreetPiece>();
     public ILookup<(int, int), Work> Works { get; private set; } = Empty<Work>();
     public string Summary { get; private set; } = "";
@@ -95,6 +101,14 @@ internal sealed class Scenery
             ? neon.EnumerateArray().Select(n => new Neon(D(n[0]), D(n[1]), F(n[2]), F(n[3]), F(n[4]), F(n[5]), n[6].GetString()!, n[7].GetInt32())).ToList()
             : [];
         scenery.Neons = neons.ToLookup(n => Heroes.Tile(n.X, n.Y));
+        if (root.TryGetProperty("water", out var water))
+            scenery.WaterParts = water.EnumerateArray()
+                .Select(w => new WaterPart(w[0].GetString()!, D(w[1]), D(w[2]), F(w[3]), F(w[4]), F(w[5]), F(w[6]), F(w[7]), w[8].GetInt32()))
+                .ToLookup(w => Heroes.Tile(w.X, w.Y));
+        static float[] Numbers(JsonElement e) => e.EnumerateArray().Select(F).ToArray();
+        if (root.TryGetProperty("fields", out var fields))
+            scenery.Pitches = fields.EnumerateArray().Select(f => new Pitch(D(f[0]), D(f[1]), Numbers(f[2]), Numbers(f[3])))
+                .ToLookup(f => Heroes.Tile(f.X, f.Y));
         var street = Records(path + ".street", root.GetProperty("streetKinds").EnumerateArray().Select(k => Enum.Parse<InstanceKind>(k.GetString()!)).ToArray());
         scenery.Works = works.ToLookup(w => Heroes.Tile(w.X, w.Y));
         scenery.Street = street.ToLookup(s => Heroes.Tile(s.X, s.Y));
@@ -104,7 +118,7 @@ internal sealed class Scenery
         scenery.Posts = posts.ToLookup(s => Heroes.Tile(s.X, s.Y));
         scenery.Marinas = marinas.Where(m => m.Fingers.Count > 0).ToLookup(m => Heroes.Tile(m.Fingers[0][0], m.Fingers[0][1]));
         scenery.Decor = decor.ToLookup(s => Heroes.Tile(s.X, s.Y));
-        scenery.Summary = $"{shops} shops, {signs.Count} traffic signs, {places.Count} place boards, {posts.Count} signposts, {marinas.Count} marinas, {decor.Count} decor, {street.Count} street pieces, {works.Count} road works, {neons.Count} neon signs";
+        scenery.Summary = $"{shops} shops, {signs.Count} traffic signs, {places.Count} place boards, {posts.Count} signposts, {marinas.Count} marinas, {decor.Count} decor, {street.Count} street pieces, {works.Count} road works, {neons.Count} neon signs, {scenery.WaterParts.Sum(g => g.Count())} water parts, {scenery.Pitches.Sum(g => g.Count())} pitches";
         return scenery;
     }
 

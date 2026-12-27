@@ -18,6 +18,61 @@ internal sealed partial class TileBaker
         foreach (var marina in scenery.Marinas[tile]) Jetties(marina);
         foreach (var item in scenery.Decor[tile]) Decorate(item);
         foreach (var neon in scenery.Neons[tile]) NeonSign(neon);
+        foreach (var part in scenery.WaterParts[tile]) Waterside(part);
+        foreach (var pitch in scenery.Pitches[tile]) Football(pitch);
+    }
+
+    // boxes, cylinders and cones of the harbours, piers, locks and dikes; the big ones also in the far tile
+    private void Waterside(WaterPart part)
+    {
+        var at = Local(new Point(part.X, part.Y));
+        var cell = Cell(at);
+        var mesh = Mesh(cell, MeshKind.BuildingNear);
+        Solid(mesh, part, at);
+        if (part.Height >= 6 || part.Width * part.Depth >= 60) Solid(_far, part, at);
+    }
+
+    private static void Solid(BakedMesh mesh, WaterPart part, Vector2 at)
+    {
+        var colour = Style.Rgb(part.Colour);
+        var sides = part.Shape == "box" ? 4 : 8;
+        var (sin, cos) = MathF.SinCos(part.Yaw);
+        // yaw as three.js turns about Y
+        Vector3 P(float x, float y, float z) => Geometry.At(at, part.Base + y) + new Vector3(x * cos + z * sin, 0, -x * sin + z * cos);
+        Vector2 Ring(int i) => part.Shape == "box"
+            ? new Vector2(i is 1 or 2 ? 0.5f : -0.5f, i is 2 or 3 ? -0.5f : 0.5f) * new Vector2(part.Width, part.Depth)
+            : new Vector2(MathF.Cos(i * MathF.Tau / sides) * part.Width, -MathF.Sin(i * MathF.Tau / sides) * part.Depth);
+        var top = part.Shape == "cone" ? 0f : 1f;
+        for (var i = 0; i < sides; i++)
+        {
+            Vector2 a = Ring(i), b = Ring((i + 1) % sides);
+            Vector3 la = P(a.X, 0, a.Y), lb = P(b.X, 0, b.Y), ha = P(a.X * top, part.Height, a.Y * top), hb = P(b.X * top, part.Height, b.Y * top);
+            var outward = (la + lb) / 2 - P(0, 0, 0);
+            outward = Vector3.Normalize(outward with { Y = part.Shape == "cone" ? outward.Length() * 0.5f : 0 });
+            if (top > 0) Geometry.Quad(mesh, la, lb, hb, ha, outward, colour);
+            else Geometry.Triangle(mesh, la, lb, ha, outward, colour);
+            if (top > 0) Geometry.Triangle(mesh, P(0, part.Height, 0), ha, hb, Vector3.UnitY, colour);
+        }
+    }
+
+    private void Football(Pitch pitch)
+    {
+        var at = Local(new Point(pitch.X, pitch.Y));
+        var ground = Terrain(at);
+        var mesh = Mesh(Cell(at), MeshKind.BuildingNear);
+        foreach (var (quads, both) in ((float[], bool)[])[(pitch.Turf, false), (pitch.Props, true)])
+            for (var q = 0; q + 12 < quads.Length; q += 13)
+            {
+                Vector3 P(int k) => Geometry.At(at, ground) + new Vector3(quads[q + 3 * k], quads[q + 3 * k + 1], quads[q + 3 * k + 2]);
+                Vector3 a = P(0), b = P(1), c = P(2), d = P(3);
+                var normal = Vector3.Cross(b - a, c - a);
+                if (normal.LengthSquared() < 1e-10f) continue;
+                normal = Vector3.Normalize(normal);
+                var colour = Style.Rgb((int)quads[q + 12]);
+                if (!both && normal.Y < 0) (b, d, normal) = (d, b, -normal);
+                Geometry.Quad(mesh, a, b, c, d, normal, colour);
+                if (both) Geometry.Quad(mesh, a, d, c, b, -normal, colour);
+            }
     }
 
     // a dark board on the facade, a glowing tube round it and the word in lit letters
