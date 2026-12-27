@@ -36,6 +36,7 @@ public static class Replication
         registry.Section(new EmergencySection(session, interest));
         registry.Section(new ScenesSection(session, interest));
         registry.Section(new DelaysSection(session, interest));
+        registry.Section(new BreakableSection(session, interest));
         return registry;
     }
 

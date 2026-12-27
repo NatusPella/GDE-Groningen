@@ -21,6 +21,7 @@ public sealed partial class GameSession
         Street.Reserved = StoryWorld.KeepClear;
         Street.Indoors = InHall;
         Simulation.Add(Street);
+        AddBreakables();
         var meet = new Gde.Racing.CarMeetSystem(Vehicles, () => Clock.Day, () => Clock.Hour);
         Street.Dress = meet.Dress;
         Simulation.Add(meet);

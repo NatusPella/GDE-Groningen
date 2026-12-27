@@ -139,6 +139,7 @@ public partial class Main
         }
         _cityView?.AddActors(_people, Grounded);
         _street.FillActors(_people);
+        _decor?.Actors();
         _servicesView?.OnTick();
         StoryTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
