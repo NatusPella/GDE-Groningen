@@ -182,6 +182,7 @@ public partial class Main
             // searching is not a session yet: the page that searches is the one with Stop on it
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
+            NoAutosave = () => TestRun,
         };
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);

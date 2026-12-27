@@ -98,6 +98,7 @@ public partial class Main : Node3D
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         Stamp(0.1f);
         _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
+        _session.Saves.Log = reason => GD.PushError(reason);
         Stamp(0.25f);
         _session.UseProps(data);
         _session.Simulation.Join(Me, "speler");
@@ -234,9 +235,11 @@ public partial class Main : Node3D
     }
 
     // test and benchmark runs never touch the saves of the player
+    private bool TestRun => _bench != 0 || _shots is not null || _demo || _presses.Count > 0;
+
     private void SaveNow()
     {
-        if (_ready && _bench == 0 && _shots is null && !_demo && _presses.Count == 0) _hud?.SaveOnExit();
+        if (_ready && !TestRun) _hud?.SaveOnExit();
     }
 
     private bool _leftForGood;

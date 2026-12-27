@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Gde.Core;
@@ -19,7 +20,8 @@ public sealed record LoadResult(ReadStatus Status, SaveDocument? Document)
     };
 }
 
-public enum WriteStatus { Ok, SlotHoldsNewer, Failed }
+/// <summary>Blocked: another program or Windows security keeps the file shut.</summary>
+public enum WriteStatus { Ok, SlotHoldsNewer, Failed, Blocked, DiskFull }
 
 public sealed record SlotInfo(int Slot, ReadStatus Status, string Name, DateTimeOffset SavedAt, string? Game = null);
 
@@ -47,6 +49,9 @@ public sealed partial class SaveStore
         _clock = clock ?? TimeProvider.System;
     }
 
+    /// <summary>Where the exact reason of a failure goes: the log of the game.</summary>
+    public Action<string>? Log { get; set; }
+
     public string PathOf(int slot) =>
         slot >= 1 ? Path.Combine(_directory, $"slot-{slot}.json") : throw new ArgumentOutOfRangeException(nameof(slot));
 
@@ -63,9 +68,15 @@ public sealed partial class SaveStore
         {
             Directory.CreateDirectory(_directory);
             var bytes = _format.Write(CleanName(name), savedAt, state);
-            if (_format.Read(bytes).Status != ReadStatus.Ok) return WriteStatus.Failed;
+            if (_format.Read(bytes).Status is var check && check != ReadStatus.Ok)
+            {
+                Log?.Invoke($"save slot {slot}: the new game state does not read back ({check})");
+                return WriteStatus.Failed;
+            }
 
-            var (status, document, old) = Inspect(path);
+            var (status, document, old, error) = Inspect(path);
+            // a file that cannot be read now may be fine: never treat it as broken
+            if (error is not null) return Fail(slot, "reading the slot", error);
             // never destroy progress of a later build
             if (status == ReadStatus.Newer || status != ReadStatus.Ok && Inspect(BackupOf(slot)).Status == ReadStatus.Newer)
                 return WriteStatus.SlotHoldsNewer;
@@ -76,36 +87,53 @@ public sealed partial class SaveStore
                 AtomicFile.Write(BackupOf(slot), old);
             }
             // a broken file is kept aside and never replaces a good backup
-            else if (status == ReadStatus.Broken) File.Move(path, path + ".broken", overwrite: true);
+            else if (status == ReadStatus.Broken) SetAside(path);
 
             AtomicFile.Write(path, bytes);
             return WriteStatus.Ok;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        // the last three: a state that cannot be written as JSON, which must not pass unnoticed either
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException or JsonException)
         {
-            return WriteStatus.Failed;
+            return Fail(slot, "writing", e);
         }
     }
+
+    private WriteStatus Fail(int slot, string doing, Exception e)
+    {
+        Log?.Invoke($"save slot {slot} failed while {doing} {PathOf(slot)}: {e.GetType().Name} 0x{e.HResult:X8} {e.Message}");
+        return AtomicFile.DiskFull(e) ? WriteStatus.DiskFull
+            : e is UnauthorizedAccessException || e is IOException && (e.HResult & 0xFFFF) is 5 or 32 or 33 ? WriteStatus.Blocked
+            : WriteStatus.Failed;
+    }
+
+    private static void SetAside(string path) => AtomicFile.Retry(() => File.Move(path, path + ".broken", overwrite: true));
 
     /// <summary>Reads a slot, falling back to the backup when the file itself is broken or gone.</summary>
     public LoadResult Load(int slot)
     {
         var path = PathOf(slot);
-        var (status, document, _) = Inspect(path);
+        var (status, document, _, error) = Inspect(path);
         if (status is ReadStatus.Ok or ReadStatus.Newer) return new(status, document);
+        if (error is not null) Fail(slot, "loading", error);
 
-        var (backupStatus, backup, bytes) = Inspect(BackupOf(slot));
+        var (backupStatus, backup, bytes, _) = Inspect(BackupOf(slot));
         if (backupStatus == ReadStatus.Newer) return new(ReadStatus.Newer, null);
         if (backupStatus != ReadStatus.Ok)
             return new(status == ReadStatus.Empty && backupStatus == ReadStatus.Empty ? ReadStatus.Empty : ReadStatus.Broken, null);
         try
         {
-            if (status == ReadStatus.Broken) File.Move(path, path + ".broken", overwrite: true);
-            AtomicFile.Write(path, bytes);
+            // a file that is only locked is left as it is
+            if (error is null)
+            {
+                if (status == ReadStatus.Broken) SetAside(path);
+                AtomicFile.Write(path, bytes);
+            }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // the repair can wait; the recovered save is usable as it is
+            Fail(slot, "repairing", e);
         }
         return new(ReadStatus.Recovered, backup);
     }
@@ -117,11 +145,11 @@ public sealed partial class SaveStore
     public SaveDocument? Revert(int slot)
     {
         var path = PathOf(slot);
-        var (status, document, bytes) = Inspect(BackupOf(slot));
+        var (status, document, bytes, _) = Inspect(BackupOf(slot));
         if (status != ReadStatus.Ok) return null;
         try
         {
-            if (File.Exists(path)) File.Move(path, path + ".broken", overwrite: true);
+            if (File.Exists(path)) SetAside(path);
             AtomicFile.Write(path, bytes);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -157,7 +185,7 @@ public sealed partial class SaveStore
         var slots = new List<SlotInfo>();
         foreach (var slot in Ids())
         {
-            var (status, document, _) = Inspect(PathOf(slot));
+            var (status, document, _, _) = Inspect(PathOf(slot));
             if (status is ReadStatus.Empty or ReadStatus.Broken)
             {
                 var backup = Inspect(BackupOf(slot));
@@ -276,18 +304,19 @@ public sealed partial class SaveStore
             .Order()
             .ToList();
 
-    private (ReadStatus Status, SaveDocument? Document, byte[] Bytes) Inspect(string path)
+    private (ReadStatus Status, SaveDocument? Document, byte[] Bytes, Exception? Error) Inspect(string path)
     {
         try
         {
-            if (!File.Exists(path)) return (ReadStatus.Empty, null, []);
-            var bytes = File.ReadAllBytes(path);
+            if (!File.Exists(path)) return (ReadStatus.Empty, null, [], null);
+            byte[] bytes = [];
+            AtomicFile.Retry(() => bytes = File.ReadAllBytes(path));
             var (status, document) = _format.Read(bytes);
-            return (status, document, bytes);
+            return (status, document, bytes, null);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return (ReadStatus.Broken, null, []);
+            return (ReadStatus.Broken, null, [], e);
         }
     }
 

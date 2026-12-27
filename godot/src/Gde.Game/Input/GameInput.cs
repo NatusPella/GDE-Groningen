@@ -89,7 +89,15 @@ public partial class GameInput : Node
         Profile.Options.Clean();
         Install();
         Release();
-        Profile.Save(_file);
+        try
+        {
+            Profile.Save(_file);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // the choice still counts for this run
+            GD.PushError($"input profile not saved {_file}: {e.GetType().Name} {e.Message}");
+        }
         Changed?.Invoke();
     }
 

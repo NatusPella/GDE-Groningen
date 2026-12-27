@@ -10,6 +10,8 @@ public static class SavingTexts
     public static readonly TextKey Newer = new("saving.load.newer");
     public static readonly TextKey SlotHoldsNewer = new("saving.write.newer");
     public static readonly TextKey WriteFailed = new("saving.write.failed");
+    public static readonly TextKey WriteBlocked = new("saving.write.blocked");
+    public static readonly TextKey DiskFull = new("saving.write.diskFull");
     public static readonly TextKey ImportTooLarge = new("saving.import.tooLarge");
     public static readonly TextKey ImportBroken = new("saving.import.broken");
     public static readonly TextKey ImportNotASave = new("saving.import.notASave");
