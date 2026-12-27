@@ -14,9 +14,11 @@ public readonly record struct PolderVehicle(long Id, PolderKind Kind, int Varian
 /// </summary>
 public sealed class PolderRoad
 {
-    private const double Pause = 4, Shortest = 150, Side = 1.1;
+    private const double Pause = 4, Shortest = 150, Side = 1.1, Bend = 7;
     private readonly Point[] _points;
     private readonly double[] _along;
+    // the two lanes, at the distances of the road itself
+    private readonly double[] _outX, _outY, _backX, _backY;
     private readonly ulong _seed;
 
     public double Length => _along[^1];
@@ -35,10 +37,31 @@ public sealed class PolderRoad
         _along = new double[_points.Length];
         for (var i = 1; i < _points.Length; i++)
             _along[i] = _along[i - 1] + Math.Sqrt(Square(_points[i].X - _points[i - 1].X) + Square(_points[i].Y - _points[i - 1].Y));
+        (_outX, _outY) = Lane(Side);
+        (_backX, _backY) = Lane(-Side);
         _seed = Mix((ulong)(long)Math.Round(_points[0].X * 7 + _points[^1].X) ^ (Mix((ulong)(long)Math.Round(_points[0].Y * 7 + _points[^1].Y)) << 1));
     }
 
     private static double Square(double v) => v * v;
+
+    private (double[] X, double[] Y) Lane(double side)
+    {
+        double[] x = new double[_points.Length], y = new double[_points.Length];
+        for (var i = 0; i < _points.Length; i++)
+        {
+            var into = Direction(Math.Max(1, i));
+            var onward = Direction(Math.Min(_points.Length - 1, i + 1));
+            (x[i], y[i]) = Bends.Miter(_points[i].X, _points[i].Y, into.X, into.Y, onward.X, onward.Y, side);
+        }
+        return (x, y);
+    }
+
+    private (double X, double Y) Direction(int i)
+    {
+        var (a, b) = (_points[i - 1], _points[i]);
+        var span = Math.Max(1e-6, _along[i] - _along[i - 1]);
+        return ((b.X - a.X) / span, (b.Y - a.Y) / span);
+    }
 
     private static ulong Mix(ulong v)
     {
@@ -103,16 +126,21 @@ public sealed class PolderRoad
         if (back) t -= one;
         var driven = Math.Min(Length, t * speed);
         var s = back ? Length - driven : driven;
-        var i = 1;
-        while (i < _points.Length - 1 && _along[i] < s) i++;
-        var (a, b) = (_points[i - 1], _points[i]);
-        var span = Math.Max(1e-6, _along[i] - _along[i - 1]);
-        var f = (s - _along[i - 1]) / span;
-        double dx = (b.X - a.X) / span, dy = (b.Y - a.Y) / span;
-        if (back) (dx, dy) = (-dx, -dy);
         // on the right-hand side; y runs south
-        var x = a.X + (b.X - a.X) * f - dy * Side;
-        var y = a.Y + (b.Y - a.Y) * f + dx * Side;
-        return new PolderVehicle((long)(_seed >> 2), kind, (int)(_seed % 100000), x, y, Math.Atan2(dy, dx), driven < Length ? speed : 0);
+        var (x, y, dx, dy) = Bends.Smooth(_along, back ? _backX : _outX, back ? _backY : _outY, s, Bend);
+        if (back) (dx, dy) = (-dx, -dy);
+        var heading = Math.Atan2(dy, dx);
+        // at the end it turns round to the left, to the lane for the way back
+        if (t > Length / speed)
+        {
+            var turn = Math.PI * Math.Min(1, (t * speed - Length) / (speed * Pause));
+            var (cos, sin) = (Math.Cos(turn), Math.Sin(turn));
+            var (cx, cy) = back ? (_points[0].X, _points[0].Y) : (_points[^1].X, _points[^1].Y);
+            var (rx, ry) = (x - cx, y - cy);
+            // the offset from the end of the road turns half round: right side becomes the other side
+            (x, y) = (cx + rx * cos + ry * sin, cy - rx * sin + ry * cos);
+            heading -= turn;
+        }
+        return new PolderVehicle((long)(_seed >> 2), kind, (int)(_seed % 100000), x, y, heading, driven < Length ? speed : 0);
     }
 }

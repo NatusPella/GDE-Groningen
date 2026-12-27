@@ -149,6 +149,10 @@ public partial class Main
         if (at is { } target) _beacon.Position = Scene(target.X, target.Y, 30);
     }
 
+    // whoever is carried faces as the train, bus or balloon does; the figure itself is not turned then
+    private double ArrowHeading() => !_driving && Carried && _session.Simulation.Find(Me) is { } rider ? rider.Heading
+        : Gde.Game.Map.MapHeading.OfModel(_driving ? _heading : _walker.Rotation.Y);
+
     private void Sound(double delta)
     {
         var stars = !Guest && _session.Police.Status(Me).Stars > 0;
@@ -156,7 +160,7 @@ public partial class Main
         {
             _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false) && _wheel is not { Open: true };
             AvoidClosures();
-            _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, Math.PI / 2 - (_driving ? _heading : _walker.Rotation.Y), _cameraYaw,
+            _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, ArrowHeading(), _cameraYaw,
                 _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);
         }
         if (_audio is null) return;

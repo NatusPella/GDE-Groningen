@@ -29,9 +29,15 @@ public sealed class Route
     public Route Reversed() => new([.. _x.Zip(_y, static (x, y) => (x, y)).Reverse()]);
     public bool Loop => Distance((_x[0], _y[0]), (_x[^1], _y[^1])) < 150;
 
-    public (WorldPos Position, double Heading) At(double s)
+    /// <param name="bend">Above 0: corners as curves, smoothed over this distance either side (<see cref="Gde.World.Bends"/>).</param>
+    public (WorldPos Position, double Heading) At(double s, double bend = 0)
     {
         s = Math.Clamp(s, 0, Length);
+        if (bend > 0)
+        {
+            var (x, y, dx, dy) = Gde.World.Bends.Smooth(_along, _x, _y, s, bend);
+            return (new WorldPos(x, y), Math.Atan2(dy, dx));
+        }
         int low = 0, high = _along.Length - 1;
         while (high - low > 1)
         {
@@ -139,7 +145,7 @@ public sealed class ServiceLine
 
     private ServiceVehicle Make(int run, int direction, double s, bool atStop, int stop)
     {
-        var (position, heading) = Route.At(s);
+        var (position, heading) = Route.At(s, 9);
         return new ServiceVehicle(run, direction, position, direction > 0 ? heading : heading + Math.PI, atStop, stop);
     }
 

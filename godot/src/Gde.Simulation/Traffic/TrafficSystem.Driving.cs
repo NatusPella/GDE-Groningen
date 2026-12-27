@@ -5,7 +5,7 @@ namespace Gde.Traffic;
 public sealed partial class TrafficSystem
 {
     private const double BikeLength = 1.8, CarAccel = 4, BikeAccel = 1.8, CarBrake = 8, BikeBrake = 4,
-        CarComfort = 3.5, BikeComfort = 2, TimeGap = 0.9, MaxLookahead = 110, JunctionReach = 18, LateralSpeed = 2.5;
+        CarComfort = 3.5, BikeComfort = 2, TimeGap = 0.9, MaxLookahead = 110, JunctionReach = 18, LateralSpeed = 2.5, SwingRate = 1.6;
 
     private struct Claim
     {
@@ -96,6 +96,23 @@ public sealed partial class TrafficSystem
         var lookahead = Math.Clamp(me.Speed * me.Speed / (2 * decel) + me.Speed * 1.5 + 30, 30, MaxLookahead);
 
         var start = -me.S; // distance from the vehicle to the start of the route edge
+        var bend = Math.Max(Bend(me), 5);
+        // the corners of the last few metres together: a bend in the road is many small ones
+        Span<double> turnedAt = stackalloc double[Window];
+        Span<double> turned = stackalloc double[Window];
+        var corners = 0;
+        // the ones already under or just behind the vehicle
+        var node = -me.S;
+        var onward = _routes[at];
+        for (var k = 0; k < me.BehindCount && node > -2 * bend && corners < Window / 2; k++)
+        {
+            var into = _behind[v * Behind + k];
+            (turnedAt[corners], turned[corners++]) = (node, Corner(into, onward));
+            node -= _network.Edges[into].Length;
+            onward = into;
+        }
+        for (var k = corners - 1; k >= 0; k--)
+            if (turnedAt[k] > -bend) limit = Math.Min(limit, BendSpeed(turnedAt, turned, k, corners, -1, bend, cruise));
         for (var i = 0; i < me.RouteCount && start < lookahead; i++)
         {
             var e = _routes[at + i];
@@ -108,14 +125,14 @@ public sealed partial class TrafficSystem
             {
                 var previous = _routes[at + i - 1];
                 var allowed = car ? Math.Min(cruise, edge.SpeedMps * me.Cruise) : cruise;
-                var dot = _network.DirX[previous] * _network.DirX[e] + _network.DirY[previous] * _network.DirY[e];
-                if (dot < 0.9)
-                {
-                    var angle = Math.Acos(Math.Clamp(dot, -1, 1));
-                    var room = Math.Clamp(Math.Min(edge.Length, _network.Edges[previous].Length), 5, 12);
-                    allowed = Math.Min(allowed, Math.Max(2.5, Math.Sqrt(3 * room / angle)));
-                }
                 limit = Math.Min(limit, Math.Sqrt(allowed * allowed + 2 * decel * ahead));
+                // braked down before the curve starts
+                if (corners < Window)
+                {
+                    (turnedAt[corners], turned[corners]) = (start, Corner(previous, e));
+                    var corner = BendSpeed(turnedAt, turned, corners++, corners, 0, bend, cruise);
+                    limit = Math.Min(limit, Math.Sqrt(corner * corner + 2 * decel * Math.Max(0, start - bend)));
+                }
             }
 
             // traffic on this piece of my route
@@ -199,6 +216,24 @@ public sealed partial class TrafficSystem
         if (car && _sirenCount > 0) MakeWay(v);
 
         Claims(v, light > 0.5 && follow > 0.5);
+    }
+
+    private double Corner(int into, int onward) => Math.Atan2(
+        _network.DirX[into] * _network.DirY[onward] - _network.DirY[into] * _network.DirX[onward],
+        _network.DirX[into] * _network.DirX[onward] + _network.DirY[into] * _network.DirY[onward]);
+
+    /// <summary>The speed for corner <paramref name="k"/> and those shortly before it on the road.</summary>
+    private static double BendSpeed(ReadOnlySpan<double> at, ReadOnlySpan<double> turned, int k, int count, int step, double bend, double cruise)
+    {
+        double sum = 0;
+        // behind the vehicle the list runs backwards, ahead of it forwards
+        for (var j = k; j >= 0 && j < count; j += step < 0 ? 1 : -1)
+        {
+            if (at[k] - at[j] > bend) break;
+            sum += turned[j];
+        }
+        var angle = Math.Abs(sum);
+        return angle < 0.45 ? cruise : Math.Min(cruise, Math.Max(2.5, Math.Sqrt(3.3 * bend / angle)));
     }
 
     private const int MaxSirens = 32;
@@ -434,8 +469,11 @@ public sealed partial class TrafficSystem
         _routes[at] = back;
         me.RouteCount = 1;
         me.Previous = -1;
+        me.BehindCount = 0;
         me.ObstacleWait = 0;
-        me.Lateral = Offset(back, me.Kind);
+        // it stays where it is and swings round to the left, then eases over to its own side
+        me.Lateral = -me.Lateral;
+        me.Swing = (float)Math.PI;
         ExtendRoute(v, random);
     }
 
@@ -452,6 +490,7 @@ public sealed partial class TrafficSystem
             ? Math.Min(target, me.Speed + (car ? CarAccel : BikeAccel) * dt)
             : Math.Max(target, me.Speed - (car ? CarBrake : BikeBrake) * dt);
         me.Braking = speed < me.Speed - 0.5 * dt;
+        me.Swing = Math.Max(0, me.Swing - (float)(SwingRate * dt));
         me.Speed = Math.Max(0, speed);
 
         var waiting = me.Speed < 0.5 && !me.AtLight;
@@ -477,6 +516,10 @@ public sealed partial class TrafficSystem
             }
             me.S -= _network.Edges[_routes[at]].Length;
             me.Previous = _routes[at];
+            var trail = v * Behind;
+            Array.Copy(_behind, trail, _behind, trail + 1, Behind - 1);
+            _behind[trail] = me.Previous;
+            me.BehindCount = Math.Min(Behind, me.BehindCount + 1);
             Array.Copy(_routes, at + 1, _routes, at, --me.RouteCount);
         }
         if (me.RouteCount < RouteLength / 2 + 4) ExtendRoute(v, random);
