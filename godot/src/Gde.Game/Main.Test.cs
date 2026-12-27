@@ -105,7 +105,7 @@ public partial class Main
                 Open(name switch
                 {
                     "closet" => _closetPages, "barber" => _barberPages, "clothes" => _clothesPages, "business" => _businessPages,
-                    "farm" => _farmPages, "career" => _careerPages, "errands" => _errandPages, _ => _achievementPages,
+                    "farm" => _farmPages, "career" => _careerPages, "errands" => _errandPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
                 });
                 break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;

@@ -30,7 +30,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 {
     private const double ShopReach = 14, LandmarkReach = 40, WakeReach = 80, LeftReach = 250, LeftSeconds = 45, LostSeconds = 20;
     private const double StuntChunk = 50, DamagePerImpact = 20;
-    private const double HelpZone = 0.08;
+    private const double HelpZone = 0.08, HomeReach = 60;
     private const int ScanEvery = 10;
 
     private sealed class State
@@ -173,7 +173,9 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         if (state.Vehicle is { } old) Discard(old);
         state.Boarded = false;
         double x, y;
-        if (!besideMember && spec.X is { } sx && spec.Y is { } sy) (x, y) = (sx, sy);
+        // whoever starts over beside its own spot finds it there: a boat or a plane cannot lie on the quay
+        var atHome = spec.X is { } hx && spec.Y is { } hy && Member(state.Run, context) is { } near && Within(near, hx, hy, HomeReach);
+        if ((!besideMember || atHome) && spec.X is { } sx && spec.Y is { } sy) (x, y) = (sx, sy);
         else if (!besideMember && (state.TargetX != 0 || state.TargetY != 0)) (x, y) = (state.TargetX, state.TargetY);
         else
         {
