@@ -58,7 +58,8 @@ public partial class CharacterRenderer : Node3D
         /// <summary>The last blow: which way it threw and how.</summary>
         public Vector2 Blow;
         public RagdollKind BlowKind = RagdollKind.Collapse;
-        public float BlowAge = 10;
+        public float BlowAge = 10, Using;
+        public Company? Company;
     }
 
     /// <summary>What a player does besides walking, heard from the events every client gets.</summary>
@@ -66,9 +67,25 @@ public partial class CharacterRenderer : Node3D
     {
         public Posture Posture;
         public bool Down, Right;
+        public float PickingUp;
     }
 
     private readonly Dictionary<int, Cue> _cues = [];
+
+    /// <summary>The hour of the game clock, for what walkers have in their hands.</summary>
+    public double Hour { get; set; } = 12;
+
+    /// <summary>An ordinary passer-by (after <see cref="Set"/>): phones, drinks, eats or chats now and then.</summary>
+    public void Casual(long id, Role role)
+    {
+        if (!_walkers.TryGetValue(id, out var person)) return;
+        person.Company = person.Action == CharacterAction.Sit ? Gde.Anim.Company.Sitting : role switch
+        {
+            Role.Companion => Gde.Anim.Company.Follower,
+            Role.Group or Role.Nightlife => Gde.Anim.Company.Group,
+            _ => Gde.Anim.Company.Alone,
+        };
+    }
     private CharacterRagdolls _ragdolls = null!;
     private HandItems _items = null!;
     private int _upperMask, _hips;
@@ -269,6 +286,9 @@ public partial class CharacterRenderer : Node3D
             case PlayerRevived up:
                 CueOf(up.Player).Down = false;
                 break;
+            case WeaponPickedUp picked:
+                CueOf(picked.Player).PickingUp = 1.1f;
+                break;
             case PostureChanged posture:
                 CueOf(posture.Player).Posture = posture.Posture;
                 break;
@@ -438,6 +458,18 @@ public partial class CharacterRenderer : Node3D
         if (action == CharacterAction.Wave) p.Emote = person.Speed < 0.3;
         if (action == CharacterAction.Interact && (person.Interacting += delta) < 0.9f) p.Interact = InteractKind.Open;
         else if (action != CharacterAction.Interact) person.Interacting = 0;
+        if (cue is not null)
+        {
+            // only the press counts: the hand goes to the door or the thing once
+            var used = (cue.Posture & Posture.Use) != 0;
+            person.Using = !used ? 0 : person.Using + delta;
+            if (used && person.Using < 0.9f) p.Interact = InteractKind.Open;
+            if (cue.PickingUp > 0)
+            {
+                cue.PickingUp -= delta;
+                p.Interact = InteractKind.PickUp;
+            }
+        }
 
         if (person.Fresh)
         {
@@ -462,6 +494,8 @@ public partial class CharacterRenderer : Node3D
             CharacterAction.Wave => UpperAction.Wave,
             _ => UpperAction.None,
         };
+        if (upper == UpperAction.None && person.Company is { } company && action is CharacterAction.Move or CharacterAction.Sit)
+            upper = Habits.Of(person.Seed, Hour, company);
         // a lease: it runs out by itself when the reason is gone
         if (upper != UpperAction.None) person.Anim.Request(upper, 0.15f);
 

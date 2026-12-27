@@ -172,6 +172,7 @@ public partial class Main
         {
             var w = _walkers[i];
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
+            _people.Casual(w.Id.Value, w.Role);
         }
         _street.FillActors(_people);
         StoryTick();

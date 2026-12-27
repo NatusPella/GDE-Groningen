@@ -150,4 +150,17 @@ public static class AnimationTests
         }
         Check.That(heard, "the posture is told again");
     }
+
+    [Test]
+    public static void WalkersHaveSomethingToDoAndItStaysForAWhile()
+    {
+        var seen = new HashSet<UpperAction>();
+        for (var seed = 0; seed < 400; seed++)
+        {
+            var now = Habits.Of(seed, 12.3, Company.Alone);
+            seen.Add(now);
+            Check.Equal(now, Habits.Of(seed, 12.3, Company.Alone), "the same for everyone who looks");
+        }
+        Check.That(seen.Contains(UpperAction.Phone) && seen.Contains(UpperAction.Eat) && seen.Contains(UpperAction.None), "a mix at lunch");
+    }
 }

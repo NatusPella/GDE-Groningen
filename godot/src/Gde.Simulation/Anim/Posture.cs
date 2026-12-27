@@ -4,7 +4,7 @@ namespace Gde.Anim;
 
 /// <summary>What a player does that nobody else can tell from their position.</summary>
 [Flags]
-public enum Posture : byte { None = 0, Crouch = 1, Wave = 2 }
+public enum Posture : byte { None = 0, Crouch = 1, Wave = 2, Use = 4 }
 
 public sealed record SetPosture(PlayerId Player, Posture Posture) : ICommand;
 

@@ -116,6 +116,7 @@ public partial class Main
         {
             var w = _walkers[i];
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
+            _people.Casual(w.Id.Value, w.Role);
         }
         _cityView?.AddActors(_people, Grounded);
         _street.FillActors(_people);
@@ -146,13 +147,15 @@ public partial class Main
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
-            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0));
+            var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
+            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0));
             // behind the wheel the figure gets in and is then left to the vehicle
             var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
                 : _stance.Crouching ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
         }
+        _people.Hour = _session.Clock.Hour;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
 

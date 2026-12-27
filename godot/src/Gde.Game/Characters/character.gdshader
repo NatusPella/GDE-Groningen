@@ -54,15 +54,15 @@ vec3 turned(vec3 point, vec3 pivot, vec3 axis, float angle) {
 }
 
 void vertex() {
-	ivec4 packed = ivec4(INSTANCE_CUSTOM + vec4(0.5));
-	ivec3 rows = ivec3(packed.x / 4096, packed.x % 4096, packed.y / 4096);
-	int upper_row = packed.y % 4096;
-	vec2 share = vec2(float(packed.z / 65536), float((packed.z / 256) % 256)) / 255.0;
-	float upper = float(packed.z % 256) / 255.0;
-	int person = packed.w % 2048;
-	float gaze = (float((packed.w / 2048) % 64) - 32.0) / 26.0;
-	float jaw = float((packed.w / 131072) % 8) / 7.0;
-	bool stoop = packed.w / 1048576 > 0;
+	ivec4 bits = ivec4(INSTANCE_CUSTOM + vec4(0.5));
+	ivec3 rows = ivec3(bits.x / 4096, bits.x % 4096, bits.y / 4096);
+	int upper_row = bits.y % 4096;
+	vec2 share = vec2(float(bits.z / 65536), float((bits.z / 256) % 256)) / 255.0;
+	float upper = float(bits.z % 256) / 255.0;
+	int person = bits.w % 2048;
+	float gaze = (float((bits.w / 2048) % 64) - 32.0) / 26.0;
+	float jaw = float((bits.w / 131072) % 8) / 7.0;
+	bool stoop = bits.w / 1048576 > 0;
 	int kind = int(CUSTOM2.a + 0.5);
 
 	vec3 v = VERTEX;
