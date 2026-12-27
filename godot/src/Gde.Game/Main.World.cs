@@ -63,12 +63,14 @@ public partial class Main
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         AddChild(_countrysideView);
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7) };
     }
 
     // what moves by itself knows no height: it stands on the terrain
     private WorldPos Grounded(WorldPos at) =>
         at.Height != 0 ? at : new WorldPos(at.X, at.Y, _session.World.Terrain!.TerrainHeight(at.X, at.Y));
+
+    private bool InFilm(WorldPos at, double reach) => _director?.Blocks(at, reach) ?? false;
 
     /// <summary>Takes over the positions of this tick; drawing smooths between two of them.</summary>
     private void FillActors()
@@ -77,8 +79,9 @@ public partial class Main
         _fleet.Begin();
         _people.Begin();
         _rigs.Begin();
+        // passing traffic and passers-by stay out of a film's picture
         foreach (var v in _session.Traffic.Vehicles)
-            _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
+            if (!InFilm(v.Position, 4)) _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {
@@ -121,6 +124,7 @@ public partial class Main
         for (var i = 0; i < _walkerCount; i++)
         {
             var w = _walkers[i];
+            if (InFilm(new WorldPos(w.X, w.Y), 0.6)) continue;
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             _people.Casual(w.Id.Value, w.Role);
         }

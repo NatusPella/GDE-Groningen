@@ -186,11 +186,19 @@ public partial class CutsceneView : Node3D
         Stage(t, originX, originY, delta);
     }
 
+    private ((double X, double Y) Eye, (double X, double Y) Look)? _sight;
+
+    /// <summary>Would something of this half width here be in the way of the shot that is on screen? Not in a room.</summary>
+    public bool Blocks(double x, double y, double reach) => _sight is var (eye, look)
+        && FilmSight.Gap(eye.X, 0, eye.Y, look.X, 0, look.Y, x, y, reach, 1, 2) < 0;
+
     private IReadOnlyList<int> Subjects(double t) => _choreography.Subjects(_choreography.ShotIndex(t), t);
 
     // no plant between the camera and what the shot is about (FilmSight)
     private void ClearSight(double t, Vector3 eye, Vector3 look, double originX, double originY)
     {
+        if (_def.Set is null)
+            _sight = ((eye.X + originX, eye.Z + originY), (look.X + originX, look.Z + originY));
         var subjects = Subjects(t);
         Sight("gde_film_eye", eye);
         Sight("gde_film_a", look);

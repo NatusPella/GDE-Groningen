@@ -10,14 +10,15 @@ namespace Gde.Game;
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
 /// (menu:tab/part, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
-/// clock; --film=id,... with --shots saves every shot of those films (the middle of it);
+/// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
+/// spread over the film;
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
 {
     private string? _shots;
     private Queue<string> _films = new();
-    private int _filmShot = -1, _filmFrames;
+    private int _filmShot = -1, _filmFrames, _filmShots;
     private bool _demo, _noFilms, _title;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
@@ -30,6 +31,7 @@ public partial class Main
     {
         _shots = args.GetValueOrDefault("--shots");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
+        _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
         _noFilms = args.ContainsKey("--no-films");
@@ -126,7 +128,8 @@ public partial class Main
             GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots!, $"{id.Replace(':', '_')}-{_filmShot:00}.png"));
             GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s");
         }
-        if (++_filmShot < film.Shots.Length)
+        do _filmShot++; while (_filmShot < film.Shots.Length && !Wanted(_filmShot, film.Shots.Length));
+        if (_filmShot < film.Shots.Length)
         {
             _director.Seek(Math.Max(0, Middle(_filmShot) - 40 / 30.0));
             _filmFrames = 0;
@@ -136,6 +139,9 @@ public partial class Main
         _films.Dequeue();
         if (_films.Count == 0) Quit();
     }
+
+    // with --film-shots: the first shot, then evenly spread
+    private bool Wanted(int shot, int of) => _filmShots <= 0 || _filmShots >= of || Enumerable.Range(0, _filmShots).Any(n => n * of / _filmShots == shot);
 
     private void OpenScreen(string screen)
     {

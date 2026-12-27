@@ -58,6 +58,9 @@ public partial class CutsceneDirector : Node3D
 
     public string? Music => _film?.Music;
 
+    /// <summary>Is this moving thing in the way of the film on screen? It is then left out of this player's picture.</summary>
+    public bool Blocks(WorldPos at, double reach) => _view?.Blocks(at.X, at.Y, reach) ?? false;
+
     /// <summary>The bars, the black and the cards of a film; stays over the world when the screens of the game go.</summary>
     public CanvasLayer Overlay => _overlay;
 
