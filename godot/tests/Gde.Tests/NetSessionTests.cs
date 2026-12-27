@@ -162,7 +162,7 @@ public static class NetSessionTests
     public static void HandshakeRefusesWithAReason()
     {
         var rig = new NetRig(new HostOptions(NetRig.Info) { Password = "geheim", MaxPlayers = 1 });
-        var wrongVersion = rig.Add(options: new ClientOptions(new HandshakeInfo("0.9.0")));
+        var wrongVersion = rig.Add(options: new ClientOptions(new HandshakeInfo("0.9.0")) { Password = "geheim" });
         var wrongPassword = rig.Add(options: new ClientOptions(NetRig.Info) { Password = "fout" });
         rig.Run(1);
         var good = rig.Add(options: new ClientOptions(NetRig.Info) { Password = "geheim", Name = "Google" });
