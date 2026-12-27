@@ -365,4 +365,25 @@ public static class GuestActionTests
         var view = new Gde.SideJobs.SideJobView();
         Check.That(table.Mine.SideJobs.Describe(table.Guest, view) && view.Job == job.Id, "the guest has no view of the work");
     }
+
+    [Test]
+    public static void GuestHasTheirOwnAreasAndGestures()
+    {
+        var table = new Table();
+        table.Client.Submit(new Gde.Progress.CompanionGesture(table.Guest));
+        table.Run(0.5);
+        Check.That(table.Heard<Gde.Progress.GestureMade>(e => e.Player == table.Guest && !e.Kiss), "no high five for the guest");
+        var neighbourhood = table.Game.PlaceCatalog.AreasOf(Gde.Places.AreaLevel.Neighbourhood).ToArray()
+            .First(a => table.Game.Exploration.TasksOf(a.Id).Count >= 2);
+        var key = table.Game.Exploration.TasksOf(neighbourhood.Id)[0].Key.Split('/');
+        var activity = key[0] == "game";
+        table.Game.Simulation.Publish(activity
+            ? new Gde.Activities.ActivityFinished(table.Guest, key[1], 1, 3, 1, 0, true)
+            : new Gde.Activities.ItemDiscovered(table.Guest, key[0], key[1], 1, 1, 0));
+        table.Run(2);
+        var task = string.Join('/', key);
+        Check.That(table.Game.Exploration.Done(table.Guest, task), "the host did not count it");
+        Check.That(table.Mine.Exploration.Done(table.Guest, task), "the guest's areas do not know it");
+        Check.That(!table.Mine.Exploration.Done(new PlayerId(1), task), "it counted for the other player");
+    }
 }

@@ -45,6 +45,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         _buses.Step++;
         var context = new SimContext(session.Simulation);
         ((ISystem)session.Clock).Tick(context);
+        if (_buses.Step % 30 == 0) session.Exploration.PlaceEggs(context);
         Apply();
     }
 
@@ -52,6 +53,9 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     public void Apply()
     {
         var me = who();
+        // the shared save is a second old; who stands next to you is what you see now
+        foreach (var player in session.Simulation.Players)
+            if (player.Id != me && view.TryGetPlayer(player.Id, out var seen)) player.Position = seen.Position;
         session.Trains?.Tick(new SimContext(session.Simulation));
         (Craft.Glider?, Craft.Pigeon?, Craft.AtcShift?) play = default;
         if (view.TrySample(PlaySection.Key_, me.Value, out _, out var to, out _)) play = PlaySection.Read(me, to);
