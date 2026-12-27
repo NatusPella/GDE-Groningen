@@ -122,7 +122,24 @@ const marinas = json('marinas.json').marinas.map((m) => ({ name: m.name, fingers
 const kinds = SHOP_KINDS.map((k) => ({ kind: k, sign: WINKEL[k].sign, awning: WINKEL[k].awning, outside: WINKEL[k].buiten, names: WINKEL[k].names }));
 const laid = street.finish();
 // the street records can run into millions: a binary file beside the JSON
+// neon signs at cafés and snack bars (ambienceplan.js planNeon), but for every one of them and not only in the city centre;
+// [door x, door y, outward angle, side step along the wall, height, width, text, colour]
+const { NEON, NEON_TEKSTEN, zaad, maakRnd } = await js('ambiencedata.js');
+const neon = [];
+const taken = new Map();
+for (const z of json('horecazaken.json').zaken) {
+  if (!NEON.soorten.includes(z[4]) || z[6] !== 1) continue;
+  const [cx, cy] = [Math.floor(z[0] / 14), Math.floor(z[1] / 14)];
+  let near = false;
+  for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) near ||= (taken.get(`${i},${j}`) || []).some((u) => Math.hypot(u[0] - z[0], u[1] - z[1]) < 14);
+  if (near) continue;
+  (taken.get(`${cx},${cy}`) || taken.set(`${cx},${cy}`, []).get(`${cx},${cy}`)).push(z);
+  const rnd = maakRnd(zaad(`neon|${z[0]}|${z[1]}`));
+  const text = NEON_TEKSTEN[Math.floor(rnd() * NEON_TEKSTEN.length)];
+  const side = (rnd() < 0.5 ? -1 : 1) * Math.min(1.9, Math.max(0.9, z[3] * 0.3));
+  neon.push([z[0], z[1], z[2], round(side), round(NEON.hoogte + 0.35 + rnd() * 0.3), round(NEON.breed * (0.85 + rnd() * 0.3)), text.tekst, text.kleur]);
+}
 fs.writeFileSync(`${output}.street`, laid.data);
-fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor, streetKinds: laid.kinds, works: laid.works }));
-console.log(JSON.stringify({ shops: shops.length, signs: signs.length, realSigns, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length, street: laid.counts }));
+fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor, streetKinds: laid.kinds, works: laid.works, neon }));
+console.log(JSON.stringify({ shops: shops.length, signs: signs.length, realSigns, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length, street: laid.counts, neon: neon.length }));
 process.exit(0);

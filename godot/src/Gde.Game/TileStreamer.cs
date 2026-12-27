@@ -593,7 +593,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private StandardMaterial3D Ink(uint color)
     {
         if (!_inks.TryGetValue(color, out var ink))
-            _inks[color] = ink = new StandardMaterial3D { AlbedoColor = Color.Color8((byte)color, (byte)(color >> 8), (byte)(color >> 16)), Roughness = 0.8f };
+        {
+            var tone = Color.Color8((byte)color, (byte)(color >> 8), (byte)(color >> 16));
+            _inks[color] = ink = new StandardMaterial3D { AlbedoColor = tone, Roughness = 0.8f };
+            // alpha 1: the letters of a neon sign, lit from within
+            if (color >> 24 == 1) (ink.EmissionEnabled, ink.Emission, ink.EmissionEnergyMultiplier) = (true, tone.Lerp(Colors.White, 0.25f), 1.6f);
+        }
         return ink;
     }
 

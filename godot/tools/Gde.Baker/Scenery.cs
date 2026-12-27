@@ -6,7 +6,11 @@ namespace Gde.Baker;
 
 internal sealed record Shop(double X, double Y, string Kind, string Name);
 /// <summary>The front of a shop of one type (winkelkit.js): its sign colour, awning and what stands outside.</summary>
-internal sealed record ShopLook(string Kind, int Sign, int? Awning, string Outside);
+internal sealed record ShopLook(string Kind, int Sign, int? Awning, string Outside)
+{
+    /// <summary>1 + the place in SHOP_KINDS, 0 for no type: the room behind the glass in building.gdshader.</summary>
+    public int Room { get; init; }
+}
 
 internal sealed record SignType(string Shape, float Width, float Height, int Background, int Rim);
 internal sealed record TrafficSign(double X, double Y, float Angle, float Clear, string Id);
@@ -15,6 +19,8 @@ internal sealed record PostPanel(float Degrees, List<(string Name, double Km)> L
 internal sealed record Post(double X, double Y, float Angle, List<PostPanel> Panels);
 internal sealed record Marina(string Name, List<double[]> Fingers, List<(double X, double Y, float Angle, string Kind)> Berths);
 internal sealed record Decor(string Kind, double X, double Y, float Angle);
+/// <summary>A neon sign beside a café or snack bar door: the angle points out of the facade, Side steps along it.</summary>
+internal sealed record Neon(double X, double Y, float Angle, float Side, float Height, float Width, string Text, int Colour);
 /// <summary>One piece of street detail or clutter (street_export.mjs): height above the ground, yaw and scale as of an instance.</summary>
 internal readonly record struct StreetPiece(InstanceKind Kind, double X, double Y, float Height, float Yaw, float Scale);
 /// <summary>What stands along a road and is built as geometry: a piece of guard rail or noise screen, a speed table, a gantry or a hectometre post.</summary>
@@ -40,6 +46,7 @@ internal sealed class Scenery
     public ILookup<(int, int), Post> Posts { get; private set; } = Empty<Post>();
     public ILookup<(int, int), Marina> Marinas { get; private set; } = Empty<Marina>();
     public ILookup<(int, int), Decor> Decor { get; private set; } = Empty<Decor>();
+    public ILookup<(int, int), Neon> Neons { get; private set; } = Empty<Neon>();
     public ILookup<(int, int), StreetPiece> Street { get; private set; } = Empty<StreetPiece>();
     public ILookup<(int, int), Work> Works { get; private set; } = Empty<Work>();
     public string Summary { get; private set; } = "";
@@ -68,7 +75,7 @@ internal sealed class Scenery
         }
         foreach (var k in root.GetProperty("kinds").EnumerateArray()) scenery._looks.Add(new ShopLook(k.GetProperty("kind").GetString()!, k.GetProperty("sign").GetInt32(),
             k.TryGetProperty("awning", out var awning) && awning.ValueKind == JsonValueKind.Number ? awning.GetInt32() : null,
-            k.TryGetProperty("outside", out var outside) ? outside.GetString()! : "bord"));
+            k.TryGetProperty("outside", out var outside) ? outside.GetString()! : "bord") { Room = scenery._looks.Count + 1 });
         foreach (var t in root.GetProperty("catalog").EnumerateObject())
             scenery.Types[t.Name] = new SignType(t.Value.GetProperty("shape").GetString()!, F(t.Value.GetProperty("w")) / 1000, F(t.Value.GetProperty("h")) / 1000,
                 Colour(t.Value.GetProperty("bg").GetString()!), Colour(t.Value.GetProperty("rim").GetString()!));
@@ -84,6 +91,10 @@ internal sealed class Scenery
 
         var works = root.GetProperty("works").EnumerateArray().Select(w => new Work(w[0].GetString()!, D(w[1]), D(w[2]), F(w[3]), F(w[4]), F(w[5]),
             w.GetArrayLength() > 6 ? w[6].EnumerateArray().Select(t => t.GetString()!).ToArray() : [])).ToList();
+        var neons = root.TryGetProperty("neon", out var neon)
+            ? neon.EnumerateArray().Select(n => new Neon(D(n[0]), D(n[1]), F(n[2]), F(n[3]), F(n[4]), F(n[5]), n[6].GetString()!, n[7].GetInt32())).ToList()
+            : [];
+        scenery.Neons = neons.ToLookup(n => Heroes.Tile(n.X, n.Y));
         var street = Records(path + ".street", root.GetProperty("streetKinds").EnumerateArray().Select(k => Enum.Parse<InstanceKind>(k.GetString()!)).ToArray());
         scenery.Works = works.ToLookup(w => Heroes.Tile(w.X, w.Y));
         scenery.Street = street.ToLookup(s => Heroes.Tile(s.X, s.Y));
@@ -93,7 +104,7 @@ internal sealed class Scenery
         scenery.Posts = posts.ToLookup(s => Heroes.Tile(s.X, s.Y));
         scenery.Marinas = marinas.Where(m => m.Fingers.Count > 0).ToLookup(m => Heroes.Tile(m.Fingers[0][0], m.Fingers[0][1]));
         scenery.Decor = decor.ToLookup(s => Heroes.Tile(s.X, s.Y));
-        scenery.Summary = $"{shops} shops, {signs.Count} traffic signs, {places.Count} place boards, {posts.Count} signposts, {marinas.Count} marinas, {decor.Count} decor, {street.Count} street pieces, {works.Count} road works";
+        scenery.Summary = $"{shops} shops, {signs.Count} traffic signs, {places.Count} place boards, {posts.Count} signposts, {marinas.Count} marinas, {decor.Count} decor, {street.Count} street pieces, {works.Count} road works, {neons.Count} neon signs";
         return scenery;
     }
 

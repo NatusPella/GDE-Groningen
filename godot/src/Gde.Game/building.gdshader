@@ -74,6 +74,77 @@ vec3 room(vec3 ray, vec3 normal, vec2 at, vec2 size, float seed, bool shop) {
     return colour * (1.0 - 0.4 * hit.z / depth);
 }
 
+// the shops of game/js/winkelkit.js (SHOP_KINDS order): the baker puts 1 + the index in the trim of a shop pane
+const vec3 SHOP_WALL[13] = {
+    vec3(0.953, 0.937, 0.824), vec3(0.965, 0.875, 0.682), vec3(0.941, 0.863, 0.831), vec3(0.957, 0.812, 0.525), vec3(0.886, 0.831, 0.941), vec3(0.812, 0.890, 0.941), vec3(0.835, 0.925, 0.796), vec3(0.788, 0.910, 0.902), vec3(0.839, 0.863, 0.941), vec3(0.925, 0.831, 0.690), vec3(0.973, 0.886, 0.659), vec3(0.902, 0.902, 0.878), vec3(0.949, 0.863, 0.627)
+};
+const vec3 SHOP_FLOOR[13] = {
+    vec3(0.812, 0.902, 0.816), vec3(0.910, 0.761, 0.478), vec3(0.863, 0.659, 0.627), vec3(0.878, 0.690, 0.439), vec3(0.839, 0.769, 0.925), vec3(0.561, 0.706, 0.816), vec3(0.659, 0.831, 0.604), vec3(0.184, 0.498, 0.525), vec3(0.353, 0.408, 0.659), vec3(0.769, 0.541, 0.314), vec3(0.886, 0.753, 0.439), vec3(0.784, 0.627, 0.722), vec3(0.847, 0.604, 0.282)
+};
+const vec3 SHOP_ACCENT[13] = {
+    vec3(0.847, 0.259, 0.227), vec3(0.788, 0.541, 0.235), vec3(0.722, 0.251, 0.227), vec3(0.878, 0.635, 0.227), vec3(0.478, 0.310, 0.690), vec3(0.184, 0.435, 0.722), vec3(0.847, 0.314, 0.541), vec3(0.137, 0.580, 0.541), vec3(0.227, 0.416, 0.847), vec3(0.604, 0.478, 0.235), vec3(0.761, 0.259, 0.227), vec3(0.761, 0.247, 0.471), vec3(0.878, 0.698, 0.227)
+};
+// row height, item width, accent share
+const vec3 SHOP_SHELF[13] = {
+    vec3(0.55, 0.20, 0.25), vec3(0.20, 0.60, 0.70), vec3(0.15, 0.50, 0.80), vec3(0.10, 0.30, 0.60), vec3(0.90, 0.10, 0.85), vec3(0.50, 0.80, 0.70), vec3(0.35, 0.15, 0.95), vec3(0.70, 0.90, 0.40), vec3(0.45, 0.50, 0.90), vec3(0.60, 0.35, 0.35), vec3(0.50, 0.08, 0.50), vec3(0.30, 0.05, 0.55), vec3(0.25, 0.40, 0.75)
+};
+const int SHOP_PATTERN[13] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+
+// The room behind a shop window: walls and floor of the shop type and what it sells against the back wall.
+vec3 shop_room(vec3 ray, vec3 normal, vec2 at, vec2 size, float seed, int kind) {
+    vec3 along = normalize(cross(normal, vec3(0.0, 1.0, 0.0)));
+    vec3 d = vec3(dot(ray, along), ray.y, max(-dot(ray, normal), 0.02));
+    float depth = 4.5;
+    float tx = (d.x > 0.0 ? size.x - at.x : -at.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x);
+    float ty = (d.y > 0.0 ? size.y - at.y : -at.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y);
+    float tz = depth / d.z;
+    float t = min(tz, min(tx, ty));
+    vec3 hit = vec3(at, 0.0) + d * t;
+    vec3 wall = SHOP_WALL[kind];
+    vec3 accent = SHOP_ACCENT[kind];
+    vec3 shelf = SHOP_SHELF[kind];
+    vec3 colour;
+    if (t == tz) {
+        colour = wall;
+        int pattern = SHOP_PATTERN[kind];
+        float rows = mix(5.0, 2.0, shelf.x), wide = mix(0.12, 0.7, shelf.y);
+        vec2 cell = vec2(hit.x / wide, hit.y * rows / 2.2);
+        vec2 q = fract(cell) - 0.5;
+        float tone = hash21(floor(cell) + seed);
+        vec3 goods = mix(vec3(tone, fract(tone * 7.0), fract(tone * 13.0)) * 0.8, accent, shelf.z);
+        float item = step(abs(q.x), 0.38) * step(q.y, 0.2);
+        if (pattern == 3) {
+            // the lit menu board of a snack bar
+            item = step(2.0, hit.y) * step(hit.y, 2.6);
+            goods = mix(vec3(1.0, 0.96, 0.8), accent, step(fract(hit.y * 9.0), 0.35) * step(0.4, hash21(floor(hit.xy * 6.0) + seed)));
+        } else if (pattern == 4) {
+            // clothes on hangers
+            item = step(0.5, hit.y) * step(hit.y, 1.6) * step(abs(q.x), 0.3);
+        } else if (pattern == 5) {
+            // bicycle wheels
+            vec2 w = (fract(vec2(hit.x / 0.8, hit.y / 1.1)) - 0.5) * vec2(0.8, 1.1);
+            item = step(abs(length(w) - 0.3), 0.04) * step(hit.y, 2.2);
+            goods = vec3(0.08);
+        } else if (pattern == 7) {
+            // mirrors in a row
+            item = step(abs(fract(hit.x / 1.2) - 0.5), 0.33) * step(0.9, hit.y) * step(hit.y, 2.2);
+            goods = vec3(0.75, 0.85, 0.9);
+        } else if (pattern == 8) {
+            // a wall of screens
+            item = step(abs(q.x), 0.42) * step(abs(q.y), 0.36) * step(0.6, hit.y);
+            goods = mix(vec3(0.15, 0.4, 0.8), vec3(0.6, 0.85, 1.0), tone);
+        }
+        colour = mix(colour, goods, item * step(hit.y, 2.7));
+        // the counter in front of the back wall
+        colour = mix(colour, accent * 0.6, step(hit.y, 0.95) * step(abs(hit.x / size.x - 0.5), 0.3));
+    } else if (t == ty) {
+        colour = d.y > 0.0 ? vec3(0.85, 0.83, 0.78) : SHOP_FLOOR[kind] * mix(1.0, 0.82, step(0.5, fract((floor(hit.x * 2.0) + floor(hit.z * 2.0)) * 0.5)));
+    } else {
+        colour = wall * 0.75;
+    }
+    return colour * (1.0 - 0.3 * hit.z / depth);
+}
+
 void fragment() {
     int code = int(round(COLOR.a * 255.0));
     int surface = code & 15;
@@ -94,7 +165,10 @@ void fragment() {
         float near_by = clamp(2.0 - length(fwidth(UV)) * 4.0, 0.0, 1.0);
         vec2 id = floor(render_position.xz * 0.6) + floor(render_position.y * 0.33);
         bool shop_glass = surface == 14;
-        vec3 inside = room(ray, normalize(world_normal), vec2(UV.x + 0.4, UV.y + (shop_glass ? 0.4 : 0.9)), shop_glass ? vec2(UV.x + 1.6, 3.0) : vec2(2.2, 2.8), hash21(id), shop_glass);
+        vec2 at = vec2(UV.x + 0.4, UV.y + (shop_glass ? 0.4 : 0.9));
+        vec2 size = shop_glass ? vec2(UV.x + 1.6, 3.0) : vec2(2.2, 2.8);
+        vec3 inside = shop_glass && trim > 0 ? shop_room(ray, normalize(world_normal), at, size, hash21(id), min(trim, 13) - 1)
+            : room(ray, normalize(world_normal), at, size, hash21(id), shop_glass);
         colour = mix(colour, pow(inside, vec3(2.2)) * 0.45, near_by * 0.85);
         glow = gde_window_light(id, COLOR.r) * (shop_glass ? 0.6 : 1.0) * mix(vec3(1.0), inside * 1.6, near_by);
         if (shop_glass) {
@@ -202,6 +276,8 @@ void fragment() {
         colour = mix(colour, glass, pane * mix(0.55, 1.0, detail));
         rough = mix(rough, 0.15, pane);
         glow = gde_window_light(floor(UV), COLOR.r) * pane;
+    } else if (surface == 15) {
+        glow = colour * (0.35 + 2.4 * smoothstep(0.08, 0.38, gde_night));
     } else if (surface == 5) {
         float course = fract(p.y * 3.2);
         colour *= mix(1.0, 0.8 + 0.3 * course, close_up);

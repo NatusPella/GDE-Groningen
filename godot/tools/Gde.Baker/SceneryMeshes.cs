@@ -17,6 +17,27 @@ internal sealed partial class TileBaker
         foreach (var post in scenery.Posts[tile]) Signpost(post);
         foreach (var marina in scenery.Marinas[tile]) Jetties(marina);
         foreach (var item in scenery.Decor[tile]) Decorate(item);
+        foreach (var neon in scenery.Neons[tile]) NeonSign(neon);
+    }
+
+    // a dark board on the facade, a glowing tube round it and the word in lit letters
+    private void NeonSign(Neon neon)
+    {
+        var normal = new Vector2(MathF.Cos(neon.Angle), MathF.Sin(neon.Angle));
+        var at = Local(new Point(neon.X, neon.Y)) + new Vector2(-normal.Y, normal.X) * neon.Side + normal * 0.16f;
+        var height = Terrain(at) + neon.Height;
+        var cell = Cell(at);
+        var mesh = Mesh(cell, MeshKind.BuildingNear);
+        float halfW = neon.Width / 2, halfH = 0.27f;
+        var tube = Style.Rgb(neon.Colour, Surface.Neon);
+        Rectangle(mesh, at, height, normal, 0, 0, 0, halfW + 0.08f, halfH, Style.Rgb(0x14161c));
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Rectangle(mesh, at, height, normal, 0.02f, 0, side * (halfH - 0.035f), halfW + 0.05f, 0.018f, tube);
+            Rectangle(mesh, at, height, normal, 0.02f, side * (halfW + 0.04f), 0, 0.018f, halfH - 0.035f, tube);
+        }
+        // alpha 1 marks lit letters for the streamer
+        Text(cell, at + normal * 0.025f, height, normal, 0.3f, neon.Width - 0.1f, Style.Rgb(neon.Colour, 1), neon.Text);
     }
 
     // yaw that turns +Z, the front of a line of text, to the given direction

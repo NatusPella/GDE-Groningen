@@ -175,6 +175,8 @@ internal sealed partial class TileBaker
         {
             if (b - a > 0.05f && y1 - y0 > 0.05f) WallQuad(h.Near, h, e, a, b, y0, y1, 0.055f, Style.Rgb(GlassTones[tone % 4 + 1], Surface.ShopPane));
         }
+        // the panes carry the shop type, for the room behind them
+        h.Near.Trim = (ushort)look.Room;
         for (var i = 0; i < n; i++)
         {
             float a = s0 + i * bay + 0.07f, b = s0 + (i + 1) * bay - 0.07f;
@@ -188,6 +190,7 @@ internal sealed partial class TileBaker
             }
             else Pane(a, b, 0.47f, top - 0.07f, i);
         }
+        h.Near.Trim = 0;
         // the sign band, with the invented name of the shop on it
         WallBox(h.Near, h, e, s0, s1, top, top + 0.5f, 0, 0.12f, Paint3(look.Sign));
         if (name is { Length: > 0 }) ShopSign(h, e, (s0 + s1) / 2, top + 0.25f, span, look.Sign, name);
