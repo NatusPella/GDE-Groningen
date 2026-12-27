@@ -1,4 +1,5 @@
-// Trees from TreeMeshes: vertex colours, UV.x = how much a vertex sways, UV.y = 1 for leaves; INSTANCE_CUSTOM.rgb tints the leaves.
+// Trees from TreeMeshes: vertex colours, UV.x = how much a vertex sways, UV.y = 1 for leaves, UV2.x = how much of
+// the rise it takes; INSTANCE_CUSTOM.rgb tints the leaves and INSTANCE_CUSTOM.a is the rise of the crown.
 shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
@@ -9,6 +10,7 @@ varying flat vec3 tint;
 varying flat vec3 camera;
 
 void vertex() {
+    VERTEX.y += INSTANCE_CUSTOM.a * UV2.x;
     vec2 base = MODEL_MATRIX[3].xz + gde_origin;
     vec2 offset = gde_sway(base, TIME) * gde_wind.z * UV.x;
     // the leaves flutter on their own

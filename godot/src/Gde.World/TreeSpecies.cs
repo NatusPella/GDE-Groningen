@@ -55,6 +55,13 @@ public static class TreeSpecies
         var u = Math.Clamp((height - s.LowHeight) / Math.Max(1, s.HighHeight - s.LowHeight), 0, 1);
         var r = (s.LowRadius + (s.HighRadius - s.LowRadius) * u) * (0.9f + 0.2f * roll);
         var trunk = Math.Max(s.Crown == CrownShape.Pollard ? 1.6f : 2.2f, height * s.Stem);
+        // Unlike greenery.js: a tree below the range of its species is young or pruned. With the full radius a 7 m plane
+        // would be 10 m wide from head height up, and a square of them one roof over the street.
+        if (s.Crown is CrownShape.Round or CrownShape.Oval or CrownShape.Spreading && height < s.LowHeight)
+        {
+            r = Math.Min(r, height * 0.42f);
+            trunk = Math.Max(trunk, Math.Min(3.2f, height * 0.4f));
+        }
         var vertical = s.Crown switch
         {
             CrownShape.Columnar or CrownShape.Conical => (height - trunk) * 0.5f,
