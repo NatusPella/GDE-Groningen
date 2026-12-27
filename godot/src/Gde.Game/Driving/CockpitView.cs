@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Vehicles;
 using Godot;
 
@@ -16,6 +17,7 @@ public partial class CockpitView : Node3D
     private MeshInstance3D _pool = null!;
     private readonly ShaderMaterial _poolPaint = new();
     private Label _readout = null!;
+    private bool _adopted;
 
     public override void _Ready()
     {
@@ -177,6 +179,8 @@ public partial class CockpitView : Node3D
 
     public void Readout(string text)
     {
+        // in the column of the speedometer, so it never lies under it
+        _adopted = _adopted || UiZones.Adopt(_readout, UiZone.AboveSpeed);
         _readout.Visible = text.Length > 0;
         if (_readout.Text != text) _readout.Text = text;
     }

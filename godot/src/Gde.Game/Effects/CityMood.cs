@@ -30,6 +30,7 @@ public partial class CityMood : Node3D
     private readonly Obstacle[] _walls = new Obstacle[256];
     private StandardMaterial3D _bulb = null!, _uplight = null!, _halo = null!;
     private readonly List<(Label3D Label, Color Colour)> _neon = [];
+    private MultiMeshInstance3D? _bulbs;
     private bool _streets, _towers, _tent, _masts;
     private float _night = -1;
     private double _timer;
@@ -77,6 +78,8 @@ public partial class CityMood : Node3D
         var on = (float)Gde.Environment.Sun.SmoothStep(0.1, 0.45, night);
         var later = (float)Gde.Environment.Sun.SmoothStep(0.18, 0.58, night);
         _bulb.AlbedoColor = (Colors.White * (0.38f + 2.3f * on)) with { A = 1 };
+        // by day only the wire hangs there, the bulbs come with the dusk (game/js/ambience3d.js)
+        if (_bulbs is not null) _bulbs.Visible = on > 0.01f;
         _uplight.AlbedoColor = new Color("ffcf8a") with { A = 0.62f * later };
         _halo.AlbedoColor = new Color("fff0c8") with { A = 0.7f * on };
         foreach (var (label, colour) in _neon) label.Modulate = (colour * (0.45f + 1.6f * on)) with { A = 0.35f + 0.65f * on };
@@ -185,7 +188,7 @@ public partial class CityMood : Node3D
             multi.SetInstanceTransform(i, new Transform3D(Basis.Identity, bulbs[i].At));
             multi.SetInstanceColor(i, bulbs[i].Colour);
         }
-        root.AddChild(new MultiMeshInstance3D { Multimesh = multi, VisibilityRangeEnd = 320, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        root.AddChild(_bulbs = new MultiMeshInstance3D { Multimesh = multi, VisibilityRangeEnd = 320, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
 
     private void BuildTowers()

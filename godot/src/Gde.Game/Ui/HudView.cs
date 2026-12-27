@@ -104,6 +104,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
         // zone H: a key hint above the dial
         var right = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkEnd);
+        var aboveSpeed = UiTheme.Column(HudStyle.Gap);
+        aboveSpeed.MouseFilter = MouseFilterEnum.Ignore;
+        aboveSpeed.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        right.AddChild(aboveSpeed);
         _help = UiTheme.Row(14);
         _helpCard = Add(right, _help, 10, 6);
         right.AddChild(_speed = new SpeedView(texts[new("hud.kmh")]));
@@ -146,6 +150,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         UiZones.Register(UiZone.Bottom, bottom);
         UiZones.Register(UiZone.TopRight, topLeft);
         UiZones.Register(UiZone.TopLeft, topLeft);
+        UiZones.Register(UiZone.AboveSpeed, aboveSpeed);
         Refresh(true);
     }
 
