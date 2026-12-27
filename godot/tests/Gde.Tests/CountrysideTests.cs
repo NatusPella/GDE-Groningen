@@ -180,6 +180,23 @@ public static class CountrysideTests
     }
 
     [Test]
+    public static void RowsAreClippedToTheParcel()
+    {
+        // an L: a square of 100 m with the upper right quarter cut away
+        var parcel = new Parcel([new Point(0, 0), new Point(100, 0), new Point(100, 50), new Point(50, 50), new Point(50, 100), new Point(0, 100)], ParcelUse.Field);
+        var into = new List<double>();
+        var (from, to) = Rows.Across(parcel, 1, 0);
+        Check.That(Math.Abs(to - from - 100) < 1e-6, "rows cover the whole parcel");
+        Rows.Cross(parcel, 1, 0, from + 25, into);
+        Check.That(into.Count == 2 && Math.Abs(into[1] - into[0] - 100) < 1e-6, "full row");
+        Rows.Cross(parcel, 1, 0, from + 75, into);
+        Check.That(into.Count == 2 && Math.Abs(into[1] - into[0] - 50) < 1e-6, "short row beside the cut");
+        var (x, y) = Rows.World(parcel, 0, 1, 3, 4);
+        var (u, v) = Rows.Local(parcel, 0, 1, x, y);
+        Check.That(Math.Abs(u - 3) < 1e-9 && Math.Abs(v - 4) < 1e-9, "there and back");
+    }
+
+    [Test]
     public static void FarmersWorkByDayInDryWeather()
     {
         var rig = new Rig(600, 600);

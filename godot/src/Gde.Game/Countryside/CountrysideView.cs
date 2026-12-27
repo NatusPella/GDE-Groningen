@@ -5,13 +5,13 @@ using Godot;
 namespace Gde.Game.Countryside;
 
 /// <summary>
-/// Draws the countryside: animals near by with skeleton and clips, further ones as multimeshes, the crops of the fields
-/// around the camera's focus and the farmers at work. Positions come from the simulation and are eased between ticks.
+/// Draws the countryside: animals near by with skeleton and clips, further ones as multimeshes, what grows on the fields
+/// around the camera's focus (CropLayer) and the farmers at work. Positions come from the simulation and are eased between ticks.
 /// </summary>
 public partial class CountrysideView : Node3D
 {
-    private const int MaxSkinned = 32, MaxStill = 256, MaxCrops = 6000;
-    private const double SkinnedReach = 45, CropReach = 110, CropStep = 3.5;
+    private const int MaxSkinned = 32, MaxStill = 256;
+    private const double SkinnedReach = 45;
 
     private sealed class Figure
     {
@@ -34,10 +34,9 @@ public partial class CountrysideView : Node3D
     private readonly Dictionary<AnimalKind, Stack<Figure>> _spare = [];
     private readonly Dictionary<AnimalKind, MultiMesh> _still = [];
     private readonly Dictionary<AnimalKind, int> _counts = [];
-    private readonly List<Parcel> _parcels = [];
     private readonly List<int> _stale = [];
-    private MultiMesh _crops = null!, _machines = null!, _people = null!;
-    private double _cropTimer;
+    private MultiMesh _machines = null!, _people = null!;
+    private CropLayer _crops = null!;
     private double _originX, _originY;
     private int _frame;
 
@@ -51,8 +50,7 @@ public partial class CountrysideView : Node3D
     public override void _Ready()
     {
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        var tuft = new AnimalMeshes.Shapes().Box(0, 0.5f, 0, 1.4f, 1, 0.7f, 0xffffff).Build(material);
-        _crops = Add(tuft, MaxCrops, colors: true);
+        AddChild(_crops = new CropLayer(_system, _height));
         var tractor = new AnimalMeshes.Shapes().Box(0.2f, 1.1f, 0, 2.6f, 0.8f, 1.3f, 0x2f7d46).Box(-0.6f, 2.0f, 0, 1.2f, 1.1f, 1.3f, 0x22303a)
             .Box(-0.9f, 0.75f, 0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b).Box(-0.9f, 0.75f, -0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b)
             .Box(1.2f, 0.45f, 0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Box(1.2f, 0.45f, -0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Build(material);
@@ -62,9 +60,9 @@ public partial class CountrysideView : Node3D
         _people = Add(farmer, 32);
     }
 
-    private MultiMesh Add(Mesh mesh, int capacity, bool colors = false)
+    private MultiMesh Add(Mesh mesh, int capacity)
     {
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = colors, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = multi, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
         return multi;
     }
@@ -72,17 +70,11 @@ public partial class CountrysideView : Node3D
     /// <summary>Call every frame with the floating origin of the scene and the point the camera looks at.</summary>
     public void Update(double originX, double originY, double focusX, double focusY, double delta)
     {
-        var moved = originX != _originX || originY != _originY;
         (_originX, _originY) = (originX, originY);
         _frame++;
         DrawAnimals(focusX, focusY, delta);
-        DrawFarmers(focusX, focusY);
-        _cropTimer -= delta;
-        if (_cropTimer <= 0 || moved)
-        {
-            _cropTimer = 1;
-            DrawCrops(focusX, focusY);
-        }
+        var farmers = DrawFarmers(focusX, focusY);
+        _crops.Update(originX, originY, focusX, focusY, Day, _farmers.AsSpan(0, farmers), delta);
     }
 
     private Vector3 Place(double x, double y) => new((float)(x - _originX), _height(x, y), (float)(y - _originY));
@@ -197,7 +189,7 @@ public partial class CountrysideView : Node3D
         figure.Player.Seek(a.Id % 7 * 0.4, true);
     }
 
-    private void DrawFarmers(double focusX, double focusY)
+    private int DrawFarmers(double focusX, double focusY)
     {
         var n = _system.CopyFarmers(focusX, focusY, _farmers);
         int machines = 0, people = 0;
@@ -210,83 +202,9 @@ public partial class CountrysideView : Node3D
         }
         _machines.VisibleInstanceCount = machines;
         _people.VisibleInstanceCount = people;
+        return n;
     }
-
-    private void DrawCrops(double focusX, double focusY)
-    {
-        _system.ParcelsNear(focusX, focusY, CropReach, _parcels);
-        var farmers = _system.CopyFarmers(focusX, focusY, _farmers);
-        var count = 0;
-        // a fixed grid in world metres, so that nothing shifts when the camera moves
-        for (var gx = Math.Floor((focusX - CropReach) / CropStep); gx * CropStep <= focusX + CropReach && count < MaxCrops; gx++)
-        for (var gy = Math.Floor((focusY - CropReach) / CropStep); gy * CropStep <= focusY + CropReach && count < MaxCrops; gy++)
-        {
-            var jitter = Gde.Countryside.Parcel.Hash((ulong)(long)gx, (ulong)(long)gy);
-            var x = gx * CropStep + (jitter % 100) / 100.0;
-            var y = gy * CropStep + (jitter >> 8) % 100 / 100.0;
-            if ((x - focusX) * (x - focusX) + (y - focusY) * (y - focusY) > CropReach * CropReach) continue;
-            Parcel? parcel = null;
-            foreach (var p in _parcels)
-                if (p.Contains(x, y))
-                {
-                    parcel = p;
-                    break;
-                }
-            // pasture is grass enough as it is
-            if (parcel is null || parcel.Use == ParcelUse.Meadow) continue;
-            var crop = _system.Fields.CropOf(parcel);
-            var stage = _system.Fields.StageOf(parcel, _day);
-            // behind the harvester the field is already bare
-            for (var i = 0; i < farmers; i++)
-                if (_farmers[i] is { Machine: true, Task: FieldTask.Harvest or FieldTask.Mow } f && f.Parcel == parcel.Id && Behind(parcel, f, x, y))
-                    stage = CropStage.Stubble;
-            var (height, color) = Look(crop, stage);
-            var basis = new Basis(Vector3.Up, (float)-Fields.RowAngle(parcel)).ScaledLocal(new Vector3(1, height, 1));
-            _crops.SetInstanceTransform(count, new Transform3D(basis, Place(x, y)));
-            _crops.SetInstanceColor(count, AnimalMeshes.Rgb(color));
-            count++;
-        }
-        _crops.VisibleInstanceCount = count;
-    }
-
-    private int _day = 1;
 
     /// <summary>The calendar day of the world clock, for the stage of the crops.</summary>
-    public int Day
-    {
-        set
-        {
-            if (value != _day) _cropTimer = 0;
-            _day = value;
-        }
-    }
-
-    // the same square of rows as Fields.Pose drives
-    private static bool Behind(Parcel parcel, in FarmerView farmer, double x, double y)
-    {
-        var angle = Fields.RowAngle(parcel);
-        var side = Math.Min(Math.Sqrt(parcel.Area) * 0.8, 300);
-        var rows = Math.Max(1, (int)(side / Fields.RowSpacing));
-        var v = -(x - parcel.CentreX) * Math.Sin(angle) + (y - parcel.CentreY) * Math.Cos(angle);
-        var row = v / Fields.RowSpacing + (rows - 1) / 2.0;
-        return row < farmer.Progress * rows - 0.5;
-    }
-
-    private static (float Height, int Color) Look(string crop, CropStage stage)
-    {
-        if (stage == CropStage.Ploughed) return (0.08f, 0x5a4330);
-        if (stage == CropStage.Stubble) return (0.12f, 0xbfa668);
-        var (young, ripe, tall) = crop switch
-        {
-            "aardappelen" => (0x5fa043, 0x8fb04a, 0.6f),
-            "bieten" => (0x4a9a3c, 0x3d8a34, 0.5f),
-            "graan" => (0x8fb04a, 0xd9b84a, 0.9f),
-            "mais" => (0x6aa24c, 0xb8a848, 2.2f),
-            "uien" => (0x6aa24c, 0xc9a24f, 0.4f),
-            "koolzaad" => (0x6aa24c, 0xd9c92a, 1.1f),
-            "fruit" => (0x6aa24c, 0xc8503a, 2.0f),
-            _ => (0x5fb04a, 0x7fc24f, 0.25f),
-        };
-        return stage switch { CropStage.Young => (tall * 0.3f, young), CropStage.Growing => (tall * 0.7f, young), _ => (tall, ripe) };
-    }
+    public int Day { get; set; } = 1;
 }
