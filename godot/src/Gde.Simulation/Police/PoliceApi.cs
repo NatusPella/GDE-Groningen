@@ -82,6 +82,8 @@ public static class PoliceText
     public static readonly TextKey
         WhyCollision = new("police.why.collision"), WhyTheft = new("police.why.theft"), WhyAssault = new("police.why.assault"),
         WhyBurglary = new("police.why.burglary"), WhyRampage = new("police.why.rampage"), WhyWitness = new("police.why.witness"),
+        HintRespray = new("police.hint.respray"), HintRun = new("police.hint.run"), HintSearch = new("police.hint.search"),
+        HintOtherVehicle = new("police.hint.otherVehicle"), HintOnFoot = new("police.hint.onFoot"), HintOutfit = new("police.hint.outfit"),
         WitnessCalling = new("police.witnessCalling"), Escaped = new("police.escaped"), Swapped = new("police.swapped"),
         BoxedIn = new("police.boxedIn"), Arrested = new("police.arrested"), StatusChase = new("police.status.chase"),
         StatusSearch = new("police.status.search"), CameraWarning = new("police.camera.warning"), CameraFine = new("police.camera.fine"),

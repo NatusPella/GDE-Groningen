@@ -50,6 +50,8 @@ internal sealed class PlayerFile
     public double SpeedingAt = Never;
     public double CopCrashAt = Never;
     public double DisguisedAt;
+    /// <summary>The explanations of shaking the police this player already had; each is told once.</summary>
+    public int Hinted;
     /// <summary>When a respray last shook the police off.</summary>
     public double ResprayedAt = Never;
     public readonly bool[] CameraWarned;
@@ -104,7 +106,7 @@ internal sealed class PlayerFile
             ["swapped"] = Swapped, ["hasSwapped"] = HasSwapped, ["swappedAt"] = SwappedAt,
             ["calling"] = Calling, ["callAt"] = CallAt, ["callX"] = CallWhere.X, ["callY"] = CallWhere.Y,
             ["callNeedsVehicle"] = CallNeedsVehicle, ["callAppearance"] = CallAppearance,
-            ["speedingAt"] = SpeedingAt, ["knownUntil"] = KnownUntil, ["disguisedAt"] = DisguisedAt, ["resprayedAt"] = ResprayedAt, ["cameras"] = cameras,
+            ["speedingAt"] = SpeedingAt, ["knownUntil"] = KnownUntil, ["disguisedAt"] = DisguisedAt, ["hinted"] = Hinted, ["resprayedAt"] = ResprayedAt, ["cameras"] = cameras,
         };
     }
 
@@ -126,6 +128,7 @@ internal sealed class PlayerFile
         SpeedingAt = Number("speedingAt");
         KnownUntil = data["knownUntil"].Num(0);
         DisguisedAt = data["disguisedAt"].Num(0);
+        Hinted = (int)data["hinted"].Num(0);
         ResprayedAt = data["resprayedAt"].Num(Never);
         foreach (var camera in data["cameras"].Items())
         {

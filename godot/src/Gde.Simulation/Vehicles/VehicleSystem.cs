@@ -93,6 +93,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         if (Find(id) is not { } v) return;
         v.Health = 100;
+        v.Dents = default;
         v.Disabled = v.Wrecked = v.FlatTyre = v.Fallen = false;
         v.BurnLeft = 0;
         v.Sink = SinkPhase.None;
@@ -210,7 +211,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         v.Input = new DriveInput
         {
             Throttle = Axis(c.Throttle), Steer = Axis(c.Steer), Brake = Math.Max(0, Axis(c.Brake)), Pitch = Axis(c.Pitch), Yaw = Axis(c.Yaw),
-            Sprint = c.Sprint, Assist = c.Assist, Horn = c.Horn, Flaps = c.Flaps, GearDown = c.GearDown,
+            Sprint = c.Sprint, Assist = c.Assist, Horn = c.Horn, Flaps = c.Flaps, GearDown = c.GearDown, Trick = c.Trick,
         };
     }
 

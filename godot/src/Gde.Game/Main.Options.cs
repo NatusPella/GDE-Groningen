@@ -109,7 +109,8 @@ public partial class Main
     /// <summary>What goes to the vehicle, with this player's own handling and help.</summary>
     private Gde.Vehicles.DriveCommand Drive(Gde.Vehicles.VehicleFamily family, double throttle, double steer, double brake, double arm, double bucket) =>
         new(Me, throttle, Handling.Steer(steer, family, _options), brake, arm, bucket, Sprint: Held("vehicle_boost"),
-            Assist: Handling.Assist(family, _options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard));
+            Assist: Handling.Assist(family, _options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard),
+            Trick: Held("vehicle_trick"));
 
     // "Schakelen": told once per vehicle, so the gearbox key stays in charge after that
     private void FollowGears()

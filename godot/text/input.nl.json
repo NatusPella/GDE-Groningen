@@ -195,5 +195,7 @@
   "input.action.craft_right": "Draaien rechts",
   "input.context.craft": "Boot en vliegtuig",
   "input.open": "Toetsen en knoppen aanpassen",
-  "input.action.foot_kiss": "Kusje of high five"
+  "input.action.foot_kiss": "Kusje of high five",
+ "input.action.vehicle_trick": "Truc op de fiets",
+ "input.action.foot_pole": "Polsstok (vasthouden en loslaten)"
 }

@@ -551,5 +551,15 @@
  "progress.milestone.full": "Alle prestaties van {category} gehaald.",
  "progress.milestone.half": "De helft van de prestaties van {category} gehaald.",
  "progress.toast.many": "Prestaties ontgrendeld",
- "progress.toast.one": "Prestatie ontgrendeld"
+ "progress.toast.one": "Prestatie ontgrendeld",
+ "progress.parts.ankerketting": "Ankerketting",
+ "progress.parts.molenwiek": "Molenwiek",
+ "progress.parts.sierhek": "Sierhek",
+ "progress.parts.vestingskanon": "Vestingskanon",
+ "progress.parts.windvaan": "Windvaan",
+ "progress.parts.take": "Onderdeel oprapen: {0}",
+ "progress.parts.build": "Eigen Maaksel Knutselwagen bouwen",
+ "progress.parts.found": "Onderdeel gevonden: {0} ({1}/5)",
+ "progress.parts.all": "Alle onderdelen binnen. Bouw je wagen bij een garage.",
+ "progress.parts.built": "Je Eigen Maaksel Knutselwagen staat naast je."
 }

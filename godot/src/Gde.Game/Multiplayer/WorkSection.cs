@@ -9,7 +9,7 @@ namespace Gde.Game.Multiplayer;
 /// <summary>
 /// The work one player has under way: these systems do not save it, so it does not come with the shared save.
 /// </summary>
-public sealed record WorkState(FreightState? Freight, TradeOffer[] Offers, FieldWork? Field, int? Shift, string? Job, SideJobView? View, ServiceView? Service = null)
+public sealed record WorkState(FreightState? Freight, TradeOffer[] Offers, FieldWork? Field, int? Shift, string? Job, SideJobView? View, ServiceView? Service = null, int Parts = 0)
 {
     public static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
 }
@@ -44,14 +44,15 @@ internal sealed class WorkSection(GameSession session) : ISnapshotSection
         var described = session.SideJobs.Describe(id, _view);
         var offers = session.Economy.Trade.Offers.Where(o => o.From == id || o.To == id).ToArray();
         var service = session.Machinist?.Describe(id);
-        if (run is null && work is null && shift is null && !described && service is null && offers.Length == 0) return null;
+        var parts = session.PartsCar.Mask(id);
+        if (parts == 0 && run is null && work is null && shift is null && !described && service is null && offers.Length == 0) return null;
         // rounded, so that a record is not sent again for every hundredth of a second
         if (described) (_view.TimeLeft, _view.ShiftLeft) = (Round(_view.TimeLeft), Round(_view.ShiftLeft));
         return new WorkState(
             run is null ? null : new FreightState(run.Offer, run.Phase, Math.Round(run.Left, 1), Math.Round(run.Driven), Math.Round(run.Together)),
             offers,
             work is null ? null : new FieldWork(work.Field, work.Task, work.Rows, string.Concat(work.Cells.Select(c => c ? '1' : '0')), work.Count, work.Quality),
-            shift, described ? _view.Job : session.Economy.Jobs.JobOf(id), described ? _view : null, service);
+            shift, described ? _view.Job : session.Economy.Jobs.JobOf(id), described ? _view : null, service, parts);
     }
 
     private static double? Round(double? seconds) => seconds is { } s ? Math.Ceiling(s) : null;

@@ -191,6 +191,7 @@ public partial class Main
         hud.Connect(ui);
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
+        hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
@@ -261,7 +262,10 @@ public partial class Main
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
-        _director.Finished += scene => Send(new SceneFinished(Me, scene));
+        _director.Finished += scene =>
+        {
+            if (!scene.StartsWith("return.", StringComparison.Ordinal)) Send(new SceneFinished(Me, scene));
+        };
         _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
         {

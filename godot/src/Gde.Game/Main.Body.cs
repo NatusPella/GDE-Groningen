@@ -9,6 +9,7 @@ public partial class Main
     private WalkerBody? _body;
     private readonly StuckNet _stuck = new();
     private bool _jumpPressed, _bodyStale = true;
+    private double _poleHeld;
 
     private readonly Solid[] _solids = new Solid[128];
     private readonly SphereShape3D _lens = new() { Radius = 0.25f };
@@ -27,6 +28,14 @@ public partial class Main
         _walkSpeed = 0;
         var jump = _jumpPressed && !Capturing;
         _jumpPressed = false;
+        // the pole: hold to charge, let go to jump
+        var pole = 0.0;
+        if (!_driving && !Capturing && Held("foot_pole")) _poleHeld += delta;
+        else if (_poleHeld > 0)
+        {
+            pole = Math.Min(1, _poleHeld / PoleVault.ChargeSeconds);
+            _poleHeld = 0;
+        }
         if (!_driving) _hold.Release();
         WatchVehicle(delta);
         if (_driving || Carried || (_combat?.Downed ?? false))
@@ -66,10 +75,11 @@ public partial class Main
         _bodyStale = false;
         // a mission may open a building
         var open = pace > 0 && (_session.StoryWorld.OpenArea(Me)?.Contains(new Gde.Core.WorldPos(_walkX + dx, _walkY + dy)) ?? false);
-        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
+        var impact = body.Step(delta, new WalkInput(angle, pace, sprint && length > 0, crouch, jump, open, pole), _session.Vehicles.Vehicles, Solids(_walkX, _walkY));
         (_walkX, _walkY, _walkZ) = (body.X, body.Y, body.Z);
+        if (body.VaultRefused) _hud?.Say("moves.pole.short");
         if (impact > WalkerHazardSystem.FallHurtSpeed) Send(new HardLanding(Me, impact));
-        if (pace > 0 || body.Speed > 0 || body.Climbing) Face(body.Facing, body.Speed);
+        if (pace > 0 || body.Speed > 0 || body.Climbing || body.Vaulting) Face(body.Facing, body.Speed);
     }
 
     // the vehicles as drawn: the same for host and guest, parked, driving and police alike
