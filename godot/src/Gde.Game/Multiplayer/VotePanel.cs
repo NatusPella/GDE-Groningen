@@ -34,7 +34,7 @@ public partial class VotePanel : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = 7;
+        Layer = 10;
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);

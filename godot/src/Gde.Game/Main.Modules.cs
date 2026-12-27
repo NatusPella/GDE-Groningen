@@ -140,7 +140,6 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
-        _hud.Say("ui.loading");
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
         if (_title) _hud.ShowTitle();

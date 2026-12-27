@@ -93,7 +93,10 @@ function hero(entry, P) {
 }
 
 function place(entry, fp) {
-  const m = hero(entry, { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk });
+  const P = { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk };
+  // the open cycle bridge through the Groninger Museum: the way itself is LandmarkWays (Gde.World), here its hole in the model
+  if (entry.id === 'museum') P.passage = { x0: -19.4, x1: -12, h: 4.2 };
+  const m = hero(entry, P);
   places.push({ x: fp.x, y: fp.y, y0: fp.y0 || 0, angle: fp.angle, ...m });
 }
 

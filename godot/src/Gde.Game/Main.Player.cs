@@ -226,7 +226,7 @@ public partial class Main
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
 
-    /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the message.</summary>
+    /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the loading screen.</summary>
     private void Relocate(WorldPos to)
     {
         if (MyVehicle is not null) Send(new ExitVehicle(Me));
@@ -234,7 +234,6 @@ public partial class Main
         _speed = 0;
         (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
         _ready = false;
-        _hud?.Say("ui.loading");
     }
 
     /// <summary>A save slot was applied to the simulation: take over where the player now is.</summary>
@@ -257,7 +256,7 @@ public partial class Main
         _retry = null;
         // the simulation does not save how angry drivers may get: tell it again
         _rageTold = default;
-        // the world around the new place loads behind the loading message
+        // the world around the new place loads behind the loading screen
         _ready = false;
         // a save of another seat: the screens are built for that one, after this click is done
         if (Me != _screenPlayer) Callable.From(RebindScreenToMe).CallDeferred();
