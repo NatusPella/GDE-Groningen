@@ -71,6 +71,7 @@ public partial class Main
         AddChild(_input = new GameInput());
         _input.PadLost += () => _hud?.OpenMenu();
         SetupWorldViews();
+        SetupDecor();
     }
 
     private string Translate(TextKey key) => _texts[key];

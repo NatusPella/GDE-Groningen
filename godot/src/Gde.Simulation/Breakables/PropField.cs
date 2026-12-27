@@ -1,0 +1,101 @@
+using System.Text.Json;
+using Gde.World;
+
+namespace Gde.Breakables;
+
+/// <summary>One piece of street furniture that can be hit: a capsule standing at height Z.</summary>
+public readonly record struct Prop(long Key, InstanceKind Kind, PropClass Class, double X, double Y, double Z, double Hx, double Hy)
+{
+    public static long KeyOf(InstanceKind kind, double x, double y) =>
+        (long)kind << 56 | ((long)Math.Round(x * 10) & 0xFFFFFFF) << 28 | ((long)Math.Round(y * 10) & 0xFFFFFFF);
+
+    /// <summary>From a baked instance at world position (x, y); null when this kind cannot be hit.</summary>
+    public static Prop? From(InstanceKind kind, double x, double y, in Instance item)
+    {
+        if (PropTable.Of(kind) is not { } c) return null;
+        // the scale of a fence is its length factor; the long side of a bench, bike or fence runs along the model's X
+        var half = kind is InstanceKind.PicketFence or InstanceKind.SiteFence or InstanceKind.IndustrialFence or InstanceKind.BikeRack
+            ? c.Half * Math.Clamp(item.Scale, 0.1f, 40) : c.Half;
+        return new Prop(KeyOf(kind, x, y), kind, c, x, y, item.Y, Math.Cos(item.Yaw) * half, -Math.Sin(item.Yaw) * half);
+    }
+}
+
+/// <summary>
+/// The furniture round the players, for the simulation: read from the same baked tiles the picture comes from, on a
+/// worker thread. Without baked tiles (no directory) nothing can be knocked over.
+/// </summary>
+public sealed class PropField
+{
+    private const double Cell = 8, Margin = 150, TileSize = 1000, OriginX = 330, OriginY = 75;
+
+    private readonly Dictionary<(int, int), List<Prop>> _grid = [];
+    private readonly HashSet<(int, int)> _tiles = [];
+    private readonly Dictionary<(int, int), Task<List<Prop>>> _reading = [];
+    private Dictionary<(int, int), string> _files = [];
+
+    public void Open(string bakedDirectory)
+    {
+        var path = Path.Combine(bakedDirectory, "manifest.json");
+        if (!File.Exists(path)) return;
+        var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(path));
+        if (manifest is null) return;
+        _files = manifest.Tiles.ToDictionary(t => (t.I, t.J), t => Path.Combine(bakedDirectory, t.Key + ".gtl"));
+    }
+
+    private static (int, int) CellOf(double x, double y) => ((int)Math.Floor(x / Cell), (int)Math.Floor(y / Cell));
+
+    public void Add(in Prop prop)
+    {
+        var key = CellOf(prop.X, prop.Y);
+        if (!_grid.TryGetValue(key, out var list)) _grid[key] = list = [];
+        list.Add(prop);
+    }
+
+    /// <summary>Makes sure the tiles round a spot are (being) read.</summary>
+    public void Want(double x, double y)
+    {
+        if (_files.Count == 0) return;
+        for (var i = (int)Math.Floor((x - Margin - OriginX) / TileSize); i <= (int)Math.Floor((x + Margin - OriginX) / TileSize); i++)
+        for (var j = (int)Math.Floor((y - Margin - OriginY) / TileSize); j <= (int)Math.Floor((y + Margin - OriginY) / TileSize); j++)
+        {
+            if (_tiles.Contains((i, j)) || _reading.ContainsKey((i, j)) || !_files.TryGetValue((i, j), out var file)) continue;
+            double ox = OriginX + TileSize * i, oy = OriginY + TileSize * j;
+            _reading[(i, j)] = Task.Run(() => Read(file, ox, oy));
+        }
+    }
+
+    /// <summary>Takes in the tiles that were read since the last call.</summary>
+    public void Collect()
+    {
+        if (_reading.Count == 0) return;
+        foreach (var (tile, task) in _reading)
+        {
+            if (!task.IsCompleted) continue;
+            if (task.IsCompletedSuccessfully)
+                foreach (var prop in task.Result) Add(prop);
+            _tiles.Add(tile);
+            _reading.Remove(tile);
+        }
+    }
+
+    private static List<Prop> Read(string file, double originX, double originY)
+    {
+        var props = new List<Prop>();
+        foreach (var cell in BakedTileFile.Read(file))
+        foreach (var (kind, items) in cell.Instances)
+        foreach (var item in items)
+            if (Prop.From(kind, originX + item.X, originY + item.Z, item) is { } prop) props.Add(prop);
+        return props;
+    }
+
+    /// <summary>Appends the props whose middle lies within reach of the point.</summary>
+    public void Near(double x, double y, double reach, List<Prop> into)
+    {
+        // the longest capsules reach a few metres past their middle
+        var (i0, j0) = CellOf(x - reach - 4, y - reach - 4);
+        var (i1, j1) = CellOf(x + reach + 4, y + reach + 4);
+        for (var i = i0; i <= i1; i++)
+        for (var j = j0; j <= j1; j++)
+            if (_grid.TryGetValue((i, j), out var list)) into.AddRange(list);
+    }
+}

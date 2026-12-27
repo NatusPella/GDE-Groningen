@@ -59,7 +59,7 @@ internal static class Collision
         return true;
     }
 
-    private static double Closest(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy,
+    internal static double Closest(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy,
         out double px, out double py, out double qx, out double qy)
     {
         // crossing segments touch at distance 0

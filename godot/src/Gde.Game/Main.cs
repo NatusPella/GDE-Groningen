@@ -85,6 +85,7 @@ public partial class Main : Node3D
         Stamp(0.1f);
         _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         Stamp(0.25f);
+        _session.UseProps(data);
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args, atHome);

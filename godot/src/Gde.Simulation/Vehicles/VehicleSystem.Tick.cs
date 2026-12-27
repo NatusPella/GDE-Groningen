@@ -278,6 +278,9 @@ public sealed partial class VehicleSystem
         Damage(v, Collision.VehicleDamage(closing, 1), context);
     }
 
+    /// <summary>Harm from something outside the vehicle system, such as a post knocked over.</summary>
+    internal void Bump(Vehicle v, double raw, SimContext context) => Damage(v, raw, context);
+
     private void Damage(Vehicle v, double raw, SimContext context)
     {
         if (raw <= 0 || v.Wrecked) return;

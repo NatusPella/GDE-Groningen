@@ -86,8 +86,20 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         ReadWork(me);
         ReadCountryside();
         ReadServices();
+        ReadBreakables();
         _story.Apply(me);
         _turn.Apply(me);
+    }
+
+    private readonly List<Gde.Breakables.BrokenProp> _broken = [];
+
+    private void ReadBreakables()
+    {
+        _broken.Clear();
+        view.Ids(BreakableSection.Key_, _ids);
+        foreach (var id in _ids)
+            if (view.TryLatest(BreakableSection.Key_, id, out var data, out _)) _broken.Add(BreakableSection.Read(id, data));
+        session.Breakables.Mirror(_broken);
     }
 
     private void ReadCountryside()
