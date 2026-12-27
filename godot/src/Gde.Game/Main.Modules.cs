@@ -81,9 +81,10 @@ public partial class Main
         var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);
-        _audio = new AudioDirector();
+        _audio = new AudioDirector { Persist = _shots is null && !_demo && _presses.Count == 0 };
         AddChild(_audio);
-        _audio.Attach(Me, new AudioPlaces(_session));
+        _audio.Attach(Me, new AudioPlaces(this));
+        _audio.NowPlaying += ShowNowPlaying;
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
         _nav.Command += Send;
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
@@ -218,7 +219,7 @@ public partial class Main
     {
         if (shop is null) _counter.OpenGarage();
         else _counter.OpenShop(shop);
-        _audio?.PlaySfx("shop_door_chime_0");
+        _audio?.PlaySfx("shop_door_chime");
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
@@ -244,10 +245,10 @@ public partial class Main
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
         };
-        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _session.GameDirectory,
+        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.Finished += scene => Send(new SceneFinished(Me, scene));
-        _director.SoundRequested += sound => _audio?.PlaySfx(sound);
+        _director.SoundRequested += sound => _audio?.PlayFx(sound);
         _director.FilmingChanged += filming =>
         {
             if (!filming) _camera.MakeCurrent();
@@ -335,23 +336,5 @@ public partial class Main
         // the minimap would stick out from under a screen
         if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
-    }
-
-    /// <summary>Where the sounds of events come from.</summary>
-    private sealed class AudioPlaces(GameSession session) : IAudioPlaces
-    {
-        public WorldPos? Player(PlayerId player) => session.Simulation.Find(player)?.Position;
-        public string? VehicleFamily(EntityId vehicle) => session.Vehicles.Find(vehicle)?.Spec.Family.ToString().ToLowerInvariant();
-        public WorldPos? Station(int station) => null;
-        public WorldPos? Crossing(int crossing) => session.Trains?.Crossing(crossing).Site is { } site ? new WorldPos(site.X, site.Y) : null;
-
-        public WorldPos? Bridge(long bridge)
-        {
-            foreach (var span in session.Transit?.Bridges ?? [])
-                if (span.Id == bridge) return new WorldPos((span.Ax + span.Bx) / 2, (span.Ay + span.By) / 2);
-            return null;
-        }
-
-        public WorldPos? Aircraft(EntityId vehicle) => session.Vehicles.Find(vehicle)?.Position;
     }
 }

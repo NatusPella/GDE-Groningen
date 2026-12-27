@@ -140,7 +140,7 @@ public partial class Main
 
     private (string, Action) Respray() => (T("ui.respray"), () => Send(new ResprayCommand(Me)));
 
-    private Action Chime(Action then) => () => { _audio?.PlaySfx("shop_door_chime_0"); then(); };
+    private Action Chime(Action then) => () => { _audio?.PlaySfx("shop_door_chime"); then(); };
 
     private (string, Action)? ShopAction(string shop)
     {

@@ -1,0 +1,155 @@
+using Gde.Core;
+using Gde.Game.Audio;
+using Gde.Places;
+using Gde.Vehicles;
+
+namespace Gde.Game;
+
+/// <summary>What the game tells the local player's ears. Everything here reads the session, or for a guest the host's picture.</summary>
+public partial class Main
+{
+    private readonly TrafficSound[] _guestTraffic = new TrafficSound[16];
+    private EnvironmentState _surroundings = new();
+    private double _surroundingsTimer;
+
+    /// <summary>Where the sounds of events come from.</summary>
+    private sealed class AudioPlaces(Main main) : IAudioPlaces
+    {
+        private GameSession Session => main._session;
+
+        public WorldPos? Player(PlayerId player) => player == main.Me ? main.Focus : Session.Simulation.Find(player)?.Position;
+
+        public string? VehicleFamily(EntityId vehicle) =>
+            (Session.Vehicles.Find(vehicle)?.Spec ?? (main.Guest && main._lan!.Guest!.TryGetMyVehicle(out var mine) && mine.Id == vehicle
+                ? Session.VehicleCatalog[mine.Spec] : null))?.Family.ToString().ToLowerInvariant();
+
+        public WorldPos? Station(int station) => Session.Trains?.Plan.Stations is { } all && station >= 0 && station < all.Count && all[station].InWorld
+            ? new WorldPos(all[station].Position.X, all[station].Position.Y) : null;
+
+        public WorldPos? Crossing(int crossing) => Session.Trains?.Crossing(crossing).Site is { } site ? new WorldPos(site.X, site.Y) : null;
+
+        public WorldPos? Bridge(long bridge)
+        {
+            foreach (var span in Session.Transit?.Bridges ?? [])
+                if (span.Id == bridge) return new WorldPos((span.Ax + span.Bx) / 2, (span.Ay + span.By) / 2);
+            return null;
+        }
+
+        public WorldPos? Aircraft(EntityId vehicle) => Session.Vehicles.Find(vehicle)?.Position;
+
+        public bool Tessa(PlayerId player) => Session.Story.IsTessa(player);
+        public int Day => Session.Clock.Day;
+        public bool AtHome(PlayerId player) => player == main.Me
+            && Session.PlaceCatalog.Safehouses.Any(h => main.Focus.DistanceTo(new WorldPos(h.X, h.Y)) < 25);
+        public string? AreaName(string area) => Session.PlaceCatalog.Area(area) is { } named ? main.T(named.Name) : null;
+    }
+
+    /// <summary>The engine of a vehicle model (audio.js engineKind).</summary>
+    private static EngineKind EngineOf(VehicleSpec? spec)
+    {
+        if (spec is null) return EngineKind.Petrol;
+        return spec.Id switch
+        {
+            "stormvogel" => EngineKind.SportBike,
+            "knetter" or "dwarsligger" => EngineKind.NakedBike,
+            "klassieker" or "landloper" => EngineKind.Single,
+            "brommer" or "deelstep" => EngineKind.EStep,
+            "snorscooter" or "pruttelaar" or "quad" => EngineKind.Moped,
+            "escapade" => EngineKind.Hero,
+            "politie" => EngineKind.V8,
+            "klusbus" or "klusbus-ladders" or "bezorgbus" or "wendbus" => EngineKind.Van,
+            _ => spec.Family switch
+            {
+                VehicleFamily.Boat => EngineKind.Outboard,
+                VehicleFamily.Bus or VehicleFamily.Truck or VehicleFamily.Tractor => EngineKind.Diesel,
+                _ => spec.Electric ? EngineKind.Electric : EngineKind.Petrol,
+            },
+        };
+    }
+
+    private VehicleSpec? MySpec() => MyVehicle?.Spec
+        ?? (Guest && _driving && _lan!.Guest!.TryGetMyVehicle(out var mine) ? _session.VehicleCatalog[mine.Spec] : null);
+
+    private VehicleSound? DrivingSound()
+    {
+        var spec = MySpec();
+        if (!_driving || spec?.Family is VehicleFamily.Plane or VehicleFamily.Helicopter) return null;
+        var drive = Driving();
+        var slip = MyVehicle is { } own ? Math.Clamp(Math.Sqrt(own.DriftX * own.DriftX + own.DriftY * own.DriftY) / 8, 0, 1) : 0;
+        var surface = RoadSurface.Asphalt;
+        if (_session.World.Terrain?.SurfaceAt(_x, _y) == Gde.Vehicles.Surface.Grass) surface = RoadSurface.Grass;
+        // the old centre is paved with klinkers
+        else if (Focus.DistanceTo(GroteMarkt) < 500) surface = RoadSurface.Cobbles;
+        return new VehicleSound(EngineOf(spec), _speed, spec?.TopSpeed is > 0 and var top ? top : 40, drive.Throttle, slip, surface,
+            Held("vehicle_horn"), spec?.Family != VehicleFamily.Bicycle);
+    }
+
+    // what is around the ears, sampled a few times a second: how built up, how green, how close the water is
+    private EnvironmentState Surroundings(double delta)
+    {
+        if ((_surroundingsTimer -= delta) > 0 || _session.World.Terrain is not { } terrain) return _surroundings;
+        _surroundingsTimer = 0.5;
+        int built = 0, grass = 0, samples = 0;
+        var water = 1000.0;
+        for (var ring = 1; ring <= 4; ring++)
+        for (var i = 0; i < 8; i++)
+        {
+            var (sin, cos) = Math.SinCos(i * Math.PI / 4 + ring * 0.3);
+            var radius = ring * 14.0;
+            double x = FocusX + cos * radius, y = FocusY + sin * radius;
+            samples++;
+            if (terrain.InBuilding(x, y)) built++;
+            var surface = terrain.SurfaceAt(x, y);
+            if (surface == Gde.Vehicles.Surface.Grass) grass++;
+            else if (surface is Gde.Vehicles.Surface.Water or Gde.Vehicles.Surface.OpenWater) water = Math.Min(water, radius);
+        }
+        var town = _session.PlaceCatalog.AreaAt(AreaLevel.Town, FocusX, FocusY) is not null
+            || _session.PlaceCatalog.AreaAt(AreaLevel.Neighbourhood, FocusX, FocusY) is not null;
+        var density = Math.Clamp((double)built / samples * 3.5, 0, 1);
+        var green = Math.Clamp((double)grass / samples * 1.4, 0, 1);
+        var rural = town ? 0 : 1 - density;
+        _surroundings = new EnvironmentState(Density: town ? Math.Max(density, 0.3) : density, Green: green, Rural: rural,
+            Open: Math.Clamp(1 - (double)built / samples * 4 - (town ? 0.5 : 0), 0, 1), WaterDistance: water);
+        return _surroundings;
+    }
+
+    private void TellRideAndFlight(int stars)
+    {
+        var spec = MySpec();
+        var craft = _craft?.Craft;
+        var together = _driving && spec?.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Tractor or VehicleFamily.Bus;
+        var quiet = stars == 0 && !(_director?.Playing ?? false) && !(_hud?.MenuOpen ?? false)
+            && (Guest || _session.Story.MissionOf(Me) is null && _session.Activities.ActivityOf(Me) is null);
+        var weather = _session.Weather.At(FocusX, FocusY);
+        var helicopter = craft?.Spec.Family == VehicleFamily.Helicopter;
+        _audio!.SetRide(new RideState(together, quiet, _speed, Focus, stars, _session.Clock.Hour, weather.Rain, helicopter, craft is { OnGround: false }));
+
+        var kind = craft?.Spec.Family switch
+        {
+            VehicleFamily.Plane => FlightKind.Plane,
+            VehicleFamily.Helicopter => FlightKind.Helicopter,
+            _ => _craft?.Balloon is not null ? FlightKind.Balloon : FlightKind.None,
+        };
+        var ground = _session.World.Terrain?.TerrainHeight(FocusX, FocusY) ?? 0;
+        var height = Math.Max(0, FocusZ - ground);
+        var climb = (height - _lastHeight) / Math.Max(1e-3, _sinceHeight);
+        (_lastHeight, _sinceHeight) = (height, 0);
+        _audio.SetFlight(new FlightState(kind, craft?.OnGround ?? height < 1, craft?.Speed ?? 0, height, climb,
+            craft is null ? 0 : Math.Max(0, Driving().Throttle), Focus, weather.Rain));
+    }
+
+    private double _lastHeight, _sinceHeight;
+
+    // what the feet come down on (steps.js): the ground outdoors, the floor of the building inside
+    private string StepSurface(bool indoors, double rain)
+    {
+        if (indoors) return (_session.Interiors.InsideOf(Me) % 3) switch { 0 => "tile", 1 => "parquet", _ => "carpet" };
+        var surface = _session.World.Terrain?.SurfaceAt(_walkX, _walkY);
+        if (surface is Gde.Vehicles.Surface.Water) return "wet";
+        if (surface == Gde.Vehicles.Surface.Grass) return "gras";
+        if (rain > 0.25) return "wet";
+        return Focus.DistanceTo(GroteMarkt) < 500 ? "klinkers" : "asfalt";
+    }
+
+    private void ShowNowPlaying(TextKey channel, string title) => _hud?.SayText($"{T(channel)} · {title}");
+}

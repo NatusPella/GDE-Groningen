@@ -144,6 +144,20 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     public WorldPos? Walker(EntityId id) =>
         client.View.TrySample(SectionKeys.Walkers, id.Value, out _, out var to, out _) ? new PacketReader(to).Position() : null;
 
+    /// <summary>The traffic around the guest, for the ears.</summary>
+    public int CopyTraffic(Span<Gde.Game.Audio.TrafficSound> into, WorldPos around)
+    {
+        var count = 0;
+        client.View.Ids(SectionKeys.Traffic, _ids);
+        foreach (var id in _ids)
+        {
+            if (count == into.Length || !TryPose(SectionKeys.Traffic, id, out var pose, out var rest)) continue;
+            if ((Gde.Traffic.VehicleKind)rest.Byte() == Gde.Traffic.VehicleKind.Bike || pose.Position.DistanceTo(around) > 56) continue;
+            into[count++] = new Gde.Game.Audio.TrafficSound(pose.Position, 8, Gde.Game.Audio.EngineKind.Petrol);
+        }
+        return count;
+    }
+
     /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
     public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
         GuestOutfits outfits, Police.PoliceView police, Span<WorldPos> sirens, out int sirenCount, long hidden = 0)
