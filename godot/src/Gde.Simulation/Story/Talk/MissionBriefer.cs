@@ -33,6 +33,7 @@ public sealed class MissionBriefer(TalkContent talk, PlayerId me)
             (_run, _step, _stage, _time) = (run, run.Step.Id, -1, 0);
             _moments.Clear();
             _waiting.Clear();
+            if (talk.Missions.GetValueOrDefault(_step)?.Say is { } opening) Say(say, null, opening);
         }
         _run = run;
         _time += delta;

@@ -83,7 +83,6 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
     if (kaart.afloop) s.outcome = key(`${k}.${index}.outcome`, kaart.afloop);
   };
   // a mission without stages of its own speaks at the first thing to do
-  if (def.say) at(first).say = key(`${k}.say`, def.say);
   card(first, def.kaart);
 
   let previous = first;
@@ -126,6 +125,11 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
     }
     for (const [name, value] of Object.entries(s.paneel || {})) if (typeof value === 'string' && value.includes(' ')) extra(`paneel.${name}`, value);
   });
+  // the words at the start of the mission itself; beside those of the first stage when that has its own
+  if (def.say) {
+    if (at(first).say === undefined) at(first).say = key(`${k}.say`, def.say);
+    else out.say = key(`${k}.say`, def.say);
+  }
   if (def.handBack?.say) out.handBack = key(`${k}.handBack`, def.handBack.say);
   if (def.intro) out.intro = def.intro.map((x, i) => key(`${k}.intro${i}`, x));
   if (typeof def.outro === 'string') out.outro = key(`${k}.outro`, def.outro);

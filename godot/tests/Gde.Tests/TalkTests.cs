@@ -20,7 +20,7 @@ public static class TalkTests
         .SelectMany(s => new[] { s.Say, s.SayHijacked, s.Goal, s.Pressure, s.Outcome, s.Hint, s.Help, s.FarHint, s.Warn, s.Hit, s.Close, s.Lost }
             .Concat(s.Ticks).Concat(s.Beats.Select(b => b.Text)).Concat(s.Extra.Values))
         .Concat(m.Moments.SelectMany(x => new[] { x.Speaker, x.Text }))
-        .Concat(m.Intro).Concat(m.Aftermath).Append(m.Outro).Append(m.HandBack)
+        .Concat(m.Intro).Concat(m.Aftermath).Append(m.Say).Append(m.Outro).Append(m.HandBack)
         .Concat(m.Verdict is { } v ? [v.Speaker, v.Text] : [])
         .Concat(m.Rows.SelectMany(r => new[] { r.Label, r.Text }))
         .OfType<string>();

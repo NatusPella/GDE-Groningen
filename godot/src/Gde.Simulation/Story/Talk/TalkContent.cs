@@ -48,6 +48,8 @@ public sealed record RowDef(string Tag, string Label, string Text);
 public sealed record MissionBrief
 {
     public BriefStage[] Stages { get; init; } = [];
+    /// <summary>Said at the start, beside the words of the first stage.</summary>
+    public string? Say { get; init; }
     public MomentDef[] Moments { get; init; } = [];
     public string[] Intro { get; init; } = [];
     public string? Outro { get; init; }
