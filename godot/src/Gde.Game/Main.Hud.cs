@@ -107,12 +107,9 @@ public partial class Main
         if (_audio is null) return;
         _audio.SetListener(new WorldPos(_originX + _camera.Position.X, _originY + _camera.Position.Z, _camera.Position.Y), _cameraYaw);
         _audio.SetMuffled(_hud!.MenuOpen);
-        _audio.RadioOn = _driving;
+        _audio.InVehicle = _driving;
         var craft = _craft?.Craft;
-        _audio.SetVehicle(_driving && craft?.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter)
-            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Driving().Throttle, Horn: Held("vehicle_horn"),
-                EngineOn: MyVehicle?.Spec.Family != VehicleFamily.Bicycle)
-            : null);
+        _audio.SetVehicle(DrivingSound());
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
             ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
             : null);
@@ -121,13 +118,18 @@ public partial class Main
         // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
         var on = Gde.Services.AgendaRules.SoundAt(_session.Services.Catalog, Focus, _session.Clock.Day, _session.Clock.Hour, out var gain);
         var fair = on?.Kind.Sound == "kermis";
-        _audio.SetEnvironment(new EnvironmentState(_session.Clock.Hour, weather.Rain, Indoors: indoors, ClosedCabin: _driving,
-            Crowd: fair ? 0 : gain, Fair: fair ? gain : 0));
+        _audio.SetEnvironment(Surroundings(delta) with
+        {
+            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
+        });
+        _sinceHeight += delta;
+        TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
         var near = 0;
-        foreach (var car in _session.Traffic.Vehicles)
+        if (Guest) near = _lan!.Guest!.CopyTraffic(_guestTraffic, Focus);
+        else foreach (var car in _session.Traffic.Vehicles)
             if (near < _nearTraffic.Length && car.Kind != VehicleKind.Bike && Math.Abs(car.Position.X - FocusX) < 40 && Math.Abs(car.Position.Y - FocusY) < 40)
                 _nearTraffic[near++] = new TrafficSound(car.Position, car.Speed, EngineKind.Petrol);
-        _audio.SetTraffic(_nearTraffic.AsSpan(0, near));
+        _audio.SetTraffic((Guest ? _guestTraffic : _nearTraffic).AsSpan(0, near));
         _sirens.AsSpan(0, _sirenCount).CopyTo(_allSirens);
         var sirens = _sirenCount + (_servicesView?.CopySirens(_allSirens.AsSpan(_sirenCount)) ?? 0);
         _audio.SetSirens(_allSirens.AsSpan(0, sirens));
@@ -140,7 +142,8 @@ public partial class Main
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
         if (_driving) return;
-        _audio.SetFeet(Focus);
+        _audio.PhotoMode = _photo.Active;
+        _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching);
         var people = 0;
         for (var i = 0; i < _walkerCount && people < _passersby.Length; i++)
         {
@@ -150,15 +153,6 @@ public partial class Main
         }
         _audio.SetPassersby(_passersby.AsSpan(0, people));
     }
-
-    private static EngineKind EngineOf(VehicleFamily? family) => family switch
-    {
-        VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor => EngineKind.Diesel,
-        VehicleFamily.Motorcycle => EngineKind.SportBike,
-        VehicleFamily.Scooter => EngineKind.Moped,
-        VehicleFamily.Boat => EngineKind.Outboard,
-        _ => EngineKind.Petrol,
-    };
 
     // the route planner goes around streets an event closed (#203)
     private void AvoidClosures()

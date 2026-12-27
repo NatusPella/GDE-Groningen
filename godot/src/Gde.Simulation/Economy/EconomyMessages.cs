@@ -59,6 +59,8 @@ public sealed record VehicleDeliveryPaid(PlayerId Player, string Vehicle) : IEve
 public sealed record VehicleRepaired(PlayerId Player, string Vehicle) : IEvent;
 public sealed record VehicleResprayed(PlayerId Player) : IEvent;
 public sealed record CareerLevelUp(PlayerId Player, string Trade, int Level, TextKey Title) : IEvent;
+/// <summary>Work counted in a trade that did not bring a new level; the player may remark on it.</summary>
+public sealed record CareerWork(PlayerId Player, string Trade, int Level) : IEvent;
 public sealed record JobInvited(PlayerId Player, int Shift, PlayerId Starter, string Job) : IEvent;
 public sealed record JobStarted(int Shift, PlayerId Starter, string Job) : IEvent;
 public sealed record JobJoined(PlayerId Player, int Shift) : IEvent;

@@ -1,5 +1,4 @@
 using Gde.Core;
-using Gde.Police;
 
 namespace Gde.Game.Audio;
 
@@ -25,6 +24,9 @@ public sealed partial class AudioDirector
     public void Handle(IEvent happened)
     {
         _tracker.Note(happened, _places);
+        Chatter(happened);
+        Stadium(happened);
+        News(happened);
         _cues.Clear();
         AudioCues.For(happened, _me, _places, _cues);
         foreach (var cue in _cues)
@@ -32,17 +34,7 @@ public sealed partial class AudioDirector
             if (cue.Delay > 0) _delayed.Add((_now + cue.Delay, cue.Key, cue.At, cue.Gain));
             else PlaySfx(cue.Key, cue.At, cue.Gain);
         }
-        switch (happened)
-        {
-            case WantedChanged e when e.Player == _me && e.Previous == 0 && e.Stars > 0: PoliceBark("stop_politie", SpeechClass.React); break;
-            case WantedChanged e when e.Player == _me && e.Previous is > 0 and < ScoreDirector.FlightStars && e.Stars >= ScoreDirector.FlightStars:
-                PoliceBark("achtervolging", SpeechClass.React);
-                break;
-            case PlayerArrested e when e.Player == _me: PoliceBark("aangehouden", SpeechClass.Job); break;
-            // the saucer over Zernike puts its station on the radio
-            case Gde.Activities.ItemDiscovered { Item: "ufo" } e when e.Player == _me: UnlockSecret("ufo"); break;
-        }
+        // the saucer over Zernike puts its station on the radio
+        if (happened is Gde.Activities.ItemDiscovered { Item: "ufo" } found && found.Player == _me) UnlockSecret("ufo");
     }
-
-    private void PoliceBark(string call, SpeechClass speech) => Speak($"police/{call}_v{_random.Next(5)}.ogg", speech);
 }

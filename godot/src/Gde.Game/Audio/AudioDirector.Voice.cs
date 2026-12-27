@@ -51,6 +51,12 @@ public sealed partial class AudioDirector
     public bool SpeakLine(TextKey speaker, TextKey line, SpeechClass speech = SpeechClass.React, WorldPos? position = null, Action? onEnd = null) =>
         _clips.TryFindVoice(_texts[speaker], _texts[line], out var path, out _) && Speak(path, speech, position, onEnd);
 
+    /// <summary>Holds the line that is being said, for a paused film.</summary>
+    public bool SpeechPaused
+    {
+        set => (_voice.StreamPaused, _voiceSpatial.StreamPaused) = (value, value);
+    }
+
     public void StopSpeech()
     {
         var token = _voiceToken;
@@ -70,7 +76,7 @@ public sealed partial class AudioDirector
 
     private void UpdateVoice()
     {
-        if (_voiceToken == 0 || _voice.Playing || _voiceSpatial.Playing) return;
+        if (_voiceToken == 0 || _voice.Playing || _voiceSpatial.Playing || _voice.StreamPaused) return;
         var token = _voiceToken;
         _speech.End(token, _now);
         FinishVoice();

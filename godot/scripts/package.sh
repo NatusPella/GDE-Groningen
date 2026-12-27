@@ -76,7 +76,8 @@ run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
 if [ "$DRY_RUN" != 1 ]; then
     missing=0
     for need in VERSION data-src text data/world/index.json "data/$tiles/manifest.json" data/facilities.json \
-        game/audio/sfx/manifest.json game/fonts game/models/mensen game/models/dieren \
+        game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
+        game/audio/police game/audio/npc game/fonts game/models/mensen game/models/dieren \
         game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz; do
         [ -e "$pack/$need" ] || { echo "Ontbreekt in het pakket: $need" >&2; missing=1; }
     done

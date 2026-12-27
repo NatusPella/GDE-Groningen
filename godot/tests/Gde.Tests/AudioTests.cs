@@ -29,7 +29,7 @@ public static class AudioTests
         return cues;
     }
 
-    private static bool Known(string key) => Array.IndexOf(Synth.Keys, key) >= 0 || Read("sfx.json").Contains($"\"{key}\"", StringComparison.Ordinal);
+    private static bool Known(string key) => Array.IndexOf(Synth.Keys, key) >= 0 || Read("sfx.json").Contains($"\"{key}\"", StringComparison.Ordinal) || Read("sfx.json").Contains($"\"{key}_0\"", StringComparison.Ordinal);
 
     [Test]
     public static void WorldSoundsAreHeardByAllAndPersonalOnesByTheirPlayer()
