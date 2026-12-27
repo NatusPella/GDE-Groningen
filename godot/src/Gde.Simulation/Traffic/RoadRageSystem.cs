@@ -72,8 +72,11 @@ public sealed class RoadRageSystem(TrafficSystem traffic, VehicleSystem vehicles
     public void On(IEvent happened, SimContext context)
     {
         if (happened is VehicleImpact or MeleeSwung) _inbox.Enqueue(happened);
-        if (happened is PlayerLeft left) _rages.RemoveAll(r => r.Player == left.Player);
+        if (happened is PlayerLeft left) Forget(left.Player);
     }
+
+    // apart, so that the closure is only made when a player leaves
+    private void Forget(PlayerId player) => _rages.RemoveAll(r => r.Player == player);
 
     public void Tick(SimContext context)
     {
@@ -159,11 +162,18 @@ public sealed class RoadRageSystem(TrafficSystem traffic, VehicleSystem vehicles
     private void Try(PlayerId player, VehicleView car, double chance, SimContext context)
     {
         var driver = Of(player);
-        if (_time < Grace || driver.Since < Cooldown || _rages.Any(r => r.Player == player) || context.Random.NextDouble() >= chance) return;
+        if (_time < Grace || driver.Since < Cooldown || Angry(player) || context.Random.NextDouble() >= chance) return;
         var armed = context.Random.NextDouble() < Math.Min(0.8, ArmedShare * driver.Level)
             ? new[] { "klomp", "klomp", "klomp", "bezem", "bezem", "bezem", "fietspomp", "fietspomp", "waterpistool", "waterpistool" }[context.Random.Below(10)] : null;
         driver.Since = 0;
         Start(player, car, armed, context);
+    }
+
+    private bool Angry(PlayerId player)
+    {
+        foreach (var rage in _rages)
+            if (rage.Player == player) return true;
+        return false;
     }
 
     /// <summary>The driver of this car gets out, angry at this player.</summary>
