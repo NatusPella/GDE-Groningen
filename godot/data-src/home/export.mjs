@@ -10,6 +10,7 @@ import { STARTWONINGEN } from '../../../game/js/startwoning.js';
 import { WOON_PALETTEN } from '../../../game/js/woonpalet.js';
 import { HOME_TOWER, HOME_PLINTH } from '../../../game/js/homefootprint.js';
 import { SCRATCH, LOTTERY, SCRATCH_SMALL } from '../../../game/js/gokdata.js';
+import { WIJK_FACTOR } from '../../../game/js/woningaanbod.js';
 import * as look from '../../../game/js/vehiclelook.js';
 
 const round = (v) => Math.round(v * 100) / 100;
@@ -25,7 +26,7 @@ const variant = (remove, add) => ({ ...flat, walls: [...without(flat.walls, remo
 const plans = {
   toren: flat,
   // gallery flat: the kitchen is a room of its own
-  galerij: variant([], [[7.0, 2.2, 7.0, 2.8], [7.0, 4.2, 7.0, 5.2]]),
+  galerij: variant([], [[7.0, 1.6, 7.0, 2.9]]),
   // corner flat: open hall, only a stub between hall and living room
   hoek: variant([[0, 5.2, 1, 5.2], [3.4, 5.2, 3.4, 6.2]], [[0, 5.2, 0.6, 5.2]]),
   // roof flat: two rooms, one large bedroom
@@ -63,7 +64,7 @@ const garage = {
 
 out('home.json', {
   startHomes: STARTWONINGEN.map((w) => ({ id: w.id, floor: w.verdieping, rooms: w.kamers, rent: w.huurPerDag, palette: w.palet })),
-  palettes: WOON_PALETTEN, plans, storyHomes, garage,
+  palettes: WOON_PALETTEN, plans, storyHomes, garage, districts: WIJK_FACTOR,
   // [chance, prize] rows of the three games of the tobacconist (gokdata.js)
   scratch: SCRATCH, lottery: LOTTERY, pigeon: SCRATCH_SMALL,
 });

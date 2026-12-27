@@ -64,7 +64,8 @@ public sealed partial class GameSession
         }
         (x, y) = (x / b.Ring.Count, y / b.Ring.Count);
         var area = PlaceCatalog.AreaAt(AreaLevel.District, x, y) ?? PlaceCatalog.AreaAt(AreaLevel.Town, x, y);
-        return HomeOffers.For(building, b.Type, Math.Abs(twice) / 2, b.Height, area is null ? "" : PlaceName(area.Name), x, y);
+        var district = area is null ? "" : PlaceName(area.Name);
+        return HomeOffers.For(building, b.Type, Math.Abs(twice) / 2, b.Height, district, x, y, HomeData.DistrictFactor(district));
     }
 
     private string PlaceName(TextKey key)

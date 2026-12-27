@@ -12,8 +12,12 @@ public sealed record GarageLayout(HomeSpot Hero, HomeSpot[] Bays, HomeSpot[] Rac
 
 /// <summary>data-src/home/home.json, written from the JavaScript game by export.mjs. Read-only while playing.</summary>
 public sealed record HomeCatalog(StartHomeDef[] StartHomes, Dictionary<string, PaletteDef> Palettes, Dictionary<string, HomePlan> Plans,
-    StoryHomeDef[] StoryHomes, GarageLayout Garage, double[][] Scratch, double[][] Lottery, double[][] Pigeon)
+    StoryHomeDef[] StoryHomes, GarageLayout Garage, Dictionary<string, double> Districts, double[][] Scratch, double[][] Lottery, double[][] Pigeon)
 {
+    /// <summary>The price factor of a neighbourhood or village, 1 when unknown.</summary>
+    public double DistrictFactor(string district) =>
+        Districts.GetValueOrDefault(district.Trim().ToLower(System.Globalization.CultureInfo.InvariantCulture), 1);
+
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNameCaseInsensitive = true, RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true,

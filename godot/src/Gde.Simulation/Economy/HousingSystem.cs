@@ -36,13 +36,6 @@ public static class HomeOffers
     private static readonly Dictionary<string, int> MaxM2 = new(StringComparer.Ordinal)
         { ["terrace"] = 150, ["semidetached_house"] = 190, ["house"] = 220, ["residential"] = 220, ["yes"] = 220, ["detached"] = 260, ["bungalow"] = 200 };
 
-    private static readonly Dictionary<string, double> Districts = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["binnenstad"] = 1.4, ["helpman"] = 1.3, ["hortusbuurt"] = 1.25, ["oranjebuurt"] = 1.25, ["ebbingekwartier"] = 1.2,
-        ["corpus den hoorn"] = 1.15, ["haren"] = 1.15, ["zuid"] = 1.1, ["paddepoel"] = 0.95, ["selwerd"] = 0.9, ["vinkhuizen"] = 0.9,
-        ["hoogkerk"] = 1.0, ["lewenborg"] = 0.85, ["beijum"] = 0.85, ["de held"] = 0.85, ["kardinge"] = 0.85,
-    };
-
     /// <summary>A fixed number from 0 to 1 for a building and a purpose, the same on every machine.</summary>
     private static double Hash(string salt, long id)
     {
@@ -58,7 +51,7 @@ public static class HomeOffers
     private static long Round(double value, int step) => (long)Math.Floor(value / step + 0.5) * step;
 
     /// <summary>The offer of a building, or null when nobody lives in it.</summary>
-    public static HomeOffer? For(long building, string type, double footprintM2, double height, string district, double x, double y)
+    public static HomeOffer? For(long building, string type, double footprintM2, double height, string district, double x, double y, double factor = 1)
     {
         if (!Dwellings.Contains(type)) return null;
         var flat = type is "apartments" or "dormitory";
@@ -66,7 +59,6 @@ public static class HomeOffers
         var floors = Math.Clamp((int)Math.Floor(height / 3 + 0.5), 1, MaxFloors);
         var m2 = flat ? (int)Math.Floor(45 + 50 * Hash("aanbod-flat-m2", building) + 0.5)
             : (int)Math.Floor(Math.Clamp(footprintM2 / units * floors, 45, MaxM2.GetValueOrDefault(type, 220)) + 0.5);
-        var factor = Districts.GetValueOrDefault(district.Trim(), 1);
         var price = Math.Max(2000, Round(m2 * PerM2 * factor * (0.9 + 0.2 * Hash("aanbod-prijs", building)), 50));
         var rent = Hash("aanbod-modus", building) < (flat ? 0.7 : 0.35);
         return new HomeOffer(building.ToString(CultureInfo.InvariantCulture), rent, type, district.Trim(), m2,

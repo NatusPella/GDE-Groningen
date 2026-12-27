@@ -84,6 +84,7 @@ public static class HomeLivingTests
         {
             var next = new World();
             next.Sim.Load(JsonNode.Parse(Sim.Save().ToJsonString())!.AsObject());
+            foreach (var player in next.Sim.Players.ToArray()) next.Sim.Join(player.Id, player.Name);
             next.Step();
             return next;
         }
@@ -138,7 +139,7 @@ public static class HomeLivingTests
         w.Do(new RentHomeCommand(One, rent));
         w.Do(new BuyListedHomeCommand(One, sale));
         Check.Equal(before - w.Housing.Offer(rent)!.RentPerDay - w.Housing.Offer(sale)!.Price, w.Money(One));
-        Check.Equal(rent, w.Housing.MainHome(One));
+        Check.Equal(rent, w.Housing.MainHome(One), "first main");
         Check.Equal(0, w.Housing.Of(Two).Count);
         w.Do(new MoveIntoCommand(Two, rent));
         Check.That(w.Refused(Texts.NotOwned), "another's home");
@@ -149,7 +150,7 @@ public static class HomeLivingTests
         Check.Equal(2, again.Housing.Of(One).Count);
         before = again.Money(One);
         again.Do(new CancelRentCommand(One, rent));
-        Check.Equal(sale, again.Housing.MainHome(One));
+        Check.Equal(sale, again.Housing.MainHome(One), "main after cancel");
         again.Do(new SellListedHomeCommand(One, sale));
         Check.Equal(before + HousingSystem.SaleValue(w.Housing.Of(One)[sale]), again.Money(One));
     }
