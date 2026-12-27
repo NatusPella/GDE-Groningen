@@ -1,0 +1,1529 @@
+{
+ "format": 1,
+ "stages": {
+  "snackbaroverlast:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.snackbaroverlast.tag.wals-maat",
+   "low": "side.snackbaroverlast.tag.wals-scheef",
+   "spots": [
+    {
+     "x": 106,
+     "y": 76,
+     "radius": 8
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.snackbaroverlast.stage2.round0",
+     "ok": "side.snackbaroverlast.stage2.ok0",
+     "bad": "side.snackbaroverlast.stage2.bad0"
+    },
+    {
+     "speed": 0.8,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.snackbaroverlast.stage2.round1",
+     "ok": "side.snackbaroverlast.stage2.ok1",
+     "bad": "side.snackbaroverlast.stage2.bad1"
+    },
+    {
+     "speed": 0.9,
+     "zoneFrom": 0.4,
+     "zoneTo": 0.6,
+     "text": "side.snackbaroverlast.stage2.round2",
+     "ok": "side.snackbaroverlast.stage2.ok2",
+     "bad": "side.snackbaroverlast.stage2.bad2"
+    }
+   ]
+  },
+  "picknickgans:2": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.picknickgans.tag.gans-rustig",
+   "low": "side.picknickgans.tag.gans-omweg",
+   "spots": [
+    {
+     "x": -637.7,
+     "y": -380,
+     "radius": 10
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.picknickgans.stage1.round0",
+     "ok": "side.picknickgans.stage1.ok0",
+     "bad": "side.picknickgans.stage1.bad0"
+    },
+    {
+     "speed": 0.8,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.picknickgans.stage1.round1",
+     "ok": "side.picknickgans.stage1.ok1",
+     "bad": "side.picknickgans.stage1.bad1"
+    },
+    {
+     "speed": 0.9,
+     "zoneFrom": 0.4,
+     "zoneTo": 0.6,
+     "text": "side.picknickgans.stage1.round2",
+     "ok": "side.picknickgans.stage1.ok2",
+     "bad": "side.picknickgans.stage1.bad2"
+    }
+   ]
+  },
+  "picknickgans:3": {
+   "type": "ticks",
+   "ticks": [
+    "side.picknickgans.stage2.tick0",
+    "side.picknickgans.stage2.tick1"
+   ]
+  },
+  "trouwfoto:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.trouwfoto.tag.foto-scherp",
+   "low": "side.trouwfoto.tag.foto-wazig",
+   "spots": [
+    {
+     "x": 200.4,
+     "y": 122.7,
+     "radius": 10
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.trouwfoto.stage2.round0",
+     "ok": "side.trouwfoto.stage2.ok0",
+     "bad": "side.trouwfoto.stage2.bad0"
+    },
+    {
+     "speed": 0.8,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.trouwfoto.stage2.round1",
+     "ok": "side.trouwfoto.stage2.ok1",
+     "bad": "side.trouwfoto.stage2.bad1"
+    },
+    {
+     "speed": 0.9,
+     "zoneFrom": 0.4,
+     "zoneTo": 0.6,
+     "text": "side.trouwfoto.stage2.round2",
+     "ok": "side.trouwfoto.stage2.ok2",
+     "bad": "side.trouwfoto.stage2.bad2"
+    }
+   ]
+  },
+  "vismarktkat:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.vismarktkat.tag.kat-zacht",
+   "low": "side.vismarktkat.tag.kat-omweg",
+   "spots": [
+    {
+     "x": 17,
+     "y": 276,
+     "radius": 10
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.vismarktkat.stage2.round0",
+     "ok": "side.vismarktkat.stage2.ok0",
+     "bad": "side.vismarktkat.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.vismarktkat.stage2.round1",
+     "ok": "side.vismarktkat.stage2.ok1",
+     "bad": "side.vismarktkat.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.vismarktkat.stage2.round2",
+     "ok": "side.vismarktkat.stage2.ok2",
+     "bad": "side.vismarktkat.stage2.bad2"
+    }
+   ]
+  },
+  "hangendekeuken:2": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.hangendekeuken.tag.soep-vol",
+   "low": "side.hangendekeuken.tag.soep-half",
+   "spots": [
+    {
+     "x": 19302.3,
+     "y": -11408.3,
+     "radius": 10
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.hangendekeuken.stage1.round0",
+     "ok": "side.hangendekeuken.stage1.ok0",
+     "bad": "side.hangendekeuken.stage1.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.hangendekeuken.stage1.round1",
+     "ok": "side.hangendekeuken.stage1.ok1",
+     "bad": "side.hangendekeuken.stage1.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.hangendekeuken.stage1.round2",
+     "ok": "side.hangendekeuken.stage1.ok2",
+     "bad": "side.hangendekeuken.stage1.bad2"
+    }
+   ]
+  },
+  "hangendekeuken:3": {
+   "type": "ticks",
+   "ticks": [
+    "side.hangendekeuken.stage2.tick0",
+    "side.hangendekeuken.stage2.tick1"
+   ]
+  },
+  "schansbeleg:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.schansbeleg.tag.beleg-maat",
+   "low": "side.schansbeleg.tag.beleg-scheef",
+   "spots": [
+    {
+     "x": 42532.8,
+     "y": 22763.5,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.schansbeleg.stage2.round0",
+     "ok": "side.schansbeleg.stage2.ok0",
+     "bad": "side.schansbeleg.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.schansbeleg.stage2.round1",
+     "ok": "side.schansbeleg.stage2.ok1",
+     "bad": "side.schansbeleg.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.schansbeleg.stage2.round2",
+     "ok": "side.schansbeleg.stage2.ok2",
+     "bad": "side.schansbeleg.stage2.bad2"
+    }
+   ]
+  },
+  "kwelderselfie:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.kwelderselfie.tag.selfie-scherp",
+   "low": "side.kwelderselfie.tag.selfie-wazig",
+   "spots": [
+    {
+     "x": -349.6,
+     "y": -17247.3,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.kwelderselfie.stage2.round0",
+     "ok": "side.kwelderselfie.stage2.ok0",
+     "bad": "side.kwelderselfie.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.kwelderselfie.stage2.round1",
+     "ok": "side.kwelderselfie.stage2.ok1",
+     "bad": "side.kwelderselfie.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.kwelderselfie.stage2.round2",
+     "ok": "side.kwelderselfie.stage2.ok2",
+     "bad": "side.kwelderselfie.stage2.bad2"
+    }
+   ]
+  },
+  "kanoinhaven:2": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.kanoinhaven.tag.kano-vast",
+   "low": "side.kanoinhaven.tag.kano-los",
+   "spots": [
+    {
+     "x": -18545.6,
+     "y": -12276,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.kanoinhaven.stage1.round0",
+     "ok": "side.kanoinhaven.stage1.ok0",
+     "bad": "side.kanoinhaven.stage1.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.kanoinhaven.stage1.round1",
+     "ok": "side.kanoinhaven.stage1.ok1",
+     "bad": "side.kanoinhaven.stage1.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.kanoinhaven.stage1.round2",
+     "ok": "side.kanoinhaven.stage1.ok2",
+     "bad": "side.kanoinhaven.stage1.bad2"
+    }
+   ]
+  },
+  "kanoinhaven:3": {
+   "type": "ticks",
+   "ticks": [
+    "side.kanoinhaven.stage2.tick0",
+    "side.kanoinhaven.stage2.tick1"
+   ]
+  },
+  "havenmeeuw:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.havenmeeuw.tag.meeuw-ruil",
+   "low": "side.havenmeeuw.tag.meeuw-krijs",
+   "spots": [
+    {
+     "x": 23721.5,
+     "y": -12992.4,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.havenmeeuw.stage2.round0",
+     "ok": "side.havenmeeuw.stage2.ok0",
+     "bad": "side.havenmeeuw.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.havenmeeuw.stage2.round1",
+     "ok": "side.havenmeeuw.stage2.ok1",
+     "bad": "side.havenmeeuw.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.havenmeeuw.stage2.round2",
+     "ok": "side.havenmeeuw.stage2.ok2",
+     "bad": "side.havenmeeuw.stage2.bad2"
+    }
+   ]
+  },
+  "veenwagen:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.veenwagen.tag.wagen-soepel",
+   "low": "side.veenwagen.tag.wagen-krap",
+   "spots": [
+    {
+     "x": 21138.8,
+     "y": 12265.1,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.veenwagen.stage2.round0",
+     "ok": "side.veenwagen.stage2.ok0",
+     "bad": "side.veenwagen.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.veenwagen.stage2.round1",
+     "ok": "side.veenwagen.stage2.ok1",
+     "bad": "side.veenwagen.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.veenwagen.stage2.round2",
+     "ok": "side.veenwagen.stage2.ok2",
+     "bad": "side.veenwagen.stage2.bad2"
+    }
+   ]
+  },
+  "zernikeusb:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.zernikeusb.tag.usb-snel",
+   "low": "side.zernikeusb.tag.usb-omweg",
+   "spots": [
+    {
+     "x": -1973.8,
+     "y": -2227.4,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.zernikeusb.stage2.round0",
+     "ok": "side.zernikeusb.stage2.ok0",
+     "bad": "side.zernikeusb.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.zernikeusb.stage2.round1",
+     "ok": "side.zernikeusb.stage2.ok1",
+     "bad": "side.zernikeusb.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.zernikeusb.stage2.round2",
+     "ok": "side.zernikeusb.stage2.ok2",
+     "bad": "side.zernikeusb.stage2.bad2"
+    }
+   ]
+  },
+  "stationskoffer:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.stationskoffer.tag.koffer-vlot",
+   "low": "side.stationskoffer.tag.koffer-net",
+   "spots": [
+    {
+     "x": -38.5,
+     "y": 1009.3,
+     "radius": 10
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.stationskoffer.stage2.round0",
+     "ok": "side.stationskoffer.stage2.ok0",
+     "bad": "side.stationskoffer.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.stationskoffer.stage2.round1",
+     "ok": "side.stationskoffer.stage2.ok1",
+     "bad": "side.stationskoffer.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.stationskoffer.stage2.round2",
+     "ok": "side.stationskoffer.stage2.ok2",
+     "bad": "side.stationskoffer.stage2.bad2"
+    }
+   ]
+  },
+  "pauwbijnienoord:2": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.pauwbijnienoord.tag.pauw-rustig",
+   "low": "side.pauwbijnienoord.tag.pauw-omweg",
+   "spots": [
+    {
+     "x": -12272,
+     "y": 6362.7,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.pauwbijnienoord.stage1.round0",
+     "ok": "side.pauwbijnienoord.stage1.ok0",
+     "bad": "side.pauwbijnienoord.stage1.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.pauwbijnienoord.stage1.round1",
+     "ok": "side.pauwbijnienoord.stage1.ok1",
+     "bad": "side.pauwbijnienoord.stage1.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.pauwbijnienoord.stage1.round2",
+     "ok": "side.pauwbijnienoord.stage1.ok2",
+     "bad": "side.pauwbijnienoord.stage1.bad2"
+    }
+   ]
+  },
+  "pauwbijnienoord:3": {
+   "type": "ticks",
+   "ticks": [
+    "side.pauwbijnienoord.stage2.tick0",
+    "side.pauwbijnienoord.stage2.tick1"
+   ]
+  },
+  "koefietspad:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.koefietspad.tag.koe-maat",
+   "low": "side.koefietspad.tag.koe-traag",
+   "spots": [
+    {
+     "x": -4610.7,
+     "y": 2154.9,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.koefietspad.stage2.round0",
+     "ok": "side.koefietspad.stage2.ok0",
+     "bad": "side.koefietspad.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.koefietspad.stage2.round1",
+     "ok": "side.koefietspad.stage2.ok1",
+     "bad": "side.koefietspad.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.koefietspad.stage2.round2",
+     "ok": "side.koefietspad.stage2.ok2",
+     "bad": "side.koefietspad.stage2.bad2"
+    }
+   ]
+  },
+  "aakerkklok:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.aakerkklok.tag.sleutel-op-tijd",
+   "low": "side.aakerkklok.tag.sleutel-laat",
+   "spots": [
+    {
+     "x": -195.1,
+     "y": 379.5,
+     "radius": 10
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.aakerkklok.stage2.round0",
+     "ok": "side.aakerkklok.stage2.ok0",
+     "bad": "side.aakerkklok.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.aakerkklok.stage2.round1",
+     "ok": "side.aakerkklok.stage2.ok1",
+     "bad": "side.aakerkklok.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.aakerkklok.stage2.round2",
+     "ok": "side.aakerkklok.stage2.ok2",
+     "bad": "side.aakerkklok.stage2.bad2"
+    }
+   ]
+  },
+  "wadfles:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wadfles.tag.fles-scherp",
+   "low": "side.wadfles.tag.fles-vlek",
+   "spots": [
+    {
+     "x": 773.5,
+     "y": -23769,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wadfles.stage2.round0",
+     "ok": "side.wadfles.stage2.ok0",
+     "bad": "side.wadfles.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wadfles.stage2.round1",
+     "ok": "side.wadfles.stage2.ok1",
+     "bad": "side.wadfles.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wadfles.stage2.round2",
+     "ok": "side.wadfles.stage2.ok2",
+     "bad": "side.wadfles.stage2.bad2"
+    }
+   ]
+  },
+  "wadklomp:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wadklomp.tag.klomp-droog",
+   "low": "side.wadklomp.tag.klomp-nat",
+   "spots": [
+    {
+     "x": -17942.7,
+     "y": -12859.1,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wadklomp.stage2.round0",
+     "ok": "side.wadklomp.stage2.ok0",
+     "bad": "side.wadklomp.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wadklomp.stage2.round1",
+     "ok": "side.wadklomp.stage2.ok1",
+     "bad": "side.wadklomp.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wadklomp.stage2.round2",
+     "ok": "side.wadklomp.stage2.ok2",
+     "bad": "side.wadklomp.stage2.bad2"
+    }
+   ]
+  },
+  "wadeenden:2": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wadeenden.tag.eend-schep",
+   "low": "side.wadeenden.tag.eend-los",
+   "spots": [
+    {
+     "x": -23982.3,
+     "y": -20425.2,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wadeenden.stage1.round0",
+     "ok": "side.wadeenden.stage1.ok0",
+     "bad": "side.wadeenden.stage1.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wadeenden.stage1.round1",
+     "ok": "side.wadeenden.stage1.ok1",
+     "bad": "side.wadeenden.stage1.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wadeenden.stage1.round2",
+     "ok": "side.wadeenden.stage1.ok2",
+     "bad": "side.wadeenden.stage1.bad2"
+    }
+   ]
+  },
+  "wadeenden:3": {
+   "type": "ticks",
+   "ticks": [
+    "side.wadeenden.stage2.tick0",
+    "side.wadeenden.stage2.tick1"
+   ]
+  },
+  "wadlamp:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wadlamp.tag.lamp-knip",
+   "low": "side.wadlamp.tag.lamp-twee",
+   "spots": [
+    {
+     "x": -23316.3,
+     "y": -19433.4,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wadlamp.stage2.round0",
+     "ok": "side.wadlamp.stage2.ok0",
+     "bad": "side.wadlamp.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wadlamp.stage2.round1",
+     "ok": "side.wadlamp.stage2.ok1",
+     "bad": "side.wadlamp.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wadlamp.stage2.round2",
+     "ok": "side.wadlamp.stage2.ok2",
+     "bad": "side.wadlamp.stage2.bad2"
+    }
+   ]
+  },
+  "wadsok:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wadsok.tag.tas-rustig",
+   "low": "side.wadsok.tag.tas-dichtbij",
+   "spots": [
+    {
+     "x": -14321,
+     "y": -20427.5,
+     "radius": 14
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wadsok.stage2.round0",
+     "ok": "side.wadsok.stage2.ok0",
+     "bad": "side.wadsok.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wadsok.stage2.round1",
+     "ok": "side.wadsok.stage2.ok1",
+     "bad": "side.wadsok.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wadsok.stage2.round2",
+     "ok": "side.wadsok.stage2.ok2",
+     "bad": "side.wadsok.stage2.bad2"
+    }
+   ]
+  },
+  "wadbel:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wadbel.tag.bel-tij",
+   "low": "side.wadbel.tag.bel-wind",
+   "spots": [
+    {
+     "x": 793.8,
+     "y": -23747,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wadbel.stage2.round0",
+     "ok": "side.wadbel.stage2.ok0",
+     "bad": "side.wadbel.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wadbel.stage2.round1",
+     "ok": "side.wadbel.stage2.ok1",
+     "bad": "side.wadbel.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wadbel.stage2.round2",
+     "ok": "side.wadbel.stage2.ok2",
+     "bad": "side.wadbel.stage2.bad2"
+    }
+   ]
+  },
+  "hogbeschuit:3": {
+   "type": "ticks",
+   "ticks": [
+    "side.hogbeschuit.stage2.tick0",
+    "side.hogbeschuit.stage2.tick1"
+   ]
+  },
+  "hogtoeter:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.hogtoeter.tag.toeter-uur",
+   "low": "side.hogtoeter.tag.toeter-bijna",
+   "spots": [
+    {
+     "x": -7170,
+     "y": -15821.6,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.hogtoeter.stage2.round0",
+     "ok": "side.hogtoeter.stage2.ok0",
+     "bad": "side.hogtoeter.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.hogtoeter.stage2.round1",
+     "ok": "side.hogtoeter.stage2.ok1",
+     "bad": "side.hogtoeter.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.hogtoeter.stage2.round2",
+     "ok": "side.hogtoeter.stage2.ok2",
+     "bad": "side.hogtoeter.stage2.bad2"
+    }
+   ]
+  },
+  "hograsnaam:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.hograsnaam.tag.ras-knik",
+   "low": "side.hograsnaam.tag.ras-traag",
+   "spots": [
+    {
+     "x": 20216.2,
+     "y": 15334.1,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.hograsnaam.stage2.round0",
+     "ok": "side.hograsnaam.stage2.ok0",
+     "bad": "side.hograsnaam.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.hograsnaam.stage2.round1",
+     "ok": "side.hograsnaam.stage2.ok1",
+     "bad": "side.hograsnaam.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.hograsnaam.stage2.round2",
+     "ok": "side.hograsnaam.stage2.ok2",
+     "bad": "side.hograsnaam.stage2.bad2"
+    }
+   ]
+  },
+  "hogbrug:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.hogbrug.tag.brug-maat",
+   "low": "side.hogbrug.tag.brug-vroeg",
+   "spots": [
+    {
+     "x": 30563.8,
+     "y": 31436.2,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.hogbrug.stage2.round0",
+     "ok": "side.hogbrug.stage2.ok0",
+     "bad": "side.hogbrug.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.hogbrug.stage2.round1",
+     "ok": "side.hogbrug.stage2.ok1",
+     "bad": "side.hogbrug.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.hogbrug.stage2.round2",
+     "ok": "side.hogbrug.stage2.ok2",
+     "bad": "side.hogbrug.stage2.bad2"
+    }
+   ]
+  },
+  "hogproef:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.hogproef.tag.proef-netjes",
+   "low": "side.hogproef.tag.proef-schuif",
+   "spots": [
+    {
+     "x": 26720.4,
+     "y": 24968.1,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.hogproef.stage2.round0",
+     "ok": "side.hogproef.stage2.ok0",
+     "bad": "side.hogproef.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.hogproef.stage2.round1",
+     "ok": "side.hogproef.stage2.ok1",
+     "bad": "side.hogproef.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.hogproef.stage2.round2",
+     "ok": "side.hogproef.stage2.ok2",
+     "bad": "side.hogproef.stage2.bad2"
+    }
+   ]
+  },
+  "hogronde:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.hogronde.tag.doek-hoog",
+   "low": "side.hogronde.tag.doek-scheef",
+   "spots": [
+    {
+     "x": 7097.4,
+     "y": -20931.6,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.hogronde.stage2.round0",
+     "ok": "side.hogronde.stage2.ok0",
+     "bad": "side.hogronde.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.hogronde.stage2.round1",
+     "ok": "side.hogronde.stage2.ok1",
+     "bad": "side.hogronde.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.hogronde.stage2.round2",
+     "ok": "side.hogronde.stage2.ok2",
+     "bad": "side.hogronde.stage2.bad2"
+    }
+   ]
+  },
+  "stkaasweger:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.stkaasweger.tag.kaas-precies",
+   "low": "side.stkaasweger.tag.kaas-ruim",
+   "spots": [
+    {
+     "x": -8,
+     "y": 246,
+     "radius": 10
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.stkaasweger.stage2.round0",
+     "ok": "side.stkaasweger.stage2.ok0",
+     "bad": "side.stkaasweger.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.stkaasweger.stage2.round1",
+     "ok": "side.stkaasweger.stage2.ok1",
+     "bad": "side.stkaasweger.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.stkaasweger.stage2.round2",
+     "ok": "side.stkaasweger.stage2.ok2",
+     "bad": "side.stkaasweger.stage2.bad2"
+    }
+   ]
+  },
+  "stwoonboot:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.stwoonboot.tag.vlag-strak",
+   "low": "side.stwoonboot.tag.vlag-slap",
+   "spots": [
+    {
+     "x": -278,
+     "y": -201.1,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.stwoonboot.stage2.round0",
+     "ok": "side.stwoonboot.stage2.ok0",
+     "bad": "side.stwoonboot.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.stwoonboot.stage2.round1",
+     "ok": "side.stwoonboot.stage2.ok1",
+     "bad": "side.stwoonboot.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.stwoonboot.stage2.round2",
+     "ok": "side.stwoonboot.stage2.ok2",
+     "bad": "side.stwoonboot.stage2.bad2"
+    }
+   ]
+  },
+  "stspandoek:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.stspandoek.tag.doek-recht",
+   "low": "side.stspandoek.tag.doek-scheef",
+   "spots": [
+    {
+     "x": 1711.6,
+     "y": 1410.5,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.stspandoek.stage2.round0",
+     "ok": "side.stspandoek.stage2.ok0",
+     "bad": "side.stspandoek.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.stspandoek.stage2.round1",
+     "ok": "side.stspandoek.stage2.ok1",
+     "bad": "side.stspandoek.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.stspandoek.stage2.round2",
+     "ok": "side.stspandoek.stage2.ok2",
+     "bad": "side.stspandoek.stage2.bad2"
+    }
+   ]
+  },
+  "stzonnewijzer:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.stzonnewijzer.tag.schaduw-scherp",
+   "low": "side.stzonnewijzer.tag.schaduw-vaag",
+   "spots": [
+    {
+     "x": 261.5,
+     "y": -200.9,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.stzonnewijzer.stage2.round0",
+     "ok": "side.stzonnewijzer.stage2.ok0",
+     "bad": "side.stzonnewijzer.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.stzonnewijzer.stage2.round1",
+     "ok": "side.stzonnewijzer.stage2.ok1",
+     "bad": "side.stzonnewijzer.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.stzonnewijzer.stage2.round2",
+     "ok": "side.stzonnewijzer.stage2.ok2",
+     "bad": "side.stzonnewijzer.stage2.bad2"
+    }
+   ]
+  },
+  "stlampionnen:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.stlampionnen.tag.lampion-mooi",
+   "low": "side.stlampionnen.tag.lampion-scheef",
+   "spots": [
+    {
+     "x": 1375.4,
+     "y": -521,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.stlampionnen.stage2.round0",
+     "ok": "side.stlampionnen.stage2.ok0",
+     "bad": "side.stlampionnen.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.stlampionnen.stage2.round1",
+     "ok": "side.stlampionnen.stage2.ok1",
+     "bad": "side.stlampionnen.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.stlampionnen.stage2.round2",
+     "ok": "side.stlampionnen.stage2.ok2",
+     "bad": "side.stlampionnen.stage2.bad2"
+    }
+   ]
+  },
+  "strondleiding:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.strondleiding.tag.groep-heel",
+   "low": "side.strondleiding.tag.groep-rek",
+   "spots": [
+    {
+     "x": 178.7,
+     "y": 80,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.strondleiding.stage2.round0",
+     "ok": "side.strondleiding.stage2.ok0",
+     "bad": "side.strondleiding.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.strondleiding.stage2.round1",
+     "ok": "side.strondleiding.stage2.ok1",
+     "bad": "side.strondleiding.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.strondleiding.stage2.round2",
+     "ok": "side.strondleiding.stage2.ok2",
+     "bad": "side.strondleiding.stage2.bad2"
+    }
+   ]
+  },
+  "wkkloostertuin:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wkkloostertuin.tag.kruid-vers",
+   "low": "side.wkkloostertuin.tag.kruid-mix",
+   "spots": [
+    {
+     "x": -7088.7,
+     "y": -4018.5,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wkkloostertuin.stage2.round0",
+     "ok": "side.wkkloostertuin.stage2.ok0",
+     "bad": "side.wkkloostertuin.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wkkloostertuin.stage2.round1",
+     "ok": "side.wkkloostertuin.stage2.ok1",
+     "bad": "side.wkkloostertuin.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wkkloostertuin.stage2.round2",
+     "ok": "side.wkkloostertuin.stage2.ok2",
+     "bad": "side.wkkloostertuin.stage2.bad2"
+    }
+   ]
+  },
+  "wktoerclub:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wktoerclub.tag.pijl-goed",
+   "low": "side.wktoerclub.tag.pijl-bijna",
+   "spots": [
+    {
+     "x": -10716.1,
+     "y": -2819.3,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wktoerclub.stage2.round0",
+     "ok": "side.wktoerclub.stage2.ok0",
+     "bad": "side.wktoerclub.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wktoerclub.stage2.round1",
+     "ok": "side.wktoerclub.stage2.ok1",
+     "bad": "side.wktoerclub.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wktoerclub.stage2.round2",
+     "ok": "side.wktoerclub.stage2.ok2",
+     "bad": "side.wktoerclub.stage2.bad2"
+    }
+   ]
+  },
+  "wkmolen:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wkmolen.tag.molen-vlot",
+   "low": "side.wkmolen.tag.molen-traag",
+   "spots": [
+    {
+     "x": -20002.7,
+     "y": 8689,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wkmolen.stage2.round0",
+     "ok": "side.wkmolen.stage2.ok0",
+     "bad": "side.wkmolen.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wkmolen.stage2.round1",
+     "ok": "side.wkmolen.stage2.ok1",
+     "bad": "side.wkmolen.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wkmolen.stage2.round2",
+     "ok": "side.wkmolen.stage2.ok2",
+     "bad": "side.wkmolen.stage2.bad2"
+    }
+   ]
+  },
+  "wkstilleles:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wkstilleles.tag.lijn-raak",
+   "low": "side.wkstilleles.tag.lijn-nat",
+   "spots": [
+    {
+     "x": 7633.7,
+     "y": 12224.9,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wkstilleles.stage2.round0",
+     "ok": "side.wkstilleles.stage2.ok0",
+     "bad": "side.wkstilleles.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wkstilleles.stage2.round1",
+     "ok": "side.wkstilleles.stage2.ok1",
+     "bad": "side.wkstilleles.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wkstilleles.stage2.round2",
+     "ok": "side.wkstilleles.stage2.ok2",
+     "bad": "side.wkstilleles.stage2.bad2"
+    }
+   ]
+  },
+  "wkcourgette:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wkcourgette.tag.courgette-heel",
+   "low": "side.wkcourgette.tag.courgette-deuk",
+   "spots": [
+    {
+     "x": 4692.9,
+     "y": 8714.8,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wkcourgette.stage2.round0",
+     "ok": "side.wkcourgette.stage2.ok0",
+     "bad": "side.wkcourgette.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wkcourgette.stage2.round1",
+     "ok": "side.wkcourgette.stage2.ok1",
+     "bad": "side.wkcourgette.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wkcourgette.stage2.round2",
+     "ok": "side.wkcourgette.stage2.ok2",
+     "bad": "side.wkcourgette.stage2.bad2"
+    }
+   ]
+  },
+  "wkvlieger:3": {
+   "type": "rounds",
+   "goodAt": 2,
+   "good": "side.wkvlieger.tag.vlieger-hoog",
+   "low": "side.wkvlieger.tag.vlieger-laag",
+   "spots": [
+    {
+     "x": 2698,
+     "y": -2382.1,
+     "radius": 12
+    }
+   ],
+   "rounds": [
+    {
+     "speed": 0.7,
+     "zoneFrom": 0.36,
+     "zoneTo": 0.64,
+     "text": "side.wkvlieger.stage2.round0",
+     "ok": "side.wkvlieger.stage2.ok0",
+     "bad": "side.wkvlieger.stage2.bad0"
+    },
+    {
+     "speed": 0.7999999999999999,
+     "zoneFrom": 0.38,
+     "zoneTo": 0.62,
+     "text": "side.wkvlieger.stage2.round1",
+     "ok": "side.wkvlieger.stage2.ok1",
+     "bad": "side.wkvlieger.stage2.bad1"
+    },
+    {
+     "speed": 0.8999999999999999,
+     "zoneFrom": 0.39999999999999997,
+     "zoneTo": 0.6,
+     "text": "side.wkvlieger.stage2.round2",
+     "ok": "side.wkvlieger.stage2.ok2",
+     "bad": "side.wkvlieger.stage2.bad2"
+    }
+   ]
+  }
+ }
+}
