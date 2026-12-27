@@ -121,7 +121,7 @@ public sealed partial class LanGame
                 });
             _hostSignal?.Poll(delta);
             _guestSignal?.Poll(delta);
-            _listing?.Poll(delta, Math.Max(1, _session.Simulation.Players.Count(p => p.Connected)), Protocol.MaxPlayers);
+            _listing?.Poll(delta, Math.Max(1, _session.Simulation.Players.Count(p => p.Connected)), _maxPlayers);
         }
         Punch(delta);
         // also a guest whose host moved: the new one answers over the internet

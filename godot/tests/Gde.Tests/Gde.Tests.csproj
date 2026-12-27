@@ -7,11 +7,11 @@
     <ProjectReference Include="../../src/Gde.World/Gde.World.csproj" />
     <ProjectReference Include="../../src/Gde.Simulation/Gde.Simulation.csproj" />
     <ProjectReference Include="../../src/Gde.Net/Gde.Net.csproj" />
-    <ProjectReference Include="../../src/Gde.Server/Gde.Server.csproj" Aliases="server" />
   </ItemGroup>
   <!-- The parts of the Godot project that do not touch Godot, so the soak test runs the real wiring.
        Their namespace Gde.Game is renamed: inside Gde.* it would hide test helpers called Game. -->
   <ItemGroup>
+    <GameSource Include="../../src/Gde.Game/Server/*.cs" Exclude="../../src/Gde.Game/Server/ServerNode.cs" />
     <GameSource Include="../../src/Gde.Game/GameSession*.cs;../../src/Gde.Game/GameWorld.cs;../../src/Gde.Game/HomeStart.cs" />
     <GameSource Include="../../src/Gde.Game/Services/ServicesModule.cs;../../src/Gde.Game/Services/ServiceSurroundings.cs;../../src/Gde.Game/Services/ServiceGeography.cs" />
     <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Activities/ActivitySpots.cs;../../src/Gde.Game/Activities/CardModel.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
@@ -20,7 +20,7 @@
     <GameSource Include="../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/CareerPages.cs;../../src/Gde.Game/Progress/Notices.cs" />
     <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs;../../src/Gde.Game/Craft/GliderSystem.cs;../../src/Gde.Game/Craft/PigeonSystem.cs;../../src/Gde.Game/Craft/AtcSystem.cs;../../src/Gde.Game/Craft/FlightDutySystem.cs" />
     <GameSource Include="../../src/Gde.Game/Phone/PhoneSystem.cs;../../src/Gde.Game/Phone/PhoneServices.cs;../../src/Gde.Game/Menu/ProfileSystem.cs" />
-    <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs;../../src/Gde.Game/Multiplayer/Social.cs;../../src/Gde.Game/Multiplayer/PlaySections.cs;../../src/Gde.Game/Multiplayer/GuestMirror.cs;../../src/Gde.Game/Multiplayer/WorkSection.cs;../../src/Gde.Game/Multiplayer/Lobby.cs;../../src/Gde.Game/Multiplayer/LivingSections.cs;../../src/Gde.Game/Multiplayer/StorySection.cs;../../src/Gde.Game/Multiplayer/GuestEarnings.cs;../../src/Gde.Game/Multiplayer/Carried.cs" />
+    <GameSource Include="../../src/Gde.Game/Multiplayer/JsonCodecs.cs;../../src/Gde.Game/Multiplayer/HostRules.cs;../../src/Gde.Game/Multiplayer/Replication.cs;../../src/Gde.Game/Multiplayer/Sections.cs;../../src/Gde.Game/Multiplayer/Records.cs;../../src/Gde.Game/Multiplayer/Social.cs;../../src/Gde.Game/Multiplayer/PlaySections.cs;../../src/Gde.Game/Multiplayer/GuestMirror.cs;../../src/Gde.Game/Multiplayer/WorkSection.cs;../../src/Gde.Game/Multiplayer/Lobby.cs;../../src/Gde.Game/Multiplayer/LivingSections.cs;../../src/Gde.Game/Multiplayer/StorySection.cs;../../src/Gde.Game/Multiplayer/GuestEarnings.cs;../../src/Gde.Game/Multiplayer/Carried.cs" />
     <GameSource Include="../../src/Gde.Game/Cutscenes/FilmLook.cs" />
     <GameSource Include="../../src/Gde.Game/Audio/Pure/*.cs;../../src/Gde.Game/Audio/RadioModel.cs;../../src/Gde.Game/Audio/SpeechChannel.cs;../../src/Gde.Game/Audio/Types.cs;../../src/Gde.Game/Audio/EngineSynth.cs" />
     <GameSource Include="../../src/Gde.Game/Characters/PersonStyle.cs;../../src/Gde.Game/Characters/FigurePack.cs;../../src/Gde.Game/Interiors/InteriorBoxes.cs;../../src/Gde.Game/Interiors/BakedBoxes.cs;../../src/Gde.Game/Interiors/InteriorFurnishing.cs;../../src/Gde.Game/Interiors/InteriorFloors.cs;../../src/Gde.Game/Interiors/InteriorWalkers.cs" />

@@ -35,9 +35,6 @@ public sealed class SecureTransport : ITransport
     internal SecureTransport(ITransport inner, Func<string> code, GuessBrake brake, Func<double> now) : this(inner, code) =>
         (_host, _brake, _now) = (true, brake, now);
 
-    /// <summary>For a listener that keeps nothing for strangers: is this how a sealed connection opens?</summary>
-    public static bool Opens(ReadOnlySpan<byte> frame) => frame.Length == HandshakeSize && frame[0] == Offer;
-
     /// <summary>The other side says the code is wrong.</summary>
     public bool Refused { get; private set; }
 

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Gde.Core;
 
-namespace Gde.Server;
+namespace Gde.Game.Server;
 
 /// <summary>The Dutch console texts from text/server.nl.json.</summary>
 public sealed class ServerTexts(IReadOnlyDictionary<string, string> texts)

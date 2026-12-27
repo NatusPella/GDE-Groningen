@@ -12,7 +12,7 @@ Regels voor wie meebouwt: [AGENTS.md](AGENTS.md).
 | `src/Gde.World` | tegelformaten (`.gdt`, `.gtl`), ondergrond, wegennet, routes | Core |
 | `src/Gde.Simulation` | de spelsystemen (verkeer, politie, verhaal, economie, opslaan, ...) | Core, World |
 | `src/Gde.Net` | protocol, sessie, snapshots, stemmen, online (STUN, brokers) | Core |
-| `src/Gde.Game` | Godot-project: beeld, geluid, invoer, UI, ENet, bedrading (`GameSession`) | alles, plus Godot |
+| `src/Gde.Game` | Godot-project: beeld, geluid, invoer, UI, ENet, bedrading (`GameSession`), dedicated server (`Server/`) | alles, plus Godot |
 | `tools/Gde.Baker` | gebouwde wereld naar gebakken tegels | World |
 | `tests/Gde.Tests` | testprogramma met eigen runner | alles behalve Godot |
 | `data-src` | spelinhoud als JSON, met scripts die een deel uit de JavaScript-game halen | |
@@ -116,6 +116,20 @@ draaien dus alleen lokaal. De beeldtest oordeelt niet over het beeld; bekijk de 
 Netwerktests over echte sockets staan in `src/Gde.Game/Multiplayer/Test/`.
 
 Een rijproef met metingen: start het spel met `-- --bench=90` (zie [FASE0.md](FASE0.md)).
+
+## Dedicated server
+
+Een sessie zonder speler: het spel zelf, headless (ADR 0110). Eerst bouwen (`dotnet build godot/Gde.slnx`).
+
+```bash
+godot --headless --path godot/src/Gde.Game -- --server --world=<wereldmap> [--config=server.config.json]
+```
+
+Opties: `--help`. Commando's tijdens het draaien: `status`, `spelers`, `code`, `opslaan`, `blokkeer speler-<n>`,
+`herstart`, `help`, `stop`. Het configuratiebestand heeft de velden van de server van de JavaScript-game, plus
+`code` en `internet`; `wachtwoord` en `staatBestand` blijven leeg (de kamercode is het wachtwoord, de wereld staat
+in de opslagmap `--saves`). Spelers kiezen Samen spelen en verbinden met de kamercode (eigen netwerk) of op adres en
+poort (UDP). De hele keten test `godot/scripts/server_test.sh`.
 
 ## Uitgave
 

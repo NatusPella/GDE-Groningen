@@ -12,8 +12,9 @@ public partial class LanTest
 {
     private bool _waited;
     private PlayerId _seat;
+    private WorldPos? _stagedAt;
 
-    private bool Three => _args.GetValueOrDefault("--scenario") is "three" or "server";
+    private bool Three => _args.GetValueOrDefault("--scenario") is "three" or "dedicated";
 
     private int Connected => _session.Simulation.Players.Count(p => p.Connected);
 
@@ -24,9 +25,9 @@ public partial class LanTest
         _events.Clear();
         _lan.DrainEvents(_events);
         _waited |= _lan.Message?.Id == "multiplayer.waiting";
-        if (_args["--scenario"] == "server")
+        if (_args["--scenario"] == "dedicated")
         {
-            JoinServer();
+            Dedicated();
             return;
         }
         switch (_args["--role"])
@@ -34,25 +35,6 @@ public partial class LanTest
             case "host": ThreeHost(); break;
             case "guest": ThreeSuccessor(); break;
             default: ThreeThird(); break;
-        }
-    }
-
-    // --scenario=server --server=127.0.0.1:port --code=...: the game joins a dedicated server by address
-    private void JoinServer()
-    {
-        switch (_phase)
-        {
-            case 0:
-                Check(_lan.JoinAddress(_args["--server"], _args["--code"], "Gast"), "join starts");
-                Next("joining");
-                break;
-            case 1 when _lan.Role == LanRole.Guest && _lan.Guest is { } guest && guest.TryGetMe(out var me) && _phaseTime > 3:
-                Check(guest.TryGetStatus(out var status) && status.Money > 0, "status replicated");
-                Check(guest.Count("traffic") > 0, "traffic from the server");
-                _start = me.Position;
-                _lan.Leave();
-                Pass();
-                break;
         }
     }
 

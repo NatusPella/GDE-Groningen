@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Net;
 
-namespace Gde.Server;
+namespace Gde.Game.Server;
 
 /// <summary>
 /// What a host change carries beside the simulation, kept in the save so a restart is a resume: the room

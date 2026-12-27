@@ -16,6 +16,13 @@ internal sealed class HostRules : ISystem
 
     public string Key => "multiplayer.rules";
 
+    /// <summary>
+    /// The save sections guests get: not the streets (they come with the snapshots), not an imported game (its
+    /// owner's alone) and not a server's room code and seats.
+    /// </summary>
+    public static bool Shared(string key) =>
+        key is not ("traffic" or "pedestrians" or "imported") && !key.StartsWith("server.", StringComparison.Ordinal);
+
     /// <summary>Set while this side runs the simulation for others.</summary>
     public bool Hosting { get; set; }
 

@@ -36,7 +36,7 @@ public enum LanRole { Offline, Hosting, Searching, Joining, Guest, Leaving }
 public sealed partial class LanGame
 {
     private const double SearchSeconds = 8, HandoverGrace = 1, LeaveTimeout = 4;
-    private const double ReconnectSeconds = 3, GiveUpSeconds = 60, ServerAfter = 3;
+    private const double ReconnectSeconds = 3, GiveUpSeconds = 60;
 
     private readonly GameSession _session;
     private readonly HostRules _rules;
@@ -47,9 +47,9 @@ public sealed partial class LanGame
     private RoomBeacon? _beacon;
     private RoomSearch? _search;
     private HostSession? _host;
-    /// <summary>The joined address, until it is clear whether a game or a dedicated server answers there.</summary>
-    private IPEndPoint? _address;
-    private UdpClientTransport? _direct;
+    /// <summary>Where a host listens; only a dedicated server can be told otherwise.</summary>
+    private string _bind = "0.0.0.0";
+    private int _maxPlayers = Protocol.MaxPlayers;
     private ClientSession? _client;
     private NetRegistry? _registry;
     private string _name = "";
@@ -99,10 +99,10 @@ public sealed partial class LanGame
     private HostOptions Options() => new(Info)
     {
         Password = RoomCode,
+        MaxPlayers = _maxPlayers,
         NewPassword = () => RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.NewCode() : Multiplayer.RoomCode.New(),
         // the streets come with the snapshots, and are too much to send as a save
-        // an imported game is its owner's alone
-        Shares = static key => key is not ("traffic" or "pedestrians" or "imported"),
+        Shares = HostRules.Shared,
     };
 
     public bool Host(string name, int port = EnetLink.DefaultPort) => Open(name, port, Multiplayer.RoomCode.New());
@@ -145,9 +145,7 @@ public sealed partial class LanGame
         var host = (colon >= 0 ? address[..colon] : address).Trim();
         if (host == "localhost") host = "127.0.0.1";
         if (!IPAddress.TryParse(host, out _) || port is <= 0 or > 65535) return Fail("multiplayer.bad_address");
-        if (!Prepare(code, name) || !Connect(host, port)) return false;
-        _address = new IPEndPoint(IPAddress.Parse(host), port);
-        return true;
+        return Prepare(code, name) && Connect(host, port);
     }
 
     private bool Prepare(string code, string name)
@@ -280,7 +278,6 @@ public sealed partial class LanGame
                 Drop(client.Farewell == ByeReason.Kicked ? "multiplayer.kicked" : "multiplayer.ended");
                 return;
             case ClientStatus.Connecting:
-                if (Role == LanRole.Joining) TryServer(client, delta);
                 if (Role != LanRole.Guest) return;
                 if (GivenUp(delta)) return;
                 // whoever answered the search may have been the host that was just leaving: look again
@@ -326,16 +323,6 @@ public sealed partial class LanGame
             StopSearch();
             StopSignalling();
         }
-    }
-
-    // a dedicated server speaks plain datagrams, not ENet: no answer to the one means trying the other
-    private void TryServer(ClientSession client, double delta)
-    {
-        if (_address is not { } address || (_connecting += delta) <= ServerAfter) return;
-        (_address, _connecting) = (null, 0);
-        client.Reconnect(_direct = new UdpClientTransport(address));
-        _link?.Dispose();
-        _link = null;
     }
 
     private void LookForHost(double delta)
@@ -420,14 +407,14 @@ public sealed partial class LanGame
         if (_tokens.Remove(RoomCode, out var token)) _tokens[_host!.Password] = token;
         RoomCode = _host!.Password;
         _beacon?.Dispose();
-        _beacon = RoomBeacon.Start(RoomCode, _link!.Port);
+        _beacon = RoomBeacon.Start(RoomCode, _link!.Port, _bind);
         if (_online) ChangeInternetCode();
     }
 
     private void StartHosting()
     {
         (_rules.Hosting, _rules.Local) = (true, Me);
-        _beacon = RoomBeacon.Start(RoomCode, _link!.Port);
+        _beacon = RoomBeacon.Start(RoomCode, _link!.Port, _bind);
         Role = LanRole.Hosting;
     }
 
@@ -540,8 +527,7 @@ public sealed partial class LanGame
         _beacon?.Dispose();
         _link?.Dispose();
         _spare?.Dispose();
-        _direct?.Close();
-        (_direct, _address) = (null, null);
+        (_bind, _maxPlayers) = ("0.0.0.0", Protocol.MaxPlayers);
         (_beacon, _link, _spare, _host, _client, Guest) = (null, null, null, null, null, null);
         var wasHost = _rules.Hosting;
         _rules.Hosting = false;

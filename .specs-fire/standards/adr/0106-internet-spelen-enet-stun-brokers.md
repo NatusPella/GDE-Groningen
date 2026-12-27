@@ -24,6 +24,6 @@ Het plan noemde WebRTC. Godot heeft WebRTC alleen als los te downloaden GDExtens
 
 ## Gevolgen
 
-- Ook het spelverkeer is versleuteld (27-12, `Gde.Net/SecureTransport.cs`): per verbinding verse ECDH-sleutels (P-256), gemengd met en bewezen door de sleutel uit de kamercode (PBKDF2), daarna AES-GCM met een teller per richting tegen herhalen. Geldt over ENet en over de UDP-framing van de dedicated server. LAN-kamercodes zijn daarom 8 tekens.
-- **Open:** dit is geen PAKE: wie een handshake opvangt, kan offline op de code gokken, tegen de prijs van de sleutelafleiding per poging. Afgewezen voor nu: DTLS (certificaten per host, niet beschikbaar op de eigen UDP-framing) en een eigen PAKE (meer eigen cryptografie zonder bibliotheek).
+- Ook het spelverkeer is versleuteld (27-12, `Gde.Net/SecureTransport.cs`): per verbinding verse ECDH-sleutels (P-256), gemengd met en bewezen door de sleutel uit de kamercode (PBKDF2), daarna AES-GCM met een teller per richting tegen herhalen. Geldt ook voor de dedicated server, die dezelfde ENet-verbinding gebruikt ([0110](0110-dedicated-server-is-het-spel-headless.md)). LAN-kamercodes zijn daarom 8 tekens.
+- **Open:** dit is geen PAKE: wie een handshake opvangt, kan offline op de code gokken, tegen de prijs van de sleutelafleiding per poging. Afgewezen voor nu: DTLS (certificaten per host) en een eigen PAKE (meer eigen cryptografie zonder bibliotheek).
 - Twee routers die elke verbinding een andere poort geven, bereiken elkaar niet.

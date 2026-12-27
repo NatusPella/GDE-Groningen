@@ -23,4 +23,4 @@ De delen van `Gde.Game` die Godot niet raken (`GameSession`, replicatie, stukken
 ## Gevolgen
 
 - Een nieuw bestand in `Gde.Game` dat de tests moeten zien, moet in `Gde.Tests.csproj` worden toegevoegd.
-- De bedrading en de replicatie zitten in de gamelaag; een dedicated server zonder Godot bestaat nu niet.
+- De bedrading en de replicatie zitten in de gamelaag; de dedicated server is het spel zelf, headless ([0110](0110-dedicated-server-is-het-spel-headless.md)).
