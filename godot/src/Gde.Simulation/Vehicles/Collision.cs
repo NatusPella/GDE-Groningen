@@ -18,6 +18,8 @@ internal static class Collision
     /// <summary>Penetration of the vehicle into the obstacle; the normal points out of the obstacle.</summary>
     public static bool Against(Vehicle v, in Obstacle o, double fromX, double fromY, out double nx, out double ny, out double depth, out double px, out double py)
     {
+        // walls meet the box of the body, not the capsule: its round ends let a building corner sink into the car
+        if (o.Ax != o.Bx || o.Ay != o.By) return Box(v, o, fromX, fromY, out nx, out ny, out depth, out px, out py);
         Spine(v, out var ax, out var ay, out var bx, out var by);
         var distance = Closest(ax, ay, bx, by, o.Ax, o.Ay, o.Bx, o.By, out px, out py, out var qx, out var qy);
         var reach = v.Spec.Radius + o.Radius;
@@ -38,6 +40,47 @@ internal static class Collision
             var deepest = Math.Min((ax - qx) * nx + (ay - qy) * ny, (bx - qx) * nx + (by - qy) * ny);
             depth = reach - Math.Min(0, deepest);
         }
+        return true;
+    }
+
+    /// <summary>How much shallower a push along the body has to be before it wins from the wall's normal; less would let a
+    /// car snag on the joint between two walls of one facade.</summary>
+    private const double JointBias = 0.15;
+
+    // separating axes of the body (length and width) and the wall: the axis with the least overlap is the way out
+    private static bool Box(Vehicle v, in Obstacle o, double fromX, double fromY, out double nx, out double ny, out double depth, out double px, out double py)
+    {
+        double fx = Math.Cos(v.Heading), fy = Math.Sin(v.Heading), halfLength = v.Spec.Length / 2, halfWidth = v.Spec.Radius;
+        double ex = o.Bx - o.Ax, ey = o.By - o.Ay, length = Math.Sqrt(ex * ex + ey * ey);
+        double mx = -ey / length, my = ex / length;
+        nx = ny = depth = px = py = 0;
+
+        // the wall's normal, pointing to the side the vehicle came from
+        if ((fromX - o.Ax) * mx + (fromY - o.Ay) * my < 0) (mx, my) = (-mx, -my);
+        var reach = halfLength * Math.Abs(mx * fx + my * fy) + halfWidth * Math.Abs(my * fx - mx * fy) + o.Radius;
+        var side = (v.X - o.Ax) * mx + (v.Y - o.Ay) * my;
+        var across = reach - side;
+        if (across <= 0 || side <= -reach) return false;
+
+        // the ends of the wall in the frame of the vehicle
+        double a = (o.Ax - v.X) * fx + (o.Ay - v.Y) * fy, b = (o.Bx - v.X) * fx + (o.By - v.Y) * fy;
+        double c = (o.Ay - v.Y) * fx - (o.Ax - v.X) * fy, d = (o.By - v.Y) * fx - (o.Bx - v.X) * fy;
+        double along = halfLength + o.Radius - (a + b > 0 ? Math.Min(a, b) : -Math.Max(a, b));
+        double sideways = halfWidth + o.Radius - (c + d > 0 ? Math.Min(c, d) : -Math.Max(c, d));
+        if (along <= 0 || sideways <= 0) return false;
+
+        (nx, ny, depth) = (mx, my, across);
+        if (along + JointBias < depth) { var s = a + b > 0 ? -1 : 1; (nx, ny, depth) = (fx * s, fy * s, along); }
+        if (sideways + JointBias < depth) { var s = c + d > 0 ? -1 : 1; (nx, ny, depth) = (-fy * s, fx * s, sideways); }
+
+        // the point of contact, for the spin: the wall point nearest to the deepest corner
+        double forward = -(nx * fx + ny * fy), right = -(ny * fx - nx * fy);
+        var cornerAlong = Math.Abs(forward) < 1e-3 ? 0 : Math.CopySign(halfLength, forward);
+        var cornerSide = Math.Abs(right) < 1e-3 ? 0 : Math.CopySign(halfWidth, right);
+        px = v.X + fx * cornerAlong - fy * cornerSide;
+        py = v.Y + fy * cornerAlong + fx * cornerSide;
+        var t = Math.Clamp(((px - o.Ax) * ex + (py - o.Ay) * ey) / (length * length), 0, 1);
+        if (t is 0 or 1) (px, py) = (o.Ax + ex * t, o.Ay + ey * t);
         return true;
     }
 

@@ -50,6 +50,43 @@ public static class VehicleTests
     internal static VehicleCatalog Catalog() => VehicleCatalog.Parse(File.ReadAllText(Path.Combine(Root(), "data-src/vehicles/vehicles.json")));
 
     [Test]
+    public static void ABuildingCornerStaysOutsideTheBody()
+    {
+        // two walls of a building with its corner at (50, 0.8), met by the outer corner of the car's nose
+        var world = new TestWorld();
+        world.Walls.Add(new Obstacle(50, 0.8, 50, 20));
+        world.Walls.Add(new Obstacle(50, 0.8, 70, 0.8));
+        var (sim, vehicles) = New(world);
+        var v = Drive(sim, vehicles, "mug", 40);
+        var (halfLength, halfWidth) = (v.Spec.Length / 2, v.Spec.Radius);
+        for (var i = 0; i < 180; i++)
+        {
+            v.Speed = 8;
+            sim.Step();
+            double fx = Math.Cos(v.Heading), fy = Math.Sin(v.Heading);
+            double along = (50 - v.X) * fx + (0.8 - v.Y) * fy, side = (0.8 - v.Y) * fx - (50 - v.X) * fy;
+            Check.That(Math.Abs(along) > halfLength - 0.2 || Math.Abs(side) > halfWidth - 0.2, $"corner inside the body: {along:0.00}, {side:0.00}");
+        }
+    }
+
+    [Test]
+    public static void TheJointBetweenTwoWallsDoesNotStopACar()
+    {
+        var world = new TestWorld();
+        var (sim, vehicles) = New(world);
+        var v = Drive(sim, vehicles, "mug", 40);
+        var side = v.Spec.Radius - 0.02;
+        world.Walls.Add(new Obstacle(30, side, 50, side));
+        world.Walls.Add(new Obstacle(50, side, 90, side));
+        for (var i = 0; i < 120; i++)
+        {
+            v.Speed = 10;
+            sim.Step();
+        }
+        Check.That(v.X > 55, $"stuck at {v.X:0.0}");
+    }
+
+    [Test]
     public static void GunfireWrecksAVehicle()
     {
         var (sim, vehicles) = New();
