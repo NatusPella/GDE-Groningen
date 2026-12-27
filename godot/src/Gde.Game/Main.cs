@@ -163,7 +163,7 @@ public partial class Main : Node3D
         FrameProbe.Mark(FramePart.Net);
         UpdateExtras(delta);
         FrameProbe.Mark(FramePart.Extras);
-        if (_ready && (Online || !(_hud?.MenuOpen ?? false) && !_photo.Active))
+        if (_ready && Gde.Cutscenes.FilmRules.WorldRuns(Online, _hud?.MenuOpen ?? false, _photo.Active, _director?.Filming ?? false))
         {
             if (!_manual) FollowRoute(delta);
             else Walk(delta);
@@ -231,7 +231,13 @@ public partial class Main : Node3D
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest) LeaveAndSave();
+        // minimising takes the focus away; the window mode has changed a moment later
+        else if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn) Callable.From(CapFrames).CallDeferred();
     }
+
+    private bool _saver;
+
+    private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
     private void SaveNow()

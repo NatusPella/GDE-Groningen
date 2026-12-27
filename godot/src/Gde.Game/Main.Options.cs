@@ -85,7 +85,8 @@ public partial class Main
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
         _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);
         _atmosphere.WorldColour = settings.WorldColour switch { WorldColourMode.Off => 0, WorldColourMode.Print => 1.8, _ => 1 };
-        Engine.MaxFps = settings.Saver ? 30 : 0;
+        _saver = settings.Saver;
+        CapFrames();
         _streamer.Skyline = settings.FarSkyline;
         if (_audio is not null) (_audio.Mono, _audio.Ambience) = (settings.Mono, settings.Ambience);
         if (_nav is not null)

@@ -44,7 +44,9 @@ public partial class Main
         var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
         var job = _sideJobs?.Controller;
-        WorldPos? goalAt = job?.GoalAt ?? (target is null ? null : new WorldPos(target.X, target.Y));
+        // what the mission still asks for comes first: the arrow goes to where it is sold, not to the start (#350)
+        var missing = stage is null ? _session.Story.Missing(Me) : null;
+        WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
@@ -72,7 +74,8 @@ public partial class Main
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         goal += PanelText();
-        if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
+        if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
+        if (goalAt is { } there && job?.GoalAt is null) goal += $"\n{there.DistanceTo(Focus):0} m";
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);

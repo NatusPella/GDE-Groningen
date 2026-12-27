@@ -259,9 +259,10 @@ public partial class Main
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
-            Paused = () => !_ready || (_lan?.InLobby ?? false) || !Online && (_hud?.MenuOpen ?? false)
+            Paused = () => FilmRules.Holds(_ready, _lan?.InLobby ?? false, _hud?.MenuOpen ?? false, _sheet?.Visible ?? false)
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
+            Ground = _session.World.Terrain!.GroundHeight,
             Inside = _session.World.Terrain!.InBuilding,
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
@@ -279,6 +280,8 @@ public partial class Main
             _hud.FilmSubtitles(filming);
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
+            // the other players are no extras in this one
+            if (_remote is not null) _remote.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;
             if (filming) _curtain.Close(this, _director.Overlay, _hud);
             else _curtain.Open();

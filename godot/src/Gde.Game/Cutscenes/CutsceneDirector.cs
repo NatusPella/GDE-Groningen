@@ -73,6 +73,8 @@ public partial class CutsceneDirector : Node3D
 
     /// <summary>Line of sight in the world, to keep the camera out of buildings.</summary>
     public Func<double, double, double, double, bool>? Clear { get; set; }
+    /// <summary>The height of the ground, so a film on a dike or a wierde stands on it.</summary>
+    public Func<double, double, double>? Ground { get; set; }
     /// <summary>Is this spot inside a building?</summary>
     public Func<double, double, bool>? Inside { get; set; }
 
@@ -240,7 +242,7 @@ public partial class CutsceneDirector : Node3D
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
-        _view = new CutsceneView(film, here, _people, _models.Build);
+        _view = new CutsceneView(film, here, _people, _models.Build, Ground);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
