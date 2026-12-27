@@ -33,6 +33,9 @@ public partial class GameInput : Node
     public Glyphs Glyphs { get; }
     public InputDevice Device => _tracker.Current;
 
+    /// <summary>The setting "Beweging beperken": no vibration either.</summary>
+    public bool ReduceMotion { get; set; }
+
     /// <summary>Hints or bindings changed: redraw what shows a key.</summary>
     public event Action? Changed;
 
@@ -175,7 +178,7 @@ public partial class GameInput : Node
 
     public override void _Process(double delta)
     {
-        var scale = Device == InputDevice.Pad && !_suppressed ? Profile.Options.RumbleScale : 0;
+        var scale = Device == InputDevice.Pad && !_suppressed && !ReduceMotion ? Profile.Options.RumbleScale : 0;
         var effect = _vibration.Update(_roughStrong, _roughWeak, scale, delta, Now, out var stop);
         (_roughStrong, _roughWeak) = (0, 0);
         if (stop) Input.StopJoyVibration(_pad);
