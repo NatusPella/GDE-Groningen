@@ -35,12 +35,15 @@ public partial class MapScreen : Control
     private double _still;
     private string _travelTopic = "";
     private (double X, double Y)? _picked;
-    private readonly List<Rect2> _labels = [];
+    private readonly List<Rect2> _labels = [], _claimed = [];
+    /// <summary>Names on the map; with the buttons around it the screen stays under sixty words.</summary>
+    private const int MaxNameWords = 24;
+    private readonly List<(Vector2 At, string Text, int Size)> _pinNames = [];
+    private int _words;
     private readonly PanelContainer _legend = new() { Visible = false };
     private ScrollContainer? _legendScroll;
     private readonly Dictionary<string, CheckBox> _toggles = [];
     private readonly int[] _sites = new int[4000];
-    private readonly HashSet<(int, int)> _taken = [];
 
     public event Action<double, double>? WaypointChosen;
     public event Action? WaypointCleared;
@@ -81,8 +84,8 @@ public partial class MapScreen : Control
         }
         top.AddChild(_modes);
         top.AddChild(BuildSearch());
-        top.AddChild(Button("map.zoom_in", () => Zoom(1.4f, Size / 2)));
-        top.AddChild(Button("map.zoom_out", () => Zoom(1 / 1.4f, Size / 2)));
+        top.AddChild(Small("+", "map.zoom_in", () => Zoom(1.4f, Size / 2)));
+        top.AddChild(Small("−", "map.zoom_out", () => Zoom(1 / 1.4f, Size / 2)));
         top.AddChild(Button("map.me", ToSelf));
         top.AddChild(Button("map.province", ShowProvince));
         top.AddChild(Button("map.legend", ShowLegend));
@@ -129,6 +132,13 @@ public partial class MapScreen : Control
     }
 
     private string T(string key) => _texts[new TextKey(key)];
+
+    private Button Small(string sign, string tip, Action pressed)
+    {
+        var button = new Button { Text = sign, TooltipText = T(tip), CustomMinimumSize = new Vector2(48, 0) };
+        button.Pressed += pressed;
+        return button;
+    }
 
     /// <summary>One switch per layer in groups, each with its own icon (mapview.js LEGEND).</summary>
     public void BuildLegend()
@@ -194,7 +204,6 @@ public partial class MapScreen : Control
         var (x1, y1) = view.ToWorld(Size);
         var tier = MapIcons.Tier(_scale);
         var count = MapLegend.Query(sites, x0, y0, x1, y1, tier, _state.Layers.Test, On("alleenBelangrijk"), _sites);
-        _taken.Clear();
         // what the game knows goes first: it may not be covered by a shop
         PaintPins(canvas, font, view);
         for (var i = 0; i < count; i++)
@@ -203,10 +212,10 @@ public partial class MapScreen : Control
             if (MapLegend.LayerOf(site) is not { } layer || !Seen(site.X, site.Y)) continue;
             var at = view.ToScreen(site.X, site.Y);
             // the most important came first: what would cover it is left out
-            if (!_taken.Add(((int)Math.Floor(at.X / 22), (int)Math.Floor(at.Y / 22)))) continue;
+            if (!Claim(at)) continue;
             MapIcons.Draw(canvas, font, at, layer);
             if (On("names") && _scale > 0.9f && layer == "landmark" && site.Name is { } name)
-                MapPainter.Name(canvas, font, at + new Vector2(0, 22), _texts[name], 16, MapStyle.Ink, MapStyle.Paper);
+                _pinNames.Add((at + new Vector2(0, 26), _texts[name], 16));
         }
     }
 
@@ -218,10 +227,11 @@ public partial class MapScreen : Control
             if (!Listed(pin, tier)) continue;
             var at = view.ToScreen(pin.X, pin.Y);
             if (at.X < -20 || at.Y < -20 || at.X > Size.X + 20 || at.Y > Size.Y + 20) continue;
-            _taken.Add(((int)Math.Floor(at.X / 22), (int)Math.Floor(at.Y / 22)));
+            // the game's own pins are always drawn
+            Claim(at);
             MapIcons.Draw(canvas, font, at, pin.Layer, 9, MapOverlay.Colour(pin.Tone));
             if (On("names") && _scale > 0.9f && pin.Label is { } label)
-                MapPainter.Name(canvas, font, at + new Vector2(0, 22), label, 16, MapStyle.Ink, MapStyle.Paper);
+                _pinNames.Add((at + new Vector2(0, 26), label, 16));
         }
     }
 
@@ -230,13 +240,24 @@ public partial class MapScreen : Control
         && (pin.Layer != "percelen" || !On("oogstklaarAlleen") || pin.Tone == PinTone.Ready);
 
 
-    // a name that would run through one already drawn is left out
+    // pins keep their distance from each other and from you and your goal; false when the spot is taken
+    private bool Claim(Vector2 at)
+    {
+        var area = new Rect2(at - new Vector2(15, 15), new Vector2(30, 30));
+        var free = !_claimed.Exists(taken => taken.Intersects(area));
+        if (free) _claimed.Add(area);
+        return free;
+    }
+
+    // a name that would run through a pin or a name already drawn is left out
     private void Label(CanvasItem canvas, Font font, Vector2 at, string text, int size)
     {
         var box = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
         var area = new Rect2(at - new Vector2(box.X / 2, size), new Vector2(box.X, size * 1.4f));
-        if (_labels.Exists(taken => taken.Intersects(area))) return;
+        var words = text.AsSpan().Count(' ') + 1;
+        if (_words + words > MaxNameWords || _labels.Exists(taken => taken.Intersects(area)) || _claimed.Exists(taken => taken.Intersects(area))) return;
         _labels.Add(area);
+        _words += words;
         MapPainter.Name(canvas, font, at, text, size, MapStyle.Ink, MapStyle.Paper);
     }
 
@@ -274,7 +295,7 @@ public partial class MapScreen : Control
 
     private void ToSelf() => (_x, _y) = (_state.At.X, _state.At.Y);
 
-    private void ShowProvince()
+    public void ShowProvince()
     {
         if (_state.Map?.Province.Pyramid is not { } pyramid) return;
         (_x, _y) = (pyramid.X0 + pyramid.Width / 2, pyramid.Y0 + pyramid.Height / 2);
@@ -491,6 +512,9 @@ public partial class MapScreen : Control
     {
         var font = UiTheme.BodyBold;
         _labels.Clear();
+        _claimed.Clear();
+        _pinNames.Clear();
+        _words = 0;
         canvas.DrawRect(new Rect2(Vector2.Zero, Size), MapStyle.Meadow);
         if (_state.Map is not { } map)
         {
@@ -515,28 +539,37 @@ public partial class MapScreen : Control
             foreach (var sign in map.Signposts.In(x0, y0, x1, y1))
                 if (Seen(sign.X, sign.Y)) MapPainter.Sign(canvas, view.ToScreen(sign.X, sign.Y));
         }
+        // you and your goals claim their spot before the pins do
+        var me = view.ToScreen(_state.At.X, _state.At.Y);
+        Claim(me);
+        if (_state.Waypoint is { } wanted) Claim(view.ToScreen(wanted.X, wanted.Y) - new Vector2(0, 16));
+        if (_state.Objective is { } story) Claim(view.ToScreen(story.X, story.Y));
         foreach (var place in map.Places)
         {
             var at = view.ToScreen(place.X, place.Y);
             if (!OnScreen(at)) continue;
-            if (place.Kind == PlaceKind.Neighbourhood)
-            {
-                if (On("wijken") && _scale is > 0.15f and < 1.6f) Label(canvas, font, at, place.Name, 17);
-            }
-            else if (_state.Sites is null && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
+            if (place.Kind == PlaceKind.Neighbourhood) continue;
+            if (_state.Sites is null && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
             {
                 MapPainter.Badge(canvas, at, place.Kind);
-                if (On("names") && _scale > 0.9f && place.Name.Length > 0) Label(canvas, font, at + new Vector2(0, 22), place.Name, 16);
+                Claim(at);
+                if (On("names") && _scale > 0.9f && place.Name.Length > 0) _pinNames.Add((at + new Vector2(0, 26), place.Name, 16));
             }
         }
         if (On("borders")) PaintBorders(canvas, view);
-        if (On("streets") && _scale > 0.9f) PaintStreets(canvas, font, map, view);
         PaintSites(canvas, font, view);
         if (On("trein"))
             foreach (var station in map.Province.Destinations.Values)
                 if (station.Station && view.ToScreen(station.X, station.Y) is var at && OnScreen(at) && _scale > 0.02f)
-                    canvas.DrawCircle(at, 5, MapStyle.Ink);
+                    if (Claim(at)) MapIcons.Draw(canvas, font, at, "trein");
+        // names after the pins, so that no name runs through one; biggest first
         if (On("names")) PaintSettlements(canvas, font, map.Province, view);
+        if (On("wijken") && _scale is > 0.15f and < 1.6f)
+            foreach (var place in map.Places)
+                if (place.Kind == PlaceKind.Neighbourhood && view.ToScreen(place.X, place.Y) is var at && OnScreen(at))
+                    Label(canvas, font, at, place.Name, 17);
+        foreach (var (at, text, size) in _pinNames) Label(canvas, font, at, text, size);
+        if (On("streets") && _scale > 0.9f) PaintStreets(canvas, font, map, view);
         foreach (var (where, label) in _state.Markers)
         {
             var at = view.ToScreen(where.X, where.Y);
@@ -552,10 +585,11 @@ public partial class MapScreen : Control
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
         {
             var at = view.ToScreen(other.Position.X, other.Position.Y);
-            MapPainter.Arrow(canvas, at, other.Heading, 0, MapStyle.Water);
+            MapPainter.Arrow(canvas, at, other.Heading, 0, MapStyle.OtherPlayer);
             MapPainter.Name(canvas, font, at + new Vector2(0, 24), other.Name, 16, MapStyle.Ink, MapStyle.Paper);
         }
-        MapPainter.Arrow(canvas, view.ToScreen(_state.At.X, _state.At.Y), _state.Heading, 0, MapStyle.LightGreen, 1.2f);
+        MapPainter.Arrow(canvas, me, _state.Heading, 0, MapStyle.Player, 1.2f);
+        PaintScale(canvas, font);
         if (_controller)
         {
             var middle = Size / 2;
@@ -586,7 +620,9 @@ public partial class MapScreen : Control
                 var b = corner + street.B * _scale;
                 var width = font.GetStringSize(street.Name, HorizontalAlignment.Left, -1, 14).X;
                 // only where the street is long enough on screen to carry its name
-                if (a.DistanceTo(b) < width * 0.7f || !_named.Add(street.Name)) continue;
+                var words = street.Name.AsSpan().Count(' ') + 1;
+                if (a.DistanceTo(b) < width * 0.7f || _words + words > MaxNameWords || _claimed.Exists(c => c.HasPoint((a + b) / 2)) || !_named.Add(street.Name)) continue;
+                _words += words;
                 var turn = (b - a).Angle();
                 if (turn > MathF.PI / 2) turn -= MathF.PI;
                 else if (turn < -MathF.PI / 2) turn += MathF.PI;
@@ -595,6 +631,25 @@ public partial class MapScreen : Control
                 canvas.DrawSetTransform(Vector2.Zero, 0);
             }
         }
+    }
+
+    private double _barMetres = -1;
+    private string _barText = "", _credit = "";
+
+    /// <summary>A scale bar and where the map data is from.</summary>
+    private void PaintScale(MapCanvas canvas, Font font)
+    {
+        // 1, 2 or 5 times a power of ten, at least 60 pixels long
+        var metres = Math.Pow(10, Math.Floor(Math.Log10(150 / _scale)));
+        if (metres * _scale < 60) metres *= metres * _scale < 30 ? 5 : 2;
+        if (metres != _barMetres) (_barMetres, _barText, _credit) = (metres, MapText.Distance(_texts, metres), T("map.attribution"));
+        var corner = Size - new Vector2(24, 24);
+        var from = corner - new Vector2((float)(metres * _scale), 0);
+        canvas.DrawLine(from, corner, MapStyle.Ink, 4);
+        canvas.DrawLine(from - new Vector2(0, 6), from + new Vector2(0, 6), MapStyle.Ink, 3);
+        canvas.DrawLine(corner - new Vector2(0, 6), corner + new Vector2(0, 6), MapStyle.Ink, 3);
+        MapPainter.Name(canvas, font, (from + corner) / 2 - new Vector2(0, 14), _barText, 15, MapStyle.Ink, MapStyle.Paper);
+        MapPainter.Name(canvas, font, new Vector2(Size.X - 130, Size.Y - 58), _credit, 13, MapStyle.Ink, MapStyle.Paper);
     }
 
     /// <summary>The borders of neighbourhoods as the game hands them over.</summary>
@@ -620,11 +675,8 @@ public partial class MapScreen : Control
             var at = view.ToScreen(settlement.X, settlement.Y);
             if (at.X < 0 || at.Y < 0 || at.X > Size.X || at.Y > Size.Y) continue;
             var size = settlement.Kind switch { SettlementKind.City => 26, SettlementKind.Town => 20, SettlementKind.Village => 17, _ => 16 };
-            var width = font.GetStringSize(settlement.Name, HorizontalAlignment.Left, -1, size).X;
-            var box = new Rect2(at - new Vector2(width / 2 + 4, size * 0.7f), new Vector2(width + 8, size * 1.3f));
-            if (_labels.Any(other => box.Intersects(other))) continue;
-            _labels.Add(box);
-            MapPainter.Name(canvas, font, at, settlement.Name, size, MapStyle.Ink, MapStyle.Paper);
+            // above the spot when a pin sits on it
+            Label(canvas, font, _claimed.Exists(pin => pin.HasPoint(at)) ? at - new Vector2(0, 30) : at, settlement.Name, size);
         }
     }
 }

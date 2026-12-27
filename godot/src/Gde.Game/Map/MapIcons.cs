@@ -57,34 +57,34 @@ public static class MapIcons
 
     public static (Color Color, string Letter, int Sides, string Icon) Style(string layer) => layer switch
     {
-        "shops" => (new Color("8a3ffc"), "W", 4, "basket"),
-        "shopsVoertuigen" => (new Color("6a2bd0"), "A", 4, "car"),
-        "shopsWapens" => (new Color("5b1d8c"), "J", 4, "crosshair"),
-        "horeca" => (new Color("b4541e"), "E", 0, "fork-knife"),
-        "garage" => (new Color("1f4e7a"), "G", 6, "wrench"),
-        "brandstof" => (new Color("2b2b2b"), "T", 6, "gas-pump"),
-        "zorg" => (new Color("c22f2f"), "+", 4, "first-aid-kit"),
-        "politiebureau" => (new Color("1f4e9a"), "!", 3, "police-car"),
-        "trein" => (new Color("0e6b3c"), "V", 0, "train"),
-        "halte" => (new Color("0e6b3c"), "B", 0, "bus"),
-        "parkeren" => (new Color("2a63c4"), "P", 4, ""),
-        "water" => (new Color("17708a"), "~", 0, "anchor-simple"),
-        "landmark" => (new Color("1d1b17"), "*", 8, "star"),
-        "padel" => (new Color("3d7a1f"), "M", 0, "game-controller"),
-        "sport" => (new Color("3d7a1f"), "S", 0, "soccer-ball"),
-        "safehuis" => (new Color("a0701a"), "H", 5, "house-simple"),
-        "percelen" or "oogstklaarAlleen" => (new Color("6e5a2c"), "L", 4, "plant"),
-        "tekoop" => (new Color("2a63c4"), "€", 4, ""),
-        "woningen" => (new Color("a0701a"), "W", 5, "house-simple"),
-        "standplaats" => (new Color("c2571a"), "F", 0, "hamburger"),
-        "uitkijkpunt" => (new Color("17708a"), "U", 3, "binoculars"),
-        "veroverd" => (new Color("0e6b3c"), "✓", 4, "flag"),
-        "bijbaan" => (new Color("c2571a"), "K", 0, "briefcase"),
-        "klussen" => (new Color("8a7a2c"), "O", 0, "arrow-clockwise"),
-        "car" => (new Color("244a2e"), "R", 4, "car-profile"),
-        "flitspaal" => (new Color("c22f2f"), "F", 4, "camera"),
-        "companion" => (new Color("b0357a"), "♥", 0, "heart"),
-        _ => (new Color("555555"), "·", 0, ""),
+        "shops" => (MapStyle.Paper, "W", 4, "basket"),
+        "shopsVoertuigen" => (MapStyle.Paper, "A", 4, "car"),
+        "shopsWapens" => (MapStyle.Paper, "J", 4, "crosshair"),
+        "horeca" => (MapStyle.Paper, "E", 0, "fork-knife"),
+        "garage" => (MapStyle.Paper, "G", 6, "wrench"),
+        "brandstof" => (MapStyle.Paper, "T", 6, "gas-pump"),
+        "zorg" => (MapStyle.PinCare, "+", 4, "first-aid-kit"),
+        "politiebureau" => (MapStyle.PinCare, "!", 3, "police-car"),
+        "trein" => (MapStyle.PinTransit, "V", 0, "train"),
+        "halte" => (MapStyle.PinTransit, "B", 0, "bus"),
+        "parkeren" => (MapStyle.PinTransit, "P", 4, ""),
+        "water" => (MapStyle.PinTransit, "~", 0, "anchor-simple"),
+        "landmark" => (MapStyle.Paper, "*", 8, "star"),
+        "padel" => (MapStyle.PinActivity, "M", 0, "game-controller"),
+        "sport" => (MapStyle.PinActivity, "S", 0, "soccer-ball"),
+        "safehuis" => (MapStyle.Green, "H", 5, "house-simple"),
+        "percelen" or "oogstklaarAlleen" => (MapStyle.Green, "L", 4, "plant"),
+        "tekoop" => (MapStyle.Paper, "€", 4, ""),
+        "woningen" => (MapStyle.Green, "W", 5, "house-simple"),
+        "standplaats" => (MapStyle.Paper, "F", 0, "hamburger"),
+        "uitkijkpunt" => (MapStyle.PinActivity, "U", 3, "binoculars"),
+        "veroverd" => (MapStyle.Green, "✓", 4, "flag"),
+        "bijbaan" => (MapStyle.PinActivity, "K", 0, "briefcase"),
+        "klussen" => (MapStyle.PinActivity, "O", 0, "arrow-clockwise"),
+        "car" => (MapStyle.Green, "R", 4, "car-profile"),
+        "flitspaal" => (MapStyle.PinCare, "F", 4, "camera"),
+        "companion" => (MapStyle.Paper, "♥", 0, "heart"),
+        _ => (MapStyle.Paper, "·", 0, ""),
     };
 
     /// <summary>The zoom level (0 province to 4 street) of a scale in pixels per metre.</summary>
@@ -94,27 +94,33 @@ public static class MapIcons
     {
         var (color, letter, sides, icon) = Style(layer);
         color = fill ?? color;
+        // dark fills carry a light glyph, the pale tints a dark one
+        var glyph = color.Luminance < 0.45f ? MapStyle.Paper : MapStyle.Ink;
         if (sides == 0)
         {
-            canvas.DrawCircle(at, size + 1.5f, MapStyle.Cream);
+            canvas.DrawCircle(at + Shadow, size + 1.5f, MapStyle.Ink);
+            canvas.DrawCircle(at, size + 1.5f, MapStyle.Ink);
             canvas.DrawCircle(at, size, color);
         }
         else
         {
             var turn = sides == 4 ? MathF.PI / 4 : -MathF.PI / 2;
-            Shape(canvas, at, sides, turn, size * 1.25f + 2, MapStyle.Cream);
+            Shape(canvas, at + Shadow, sides, turn, size * 1.25f + 2, MapStyle.Ink);
+            Shape(canvas, at, sides, turn, size * 1.25f + 2, MapStyle.Ink);
             Shape(canvas, at, sides, turn, size * 1.25f, color);
         }
         if (Picture(icon) is { } picture)
         {
             var side = size * 1.6f;
-            canvas.DrawTextureRect(picture, new Rect2(at - new Vector2(side, side) / 2, side, side), false, MapStyle.Cream);
+            canvas.DrawTextureRect(picture, new Rect2(at - new Vector2(side, side) / 2, side, side), false, glyph);
             return;
         }
         var points = (int)(size * 1.5f);
         var width = font.GetStringSize(letter, HorizontalAlignment.Left, -1, points).X;
-        canvas.DrawString(font, at + new Vector2(-width / 2, points * 0.35f), letter, HorizontalAlignment.Left, -1, points, MapStyle.Cream);
+        canvas.DrawString(font, at + new Vector2(-width / 2, points * 0.35f), letter, HorizontalAlignment.Left, -1, points, glyph);
     }
+
+    private static readonly Vector2 Shadow = new(1.5f, 1.5f);
 
     private static readonly Vector2[][] Polygons = new Vector2[9][];
 

@@ -118,8 +118,8 @@ public partial class Minimap : Control
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, InFrame(objective));
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, InFrame(goal));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
-            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
-        MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
+            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.OtherPlayer, 0.8f);
+        MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.Player);
     }
 
     // a goal outside the frame stays visible at the edge, in its direction

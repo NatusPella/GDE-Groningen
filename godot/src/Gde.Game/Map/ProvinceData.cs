@@ -41,6 +41,12 @@ public sealed class ProvinceData
     public Dictionary<string, Destination> Destinations { get; } = [];
     public Pyramid? Pyramid { get; private set; }
 
+    /// <summary>The land inside the province border, the sea north of the coast, and the islands in it (regions.js).</summary>
+    public List<Gde.World.Point[]> Outline { get; } = [];
+    public Gde.World.Point[] Sea { get; private set; } = [];
+    public List<Gde.World.Point[]> Islands { get; } = [];
+    public Gde.World.Point[] Coast { get; private set; } = [];
+
     /// <summary>Empty when the world has no province layer.</summary>
     public static ProvinceData Load(string worldDirectory)
     {
@@ -72,6 +78,7 @@ public sealed class ProvinceData
                 var name = station.GetProperty("name").GetString()!;
                 data.Destinations.TryAdd("s:" + name, new Destination("s:" + name, name, station.GetProperty("x").GetDouble(), station.GetProperty("y").GetDouble(), true));
             }
+        data.LoadShape(global);
         if (global.TryGetProperty("map", out var map))
         {
             var levels = map.GetProperty("levels").EnumerateArray().Select(l => new PyramidLevel(
@@ -82,6 +89,55 @@ public sealed class ProvinceData
                     Path.Combine(worldDirectory, map.GetProperty("dir").GetString()!), levels);
         }
         return data;
+    }
+
+    private void LoadShape(JsonElement global)
+    {
+        static Gde.World.Point[] Line(JsonElement points) => [.. points.EnumerateArray().Select(p => new Gde.World.Point(p[0].GetDouble(), p[1].GetDouble()))];
+        if (global.TryGetProperty("outline", out var outline))
+            Outline.AddRange(outline.EnumerateArray().Select(Line));
+        if (!global.TryGetProperty("edge", out var edge) || !edge.TryGetProperty("coast", out var coast)) return;
+        var pieces = coast.EnumerateArray().Select(c => Line(c.GetProperty("pts")).ToList()).Where(p => p.Count > 1).ToList();
+        // join end to start into chains: the longest is the mainland, the closed ones are islands
+        for (var merged = true; merged;)
+        {
+            merged = false;
+            for (var i = 0; i < pieces.Count && !merged; i++)
+            for (var j = 0; j < pieces.Count; j++)
+            {
+                if (i == j || pieces[i][^1] != pieces[j][0]) continue;
+                pieces[i].AddRange(pieces[j].Skip(1));
+                pieces.RemoveAt(j);
+                merged = true;
+                break;
+            }
+        }
+        static double Length(List<Gde.World.Point> line) => line.Zip(line.Skip(1), (a, b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y))).Sum();
+        var sorted = pieces.OrderByDescending(Length).ToList();
+        if (sorted.Count == 0) return;
+        var chain = sorted[0][0].X >= sorted[0][^1].X ? sorted[0] : [.. Enumerable.Reverse(sorted[0])];
+        Coast = [.. chain];
+        var (east, west) = (chain[0], chain[^1]);
+        // east to west along the coast, then round the north
+        Sea = [.. chain, new(west.X - 30000, west.Y), new(west.X - 30000, -80000), new(east.X + 400, -80000), new(east.X + 400, east.Y)];
+        Islands.AddRange(sorted.Skip(1).Where(p => p[0] == p[^1] && Length(p) > 2000).Select(p => p.ToArray()));
+    }
+
+    /// <summary>Land of the province: inside its border and not at sea (the islands are land).</summary>
+    public bool IsProvinceLand(double x, double y) =>
+        Islands.Exists(i => Inside(i, x, y)) || (Outline.Exists(o => Inside(o, x, y)) && !Inside(Sea, x, y));
+
+    public bool IsSea(double x, double y) => Inside(Sea, x, y) && !Islands.Exists(i => Inside(i, x, y));
+
+    private static bool Inside(Gde.World.Point[] ring, double x, double y)
+    {
+        var inside = false;
+        for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++)
+        {
+            var (a, b) = (ring[i], ring[j]);
+            if (a.Y > y != b.Y > y && x < (b.X - a.X) * (y - a.Y) / (b.Y - a.Y) + a.X) inside = !inside;
+        }
+        return inside;
     }
 
     /// <summary>Which names fit at this scale (screen pixels a metre): the bigger the place, the sooner.</summary>

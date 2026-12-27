@@ -100,7 +100,7 @@ public partial class NavigationUi : CanvasLayer
             else
             {
                 (_state.Map, _state.Tracker) = (_loading.Result, new RouteTracker(_loading.Result.Router));
-                _state.Images = new ProvinceImages(_state.Map.Province.Pyramid);
+                _state.Images = new ProvinceImages(_state.Map.Province);
                 _waypoints.Destinations = _state.Map.Province.Destinations;
                 Loaded?.Invoke(_state.Map);
             }

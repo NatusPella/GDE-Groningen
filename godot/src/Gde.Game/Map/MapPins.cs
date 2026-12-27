@@ -26,7 +26,7 @@ public static class MapOverlay
     {
         PinTone.Own => MapStyle.Green,
         PinTone.Sale => new Color("2a63c4"),
-        PinTone.Taken => MapStyle.Danger,
+        PinTone.Taken => new Color("6d655a"),
         PinTone.Ready => new Color("8a6d00"),
         _ => null,
     };
