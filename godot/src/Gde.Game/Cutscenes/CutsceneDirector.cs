@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game;
 using Gde.Game.Audio;
@@ -128,6 +129,8 @@ public partial class CutsceneDirector : Node3D
     /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
     public (double X, double Y)? Elsewhere => _film is { Travels: true } ? _view!.Focus(_time) : null;
 
+    private readonly SkipHold _hold = new();
+
     /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
     public void Skip()
     {
@@ -186,6 +189,7 @@ public partial class CutsceneDirector : Node3D
                 _plates.Wait(1);
                 _black.Color = Colors.Transparent;
             }
+            _hold.Reset();
             return;
         }
         if (_film is null)
@@ -200,7 +204,16 @@ public partial class CutsceneDirector : Node3D
                 return;
             }
         }
-        else _time += delta;
+        else
+        {
+            _time += delta;
+            if (GameInput.Shared is { } input && _hold.Step(input.Held("dialogue_skip"), delta))
+            {
+                Skip();
+                return;
+            }
+        }
+        _plates.Hold(_hold.Progress);
 
         if (_time >= _film!.Duration)
         {
@@ -238,6 +251,7 @@ public partial class CutsceneDirector : Node3D
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
+        _hold.Reset();
         _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         _view = new CutsceneView(film, here, _people, _models.Build);

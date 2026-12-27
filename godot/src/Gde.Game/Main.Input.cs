@@ -24,13 +24,12 @@ public partial class Main
     {
         if (_hud is null || !_ready) return;
         _combat?.Release(happened);
-        // a film or the waiting room has the screen: nothing but skipping and the pause menu
+        // a film or the waiting room has the screen: nothing but the pause menu; skipping is held, the director reads that
         var filming = _director?.Filming ?? false;
         if (filming || (_lan?.InLobby ?? false))
         {
             if (happened is InputEventKey { Echo: true } || _hud.MenuOpen || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) return;
             if (_input.Pressed(happened, "pause")) _hud.OpenMenu();
-            else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.Skip();
             return;
         }
         // a running game owns the wheel and photo keys too
