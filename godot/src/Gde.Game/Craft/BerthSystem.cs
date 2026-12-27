@@ -34,11 +34,13 @@ public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicle
     }
 
     /// <summary>Has the ground of the berths that come up next read, so that placing a boat does not wait for the disk.</summary>
-    public void Prefetch(Gde.Terrain.TerrainWorld terrain, WorldPos at)
+    public bool Prefetch(Gde.Terrain.TerrainWorld terrain, WorldPos at)
     {
+        var ready = true;
         for (var i = 0; i < berths.Length; i++)
             if (!_placed[i] && Math.Abs(berths[i].X - at.X) < Ahead && Math.Abs(berths[i].Y - at.Y) < Ahead)
-                terrain.Ready(berths[i].X, berths[i].Y);
+                ready &= terrain.Ready(berths[i].X, berths[i].Y);
+        return ready;
     }
 
     private void Place(Berth berth)

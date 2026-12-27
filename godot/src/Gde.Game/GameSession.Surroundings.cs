@@ -63,12 +63,25 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
         }
     }
 
-    /// <summary>True when the ground around the point is in; asks for it otherwise. For the loading screen.</summary>
+    /// <summary>
+    /// True when the ground the first ticks around this point ask about is in; asks for it otherwise. For the loading
+    /// screen, so without the limit on reads at once.
+    /// </summary>
     public bool TerrainReady(double x, double y)
     {
         var terrain = World.Terrain!;
         terrain.TakeRequested();
-        return terrain.Ready(x, y);
+        var ready = true;
+        var (west, south) = TerrainWorld.TileOf(x - PrefetchReach, y - PrefetchReach);
+        var (east, north) = TerrainWorld.TileOf(x + PrefetchReach, y + PrefetchReach);
+        for (var a = west; a <= east; a++)
+        for (var b = south; b <= north; b++)
+        {
+            if (terrain.IsLoaded(a, b)) continue;
+            terrain.Request(a, b);
+            ready = false;
+        }
+        return Craft.Berths.Prefetch(terrain, new WorldPos(x, y)) && ready;
     }
 
     ProgressVehicle? IProgressSurroundings.Vehicle(PlayerId player) => Vehicles.VehicleOf(player) is { } v
