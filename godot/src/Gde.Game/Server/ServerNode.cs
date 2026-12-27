@@ -7,6 +7,7 @@ using Gde.Core;
 using Gde.Game.Multiplayer;
 using Gde.Net;
 using Gde.Net.Online;
+using Gde.World;
 using Godot;
 
 namespace Gde.Game.Server;
@@ -125,8 +126,8 @@ public partial class ServerNode : Node
         string Folder(string option, string fallback) =>
             Path.GetFullPath(_args.GetValueOrDefault(option) is { Length: > 0 } path ? path : fallback);
         var world = _args.GetValueOrDefault("--world") ?? System.Environment.GetEnvironmentVariable("GDE_WORLD");
-        world = Path.GetFullPath(world is { Length: > 0 } ? world : GamePaths.Data("world"));
-        if (!File.Exists(Path.Combine(world, "index.json"))) return Fail("server.no_world", world);
+        world = Path.GetFullPath(world is { Length: > 0 } ? world : GamePaths.Data("wereld"));
+        if (WorldData.Missing(world, pictures: false) is { } missing) return Fail("server.no_world", Path.Combine(world, missing));
         var saves = Folder("--saves", ProjectSettings.GlobalizePath("user://server-saves"));
 
         var settings = new ServerSettings(saves)

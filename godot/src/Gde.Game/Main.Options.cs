@@ -1,3 +1,4 @@
+using Gde.World;
 using Gde.Core;
 using Gde.Game.Atmosphere;
 using Gde.Game.Menu;
@@ -151,8 +152,13 @@ public partial class Main
     /// <summary>Without a built world there is nothing to play; say so instead of stopping on a black screen.</summary>
     private bool WorldPresent(string data, string world)
     {
-        if (File.Exists(Path.Combine(data, "manifest.json")) && File.Exists(Path.Combine(world, "index.json"))) return true;
-        AddChild(new LoadingScreen(Texts.Load(), () => GetTree().Quit()) { Error = "ui.load.no_world" });
+        var missing = WorldData.Missing(world, pictures: false) is { } part ? Path.Combine(world, part)
+            : WorldData.Missing(data) is { } baked ? Path.Combine(data, baked)
+            : null;
+        if (missing is null) return true;
+        GD.PushError($"incomplete world: {missing}");
+        var present = File.Exists(Path.Combine(data, "manifest.json")) || File.Exists(Path.Combine(world, "index.json"));
+        AddChild(new LoadingScreen(Texts.Load(), () => GetTree().Quit()) { Error = present ? "ui.load.incomplete_world" : "ui.load.no_world" });
         SetProcess(false);
         return false;
     }

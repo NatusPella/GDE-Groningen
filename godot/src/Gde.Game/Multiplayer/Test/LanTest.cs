@@ -57,7 +57,7 @@ public partial class LanTest : Node
         foreach (var page in pages.Values) AddChild(page());
         if (!_hosting) return;
 
-        var data = _args.GetValueOrDefault("--data") ?? Path.Combine(world, "../city");
+        var data = _args.GetValueOrDefault("--data") ?? world;
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         var (x, y) = new RoutePath(manifest.Route).At(0);
         _session.Simulation.Join(new PlayerId(1), "");

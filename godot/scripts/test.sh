@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the tests. World tests run when a built world is found, otherwise they are skipped.
+# Runs the tests. World tests run when the world is baked (bake.sh), otherwise they are skipped.
 # Usage: test.sh [--dry-run] [name filter]
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -13,13 +13,12 @@ for arg in "$@"; do
 done
 
 need_dotnet
-if world="$(find_world)"; then
-    export GDE_WORLD="$world"
-    echo "Wereld: $world"
-elif [ -n "${GDE_WORLD:-}" ]; then
-    exit 1
+if [ -f "$WORLD_DIR/index.json" ]; then
+    export GDE_WORLD="$WORLD_DIR"
+    echo "Wereld: $WORLD_DIR"
 else
-    echo "Geen gebouwde wereld: de wereldtests worden overgeslagen."
+    unset GDE_WORLD
+    echo "Geen gebakken wereld (bake.sh): de wereldtests worden overgeslagen."
 fi
 cd "$GODOT_DIR"
 run "$DOTNET" run --project tests/Gde.Tests -- "$filter"

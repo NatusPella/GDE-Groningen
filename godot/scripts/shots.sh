@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Takes one picture per scene of the built game and writes an index.html next to them. Meant for a Linux runner
 # under xvfb (.github/workflows/godot-beelden.yml): it opens a game window, so never run it on the owner's PC.
-# Needs the built game, imported assets, a built world (GDE_WORLD) and baked tiles.
+# Needs the built game, imported assets, the baked world (bake.sh).
 # Usage: shots.sh [--dry-run] [--list] [--scenes=name,prefix*] [output directory]
 # GDE_RENDERER: vulkan (default, falls back to opengl3 when the first scene gives no picture) or opengl3.
 # It does not judge how things look: it fails only when no scene at all gave a picture.
@@ -62,11 +62,10 @@ if [ "$list" = 1 ]; then
     exit 0
 fi
 
-world="${GDE_WORLD:-}"
-if [ -z "$world" ]; then world="$(find_world)" || die "geen gebouwde wereld; zet GDE_WORLD."; fi
+world="$WORLD_DIR"
 if [ "$DRY_RUN" != 1 ]; then
     command -v "$GODOT" >/dev/null 2>&1 || die "Godot (.NET) niet gevonden: $GODOT."
-    [ -f "$PROVINCE_DIR/manifest.json" ] || [ -f "$CITY_DIR/manifest.json" ] || die "geen gebakken tegels; draai eerst bake.sh."
+    [ -f "$WORLD_DIR/manifest.json" ] || die "geen gebakken tegels; draai eerst bake.sh."
     mkdir -p "$out"
 fi
 

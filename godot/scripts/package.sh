@@ -23,10 +23,8 @@ need_godot
 # the version of the release: for the handshake of playing together and the update notice
 version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
 [ -n "$version" ] || die "geen versienummer in desktop/package.json."
-world="$(find_world)" || die "geen gebouwde wereld; zet GDE_WORLD."
-if [ -f "$PROVINCE_DIR/manifest.json" ]; then tiles=provincie
-elif [ -f "$CITY_DIR/manifest.json" ]; then tiles=city
-else die "geen gebakken tegels; draai eerst bake.sh."; fi
+[ -f "$WORLD_DIR/manifest.json" ] || die "geen gebakken wereld; draai eerst bake.sh."
+! grep -q '"TestArea":true' "$WORLD_DIR/manifest.json" || die "data/wereld is een proefgebied; bak eerst de hele wereld met bake.sh."
 [ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
@@ -91,9 +89,7 @@ run mkdir -p "$pack/data" "$pack/game/models" "$pack/game/data" "$pack/game/img"
 run cp -R "$GODOT_DIR/data-src" "$GODOT_DIR/text" "$pack/"
 if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else printf '%s\n' "$version" > "$pack/VERSION"; fi
 # -L: the data folders may be links
-run cp -RL "$world" "$pack/data/world"
-run cp -RL "$GODOT_DIR/data/$tiles" "$pack/data/$tiles"
-if [ -f "$GODOT_DIR/data/interiors/shapes.bin" ]; then run cp -RL "$GODOT_DIR/data/interiors" "$pack/data/interiors"; fi
+run cp -RL "$WORLD_DIR" "$pack/data/wereld"
 run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
 # the pictures of the start and loading screen
 run mkdir -p "$pack/game/img"
@@ -102,8 +98,6 @@ run cp -R "$REPO_DIR/game/models/mensen" "$REPO_DIR/game/models/dieren" "$pack/g
 run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
 # the parking bays: without it the game silently has no parking rules
 run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$pack/game/data/"
-# the fuel stations of the province: the terrain looks for them next to the world
-run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
 # the recordings of a child are not used (no minors), so they do not travel either
 run rm -rf "$pack/game/audio/voicelines/lines/kind"
 # the licences and notices that have to travel with the game (fonts, icons, sounds, models)
@@ -118,7 +112,7 @@ if [ "$DRY_RUN" != 1 ]; then
     missing=0
     for need in LICENSE LICENSE-CONTENT.md NOTICE.md licenses/OFL-AtkinsonHyperlegible.txt licenses/OFL-BarlowCondensed.txt \
         licenses/OFL-BigShouldersDisplay.txt licenses/OFL-BebasNeue.txt licenses/MIT-phosphor-icons.txt \
-        game/fonts/input/LICENSE-Kenney.txt docs/LICENTIES.md docs/AUDIO-LICENTIES.md licenses/GODOT-COPYRIGHT.txt VERSION data-src text data/world/index.json "data/$tiles/manifest.json" data/facilities.json \
+        game/fonts/input/LICENSE-Kenney.txt docs/LICENTIES.md docs/AUDIO-LICENTIES.md licenses/GODOT-COPYRIGHT.txt VERSION data-src text data/wereld/index.json data/wereld/manifest.json data/wereld/facilities.json data/wereld/interiors/shapes.bin \
         game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
         game/audio/police game/audio/npc game/fonts game/img/laad game/models/mensen game/models/dieren \
         game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz; do

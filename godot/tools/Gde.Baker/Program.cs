@@ -8,7 +8,7 @@ var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).T
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
 {
-    Console.Error.WriteLine("usage: Gde.Baker <built world directory with index.json> <output directory> [--province] [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>] [--details=<file of detail_export.mjs>]");
+    Console.Error.WriteLine("usage: Gde.Baker <world of world_export.mjs> <output directory> --js-world=<built world of the JavaScript game> [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>] [--details=<file of detail_export.mjs>]");
     return 1;
 }
 
@@ -16,17 +16,19 @@ var (input, output) = (paths[0], paths[1]);
 var game = options.GetValueOrDefault("--game") ?? FindGame();
 if (game is null) Console.Error.WriteLine("warning: game directory not found, no measured facade colours (use --game=)");
 var clock = Stopwatch.StartNew();
-// --province bakes the city and the whole province (index-provincie.json), else only the city tiles
-var source = new Source(input, options.ContainsKey("--province"));
+var source = new Source(input);
+// the exporters run the rules of the JavaScript game, so they read its own build of the world
+var jsWorld = options.GetValueOrDefault("--js-world") ?? input;
 var tiles = source.Tiles.ToList();
+// --only is a test area for a developer: the same code and output, only fewer tiles, and the manifest says so
 if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.Split(',').Contains(t.Key)).ToList();
 var heights = source.Heights(source.Tiles);
 var rules = new BuildingRules(game);
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
-var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, input, output);
-var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, input, !options.ContainsKey("--province"));
-var details = LoadDetails(options.GetValueOrDefault("--details"), game, input, !options.ContainsKey("--province"), output);
+var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, jsWorld, output);
+var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld);
+var details = LoadDetails(options.GetValueOrDefault("--details"), game, jsWorld, output);
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
@@ -53,9 +55,9 @@ Parallel.ForEach(tiles, tile =>
     var farPath = Path.Combine(far, tile.Key + ".gtl");
     BakedTileFile.Write(farPath, [baker.Far()]);
 
-    // the drive test stays in and around the city, where the route has to start
+    // the drive test stays round the middle, where the route has to start
     var drivable = new List<Point[]>();
-    if (tile.City && tables.TryGetValue(Gdt.Roads, out var rd))
+    if (WorldIndex.InCore(tile.I, tile.J) && tables.TryGetValue(Gdt.Roads, out var rd))
         for (var r = 0; r < rd.Rows; r++)
         {
             var points = rd.Points("pts", r);
@@ -107,7 +109,7 @@ var horizonBytes = WriteHorizon(Path.Combine(output, "horizon"), horizon);
 var route = new Route();
 foreach (var (_, list) in routeRoads.OrderBy(t => t.Item1, StringComparer.Ordinal))
     foreach (var points in list) route.Add(points);
-var manifest = new BakedManifest(tiles.Select(t => new BakedTileEntry(t.Key, t.I, t.J)).ToList(), route.Drive(8000));
+var manifest = new BakedManifest(tiles.Select(t => new BakedTileEntry(t.Key, t.I, t.J)).ToList(), route.Drive(8000), tiles.Count < source.Tiles.Count);
 File.WriteAllText(Path.Combine(output, "manifest.json"), JsonSerializer.Serialize(manifest));
 Console.WriteLine(JsonSerializer.Serialize(new
 {
@@ -190,12 +192,11 @@ static Heroes LoadLandmarks(string? file, string? game, string input, string out
         catch (System.ComponentModel.Win32Exception) { }
         finally { File.Delete(export); }
     }
-    Console.Error.WriteLine("warning: no landmark models (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --landmarks=)");
-    return Heroes.None;
+    throw new InvalidOperationException("no landmark models (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --landmarks=)");
 }
 
 // signs, shops and marinas follow the rules of the JavaScript game (scenery_export.mjs)
-static Scenery LoadScenery(string? file, string? game, string input, bool cityOnly)
+static Scenery LoadScenery(string? file, string? game, string input)
 {
     if (file is not null) return Scenery.Load(file);
     var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "scenery_export.mjs"));
@@ -205,7 +206,6 @@ static Scenery LoadScenery(string? file, string? game, string input, bool cityOn
         try
         {
             var arguments = new List<string> { "--max-old-space-size=8000", script, input, export };
-            if (cityOnly) arguments.Add("--city");
             using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
             node.WaitForExit();
             if (node.ExitCode == 0) return Scenery.Load(export);
@@ -217,12 +217,11 @@ static Scenery LoadScenery(string? file, string? game, string input, bool cityOn
             File.Delete(export + ".street");
         }
     }
-    Console.Error.WriteLine("warning: no street furniture, signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
-    return Scenery.None;
+    throw new InvalidOperationException("no street furniture, signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
 }
 
 // platforms, horeca, parking, the sea and the rest of the game's world (detail_export.mjs)
-static Details LoadDetails(string? file, string? game, string input, bool cityOnly, string output)
+static Details LoadDetails(string? file, string? game, string input, string output)
 {
     // the numbers of the export, for the coverage test; a failed export must not leave those of an earlier one
     var counts = Path.GetFullPath(Path.Combine(output, "details.counts.json"));
@@ -240,7 +239,6 @@ static Details LoadDetails(string? file, string? game, string input, bool cityOn
         {
             var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts,
                 "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")) };
-            if (cityOnly) arguments.Add("--city");
             using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
             node.WaitForExit();
             if (node.ExitCode == 0) return Details.Load(export);
@@ -248,8 +246,7 @@ static Details LoadDetails(string? file, string? game, string input, bool cityOn
         catch (System.ComponentModel.Win32Exception) { }
         finally { File.Delete(export); }
     }
-    Console.Error.WriteLine("warning: no platforms, horeca fronts, parking or sea (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --details=)");
-    return Details.None;
+    throw new InvalidOperationException("no platforms, horeca fronts, parking or sea (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --details=)");
 }
 
 static string? FindGame()

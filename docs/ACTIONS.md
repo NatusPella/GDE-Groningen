@@ -96,7 +96,7 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 
 **Godot zelf** wordt alleen in deze workflows gedownload (nieuw ten opzichte van het JavaScript-spel): `.github/actions/godot-setup` haalt Godot 4.8 (.NET) en zo nodig de exportsjablonen (ca. 1,1 GB) van `github.com/godotengine/godot-builds`, met vaste versie en sha256. Een nieuwe Godot-versie is daar aanpassen, samen met `Godot.NET.Sdk` in `Gde.Game.csproj`. Voor de export komen de .NET-runtimepakketten van nuget.org; de beelden installeren Xvfb en Mesa met `apt-get`.
 
-**De wereld** staat niet in git. `.github/actions/godot-wereld` pakt `gde-world.tgz` uit een artifact van de run, een `world-build`-run of een release (standaard de nieuwste), dezelfde bronnen als het JavaScript-spel. De tegels worden daarna in de run gebakken (`godot/scripts/bake.sh`, met Node en de vastgepinde three.js). Zonder wereld slaan de wereldtests zichzelf over.
+**De wereld** staat niet in git. `.github/actions/godot-wereld` pakt `gde-world.tgz` uit een artifact van de run, een `world-build`-run of een release (standaard de nieuwste), dezelfde bronnen als het JavaScript-spel. De hele wereld wordt daarna in de run gebakken (`godot/scripts/bake.sh` naar `godot/data/wereld`, ADR 0111, met Node, de vastgepinde three.js en de luchtfoto van PDOK voor de tegels die nog geen grondkleur hebben). Zonder wereld slaan de wereldtests zichzelf over.
 
 **Proeven** (de coördinator pusht):
 

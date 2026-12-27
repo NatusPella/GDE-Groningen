@@ -34,9 +34,7 @@ public sealed partial class TerrainWorld
     {
         var world = new TerrainWorld();
         world.AddIndex(worldDirectory, "index.json");
-        // the rest of the province; the city's own tiles come first
-        if (File.Exists(Path.Combine(worldDirectory, "index-provincie.json"))) world.AddIndex(worldDirectory, "index-provincie.json");
-        var facilities = Path.Combine(worldDirectory, "..", "facilities.json");
+        var facilities = Path.Combine(worldDirectory, "facilities.json");
         if (File.Exists(facilities)) world._stations = FuelStations.Read(facilities);
         return world;
     }

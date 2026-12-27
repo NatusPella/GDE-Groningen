@@ -296,4 +296,4 @@ public static class BakedTileFile
 
 public sealed record BakedTileEntry(string Key, int I, int J);
 
-public sealed record BakedManifest(List<BakedTileEntry> Tiles, List<double[]> Route);
+public sealed record BakedManifest(List<BakedTileEntry> Tiles, List<double[]> Route, bool TestArea = false);

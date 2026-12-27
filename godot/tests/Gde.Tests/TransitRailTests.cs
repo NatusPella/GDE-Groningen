@@ -302,7 +302,7 @@ public static class TransitRailTests
     {
         var world = Check.World();
         var lines = ServiceLine.LoadBusLines(File.ReadAllText(Path.Combine(world, "provincie-bus.json")));
-        var buses = new BusSystem(lines, new Clock { DaySeconds = 700 }, File.ReadAllText(Path.Combine(world, "index-provincie.json")));
+        var buses = new BusSystem(lines, new Clock { DaySeconds = 700 }, File.ReadAllText(Path.Combine(world, "index.json")));
         Check.That(lines.Count > 100 && buses.Stops.Count > 1000 && buses.Stops.All(s => s.Place.Length > 0), $"{lines.Count} lines {buses.Stops.Count} stops");
         var near = new BusView[64];
         Check.That(buses.Near(new WorldPos(0, 0), 3000, near) > 0, "no bus in the city");

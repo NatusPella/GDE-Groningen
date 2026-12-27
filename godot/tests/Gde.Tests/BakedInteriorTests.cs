@@ -34,13 +34,13 @@ public static class BakedInteriorTests
     [Test]
     public static void BakedRoomsCanBeWalkedAndDrawn()
     {
-        var directory = Path.Combine(Root(), "data", "interiors");
+        var directory = Path.Combine(Root(), "data", "wereld", "interiors");
         var store = BakedStore.Open(directory);
         if (store is null) return;
         var random = new Gde.Core.DeterministicRandom(5);
         var rooms = 0;
         var shut = new List<string>();
-        foreach (var file in Directory.GetFiles(directory, "c_*.gin").Order().Take(12))
+        foreach (var file in Directory.GetFiles(directory, "*.gin").OrderByDescending(f => new FileInfo(f).Length).ThenBy(f => f).Take(12))
         {
             var name = Path.GetFileNameWithoutExtension(file);
             Check.That(store.ReadTile(name), name);

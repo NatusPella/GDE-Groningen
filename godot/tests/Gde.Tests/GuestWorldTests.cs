@@ -38,7 +38,7 @@ public static class GuestWorldTests
 
         // on to a field: the guest reads its parcels itself, the same ones as the host
         var folder = Check.World();
-        var map = WorldCountrysideMap.Load(folder, File.Exists(Path.Combine(folder, "index-provincie.json")) ? "index-provincie.json" : "index.json");
+        var map = WorldCountrysideMap.Load(folder);
         // the biggest meadow of the Westerkwartier
         var meadow = Enumerable.Range(-20, 12).SelectMany(i => Enumerable.Range(0, 10).Select(j => map.Read(i, j)))
             .SelectMany(t => t?.Parcels ?? []).Where(p => p.Use == ParcelUse.Meadow).MaxBy(p => p.Area)!;

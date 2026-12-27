@@ -2,8 +2,8 @@
 GODOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="$(cd "$GODOT_DIR/.." && pwd)"
 GAME_DIR="$GODOT_DIR/src/Gde.Game"
-CITY_DIR="$GODOT_DIR/data/city"
-PROVINCE_DIR="$GODOT_DIR/data/provincie"
+# the one world of the bake (ADR 0111): the world itself and its baked tiles
+WORLD_DIR="$GODOT_DIR/data/wereld"
 # GDE_OS overrides the detection: macos, windows (Git Bash) or linux
 if [ -z "${GDE_OS:-}" ]; then
     case "$(uname -s)" in
@@ -42,17 +42,15 @@ need_dotnet() {
     command -v "$DOTNET" >/dev/null 2>&1 || die ".NET 10 niet gevonden; installeer het of zet DOTNET_ROOT."
 }
 
-# Prints the first built world (directory with index.json); fails when there is none.
+# Prints the built world of the JavaScript game that bake.sh reads; fails when there is none.
 find_world() {
     if [ -n "${GDE_WORLD:-}" ]; then
         [ -f "$GDE_WORLD/index.json" ] || die "GDE_WORLD heeft geen index.json: $GDE_WORLD"
         (cd "$GDE_WORLD" && pwd)
         return
     fi
-    local dir
-    for dir in "$GODOT_DIR/data/world" "$REPO_DIR/desktop/build/game/world"; do
-        [ -f "$dir/index.json" ] && { echo "$dir"; return; }
-    done
+    local dir="$REPO_DIR/desktop/build/game/world"
+    [ -f "$dir/index.json" ] && { echo "$dir"; return; }
     return 1
 }
 

@@ -46,7 +46,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     /// <summary>Roads shut to everything but walkers, the same for every player.</summary>
     public RoadClosures Closures { get; }
     /// <summary>The roads of the city, read once: the map routes over the same graph. Never changed after loading.</summary>
-    public NavGraph CityGraph { get; }
+    public NavGraph CoreRoads { get; }
     private bool _settled;
 
     /// <summary>Routes over the whole province. Loading starts at the first use and takes a few seconds in the background.</summary>
@@ -58,7 +58,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         WorldDirectory = worldDirectory;
         GameDirectory = gameDirectory ?? Path.GetFullPath(Path.Combine(dataDirectory, "..", "..", "game"));
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
-        var graph = CityGraph = NavGraph.Load(worldDirectory);
+        var graph = CoreRoads = NavGraph.Load(worldDirectory);
         Closures = RoadClosures.Load(dataDirectory);
         Closures.Apply(graph);
         _fleetMix = FleetMix.Load(dataDirectory);

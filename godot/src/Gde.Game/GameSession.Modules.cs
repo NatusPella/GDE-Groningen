@@ -78,11 +78,11 @@ public sealed partial class GameSession
     {
         string Data(string name) => Path.Combine(dataDirectory, name);
         // slow and independent of the simulation: read on the side
-        var transit = Task.Run(() => LoadTransit(dataDirectory));
+        var transit = Task.Run(LoadTransit);
         var buildings = Task.Run(() =>
         {
             var content = InteriorContent.Load(Data("interiors"));
-            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(dataDirectory, "..", "data", "interiors")));
+            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index, Path.Combine(WorldDirectory, "interiors")));
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
@@ -147,8 +147,7 @@ public sealed partial class GameSession
         AddExploration();
 
         CountrysideData = CountrysideData.Load(Data("countryside"));
-        var countryIndex = File.Exists(Path.Combine(WorldDirectory, "index-provincie.json")) ? "index-provincie.json" : "index.json";
-        Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory, countryIndex), this, this);
+        Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory), this, this);
         Simulation.Add(Countryside);
 
         AddWildlife();
@@ -170,7 +169,7 @@ public sealed partial class GameSession
         Simulation.Add(Playlists);
 
         Transit = transit.GetAwaiter().GetResult();
-        if (Transit is not null) AddTransit(dataDirectory, Transit);
+        AddTransit(dataDirectory, Transit);
 
         AddEconomyExtras();
         AddBooksAndChains();
@@ -190,17 +189,13 @@ public sealed partial class GameSession
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
     }
 
-    private TransitData? LoadTransit(string dataDirectory)
-    {
-        if (!File.Exists(Path.Combine(WorldDirectory, "index-provincie.json"))) return null;
-        return TransitData.Load(WorldDirectory, GameDirectory);
-    }
+    private TransitData LoadTransit() => TransitData.Load(WorldDirectory, GameDirectory);
 
     private void AddTransit(string dataDirectory, TransitData transit)
     {
         var plan = TrainPlan.Build(RailData.Load(WorldDirectory), transit.Timetable, File.ReadAllText(Path.Combine(dataDirectory, "transit", "network.json")));
         Trains = new TrainSystem(plan, Clock, Economy.Wallet);
-        Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index-provincie.json")));
+        Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index.json")));
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);

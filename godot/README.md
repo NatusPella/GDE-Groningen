@@ -27,7 +27,7 @@ Modellen, audio en lettertypen komen uit `game/` van de JavaScript-game (`GamePa
 - Godot 4.8 (.NET-versie). macOS: in `/Applications/Godot_mono.app`. Windows (de scripts draaien in Git Bash) en
   Linux: op het PATH als `godot-mono` of `godot`. Anders: zet `GODOT` op het programmabestand.
 - .NET 10 SDK (`DOTNET_ROOT` als hij niet vanzelf wordt gevonden).
-- Een gebouwde wereld (een map met `index.json`). Gezocht in deze volgorde: `GDE_WORLD`, `godot/data/world`,
+- Een gebouwde wereld van de JavaScript-game (een map met `index.json`) om uit te bakken: `GDE_WORLD`, anders
   `desktop/build/game/world`.
 
 Is er geen wereld, dan bouwt `play.sh` hem met `node desktop/build.mjs`. Daarvoor zijn de OSM-gegevens in
@@ -56,21 +56,27 @@ Godot-installatie wijst.
 ## Bakken
 
 ```bash
-godot/scripts/bake.sh [wereldmap]     # --city: alleen de stad
+godot/scripts/bake.sh [wereldmap van de JavaScript-game]
 ```
 
-Heeft de wereld `index-provincie.json`, dan bakt het de hele provincie naar `data/provincie`, anders de stad
-naar `data/city`. Voor herkenningspunten, borden, winkels en al het straatmeubilair (voortuinen, fietsen, kliko's,
-terrassen, zwerfafval, vangrails, portalen) draait de baker code van de JavaScript-game: dat
-vraagt Node en `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`). Ontbreekt dat, dan bakt hij zonder, met een
-waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De spelregels lezen daarnaast de
-`.gdt`-wereld zelf, dus die blijft nodig (ADR 0104).
+Er is één wereld: de provincie, met de stad als plek daarin (ADR 0111). De bake schrijft altijd alles naar
+`data/wereld`: de wereld met één `index.json` (de twee indices van de JavaScript-bouw samengevoegd), de gebakken
+tegels en de interieurs. Dat is de enige map die het spel, de server, de tests en het pakket lezen. Ontbreekt er iets,
+dan zegt het spel dat de wereld niet compleet is.
+
+Nodig: Node, `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`; herkenningspunten, borden, winkels en straatmeubilair
+komen uit code van de JavaScript-game) en de luchtfotocache (`data/cache/luchtfoto` van deze repo of die van de
+bronwereld, of `GDE_AERIAL_DIR`), zodat elke tegel dezelfde grondkleur krijgt. Ontbreekt dat, dan stopt de bake.
+
+Voor ontwikkelaars: `bake.sh --proefgebied=234_581,235_581` bakt alleen die tegels met beeld, met dezelfde code in
+dezelfde map; het spel kent daar geen aparte stand voor en `package.sh` weigert zo'n map. `play.sh` bakt opnieuw als de
+wereld of de baker is gewijzigd.
 
 De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
 JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
 Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond gebouwen (zelf uitgerekend) en de
-grondkleur uit de luchtfoto, als de wereld die heeft (BLOB `gk1`, gezet door `scripts/world/groundcolor_bake.mjs`;
-de gepinde stadstegels hebben hem standaard niet).
+grondkleur uit de luchtfoto (BLOB `gk1`, afgeleid door `scripts/world/groundcolor_bake.mjs`; `world_export.mjs` vult
+hem aan voor de tegels die de JavaScript-bouw zonder laat).
 
 Gras, weides en akkers krijgen hun detail in de shader (`Nature/ground.gdshaderinc`: pollen en sprieten, sloten en
 trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen als planten, tot 280 m als bosjes
@@ -78,7 +84,7 @@ trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen a
 
 De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
 het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
-(onderdeel van `bake.sh`) schrijft ze naar `data/interiors`. Zonder die map plant de port eenvoudiger eigen kamers.
+(onderdeel van `bake.sh`) schrijft ze naar `data/wereld/interiors`.
 
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
 (bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
@@ -129,7 +135,7 @@ Een rijproef met metingen: start het spel met `-- --bench=90` (zie [FASE0.md](FA
 Een sessie zonder speler: het spel zelf, headless (ADR 0110). Eerst bouwen (`dotnet build godot/Gde.slnx`).
 
 ```bash
-godot --headless --path godot/src/Gde.Game -- --server --world=<wereldmap> [--config=server.config.json]
+godot --headless --path godot/src/Gde.Game -- --server --world=<gebakken wereld> [--config=server.config.json]
 ```
 
 Opties: `--help`. Commando's tijdens het draaien: `status`, `spelers`, `code`, `opslaan`, `blokkeer speler-<n>`,

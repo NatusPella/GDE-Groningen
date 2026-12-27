@@ -107,12 +107,6 @@ public sealed class TransitData
 
         var bridges = new Dictionary<(long, long), BridgeSpan>();
         ReadTiles(worldDirectory, index.RootElement, bridges, tracks);
-        var provincePath = Path.Combine(worldDirectory, "index-provincie.json");
-        if (File.Exists(provincePath))
-        {
-            using var province = JsonDocument.Parse(File.ReadAllText(provincePath));
-            ReadTiles(worldDirectory, province.RootElement, bridges, null);
-        }
 
         var real = Path.Combine(gameDirectory, "data", "dienstregeling_groningen.json");
         var busPath = Path.Combine(worldDirectory, "provincie-bus.json");
@@ -156,16 +150,17 @@ public sealed class TransitData
 
     private const int RailSection = 6, MetaSection = 20;
 
-    // Movable roads become bridge spans; the city's tiles also give the track yards.
-    private static void ReadTiles(string directory, JsonElement index, Dictionary<(long, long), BridgeSpan> bridges, List<(double X, double Y)[]>? tracks)
+    // Movable roads become bridge spans; the tiles round the middle also give the track yards (further out the rails of
+    // provincie-land.json have the track).
+    private static void ReadTiles(string directory, JsonElement index, Dictionary<(long, long), BridgeSpan> bridges, List<(double X, double Y)[]> tracks)
     {
-        var blobs = new List<byte[]>();
+        var blobs = new List<(byte[] Bytes, bool Core)>();
         foreach (var tile in index.GetProperty("tiles").EnumerateObject())
             if (tile.Value.TryGetProperty("n", out var n) && (n.TryGetProperty("roads", out _) || n.TryGetProperty("rails", out _)))
-                blobs.Add(Blob(directory, index, tile.Value));
-        foreach (var tables in blobs.AsParallel().AsOrdered().Select(RoadsAndRails))
+                blobs.Add((Blob(directory, index, tile.Value), WorldIndex.InCore(tile.Value.GetProperty("i").GetInt32(), tile.Value.GetProperty("j").GetInt32())));
+        foreach (var (tables, core) in blobs.AsParallel().AsOrdered().Select(b => (RoadsAndRails(b.Bytes), b.Core)))
         {
-            if (tracks is not null && tables.TryGetValue(RailSection, out var rails))
+            if (core && tables.TryGetValue(RailSection, out var rails))
                 for (var r = 0; r < rails.Rows; r++)
                 {
                     var points = rails.Points("pts", r);

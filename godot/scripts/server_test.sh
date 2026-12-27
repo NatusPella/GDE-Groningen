@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # End to end, all headless on this machine: a dedicated server (the game with -- --server) and two clients.
-# Usage: server_test.sh [output directory]   (needs GDE_WORLD or a built world, and a built Gde.Game)
+# Usage: server_test.sh [output directory]   (needs the baked world and a built Gde.Game)
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 out="${1:-$GODOT_DIR/reports/server-test}"
-world="$(find_world)" || die "geen gebouwde wereld; zet GDE_WORLD."
+world="$WORLD_DIR"
+[ -f "$world/manifest.json" ] || die "geen gebakken wereld; draai eerst bake.sh."
 rm -rf "$out"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"

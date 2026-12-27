@@ -58,17 +58,12 @@ public sealed class NavGraph
         }
     }
 
-    /// <summary>Loads the given tiles of a built world directory; without keys the city tiles.</summary>
+    /// <summary>Loads the given tiles of a world directory; without keys those round the middle (<see cref="WorldIndex.CoreM"/>).</summary>
     public static NavGraph Load(string worldDirectory, IEnumerable<string>? tileKeys = null)
     {
         var index = WorldIndex.Open(worldDirectory);
-        var tiles = index.Tiles.Values;
-        if (tileKeys is null) tiles = tiles.Where(t => t.City);
-        else
-        {
-            var keys = tileKeys.ToHashSet();
-            tiles = tiles.Where(t => keys.Contains(t.Key));
-        }
+        var keys = tileKeys?.ToHashSet();
+        var tiles = keys is null ? index.Core : index.Tiles.Values.Where(t => keys.Contains(t.Key));
         var graph = new NavGraph();
         var seen = new HashSet<(long, long, long, long)>();
         foreach (var tile in WorldIndex.Read(tiles.OrderBy(t => (t.I, t.J)))) graph.Add(tile.Roads, seen);
