@@ -1,11 +1,21 @@
+using Gde.Anim;
+using Gde.Combat;
 using Gde.Core;
 using Gde.Pedestrians;
 using Godot;
+using Pose = Gde.Pedestrians.Pose;
 
 namespace Gde.Game.Characters;
 
 /// <summary>What a person is doing; picks the animation.</summary>
-public enum CharacterAction : byte { Move, Sit, SitTalk, Talk, Wave, Crouch, Down, Dance }
+public enum CharacterAction : byte
+{
+    Move, Sit, SitTalk, Talk, Wave, Crouch, Down, Dance, Phone, Drink, Eat, Photo, Clap, HandsUp, Read, LookAround, Interact,
+    /// <summary>Getting in, and then not drawn: the vehicle shows who is in it.</summary>
+    Drive,
+    /// <summary>A passenger sitting with the hands on the lap.</summary>
+    Passenger,
+}
 
 /// <summary>
 /// Draws all people: skinning on the GPU from a pose texture, one multimesh per body part and level of detail.
@@ -15,7 +25,7 @@ public enum CharacterAction : byte { Move, Sit, SitTalk, Talk, Wave, Crouch, Dow
 /// </summary>
 public partial class CharacterRenderer : Node3D
 {
-    private const float Near = 15, Middle = 45, Far = 170, Blend = 0.25f;
+    private const float Near = 15, Middle = 45, Far = 170;
     private const int Stride = 20;
     private static readonly Aabb Everywhere = new(new Vector3(-5000, -20, -5000), new Vector3(10000, 200, 10000));
 
@@ -35,12 +45,39 @@ public partial class CharacterRenderer : Node3D
         public int Seed = int.MinValue;
         public AgeGroup Age;
         public WorldPos Position, Previous;
-        public double Heading, PreviousHeading, Speed, Time, FromTime;
+        public double Heading, PreviousHeading, Speed;
         public CharacterAction Action;
-        public CharacterClip Clip = CharacterClip.Idle, From;
-        public float Fade;
         public int Seen;
+        public required Animator Anim;
+        public bool Fresh = true, Player, Airborne;
+        public double Height, VerticalSpeed, LastHeading;
+        public float Turn, Gaze, Override, Time, Interacting;
+        public Gde.Anim.Clip OverrideClip;
+        public PoseMix Mix;
+        public CharacterRagdolls.Body? Body;
+        /// <summary>The last blow: which way it threw and how.</summary>
+        public Vector2 Blow;
+        public RagdollKind BlowKind = RagdollKind.Collapse;
+        public float BlowAge = 10;
     }
+
+    /// <summary>What a player does besides walking, heard from the events every client gets.</summary>
+    private sealed class Cue
+    {
+        public Posture Posture;
+        public bool Down, Right;
+    }
+
+    private readonly Dictionary<int, Cue> _cues = [];
+    private CharacterRagdolls _ragdolls = null!;
+    private HandItems _items = null!;
+    private int _upperMask, _hips;
+
+    /// <summary>Ground height and water under a point, for jumping, swimming and falling; without it everyone stands on their feet.</summary>
+    public Func<WorldPos, (double Ground, bool Water)>? Surface { get; set; }
+
+    private static readonly string[] UpperBones =
+        ["Abdomen", "Torso", "Chest", "Neck", "Head", "ShoulderL", "UpperArmL", "LowerArmL", "WristL", "ShoulderR", "UpperArmR", "LowerArmR", "WristR"];
 
     private CharacterRig[] _rigs = [];
     // rig, slot, part, level
@@ -77,6 +114,12 @@ public partial class CharacterRenderer : Node3D
         var shader = GD.Load<Shader>("res://Characters/character.gdshader");
         _batches = new Batch[_rigs.Length][][][];
         _materials = new Material[_rigs.Length];
+        _ragdolls = new CharacterRagdolls(_rigs);
+        _items = new HandItems(this);
+        // both rigs have the same skeleton
+        var names = _rigs[0].BoneNames;
+        _hips = Array.IndexOf(names, "Hips");
+        _upperMask = UpperBones.Aggregate(0, (mask, bone) => mask | 1 << Array.IndexOf(names, bone));
         for (var r = 0; r < _rigs.Length; r++)
         {
             var rig = _rigs[r];
@@ -85,6 +128,15 @@ public partial class CharacterRenderer : Node3D
             var texture = ImageTexture.CreateFromImage(Image.CreateFromData(rig.BoneCount * CharacterRig.TexelsPerBone, rig.PoseRows, false, Image.Format.Rgbaf, bytes));
             var material = new ShaderMaterial { Shader = shader };
             material.SetShaderParameter("poses", texture);
+            material.SetShaderParameter("live_poses", _ragdolls.Textures[r]);
+            material.SetShaderParameter("upper_mask", _upperMask);
+            material.SetShaderParameter("hips_bone", _hips);
+            foreach (var (uniform, bone) in (ReadOnlySpan<(string, string)>)[("abdomen", "Abdomen"), ("neck", "Neck"), ("head", "Head")])
+            {
+                var index = Array.IndexOf(rig.BoneNames, bone);
+                material.SetShaderParameter(uniform + "_bone", index);
+                if (uniform != "head") material.SetShaderParameter(uniform + "_bind", rig.BindPositions[index]);
+            }
             material.SetShaderParameter("skin_tones", CharacterLook.SkinPalette(_wardrobe).Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
             material.SetShaderParameter("hair_colors", CharacterLook.HairPalette(_wardrobe).Select(c => new Vector3(c.R, c.G, c.B)).ToArray());
             _materials[r] = material;
@@ -153,7 +205,7 @@ public partial class CharacterRenderer : Node3D
     /// <summary>A player character, every frame, already smoothed by the caller. Stays until <see cref="Hide"/>.</summary>
     public void Show(PlayerId player, WorldPos position, double heading, double speed, int seed, CharacterAction action = CharacterAction.Move)
     {
-        var person = _shown.GetValueOrDefault(player.Value) ?? (_shown[player.Value] = New(player.Value));
+        var person = Shown(player);
         (person.Previous, person.PreviousHeading) = (position, heading);
         person.Extras?.QueueFree();
         (person.Extras, person.Style) = (null, "");
@@ -163,18 +215,89 @@ public partial class CharacterRenderer : Node3D
     /// <summary>A dressed player character, every frame. Stays until <see cref="Hide"/>.</summary>
     public void Show(PlayerId player, WorldPos position, double heading, double speed, PersonStyle style, CharacterAction action = CharacterAction.Move)
     {
-        var person = _shown.GetValueOrDefault(player.Value) ?? (_shown[player.Value] = New(player.Value));
+        var person = Shown(player);
         (person.Previous, person.PreviousHeading) = (position, heading);
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
         if (person.Style == style.Key) return;
         (person.Style, person.Look, person.Seed) = (style.Key, CharacterLook.From(_rigs, style), int.MinValue);
+        Identify(person, player.Value);
         person.Extras?.QueueFree();
         AddChild(person.Extras = CharacterExtras.Build(_rigs[person.Look.Rig], style));
     }
 
+    private Person Shown(PlayerId player)
+    {
+        if (_shown.TryGetValue(player.Value, out var person)) return person;
+        person = _shown[player.Value] = New(player.Value);
+        person.Player = true;
+        return person;
+    }
+
     public void Hide(PlayerId player)
     {
-        if (_shown.Remove(player.Value, out var person)) person.Extras?.QueueFree();
+        if (!_shown.Remove(player.Value, out var person)) return;
+        person.Extras?.QueueFree();
+        if (person.Body is { } body) _ragdolls.Release(body);
+    }
+
+    /// <summary>
+    /// Blows, shots, falls and postures, from the events a host and a guest both get: nothing extra goes over the network.
+    /// </summary>
+    public void Hear(IEvent happened)
+    {
+        switch (happened)
+        {
+            case MeleeSwung swung:
+                var fighter = CueOf(swung.Player);
+                fighter.Right = !fighter.Right;
+                StrikePlayer(swung.Player, fighter.Right ? Gde.Anim.Clip.PunchCross : Gde.Anim.Clip.PunchJab, 0.6f);
+                break;
+            case WeaponFired fired:
+                if (_shown.TryGetValue(fired.Player.Value, out var shooter))
+                {
+                    shooter.Anim.Request(UpperAction.Aim, 2);
+                    shooter.Anim.Strike(Gde.Anim.Clip.PistolShoot, 0.35f);
+                }
+                break;
+            case PlayerHurt hurt:
+                StrikePlayer(hurt.Player, Gde.Anim.Clip.HitChest, 0.33f);
+                if (_shown.TryGetValue(hurt.Player.Value, out var struck)) Blow(struck, hurt.DirX, hurt.DirY, hurt.Kind);
+                break;
+            case PlayerKnockedDown down:
+                CueOf(down.Player).Down = true;
+                break;
+            case PlayerRevived up:
+                CueOf(up.Player).Down = false;
+                break;
+            case PostureChanged posture:
+                CueOf(posture.Player).Posture = posture.Posture;
+                break;
+            case NpcHit npc:
+                if (!_walkers.TryGetValue(npc.Target.Value, out var walker)) break;
+                Blow(walker, npc.DirX, npc.DirY, npc.Kind);
+                walker.Anim.Strike(npc.Kind == DamageKind.Bullet ? Gde.Anim.Clip.HitHead : Gde.Anim.Clip.HitChest, 0.4f);
+                break;
+        }
+    }
+
+    private Cue CueOf(PlayerId player) => _cues.TryGetValue(player.Value, out var cue) ? cue : _cues[player.Value] = new Cue();
+
+    private void StrikePlayer(PlayerId player, Gde.Anim.Clip clip, float seconds)
+    {
+        if (_shown.TryGetValue(player.Value, out var person)) person.Anim.Strike(clip, seconds);
+    }
+
+    private static void Blow(Person person, double x, double y, DamageKind kind)
+    {
+        person.Blow = new Vector2((float)x, (float)y);
+        (person.BlowKind, person.BlowAge) = (kind switch
+        {
+            DamageKind.Vehicle => RagdollKind.Hit,
+            DamageKind.Bullet => RagdollKind.Shot,
+            DamageKind.Melee => RagdollKind.Punch,
+            DamageKind.Blast => RagdollKind.Blast,
+            _ => RagdollKind.Collapse,
+        }, 0);
     }
 
     public static CharacterAction ActionOf(in PedestrianView w) => w.Mood switch
@@ -186,18 +309,46 @@ public partial class CharacterRenderer : Node3D
             Pose.Down => CharacterAction.Down,
             Pose.Crouch => CharacterAction.Crouch,
             Pose.Sit => CharacterAction.Sit,
-            Pose.Wave => CharacterAction.Wave,
-            Pose.Talk or Pose.Gesture or Pose.Angry or Pose.Sing => CharacterAction.Talk,
-            Pose.Music or Pose.Clap => CharacterAction.Dance,
-            _ => CharacterAction.Move,
+            Pose.Wave or Pose.Frisbee => CharacterAction.Wave,
+            Pose.Talk or Pose.Gesture or Pose.Angry or Pose.Sing or Pose.Vend => CharacterAction.Talk,
+            Pose.Music => CharacterAction.Dance,
+            Pose.Clap => CharacterAction.Clap,
+            Pose.Phone or Pose.Call => CharacterAction.Phone,
+            Pose.Drink => CharacterAction.Drink,
+            Pose.Eat => CharacterAction.Eat,
+            Pose.Photo => CharacterAction.Photo,
+            Pose.HandsUp => CharacterAction.HandsUp,
+            Pose.Read => CharacterAction.Read,
+            Pose.LookAround or Pose.Watch => CharacterAction.LookAround,
+            Pose.HandOver => CharacterAction.Interact,
+            _ => w.Mood == Mood.Film ? CharacterAction.Photo : w.Mood == Mood.Call ? CharacterAction.Phone
+                : w.Mood == Mood.Angry ? CharacterAction.Talk : CharacterAction.Move,
         },
     };
 
-    private static Person New(long id) => new() { Id = id, Time = (id * 0.6180339887 % 1) * 8 };
+    // the golden ratio spreads the clocks, so that nobody moves in step
+    private static Person New(long id)
+    {
+        var offset = (float)(Math.Abs(id * 0.6180339887) % 1);
+        var person = new Person { Id = id, Time = offset * 8, Anim = new Animator(offset * 8) };
+        return person;
+    }
+
+    // one in ten is left handed; half take the other idle
+    private static void Identify(Person person, int seed)
+    {
+        var hash = unchecked((uint)seed * 2654435761u);
+        person.Anim.LeftHanded = hash % 10 == 0;
+        person.Anim.IdleClip = (hash >> 8 & 1) == 0 ? Gde.Anim.Clip.Idle : Gde.Anim.Clip.IdleNeutral;
+    }
 
     private void Update(Person person, WorldPos position, double heading, double speed, int seed, AgeGroup age, CharacterAction action)
     {
-        if (person.Seed != seed || person.Age != age) (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
+        if (person.Seed != seed || person.Age != age)
+        {
+            (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
+            Identify(person, seed);
+        }
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
     }
 
@@ -208,6 +359,7 @@ public partial class CharacterRenderer : Node3D
             foreach (var slot in rig)
                 foreach (var part in slot)
                     foreach (var batch in part) { if (batch is not null) batch.Count = 0; }
+        _items.Begin();
 
         // in the space of this node, which need not be the scene's
         var view = IsInsideTree() ? GlobalTransform.AffineInverse() * camera.GlobalTransform : camera.Transform;
@@ -219,8 +371,14 @@ public partial class CharacterRenderer : Node3D
             if (person.Seen != _tick) _gone.Add(id);
             else Add(person, blend, originX, originY, eye, forward, delta);
         }
-        foreach (var id in _gone) _walkers.Remove(id);
+        foreach (var id in _gone)
+        {
+            if (_walkers[id].Body is { } body) _ragdolls.Release(body);
+            _walkers.Remove(id);
+        }
         foreach (var person in _shown.Values) Add(person, 1, originX, originY, eye, forward, delta);
+        _ragdolls.Upload();
+        _items.End();
 
         foreach (var rig in _batches)
             foreach (var slot in rig)
@@ -233,29 +391,226 @@ public partial class CharacterRenderer : Node3D
                     }
     }
 
+    /// <summary>One step of this person's state machine, from what is known of them.</summary>
+    private AnimParams Animate(Person person, CharacterRig rig, WorldPos at, float delta)
+    {
+        var action = person.Action;
+        var cue = person.Player ? _cues.GetValueOrDefault((int)person.Id) : null;
+        if (cue is not null)
+        {
+            if (cue.Down) action = CharacterAction.Down;
+            else if (action == CharacterAction.Move && (cue.Posture & Posture.Crouch) != 0) action = CharacterAction.Crouch;
+            else if (action == CharacterAction.Move && (cue.Posture & Posture.Wave) != 0) action = CharacterAction.Wave;
+        }
+
+        var p = new AnimParams
+        {
+            Speed = (float)person.Speed / person.Look.Scale,
+            Crouch = action == CharacterAction.Crouch,
+            Seated = action is CharacterAction.Sit or CharacterAction.SitTalk or CharacterAction.Passenger,
+            Talk = action is CharacterAction.Talk or CharacterAction.SitTalk,
+            Knocked = action == CharacterAction.Down,
+            Vehicle = action == CharacterAction.Drive ? VehicleSeat.Car : VehicleSeat.None,
+        };
+        if (delta > 0)
+        {
+            person.Turn = (float)(Math.IEEERemainder(person.Heading - person.LastHeading, Math.Tau) / delta);
+            person.LastHeading = person.Heading;
+        }
+        p.Turn = person.Fresh ? 0 : person.Turn;
+
+        // players jump and swim: both follow from where they are
+        if (person.Player && Surface is not null && delta > 0 && !p.Seated && p.Vehicle == VehicleSeat.None)
+        {
+            var (ground, water) = Surface(at);
+            // more than a jump above the ground is an upper floor, not the air
+            var airborne = at.Height - ground is > 0.08 and < 2 && !water;
+            var rise = person.Fresh ? 0 : (at.Height - person.Height) / delta;
+            person.VerticalSpeed = rise;
+            p.VerticalSpeed = (float)rise;
+            p.Jump = airborne && !person.Airborne && rise > 1;
+            p.Airborne = airborne && !p.Jump;
+            p.Water = water && at.Height - ground < 0.5;
+            person.Airborne = airborne;
+            person.Height = at.Height;
+        }
+
+        if (action == CharacterAction.Wave) p.Emote = person.Speed < 0.3;
+        if (action == CharacterAction.Interact && (person.Interacting += delta) < 0.9f) p.Interact = InteractKind.Open;
+        else if (action != CharacterAction.Interact) person.Interacting = 0;
+
+        if (person.Fresh)
+        {
+            // who appears sitting, lying or driving did not just sit down, fall or get in
+            if (p.Knocked) person.Anim.Force(AnimState.Knockdown);
+            else if (p.Seated) person.Anim.Force(AnimState.Sit);
+            else if (p.Vehicle != VehicleSeat.None) person.Anim.Force(AnimState.Drive);
+            person.Fresh = false;
+        }
+        person.Anim.Step(p, delta, rig.Times);
+
+        var upper = action switch
+        {
+            CharacterAction.Phone => UpperAction.Phone,
+            CharacterAction.Drink => UpperAction.Drink,
+            CharacterAction.Eat => UpperAction.Eat,
+            CharacterAction.Photo => UpperAction.Photo,
+            CharacterAction.Clap => UpperAction.Clap,
+            CharacterAction.HandsUp => UpperAction.HandsUp,
+            CharacterAction.Read => UpperAction.Read,
+            CharacterAction.Talk => UpperAction.Talk,
+            CharacterAction.Wave => UpperAction.Wave,
+            _ => UpperAction.None,
+        };
+        // a lease: it runs out by itself when the reason is gone
+        if (upper != UpperAction.None) person.Anim.Request(upper, 0.15f);
+
+        // dancing and sitting with the hands on the lap are not states of the machine: a clip that fades over it
+        var clip = action switch
+        {
+            CharacterAction.Dance => Gde.Anim.Clip.Dance,
+            CharacterAction.Passenger => Gde.Anim.Clip.Passenger,
+            _ => (Gde.Anim.Clip?)null,
+        };
+        if (clip is { } wanted) person.OverrideClip = wanted;
+        person.Override = Mathf.MoveToward(person.Override, clip is null ? 0 : 1, delta * 4);
+        return p;
+    }
+
+    /// <summary>The three heaviest clips of the body and the upper layer, as rows of the pose texture.</summary>
+    private static PoseMix Mixed(Person person, CharacterRig rig, in AnimParams p)
+    {
+        Span<ClipSample> samples = stackalloc ClipSample[Animator.MaxSamples + 1];
+        var count = person.Anim.Sample(samples[..Animator.MaxSamples], p, rig.Times);
+        if (person.Override > 0)
+        {
+            for (var i = 0; i < count; i++) samples[i] = samples[i] with { Weight = samples[i].Weight * (1 - person.Override) };
+            var seconds = rig.Times.Seconds[(int)person.OverrideClip];
+            samples[count++] = new ClipSample(person.OverrideClip, person.Time / seconds % 1, person.Override);
+        }
+        var all = samples[..count];
+        for (var i = 0; i < Math.Min(3, count); i++)
+            for (var j = i + 1; j < count; j++)
+                if (all[j].Weight > all[i].Weight) (all[i], all[j]) = (all[j], all[i]);
+        var total = 0f;
+        for (var i = 0; i < Math.Min(3, count); i++) total += all[i].Weight;
+
+        var mix = new PoseMix { Row0 = count > 0 ? Row(rig, all[0]) : 0 };
+        if (count > 1) (mix.Row1, mix.Weight1) = (Row(rig, all[1]), all[1].Weight / total);
+        if (count > 2) (mix.Row2, mix.Weight2) = (Row(rig, all[2]), all[2].Weight / total);
+        var upper = person.Anim.SampleUpper(rig.Times);
+        if (upper.Weight > 0) (mix.UpperRow, mix.UpperWeight) = (Row(rig, upper), upper.Weight);
+        return mix;
+    }
+
+    private static int Row(CharacterRig rig, in ClipSample sample)
+    {
+        var range = rig.Clips[(int)sample.Clip];
+        return range.First + (int)(Math.Clamp(sample.Phase, 0, 0.9999f) * (range.Frames - 1));
+    }
+
+    /// <summary>Starts, moves or ends the ragdoll of who is down; true while it owns the figure.</summary>
+    private bool Fall(Person person, WorldPos at, bool near, float delta)
+    {
+        var down = person.Action == CharacterAction.Down || (person.Player && _cues.GetValueOrDefault((int)person.Id) is { Down: true });
+        if (person.Body is not { } body)
+        {
+            // only who is seen falling: somebody already lying plays the last frame of the falling clip
+            if (!down || !near || Surface is null || person.Anim.State != AnimState.Knockdown || person.Anim.Time > 0.05f) return false;
+            body = _ragdolls.Start(person.Look.Rig, person.Mix, at, person.Heading, person.Look.Scale * person.Look.Width, person.Look.Scale, _upperMask, _hips);
+            if (body is null) return false;
+            person.Body = body;
+            var blow = person.BlowAge < 0.5f ? person.Blow.Normalized() : Vector2.Zero;
+            var speed = person.BlowKind switch { RagdollKind.Hit => 5f, RagdollKind.Blast => 6f, RagdollKind.Collapse => 0f, _ => 2.5f };
+            // without a blow the legs carry on in the direction they went
+            var carry = blow == Vector2.Zero ? Vector2.FromAngle((float)person.Heading) * (float)person.Speed : blow * speed;
+            body.Ragdoll.Push(new System.Numerics.Vector3(carry.X, person.BlowKind is RagdollKind.Blast or RagdollKind.Hit ? 2 : 0, carry.Y),
+                person.BlowAge < 0.5f ? person.BlowKind : RagdollKind.Collapse, ((person.Id * 0.754877f) % 1f - 0.5f) * 0.8f);
+        }
+
+        var (height, _) = Surface!(at);
+        body.Down += delta;
+        if (down)
+        {
+            if (body.Ragdoll.Rising) return Stand(person, body);
+            body.Ragdoll.Advance(delta, (x, z) =>
+            {
+                var (ground, water) = Surface!(new WorldPos(body.Anchor.X + x, body.Anchor.Y + z, body.Anchor.Height));
+                return ((float)(ground - body.Anchor.Height), water);
+            });
+        }
+        else
+        {
+            if (!body.Ragdoll.Rising) body.Ragdoll.BeginGetUp((float)(height - body.Anchor.Height));
+            if (body.Ragdoll.StepGetUp(delta)) return Stand(person, body);
+        }
+        _ragdolls.Write(body);
+        return true;
+    }
+
+    private bool Stand(Person person, CharacterRagdolls.Body body)
+    {
+        _ragdolls.Release(body);
+        person.Body = null;
+        person.Anim.Force(person.Action == CharacterAction.Down ? AnimState.Knockdown : AnimState.Idle);
+        return false;
+    }
+
     private void Add(Person person, float blend, double originX, double originY, Vector3 eye, Vector3 forward, double delta)
     {
-        var at = new Vector3(
-            (float)(person.Previous.X + (person.Position.X - person.Previous.X) * blend - originX),
-            (float)(person.Previous.Height + (person.Position.Height - person.Previous.Height) * blend),
-            (float)(person.Previous.Y + (person.Position.Y - person.Previous.Y) * blend - originY));
+        var world = new WorldPos(
+            person.Previous.X + (person.Position.X - person.Previous.X) * blend,
+            person.Previous.Y + (person.Position.Y - person.Previous.Y) * blend,
+            person.Previous.Height + (person.Position.Height - person.Previous.Height) * blend);
+        var at = new Vector3((float)(world.X - originX), (float)world.Height, (float)(world.Y - originY));
         var rig = _rigs[person.Look.Rig];
-        var (row, fromRow, share) = Animate(person, rig, delta);
+        var step = (float)Math.Min(delta, 0.1);
+        person.Time += step;
+        person.BlowAge += step;
+        var p = Animate(person, rig, world, step);
 
         var to = at - eye;
         var distance = to.Length();
-        // far behind the camera only the shadow would be left
-        if (distance > Far || (distance > Near && to.Dot(forward) < 0))
+        // far behind the camera only the shadow would be left; who is behind the wheel is shown by the vehicle
+        if (distance > Far || (distance > Near && to.Dot(forward) < 0) || person.Anim.State is AnimState.Drive or AnimState.Ride)
         {
             if (person.Extras is not null) person.Extras.Visible = false;
+            if (person.Body is { } unseen) Stand(person, unseen);
             return;
         }
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
 
+        person.Mix = Mixed(person, rig, p);
+        // far away one clip is all anyone can see
+        if (level == 2) person.Mix = new PoseMix { Row0 = person.Mix.Row0 };
+
         var heading = person.PreviousHeading + Math.IEEERemainder(person.Heading - person.PreviousHeading, Math.Tau) * blend;
+        var lying = Fall(person, world, level < 2, step);
+        if (lying)
+        {
+            var body = person.Body!;
+            heading = body.Heading;
+            at = new Vector3((float)(body.Anchor.X - originX), (float)body.Anchor.Height, (float)(body.Anchor.Y - originY));
+            person.Mix = new PoseMix { Row0 = PoseMix.Live + body.Slot };
+        }
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2 - heading));
         var look = person.Look;
         float wide = look.Scale * look.Width, high = look.Scale;
+        // the swimming clips are measured at the origin: under way the body rides higher than treading water
+        if (person.Anim.State == AnimState.Swim) at.Y += p.Speed > 0.4f ? 0.22f : 0;
+
+        var gaze = lying ? 0 : Look(person, world, heading, level, step);
+        var jaw = 0;
+        if (level == 0 && p.Talk && !lying)
+            jaw = (int)Math.Round(7 * Math.Max(0, Math.Sin(person.Time * 11) * 0.6 + Math.Sin(person.Time * 4.3) * 0.4));
+        var mix = person.Mix;
+        var extra = (look.Skin * 128 + (int)look.Cover * 32 + look.Hair)
+            + Math.Clamp((int)Math.Round(gaze * 26) + 32, 0, 63) * 2048 + jaw * 131072
+            + (person.Age == AgeGroup.Elderly && !lying && !p.Seated && !p.Knocked ? 1048576 : 0);
+        static int Byte(float share) => Math.Clamp((int)(share * 255 + 0.5f), 0, 255);
+        float rows0 = mix.Row0 * 4096 + mix.Row1, rows1 = mix.Row2 * 4096 + mix.UpperRow;
+        float shares = Byte(mix.Weight1) * 65536 + Math.Min(Byte(mix.Weight2), 255 - Byte(mix.Weight1)) * 256 + Byte(mix.UpperWeight);
+
         for (var s = 0; s < 4; s++)
         {
             var slot = (PartSlot)s;
@@ -270,11 +625,49 @@ public partial class CharacterRenderer : Node3D
             if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))
                 color = slot switch { PartSlot.Body => kit.Shirt, PartSlot.Legs => kit.Trousers, _ => color };
             b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color is null ? 0 : 1;
-            b[16] = row; b[17] = fromRow; b[18] = share; b[19] = look.Skin * 128 + (int)look.Cover * 32 + look.Hair;
+            b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
         }
+
+        var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
+        var live = _ragdolls.Rows[look.Rig];
+        if (level < 2 && !lying) Hold(person, rig, instance, live);
         if (person.Extras is null) return;
         person.Extras.Visible = true;
-        person.Extras.Place(new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at), rig, row);
+        person.Extras.Place(instance, rig, person.Mix, live, _upperMask, _hips);
+    }
+
+    private void Hold(Person person, CharacterRig rig, Transform3D instance, float[] live)
+    {
+        var action = person.Anim.Upper;
+        if (action == UpperAction.None || person.Anim.UpperWeight < 0.5f || !AnimTable.Allows(action, person.Anim.State)) return;
+        var side = person.Anim.LeftHanded && action is UpperAction.Phone or UpperAction.Drink or UpperAction.Eat or UpperAction.Bag ? "L" : "R";
+        int wrist = Array.IndexOf(rig.BoneNames, "Wrist" + side), elbow = Array.IndexOf(rig.BoneNames, "LowerArm" + side);
+        Vector3 At(int bone) => person.Mix.Bone(rig, live, bone, _upperMask, _hips) * rig.BindPositions[bone];
+        var hand = At(wrist);
+        var palm = hand + (hand - At(elbow)).Normalized() * 0.075f;
+        _items.Add(action, instance * palm, instance.Basis);
+    }
+
+    /// <summary>A glance at a player close by (gait.js glanceAt), or looking around.</summary>
+    private float Look(Person person, WorldPos at, double heading, int level, float delta)
+    {
+        var target = 0.0;
+        if (level == 0 && !person.Player)
+        {
+            if (person.Action == CharacterAction.LookAround) target = Math.Sin(person.Time * 0.7) * 0.9;
+            else
+                foreach (var player in _shown.Values)
+                {
+                    double dx = player.Position.X - at.X, dy = player.Position.Y - at.Y;
+                    if (dx * dx + dy * dy > 16) continue;
+                    // positive is to the right; heading runs from east towards +y, which is clockwise seen from above
+                    var turn = Math.IEEERemainder(Math.Atan2(dy, dx) - heading, Math.Tau);
+                    if (Math.Abs(turn) < 1.9) target = Math.Clamp(turn, -1.2, 1.2);
+                    break;
+                }
+        }
+        person.Gaze += ((float)target - person.Gaze) * Math.Min(1, delta * 6);
+        return person.Gaze;
     }
 
     private static void Grow(Batch batch)
@@ -282,46 +675,5 @@ public partial class CharacterRenderer : Node3D
         var capacity = Math.Max(8, batch.Buffer.Length / Stride * 2);
         Array.Resize(ref batch.Buffer, capacity * Stride);
         batch.Mesh.InstanceCount = capacity;
-    }
-
-    private static (int Row, int FromRow, float Share) Animate(Person person, CharacterRig rig, double delta)
-    {
-        var clip = person.Action switch
-        {
-            CharacterAction.Sit => CharacterClip.Sit,
-            CharacterAction.SitTalk => CharacterClip.SitTalk,
-            CharacterAction.Talk => CharacterClip.Talk,
-            CharacterAction.Wave => CharacterClip.Wave,
-            CharacterAction.Crouch => CharacterClip.Crouch,
-            CharacterAction.Down => CharacterClip.Down,
-            CharacterAction.Dance => CharacterClip.Dance,
-            _ => person.Speed < 0.15 ? CharacterClip.Idle : person.Speed < 2.8 ? CharacterClip.Walk : CharacterClip.Run,
-        };
-        if (clip != person.Clip)
-        {
-            (person.From, person.FromTime, person.Fade) = (person.Clip, person.Time, 1);
-            person.Clip = clip;
-            // walking and running keep their phase, anything else starts at the beginning
-            if (clip is CharacterClip.Down or CharacterClip.Wave) person.Time = 0;
-        }
-        // the clips are made for one walking and one running speed: play faster or slower so the feet do not slide
-        var rate = clip switch
-        {
-            CharacterClip.Walk => person.Speed / (rig.WalkSpeed * person.Look.Scale),
-            CharacterClip.Run => person.Speed / (rig.RunSpeed * person.Look.Scale),
-            _ => 1,
-        };
-        person.Time += delta * rate;
-        person.Fade = Math.Max(0, person.Fade - (float)delta / Blend);
-        return (Row(rig, person.Clip, person.Time), Row(rig, person.From, person.FromTime), person.Fade);
-    }
-
-    private static int Row(CharacterRig rig, CharacterClip clip, double time)
-    {
-        var range = rig.Clips[(int)clip];
-        var phase = time / range.Duration;
-        // falling down happens once and stays; the last frame of every clip repeats the first
-        phase = clip == CharacterClip.Down ? Math.Min(phase, (range.Frames - 2.0) / (range.Frames - 1)) : phase - Math.Floor(phase);
-        return range.First + (int)(phase * (range.Frames - 1));
     }
 }

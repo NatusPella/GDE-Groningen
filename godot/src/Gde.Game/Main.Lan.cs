@@ -44,7 +44,7 @@ public partial class Main
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
-        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe };
+        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe, Surface = SurfaceUnder };
         // the walkers a guest hits are the host's
         _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;
         _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
@@ -156,6 +156,7 @@ public partial class Main
     private void EnterGuestWorld(WorldPos at)
     {
         _guestEntered = true;
+        _posture = default;
         Relocate(at);
     }
 
