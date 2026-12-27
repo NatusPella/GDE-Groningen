@@ -189,16 +189,20 @@ public partial class Main
         _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(status.Hour));
         _hud.Show(Startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
-        Beacon(status.Target);
+        var job = _sideJobs?.Controller;
+        var goalAt = job?.GoalAt ?? status.Target;
+        Beacon(goalAt);
         Guide(true);
-        if (_nav is not null) _nav.Objective = status.Target;
-        _hud.Target(status.Target, Focus, _cameraYaw);
+        if (_nav is not null) _nav.Objective = goalAt;
+        _hud.Target(goalAt, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);
         if (status.Question.Length > 0)
             goal += "\n" + T(status.Question) + string.Concat(status.Options.Select((o, i) => $"\n{i + 1}. {T(o)}"));
         if (status.Target is { } target) goal += $"\n{target.DistanceTo(Focus):0} m";
-        _hud.Goal(goal);
+        var shift = job?.GoalText(Focus);
+        _hud.Goal(shift ?? goal);
+        _hud.Shift(shift);
     }
 
     // The same order as Action() of the host. What moves (trains, traffic, animals) comes from the host's picture of

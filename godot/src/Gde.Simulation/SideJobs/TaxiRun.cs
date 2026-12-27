@@ -5,12 +5,18 @@ namespace Gde.SideJobs;
 /// <summary>Grunn Taxi: fetch a customer, stop next to them, bring them whole (and on time) to their address.</summary>
 public sealed class TaxiRun(SideJobDef def) : JobRun(def)
 {
-    public const double PickupRadius = 8, StopSpeed = 1.5, DropRadius = 8;
+    public const double PickupRadius = 8, StopSpeed = 1.5, DropRadius = 8, ReturnChance = 0.3;
+    public const int Offers = 3, Regulars = 3;
 
     private Fare _fare = null!;
     private WorldPos _from, _to;
     private bool _riding, _vomited;
     private double _comfort, _boarding, _distance, _hitWait;
+    // the offer of the dispatcher and the customers who were happy, both of this shift
+    private readonly Fare[] _offer = new Fare[Offers];
+    private readonly List<Fare> _regulars = [];
+    private int _offered, _choice;
+    private Fare? _returning;
 
     public Fare Fare => _fare;
     public double Comfort => _comfort;
@@ -18,17 +24,46 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
     public WorldPos From => _from;
     public WorldPos To => _to;
 
+    /// <summary>The customers on offer; the first is the returning one or the nearest.</summary>
+    public int OfferCount => _offered;
+    public bool Returning => _returning is not null && _fare == _returning;
+
     protected override void Start(RunContext c)
     {
-        var fares = c.Data.Routes.Fares;
         var here = c.Round == 0 ? Def.Start : c.LeaderPosition;
-        // one of the three nearest customers, never the same one twice in a row
-        var ordered = fares.Where(f => f != _fare).OrderBy(f => Point(c, f.From).DistanceTo(here)).Take(3).ToArray();
-        _fare = ordered[c.Random.Below(ordered.Length)];
-        _from = Point(c, _fare.From);
-        _to = Point(c, _fare.To[c.Random.Below(_fare.To.Length)]);
+        var last = _fare;
+        _returning = null;
+        if (_regulars.Count > 0 && c.Random.NextDouble() < ReturnChance)
+        {
+            var pick = _regulars[c.Random.Below(_regulars.Count)];
+            if (pick != last) _returning = pick;
+        }
+        _offered = 0;
+        if (_returning is not null) _offer[_offered++] = _returning;
+        foreach (var f in c.Data.Routes.Fares.Where(f => f != last && f != _returning).OrderBy(f => Point(c, f.From).DistanceTo(here)))
+        {
+            if (_offered == Offers) break;
+            _offer[_offered++] = f;
+        }
+        _choice = 0;
+        Take(c, _offer[0]);
+    }
+
+    private void Take(RunContext c, Fare fare)
+    {
+        _fare = fare;
+        _from = Point(c, fare.From);
+        _to = Point(c, fare.To[c.Random.Below(fare.To.Length)]);
         (_riding, _vomited, _comfort, _boarding, _hitWait) = (false, false, 100, 0, 0);
         _distance = _from.DistanceTo(_to);
+    }
+
+    /// <summary>Another customer from the offer, while on the way to the pickup.</summary>
+    public override void Adjust(RunContext c, PlayerId player, int direction)
+    {
+        if (_riding || Outcome is not null || player != c.Leader || _offered < 2) return;
+        _choice = (_choice + (direction < 0 ? _offered - 1 : 1)) % _offered;
+        Take(c, _offer[_choice]);
     }
 
     private static WorldPos Point(RunContext c, string id)
@@ -37,12 +72,19 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         return new WorldPos(p.X, p.Y);
     }
 
-    /// <summary>Seconds for the ride: a careful customer gets a slower clock, a streak a tighter one.</summary>
+    /// <summary>Seconds for the ride: a careful customer gets a slower clock, a streak a tighter one (game/js/taxistatus.js).</summary>
     public static double RideTime(Fare fare, double distance, int streak, int level)
     {
-        var speed = fare.Careful ? 9.0 : fare.Rush ? 12.0 : 10.0;
-        var tight = (1 - 0.03 * Math.Min(streak, 8)) * (1 - 0.02 * (level - 1));
-        return (distance * 1.4 / speed + 30) * Math.Max(0.7, tight);
+        var speed = fare.Rush ? 14.0 : fare.Careful ? 7.5 : 11.0;
+        var tight = (1 - 0.03 * Math.Min(streak, 8)) * (1 - 0.03 * (Math.Max(1, level) - 1));
+        return Math.Max(35, (distance * 1.45 / speed + (fare.Rush ? 10 : 28)) * tight);
+    }
+
+    private void Remember(Fare fare, double comfort)
+    {
+        _regulars.Remove(fare);
+        if (comfort >= 80) _regulars.Add(fare);
+        if (_regulars.Count > Regulars) _regulars.RemoveAt(0);
     }
 
     protected override void Tick(RunContext c)
@@ -67,10 +109,11 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         if (c.Speed > limit) _comfort = Math.Max(0, _comfort - (_fare.Careful ? 10 : 6) * c.Delta);
         if (_fare.Drunk && !_vomited && _comfort < 35) { _vomited = true; c.Say(Texts.TaxiSick); }
         if (!c.Near(_to, DropRadius) || c.Speed >= StopSpeed) return;
-        var tip = _comfort >= 80 ? 8 + c.Random.NextDouble() * 6 : _comfort >= 60 ? 4 + c.Random.NextDouble() * 4 : _comfort >= 40 ? 1 + c.Random.NextDouble() * 3 : 0;
+        var tip = _comfort >= 80 ? 8 + c.Random.NextDouble() * 8 : _comfort >= 50 ? 2 + c.Random.NextDouble() * 4 : 0;
+        Remember(_fare, _comfort);
         var pay = Math.Max(5, 12 + _distance / 35 + (_fare.Rush ? 10 : 0) - (_vomited ? 25 : 0));
         c.Say(new TextKey($"sidejobs.fare.{_fare.Id}.done"));
-        Complete(pay, tip + HelpTip, _comfort >= 80, _comfort >= 80 ? Texts.TaxiHappy : _comfort < 40 ? Texts.TaxiPale : Texts.Done);
+        Complete(pay, tip + HelpTip, _comfort >= 80 && !_vomited, _comfort >= 80 ? Texts.TaxiHappy : _comfort < 40 ? Texts.TaxiPale : Texts.Done);
     }
 
     public override void Describe(RunContext c, PlayerId player, SideJobView view)
@@ -80,5 +123,8 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         (view.AtMarker, view.Aboard) = _riding ? (SideJobLoad.None, SideJobLoad.Person) : (SideJobLoad.Person, SideJobLoad.None);
         (view.Done, view.Total, view.Quality) = (_riding ? 1 : 0, 2, _riding ? _comfort / 100 : null);
         view.Prompt = new TextKey($"sidejobs.fare.{_fare.Id}.who");
+        if (_riding || player != c.Leader) return;
+        if (Returning) view.Facts.Add(Texts.TaxiRegular);
+        if (_offered > 1) view.Facts.Add(Texts.TaxiOther);
     }
 }

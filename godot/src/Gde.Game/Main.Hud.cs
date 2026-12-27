@@ -35,7 +35,8 @@ public partial class Main
         var stage = Stage;
         var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
-        WorldPos? goalAt = target is null ? null : new WorldPos(target.X, target.Y);
+        var job = _sideJobs?.Controller;
+        WorldPos? goalAt = job?.GoalAt ?? (target is null ? null : new WorldPos(target.X, target.Y));
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
@@ -60,7 +61,9 @@ public partial class Main
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
-        _hud.Goal(goal);
+        var shift = job?.GoalText(Focus);
+        _hud.Goal(shift ?? goal);
+        _hud.Shift(shift);
     }
 
     // what a mission counts: how far, how long still and what the damage costs

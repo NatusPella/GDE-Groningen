@@ -31,6 +31,7 @@
   {"id": "marina-7", "vehicle": "kajuitboot", "x": -18218.8, "y": -13180, "heading": 0, "onWater": true},
     {"id": "fleet-sup", "vehicle": "boot-sup", "x": -352, "y": 452, "heading": 0, "onWater": true},
     {"id": "fleet-supwit", "vehicle": "boot-supWit", "x": -400, "y": 462, "heading": 0, "onWater": true},
+    {"id": "bruggenrace-sloep", "vehicle": "boot-sloepGrijs", "x": -33.03, "y": -251.81, "heading": 0, "onWater": true},
     {"id": "fleet-sloepgrijs", "vehicle": "boot-sloepGrijs", "x": 160, "y": -724, "heading": 0, "onWater": true},
     {"id": "fleet-skiff", "vehicle": "boot-skiff", "x": 178, "y": 6546, "heading": 0, "onWater": true},
     {"id": "fleet-acht", "vehicle": "boot-acht", "x": 1965, "y": -366, "heading": 0, "onWater": true},

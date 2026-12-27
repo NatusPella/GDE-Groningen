@@ -6,14 +6,15 @@ using Gde.Ui;
 namespace Gde.Game.Ui;
 
 /// <summary>
-/// What the goal bar says: the police while they are after you (route B), else a mission or shift of this player,
-/// else the next step of the story. A guest has no story of its own and shows what the game pushes.
+/// What the goal bar says: the police while they are after you (route B), else a mission of this player,
+/// else the shift of a side job, else the next step of the story. A guest has no story of its own and shows what the game pushes.
 /// </summary>
 public partial class Hud
 {
-    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed, string Progress) _goalKey;
+    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed, string Progress, string Shift) _goalKey;
     private GoalView? _goalView;
     private string _progress = "";
+    private string? _shift;
 
     /// <summary>What the running mission counts: how far, how long still and what the damage costs.</summary>
     public void Progress(string text) => _progress = text;
@@ -24,17 +25,18 @@ public partial class Hud
         var run = story?.MissionOf(_systems!.Player) ?? story?.ActivityOf(_systems!.Player);
         var step = story?.CurrentStep(_systems!.Player);
         // the pushed text carries the distance, which changes all the time: only used without a story
+        var shift = run is null ? string.Join('\n', HudText.GoalLines(_shift ?? "")) : "";
         var pushed = run is null && step is null ? input.ObjectiveText : null;
-        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed, run is null ? "" : _progress);
+        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed, run is null ? "" : _progress, shift);
         if (key != _goalKey)
         {
             _goalKey = key;
-            _goalView = GoalFor(run, step, input, pushed);
+            _goalView = GoalFor(run, step, input, pushed, shift);
         }
         _view.SetGoal(_goalView);
     }
 
-    private GoalView? GoalFor(StoryRun? run, StepDef? step, in HudInput input, string? pushed)
+    private GoalView? GoalFor(StoryRun? run, StepDef? step, in HudInput input, string? pushed, string shift)
     {
         if (input.Stars > 0)
             return new GoalView(HudIcon.Police, T(input.Phase == PolicePhase.Search ? "hud.police.hide" : "hud.police.shake"));
@@ -46,6 +48,11 @@ public partial class Hud
                 sub += (sub.Length > 0 ? "\n" : "") + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
             var (done, total) = HudText.Dots(run.Stage, run.Step.Stages.Length);
             return new GoalView(HudIcon.Mission, T(stage.Label ?? run.Step.Title), sub, done, total);
+        }
+        if (shift.Length > 0)
+        {
+            var parts = shift.Split('\n', 2);
+            return new GoalView(HudIcon.Goal, parts[0], parts.Length > 1 ? parts[1] : "");
         }
         if (step is not null) return new GoalView(HudIcon.Story, T(step.Title));
         var lines = HudText.GoalLines(pushed ?? "");

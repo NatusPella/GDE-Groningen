@@ -67,6 +67,8 @@ out('courses.json', {
     },
     hogelandrit: { radius: HL.radius, points: HL.checkpoints.map(pt) },
     kartbaan: { radius: 12, points: kart },
+    // the checkpoints under the eleven bridges and the finish (rondvaartchase.js, which needs a browser to load)
+    bruggen: { radius: 26, points: [[224.09, -280.18], [454.24, -58.47], [513.04, 103.64], [606.08, 275.25], [728.05, 498.73], [365.39, 756.36], [73.05, 840.68], [-196.58, 781.67], [-373.44, 324.51], [-451.86, 125.46], [-273.74, -139.16], [-33.03, -251.81]].map(([x, y]) => ({ x, y })) },
   },
 });
 

@@ -285,7 +285,8 @@ public static class StoryPlaythroughTests
 
         private void SideJob(string job)
         {
-            if (Riding is not null) Leave();
+            // the loaded van has to be driven, so the bot stays in it
+            if (Riding is not null && Jobs.RunOf(One) is not MovingRun { Stage: MovingRun.Phase.Drive }) Leave();
             if (Jobs.Data.Jobs[job].Night) Night();
             if (!Jobs.Describe(One, _view) || _view.Job != job)
             {
@@ -347,6 +348,14 @@ public static class StoryPlaythroughTests
                 case WatchRun w:
                     var (low, high) = WatchRun.Band(100 - _view.TimeLeft!.Value);
                     if (w.Volume != (low + high) / 2) Send(new SideJobAdjust(One, (low + high) / 2 - w.Volume));
+                    break;
+                case MovingRun m when m.Stage == MovingRun.Phase.Drive:
+                    if (_session is null) Send(new MoveCommand(One, m.New, 0));
+                    else if (Vehicles.Vehicles.FirstOrDefault(v => v.Spec.Id == Jobs.Data.Jobs[job].Vehicle) is { } van && Board(van.Id))
+                        (Riding!.X, Riding.Y) = (m.New.X, m.New.Y);
+                    break;
+                case MovingRun or DepotRun:
+                    if (_view.Marker is { } spot) { Go(spot); if (spot.DistanceTo(at) < 1) Send(new SideJobAct(One)); }
                     break;
                 case PaperRun:
                     if (_view.Marker is { } box) { Go(box); if (box.DistanceTo(at) < 0.5) Send(new SideJobAct(One)); }
