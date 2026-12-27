@@ -1,4 +1,10 @@
 {
+  "economy.stars.reason": "Sterren op je auto",
+  "economy.stars.earned": "Je auto valt op: {0}. Een opsteker van {1}.",
+  "economy.stars.2": "2 sterren",
+  "economy.stars.3": "3 sterren",
+  "economy.stars.4": "4 sterren",
+  "economy.stars.5": "5 sterren",
   "economy.career.allStarted": "De Duizendpoot",
   "economy.crop.aardappelen": "Aardappelen",
   "economy.crop.bieten": "Suikerbieten",

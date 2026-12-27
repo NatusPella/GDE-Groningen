@@ -29,6 +29,9 @@ public sealed record ConductorCase(string Id, ConductorOption[] Options);
 public sealed class TrainService
 {
     public const double Brake = 2.2, DoorsSeconds = 10, PlatformWindow = 60, MissBeyond = 40, StoppedSpeed = 0.25, BoardMinimum = 5, Fare = 0.7;
+    /// <summary>A traveller without a ticket buys one of the driver (kaartverkoop.js); each sale holds the doors longer.</summary>
+    public const double TicketPrice = 1.2, SellSeconds = 1.5, SellMostOpen = 20, TicketlessShare = 0.3;
+    public const int TicketlessMost = 4;
     public const int FaultlessBonus = 25, Capacity = 90, PlatformMost = 8, EarlyPenalty = 10, StopsAhead = 6;
     public const double SignalTrigger = 300, SignalWait = 5, SignalMostRed = 50, CrossingNear = 220, CrossingLimit = 15;
     public const double HeatLength = 260, HeatLimit = 18, BranchWait = 6, BranchMostRed = 45;
@@ -68,6 +71,8 @@ public sealed class TrainService
     public double ToStop { get; private set; } = double.PositiveInfinity;
     public int Riders { get; private set; }
     public int Boarded { get; private set; }
+    /// <summary>Who got in at the last stop without a ticket and has none yet.</summary>
+    public int Ticketless { get; private set; }
     public double Fares { get; private set; }
     /// <summary>What the signal or the track ahead says, for the board.</summary>
     public ServiceNotice? Ahead { get; private set; }
@@ -210,6 +215,7 @@ public sealed class TrainService
         _opened = time;
         _doorsUntil = Math.Max(time + DoorsSeconds, Math.Min(time + 25, stop.Departure));
         _served = stop;
+        Ticketless = TicketlessOf(stop.Board, stop.Seed);
         Note("0_1_punten_2_uit_3_in", stop.Name, Number(stop.Score), Number(stop.Alight), Number(stop.Board));
         Next();
     }
@@ -253,6 +259,24 @@ public sealed class TrainService
     {
         var points = Whole(Math.Max(0, average) * 0.5 + Math.Min(100, onTime) * 0.25 + Math.Min(100, safe) * 0.25 - faults * 5);
         return (points, points >= 85 ? 3 : points >= 65 ? 2 : points >= 45 ? 1 : 0);
+    }
+
+    /// <summary>Fixed per halt, so a repeat of the service sees the same travellers.</summary>
+    public static int TicketlessOf(int boarding, uint seed)
+    {
+        if (boarding <= 0) return 0;
+        var noise = unchecked((uint)((ulong)seed * 2654435761UL)) % 100 / 100.0;
+        return Math.Min(TicketlessMost, Math.Min(boarding, Whole(boarding * TicketlessShare + (noise < 0.5 ? 0 : 0.5))));
+    }
+
+    /// <summary>Sells one ticket; only with the doors open at the halt. Unsold rides along for free.</summary>
+    public bool SellTicket(double time)
+    {
+        if (Finished || Ticketless <= 0 || !DoorsOpen(time)) return false;
+        Ticketless--;
+        Fares = Math.Floor((Fares + TicketPrice) * 100 + 0.5) / 100;
+        _doorsUntil = Math.Min(_opened + SellMostOpen, Math.Max(_doorsUntil, time) + SellSeconds);
+        return true;
     }
 
     public void PressDoors(double time, double speed)

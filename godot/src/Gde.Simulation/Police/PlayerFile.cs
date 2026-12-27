@@ -14,6 +14,7 @@ internal sealed class PlayerFile
         Player = player;
         CameraWarned = new bool[cameras];
         CameraLast = new double[cameras];
+        CameraBest = new int[cameras];
         Array.Fill(CameraLast, Never);
     }
 
@@ -54,6 +55,8 @@ internal sealed class PlayerFile
     public double ResprayedAt = Never;
     public readonly bool[] CameraWarned;
     public readonly double[] CameraLast;
+    /// <summary>The highest km/h this player passed each post with.</summary>
+    public readonly int[] CameraBest;
 
     public double NextCar, NextFoot, NextMotor, NextHorse, NextRoadblock;
 
@@ -94,8 +97,12 @@ internal sealed class PlayerFile
         var cameras = new JsonArray();
         for (var i = 0; i < CameraWarned.Length; i++)
             if (CameraWarned[i]) cameras.Add(new JsonObject { ["i"] = i, ["at"] = CameraLast[i] });
+        var records = new JsonArray();
+        for (var i = 0; i < CameraBest.Length; i++)
+            if (CameraBest[i] > 0) records.Add(new JsonObject { ["i"] = i, ["kmh"] = CameraBest[i] });
         return new JsonObject
         {
+            ["records"] = records,
             ["player"] = Player.Value, ["stars"] = Stars, ["heat"] = Heat, ["heatAt"] = HeatAt,
             ["searching"] = Searching, ["hasHeading"] = HasHeading, ["heading"] = Heading,
             ["seenX"] = LastSeen.X, ["seenY"] = LastSeen.Y, ["centerX"] = SearchCenter.X, ["centerY"] = SearchCenter.Y,
@@ -127,6 +134,8 @@ internal sealed class PlayerFile
         KnownUntil = data["knownUntil"].Num(0);
         DisguisedAt = data["disguisedAt"].Num(0);
         ResprayedAt = data["resprayedAt"].Num(Never);
+        foreach (var record in data["records"].Items())
+            if (record["i"].Int() is var at && at >= 0 && at < CameraBest.Length) CameraBest[at] = Math.Clamp(record["kmh"].Int(), 0, 600);
         foreach (var camera in data["cameras"].Items())
         {
             var i = camera["i"].Int();
