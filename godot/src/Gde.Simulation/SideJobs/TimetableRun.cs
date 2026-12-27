@@ -9,11 +9,13 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
 
     private int _next, _onTime, _early;
     // at a halt: nobody gets on or off while the doors are shut
-    private bool _atStop, _doors;
+    private bool _atStop, _doors, _kneel;
     private double _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait;
 
     public int Next => _next;
     public double Comfort => _comfort;
+    public bool Doors => _doors;
+    public bool Kneeling => _kneel;
 
     private static NamedPoint[] Stops(RunContext c) => c.Data.Routes.BusStops;
     private NamedPoint Stop(RunContext c) => Stops(c)[_next % Stops(c).Length];
@@ -27,15 +29,29 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
     protected override void Start(RunContext c)
     {
         (_next, _onTime, _early, _clock, _due, _comfort, _dwell, _hold, _lateMax, _hitWait) = (1, 0, 0, 0, 0, 100, 0, 0, 0, 0);
-        (_atStop, _doors) = (false, false);
+        (_atStop, _doors, _kneel) = (false, false, false);
         Schedule(c);
     }
 
-    /// <summary>The action button at a halt opens and shuts the doors.</summary>
+    /// <summary>
+    /// The action button at a halt opens and shuts the doors, choice 1 lets the bus kneel (game/js/busbestuur.js).
+    /// The first two of the shift drive it together (driver and helper); the others can only ask for the next halt.
+    /// </summary>
     public override void Act(RunContext c, PlayerId player, int choice)
     {
-        if (player != c.Leader || !_atStop || c.Speed >= StopSpeed) return;
-        _doors = !_doors;
+        var role = c.Members.IndexOf(player);
+        if (role > 1)
+        {
+            c.Say(Texts.BusStopAsked);
+            return;
+        }
+        if (role < 0 || c.Speed >= StopSpeed) return;
+        if (choice == 1)
+        {
+            _kneel = !_kneel;
+            c.Say(_kneel ? Texts.BusKneel : Texts.BusRise);
+        }
+        else if (_atStop) _doors = !_doors;
     }
 
     protected override void Tick(RunContext c)
@@ -51,6 +67,7 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         var stop = Stop(c);
         var at = new WorldPos(stop.X, stop.Y);
         var late = _clock - _due;
+        if (_kneel && c.Speed > 2) _kneel = false;
         // driving off with the doors open: they slam shut
         if (_doors && c.Speed > SlamSpeed)
         {
@@ -77,7 +94,7 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         {
             // gone before everybody was aboard: the halt does not count yet
             if (c.Speed > 1.5) { _atStop = false; return; }
-            if (!_doors || (_dwell -= c.Delta) > 0) return;
+            if (!_doors || (_dwell -= c.Delta * (_kneel ? 1.5 : 1)) > 0) return;
             _lateMax = Math.Max(_lateMax, late);
             if (late <= LateOk) _onTime++;
         }

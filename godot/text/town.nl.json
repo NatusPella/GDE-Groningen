@@ -129,7 +129,7 @@
   "bus.role.passenger": "Passagier",
   "bus.status": "{0} · tevredenheid {1} van 100",
   "bus.stop": "Halte aangevraagd",
-  "jobs.vote.cast": "Je stem telt; wacht op de anderen.",
+  "jobs.vote.cast": "Er is een stem uitgebracht; wie nog niet koos, kiest nu.",
   "land.district.eemsdelta": "Eemsdelta",
   "land.district.hogeland": "Hogeland",
   "land.district.hunsingo": "Hunsingo",

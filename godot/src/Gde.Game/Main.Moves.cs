@@ -81,7 +81,8 @@ public partial class Main
     }
 
     // from inside, the own vehicle is replaced by its cabin
-    private bool Hidden(Vehicle v) => InCabin && v == MyVehicle && CockpitView.HasCabin(v.Spec);
+    // a boat stays visible around its helm
+    private bool Hidden(Vehicle v) => InCabin && v == MyVehicle && CockpitView.HasCabin(v.Spec) && v.Spec.Family != VehicleFamily.Boat;
 
     /// <summary>Through the eyes, on foot or behind the wheel. False when the camera outside is wanted.</summary>
     private bool EyeCamera()

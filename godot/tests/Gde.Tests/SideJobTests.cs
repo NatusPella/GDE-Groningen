@@ -274,6 +274,25 @@ public static class SideJobTests
     }
 
     [Test]
+    public static void TwoAtADeskVoteAndTheStarterBreaksATie()
+    {
+        var game = new Game(One, Two);
+        game.Start("studiestaat");
+        game.Do(new AnswerJobCommand(Two, game.Last<JobInvited>()!.Shift, true));
+        var desk = (DeskRun)game.Jobs.RunOf(One)!;
+        game.Move(One, desk.Target);
+        game.Move(Two, desk.Target);
+        for (var i = 0; i < 30 * 20 && !desk.Asking; i++) game.Step();
+        Check.That(desk.Asking, "asked");
+        Check.That(game.Jobs.Describe(One, game.View), "described");
+        var before = game.View.Done;
+        game.Do(new SideJobAct(Two, desk.RightChoice));
+        Check.That(game.Jobs.Describe(One, game.View) && game.View.Done == before, "one vote waits for the other");
+        game.Do(new SideJobAct(One, desk.RightChoice));
+        Check.That(game.Jobs.Describe(One, game.View) && game.View.Done == before + 1, "both voted");
+    }
+
+    [Test]
     public static void TheNextMemberTakesOverWhenTheStarterLeaves()
     {
         var game = new Game(One, Two);

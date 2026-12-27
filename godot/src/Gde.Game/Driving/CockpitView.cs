@@ -19,6 +19,9 @@ public partial class CockpitView : Node3D
     private Label _readout = null!;
     private CanvasLayer _readoutLayer = null!;
     private bool _adopted;
+    // the insides of buses, boats, aircraft and machines, built the first time they are used
+    private readonly Dictionary<string, Node3D> _others = [];
+    private Node3D? _shown;
 
     public override void _Ready()
     {
@@ -121,13 +124,16 @@ public partial class CockpitView : Node3D
         parent.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, Rotation = tilt, MaterialOverride = material });
 
     /// <summary>Whether this vehicle has a cabin to sit in: two wheelers are ridden in the open.</summary>
-    public static bool HasCabin(VehicleSpec spec) => !spec.TwoWheeled && spec.Family is not (VehicleFamily.Boat or VehicleFamily.Trailer);
+    public static bool HasCabin(VehicleSpec spec) => !spec.TwoWheeled && spec.Family != VehicleFamily.Trailer
+        // no inside in a canoe or on a water bike
+        && (spec.Family != VehicleFamily.Boat || (spec.Length >= 5 && spec.Width >= 1.8));
 
     /// <summary>Where the eyes of the driver are: ahead of the middle, to the left and above the ground.</summary>
     public static (float Ahead, float Left, float Up) Eye(VehicleSpec spec) => spec.Family switch
     {
         VehicleFamily.Truck or VehicleFamily.Bus => ((float)spec.Length / 2 - 0.9f, 0.5f, 2.35f),
         VehicleFamily.Tractor => (0, 0, 2.2f),
+        VehicleFamily.Boat => ((float)-spec.Length * 0.15f, 0.2f, spec.Length > 20 ? 4.2f : 1.9f),
         VehicleFamily.Motorcycle or VehicleFamily.Scooter or VehicleFamily.Bicycle => (0.1f, 0, 1.55f),
         _ => (0.1f, 0.38f, 1.22f),
     };
@@ -136,7 +142,18 @@ public partial class CockpitView : Node3D
     public void Cabin((Vector3 At, double Heading, VehicleSpec Spec, Color Paint, double Steer)? seat)
     {
         _cabin.Visible = seat is not null;
+        if (_shown is not null) _shown.Visible = false;
         if (seat is not var (at, heading, spec, paint, steer)) return;
+        if (Cabins.Has(spec.Family))
+        {
+            _cabin.Visible = false;
+            if (!_others.TryGetValue(spec.Id, out var other)) AddChild(_others[spec.Id] = other = Cabins.Build(spec));
+            _shown = other;
+            other.Visible = true;
+            other.Position = at;
+            other.Rotation = new Vector3(0, (float)(heading + Math.PI), 0);
+            return;
+        }
         _cabin.Position = at;
         _cabin.Rotation = new Vector3(0, (float)(heading + Math.PI), 0);
         // a cab over the engine has no bonnet ahead of the glass

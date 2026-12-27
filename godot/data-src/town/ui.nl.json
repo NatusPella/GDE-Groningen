@@ -74,18 +74,5 @@
   "areas.state.busy": "Bezig",
   "areas.state.open": "Nog niet",
   "areas.line": "{0}: {1} ({2} van {3})",
-  "bus.door.open": "Deuren open",
-  "bus.door.close": "Deuren dicht",
-  "bus.door.moving": "De deuren gaan alleen open als de bus stilstaat.",
-  "bus.kneel": "Bus knielt",
-  "bus.rise": "Bus komt omhoog",
-  "bus.stop": "Halte aangevraagd",
-  "bus.role.driver": "Chauffeur",
-  "bus.role.helper": "Hulpje",
-  "bus.role.passenger": "Passagier",
-  "bus.status": "{0} · tevredenheid {1} van 100",
-  "trailer.couple": "Aanhanger koppelen",
-  "trailer.uncouple": "Aanhanger loskoppelen",
-  "signal.red": "De trein wacht voor een rood sein.",
-  "jobs.vote.cast": "Je stem telt; wacht op de anderen."
+  "signal.red": "De trein wacht voor een rood sein."
 }
