@@ -1,4 +1,6 @@
+using Gde.Activities;
 using Gde.Atlas;
+using Gde.Combat;
 using Gde.Core;
 using Gde.Countryside;
 using Gde.Economy;
@@ -39,6 +41,7 @@ public partial class Main
         _craft?.Handle(happened);
         _audio?.Handle(happened);
         _notices?.Observe(happened);
+        Rumble(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
@@ -85,5 +88,36 @@ public partial class Main
                 _hud?.SayText(string.Format(T("ui.shop.bought"), T(_session.Economy.Catalog.Items.TryGetValue(bought.Item, out var item) ? item.Name : bought.Item)));
                 break;
         }
+    }
+
+    // the pad answers to what happens to this player (haptics.json)
+    private void Rumble(IEvent happened)
+    {
+        switch (happened)
+        {
+            case VehicleImpact hit when _session.Vehicles.Find(hit.Vehicle)?.Driver == Me: _input.Shake("impact", hit.Strength); break;
+            case VehicleEntered e when e.Player == Me: _input.Shake("enter"); break;
+            case VehicleExited e when e.Player == Me: _input.Shake("enter"); break;
+            case MoneyChanged { Delta: > 0 } m when m.Player == Me: _input.Shake("money", m.Delta / 500.0); break;
+            case PlayerHurt h when h.Player == Me: _input.Shake("hurt", h.Amount / 50); break;
+            case WeaponFired w when w.Player == Me: _input.Shake("shot"); break;
+            case MeleeSwung w when w.Player == Me: _input.Shake("melee"); break;
+            case Explosion x when x.Where.DistanceTo(Focus) < 30: _input.Shake("impact", 1 - x.Where.DistanceTo(Focus) / 30); break;
+            case StepCompleted s when s.Player == Me: _input.Shake("pass"); break;
+            case MissionFailed f when f.Player == Me: _input.Shake("fail"); break;
+            case ActivityFinished { Medal: > 0 } a when a.Player == Me: _input.Shake("pass"); break;
+            case ActivityCue { Cue: "bite" } c when c.Player == Me: _input.Shake("bite"); break;
+        }
+    }
+
+    // rough ground under the wheels and the heartbeat of a chase
+    private void Tremble(double delta)
+    {
+        if (Guest) return;
+        _input.Heartbeat(_session.Police.Status(Me).Stars, delta);
+        if (!_driving || _craft?.Craft is not null || Math.Abs(_speed) < 3) return;
+        if (_session.World.Terrain!.SurfaceAt(_x, _y) == Gde.Vehicles.Surface.Road) return;
+        var k = Math.Min(1, Math.Abs(_speed) / 20);
+        _input.Rough(0.18 * k, 0.12 * k);
     }
 }

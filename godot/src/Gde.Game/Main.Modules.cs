@@ -236,6 +236,7 @@ public partial class Main
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
         _input.Suppressed = _hud.MenuOpen;
+        Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
         _cameraYaw += lookYaw;
         _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, -0.1, 1.2);
