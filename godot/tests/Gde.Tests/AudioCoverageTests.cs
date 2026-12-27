@@ -182,11 +182,22 @@ public static class AudioCoverageTests
         // the catalogue
         var pools = Triggered(catalog);
         pools.Add("job.rondvaart.sight");
+        // a stage hint only sounds when the port's story has its label
+        var labels = Directory.EnumerateFiles(Path.Combine(RulesSource.Godot, "data-src", "story"), "act*.json")
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "\"label\": *\"([^\"]+)\"").Select(m => m.Groups[1].Value))
+            .Select(k => texts.GetValueOrDefault(k, k)).ToHashSet();
+        var hinted = catalog.Hints.Where(h => labels.Contains(h.Key)).Select(h => h.Value).ToHashSet();
         foreach (var pool in pools)
-            foreach (var line in catalog.Pools[pool]) Line(line.W, line.T);
-        foreach (var line in catalog.Banter.SelectMany(x => x.Lines)) Line(line.W, line.T);
+            foreach (var line in catalog.Pools[pool])
+                if (pool != "hint.stage" || hinted.Contains(line.T)) Line(line.W, line.T);
+        // nobody tells the talk which step is next, and these challenges are not in the port
+        foreach (var line in catalog.Banter.Where(x => !x.Trigger.StartsWith("story:", StringComparison.Ordinal)
+                && !x.Trigger.StartsWith("after:fjord", StringComparison.Ordinal) && !x.Trigger.StartsWith("after:post-bruggen", StringComparison.Ordinal))
+            .SelectMany(x => x.Lines)) Line(line.W, line.T);
         foreach (var line in catalog.Routine.Days.Concat(catalog.Routine.Flashbacks).SelectMany(f => f.Lines)) Line(line.W, line.T);
-        foreach (var set in catalog.Atc.Values)
+        // the tower does not hear of other traffic, a stall or the balloon chase
+        foreach (var set in catalog.Atc.Where(a => !a.Key.StartsWith("route.verkeer", StringComparison.Ordinal)
+                && !a.Key.StartsWith("ballonjacht", StringComparison.Ordinal) && a.Key != "nood.stall").Select(a => a.Value))
             foreach (var line in set.Lines) Line(set.Who, line);
         // the films of a first job and a new rank
         using (var moments = JsonDocument.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "economy", "moments.json"))))
@@ -202,7 +213,7 @@ public static class AudioCoverageTests
             Console.WriteLine($"    voice bank {bank.Key}: {bank.Count(reached.Contains)} of {bank.Count()}");
         var total = all.Count(reached.Contains);
         Console.WriteLine($"    voice banks: {total} of {all.Count} recordings reachable");
-        Check.That(total >= 11000, $"only {total} recordings reachable");
+        Check.That(total >= 11500, $"only {total} recordings reachable");
     }
 
     [Test]
