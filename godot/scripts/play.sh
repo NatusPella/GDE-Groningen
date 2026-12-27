@@ -36,6 +36,8 @@ if [ "$rebake" = 1 ] || [ ! -f "$manifest" ] || [ "$world/index.json" -nt "$mani
     # in a dry run the world may not be built yet, so bake.sh is only shown
     if [ "$DRY_RUN" = 1 ]; then run bash "$GODOT_DIR/scripts/bake.sh" "$world"
     else bash "$GODOT_DIR/scripts/bake.sh" "$world"; fi
+elif [ ! -f "$GODOT_DIR/data/interiors/shapes.bin" ] || [ "$world/index.json" -nt "$GODOT_DIR/data/interiors/shapes.bin" ]; then
+    run bash "$GODOT_DIR/scripts/bake_interiors.sh" "$world"
 fi
 
 ensure_nuget_config

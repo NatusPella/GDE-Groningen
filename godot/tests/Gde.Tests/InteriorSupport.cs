@@ -7,7 +7,7 @@ internal static class InteriorSupport
 {
     public static readonly InteriorContent Content = InteriorContent.Load(Path.Combine(Root(), "data-src", "interiors"));
 
-    private static string Root()
+    internal static string Root()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
             if (File.Exists(Path.Combine(dir.FullName, "Gde.slnx"))) return dir.FullName;

@@ -1,0 +1,92 @@
+using Gde.Interiors;
+using Godot;
+
+namespace Gde.Game.Interiors;
+
+/// <summary>The hand made halls (Forum, Martinikerk, ...), built within sight of the player and freed far away.</summary>
+public sealed partial class HallsView(HallSet halls) : Node3D
+{
+    private const double BuildAt = 70, DropAt = 90;
+
+    private static readonly StandardMaterial3D Material = new()
+    {
+        VertexColorUseAsAlbedo = true,
+        VertexColorIsSrgb = true,
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+    };
+
+    private readonly Dictionary<string, (Hall Hall, Node3D Node)> _built = [];
+
+    /// <summary>Call every few frames with the position (world metres) and every frame with the floating origin.</summary>
+    public void Update(double x, double y, double originX, double originY)
+    {
+        foreach (var hall in halls.All)
+        {
+            var distance = Math.Sqrt((hall.X - x) * (hall.X - x) + (hall.Y - y) * (hall.Y - y));
+            if (_built.TryGetValue(hall.Id, out var built))
+            {
+                built.Node.Position = new Vector3((float)(hall.X - originX), 0, (float)(hall.Y - originY));
+                if (distance <= DropAt) continue;
+                built.Node.QueueFree();
+                _built.Remove(hall.Id);
+            }
+            else if (distance < BuildAt)
+            {
+                var node = Build(hall);
+                node.Position = new Vector3((float)(hall.X - originX), 0, (float)(hall.Y - originY));
+                _built[hall.Id] = (hall, node);
+                AddChild(node);
+            }
+        }
+    }
+
+    private static Node3D Build(Hall hall)
+    {
+        var node = new Node3D { Name = hall.Id };
+        var count = hall.Triangles.Length;
+        if (count > 0)
+        {
+            var points = new Vector3[count];
+            var colours = new Color[count];
+            for (var i = 0; i < count; i++)
+            {
+                var v = hall.Triangles[i];
+                points[i] = new Vector3(v.X, v.Y, v.Z);
+                var color = Color.Color8(v.R, v.G, v.B);
+                // lamps keep their colour; the rest is darker the more sideways it lies, so walls and floor read apart
+                if (v.Material == 0 && i % 3 == 0)
+                {
+                    var a = new Vector3(v.X, v.Y, v.Z);
+                    var b = new Vector3(hall.Triangles[i + 1].X, hall.Triangles[i + 1].Y, hall.Triangles[i + 1].Z);
+                    var c = new Vector3(hall.Triangles[i + 2].X, hall.Triangles[i + 2].Y, hall.Triangles[i + 2].Z);
+                    var normal = (b - a).Cross(c - a).Normalized();
+                    var light = 0.72f + 0.28f * Math.Abs(normal.Y) + 0.1f * Math.Abs(normal.X);
+                    colours[i] = colours[i + 1] = colours[i + 2] = new Color(color.R * light, color.G * light, color.B * light);
+                }
+                else if (v.Material != 0) colours[i] = color;
+            }
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = points;
+            arrays[(int)Mesh.ArrayType.Color] = colours;
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.SurfaceSetMaterial(0, Material);
+            node.AddChild(new MeshInstance3D { Mesh = mesh });
+        }
+        foreach (var sign in hall.Signs)
+        {
+            node.AddChild(new Label3D
+            {
+                Text = sign.Text,
+                Position = new Vector3((float)sign.X, (float)sign.Height, (float)sign.Y),
+                Rotation = new Vector3(0, Mathf.Atan2((float)sign.FaceX, (float)sign.FaceY), 0),
+                PixelSize = (float)sign.Width / 600,
+                FontSize = 48,
+                OutlineSize = 8,
+            });
+        }
+        return node;
+    }
+}

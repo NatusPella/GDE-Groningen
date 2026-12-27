@@ -5,6 +5,9 @@ public enum Face { Door, Back, East, West }
 
 public sealed record Item(string Type, double U, double V, double W, double D, double H, double Y0, Face Face, bool Solid, bool Essential)
 {
+    /// <summary>The baked furniture shape, 0 for a room the port planned itself.</summary>
+    public ulong Shape { get; init; }
+
     public Rect Rect => Face is Face.Door or Face.Back
         ? new Rect(U - W / 2, U + W / 2, V - D / 2, V + D / 2)
         : new Rect(U - D / 2, U + D / 2, V - W / 2, V + W / 2);
@@ -14,7 +17,12 @@ public sealed record Room(string Id, Rect Area);
 
 public sealed record Person(string Role, double U, double V, Face Face, bool Staff);
 
-public sealed record UseSpot(string Id, double U, double V, double Reach);
+public sealed record UseSpot(string Id, double U, double V, double Reach)
+{
+    /// <summary>The number and the family name of a front door on the gallery of a flat.</summary>
+    public int Number { get; init; }
+    public string Name { get; init; } = "";
+}
 
 public sealed class Layout
 {
@@ -23,6 +31,10 @@ public sealed class Layout
     public required Rect Hall { get; init; }
     public required double Height { get; init; }
     public required Palette Palette { get; init; }
+    /// <summary>Set for a baked room.</summary>
+    public LevelLook? Look { get; init; }
+    /// <summary>Per wall of <see cref="Walls"/>, for a baked room.</summary>
+    public List<double> WallHeights { get; } = [];
     public List<Item> Items { get; } = [];
     public List<Rect> Walls { get; } = [];
     public List<Room> Rooms { get; } = [];
