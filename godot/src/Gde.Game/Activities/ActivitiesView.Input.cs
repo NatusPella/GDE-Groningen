@@ -159,7 +159,7 @@ public sealed partial class ActivitiesView
             return true;
         }
         if (_near is not { } spot) return false;
-        if (Pressed(happened, "foot_use") && !ActivitySpots.NotPlayable(spot.Definition))
+        if (Pressed(happened, "foot_use"))
         {
             var def = spot.Definition;
             (_running, _runningDifficulty, _runningOption) = (def.Id, _difficulty, _option % Options(def));

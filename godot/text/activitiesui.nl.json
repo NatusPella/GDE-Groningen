@@ -1,6 +1,5 @@
 {
   "activitiesui.start": "{action:foot_use}: {0}",
-  "activitiesui.soon": "{0} is nog niet te spelen",
   "activitiesui.fee": "Inleg € {0}",
   "activitiesui.difficulty": "{action:activity_difficulty}: niveau {0}",
   "activitiesui.difficulty.Relaxed": "rustig",

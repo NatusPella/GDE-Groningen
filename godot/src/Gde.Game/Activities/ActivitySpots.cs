@@ -18,7 +18,8 @@ public static class ActivitySpots
         ("hoogvlieger", 146.6, 62.6, 6), ("regatta", -300, 4360, 60), ("zwembad", 415, 1794.5, 8),
         ("klimtoren", -1837.5, -1844, 8), ("waterski", 1941.9, -581.7, 10), ("hengelen", 6146, -1188.3, 25),
         ("hengelen-vrij", 6146, -1188.3, 25), ("pannenkoek", 1135.9, 59.5, 10),
-        ("koe", -935.53, 1895.75, 20), ("skutsje", -300, 4360, 60),
+        // Ome Jan's farm outside Ten Boer (pg_koe.js) and the quay of the Oosterhaven (pg_skutsje.js)
+        ("koe", 8032.8, -5370.5, 20), ("skutsje", 747.3, 394.5, 25),
         ("duiken", -22744.8, -14141.8, 60), ("duiken", -24210.3, -20486.6, 60), ("duiken", 23587.8, -12194.8, 60),
     ];
 
@@ -35,7 +36,4 @@ public static class ActivitySpots
         }
         return spots;
     }
-
-    /// <summary>Outcome waits for a system the port does not have (a run would never end); diving needs water depth.</summary>
-    public static bool NotPlayable(ActivityDefinition def) => def.Rules is "outcome" or "dive";
 }

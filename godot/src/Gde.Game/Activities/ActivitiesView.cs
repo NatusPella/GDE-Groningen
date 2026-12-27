@@ -131,7 +131,6 @@ public sealed partial class ActivitiesView : Node3D
         if (_invite is { } invite) return F("activitiesui.invite", Title(invite.Activity), (int)Math.Ceiling(invite.Seconds));
         if (_near is not { } spot) return "";
         var def = spot.Definition;
-        if (ActivitySpots.NotPlayable(def)) return F("activitiesui.soon", T(def.Title));
         var text = F("activitiesui.start", T(def.Title)) + "\n" + T(def.Goal);
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
         text += "\n" + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
