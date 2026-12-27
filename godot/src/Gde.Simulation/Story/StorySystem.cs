@@ -60,6 +60,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     }
 
     public bool IsTessa(PlayerId player) => Find(player)?.Tessa == true;
+    public void SetTessa(PlayerId player, bool tessa) => State(player).Tessa = tessa;
 
     /// <summary>Whether the current step may be left behind: it failed once or holds somebody up, and it is not the opening or the end.</summary>
     public bool CanSkip(PlayerId player) => Find(player) is { Mission: null } p && CurrentStep(player) is { Built: true } step

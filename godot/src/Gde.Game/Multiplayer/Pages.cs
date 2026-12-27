@@ -426,6 +426,17 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             tiles.AddChild(tile);
         }
         left.AddChild(tiles);
+        // working together: the others get "Meedoen?", a team bonus on what you earn there
+        left.AddChild(UiKit.Caption("users-three", T("multiplayer.crew.title")));
+        var crews = UiTheme.Row(21);
+        foreach (var kind in CrewSystem.Kinds)
+        {
+            var ask = Named(UiTheme.Button(T("multiplayer.crew.kind." + kind), () => Lan.Submit(new StartParticipationCommand(Lan.Me, CrewSystem.Prefix + kind))), "crew" + kind);
+            ask.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            crews.AddChild(ask);
+        }
+        crews.AddChild(Named(UiTheme.Button(T("multiplayer.crew.leave"), () => Lan.Submit(new LeaveCrewCommand(Lan.Me))), "crewleave"));
+        left.AddChild(crews);
 
         var right = UiTheme.Column(15);
         right.AddChild(UiTheme.Label(T("multiplayer.code"), UiTheme.HelpSize));

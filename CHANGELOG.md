@@ -8,6 +8,10 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): op de kaart staan nu ook de bijzondere gebouwen en kantoren, en de wereld weet wat je gedaan hebt: voorbijgangers, radio en buurtkrant noemen het (bij Samen spelen per speler).
+- Godot-versie (in aanbouw, nog niet uitgegeven): padel heeft een clubavond met drie koppels, en bij padel, voetbal en karten toont de minikaart de plattegrond van het veld of de baan.
+- Godot-versie (in aanbouw, nog niet uitgegeven): je kunt bij de voorste deur een wachtende bus overnemen en zelf de dienst rijden; de andere bussen rijden door en je krijgt per halte betaald. Uit een overgenomen auto stappen ook de meerijders.
+- Godot-versie (in aanbouw, nog niet uitgegeven): bij Samen spelen kun je de anderen vragen samen te werken (club, erf, schip, wagenpark of luchtploeg): wie meedoet krijgt een teambonus bovenop wat de eigenaar verdient. In de wachtkamer kies je Tammo of Tessa en test je de verbinding.
 - Godot-versie (in aanbouw, nog niet uitgegeven): ontbreekt de wereld of is die niet compleet, dan zegt het spel wat er mis is en waar het heeft gezocht, in plaats van op het laadscherm te blijven hangen. Samen spelen: geen verandering.
 - Godot-versie (in aanbouw, nog niet uitgegeven): nieuwe instellingen Routepijlen, Camerawissels (voetbal), Winkels open en Deuren open. Bij de thuisstart kijk je langs de flat in plaats van ertegenaan, en het woord "Thuis" valt niet meer half buiten beeld. Een afslag staat niet meer dubbel op het scherm en niet als je loopt. Samen spelen: Winkels open en Deuren open gelden alleen voor jezelf.
 - Godot-versie (in aanbouw, nog niet uitgegeven): neergelaten slagbomen van een overweg houden je eigen voertuig tegen; rijd je er hard tegenaan, dan breekt de boom af. De politie in een achtervolging rijdt door rood, zoals in het spel tot nu toe. Sommige voorbijgangers hadden een gat in hun onderbeen; dat is dicht. Samen spelen: een afgebroken boom is voor iedereen weg.
