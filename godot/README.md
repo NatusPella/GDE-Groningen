@@ -24,7 +24,8 @@ Modellen, audio en lettertypen komen uit `game/` van de JavaScript-game (`GamePa
 
 ## Nodig
 
-- macOS met Godot 4.8 (.NET-versie) in `/Applications/Godot_mono.app` (anders: zet `GODOT` op het programmabestand).
+- Godot 4.8 (.NET-versie). macOS: in `/Applications/Godot_mono.app`. Windows (de scripts draaien in Git Bash) en
+  Linux: op het PATH als `godot-mono` of `godot`. Anders: zet `GODOT` op het programmabestand.
 - .NET 10 SDK (`DOTNET_ROOT` als hij niet vanzelf wordt gevonden).
 - Een gebouwde wereld (een map met `index.json`). Gezocht in deze volgorde: `GDE_WORLD`, `godot/data/world`,
   `desktop/build/game/world`.
@@ -118,7 +119,16 @@ godot/scripts/package.sh [--preset=macOS|Windows|Linux] [uitvoermap]
 Eerst bakken. Het script zet spel en gegevens in een map die zonder de repository draait, en stopt als er iets
 ontbreekt of de map al bestaat. Zonder `--preset` levert het het project met `start.sh` (vraagt Godot .NET op
 de doelmachine); met `--preset` een programma, waarvoor de export templates van Godot nodig zijn (het script
-downloadt niets). Het versienummer komt uit `desktop/package.json`.
+downloadt niets). Het versienummer komt uit `desktop/package.json`; samen spelen kan alleen met dezelfde versie.
+
+Voor een geëxporteerd programma is meer nodig dan dit script, en dat haalt het niet zelf op:
+
+- de exportsjablonen van Godot 4.8 .NET (Editor > Manage Export Templates);
+- de .NET-runtimepakketten van het doelplatform. `nuget.config` wijst alleen naar de pakketten van Godot, dus
+  voor `osx-x64` (de universele macOS-versie), `win-x64` en `linux-x64` moet nuget.org erbij;
+- de macOS-versie maak je op een Mac; het script ondertekent ad hoc, zonder notarisatie.
+
+Nog niet gedraaid: de scripts op Windows en Linux, en een echte export op welk platform dan ook.
 
 Er is nog geen releaseketen voor de Godot-game: geen bouw in Actions, geen releasegate, geen notarisatie,
 geen Android-preset en geen Steam. Uitgeven gebeurt alleen door de coördinator en de eigenaar.
