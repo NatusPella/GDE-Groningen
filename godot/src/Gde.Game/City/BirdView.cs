@@ -147,7 +147,7 @@ public partial class BirdView : Node3D
                 continue;
             }
             if (!flock.Settled) Settle(flock, f);
-            Fly(flock, (float)delta, focus);
+            Fly(flock, (float)delta);
             var up = flock.Aloft > 0;
             for (var i = 0; i < PerFlock; i++)
             {
@@ -178,16 +178,21 @@ public partial class BirdView : Node3D
     }
 
     // they burst up when somebody comes among them, wheel round the square and come down again
-    private void Fly(Flock flock, float delta, WorldPos focus)
+    private void Fly(Flock flock, float delta)
     {
-        float px = (float)(focus.X - flock.X), py = (float)(focus.Y - flock.Y);
-        if (flock.Aloft <= 0 && px * px + py * py < 100)
+        var players = _session.Simulation.Players;
+        for (var p = 0; p < players.Count && flock.Aloft <= 0; p++)
+        {
+            if (!players[p].Connected) continue;
+            float px = (float)(players[p].Position.X - flock.X), py = (float)(players[p].Position.Y - flock.Y);
+            if (px * px + py * py >= 196) continue;
             for (var i = 0; i < PerFlock; i++)
                 if ((flock.Birds[i].X - px) * (flock.Birds[i].X - px) + (flock.Birds[i].Y - py) * (flock.Birds[i].Y - py) < Startle * Startle)
                 {
                     flock.Aloft = Aloft;
                     break;
                 }
+        }
         if (flock.Aloft <= 0) return;
         flock.Aloft -= delta;
         var landing = flock.Aloft < 3;

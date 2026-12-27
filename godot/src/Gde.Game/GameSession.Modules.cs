@@ -151,6 +151,8 @@ public sealed partial class GameSession
         Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory, countryIndex), this, this);
         Simulation.Add(Countryside);
 
+        AddWildlife();
+
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Gde.Anim.PostureSystem());

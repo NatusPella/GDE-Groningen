@@ -141,6 +141,7 @@ public partial class Main
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
             _people.Casual(w.Id.Value, w.Role);
         }
+        _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
         _street.FillActors(_people);
         _servicesView?.OnTick();
@@ -185,7 +186,7 @@ public partial class Main
             // behind the wheel the figure gets in and is then left to the vehicle
             var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
                 : _sitting ? CharacterAction.Sit
-                : _stance.Crouching ? CharacterAction.Crouch
+                : _stance.Crouching || (_explore?.Wildlife.Stroking ?? false) && _walkSpeed < 0.3 ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
         }

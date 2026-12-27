@@ -33,7 +33,8 @@ public sealed partial class ProgressSystem
                 break;
             case StreetSceneWitnessed e: Find(e.Player, "straatscenes", e.Kind, context); break;
             case CityEventVisited e: Find(e.Player, "wereldleven", e.Id, context); break;
-            case AnimalDiscovered e: Find(e.Player, "dierenboek", e.Kind.ToString(), context); break;
+            case AnimalDiscovered e: Find(e.Player, "dierenboek", e.Kind == AnimalKind.RedCow ? nameof(AnimalKind.Cow) : e.Kind.ToString(), context); break;
+            case Gde.Wildlife.WildlifeSeen e: Find(e.Player, "dierenboek", e.Species, context); break;
             case HairCut e: Find(e.Player, "kapsels", e.Hair, context); break;
             case TrainBoarded e when context.Find(e.Player) is { } rider:
                 var boarding = Get(e.Player);

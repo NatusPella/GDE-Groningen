@@ -21,7 +21,7 @@ public static class GuestEarnings
     // the same one level deeper; the snack wagon is written in two parts, a whole one reads as a text key
     internal static readonly (string Section, string Under)[] UnderPlayers =
     [
-        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("business." + "wagon", "players"),
+        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("wildlife", "players"), ("business." + "wagon", "players"),
         ("regionlife", "found"),
         // the dates of the village events a player saw: the passport counts them
         ("citylife." + "villages", "seen"),

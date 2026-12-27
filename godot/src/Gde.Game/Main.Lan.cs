@@ -181,6 +181,7 @@ public partial class Main
         _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), _policeView, _sirens,
             out _sirenCount, inCabin);
         _walkerCount = _lan.Guest.CopyWalkers(_walkers);
+        _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         for (var i = 0; i < _walkerCount; i++)
         {
             var w = _walkers[i];
