@@ -2,9 +2,7 @@ using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
-using Gde.Net;
-
-namespace Gde.Server;
+namespace Gde.Net;
 
 /// <summary>
 /// Gde.Net packets over plain UDP. One datagram is [0x55, 0, payload] or, for a large packet,

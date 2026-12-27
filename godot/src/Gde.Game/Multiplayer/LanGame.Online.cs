@@ -124,7 +124,9 @@ public sealed partial class LanGame
             _listing?.Poll(delta, Math.Max(1, _session.Simulation.Players.Count(p => p.Connected)), Protocol.MaxPlayers);
         }
         Punch(delta);
-        if (Role == LanRole.Searching && _guestSignal?.Host is { } host)
+        // also a guest whose host moved: the new one answers over the internet
+        var looking = Role == LanRole.Searching || Role == LanRole.Guest && _client?.Status is ClientStatus.AwaitingHost or ClientStatus.Lost;
+        if (looking && _guestSignal?.Host is { } host)
         {
             StopSearch();
             Connect(host.Address.ToString(), host.Port, _guestPort);

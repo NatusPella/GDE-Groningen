@@ -177,7 +177,7 @@ public partial class Main : Node3D
         _leftForGood = true;
         var guest = Guest;
         if (!guest) SaveNow();
-        _lan?.Leave();
+        _lan?.LeaveAndWait();
         if (guest) SaveNow();
     }
 
