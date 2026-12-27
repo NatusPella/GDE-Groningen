@@ -44,7 +44,7 @@ public partial class Main
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
-        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe, Surface = SurfaceUnder };
+        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe, Surface = SurfaceUnder, Colours = _session.Colours };
         // the walkers a guest hits are the host's
         _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;
         _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
@@ -94,7 +94,6 @@ public partial class Main
         if (_lan.RoomCode.Length == 0 || _lan.RoomCode == _roomShown || _lan.Role != LanRole.Hosting) return;
         _roomShown = _lan.RoomCode;
         _hud?.SayText(string.Format(T("ui.room"), _roomShown));
-        Godot.GD.Print($"multiplayer: room code {_roomShown}");
     }
 
     private void SimulateGuest(double delta)
@@ -135,6 +134,8 @@ public partial class Main
                 Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
             }
         }
+        // not before the screens are this player's own: a scene cued before that was lost with the old director
+        if (!_guestEntered) return;
         _guestEvents.Clear();
         _lan.DrainEvents(_guestEvents);
         _counter?.OnEvents(_guestEvents);

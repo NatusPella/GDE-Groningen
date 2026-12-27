@@ -123,3 +123,14 @@ De eigenaar bevestigde (19-12): kicken is een democratische keuze van alle spele
 ## Aanvulling 19-12: wat "host" betekent
 
 Het enige wat "host" betekent is: wie het **netwerkknooppunt** is (verbinding, synchronisatie en doorsturen), en dat kan wisselen (#439). De host verzorgt niet het verhaal en niet de voortgang: die zijn per speler of groep (eigen save, eigen opening, groepen met eigen opdrachten). In de UI is "opende de sessie" een kleine technische aanduiding op een spelersregel (`samenoverzicht.js`), niet een kop, geen plek vooraan en geen knop. Afgewezen: de host als "koploper" in de spelerslijst of in de wachtkamer (het is hostrecht in een andere vorm).
+
+## Aanvulling 27-12: de Godot-port
+
+De port volgt de regels van deze ADR, met deze verschillen:
+- **Het verbod verhuist mee bij een hostwissel** (in het geheugen van de overdracht, nooit opgeslagen). Anders was een gekickte
+  speler na een hostwissel direct weer welkom. De afkoeling op voorstellen verhuist niet mee.
+- **De kamercode rouleert na een geslaagde kickstemming**; de overige spelers krijgen de nieuwe code vanzelf.
+- **Een nieuwe plek is 60 seconden een vreemde**: die kan geen kickvoorstel doen, haar ja telt niet, en zij begint met de lopende
+  afkoeling. Zo levert opnieuw verbinden zonder token niets op, zonder IP-adressen te bewaren.
+- **Het kanaalonderwerp wordt uit de PBKDF2-sleutel van de code afgeleid** (vervangt de ongezouten SHA-256 uit de aanvulling van
+  13-12; de port heeft een eigen protocol en breekt hiermee niets).

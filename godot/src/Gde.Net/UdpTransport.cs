@@ -1,9 +1,8 @@
 using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
-using Gde.Net;
-
-namespace Gde.Server;
+using System.Security.Cryptography;
+namespace Gde.Net;
 
 /// <summary>
 /// Gde.Net packets over plain UDP. One datagram is [0x55, 0, payload] or, for a large packet,
@@ -133,6 +132,7 @@ internal static class Datagrams
 public sealed class UdpListener : IDisposable
 {
     private const int MaxSenders = Protocol.MaxPlayers * 2;
+    private static readonly byte[] Salt = RandomNumberGenerator.GetBytes(32);
 
     private readonly Socket _socket;
     private readonly Dictionary<EndPoint, Sender> _senders = [];
@@ -166,7 +166,7 @@ public sealed class UdpListener : IDisposable
             }
             // nothing is kept for a stranger until it says hello
             if (_senders.Count >= MaxSenders || Datagrams.Single(datagram) is not { } hello ||
-                !Protocol.TryOpen(hello, out var type, out _) || type != PacketType.Hello) continue;
+                !SecureTransport.Opens(hello) && !(Protocol.TryOpen(hello, out var type, out _) && type == PacketType.Hello)) continue;
             sender = new Sender(this, from);
             sender.Inbox.Enqueue(hello);
             _senders.Add(from, sender);
@@ -189,6 +189,9 @@ public sealed class UdpListener : IDisposable
         private bool _closed;
 
         public bool IsOpen => !_closed;
+
+        // says nothing outside this run; only to tell origins apart for the guess brake
+        public long Source { get; } = BitConverter.ToInt64(HMACSHA256.HashData(Salt, ((IPEndPoint)address).Address.GetAddressBytes()));
 
         public bool Send(ReadOnlySpan<byte> data) =>
             !_closed && !listener._disposed && Datagrams.Send(listener._socket, address, data, ref listener._id);
