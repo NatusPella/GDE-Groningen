@@ -1,3 +1,6 @@
+using Gde.Core;
+using Gde.Game.Characters;
+using Gde.Pedestrians;
 using Godot;
 
 namespace Gde.Cutscenes;
@@ -13,23 +16,112 @@ public partial class CutsceneView : Node3D
     private readonly CutsceneDef _def;
     private readonly Choreography _choreography;
     private readonly CutsceneSpot _spot;
-    private readonly Figure[] _figures;
+    private readonly CharacterRenderer _people;
+    private readonly int[] _seeds;
+    private readonly (double X, double Y)[] _stood;
     private readonly Node3D[] _props;
+    private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false };
+    private double _last = -1;
     private readonly double _base;
     private Node3D? _room;
 
     public Camera3D Camera { get; } = new() { Far = 3000 };
 
-    public CutsceneView(CutsceneDef def, CutsceneSpot spot)
+    // ids of the film's people in their renderer
+    private const long Cast = 1;
+
+    /// <summary>The light of the shot that is on screen; null is the light of the world.</summary>
+    public ShotLight? Light { get; private set; }
+
+    /// <param name="people">Draws the figures; the view feeds it every frame and empties it when it closes.</param>
+    /// <param name="model">The game's own model of a prop, null where the film draws it itself.</param>
+    public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model)
     {
-        (_def, _spot) = (def, spot);
+        (_def, _spot, _people) = (def, spot, people);
         _choreography = new Choreography(def);
         _base = def.Set is null ? 0 : InteriorHeight;
-        _figures = def.Actors.Select(a => new Figure(new Color(a.Shirt))).ToArray();
-        _props = def.Props.Select(p => Shapes.Prop(p.Kind, p.Foot)).ToArray();
-        foreach (var f in _figures) AddChild(f);
+        _seeds = def.Actors.Select(a => Seed(a.Id, a.Female)).ToArray();
+        _stood = new (double, double)[def.Actors.Length];
+        _props = def.Props.Select(p => model(p.Kind) ?? Shapes.Prop(p.Kind, p.Foot)).ToArray();
         foreach (var p in _props) AddChild(p);
+        AddChild(_rim);
         AddChild(Camera);
+        for (var i = 0; i < def.Actors.Length; i++)
+        {
+            var shirt = new Color(def.Actors[i].Shirt);
+            people.Dress(Cast + i, shirt, new Color(0.14f, 0.16f, 0.24f));
+        }
+    }
+
+    /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
+    private static int Seed(string actor, bool female) => Game.Story.StoryStage.Seed("speaker." + actor, female);
+
+    private void Stage(double t, double originX, double originY, float delta)
+    {
+        _people.Begin();
+        for (var i = 0; i < _def.Actors.Length; i++)
+        {
+            var pose = _choreography.Actor(i, t);
+            var (x, y) = World(pose.At);
+            var (wasX, wasY) = _stood[i];
+            _stood[i] = (x, y);
+            if (!pose.Visible) continue;
+            var speed = delta > 0 ? Math.Min(6, Math.Sqrt((x - wasX) * (x - wasX) + (y - wasY) * (y - wasY)) / delta) : 0;
+            var height = _base + pose.At.H;
+            var action = pose.Anim switch
+            {
+                "walk" or "run" => CharacterAction.Move,
+                "wave" => CharacterAction.Wave,
+                "phone" => CharacterAction.Phone,
+                "clap" => CharacterAction.Clap,
+                "cheer" or "klim" => CharacterAction.HandsUp,
+                "look" => CharacterAction.LookAround,
+                "talk" or "shrug" or "point" or "laugh" or "nod" or "shake" => CharacterAction.Talk,
+                _ => pose.Speaking ? CharacterAction.Talk : CharacterAction.Move,
+            };
+            var seated = pose.Sit > 0 || pose.Anim == "ride";
+            if (seated)
+            {
+                height += (pose.Anim == "ride" ? 0.85 : pose.Sit) - _people.SeatContact(_seeds[i]);
+                action = pose.Anim == "ride" ? CharacterAction.Passenger : action == CharacterAction.Talk ? CharacterAction.SitTalk : CharacterAction.Sit;
+            }
+            if (pose.Anim == "sprong") height += Math.Abs(Math.Sin(t * 4)) * 0.5;
+            _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], AgeGroup.Adult, action);
+            _people.Watch(Cast + i, (float)pose.Gaze);
+        }
+        _people.Draw(1, originX, originY, Camera, delta);
+    }
+
+    /// <summary>Takes the figures off the screen.</summary>
+    public void Strike()
+    {
+        _people.Begin();
+        _people.Draw(1, 0, 0, Camera, 0);
+    }
+
+    private void Lights(double t, Vector3 at, Vector3 look)
+    {
+        Light = null;
+        foreach (var shot in _def.Shots)
+        {
+            if (shot.T > t) break;
+            Light = shot.Light;
+        }
+        var rim = Light?.Rim;
+        _rim.Visible = rim?.Intensity is > 0;
+        if (!_rim.Visible) return;
+        var away = new Vector3(look.X - at.X, 0, look.Z - at.Z).Normalized();
+        var (r, g, b) = ShotLight.Colour(rim!.Kelvin ?? 5500);
+        _rim.LightColor = new Color(r, g, b);
+        _rim.LightEnergy = (float)rim.Intensity!.Value;
+        _rim.Position = look + away * 1.8f + Vector3.Up * 1.2f;
+    }
+
+    /// <summary>Where [f, s] of the staging is in the world; the anchor when there is none.</summary>
+    public WorldPos At(double[]? local)
+    {
+        var (x, y) = local is { Length: >= 2 } ? World(new Point(local[0], local[1], 0)) : (_spot.X, _spot.Y);
+        return new WorldPos(x, y, _base + 1);
     }
 
     private (double X, double Y) World(Point p)
@@ -49,15 +141,6 @@ public partial class CutsceneView : Node3D
     /// <param name="clear">Is there a free line in the world from a to b? Used to keep the camera out of buildings.</param>
     public void Show(double t, double originX, double originY, Func<double, double, double, double, bool>? clear)
     {
-        for (var i = 0; i < _figures.Length; i++)
-        {
-            var pose = _choreography.Actor(i, t);
-            var figure = _figures[i];
-            figure.Visible = pose.Visible;
-            figure.Position = Place(pose.At, originX, originY);
-            figure.Rotation = new Vector3(0, Yaw(pose.Facing), 0);
-            figure.Pose(pose.Anim, (float)pose.Gaze, (float)pose.Sit, (float)t + i * 0.7f);
-        }
         for (var i = 0; i < _props.Length; i++)
         {
             var pose = _choreography.Prop(i, t);
@@ -85,6 +168,10 @@ public partial class CutsceneView : Node3D
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_def.Set is not null) PlaceRoom(originX, originY);
+        Lights(t, at, look);
+        var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
+        _last = t;
+        Stage(t, originX, originY, delta);
     }
 
     // the cat of the films: what it does shows in its whole body
@@ -115,7 +202,7 @@ public partial class CutsceneView : Node3D
             for (var t = 0.0; t < _def.Duration; t += 0.25)
             {
                 Include(_choreography.Camera(t).At);
-                for (var i = 0; i < _figures.Length; i++) Include(_choreography.Actor(i, t).At);
+                for (var i = 0; i < _def.Actors.Length; i++) Include(_choreography.Actor(i, t).At);
             }
             // room for what stands against the walls
             _room = Shapes.Room(floor.Grow(0.9f), _def.Set!);
@@ -129,7 +216,7 @@ public partial class CutsceneView : Node3D
     private void Furnish(double originX, double originY, Vector3 centre)
     {
         var wood = new Color(0.4f, 0.26f, 0.14f);
-        for (var i = 0; i < _figures.Length; i++)
+        for (var i = 0; i < _def.Actors.Length; i++)
             for (var t = 0.0; t < _def.Duration; t += 0.5)
             {
                 var pose = _choreography.Actor(i, t);

@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Game;
 using Gde.Game.Audio;
+using Gde.Game.Characters;
 using Gde.Game.Ui;
 using Gde.Story;
 using Godot;
@@ -31,6 +32,8 @@ public partial class CutsceneDirector : Node3D
 
     private CutsceneDef? _film;
     private CutsceneView? _view;
+    private CharacterRenderer? _people;
+    private FilmModels _models = null!;
     private SceneDef[] _playing = [];
     private Camera3D? _previousCamera;
     private string? _spoken;
@@ -44,8 +47,19 @@ public partial class CutsceneDirector : Node3D
     /// <summary>A film took over the camera (true) or gave it back (false).</summary>
     public event Action<bool>? FilmingChanged;
 
-    /// <summary>A sound effect of the staging ("bell", "horn", "door_open", "splash", ...).</summary>
-    public event Action<string>? SoundRequested;
+    /// <summary>A sound effect of the staging ("bell", "horn", "stap_klinkers", ...), where it is heard and how loud.</summary>
+    public event Action<string, WorldPos, double>? SoundRequested;
+
+    /// <summary>The light of the shot on screen, over the world's.</summary>
+    public ShotLight? Light => _view?.Light;
+
+    /// <summary>The ambience and the music of the film on screen; null outside a film or where it keeps what is there.</summary>
+    public string? Ambience => _film?.Ambience;
+
+    public string? Music => _film?.Music;
+
+    /// <summary>The bars, the black and the cards of a film; stays over the world when the screens of the game go.</summary>
+    public CanvasLayer Overlay => _overlay;
 
     public bool Filming => _film is not null;
     public bool Playing => Filming || _spoken is not null || _queue.Count > 0;
@@ -60,8 +74,9 @@ public partial class CutsceneDirector : Node3D
 
     /// <param name="spot">Where an unplaced film is played: at the player, looking where the player looks.</param>
     /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
-    public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
+    public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Gde.Vehicles.VehicleCatalog vehicles, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
     {
+        _models = new FilmModels(vehicles);
         (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
         dialogue.Finished += id =>
         {
@@ -174,7 +189,7 @@ public partial class CutsceneDirector : Node3D
         for (; _fx < _film.Fx.Length && _film.Fx[_fx].T <= _time; _fx++)
         {
             var fx = _film.Fx[_fx];
-            if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind);
+            if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind, _view.At(fx.At), fx.Gain);
             else if (fx.Text is not null)
             {
                 _card.Text = _texts[new TextKey(fx.Text)];
@@ -197,7 +212,8 @@ public partial class CutsceneDirector : Node3D
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _previousCamera = GetViewport().GetCamera3D();
-        _view = new CutsceneView(film, here);
+        if (_people is null) AddChild(_people = CharacterRenderer.Create());
+        _view = new CutsceneView(film, here, _people, _models.Build);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
@@ -231,7 +247,8 @@ public partial class CutsceneDirector : Node3D
         _audio.StopSpeech();
         _hud.Subtitle("");
         _overlay.Visible = false;
-        _view!.QueueFree();
+        _view!.Strike();
+        _view.QueueFree();
         _view = null;
         _film = null;
         _previousCamera?.MakeCurrent();

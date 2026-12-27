@@ -27,7 +27,7 @@ public sealed record PlaceDef(double X, double Y, double Facing);
 
 public sealed record LineCue(string Scene, int Line, double At, double Dur, string? Actor);
 
-public sealed record ActorDef(string Id, double[] At, Ref Face, string Anim, double Sit, Ref? Gaze, string Shirt, bool Hidden);
+public sealed record ActorDef(string Id, double[] At, Ref Face, string Anim, double Sit, Ref? Gaze, string Shirt, bool Hidden, bool Female = false);
 
 public sealed record PropDef(string Id, string Kind, double[] At, double Face, bool Hidden, double[]? Foot, bool Low);
 
@@ -85,9 +85,12 @@ public sealed record ShotDef
     public double? Amount { get; init; }
     public double Shake { get; init; }
     public string? Ease { get; init; }
+    /// <summary>The light of this shot over the light of the world; null keeps the world's.</summary>
+    public ShotLight? Light { get; init; }
 }
 
-public sealed record FxDef(double T, string Fx, string? Text, string? Kind, double Dur);
+/// <param name="At">Where a sound is heard, [f, s] as the actors; null is at the anchor.</param>
+public sealed record FxDef(double T, string Fx, string? Text, string? Kind, double Dur, double Gain = 1, double[]? At = null);
 
 public sealed record CutsceneDef
 {
@@ -95,6 +98,10 @@ public sealed record CutsceneDef
     /// <summary>The story scenes this film plays, in order; all of them are finished when it ends.</summary>
     public required string[] Scenes { get; init; }
     public required double Duration { get; init; }
+    /// <summary>The ambience bed of the scene: "stad", "dorp", ..., "binnen:kantoor"; null keeps what is heard at the place.</summary>
+    public string? Ambience { get; init; }
+    /// <summary>The music under the scene: "vol", "laag" or "uit" (game/js/sfx/cutmix.js).</summary>
+    public string? Music { get; init; }
     public string? Set { get; init; }
     public PlaceDef? Place { get; init; }
     public required LineCue[] Lines { get; init; }
