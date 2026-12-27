@@ -1,0 +1,702 @@
+[
+ {
+  "id": "delfzijl",
+  "x": 23350.6,
+  "y": -12884.3,
+  "shopX": 23852,
+  "shopY": -13004,
+  "reach": 1800,
+  "props": [
+   {
+    "kind": "bolder",
+    "per": 14
+   },
+   {
+    "kind": "container",
+    "per": 6
+   },
+   {
+    "kind": "vuurtoren",
+    "per": 0.5
+   },
+   {
+    "kind": "vlaggenmast",
+    "per": 3
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.delfzijl.ochtend.0",
+    "province.town.delfzijl.ochtend.1"
+   ],
+   "middag": [
+    "province.town.delfzijl.middag.0",
+    "province.town.delfzijl.middag.1"
+   ],
+   "avond": [
+    "province.town.delfzijl.avond.0",
+    "province.town.delfzijl.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.delfzijl.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.delfzijl.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.delfzijl.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.delfzijl.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.delfzijl.shop.4"
+   },
+   {
+    "kind": "viskraam",
+    "text": "province.town.delfzijl.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.delfzijl.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "appingedam",
+  "x": 19386.9,
+  "y": -11833.1,
+  "shopX": 19386.9,
+  "shopY": -11833.1,
+  "reach": 1500,
+  "props": [
+   {
+    "kind": "brug",
+    "per": 2
+   },
+   {
+    "kind": "bloembak",
+    "per": 12
+   },
+   {
+    "kind": "fietsenrek",
+    "per": 8
+   },
+   {
+    "kind": "wasdraad",
+    "per": 3
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.appingedam.ochtend.0",
+    "province.town.appingedam.ochtend.1"
+   ],
+   "middag": [
+    "province.town.appingedam.middag.0",
+    "province.town.appingedam.middag.1"
+   ],
+   "avond": [
+    "province.town.appingedam.avond.0",
+    "province.town.appingedam.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.appingedam.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.appingedam.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.appingedam.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.appingedam.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.appingedam.shop.4"
+   },
+   {
+    "kind": "cadeau",
+    "text": "province.town.appingedam.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.appingedam.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "veendam",
+  "x": 21004.8,
+  "y": 12267.9,
+  "shopX": 21004.8,
+  "shopY": 12267.9,
+  "reach": 2000,
+  "props": [
+   {
+    "kind": "schuit",
+    "per": 3
+   },
+   {
+    "kind": "aardappelkist",
+    "per": 5
+   },
+   {
+    "kind": "brug",
+    "per": 1.5
+   },
+   {
+    "kind": "bank",
+    "per": 6
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.veendam.ochtend.0",
+    "province.town.veendam.ochtend.1"
+   ],
+   "middag": [
+    "province.town.veendam.middag.0",
+    "province.town.veendam.middag.1"
+   ],
+   "avond": [
+    "province.town.veendam.avond.0",
+    "province.town.veendam.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.veendam.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.veendam.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.veendam.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.veendam.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.veendam.shop.4"
+   },
+   {
+    "kind": "markt",
+    "text": "province.town.veendam.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.veendam.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "winschoten",
+  "x": 31620.2,
+  "y": 7739.8,
+  "shopX": 31620.2,
+  "shopY": 7739.8,
+  "reach": 2000,
+  "props": [
+   {
+    "kind": "molen",
+    "per": 0.4
+   },
+   {
+    "kind": "graanbaal",
+    "per": 6
+   },
+   {
+    "kind": "bank",
+    "per": 6
+   },
+   {
+    "kind": "vlaggenmast",
+    "per": 2
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.winschoten.ochtend.0",
+    "province.town.winschoten.ochtend.1"
+   ],
+   "middag": [
+    "province.town.winschoten.middag.0",
+    "province.town.winschoten.middag.1"
+   ],
+   "avond": [
+    "province.town.winschoten.avond.0",
+    "province.town.winschoten.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.winschoten.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.winschoten.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.winschoten.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.winschoten.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.winschoten.shop.4"
+   },
+   {
+    "kind": "kermis",
+    "text": "province.town.winschoten.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.winschoten.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "hoogezand",
+  "x": 13815.3,
+  "y": 6244.2,
+  "shopX": 13815.3,
+  "shopY": 6244.2,
+  "reach": 2400,
+  "props": [
+   {
+    "kind": "brug",
+    "per": 1.5
+   },
+   {
+    "kind": "bolder",
+    "per": 6
+   },
+   {
+    "kind": "fietsenrek",
+    "per": 7
+   },
+   {
+    "kind": "bank",
+    "per": 5
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.hoogezand.ochtend.0",
+    "province.town.hoogezand.ochtend.1"
+   ],
+   "middag": [
+    "province.town.hoogezand.middag.0",
+    "province.town.hoogezand.middag.1"
+   ],
+   "avond": [
+    "province.town.hoogezand.avond.0",
+    "province.town.hoogezand.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.hoogezand.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.hoogezand.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.hoogezand.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.hoogezand.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.hoogezand.shop.4"
+   },
+   {
+    "kind": "sport",
+    "text": "province.town.hoogezand.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.hoogezand.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "leek",
+  "x": -12512.6,
+  "y": 6377.1,
+  "shopX": -12512.6,
+  "shopY": 6377.1,
+  "reach": 1600,
+  "props": [
+   {
+    "kind": "koets",
+    "per": 0.5
+   },
+   {
+    "kind": "boom",
+    "per": 20
+   },
+   {
+    "kind": "bank",
+    "per": 6
+   },
+   {
+    "kind": "bloembak",
+    "per": 8
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.leek.ochtend.0",
+    "province.town.leek.ochtend.1"
+   ],
+   "middag": [
+    "province.town.leek.middag.0",
+    "province.town.leek.middag.1"
+   ],
+   "avond": [
+    "province.town.leek.avond.0",
+    "province.town.leek.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.leek.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.leek.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.leek.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.leek.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.leek.shop.4"
+   },
+   {
+    "kind": "cadeau",
+    "text": "province.town.leek.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.leek.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "uithuizen",
+  "x": 6987.2,
+  "y": -21291.4,
+  "shopX": 6987.2,
+  "shopY": -21291.4,
+  "reach": 1400,
+  "props": [
+   {
+    "kind": "gracht",
+    "per": 1
+   },
+   {
+    "kind": "schaap",
+    "per": 15
+   },
+   {
+    "kind": "windmolen",
+    "per": 0.3
+   },
+   {
+    "kind": "bank",
+    "per": 5
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.uithuizen.ochtend.0",
+    "province.town.uithuizen.ochtend.1"
+   ],
+   "middag": [
+    "province.town.uithuizen.middag.0",
+    "province.town.uithuizen.middag.1"
+   ],
+   "avond": [
+    "province.town.uithuizen.avond.0",
+    "province.town.uithuizen.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.uithuizen.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.uithuizen.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.uithuizen.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.uithuizen.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.uithuizen.shop.4"
+   },
+   {
+    "kind": "markt",
+    "text": "province.town.uithuizen.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.uithuizen.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "stadskanaal",
+  "x": 26303.2,
+  "y": 25213.1,
+  "shopX": 26303.2,
+  "shopY": 25213.1,
+  "reach": 2000,
+  "props": [
+   {
+    "kind": "brug",
+    "per": 2
+   },
+   {
+    "kind": "bolder",
+    "per": 6
+   },
+   {
+    "kind": "fietsenrek",
+    "per": 7
+   },
+   {
+    "kind": "bank",
+    "per": 6
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.stadskanaal.ochtend.0",
+    "province.town.stadskanaal.ochtend.1"
+   ],
+   "middag": [
+    "province.town.stadskanaal.middag.0",
+    "province.town.stadskanaal.middag.1"
+   ],
+   "avond": [
+    "province.town.stadskanaal.avond.0",
+    "province.town.stadskanaal.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.stadskanaal.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.stadskanaal.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.stadskanaal.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.stadskanaal.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.stadskanaal.shop.4"
+   },
+   {
+    "kind": "cadeau",
+    "text": "province.town.stadskanaal.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.stadskanaal.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "zoutkamp",
+  "x": -17790.3,
+  "y": -12815.4,
+  "shopX": -17790.3,
+  "shopY": -12815.4,
+  "reach": 1200,
+  "props": [
+   {
+    "kind": "visnet",
+    "per": 6
+   },
+   {
+    "kind": "bolder",
+    "per": 12
+   },
+   {
+    "kind": "kotter",
+    "per": 3
+   },
+   {
+    "kind": "bank",
+    "per": 4
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.zoutkamp.ochtend.0",
+    "province.town.zoutkamp.ochtend.1"
+   ],
+   "middag": [
+    "province.town.zoutkamp.middag.0",
+    "province.town.zoutkamp.middag.1"
+   ],
+   "avond": [
+    "province.town.zoutkamp.avond.0",
+    "province.town.zoutkamp.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.zoutkamp.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.zoutkamp.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.zoutkamp.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.zoutkamp.shop.3"
+   },
+   {
+    "kind": "viskraam",
+    "text": "province.town.zoutkamp.shop.4"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.zoutkamp.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.zoutkamp.shop.6"
+   }
+  ]
+ },
+ {
+  "id": "winsum",
+  "x": -3402.4,
+  "y": -12411.9,
+  "shopX": -3402.4,
+  "shopY": -12411.9,
+  "reach": 1400,
+  "props": [
+   {
+    "kind": "molen",
+    "per": 0.5
+   },
+   {
+    "kind": "bank",
+    "per": 6
+   },
+   {
+    "kind": "schaap",
+    "per": 8
+   },
+   {
+    "kind": "bloembak",
+    "per": 8
+   }
+  ],
+  "lines": {
+   "ochtend": [
+    "province.town.winsum.ochtend.0",
+    "province.town.winsum.ochtend.1"
+   ],
+   "middag": [
+    "province.town.winsum.middag.0",
+    "province.town.winsum.middag.1"
+   ],
+   "avond": [
+    "province.town.winsum.avond.0",
+    "province.town.winsum.avond.1"
+   ]
+  },
+  "shops": [
+   {
+    "kind": "garage",
+    "text": "province.town.winsum.shop.0"
+   },
+   {
+    "kind": "schuilplaats",
+    "text": "province.town.winsum.shop.1"
+   },
+   {
+    "kind": "bijbaan",
+    "text": "province.town.winsum.shop.2"
+   },
+   {
+    "kind": "racebord",
+    "text": "province.town.winsum.shop.3"
+   },
+   {
+    "kind": "bakker",
+    "text": "province.town.winsum.shop.4"
+   },
+   {
+    "kind": "markt",
+    "text": "province.town.winsum.shop.5"
+   },
+   {
+    "kind": "cafe",
+    "text": "province.town.winsum.shop.6"
+   }
+  ]
+ }
+]

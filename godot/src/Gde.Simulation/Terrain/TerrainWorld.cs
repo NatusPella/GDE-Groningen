@@ -183,6 +183,21 @@ public sealed partial class TerrainWorld : IVehicleWorld
     public int Gates(double x, double y, double radius, Span<Obstacle> found)
     {
         var count = 0;
+        // mapped hedges and fences: a car stops at them, somebody on foot finds the way through
+        var (ti, tj) = TileOf(x, y);
+        for (var a = ti - 1; a <= ti + 1; a++)
+        for (var b = tj - 1; b <= tj + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            for (var cx = Grid.CellOf(x - radius); cx <= Grid.CellOf(x + radius); cx++)
+            for (var cy = Grid.CellOf(y - radius); cy <= Grid.CellOf(y + radius); cy++)
+                foreach (var n in tile.EdgeGrid.InCell(cx, cy))
+                {
+                    ref readonly var e = ref tile.Edges[n];
+                    if (count == found.Length) return count;
+                    if (Distance2(e.Ax, e.Ay, e.Bx, e.By, x, y) <= radius * radius && !found[..count].Contains(e)) found[count++] = e;
+                }
+        }
         foreach (var way in LandmarkWays.All)
         foreach (var end in (ReadOnlySpan<int>)[0, way.Points.Length - 1])
         {

@@ -85,6 +85,9 @@ public sealed partial class TrafficSystem : ISystem
     /// <summary>The hour and how wet it is, for who drives and how many; null keeps the full streets.</summary>
     public Func<(double Hour, double Wet)>? Conditions { get; set; }
 
+    /// <summary>The measured share of cars (true) or bikes out now, at most 1 (game/js/drukte.js); null: always full.</summary>
+    public Func<bool, double>? HourShare { get; set; }
+
     /// <summary>Who drives with a siren right now.</summary>
     public IBlueLights? Sirens { get; set; }
 

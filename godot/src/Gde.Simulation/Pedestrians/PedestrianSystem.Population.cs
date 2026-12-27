@@ -15,12 +15,20 @@ public sealed partial class PedestrianSystem
     /// <summary>"Drukte op straat" of the computer that simulates; story and event walkers are never thinned.</summary>
     public double StreetDensity { get; set; } = 1;
 
+    /// <summary>The measured share of walkers out at an hour of a day (game/js/drukte.js); null: the built-in rhythm.</summary>
+    public Func<double, int, double>? HourShare { get; set; }
+
+    /// <summary>What the neighbourhood of a spot does to the crowd, at most 1 (game/js/buurtmix.js).</summary>
+    public Func<double, double, double>? PlaceShare { get; set; }
+
     /// <summary>How many walkers a group of players at this spot should have around them.</summary>
     public int CrowdTarget(double x, double y, int groups)
     {
         var centre = Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius;
         var place = centre ? 1 : Math.Clamp(_net.LengthAround(x, y) / BusyLength, 0.1, 1);
-        var time = Rhythm.HourFactor(_environment.Hour, _environment.Day, centre, _environment.Wetness);
+        var time = HourShare is null ? Rhythm.HourFactor(_environment.Hour, _environment.Day, centre, _environment.Wetness)
+            : HourShare(_environment.Hour, _environment.Day) * (1 - Math.Clamp(_environment.Wetness, 0, 1) * (centre ? 0.35 : 0.5));
+        if (!centre) place *= PlaceShare?.Invoke(x, y) ?? 1;
         var share = groups <= 1 ? 1 : Math.Min(1, _config.TotalShare / groups);
         return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
     }

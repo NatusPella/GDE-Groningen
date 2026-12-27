@@ -14,7 +14,7 @@ internal sealed partial class TileBaker
             var source = t.Points("pts", row);
             if (source.Length < 2 || !Inside(source[0])) continue;
             var points = Array.ConvertAll(source, Local);
-            var z = t.Get("z", row) is double[] profile && profile.Length == points.Length
+            var z = (Decks?.Of(source) ?? t.Get("z", row) as double[]) is { } profile && profile.Length == points.Length
                 ? Array.ConvertAll(profile, v => (float)v)
                 : Array.ConvertAll(points, Terrain);
             // overhead wire only over running tracks, not in yards and sidings

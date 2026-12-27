@@ -143,6 +143,7 @@ public partial class Main
         }
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
+        _province?.AddActors(_people);
         _street.FillActors(_people);
         _servicesView?.OnTick();
         StoryTick();
@@ -165,6 +166,7 @@ public partial class Main
         {
             DrawGuest();
             _cityView?.AddActors(_people, Grounded);
+            _province?.AddActors(_people);
         }
         var eye = GetViewport().GetCamera3D();
         // through your own eyes your own head would be in the way
@@ -202,6 +204,7 @@ public partial class Main
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawStreet();
+        _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);
         FrameProbe.Mark(FramePart.Views);
         DrawModules(delta, blend);

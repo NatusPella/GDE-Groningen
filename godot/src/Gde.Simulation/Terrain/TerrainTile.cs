@@ -21,14 +21,15 @@ public sealed record RoadProfile(double[] Z, double[] Structure);
 public sealed class TerrainTile
 {
     public const int Buildings = Gdt.Buildings, Roads = Gdt.Roads, Water = Gdt.Water, Green = Gdt.Green,
-        Passages = 8, Heights = 10, Pois = 11, Parcels = 16;
+        Passages = 8, Heights = 10, Pois = 11, Furniture = Gdt.Furniture, Parcels = 16;
 
     // game/js/waterlevels.js: water levels relative to the street, depth by kind
     private const double CityWaterLevel = -2.3, WadeDepth = 1.2, TunnelStructure = 4;
 
     public int I { get; }
     public int J { get; }
-    internal readonly Obstacle[] Walls;
+    internal readonly Obstacle[] Walls, Edges;
+    internal readonly Grid EdgeGrid;
     internal readonly Grid WallGrid, RoadGrid, PassageGrid;
     internal readonly ShapeLayer Footprints, Waters, Greens;
     internal readonly WaterBody[] Bodies;
@@ -63,6 +64,45 @@ public sealed class TerrainTile
         green.AddRange(Rings(tables, Parcels));
         Greens = new ShapeLayer(green);
         Pumps = ReadPumps(tables);
+        Edges = ReadEdges(tables);
+        EdgeGrid = Index(Edges.Length, (entries, n) =>
+        {
+            var e = Edges[n];
+            Grid.Box(entries, n, e.Ax, e.Ay, e.Bx, e.By);
+        });
+    }
+
+    // the mapped hedges and fences (game/js/edgeclasses.js), with a gap wherever a road or path runs through
+    private Obstacle[] ReadEdges(Dictionary<int, Table> tables)
+    {
+        if (!tables.TryGetValue(Furniture, out var t)) return [];
+        var result = Empty(ref _walls);
+        for (var r = 0; r < t.Rows; r++)
+        {
+            if (t.Text("k", r) is not ("hedge" or "fence")) continue;
+            var points = t.Points("pts", r);
+            var height = t.Number("h", r, 1.4);
+            for (var i = 1; i < points.Length; i++)
+            {
+                Point a = points[i - 1], b = points[i];
+                if (!CrossesRoad(a, b)) result.Add(new Obstacle(a.X, a.Y, b.X, b.Y, 0, (Raster?.Sample(a.X, a.Y) ?? 0) + (height > 0 ? height : 1.4)));
+            }
+        }
+        return [.. result];
+    }
+
+    private bool CrossesRoad(Point a, Point b)
+    {
+        double dx = b.X - a.X, dy = b.Y - a.Y;
+        foreach (var s in Segments)
+        {
+            double ex = s.Bx - s.Ax, ey = s.By - s.Ay, cross = dx * ey - dy * ex;
+            if (Math.Abs(cross) < 1e-9) continue;
+            var t = ((s.Ax - a.X) * ey - (s.Ay - a.Y) * ex) / cross;
+            var u = ((s.Ax - a.X) * dy - (s.Ay - a.Y) * dx) / cross;
+            if (t is >= 0 and <= 1 && u is >= 0 and <= 1) return true;
+        }
+        return false;
     }
 
     public static TerrainTile Build(int i, int j, Dictionary<int, Table> tables, TerrainRaster? raster = null, IReadOnlyDictionary<long, RoadProfile>? profiles = null) =>

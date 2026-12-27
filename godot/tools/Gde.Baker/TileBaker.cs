@@ -12,6 +12,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
 
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
     public int Trees_ { get; private set; }
+    public Viaducts? Decks { get; init; }
 
     public void Bake(Dictionary<int, Table> tables)
     {

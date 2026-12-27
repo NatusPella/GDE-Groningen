@@ -23,6 +23,7 @@ var tiles = source.Tiles.ToList();
 // --only is a test area for a developer: the same code and output, only fewer tiles, and the manifest says so
 if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.Split(',').Contains(t.Key)).ToList();
 var heights = source.Heights(source.Tiles);
+var viaducts = Viaducts.Fill(source, heights);
 var rules = new BuildingRules(game);
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
@@ -46,7 +47,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details) { Photo = colour };
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details) { Photo = colour, Decks = viaducts };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
@@ -120,6 +121,7 @@ Console.WriteLine(JsonSerializer.Serialize(new
     roads,
     trees,
     roadProfiles = heights.Count,
+    viaductDips = viaducts.Filled,
     groundTiles,
     photoTiles = photos.Count,
     groundMegabytes = Math.Round(groundBytes / 1048576.0, 1),
