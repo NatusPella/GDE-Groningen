@@ -33,6 +33,20 @@ public static class SideJobTests
         }
     }
 
+    [Test]
+    public static void TheGoalBarShowsTheShiftInsteadOfTheStory()
+    {
+        var game = new Game();
+        var screen = new Gde.Linked.SideJobs.SideJobController(game.Sim, game.Jobs, game.Economy.Jobs, Catalog(), One, k => k.Id);
+        screen.Update(0.1);
+        Check.That(screen.GoalText(default) is null && screen.GoalAt is null, "a goal without a shift");
+        game.Start("fietsdepot");
+        screen.Update(0.1);
+        var goal = screen.GoalText(default);
+        Check.That(goal is not null && goal.StartsWith(screen.NameOf("fietsdepot"), StringComparison.Ordinal), $"goal: {goal}");
+        Check.Equal(screen.View.Marker, screen.GoalAt);
+    }
+
     private sealed class Game
     {
         public readonly Simulation Sim = new(seed: 5);

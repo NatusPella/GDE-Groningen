@@ -64,6 +64,26 @@ public static class CareerRankTests
     }
 
     [Test]
+    public static void AnOpenOfferSurvivesALoadAndTheCareerPagesShowIt()
+    {
+        var (bed, football) = New(One, Two);
+        bed.Money.Give(One, 1_000_000);
+        bed.Money.Give(Two, 1_000_000);
+        bed.Send(new BuyFootballClub(One));
+        bed.Send(new BuyFootballClub(Two));
+        var player = football.Squad(One, football.Career(One)!.Owned!)[0];
+        bed.Send(new OfferClubTrade(One, Two, player.Id, 100));
+        var copy = new FootballCareerSystem(FootballTests.Data(), bed.Money);
+        copy.Load(System.Text.Json.Nodes.JsonNode.Parse(football.Save().ToJsonString())!);
+        Check.Equal(player.Name, copy.Career(Two)!.Incoming!.Name);
+        var pages = new Gde.Linked.Progress.CareerPages(copy, k => k.Id) { Me = Two };
+        Check.That(Commands(pages.Build(0)).Any(c => c is AnswerClubTrade { Accept: true }), "no answer button");
+        Check.That(Commands(pages.Build(2)).Any(c => c is OfferClubTrade t && t.To == One), "no offer button");
+    }
+
+    private static IEnumerable<ICommand?> Commands(Gde.Linked.Business.Sheet sheet) => sheet.Rows.SelectMany(r => r.Choices).Select(c => c.Command);
+
+    [Test]
     public static void OtherClubsBuyInTheBreak()
     {
         var (bed, football) = New(One);

@@ -302,6 +302,19 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         return text;
     }
 
+    /// <summary>Where the running shift wants the player, for the beacon and the maps; null without a shift.</summary>
+    public WorldPos? GoalAt => Working ? View.Marker : null;
+
+    /// <summary>The goal bar during a shift (hud_panel.js: the shift goes before the story); null without a shift.</summary>
+    public string? GoalText(WorldPos from)
+    {
+        if (!Working) return null;
+        var text = NameOf(View.Job) + "\n" + ActionKey(T(View.Goal));
+        if (View.Total > 1) text += "\n" + F("sidejobsui.progress", View.Done, View.Total);
+        if (View.Marker is { } marker) text += $"\n{marker.DistanceTo(from):0} m";
+        return text;
+    }
+
     public SideJobPanelText Panel()
     {
         if (!Working) return SideJobPanelText.None;

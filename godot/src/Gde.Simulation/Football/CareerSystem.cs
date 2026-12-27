@@ -515,5 +515,5 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         }
     }
 
-    public void Reset() { _careers.Clear(); _trades.Clear(); }
+    public void Reset() => _careers.Clear();
 }

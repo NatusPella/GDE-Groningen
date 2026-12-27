@@ -378,8 +378,8 @@ public static class GuestActionTests
         view.Dots.Add(new(new WorldPos(1, 2), new TextKey("a")));
         view.Props.Add(new(Gde.SideJobs.SideJobPropKind.Trailer, new WorldPos(3, 4), 1));
         view.Options.Add(new TextKey("b"));
-        var json = System.Text.Json.JsonSerializer.Serialize(view, Gde.Game.Multiplayer.WorkState.Json);
-        var back = System.Text.Json.JsonSerializer.Deserialize<Gde.SideJobs.SideJobView>(json, Gde.Game.Multiplayer.WorkState.Json)!;
+        var json = System.Text.Json.JsonSerializer.Serialize(view, WorkState.Json);
+        var back = System.Text.Json.JsonSerializer.Deserialize<Gde.SideJobs.SideJobView>(json, WorkState.Json)!;
         Check.Equal(1, back.Dots.Count, "dots");
         Check.Equal(1, back.Props.Count, "props");
         Check.Equal(1, back.Options.Count, "options");

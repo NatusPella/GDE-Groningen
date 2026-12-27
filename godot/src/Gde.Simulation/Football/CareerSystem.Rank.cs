@@ -12,6 +12,9 @@ public sealed record RenewFootballer(PlayerId Player, string Id, int Seasons = 1
 public sealed record OfferClubTrade(PlayerId Player, PlayerId To, string Id, long Price) : ICommand;
 public sealed record AnswerClubTrade(PlayerId Player, bool Accept) : ICommand;
 
+/// <summary>An offer waiting for an answer.</summary>
+public sealed record ClubOffer(int From, string Id, string Name, long Price);
+
 public sealed record FootballBeat(PlayerId Player, int Beat, TextKey Line) : IEvent;
 public sealed record FootballRankUp(PlayerId Player, int Rank, TextKey[] Lines) : IEvent;
 public sealed record FootballSportsDay(PlayerId Player, int Total, int Medal, long Amount) : IEvent;
@@ -30,7 +33,11 @@ public sealed partial class FootballCareerSystem
     private const double TradeTax = 0.1;
     private static readonly TextKey SportsMoney = new("football.money.sportsday"), ContractMoney = new("football.money.contract");
     private static readonly (int Min, long Amount)[] SportsMedals = [(80, 120), (65, 80), (50, 50), (0, 20)];
-    private readonly Dictionary<int, (int From, string Id, long Price)> _trades = [];
+
+    /// <summary>The other players with a club of their own, to trade with.</summary>
+    public IEnumerable<(PlayerId Player, string Club)> Owners(PlayerId except) =>
+        _careers.Where(c => c.Key != except.Value && c.Value.Owned is not null).OrderBy(c => c.Key)
+            .Select(c => (new PlayerId(c.Key), c.Value.Owned!));
 
     /// <summary>1 sub, 2 debut, 3 promoted, 4 wanted, 5 captain, 6 trainer, manager or in the top division.</summary>
     public static int Rank(FootballCareer c)
@@ -110,7 +117,7 @@ public sealed partial class FootballCareerSystem
             sum += Math.Clamp(Math.Round(attribute * 0.6 + score * 40 + jitter), 0, 100);
         }
         var total = (int)Math.Round(sum / events.Length);
-        var place = Array.FindIndex(SportsMedals, m => total >= m.Min);
+        var place = System.Array.FindIndex(SportsMedals, m => total >= m.Min);
         c.SportsSeason = c.Season;
         wallet.Earn(s.Player, SportsMedals[place].Amount, SportsMoney, context);
         context.Publish(new FootballSportsDay(s.Player, total, 3 - place, SportsMedals[place].Amount));
@@ -172,13 +179,14 @@ public sealed partial class FootballCareerSystem
         var squad = Squad(t.Player, c.Owned);
         if (squad.Find(p => p.Id == t.Id) is not { } offered || t.Price < 0) { Refuse(t.Player, "unknown", context); return; }
         if (squad.Count <= SquadMin) { Refuse(t.Player, "squad", context); return; }
-        _trades[t.To.Value] = (t.Player.Value, t.Id, t.Price);
+        Career(t.To)!.Incoming = new ClubOffer(t.Player.Value, t.Id, offered.Name, t.Price);
         context.Publish(new ClubTradeOffered(t.To, t.Player, offered.Name, t.Price));
     }
 
     private void Answer(FootballCareer buyer, AnswerClubTrade a, SimContext context)
     {
-        if (!_trades.Remove(a.Player.Value, out var trade)) { Refuse(a.Player, "no_offer", context); return; }
+        if (buyer.Incoming is not { } trade) { Refuse(a.Player, "no_offer", context); return; }
+        buyer.Incoming = null;
         var from = new PlayerId(trade.From);
         if (Career(from) is not { Owned: { } owned } seller || buyer.Owned is null
             || Squad(from, owned).Find(p => p.Id == trade.Id) is not { } moving) { Refuse(a.Player, "no_offer", context); return; }
@@ -217,6 +225,7 @@ public sealed partial class FootballCareerSystem
         {
             ["data"] = Array([c.Captain ? 1 : 0, c.Trainer ? 1 : 0, c.Bid ? 1 : 0, c.Moved ? 1 : 0, c.Trained ? 1 : 0, c.Promotions, c.RankSeen, c.Beats, c.SportsSeason]),
             ["contracts"] = contracts, ["imports"] = imports,
+            ["offer"] = c.Incoming is { } offer ? new JsonArray(offer.From, offer.Id, offer.Name, offer.Price) : null,
             ["gone"] = new JsonArray(c.Gone.Order(StringComparer.Ordinal).Select(o => (JsonNode)o!).ToArray()),
         };
     }
@@ -232,5 +241,6 @@ public sealed partial class FootballCareerSystem
         if (r["imports"] is JsonObject imports)
             foreach (var (club, list) in imports) c.Imports[club] = [.. list.Items().Select(Squadded)];
         foreach (var id in r["gone"].Items()) c.Gone.Add(id.Text());
+        if (r["offer"] is JsonArray offer) c.Incoming = new ClubOffer(offer[0]!.Int(), offer[1]!.Text(), offer[2]!.Text(), offer[3]!.GetValue<long>());
     }
 }

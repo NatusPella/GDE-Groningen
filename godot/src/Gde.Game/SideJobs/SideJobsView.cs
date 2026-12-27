@@ -10,7 +10,7 @@ namespace Gde.Game.SideJobs;
 public sealed partial class SideJobsView : Node3D
 {
     private const double SpotRange = 400, MarkerRange = 1500;
-    private const int DotCount = 24, PropCount = 32;
+    private const int DotCount = 24, PropCount = 32, CardWidth = 320;
 
     private readonly SideJobController _controller;
     private readonly Func<TextKey, string> _translate;
@@ -95,9 +95,10 @@ public sealed partial class SideJobsView : Node3D
         var box = new VBoxContainer();
         _title = new Label();
         _title.AddThemeFontSizeOverride("font_size", 26);
-        _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        // without a width of their own the wrapping lines shrink the card to one word per line
+        _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(CardWidth, 0) };
         _meter = new MeterBar { CustomMinimumSize = new Vector2(0, 22), Visible = false };
-        _keys = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _keys = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(CardWidth, 0) };
         _keys.AddThemeFontSizeOverride("font_size", 16);
         box.AddChild(_title);
         box.AddChild(_body);

@@ -47,4 +47,17 @@ public static class PostgameTests
         Check.That(run.Done && run.Failed, "time limit");
         Check.That(run.Jelle > 1000, "Jelle sails on");
     }
+
+    [Test]
+    public static void ABorrowedBoatFloatsAtTheStartOfTheBridgeRace()
+    {
+        var session = new Gde.Linked.GameSession(Check.World(), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src")), Path.GetTempPath());
+        var me = new Gde.Core.PlayerId(1);
+        session.Simulation.Join(me, "speler");
+        session.Simulation.Enqueue(new Gde.Core.MoveCommand(me, new Gde.Core.WorldPos(-33.03, -251.81), 0));
+        for (var i = 0; i < 90; i++) { session.Simulation.Step(); session.AfterStep(); }
+        var near = session.Vehicles.Vehicles.Where(v => v.Spec.Family == Gde.Vehicles.VehicleFamily.Boat
+            && Math.Abs(v.X + 33.03) < 60 && Math.Abs(v.Y + 251.81) < 60).ToList();
+        Check.That(near.Count > 0, "no boat at the start");
+    }
 }

@@ -91,4 +91,6 @@ public sealed class FootballCareer
     /// <summary>The transfers of the other clubs.</summary>
     public Dictionary<string, List<SquadPlayer>> Imports { get; } = [];
     public HashSet<string> Gone { get; } = [];
+    /// <summary>A player another club offers this one; kept in the save, so a guest sees it too.</summary>
+    public ClubOffer? Incoming;
 }
