@@ -241,6 +241,21 @@ for (const g of ind.gebieden) {
   safehouses.push({ id: h.id, area: g.id, name: name(h.naam), address: name(h.adres), agent: name(h.makelaar), x: round(h.x), y: round(h.y) });
 }
 
+// the counters the JavaScript game puts in code (shops.js): the rare guns, the helicopter dealer, the woonwarenhuis and the
+// boat yards along the quays. The doors were measured once on the built world, outside walls and water. Added last, so the
+// numbers of the names before them stay. The paint shop has no counter: it is in every garage.
+for (const [type, label, x, y] of [
+  ['jacht', `${SHOP_TYPES.jacht.chain} Baflo`, -3976, -15988],
+  ['garagebox', `${SHOP_TYPES.garagebox.chain} Selwerd`, -749.7, -1822.7],
+  ['heli', 'Rotor Roelf Eelde', 1764.5, 9959.9],
+  ['eikea', 'Bouwpakhuis', 1572.5, 246],
+  ['boot', `${SHOP_TYPES.boot.chain} Hoge der A`, -378, 189.7],
+  ['boot', `${SHOP_TYPES.boot.chain} Oosterkade`, 902.3, 287.6],
+  ['boot', `${SHOP_TYPES.boot.chain} Noorderhaven`, -506.3, 29.7],
+  ['boot', `${SHOP_TYPES.boot.chain} Eendrachtskade`, -872.9, 565.3],
+  ['boot', `${SHOP_TYPES.boot.chain} Winschoterkade`, 748.9, 408.9],
+]) add('shop', type, label, x, y);
+
 out('areas.json', `{\n"areas": ${byRow(areas)},\n"neighbours": ${byRow(neighbours)}\n}\n`);
 out('points.json', `{\n"points": ${byRow(points)}\n}\n`);
 out('land.json', `{\n"parcels": ${byRow(parcels)},\n"yards": ${byRow(yards)}\n}\n`);

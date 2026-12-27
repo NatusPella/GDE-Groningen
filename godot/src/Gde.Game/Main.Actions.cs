@@ -49,7 +49,7 @@ public partial class Main
         if (Carried) return null;
         // stopped at the paint shop: F opens the colours, E keeps driving and leaving as it was
         if (_driving)
-            return Math.Abs(_speed) < 1.5 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" } && !(_craft?.Active ?? false)
+            return Math.Abs(_speed) < 1.5 && _session.PlaceCatalog.PaintBoothAt(_x, _y) && !(_craft?.Active ?? false)
                 ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
         if (Guest) return GuestSecondAction();
         var at = Focus;

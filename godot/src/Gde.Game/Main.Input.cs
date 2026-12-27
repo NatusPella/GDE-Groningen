@@ -108,7 +108,7 @@ public partial class Main
         {
             if (Math.Abs(_speed) >= 1.5) return null;
             // wanted at the paint shop: E sprays the car instead of getting out
-            if (_session.Police.Status(Me).Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
+            if (_session.Police.Status(Me).Stars > 0 && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
             return GarageStore() ?? Fuel() ?? (T("ui.exit"), Leave);
         }
         var at = Focus;
