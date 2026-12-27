@@ -66,7 +66,7 @@ game/js/animovergangen.js	Vloeiende overgangen tussen animaties	csharp	godot/src
 game/js/animstate.js	Eén animatiesysteem voor elke mens	csharp	godot/src/Gde.Simulation/Anim/AnimTable.cs AnimTable		
 game/js/ankerpunten.js	Kaartlabels van winkelcentra op de juiste plek	ontbreekt		Correctietabel voor ankerpunten niet gevonden (omvang S)	
 game/js/appcount.js	Anonieme starttelling van de app	csharp	godot/src/Gde.Game/Release/ReleaseNode.cs ReleaseNode		
-game/js/approot.js	Bestandspaden vinden (browser en worker)	godot	res:// en GamePaths in Godot		
+game/js/approot.js	Bestandspaden vinden (browser en worker)	godot	godot/src/Gde.Game/GamePaths.cs	res:// en GamePaths in Godot	
 game/js/arcadeplane.js	Vliegmodel van het arcadevliegtuig	csharp	godot/src/Gde.Simulation/Vehicles/Flight.cs Flight		
 game/js/areamarket.js	Streekmarkt: dagprijs per streek voor je producten	ontbreekt		Dynamische streekprijs niet gevonden (alleen TradeSystem) (omvang M)	
 game/js/areamood.js	Eigen licht per streek	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs Haze		
@@ -81,16 +81,16 @@ game/js/atccontext.js	Vluchtgegevens voor de toren	csharp	godot/src/Gde.Game/Aud
 game/js/atcdata.js	Teksten van de toren	csharp	godot/src/Gde.Game/Audio/Pure/TowerRadio.cs TowerRadio		
 game/js/atcflow.js	Planner van de torenmeldingen	csharp	godot/src/Gde.Game/Audio/Pure/TowerRadio.cs TowerRadio		
 game/js/atmosphere.js	Hoogtenevel met warme gloed richting de zon	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs AtmosphereDirector		
-game/js/atmosphere3d.js	Atmosfeer in de weergave	godot	Environment-mist en sky.gdshader		
+game/js/atmosphere3d.js	Atmosfeer in de weergave	godot	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs; godot/src/Gde.Game/Atmosphere/sky.gdshader	Environment-mist en sky.gdshader	
 game/js/attackbuffer.js	Aanvalsklik vlak voor einde afkoeltijd gaat niet verloren	csharp	godot/src/Gde.Simulation/Combat/CombatMessages.cs AttackCommand		
 game/js/attention.js	Meldingen doseren zodat de HUD rustig blijft	csharp	godot/src/Gde.Game/Ui/Logic/NoticeRhythm.cs NoticeRhythm		
 game/js/audio.js	Geluidssysteem van het spel	csharp	godot/src/Gde.Game/Audio/AudioDirector.cs AudioDirector		
-game/js/audio/gmusicpreload.js	Radionummers niet allemaal tegelijk laden	godot	AudioStream laadt per clip op aanvraag		
-game/js/audio/paramwrite.js	Geen onnodige audio-events	godot	Godot-audio heeft geen AudioParam-wachtrij		
+game/js/audio/gmusicpreload.js	Radionummers niet allemaal tegelijk laden	godot	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs	AudioStream laadt per clip op aanvraag	
+game/js/audio/paramwrite.js	Geen onnodige audio-events	godot	godot/src/Gde.Game/Audio/AudioDirector.Mixing.cs	Godot-audio heeft geen AudioParam-wachtrij	
 game/js/audio/radio.js	Radio en G-Music met zenders en wachtrij	csharp	godot/src/Gde.Game/Audio/RadioModel.cs ChannelDef; godot/src/Gde.Game/Audio/AudioDirector.Radio.cs AudioDirector		
 game/js/audio/ruisbronnen.js	Register van ruisgeluiden	niet-overgenomen		Bewaking tegen blijvende WebAudio-ruis; browserspecifiek	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
 game/js/audio/scenario.js	Muziek bij race, achtervolging en missie	csharp	godot/src/Gde.Game/Audio/Pure/Score.cs ScoreDirector		
-game/js/audio/spatial.js	3D-geluid en luisteraar	godot	AudioStreamPlayer3D		
+game/js/audio/spatial.js	3D-geluid en luisteraar	godot	godot/src/Gde.Game/Audio/AudioDirector.cs	AudioStreamPlayer3D	
 game/js/audio/vehiclevoices.js	Motorgeluid van verkeer en helikopter	csharp	godot/src/Gde.Game/Audio/EngineSynth.cs EngineSynth		
 game/js/audio/water.js	Watergeluid van boten	csharp	godot/src/Gde.Game/Audio/AudioDirector.Vehicle.cs AudioDirector		
 game/js/audiodiag.js	Geluidsdiagnose voor foutmeldingen	niet-overgenomen		Browser-specifiek hulpmiddel voor WebAudio-storingen	Mogen de JS-ontwikkelhulpmiddelen (testcontroles, previews, spelbot, loggers, diagnose) vervallen?
@@ -231,12 +231,12 @@ game/js/bridgerails.js	Brugleuningen	csharp	godot/tools/Gde.Baker/Roads.cs Roads
 game/js/builderhooks.js	Haken van de wereldbouwer	csharp	godot/tools/Gde.Baker/TileBaker.cs TileBaker		
 game/js/buildingcap.js	Maximale hoogte per gebouwtype	csharp	godot/tools/Gde.Baker/BuildingRules.cs BuildingRules		
 game/js/buildingdetail.js	Extra detail op huizen en winkels	csharp	godot/tools/Gde.Baker/Details.cs Details; godot/tools/Gde.Baker/Facades.cs Facades		
-game/js/buildingfade.js	Vloeiende overgang van ver naar dichtbij gebouw	godot	Visibility range met fade		
+game/js/buildingfade.js	Vloeiende overgang van ver naar dichtbij gebouw	godot	godot/src/Gde.Game/TileStreamer.cs	Visibility range met fade	
 game/js/buildingheights.js	Gebouwhoogtes en dakvormen	csharp	godot/tools/Gde.Baker/BuildingRules.cs BuildingRules; godot/tools/Gde.Baker/Roofs.cs TileBaker		
 game/js/buildinghit.js	Ligt een punt in een gebouw (route)	csharp	godot/src/Gde.World/Routing.cs Router		
 game/js/buildingprofile.js	Gebouwprofiel per pand	csharp	godot/tools/Gde.Baker/BuildingRules.cs BuildingRules		
 game/js/buildingtype.js	Gebouwsoort en stijl uit de BAG	csharp	godot/tools/Gde.Baker/BuildingRules.cs BuildingRules; godot/tools/Gde.Baker/Style.cs Style		
-game/js/buildsyncband.js	Gebouwen stapsgewijs bijwerken zonder haperen	godot	Tiles worden per tegel gestreamd (TileStreamer), geen herberekening per frame		
+game/js/buildsyncband.js	Gebouwen stapsgewijs bijwerken zonder haperen	godot	godot/src/Gde.Game/TileStreamer.cs	Tiles worden per tegel gestreamd (TileStreamer), geen herberekening per frame	
 game/js/bukken.js	Bukken met een tik	csharp	godot/src/Gde.Simulation/Player/Stance.cs Stance		
 game/js/bumpercar3d.js	Botsautomodel van de kermis	csharp	godot/src/Gde.Game/Activities/Stage/BumperStage.cs BumperStage		
 game/js/busbestuur.js	Lijnbus bedienen: deuren, knielen, halteknop	ontbreekt		Zelf bus bedienen met deuren en knielen niet gevonden (omvang M)	
@@ -269,8 +269,8 @@ game/js/buurtmix.js	Buurtkarakter uit echte CBS-cijfers	csharp	godot/src/Gde.Sim
 game/js/cabin3d.js	Cabine van voertuigen van buiten zichtbaar	ontbreekt		Cabines alleen in eigen cockpit; verkeer en machines zonder interieur (omvang M)	
 game/js/calendar.js	Kalender van de Groningse zomer 2026	csharp	godot/src/Gde.Simulation/Environment/Calendar.cs Calendar		
 game/js/calendarday.js	Vandaag en dagwissel in het spel	csharp	godot/src/Gde.Simulation/Environment/ClockSystem.cs DayChanged		
-game/js/camerahouder.js	Eén eigenaar per camerastand	godot	Camera3D current met eigen regisseurs (CutsceneDirector, FollowRig)		
-game/js/cameranear.js	Scherpe dieptebuffer dichtbij	godot	Godot reversed-Z dieptebuffer		
+game/js/camerahouder.js	Eén eigenaar per camerastand	godot	godot/src/Gde.Game/Main.Story.cs	Camera3D current met eigen regisseurs (CutsceneDirector, FollowRig)	
+game/js/cameranear.js	Scherpe dieptebuffer dichtbij	godot	godot/src/Gde.Game/project.godot	Godot reversed-Z dieptebuffer	
 game/js/camerapath.js	Camerapaden voor cutscenes	csharp	godot/src/Gde.Game/Cutscenes/Choreography.cs Choreography		
 game/js/cameraplan.js	Vaste regels van de volgcamera	csharp	godot/src/Gde.Game/Driving/FollowRig.cs FollowRig		
 game/js/camerarecenter.js	Camera draait instelbaar terug achter voertuig	csharp	godot/src/Gde.Game/Settings/GameSettings.cs RecenterSpeed		
@@ -284,7 +284,7 @@ game/js/cammotion.js	Vloeiende volgcamera	csharp	godot/src/Gde.Game/Driving/Foll
 game/js/camprops.js	Camera niet door boomstammen en palen	csharp	godot/src/Gde.Game/Driving/FollowRig.cs FollowRig		
 game/js/camsafe.js	Vangnet als de camera in een gebouw komt	csharp	godot/src/Gde.Game/Driving/FollowRig.cs FollowRig		
 game/js/canopies3d.js	Open overkappingen in plaats van blokken	ontbreekt		Gebouwen met building=roof als open luifel niet gevonden in de bakker (omvang S)	
-game/js/canvastex.js	Tekenen op een canvas als textuur	godot	SubViewport en CanvasItem-tekenen		
+game/js/canvastex.js	Tekenen op een canvas als textuur	godot	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs	SubViewport en CanvasItem-tekenen	
 game/js/carbid.js	Carbidschieten	csharp	godot/src/Gde.Simulation/Activities/Rules/CarbidRun.cs CarbidRun		
 game/js/carbidintro.js	Introscène van het carbidschieten	ontbreekt		Eigen intro niet gevonden (omvang S)	
 game/js/carbidprops3d.js	Melkbussen en props op het carbidveld	csharp	godot/src/Gde.Game/Activities/ActivityProps.cs ActivityProps		
@@ -357,7 +357,7 @@ game/js/citystate.js	Stadsstand per speler en thuisstanden	ontbreekt		Niet gevon
 game/js/clearzone.js	Zones zonder voetgangers en verkeer (bijv. kartbaan)	ontbreekt		Vrije zones niet gevonden (omvang S)	
 game/js/clearzonesweep.js	Vrije zones leeg houden	ontbreekt		Zie clearzone (omvang S)	
 game/js/climbrules.js	Klimtoren Zernike	csharp	godot/src/Gde.Simulation/Activities/Rules/ClimbRun.cs ClimbRun		
-game/js/clipwrite.js	Tekst naar het klembord	godot	DisplayServer.ClipboardSet		
+game/js/clipwrite.js	Tekst naar het klembord	godot	godot/src/Gde.Game/Multiplayer/LobbyPanel.cs	DisplayServer.ClipboardSet	
 game/js/clockpace.js	Klok loopt 's nachts sneller	csharp	godot/src/Gde.Simulation/Environment/DayClock.cs DayClock		
 game/js/clocktext.js	Speltijd als uu:mm	csharp	godot/src/Gde.Simulation/Environment/ClockSystem.cs ClockSystem		
 game/js/clothing.js	Kledingkast: aantrekken en combineren	csharp	godot/src/Gde.Simulation/Wardrobe/WardrobeSystem.cs WardrobeSystem		
@@ -371,7 +371,7 @@ game/js/cloud3d.js	Wolkjes die rondtrekken	csharp	godot/src/Gde.Game/Atmosphere/
 game/js/cloudlook.js	Hoeveel wolken en hoe licht	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs AtmosphereDirector		
 game/js/cloudnoise.js	Wolkenruis voor lucht en water	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs AtmosphereDirector		
 game/js/cloudshadow.js	Wolkenschaduw over het land	csharp	godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs AtmosphereDirector		
-game/js/cloudsky.js	Zachte wolken in de hemel	godot	Atmosphere/sky.gdshader		
+game/js/cloudsky.js	Zachte wolken in de hemel	godot	godot/src/Gde.Game/Atmosphere/sky.gdshader	Atmosphere/sky.gdshader	
 game/js/clubui.js	Club-kaarten met tenue en voetbalcarrière	ontbreekt		Clubscherm met tenue als eigen kaart niet gevonden (alleen CareerPages) (omvang S)	
 game/js/cockpit.js	Cockpitrand voor bus, heli en vliegtuig	csharp	godot/src/Gde.Game/Driving/CockpitView.cs CockpitView; godot/src/Gde.Game/Craft/CraftHud.cs CraftHud		
 game/js/cockpitlayout.js	Cabines van trekker, heli, vliegtuig en machines	ontbreekt		Cockpit alleen voor auto's; landbouwmachines en toestellen niet gevonden (omvang M)	
@@ -383,8 +383,8 @@ game/js/combateffect.js	Wapeneffect (flits, zwaai)	csharp	godot/src/Gde.Game/Com
 game/js/combatfeel.js	Schietgevoel en treffermelding	csharp	godot/src/Gde.Game/Combat/CombatHud.cs CombatHud		
 game/js/companion.js	Metgezel die met je meeloopt	csharp	godot/src/Gde.Game/Story/StoryStage.cs Companion		
 game/js/companionboard.js	Metgezel loopt om het voertuig heen en stapt in	ontbreekt		Instapanimatie via het portier niet gevonden (omvang S)	
-game/js/compileplanner.js	Shaders vooraf compileren	godot	Godot pipeline-precompilatie en Prejit		
-game/js/compiletarget.js	Juiste lichten bij compileren	godot	Niet nodig in Godot		
+game/js/compileplanner.js	Shaders vooraf compileren	godot	godot/src/Gde.Game/Prejit.cs	Godot pipeline-precompilatie en Prejit	
+game/js/compiletarget.js	Juiste lichten bij compileren	godot	godot/src/Gde.Game/Prejit.cs	Niet nodig in Godot	
 game/js/concertlight3d.js	Concertlicht met lichtkegels en rook	ontbreekt		Concertlicht niet gevonden (omvang S)	
 game/js/containerplan.js	Plek van het containerlabyrint (M13)	csharp	godot/src/Gde.Simulation/Story/StoryData.cs StageKind; godot/tools/story/world.mjs		
 game/js/containerterminal.js	Containerterminal in de Eemshaven	ontbreekt		Containers als rekwisieten niet gevonden (omvang S)	
@@ -443,7 +443,7 @@ game/js/coopplafond.js	Plafond op wat een gast verdient	ontbreekt		Begrenzing va
 game/js/coopplayers.js	Meer spelers, ieder eigen figuur	csharp	godot/src/Gde.Net/Players.cs Players; godot/src/Gde.Net/HostSession.cs HostSession		
 game/js/cooppvp.js	Passieve stand en PvP	csharp	godot/src/Gde.Simulation/Combat/CombatSystem.cs PvpAllowed		
 game/js/cooproles.js	Verhaal en cutscenes met rollen per speler	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs StoryGroups; godot/src/Gde.Simulation/Story/StorySystem.cs StorySystem		
-game/js/coopruim.js	Opruimen van gastobjecten	godot	Godot QueueFree van knopen		
+game/js/coopruim.js	Opruimen van gastobjecten	godot	godot/src/Gde.Game/Multiplayer/LanGame.cs	Godot QueueFree van knopen	
 game/js/coopsave.js	Ieder houdt eigen voortgang	csharp	godot/src/Gde.Game/Multiplayer/GuestEarnings.cs GuestEarnings; godot/src/Gde.Net/SeatStore.cs SeatStore		
 game/js/coopscene.js	Gast ziet filmpje, gesproken regel en keuze van de host	ontbreekt		Meekijken met scène en gesprekskeuze niet gevonden (omvang S)	
 game/js/coopsolo.js	Alleen spelen als sessie van één	csharp	godot/src/Gde.Game/GameSession.cs GameSession		
@@ -489,7 +489,7 @@ game/js/crowd.js	Publiek langs parcours tekenen	csharp	godot/src/Gde.Game/GameSe
 game/js/crowdplan.js	Publiek plannen	csharp	godot/src/Gde.Simulation/Pedestrians/Crowds.cs CrowdRequested		
 game/js/ctxidentiteit.js	Eigen identiteit voor golf en boeren	ontbreekt		Niet gevonden (omvang S)	
 game/js/cuegestures.js	Automatische gebaren bij een gesproken regel	ontbreekt		Gebaren komen uit de scènedata; automatische keuze niet gevonden (omvang S)	
-game/js/cullbvh.js	Onzichtbaar niet tekenen (cullen)	godot	Godot frustum-culling en visibility ranges		
+game/js/cullbvh.js	Onzichtbaar niet tekenen (cullen)	godot	godot/src/Gde.Game/TileStreamer.cs	Godot frustum-culling en visibility ranges	
 game/js/cutaudio.js	Geluid bij cutscenes	csharp	godot/src/Gde.Game/Audio/AudioDirector.Venue.cs AudioDirector		
 game/js/cutdirector.js	Regie van dialoogscènes	csharp	godot/src/Gde.Game/Cutscenes/Choreography.cs Choreography; godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs CutsceneDirector		
 game/js/cutface.js	Gezichtsstemming per regel in cutscenes	ontbreekt		Gezichtsuitdrukkingen niet gevonden (omvang M)	

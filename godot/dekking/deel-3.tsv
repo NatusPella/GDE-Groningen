@@ -123,7 +123,7 @@ game/js/lijnloon.js	Loon buschauffeur	csharp	godot/src/Gde.Simulation/SideJobs/T
 game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	ontbreekt		godot/src/Gde.Net/Online/PublicList.cs kent het woord en de instelling niet (omvang S)	
 game/js/linevoice.js	Ingesproken regels afspelen	csharp	godot/src/Gde.Game/Audio/ClipLibrary.cs		
 game/js/linkpoll.js	WebGL-shadercontrole	niet-overgenomen		alleen web	Mag web-, DOM- en three.js-techniek zonder tegenhanger in Godot vervallen?
-game/js/listnav.js	Lijstnavigatie met toetsen en pad	godot	Godot Control-focus (ui_up/ui_down), PauseMenu		
+game/js/listnav.js	Lijstnavigatie met toetsen en pad	godot	godot/src/Gde.Game/Ui/PauseMenu.cs	Godot Control-focus (ui_up/ui_down), PauseMenu	
 game/js/litpanes.js	Patroon van verlichte ramen	ontbreekt		godot/src/Gde.Game/building.gdshader licht ramen met een eenvoudiger patroon (omvang S)	
 game/js/livebussen.js	Live buslocaties	csharp	godot/src/Gde.Simulation/Transit/Live/LiveBuses.cs		
 game/js/livestock.js	Vee houden en verkopen	ontbreekt		godot/src/Gde.Simulation/Business/HerdSystem.cs heeft soorten en prijzen; zichtbare dieren en voerbonus uit klussen ontbreken (omvang S)	
@@ -222,9 +222,9 @@ game/js/menusession.js	Klein pauzeblad tijdens dienst	csharp	godot/src/Gde.Game/
 game/js/menushell.js	Menukader	csharp	godot/src/Gde.Game/Ui/PauseMenu.cs		
 game/js/menusound.js	Menugeluiden	csharp	godot/src/Gde.Game/Audio/AudioDirector.Ui.cs		
 game/js/menutabs.js	Tabbladen van het menu	csharp	godot/src/Gde.Game/Ui/Logic/MenuModel.cs		
-game/js/meshlod.js	Mesh-LOD	godot	Godot mesh-LOD		
+game/js/meshlod.js	Mesh-LOD	godot	godot/src/Gde.Game/TileStreamer.cs	Godot mesh-LOD	
 game/js/metgezelregels.js	Aanrijregel voor je metgezel	ontbreekt		PedestrianSystem heeft metgezellen; de eigen regel niet gevonden (omvang S)	
-game/js/microinteractions.js	Kleine UI-animaties	godot	Godot Tween; UiTheme		
+game/js/microinteractions.js	Kleine UI-animaties	godot	godot/src/Gde.Game/Ui/UiTheme.cs; godot/src/Gde.Game/Ui/UiKit.cs	Godot Tween; UiTheme	
 game/js/minigamekit.js	Prompt, bord, tekstballon bij minigames	ontbreekt		godot/src/Gde.Game/Activities/ActivityPanel.cs; NPC-ballonnen, windtekst, standtabel en stopvraag beperkt (omvang S)	
 game/js/minigamelines.js	Regels bij disc golf, kart, penalty, putten, skate	csharp	godot/src/Gde.Simulation/Activities/ActivityBanter.cs; godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
 game/js/minigamelines2.js	Regels bij klimmen, zwemmen, waterski	csharp	godot/src/Gde.Simulation/Story/Talk/ContextTalk.cs		
@@ -297,7 +297,7 @@ game/js/monoaudio.js	Mono-geluid	csharp	godot/src/Gde.Game/Audio/AudioDirector.M
 game/js/monumentdecor.js	Decor bij monumenten	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/monumentdecor3d.js	Historische figuranten en brandende lantaarns	ontbreekt		godot/tools/Gde.Baker/SceneryMeshes.cs heeft het vaste decor; figuranten en vlammen niet gevonden (omvang S)	
 game/js/monumentkits3d.js	Bouwdozen monumenten	csharp	godot/tools/Gde.Baker/SceneryMeshes.cs		
-game/js/motion.js	Bewegingsinstellingen UI	godot	Godot Tween; UiTheme.Calm		
+game/js/motion.js	Bewegingsinstellingen UI	godot	godot/src/Gde.Game/Ui/UiMotion.cs	Godot Tween; UiTheme.Calm	
 game/js/motomodels.js	Motoren	csharp	godot/tools/vehicle-bake/bake.mjs		
 game/js/motorpolice.js	Opgevoerde brommer valt op	csharp	TunedMopedSystem (branch godot/pariteit-politie); godot/src/Gde.Simulation/Police/TrafficLawSystem.cs		
 game/js/motortraffic.js	Motoren en brommers in het verkeer	ontbreekt		soorten per plek en snelheid beperkt in de verkeersprofielen (omvang S)	
@@ -306,11 +306,11 @@ game/js/movablebridges3d.js	Brugtypes in beeld	csharp	godot/src/Gde.Game/Transit
 game/js/muggingrules.js	Regels beroving	csharp	godot/src/Gde.Simulation/Police/MuggingRules.cs		
 game/js/muggings.js	Berovingen	csharp	godot/src/Gde.Simulation/Police/MuggingSystem.cs		
 game/js/muisbinds.js	Muisknoppen herbinden	csharp	godot/src/Gde.Game/Input/RebindScreen.cs		
-game/js/multidraw3d.js	Instanced tekenen	godot	Godot MultiMesh		
+game/js/multidraw3d.js	Instanced tekenen	godot	godot/src/Gde.Game/Actors.cs	Godot MultiMesh	
 game/js/multiplayerballon.js	Gast in de ballon	csharp	godot/src/Gde.Game/Craft/BalloonSystem.cs Passenger		
-game/js/multiplayerbussen.js	Live bussen samen	csharp	LiveBusSection		
+game/js/multiplayerbussen.js	Live bussen samen	csharp	godot/src/Gde.Game/Multiplayer/Replication.cs	LiveBusSection	
 game/js/multiplayerdressing.js	Stadsaankleding van de opener bij de gast	ontbreekt		niet gevonden (omvang S)	
-game/js/multiplayerdrivebuttons.js	Claxon en sirene van de bestuurder	csharp	SoundHornCommand		
+game/js/multiplayerdrivebuttons.js	Claxon en sirene van de bestuurder	csharp	godot/src/Gde.Game/Main.Actions.cs	SoundHornCommand	
 game/js/multiplayerfeel.js	Speelgevoel per speler (schud, trilling)	ontbreekt		niet als eigen regel nagebouwd (omvang S)	
 game/js/multiplayerfigure.js	Figuurkeuze Tammo, Tessa of eigen, niemand dubbel	ontbreekt		alleen LanGame.PlayAs na laden (omvang M)	
 game/js/multiplayergelijken.js	Moi-toets en reizen naar een medespeler	ontbreekt		alleen PingCommand (omvang S)	
@@ -383,7 +383,7 @@ game/js/notifydirector.js	Ritme van meldingen	csharp	godot/src/Gde.Game/Ui/Logic
 game/js/notifyqueue.js	Wachtrij van meldingen	csharp	godot/src/Gde.Game/Progress/Notices.cs		
 game/js/npcinstap.js	Passagier stapt zichtbaar in en uit	csharp	godot/src/Gde.Game/Main.Boarding.cs; godot/src/Gde.Game/VehicleModels/VehicleDoorView.cs (branch godot/issues-zitten)		
 game/js/nutab.js	Nu-tab	csharp	godot/src/Gde.Game/Main.Spelen.cs		
-game/js/occlusionraster.js	Occlusie	godot	Godot occlusion culling / zichtbaarheid (niet apart ingesteld nodig)		
+game/js/occlusionraster.js	Occlusie	godot	godot/src/Gde.Game/TileStreamer.cs	Godot occlusion culling / zichtbaarheid (niet apart ingesteld nodig)	
 game/js/occupants.js	Passagiers en wachtenden in auto's	ontbreekt		niet gevonden (omvang M)	
 game/js/ochtendkaart.js	Ochtendkaart	ontbreekt		ontbreekt (omvang S)	
 game/js/offences.js	Verkeersovertredingen	csharp	godot/src/Gde.Simulation/Police/TrafficLawSystem.cs		

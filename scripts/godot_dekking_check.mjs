@@ -2,6 +2,7 @@
 // Guards the coverage register of the Godot port (godot/dekking/): every module of the frozen list has a line,
 // every line has a known status with what that status needs. Usage: node scripts/godot_dekking_check.mjs [--partial]
 // --partial: a part file (deel-N.tsv) that does not exist yet is reported, not an error.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,12 +15,39 @@ const BASES = ['', 'godot', 'godot/src'];
 
 const moduleName = (m) => (m.startsWith('game/') || !/^[^/]+\.m?js$|^(net|sfx)\//.test(m) ? m : `game/js/${m}`);
 
-/** The paths named in a bewijs cell: separated by ; , or +, each may carry ":line", "#anchor" or a remark. */
+const FILE = /\.(cs|csproj|sln|gd|gdshader|gdshaderinc|tscn|tres|godot|cfg|json|mjs|js|sh|ps1|py|md|txt|tsv|yml|yaml|xml|svg|png|csv)$/i;
+
+/**
+ * The files named in a bewijs cell: separated by ; , or +, each may carry ":line", ":Symbol", "#anchor" or a
+ * remark, and may start with "tak origin/godot/x:". Words such as "Engine.MaxFps" are not files.
+ */
 export function pathsIn(bewijs) {
   return bewijs
+    .replace(/\btak (origin\/)?godot\/[\w-]+:/g, ';')
     .split(/[;,+]/)
-    .map((part) => part.trim().split(/\s+/)[0].replace(/[#(].*$/, '').replace(/(:\d+(-\d+)?)+$/, ''))
-    .filter((p) => p.includes('/') || /\.[a-z0-9]+$/i.test(p));
+    .map((part) => part.trim().split(/\s+/)[0].replace(/[#([].*$/, '').replace(/:.*$/, '').replace(/[).]+$/, ''))
+    .filter((p) => !p.includes('://') && (FILE.test(p) || (p.includes('/') && p.endsWith('/'))));
+}
+
+/** The port branches a row names: "branch godot/x", "tak origin/godot/x", "branch x", "[x]" or "(ook x: ...)". */
+export function branchesIn(text) {
+  const names = new Set();
+  for (const m of text.matchAll(/(?:\b(?:branch|tak|ook)\s+|\[)(?:origin\/)?(?:godot\/)?([a-z][\w]*(?:-[\w]+)+)/g))
+    names.add(m[1]);
+  return [...names];
+}
+
+function onBranch(root, branch, file) {
+  return ['origin/godot/', 'godot/'].some((ref) =>
+    BASES.some((base) => {
+      try {
+        execFileSync('git', ['cat-file', '-e', `${ref}${branch}:${path.posix.join(base, file)}`], { cwd: root, stdio: 'ignore' });
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  );
 }
 
 export function check(root, { partial = false } = {}) {
@@ -54,7 +82,11 @@ export function check(root, { partial = false } = {}) {
       if (status === 'csharp' || status === 'godot') {
         const paths = pathsIn(bewijs);
         if (!paths.length) errors.push(`${at}: ${status} zonder bewijs`);
-        for (const p of paths) if (!exists(p)) errors.push(`${at}: bewijs bestaat niet: ${p}`);
+        const branches = branchesIn(`${feature} ${bewijs} ${reden}`);
+        for (const p of paths) {
+          if (exists(p) || branches.some((b) => onBranch(root, b, p))) continue;
+          errors.push(`${at}: bewijs bestaat niet: ${p}`);
+        }
       }
       if (status === 'niet-overgenomen' && (!reden || !vraag)) errors.push(`${at}: niet-overgenomen zonder reden of vraag`);
     });

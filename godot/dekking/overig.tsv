@@ -49,7 +49,7 @@ game/js/menutabs.js	menu-onderdeel: systeem/Over	csharp	godot/src/Gde.Game/UI/Pa
 game/ds-galerij.html	ontwikkelpagina: galerij van het designsysteem	niet-overgenomen		Alleen voor ontwikkeling; een speler ziet dit niet.	Akkoord dat de HTML-designgalerij niet terugkomt?
 game/cutpreview.html	ontwikkelpagina: filmpjes bekijken	niet-overgenomen		Alleen voor ontwikkeling.	Akkoord dat deze previewpagina niet terugkomt?
 game/index.html	vormgeving: kleuren, lettertypen en zeefdrukstijl (CSS)	godot	godot/src/Gde.Game/UI/UiTheme.cs	CSS vervangen door Godot Theme en C#	
-game/fonts/fonts.css	lettertypen	godot	godot/src/Gde.Game/fonts		
+game/fonts/fonts.css	lettertypen	godot	godot/src/Gde.Game/fonts/		
 game/js/inputglyphs.js	knop- en toetsplaatjes (lettertypen Xbox, PS, Deck, toetsen)	csharp	godot/src/Gde.Game/Input/KenneyFonts.cs		
 game/js/menuicons	iconen in menu en HUD	csharp	godot/src/Gde.Game/UI/Icons.cs		
 game/js/settings.js	instelling: ritCamera	ontbreekt		Ritcamera in taxi en trein (cabine, achter, zij, boven) als keuze niet gevonden in GameSettings.	
@@ -228,7 +228,7 @@ game/js/controls.js	controllerindeling: bus	csharp	godot/src/Gde.Game/Transit/Pl
 game/js/controls.js	controllerindeling: vehicleManual	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: skutsje	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
 game/js/controls.js	controllerindeling: heli	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
-game/js/controls.js	controllerindeling: plane	csharp	godot/src/Gde.Game/Craft	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: plane	csharp	godot/src/Gde.Game/Craft/	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: pigeon	csharp	godot/src/Gde.Game/Transit/PlayViews.cs	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: train	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
 game/js/controls.js	controllerindeling: minigame	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
@@ -242,7 +242,7 @@ game/js/controls.js	controllerindeling: pannenkoek	csharp	godot/data-src/input/a
 game/js/controls.js	controllerindeling: klimtoren	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: voetbal	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: foodtruck	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
-game/js/controls.js	controllerindeling: vliegschool	csharp	godot/src/Gde.Game/Craft	knoppen per situatie niet een voor een vergeleken	
+game/js/controls.js	controllerindeling: vliegschool	csharp	godot/src/Gde.Game/Craft/	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: osk	csharp	godot/src/Gde.Game/Touch/ScreenKeyboard.cs	knoppen per situatie niet een voor een vergeleken	
 game/js/controls.js	controllerindeling: film	ontbreekt		Geen eigen controllercontext in actions.json gevonden voor deze situatie.	
 game/js/controls.js	controllerindeling: menu	csharp	godot/data-src/input/actions.json	knoppen per situatie niet een voor een vergeleken	

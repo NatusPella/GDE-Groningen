@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check, pathsIn, PARTS } from './godot_dekking_check.mjs';
+import { branchesIn, check, pathsIn, PARTS } from './godot_dekking_check.mjs';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-dekking-'));
 try {
@@ -34,6 +34,8 @@ try {
   assert.deepEqual(check(temp, { partial: true }).errors, []);
 
   assert.deepEqual(pathsIn('a/b.cs:12 (Naam); c.json, zie ook'), ['a/b.cs', 'c.json']);
+  assert.deepEqual(pathsIn('tak origin/godot/x-y: a/b.cs : B (branch godot/x-y) + Engine.MaxFps'), ['a/b.cs']);
+  assert.deepEqual(branchesIn('a.cs (branch godot/x-y); b.cs [z-w]'), ['x-y', 'z-w']);
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

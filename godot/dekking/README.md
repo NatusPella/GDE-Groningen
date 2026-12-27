@@ -18,6 +18,11 @@ Kolommen (tabs): `module`, `feature`, `status`, `bewijs`, `reden`, `vraag`.
 | `niet-overgenomen` | bewust niet | `reden` en `vraag` |
 | `ontbreekt` | nog niet gevonden of gebouwd | niets; `reden` helpt |
 
+Staat het bestand nog op een niet-gemergde tak, noem die dan in de regel (`(branch godot/naam)` of `[naam]`);
+de controle zoekt het daar (dan moet `origin/godot/naam` opgehaald zijn).
+
+Zie ook [STAND.md](STAND.md) (tellingen) en [VRAGEN.md](VRAGEN.md) (vragen aan de eigenaar).
+
 `bewijs` wijst een bestand aan, geen test: "staat in de code" is niet hetzelfde als "in beeld gezien".
 
 ```bash

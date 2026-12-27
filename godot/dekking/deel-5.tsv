@@ -5,7 +5,7 @@ game/js/startschermen.js	Keuzeschermen bij een nieuw spel	csharp	godot/src/Gde.G
 game/js/startscreen.js	Titelscherm met doorgaan en nieuw spel	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs:TitleScreen godot/src/Gde.Game/Main.Title.cs		
 game/js/startwoning.js	Keuze van de eerste woning	csharp	godot/src/Gde.Game/Ui/Logic/NewGame.cs godot/src/Gde.Simulation/Economy/HousingSystem.cs:HousingSystem		
 game/js/statemachine.js	Interne hulpcode: tabelgestuurde toestandsmachine	niet-overgenomen		Geen spelersfunctie, C# gebruikt enums en switch	Akkoord dat interne hulpcode zonder spelersfunctie niet apart wordt overgenomen?
-game/js/staticbatch3d.js	Samenvoegen van gebouwen en wegen per cel	godot	godot/tools/Gde.Baker (gebakken tegelmeshes) godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
+game/js/staticbatch3d.js	Samenvoegen van gebouwen en wegen per cel	godot	godot/tools/Gde.Baker/; godot/src/Gde.Game/TileStreamer.cs	godot/tools/Gde.Baker (gebakken tegelmeshes) godot/src/Gde.Game/TileStreamer.cs:TileStreamer	
 game/js/stationbord3d.js	Vertrekborden op stations en haltes (paneel)	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Simulation/Transit/Boards.cs		
 game/js/stationbord3d.js	Fysiek bord in de wereld met tijden	ontbreekt		Alleen een schermpaneel, geen bord bij de abri gevonden (S)	
 game/js/stationborden.js	Vertrekborden op stations en haltes (paneel)	csharp	godot/src/Gde.Game/Transit/BoardPanel.cs:BoardPanel godot/src/Gde.Simulation/Transit/Boards.cs		
@@ -66,9 +66,9 @@ game/js/storyreis.js	Reisstap: op de bestemming zijn	csharp	godot/tools/story/co
 game/js/storyremind.js	Appje als een doel blijft liggen	ontbreekt		Alleen de stemcategorie bestaat, geen timer (S)	
 game/js/storyshop.js	Winkel markeert wat het verhaal wil dat je koopt	ontbreekt		Aankoopstap telt via aankomst, geen banner in de winkel (S)	
 game/js/storyskip.js	Stap overslaan bij vastlopen	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:CanSkip godot/src/Gde.Game/Main.Story.cs		
-game/js/storysteps.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story godot/data-src/talk/diary.json godot/src/Gde.Simulation/Story/Talk/Diary.cs		
-game/js/storysteps_depth_city_air.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story godot/data-src/talk/diary.json godot/src/Gde.Simulation/Story/Talk/Diary.cs		
-game/js/storysteps_loopbanen.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story godot/data-src/talk/diary.json godot/src/Gde.Simulation/Story/Talk/Diary.cs		
+game/js/storysteps.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
+game/js/storysteps_depth_city_air.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
+game/js/storysteps_loopbanen.js	Stappenlijst met doel en dagboekregel	csharp	godot/data-src/story/; godot/data-src/talk/diary.json; godot/src/Gde.Simulation/Story/Talk/Diary.cs		
 game/js/storytalk.js	Ondertitelpraat tijdens missies	csharp	godot/src/Gde.Simulation/Story/Talk/MissionBriefer.cs godot/src/Gde.Game/Main.Talk.cs		
 game/js/storytest.js	Geautomatiseerde verhaaltest	niet-overgenomen	godot/tests/Gde.Tests	Testtool, Godot heeft eigen xUnit-tests	Is een volledige doorspeeltest van het verhaal in Godot nodig?
 game/js/storytext.js	Verhaalteksten uit het script	csharp	godot/src/Gde.Simulation/Story/StoryData.cs godot/tools/story/convert.mjs		
@@ -525,14 +525,14 @@ game/js/woningmarkt.js	Woningmarkt: huren en kopen	csharp	godot/src/Gde.Simulati
 game/js/woonpalet.js	Kleurpalet van de woning	csharp	godot/src/Gde.Simulation/Economy/HomeCatalog.cs:PaletteDef		
 game/js/woonthuis.js	Gehuurde of gekochte woning als hoofdthuis	ontbreekt	godot/src/Gde.Simulation/Economy/HousingSystem.cs	Niet aangetoond (S)	
 game/js/woonwarenhuis.js	Verzonnen naam woonwarenhuis	csharp	godot/text/economy.nl.json		
-game/js/workers/farmesh.js	Verre gebouwlaag	godot	godot/tools/Gde.Baker godot/src/Gde.Game/TileStreamer.cs:TileStreamer		
+game/js/workers/farmesh.js	Verre gebouwlaag	godot	godot/tools/Gde.Baker/; godot/src/Gde.Game/TileStreamer.cs	godot/tools/Gde.Baker godot/src/Gde.Game/TileStreamer.cs:TileStreamer	
 game/js/workers/mainslices.js	Werk in achtergrondthreads	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer godot/src/Gde.Game/GameSession.Modules.cs		
 game/js/workers/pool.js	Werk in achtergrondthreads	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer godot/src/Gde.Game/GameSession.Modules.cs		
 game/js/workers/slicer.js	Werk in achtergrondthreads	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer godot/src/Gde.Game/GameSession.Modules.cs		
 game/js/workers/tileprep.js	Werk in achtergrondthreads	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer godot/src/Gde.Game/GameSession.Modules.cs		
 game/js/workers/workerstats.js	Werk in achtergrondthreads	godot	godot/src/Gde.Game/TileStreamer.cs:TileStreamer godot/src/Gde.Game/GameSession.Modules.cs		
 game/js/world.js	Gedeelde spelstaat	csharp	godot/src/Gde.Game/GameSession.cs:GameSession		
-game/js/worldbuilder.js	Wereldbouwer	csharp	godot/tools/Gde.Baker		
+game/js/worldbuilder.js	Wereldbouwer	csharp	godot/tools/Gde.Baker/		
 game/js/worldcolormode.js	Wereldkleur en grading	csharp	godot/src/Gde.Game/Settings/GameSettings.cs:WorldColourMode godot/src/Gde.Game/Atmosphere/ColorGrade.cs:ColorGrade godot/src/Gde.Game/Atmosphere/AtmosphereDirector.cs		
 game/js/worldecho.js	Voorbijgangers herkennen je na een missie	ontbreekt		Niet gevonden (S)	
 game/js/worldedge.js	Rand van de wereld en kust	csharp	godot/src/Gde.Game/Map/ProvinceData.cs		
