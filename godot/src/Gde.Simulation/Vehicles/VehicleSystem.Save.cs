@@ -24,7 +24,7 @@ public sealed partial class VehicleSystem
                 ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["street"] = v.Street, ["stolenBy"] = v.StolenBy?.Value, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
                 ["sliding"] = v.Sliding, ["sink"] = (int)v.Sink, ["sinkTime"] = v.SinkTime, ["sinkDir"] = v.SinkDirection, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
                 ["arm"] = v.ArmLift, ["bucket"] = v.BucketTilt, ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["nitro"] = v.Nitro,
-                ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
+                ["dents"] = new JsonArray(v.Dents.Front, v.Dents.Rear, v.Dents.Side), ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
             });
             if (v.Boost != DriveBoost.None)
                 list[^1]!["boost"] = new JsonArray(v.Boost.Speed, v.Boost.Accel, v.Boost.Brake, v.Boost.Turn, v.Boost.Diff ? 1 : 0);
@@ -64,6 +64,8 @@ public sealed partial class VehicleSystem
                 Sink = (SinkPhase)o["sink"].Int(), SinkTime = D("sinkTime"), SinkDirection = D("sinkDir"),
                 Sliding = B("sliding"), HitCooldown = D("hitCooldown"), ClimbOut = B("climbOut"), Towing = Link("towing"), TowedBy = Link("towedBy"),
             };
+            if (o["dents"] is JsonArray { Count: 3 } d)
+                v.Dents = new VehicleDents { Front = d[0].Num(), Rear = d[1].Num(), Side = d[2].Num() };
             var seats = o["seats"];
             for (var i = 0; i < v.Occupants.Length; i++)
                 v.Occupants[i] = seats.At(i) is { } p ? new PlayerId(p.Int()) : null;

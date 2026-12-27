@@ -408,6 +408,10 @@ public static class StoryPlaythroughTests
                     var (low, high) = WatchRun.Band(100 - _view.TimeLeft!.Value);
                     if (w.Volume != (low + high) / 2) Send(new SideJobAdjust(One, (low + high) / 2 - w.Volume));
                     break;
+                case TimetableRun:
+                    if (_view.Marker is { } halt) Go(halt);
+                    if (_view.Goal == SideJobs.Texts.BusOpen || _view.Goal == SideJobs.Texts.BusClose) Send(new SideJobAct(One));
+                    break;
                 case MovingRun m when m.Stage == MovingRun.Phase.Drive:
                     if (_session is null) Send(new MoveCommand(One, m.New, 0));
                     else if (Vehicles.Vehicles.FirstOrDefault(v => v.Spec.Id == Jobs.Data.Jobs[job].Vehicle) is { } van && Board(van.Id))

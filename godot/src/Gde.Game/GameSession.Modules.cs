@@ -51,6 +51,8 @@ public sealed partial class GameSession
     public BusinessModule Business { get; private set; } = null!;
     public WardrobeSystem Wardrobe { get; private set; } = null!;
     public ProgressSystem Progress { get; private set; } = null!;
+    public ShopWindowSystem ShopWindows { get; private set; } = null!;
+    public PartsCarSystem PartsCar { get; private set; } = null!;
     public ProgressCatalog ProgressCatalog { get; private set; } = null!;
     public PlaceCatalog PlaceCatalog { get; private set; } = null!;
     public PlacesSystem Places { get; private set; } = null!;
@@ -112,6 +114,16 @@ public sealed partial class GameSession
         var (interiorContent, buildingIndex) = buildings.GetAwaiter().GetResult();
         InteriorContent = interiorContent;
         InteriorSurroundings = new InteriorSurroundings(buildingIndex, () => Clock.Hour, () => Clock.Day, player => Police.Status(player).Stars);
+        var nearby = new List<long>();
+        ShopWindows = new ShopWindowSystem((x, y) =>
+        {
+            if (buildingIndex.Baked is not { } baked) return null;
+            buildingIndex.Near(x, y, nearby, false);
+            foreach (var id in nearby)
+                if (baked.Get(id) is { } interior && ShopWindowSystem.Find(id, interior, x, y) is { } pane) return pane;
+            return null;
+        });
+        Simulation.Add(ShopWindows);
         Interiors = new InteriorSystem(interiorContent, Economy.Wallet, InteriorSurroundings);
         Simulation.Add(Interiors);
 
@@ -144,6 +156,8 @@ public sealed partial class GameSession
         ProgressCatalog = ProgressCatalog.Load(Data("progress"));
         Progress = new ProgressSystem(ProgressCatalog, Economy.Wallet, this, player => Imported.Get(player)?.Achievements);
         Simulation.Add(Progress);
+        PartsCar = new PartsCarSystem(Progress.Discovered, Vehicles);
+        Simulation.Add(PartsCar);
         AddExploration();
 
         CountrysideData = CountrysideData.Load(Data("countryside"));

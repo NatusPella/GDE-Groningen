@@ -61,6 +61,8 @@ public partial class Hud : CanvasLayer
     private bool _wasOnline;
     /// <summary>A saved game was applied to the simulation.</summary>
     public event Action? GameLoaded;
+    /// <summary>The last game was taken up again from the title.</summary>
+    public event Action? Continued;
     /// <summary>An answer of this player that the game has to put into the simulation or send.</summary>
     public event Action<ICommand>? CommandIssued;
 
@@ -236,7 +238,11 @@ public partial class Hud : CanvasLayer
     {
         if (_saves?.Latest is not { } slot) return;
         var result = _saves.Load(slot);
-        if (result.Ok) OnLoaded(result.Message);
+        if (result.Ok)
+        {
+            OnLoaded(result.Message);
+            Continued?.Invoke();
+        }
         else Say(result.Message.Id);
     }
 
