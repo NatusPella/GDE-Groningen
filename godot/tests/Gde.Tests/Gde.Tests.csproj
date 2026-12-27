@@ -30,9 +30,29 @@
     <!-- the engine-free parts of input -->
     <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/KenneyFonts.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
   </ItemGroup>
+  <!-- Copies a game source with its namespace renamed. A task of its own, not WriteLinesToFile: MSBuild turns every
+       backslash in such a value into a slash outside Windows, which breaks '\n' and friends. -->
+  <UsingTask TaskName="LinkSource" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Folder ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(Folder);
+        foreach (var source in Sources)
+        {
+            var target = Path.Combine(Folder, source.GetMetadata("Filename") + ".g.cs");
+            var text = "#nullable enable\n" + File.ReadAllText(source.GetMetadata("FullPath")).Replace("Gde.Game", "Gde.Linked");
+            if (!File.Exists(target) || File.ReadAllText(target) != text)
+                File.WriteAllText(target, text);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
   <Target Name="LinkGameSources" BeforeTargets="CoreCompile">
-    <WriteLinesToFile File="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
-      Lines="#nullable enable;$([MSBuild]::Escape($([System.IO.File]::ReadAllText('%(GameSource.FullPath)').Replace('Gde.Game', 'Gde.Linked'))))" />
+    <LinkSource Sources="@(GameSource)" Folder="$(IntermediateOutputPath)linked" />
     <ItemGroup>
       <Compile Include="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" />
     </ItemGroup>

@@ -587,7 +587,13 @@ function doorCards(tris, spec) {
 // Road vehicles are drawn from both sides up close, so two faces on the same spot facing each other (decals, thin
 // parts) would flicker: each moves a hair to its own front. Only those, so the skin keeps its shared corners.
 function partPairs(tris) {
-  const corners = (t) => [0, 1, 2].map((i) => t.p.slice(i * 3, i * 3 + 3).map((x) => Math.round(x / SCALE)).join(','));
+  const corners = (t) =>
+    [0, 1, 2].map((i) =>
+      t.p
+        .slice(i * 3, i * 3 + 3)
+        .map((x) => Math.round(x / SCALE))
+        .join(','),
+    );
   const sides = new Map();
   for (const t of tris) {
     if (t.surface === S.glass) continue;
@@ -597,7 +603,12 @@ function partPairs(tris) {
       key = [...c].sort().join(';');
     (sides.get(key) || sides.set(key, []).get(key)).push([way, t]);
   }
-  const apart = new Set([...sides.values()].filter((v) => v.some(([way]) => way !== v[0][0])).flat().map(([, t]) => t));
+  const apart = new Set(
+    [...sides.values()]
+      .filter((v) => v.some(([way]) => way !== v[0][0]))
+      .flat()
+      .map(([, t]) => t),
+  );
   return tris.map((t) => {
     if (!apart.has(t)) return t;
     const [a, b, c] = [0, 1, 2].map((i) => t.p.slice(i * 3, i * 3 + 3));
@@ -705,7 +716,7 @@ function add(key, spec, options = {}, extra = {}) {
     const two = !!(spec.isBike || spec.isScooter);
     let near = model(key, spec, options),
       far = model(key, spec, { ...options, far: true });
-    let rider = two ? model(key, spec, { ...options, rider: true }) : null;
+    const rider = two ? model(key, spec, { ...options, rider: true }) : null;
     if (SIGNS[key]) {
       const sign = SIGNS[key](near);
       near = near.concat(sign);
@@ -813,14 +824,14 @@ for (const coat of [0, 3, 1]) {
   );
 }
 // the hot air balloon (skyprops3d.js), without the flame: that only shows while the burner is on
-const { buildBalloon } = await js('skyprops3d.js');
+const { buildBalloonWarmup } = await js('skyprops3d.js');
 for (const [i, seed] of [7, 11, 23].entries()) {
   add(
     `luchtballon-${i}`,
     { model: { name: 'balloon' } },
     {
       group: () => {
-        const g = buildBalloon({ seed });
+        const g = buildBalloonWarmup(seed);
         g.traverse((o) => {
           if (o.isMesh && o.material.opacity === 0) o.visible = false;
         });

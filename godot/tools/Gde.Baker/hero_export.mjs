@@ -40,7 +40,18 @@ const models = []; // { pos: number[9 per triangle], col: number[] }
 const places = []; // { x, y, y0, angle, near, far }
 const listed = []; // buildings of the top 5000 by their first point, with what their typology overrides
 const skipped = []; // { x, y, mode }: buildings by their first point; 1 = near mesh replaced, 2 = drawn by nothing but collision
-const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, art: 0, listed: 0, kits: 0, underKits: 0, failed: 0 };
+const counts = {
+  hero: 0,
+  landmark: 0,
+  covered: 0,
+  province: 0,
+  station: 0,
+  art: 0,
+  listed: 0,
+  kits: 0,
+  underKits: 0,
+  failed: 0,
+};
 
 const add = (model) => {
   if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
@@ -371,7 +382,8 @@ function kitModel(p, far) {
   const model = { pos: [], col: [] };
   const take = (geometry, offset) => {
     if (!geometry) return;
-    const pos = geometry.attributes.position, col = geometry.attributes.color.array;
+    const pos = geometry.attributes.position,
+      col = geometry.attributes.color.array;
     const count = geometry.index ? geometry.index.count : pos.count;
     for (let v = 0; v + 2 < count; v += 3) {
       const ids = geometry.index ? [0, 1, 2].map((k) => geometry.index.getX(v + k)) : [v, v + 1, v + 2];

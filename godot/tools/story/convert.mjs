@@ -28,7 +28,11 @@ const script = json('storydata/script.json');
 const opening = await load('openingfilm.js');
 for (const scene of script.scenes.filter((s) => /^C00\.[123]$/.test(s.id))) {
   scene.lines = opening.LINES.filter((l) => l.scene === scene.id).map((l) => ({
-    speaker: l.speaker, text: l.text, channel: l.channel || 'stem', rec: 'lines', voice: l.speaker === 'Tessa' ? 'Anita' : l.speaker,
+    speaker: l.speaker,
+    text: l.text,
+    channel: l.channel || 'stem',
+    rec: 'lines',
+    voice: l.speaker === 'Tessa' ? 'Anita' : l.speaker,
     clip: opening.FILM_VOICES[`${l.speaker}|${l.text}`],
   }));
 }

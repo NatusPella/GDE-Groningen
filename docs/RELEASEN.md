@@ -238,3 +238,7 @@ Het eindspel, in deze volgorde (de eigenaar kiest het startmoment; agents doen n
 6. **Laatste checks vóór Public/verkoop:** `publish_check --history` zonder FAIL, `gitleaks
    detect`, `secrets_scan`, de IARC/Steam-leeftijdsvragen (#60/#64), en de credits/disclaimer
    (#72). Daarna pas tags, releases en winkels — dat blijven eigenaarshandelingen.
+
+## Godot-port
+
+De Godot-versie heeft een eigen release (`godot-release.yml`), alleen op een tag `godot-vX.Y.Z` of met de hand. Dezelfde gate, pre-release en changelogsectie; `update/latest.json` blijft staan tenzij de eigenaar `GDE_GODOT_UPDATE=true` zet. Uitleg: [ACTIONS.md](ACTIONS.md), "Godot-port".
