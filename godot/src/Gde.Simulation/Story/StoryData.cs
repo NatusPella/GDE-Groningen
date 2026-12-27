@@ -189,6 +189,7 @@ public sealed class StoryContent
     public StepDef[] Steps { get; }
     public IReadOnlyDictionary<string, MissionBeatDef[]> Beats { get; init; } = new Dictionary<string, MissionBeatDef[]>();
     public IReadOnlyCollection<SceneDef> Scenes => _scenes.Values;
+    public StoryLayers Layers { get; init; } = StoryLayers.None;
 
     public StoryContent(IEnumerable<StepDef> steps, IEnumerable<SceneDef> scenes)
     {
@@ -234,7 +235,10 @@ public sealed class StoryContent
             };
         var arrivals = Path.Combine(directory, "arrivals.json");
         if (File.Exists(arrivals)) content.AddArrivalActs(File.ReadAllText(arrivals));
-        return content;
+        var layered = Path.Combine(directory, "layers.json");
+        if (!File.Exists(layered)) return content;
+        var layers = StoryLayers.Parse(File.ReadAllText(layered));
+        return new StoryContent(content.Steps, content.Scenes.Concat(layers.Scenes)) { Beats = content.Beats, Layers = layers };
     }
 
     private sealed record ArrivalAct(string Step, double Seconds, string Label, string Done);

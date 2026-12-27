@@ -17,6 +17,7 @@ public partial class Main
     private double _pinTimer, _liveTimer;
     private List<ActivitySpot>? _spots;
     private StageDef? _mapStage;
+    private PointDef[]? _garages;
 
     private void MapPins(double delta)
     {
@@ -46,7 +47,7 @@ public partial class Main
     // the police and the mission move while you look
     private void LiveOverlay(MapState map)
     {
-        var changed = map.Areas.Count + map.Units.Count + map.MissionPoints.Count;
+        var changed = map.Areas.Count + map.Units.Count + map.MissionPoints.Count + map.Mission.Marks.Count + map.Mission.Danger.Count;
         map.Areas.Clear();
         map.Units.Clear();
         map.MissionPoints.Clear();
@@ -72,6 +73,9 @@ public partial class Main
             }
         }
         if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
+        if (_garages is not { Length: > 0 }) _garages = [.. map.Map?.Places.Where(p => p.Kind == PlaceKind.Garage).Select(p => new PointDef(p.X, p.Y)) ?? []];
+        map.Mission.Build(run?.Current, _guide?.Guide, run is null ? null : _session.StoryWorld.RoadOf(run), _garages, FocusX, FocusY);
+        changed += map.Mission.Marks.Count + map.Mission.Danger.Count;
         if (changed + map.Areas.Count + map.Units.Count + map.MissionPoints.Count > 0) map.Version++;
     }
 
@@ -137,7 +141,11 @@ public partial class Main
             if (_session.PlaceCatalog.Area(area) is { } conquered) pins.Add(new MapPin("veroverd", conquered.X, conquered.Y, T(conquered.Name.Id), PinTone.Own));
         foreach (var step in _session.StoryContent.Steps)
             if (step is { Kind: StepKind.Mission, Start: { } start } && _session.Story.IsDone(Me, step.Id))
-                pins.Add(new MapPin("klussen", start.X, start.Y, T(step.Title)));
+                pins.Add(new MapPin(MapIcons.MissionLayer(step.Id) ?? "klussen", start.X, start.Y, T(step.Title)));
+        // where the next one begins, with its own sign
+        if (_session.Story.MissionOf(Me) is null && _session.Story.CurrentStep(Me) is { Kind: StepKind.Mission, Start: { } next } open
+            && !_session.Story.IsDone(Me, open.Id) && MapIcons.MissionLayer(open.Id) is { } sign)
+            pins.Add(new MapPin(sign, next.X, next.Y, T(open.Title), PinTone.Ready));
         if (_stage.Mate is { } mate) pins.Add(new MapPin("companion", mate.X, mate.Y, T(_stage.CompanionName.Id)));
     }
 

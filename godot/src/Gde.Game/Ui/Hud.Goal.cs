@@ -62,7 +62,7 @@ public partial class Hud
             if (stage is { Kind: StageKind.Choice, Question: { } question })
                 sub += (sub.Length > 0 ? "\n" : "") + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
             var (done, total) = HudText.Dots(run.Stage, run.Step.Stages.Length);
-            return new GoalView(HudIcon.Mission, T(stage.Label ?? run.Step.Title), sub, done, total);
+            return new GoalView(HudIcon.Mission, T(stage.Label ?? run.Step.Title), sub, done, total, run.Step.Id);
         }
         if (shift is not null)
         {

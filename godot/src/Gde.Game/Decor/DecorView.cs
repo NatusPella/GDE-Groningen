@@ -201,11 +201,11 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private void Missions(double x, double y)
     {
         foreach (var run in session.Story.Missions)
-            for (var index = 0; index < Dressing.All.Length; index++)
+            for (var index = 0; index < session.StoryContent.Layers.Dressing.Length; index++)
             {
-                var set = Dressing.All[index];
+                var set = session.StoryContent.Layers.Dressing[index];
                 if (!set.Shows(run.Step.Id, run.Stage) || Math.Abs(set.X - x) > 300 || Math.Abs(set.Y - y) > 300) continue;
-                Show("mission" + set.Mission, set.X, set.Y, "", root =>
+                Show("mission" + index, set.X, set.Y, "", root =>
                 {
                     foreach (var item in set.Props)
                     {
@@ -214,10 +214,10 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                         if (!Free(px, py)) continue;
                         var node = Prop(root, item.Kind, new Vector3((float)item.Along, Height(px, py) + (float)item.Up, (float)item.Side), -item.Angle, new Color("c8261e"));
                         if (item.Kind != "spandoek") continue;
-                        var banner = set.Mission switch { "M01" => 0, "M20" => 1, _ => 2 };
+                        var banner = item.Text ?? Banners[set.Mission switch { "M01" => 0, "M20" => 1, _ => 2 }];
                         node.Rotation = new Vector3(0, -Mathf.Pi / 2, 0);
-                        Words(node, words(new(Banners[banner])), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
-                        Words(node, words(new(Banners[banner])), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
+                        Words(node, words(new(banner)), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
+                        Words(node, words(new(banner)), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
                     }
                 });
                 for (var i = 0; i < set.People.Length; i++)
@@ -225,7 +225,13 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                     var (px, py) = set.Spot(set.X, set.Y, set.People[i]);
                     if (!Free(px, py)) continue;
                     _figures.Add((new WorldPos(px, py, Height(px, py)), set.People[i].Angle, People + index * 100 + i,
-                        set.People[i].Kind == "speler" ? CharacterAction.Talk : i % 3 == 0 ? CharacterAction.Wave : CharacterAction.Move));
+                        set.People[i].Kind switch
+                        {
+                            "speler" => CharacterAction.Talk,
+                            "zwaaien" => CharacterAction.Wave,
+                            "juichen" => CharacterAction.Clap,
+                            _ => i % 3 == 0 ? CharacterAction.Wave : CharacterAction.Move,
+                        }));
                 }
             }
     }

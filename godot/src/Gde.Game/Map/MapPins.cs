@@ -63,6 +63,39 @@ public static class MapOverlay
         }
     }
 
+    /// <summary>The road that is being chased along, the circles to stay out of and the marks of the mission.</summary>
+    public static void Mission(CanvasItem canvas, in MapView view, Gde.Story.MissionMap mission, float size)
+    {
+        for (var i = 1; i < mission.Road.Count; i++)
+            canvas.DrawDashedLine(view.ToScreen(mission.Road[i - 1].X, mission.Road[i - 1].Y), view.ToScreen(mission.Road[i].X, mission.Road[i].Y),
+                new Color("8a6d00"), 4, 12);
+        foreach (var disc in mission.Danger)
+        {
+            var at = view.ToScreen(disc.X, disc.Y);
+            var radius = (float)disc.Radius * view.Scale;
+            canvas.DrawCircle(at, radius, new Color(MapStyle.Danger, 0.16f));
+            canvas.DrawArc(at, radius, 0, MathF.Tau, 32, MapStyle.Danger, 2);
+        }
+        // last is drawn first, so the most important lies on top
+        for (var i = mission.Marks.Count - 1; i >= 0; i--)
+        {
+            var mark = mission.Marks[i];
+            var (fill, icon) = mark.Kind switch
+            {
+                Gde.Story.MissionMarkKind.Threat => (MapStyle.Danger, "warning"),
+                Gde.Story.MissionMarkKind.Pad => (MapStyle.PinTransit, "airplane"),
+                Gde.Story.MissionMarkKind.Ring => (new Color("f2c230"), "circle-notch"),
+                Gde.Story.MissionMarkKind.Rival => (MapStyle.Paper, "car-profile"),
+                Gde.Story.MissionMarkKind.Aid => (MapStyle.PinCare, "wrench"),
+                Gde.Story.MissionMarkKind.Goal => (new Color("f2c230"), "crosshair"),
+                _ => (new Color("f2c230"), "flag-pennant"),
+            };
+            var at = view.ToScreen(mark.X, mark.Y);
+            MapIcons.Disc(canvas, at, size, fill);
+            MapIcons.Sign(canvas, at, icon, size * 0.6f, fill.Luminance < 0.45f ? MapStyle.Paper : MapStyle.Ink);
+        }
+    }
+
     /// <summary>The lines and points of the mission stage that is running.</summary>
     public static void MissionLine(CanvasItem canvas, in MapView view, IReadOnlyList<Gde.World.Point> points, int from)
     {

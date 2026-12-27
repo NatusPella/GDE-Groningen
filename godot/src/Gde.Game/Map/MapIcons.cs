@@ -56,9 +56,21 @@ public static class MapIcons
     private static readonly Dictionary<string, Texture2D?> Pictures = [];
     private static readonly Dictionary<(Color, int, int), StyleBoxFlat> Plates = [];
 
+    private const string MissionPrefix = "missie:";
+
+    /// <summary>One sign per mission (missionicons.js): the inside of a 24 by 24 SVG, by step id.</summary>
+    public static IReadOnlyDictionary<string, string> MissionSigns { get; set; } = new Dictionary<string, string>();
+
+    /// <summary>The layer of a mission's own pin, or null when it has no sign.</summary>
+    public static string? MissionLayer(string step) => MissionSigns.ContainsKey(step) ? MissionPrefix + step : null;
+
+    /// <summary>The legend switch a layer listens to.</summary>
+    public static string Toggle(string layer) => layer.StartsWith(MissionPrefix, StringComparison.Ordinal) ? "klussen" : layer;
+
     /// <summary>The fill, the sign and whether it is square (transit and shops) of a layer.</summary>
     public static (Color Fill, string Icon, bool Square) Style(string layer) => layer switch
     {
+        _ when layer.StartsWith(MissionPrefix, StringComparison.Ordinal) => (MapStyle.PinActivity, layer, false),
         "shops" => (MapStyle.Paper, "storefront", true),
         "shopsVoertuigen" => (MapStyle.Paper, "car", true),
         "shopsWapens" => (MapStyle.Paper, "crosshair", true),
@@ -128,7 +140,15 @@ public static class MapIcons
         canvas.DrawStyleBox(plate, new Rect2(at - new Vector2(size, size) / 2, new Vector2(size, size)));
     }
 
-    /// <summary>A Phosphor sign by its name, in one colour.</summary>
+    private static Texture2D? Drawn(string step)
+    {
+        if (!MissionSigns.TryGetValue(step, out var inner)) return null;
+        var svg = $"<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'>{inner.Replace("currentColor", "#ffffff")}</svg>";
+        var image = new Image();
+        return image.LoadSvgFromString(svg, 4) == Error.Ok ? ImageTexture.CreateFromImage(image) : null;
+    }
+
+    /// <summary>A Phosphor sign or a mission's own sign by its name, in one colour.</summary>
     public static void Sign(CanvasItem canvas, Vector2 at, string name, float side, Color color)
     {
         if (Picture(name) is { } picture) canvas.DrawTextureRect(picture, new Rect2(at - new Vector2(side, side) / 2, side, side), false, color);
@@ -137,6 +157,7 @@ public static class MapIcons
     private static Texture2D? Picture(string name)
     {
         if (Pictures.TryGetValue(name, out var found)) return found;
+        if (name.StartsWith(MissionPrefix, StringComparison.Ordinal)) return Pictures[name] = Drawn(name[MissionPrefix.Length..]);
         var path = $"res://Ui/icons/{name}.svg";
         return Pictures[name] = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }

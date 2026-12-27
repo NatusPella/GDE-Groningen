@@ -1,7 +1,8 @@
 namespace Gde.Places;
 
 /// <summary>A thing or a person of a dressed mission spot, metres along and to the side of the spot.</summary>
-public readonly record struct DressItem(string Kind, double Along, double Side, double Angle = 0, double Up = 0);
+/// <summary><see cref="Text"/> is the text key of what a banner says.</summary>
+public readonly record struct DressItem(string Kind, double Along, double Side, double Angle = 0, double Up = 0, string? Text = null);
 
 /// <summary>
 /// What stands round a mission spot (game/js/missiedecor.js): only during these stages of that mission. Fixed, so

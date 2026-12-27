@@ -5,7 +5,7 @@ namespace Gde.Story;
 public enum StoryPropKind { Bird, Safe, Cabinet, Crate, Oven, Lasers, Ball, Net, Egg, Flag, Ring, Container, ShortContainer }
 
 /// <summary>Somebody of the story standing at a place; <see cref="Speaker"/> is the text key of the name.</summary>
-public readonly record struct StoryFigure(string Speaker, double X, double Y, int Place);
+public readonly record struct StoryFigure(string Speaker, double X, double Y, int Place, string? Action = null);
 
 public readonly record struct StoryProp(StoryPropKind Kind, double X, double Y, int Level = 0);
 
@@ -46,7 +46,10 @@ public sealed partial class StoryWorld
         if (run is null)
         {
             // somebody waits where the next mission starts
-            if (story.CurrentStep(player) is { Kind: StepKind.Mission, Start: { } start, LeadSpeaker: { } lead } && lead is not (Tammo or Tessa))
+            if (story.CurrentStep(player) is not { Kind: StepKind.Mission, Start: { } start } next) return;
+            if (content.Layers.Figures.TryGetValue(next.Id, out var figures))
+                foreach (var f in figures) cast.Figures.Add(new StoryFigure(f.Speaker, start.X + f.Along, start.Y + f.Side, 0, f.Action));
+            else if (next.LeadSpeaker is { } lead && lead is not (Tammo or Tessa))
                 cast.Figures.Add(new StoryFigure(lead, start.X, start.Y, 0));
             return;
         }
@@ -69,6 +72,10 @@ public sealed partial class StoryWorld
             cast.Mounts.Add(new StoryMount(look, x, y, heading, state.Engaged ? task.Speed : 0, 0));
         }
     }
+
+    /// <summary>The road that is being chased along in this stage, for the map.</summary>
+    public IReadOnlyList<PointDef>? RoadOf(StoryRun run) =>
+        data.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}") is { Type: TaskKind.Follow, Height: <= 0 } task ? task.Path : null;
 
     // two others ride the course, off a bike length from each other
     private static void Racers(StoryRun run, StageDef stage, StoryCast cast)
