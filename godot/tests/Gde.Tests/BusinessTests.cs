@@ -199,9 +199,12 @@ public static class BusinessTests
         w.Do(new PlaceWagonCommand(One, 0, "markt"));
         Check.That(w.Refused(Texts.NoPermit), "permit first");
         w.Do(new BuyPermitCommand(One, "markt"));
-        w.Do(new BuyPermitCommand(Two, "markt"));
+        Check.That(w.Refused(Texts.RivalSpot), "Us Mem has the best pitches");
+        w.Do(new BidForSpotCommand(One, "markt"));
+        Check.Equal(1, wagons.Of(One)!.Takeovers, "taken over");
+        w.Do(new BidForSpotCommand(Two, "markt"));
         Check.That(w.Refused(Gde.Economy.Texts.Claimed), "spot taken");
-        w.Do(new BuyPermitCommand(One, "station"));
+        w.Do(new BidForSpotCommand(One, "station"));
         w.Do(new PlaceWagonCommand(One, 0, "markt"));
         w.Do(new ToggleMenuItemCommand(One, "burger"));
         Check.That(w.Refused(Texts.Locked), "needs cooling");

@@ -36,6 +36,37 @@ public sealed partial class SnackWagonSystem
         }
     }
 
+    /// <summary>The pitches Us Mem Snacks holds when a player begins (game/js/rival.js).</summary>
+    public static readonly IReadOnlyList<string> RivalOpening = ["markt", "station", "oosterpoort", "stadion"];
+
+    /// <summary>Per player: what one takes over stays the rival's in the others' game.</summary>
+    public bool RivalHolds(PlayerId player, string spot) =>
+        RivalOpening.Contains(spot) && (Of(player) is not { } b || !b.TakenOver.Contains(spot) && !Held(b, spot));
+
+    /// <summary>2.4 times the permit at no reputation, 1.6 times at the best; the wagon keeps none yet, so the middle.</summary>
+    public long TakeoverPrice(string spot) => EconomyMath.Round(PermitCost(spot, 0) * 2.0 / 50) * 50;
+
+    private void BidForSpot(PlayerId player, string spot, SimContext context)
+    {
+        if (!_spots.ContainsKey(spot) || !RivalHolds(player, spot)) Refuse(player, Economy.Texts.Unknown, context);
+        else if (OtherHolds(player, spot, context)) Refuse(player, Economy.Texts.Claimed, context);
+        else
+        {
+            var price = TakeoverPrice(spot);
+            if (!Pay(player, price, Texts.Takeover, context)) return;
+            var b = Get(player);
+            b.TakenOver.Add(spot);
+            b.Permits[spot] = new Permit { Until = b.Day + _rules.PermitDays - 1, Paid = price };
+        }
+    }
+
+    private bool OtherHolds(PlayerId player, string spot, SimContext context)
+    {
+        foreach (var other in context.Players)
+            if (other.Connected && other.Id != player && Of(other.Id) is { } theirs && Held(theirs, spot)) return true;
+        return false;
+    }
+
     private int RankOf(SnackBusiness b)
     {
         var rank = 1;
