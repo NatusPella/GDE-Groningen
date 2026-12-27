@@ -748,7 +748,7 @@ for (const [bi, bj] of blocks.values()) {
 
   // the cobbles of the squares of the monument areas, in rings so that they follow the ground
   await part('squares', () => {
-    const bricks = [0x8a8279, 0x7d766d, 0x938a7f, 0x86605a, 0x7a5650];
+    const bricks = [0x857b72, 0x817870, 0x89807a, 0x857068, 0x7f6a63]; // close tones: at 2 m a tile a strong contrast reads as patchwork
     for (const area of HERITAGE_AREAS) {
       const p = area.plein;
       if (!p || !inside(p.at[0], p.at[1])) continue;
