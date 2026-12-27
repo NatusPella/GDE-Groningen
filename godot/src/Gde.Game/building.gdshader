@@ -216,7 +216,7 @@ void fragment() {
         // the photo goes under the patches and stripes; they are told apart by the painted COLOR, which stays
         colour = gde_photo_colour(colour, cover.gba, 0.72);
         colour *= 0.82 + 0.24 * noise(p.xz * 0.11) + 0.12 * noise(p.xz * 1.7) * close_up;
-        gde_green_ground(COLOR.rgb, p.xz, close_up, colour);
+        gde_green_ground(COLOR.rgb, p.xz, UV, close_up, colour);
         rough = 1.0;
     } else if (surface == 8 || surface == 9) {
         colour *= 0.9 + 0.2 * noise(p.xz * 3.0) * close_up;

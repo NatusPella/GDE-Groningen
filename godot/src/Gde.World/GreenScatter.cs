@@ -141,7 +141,7 @@ public static class GreenScatter
             var width = 0.3f + random.NextSingle() * 0.2f + g.Wild * 0.1f;
             into.Add(new Plant(GreenType.Grass, x0 + px, y, z0 + pz, random.NextSingle() * MathF.Tau, width, height, Tint(kind, g, random)));
             var flowers = g.Flower * g.Wild * 4;
-            if (flowers <= 0 || random.NextSingle() >= flowers * 0.12f
+            if (flowers <= 0 || random.NextSingle() >= flowers * 0.22f
                 || Noise((float)((worldX + px) % 4096) * 0.3f + 40, (float)((worldY + pz) % 4096) * 0.3f) <= 0.45f) continue;
             var roll = random.NextSingle();
             var colour = roll < 0.55f ? 0xf2f0e6 : roll < 0.85f ? 0xf2c21a : roll < 0.95f ? 0xa37fc4 : 0xd8392b;
@@ -170,7 +170,7 @@ public static class GreenScatter
 
     private static int Tint(GreenKind kind, Growth g, Random random)
     {
-        var colour = kind switch { GreenKind.Forest => 0x405e2c, GreenKind.Meadow or GreenKind.Pasture => 0x557434, GreenKind.Cemetery => 0x4d7133, _ => 0x4f7234 };
+        var colour = kind switch { GreenKind.Forest => 0x486a32, GreenKind.Meadow or GreenKind.Pasture => 0x759444, GreenKind.Cemetery => 0x5a8039, _ => 0x668a3a };
         var light = 0.9f + random.NextSingle() * 0.35f;
         var roll = random.NextSingle();
         var (to, part) = roll < g.Dry * 0.25f ? (0x9c9153, 0.4f + random.NextSingle() * 0.4f) : roll < 0.3f ? (0x3b5a2c, 0.4f) : (colour, 0);

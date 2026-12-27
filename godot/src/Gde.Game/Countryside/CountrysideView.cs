@@ -13,6 +13,9 @@ public partial class CountrysideView : Node3D
     private const int MaxSkinned = 32, MaxStill = 256, MaxCrops = 8000;
     // beyond CropNear only every other row and plant, a bit wider
     private const double SkinnedReach = 45, CropReach = 110, CropNear = 55;
+    // past CropReach the fields are drawn as clumps of several plants (CropMeshes.Mass)
+    private const double MassReach = 280;
+    private const int MaxMass = 9000;
 
     private sealed class Figure
     {
@@ -40,6 +43,8 @@ public partial class CountrysideView : Node3D
     private MultiMesh _machines = null!, _people = null!;
     private readonly Dictionary<(string, int), MultiMesh> _crops = [];
     private readonly Dictionary<(string, int), int> _cropCounts = [];
+    private readonly Dictionary<(string, int), MultiMesh?> _mass = [];
+    private readonly Dictionary<(string, int), int> _massCounts = [];
     private FieldDecor _decor = null!;
     private double _cropTimer;
     private double _originX, _originY;
@@ -223,7 +228,8 @@ public partial class CountrysideView : Node3D
 
     private void DrawCrops(double focusX, double focusY)
     {
-        _system.ParcelsNear(focusX, focusY, CropReach, _parcels);
+        _system.ParcelsNear(focusX, focusY, MassReach, _parcels);
+        _massCounts.Clear();
         var farmers = _system.CopyFarmers(focusX, focusY, _farmers);
         _cropCounts.Clear();
         foreach (var parcel in _parcels)
@@ -231,7 +237,7 @@ public partial class CountrysideView : Node3D
             // pasture grows its grass with the rest of the green
             if (parcel.Use == ParcelUse.Meadow) continue;
             var crop = _system.Fields.CropOf(parcel);
-            var stage = StageOf(parcel);
+            var stage = StageOf(parcel, crop);
             var cutter = -1;
             // behind the harvester the field is already bare
             for (var i = 0; i < farmers; i++)
@@ -273,8 +279,45 @@ public partial class CountrysideView : Node3D
                 var turn = at == CropMeshes.PloughedStage ? (float)-angle : (jitter >> 24) % 628 / 100f;
                 Plant(crop, at, new Transform3D(new Basis(Vector3.Up, turn) * Basis.FromScale(new Vector3(wide, high, wide)), Place(x, y)));
             }
+            Masses(parcel, crop, stage, cos, sin, focusX, focusY);
         }
         foreach (var (key, multi) in _crops) multi.VisibleInstanceCount = _cropCounts.GetValueOrDefault(key);
+        foreach (var (key, multi) in _mass)
+            if (multi is not null) multi.VisibleInstanceCount = _massCounts.GetValueOrDefault(key);
+    }
+
+    // the part of a field beyond the single plants, on a grid along its rows that is fixed to the world
+    private void Masses(Parcel parcel, string crop, int stage, double cos, double sin, double focusX, double focusY)
+    {
+        var key = (crop, stage);
+        if (!_mass.TryGetValue(key, out var multi))
+        {
+            var mesh = CropMeshes.Mass(crop, stage);
+            _mass[key] = multi = mesh is null ? null : Add(mesh, MaxMass);
+        }
+        if (multi is null) return;
+        const double step = CropMeshes.MassSpacing;
+        double u = focusX * cos + focusY * sin, v = -focusX * sin + focusY * cos;
+        double minU = double.MaxValue, maxU = double.MinValue, minV = double.MaxValue, maxV = double.MinValue;
+        foreach (var corner in parcel.Ring)
+        {
+            double a = corner.X * cos + corner.Y * sin, b = -corner.X * sin + corner.Y * cos;
+            (minU, maxU, minV, maxV) = (Math.Min(minU, a), Math.Max(maxU, a), Math.Min(minV, b), Math.Max(maxV, b));
+        }
+        var count = _massCounts.GetValueOrDefault(key);
+        for (var k = (long)Math.Ceiling(Math.Max(minV, v - MassReach) / step); k * step <= Math.Min(maxV, v + MassReach); k++)
+        for (var j = (long)Math.Ceiling(Math.Max(minU, u - MassReach) / step); j * step <= Math.Min(maxU, u + MassReach); j++)
+        {
+            double pu = j * step, pv = k * step;
+            var d = (pu - u) * (pu - u) + (pv - v) * (pv - v);
+            if (d > MassReach * MassReach || d <= CropReach * CropReach || count >= MaxMass) continue;
+            double x = pu * cos - pv * sin, y = pu * sin + pv * cos;
+            if (!parcel.Contains(x, y)) continue;
+            var jitter = Gde.Countryside.Parcel.Hash((ulong)j, (ulong)k);
+            var high = 0.85f + (jitter >> 16) % 30 / 100f;
+            multi.SetInstanceTransform(count++, new Transform3D(new Basis(Vector3.Up, jitter % 628 / 100f) * Basis.FromScale(new Vector3(1, high, 1)), Place(x, y)));
+        }
+        _massCounts[key] = count;
     }
 
     private void Plant(string crop, int stage, Transform3D at)
@@ -288,8 +331,10 @@ public partial class CountrysideView : Node3D
     }
 
     // seedling, growing, nearly ripe, ripe; stubble and ploughed. Fields that are still growing differ per parcel.
-    private int StageOf(Parcel parcel) => _system.Fields.StageOf(parcel, _day) switch
+    // grain and maize stand tall the whole summer, also while the calendar still calls them young (owner, 27-12)
+    private int StageOf(Parcel parcel, string crop) => _system.Fields.StageOf(parcel, _day) switch
     {
+        CropStage.Young or CropStage.Growing when crop is "graan" or "mais" => 2,
         CropStage.Young => (int)(Gde.Countryside.Parcel.Hash((ulong)parcel.Id, 17) % 2),
         CropStage.Growing => 1 + (int)(Gde.Countryside.Parcel.Hash((ulong)parcel.Id, 18) % 2),
         CropStage.Stubble => CropMeshes.StubbleStage,

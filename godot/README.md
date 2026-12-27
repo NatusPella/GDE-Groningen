@@ -69,6 +69,10 @@ Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond geb
 grondkleur uit de luchtfoto, als de wereld die heeft (BLOB `gk1`, gezet door `scripts/world/groundcolor_bake.mjs`;
 de gepinde stadstegels hebben hem standaard niet).
 
+Gras, weides en akkers krijgen hun detail in de shader (`Nature/ground.gdshaderinc`: pollen en sprieten, sloten en
+trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen als planten, tot 280 m als bosjes
+(`CropMeshes.Mass`); graan en mais staan de hele zomer hoog.
+
 De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
 het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
 (onderdeel van `bake.sh`) schrijft ze naar `data/interiors`. Zonder die map plant de port eenvoudiger eigen kamers.
