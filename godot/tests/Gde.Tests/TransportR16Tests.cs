@@ -154,7 +154,7 @@ public static class TransportR16Tests
         var acts = content.Steps.Where(s => s.Stages is [.., { Kind: StageKind.Hold, NoFact: StoryFacts.Driving }]).ToList();
         Check.Equal(20, acts.Count);
         var texts = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
-            File.ReadAllText(Path.Combine(TransitTests.Root(), "godot", "text", "arrivals.nl.json")))!;
+            File.ReadAllText(Path.Combine(TransitTests.Root(), "godot", "text", "story.arrivals.nl.json")))!;
         foreach (var step in acts)
             Check.That(texts.ContainsKey(step.Stages[^1].Label!) && texts.ContainsKey(step.Stages[^1].Reason!), step.Id);
     }
