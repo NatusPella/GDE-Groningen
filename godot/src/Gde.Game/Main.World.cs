@@ -57,7 +57,7 @@ public partial class Main
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         AddChild(_countrysideView);
-        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges);
+        if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
     }
 
     // what moves by itself knows no height: it stands on the terrain
