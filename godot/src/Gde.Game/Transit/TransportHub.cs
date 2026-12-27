@@ -39,6 +39,7 @@ public sealed partial class TransportHub : Node
         nav.Map.Rides = session.Map.Rides;
         nav.Show(session.PlaceCatalog.Sites, new MapLayers(ProjectSettings.GlobalizePath("user://map-layers.json")));
         nav.Phone.Service = new PhoneDesk(session, texts, me).Answer;
+        nav.Phone.Known = contact => session.Story.IsDone(me(), "M03");
         AddChild(_ride = new RideCard(texts));
         AddChild(_play = new PlayViews(session, texts, me, send));
         if (source is not null && session is { Transit: { } data, Buses: { } buses })
