@@ -1,3 +1,4 @@
+using Gde.Aviation;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Vehicles;
@@ -11,6 +12,9 @@ public partial class CraftHud : CanvasLayer
 {
     private readonly Texts _texts;
     private Label _panel = null!, _warning = null!, _board = null!, _message = null!, _prompt = null!, _help = null!, _menu = null!;
+    private Label _card = null!, _guide = null!, _damage = null!, _lights = null!;
+    private Silhouette _shape = null!;
+    private double _cardTime;
     private Horizon _horizon = null!;
     private double _messageTime;
 
@@ -61,6 +65,14 @@ public partial class CraftHud : CanvasLayer
         _prompt = Text(root, 30, 0.2f, 0.8f, 0.8f, 0.86f, HorizontalAlignment.Center);
         _help = Text(root, 18, 0.02f, 0.93f, 0.7f, 0.99f, HorizontalAlignment.Left);
         _menu = Text(root, 22, 0.28f, 0.1f, 0.72f, 0.92f, HorizontalAlignment.Left);
+        _card = Text(root, 22, 0.3f, 0.36f, 0.7f, 0.62f, HorizontalAlignment.Center);
+        _guide = Text(root, 22, 0.2f, 0.02f, 0.8f, 0.1f, HorizontalAlignment.Center);
+        _damage = Text(root, 18, 0.74f, 0.47f, 0.98f, 0.54f, HorizontalAlignment.Right);
+        _lights = Text(root, 18, 0.74f, 0.82f, 0.98f, 0.86f, HorizontalAlignment.Right);
+        _shape = new Silhouette { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        (_shape.AnchorLeft, _shape.AnchorTop, _shape.AnchorRight, _shape.AnchorBottom) = (0.98f, 0.36f, 0.98f, 0.36f);
+        (_shape.OffsetLeft, _shape.OffsetTop, _shape.OffsetRight, _shape.OffsetBottom) = (-160, 0, 0, 96);
+        root.AddChild(_shape);
         // the lines of boat and aircraft share the places of the HUD, so they stack instead of overlapping
         if (Ui.UiZones.Adopt(_warning, Ui.UiZone.Top, Ui.UiTheme.ButtonSize)) _warning.AddThemeColorOverride("font_color", new Color(0.7f, 0.15f, 0.05f));
         Ui.UiZones.Adopt(_message, Ui.UiZone.Top, Ui.UiTheme.ButtonSize);
@@ -179,8 +191,115 @@ public partial class CraftHud : CanvasLayer
         _menu.Text = string.Join("\n", lines);
     }
 
+    /// <summary>The damage silhouette (only while something is wrong) and the lamp row.</summary>
+    public void AircraftState(Vehicle? v, AviationSystem aviation, double night)
+    {
+        var zones = v is null ? null : aviation.ZonesOf(v.Id);
+        _shape.Visible = zones is { Any: true };
+        if (_shape.Visible)
+        {
+            _shape.Zones = zones;
+            _shape.QueueRedraw();
+        }
+        _damage.Text = zones is { Any: true } ? Format("aviation.damage.hint", this[new TextKey("aviation.damage." + zones.Worst.ToString().ToLowerInvariant())]) : "";
+        if (v is null) { _lights.Text = ""; return; }
+        var on = AircraftLights.State(aviation.LightsOf(v, night));
+        _lights.Text = (on.Nav ? "● " : "○ ") + this[new TextKey("aviation.light.nav")] + "   "
+            + (on.Landing ? "● " : "○ ") + this[new TextKey("aviation.light.landing")];
+    }
+
+    public void Guide(Vehicle? v, WorldPos? goal, FlightDutyLeg? leg)
+    {
+        if (v is null || goal is not { } to) { _guide.Text = ""; return; }
+        double? altitude = leg is { Height: > 0 } ? leg.Height : null;
+        var g = AirGuide.To(v.X, v.Y, v.Z, v.Heading, v.Speed, to.X, to.Y, altitude);
+        var side = this[new TextKey("aviation.guide." + g.Side.ToString().ToLowerInvariant())];
+        var distance = g.Distance < 1000 ? Format("aviation.guide.metres", Math.Max(10, Math.Round(g.Distance / 10) * 10))
+            : Format("aviation.guide.kilometres", Comma(g.Distance / 1000));
+        var line = Format("aviation.guide.sub", g.Bearing.ToString("000"), distance, g.Minutes);
+        if (altitude is { } a)
+            line += " · " + (Math.Abs(g.Climb) <= AirGuide.AltitudeBand ? this[new TextKey("aviation.guide.level")]
+                : Format(g.Climb > 0 ? "aviation.guide.climb" : "aviation.guide.descend", a));
+        _guide.Text = side + "\n" + line;
+    }
+
+    private static string Comma(double v) => v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+
+    public void Landing(LandingGraded g)
+    {
+        var r = g.Grade;
+        var field = this[new TextKey("craft.duty.field." + g.Field)];
+        double off = Math.Round(Math.Abs(r.Distance)), side = Math.Round(Math.Abs(r.Line));
+        var body = new List<string>
+        {
+            Format("aviation.land.figures", Comma(r.Sink), r.Kmh),
+            off < 10 ? this[new TextKey("aviation.land.aim")] : Format(r.Distance < 0 ? "aviation.land.short" : "aviation.land.long", off),
+            side < 2 ? this[new TextKey("aviation.land.centre")] : Format("aviation.land.beside", side),
+        };
+        if (g.NewBest) body.Add(g.Previous <= 0 ? this[new TextKey("aviation.land.first")] : Format("aviation.land.record", field, Comma(g.Previous)));
+        var met = new List<string>();
+        for (var i = 0; i < LandingGrading.ChallengeIds.Length; i++)
+        {
+            if ((g.Met & 1 << i) == 0) continue;
+            var name = this[new TextKey("aviation.challenge." + LandingGrading.ChallengeIds[i])];
+            met.Add((g.New & 1 << i) != 0 ? Format("aviation.land.new", name) : name);
+        }
+        if (met.Count > 0) body.Add(Format("aviation.land.challenges", string.Join(", ", met)));
+        _card.Text = string.Join("\n", Format("aviation.land.kicker", field),
+            Format("aviation.land.title", Comma(r.Mark), this[new TextKey("aviation.land." + r.Word)]), string.Join(" ", body));
+        _cardTime = 6;
+    }
+
+    public void Exam(ExamJudged x)
+    {
+        var faults = new List<string>();
+        for (var bit = 1; bit <= (int)ExamFault.NoMedal; bit *= 2)
+            if ((x.Faults & bit) != 0) faults.Add(this[new TextKey("aviation.exam.fault." + bit)]);
+        _card.Text = x.Faults == 0 ? this[new TextKey("aviation.exam.passed")] : Format("aviation.exam.failed", string.Join("; ", faults));
+        _cardTime = 8;
+    }
+
+    // the aircraft from above, nose to the right, with a dot per zone
+    private sealed partial class Silhouette : Control
+    {
+        public AirZones? Zones;
+
+        private static Vector2 Spot(AirZone z, bool heli) => (heli, z) switch
+        {
+            (true, AirZone.Rotor) => new(50, 10), (true, AirZone.TailRotor) => new(12, 28), (true, AirZone.Motor) => new(62, 30),
+            (true, _) => new(44, 38), (_, AirZone.Motor) => new(88, 30), (_, AirZone.WingLeft) => new(46, 10),
+            (_, AirZone.WingRight) => new(46, 50), (_, AirZone.Tail) => new(10, 30), (_, AirZone.Gear) => new(62, 44), _ => new(52, 30),
+        };
+
+        public override void _Draw()
+        {
+            if (Zones is not { } zones) return;
+            var scale = Size.X / 100;
+            DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.05f, 0.06f, 0.08f, 0.65f));
+            var body = new Color(0.95f, 0.93f, 0.85f, 0.25f);
+            DrawLine(new Vector2(8, 30) * scale, new Vector2(94, 30) * scale, body, 6 * scale);
+            if (!zones.Helicopter) DrawLine(new Vector2(52, 6) * scale, new Vector2(52, 54) * scale, body, 6 * scale);
+            foreach (var z in zones.Zones)
+            {
+                var state = AirZones.StateOf(zones[z]);
+                var colour = state switch
+                {
+                    ZoneState.Whole => new Color(0.45f, 0.85f, 0.4f), ZoneState.Yellow => new Color(1f, 0.8f, 0.15f), _ => new Color(0.9f, 0.2f, 0.15f),
+                };
+                var at = Spot(z, zones.Helicopter) * scale;
+                var r = (state == ZoneState.Whole ? 4 : 6) * scale;
+                DrawCircle(at, r, colour);
+                // a lost zone is crossed out, so it reads without colour too
+                if (state != ZoneState.Gone) continue;
+                DrawLine(at - new Vector2(r, r), at + new Vector2(r, r), Colors.White, 2);
+                DrawLine(at - new Vector2(r, -r), at + new Vector2(r, -r), Colors.White, 2);
+            }
+        }
+    }
+
     public override void _Process(double delta)
     {
+        if (_cardTime > 0 && (_cardTime -= delta) <= 0) _card.Text = "";
         if (_messageTime <= 0) return;
         _messageTime -= delta;
         if (_messageTime <= 0) _message.Text = "";

@@ -44,6 +44,13 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
 
     public EntityId? VehicleOf(PlayerId player) => Find(player)?.Vehicle;
 
+    public bool Flies(EntityId vehicle)
+    {
+        foreach (var run in _active)
+            if (run.Vehicle == vehicle) return true;
+        return false;
+    }
+
     public int Medal(PlayerId player, string lesson) => _medals.GetValueOrDefault((player, lesson));
 
     public bool AtDesk(WorldPos p) => Math.Abs(p.X - data.Desk.X) <= DeskReach && Math.Abs(p.Y - data.Desk.Y) <= DeskReach;
