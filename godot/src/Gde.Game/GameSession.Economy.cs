@@ -17,7 +17,7 @@ public sealed partial class GameSession
         var parcels = PlaceCatalog.Parcels.ToDictionary(p => p.Id, p => new FieldSpot(p.X, p.Y, p.Ha));
         var start = Economy.Catalog.Farm.StartField;
         parcels[start.Id] = new FieldSpot(StartFieldX, StartFieldY, start.Ha);
-        FarmDrive = new FarmDriveSystem(Economy.Farm, Vehicles, field => parcels.TryGetValue(field, out var at) ? at : null);
+        FarmDrive = new FarmDriveSystem(Economy.Farm, Vehicles, field => parcels.TryGetValue(field, out var at) ? at : HoldingSpot(field));
         Simulation.Add(FarmDrive);
         var towns = PlaceCatalog.AreasOf(Gde.Places.AreaLevel.Town).ToArray().Select(a => new FreightPlace(a.Name, a.X, a.Y)).ToArray();
         Freight = new FreightSystem(Economy.Career, Economy.Wallet, Vehicles, towns);

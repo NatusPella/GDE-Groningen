@@ -131,5 +131,11 @@
  "business.wagon.upgrade.pan.desc": "15% meer capaciteit.",
  "business.wagon.upgrade.pan.name": "Dubbele frituurpan",
  "business.wagon.upgrade.sauzen.desc": "Elke klant betaalt 60 cent meer en 6% meer klanten komen terug.",
- "business.wagon.upgrade.sauzen.name": "Eigen sauzen (Terpsaus)"
+ "business.wagon.upgrade.sauzen.name": "Eigen sauzen (Terpsaus)",
+  "business.notForSale.monument": "Niet te koop: een monument of bijzonder gebouw blijft van de wereld.",
+  "business.notForSale.care": "Niet te koop: de hulp en de plek waar je weer op de been komt hangen aan dit pand.",
+  "business.notForSale.emergency": "Niet te koop: dit is een hulpdienst die het spel nodig heeft.",
+  "business.notForSale.travel": "Niet te koop: reisritten van het verhaal lopen via dit pand.",
+  "business.notForSale.mission": "Niet te koop: dit pand is het doel van een opdracht.",
+  "business.notForSale.home": "Dit is al van jou: je eigen huis."
 }

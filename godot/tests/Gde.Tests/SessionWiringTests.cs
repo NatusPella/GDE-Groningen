@@ -68,4 +68,28 @@ public static class SessionWiringTests
         Check.That(found is not null, "no building in Ten Boer");
         Check.That(session.Business.Premises.PriceFor(One, found!.Value) > 0, "building without a price");
     }
+
+    [Test]
+    public static void AllPropertyOfTheWorldIsOffered()
+    {
+        var session = Open();
+        if (session.Holdings.Parcels.Length == 0) return;
+        session.Simulation.Publish(new SharedReward([One], 100_000_000, Gde.Economy.Texts.Sale));
+        for (var i = 0; i < 3; i++) session.Step();
+        var shop = session.Holdings.Buildings.First(b => b.Type == "retail" && !b.Landmark
+            && session.Business.Premises.Excluded(One, b.Osm) is null);
+        var hospital = session.Holdings.Buildings.First(b => b.Type == "hospital");
+        Check.That(session.Business.Premises.PriceFor(One, shop.Osm) > 0, "shop without a price");
+        Check.Equal(0L, session.Business.Premises.PriceFor(One, hospital.Osm));
+        var police = session.Holdings.Buildings.Count(b => b.Type == "church" && session.Business.Premises.PriceFor(One, b.Osm) > 0);
+        Check.Equal(0, police);
+        Check.That(session.HoldingsForSale(One, shop.X, shop.Y).Any(i => i.Kind == SaleKind.Building), "no building offered");
+        var parcel = session.Holdings.Parcels.First(p => p.Access != "geen");
+        Check.That(session.HoldingsForSale(One, parcel.X, parcel.Y).Any(i => i.Id == parcel.Id), "no parcel offered");
+        session.Simulation.Enqueue(new BuyParcelCommand(One, parcel.Id));
+        session.Simulation.Enqueue(new Gde.Business.BuyBuildingCommand(One, shop.Osm));
+        for (var i = 0; i < 3; i++) session.Step();
+        Check.That(session.Economy.Property.OwnsParcel(One, parcel.Id), "parcel not bought");
+        Check.That(session.Business.Premises.Find(One, shop.Osm) is not null, "building not bought");
+    }
 }
