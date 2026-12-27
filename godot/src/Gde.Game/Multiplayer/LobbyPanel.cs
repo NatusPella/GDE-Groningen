@@ -15,6 +15,7 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
 
     public override void _Ready()
     {
+        // over the HUD (8): nothing of the game shows through the waiting room
         Layer = 9;
         _root = new Control { Visible = false };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -36,43 +37,85 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         }
         Input.MouseMode = Input.MouseModeEnum.Visible;
         lan.CopyPlayers(_players);
-        var state = lan.RoomCode + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{lan.NameOf(p.Id)}"));
+        var state = lan.RoomCode + string.Concat(_players.Select(p =>
+            $"|{p.Id.Value}{p.Connected}{lan.NameOf(p.Id)}{lan.Session.Colours.Of(p.Id)}"));
         if (state == _built) return;
         _built = state;
         Build();
     }
 
+    // a photo of the game behind, one card at the bottom: who is here as their shape, and who is waited for as raster
     private void Build()
     {
         foreach (var child in _root.GetChildren()) child.QueueFree();
-        var back = LoadingScreen.Background("vismarkt");
-        _root.AddChild(back);
-        var centre = new CenterContainer();
-        centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        back.AddChild(centre);
-        var s = TitleArt.Scale(_root.GetViewportRect().Size);
-        var column = LoadingScreen.Headed(s, "samen", T("multiplayer.lobby.title"));
-        centre.AddChild(TitleArt.Plate(column, (int)(36 * s), (int)(28 * s), (int)(7 * s)));
-        var code = lan.RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.Format(lan.RoomCode) : lan.RoomCode;
-        column.AddChild(UiTheme.Label($"{T("multiplayer.code")}: {code}", UiTheme.ButtonSize, true, UiTheme.Green));
-        var present = 0;
-        foreach (var p in _players)
+        var photo = TitleArt.Cover(TitleArt.Photo("kermis"));
+        var back = new ColorRect { Color = UiTheme.Backdrop };
+        foreach (var layer in new Control[] { back, photo })
         {
-            if (!p.Connected) continue;
-            present++;
-            var name = lan.NameOf(p.Id) is { Length: > 0 } known ? known : T("multiplayer.anonymous");
-            if (p.Id == lan.Me) name += " " + T("multiplayer.page.you");
-            column.AddChild(UiTheme.Label(name));
+            layer.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            _root.AddChild(layer);
         }
-        var ready = present >= LobbySystem.MinPlayers;
-        column.AddChild(UiTheme.Label(T(ready ? "multiplayer.lobby.ready" : "multiplayer.lobby.alone")));
-        var start = UiTheme.Button(T("multiplayer.lobby.start"), () => lan.Submit(new StartGameCommand(lan.Me)), true);
+
+        var present = _players.Where(p => p.Connected).ToList();
+        var ready = present.Count >= LobbySystem.MinPlayers;
+
+        var top = UiTheme.Row(27);
+        var sign = UiKit.Picture("users-three", 75, UiTheme.Ink);
+        sign.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        top.AddChild(sign);
+        var heading = UiTheme.Label(T(ready ? "multiplayer.lobby.title" : "multiplayer.lobby.waiting"), UiTheme.HeadingSize, true);
+        heading.ThemeTypeVariation = UiTheme.Misprint;
+        heading.VerticalAlignment = VerticalAlignment.Center;
+        heading.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        top.AddChild(heading);
+        var marks = new HFlowContainer { Alignment = FlowContainer.AlignmentMode.End, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        marks.AddThemeConstantOverride("h_separation", 36);
+        foreach (var p in present)
+        {
+            var name = p.Id == lan.Me ? T("multiplayer.you") : lan.NameOf(p.Id) is { Length: > 0 } known ? known : T("multiplayer.anonymous");
+            marks.AddChild(Mark(PlayerMark.Of(p.Id), PlayerShapes.Colour(lan.Session.Colours, p.Id), "check", name));
+        }
+        // the seats still missing before anybody can start
+        for (var i = present.Count; i < LobbySystem.MinPlayers; i++)
+            marks.AddChild(Mark(PlayerMark.Of(new PlayerId(i + 1)), null, "hourglass", "?"));
+        top.AddChild(marks);
+
+        var code = lan.RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.Format(lan.RoomCode) : lan.RoomCode;
+        var row = UiTheme.Row(27);
+        var number = UiTheme.Label(code, 54, true);
+        number.VerticalAlignment = VerticalAlignment.Center;
+        number.TooltipText = T("multiplayer.code");
+        row.AddChild(number);
+        row.AddChild(UiKit.Knob("clipboard-text", T("multiplayer.page.copy"), () => DisplayServer.ClipboardSet(lan.RoomCode)));
+        row.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
+        var leave = UiKit.Knob("sign-out", T("multiplayer.leave"), lan.Leave);
+        row.AddChild(leave);
+        var start = UiKit.Knob("play", T("multiplayer.lobby.start"), () => lan.Submit(new StartGameCommand(lan.Me)), true);
         start.Disabled = !ready;
-        column.AddChild(start);
-        column.AddChild(UiTheme.Button(T("multiplayer.page.copy"), () => DisplayServer.ClipboardSet(lan.RoomCode)));
-        var leave = UiTheme.Button(T("multiplayer.leave"), lan.Leave);
-        column.AddChild(leave);
+        row.AddChild(start);
+
+        var column = UiTheme.Column(21);
+        column.AddChild(top);
+        column.AddChild(row);
+        var card = UiTheme.Card(column);
+        var sheet = UiTheme.Sheet(UiTheme.Paper, 8);
+        sheet.SetContentMarginAll(30);
+        card.AddThemeStyleboxOverride("panel", sheet);
+        (card.AnchorRight, card.AnchorTop, card.AnchorBottom) = (1, 1, 1);
+        (card.OffsetLeft, card.OffsetRight, card.OffsetTop, card.OffsetBottom) = (45, -45, -51, -51);
+        card.GrowVertical = Control.GrowDirection.Begin;
+        _root.AddChild(card);
         (ready ? start : leave).CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    private static Control Mark(PlayerShape shape, Color? fill, string icon, string name)
+    {
+        var column = UiTheme.Column(6);
+        column.AddChild(PlayerShapes.Badge(shape, fill, icon, 90));
+        var label = UiTheme.Label(name, UiTheme.TileSize, true);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        column.AddChild(label);
+        return column;
     }
 
     // nothing of this reaches the world behind the screen

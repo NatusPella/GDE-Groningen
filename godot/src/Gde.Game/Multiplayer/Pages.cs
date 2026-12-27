@@ -1,3 +1,4 @@
+using Gde.Combat;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Net;
@@ -14,12 +15,16 @@ public static class MultiplayerPages
     public static void Register(IDictionary<string, Func<Control>> pages, LanGame lan, Texts texts)
     {
         pages["samen"] = () => new TogetherPage(lan, texts);
+        pages["spelers"] = () => new PlayersPage(lan, texts);
         pages["uitnodigen"] = () => new InvitePage(lan, texts);
         pages["sessie"] = () => new SessionPage(lan, texts);
     }
 }
 
-/// <summary>A page that builds itself again when the connection changes.</summary>
+/// <summary>
+/// A page that builds itself again when <see cref="State"/> changes, keeping the focus on the button of the same
+/// name; what changes all the time (distance, health) is updated in place by the page itself.
+/// </summary>
 public abstract partial class LanPage : VBoxContainer
 {
     private readonly Texts _texts;
@@ -28,7 +33,7 @@ public abstract partial class LanPage : VBoxContainer
     protected LanPage(LanGame lan, Texts texts)
     {
         (Lan, _texts) = (lan, texts);
-        AddThemeConstantOverride("separation", 12);
+        AddThemeConstantOverride("separation", 18);
     }
 
     protected LanGame Lan { get; }
@@ -42,13 +47,13 @@ public abstract partial class LanPage : VBoxContainer
         if (_built != State()) Rebuild();
     }
 
-    /// <summary>Whatever the page shows; it is built again when this changes.</summary>
     protected virtual string State() => $"{Lan.Role}|{Lan.RoomCode}|{Lan.Message?.Id}|{Lan.Agreed}|{Lan.Listed}";
 
     protected abstract void Build();
 
     private void Rebuild()
     {
+        var focused = IsInsideTree() && GetViewport().GuiGetFocusOwner() is { } owner && IsAncestorOf(owner) ? (string)owner.Name : null;
         _built = State();
         foreach (var child in GetChildren())
         {
@@ -56,39 +61,135 @@ public abstract partial class LanPage : VBoxContainer
             child.QueueFree();
         }
         Build();
+        if (focused is not null && FindChild(focused, true, false) is Control again) again.GrabFocus();
     }
 
-    protected void Text(string key)
+    /// <summary>Opens another screen of the menu this page stands in.</summary>
+    protected void GoTo(string tab, string? part = null)
     {
-        var label = UiTheme.Label(T(key));
+        for (var node = GetParent(); node is not null; node = node.GetParent())
+            if (node is Hud hud)
+            {
+                // the menu rebuilds its page: not while this button is still being pressed
+                Callable.From(() => hud.OpenMenu(tab, part)).CallDeferred();
+                return;
+            }
+    }
+
+    protected static Label Paragraph(string text, int size = UiTheme.TextSize)
+    {
+        var label = UiTheme.Label(text, size);
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        AddChild(label);
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        return label;
     }
 
-    protected void Message()
+    /// <summary>A short line with a sign (.fijn).</summary>
+    protected static HBoxContainer Fine(string icon, string text)
     {
-        if (Lan.Message is { } message) Text(message.Id);
+        var row = UiTheme.Row(15);
+        var sign = UiKit.Picture(icon, 45, UiTheme.Ink);
+        sign.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(sign);
+        row.AddChild(Paragraph(text));
+        return row;
     }
 
-    protected LineEdit Field(string hint, int length)
+    protected static Button Named(Button button, string name)
     {
-        var field = new LineEdit { PlaceholderText = T(hint), MaxLength = length, CustomMinimumSize = new Vector2(320, 0), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-        AddChild(field);
+        button.Name = name;
+        return button;
+    }
+
+    /// <summary>A round button with only a sign (.rondje); <paramref name="says"/> is its tooltip.</summary>
+    protected static Button Round(string icon, string says, Action pressed)
+    {
+        var button = new Button
+        {
+            Icon = GD.Load<Texture2D>($"res://Ui/icons/{icon}.svg"), ExpandIcon = true, IconAlignment = HorizontalAlignment.Center,
+            CustomMinimumSize = new Vector2(75, 75), TooltipText = says,
+        };
+        var box = UiTheme.Sheet(UiTheme.Paper, 5);
+        box.SetCornerRadiusAll(38);
+        box.SetContentMarginAll(17);
+        var lit = (StyleBoxFlat)box.Duplicate();
+        lit.BgColor = UiTheme.Yellow;
+        foreach (var look in new[] { "normal", "pressed", "disabled" }) button.AddThemeStyleboxOverride(look, box);
+        foreach (var look in new[] { "hover", "hover_pressed" }) button.AddThemeStyleboxOverride(look, lit);
+        // the files are white, for tinting
+        foreach (var look in new[] { "normal", "pressed", "hover", "focus", "hover_pressed" }) button.AddThemeColorOverride($"icon_{look}_color", UiTheme.Ink);
+        button.Pressed += pressed;
+        UiMotion.Pressable(button);
+        return button;
+    }
+
+    /// <summary>A switch (.sw) after its words; the knob's place says on or off, the colour only helps.</summary>
+    protected static Button Switch(string text, bool on, Action<bool> changed)
+    {
+        var button = new Button { ToggleMode = true, ButtonPressed = on, CustomMinimumSize = new Vector2(0, 75), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var clear = new StyleBoxFlat { BgColor = Colors.Transparent };
+        foreach (var look in new[] { "normal", "pressed", "hover", "hover_pressed" }) button.AddThemeStyleboxOverride(look, clear);
+        var row = UiTheme.Row(24);
+        row.MouseFilter = MouseFilterEnum.Ignore;
+        var label = UiTheme.Label(text, UiTheme.TileSize, true);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(label);
+        var knob = new Control { CustomMinimumSize = new Vector2(81, 45), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+        knob.Draw += () =>
+        {
+            var track = UiTheme.Sheet(button.ButtonPressed ? UiTheme.Good : UiTheme.Paper2, 0);
+            track.SetCornerRadiusAll(23);
+            knob.DrawStyleBox(track, new Rect2(Vector2.Zero, knob.Size));
+            var at = new Vector2(button.ButtonPressed ? knob.Size.X - 22.5f : 22.5f, knob.Size.Y / 2);
+            knob.DrawCircle(at, 15, UiTheme.Ink, true, -1, true);
+            knob.DrawCircle(at, 11, UiTheme.Paper, true, -1, true);
+        };
+        row.AddChild(knob);
+        button.AddChild(row);
+        row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (row.OffsetLeft, row.OffsetRight) = (12, -12);
+        // a button does not grow with what stands on it
+        row.MinimumSizeChanged += () => button.CustomMinimumSize = new Vector2(row.GetCombinedMinimumSize().X + 24, 75);
+        button.Toggled += value =>
+        {
+            knob.QueueRedraw();
+            changed(value);
+        };
+        return button;
+    }
+
+    protected LineEdit Field(string hint, string value, int length, Action<string> changed)
+    {
+        var field = new LineEdit
+        {
+            PlaceholderText = T(hint), Text = value, MaxLength = length, CustomMinimumSize = new Vector2(480, 0),
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin, Name = hint.Replace('.', '_'),
+        };
+        field.TextChanged += t => changed(t);
         return field;
     }
 
-    protected void Button(string key, Action pressed, bool primary = false) => AddChild(UiTheme.Button(T(key), pressed, primary));
+    protected string Code => Lan.RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.Format(Lan.RoomCode) : Lan.RoomCode;
+
+    protected static string Signed(int players) => $"{players} / {Protocol.MaxPlayers}";
 }
 
-/// <summary>"Samen": open your game or join one.</summary>
+/// <summary>"Samen": open your game or join one. Two tiles and the public list; fields come after the choice.</summary>
 public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
+    private enum View { Start, Open, Join, Consent }
+
     // kept over rebuilds, so a wrong code does not wipe what was typed
     private string _name = "", _code = "", _address = "";
-    private bool _wait;
+    private bool _wait, _byAddress;
+    private View _view = View.Start;
+    // what the player was after when the consent came in between
+    private Action? _afterConsent;
+    private View _consentFrom = View.Start;
 
     protected override string State() =>
-        base.State() + $"|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}"));
+        base.State() + $"|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}"));
 
     public override void _ExitTree()
     {
@@ -100,158 +201,443 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     {
         if (Lan.Online)
         {
-            Message();
-            if (Lan.Role is LanRole.Searching or LanRole.Joining) Button("multiplayer.leave", Lan.Leave);
+            if (Lan.Message is { } busy) AddChild(Fine("hourglass", T(busy.Id)));
+            if (Lan.Role is LanRole.Searching or LanRole.Joining)
+                AddChild(Named(UiKit.Knob("x", T("multiplayer.leave"), Lan.Leave), "stop"));
             return;
         }
-        Text("multiplayer.visible");
-        Text("multiplayer.page.intro");
-        var name = Field("multiplayer.page.name", 24);
-        name.Text = _name;
-        name.TextChanged += t => _name = t;
-        var wait = new CheckBox { Text = T("multiplayer.lobby.wait"), ButtonPressed = _wait, SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-        wait.Toggled += on => _wait = on;
+        switch (_view)
+        {
+            case View.Start: BuildStart(); break;
+            case View.Open: BuildOpen(); break;
+            case View.Join: BuildJoin(); break;
+            case View.Consent: BuildConsent(); break;
+        }
+        if (Lan.Message is { } message) AddChild(Fine("warning", T(message.Id)));
+    }
+
+    private void Show(View view) => _view = view;
+
+    private void BuildStart()
+    {
+        var tiles = UiTheme.Row(27);
+        tiles.CustomMinimumSize = new Vector2(0, 255);
+        var open = UiKit.Tile("lock-simple-open", T("multiplayer.host"), () => Show(View.Open));
+        // the one yellow button of this screen
+        var yellow = UiTheme.Sheet(UiTheme.Yellow, 6);
+        open.AddThemeStyleboxOverride("normal", yellow);
+        open.AddThemeStyleboxOverride("hover", yellow);
+        open.AddToGroup(PauseMenu.Primary);
+        var join = UiKit.Tile("key", T("multiplayer.join"), () => Show(View.Join));
+        // no second yellow tile under the mouse
+        join.AddThemeStyleboxOverride("hover", UiTheme.Sheet(UiTheme.Selected, 0));
+        foreach (var tile in new[] { Named(open, "open"), Named(join, "join") })
+        {
+            tile.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            tiles.AddChild(tile);
+        }
+        var left = UiTheme.Column(21);
+        left.AddChild(tiles);
+        left.AddChild(Fine("shield", T("multiplayer.ip_line")));
+        left.CustomMinimumSize = new Vector2(780, 0);
+
+        var right = UiTheme.Column(12);
+        right.AddChild(UiKit.Caption("globe-hemisphere-east", T("multiplayer.public")));
+        if (!Lan.Agreed)
+            right.AddChild(Named(UiKit.Knob("globe-hemisphere-east", T("multiplayer.internet.title"), () => Ask(null)), "internet"));
+        else
+        {
+            // consent was given: the list is what the player came to see
+            if (!Lan.Browsing) Lan.SetBrowsing(true);
+            var rows = UiTheme.Column(12);
+            foreach (var row in Lan.Sessions)
+            {
+                var button = UiKit.RowButton(row.Full ? "lock-simple" : "users-three", row.Name, $"{row.Players} / {row.Max}", () => Lan.JoinListed(row, _name));
+                button.Disabled = row.Full;
+                rows.AddChild(Named(button, "row" + row.Id));
+            }
+            if (Lan.Sessions.Count == 0) rows.AddChild(Fine("hourglass", T("multiplayer.list.none")));
+            right.AddChild(rows);
+            right.AddChild(Named(UiKit.Knob("x-circle", T("multiplayer.consent.withdraw"), () =>
+            {
+                Lan.SetBrowsing(false);
+                Lan.Consent?.Withdraw();
+            }), "withdraw"));
+        }
+        AddChild(UiKit.Columns(left, right));
+    }
+
+    private Control Back(string heading)
+    {
+        var row = UiTheme.Row(18);
+        row.AddChild(Named(Round("caret-left", T("multiplayer.back"), () =>
+        {
+            _view = View.Start;
+            _afterConsent = null;
+        }), "back"));
+        row.AddChild(UiTheme.Label(heading, UiTheme.ButtonSize, true));
+        return row;
+    }
+
+    private void BuildOpen()
+    {
+        AddChild(Back(T("multiplayer.host")));
+        AddChild(Field("multiplayer.page.name", _name, 24, t => _name = t));
+        var wait = Switch(T("multiplayer.lobby.wait"), _wait, on => _wait = on);
+        wait.Name = "wait";
+        wait.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         AddChild(wait);
-        Button("multiplayer.host", () => Opened(Lan.Host(_name)), true);
-        var code = Field("multiplayer.code", 11);
-        code.Text = _code;
-        code.TextChanged += t => _code = t;
-        Button("multiplayer.join", () => Lan.Join(_code, _name));
-        var address = Field("multiplayer.page.address", 40);
-        address.Text = _address;
-        address.TextChanged += t => _address = t;
-        Button("multiplayer.join_address", () => Lan.JoinAddress(_address, _code, _name));
-        Internet();
-        Message();
+        var here = Named(UiKit.Knob("wifi-high", T("multiplayer.host.here"), () => Opened(Lan.Host(_name)), true), "host");
+        here.AddToGroup(PauseMenu.Primary);
+        var buttons = UiTheme.Row(27);
+        buttons.AddChild(here);
+        buttons.AddChild(Named(UiKit.Knob("globe-hemisphere-east", T("multiplayer.internet.title"), () => Online(() => Opened(Lan.HostOnline(_name)))), "hostonline"));
+        AddChild(buttons);
+        AddChild(Fine("shield", T("multiplayer.ip_line")));
+    }
+
+    private void BuildJoin()
+    {
+        AddChild(Back(T("multiplayer.join")));
+        AddChild(Field("multiplayer.page.name", _name, 24, t => _name = t));
+        AddChild(Field("multiplayer.code", _code, 11, t => _code = t));
+        if (_byAddress) AddChild(Field("multiplayer.page.address", _address, 40, t => _address = t));
+        var go = Named(UiKit.Knob("users-three", T("multiplayer.join.go"), () =>
+        {
+            if (_byAddress) Lan.JoinAddress(_address, _code, _name);
+            // the longer code goes over the internet: ask first
+            else if (RoomCipher.Parse(_code) is not null) Online(() => Lan.Join(_code, _name));
+            else Lan.Join(_code, _name);
+        }, true), "go");
+        go.AddToGroup(PauseMenu.Primary);
+        var buttons = UiTheme.Row(27);
+        buttons.AddChild(go);
+        buttons.AddChild(Named(UiKit.Knob("map-pin", T(_byAddress ? "multiplayer.join.code_only" : "multiplayer.join_address"), () => _byAddress = !_byAddress), "address"));
+        AddChild(buttons);
+        AddChild(Fine("shield", T("multiplayer.ip_line")));
+    }
+
+    // nothing over the internet before the player said yes (constitution 4a)
+    private void Online(Action then)
+    {
+        if (Lan.Agreed) then();
+        else Ask(then);
+    }
+
+    private void Ask(Action? then)
+    {
+        (_consentFrom, _afterConsent, _view) = (_view, then, View.Consent);
+    }
+
+    private void BuildConsent()
+    {
+        AddChild(Back(T("multiplayer.internet.title")));
+        AddChild(Fine("shield", T("multiplayer.consent.who")));
+        var yes = Named(UiKit.Knob("check", T("multiplayer.consent.give"), () =>
+        {
+            Lan.Consent?.Give();
+            _view = _consentFrom;
+            var then = _afterConsent;
+            _afterConsent = null;
+            then?.Invoke();
+        }, true), "consent");
+        yes.AddToGroup(PauseMenu.Primary);
+        AddChild(yes);
     }
 
     private void Opened(bool ok)
     {
         if (ok && _wait) Lan.Lobby.Gather();
     }
-
-    private void Internet()
-    {
-        AddChild(UiTheme.Label(T("multiplayer.internet.title"), UiTheme.ButtonSize, true, UiTheme.Green));
-        if (!Lan.Agreed)
-        {
-            Text("multiplayer.consent.who");
-            Button("multiplayer.consent.give", () => Lan.Consent?.Give());
-            return;
-        }
-        Text("multiplayer.internet.intro");
-        Button("multiplayer.internet.host", () => Opened(Lan.HostOnline(_name)));
-        Button(Lan.Browsing ? "multiplayer.list.close" : "multiplayer.list.open", () => Lan.SetBrowsing(!Lan.Browsing));
-        if (Lan.Browsing)
-        {
-            if (Lan.Sessions.Count == 0) Text("multiplayer.list.empty");
-            foreach (var row in Lan.Sessions)
-            {
-                var line = string.Format(T("multiplayer.list.row"), row.Name, row.Players, row.Max);
-                var button = UiTheme.Button(line, () => Lan.JoinListed(row, _name));
-                button.Disabled = row.Full;
-                AddChild(button);
-            }
-        }
-        Button("multiplayer.consent.withdraw", () =>
-        {
-            Lan.SetBrowsing(false);
-            Lan.Consent?.Withdraw();
-        });
-    }
 }
 
-/// <summary>"Uitnodigen": the room code to pass on.</summary>
-public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
-{
-    protected override void Build()
-    {
-        if (!Lan.Online || Lan.RoomCode.Length == 0)
-        {
-            Text("multiplayer.page.not_online");
-            return;
-        }
-        AddChild(UiTheme.Label(T("multiplayer.code"), UiTheme.ButtonSize, true, UiTheme.Green));
-        AddChild(UiTheme.Label(Lan.RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.Format(Lan.RoomCode) : Lan.RoomCode, UiTheme.HeadingSize, true));
-        Text("multiplayer.page.invite");
-        Text(Lan.OverInternet ? "multiplayer.visible_online" : "multiplayer.visible");
-        Button("multiplayer.page.copy", () => DisplayServer.ClipboardSet(Lan.RoomCode), true);
-    }
-}
-
-/// <summary>"Sessie": who is here, proposing to remove somebody, and leaving.</summary>
-public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
+/// <summary>"Spelers": who is here as cards with their shape, what to do with the chosen one, and what to propose.</summary>
+public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
     private const long Gift = 50;
+    private const int CardHeight = 324;
 
     private readonly List<PlayerView> _players = [];
-    private string _session = "";
+    private readonly List<(PlayerId Id, Label Distance, Control Hearts)> _live = [];
+    private PlayerId _chosen;
     private long _changed;
+    private Label? _says;
 
     protected override string State()
     {
         Lan.CopyPlayers(_players);
-        return base.State() + $"|{_changed}|{Lan.Inbox.Phrases}|{Lan.Session.Colours.Of(Lan.Me)}" + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}"));
+        return base.State() + $"|{_chosen.Value}|{_changed}|{Lan.Session.Combat.View(Lan.Me).Passive}" + string.Concat(_players.Select(p =>
+            $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}{Lan.Session.Colours.Of(p.Id)}{Lan.InVehicle(p.Id)}"));
     }
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        if (_live.Count == 0) return;
+        Lan.CopyPlayers(_players);
+        var me = _players.FirstOrDefault(p => p.Id == Lan.Me).Position;
+        foreach (var (id, distance, hearts) in _live)
+        {
+            var at = _players.FirstOrDefault(p => p.Id == id).Position;
+            var text = id == Lan.Me || at == default || me == default ? " " : PlayerMark.Distance(me.DistanceTo(at));
+            if (distance.Text != text) distance.Text = text;
+            var blocks = (int)Math.Ceiling(Lan.Session.Combat.View(id).Health / Lan.Session.CombatCatalog.Rules.MaxHealth * 5);
+            if (hearts.HasMeta("blocks") && hearts.GetMeta("blocks").AsInt32() == blocks) continue;
+            hearts.SetMeta("blocks", blocks);
+            foreach (var child in hearts.GetChildren()) child.QueueFree();
+            hearts.AddChild(new Blocks(blocks, 5, true));
+        }
+    }
+
+    protected override void Build()
+    {
+        _live.Clear();
+        if (!Lan.Online) return;
+        Lan.CopyPlayers(_players);
+        var present = _players.Where(p => p.Connected).OrderBy(p => p.Id != Lan.Me).ToList();
+        var others = present.Where(p => p.Id != Lan.Me).ToList();
+        if (others.All(p => p.Id != _chosen)) _chosen = others.Count > 0 ? others[0].Id : default;
+        if (Lan.Message is { Id: "multiplayer.waiting" } waiting) AddChild(Fine("hourglass", T(waiting.Id)));
+
+        var cards = new GridContainer { Columns = 4 };
+        cards.AddThemeConstantOverride("h_separation", 21);
+        cards.AddThemeConstantOverride("v_separation", 21);
+        foreach (var p in present) cards.AddChild(Card(p));
+        var invite = Named(UiKit.Tile("plus", T("multiplayer.invite"), () => GoTo("samen", "uitnodigen")), "invite");
+        invite.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        invite.CustomMinimumSize = new Vector2(0, CardHeight);
+        cards.AddChild(invite);
+
+        var left = UiTheme.Column(18);
+        left.AddChild(cards);
+        left.AddChild(UiKit.Caption("users-three", T("multiplayer.propose")));
+        var tiles = UiTheme.Row(21);
+        tiles.CustomMinimumSize = new Vector2(0, 141);
+        foreach (var (name, icon, key, pressed) in new (string, string, string, Action)[]
+        {
+            ("travel", "car", "multiplayer.propose.travel", () => GoTo("kaart")),
+            ("night", "moon", "multiplayer.propose.night", () => Lan.Submit(new Gde.Environment.ProposeTimeSkipCommand(Lan.Me, Gde.Environment.SkipKind.Wait, Gde.Story.StoryFacts.NightFrom))),
+            ("mission", "flag", "multiplayer.propose.mission", () => GoTo("spelen", "verhaal")),
+            ("game", "dice-five", "multiplayer.propose.game", () => GoTo("spelen", "sport")),
+        })
+        {
+            var tile = Named(UiKit.Tile(icon, T(key), pressed, iconSize: 57), name);
+            tile.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            tiles.AddChild(tile);
+        }
+        left.AddChild(tiles);
+
+        var right = UiTheme.Column(15);
+        right.AddChild(UiTheme.Label(T("multiplayer.code"), UiTheme.HelpSize));
+        var code = Named(UiTheme.Button(Code, () => DisplayServer.ClipboardSet(Lan.RoomCode)), "code");
+        code.AddThemeFontSizeOverride("font_size", 54);
+        code.SizeFlagsHorizontal = SizeFlags.Fill;
+        code.TooltipText = T("multiplayer.page.copy");
+        right.AddChild(code);
+        if (others.Count > 0) Actions(right, others.First(p => p.Id == _chosen));
+        right.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
+        passive.Name = "passive";
+        right.AddChild(passive);
+        right.AddChild(Named(UiKit.Knob("sign-out", T("multiplayer.leave"), Lan.Leave), "leave"));
+
+        var line = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
+        var edge = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = UiTheme.Ink, BorderWidthLeft = UiTheme.Edge };
+        edge.ContentMarginLeft = 30;
+        line.AddThemeStyleboxOverride("panel", edge);
+        line.AddChild(right);
+        AddChild(UiKit.Columns(left, line, 465));
+        _Process(0);
+    }
+
+    private Button Card(PlayerView p)
+    {
+        var mine = p.Id == Lan.Me;
+        var name = mine ? T("multiplayer.you") : NameOf(p.Id);
+        var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, CardHeight), Name = "player" + p.Id.Value };
+        var box = !mine && p.Id == _chosen ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0);
+        button.AddThemeStyleboxOverride("normal", box);
+        button.AddThemeStyleboxOverride("pressed", box);
+        button.AddThemeStyleboxOverride("hover", UiTheme.Sheet(UiTheme.Yellow, 0));
+        if (!mine) button.Pressed += () => _chosen = p.Id;
+        var column = UiTheme.Column(12);
+        column.Alignment = BoxContainer.AlignmentMode.Center;
+        column.MouseFilter = MouseFilterEnum.Ignore;
+        column.AddChild(PlayerShapes.Badge(PlayerMark.Of(p.Id), PlayerShapes.Colour(Lan.Session.Colours, p.Id),
+            Lan.InVehicle(p.Id) ? "car" : "person-simple-walk"));
+        var label = UiTheme.Label(name, 34, true);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.ClipText = true;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        column.AddChild(label);
+        var hearts = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(0, 27) };
+        column.AddChild(hearts);
+        var distance = UiTheme.Label(" ", UiTheme.HelpSize, false, UiTheme.SoftInk);
+        distance.HorizontalAlignment = HorizontalAlignment.Center;
+        column.AddChild(distance);
+        button.AddChild(column);
+        column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (column.OffsetLeft, column.OffsetRight) = (12, -12);
+        UiMotion.Pressable(button);
+        _live.Add((p.Id, distance, hearts));
+        return button;
+    }
+
+    private string NameOf(PlayerId id) => Lan.NameOf(id) is { Length: > 0 } known ? known : T("multiplayer.anonymous");
+
+    // round buttons for the chosen player; the line under them says what the focused one does
+    private void Actions(VBoxContainer into, PlayerView p)
+    {
+        var (id, name) = (p.Id, Lan.NameOf(p.Id));
+        into.AddChild(UiTheme.Label(NameOf(id), UiTheme.ButtonSize, true));
+        var row = UiTheme.Row(15);
+        _says = UiTheme.Label(" ", UiTheme.HelpSize, false, UiTheme.SoftInk);
+        void Add(string node, string icon, string key, Action pressed)
+        {
+            var says = T(key);
+            var button = Named(Round(icon, says, pressed), node);
+            button.FocusEntered += () => _says!.Text = says;
+            button.MouseEntered += () => _says!.Text = says;
+            row.AddChild(button);
+        }
+        Add("route", "path", "multiplayer.page.route", () =>
+        {
+            Lan.CopyPlayers(_players);
+            var at = _players.FirstOrDefault(o => o.Id == id).Position;
+            if (at == default) return;
+            Lan.Submit(new Gde.Atlas.SetWaypoint(Lan.Me, at.X, at.Y));
+            _says!.Text = T("multiplayer.page.route_set");
+        });
+        Add("give", "hand-coins", "multiplayer.page.give_short", () => Lan.Submit(new GiveMoneyCommand(Lan.Me, id, Gift)));
+        var muted = Lan.Inbox.IsMuted(id, name);
+        Add("mute", muted ? "speaker-x" : "speaker-high", muted ? "multiplayer.page.unmute" : "multiplayer.page.mute", () =>
+        {
+            Lan.Inbox.Mute(id, name, !muted);
+            _changed++;
+        });
+        var blocked = Lan.Inbox.IsBlocked(id, name);
+        Add("block", blocked ? "eye" : "eye-slash", blocked ? "multiplayer.page.unblock" : "multiplayer.page.block", () =>
+        {
+            Lan.Inbox.Block(id, name, !blocked);
+            _changed++;
+        });
+        // removing somebody is a vote of the others, never a right of who runs the game (ADR 0069)
+        Add("remove", "x", "multiplayer.page.remove", () => Lan.Submit(new ProposeKickCommand(Lan.Me, id)));
+        into.AddChild(row);
+        into.AddChild(_says);
+    }
+}
+
+/// <summary>"Uitnodigen": the room code to pass on, and whether the session stands in the public list.</summary>
+public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
+{
+    private string _session = "";
+
+    protected override void Build()
+    {
+        if (!Lan.Online || Lan.RoomCode.Length == 0)
+        {
+            AddChild(Fine("info", T("multiplayer.page.not_online")));
+            return;
+        }
+        var left = UiTheme.Column(21);
+        var box = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
+        box.AddThemeStyleboxOverride("panel", UiTheme.Sheet(UiTheme.Paper, 6));
+        var code = UiTheme.Label(Code, 84, true);
+        code.HorizontalAlignment = HorizontalAlignment.Center;
+        code.CustomMinimumSize = new Vector2(0, 135);
+        code.VerticalAlignment = VerticalAlignment.Center;
+        box.AddChild(code);
+        left.AddChild(box);
+        var copy = Named(UiKit.Knob("clipboard-text", T("multiplayer.page.copy"), () => DisplayServer.ClipboardSet(Lan.RoomCode), true), "copy");
+        copy.AddToGroup(PauseMenu.Primary);
+        left.AddChild(copy);
+        left.AddChild(Fine("shield", T("multiplayer.ip_line")));
+        left.CustomMinimumSize = new Vector2(600, 0);
+        left.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+
+        var right = UiTheme.Column(18);
+        // offering it on the public list is up to who opened it (constitution 4b), and only over the internet
+        if (Lan.Role == LanRole.Hosting && Lan.OverInternet)
+        {
+            var listed = Switch(T("multiplayer.list.public"), Lan.Listed, on =>
+            {
+                if (on) Lan.MakePublic(_session);
+                else Lan.MakePrivate();
+            });
+            listed.Name = "public";
+            right.AddChild(listed);
+            if (!Lan.Listed)
+            {
+                right.AddChild(Field("multiplayer.list.name", _session, NameFilter.MaxSessionName, t => _session = t));
+                right.AddChild(Paragraph(T("multiplayer.list.shows"), UiTheme.HelpSize));
+            }
+        }
+        if (Lan.Message is { Id: not ("multiplayer.hosting" or "multiplayer.hosting_online" or "multiplayer.joined") } message)
+            right.AddChild(Fine("info", T(message.Id)));
+        AddChild(UiKit.Columns(left, right));
+    }
+
+    // a switch that could not be turned on (a refused name) goes back off
+    protected override string State() => base.State() + $"|{Lan.OverInternet}";
+}
+
+/// <summary>"Sessie": the own colour, calls to the others, and that the world goes on.</summary>
+public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
+{
+    protected override string State() => base.State() + $"|{Lan.Inbox.Phrases}|{Lan.Session.Colours.Of(Lan.Me)}";
 
     protected override void Build()
     {
         if (!Lan.Online)
         {
-            Text("multiplayer.page.not_online");
+            AddChild(Fine("info", T("multiplayer.page.not_online")));
             return;
         }
-        Message();
-        Lan.CopyPlayers(_players);
-        foreach (var p in _players)
+        AddChild(Fine("clock", T("multiplayer.world_runs")));
+
+        AddChild(UiKit.Caption("palette", T("multiplayer.colour.mine")));
+        var colours = UiTheme.Row(18);
+        var chosen = Lan.Session.Colours.Of(Lan.Me);
+        for (var i = 0; i < Gde.Moves.ColourSystem.Colours.Length; i++)
         {
-            if (!p.Connected) continue;
-            var row = UiTheme.Row(12);
-            var name = Lan.NameOf(p.Id) is { Length: > 0 } known ? known : T("multiplayer.anonymous");
-            if (p.Id == Lan.Me) name += " " + T("multiplayer.page.you");
-            var label = UiTheme.Label(name, UiTheme.ButtonSize, true);
-            label.CustomMinimumSize = new Vector2(260, 0);
-            row.AddChild(label);
-            AddChild(row);
-            if (p.Id == Lan.Me) continue;
-            var (id, known2) = (p.Id, Lan.NameOf(p.Id));
-            var actions = UiTheme.Row(8);
-            // removing somebody is a vote of the others, never a right of who runs the game (ADR 0069)
-            actions.AddChild(UiTheme.Button(T("multiplayer.page.remove"), () => Lan.Submit(new ProposeKickCommand(Lan.Me, id))));
-            var muted = Lan.Inbox.IsMuted(id, known2);
-            actions.AddChild(UiTheme.Button(T(muted ? "multiplayer.page.unmute" : "multiplayer.page.mute"), () => { Lan.Inbox.Mute(id, known2, !muted); _changed++; }));
-            var blocked = Lan.Inbox.IsBlocked(id, known2);
-            actions.AddChild(UiTheme.Button(T(blocked ? "multiplayer.page.unblock" : "multiplayer.page.block"), () => { Lan.Inbox.Block(id, known2, !blocked); _changed++; }));
-            actions.AddChild(UiTheme.Button(string.Format(T("multiplayer.page.give"), Gift), () => Lan.Submit(new GiveMoneyCommand(Lan.Me, id, Gift))));
-            AddChild(actions);
+            var number = i;
+            var swatch = new Button { CustomMinimumSize = new Vector2(96, 96), Name = "colour" + i, TooltipText = T("colour." + i) };
+            var clear = i == chosen ? UiTheme.Chosen(0) : new StyleBoxFlat { BgColor = Colors.Transparent };
+            swatch.AddThemeStyleboxOverride("normal", clear);
+            swatch.AddThemeStyleboxOverride("pressed", clear);
+            // the own shape in that colour: colour is never the only difference, the chosen one has a tick
+            var badge = PlayerShapes.Badge(PlayerMark.Of(Lan.Me), new Color((uint)(Gde.Moves.ColourSystem.Colours[i] << 8 | 0xff)), i == chosen ? "check" : "", 66);
+            swatch.AddChild(badge);
+            (badge.Position, badge.Size) = (new Vector2(15, 15), new Vector2(66, 66));
+            swatch.Pressed += () => Lan.Submit(new Gde.Moves.SetColourCommand(Lan.Me, number));
+            colours.AddChild(swatch);
         }
-        var colour = Lan.Session.Colours.Of(Lan.Me);
-        AddChild(UiTheme.Button(string.Format(T("colour.button"), T("colour." + colour)),
-            () => Lan.Submit(new Gde.Moves.SetColourCommand(Lan.Me, (colour + 1) % Gde.Moves.ColourSystem.Colours.Length))));
-        Text("multiplayer.page.pings");
-        Button(Lan.Inbox.Phrases ? "multiplayer.phrases.off" : "multiplayer.phrases.on", () => Lan.Inbox.Phrases = !Lan.Inbox.Phrases);
-        if (Lan.Inbox.Phrases)
+        AddChild(colours);
+
+        AddChild(UiKit.Caption("megaphone", T("multiplayer.calls")));
+        var pings = UiTheme.Row(36);
+        for (var i = 0; i < 3; i++)
         {
-            var grid = new HFlowContainer();
-            for (var i = 0; i < Phrases.Count; i++)
-            {
-                var number = i;
-                grid.AddChild(UiTheme.Button(T("multiplayer.phrase." + i), () => Lan.Submit(new SayCommand(Lan.Me, number))));
-            }
-            AddChild(grid);
+            var call = UiTheme.Row(12);
+            call.AddChild(UiTheme.KeyCap((7 + i).ToString()));
+            call.AddChild(UiTheme.Label(T("multiplayer.ping." + i)));
+            pings.AddChild(call);
         }
-        if (Lan.Role == LanRole.Hosting && Lan.OverInternet)
+        AddChild(pings);
+        var phrases = Switch(T("multiplayer.phrases"), Lan.Inbox.Phrases, on => Lan.Inbox.Phrases = on);
+        phrases.Name = "phrases";
+        phrases.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        AddChild(phrases);
+        if (!Lan.Inbox.Phrases) return;
+        var grid = new HFlowContainer();
+        grid.AddThemeConstantOverride("h_separation", 12);
+        grid.AddThemeConstantOverride("v_separation", 12);
+        for (var i = 0; i < Phrases.Count; i++)
         {
-            if (Lan.Listed) Button("multiplayer.list.stop", Lan.MakePrivate);
-            else
-            {
-                Text("multiplayer.list.what");
-                var session = Field("multiplayer.list.name", NameFilter.MaxSessionName);
-                session.Text = _session;
-                session.TextChanged += t => _session = t;
-                Button("multiplayer.list.publish", () => Lan.MakePublic(_session));
-            }
+            var number = i;
+            grid.AddChild(Named(UiKit.Chip("", T("multiplayer.phrase." + i), false, () => Lan.Submit(new SayCommand(Lan.Me, number))), "phrase" + i));
         }
-        Button("multiplayer.leave", Lan.Leave);
+        AddChild(grid);
     }
 }
