@@ -12,7 +12,8 @@ public enum ImportError { None, TooLarge, Broken, NotASave, Newer, WriteFailed }
 /// </summary>
 public static class JsImporter
 {
-    public const int MaxChars = 2_000_000;
+    /// <summary>A game with everything that travels beside it; far above a real one (tens of kB).</summary>
+    public const int MaxChars = 8_000_000;
     public const int SourceVersion = 11;
     private const double MaxMoney = 1e12;
     private const double PositionLimit = 150000;

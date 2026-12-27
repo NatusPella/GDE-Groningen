@@ -6,12 +6,12 @@ namespace Gde.Baker;
 internal sealed partial class TileBaker
 {
     private const float WaterDefault = -2.3f;
-    private static readonly uint Land = Style.Rgb(0x939679, Surface.Grass), Meadowland = Style.Rgb(0x7f9a50, Surface.Grass),
-        Stone = Style.Rgb(0x8a7264, Surface.Brickwork), Coping = Style.Rgb(0xb4ada0),
-        Bank = Style.Rgb(0x56663c, Surface.Grass), Wet = Style.Rgb(0x3d6f8e);
+    private static readonly uint Land = Style.Rgb(GreenKinds.Land, Gde.World.Surface.Grass), Stone = Style.Rgb(0x8a7264, Gde.World.Surface.Brickwork),
+        Coping = Style.Rgb(0xb4ada0), Bank = Style.Rgb(GreenKinds.BankColour, Gde.World.Surface.Grass), Wet = Style.Rgb(0x1c3a30);
 
-    private readonly List<(List<Vector2> Ring, float Level, bool Quay, List<(Vector2, Vector2, Vector2)> Triangles)> _waters = [];
+    private readonly List<(List<Vector2> Ring, float Level, bool Quay, bool Ditch, List<(Vector2, Vector2, Vector2)> Triangles)> _waters = [];
     private readonly TriangleSet _water = new(), _holes = new();
+    private readonly List<List<Vector2>> _ditches = [];
 
     private float Terrain(Vector2 p) => terrain?.Sample(originX + p.X, originY + p.Y) ?? 0;
 
@@ -37,7 +37,9 @@ internal sealed partial class TileBaker
                 _water.Add(a, b, c);
                 _holes.Add(a, b, c);
             }
-            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", triangles));
+            var ditch = t.Text("kind", row) == "sloot";
+            if (ditch) _ditches.Add(ring);
+            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", ditch, triangles));
         }
     }
 
@@ -81,18 +83,19 @@ internal sealed partial class TileBaker
             {
                 Vector2 o = corner + new Vector2(x, y) * step;
                 foreach (var part in _holes.Carve([o, o + new Vector2(step, 0), o + new Vector2(step, step), o + new Vector2(0, step)]))
-                    Fan(mesh, part, -0.04f, Rural ? Meadowland : Land, true);
+                    Fan(mesh, part, -0.04f, Land, true);
             }
         }
     }
 
     private void Water()
     {
+        Shores();
         foreach (var w in _waters)
         {
             foreach (var (a, b, c) in w.Triangles)
             {
-                Flat(a, b, c, w.Level, Wet, false, null, MeshKind.Water);
+                WaterSurface(a, b, c, w.Level, w.Ditch, w.Quay);
                 Coarse(_farWater, a, b, c, -0.2f, Wet);
             }
             Banks(w.Ring, w.Level, w.Quay);
@@ -146,22 +149,22 @@ internal sealed partial class TileBaker
 
     private static (uint, float)? Green(string kind) => kind switch
     {
-        "forest" => (Style.Rgb(0x4f6b34, Surface.Grass), -0.012f),
-        "meadow" => (Style.Rgb(0x87a04e, Surface.Grass), -0.022f),
-        "park" => (Style.Rgb(0x6f9a46, Surface.Grass), -0.018f),
-        "garden" => (Style.Rgb(0x7a9a58, Surface.Grass), -0.01f),
-        "cemetery" => (Style.Rgb(0x66804c, Surface.Grass), -0.009f),
+        "forest" => (Style.Rgb(GreenKinds.ForestColour, Gde.World.Surface.Grass), -0.012f),
+        "meadow" => (Style.Rgb(GreenKinds.MeadowColour, Gde.World.Surface.Grass), -0.022f),
+        "park" => (Style.Rgb(GreenKinds.ParkColour, Gde.World.Surface.Grass), -0.018f),
+        "garden" => (Style.Rgb(GreenKinds.GardenColour, Gde.World.Surface.Grass), -0.01f),
+        "cemetery" => (Style.Rgb(GreenKinds.CemeteryColour, Gde.World.Surface.Grass), -0.009f),
         "playground" => (Style.Rgb(0xbfa06c), -0.006f),
         "pitch" => (Style.Rgb(0x5c9a4c), -0.005f),
-        "dog_park" => (Style.Rgb(0x8a9a5c, Surface.Grass), -0.008f),
-        _ => (Style.Rgb(0x6f934a, Surface.Grass), -0.02f),
+        "dog_park" => (Style.Rgb(GreenKinds.DogParkColour, Gde.World.Surface.Grass), -0.008f),
+        _ => (Style.Rgb(GreenKinds.LawnColour, Gde.World.Surface.Grass), -0.02f),
     };
 
     private static (uint, float)? Parcel(string use) => use switch
     {
-        "akker" => (Style.Rgb(0xa89058, Surface.Grass), -0.032f),
-        "weide" or "grasland" => (Style.Rgb(0x83a250, Surface.Grass), -0.03f),
-        "boomgaard" => (Style.Rgb(0x749048, Surface.Grass), -0.028f),
+        "akker" => (Style.Rgb(GreenKinds.FieldColour, Gde.World.Surface.Grass), -0.032f),
+        "weide" or "grasland" => (Style.Rgb(GreenKinds.PastureColour, Gde.World.Surface.Grass), -0.03f),
+        "boomgaard" => (Style.Rgb(GreenKinds.OrchardColour, Gde.World.Surface.Grass), -0.028f),
         _ => null,
     };
 }

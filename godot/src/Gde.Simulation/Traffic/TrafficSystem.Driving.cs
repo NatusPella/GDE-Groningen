@@ -4,7 +4,7 @@ namespace Gde.Traffic;
 
 public sealed partial class TrafficSystem
 {
-    private const double CarLength = 4.3, BikeLength = 1.8, CarAccel = 4, BikeAccel = 1.8, CarBrake = 8, BikeBrake = 4,
+    private const double BikeLength = 1.8, CarAccel = 4, BikeAccel = 1.8, CarBrake = 8, BikeBrake = 4,
         CarComfort = 3.5, BikeComfort = 2, TimeGap = 0.9, MaxLookahead = 110, JunctionReach = 18, LateralSpeed = 2.5;
 
     private struct Claim
@@ -43,8 +43,6 @@ public sealed partial class TrafficSystem
     {
         if (array is null || array.Length < needed) array = new T[needed + needed / 2];
     }
-
-    private static double LengthOf(VehicleKind kind) => kind == VehicleKind.Car ? CarLength : BikeLength;
 
     private void Drive(SimContext context)
     {
@@ -85,7 +83,7 @@ public sealed partial class TrafficSystem
         var at = v * RouteLength;
         var car = me.Kind == VehicleKind.Car;
         var decel = car ? CarComfort : BikeComfort;
-        var half = LengthOf(me.Kind) / 2;
+        double half = me.Front;
         var first = _network.Edges[_routes[at]];
 
         var cruise = car ? first.SpeedMps * me.Cruise : me.Cruise;
@@ -128,7 +126,7 @@ public sealed partial class TrafficSystem
                 if (distance < 0 || (distance == 0 && other.Id > me.Id)) continue;
                 if (other.Id == me.PassId && time < me.PassUntil) continue;
                 if (other.Id == me.IgnoreId && time < me.IgnoreUntil) continue;
-                var gap = distance - half - LengthOf(other.Kind) / 2;
+                var gap = distance - half - other.Rear;
                 if (gap < leaderGap) { leaderGap = gap; leader = o; }
             }
 
@@ -137,7 +135,14 @@ public sealed partial class TrafficSystem
             if (controller >= 0 && !(controller == me.ClearedController && time < me.ClearedUntil))
             {
                 var stop = end - _network.Stop[e] - half;
-                var colour = _network.Signals.Colour(e, time, me.Kind);
+                var left = false;
+                if (i + 1 < me.RouteCount)
+                {
+                    var next = _routes[at + i + 1];
+                    // x east, y south: a negative cross product turns left
+                    left = _network.DirX[e] * _network.DirY[next] - _network.DirY[e] * _network.DirX[next] < -0.5;
+                }
+                var colour = _network.Signals.Colour(e, time, me.Kind, left);
                 var go = colour == SignalColour.Green || stop < -1 ||
                          (colour == SignalColour.Yellow && me.Speed * me.Speed / (2 * decel * 1.75) > stop);
                 if (!go) light = Math.Min(light, Math.Sqrt(2 * decel * Math.Max(0, stop)));
@@ -177,7 +182,42 @@ public sealed partial class TrafficSystem
         if (time < me.PassUntil) me.Target = Math.Min(me.Target, car ? 6 : 3);
         if (leader >= 0) me.Target = Math.Min(me.Target, BoxLimit(v, leader, leaderGap, decel));
 
+        me.Aside = 0;
+        if (car && _sirenCount > 0) MakeWay(v);
+
         Claims(v, light > 0.5 && follow > 0.5);
+    }
+
+    private const int MaxSirens = 32;
+    private const double YieldReach = 70, YieldStop = 10, AsideBy = 1.2, AsideSpeed = 3.5;
+    private readonly BlueLight[] _sirens = new BlueLight[MaxSirens];
+    private int _sirenCount;
+
+    /// <summary>To the kerb for a siren from behind or ahead, and stand still when it is right behind (trafficyield.js).</summary>
+    private void MakeWay(int v)
+    {
+        ref var me = ref _vehicles[v];
+        Locate(v, out var x, out var y, out var fx, out var fy);
+        for (var i = 0; i < _sirenCount; i++)
+        {
+            var e = _sirens[i];
+            if (Math.Abs(e.Speed) < 1.5) continue;
+            var (dx, dy) = (e.X - x, e.Y - y);
+            if (dx * dx + dy * dy > YieldReach * YieldReach) continue;
+            var forward = dx * fx + dy * fy;
+            var side = Math.Abs(dy * fx - dx * fy);
+            var same = Math.Cos(e.Heading) * fx + Math.Sin(e.Heading) * fy;
+            var stop = false;
+            if (forward < 0 && same > 0.5 && side < 8) stop = -forward <= YieldStop;
+            else if (!(forward > 0 && same < -0.5 && side < 8 && forward < 35))
+            {
+                if (!(forward > 0 && forward < 25 && Math.Abs(same) > 0.87 && side < 22 && Math.Abs(e.Speed) > 3)) continue;
+                stop = forward <= YieldStop;
+            }
+            me.Aside = (float)AsideBy;
+            me.Target = Math.Min(me.Target, stop ? 0 : AsideSpeed);
+            if (stop) return;
+        }
     }
 
     /// <summary>Do not enter a junction whose exit is still full: wait before it so crossing traffic keeps moving.</summary>
@@ -185,9 +225,9 @@ public sealed partial class TrafficSystem
     {
         if (_vehicles[leader].Speed > 1) return double.MaxValue;
         var junction = NextJunction(v, 14, out var distance, out _);
-        var half = LengthOf(_vehicles[v].Kind) / 2;
-        var leaderAt = gap + half + LengthOf(_vehicles[leader].Kind) / 2;
-        if (junction < 0 || leaderAt < distance || leaderAt - distance > 2 * half + 4) return double.MaxValue;
+        double half = _vehicles[v].Front;
+        var leaderAt = gap + half + _vehicles[leader].Rear;
+        if (junction < 0 || leaderAt < distance || leaderAt - distance > half + _vehicles[v].Rear + 4) return double.MaxValue;
         var stop = distance - 4 - half;
         return stop < 1 ? double.MaxValue : Math.Sqrt(2 * decel * stop);
     }
@@ -224,7 +264,7 @@ public sealed partial class TrafficSystem
         var e = _routes[v * RouteLength];
         // still on the junction just passed
         var passed = _network.Edges[e].From;
-        if (me.Previous >= 0 && me.S < LengthOf(me.Kind) / 2 + 3 && _network.Junction[passed])
+        if (me.Previous >= 0 && me.S < me.Rear + 3 && _network.Junction[passed])
             AddClaim(passed, new Claim
             {
                 Vehicle = v, From = me.Previous, Eta = 0, Rank = 255,
@@ -289,7 +329,7 @@ public sealed partial class TrafficSystem
             minimum = Math.Min(minimum, id);
         }
         if (!yield || (me.YieldWait > 2.5 && othersWaiting && me.Id <= minimum) || me.YieldWait > 8 + me.Id % 5) return double.MaxValue;
-        var half = LengthOf(me.Kind) / 2;
+        double half = me.Front;
         var distance = claim.Eta * Math.Max(me.Speed, 1.5);
         var stop = distance - Math.Clamp(_network.Stop[claim.From], 3, 10) - half;
         if (stop < -0.5) return double.MaxValue;
@@ -428,7 +468,7 @@ public sealed partial class TrafficSystem
         }
         if (me.RouteCount < RouteLength / 2 + 4) ExtendRoute(v, random);
 
-        var lateral = Offset(_routes[at], me.Kind);
+        var lateral = Offset(_routes[at], me.Kind) + me.Aside;
         if (car && time < me.PassUntil) lateral -= 2.5;
         me.Lateral += Math.Clamp(lateral - me.Lateral, -LateralSpeed * dt, LateralSpeed * dt);
     }

@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Gde.Core;
 using Gde.Terrain;
+using Gde.Traffic;
 using Gde.Vehicles;
 using Surface = Gde.Vehicles.Surface;
 using Gde.World;
@@ -22,7 +23,7 @@ public sealed class GameWorld : IVehicleWorld
     {
         internal readonly Dictionary<(int, int), Obstacle[]> Grid;
 
-        public Walls(IReadOnlyList<TileContent> tiles)
+        public Walls(IReadOnlyList<TileContent> tiles, RoadClosures? closures = null)
         {
             var rings = new List<Point[]>();
             var seen = new HashSet<(long, long)>();
@@ -30,6 +31,14 @@ public sealed class GameWorld : IVehicleWorld
                 foreach (var ring in tile.Buildings)
                     // a building on a tile border is written into both tiles
                     if (ring.Length >= 3 && seen.Add(((long)(ring[0].X * 100), (long)(ring[0].Y * 100)))) rings.Add(ring);
+
+            // a barrier stands across the carriageway: walls from one post to the other
+            foreach (var closure in closures?.All ?? [])
+                foreach (var bar in closure.Bars)
+                {
+                    var (dx, dy) = (-Math.Sin(bar.Angle) * bar.Width / 2, Math.Cos(bar.Angle) * bar.Width / 2);
+                    rings.Add([new Point(bar.X - dx, bar.Y - dy), new Point(bar.X + dx, bar.Y + dy)]);
+                }
 
             // counted first, so that every cell gets an array of the right size at once
             var counts = new Dictionary<(int, int), int>();

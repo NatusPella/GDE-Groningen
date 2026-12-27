@@ -1,12 +1,12 @@
 {
   "actions.mission.leave": "Missie stoppen",
   "actions.refuel": "{action:vehicle_interact}: tanken",
-  "actions.house.buy": "{action:foot_interact}: {0} kopen (€ {1})",
+  "actions.house.buy": "{action:foot_interact}: {0} kopen (€{1})",
   "actions.pets.open": "{action:foot_use}: dierenhoek",
   "actions.pets.title": "Dierenhoek",
-  "actions.pets.adopt": "Adopteren (€ {0})",
-  "actions.pets.care": "Verzorgen (€ {0})",
-  "actions.pets.care_level": "{0}: verzorging {1} van 100",
+  "actions.pets.adopt": "Adopteren (€{0})",
+  "actions.pets.care": "Verzorgen (€{0})",
+  "actions.pets.care_level": "{0}: verzorging",
   "actions.animal.pet": "{action:foot_use}: aaien",
   "multiplayer.vote.skip_wait": "{0} wil wachten. Doe je mee?",
   "multiplayer.vote.skip_sleep": "{0} wil slapen. Doe je mee?"

@@ -44,6 +44,19 @@ void gde_wet_surface(vec3 render_position, float up, float hard, inout vec3 albe
     specular = mix(specular, 0.6, wet * hard);
 }
 
+// drifting cloud shadows: xy offset in pattern units, z one over the pattern size in metres, w how dark
+global uniform vec4 gde_cloud;
+global uniform float gde_cloud_edge;
+
+float gde_cloud_shade(vec2 world) {
+    if (gde_cloud.w < 0.01) {
+        return 1.0;
+    }
+    vec2 q = world * gde_cloud.z + gde_cloud.xy;
+    float n = gde_noise(q * 10.0) * 0.68 + gde_noise(q * 26.0 + 3.7) * 0.32;
+    return 1.0 - gde_cloud.w * smoothstep(gde_cloud_edge, gde_cloud_edge + 0.12, n);
+}
+
 // Warm light behind a window. window: whole-number cell of the window (floor(UV)), seed: something per building
 // (for example COLOR.r). Multiply the result with the pane mask and add it to EMISSION.
 vec3 gde_window_light(vec2 window, float seed) {

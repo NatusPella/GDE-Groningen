@@ -16,6 +16,7 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
 {
     public string? Parcel { get; set; }
 
+    public override string Icon => "tractor";
     public override string Title => T("businessui.farm.title");
 
     public override IReadOnlyList<string> Tabs =>
@@ -40,6 +41,8 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
     private JsonNode? Section(ISystem system) =>
         JsonNode.Parse(system.Save()!.ToJsonString())![Me.Value.ToString(CultureInfo.InvariantCulture)];
 
+    private static readonly CultureInfo Dutch = CultureInfo.GetCultureInfo("nl-NL");
+
     private sealed record Holding(string Id, string Kind, double Ha, long Paid, bool Leased);
 
     private List<Holding> Parcels() => (Section(economy.Property)?["parcels"] as JsonObject ?? [])
@@ -49,7 +52,7 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
 
     private static string KindKey(string kind) => kind switch { "w" => "weiland", "b" => "boomgaard", _ => "akker" };
 
-    private string ParcelName(int number, Holding p) => F("businessui.farm.parcel", number, T($"businessui.farm.kind.{KindKey(p.Kind)}"), p.Ha.ToString("0.#", CultureInfo.InvariantCulture));
+    private string ParcelName(int number, Holding p) => F("businessui.farm.parcel", number, T($"businessui.farm.kind.{KindKey(p.Kind)}"), p.Ha.ToString("0.#", Dutch));
 
     private void Fields(Sheet sheet)
     {
@@ -59,7 +62,7 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
             sheet.Line(F("businessui.farm.shed", shed, T(catalog.Farm.Crops.First(c => c.Id == stored).Name)));
 
         var start = catalog.Farm.StartField;
-        Field(sheet, farm, F("businessui.farm.start", start.Ha.ToString("0.#", CultureInfo.InvariantCulture)), start.Id, start.Kind);
+        Field(sheet, farm, F("businessui.farm.start", start.Ha.ToString("0.#", Dutch)), start.Id, start.Kind);
         var parcels = Parcels();
         for (var i = 0; i < parcels.Count; i++)
             if (!parcels[i].Leased) Field(sheet, farm, ParcelName(i + 1, parcels[i]), parcels[i].Id, KindKey(parcels[i].Kind));
@@ -72,14 +75,18 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         sheet.Heading(name);
         var crop = catalog.Farm.Crops.FirstOrDefault(c => c.Id == saved?["crop"]?.GetValue<string>());
         var state = T($"businessui.farm.phase.{phase.ToString().ToLowerInvariant()}");
+        double? growth = null;
         if (crop is not null)
         {
             var grown = Math.Clamp((tick() - saved!["sown"]!.GetValue<long>()) / (double)(crop.GrowHours * EconomyMath.HourTicks), 0, 1);
-            state = F("businessui.farm.growth", state, T(crop.Name), (int)(grown * 100));
+            state = F("businessui.farm.growth", state, T(crop.Name));
+            growth = grown;
         }
         if (saved?["pending"]?.GetValue<int>() is { } pending and >= 0)
         {
-            sheet.Line(F("businessui.farm.pending", state, TaskName((FarmTask)pending)));
+            var waiting = F("businessui.farm.pending", state, TaskName((FarmTask)pending));
+            if (growth is { } share) sheet.Meter(share, waiting);
+            else sheet.Line(waiting);
             return;
         }
         var choices = new List<Choice>();
@@ -100,7 +107,8 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
                 break;
             default: Offer(FarmTask.Harvest, TaskName(FarmTask.Harvest)); break;
         }
-        sheet.Line(state, [.. choices]);
+        if (growth is { } grownSoFar) sheet.Meter(grownSoFar, state, [.. choices]);
+        else sheet.Line(state, [.. choices]);
     }
 
     private string TaskName(FarmTask task) => T($"businessui.farm.do.{task.ToString().ToLowerInvariant()}");

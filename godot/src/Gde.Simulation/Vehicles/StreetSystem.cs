@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Economy;
@@ -160,8 +161,8 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             case TrafficCarTaken taken: TakeOver(taken, context); break;
             case VehicleResprayed sprayed when vehicles.VehicleOf(sprayed.Player) is { } v:
                 // never the colour it had: the police look for that one
-                _paint = (_paint + 3) % TrafficLooks.Paints.Length;
-                if (v.Paint == _paint + 1) _paint = (_paint + 1) % TrafficLooks.Paints.Length;
+                _paint = (_paint + 3) % TrafficLooks.Standard;
+                if (v.Paint == _paint + 1) _paint = (_paint + 1) % TrafficLooks.Standard;
                 v.Paint = _paint + 1;
                 break;
             case PlayerLeft left: _seen.Remove(left.Player.Value); break;
@@ -171,9 +172,10 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     /// <summary>The driver gets out and the car is taken: theft, without violence.</summary>
     private void TakeOver(TrafficCarTaken taken, SimContext context)
     {
-        var model = TrafficLooks.Model(false, taken.Variant);
-        var v = vehicles.Spawn(model, taken.Where.X, taken.Where.Y, taken.Heading, foreign: true);
-        v.Paint = TrafficLooks.Paint(model, taken.Variant);
+        var rig = TrafficRigs.Of(taken.Variant);
+        var v = vehicles.Spawn(rig.Model, taken.Where.X, taken.Where.Y, taken.Heading, foreign: true);
+        v.Paint = TrafficLooks.Of(false, taken.Variant).Paint;
+        if (rig.Trailer is not null) vehicles.Couple(v, vehicles.Spawn(rig.Trailer, v.X, v.Y, v.Heading));
         _held[--_taken] = new Held(v.Id.Value, v.X, v.Y);
         vehicles.Handle(new EnterVehicle(taken.Player, v.Id), context);
     }
@@ -191,10 +193,10 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     {
         // through text: a value read from a file and one made here do not have the same type
         var save = JsonNode.Parse(data.ToJsonString())!;
-        _taken = save["taken"]!.GetValue<long>();
-        _paint = save["paint"]!.GetValue<int>();
+        _taken = save["taken"].Long();
+        _paint = save["paint"].Int();
         _held.Clear();
-        foreach (var row in save["held"]!.AsArray())
-            _held[row![0]!.GetValue<long>()] = new Held(row[1]!.GetValue<long>(), row[2]!.GetValue<double>(), row[3]!.GetValue<double>());
+        foreach (var row in save["held"].Items())
+            _held[row[0].Long()] = new Held(row[1].Long(), row[2].Num(), row[3].Num());
     }
 }

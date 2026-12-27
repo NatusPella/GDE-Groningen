@@ -29,7 +29,12 @@ public sealed partial class TransportHub : Node
     private readonly Texts _texts;
     // story messages wait for a quiet moment to be read out
     private readonly Queue<(TextKey From, TextKey Text, double Until)> _voices = new();
+    private readonly TransitScene? _scene;
+    private readonly BoardingView? _boarding;
     private double _clock;
+
+    /// <summary>The journey the local player is on, also on a guest's machine.</summary>
+    public RideMode? Journey { get; private set; }
 
     /// <param name="source">Null in test and screenshot runs: nothing goes to the outside world there.</param>
     public TransportHub(GameSession session, Texts texts, TransitScene? scene, ILiveSource? source,
@@ -39,6 +44,7 @@ public sealed partial class TransportHub : Node
         nav.Map.Rides = session.Map.Rides;
         nav.Show(session.PlaceCatalog.Sites, new MapLayers(ProjectSettings.GlobalizePath("user://map-layers.json")));
         nav.Phone.Service = new PhoneDesk(session, texts, me).Answer;
+        nav.Phone.Known = contact => session.Story.IsDone(me(), "M03");
         AddChild(_ride = new RideCard(texts));
         AddChild(_play = new PlayViews(session, texts, me, send));
         if (source is not null && session is { Transit: { } data, Buses: { } buses })
@@ -46,8 +52,13 @@ public sealed partial class TransportHub : Node
             _live = new LiveTransit(source, data.Buses, data.Timetable.Stations.Select(s => s.Code),
                 () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             buses.Live = _live.Buses;
+            session.LiveFeeds = _live;
         }
-        if (scene is not null) AddChild(_board = new BoardPanel(session, scene, texts, _live));
+        if (scene is null) return;
+        _scene = scene;
+        scene.Players = session.Simulation.Players;
+        AddChild(_board = new BoardPanel(session, scene, texts, _live));
+        AddChild(_boarding = new BoardingView(session, scene));
     }
 
     /// <summary>Call every frame. <paramref name="live"/>: the setting is on and this machine simulates.</summary>
@@ -58,6 +69,7 @@ public sealed partial class TransportHub : Node
         Read();
         _live?.Tick(live);
         _board?.Update(at, onFoot && !blocked, delta);
+        _boarding?.Update(at, originX, originY, delta);
     }
 
     /// <summary>A glider or a pigeon moves the player.</summary>
@@ -67,8 +79,19 @@ public sealed partial class TransportHub : Node
     public void Handle(IEvent happened)
     {
         var me = _me();
+        _play.Handle(happened);
         switch (happened)
         {
+            case JourneyStarted t:
+                _scene?.Journeys.TryAdd(t.Player, t.Mode);
+                if (t.Player != me) break;
+                Journey = t.Mode;
+                _say(_texts[new TextKey("transit.journey.started")]);
+                break;
+            case JourneyEnded t:
+                _scene?.Journeys.Remove(t.Player);
+                if (t.Player == me) Journey = null;
+                break;
             case TrainTaken t when t.Player == me:
                 _say(_texts[new TextKey("transit.train.taken")]);
                 break;

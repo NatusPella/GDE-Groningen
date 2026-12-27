@@ -1,0 +1,96 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Saving;
+using Gde.Vehicles;
+
+namespace Gde.Game;
+
+/// <summary>
+/// A game of the JavaScript version handed to the systems that own its parts, once per player. Everything only adds:
+/// a save made before this existed takes it over too, without losing what was earned since. The export itself stays
+/// in the save, so parts without a system here (farm, trades, fish book) are not lost either.
+/// </summary>
+public sealed partial class GameSession
+{
+    private void TakeOver(PlayerId player, ImportedGame game, SimContext context)
+    {
+        var economy = Economy;
+        economy.Wallet.Import(player, game.Money);
+        Clock.ImportDay(game.Progress.CalendarDay, context);
+
+        var progress = game.Progress;
+        var anita = game.Character == HeroCharacter.Tessa;
+        Story.Import(player, progress.StepsDone.Concat(progress.StepsSkipped).Concat(progress.StepsWaived), progress.PickedStep, anita);
+
+        var property = game.Property;
+        foreach (var v in property.Vehicles)
+        {
+            var spec = VehicleCatalog.All.FirstOrDefault(s => s.Id == v.Model);
+            var added = economy.Garage.Import(player, v.Model, v.Upgrades, v.Lost, v.Position,
+                (int)Math.Round(v.Health ?? 100), (v.Raw["dents"] as JsonArray)?.Count ?? 0, v.Flat);
+            // one that stood somewhere stands there again; boats and aircraft are brought on request
+            if (added && spec is not null && v is { Lost: false, InGarage: false, Position: { } at }
+                && spec.Family is not (VehicleFamily.Boat or VehicleFamily.Plane or VehicleFamily.Helicopter))
+                Vehicles.Spawn(v.Model, at.X, at.Y, v.Heading);
+        }
+
+        var inventory = game.Inventory;
+        economy.Shop.Import(player, inventory.Ammo, inventory.Food);
+        var spots = game.Unmodelled["meubels"]?["plekken"] as JsonObject;
+        foreach (var item in inventory.Furniture.Concat(inventory.FurniturePending))
+            economy.Home.Import(player, item, spots?[item] is JsonValue v && v.TryGetValue(out string? spot) ? spot : null);
+        Combat.Import(player, game.Vitals.Health, game.Vitals.Armor, inventory.Weapon);
+
+        foreach (var parcel in property.Parcels)
+            economy.Property.ImportParcel(player, parcel.Id, parcel.PricePaid,
+                parcel.Raw["m"] is JsonValue m && m.TryGetValue(out string? mode) && mode == "leased", parcel.Kind == "w" ? "w" : "a", parcel.Hectares);
+        foreach (var house in Strings(game.Personal["gebieden"]?["huizen"]))
+            if (house.StartsWith("h:", StringComparison.Ordinal)) economy.Property.ImportHouse(player, house[2..]);
+        ImportBuildings(player, game);
+        Business.Loans.Import(player, (long)property.Debt);
+
+        var shops = game.Unmodelled["shops"] as JsonObject;
+        Wardrobe.ImportOldGame(player, shops?["kleding"], shops?["uiterlijk"], property.Outfits, anita);
+
+        // the achievements follow by themselves: progress hears GameImported
+    }
+
+    private void ImportBuildings(PlayerId player, ImportedGame game)
+    {
+        if (game.Property.Buildings is not JsonValue packed || !packed.TryGetValue(out string? text)) return;
+        var state = game.Personal["bezit"]?["bstate"] as JsonObject;
+        foreach (var id in IdSet(text))
+        {
+            var own = state?[id.ToString(System.Globalization.CultureInfo.InvariantCulture)] as JsonObject;
+            Business.Premises.Import(player, id, (long)(Number(own?["p"]) ?? 0), Number(own?["q"]) ?? 100);
+        }
+    }
+
+    // bezit.js encodeIdSet: ascending ids as base64 of the differences, seven bits a byte
+    public static List<long> IdSet(string packed)
+    {
+        var ids = new List<long>();
+        var bytes = new byte[packed.Length];
+        if (!Convert.TryFromBase64String(packed, bytes, out var length)) return ids;
+        long value = 0, previous = 0;
+        var shift = 0;
+        for (var i = 0; i < length && ids.Count < 5000; i++)
+        {
+            value += (long)(bytes[i] & 127) << shift;
+            if ((bytes[i] & 128) != 0)
+            {
+                if ((shift += 7) > 49) break;
+                continue;
+            }
+            ids.Add(previous += value);
+            (value, shift) = (0, 0);
+        }
+        return ids;
+    }
+
+    private static IEnumerable<string> Strings(JsonNode? node) =>
+        node is JsonArray array ? array.OfType<JsonValue>().Select(v => v.TryGetValue(out string? s) ? s : null).OfType<string>() : [];
+
+    private static double? Number(JsonNode? node) =>
+        node is JsonValue v && v.TryGetValue(out double x) && double.IsFinite(x) ? x : null;
+}

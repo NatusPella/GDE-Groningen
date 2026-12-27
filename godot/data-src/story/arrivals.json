@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "radius": 25,
+ "acts": [
+  {"step": "h1x-flat", "seconds": 4, "label": "story.arrive.h1x-flat.goal", "done": "story.arrive.h1x-flat.done"},
+  {"step": "h3-concierge", "seconds": 3, "label": "story.arrive.h3-concierge.goal", "done": "story.arrive.h3-concierge.done"},
+  {"step": "h3-plantsoen", "seconds": 3, "label": "story.arrive.h3-plantsoen.goal", "done": "story.arrive.h3-plantsoen.done"},
+  {"step": "h3-fiets", "seconds": 3, "label": "story.arrive.h3-fiets.goal", "done": "story.arrive.h3-fiets.done"},
+  {"step": "h3x-pakketten", "seconds": 4, "label": "story.arrive.h3x-pakketten.goal", "done": "story.arrive.h3x-pakketten.done"},
+  {"step": "h3x-soep", "seconds": 3, "label": "story.arrive.h3x-soep.goal", "done": "story.arrive.h3x-soep.done"},
+  {"step": "h3x-krant", "seconds": 3, "label": "story.arrive.h3x-krant.goal", "done": "story.arrive.h3x-krant.done"},
+  {"step": "h3x-verhuizing", "seconds": 3, "label": "story.arrive.h3x-verhuizing.goal", "done": "story.arrive.h3x-verhuizing.done"},
+  {"step": "N8", "seconds": 3, "label": "story.arrive.N8.goal", "done": "story.arrive.N8.done"},
+  {"step": "N10", "seconds": 4, "label": "story.arrive.N10.goal", "done": "story.arrive.N10.done"},
+  {"step": "h4y-markt", "seconds": 4, "label": "story.arrive.h4y-markt.goal", "done": "story.arrive.h4y-markt.done"},
+  {"step": "N11", "seconds": 4, "label": "story.arrive.N11.goal", "done": "story.arrive.N11.done"},
+  {"step": "h5-oogstfeest", "seconds": 4, "label": "story.arrive.h5-oogstfeest.goal", "done": "story.arrive.h5-oogstfeest.done"},
+  {"step": "h6-bord", "seconds": 4, "label": "story.arrive.h6-bord.goal", "done": "story.arrive.h6-bord.done"},
+  {"step": "h11y-proef", "seconds": 2, "label": "story.arrive.h11y-proef.goal", "done": "story.arrive.h11y-proef.done"},
+  {"step": "h12d-plattegrond", "seconds": 4, "label": "story.arrive.h12d-plattegrond.goal", "done": "story.arrive.h12d-plattegrond.done"},
+  {"step": "h14-kanaal", "seconds": 3, "label": "story.arrive.h14-kanaal.goal", "done": "story.arrive.h14-kanaal.done"},
+  {"step": "h15-jas", "seconds": 3, "label": "story.arrive.h15-jas.goal", "done": "story.arrive.h15-jas.done"},
+  {"step": "d15x-tamtes", "seconds": 3, "label": "story.arrive.d15x-tamtes.goal", "done": "story.arrive.d15x-tamtes.done"},
+  {"step": "d16x-hindrik", "seconds": 3, "label": "story.arrive.d16x-hindrik.goal", "done": "story.arrive.d16x-hindrik.done"}
+ ]
+}

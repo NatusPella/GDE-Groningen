@@ -1,0 +1,70 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Gde.Ui;
+
+namespace Gde.Settings;
+
+/// <summary>
+/// The choices of the JavaScript game (localStorage gde-settings and gde-muted) that have a counterpart here.
+/// What is missing or of another shape keeps the current choice.
+/// </summary>
+public static class JsSettings
+{
+    public static GameSettings Apply(GameSettings current, IReadOnlyDictionary<string, string> localStorage)
+    {
+        JsonObject js;
+        try { js = JsonNode.Parse(localStorage.GetValueOrDefault("gde-settings") ?? "{}") as JsonObject ?? []; }
+        catch (JsonException) { js = []; }
+
+        double Number(string key, double now) => js[key] is JsonValue v && v.TryGetValue(out double x) ? x : now;
+        bool Flag(string key, bool now) => js[key] is JsonValue v && v.TryGetValue(out bool x) ? x : now;
+        T Choice<T>(string key, T now, params (string Js, T Value)[] map)
+        {
+            var text = js[key] is JsonValue v && v.TryGetValue(out string? s) ? s : null;
+            foreach (var (name, value) in map)
+                if (name == text) return value;
+            return now;
+        }
+
+        var back = current.SubtitleBack;
+        if (js.ContainsKey("subtitleBox"))
+            back = !Flag("subtitleBox", false) ? SubtitleBack.None
+                : Choice("subtitleVlak", SubtitleBack.Full, ("zacht", SubtitleBack.Soft), ("licht", SubtitleBack.Soft));
+
+        return (current with
+        {
+            Volume = Number("masterVolume", current.Volume),
+            Music = Number("musicVolume", current.Music),
+            Sfx = Number("sfxVolume", current.Sfx),
+            Voice = Number("voiceVolume", current.Voice),
+            Muted = localStorage.TryGetValue("gde-muted", out var muted) ? muted == "1" : current.Muted,
+            Lessons = Flag("onboardingTips", current.Lessons),
+            UiScale = Number("uiScale", current.UiScale),
+            Hud = Choice("hudMode", current.Hud, ("slim", HudMode.Slim), ("alles", HudMode.All), ("minimaal", HudMode.Minimal)),
+            Minimap = Flag("showMinimap", current.Minimap),
+            HudMargin = Choice("hudMarge", current.HudMargin, ("normaal", HudMargin.Normal), ("ruim", HudMargin.Wide), ("extra", HudMargin.Extra)),
+            HudAutoWide = Flag("hudAutoBreed", current.HudAutoWide),
+            // one switch here for two there: off when either was off, so nothing is read that was refused
+            LiveTransit = js.ContainsKey("liveBussen") || js.ContainsKey("liveTreinen")
+                ? Flag("liveBussen", true) && Flag("liveTreinen", true)
+                : current.LiveTransit,
+            Fov = Number("fov", current.Fov),
+            Graphics = Choice("quality", current.Graphics, ("laag", GraphicsLevel.Laag), ("middel", GraphicsLevel.Middel), ("hoog", GraphicsLevel.Hoog)),
+            ViewDistance = Choice("drawDistance", current.ViewDistance, ("kort", ViewDistance.Near), ("normaal", ViewDistance.Normal),
+                ("ver", ViewDistance.Far), ("heelver", ViewDistance.Far)),
+            Subtitles = Flag("showSubtitles", current.Subtitles),
+            SubtitleSize = Choice("subtitleSize", current.SubtitleSize, ("klein", SubtitleSize.Normal), ("normaal", SubtitleSize.Normal),
+                ("groot", SubtitleSize.Large), ("extragroot", SubtitleSize.Larger), ("reuze", SubtitleSize.Larger)),
+            SubtitleBack = back,
+            Captions = Flag("soundCaptions", current.Captions),
+            Notices = Choice("notifyLevel", current.Notices, ("veel", NoticeLevel.All), ("normaal", NoticeLevel.All),
+                ("weinig", NoticeLevel.All), ("belangrijk", NoticeLevel.Important)),
+            Rage = Choice("ruzie", current.Rage, ("uit", RageLevel.Off), ("weinig", RageLevel.Little), ("normaal", RageLevel.Normal), ("veel", RageLevel.Often)),
+            Colors = Choice("colorBlind", current.Colors, ("uit", ColorMode.Off), ("deuteranopie", ColorMode.Deuteranopia),
+                ("protanopie", ColorMode.Protanopia), ("tritanopie", ColorMode.Tritanopia)),
+            ReduceMotion = Flag("reduceMotion", current.ReduceMotion),
+            Shake = Choice("screenShake", current.Shake, ("aan", ShakeMode.On), ("minder", ShakeMode.Less), ("uit", ShakeMode.Off)),
+            Narration = Flag("screenNarration", current.Narration),
+        }).Clamped();
+    }
+}

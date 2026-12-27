@@ -16,6 +16,7 @@ public sealed class ForSalePages(GameSession session, Func<(double X, double Y)>
     private string? _armed;
     private List<SaleItem> _shown = [];
 
+    public override string Icon => "receipt";
     public override string Title => T("eco.sale.title");
     public override IReadOnlyList<string> Tabs => [.. new[] { "all", "land", "house", "building" }.Select(k => T($"eco.sale.tab.{k}"))];
 

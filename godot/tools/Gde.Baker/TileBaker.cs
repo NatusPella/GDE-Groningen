@@ -4,20 +4,18 @@ using Gde.World;
 namespace Gde.Baker;
 
 /// <summary>Turns the tables of one tile into cells of triangles and instances, plus one coarse cell for far away.</summary>
-internal sealed partial class TileBaker(double originX, double originY, TerrainRaster? terrain, IReadOnlyDictionary<long, Profile> heights, Style style, Heroes heroes, Scenery scenery)
+internal sealed partial class TileBaker(double originX, double originY, TerrainRaster? terrain, IReadOnlyDictionary<long, Profile> heights, BuildingRules rules, Heroes heroes, Scenery scenery)
 {
     private readonly Dictionary<(int, int), BakedCell> _cells = [];
     private readonly BakedMesh _far = new() { Kind = MeshKind.BuildingFar };
     private readonly BakedMesh _farWater = new() { Kind = MeshKind.Water };
 
     public IReadOnlyCollection<BakedCell> Cells => _cells.Values;
-    /// <summary>Outside the city the land between roads and parcels is grass, not the grey of the city.</summary>
-    public bool Rural { get; init; }
     public int Trees_ { get; private set; }
 
     public void Bake(Dictionary<int, Table> tables)
     {
-        const int rails = 6, canopies = 7, parcels = 16;
+        const int rails = 6, canopies = 7, passages = 8, parcels = 16;
         // water and cuttings first: they are the holes in everything that lies flat
         if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water);
         if (tables.TryGetValue(Gdt.Roads, out var roads)) ReadRoads(roads);
@@ -27,16 +25,18 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         if (tables.TryGetValue(Gdt.Green, out var green)) Areas(green, Green, "kind", true);
         Roads();
         if (tables.TryGetValue(rails, out var rail)) Rails(rail);
+        if (tables.TryGetValue(passages, out var ways)) ReadPassageWays(ways);
         if (tables.TryGetValue(Gdt.Buildings, out var buildings)) Buildings(buildings);
         if (tables.TryGetValue(canopies, out var canopy)) Canopies(canopy);
         Landmarks(Heroes.Tile(originX, originY).I, Heroes.Tile(originX, originY).J);
         if (tables.TryGetValue(Gdt.Trees, out var trees)) Trees(trees);
         if (tables.TryGetValue(Gdt.Furniture, out var furniture)) Furniture(furniture);
         Scenery();
+        Street();
         Lamps();
         Markings();
         Verges();
-        if (tables.TryGetValue(Gdt.Green, out var grass)) Grass(grass);
+        DitchGrowth(tables.GetValueOrDefault(Gdt.Buildings));
         foreach (var cell in _cells.Values) cell.Meshes.RemoveAll(m => m.Positions.Count == 0);
     }
 
@@ -53,7 +53,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
     public BakedCell Far()
     {
         var ground = new BakedMesh { Kind = MeshKind.Ground };
-        Geometry.Polygon(ground, [new(0, 0), new(1000, 0), new(1000, 1000), new(0, 1000)], -0.4f, Rural ? Meadowland : Land);
+        Geometry.Polygon(ground, [new(0, 0), new(1000, 0), new(1000, 1000), new(0, 1000)], -0.4f, Land);
         var far = new BakedCell { Meshes = new[] { ground, _farWater, _far }.Where(m => m.Positions.Count > 0).ToList() };
         if (_farTrees.Count > 0) far.Instances[InstanceKind.FarTree] = _farTrees;
         return far;

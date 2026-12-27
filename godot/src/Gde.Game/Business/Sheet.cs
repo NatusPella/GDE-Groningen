@@ -5,7 +5,8 @@ namespace Gde.Game.Business;
 /// <summary>A button: a command for the simulation, or something local to the screen (selection).</summary>
 public sealed record Choice(string Label, ICommand? Command = null, bool Enabled = true, Action? Local = null);
 
-public sealed record Row(string Text, bool Heading, IReadOnlyList<Choice> Choices);
+/// <summary><paramref name="Meter"/>, from 0 to 1, is drawn as a ring before the line: how far, without a percentage.</summary>
+public sealed record Row(string Text, bool Heading, IReadOnlyList<Choice> Choices, double? Meter = null);
 
 /// <summary>What one tab of a screen shows. Built from the simulation, drawn by SheetScreen.</summary>
 public sealed class Sheet
@@ -16,6 +17,7 @@ public sealed class Sheet
 
     public void Heading(string text) => _rows.Add(new Row(text, true, []));
     public void Line(string text, params Choice[] choices) => _rows.Add(new Row(text, false, choices));
+    public void Meter(double share, string text, params Choice[] choices) => _rows.Add(new Row(text, false, choices, Math.Clamp(share, 0, 1)));
 }
 
 /// <summary>
@@ -27,6 +29,8 @@ public abstract class Pages(Func<TextKey, string> texts)
     public PlayerId Me { get; set; }
 
     public abstract string Title { get; }
+    /// <summary>The sign beside the title.</summary>
+    public virtual string Icon => "flag";
     public abstract IReadOnlyList<string> Tabs { get; }
     public abstract Sheet Build(int tab);
 

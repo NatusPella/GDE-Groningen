@@ -91,6 +91,7 @@ public sealed class CyclistSystem(TrafficSystem traffic, VehicleSystem vehicles)
             var closing = Math.Sqrt(rx * rx + ry * ry);
             // only when they come together, not while pulling away
             if (closing < MinClosing || rx * dx + ry * dy <= 0) continue;
+            context.Publish(new Gde.Police.PoliceOffence(driver, Gde.Police.Offence.PedHit, bike.Position));
             return Down(bike, Math.Atan2(ry, rx), closing, false, driver, CrimeKind.Collision, context);
         }
         var players = context.Players;

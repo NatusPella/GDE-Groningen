@@ -25,7 +25,7 @@ public sealed partial class RideCard(Texts texts) : CanvasLayer
     public override void _Ready()
     {
         Layer = 6;
-        _root = new Control { Theme = UiTheme.Theme, Visible = false };
+        _root = new Control { Visible = false };
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _root.GuiInput += happened =>
         {

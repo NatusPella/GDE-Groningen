@@ -7,6 +7,7 @@ namespace Gde.Game.Progress;
 /// <summary>The football career: start, next fixture and training, the table, and the squad of an own club.</summary>
 public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, string> texts) : Pages(texts)
 {
+    public override string Icon => "soccer-ball";
     public override string Title => T("football.ui.title");
 
     public override IReadOnlyList<string> Tabs => [T("football.ui.tab.career"), T("football.ui.tab.table"), T("football.ui.tab.squad")];
@@ -44,6 +45,9 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
             sheet.Line(F("football.ui.next", Club(opponent)), new Choice(T("football.ui.simulate"), new SimulateFixture(Me)));
             sheet.Line(T("football.ui.play"));
         }
+        Sponsors(sheet, career);
+        if (career.Cups > 0) sheet.Line(F("football.ui.cups", career.Cups));
+        if (football.DueTie(career) is { } tie) sheet.Line(T(tie.Europe ? "football.ui.tie_europe" : "football.ui.tie_cup"));
         sheet.Heading(T("football.ui.train"));
         for (var i = 0; i < 5; i++)
             sheet.Line(F("football.ui.value", T("football.ui.attribute." + i), career.Attributes[i]),
@@ -51,6 +55,20 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         foreach (var offer in career.Offers)
             sheet.Line(F("football.ui.offer", Club(offer)), new Choice(T("football.ui.accept"), new AcceptClubOffer(Me, offer)));
         sheet.Line("", new Choice(T("football.ui.quit"), new QuitFootballCareer(Me)));
+    }
+
+    private void Sponsors(Sheet sheet, FootballCareer career)
+    {
+        sheet.Heading(T("football.ui.sponsors"));
+        for (var i = 0; i < career.Sponsors.Count; i++)
+        {
+            var s = career.Sponsors[i];
+            var name = $"{T($"football.sponsor.{s.Sort}.a{s.First}")} {T($"football.sponsor.{s.Sort}.b{s.Second}")}";
+            var line = F("football.ui.sponsor", name, s.Amount, T("football.ui.goal." + s.Goal.ToString().ToLowerInvariant()));
+            if (s.Paid) sheet.Line(F("football.ui.sponsor_paid", line));
+            else if (s.Accepted) sheet.Line(F("football.ui.sponsor_signed", line));
+            else sheet.Line(line, new Choice(T("football.ui.sign"), new AcceptSponsor(Me, i)));
+        }
     }
 
     private void Table(Sheet sheet, FootballCareer career)
@@ -70,8 +88,14 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         }
         sheet.Heading(F("football.ui.cash", career.ClubCash));
         foreach (var p in football.Squad(Me, owned)) sheet.Line(Player(p), new Choice(T("football.ui.sell"), new SellFootballer(Me, p.Id)));
+        sheet.Line("", new Choice(T("football.ui.tip"), new ScoutFootballer(Me, "", Free: true), career.TipSeason != career.Season));
         foreach (var p in football.Market(Me))
-            sheet.Line(Player(p), new Choice(T("football.ui.sign"), new SignFootballer(Me, p.Id), p.Price <= career.ClubCash));
+        {
+            var known = career.Scouted.Contains(p.Id);
+            sheet.Line(known ? F("football.ui.scouted", Player(p), football.Ceiling(Me, p)) : Player(p),
+                new Choice(T("football.ui.sign"), new SignFootballer(Me, p.Id), p.Price <= career.ClubCash));
+            if (!known) sheet.Line("", new Choice(string.Format(T("football.ui.scout"), FootballCareerSystem.ScoutCost), new ScoutFootballer(Me, p.Id)));
+        }
     }
 
     private string Player(SquadPlayer p) => F("football.ui.player", p.Name, T("football.role." + p.Role.ToString().ToLowerInvariant()), p.Rating, p.Price);

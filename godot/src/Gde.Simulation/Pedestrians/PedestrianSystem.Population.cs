@@ -19,7 +19,7 @@ public sealed partial class PedestrianSystem
         var place = centre ? 1 : Math.Clamp(_net.LengthAround(x, y) / BusyLength, 0.1, 1);
         var time = Rhythm.HourFactor(_environment.Hour, _environment.Day, centre, _environment.Wetness);
         var share = groups <= 1 ? 1 : Math.Min(1, _config.TotalShare / groups);
-        return (int)Math.Round(_config.BaseCrowd * _config.Density * place * time * share);
+        return (int)Math.Round((_config.BaseCrowd * _config.Density * place * time + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
     }
 
     private void ManagePopulation(SimContext context)
@@ -130,7 +130,7 @@ public sealed partial class PedestrianSystem
 
         var c = Allocate();
         if (c < 0) return 1;
-        Dress(c, _age[i] == AgeGroup.Child ? AgeGroup.Adult : PickAge(context), Role.Companion, context);
+        Dress(c, PickAge(context), Role.Companion, context);
         (_leader[c], _leaderId[c]) = (i, _id[i]);
         _side[c] = random.Below(2) == 0 ? -0.85f : 0.85f;
         (_x[c], _y[c], _heading[c]) = (_x[i] - Math.Sin(_heading[i]) * _side[c], _y[i] + Math.Cos(_heading[i]) * _side[c], _heading[i]);
@@ -142,7 +142,7 @@ public sealed partial class PedestrianSystem
         _age[i] = age;
         _role[i] = role;
         _look[i] = context.Random.Below(1 << 20);
-        var pace = age switch { AgeGroup.Child => 0.9, AgeGroup.Student => 1.05, AgeGroup.Elderly => 0.7, _ => 1.0 };
+        var pace = age switch { AgeGroup.Student => 1.05, AgeGroup.Elderly => 0.7, _ => 1.0 };
         _pace[i] = (float)(pace * (0.9 + 0.2 * context.Random.NextDouble()));
         _stopAt[i] = context.Tick + Ticks(5 + context.Random.NextDouble() * 120);
     }
@@ -151,11 +151,9 @@ public sealed partial class PedestrianSystem
     {
         var h = Rhythm.Normalise(_environment.Hour);
         var roll = context.Random.NextDouble();
-        var child = h is >= 7 and < 20 ? 0.12 : h is >= 20 and < 22 ? 0.02 : 0;
         var elderly = h is >= 8 and < 20 ? 0.16 : 0.05;
         var student = h is >= 21 or < 5 ? 0.5 : 0.2;
-        return roll < child ? AgeGroup.Child : roll < child + elderly ? AgeGroup.Elderly
-            : roll < child + elderly + student ? AgeGroup.Student : AgeGroup.Adult;
+        return roll < elderly ? AgeGroup.Elderly : roll < elderly + student ? AgeGroup.Student : AgeGroup.Adult;
     }
 
     private void SpawnGroup(double x, double y, double near, double far, Role role, bool free, SimContext context)
@@ -175,13 +173,13 @@ public sealed partial class PedestrianSystem
                 var i = Allocate();
                 if (i < 0) return;
                 var age = PickAge(context);
-                if (role == Role.Nightlife && age is AgeGroup.Child or AgeGroup.Elderly) age = AgeGroup.Student;
+                if (role == Role.Nightlife && age == AgeGroup.Elderly) age = AgeGroup.Student;
                 Dress(i, age, role, context);
                 var angle = (double)k / size * Math.PI * 2;
                 (_x[i], _y[i], _heading[i]) = (cx + Math.Cos(angle) * 0.8, cy + Math.Sin(angle) * 0.8, angle + Math.PI);
                 (_anchorX[i], _anchorY[i], _edge[i], _along[i], _expires[i]) = (_x[i], _y[i], edge, along, until);
                 _mood[i] = Mood.Stand;
-                _pose[i] = k == 0 || age == AgeGroup.Child ? Pose.Talk : random.Below(3) == 0 ? Pose.Drink : Pose.Talk;
+                _pose[i] = k == 0 ? Pose.Talk : random.Below(3) == 0 ? Pose.Drink : Pose.Talk;
             }
             return;
         }

@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -238,16 +239,16 @@ public sealed class BalloonSystem : ISystem
 
     public void Load(JsonNode data)
     {
-        foreach (var node in data.AsArray())
+        foreach (var node in data.Objects())
         {
-            var site = node!["site"]!.GetValue<string>();
+            var site = node["site"].Text();
             if (_balloons.Find(b => b.Site == site) is not { } b) continue;
-            double N(string name) => node[name]!.GetValue<double>();
-            (b.X, b.Y, b.GroundHeight, b.Altitude) = (N("x"), N("y"), N("ground"), N("altitude"));
-            (b.Vx, b.Vy, b.Vz, b.Heat, b.Fuel) = (N("vx"), N("vy"), N("vz"), N("heat"), N("fuel"));
-            b.OnGround = node["onGround"]!.GetValue<bool>();
-            b.Pilot = node["pilot"] is { } p ? new PlayerId(p.GetValue<int>()) : null;
-            b.Passenger = node["passenger"] is { } q ? new PlayerId(q.GetValue<int>()) : null;
+            double N(string name, double fallback) => node[name].Num(fallback);
+            (b.X, b.Y, b.GroundHeight, b.Altitude) = (N("x", b.X), N("y", b.Y), N("ground", b.GroundHeight), N("altitude", b.Altitude));
+            (b.Vx, b.Vy, b.Vz, b.Heat, b.Fuel) = (N("vx", b.Vx), N("vy", b.Vy), N("vz", b.Vz), N("heat", b.Heat), N("fuel", b.Fuel));
+            b.OnGround = node["onGround"].Flag(b.OnGround);
+            b.Pilot = node["pilot"] is { } p ? new PlayerId(p.Int()) : null;
+            b.Passenger = node["passenger"] is { } q ? new PlayerId(q.Int()) : null;
         }
     }
 }

@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -27,6 +28,8 @@ public sealed class StoryRun
     public bool HasSeen(string subject) => Seen.Contains(subject);
     internal HashSet<PlayerId> Watched { get; } = [];
     internal bool Ended { get; set; }
+    internal Dictionary<PlayerId, double> HurtBy { get; } = [];
+    internal Dictionary<PlayerId, int> Stars { get; } = [];
     /// <summary>Tags from choices, each with the stage that set it.</summary>
     internal Dictionary<string, int> Tags { get; } = [];
     public bool HasTag(string tag) => Tags.ContainsKey(tag);
@@ -36,6 +39,18 @@ public sealed class StoryRun
     public double WindowLeft { get; internal set; }
     internal bool Extended { get; set; }
     public StageDef Current => Step.Stages[Stage];
+
+    /// <summary>Seconds left on the clock that fails this run first, or null without one.</summary>
+    public double? SecondsLeft
+    {
+        get
+        {
+            double? left = Step.TimeLimit > 0 ? TimeLeft : null;
+            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Current.TimeLimit * (Help ? StorySystem.HelpTime : 1) - StageAge);
+            if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.MaxValue, WindowLeft);
+            return left;
+        }
+    }
 }
 
 internal sealed record Checkpoint(int Stage, int Count, double TimeLeft, double Damage, Dictionary<string, int> Tags);
@@ -48,6 +63,8 @@ internal sealed class PlayerStory(PlayerId id)
     public string? Pick { get; set; }
     public bool Tessa { get; set; }
     public Dictionary<string, int> Fails { get; } = [];
+    /// <summary>The best medal whose bonus this player has been paid, per mission.</summary>
+    public Dictionary<string, int> Medals { get; } = [];
     /// <summary>Since when the current step is current, for the offer to skip it.</summary>
     public double Idle { get; set; }
     public string? IdleStep { get; set; }
@@ -72,6 +89,12 @@ internal sealed class PlayerStory(PlayerId id)
             foreach (var (step, n) in Fails.OrderBy(f => f.Key, StringComparer.Ordinal)) fails[step] = n;
             data["fails"] = fails;
         }
+        if (Medals.Count > 0)
+        {
+            var medals = new JsonObject();
+            foreach (var (step, n) in Medals.OrderBy(f => f.Key, StringComparer.Ordinal)) medals[step] = n;
+            data["medals"] = medals;
+        }
         if (Activity is { } a)
         {
             var seen = new JsonArray();
@@ -89,6 +112,6 @@ internal sealed class PlayerStory(PlayerId id)
     }
 
     public static Checkpoint Read(JsonNode data) => new(
-        data["stage"]!.GetValue<int>(), data["count"]!.GetValue<int>(), data["timeLeft"]!.GetValue<double>(), data["damage"]!.GetValue<double>(),
-        data["tags"]?.AsObject().ToDictionary(t => t.Key, t => t.Value!.GetValue<int>()) ?? []);
+        data["stage"].Int(), data["count"].Int(), data["timeLeft"].Num(), data["damage"].Num(),
+        (data["tags"] as JsonObject)?.ToDictionary(t => t.Key, t => t.Value.Int()) ?? []);
 }

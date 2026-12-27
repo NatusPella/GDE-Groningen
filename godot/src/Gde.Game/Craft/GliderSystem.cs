@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Atlas;
 using Gde.Core;
@@ -34,6 +35,9 @@ public sealed class GliderSystem(double fieldX, double fieldY, Func<double, doub
     public string Key => "craft.glider";
     public double FieldX => fieldX;
     public double FieldY => fieldY;
+
+    /// <summary>Every glider in the air, for drawing.</summary>
+    public IReadOnlyList<Glider> All => _gliders;
 
     public Glider? Of(PlayerId player)
     {
@@ -156,14 +160,13 @@ public sealed class GliderSystem(double fieldX, double fieldY, Func<double, doub
     public void Load(JsonNode data)
     {
         _gliders.Clear();
-        foreach (var n in data.AsArray())
+        foreach (var a in data.Items())
         {
-            var a = n!.AsArray();
             _gliders.Add(new Glider
             {
-                Pilot = new PlayerId(a[0]!.GetValue<int>()), X = a[1]!.GetValue<double>(), Y = a[2]!.GetValue<double>(),
-                Altitude = a[3]!.GetValue<double>(), Heading = a[4]!.GetValue<double>(), Speed = a[5]!.GetValue<double>(),
-                AirTime = a[6]!.GetValue<double>(), Metres = a[7]!.GetValue<double>(), Towing = a[8]!.GetValue<bool>(),
+                Pilot = new PlayerId(a.At(0).Int()), X = a.At(1).Num(), Y = a.At(2).Num(),
+                Altitude = a.At(3).Num(), Heading = a.At(4).Num(), Speed = a.At(5).Num(),
+                AirTime = a.At(6).Num(), Metres = a.At(7).Num(), Towing = a.At(8).Flag(),
             });
         }
     }

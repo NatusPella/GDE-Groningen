@@ -140,6 +140,24 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         return false;
     }
 
+    /// <summary>A safehouse of an old game.</summary>
+    public void ImportHouse(PlayerId player, string area)
+    {
+        if (_areas.ContainsKey(area)) Get(player).Houses.Add(area);
+    }
+
+    /// <summary>A parcel of an old game, also one this world has no offer for.</summary>
+    public void ImportParcel(PlayerId player, string parcel, long paid, bool leased, string kind, double ha)
+    {
+        if (OwnsParcel(player, parcel)) return;
+        _parcels.TryGetValue(parcel, out var def);
+        Get(player).Parcels[parcel] = new Parcel
+        {
+            Paid = Math.Clamp(paid, 0, EconomyMath.MaxMoney), Leased = leased, Kind = def?.Kind ?? kind,
+            Ha = def?.Ha ?? Math.Clamp(ha, 0, 1000), Soil = def?.Soil ?? 0.6,
+        };
+    }
+
     public void Tick(SimContext context)
     {
         var players = context.Players;

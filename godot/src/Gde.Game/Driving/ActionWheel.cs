@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Driving;
@@ -65,19 +66,20 @@ public partial class ActionWheel : Control
     public override void _Draw()
     {
         var middle = Size / 2;
-        var font = GetThemeDefaultFont();
-        DrawCircle(middle, Radius + 50, new Color(0, 0, 0, 0.45f));
+        var font = UiTheme.Condensed;
+        const int size = 22;
+        DrawCircle(middle, Radius + 50, new Color(UiTheme.Ink, 0.45f));
         for (var i = 0; i < _items.Count; i++)
         {
             var angle = -Mathf.Pi / 2 + Mathf.Tau * i / _items.Count;
             var at = middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Radius;
             var chosen = i == Selected;
             var text = _items[i].Label;
-            var size = font.GetStringSize(text, HorizontalAlignment.Left, -1, 18);
-            var box = new Rect2(at - size / 2 - new Vector2(10, 8), size + new Vector2(20, 16));
-            DrawRect(box, chosen ? new Color("f2c14e") : new Color(0.08f, 0.1f, 0.14f, 0.92f));
-            DrawString(font, at + new Vector2(-size.X / 2, size.Y / 4), text, HorizontalAlignment.Left, -1, 18, chosen ? Colors.Black : Colors.White);
+            var wide = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
+            var box = new Rect2(at - wide / 2 - new Vector2(12, 8), wide + new Vector2(24, 16));
+            DrawStyleBox(UiTheme.Sheet(chosen ? UiTheme.Yellow : UiTheme.Paper, chosen ? 5 : 3), box);
+            DrawString(font, at + new Vector2(-wide.X / 2, wide.Y / 4), text, HorizontalAlignment.Left, -1, size, UiTheme.Ink);
         }
-        DrawCircle(middle, 6, Colors.White);
+        DrawCircle(middle, 6, UiTheme.Paper);
     }
 }

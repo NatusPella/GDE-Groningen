@@ -12,6 +12,7 @@ public sealed class BarberPages(WardrobeSystem wardrobe, IWallet wallet, Func<lo
 {
     private string? _style, _color;
 
+    public override string Icon => "t-shirt";
     public override string Title => T("wardrobeui.barber.title");
 
     public override IReadOnlyList<string> Tabs => [];

@@ -30,7 +30,12 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.F32((float)v.Speed);
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
-            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0)));
+            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8)));
+            // what it looks like: paint, upgrades, damage, where it came from and the arm of the loader
+            w.Byte((byte)v.Paint);
+            w.Byte((byte)v.Tuning);
+            w.Byte((byte)(Gde.Vehicles.VehicleWear.Damage(v) | (v.Street ? 8 : 0)));
+            w.I32(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt));
         }
     }
 }
@@ -52,18 +57,22 @@ internal sealed class TrafficSection(GameSession session) : ISnapshotSection
     }
 }
 
-internal sealed class WalkersSection(GameSession session) : ISnapshotSection
+internal sealed class WalkersSection(GameSession session, Interest interest) : ISnapshotSection
 {
+    private const double Reach = 250;
+
     private readonly PedestrianView[] _buffer = new PedestrianView[512];
 
     public string Key => SectionKeys.Walkers;
 
     public void Capture(RecordWriter records)
     {
+        if (interest.Look().Count == 0) return;
         var count = session.Pedestrians.CopyTo(_buffer, session.Simulation.TickCount);
         for (var i = 0; i < count; i++)
         {
             var p = _buffer[i];
+            if (!interest.Near(p.X, p.Y, Reach)) continue;
             var w = records.Begin(p.Id.Value);
             w.Position(new WorldPos(p.X, p.Y));
             w.F32((float)p.Heading);
@@ -72,6 +81,7 @@ internal sealed class WalkersSection(GameSession session) : ISnapshotSection
             w.Byte((byte)p.Age);
             w.I32(p.LookSeed);
             w.String(p.Line?.Id ?? "");
+            w.F32((float)Math.Round(p.Speed, 1));
         }
     }
 }
@@ -89,6 +99,9 @@ internal sealed class PoliceSection(GameSession session) : ISnapshotSection
             w.Position(unit.Position);
             w.F32((float)unit.Heading);
             w.Byte((byte)unit.Kind);
+            // for the helicopter and the roadblock: whom they are after
+            w.I32(unit.Target.Value);
+            w.Bool(unit.SeesTarget);
         }
     }
 }
@@ -140,7 +153,7 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
     {
         var at = player.Position;
         if (session.Trains?.Rider(player.Id) is not null || session.Buses?.Riding(player.Id) is not null
-            || session.Craft.Gliders.Of(player.Id) is not null)
+            || session.Journeys.Of(player.Id) is not null || session.Craft.Gliders.Of(player.Id) is not null)
             return new NearBy(true, null, null, null, null, default);
         if (session.Vehicles.VehicleOf(player.Id) is not null) return new NearBy(false, null, null, null, null, default);
         long? car = null;

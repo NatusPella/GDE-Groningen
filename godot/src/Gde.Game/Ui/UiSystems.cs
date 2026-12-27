@@ -14,12 +14,20 @@ using Gde.Ui;
 
 namespace Gde.Game.Ui;
 
+/// <summary>Something to do close by: choosing it puts it on the map.</summary>
+public sealed record NearRow(string Icon, string Name, string Where, Action Mark);
+
+/// <summary>What the small pause sheet of route B shows during a job.</summary>
+public sealed record ShortPause(string Icon, string Title, string Line, Action Stop);
+
 /// <summary>
 /// What the game hands to the UI with <see cref="Hud.Connect"/>. Everything but the simulation and the
 /// local player is optional: what is missing is left out or says it is not there yet.
 /// </summary>
 public sealed class UiSystems
 {
+    /// <summary>The text of a finished story step, null for a step without one.</summary>
+    public Func<string, Gde.Core.TextKey?>? DoneText { get; init; }
     public required Sim Simulation { get; init; }
     public required PlayerId Player { get; init; }
     public required string PlayerName { get; init; }
@@ -29,6 +37,9 @@ public sealed class UiSystems
     public StorySystem? Story { get; init; }
     public VehicleSystem? Vehicles { get; init; }
     public SaveStore? Saves { get; init; }
+    public GameIdentity? Identity { get; init; }
+    /// <summary>A loaded game is played by this seat from now on.</summary>
+    public Action<PlayerId>? Seated { get; init; }
 
     public Func<double>? ClockMinutes { get; init; }
     /// <summary>Puts the volumes into effect; called on connect and on every change.</summary>
@@ -46,15 +57,16 @@ public sealed class UiSystems
     public Func<int>? Health { get; init; }
     /// <summary>The ids of what this player owns: boerderij, snack, winkels, woningen, club.</summary>
     public Func<IEnumerable<string>>? Owned { get; init; }
+    /// <summary>The nearest things to do, for "Nu".</summary>
+    public Func<IReadOnlyList<NearRow>>? Nearby { get; set; }
+    /// <summary>The job or ride the player is in, for the small pause sheet.</summary>
+    public Func<ShortPause?>? Short { get; set; }
 
     /// <summary>Own pages per part id ("kaart", "tekoop", "garage", "samen", ...); a new control each call.</summary>
     public Dictionary<string, Func<Control>> Pages { get; } = [];
 
     /// <summary>Choices of other systems, added under the settings; a new control each call.</summary>
     public Func<Control>? ExtraSettings { get; init; }
-
-    /// <summary>Placed bottom left in the HUD.</summary>
-    public Control? Minimap { get; init; }
 
     public Func<JsonObject>? CaptureSave { get; init; }
     public Action<JsonObject>? ApplySave { get; init; }

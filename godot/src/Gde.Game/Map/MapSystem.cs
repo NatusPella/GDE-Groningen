@@ -66,6 +66,12 @@ public sealed class MapSystem : ISystem
 
     public IWallet? Wallet { get; set; }
 
+    /// <summary>Drives a paid ride through the world; false: there is no way to drive, the player is there at once.</summary>
+    public Func<PlayerId, WorldPos, WorldPos, RideMode, SimContext, bool>? Journey { get; set; }
+
+    /// <summary>A travel vote is opened: a slow planner of rides may start loading.</summary>
+    public Action? Planning { get; set; }
+
     /// <summary>Moves the clock on by the travel time; only used when one player is in the game.</summary>
     public Action<double>? PassTime { get; set; }
 
@@ -105,6 +111,7 @@ public sealed class MapSystem : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
+        if (happened is VoteOpened { Kind: VoteKind.Group } opened && opened.Topic.StartsWith(TravelPrefix)) Planning?.Invoke();
         if (happened is not VoteResolved { Kind: VoteKind.Group, Outcome: VoteOutcome.Yes } vote || !vote.Topic.StartsWith(TravelPrefix)) return;
         var parts = vote.Topic.Split('|');
         if (Target(vote.Proposer, parts[0]) is not { } target)
@@ -144,6 +151,7 @@ public sealed class MapSystem : ISystem
             }
             // side by side, not on top of each other
             var to = new WorldPos(target.X + arrived++ * 1.5, target.Y);
+            if (mode is { } driven && Journey?.Invoke(player.Id, from, to, driven, context) == true) continue;
             player.Position = to;
             context.Publish(new Travelled(player.Id, to, from, mode?.ToString() ?? "", seconds));
         }

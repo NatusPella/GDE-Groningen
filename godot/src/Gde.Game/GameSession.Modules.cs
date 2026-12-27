@@ -63,8 +63,10 @@ public sealed partial class GameSession
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
     public TransitData? Transit { get; private set; }
     public TrainSystem? Trains { get; private set; }
+    public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
     public BridgeSystem? Bridges { get; private set; }
+    public JourneySystem Journeys { get; } = new();
     public LockSystem? Locks { get; private set; }
 
     private void AddModules(string dataDirectory, NavGraph graph, WorldIndex index)
@@ -133,6 +135,7 @@ public sealed partial class GameSession
 
         Votes = new VoteSystem();
         Simulation.Add(Votes);
+        Simulation.Add(new Gde.Anim.PostureSystem());
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);
@@ -146,8 +149,11 @@ public sealed partial class GameSession
         AddMuggings();
         AddProfile();
 
-        Simulation.Add(new Glue(this));
-        Map.TravelBlock = player => Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
+        Imported.Takeover = TakeOver;
+        AddJourneys(graph);
+        Map.TravelBlock = player => Journeys.Of(player) is not null || Trains?.Rider(player) is not null || Buses?.Riding(player) is not null
+            ? new TextKey("map.travel.riding")
+            : Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
     }
 
@@ -165,9 +171,12 @@ public sealed partial class GameSession
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);
+        Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
+        Simulation.Add(Machinist);
         Simulation.Add(Buses);
         Simulation.Add(Bridges);
         Simulation.Add(Locks);
         Simulation.Add(new TourBoatSystem(transit.Boat, Clock, Bridges));
+        if (transit.Real is { } real) Buses.Follow(real);
     }
 }

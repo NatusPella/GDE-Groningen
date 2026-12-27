@@ -37,6 +37,18 @@ function place(target, fallback) {
 const area = (p, radius) => ({ x: round(p[0]), y: round(p[1]), radius });
 const slice = (id, from, to) => (from === undefined ? id : `${id}:${from}-${to ?? ''}`);
 
+// uitlegkaarten: the goal, what presses and what goes wrong
+const cardOf = (kaart) => (kaart?.doel || kaart?.druk || kaart?.afloop)
+  ? Object.fromEntries([['goal', kaart.doel], ['pressure', kaart.druk], ['outcome', kaart.afloop]].filter(([, v]) => typeof v === 'string'))
+  : null;
+
+/** What the hand-taken missions of act 1 (missions.mjs) lack: say, ticks and cards, matched by stage label. */
+export function extras(title) {
+  const def = list.find((d) => d.label === title);
+  const byLabel = new Map((def?.stages || []).map((s) => [s.label, { say: s.say, ticks: s.ticks, card: cardOf(s.kaart) }]));
+  return { card: cardOf(def?.kaart), handBack: def?.handBack?.say, say: def?.say, byLabel };
+}
+
 function stage(id, s, previous) {
   const at = place(s.target, previous);
   const out = {};
@@ -90,7 +102,32 @@ function stage(id, s, previous) {
   if (lost) fails.push({ signal: `lost:${id}`, reason: lost });
   if (s.pursuer?.fail) fails.push({ signal: `caught:${id}`, reason: s.pursuer.fail });
   if (s.light?.fail) fails.push({ signal: `light:${id}`, reason: s.light.fail });
+  if (s.kind === 'rit') fails.push({ signal: `lost:${id}`, reason: s.late });
   if (fails.length) out.fails = fails;
+  if (['goto', 'hold'].includes(s.kind) && s.mode && s.mode !== 'any') out.mode = s.mode;
+  if (s.kind === 'convoy') out.mode = 'vehicle';
+  if (s.stop) out.stop = s.stop;
+  if (s.say) out.say = s.say;
+  if (s.ticks && s.kind === 'hold') out.ticks = s.ticks;
+  const card = cardOf(s.kaart);
+  if (card) out.card = card;
+  if (s.clockTo != null) out.clock = s.clockTo;
+  if (s.warp?.clock != null) out.clock = s.warp.clock;
+  if (s.pursuer) out.pursuer = (({ behind, cruise, caught, caughtFor, shake }) => ({ behind, cruise, caught, caughtFor, shake }))(s.pursuer);
+  if (s.light) out.light = (({ x, y, from, to, speed, range, half, rate, crouchRate, decay }) => ({ x, y, from, to, speed, range, half, rate, crouchRate, decay }))(s.light);
+  if (s.fireworks) {
+    out.fireworks = { everyMin: s.fireworks.every[0], everyMax: s.fireworks.every[1], hit: s.fireworks.hit, cost: s.fireworks.cost };
+    out.hitText = s.fireworks.hitText;
+  }
+  if (s.watch) out.watch = { guards: s.watch.guards ?? 1, cameras: s.watch.cameras ?? 1 };
+  // the rooster flight lands the lunch first and then goes after the balloon (heliplan.js): two stages here
+  if (s.kind === 'heli' && s.variant === 'rooster') {
+    delete out.fails;
+    return [out, {
+      kind: 'signal', signal: `balloon:${id}`, count: 1, label: 'Naast de mand: Tammo aan het touw',
+      fails: [{ signal: `lost:${id}`, reason: s.lost }],
+    }];
+  }
   return [out];
 }
 
@@ -117,20 +154,25 @@ function generic(step) {
   let stages;
   if (def.type === 'fatbike') {
     // getting hit only sends the player back in the JavaScript game, so the walk itself is the mission
-    stages = [{ kind: 'goto', at: area([def.dest.x, def.dest.y], GOTO_RADIUS), label: def.label, ...(def.talk ? { cues: def.talk.ids } : {}) }];
+    stages = [{ kind: 'goto', at: area([def.dest.x, def.dest.y], GOTO_RADIUS), mode: 'foot', label: def.label, ...(def.talk ? { cues: def.talk.ids } : {}) }];
   } else if (def.type === 'checkpoint') {
     stages = [{
-      kind: 'route', label: def.label, radius: def.triggerRadius ?? 6, bonusSeconds: def.checkpointBonus,
+      kind: 'route', label: def.label, radius: def.triggerRadius ?? 6, bonusSeconds: def.checkpointBonus, ...(def.onFoot ? { mode: 'foot' } : {}),
       // the street guides are passed automatically in the JavaScript game, so only the real stops count
       points: def.waypoints.filter((w) => !w.via).map((w) => ({ x: round(w.x), y: round(w.y) })),
     }];
   } else {
     let previous = start;
+    const first = [];
     stages = def.stages.flatMap((s) => {
       const made = stage(id, s, previous);
       previous = place(s.target, previous);
+      first.push(made?.[0]);
       return made ?? [];
     });
+    if (def.eggs) out.eggs = { from: first[def.eggs.from], count: def.eggs.count ?? 100, failAt: def.eggs.failAt ?? 0, roughSpeed: def.eggs.rough?.speed ?? 1000, roughPer: def.eggs.rough?.per ?? 0 };
+    // F3c (#1485): a night mission starts in the dark
+    if (def.night != null) Object.assign(first.find((m) => m?.kind === 'goto'), { clock: def.night, clockIfDay: true });
   }
   const story = step.story || {};
   const intro = story.intro || [];
@@ -143,6 +185,13 @@ function generic(step) {
     const at = stages.find((s) => s.kind === 'route' || s.signal === `${kind}:${id}`);
     at.cues = [...(at.cues || []), ...cues];
   }
+  // the stage the eggs ride from, now that the intro scenes are in place
+  if (out.eggs) out.eggs.from = stages.indexOf(out.eggs.from);
+  // the card of the whole mission opens with its first objective
+  const opening = stages.find((t) => t.kind !== 'scene');
+  if (opening && !opening.card && cardOf(def.kaart)) opening.card = cardOf(def.kaart);
+  if (opening && !opening.say && def.say) opening.say = def.say;
+  if (def.handBack?.say) out.handBack = def.handBack.say;
   out.stages = stages;
   out.outro = story.outro || [];
   out.lateJoin = def.timeLimit || stages.some((s) => s.timeLimit) ? 'window' : 'open';
@@ -154,7 +203,7 @@ function museum(step) {
   const museumAt = (dx, dy) => [LANDMARKS['Groninger Museum'][0] + dx, LANDMARKS['Groninger Museum'][1] + dy];
   const room = (name, a, c) => { const r = MUSEUM_ROOMS.find((x) => x.id === name); return [r.cx + a * r.ux - c * r.uy, r.cy + a * r.uy + c * r.ux]; };
   const vault = (() => { const r = MUSEUM_ROOMS.find((x) => x.id === 'zaal3'); return [MUSEUM_CASE.x + 1.05 * r.uy, MUSEUM_CASE.y - 1.05 * r.ux]; })();
-  const goto = (at, radius, label, extra = {}) => ({ kind: 'goto', at: area(at, radius), label, ...extra });
+  const goto = (at, radius, label, extra = {}) => ({ kind: 'goto', at: area(at, radius), mode: 'foot', label, ...extra });
   const hold = (at, seconds, label, extra = {}) => ({ kind: 'hold', at: area(at, HOLD_RADIUS), seconds, label, ...extra });
   const plan = [
     ['A', 'Oké, luister. Het museum ligt op een eiland in het Verbindingskanaal.'],
@@ -192,8 +241,8 @@ function museum(step) {
     { kind: 'signal', signal: 'heist:lasers', count: 1, label: 'Door de lasers van zaal 3' },
     hold(vault, 4.2, 'Kraak de vitrine'),
     { kind: 'scene', scenes: ['M06.3:0-4'], label: 'De vitrine' },
-    goto([37.92, 776.83], 6, 'Alarm! Rennen, naar de boot', { stars: 2, inlineCue: [['T', 'Instappen! De motor draait al!'], ['A', 'Tammo, sinds wanneer kun jij varen?'], ['T', 'Sinds nu. Vol gas!']] }),
-    goto([-26.96, 855.4], 14, 'Naar de kade bij het Hoofdstation', { noFact: 'wanted', cues: ['M06.3:4-9', 'M06.3:9-17'] }),
+    goto([37.92, 776.83], 6, 'Alarm! Rennen, naar de boot', { mode: 'any', stars: 2, inlineCue: [['T', 'Instappen! De motor draait al!'], ['A', 'Tammo, sinds wanneer kun jij varen?'], ['T', 'Sinds nu. Vol gas!']] }),
+    goto([-26.96, 855.4], 14, 'Naar de kade bij het Hoofdstation', { mode: 'boat', noFact: 'wanted', cues: ['M06.3:4-9', 'M06.3:9-17'] }),
   ];
   const windowFrom = stages.findIndex((s) => s.label === "Camera's op herhaling") + 1;
   return {

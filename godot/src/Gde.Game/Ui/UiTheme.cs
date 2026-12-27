@@ -25,10 +25,24 @@ public static class UiTheme
     public static Color Alert { get; private set; } = Pink;
     public static Color Bad { get; private set; } = Danger;
     public static bool ExtraShapes { get; private set; }
+    /// <summary>The setting "Beweging beperken", for whatever moves or flashes in the interface.</summary>
+    public static bool ReducedMotion { get; set; }
+
+    /// <summary>The marker roles of the map (a11y.js): yourself, danger and your own goal.</summary>
+    public static Color MarkOk { get; private set; } = new("3fc97a");
+    public static Color MarkDanger { get; private set; } = new("d93f3f");
+    public static Color MarkUser { get; private set; } = new("c068ff");
 
     public static void UseColors(Gde.Settings.ColorMode mode)
     {
         ExtraShapes = mode != Gde.Settings.ColorMode.Off;
+        (MarkOk, MarkDanger, MarkUser) = mode switch
+        {
+            Gde.Settings.ColorMode.Deuteranopia => (new Color("56b4e9"), new Color("d55e00"), new Color("cc79a7")),
+            Gde.Settings.ColorMode.Protanopia => (new Color("56b4e9"), new Color("ff7f0e"), new Color("cc79a7")),
+            Gde.Settings.ColorMode.Tritanopia => (new Color("009e73"), new Color("d55e00"), new Color("cc79a7")),
+            _ => (new Color("3fc97a"), new Color("d93f3f"), new Color("c068ff")),
+        };
         (Good, Alert, Bad) = mode == Gde.Settings.ColorMode.Off ? (Green, Pink, Danger)
             : mode == Gde.Settings.ColorMode.Tritanopia ? (new Color("00775a"), new Color("b34e00"), new Color("b34e00"))
             : (new Color("0072b2"), new Color("b34e00"), new Color("b34e00"));
@@ -36,63 +50,14 @@ public static class UiTheme
 
     public const int HelpSize = 16, TextSize = 20, ButtonSize = 26, NumberSize = 30, HeadingSize = 44;
 
-    private static readonly Dictionary<string, Font> Fonts = [];
-    private static Theme? _theme;
+    /// <summary>The project theme (project.godot), so every control has it without being told.</summary>
+    public const string ThemePath = "res://Ui/gde_theme.tres";
 
-    public static Font Condensed => Font("BarlowCondensed-ExtraBold.ttf");
-    public static Font Body => Font("AtkinsonHyperlegible-Regular.ttf");
-    public static Font BodyBold => Font("AtkinsonHyperlegible-Bold.ttf");
+    public static Font Condensed => GD.Load<Font>("res://fonts/BarlowCondensed-ExtraBold.ttf");
+    public static Font Body => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Regular.ttf");
+    public static Font BodyBold => GD.Load<Font>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
 
-    public static Theme Theme => _theme ??= Build();
-
-    // In the project's own fonts folder, else the copy of the JavaScript game (both OFL).
-    private static Font Font(string file)
-    {
-        if (Fonts.TryGetValue(file, out var font)) return font;
-        var own = "res://fonts/" + file;
-        if (ResourceLoader.Exists(own)) return Fonts[file] = GD.Load<Font>(own);
-        var shared = new FontFile();
-        var path = GamePaths.Asset("fonts", file);
-        return Fonts[file] = shared.LoadDynamicFont(path) == Error.Ok ? shared : ThemeDB.FallbackFont;
-    }
-
-    private static Theme Build()
-    {
-        var theme = new Theme { DefaultFont = Body, DefaultFontSize = TextSize };
-        foreach (var type in new[] { "Label", "CheckButton", "CheckBox", "LineEdit", "Button", "OptionButton", "PopupMenu" })
-            theme.SetColor("font_color", type, Ink);
-        theme.SetFont("font", "Button", Condensed);
-        theme.SetFontSize("font_size", "Button", ButtonSize);
-        foreach (var state in new[] { "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color" })
-        {
-            theme.SetColor(state, "Button", Ink);
-            theme.SetColor(state, "CheckButton", Ink);
-            theme.SetColor(state, "CheckBox", Ink);
-            theme.SetColor(state, "OptionButton", Ink);
-        }
-        theme.SetColor("font_disabled_color", "Button", new Color(Ink, 0.45f));
-        theme.SetStylebox("normal", "Button", Sheet(Paper, 3));
-        theme.SetStylebox("hover", "Button", Sheet(Yellow, 4));
-        theme.SetStylebox("pressed", "Button", Sheet(Yellow, 0));
-        theme.SetStylebox("disabled", "Button", Sheet(Paper, 0));
-        theme.SetStylebox("normal", "OptionButton", Sheet(Paper, 0));
-        theme.SetStylebox("hover", "OptionButton", Sheet(Yellow, 0));
-        theme.SetStylebox("pressed", "OptionButton", Sheet(Yellow, 0));
-        theme.SetStylebox("panel", "PopupMenu", Sheet(Paper, 4));
-        var focus = Sheet(Colors.Transparent, 0);
-        focus.BorderColor = Green;
-        focus.SetBorderWidthAll(4);
-        foreach (var type in new[] { "Button", "CheckButton", "CheckBox", "OptionButton", "LineEdit", "HSlider" })
-            theme.SetStylebox("focus", type, focus);
-        theme.SetStylebox("normal", "LineEdit", Sheet(Paper, 0));
-        theme.SetColor("font_placeholder_color", "LineEdit", new Color(Ink, 0.5f));
-        theme.SetColor("caret_color", "LineEdit", Ink);
-        theme.SetStylebox("panel", "PanelContainer", Sheet(Paper, 4));
-        theme.SetStylebox("slider", "HSlider", new StyleBoxFlat { BgColor = new Color(Ink, 0.25f), ContentMarginTop = 4, ContentMarginBottom = 4 });
-        foreach (var area in new[] { "grabber_area", "grabber_area_highlight" })
-            theme.SetStylebox(area, "HSlider", new StyleBoxFlat { BgColor = Green, ContentMarginTop = 4, ContentMarginBottom = 4 });
-        return theme;
-    }
+    public static Theme Theme => GD.Load<Theme>(ThemePath);
 
     /// <summary>A sheet of paper with an ink edge and a hard shadow.</summary>
     public static StyleBoxFlat Sheet(Color fill, int shadow)
@@ -124,7 +89,7 @@ public static class UiTheme
     public static Button Button(string text, Action pressed, bool primary = false)
     {
         var button = new Button { Text = text, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
-        if (primary) button.AddThemeStyleboxOverride("normal", Sheet(Yellow, 3));
+        if (primary) button.ThemeTypeVariation = "PrimaryButton";
         button.Pressed += pressed;
         return button;
     }
@@ -132,13 +97,73 @@ public static class UiTheme
     /// <summary>A key as a little cap, so a key is never a word in a sentence.</summary>
     public static Control KeyCap(string key)
     {
-        var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        cap.AddThemeStyleboxOverride("panel", Sheet(new Color("fbfaf5"), 2));
+        var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, ThemeTypeVariation = "KeyCapPanel" };
         var label = Label(key, HelpSize);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.CustomMinimumSize = new Vector2(24, 0);
         cap.AddChild(label);
         return cap;
+    }
+
+    /// <summary>The title of a screen, the same everywhere: a sign and the condensed face. The label is the second child.</summary>
+    public static HBoxContainer Title(string icon, string text, Color? color = null)
+    {
+        var row = Row(12);
+        row.AddChild(Icons.Picture(icon, 36, color ?? Ink));
+        row.AddChild(Label(text, HeadingSize, true, color ?? Ink));
+        return row;
+    }
+
+    /// <summary>A button with a sign above its word.</summary>
+    public static Button Sign(string icon, string text, Action pressed, bool current = false, int iconSize = 32, int textSize = 22)
+    {
+        var ink = current ? Paper : Ink;
+        var button = new Button
+        {
+            Text = text,
+            Icon = Icons.Get(icon, iconSize, ink),
+            IconAlignment = HorizontalAlignment.Center,
+            VerticalIconAlignment = VerticalAlignment.Top,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            ClipText = false,
+        };
+        button.AddThemeFontSizeOverride("font_size", textSize);
+        if (current)
+        {
+            button.AddThemeStyleboxOverride("normal", Sheet(Green, 0));
+            button.AddThemeStyleboxOverride("hover", Sheet(Green, 0));
+            button.AddThemeStyleboxOverride("pressed", Sheet(Green, 0));
+            foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" })
+                button.AddThemeColorOverride(state, Paper);
+            // the green focus edge would not show on a green sheet
+            var focus = Sheet(Colors.Transparent, 0);
+            focus.BorderColor = Yellow;
+            focus.SetBorderWidthAll(4);
+            button.AddThemeStyleboxOverride("focus", focus);
+        }
+        button.Pressed += pressed;
+        return button;
+    }
+
+    /// <summary>A sheet without an edge of its own: a tab in the strip at the top.</summary>
+    public static void Flat(Button button)
+    {
+        var clear = new StyleBoxFlat { BgColor = Colors.Transparent };
+        clear.SetContentMarginAll(8);
+        button.AddThemeStyleboxOverride("normal", clear);
+    }
+
+    /// <summary>A section heading: a sign and a word in board green with a rule after it.</summary>
+    public static HBoxContainer Heading(string icon, string text)
+    {
+        var row = Row(8);
+        row.AddChild(Icons.Picture(icon, 22, Green));
+        row.AddChild(Label(text, ButtonSize, true, Green));
+        var rule = new ColorRect { Color = Ink, CustomMinimumSize = new Vector2(0, 3), MouseFilter = Control.MouseFilterEnum.Ignore };
+        rule.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        rule.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        row.AddChild(rule);
+        return row;
     }
 
     public static PanelContainer Card(Control child)

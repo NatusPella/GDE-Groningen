@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Game.Settings;
 using Gde.Settings;
 using Godot;
@@ -22,10 +23,14 @@ public static class SettingsPage
         ("ui.settings.voice", "spraak geluid"),
         ("ui.settings.muted", "stil"),
         ("ui.settings.autosave", "opslaan"),
+        ("ui.settings.rage", "ruzie boze bestuurder"),
         ("ui.settings.lessons", "uitleg hints tips"),
+        ("ui.settings.live", "trein bus actueel"),
         ("ui.settings.hud", ""),
         ("ui.settings.minimap", "kaartje"),
         ("ui.settings.scale", "tekst groter letters"),
+        ("ui.settings.hudmargin", "schermrand overscan tv marge rand"),
+        ("ui.settings.hudwide", "ultrabreed breed scherm 21:9 rand"),
         ("ui.settings.mouse", "camera"),
         ("ui.settings.invert", "camera"),
         ("ui.settings.fov", "beeldhoek gezichtsveld camera"),
@@ -68,6 +73,7 @@ public static class SettingsPage
         Toggle(page, texts, "ui.settings.muted", now.Muted, on => store.Set(s => s with { Muted = on }));
         Heading(page, texts, "ui.settings.game");
         Toggle(page, texts, "ui.settings.autosave", now.Autosave, on => store.Set(s => s with { Autosave = on }));
+        Pick("ui.settings.rage", now.Rage, v => store.Set(s => s with { Rage = v }));
         Toggle(page, texts, "ui.settings.lessons", now.Lessons, on => store.Set(s => s with { Lessons = on }));
         Toggle(page, texts, "ui.settings.live", now.LiveTransit, on => store.Set(s => s with { LiveTransit = on }));
         var again = UiTheme.Button(texts[new("ui.settings.lessons_again")], () => { });
@@ -80,9 +86,16 @@ public static class SettingsPage
         // applied on release: scaling while dragging moves the slider under the mouse
         Slider(page, texts, "ui.settings.scale", GameSettings.MinScale, GameSettings.MaxScale, now.UiScale,
             v => store.Set(s => s with { UiScale = v }), onRelease: true);
+        Pick("ui.settings.hudmargin", now.HudMargin, v => store.Set(s => s with { HudMargin = v }));
+        Toggle(page, texts, "ui.settings.hudwide", now.HudAutoWide, on => store.Set(s => s with { HudAutoWide = on }));
         Heading(page, texts, "ui.settings.camera");
-        Slider(page, texts, "ui.settings.mouse", 0.25, 3, now.MouseSensitivity, v => store.Set(s => s with { MouseSensitivity = v }));
-        Toggle(page, texts, "ui.settings.invert", now.InvertLook, on => store.Set(s => s with { InvertLook = on }));
+        // mouse and inversion belong to the input of this computer, next to the key bindings
+        if (GameInput.Shared is { } input)
+        {
+            var look = input.Profile.Options;
+            Slider(page, texts, "ui.settings.mouse", 0.3, 2.5, look.MouseSensitivity, v => { look.MouseSensitivity = v; input.Apply(); });
+            Toggle(page, texts, "ui.settings.invert", look.InvertY, on => { look.InvertY = on; input.Apply(); });
+        }
         Slider(page, texts, "ui.settings.fov", GameSettings.MinFov, GameSettings.MaxFov, now.Fov, v => store.Set(s => s with { Fov = v }), step: 1);
         Heading(page, texts, "ui.settings.subtitles");
         Toggle(page, texts, "ui.settings.subtitles_on", now.Subtitles, on => store.Set(s => s with { Subtitles = on }));
@@ -140,6 +153,12 @@ public static class SettingsPage
         Line(page, texts, key).AddChild(button);
     }
 
+    // never a percentage: degrees as they are, a factor with its sign, the rest on a scale of ten
+    private static string Shown(double value, double min, double max, double step) =>
+        step >= 1 ? $"{value:0}°"
+        : max > 1 ? value.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) + "×"
+        : $"{Math.Round((value - min) / (max - min) * 10):0}";
+
     private static void Slider(Container page, Texts texts, string key, double min, double max, double value,
         Action<double> changed, bool onRelease = false, double step = 0.05)
     {
@@ -154,7 +173,15 @@ public static class SettingsPage
             slider.DragStarted += () => dragging = true;
             slider.DragEnded += _ => { dragging = false; changed(slider.Value); };
         }
-        slider.ValueChanged += v => { if (!dragging) changed(v); };
-        Line(page, texts, key).AddChild(slider);
+        var shown = UiTheme.Label(Shown(slider.Value, min, max, step));
+        shown.CustomMinimumSize = new Vector2(64, 0);
+        slider.ValueChanged += v =>
+        {
+            shown.Text = Shown(v, min, max, step);
+            if (!dragging) changed(v);
+        };
+        var line = Line(page, texts, key);
+        line.AddChild(slider);
+        line.AddChild(shown);
     }
 }

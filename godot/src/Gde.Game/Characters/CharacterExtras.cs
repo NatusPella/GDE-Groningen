@@ -11,11 +11,11 @@ public sealed partial class CharacterExtras : Node3D
     private static readonly Dictionary<int, StandardMaterial3D> Paints = [];
     private readonly List<(Node3D Node, int Bone)> _bones = [];
 
-    public void Place(Transform3D instance, CharacterRig rig, int row)
+    public void Place(Transform3D instance, CharacterRig rig, in PoseMix mix, float[] live, int upperMask, int hips)
     {
         Transform = instance;
         // the pieces are modelled on the figure as it stands in the first frame of the idle clip
-        foreach (var (node, bone) in _bones) node.Transform = rig.Pose(row, bone) * rig.Pose(0, bone).AffineInverse();
+        foreach (var (node, bone) in _bones) node.Transform = mix.Bone(rig, live, bone, upperMask, hips) * rig.Pose(0, bone).AffineInverse();
     }
 
     public static CharacterExtras Build(CharacterRig rig, PersonStyle style)

@@ -35,10 +35,11 @@ public partial class VotePanel : CanvasLayer
     public override void _Ready()
     {
         Layer = 7;
-        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         var column = UiTheme.Column(8);
+        column.AddChild(UiTheme.Title("users-three", T("multiplayer.vote.title")));
         _question = UiTheme.Label("", UiTheme.ButtonSize, true);
         _question.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _question.CustomMinimumSize = new Vector2(460, 0);
@@ -56,7 +57,7 @@ public partial class VotePanel : CanvasLayer
         row.AddChild(_seconds);
         column.AddChild(row);
         _card = UiTheme.Card(column);
-        (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom) = (0.5f, 0.5f, 0.12f, 0.12f);
+        (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom) = (0.5f, 0.5f, 0.24f, 0.24f);
         _card.GrowHorizontal = Control.GrowDirection.Both;
         _card.Visible = false;
         root.AddChild(_card);

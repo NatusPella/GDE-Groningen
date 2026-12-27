@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Photo;
@@ -61,16 +62,21 @@ public partial class PhotoMode : Node
         var filter = new ColorRect { Material = _paint, MouseFilter = Control.MouseFilterEnum.Ignore };
         _overlay.AddChild(filter);
         filter.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _overlay.AddChild(_help = Caption(Control.LayoutPreset.BottomLeft, 16));
-        _overlay.AddChild(_note = Caption(Control.LayoutPreset.CenterTop, 20));
+        _overlay.AddChild(_help = Caption(Control.LayoutPreset.BottomLeft, 18));
+        _overlay.AddChild(_note = Caption(Control.LayoutPreset.CenterTop, UiTheme.ButtonSize));
+        _note.AddThemeFontOverride("font", UiTheme.Condensed);
+        // the camera sign stands before what the mode says
+        var sign = Icons.Picture("camera", 32);
+        _note.AddChild(sign);
+        sign.Position = new Vector2(-44, 6);
     }
 
     private static Label Caption(Control.LayoutPreset where, int size)
     {
-        var label = new Label();
+        // ink on a paper strip, like every other screen
+        var label = new Label { Theme = UiTheme.Theme };
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        label.AddThemeConstantOverride("outline_size", 5);
+        label.AddThemeStyleboxOverride("normal", UiTheme.Sheet(UiTheme.Paper, 3));
         label.SetAnchorsAndOffsetsPreset(where, Control.LayoutPresetMode.KeepSize, 24);
         label.GrowVertical = where == Control.LayoutPreset.BottomLeft ? Control.GrowDirection.Begin : Control.GrowDirection.End;
         label.GrowHorizontal = where == Control.LayoutPreset.CenterTop ? Control.GrowDirection.Both : Control.GrowDirection.End;

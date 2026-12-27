@@ -131,6 +131,18 @@ public sealed class ShopSystem(EconomyCatalog catalog, WalletSystem wallet, Gara
         if (HasWeapon(player, weapon)) Get(player).Weapons[weapon] = Math.Clamp(rounds, 0, catalog.Items[weapon].Cap);
     }
 
+    /// <summary>Weapons and food of an old game. Ammo null means unlimited: a full weapon here. Never takes anything away.</summary>
+    public void Import(PlayerId player, IReadOnlyDictionary<string, long?> ammo, IReadOnlyDictionary<string, long> food)
+    {
+        var bag = Get(player);
+        foreach (var (id, rounds) in ammo)
+            if (catalog.Items.TryGetValue(id, out var w) && w.Kind == "weapon")
+                bag.Weapons[id] = Math.Max(bag.Weapons.GetValueOrDefault(id), w.Melee ? 0 : (int)Math.Clamp(rounds ?? w.Cap, 0, w.Cap));
+        foreach (var (id, n) in food)
+            if (n > 0 && catalog.Items.ContainsKey(id))
+                bag.Food[id] = Math.Max(bag.Food.GetValueOrDefault(id), (int)Math.Min(n, catalog.Rules.FoodStashMax));
+    }
+
     public void Tick(SimContext context) { }
 
     public JsonNode Save() => SaveJson.Players(_bags, b => new JsonObject { ["weapons"] = Counts(b.Weapons), ["food"] = Counts(b.Food) });

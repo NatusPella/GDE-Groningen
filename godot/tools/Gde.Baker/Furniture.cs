@@ -16,17 +16,10 @@ internal sealed partial class TileBaker
             if (t.Points("p", row) is not [var p, ..] || !Inside(p)) continue;
             var at = Local(p);
             // species index of game/js/greenery.js; height in decimetres
-            var kind = (int)t.Number("s", row, 0) switch
-            {
-                10 => InstanceKind.Conifer,
-                7 => InstanceKind.Poplar,
-                8 => InstanceKind.Willow,
-                9 => InstanceKind.Birch,
-                11 or 13 or 14 => InstanceKind.SmallTree,
-                _ => InstanceKind.Tree,
-            };
+            var species = TreeSpecies.All[TreeSpecies.Summer((int)t.Number("s", row, 0), Style.Unit(p.X, p.Y, 6))];
+            var kind = species.Kind;
             var height = (float)t.Number("h", row, 0);
-            if (height <= 0) height = kind == InstanceKind.SmallTree ? 55 : 130;
+            if (height <= 0) height = species.ReferenceHeight * 10;
             Instance(kind, at, Terrain(at), height / 100, Style.Unit(p.X, p.Y, 1) * MathF.Tau);
             Trees_++;
             var key = ((int)MathF.Floor(at.X / ClumpSize), (int)MathF.Floor(at.Y / ClumpSize));
