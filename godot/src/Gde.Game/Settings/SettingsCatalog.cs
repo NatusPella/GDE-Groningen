@@ -51,6 +51,18 @@ public static class SettingsCatalog
         ("camera", "plek"), ("screen", "thuis"), ("access", "hulp"),
     ];
 
+    /// <summary>The rows a category shows at once; the rest stands behind "Meer".</summary>
+    public static readonly HashSet<string> Basic =
+    [
+        "graphics", "brightness", "shadows", "bloom", "fullscreen", "saver",
+        "volume", "music", "sfx", "voice", "muted", "subtitles",
+        "autosave", "rage", "gears", "flight", "livebuses", "livetrains",
+        "mouse", "invert", "padlayout", "rumble", "steersens", "touch",
+        "firstperson", "fov", "cameradistance", "autoaim",
+        "hud", "minimap", "keyhints", "lessons", "readingtime", "notices",
+        "textsize", "scale", "colors", "reducemotion", "shake", "narration",
+    ];
+
     /// <param name="input">The options of this device's input, when there is input; <paramref name="inputChanged"/> saves them.</param>
     public static List<SettingRow> Build(SettingsStore store, InputOptions? input = null, Action? inputChanged = null)
     {

@@ -1,3 +1,4 @@
+using Gde.Core;
 using Gde.Game.Controls;
 using Gde.Game.Settings;
 using Gde.Settings;
@@ -15,12 +16,24 @@ public sealed record SettingsExtras
 }
 
 /// <summary>
-/// The settings, applied and saved at once. Every player has their own. Groups on the left, and per row a picture, a
-/// name, what it does and the control; a row that does nothing right now is grey and says why (ADR 0096).
+/// The settings, applied and saved at once. Every player has their own. The categories stand above the page as signs,
+/// per row a picture, a name and the value; the explanation shows for the row with the focus. Every row is one thing to
+/// press: Enter switches it, left and right set it. A picture and "Standaard" stand on the right (design: .instel).
 /// </summary>
-public static class SettingsPage
+public static partial class SettingsPage
 {
+    private const int RowHigh = 90, ValueWide = 450, SideWide = 450;
+
+    // the sign of a category and the picture beside it
+    private static readonly Dictionary<string, (string Icon, string Photo)> Looks = new()
+    {
+        ["video"] = ("camera", "luchtfoto"), ["sound"] = ("speaker-high", "kermis"), ["game"] = ("dice-five", "achtervolging"),
+        ["controls"] = ("game-controller", "ringrace"), ["camera"] = ("binoculars", "rondvaart"), ["screen"] = ("house-line", "duif"),
+        ["access"] = ("person-simple-run", "vismarkt"),
+    };
+
     private static string _group = "video";
+    private static readonly HashSet<string> Open = [];
 
     public static List<SettingRow> Rows(SettingsStore store)
     {
@@ -32,46 +45,88 @@ public static class SettingsPage
     public static Control Build(SettingsStore store, Texts texts, SettingsExtras? extras = null, string? focus = null)
     {
         var rows = Rows(store);
-        if (rows.Find(r => r.Id == focus) is { } wanted) _group = wanted.Group;
+        if (rows.Find(r => r.Id == focus) is { } wanted)
+        {
+            _group = wanted.Group;
+            if (!SettingsCatalog.Basic.Contains(wanted.Id)) Open.Add(wanted.Group);
+        }
         string T(string key) => texts[new(key)];
 
-        var page = UiTheme.Row(16);
-        page.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        var rail = UiTheme.Column(8);
-        page.AddChild(rail);
-        var right = UiTheme.Column(10);
-        right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        page.AddChild(right);
+        var page = UiTheme.Column(18);
+        var chips = UiTheme.Row(12);
+        page.AddChild(chips);
+        var left = UiTheme.Column(9);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        right.AddChild(scroll);
-        var list = UiTheme.Column(8);
+        left.AddChild(scroll);
+        var list = UiTheme.Column(0);
         list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(list);
+        // what the row with the focus does, or why it does nothing
+        var help = UiTheme.Label("", UiTheme.HelpSize, false, UiTheme.SoftInk);
+        help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        help.CustomMinimumSize = new Vector2(300, 30);
+        left.AddChild(help);
+
+        var right = UiTheme.Column(18);
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(SideWide, 285), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var edge = UiTheme.Sheet(UiTheme.Paper2, 0);
+        edge.SetCornerRadiusAll(12);
+        edge.SetContentMarginAll(UiTheme.Edge);
+        frame.AddThemeStyleboxOverride("panel", edge);
+        var photo = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered };
+        frame.AddChild(photo);
+        right.AddChild(frame);
+        var halves = UiKit.Columns(left, right, SideWide);
+        halves.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        page.AddChild(halves);
 
         var refresh = new List<Action>();
-        var groups = new Dictionary<string, Button>();
         void Refresh()
         {
             foreach (var row in refresh) row();
         }
 
-        void Show(string group, string? focused)
+        right.AddChild(UiKit.Knob("arrow-counter-clockwise", T("ui.k.default"), () =>
+        {
+            foreach (var row in rows.Where(r => r.Group == _group && r.Changed).ToList()) row.Reset();
+            Refresh();
+        }));
+
+        void Show(string group, string? focused, bool toChip = false, bool toMore = false)
         {
             _group = group;
             refresh.Clear();
-            foreach (var child in list.GetChildren())
+            foreach (var child in list.GetChildren().Concat(chips.GetChildren()))
             {
-                list.RemoveChild(child);
+                child.GetParent().RemoveChild(child);
                 // the extras are built once and move with their group
                 if (child != extras?.Game) child.QueueFree();
             }
-            foreach (var (id, button) in groups) button.ThemeTypeVariation = id == group ? "PrimaryButton" : "";
-            var first = new List<Control>();
-            foreach (var row in rows.Where(r => r.Group == group))
-                first.Add(Line(list, row, texts, refresh, Refresh));
+            Button? chosen = null;
+            foreach (var (id, _) in SettingsCatalog.Groups)
+            {
+                var on = id == group;
+                var name = T($"ui.group.{id}");
+                var chip = UiKit.Chip(Looks[id].Icon, on ? name : "", on, () => Show(id, null, true));
+                chip.Name = id;
+                chip.TooltipText = name;
+                // read aloud, not shown
+                if (!on) chip.AddChild(new Label { Text = name, Visible = false });
+                if (on) chosen = chip;
+                chips.AddChild(chip);
+            }
+            photo.Texture = TitleArt.Photo(Looks[group].Photo);
+
+            var mine = rows.Where(r => r.Group == group).ToList();
+            var open = Open.Contains(group);
+            var lines = new List<Control>();
+            help.Text = "";
+            foreach (var row in mine.Where(r => open || SettingsCatalog.Basic.Contains(r.Id)))
+                lines.Add(Line(list, row, texts, help, refresh, Refresh));
             if (group == "sound")
             {
                 var silent = UiTheme.Label("", UiTheme.HelpSize, false, UiTheme.Danger);
+                silent.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 list.AddChild(silent);
                 refresh.Add(() =>
                 {
@@ -80,175 +135,264 @@ public static class SettingsPage
                     silent.Text = T(now.Subtitles ? "ui.set.silent" : "ui.set.silent.blind");
                 });
             }
-            if (group == "game" && extras?.Game is { } more) list.AddChild(more);
-            if (group == "controls" && extras?.Rebind is { } rebind)
-                list.AddChild(Icons.On(UiTheme.Button(T("input.open"), rebind, true), "besturing"));
-            if (group == "screen")
+
+            Button? more = null;
+            var others = mine.Any(r => !SettingsCatalog.Basic.Contains(r.Id)) || group == "game" && extras?.Game is not null
+                || group == "screen";
+            if (others)
             {
-                var again = Icons.On(UiTheme.Button(T("ui.set.lessons_again"), () => { }), "herstart");
-                again.Pressed += () => { store.Set(s => s with { SeenLessons = "" }); again.Disabled = true; };
-                list.AddChild(again);
+                if (open && group == "game" && extras?.Game is { } systems) list.AddChild(systems);
+                if (open && group == "controls" && extras?.Rebind is { } rebind)
+                    list.AddChild(UiKit.Knob("pencil-simple", T("ui.k.rebind"), rebind));
+                if (open && group == "screen")
+                {
+                    Button again = null!;
+                    again = UiKit.Knob("arrow-clockwise", T("ui.set.lessons_again"), () => { store.Set(s => s with { SeenLessons = "" }); again.Disabled = true; });
+                    list.AddChild(again);
+                }
+                more = UiKit.Chip(open ? "minus" : "plus", T(open ? "ui.k.less" : "ui.k.more"), false, () =>
+                {
+                    if (!Open.Remove(group)) Open.Add(group);
+                    Show(group, null, toMore: true);
+                });
+                list.AddChild(Spaced(more));
             }
-            var reset = Icons.On(UiTheme.Button(T("ui.set.reset"), () => { }), "herstart");
-            reset.Pressed += () =>
-            {
-                var changed = rows.Where(r => r.Group == group && r.Changed).ToList();
-                foreach (var row in changed) row.Reset();
-                reset.Text = T(changed.Count == 0 ? "ui.set.reset.none" : "ui.set.reset.done");
-                Refresh();
-            };
-            list.AddChild(reset);
             Refresh();
             scroll.ScrollVertical = 0;
-            var target = focused is null ? null : (list.FindChild(focused, true, false) as Control)?.GetMeta("focus").As<Control>();
-            var button0 = groups[group];
+
+            var target = lines.Find(l => l.Name.ToString() == focused) ?? (toChip || toMore ? null : lines.FirstOrDefault());
+            if (toChip) chosen?.AddToGroup(PauseMenu.Primary);
+            target?.AddToGroup(PauseMenu.Primary);
+            var next = toChip ? chosen : toMore ? more : target;
             Callable.From(() =>
             {
-                Neighbours(button0, first);
-                if (target is { } found && found.IsInsideTree()) found.GrabFocus();
+                if (chosen is not null) Neighbours(chosen, lines);
+                if (next is not null && GodotObject.IsInstanceValid(next) && next.IsInsideTree() && (toChip || toMore || focused is not null))
+                    next.GrabFocus();
             }).CallDeferred();
         }
 
-        foreach (var (id, icon) in SettingsCatalog.Groups)
-        {
-            var button = Icons.On(UiTheme.Button(T($"ui.group.{id}"), () => Show(id, null)), icon);
-            button.SizeFlagsHorizontal = Control.SizeFlags.Fill;
-            button.Alignment = HorizontalAlignment.Left;
-            button.Name = id;
-            groups[id] = button;
-            rail.AddChild(button);
-        }
         // another group may be open: the extras are then not in the page and are not freed with it
         if (extras?.Game is { } kept)
             page.TreeExiting += () => { if (GodotObject.IsInstanceValid(kept) && kept.GetParent() is null) kept.QueueFree(); };
-        Show(groups.ContainsKey(_group) ? _group : "video", focus);
+        Show(Looks.ContainsKey(_group) ? _group : "video", focus);
         return page;
     }
 
-    // up and down run along the controls, left goes back to the group
-    private static void Neighbours(Control group, List<Control> controls)
+    private static Control Spaced(Control child)
     {
-        if (!group.IsInsideTree() || controls.Count == 0 || !controls[0].IsInsideTree()) return;
-        group.FocusNeighborRight = controls[0].GetPath();
-        for (var i = 0; i < controls.Count; i++)
-        {
-            if (i > 0) controls[i].FocusNeighborTop = controls[i - 1].GetPath();
-            if (i < controls.Count - 1) controls[i].FocusNeighborBottom = controls[i + 1].GetPath();
-            // a slider, a choice and a segment use left and right themselves
-            if (controls[i] is not Godot.Range) controls[i].FocusNeighborLeft = group.GetPath();
-        }
+        var margin = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        margin.AddThemeConstantOverride("margin_top", 12);
+        margin.AddChild(child);
+        return margin;
     }
 
-    private static Control Line(Container list, SettingRow row, Texts texts, List<Action> refresh, Action changed)
+    // up from the first row goes to its category, down from a category to the first row
+    private static void Neighbours(Control chip, List<Control> lines)
+    {
+        if (!chip.IsInsideTree() || lines.Count == 0 || !lines[0].IsInsideTree()) return;
+        foreach (var other in chip.GetParent().GetChildren().OfType<Control>())
+            other.FocusNeighborBottom = lines[0].GetPath();
+        lines[0].FocusNeighborTop = chip.GetPath();
+    }
+
+    private static Control Line(Container list, SettingRow row, Texts texts, Label help, List<Action> refresh, Action changed)
     {
         string T(string key) => texts[new(key)];
-        var card = new PanelContainer { Name = row.Id };
-        var line = UiTheme.Row(16);
-        card.AddChild(line);
-        var icon = Icons.Rect(row.Icon, 32, UiTheme.Ink);
-        line.AddChild(icon);
-        var words = UiTheme.Column(2);
-        words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        var name = UiTheme.Label(T(row.Label), UiTheme.ButtonSize, true);
-        var help = UiTheme.Label("", UiTheme.HelpSize);
-        help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        help.CustomMinimumSize = new Vector2(240, 0);
-        words.AddChild(name);
-        words.AddChild(help);
-        line.AddChild(words);
+        var line = new Button { Name = row.Id, CustomMinimumSize = new Vector2(0, RowHigh), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var rule = Rule(Colors.Transparent);
+        var lit = Rule(UiTheme.Selected);
+        foreach (var state in (ReadOnlySpan<string>)["normal", "pressed", "disabled"]) line.AddThemeStyleboxOverride(state, rule);
+        foreach (var state in (ReadOnlySpan<string>)["hover", "hover_pressed"]) line.AddThemeStyleboxOverride(state, lit);
 
-        Control focus;
-        var buttons = new List<Button>();
-        HSlider? slider = null;
-        void Set(double value)
+        // the focus ring of the theme falls outside the row, where the scroll cuts it off: this one is drawn inside
+        line.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+        var ink = Ring(UiTheme.Ink, 0, 11);
+        var yellow = Ring(UiTheme.Yellow, 3, 6);
+        line.Draw += () =>
         {
-            row.Set(value);
+            if (!line.HasFocus()) return;
+            line.DrawStyleBox(ink, new Rect2(Vector2.Zero, line.Size));
+            line.DrawStyleBox(yellow, new Rect2(Vector2.Zero, line.Size));
+        };
+
+        var content = UiTheme.Row(21);
+        content.MouseFilter = Control.MouseFilterEnum.Ignore;
+        line.AddChild(content);
+        content.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        content.OffsetLeft = 18;
+        content.OffsetRight = -18;
+        var icon = Icons.Rect(row.Icon, 42, UiTheme.Ink);
+        content.AddChild(icon);
+        var name = UiTheme.Label(T(row.Label), 30, true);
+        name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        name.VerticalAlignment = VerticalAlignment.Center;
+        content.AddChild(name);
+        // the value as words for reading aloud; what is seen is drawn
+        var said = new Label { Visible = false };
+        content.AddChild(said);
+        // a row that does nothing now has a lock, so it is not grey alone
+        var locked = UiKit.Picture("lock-simple", 33, UiTheme.SoftInk);
+        content.AddChild(locked);
+        var value = UiTheme.Row(12);
+        value.MouseFilter = Control.MouseFilterEnum.Ignore;
+        value.Alignment = BoxContainer.AlignmentMode.End;
+        value.CustomMinimumSize = new Vector2(ValueWide, 0);
+        content.AddChild(value);
+
+        void Set(double to)
+        {
+            if (row.Why() is not null) return;
+            row.Set(to);
             changed();
         }
+        var count = row.Kind == SettingKind.Toggle ? 2 : row.Options.Length;
+        Action<int> step;
+        Action press = () => { };
 
         if (row.Kind == SettingKind.Slider)
         {
-            slider = new HSlider
+            var bar = new LevelBar { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+            var number = UiTheme.Label("", UiTheme.TextSize);
+            number.CustomMinimumSize = new Vector2(84, 0);
+            number.HorizontalAlignment = HorizontalAlignment.Right;
+            value.AddChild(bar);
+            value.AddChild(number);
+            double Share(double v) => (v - row.Min) / (row.Max - row.Min);
+            double At(double share) => Math.Clamp(row.Min + Math.Round(share * (row.Max - row.Min) / row.Step) * row.Step, row.Min, row.Max);
+            void Draw(double v)
             {
-                MinValue = row.Min, MaxValue = row.Max, Step = row.Step, Value = row.Get(),
-                CustomMinimumSize = new Vector2(240, 24), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-            };
-            var value = UiTheme.Label("", UiTheme.TextSize);
-            value.CustomMinimumSize = new Vector2(64, 0);
-            value.HorizontalAlignment = HorizontalAlignment.Right;
-            var own = slider;
+                bar.Share = Share(v);
+                number.Text = said.Text = Number(row, v);
+            }
+            // arrows go a tenth at a time, the mouse as fine as the setting allows
+            var tenth = Math.Max(1, Math.Round((row.Max - row.Min) / 10 / row.Step)) * row.Step;
+            step = by => Set(Math.Clamp(row.Get() + by * tenth, row.Min, row.Max));
+            var picked = row.Get();
             var dragging = false;
-            if (row.OnRelease)
+            bar.Picked += (share, done) =>
             {
-                own.DragStarted += () => dragging = true;
-                own.DragEnded += _ => { dragging = false; Set(own.Value); };
-            }
-            own.ValueChanged += v => { value.Text = Number(row, v); if (!dragging) Set(v); };
-            line.AddChild(own);
-            line.AddChild(value);
-            refresh.Add(() =>
-            {
-                if (!dragging) own.SetValueNoSignal(row.Get());
-                value.Text = Number(row, own.Value);
-            });
-            focus = own;
+                if (row.Why() is not null) return;
+                picked = At(share);
+                dragging = !done;
+                Draw(picked);
+                if (done || !row.OnRelease) Set(picked);
+            };
+            refresh.Add(() => { if (!dragging) Draw(row.Get()); });
         }
-        else if (row.Kind == SettingKind.Choice && row.Options.Length <= 4)
+        else if (row.Kind == SettingKind.Toggle)
         {
-            var segment = UiTheme.Row(4);
-            segment.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            for (var i = 0; i < row.Options.Length; i++)
-            {
-                var index = i;
-                var button = UiTheme.Button(T(row.Option(i)), () => Set(index));
-                button.ToggleMode = true;
-                buttons.Add(button);
-                segment.AddChild(button);
-            }
-            line.AddChild(segment);
+            var knob = new Switch { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+            value.AddChild(knob);
+            step = by => Set(by > 0 ? 1 : 0);
+            press = () => Set(row.Get() > 0.5 ? 0 : 1);
             refresh.Add(() =>
             {
-                for (var i = 0; i < buttons.Count; i++) buttons[i].SetPressedNoSignal(i == (int)row.Get());
+                knob.On = row.Get() > 0.5;
+                said.Text = T(knob.On ? "ui.on" : "ui.off");
             });
-            focus = buttons[0];
+        }
+        else if (count <= 4)
+        {
+            var parts = Segments(row, texts, i => Set(i), out var holder);
+            value.AddChild(holder);
+            step = by => Set(Math.Clamp((int)row.Get() + by, 0, count - 1));
+            press = () => Set(((int)row.Get() + 1) % count);
+            refresh.Add(() =>
+            {
+                for (var i = 0; i < parts.Count; i++) parts[i].SetPressedNoSignal(i == (int)row.Get());
+                said.Text = T(row.Option((int)row.Get()));
+            });
         }
         else
         {
-            var button = UiTheme.Button("", () => { });
-            button.CustomMinimumSize = new Vector2(240, 0);
-            button.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            button.SetMeta("single", true);
-            var count = row.Kind == SettingKind.Toggle ? 2 : row.Options.Length;
-            void Step(int by) => Set((((int)row.Get() + by) % count + count) % count);
-            button.Pressed += () => Step(1);
-            if (row.Kind == SettingKind.Choice)
-                button.GuiInput += happened =>
-                {
-                    var by = happened.IsActionPressed("ui_right") ? 1 : happened.IsActionPressed("ui_left") ? -1 : 0;
-                    if (by == 0 || button.Disabled) return;
-                    Step(by);
-                    button.AcceptEvent();
-                };
-            line.AddChild(button);
-            buttons.Add(button);
-            refresh.Add(() => button.Text = row.Kind == SettingKind.Toggle
-                ? T(row.Get() > 0.5 ? "ui.on" : "ui.off")
-                : $"‹ {T(row.Option((int)row.Get()))} ›");
-            focus = button;
+            var word = UiTheme.Label("", UiTheme.TileSize, true);
+            value.AddChild(word);
+            step = by => Set((((int)row.Get() + by) % count + count) % count);
+            press = () => step(1);
+            refresh.Add(() =>
+            {
+                word.Text = $"‹ {T(row.Option((int)row.Get()))} ›";
+                said.Text = "";
+            });
         }
 
-        refresh.Add(() =>
+        void Explain()
         {
             var why = row.Why();
             help.Text = why is null ? T(row.Help) : T(why);
-            name.Modulate = new Color(1, 1, 1, why is null ? 1 : 0.45f);
-            icon.Modulate = new Color(UiTheme.Ink, why is null ? 1 : 0.45f);
-            foreach (var button in buttons) button.Disabled = why is not null;
-            if (slider is not null) slider.Editable = why is null;
+        }
+        line.Pressed += () => press();
+        line.FocusEntered += Explain;
+        line.GuiInput += happened =>
+        {
+            var by = happened.IsActionPressed("ui_right", true) ? 1 : happened.IsActionPressed("ui_left", true) ? -1 : 0;
+            if (by == 0) return;
+            step(by);
+            line.AcceptEvent();
+        };
+        refresh.Add(() =>
+        {
+            var why = row.Why();
+            locked.Visible = why is not null;
+            name.Modulate = icon.SelfModulate = value.Modulate = new Color(1, 1, 1, why is null ? 1 : 0.45f);
+            if (line.HasFocus()) Explain();
         });
-        card.SetMeta("focus", focus);
-        list.AddChild(card);
-        return focus;
+        content.MinimumSizeChanged += () => line.CustomMinimumSize = new Vector2(content.GetCombinedMinimumSize().X + 36, RowHigh);
+        list.AddChild(line);
+        return line;
+    }
+
+    private static StyleBoxFlat Ring(Color color, int inset, int width)
+    {
+        var ring = new StyleBoxFlat { DrawCenter = false, BorderColor = color };
+        ring.SetBorderWidthAll(width);
+        ring.SetCornerRadiusAll(UiTheme.Corner - inset);
+        ring.SetExpandMarginAll(-inset);
+        return ring;
+    }
+
+    // the line under a row (.instel)
+    private static StyleBoxFlat Rule(Color fill) => new()
+    {
+        BgColor = fill, BorderColor = new Color(UiTheme.Ink, 0.22f), BorderWidthBottom = 3,
+    };
+
+    // the choices side by side in one frame (.keu), the chosen one green
+    private static List<Button> Segments(SettingRow row, Texts texts, Action<int> set, out Control holder)
+    {
+        var frame = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var box = UiTheme.Sheet(UiTheme.Paper, 0);
+        box.SetCornerRadiusAll(12);
+        box.SetContentMarginAll(UiTheme.Edge);
+        frame.AddThemeStyleboxOverride("panel", box);
+        var parts = UiTheme.Row(0);
+        frame.AddChild(parts);
+        var buttons = new List<Button>();
+        for (var i = 0; i < row.Options.Length; i++)
+        {
+            var index = i;
+            var button = new Button { Text = texts[new(row.Option(i))], ToggleMode = true, FocusMode = Control.FocusModeEnum.None };
+            UiTheme.SetSize(button, UiTheme.CapSize);
+            StyleBoxFlat Part(Color fill)
+            {
+                var part = new StyleBoxFlat { BgColor = fill, BorderColor = UiTheme.Ink, BorderWidthLeft = index == 0 ? 0 : 3 };
+                (part.ContentMarginLeft, part.ContentMarginRight, part.ContentMarginTop, part.ContentMarginBottom) = (15, 15, 9, 9);
+                return part;
+            }
+            var plain = Part(Colors.Transparent);
+            var green = Part(UiTheme.Green);
+            foreach (var state in (ReadOnlySpan<string>)["normal", "disabled"]) button.AddThemeStyleboxOverride(state, plain);
+            button.AddThemeStyleboxOverride("hover", Part(UiTheme.Yellow));
+            foreach (var state in (ReadOnlySpan<string>)["pressed", "hover_pressed"]) button.AddThemeStyleboxOverride(state, green);
+            foreach (var state in (ReadOnlySpan<string>)["font_color", "font_hover_color"]) button.AddThemeColorOverride(state, UiTheme.Ink);
+            foreach (var state in (ReadOnlySpan<string>)["font_pressed_color", "font_hover_pressed_color"]) button.AddThemeColorOverride(state, UiTheme.Paper);
+            button.Pressed += () => set(index);
+            buttons.Add(button);
+            parts.AddChild(button);
+        }
+        holder = frame;
+        return buttons;
     }
 
     private static string Number(SettingRow row, double value) => row.Unit switch
@@ -258,4 +402,79 @@ public static class SettingsPage
         // never a percentage: the rest on a scale of ten
         _ => $"{Math.Round((value - row.Min) / (row.Max - row.Min) * 10):0}",
     };
+
+    // the switch (.sw): 93 by 48; off has the raster and the knob on the left, on is green with the knob on the right
+    private sealed partial class Switch : Control
+    {
+        private bool _on;
+
+        public Switch()
+        {
+            CustomMinimumSize = new Vector2(93, 48);
+            MouseFilter = MouseFilterEnum.Ignore;
+        }
+
+        public bool On
+        {
+            get => _on;
+            set { _on = value; QueueRedraw(); }
+        }
+
+        public override void _Draw()
+        {
+            var box = new StyleBoxFlat { BgColor = _on ? UiTheme.Good : UiTheme.Paper2, BorderColor = UiTheme.Ink };
+            box.SetBorderWidthAll(UiTheme.Edge);
+            box.SetCornerRadiusAll(24);
+            DrawStyleBox(box, new Rect2(Vector2.Zero, Size));
+            if (!_on && !UiTheme.Calm)
+                for (var x = 15; x < Size.X - 12; x += 9)
+                for (var y = 12; y < Size.Y - 9; y += 9)
+                    DrawCircle(new Vector2(x, y), 1.65f, new Color(UiTheme.Ink, 0.55f));
+            var centre = new Vector2(_on ? Size.X - 24 : 24, Size.Y / 2);
+            DrawCircle(centre, 16, UiTheme.Ink, true, -1, true);
+            DrawCircle(centre, 12, UiTheme.Paper, true, -1, true);
+        }
+    }
+
+    // a level in ten blocks (.sch); the mouse picks a place along it
+    private sealed partial class LevelBar : Control
+    {
+        private const int Count = 10, Wide = 22, Gap = 5;
+        private double _share;
+        private bool _held;
+
+        /// <summary>The place picked from 0 to 1, and whether the button is let go.</summary>
+        public event Action<double, bool>? Picked;
+
+        public LevelBar() => CustomMinimumSize = new Vector2(Count * (Wide + Gap) - Gap, 36);
+
+        public double Share
+        {
+            set { _share = value; QueueRedraw(); }
+        }
+
+        public override void _Draw()
+        {
+            var filled = (int)Math.Round(_share * Count);
+            for (var i = 0; i < Count; i++)
+            {
+                var box = new StyleBoxFlat { BgColor = i < filled ? UiTheme.Good : UiTheme.Paper, BorderColor = UiTheme.Ink };
+                box.SetBorderWidthAll(3);
+                box.SetCornerRadiusAll(3);
+                DrawStyleBox(box, new Rect2(i * (Wide + Gap), 0, Wide, Size.Y));
+            }
+        }
+
+        public override void _GuiInput(InputEvent happened)
+        {
+            if (happened is InputEventMouseButton { ButtonIndex: MouseButton.Left } click)
+            {
+                _held = click.Pressed;
+                Picked?.Invoke(Math.Clamp(click.Position.X / Size.X, 0, 1), !click.Pressed);
+            }
+            else if (_held && happened is InputEventMouseMotion move) Picked?.Invoke(Math.Clamp(move.Position.X / Size.X, 0, 1), false);
+            else return;
+            AcceptEvent();
+        }
+    }
 }
