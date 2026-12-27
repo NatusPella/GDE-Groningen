@@ -299,7 +299,7 @@ public static class TrafficTests
                || network.Signals.Colour(line, sim.TickCount * Simulation.TickSeconds + 10) != SignalColour.Red) sim.Step();
         var car = traffic.Place(edge, 0, VehicleKind.Car, sim.Random);
         var waited = false;
-        for (var i = 0; i < 30 * 60 && View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) > 3; i++)
+        for (var i = 0; i < 30 * 60 && View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) > 6; i++)
         {
             sim.Step();
             var v = View(traffic, car);
@@ -308,7 +308,7 @@ public static class TrafficTests
             if (!waited) Check.That(v.Position.X < -6, $"ran the red light at {v.Position.X:F1}");
         }
         Check.That(waited, "never waited");
-        Check.That(View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) <= 3, "never crossed on green");
+        Check.That(View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) <= 6, "never crossed on green");
     }
 
     [Test]

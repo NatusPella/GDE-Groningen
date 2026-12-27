@@ -1,6 +1,7 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.World;
 
 namespace Gde.Traffic;
 
@@ -24,7 +25,9 @@ public sealed record TrafficSettings
 /// </summary>
 public sealed partial class TrafficSystem : ISystem
 {
-    private const int RouteLength = 16;
+    private const int RouteLength = 16, Behind = 24, Window = 48;
+    /// <summary>Half the window a path is smoothed over (<see cref="Bends"/>): bike, car, lorry or bus.</summary>
+    private const double BikeBend = 6, CarBend = 6.5, LongBend = 10;
 
     private struct Vehicle
     {
@@ -32,7 +35,9 @@ public sealed partial class TrafficSystem : ISystem
         public bool Alive, Braking, AtLight;
         public VehicleKind Kind;
         public double S, Speed, Target, Cruise, Lateral;
-        public int RouteCount, Variant, Previous;
+        public int RouteCount, Variant, Previous, BehindCount;
+        /// <summary>Radians still to turn after turning round in the road.</summary>
+        public float Swing;
         public float Wait, YieldWait, ObstacleWait, HeldFor;
         /// <summary>Metres extra to the right while making way for a siren.</summary>
         public float Aside;
@@ -47,6 +52,8 @@ public sealed partial class TrafficSystem : ISystem
     private readonly TrafficSettings _settings;
     private readonly Vehicle[] _vehicles;
     private readonly int[] _routes;
+    // the edges a vehicle has left, the last one first
+    private readonly int[] _behind;
     private readonly VehicleView[] _views;
     private bool[] _closed;
     private readonly List<(double X, double Y, double Radius)> _closures = [];
@@ -72,6 +79,7 @@ public sealed partial class TrafficSystem : ISystem
         var capacity = _settings.MaxCars + _settings.MaxBikes;
         _vehicles = new Vehicle[capacity];
         _routes = new int[capacity * RouteLength];
+        _behind = new int[capacity * Behind];
         _views = new VehicleView[capacity];
         _closed = new bool[network.EdgeCount];
         InitDriving(capacity);
@@ -113,6 +121,14 @@ public sealed partial class TrafficSystem : ISystem
             if (kept == 0) { vehicle.Alive = false; continue; }
             vehicle.RouteCount = kept;
             if (vehicle.Previous >= 0) vehicle.Previous = Same(old, vehicle.Previous);
+            var trail = 0;
+            while (trail < vehicle.BehindCount)
+            {
+                var e = Same(old, _behind[v * Behind + trail]);
+                if (e < 0) break;
+                _behind[v * Behind + trail++] = e;
+            }
+            vehicle.BehindCount = trail;
             if (vehicle.ClearedController >= 0)
             {
                 var was = old.Signals.Controllers[vehicle.ClearedController];
@@ -198,7 +214,8 @@ public sealed partial class TrafficSystem : ISystem
             ClearedController = -1,
         };
         _routes[slot * RouteLength] = edge;
-        Locate(slot, out var x, out var y, out _, out _);
+        _routes[slot * RouteLength] = edge;
+        Rough(slot, out var x, out var y);
         var variant = Gde.Vehicles.TrafficLooks.Variant((int)(random.Next() & 0x7fffffff), ProfileAt?.Invoke(x, y) ?? Fleet?.ProfileIndex(x, y) ?? 0,
             (int)(Conditions?.Invoke().Hour ?? 12));
         _vehicles[slot].Variant = variant;
@@ -239,7 +256,7 @@ public sealed partial class TrafficSystem : ISystem
             if (vehicle.Kind != VehicleKind.Car || vehicle.Speed > TakeSpeed
                 || (x - player.Position.X) * (x - player.Position.X) + (y - player.Position.Y) * (y - player.Position.Y) > TakeReach * TakeReach) return;
             vehicle.Alive = false;
-            context.Publish(new TrafficCarTaken(player.Id, new WorldPos(x, y, player.Position.Height), Math.Atan2(dy, dx), vehicle.Variant));
+            context.Publish(new TrafficCarTaken(player.Id, new WorldPos(x, y, player.Position.Height), Math.Atan2(dy, dx) + vehicle.Swing, vehicle.Variant));
             BuildViews();
             return;
         }
@@ -363,19 +380,63 @@ public sealed partial class TrafficSystem : ISystem
             ref var vehicle = ref _vehicles[v];
             if (!vehicle.Alive) continue;
             Locate(v, out var x, out var y, out var dx, out var dy);
-            _views[_viewCount++] = new VehicleView(vehicle.Id, vehicle.Kind, new WorldPos(x, y), Math.Atan2(dy, dx), vehicle.Speed, vehicle.Braking, vehicle.Variant);
+            _views[_viewCount++] = new VehicleView(vehicle.Id, vehicle.Kind, new WorldPos(x, y), Math.Atan2(dy, dx) + vehicle.Swing, vehicle.Speed, vehicle.Braking, vehicle.Variant);
         }
     }
 
-    /// <summary>Position in the world, to the right of the centre line by the vehicle's lateral offset.</summary>
-    private void Locate(int v, out double x, out double y, out double dx, out double dy)
+    private double Bend(in Vehicle v) => v.Kind == VehicleKind.Bike ? BikeBend : v.Rear > 3.5f ? LongBend : CarBend;
+
+    /// <summary>Roughly where a vehicle is, on the straight of its edge: for who is near.</summary>
+    private void Rough(int v, out double x, out double y)
     {
         var e = _routes[v * RouteLength];
         var from = _network.Nodes[_network.Edges[e].From];
-        (dx, dy) = (_network.DirX[e], _network.DirY[e]);
         var s = _vehicles[v].S;
         var side = _vehicles[v].Lateral;
-        x = from.X + dx * s - dy * side;
-        y = from.Y + dy * s + dx * side;
+        x = from.X + _network.DirX[e] * s - _network.DirY[e] * side;
+        y = from.Y + _network.DirY[e] * s + _network.DirX[e] * side;
+    }
+
+    /// <summary>
+    /// Where a vehicle is drawn: on its lane, right of the centre line by its lateral offset, with the corners of
+    /// the road as curves it can drive.
+    /// </summary>
+    private void Locate(int v, out double x, out double y, out double dx, out double dy)
+    {
+        ref var me = ref _vehicles[v];
+        var at = v * RouteLength;
+        double half = Bend(me), from = me.S - half, to = me.S + half, side = me.Lateral;
+
+        // the edges under the window: some that were left, then the route
+        var back = 0;
+        var start = 0.0;
+        while (start > from && back < me.BehindCount && back < Window / 2) start -= _network.Edges[_behind[v * Behind + back++]].Length;
+        Span<int> edges = stackalloc int[Window];
+        var count = 0;
+        for (var i = back - 1; i >= 0; i--) edges[count++] = _behind[v * Behind + i];
+        var end = 0.0;
+        for (var i = 0; i < me.RouteCount && count < Window && (i == 0 || end < to); i++)
+        {
+            edges[count++] = _routes[at + i];
+            end += _network.Edges[_routes[at + i]].Length;
+        }
+        var before = back < me.BehindCount ? _behind[v * Behind + back] : edges[0];
+        var taken = count - back;
+        var after = taken < me.RouteCount ? _routes[at + taken] : edges[count - 1];
+
+        Span<double> along = stackalloc double[Window + 1];
+        Span<double> px = stackalloc double[Window + 1];
+        Span<double> py = stackalloc double[Window + 1];
+        var distance = start;
+        for (var j = 0; j <= count; j++)
+        {
+            var into = j > 0 ? edges[j - 1] : before;
+            var onward = j < count ? edges[j] : after;
+            var node = _network.Nodes[j < count ? _network.Edges[edges[j]].From : _network.Edges[edges[j - 1]].To];
+            along[j] = distance;
+            (px[j], py[j]) = Bends.Miter(node.X, node.Y, _network.DirX[into], _network.DirY[into], _network.DirX[onward], _network.DirY[onward], side);
+            if (j < count) distance += _network.Edges[edges[j]].Length;
+        }
+        (x, y, dx, dy) = Bends.Smooth(along[..(count + 1)], px[..(count + 1)], py[..(count + 1)], me.S, half);
     }
 }

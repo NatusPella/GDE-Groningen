@@ -651,10 +651,23 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     }
 
     /// <summary>Moves the target along its path; true at the end.</summary>
+    private const double ChaseBend = 7;
+
     private static bool Advance(State state, double metres)
     {
         var path = state.Task!.Path;
         state.Along += metres;
+        var total = PathLength(path);
+        // corners as curves; the ends stay where the path has them
+        var half = Math.Min(ChaseBend, Math.Min(state.Along, total - state.Along));
+        if (half > 0.01 && path.Length is > 2 and <= 256)
+        {
+            Span<double> at = stackalloc double[path.Length], x = stackalloc double[path.Length], y = stackalloc double[path.Length];
+            for (var i = 0; i < path.Length; i++)
+                (at[i], x[i], y[i]) = (i == 0 ? 0 : at[i - 1] + Math.Sqrt(Math.Pow(path[i].X - path[i - 1].X, 2) + Math.Pow(path[i].Y - path[i - 1].Y, 2)), path[i].X, path[i].Y);
+            (state.TargetX, state.TargetY, _, _) = Gde.World.Bends.Smooth(at, x, y, state.Along, half);
+            return false;
+        }
         var left = state.Along;
         for (var i = 1; i < path.Length; i++)
         {
