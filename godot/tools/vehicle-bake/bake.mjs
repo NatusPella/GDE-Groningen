@@ -107,7 +107,7 @@ for (const m of MODELLEN) for (const old of [false, true]) {
 
 // the order of Surface and Motion in MeshBuilder.cs
 const S = { paint: 0, matte: 1, glass: 2, head: 3, tail: 4, left: 5, right: 6, beaconA: 7, beaconB: 8, lit: 9, nav: 10, sign: 11, chrome: 12 };
-const M = { still: 0, wheel: 1, steered: 2, rotorUp: 3, rotorForward: 4, leg: 5, arm: 6, bucket: 7 };
+const M = { still: 0, wheel: 1, steered: 2, rotorUp: 3, rotorForward: 4, leg: 5, arm: 6, bucket: 7, pedalLeft: 8, pedalRight: 9, bumper: 10, crank: 11 };
 const byHex = new Map([[0xf2efe4, S.head], [0xf2ead2, S.nav], [0xff2a1a, S.nav], [0x26ff5a, S.nav], [0xa3211b, S.tail], [0xd8452f, S.tail], [0xfa3226, S.tail], [0xd74042, S.nav], [0x2ed05a, S.nav],
   [0xd9822b, 'indicator'], [0x2f6bff, 'beacon'], [0x1d55ff, 'beacon'], [0xb9bcbf, S.chrome], [0x9ea2a6, S.chrome]]);
 const stats = new Map();
@@ -126,6 +126,8 @@ function flatten(group, { far = false, rider = false, key = '' } = {}) {
   }
   if (ud.heli) { tag(ud.heli.rotor, M.rotorUp); tag(ud.heli.tail, M.wheel); }
   if (ud.prop) tag(ud.prop, M.rotorForward);
+  if (ud.riderLegs) { tag(ud.riderLegs.legs[0], M.pedalLeft); tag(ud.riderLegs.legs[1], M.pedalRight); }
+  if (ud.crank) tag(ud.crank, M.crank);
   if (ud.zetArm) {
     ud.zetArm(0, 0);
     group.traverse((o) => { // the arm and, inside it, the bucket: the only nested groups of the loader
@@ -236,6 +238,117 @@ function model(key, spec, options = {}) {
   });
 }
 
+// --- lettering ------------------------------------------------------------------
+
+// The signs of the JavaScript game are canvas textures, which the pack leaves out. Here they are pixel letters laid on
+// the body, part of the same mesh. Only invented names (game/js/models3d_vehicles.js).
+const GLYPHS = {
+  A: '01110 10001 10001 11111 10001 10001 10001', B: '11110 10001 11110 10001 10001 10001 11110', C: '01111 10000 10000 10000 10000 10000 01111',
+  E: '11111 10000 11110 10000 10000 10000 11111', L: '10000 10000 10000 10000 10000 10000 11111', M: '10001 11011 10101 10101 10001 10001 10001',
+  N: '10001 11001 10101 10011 10001 10001 10001', S: '01111 10000 01110 00001 00001 00001 11110', T: '11111 00100 00100 00100 00100 00100 00100',
+  U: '10001 10001 10001 10001 10001 10001 01110', V: '10001 10001 10001 10001 10001 01010 00100', '&': '01100 10010 01100 01000 10101 10010 01101',
+  1: '00100 01100 00100 00100 00100 00100 01110', 2: '01110 10001 00001 00010 00100 01000 11111', ' ': '000 000 000 000 000 000 000',
+};
+
+// the outermost surface seen along an axis (0: sideways, 2: from behind), or null past the body
+function reach(tris, axis, sign, u, v) {
+  const across = axis === 0 ? 2 : 0;
+  let best = null;
+  for (const t of tris) {
+    if (t.motion) continue;
+    const at = (i, k) => t.p[i * 3 + k];
+    const [au, av, bu, bv, cu, cv] = [at(0, across), at(0, 1), at(1, across), at(1, 1), at(2, across), at(2, 1)];
+    const d = (bv - cv) * (au - cu) + (cu - bu) * (av - cv);
+    if (Math.abs(d) < 1e-9) continue;
+    const a = ((bv - cv) * (u - cu) + (cu - bu) * (v - cv)) / d, b = ((cv - av) * (u - cu) + (au - cu) * (v - cv)) / d;
+    if (a < 0 || b < 0 || a + b > 1) continue;
+    const depth = a * at(0, axis) + b * at(1, axis) + (1 - a - b) * at(2, axis);
+    if (best === null || depth * sign > best * sign) best = depth;
+  }
+  return best;
+}
+
+// text centred on (mid, height) of a face; side 'left', 'right' or 'back' (+X is left, +Z forward)
+function letters(tris, text, side, mid, height, width, colour) {
+  const rows = [...text].map((c) => GLYPHS[c].split(' '));
+  const columns = rows.reduce((n, g) => n + g[0].length + 1, -1);
+  const px = width / columns;
+  const [axis, sign, step] = side === 'left' ? [0, 1, -1] : side === 'right' ? [0, -1, 1] : [2, -1, -1];
+  const out = [];
+  let column = 0;
+  for (const glyph of rows) {
+    glyph.forEach((row, r) => {
+      for (let from = 0; from < row.length; from++) {
+        if (row[from] !== '1') continue;
+        let to = from;
+        while (row[to + 1] === '1') to++;
+        const u = (c) => mid + step * (c * px - width / 2);
+        const [u0, u1] = [u(column + from), u(column + to + 1)];
+        const [v1, v0] = [height + (3.5 - r) * px, height + (2.5 - r) * px];
+        const corner = (uu, vv) => {
+          const hit = reach(tris, axis, sign, uu, vv);
+          if (hit === null) return null;
+          return axis === 0 ? [hit + sign * 0.015, vv, uu] : [uu, vv, hit + sign * 0.015];
+        };
+        const q = [corner(u0, v0), corner(u1, v0), corner(u1, v1), corner(u0, v1)];
+        from = to;
+        if (q.some((c) => !c)) continue;
+        for (const [a, b, c] of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) {
+          // front is where (c - a) x (b - a) points
+          const e = c.map((x, i) => x - a[i]), f = b.map((x, i) => x - a[i]);
+          const n = axis === 0 ? e[1] * f[2] - e[2] * f[1] : e[0] * f[1] - e[1] * f[0];
+          out.push({ p: n * sign > 0 ? [...a, ...b, ...c] : [...a, ...c, ...b], c: [...colour, 255], surface: S.matte, motion: 0, pivot: [0, 0, 0] });
+        }
+      }
+    });
+    column += glyph[0].length + 1;
+  }
+  return out;
+}
+
+const SIGNS = {
+  ambulance: (t) => [...['left', 'right'].flatMap((s) => letters(t, 'AMBULANCE', s, -0.95, 1.68, 2.4, [200, 16, 46])),
+    ...letters(t, '112', 'back', 0, 1.62, 0.6, [200, 16, 46]), ...letters(t, 'AMBULANCE', 'back', 0, 1.3, 1.3, [200, 16, 46])],
+  tankwagen: (t) => ['left', 'right'].flatMap((s) => letters(t, 'US MEM VET', s, -1.2, 1.75, 3.0, [244, 242, 236])),
+  fjordfrituur: (t) => ['left', 'right'].flatMap((s) => letters(t, 'TAM & TES', s, -0.5, 2.0, 2.2, [31, 79, 143])),
+};
+
+// The front bumper of a road vehicle, so it can hang loose when the front is badly dented (the shader).
+function markBumper(tris) {
+  let front = -1e9;
+  for (const t of tris) front = Math.max(front, t.p[2], t.p[5], t.p[8]);
+  for (const t of tris) {
+    const low = [1, 4, 7].every((i) => t.p[i] > 0.25 && t.p[i] < 0.8), ahead = [2, 5, 8].every((i) => t.p[i] > front - 0.22);
+    if (low && ahead && !t.motion && t.surface !== S.glass) t.motion = M.bumper;
+  }
+}
+
+// --- a light version -------------------------------------------------------------
+
+// For the models the JavaScript game has no light version of: corners in the same cell become one, and what collapses goes.
+function simplify(tris, cell) {
+  const points = new Map(), keys = [];
+  for (const t of tris) {
+    keys.push([0, 1, 2].map((i) => {
+      const p = t.p.slice(i * 3, i * 3 + 3), k = `${p.map((x) => Math.round(x / cell))}|${t.motion}|${t.pivot}`;
+      const sum = points.get(k) || points.set(k, [0, 0, 0, 0]).get(k);
+      for (let j = 0; j < 3; j++) sum[j] += p[j];
+      sum[3]++;
+      return k;
+    }));
+  }
+  const seen = new Set();
+  return tris.flatMap((t, i) => {
+    const [a, b, c] = keys[i];
+    if (a === b || b === c || a === c) return [];
+    // the same three corners facing the same way once
+    const turned = [[a, b, c], [b, c, a], [c, a, b]].map((x) => x.join(';')).sort()[0];
+    if (seen.has(turned)) return [];
+    seen.add(turned);
+    return [{ ...t, p: keys[i].flatMap((k) => { const s = points.get(k); return [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; }) }];
+  });
+}
+
 // --- output --------------------------------------------------------------------
 
 const SCALE = 0.004; // m per unit of the 16 bit positions: 131 m either way, longer than any ship
@@ -265,9 +378,22 @@ const models = {};
 const failed = [];
 function add(key, spec, options = {}, extra = {}) {
   try {
+    const two = !!(spec.isBike || spec.isScooter);
     let near = model(key, spec, options), far = model(key, spec, { ...options, far: true });
-    const two = spec.isBike || spec.isScooter;
     let rider = two ? model(key, spec, { ...options, rider: true }) : null;
+    if (SIGNS[key]) {
+      const sign = SIGNS[key](near);
+      near = near.concat(sign);
+      if (far !== near) far = far.concat(sign);
+    }
+    if (!spec.isBike && !spec.isScooter && !spec.isBoat && !spec.isPlane && !spec.isHeli && !options.group && !spec.model.kar && spec.model.name !== 'aanhanger') {
+      markBumper(near);
+      markBumper(far);
+    }
+    // motorbikes, trailers and trains have no light version of their own
+    const cell = two ? 0.09 : 0.28;
+    const plain = near.length > 500 && far.length > near.length * 0.8;
+    if (plain) far = simplify(near, cell);
     if (spec.model.kar) { // a cart's origin is its (first) axle, as the simulation has it
       const dz = -Math.max(...near.filter((t) => t.motion === M.wheel).map((t) => t.pivot[2]));
       near = shift(near, dz); far = shift(far, dz);
@@ -276,7 +402,8 @@ function add(key, spec, options = {}, extra = {}) {
     models[key] = { near: blob(near), far: blob(far), wheel, ...extra };
     if (rider) {
       models[key].rider = blob(rider);
-      models[key].riderFar = blob(far.concat(rider.filter((t) => t.rider)));
+      const person = rider.filter((t) => t.rider);
+      models[key].riderFar = blob(far.concat(person.length > 500 ? simplify(person, cell) : person));
     }
   } catch (e) {
     failed.push(`${key}: ${e.stack.split('\n').slice(0, 3).join(' ')}`);
@@ -293,13 +420,47 @@ const tractorUnit = (spec) => ({
     return g;
   },
 });
-for (const [key, spec] of Object.entries(specs)) add(key, spec, key.startsWith('vrachttrekker') ? tractorUnit(spec) : {});
+// the articulated city bus in its two units; the rear one with its origin in its own middle, the joint at its front
+const rearUnit = (spec) => ({
+  group: (paint) => {
+    const g = build(spec, paint), rear = g.userData.busRear;
+    rear.parent.remove(rear);
+    rear.position.set(spec.model.trailer / 2, 0, 0);
+    rear.rotation.set(0, 0, 0);
+    rear.userData.wheels ||= [];
+    return rear;
+  },
+});
+for (const [key, spec] of Object.entries(specs)) add(key, spec, key.startsWith('vrachttrekker') || key === 'stadsbus' ? tractorUnit(spec) : {});
+add('stadsbus-achter', specs.stadsbus, rearUnit(specs.stadsbus));
 
 // the jets and gliders high over the city are the plane without its propeller (ambientaircraft3d.js)
 add('overvlieger', specs.kist, { group: (paint) => { const g = build(specs.kist, paint); g.userData.prop.parent.remove(g.userData.prop); delete g.userData.prop; return g; } });
 
-// rail carriages: every segment of every train type, long side along Z
-for (const [type, cfg] of Object.entries(TRAIN_TYPES)) {
+// the police horse with its rider, in every coat the force rides (policemounts.js)
+const { buildHorseMesh } = await js('countryside.js');
+(await js('models3d_vehicles.js')).setHorseMeshBuilder(buildHorseMesh);
+for (const coat of [0, 3, 1]) {
+  add(coat ? `politiepaard-${coat}` : 'politiepaard', { isBike: true, _mount: 'horse', model: { name: 'horse', len: 2.4, wid: 0.75, color: '#6b3f22', rider: '#1c3fae', coat } },
+    { group: (paint) => build({ _mount: 'horse', model: { name: 'horse', len: 2.4, wid: 0.75, color: paint || '#6b3f22', rider: '#1c3fae', coat } }, paint) });
+}
+// the hot air balloon (skyprops3d.js), without the flame: that only shows while the burner is on
+const { buildBalloon } = await js('skyprops3d.js');
+for (const [i, seed] of [7, 11, 23].entries()) {
+  add(`luchtballon-${i}`, { model: { name: 'balloon' } }, { group: () => {
+    const g = buildBalloon({ seed });
+    g.traverse((o) => { if (o.isMesh && o.material.opacity === 0) o.visible = false; });
+    return g;
+  } });
+}
+
+// rail carriages: every segment of every train type, long side along Z. The goods train and the museum steam train of
+// the story are not exported by railway.js, so their table is read from its source.
+const railSource = fs.readFileSync(new URL('game/js/railway.js', root), 'utf8');
+const literal = (name) => railSource.match(new RegExp(`const ${name} = ([\\[{][\\s\\S]*?\\n[\\]}]);`))[1];
+const gtw = Function(`return (${literal('GTW_SEGMENTS')})`)();
+const missionTrains = Function('GTW_SEGMENTS', `return (${literal('MISSION_TRAIN_TYPES')})`)(gtw);
+for (const [type, cfg] of Object.entries({ ...TRAIN_TYPES, ...missionTrains })) {
   for (const seg of cfg.segments) {
     const key = `trein-${type}-${seg.kind}${seg.cab === 1 ? '-kop' : seg.cab === -1 ? '-staart' : ''}`;
     if (!models[key]) add(key, { model: { name: 'train' } }, { group: () => buildCar(cfg, seg) }, { length: seg.len });
