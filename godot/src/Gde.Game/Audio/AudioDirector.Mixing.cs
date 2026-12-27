@@ -1,3 +1,4 @@
+using Gde.Core;
 using Godot;
 
 namespace Gde.Game.Audio;
@@ -77,7 +78,7 @@ public sealed partial class AudioDirector
     }
 
     /// <summary>A sound of a film's staging (cutscene fx names).</summary>
-    public void PlayFx(string kind) => PlaySfx(kind switch
+    public void PlayFx(string kind, WorldPos? position = null, double gain = 1) => PlaySfx(kind switch
     {
         "bell" => "station_chime",
         "caw" => "dier_meeuw_1",
@@ -90,5 +91,5 @@ public sealed partial class AudioDirector
         "bonk" => "synth_punch",
         "fx" => "cutscene_hit_1",
         _ => kind,
-    });
+    }, position, gain);
 }

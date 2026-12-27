@@ -39,10 +39,9 @@ internal static class Shapes
     }
 
     /// <summary>A room around <paramref name="floor"/> (x and z), large enough to hold every camera of the scene.</summary>
-    public static Node3D Room(Rect2 floor, string set)
+    public static Node3D Room(Rect2 floor, string set, float height = 2.9f)
     {
         var room = new Node3D();
-        const float height = 2.9f;
         var def = PropShapes.Set(set);
         var centre = floor.GetCenter();
         var wall = new Color((uint)(def.Wall << 8 | 0xff));
@@ -55,6 +54,7 @@ internal static class Shapes
         Add(new Vector3(floor.Size.X, 0.1f, floor.Size.Y), new Vector3(centre.X, -0.05f, centre.Y), new Color((uint)(def.Floor << 8 | 0xff)));
         foreach (var x in new[] { floor.Position.X, floor.End.X }) Add(new Vector3(0.1f, height, floor.Size.Y), new Vector3(x, height / 2, centre.Y), wall);
         foreach (var z in new[] { floor.Position.Y, floor.End.Y }) Add(new Vector3(floor.Size.X, height, 0.1f), new Vector3(centre.X, height / 2, z), wall.Darkened(0.08f));
+        Add(new Vector3(floor.Size.X, 0.1f, floor.Size.Y), new Vector3(centre.X, height + 0.05f, centre.Y), wall.Lightened(0.35f));
         if (def.Window) Add(new Vector3(1.4f, 1.0f, 0.02f), new Vector3(centre.X, 1.55f, floor.End.Y - 0.07f), new Color(0.75f, 0.85f, 0.95f));
         foreach (var (side, along, parts) in def.Fixtures)
         {

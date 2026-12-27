@@ -54,7 +54,8 @@ public partial class Main
         var seconds = Guest ? GetProcessDeltaTime() : Simulation.TickSeconds;
         TalkTick(seconds);
         // without a screen (a benchmark) there is no stage
-        _stage?.Tick(_people, _fleet, Focus, _driving || Carried, seconds);
+        // the story's people and the companion are in the film, not beside it
+        if (!(_director?.Filming ?? false)) _stage?.Tick(_people, _fleet, Focus, _driving || Carried, seconds);
         if (_retry is not { } retry) return;
         if (retry.Ticks > 0) _retry = retry with { Ticks = retry.Ticks - 1 };
         else

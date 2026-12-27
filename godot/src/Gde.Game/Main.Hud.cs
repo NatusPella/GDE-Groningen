@@ -1,3 +1,4 @@
+using Gde.Cutscenes;
 using Gde.Core;
 using Gde.Game.Audio;
 using Gde.Story;
@@ -136,10 +137,19 @@ public partial class Main
         // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
         var on = Gde.Services.AgendaRules.SoundAt(_session.Services.Catalog, Focus, _session.Clock.Day, _session.Clock.Hour, out var gain);
         var fair = on?.Kind.Sound == "kermis";
-        _audio.SetEnvironment(Surroundings(delta) with
+        var around = Surroundings(delta) with
         {
             Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
-        });
+        };
+        // a film sounds like its own scene, and the player's car and feet are not in it
+        var film = _director is { Filming: true } playing ? playing : null;
+        _audio.SetEnvironment(film?.Ambience is { } ambience ? FilmSurroundings.Of(ambience, around) : around);
+        _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music);
+        if (film is not null)
+        {
+            _audio.SetVehicle(null);
+            _audio.SetAircraft(null);
+        }
         _sinceHeight += delta;
         TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
         var near = 0;
@@ -147,7 +157,7 @@ public partial class Main
         else foreach (var car in _session.Traffic.Vehicles)
             if (near < _nearTraffic.Length && car.Kind != VehicleKind.Bike && Math.Abs(car.Position.X - FocusX) < 40 && Math.Abs(car.Position.Y - FocusY) < 40)
                 _nearTraffic[near++] = new TrafficSound(car.Position, car.Speed, EngineKind.Petrol);
-        _audio.SetTraffic((Guest ? _guestTraffic : _nearTraffic).AsSpan(0, near));
+        _audio.SetTraffic((Guest ? _guestTraffic : _nearTraffic).AsSpan(0, film is null ? near : 0));
         _sirens.AsSpan(0, _sirenCount).CopyTo(_allSirens);
         var sirens = _sirenCount + (_servicesView?.CopySirens(_allSirens.AsSpan(_sirenCount)) ?? 0);
         _audio.SetSirens(_allSirens.AsSpan(0, sirens));
@@ -159,7 +169,7 @@ public partial class Main
                     _nearTrains[trains++] = new TrainSound(train.Position, train.Speed);
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
-        if (_driving) return;
+        if (_driving || film is not null) return;
         _audio.PhotoMode = _photo.Active;
         _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching);
         var people = 0;

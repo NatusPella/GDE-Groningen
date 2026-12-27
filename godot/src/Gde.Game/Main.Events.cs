@@ -81,8 +81,6 @@ public partial class Main
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
-                // the city first; the player stays where the story starts
-                if (cued.Scene == "C00.1") _director.Prologue("montage");
                 break;
             case GearRefused gear when gear.Player == Me:
                 _hud?.Say("vehicle.msg.gear_refused");

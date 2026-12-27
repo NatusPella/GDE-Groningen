@@ -1,3 +1,4 @@
+using Gde.Cutscenes;
 using Gde.Environment;
 using Gde.World;
 using Godot;
@@ -40,6 +41,9 @@ public partial class AtmosphereDirector : Node3D
 
     /// <summary>Lightning is heard but does not light up (reduce motion).</summary>
     public bool NoFlashes { get; set; }
+
+    /// <summary>The light of the film shot on screen, laid over that of the clock and the weather; null outside films.</summary>
+    public ShotLight? Film { get; set; }
 
     private static bool _registered;
 
@@ -272,6 +276,8 @@ public partial class AtmosphereDirector : Node3D
         _environment.AmbientLightEnergy = mood.AmbientEnergy * 0.7f * (1 + overcast * 0.2f * day) + flash;
         _environment.TonemapExposure = mood.Exposure;
 
+        if (Film is { } film) Grade(film, camera, elevation);
+
         var grey = Grey(mood.Fog);
         var fog = mood.Fog.Lerp(grey, overcast * 0.6f) * Haze(weather.Region);
         // high above the street you look over the mist
@@ -302,6 +308,7 @@ public partial class AtmosphereDirector : Node3D
         var grade = Looks.WorldGrade(elevation, overcast, mist, rain, summer.Heat, summer.Glow, ColourBlind);
         var mix = (float)Math.Min(1, strength);
         _environment.AdjustmentSaturation = mood.Saturation * (1 - 0.12f * overcast) * Mathf.Lerp(1, (float)grade.SatMul, mix);
+        if (Film?.Saturation is { } saturation) _environment.AdjustmentSaturation *= (float)saturation;
         _environment.AdjustmentContrast = mood.Contrast * Mathf.Lerp(1, (float)grade.ConMul, mix);
         _environment.AdjustmentColorCorrection = _grade.At(elevation, grade, rain, strength);
         _vignette.SetShaderParameter("grain", (float)(grade.Grain * strength));
@@ -358,6 +365,40 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_wind", new Vector4(heading.X, heading.Y, sway, blades));
 
         _lamps.Update(originX, originY, camera.GlobalPosition, night, delta);
+    }
+
+    private void Grade(ShotLight film, Camera3D camera, double elevation)
+    {
+        var mix = (float)film.Mix;
+        if (film.Key is { } key)
+        {
+            if (key.Kelvin is { } kelvin) _light.LightColor = Tint(_light.LightColor, kelvin, mix);
+            _light.LightEnergy *= (float)(key.Intensity ?? 1);
+            // not under the moon: its height is not the director's to choose
+            if (elevation >= -3 && (key.Azimuth is not null || key.Elevation is not null))
+            {
+                var basis = camera.GlobalTransform.Basis;
+                var right = new Vector3(basis.X.X, 0, basis.X.Z).Normalized();
+                var toCamera = new Vector3(basis.Z.X, 0, basis.Z.Z).Normalized();
+                var (a, e) = (Mathf.DegToRad((float)(key.Azimuth ?? 30)), Mathf.DegToRad((float)(key.Elevation ?? 30)));
+                var from = (toCamera * MathF.Cos(a) + right * MathF.Sin(a)) * MathF.Cos(e) + Vector3.Up * MathF.Sin(e);
+                _light.Basis = Basis.LookingAt(-from.Normalized(), Vector3.Up);
+            }
+        }
+        if (film.Fill is { } fill)
+        {
+            if (fill.Kelvin is { } kelvin) _environment.AmbientLightColor = Tint(_environment.AmbientLightColor, kelvin, mix);
+            _environment.AmbientLightEnergy *= (float)(fill.Intensity ?? 1);
+        }
+        _environment.TonemapExposure *= (float)(film.Exposure ?? 1);
+    }
+
+    // the colour of the lamp, not its brightness
+    private static Color Tint(Color colour, double kelvin, float mix)
+    {
+        var (r, g, b) = ShotLight.Colour(kelvin);
+        var top = Math.Max(colour.R, Math.Max(colour.G, colour.B));
+        return colour.Lerp(new Color(r * top, g * top, b * top), mix);
     }
 
     /// <summary>The fog of this frame, for what has to stay readable in it.</summary>
