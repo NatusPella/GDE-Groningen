@@ -21,6 +21,15 @@ public enum InstanceKind : byte
     Plane, Oak, Beech, Ash, Maple, Chestnut, Alder, PollardWillow, FruitTree,
     /// <summary>A tuft of reed and rough grass along a ditch.</summary>
     Reed,
+    /// <summary>Street detail and clutter (game/js/streetdetail.js, streetclutter.js, cityprops.js); front or length
+    /// along +X. Kinds with colour variants carry 1 + the variant in the scale of an instance.</summary>
+    GardenHedge, PicketFence, PlankFence, SiteFence, IndustrialFence, GardenPath,
+    Kliko, Bike, BikeCrate, BikeBags, BikeBasket, BikeDown, Scooter, BikeHoop,
+    Planter, PlanterFlowers, PlanterTree, Cabinet, LitterPillar, WasteColumn, StreetBollard, AdColumn,
+    Zone30Sign, PrioritySign, FietsstraatSign, ParkingSign, BusSign, Signpost, VergePost, Hectometer,
+    HayBale, TreeBed, MailBox, Carport, Pallets, ParkMeter, FacadePlant, DoorBench, Skip, HouseNumber,
+    SandwichBoard, Kiosk, Railing, CafeTable, CafeChair, Parasol, MarketStall,
+    Butts, Can, Cup, Flyer, BinBag, BikeWheel, Saddle, Sticker,
 }
 
 /// <summary>

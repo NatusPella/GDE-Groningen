@@ -7,7 +7,7 @@ namespace Gde.Game;
 /// Low-poly street furniture, one single-surface mesh per kind with vertex colours, drawn as multimeshes; the clumps of
 /// trees are 10 m tall at scale 1, things with a front face +Z. The single trees are in Nature.TreeMeshes.
 /// </summary>
-public static class Props
+public static partial class Props
 {
     private static readonly Color Metal = new(0.23f, 0.25f, 0.27f), Dark = new(0.13f, 0.14f, 0.16f), Wood = new(0.45f, 0.31f, 0.2f),
         Light = new(0.95f, 0.88f, 0.62f), Glass = new(0.55f, 0.68f, 0.72f);
@@ -48,6 +48,30 @@ public static class Props
             return this;
         }
 
+        /// <summary>A box turned by the basis around its own centre.</summary>
+        public Builder Turned(float x, float y, float z, float width, float height, float depth, Color color, Basis basis) =>
+            Append(new BoxMesh { Size = new Vector3(width, height, depth) }, new Transform3D(basis, new Vector3(x, y, z)), color);
+
+        /// <summary>A round bar from one point to another.</summary>
+        public Builder Bar(Vector3 from, Vector3 to, float radius, Color color)
+        {
+            var along = to - from;
+            var up = along.Normalized();
+            var side = up.Cross(Math.Abs(up.Z) < 0.9f ? Vector3.Back : Vector3.Right).Normalized();
+            return Append(new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = along.Length(), RadialSegments = 4, Rings = 0 },
+                new Transform3D(new Basis(side, up, side.Cross(up)), (from + to) / 2), color);
+        }
+
+        /// <summary>A drum or disc: a cylinder whose axis the basis turns (upright by default).</summary>
+        public Builder Drum(float x, float y, float z, float radius, float length, Color color, Basis? basis = null, int sides = 8, float topRadius = -1) =>
+            Append(new CylinderMesh { TopRadius = topRadius < 0 ? radius : topRadius, BottomRadius = radius, Height = length, RadialSegments = sides, Rings = 0 },
+                new Transform3D(basis ?? Basis.Identity, new Vector3(x, y, z)), color);
+
+        /// <summary>A tyre or rim: in the XY plane, or flat on the ground.</summary>
+        public Builder Hoop(float x, float y, float z, float radius, float thickness, Color color, bool flat = false) =>
+            Append(new TorusMesh { InnerRadius = radius - thickness, OuterRadius = radius + thickness, Rings = 10, RingSegments = 3 },
+                new Transform3D(flat ? Basis.Identity : new Basis(Vector3.Right, Mathf.Pi / 2), new Vector3(x, y, z)), color);
+
         public Builder Box(float x, float y, float z, float width, float height, float depth, Color color) =>
             Append(new BoxMesh { Size = new Vector3(width, height, depth) }, new Transform3D(Basis.Identity, new Vector3(x, y, z)), color);
 
@@ -79,6 +103,7 @@ public static class Props
     {
         if (kind == InstanceKind.Reed) return Nature.GreenMeshes.Reed();
         var b = new Builder();
+        if (kind >= InstanceKind.GardenHedge) return Street(b, kind).Build();
         switch (kind)
         {
             case InstanceKind.FarTree:
@@ -158,6 +183,7 @@ public static class Props
     /// <summary>How far a kind stays visible, in metres.</summary>
     public static float Range(InstanceKind kind) => kind switch
     {
+        _ when kind >= InstanceKind.GardenHedge => StreetRange(kind),
         _ when TreeSpecies.Of(kind) is not null => 900,
         InstanceKind.FarTree => 3000,
         InstanceKind.Lamp or InstanceKind.Mast or InstanceKind.CatenaryPole or InstanceKind.Column or InstanceKind.Shelter => 450,
