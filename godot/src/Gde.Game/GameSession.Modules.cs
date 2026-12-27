@@ -197,6 +197,12 @@ public sealed partial class GameSession
     {
         var plan = TrainPlan.Build(RailData.Load(WorldDirectory), transit.Timetable, File.ReadAllText(Path.Combine(dataDirectory, "transit", "network.json")));
         Trains = new TrainSystem(plan, Clock, Economy.Wallet);
+        Trains.Roam([.. transit.Lines.Select(l => new FreeLine(l.Name, l.Route,
+            [.. l.Stops.Where(s => !s.OffMap).Select(s => (s.Name, s.S))]))]);
+        World.Booms = (x, y, radius, found) => Trains.Booms(x, y, radius, found, World.GroundHeight);
+        Traffic.Crossings = Trains.StopAhead;
+        // the rails of the province lie on the terrain, those of the city on their lifts
+        Simulation.Add(new TrainContactSystem(Trains, Vehicles, Pedestrians, (x, y) => World.Terrain!.TerrainHeight(x, y) + transit.RailHeight(x, y)));
         Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index-provincie.json")));
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));

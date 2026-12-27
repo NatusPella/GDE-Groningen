@@ -87,7 +87,16 @@ public sealed class GameWorld : IVehicleWorld
 
     public void Cars(Func<ReadOnlySpan<WorldPos>> cars) => _cars = cars;
 
-    public int Gates(double x, double y, double radius, Span<Obstacle> found) => Terrain?.Gates(x, y, radius, found) ?? 0;
+    public delegate int BoomQuery(double x, double y, double radius, Span<Obstacle> found);
+
+    /// <summary>The lowered booms of the level crossings (the trains close them).</summary>
+    public BoomQuery? Booms { get; set; }
+
+    public int Gates(double x, double y, double radius, Span<Obstacle> found)
+    {
+        var count = Terrain?.Gates(x, y, radius, found) ?? 0;
+        return count + (Booms?.Invoke(x, y, radius, found[count..]) ?? 0);
+    }
 
     public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
     {

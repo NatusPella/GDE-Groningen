@@ -85,6 +85,9 @@ public sealed partial class TrafficSystem : ISystem
     /// <summary>The hour and how wet it is, for who drives and how many; null keeps the full streets.</summary>
     public Func<(double Hour, double Wet)>? Conditions { get; set; }
 
+    /// <summary>Metres to the stop line of a shut level crossing ahead: (x, y, forward x, forward y, reach); null where there is none.</summary>
+    public Func<double, double, double, double, double, double>? Crossings { get; set; }
+
     /// <summary>Who drives with a siren right now.</summary>
     public IBlueLights? Sirens { get; set; }
 

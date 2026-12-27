@@ -1,7 +1,7 @@
 namespace Gde.Transit;
 
 /// <summary>Where an ambient train is: distance along its line, speed and the way it drives (+1 up the line).</summary>
-public readonly record struct AmbientState(double Along, double Speed, int Direction);
+public readonly record struct AmbientState(double Along, double Speed, int Direction, double HaltLeft = 0);
 
 /// <summary>
 /// The trains that keep the open track alive (game/js/ambienttrains.js): a few per line, to and fro with a halt of 30 to 60
@@ -87,7 +87,7 @@ public sealed class AmbientLine
         var leg = section.Legs[^1];
         foreach (var candidate in section.Legs)
             if (t < candidate.To) { leg = candidate; break; }
-        if (leg.Halt) return new(leg.S, 0, leg.Direction);
+        if (leg.Halt) return new(leg.S, 0, leg.Direction, leg.To - t);
         var (x, v) = Ride(t - leg.From, leg.Distance);
         return new(leg.S + leg.Direction * x, v, leg.Direction);
     }

@@ -39,7 +39,7 @@ public static class TransitRailTests
         rails.Pieces.Add(new RailPiece([new Point(2000, 0), new Point(4100, 0)], false));
         rails.Stations["A"] = new Point(0, 0);
         rails.Stations["B"] = new Point(4000, 0);
-        rails.Crossings.Add(new CrossingSite(2000, 1, 0, []));
+        rails.Crossings.Add(new CrossingSite(2000, 1, 0, [new CrossingRoad(2000, 1, Math.PI / 2, 6, "normal", false, -2, 2)]));
         var timetable = TrainTimetable.Parse("""
             {"v":1,"stations":[{"naam":"A","code":"a"},{"naam":"B","code":"b"}],"bestemmingen":["B"],"lijnen":["Stoptrein B"],
              "rit":{"werk":{"0":[[NOON,"1","1",0,0,NOON,2]],"1":[[LATER,"1","1",0,0,LATER,1]]},"za":{},"zo":{}}}
@@ -81,6 +81,88 @@ public static class TransitRailTests
             Sim.Enqueue(new BoardTrainCommand(player, new TrainId(DayType.Weekday, 0, 0), destination));
             Run(Simulation.TickSeconds);
         }
+    }
+
+    // the free line runs beside the timetabled track of Straight, so both cross the road at x = 2000
+    private static FreeLine Open() => new("Stoptrein vrij", new Route([(0.0, 0.0), (4000.0, 0.0)]), [("A", 0), ("B", 4000)]);
+
+    // a second of the day at which free train 0 does what is asked, away from the timetabled one at noon
+    private static double When(Func<AmbientState, bool> doing)
+    {
+        var line = new AmbientLine("Stoptrein vrij", [0, 4000]);
+        for (var t = 0.0; t < DayClock.DaySeconds; t += 0.25)
+            if (Math.Abs(t - TrainPlan.RealSeconds(Noon)) > 90 && doing(line.At(0, t))) return t;
+        throw new InvalidOperationException("the free train never does that");
+    }
+
+    private static (Game Game, TrainView Train) Roaming(Func<AmbientState, bool> doing)
+    {
+        var game = new Game();
+        game.Trains.Roam([Open()]);
+        game.Clock.DaySeconds = When(doing);
+        var state = new AmbientLine("Stoptrein vrij", [0, 4000]).At(0, game.Clock.DaySeconds);
+        game.Player.Position = new WorldPos(state.Along, 30);
+        game.Run(Simulation.TickSeconds, clock: false);
+        var train = game.Trains.Trains.ToArray().Single(t => t.Free && t.Id.Call == 0);
+        return (game, train);
+    }
+
+    [Test]
+    public static void AFreeTrainIsThereForWhoIsNearAndClosesTheCrossing()
+    {
+        var (game, train) = Roaming(s => s is { Speed: > 15, Direction: 1 } && s.Along is > 1850 and < 1900);
+        Check.That(game.Trains.BoardableNear(train.Position) is null, "nobody rides along");
+        game.Run(TrainSystem.BoomDelay + TrainSystem.BoomDown);
+        Check.That(game.Trains.Crossing(0).StopTraffic, "open for a free train");
+        var shut = game.Trains.StopAhead(2000, -30, 0, 1, 100);
+        Check.That(Math.Abs(shut - 25.6) < 0.01, $"stop line at {shut}");
+        Check.That(game.Trains.StopAhead(2000, 30, 0, 1, 100) == double.MaxValue, "past the crossing");
+        game.Player.Position = new WorldPos(9000, 9000);
+        game.Run(Simulation.TickSeconds);
+        Check.That(!game.Trains.Trains.ToArray().Any(t => t.Free), "there with nobody near");
+    }
+
+    [Test]
+    public static void ALoweredBoomIsAWall()
+    {
+        var (game, _) = Roaming(s => s is { Speed: > 15, Direction: 1 } && s.Along is > 1700 and < 1750);
+        game.Run(TrainSystem.BoomDelay + TrainSystem.BoomDown + 1);
+        Span<Gde.Vehicles.Obstacle> found = stackalloc Gde.Vehicles.Obstacle[8];
+        var count = game.Trains.Booms(2000, -5, 8, found, (_, _) => 0);
+        Check.That(count > 0, "no boom in the way");
+    }
+
+    [Test]
+    public static void AStandingFreeTrainCanBeTakenAndStaysTakenAfterALoad()
+    {
+        var (game, train) = Roaming(s => s is { Speed: 0, HaltLeft: > 20 } && s.Along < 1);
+        game.Player.Position = train.Leg.Path.At(train.Along + train.Leg.HalfLength).Position;
+        Check.That(game.Trains.CabNear(game.Player.Position) == train.Id, "no cab");
+        game.Sim.Enqueue(new DriveTrainCommand(One, train.Id));
+        game.Run(Simulation.TickSeconds);
+        Check.That(game.Trains.Driving(One) is not null, "not driving");
+        var saved = game.Trains.Save();
+        var other = new TrainSystem(game.Plan, game.Clock);
+        other.Roam([Open()]);
+        other.Load(JsonNode.Parse(saved.ToJsonString())!);
+        Check.That(other.Driving(One) is not null, "the ride is lost");
+    }
+
+    [Test]
+    public static void AMovingTrainThrowsACarAndHurtsAWalker()
+    {
+        var (game, train) = Roaming(s => s is { Speed: > 15, Direction: 1 } && s.Along is > 500 and < 1000);
+        var catalog = VehicleTests.Catalog();
+        var vehicles = new Gde.Vehicles.VehicleSystem(catalog, new VehicleTests.TestWorld());
+        var walkers = new Gde.Pedestrians.PedestrianSystem(new Gde.Pedestrians.WalkNetwork(new NavGraph()), new Gde.Pedestrians.PedestrianEnvironment());
+        game.Sim.Add(vehicles);
+        game.Sim.Add(new TrainContactSystem(game.Trains, vehicles, walkers, (_, _) => 0));
+        var front = train.Along + train.Leg.HalfLength;
+        var car = vehicles.Spawn("mug", front + 30, 0.3);
+        game.Player.Position = new WorldPos(front + 60, -0.2);
+        game.Run(6);
+        Check.That(car.Health < 100 && Math.Abs(car.Y) > 1.45, $"car {car.Health} at {car.Y}");
+        Check.That(game.Events.OfType<Gde.Combat.DamagePlayer>().Count() == 1 && Math.Abs(game.Player.Position.Y) > 1.45, "walker");
     }
 
     [Test]

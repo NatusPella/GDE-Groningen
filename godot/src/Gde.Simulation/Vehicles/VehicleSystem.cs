@@ -88,6 +88,17 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         context.Publish(new VehicleExited(player, v.Id));
     }
 
+    /// <summary>Something too heavy to stop: the vehicle is flung away at the given speed and damaged.</summary>
+    public void Struck(Vehicle v, double vx, double vy, double spin, double raw, double cooldown, SimContext context)
+    {
+        v.Speed = 0;
+        Collision.SetVelocity(v, vx, vy);
+        v.Spin = spin;
+        v.HitCooldown = cooldown;
+        context.Publish(new VehicleImpact(v.Id, v.Position, 1));
+        Damage(v, raw, context);
+    }
+
     /// <summary>For garages and missions: paying is the caller's business.</summary>
     public void Repair(EntityId id)
     {

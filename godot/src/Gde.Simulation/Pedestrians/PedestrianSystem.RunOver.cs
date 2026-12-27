@@ -144,3 +144,31 @@ public sealed class VehicleObstacles(Func<VehicleSystem> vehicles, Func<Gde.Traf
         return n;
     }
 }
+
+public sealed partial class PedestrianSystem
+{
+    /// <summary>Everybody inside one piece of a train is put beside the track; a moving train kills (railway.js hitPedestrian).</summary>
+    public void Strike(WorldPos at, double heading, double halfLength, double halfWidth, double speed, SimContext context)
+    {
+        double dx = Math.Cos(heading), dy = Math.Sin(heading);
+        for (var i = 0; i < _high; i++)
+        {
+            if (!_alive[i] || _dead[i]) continue;
+            double along = (_x[i] - at.X) * dx + (_y[i] - at.Y) * dy, across = (_y[i] - at.Y) * dx - (_x[i] - at.X) * dy;
+            var inside = halfWidth + BodyRadius - Math.Abs(across);
+            if (Math.Abs(along) > halfLength + BodyRadius || inside <= 0) continue;
+            var side = across >= 0 ? 1 : -1;
+            double nx = -dy * side, ny = dx * side;
+            (_x[i], _y[i]) = (_x[i] + nx * inside, _y[i] + ny * inside);
+            if (speed < 2) continue;
+            var target = new EntityId(_id[i]);
+            double vx = dx * speed * 0.6 + nx * 4, vy = dy * speed * 0.6 + ny * 4;
+            var h = Math.Sqrt(vx * vx + vy * vy);
+            if (h > MaxLaunch) (vx, vy, h) = (vx * MaxLaunch / h, vy * MaxLaunch / h, MaxLaunch);
+            _health[i] = 0;
+            React(i, Mood.Down, Pose.Down, at.X, at.Y, DeadSeconds, context);
+            (_dead[i], _hitAt[i], _slideX[i], _slideY[i]) = (true, context.Tick, vx, vy);
+            context.Publish(new PedestrianRunOver(target, new WorldPos(_x[i], _y[i], at.Height), vx / h, vy / h, speed, true, false, null));
+        }
+    }
+}

@@ -165,6 +165,13 @@ public sealed partial class TrafficSystem
             if (car) TryOvertake(v, leader, leaderGap, cruise, time);
         }
 
+        if (Crossings is not null)
+        {
+            Locate(v, out var x, out var y, out var fx, out var fy);
+            var shut = Crossings(x + fx * half, y + fy * half, fx, fy, lookahead);
+            if (shut < double.MaxValue) light = Math.Min(light, Math.Sqrt(2 * decel * Math.Max(0, shut)));
+        }
+
         var obstacle = PlayerAhead(v, context.Players, lookahead, time);
         if (obstacle < double.MaxValue) obstacle = Math.Sqrt(2 * decel * Math.Max(0, obstacle - half - 2.5));
         // somebody stays in the way: go round once the other side is free
