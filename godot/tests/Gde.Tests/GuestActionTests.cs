@@ -186,10 +186,12 @@ public static class GuestActionTests
         table.Walk(new WorldPos(8500, -6100));
         var animals = new Gde.Countryside.AnimalView[256];
         var count = 0;
-        for (var i = 0; i < 60 && count == 0; i++)
+        // the meadows are read in the background: game time alone does not wait for that
+        for (var i = 0; i < 300 && count == 0; i++)
         {
             table.Run(1);
             count = table.Game.Countryside.CopyTo(animals);
+            if (count == 0) Thread.Sleep(20);
         }
         Check.That(count > 0, $"no animals in the meadows, guest at {table.Game.Simulation.Find(table.Guest)!.Position}");
         var found = table.Until(n => n.Animal is not null, () =>
