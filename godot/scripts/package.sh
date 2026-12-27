@@ -59,6 +59,9 @@ fi
 
 run mkdir -p "$pack/data" "$pack/game/models"
 run cp -R "$GODOT_DIR/data-src" "$GODOT_DIR/text" "$pack/"
+# the version of the release, for the update notice; without it the game asks nothing
+version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
+if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else printf '%s\n' "$version" > "$pack/VERSION"; fi
 # -L: the data folders may be links
 run cp -RL "$world" "$pack/data/world"
 run cp -RL "$GODOT_DIR/data/$tiles" "$pack/data/$tiles"
