@@ -372,6 +372,7 @@ public partial class Main
         {
             _sideJobs.CopyMapMarkers(_nav.Markers);
             _social?.CopyMarkers(_nav.Markers);
+            _sideStories.CopyMarkers(_nav.Markers, Translate);
         }
         MapPins(delta);
         _craft!.Refresh(Focus, _originX, _originY);

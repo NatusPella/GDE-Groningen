@@ -32,6 +32,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly SaveStore Saves;
     public readonly MapSystem Map = new();
     public readonly PhoneSystem Phone = new();
+
+    public SideSightings SideSightings { get; private set; } = null!;
     public readonly ClockSystem Clock = new();
     public readonly WeatherSystem Weather;
     public readonly PedestrianSystem Pedestrians;
@@ -97,7 +99,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(new WalkerHazardSystem(World.Terrain!, Vehicles));
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
-        (Story, StoryWorld, StoryContent, Groups) = (story.Story, story.World, story.Content, story.Groups);
+        (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
         StoryWorld.Roads = start.Police;
         StoryWorld.SightClear = World.Clear;
         StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes

@@ -178,6 +178,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 Flush(session!, p.Player, run, context);
                 break;
             case PetAnimal pet: Pet(pet, context); break;
+            case PhotoTaken photo: Photograph(photo, context); break;
             case BuyTackle buy when context.Find(buy.Player) is not null: Buy(buy, context); break;
         }
     }

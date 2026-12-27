@@ -24,6 +24,7 @@ public partial class Main
         layer.AddChild(_wheel = new ActionWheel());
         AddChild(_photo = PhotoMode.Create(this, T));
         _photo.Leaving += () => _photo.Leave(_camera);
+        _photo.Shot += Photograph;
     }
 
     private TouchControls? _touch;

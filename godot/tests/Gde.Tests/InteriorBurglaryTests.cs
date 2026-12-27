@@ -166,6 +166,20 @@ public static class InteriorBurglaryTests
     }
 
     [Test]
+    public static void GoingDownLosesTheBag()
+    {
+        var rig = new Rig(Away);
+        rig.KickOpen();
+        rig.Enter();
+        rig.Put(rig.Me, rig.System.LootSpots(rig.Home.Building).First().Position);
+        rig.Do(new TakeLoot(rig.Me));
+        rig.Sim.Publish(new PlayerDowned(rig.Me, 0, false));
+        rig.Step(2);
+        Check.Equal(0, rig.System.BagCount(rig.Me));
+        Check.That(rig.Seen<LootLost>().Any(), "told");
+    }
+
+    [Test]
     public static void WorldIsSharedAndBagsAreNot()
     {
         var rig = new Rig(Away);

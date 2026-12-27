@@ -50,6 +50,14 @@ public sealed class VehicleDelivery(VehicleSystem vehicles, Func<double, double,
         return true;
     }
 
+    public TextKey? Refusal(WorldPos at, string vehicle)
+    {
+        foreach (var s in vehicles.Catalog.All)
+            if (s.Id == vehicle)
+                return s.Family == VehicleFamily.Boat && !WaterNear(at, out _, out _) ? new TextKey("economy.refused.no_water") : null;
+        return null;
+    }
+
     private bool WaterNear(WorldPos at, out double x, out double y)
     {
         for (var radius = Beside; radius <= WaterReach; radius += 4)

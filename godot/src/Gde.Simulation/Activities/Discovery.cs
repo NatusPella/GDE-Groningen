@@ -89,12 +89,8 @@ public sealed partial class ActivitySystem
                 if (item.Night && !night) continue;
                 if (item.Dive && depth < Math.Max(1, item.Depth - 0.5)) continue;
                 if (found is not null && found.Contains(item.Key)) continue;
-                if (found is null) _found[player.Id.Value] = found = new(StringComparer.Ordinal);
-                found.Add(item.Key);
-                var progress = Progress(player.Id, item.Set);
-                var reward = item.Reward + (progress.Found == progress.Total ? data.Collections[item.Set].AllBonus : 0);
-                if (reward > 0) wallet.Earn(player.Id, reward, Find, context);
-                context.Publish(new ItemDiscovered(player.Id, item.Set, item.Id, progress.Found, progress.Total, reward));
+                Collect(player.Id, item, context);
+                _found.TryGetValue(player.Id.Value, out found);
             }
         }
     }
@@ -125,6 +121,16 @@ public sealed partial class ActivitySystem
         if (!_high.TryGetValue(player.Id.Value, out var seen)) _high[player.Id.Value] = seen = new(StringComparer.Ordinal);
         if (seen.Add(FormattableString.Invariant($"{cx}:{cy}")))
             context.Publish(new HighPlaceReached(player.Id, above >= 12 ? "heuvel" : above >= 6 ? "duin" : above >= 3.5 ? "terp" : "dijk"));
+    }
+
+    private void Collect(PlayerId player, Item item, SimContext context)
+    {
+        if (!_found.TryGetValue(player.Value, out var found)) _found[player.Value] = found = new(StringComparer.Ordinal);
+        found.Add(item.Key);
+        var progress = Progress(player, item.Set);
+        var reward = item.Reward + (progress.Found == progress.Total ? data.Collections[item.Set].AllBonus : 0);
+        if (reward > 0) wallet.Earn(player, reward, Find, context);
+        context.Publish(new ItemDiscovered(player, item.Set, item.Id, progress.Found, progress.Total, reward));
     }
 
     private void Pet(PetAnimal pet, SimContext context)

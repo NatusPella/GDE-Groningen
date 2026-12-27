@@ -109,15 +109,20 @@ public sealed partial class InteriorSystem
                 v.Pick = null;
                 v.Bag.Clear();
                 break;
-            case PlayerArrested arrested when _visitors.TryGetValue(arrested.Player.Value, out var v):
-                Leave(v, context);
-                v.Pick = null;
-                if (v.Bag.Count == 0) break;
-                long lost = v.Bag.Sum();
-                v.Bag.Clear();
-                Notice(context, v.Id, InteriorText.Lost, lost);
-                context.Publish(new LootLost(arrested.Player, lost));
-                break;
+            case PlayerArrested arrested: Caught(arrested.Player, context); break;
+            case PlayerDowned downed: Caught(downed.Player, context); break;
         }
+    }
+
+    private void Caught(PlayerId player, SimContext context)
+    {
+        if (!_visitors.TryGetValue(player.Value, out var v)) return;
+        Leave(v, context);
+        v.Pick = null;
+        if (v.Bag.Count == 0) return;
+        long lost = v.Bag.Sum();
+        v.Bag.Clear();
+        Notice(context, v.Id, InteriorText.Lost, lost);
+        context.Publish(new LootLost(player, lost));
     }
 }
