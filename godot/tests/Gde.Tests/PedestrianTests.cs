@@ -71,6 +71,37 @@ public static class PedestrianTests
 
     private static double Distance(PedestrianView v, double x, double y) => Math.Sqrt((v.X - x) * (v.X - x) + (v.Y - y) * (v.Y - y));
 
+    /// <summary>Greets somebody who is close by and returns what was said, if anything.</summary>
+    private static string? Greeted(Action<PedestrianEnvironment> setup)
+    {
+        var w = Make();
+        setup(w.Env);
+        w.Run(4);
+        var near = w.Views().First(v => v.Line is null);
+        w.Move(1, near.X + 1, near.Y);
+        w.Run(0.1);
+        w.Sim.Enqueue(new GreetCommand(new PlayerId(1)));
+        w.Run(0.2);
+        return w.Views().FirstOrDefault(v => v.Line?.Id is { } id && (id.StartsWith("ped.greet.") || id.StartsWith("ped.chat.") || id.StartsWith("ped.stare."))).Line?.Id;
+    }
+
+    [Test]
+    public static void ReputationDecidesWhetherPeopleAnswerOrStare()
+    {
+        Check.That(Greeted(_ => { }) is not null, "an ordinary name gets an answer");
+        Check.That(Greeted(e => e.Greet = 0) is null, "a poor name is ignored");
+        Check.That(Greeted(e => e.Stare = 1)?.StartsWith("ped.stare.") == true, "a bad name is stared at");
+    }
+
+    [Test]
+    public static void AnEventAddsWalkers()
+    {
+        var w = Make();
+        var usual = w.Peds.CrowdTarget(5300, 5300, 1);
+        w.Env.Extra = 20;
+        Check.Equal(usual + 20, w.Peds.CrowdTarget(5300, 5300, 1));
+    }
+
     [Test]
     public static void NobodyWithoutPlayersAndStreetEmptiesWhenAllLeave()
     {
@@ -172,17 +203,10 @@ public static class PedestrianTests
     }
 
     [Test]
-    public static void ChildrenAreNeverKnockedDown()
+    public static void ThereAreNoMinors()
     {
-        var w = Make(config: new PedestrianConfig { Density = 6 });
-        w.Run(5);
-        foreach (var v in w.Views()) w.Sim.Publish(new PedestrianImpact(v.Id, 15, new WorldPos(v.X - 1, v.Y)));
-        var children = w.Views().Where(v => v.Age == AgeGroup.Child).Select(v => v.Id).ToHashSet();
-        Check.That(children.Count > 0, "no children in the sample");
-        w.Run(0.1);
-        var views = w.Views();
-        Check.That(views.Where(v => children.Contains(v.Id)).All(v => v.Mood != Mood.Down && v.Pose != Pose.Down), "a child is down");
-        Check.That(views.Any(v => v.Mood == Mood.Down), "no adult is down");
+        // owner's decision 19-12: nobody in the game is under 18
+        Check.Equal("Student,Adult,Elderly", string.Join(',', Enum.GetNames<AgeGroup>()));
     }
 
     [Test]
@@ -190,7 +214,7 @@ public static class PedestrianTests
     {
         var w = Make(config: new PedestrianConfig { Density = 3 });
         w.Run(5);
-        var close = w.Views().First(v => v.Age != AgeGroup.Child && Distance(v, 5300, 5300) > 15);
+        var close = w.Views().First(v => Distance(v, 5300, 5300) > 15);
         w.Sim.Publish(new CrimeCommitted(new PlayerId(1), CrimeKind.Theft, new WorldPos(close.X, close.Y)));
         w.Sim.Step();
         Check.Equal(1, w.Views().Count(v => v.Mood == Mood.Call), "callers");

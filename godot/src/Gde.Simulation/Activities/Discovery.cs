@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -100,8 +101,8 @@ public sealed partial class ActivitySystem
 
     private JsonArray SaveFound() => SaveSets(_found);
     private JsonArray SaveCatches() => SaveSets(_catches);
-    private void LoadFound(JsonArray data) => LoadSets(_found, data);
-    private void LoadCatches(JsonArray data) => LoadSets(_catches, data);
+    private void LoadFound(IEnumerable<JsonNode> data) => LoadSets(_found, data);
+    private void LoadCatches(IEnumerable<JsonNode> data) => LoadSets(_catches, data);
 
     private static JsonArray SaveSets(Dictionary<int, HashSet<string>> sets)
     {
@@ -115,14 +116,14 @@ public sealed partial class ActivitySystem
         return all;
     }
 
-    private static void LoadSets(Dictionary<int, HashSet<string>> sets, JsonArray saved)
+    private static void LoadSets(Dictionary<int, HashSet<string>> sets, IEnumerable<JsonNode> saved)
     {
         sets.Clear();
         foreach (var s in saved)
         {
             var set = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var i in s!["items"]!.AsArray()) set.Add(i!.GetValue<string>());
-            sets[s["player"]!.GetValue<int>()] = set;
+            foreach (var i in s["items"].Items()) set.Add(i.Text());
+            sets[s["player"].Int()] = set;
         }
     }
 }

@@ -2,12 +2,12 @@ namespace Gde.Game.Audio;
 
 public sealed partial class AudioDirector
 {
-    private enum Bed { Birds, CityBirds, Insects, RainLight, RainShower, RainPour, RainCabin, RainRoof, City, Wind, Water, Crowd, Frogs, Room, Count }
+    private enum Bed { Birds, CityBirds, Insects, RainLight, RainShower, RainPour, RainCabin, RainRoof, City, Wind, Water, Crowd, Frogs, Room, Fair, Count }
 
     private static readonly string[] BedKeys =
     [
         "zomer_vogels", "zomer_stadsvogels", "zomer_insecten", "regen_motregen", "regen_bui", "regen_plens", "regen_auto", "regen_dak",
-        "stad_nacht_nl", "wind_gras", "golfjes_oever", "menigte_gemurmel", "kikkers_nacht", "ruimte_binnen",
+        "stad_nacht_nl", "wind_gras", "golfjes_oever", "menigte_gemurmel", "kikkers_nacht", "ruimte_binnen", "kermis_lawaai",
     ];
 
     private readonly Loop[] _beds = new Loop[(int)Bed.Count];
@@ -47,6 +47,7 @@ public sealed partial class AudioDirector
         _targets[(int)Bed.Crowd] = Math.Clamp(e.Crowd, 0, 1) * 0.25 * cabin * room;
         _targets[(int)Bed.Frogs] = night * Math.Clamp(1 - e.WaterDistance / 45, 0, 1) * Math.Max(e.Green, e.Rural * 0.8) * 0.2 * dry * cabin * room;
         _targets[(int)Bed.Room] = e.Indoors ? 0.12 : 0;
+        _targets[(int)Bed.Fair] = Math.Clamp(e.Fair, 0, 1) * 0.35 * cabin * room * (1 - 0.4 * e.Rain);
         for (var i = 0; i < _beds.Length; i++)
             _beds[i].Update(_targets[i] * (_sfx.GetValueOrDefault(BedKeys[i])?.Gain ?? 1), delta, 1.5);
         // the surroundings give way to speech, down to under half

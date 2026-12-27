@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Game;
+using Gde.Game.Audio;
 using Gde.Game.Ui;
 using Gde.Story;
 using Godot;
@@ -17,12 +18,11 @@ public partial class CutsceneDirector : Node3D
     private const double FadeIn = 0.6, FadeOut = 0.5;
 
     private readonly List<SceneDef> _queue = [];
-    private readonly AudioStreamPlayer _voice = new();
     private CutsceneLibrary _library = null!;
     private Texts _texts = null!;
     private Hud _hud = null!;
     private Dialogue _dialogue = null!;
-    private string _gameDirectory = "";
+    private AudioDirector _audio = null!;
     private Func<CutsceneSpot> _spot = null!;
     private Func<(double X, double Y)> _origin = null!;
     private CanvasLayer _overlay = null!;
@@ -60,9 +60,9 @@ public partial class CutsceneDirector : Node3D
 
     /// <param name="spot">Where an unplaced film is played: at the player, looking where the player looks.</param>
     /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
-    public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, string gameDirectory, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
+    public void Setup(CutsceneLibrary library, Texts texts, Hud hud, Dialogue dialogue, AudioDirector audio, Func<CutsceneSpot> spot, Func<(double X, double Y)> origin)
     {
-        (_library, _texts, _hud, _dialogue, _gameDirectory, _spot, _origin) = (library, texts, hud, dialogue, gameDirectory, spot, origin);
+        (_library, _texts, _hud, _dialogue, _audio, _spot, _origin) = (library, texts, hud, dialogue, audio, spot, origin);
         dialogue.Finished += id =>
         {
             if (id != _spoken) return;
@@ -73,7 +73,6 @@ public partial class CutsceneDirector : Node3D
 
     public override void _Ready()
     {
-        AddChild(_voice);
         // below the HUD (layer 1), so subtitles stay readable over the bars and the black
         _overlay = new CanvasLayer { Layer = 0, Visible = false };
         AddChild(_overlay);
@@ -87,10 +86,9 @@ public partial class CutsceneDirector : Node3D
         }
         _card = new Label { AnchorLeft = 0.06f, AnchorTop = 0.14f, Visible = false };
         _card.AddThemeFontSizeOverride("font_size", 34);
-        _card.AddThemeConstantOverride("outline_size", 8);
-        _card.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _card.ThemeTypeVariation = "WorldLabel";
         _overlay.AddChild(_card);
-        _hint = new Label { AnchorLeft = 1, AnchorRight = 1, OffsetLeft = -200, OffsetTop = 12, Text = _texts[new TextKey("cutscenes.skip")] };
+        _hint = new Label { AnchorLeft = 1, AnchorRight = 1, OffsetLeft = -200, OffsetTop = 12, Text = _texts[new TextKey("cutscenes.skip")], ThemeTypeVariation = "WorldLabel" };
         _overlay.AddChild(_hint);
     }
 
@@ -149,7 +147,7 @@ public partial class CutsceneDirector : Node3D
     public override void _Process(double delta)
     {
         var paused = Paused?.Invoke() ?? false;
-        _voice.StreamPaused = paused;
+        if (_film is not null) _audio.SpeechPaused = paused;
         if (paused) return;
         if (_film is null)
         {
@@ -216,13 +214,9 @@ public partial class CutsceneDirector : Node3D
             var line = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
             _subtitled = _line++;
             _hud.Subtitle($"{_texts[new TextKey(line.Speaker)]}: {_texts[new TextKey(line.Text)]}");
-            _voice.Stop();
-            var path = line.Clip is null ? null : Path.Combine(_gameDirectory, line.Clip);
-            if (path is not null && File.Exists(path))
-            {
-                _voice.Stream = AudioStreamMP3.LoadFromFile(path);
-                _voice.Play();
-            }
+            // through the mixer: the voice slider, mute and ducking apply
+            if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
+            else _audio.SpeakLine(new TextKey(line.Speaker), new TextKey(line.Text), SpeechClass.Story);
         }
         else if (_subtitled >= 0 && _time > lines[_subtitled].At + lines[_subtitled].Dur + 0.25)
         {
@@ -233,7 +227,8 @@ public partial class CutsceneDirector : Node3D
 
     private void Close()
     {
-        _voice.Stop();
+        _audio.SpeechPaused = false;
+        _audio.StopSpeech();
         _hud.Subtitle("");
         _overlay.Visible = false;
         _view!.QueueFree();

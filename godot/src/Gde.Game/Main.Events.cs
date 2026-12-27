@@ -2,6 +2,7 @@ using Gde.Activities;
 using Gde.Atlas;
 using Gde.Combat;
 using Gde.Core;
+using Gde.Game.Multiplayer;
 using Gde.Countryside;
 using Gde.Economy;
 using Gde.Net;
@@ -32,9 +33,20 @@ public partial class Main
         }
     }
 
+    // out of the waiting room everybody sees the opening; a guest whose screens were built after it was cued gets it here
+    private void PlayOpening()
+    {
+        if (_director is not { Playing: false } || _session.Story.IsDone(Me, "M00")) return;
+        var opening = _session.StoryContent.Steps.FirstOrDefault(s => s.Id == "M00");
+        foreach (var scene in opening?.Stages.SelectMany(s => s.Scenes) ?? [])
+            Handle(new SceneCued(Me, scene));
+    }
+
     private void Handle(IEvent happened)
     {
         _combat?.Handle(happened);
+        _people.Hear(happened);
+        _remote?.Hear(happened);
         _cityView?.Handle(happened, Focus);
         _activities?.Handle(happened);
         _interiors?.Handle(happened);
@@ -48,10 +60,14 @@ public partial class Main
         HandleStreet(happened);
         HandleMoves(happened);
         StoryEvent(happened);
+        HandlePolice(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
+            case GameStarted:
+                PlayOpening();
+                break;
             case SceneCued cued when cued.Player == Me && _noFilms:
                 Send(new SceneFinished(Me, cued.Scene));
                 break;
@@ -74,6 +90,9 @@ public partial class Main
                 break;
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);
+                break;
+            case JourneyEnded ended when ended.Player == Me:
+                Relocate(ended.To);
                 break;
             case TravelRefused refused when refused.Player == Me:
                 _hud?.Say(refused.Reason.Id);

@@ -9,8 +9,10 @@ namespace Gde.Game.Multiplayer;
 /// <summary>What crosses the network. Both sides build this the same way, in the same order.</summary>
 public static class Replication
 {
-    public static NetRegistry Create(GameSession session)
+    /// <param name="local">The player on this machine while it hosts: nothing needs to be sent for them.</param>
+    public static NetRegistry Create(GameSession session, Func<PlayerId?>? local = null)
     {
+        var interest = new Interest(session, local);
         var registry = NetRegistry.CreateDefault(session.Simulation);
         Commands(registry);
         Events(registry);
@@ -18,15 +20,21 @@ public static class Replication
         JsonCodecs.Register(registry, HandWritten);
         registry.Section(new VehiclesSection(session));
         registry.Section(new TrafficSection(session));
-        registry.Section(new WalkersSection(session));
+        registry.Section(new WalkersSection(session, interest));
         registry.Section(new PoliceSection(session));
         registry.Section(new StatusSection(session));
         registry.Section(new PlaySection(session));
         registry.Section(new ExtraPeopleSection(session));
         registry.Section(new SpikesSection(session));
         registry.Section(new WorkSection(session));
+        registry.Section(new StorySection(session));
         registry.Section(new LiveBusSection(session));
         registry.Section(new Activities.ActivitySection(session));
+        registry.Section(new AnimalsSection(session, interest));
+        registry.Section(new FarmersSection(session, interest));
+        registry.Section(new EmergencySection(session, interest));
+        registry.Section(new ScenesSection(session, interest));
+        registry.Section(new DelaysSection(session, interest));
         return registry;
     }
 
@@ -96,7 +104,9 @@ public static class Replication
             static (w, e) => { w.Player(e.Player); w.String(e.From.Id); w.String(e.Text.Id); },
             static (ref PacketReader r) => new StoryMessage(r.Player(), new TextKey(r.String()), new TextKey(r.String())));
         registry.Event<StepCompleted>("game.story.done",
-            static (w, e) => { w.Player(e.Player); w.String(e.Step); w.I64(e.Reward); },
-            static (ref PacketReader r) => new StepCompleted(r.Player(), r.String(), r.I64()));
+            static (w, e) => { w.Player(e.Player); w.String(e.Step); w.I64(e.Reward); w.String(e.Done?.Id ?? ""); w.String(e.HandBack?.Id ?? ""); },
+            static (ref PacketReader r) => new StepCompleted(r.Player(), r.String(), r.I64(), Optional(r.String()), Optional(r.String())));
     }
+
+    private static TextKey? Optional(string id) => id.Length == 0 ? null : new TextKey(id);
 }

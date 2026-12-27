@@ -7,7 +7,7 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --report=file, --speed=m/s,
+/// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --vsync (with --bench), --report=file, --speed=m/s,
 /// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
 /// --address=ip, --name=text.
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
@@ -23,7 +23,7 @@ public partial class Main : Node3D
     private FrameStats? _stats;
     private double _accumulator, _originX, _originY, _bench, _elapsed, _loadSeconds;
     private string? _report;
-    private bool _ready, _manual;
+    private bool _ready, _manual, _benchVsync;
 
     public override void _Ready()
     {
@@ -32,26 +32,32 @@ public partial class Main : Node3D
         var data = args.GetValueOrDefault("--data") ?? DefaultData();
         _bench = Number(args, "--bench", 0);
         _report = args.GetValueOrDefault("--report");
+        _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
+        Prejit.Start();
         _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0 || args.ContainsKey("--title");
 
         if (!WorldPresent(data, args.GetValueOrDefault("--world") ?? GamePaths.Data("world"))) return;
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
         var (x, y) = _route.At(0);
+        // whoever plays starts at home; benchmark and screenshot runs keep the start of the measured route
+        var atHome = !args.ContainsKey("--at") && (_title || _bench == 0 && _shots is null && !_demo);
+        if (atHome) (x, y) = (HomeStart.WalkX, HomeStart.WalkY);
         if (ArgumentPosition(args, "--at") is { } at) (x, y) = (at.X, at.Y);
         (_originX, _originY) = (x, y);
         _fixedQuality = args.ContainsKey("--quality");
         SetupScene(args);
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
+        _streamer.PrepareProps();
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         var world = args.GetValueOrDefault("--world") ?? GamePaths.Data("world");
         _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
-        SetupPlayer(x, y, args);
+        SetupPlayer(x, y, args, atHome);
         SetupModules();
         SetupMoves();
         SetupExtras();
@@ -61,6 +67,11 @@ public partial class Main : Node3D
         if (_manual || args.ContainsKey("--hud")) SetupScreen(world);
         SetupMultiplayer(args);
         SetupStart(args);
+        if (_bench > 0)
+        {
+            FrameProbe.Wrap(_session.Simulation);
+            _session.Stepped = () => FrameProbe.Mark(FramePart.Tick);
+        }
     }
 
     // the baked province when it is there, else the city alone
@@ -82,8 +93,11 @@ public partial class Main : Node3D
 
     public override void _Process(double delta)
     {
+        FrameProbe.Begin();
         UpdateMultiplayer(delta);
+        FrameProbe.Mark(FramePart.Net);
         UpdateExtras(delta);
+        FrameProbe.Mark(FramePart.Extras);
         if (_ready && (Online || !(_hud?.MenuOpen ?? false) && !_photo.Active))
         {
             if (!_manual) FollowRoute(delta);
@@ -99,23 +113,35 @@ public partial class Main : Node3D
             _streamer.Rebase(_originX, _originY);
             _camera.Position += shift;
         }
+        PushGrass();
+        WakeWater();
         _streamer.Update(focusX, focusY, !_ready);
+        FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
         UpdateLoading(focusX, focusY);
 
         if (!_ready)
         {
-            if (!_streamer.Settled(focusX, focusY)) return;
+            if (!_streamer.Settled(focusX, focusY) || !_session.TerrainReady(focusX, focusY)) return;
             _ready = true;
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
-            if (_bench > 0) _stats = new FrameStats(GetViewport().GetViewportRid());
+            if (_bench > 0)
+            {
+                _stats = new FrameStats(GetViewport().GetViewportRid());
+                // the settings of the player have applied themselves by now
+                DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+                FrameProbe.Start();
+            }
             if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
 
         ShowHud(delta);
+        FrameProbe.Mark(FramePart.Hud);
         Sound(delta);
+        FrameProbe.Mark(FramePart.Sound);
+        FrameProbe.EndFrame(GetViewport().GetViewportRid());
         _elapsed += delta;
         _stats?.Sample();
         RunTest();
@@ -126,14 +152,39 @@ public partial class Main : Node3D
     {
         var json = JsonSerializer.Serialize(_stats!.Report(_loadSeconds, _streamer.WorstUploadMs, _streamer.LoadedTiles), new JsonSerializerOptions { WriteIndented = true });
         GD.Print(json);
+        GD.Print(FrameProbe.Report());
         if (_report is not null) File.WriteAllText(_report, json);
         Quit();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) LeaveAndSave();
+    }
+
+    // test and benchmark runs never touch the saves of the player
+    private void SaveNow()
+    {
+        if (_ready && _bench == 0 && _shots is null && !_demo && _presses.Count == 0) _hud?.SaveOnExit();
+    }
+
+    private bool _leftForGood;
+
+    // a host saves the world as it is before handing it on; a guest first gets the own game back
+    private void LeaveAndSave()
+    {
+        if (_leftForGood) return;
+        _leftForGood = true;
+        var guest = Guest;
+        if (!guest) SaveNow();
+        _lan?.Leave();
+        if (guest) SaveNow();
     }
 
     private void Quit()
     {
         SetProcess(false);
-        _lan?.Leave();
+        LeaveAndSave();
         _streamer.Clear();
         GetTree().Quit();
     }

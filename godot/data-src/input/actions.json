@@ -25,6 +25,7 @@
     {"id": "foot_run", "context": "foot", "group": "movement", "keys": ["key:Shift"], "pad": ["pad:ls"], "latch": "run"},
     {"id": "foot_sneak", "context": "foot", "group": "movement", "keys": ["key:Ctrl"], "pad": ["pad:b"], "latch": "sneak"},
     {"id": "foot_jump", "context": "foot", "group": "movement", "keys": ["key:Space"], "pad": ["pad:a"]},
+    {"id": "vehicle_unstuck", "context": "vehicle", "group": "action", "keys": ["key:Backspace"], "pad": []},
     {"id": "foot_camera", "context": "foot", "group": "movement", "keys": ["key:C"], "pad": []},
     {"id": "foot_wheel", "context": "foot", "group": "action", "keys": ["key:Q"], "pad": []},
     {"id": "foot_interact", "context": "foot", "group": "action", "keys": ["key:E"], "pad": ["pad:y"]},

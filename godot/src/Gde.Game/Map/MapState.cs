@@ -4,7 +4,7 @@ using Gde.World;
 namespace Gde.Game.Map;
 
 /// <summary>What the map views show about the local player this frame.</summary>
-public sealed class MapState
+public sealed partial class MapState
 {
     public PlayerId Me;
     public Gde.World.Point At;
@@ -13,8 +13,10 @@ public sealed class MapState
     public bool Wanted;
     public IReadOnlyList<Player> Players = [];
     public WorldPos? Waypoint;
-    /// <summary>The goal of the story or job, followed when there is no waypoint.</summary>
-    public Gde.World.Point? Goal { get; set; }
+    /// <summary>Where the story asks this player to go.</summary>
+    public WorldPos? Objective;
+    /// <summary>The own front door.</summary>
+    public WorldPos? Home;
     /// <summary>Places of other systems (side jobs), with their Dutch names.</summary>
     public readonly List<(WorldPos Where, string Label)> Markers = [];
     public RouteTracker? Tracker;

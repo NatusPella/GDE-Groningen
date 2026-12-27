@@ -11,11 +11,30 @@ public static class Mix
 
     public static double MusicDuck(double level) => 1 - (1 - MusicDuckKeep) * Math.Clamp(level, 0, 1);
 
-    public static double CategoryLevel(string category) => category switch
+    /// <summary>Level of a category of effects, what is left of it under speech, and how many may sound at once (mixplan.js, stemlimiet.js).</summary>
+    public static readonly (string Name, double Level, double Speech, int Cap)[] Categories =
+    [
+        ("explosie", 1, 0.7, 10), ("wapen", 0.95, 0.8, 14), ("voertuig", 0.85, 0.45, 10), ("spoor", 0.8, 0.6, 4), ("water", 0.75, 0.55, 8),
+        ("brug", 0.75, 0.6, 3), ("kermis", 0.7, 0.5, 5), ("sport", 0.8, 0.65, 8), ("winkel", 0.7, 0.6, 4), ("deur", 0.7, 0.6, 4),
+        ("voetstap", 0.55, 0.5, 8), ("dier", 0.6, 0.4, 4), ("omgeving", 0.6, 0.45, 8), ("ui", 0.8, 1, 6), ("sting", 0.8, 0.6, 2),
+    ];
+
+    public static int Category(string category)
     {
-        "explosie" => 1, "wapen" => 0.95, "voertuig" => 0.85, "spoor" or "sting" or "ui" or "sport" => 0.8,
-        "water" or "brug" => 0.75, "dier" or "omgeving" => 0.6, "voetstap" => 0.55, _ => 0.7,
-    };
+        for (var i = 0; i < Categories.Length; i++)
+            if (Categories[i].Name == category) return i;
+        return -1;
+    }
+
+    public static double CategoryLevel(string category) => Category(category) is var i and >= 0 ? Categories[i].Level : 0.7;
+
+    public static double SpeechKeep(int category, double speaking) => 1 - (1 - Categories[category].Speech) * Math.Clamp(speaking, 0, 1);
+
+    /// <summary>Air takes the highs first: all of them up close, darker with every 100 m.</summary>
+    public static double AirLowpassHz(double d) => Math.Max(900, 20000 / (1 + Math.Max(0, d - 8) / 40));
+
+    /// <summary>Seconds until a far sound arrives, capped so it still lands inside the scene it belongs to.</summary>
+    public static double ArrivalDelay(double d, double cap = 1.6) => Math.Min(cap, Math.Max(0, d) / 343);
 
     private static double Smooth(double a, double b, double x)
     {

@@ -10,6 +10,11 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
 {
     private string? _slot;
 
+    /// <summary>Outfit codes go by the clipboard; without these the lines are not offered.</summary>
+    public Action<string>? Copy { get; init; }
+    public Func<string>? Paste { get; init; }
+    public Action<ICommand>? Send { get; init; }
+
     public override string Icon => "t-shirt";
     public override string Title => T("wardrobeui.closet.title");
 
@@ -87,8 +92,16 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
                 new Choice(T("wardrobeui.wear"), new WearPresetCommand(Me, i), preset is not null && !on),
                 new Choice(T("wardrobeui.outfit.save"), new SavePresetCommand(Me, i, preset?.Name ?? "")),
                 new Choice(T("wardrobeui.outfit.clear"), new ClearPresetCommand(Me, i), preset is not null));
+            var slot = i;
+            var codes = new List<Choice>();
+            if (Copy is { } copy && preset is not null)
+                codes.Add(new Choice(T("wardrobeui.outfit.copy"), Local: () => copy(Codes.EncodeOutfit(Catalog, preset.Worn))));
+            if (Paste is { } paste && Send is { } send)
+                codes.Add(new Choice(T("wardrobeui.outfit.paste"), Local: () => send(new ImportPresetCommand(Me, slot, paste(), ""))));
+            if (codes.Count > 0) sheet.Line("", [.. codes]);
         }
-        sheet.Line("", new Choice(T("wardrobeui.outfit.restore"), new RestorePresetCommand(Me)));
+        sheet.Line("", new Choice(T("wardrobeui.outfit.next"), new CyclePresetCommand(Me, 1)),
+            new Choice(T("wardrobeui.outfit.restore"), new RestorePresetCommand(Me)));
     }
 
     private void Self(Sheet sheet)

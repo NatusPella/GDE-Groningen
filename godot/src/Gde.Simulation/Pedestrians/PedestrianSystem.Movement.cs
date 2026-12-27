@@ -41,7 +41,11 @@ public sealed partial class PedestrianSystem
                 if (context.Tick > _until[i]) Flee(i, _threatX[i], _threatY[i], context);
                 break;
             case Mood.Down:
-                if (context.Tick > _until[i]) Flee(i, _threatX[i], _threatY[i], context);
+                Slide(i, dt);
+                if (context.Tick <= _until[i]) break;
+                // no lasting loss: somebody else walks in later
+                if (_dead[i]) Remove(i);
+                else Flee(i, _threatX[i], _threatY[i], context);
                 break;
             case Mood.Call:
                 Face(i, _threatX[i], _threatY[i]);

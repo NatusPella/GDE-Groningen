@@ -155,16 +155,6 @@ public static class UiTests
     }
 
     [Test]
-    public static void NextTurnNamesTheSide()
-    {
-        // world y runs south: east, then south, is to the right
-        Point[] route = [new(0, 0), new(50, 0), new(100, 0), new(100, 50)];
-        var turn = HudText.NextTurn(route, 0, new Point(0, 0));
-        Check.That(turn is { Way: 1, Metres: > 99 and < 101 }, "right turn");
-        Check.That(HudText.NextTurn(route[..3], 0, new Point(0, 0)) is null, "turn on a straight road");
-    }
-
-    [Test]
     public static void DrivingExplanationGoesOnFoot()
     {
         var seen = "";

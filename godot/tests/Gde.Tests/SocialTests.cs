@@ -49,3 +49,43 @@ public static class SocialTests
         Check.That(!inbox.Sees(two, "Noa"), "blocked still seen");
     }
 }
+
+public static class LobbyTests
+{
+    [Test]
+    public static void AGuestStartsTheGameOfTheWaitingRoomForEverybody()
+    {
+        var table = new GuestActionTests.Table();
+        var there = table.Lobby;
+        there.Gather();
+        table.Run(1.5);
+        var mine = table.Mine.Simulation.Save()["systems"]!["multiplayer.lobby"]!["open"]!.GetValue<bool>();
+        Check.That(mine, "the guest does not see the waiting room");
+        table.Client.Submit(new StartGameCommand(table.Guest));
+        table.Run(1.5);
+        Check.That(!there.Open, "still waiting");
+        Check.Equal(1, table.Count<GameStarted>(e => e.By == table.Guest), "start not announced to the guest");
+        Check.That(!table.Mine.Simulation.Save()["systems"]!["multiplayer.lobby"]!["open"]!.GetValue<bool>(), "the guest keeps waiting");
+    }
+
+    [Test]
+    public static void NobodyStartsAloneOrWhenThereIsNoWaitingRoom()
+    {
+        var sim = new Simulation(1);
+        var lobby = new LobbySystem();
+        sim.Add(lobby);
+        sim.Join(new PlayerId(1), "");
+        lobby.Gather();
+        sim.Enqueue(new StartGameCommand(new PlayerId(1)));
+        sim.Step();
+        Check.That(lobby.Open, "started alone");
+        sim.Join(new PlayerId(2), "");
+        sim.Enqueue(new StartGameCommand(new PlayerId(2)));
+        sim.Step();
+        Check.That(!lobby.Open, "two players cannot start");
+        sim.Enqueue(new StartGameCommand(new PlayerId(2)));
+        sim.Step();
+        sim.Step();
+        Check.That(!sim.LastEvents.OfType<GameStarted>().Any(), "started twice");
+    }
+}

@@ -1,4 +1,3 @@
-using Gde.World;
 
 namespace Gde.Ui;
 
@@ -27,29 +26,6 @@ public static class HudText
 
     // the arc ends a little past the red line, which sits at 85%
     private const double RedLine = 7000, RevsFull = RedLine / 0.85;
-
-    /// <summary>
-    /// The next corner of the route: how far it is and which way (-1 left, 1 right). Null when the road ahead
-    /// runs on for more than <paramref name="within"/> metres.
-    /// </summary>
-    public static (double Metres, int Way)? NextTurn(IReadOnlyList<Point> route, int segment, Point at, double within = 600)
-    {
-        var run = 0.0;
-        var from = at;
-        for (var i = segment + 1; i + 1 < route.Count && run <= within; i++)
-        {
-            var (a, b) = (route[i], route[i + 1]);
-            run += Math.Sqrt((a.X - from.X) * (a.X - from.X) + (a.Y - from.Y) * (a.Y - from.Y));
-            // a corner is a clear change of heading over the piece before and after this point
-            var before = route[i - 1];
-            var turn = Math.Atan2(b.Y - a.Y, b.X - a.X) - Math.Atan2(a.Y - before.Y, a.X - before.X);
-            turn = Math.IEEERemainder(turn, 2 * Math.PI);
-            // world y runs south, so a positive change is to the right
-            if (Math.Abs(turn) > 0.7 && run > 10) return (run, turn > 0 ? 1 : -1);
-            from = a;
-        }
-        return null;
-    }
 
     /// <summary>More stages than this is no row of dots any more (hudgoal.js MAX_DOTS).</summary>
     public const int MaxDots = 12;

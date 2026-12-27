@@ -1,9 +1,11 @@
 [
   {"Id": "carbid", "Category": "field", "Rules": "carbid", "X": 1683.9, "Y": -4025.98, "Reach": 30, "Medals": [45, 80, 120], "Payout": "DailyGold", "Prizes": [0, 20, 45, 90], "Premium": 15, "Trade": "buiten", "Xp": 12},
   {"Id": "discgolf", "Category": "golf", "Rules": "discgolf", "Together": "Compete", "X": -1099.37, "Y": 1669.77, "Reach": 30, "LowerIsBetter": true, "Medals": [6, 1, -2], "Payout": "PerRun", "Premium": 20, "PlacePrizes": [0, 100, 60, 40, 20], "Trade": "golf", "Xp": 40},
+  {"Id": "discgolf-dichtbij", "Category": "golf", "Rules": "closest", "Together": "Compete", "X": -1099.37, "Y": 1669.77, "Reach": 30, "Medals": [90, 150, 210], "Payout": "PerRun", "Premium": 10, "Trade": "golf", "Xp": 15},
   {"Id": "discgolf-achttien", "Category": "golf", "Rules": "discgolf18", "Together": "Compete", "X": -1099.37, "Y": 1669.77, "Reach": 30, "LowerIsBetter": true, "Medals": [12, 2, -4], "Payout": "PerRun", "Premium": 20, "PlacePrizes": [0, 100, 60, 40, 20], "Trade": "golf", "Xp": 40, "RequiresGold": "discgolf"},
   {"Id": "pitchputt", "Category": "golf", "Rules": "pitchputt", "Together": "Compete", "X": -935.53, "Y": 1895.75, "Reach": 30, "LowerIsBetter": true, "Medals": [7, 3, 0], "Payout": "PerRun", "Premium": 15, "PlacePrizes": [0, 100, 60, 40, 20], "Trade": "golf", "Xp": 28},
   {"Id": "penalty", "Category": "football", "Rules": "penalty", "Together": "Compete", "Medals": [2, 3, 5], "Payout": "FromBronze", "Premium": 10, "PlacePrizes": [0, 120, 80, 50, 25], "Trade": "buiten", "Xp": 12},
+  {"Id": "voetbaltraining", "Category": "football", "Rules": "drill", "LowerIsBetter": false, "Medals": [0.75, 1.0, 1.3], "Payout": "None", "Trade": "buiten", "Xp": 8},
   {"Id": "voetbal", "Category": "football", "Rules": "football", "Together": "Team", "Payout": "PerMedal", "Prizes": [5, 40, 50, 50], "Trade": "buiten", "Xp": 14},
   {"Id": "padel", "Category": "padel", "Rules": "padel", "Together": "Team", "Trade": "buiten"},
   {"Id": "skatepark", "Category": "skate", "Rules": "skate", "Together": "Compete", "Medals": [1200, 3200, 6500], "Payout": "FromBronze", "Premium": 10, "PlacePrizes": [0, 100, 60, 40, 20], "Trade": "buiten", "Xp": 10},

@@ -53,7 +53,11 @@ public partial class Hud
         GetViewport().GuiFocusChanged += ReadFocus;
     }
 
-    public override void _ExitTree() => GetViewport().GuiFocusChanged -= ReadFocus;
+    public override void _ExitTree()
+    {
+        GetViewport().GuiFocusChanged -= ReadFocus;
+        GetTree().Root.SizeChanged -= Fit;
+    }
 
     private void ApplyAids(GameSettings settings)
     {

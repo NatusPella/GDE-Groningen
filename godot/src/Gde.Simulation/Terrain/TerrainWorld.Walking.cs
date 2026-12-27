@@ -1,0 +1,41 @@
+using Gde.Core;
+
+namespace Gde.Terrain;
+
+/// <summary>What somebody on foot or in the water asks the ground.</summary>
+public sealed partial class TerrainWorld
+{
+    /// <summary>Water too deep to wade, whether or not a bridge runs over it.</summary>
+    public bool IsDeepWater(double x, double y) => WaterAt(x, y) is { Shallow: false };
+
+    /// <summary>The height of the water surface here, 0 where there is no water.</summary>
+    public double WaterLevel(double x, double y) => WaterAt(x, y)?.Level ?? 0;
+
+    /// <summary>A grass bank: a swimmer who pushes against it walks out.</summary>
+    public bool IsBank(double x, double y) => IsGreen(x, y);
+
+    /// <summary>The closest point on a road or path outside every building, for whoever is stuck. Not on the fixed path.</summary>
+    public bool NearestRoad(double x, double y, out WorldPos spot, out double heading)
+    {
+        var best = double.MaxValue;
+        (spot, heading) = (default, 0);
+        var (i, j) = TileOf(x, y);
+        Need(i, j);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var s in tile.Segments)
+            {
+                if (s.Tunnel) continue;
+                double dx = s.Bx - s.Ax, dy = s.By - s.Ay, l2 = dx * dx + dy * dy;
+                var t = l2 > 1e-9 ? Math.Clamp(((x - s.Ax) * dx + (y - s.Ay) * dy) / l2, 0, 1) : 0;
+                double px = s.Ax + dx * t, py = s.Ay + dy * t;
+                var d = (px - x) * (px - x) + (py - y) * (py - y);
+                if (d >= best || InBuilding(px, py)) continue;
+                (best, spot, heading) = (d, new WorldPos(px, py, s.Za + (s.Zb - s.Za) * t), Math.Atan2(dy, dx));
+            }
+        }
+        return best < double.MaxValue;
+    }
+}

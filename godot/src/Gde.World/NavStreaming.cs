@@ -9,7 +9,7 @@ public sealed record WorldTile(string Key, int I, int J, string File, long Offse
 public readonly record struct NavRow(NavNode A, NavNode B, double Length, double SpeedMps, Access Access, bool OneWay, bool Bridge, int Road, byte Rank, bool CyclePath);
 
 /// <summary>What the simulation keeps of a tile.</summary>
-public sealed record TileContent(WorldTile Tile, NavRow[] Roads, Point[][] Buildings, Table? Junctions);
+public sealed record TileContent(WorldTile Tile, NavRow[] Roads, Point[][] Buildings, Table? Junctions, string[]? BuildingTypes = null);
 
 /// <summary>The city and province indices of a built world as one set of tiles. Immutable and thread safe.</summary>
 public sealed class WorldIndex
@@ -69,12 +69,14 @@ public sealed class WorldIndex
         var tables = Gdt.ReadTile(blob, out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Buildings) | Gdt.Section(JunctionSection));
         var roads = tables.TryGetValue(NavSection, out var nav) ? Rows(nav) : [];
         Point[][] buildings = [];
+        string[] types = [];
         if (tables.TryGetValue(Gdt.Buildings, out var b))
         {
             buildings = new Point[b.Rows][];
-            for (var r = 0; r < b.Rows; r++) buildings[r] = b.Points("pts", r);
+            types = new string[b.Rows];
+            for (var r = 0; r < b.Rows; r++) (buildings[r], types[r]) = (b.Points("pts", r), b.Text("type", r));
         }
-        return new TileContent(tile, roads, buildings, tables.GetValueOrDefault(JunctionSection));
+        return new TileContent(tile, roads, buildings, tables.GetValueOrDefault(JunctionSection), types);
     }
 
     internal static NavRow[] Rows(Table nav)
@@ -268,6 +270,7 @@ public sealed class ProvinceRouter : IRoutePlanner
     private readonly Lock _gate = new();
 
     public NavGraph MainRoads { get; }
+    private Action<NavGraph>? _correct;
 
     private ProvinceRouter(WorldIndex index, NavGraph main)
     {
@@ -276,7 +279,7 @@ public sealed class ProvinceRouter : IRoutePlanner
     }
 
     /// <summary>Reads every tile once; meant for a background thread.</summary>
-    public static ProvinceRouter Load(WorldIndex index)
+    public static ProvinceRouter Load(WorldIndex index, Action<NavGraph>? correct = null)
     {
         var rows = new List<NavRow>();
         var seen = new HashSet<(long, long, long, long)>();
@@ -287,7 +290,7 @@ public sealed class ProvinceRouter : IRoutePlanner
             foreach (var row in tile)
                 if (seen.Add(NavGraph.SegmentKey(row.A, row.B)))
                     rows.Add(row);
-        return new ProvinceRouter(index, Simplify(rows, SimplifyM));
+        return new ProvinceRouter(index, Simplify(rows, SimplifyM)) { _correct = correct };
     }
 
     /// <summary>Joins the segments of a road between two junctions and drops the points that hardly bend it.</summary>
@@ -394,6 +397,7 @@ public sealed class ProvinceRouter : IRoutePlanner
         for (var i = i0; i <= i1; i++)
         for (var j = j0; j <= j1; j++)
             if (_index.Tiles.TryGetValue((i, j), out var tile)) graph.Add(WorldIndex.Read(tile).Roads, seen);
+        _correct?.Invoke(graph);
         return new Router(graph);
     }
 

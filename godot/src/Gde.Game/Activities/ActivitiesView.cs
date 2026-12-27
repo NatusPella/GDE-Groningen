@@ -27,7 +27,7 @@ public sealed partial class ActivitiesView : Node3D
     private readonly SportProps _sports = new();
     private readonly ActivityScene _scene = new();
     private readonly SceneFrame _frame = new();
-    private readonly Random _commentary = new();
+    private readonly Random _chatter = new();
     private ActivityPanel _panel = null!;
 
     private double _focusX, _focusY;
@@ -173,7 +173,7 @@ public sealed partial class ActivitiesView : Node3D
         return reach.Count == 0 ? null : reach[_choice % reach.Count];
     }
 
-    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 3, _ => 1 };
+    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, _ => 1 };
 
     private string Prompt()
     {
@@ -184,7 +184,7 @@ public sealed partial class ActivitiesView : Node3D
         var text = F("activitiesui.start", T(def.Title));
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
         text += "   " + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules == "football" ? "football" : "tune")}.{_option % Options(def)}");
+        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" ? def.Rules : "tune")}.{_option % Options(def)}");
         if (InReach().Count > 1) text += "   " + T("activitiesui.next");
         return text;
     }
@@ -203,6 +203,7 @@ public sealed partial class ActivitiesView : Node3D
                 _invite = null;
                 _running = started.Activity;
                 _cues.Reset();
+                Say(started.Activity, "start");
                 _resultLeft = 0;
                 _ranking.Clear();
                 break;
@@ -219,11 +220,26 @@ public sealed partial class ActivitiesView : Node3D
             case ActivityFinished finished:
                 Finished(finished);
                 break;
+            case TackleBought bought when bought.Player == _me:
+                Toast(F("activitiesui.bought", T(bought.Name), bought.Price));
+                break;
             // a landmark is already named by the progress notice: one fact, one place
             case ItemDiscovered item when item.Player == _me && item.Set != "herkenningspunten":
-                Toast(F("activitiesui.found", T("activitiesui.set." + item.Set), item.Found, item.Total));
+                var found = F("activitiesui.found", T("activitiesui.set." + item.Set), item.Found, item.Total);
+                Toast(item.Set == "duikvondsten" ? T("activities.item.duikvondsten." + item.Item) + " · " + found : found);
                 break;
         }
+    }
+
+    // somebody at the course reacts; returns whether a line was shown
+    private bool Say(string activity, string moment)
+    {
+        if (_system.Data.Find(activity) is not { } def || _system.Data.Banter?.Pick(def.Rules, moment, _chatter) is not { } line) return false;
+        // the carbid farmers have no set name: the speaker is part of the line
+        var key = $"activities.banter.{ActivityBanter.SetOf(def.Rules)}.who";
+        var who = T(key);
+        Toast(who != key ? who + ": " + T(line) : T(line), 3.5);
+        return true;
     }
 
     private void Toast(string text, double seconds = 3) => (_toast, _toastLeft) = (text, seconds);
@@ -234,19 +250,23 @@ public sealed partial class ActivitiesView : Node3D
         var (name, detail) = at < 0 ? (cue.Cue, "") : (cue.Cue[..at], cue.Cue[(at + 1)..]);
         _cues.Apply(name, cue.Value);
         var key = "activitiesui.cue." + name;
-        if (name.StartsWith("football.", StringComparison.Ordinal)) Commentary(name["football.".Length..]);
+        if (name.StartsWith("football.", StringComparison.Ordinal)) _scene.Director?.On(name["football.".Length..]);
+        if (name == "say") Commentary(detail);
         else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
+        if (_system.Data.Find(cue.Activity) is { } def && ActivityBanter.MomentOf(def.Rules, name, cue.Value) is { } moment) Say(cue.Activity, moment);
     }
 
-    // the commentator has a few lines per moment and picks one
-    private void Commentary(string moment)
+    // "say:moment.voice.index|player|home|away|score", made by the match
+    private void Commentary(string line)
     {
-        var key = $"activitiesui.commentary.{moment}.";
-        var count = 0;
-        while (_texts[new TextKey(key + count)] != key + count) count++;
-        if (count > 0) Toast(T(key + _commentary.Next(count)), 2.5);
+        var parts = line.Split('|');
+        if (parts.Length < 5) return;
+        var who = parts[0].Split('.') is [_, var voice, _] ? voice : "h";
+        Toast(T("football.commentator." + who) + ": " + F("football.commentary." + parts[0], parts[1], Club(parts[2]), Club(parts[3]), parts[4], "", "", "", ""), 3.5);
     }
+
+    private string Club(string id) => T("football.club." + id);
 
     private void Finished(ActivityFinished finished)
     {
@@ -260,6 +280,7 @@ public sealed partial class ActivitiesView : Node3D
         if (finished.Reward > 0) _result += "\n" + F("activitiesui.reward", finished.Reward);
         if (finished.NewRecord) _result += "\n" + T("activitiesui.record_new");
         _resultLeft = ResultSeconds;
+        Say(finished.Activity, ActivityBanter.End(finished.Medal));
     }
 
     private void ShowPanel(ActivityRun? run)

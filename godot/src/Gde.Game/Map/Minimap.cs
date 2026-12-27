@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Game.Ui;
+using Gde.Ui;
 using Gde.World;
 using Godot;
 
@@ -11,7 +12,7 @@ namespace Gde.Game.Map;
 /// </summary>
 public partial class Minimap : Control
 {
-    private const float Side = 196, Margin = 32, Below = 32, Corner = 16;
+    private const float Side = 196, Margin = 0, Below = 0, Corner = 16;
 
     private readonly MapState _state;
     private readonly Texts _texts;
@@ -19,7 +20,7 @@ public partial class Minimap : Control
     private readonly StyleBoxFlat _ring = new() { DrawCenter = false, BorderColor = UiTheme.Ink };
     private MapView _view;
     private float _scale, _rotation;
-    private double _speed;
+    private double _speed, _areaWait;
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName { get; private set; } = "";
 
@@ -28,7 +29,7 @@ public partial class Minimap : Control
     public Minimap(MapState state, Texts texts)
     {
         (_state, _texts) = (state, texts);
-        MouseFilter = MouseFilterEnum.Ignore;
+        MouseFilter = MouseFilterEnum.Pass;
         SetAnchorsPreset(LayoutPreset.BottomLeft);
         OffsetLeft = Margin;
         OffsetRight = Margin + Side;
@@ -65,7 +66,7 @@ public partial class Minimap : Control
         _rotation = Mathf.LerpAngle(_rotation, (float)_state.CameraYaw - MathF.PI, (float)(1 - Math.Exp(-delta * 9)));
         var centre = new Vector2(Side / 2, _state.Mode == TravelMode.Car ? Side * 0.64f : Side / 2);
         _view = new MapView(_state.At.X, _state.At.Y, centre, _scale, _rotation);
-        AreaName = Area();
+        if ((_areaWait -= delta) <= 0) (_areaWait, AreaName) = (0.5, Area());
         _land.QueueRedraw();
         _frame.QueueRedraw();
     }
@@ -89,23 +90,20 @@ public partial class Minimap : Control
     {
         if (_state.Map is not { } map) return;
         _state.Images?.Base(canvas, _view, Side);
-        MapPainter.Land(canvas, map, _view, Side, true, true);
-        if (_state.Fog is { } fog) _state.Images?.Fog(canvas, _view, fog);
+        // one new tile a frame: the minimap is drawn during play
+        MapPainter.Land(canvas, map, _view, Side, _state.Layers.On("buildings"), true, newTiles: 1);
+        if (_state.Fog is { } fog && _state.Layers.On("fog")) _state.Images?.Fog(canvas, _view, fog);
+        MapOverlay.Areas(canvas, _view, _state.Areas);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
+        MapOverlay.MissionLine(canvas, _view, _state.MissionPoints, _state.MissionFrom);
+        MapOverlay.Units(canvas, _view, _state.Units, _rotation);
         foreach (var (where, _) in _state.Markers)
         {
+            if (!_state.Layers.On("bijbaan")) break;
             var at = _view.ToScreen(where.X, where.Y);
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Spot(canvas, at);
         }
-        if ((_state.Waypoint is { } mark ? new Gde.World.Point(mark.X, mark.Y) : _state.Goal) is { } goal)
-        {
-            // a goal outside the frame stays visible at the edge, in its direction
-            var at = _view.ToScreen(goal.X, goal.Y);
-            var offset = at - _view.Centre;
-            var room = new Vector2(offset.X < 0 ? _view.Centre.X - 14 : Side - _view.Centre.X - 14, offset.Y < 0 ? _view.Centre.Y - 30 : Side - _view.Centre.Y - 14);
-            var factor = Math.Max(Math.Abs(offset.X) / room.X, Math.Abs(offset.Y) / room.Y);
-            Flag(canvas, factor > 1 ? _view.Centre + offset / factor : at);
-        }
+        if ((_state.Waypoint ?? _state.Objective) is { } goal) Flag(canvas, InFrame(goal));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
             MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
@@ -119,9 +117,33 @@ public partial class Minimap : Control
         HudIcons.Draw(canvas, HudIcon.Flag, at, 17, UiTheme.Ink);
     }
 
+    // a goal outside the frame stays visible at the edge, in its direction
+    private Vector2 InFrame(WorldPos goal)
+    {
+        var at = _view.ToScreen(goal.X, goal.Y);
+        var offset = at - _view.Centre;
+        var room = new Vector2(offset.X < 0 ? _view.Centre.X - 14 : Side - _view.Centre.X - 14, offset.Y < 0 ? _view.Centre.Y - 30 : Side - _view.Centre.Y - 14);
+        var factor = Math.Max(Math.Abs(offset.X) / room.X, Math.Abs(offset.Y) / room.Y);
+        return factor > 1 ? _view.Centre + offset / factor : at;
+    }
+
+    /// <summary>A touch on the minimap asks for the big map (minimaptap.js).</summary>
+    public event Action? Tapped;
+
+    public override bool _HasPoint(Vector2 point) => new Rect2(0, 0, Side, Side).HasPoint(point);
+
+    public override void _GuiInput(InputEvent happened)
+    {
+        if (happened is InputEventScreenTouch { Pressed: true } or InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        {
+            Tapped?.Invoke();
+            AcceptEvent();
+        }
+    }
+
     private void PaintFrame(MapCanvas canvas)
     {
-        var font = canvas.GetThemeDefaultFont();
+        var font = UiTheme.BodyBold;
         _ring.BorderColor = _state.Wanted ? UiTheme.Alert : UiTheme.Ink;
         canvas.DrawStyleBox(_ring, new Rect2(0, 0, Side, Side));
 
@@ -130,7 +152,7 @@ public partial class Minimap : Control
         canvas.DrawColoredPolygon([badge + north * 15, badge + north.Orthogonal() * 5 + north * 8, badge - north.Orthogonal() * 5 + north * 8], MapStyle.Ink);
         canvas.DrawCircle(badge, 10, MapStyle.Ink);
         canvas.DrawCircle(badge, 8.5f, MapStyle.Paper);
-        MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 13, MapStyle.Ink, MapStyle.Paper);
+        MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 16, MapStyle.Ink, MapStyle.Paper);
     }
 }
 

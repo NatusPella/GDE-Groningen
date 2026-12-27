@@ -404,3 +404,22 @@ public static class EconomyTests
         }));
     }
 }
+
+public static class RoomWalkTests
+{
+    [Test]
+    public static void WallsFurnitureAndEdgesStopTheWalker()
+    {
+        var room = new Gde.Economy.RoomWalk(10, 8, [[0, 4, 4, 4]], [new Gde.Economy.FloorBox(6, 1, 8, 2)]);
+        double x = 2, z = 2;
+        room.Move(ref x, ref z, 0, 5);
+        Check.That(z < 4, "through the wall");
+        room.Move(ref x, ref z, 20, 0);
+        Check.That(x < 10, "out of the house");
+        (x, z) = (7, 3);
+        room.Move(ref x, ref z, 0, -3);
+        Check.That(z > 2, "through the furniture");
+        var (ex, ez) = room.Entrance(7, 1.5);
+        Check.That(room.Free(ex, ez), "comes in inside something");
+    }
+}

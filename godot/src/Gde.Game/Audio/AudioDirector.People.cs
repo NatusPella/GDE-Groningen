@@ -20,6 +20,7 @@ public sealed partial class AudioDirector
     private Loop _rotorIdle = null!, _rotorFlight = null!, _planeIdle = null!, _planeRevs = null!, _planeWind = null!, _boatIdle = null!, _boatFull = null!;
     private AircraftSound? _aircraft;
     private double _feetAt;
+    private bool _flew;
 
     /// <summary>A passer-by started talking: for a speech bubble with the line.</summary>
     public event Action<Barked>? Barked;
@@ -49,7 +50,8 @@ public sealed partial class AudioDirector
         _feetAt = _now;
         if (delta > 0.5) _feet.Reset();
         if (_feet.Tick(position, delta, crouching) is not { } step) return;
-        PlaySfx(_feet.Key(surface, step.Running, _random.NextDouble()), null, step.Gain);
+        var key = surface is "tile" or "parquet" or "carpet" ? "step_" + surface : _feet.Key(surface, step.Running, _random.NextDouble());
+        PlaySfx(key, null, step.Gain);
     }
 
     /// <summary>The walkers around the player; now and then one of them says something.</summary>
@@ -85,6 +87,10 @@ public sealed partial class AudioDirector
     private void UpdateCraft(double delta)
     {
         var level = 0.5 * Mix.CategoryLevel("voertuig");
+        var flying = _aircraft is { Airborne: true };
+        if (flying && !_flew) PlaySfx("vliegtuig_start");
+        _flew = flying;
+        if (_aircraft is { Airborne: true, Helicopter: false, Speed: < 22 }) PlaySfx("vliegtuig_overtrek");
         double rotorIdle = 0, rotorFlight = 0, planeIdle = 0, planeRevs = 0, wind = 0, boatIdle = 0, boatFull = 0, throttle = 0;
         if (_aircraft is { } a)
         {

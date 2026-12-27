@@ -44,6 +44,14 @@ public sealed class SnackBusiness
     internal readonly Dictionary<string, double> FarmStock = new(StringComparer.Ordinal);
     internal readonly HashSet<string> Deliveries = new(StringComparer.Ordinal);
     internal readonly List<WagonDay> LastDay = [];
+    internal readonly List<CateringOrder> Orders = [];
+    internal readonly HashSet<string> DoneOrders = new(StringComparer.Ordinal);
+    public IReadOnlyList<CateringOrder> Parties => Orders;
+    public long Sold { get; internal set; }
+    /// <summary>1..6, only rises.</summary>
+    public int Rank { get; internal set; } = 1;
+    /// <summary>Pitches taken over from the rival; rank 6 asks for one.</summary>
+    public int Takeovers { get; internal set; }
     public IReadOnlyList<string> Offered => Menu;
     public IReadOnlyList<Wagon> FleetWagons => Fleet;
     public IReadOnlySet<string> Bought => Upgrades;
@@ -56,7 +64,7 @@ public sealed class SnackBusiness
 /// Pitches, menu, stock and staffed wagons per player. A spot held by a connected player is not for sale to the
 /// others. The name of the wagon is the player's reputation.
 /// </summary>
-public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, ReputationSystem reputation) : ISystem
+public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, ReputationSystem reputation) : ISystem
 {
     private readonly Dictionary<PlayerId, SnackBusiness> _all = [];
     private readonly WagonRules _rules = catalog.Wagon;
@@ -151,7 +159,10 @@ public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, Re
             case BuyFleetWagonCommand c: BuyFleet(player, c, context); break;
             case SellFleetWagonCommand c: SellFleet(player, c.Wagon, context); break;
             case SetFleetPayCommand c: SetFleetPay(player, c, context); break;
+            case AcceptCateringCommand c: Accept(player, c.Offer, context); break;
+            case DeliverCateringCommand c: Deliver(player, c.Order, context); break;
         }
+        Ratchet(player, context);
     }
 
     // these are apart from Handle: their lambdas would otherwise allocate for every command of the game
@@ -315,6 +326,8 @@ public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, Re
         if (!_all.TryGetValue(player, out var b)) return default;
         b.Day++;
         b.LastDay.Clear();
+        // a missed party costs nothing
+        b.Orders.RemoveAll(o => o.Until < b.Day);
 
         long fees = 0;
         var money = wallet.Balance(player);
@@ -366,6 +379,8 @@ public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, Re
             reputation.Adjust(player, delta, context);
         }
         if (empty) context.Publish(new BusinessNotice(player, Texts.EmptyWagon));
+        b.Sold += served;
+        Ratchet(player, context);
         return (own, fleet, fees);
     }
 
@@ -431,6 +446,7 @@ public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, Re
                 ["stockDays"] = b.StockDays, ["condition"] = b.Condition, ["menu"] = new JsonArray(b.Menu.Select(m => (JsonNode)JsonValue.Create(m)!).ToArray()),
                 ["fleet"] = new JsonArray(b.Fleet.Select(w => (JsonNode)Write(w)).ToArray()), ["upgrades"] = SaveJson.Strings(b.Upgrades),
                 ["recipes"] = SaveJson.Strings(b.Recipes), ["permits"] = permits, ["goods"] = stock, ["deliveries"] = SaveJson.Strings(b.Deliveries),
+                ["sold"] = b.Sold, ["rank"] = b.Rank, ["parties"] = WriteOrders(b),
             };
         });
         return new JsonObject { ["fair"] = _fair, ["players"] = players };
@@ -460,6 +476,9 @@ public sealed class SnackWagonSystem(BusinessCatalog catalog, IWallet wallet, Re
                     b.Permits[spot] = new Permit { Until = SaveJson.Int(p["until"]), Paid = Math.Max(0, SaveJson.Long(p["paid"])) };
             foreach (var (good, kg) in o["goods"] as JsonObject ?? [])
                 b.FarmStock[good] = Math.Clamp(SaveJson.Double(kg), 0, _rules.FarmStockMax);
+            b.Sold = Math.Max(0, SaveJson.Long(o["sold"]));
+            b.Rank = Math.Clamp(SaveJson.Int(o["rank"], 1), 1, MaxRank);
+            ReadOrders(b, o["parties"]);
             return b;
         });
     }

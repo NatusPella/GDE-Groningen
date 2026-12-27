@@ -24,10 +24,17 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false)
     {
-        var v = new Vehicle(new EntityId(_nextId++), catalog[specId]) { X = x, Y = y, Heading = heading, Foreign = foreign };
+        var v = new Vehicle(new EntityId(_nextId++), catalog[specId]) { X = x, Y = y, Heading = heading, Foreign = foreign, Street = foreign };
         v.Z = world.GroundHeight(x, y);
         _vehicles.Add(v);
+        AddRear(v);
         return v;
+    }
+
+    // the rear of an articulated bus is a trailer that cannot come off (game/js/vehicle/trailer.js)
+    private void AddRear(Vehicle v)
+    {
+        if (v.Spec.Rear is { } rear && v.Towing is null) Couple(v, Spawn(rear, v.X, v.Y, v.Heading));
     }
 
     public Vehicle? Find(EntityId id)
@@ -47,7 +54,11 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     public void Remove(EntityId id)
     {
         if (Find(id) is not { } v) return;
-        if (v.Towing is { } towed && Find(towed) is { } trailer) trailer.TowedBy = null;
+        if (v.Towing is { } towed && Find(towed) is { } trailer)
+        {
+            if (trailer.Spec.Id == v.Spec.Rear) _vehicles.Remove(trailer);
+            else trailer.TowedBy = null;
+        }
         if (v.TowedBy is { } towing && Find(towing) is { } tractor) tractor.Towing = null;
         _vehicles.Remove(v);
     }
@@ -88,6 +99,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     public void On(IEvent happened, SimContext context)
     {
         if (happened is VehicleStruck struck) Shot(struck, context);
+        if (happened is Gde.Police.PoliceShotHit bullet && VehicleOf(bullet.Player) is { } hit)
+            Shot(new VehicleStruck(bullet.Player, hit.Id, bullet.Damage * Gde.Police.PoliceRules.ShotVehicleScale), context);
+        if (happened is Gde.Police.PoliceRam ram) Rammed(ram, context);
         if (happened is NearMiss miss) FillNitro(miss);
         if (happened is SpikesDropped spikes)
         {
@@ -221,11 +235,13 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     private void Trailer(PlayerId id, SimContext context)
     {
-        if (VehicleOf(id) is not { } v || v.Driver != id) return;
+        // the same keys work the arm of the loader
+        if (VehicleOf(id) is not { } v || v.Driver != id || v.Spec.Id == "laadmachine") return;
         if (Math.Abs(v.Speed) > 1) { Refuse(id, "moving", context); return; }
+        if (v.Spec.Rear is not null) return;
         if (v.Towing is { } current)
         {
-            if (Find(current) is { } towed) towed.TowedBy = null;
+            if (Find(current) is { } towed) { towed.TowedBy = null; towed.Spin = towed.Speed = 0; }
             v.Towing = null;
             return;
         }
@@ -246,16 +262,59 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     private static (double X, double Y) HitchPoint(Vehicle v)
     {
         // a fifth wheel sits over the rear axle, a tow ball behind the bumper
-        var back = v.Spec.Hitch == "fifthwheel" ? 1.6 : v.Spec.Length / 2 + 0.15;
+        var back = v.Spec.Hitch switch { "fifthwheel" => 1.6, "turntable" => v.Spec.Length / 2, _ => v.Spec.Length / 2 + 0.15 };
         return (v.X - Math.Cos(v.Heading) * back, v.Y - Math.Sin(v.Heading) * back);
     }
 
-    private static double CouplingAhead(VehicleSpec trailer) => trailer.Coupling == "ball" ? trailer.Axle : trailer.Length / 2 - 0.8;
+    private static double CouplingAhead(VehicleSpec trailer) => trailer.Coupling switch
+    {
+        "ball" => trailer.Axle,
+        // the rear of a bus starts at the joint
+        "turntable" => trailer.Length / 2,
+        _ => trailer.Length / 2 - 0.8,
+    };
 
     private static (double X, double Y) CouplingPoint(Vehicle t)
     {
         var ahead = CouplingAhead(t.Spec);
         return (t.X + Math.Cos(t.Heading) * ahead, t.Y + Math.Sin(t.Heading) * ahead);
+    }
+
+    // game/js/vehicle/trailer.js: below these the tyres of the trailer keep it in line
+    private const double JointLimit = 1.1, FoldLimit = 1.65, BrakeGrip = 9, SideGrip = 7, SwingDamping = 2.5, MostSwing = 4;
+
+    /// <summary>Braking hard or steering sharply at speed pushes the trailer round: its <see cref="Vehicle.Spin"/> is the swing.</summary>
+    private static void Swing(Vehicle tractor, Vehicle trailer, double speedBefore, double headingBefore, double dt)
+    {
+        // the joint of a bus holds its rear: it neither swings nor jackknifes
+        if (trailer.Spec.Coupling == "turntable") return;
+        var speed = Math.Abs(tractor.Speed);
+        if (speed < 0.5) { trailer.Spin = 0; return; }
+        if (speed > 6)
+        {
+            var yaw = Physics.Wrap(tractor.Heading - headingBefore) / dt;
+            var braking = tractor.Speed > 0 ? Math.Max(0, Math.Abs(speedBefore) - speed) / dt : 0;
+            var fold = Physics.Wrap(tractor.Heading - trailer.Heading);
+            var side = Math.Abs(fold) > 0.04 ? Math.Sign(fold) : Math.Sign(yaw);
+            var push = Math.Max(0, Math.Min(braking, 30) - BrakeGrip) * 0.22 + Math.Max(0, speed * Math.Abs(yaw) - SideGrip) * 0.3
+                + (tractor.Input.Brake > 0 && Math.Abs(yaw) > 0.3 ? 2 : 0);
+            trailer.Spin += side * push * Math.Min(1, speed / 18) * dt;
+        }
+        trailer.Spin = Math.Clamp(trailer.Spin * Math.Exp(-SwingDamping * dt), -MostSwing, MostSwing);
+    }
+
+    /// <summary>A knock against a towed trailer sets it swinging; (nx, ny) is the way it is pushed.</summary>
+    private static void Knock(Vehicle trailer, double nx, double ny, double closing)
+    {
+        var across = -nx * Math.Sin(trailer.Heading) + ny * Math.Cos(trailer.Heading);
+        trailer.Spin = Math.Clamp(trailer.Spin + closing * across * 0.9 / trailer.Spec.Axle, -MostSwing, MostSwing);
+    }
+
+    /// <summary>Couples a trailer to a vehicle that has none, wherever it stands.</summary>
+    internal void Couple(Vehicle tractor, Vehicle trailer)
+    {
+        (tractor.Towing, trailer.TowedBy) = (trailer.Id, tractor.Id);
+        Follow(tractor, trailer, 0);
     }
 
     /// <summary>The axle only rolls along the trailer: its heading turns with the sideways movement of the coupling.</summary>
@@ -266,10 +325,19 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             var (kx, ky) = CouplingPoint(trailer);
             var sideways = -Math.Sin(trailer.Heading) * (hx - kx) + Math.Cos(trailer.Heading) * (hy - ky);
-            var heading = trailer.Heading + sideways / trailer.Spec.Axle;
+            var heading = trailer.Heading + sideways / trailer.Spec.Axle - trailer.Spin * dt;
             var fold = Physics.Wrap(heading - tractor.Heading);
-            var limit = trailer.Spec.Coupling == "ball" ? 1.1 : 1.4;
-            trailer.Heading = Physics.Wrap(Math.Abs(fold) > limit ? tractor.Heading + Math.Sign(fold) * limit : heading);
+            var limit = trailer.Spec.Coupling == "turntable" ? JointLimit : FoldLimit;
+            if (Math.Abs(fold) >= limit)
+            {
+                // it hits the cab: reversing ends here
+                heading = tractor.Heading + Math.Sign(fold) * limit;
+                trailer.Spin = 0;
+                if (tractor.Speed < 0) tractor.Speed = 0;
+            }
+            // jackknifed, it scrubs off its speed
+            if (Math.Abs(fold) > 1.3 && trailer.Spec.Coupling != "turntable" && tractor.Speed > 0) tractor.Speed *= Math.Exp(-2.5 * dt);
+            trailer.Heading = Physics.Wrap(heading);
         }
         else trailer.Heading = tractor.Heading;
         var ahead = CouplingAhead(trailer.Spec);

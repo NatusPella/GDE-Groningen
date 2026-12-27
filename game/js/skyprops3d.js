@@ -318,7 +318,7 @@ const BURNER = lambert(0x3a3c40);
 const CABLE = new THREE.LineBasicMaterial({ color: 0x2b2620 });
 const ENV_Y = 4.2;
 
-function buildBalloon(b) {
+export function buildBalloon(b) {
   const g = new THREE.Group();
   const envMat = lambert(0xffffff, { vertexColors: true, emissive: 0x000000 });
   const env = new THREE.Mesh(buildEnvelopeGeometry(b.seed), envMat);

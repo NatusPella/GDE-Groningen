@@ -64,6 +64,8 @@ public partial class CutsceneView : Node3D
             _props[i].Visible = pose.Visible;
             _props[i].Position = Place(pose.At, originX, originY);
             _props[i].Rotation = new Vector3(0, Yaw(pose.Facing), 0);
+            _props[i].Scale = Vector3.One;
+            if (_choreography.PropAnim(i, t) is { } anim) Cat(_props[i], anim, (float)t);
         }
         var camera = _choreography.Camera(t);
         var at = Place(camera.At, originX, originY);
@@ -85,6 +87,20 @@ public partial class CutsceneView : Node3D
         if (_def.Set is not null) PlaceRoom(originX, originY);
     }
 
+    // the cat of the films: what it does shows in its whole body
+    private static void Cat(Node3D cat, string anim, float time)
+    {
+        switch (anim)
+        {
+            case "kat-kijken": cat.Rotation += new Vector3(0, Mathf.Sin(time * 1.3f) * 0.4f, 0); break;
+            case "kat-poetsen": cat.Rotation += new Vector3(Mathf.Abs(Mathf.Sin(time * 5)) * 0.25f, 0, 0); break;
+            case "kat-kopje": cat.Position += cat.Basis.Z * (Mathf.Sin(time * 2) * 0.12f); cat.Rotation += new Vector3(0, 0, Mathf.Sin(time * 4) * 0.2f); break;
+            case "kat-spinnen": cat.Scale = Vector3.One * (1 + Mathf.Sin(time * 18) * 0.015f); break;
+            case "kat-slapen": cat.Scale = new Vector3(1.1f, 0.6f, 0.9f); break;
+            case "kat-zitten": cat.Rotation += new Vector3(-0.2f, 0, 0); break;
+        }
+    }
+
     private void PlaceRoom(double originX, double originY)
     {
         var centre = Place(default, originX, originY);
@@ -101,7 +117,8 @@ public partial class CutsceneView : Node3D
                 Include(_choreography.Camera(t).At);
                 for (var i = 0; i < _figures.Length; i++) Include(_choreography.Actor(i, t).At);
             }
-            _room = Shapes.Room(floor.Grow(0.6f), _def.Set == "keuken");
+            // room for what stands against the walls
+            _room = Shapes.Room(floor.Grow(0.9f), _def.Set!);
             AddChild(_room);
             Furnish(originX, originY, centre);
         }
@@ -120,6 +137,6 @@ public partial class CutsceneView : Node3D
                 _room!.AddChild(Shapes.Box(new Vector3(0.5f, (float)pose.Sit, 0.5f), Place(pose.At, originX, originY) - centre + Vector3.Up * (float)(pose.Sit / 2), wood.Darkened(0.2f)));
                 break;
             }
-        if (_def.Set == "keuken") _room!.AddChild(Shapes.Box(new Vector3(0.75f, 0.06f, 0.75f), Place(new Point(0, 0, 0.76), originX, originY) - centre, wood));
+        if (_def.Set is "keuken" or "omakeuken") _room!.AddChild(Shapes.Box(new Vector3(0.75f, 0.06f, 0.75f), Place(new Point(0, 0, 0.76), originX, originY) - centre, wood));
     }
 }

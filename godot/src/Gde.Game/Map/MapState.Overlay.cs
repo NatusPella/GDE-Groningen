@@ -1,0 +1,21 @@
+namespace Gde.Game.Map;
+
+/// <summary>What the game pushes onto the maps besides the player and the goal.</summary>
+public sealed partial class MapState
+{
+    public readonly List<MapPin> Pins = [];
+    public readonly List<MapArea> Areas = [];
+    public readonly List<MapUnit> Units = [];
+    /// <summary>The points of the running mission stage, and the first one still to do.</summary>
+    public readonly List<Gde.World.Point> MissionPoints = [];
+    public int MissionFrom;
+    /// <summary>Borders of the neighbourhoods, filled once.</summary>
+    public readonly List<MapBorder> Borders = [];
+    /// <summary>The next turns of the route.</summary>
+    public readonly Gde.Ui.Turn[] Turns = new Gde.Ui.Turn[2];
+    public int TurnCount;
+    /// <summary>Street under your feet; "" when there is none.</summary>
+    public string Street = "";
+    /// <summary>Goes up when pins or areas changed.</summary>
+    public int Version;
+}

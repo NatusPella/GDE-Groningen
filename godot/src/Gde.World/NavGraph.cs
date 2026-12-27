@@ -42,6 +42,9 @@ public sealed class NavGraph
         _edges.Add(new NavEdge(a, b, length, speedMps, access, againstOneWay, bridge));
     }
 
+    /// <summary>Takes modes away from one edge: a road closed by a correction on top of the built tiles.</summary>
+    public void Restrict(int edge, Access removed) => _edges[edge] = _edges[edge] with { Access = _edges[edge].Access & ~removed };
+
     internal static (long, long, long, long) SegmentKey(NavNode a, NavNode b) => ((long)(a.X * 10), (long)(a.Y * 10), (long)(b.X * 10), (long)(b.Y * 10));
 
     /// <summary>Adds both directions of every row; a segment on a tile border is written into both tiles and added once.</summary>

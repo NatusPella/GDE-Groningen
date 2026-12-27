@@ -28,6 +28,9 @@ public partial class CityView : Node3D
     private MeshInstance3D _marker = null!;
     private Label3D _bark = null!;
 
+    /// <summary>What a passer-by says about the clothes of this player here, or null.</summary>
+    public Func<WorldPos, string?>? Compliment { get; set; }
+
     private WorldPos _thief;
     private double _thiefHeading, _thiefSpeed, _thiefAge, _barkLeft, _waveLeft;
     private bool _hasThief, _fleeing;
@@ -101,6 +104,7 @@ public partial class CityView : Node3D
             case PlayerGreeted e when e.Player == _me:
                 _waveLeft = WaveSeconds;
                 if (!e.Answered) _hud.Say("city.greet.nobody");
+                else if (Compliment?.Invoke(focus) is { } praise) _hud.SayText(praise);
                 break;
             case WalkerHelped e when e.Player == _me:
                 _hud.Say("city.greet.helped");
