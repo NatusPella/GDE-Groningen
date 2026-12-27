@@ -179,26 +179,31 @@ public partial class CountrysideView : Node3D
         return _figures[a.Id] = figure;
     }
 
+    // game/js/animalmodels.js animateAnimalModel: the gait by speed, standing a slow round of grazing and looking
     private void Animate(Figure figure, in AnimalView a)
     {
         var spec = _data.Animals[(int)a.Kind];
-        var clip = a.State switch
+        string clip;
+        double pace = 1;
+        if (a.State == AnimalState.Attack && a.Speed < 1.5) clip = "attack";
+        else if (a.Speed > spec.Walk * 1.8) (clip, pace) = ("run", Math.Clamp(a.Speed / spec.Run, 0.6, 1.8));
+        else if (a.Speed > 0.05) (clip, pace) = ("walk", Math.Clamp(a.Speed / spec.Walk, 0.5, 1.8));
+        else if (a.State == AnimalState.Rest) clip = "low";
+        else if (a.State == AnimalState.Watch || a.Owner is not null) clip = "idle";
+        else
         {
-            AnimalState.Walk => a.Speed > spec.Walk * 2 ? "run" : "walk",
-            AnimalState.Flee => "run",
-            AnimalState.Attack => a.Speed > 0.5 ? "run" : "attack",
-            AnimalState.Graze => a.Owner is null ? "eat" : "idle",
-            AnimalState.Rest => "low",
-            _ => "idle",
-        };
+            // every animal in its own seven seconds, so that a herd does not move in step
+            var slot = (int)((Time.GetTicksMsec() / 1000.0 + a.Id % 101 * 13) / 7) % 4;
+            clip = slot switch { 0 => "eat", 1 => "idle", 2 => "low", _ => "idle2" };
+        }
         if (!figure.Player.HasAnimation(clip)) clip = "idle";
-        var pace = clip == "walk" ? Math.Clamp(a.Speed / spec.Walk, 0.6, 2.5) : clip == "run" ? Math.Clamp(a.Speed / spec.Run, 0.6, 1.5) : 1;
         figure.Player.SpeedScale = (float)pace;
         if (figure.Clip == clip) return;
+        var fresh = figure.Clip.Length == 0;
+        if (fresh) figure.Skeleton.ResetBonePoses();
         figure.Clip = clip;
-        figure.Skeleton.ResetBonePoses();
-        figure.Player.Play(clip);
-        figure.Player.Seek(a.Id % 7 * 0.4, true);
+        figure.Player.Play(clip, fresh ? 0 : 0.3);
+        if (fresh) figure.Player.Seek(a.Id % 7 * 0.4, true);
     }
 
     private void DrawFarmers(double focusX, double focusY)

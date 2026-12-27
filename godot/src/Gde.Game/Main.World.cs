@@ -55,6 +55,7 @@ public partial class Main
         AddChild(_effects = new WorldEffects(_session.World, _session.CityGraph, _atmosphere));
         AddChild(_policeView = new PoliceView());
         _people = CharacterRenderer.Create();
+        _people.Surface = SurfaceUnder;
         AddChild(_people);
         SetupStreet();
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
@@ -118,6 +119,7 @@ public partial class Main
         {
             var w = _walkers[i];
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
+            _people.Casual(w.Id.Value, w.Role);
         }
         _cityView?.AddActors(_people, Grounded);
         _street.FillActors(_people);
@@ -146,15 +148,20 @@ public partial class Main
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
         var downed = _combat?.Downed ?? false;
-        if (_driving || FirstPerson || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        if (FirstPerson || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
-            var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
+            var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
+            var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
+            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0));
+            // behind the wheel the figure gets in and is then left to the vehicle
+            var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
                 : _stance.Crouching ? CharacterAction.Crouch
-                : _cityView is { Waving: true } && _walkSpeed < 0.3 ? CharacterAction.Wave : CharacterAction.Move;
+                : waving ? CharacterAction.Wave : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
         }
+        _people.Hour = _session.Clock.Hour;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
 
@@ -171,5 +178,20 @@ public partial class Main
         FrameProbe.Mark(FramePart.Modules);
 
         if (_thunderIn >= 0 && (_thunderIn -= delta) < 0) _audio?.Thunder(_thunderDistance);
+    }
+
+    private Gde.Anim.Posture _posture;
+
+    // the only thing about a figure that others cannot tell from where it is
+    private void SharePosture(Gde.Anim.Posture posture)
+    {
+        if (posture != _posture) Send(new Gde.Anim.SetPosture(Me, _posture = posture));
+    }
+
+    private (double Ground, bool Water) SurfaceUnder(WorldPos at)
+    {
+        var terrain = _session.World.Terrain!;
+        var water = terrain.IsWater(at.X, at.Y) && !terrain.CanStand(at.X, at.Y, at.Height);
+        return (terrain.GroundHeight(at.X, at.Y, at.Height), water);
     }
 }
