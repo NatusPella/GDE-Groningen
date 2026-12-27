@@ -75,7 +75,6 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         var player = command.Player;
         switch (command)
         {
-            case BringWardrobeCommand c: Bring(c, context); break;
             case ChooseHeroCommand c when Enum.IsDefined(c.Hero): Choose(player, c.Hero, context); break;
             case CreateCharacterCommand c when Enum.IsDefined(c.Hero): Create(c, context); break;
             case BuyClothesCommand c: Buy(c, context); break;
@@ -165,41 +164,6 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         var stars = ClothingRules.DisguiseStars(catalog, s.Hero, before, s.Closet.Worn);
         if (stars > 0) context.Publish(new Disguised(player, stars));
     }
-
-    // the codec of the network holds 8 kB a message
-    private const int BroughtMax = 7000;
-
-    private void Bring(BringWardrobeCommand c, SimContext context)
-    {
-        if (c.Wardrobe is not { Length: > 0 and <= BroughtMax } text) return;
-        var before = Get(c.Player);
-        if (before.Bought > 0 || before.Open is not null || before.Closets.Any(x => x.Created)) return;
-        JsonNode? saved;
-        try { saved = JsonNode.Parse(text); }
-        catch (System.Text.Json.JsonException) { return; }
-        if (saved is not JsonObject o) return;
-        try { ImportJavaScript(c.Player, o["kleding"], o["uiterlijk"]); }
-        catch (Exception e) when (e is InvalidOperationException or FormatException or ArgumentException)
-        {
-            _players[c.Player] = before;
-            return;
-        }
-        var s = Get(c.Player);
-        s.Hero = o["hero"] is JsonValue v && v.TryGetValue(out string? hero) && hero == "anita" ? Hero.Anita : Hero.Tammo;
-        // a club kit or work clothes that came up in the meantime stay on
-        s.Temporary = before.Temporary;
-        context.Publish(new AppearanceChanged(c.Player));
-        context.Publish(new OutfitChanged(c.Player));
-    }
-
-    /// <summary>The block of one player, to bring along as a guest; null without one.</summary>
-    public static string? Carry(JsonNode? save, PlayerId player) =>
-        save?[player.Value.ToString(CultureInfo.InvariantCulture)]?.ToJsonString();
-
-    /// <summary>Whether a block of <see cref="Save"/> is of a seat in which nothing was made or bought.</summary>
-    public static bool Untouched(JsonNode? block) =>
-        block is null || block["open"] is null && block["kleding"]?["bought"]?.ToString() is null or "0"
-        && block["uiterlijk"] is not JsonObject { Count: > 0 };
 
     private void Choose(PlayerId player, Hero hero, SimContext context)
     {

@@ -37,12 +37,6 @@ public sealed record WearPresetCommand(PlayerId Player, int Index) : ICommand;
 public sealed record CyclePresetCommand(PlayerId Player, int Direction) : ICommand;
 public sealed record ImportPresetCommand(PlayerId Player, int Index, string Code, string Name = "") : ICommand;
 
-/// <summary>
-/// A guest brings the own wardrobe into the seat it got in somebody else's game: the block of one player as
-/// <see cref="WardrobeSystem.Save"/> writes it. Only a seat in which nothing happened yet takes it.
-/// </summary>
-public sealed record BringWardrobeCommand(PlayerId Player, string Wardrobe) : ICommand;
-
 // Events other systems publish for the wardrobe.
 
 /// <summary>The story puts a character in a set (key such as "incognito"), or lifts it (null). Not bought, not in the wardrobe.</summary>

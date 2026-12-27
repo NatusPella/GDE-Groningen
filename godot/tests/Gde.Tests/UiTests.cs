@@ -452,7 +452,7 @@ public static class UiNewGameTests
     }
 
     [Test]
-    public static void AGuestBringsTheOwnLookIntoAFreshSeatOnly()
+    public static void TheMadeLookTravelsWithAGuest()
     {
         var catalog = Catalog();
         WardrobeSystem Game(out Simulation simulation)
@@ -469,22 +469,11 @@ public static class UiNewGameTests
         creator.Set("haarkleur", "roze");
         foreach (var command in creator.Commands(Me)) own.Enqueue(command);
         own.Step();
-        var block = WardrobeSystem.Carry(home.Save(), Me)!;
 
-        var host = Game(out var theirs);
-        Check.That(WardrobeSystem.Untouched(System.Text.Json.Nodes.JsonNode.Parse("null")), "no seat yet");
-        theirs.Enqueue(new BringWardrobeCommand(Me, block));
-        theirs.Step();
+        var host = Game(out _);
+        Gde.Linked.Multiplayer.Carried.Unpack(Gde.Linked.Multiplayer.Carried.Pack(own.Save(), Me), Me, [host]);
         Check.Equal(home.OutfitCode(Me), host.OutfitCode(Me));
         Check.Equal(home.AppearanceCode(Me), host.AppearanceCode(Me));
-        Check.That(!WardrobeSystem.Untouched(host.Save()[Me.Value.ToString()]), "the seat still looks fresh");
-
-        // a seat that already has a character keeps it, and nonsense changes nothing
-        var code = host.OutfitCode(Me);
-        theirs.Enqueue(new BringWardrobeCommand(Me, "{}"));
-        theirs.Enqueue(new BringWardrobeCommand(Me, "no json"));
-        theirs.Step();
-        Check.Equal(code, host.OutfitCode(Me));
     }
 
     [Test]
