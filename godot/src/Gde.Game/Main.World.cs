@@ -14,7 +14,8 @@ namespace Gde.Game;
 /// <summary>Sky and weather, and everything that moves in the world.</summary>
 public partial class Main
 {
-    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42;
+    private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42, RoadblockTwin = 1L << 30;
+    private const double HelicopterHeight = 40;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
 
     private readonly PedestrianView[] _walkers = new PedestrianView[512];
@@ -45,7 +46,7 @@ public partial class Main
         _people = CharacterRenderer.Create();
         AddChild(_people);
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
-            ProjectSettings.GlobalizePath("res://../../../game/models/dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
+            GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         AddChild(_countrysideView);
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges);
     }
@@ -74,7 +75,7 @@ public partial class Main
                 _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, 3, unit.Id);
                 continue;
             }
-            _fleet.Set(PoliceFleet + unit.Id, "politie", Grounded(unit.Position), unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+            DrawPoliceUnit(unit);
             if (_sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
         }
         foreach (var v in _session.Vehicles.Vehicles)
@@ -91,6 +92,31 @@ public partial class Main
         }
         _servicesView?.OnTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
+    }
+
+    private void DrawPoliceUnit(in PoliceUnitView unit)
+    {
+        var id = PoliceFleet + unit.Id;
+        var at = Grounded(unit.Position);
+        switch (unit.Kind)
+        {
+            case PoliceUnitKind.Helicopter:
+                var above = new WorldPos(at.X, at.Y, at.Height + HelicopterHeight);
+                _fleet.Set(id, "wiekenwubbo", above, unit.Heading, PolicePaint, 30, lights: VehicleLights.Siren);
+                break;
+            case PoliceUnitKind.Motor:
+                _fleet.Set(id, "dwarsligger", at, unit.Heading, PolicePaint, unit.Speed, lights: VehicleLights.Siren, rider: true);
+                break;
+            case PoliceUnitKind.Roadblock:
+                // two cars across the road
+                double sx = -Math.Sin(unit.Heading) * 2.4, sy = Math.Cos(unit.Heading) * 2.4;
+                _fleet.Set(id, "politie", Grounded(new WorldPos(unit.Position.X + sx, unit.Position.Y + sy)), unit.Heading + Math.PI / 2, PolicePaint, lights: VehicleLights.Siren);
+                _fleet.Set(id + RoadblockTwin, "politie", Grounded(new WorldPos(unit.Position.X - sx, unit.Position.Y - sy)), unit.Heading - Math.PI / 2, PolicePaint, lights: VehicleLights.Siren);
+                break;
+            default:
+                _fleet.Set(id, "politie", at, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+                break;
+        }
     }
 
     private void Draw(double delta)

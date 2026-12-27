@@ -331,6 +331,12 @@ public partial class MapScreen : Control
                 if (station.Station && view.ToScreen(station.X, station.Y) is var at && OnScreen(at) && _scale > 0.02f)
                     canvas.DrawCircle(at, 5, MapStyle.Ink);
         if (_names) PaintSettlements(canvas, font, map.Province, view);
+        foreach (var (where, label) in _state.Markers)
+        {
+            var at = view.ToScreen(where.X, where.Y);
+            MapPainter.Spot(canvas, at);
+            if (_names && _scale > 0.35f) MapPainter.Name(canvas, font, at + new Vector2(0, 20), label, 15, MapStyle.Ink, MapStyle.Paper);
+        }
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, view.ToScreen(goal.X, goal.Y));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
         {

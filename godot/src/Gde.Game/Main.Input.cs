@@ -45,6 +45,7 @@ public partial class Main
     private void Press(InputEvent happened)
     {
         bool Is(string action) => _input.Pressed(happened, action);
+        if (PressExtra(happened)) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && _interiors!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
@@ -73,13 +74,13 @@ public partial class Main
             if (Math.Abs(_speed) >= 1.5) return null;
             // wanted at the paint shop: E sprays the car instead of getting out
             if (_session.Police.Status(Me).Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
-            return (T("ui.exit"), Leave);
+            return Fuel() ?? (T("ui.exit"), Leave);
         }
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         var sites = _session.PlaceCatalog.Sites;
-        if (sites.Nearest(SiteSet.Of(SiteKind.Safehouse), at.X, at.Y, SafehouseReach) >= 0)
-            return (string.Format(T("ui.shop.open"), T("wardrobeui.closet.title")), () => Open(_closetPages));
+        if (sites.Nearest(SiteSet.Of(SiteKind.Safehouse), at.X, at.Y, SafehouseReach) is var home && home >= 0)
+            return Safehouse(_session.PlaceCatalog.Safehouses.First(s => s.Id == sites[home].Sub));
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (_session.Buses is { } buses)

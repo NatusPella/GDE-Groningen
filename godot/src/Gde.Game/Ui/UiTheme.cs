@@ -37,7 +37,7 @@ public static class UiTheme
         var own = "res://fonts/" + file;
         if (ResourceLoader.Exists(own)) return Fonts[file] = GD.Load<Font>(own);
         var shared = new FontFile();
-        var path = ProjectSettings.GlobalizePath("res://../../../game/fonts/" + file);
+        var path = GamePaths.Asset("fonts", file);
         return Fonts[file] = shared.LoadDynamicFont(path) == Error.Ok ? shared : ThemeDB.FallbackFont;
     }
 

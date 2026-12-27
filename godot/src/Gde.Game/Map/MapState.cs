@@ -13,6 +13,8 @@ public sealed class MapState
     public bool Wanted;
     public IReadOnlyList<Player> Players = [];
     public WorldPos? Waypoint;
+    /// <summary>Places of other systems (side jobs), with their Dutch names.</summary>
+    public readonly List<(WorldPos Where, string Label)> Markers = [];
     public RouteTracker? Tracker;
     public MapData? Map;
     public ProvinceImages? Images;

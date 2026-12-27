@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Environment;
 using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Gde.Net;
@@ -13,7 +14,7 @@ namespace Gde.Game.Multiplayer;
 /// </summary>
 public partial class VotePanel : CanvasLayer
 {
-    private enum Kind { Vote, Mission }
+    private enum Kind { Vote, Mission, Time }
 
     private sealed class Question
     {
@@ -82,6 +83,14 @@ public partial class VotePanel : CanvasLayer
                 };
                 _open.Add(new Question { Kind = Kind.Vote, Id = v.Vote, Step = "", Text = text, Left = v.Seconds });
                 break;
+            case TimeSkipProposed t when t.Proposer != me:
+                _open.RemoveAll(q => q.Kind == Kind.Time);
+                var skip = t.Kind == SkipKind.Sleep ? "multiplayer.vote.skip_sleep" : "multiplayer.vote.skip_wait";
+                _open.Add(new Question { Kind = Kind.Time, Id = t.Proposal, Step = "", Text = string.Format(T(skip), PlayerName(t.Proposer)), Left = t.Seconds });
+                break;
+            case TimeSkipRejected or TimeSkipped:
+                _open.RemoveAll(q => q.Kind == Kind.Time);
+                break;
             case VoteResolved v:
                 _open.RemoveAll(q => q.Kind == Kind.Vote && q.Id == v.Vote);
                 break;
@@ -127,6 +136,11 @@ public partial class VotePanel : CanvasLayer
         if (_open.Count == 0) return;
         var q = _open[0];
         _open.RemoveAt(0);
-        _lan.Submit(q.Kind == Kind.Mission ? new JoinMission(_lan.Me, q.Id, yes) : new CastVoteCommand(_lan.Me, q.Id, yes));
+        _lan.Submit(q.Kind switch
+        {
+            Kind.Mission => new JoinMission(_lan.Me, q.Id, yes),
+            Kind.Time => new AnswerTimeSkipCommand(_lan.Me, q.Id, yes),
+            _ => new CastVoteCommand(_lan.Me, q.Id, yes),
+        });
     }
 }

@@ -110,6 +110,7 @@ public partial class Main
         _sheets.AddChild(_counter);
 
         ConnectHud();
+        SetupActions();
         _hud.Say("ui.loading");
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
@@ -189,7 +190,7 @@ public partial class Main
 
     private void SetupCutscenes()
     {
-        var data = ProjectSettings.GlobalizePath("res://../../data-src/cutscenes");
+        var data = GamePaths.DataSource("cutscenes");
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
@@ -257,9 +258,11 @@ public partial class Main
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
-        _interiors!.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
+        _interiors!.ShowViolence = _combat!.ShowGore;
+        _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        if (_nav is not null) _sideJobs.CopyMapMarkers(_nav.Markers);
         _craft!.Refresh(Focus, _originX, _originY);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
         var screen = (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null;

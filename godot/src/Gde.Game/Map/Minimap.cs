@@ -97,6 +97,11 @@ public partial class Minimap : Control
             var at = _view.ToScreen(place.X, place.Y);
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Badge(canvas, at, place.Kind);
         }
+        foreach (var (where, _) in _state.Markers)
+        {
+            var at = _view.ToScreen(where.X, where.Y);
+            if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Spot(canvas, at);
+        }
         if (_state.Waypoint is { } goal)
         {
             // a goal outside the frame stays visible at the edge, in its direction

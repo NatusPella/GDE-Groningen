@@ -170,6 +170,8 @@ public sealed partial class InteriorController : Node3D
         }
         if (Is("foot_lookout")) return Send(new LookoutSignal(_me, !input.Held("foot_run")));
         if (LockedDoor(me.Position) is not { } locked) return false;
+        // the shot itself belongs to the weapon; the simulation knows whether a loaded gun points at the lock
+        if (Is("foot_attack")) _simulation.Enqueue(new ShootLock(_me, locked.Building));
         if (Is("foot_use")) return Send(new KickDoor(_me, locked.Building));
         if (!Is("foot_interact")) return false;
         return Send(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));

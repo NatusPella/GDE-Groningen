@@ -57,7 +57,7 @@ public partial class CharacterRenderer : Node3D
     /// <summary>Loads the rigs from game/models/mensen (outside the Godot project; nothing is copied).</summary>
     public static CharacterRenderer Create(string? modelDirectory = null)
     {
-        var directory = modelDirectory ?? ProjectSettings.GlobalizePath("res://../../../game/models/mensen");
+        var directory = modelDirectory ?? GamePaths.Asset("models", "mensen");
         var renderer = new CharacterRenderer { _rigs = [CharacterRig.Load(directory, "man"), CharacterRig.Load(directory, "vrouw")] };
         renderer.Build();
         return renderer;

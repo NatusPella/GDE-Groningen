@@ -26,6 +26,7 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        ErrorLog.Install();
         var args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         var data = args.GetValueOrDefault("--data") ?? DefaultData();
         _bench = Number(args, "--bench", 0);
@@ -43,8 +44,8 @@ public partial class Main : Node3D
         _streamer.Rebase(_originX, _originY);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
-        var world = args.GetValueOrDefault("--world") ?? ProjectSettings.GlobalizePath("res://../../data/world");
-        _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), ProjectSettings.GlobalizePath("user://saves"));
+        var world = args.GetValueOrDefault("--world") ?? GamePaths.Data("world");
+        _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args);
@@ -59,8 +60,8 @@ public partial class Main : Node3D
     // the baked province when it is there, else the city alone
     private static string DefaultData()
     {
-        var province = ProjectSettings.GlobalizePath("res://../../data/provincie");
-        return File.Exists(Path.Combine(province, "manifest.json")) ? province : ProjectSettings.GlobalizePath("res://../../data/city");
+        var province = GamePaths.Data("provincie");
+        return File.Exists(Path.Combine(province, "manifest.json")) ? province : GamePaths.Data("city");
     }
 
     private static double Number(Dictionary<string, string> args, string name, double fallback) =>

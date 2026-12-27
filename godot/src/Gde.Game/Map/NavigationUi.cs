@@ -41,6 +41,8 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>The route to the waypoint of the local player, for a beacon or a line in the world.</summary>
     public RouteTracker? Route => _state.Tracker;
 
+    public List<(WorldPos Where, string Label)> Markers => _state.Markers;
+
     public NavigationUi() : this(new MapSystem(), new PhoneSystem(), Texts.Load()) { }
 
     public NavigationUi(MapSystem waypoints, PhoneSystem messages, Texts texts) => (_waypoints, _messages, _texts) = (waypoints, messages, texts);

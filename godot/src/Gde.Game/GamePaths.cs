@@ -1,0 +1,37 @@
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>
+/// Where the loose data is. In a package: a folder "gde" next to the program (on macOS in Contents/Resources), or
+/// the folder named by GDE_PACKAGE. In the repository: godot/ and the assets of the JavaScript game.
+/// </summary>
+public static class GamePaths
+{
+    private static string? _root;
+
+    /// <summary>Holds data-src/, text/ and data/.</summary>
+    public static string Root => _root ??= Find();
+
+    /// <summary>Audio, models, fonts and the JSON files shared with the JavaScript game.</summary>
+    public static string Assets => Packaged ? Path.Combine(Root, "game") : Path.Combine(Root, "..", "game");
+
+    public static bool Packaged { get; private set; }
+
+    public static string DataSource(params string[] parts) => Path.Combine([Root, "data-src", .. parts]);
+    public static string Data(params string[] parts) => Path.Combine([Root, "data", .. parts]);
+    public static string Asset(params string[] parts) => Path.Combine([Assets, .. parts]);
+
+    private static string Find()
+    {
+        var program = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
+        string?[] packages = [System.Environment.GetEnvironmentVariable("GDE_PACKAGE"), Path.Combine(program, "gde"), Path.Combine(program, "..", "Resources", "gde")];
+        foreach (var package in packages)
+            if (package is not null && Directory.Exists(Path.Combine(package, "data-src")))
+            {
+                Packaged = true;
+                return Path.GetFullPath(package);
+            }
+        return Path.GetFullPath(ProjectSettings.GlobalizePath("res://../../"));
+    }
+}

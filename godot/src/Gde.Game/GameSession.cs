@@ -131,6 +131,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Stream();
         StreamTerrain();
         ApplyTownHouses();
+        SailBoats();
         _carCount = 0;
         foreach (var car in Traffic.Vehicles)
             if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;

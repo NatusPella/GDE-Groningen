@@ -51,7 +51,7 @@ public partial class GameInput : Node
         }
     }
 
-    public GameInput() : this(ProjectSettings.GlobalizePath("res://../../data-src/input"), ProjectSettings.GlobalizePath("user://input.json")) { }
+    public GameInput() : this(GamePaths.DataSource("input"), ProjectSettings.GlobalizePath("user://input.json")) { }
 
     public GameInput(string data, string file)
     {

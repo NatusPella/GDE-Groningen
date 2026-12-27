@@ -3,6 +3,7 @@ GODOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="$(cd "$GODOT_DIR/.." && pwd)"
 GAME_DIR="$GODOT_DIR/src/Gde.Game"
 CITY_DIR="$GODOT_DIR/data/city"
+PROVINCE_DIR="$GODOT_DIR/data/provincie"
 GODOT="${GODOT:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
 DRY_RUN="${DRY_RUN:-0}"
 

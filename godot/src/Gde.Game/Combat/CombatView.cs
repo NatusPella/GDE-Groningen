@@ -159,6 +159,9 @@ public partial class CombatView : Node
     /// <summary>For the settings page of the menu.</summary>
     public Control Settings() => _hud.Settings();
 
+    /// <summary>The gore setting of this player, also for what is drawn elsewhere.</summary>
+    public bool ShowGore => _options.ShowGore;
+
     public void Handle(IEvent happened)
     {
         switch (happened)

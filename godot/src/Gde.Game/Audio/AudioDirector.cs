@@ -70,9 +70,9 @@ public sealed partial class AudioDirector : Node
 
     public override void _Ready()
     {
-        _clips = new ClipLibrary(AudioRoot ?? ProjectSettings.GlobalizePath("res://../../../game/audio"));
+        _clips = new ClipLibrary(AudioRoot ?? GamePaths.Asset("audio"));
         _texts = Texts.Load();
-        var data = ProjectSettings.GlobalizePath("res://../../data-src/audio");
+        var data = GamePaths.DataSource("audio");
         _sfx = JsonSerializer.Deserialize<Dictionary<string, SfxInfo>>(File.ReadAllText(Path.Combine(data, "sfx.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         SetupBuses();

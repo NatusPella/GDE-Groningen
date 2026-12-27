@@ -18,7 +18,7 @@ public sealed class Texts
     public static Texts Load()
     {
         var texts = new Texts();
-        var directory = ProjectSettings.GlobalizePath("res://../../text");
+        var directory = Path.Combine(GamePaths.Root, "text");
         foreach (var file in Directory.EnumerateFiles(directory, "*.nl.json"))
         foreach (var (key, value) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file))!)
             texts._texts.Add(key, value);

@@ -46,6 +46,8 @@
     {"id": "vehicle_use", "context": "vehicle", "group": "action", "keys": ["key:F"], "pad": ["pad:up"]},
     {"id": "vehicle_horn", "context": "vehicle", "group": "action", "keys": ["key:H"], "pad": ["pad:x"]},
     {"id": "vehicle_siren", "context": "vehicle", "group": "action", "keys": ["key:V"], "pad": ["pad:b"]},
+    {"id": "vehicle_trailer", "context": "vehicle", "group": "action", "keys": ["key:X"], "pad": []},
+    {"id": "vehicle_seat", "context": "vehicle", "group": "action", "keys": ["key:C"], "pad": []},
     {"id": "vehicle_radio_prev", "context": "vehicle", "group": "menu", "keys": ["key:Q"], "pad": ["pad:lb"]},
     {"id": "vehicle_radio_next", "context": "vehicle", "group": "menu", "keys": ["key:R"], "pad": ["pad:rb"]},
     {"id": "activity_next", "context": "activity", "group": "action", "keys": ["key:Tab"], "pad": ["pad:rs"]},

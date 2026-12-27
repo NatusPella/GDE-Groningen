@@ -33,7 +33,7 @@ public partial class LanTest : Node
         _args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         _hosting = _args["--role"] == "host";
         var world = _args["--world"];
-        _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
+        _session = new GameSession(world, GamePaths.DataSource(), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
         _lan = new LanGame(_session, world, new PlayerId(1));
         var texts = Texts.Load();
         AddChild(_votes = new VotePanel(_lan, texts));

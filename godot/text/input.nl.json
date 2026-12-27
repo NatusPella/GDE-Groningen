@@ -27,6 +27,8 @@
   "input.action.foot_weapon_3": "Geweer",
   "input.action.foot_weapon_4": "Gooien",
   "input.action.foot_passive": "Passieve stand",
+  "input.action.vehicle_trailer": "Aanhanger koppelen of loskoppelen",
+  "input.action.vehicle_seat": "Andere zitplaats",
   "input.action.vehicle_gas": "Gas geven",
   "input.action.vehicle_brake": "Remmen, achteruit",
   "input.action.vehicle_left": "Stuur naar links",

@@ -16,13 +16,13 @@ internal static class ShopTheme
     private static Font? _condensed, _body;
 
     // the condensed face is shared with the JavaScript game, so there is one copy in the repository
-    public static Font Condensed => _condensed ??= Load("res://../../../game/fonts/BarlowCondensed-ExtraBold.ttf");
-    public static Font Body => _body ??= Load("res://../../../game/fonts/AtkinsonHyperlegible-Regular.ttf");
+    public static Font Condensed => _condensed ??= Load("BarlowCondensed-ExtraBold.ttf");
+    public static Font Body => _body ??= Load("AtkinsonHyperlegible-Regular.ttf");
 
-    private static Font Load(string path)
+    private static Font Load(string file)
     {
         var font = new FontFile();
-        return font.LoadDynamicFont(ProjectSettings.GlobalizePath(path)) == Error.Ok ? font : ThemeDB.FallbackFont;
+        return font.LoadDynamicFont(GamePaths.Asset("fonts", file)) == Error.Ok ? font : ThemeDB.FallbackFont;
     }
 
     public static StyleBoxFlat Sheet(Color fill, int shadow = 4, Color? edge = null)
