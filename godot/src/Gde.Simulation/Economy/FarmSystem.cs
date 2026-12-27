@@ -63,6 +63,39 @@ public sealed class FarmSystem(EconomyCatalog catalog, WalletSystem wallet, Care
 
     public long ShedKg(PlayerId player) => _farms.TryGetValue(player, out var f) ? f.ShedKg : 0;
 
+    /// <summary>One field with paid work waiting, without allocating.</summary>
+    public string? PendingField(PlayerId player)
+    {
+        if (_farms.TryGetValue(player, out var f))
+            foreach (var (id, field) in f.Fields)
+                if (field.Pending is not null) return id;
+        return null;
+    }
+
+    public string? ShedCrop(PlayerId player) => _farms.TryGetValue(player, out var f) ? f.ShedCrop : null;
+
+    /// <summary>A shed holds one crop at a time.</summary>
+    public bool CanStore(PlayerId player, string crop) => ShedKg(player) <= 0 || ShedCrop(player) == crop;
+
+    internal void MoveCrop(PlayerId from, PlayerId to, long kg)
+    {
+        var source = Get(from);
+        var target = Get(to);
+        (target.ShedCrop, target.ShedKg) = (source.ShedCrop, target.ShedKg + kg);
+        source.ShedKg -= kg;
+        if (source.ShedKg <= 0) (source.ShedCrop, source.ShedKg) = (null, 0);
+    }
+
+    /// <summary>The task that is paid for and waits for the work on the field.</summary>
+    public FarmTask? PendingTask(PlayerId player, string field) => Find(player, field)?.Pending;
+
+    /// <summary>The crop standing or being sown on the field.</summary>
+    public string? CropOn(PlayerId player, string field) => Find(player, field) is { } f ? f.Crop ?? f.PendingCrop : null;
+
+    public double Grown(PlayerId player, string field, long tick) => Find(player, field) is { } f ? Growth(f, tick) : 0;
+
+    public FieldDef? FieldOf(PlayerId player, string field) => Land(player, field);
+
     private MachineDef Machine(FarmTask task)
     {
         var name = task switch { FarmTask.Plough => "plough", FarmTask.Sow => "sow", FarmTask.Fertilise => "fertilise", _ => "harvest" };

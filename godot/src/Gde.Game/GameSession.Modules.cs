@@ -136,6 +136,7 @@ public sealed partial class GameSession
         Transit = transit.GetAwaiter().GetResult();
         if (Transit is not null) AddTransit(dataDirectory, Transit);
 
+        AddEconomyExtras();
         AddMuggings();
 
         Simulation.Add(new Glue(this));
