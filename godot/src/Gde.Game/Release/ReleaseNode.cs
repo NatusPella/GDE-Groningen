@@ -42,6 +42,10 @@ public partial class ReleaseNode : Node
         }
     }
 
+    /// <summary>The refusals of the JavaScript game, from an imported export.</summary>
+    public static void TakeOver(IReadOnlyDictionary<string, string> localStorage) =>
+        Store(Gde.Settings.JsSettings.Release(Choices, localStorage));
+
     public override void _Process(double delta)
     {
         if (!Session.Active) return;
