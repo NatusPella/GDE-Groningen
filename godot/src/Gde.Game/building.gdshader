@@ -140,4 +140,5 @@ void fragment() {
     ROUGHNESS = rough;
     SPECULAR = spec;
     EMISSION = glow;
+    ALBEDO *= gde_cloud_shade(render_position.xz + gde_origin);
 }

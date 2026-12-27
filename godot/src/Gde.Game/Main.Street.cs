@@ -89,7 +89,6 @@ public partial class Main
 
     private void DrawStreet()
     {
-        _street.UpdateFrame(_originX, _originY, FocusX, FocusY);
         _homeMark.Visible = Math.Abs(HomeStart.DoorX - FocusX) < HomeMarkRange && Math.Abs(HomeStart.DoorY - FocusY) < HomeMarkRange;
         if (_homeMark.Visible)
             _homeMark.Position = Scene(HomeStart.DoorX, HomeStart.DoorY, _session.World.Terrain!.TerrainHeight(HomeStart.DoorX, HomeStart.DoorY));

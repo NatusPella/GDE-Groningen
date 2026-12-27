@@ -3,6 +3,7 @@ using Gde.Game.Atmosphere;
 using Gde.Game.Characters;
 using Gde.Game.City;
 using Gde.Game.Countryside;
+using Gde.Game.Effects;
 using Gde.Game.Police;
 using Gde.Game.Transit;
 using Gde.Game.VehicleModels;
@@ -27,6 +28,7 @@ public partial class Main
     private readonly WorldPos[] _sirens = new WorldPos[64];
     private AtmosphereDirector _atmosphere = null!;
     private VehicleFleet _fleet = null!;
+    private WorldEffects _effects = null!;
     private PoliceView _policeView = null!;
     private CityView? _cityView;
     private CharacterRenderer _people = null!;
@@ -50,6 +52,7 @@ public partial class Main
     {
         Models.Prepare(_session.VehicleCatalog);
         _fleet = new VehicleFleet(this, _session.VehicleCatalog);
+        AddChild(_effects = new WorldEffects(_session.World, _session.CityGraph, _atmosphere));
         AddChild(_policeView = new PoliceView());
         _people = CharacterRenderer.Create();
         AddChild(_people);
@@ -130,7 +133,8 @@ public partial class Main
         FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
-        Models.SetNight((float)_session.Clock.Night);
+        // lamps also burn in heavy rain and mist
+        Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
         FrameProbe.Mark(FramePart.Sky);
         if (Guest)
         {
@@ -138,6 +142,8 @@ public partial class Main
             _cityView?.AddActors(_people, Grounded);
         }
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
+        _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
+            !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
         var downed = _combat?.Downed ?? false;
         if (_driving || FirstPerson || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);

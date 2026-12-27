@@ -134,7 +134,7 @@ void fragment() {
 
     float cover = max(weed, leaf);
     float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * (1.0 - cover);
-    ALBEDO = mix(colour, colour * 0.4, fresnel);
+    ALBEDO = mix(colour, colour * 0.4, fresnel) * gde_cloud_shade(world);
     ROUGHNESS = max(mix(0.06, 0.2, gde_rain) + (1.0 - calm) * 0.15, max(cover, clamp(wash, 0.0, 1.0)) * 0.8);
     SPECULAR = 0.6 * (1.0 - cover);
     METALLIC = fresnel * 0.5;

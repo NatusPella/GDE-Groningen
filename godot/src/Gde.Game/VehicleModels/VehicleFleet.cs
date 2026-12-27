@@ -4,6 +4,12 @@ using Godot;
 
 namespace Gde.Game.VehicleModels;
 
+/// <summary>Sees every vehicle of a fleet where it is drawn, in world coordinates (x east, y south).</summary>
+public interface IFleetWatcher
+{
+    void See(long id, VehicleSpec spec, double x, double y, double up, double heading, VehicleLights lights);
+}
+
 /// <summary>
 /// Draws any mix of moving vehicles: one multimesh per model and level of detail, smoothed between two simulation ticks.
 /// <para>Per tick: <see cref="Begin"/>, then <see cref="Set"/> for everything that exists. Per frame: <see cref="Draw"/>.</para>
@@ -42,6 +48,18 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0) =>
         _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm);
+
+    /// <summary>Shows every vehicle to a watcher, smoothed between two ticks as <see cref="Draw"/> does.</summary>
+    public void Watch(IFleetWatcher watcher, float blend)
+    {
+        foreach (var (id, now) in _current)
+        {
+            var was = _previous.TryGetValue(id, out var p) ? p : now;
+            watcher.See(id, catalog[now.Model], was.Position.X + (now.Position.X - was.Position.X) * blend,
+                was.Position.Y + (now.Position.Y - was.Position.Y) * blend, was.Position.Height + (now.Position.Height - was.Position.Height) * blend,
+                was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend, now.Lights);
+        }
+    }
 
     public void Draw(float blend, double delta, double originX, double originY, Vector3 camera)
     {
