@@ -69,6 +69,11 @@ public sealed class Simulation
         _context = new SimContext(this);
     }
 
+    /// <summary>
+    /// Set by whoever runs the simulation for others: true lets the game go on when this command made a system throw.
+    /// </summary>
+    public Func<ICommand, Exception, bool>? Survives { get; set; }
+
     public long TickCount { get; private set; }
     public DeterministicRandom Random { get; }
     public IReadOnlyList<Player> Players => _players;
@@ -122,7 +127,11 @@ public sealed class Simulation
         {
             if (Find(command.Player) is not { Connected: true } player) continue;
             if (command is MoveCommand move) (player.Position, player.Heading) = (move.Position, move.Heading);
-            foreach (var s in _systems) s.Handle(command, _context);
+            foreach (var s in _systems)
+            {
+                try { s.Handle(command, _context); }
+                catch (Exception e) when (Survives?.Invoke(command, e) == true) { }
+            }
         }
         foreach (var s in _systems) s.Tick(_context);
 

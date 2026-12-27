@@ -319,7 +319,7 @@ public partial class MapScreen : Control
             : sign is not null ? T("map.pick.signpost")
             : place is null ? SiteName(x, y) ?? T("map.pick.spot")
             : place.Name.Length > 0 ? place.Name : T("map.pick.garage");
-        _travelTopic = destination is not null ? MapSystem.TravelTopic(destination) : waypoint ? MapSystem.TravelToWaypointTopic : "";
+        _travelTopic = destination is not null ? MapSystem.TravelTopic(destination) : waypoint ? MapSystem.TravelToSpotTopic(x, y) : "";
         var metres = Router.Distance(_state.At, new Gde.World.Point(x, y));
         _barInfo.Text = string.Format(T("map.pick.distance"), MapText.Distance(_texts, metres));
         if (sign is not null) _barInfo.Text += "\n" + string.Join("\n", sign.Panels.SelectMany(p => p.Lines)

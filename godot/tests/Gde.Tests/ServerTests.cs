@@ -12,7 +12,7 @@ namespace Gde.Tests;
 /// <summary>The dedicated server, over UDP on the loopback address and free ports only.</summary>
 public static class ServerTests
 {
-    private const string Code = "ABC234";
+    private const string Code = "ABC23456";
 
     private sealed class Run : IDisposable
     {
@@ -126,8 +126,8 @@ public static class ServerTests
     public static void PrivateByDefault()
     {
         using var run = new Run(Temporary(), code: "");
-        Check.Equal(6, run.Server.Code.Length, "a code without asking");
-        var guest = run.Join("een", code: "");
+        Check.Equal(8, run.Server.Code.Length, "a code without asking");
+        var guest = run.Join("een", code: "ZZZZ9999");
         run.Until(() => guest.Status == ClientStatus.Rejected, "rejected", guest);
         Check.Equal(RejectReason.Password, guest.Rejection, "reason");
     }
@@ -147,7 +147,8 @@ public static class ServerTests
         console.Run("blokkeer speler-" + guest.Player.Value);
         run.Until(() => guest.Status == ClientStatus.Ended, "removed", guest);
         Check.Equal(ByeReason.Kicked, guest.Farewell!.Value, "farewell");
-        var back = run.Join("een", guest.Token);
+        Check.That(run.Server.Code != Code, "the old code stops working");
+        var back = run.Join("een", guest.Token, run.Server.Code);
         run.Until(() => back.Status == ClientStatus.Rejected, "banned", back);
         Check.Equal(RejectReason.Banned, back.Rejection, "reason");
         console.Run("stop");

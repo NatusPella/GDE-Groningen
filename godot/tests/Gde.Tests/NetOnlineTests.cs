@@ -255,11 +255,11 @@ public static class NetOnlineTests
         var browser = new ListBrowser(pool);
         var key = new string('A', 87);
         string Row(string name, int players) => $"{{\"n\":\"{name}\",\"s\":{players},\"m\":8,\"g\":\"v1\",\"h\":\"{key}\"}}";
-        browser.Receive(new("gde/godot1/lijst/0123456789abcdef", Row("www.voorbeeld.nl", 1)));
-        browser.Receive(new("gde/godot1/lijst/0123456789abcde0", Row("Gewoon", 99)));
-        browser.Receive(new("gde/godot1/lijst/0123456789abcde1", "{nonsense"));
+        browser.Receive(new("gde/godot2/lijst/0123456789abcdef", Row("www.voorbeeld.nl", 1)));
+        browser.Receive(new("gde/godot2/lijst/0123456789abcde0", Row("Gewoon", 99)));
+        browser.Receive(new("gde/godot2/lijst/0123456789abcde1", "{nonsense"));
         Check.That(browser.Rows.Count == 0, "accepted rubbish");
-        browser.Receive(new("gde/godot1/lijst/0123456789abcde2", Row("Gewoon", 2)));
+        browser.Receive(new("gde/godot2/lijst/0123456789abcde2", Row("Gewoon", 2)));
         browser.Poll(ListBrowser.Expires + 1);
         Check.That(browser.Rows.Count == 0, "did not expire");
     }

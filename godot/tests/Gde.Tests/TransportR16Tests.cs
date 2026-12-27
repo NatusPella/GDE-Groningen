@@ -88,7 +88,7 @@ public static class TransportR16Tests
         sim.Join(Me, "a").Position = new WorldPos(10, 10);
         sim.Join(Other, "b").Position = new WorldPos(20, 10);
         map.Destinations = new Dictionary<string, Destination> { ["s:Test"] = new("s:Test", "Test", 9000, 10, true) };
-        sim.Enqueue(new ProposeGroupVoteCommand(Me, MapSystem.With(MapSystem.TravelTopic(map.Destinations["s:Test"]), RideMode.Taxi)));
+        sim.Enqueue(new StartParticipationCommand(Me, MapSystem.With(MapSystem.TravelTopic(map.Destinations["s:Test"]), RideMode.Taxi)));
         sim.Step();
         var vote = heard.OfType<VoteOpened>().Single();
         sim.Enqueue(new CastVoteCommand(Other, vote.Vote, true));

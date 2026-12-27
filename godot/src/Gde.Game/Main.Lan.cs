@@ -94,7 +94,6 @@ public partial class Main
         if (_lan.RoomCode.Length == 0 || _lan.RoomCode == _roomShown || _lan.Role != LanRole.Hosting) return;
         _roomShown = _lan.RoomCode;
         _hud?.SayText(string.Format(T("ui.room"), _roomShown));
-        Godot.GD.Print($"multiplayer: room code {_roomShown}");
     }
 
     private void SimulateGuest(double delta)

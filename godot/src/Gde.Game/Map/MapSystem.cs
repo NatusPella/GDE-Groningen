@@ -23,13 +23,20 @@ public sealed record Travelled(PlayerId Player, WorldPos To, WorldPos From = def
 
 public sealed record TravelRefused(PlayerId Player, TextKey Reason) : IEvent;
 
+/// <summary>What a proposed trip means for one player: where to (no name for a spot on the map) and at what price.</summary>
+public sealed record TripOffer(string? Name, WorldPos To, double Metres, TravelOption? Option);
+
 /// <summary>
-/// Waypoint and explored map per player, saved; both survive leaving and joining again. Fast travel is a group
-/// decision: propose it with <see cref="ProposeGroupVoteCommand"/> and a topic from <see cref="TravelTopic"/>.
+/// Waypoint and explored map per player, saved; both survive leaving and joining again. Fast travel is something
+/// you join in on: propose it with <see cref="StartParticipationCommand"/> and a topic from <see cref="TravelTopic"/>;
+/// only who says yes pays and travels.
 /// </summary>
 public sealed class MapSystem : ISystem
 {
-    private const string TravelPrefix = "travel:", OwnWaypoint = "travel:w";
+    public const string TravelPrefix = "travel:";
+    private const char SpotMark = '@';
+    // well beyond the national grid; anything further is nonsense that would break the map and the save
+    private const double MaxCoordinate = 1e7;
     private const int RevealTicks = 15;
 
     private sealed class Explorer
@@ -56,7 +63,12 @@ public sealed class MapSystem : ISystem
 
     public static string TravelTopic(Destination destination) => TravelPrefix + destination.Id;
 
-    public static string TravelToWaypointTopic => OwnWaypoint;
+    /// <summary>A trip to a spot on the map; the spot is fixed when proposed, so everybody agrees to the same one.</summary>
+    public static string TravelToSpotTopic(double x, double y) =>
+        string.Create(CultureInfo.InvariantCulture, $"{TravelPrefix}{SpotMark}{x:0},{y:0}");
+
+    public static bool OnTheMap(WorldPos at) =>
+        Math.Abs(at.X) <= MaxCoordinate && Math.Abs(at.Y) <= MaxCoordinate && Math.Abs(at.Height) <= MaxCoordinate;
 
     /// <summary>The topic of a trip with a means of transport.</summary>
     public static string With(string topic, RideMode mode) => $"{topic}|{mode}";
@@ -79,7 +91,7 @@ public sealed class MapSystem : ISystem
     {
         switch (command)
         {
-            case SetWaypoint set:
+            case SetWaypoint set when OnTheMap(new WorldPos(set.X, set.Y)):
                 _waypoints[set.Player] = new WorldPos(set.X, set.Y);
                 break;
             case ClearWaypoint clear:
@@ -111,21 +123,19 @@ public sealed class MapSystem : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
-        if (happened is VoteOpened { Kind: VoteKind.Group } opened && opened.Topic.StartsWith(TravelPrefix)) Planning?.Invoke();
-        if (happened is not VoteResolved { Kind: VoteKind.Group, Outcome: VoteOutcome.Yes } vote || !vote.Topic.StartsWith(TravelPrefix)) return;
-        var parts = vote.Topic.Split('|');
-        if (Target(vote.Proposer, parts[0]) is not { } target)
+        if (happened is VoteOpened { Kind: VoteKind.Participation } asked && asked.Topic.StartsWith(TravelPrefix, StringComparison.Ordinal)) Planning?.Invoke();
+        if (happened is not ParticipationClosed trip || !trip.Activity.StartsWith(TravelPrefix, StringComparison.Ordinal)) return;
+        var (topic, mode) = Parse(trip.Activity);
+        if (Target(topic) is not { } target)
         {
-            context.Publish(new TravelRefused(vote.Proposer, new TextKey("map.travel.unknown")));
+            foreach (var id in trip.Participants) context.Publish(new TravelRefused(id, new TextKey("map.travel.unknown")));
             return;
         }
-        RideMode? mode = parts.Length > 1 && Enum.TryParse<RideMode>(parts[1], out var chosen) ? chosen : null;
         var arrived = 0;
         double longest = 0;
-        for (var i = 0; i < context.Players.Count; i++)
+        foreach (var id in trip.Participants)
         {
-            var player = context.Players[i];
-            if (!player.Connected) continue;
+            if (context.Find(id) is not { Connected: true } player) continue;
             if (TravelBlock?.Invoke(player.Id) is { } why)
             {
                 context.Publish(new TravelRefused(player.Id, why));
@@ -133,6 +143,12 @@ public sealed class MapSystem : ISystem
             }
             var from = player.Position;
             var seconds = 0.0;
+            // a trip without a means of transport only exists in a game without rides: it would be free
+            if (mode is null && Rides is not null)
+            {
+                context.Publish(new TravelRefused(player.Id, new TextKey("map.travel.no_ride")));
+                continue;
+            }
             if (mode is { } ride)
             {
                 var option = Rides?.Invoke(from, target).FirstOrDefault(o => o.Mode == ride);
@@ -159,10 +175,32 @@ public sealed class MapSystem : ISystem
         if (longest > 0 && context.Players.Count(p => p.Connected) == 1) PassTime?.Invoke(longest);
     }
 
-    private WorldPos? Target(PlayerId proposer, string topic)
+    private static (string Topic, RideMode? Mode) Parse(string activity)
     {
-        if (topic == OwnWaypoint) return Waypoint(proposer);
-        return Destinations.TryGetValue(topic[TravelPrefix.Length..], out var d) ? new WorldPos(d.X, d.Y) : null;
+        var parts = activity.Split('|');
+        return (parts[0], parts.Length > 1 && Enum.TryParse<RideMode>(parts[1], out var mode) && Enum.IsDefined(mode) ? mode : null);
+    }
+
+    /// <summary>For the question on screen of a player who is asked along; null when the topic is no trip.</summary>
+    public TripOffer? Offer(string activity, WorldPos from)
+    {
+        if (!activity.StartsWith(TravelPrefix, StringComparison.Ordinal)) return null;
+        var (topic, mode) = Parse(activity);
+        if (Target(topic) is not { } target) return null;
+        var name = Destinations.TryGetValue(topic[TravelPrefix.Length..], out var d) ? d.Name : null;
+        var option = mode is { } ride ? Rides?.Invoke(from, target).FirstOrDefault(o => o.Mode == ride) : null;
+        return new TripOffer(name, target, from.DistanceTo(target), option);
+    }
+
+    private WorldPos? Target(string topic)
+    {
+        var rest = topic[TravelPrefix.Length..];
+        if (rest.Length == 0 || rest[0] != SpotMark)
+            return Destinations.TryGetValue(rest, out var d) ? new WorldPos(d.X, d.Y) : null;
+        var xy = rest[1..].Split(',');
+        return xy.Length == 2 && double.TryParse(xy[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
+            && double.TryParse(xy[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
+            && new WorldPos(x, y) is var spot && OnTheMap(spot) ? spot : null;
     }
 
     public JsonNode Save()
