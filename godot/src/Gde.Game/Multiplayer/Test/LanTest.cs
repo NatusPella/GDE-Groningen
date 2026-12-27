@@ -82,9 +82,17 @@ public partial class LanTest : Node
             Drive();
             _lan.Tick();
         }
-        if (_time > 60) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}");
+        if (_time > 60) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
         else if (_hosting) Host();
         else Guest();
+    }
+
+    // what a driving step that never ends looked like
+    private string Seat()
+    {
+        if (_hosting || _lan.Guest is not { } guest) return "";
+        var seated = guest.TryGetMyVehicle(out var mine);
+        return $", vote {_outcome?.ToString() ?? "none"}, seated {seated}, {(seated ? mine.Position.DistanceTo(_start) : 0):0.0} m, {mine.Speed:0.0} m/s";
     }
 
     private void Next(string what)

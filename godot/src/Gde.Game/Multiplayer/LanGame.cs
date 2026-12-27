@@ -77,6 +77,7 @@ public sealed partial class LanGame
     /// <summary>The last thing to tell the player about the connection.</summary>
     public TextKey? Message { get; private set; }
     public GuestView? Guest { get; private set; }
+    public GuestMirror? Mirror { get; private set; }
 
     private HandshakeInfo Info => new("godot-lan-1", _tiles, "gde");
 
@@ -160,6 +161,8 @@ public sealed partial class LanGame
             _registry = Replication.Create(_session);
             _client = new ClientSession(transport, _registry, new ClientOptions(Info) { Name = _name, Password = RoomCode });
             Guest = new GuestView(_client, _session.Vehicles);
+            var client = _client;
+            Mirror = new GuestMirror(_session, client.View, () => client.Player);
             Role = LanRole.Joining;
             Message = new TextKey("multiplayer.joining");
         }
@@ -285,10 +288,13 @@ public sealed partial class LanGame
         foreach (var player in simulation.Players)
             player.Connected = _client!.View.TryGetPlayer(player.Id, out var seen) && seen.Connected;
         _session.StreamWorld();
+        Mirror!.Apply();
     }
 
     private void GiveBack()
     {
+        Mirror?.Restore();
+        Mirror = null;
         if (_own is null) return;
         _session.Simulation.Load(_own);
         _own = null;
@@ -301,7 +307,8 @@ public sealed partial class LanGame
         (_link, _spare) = (_spare, null);
         _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, Options(), client.Player);
         _own = null;
-        (_client, Guest) = (null, null);
+        Mirror?.Restore();
+        (_client, Guest, Mirror) = (null, null, null);
         StopSearch();
         StartHosting();
         // the others are looking for this room again, over the internet too

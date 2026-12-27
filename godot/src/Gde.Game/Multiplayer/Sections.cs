@@ -138,7 +138,8 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
     private NearBy Around(Player player)
     {
         var at = player.Position;
-        if (session.Trains?.Rider(player.Id) is not null || session.Buses?.Riding(player.Id) is not null)
+        if (session.Trains?.Rider(player.Id) is not null || session.Buses?.Riding(player.Id) is not null
+            || session.Craft.Gliders.Of(player.Id) is not null)
             return new NearBy(true, null, null, null, null, default);
         if (session.Vehicles.VehicleOf(player.Id) is not null) return new NearBy(false, null, null, null, null, default);
         long? car = null;

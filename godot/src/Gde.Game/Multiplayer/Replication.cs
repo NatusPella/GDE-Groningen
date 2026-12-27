@@ -21,6 +21,8 @@ public static class Replication
         registry.Section(new WalkersSection(session));
         registry.Section(new PoliceSection(session));
         registry.Section(new StatusSection(session));
+        registry.Section(new PlaySection(session));
+        registry.Section(new LiveBusSection(session));
         registry.Section(new Activities.ActivitySection(session));
         return registry;
     }

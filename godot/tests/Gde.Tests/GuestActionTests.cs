@@ -2,6 +2,8 @@ using Gde.Core;
 using Gde.Economy;
 using Gde.Linked;
 using Gde.Linked.Menu;
+using Gde.Linked.Craft;
+using Gde.Linked.Phone;
 using Gde.Linked.Multiplayer;
 using Gde.Net;
 using Gde.Traffic;
@@ -26,9 +28,9 @@ public static class GuestActionTests
             // as LanGame does on both sides
             Game.Simulation.Add(new SocialSystem(Game.Economy.Wallet));
             var info = new HandshakeInfo("test");
-            Host = new HostSession(Game.Simulation, Replication.Create(Game), new HostOptions(info));
+            Host = new HostSession(Game.Simulation, Replication.Create(Game), new HostOptions(info) { Shares = static key => key is not ("traffic" or "pedestrians") });
             Host.JoinLocal("Gastvrouw");
-            var guest = Open();
+            var guest = Mine = Open();
             guest.Simulation.Add(new SocialSystem(guest.Economy.Wallet));
             Host.Accept(_link.B);
             Client = new ClientSession(_link.A, Replication.Create(guest), new ClientOptions(info) { Name = "Gast" });
@@ -37,6 +39,20 @@ public static class GuestActionTests
         }
 
         public PlayerId Guest => Client.Player;
+        /// <summary>The guest's own copy of the game, filled as LanGame and Main do it.</summary>
+        public GameSession Mine = null!;
+        public GuestMirror? Mirror;
+
+        private void MirrorStep()
+        {
+            Mirror ??= new GuestMirror(Mine, Client.View, () => Client.Player);
+            if (Client.TryTakeState(out var shared))
+            {
+                Mine.Simulation.Load(shared);
+                Mirror.Apply();
+            }
+            Mirror.Step();
+        }
 
         private static GameSession Open() =>
             new(Check.World(), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src")), Path.GetTempPath());
@@ -53,6 +69,7 @@ public static class GuestActionTests
             Game.AfterStep();
             Client.Update(Simulation.TickSeconds);
             Client.DrainEvents(_events);
+            MirrorStep();
         }
 
         public void Walk(WorldPos to)
@@ -174,7 +191,7 @@ public static class GuestActionTests
             table.Run(1);
             count = table.Game.Countryside.CopyTo(animals);
         }
-        Check.That(count > 0, "no animals in the meadows");
+        Check.That(count > 0, $"no animals in the meadows, guest at {table.Game.Simulation.Find(table.Guest)!.Position}");
         var found = table.Until(n => n.Animal is not null, () =>
         {
             if (table.Game.Countryside.CopyTo(animals) > 0)
@@ -225,5 +242,69 @@ public static class GuestActionTests
         table.Client.Submit(new SetDifficultyCommand(new PlayerId(1), Gde.Combat.Difficulty.Uitdagend));
         table.Run(0.5);
         Check.That(profile.Chosen(new PlayerId(1)) is null && profile.Chosen(table.Guest) == Gde.Combat.Difficulty.Uitdagend, "chose for another player");
+    }
+
+    [Test]
+    public static void GuestSeesTheirOwnPigeonAndGlider()
+    {
+        var table = new Table();
+        var (x, y) = PigeonSystem.Spots[0];
+        table.Walk(new WorldPos(x, y));
+        table.Client.Submit(new PigeonMode(table.Guest, true));
+        table.Run(2);
+        Check.That(table.Mine.Craft.Pigeons.Of(table.Guest) is not null, "the guest has no pigeon to look through");
+        table.Client.Submit(new PigeonMode(table.Guest, false));
+        table.Run(2);
+        Check.That(table.Mine.Craft.Pigeons.Of(table.Guest) is null, "the pigeon stayed");
+        var field = table.Game.Craft.Gliders;
+        table.Walk(new WorldPos(field.FieldX, field.FieldY));
+        table.Client.Submit(new BoardGlider(table.Guest));
+        table.Run(3);
+        Check.That(table.Mine.Craft.Gliders.Of(table.Guest) is { Altitude: > 1 }, "the guest does not see the glider climb");
+    }
+
+    [Test]
+    public static void GuestCallsATaxiAndSeesItComing()
+    {
+        var table = new Table();
+        table.Client.Submit(new CallTaxi(table.Guest));
+        table.Run(2);
+        Check.That(table.Game.PhoneServices.TaxiIn(table.Guest) is not null, "host: no taxi");
+        Check.That(table.Mine.PhoneServices.TaxiIn(table.Guest) is not null, "the phone of the guest knows nothing of the taxi");
+    }
+
+    [Test]
+    public static void GuestSeesTheTrainsOfTheTimetable()
+    {
+        var table = new Table();
+        for (var i = 0; i < 4000 && table.Game.Trains!.Trains.Length == 0; i++) table.Run(1);
+        table.Run(2);
+        Check.That(table.Mine.Trains!.Trains.Length > 0, "no trains on the guest");
+    }
+
+    private sealed class OneLine(WorldPos at) : ILiveBuses
+    {
+        public bool Covers(int line) => line == 0;
+
+        public int Of(int line, Span<ServiceVehicle> vehicles)
+        {
+            vehicles[0] = new ServiceVehicle(-1, 1, at, 0, false, 0);
+            return 1;
+        }
+    }
+
+    [Test]
+    public static void LiveBusesGoFromTheHostToTheGuest()
+    {
+        var table = new Table();
+        table.Walk(new WorldPos(100, 100));
+        table.Game.Buses!.Live = new OneLine(new WorldPos(150, 100));
+        table.Run(3);
+        var live = table.Mine.Buses!.Live;
+        var seen = new ServiceVehicle[4];
+        Check.That(live is not null && live.Covers(0) && !live.Covers(1), "the guest does not use the host's buses");
+        Check.That(live!.Of(0, seen) == 1 && seen[0].Run == -1 && seen[0].Position.DistanceTo(new WorldPos(150, 100)) < 1, $"wrong bus {seen[0]}");
+        table.Mirror!.Restore();
+        Check.That(table.Mine.Buses.Live is null, "the own source did not come back");
     }
 }

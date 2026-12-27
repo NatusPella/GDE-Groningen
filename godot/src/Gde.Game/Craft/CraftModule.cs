@@ -12,6 +12,11 @@ public sealed class CraftModule
         Berths = new BerthSystem(data.Berths, vehicles, world);
         School = new FlightSchoolSystem(data, vehicles, world, wallet);
         Balloons = new BalloonSystem(data.BalloonSites, world.GroundHeight, wallet);
+        var field = data.Strips[0];
+        // the winch at the start of the strip, the tower beside it
+        Gliders = new GliderSystem(field.X - field.Length / 2, field.Y, world.GroundHeight, wallet);
+        Pigeons = new PigeonSystem();
+        Atc = new AtcSystem(field.X, field.Y - 40, wallet);
     }
 
     public CraftData Data { get; }
@@ -20,6 +25,9 @@ public sealed class CraftModule
     public BerthSystem Berths { get; }
     public FlightSchoolSystem School { get; }
     public BalloonSystem Balloons { get; }
+    public GliderSystem Gliders { get; }
+    public PigeonSystem Pigeons { get; }
+    public AtcSystem Atc { get; }
 
     public static CraftModule AddTo(Simulation simulation, CraftData data, VehicleSystem vehicles, AirfieldWorld world, IWallet? wallet = null)
     {
@@ -27,6 +35,9 @@ public sealed class CraftModule
         simulation.Add(module.Berths);
         simulation.Add(module.School);
         simulation.Add(module.Balloons);
+        simulation.Add(module.Gliders);
+        simulation.Add(module.Pigeons);
+        simulation.Add(module.Atc);
         return module;
     }
 }

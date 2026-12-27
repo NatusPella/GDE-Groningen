@@ -98,12 +98,14 @@ public partial class Main
             _accumulator -= Simulation.TickSeconds;
             // no movement before the host has given this player a place
             if (!guest.TryGetMe(out var me)) continue;
+            _lan.Mirror!.Step();
             if (!_guestEntered)
             {
                 RebindScreenToMe();
                 EnterGuestWorld(me.Position);
             }
-            var carried = guest.TryGetStatus(out var status) && status.Near.Carried;
+            // a train, bus, glider or pigeon: the host moves this player, or keeps them where they whistled
+            var carried = (guest.TryGetStatus(out var status) && status.Near.Carried) || (_transport?.Carries ?? false);
             if (carried)
             {
                 // the train or bus moves this player; the host's position is the truth
@@ -149,6 +151,7 @@ public partial class Main
     {
         if (!_guestEntered) return;
         _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded);
+        _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 
     private void ShowGuestHud()

@@ -20,4 +20,7 @@ public sealed class MapState
     public ProvinceImages? Images;
     /// <summary>Explored map of the local player; null shows everything.</summary>
     public FogMask? Fog;
+    /// <summary>The places of the province, for the icons; null until the game hands them over.</summary>
+    public Gde.Places.SiteIndex? Sites;
+    public MapLayers Layers = new();
 }
