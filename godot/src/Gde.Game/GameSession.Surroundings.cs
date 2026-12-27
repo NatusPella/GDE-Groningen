@@ -14,7 +14,10 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
 
     /// <summary>How many tiles are read at once: enough to be in before a car gets there, few enough to leave cores for the game.</summary>
     private const int TerrainReads = 3;
-    private const int KeptTiles = 120;
+    // a tile is about 7 MB of managed memory, so what was driven past goes soon
+    private const int KeptTiles = 40;
+    // a query takes the tiles around its own point, and the street asks for spots up to a few hundred metres off
+    private const double PrefetchReach = 1300;
     private readonly WorldPos[] _keep = new WorldPos[64];
 
     /// <summary>Reads the terrain around the players before a query needs it, on workers.</summary>
@@ -44,6 +47,28 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
                 terrain.Request(a, b);
             }
         }
+        for (var p = 0; p < players.Count; p++)
+        {
+            if (!players[p].Connected) continue;
+            var at = players[p].Position;
+            var (west, south) = TerrainWorld.TileOf(at.X - PrefetchReach, at.Y - PrefetchReach);
+            var (east, north) = TerrainWorld.TileOf(at.X + PrefetchReach, at.Y + PrefetchReach);
+            for (var a = west; a <= east; a++)
+            for (var b = south; b <= north; b++)
+            {
+                if (terrain.Requested >= TerrainReads) return;
+                terrain.Request(a, b);
+            }
+            if (Simulation.TickCount % 30 == 0) Craft.Berths.Prefetch(terrain, at);
+        }
+    }
+
+    /// <summary>True when the ground around the point is in; asks for it otherwise. For the loading screen.</summary>
+    public bool TerrainReady(double x, double y)
+    {
+        var terrain = World.Terrain!;
+        terrain.TakeRequested();
+        return terrain.Ready(x, y);
     }
 
     ProgressVehicle? IProgressSurroundings.Vehicle(PlayerId player) => Vehicles.VehicleOf(player) is { } v
