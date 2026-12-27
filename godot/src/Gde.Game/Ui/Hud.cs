@@ -31,13 +31,15 @@ public partial class Hud : CanvasLayer
     private HudView _view = null!;
     private PauseMenu _menu = null!;
     private TitleScreen? _title;
+    /// <summary>Closes the screen that lies over the title screen.</summary>
+    private Action? _closeSheet;
     private TextKey? _prompt, _help;
     private int? _kmh;
     private string? _goal, _promptText;
     private (long Money, int Stars, double Minutes)? _status;
     private Label _subtitle = null!;
     private bool _dashboard = true, _covered;
-    private readonly List<(string Key, Action Chosen)> _extra = [];
+    private readonly List<(string Key, Action Chosen, Func<bool>? When)> _extra = [];
 
     public event Action? SaveChosen;
     public event Action? LoadChosen;
@@ -195,8 +197,8 @@ public partial class Hud : CanvasLayer
         var choices = new NewGame(_systems.Player, looks);
         var screen = new NewGameScreen(choices, _texts);
         screen.Started += () => StartNewGame(choices);
-        screen.Cancelled += () => { screen.QueueFree(); _title?.Focus(); };
-        _title!.AddChild(screen);
+        screen.Cancelled += () => _closeSheet?.Invoke();
+        OverTitle(screen);
     }
 
     private void StartNewGame(NewGame? choices)
@@ -223,14 +225,26 @@ public partial class Hud : CanvasLayer
         var page = SavePage(true);
         page.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         column.AddChild(page);
-        var back = UiTheme.Button(_texts[new("ui.back")], () => { sheet.QueueFree(); _title?.Focus(); });
+        var back = UiTheme.Button(_texts[new("ui.back")], () => _closeSheet?.Invoke());
         column.AddChild(back);
-        _title!.AddChild(sheet);
+        OverTitle(sheet);
         back.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    private void OverTitle(Control sheet)
+    {
+        _closeSheet = () =>
+        {
+            _closeSheet = null;
+            sheet.QueueFree();
+            _title?.Focus();
+        };
+        _title!.AddChild(sheet);
     }
 
     private void CloseTitle()
     {
+        _closeSheet = null;
         _title?.QueueFree();
         _title = null;
         _menuModel.Prestart = false;
@@ -292,7 +306,8 @@ public partial class Hud : CanvasLayer
     private void ShowView() => _view.Visible = _dashboard && !_covered && !MenuOpen;
 
     /// <summary>An extra line on the first menu page. Choosing it closes the menu.</summary>
-    public void AddMenu(string key, Action chosen) => _extra.Add((key, chosen));
+    /// <param name="when">Leaves the line out while it could do nothing.</param>
+    public void AddMenu(string key, Action chosen, Func<bool>? when = null) => _extra.Add((key, chosen, when));
 
     /// <summary>What only the presentation knows: the prompt, the help line and the speed.</summary>
     public void Show(string? promptKey, string? helpKey, int? kmh)
@@ -357,6 +372,7 @@ public partial class Hud : CanvasLayer
                 MenuChanged();
             }
         }
+        else if (_closeSheet is { } close && (input.Pressed(happened, "menu_cancel") || input.Pressed(happened, "pause"))) close();
         else if (_title is null && _model.Invite is not null && (input.Pressed(happened, "activity_yes") || input.Pressed(happened, "activity_no")))
         {
             if (_model.Answer(input.Pressed(happened, "activity_yes")) is { } answer) CommandIssued?.Invoke(answer);

@@ -25,7 +25,7 @@ public partial class Main
     private void StoryMenu(Ui.Hud hud)
     {
         hud.AddMenu("story.ui.journal", () => Open(_journal));
-        hud.AddMenu("story.ui.skip", () => Send(new SkipStoryStep(Me)));
+        hud.AddMenu("story.ui.skip", () => Send(new SkipStoryStep(Me)), () => Guest || _session.Story.CanSkip(Me));
         hud.AddMenu("story.ui.switch", () => Send(new SwitchCharacter(Me)));
     }
 

@@ -35,6 +35,9 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>Set to false while another menu is open; M and T then do nothing.</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>True for a key that means something else right now: M and T then leave it alone.</summary>
+    public Func<InputEvent, bool>? Taken { get; set; }
+
     /// <summary>True while the map or the phone is open: the game must not read movement keys then.</summary>
     public bool Capturing => _map.Visible || _phone.Visible;
 
@@ -42,6 +45,11 @@ public partial class NavigationUi : CanvasLayer
     public RouteTracker? Route => _state.Tracker;
 
     public List<(WorldPos Where, string Label)> Markers => _state.Markers;
+
+    /// <summary>The story's goal: on both maps, with the route to it while no own waypoint is set.</summary>
+    public WorldPos? Objective { set => _state.Objective = value; }
+
+    public WorldPos? Home { set => _state.Home = value; }
 
     public NavigationUi() : this(new MapSystem(), new PhoneSystem(), Texts.Load()) { }
 
@@ -92,7 +100,7 @@ public partial class NavigationUi : CanvasLayer
         _state.Fog = _waypoints.Fog(me);
         _phone.Me = _card.Me = me;
 
-        if (_state.Waypoint is not { } goal)
+        if ((_state.Waypoint ?? _state.Objective) is not { } goal)
         {
             _state.Tracker?.Clear();
             _arriving = false;
@@ -100,7 +108,8 @@ public partial class NavigationUi : CanvasLayer
         }
         if (_state.Tracker is not { } tracker || _arriving) return;
         tracker.Head(new Gde.World.Point(goal.X, goal.Y));
-        if (!tracker.Update(_state.At, _map.Visible ? _map.PreferredMode ?? mode : mode, _clock)) return;
+        // arriving at the story's goal is the story's business
+        if (!tracker.Update(_state.At, _map.Visible ? _map.PreferredMode ?? mode : mode, _clock) || _state.Waypoint is null) return;
         _arriving = true;
         Command?.Invoke(new ArriveAtWaypoint(me));
     }
@@ -169,7 +178,7 @@ public partial class NavigationUi : CanvasLayer
 
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (!Enabled) return;
+        if (!Enabled || !Capturing && (Taken?.Invoke(happened) ?? false)) return;
         var input = GameInput.Shared;
         if (input.Pressed(happened, "map_toggle")) Toggle(_map);
         else if (input.Pressed(happened, "phone_toggle")) Toggle(_phone);
