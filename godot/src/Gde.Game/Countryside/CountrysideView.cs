@@ -60,11 +60,11 @@ public partial class CountrysideView : Node3D
     public override void _Ready()
     {
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        _decor = new FieldDecor(this, _height);
         var tractor = new AnimalMeshes.Shapes().Box(0.2f, 1.1f, 0, 2.6f, 0.8f, 1.3f, 0x2f7d46).Box(-0.6f, 2.0f, 0, 1.2f, 1.1f, 1.3f, 0x22303a)
             .Box(-0.9f, 0.75f, 0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b).Box(-0.9f, 0.75f, -0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b)
             .Box(1.2f, 0.45f, 0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Box(1.2f, 0.45f, -0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Build(material);
         _machines = Add(tractor, 32);
+        _decor = new FieldDecor(this, _height, tractor) { Bought = p => Bought?.Invoke(p) == true };
         var farmer = new AnimalMeshes.Shapes().Box(0, 1.15f, 0, 0.28f, 0.7f, 0.5f, 0x5b6b3a).Box(0, 0.4f, 0, 0.24f, 0.8f, 0.36f, 0x4a3a2a)
             .Box(0, 1.65f, 0, 0.26f, 0.28f, 0.26f, 0xd9a577).Box(0.03f, 1.82f, 0, 0.32f, 0.08f, 0.28f, 0x2e4a34).Build(material);
         _people = Add(farmer, 32);
@@ -85,7 +85,7 @@ public partial class CountrysideView : Node3D
         _frame++;
         DrawAnimals(focusX, focusY, delta);
         DrawFarmers(focusX, focusY);
-        _decor.Update(_system, originX, originY, focusX, focusY);
+        _decor.Update(_system, originX, originY, focusX, focusY, _day, Hour, Wetness);
         _cropTimer -= delta;
         if (_cropTimer <= 0 || moved)
         {
@@ -343,6 +343,11 @@ public partial class CountrysideView : Node3D
     };
 
     private int _day = 1;
+
+    /// <summary>The hour and how wet it is, for the parked tractors; and which parcels somebody bought.</summary>
+    public double Hour { get; set; } = 12;
+    public double Wetness { get; set; }
+    public Func<Parcel, bool>? Bought { get; set; }
 
     /// <summary>The calendar day of the world clock, for the stage of the crops.</summary>
     public int Day

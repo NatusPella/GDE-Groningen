@@ -71,6 +71,25 @@ public sealed partial class GameSession
         return items;
     }
 
+    /// <summary>Whether any player owns the land this countryside parcel is; the decor of the wild parcels then goes.</summary>
+    public bool ParcelBought(Gde.Countryside.Parcel parcel)
+    {
+        var (x, y) = (parcel.CentreX, parcel.CentreY);
+        var reach = Math.Sqrt(Math.Max(parcel.MaxX - parcel.MinX, parcel.MaxY - parcel.MinY) * Math.Max(parcel.MaxX - parcel.MinX, parcel.MaxY - parcel.MinY) * 2);
+        foreach (var p in Holdings.ParcelsNear(x, y, reach, MostNear))
+            if (parcel.Contains(p.X, p.Y) && Owned(p.Id)) return true;
+        foreach (var p in PlaceCatalog.Parcels)
+            if (parcel.Contains(p.X, p.Y) && Owned(p.Id)) return true;
+        return false;
+
+        bool Owned(string id)
+        {
+            foreach (var player in Simulation.Players)
+                if (Economy.Property.OwnsParcel(player.Id, id)) return true;
+            return false;
+        }
+    }
+
     private FieldSpot? HoldingSpot(string parcel) => _holdingSpots.TryGetValue(parcel, out var spot) ? spot : null;
 
     private BuildingDef? IndexedBuilding(long osm)
