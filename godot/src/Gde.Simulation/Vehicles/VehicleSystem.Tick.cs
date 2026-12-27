@@ -96,6 +96,7 @@ public sealed partial class VehicleSystem
                     break;
             }
             Obstacles(v, fromX, fromY, context);
+        Booms(v, fromX, fromY, context);
             Others(v, context);
             if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
             else if (!spec.Flies || v.OnGround) StayDry(v, fromX, fromY, context);
@@ -161,6 +162,39 @@ public sealed partial class VehicleSystem
         var hourly = Math.Abs(v.Speed) > 0.3 ? spec.LitresPerHourDrive : spec.LitresPerHourIdle;
         v.Fuel = Math.Max(0, v.Fuel - metres / 1000 * spec.LitresPerKm - hourly * context.Delta / GameHourSeconds);
         if (v.Fuel <= 0) context.Publish(new FuelEmpty(v.Id));
+    }
+
+    // the arm of a lowered level crossing stops a driven vehicle; above this speed it snaps off (vehicle.js resolveBoomCollisions)
+    private const double BoomSnapSpeed = 11, BoomSnapDamage = 6;
+
+    private void Booms(Vehicle v, double fromX, double fromY, SimContext context)
+    {
+        if (v.Driver is null || v.Spec.Family == VehicleFamily.Boat) return;
+        Span<Obstacle> found = stackalloc Obstacle[16];
+        Span<int> arms = stackalloc int[16];
+        var n = world.Booms(v.X, v.Y, v.Spec.Length / 2 + 1, found, arms);
+        for (var i = 0; i < n; i++)
+        {
+            if (found[i].Top <= v.Z + 0.05) continue;
+            if (!Collision.Against(v, found[i], fromX, fromY, out var nx, out var ny, out var depth, out var px, out var py)) continue;
+            var (vx, vy) = Collision.Velocity(v);
+            var closing = -(vx * nx + vy * ny);
+            if (closing > BoomSnapSpeed)
+            {
+                world.SnapBoom(arms[i]);
+                v.Speed *= 0.85;
+                Impact(v, closing, context);
+                Damage(v, BoomSnapDamage, context);
+                continue;
+            }
+            v.X += nx * depth;
+            v.Y += ny * depth;
+            if (closing <= 0) continue;
+            double ix = nx * closing * 1.2, iy = ny * closing * 1.2;
+            Collision.SetVelocity(v, vx + ix, vy + iy);
+            if (closing > 2) Collision.Twist(v, px, py, ix * 0.5, iy * 0.5);
+            Impact(v, closing, context);
+        }
     }
 
     private void Obstacles(Vehicle v, double fromX, double fromY, SimContext context)

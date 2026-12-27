@@ -204,6 +204,7 @@ public sealed partial class GameSession
         Simulation.Add(Trains);
         Traffic.Crossings = Trains;
         Police.Crossings = Trains;
+        World.Trains = Trains;
         Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
         Simulation.Add(Machinist);
         Simulation.Add(Buses);

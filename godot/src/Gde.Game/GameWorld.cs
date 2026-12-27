@@ -88,6 +88,19 @@ public sealed class GameWorld : IVehicleWorld
 
     public int Gates(double x, double y, double radius, Span<Obstacle> found) => Terrain?.Gates(x, y, radius, found) ?? 0;
 
+    /// <summary>The level crossings of the world, once the trains are built.</summary>
+    public Gde.Transit.TrainSystem? Trains { get; set; }
+
+    public int Booms(double x, double y, double radius, Span<Obstacle> found, Span<int> arms)
+    {
+        if (Trains is null) return 0;
+        var count = Trains.Booms(x, y, radius, found, arms);
+        for (var i = 0; i < count; i++) found[i] = found[i] with { Top = GroundHeight(found[i].Ax, found[i].Ay) + 1.5 };
+        return count;
+    }
+
+    public void SnapBoom(int arm) => Trains?.SnapBoom(arm);
+
     public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
     {
         var count = 0;

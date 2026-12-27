@@ -74,6 +74,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         if (session.Simulation.Find(me) is { } self && view.TryGetLatestPlayer(me, out var latest) && latest.Position != default)
             (self.Position, self.Heading) = (latest.Position, latest.Heading);
         session.Trains?.Tick(new SimContext(session.Simulation));
+        ReadBooms();
         (Craft.Glider?, Craft.Pigeon?, Craft.AtcShift?) play = default;
         if (view.TrySample(PlaySection.Key_, me.Value, out _, out var to, out _)) play = PlaySection.Read(me, to);
         session.Craft.Gliders.Mirror(me, play.Item1);
@@ -138,6 +139,15 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             var (kind, where, angle, count) = ScenesSection.Read(data, _figures);
             scenes.MirrorScene((int)id, kind, where, angle, _figures.AsSpan(0, count));
         }
+    }
+
+    private void ReadBooms()
+    {
+        if (session.Trains is not { } trains) return;
+        view.Ids(BoomsSection.Key_, _ids);
+        Span<int> arms = stackalloc int[Math.Min(_ids.Count, 256)];
+        for (var i = 0; i < arms.Length; i++) arms[i] = (int)_ids[i];
+        trains.MirrorSnapped(arms);
     }
 
     private void ReadDelays()

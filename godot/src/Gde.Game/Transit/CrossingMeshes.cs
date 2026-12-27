@@ -47,9 +47,15 @@ public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<doubl
             var boom = (float)view.Boom;
             var down = boom * boom * (3 - 2 * boom);
             var phase = view.Warning ? (int)(seconds * 1.9) % 2 : -1;
-            foreach (var post in site.Posts)
+            for (var p = 0; p < site.Posts.Length; p++)
             {
-                if (post.Boom is { } arm) arm.Rotation = new Vector3(0, arm.Rotation.Y, BoomUp * (1 - down));
+                var post = site.Posts[p];
+                if (post.Boom is { } arm)
+                {
+                    arm.Rotation = new Vector3(0, arm.Rotation.Y, BoomUp * (1 - down));
+                    // driven off
+                    arm.Visible = !trains.IsSnapped(i, p);
+                }
                 for (var l = 0; l < 2; l++) post.Lamps[l].MaterialOverride = post.Light && phase == l ? _on : _off;
             }
         }
