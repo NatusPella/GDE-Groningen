@@ -5,7 +5,7 @@ namespace Gde.Baker;
 
 /// <summary>
 /// The water surface as small triangles near the banks, so the shader knows at every point how far the bank is, which way
-/// the canal runs and whether a quay stands there. In the vertex colour: rg = flow, b = bank distance, a = 128 + flags.
+/// the canal runs and whether a quay stands there. In the vertex colour: rg = flow, b = bank distance, a = 128 + flags (1 ditch, 2 quay, 4 sea).
 /// </summary>
 internal sealed partial class TileBaker
 {
@@ -62,18 +62,18 @@ internal sealed partial class TileBaker
         return best;
     }
 
-    private void WaterSurface(Vector2 a, Vector2 b, Vector2 c, float level, bool ditch, bool quay)
+    private void WaterSurface(Vector2 a, Vector2 b, Vector2 c, float level, bool ditch, bool quay, bool sea)
     {
         if (Polygons.Cross(b - a, c - a) < 0) (b, c) = (c, b);
         Vector2 min = Vector2.Max(Vector2.Min(a, Vector2.Min(b, c)), Vector2.Zero), max = Vector2.Min(Vector2.Max(a, Vector2.Max(b, c)), new(1000));
         if (min.X >= max.X || min.Y >= max.Y) return;
         for (var x = (int)(min.X / CoarseWater); x * CoarseWater < max.X; x++)
         for (var y = (int)(min.Y / CoarseWater); y * CoarseWater < max.Y; y++)
-            Leaf([a, b, c], new Vector2(x, y) * CoarseWater, CoarseWater, level, ditch, quay);
+            Leaf([a, b, c], new Vector2(x, y) * CoarseWater, CoarseWater, level, ditch, quay, sea);
     }
 
     // squares on a fixed grid, split where the bank is close; a ditch is shallow all over and needs none of that
-    private void Leaf(List<Vector2> triangle, Vector2 corner, float size, float level, bool ditch, bool quay)
+    private void Leaf(List<Vector2> triangle, Vector2 corner, float size, float level, bool ditch, bool quay, bool sea)
     {
         var piece = Polygons.ClipRect(triangle, corner, corner + new Vector2(size));
         if (piece.Count < 3 || Polygons.Area(piece) < 0.05f) return;
@@ -81,7 +81,7 @@ internal sealed partial class TileBaker
         if (!ditch && size > FineWater && Shore(middle, ShoreReach - 1 + size * 0.71f).Distance < ShoreReach - 1 + size * 0.71f)
         {
             var half = size / 2;
-            for (var i = 0; i < 4; i++) Leaf(triangle, corner + new Vector2(i % 2, i / 2) * half, half, level, ditch, quay);
+            for (var i = 0; i < 4; i++) Leaf(triangle, corner + new Vector2(i % 2, i / 2) * half, half, level, ditch, quay, sea);
             return;
         }
         var mesh = Mesh(Cell(middle), MeshKind.Water);
@@ -96,7 +96,7 @@ internal sealed partial class TileBaker
                 var along = ditch ? Vector2.Zero : shore.Along;
                 // a ditch has no banks worth measuring: shallow everywhere, with a foam line only at its corners
                 var distance = ditch ? 1.2f : shore.Distance;
-                var flags = 128 | (ditch ? 1 : 0) | (quay && shore.Quay ? 2 : 0);
+                var flags = 128 | (ditch ? 1 : 0) | (quay && shore.Quay ? 2 : 0) | (sea ? 4 : 0);
                 mesh.Positions.Add(Geometry.At(v, level));
                 mesh.Normals.Add(Vector3.UnitY);
                 mesh.Colors.Add((uint)Byte(along.X * 0.5f + 0.5f) | (uint)Byte(along.Y * 0.5f + 0.5f) << 8 | (uint)Byte(distance / ShoreReach) << 16 | (uint)flags << 24);

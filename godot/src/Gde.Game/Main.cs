@@ -92,6 +92,7 @@ public partial class Main : Node3D
         Stamp(0.4f);
         SetupMoves();
         SetupExtras();
+        SetupMovement(data, world);
         SetupTouch(args);
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen

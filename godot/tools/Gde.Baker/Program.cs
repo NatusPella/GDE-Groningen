@@ -239,7 +239,8 @@ static Details LoadDetails(string? file, string? game, string input, bool cityOn
         try
         {
             var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts,
-                "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")) };
+                "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")),
+                "--flats=" + Path.GetFullPath(Path.Combine(output, "flats.json")) };
             if (cityOnly) arguments.Add("--city");
             using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
             node.WaitForExit();

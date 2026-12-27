@@ -194,6 +194,7 @@ public partial class Main
         _countrysideView.Day = _session.Clock.Day;
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
+        DrawMovement(delta);
         DrawStreet();
         DrawMoves(delta);
         FrameProbe.Mark(FramePart.Views);

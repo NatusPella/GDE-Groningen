@@ -20,7 +20,7 @@ public sealed class TransitScene
     private const float Water = -0.05f;
 
     // the sets of game/js/railway.js: a regional one has its short motor module in the middle
-    private static readonly (string Model, double Length)[]
+    internal static readonly (string Model, double Length)[]
         Gtw = [("trein-gtw-car-kop", 17.5), ("trein-gtw-power", 4.6), ("trein-gtw-car-staart", 17.5)],
         Wink = [("trein-wink-car-kop", 19.5), ("trein-wink-power", 5), ("trein-wink-car-staart", 19.5)],
         Virm = [("trein-virm-car-kop", 26.5), ("trein-virm-car", 26.5), ("trein-virm-car-staart", 26.5)],
@@ -181,10 +181,10 @@ public sealed class TransitScene
         var (path, along, set) = _standing[i];
         var (at, _) = path.At(along);
         if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach) return;
-        Consist(-1 - i, path, along, set, Siding);
+        Consist(_cars, _data, -1 - i, path, along, set, Siding);
     }
 
-    private void Consist(long id, Route route, double along, (string Model, double Length)[] set, double aside)
+    internal static void Consist(ExtraFleet cars, TransitData data, long id, Route route, double along, (string Model, double Length)[] set, double aside)
     {
         var front = 0.0;
         foreach (var (_, segment) in set) front += (segment + Gap) / 2;
@@ -198,8 +198,8 @@ public sealed class TransitScene
             var (behind, _) = route.At(Math.Max(0, s - length * 0.35));
             var (p, tangent) = route.At(s);
             var heading = ahead == behind ? tangent : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
-            var height = _data.RailHeight(p.X, p.Y) + 0.2;
-            _cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White);
+            var height = data.RailHeight(p.X, p.Y) + 0.2;
+            cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White);
         }
     }
 
@@ -228,7 +228,7 @@ public sealed class TransitScene
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
         var set = train.Leg.Intercity ? Virm : train.Leg.Destination.Contains("Winschoten") || train.Leg.Destination.Contains("Veendam") ? Wink : Gtw;
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
-        Consist(id, route, train.Along, set, 0);
+        Consist(_cars, _data, id, route, train.Along, set, 0);
     }
 
     /// <summary>Call once per frame. <paramref name="blend"/> is the part of a tick passed since the last step.</summary>
