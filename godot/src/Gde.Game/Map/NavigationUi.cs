@@ -79,8 +79,13 @@ public partial class NavigationUi : CanvasLayer
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
         _map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
         _phone.Command += command => Command?.Invoke(command);
+        _minimap.Tapped += () =>
+        {
+            if (Enabled && !Capturing) Toggle(_map);
+        };
         _map.Closed += Release;
         _phone.Closed += Release;
+        _phone.MapAsked += OpenMap;
     }
 
     /// <summary>Loads the map in the background from a built world (the directory with index.json).</summary>
@@ -140,6 +145,9 @@ public partial class NavigationUi : CanvasLayer
         _card.Forget();
     }
 
+    /// <summary>What the game adds to the maps: pins, areas, police units and the mission.</summary>
+    public MapState Overlay => _state;
+
     public PhoneScreen Phone => _phone;
     public MapScreen Map => _map;
 
@@ -185,6 +193,7 @@ public partial class NavigationUi : CanvasLayer
     public override void _UnhandledInput(InputEvent happened)
     {
         if (!Enabled || !Capturing && (Taken?.Invoke(happened) ?? false)) return;
+        if (happened is InputEventKey && GetViewport().GuiGetFocusOwner() is LineEdit) return;
         var input = GameInput.Shared;
         if (input.Pressed(happened, "map_toggle")) Toggle(_map);
         else if (input.Pressed(happened, "phone_toggle")) Toggle(_phone);

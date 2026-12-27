@@ -2,6 +2,7 @@ using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Places;
+using Gde.Ui;
 using Gde.Transit;
 using Gde.World;
 using Godot;
@@ -27,11 +28,15 @@ public partial class MapScreen : Control
     private double _x, _y, _pressedX, _pressedY;
     private float _scale = 0.6f;
     private Vector2 _pressedAt;
-    private bool _pressed, _dragged, _controller, _names = true, _places = true, _fog = true;
+    private bool _pressed, _dragged, _controller;
+    private long _drawn;
+    private double _still;
     private string _travelTopic = "";
     private (double X, double Y)? _picked;
     private readonly List<Rect2> _labels = [];
     private readonly PanelContainer _legend = new() { Visible = false };
+    private ScrollContainer? _legendScroll;
+    private readonly Dictionary<string, CheckBox> _toggles = [];
     private readonly int[] _sites = new int[4000];
     private readonly HashSet<(int, int)> _taken = [];
 
@@ -75,14 +80,12 @@ public partial class MapScreen : Control
             _modes.AddChild(button);
         }
         top.AddChild(_modes);
+        top.AddChild(BuildSearch());
         top.AddChild(Button("map.zoom_in", () => Zoom(1.4f, Size / 2)));
         top.AddChild(Button("map.zoom_out", () => Zoom(1 / 1.4f, Size / 2)));
         top.AddChild(Button("map.me", ToSelf));
         top.AddChild(Button("map.province", ShowProvince));
-        top.AddChild(Toggle("map.layer.names", on => _names = on));
-        top.AddChild(Toggle("map.layer.places", on => _places = on));
-        top.AddChild(Toggle("map.layer.fog", on => _fog = on));
-        top.AddChild(Button("map.legend", () => _legend.Visible = !_legend.Visible));
+        top.AddChild(Button("map.legend", ShowLegend));
         top.AddChild(Button("map.close", Close));
         safe.AddChild(top);
 
@@ -114,64 +117,114 @@ public partial class MapScreen : Control
         box.AddChild(Button("map.cancel", HideBar));
         _bar.AddChild(box);
         AddChild(_bar);
+        AddChild(_resultPanel);
     }
 
     private string T(string key) => _texts[new TextKey(key)];
 
-    /// <summary>One switch per category of places, each with its own icon.</summary>
+    /// <summary>One switch per layer in groups, each with its own icon (mapview.js LEGEND).</summary>
     public void BuildLegend()
     {
         if (_legend.GetChildCount() > 0) return;
-        var rows = new VBoxContainer();
-        _legend.AddChild(rows);
-        foreach (var category in Enum.GetValues<MarkerCategory>())
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        _legendScroll = scroll;
+        var rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        scroll.AddChild(rows);
+        _legend.AddChild(scroll);
+        var all = new HBoxContainer();
+        all.AddChild(Button("map.all_on", () => SetAll(true)));
+        all.AddChild(Button("map.all_off", () => SetAll(false)));
+        rows.AddChild(all);
+        rows.AddChild(Heading("map.group.Always"));
+        var always = new Label { Text = T("map.always"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(260, 0) };
+        always.AddThemeFontSizeOverride("font_size", 16);
+        rows.AddChild(always);
+        foreach (var group in Enum.GetValues<LegendGroup>())
         {
-            if (category == MarkerCategory.Scenery) continue;
-            var line = new HBoxContainer();
-            var icon = new MapCanvas(c => MapIcons.Draw(c, UiTheme.BodyBold, new Vector2(14, 14), category))
+            rows.AddChild(Heading($"map.group.{group}"));
+            foreach (var layer in MapLegend.All)
             {
-                CustomMinimumSize = new Vector2(28, 28),
-            };
-            var toggle = new CheckBox { Text = _texts[PlaceCatalog.CategoryName(category)], ButtonPressed = _state.Layers.Shows(category) };
-            toggle.AddThemeFontSizeOverride("font_size", 18);
-            toggle.Toggled += on => _state.Layers.Set(category, on);
-            line.AddChild(icon);
-            line.AddChild(toggle);
-            rows.AddChild(line);
+                if (layer.Group != group) continue;
+                var line = new HBoxContainer();
+                var id = layer.Id;
+                if (group != LegendGroup.View)
+                    line.AddChild(new MapCanvas(c => MapIcons.Draw(c, UiTheme.BodyBold, new Vector2(14, 14), id)) { CustomMinimumSize = new Vector2(28, 28) });
+                var toggle = new CheckBox { Text = _texts[layer.Name], ButtonPressed = _state.Layers.On(id) };
+                toggle.AddThemeFontSizeOverride("font_size", 18);
+                toggle.Toggled += on => _state.Layers.Set(id, on);
+                _toggles[id] = toggle;
+                line.AddChild(toggle);
+                rows.AddChild(line);
+            }
         }
     }
 
+    private Label Heading(string key)
+    {
+        var label = new Label { Text = T(key) };
+        label.AddThemeFontSizeOverride("font_size", 22);
+        return label;
+    }
+
+    private void SetAll(bool on)
+    {
+        foreach (var (_, toggle) in _toggles) toggle.ButtonPressed = on;
+    }
+
+    private void ShowLegend()
+    {
+        _legend.Visible = !_legend.Visible;
+        if (_legendScroll is not null) _legendScroll.CustomMinimumSize = new Vector2(300, Math.Max(200, Size.Y - 180));
+    }
+
+    private bool On(string layer) => _state.Layers.On(layer);
+
     private void PaintSites(MapCanvas canvas, Font font, in MapView view)
     {
-        if (!_places || _state.Sites is not { } sites) return;
+        if (_state.Sites is not { } sites) return;
         var (x0, y0) = view.ToWorld(Vector2.Zero);
         var (x1, y1) = view.ToWorld(Size);
-        var count = Markers.Query(sites, x0, y0, x1, y1, MapIcons.Tier(_scale), _state.Layers.Hidden, _sites);
+        var tier = MapIcons.Tier(_scale);
+        var count = MapLegend.Query(sites, x0, y0, x1, y1, tier, _state.Layers.Test, On("alleenBelangrijk"), _sites);
         _taken.Clear();
+        // what the game knows goes first: it may not be covered by a shop
+        PaintPins(canvas, font, view);
         for (var i = 0; i < count; i++)
         {
             var site = sites[_sites[i]];
-            if (Markers.Category(site.Kind) is not { } category || !Seen(site.X, site.Y)) continue;
+            if (MapLegend.LayerOf(site) is not { } layer || !Seen(site.X, site.Y)) continue;
             var at = view.ToScreen(site.X, site.Y);
             // the most important came first: what would cover it is left out
             if (!_taken.Add(((int)Math.Floor(at.X / 22), (int)Math.Floor(at.Y / 22)))) continue;
-            MapIcons.Draw(canvas, font, at, category);
-            if (_names && _scale > 0.9f && category == MarkerCategory.Landmarks && site.Name is { } name)
+            MapIcons.Draw(canvas, font, at, layer);
+            if (On("names") && _scale > 0.9f && layer == "landmark" && site.Name is { } name)
                 MapPainter.Name(canvas, font, at + new Vector2(0, 22), _texts[name], 16, MapStyle.Ink, MapStyle.Paper);
         }
     }
+
+    private void PaintPins(MapCanvas canvas, Font font, in MapView view)
+    {
+        var tier = MapIcons.Tier(_scale);
+        foreach (var pin in _state.Pins)
+        {
+            if (!Listed(pin, tier)) continue;
+            var at = view.ToScreen(pin.X, pin.Y);
+            if (at.X < -20 || at.Y < -20 || at.X > Size.X + 20 || at.Y > Size.Y + 20) continue;
+            _taken.Add(((int)Math.Floor(at.X / 22), (int)Math.Floor(at.Y / 22)));
+            MapIcons.Draw(canvas, font, at, pin.Layer, 9, MapOverlay.Colour(pin.Tone));
+            if (On("names") && _scale > 0.9f && pin.Label is { } label)
+                MapPainter.Name(canvas, font, at + new Vector2(0, 22), label, 16, MapStyle.Ink, MapStyle.Paper);
+        }
+    }
+
+    private bool Listed(in MapPin pin, int tier) =>
+        On(pin.Layer) && (pin.Layer != "halte" || tier >= 3) && MapLegend.Shown(pin.Layer, tier, On("alleenBelangrijk"))
+        && (pin.Layer != "percelen" || !On("oogstklaarAlleen") || pin.Tone == PinTone.Ready);
 
     private Button Button(string key, Action pressed)
     {
         var button = new Button { Text = T(key) };
         button.Pressed += pressed;
-        return button;
-    }
-
-    private Button Toggle(string key, Action<bool> toggled)
-    {
-        var button = new Button { Text = T(key), ToggleMode = true, ButtonPressed = true };
-        button.Toggled += on => toggled(on);
         return button;
     }
 
@@ -181,6 +234,7 @@ public partial class MapScreen : Control
         ((Button)_modes.GetChild((int)(_state.Mode == TravelMode.Bus ? TravelMode.Car : _state.Mode))).SetPressedNoSignal(true);
         ToSelf();
         HideBar();
+        CloseSearch();
         Visible = true;
     }
 
@@ -194,7 +248,8 @@ public partial class MapScreen : Control
     /// <summary>Esc: first the bar, then the map.</summary>
     public void Back()
     {
-        if (_bar.Visible) HideBar();
+        if (_resultPanel.Visible || _search.HasFocus()) CloseSearch();
+        else if (_bar.Visible) HideBar();
         else Close();
     }
 
@@ -208,7 +263,7 @@ public partial class MapScreen : Control
         HideBar();
     }
 
-    private bool Seen(double x, double y) => !_fog || _state.Fog is not { } fog || fog.IsRevealed(x, y);
+    private bool Seen(double x, double y) => !On("fog") || _state.Fog is not { } fog || fog.IsRevealed(x, y);
 
     private MapView View => new(_x, _y, Size / 2, _scale, 0);
 
@@ -228,15 +283,19 @@ public partial class MapScreen : Control
     {
         var (x, y) = View.ToWorld(screen);
         bool Near(double px, double py) => View.ToScreen(px, py).DistanceTo(screen) <= SnapPx;
-        var place = _state.Map?.Places.Where(p => p.Kind != PlaceKind.Neighbourhood && _places && Seen(p.X, p.Y) && Listed(p.Kind))
+        var place = _state.Map?.Places.Where(p => p.Kind != PlaceKind.Neighbourhood && Seen(p.X, p.Y) && Listed(p.Kind))
             .FirstOrDefault(p => Near(p.X, p.Y));
         var destination = place is null ? _state.Map?.Province.Destinations.Values.FirstOrDefault(d => Near(d.X, d.Y)) : null;
         var sign = place is null && destination is null && ShowSigns ? SignAt(x, y) : null;
-        if (place is not null) (x, y) = (place.X, place.Y);
+        var pinned = PinAt(screen);
+        if (pinned is { } hit) (x, y) = (hit.X, hit.Y);
+        else if (place is not null) (x, y) = (place.X, place.Y);
         else if (destination is not null) (x, y) = (destination.X, destination.Y);
         _picked = (x, y);
         var waypoint = OnWaypoint(x, y);
-        _barTitle.Text = destination is not null ? destination.Station ? string.Format(T("map.pick.station"), destination.Name) : destination.Name
+        _barTitle.Text = pinned is { Label: { } pinName } ? pinName
+            : pinned is { } unnamed ? T($"map.layer.{unnamed.Layer}")
+            : destination is not null ? destination.Station ? string.Format(T("map.pick.station"), destination.Name) : destination.Name
             : waypoint ? T("map.pick.waypoint")
             : sign is not null ? T("map.pick.signpost")
             : place is null ? SiteName(x, y) ?? T("map.pick.spot")
@@ -292,15 +351,22 @@ public partial class MapScreen : Control
     }
 
     private string? SiteName(double x, double y) =>
-        _places && _state.Sites is { } sites && sites.Nearest(SiteSet.All, x, y, SnapPx / _scale) is var i and >= 0
-            && Markers.Category(sites[i].Kind) is { } category && _state.Layers.Shows(category)
-            ? sites[i].Name is { } name ? _texts[name] : _texts[PlaceCatalog.CategoryName(category)]
+        _state.Sites is { } sites && sites.Nearest(SiteSet.All, x, y, SnapPx / _scale) is var i and >= 0
+            && MapLegend.LayerOf(sites[i]) is { } layer && On(layer)
+            ? sites[i].Name is { } name ? _texts[name] : T($"map.layer.{layer}")
             : null;
 
-    private bool Listed(PlaceKind kind) =>
-        _state.Layers.Shows(kind == PlaceKind.Garage ? MarkerCategory.Garages : MarkerCategory.Landmarks);
+    private bool Listed(PlaceKind kind) => On(kind == PlaceKind.Garage ? "garage" : "landmark");
 
-    private bool ShowSigns => _places && _scale > 1.2f;
+    private bool ShowSigns => On("signposts") && _scale > 1.2f;
+
+    private MapPin? PinAt(Vector2 screen)
+    {
+        var tier = MapIcons.Tier(_scale);
+        foreach (var pin in _state.Pins)
+            if (Listed(pin, tier) && View.ToScreen(pin.X, pin.Y).DistanceTo(screen) <= SnapPx) return pin;
+        return null;
+    }
 
     private Signpost? SignAt(double x, double y)
     {
@@ -325,6 +391,7 @@ public partial class MapScreen : Control
 
     public override void _GuiInput(InputEvent happened)
     {
+        if (happened is InputEventMouseButton { Pressed: true }) CloseSearch();
         switch (happened)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } wheel:
@@ -358,7 +425,8 @@ public partial class MapScreen : Control
 
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (!Visible) return;
+        // typing a name is not moving the map
+        if (!Visible || _search.HasFocus() && happened is InputEventKey) return;
         var input = GameInput.Shared;
         if (happened is InputEventJoypadButton { Pressed: true }) _controller = true;
         if (input.Pressed(happened, "map_pick")) Pick(Size / 2);
@@ -385,6 +453,17 @@ public partial class MapScreen : Control
         }
         var zoom = GameInput.Shared.RightStick().Y;
         if (Math.Abs(zoom) > 0.2f) Zoom((float)Math.Exp(-zoom * delta * 1.5), Size / 2);
+        Redraw(delta);
+    }
+
+    // a map that stands still is drawn a few times a second (arrows of others, the fog), not every frame
+    private void Redraw(double delta)
+    {
+        var view = HashCode.Combine(_x, _y, _scale, Size, _state.Layers.Version, _state.Version, _state.Waypoint, _controller);
+        var now = HashCode.Combine(view, _state.Objective, _state.At, _state.Heading, _state.Map is null, _state.Tracker?.Route);
+        _still += delta;
+        if (now == _drawn && _still < 0.1) return;
+        (_drawn, _still) = (now, 0);
         _canvas.QueueRedraw();
     }
 
@@ -400,8 +479,12 @@ public partial class MapScreen : Control
         var view = View;
         var reach = Size.Length() / 2;
         _state.Images?.Base(canvas, view, reach);
-        if (_scale >= MapPainter.TileScale) MapPainter.Land(canvas, map, view, reach, _scale > 0.35f, _scale > 0.5f);
-        if (_fog && _state.Fog is { } fog) _state.Images?.Fog(canvas, view, fog);
+        var complete = true;
+        if (_scale >= MapPainter.TileScale) complete = MapPainter.Land(canvas, map, view, reach, _scale > 0.35f && On("buildings"), _scale > 0.5f);
+        // tiles that are still on their way ask for another frame
+        if (!complete) _drawn = 0;
+        if (On("fog") && _state.Fog is { } fog) _state.Images?.Fog(canvas, view, fog);
+        MapOverlay.Areas(canvas, view, _state.Areas);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, view, route, _state.Tracker.Segment, _state.At, false);
         bool OnScreen(Vector2 at) => at.X > -100 && at.Y > -20 && at.X < Size.X + 100 && at.Y < Size.Y + 20;
         if (ShowSigns)
@@ -417,29 +500,34 @@ public partial class MapScreen : Control
             if (!OnScreen(at)) continue;
             if (place.Kind == PlaceKind.Neighbourhood)
             {
-                if (_names && _scale is > 0.15f and < 1.6f) MapPainter.Name(canvas, font, at, place.Name, 17, MapStyle.Ink, MapStyle.Paper);
+                if (On("wijken") && _scale is > 0.15f and < 1.6f) MapPainter.Name(canvas, font, at, place.Name, 17, MapStyle.Ink, MapStyle.Paper);
             }
-            else if (_state.Sites is null && _places && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
+            else if (_state.Sites is null && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
             {
                 MapPainter.Badge(canvas, at, place.Kind);
-                if (_names && _scale > 0.9f && place.Name.Length > 0) MapPainter.Name(canvas, font, at + new Vector2(0, 22), place.Name, 16, MapStyle.Ink, MapStyle.Paper);
+                if (On("names") && _scale > 0.9f && place.Name.Length > 0) MapPainter.Name(canvas, font, at + new Vector2(0, 22), place.Name, 16, MapStyle.Ink, MapStyle.Paper);
             }
         }
+        if (On("borders")) PaintBorders(canvas, view);
+        if (On("streets") && _scale > 0.9f) PaintStreets(canvas, font, map, view);
         PaintSites(canvas, font, view);
-        if (_places && _state.Layers.Shows(MarkerCategory.Transit))
+        if (On("trein"))
             foreach (var station in map.Province.Destinations.Values)
                 if (station.Station && view.ToScreen(station.X, station.Y) is var at && OnScreen(at) && _scale > 0.02f)
                     canvas.DrawCircle(at, 5, MapStyle.Ink);
-        if (_names) PaintSettlements(canvas, font, map.Province, view);
+        if (On("names")) PaintSettlements(canvas, font, map.Province, view);
         foreach (var (where, label) in _state.Markers)
         {
             var at = view.ToScreen(where.X, where.Y);
+            if (!On("bijbaan")) break;
             MapPainter.Spot(canvas, at);
-            if (_names && _scale > 0.35f) MapPainter.Name(canvas, font, at + new Vector2(0, 20), label, 16, MapStyle.Ink, MapStyle.Paper);
+            if (On("names") && _scale > 0.35f) MapPainter.Name(canvas, font, at + new Vector2(0, 20), label, 16, MapStyle.Ink, MapStyle.Paper);
         }
         if (_state.Home is { } home) MapPainter.House(canvas, view.ToScreen(home.X, home.Y));
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, view.ToScreen(objective.X, objective.Y));
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, view.ToScreen(goal.X, goal.Y));
+        MapOverlay.MissionLine(canvas, view, _state.MissionPoints, _state.MissionFrom);
+        MapOverlay.Units(canvas, view, _state.Units, 0);
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
         {
             var at = view.ToScreen(other.Position.X, other.Position.Y);
@@ -460,6 +548,45 @@ public partial class MapScreen : Control
             MapPainter.Name(canvas, font, new Vector2(Size.X / 2, Size.Y - 60), text, 22, MapStyle.Ink, MapStyle.Paper);
         }
     }
+
+    private readonly HashSet<string> _named = [];
+
+    private void PaintStreets(MapCanvas canvas, Font font, MapData map, in MapView view)
+    {
+        _named.Clear();
+        foreach (var tile in map.Tiles)
+        {
+            var corner = view.ToScreen(tile.X, tile.Y);
+            var side = 1000 * _scale;
+            if (corner.X > Size.X || corner.Y > Size.Y || corner.X + side < 0 || corner.Y + side < 0) continue;
+            foreach (var street in tile.Labels)
+            {
+                var a = corner + street.A * _scale;
+                var b = corner + street.B * _scale;
+                var width = font.GetStringSize(street.Name, HorizontalAlignment.Left, -1, 14).X;
+                // only where the street is long enough on screen to carry its name
+                if (a.DistanceTo(b) < width * 0.7f || !_named.Add(street.Name)) continue;
+                var turn = (b - a).Angle();
+                if (turn > MathF.PI / 2) turn -= MathF.PI;
+                else if (turn < -MathF.PI / 2) turn += MathF.PI;
+                canvas.DrawSetTransform((a + b) / 2, turn);
+                MapPainter.Name(canvas, font, Vector2.Zero, street.Name, 14, MapStyle.Ink, MapStyle.Paper);
+                canvas.DrawSetTransform(Vector2.Zero, 0);
+            }
+        }
+    }
+
+    /// <summary>The borders of neighbourhoods as the game hands them over.</summary>
+    private void PaintBorders(MapCanvas canvas, in MapView view)
+    {
+        if (_scale < 0.12f) return;
+        var (x0, y0) = view.ToWorld(Vector2.Zero);
+        var (x1, y1) = view.ToWorld(Size);
+        foreach (var border in _state.Borders)
+            if (border.Touches(x0, y0, x1, y1)) MapOverlay.Border(canvas, view, border, _borderPoints);
+    }
+
+    private readonly List<Vector2[]> _borderPoints = [];
 
     /// <summary>Biggest first; a name that would cover an earlier one is left out.</summary>
     private void PaintSettlements(MapCanvas canvas, Font font, ProvinceData province, in MapView view)
