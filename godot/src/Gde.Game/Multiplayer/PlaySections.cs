@@ -1,3 +1,4 @@
+using Gde.Aviation;
 using Gde.Core;
 using Gde.Game.Craft;
 using Gde.Net;
@@ -67,6 +68,47 @@ internal sealed class PlaySection(GameSession session) : ISnapshotSection
         }
         if (r.Bool()) atc = new AtcShift { Player = player, Ask = (AtcAsk)r.Byte(), Callsign = r.I32(), Done = r.I32(), Good = r.I32(), Busy = r.F32() };
         return (glider, pigeon, atc);
+    }
+}
+
+/// <summary>Damage, landing light and what the lights follow of every aircraft: world state, equal for all.</summary>
+internal sealed class AirSection(GameSession session) : ISnapshotSection
+{
+    public const string Key_ = "game.air";
+
+    public string Key => Key_;
+
+    public void Capture(RecordWriter records)
+    {
+        var all = session.Vehicles.Vehicles;
+        for (var i = 0; i < all.Count; i++)
+        {
+            var v = all[i];
+            if (v.Spec.Family is not (Gde.Vehicles.VehicleFamily.Plane or Gde.Vehicles.VehicleFamily.Helicopter)) continue;
+            var zones = session.Craft.Aviation.ZonesOf(v.Id);
+            var w = records.Begin(v.Id.Value);
+            w.Bool(v.Spec.Family == Gde.Vehicles.VehicleFamily.Helicopter);
+            w.Byte((byte)((v.OnGround ? 1 : 0) | (v.Disabled ? 2 : 0) | (v.Wrecked ? 4 : 0) | (zones is null ? 0 : 8)));
+            w.Byte((byte)(sbyte)session.Craft.Aviation.Lights(v.Id));
+            w.Byte((byte)Math.Clamp(v.Lever * 100, 0, 100));
+            w.Byte((byte)Math.Clamp(v.Rotor * 100, 0, 100));
+            if (zones is null) continue;
+            foreach (var z in zones.Zones) w.Byte((byte)Math.Round(zones[z]));
+        }
+    }
+
+    public static void Read(AviationSystem aviation, long id, ReadOnlySpan<byte> data)
+    {
+        var r = new PacketReader(data);
+        var seen = aviation.Seen(new EntityId(id), r.Bool());
+        var flags = r.Byte();
+        (seen.OnGround, seen.Disabled, seen.Wrecked, seen.Damaged) = ((flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, (flags & 8) != 0);
+        seen.Lights = (sbyte)r.Byte();
+        seen.Throttle = r.Byte() / 100.0;
+        seen.Rotor = r.Byte() / 100.0;
+        if (seen.Damaged)
+            foreach (var z in seen.Zones.Zones) seen.Zones[z] = r.Byte();
+        aviation.Apply(new EntityId(id));
     }
 }
 

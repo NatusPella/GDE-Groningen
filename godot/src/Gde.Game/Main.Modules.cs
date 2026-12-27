@@ -126,7 +126,10 @@ public partial class Main
         AddChild(_cityView);
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
         AddChild(_sideJobs);
-        _craft = new CraftController(_session.Craft, Me, Send, _texts);
+        _craft = new CraftController(_session.Craft, Me, Send, _texts)
+        {
+            Waypoint = () => _session.Map.Waypoint(Me), Night = () => _session.Clock.Night,
+        };
         AddChild(_craft);
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me, T));

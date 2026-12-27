@@ -1,4 +1,5 @@
 using Gde.Activities;
+using Gde.Aviation;
 using Gde.Challenge;
 using Gde.Core;
 using Gde.Vehicles;
@@ -33,7 +34,7 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
 {
     public const double Reach = 420, GateRadius = 220, GateSpeed = 62, GateHeight = 120, HeightMargin = 60, FieldRadius = 320;
     private const double Cruise = 48, MaxSpeed = 70, SpeedMargin = 8, OnTime = 30, Margin = 14, SoftSink = 4, StandStill = 3;
-    private const int LandingBonus = 4, ChecklistBonus = 3;
+    private const int LandingBonus = 4, ChecklistBonus = 3, FieldStop = 40;
     private static readonly double[] GateShare = [0.35, 0.7], MedalAt = [55, 75, 92];
     private static readonly long[] Money = [0, 110, 150, 190];
     private static readonly int[] Xp = [2, 14, 20, 26];
@@ -47,6 +48,8 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
         public required DutyField From, To;
         public required Halt[] Halts;
         public int Next, Made, InTime;
+        public bool Exam, HardOnTour;
+        public int Landings;
         public double Time, TooFast, Sink;
         public bool Near, WasOnGround = true, Judged, Checked, Landed, Soft;
     }
@@ -55,6 +58,9 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
     private readonly DutyField[] _fields = [.. strips.Select(s => new DutyField(s.Id, s))];
 
     public string Key => "craft.duty";
+
+    /// <summary>Counts the duties and judges the exam flight.</summary>
+    public AviationSystem? Aviation { get; set; }
 
     /// <summary>The player's own difficulty: the time margin and the medal thresholds.</summary>
     public Func<PlayerId, DifficultyOptions>? Options { get; set; }
@@ -125,21 +131,34 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
         }
         var (a, b) = (from.Middle, to.Middle);
         var factor = Options?.Invoke(player).TimeFactor ?? 1;
-        var halts = new Halt[GateShare.Length + 1];
+        ExamHalt[]? exam = null;
+        if (Aviation?.CountDuty(player, from.Id == ExamFlight.Home) == true)
+            exam = ExamFlight.Route([.. _fields.Select(f => new ExamField(f.Id, f.Middle.X, f.Middle.Y))]);
+        if (exam is not null) to = from;
+        var halts = new Halt[exam?.Length ?? GateShare.Length + 1];
         var time = 0.0;
         var (px, py) = (double.NaN, double.NaN);
         for (var i = 0; i < halts.Length; i++)
         {
-            var gate = i < GateShare.Length;
-            var (x, y) = gate ? (a.X + (b.X - a.X) * GateShare[i], a.Y + (b.Y - a.Y) * GateShare[i]) : (b.X, b.Y);
+            double x, y;
+            bool gate;
+            if (exam is not null) (x, y, gate) = (exam[i].X, exam[i].Y, !exam[i].Field);
+            else
+            {
+                gate = i < GateShare.Length;
+                (x, y) = gate ? (a.X + (b.X - a.X) * GateShare[i], a.Y + (b.Y - a.Y) * GateShare[i]) : (b.X, b.Y);
+            }
             if (i > 0) time += Math.Max(6, Distance(px, py, x, y) / Cruise);
             halts[i] = gate ? new Halt(x, y, GateRadius, GateSpeed, false, time + Margin * factor * (i + 1))
                 : new Halt(x, y, FieldRadius, double.MaxValue, true, time + Margin * factor * (i + 1));
             (px, py) = (x, y);
+            // a landing and a take-off on the way cost time too
+            if (!gate && i < halts.Length - 1) time += FieldStop;
         }
-        var duty = new Duty { Player = player, Vehicle = v.Id, From = from, To = to, Halts = halts };
+        var duty = new Duty { Player = player, Vehicle = v.Id, From = from, To = to, Halts = halts, Exam = exam is not null };
         _duties.Add(duty);
         context.Publish(new FlightDutySaid(player, Tower("leave", from.Id)));
+        if (duty.Exam) context.Publish(new FlightDutySaid(player, new TextKey("aviation.exam.start")));
         Announce(duty, context);
     }
 
@@ -189,16 +208,24 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
         if (speed > MaxSpeed + SpeedMargin) d.TooFast += context.Delta;
         var h = d.Halts[d.Next];
         var away = Distance(h.X, h.Y, v.X, v.Y);
-        var level = h.Field ? v.OnGround && speed <= StandStill : Math.Abs(v.Z - GateHeight) <= HeightMargin;
+        // on the way the exam only asks to be on the ground; the last field asks to stand still
+        var stop = d.Next == d.Halts.Length - 1 ? StandStill : double.MaxValue;
+        var level = h.Field ? v.OnGround && speed <= stop : Math.Abs(v.Z - GateHeight) <= HeightMargin;
         if (away <= h.Radius && speed <= h.MaxSpeed && level)
         {
             d.Made++;
+            if (h.Field)
+            {
+                d.Landings++;
+                if (!d.Soft) d.HardOnTour = true;
+            }
             if (Math.Abs(d.Time - h.Due) <= OnTime) d.InTime++;
             Advance(d, context);
         }
         else if (away <= h.Radius * 2) d.Near = true;
         // past a gate without going through it: it does not count, the flight goes on
-        else if (d.Near && away > h.Radius * 2.5)
+        // an exam landing waits: a circuit to the runway swings wide
+        else if (d.Near && away > h.Radius * 2.5 && !(d.Exam && h.Field))
         {
             context.Publish(new FlightDutySaid(d.Player, new TextKey("craft.duty.missed")));
             Advance(d, context);
@@ -231,6 +258,7 @@ public sealed class FlightDutySystem(Strip[] strips, VehicleSystem vehicles, IWa
         if (earned > 0) wallet?.Earn(d.Player, earned, new TextKey("craft.duty.title"), context);
         if (flown) context.Publish(new ActivityXp(d.Player, "lucht", Xp[medal]));
         context.Publish(new FlightDutyEnded(d.Player, flown, medal, score, earned));
+        if (d.Exam) Aviation!.EndExam(d.Player, ExamFlight.Judge(flown, d.Landings, !d.HardOnTour, d.Checked, medal), context);
     }
 
     public void Reset() => _duties.Clear();

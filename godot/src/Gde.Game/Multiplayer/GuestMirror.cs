@@ -81,6 +81,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Craft.Atc.Mirror(me, play.Item3);
         ReadBuses();
         ReadSpikes();
+        ReadAir();
         ReadWork(me);
         ReadCountryside();
         ReadServices();
@@ -210,6 +211,14 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             strips.Add(new(at.X, at.Y, r.F32(), r.F32()));
         }
         session.Vehicles.MirrorSpikes(strips);
+    }
+
+    private void ReadAir()
+    {
+        view.Ids(AirSection.Key_, _ids);
+        session.Craft.Aviation.Keep(_ids);
+        foreach (var id in _ids)
+            if (view.TryLatest(AirSection.Key_, id, out var data, out _)) AirSection.Read(session.Craft.Aviation, id, data);
     }
 
     private void ReadBuses()

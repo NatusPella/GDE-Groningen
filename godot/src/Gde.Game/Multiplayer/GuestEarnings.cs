@@ -47,6 +47,7 @@ public static class GuestEarnings
         new("football", "careers", null, (was, now, had, _) => was is null && had is not null ? had : now),
         // a flight lesson medal only gets better
         new("craft." + "school", "medals", "lesson", (_, now, had, _) => Number(had?["medal"]) > Number(now["medal"]) ? had : now),
+        new("aviation", "pilots", null, Pilot),
     ];
 
     /// <summary>Every section that comes home; a new one belongs here or in the list of what stays in the host's world.</summary>
@@ -158,6 +159,20 @@ public static class GuestEarnings
     {
         var result = (JsonObject)now.DeepClone();
         result[field] = Change(was?[field] ?? new JsonArray(), now[field], had?[field], field);
+        return result;
+    }
+
+    // landing records, challenges and the exam only get better; the duties flown add up
+    private static JsonObject Pilot(JsonObject? was, JsonObject now, JsonObject? had, Func<string, bool> lowerIsBetter)
+    {
+        var result = Added(was, now, had, "duties");
+        if (had is null) return result;
+        var records = had["records"]?.DeepClone() as JsonObject ?? new JsonObject();
+        foreach (var (field, mark) in now["records"] as JsonObject ?? [])
+            records[field] = Node(Math.Max(Number(records[field]) ?? 0, Number(mark) ?? 0));
+        result["records"] = records;
+        result["challenges"] = Node((int)(Number(had["challenges"]) ?? 0) | (int)(Number(now["challenges"]) ?? 0));
+        result["exam"] = had["exam"]?.GetValue<bool>() == true || now["exam"]?.GetValue<bool>() == true;
         return result;
     }
 

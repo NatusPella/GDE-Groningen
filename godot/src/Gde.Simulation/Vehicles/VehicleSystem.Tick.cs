@@ -75,10 +75,15 @@ public sealed partial class VehicleSystem
             switch (spec.Family)
             {
                 case VehicleFamily.Plane:
+                    double sinking = -v.VerticalSpeed, roll = v.Roll, pitch = v.Pitch;
                     var outcome = Flight.Plane(v, h, world);
                     if (outcome is Flight.Outcome.SoftLanding or Flight.Outcome.HardLanding)
-                        context.Publish(new AircraftLanded(v.Id, outcome == Flight.Outcome.HardLanding));
-                    else if (outcome == Flight.Outcome.Crash) Damage(v, 1000, context);
+                        context.Publish(new AircraftLanded(v.Id, outcome == Flight.Outcome.HardLanding, sinking, v.Speed, v.X, v.Y));
+                    else if (outcome == Flight.Outcome.Crash)
+                    {
+                        context.Publish(new AircraftCrashed(v.Id, sinking, roll, pitch));
+                        Damage(v, 1000, context);
+                    }
                     break;
                 case VehicleFamily.Helicopter:
                     var sink = Flight.Helicopter(v, h, world, manned);
