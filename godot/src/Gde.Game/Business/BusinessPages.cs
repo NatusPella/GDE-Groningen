@@ -155,6 +155,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         }
 
         if (mine is null) return;
+        Rival(sheet, mine);
         sheet.Heading(T("businessui.goodwill.title"));
         sheet.Line(F("businessui.goodwill.state", Math.Round(mine.Satisfaction), Math.Round(mine.Goodwill)));
         foreach (var spot in rules.Spots)
@@ -174,6 +175,26 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         sheet.Heading(T("businessui.wagon.yesterday"));
         foreach (var d in mine.Yesterday)
             sheet.Line(F("businessui.wagon.day", SpotName(d.Spot), d.Sold, d.Demand, d.Net));
+    }
+
+    // Jelle's tricks and what you can do about them
+    private void Rival(Sheet sheet, SnackBusiness mine)
+    {
+        var wagons = business.Wagons;
+        sheet.Heading(T("businessui.rival.title"));
+        sheet.Line(F("businessui.rival.state", wagons.RivalCount(Me), mine.RivalPremises, Math.Round(mine.RivalRep), mine.DisputesWon,
+            mine.DisputesWon + mine.DisputesLost));
+        var allies = wagons.Allies(Me);
+        sheet.Line(allies.Count == 0 ? T("businessui.rival.noallies")
+            : F("businessui.rival.allies", string.Join(", ", allies.Select(a => T("businessui.rival.ally." + a)))));
+        if (mine.War is { } war && war.Until >= mine.Day) sheet.Line(F("businessui.rival.war", war.Until - mine.Day + 1));
+        if (mine.Move is not { } move) return;
+        sheet.Line(T(SnackWagonSystem.QuoteOf(move).Id));
+        sheet.Line(F("businessui.rival.days", Math.Max(0, move.Deadline - mine.Day) + 1),
+            [.. SnackWagonSystem.ChoicesOf(move.Kind).Select(c => new Choice(
+                move.Kind == "bod" && c.Id == "verkoop" ? F("businessui.rival.bidprice", move.Price)
+                    : c.Cost > 0 ? F("businessui.rival.cost", T("businessui.rival." + c.Id), c.Cost) : T("businessui.rival." + c.Id),
+                new AnswerRivalCommand(Me, c.Id), (c.Cost == 0 || Can(c.Cost)) && (c.Id != "bondgenoten" || allies.Count > 0)))]);
     }
 
     private void Career(Sheet sheet, SnackBusiness mine)

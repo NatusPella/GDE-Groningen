@@ -19,5 +19,6 @@ public sealed partial class GameSession
         Simulation.Add(Drachten);
         Simulation.Add(Edge);
         Simulation.Add(Jelle = new JelleOffers(Story));
+        Business.Wagons.Act = player => Story.CurrentStep(player)?.Act ?? 0;
     }
 }
