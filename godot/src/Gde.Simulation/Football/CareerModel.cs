@@ -79,4 +79,9 @@ public sealed class FootballCareer
     public long ClubCash;
     public List<SquadPlayer> Signed { get; } = [];
     public HashSet<string> Sold { get; } = [];
+    public List<Sponsor> Sponsors { get; } = [];
+    public HashSet<string> Scouted { get; } = [];
+    public Knockout? Cup, Europe;
+    public bool EuropeNext;
+    public int SeasonGoals, Unbeaten, Cups, TipSeason;
 }

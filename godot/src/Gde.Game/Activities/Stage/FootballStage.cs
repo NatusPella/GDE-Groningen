@@ -1,4 +1,5 @@
 using Gde.Activities;
+using Gde.Football;
 using Gde.Game.Characters;
 using Godot;
 
@@ -18,8 +19,12 @@ internal sealed partial class FootballStage : ActivityStage
     private Transform3D[] _seats = [];
     private double _width, _length, _cheer, _clock;
     private int _goals = -1;
-    private Vector3 _focus, _eye, _target;
+    private Vector3 _eye, _target;
+    private Shot _shot;
     private bool _placed;
+    private Label3D _replayLabel = null!;
+
+    public Director Director { get; } = new();
 
     public override (Vector3 Eye, Vector3 Target)? View => (_eye, _target);
 
@@ -58,6 +63,8 @@ internal sealed partial class FootballStage : ActivityStage
         var board = Field.Offset(0, hl + 9.5, 8);
         Kit.Box(this, board + new Vector3(0, 0, -0.3f), new Vector3(12, 3.4f, 0.4f), Dark);
         _score = Kit.Text(this, board, "0 - 0", 2.2f, Accent, false);
+        _replayLabel = Kit.Text(this, board + new Vector3(0, 3, 0), text("football.replay"), 1.6f, White, false);
+        _replayLabel.Visible = false;
         _ball = Model();
         Kit.Ball(_ball, Vector3.Zero, size.Kind == 11 ? 0.3f : 0.26f, White);
         _marker = Model();
@@ -157,20 +164,29 @@ internal sealed partial class FootballStage : ActivityStage
     public override void Update(SceneFrame frame, double delta)
     {
         _clock += delta;
+        var replay = Director.Tick(delta);
+        _replayLabel.Visible = replay is not null;
+        if (Director.WantsFrame) Record(frame);
         var mine = Vector3.Zero;
+        double ownX = 0, ownY = 0;
         for (var i = 0; i < frame.Actors.Count; i++)
         {
             var actor = frame.Actors[i];
             if ((actor.Flags & SceneFlags.Hidden) != 0) continue;
-            var (at, heading, speed) = Smooth(i, Field.Offset(actor.X, actor.Y), Field.Heading(actor.Heading), delta);
-            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 ? CharacterAction.Down : CharacterAction.Move);
+            var (x, y, facing) = replay is not null && i * 3 + 2 < replay.Players.Length
+                ? (replay.Players[i * 3], replay.Players[i * 3 + 1], replay.Players[i * 3 + 2])
+                : (actor.X, actor.Y, actor.Heading);
+            var (at, heading, speed) = Smooth(i, Field.Offset(x, y), Field.Heading(facing), delta);
+            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;
             mine = at;
+            (ownX, ownY) = (x, y);
             _marker.Position = at;
         }
-        var (ball, _, _) = Smooth(-1, Field.Offset(frame.BallX, frame.BallY, frame.BallZ + 0.14), 0, delta);
+        var (bx, by, bz) = replay is not null ? (replay.Ball[0], replay.Ball[1], replay.Ball[2]) : (frame.BallX, frame.BallY, frame.BallZ);
+        var (ball, _, _) = Smooth(-1, Field.Offset(bx, by, bz + 0.14), 0, delta);
         _ball.Position = ball;
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
 
@@ -188,13 +204,21 @@ internal sealed partial class FootballStage : ActivityStage
             }
         }
 
-        // behind the own player, looking at the goal to be scored in, leaning towards the ball
-        var focus = mine.Lerp(ball with { Y = 0 }, 0.45f);
-        _focus = _placed ? _focus.Lerp(focus, (float)(1 - Math.Exp(-delta * 4))) : focus;
-        _placed = true;
-        var ahead = Field.Offset(0, 1);
-        var small = _length < 60;
-        _eye = _focus - ahead * (small ? 13 : 19) + Vector3.Up * (small ? 9 : 13);
-        _target = _focus + ahead * 4;
+        var pose = Director.Pose(_length, _width, bx, by, ownX, ownY);
+        var eye = Field.Offset(pose.X, pose.Y, pose.Z);
+        var look = Field.Offset(pose.AtX, pose.AtY, pose.AtZ);
+        // a new shot is a hard cut, inside a shot the camera glides
+        var glide = _placed && Director.Shot == _shot ? (float)(1 - Math.Exp(-delta * 4)) : 1;
+        _eye = _eye.Lerp(eye, glide);
+        _target = _target.Lerp(look, glide);
+        (_shot, _placed) = (Director.Shot, true);
+    }
+
+    private void Record(SceneFrame frame)
+    {
+        var players = new float[frame.Actors.Count * 3];
+        for (var i = 0; i < frame.Actors.Count; i++)
+            (players[i * 3], players[i * 3 + 1], players[i * 3 + 2]) = ((float)frame.Actors[i].X, (float)frame.Actors[i].Y, (float)frame.Actors[i].Heading);
+        Director.Record([(float)frame.BallX, (float)frame.BallY, (float)frame.BallZ], players);
     }
 }
