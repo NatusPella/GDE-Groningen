@@ -79,8 +79,11 @@ public sealed class EnetLink : IDisposable
             var peer = happened[1].As<ENetPacketPeer>();
             switch (type)
             {
-                case ENetConnection.EventType.Connect when _accept is not null:
-                    _accept(Add(peer));
+                case ENetConnection.EventType.Connect:
+                    // ENet drops unreliable packets when the other side is slow to answer (a world that loads);
+                    // here everything is unreliable and Gde.Net resends what matters, so nothing is thrown away
+                    peer.ThrottleConfigure(5000, (int)ENetPacketPeer.PacketThrottleScale, 0);
+                    _accept?.Invoke(Add(peer));
                     break;
                 case ENetConnection.EventType.Disconnect:
                     if (_peers.Remove(peer.GetInstanceId(), out var gone)) gone.Lost();

@@ -7,6 +7,9 @@ using Gde.Core;
 
 namespace Gde.Game.Multiplayer;
 
+/// <summary>A guest's own progress, sent once after joining (see <see cref="Carried"/>).</summary>
+public sealed record BringOwnCommand(PlayerId Player, byte[] Pack) : ICommand;
+
 /// <summary>
 /// What a guest takes into somebody else's game: the own share of every system that keeps something per player
 /// (money, weapons, vehicles, property, businesses, clothes, progress, story). It fills the fresh seat; what happens
@@ -32,6 +35,7 @@ public static class Carried
             var kept = (JsonObject)story.DeepClone();
             // a mission under way belongs to the own streets
             kept.Remove("activity");
+            kept["id"] = self.Value;
             result["story"] = kept;
         }
         using var packed = new MemoryStream();
@@ -48,15 +52,18 @@ public static class Carried
         foreach (var system in systems)
         {
             if (carried[system.Key] is not JsonObject slice) continue;
+            // what runs for the others goes on: such a system takes only this player's share
+            if (system is Gde.Saving.IAdoptsPlayer adopts)
+            {
+                try { adopts.Adopt(guest, slice); }
+                catch (Exception e) when (e is InvalidOperationException or FormatException or ArgumentException or NullReferenceException or KeyNotFoundException) { }
+                continue;
+            }
             var before = system.Save();
             var data = before is null ? new JsonObject() : JsonNode.Parse(before.ToJsonString())!.AsObject();
-            if (system.Key == "story") PutStory(data, slice, guest.Value);
-            else
-            {
-                var map = data;
-                if (GuestEarnings.UnderPlayers.Contains(system.Key)) map = data["players"] as JsonObject ?? (JsonObject)(data["players"] = new JsonObject());
-                map[them] = slice.DeepClone();
-            }
+            var map = data;
+            if (GuestEarnings.UnderPlayers.Contains(system.Key)) map = data["players"] as JsonObject ?? (JsonObject)(data["players"] = new JsonObject());
+            map[them] = slice.DeepClone();
             // read it back as from a file; a slice a system cannot read leaves everybody as they were
             try { system.Load(JsonNode.Parse(data.ToJsonString())!); }
             catch (Exception) { if (before is not null) system.Load(JsonNode.Parse(before.ToJsonString())!); }
@@ -79,12 +86,4 @@ public static class Carried
     private static JsonObject? StoryOf(JsonNode? story, int id) =>
         (story?["players"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(p => p["id"]?.ToJsonString() == id.ToString(CultureInfo.InvariantCulture));
 
-    private static void PutStory(JsonObject data, JsonObject mine, int guest)
-    {
-        var players = data["players"] as JsonArray ?? (JsonArray)(data["players"] = new JsonArray());
-        if (StoryOf(data, guest) is { } old) players.Remove(old);
-        var entry = (JsonObject)mine.DeepClone();
-        entry["id"] = guest;
-        players.Add((JsonNode)entry);
-    }
 }

@@ -35,7 +35,7 @@ public sealed class FreightRunState
     internal EntityId? Loan;
 }
 
-public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, VehicleSystem vehicles, IReadOnlyList<FreightPlace> places) : ISystem
+public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, VehicleSystem vehicles, IReadOnlyList<FreightPlace> places) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     public const double DepotX = 100, DepotY = 900, Reach = 35, ConvoyReach = 70, ConvoySpeed = 5, BonusShare = 0.12, MinTogether = 30;
     public const int Offers = 3;
@@ -242,6 +242,12 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
         }
         if (_returns.Count > 0) drivers["returns"] = new JsonArray([.. _returns.Select(r => (JsonNode)r.Value)]);
         return drivers;
+    }
+
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        if (_drivers.TryGetValue(player, out var old) && old.Run is not null) return;
+        _drivers[player] = new Driver { Board = Math.Max(0, SaveJson.Int(share["board"])), Runs = Math.Max(0, SaveJson.Int(share["runs"])) };
     }
 
     public void Load(JsonNode data)

@@ -16,6 +16,7 @@ Samen spelen moet werken met later aansluiten, wegvallen en zonder hostrechten.
 - Snapshots op 20 Hz als verschil met de laatst bevestigde; invoer op 30 Hz; alles over onbetrouwbare datagrammen achter `ITransport`, met een eigen `ReliableChannel` voor wat aan moet komen. Ver leven alleen bij een gast in de buurt (`Interest`). Een gast toont iets in het verleden (interpolatie) en voorspelt de eigen auto.
 - De opvolger krijgt elke 5 s een reservekopie (`HandoverPackage`) en neemt over als de host wegvalt. Kicken en groepskeuzes zijn stemmingen.
 - Hooguit 16 spelers.
+- Een gast neemt de eigen voortgang mee (`Carried`): na aankomst stuurt hij één keer zijn eigen deel; de host zet dat alleen in een nieuwe plek en meldt het in de gedeelde save. Vanaf dat beeld telt wat er mee naar huis gaat (`GuestEarnings`). Een systeem waarvan `Load` lopende dingen van anderen zou afbreken (verhaal, gevecht, vracht, kleding, voortgang, verkennen, huisdieren) neemt alleen die ene speler over (`IAdoptsPlayer`). Wat een gast meestuurt wordt vertrouwd, net als in de JavaScript-game.
 
 ## Afgewezen
 

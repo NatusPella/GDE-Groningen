@@ -11,7 +11,7 @@ namespace Gde.Combat;
 /// Players hurt each other only when both chose to leave passive mode (constitution 6a). The system never
 /// shows anything: whether blood is drawn is each viewer's own setting (ADR 0057).
 /// </summary>
-public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal, ICombatSurroundings? surroundings = null) : ISystem
+public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal, ICombatSurroundings? surroundings = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     private const double GameHoursPerSecond = 24.0 / 1440; // a game day lasts 1440 s
     private const int MaxFighters = 64;

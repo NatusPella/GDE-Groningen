@@ -47,11 +47,19 @@ public static class Replication
         typeof(PoliceNotice), typeof(VehicleRefused), typeof(VehicleImpact), typeof(SceneCued), typeof(StoryMessage), typeof(StepCompleted),
         typeof(ProposeGroupVoteCommand), typeof(ProposeKickCommand), typeof(StartParticipationCommand), typeof(CastVoteCommand),
         typeof(VoteOpened), typeof(VoteResolved), typeof(PlayerVotedOut), typeof(ParticipationClosed), typeof(VoteRefused),
-        typeof(PlayerJoined), typeof(PlayerLeft), typeof(CrimeCommitted), typeof(MoneyChanged),
+        typeof(PlayerJoined), typeof(PlayerLeft), typeof(CrimeCommitted), typeof(MoneyChanged), typeof(BringOwnCommand),
     ];
 
     private static void Commands(NetRegistry registry)
     {
+        registry.Command<BringOwnCommand>("game.own",
+            static (w, c) => { w.I32(c.Pack.Length); w.Bytes(c.Pack); },
+            static (ref PacketReader r, PlayerId p) =>
+            {
+                var length = r.I32();
+                var rest = r.Rest();
+                return length == rest.Length && length <= Carried.MaxBytes ? new BringOwnCommand(p, rest.ToArray()) : null;
+            });
         registry.Command<DriveCommand>("game.drive",
             static (w, c) =>
             {

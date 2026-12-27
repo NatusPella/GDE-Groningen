@@ -139,6 +139,19 @@ public sealed partial class WardrobeSystem
         return players;
     }
 
+    public void Adopt(PlayerId player, JsonObject share) => Read(player, JsonNode.Parse(share.ToJsonString())!.AsObject());
+
+    private void Read(PlayerId player, JsonObject saved)
+    {
+        ImportJavaScript(player, saved["kleding"], saved["uiterlijk"]);
+        var s = _players[player];
+        s.Hero = saved["hero"]?.ToString() == "anita" ? Hero.Anita : Hero.Tammo;
+        if (saved["open"] is JsonObject open)
+            s.Open = new Purchase(open["hero"]?.ToString() == "anita" ? Hero.Anita : Hero.Tammo, 0, 0,
+                (open["pieces"] as JsonArray)?.Select(p => p!.ToString()).ToList() ?? [],
+                open["hair"]?.ToString() is { } hair && catalog.ParseHair(hair) is not null ? hair : null, [], "");
+    }
+
     public void Load(JsonNode data)
     {
         _players.Clear();
@@ -146,14 +159,7 @@ public sealed partial class WardrobeSystem
         foreach (var (key, value) in JsonNode.Parse(data.ToJsonString())!.AsObject())
         {
             if (!int.TryParse(key, CultureInfo.InvariantCulture, out var id) || value is not JsonObject saved) continue;
-            var player = new PlayerId(id);
-            ImportJavaScript(player, saved["kleding"], saved["uiterlijk"]);
-            var s = _players[player];
-            s.Hero = saved["hero"]?.ToString() == "anita" ? Hero.Anita : Hero.Tammo;
-            if (saved["open"] is JsonObject open)
-                s.Open = new Purchase(open["hero"]?.ToString() == "anita" ? Hero.Anita : Hero.Tammo, 0, 0,
-                    (open["pieces"] as JsonArray)?.Select(p => p!.ToString()).ToList() ?? [],
-                    open["hair"]?.ToString() is { } hair && catalog.ParseHair(hair) is not null ? hair : null, [], "");
+            Read(new PlayerId(id), saved);
         }
     }
 }

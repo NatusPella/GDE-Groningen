@@ -9,6 +9,6 @@ public sealed partial class GameSession
     [
         Economy.Wallet, Economy.Career, Economy.Garage, Economy.Shop, Economy.Property, Economy.Farm, Economy.Home, Economy.Moments, Freight,
         Business.Reputation, Business.Premises, Business.Chain, Business.Wagons, Business.Herds, Business.Loans,
-        Wardrobe, Combat, Progress, Exploration, Countryside, Story,
+        Housing, HomeLife, Leisure, Looks, Wardrobe, Combat, Progress, Exploration, Countryside, Story,
     ];
 }

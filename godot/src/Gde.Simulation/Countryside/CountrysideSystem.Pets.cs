@@ -184,6 +184,23 @@ public sealed partial class CountrysideSystem
         return new JsonObject { ["players"] = players };
     }
 
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        if (_keepers.TryGetValue(player, out var old))
+            foreach (var pet in old.Pets)
+                if (pet.Body is { } body) body.Gone = true;
+        _keepers[player] = ReadKeeper(JsonNode.Parse(share.ToJsonString())!);
+    }
+
+    private static Keeper ReadKeeper(JsonNode node)
+    {
+        var keeper = new Keeper { Day = node["day"].Int(), Seen = node["seen"].Int() };
+        foreach (var pet in node["pets"].Items())
+            if (Enum.TryParse<AnimalKind>(pet["kind"].Text(), out var kind))
+                keeper.Pets.Add(new Pet { Kind = kind, Care = pet["care"].Int(), StrokedDay = pet["stroked"].Int() });
+        return keeper;
+    }
+
     public void Load(JsonNode data)
     {
         foreach (var keeper in _keepers.Values)
@@ -193,11 +210,7 @@ public sealed partial class CountrysideSystem
         foreach (var (id, node) in data["players"] as JsonObject ?? [])
         {
             if (node is not JsonObject || !int.TryParse(id, out var number)) continue;
-            var keeper = new Keeper { Day = node["day"].Int(), Seen = node["seen"].Int() };
-            foreach (var pet in node["pets"].Items())
-                if (Enum.TryParse<AnimalKind>(pet["kind"].Text(), out var kind))
-                    keeper.Pets.Add(new Pet { Kind = kind, Care = pet["care"].Int(), StrokedDay = pet["stroked"].Int() });
-            _keepers[new PlayerId(number)] = keeper;
+            _keepers[new PlayerId(number)] = ReadKeeper(node);
         }
     }
 }

@@ -13,7 +13,7 @@ namespace Gde.Wardrobe;
 /// <param name="neighbourhoodOf">Neighbourhood of a shop key, for its style; null when none.</param>
 /// <param name="shopsClosedFor">True while shops keep this player out (police at the door).</param>
 public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wallet, Func<int> day,
-    Func<string, string?>? neighbourhoodOf = null, Func<PlayerId, bool>? shopsClosedFor = null) : ISystem
+    Func<string, string?>? neighbourhoodOf = null, Func<PlayerId, bool>? shopsClosedFor = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     private sealed class State
     {

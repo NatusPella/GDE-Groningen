@@ -14,7 +14,7 @@ namespace Gde.Progress;
 /// else's world counts for your own progress; nothing is shared and nothing is lost on leaving.
 /// </summary>
 public sealed partial class ProgressSystem(ProgressCatalog catalog, IWallet? wallet = null,
-    IProgressSurroundings? surroundings = null, Func<PlayerId, ImportedAchievements?>? imported = null) : ISystem
+    IProgressSurroundings? surroundings = null, Func<PlayerId, ImportedAchievements?>? imported = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     private const int SampleTicks = 15;
     private const int SlowTicks = 60;
