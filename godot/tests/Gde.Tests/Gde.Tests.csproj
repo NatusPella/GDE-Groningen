@@ -23,7 +23,7 @@
     <GameSource Include="../../src/Gde.Game/Characters/PersonStyle.cs;../../src/Gde.Game/Interiors/InteriorBoxes.cs;../../src/Gde.Game/Interiors/InteriorFurnishing.cs;../../src/Gde.Game/Interiors/InteriorFloors.cs;../../src/Gde.Game/Interiors/InteriorWalkers.cs" />
     <GameSource Include="../../src/Gde.Game/Settings/SettingsCatalog.cs;../../src/Gde.Game/Settings/Handling.cs" />
     <!-- the engine-free parts of input -->
-    <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
+    <GameSource Include="../../src/Gde.Game/Input/*.cs" Exclude="../../src/Gde.Game/Input/GameInput.cs;../../src/Gde.Game/Input/KeyCap.cs;../../src/Gde.Game/Input/KenneyFonts.cs;../../src/Gde.Game/Input/RebindScreen.cs" />
   </ItemGroup>
   <Target Name="LinkGameSources" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(IntermediateOutputPath)linked/%(GameSource.Filename).g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"

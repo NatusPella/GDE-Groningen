@@ -83,6 +83,40 @@ public static class SettingsCatalogTests
     }
 
     [Test]
+    public static void MenuIconsExist()
+    {
+        var icons = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "ui", "icons.json")))!;
+        RulesSource.NoFindings(MenuModel.Tabs.Select(t => t.Icon).Concat(MenuModel.Tabs.SelectMany(t => t.Parts).Select(p => p.Icon))
+            .Where(i => !icons.ContainsKey(i)), "icoon van het menu ontbreekt");
+    }
+
+    /// <summary>Every default key and button of the catalogue that has a Kenney character is in the map of its set.</summary>
+    [Test]
+    public static void KenneyNamesExist()
+    {
+        var folder = Path.Combine(RulesSource.Repo, "game", "fonts", "input");
+        var maps = new[] { "keys", "xbox", "ps", "deck" }.ToDictionary(set => set,
+            set => File.ReadLines(Path.Combine(folder, $"input-{set}-map.txt")).Select(l => l.Split(':')[0]).ToHashSet());
+        var catalog = ActionCatalog.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "input", "actions.json")));
+        var bindings = new Bindings(catalog);
+        var missing = new List<string>();
+        var drawn = 0;
+        foreach (var layout in new[] { PadLayout.Letters, PadLayout.Shapes, PadLayout.Handheld })
+        foreach (var device in new[] { InputDevice.Keyboard, InputDevice.Pad })
+        {
+            var glyphs = new Glyphs(bindings, () => device, () => layout);
+            foreach (var action in catalog.Actions)
+            {
+                if (glyphs.Of(action.Id) is not { } glyph || KenneyNames.Of(glyph, layout) is not var (set, name)) continue;
+                drawn++;
+                if (!maps[set].Contains(name)) missing.Add($"{action.Id} {layout}: {name}");
+            }
+        }
+        RulesSource.NoFindings(missing, "Kenney-teken ontbreekt");
+        Check.That(drawn > 200, $"only {drawn} glyphs from the fonts");
+    }
+
+    [Test]
     public static void BrokenValuesFallBack()
     {
         var clean = new GameSettings

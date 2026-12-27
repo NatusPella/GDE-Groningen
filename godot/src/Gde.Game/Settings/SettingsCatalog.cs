@@ -112,7 +112,7 @@ public static class SettingsCatalog
         Slider("sfx", "waarschuwing", 0, 1, s => s.Sfx, (s, v) => s with { Sfx = v }, words: "effecten");
         Slider("voice", "solo", 0, 1, s => s.Voice, (s, v) => s with { Voice = v }, words: "stemmen spraak");
         Toggle("muted", "geluid_uit", s => s.Muted, (s, v) => s with { Muted = v }, words: "stil dempen");
-        Toggle("mono", "spelers", s => s.Mono, (s, v) => s with { Mono = v }, words: "een oor");
+        Toggle("mono", "spelers", s => s.Mono, (s, v) => s with { Mono = v }, words: "eenzijdig gehoor");
         Toggle("ambience", "boom", s => s.Ambience, (s, v) => s with { Ambience = v }, words: "omgeving vogels wind");
         Toggle("subtitles", "verhaal", s => s.Subtitles, (s, v) => s with { Subtitles = v }, words: "ondertitels");
         Choice("subsize", "nieuw", [SubtitleSize.Small, SubtitleSize.Normal, SubtitleSize.Large, SubtitleSize.Larger, SubtitleSize.Huge],

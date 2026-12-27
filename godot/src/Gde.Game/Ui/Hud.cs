@@ -380,6 +380,8 @@ public partial class Hud : CanvasLayer
             {
                 if (input.Pressed(happened, "menu_prev")) _menuModel.StepTab(-1);
                 else if (input.Pressed(happened, "menu_next")) _menuModel.StepTab(1);
+                else if (input.Pressed(happened, "menu_part_prev")) _menuModel.StepPart(-1);
+                else if (input.Pressed(happened, "menu_part_next")) _menuModel.StepPart(1);
                 else if (input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) _menuModel.Back();
                 else return;
                 MenuChanged();

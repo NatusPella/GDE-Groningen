@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Godot;
 
 using Gde.Ui;
@@ -18,6 +19,9 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     public Action<SearchLine> Chosen { get; set; } = _ => { };
 
     private LineEdit _search = null!;
+    private HBoxContainer _hints = null!;
+    private PanelContainer _sheet = null!;
+    private string _shown = "";
 
     public override void _Ready()
     {
@@ -47,23 +51,53 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _side = UiTheme.Column(8);
         _side.CustomMinimumSize = new Vector2(220, 0);
         body.AddChild(_side);
-        var sheet = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
-        body.AddChild(sheet);
+        _sheet = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        body.AddChild(_sheet);
         _content = UiTheme.Column(14);
-        sheet.AddChild(_content);
+        _sheet.AddChild(_content);
+        _hints = UiTheme.Row(8);
+        column.AddChild(UiTheme.Card(_hints));
+        ((Control)_hints.GetParent()).SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+    }
+
+    // which keys do what, drawn for the device in use
+    private void Hints()
+    {
+        Clear(_hints);
+        if (GameInput.Shared is not { } input) return;
+        foreach (var (word, actions) in new (string, string[])[]
+        {
+            ("accept", ["menu_accept"]), ("back", ["menu_cancel"]), ("tab", ["menu_prev", "menu_next"]), ("part", ["menu_part_prev", "menu_part_next"]),
+        })
+        {
+            foreach (var action in actions)
+            {
+                if (input.Glyphs.Of(action) is not { } glyph) continue;
+                var cap = new KeyCap();
+                _hints.AddChild(cap);
+                cap.Show(glyph, key => texts[new(key)], input.Glyphs.Layout);
+            }
+            var label = UiTheme.Label(texts[new($"ui.hints.{word}")], UiTheme.HelpSize);
+            _hints.AddChild(label);
+        }
     }
 
     /// <summary>Rebuilds from the model and puts the focus on the current part.</summary>
     public void Refresh()
     {
+        var opening = model.IsOpen && !Visible;
         Visible = model.IsOpen;
-        if (!model.IsOpen) return;
+        if (!model.IsOpen)
+        {
+            _shown = "";
+            return;
+        }
         _search.Text = "";
         Clear(_bar);
         Button? focus = null;
         foreach (var tab in model.VisibleTabs)
         {
-            var button = UiTheme.Button(texts[tab.Label], () => { model.Select(tab.Id); Refresh(); }, tab == model.Tab);
+            var button = Icons.On(UiTheme.Button(texts[tab.Label], () => { model.Select(tab.Id); Refresh(); }, tab == model.Tab), tab.Icon);
             _bar.AddChild(button);
             if (tab == model.Tab) focus = button;
         }
@@ -71,7 +105,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _side.Visible = model.VisibleParts.Count > 1;
         foreach (var part in model.VisibleParts)
         {
-            var button = UiTheme.Button(texts[part.Label], () => { model.Select(model.Tab.Id, part.Id); Refresh(); }, part == model.Part);
+            var button = Icons.On(UiTheme.Button(texts[part.Label], () => { model.Select(model.Tab.Id, part.Id); Refresh(); }, part == model.Part), part.Icon);
+            button.Alignment = HorizontalAlignment.Left;
             button.SizeFlagsHorizontal = SizeFlags.Fill;
             _side.AddChild(button);
             if (part == model.Part && _side.Visible) focus = button;
@@ -82,6 +117,12 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         page.SizeFlagsVertical = SizeFlags.ExpandFill;
         _content.AddChild(page);
         focus?.CallDeferred(Control.MethodName.GrabFocus);
+        Hints();
+        // the sheet slides in when the menu opens or another part comes up
+        var now = $"{model.Tab.Id}/{model.Part.Id}";
+        if (opening) UiMotion.Appear(this, UiMotion.Normal, 1.02f);
+        else if (now != _shown) UiMotion.Appear(_sheet, UiMotion.Normal, 0.98f);
+        _shown = now;
     }
 
     private void Results(string query)
