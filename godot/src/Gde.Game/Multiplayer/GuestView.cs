@@ -22,6 +22,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 
     private PlayerId Me => client.Player;
 
+    /// <summary>The clock of the host, in steps.</summary>
+    public long Tick => client.View.LatestTick;
+
     /// <summary>False until the host has given this player a place; do not send movement before that.</summary>
     public bool TryGetMe(out PlayerView me) => client.View.TryGetLatestPlayer(Me, out me) && me.Position != default;
 
@@ -119,10 +122,33 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return false;
     }
 
+    /// <summary>The walkers near this guest, between two pictures of the host.</summary>
+    public int CopyWalkers(Span<Gde.Pedestrians.PedestrianView> into)
+    {
+        var n = 0;
+        client.View.Ids(SectionKeys.Walkers, _ids);
+        foreach (var id in _ids)
+        {
+            if (n == into.Length || !client.View.TrySample(SectionKeys.Walkers, id, out var from, out var to, out var k)) continue;
+            var a = new PacketReader(from);
+            var first = new Pose2(a.Position(), a.F32());
+            var walker = WalkerRecord.Read(id, to);
+            var pose = Pose2.Lerp(first, new(new WorldPos(walker.X, walker.Y), walker.Heading), k);
+            into[n++] = walker with { X = pose.Position.X, Y = pose.Position.Y, Heading = pose.Heading };
+        }
+        return n;
+    }
+
+    /// <summary>Where a walker of the host is, for the effects of a hit.</summary>
+    public WorldPos? Walker(EntityId id) =>
+        client.View.TrySample(SectionKeys.Walkers, id.Value, out _, out var to, out _) ? new PacketReader(to).Position() : null;
+
     /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
     public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
-        GuestOutfits outfits, long hidden = 0)
+        GuestOutfits outfits, Police.PoliceView police, Span<WorldPos> sirens, out int sirenCount, long hidden = 0)
     {
+        sirenCount = 0;
+        police.Begin();
         fleet.Begin();
         people.Begin();
         client.View.Ids(SectionKeys.Traffic, _ids);
@@ -137,12 +163,20 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
-            if ((Gde.Police.PoliceUnitKind)rest.Byte() == Gde.Police.PoliceUnitKind.Foot)
+            var kind = (Gde.Police.PoliceUnitKind)rest.Byte();
+            var target = new PlayerId(rest.I32());
+            var sees = rest.Bool();
+            if (kind == Gde.Police.PoliceUnitKind.Foot)
             {
                 people.Dress(PoliceFleet + id, outfits.PoliceShirt, outfits.Trousers);
                 people.Set(PoliceFleet + id, grounded(pose.Position), pose.Heading, 3, (int)id);
+                continue;
             }
-            else fleet.Set(PoliceFleet + id, "politie", grounded(pose.Position), pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+            var ground = grounded(new WorldPos(pose.Position.X, pose.Position.Y));
+            var unit = new Gde.Police.PoliceUnitView((int)id, kind, target, pose.Position, pose.Heading, 12, sees);
+            if (!police.Set(unit, PoliceFleet + id, fleet, ground, client.View.TryGetPlayer(target, out var chased) ? chased.Position : null))
+                fleet.Set(PoliceFleet + id, "politie", ground, pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+            if (kind != Gde.Police.PoliceUnitKind.Helicopter && sirenCount < sirens.Length) sirens[sirenCount++] = pose.Position;
         }
         client.View.Ids(ExtraPeopleSection.Key_, _ids);
         foreach (var id in _ids)
@@ -153,15 +187,6 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             if (id < ExtraPeopleSection.AngryDrivers) people.Dress(id, outfits.WardenShirt, outfits.Trousers);
             people.Set(id, grounded(pose.Position), pose.Heading, rest.F32(), seed, Gde.Pedestrians.AgeGroup.Adult,
                 talking ? CharacterAction.Talk : CharacterAction.Move);
-        }
-        client.View.Ids(SectionKeys.Walkers, _ids);
-        foreach (var id in _ids)
-        {
-            if (!TryPose(SectionKeys.Walkers, id, out var pose, out var rest)) continue;
-            rest.Byte();
-            rest.Byte();
-            var age = (Gde.Pedestrians.AgeGroup)rest.Byte();
-            people.Set(id, grounded(pose.Position), pose.Heading, 1.2, rest.I32(), age);
         }
         client.View.Ids(SectionKeys.Vehicles, _ids);
         foreach (var id in _ids)

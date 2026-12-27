@@ -32,7 +32,7 @@ public static class TransitLiveTests
         .. vehicles.SelectMany(v => Part(2, Text(1, v.Id), Part(4, Part(2, Float(1, v.Lat), Float(2, v.Lon)), Number(5, (ulong)header)))),
     ];
 
-    private static byte[] Train(string number, string code, long time, int delay, bool cancelled = false) => Part(2, Text(1, "x"), Part(3,
+    internal static byte[] Train(string number, string code, long time, int delay, bool cancelled = false) => Part(2, Text(1, "x"), Part(3,
         Part(1, Number(4, cancelled ? 3UL : 0), Part(1003, Text(2, number))),
         Part(2, Part(3, Number(1, unchecked((ulong)(long)delay)), Number(2, (ulong)time)), Part(1003, Text(4, code)))));
 

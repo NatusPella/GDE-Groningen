@@ -43,7 +43,7 @@ public sealed class IncidentSystem(ServiceCatalog catalog, IServiceSurroundings 
     private readonly IReadOnlyList<Lake> _lakes = lakes ?? [];
     private readonly List<AlgaePatch> _patches = [];
     private readonly Dictionary<PlayerId, PlayerState> _players = [];
-    private int _algaeDay = -1;
+    private int _algaeDay = -1, _mirrorDay = -1;
     private double _quakeIn = -1, _t, _duration, _magnitude;
     private bool _quake, _reacted, _alarmed, _told;
 
@@ -104,6 +104,18 @@ public sealed class IncidentSystem(ServiceCatalog catalog, IServiceSurroundings 
     {
         TickQuake(context);
         TickAlgae(context);
+    }
+
+    /// <summary>
+    /// One step of a guest: a quake that came with the save runs on, and the algae follow from the day.
+    /// </summary>
+    public void MirrorStep(double delta)
+    {
+        if (_quake && (_t += delta) >= _duration) _quake = false;
+        if (surroundings.Day == _mirrorDay) return;
+        _mirrorDay = surroundings.Day;
+        _patches.Clear();
+        for (var i = 0; i < _lakes.Count; i++) IncidentRules.AlgaePatches(_lakes[i], _mirrorDay, surroundings, _patches);
     }
 
     public void On(IEvent happened, SimContext context)

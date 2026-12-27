@@ -80,37 +80,42 @@ public sealed partial class ServicesView : Node3D
     public void OnTick()
     {
         TickEmergency();
-        foreach (var happened in _simulation.LastEvents)
-            switch (happened)
-            {
-                case CityEventStarted started when _services.Catalog.Events.FirstOrDefault(e => e.Id == started.Id) is { } e:
-                    Notice(F("servicesui.event.started", T(e.Name), T(e.Place)));
-                    break;
-                case CityEventVisited visit when visit.Player == _me:
-                    Notice(T(visit.Name) + "\n" + T(visit.Body));
-                    break;
-                case EmergencyCallStarted call when FromFocus(call.Where) < CallNoticeRange:
-                    Notice(T(call.Text));
-                    break;
-                case SirenToggled siren when siren.Player == _me:
-                    Notice(T(siren.Text));
-                    break;
-                case QuakeReaction reaction:
-                    Notice(F("servicesui.quake.voices", T(reaction.First), T(reaction.Second)));
-                    break;
-                case QuakeNews news:
-                    Notice(T(news.Text).Replace("{m}", news.Magnitude.ToString("0.0", CultureInfo.GetCultureInfo("nl-NL"))));
-                    break;
-                case AlgaeNews algae when algae.Player == _me:
-                    Notice(T(algae.Text));
-                    break;
-                case AlgaeSwimWarning warning when warning.Player == _me:
-                    Notice(T(warning.Text));
-                    break;
-                case StreetSceneLine line:
-                    SceneLine(line);
-                    break;
-            }
+        foreach (var happened in _simulation.LastEvents) Handle(happened);
+    }
+
+    /// <summary>One thing that happened; a guest hears it from the host instead of from its own step.</summary>
+    public void Handle(IEvent happened)
+    {
+        switch (happened)
+        {
+            case CityEventStarted started when _services.Catalog.Events.FirstOrDefault(e => e.Id == started.Id) is { } e:
+                Notice(F("servicesui.event.started", T(e.Name), T(e.Place)));
+                break;
+            case CityEventVisited visit when visit.Player == _me:
+                Notice(T(visit.Name) + "\n" + T(visit.Body));
+                break;
+            case EmergencyCallStarted call when FromFocus(call.Where) < CallNoticeRange:
+                Notice(T(call.Text));
+                break;
+            case SirenToggled siren when siren.Player == _me:
+                Notice(T(siren.Text));
+                break;
+            case QuakeReaction reaction:
+                Notice(F("servicesui.quake.voices", T(reaction.First), T(reaction.Second)));
+                break;
+            case QuakeNews news:
+                Notice(T(news.Text).Replace("{m}", news.Magnitude.ToString("0.0", CultureInfo.GetCultureInfo("nl-NL"))));
+                break;
+            case AlgaeNews algae when algae.Player == _me:
+                Notice(T(algae.Text));
+                break;
+            case AlgaeSwimWarning warning when warning.Player == _me:
+                Notice(T(warning.Text));
+                break;
+            case StreetSceneLine line:
+                SceneLine(line);
+                break;
+        }
     }
 
     /// <summary>Coordinates in world metres; <paramref name="blend"/> between the last two ticks.</summary>

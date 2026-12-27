@@ -58,6 +58,6 @@ public partial class Main
     private void DrawStreet()
     {
         _street.UpdateFrame(_originX, _originY, FocusX, FocusY);
-        _signals.UpdateFrame(_session.Traffic.Network, _session.Simulation.TickCount * Simulation.TickSeconds, _originX, _originY, FocusX, FocusY);
+        _signals.UpdateFrame(_session.Traffic.Network, _street.Time() * Simulation.TickSeconds, _originX, _originY, FocusX, FocusY);
     }
 }

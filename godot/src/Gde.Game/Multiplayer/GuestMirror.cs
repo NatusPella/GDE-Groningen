@@ -1,4 +1,6 @@
 using Gde.Core;
+using Gde.Countryside;
+using Gde.Services;
 using Gde.Net;
 using Gde.Transit;
 
@@ -36,6 +38,12 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
 
     private readonly Buses _buses = new();
     private readonly List<long> _ids = [];
+    private readonly List<AnimalView> _animals = [];
+    private readonly List<FarmerView> _farmers = [];
+    private readonly List<ServiceUnitView> _units = [];
+    private readonly List<PlayerId> _sirens = [];
+    private readonly FigureView[] _figures = new FigureView[StreetSceneSystem.MaxFigures];
+    private readonly LiveTrains _delays = new([]);
     private ILiveBuses? _own;
     private bool _mirroring;
 
@@ -46,7 +54,12 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         var context = new SimContext(session.Simulation);
         ((ISystem)session.Clock).Tick(context);
         if (_buses.Step % 30 == 0) session.Exploration.PlaceEggs(context);
+        if (view.TryGetLatestPlayer(who(), out var mine) && mine.Position != default)
+            session.Countryside.StreamParcels(mine.Position.X, mine.Position.Y);
         Apply();
+        session.Services.Incidents.MirrorStep(Simulation.TickSeconds);
+        // they change once a minute, and reading them makes strings
+        if (_buses.Step % 30 == 1) ReadDelays();
     }
 
     /// <summary>After the shared save was loaded, and every step: put back what the load cleared.</summary>
@@ -55,7 +68,9 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         var me = who();
         // the shared save is a second old; who stands next to you is what you see now
         foreach (var player in session.Simulation.Players)
-            if (player.Id != me && view.TryGetPlayer(player.Id, out var seen)) player.Position = seen.Position;
+            if (player.Id != me && view.TryGetPlayer(player.Id, out var seen)) (player.Position, player.Heading) = (seen.Position, seen.Heading);
+        if (session.Simulation.Find(me) is { } self && view.TryGetLatestPlayer(me, out var latest) && latest.Position != default)
+            (self.Position, self.Heading) = (latest.Position, latest.Heading);
         session.Trains?.Tick(new SimContext(session.Simulation));
         (Craft.Glider?, Craft.Pigeon?, Craft.AtcShift?) play = default;
         if (view.TrySample(PlaySection.Key_, me.Value, out _, out var to, out _)) play = PlaySection.Read(me, to);
@@ -65,6 +80,78 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         ReadBuses();
         ReadSpikes();
         ReadWork(me);
+        ReadCountryside();
+        ReadServices();
+    }
+
+    private void ReadCountryside()
+    {
+        _animals.Clear();
+        view.Ids(AnimalsSection.Key_, _ids);
+        foreach (var id in _ids)
+        {
+            if (!view.TrySample(AnimalsSection.Key_, id, out var from, out var to, out var k)) continue;
+            AnimalView a = AnimalsSection.Read(id, from), b = AnimalsSection.Read(id, to);
+            _animals.Add(b with { X = a.X + (b.X - a.X) * k, Y = a.Y + (b.Y - a.Y) * k });
+        }
+        _farmers.Clear();
+        view.Ids(FarmersSection.Key_, _ids);
+        foreach (var id in _ids)
+        {
+            if (!view.TrySample(FarmersSection.Key_, id, out var from, out var to, out var k)) continue;
+            FarmerView a = FarmersSection.Read(id, from), b = FarmersSection.Read(id, to);
+            _farmers.Add(b with { X = a.X + (b.X - a.X) * k, Y = a.Y + (b.Y - a.Y) * k });
+        }
+        session.Countryside.Mirror(_animals, _farmers);
+    }
+
+    private void ReadServices()
+    {
+        _units.Clear();
+        _sirens.Clear();
+        view.Ids(EmergencySection.Key_, _ids);
+        foreach (var id in _ids)
+        {
+            if (id >= EmergencySection.Sirens)
+            {
+                _sirens.Add(new PlayerId((int)(id - EmergencySection.Sirens)));
+                continue;
+            }
+            if (!view.TrySample(EmergencySection.Key_, id, out var from, out var to, out var k)) continue;
+            ServiceUnitView a = EmergencySection.Read(id, from), b = EmergencySection.Read(id, to);
+            var at = new WorldPos(a.Position.X + (b.Position.X - a.Position.X) * k, a.Position.Y + (b.Position.Y - a.Position.Y) * k, b.Position.Height);
+            _units.Add(b with { Position = at });
+        }
+        session.Services.Emergency.Mirror(_units, _sirens);
+
+        var scenes = session.Services.Scenes;
+        scenes.MirrorClear();
+        view.Ids(ScenesSection.Key_, _ids);
+        foreach (var id in _ids)
+        {
+            if (!view.TryLatest(ScenesSection.Key_, id, out var data, out _)) continue;
+            var (kind, where, angle, count) = ScenesSection.Read(data, _figures);
+            scenes.MirrorScene((int)id, kind, where, angle, _figures.AsSpan(0, count));
+        }
+    }
+
+    private void ReadDelays()
+    {
+        view.Ids(DelaysSection.Key_, _ids);
+        _delays.Clear();
+        var states = (Trains: LiveState.Off, Buses: LiveState.Off);
+        foreach (var id in _ids)
+        {
+            if (!view.TryLatest(DelaysSection.Key_, id, out var data, out _)) continue;
+            if (id != 0)
+            {
+                DelaysSection.Read(data, _delays);
+                continue;
+            }
+            var r = new PacketReader(data);
+            states = ((LiveState)r.Byte(), (LiveState)r.Byte());
+        }
+        session.MirroredLive = (states.Trains, states.Buses, _delays);
     }
 
     private void ReadWork(PlayerId me)
@@ -145,6 +232,8 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     {
         if (_mirroring && session.Buses is { } buses) buses.Live = _own;
         session.SideJobs.Remote = null;
+        session.Countryside.Unmirror();
+        session.MirroredLive = null;
         _mirroring = false;
     }
 }

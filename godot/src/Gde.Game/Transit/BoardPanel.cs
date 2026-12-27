@@ -64,13 +64,16 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
 
     private void Train(RailStation station)
     {
-        Begin(string.Format(T("transit.board.station"), station.Name), live?.TrainState ?? LiveState.Off);
+        var mirrored = session.MirroredLive;
+        var state = mirrored?.Trains ?? live?.TrainState ?? LiveState.Off;
+        var delays = mirrored?.Delays ?? live?.Trains;
+        Begin(string.Format(T("transit.board.station"), station.Name), state);
         var count = scene.Board(station, session.Clock, _departures);
         var index = scene.StationCode(station);
         for (var i = 0; i < count; i++)
         {
             var (call, time) = _departures[i];
-            var note = live?.TrainState == LiveState.Live ? live.Trains.Delay(call.Number, index, time) : null;
+            var note = state == LiveState.Live ? delays?.Delay(call.Number, index, time) : null;
             var text = string.Format(T("transit.board.train"), Clock(time), call.Destination, string.Format(T("transit.board.platform"), call.Platform));
             if (note is { Cancelled: true }) text += " " + T("transit.board.cancelled");
             else if (note is { Seconds: >= 60 } late) text += " " + string.Format(T("transit.board.late"), late.Seconds / 60);
@@ -81,7 +84,7 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
 
     private void Bus(BusStopNear near)
     {
-        Begin(T("transit.board.bus"), live?.BusState ?? LiveState.Off);
+        Begin(T("transit.board.bus"), session.MirroredLive?.Buses ?? live?.BusState ?? LiveState.Off);
         var rows = BusBoard.At(session.Buses!, near.Position, session.Clock.DaySeconds);
         foreach (var row in rows.Take(Rows))
         {
