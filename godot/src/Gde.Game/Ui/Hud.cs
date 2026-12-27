@@ -511,7 +511,7 @@ public partial class Hud : CanvasLayer
 
     private void SaveByItself(double delta)
     {
-        var allowed = _settings.Current.Autosave && _title is null && _dashboard && _systems?.Guest?.Invoke() != true;
+        var allowed = _settings.Current.Autosave && _title is null && _dashboard && _systems?.Guest?.Invoke() != true && _systems?.NoAutosave?.Invoke() != true;
         if (_autosave?.Tick(delta, allowed) != true) return;
         var result = _saves!.Auto(_texts[new("ui.save.auto")]);
         if (!result.Ok) _autosave.Failed();
