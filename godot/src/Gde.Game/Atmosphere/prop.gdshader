@@ -19,7 +19,7 @@ void fragment() {
     float roughness = 0.9;
     float specular = 0.5;
     float lamp = step(distance(COLOR.rgb, vec3(0.95, 0.88, 0.62)), 0.02);
-    ALBEDO = albedo;
+    ALBEDO = albedo * gde_cloud_shade((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz + gde_origin);
     ROUGHNESS = roughness;
     SPECULAR = specular;
     EMISSION = vec3(1.0, 0.66, 0.3) * lamp * smoothstep(0.25, 0.6, gde_night) * 3.5;

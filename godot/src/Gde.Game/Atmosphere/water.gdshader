@@ -34,7 +34,7 @@ void fragment() {
     n *= calm;
     vec3 deep = pow(COLOR.rgb, vec3(2.2)) * 0.45;
     float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-    ALBEDO = mix(deep, deep * 0.4, fresnel);
+    ALBEDO = mix(deep, deep * 0.4, fresnel) * gde_cloud_shade(world);
     ROUGHNESS = mix(0.06, 0.2, gde_rain) + (1.0 - calm) * 0.15;
     SPECULAR = 0.6;
     METALLIC = fresnel * 0.5;

@@ -22,7 +22,8 @@ public partial class AtmosphereDirector : Node3D
     private GpuParticles3D _rain = null!;
     private ParticleProcessMaterial _rainProcess = null!;
     private LampField _lamps = null!;
-    private Vector2 _cloudOffset;
+    private readonly ColorGrade _grade = new();
+    private Vector2 _cloudOffset, _shadowDrift;
     private QualityLevel _level;
 
     /// <summary>Lightning struck; the value is the delay in seconds before the thunder is heard.</summary>
@@ -53,6 +54,8 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_puddles", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
+        Add("gde_cloud", RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
+        Add("gde_cloud_edge", RenderingServer.GlobalShaderParameterType.Float, 0.6f);
 
         static void Add(string name, RenderingServer.GlobalShaderParameterType type, Variant value)
         {
@@ -165,6 +168,15 @@ public partial class AtmosphereDirector : Node3D
         return new Vector3((float)(-Math.Sin(azimuth) * Math.Cos(elevation)), (float)Math.Sin(elevation), (float)(Math.Cos(azimuth) * Math.Cos(elevation)));
     }
 
+    /// <summary>The screen print grade: 0 off, 1 subtle (the default), 1.8 print.</summary>
+    public double WorldColour { get; set; } = 1;
+
+    /// <summary>Protects colour differences: no extra desaturation and no raster.</summary>
+    public bool ColourBlind { get; set; }
+
+    /// <summary>Real head lights on the nearest vehicles at this level.</summary>
+    public int HeadLights => _level.HeadLights;
+
     /// <summary>Call every frame. originX and originY: the world position of the scene origin.</summary>
     public void Update(ClockSystem clock, in WeatherSample weather, Camera3D camera, double originX, double originY, double delta)
     {
@@ -201,21 +213,50 @@ public partial class AtmosphereDirector : Node3D
         var fog = mood.Fog.Lerp(grey, overcast * 0.6f) * Haze(weather.Region);
         // high above the street you look over the mist
         var high = Math.Clamp((camera.GlobalPosition.Y - 25) / 75, 0, 1);
+        var summer = weather.Summer;
+        double viewX = originX + camera.GlobalPosition.X, viewY = originY + camera.GlobalPosition.Z;
+        // some areas have their own haze and light, so you can tell where you are
+        var area = Looks.AreaMood(viewX, viewY, elevation);
+        fog *= new Color((float)area.Tint.R, (float)area.Tint.G, (float)area.Tint.B);
+        glow = Math.Min(1, glow * (float)area.Glow);
+        // the low sun lights more dust, and a hot afternoon is hazier
+        var lowSun = (float)Looks.LowSun(elevation, night);
+        var haze = 0.00035f * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
         _environment.FogLightColor = fog;
-        _environment.FogDensity = 0.00035f + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f;
+        _environment.FogDensity = haze + mist * 0.008f * (1 - 0.6f * high) + rain * 0.0012f;
+        // mist lies low over the fields, the tops stand out of it
+        _environment.FogHeight = 9;
+        _environment.FogHeightDensity = mist * 0.014f;
+        SkylineFog = fog;
+        SkylineFogDensity = _environment.FogDensity;
         _environment.FogSunScatter = glow * 0.25f;
         _environment.FogSkyAffect = 0.05f + mist * 0.7f;
 
         _environment.GlowIntensity = 0.3f + mood.Bloom;
         _environment.GlowBloom = mood.Bloom * 0.15f;
         _environment.GlowHdrThreshold = Math.Max(0.9f, mood.BloomThreshold * 0.6f);
-        _environment.AdjustmentSaturation = mood.Saturation * (1 - 0.12f * overcast);
-        _environment.AdjustmentContrast = mood.Contrast;
+        var strength = _level.Bloom ? WorldColour : 0;
+        var grade = Looks.WorldGrade(elevation, overcast, mist, rain, summer.Heat, summer.Glow, ColourBlind);
+        var mix = (float)Math.Min(1, strength);
+        _environment.AdjustmentSaturation = mood.Saturation * (1 - 0.12f * overcast) * Mathf.Lerp(1, (float)grade.SatMul, mix);
+        _environment.AdjustmentContrast = mood.Contrast * Mathf.Lerp(1, (float)grade.ConMul, mix);
+        _environment.AdjustmentColorCorrection = _grade.At(elevation, grade, rain, strength);
+        _vignette.SetShaderParameter("grain", (float)(grade.Grain * strength));
+        _vignette.SetShaderParameter("raster", (float)(grade.Halftone * strength));
         _environment.SsrEnabled = _level.Ssr && weather.Wet > 0.15;
         _vignette.SetShaderParameter("strength", mood.Vignette);
 
         var wind = new Vector2((float)Math.Cos(weather.WindAngle), (float)Math.Sin(weather.WindAngle)) * (float)weather.WindStrength;
         _cloudOffset += wind * (float)delta * 0.025f;
+        _shadowDrift += wind * (float)delta * 9;
+        const float period = 3900;
+        var cloud = Looks.CloudShadow(overcast, night, mist);
+        // from the spot on the ground towards the sun up to the cloud deck
+        var lean = 1400 / Math.Max(0.2f, sun.Y);
+        RenderingServer.GlobalShaderParameterSet("gde_cloud", new Vector4((sun.X * lean - _shadowDrift.X) / period,
+            (sun.Z * lean - _shadowDrift.Y) / period, 1 / period, _level.Clouds ? (float)cloud.Strength : 0));
+        RenderingServer.GlobalShaderParameterSet("gde_cloud_edge", (float)cloud.Threshold);
+        _light.ShadowBlur = (float)Looks.ShadowSoftness(elevation);
         _skyMaterial.SetShaderParameter("zenith", mood.Zenith.Lerp(Grey(mood.Zenith), overcast * 0.7f));
         _skyMaterial.SetShaderParameter("horizon", mood.Horizon.Lerp(Grey(mood.Horizon), overcast * 0.6f));
         _skyMaterial.SetShaderParameter("ground", fog);
@@ -230,6 +271,7 @@ public partial class AtmosphereDirector : Node3D
         _skyMaterial.SetShaderParameter("cloud_offset", _cloudOffset);
         _skyMaterial.SetShaderParameter("rainbow", (float)weather.Summer.Rainbow);
         _skyMaterial.SetShaderParameter("flash", flash);
+        _skyMaterial.SetShaderParameter("moon_phase", (float)Looks.MoonPhase(clock.Day));
 
         _rain.Emitting = rain > 0.05f;
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
@@ -243,6 +285,11 @@ public partial class AtmosphereDirector : Node3D
 
         _lamps.Update(originX, originY, camera.GlobalPosition, night, delta);
     }
+
+    /// <summary>The fog of this frame, for what has to stay readable in it.</summary>
+    public Color SkylineFog { get; private set; }
+
+    public float SkylineFogDensity { get; private set; }
 
     private static Color Grey(Color c)
     {
