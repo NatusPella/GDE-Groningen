@@ -10,7 +10,7 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     private WorldPos _target;
     private int _q, _right, _wrong, _score, _poging;
     private bool _asking;
-    private double _left;
+    private double _left, _read;
 
     private DeskDef Desk => Def.Desk!;
     public WorldPos Target => _target;
@@ -47,6 +47,9 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
                 if (!_order.Contains(pick)) _order.Add(pick);
             }
         _target = c.Round > 0 && Desk.NextDist is { } d ? c.World.StreetPoint(_target, d[0], d[1], c.Random) : Def.Start;
+        // the court's file goes to the court and to the police station in turn
+        if (Desk.Alternate is { } other && c.Round % 2 == 0) _target = new WorldPos(other[0], other[1]);
+        _read = Desk.ReadSeconds;
         (_q, _right, _wrong, _score, _poging, _asking) = (0, 0, 0, 0, 0, false);
     }
 
@@ -78,7 +81,8 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     {
         if (!_asking)
         {
-            if (!c.Near(_target, Desk.Radius)) return;
+            // the facts take a moment to read, also for who already stands at the desk
+            if ((_read -= c.Delta) > 0 || !c.Near(_target, Desk.Radius)) return;
             _asking = true;
             Ask(c);
             return;
@@ -119,7 +123,7 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         var all = right >= _order.Count;
         // the verdict of the desk: all right, one short, or worse
         var verdict = verdicts is { Length: > 0 } ? new TextKey(verdicts[Math.Min(verdicts.Length - 1, Math.Max(0, _order.Count - right))]) : all ? Texts.DoneClean : Texts.Done;
-        Complete(Desk.PayBase + Desk.PerRight * right, (all ? Desk.TipAll : 0) + HelpTip, all, verdict);
+        Complete(Desk.PayBase + Desk.PerRight * right, (all ? Desk.TipAll + (c.Streak >= 2 ? Desk.StreakTip : 0) : 0) + HelpTip, all, verdict);
     }
 
     protected override bool CanHelp(RunContext c, PlayerId helper) => _asking && HelperNear(c, helper, _target);

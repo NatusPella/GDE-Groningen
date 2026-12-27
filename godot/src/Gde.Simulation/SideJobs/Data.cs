@@ -21,7 +21,8 @@ public sealed record PayDef(double Base = 0, double PerStage = 0, double PerQual
 public sealed record RideDef(StageDef[] Stages, PayDef Pay, WearDef? Wear = null, double Time = 0, double TimePerStage = 0, double TimeSpeed = 0);
 
 public sealed record DeskDef(string Set, int Questions, double[]? NextDist = null, double PayBase = 0, double PerRight = 0, int TipAll = 0,
-    double Seconds = 0, double SecondsPerLevel = 0, int MaxWrong = 0, double Radius = 5.5, bool Score = false, int Goal = 0);
+    double Seconds = 0, double SecondsPerLevel = 0, int MaxWrong = 0, double Radius = 5.5, bool Score = false, int Goal = 0,
+    double[]? Alternate = null, double ReadSeconds = 0, int StreakTip = 0);
 
 /// <summary>Where a job with its own rules takes place. Points: piers; Dist: street points from one another.</summary>
 public sealed record RulesDef(double[]? Dist = null, double[][]? Points = null, double Time = 0, double TimePerStage = 0, string[]? Labels = null);
@@ -106,6 +107,7 @@ public sealed class SideJobData
             foreach (var s in j.Ride?.Stages ?? []) yield return s.Label;
             foreach (var l in j.Rules?.Labels ?? []) yield return l;
         }
+        for (var i = 0; i < 6; i++) yield return $"sidejobs.cabaret.act{i}";
         foreach (var phase in Enum.GetValues<FairPhase>()) yield return $"sidejobs.ui.fair.{phase.ToString().ToLowerInvariant()}";
         foreach (var p in Routes.Places) yield return $"sidejobs.place.{p.Id}";
         foreach (var p in Routes.Shops) yield return $"sidejobs.shop.{p.Id}";
