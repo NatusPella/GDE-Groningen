@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Gde.Places;
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Map;
@@ -41,47 +42,64 @@ public sealed class MapLayers(string? path = null)
     }
 }
 
-/// <summary>The icons of the places: a shape per category, with a letter, so colour is never the only difference.</summary>
+/// <summary>The pins of the places (prototype "pin"): a shape and an icon per category, so colour is never the only difference.</summary>
 public static class MapIcons
 {
-    public static (Color Color, string Letter, int Sides) Style(MarkerCategory category) => category switch
+    /// <summary>Sides 0 is a disc, 4 a rounded square, 8 an octagon. An icon that is one letter is written out.</summary>
+    public static (Color Fill, string Icon, int Sides) Style(MarkerCategory category) => category switch
     {
-        MarkerCategory.Shops => (new Color("8a3ffc"), "W", 4),
-        MarkerCategory.Eateries => (new Color("b4541e"), "E", 0),
-        MarkerCategory.Garages => (new Color("1f4e7a"), "G", 6),
-        MarkerCategory.Fuel => (new Color("2b2b2b"), "T", 6),
-        MarkerCategory.Care => (new Color("c22f2f"), "+", 4),
-        MarkerCategory.Emergency => (new Color("1f4e9a"), "!", 3),
-        MarkerCategory.Transit => (new Color("0e6b3c"), "V", 0),
-        MarkerCategory.Parking => (new Color("2a63c4"), "P", 4),
-        MarkerCategory.Water => (new Color("17708a"), "~", 0),
-        MarkerCategory.Landmarks => (new Color("1d1b17"), "*", 8),
-        MarkerCategory.Sport => (new Color("3d7a1f"), "S", 0),
-        MarkerCategory.Safehouses => (new Color("a0701a"), "H", 5),
-        MarkerCategory.Land => (new Color("6e5a2c"), "L", 4),
-        _ => (new Color("555555"), "·", 0),
+        MarkerCategory.Shops => (MapStyle.Paper, "storefront", 4),
+        MarkerCategory.Eateries => (MapStyle.Paper, "hamburger", 4),
+        MarkerCategory.Garages => (MapStyle.Paper, "garage", 4),
+        MarkerCategory.Fuel => (MapStyle.Paper, "car", 4),
+        MarkerCategory.Care => (MapStyle.PinCare, "heart", 0),
+        MarkerCategory.Emergency => (MapStyle.PinCare, "bell", 8),
+        MarkerCategory.Transit => (MapStyle.PinTransit, "bus", 4),
+        MarkerCategory.Parking => (MapStyle.PinTransit, "P", 4),
+        MarkerCategory.Water => (MapStyle.PinTransit, "boat", 4),
+        MarkerCategory.Landmarks => (MapStyle.Paper, "buildings", 0),
+        MarkerCategory.Sport => (MapStyle.PinActivity, "soccer-ball", 0),
+        MarkerCategory.Safehouses => (MapStyle.Green, "house-simple", 0),
+        MarkerCategory.Land => (MapStyle.Green, "tractor", 4),
+        _ => (MapStyle.Paper, "·", 0),
     };
 
     /// <summary>The zoom level (0 province to 4 street) of a scale in pixels per metre.</summary>
     public static int Tier(float scale) => scale < 0.03f ? 0 : scale < 0.09f ? 1 : scale < 0.3f ? 2 : scale < 0.9f ? 3 : 4;
 
-    public static void Draw(CanvasItem canvas, Font font, Vector2 at, MarkerCategory category, float size = 9)
+    public static void Draw(CanvasItem canvas, Font font, Vector2 at, MarkerCategory category, float size = 11)
     {
-        var (color, letter, sides) = Style(category);
+        var (fill, icon, sides) = Style(category);
+        var shadow = new Vector2(2, 2);
+        Shape(canvas, at + shadow, sides, size + 1, MapStyle.Ink);
+        Shape(canvas, at, sides, size + 1, MapStyle.Ink);
+        Shape(canvas, at, sides, size - 1, fill);
+        var ink = fill == MapStyle.Green ? MapStyle.Paper : MapStyle.Ink;
+        var points = (int)(size * 1.4f);
+        if (Icons.Get(icon, points, ink) is { } picture)
+        {
+            canvas.DrawTexture(picture, at - new Vector2(points, points) / 2);
+            return;
+        }
+        var width = font.GetStringSize(icon, HorizontalAlignment.Left, -1, points).X;
+        canvas.DrawString(font, at + new Vector2(-width / 2, points * 0.36f), icon, HorizontalAlignment.Left, -1, points, ink);
+    }
+
+    private static void Shape(CanvasItem canvas, Vector2 at, int sides, float radius, Color color)
+    {
         if (sides == 0)
         {
-            canvas.DrawCircle(at, size + 1.5f, MapStyle.Cream);
-            canvas.DrawCircle(at, size, color);
+            canvas.DrawCircle(at, radius, color);
+            return;
         }
-        else
+        if (sides == 4)
         {
-            var turn = sides == 4 ? MathF.PI / 4 : -MathF.PI / 2;
-            Vector2[] Shape(float r) => [.. Enumerable.Range(0, sides).Select(i => at + Vector2.FromAngle(i * MathF.Tau / sides + turn) * r)];
-            canvas.DrawColoredPolygon(Shape(size * 1.25f + 2), MapStyle.Cream);
-            canvas.DrawColoredPolygon(Shape(size * 1.25f), color);
+            // a square with its corners cut, which reads as rounded at this size
+            var (r, c) = (radius * 0.92f, radius * 0.3f);
+            canvas.DrawColoredPolygon([at + new Vector2(-r + c, -r), at + new Vector2(r - c, -r), at + new Vector2(r, -r + c), at + new Vector2(r, r - c),
+                at + new Vector2(r - c, r), at + new Vector2(-r + c, r), at + new Vector2(-r, r - c), at + new Vector2(-r, -r + c)], color);
+            return;
         }
-        var points = (int)(size * 1.5f);
-        var width = font.GetStringSize(letter, HorizontalAlignment.Left, -1, points).X;
-        canvas.DrawString(font, at + new Vector2(-width / 2, points * 0.35f), letter, HorizontalAlignment.Left, -1, points, MapStyle.Cream);
+        canvas.DrawColoredPolygon([.. Enumerable.Range(0, sides).Select(i => at + Vector2.FromAngle((i + 0.5f) * MathF.Tau / sides) * radius * 1.08f)], color);
     }
 }

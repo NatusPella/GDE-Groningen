@@ -110,7 +110,15 @@ public partial class Main
                 break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
             case "rebind": Rebind(); break;
-            case "map": _nav!.OpenMap(); break;
+            // "map:province" shows the whole province, "goal:x;y" sets your own waypoint there
+            case "map":
+                _nav!.OpenMap();
+                if (name == "province") _nav.Map.ShowProvince();
+                break;
+            case "goal":
+                var spotXy = name.Split(';');
+                _session.Simulation.Enqueue(new Gde.Atlas.SetWaypoint(Me, double.Parse(spotXy[0], CultureInfo.InvariantCulture), double.Parse(spotXy[1], CultureInfo.InvariantCulture)));
+                break;
             case "activity":
                 if (_activities!.SpotOf(name) is { } spot) Relocate(spot);
                 _activities.Start(name);

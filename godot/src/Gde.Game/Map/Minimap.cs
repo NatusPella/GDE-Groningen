@@ -113,8 +113,8 @@ public partial class Minimap : Control
             MapPainter.Pin(canvas, factor > 1 ? _view.Centre + offset / factor : at);
         }
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
-            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.Water, 0.8f);
-        MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.LightGreen);
+            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.OtherPlayer, 0.8f);
+        MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.Player);
     }
 
     private readonly int[] _sites = new int[256];

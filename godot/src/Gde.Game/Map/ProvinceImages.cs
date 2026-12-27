@@ -3,9 +3,14 @@ using Godot;
 namespace Gde.Game.Map;
 
 /// <summary>Textures of the base map pyramid and of the explored map; main thread only.</summary>
-public sealed class ProvinceImages(Pyramid? pyramid)
+public sealed class ProvinceImages(ProvinceData province)
 {
-    private const int Capacity = 96, LoadsPerDraw = 3, FogAlpha = 219;
+    private readonly Pyramid? pyramid = province.Pyramid;
+    private ArrayMesh? _ground;
+    private bool[]? _land;
+    private const int Capacity = 96, LoadsPerDraw = 3, FogAlpha = 140;
+    /// <summary>Unseen land: greyed paper that still lets water and streets through.</summary>
+    private static readonly Color Mist = new("e4dfd2");
 
     private readonly Dictionary<(int, int, int), (ImageTexture? Texture, long Used)> _textures = [];
     private long _use;
@@ -18,6 +23,7 @@ public sealed class ProvinceImages(Pyramid? pyramid)
     /// <summary>Draws the base map around the view centre; false while tiles are still to be read.</summary>
     public bool Base(CanvasItem canvas, in MapView view, float reach)
     {
+        Ground(canvas, view);
         if (pyramid is null) return true;
         var metres = reach / view.Scale;
         var want = pyramid.LevelFor(view.Scale);
@@ -46,6 +52,59 @@ public sealed class ProvinceImages(Pyramid? pyramid)
         return complete;
     }
 
+    /// <summary>Under everything: neighbouring land, the province and the sea, each in its own colour.</summary>
+    private void Ground(CanvasItem canvas, in MapView view)
+    {
+        if (province.Outline.Count == 0) return;
+        _ground ??= Shape();
+        var transform = new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(0, 0));
+        canvas.DrawMesh(_ground, null, transform);
+        canvas.DrawSetTransformMatrix(transform);
+        var width = 2 / view.Scale;
+        foreach (var ring in province.Outline) canvas.DrawPolyline(Points(ring), MapStyle.Rail, width);
+        if (province.Coast.Length > 1) canvas.DrawPolyline(Points(province.Coast), MapStyle.WaterEdge, width);
+        canvas.DrawSetTransformMatrix(Transform2D.Identity);
+    }
+
+    private static Vector2[] Points(Gde.World.Point[] line) => [.. line.Select(p => new Vector2((float)p.X, (float)p.Y))];
+
+    private ArrayMesh Shape()
+    {
+        var vertices = new List<Vector2>();
+        var colors = new List<Color>();
+        void Fill(Vector2[] ring, Color color)
+        {
+            if (ring.Length > 2 && ring[0] == ring[^1]) ring = ring[..^1];
+            if (ring.Length < 3) return;
+            foreach (var i in Geometry2D.TriangulatePolygon(ring))
+            {
+                vertices.Add(ring[i]);
+                colors.Add(color);
+            }
+        }
+        const float far = 250000;
+        Fill([new(-far, -far), new(far, -far), new(far, far), new(-far, far)], MapStyle.Outside);
+        foreach (var ring in province.Outline) Fill(Points(ring), MapStyle.Meadow);
+        Fill(Points(province.Sea), MapStyle.Sea);
+        foreach (var ring in province.Islands) Fill(Points(ring), MapStyle.Meadow);
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
+        arrays[(int)Mesh.ArrayType.Color] = colors.ToArray();
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        return mesh;
+    }
+
+    private bool[] LandCells()
+    {
+        var cells = new bool[FogMask.Width * FogMask.Height];
+        for (var i = 0; i < cells.Length; i++)
+            cells[i] = province.Outline.Count == 0 || province.IsProvinceLand(
+                FogMask.X0 + (i % FogMask.Width + 0.5) * FogMask.Res, FogMask.Y0 + (i / FogMask.Width + 0.5) * FogMask.Res);
+        return cells;
+    }
+
     private ImageTexture? Texture(int level, int x, int y, ref int loads)
     {
         var key = (level, x, y);
@@ -70,13 +129,15 @@ public sealed class ProvinceImages(Pyramid? pyramid)
         {
             const int count = FogMask.Width * FogMask.Height;
             if (_pixels is null) _pixels = new byte[count * 4];
-            var paper = MapStyle.Paper;
+            var paper = Mist;
+            // no mist outside the province: there sea and land must stay apart
+            _land ??= LandCells();
             for (var i = 0; i < count; i++)
             {
                 _pixels[i * 4] = (byte)paper.R8;
                 _pixels[i * 4 + 1] = (byte)paper.G8;
                 _pixels[i * 4 + 2] = (byte)paper.B8;
-                _pixels[i * 4 + 3] = mask.Cell(i) ? (byte)0 : (byte)FogAlpha;
+                _pixels[i * 4 + 3] = mask.Cell(i) || !_land[i] ? (byte)0 : (byte)FogAlpha;
             }
             var image = Image.CreateFromData(FogMask.Width, FogMask.Height, false, Image.Format.Rgba8, _pixels);
             if (_fog is null) _fog = ImageTexture.CreateFromImage(image);

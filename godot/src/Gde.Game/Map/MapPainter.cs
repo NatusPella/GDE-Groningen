@@ -43,8 +43,9 @@ public static class MapPainter
         // layer by layer over all tiles, so that roads of one tile are not covered by the next
         foreach (var layer in Enum.GetValues<MapLayer>())
         {
-            if (layer == MapLayer.Building && !buildings) continue;
-            if (layer is MapLayer.Path or MapLayer.PathEdge && !paths) continue;
+            // churches stay as landmarks when the houses are left out
+            if (layer is MapLayer.Building or MapLayer.WaterEdge && !buildings) continue;
+            if (layer == MapLayer.Path && !paths) continue;
             foreach (var (tile, transform) in visible)
                 if (tile.Mesh(layer) is { } mesh) canvas.DrawMesh(mesh, null, transform);
         }
