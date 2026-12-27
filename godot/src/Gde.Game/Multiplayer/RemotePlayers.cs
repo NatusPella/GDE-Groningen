@@ -77,7 +77,7 @@ public partial class RemotePlayers : Node3D
             shown.Name.Text = name.Length > 0 ? name : _texts[new TextKey("multiplayer.anonymous")];
 
             shown.Name.Visible = true;
-            if (Colours is { } colours) shown.Name.Modulate = new Color((uint)(colours.Of(p.Id) << 8 | 0xff));
+            if (Colours is { } colours) shown.Name.Modulate = PlayerShapes.Colour(colours, p.Id);
             _shown[p.Id] = (shown.Name, at, speed, p.Position);
             Show(people, p.Id, p.Position, p.Heading, speed, CharacterAction.Move);
         }

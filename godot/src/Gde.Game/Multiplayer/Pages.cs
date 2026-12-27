@@ -355,7 +355,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
     private const long Gift = 50;
-    private const int CardHeight = 324;
+    private const int CardHeight = 396;
 
     private readonly List<PlayerView> _players = [];
     private readonly List<(PlayerId Id, Label Distance, Control Hearts)> _live = [];
@@ -406,7 +406,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         foreach (var p in present) cards.AddChild(Card(p));
         var invite = Named(UiKit.Tile("plus", T("multiplayer.invite"), () => GoTo("samen", "uitnodigen")), "invite");
         invite.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        invite.CustomMinimumSize = new Vector2(0, CardHeight);
+        invite.CustomMinimumSize = new Vector2(270, CardHeight);
         cards.AddChild(invite);
 
         var left = UiTheme.Column(18);
@@ -457,13 +457,14 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     {
         var mine = p.Id == Lan.Me;
         var name = mine ? T("multiplayer.you") : NameOf(p.Id);
-        var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, CardHeight), Name = "player" + p.Id.Value };
+        // wide enough for a mission title and "in jouw groep"
+        var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(270, CardHeight), Name = "player" + p.Id.Value };
         var box = !mine && p.Id == _chosen ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0);
         button.AddThemeStyleboxOverride("normal", box);
         button.AddThemeStyleboxOverride("pressed", box);
         button.AddThemeStyleboxOverride("hover", UiTheme.Sheet(UiTheme.Yellow, 0));
         if (!mine) button.Pressed += () => _chosen = p.Id;
-        var column = UiTheme.Column(12);
+        var column = UiTheme.Column(6);
         column.Alignment = BoxContainer.AlignmentMode.Center;
         column.MouseFilter = MouseFilterEnum.Ignore;
         column.AddChild(PlayerShapes.Badge(PlayerMark.Of(p.Id), PlayerShapes.Colour(Lan.Session.Colours, p.Id),
