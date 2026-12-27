@@ -36,7 +36,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         ["winkels"] = "storefront", ["woningen"] = "buildings", ["club"] = "soccer-ball", ["tekoop"] = "receipt",
         ["bij_je"] = "backpack", ["kleding"] = "t-shirt", ["garage"] = "garage", ["samen"] = "users",
         ["spelers"] = "users-three", ["uitnodigen"] = "plus", ["sessie"] = "newspaper", ["opslaan"] = "floppy-disk",
-        ["instellingen"] = "sliders-horizontal", ["besturing"] = "keyboard", ["cheats"] = "dice-five", ["over"] = "info",
+        ["instellingen"] = "sliders-horizontal", ["besturing"] = "keyboard", ["cheats"] = "dice-five", ["moeilijkheid"] = "flag", ["over"] = "info",
     };
 
     private Control _stage = null!;
