@@ -147,9 +147,17 @@ public sealed class GarageSystem(EconomyCatalog catalog, WalletSystem wallet, Ca
         return EconomyMath.DeliveryFee(rules, vehicle.Parked is { } at ? player.Position.DistanceTo(at) : 0);
     }
 
+    /// <summary>Why the vehicle cannot be put down at a spot; asked before anything is paid.</summary>
+    public Func<WorldPos, string, TextKey?>? DeliverRefused { get; set; }
+
     private void Deliver(DeliverVehicleCommand c, SimContext context)
     {
         if (!Owned(c.Player, c.Vehicle, context, out var vehicle, out _)) return;
+        if (DeliverRefused?.Invoke(context.Find(c.Player)!.Position, c.Vehicle) is { } why)
+        {
+            context.Publish(new Refused(c.Player, why));
+            return;
+        }
         if (!wallet.TrySpend(c.Player, DeliveryFee(context.Find(c.Player)!, c.Vehicle), Texts.Delivery, context))
         {
             context.Publish(new Refused(c.Player, Texts.NoMoney));

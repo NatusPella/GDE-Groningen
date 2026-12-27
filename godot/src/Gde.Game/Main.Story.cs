@@ -22,7 +22,8 @@ public partial class Main
         AddChild(_credits = new CreditsRoll(data, Translate));
         AddChild(_sideStories = new SideStoriesView(_session, Me));
         _careerFilms = new CareerFilms(_session.Football.Career);
-        _journal = new JournalPages(_session.Story, _session.StoryContent, _talk, () => _briefer.Current, ReplayOpening, Translate, _session.StoryWorld.Sides) { Me = Me };
+        _journal = new JournalPages(_session.Story, _session.StoryContent, _talk, () => _briefer.Current, ReplayOpening, Translate, _session.StoryWorld.Sides,
+            _session.SideSightings) { Me = Me };
         _failPages = new FailPages(_session.Story, _session.StoryContent, Translate, RetryStep, () => _sheet?.Close())
         {
             Me = Me, OfferHelp = () => _hud?.Settings.HelpOffer ?? true,

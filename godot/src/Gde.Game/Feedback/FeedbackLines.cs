@@ -82,6 +82,7 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
         QuakeAlarms => T("feedback.quake"),
         StreetSceneStarted e => Started(e),
         StreetSceneEnded e when _scenes.Remove(e.Scene) && !e.Gone => F("feedback.scene.ended", T(SceneName(e.Kind))),
+        Gde.Services.StreetEcho e when e.Player == Me => string.Format(T(e.Text), Who(Me)),
         StreetSceneWitnessed e when e.Player == Me => F("feedback.scene.seen", T(SceneName(e.Kind))),
         VehicleDisabled e when MyVehicle(e.Vehicle) => T("feedback.vehicle.disabled"),
         FuelEmpty e when MyVehicle(e.Vehicle) => T("feedback.fuel.empty"),

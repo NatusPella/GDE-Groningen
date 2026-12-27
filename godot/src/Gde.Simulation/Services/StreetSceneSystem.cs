@@ -23,7 +23,7 @@ public readonly record struct FigureView(string Role, WorldPos Where, double Ang
 /// Small scenes that pop up and vanish again (game/js/streetevents.js). Each player has their own chance of one;
 /// a scene is part of the world and everyone near it sees it.
 /// </summary>
-public sealed class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundings surroundings) : ISystem
+public sealed partial class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundings surroundings) : ISystem
 {
     public const int MaxScenes = 16, MaxFigures = 8;
     public const double CheckSeconds = 20, MinGapSeconds = 150, Chance = 0.06, FirstAfterSeconds = 90,
@@ -68,6 +68,8 @@ public sealed class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundin
     {
         Array.Clear(_scenes);
         _players.Clear();
+        _deeds.Clear();
+        _helped.Clear();
         (_nextId, _firstTick) = (1, -1);
         BuildViews();
     }
@@ -104,6 +106,7 @@ public sealed class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundin
             if (now >= state.CheckAt)
             {
                 state.CheckAt = now + CheckSeconds;
+                CallBack(player, context);
                 if (MayStart(player, state, context, now) && context.Random.NextDouble() < Chance) TryStart(player, context, now);
             }
             _players[player.Id] = state;
@@ -210,6 +213,7 @@ public sealed class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundin
                     state.LastEnd = now;
                     _players[scene.Owner] = state;
                 }
+                _helped.Remove(scene.Id);
                 scene = default;
                 continue;
             }
@@ -251,7 +255,4 @@ public sealed class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundin
             if (s.Id != 0) _views[_viewCount++] = new(s.Id, catalog.Scenes[s.Kind], s.Where, s.Angle, s.Figures);
         }
     }
-
-    // Scenes are passing by and are not kept.
-    public JsonNode? Save() => null;
 }

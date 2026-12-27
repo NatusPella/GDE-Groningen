@@ -86,6 +86,7 @@ public sealed partial class GameSession
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
+        Services.Scenes.SideDone = Story.IsDone;
 
         CombatCatalog = CombatCatalog.Load(Data("combat"));
         CombatSurroundings = new CombatSurroundings(Pedestrians, Vehicles, Traffic, World, Simulation,
@@ -160,6 +161,7 @@ public sealed partial class GameSession
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);
+        Economy.Garage.DeliverRefused = Delivery.Refusal;
         Cheating = new CheatSystem(Story.IsDone, Progress.IsUnlocked, Map, Vehicles, Delivery,
             new CheatWorld(Clock, Weather, Traffic, Vehicles, player => Story.MissionOf(player) is not null,
                 (player, weapon) => Economy.Shop.SetAmmo(player, weapon, Economy.Shop.Ammo(player, weapon) + 1)));

@@ -9,6 +9,8 @@ namespace Gde.Story;
 /// <summary>The story with everything it needs to be played, wired in one call.</summary>
 public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryContent Content)
 {
+    public SideSightings Sightings { get; init; } = null!;
+
     /// <summary>Add after the economy, the clock, the vehicles and the police.</summary>
     /// <param name="dataDirectory">The data-src directory.</param>
     public static StoryModule AddTo(Simulation simulation, string dataDirectory, EconomyModule economy, PoliceSystem police, VehicleSystem vehicles)
@@ -31,6 +33,8 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         world.Wire();
         world.Heist = new HeistSystem(story, vehicles);
         simulation.Add(world.Heist);
-        return new StoryModule(story, world, content);
+        var sightings = new SideSightings(world.Sides, content);
+        simulation.Add(sightings);
+        return new StoryModule(story, world, content) { Sightings = sightings };
     }
 }
