@@ -31,6 +31,9 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     /// <summary>The key of an error that stops the loading for good.</summary>
     public string? Error { get; init; }
 
+    /// <summary>A second line under <see cref="Error"/>, such as the folder that was looked in.</summary>
+    public string? Detail { get; init; }
+
     /// <summary>Where the game goes on; "Grunn" when nobody knows.</summary>
     public string? Place { get; init; }
 
@@ -280,6 +283,12 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         var why = TitleArt.Label(T(Error!), (int)(20 * _s), false);
         why.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(why);
+        if (Detail is not null)
+        {
+            var detail = TitleArt.Label(Detail, (int)(15 * _s), false);
+            detail.HorizontalAlignment = HorizontalAlignment.Center;
+            column.AddChild(detail);
+        }
         var row = UiTheme.Row((int)(14 * _s));
         row.Alignment = BoxContainer.AlignmentMode.Center;
         var again = UiKit.Knob("arrow-counter-clockwise", T("ui.load.retry"), Restart, true);

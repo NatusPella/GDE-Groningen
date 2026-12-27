@@ -148,7 +148,15 @@ public partial class Main
     private void ShootFilms()
     {
         var id = _films.Peek();
-        if (_director!.Film(id) is not { } film)
+        // the return scenes (return.f1-pan) are made on the spot
+        if (_director!.Film(id) is null && Gde.Story.ReturnScenes.All.FirstOrDefault(s => Gde.Cutscenes.ReturnFilm.SceneId(s) == id) is { } back)
+        {
+            var (made, spoken) = Gde.Cutscenes.ReturnFilm.Build(back, T);
+            _director.Play(made, spoken);
+            (_filmShot, _filmFrames) = (-1, 0);
+            return;
+        }
+        if (_director.Film(id) is not { } film)
         {
             GD.PushError("no film " + id);
             _films.Dequeue();
@@ -158,7 +166,9 @@ public partial class Main
         if (_director.Showing != id)
         {
             if (_director.Playing) return;
-            foreach (var scene in film.Scenes) _director.Cue(_session.StoryContent.Scene(scene)!);
+            // a return scene is queued already
+            foreach (var scene in film.Scenes)
+                if (_session.StoryContent.Scene(scene) is { } known) _director.Cue(known);
             (_filmShot, _filmFrames) = (-1, 0);
             return;
         }
