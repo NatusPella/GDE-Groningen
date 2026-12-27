@@ -355,7 +355,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
     private const long Gift = 50;
-    private const int CardHeight = 324;
+    private const int CardHeight = 390;
 
     private readonly List<PlayerView> _players = [];
     private readonly List<(PlayerId Id, Label Distance, Control Hearts)> _live = [];
@@ -436,7 +436,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         right.AddChild(code);
         if (others.Count > 0) Actions(right, others.First(p => p.Id == _chosen));
         right.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        if (!Lan.Session.Groups.Alone(Lan.Me))
+        // with somebody who is here; one who dropped out keeps their place without a button for it
+        if (others.Any(o => Lan.Session.Groups.Together(Lan.Me, o.Id)))
             right.AddChild(Named(UiKit.Knob("user", T("multiplayer.groups.own"), () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me))), "ownstory"));
         var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
         passive.Name = "passive";
@@ -462,7 +463,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         button.AddThemeStyleboxOverride("pressed", box);
         button.AddThemeStyleboxOverride("hover", UiTheme.Sheet(UiTheme.Yellow, 0));
         if (!mine) button.Pressed += () => _chosen = p.Id;
-        var column = UiTheme.Column(12);
+        var column = UiTheme.Column(9);
         column.Alignment = BoxContainer.AlignmentMode.Center;
         column.MouseFilter = MouseFilterEnum.Ignore;
         column.AddChild(PlayerShapes.Badge(PlayerMark.Of(p.Id), PlayerShapes.Colour(Lan.Session.Colours, p.Id),
