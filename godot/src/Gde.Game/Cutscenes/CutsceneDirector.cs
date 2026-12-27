@@ -17,6 +17,8 @@ namespace Gde.Cutscenes;
 public partial class CutsceneDirector : Node3D
 {
     private const double FadeIn = 0.5, FadeOut = 0.5;
+    // into a film and back out of it through black (game/js/cinematics.js): the game is never cut away hard
+    private const double Leave = 0.35, Return = 0.5, SettleLeast = 0.2, SettleMost = 6;
 
     private readonly List<SceneDef> _queue = [];
     private CutsceneLibrary _library = null!;
@@ -28,6 +30,9 @@ public partial class CutsceneDirector : Node3D
     private Func<(double X, double Y)> _origin = null!;
     private CanvasLayer _overlay = null!;
     private ColorRect _black = null!;
+    private CanvasLayer _veil = null!;
+    private ColorRect _veilBlack = null!;
+    private double _dark, _held;
     private FilmPlates _plates = null!;
 
     private CutsceneDef? _film;
@@ -66,6 +71,15 @@ public partial class CutsceneDirector : Node3D
     public CanvasLayer Overlay => _overlay;
 
     public bool Filming => _film is not null;
+
+    /// <summary>The black between the game and a film; over the HUD, under the screens of the game.</summary>
+    public CanvasLayer Veil => _veil;
+
+    /// <summary>The keys of the game are not read: a film runs, or the picture is going to or coming from one.</summary>
+    public bool Locks => Filming || _dark > 0.5;
+
+    /// <summary>Is the world around the player on screen again after a film?</summary>
+    public Func<bool>? Settled { get; set; }
     public bool Playing => Filming || _spoken is not null || _queue.Count > 0;
 
     /// <summary>While true the film and its voice stand still (menu open).</summary>
@@ -104,6 +118,9 @@ public partial class CutsceneDirector : Node3D
             _overlay.AddChild(bar);
         }
         _overlay.AddChild(_plates = new FilmPlates(_texts));
+        AddChild(_veil = new CanvasLayer { Layer = 3, Visible = false });
+        _veil.AddChild(_veilBlack = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore });
+        _veilBlack.SetAnchorsPreset(Control.LayoutPreset.FullRect);
     }
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
@@ -154,6 +171,23 @@ public partial class CutsceneDirector : Node3D
         _queue.Clear();
         _spoken = null;
         if (_film is not null) Close();
+        Darken(0);
+    }
+
+    private void Darken(double dark)
+    {
+        _dark = Math.Clamp(dark, 0, 1);
+        _veil.Visible = _dark > 0;
+        _veilBlack.Color = new Color(0, 0, 0, (float)_dark);
+    }
+
+    // black stays until the world is there again, then the game comes back
+    private void Reveal(double delta)
+    {
+        if (_dark <= 0) return;
+        _held += delta;
+        if (_dark >= 1 && _held < SettleMost && !(_held >= SettleLeast && (Settled?.Invoke() ?? true))) return;
+        Darken(_dark - delta / Return);
     }
 
     // the title of the game stands in the middle of its own shot of the city; a name stands above the figures
@@ -177,6 +211,8 @@ public partial class CutsceneDirector : Node3D
     {
         var paused = Paused?.Invoke() ?? false;
         if (_film is not null) _audio.SpeechPaused = paused;
+        // the veil never lies over the menu or a loading screen
+        _veil.Visible = _dark > 0 && !paused;
         if (paused)
         {
             // the world around the film is still loading: a picture, never a black screen
@@ -190,10 +226,25 @@ public partial class CutsceneDirector : Node3D
         }
         if (_film is null)
         {
-            if (_spoken is not null || _dialogue.Playing || _queue.Count == 0) return;
-            if (Next() is { } film) Open(film);
+            if (_spoken is not null || _dialogue.Playing || _queue.Count == 0)
+            {
+                Reveal(delta);
+                return;
+            }
+            if (Next() is { } film)
+            {
+                if (_dark < 1)
+                {
+                    Darken(_dark + delta / Leave);
+                    return;
+                }
+                // the film starts black itself
+                Darken(0);
+                Open(film);
+            }
             else
             {
+                Reveal(delta);
                 _spoken = _queue[0].Id;
                 _dialogue.Cue(_queue[0]);
                 _queue.RemoveAt(0);
@@ -291,6 +342,8 @@ public partial class CutsceneDirector : Node3D
         var watched = _playing;
         _playing = [];
         Close();
+        _held = 0;
+        Darken(1);
 
         foreach (var scene in watched) Finished?.Invoke(scene.Id);
     }

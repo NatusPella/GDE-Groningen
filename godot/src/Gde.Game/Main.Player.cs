@@ -109,7 +109,7 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Filming ?? false) || (_credits?.Playing ?? false);
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
 
     private void Simulate(double delta)
     {
@@ -193,6 +193,8 @@ public partial class Main
         _heading += Math.IEEERemainder(target - _heading, Math.Tau) * Math.Min(1, delta * 6);
     }
 
+    private bool _snapCamera;
+
     private Vector3 Scene(double x, double y, double height) => new((float)(x - _originX), (float)height, (float)(y - _originY));
 
     private void PlaceCamera(double delta)
@@ -214,7 +216,8 @@ public partial class Main
         }
         if (EyeCamera()) return;
         var yaw = ViewYaw;
-        var cut = TurnedRound();
+        var cut = TurnedRound() | _snapCamera;
+        _snapCamera = false;
         var body = _driving ? _car.Position : _walker.Position;
         var rig = OnTrain || OnBus || OnJourney ? new FollowRig(14, 1.2, 0)
             : _driving && MyVehicle is { } own ? FollowRig.Of(own.Spec, Models.Mesh(own.Spec).GetAabb().End.Y) : FollowRig.Foot;
@@ -252,6 +255,7 @@ public partial class Main
         _speed = 0;
         (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
         _ready = false;
+        _room?.Abort();
         _hud?.Jumped();
     }
 
@@ -270,6 +274,7 @@ public partial class Main
         _speed = 0;
         _cameraYaw = _heading;
         _director?.Reset();
+        _room?.Abort();
         _nav?.AfterLoad();
         _combat?.Reset();
         _retry = null;
