@@ -122,6 +122,7 @@ public static class MenuAidTests
         var simulation = new Simulation();
         var profile = new ProfileSystem { World = f => world = f };
         simulation.Add(profile);
+        simulation.Add(new Gde.Net.VoteSystem());
         simulation.Join(me, "a");
         simulation.Join(other, "b");
         simulation.Enqueue(new SetDifficultyCommand(me, Difficulty.Uitdagend));
@@ -129,18 +130,25 @@ public static class MenuAidTests
         simulation.Enqueue(new ChooseStartHomeCommand(me, "dak"));
         simulation.Enqueue(new ChooseStartHomeCommand(me, "hoek"));
         simulation.Step();
-        Check.Equal(PoliceSettings.Hard, world!.Police);
+        // nobody decides for the group: the world stays until a vote passes
+        Check.Equal(PoliceSettings.Normal, world!.Police);
         Check.Equal(1.15, profile.Factors(other).Income);
         Check.Equal("dak", profile.HomeOf(me));
         Check.Equal(ProfileSystem.DefaultHome, profile.HomeOf(other));
-        var save = simulation.Save();
-        // the world goes over to who is there
-        simulation.Leave(me);
-        simulation.Step();
+        simulation.Enqueue(new Gde.Net.ProposeGroupVoteCommand(other, ProfileSystem.Topic(Difficulty.Ontspannen)));
+        for (var i = 0; i < 11 * 30; i++) simulation.Step();
+        // one of two is half: that carries with the proposer
         Check.Equal(PoliceSettings.Relaxed, world!.Police);
+        // alone again, a choice counts at once
+        simulation.Leave(other);
+        simulation.Enqueue(new SetDifficultyCommand(me, Difficulty.Uitdagend));
+        simulation.Step();
+        Check.Equal(PoliceSettings.Hard, world!.Police);
+        var save = simulation.Save();
         var again = new ProfileSystem();
         var loaded = new Simulation();
         loaded.Add(again);
+        loaded.Add(new Gde.Net.VoteSystem());
         loaded.Load(save);
         Check.Equal(Difficulty.Uitdagend, again.Chosen(me)!.Value);
         Check.Equal("dak", again.HomeOf(me));

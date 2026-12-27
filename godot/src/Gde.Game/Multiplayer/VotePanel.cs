@@ -79,6 +79,8 @@ public partial class VotePanel : CanvasLayer
                 {
                     VoteKind.Kick => string.Format(T("multiplayer.vote.kick"), PlayerName(v.Proposer), PlayerName(v.Target)),
                     VoteKind.Participation => string.Format(T("multiplayer.vote.join"), PlayerName(v.Proposer)),
+                    _ when Menu.ProfileSystem.LevelOf(v.Topic) is { } level => string.Format(T("multiplayer.vote.difficulty"),
+                        PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),
                     _ => string.Format(T("multiplayer.vote.group"), PlayerName(v.Proposer)),
                 };
                 _open.Add(new Question { Kind = Kind.Vote, Id = v.Vote, Step = "", Text = text, Left = v.Seconds });

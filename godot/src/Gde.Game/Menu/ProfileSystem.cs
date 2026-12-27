@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Gde.Combat;
 using Gde.Core;
+using Gde.Net;
 using Gde.Police;
 
 namespace Gde.Game.Menu;
@@ -22,8 +23,8 @@ public sealed record DifficultyFactors(PoliceSettings Police, double Traffic, do
 
 /// <summary>
 /// The choices a player made for this save: how hard it is and which flat Tammo and Tessa rent
-/// (startwoning.js). Damage and income are each player's own. Police and traffic are of the world and follow the
-/// player with the lowest number who is there and chose, so that goes over by itself when somebody leaves.
+/// (startwoning.js). Damage and income are each player's own. Police and traffic are of the world: who plays alone sets
+/// them by choosing, a group votes on them (ADR 0069).
 /// </summary>
 public sealed class ProfileSystem : ISystem
 {
@@ -33,9 +34,18 @@ public sealed class ProfileSystem : ISystem
     public static readonly string[] Homes = ["toren", "galerij", "hoek", "dak"];
 
     private readonly SortedDictionary<int, (Difficulty? Level, string? Home)> _players = [];
-    private Difficulty? _applied;
+    private Difficulty? _world, _applied;
 
     public string Key => "profile";
+
+    private const string VotePrefix = "difficulty:";
+
+    /// <summary>What to put to a group vote when the world should follow a choice.</summary>
+    public static string Topic(Difficulty level) => VotePrefix + (int)level;
+
+    public static Difficulty? LevelOf(string topic) =>
+        topic.StartsWith(VotePrefix, StringComparison.Ordinal) && int.TryParse(topic.AsSpan(VotePrefix.Length), out var n)
+            && Enum.IsDefined((Difficulty)n) ? (Difficulty)n : null;
 
     /// <summary>Puts police and traffic on the level of the world.</summary>
     public Action<DifficultyFactors>? World { get; set; }
@@ -50,6 +60,7 @@ public sealed class ProfileSystem : ISystem
         {
             case SetDifficultyCommand c when Enum.IsDefined(c.Difficulty):
                 _players[c.Player.Value] = (c.Difficulty, _players.GetValueOrDefault(c.Player.Value).Home);
+                if (Alone(c.Player, context)) _world = c.Difficulty;
                 break;
             // the flat is chosen once, at the start
             case ChooseStartHomeCommand c when Homes.Contains(c.Home) && _players.GetValueOrDefault(c.Player.Value).Home is null:
@@ -58,12 +69,21 @@ public sealed class ProfileSystem : ISystem
         }
     }
 
+    private static bool Alone(PlayerId player, SimContext context)
+    {
+        foreach (var other in context.Players)
+            if (other.Connected && other.Id != player) return false;
+        return true;
+    }
+
+    public void On(IEvent happened, SimContext context)
+    {
+        if (happened is VoteResolved { Kind: VoteKind.Group, Outcome: VoteOutcome.Yes } vote && LevelOf(vote.Topic) is { } level) _world = level;
+    }
+
     public void Tick(SimContext context)
     {
-        var level = Difficulty.Standaard;
-        var lowest = int.MaxValue;
-        foreach (var player in context.Players)
-            if (player.Connected && player.Id.Value < lowest && Chosen(player.Id) is { } chosen) (lowest, level) = (player.Id.Value, chosen);
+        var level = _world ?? Difficulty.Standaard;
         if (level == _applied) return;
         _applied = level;
         World?.Invoke(DifficultyFactors.Of(level));
@@ -72,7 +92,7 @@ public sealed class ProfileSystem : ISystem
     public void Reset()
     {
         _players.Clear();
-        _applied = null;
+        _world = _applied = null;
     }
 
     public JsonNode Save()
@@ -85,12 +105,15 @@ public sealed class ProfileSystem : ISystem
             if (home is not null) entry["home"] = home;
             players[id.ToString()] = entry;
         }
-        return new JsonObject { ["players"] = players };
+        var save = new JsonObject { ["players"] = players };
+        if (_world is { } world) save["world"] = (int)world;
+        return save;
     }
 
     public void Load(JsonNode data)
     {
         Reset();
+        if (data["world"] is JsonValue w && w.TryGetValue<int>(out var chosen) && Enum.IsDefined((Difficulty)chosen)) _world = (Difficulty)chosen;
         if (data["players"] is not JsonObject players) return;
         foreach (var (key, value) in players)
         {

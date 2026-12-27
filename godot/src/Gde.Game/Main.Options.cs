@@ -21,7 +21,9 @@ public partial class Main
         hud.GameLoaded += UseSavedDifficulty;
         hud.CommandIssued += command =>
         {
-            if (command is SetDifficultyCommand set) _activities?.UseDifficulty(set.Difficulty);
+            if (command is not SetDifficultyCommand set) return;
+            _activities?.UseDifficulty(set.Difficulty);
+            ProposeWorldDifficulty(set.Difficulty);
         };
         // chosen on the settings page: that is the difficulty of this save too
         _combat!.Command += command =>
@@ -31,10 +33,17 @@ public partial class Main
             {
                 Send(new SetDifficultyCommand(Me, s.Difficulty));
                 _activities?.UseDifficulty(s.Difficulty);
+                ProposeWorldDifficulty(s.Difficulty);
             }
         };
         _audio!.Sounded += (sound, at) =>
             hud.Heard(sound, at, new WorldPos(_originX + _camera.Position.X, _originY + _camera.Position.Z), _cameraYaw);
+    }
+
+    // police and traffic are everybody's: with others around that is a vote
+    private void ProposeWorldDifficulty(Gde.Combat.Difficulty level)
+    {
+        if (_lan is { Online: true }) Send(new Gde.Net.ProposeGroupVoteCommand(Me, ProfileSystem.Topic(level)));
     }
 
     private void UseSavedDifficulty()
