@@ -34,7 +34,12 @@ public partial class Main
             var jobs = JobTiles(_ => true).OrderBy(t => t.Far).ToList();
             return
             [
-                (Word("ui.spelen.known"), [.. jobs.Where(t => t.Tile.Known).Take(AllShown).Select(t => t.Tile)]),
+                (Word("ui.spelen.known"),
+                [
+                    // "Wat kan ik doen" (todo.js): the story, what is close by and every activity
+                    Plain("flag", Word("ui.tile.todo"), () => Sheet(new Progress.TodoPages(_session, Translate, () => _hud!.Say("menu.marked")))),
+                    .. jobs.Where(t => t.Tile.Known).Take(AllShown).Select(t => t.Tile),
+                ]),
                 (Word("ui.spelen.near"), [.. jobs.Where(t => !t.Tile.Known).Take(AllShown * 2).Select(t => t.Tile)]),
             ];
         }, Word, StoryBand());
