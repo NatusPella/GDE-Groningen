@@ -102,6 +102,11 @@ internal sealed partial class TileBaker
         }
     }
 
+    /// <summary>An edge along the border of the tile: where the sea was cut, not a shore (waterindex.js onTileCut).</summary>
+    private static bool OnTileCut(Vector2 a, Vector2 b) =>
+        MathF.Abs(a.X - b.X) < 0.02f && (MathF.Abs(a.X) < 0.02f || MathF.Abs(a.X - 1000) < 0.02f) ||
+        MathF.Abs(a.Y - b.Y) < 0.02f && (MathF.Abs(a.Y) < 0.02f || MathF.Abs(a.Y - 1000) < 0.02f);
+
     private void Banks(List<Vector2> ring, float level, bool quay)
     {
         for (var i = 0; i < ring.Count; i++)
@@ -116,6 +121,7 @@ internal sealed partial class TileBaker
                 var a = Vector2.Lerp(from, to, (float)k / pieces);
                 var b = Vector2.Lerp(from, to, (float)(k + 1) / pieces);
                 var middle = (a + b) / 2;
+                if (OnTileCut(a, b)) continue;
                 if (middle.X < 0 || middle.Y < 0 || middle.X >= 1000 || middle.Y >= 1000) continue;
                 // no wall where the water goes on in another polygon
                 if (_water.Contains(middle + outward * 0.4f)) continue;
