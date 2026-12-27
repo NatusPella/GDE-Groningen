@@ -4,13 +4,13 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// Low-poly street furniture and trees, one single-surface mesh per kind with vertex colours, drawn as multimeshes.
-/// Trees are 10 m tall at scale 1; things with a front face +Z.
+/// Low-poly street furniture, one single-surface mesh per kind with vertex colours, drawn as multimeshes; the clumps of
+/// trees are 10 m tall at scale 1, things with a front face +Z. The single trees are in Nature.TreeMeshes.
 /// </summary>
 public static class Props
 {
     private static readonly Color Metal = new(0.23f, 0.25f, 0.27f), Dark = new(0.13f, 0.14f, 0.16f), Wood = new(0.45f, 0.31f, 0.2f),
-        Trunk = new(0.3f, 0.23f, 0.16f), Light = new(0.95f, 0.88f, 0.62f), Glass = new(0.55f, 0.68f, 0.72f);
+        Light = new(0.95f, 0.88f, 0.62f), Glass = new(0.55f, 0.68f, 0.72f);
 
     private sealed class Builder
     {
@@ -77,27 +77,10 @@ public static class Props
 
     public static Mesh Create(InstanceKind kind)
     {
+        if (kind == InstanceKind.Reed) return Nature.GreenMeshes.Reed();
         var b = new Builder();
         switch (kind)
         {
-            case InstanceKind.Tree:
-                b.Post(0, 0, 0, 4, 0.3f, Trunk).Blob(0, 6.6f, 0, 3, 6.6f, new(0.3f, 0.47f, 0.22f)).Blob(1.2f, 5.4f, 0.6f, 1.8f, 3.4f, new(0.34f, 0.52f, 0.25f));
-                break;
-            case InstanceKind.Conifer:
-                b.Post(0, 0, 0, 3, 0.25f, Trunk).Post(0, 0, 2.2f, 10, 2.2f, new(0.17f, 0.31f, 0.17f), 0);
-                break;
-            case InstanceKind.Poplar:
-                b.Post(0, 0, 0, 2, 0.22f, Trunk).Blob(0, 5.8f, 0, 1.3f, 8.6f, new(0.4f, 0.55f, 0.3f));
-                break;
-            case InstanceKind.Willow:
-                b.Post(0, 0, 0, 3.5f, 0.4f, Trunk).Blob(0, 6, 0, 4.4f, 7.6f, new(0.5f, 0.62f, 0.34f));
-                break;
-            case InstanceKind.Birch:
-                b.Post(0, 0, 0, 4.5f, 0.17f, new(0.82f, 0.8f, 0.74f)).Blob(0, 6.8f, 0, 2, 6.4f, new(0.47f, 0.62f, 0.3f));
-                break;
-            case InstanceKind.SmallTree:
-                b.Post(0, 0, 0, 4, 0.45f, Trunk).Blob(0, 6.6f, 0, 3.6f, 6.6f, new(0.36f, 0.54f, 0.25f));
-                break;
             case InstanceKind.FarTree:
                 // no trunk and very few faces: thousands of these are on screen at once
                 b.Canopy(0, 5, 0, 5.5f, 9, new(0.29f, 0.46f, 0.22f));
@@ -162,19 +145,6 @@ public static class Props
             case InstanceKind.CatenaryPole:
                 b.Post(0, 0, 0, 6.8f, 0.14f, new(0.42f, 0.44f, 0.45f)).Box(0, 6.4f, 1.4f, 0.07f, 0.07f, 2.8f, Metal).Box(0, 5.6f, 1.4f, 0.05f, 0.05f, 2.8f, Metal);
                 break;
-            case InstanceKind.GrassTuft:
-                for (var i = 0; i < 7; i++)
-                    b.Blade(MathF.Cos(i * 2.4f) * (0.05f + i * 0.03f), MathF.Sin(i * 2.4f) * (0.05f + i * 0.03f), i * 1.3f, 0.16f + 0.03f * (i % 3), new(0.45f, 0.62f, 0.24f));
-                break;
-            case InstanceKind.Flowers:
-                for (var i = 0; i < 4; i++)
-                    b.Blade(MathF.Cos(i * 1.6f) * 0.16f, MathF.Sin(i * 1.6f) * 0.16f, i * 1.3f, 0.2f, new(0.45f, 0.62f, 0.24f));
-                for (var i = 0; i < 5; i++)
-                {
-                    float x = MathF.Cos(i * 2.4f) * (0.06f + i * 0.05f), z = MathF.Sin(i * 2.4f) * (0.06f + i * 0.05f);
-                    b.Blade(x, z, i, 0.24f, new(0.42f, 0.58f, 0.22f)).Box(x, 0.25f, z, 0.07f, 0.04f, 0.07f, i % 2 == 0 ? new(0.95f, 0.85f, 0.2f) : new(0.96f, 0.96f, 0.92f));
-                }
-                break;
             case InstanceKind.Column:
                 b.Post(0, 0, 0, 4, 0.14f, Metal);
                 break;
@@ -188,12 +158,12 @@ public static class Props
     /// <summary>How far a kind stays visible, in metres.</summary>
     public static float Range(InstanceKind kind) => kind switch
     {
-        InstanceKind.Tree or InstanceKind.Conifer or InstanceKind.Poplar or InstanceKind.Willow or InstanceKind.Birch or InstanceKind.SmallTree => 900,
+        _ when TreeSpecies.Of(kind) is not null => 900,
         InstanceKind.FarTree => 3000,
         InstanceKind.Lamp or InstanceKind.Mast or InstanceKind.CatenaryPole or InstanceKind.Column or InstanceKind.Shelter => 450,
         InstanceKind.Lantern or InstanceKind.PathLamp or InstanceKind.TrafficLight or InstanceKind.Container or InstanceKind.Playground => 300,
         // the streamer adds 150: these are gone within a few hundred metres
-        InstanceKind.GrassTuft or InstanceKind.Flowers => 90,
+        InstanceKind.GrassTuft or InstanceKind.Flowers or InstanceKind.Reed => 130,
         _ => 180,
     };
 }
