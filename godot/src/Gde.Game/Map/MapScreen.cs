@@ -17,6 +17,8 @@ public partial class MapScreen : Control
     private const float MinScale = 0.006f, MaxScale = 4, SnapPx = 22;
 
     private readonly MapState _state;
+    /// <summary>Inside the menu: no title or close button, and the pad's stick stays on the map.</summary>
+    private readonly bool _embedded;
     private readonly Texts _texts;
     private readonly MapCanvas _canvas;
     private readonly PanelContainer _bar;
@@ -47,9 +49,9 @@ public partial class MapScreen : Control
 
     public MapScreen() : this(new MapState(), Texts.Load()) { }
 
-    public MapScreen(MapState state, Texts texts)
+    public MapScreen(MapState state, Texts texts, bool embedded = false)
     {
-        (_state, _texts) = (state, texts);
+        (_state, _texts, _embedded) = (state, texts, embedded);
         Visible = false;
         MouseFilter = MouseFilterEnum.Stop;
         ClipContents = true;
@@ -57,12 +59,15 @@ public partial class MapScreen : Control
         _canvas = new MapCanvas(Paint);
         AddChild(_canvas);
 
-        var top = new HBoxContainer { Position = new Vector2(24, 20) };
-        top.AddThemeConstantOverride("separation", 12);
-        var title = new Label { Text = T("map.title") };
-        title.AddThemeFontSizeOverride("font_size", 36);
-        title.AddThemeColorOverride("font_color", MapStyle.Ink);
-        top.AddChild(title);
+        Theme = Ui.UiTheme.Theme;
+        // the buttons wrap on a narrow window; in the menu the tab already says where you are
+        var top = new HFlowContainer();
+        top.AddThemeConstantOverride("h_separation", 8);
+        top.AddThemeConstantOverride("v_separation", 8);
+        if (!embedded)
+        {
+            top.AddChild(Ui.UiTheme.Title("map-trifold", T("map.title")));
+        }
         var group = new ButtonGroup();
         foreach (var (mode, key) in new[] { (TravelMode.Foot, "map.mode.foot"), (TravelMode.Bike, "map.mode.bike"), (TravelMode.Car, "map.mode.car") })
         {
@@ -79,17 +84,25 @@ public partial class MapScreen : Control
         top.AddChild(Toggle("map.layer.places", on => _places = on));
         top.AddChild(Toggle("map.layer.fog", on => _fog = on));
         top.AddChild(Button("map.legend", () => _legend.Visible = !_legend.Visible));
-        top.AddChild(Button("map.close", Close));
-        AddChild(top);
+        if (!embedded)
+        {
+            var close = Button("map.close", Close);
+            close.Icon = Ui.Icons.Get("x", 24);
+            top.AddChild(close);
+        }
+        var header = new PanelContainer();
+        header.AddChild(top);
+        AddChild(header);
+        header.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide, LayoutPresetMode.Minsize, 12);
+        if (embedded) FocusMode = FocusModeEnum.All;
 
-        var footer = new Label { Text = T("map.help") };
+        var footer = new Label { Text = T("map.help"), AutowrapMode = TextServer.AutowrapMode.Off };
         footer.AddThemeFontSizeOverride("font_size", 18);
-        footer.AddThemeColorOverride("font_color", MapStyle.Cream);
-        footer.AddThemeColorOverride("font_outline_color", MapStyle.Ink);
-        footer.AddThemeConstantOverride("outline_size", 8);
-        AddChild(footer);
-        footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft, LayoutPresetMode.Minsize, 16);
-        footer.GrowVertical = GrowDirection.Begin;
+        var help = new PanelContainer();
+        help.AddChild(footer);
+        AddChild(help);
+        help.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft, LayoutPresetMode.Minsize, 12);
+        help.GrowVertical = GrowDirection.Begin;
 
         AddChild(_legend);
         _legend.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterRight, LayoutPresetMode.Minsize, 16);
@@ -153,8 +166,18 @@ public partial class MapScreen : Control
             if (!_taken.Add(((int)Math.Floor(at.X / 22), (int)Math.Floor(at.Y / 22)))) continue;
             MapIcons.Draw(canvas, font, at, category);
             if (_names && _scale > 0.9f && category == MarkerCategory.Landmarks && site.Name is { } name)
-                MapPainter.Name(canvas, font, at + new Vector2(0, 22), _texts[name], 15, MapStyle.Ink, MapStyle.Paper);
+                Label(canvas, font, at + new Vector2(0, 22), _texts[name], 15);
         }
+    }
+
+    // a name that would run through one already drawn is left out
+    private void Label(CanvasItem canvas, Font font, Vector2 at, string text, int size)
+    {
+        var box = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
+        var area = new Rect2(at - new Vector2(box.X / 2, size), new Vector2(box.X, size * 1.4f));
+        if (_labels.Exists(taken => taken.Intersects(area))) return;
+        _labels.Add(area);
+        MapPainter.Name(canvas, font, at, text, size, MapStyle.Ink, MapStyle.Paper);
     }
 
     private Button Button(string key, Action pressed)
@@ -349,7 +372,8 @@ public partial class MapScreen : Control
                 (_x, _y) = (_pressedX - (motion.Position.X - _pressedAt.X) / _scale, _pressedY - (motion.Position.Y - _pressedAt.Y) / _scale);
                 break;
         }
-        AcceptEvent();
+        // keys and pad buttons go on to the map actions; only the mouse and the stick stop here
+        if (happened is InputEventMouse or InputEventJoypadMotion) AcceptEvent();
     }
 
     public override void _UnhandledInput(InputEvent happened)
@@ -387,6 +411,7 @@ public partial class MapScreen : Control
     private void Paint(MapCanvas canvas)
     {
         var font = canvas.GetThemeDefaultFont();
+        _labels.Clear();
         canvas.DrawRect(new Rect2(Vector2.Zero, Size), MapStyle.Meadow);
         if (_state.Map is not { } map)
         {
@@ -413,12 +438,12 @@ public partial class MapScreen : Control
             if (!OnScreen(at)) continue;
             if (place.Kind == PlaceKind.Neighbourhood)
             {
-                if (_names && _scale is > 0.15f and < 1.6f) MapPainter.Name(canvas, font, at, place.Name, 17, MapStyle.Ink, MapStyle.Paper);
+                if (_names && _scale is > 0.15f and < 1.6f) Label(canvas, font, at, place.Name, 17);
             }
             else if (_state.Sites is null && _places && Seen(place.X, place.Y) && (_scale > 0.4f || (place.Kind == PlaceKind.Landmark && _scale > 0.08f)))
             {
                 MapPainter.Badge(canvas, at, place.Kind);
-                if (_names && _scale > 0.9f && place.Name.Length > 0) MapPainter.Name(canvas, font, at + new Vector2(0, 22), place.Name, 15, MapStyle.Ink, MapStyle.Paper);
+                if (_names && _scale > 0.9f && place.Name.Length > 0) Label(canvas, font, at + new Vector2(0, 22), place.Name, 15);
             }
         }
         PaintSites(canvas, font, view);
@@ -431,7 +456,7 @@ public partial class MapScreen : Control
         {
             var at = view.ToScreen(where.X, where.Y);
             MapPainter.Spot(canvas, at);
-            if (_names && _scale > 0.35f) MapPainter.Name(canvas, font, at + new Vector2(0, 20), label, 15, MapStyle.Ink, MapStyle.Paper);
+            if (_names && _scale > 0.35f) Label(canvas, font, at + new Vector2(0, 20), label, 15);
         }
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, view.ToScreen(goal.X, goal.Y));
         foreach (var other in MapPainter.Others(_state.Players, _state.Me))
@@ -458,7 +483,6 @@ public partial class MapScreen : Control
     /// <summary>Biggest first; a name that would cover an earlier one is left out.</summary>
     private void PaintSettlements(MapCanvas canvas, Font font, ProvinceData province, in MapView view)
     {
-        _labels.Clear();
         foreach (var settlement in province.Settlements)
         {
             if (!ProvinceData.Labelled(settlement.Kind, _scale)) continue;

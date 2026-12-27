@@ -1,6 +1,6 @@
 {
   "activitiesui.start": "{action:foot_use}: {0}",
-  "activitiesui.fee": "Inleg € {0}",
+  "activitiesui.fee": "Inleg €{0}",
   "activitiesui.difficulty": "{action:activity_difficulty}: niveau {0}",
   "activitiesui.difficulty.Relaxed": "rustig",
   "activitiesui.difficulty.Normal": "normaal",
@@ -22,7 +22,7 @@
   "activitiesui.score": "Score: {0}",
   "activitiesui.best": "Record: {0}",
   "activitiesui.record_new": "Nieuw record!",
-  "activitiesui.reward": "Verdiend: € {0}",
+  "activitiesui.reward": "Verdiend: €{0}",
   "activitiesui.medal.1": "Brons",
   "activitiesui.medal.2": "Zilver",
   "activitiesui.medal.3": "Goud",

@@ -122,6 +122,18 @@ public partial class NavigationUi : CanvasLayer
         _map.BuildLegend();
     }
 
+    /// <summary>The map as a page of the menu, on the same state: a new one each time.</summary>
+    public MapScreen EmbeddedMap()
+    {
+        var map = new MapScreen(_state, _texts, true) { Rides = _map.Rides };
+        map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
+        map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
+        map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
+        if (_state.Sites is not null) map.BuildLegend();
+        map.Open();
+        return map;
+    }
+
     /// <summary>Opens the map, for the menu.</summary>
     public void OpenMap()
     {

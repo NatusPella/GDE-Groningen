@@ -10,6 +10,7 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
 {
     private string? _slot;
 
+    public override string Icon => "t-shirt";
     public override string Title => T("wardrobeui.closet.title");
 
     public override IReadOnlyList<string> Tabs =>

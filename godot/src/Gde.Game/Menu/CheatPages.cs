@@ -10,6 +10,7 @@ public sealed class CheatPages(CheatSystem cheats, EconomyCatalog catalog, Garag
 {
     private const double Evening = 20.5, Night = 0.5;
 
+    public override string Icon => "dice-five";
     public override string Title => T("ui.part.cheats");
 
     public override IReadOnlyList<string> Tabs => [];

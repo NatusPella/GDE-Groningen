@@ -124,7 +124,7 @@ public sealed class HudModel(PlayerId player)
                 case GameImported g when g.Player == Player: Add(new(new("ui.notice.imported")), length); break;
                 case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
                 case StepCompleted s when s.Player == Player:
-                    Add(new(new("ui.notice.step_done"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
+                    Add(new(new(s.Reward > 0 ? "ui.notice.step_done" : "ui.notice.step_done_free"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
                     break;
                 case MissionFailed f when f.Player == Player:
                     Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission), length);

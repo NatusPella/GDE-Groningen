@@ -10,6 +10,7 @@ namespace Gde.Game.Menu;
 public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJobSystem jobs, Func<TextKey, string> texts, Action marked)
     : Pages(texts)
 {
+    public override string Icon => "briefcase";
     public override string Title => T("ui.part.werk");
 
     public override IReadOnlyList<string> Tabs => [];
@@ -35,9 +36,12 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
                 var level = career.Level(Me, trade.Id);
                 var thresholds = catalog.Career.XpThresholds;
                 var xp = career.Xp(Me, trade.Id);
-                sheet.Line(xp == 0 ? F("menu.work.unstarted", T(trade.Name), T(trade.FirstJob))
-                    : level < thresholds.Length ? F("menu.work.trade", T(trade.Name), T(trade.Titles[level - 1]), level, xp, thresholds[level])
-                    : F("menu.work.master", T(trade.Name), T(trade.Titles[level - 1]), level));
+                // the ring is the way to the next level
+                var from = level > 1 ? thresholds[level - 1] : 0;
+                if (xp == 0) sheet.Meter(0, F("menu.work.unstarted", T(trade.Name), T(trade.FirstJob)));
+                else if (level < thresholds.Length)
+                    sheet.Meter((double)(xp - from) / Math.Max(1, thresholds[level] - from), F("menu.work.trade", T(trade.Name), T(trade.Titles[level - 1]), level));
+                else sheet.Meter(1, F("menu.work.master", T(trade.Name), T(trade.Titles[level - 1]), level));
             }
         }
         return sheet;
