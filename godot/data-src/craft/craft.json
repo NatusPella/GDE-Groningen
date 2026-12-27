@@ -28,7 +28,21 @@
   {"id": "marina-4", "vehicle": "speedboot", "x": 232.4, "y": 798.8, "heading": 0, "onWater": true},
   {"id": "marina-5", "vehicle": "sloep", "x": 1933.3, "y": -359.7, "heading": 0, "onWater": true},
   {"id": "marina-6", "vehicle": "zeilboot", "x": 31089.7, "y": 11144.1, "heading": 0, "onWater": true},
-  {"id": "marina-7", "vehicle": "kajuitboot", "x": -18218.8, "y": -13180, "heading": 0, "onWater": true}
+  {"id": "marina-7", "vehicle": "kajuitboot", "x": -18218.8, "y": -13180, "heading": 0, "onWater": true},
+    {"id": "fleet-sup", "vehicle": "boot-sup", "x": -352, "y": 452, "heading": 0, "onWater": true},
+    {"id": "fleet-supwit", "vehicle": "boot-supWit", "x": -400, "y": 462, "heading": 0, "onWater": true},
+    {"id": "fleet-sloepgrijs", "vehicle": "boot-sloepGrijs", "x": 160, "y": -724, "heading": 0, "onWater": true},
+    {"id": "fleet-skiff", "vehicle": "boot-skiff", "x": 178, "y": 6546, "heading": 0, "onWater": true},
+    {"id": "fleet-acht", "vehicle": "boot-acht", "x": 1965, "y": -366, "heading": 0, "onWater": true},
+    {"id": "fleet-spits", "vehicle": "boot-spits", "x": 2460.8, "y": -445.4, "heading": 0, "onWater": true},
+    {"id": "fleet-kempenaar", "vehicle": "boot-kempenaar", "x": 2534, "y": -515.1, "heading": 0, "onWater": true},
+    {"id": "fleet-skutsje", "vehicle": "boot-skutsje", "x": -18084, "y": -13253.4, "heading": 0, "onWater": true},
+    {"id": "fleet-zeevracht", "vehicle": "boot-zeeVracht", "x": 23660.5, "y": -12560.4, "heading": 2.34, "onWater": true},
+    {"id": "fleet-zeecontainer", "vehicle": "boot-zeeContainer", "x": 18545.2, "y": -25375.8, "heading": 0, "onWater": true},
+    {"id": "fleet-zeetanker", "vehicle": "boot-zeeTanker", "x": 31324.8, "y": -9682.9, "heading": 2.34, "onWater": true},
+    {"id": "fleet-zeenieuw", "vehicle": "boot-zeeNieuw", "x": 23679, "y": -12244.7, "heading": 0, "onWater": true},
+    {"id": "fleet-zeesleper", "vehicle": "boot-zeeSleper", "x": -22281.4, "y": -18672.8, "heading": 0, "onWater": true},
+    {"id": "farm-bietenrooier", "vehicle": "bietenrooier", "x": -4506, "y": -1483.3, "heading": 0, "onWater": false}
  ],
  "balloonSites": [
   {"id": "eelde", "x": 1826.8, "y": 9431.3},

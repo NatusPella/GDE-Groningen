@@ -58,6 +58,17 @@ public static class RouteTests
     }
 
     [Test]
+    public static void ACarGoesAroundAClosure()
+    {
+        var g = new NavGraph();
+        Road(g, (0, 0), (200, 0), kmh: 15);
+        Road(g, (0, 0), (100, 50), kmh: 80);
+        Road(g, (100, 50), (200, 0), kmh: 80);
+        var router = new Router(g) { Closure = (x, y) => y > 25 ? 600 : 0 };
+        Check.That(!router.Find(new Point(0, 0), new Point(200, 0), TravelMode.Car)!.Points.Contains(new Point(100, 50)), "drives into the closure");
+    }
+
+    [Test]
     public static void GoalNextToAnIslandSnapsToTheReachableNetwork()
     {
         var g = Square();

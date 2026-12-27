@@ -24,7 +24,7 @@ public partial class LanTest : Node
     private int _phase;
     private WorldPos _start;
     private VotePanel _votes = null!;
-    private bool _voted;
+    private bool _voted, _staged;
     private VoteOutcome? _outcome;
     private bool _hosting;
 
@@ -124,6 +124,15 @@ public partial class LanTest : Node
     private void Host()
     {
         if (_lan.OverInternet && _lan.Message?.Id == "multiplayer.hosting_online" && !File.Exists(Signal("code"))) Publish();
+        if (!_staged && _session.Simulation.Players.Count == 2 && _session.Simulation.Find(new PlayerId(2)) is { Position: var at } && at != default)
+        {
+            // something for the guest to see: an ambulance call, a street scene and a ping
+            _staged = true;
+            _session.Simulation.Publish(new Gde.Services.IncidentReported(Gde.Services.ServiceKind.Ambulance, at, new TextKey("services.call.medical")));
+            var scene = _session.Services.Scenes.Start(0, new WorldPos(at.X + 8, at.Y), 0, _lan.Me, new SimContext(_session.Simulation),
+                _session.Simulation.TickCount * Simulation.TickSeconds);
+            Check(scene != 0, "the host put a scene down");
+        }
         switch (_phase)
         {
             case 0 when _session.Simulation.Players.Count == 2 && _phaseTime > 8:
@@ -194,6 +203,11 @@ public partial class LanTest : Node
                 Check(guest.TryGetStatus(out var status) && status.Money > 0 && status.Title.Length > 0, "status replicated");
                 if (!Check(guest.TryGetVehicleNear(me.Position.X + 2.5, me.Position.Y, out var near), "car for the newcomer")) return;
                 Check(_lan.NameOf(new PlayerId(1)) == "Gastvrouw", "names replicated");
+                var services = _lan.Session.Services;
+                var walking = new Gde.Pedestrians.PedestrianView[512];
+                var drawn = guest.CopyWalkers(walking);
+                GD.Print($"guest has {services.Emergency.Units.Length} service vehicles, {services.Scenes.Scenes.Length} street scenes, {drawn} walkers to draw");
+                if (!Check(services.Emergency.Units.Length > 0 && services.Scenes.Scenes.Length > 0 && drawn > 0, "living world mirrored")) return;
                 // the screens read the local simulation: it must show the own wallet, not an empty one
                 Check(_lan.Session.Economy.Wallet.Balance(_lan.Me) == status!.Money, "own state shared");
                 GD.Print($"guest enters {near.Spec} {near.Position.DistanceTo(me.Position):0.0} m away");

@@ -150,6 +150,14 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
         else context.Publish(new Refused(c.Player, Texts.Full));
     }
 
+    /// <summary>A piece of furniture of an old game, on its old spot when that one is free.</summary>
+    public void Import(PlayerId player, string item, string? spot)
+    {
+        if (Piece(item) is not { } def || SpotOf(player, item) is not null) return;
+        if (spot is null || !def.Spots.Contains(spot) || !Fits(player, item, spot)) spot = FreeSpot(player, def);
+        if (spot is not null) Get(player).Placed[item] = spot;
+    }
+
     public void Tick(SimContext context) { }
 
     public JsonNode Save() => SaveJson.Players(_homes, h =>

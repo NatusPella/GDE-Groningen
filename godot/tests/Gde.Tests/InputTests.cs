@@ -144,7 +144,7 @@ public static class InputTests
         Check.That(effect is { Strong: <= 0.6, Weak: <= 0.6 }, "cap");
         Check.That(v.Update(1, 1, 1, 0.01, 0.05, out _) is null, "gap");
         Check.That(v.Update(0, 0, 0, 0.1, 0.2, out var stop) is null && stop, "off stops at once");
-        Check.That(new InputOptions { ReduceMotion = true }.RumbleScale == 0, "reduced motion");
+        Check.That(new InputOptions { Rumble = false }.RumbleScale == 0, "rumble off");
         v.Update(0.2, 0.2, 1, 0.1, 1, out _);
         Check.Equal(0L, Check.Allocated(() => v.Update(0.2, 0.2, 1, 0.016, 1.02, out _)), "per frame");
     }

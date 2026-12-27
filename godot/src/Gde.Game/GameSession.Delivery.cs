@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Economy;
@@ -62,7 +63,7 @@ public sealed class VehicleDelivery(VehicleSystem vehicles, Func<double, double,
     {
         _placed.Clear();
         // through text: a value read from a file and one made here do not have the same type
-        foreach (var row in JsonNode.Parse(data.ToJsonString())!.AsArray())
-            _placed[row![0]!.GetValue<int>()] = row[1]!.GetValue<long>();
+        foreach (var row in data.Items())
+            _placed[row.At(0).Int()] = row.At(1).Long();
     }
 }

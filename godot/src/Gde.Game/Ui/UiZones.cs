@@ -18,8 +18,7 @@ public static partial class UiZones
     public static bool Adopt(Label label, UiZone zone, int size = UiTheme.TextSize)
     {
         if (!Zones.TryGetValue(zone, out var box) || !GodotObject.IsInstanceValid(box)) return false;
-        label.RemoveThemeConstantOverride("outline_size");
-        label.RemoveThemeColorOverride("font_outline_color");
+        label.ThemeTypeVariation = "";
         label.RemoveThemeColorOverride("font_color");
         label.AddThemeFontOverride("font", UiTheme.BodyBold);
         label.AddThemeFontSizeOverride("font_size", size);
@@ -37,7 +36,6 @@ public static partial class UiZones
         if (!Zones.TryGetValue(zone, out var box) || !GodotObject.IsInstanceValid(box)) return false;
         content.GetParent()?.RemoveChild(content);
         var plate = content as PanelContainer ?? UiTheme.Card(content);
-        plate.Theme = UiTheme.Theme;
         plate.MouseFilter = Control.MouseFilterEnum.Ignore;
         plate.SizeFlagsHorizontal = box.SizeFlagsHorizontal;
         box.AddChild(new Follow(plate, shown ?? (() => content.Visible)) { Name = "follow" });

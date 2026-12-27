@@ -5,6 +5,12 @@ using Godot;
 
 namespace Gde.Game.VehicleModels;
 
+/// <summary>Sees every vehicle of a fleet where it is drawn, in world coordinates (x east, y south).</summary>
+public interface IFleetWatcher
+{
+    void See(long id, VehicleSpec spec, double x, double y, double up, double heading, VehicleLights lights);
+}
+
 /// <summary>
 /// Draws any mix of moving vehicles: one multimesh per model and level of detail, smoothed between two simulation ticks.
 /// <para>Per tick: <see cref="Begin"/>, then <see cref="Set"/> for everything that exists. Per frame: <see cref="Draw"/>.</para>
@@ -16,7 +22,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear);
 
     private sealed class Batch
     {
@@ -28,6 +34,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private Dictionary<long, float> _spin = [], _spinNext = [];
     private readonly Dictionary<(string, bool Rider, VehicleLod), Batch> _batches = [];
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
+    private readonly Dictionary<(string, Cargo), Batch> _loads = [];
+
+    public VehicleSpec Spec(string model) => catalog[model];
 
     public void Begin()
     {
@@ -40,8 +49,20 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="speed">Metres per second, turns the wheels; a plane or helicopter rotor turns while <paramref name="speed"/> is not 0.</param>
     /// <param name="steer">Front wheel angle in radians, positive to the left.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
-        VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit);
+        VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear);
+
+    /// <summary>Shows every vehicle to a watcher, smoothed between two ticks as <see cref="Draw"/> does.</summary>
+    public void Watch(IFleetWatcher watcher, float blend)
+    {
+        foreach (var (id, now) in _current)
+        {
+            var was = _previous.TryGetValue(id, out var p) ? p : now;
+            watcher.See(id, catalog[now.Model], was.Position.X + (now.Position.X - was.Position.X) * blend,
+                was.Position.Y + (now.Position.Y - was.Position.Y) * blend, was.Position.Height + (now.Position.Height - was.Position.Height) * blend,
+                was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend, now.Lights);
+        }
+    }
 
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in, the same for host and guest.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
@@ -64,6 +85,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     {
         foreach (var batch in _batches.Values) batch.Count = 0;
         foreach (var batch in _kits.Values) batch.Count = 0;
+        foreach (var batch in _loads.Values) batch.Count = 0;
         _spinNext.Clear();
         float far = FarDistance * FarDistance, max = MaxDistance * MaxDistance;
         foreach (var (id, now) in _current)
@@ -81,14 +103,24 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var turned = _spin.GetValueOrDefault(id);
             if (!spec.Flies) turned += (float)(now.Speed * delta) / Models.WheelRadius(spec);
             else if (now.Speed != 0) turned += (float)delta * 24;
-            turned %= MathF.Tau;
+            // two turns, so the pedals that go at half the pace do not jump
+            turned %= 2 * MathF.Tau;
             _spinNext[id] = turned;
             var multimesh = batch.Mesh;
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
             multimesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), at));
-            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer));
+            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer, now.Arm, now.Wear));
             batch.Count++;
+            // the load follows from the number the trailer has everywhere, so it needs no state of its own
+            if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)
+            {
+                var load = LoadFor(spec, cargo);
+                if (load.Count == load.Mesh.InstanceCount) Grow(load.Mesh);
+                load.Mesh.SetInstanceTransform(load.Count, multimesh.GetInstanceTransform(batch.Count - 1));
+                load.Mesh.SetInstanceCustomData(load.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
+                load.Count++;
+            }
             if (now.Kit == TuningParts.None || distance > far) continue;
             var kit = KitFor(spec, now.Kit);
             if (kit.Count == kit.Mesh.InstanceCount) Grow(kit.Mesh);
@@ -99,6 +131,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         (_spin, _spinNext) = (_spinNext, _spin);
         foreach (var batch in _batches.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
         foreach (var batch in _kits.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
+        foreach (var batch in _loads.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
     }
 
     // resizing a multimesh empties it, so the drawn instances are carried over
@@ -119,6 +152,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 
     private Batch KitFor(VehicleSpec spec, TuningParts parts) =>
         _kits.TryGetValue((spec.Id, parts), out var batch) ? batch : _kits[(spec.Id, parts)] = Add(Models.Kit(spec, parts), true);
+
+    private Batch LoadFor(VehicleSpec spec, Cargo cargo) =>
+        _loads.TryGetValue((spec.Id, cargo), out var batch) ? batch : _loads[(spec.Id, cargo)] = Add(Models.Load(spec, cargo), false);
 
     private Batch Add(Mesh shape, bool shadow)
     {

@@ -41,6 +41,15 @@ public sealed class RoadRouter
 
     public NavNode Node(int index) => _graph.Nodes[index];
 
+    /// <summary>The fastest road out of this node, m/s.</summary>
+    public double SpeedAt(int node)
+    {
+        double best = 0;
+        var leaving = _graph.Outgoing(node);
+        for (var i = 0; i < leaving.Count; i++) best = Math.Max(best, _graph.Edges[leaving[i]].SpeedMps);
+        return best;
+    }
+
     /// <summary>The node at this spot, or -1.</summary>
     public int NodeAt(NavNode spot) => _graph.FindNode(spot.X, spot.Y);
 

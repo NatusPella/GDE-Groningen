@@ -112,18 +112,23 @@ public partial class CombatView : Node
 
     private void SendAttack() => Send(new AttackCommand(_me, _attack, Aim, false, _speed, AimDistance()));
 
-    public override void _UnhandledInput(InputEvent happened)
+    /// <summary>Releasing always counts, also when a menu or a game opened in between.</summary>
+    public void Release(InputEvent happened)
+    {
+        if (!_attack || !GameInput.Shared.Released(happened, "foot_attack")) return;
+        _attack = false;
+        SendAttack();
+    }
+
+    /// <summary>
+    /// The weapon keys. The game calls this only on foot and when nothing else wants the key, so it is no input
+    /// callback of its own: a child node would take the keys before the game sees them.
+    /// </summary>
+    public bool Press(InputEvent happened)
     {
         var input = GameInput.Shared;
         bool Is(string action) => input.Pressed(happened, action);
-        // releasing always counts, also when a menu opened in between
-        if (input.Released(happened, "foot_attack") && _attack)
-        {
-            _attack = false;
-            SendAttack();
-            return;
-        }
-        if (_blocked || Downed || (happened is InputEventMouseButton && Input.MouseMode != Input.MouseModeEnum.Captured)) return;
+        if (_blocked || Downed || (happened is InputEventMouseButton && Input.MouseMode != Input.MouseModeEnum.Captured)) return false;
         if (Is("foot_attack") && !_driving)
         {
             _attack = true;
@@ -131,7 +136,7 @@ public partial class CombatView : Node
         }
         else if (Is("foot_weapon_next") || Is("foot_weapon_prev"))
         {
-            if (_wheelWait > 0) return;
+            if (_wheelWait > 0) return true;
             _wheelWait = WheelCooldown;
             Send(new CycleWeaponCommand(_me, Is("foot_weapon_next") ? 1 : -1));
         }
@@ -141,10 +146,19 @@ public partial class CombatView : Node
         {
             var slot = 0;
             while (slot < 4 && !Is("foot_weapon_" + (slot + 1))) slot++;
-            if (slot == 4 || !SlotKeys) return;
+            if (slot == 4 || !SlotKeys) return false;
             Send(new WeaponSlotCommand(_me, slot + 1));
         }
-        GetViewport().SetInputAsHandled();
+        return true;
+    }
+
+    /// <summary>A saved game was loaded: what lay on the street and what was held down belong to the old one.</summary>
+    public void Reset()
+    {
+        foreach (var drop in _drops) drop.Model.QueueFree();
+        _drops.Clear();
+        _attack = _block = _blockSent = false;
+        _sendSettings = true;
     }
 
     private Drop? Reachable()
@@ -200,9 +214,13 @@ public partial class CombatView : Node
             case NpcHit npc when _around.TryLocate(npc.Target, out var where):
                 _effects.BodyHit(where, npc.DirX, npc.DirY, _options.ShowGore, npc.Lethal);
                 break;
+            case Gde.Pedestrians.PedestrianRunOver run:
+                _effects.BodyHit(run.Where, run.DirX, run.DirY, _options.ShowGore && run.Speed >= Gde.Pedestrians.PedestrianSystem.FlingSpeed, run.Dead);
+                break;
             case PlayerHurt { Blocked: false, Kind: DamageKind.Melee or DamageKind.Bullet or DamageKind.Vehicle or DamageKind.Blast } hurt
                 when PositionOf(hurt.Player) is { } body:
-                _effects.BodyHit(body, hurt.DirX, hurt.DirY, _options.ShowGore, false);
+                // a police bullet (nobody's, hence By is null) never draws blood
+                _effects.BodyHit(body, hurt.DirX, hurt.DirY, _options.ShowGore && (hurt.By is not null || hurt.Kind != DamageKind.Bullet), false);
                 break;
             case Explosion blast:
                 _effects.Explosion(blast.Where, blast.Carbid);

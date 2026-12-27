@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Core;
+using Gde.Game.Characters;
 using Gde.Game.Multiplayer;
 using Gde.Net.Online;
 using Gde.Story;
@@ -43,8 +44,12 @@ public partial class Main
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
-        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe };
+        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe, Surface = SurfaceUnder };
+        // the walkers a guest hits are the host's
+        _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;
+        _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
         AddChild(new VotePanel(_lan!, _texts));
+        AddChild(new LobbyPanel(_lan!, _texts, () => _hud?.SetMenu(false)));
         AddChild(_social = new SocialPanel(_lan!, _texts));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
@@ -75,7 +80,10 @@ public partial class Main
         {
             _guestEntered = false;
             RebindScreenToMe();
+            // what was earned there is in the own game again: keep it
+            SaveNow();
         }
+        if (_lan.TakeOwnGame() is { } own) _hud?.KeepOwnGame(own);
         if (_lan.Message is { } message && message != _lanMessage)
         {
             _lanMessage = message;
@@ -99,6 +107,7 @@ public partial class Main
             // no movement before the host has given this player a place
             if (!guest.TryGetMe(out var me)) continue;
             _lan.Mirror!.Step();
+            _servicesView?.TickEmergency();
             if (!_guestEntered)
             {
                 RebindScreenToMe();
@@ -114,7 +123,8 @@ public partial class Main
             else if (guest.TryGetMyVehicle(out var mine))
             {
                 var (throttle, steer, brake) = Driving();
-                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, Sprint: Held("vehicle_boost")));
+                var (arm, bucket) = LoaderKeys(mine.Spec);
+                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);
@@ -128,7 +138,12 @@ public partial class Main
         _guestEvents.Clear();
         _lan.DrainEvents(_guestEvents);
         _counter?.OnEvents(_guestEvents);
-        foreach (var happened in _guestEvents) Handle(happened);
+        foreach (var happened in _guestEvents)
+        {
+            Handle(happened);
+            // the host does this from its own tick
+            _servicesView?.Handle(happened);
+        }
     }
 
     // the screens were built for the player of an offline game: build them again for the seat the host gave
@@ -144,6 +159,7 @@ public partial class Main
     private void EnterGuestWorld(WorldPos at)
     {
         _guestEntered = true;
+        _posture = default;
         Relocate(at);
     }
 
@@ -152,7 +168,17 @@ public partial class Main
         if (!_guestEntered) return;
         var inCabin = InCabin && _lan!.Guest!.TryGetMyVehicle(out var mine) && Gde.Game.Driving.CockpitView.HasCabin(_session.VehicleCatalog[mine.Spec])
             ? mine.Id.Value : 0;
-        _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), inCabin);
+        _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), _policeView, _sirens,
+            out _sirenCount, inCabin);
+        _walkerCount = _lan.Guest.CopyWalkers(_walkers);
+        for (var i = 0; i < _walkerCount; i++)
+        {
+            var w = _walkers[i];
+            _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
+            _people.Casual(w.Id.Value, w.Role);
+        }
+        _street.FillActors(_people);
+        StoryTick();
         _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 
@@ -160,9 +186,10 @@ public partial class Main
     {
         if (_hud is null || !_lan!.Guest!.TryGetStatus(out var status)) return;
         _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(status.Hour));
-        _hud.Show(null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
-        _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
+        _hud.Show(Startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         Beacon(status.Target);
+        if (_nav is not null) _nav.Objective = status.Target;
         _hud.Target(status.Target, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);
@@ -180,9 +207,10 @@ public partial class Main
         if (_craft?.Active ?? false) return null;
         if (!guest.TryGetStatus(out var status)) return null;
         var near = status.Near;
+        if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
-        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
+        if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(_session.StoryWorld.PressFor(Me)));
         if (guest.TryGetMyVehicle(out var mine))
         {
             if (Math.Abs(mine.Speed) >= 1.5) return null;

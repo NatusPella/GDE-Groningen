@@ -57,6 +57,7 @@ public sealed class BusinessCatalog
     public required ChainRules Chain { get; init; }
     public required WagonRules Wagon { get; init; }
     public required HerdRules Herds { get; init; }
+    public required CateringRules Catering { get; init; }
 
     public static BusinessCatalog Load(string directory)
     {
@@ -78,6 +79,7 @@ public sealed class BusinessCatalog
             Chain = Get<ChainRules>("chain.json"),
             Wagon = Get<WagonRules>("wagon.json"),
             Herds = Get<HerdRules>("herds.json"),
+            Catering = Get<CateringRules>("catering.json"),
         };
         catalog.Validate();
         return catalog;

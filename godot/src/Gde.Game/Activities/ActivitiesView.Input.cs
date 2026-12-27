@@ -51,7 +51,9 @@ public sealed partial class ActivitiesView
         _aimedFrom = null;
     }
 
-    private static bool Charged(ActivityRun run) => run is GolfRun or PenaltyRun;
+    private static bool Charged(ActivityRun run) => run is GolfRun or ClosestRun or PenaltyRun;
+
+    private int _bait;
 
     private void SendControls(double delta, ActivityRun run)
     {
@@ -66,6 +68,17 @@ public sealed partial class ActivitiesView
                 break;
             case GolfRun golf:
                 FaceTarget(golf);
+                _aim.Yaw += Move().X * TurnRate * delta;
+                _aim.Release = Math.Clamp(_aim.Release + Move().Y * 1.2 * delta, -1, 1);
+                break;
+            case ClosestRun closest:
+                // face the basket once, before the first throw
+                if (closest.Thrown == 0 && _aimedFrom is null)
+                {
+                    var first = _system.Data.Courses.Discgolf[0];
+                    _aimedFrom = (0, first.Tee);
+                    _aim.Yaw = Math.Atan2(first.Basket.Y - first.Tee.Y, first.Basket.X - first.Tee.X);
+                }
                 _aim.Yaw += Move().X * TurnRate * delta;
                 _aim.Release = Math.Clamp(_aim.Release + Move().Y * 1.2 * delta, -1, 1);
                 break;
@@ -138,6 +151,13 @@ public sealed partial class ActivitiesView
     public bool HandleInput(InputEvent happened)
     {
         if (happened is InputEventMouseMotion || Pressed(happened, "pause")) return false;
+        // the camera is this screen's own choice, for a guest too
+        if (_scene.Director is { } director && Pressed(happened, "minigame_pick_3"))
+        {
+            director.NextMode();
+            Toast(T("activitiesui.camera." + (int)director.Mode));
+            return true;
+        }
         if (_system.RunOf(_me) is { } run) return RunInput(run, happened);
         if (_frame.Kind != SceneKind.None)
         {
@@ -208,9 +228,12 @@ public sealed partial class ActivitiesView
         switch (run)
         {
             case CarbidRun when primary: Press(Buttons.Primary, a: _aim.Yaw, b: _aim.Lift); break;
-            case DiscGolfRun when Picked(happened, "minigame_pick_", 3) is >= 0 and var disc: _aim.Disc = disc; break;
+            case DiscGolfRun or ClosestRun when Picked(happened, "minigame_pick_", 3) is >= 0 and var disc: _aim.Disc = disc; break;
             case CarillonRun when Picked(happened, "carillon_bell_", 8) is >= 0 and var bell: Press(Buttons.Primary, bell); break;
             case FishingRun when primary: Press(Buttons.Primary); break;
+            case FishingRun when Pressed(happened, "minigame_pick_1"): _send(new BuyTackle(_me, TackleItem.Rod)); break;
+            case FishingRun when Pressed(happened, "minigame_pick_2"): _send(new BuyTackle(_me, TackleItem.Line)); break;
+            case FishingRun when Pressed(happened, "minigame_pick_3"): _send(new BuyTackle(_me, TackleItem.Bait, _bait++ % Tackle.Baits.Length)); break;
             case PancakeRun when Picked(happened, "pancake_pan_", 3) is >= 0 and var pan: Press(Buttons.Primary, pan); break;
             case PancakeRun when Picked(happened, "pancake_topping_", 4) is >= 0 and var topping: Press(Buttons.Secondary, topping); break;
             case SwimRun when Pressed(happened, "minigame_left"): Press(Buttons.Left); break;

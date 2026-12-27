@@ -13,7 +13,6 @@ public sealed class InputOptions
     public bool LatchSneak { get; set; }
     public bool Rumble { get; set; } = true;
     public double RumbleStrength { get; set; } = 1;
-    public bool ReduceMotion { get; set; }
     public bool InvertY { get; set; }
     public bool InvertPadY { get; set; }
     public double MouseSensitivity { get; set; } = 1;
@@ -26,7 +25,7 @@ public sealed class InputOptions
     public bool Latched(Latch latch) => latch switch { Latch.Run => LatchRun, Latch.Aim => LatchAim, Latch.Sneak => LatchSneak, _ => false };
 
     /// <summary>Factor for every vibration; 0 is off.</summary>
-    public double RumbleScale => Rumble && !ReduceMotion ? RumbleStrength : 0;
+    public double RumbleScale => Rumble ? RumbleStrength : 0;
 
     /// <summary>Puts values from a damaged or hand-edited file back in range.</summary>
     public InputOptions Clean()

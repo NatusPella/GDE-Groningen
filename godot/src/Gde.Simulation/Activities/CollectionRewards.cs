@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Gde.Core;
@@ -74,14 +75,14 @@ public sealed class CollectionRewardSystem(IReadOnlyList<CollectionReward> rewar
     public void Load(JsonNode node)
     {
         Reset();
-        foreach (var n in node["have"]!.AsArray())
+        foreach (var n in node["have"].Items())
         {
-            var player = n!["player"]!.GetValue<int>();
+            var player = n["player"].Int();
             if (!_have.TryGetValue(player, out var sources)) _have[player] = sources = new(StringComparer.Ordinal);
-            sources[n["source"]!.GetValue<string>()] = new(n["items"]!.AsArray().Select(i => i!.GetValue<string>()), StringComparer.Ordinal);
+            sources[n["source"].Text()] = new(n["items"].Items().Select(i => i.Text()), StringComparer.Ordinal);
         }
-        foreach (var n in node["earned"]!.AsArray())
-            _earned[n!["player"]!.GetValue<int>()] = new(n["rewards"]!.AsArray().Select(i => i!.GetValue<string>()), StringComparer.Ordinal);
+        foreach (var n in node["earned"].Items())
+            _earned[n["player"].Int()] = new(n["rewards"].Items().Select(i => i.Text()), StringComparer.Ordinal);
     }
 
     public void Reset()

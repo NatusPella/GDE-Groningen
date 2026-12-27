@@ -11,8 +11,12 @@ namespace Gde.Game.Ui;
 /// </summary>
 public partial class Hud
 {
-    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed) _goalKey;
+    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed, string Progress) _goalKey;
     private GoalView? _goalView;
+    private string _progress = "";
+
+    /// <summary>What the running mission counts: how far, how long still and what the damage costs.</summary>
+    public void Progress(string text) => _progress = text;
 
     private void ShowGoal(in HudInput input)
     {
@@ -21,7 +25,7 @@ public partial class Hud
         var step = story?.CurrentStep(_systems!.Player);
         // the pushed text carries the distance, which changes all the time: only used without a story
         var pushed = run is null && step is null ? input.ObjectiveText : null;
-        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed);
+        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed, run is null ? "" : _progress);
         if (key != _goalKey)
         {
             _goalKey = key;
@@ -35,9 +39,9 @@ public partial class Hud
         if (run is not null)
         {
             var stage = run.Current;
-            var sub = "";
+            var sub = _progress;
             if (stage is { Kind: StageKind.Choice, Question: { } question })
-                sub = T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
+                sub += (sub.Length > 0 ? "\n" : "") + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
             var (done, total) = HudText.Dots(run.Stage, run.Step.Stages.Length);
             return new GoalView(HudIcon.Mission, T(stage.Label ?? run.Step.Title), sub, done, total);
         }

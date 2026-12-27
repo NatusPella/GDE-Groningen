@@ -27,9 +27,10 @@ public partial class Main
     private bool OnBus => _session.Buses?.Riding(Me) is not null;
 
     /// <summary>Something else moves the player: a train, a bus, a balloon, a glider or a pigeon.</summary>
-    private bool Carried => OnTrain || OnBus || _craft?.Balloon is not null || (_transport?.Carries ?? false);
+    private bool OnJourney => _session.Journeys.Of(Me) is not null || (_transport?.Journey is not null);
+    private bool Carried => OnTrain || OnBus || OnJourney || _craft?.Balloon is not null || (_transport?.Carries ?? false);
 
-    private void SetupPlayer(double x, double y, Dictionary<string, string> args)
+    private void SetupPlayer(double x, double y, Dictionary<string, string> args, bool atHome)
     {
         _autoSpeed = Number(args, "--speed", 25);
         _walker = new Node3D { Visible = false };
@@ -39,6 +40,11 @@ public partial class Main
         if (!_manual) _car.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.8f, 1.2f, 4.2f) }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.05f, 0.05f) } });
         AddChild(_car);
 
+        if (atHome)
+        {
+            StartAtHome();
+            return;
+        }
         (_x, _y) = (x, y);
         _z = _walkZ = _session.World.GroundHeight(x, y);
         (_walkX, _walkY) = (x + 2.5, y);
@@ -52,6 +58,17 @@ public partial class Main
         _session.Simulation.Enqueue(new MoveCommand(Me, new WorldPos(_x, _y), Math.PI / 2 - _heading));
         if (args.ContainsKey("--at")) _driving = false;
         else _session.Simulation.Enqueue(new EnterVehicle(Me, own.Id));
+    }
+
+    private void StartAtHome()
+    {
+        (_walkX, _walkY, _walkZ) = (HomeStart.WalkX, HomeStart.WalkY, _session.World.GroundHeight(HomeStart.WalkX, HomeStart.WalkY));
+        _heading = _cameraYaw = Math.PI / 2 - HomeStart.WalkAngle;
+        _walker.Rotation = new Vector3(0, (float)_heading, 0);
+        (_x, _y, _z) = (HomeStart.CarX, HomeStart.CarY, _session.World.GroundHeight(HomeStart.CarX, HomeStart.CarY));
+        (_previousX, _previousY) = (_x, _y);
+        _session.Vehicles.Spawn("escapade", HomeStart.CarX, HomeStart.CarY, HomeStart.CarAngle);
+        _session.Simulation.Enqueue(new MoveCommand(Me, Focus, HomeStart.WalkAngle));
     }
 
     private bool Held(string action) => _manual && !Capturing && _input.Held(action);
@@ -74,12 +91,20 @@ public partial class Main
         {
             _accumulator -= Simulation.TickSeconds;
             Steer();
+            var before = _session.Simulation.TickCount;
             if (_lan is null) _session.Step();
             else _lan.Tick();
-            AfterTick();
+            FrameProbe.Mark(FramePart.World);
+            // no step (no host yet): the events of the last one must not happen again
+            if (_session.Simulation.TickCount != before) AfterTick();
+            FrameProbe.Mark(FramePart.Fill);
         }
         Follow(delta);
     }
+
+    // game/js/laadarm.js: Z lifts, X lowers, comma and period tip the bucket
+    private (double Arm, double Bucket) LoaderKeys(string vehicle) => vehicle != "laadmachine" ? default :
+        ((Held("vehicle_seat") ? 1 : 0) - (Held("vehicle_trailer") ? 1 : 0), (Held("vehicle_gear_down") ? 1 : 0) - (Held("vehicle_gear_up") ? 1 : 0));
 
     /// <summary>What the player wants this tick.</summary>
     private void Steer()
@@ -91,7 +116,8 @@ public partial class Main
         else if (MyVehicle is not null)
         {
             var (throttle, steer, brake) = Driving();
-            Send(new DriveCommand(Me, HeldThrottle(throttle, brake), steer, brake, Sprint: Held("vehicle_boost")));
+            var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
+            Send(new DriveCommand(Me, HeldThrottle(throttle, brake), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
         }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
@@ -130,53 +156,6 @@ public partial class Main
 
     private ReadOnlySpan<Solid> Solids() => _solids.AsSpan(0, _fleet.CopySolids(_solids, _walkX, _walkY));
 
-    private void Walk(double delta)
-    {
-        _walkSpeed = 0;
-        StepStance(delta);
-        if (_driving || Carried || Capturing || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false)) return;
-        var (side, forward) = _manual ? _input.Move() : default;
-        if (_demo) forward = 1;
-        var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
-        if (length < 0.05)
-        {
-            // a car that stops on top of somebody: they step out of it
-            double px = _walkX, py = _walkY;
-            if (OnFoot.PushOut(ref px, ref py, _walkZ, Solids())) WalkTo(px, py);
-            return;
-        }
-        var angle = _cameraYaw + Math.Atan2(-side, forward);
-        var speed = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : Held("foot_run") ? 5.5 : 2.4) * (_combat?.WalkFactor ?? 1) * length;
-        var pace = speed * delta;
-        double dx = Math.Sin(angle) * pace, dy = Math.Cos(angle) * pace;
-        _walker.Rotation = new Vector3(0, (float)angle, 0);
-        _heading = angle;
-        _walkSpeed = speed;
-        if (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false) return;
-        var (tx, ty) = (_walkX + dx, _walkY + dy);
-        // along the side of a vehicle, never through it
-        OnFoot.PushOut(ref tx, ref ty, _walkZ, Solids());
-        WalkTo(tx, ty);
-    }
-
-    private void WalkTo(double x, double y)
-    {
-        double dx = x - _walkX, dy = y - _walkY, step = Math.Sqrt(dx * dx + dy * dy);
-        if (step < 1e-4) return;
-        // the body reaches a little further than the step
-        var reach = 1 + 0.4 / Math.Max(step, 1e-3);
-        double toX = _walkX + dx * reach, toY = _walkY + dy * reach;
-        var terrain = _session.World.Terrain!;
-        var clear = _session.World.Clear(_walkX, _walkY, toX, toY) && terrain.Clear(_walkX, _walkY, toX, toY);
-        var allowed = OnFoot.StepAllowed(
-            _session.StoryWorld.OpenArea(Me)?.Contains(new WorldPos(x, y)) ?? false,
-            clear, clear && terrain.CanWalk(_walkX, _walkY, toX, toY, _walkZ),
-            terrain.InBuilding(_walkX, _walkY), terrain.CanStand(toX, toY, _walkZ));
-        if (!allowed) return;
-        (_walkX, _walkY) = (x, y);
-        _walkZ = terrain.GroundHeight(_walkX, _walkY, _walkZ);
-    }
-
     private void FollowRoute(double delta)
     {
         _travelled += _autoSpeed * Math.Min(delta, 0.05);
@@ -206,28 +185,38 @@ public partial class Main
         if (EyeCamera()) return;
         var yaw = _manual ? _cameraYaw : _heading;
         var body = _driving ? _car.Position : _walker.Position;
-        var distance = _driving || OnTrain || OnBus ? 14f : 6f;
+        var distance = _driving || OnTrain || OnBus || OnJourney ? 14f : 6f;
         var pitch = _manual ? _cameraPitch : 0.46;
-        var focus = body + Vector3.Up * 1.2f;
+        var pivot = body + Vector3.Up * 1.2f;
         Vector3 Back(double tilt) => new((float)(-Math.Sin(yaw) * Math.Cos(tilt)), (float)Math.Sin(tilt), (float)(-Math.Cos(yaw) * Math.Cos(tilt)));
-        var wanted = focus + Back(pitch) * distance;
+        var wanted = pivot + Back(pitch) * distance;
         if (_manual)
         {
-            var (arm, tilt) = OnFoot.CameraArm(distance, pitch, (d, p) => Unwalled(focus + Back(p) * (float)d), (d, p) => InVehicle(focus + Back(p) * (float)d));
-            wanted = focus + Back(tilt) * (float)arm;
+            // one cast per pitch: how far the arm gets before a wall
+            double cast = double.NaN, reach = 0;
+            var (arm, tilt) = OnFoot.CameraArm(distance, pitch, (d, p) =>
+            {
+                if (p != cast)
+                {
+                    cast = p;
+                    reach = (Unblocked(pivot, pivot + Back(p) * (distance + 0.3f)) - pivot).Length() + 1e-3;
+                }
+                return d <= reach;
+            }, (d, p) => InVehicle(pivot + Back(p) * (float)d));
+            wanted = pivot + Back(tilt) * (float)arm;
         }
-        _camera.Position = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
-        // easing towards it may cut a corner: then jump
-        if (_manual && (!Unwalled(_camera.Position) || InVehicle(_camera.Position))) _camera.Position = wanted;
-        // the camera never goes under the ground behind the player
-        var floor = (float)_session.World.Terrain!.TerrainHeight(_camera.Position.X + _originX, _camera.Position.Z + _originY) + 0.5f;
+        var eased = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
+        _camera.Position = Unblocked(pivot, eased);
+        // easing towards it may cut through a vehicle: then jump
+        if (_manual && InVehicle(_camera.Position)) _camera.Position = wanted;
+        // the camera never goes under the ground behind the player, and hovers above water
+        var terrain = _session.World.Terrain!;
+        double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
+        var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : terrain.TerrainHeight(cx, cy) + 0.5);
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         _camera.LookAt(body + Vector3.Up * 1.5f);
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
-
-    // no wall between the player and this point of the scene
-    private bool Unwalled(Vector3 at) => _session.World.Clear(FocusX, FocusY, at.X + _originX, at.Z + _originY);
 
     // on foot, the own car is as solid to the camera as any other
     private bool InVehicle(Vector3 at) => !_driving && OnFoot.Inside(at.X + _originX, at.Z + _originY, at.Y, Solids());
@@ -259,7 +248,13 @@ public partial class Main
         _cameraYaw = _heading;
         _director?.Reset();
         _nav?.AfterLoad();
+        _combat?.Reset();
+        _retry = null;
+        // the simulation does not save how angry drivers may get: tell it again
+        _rageTold = default;
         // the world around the new place loads behind the loading message
         _ready = false;
+        // a save of another seat: the screens are built for that one, after this click is done
+        if (Me != _screenPlayer) Callable.From(RebindScreenToMe).CallDeferred();
     }
 }

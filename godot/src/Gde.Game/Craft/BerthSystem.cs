@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Vehicles;
@@ -10,7 +11,7 @@ namespace Gde.Game.Craft;
 /// </summary>
 public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicleWorld world) : ISystem
 {
-    private const double Near = 600, SearchStep = 12, SearchRadius = 240;
+    private const double Near = 600, Ahead = 900, SearchStep = 12, SearchRadius = 240;
     private static readonly double[] Turns = [0, 0.4, -0.4, Math.PI / 2, -Math.PI / 2];
     private readonly bool[] _placed = new bool[berths.Length];
 
@@ -31,6 +32,16 @@ public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicle
                     Place(berths[i]);
                 }
         }
+    }
+
+    /// <summary>Has the ground of the berths that come up next read, so that placing a boat does not wait for the disk.</summary>
+    public bool Prefetch(Gde.Terrain.TerrainWorld terrain, WorldPos at)
+    {
+        var ready = true;
+        for (var i = 0; i < berths.Length; i++)
+            if (!_placed[i] && Math.Abs(berths[i].X - at.X) < Ahead && Math.Abs(berths[i].Y - at.Y) < Ahead)
+                ready &= terrain.Ready(berths[i].X, berths[i].Y);
+        return ready;
     }
 
     private void Place(Berth berth)
@@ -78,9 +89,9 @@ public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicle
     public void Load(JsonNode data)
     {
         Array.Clear(_placed);
-        foreach (var id in data.AsArray())
+        foreach (var id in data.Items())
         {
-            var i = Array.FindIndex(berths, b => b.Id == id!.GetValue<string>());
+            var i = Array.FindIndex(berths, b => b.Id == id.Text());
             if (i >= 0) _placed[i] = true;
         }
     }

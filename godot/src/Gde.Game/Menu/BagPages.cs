@@ -1,3 +1,4 @@
+using Gde.Combat;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Business;
@@ -25,7 +26,8 @@ public sealed class BagPages(EconomyCatalog catalog, ShopSystem shop, GarageSyst
         {
             if (item.Kind != "weapon" || !shop.HasWeapon(Me, item.Id)) continue;
             any = true;
-            sheet.Line(item.Melee ? T(item.Name) : F("menu.bag.weapon", T(item.Name), shop.Ammo(Me, item.Id)));
+            sheet.Line(item.Melee ? T(item.Name) : F("menu.bag.weapon", T(item.Name), shop.Ammo(Me, item.Id)),
+                new Choice(T("menu.bag.hold"), new SelectWeaponCommand(Me, item.Id)));
         }
         if (!any) sheet.Line(T("menu.bag.none"));
 

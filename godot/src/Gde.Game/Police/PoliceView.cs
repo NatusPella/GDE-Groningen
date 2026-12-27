@@ -49,6 +49,8 @@ public partial class PoliceView : Node3D
                 mat.Box(x, 0.1f, -3.3f + i * 0.31f, 0.04f, 0.12f, 0.04f, 0xc7cbd0);
         _spikes = Many(mat.Build(material), 4);
 
+        _streaks = Many(new BoxMesh { Size = new Vector3(0.03f, 0.03f, 1), Material = Flat(new Color(1, 0.92f, 0.6f, 0.8f)) }, MaxTracers);
+
         var beam = new CylinderMesh { TopRadius = 0.4f, BottomRadius = 5.5f, Height = 1, RadialSegments = 16, CapTop = false, CapBottom = false };
         var ring = new TorusMesh { InnerRadius = 0.96f, OuterRadius = 1, Rings = 48, RingSegments = 4 };
         for (var i = 0; i < MaxHelis; i++)
@@ -65,6 +67,10 @@ public partial class PoliceView : Node3D
             _lights[i] = light;
         }
     }
+
+    private const int MaxMounted = 16;
+    private readonly List<(int Coat, WorldPos At, double Heading)> _mounted = [];
+    private readonly MultiMesh?[] _horses = new MultiMesh?[3];
 
     private static StandardMaterial3D Flat(Color color) => new()
     {
@@ -92,12 +98,44 @@ public partial class PoliceView : Node3D
         _spikes.VisibleInstanceCount = n;
     }
 
+    private const int MaxTracers = 16;
+    private const double TracerSeconds = 0.12;
+    private readonly (WorldPos From, WorldPos To, double Until)[] _tracers = new (WorldPos, WorldPos, double)[MaxTracers];
+    private int _nextTracer;
+    private MultiMesh _streaks = null!;
+
+    /// <summary>A short streak from the officer's window towards where they aimed.</summary>
+    public void Shot(WorldPos from, WorldPos to, double now, float ground)
+    {
+        _tracerGround = ground;
+        _tracers[_nextTracer++ % MaxTracers] = (from, to, now + TracerSeconds);
+    }
+
+    private float _tracerGround;
+
+    private void DrawTracers(double originX, double originY, double time, float ground)
+    {
+        var n = 0;
+        foreach (var (from, to, until) in _tracers)
+        {
+            if (until <= time) continue;
+            var a = new Vector3((float)(from.X - originX), ground + 1.12f, (float)(from.Y - originY));
+            var b = new Vector3((float)(to.X - originX), ground + 1.12f, (float)(to.Y - originY));
+            var along = b - a;
+            if (along.LengthSquared() < 0.01f) continue;
+            var basis = Basis.LookingAt(along.Normalized()).ScaledLocal(new Vector3(1, 1, along.Length()));
+            _streaks.SetInstanceTransform(n++, new Transform3D(basis, (a + b) / 2));
+        }
+        _streaks.VisibleInstanceCount = n;
+    }
+
     public void Begin()
     {
         _spots.Clear();
         foreach (var heli in _helis) _spots[heli.Id] = heli.Spot;
         _helis.Clear();
         _blocks.Clear();
+        _mounted.Clear();
     }
 
     /// <summary>
@@ -111,6 +149,9 @@ public partial class PoliceView : Node3D
             case PoliceUnitKind.Motor:
                 fleet.Set(id, "stormvogel", ground, unit.Heading, Paint, unit.Speed, lights: VehicleLights.Siren, rider: true);
                 return true;
+            case PoliceUnitKind.Horse:
+                _mounted.Add((unit.Id % 3, ground, unit.Heading));
+                return true;
             case PoliceUnitKind.Helicopter:
                 // the unit is the spot of the searchlight; the machine hangs above and a little behind it
                 var at = new WorldPos(ground.X - Math.Cos(unit.Heading) * HeliBehind, ground.Y - Math.Sin(unit.Heading) * HeliBehind, ground.Height + HeliHeight);
@@ -118,7 +159,7 @@ public partial class PoliceView : Node3D
                 _helis.Add(new Heli(unit.Id, ground, _spots.GetValueOrDefault(unit.Id, ground), (float)ground.Height, unit.SeesTarget));
                 return true;
             case PoliceUnitKind.Roadblock:
-                fleet.Set(id, "politie", ground, unit.Heading, Paint, 0, lights: VehicleLights.Siren);
+                fleet.Set(id, Models.PoliceModel(unit.Id), ground, unit.Heading, Paint, 0, lights: VehicleLights.Siren);
                 // the car stands across the road; the barrier goes on the side the suspect comes from
                 var side = unit.Heading + Math.PI / 2;
                 if (target is { } from && (from.X - ground.X) * Math.Cos(side) + (from.Y - ground.Y) * Math.Sin(side) < 0) side -= Math.PI;
@@ -129,8 +170,26 @@ public partial class PoliceView : Node3D
         }
     }
 
+    // one multimesh per coat, made the first time a horse shows
+    private void DrawMounted(double originX, double originY)
+    {
+        foreach (var horses in _horses)
+            if (horses is not null) horses.VisibleInstanceCount = 0;
+        foreach (var (coat, at, heading) in _mounted)
+        {
+            var horses = _horses[coat] ??= Many(Models.Extra(coat == 0 ? "politiepaard" : coat == 1 ? "politiepaard-3" : "politiepaard-1"), MaxMounted);
+            if (horses.VisibleInstanceCount == MaxMounted) continue;
+            var i = horses.VisibleInstanceCount;
+            horses.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)),
+                new Vector3((float)(at.X - originX), (float)at.Height, (float)(at.Y - originY))));
+            horses.VisibleInstanceCount = i + 1;
+        }
+    }
+
     public void Draw(float blend, double originX, double originY, double night, Vector3 camera, double time)
     {
+        DrawTracers(originX, originY, time, _tracerGround);
+        DrawMounted(originX, originY);
         var barriers = 0;
         var cones = 0;
         foreach (var (at, facing) in _blocks)

@@ -92,6 +92,9 @@ public sealed class ServiceLine
         TripSeconds = (_stops[^1] - _stops[0]) / speed + dwell * (_stops.Length - 1);
     }
 
+    /// <summary>The real departures of this line; null drives the own interval.</summary>
+    public LineSchedule? Schedule { get; set; }
+
     /// <summary>The line number shown with an invented name, stable per number.</summary>
     public TextKey Name
     {
@@ -139,6 +142,7 @@ public sealed class ServiceLine
     /// <summary>Fills <paramref name="vehicles"/> with what drives now. A line that is not a loop runs both ways.</summary>
     public int Active(double daySeconds, Span<ServiceVehicle> vehicles)
     {
+        if (Schedule is { } schedule) return Scheduled(schedule, daySeconds, vehicles);
         var count = 0;
         var runsPerDay = (int)Math.Ceiling((DaySeconds - First) / Interval);
         for (var run = 0; run < runsPerDay; run++)
@@ -152,11 +156,47 @@ public sealed class ServiceLine
         return count;
     }
 
+    // a long line is under way for more than a day: the trips of earlier days are still driving
+    private int Scheduled(LineSchedule schedule, double daySeconds, Span<ServiceVehicle> vehicles)
+    {
+        var count = 0;
+        var busy = TripSeconds + Dwell;
+        for (var back = 0; back * DaySeconds - DaySeconds < busy; back++)
+        {
+            var day = schedule.Day - back;
+            var id = (day % 8 + 8) % 8 * LineSchedule.DayFactor;
+            for (var direction = 1; direction >= -1; direction -= 2)
+            {
+                if (direction < 0 && Route.Loop) continue;
+                var list = schedule.Departures(day, direction);
+                var found = Array.BinarySearch(list, daySeconds + back * DaySeconds - busy);
+                for (var run = found < 0 ? ~found : found; run < list.Length && count < vehicles.Length; run++)
+                {
+                    var elapsed = daySeconds + back * DaySeconds - list[run];
+                    if (elapsed < 0) break;
+                    vehicles[count++] = Place(id + run, direction, elapsed);
+                }
+            }
+        }
+        return count;
+    }
+
     /// <summary>Seconds until a vehicle of this line is next at a stop, going forward.</summary>
     public double SecondsUntil(int stop, double daySeconds)
     {
         var offset = (_stops[stop] - _stops[0]) / Speed + Dwell * stop;
         var best = double.MaxValue;
+        if (Schedule is { } schedule)
+        {
+            // going forward; today and tomorrow, or a trip of an earlier day that still has to pass
+            for (var shift = -(int)(offset / DaySeconds) - 1; shift <= 1; shift++)
+                foreach (var at in schedule.Departures(schedule.Day + shift, 1))
+                {
+                    var wait = at + shift * DaySeconds + offset - daySeconds;
+                    if (wait >= 0 && wait < best) best = wait;
+                }
+            return best;
+        }
         var runsPerDay = (int)Math.Ceiling((DaySeconds - First) / Interval);
         for (var run = 0; run < runsPerDay; run++)
         {

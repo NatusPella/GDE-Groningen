@@ -7,6 +7,7 @@ public sealed partial class AudioDirector
 {
     private const double SwitchFade = 0.25, BreakMax = 40, WordsPerSecond = 2.4;
     private static readonly string[] Jingles = ["station_id", "nummerovergang", "rij_knipoog"];
+    private const string WantedJingle = "hoge_wanted";
 
     private readonly AudioStreamPlayer[] _decks = new AudioStreamPlayer[2];
     private readonly double[] _deckFade = new double[2];
@@ -20,7 +21,7 @@ public sealed partial class AudioDirector
     private ChannelDef _channel = null!;
     private Track? _track;
     private int _deck, _records, _jingle = -1;
-    private bool _radioOn = true, _inBreak, _awaitingSpeech, _subtitled;
+    private bool _radioOn, _radioWanted = true, _inVehicle, _inBreak, _awaitingSpeech, _subtitled;
     private double _breakUntil, _subtitleUntil, _musicDuck, _retryAt;
 
     /// <summary>A line the radio says now, for the subtitle bar.</summary>
@@ -40,19 +41,40 @@ public sealed partial class AudioDirector
         for (var i = 0; i < 2; i++) AddChild(_decks[i] = new AudioStreamPlayer { Bus = MusicBus });
     }
 
-    public bool RadioOn
+    /// <summary>What the player chose: on or off. The radio only sounds in a vehicle.</summary>
+    public bool RadioWanted
     {
-        get => _radioOn;
+        get => _radioWanted;
         set
         {
-            if (value == _radioOn) return;
-            _radioOn = value;
-            EndBreak();
-            if (value) return;
-            foreach (var deck in _decks) deck.Stop();
-            _track = null;
-            _jingle = -1;
+            _radioWanted = value;
+            Switch();
         }
+    }
+
+    /// <summary>Set every frame.</summary>
+    public bool InVehicle
+    {
+        set
+        {
+            if (value == _inVehicle) return;
+            _inVehicle = value;
+            Switch();
+        }
+    }
+
+    public bool RadioOn => _radioOn;
+
+    private void Switch()
+    {
+        var on = _radioWanted && _inVehicle;
+        if (on == _radioOn) return;
+        _radioOn = on;
+        EndBreak();
+        if (on) return;
+        foreach (var deck in _decks) deck.Stop();
+        _track = null;
+        _jingle = -1;
     }
 
     public string Channel => _channel.Id;
@@ -86,8 +108,15 @@ public sealed partial class AudioDirector
         var open = _radio.Channels.Where(Open).ToList();
         if (open.Count == 0) return;
         var at = Math.Max(0, open.IndexOf(_channel));
+        // past the last station the radio is off
+        if (RadioWanted && (at + direction < 0 || at + direction >= open.Count))
+        {
+            RadioWanted = false;
+            return;
+        }
+        if (!RadioWanted) at = direction > 0 ? -1 : open.Count;
         SelectChannel(open[((at + direction) % open.Count + open.Count) % open.Count].Id);
-        RadioOn = true;
+        RadioWanted = true;
     }
 
     private ProgrammeDef Programme => _radio.ProgrammeFor(_channel, _environment.Hour);
@@ -126,7 +155,8 @@ public sealed partial class AudioDirector
     private bool StartJingle()
     {
         var index = _random.Next(Jingles.Length);
-        if (_clips.Load($"gmusic/jingles/{Jingles[index]}.ogg") is not { } stream) return false;
+        var name = _tracker.Stars >= ScoreDirector.FlightStars ? WantedJingle : Jingles[index];
+        if (_clips.Load($"gmusic/jingles/{name}.ogg") is not { } stream) return false;
         _jingle = index;
         _track = null;
         Play(stream, RadioRules.TrimGain(-18, -4, -15), 0);

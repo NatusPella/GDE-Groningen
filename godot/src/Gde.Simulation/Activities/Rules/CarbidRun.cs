@@ -45,6 +45,41 @@ public sealed class CarbidRun : ActivityRun
     public double Gas => _phase == Phase.Gas ? GasAt(_gasTime) : 0;
     public double Rise => _rise;
     public (double U, double V, double Z) Lid => (_u, _v, _z);
+    /// <summary>Wind along and across the field, m/s; positive across is to the right.</summary>
+    public (double U, double V) Wind => (_windU, _windV);
+    /// <summary>Wind force as the board says it.</summary>
+    public int WindForce => (int)Math.Round(Math.Abs(_windV) * 1.2 + Math.Abs(_windU) * 0.5);
+
+    /// <summary>Where the lid would land when lit right now, without the targets in the way; null without gas.</summary>
+    public (double U, double V)? Landing(double yaw, double elevation)
+    {
+        if (_phase != Phase.Gas) return null;
+        var gas = GasAt(_gasTime);
+        if (gas < 0.12) return null;
+        var (u, v, z, vu, vv, vz) = Launch(_gasTime < _rise * 0.72 ? gas * 0.6 : gas, false, yaw, elevation);
+        const double h = 1.0 / 60;
+        for (var i = 0; i < 9 * 60 && z > 0.04; i++)
+        {
+            double ru = vu - _windU, rv = vv - _windV, speed = Math.Sqrt(ru * ru + rv * rv + vz * vz);
+            vu -= (Drag * speed * ru - WindPush * _windU * 0.2) * h;
+            vv -= (Drag * speed * rv - WindPush * _windV * 0.2) * h;
+            vz -= (G + Drag * speed * vz) * h;
+            u += vu * h;
+            v += vv * h;
+            z += vz * h;
+        }
+        return (u, v);
+    }
+
+    private static (double U, double V, double Z, double Vu, double Vv, double Vz) Launch(double power, bool dud, double yaw, double elevation)
+    {
+        yaw = Math.Clamp(yaw, -0.42, 0.42);
+        elevation = Math.Clamp(elevation, 0.26, 0.8);
+        var r = MouthPivot + MouthRadius * Math.Cos(elevation);
+        var speed = dud ? 3 : 14 + 24 * power;
+        return (Math.Cos(yaw) * r, Math.Sin(yaw) * r, MouthZ + MouthRadius * Math.Sin(elevation),
+            Math.Cos(yaw) * speed * Math.Cos(elevation), Math.Sin(yaw) * speed * Math.Cos(elevation), speed * Math.Sin(elevation));
+    }
 
     public CarbidRun(RunSetup setup)
     {
@@ -67,12 +102,7 @@ public sealed class CarbidRun : ActivityRun
         var dud = gas < 0.12;
         var early = !dud && _gasTime < _rise * 0.72;
         var power = early ? gas * 0.6 : gas;
-        var yaw = Math.Clamp(press.A, -0.42, 0.42);
-        var elevation = Math.Clamp(press.B, 0.26, 0.8);
-        var r = MouthPivot + MouthRadius * Math.Cos(elevation);
-        (_u, _v, _z) = (Math.Cos(yaw) * r, Math.Sin(yaw) * r, MouthZ + MouthRadius * Math.Sin(elevation));
-        var speed = dud ? 3 : 14 + 24 * power;
-        (_vu, _vv, _vz) = (Math.Cos(yaw) * speed * Math.Cos(elevation), Math.Sin(yaw) * speed * Math.Cos(elevation), speed * Math.Sin(elevation));
+        (_u, _v, _z, _vu, _vv, _vz) = Launch(power, dud, press.A, press.B);
         (_phase, _timer, _wet) = (Phase.Flight, 0, false);
         Cue(dud ? "dud" : early ? "early" : "bang", power);
     }
@@ -89,6 +119,7 @@ public sealed class CarbidRun : ActivityRun
                     _peak = _water <= 0.65 ? 0.2 + 0.8 * (_water / 0.65) : Math.Max(0.3, 1 - (_water - 0.65) * 1.9);
                     _rise = 2.2 + (1 - _water) * 1.4;
                     (_phase, _gasTime) = (Phase.Gas, 0);
+                    if (_water > 0.9) Cue("too_wet");
                 }
                 break;
             case Phase.Gas:

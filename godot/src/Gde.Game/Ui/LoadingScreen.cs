@@ -30,7 +30,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     public override void _Ready()
     {
         Layer = 9;
-        var back = new ColorRect { Color = UiTheme.Paper, Theme = UiTheme.Theme };
+        var back = new ColorRect { Color = UiTheme.Paper };
         back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(back);
         var photo = TitleArt.Cover(TitleArt.Photo("luchtfoto"));

@@ -1,0 +1,176 @@
+using Gde.Anim;
+using Godot;
+
+namespace Gde.Game.Characters;
+
+/// <summary>
+/// The poses the JavaScript game computed every frame (talk gestures, IK with things in the hand, the wheel, the pedals:
+/// modularpeople.js), computed once per rig, so that instanced figures can show them at no cost per frame.
+/// Offsets are written as in the JavaScript: x forward, y up, z to the right.
+/// </summary>
+public static class PoseBaker
+{
+    private const float HandPalm = 0.075f, PedalRadius = 0.17f;
+
+    public sealed record Made(int Frames, double Duration, Action<PoseSkeleton, int> Pose);
+
+    private static Vector3 P(float x, float y, float z) => new(-z, y, x);
+    private static float Step(float a, float b, float x) { var k = Math.Clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
+
+    /// <param name="from">Poses a skeleton as a source clip at a phase 0..1.</param>
+    public static Made Of(Clip clip, Action<PoseSkeleton, Clip, float> from)
+    {
+        Made Still(Action<PoseSkeleton> change, Clip basis = Clip.Idle) => new(2, 1, (s, _) => { from(s, basis, 0); change(s); });
+        Made Loop(float seconds, Action<PoseSkeleton, float> change, Clip basis = Clip.Idle)
+        {
+            var frames = (int)MathF.Ceiling(seconds * 30) + 1;
+            return new(frames, seconds, (s, f) => { from(s, basis, 0); change(s, f * seconds / (frames - 1)); });
+        }
+        Made Over(Clip basis, float seconds, Action<PoseSkeleton> change)
+        {
+            var frames = (int)MathF.Ceiling(seconds * 30) + 1;
+            return new(frames, seconds, (s, f) => { from(s, basis, f / (float)(frames - 1)); change(s); });
+        }
+
+        return clip switch
+        {
+            Clip.TalkGesture => Loop(2 / 0.55f, static (s, t) =>
+            {
+                var ph = t * 0.55f % 2;
+                var k = ph < 1 ? ph : ph - 1;
+                var (side, other) = ph < 1 ? ("L", "R") : ("R", "L");
+                var g = MathF.Sin(Math.Min(1, k * 1.3f) * MathF.PI);
+                s.Swing("UpperArm" + side, 0.35f * g);
+                s.Swing("LowerArm" + side, 0.9f * g);
+                s.Swing("LowerArm" + other, 0.25f);
+                s.Swing("Head", 0.06f + 0.05f * MathF.Sin(t * 4.1f));
+            }),
+            Clip.Phone => Still(static s => Phone(s, "R")),
+            Clip.PhoneLeft => Still(static s => Phone(s, "L")),
+            Clip.Drink => Loop(4, static (s, t) => Consume(s, "R", t, true)),
+            Clip.DrinkLeft => Loop(4, static (s, t) => Consume(s, "L", t, true)),
+            Clip.Eat => Loop(4, static (s, t) => Consume(s, "R", t, false)),
+            Clip.EatLeft => Loop(4, static (s, t) => Consume(s, "L", t, false)),
+            Clip.Bag => Still(static s => Hand(s, "R", P(0.05f, 0.72f, 0.22f))),
+            Clip.BagLeft => Still(static s => Hand(s, "L", P(0.05f, 0.72f, -0.22f))),
+            Clip.CarryFront => Still(static s => Both(s, 0.42f, 1.02f, 0.2f)),
+            Clip.CarryUp => Still(static s => Both(s, 0.08f, 1.98f, 0.24f)),
+            Clip.CarryLow => Still(static s => Both(s, 0.3f, 0.86f, 0.18f)),
+            Clip.Stick => Still(static s => Hand(s, "R", P(0.2f, 0.85f, 0.25f))),
+            Clip.Rollator => Still(static s =>
+            {
+                s.Swing("Abdomen", -0.38f);
+                s.Swing("Head", 0.2f);
+                Both(s, 0.42f, 0.9f, 0.2f);
+            }),
+            // the pack's aiming clip bows the trunk and looks down: upright again (modularpeople.js aimUpright)
+            Clip.Aim => Over(Clip.PistolIdle, 1.7f, static s =>
+            {
+                Upright(s, "Abdomen", "Hips", "Neck", 3);
+                Upright(s, "Neck", "Neck", "Head", 8);
+            }),
+            Clip.Wheel => Over(Clip.Driving, 1.67f, Wheel),
+            Clip.Passenger => Still(Passenger, Clip.Sit),
+            Clip.Ride => new Made(33, 1, (s, f) => { from(s, Clip.Sit, 0); Pedal(s, -MathF.Tau * f / 32); }),
+            Clip.Photo => Still(static s => Both(s, 0.3f, 1.5f, 0.08f)),
+            Clip.Clap => Loop(MathF.Tau / 18 * 4, static (s, t) => Both(s, 0.3f, 1.2f, 0.03f + 0.11f * (0.5f - 0.5f * MathF.Sin(t * 18)))),
+            Clip.HandsUp => Still(static s => Both(s, 0.05f, 1.85f, 0.3f)),
+            Clip.Read => Still(static s =>
+            {
+                s.Swing("Head", -0.2f);
+                Both(s, 0.32f, 1.12f, 0.12f);
+            }),
+            _ => throw new ArgumentOutOfRangeException(nameof(clip), clip, "not a baked pose"),
+        };
+    }
+
+    /// <summary>One hand to a point in model space, the elbow down and out; the palm ends on the point.</summary>
+    private static void Hand(PoseSkeleton s, string side, Vector3 target)
+    {
+        int up = s.Bone("UpperArm" + side), lo = s.Bone("LowerArm" + side), wrist = s.Bone("Wrist" + side);
+        var out_ = side == "R" ? 1f : -1f;
+        for (var it = 0; it < 2; it++)
+        {
+            var aim = target;
+            if (it > 0) aim -= (s.Position(wrist) - s.Position(lo)).Normalized() * HandPalm;
+            var reached = s.Reach(up, lo, s.Position(wrist), aim);
+            s.Pole(up, lo, reached, P(0, -1, out_ * 0.6f));
+        }
+    }
+
+    private static void Both(PoseSkeleton s, float x, float y, float z)
+    {
+        Hand(s, "L", P(x, y, -z));
+        Hand(s, "R", P(x, y, z));
+    }
+
+    private static void Phone(PoseSkeleton s, string side)
+    {
+        Hand(s, side, P(0.07f, 1.57f, side == "R" ? 0.13f : -0.13f));
+        s.Swing("Head", 0.05f);
+    }
+
+    // 4 s a round: up, sip or bite, down, rest
+    private static void Consume(PoseSkeleton s, string side, float t, bool drink)
+    {
+        var c = t % 4;
+        var up = Step(0, 0.8f, c) * (1 - Step(2.2f, 3, c));
+        var sip = Step(0.8f, 1.3f, c) * (1 - Step(1.9f, 2.2f, c));
+        var at = new Vector3(0.12f, 0.86f, 0.2f).Lerp(new Vector3(0.2f, 1.5f, 0.07f), up);
+        Hand(s, side, P(at.X, at.Y, side == "R" ? at.Z : -at.Z));
+        if (drink) s.Swing("Head", -0.06f * sip);
+    }
+
+    private static void Upright(PoseSkeleton s, string bone, string from, string to, float degrees)
+    {
+        for (var it = 0; it < 2; it++)
+        {
+            var d = s.Position(to) - s.Position(from);
+            var lean = Mathf.RadToDeg(MathF.Atan2(d.Z, d.Y));
+            if (lean > degrees) s.Swing(bone, Mathf.DegToRad(lean - degrees));
+        }
+    }
+
+    // modularpeople.js seatIK without a known wheel: in front of the shoulders, elbows at 130 degrees
+    private static void Wheel(PoseSkeleton s)
+    {
+        var upper = s.Position("UpperArmL").DistanceTo(s.Position("LowerArmL"));
+        var lower = s.Position("LowerArmL").DistanceTo(s.Position("WristL"));
+        var d = MathF.Sqrt(upper * upper + lower * lower - 2 * upper * lower * MathF.Cos(2.27f - 0.12f)) + HandPalm;
+        const float down = -0.2f;
+        var ahead = MathF.Sqrt(Math.Max(0.01f, d * d - down * down));
+        foreach (var side in (ReadOnlySpan<string>)["L", "R"]) Hand(s, side, s.Position("UpperArm" + side) + P(ahead, down, 0));
+    }
+
+    private static void Passenger(PoseSkeleton s)
+    {
+        foreach (var side in (ReadOnlySpan<string>)["L", "R"])
+            Hand(s, side, s.Position("UpperLeg" + side).Lerp(s.Position("LowerLeg" + side), 0.6f) + Vector3.Up * 0.07f);
+    }
+
+    // cycling: trunk 17 degrees forward, the knee nearly straight at the bottom, feet half a turn apart
+    private static void Pedal(PoseSkeleton s, float angle)
+    {
+        const float lean = 0.3f;
+        for (var it = 0; it < 3; it++) s.Point(s.Bone("Abdomen"), s.Bone("Hips"), s.Bone("Neck"), P(MathF.Sin(lean), MathF.Cos(lean), 0));
+        s.Point(s.Bone("Neck"), s.Bone("Neck"), s.Bone("Head"), P(0.08f, 1, 0));
+        foreach (var (side, k) in (ReadOnlySpan<(string, int)>)[("L", 0), ("R", 1)])
+        {
+            int up = s.Bone("UpperLeg" + side), lo = s.Bone("LowerLeg" + side), foot = s.Bone("Foot" + side);
+            var hip = s.Position(up);
+            var l1 = hip.DistanceTo(s.Position(lo));
+            var l2 = s.Position(lo).DistanceTo(s.Position(foot));
+            var d = MathF.Sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * MathF.Cos(2.7f));
+            var by = -0.95f * d;
+            var bx = MathF.Sqrt(Math.Max(0, d * d - by * by));
+            var a = angle + k * MathF.PI;
+            var target = hip + P(bx + PedalRadius * MathF.Sin(a), by + PedalRadius * (1 - MathF.Cos(a)), 0);
+            // the foot hangs from the root: the shin is aimed at where the ankle must be, then the foot put there
+            s.Reach(up, lo, s.Position(foot), target);
+            s.Pole(up, lo, target, P(0, 1, 0));
+            s.MoveTo(foot, target);
+        }
+        var seat = s.Position("Hips");
+        foreach (var (side, z) in (ReadOnlySpan<(string, float)>)[("L", -0.28f), ("R", 0.28f)]) Hand(s, side, seat + P(0.43f, 0.12f, z));
+    }
+}

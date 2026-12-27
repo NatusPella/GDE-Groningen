@@ -12,10 +12,9 @@ public sealed partial class ActivityPanel : CanvasLayer
 
     public override void _Ready()
     {
-        var font = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf");
-        var root = new Control { Theme = new Theme { DefaultFont = font, DefaultFontSize = 22 }, MouseFilter = Control.MouseFilterEnum.Ignore };
-        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(root);
+        Ui.SafeArea.Keep(root, Ui.Inset.Hud);
 
         _score = new PanelContainer { Visible = false };
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) };
@@ -50,8 +49,7 @@ public sealed partial class ActivityPanel : CanvasLayer
     {
         var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeConstantOverride("outline_size", 6);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.ThemeTypeVariation = "WorldLabel";
         Anchor(root, label, left, top, right, bottom);
         return label;
     }

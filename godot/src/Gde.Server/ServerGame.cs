@@ -31,5 +31,5 @@ public static class ServerGame
 
     /// <summary>What a LAN host shares, without the server's own bookkeeping (room code and seats).</summary>
     public static bool Shared(string key) =>
-        key is not ("traffic" or "pedestrians") && !key.StartsWith("server.", StringComparison.Ordinal);
+        key is not ("traffic" or "pedestrians" or "imported") && !key.StartsWith("server.", StringComparison.Ordinal);
 }

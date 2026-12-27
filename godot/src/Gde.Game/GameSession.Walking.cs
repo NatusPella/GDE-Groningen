@@ -14,7 +14,7 @@ public sealed partial class GameSession
         {
             var v = own[i];
             if (v.Spec.Family == VehicleFamily.Boat || !v.OnGround) continue;
-            buffer[count++] = new(v.X, v.Y, v.Heading, v.Speed, v.Spec.Length / 2, v.Spec.Radius, v.Input.Horn, false);
+            buffer[count++] = new(v.X, v.Y, v.Heading, v.Speed, v.Spec.Length / 2, v.Spec.Radius, v.Input.Horn, false, Hits: true);
         }
         foreach (var car in Traffic.Vehicles)
             if (car.Kind == VehicleKind.Car && count < buffer.Length)

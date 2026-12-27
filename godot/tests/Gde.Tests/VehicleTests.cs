@@ -6,7 +6,7 @@ namespace Gde.Tests;
 
 public static class VehicleTests
 {
-    private sealed class TestWorld : IVehicleWorld
+    internal sealed class TestWorld : IVehicleWorld
     {
         public readonly List<Obstacle> Walls = [];
         public double WaterFromX = double.PositiveInfinity, Price;

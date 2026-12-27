@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -166,12 +167,12 @@ public sealed class PhoneServices(IWallet wallet, Func<PlayerId, TextKey?> block
     {
         _taxi.Clear();
         _rounds.Clear();
-        foreach (var n in data["taxi"]!.AsArray()) _taxi[new PlayerId(n![0]!.GetValue<int>())] = n[1]!.GetValue<double>();
-        foreach (var n in data["rounds"]!.AsArray())
-            _rounds[new PlayerId(n![0]!.GetValue<int>())] = new Round
+        foreach (var n in data["taxi"].Items()) _taxi[new PlayerId(n[0].Int())] = n[1].Num();
+        foreach (var n in data["rounds"].Items())
+            _rounds[new PlayerId(n[0].Int())] = new Round
             {
-                Next = n[1]!.GetValue<int>(), Left = n[2]!.GetValue<double>(),
-                At = [.. n[3]!.AsArray().Select(p => new WorldPos(p![0]!.GetValue<double>(), p[1]!.GetValue<double>()))],
+                Next = n[1].Int(), Left = n[2].Num(),
+                At = [.. n[3].Items().Select(p => new WorldPos(p[0].Num(), p[1].Num()))],
             };
     }
 }

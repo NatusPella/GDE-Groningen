@@ -261,15 +261,13 @@ public static class CombatTests
     }
 
     [Test]
-    public static void WalkersAreHitChildrenNever()
+    public static void WalkersAreHit()
     {
         var g = new Game(1);
-        g.Around.Npcs.Add(new NpcTarget(new EntityId(7), 1, 0, 0.4, false, true));
-        g.Around.Npcs.Add(new NpcTarget(new EntityId(8), 1, 0, 0.4, true, false));
+        g.Around.Npcs.Add(new NpcTarget(new EntityId(7), 1, 0, 0.4, true));
         g.Give(One, "knuppel");
         g.Attack(One);
         Check.Equal(1, g.Count<NpcHit>(h => h.Target.Value == 7 && h.Lethal), "30 damage against 30 health");
-        Check.Equal(0, g.Count<NpcHit>(h => h.Target.Value == 8));
         Check.That(g.Count<CrimeCommitted>(c => c.Kind == CrimeKind.Assault) > 0, "crime");
         Check.Equal(1, g.Combat.DropCount, "the officer's pistol");
         g.Move(One, 1, 0);
@@ -285,7 +283,7 @@ public static class CombatTests
     public static void CarbideBurstsAfterTheFuse()
     {
         var g = new Game(2);
-        g.Around.Npcs.Add(new NpcTarget(new EntityId(9), 7, 0, 0.4, false, false));
+        g.Around.Npcs.Add(new NpcTarget(new EntityId(9), 7, 0, 0.4, false));
         g.Fight(One, Two);
         g.Give(One, "carbidbus", 1);
         g.Attack(One, seconds: 3);
@@ -335,7 +333,7 @@ public static class CombatTests
     {
         var g = new Game(4);
         g.Give(One, "jachtgeweer", 10);
-        g.Around.Npcs.Add(new NpcTarget(new EntityId(3), 50, 40, 0.4, false, false));
+        g.Around.Npcs.Add(new NpcTarget(new EntityId(3), 50, 40, 0.4, false));
         g.Send(new PickupWeaponCommand(One));
         g.Step(60);
         Check.Equal(0L, Check.Allocated(() => { for (var i = 0; i < 30; i++) g.Sim.Step(); }), "idle");
@@ -354,10 +352,8 @@ public static class CombatTests
     {
         Check.Equal(HitTier.Bump, CombatMath.Tier(5));
         Check.Equal(HitTier.Overrun, CombatMath.Tier(-13));
-        Check.That(CombatMath.Gore(HitTier.Overrun, true, false, true, false).Gib, "gib");
-        Check.Equal(default(GorePlan), CombatMath.Gore(HitTier.Overrun, true, false, false, false));
-        Check.Equal(default(GorePlan), CombatMath.Gore(HitTier.Overrun, true, false, true, true));
-        Check.Equal(RiderTier.Heavy, CombatMath.Rider(5, 4, true, true, false).Tier);
-        Check.Equal(0.0, CombatMath.Rider(20, 0, false, true, true).Blood);
+        Check.That(CombatMath.Gore(HitTier.Overrun, true, false, true).Gib, "gib");
+        Check.Equal(default(GorePlan), CombatMath.Gore(HitTier.Overrun, true, false, false));
+        Check.Equal(RiderTier.Heavy, CombatMath.Rider(5, 4, true, true).Tier);
     }
 }

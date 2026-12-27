@@ -3,7 +3,7 @@ using Gde.Economy;
 
 namespace Gde.Combat;
 
-public readonly record struct NpcTarget(EntityId Id, double X, double Y, double Radius, bool Child, bool IsCop);
+public readonly record struct NpcTarget(EntityId Id, double X, double Y, double Radius, bool IsCop);
 
 /// <summary>What combat needs to know about the rest of the game. Neutral defaults; called in the tick, so no allocations.</summary>
 public interface ICombatSurroundings

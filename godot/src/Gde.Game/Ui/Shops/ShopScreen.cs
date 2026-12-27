@@ -72,7 +72,7 @@ public partial class ShopScreen : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
 
-        var dim = new ColorRect { Color = new Color(ShopTheme.Ink, 0.55f), MouseFilter = MouseFilterEnum.Ignore };
+        var dim = new ColorRect { Color = new Color(UiTheme.Ink, 0.55f), MouseFilter = MouseFilterEnum.Ignore };
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -83,7 +83,7 @@ public partial class ShopScreen : Control
         foreach (var side in new[] { "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 90);
 
         var sheet = new PanelContainer();
-        sheet.AddThemeStyleboxOverride("panel", ShopTheme.Sheet(ShopTheme.Paper, 8));
+        sheet.ThemeTypeVariation = "ShopSheet";
         margin.AddChild(sheet);
         var page = Column(sheet, 14);
 
@@ -91,15 +91,15 @@ public partial class ShopScreen : Control
         page.AddChild(head);
         var names = Column(head, 0);
         names.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _title = ShopTheme.Label("", ShopTheme.Head, condensed: true, color: ShopTheme.Green);
-        _tagline = ShopTheme.Label("", ShopTheme.Small, wrap: true);
+        _title = Label("", UiTheme.HeadingSize, condensed: true, color: UiTheme.Green);
+        _tagline = Label("", Small, wrap: true);
         var sign = new HBoxContainer();
         sign.AddThemeConstantOverride("separation", 12);
-        sign.AddChild(Icons.Picture("storefront", 36, ShopTheme.Green));
+        sign.AddChild(Icons.Picture("storefront", 36, UiTheme.Green));
         sign.AddChild(_title);
         names.AddChild(sign);
         names.AddChild(_tagline);
-        _money = ShopTheme.Label("", ShopTheme.Head, condensed: true);
+        _money = Label("", UiTheme.HeadingSize, condensed: true);
         head.AddChild(_money);
 
         var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -111,10 +111,10 @@ public partial class ShopScreen : Control
         var foot = new HBoxContainer();
         foot.AddThemeConstantOverride("separation", 16);
         page.AddChild(foot);
-        var close = ShopTheme.Button(Text(Line.Of("shops.close")), ShopTheme.Paper);
+        var close = Button(Text(Line.Of("shops.close")));
         close.Pressed += Close;
         foot.AddChild(close);
-        _status = ShopTheme.Label("", wrap: true);
+        _status = Label("", wrap: true);
         foot.AddChild(_status);
     }
 
@@ -157,7 +157,7 @@ public partial class ShopScreen : Control
     private void Say(Line message, bool good)
     {
         _status.Text = Text(message);
-        _status.AddThemeColorOverride("font_color", good ? ShopTheme.Green : ShopTheme.Ink);
+        _status.AddThemeColorOverride("font_color", good ? UiTheme.Green : UiTheme.Ink);
     }
 
     private static void Clear(Node node)
@@ -180,11 +180,11 @@ public partial class ShopScreen : Control
 
         Clear(_list);
         _rows.Clear();
-        if (_screen.Note is { } note) _list.AddChild(ShopTheme.Label(Text(note), wrap: true));
+        if (_screen.Note is { } note) _list.AddChild(Label(Text(note), wrap: true));
         foreach (var section in _screen.Sections)
         {
-            _list.AddChild(ShopTheme.Label(Text(section.Title), ShopTheme.Title, condensed: true, color: ShopTheme.Green));
-            if (section.Note is { } hint) _list.AddChild(ShopTheme.Label(Text(hint), ShopTheme.Small, wrap: true));
+            _list.AddChild(Label(Text(section.Title), UiTheme.ButtonSize, condensed: true, color: UiTheme.Green));
+            if (section.Note is { } hint) _list.AddChild(Label(Text(hint), Small, wrap: true));
             foreach (var entry in section.Entries) Row(entry);
         }
         if (Selected() is null) _selected = _screen.Sections.SelectMany(s => s.Entries).FirstOrDefault()?.Id;
@@ -197,7 +197,7 @@ public partial class ShopScreen : Control
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         _list.AddChild(row);
-        var button = ShopTheme.Button(Text(entry.Title), ShopTheme.Paper, size: ShopTheme.Text);
+        var button = Button(Text(entry.Title), size: UiTheme.TextSize);
         button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         button.Alignment = HorizontalAlignment.Left;
         button.ClipText = true;
@@ -216,7 +216,7 @@ public partial class ShopScreen : Control
             : entry.Chip is { } chip ? Text(chip) : "";
         // a row shows what it costs to get the thing, not what a delivery costs
         if (price is { Price: > 0, Id: "buy" or "eat" or "repair" }) tail = tail.Length > 0 ? $"{tail}  {Money.Euro(price.Price)}" : Money.Euro(price.Price);
-        var label = ShopTheme.Label(tail, ShopTheme.Small);
+        var label = Label(tail, Small);
         label.CustomMinimumSize = new Vector2(190, 0);
         label.HorizontalAlignment = HorizontalAlignment.Right;
         label.VerticalAlignment = VerticalAlignment.Center;
@@ -236,10 +236,10 @@ public partial class ShopScreen : Control
         Clear(_detail);
         _actions.Clear();
         if (Selected() is not { } entry) return;
-        _detail.AddChild(ShopTheme.Label(Text(entry.Title), ShopTheme.Title, condensed: true, wrap: true));
-        if (entry.Chip is { } chip) _detail.AddChild(ShopTheme.Label(Text(chip), ShopTheme.Small, color: ShopTheme.Green));
-        if (entry.Description is { } description) _detail.AddChild(ShopTheme.Label(Text(description), wrap: true));
-        if (entry.Effect is { } effect) _detail.AddChild(ShopTheme.Label(Text(effect), wrap: true, color: ShopTheme.Green));
+        _detail.AddChild(Label(Text(entry.Title), UiTheme.ButtonSize, condensed: true, wrap: true));
+        if (entry.Chip is { } chip) _detail.AddChild(Label(Text(chip), Small, color: UiTheme.Green));
+        if (entry.Description is { } description) _detail.AddChild(Label(Text(description), wrap: true));
+        if (entry.Effect is { } effect) _detail.AddChild(Label(Text(effect), wrap: true, color: UiTheme.Green));
 
         if (entry.Preview is { } preview && _book.Vehicles?.Catalog is { } catalog)
             _detail.AddChild(new VehiclePreviewView(catalog[preview.Vehicle], preview.Parts));
@@ -251,9 +251,9 @@ public partial class ShopScreen : Control
             _detail.AddChild(grid);
             foreach (var stat in entry.Stats)
             {
-                grid.AddChild(ShopTheme.Label(Text(stat.Label), ShopTheme.Small));
-                grid.AddChild(ShopTheme.Bar(stat.Now, stat.After));
-                grid.AddChild(ShopTheme.Label(stat.Value is { } v ? Text(v) : "", ShopTheme.Small));
+                grid.AddChild(Label(Text(stat.Label), Small));
+                grid.AddChild(Bar(stat.Now, stat.After));
+                grid.AddChild(Label(stat.Value is { } v ? Text(v) : "", Small));
             }
         }
 
@@ -262,8 +262,8 @@ public partial class ShopScreen : Control
         {
             var armed = _counter.Armed(entry.Id, action, Now);
             var label = armed ? $"{Text(Line.Of("shops.confirm.button"))}: {Text(action.Label)}" : Text(action.Label);
-            var fill = !action.Enabled ? ShopTheme.Paper : action.Danger ? ShopTheme.Pink : ShopTheme.Yellow;
-            var button = ShopTheme.Button(label, fill, action.Enabled ? null : new Color(ShopTheme.Ink, 0.45f));
+            var look = !action.Enabled ? "" : action.Danger ? "DangerButton" : "PrimaryButton";
+            var button = Button(label, look);
             button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             // not Disabled: a press must still be able to say why it cannot
             button.Pressed += () => Press(entry.Id, action);
@@ -271,7 +271,7 @@ public partial class ShopScreen : Control
             _detail.AddChild(button);
             _actions[action.Id] = button;
 
-            if (action.Why is { } why) _detail.AddChild(ShopTheme.Label(Text(why), ShopTheme.Small, wrap: true));
+            if (action.Why is { } why) _detail.AddChild(Label(Text(why), Small, wrap: true));
         }
 
         var first = entry.Actions.Count > 0 ? entry.Actions[0] : null;
@@ -279,7 +279,7 @@ public partial class ShopScreen : Control
         var lines = new List<Line> { Line.Of("shops.receipt.money", Money.Euro(money)) };
         // what is short is already said under the button
         if (first.Price <= money) lines.Add(Line.Of("shops.receipt.after", Money.Euro(money - first.Price + first.Income)));
-        foreach (var line in lines) _detail.AddChild(ShopTheme.Label(Text(line), ShopTheme.Small));
+        foreach (var line in lines) _detail.AddChild(Label(Text(line), Small));
     }
 
     private void Press(string entry, EntryAction action)
@@ -298,5 +298,38 @@ public partial class ShopScreen : Control
         if (_focusedAction is { } a && _actions.TryGetValue(a, out var action)) action.GrabFocus();
         else if (_selected is { } s && _rows.TryGetValue(s, out var row)) row.GrabFocus();
         else (_rows.Values.FirstOrDefault())?.GrabFocus();
+    }
+
+    private const int Small = 17;
+
+    private static Label Label(string text, int size = UiTheme.TextSize, bool condensed = false, Color? color = null, bool wrap = false)
+    {
+        var label = UiTheme.Label(text, size, condensed, color);
+        if (!wrap) return label;
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        return label;
+    }
+
+    private static Button Button(string text, string look = "", int size = UiTheme.ButtonSize)
+    {
+        var button = new Button { Text = text, ThemeTypeVariation = look };
+        button.AddThemeFontSizeOverride("font_size", size);
+        return button;
+    }
+
+    /// <summary>A bar; the part an upgrade adds is pink behind the green.</summary>
+    private static Control Bar(double now, double? after)
+    {
+        var bar = new Control { CustomMinimumSize = new Vector2(160, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+        bar.Draw += () =>
+        {
+            var size = bar.Size;
+            bar.DrawRect(new Rect2(Vector2.Zero, size), UiTheme.Paper);
+            if (after is { } a) bar.DrawRect(new Rect2(Vector2.Zero, new Vector2(size.X * (float)Math.Max(a, now), size.Y)), UiTheme.Pink);
+            bar.DrawRect(new Rect2(Vector2.Zero, new Vector2(size.X * (float)(after is { } b ? Math.Min(b, now) : now), size.Y)), UiTheme.Green);
+            bar.DrawRect(new Rect2(Vector2.Zero, size), UiTheme.Ink, false, 2);
+        };
+        return bar;
     }
 }

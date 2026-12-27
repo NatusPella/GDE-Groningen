@@ -17,7 +17,7 @@ public partial class ArrestScreen : CanvasLayer
     public override void _Ready()
     {
         Layer = 6;
-        _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Theme = UiTheme.Theme, Visible = false };
+        _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var shade = new ColorRect { Color = new Color(0.06f, 0.1f, 0.22f, 0.55f), MouseFilter = Control.MouseFilterEnum.Ignore };

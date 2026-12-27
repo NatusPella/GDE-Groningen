@@ -50,8 +50,11 @@ public partial class StoryStage : Node3D
     /// <summary>The look of the player: Tammo, or Tessa after switching.</summary>
     public int LeadSeed => Seed(Tessa ? "speaker.tessa" : "speaker.tammo");
 
-    /// <summary>Call once per tick between Begin and Draw of the renderers. <paramref name="riding"/>: the player is in something.</summary>
-    public void Tick(CharacterRenderer people, VehicleFleet fleet, WorldPos focus, bool riding)
+    /// <summary>
+    /// Call between Begin and Draw of the renderers, <paramref name="seconds"/> after the last call.
+    /// <paramref name="riding"/>: the player is in something.
+    /// </summary>
+    public void Tick(CharacterRenderer people, VehicleFleet fleet, WorldPos focus, bool riding, double seconds)
     {
         _session.StoryWorld.Cast(_me, _session.StoryContent, _cast);
         foreach (var figure in _cast.Figures)
@@ -69,7 +72,7 @@ public partial class StoryStage : Node3D
             fleet.Set(Mounts + mount.Index, mount.Model, at, mount.Heading, Paint(mount.Model), mount.Speed, rider: bike);
         }
         (_heist ??= Heist()).Tick(people);
-        Companion(people, fleet, focus, riding);
+        Companion(people, fleet, focus, riding, seconds);
         Column(fleet, focus, riding);
     }
 
@@ -100,7 +103,7 @@ public partial class StoryStage : Node3D
     }
 
     // follows the footsteps of the player, so it walks around the walls the player walked around
-    private void Companion(CharacterRenderer people, VehicleFleet fleet, WorldPos focus, bool riding)
+    private void Companion(CharacterRenderer people, VehicleFleet fleet, WorldPos focus, bool riding, double seconds)
     {
         if (riding)
         {
@@ -116,7 +119,7 @@ public partial class StoryStage : Node3D
         }
         if (_trail.Count == 0 || focus.DistanceTo(new WorldPos(_trail[^1].X, _trail[^1].Y)) > 0.6) _trail.Add((focus.X, focus.Y));
         if (_trail.Count > 80) _trail.RemoveAt(0);
-        var step = FollowSpeed * Simulation.TickSeconds;
+        var step = FollowSpeed * seconds;
         _mateSpeed = 0;
         if (focus.DistanceTo(new WorldPos(_mateX, _mateY)) > FollowBehind && _trail.Count > 0)
         {

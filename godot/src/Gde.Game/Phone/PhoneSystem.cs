@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Story;
@@ -100,9 +101,9 @@ public sealed class PhoneSystem : ISystem
     {
         _messages.Clear();
         foreach (var (player, list) in data.AsObject())
-            _messages[new PlayerId(int.Parse(player))] = list!.AsArray().Select(m => new Message(
-                (PhoneApp)m!["app"]!.GetValue<int>(), new TextKey(m["from"]!.GetValue<string>()), new TextKey(m["body"]!.GetValue<string>()),
-                m["args"]!.AsArray().Select(a => a!.GetValue<string>()).ToArray(), m["tick"]!.GetValue<long>()) { Read = m["read"]!.GetValue<bool>() }).ToList();
+            _messages[new PlayerId(int.Parse(player))] = list.Items().Select(m => new Message(
+                (PhoneApp)m["app"].Int(), new TextKey(m["from"].Text()), new TextKey(m["body"].Text()),
+                m["args"].Items().Select(a => a.Text()).ToArray(), m["tick"].Long()) { Read = m["read"].Flag() }).ToList();
         Version++;
     }
 }

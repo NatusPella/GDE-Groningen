@@ -40,15 +40,24 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private long _shownDelta;
     private Notice? _shownNotice;
     private Invite? _shownInvite;
+    private int _shownMore;
+
+    // Delete sends the message on screen away
+    public override void _UnhandledKeyInput(InputEvent happened)
+    {
+        if (happened is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Delete } || model.Notices.Current is null || !IsVisibleInTree()) return;
+        model.Notices.Dismiss();
+        GetViewport().SetInputAsHandled();
+    }
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
-        var screen = Screen(HudStyle.Margin);
+        var screen = Screen();
 
         // zone A: an explanation, as a card top left
-        var cards = Screen(HudStyle.Margin);
+        var cards = Screen();
         var topLeft = Zone(cards, SizeFlags.ShrinkBegin, SizeFlags.ShrinkBegin);
         _lesson = UiTheme.Label("", UiTheme.HelpSize);
         _lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -60,7 +69,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         top.AddChild(_goal = new GoalBar());
 
         // zone C
-        var status = Screen(HudStyle.Margin);
+        var status = Screen();
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         _wanted = new WantedView();
         _wantedCard = Add(topRight, _wanted, 8, 6);
@@ -77,7 +86,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _savedSign = new SignView(HudIcon.Save) { Visible = false, SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
         topRight.AddChild(_savedSign);
 
-        var low = Screen(HudStyle.Margin);
+        var low = Screen();
         var bottom = Zone(low, SizeFlags.ShrinkCenter, SizeFlags.ShrinkEnd);
         // low in the middle: what asks for an answer, then one message, then the key to press
         _invite = UiTheme.Label("", UiTheme.TextSize);
@@ -101,7 +110,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
         _bottomLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         // zone F: you, to the right of the minimap
-        var beside = Screen(HudStyle.Margin);
+        var beside = Screen();
         beside.AddThemeConstantOverride("margin_left", BesideMinimap);
         var you = Zone(beside, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         _health = new BlocksView();
@@ -120,10 +129,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
                 if (narrow) top.MoveChild(topLeft, 1);
             }
             var middle = top.GetCombinedMinimumSize();
-            var beyond = (Size.X + middle.X) / 2 + HudStyle.Gap > Size.X - HudStyle.Margin - topRight.GetCombinedMinimumSize().X;
+            var beyond = (Size.X + middle.X) / 2 + HudStyle.Gap > Size.X - SafeArea.Margins(Inset.Edge).Right - topRight.GetCombinedMinimumSize().X;
             var down = narrow && beyond ? (int)middle.Y + HudStyle.Gap : 0;
-            status.AddThemeConstantOverride("margin_top", HudStyle.Margin + down);
-            low.AddThemeConstantOverride("margin_bottom", HudStyle.Margin + (narrow ? AboveHint : 0));
+            status.AddThemeConstantOverride("margin_top", down);
+            low.AddThemeConstantOverride("margin_bottom", narrow ? AboveHint : 0);
         }
         Resized += () => Callable.From(Fit).CallDeferred();
         top.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
@@ -141,12 +150,11 @@ public partial class HudView(HudModel model, Texts texts) : Control
     }
 
     // every zone shares one margin box and picks its corner with size flags, so it grows inwards
-    private MarginContainer Screen(int margin)
+    private MarginContainer Screen()
     {
         var screen = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) screen.AddThemeConstantOverride(side, margin);
         AddChild(screen);
+        SafeArea.Keep(screen, Inset.Edge);
         return screen;
     }
 
@@ -198,17 +206,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
         if (lesson is { } key) _lesson.Text = title is { } t ? $"{texts[t]}\n{texts[key]}" : texts[key];
     }
 
-    public void SetMinimap(Control minimap)
-    {
-        _minimap = minimap;
-        _bottomLeft.AddChild(minimap);
-    }
-
-    public void ShowMinimap(bool show)
-    {
-        if (_minimap is not null) _minimap.Visible = show;
-    }
-
     public void Refresh(bool everything = false)
     {
         var input = model.Input;
@@ -245,7 +242,12 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var saved = notice?.Text.Id == "ui.autosaved";
         _savedSign.Visible = saved && !visible.Stars && !visible.Money && !visible.Clock;
         _noticeCard.Visible = notice is not null && !saved;
-        if (notice is { } n && !saved && (everything || n != _shownNotice)) Say(texts.Format(n));
+        if (notice is { } n && !saved && (everything || n != _shownNotice || model.Notices.More != _shownMore))
+        {
+            _shownMore = model.Notices.More;
+            Say(_shownMore == 0 ? texts.Format(n)
+                : string.Format(texts[new(_shownMore > NoticeQueue.MostCounted ? "ui.notice.much_more" : "ui.notice.more")], texts.Format(n), _shownMore));
+        }
         _shownNotice = notice;
         _lessonCard.Visible = _hasLesson;
         _helpCard.Visible = visible.Help && !_hasLesson;

@@ -16,6 +16,12 @@ public interface IPedestrianEnvironment
     bool Conquered(PlayerId player, WorldPos where) => false;
     /// <summary>Whether the police are after this player: people do not want to talk then.</summary>
     bool Wanted(PlayerId player) => false;
+    /// <summary>What their name does to a greeting: below 1 people often walk on.</summary>
+    double GreetFactor(PlayerId player) => 1;
+    /// <summary>The chance that somebody stares at this player instead of greeting.</summary>
+    double StareChance(PlayerId player) => 0;
+    /// <summary>Walkers extra around this spot because something is on.</summary>
+    int ExtraWalkers(WorldPos where) => 0;
 }
 
 public sealed class PedestrianEnvironment : IPedestrianEnvironment
@@ -24,10 +30,19 @@ public sealed class PedestrianEnvironment : IPedestrianEnvironment
     public int Day { get; set; } = 1;
     public double Wetness { get; set; }
     public SkyKind Sky { get; set; } = SkyKind.Dry;
+    public double Greet { get; set; } = 1;
+    public double Stare { get; set; }
+    public int Extra { get; set; }
+    public double GreetFactor(PlayerId player) => Greet;
+    public double StareChance(PlayerId player) => Stare;
+    public int ExtraWalkers(WorldPos where) => Extra;
 }
 
-/// <summary>A moving vehicle. Heading in radians, atan2(dy, dx) in the world frame.</summary>
-public readonly record struct Obstacle(double X, double Y, double Heading, double Speed, double HalfLength, double HalfWidth, bool Horn, bool OffRoad);
+/// <summary>
+/// A moving vehicle. Heading in radians, atan2(dy, dx) in the world frame. <paramref name="Hits"/>: at speed it runs
+/// people over (<see cref="RunOverSystem"/>), so they are not moved out of its way first.
+/// </summary>
+public readonly record struct Obstacle(double X, double Y, double Heading, double Speed, double HalfLength, double HalfWidth, bool Horn, bool OffRoad, bool Hits = false);
 
 public interface IPedestrianObstacles
 {
@@ -40,7 +55,7 @@ public enum DisturbanceKind { Gunshot, Explosion, Crash, Assault, Theft }
 /// <summary>Published by whatever makes noise or trouble; walkers nearby react.</summary>
 public sealed record PedestrianDisturbance(DisturbanceKind Kind, WorldPos Where, double Radius) : IEvent;
 
-/// <summary>Published by vehicles or combat when a walker is hit. Children are never knocked down.</summary>
+/// <summary>Published by vehicles or combat when a walker is hit.</summary>
 public sealed record PedestrianImpact(EntityId Target, double Speed, WorldPos From) : IEvent;
 
 /// <summary>A walker finished phoning in a crime a player committed.</summary>

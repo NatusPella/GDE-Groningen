@@ -217,6 +217,8 @@ public partial class BirdView : Node3D
     private void FindWater(WorldPos focus)
     {
         var terrain = _session.World.Terrain!;
+        // gulls are decoration: they wait for the ground to be read
+        if (!terrain.Ready(focus.X, focus.Y)) return;
         if (_sea && Math.Abs(_seaX - focus.X) < 150 && Math.Abs(_seaY - focus.Y) < 150 && terrain.IsWater(_seaX, _seaY)) return;
         _sea = false;
         for (var radius = 30; radius <= 120; radius += 30)

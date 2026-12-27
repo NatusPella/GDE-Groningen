@@ -19,7 +19,8 @@ const { siteEntry } = await js('landmarks/herostations_registry.js');
 const { STATION_SITES } = await js('landmarks/herostations_sites.js');
 const { outlineBox } = await js('landmarkkit.js');
 const { capBuilding } = await js('buildingcap.js');
-const { sanitizeFootprint } = await js('models3d_buildings.js');
+const { sanitizeFootprint, buildBuildingMesh } = await js('models3d_buildings.js');
+const { setTop5000, setTop5000Street, top5000For, top5000Depth } = await js('top5000.js');
 const { buildLandmarkGeometry, hasLandmarkModel } = await js('landmarks3d.js');
 const { marktKind, buildMarktGroup } = await js('marktgebouwen.js');
 const { KUNSTWERKEN } = await js('kunst/artworks.js');
@@ -35,8 +36,9 @@ const colour = (r, g, b, group) => (srgb(r) | (srgb(g) << 8) | (srgb(b) << 16) |
 
 const models = [];   // { pos: number[9 per triangle], col: number[] }
 const places = [];   // { x, y, y0, angle, near, far }
+const listed = [];   // buildings of the top 5000 by their first point, with what their typology overrides
 const skipped = [];  // { x, y, mode }: buildings by their first point; 1 = near mesh replaced, 2 = drawn by nothing but collision
-const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, art: 0, failed: 0 };
+const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, art: 0, listed: 0, failed: 0 };
 
 const add = (model) => {
   if (!model.pos.every(Number.isFinite)) throw new Error('model with a position that is not a number');
@@ -144,6 +146,39 @@ function landmark(b, ring) {
   return true;
 }
 
+const data = (name) => fs.readFileSync(new URL(`../../../game/data/${name}`, import.meta.url));
+setTop5000(JSON.parse(zlib.gunzipSync(data('top5000.json.gz'))));
+setTop5000Street(JSON.parse(data('top5000_straatbeeld.json')));
+
+// The archetypes of the baker (Archetype in BuildingRules.cs) and the roof shapes of Heroes.cs
+const ARCHETYPE = { house: 1, apartments: 2, retail: 3, industrial: 4 };
+const TOP5000_ARCH = { winkel: 'retail', horeca: 'retail', boerderij: 'house', villa: 'house', parkeergarage: 'industrial' };
+const ROOF = [null, 'flat', 'gable', 'hip', 'mansard', 'shed', 'sawtooth'];
+
+// A building of the list keeps its footprint; its wall, rhythm, levels and height come from the list, and its silhouette
+// (towers, projections, chimneys) is a model on top (models3d_buildings.js, top5000For and buildTop5000).
+function top5000(b, ring) {
+  if (b.landmark || b.model || b.type === 'houseboat') return;
+  const x = (b.bounds[0] + b.bounds[2]) / 2, y = (b.bounds[1] + b.bounds[3]) / 2;
+  const top = top5000For(b, x, y);
+  if (!top) return;
+  const measured = top.spec.dak !== 'flat' && top.nok > 0 && top.goot > 0 && top.nok - top.goot > 1.5;
+  const roof = measured ? (['gable', 'hip', 'mansard'].includes(b.rk) ? b.rk : top.spec.dak === 'hip' ? 'hip' : 'gable') : b.rk || top.spec.dak || null;
+  const arch = top.type === 'fabriek' ? (top.spec.key === 'silo' || top.spec.key === 'hal-modern' ? 'industrial' : 'apartments') : TOP5000_ARCH[top.type] || 'apartments';
+  const depth = top5000Depth(top, ['gable', 'hip', 'mansard'].includes(roof));
+  listed.push({
+    x: b.pts[0][0], y: b.pts[0][1], wall: top.wallHex ?? -1, frame: top.frameHex ?? -1, levels: top.lv || 0, depth: depth || 0, ridge: top.nok || 0,
+    flags: (top.spec.hal ? 1 : 0) | (top.type !== 'winkel' && top.type !== 'horeca' ? 2 : 0), arch: ARCHETYPE[arch], roof: Math.max(0, ROOF.indexOf(roof)),
+    rhythm: [top.rhythm.w, top.rhythm.bay, top.rhythm.hRatio],
+  });
+  counts.listed++;
+  const group = buildBuildingMesh(b);
+  const basis = group.children.find((mesh) => mesh.userData.top5000Basis);
+  if (!basis) return;
+  const near = add(triangles(basis.geometry.clone(), x, y));
+  if (near >= 0) places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
+}
+
 const siteList = PROV_SITES_ACTIEF.map((site) => ({ site, entry: provEntry(site.model) })).filter((s) => s.entry);
 let nearSites = [];
 
@@ -162,7 +197,8 @@ function building(b) {
     const fp = footprintOf(entry, b, ring);
     if (fp) { place(entry, fp); counts.hero++; skip(2); return; }
   }
-  if (landmark(b, ring)) { counts.landmark++; skip(1); }
+  if (landmark(b, ring)) { counts.landmark++; skip(1); return; }
+  top5000(b, ring);
 }
 
 const seen = new Set();
@@ -213,7 +249,7 @@ for (const work of KUNSTWERKEN) {
 const out = fs.openSync(output, 'w');
 const record = (size, fill) => { const b = Buffer.alloc(size); fill(b); fs.writeSync(out, b); };
 const writeInt = (v) => record(4, (b) => b.writeInt32LE(v));
-fs.writeSync(out, 'GHR1');
+fs.writeSync(out, 'GHR2');
 writeInt(models.length);
 let total = 0;
 for (const m of models) {
@@ -226,6 +262,14 @@ writeInt(places.length);
 for (const p of places) record(32, (b) => { b.writeDoubleLE(p.x, 0); b.writeDoubleLE(p.y, 8); b.writeFloatLE(p.y0, 16); b.writeFloatLE(p.angle, 20); b.writeInt32LE(p.near, 24); b.writeInt32LE(p.far, 28); });
 writeInt(skipped.length);
 for (const s of skipped) record(17, (b) => { b.writeDoubleLE(s.x, 0); b.writeDoubleLE(s.y, 8); b.writeUInt8(s.mode, 16); });
+writeInt(listed.length);
+for (const l of listed) {
+  record(51, (b) => {
+    b.writeDoubleLE(l.x, 0); b.writeDoubleLE(l.y, 8); b.writeInt32LE(l.wall, 16); b.writeInt32LE(l.frame, 20); b.writeInt32LE(l.levels, 24);
+    b.writeFloatLE(l.depth, 28); b.writeFloatLE(l.ridge, 32); b.writeUInt8(l.flags, 36); b.writeUInt8(l.arch, 37); b.writeUInt8(l.roof, 38);
+    l.rhythm.forEach((v, i) => b.writeFloatLE(v, 39 + 4 * i));
+  });
+}
 fs.closeSync(out);
 for (const [message, n] of failures) console.error(`hero export: ${n}x ${message}`);
 console.log(JSON.stringify({ ...counts, models: models.length, modelTriangles: total, places: places.length, buildings: seen.size }));
