@@ -1,0 +1,51 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gde.Game", "Gde.Game.csproj", "{6D5E0C1A-0000-4000-8000-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gde.Core", "..\Gde.Core\Gde.Core.csproj", "{6D5E0C1A-0000-4000-8000-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gde.Net", "..\Gde.Net\Gde.Net.csproj", "{6D5E0C1A-0000-4000-8000-000000000003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gde.Simulation", "..\Gde.Simulation\Gde.Simulation.csproj", "{6D5E0C1A-0000-4000-8000-000000000004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gde.World", "..\Gde.World\Gde.World.csproj", "{6D5E0C1A-0000-4000-8000-000000000005}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		ExportDebug|Any CPU = ExportDebug|Any CPU
+		ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6D5E0C1A-0000-4000-8000-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000001}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000001}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000001}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000001}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000002}.ExportDebug|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000002}.ExportDebug|Any CPU.Build.0 = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000002}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000002}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000003}.ExportDebug|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000003}.ExportDebug|Any CPU.Build.0 = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000003}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000003}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000004}.ExportDebug|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000004}.ExportDebug|Any CPU.Build.0 = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000004}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000004}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000005}.ExportDebug|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000005}.ExportDebug|Any CPU.Build.0 = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000005}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{6D5E0C1A-0000-4000-8000-000000000005}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
