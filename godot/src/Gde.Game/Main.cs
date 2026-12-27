@@ -101,6 +101,7 @@ public partial class Main : Node3D
         }
         _streamer.Update(focusX, focusY, !_ready);
         Draw(delta);
+        TitleCamera(delta);
         UpdateLoading(focusX, focusY);
 
         if (!_ready)

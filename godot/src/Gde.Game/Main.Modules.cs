@@ -126,6 +126,7 @@ public partial class Main
         _sheets.AddChild(_counter);
 
         ConnectHud();
+        SetupTitle(_hud);
         SetupActions();
         _hud.Say("ui.loading");
         _audio.PlayTheme();
