@@ -14,6 +14,24 @@ public sealed partial class TerrainWorld
     /// <summary>A grass bank: a swimmer who pushes against it walks out.</summary>
     public bool IsBank(double x, double y) => IsGreen(x, y);
 
+    /// <summary>
+    /// Where to put somebody who is sent to a place that lies inside a building (a shop's map point does), with their car
+    /// <paramref name="car"/> and themselves <paramref name="walker"/> beside it. False when the place itself is fine.
+    /// </summary>
+    public bool OpenSpot(double x, double y, double beside, out WorldPos car, out WorldPos walker)
+    {
+        (car, walker) = (new WorldPos(x, y), new WorldPos(x + beside, y));
+        var (i, j) = TileOf(x, y);
+        Need(i, j);
+        if (!InBuilding(x, y) && !InBuilding(walker.X, walker.Y) || !NearestRoad(x, y, out car, out var heading)) return false;
+        // left or right of the road, else on it behind the car
+        double ax = -Math.Sin(heading) * beside, ay = Math.Cos(heading) * beside;
+        walker = new WorldPos(car.X + ax, car.Y + ay, car.Height);
+        if (InBuilding(walker.X, walker.Y)) walker = new WorldPos(car.X - ax, car.Y - ay, car.Height);
+        if (InBuilding(walker.X, walker.Y)) walker = new WorldPos(car.X - Math.Cos(heading) * beside, car.Y - Math.Sin(heading) * beside, car.Height);
+        return true;
+    }
+
     /// <summary>The closest point on a road or path outside every building, for whoever is stuck. Not on the fixed path.</summary>
     public bool NearestRoad(double x, double y, out WorldPos spot, out double heading)
     {

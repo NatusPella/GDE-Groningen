@@ -63,6 +63,24 @@ public static class StreetTests
     }
 
     [Test]
+    public static void NothingStaysParkedOnAReservedRoad()
+    {
+        var (sim, vehicles, street) = New();
+        Put(sim, 100);
+        Run(sim, 30);
+        Check.That(vehicles.Vehicles.Any(v => v.Y > 0) && vehicles.Vehicles.Any(v => v.Y < 0), "both kerbs");
+        street.Reserved = (_, y) => y > 0;
+        Run(sim, 60);
+        Check.That(vehicles.Vehicles.Count > 0 && vehicles.Vehicles.All(v => v.Y < 0), "the reserved kerb is empty and stays so");
+        street.Reserved = null;
+        Put(sim, 800);
+        Run(sim, 30);
+        Put(sim, 100);
+        Run(sim, 30);
+        Check.That(vehicles.Vehicles.Any(v => v.Y > 0), "the cars come back");
+    }
+
+    [Test]
     public static void ATakenVehicleStaysAndIsSaved()
     {
         var (sim, vehicles, street) = New();
