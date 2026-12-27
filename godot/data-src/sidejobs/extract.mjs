@@ -185,6 +185,18 @@ golden.fryer = [[1, 'rustig', 0], [3, 'feest', 0], [5, 'rustig', 9]].map(([level
   return { level, feast: rush === 'feest', sloppy, served: s.served, log };
 });
 golden.medals = [[95, 6, 100, 100, 0], [60, 6, 50, 60, 2], [20, 3, 10, 10, 4]].map(([g, h, o, v, f]) => ({ g, h, o, v, f, ...m.dienstMedaille({ gemiddelde: g, halten: h, opTijd: o, veilig: v, fouten: f }) }));
+// --- snack wagon: catering and ranks ----------------------------------------
+const catering = await js('snackcatering');
+const { RANGEN, RECIPE_SALES } = await js('snackrang');
+const snackTexts = {};
+for (const [id, f] of Object.entries(catering.FEESTEN)) snackTexts[`business.catering.${id}`] = f.label;
+for (const r of RANGEN) { snackTexts[`business.snack.rank.${r.rang}`] = r.titel; snackTexts[`business.snack.rank.${r.rang}.goal`] = r.eis; }
+writeFileSync(new URL('../business/catering.json', here), JSON.stringify({
+  maxActive: catering.MAX_ACTIEF, recipeSales: RECIPE_SALES,
+  feasts: Object.entries(catering.FEESTEN).map(([id, f]) => ({ id, good: { aardappelen: 'aardappelen', graan: 'graan' }[f.goed] ?? f.goed, kg: f.kg, days: f.dagen, perKg: f.perKg })),
+}) + '\n');
+golden.catering = Array.from({ length: 40 }, (_, day) => catering.aanbod(day).map((a) => `${a.soort} ${a.kg} ${a.dagen} ${a.bedrag}`));
+writeFileSync(new URL('../../text/business.snack.nl.json', here), JSON.stringify(snackTexts, null, 1) + '\n');
 writeFileSync(new URL('golden.json', here), JSON.stringify(golden) + '\n');
 writeFileSync(new URL('../../text/sidejobs.flavor.nl.json', here), JSON.stringify(texts, null, 1) + '\n');
 console.log(Object.keys(jobs).length, 'jobs,', Object.keys(BIJBAAN_KAARTEN).length, 'cards,', Object.keys(texts).length, 'texts,', golden.rules.length, 'golden rule runs');

@@ -1,0 +1,1 @@
+{"maxActive":2,"recipeSales":300,"feasts":[{"id":"buurtfeest","good":"aardappelen","kg":[40,90],"days":[2,4],"perKg":[7,10]},{"id":"bruiloft","good":"graan","kg":[25,60],"days":[3,6],"perKg":[16,24]},{"id":"bedrijfsfeest","good":"aardappelen","kg":[90,160],"days":[3,5],"perKg":[6,9]}]}

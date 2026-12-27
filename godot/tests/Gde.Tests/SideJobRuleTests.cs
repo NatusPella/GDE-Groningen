@@ -215,3 +215,16 @@ public static class FryerRuleTests
         }
     }
 }
+
+public static class SnackCateringTests
+{
+    [Test]
+    public static void OffersMatchTheJavaScriptGame()
+    {
+        var rules = Gde.Business.BusinessCatalog.Load(Path.Combine(SideJobRuleTests.Root(), "data-src", "business")).Catering;
+        var golden = SideJobRuleTests.Golden()["catering"]!.AsArray();
+        for (var day = 0; day < golden.Count; day++)
+            Check.Equal(string.Join(';', golden[day]!.AsArray().Select(x => x!.GetValue<string>())),
+                string.Join(';', Gde.Business.SnackCatering.Offers(rules, day).Select(o => $"{o.Feast} {o.Kg} {o.Days} {o.Pay}")), $"day {day}");
+    }
+}
