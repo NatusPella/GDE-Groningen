@@ -94,6 +94,9 @@ public sealed class ActivityData
     public FootballData? Football { get; set; }
     /// <summary>The flight lessons, in the order of the activity's option.</summary>
     public Lesson[] Lessons { get; set; } = [];
+    public ActivityBanter? Banter { get; set; }
+    /// <summary>The measured places to dive (game/duikplekken.json), each with finds on the bottom.</summary>
+    public Spot[] DiveSpots { get; set; } = [];
     public IReadOnlyDictionary<string, CollectionSet> Collections { get; }
 
     public ActivityData(string activitiesJson, string coursesJson, string fishJson, string collectionsJson)
@@ -111,6 +114,8 @@ public sealed class ActivityData
         string File(string name) => System.IO.File.ReadAllText(Path.Combine(directory, name));
         var data = new ActivityData(File("activities.json"), File("courses.json"), File("fish.json"), File("collections.json"));
         data.Lessons = Read<Lesson[]>(File("lessons.json"));
+        data.Banter = new ActivityBanter(File("banter.json"));
+        data.DiveSpots = Read<Spot[]>(File("divespots.json"));
         var football = Path.Combine(directory, "..", "football");
         if (Directory.Exists(football)) data.Football = FootballData.Load(football);
         return data;

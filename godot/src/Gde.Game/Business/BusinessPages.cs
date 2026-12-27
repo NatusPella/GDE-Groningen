@@ -127,7 +127,11 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         var mine = wagons.Of(Me);
         if (mine?.Own is null)
             sheet.Line(T("businessui.wagon.none"), Pay("businessui.buy", rules.Price, new BuyWagonCommand(Me)));
-        else Own(sheet, mine, mine.Own);
+        else
+        {
+            Own(sheet, mine, mine.Own);
+            Career(sheet, mine);
+        }
 
         sheet.Heading(T("businessui.wagon.spots"));
         foreach (var spot in rules.Spots)
@@ -164,6 +168,27 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         sheet.Heading(T("businessui.wagon.yesterday"));
         foreach (var d in mine.Yesterday)
             sheet.Line(F("businessui.wagon.day", SpotName(d.Spot), d.Sold, d.Demand, d.Net));
+    }
+
+    private void Career(Sheet sheet, SnackBusiness mine)
+    {
+        sheet.Line(F("businessui.wagon.rank", mine.Rank, T($"business.snack.rank.{mine.Rank}")));
+        if (mine.Rank < SnackWagonSystem.MaxRank) sheet.Line(F("businessui.wagon.next_rank", T($"business.snack.rank.{mine.Rank + 1}.goal")));
+        sheet.Heading(T("businessui.catering"));
+        var any = false;
+        foreach (var o in mine.Parties)
+        {
+            any = true;
+            sheet.Line(F("businessui.catering.order", T($"business.catering.{o.Feast}"), o.Kg, T($"economy.crop.{o.Good}"), o.Until - mine.Day, o.Pay),
+                new Choice(T("businessui.catering.deliver"), new DeliverCateringCommand(Me, o.Id), mine.Goods.GetValueOrDefault(o.Good) >= o.Kg));
+        }
+        foreach (var o in business.Wagons.OpenCatering(Me))
+        {
+            any = true;
+            sheet.Line(F("businessui.catering.offer", T($"business.catering.{o.Feast}"), o.Kg, T($"economy.crop.{o.Good}"), o.Days, o.Pay),
+                new Choice(T("businessui.catering.accept"), new AcceptCateringCommand(Me, o.Id), mine.Parties.Count < business.Catalog.Catering.MaxActive));
+        }
+        if (!any) sheet.Line(T("businessui.catering.none"));
     }
 
     private string SpotName(string? spot) =>

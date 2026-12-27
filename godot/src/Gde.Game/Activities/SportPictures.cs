@@ -23,6 +23,44 @@ internal static class SportPictures
         p.Line(0.5, 0.13, 0.5, 0.21, Colors.White);
     }
 
+    public static void Drill(Painter p, Gde.Football.DrillRun run)
+    {
+        p.Back(Grass);
+        if (run.Drill == Gde.Football.Attribute.Shot)
+        {
+            p.Line(0.15, 0.75, 0.15, 0.2, Colors.White, 5);
+            p.Line(0.85, 0.75, 0.85, 0.2, Colors.White, 5);
+            p.Line(0.15, 0.2, 0.85, 0.2, Colors.White, 5);
+            if (run.Taken < run.Marks.Count) p.Dot(0.5 + run.Marks[run.Taken].X * 0.35, 0.75 - run.Marks[run.Taken].Z * 0.55, 22, Red);
+            p.Dot(0.5 + run.AimX * 0.35, 0.75 - run.AimY * 0.55, 8, Accent);
+            p.Bar(0.3, 0.88, 0.4, run.Charge, Accent);
+            return;
+        }
+        // from above, the player near the bottom
+        var back = run.Drill == Gde.Football.Attribute.Defend ? 4 : run.Z;
+        var span = run.Drill == Gde.Football.Attribute.Defend ? 22.0 : 34.0;
+        (double, double) At(double x, double z) => (0.5 + x / 32, 0.85 - (z - back) / span * 0.75);
+        foreach (var m in run.Marks)
+        {
+            var (x, y) = At(m.X, m.Z);
+            if (y is > 0 and < 1) p.Dot(x, y, 9, m.Hit ? Accent : m.Done ? Colors.Gray : Red);
+        }
+        var (px, py) = At(run.X, run.Z);
+        p.Dot(px, py, 10, Colors.White);
+        if (run.Drill == Gde.Football.Attribute.Defend)
+        {
+            var (ox, oy) = At(run.OtherX, run.OtherZ);
+            p.Dot(ox, oy, 10, Red);
+        }
+        else if (run.Drill == Gde.Football.Attribute.Pass)
+        {
+            var (tx, ty) = At(run.X + Math.Sin(run.AimX) * run.Charge * 32, run.Z + Math.Cos(run.AimX) * run.Charge * 32);
+            p.Line(px, py, tx, ty, Accent);
+            p.Line(px, py, px + Math.Sin(run.AimX) * 0.08, py - Math.Cos(run.AimX) * 0.08, Colors.White);
+        }
+        else if (run.Drill == Gde.Football.Attribute.Stamina) p.Bar(0.3, 0.93, 0.4, run.Stamina, Accent);
+    }
+
     public static void Arrow(Painter p, double dx, double dy)
     {
         var length = Math.Sqrt(dx * dx + dy * dy);

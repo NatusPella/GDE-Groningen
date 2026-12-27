@@ -3,7 +3,7 @@ using Gde.Core;
 namespace Gde.SideJobs;
 
 /// <summary>Walk to a desk, a guest or an offender and answer: the counters, the court, the BOA, the bar, the guide.</summary>
-public sealed class DeskRun(SideJobDef def, QuestionDef[] set) : JobRun(def)
+public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdicts = null) : JobRun(def)
 {
     private readonly List<int> _order = [];   // the questions of this round
     private readonly List<int> _shown = [];   // option order of the current question
@@ -117,7 +117,9 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set) : JobRun(def)
         // a second juror: one wrong answer is forgiven
         if (set[0].Facts is not null && c.Members.Count > 1 && _wrong > 0) right++;
         var all = right >= _order.Count;
-        Complete(Desk.PayBase + Desk.PerRight * right, (all ? Desk.TipAll : 0) + HelpTip, all, all ? Texts.DoneClean : Texts.Done);
+        // the verdict of the desk: all right, one short, or worse
+        var verdict = verdicts is { Length: > 0 } ? new TextKey(verdicts[Math.Min(verdicts.Length - 1, Math.Max(0, _order.Count - right))]) : all ? Texts.DoneClean : Texts.Done;
+        Complete(Desk.PayBase + Desk.PerRight * right, (all ? Desk.TipAll : 0) + HelpTip, all, verdict);
     }
 
     protected override bool CanHelp(RunContext c, PlayerId helper) => _asking && HelperNear(c, helper, _target);

@@ -169,9 +169,13 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Economy.Jobs.Mirror(me, work?.Shift, work?.Job);
         _job = work?.View;
         session.SideJobs.Remote ??= Describe;
+        _service = work?.Service;
+        if (session.Machinist is { } machinist) machinist.Remote ??= player => player == who() ? _service : null;
     }
 
     private Gde.SideJobs.SideJobView? _job;
+
+    private Gde.SideJobs.ServiceView? _service;
 
     private bool Describe(PlayerId player, Gde.SideJobs.SideJobView into)
     {
@@ -186,6 +190,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         (into.AtMarker, into.Aboard, into.Done, into.Total, into.TimeLeft) = (from.AtMarker, from.Aboard, from.Done, from.Total, from.TimeLeft);
         (into.ShiftLeft, into.Quality, into.Prompt, into.Meter) = (from.ShiftLeft, from.Quality, from.Prompt, from.Meter);
         (into.MeterFrom, into.MeterTo, into.Value, into.Target, into.CanHelp) = (from.MeterFrom, from.MeterTo, from.Value, from.Target, from.CanHelp);
+        (into.ShiftNumber, into.Round, into.Streak) = (from.ShiftNumber, from.Round, from.Streak);
         return true;
     }
 
@@ -234,6 +239,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     {
         if (_mirroring && session.Buses is { } buses) buses.Live = _own;
         session.SideJobs.Remote = null;
+        if (session.Machinist is { } machinist) machinist.Remote = null;
         session.Countryside.Unmirror();
         session.MirroredLive = null;
         _story.Clear();
