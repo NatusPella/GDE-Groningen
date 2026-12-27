@@ -103,12 +103,6 @@ public partial class Hud : CanvasLayer
         systems.Audio?.Invoke(_settings.Current);
     }
 
-    /// <summary>Call after every simulation step, so no event is missed.</summary>
-    public void OnStep()
-    {
-        if (_systems is not null) _model.On(_systems.Simulation.LastEvents, key => _texts[key].Length);
-    }
-
     private void Apply(GameSettings settings)
     {
         SettingsApplier.Apply(settings, GetTree().Root);
