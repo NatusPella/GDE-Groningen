@@ -34,3 +34,9 @@ common/physics_ticks_per_second=60
 
 [rendering]
 anti_aliasing/quality/msaa_3d=1
+
+[threading]
+
+; Windows: Godot 4.8 corrupts the heap when several worker threads compile shaders at once (glslang parses
+; numbers through iostreams, whose setlocale calls on msvcrt are not thread safe). One worker serialises that.
+worker_pool/max_threads.windows=1
