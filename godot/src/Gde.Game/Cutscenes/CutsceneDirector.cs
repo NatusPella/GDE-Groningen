@@ -116,7 +116,7 @@ public partial class CutsceneDirector : Node3D
     }
 
     // for looking at the films frame by frame (--film, Main.Test.cs)
-    public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id);
+    public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id) ?? _library.StartingWith(id);
     public string? Showing => _film?.Id;
 
     public void Seek(double time)

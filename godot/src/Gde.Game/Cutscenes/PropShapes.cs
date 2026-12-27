@@ -49,6 +49,7 @@ public static class PropShapes
     private static Part[]? Own(string kind) => kind switch
     {
         "fiets" => Bike(),
+        "zitbank" => Sofa(0x7a2f2a),
         "fietsenrek" => [B(1.8f, 0.05f, 0.05f, 0.4f, Steel), .. Enumerable.Range(-2, 5).Select(i => B(0.05f, 0.45f, 0.5f, 0.23f, Steel, i * 0.4f))],
         "matras" => [B(1.5f, 0.22f, 2.0f, 0.11f, Cream), B(0.6f, 0.1f, 0.35f, 0.27f, White, z: 0.75f)],
         "deken" => [B(1.2f, 0.07f, 1.6f, 0.04f, Red), B(1.2f, 0.02f, 0.2f, 0.09f, Cream, z: 0.5f)],

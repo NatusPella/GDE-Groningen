@@ -232,6 +232,20 @@ public partial class CutsceneView : Node3D
         }
     }
 
+    // two who sit side by side in the living room share the couch, not a block each
+    private bool Couch(double originX, double originY, Vector3 centre)
+    {
+        if (_def.Set != "woonkamer" || _def.Actors.Length != 2) return false;
+        ActorPose a = _choreography.Actor(0, 0), b = _choreography.Actor(1, 0);
+        var apart = new Vector2((float)(a.At.F - b.At.F), (float)(a.At.S - b.At.S)).Length();
+        if (a.Sit <= 0 || b.Sit <= 0 || apart > 1.3f || Math.Abs(Math.IEEERemainder(a.Facing - b.Facing, Math.Tau)) > 0.3) return false;
+        var couch = Shapes.Prop("zitbank", null);
+        couch.Position = Place(new Point((a.At.F + b.At.F) / 2, (a.At.S + b.At.S) / 2, 0), originX, originY) - centre;
+        couch.Rotation = new Vector3(0, Yaw(a.Facing), 0);
+        _room!.AddChild(couch);
+        return true;
+    }
+
     private void PlaceRoom(double originX, double originY)
     {
         var centre = Place(default, originX, originY);
@@ -263,7 +277,8 @@ public partial class CutsceneView : Node3D
     private void Furnish(double originX, double originY, Vector3 centre)
     {
         var wood = new Color(0.4f, 0.26f, 0.14f);
-        for (var i = 0; i < _def.Actors.Length; i++)
+        var couch = Couch(originX, originY, centre);
+        for (var i = 0; i < _def.Actors.Length && !couch; i++)
             for (var t = 0.0; t < _def.Duration; t += 0.5)
             {
                 var pose = _choreography.Actor(i, t);
