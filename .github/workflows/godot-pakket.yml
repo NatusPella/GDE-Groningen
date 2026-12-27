@@ -173,7 +173,7 @@ jobs:
         run: |
           for part in "$RUNNER_TEMP"/delen/*.zip; do unzip -q "$part"; done
           status=0
-          timeout 900 ./gde-groningen --headless -- --demo --bench=5 --open=menu:systeem/over@1 > "$RUNNER_TEMP/rook.log" 2>&1 || status=$?
+          timeout 900 ./gde-groningen --headless -- --demo --bench=5 --open=licences@1 > "$RUNNER_TEMP/rook.log" 2>&1 || status=$?
           cat "$RUNNER_TEMP/rook.log"
           [ "$status" = 0 ] || { echo "::error::het spel stopte met code $status"; exit 1; }
           grep -q '^ready after' "$RUNNER_TEMP/rook.log" || { echo "::error::de wereld is niet geladen"; exit 1; }
