@@ -116,6 +116,14 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (state.Value.Vehicle == id) return true;
         return false;
     }
+    /// <summary>A mission vehicle of another story group: this player leaves it alone.</summary>
+    internal bool Reserved(EntityId vehicle, PlayerId player)
+    {
+        foreach (var state in _states.Values)
+            if (state.Vehicle == vehicle) return !story.WithRun(state.Run, player);
+        return false;
+    }
+
     /// <summary>The roads around the players, for who chases them; without them a chaser follows their trail.</summary>
     public RoadRouter? Roads { get; set; }
     /// <summary>Whether no wall stands between two points.</summary>
@@ -238,7 +246,9 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         state.Route = null;
         for (var i = 0; i < run.Step.Stages.Length; i++)
             if (data.Tasks.GetValueOrDefault($"{run.Step.Id}:{i}") is { Type: TaskKind.Follow, Aircraft: false } chase) state.Route = chase.Path;
-        if (state.Task?.Warp is { } warp) Carry(run, warp, context);
+        // a run split off a mission goes on where its player stands: nothing carries them anywhere
+        var forked = first && run.Forked;
+        if (state.Task?.Warp is { } warp && !forked) Carry(run, warp, context);
         if (state.Task is { Type: TaskKind.Rounds } rounds && run.Count == 0) Tell(run, rounds.Rounds[0].Text, context);
         if (state.Task is { Type: TaskKind.Follow or TaskKind.Rail } follow) (state.TargetX, state.TargetY) = (follow.Path[0].X, follow.Path[0].Y);
 
@@ -248,7 +258,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         for (var i = 0; i <= run.Stage; i++)
             if (data.Tasks.GetValueOrDefault($"{run.Step.Id}:{i}")?.Vehicle is { } found) (spec, key) = (found, $"{run.Step.Id}:{i}");
         // trying again picks up where the last leg ended, without the long way back
-        var back = first && run.Stage > 0 && run.Step.Kind == StepKind.Mission ? LastPlace(run) : null;
+        var back = first && !forked && run.Stage > 0 && run.Step.Kind == StepKind.Mission ? LastPlace(run) : null;
         if (back is not null) Carry(run, back, context);
         if (state.Task?.Lift is { } lift && state.Vehicle is { } flying && vehicles.Find(flying) is { } aircraft)
         {
@@ -262,10 +272,11 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         }
         if (spec is null || state.VehicleKey == key) return;
         // resumed beyond the stage that brought it: it waits next to whoever resumes
-        var resumed = first && run.Stage > 0 && key != $"{run.Step.Id}:{run.Stage}";
+        var resumed = first && !forked && run.Stage > 0 && key != $"{run.Step.Id}:{run.Stage}";
         // a boat lies on the spot itself: the quay beside it is no place for it
         if (resumed && back is not null) spec = spec with { X = back.X, Y = back.Y };
-        Place(state, spec, resumed && back is null, context);
+        // and finds a vehicle of its own beside them, not at the start of the step
+        Place(state, spec, forked || resumed && back is null, context);
         state.VehicleKey = key;
         if (resumed) state.Boarded = false;
     }

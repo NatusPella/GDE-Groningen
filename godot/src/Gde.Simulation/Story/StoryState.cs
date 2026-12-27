@@ -13,6 +13,8 @@ public sealed class StoryRun
 
     public int Id { get; }
     public StepDef Step { get; }
+    /// <summary>Split off a running mission: it carries on where its player stands.</summary>
+    internal bool Forked { get; init; }
     public int Stage { get; internal set; }
     public int Count { get; internal set; }
     public double Held { get; internal set; }

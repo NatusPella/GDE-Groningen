@@ -54,6 +54,9 @@ public partial class SocialPanel : CanvasLayer
                 Say(string.Format(T("multiplayer.phrase.line"), NameOf(ping.Player), T("multiplayer.ping." + (int)ping.Kind)));
                 Beacon(ping);
                 break;
+            case Gde.Story.GroupAnswered answer when answer.Player == _lan.Me:
+                Say(string.Format(T(answer.Accepted ? "multiplayer.groups.yes" : "multiplayer.groups.no"), NameOf(answer.By)));
+                break;
             case MoneyGiven gift when gift.To == _lan.Me:
                 Say(string.Format(T("multiplayer.gift.from"), NameOf(gift.Player), gift.Amount));
                 break;

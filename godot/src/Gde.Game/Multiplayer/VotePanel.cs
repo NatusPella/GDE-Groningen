@@ -14,7 +14,7 @@ namespace Gde.Game.Multiplayer;
 /// </summary>
 public partial class VotePanel : CanvasLayer
 {
-    private enum Kind { Vote, Mission, Time }
+    private enum Kind { Vote, Mission, Time, Group }
 
     private sealed class Question
     {
@@ -128,6 +128,10 @@ public partial class VotePanel : CanvasLayer
             case TimeSkipRejected or TimeSkipped:
                 _open.RemoveAll(q => q.Kind == Kind.Time);
                 break;
+            case GroupInvited g when g.Player == me:
+                _open.RemoveAll(q => q.Kind == Kind.Group && q.Id == g.From.Value);
+                _open.Add(new Question { Kind = Kind.Group, Id = g.From.Value, Step = "", Text = string.Format(T("multiplayer.groups.invite"), PlayerName(g.From)), Left = g.Seconds });
+                break;
             case VoteResolved v:
                 _open.RemoveAll(q => q.Kind == Kind.Vote && q.Id == v.Vote);
                 break;
@@ -223,6 +227,7 @@ public partial class VotePanel : CanvasLayer
         {
             Kind.Mission => new JoinMission(_lan.Me, q.Id, yes),
             Kind.Time => new AnswerTimeSkipCommand(_lan.Me, q.Id, yes),
+            Kind.Group => new AnswerGroupInvite(_lan.Me, new PlayerId(q.Id), yes),
             _ => new CastVoteCommand(_lan.Me, q.Id, yes),
         });
     }
