@@ -43,6 +43,11 @@ public sealed partial class InteriorController : Node3D
     /// <summary>The "show violence and blood" setting (constitution 6d).</summary>
     public bool ShowViolence { get; set; } = true;
 
+    /// <summary>Terrain height at a world position: a ground floor lies on the ground at its front door.</summary>
+    public Func<double, double, double> Ground { get; set; } = (_, _) => 0;
+
+    private double FloorOf(InteriorPlan plan) => Ground(plan.Door.X, plan.Door.Y);
+
     public override void _Ready()
     {
         var layer = new CanvasLayer();
@@ -80,7 +85,7 @@ public sealed partial class InteriorController : Node3D
         }
         foreach (var view in _views)
         {
-            view.Place(originX, originY);
+            view.Place(originX, originY, FloorOf(view.Plan));
             view.Sync(_system, _system.DoorOpen(_me, view.Plan), ShowViolence);
         }
         DrawPeople(delta, originX, originY);
@@ -113,21 +118,21 @@ public sealed partial class InteriorController : Node3D
                 if (w.Person.Staff) _people.Dress(id, accent, new Color("2a2f3a"));
                 var action = w.Sitting ? CharacterAction.Sit : w.Talking ? CharacterAction.Talk : CharacterAction.Move;
                 var at = frame.ToWorld(w.U, w.V);
-                Figure(id, at, frame, w.Du, w.Dv, w.Moving, seed, action);
+                Figure(id, at, FloorOf(view.Plan), frame, w.Du, w.Dv, w.Moving, seed, action);
             }
             if (view.Level == 0 && _system.TryGetResident(view.Plan.Building, out var resident, out var spot))
             {
                 var lying = resident.State is ResidentState.Asleep or ResidentState.Down;
-                Figure(Figures - 1 - v, spot, frame, 0, -1, 0, (int)(view.Plan.Seed % 100_000), lying ? CharacterAction.Down : CharacterAction.Move);
+                Figure(Figures - 1 - v, spot, FloorOf(view.Plan), frame, 0, -1, 0, (int)(view.Plan.Seed % 100_000), lying ? CharacterAction.Down : CharacterAction.Move);
             }
         }
         if (GetViewport().GetCamera3D() is { } camera) _people.Draw(1, originX, originY, camera, delta);
     }
 
-    private void Figure(long id, WorldPos at, DoorFrame frame, double du, double dv, double speed, int seed, CharacterAction action)
+    private void Figure(long id, WorldPos at, double floor, DoorFrame frame, double du, double dv, double speed, int seed, CharacterAction action)
     {
         var heading = Math.Atan2(frame.Ty * du - frame.Ny * dv, frame.Tx * du - frame.Nx * dv);
-        var position = new WorldPos(at.X, at.Y, 0.02);
+        var position = new WorldPos(at.X, at.Y, floor + 0.02);
         _people!.Set(id, position, heading, speed, seed, action: action);
     }
 
@@ -209,8 +214,9 @@ public sealed partial class InteriorController : Node3D
         var (u, v) = plan.Frame.ToLocal(x - Math.Sin(yaw) * 3, y - Math.Cos(yaw) * 3);
         var hall = plan.Layout.Hall;
         var at = plan.Frame.ToWorld(Math.Clamp(u, hall.U0 + 0.15, hall.U1 - 0.15), Math.Clamp(v, hall.V0 + 0.15, hall.V1 - 0.15));
-        position = new Vector3((float)(at.X - originX), (float)Math.Min(2.4, plan.Layout.Height - 0.2), (float)(at.Y - originY));
-        target = new Vector3((float)(x - originX), 1.2f, (float)(y - originY));
+        var floor = FloorOf(plan);
+        position = new Vector3((float)(at.X - originX), (float)(floor + Math.Min(2.4, plan.Layout.Height - 0.2)), (float)(at.Y - originY));
+        target = new Vector3((float)(x - originX), (float)(floor + 1.2), (float)(y - originY));
         return true;
     }
 

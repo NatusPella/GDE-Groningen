@@ -106,6 +106,7 @@ public partial class Main
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
+        _interiors.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
