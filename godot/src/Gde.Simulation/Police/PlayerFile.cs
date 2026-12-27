@@ -48,6 +48,7 @@ internal sealed class PlayerFile
     public bool BustWarned;
 
     public double SpeedingAt = Never;
+    public double CopCrashAt = Never;
     public double DisguisedAt;
     /// <summary>When a respray last shook the police off.</summary>
     public double ResprayedAt = Never;

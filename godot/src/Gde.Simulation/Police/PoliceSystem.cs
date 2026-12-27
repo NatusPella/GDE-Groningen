@@ -104,6 +104,7 @@ public sealed partial class PoliceSystem : ISystem
             UpdateArrest(file, player, context);
         }
         UpdateUnits(context);
+        Crashes(context);
         UpdateShots(context);
     }
 
@@ -181,9 +182,7 @@ public sealed partial class PoliceSystem : ISystem
                 Burglary(file, player, crime.Where, seen, context);
                 return;
             case CrimeKind.Collision:
-                // a bump counts against a patrol car only; whoever knocks somebody over says so with PoliceOffence
-                if (!UnitWithin(crime.Where, Rules.CopBumpRange)) return;
-                Raise(file, player, crime.Where, Rules.Weight(Police.Offence.CopBump), PoliceText.WhyCollision, false, context);
+                // a bump is no crime; hitting a person or a police car is reported with PoliceOffence
                 return;
             default:
                 Raise(file, player, crime.Where, (Rules.Severity(crime.Kind), Rules.MaxStars),
@@ -226,6 +225,13 @@ public sealed partial class PoliceSystem : ISystem
             if (now - file.GunAt < Rules.GunfireEvery) return;
             file.GunAt = now;
         }
+        if (offence.Kind == Police.Offence.CopBump)
+        {
+            // one crash, however many contacts it makes (pedestrians.js)
+            var now = Now(context);
+            if (now - file.CopCrashAt <= Rules.CopBumpEvery) return;
+            file.CopCrashAt = now;
+        }
         var why = offence.Kind switch
         {
             Police.Offence.PedHit or Police.Offence.PedKill => PoliceText.WhyPedestrian,
@@ -257,7 +263,8 @@ public sealed partial class PoliceSystem : ISystem
         SimContext context, Offence? offence = null)
     {
         var now = Now(context);
-        var seen = PoliceSees(where);
+        // the officers in a car that is hit always know (crime.js copBump seen)
+        var seen = offence == Police.Offence.CopBump || PoliceSees(where);
         file.Heat = Math.Max(0, file.Heat - Math.Max(0, now - file.HeatAt) * Rules.HeatCoolPerSecond);
         file.HeatAt = now;
         var known = now < file.KnownUntil ? Rules.KnownFactor : 1;

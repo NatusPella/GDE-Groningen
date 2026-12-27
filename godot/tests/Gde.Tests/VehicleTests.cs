@@ -250,6 +250,28 @@ public static class VehicleTests
     }
 
     [Test]
+    public static void OnlyACrashIntoAPoliceCarCountsAsOne()
+    {
+        int Reports(string id)
+        {
+            var (sim, vehicles) = New();
+            var v = Drive(sim, vehicles, "mug");
+            vehicles.Spawn(id, v.X + 8, v.Y);
+            var reports = 0;
+            v.Speed = 12;
+            for (var i = 0; i < 60; i++)
+            {
+                sim.Step();
+                reports += sim.LastEvents.OfType<Gde.Police.PoliceOffence>().Count(o => o.Player == One && o.Kind == Gde.Police.Offence.CopBump);
+            }
+            return reports;
+        }
+
+        Check.That(Reports("politie") > 0, "the police car");
+        Check.Equal(0, Reports("mug"), "another car");
+    }
+
+    [Test]
     public static void TakingSomebodyElsesCarIsTheft()
     {
         var (sim, vehicles) = New();

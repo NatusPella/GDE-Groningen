@@ -287,6 +287,33 @@ public sealed partial class PoliceSystem
         }
     }
 
+    /// <summary>
+    /// A vehicle that drives into a police car, or is driven into by one (pedestrians.js, a crash with isPolice). The units are
+    /// not solid here, so the contact is the two coming together.
+    /// </summary>
+    private void Crashes(SimContext context)
+    {
+        var players = context.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            var player = players[i];
+            if (!player.Connected || !_surroundings.InVehicle(player.Id) || Find(player.Id) is not { } file) continue;
+            for (var j = 0; j < _units.Length; j++)
+            {
+                var u = _units[j];
+                if (!u.Active || u.Kind is PoliceUnitKind.Foot or PoliceUnitKind.Horse or PoliceUnitKind.Helicopter) continue;
+                double dx = u.Position.X - player.Position.X, dy = u.Position.Y - player.Position.Y;
+                var d = Math.Sqrt(dx * dx + dy * dy);
+                if (d > Rules.CopContact || d < 1e-6 || Math.Abs(u.Position.Height - player.Position.Height) > 3) continue;
+                var closing = ((file.Speed * Math.Cos(file.Direction) - u.Speed * Math.Cos(u.Heading)) * dx
+                    + (file.Speed * Math.Sin(file.Direction) - u.Speed * Math.Sin(u.Heading)) * dy) / d;
+                if (closing < Rules.CopClosing) continue;
+                context.Publish(new PoliceOffence(player.Id, Offence.CopBump, player.Position));
+                break;
+            }
+        }
+    }
+
     private void Drive(Unit u, PlayerFile file, Player player, double distance, SimContext context)
     {
         var now = Now(context);

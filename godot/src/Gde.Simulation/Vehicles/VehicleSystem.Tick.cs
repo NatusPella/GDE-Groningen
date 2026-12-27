@@ -183,9 +183,19 @@ public sealed partial class VehicleSystem
             Collision.SetVelocity(a, ax + nx * impulse / ma, ay + ny * impulse / ma);
             Collision.SetVelocity(b, bx - nx * impulse / mb, by - ny * impulse / mb);
             Impact(a, closing, context);
+            PoliceCarHit(a, b, closing, context);
+            PoliceCarHit(b, a, closing, context);
             Damage(a, Collision.VehicleDamage(closing, Math.Clamp(b.Spec.Mass / ma, 0.25, 1.6)), context);
             Damage(b, Collision.VehicleDamage(closing, Math.Clamp(ma / b.Spec.Mass, 0.25, 1.6)), context);
         }
+    }
+
+    // only a police car that nobody took and that still is one (pedestrians.js copBump)
+    private static void PoliceCarHit(Vehicle own, Vehicle other, double closing, SimContext context)
+    {
+        if (closing < Gde.Police.PoliceRules.CopClosing || own.Driver is not { } driver) return;
+        if (other.Spec.Id != "politie" || other.Driver is not null || other.StolenBy is not null || other.Wrecked) return;
+        context.Publish(new Gde.Police.PoliceOffence(driver, Gde.Police.Offence.CopBump, own.Position));
     }
 
     private static void Impact(Vehicle v, double closing, SimContext context)

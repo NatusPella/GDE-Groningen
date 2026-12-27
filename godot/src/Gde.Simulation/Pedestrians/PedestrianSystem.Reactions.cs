@@ -148,6 +148,8 @@ public sealed partial class PedestrianSystem
         };
         if (kind is null) return;
         Disturb(kind.Value, crime.Where, kind == DisturbanceKind.Theft ? 12 : 25, context);
+        // bumping into a lamp post or a parked car startles people, but nobody phones it in (pedestrians.js: crime false)
+        if (crime.Kind == CrimeKind.Collision) return;
         if (_caller >= 0 && _alive[_caller] && _id[_caller] == _callerId && _mood[_caller] == Mood.Call) return;
 
         var best = -1;
