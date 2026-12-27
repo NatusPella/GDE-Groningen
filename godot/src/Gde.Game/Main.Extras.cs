@@ -115,7 +115,7 @@ public partial class Main
         var bag = _session.Economy.Catalog.Items.Values.Where(i => i.Kind == "food").Select(i => (i.Id, i.Health, shops.Food(Me, i.Id)));
         if (Gde.Economy.QuickEat.Pick(bag, _combat?.HealthPercent ?? 100) is not { } food)
         {
-            _hud?.Say("wheel.eat.none");
+            _hud?.Say("moves.eat.none");
             return;
         }
         _ate = Now;
@@ -133,7 +133,8 @@ public partial class Main
             .ToList();
         items.Add((T("wheel.radio.off"), () => audio.RadioWanted = false));
         _radioWheel = true;
-        _wheel.Show(items);
+        // a station has no word of its own here
+        _wheel.Show(items, "music-notes");
     }
 
     private List<(string, Action)> WheelItems()

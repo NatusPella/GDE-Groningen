@@ -26,7 +26,7 @@
   "wheel.map": "Kaart",
  "moves.pole.short": "Die sprong haal je niet: te ver, of iets staat in de weg.",
  "wheel.eat": "Snel eten",
- "wheel.eat.none": "Je hebt niets te eten bij je.",
+ "moves.eat.none": "Je hebt niets te eten bij je.",
  "wheel.radio": "Radio",
  "wheel.radio.off": "Uit"
 }

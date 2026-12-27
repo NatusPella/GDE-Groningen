@@ -22,6 +22,7 @@ public partial class ActionWheel : Control
         ("wheel.camera", "steering-wheel"), ("wheel.hold", "speedometer"), ("wheel.highbeam", "lightbulb"), ("wheel.hazards", "warning"),
         ("wheel.gearbox", "gear-six"), ("wheel.trailer", "truck-trailer"), ("wheel.greet", "hand"), ("wheel.jump", "arrow-up"),
         ("wheel.view", "eye"), ("wheel.photo", "camera"), ("wheel.map", "map-trifold"),
+        ("wheel.eat", "fork-knife"), ("wheel.radio", "music-notes"), ("wheel.radio.off", "x-circle"),
     ];
 
     private IReadOnlyList<(string Label, Action Do)> _items = [];
@@ -41,7 +42,7 @@ public partial class ActionWheel : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
-    public void Show(IReadOnlyList<(string Label, Action Do)> items)
+    public void Show(IReadOnlyList<(string Label, Action Do)> items, string unknown = "question")
     {
         if (items.Count == 0) return;
         if (_byWord is null)
@@ -50,7 +51,7 @@ public partial class ActionWheel : Control
             _byWord = Signs.ToDictionary(s => texts[new TextKey(s.Key)], s => s.Icon);
         }
         (_items, _aim, Selected, Visible) = (items, Vector2.Zero, -1, true);
-        _icons = [.. items.Select(i => Picture(_byWord.GetValueOrDefault(i.Label, "question")))];
+        _icons = [.. items.Select(i => Picture(_byWord.GetValueOrDefault(i.Label, unknown)))];
         // nothing else on screen while the wheel is open
         Uncover();
         Collect(GetTree().Root);
