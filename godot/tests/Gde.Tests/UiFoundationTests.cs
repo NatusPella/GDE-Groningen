@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Gde.Settings;
@@ -44,7 +45,7 @@ public static class UiFoundationTests
     {
         var code = string.Join('\n', RulesSource.Files("src/Gde.Game", "*.cs")
             .Where(f => Path.GetFileName(f) is not ("SettingsPage.cs" or "GameSettings.cs")).Select(File.ReadAllText));
-        foreach (var property in typeof(GameSettings).GetProperties())
+        foreach (var property in typeof(GameSettings).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             // read through what GameSettings derives from them
             var name = property.Name switch { "Rage" => "RageFactor", "Shake" => "ShakeFactor", var n => n };

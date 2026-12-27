@@ -28,7 +28,7 @@ public sealed record Gambled(PlayerId Player, GambleGame Game, int Prize) : IEve
 public sealed record ReadingBought(PlayerId Player, ReadItem Item, int Variant) : IEvent;
 public sealed record AreaMapBought(PlayerId Player, double X, double Y, double Radius) : IEvent;
 public sealed record StampsRedeemed(PlayerId Player, int Amount) : IEvent;
-public sealed record TackleBought(PlayerId Player, TackleKind Kind, string Id) : IEvent;
+public sealed record CounterTackleBought(PlayerId Player, TackleKind Kind, string Id) : IEvent;
 public sealed record BoatHired(PlayerId Player, string Offer) : IEvent;
 public sealed record TractorHired(PlayerId Player, double SecondsLeft) : IEvent;
 public sealed record TractorHireEnded(PlayerId Player, bool Returned) : IEvent;
@@ -225,7 +225,7 @@ public sealed class LeisureSystem(HomeCatalog catalog, WalletSystem wallet, Shop
                 context.Publish(new Refused(c.Player, Texts.Unknown));
                 return;
         }
-        context.Publish(new TackleBought(c.Player, c.Kind, c.Id));
+        context.Publish(new CounterTackleBought(c.Player, c.Kind, c.Id));
     }
 
     /// <summary>A bite uses one piece of bait; the fishing rules call this.</summary>

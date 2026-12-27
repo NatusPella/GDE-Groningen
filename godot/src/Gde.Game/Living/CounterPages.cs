@@ -36,7 +36,7 @@ public sealed class CounterPages(GameSession session, Func<TextKey, string> text
             case StampsRedeemed s when s.Player == Me: _message = F("living.stamps.paid", s.Amount); break;
             case BoatHired b when b.Player == Me: _message = T("living.boat.ready"); break;
             case TractorHired t when t.Player == Me: _message = F("living.tractor.ready", (int)Math.Ceiling(t.SecondsLeft / 60)); break;
-            case TackleBought t when t.Player == Me: _message = T("living.tackle.done"); break;
+            case CounterTackleBought t when t.Player == Me: _message = T("living.tackle.done"); break;
             case Refused r when r.Player == Me: _message = T(r.Why); break;
         }
     }
