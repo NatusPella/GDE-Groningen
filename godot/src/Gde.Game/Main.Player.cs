@@ -38,7 +38,7 @@ public partial class Main
         AddChild(_walker);
         _car = new Node3D();
         // in a benchmark run the route drives this car instead of the simulation
-        if (!_manual) _car.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.8f, 1.2f, 4.2f) }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.05f, 0.05f) } });
+        if (!_manual) _car.AddChild(RouteCar());
         AddChild(_car);
 
         if (atHome)
@@ -59,6 +59,13 @@ public partial class Main
         _session.Simulation.Enqueue(new MoveCommand(Me, new WorldPos(_x, _y), Math.PI / 2 - _heading));
         if (args.ContainsKey("--at")) _driving = false;
         else _session.Simulation.Enqueue(new EnterVehicle(Me, own.Id));
+    }
+
+    private MeshInstance3D RouteCar()
+    {
+        var car = new MeshInstance3D { Mesh = VehicleModels.Models.Mesh(_session.VehicleCatalog["mug"]) };
+        VehicleModels.Models.Apply(car, OwnPaint);
+        return car;
     }
 
     private void StartAtHome()
@@ -162,6 +169,7 @@ public partial class Main
         _travelled += _autoSpeed * Math.Min(delta, 0.05);
         (_x, _y) = _route.At(_travelled);
         _z = _session.World.GroundHeight(_x, _y);
+        _car.Rotation = new Vector3(0, (float)_heading, 0);
         var ahead = _route.At(_travelled + 6);
         var target = Math.Atan2(ahead.X - _x, ahead.Y - _y);
         _heading += Math.IEEERemainder(target - _heading, Math.Tau) * Math.Min(1, delta * 6);

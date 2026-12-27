@@ -139,9 +139,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     {
         var held = mesh.Buffer;
         mesh.InstanceCount *= 2;
-        var buffer = mesh.Buffer;
-        held.CopyTo(buffer, 0);
-        mesh.Buffer = buffer;
+        if (InstanceBuffer.Doubled(held) is { } buffer) mesh.Buffer = buffer;
     }
 
     private Batch BatchFor(VehicleSpec spec, bool rider, VehicleLod lod)
