@@ -163,9 +163,9 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     private bool ActsNow(SideJobDef def) => def.Kind switch
     {
         "rhythm" or "weigh" => true,
+        "rules" => def.Id == "kermisdraai" || def.Id == "brugdienst" && def.Start.DistanceTo(Here) <= PostReach || def.Id == "strandpost" && Within(View.Marker, CallReach),
         "papers" => View.Goal == Texts.PaperDeliver && (Within(View.Marker, PaperRun.ThrowRange) || AnyDot(Texts.PaperDeliver, PaperRun.ThrowRange) || AnyDot(Texts.PaperBinMarker, BinReach)),
         "field" => def.Id == "fruitplukken" && AnyDot(Texts.Pick, FruitReach),
-        "watch" => def.Id == "brugdienst" ? def.Start.DistanceTo(Here) <= PostReach : def.Id == "strandpost" && Within(View.Marker, CallReach),
         _ => false,
     };
 
@@ -228,6 +228,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     {
         var text = T(notice.Text);
         var value = (int)Math.Round(notice.Value);
+        if (text.Contains("{0}")) return text.Replace("{0}", value.ToString(Dutch));
         if (notice.Text == Texts.Collected && value > 1) return text + " · " + F("sidejobsui.addresses", value);
         if (notice.Text == Texts.Picked || notice.Text == Texts.Served || notice.Text == Texts.StageDone || notice.Text == Texts.Delivered) return value > 0 ? $"{text} ({value})" : text;
         if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", value);
@@ -277,6 +278,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
             return v.Goal == Texts.BusHold ? F("sidejobsui.hold", value) : value >= 0 ? F("sidejobsui.due_in", value) : F("sidejobsui.late", -value);
         if (def.Id == "telefoonrave") return F("sidejobsui.volume", value);
         if (def.Id == "brugdienst") return F("sidejobsui.bridge", value, target);
+        if (def.Id == "melkrit") return F("sidejobsui.tank", value);
         return "";
     }
 
@@ -290,9 +292,10 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
             "rhythm" => "sidejobsui.keys.beat",
             "papers" => "sidejobsui.keys.throw",
             "field" when def.Id == "fruitplukken" => "sidejobsui.keys.pick",
-            "watch" when def.Id == "telefoonrave" => "sidejobsui.keys.volume",
-            "watch" when def.Id == "brugdienst" => "sidejobsui.keys.bridge",
-            "watch" => "sidejobsui.keys.answer",
+            "watch" => "sidejobsui.keys.volume",
+            "rules" when def.Id == "kermisdraai" => "sidejobsui.keys.beat",
+            "rules" when def.Id == "brugdienst" => "sidejobsui.keys.bridge",
+            "rules" when def.Id == "strandpost" => "sidejobsui.keys.answer",
             _ => null,
         };
         return (help is null ? "" : T(help) + " · ") + T("sidejobsui.keys.quit");

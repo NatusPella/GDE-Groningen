@@ -270,7 +270,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
     private void Report(Shift s, RoundOutcome outcome, SimContext context)
     {
         var id = s.Context.Shift;
-        context.Publish(new SideJobNotice(id, outcome.Text));
+        context.Publish(new SideJobNotice(id, outcome.Text, outcome.Value));
         if (outcome.Failed)
         {
             s.Closing = true;

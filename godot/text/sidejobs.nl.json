@@ -654,5 +654,8 @@
  "sidejobs.weigh.aardappel": "aardappelen",
  "sidejobs.weigh.bessen": "kruisbessen",
  "sidejobs.weigh.kaas": "boerenkaas",
- "sidejobs.weigh.worst": "droge worst"
+ "sidejobs.weigh.worst": "droge worst",
+ "sidejobs.ui.fair.boarding": "Instappen",
+ "sidejobs.ui.fair.turning": "Draaien",
+ "sidejobs.ui.fair.leaving": "Uitstappen"
 }

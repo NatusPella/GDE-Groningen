@@ -40,5 +40,6 @@
  "sidejobsui.stopped": "Je bent gestopt. Verdiend: € {0:N0} in {1} rondes",
  "sidejobsui.summary": "Verdiend: € {0:N0} in {1} rondes",
  "sidejobsui.time_left": "Tijd: {0}",
- "sidejobsui.volume": "Volume: {0}"
+ "sidejobsui.volume": "Volume: {0}",
+ "sidejobsui.tank": "Tank {0} °C"
 }

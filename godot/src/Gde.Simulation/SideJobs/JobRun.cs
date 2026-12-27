@@ -34,7 +34,7 @@ public sealed class SideJobView
     public bool CanHelp;
 }
 
-public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0);
+public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, double Value = 0);
 
 /// <summary>The shared surroundings of one shift, reused every tick.</summary>
 public sealed class RunContext
@@ -82,6 +82,7 @@ public abstract class JobRun(SideJobDef def)
         "freight" => new FreightRun(def),
         "timetable" => new TimetableRun(def),
         "ride" => new RideRun(def),
+        "rules" => new RuleRun(def),
         "desk" => new DeskRun(def, data.Questions[def.Desk!.Set]),
         "rhythm" => new RhythmRun(def),
         "weigh" => new WeighRun(def),
@@ -136,8 +137,8 @@ public abstract class JobRun(SideJobDef def)
     protected int HelpTip => Helped * (Def.Help?.Tip ?? 0);
     protected bool HelperNear(RunContext c, PlayerId helper, WorldPos target) => c.Position(helper).DistanceTo(target) <= (Def.Help?.Range ?? 8);
 
-    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0) =>
-        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp);
+    protected void Complete(double pay, double tip, bool flawless, TextKey text, int xp = 0, double value = 0) =>
+        Outcome ??= new RoundOutcome(false, Round(pay), Round(tip), flawless, text, xp, value);
 
     protected void Fail(TextKey why) => Outcome ??= new RoundOutcome(true, 0, 0, false, why);
 
