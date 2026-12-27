@@ -14,6 +14,47 @@ public sealed record ApplyLookPresetCommand(PlayerId Player, string Vehicle, int
 
 public sealed record LookChanged(PlayerId Player, string Vehicle, long Price) : IEvent;
 public sealed record LookPresetSaved(PlayerId Player, string Vehicle, int Slot) : IEvent;
+/// <summary>A look reached a star nobody of this player's cars had before; paid once.
+/// Multiplayer: the owner of the car gets the stars and the money.</summary>
+public sealed record LookStarsEarned(PlayerId Player, int Stars, long Reward) : IEvent;
+
+/// <summary>Stars on your car (game/js/sterren.js): how much a look stands out, in half stars.</summary>
+public static class LookStars
+{
+    public const int Most = 5;
+    private static readonly long[] Rewards = [0, 0, 25, 50, 100, 200];
+
+    /// <summary>0..1, out of the fields that differ from the standard (vehiclelook.js flashiness).</summary>
+    public static double Flashiness(IReadOnlyDictionary<string, string> look)
+    {
+        var s = 0.0;
+        if (look.ContainsKey("glow")) s += 0.25;
+        if (look.TryGetValue("spoiler", out var spoiler)) s += spoiler == "gt" ? 0.2 : 0.12;
+        if (look.ContainsKey("kit")) s += 0.15;
+        if (look.ContainsKey("stripe")) s += 0.1;
+        if (look.ContainsKey("decal")) s += 0.1;
+        if (look.GetValueOrDefault("finish") is "pearl" or "metallic") s += 0.1;
+        if (look.ContainsKey("rimStyle")) s += 0.08;
+        if (look.ContainsKey("exhaust")) s += 0.05;
+        return Math.Min(1, Math.Round(s, 2));
+    }
+
+    public static double Of(IReadOnlyDictionary<string, string> look) => Math.Round(Flashiness(look) * Most * 2, MidpointRounding.AwayFromZero) / 2;
+
+    public static string Picture(double stars)
+    {
+        var full = (int)Math.Floor(stars);
+        var half = stars - full >= 0.5 ? 1 : 0;
+        return new string('★', full) + (half == 1 ? "½" : "") + new string('☆', Most - full - half);
+    }
+
+    public static long Reward(int before, int now)
+    {
+        long sum = 0;
+        for (var k = before + 1; k <= Math.Min(Most, now); k++) sum += Rewards[k];
+        return sum;
+    }
+}
 
 public sealed record LookOption(string Id, int Price);
 public sealed record LookCategory(string Id, string[] Fields);
@@ -118,14 +159,20 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
         public readonly Dictionary<string, string>?[] Saved = new Dictionary<string, string>?[Presets];
     }
 
-    private readonly Dictionary<PlayerId, Dictionary<string, Car>> _players = [];
+    private sealed class Book
+    {
+        public Dictionary<string, Car> Cars = new(StringComparer.Ordinal);
+        public int Stars;
+    }
+
+    private readonly Dictionary<PlayerId, Book> _players = [];
     private static readonly IReadOnlyDictionary<string, string> Stock = new Dictionary<string, string>();
 
     public string Key => "economy.look";
 
     public LookCatalog Catalog => catalog;
 
-    private Car? Find(PlayerId player, string vehicle) => _players.GetValueOrDefault(player)?.GetValueOrDefault(vehicle);
+    private Car? Find(PlayerId player, string vehicle) => _players.GetValueOrDefault(player)?.Cars.GetValueOrDefault(vehicle);
 
     /// <summary>Only the fields that differ from the standard.</summary>
     public IReadOnlyDictionary<string, string> Of(PlayerId player, string vehicle) => Find(player, vehicle)?.Look ?? Stock;
@@ -135,9 +182,27 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
 
     private Car Get(PlayerId player, string vehicle)
     {
-        if (!_players.TryGetValue(player, out var cars)) _players[player] = cars = new(StringComparer.Ordinal);
+        var cars = BookOf(player).Cars;
         if (!cars.TryGetValue(vehicle, out var car)) cars[vehicle] = car = new Car();
         return car;
+    }
+
+    private Book BookOf(PlayerId player)
+    {
+        if (!_players.TryGetValue(player, out var book)) _players[player] = book = new Book();
+        return book;
+    }
+
+    private void Stars(PlayerId player, IReadOnlyDictionary<string, string> look, SimContext context)
+    {
+        var book = BookOf(player);
+        var now = (int)LookStars.Of(look);
+        if (now <= book.Stars) return;
+        var reward = LookStars.Reward(book.Stars, now);
+        book.Stars = now;
+        if (reward <= 0) return;
+        wallet.Earn(player, reward, new TextKey("economy.stars.reason"), context);
+        context.Publish(new LookStarsEarned(player, now, reward));
     }
 
     private string? Kind(PlayerId player, string vehicle) =>
@@ -190,6 +255,7 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
             }
             Get(player, vehicle).Look = next;
             context.Publish(new LookChanged(player, vehicle, price));
+            Stars(player, next, context);
         }
     }
 
@@ -210,7 +276,7 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
     public void On(IEvent happened, SimContext context)
     {
         // a sold car takes its look and presets with it
-        if (happened is VehicleRemoved r) _players.GetValueOrDefault(r.Player)?.Remove(r.Vehicle);
+        if (happened is VehicleRemoved r) _players.GetValueOrDefault(r.Player)?.Cars.Remove(r.Vehicle);
     }
 
     public void Tick(SimContext context) { }
@@ -230,10 +296,13 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
         return look;
     }
 
-    public JsonNode Save() => SaveJson.Players(_players, cars =>
+    private const string StarsKey = "_stars";
+
+    public JsonNode Save() => SaveJson.Players(_players, book =>
     {
         var result = new JsonObject();
-        foreach (var (id, car) in cars.OrderBy(p => p.Key, StringComparer.Ordinal))
+        if (book.Stars > 0) result[StarsKey] = book.Stars;
+        foreach (var (id, car) in book.Cars.OrderBy(p => p.Key, StringComparer.Ordinal))
             result[id] = new JsonObject
             {
                 ["look"] = Write(car.Look),
@@ -244,7 +313,8 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _players, o =>
     {
-        var cars = new Dictionary<string, Car>(StringComparer.Ordinal);
+        var book = new Book();
+        if (o[StarsKey] is JsonValue stars && stars.TryGetValue(out int best)) book.Stars = Math.Clamp(best, 0, LookStars.Most);
         foreach (var (id, node) in o)
         {
             if (node is not JsonObject state) continue;
@@ -252,8 +322,8 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
             if (state["presets"] is JsonArray presets)
                 for (var i = 0; i < Math.Min(Presets, presets.Count); i++)
                     if (presets[i] is not null) car.Saved[i] = Read(presets[i]);
-            cars[id] = car;
+            book.Cars[id] = car;
         }
-        return cars;
+        return book;
     });
 }

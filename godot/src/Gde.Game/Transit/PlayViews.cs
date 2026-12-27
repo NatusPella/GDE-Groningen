@@ -112,6 +112,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         {
             if (Key(Godot.Key.G)) send(new StartServiceCommand(id));
             else if (Key(Godot.Key.O)) send(new ServiceDoorsCommand(id));
+            else if (Key(Godot.Key.Key3)) send(new ServiceTicketCommand(id));
             else if (Is("choose_1")) send(new ServiceChoiceCommand(id, 0));
             else if (Is("choose_2")) send(new ServiceChoiceCommand(id, 1));
             else if (Key(Godot.Key.Backspace)) send(new StopServiceCommand(id));
@@ -211,6 +212,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         if (v.Done) return T("sidejobsui.train.done", string.Join(" ", v.Scores), v.Pay) + line;
         var board = T("sidejobsui.train.board", v.Stop + 1, v.Stops, v.Station ?? "", v.ToStop, v.LimitKmh, v.BrakeMetres, v.DelaySeconds, v.Riders);
         if (v.Doors) board += "\n" + T("sidejobsui.train.doors");
+        if (v.Ticketless > 0) board += "\n" + T("sidejobsui.train.ticketless", v.Ticketless);
         if (v.Kmh > v.LimitKmh + 3 && !v.Doors) board += "\n" + T("sidejobs.lit.te_hard_rem_af");
         else if (v.Ahead is { } ahead) board += "\n" + Fill(ahead, v.AheadArgs ?? []);
         return board + line + "\n" + T("sidejobsui.train.keys");

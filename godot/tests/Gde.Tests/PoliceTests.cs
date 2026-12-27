@@ -356,6 +356,33 @@ public static class PoliceTests
     }
 
     [Test]
+    public static void AFasterPassOfACameraIsARecordWithAMedalPerPlayer()
+    {
+        var g = new Game(cameras: [new SpeedCamera(new WorldPos(300, 0), 50)]);
+        g.Around.Vehicle = true;
+        void Pass(double mps)
+        {
+            g.Move(One, 0, 0);
+            g.Run(16);
+            for (var x = 0.0; x <= 600; x += mps * Core.Simulation.TickSeconds)
+            {
+                g.Move(One, x, 0);
+                g.Step();
+            }
+        }
+        Pass(30);
+        Pass(30);
+        var first = g.Events.OfType<SpeedCameraRecord>().Single();
+        Check.That(first is { First: true, Medal: 1 } && first.Player == One && first.Kmh is >= 107 and <= 109, $"first: {first}");
+        Pass(52);
+        var better = g.Events.OfType<SpeedCameraRecord>().Last();
+        Check.That(better is { First: false, Medal: 3 }, $"better: {better}");
+        var b = new Game(cameras: [new SpeedCamera(new WorldPos(300, 0), 50)]);
+        b.Sim.Load(JsonNode.Parse(g.Sim.Save().ToJsonString())!.AsObject());
+        Check.That(b.Police.Save().ToJsonString().Contains($"\"kmh\":{better.Kmh}"), "record not saved");
+    }
+
+    [Test]
     public static void SaveAndLoadKeepTheChase()
     {
         var a = new Game(players: 2);

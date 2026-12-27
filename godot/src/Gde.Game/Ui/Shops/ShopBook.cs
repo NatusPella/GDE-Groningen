@@ -321,7 +321,27 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
         Bar("shops.stat.accel", "accel", s => s.Accel, false);
         Bar("shops.stat.brake", "brake", s => s.Brake, false);
         Bar("shops.stat.turn", "turnRate", s => s.TurnRate, false);
+        if (def.Kind == "car") RollingRoad();
         return bars;
+
+        void RollingRoad()
+        {
+            var now = Read(installed);
+            var after = next is null ? (Gde.Racing.DynoReading?)null : Read([.. installed, next]);
+            if (now.Seconds100 is { } seconds)
+                bars.Add(new StatBar(Line.Of("shops.stat.sprint"), Math.Min(1, 4 / seconds), after?.Seconds100 is { } s ? Math.Min(1, 4 / s) : null,
+                    after?.Seconds100 is { } b && b != seconds ? Line.Of("shops.value.secondsTo", seconds, b) : Line.Of("shops.value.seconds", seconds)));
+            bars.Add(new StatBar(Line.Of("shops.stat.stopping"), Math.Min(1, 20.0 / Math.Max(1, now.BrakeMetres)),
+                after is { } a ? Math.Min(1, 20.0 / Math.Max(1, a.BrakeMetres)) : null,
+                after is { } c && c.BrakeMetres != now.BrakeMetres ? Line.Of("shops.value.metresTo", now.BrakeMetres, c.BrakeMetres)
+                    : Line.Of("shops.value.metres", now.BrakeMetres)));
+        }
+
+        Gde.Racing.DynoReading Read(IReadOnlyList<UpgradeDef> parts)
+        {
+            double Factor(string mult) => parts.Aggregate(1.0, (v, u) => v * u.Mult.GetValueOrDefault(mult, 1));
+            return Gde.Racing.Dyno.Measure(spec, Factor("maxSpeed"), Factor("accel"), Factor("brake"));
+        }
 
         void Bar(string label, string mult, Func<VehicleSpec, double> get, bool kmh)
         {

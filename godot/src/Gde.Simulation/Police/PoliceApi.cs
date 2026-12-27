@@ -37,6 +37,9 @@ public sealed class OpenSurroundings : IPoliceSurroundings;
 public sealed record PoliceNotice(PlayerId Player, TextKey Text) : IEvent;
 
 public sealed record PlayerFined(PlayerId Player, long Amount, TextKey Reason) : IEvent;
+/// <summary>A new fastest pass of one post for this player (game/js/flitsrecord.js); medal 0..3.
+/// Multiplayer: per player, kept by the session, also for a guest.</summary>
+public sealed record SpeedCameraRecord(PlayerId Player, int Camera, int Kmh, int Medal, bool First) : IEvent;
 
 /// <summary>Published by whoever breaks or restores a camera post.</summary>
 public sealed record SpeedCameraDamaged(int Camera, bool Broken) : IEvent;

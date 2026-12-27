@@ -23,6 +23,7 @@ public static class Texts
         BusClose = new("sidejobs.ui.busClose"),
         BusEarly = new("sidejobs.ui.busEarly"),
         BusHold = new("sidejobs.ui.busHold"),
+        BusResult = new("sidejobs.ui.busResult"),
         BusLate = new("sidejobs.ui.busLate"),
         BusNext = new("sidejobs.ui.busNext"),
         Call = new("sidejobs.ui.call"),

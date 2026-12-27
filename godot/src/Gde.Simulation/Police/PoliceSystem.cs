@@ -635,8 +635,22 @@ public sealed partial class PoliceSystem : ISystem
             }
             else if (Charge(file, PoliceText.FineCamera, context) > 0)
                 context.Publish(new PoliceNotice(file.Player, PoliceText.CameraFine));
+            Record(file, i, kmh, context);
         }
     }
+
+    /// <summary>The fastest pass of a post is kept as a trophy; the fine stays.</summary>
+    private static void Record(PlayerFile file, int camera, double kmh, SimContext context)
+    {
+        var round = (int)Math.Round(kmh);
+        var best = file.CameraBest[camera];
+        if (round <= best || round >= 600) return;
+        file.CameraBest[camera] = round;
+        context.Publish(new SpeedCameraRecord(file.Player, camera, round, CameraMedal(round), best == 0));
+    }
+
+    /// <summary>Bronze from 100 km/h, silver from 140, gold from 180; 0 is none.</summary>
+    public static int CameraMedal(double kmh) => kmh >= 180 ? 3 : kmh >= 140 ? 2 : kmh >= 100 ? 1 : 0;
 
     private static double SegmentDistance(WorldPos p, WorldPos a, WorldPos b)
     {

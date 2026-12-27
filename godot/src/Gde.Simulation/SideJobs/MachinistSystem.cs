@@ -9,6 +9,9 @@ namespace Gde.SideJobs;
 /// <summary>Begin a service in the train this player drives (game/js/machinist.js, key G).</summary>
 public sealed record StartServiceCommand(PlayerId Player) : ICommand;
 public sealed record ServiceDoorsCommand(PlayerId Player) : ICommand;
+/// <summary>Sell a ticket to a traveller without one (key 3). Multiplayer: the driver of the service sells, the money is
+/// part of that player's pay.</summary>
+public sealed record ServiceTicketCommand(PlayerId Player) : ICommand;
 /// <summary>The one question of the conductor, option 0 or 1.</summary>
 public sealed record ServiceChoiceCommand(PlayerId Player, int Option) : ICommand;
 /// <summary>Give the service up, or put the result away.</summary>
@@ -19,7 +22,7 @@ public sealed record ServiceFinished(PlayerId Player, ServiceResult Result, int 
 
 /// <summary>What the driver's board shows.</summary>
 public sealed record ServiceView(string? Station, int Stop, int Stops, int ToStop, int Kmh, int LimitKmh, int BrakeMetres, int DelaySeconds,
-    bool Doors, int Riders, int[] Scores, TextKey? Ahead, string[]? AheadArgs, int Pay, int Medal, bool Done);
+    bool Doors, int Riders, int[] Scores, TextKey? Ahead, string[]? AheadArgs, int Pay, int Medal, bool Done, int Ticketless = 0);
 
 /// <summary>
 /// The stopping train services of whoever drives a train: one per player, so two drivers never share a score.
@@ -68,7 +71,7 @@ public sealed class MachinistSystem : ISystem
         return new ServiceView(stop?.Name, s.Index, s.Plan.Count, stop is null ? 0 : (int)Math.Round(s.ToStop is double.PositiveInfinity ? 0 : s.ToStop),
             (int)Math.Round(r.Speed * 3.6), (int)Math.Round(s.Limit * 3.6), (int)Math.Round(r.Speed * r.Speed / (2 * TrainService.Brake)),
             stop is null ? 0 : (int)Math.Round(r.Time - stop.Due), s.DoorsOpen(r.Time), s.Riders, s.Plan.Take(s.Index).Select(p => (int)p.Score).ToArray(),
-            s.Ahead?.Text, s.Ahead?.Args, r.Pay, r.Medal, s.Finished);
+            s.Ahead?.Text, s.Ahead?.Args, r.Pay, r.Medal, s.Finished, s.DoorsOpen(r.Time) ? s.Ticketless : 0);
     }
 
     public void Handle(ICommand command, SimContext context)
@@ -79,6 +82,9 @@ public sealed class MachinistSystem : ISystem
             case ServiceDoorsCommand c when _runs.TryGetValue(c.Player, out var r):
                 r.Service.PressDoors(r.Time, r.Speed);
                 Tell(c.Player, r, context);
+                break;
+            case ServiceTicketCommand c when _runs.TryGetValue(c.Player, out var r):
+                r.Service.SellTicket(r.Time);
                 break;
             case ServiceChoiceCommand c when _runs.TryGetValue(c.Player, out var r) && r.Case is { } asked && r.Chosen < 0 && !r.Service.Finished
                     && c.Option >= 0 && c.Option < asked.Options.Length:
