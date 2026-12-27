@@ -14,6 +14,9 @@
   "street.home.wake.noon": "Tot de middag",
   "street.home.wake.evening": "Tot de avond",
   "street.home.wake.night": "Tot diep in de nacht",
+  "street.home.inside": "Je woning",
+  "street.home.enter": "Naar binnen",
+  "street.home.leave": "Esc: weer naar buiten",
   "street.home.closet": "Kledingkast",
   "street.home.open": "Openen",
   "street.home.awake": "Goeiemorgen, Grunn! Uitgeslapen."
