@@ -313,7 +313,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         // near tiles show the single trees up to here and the clumps beyond; far tiles only have clumps
         var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
         var added = Add(cell, multi);
-        if (part.Kind == InstanceKind.FarTree) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
+        if (part.Kind is InstanceKind.FarTree or InstanceKind.GrassTuft or InstanceKind.Flowers) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
         Range(added, (float)from, Props.Range(part.Kind) + 150);
     }
 

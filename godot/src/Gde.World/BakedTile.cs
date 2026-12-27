@@ -12,6 +12,10 @@ public enum InstanceKind : byte
     Shelter, PostBox, ChargePost, GiveWaySign, TrafficLight, Gate, StopSign, SpeedCamera, CatenaryPole, Column,
     /// <summary>A clump of trees, drawn beyond the reach of the single trees.</summary>
     FarTree,
+    /// <summary>A few blades of grass along verges and in parks, only close by.</summary>
+    GrassTuft,
+    /// <summary>A tuft with flowers in meadows and parks, only close by.</summary>
+    Flowers,
 }
 
 /// <summary>
