@@ -99,19 +99,6 @@ public partial class Main
 
     private void Act() => Action()?.Do();
 
-    // a guest only knows what the host shows: the vehicles around it and its own story step
-    private (string Prompt, Action Do)? GuestAction()
-    {
-        var guest = _lan!.Guest!;
-        if (guest.TryGetMyVehicle(out var mine))
-            return Math.Abs(mine.Speed) < 1.5 ? (T("ui.exit"), () => Send(new ExitVehicle(Me))) : null;
-        if (guest.TryGetVehicleNear(_walkX, _walkY, out var near))
-            return (T("ui.enter"), () => Send(new EnterVehicle(Me, near.Id)));
-        if (guest.TryGetStatus(out var status) && status.Target is { } target && target.DistanceTo(Focus) < 5)
-            return (T("ui.story.act"), () => Send(new StoryAct(Me)));
-        return null;
-    }
-
     private void WaitForNight() => Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, StoryFacts.NightFrom));
 
     private void ShowErrands() => Open(_errandPages);
