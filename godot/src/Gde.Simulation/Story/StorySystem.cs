@@ -431,6 +431,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         run.StageAge = 0;
         run.Seen.Clear();
         run.Watched.Clear();
+        run.Posts = null;
         var stage = run.Current;
         if ((stage.IfTag is { } needed && !run.HasTag(needed)) || (stage.UnlessTag is { } barred && run.HasTag(barred)))
         {
@@ -556,6 +557,11 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(window.Extend)));
         }
         if (stage.Kind != StageKind.Scene) Beat(run, context);
+        if (stage.Posts is not null && (run.Posts is not null || run.MemberList.Count > 1))
+        {
+            ManPosts(run, context);
+            return;
+        }
         switch (stage.Kind)
         {
             case StageKind.Scene:

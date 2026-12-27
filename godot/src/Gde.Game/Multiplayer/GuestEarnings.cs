@@ -23,6 +23,7 @@ public static class GuestEarnings
     [
         ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("wildlife", "players"), ("business." + "wagon", "players"),
         ("regionlife", "found"),
+        ("story." + "drachten", "players"), ("story." + "jelle", "players"),
         // the dates of the village events a player saw: the passport counts them
         ("citylife." + "villages", "seen"),
     ];

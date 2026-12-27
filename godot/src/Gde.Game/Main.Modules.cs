@@ -360,6 +360,7 @@ public partial class Main
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
+        DrawDrachtenCones();
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         if (_director?.Filming ?? false) _homeMark.Visible = false;
         if (_nav is not null)

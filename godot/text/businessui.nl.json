@@ -130,5 +130,11 @@
   "businessui.farm.contracts": "Leveringscontracten",
   "businessui.farm.contract.running": "{0}: {2} van {1} kg geleverd, bonus € {3}, nog {4} uur",
   "businessui.farm.contract.offer": "{0}: lever {1} kg binnen {3} uur, bonus € {2}",
-  "businessui.farm.contract.take": "Aannemen"
+  "businessui.farm.contract.take": "Aannemen",
+ "businessui.goodwill.title": "Klanten en de buurt",
+ "businessui.goodwill.state": "Tevredenheid {0} van 100, goodwill {1}",
+ "businessui.goodwill.spot": "{0}: vaste klanten {1}",
+ "businessui.goodwill.buurthuis": "Portie voor het buurthuis €{0:N0}",
+ "businessui.goodwill.schoonmaak": "Schoonmaakdag €{0:N0}",
+ "businessui.goodwill.avond": "Buurtavond €{0:N0}"
 }

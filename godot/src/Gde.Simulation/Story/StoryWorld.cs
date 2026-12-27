@@ -389,10 +389,27 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             for (var i = 0; i < task.Spots.Length; i++)
             {
                 var spot = task.Spots[i];
-                if (spot.Id is { } id && run.Seen.Contains(id) || !Within(p, spot.X, spot.Y, spot.Radius)) continue;
-                Report(run, m, signal, context, subject: spot.Id);
+                if (spot.Id is { } id && run.Seen.Contains(id)) continue;
+                if (Within(p, spot.X, spot.Y, spot.Radius) && Through(spot, m, context))
+                    Report(run, m, signal, context, subject: spot.Id);
+                // gates are flown in order: the ones behind it wait
+                if (spot.High > 0) break;
             }
         }
+    }
+
+    /// <summary>Terrain height, for the gates in the air.</summary>
+    public Func<double, double, double>? Ground { get; set; }
+
+    // too high or too low is said once per pass, and the gate stays
+    private bool Through(TaskSpot spot, PlayerId player, SimContext context)
+    {
+        if (spot.High <= 0 || Ground is null || vehicles.VehicleOf(player) is not { } craft) return true;
+        var above = craft.Z - Ground(craft.X, craft.Y);
+        if (above >= spot.Low && above <= spot.High) return true;
+        if (context.Tick % 90 == 0)
+            context.Publish(new StoryNotice(player, new TextKey(above > spot.High ? "story.world.gate.high" : "story.world.gate.low")));
+        return false;
     }
 
     private void Fly(State state, string signal, SimContext context)
@@ -891,8 +908,9 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         guide.Vehicle = state.Vehicle;
         guide.Help = data.Tasks.GetValueOrDefault($"{state.Run.Step.Id}:{state.Stage}")?.Help;
         DescribeHazards(state, player, guide);
+        foreach (var post in StorySystem.OpenPosts(state.Run)) guide.Spots.Add(new TaskSpot(post.X, post.Y, post.Radius));
         if (Heist?.Describe(player, at, guide, tick) == true) return true;
-        if (state.Task is not { } task) return guide.Vehicle is not null || guide.Movers.Count > 0 || guide.Eggs is not null || guide.Help is not null;
+        if (state.Task is not { } task) return guide.Spots.Count > 0 || guide.Vehicle is not null || guide.Movers.Count > 0 || guide.Eggs is not null || guide.Help is not null;
         foreach (var spot in task.Spots)
             if (spot.Id is null || !state.Run.Seen.Contains(spot.Id)) guide.Spots.Add(spot);
         guide.PressToAct = task.Type == TaskKind.Act;

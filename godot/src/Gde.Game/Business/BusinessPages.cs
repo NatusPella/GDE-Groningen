@@ -155,6 +155,12 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         }
 
         if (mine is null) return;
+        sheet.Heading(T("businessui.goodwill.title"));
+        sheet.Line(F("businessui.goodwill.state", Math.Round(mine.Satisfaction), Math.Round(mine.Goodwill)));
+        foreach (var spot in rules.Spots)
+            if (mine.Spots.ContainsKey(spot.Id))
+                sheet.Line(F("businessui.goodwill.spot", T(spot.Name), Math.Round(mine.LoyalAt(spot.Id))),
+                    [.. SnackWagonSystem.Help.Select(h => Pay("businessui.goodwill." + h.Id, h.Cost, new HelpNeighbourhoodCommand(Me, spot.Id, h.Id)))]);
         foreach (var w in mine.FleetWagons)
         {
             sheet.Heading(F("businessui.fleet.name", w.Id, w.Employee!.Name, T(rules.Tiers[w.Tier].Name)));
