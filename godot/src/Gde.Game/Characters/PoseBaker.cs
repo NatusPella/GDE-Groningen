@@ -34,6 +34,15 @@ public static class PoseBaker
 
         return clip switch
         {
+            // the pack's sitting talk throws both hands crossed in front of the chest, huge in a close shot: the hands
+            // stay by the lap and one at a time lifts a little
+            Clip.SitTalk => Loop(2 / 0.55f, static (s, t) =>
+            {
+                var ph = t * 0.55f % 2;
+                var g = MathF.Sin(Math.Min(1, ph % 1 * 1.3f) * MathF.PI);
+                s.Swing("LowerArm" + (ph < 1 ? "L" : "R"), 0.3f * g);
+                s.Swing("Head", 0.05f * MathF.Sin(t * 4.1f));
+            }, Clip.Sit),
             Clip.TalkGesture => Loop(2 / 0.55f, static (s, t) =>
             {
                 var ph = t * 0.55f % 2;
