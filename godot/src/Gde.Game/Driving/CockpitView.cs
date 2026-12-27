@@ -6,7 +6,7 @@ namespace Gde.Game.Driving;
 
 /// <summary>
 /// What the driver of this computer has around them: the cabin in the cabin camera, the beam of the headlights at night and the
-/// readout of gear, nitro and lamps. The outside of the vehicle is the model itself, which is see-through from within.
+/// readout of gear, nitro and lamps. The own model is hidden meanwhile; the cabin closes all round below the windows.
 /// </summary>
 public partial class CockpitView : Node3D
 {
@@ -55,6 +55,8 @@ public partial class CockpitView : Node3D
         foreach (var x in (ReadOnlySpan<float>)[-0.88f, 1.64f]) Box(_cabin, new Vector3(0.07f, 0.3f, 0.95f), new Vector3(x, -0.47f, -0.45f), dark);
         Box(_cabin, new Vector3(2.2f, 0.07f, 0.2f), new Vector3(0.38f, 0.44f, -0.6f), trim);
         Box(_cabin, new Vector3(0.22f, 0.07f, 0.03f), new Vector3(0.42f, 0.35f, -0.66f), dark);
+        // all round below the window line, so looking aside or back never shows the street through the doors
+        Shell(dark, trim);
         _cabin.AddChild(_wheel = new Node3D { Position = new Vector3(0, -0.43f, -0.52f), Rotation = new Vector3(-0.35f, 0, 0) });
         var rim = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.145f, OuterRadius = 0.172f, Rings = 32, RingSegments = 8 }, MaterialOverride = trim, Rotation = new Vector3(Mathf.Pi / 2, 0, 0) };
         _wheel.AddChild(rim);
@@ -76,6 +78,38 @@ public partial class CockpitView : Node3D
         _readout.GrowVertical = Control.GrowDirection.Begin;
         _readout.OffsetRight = -24;
         _readout.OffsetBottom = -110;
+    }
+
+    private void Shell(Material dark, Material trim)
+    {
+        var card = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.38f, 0.42f), Roughness = 0.9f };
+        var lining = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.44f, 0.48f), Roughness = 0.95f };
+        var chrome = new StandardMaterial3D { AlbedoColor = new Color(0.73f, 0.74f, 0.75f), Metallic = 0.7f, Roughness = 0.3f };
+        // no shadows: a roof over the eye would turn the dashboard black
+        void Part(Vector3 size, Vector3 at, Material material) =>
+            _cabin.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        // the inner side of both sides; the middle of the car is 0.38 to the right of the driver
+        foreach (var (x, inward) in ((float, float)[])[(-0.9f, 1), (1.66f, -1)])
+        {
+            // front door and the panel beside the back seat
+            Part(new Vector3(0.05f, 0.66f, 1.44f), new Vector3(x, -0.66f, -0.27f), card);
+            Part(new Vector3(0.05f, 0.66f, 0.85f), new Vector3(x, -0.66f, 0.875f), card);
+            Part(new Vector3(0.07f, 0.04f, 2.3f), new Vector3(x, -0.31f, 0.15f), trim);
+            // armrest and handle
+            Part(new Vector3(0.11f, 0.05f, 0.6f), new Vector3(x + inward * 0.06f, -0.52f, -0.18f), dark);
+            Part(new Vector3(0.03f, 0.025f, 0.14f), new Vector3(x + inward * 0.04f, -0.41f, -0.48f), chrome);
+            // middle and rear pillar, and the edge of the roof
+            Part(new Vector3(0.06f, 0.78f, 0.09f), new Vector3(x, 0.07f, 0.42f), lining);
+            Part(new Vector3(0.06f, 0.78f, 0.16f), new Vector3(x, 0.07f, 1.26f), lining);
+            Part(new Vector3(0.1f, 0.07f, 1.95f), new Vector3(x + inward * 0.03f, 0.44f, 0.36f), lining);
+        }
+        // roof lining, floor, the wall under the dashboard and the back seat with the shelf behind it
+        Part(new Vector3(2.6f, 0.04f, 1.95f), new Vector3(0.38f, 0.49f, 0.36f), lining);
+        Part(new Vector3(2.6f, 0.05f, 2.35f), new Vector3(0.38f, -0.99f, 0.15f), dark);
+        Part(new Vector3(2.6f, 0.62f, 0.05f), new Vector3(0.38f, -0.68f, -0.99f), dark);
+        Part(new Vector3(2.55f, 0.16f, 0.45f), new Vector3(0.38f, -0.76f, 0.9f), card);
+        Part(new Vector3(2.55f, 0.6f, 0.12f), new Vector3(0.38f, -0.5f, 1.2f), card);
+        Part(new Vector3(2.6f, 0.04f, 0.16f), new Vector3(0.38f, -0.31f, 1.28f), trim);
     }
 
     private static void Box(Node3D parent, Vector3 size, Vector3 at, Material material, Vector3 tilt = default) =>
