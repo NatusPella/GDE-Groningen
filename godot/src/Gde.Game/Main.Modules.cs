@@ -26,6 +26,9 @@ namespace Gde.Game;
 public partial class Main
 {
     private Texts _texts = null!;
+    private readonly List<Node> _screenNodes = [];
+    private string _world = "";
+    private PlayerId _screenPlayer;
     private Hud? _hud;
     private GameInput _input = null!;
     private ShopScreen _counter = null!;
@@ -66,6 +69,8 @@ public partial class Main
     /// <summary>Everything that is on the screen of the local player or heard by them.</summary>
     private void SetupScreen(string world)
     {
+        (_world, _screenPlayer) = (world, Me);
+        var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);
         _audio = new AudioDirector();
@@ -106,6 +111,7 @@ public partial class Main
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
         if (_title) _hud.ShowTitle();
+        for (var i = before; i < GetChildCount(); i++) _screenNodes.Add(GetChild(i));
     }
 
     /// <summary>The menu, the title screen and the save slots, with the screens of the other systems as parts of the menu.</summary>

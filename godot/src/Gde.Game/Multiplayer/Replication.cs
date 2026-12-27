@@ -14,6 +14,8 @@ public static class Replication
         var registry = NetRegistry.CreateDefault(session.Simulation);
         Commands(registry);
         Events(registry);
+        // everything else a player can do or must hear about
+        JsonCodecs.Register(registry, HandWritten);
         registry.Section(new VehiclesSection(session));
         registry.Section(new TrafficSection(session));
         registry.Section(new WalkersSection(session));
@@ -21,6 +23,17 @@ public static class Replication
         registry.Section(new StatusSection(session));
         return registry;
     }
+
+    // the types with a codec of their own, here or in Gde.Net
+    private static readonly HashSet<Type> HandWritten =
+    [
+        typeof(DriveCommand), typeof(EnterVehicle), typeof(ExitVehicle), typeof(SwitchSeat), typeof(StartMission), typeof(ChooseOption),
+        typeof(StoryAct), typeof(PickStoryStep), typeof(SceneFinished),
+        typeof(PoliceNotice), typeof(VehicleRefused), typeof(VehicleImpact), typeof(SceneCued), typeof(StoryMessage), typeof(StepCompleted),
+        typeof(ProposeGroupVoteCommand), typeof(ProposeKickCommand), typeof(StartParticipationCommand), typeof(CastVoteCommand),
+        typeof(VoteOpened), typeof(VoteResolved), typeof(PlayerVotedOut), typeof(ParticipationClosed), typeof(VoteRefused),
+        typeof(PlayerJoined), typeof(PlayerLeft), typeof(CrimeCommitted), typeof(MoneyChanged),
+    ];
 
     private static void Commands(NetRegistry registry)
     {

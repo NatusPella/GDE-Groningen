@@ -1,17 +1,17 @@
 using Gde.Core;
+using Gde.Game.Characters;
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
 using Gde.Net;
 using Godot;
 
 namespace Gde.Game.Multiplayer;
 
-/// <summary>The actor layers of Main, filled from snapshots instead of from a simulation.</summary>
-public sealed record SceneActors(Actors Cars, Actors Bikes, Actors Police, Actors Vehicles, Actors Adults, Actors Children);
-
 /// <summary>What a guest sees: the host's world, a little in the past and interpolated.</summary>
 public sealed class GuestView(ClientSession client)
 {
-    private static readonly Color[] Paint = [new("b21e1e"), new("1f4e9c"), new("e8e8e8"), new("202225"), new("2e7d4f"), new("c9a227"), new("7a7f86")];
-    private static readonly Color PoliceBlue = new("12306b"), OwnCar = new("d8231f");
+    private const long Own = 1L << 40, PoliceFleet = 1L << 41;
+    private static readonly Color PolicePaint = new("eceae4"), OwnPaint = new("d8231f");
 
     private readonly List<long> _ids = [];
 
@@ -58,24 +58,23 @@ public sealed class GuestView(ClientSession client)
         return false;
     }
 
-    /// <summary>Fills the layers for this frame; draw them with blend 1.</summary>
-    public void Fill(SceneActors actors)
+    /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
+    public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded)
     {
-        actors.Cars.Begin();
-        actors.Bikes.Begin();
+        fleet.Begin();
+        people.Begin();
         client.View.Ids(SectionKeys.Traffic, _ids);
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Traffic, id, out var pose, out var rest)) continue;
-            var kind = (Gde.Traffic.VehicleKind)rest.Byte();
-            (kind == Gde.Traffic.VehicleKind.Bike ? actors.Bikes : actors.Cars).Set(id, pose.Position, pose.Heading, Paint[(rest.I32() & 0x7fffffff) % Paint.Length]);
+            var bike = (Gde.Traffic.VehicleKind)rest.Byte() == Gde.Traffic.VehicleKind.Bike;
+            var (model, paint) = Models.Traffic(bike, rest.I32());
+            fleet.Set(id, model, grounded(pose.Position), pose.Heading, paint, 8, rider: bike);
         }
-        actors.Police.Begin();
         client.View.Ids(SectionKeys.Police, _ids);
         foreach (var id in _ids)
-            if (TryPose(SectionKeys.Police, id, out var pose, out _)) actors.Police.Set(id, pose.Position, pose.Heading, PoliceBlue);
-        actors.Adults.Begin();
-        actors.Children.Begin();
+            if (TryPose(SectionKeys.Police, id, out var pose, out _))
+                fleet.Set(PoliceFleet + id, "politie", grounded(pose.Position), pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
         client.View.Ids(SectionKeys.Walkers, _ids);
         foreach (var id in _ids)
         {
@@ -83,16 +82,16 @@ public sealed class GuestView(ClientSession client)
             rest.Byte();
             rest.Byte();
             var age = (Gde.Pedestrians.AgeGroup)rest.Byte();
-            (age == Gde.Pedestrians.AgeGroup.Child ? actors.Children : actors.Adults).Set(id, pose.Position, pose.Heading, Paint[(rest.I32() & 0x7fffffff) % Paint.Length]);
+            people.Set(id, grounded(pose.Position), pose.Heading, 1.2, rest.I32(), age);
         }
-        actors.Vehicles.Begin();
         client.View.Ids(SectionKeys.Vehicles, _ids);
         foreach (var id in _ids)
         {
             if (!client.View.TrySample(SectionKeys.Vehicles, id, out var from, out var to, out var k)) continue;
             VehicleRecord a = VehicleRecord.Read(from), b = VehicleRecord.Read(to);
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
-            actors.Vehicles.Set(id, pose.Position, pose.Heading, OwnCar);
+            var spec = catalog[b.Spec];
+            fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading, b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed);
         }
     }
 

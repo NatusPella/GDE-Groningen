@@ -101,7 +101,7 @@ public partial class Main
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         Models.SetNight((float)_session.Clock.Night);
         if (Guest) DrawGuest();
-        _fleet.Draw(blend, delta, _originX, _originY, _camera.Position);
+        _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
 
         var downed = _combat?.Downed ?? false;
         if (_driving) _people.Hide(Me);
@@ -111,7 +111,7 @@ public partial class Main
             var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ), facing, _walkSpeed, 7, action);
         }
-        _people.Draw(blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
+        _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
 
         _countrysideView.Day = _session.Clock.Day;
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);

@@ -1,6 +1,8 @@
 using Gde.Core;
 using Gde.Game.Multiplayer;
+using Gde.Story;
 using Gde.Vehicles;
+using Godot;
 
 namespace Gde.Game;
 
@@ -13,7 +15,7 @@ public partial class Main
     private readonly List<IEvent> _guestEvents = [];
     private LanGame? _lan;
     private RemotePlayers? _remote;
-    private SceneActors? _guestActors;
+    private bool _guestEntered;
     private string _roomShown = "";
     private TextKey? _lanMessage;
 
@@ -69,7 +71,11 @@ public partial class Main
             _accumulator -= Simulation.TickSeconds;
             // no movement before the host has given this player a place
             if (!guest.TryGetMe(out var me)) continue;
-            if (_guestActors is null) EnterGuestWorld(me.Position);
+            if (!_guestEntered)
+            {
+                RebindScreenToMe();
+                EnterGuestWorld(me.Position);
+            }
             if (guest.TryGetMyVehicle(out var mine))
             {
                 var (throttle, steer, brake) = Driving();
@@ -90,26 +96,26 @@ public partial class Main
         foreach (var happened in _guestEvents) Handle(happened);
     }
 
+    // the screens were built for the player of an offline game: build them again for the seat the host gave
+    private void RebindScreenToMe()
+    {
+        if (_hud is null || Me == _screenPlayer) return;
+        foreach (var node in _screenNodes)
+            if (GodotObject.IsInstanceValid(node)) node.QueueFree();
+        _screenNodes.Clear();
+        SetupScreen(_world);
+    }
+
     private void EnterGuestWorld(WorldPos at)
     {
-        Godot.Color dark = new(0.08f, 0.09f, 0.14f);
-        Actors Box(int capacity, float wide, float high, float deep) =>
-            new(this, capacity, (new Godot.Vector3(wide, high, deep), new Godot.Vector3(0, high / 2, 0), null));
-        _guestActors = new SceneActors(Box(260, 1.8f, 1.2f, 4.1f), Box(140, 0.4f, 1.4f, 1.6f), Box(70, 1.9f, 1.3f, 4.4f),
-            Box(32, 1.75f, 1.2f, 4.0f), Box(400, 0.45f, 1.75f, 0.28f), Box(120, 0.32f, 1.1f, 0.22f));
+        _guestEntered = true;
         Relocate(at);
     }
 
     private void DrawGuest()
     {
-        if (_guestActors is not { } actors) return;
-        _lan!.Guest!.Fill(actors);
-        actors.Cars.Draw(1, _originX, _originY);
-        actors.Bikes.Draw(1, _originX, _originY);
-        actors.Police.Draw(1, _originX, _originY);
-        actors.Vehicles.Draw(1, _originX, _originY);
-        actors.Adults.Draw(1, _originX, _originY);
-        actors.Children.Draw(1, _originX, _originY);
+        if (!_guestEntered) return;
+        _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded);
     }
 
     private void ShowGuestHud()
@@ -117,8 +123,13 @@ public partial class Main
         if (_hud is null || !_lan!.Guest!.TryGetStatus(out var status)) return;
         _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(status.Hour));
         _hud.Show(null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
+        Beacon(status.Target);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);
+        if (status.Question.Length > 0)
+            goal += "\n" + T(status.Question) + string.Concat(status.Options.Select((o, i) => $"\n{i + 1}. {T(o)}"));
+        if (status.Target is { } target) goal += $"\n{target.DistanceTo(Focus):0} m";
         _hud.Goal(goal);
     }
 }

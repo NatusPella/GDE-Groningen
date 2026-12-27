@@ -74,6 +74,7 @@ public partial class Main
     /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>
     private (string Prompt, Action Do)? Action()
     {
+        if (Guest) return GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
@@ -107,6 +108,19 @@ public partial class Main
     }
 
     private void Act() => Action()?.Do();
+
+    // a guest only knows what the host shows: the vehicles around it and its own story step
+    private (string Prompt, Action Do)? GuestAction()
+    {
+        var guest = _lan!.Guest!;
+        if (guest.TryGetMyVehicle(out var mine))
+            return Math.Abs(mine.Speed) < 1.5 ? (T("ui.exit"), () => Send(new ExitVehicle(Me))) : null;
+        if (guest.TryGetVehicleNear(_walkX, _walkY, out var near))
+            return (T("ui.enter"), () => Send(new EnterVehicle(Me, near.Id)));
+        if (guest.TryGetStatus(out var status) && status.Target is { } target && target.DistanceTo(Focus) < 5)
+            return (T("ui.story.act"), () => Send(new StoryAct(Me)));
+        return null;
+    }
 
     private void WaitForNight() => Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, StoryFacts.NightFrom));
 
