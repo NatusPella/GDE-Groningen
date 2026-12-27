@@ -11,6 +11,8 @@ public sealed record PauseSession(string Icon, TextKey Kind, string Title, TextK
 {
     /// <summary>The town or village the player is at.</summary>
     public string? Place { get; init; }
+    /// <summary>The halts of the line, with which one comes next.</summary>
+    public (string[] Names, int Next)? Halts { get; init; }
 }
 
 /// <summary>
@@ -57,7 +59,12 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
         var title = TitleArt.Label(session.Title, P(40));
         title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(title);
-        if (session.Place is { } place) column.AddChild(Line("plek", place, 19, 28, false, UiTheme.Ink));
+        if (session.Halts is { } halts)
+        {
+            column.AddChild(Stops(halts.Names, halts.Next));
+            column.AddChild(Line("trein", halts.Names[halts.Next], 19, 28, false, UiTheme.Ink));
+        }
+        else if (session.Place is { } place) column.AddChild(Line("plek", place, 19, 28, false, UiTheme.Ink));
 
         var buttons = UiTheme.Column(P(10));
         column.AddChild(buttons);
@@ -114,10 +121,44 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
         _resume.CallDeferred(Control.MethodName.GrabFocus);
     }
 
+    // the line with its stops (.blijn): passed green, the next one large and yellow
+    private Control Stops(string[] names, int next)
+    {
+        var line = new Control { CustomMinimumSize = new Vector2(0, P(60)), MouseFilter = MouseFilterEnum.Ignore, AccessibilityName = names[next] };
+        line.Draw += () =>
+        {
+            var (y, left, step) = (line.Size.Y / 2, P(28), names.Length < 2 ? 0 : (line.Size.X - P(56)) / (names.Length - 1));
+            line.DrawRect(new Rect2(left, y - P(5), line.Size.X - 2 * left, P(10)), UiTheme.Ink);
+            line.DrawRect(new Rect2(left, y - P(3), line.Size.X - 2 * left, P(6)), UiTheme.Paper2);
+            line.DrawRect(new Rect2(left, y - P(3), next * step, P(6)), UiTheme.Green);
+            for (var i = 0; i < names.Length; i++)
+            {
+                var (centre, radius) = (new Vector2(left + i * step, y), i == next ? P(27) : P(17));
+                line.DrawCircle(centre, radius, UiTheme.Ink, true, -1, true);
+                line.DrawCircle(centre, radius - P(3), i < next ? UiTheme.Green : i == next ? UiTheme.Yellow : UiTheme.Paper, true, -1, true);
+                if (i > next) continue;
+                var size = i == next ? P(30) : P(18);
+                var sign = i < next ? UiKit.Picture("check", size, UiTheme.Paper).Texture : TitleArt.Icon("trein", size);
+                line.DrawTextureRect(sign, new Rect2(centre - Vector2.One * size / 2, Vector2.One * size), false, i < next ? UiTheme.Paper : Colors.White);
+            }
+        };
+        return line;
+    }
+
+    // a sign of the title screen's own set, or of the icons of the interface
+    private TextureRect Sign(string name, int size, Color color)
+    {
+        if (TitleArt.Has(name)) return TitleArt.IconRect(name, size, color);
+        var picture = UiKit.Picture(name, size, color);
+        (picture.ExpandMode, picture.StretchMode) = (TextureRect.ExpandModeEnum.IgnoreSize, TextureRect.StretchModeEnum.KeepAspectCentered);
+        (picture.CustomMinimumSize, picture.SizeFlagsVertical) = (new Vector2(size, size), SizeFlags.ShrinkCenter);
+        return picture;
+    }
+
     private Control Line(string icon, string text, int size, int iconSize, bool condensed, Color color)
     {
         var row = UiTheme.Row(P(8));
-        row.AddChild(TitleArt.IconRect(icon, P(iconSize), color));
+        row.AddChild(Sign(icon, P(iconSize), color));
         var label = TitleArt.Label(text, P(size), condensed, color);
         label.VerticalAlignment = VerticalAlignment.Center;
         row.AddChild(label);
@@ -181,6 +222,7 @@ public partial class PauseSheet(Texts texts, PauseSession session, bool together
         }
         _keys = TitleArt.Plate(column, P(28), P(24), P(5));
         _keys.Visible = false;
+        _keys.CustomMinimumSize = new Vector2(P(560), 0);
         _keys.Position = new Vector2(P(604), P(56));
         AddChild(_keys);
     }

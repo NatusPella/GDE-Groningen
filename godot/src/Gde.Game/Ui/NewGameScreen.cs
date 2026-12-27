@@ -1,4 +1,5 @@
 using Gde.Combat;
+using Gde.Core;
 using Gde.Wardrobe;
 using Godot;
 
@@ -6,48 +7,176 @@ using Gde.Ui;
 
 namespace Gde.Game.Ui;
 
-/// <summary>The screen between "Nieuw spel" and the game.</summary>
-public partial class NewGameScreen(NewGame choices, Texts texts) : PanelContainer
+/// <summary>A sheet over the title screen (.vel): at the bottom, under the wordmark, with a heading and a round close.</summary>
+public partial class TitleSheet : PanelContainer
 {
+    private readonly Button _close;
+
+    public VBoxContainer Body { get; }
+
+    public TitleSheet() : this("", () => { }) { }
+
+    public TitleSheet(string heading, Action closed, int side = 84)
+    {
+        (AnchorLeft, AnchorRight, AnchorTop, AnchorBottom) = (0, 1, 1, 1);
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (side, -side, -126, -126);
+        GrowVertical = GrowDirection.Begin;
+        var box = UiTheme.Sheet(UiTheme.Paper, 7);
+        box.ContentMarginLeft = box.ContentMarginRight = 42;
+        box.ContentMarginTop = box.ContentMarginBottom = 36;
+        AddThemeStyleboxOverride("panel", box);
+        var column = UiTheme.Column(27);
+        AddChild(column);
+
+        var head = UiTheme.Row(21);
+        var title = UiTheme.Label(heading, UiTheme.HeadingSize, true);
+        title.ThemeTypeVariation = UiTheme.Misprint;
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        head.AddChild(title);
+        _close = new Button { CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var round = UiTheme.Sheet(UiTheme.Paper, 5);
+        round.SetCornerRadiusAll(36);
+        foreach (var state in new[] { "normal", "hover", "pressed" }) _close.AddThemeStyleboxOverride(state, round);
+        var cross = UiKit.Picture("x", 36, UiTheme.Ink);
+        cross.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        cross.StretchMode = TextureRect.StretchModeEnum.KeepCentered;
+        _close.AddChild(cross);
+        _close.Pressed += closed;
+        head.AddChild(_close);
+        column.AddChild(head);
+
+        Body = UiTheme.Column(18);
+        column.AddChild(Body);
+    }
+
+    public void FocusClose() => _close.CallDeferred(Control.MethodName.GrabFocus);
+}
+
+/// <summary>
+/// The screen between "Nieuw spel" and the game: how hard, as three tiles. Who to play, where to live and how to
+/// look are behind "Zelf instellen"; all start at the standard.
+/// </summary>
+public partial class NewGameScreen : TitleSheet
+{
+    private readonly NewGame _choices;
+    private readonly Texts _texts;
     private VBoxContainer _lines = null!;
 
     public event Action? Started;
-    public event Action? Cancelled;
 
-    public override void _Ready()
+    public NewGameScreen() : this(null!, null!) { }
+
+    public NewGameScreen(NewGame choices, Texts texts, Action? cancelled = null)
+        : base(texts?[new TextKey("ui.e.new.title")] ?? "", cancelled ?? (() => { }), 435) =>
+        (_choices, _texts) = (choices, texts!);
+
+    public override void _Ready() => Tiles();
+
+    private string T(string key) => _texts[new(key)];
+
+    private void Tiles()
     {
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 48);
-        var column = UiTheme.Column();
-        AddChild(column);
-        column.AddChild(UiTheme.Label(T("ui.title.new"), UiTheme.HeadingSize, true));
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, FollowFocus = true };
-        column.AddChild(scroll);
+        Clear(Body);
+        var row = UiTheme.Row(24);
+        Body.AddChild(row);
+        foreach (var (level, icon, bars) in new[] { (Difficulty.Ontspannen, "sun", 1), (Difficulty.Standaard, "bicycle", 2), (Difficulty.Uitdagend, "lightning", 3) })
+        {
+            var tile = Tile(level, icon, bars);
+            row.AddChild(tile);
+            if (level == _choices.Difficulty) tile.CallDeferred(Control.MethodName.GrabFocus);
+        }
+        var own = UiKit.Knob("sliders-horizontal", T("ui.e.new.own"), Own);
+        Body.AddChild(own);
+    }
+
+    private Button Tile(Difficulty level, string icon, int bars)
+    {
+        var button = new Button { CustomMinimumSize = new Vector2(0, 405), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        if (level == _choices.Difficulty)
+            foreach (var state in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(state, UiTheme.Chosen(6));
+        var column = UiTheme.Column(21);
+        column.Alignment = BoxContainer.AlignmentMode.Center;
+        column.MouseFilter = MouseFilterEnum.Ignore;
+        button.AddChild(column);
+        column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        column.AddChild(Centred(UiKit.Picture(icon, 66, UiTheme.Ink)));
+        var name = UiTheme.Label(T($"combatui.difficulty.{level.ToString().ToLowerInvariant()}"), 39, true);
+        name.HorizontalAlignment = HorizontalAlignment.Center;
+        column.AddChild(name);
+        var meters = UiTheme.Column(14);
+        meters.MouseFilter = MouseFilterEnum.Ignore;
+        meters.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        column.AddChild(meters);
+        foreach (var (sign, what) in new[] { ("clock", "ui.e.new.time"), ("siren", "ui.e.new.police"), ("car", "ui.e.new.traffic") })
+        {
+            var meter = UiTheme.Row(12);
+            meter.MouseFilter = MouseFilterEnum.Ignore;
+            meter.AccessibilityName = $"{T(what)}: {bars}/3";
+            meter.AddChild(UiKit.Picture(sign, 39, UiTheme.Ink));
+            for (var i = 0; i < 3; i++) meter.AddChild(Block(i < bars));
+            meters.AddChild(meter);
+        }
+        button.Pressed += () =>
+        {
+            _choices.Difficulty = level;
+            Started?.Invoke();
+        };
+        UiMotion.Pressable(button);
+        return button;
+    }
+
+    private static Control Block(bool full)
+    {
+        var block = new Panel { CustomMinimumSize = new Vector2(33, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+        var box = new StyleBoxFlat { BgColor = full ? UiTheme.Ink : UiTheme.Paper, BorderColor = UiTheme.Ink };
+        box.SetBorderWidthAll(3);
+        box.SetCornerRadiusAll(5);
+        block.AddThemeStyleboxOverride("panel", box);
+        if (!full) UiKit.Raster(block, 3);
+        return block;
+    }
+
+    private static Control Centred(Control child)
+    {
+        child.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        return child;
+    }
+
+    // "Zelf instellen": everything that can be chosen, one line each
+    private void Own()
+    {
+        Clear(Body);
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 450), FollowFocus = true };
+        Body.AddChild(scroll);
         _lines = UiTheme.Column(10);
         scroll.AddChild(_lines);
-        var buttons = UiTheme.Row();
-        column.AddChild(buttons);
+        var buttons = UiTheme.Row(21);
+        Body.AddChild(buttons);
         var start = UiTheme.Button(T("ui.new.start"), () => Started?.Invoke(), true);
         buttons.AddChild(start);
-        buttons.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
+        buttons.AddChild(UiTheme.Button(T("ui.back"), Tiles));
         Lines(-1);
         start.CallDeferred(Control.MethodName.GrabFocus);
     }
 
-    private string T(string key) => texts[new(key)];
+    private static void Clear(Container container)
+    {
+        foreach (var child in container.GetChildren()) { container.RemoveChild(child); child.QueueFree(); }
+    }
 
     private void Lines(int focus)
     {
-        foreach (var child in _lines.GetChildren()) { _lines.RemoveChild(child); child.QueueFree(); }
-        Line(focus, "combatui.settings.difficulty", $"combatui.difficulty.{choices.Difficulty.ToString().ToLowerInvariant()}",
-            () => choices.Difficulty = (Difficulty)(((int)choices.Difficulty + 1) % 3));
-        Line(focus, "ui.new.home", $"ui.home.{choices.Home}", choices.NextHome);
-        var about = UiTheme.Label(T($"ui.home.{choices.Home}.info"), UiTheme.HelpSize);
+        Clear(_lines);
+        Line(focus, "combatui.settings.difficulty", $"combatui.difficulty.{_choices.Difficulty.ToString().ToLowerInvariant()}",
+            () => _choices.Difficulty = (Difficulty)(((int)_choices.Difficulty + 1) % 3));
+        Line(focus, "ui.new.home", $"ui.home.{_choices.Home}", _choices.NextHome);
+        var about = UiTheme.Label(T($"ui.home.{_choices.Home}.info"), UiTheme.HelpSize);
         about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         about.CustomMinimumSize = new Vector2(616, 0);
         _lines.AddChild(about);
-        Line(focus, "ui.new.hero", choices.Hero.Name().Id, () => choices.Hero = choices.Hero == Hero.Tammo ? Hero.Anita : Hero.Tammo);
+        Line(focus, "ui.new.hero", _choices.Hero.Name().Id, () => _choices.Hero = _choices.Hero == Hero.Tammo ? Hero.Anita : Hero.Tammo);
         foreach (var field in NewGame.Looks)
-            Line(focus, $"wardrobe.appearance.field.{field}", $"wardrobe.appearance.{field}.{choices.Value(field)}", () => choices.Next(field));
+            Line(focus, $"wardrobe.appearance.field.{field}", $"wardrobe.appearance.{field}.{_choices.Value(field)}", () => _choices.Next(field));
     }
 
     // one line per choice; pressing steps to the next option

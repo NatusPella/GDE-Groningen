@@ -50,6 +50,15 @@ public partial class Hud : CanvasLayer
     public event Action? LoadChosen;
     public event Action? QuitChosen;
     public event Action? NewGameChosen;
+    /// <summary>A session with others runs or is being set up or searched for.</summary>
+    public Func<bool>? Online { get; set; }
+    /// <summary>The world is not on screen as it is (loading, a film): no picture for a save now.</summary>
+    public Func<bool>? Unfit { get; set; }
+    /// <summary>Leaves the running game for the title screen; the game saves and leaves a session first.</summary>
+    public Action? TitleRequested { get; set; }
+    /// <summary>Opens the download of a newer version; null while there is none.</summary>
+    public Func<Action?>? Update { get; set; }
+    private bool _wasOnline;
     /// <summary>A saved game was applied to the simulation.</summary>
     public event Action? GameLoaded;
     /// <summary>An answer of this player that the game has to put into the simulation or send.</summary>
@@ -121,8 +130,12 @@ public partial class Hud : CanvasLayer
             Seated = systems.Seated,
         };
         _autosave = _saves is null ? null : new Autosave(systems.Player);
+        if (_saves is not null) systems.Pages["opslaan"] = () => SaveBody(false);
         systems.Audio?.Invoke(_settings.Current);
     }
+
+    /// <summary>Back to the title screen: "Hoofdmenu", also from the loading screen.</summary>
+    public void ToTitle() => TitleRequested?.Invoke();
 
     private void Fit() => SettingsApplier.Fit(_settings.Current, GetTree().Root);
 
@@ -180,7 +193,9 @@ public partial class Hud : CanvasLayer
     {
         if (_systems?.InSession is null) return;
         var (session, guest) = (InSession, _systems.Guest?.Invoke() ?? false);
-        if (_title is not null && session) CloseTitle();
+        var online = Online?.Invoke() ?? session;
+        if (_title is not null && online && !_wasOnline) TakeOwnGameAlong();
+        _wasOnline = online;
         if (session == _menuModel.Session && guest == _menuModel.Guest) return;
         (_menuModel.Session, _menuModel.Guest) = (session, guest);
         if (_menuModel.IsOpen) _menu.Refresh();
@@ -202,16 +217,12 @@ public partial class Hud : CanvasLayer
         if (_title is not null) return;
         _menuModel.Close();
         _menuModel.Prestart = true;
+        _wasOnline = Online?.Invoke() ?? false;
         _title = CreateTitle();
         _title.ContinueChosen += Continue;
         _title.NewGameChosen += ShowNewGame;
         _title.SavedGamesChosen += ShowSavedGames;
-        // playing together is done with one's own game: what is earned there goes back into it
-        _title.TogetherChosen += () =>
-        {
-            Continue();
-            OpenMenu("samen");
-        };
+        _title.TogetherChosen += ShowTogether;
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
         _title.AboutChosen += () => OpenMenu("systeem", "over");
         _title.QuitChosen += () => QuitChosen?.Invoke();
@@ -237,51 +248,95 @@ public partial class Hud : CanvasLayer
             return;
         }
         var choices = new NewGame(_systems.Player, looks);
-        var screen = new NewGameScreen(choices, _texts);
-        screen.Started += () => StartNewGame(choices);
-        screen.Cancelled += () => _closeSheet?.Invoke();
+        var screen = new NewGameScreen(choices, _texts, () => _closeSheet?.Invoke());
+        screen.Started += () => Callable.From(() => StartNewGame(choices)).CallDeferred();
         OverTitle(screen);
     }
 
     private void StartNewGame(NewGame? choices)
     {
         CloseTitle();
-        if (choices is not null)
-        {
-            _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
-            CommandIssued?.Invoke(new Menu.SetDifficultyCommand(_systems.Player, choices.Difficulty));
-            CommandIssued?.Invoke(new Menu.ChooseStartHomeCommand(_systems.Player, choices.Home));
-            foreach (var command in choices.Commands()) CommandIssued?.Invoke(command);
-        }
+        _saves?.Forget();
+        _autosave?.Reset();
+        _model.Notices.Clear();
+        _moments.Clear();
+        // first the fresh game, which drops what was waiting; then the choices for it
         NewGameChosen?.Invoke();
+        if (choices is null) return;
+        _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
+        CommandIssued?.Invoke(new Menu.SetDifficultyCommand(_systems.Player, choices.Difficulty));
+        CommandIssued?.Invoke(new Menu.ChooseStartHomeCommand(_systems.Player, choices.Home));
+        foreach (var command in choices.Commands()) CommandIssued?.Invoke(command);
     }
 
-    // the slot list over the title screen, without the in-game tabs
+    // the slot cards over the title screen, without the in-game tabs
     private void ShowSavedGames()
     {
-        var sheet = new PanelContainer();
-        sheet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect, Control.LayoutPresetMode.KeepSize, 48);
-        var column = UiTheme.Column();
-        sheet.AddChild(column);
-        column.AddChild(UiTheme.Label(_texts[new("ui.title.saves")], UiTheme.HeadingSize, true));
-        var page = SavePage(true);
-        page.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        column.AddChild(page);
-        var back = UiTheme.Button(_texts[new("ui.back")], () => _closeSheet?.Invoke());
-        column.AddChild(back);
-        OverTitle(sheet);
-        back.CallDeferred(Control.MethodName.GrabFocus);
+        var before = (_saves?.Rows().Count, _saves?.Latest);
+        var sheet = new TitleSheet(_texts[new("title.games")], () => _closeSheet?.Invoke());
+        var page = SaveBody(true);
+        sheet.Body.AddChild(page);
+        // deleted or renamed games change what the title screen shows
+        OverTitle(sheet, () =>
+        {
+            if (before == (_saves?.Rows().Count, _saves?.Latest)) return;
+            _title?.QueueFree();
+            _title = null;
+            ShowTitle();
+        });
     }
 
-    private void OverTitle(Control sheet)
+    // opening the choice loads nothing; FollowSession brings the own game along once it is made
+    private void ShowTogether()
     {
+        var sheet = new TitleSheet(_texts[new("ui.title.together")], () => _closeSheet?.Invoke());
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 420), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var page = _systems?.Pages.TryGetValue("samen", out var own) == true ? own() : Text("ui.not_yet");
+        page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(page);
+        sheet.Body.AddChild(scroll);
+        OverTitle(sheet);
+        sheet.FocusClose();
+    }
+
+    // playing together is done with one's own game: what is earned there goes back into it
+    private void TakeOwnGameAlong()
+    {
+        var name = _systems!.Simulation.Find(_systems.Player)?.Name;
+        Continue();
+        if (name is not null && _systems.Simulation.Find(_systems.Player) is { } me) me.Name = name;
+        if (_title is not null) CloseTitle();
+        OpenMenu("samen");
+    }
+
+    // the save slots as cards, on the menu page and over the title screen
+    private Control SaveBody(bool loadOnly)
+    {
+        var screen = new SaveScreen(_saves!, _texts)
+        {
+            LoadOnly = loadOnly, ProposeLoad = _systems!.ProposeLoad, NoLoad = InSession,
+            Autosaves = () => _settings.Current.Autosave,
+            ToTitle = loadOnly ? null : ToTitle,
+            Quit = () => QuitChosen?.Invoke(),
+            Fresh = loadOnly ? () => { _closeSheet?.Invoke(); ShowNewGame(); } : null,
+        };
+        screen.Loaded += OnLoaded;
+        return screen;
+    }
+
+    private void OverTitle(Control sheet, Action? closed = null)
+    {
+        _closeSheet?.Invoke();
         _closeSheet = () =>
         {
             _closeSheet = null;
             sheet.QueueFree();
+            _title?.Sheeted(false);
             _title?.Focus();
+            closed?.Invoke();
         };
         _title!.AddChild(sheet);
+        _title.Sheeted(true);
     }
 
     private void CloseTitle()

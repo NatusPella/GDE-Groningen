@@ -24,6 +24,12 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     private int _last, _numbered;
     private bool _world;
 
+    /// <summary>Opens the download of a newer version; null while there is none.</summary>
+    public Func<Action?>? Update { get; init; }
+    private Control? _back, _logo;
+    private bool _sheeted, _newer;
+    private double _looked;
+
     public event Action? ContinueChosen;
     public event Action? NewGameChosen;
     public event Action? SavedGamesChosen;
@@ -57,6 +63,31 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         fade.TweenProperty(_photo, "modulate:a", 0f, 1.4);
         foreach (var child in GetChildren())
             if (child is ColorRect back) back.Visible = false;
+    }
+
+    /// <summary>A sheet lies over the title screen: the hint line says how to get back.</summary>
+    public void Sheeted(bool open)
+    {
+        _sheeted = open;
+        if (_back is not null) _back.Visible = open;
+        Shrink();
+    }
+
+    // under a sheet the wordmark steps back, so that the sheet does not cover it
+    private void Shrink()
+    {
+        if (_logo is not null) _logo.Scale = Vector2.One * (_sheeted ? 0.82f : 1);
+    }
+
+    // the answer about a newer version comes a while after the start
+    public override void _Process(double delta)
+    {
+        if (_newer || (_looked += delta) < 1) return;
+        _looked = 0;
+        if (Update?.Invoke() is null) return;
+        _newer = true;
+        _s = 0;
+        Build();
     }
 
     public void Focus()
@@ -102,6 +133,8 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         logo.Position = new Vector2(P(56), P(44));
         logo.RotationDegrees = -2;
         _menu.AddChild(logo);
+        _logo = logo;
+        Shrink();
 
         var row = UiTheme.Row(P(18));
         row.AnchorTop = row.AnchorBottom = 1;
@@ -128,6 +161,17 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         Round(foot, "bericht", "title.report", () => OS.ShellOpen(ReportUrl));
         Round(foot, "info", "title.about", () => AboutChosen?.Invoke());
         Round(foot, "aan_uit", "ui.quit", () => QuitChosen?.Invoke());
+        if (_newer && Update?.Invoke() is { } download)
+        {
+            var button = Round(foot, null, "title.update", download);
+            var sign = UiKit.Picture("download-simple", P(25), UiTheme.Ink);
+            sign.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            sign.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+            sign.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+            (sign.OffsetLeft, sign.OffsetTop, sign.OffsetRight, sign.OffsetBottom) = (P(12), P(12), -P(12), -P(12));
+            button.AddChild(sign);
+            UiKit.Pin(button, UiKit.Dot(P(14)), P(14), -P(3));
+        }
         var age = UiTheme.Row(P(10));
         age.AddChild(TitleArt.Label(texts[new("title.age")], P(17)));
         age.AddChild(TitleArt.Label(version, P(15), false, TitleArt.SoftInk));
@@ -135,7 +179,15 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         chip.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         foot.AddChild(chip);
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        var hint = TitleArt.Plate(TitleArt.Hint(texts[new("title.keys.enter")], texts[new("title.keys.choose")], _s), P(12), P(5), P(3));
+        var hints = UiTheme.Row(P(14));
+        var choose = UiTheme.Row(P(8));
+        choose.AddChild(TitleArt.EnterCap(_s, texts[new("title.keys.enter")]));
+        choose.AddChild(TitleArt.Label(texts[new("title.keys.choose")], P(16), false));
+        hints.AddChild(choose);
+        _back = TitleArt.Hint(texts[new("title.keys.esc")], texts[new("title.keys.back")], _s);
+        _back.Visible = _sheeted;
+        hints.AddChild(_back);
+        var hint = TitleArt.Plate(hints, P(12), P(5), P(3));
         hint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         foot.AddChild(hint);
 
@@ -215,17 +267,21 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         row.AddChild(tile);
     }
 
-    private void Round(Container row, string icon, string key, Action chosen)
+    private Button Round(Container row, string? icon, string key, Action chosen)
     {
         var button = Item(chosen, UiTheme.Paper, P(24), UiTheme.Yellow);
         button.CustomMinimumSize = new Vector2(P(48), P(48));
         button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         button.TooltipText = texts[new(key)];
         button.AccessibilityName = texts[new(key)];
-        var rect = TitleArt.IconRect(icon, P(25));
-        rect.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        button.AddChild(rect);
+        if (icon is not null)
+        {
+            var rect = TitleArt.IconRect(icon, P(25));
+            rect.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            button.AddChild(rect);
+        }
         row.AddChild(button);
+        return button;
     }
 
     // every arrow steps through everything, 1 to 9 choose, as hoofdmenu.js menuToets does

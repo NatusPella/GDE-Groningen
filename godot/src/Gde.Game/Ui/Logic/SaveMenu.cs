@@ -6,7 +6,14 @@ using Sim = Gde.Core.Simulation;
 
 namespace Gde.Ui;
 
-public readonly record struct SaveRow(int Slot, string Name, DateTimeOffset SavedAt, TextKey? Problem, bool CanLoad, bool CanOverwrite);
+public readonly record struct SaveRow(int Slot, string Name, DateTimeOffset SavedAt, TextKey? Problem, bool CanLoad, bool CanOverwrite)
+{
+    /// <summary>For the card of a readable slot: how long was played, the money and who was played.</summary>
+    public double PlaySeconds { get; init; }
+    public long? Money { get; init; }
+    public bool Tessa { get; init; }
+    public string? Game { get; init; }
+}
 
 public readonly record struct SaveResult(bool Ok, TextKey Message);
 
@@ -40,6 +47,8 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
 
     // the autosave of the game that runs now; a manual save is never written over
     private int? _auto;
+    // the slot "Nu opslaan" wrote last, which the next one writes again
+    private int? _quick;
 
     /// <summary>Who plays on this side; a loaded game can have been saved by another seat.</summary>
     public PlayerId Player => player;
@@ -59,12 +68,73 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
                 _ => null,
             },
             s.Status is ReadStatus.Ok or ReadStatus.Recovered,
-            s.Status != ReadStatus.Newer)).ToList();
+            s.Status != ReadStatus.Newer) { Game = s.Game })
+            // a recovered slot is left alone here: reading it would already repair it
+            .Select((row, i) => row.CanLoad && row.Problem is null && store.Load(row.Slot).Document is { } document ? Summarize(row, document.State) : row)
+            .ToList();
         rows.Sort((a, b) => b.SavedAt.CompareTo(a.SavedAt));
         return rows;
     }
 
     public int? Latest => store.Latest();
+
+    /// <summary>Where the picture of a slot is kept, beside the slot itself so that deleting takes it along.</summary>
+    public string PictureOf(int slot) => store.PathOf(slot) + ".jpg";
+
+    private static SaveRow Summarize(SaveRow row, JsonObject state)
+    {
+        var seat = state["local"]?.ToString() ?? "1";
+        var seconds = state["tick"] is JsonValue tick && long.TryParse(tick.ToJsonString(), out var ticks) ? ticks * Sim.TickSeconds : 0;
+        // a game taken over from the JavaScript game was played before its first tick here
+        if (state["systems"]?["imported"]?["players"]?[seat] is JsonValue old && old.TryGetValue(out string? text))
+        {
+            try
+            {
+                if (JsonNode.Parse(text)?["speeltijd"] is JsonValue before && double.TryParse(before.ToJsonString(),
+                        System.Globalization.CultureInfo.InvariantCulture, out var more) && more > 0) seconds += more;
+            }
+            catch (System.Text.Json.JsonException)
+            {
+            }
+        }
+        // the wallet system's section; its key is not a text, so it is found by its end
+        var wallet = (state["systems"] as JsonObject)?.FirstOrDefault(s => s.Key.EndsWith(".wallet", StringComparison.Ordinal)).Value;
+        var money = wallet?[seat]?["money"];
+        return row with
+        {
+            PlaySeconds = seconds,
+            Money = money is not null && long.TryParse(money.ToJsonString(), out var amount) ? amount : null,
+            Tessa = state["systems"]?["wardrobe"]?[seat]?["hero"]?.ToString() == "anita",
+        };
+    }
+
+    /// <summary>"Nu opslaan": writes the slot it wrote before in this game again, else a free one. Never an autosave.</summary>
+    public SaveResult Quick(string name)
+    {
+        var game = identity?.Id;
+        var mine = _quick is { } last && store.List().Any(s => s.Slot == last && s.Status != ReadStatus.Newer && s.Game == game);
+        var slot = mine ? _quick!.Value : store.FreeSlot();
+        var result = Save(slot, mine ? store.List().First(s => s.Slot == slot).Name : name);
+        if (result.Ok) _quick = slot;
+        return result;
+    }
+
+    public SaveResult Copy(int slot, string name)
+    {
+        if (store.Copy(slot, name) is not { } target) return new(false, SavingTexts.WriteFailed);
+        try
+        {
+            if (File.Exists(PictureOf(slot))) File.Copy(PictureOf(slot), PictureOf(target), overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // the card then shows no picture
+        }
+        return new(true, Saved);
+    }
+
+    /// <summary>Another game starts here: no slot of the old one is written over by itself.</summary>
+    public void Forget() => _auto = _quick = null;
 
     /// <summary>A null slot takes a free one.</summary>
     public SaveResult Save(int? slot, string name)
@@ -128,6 +198,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         simulation.Join(player, playerName);
         if (player != before) Seated?.Invoke(player);
         _auto = slot;
+        _quick = null;
         Applied?.Invoke(document.State);
         return new(true, message);
     }

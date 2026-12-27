@@ -195,7 +195,7 @@ public partial class Main
     {
         _loading?.QueueFree();
         _loading = null;
-        _hud!.ShowTitle();
+        ToTitle();
     }
 
     // looking for and connecting to the game of somebody else: over the menu it was asked from
