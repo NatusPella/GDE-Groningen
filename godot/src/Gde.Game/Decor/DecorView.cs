@@ -23,7 +23,6 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private static readonly (double X, double Y) Market = (100.63, 76.18), Park = (167.98, -707.09);
     private static readonly Color Yellow = new("f9c80e"), Ink = new("1d1b17"), Paper = new("f3ead3"), OpenGreen = new("0e6b3c"), ShutRed = new("e8505b");
     private static readonly Color[] Cloths = [new("d8433a"), new("3f7fc4"), new("f0c33c"), new("3fa56b"), new("e8e2d0"), new("9a4fb0")];
-    private static readonly string[] Banners = ["decor.banner.arena", "decor.banner.siege", "decor.banner.square"];
 
     /// <summary>A set of nodes round a world point, built once and dropped as a whole.</summary>
     private sealed class Group
@@ -205,7 +204,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
             {
                 var set = Dressing.All[index];
                 if (!set.Shows(run.Step.Id, run.Stage) || Math.Abs(set.X - x) > 300 || Math.Abs(set.Y - y) > 300) continue;
-                Show("mission" + set.Mission, set.X, set.Y, "", root =>
+                Show("mission" + index, set.X, set.Y, "", root =>
                 {
                     foreach (var item in set.Props)
                     {
@@ -214,10 +213,9 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                         if (!Free(px, py)) continue;
                         var node = Prop(root, item.Kind, new Vector3((float)item.Along, Height(px, py) + (float)item.Up, (float)item.Side), -item.Angle, new Color("c8261e"));
                         if (item.Kind != "spandoek") continue;
-                        var banner = set.Mission switch { "M01" => 0, "M20" => 1, _ => 2 };
                         node.Rotation = new Vector3(0, -Mathf.Pi / 2, 0);
-                        Words(node, words(new(Banners[banner])), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
-                        Words(node, words(new(Banners[banner])), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
+                        Words(node, words(new("decor.banner." + set.Banner)), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
+                        Words(node, words(new("decor.banner." + set.Banner)), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
                     }
                 });
                 for (var i = 0; i < set.People.Length; i++)
