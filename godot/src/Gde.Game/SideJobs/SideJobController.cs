@@ -206,7 +206,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
                 Post(new SideJobAct(me));
                 return true;
             case SideJobInput.Up or SideJobInput.Down:
-                if (def.Kind != "weigh" && def.Id != "telefoonrave") return false;
+                if (def.Kind is not ("weigh" or "taxi") && def.Id != "telefoonrave") return false;
                 Post(new SideJobAdjust(me, input == SideJobInput.Up ? 1 : -1));
                 return true;
             case SideJobInput.Choice:
@@ -222,6 +222,8 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     private bool ActsNow(SideJobDef def) => def.Kind switch
     {
         "rhythm" or "weigh" => true,
+        "moving" => Within(View.Marker, MovingRun.Reach + 0.8),
+        "depot" => Within(View.Marker, View.Aboard == SideJobLoad.None ? DepotRun.GrabRadius : DepotRun.LoadRadius) || AnyDot(Texts.DepotPick, DepotRun.GrabRadius) || AnyDot(Texts.DepotOwner, DepotRun.CalmRadius),
         "rules" => def.Id == "kermisdraai" || def.Id == "brugdienst" && def.Start.DistanceTo(Here) <= PostReach || def.Id == "strandpost" && Within(View.Marker, CallReach),
         "papers" => View.Goal == Texts.PaperDeliver && (Within(View.Marker, PaperRun.ThrowRange) || AnyDot(Texts.PaperDeliver, PaperRun.ThrowRange) || AnyDot(Texts.PaperBinMarker, BinReach)),
         "field" => def.Id == "fruitplukken" && AnyDot(Texts.Pick, FruitReach),
@@ -291,12 +293,25 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     {
         var text = T(notice.Text);
         var value = (int)Math.Round(notice.Value);
-        if (notice.Of is { } of) return text.Replace("{0}", T(of));
+        if (notice.Of is { } of) return text.Contains("{1}") ? text.Replace("{0}", value.ToString(Dutch)).Replace("{1}", T(of)) : text.Replace("{0}", T(of));
         if (text.Contains("{0}")) return text.Replace("{0}", value.ToString(Dutch));
         if (notice.Text == Texts.Collected && value > 1) return text + " · " + F("sidejobsui.addresses", value);
         if (notice.Text == Texts.Picked || notice.Text == Texts.Served || notice.Text == Texts.StageDone || notice.Text == Texts.Delivered) return value > 0 ? $"{text} ({value})" : text;
-        if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", value);
+        if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", Gde.Ui.HudText.BlockText(value / 100.0));
         if (notice.Text == Texts.Coupled || notice.Text == Texts.Unloading) return text + " · " + F("sidejobsui.seconds", value);
+        return text;
+    }
+
+    /// <summary>Where the running shift wants the player, for the beacon and the maps; null without a shift.</summary>
+    public WorldPos? GoalAt => Working ? View.Marker : null;
+
+    /// <summary>The goal bar during a shift (hud_panel.js: the shift goes before the story); null without a shift.</summary>
+    public string? GoalText(WorldPos from)
+    {
+        if (!Working) return null;
+        var text = NameOf(View.Job) + "\n" + ActionKey(T(View.Goal));
+        if (View.Total > 1) text += "\n" + F("sidejobsui.progress", View.Done, View.Total);
+        if (View.Marker is { } marker) text += $"\n{marker.DistanceTo(from):0} m";
         return text;
     }
 
@@ -315,7 +330,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         if (v.Total > 1) lines.Add(F("sidejobsui.progress", v.Done, v.Total));
         if (Measure(def) is { Length: > 0 } measure) lines.Add(measure);
         if (v.Quality is { } quality)
-            lines.Add(F("sidejobsui.quality." + (def.Kind is "taxi" or "delivery" or "freight" ? def.Kind : "other"), (int)Math.Round(quality * 100)));
+            lines.Add(F("sidejobsui.quality." + (def.Kind is "taxi" or "delivery" or "freight" ? def.Kind : "other"), Gde.Ui.HudText.BlockText(quality)));
         if (v.TimeLeft is { } left) lines.Add(F("sidejobsui.time_left", Clock(left)));
         if (v.ShiftLeft is { } shiftLeft) lines.Add(F("sidejobsui.shift_left", Clock(shiftLeft)));
         if (v.Marker is { } marker) lines.Add(F("sidejobsui.distance", (int)Math.Round(marker.DistanceTo(Here))));

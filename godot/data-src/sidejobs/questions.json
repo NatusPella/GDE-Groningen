@@ -824,55 +824,55 @@
    "prompt": "sidejobs.q.snackoverlast.0",
    "options": [],
    "points": 1,
-   "reply": "sidejobs.q.snackoverlast.0.reply"
+   "reply": "sidejobs.q.snackoverlast.0.reply", "kind": "praat"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.1",
    "options": [],
    "points": 1,
-   "reply": "sidejobs.q.snackoverlast.1.reply"
+   "reply": "sidejobs.q.snackoverlast.1.reply", "kind": "praat"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.2",
    "options": [],
    "points": 2,
-   "reply": "sidejobs.q.snackoverlast.2.reply"
+   "reply": "sidejobs.q.snackoverlast.2.reply", "kind": "actie"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.3",
    "options": [],
    "points": 2,
-   "reply": "sidejobs.q.snackoverlast.3.reply"
+   "reply": "sidejobs.q.snackoverlast.3.reply", "kind": "bord"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.4",
    "options": [],
    "points": 2,
-   "reply": "sidejobs.q.snackoverlast.4.reply"
+   "reply": "sidejobs.q.snackoverlast.4.reply", "kind": "bord"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.5",
    "options": [],
    "points": 3,
-   "reply": "sidejobs.q.snackoverlast.5.reply"
+   "reply": "sidejobs.q.snackoverlast.5.reply", "kind": "geluid"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.6",
    "options": [],
    "points": 2,
-   "reply": "sidejobs.q.snackoverlast.6.reply"
+   "reply": "sidejobs.q.snackoverlast.6.reply", "kind": "actie"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.7",
    "options": [],
    "points": 0,
-   "reply": "sidejobs.q.snackoverlast.7.reply"
+   "reply": "sidejobs.q.snackoverlast.7.reply", "kind": "geluid"
   },
   {
    "prompt": "sidejobs.q.snackoverlast.8",
    "options": [],
    "points": 0,
-   "reply": "sidejobs.q.snackoverlast.8.reply"
+   "reply": "sidejobs.q.snackoverlast.8.reply", "kind": "praat"
   }
  ],
  "studentenfeest": [

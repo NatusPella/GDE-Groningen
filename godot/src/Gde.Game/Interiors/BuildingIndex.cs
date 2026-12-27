@@ -23,7 +23,15 @@ public sealed class BuildingIndex
     private IReadOnlyDictionary<(int I, int J), WorldTile>? _province;
     private (int, int)? _around;
 
-    private BuildingIndex(InteriorContent content) => _planner = new InteriorPlanner(content);
+    private readonly HashSet<long> _baked = [];
+
+    private BuildingIndex(InteriorContent content, BakedStore? baked) => (_planner, Baked) = (new InteriorPlanner(content), baked);
+
+    /// <summary>The rooms of the JavaScript game, when they were baked (tools/interior-bake).</summary>
+    public BakedStore? Baked { get; }
+
+    /// <summary>The hand made halls (Forum, Martinikerk, ...): no rooms of their own are planned inside them.</summary>
+    public HallSet Halls { get; private init; } = HallSet.Empty;
 
     /// <summary>The buildings of a tile that was read later.</summary>
     public event Action<IReadOnlyList<BuildingInfo>>? Added;
@@ -31,11 +39,18 @@ public sealed class BuildingIndex
     private static int Cell(double v) => (int)Math.Floor(v / CellSize);
 
     /// <summary>Stable over runs and peers: the first corner of the footprint, in centimetres.</summary>
-    private static long IdOf(Point corner) => ((long)Math.Round(corner.X * 100) << 32) | (uint)Math.Round(corner.Y * 100);
+    private static long IdOf(Point corner) => BakedStore.IdOf(corner.X, corner.Y);
 
-    public static BuildingIndex Load(string worldDirectory, InteriorContent content, NavGraph streets, WorldIndex? province = null)
+    public static BuildingIndex Load(string worldDirectory, InteriorContent content, NavGraph streets, WorldIndex? province = null,
+        string? bakedDirectory = null)
     {
-        var index = new BuildingIndex(content) { _province = province?.Tiles };
+        var baked = bakedDirectory is null ? null : BakedStore.Open(bakedDirectory);
+        baked?.LoadShapes(); // this runs on a background task at the start
+        var index = new BuildingIndex(content, baked)
+        {
+            _province = province?.Tiles,
+            Halls = baked is null ? HallSet.Empty : HallSet.Load(Path.Combine(baked.Directory, "halls.bin")),
+        };
         foreach (var node in streets.Nodes) index.AddStreet(node);
         foreach (var tile in index._province?.Values ?? [])
             if (tile.City) index._read.Add((tile.I, tile.J));
@@ -52,7 +67,9 @@ public sealed class BuildingIndex
                 f.ReadExactly(blob);
             }
             if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table)) continue;
-            for (var row = 0; row < table.Rows; row++) index.Add(table, row);
+            var read = baked?.ReadTile("c_" + key) ?? false;
+            for (var row = 0; row < table.Rows; row++)
+                if (index.Add(table, row) is { } added && read) index._baked.Add(added.Id);
         }
         return index;
     }
@@ -91,8 +108,13 @@ public sealed class BuildingIndex
         }
         if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table)) return;
         _fresh.Clear();
+        var read = Baked?.ReadTile($"p_{tile.I}_{tile.J}") ?? false;
         for (var row = 0; row < table.Rows; row++)
-            if (Add(table, row) is { } added) _fresh.Add(added);
+        {
+            if (Add(table, row) is not { } added) continue;
+            _fresh.Add(added);
+            if (read) _baked.Add(added.Id);
+        }
         if (_fresh.Count > 0) Added?.Invoke(_fresh);
     }
 
@@ -136,7 +158,13 @@ public sealed class BuildingIndex
     {
         if (_plans.TryGetValue(building, out var plan)) return plan;
         if (_buildings.TryGetValue(building, out var b))
-            plan = _planner.Plan(b with { Street = Street(b.Ring.Average(p => p.X), b.Ring.Average(p => p.Y)) });
+        {
+            double x = b.Ring.Average(p => p.X), y = b.Ring.Average(p => p.Y);
+            if (Halls.At(x, y) is not null) plan = null;
+            // a baked tile says which buildings can be entered; a tile that was not baked is planned here
+            else if (_baked.Contains(building)) plan = Baked!.Get(building) is { } baked ? InteriorPlanner.Of(building, baked) : null;
+            else plan = _planner.Plan(b with { Street = Street(x, y) });
+        }
         return _plans[building] = plan;
     }
 

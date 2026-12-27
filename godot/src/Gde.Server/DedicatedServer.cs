@@ -32,7 +32,7 @@ public sealed class DedicatedServer : IDisposable
 {
     public const int Slot = 1;
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    private const int CodeLength = 6;
+    private const int CodeLength = 8; // the length the game asks for
 
     private readonly Simulation _sim;
     private readonly SaveStore _saves;
@@ -50,7 +50,12 @@ public sealed class DedicatedServer : IDisposable
         MaxPlayers = settings.MaxPlayers;
 
         var loaded = _saves.Load(Slot);
-        var options = new HostOptions(settings.Info) { MaxPlayers = settings.MaxPlayers, Shares = settings.Shares };
+        var options = new HostOptions(settings.Info)
+        {
+            MaxPlayers = settings.MaxPlayers, Shares = settings.Shares,
+            // as with a LAN host: after a kick the old code stops working (ADR 0069)
+            NewPassword = NewRoomCode,
+        };
         // never start a new world over one that cannot be read
         if (loaded.Status == ReadStatus.Newer) throw new ServerException("server.save_newer");
         if (loaded.Status == ReadStatus.Broken) throw new ServerException("server.save_broken");
@@ -75,11 +80,11 @@ public sealed class DedicatedServer : IDisposable
             options = options with { Password = ChooseCode(settings.Code, "") };
             Session = new HostSession(_sim, registry, options);
         }
-        (_state.Code, _state.SessionId) = (options.Password, Session.SessionId);
+        (_state.Code, _state.SessionId, _state.Session) = (options.Password, Session.SessionId, () => Session);
 
         try
         {
-            _listener = new UdpListener(settings.Address, settings.Port, t => Session.Accept(_state.Watch(t)));
+            _listener = new UdpListener(settings.Address, settings.Port, Session.Accept);
         }
         catch (System.Net.Sockets.SocketException)
         {
@@ -117,15 +122,17 @@ public sealed class DedicatedServer : IDisposable
     public HostSession Session { get; }
     public int Port => _listener.Port;
     public int MaxPlayers { get; }
-    public string Code => _state.Code;
+    public string Code => Session.Password;
     public bool Resumed { get; }
     public bool Recovered { get; }
     public IReadOnlyList<Player> Players => _sim.Players;
     public IReadOnlyList<IEvent> LastEvents => _sim.LastEvents;
 
+    private static string NewRoomCode() => RandomNumberGenerator.GetString(CodeAlphabet, CodeLength);
+
     private static string ChooseCode(string given, string saved)
     {
-        if (given.Length == 0) return saved.Length > 0 ? saved : RandomNumberGenerator.GetString(CodeAlphabet, CodeLength);
+        if (given.Length == 0) return saved.Length > 0 ? saved : NewRoomCode();
         var code = given.ToUpperInvariant();
         return code.Length == CodeLength && code.All(CodeAlphabet.Contains) ? code : throw new ServerException("server.bad_code");
     }

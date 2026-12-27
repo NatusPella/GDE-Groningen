@@ -1,6 +1,7 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Progress;
 using Gde.Vehicles;
 
 namespace Gde.Game.Craft;
@@ -130,6 +131,12 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
         if (result.Medal > before) _medals[(run.Player, id)] = result.Medal;
         if (earned > 0) wallet?.Earn(run.Player, earned, new TextKey("craft.school.title"), context);
         context.Publish(new LessonEnded(run.Player, id, result.Medal, result.Points, earned, xp, run.Lesson.Reason));
+        if (result.Medal > 0)
+        {
+            context.Publish(new AchievementEarned(run.Player, "vlieg_geslaagd"));
+            if (result.Medal >= 3) context.Publish(new AchievementEarned(run.Player, "vlieg_goud"));
+            if (Array.TrueForAll(data.Lessons, l => Medal(run.Player, l.Id) > 0)) context.Publish(new AchievementEarned(run.Player, "vlieg_brevet"));
+        }
         Remove(run, context);
     }
 

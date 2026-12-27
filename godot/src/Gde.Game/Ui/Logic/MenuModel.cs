@@ -12,7 +12,7 @@ public sealed record MenuPart(string Id, string? Own = null)
     {
         "nu" => "hervat", "meldingen" => "bericht", "alles" => "todo", "vervoer" => "auto", "werk" => "koffer", "sport" => "voetbal",
         "album" => "fotos", "horeca" => "koffie", "winkels" => "winkel", "woningen" => "thuis", "club" => "voetbal", "tekoop" => "geld",
-        "bij_je" => "tas", "uitnodigen" => "mail", "sessie" => "wifi", "cheats" => "dobbelsteen", "kleding" => "kleding", _ => Id,
+        "bij_je" => "tas", "uitnodigen" => "mail", "sessie" => "wifi", "cheats" => "dobbelsteen", "kleding" => "kleding", "moeilijkheid" => "todo", _ => Id,
     };
 }
 
@@ -41,7 +41,7 @@ public sealed class MenuModel
             new("woningen", "woningen"), new("club", "club"), new("tekoop")]),
         new("spullen", [new("bij_je"), new("kleding"), new("garage")]),
         new("samen", [new("samen"), new("spelers"), new("uitnodigen"), new("sessie")]),
-        new("systeem", [new("opslaan"), new("instellingen"), new("besturing"), new("cheats", "cheats"), new("over")]),
+        new("systeem", [new("opslaan"), new("instellingen"), new("moeilijkheid"), new("besturing"), new("cheats", "cheats"), new("over")]),
     ];
 
     private readonly HashSet<string> _owned = [];

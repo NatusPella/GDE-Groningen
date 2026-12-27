@@ -69,9 +69,17 @@ const ROUTES = {
     [-535.9, 696.6],
     [-592.4, 646.2],
     [-609.6, 643.6],
-    [-702.8, 636.8],
-    [-855.6, 609.0],
-    [-878.5, 565.8],
+    [-603.1, 625.9],
+    [-602.4, 601.7],
+    [-607.1, 596.9],
+    [-686.5, 590.6],
+    [-716.7, 587.6],
+    [-802.9, 574.6],
+    [-835.7, 566.0],
+    [-843.9, 555.5],
+    [-858.2, 535.0],
+    [-867.6, 530.7],
+    [-881.9, 531.6],
     [-892.4, 535.8],
     [-918.6, 550.2],
     [-958.4, 558.2],
@@ -369,13 +377,10 @@ follow('M26', 'chase:M26', ROUTES.M26, {
   closeFor: 25,
   closeWithin: 45,
 });
-follow('M11', 'boatchase:M11', defStage('M11', 'boatchase').path, {
-  speed: 8,
-  reach: 20,
-  seconds: 4,
-  lose: 1500,
-  look: 'zeilboot',
-});
+// one long leg of the boat clips a bank: a point beside it keeps it in the water
+const boat = [...defStage('M11', 'boatchase').path];
+boat.splice(17, 0, [-24956, -15816]);
+follow('M11', 'boatchase:M11', boat, { speed: 8, reach: 20, seconds: 4, lose: 1500, look: 'zeilboot' });
 const rit = defStage('M19', 'rit');
 put(`M19:${stagesWith('M19', 'rit:M19')[0][1]}`, {
   type: 'rail',

@@ -62,6 +62,13 @@ public static class HeistTests
         public void Put(PlayerId id, double x, double y) => Sim.Find(id)!.Position = new WorldPos(x, y);
         public WorldPos At(PlayerId id) => Sim.Find(id)!.Position;
 
+        /// <summary>One press (or turn of the dial) on an open panel of this player.</summary>
+        public void Work(PlayerId id)
+        {
+            if (Heist.PanelOf(id) is not { Mine: true } panel || Sim.TickCount % 10 != 0) return;
+            Sim.Enqueue(panel.Game == HeistGame.Dial && panel.Dial != HeistSystem.DialTarget(panel.Done) ? new ChooseOption(id, 1) : new StoryAct(id));
+        }
+
         /// <summary>Starts the mission and plays on, the chosen way, until the stage begins.</summary>
         public StoryRun PlayTo(int stage, int option = 0)
         {
@@ -76,8 +83,13 @@ public static class HeistTests
                 if (s.Kind == StageKind.Scene)
                     foreach (var id in run.Members) Sim.Enqueue(new SceneFinished(id, run.Playing[^1]));
                 else if (s.Kind == StageKind.Choice) Sim.Enqueue(new ChooseOption(One, option));
+                else if (s is { Kind: StageKind.Signal, At: null }) Sim.Publish(new StorySignal(One, s.Signal!));
                 else if (s.At is { } area)
+                {
                     foreach (var id in run.Members) Put(id, area.X, area.Y);
+                    // a panel is solved by whoever holds the job
+                    foreach (var id in run.Members) Work(id);
+                }
                 Step();
             }
             Step();
@@ -172,6 +184,26 @@ public static class HeistTests
     }
 
     [Test]
+    public static void TheCaseOpensOnlyWithTheRightNumbers()
+    {
+        var night = new Night(One);
+        var run = night.PlayTo(HeistPlan.Crack);
+        night.Put(One, run.Current.At!.X, run.Current.At.Y);
+        night.Step(300);
+        Check.Equal(HeistPlan.Crack, run.Stage, "open without the dial");
+        night.Do(new StoryAct(One));
+        Check.Equal(1, night.Heist.PanelOf(One)!.Value.Misses);
+        foreach (var number in new[] { 19, 5, 3 })
+        {
+            while (night.Heist.PanelOf(One)!.Value.Dial != number) night.Do(new ChooseOption(One, 1));
+            night.Step(15);
+            night.Do(new StoryAct(One));
+        }
+        night.Step(3);
+        Check.That(run.Stage > HeistPlan.Crack, "stays shut");
+    }
+
+    [Test]
     public static void WithTwoEveryJobHasOneHolder()
     {
         var night = new Night(One, Two);
@@ -184,7 +216,11 @@ public static class HeistTests
         night.Step(150);
         Check.Equal(HeistPlan.Fuse, run.Stage, "the wrong one did the job");
         night.Put(One, spot.X, spot.Y);
-        night.Step(150);
+        for (var i = 0; i < 300 && run.Stage == HeistPlan.Fuse; i++)
+        {
+            night.Work(One);
+            night.Step();
+        }
         Check.That(run.Stage > HeistPlan.Fuse, "the holder could not do the job");
         Check.That(night.Events.OfType<StoryNotice>().Any(n => n.Player == Two && n.Text.Id == "story.heist.role.kluis.other"), "nobody was told");
     }

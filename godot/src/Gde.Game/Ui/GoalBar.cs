@@ -12,7 +12,7 @@ public readonly record struct GoalView(HudIcon Icon, string Title, string Sub = 
 /// </summary>
 public partial class GoalBar : PanelContainer
 {
-    private const float SignWidth = 58, Height = 56, Widest = 460, Narrowest = 260;
+    private const float SignWidth = 64, Height = 60, TurnWidth = 132, Widest = 460, Narrowest = 260;
     // what the corners and the rest of the bar take, so a long goal does not run into a card beside it
     private const float Corners = 2 * 390 + 210;
 
@@ -20,7 +20,8 @@ public partial class GoalBar : PanelContainer
     private readonly Label _title, _sub, _distance;
     private readonly HBoxContainer _way;
     private GoalView _view;
-    private int _degrees, _metres = -1;
+    private int _degrees, _metres = -1, _turnWay, _turnMetres;
+    private bool _driving;
     private float _widest;
 
     public GoalBar()
@@ -52,7 +53,12 @@ public partial class GoalBar : PanelContainer
         _way = UiTheme.Row(4);
         _way.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _arrow = new Control { CustomMinimumSize = new Vector2(24, 24), MouseFilter = MouseFilterEnum.Ignore };
-        _arrow.Draw += () => HudIcons.Draw(_arrow, HudIcon.Arrow, new Vector2(12, 12), 22, UiTheme.Green, Mathf.DegToRad(_degrees));
+        _arrow.Draw += () =>
+        {
+            // walking the arrow points the way; driving the turns do that and the flag says what the metres are
+            if (_driving) HudIcons.Draw(_arrow, HudIcon.Flag, new Vector2(12, 12), 24, UiTheme.Green);
+            else HudIcons.Draw(_arrow, HudIcon.Pin, new Vector2(12, 12), 20, UiTheme.Green, Mathf.DegToRad(_degrees - 45));
+        };
         _way.AddChild(_arrow);
         _distance = UiTheme.Label("", UiTheme.TextSize, true);
         _way.AddChild(_distance);
@@ -73,7 +79,8 @@ public partial class GoalBar : PanelContainer
     {
         Visible = goal is not null;
         if (goal is not { } view) return;
-        var widest = Math.Clamp(GetViewportRect().Size.X - Corners, Narrowest, Widest);
+        var turning = _turnWay != 0 ? TurnWidth - SignWidth : 0;
+        var widest = Math.Clamp(GetViewportRect().Size.X - Corners - turning, Narrowest, Widest);
         if (view == _view && widest == _widest) return;
         (_view, _widest) = (view, widest);
         // a long goal wraps instead of widening the bar over the corners
@@ -88,6 +95,18 @@ public partial class GoalBar : PanelContainer
         _dots.CustomMinimumSize = new Vector2(view.Total * 14 + 4, 14);
         _dots.QueueRedraw();
         _sign.QueueRedraw();
+    }
+
+    /// <summary>While driving the sign becomes the next corner: a green box with arrow and metres.</summary>
+    public void Turn(bool driving, (double Metres, int Way)? turn)
+    {
+        var way = _view.Icon == HudIcon.Police ? 0 : turn?.Way ?? 0;
+        var metres = way == 0 ? 0 : (int)Math.Round(turn!.Value.Metres / 10) * 10;
+        if (driving == _driving && way == _turnWay && metres == _turnMetres) return;
+        (_driving, _turnWay, _turnMetres) = (driving, way, metres);
+        _sign.CustomMinimumSize = new Vector2(way == 0 ? SignWidth : TurnWidth, Height);
+        _sign.QueueRedraw();
+        _arrow.QueueRedraw();
     }
 
     /// <summary>The arrow and the distance to the goal; nothing when there is no place to go or you are there.</summary>
@@ -110,11 +129,18 @@ public partial class GoalBar : PanelContainer
     private void DrawSign()
     {
         var police = _view.Icon == HudIcon.Police;
-        var fill = new StyleBoxFlat { BgColor = police ? UiTheme.Bad : UiTheme.Yellow };
+        var fill = new StyleBoxFlat { BgColor = _turnWay != 0 ? UiTheme.Green : police ? UiTheme.Alert : UiTheme.Yellow };
         (fill.CornerRadiusTopLeft, fill.CornerRadiusBottomLeft) = (4, 4);
         _sign.DrawStyleBox(fill, new Rect2(Vector2.Zero, _sign.Size));
         _sign.DrawRect(new Rect2(_sign.Size.X - 2, 0, 2, _sign.Size.Y), UiTheme.Ink);
-        HudIcons.Draw(_sign, _view.Icon, _sign.Size / 2, 34, UiTheme.Ink);
+        if (_turnWay == 0)
+        {
+            HudIcons.Draw(_sign, police ? HudIcon.Run : _view.Icon, _sign.Size / 2, 38, UiTheme.Ink);
+            return;
+        }
+        HudIcons.Draw(_sign, _turnWay < 0 ? HudIcon.TurnLeft : HudIcon.TurnRight, new Vector2(30, _sign.Size.Y / 2), 40, UiTheme.Paper);
+        _sign.DrawString(UiTheme.Condensed, new Vector2(56, _sign.Size.Y / 2 + 9), UiFormat.Distance(_turnMetres),
+            HorizontalAlignment.Left, -1, 26, UiTheme.Paper);
     }
 
     private void DrawDots()

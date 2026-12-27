@@ -9,16 +9,22 @@ namespace Gde.Net.Online;
 /// <summary>Reading what came from a public broker: untrusted, so size checked and never throwing.</summary>
 internal static class Wire4a
 {
-    public const string Prefix = "gde/godot1";
+    public const string Prefix = "gde/godot2";
 
     public static JsonObject? Object(string? text, int max)
     {
         if (text is null || text.Length == 0 || text.Length > max) return null;
-        try { return JsonNode.Parse(text) as JsonObject; }
-        catch (JsonException) { return null; }
+        // anything can be on a public broker: a key twice throws as readily as broken text
+        try { return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject; }
+        catch (Exception) { return null; }
     }
 
-    public static string? Text(JsonObject o, string key) => o[key] is JsonValue v && v.TryGetValue(out string? s) ? s : null;
+    public static string? Text(JsonObject o, string key)
+    {
+        // half a surrogate pair passes the parser and only throws when the text is read
+        try { return o[key] is JsonValue v && v.TryGetValue(out string? s) ? s : null; }
+        catch (InvalidOperationException) { return null; }
+    }
 
     public static int? Number(JsonObject o, string key) => o[key] is JsonValue v && v.TryGetValue(out int n) ? n : null;
 
@@ -58,8 +64,9 @@ public sealed class HostSignal
     public IPEndPoint? Receive(BrokerMessage message)
     {
         if (message.Topic != _topic + "/a" || _budget < 1 || _answered.Count >= MaxGuests) return null;
-        _budget--;
+        // only who knows the code uses up the budget: junk on a public topic cannot crowd out a guest
         if (Wire4a.Object(_cipher.Decrypt(message.Payload), 200) is not { } o) return null;
+        _budget--;
         var nonce = Wire4a.Text(o, "n");
         return Wire4a.IsHex(nonce, 16) && _answered.Add(nonce!) ? Wire4a.Endpoint(Wire4a.Text(o, "e")) : null;
     }

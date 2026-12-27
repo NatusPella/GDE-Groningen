@@ -35,7 +35,7 @@ public sealed record Threshold(string Id, double At);
 /// "always", "score" (above zero) or "result" (a record, medal or place).
 /// </summary>
 public sealed record ActivityFeed(string Finished, string[]? Done = null, string[]? Gold = null, string[]? First = null, string[]? Win = null,
-    string[]? Stats = null, string? Ace = null, string? Clean = null, Threshold? Big = null, Threshold? Fast = null);
+    string[]? Stats = null, string? Ace = null, string? Clean = null, Threshold? Big = null, Threshold? Fast = null, bool Duel = false);
 
 /// <summary>Species that complete the fish book, per water and in all.</summary>
 public sealed record FishFeed(string[] All, string AllId, Dictionary<string, string[]> Waters, Dictionary<string, string> Species);

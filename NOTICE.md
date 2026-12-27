@@ -4,7 +4,7 @@
 
 | Wat | Licentie |
 |---|---|
-| Eigen programmacode (`game/`, `desktop/`, `web/`, `scripts/`, `steam/`) | **GPL-3.0-or-later**, zie [LICENSE](LICENSE) |
+| Eigen programmacode (`game/`, `desktop/`, `web/`, `scripts/`, `steam/`, `godot/`) | **GPL-3.0-or-later**, zie [LICENSE](LICENSE) |
 | Eigen creatieve inhoud: stemmen en audio, muziek, verhaal en dialogen, het Martinitoren-model, schermafbeeldingen | **CC BY-NC-SA 4.0**, zie [LICENSE-CONTENT.md](LICENSE-CONTENT.md) (met de precieze mappen) |
 | De naam "GDE" / "GDE Groningen – Zomer vol misdaad" en het logo | **alle rechten voorbehouden**; forks gebruiken een eigen naam en logo ([LICENSE-CONTENT.md](LICENSE-CONTENT.md#naam-en-logo)) |
 | Werk van anderen (hieronder) | de eigen licentie van dat werk |
@@ -19,6 +19,11 @@ teksten in `game/js/*lines.js`, `subtitles.js`, `storyarc.js`, `story.js`,
 interfaceteksten vallen met de code onder de GPL. De precieze regel staat in
 [LICENSE-CONTENT.md](LICENSE-CONTENT.md#teksten-in-codebestanden).
 Hieronder staan de verplichte vermeldingen voor gebruikt werk van anderen.
+
+Voor de Godot-port (`godot/`) geldt dezelfde verdeling: de code, menu's en knoppen vallen onder de GPL,
+de verhaal- en dialoogteksten (`godot/text/`, `godot/data-src/`) en elke ingesproken regel onder CC BY-NC-SA 4.0.
+Het pakket van de port (`godot/scripts/package.sh`) levert dit bestand, `LICENSE`, `LICENSE-CONTENT.md`,
+`licenses/` en de licentiedocumenten mee; de tekst in het spel staat in `godot/text/credits.nl.json`.
 
 GDE Groningen – Zomer vol misdaad is een gratis, niet-commerciële
 fanparodie, niet gelieerd aan, gesponsord door of goedgekeurd door enige
@@ -130,6 +135,8 @@ het zijn dus geen officiële grenzen meer en ze zijn niet bruikbaar voor juridis
 | Phosphor Icons, `@phosphor-icons/core` 2.1.1 (alleen de gebruikte iconen, gebundeld in `game/js/phosphordata.js`, ADR 0041) | MIT | © 2023 Phosphor Icons | [licenses/MIT-phosphor-icons.txt](licenses/MIT-phosphor-icons.txt) |
 | Kenney Input Prompts (toets- en knopglyphs, lettertypes in `game/fonts/input/`) | CC0 1.0 | Kenney (kenney.nl), geen vermelding verplicht | [game/fonts/input/LICENSE-Kenney.txt](game/fonts/input/LICENSE-Kenney.txt) |
 | Electron (alleen desktop) | MIT, met Chromium en Node.js onder hun eigen licenties | © Electron contributors, GitHub Inc. | `LICENSE.electron.txt` en `LICENSES.chromium.html` naast de app |
+| Godot Engine (alleen de Godot-port) | MIT, met onderdelen onder eigen licenties | © Godot Engine contributors, Juan Linietsky, Ariel Manzur | onderaan de credits in het spel |
+| .NET (alleen de Godot-port) | MIT | © .NET Foundation en bijdragers | <https://github.com/dotnet/runtime/blob/main/LICENSE.TXT> |
 | electron-builder (alleen bouwtool) | MIT | © Loopline Systems, Vladimir Krivosheev | wordt niet meegeleverd |
 
 Andere lettertypen (Arial, Arial Narrow, Georgia, Segoe Print, Menlo,

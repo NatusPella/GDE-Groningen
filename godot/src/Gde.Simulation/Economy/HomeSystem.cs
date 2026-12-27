@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Progress;
 
 namespace Gde.Economy;
 
@@ -9,6 +10,8 @@ namespace Gde.Economy;
 public sealed record ChooseHomeCommand(PlayerId Player, string Home) : ICommand;
 public sealed record BuyFurnitureCommand(PlayerId Player, string Item) : ICommand;
 public sealed record PlaceFurnitureCommand(PlayerId Player, string Item, string Spot) : ICommand;
+/// <summary>Put the flat-pack bookcase together: yourself, or let your companion do it.</summary>
+public sealed record AssembleBookcaseCommand(PlayerId Player, bool Self) : ICommand;
 
 /// <summary>A rectangle on the floor of the flat, metres.</summary>
 public readonly record struct FloorBox(double X0, double Z0, double X1, double Z1)
@@ -29,6 +32,9 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
 {
     public const string Flat = "flat", Farm = "hoeve", Museum = "museum";
 
+    /// <summary>A desk at home pays on side jobs.</summary>
+    public const double DeskBonus = 1.1;
+
     public static readonly string[] Homes = [Flat, Farm, Museum];
 
     /// <summary>The story step that opens a home; the flat is always open.</summary>
@@ -39,6 +45,7 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
         new("bank", 299, ["s1", "s2", "s3", "s4"]), new("bed", 349, ["d1", "d2", "d3", "d4"]),
         new("lamp", 15, ["h1", "h2", "h3", "h4", "h5"]), new("plant", 9, ["h4", "h1", "h2", "h3", "h5"]),
         new("kast", 49, ["k1", "k2", "k3"]), new("tv", 229, ["t1", "t2", "t3"]), new("bureau", 179, ["b1", "b2", "b3", "b4"]),
+        new("prikbord", 19, ["p1"]), new("frituur", 129, ["f1"]),
     ];
 
     private static readonly Dictionary<string, FloorBox[]> Spots = BuildSpots();
@@ -49,6 +56,8 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
         static FloorBox Around(double x, double z, double halfX, double halfZ) => new(x - halfX, z - halfZ, x + halfX, z + halfZ);
         foreach (var (id, x, z) in new[] { ("h1", 0.6, 4.7), ("h2", 6.3, 0.8), ("h3", 6.3, 4.6), ("h4", 10.5, 4.7), ("h5", 4.0, 5.8) })
             spots[id] = [Around(x, z, 0.27, 0.27)];
+        spots["p1"] = [new(0.05, 6.15, 0.2, 7.25)];
+        spots["f1"] = [new(8.15, 0.3, 8.65, 0.8)];
         spots["k1"] = [new(0.1, 1.95, 0.66, 3.25)];
         spots["k2"] = [new(0.1, 3.05, 0.66, 4.35)];
         spots["k3"] = [new(4.65, 5.25, 5.95, 5.83)];
@@ -77,6 +86,7 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
     private sealed class Home
     {
         public string Active = Flat;
+        public bool Built;
         public readonly Dictionary<string, string> Placed = new(StringComparer.Ordinal);
     }
 
@@ -122,6 +132,10 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
                 break;
             case BuyFurnitureCommand c: Buy(c, context); break;
             case PlaceFurnitureCommand c: Place(c, context); break;
+            case AssembleBookcaseCommand c when SpotOf(c.Player, "kast") is not null && !Assembled(c.Player):
+                Get(c.Player).Built = true;
+                if (c.Self) context.Publish(new AchievementEarned(c.Player, "schroefje"));
+                break;
         }
     }
 
@@ -138,8 +152,11 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
         {
             Get(c.Player).Placed[c.Item] = free;
             context.Publish(new ItemBought(c.Player, c.Item, def.Price));
+            if (Get(c.Player).Placed.Count == Furniture.Count) context.Publish(new AchievementEarned(c.Player, "ingericht"));
         }
     }
+
+    public bool Assembled(PlayerId player) => _homes.TryGetValue(player, out var h) && h.Built;
 
     private string? FreeSpot(PlayerId player, FurnitureDef def) => def.Spots.FirstOrDefault(s => Fits(player, def.Id, s));
 
@@ -164,12 +181,12 @@ public sealed class HomeSystem(WalletSystem wallet) : ISystem
     {
         var placed = new JsonObject();
         foreach (var (item, spot) in h.Placed.OrderBy(p => p.Key, StringComparer.Ordinal)) placed[item] = spot;
-        return new JsonObject { ["home"] = h.Active, ["placed"] = placed };
+        return new JsonObject { ["home"] = h.Active, ["placed"] = placed, ["built"] = h.Built };
     });
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _homes, o =>
     {
-        var h = new Home { Active = SaveJson.String(o["home"]) is { } a && Homes.Contains(a) ? a : Flat };
+        var h = new Home { Active = SaveJson.String(o["home"]) is { } a && Homes.Contains(a) ? a : Flat, Built = o["built"]?.GetValue<bool>() ?? false };
         foreach (var (item, spot) in o["placed"] as JsonObject ?? [])
             if (SaveJson.String(spot) is { } s && Furniture.Any(f => f.Id == item && f.Spots.Contains(s))) h.Placed[item] = s;
         return h;

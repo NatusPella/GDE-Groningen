@@ -73,21 +73,22 @@ public sealed class DeliveryRun(SideJobDef def) : JobRun(def)
         }
         if (open > 0) return;
         var tip = _warmth > 70 ? (6 + c.Random.NextDouble() * 6) * (1 + c.Streak * 0.1) : _warmth > 40 ? 2 + c.Random.NextDouble() * 3 : 0;
-        var pay = (16 + _door.DistanceTo(Shop) / 22 + _portions * 3) * (1 + 0.35 * (_addresses.Count - 1));
+        var pay = 16 + _door.DistanceTo(Shop) / 22 + _portions * 3 + 9 * (_addresses.Count - 1);
         Complete(pay, tip, !_bumped, _warmth > 70 ? Texts.FoodWarm : Texts.Done);
     }
 
     private void Collect(RunContext c)
     {
         _collected = true;
-        var distance = _door.DistanceTo(Shop);
+        _addresses.Add((_door, false));
+        for (var i = 1; i < Math.Min(c.Members.Count, 4); i++) _addresses.Add((c.World.StreetPoint(Shop, 150, 480, c.Random), false));
+        // the farthest door sets the warmth budget, every extra address adds some time
+        var distance = 0.0;
+        for (var i = 0; i < _addresses.Count; i++) distance = Math.Max(distance, _addresses[i].Door.DistanceTo(Shop));
         var budget = distance * 1.45 / 7 + 22;
         var tight = (1 - 0.035 * Math.Min(c.Streak, 8)) * (1 - 0.03 * (c.Level - 1));
         var floor = distance * 1.45 / 5.5 + 12;   // never tighter than what the bike can do
-        _addresses.Add((_door, false));
-        for (var i = 1; i < Math.Min(c.Members.Count, 4); i++) _addresses.Add((c.World.StreetPoint(Shop, 150, 480, c.Random), false));
-        budget *= 1 + 0.35 * (_addresses.Count - 1);
-        _decay = 100 / Math.Max(budget * tight, floor);
+        _decay = 100 / (Math.Max(budget * tight, floor) + 14 * (_addresses.Count - 1));
         TimeBudget = 0;
         TimeLeft = 100 / _decay;
         c.Say(Texts.Collected, _addresses.Count);

@@ -30,6 +30,7 @@ public static class Replication
         registry.Section(new StorySection(session));
         registry.Section(new LiveBusSection(session));
         registry.Section(new Activities.ActivitySection(session));
+        registry.Section(new Activities.ActivityRunSection(session));
         registry.Section(new AnimalsSection(session, interest));
         registry.Section(new FarmersSection(session, interest));
         registry.Section(new EmergencySection(session, interest));

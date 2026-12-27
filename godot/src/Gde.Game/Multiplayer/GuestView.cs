@@ -158,6 +158,18 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return count;
     }
 
+    /// <summary>The police units that are after <paramref name="target"/>, for the map.</summary>
+    public void CopyPursuit(PlayerId target, List<Gde.Game.Map.MapUnit> into)
+    {
+        client.View.Ids(SectionKeys.Police, _ids);
+        foreach (var id in _ids)
+        {
+            if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
+            rest.Byte();
+            if (new PlayerId(rest.I32()) == target) into.Add(new Gde.Game.Map.MapUnit(pose.Position.X, pose.Position.Y, pose.Heading));
+        }
+    }
+
     /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
     public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
         GuestOutfits outfits, Police.PoliceView police, Span<WorldPos> sirens, out int sirenCount, long hidden = 0)

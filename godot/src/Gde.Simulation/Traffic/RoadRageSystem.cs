@@ -212,6 +212,7 @@ public sealed class RoadRageSystem(TrafficSystem traffic, VehicleSystem vehicles
             }
             Say(rage.Player, "yield", context);
             context.Publish(new RageEnded(rage.Player, paid));
+            context.Publish(new Gde.Progress.AchievementEarned(rage.Player, "zelfverdediging"));
             return;
         }
     }

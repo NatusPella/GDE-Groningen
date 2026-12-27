@@ -44,7 +44,7 @@ public partial class Main
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
-        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe, Surface = SurfaceUnder };
+        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe, Surface = SurfaceUnder, Colours = _session.Colours };
         // the walkers a guest hits are the host's
         _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;
         _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
@@ -94,7 +94,6 @@ public partial class Main
         if (_lan.RoomCode.Length == 0 || _lan.RoomCode == _roomShown || _lan.Role != LanRole.Hosting) return;
         _roomShown = _lan.RoomCode;
         _hud?.SayText(string.Format(T("ui.room"), _roomShown));
-        Godot.GD.Print($"multiplayer: room code {_roomShown}");
     }
 
     private void SimulateGuest(double delta)
@@ -135,6 +134,8 @@ public partial class Main
                 Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
             }
         }
+        // not before the screens are this player's own: a scene cued before that was lost with the old director
+        if (!_guestEntered) return;
         _guestEvents.Clear();
         _lan.DrainEvents(_guestEvents);
         _counter?.OnEvents(_guestEvents);
@@ -188,15 +189,21 @@ public partial class Main
         _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(status.Hour));
         _hud.Show(Startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
-        Beacon(status.Target);
-        if (_nav is not null) _nav.Objective = status.Target;
-        _hud.Target(status.Target, Focus, _cameraYaw);
+        var job = _sideJobs?.Controller;
+        var goalAt = job?.GoalAt ?? status.Target;
+        Beacon(goalAt);
+        Guide(true);
+        if (_nav is not null) _nav.Objective = goalAt;
+        _hud.Target(goalAt, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);
         if (status.Question.Length > 0)
             goal += "\n" + T(status.Question) + string.Concat(status.Options.Select((o, i) => $"\n{i + 1}. {T(o)}"));
+        goal += PanelText();
         if (status.Target is { } target) goal += $"\n{target.DistanceTo(Focus):0} m";
-        _hud.Goal(goal);
+        var shift = job?.GoalText(Focus);
+        _hud.Goal(shift ?? goal);
+        _hud.Shift(shift);
     }
 
     // The same order as Action() of the host. What moves (trains, traffic, animals) comes from the host's picture of

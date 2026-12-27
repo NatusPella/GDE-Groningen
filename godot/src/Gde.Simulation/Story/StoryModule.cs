@@ -25,7 +25,7 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
             var night = clock.Hour >= StoryFacts.NightFrom || clock.Hour < StoryFacts.NightUntil;
             if (!onlyIfDay || !night) (clock as ClockSystem)?.StageHour(hour);
         };
-        var world = new StoryWorld(story, StoryWorldData.Load(dataDirectory), vehicles);
+        var world = new StoryWorld(story, StoryWorldData.Load(dataDirectory), vehicles) { Sides = SideStories.Load(dataDirectory) };
         simulation.Add(story);
         simulation.Add(world);
         world.Wire();

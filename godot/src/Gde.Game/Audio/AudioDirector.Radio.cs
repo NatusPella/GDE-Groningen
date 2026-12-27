@@ -238,7 +238,7 @@ public sealed partial class AudioDirector
         // music sinks under speech quickly and returns slowly
         var target = _speech.Duck(_now);
         _musicDuck += (target - _musicDuck) * Math.Min(1, delta / (target > _musicDuck ? 0.25 : 1.2));
-        BusLevel(_musicBus, Mix.Music * _music * Mix.MusicDuck(_musicDuck) * (1 - _radioCover));
+        BusLevel(_musicBus, Mix.Music * _music * Mix.MusicDuck(_musicDuck) * (1 - _radioCover) * _filmKeep);
         // the loop of the moment or the theme has taken over: the record waits where it was
         var held = _radioCover >= 1;
         foreach (var player in _decks) player.StreamPaused = held;

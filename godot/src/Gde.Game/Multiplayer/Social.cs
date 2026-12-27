@@ -1,3 +1,4 @@
+using Gde.Atlas;
 using Gde.Core;
 using Gde.Economy;
 
@@ -48,7 +49,7 @@ public sealed class SocialSystem(WalletSystem wallet) : ISystem
             case SayCommand say when say.Phrase is >= 0 and < Phrases.Count && Allowed(say.Player, context):
                 context.Publish(new PhraseSaid(say.Player, say.Phrase));
                 break;
-            case PingCommand ping when Enum.IsDefined(ping.Kind) && double.IsFinite(ping.Where.X) && double.IsFinite(ping.Where.Y) && Allowed(ping.Player, context):
+            case PingCommand ping when Enum.IsDefined(ping.Kind) && MapSystem.OnTheMap(ping.Where) && Allowed(ping.Player, context):
                 context.Publish(new Pinged(ping.Player, ping.Kind, ping.Where));
                 break;
             case GiveMoneyCommand give when give.Player != give.To && give.Amount is > 0 and <= MaxGift && context.Find(give.To) is { Connected: true }:

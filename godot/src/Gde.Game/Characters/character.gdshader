@@ -13,8 +13,9 @@ uniform int head_bone;
 uniform vec3 neck_bind;
 uniform vec3 abdomen_bind;
 
-// CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (4 eyelid, 5 mouth: there
-// CUSTOM2.r is the height below the upper edge of the plate).
+// CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (0 as is, 1 skin, 2 hair,
+// 3 clothing colour, 4 eyelid, 5 mouth: there CUSTOM2.r is the height below the upper edge of the plate, 6 a darker
+// part of a shoe).
 // Instance colour = clothing colour (alpha 0: keep the model's own).
 // Instance custom, whole numbers below 2^24:
 //   x = row0 * 4096 + row1, y = row2 * 4096 + upper row,
@@ -107,6 +108,7 @@ void vertex() {
 	else if (kind == 3 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2));
 	else if (kind == 4) paint = pow(skin_tones[person / 128], vec3(2.2)) * 0.93;
 	else if (kind == 5) paint = vec3(0.035, 0.012, 0.01);
+	else if (kind == 6 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
 }
 
 void fragment() {

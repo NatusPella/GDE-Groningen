@@ -125,6 +125,7 @@
 {"scene":"M26.3:0-5","reason":"cue"},
 {"scene":"M26.3:5-","reason":"cue"},
 {"scene":"M26.4:0-3","reason":"cue"},
+{"scene":"M26.4:3-7","reason":"cue"},
 {"scene":"M22.3","reason":"unplayed"},
 {"scene":"M22.5","reason":"unplayed"},
 {"scene":"M23.5","reason":"unplayed"},

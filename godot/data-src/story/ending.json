@@ -1,0 +1,167 @@
+{
+ "format": 1,
+ "title": {
+  "big": "credits.end.title.big",
+  "small": "credits.end.title.small",
+  "seconds": 5
+ },
+ "lookBack": [
+  {
+   "big": "credits.end.back0.big",
+   "small": "credits.end.back0.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back1.big",
+   "small": "credits.end.back1.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back2.big",
+   "small": "credits.end.back2.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back3.big",
+   "small": "credits.end.back3.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back4.big",
+   "small": "credits.end.back4.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back5.big",
+   "small": "credits.end.back5.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back6.big",
+   "small": "credits.end.back6.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back7.big",
+   "small": "credits.end.back7.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back8.big",
+   "small": "credits.end.back8.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back9.big",
+   "small": "credits.end.back9.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.back10.big",
+   "small": "credits.end.back10.small",
+   "seconds": 3.2
+  }
+ ],
+ "names": [
+  {
+   "big": "credits.end.name0.big",
+   "small": "credits.end.name0.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name1.big",
+   "small": "credits.end.name1.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name2.big",
+   "small": "credits.end.name2.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name3.big",
+   "small": "credits.end.name3.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name4.big",
+   "small": "credits.end.name4.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name5.big",
+   "small": "credits.end.name5.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name6.big",
+   "small": "credits.end.name6.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name7.big",
+   "small": "credits.end.name7.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name8.big",
+   "small": "credits.end.name8.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name9.big",
+   "small": "credits.end.name9.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name10.big",
+   "small": "credits.end.name10.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name11.big",
+   "small": "credits.end.name11.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name12.big",
+   "small": "credits.end.name12.small",
+   "seconds": 3.2
+  },
+  {
+   "big": "credits.end.name13.big",
+   "small": "credits.end.name13.small",
+   "seconds": 3.2
+  }
+ ],
+ "closing": [
+  {
+   "big": "credits.end.end.big",
+   "small": "credits.end.end.small",
+   "seconds": 4
+  },
+  {
+   "big": "credits.end.memory.big",
+   "small": "credits.end.memory.small",
+   "seconds": 4.5
+  },
+  {
+   "big": "credits.end.her.big",
+   "small": "credits.end.her.small",
+   "seconds": 4.8
+  },
+  {
+   "big": "credits.end.hope.big",
+   "seconds": 4.6
+  },
+  {
+   "big": "credits.end.certain.big",
+   "seconds": 4.8
+  },
+  {
+   "big": "credits.end.eat.big",
+   "small": "credits.end.eat.small",
+   "seconds": 4.5
+  }
+ ]
+}

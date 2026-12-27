@@ -72,6 +72,7 @@ internal sealed class ActivityBed
             Lessons = JsonSerializer.Deserialize<Lesson[]>(Read("lessons.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!,
             Football = Gde.Football.FootballData.Load(Path.Combine(Root(), "data-src", "football")),
             Banter = new ActivityBanter(Read("banter.json")),
+            Midget = JsonSerializer.Deserialize<Dictionary<string, MidgetLane[]>>(Read("midget.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!,
             DiveSpots = JsonSerializer.Deserialize<Spot[]>(Read("divespots.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!,
         };
     }
@@ -227,8 +228,8 @@ public static class ActivitySharedTests
         bed.Outcome(Two, "skatepark", 4000);
         Check.Equal(2, bed.Finished(One)!.Place);
         Check.Equal(1, bed.Finished(Two)!.Place);
-        Check.Equal(60L, bed.Money.Balance(One));
-        Check.Equal(100L, bed.Money.Balance(Two));
+        Check.Equal(55L, bed.Money.Balance(One));
+        Check.Equal(90L, bed.Money.Balance(Two));
         Check.Equal(2, bed.Finished(Two)!.Medal);
     }
 

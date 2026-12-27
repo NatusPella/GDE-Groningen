@@ -1,5 +1,6 @@
 using Gde.Game.Controls;
 using Gde.Core;
+using Gde.Game.Map;
 using Gde.Game.Ui;
 using Gde.Vehicles;
 using Godot;
@@ -22,6 +23,8 @@ public partial class CraftController : Node3D
     private int _cursor;
     private bool _menu;
     private EntityId? _flown;
+    // the flight duty as told by its events, so a guest has it too
+    private FlightDutyLeg? _leg;
 
     /// <param name="send">Takes the commands: the simulation's queue, or the line to the host.</param>
     public CraftController(CraftModule craft, PlayerId me, Action<ICommand> send, Texts texts)
@@ -73,12 +76,28 @@ public partial class CraftController : Node3D
         {
             case CraftNotice n when n.Player == _me: _hud.Say(n.Text, n.Value); break;
             case LessonSaid s when s.Player == _me: _hud.Say(s.Text, s.Value); break;
+            case FlightDutySaid s when s.Player == _me: _hud.Say(s.Text); break;
+            case FlightDutyLeg leg when leg.Player == _me:
+                _leg = leg;
+                // the route on the map and the compass leads to the next gate
+                _send(new SetWaypoint(_me, leg.X, leg.Y));
+                break;
+            case FlightDutyEnded e when e.Player == _me:
+                _leg = null;
+                if (e.Earned > 0) _hud.Say(new TextKey("craft.duty.earned"), e.Earned);
+                else _hud.Say(new TextKey(!e.Flown ? "craft.duty.failed" : e.Medal > 0 ? $"craft.medal.{e.Medal}" : "craft.duty.nomedal"));
+                break;
             case LessonEnded e when e.Player == _me:
                 if (e.Earned > 0) _hud.Say(new TextKey("craft.result.earned"), e.Earned);
                 else _hud.Say(e.Medal > 0 ? new TextKey($"craft.medal.{e.Medal}") : e.Reason);
                 break;
         }
     }
+
+    // parked on a field at the stick: E starts the Vluchtdienst
+    private bool CanStartDuty => _leg is null && _craft.School.LessonOf(_me) is null
+        && Craft is { Spec.Family: VehicleFamily.Plane, OnGround: true } v && v.Driver == _me && Math.Abs(v.Speed) < 3
+        && _craft.Duty.FieldAt(v.X, v.Y) is not null;
 
     /// <summary>A press; true when it was meant for this module. <paramref name="at"/> is where the player stands.</summary>
     public bool Press(InputEvent happened, WorldPos at)
@@ -96,6 +115,8 @@ public partial class CraftController : Node3D
             return true;
         }
         if (_craft.School.LessonOf(_me) is not null && Is("minigame_quit")) { _send(new QuitLesson(_me)); return true; }
+        if (_leg is not null && Is("minigame_quit")) { _send(new StopFlightDuty(_me)); return true; }
+        if (interact && CanStartDuty) { _send(new StartFlightDuty(_me)); return true; }
         if (Balloon is not null)
         {
             if (interact) _send(new LeaveBalloon(_me));
@@ -120,10 +141,13 @@ public partial class CraftController : Node3D
         var lesson = _craft.School.LessonOf(_me);
         _view.Sync(_craft, lesson, originX, originY);
         _hud.Menu(_menu ? _craft.Data : null, id => _craft.School.Medal(_me, id), _cursor);
-        _hud.Board(lesson, at.X, at.Y);
+        if (_leg is { } duty && lesson is null) _hud.Duty(duty, at.X, at.Y);
+        else _hud.Board(lesson, at.X, at.Y);
+        _view.Gate(_leg, originX, originY);
         if (Balloon is { } b) _hud.Balloon(b);
         else _hud.Instruments(Craft is { } v ? Instruments.Of(v, _craft.World.GroundHeight(v.X, v.Y), _input.Flaps, _input.Gear) : null);
-        _hud.Prompt(Active || _craft.Vehicles.VehicleOf(_me) is not null ? null
+        _hud.Prompt(CanStartDuty ? new TextKey("craft.duty.prompt")
+            : Active || _craft.Vehicles.VehicleOf(_me) is not null ? null
             : _craft.School.AtDesk(at) ? new TextKey("craft.school.prompt")
             : _craft.Balloons.Near(at.X, at.Y) is not null ? new TextKey("craft.balloon.prompt")
             : null);

@@ -10,6 +10,9 @@ public interface ITransport
     /// <summary>Bytes waiting to leave; used to skip snapshots on a congested line.</summary>
     int Buffered => 0;
 
+    /// <summary>Tells connections of one origin together, for rate limits. Held in memory only; never an address.</summary>
+    long Source => 0;
+
     /// <summary>Copies the data before returning.</summary>
     bool Send(ReadOnlySpan<byte> data);
 

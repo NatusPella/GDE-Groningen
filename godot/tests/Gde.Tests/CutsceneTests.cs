@@ -70,7 +70,7 @@ public static class CutsceneTests
     {
         var scenes = Scenes();
         var texts = Json("text", "cutscenes.nl.json");
-        string[] shots = ["cut", "dolly", "crane", "handheld", "orbit", "follow", "tracking", "close", "reaction", "ots", "insert", "push"];
+        string[] shots = ["cut", "dolly", "crane", "handheld", "orbit", "follow", "tracking", "close", "reaction", "ots", "insert", "push", "black"];
         var ids = new HashSet<string>();
         foreach (var film in Films())
         {

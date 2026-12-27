@@ -83,7 +83,7 @@ public partial class Main
     {
         var pitch = -(_cameraPitch - 0.2);
         Vector3 eye;
-        var yaw = _cameraYaw;
+        var yaw = ViewYaw;
         if (InCabin && MyVehicle is { } mine)
         {
             eye = CabinEye(mine);
@@ -149,7 +149,7 @@ public partial class Main
         {
             if (mine.Manual) lines.Add(string.Format(T("vehicle.hud.gear"), mine.Gear == 0 ? "N" : mine.Gear.ToString()));
             if (mine.Spec.Family == VehicleFamily.Car && mine.Nitro >= 1)
-                lines.Add(string.Format(T(mine.Boosting ? "vehicle.hud.boost_on" : "vehicle.hud.boost"), (int)mine.Nitro));
+                lines.Add(string.Format(T(mine.Boosting ? "vehicle.hud.boost_on" : "vehicle.hud.boost"), Gde.Ui.HudText.BlockText(mine.Nitro / VehicleSystem.NitroMax)));
             if (mine.HighBeam) lines.Add(T("vehicle.hud.high"));
             if (mine.Hazards) lines.Add(T("vehicle.hud.hazards"));
             if (_hold.On) lines.Add(string.Format(T("vehicle.hud.hold"), (int)Math.Round(_hold.Target * 3.6)));

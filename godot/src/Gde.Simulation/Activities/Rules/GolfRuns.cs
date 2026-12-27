@@ -13,6 +13,11 @@ public abstract class GolfRun(RunSetup setup, int holes) : ActivityRun
     public int Hole { get; private set; }
     public int Strokes { get; private set; }
     public Spot Lie { get; protected set; } = new(0, 0);
+    /// <summary>Set when more players share the course: only the one whose turn it is can play.</summary>
+    public GolfTurns? Turns { get; set; }
+    public Gde.Core.PlayerId Player { get; set; }
+    public bool MyTurn => Turns is null || Turns.Current(holes) == Player;
+    protected virtual Spot Target(int hole) => new(0, 0);
     protected abstract Spot Tee(int hole);
     protected abstract int Par(int hole);
     protected abstract GolfPhysics.Shot? Strike(ActivityPress press, IActivityWorld world);
@@ -20,6 +25,7 @@ public abstract class GolfRun(RunSetup setup, int holes) : ActivityRun
     public override void Press(ActivityPress press, in RunContext context)
     {
         if (Done || _flight > 0 || press.Button != Buttons.Primary) return;
+        if (!MyTurn) { Cue("not_your_turn"); return; }
         Place();
         if (Strike(press, context.World) is not { } shot) return;
         Strokes++;
@@ -28,10 +34,16 @@ public abstract class GolfRun(RunSetup setup, int holes) : ActivityRun
         else Lie = new Spot(shot.X, shot.Y);
         Cue("shot", shot.Time);
         var limit = Par(Hole) + MaxOverPar;
-        if (!shot.Holed && Strokes < limit) return;
+        if (!shot.Holed && Strokes < limit)
+        {
+            var cup = Target(Hole);
+            Turns?.Struck(Player, Math.Sqrt((cup.X - Lie.X) * (cup.X - Lie.X) + (cup.Y - Lie.Y) * (cup.Y - Lie.Y)));
+            return;
+        }
         var taken = Math.Min(Strokes, limit);
         Score += taken - Par(Hole);
         Cue("hole", taken);
+        Turns?.HoleDone(Player, taken);
         if (shot.Holed && taken == 1) Cue("ace");
         else Cue("over_par", taken - Par(Hole));
         Strokes = 0;
@@ -64,6 +76,7 @@ public sealed class DiscGolfRun(RunSetup setup, bool back) : GolfRun(setup, back
 
     protected override Spot Tee(int hole) => At(hole).Tee;
     protected override int Par(int hole) => At(hole).Par;
+    protected override Spot Target(int hole) => At(hole).Basket;
 
     protected override GolfPhysics.Shot? Strike(ActivityPress press, IActivityWorld world)
     {
@@ -74,14 +87,21 @@ public sealed class DiscGolfRun(RunSetup setup, bool back) : GolfRun(setup, back
     }
 }
 
-/// <summary>Press: A yaw, B power. On the green it is a putt, further out a pitch.</summary>
+/// <summary>
+/// Press: A yaw, B power, C the deviation of the strike moment, Index the loft. On the green it is a putt, further out a
+/// pitch with the wind of the lane.
+/// </summary>
 public sealed class PitchPuttRun(RunSetup setup) : GolfRun(setup, setup.Data.Courses.Pitchputt.Length)
 {
-    private const double PitchMax = 62, PuttSpeed = 7.2, Loft = 0.62;
+    private const double PitchMax = 62, PuttSpeed = 7.2;
     private readonly PuttHole[] _course = setup.Data.Courses.Pitchputt;
 
+    /// <summary>The club in hand where the ball lies.</summary>
+    public string Club => Done ? "putter" : GolfStrike.Club(GolfPhysics.OnGreen(_course[Hole], Lie.X, Lie.Y), InSand);
+    public bool InSand => !Done && _course[Hole].Bunkers.Any(b => (Lie.X - b.X) * (Lie.X - b.X) + (Lie.Y - b.Y) * (Lie.Y - b.Y) <= b.R * b.R);
     protected override Spot Tee(int hole) => _course[hole].Tee;
     protected override int Par(int hole) => _course[hole].Par;
+    protected override Spot Target(int hole) => _course[hole].Cup;
 
     protected override GolfPhysics.Shot? Strike(ActivityPress press, IActivityWorld world)
     {
@@ -91,11 +111,13 @@ public sealed class PitchPuttRun(RunSetup setup) : GolfRun(setup, setup.Data.Cou
             var v = PuttSpeed * Math.Clamp(press.B, 0.02, 1);
             return GolfPhysics.Roll(hole, Lie.X, Lie.Y, Math.Cos(press.A) * v, Math.Sin(press.A) * v);
         }
-        double Gauss() => (Random.NextDouble() + Random.NextDouble() + Random.NextDouble() - 1.5) / 0.75;
-        var carry = Math.Max(1, PitchMax * Math.Clamp(press.B, 0.05, 1) * (1 + Gauss() * 0.025));
-        var yaw = press.A + Gauss() * 0.012;
-        var speed = Math.Sqrt(carry * GolfPhysics.G / Math.Sin(2 * Loft));
-        return GolfPhysics.Roll(hole, Lie.X, Lie.Y, Math.Cos(yaw) * speed * Math.Cos(Loft), Math.Sin(yaw) * speed * Math.Cos(Loft), speed * Math.Sin(Loft));
+        var (turn, share) = GolfStrike.Stroke(press.C);
+        var (loft, reach) = GolfStrike.Flight((GolfStrike.Loft)Math.Clamp(press.Index, 0, 2));
+        var carry = Math.Max(1, PitchMax * Math.Clamp(press.B, 0.05, 1) * share * reach);
+        var yaw = press.A + turn;
+        var speed = Math.Sqrt(carry * GolfPhysics.G / Math.Sin(2 * loft));
+        var (wx, wy) = GolfStrike.WindPush(Hole);
+        return GolfPhysics.Roll(hole, Lie.X, Lie.Y, Math.Cos(yaw) * speed * Math.Cos(loft), Math.Sin(yaw) * speed * Math.Cos(loft), speed * Math.Sin(loft), wx, wy);
     }
 }
 

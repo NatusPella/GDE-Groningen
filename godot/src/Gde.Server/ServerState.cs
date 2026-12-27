@@ -16,29 +16,19 @@ public sealed class ServerState : ISystem
 
     public string Code { get; set; } = "";
     public string SessionId { get; set; } = "";
-    public IReadOnlyDictionary<string, PlayerId> Seats => _seats;
-    public int NextPlayerId => _seats.Count == 0 ? 1 : _seats.Values.Max(p => p.Value) + 1;
+    /// <summary>Where the seats of the running session are; until then the loaded ones stand.</summary>
+    public Func<HostSession>? Session { get; set; }
+
+    public IReadOnlyDictionary<string, PlayerId> Seats => Session?.Invoke().Seats ?? _seats;
+    public int NextPlayerId => Seats.Count == 0 ? 1 : Seats.Values.Max(p => p.Value) + 1;
 
     public void Tick(SimContext context) { }
-
-    /// <summary>Notes the seat of every welcome that goes out; Gde.Net does not show its seats otherwise.</summary>
-    public ITransport Watch(ITransport transport) => new Watched(this, transport);
-
-    private void Sent(ReadOnlySpan<byte> data)
-    {
-        if (!Protocol.TryOpen(data, out var type, out var r) || type != PacketType.Welcome || (RejectReason)r.Byte() != RejectReason.None) return;
-        r.U32();
-        r.U32();
-        var player = r.Player();
-        var token = r.String(64);
-        if (!r.Failed && token.Length > 0) _seats[Protocol.HashToken(token)] = player;
-    }
 
     public JsonNode Save()
     {
         var seats = new JsonObject();
-        foreach (var (hash, player) in _seats) seats[hash] = player.Value;
-        return new JsonObject { ["code"] = Code, ["session"] = SessionId, ["seats"] = seats };
+        foreach (var (hash, player) in Seats) seats[hash] = player.Value;
+        return new JsonObject { ["code"] = Session?.Invoke().Password ?? Code, ["session"] = SessionId, ["seats"] = seats };
     }
 
     public void Load(JsonNode data)
@@ -47,21 +37,6 @@ public sealed class ServerState : ISystem
         SessionId = data["session"]!.GetValue<string>();
         _seats.Clear();
         foreach (var (hash, player) in data["seats"]!.AsObject()) _seats[hash] = new PlayerId(player!.GetValue<int>());
-    }
-
-    private sealed class Watched(ServerState state, ITransport inner) : ITransport
-    {
-        public bool IsOpen => inner.IsOpen;
-        public int Buffered => inner.Buffered;
-
-        public bool Send(ReadOnlySpan<byte> data)
-        {
-            state.Sent(data);
-            return inner.Send(data);
-        }
-
-        public bool TryReceive(out byte[] data) => inner.TryReceive(out data);
-        public void Close() => inner.Close();
     }
 }
 

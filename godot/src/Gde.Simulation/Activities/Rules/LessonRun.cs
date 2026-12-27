@@ -47,7 +47,7 @@ public sealed record Lesson(string Id, bool Helicopter, double[] Thresholds, Les
 public sealed class LessonRun : ActivityRun
 {
     private const double BoardingSeconds = 30;
-    private readonly Difficulty _difficulty;
+    private readonly double _target;
     private AircraftState _last;
     private bool _flying, _left, _touched, _hard, _inField, _onRunway;
     private double _time, _waiting, _distance, _after, _within, _covered, _from = double.NaN, _closest = double.PositiveInfinity, _heightAt, _hold, _inside, _bearingTime, _offside;
@@ -56,7 +56,7 @@ public sealed class LessonRun : ActivityRun
     public LessonRun(RunSetup setup)
     {
         Lesson = setup.Data.Lessons[setup.Option];
-        _difficulty = setup.Difficulty;
+        _target = setup.TargetFactor;
     }
 
     public Lesson Lesson { get; }
@@ -283,7 +283,7 @@ public sealed class LessonRun : ActivityRun
 
     private void Judge()
     {
-        var factor = Difficulties.Target(_difficulty);
+        var factor = _target;
         var track = Track;
         var limits = Array.ConvertAll(Lesson.Thresholds, v => track.Kind == "hoveren" ? v * factor : v >= 1 ? Math.Round(v / factor) : v / factor);
         var medal = 0;

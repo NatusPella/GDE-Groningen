@@ -8,15 +8,15 @@ namespace Gde.Game.Ui;
 
 /// <summary>
 /// Draws a <see cref="HudModel"/> as route B of the prototype (docs/ui-prototype-21-12): the goal bar on top, cards top
-/// left, wanted, money and clock top right, a message low in the middle, health bottom left, speed and one key hint
-/// bottom right. Parts only change when their value does.
+/// left, wanted, money and clock top right, a message low in the middle, health bottom left, speed and the weapon
+/// bottom right. On foot without trouble only the goal and the minimap are there. Parts only change when their value does.
 /// </summary>
 public partial class HudView(HudModel model, Texts texts) : Control
 {
-    private const int CardWidth = 320, NoticeWidth = 420, BesideMinimap = 290;
+    private const int CardWidth = 320, NoticeWidth = 420, BesideMinimap = 196 + HudStyle.Gap;
+    private const double AreaShow = 4;
     // below this width (a small window or a large interface scale) the corners move out of the way of the middle
     private const float Narrow = 1150;
-    private const int AboveHint = 52;
 
     /// <summary>Another simulation or player: the plates stay, with what others put between them.</summary>
     public void Use(HudModel next)
@@ -26,15 +26,18 @@ public partial class HudView(HudModel model, Texts texts) : Control
     }
 
     private Label _money = null!, _delta = null!, _clock = null!, _notice = null!, _invite = null!, _lesson = null!;
-    private Control _moneyCard = null!, _clockCard = null!, _wantedCard = null!, _healthCard = null!, _helpCard = null!,
-        _promptCard = null!, _noticeCard = null!, _inviteCard = null!, _lessonCard = null!, _savedSign = null!;
+    private Control _moneyCard = null!, _clockCard = null!, _wantedCard = null!, _healthCard = null!,
+        _promptCard = null!, _noticeCard = null!, _inviteCard = null!, _lessonCard = null!, _savedSign = null!,
+        _weaponCard = null!, _areaCard = null!;
     private WantedView _wanted = null!;
-    private BlocksView _health = null!;
+    private BlocksView _health = null!, _armor = null!;
+    private Label _weapon = null!, _rounds = null!, _area = null!;
+    private string _areaName = "", _name = "";
+    private double _areaLeft;
     private SpeedView _speed = null!;
     private GoalBar _goal = null!;
-    private HBoxContainer _help = null!, _prompt = null!;
-    private Container _bottomLeft = null!, _low = null!, _cards = null!;
-    private Control? _minimap;
+    private HBoxContainer _prompt = null!;
+    private Container _low = null!, _cards = null!;
     private bool _hasLesson;
     private TextureRect _lessonIcon = null!;
     private Tween? _counting;
@@ -77,7 +80,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         top.AddChild(_goal = new GoalBar());
 
         // zone C
-        var status = Screen();
+        var status = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        Screen().AddChild(status);
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         _wanted = new WantedView();
         _wantedCard = Add(topRight, _wanted, 8, 6);
@@ -103,30 +107,45 @@ public partial class HudView(HudModel model, Texts texts) : Control
         message.AddChild(new SignView(HudIcon.Check) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
         _notice = UiTheme.Label("", UiTheme.TextSize, true);
         message.AddChild(_notice);
-        _noticeCard = Add(bottom, message, 16, 8);
+        var messages = UiTheme.Column(0);
+        messages.MouseFilter = MouseFilterEnum.Ignore;
+        messages.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        bottom.AddChild(messages);
+        _noticeCard = Add(messages, message, 16, 8);
+        _noticeCard.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         var sel = UiTheme.Sheet(Selected, 4);
         (sel.ContentMarginLeft, sel.ContentMarginRight, sel.ContentMarginTop, sel.ContentMarginBottom) = (16, 16, 8, 8);
         _noticeCard.AddThemeStyleboxOverride("panel", sel);
         _prompt = UiTheme.Row(16);
         _promptCard = Add(bottom, _prompt, 10, 6);
 
-        // zone H: a key hint above the dial
+        // zone H: the weapon in the hand and the dial
         var right = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkEnd);
+        // vehicle rules of other views, above the weapon and the dial
         var aboveSpeed = UiTheme.Column(HudStyle.Gap);
         aboveSpeed.MouseFilter = MouseFilterEnum.Ignore;
         aboveSpeed.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         right.AddChild(aboveSpeed);
-        _help = UiTheme.Row(14);
-        _helpCard = Add(right, _help, 10, 6);
+        var arm = UiTheme.Row(12);
+        _weapon = UiTheme.Label("", UiTheme.TextSize, true);
+        _rounds = UiTheme.Label("", UiTheme.NumberSize, true);
+        arm.AddChild(_weapon);
+        arm.AddChild(_rounds);
+        _weaponCard = Add(right, arm, 14, 6);
         right.AddChild(_speed = new SpeedView(texts[new("hud.kmh")]));
 
-        _bottomLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         // zone F: you, to the right of the minimap
-        var beside = Screen();
+        var beside = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         beside.AddThemeConstantOverride("margin_left", BesideMinimap);
+        Screen().AddChild(beside);
         var you = Zone(beside, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
-        _health = new BlocksView();
-        _healthCard = Add(you, _health, 10, 6);
+        var blocks = UiTheme.Column(8);
+        blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green));
+        blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink));
+        _healthCard = Add(you, blocks, 10, 8);
+        // the neighbourhood says itself once, when you get there
+        _area = UiTheme.Label("", UiTheme.ButtonSize, true);
+        _areaCard = Add(you, _area, 14, 6);
 
         // narrow: the cards join the middle column under the goal, the right column starts under it
         void Fit()
@@ -144,7 +163,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
             var beyond = (Size.X + middle.X) / 2 + HudStyle.Gap > Size.X - SafeArea.Margins(Inset.Edge).Right - topRight.GetCombinedMinimumSize().X;
             var down = narrow && beyond ? (int)middle.Y + HudStyle.Gap : 0;
             status.AddThemeConstantOverride("margin_top", down);
-            low.AddThemeConstantOverride("margin_bottom", narrow ? AboveHint : 0);
         }
         Resized += () => Callable.From(Fit).CallDeferred();
         top.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
@@ -154,7 +172,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // other views ask for the top or the top right; route B keeps the goal and the status alone there, so their
         // messages go low in the middle and their cards top left
         (_low, _cards) = (bottom, topLeft);
-        UiZones.Register(UiZone.Top, bottom);
+        UiZones.Register(UiZone.Top, messages, oneAtATime: true);
         UiZones.Register(UiZone.Bottom, bottom);
         UiZones.Register(UiZone.TopRight, topLeft);
         UiZones.Register(UiZone.TopLeft, topLeft);
@@ -166,8 +184,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private MarginContainer Screen()
     {
         var screen = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(screen);
-        SafeArea.Keep(screen, Inset.Edge);
+        SafeArea.Pad(screen, Inset.Edge);
         return screen;
     }
 
@@ -204,9 +223,30 @@ public partial class HudView(HudModel model, Texts texts) : Control
     /// <summary>Where the column low in the middle begins, so the subtitles stay above it.</summary>
     public float LowTop => Visible && _low.Size.Y > 0 ? _low.GetGlobalRect().Position.Y : float.MaxValue;
 
+    /// <summary>The corner of the route ahead, only while driving.</summary>
+    public void Turn((double Metres, int Way)? turn) => _goal.Turn(_speed.Visible, turn);
+
+    public void Engine((int Gear, double Revs) engine) => _speed.Engine(engine);
+
+    /// <summary>The neighbourhood you are in; the card shows for a few seconds when it changes.</summary>
+    public void Area(string name) => _name = name;
+
+    private void ShowArea(double delta)
+    {
+        var name = _name;
+        if (name != _areaName) (_areaLeft, _areaName) = (_areaName.Length > 0 ? AreaShow : 0, name);
+        if (_areaLeft > 0) _areaLeft -= delta;
+        if (_area.Text != name) _area.Text = name;
+        // health has the same place and goes first
+        _areaCard.Visible = _areaLeft > 0 && !_healthCard.Visible;
+    }
+
     // in a small window the cards share the middle with the messages: a message passes, so it goes first
-    public override void _Process(double delta) =>
+    public override void _Process(double delta)
+    {
+        ShowArea(delta);
         _cards.Modulate = Size.X < Narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
+    }
 
     public void Point(Bearing? bearing) => _goal.Point(bearing);
 
@@ -245,11 +285,14 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _wanted.Show(input.Stars, input.Phase == PolicePhase.Search);
         if (!everything && input.Stars != _shown.Stars) UiMotion.Bump(_wantedCard);
         _health.Show((input.Health ?? 0) / 100.0);
+        _armor.Show((input.Armor ?? 0) / 100.0);
+        _armor.Visible = input.Armor > 0 || input.Weapon is not null;
+        if (everything || input.Weapon != _shown.Weapon) _weapon.Text = input.Weapon ?? "";
+        if (everything || input.Rounds != _shown.Rounds) _rounds.Text = input.Rounds.ToString();
+        _weaponCard.Visible = input.Weapon is not null && !visible.Speed;
         _speed.Show(visible.Speed ? input.Kmh : null);
         if (everything || input.Prompt != _shown.Prompt || input.PromptText != _shown.PromptText)
             HudStyle.Fill(_prompt, HudText.Prompts(input.PromptText ?? (input.Prompt is { } p ? texts[p] : "")));
-        if (everything || input.Help != _shown.Help)
-            HudStyle.Fill(_help, input.Help is { } h ? HudText.Hints(texts[h]) : []);
         _shown = input;
 
         _moneyCard.Visible = visible.Money;
@@ -273,7 +316,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _shownNotice = notice;
         UiMotion.Show(_lessonCard, _hasLesson, UiMotion.Slow);
         _lessonIcon.Visible = LessonIcons;
-        _helpCard.Visible = visible.Help && !_hasLesson && KeyHints;
 
         var invite = model.Invite;
         _inviteCard.Visible = invite is not null;

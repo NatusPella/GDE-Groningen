@@ -18,6 +18,7 @@ public sealed partial class GameSession
         Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
         Street.Use(bays);
+        Street.Reserved = StoryWorld.KeepClear;
         Simulation.Add(Street);
     }
 
