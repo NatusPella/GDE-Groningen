@@ -41,7 +41,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     // farther behind the camera than the longest vehicle with trailer reaches
     private const float Behind = 20;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt);
 
     private sealed class Batch
     {
@@ -69,8 +69,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="steer">Front wheel angle in radians, positive to the left.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
-        RiderWho who = default) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who);
+        RiderWho who = default, float tilt = 0) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt);
 
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
@@ -134,7 +134,15 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var multimesh = batch.Mesh;
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
-            multimesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(Vector3.One * now.Size), at));
+            var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(Vector3.One * now.Size), at);
+            // a trick turns about the wheel that stays on the road
+            if (now.Tilt != 0)
+            {
+                var pivot = new Vector3(0, 0.33f, now.Tilt > 0 ? -0.55f : 0.55f);
+                pose *= new Transform3D(Basis.Identity, pivot) * new Transform3D(new Basis(Vector3.Right, -now.Tilt), Vector3.Zero)
+                    * new Transform3D(Basis.Identity, -pivot);
+            }
+            multimesh.SetInstanceTransform(batch.Count, pose);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer, now.Arm, now.Wear));
             batch.Count++;
             if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);

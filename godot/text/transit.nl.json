@@ -1,5 +1,6 @@
 {
   "transit.train.ticket": "Treinkaartje",
+  "transit.train.hit": "Aangereden door de trein!",
   "transit.train.gone": "De trein is al weg",
   "transit.train.not_that_way": "Deze trein stopt daar niet",
   "transit.train.no_money": "Niet genoeg geld voor een kaartje",

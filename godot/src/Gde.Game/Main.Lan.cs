@@ -196,7 +196,7 @@ public partial class Main
     private void ShowGuestHud()
     {
         if (_hud is null || !_lan!.Guest!.TryGetStatus(out var status)) return;
-        _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(status.Hour));
+        _hud.Status(status.Money, status.Stars, TimeSpan.FromHours(_session.Groups.DisplayHour(Me, status.Hour)));
         var riding = _driving && _lan.Guest.TryGetMyVehicle(out var seat) && seat.Seat != 0;
         _hud.Show(Startable ? "ui.start_mission" : null, riding ? "ui.help_ride" : _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
@@ -243,6 +243,7 @@ public partial class Main
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
         if (_cityLife?.Action(at) is { } outing) return outing;
+        if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
         if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
             return (T("ui.enter"), () =>

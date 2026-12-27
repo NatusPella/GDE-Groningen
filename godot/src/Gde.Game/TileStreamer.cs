@@ -1,4 +1,5 @@
 using System.Globalization;
+using Gde.Breakables;
 using Gde.World;
 using Godot;
 
@@ -31,7 +32,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
     private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
     private sealed record CellData(Vector2 Centre, Vector3[] Solid, Rect2 SolidBox, System.Numerics.Vector3[] Drive, BakedSign[] Signs, GreenScatter.Ground[]? Green);
-    private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts);
+    private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts, string Path, List<string> Problems);
 
     private sealed class Cell
     {
@@ -49,6 +50,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         public ConcavePolygonShape3D? Shape;
         public BakedSign[] Signs = [];
         public readonly List<Rid> Lettering = [];
+        /// <summary>The furniture that can be hit, and the lamps and traffic lights, to redo when one falls.</summary>
+        public readonly List<long> Furniture = [];
+        public readonly List<(InstanceKind Kind, Instance[] Items)> Lit = [];
     }
 
     private enum Level { Near, Far, Horizon }
@@ -195,6 +199,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private void Accept(TileData data)
     {
         var tile = data.Tile;
+        // here and not on the reading thread, so that the log names them in order with what the engine says
+        foreach (var problem in data.Problems) GD.PushError($"tile {data.Path}: {problem}");
         if (tile.Gone) return;
         foreach (var cell in data.Cells)
         {
@@ -297,8 +303,21 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var cells = new List<CellData>();
         var parts = new List<Part>();
-        foreach (var cell in BakedTileFile.Read(path))
+        var problems = new List<string>();
+        List<BakedCell> baked;
+        try
         {
+            baked = BakedTileFile.Read(path);
+        }
+        catch (Exception e)
+        {
+            // half written or damaged: the tile stays empty instead of stopping the frame
+            baked = [];
+            problems.Add($"unreadable: {e.Message}");
+        }
+        foreach (var cell in baked)
+        {
+            problems.AddRange(BakedTileCheck.Clean(cell));
             Vector3[] solid = [];
             System.Numerics.Vector3[] drive = [];
             foreach (var m in cell.Meshes)
@@ -335,7 +354,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             const float half = BakedTileFile.CellSize / 2f;
             cells.Add(new CellData(centre, solid, Footprint(solid), drive, cell.Signs.ToArray(), tile.Level == Level.Near ? Growing(cell, centre.X - half, centre.Y - half) : null));
         }
-        return new TileData(tile, cells, parts);
+        return new TileData(tile, cells, parts, path, problems);
     }
 
     private static Rect2 Footprint(Vector3[] solid)
@@ -426,6 +445,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             arrays[(int)Mesh.ArrayType.Index] = m.Indices;
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            if (mesh.GetSurfaceCount() == 0)
+            {
+                GD.PushError($"tile {tile.Entry.Key} ({tile.Level}): the engine refused a {m.Kind} mesh of {m.Positions.Length} vertices, {m.Indices.Length} indices");
+                mesh.Dispose();
+                return;
+            }
             mesh.SurfaceSetMaterial(0, tile.Level == Level.Horizon ? _distant : m.Kind == MeshKind.Water ? _water : _surface);
             var instance = Add(cell, mesh);
             if (m.Kind != MeshKind.BuildingNear || tile.Level != Level.Near)
@@ -442,8 +467,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
 
         var items = part.Items!;
-        if (tile.Level == Level.Near) Lamps?.AddLamps(cell, cell.X, cell.Y, part.Kind, items);
-        if (tile.Level == Level.Near) Signals?.Add(cell, cell.X, cell.Y, part.Kind, items);
+        if (tile.Level == Level.Near && Props.Glows(part.Kind))
+        {
+            cell.Lit.Add((part.Kind, items));
+            Light(cell, part.Kind, items);
+        }
         if (tile.Level == Level.Near) Benches?.Add(cell, cell.X, cell.Y, part.Kind, items);
         // the range is measured from the middle of the instances, a cell reaches further than that
         if (TreeSpecies.Of(part.Kind) is { } species)
@@ -455,7 +483,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         var tints = Props.Tints(part.Kind);
         var stretched = Props.Stretched(part.Kind);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0, Mesh = Prop(part.Kind), InstanceCount = items.Length };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0, Mesh = PropMesh(part.Kind), InstanceCount = items.Length };
         var stride = tints.Length > 0 ? 16 : 12;
         var buffer = new float[items.Length * stride];
         for (var i = 0; i < items.Length; i++)
@@ -470,12 +498,70 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (tints.Length > 0) Write(buffer.AsSpan(i * stride + 12), tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)]);
         }
         if (items.Length > 0) multi.Buffer = buffer;
+        if (tile.Level == Level.Near && PropTable.Of(part.Kind) is not null) Register(cell, part.Kind, items, multi);
         // near tiles show the single trees up to here and the clumps beyond; far tiles only have clumps
         var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
         var added = Add(cell, multi);
         if (part.Kind is InstanceKind.FarTree or InstanceKind.Reed || Props.Shadowless(part.Kind)) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
         Range(added, (float)from, Props.Range(part.Kind) + 150);
     }
+
+    private readonly record struct Standing(Cell Cell, MultiMesh Multi, int Index, Transform3D At, Color Tint, InstanceKind Kind);
+
+    /// <summary>A prop as it stood, for the copy that tumbles away.</summary>
+    public readonly record struct Fallen(InstanceKind Kind, double X, double Y, Basis Basis, float Height, Color Tint);
+
+    private readonly Dictionary<long, List<Standing>> _furniture = [];
+    private readonly HashSet<long> _down = [];
+
+    private void Register(Cell cell, InstanceKind kind, Instance[] items, MultiMesh multi)
+    {
+        var tints = Props.Tints(kind);
+        for (var i = 0; i < items.Length; i++)
+        {
+            var key = Prop.KeyOf(kind, cell.X + items[i].X, cell.Y + items[i].Z);
+            if (!_furniture.TryGetValue(key, out var list)) _furniture[key] = list = [];
+            var at = multi.GetInstanceTransform(i);
+            list.Add(new Standing(cell, multi, i, at, tints.Length > 0 ? multi.GetInstanceCustomData(i) : Colors.White, kind));
+            cell.Furniture.Add(key);
+            if (_down.Contains(key)) multi.SetInstanceTransform(i, Hidden(at));
+        }
+    }
+
+    private static Transform3D Hidden(Transform3D at) => new(Basis.FromScale(Vector3.Zero), at.Origin);
+
+    private void Light(Cell cell, InstanceKind kind, Instance[] items)
+    {
+        var up = items;
+        if (_down.Count > 0) up = items.Where(i => !_down.Contains(Prop.KeyOf(kind, cell.X + i.X, cell.Y + i.Z))).ToArray();
+        Lamps?.AddLamps(cell, cell.X, cell.Y, kind, up);
+        Signals?.Add(cell, cell.X, cell.Y, kind, up);
+    }
+
+    /// <summary>
+    /// Takes a prop out of the picture, or puts it back. Returns what stood there when it is loaded near by, so that
+    /// a copy can tumble.
+    /// </summary>
+    public Fallen? Knock(long key, bool down)
+    {
+        if (!(down ? _down.Add(key) : _down.Remove(key)) || !_furniture.TryGetValue(key, out var list)) return null;
+        Fallen? fallen = null;
+        foreach (var s in list)
+        {
+            s.Multi.SetInstanceTransform(s.Index, down ? Hidden(s.At) : s.At);
+            fallen = new Fallen(s.Kind, s.Cell.X + s.At.Origin.X, s.Cell.Y + s.At.Origin.Z, s.At.Basis, s.At.Origin.Y, s.Tint);
+            if (!Props.Glows(s.Kind)) continue;
+            Lamps?.RemoveLamps(s.Cell);
+            Signals?.Remove(s.Cell);
+            foreach (var (kind, items) in s.Cell.Lit) Light(s.Cell, kind, items);
+        }
+        return fallen;
+    }
+
+    /// <summary>Props that are out of the picture now.</summary>
+    public IReadOnlyCollection<long> Down => _down;
+
+    public Mesh Furniture(InstanceKind kind) => PropMesh(kind);
 
     private void UploadTrees(Cell cell, TreeSpec species, Instance[] items, bool near, float from, float to)
     {
@@ -517,7 +603,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         surface.SetShaderParameter("cut_n", count);
     }
 
-    private Mesh Prop(InstanceKind kind)
+    private Mesh PropMesh(InstanceKind kind)
     {
         if (!_props.TryGetValue(kind, out var prop)) _props[kind] = prop = Props.Create(kind);
         return prop;
@@ -528,7 +614,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         foreach (var kind in Enum.GetValues<InstanceKind>())
         {
-            if (TreeSpecies.Of(kind) is not { } species) Prop(kind);
+            if (TreeSpecies.Of(kind) is not { } species) PropMesh(kind);
             else
             {
                 Nature.TreeMeshes.Get(species, true);
@@ -703,6 +789,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Lamps?.RemoveLamps(cell);
         Signals?.Remove(cell);
         Benches?.Remove(cell);
+        foreach (var key in cell.Furniture)
+            if (_furniture.TryGetValue(key, out var list) && list.RemoveAll(s => s.Cell == cell) > 0 && list.Count == 0) _furniture.Remove(key);
         if (cell.Green is var (gx, gy)) _green.Remove(gx, gy);
         FreeBody(cell);
         FreeLettering(cell);

@@ -41,7 +41,7 @@ public static class RideSeats
         Motor(-0.26f, 0.84f, new(0.44f, 0.97f, 0.25f), new(-0.24f, 0.55f, 0.21f), 0.75f, 0.35f),        // 9 sport
         Motor(-0.21f, 0.84f, new(0.46f, 1.04f, 0.36f), new(-0.05f, 0.5f, 0.22f), 0.68f, 0.3f),           // 10 naked, enduro, tourer
         Motor(-0.27f, 0.84f, new(0.34f, 1.14f, 0.35f), new(0.04f, 0.5f, 0.24f), 0.3f, 0.3f),            // 11 classic motorbike
-        new(new(-0.08f, 1.76f, 0), new(0.3f, 1.92f, 0.12f), new(0.1f, 1.08f, 0.38f), 0.05f, 0.9f),      // 12 police horse
+        new(new(0.08f, 1.66f, 0), new(0.46f, 1.78f, 0.1f), new(0.2f, 1.0f, 0.41f), 0.08f, 0.9f),        // 12 police horse (Gde.Countryside.Horses)
     ];
 
     public const int Horse = 12;

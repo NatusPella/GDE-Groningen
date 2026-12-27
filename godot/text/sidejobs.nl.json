@@ -710,5 +710,7 @@
  "sidejobs.weigh.worst": "droge worst",
  "sidejobs.ui.fair.boarding": "Instappen",
  "sidejobs.ui.fair.turning": "Draaien",
- "sidejobs.ui.fair.leaving": "Uitstappen"
+ "sidejobs.ui.fair.leaving": "Uitstappen",
+ "sidejobs.ui.busOpen": "Halte: doe de deuren open (actieknop)",
+ "sidejobs.ui.busClose": "Iedereen binnen: doe de deuren dicht (actieknop)"
 }

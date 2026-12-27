@@ -1,0 +1,183 @@
+using Gde.Core;
+using Gde.Vehicles;
+
+namespace Gde.Breakables;
+
+/// <summary>A prop that was knocked over: where it stood, which way it flew and how hard.</summary>
+public readonly record struct BrokenProp(long Key, double X, double Y, double Nx, double Ny, double Speed, long Tick);
+
+public sealed record PropBroken(long Key, WorldPos Where, double Speed) : IEvent;
+
+/// <summary>
+/// Breakable street furniture (game/js/breakables.js). Below its break speed a prop is a solid post, above it it
+/// falls; players on foot kick over the light ones. It is part of the world: the same for every player, and it
+/// stands again after a while when nobody is near. Not saved, as in the JavaScript game.
+/// </summary>
+public sealed class BreakableSystem(VehicleSystem vehicles, PropField props) : ISystem
+{
+    private const double RestoreAfter = 180, RestoreDistance = 190, KickMin = 1.8, KickMax = 15, KickMass = 25, KickHeight = 1.3;
+
+    private readonly Dictionary<long, BrokenProp> _broken = [];
+    private readonly Dictionary<int, (double X, double Y)> _walked = [];
+    private readonly List<Prop> _near = [];
+    private readonly List<long> _gone = [];
+
+    public string Key => "world.breakables";
+
+    public PropField Field => props;
+
+    /// <summary>What lies flat now, by key.</summary>
+    public IReadOnlyDictionary<long, BrokenProp> Broken => _broken;
+
+    /// <summary>Counts every change, so that the picture only looks when there is something to see.</summary>
+    public int Version { get; private set; }
+
+    public void Reset()
+    {
+        _broken.Clear();
+        _walked.Clear();
+        Version++;
+    }
+
+    /// <summary>For a guest: what the host says lies flat.</summary>
+    public void Mirror(IReadOnlyList<BrokenProp> broken)
+    {
+        var same = broken.Count == _broken.Count;
+        for (var i = 0; same && i < broken.Count; i++) same = _broken.ContainsKey(broken[i].Key);
+        if (same) return;
+        _broken.Clear();
+        foreach (var b in broken) _broken[b.Key] = b;
+        Version++;
+    }
+
+    public void Tick(SimContext context)
+    {
+        var players = context.Players;
+        if (context.Tick % 15 == 0)
+            for (var i = 0; i < players.Count; i++)
+                if (players[i].Connected) props.Want(players[i].Position.X, players[i].Position.Y);
+        props.Collect();
+        var fleet = vehicles.Vehicles;
+        for (var i = 0; i < fleet.Count; i++) Hit(fleet[i], context);
+        for (var i = 0; i < players.Count; i++)
+            if (players[i].Connected) Kick(players[i], context);
+        if (context.Tick % 30 == 0) Restore(context);
+    }
+
+    private void Restore(SimContext context)
+    {
+        _gone.Clear();
+        foreach (var (key, b) in _broken)
+        {
+            if ((context.Tick - b.Tick) * context.Delta < RestoreAfter) continue;
+            var close = false;
+            var players = context.Players;
+            for (var i = 0; i < players.Count && !close; i++)
+                close = players[i].Connected && Square(players[i].Position.X - b.X, players[i].Position.Y - b.Y) < RestoreDistance * RestoreDistance;
+            if (!close) _gone.Add(key);
+        }
+        foreach (var key in _gone) _broken.Remove(key);
+        if (_gone.Count > 0) Version++;
+    }
+
+    private void Break(in Prop p, double nx, double ny, double speed, SimContext context)
+    {
+        _broken[p.Key] = new BrokenProp(p.Key, p.X, p.Y, nx, ny, speed, context.Tick);
+        Version++;
+        context.Publish(new PropBroken(p.Key, new WorldPos(p.X, p.Y, p.Z), speed));
+    }
+
+    private void Kick(Player player, SimContext context)
+    {
+        var (x, y) = (player.Position.X, player.Position.Y);
+        var known = _walked.TryGetValue(player.Id.Value, out var was);
+        _walked[player.Id.Value] = (x, y);
+        if (!known || vehicles.VehicleOf(player.Id) is not null) return;
+        double vx = (x - was.X) / context.Delta, vy = (y - was.Y) / context.Delta, speed = Math.Sqrt(vx * vx + vy * vy);
+        if (speed < KickMin || speed > KickMax) return;
+        _near.Clear();
+        props.Near(x, y, 1.5, _near);
+        foreach (var p in _near)
+        {
+            if (p.Class.Mass > KickMass || p.Class.Height > KickHeight || _broken.ContainsKey(p.Key)) continue;
+            var reach = p.Class.Radius + 0.35;
+            if (Distance2(p, x, y) <= reach * reach) Break(p, vx / speed, vy / speed, speed * 0.6, context);
+        }
+    }
+
+    private void Hit(Vehicle v, SimContext context)
+    {
+        if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat) return;
+        if (Math.Abs(v.Speed) <= 0.15 && Math.Abs(v.DriftX) + Math.Abs(v.DriftY) <= 0.15) return;
+        // riders nobody steers do not clear the pavement
+        var twoWheeled = v.Spec.TwoWheeled;
+        if (v.Driver is null && twoWheeled) return;
+        _near.Clear();
+        props.Near(v.X, v.Y, v.Spec.Length / 2 + 2, _near);
+        foreach (var p in _near)
+        {
+            if (_broken.ContainsKey(p.Key) || v.Z > p.Z + p.Class.Height - 0.3 || v.Z < p.Z - 3) continue;
+            if (!Touches(v, p, out var nx, out var ny, out var depth)) continue;
+            var (vx, vy) = Collision.Velocity(v);
+            var vn = vx * nx + vy * ny;
+            var slide = Math.Abs(-vx * ny + vy * nx);
+            var hitSpeed = p.Class.Glance > 0 && vn > 0.5 ? vn + slide * p.Class.Glance : vn;
+            var kg = v.Spec.Length * v.Spec.Radius * 2 * 190;
+            // a parked bike gives way to whoever leans on it, also from a standstill
+            var parkedWheels = v.Driver is not null && (p.Class == PropTable.Bike || p.Class == PropTable.Scooter) && vn > 0.02;
+            if (parkedWheels) hitSpeed = Math.Max(hitSpeed, p.Class.BreakSpeed + 0.01);
+            if (hitSpeed > p.Class.BreakSpeed && (p.Class.MinBreakKg == 0 || kg >= p.Class.MinBreakKg))
+            {
+                var hard = Math.Max(vn, 0.5);
+                var mp = p.Class.Mass;
+                var lost = Math.Min(hard, hard * mp / (kg + mp) + p.Class.BreakCost * Math.Clamp(mp / kg * 4, 0.1, 1));
+                Collision.SetVelocity(v, vx - nx * lost, vy - ny * lost);
+                // game/js/impactbalance.js propBreakDamage
+                vehicles.Bump(v, Math.Clamp(hard * mp * 0.002, 0, 10), context);
+                Break(p, nx, ny, hard, context);
+                continue;
+            }
+            // too slow to break it: a solid post. What already stood inside it may leave
+            if (!Entered(v, p, context.Delta)) continue;
+            v.X -= nx * depth;
+            v.Y -= ny * depth;
+            if (vn > 0) Collision.SetVelocity(v, vx - nx * vn * 1.2, vy - ny * vn * 1.2);
+        }
+    }
+
+    // whether the vehicle was still clear of it a step ago
+    private static bool Entered(Vehicle v, in Prop p, double delta)
+    {
+        var (vx, vy) = Collision.Velocity(v);
+        var half = Math.Max(0, v.Spec.Length / 2 - v.Spec.Radius);
+        double c = Math.Cos(v.Heading) * half, s = Math.Sin(v.Heading) * half;
+        double x = v.X - vx * delta, y = v.Y - vy * delta;
+        var reach = v.Spec.Radius + p.Class.Radius - 0.02;
+        var d = Collision.Closest(x - c, y - s, x + c, y + s, p.X - p.Hx, p.Y - p.Hy, p.X + p.Hx, p.Y + p.Hy, out _, out _, out _, out _);
+        return d >= reach;
+    }
+
+    // normal from the vehicle towards the prop
+    private static bool Touches(Vehicle v, in Prop p, out double nx, out double ny, out double depth)
+    {
+        var half = Math.Max(0, v.Spec.Length / 2 - v.Spec.Radius);
+        double c = Math.Cos(v.Heading) * half, s = Math.Sin(v.Heading) * half;
+        var d = Collision.Closest(v.X - c, v.Y - s, v.X + c, v.Y + s, p.X - p.Hx, p.Y - p.Hy, p.X + p.Hx, p.Y + p.Hy,
+            out var px, out var py, out var qx, out var qy);
+        var reach = v.Spec.Radius + p.Class.Radius;
+        nx = ny = depth = 0;
+        if (d >= reach) return false;
+        (nx, ny) = d > 1e-4 ? ((qx - px) / d, (qy - py) / d) : (Math.Cos(v.Heading), Math.Sin(v.Heading));
+        depth = reach - d;
+        return true;
+    }
+
+    private static double Distance2(in Prop p, double x, double y)
+    {
+        double ex = 2 * p.Hx, ey = 2 * p.Hy, l2 = ex * ex + ey * ey, ax = p.X - p.Hx, ay = p.Y - p.Hy;
+        var t = l2 > 1e-12 ? Math.Clamp(((x - ax) * ex + (y - ay) * ey) / l2, 0, 1) : 0;
+        return Square(x - ax - ex * t, y - ay - ey * t);
+    }
+
+    private static double Square(double x, double y) => x * x + y * y;
+}

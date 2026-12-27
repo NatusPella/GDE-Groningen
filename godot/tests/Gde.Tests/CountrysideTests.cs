@@ -292,6 +292,40 @@ public static class CountrysideTests
     }
 
     [Test]
+    public static void HorsesAreBuiltFromTheModelWithCoatsTackAndTrot()
+    {
+        var source = AnimalModel.Load(Path.Combine(Root(), "..", "game", "models", "dieren", "paard.json"));
+        var bay = Horses.Build(source, Horses.Field[0], false);
+        var grey = Horses.Build(source, Horses.Field[3], false);
+        var police = Horses.Build(source, Horses.Police[0], true);
+        foreach (var horse in (Horses.Horse[])[bay, grey, police])
+        {
+            var model = horse.Model;
+            var pose = model.RestPose();
+            Check.That(pose.Min(p => p.Y) > -0.15f && pose.Max(p => p.Y) is > 1.7f and < 2.5f, $"height {pose.Min(p => p.Y)} to {pose.Max(p => p.Y)}");
+            Check.That(horse.Seat is > 1.3f and < 1.7f, $"back {horse.Seat}");
+            Check.That(model.Indices.All(i => i >= 0 && i < model.Positions.Length) && model.Indices.Length % 3 == 0, "indices");
+            Check.That(model.Bones4.Length == model.Positions.Length * 4 && model.Colors.Length == model.Positions.Length, "one skin and colour per vertex");
+            Check.That(model.Positions.All(p => float.IsFinite(p.X + p.Y + p.Z)), "finite");
+        }
+        Check.That(bay.Model.Colors.Contains(Horses.Field[0].Body) && !bay.Model.Colors.Contains(Horses.Field[3].Body), "bay coat");
+        Check.That(grey.Model.Colors.Contains(Horses.Field[3].Body), "grey coat");
+        Check.That(police.Model.Colors.Contains(Horses.Saddlecloth) && !bay.Model.Colors.Contains(Horses.Saddlecloth), "only the police horse has tack");
+
+        // in the trot the diagonal pairs land together and the other pair is in the air
+        var trot = police.Model.Clips["trot"];
+        var names = police.Model.Bones.Select(b => b.Name).ToArray();
+        float Forward(string hoof, float at) => police.Model.WorldBones(trot, trot.Length * at)[Array.IndexOf(names, hoof)].Translation.X;
+        float Phase(string hoof) => Enumerable.Range(0, 48).MaxBy(i => Forward(hoof, i / 48f)) / 48f;
+        float Apart(string a, string b) => MathF.Abs(MathF.IEEERemainder(Phase(a) - Phase(b), 1));
+        Check.That(Apart("FFL", "FFBR") < 0.1f && Apart("FFR", "FFBL") < 0.1f && Apart("FFL", "FFR") > 0.4f,
+            $"diagonals {Apart("FFL", "FFBR")} {Apart("FFR", "FFBL")} {Apart("FFL", "FFR")}");
+        Check.Equal("walk", Horses.Gait(1.2).Clip);
+        Check.Equal("trot", Horses.Gait(3).Clip);
+        Check.Equal("run", Horses.Gait(7.5).Clip);
+    }
+
+    [Test]
     public static void ProvinceWorldHasHerdsAndFarmers()
     {
         var folder = Check.World();

@@ -79,6 +79,7 @@ public partial class Main
         // a guest has no fixed tick here: it is called every frame
         var seconds = Guest ? GetProcessDeltaTime() : Simulation.TickSeconds;
         TalkTick(seconds);
+        ReturnTick(seconds);
         // the credits wait for the films of the ending
         if (_creditsDue && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false))
         {
@@ -95,6 +96,31 @@ public partial class Main
             _retry = null;
             Send(new StartMission(Me, retry.Step, retry.Help));
         }
+    }
+
+    private const string ReturnSeen = "user://return-scene.txt";
+    // above zero: a return scene waits for a calm moment
+    private double _returnWait, _returnCalm;
+
+    private void ReturnTick(double seconds)
+    {
+        if (_returnWait <= 0) return;
+        if (_director is null || Guest || _lan is { Online: true } || (_returnWait += seconds) > Gde.Story.ReturnScenes.GiveUp)
+        {
+            _returnWait = 0;
+            return;
+        }
+        var calm = _ready && !_driving && !Carried && !_director.Playing && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false)
+            && _session.Police.Status(Me).Stars == 0 && _session.Story.MissionOf(Me) is null;
+        _returnCalm = calm ? _returnCalm + seconds : 0;
+        if (_returnCalm < Gde.Story.ReturnScenes.Calm) return;
+        _returnWait = 0;
+        var phase = Gde.Story.ReturnScenes.Phase(step => _session.Story.IsDone(Me, step));
+        var last = Godot.FileAccess.FileExists(ReturnSeen) ? Godot.FileAccess.GetFileAsString(ReturnSeen) : null;
+        if (Gde.Story.ReturnScenes.Pick(phase, last, Random.Shared.NextDouble()) is not { } scene) return;
+        using (var file = Godot.FileAccess.Open(ReturnSeen, Godot.FileAccess.ModeFlags.Write)) file?.StoreString(scene.Id);
+        var (film, spoken) = Gde.Cutscenes.ReturnFilm.Build(scene, T);
+        _director.Play(film, spoken);
     }
 
     private void StoryEvent(IEvent happened)

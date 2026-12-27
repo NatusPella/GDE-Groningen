@@ -85,6 +85,11 @@ else
     esac
     run "$GODOT" --headless --path "$GAME_DIR" --export-release "$preset" "$target"
     [ "$DRY_RUN" = 1 ] || [ -e "$target" ] || die "export mislukt; staan de export templates er?"
+    # Godot writes the program even when the C# part failed; without its assemblies it does not start
+    if [ "$DRY_RUN" != 1 ]; then
+        [ -n "$(find "$out" -name Gde.Game.dll -print -quit)" ] \
+            || die "export zonder C#-code; zijn de .NET-runtimepakketten van het doelplatform er (godot/README.md)?"
+    fi
 fi
 
 run mkdir -p "$pack/data" "$pack/game/models" "$pack/game/data" "$pack/game/img"

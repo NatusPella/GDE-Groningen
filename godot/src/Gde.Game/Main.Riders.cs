@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using Gde.Core;
 using Gde.Game.Characters;
+using Gde.Game.Countryside;
+using Gde.Game.Police;
 using Gde.Game.VehicleModels;
 using Gde.Wardrobe;
 using Godot;
@@ -9,7 +11,7 @@ namespace Gde.Game;
 
 /// <summary>
 /// The riders on screen (--riders=dir): a sheet of every two wheeler and the police horse with its rider from the side
-/// and from the front quarter, a sheet of the beards, and the frame time of a crowd of cyclists, drawn as people and as
+/// and from the front quarter, a sheet of the horses in their coats and gaits, a sheet of the beards, and the frame time of a crowd of cyclists, drawn as people and as
 /// the baked riders of the vehicle models.
 /// </summary>
 public partial class Main
@@ -32,7 +34,8 @@ public partial class Main
     private float _riderSpin;
     private readonly Stopwatch _riderWatch = new();
     private double _riderCpu, _riderGpu;
-    private MultiMeshInstance3D? _riderHorse;
+    private MountedHorses? _riderHorses;
+    private readonly List<Node3D> _riderStable = [];
 
     private void ShootRiders()
     {
@@ -41,9 +44,10 @@ public partial class Main
         switch (_riderStep)
         {
             case 0: RiderCell(); break;
-            case 1: BeardCell(); break;
-            case 2: Bench(people: true); break;
-            case 3: Bench(people: false); break;
+            case 1: HorseCell(); break;
+            case 2: BeardCell(); break;
+            case 3: Bench(people: true); break;
+            case 4: Bench(people: false); break;
             default:
                 _riderDir = null;
                 Quit();
@@ -73,6 +77,7 @@ public partial class Main
         var holder = new Node3D();
         _riderView.AddChild(holder);
         _riderFleet = new VehicleFleet(holder, _session.VehicleCatalog) { Riders = _riderPeople };
+        _riderView.AddChild(_riderHorses = new MountedHorses(GamePaths.Asset("models", "dieren")));
         _riderImage = Image.CreateEmpty(CellWide * 6, CellHigh * ((RiderModels.Length * 2 + 5) / 6), false, Image.Format.Rgb8);
         RenderingServer.ViewportSetMeasureRenderTime(_riderView.GetViewportRid(), true);
     }
@@ -94,15 +99,10 @@ public partial class Main
         _riderFleet!.Begin();
         // heading east (+x of the scene)
         if (!horse) _riderFleet.Set(1000 + _riderCell / 2, model, new WorldPos(0, 0), 0, Models.PaintColor(3 + _riderCell / 2 % 6), rider: true, who: new RiderWho(_riderCell / 2 * 977 + 5));
-        if (horse && _riderHorse is null)
-        {
-            var mesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Models.Extra("politiepaard"), InstanceCount = 1 };
-            mesh.SetInstanceTransform(0, new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), Vector3.Zero));
-            mesh.SetInstanceCustomData(0, Models.Pack(Colors.White));
-            _riderView!.AddChild(_riderHorse = new MultiMeshInstance3D { Multimesh = mesh });
-        }
-        if (_riderHorse is not null) _riderHorse.Visible = horse;
-        if (horse) _riderPeople.Ride(1L << 40, model, Vector3.Zero, 0, 0, new RiderWho(7, Police: true));
+        _riderCamera!.Position = Vector3.Zero;
+        _riderHorses!.Begin();
+        if (horse) _riderHorses.Set(0, Vector3.Zero, 0, 0, Vector3.Zero, _riderPeople);
+        _riderHorses.End();
         var far = horse ? 5.4f : 3.9f;
         _riderCamera!.Fov = 34;
         _riderCamera.Position = side ? new Vector3(0, 1.1f, far) : new Vector3(far * 0.75f, 1.7f, far * 0.68f);
@@ -113,11 +113,53 @@ public partial class Main
         Shoot(_riderImage!, _riderCell, 6);
         if (++_riderCell < RiderModels.Length * 2) return;
         _riderImage!.SavePng(Path.Combine(_riderDir!, "rijders.png"));
-        if (_riderHorse is not null) _riderHorse.Visible = false;
         (_riderStep, _riderCell) = (1, 0);
-        _riderImage = Image.CreateEmpty(CellWide * 4, CellHigh * 2, false, Image.Format.Rgb8);
+        _riderImage = Image.CreateEmpty(CellWide * 4, CellHigh * 4, false, Image.Format.Rgb8);
+        _riderHorses.Begin();
+        _riderHorses.End();
         _riderFleet.Begin();
         _riderFleet.Draw(1, 0, 0, 0, _riderCamera.Position, -_riderCamera.Basis.Z, 100);
+    }
+
+    // the field horses grazing and moving, and the police horse in its gaits: two rows of each
+    private void HorseCell()
+    {
+        var police = _riderCell >= 8;
+        if (_riderFrames == 0)
+        {
+            foreach (var old in _riderStable) old.QueueFree();
+            _riderStable.Clear();
+            var meshes = new AnimalMeshes(GamePaths.Asset("models", "dieren"));
+            if (!police && meshes.HorseOf(_riderCell) is { } field)
+            {
+                (var root, _, var player) = AnimalMeshes.Figure(field.Rig);
+                _riderView!.AddChild(root);
+                _riderStable.Add(root);
+                var (clip, at) = (ReadOnlySpan<(string, double)>)[("idle", 0.3), ("idle2", 1.0), ("idle", 1.2), ("low", 0.8), ("eat", 1.6), ("walk", 0.4), ("trot", 0.3), ("run", 0.2)] is var poses ? poses[_riderCell] : default;
+                player.Play(clip);
+                player.Seek(at, true);
+                player.Pause();
+            }
+        }
+        // the officer at a standstill, walking, trotting and galloping, from the side and from the front quarter
+        var speed = (_riderCell % 4) switch { 1 => 1.2, 2 => 3.0, 3 => 7.0, _ => 0.0 };
+        var front = _riderCell >= 12 || (!police && _riderCell % 4 == 1);
+        _riderPeople!.Begin();
+        _riderHorses!.Begin();
+        if (police) _riderHorses.Set(1 + _riderCell / 12, Vector3.Zero, 0, speed, Vector3.Zero, _riderPeople);
+        _riderHorses.End();
+        _riderCamera!.Position = front ? new Vector3(4.2f, 1.8f, 3.8f) : new Vector3(0, 1.3f, 5.6f);
+        _riderCamera.LookAt(new Vector3(0, 1.2f, 0));
+        _riderPeople.Draw(1, 0, 0, _riderCamera, 1.0 / 60);
+        if (++_riderFrames < 24) return;
+        Shoot(_riderImage!, _riderCell, 4);
+        if (++_riderCell < 16) return;
+        _riderImage!.SavePng(Path.Combine(_riderDir!, "paarden.png"));
+        foreach (var old in _riderStable) old.QueueFree();
+        _riderHorses.Begin();
+        _riderHorses.End();
+        (_riderStep, _riderCell) = (2, 0);
+        _riderImage = Image.CreateEmpty(CellWide * 4, CellHigh * 2, false, Image.Format.Rgb8);
     }
 
     private void BeardCell()
@@ -139,7 +181,7 @@ public partial class Main
         if (++_riderCell < 8) return;
         _riderImage!.SavePng(Path.Combine(_riderDir!, "baarden.png"));
         _riderPeople.Hide(new PlayerId(1));
-        (_riderStep, _riderCell) = (2, 0);
+        (_riderStep, _riderCell) = (3, 0);
         _riderView!.Size = new Vector2I(1920, 1080);
         _riderView.Msaa3D = Viewport.Msaa.Msaa2X;
     }

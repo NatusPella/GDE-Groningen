@@ -108,6 +108,13 @@ public partial class CutsceneDirector : Node3D
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
 
+    /// <summary>Plays a film that is not part of the story.</summary>
+    public void Play(CutsceneDef film, SceneDef spoken)
+    {
+        _library.Add(film);
+        _queue.Add(spoken);
+    }
+
     // for looking at the films frame by frame (--film, Main.Test.cs)
     public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id);
     public string? Showing => _film?.Id;

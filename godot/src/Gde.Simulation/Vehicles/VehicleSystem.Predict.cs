@@ -52,5 +52,6 @@ public sealed partial class VehicleSystem
         }
         if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
         else v.Z = world.GroundHeight(v.X, v.Y);
+        if (v.Spec.Family == VehicleFamily.Boat) v.Z = world.FloatHeight(v.X, v.Y) ?? v.Z;
     }
 }

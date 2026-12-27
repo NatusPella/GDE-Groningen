@@ -96,6 +96,7 @@ internal sealed partial class TileBaker
                 _water.Add(a, b, c);
                 _holes.Add(a, b, c);
             }
+            _seas.Add(ring);
             _waters.Add((ring, sea.Level, false, false, triangles));
         }
     }

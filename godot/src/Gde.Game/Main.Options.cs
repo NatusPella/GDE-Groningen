@@ -110,7 +110,8 @@ public partial class Main
     /// <summary>What goes to the vehicle, with this player's own handling and help.</summary>
     private Gde.Vehicles.DriveCommand Drive(Gde.Vehicles.VehicleFamily family, double throttle, double steer, double brake, double arm, double bucket) =>
         new(Me, throttle, Handling.Steer(steer, family, _options), brake, arm, bucket, Sprint: Held("vehicle_boost"),
-            Assist: Handling.Assist(family, _options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard));
+            Assist: Handling.Assist(family, _options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard),
+            Trick: Held("vehicle_trick"));
 
     private (Gde.Core.PlayerId Player, bool Shops, bool Doors, bool Online)? _access;
 
@@ -151,10 +152,28 @@ public partial class Main
     /// <summary>Without a built world there is nothing to play; say so instead of stopping on a black screen.</summary>
     private bool WorldPresent(string data, string world)
     {
-        if (File.Exists(Path.Combine(data, "manifest.json")) && File.Exists(Path.Combine(world, "index.json"))) return true;
-        AddChild(new LoadingScreen(Texts.Load(), () => GetTree().Quit()) { Error = "ui.load.no_world" });
-        SetProcess(false);
+        var tiles = File.Exists(Path.Combine(data, "manifest.json"));
+        if (tiles && Gde.World.WorldIndex.Complete(world)) return true;
+        LoadFailed("ui.load.no_world", tiles ? world : data);
         return false;
+    }
+
+    private void LoadFailed(string reason, string folder)
+    {
+        var texts = Texts.Load();
+        folder = Path.GetFullPath(folder.Length > 0 ? folder : ".");
+        var searched = string.Format(texts[new TextKey("ui.load.searched")], folder);
+        GD.PrintErr($"{texts[new TextKey(reason)]} {searched}");
+        SetProcess(false);
+        SetPhysicsProcess(false);
+        SetProcessInput(false);
+        SetProcessUnhandledInput(false);
+        // nothing half set up may keep running behind the message
+        foreach (var child in GetChildren()) child.QueueFree();
+        _loading = null;
+        // a run without a screen has nobody to read it
+        if (DisplayServer.GetName() == "headless") GetTree().Quit(1);
+        else AddChild(new LoadingScreen(texts, () => GetTree().Quit()) { Error = reason, Detail = searched });
     }
 
     private static double Now => Time.GetTicksMsec() / 1000.0;
