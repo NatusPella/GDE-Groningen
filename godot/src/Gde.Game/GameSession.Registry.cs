@@ -82,31 +82,90 @@ public sealed partial class GameSession
             if (site.Kind == SiteKind.Shop && site.Sub == "snack")
                 Business.Chain.AddBar(new SnackBarDef(BarId(site), new WorldPos(site.X, site.Y)));
 
-        // the kind of shop behind a door, from the counters and shop fronts inside the footprint
-        var shops = new Dictionary<long, string>();
-        foreach (var site in sites)
+        _shopSites = [.. sites.Where(s => s.Kind is SiteKind.Shop or SiteKind.Storefront or SiteKind.Eatery)];
+        RegisterPremises(buildings, buildings.All);
+        buildings.Added += added =>
         {
-            if (site.Kind is not (SiteKind.Shop or SiteKind.Storefront or SiteKind.Eatery)) continue;
-            var type = site.Sub switch { "snack" => "snackbar", "super" => "supermarkt", "fietsenmaker" => "fietsen", _ => site.Sub };
-            if (BuildingAround(buildings, site.X, site.Y, 1) is { } found) shops.TryAdd(found.Id, type);
-        }
+            RegisterPremises(buildings, added);
+            _outside.AddRange(added);
+            _townCounts ??= CountTownHouses(WorldIndex.Open(WorldDirectory));
+        };
+    }
 
-        var towns = new Dictionary<long, string>();
-        var houses = new Dictionary<string, int>(StringComparer.Ordinal);
-        var homes = Business.Catalog.Premises.Osm.Home;
-        foreach (var b in buildings.All)
+    private Site[] _shopSites = [];
+    private readonly Dictionary<long, string> _shops = [];
+    private readonly Dictionary<string, int> _townHouses = new(StringComparer.Ordinal);
+    private readonly List<BuildingInfo> _outside = [];
+    private Task<Dictionary<string, int>>? _townCounts;
+    private bool _counted;
+
+    private void RegisterPremises(BuildingIndex buildings, IReadOnlyCollection<BuildingInfo> added)
+    {
+        // the kind of shop behind a door, from the counters and shop fronts inside the footprint
+        double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue;
+        foreach (var b in added)
         {
             var (x, y) = b.Ring[0];
-            var town = PlaceCatalog.TownNear(x, y)?.Id ?? "";
-            towns[b.Id] = town;
-            if (homes.Contains(b.Type)) houses[town] = houses.GetValueOrDefault(town) + 1;
+            (minX, minY, maxX, maxY) = (Math.Min(minX, x), Math.Min(minY, y), Math.Max(maxX, x), Math.Max(maxY, y));
         }
-        foreach (var b in buildings.All)
+        foreach (var site in _shopSites)
         {
-            var town = towns[b.Id];
-            Business.Premises.AddBuilding(new BuildingDef(b.Id, b.Type, Surface(b.Ring), b.Height, town,
-                houses.GetValueOrDefault(town), shops.GetValueOrDefault(b.Id)));
+            if (site.X < minX - 50 || site.X > maxX + 50 || site.Y < minY - 50 || site.Y > maxY + 50) continue;
+            var type = site.Sub switch { "snack" => "snackbar", "super" => "supermarkt", "fietsenmaker" => "fietsen", _ => site.Sub };
+            if (BuildingAround(buildings, site.X, site.Y, 1, load: false) is { } found) _shops.TryAdd(found.Id, type);
         }
+
+        var homes = Business.Catalog.Premises.Osm.Home;
+        var towns = new List<(BuildingInfo Building, string Town)>(added.Count);
+        foreach (var b in added)
+        {
+            var town = TownOf(b.Ring[0].X, b.Ring[0].Y);
+            towns.Add((b, town));
+            if (!_counted && homes.Contains(b.Type)) _townHouses[town] = _townHouses.GetValueOrDefault(town) + 1;
+        }
+        foreach (var (b, town) in towns)
+            Business.Premises.AddBuilding(new BuildingDef(b.Id, b.Type, Surface(b.Ring), b.Height, town,
+                _townHouses.GetValueOrDefault(town), _shops.GetValueOrDefault(b.Id)));
+    }
+
+    private string TownOf(double x, double y) => PlaceCatalog.TownNear(x, y)?.Id ?? "";
+
+    // the price of a building depends on the size of its town, so the whole province is counted once, on the side
+    private Task<Dictionary<string, int>> CountTownHouses(WorldIndex index)
+    {
+        var homes = Business.Catalog.Premises.Osm.Home;
+        return Task.Run(() =>
+        {
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var tile in index.Tiles.Values)
+            {
+                var blob = new byte[tile.Length];
+                using (var f = File.OpenRead(tile.File))
+                {
+                    f.Position = tile.Offset;
+                    f.ReadExactly(blob);
+                }
+                if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table)) continue;
+                for (var row = 0; row < table.Rows; row++)
+                {
+                    var points = table.Points("pts", row);
+                    if (points.Length < 3 || !homes.Contains(table.Text("type", row))) continue;
+                    var town = TownOf(points[0].X, points[0].Y);
+                    counts[town] = counts.GetValueOrDefault(town) + 1;
+                }
+            }
+            return counts;
+        });
+    }
+
+    /// <summary>Once the count is in, what was read meanwhile gets the size of its whole town.</summary>
+    private void ApplyTownHouses()
+    {
+        if (_counted || _townCounts is not { IsCompletedSuccessfully: true } done) return;
+        _counted = true;
+        foreach (var (town, count) in done.Result) _townHouses[town] = count;
+        RegisterPremises(InteriorSurroundings.Buildings, _outside);
+        _outside.Clear();
     }
 
     private static string BarId(Site site) => $"{Math.Round(site.X)}_{Math.Round(site.Y)}";
@@ -123,9 +182,9 @@ public sealed partial class GameSession
     }
 
     // the building that holds the spot, or else the nearest wall within reach
-    private BuildingInfo? BuildingAround(BuildingIndex buildings, double x, double y, double reach)
+    private BuildingInfo? BuildingAround(BuildingIndex buildings, double x, double y, double reach, bool load = true)
     {
-        buildings.Near(x, y, _nearBuildings);
+        buildings.Near(x, y, _nearBuildings, load);
         BuildingInfo? best = null;
         var bestDistance = reach;
         foreach (var id in _nearBuildings)
