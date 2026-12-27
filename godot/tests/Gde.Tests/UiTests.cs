@@ -1,3 +1,4 @@
+using Gde.World;
 using System.Text.Json;
 using Gde.Core;
 using Gde.Economy;
@@ -103,6 +104,105 @@ public static class UiTests
     {
         var model = Model(out var input);
         Check.Equal(0L, Check.Allocated(() => model.Update(input, 0.01)));
+    }
+
+    [Test]
+    public static void KeyHintIsSaidOnce()
+    {
+        var model = Model(out var input);
+        Check.That(model.Visible.Help, "no hint the first time");
+        input.Help = new TextKey("ui.help_drive");
+        model.Update(input, HudModel.HelpShow + 1);
+        model.Update(input, 0.1);
+        Check.That(!model.Visible.Help, "hint stays");
+        input.Help = new TextKey("ui.help_foot");
+        model.Update(input, 0.1);
+        Check.That(!model.Visible.Help, "hint repeats");
+    }
+
+    [Test]
+    public static void MoneyChangeIsNamedForAMoment()
+    {
+        var model = Model(out var input);
+        Check.Equal(0L, model.MoneyDelta);
+        input.Money = 60;
+        model.Update(input, 0.1);
+        Check.Equal(-40L, model.MoneyDelta);
+        for (var i = 0; i < 6; i++) model.Update(input, 1);
+        Check.Equal(0L, model.MoneyDelta);
+    }
+
+    [Test]
+    public static void HealthShowsOnlyWhenNotWhole()
+    {
+        var model = new HudModel(default);
+        model.Update(new HudInput { Health = 100 }, 0.1);
+        Check.That(!model.Visible.Health, "whole health shown");
+        model.Update(new HudInput { Health = 80 }, 0.1);
+        model.Update(new HudInput { Health = 80 }, 60);
+        Check.That(model.Visible.Health, "damage forgotten");
+        model.Update(new HudInput { Health = 100, Weapon = "x" }, 0.1);
+        Check.That(model.Visible.Health, "no health with a weapon");
+    }
+
+    [Test]
+    public static void GearFollowsSpeed()
+    {
+        Check.Equal(1, HudText.Engine(0, 40).Gear);
+        Check.Equal(5, HudText.Engine(40, 40).Gear);
+        Check.Equal(0, HudText.Engine(-3, 40).Gear);
+        Check.That(HudText.Engine(40, 40).Revs is > 0 and <= 1, "revs outside the arc");
+    }
+
+    [Test]
+    public static void DrivingExplanationGoesOnFoot()
+    {
+        var seen = "";
+        var lessons = new Lessons(() => seen, s => seen = s);
+        lessons.Update(Lessons.Pause, new LessonMoment(true, false, false, false, false, false), false);
+        Check.Equal("rijden", lessons.Current);
+        lessons.Update(0.1, default, false);
+        Check.That(lessons.Current is null, "driving explained on foot");
+
+        var hints = new Hints(() => "", _ => { });
+        hints.Update(Hints.Quiet, "auto", false);
+        hints.Update(Hints.Settle, "auto", false);
+        Check.Equal("auto", hints.Current);
+        hints.Update(0.1, null, false);
+        Check.That(hints.Current is null, "car hint on foot");
+    }
+
+    [Test]
+    public static void HintsAndPromptsBecomeCapsWithWords()
+    {
+        var hints = HudText.Hints("W A S D lopen · Shift rennen · G groeten · M kaart");
+        Check.Equal(3, hints.Count);
+        Check.Equal(new KeyHint("W A S D", "lopen"), hints[0]);
+        var prompts = HudText.Prompts("E: instappen   F: Carillon");
+        Check.Equal(2, prompts.Count);
+        Check.Equal(new KeyHint("F", "Carillon"), prompts[1]);
+        Check.Equal(new KeyHint("", "Houd vast om te wachten: nog even"), HudText.Prompts("Houd vast om te wachten: nog even")[0]);
+    }
+
+    [Test]
+    public static void GoalBarDropsTheDistanceLine()
+    {
+        Check.Equal("Stap|Loop naar huis", string.Join('|', HudText.GoalLines("Stap\nLoop naar huis\n1873 m")));
+        Check.Equal("Koop 5 m", string.Join('|', HudText.GoalLines("Koop 5 m")));
+        Check.Equal((1, 4), HudText.Dots(1, 4));
+        Check.Equal((0, 0), HudText.Dots(0, 1));
+        Check.Equal((0, 0), HudText.Dots(2, 40));
+    }
+
+    [Test]
+    public static void BlocksAndArrowSteps()
+    {
+        Check.Equal(0, HudText.Blocks(0));
+        Check.Equal(1, HudText.Blocks(0.01));
+        Check.Equal(3, HudText.Blocks(0.5));
+        Check.Equal(5, HudText.Blocks(2));
+        Check.Equal(0, HudText.ArrowDegrees(0));
+        Check.Equal(270, HudText.ArrowDegrees(-Math.PI / 2));
     }
 
     [Test]

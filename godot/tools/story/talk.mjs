@@ -18,19 +18,28 @@ const storytext = await load('storytext.js');
 const script = readJson(new URL('storydata/script.json', game));
 storytext.setStoryData(script);
 const BANKS = ['story', 'lines', 'banter', 'loopbaan', 'dayroutine', 'jobs'];
-const manifests = Object.fromEntries(BANKS.map((b) => [b, readJson(new URL(`audio/voicelines/${b}/manifest.json`, game))]));
+const manifests = Object.fromEntries(
+  BANKS.map((b) => [b, readJson(new URL(`audio/voicelines/${b}/manifest.json`, game))]),
+);
 
 // ---- text tables
 
 const known = readJson(new URL('godot/text/story.nl.json', root));
-const talk = {}, barks = {};
+const talk = {},
+  barks = {};
 const put = (table, id, value) => {
   if (table[id] !== undefined && table[id] !== value) throw new Error(`text key ${id} used twice`);
   table[id] = value;
   return id;
 };
 const key = (id, value) => put(talk, id, value);
-const slug = (name) => String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (name) =>
+  String(name)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 const NAMES = { T: 'Tammo', A: 'Tessa', Anita: 'Tessa' };
 const speaker = (who) => {
   const name = NAMES[who] ?? who;
@@ -53,7 +62,8 @@ const seconds = (text) => +storytext.readingTime(text).toFixed(2);
 
 // ---- mission instructions
 
-const map = { graph: null, spawnZ: () => 0 }, spot = (x, y) => ({ x, y });
+const map = { graph: null, spawnZ: () => 0 },
+  spot = (x, y) => ({ x, y });
 const list = [
   ...defs.buildDefsVoorMuseum({ map, walk: spot, drive: spot }),
   ...defs.buildDefsNaMuseum({ map, walk: spot, drive: spot }),
@@ -72,7 +82,10 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
   const stages = new Map();
   const at = (index) => stages.get(index) ?? stages.set(index, { stage: index }).get(index);
   const k = `brief.${step.id}`;
-  const first = Math.max(0, built.stages.findIndex((s) => s.kind !== 'scene'));
+  const first = Math.max(
+    0,
+    built.stages.findIndex((s) => s.kind !== 'scene'),
+  );
   const out = {};
 
   const card = (index, kaart) => {
@@ -91,7 +104,8 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
     if (index < 0) {
       // a film has no label: it keeps its place after the stage before it
       index = Math.min(built.stages.length - 1, previous);
-      if (s.say || s.kaart || s.ticks || s.beats) unplaced.push(`${step.id} js stage ${n} (${s.kind}): put on stage ${index}`);
+      if (s.say || s.kaart || s.ticks || s.beats)
+        unplaced.push(`${step.id} js stage ${n} (${s.kind}): put on stage ${index}`);
     }
     previous = index;
     // two JavaScript stages on one Godot stage keep their own keys
@@ -109,21 +123,47 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
     one('hit', s.fireworks?.hitText);
     one('close', s.pursuer?.closeText);
     one('lost', s.pursuer?.lostText);
-    if (s.kaart) { t(); card(index, s.kaart); }
+    if (s.kaart) {
+      t();
+      card(index, s.kaart);
+    }
     if (s.ticks) t().ticks = s.ticks.map((x, i) => key(`${own}.tick${i}`, x));
-    if (s.beats) t().beats = [...(t().beats || []), ...s.beats.map((b, i) => ({ after: b.na, text: key(`${own}.beat${i}`, b.tekst) }))];
+    if (s.beats)
+      t().beats = [
+        ...(t().beats || []),
+        ...s.beats.map((b, i) => ({ after: b.na, text: key(`${own}.beat${i}`, b.tekst) })),
+      ];
     // every other sentence of the stage is kept too, under its own name
-    const handled = new Set(['say', 'sayHijacked', 'hint', 'help', 'farHint', 'label', 'lost', 'late', 'kind', 'lines']);
-    const extra = (name, value) => { (t().extra ??= {})[name] ??= key(`${own}.x.${name}`, value); };
+    const handled = new Set([
+      'say',
+      'sayHijacked',
+      'hint',
+      'help',
+      'farHint',
+      'label',
+      'lost',
+      'late',
+      'kind',
+      'lines',
+    ]);
+    const extra = (name, value) => {
+      // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
+      (t().extra ??= {})[name] ??= key(`${own}.x.${name}`, value);
+    };
     for (const [field, value] of Object.entries(s)) {
       if (!handled.has(field) && typeof value === 'string' && value.includes(' ')) extra(field, value);
     }
-    for (const [group, entries] of [['gates', s.gates], ['rounds', s.kind === 'timing' ? s.rounds : null]]) {
+    for (const [group, entries] of [
+      ['gates', s.gates],
+      ['rounds', s.kind === 'timing' ? s.rounds : null],
+    ]) {
       (Array.isArray(entries) ? entries : []).forEach((entry, i) => {
-        for (const field of ['say', 'text', 'ok', 'bad']) if (typeof entry?.[field] === 'string') extra(`${group}${i}.${field}`, entry[field]);
+        for (const field of ['say', 'text', 'ok', 'bad'])
+          if (typeof entry?.[field] === 'string') extra(`${group}${i}.${field}`, entry[field]);
       });
     }
-    for (const [name, value] of Object.entries(s.paneel || {})) if (typeof value === 'string' && value.includes(' ')) extra(`paneel.${name}`, value);
+    for (const [name, value] of Object.entries(s.paneel || {}))
+      if (typeof value === 'string' && value.includes(' ')) extra(`paneel.${name}`, value);
   });
   // the words at the start of the mission itself; beside those of the first stage when that has its own
   if (def.say) {
@@ -137,13 +177,18 @@ for (const step of arc.STEPS.filter((s) => s.kind === 'mission')) {
   const tail = beats.slotRij(step.title);
   if (tail) out.verdict = { speaker: speaker(tail[0]), text: key(`${k}.verdict`, tail[1]) };
   const moments = beats.tussenBeats(step.title).map((b, i) => ({
-    ...(Number.isFinite(b.stage) ? { stage: b.stage } : {}), ...(Number.isFinite(b.wp) ? { point: b.wp } : {}), ...(Number.isFinite(b.tijd) ? { time: b.tijd } : {}),
-    ...(b.na ? { delay: b.na } : {}), speaker: speaker(b.wie), text: key(`${k}.moment${i}`, b.tekst),
+    ...(Number.isFinite(b.stage) ? { stage: b.stage } : {}),
+    ...(Number.isFinite(b.wp) ? { point: b.wp } : {}),
+    ...(Number.isFinite(b.tijd) ? { time: b.tijd } : {}),
+    ...(b.na ? { delay: b.na } : {}),
+    speaker: speaker(b.wie),
+    text: key(`${k}.moment${i}`, b.tekst),
   }));
   if (moments.length) out.moments = moments;
   const rows = [];
   const pairs = (row, tag) => {
-    if (Array.isArray(row) && row.length === 2 && row.every((x) => typeof x === 'string')) rows.push({ tag, label: key(`${k}.row.${tag}.label`, row[0]), text: key(`${k}.row.${tag}`, row[1]) });
+    if (Array.isArray(row) && row.length === 2 && row.every((x) => typeof x === 'string'))
+      rows.push({ tag, label: key(`${k}.row.${tag}.label`, row[0]), text: key(`${k}.row.${tag}`, row[1]) });
   };
   pairs(def.costRow, 'cost');
   for (const [tag, row] of Object.entries(def.tagRows || {})) pairs(row, tag);
@@ -164,14 +209,25 @@ const cast = characters.CHARACTERS.map((c) => {
   // every fact with the step from which it may be told (visibleFacts, asked once per step)
   const facts = [];
   if (dossier) {
-    const froms = ['met', ...new Set([...Object.values(dossier.reveal || {}), ...dossiers.relationsFor(c.id).map((r) => r.from)].filter((f) => stepIds.has(f)))];
+    const froms = [
+      'met',
+      ...new Set(
+        [...Object.values(dossier.reveal || {}), ...dossiers.relationsFor(c.id).map((r) => r.from)].filter((f) =>
+          stepIds.has(f),
+        ),
+      ),
+    ];
     const seen = new Set();
     for (const from of froms) {
       for (const f of dossiers.cardFacts(c.id, { met: true, done: new Set(from === 'met' ? [] : [from]) })) {
         const sig = `${f.label}|${f.text}`;
         if (seen.has(sig)) continue;
         seen.add(sig);
-        facts.push({ label: key(`diary.fact.${slug(f.label)}`, f.label), text: key(`${k}.fact${facts.length}`, f.text), ...(from === 'met' ? {} : { from }) });
+        facts.push({
+          label: key(`diary.fact.${slug(f.label)}`, f.label),
+          text: key(`${k}.fact${facts.length}`, f.text),
+          ...(from === 'met' ? {} : { from }),
+        });
       }
     }
   }
@@ -191,14 +247,20 @@ const cast = characters.CHARACTERS.map((c) => {
 });
 
 const clues = arc.CLUES.map((c, i) => ({
-  step: c.step, kind: c.kind, title: key(`diary.clue${i}.title`, c.title), text: key(`diary.clue${i}.text`, c.text),
+  step: c.step,
+  kind: c.kind,
+  title: key(`diary.clue${i}.title`, c.title),
+  text: key(`diary.clue${i}.text`, c.text),
 }));
 const parts = Object.entries(arc.PARTS).map(([id, p]) => ({
   id,
   title: key(`diary.part.${id}.title`, p.title),
   ...(p.date ? { date: key(`diary.part.${id}.date`, p.date) } : {}),
   ...(arc.WHY[id] ? { why: key(`diary.part.${id}.why`, arc.WHY[id]) } : {}),
-  recap: (p.recap || []).map(([, text, after], i) => ({ text: key(`diary.part.${id}.recap${i}`, text), ...(after ? { after } : {}) })),
+  recap: (p.recap || []).map(([, text, after], i) => ({
+    text: key(`diary.part.${id}.recap${i}`, text),
+    ...(after ? { after } : {}),
+  })),
   steps: arc.STEPS.filter((s) => s.part === id).map((s) => s.id),
 }));
 
@@ -222,24 +284,70 @@ const talkExchanges = exchanges.map((ex) => {
   // the opening ride talk is offered for more than one step, under one id so it plays once
   const lines = ex.lines.map((l, i) => banterLine(`banter.${ex.id}.${i}`, l));
   offered.add(ex.id);
-  return { id: ex.id, trigger: ex.trigger, needs: asList(ex.needs), until: asList(ex.until), ...(ex.soon ? { soon: true } : {}), lines };
+  return {
+    id: ex.id,
+    trigger: ex.trigger,
+    needs: asList(ex.needs),
+    until: asList(ex.until),
+    ...(ex.soon ? { soon: true } : {}),
+    lines,
+  };
 });
-const reactions = Object.fromEntries(Object.entries(banterJs.REACTIONS).map(([kind, pool]) => [kind, pool.map((l, i) => banterLine(`banter.react.${kind}.${i}`, l))]));
+const reactions = Object.fromEntries(
+  Object.entries(banterJs.REACTIONS).map(([kind, pool]) => [
+    kind,
+    pool.map((l, i) => banterLine(`banter.react.${kind}.${i}`, l)),
+  ]),
+);
 // old story codes in banterlines.js count through their step in the current story
 const aliases = { ...arc.STEP_ALIAS };
 
 // ---- context lines: every sentence of the line files, kept in the bank it came from
 
-const LINE_FILES = ['loopbaanbarks_data', 'minigamelines', 'minigamelines2', 'minigamelines3', 'padellines', 'pg_lines', 'rondvaartlines',
-  'ommelandlines', 'placelines', 'ovhintlines', 'cardlines', 'streetbarks', 'flavourlines', 'funlines'];
+const LINE_FILES = [
+  'loopbaanbarks_data',
+  'minigamelines',
+  'minigamelines2',
+  'minigamelines3',
+  'padellines',
+  'pg_lines',
+  'rondvaartlines',
+  'ommelandlines',
+  'placelines',
+  'ovhintlines',
+  'cardlines',
+  'streetbarks',
+  'flavourlines',
+  'funlines',
+];
 const banks = {};
 const CODES = { T: 'Tammo', A: 'Anita', J: 'Ome Jan', G: 'Koe Geertje', D: 'Durk', O: 'Douwe' };
-const SKIP_FIELDS = new Set(['id', 'kind', 'icon', 'model', 'key', 'trigger', 'color', 'colour', 'tag', 'voice', 'sound', 'sfx', 'anim', 'mood', 'name', 'file', 'who', 'speaker']);
+const SKIP_FIELDS = new Set([
+  'id',
+  'kind',
+  'icon',
+  'model',
+  'key',
+  'trigger',
+  'color',
+  'colour',
+  'tag',
+  'voice',
+  'sound',
+  'sfx',
+  'anim',
+  'mood',
+  'name',
+  'file',
+  'who',
+  'speaker',
+]);
 const isSentence = (s) => typeof s === 'string' && (/\s/.test(s.trim()) || /[.!?…]$/.test(s.trim()));
 const taken = new Set();
 function line(bank, who, text) {
   if (taken.has(`${bank}|${who}|${text}`)) return;
   taken.add(`${bank}|${who}|${text}`);
+  // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
   const entries = (banks[bank] ??= []);
   const entry = { text: put(barks, `bark.${bank}.${entries.length}`, text) };
   if (who) {
@@ -248,21 +356,46 @@ function line(bank, who, text) {
     Object.assign(entry, clip(name, text) ?? { seconds: seconds(text) });
   } else {
     // said by whoever the player is
-    const tammo = clip('Tammo', text), tessa = clip('Anita', text);
+    const tammo = clip('Tammo', text),
+      tessa = clip('Anita', text);
     if (tammo) entry.clip = tammo.clip;
     if (tessa) entry.clipTessa = tessa.clip;
     entry.seconds = tammo?.seconds ?? tessa?.seconds ?? seconds(text);
   }
   entries.push(entry);
 }
-const speakerOf = (v) => (typeof v === 'string' && (CODES[v] || (/^[A-Z][\w' ]{1,24}$/.test(v) && !/[.!?]/.test(v))) ? v : null);
-const PEOPLE = { hinderk: 'Hinderk', grietje: 'Grietje', durk: 'Durk', douwe: 'Douwe', roelf: 'Roelf', hilje: 'Hilje', a: 'Anita', t: 'Tammo' };
+const speakerOf = (v) =>
+  typeof v === 'string' && (CODES[v] || (/^[A-Z][\w' ]{1,24}$/.test(v) && !/[.!?]/.test(v))) ? v : null;
+const PEOPLE = {
+  hinderk: 'Hinderk',
+  grietje: 'Grietje',
+  durk: 'Durk',
+  douwe: 'Douwe',
+  roelf: 'Roelf',
+  hilje: 'Hilje',
+  a: 'Anita',
+  t: 'Tammo',
+};
 function walk(value, path, who) {
-  if (typeof value === 'string') { if (isSentence(value)) line(path, who, value); return; }
+  if (typeof value === 'string') {
+    if (isSentence(value)) line(path, who, value);
+    return;
+  }
   if (Array.isArray(value)) {
     // [who, sentence, ...]
-    if (value.length >= 2 && speakerOf(value[0]) && value[0].length <= 14 && typeof value[1] === 'string' && isSentence(value[1])) { line(path, value[0], value[1]); return; }
-    value.forEach((v) => walk(v, path, who));
+    if (
+      value.length >= 2 &&
+      speakerOf(value[0]) &&
+      value[0].length <= 14 &&
+      typeof value[1] === 'string' &&
+      isSentence(value[1])
+    ) {
+      line(path, value[0], value[1]);
+      return;
+    }
+    value.forEach((v) => {
+      walk(v, path, who);
+    });
     return;
   }
   if (!value || typeof value !== 'object') return;
@@ -302,10 +435,18 @@ write('text/barks.nl.json', sorted(barks));
 
 const count = (list, pick) => list.reduce((n, x) => n + pick(x), 0);
 const all = Object.values(missions).flatMap((m) => m.stages);
-console.log(`briefing: ${Object.keys(missions).length} missions, ${count(all, (s) => +!!s.say)} say, ${count(all, (s) => +!!s.goal)} goal, ${count(all, (s) => +!!s.outcome)} outcome, ${count(all, (s) => s.ticks?.length ?? 0)} ticks, ${count(all, (s) => s.beats?.length ?? 0)} beats`);
-console.log(`diary: ${clues.length} clues, ${parts.length} parts, ${cast.length} characters, ${count(cast, (c) => c.facts.length)} facts`);
-console.log(`banter: ${talkExchanges.length} exchanges, ${count(talkExchanges, (e) => e.lines.length)} lines, ${count(talkExchanges, (e) => e.lines.filter((l) => l.clip).length)} with a clip, ${Object.values(reactions).flat().length} reactions`);
+console.log(
+  `briefing: ${Object.keys(missions).length} missions, ${count(all, (s) => +!!s.say)} say, ${count(all, (s) => +!!s.goal)} goal, ${count(all, (s) => +!!s.outcome)} outcome, ${count(all, (s) => s.ticks?.length ?? 0)} ticks, ${count(all, (s) => s.beats?.length ?? 0)} beats`,
+);
+console.log(
+  `diary: ${clues.length} clues, ${parts.length} parts, ${cast.length} characters, ${count(cast, (c) => c.facts.length)} facts`,
+);
+console.log(
+  `banter: ${talkExchanges.length} exchanges, ${count(talkExchanges, (e) => e.lines.length)} lines, ${count(talkExchanges, (e) => e.lines.filter((l) => l.clip).length)} with a clip, ${Object.values(reactions).flat().length} reactions`,
+);
 const entries = Object.values(banks).flat();
-console.log(`lines: ${Object.keys(banks).length} banks, ${entries.length} lines, ${count(entries, (e) => +!!(e.clip || e.clipTessa))} with a clip`);
+console.log(
+  `lines: ${Object.keys(banks).length} banks, ${entries.length} lines, ${count(entries, (e) => +!!(e.clip || e.clipTessa))} with a clip`,
+);
 console.log(`${Object.keys(talk).length + Object.keys(barks).length} texts`);
 for (const u of unplaced) console.log('  ' + u);

@@ -24,7 +24,7 @@ public static class UiTheme
     public static Color Good { get; private set; } = Green;
     public static Color Alert { get; private set; } = Pink;
     public static Color Bad { get; private set; } = Danger;
-    public static bool ExtraShapes { get; private set; }
+    public static bool ExtraShapes { get; set; }
     /// <summary>The setting "Beweging beperken", for whatever moves or flashes in the interface.</summary>
     public static bool ReducedMotion { get; set; }
 
@@ -48,6 +48,7 @@ public static class UiTheme
             : (new Color("0072b2"), new Color("b34e00"), new Color("b34e00"));
     }
 
+    public const string KeyGroup = "key_cap";
     public const int HelpSize = 16, TextSize = 20, ButtonSize = 26, NumberSize = 30, HeadingSize = 44;
 
     /// <summary>The project theme (project.godot), so every control has it without being told.</summary>
@@ -80,7 +81,7 @@ public static class UiTheme
     {
         var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
         if (condensed) label.AddThemeFontOverride("font", Condensed);
-        label.AddThemeFontSizeOverride("font_size", size);
+        SetSize(label, size);
         if (color is { } c) label.AddThemeColorOverride("font_color", c);
         return label;
     }
@@ -91,6 +92,7 @@ public static class UiTheme
         var button = new Button { Text = text, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         if (primary) button.ThemeTypeVariation = "PrimaryButton";
         button.Pressed += pressed;
+        UiMotion.Pressable(button);
         return button;
     }
 
@@ -99,6 +101,8 @@ public static class UiTheme
     {
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, ThemeTypeVariation = "KeyCapPanel" };
         var label = Label(key, HelpSize);
+        // a key is no word: the measuring skips it
+        label.AddToGroup(KeyGroup);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.CustomMinimumSize = new Vector2(24, 0);
         cap.AddChild(label);
@@ -164,6 +168,54 @@ public static class UiTheme
         rule.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         row.AddChild(rule);
         return row;
+    }
+
+    // ---- text size and calm print: the theme and the labels that carry their own size
+
+    private const string SizeMeta = "gde_size";
+    private static float _textFactor = 1;
+    private static bool _calm;
+    private static readonly Dictionary<StyleBoxFlat, (int Shadow, int Border)> _plates = [];
+
+    /// <summary>A font size that follows the setting "Tekstgrootte".</summary>
+    public static void SetSize(Control control, int size)
+    {
+        control.SetMeta(SizeMeta, size);
+        control.AddThemeFontSizeOverride("font_size", (int)Math.Round(size * _textFactor));
+    }
+
+    public static void UseText(Node root, float factor)
+    {
+        if (Mathf.IsEqualApprox(factor, _textFactor)) return;
+        _textFactor = factor;
+        if (ThemeDB.GetProjectTheme() is { } theme)
+        {
+            theme.DefaultFontSize = (int)Math.Round(TextSize * factor);
+            foreach (var (type, size) in new[] { ("Button", ButtonSize), ("OptionButton", ButtonSize), ("TabBar", 22), ("TabContainer", 22), ("WorldLabel", 22) })
+                theme.SetFontSize("font_size", type, (int)Math.Round(size * factor));
+        }
+        Resize(root);
+        static void Resize(Node node)
+        {
+            if (node is Control control && control.HasMeta(SizeMeta))
+                control.AddThemeFontSizeOverride("font_size", (int)Math.Round(control.GetMeta(SizeMeta).AsInt32() * _textFactor));
+            foreach (var child in node.GetChildren()) Resize(child);
+        }
+    }
+
+    /// <summary>Rustig drukwerk: no offset shadows and heavier borders.</summary>
+    public static void UseCalm(bool calm)
+    {
+        if (calm == _calm || ThemeDB.GetProjectTheme() is not { } theme) return;
+        _calm = calm;
+        foreach (var type in theme.GetStyleboxTypeList())
+        foreach (var name in theme.GetStyleboxList(type))
+        {
+            if (theme.GetStylebox(name, type) is not StyleBoxFlat box) continue;
+            if (!_plates.TryGetValue(box, out var was)) _plates[box] = was = (box.ShadowSize, box.BorderWidthLeft);
+            box.ShadowSize = calm ? 0 : was.Shadow;
+            if (was.Border > 0) box.SetBorderWidthAll(calm ? was.Border + 1 : was.Border);
+        }
     }
 
     public static PanelContainer Card(Control child)

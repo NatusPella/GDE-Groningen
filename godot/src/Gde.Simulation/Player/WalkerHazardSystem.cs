@@ -13,11 +13,12 @@ public sealed record FreeVehicle(PlayerId Player) : ICommand;
 
 /// <summary>
 /// Fall damage, exhaustion after a long swim (game/js/player.js) and setting a wedged vehicle loose. Health is
-/// kept by combat; this only publishes <see cref="DamagePlayer"/>. Nothing here is saved.
+/// kept by combat: this publishes <see cref="DamagePlayer"/> for a fall and <see cref="PlayerSwimming"/> for the water.
+/// Nothing here is saved.
 /// </summary>
 public sealed class WalkerHazardSystem(TerrainWorld ground, VehicleSystem vehicles) : ISystem
 {
-    public const double FallHurtSpeed = 8.5, HurtPerMetrePerSecond = 9, ExhaustedAfter = 150, ExhaustionPerSecond = 2;
+    public const double FallHurtSpeed = 8.5, HurtPerMetrePerSecond = 9, ExhaustedAfter = 150;
     private const double MaxFallSpeed = 60, FreeCooldown = 10;
 
     private readonly Dictionary<int, double> _swimming = [], _freed = [];
@@ -53,21 +54,21 @@ public sealed class WalkerHazardSystem(TerrainWorld ground, VehicleSystem vehicl
             if (!p.Connected || vehicles.VehicleOf(p.Id) is not null || !ground.IsDeepWater(at.X, at.Y)
                 || at.Height > ground.WaterLevel(at.X, at.Y) + 0.3)
             {
-                _swimming.Remove(p.Id.Value);
+                if (_swimming.Remove(p.Id.Value)) context.Publish(new PlayerLeftWater(p.Id));
                 continue;
             }
-            var was = _swimming.GetValueOrDefault(p.Id.Value);
+            if (!_swimming.TryGetValue(p.Id.Value, out var was)) context.Publish(new PlayerSwimming(p.Id, false));
             var now = _swimming[p.Id.Value] = was + context.Delta;
-            // once a second, so that a tick does not allocate
-            if (now > ExhaustedAfter && (int)now != (int)was)
-                context.Publish(new DamagePlayer(p.Id, ExhaustionPerSecond, DamageKind.Exhaustion));
+            // once, so that a tick does not allocate; combat takes the health from here on
+            if (was <= ExhaustedAfter && now > ExhaustedAfter) context.Publish(new PlayerSwimming(p.Id, true));
         }
     }
 
     public void On(IEvent happened, SimContext context)
     {
         if (happened is PlayerLeft left) _swimming.Remove(left.Player.Value);
-        if (happened is PlayerKnockedDown down) _swimming.Remove(down.Player.Value);
+        // starts over, without a second splash for somebody who goes down in the water
+        if (happened is PlayerKnockedDown down && _swimming.ContainsKey(down.Player.Value)) _swimming[down.Player.Value] = 0;
     }
 
     public void Reset()

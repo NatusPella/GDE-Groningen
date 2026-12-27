@@ -40,6 +40,7 @@ public sealed partial class LanGame
     private readonly GameSession _session;
     private readonly HostRules _rules;
     private readonly string _tiles;
+    private readonly string _version = ReleaseVersion.Read(GamePaths.Root);
     private PlayerId _offlinePlayer;
     private EnetLink? _link, _spare;
     private RoomBeacon? _beacon;
@@ -87,7 +88,7 @@ public sealed partial class LanGame
     public GuestView? Guest { get; private set; }
     public GuestMirror? Mirror { get; private set; }
 
-    private HandshakeInfo Info => new("godot-lan-1", _tiles, "gde");
+    private HandshakeInfo Info => new(_version, _tiles, "gde");
 
     private HostOptions Options() => new(Info)
     {

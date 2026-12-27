@@ -39,7 +39,10 @@ const achievements = ACHIEVEMENTS.map((a) => {
 });
 
 const rows = (list) => '[\n' + list.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n ]';
-writeFileSync(new URL('achievements.json', import.meta.url), `{\n "categories": ${rows(categories)},\n "achievements": ${rows(achievements)}\n}\n`);
+writeFileSync(
+  new URL('achievements.json', import.meta.url),
+  `{\n "categories": ${rows(categories)},\n "achievements": ${rows(achievements)}\n}\n`,
+);
 const sorted = Object.fromEntries(Object.entries(text).sort(([a], [b]) => (a < b ? -1 : 1)));
 writeFileSync(new URL('../../text/progress.nl.json', import.meta.url), JSON.stringify(sorted, null, 1) + '\n');
 console.log(`${achievements.length} achievements, ${Object.keys(text).length} texts`);

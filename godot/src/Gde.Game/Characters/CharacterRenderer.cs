@@ -32,6 +32,7 @@ public partial class CharacterRenderer : Node3D
     private sealed class Batch
     {
         public required MultiMesh Mesh;
+        public MultiMeshInstance3D? Node;
         public float[] Buffer = [];
         public int Count;
     }
@@ -41,7 +42,10 @@ public partial class CharacterRenderer : Node3D
         public long Id;
         public CharacterLook Look;
         public string Style = "";
-        public CharacterExtras? Extras;
+        /// <summary>The mesh of the figure pack that replaces the four parts; null for a passer-by.</summary>
+        public Outfit? Outfit;
+        /// <summary>A walker who is a person of the story or the police.</summary>
+        public string? Cast;
         public int Seed = int.MinValue;
         public AgeGroup Age;
         public WorldPos Position, Previous;
@@ -105,6 +109,12 @@ public partial class CharacterRenderer : Node3D
     private static readonly Dictionary<string, CharacterRig[]> Baked = [];
     private static readonly Dictionary<PartMesh, ArrayMesh> Meshes = new(ReferenceEqualityComparer.Instance);
     private static Gde.Wardrobe.WardrobeCatalog? _wardrobe;
+    private static FigurePack? _figures;
+    // an outfit is one mesh, built when first seen and shared by everyone who wears the same
+    private sealed record Outfit(string Key, int Rig, string Head, Func<FigureMesh, int, Figure> Build);
+    private const int OutfitCache = 48;
+    private static readonly Dictionary<(int Rig, string Key, int Level), ArrayMesh> FigureMeshes = [];
+    private readonly Dictionary<(string Key, int Level), Batch> _outfits = [];
     private readonly List<long> _gone = [];
     private int _tick;
 
@@ -120,6 +130,7 @@ public partial class CharacterRenderer : Node3D
     {
         var directory = modelDirectory ?? GamePaths.Asset("models", "mensen");
         if (!Baked.TryGetValue(directory, out var rigs)) Baked[directory] = rigs = [CharacterRig.Load(directory, "man"), CharacterRig.Load(directory, "vrouw")];
+        _figures ??= FigurePack.Load(GamePaths.DataSource("wardrobe", "figures.bin.gz"));
         _wardrobe ??= Gde.Wardrobe.WardrobeCatalog.Load(GamePaths.DataSource("wardrobe"));
         var renderer = new CharacterRenderer { _rigs = rigs };
         renderer.Build();
@@ -165,38 +176,65 @@ public partial class CharacterRenderer : Node3D
     private static ArrayMesh PartArrayMesh(PartMesh data)
     {
         if (Meshes.TryGetValue(data, out var known)) return known;
+        return Meshes[data] = ArrayMeshOf(data.Positions, data.Bones, data.Weights, data.Colors, data.Indices);
+    }
+
+    private static ArrayMesh ArrayMeshOf(Vector3[] positions, float[] bones, float[] weights, float[] colors, int[] indices)
+    {
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = data.Positions;
-        arrays[(int)Mesh.ArrayType.Custom0] = data.Bones;
-        arrays[(int)Mesh.ArrayType.Custom1] = data.Weights;
-        arrays[(int)Mesh.ArrayType.Custom2] = data.Colors;
-        arrays[(int)Mesh.ArrayType.Index] = data.Indices;
+        arrays[(int)Mesh.ArrayType.Vertex] = positions;
+        arrays[(int)Mesh.ArrayType.Custom0] = bones;
+        arrays[(int)Mesh.ArrayType.Custom1] = weights;
+        arrays[(int)Mesh.ArrayType.Custom2] = colors;
+        arrays[(int)Mesh.ArrayType.Index] = indices;
         var format = (Mesh.ArrayFormat)(((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift)
             | ((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom1Shift)
             | ((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom2Shift));
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: format);
-        return Meshes[data] = mesh;
+        return mesh;
     }
 
-    private Batch NewBatch(PartMesh data, Material material, int level)
+    private Batch NewBatch(PartMesh data, Material material, int level) => NewBatch(PartArrayMesh(data), material, level);
+
+    private Batch NewBatch(ArrayMesh mesh, Material material, int level)
     {
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = PartArrayMesh(data) };
-        AddChild(new MultiMeshInstance3D
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh };
+        var node = new MultiMeshInstance3D
         {
             Multimesh = multi,
             MaterialOverride = material,
             CustomAabb = Everywhere,
             CastShadow = level == CharacterRig.Levels - 1 ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
-        });
-        return new Batch { Mesh = multi };
+        };
+        AddChild(node);
+        return new Batch { Mesh = multi, Node = node };
     }
 
     private readonly Dictionary<long, (Color Shirt, Color Trousers)> _dressed = [];
 
     /// <summary>Gives a walker fixed clothes (a team kit) instead of those of their look.</summary>
     public void Dress(long id, Color shirt, Color trousers) => _dressed[id] = (shirt, trousers);
+
+    /// <summary>Puts a walker (after <see cref="Set"/>) in the clothes of a person of the story or the police.</summary>
+    public void Portray(long id, string figure)
+    {
+        if (!_walkers.TryGetValue(id, out var person) || person.Cast == figure) return;
+        var who = _figures!.Cast(figure);
+        (person.Cast, person.Look) = (figure, CharacterLook.From(_rigs, who, _wardrobe));
+        person.Outfit = new Outfit($"cast:{figure}", person.Look.Rig, who.Head,
+            (head, level) => _figures.CastDressed(figure, head, level));
+    }
+
+    /// <summary>Puts a walker in the police uniform.</summary>
+    public void Police(long id)
+    {
+        if (_walkers.TryGetValue(id, out var person)) Portray(id, person.Look.Rig == 1 ? "politie_vrouw" : "politie");
+    }
+
+    /// <summary>The figure of the story for a speaker ("sander-poelman"), or null.</summary>
+    public static string? FigureOf(string speaker) => _figures?.FigureOf(speaker);
 
     /// <summary>Starts a simulation tick: walkers that are not set again disappear.</summary>
     public void Begin() => _tick++;
@@ -224,8 +262,7 @@ public partial class CharacterRenderer : Node3D
     {
         var person = Shown(player);
         (person.Previous, person.PreviousHeading) = (position, heading);
-        person.Extras?.QueueFree();
-        (person.Extras, person.Style) = (null, "");
+        (person.Outfit, person.Style) = (null, "");
         Update(person, position, heading, speed, seed, AgeGroup.Adult, action);
     }
 
@@ -238,8 +275,27 @@ public partial class CharacterRenderer : Node3D
         if (person.Style == style.Key) return;
         (person.Style, person.Look, person.Seed) = (style.Key, CharacterLook.From(_rigs, style), int.MinValue);
         Identify(person, player.Value);
-        person.Extras?.QueueFree();
-        AddChild(person.Extras = CharacterExtras.Build(_rigs[person.Look.Rig], style));
+        var rig = person.Look.Rig;
+        person.Outfit = new Outfit(style.MeshKey, rig, _figures!.HeadOf(style.Female, style.HairStyle),
+            (head, level) => _figures.Dressed(style.Female, style.HairStyle, style.Pieces, head, level, Grip(rig, false), Grip(rig, true)));
+    }
+
+    /// <summary>Where a carried thing sits: in the right hand or on the ground before the feet, upright in the idle pose.</summary>
+    private Grip Grip(int rig, bool ground)
+    {
+        var bones = _rigs[rig];
+        var bone = Array.IndexOf(bones.BoneNames, ground ? "Hips" : "WristR");
+        var rest = bones.Pose(0, bone);
+        var hand = rest * bones.BindPositions[bone];
+        var origin = ground ? new Vector3(0, 0, 0.46f) : hand + (hand - bones.Pose(0, Array.IndexOf(bones.BoneNames, "LowerArmR")) * bones.BindPositions[Array.IndexOf(bones.BoneNames, "LowerArmR")]).Normalized() * 0.075f;
+        // the things are modelled facing +X, the figures face +Z
+        var turn = new Basis(Vector3.Up, -Mathf.Pi / 2);
+        var back = rest.AffineInverse();
+        return new Grip(bone, (x, y, z) =>
+        {
+            var p = back * (origin + turn * new Vector3(x, y, z));
+            return (p.X, p.Y, p.Z);
+        });
     }
 
     private Person Shown(PlayerId player)
@@ -253,7 +309,6 @@ public partial class CharacterRenderer : Node3D
     public void Hide(PlayerId player)
     {
         if (!_shown.Remove(player.Value, out var person)) return;
-        person.Extras?.QueueFree();
         if (person.Body is { } body) _ragdolls.Release(body);
     }
 
@@ -367,6 +422,7 @@ public partial class CharacterRenderer : Node3D
         if (person.Seed != seed || person.Age != age)
         {
             (person.Look, person.Seed, person.Age) = (CharacterLook.From(_rigs, seed, age), seed, age);
+            (person.Outfit, person.Cast) = (null, null);
             Identify(person, seed);
         }
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
@@ -379,6 +435,7 @@ public partial class CharacterRenderer : Node3D
             foreach (var slot in rig)
                 foreach (var part in slot)
                     foreach (var batch in part) { if (batch is not null) batch.Count = 0; }
+        foreach (var batch in _outfits.Values) batch.Count = 0;
         _items.Begin();
 
         // in the space of this node, which need not be the scene's
@@ -409,6 +466,22 @@ public partial class CharacterRenderer : Node3D
                         if (batch.Count > 0) batch.Mesh.Buffer = batch.Buffer;
                         batch.Mesh.VisibleInstanceCount = batch.Count;
                     }
+        foreach (var batch in _outfits.Values)
+        {
+            if (batch.Count > 0) batch.Mesh.Buffer = batch.Buffer;
+            batch.Mesh.VisibleInstanceCount = batch.Count;
+        }
+        if (_outfits.Count > OutfitCache) Prune();
+    }
+
+    // outfits that were tried on and taken off again
+    private void Prune()
+    {
+        foreach (var (key, batch) in _outfits.Where(o => o.Value.Count == 0).ToList())
+        {
+            batch.Node!.QueueFree();
+            _outfits.Remove(key);
+        }
     }
 
     /// <summary>One step of this person's state machine, from what is known of them.</summary>
@@ -421,6 +494,7 @@ public partial class CharacterRenderer : Node3D
             if (cue.Down) action = CharacterAction.Down;
             else if (action == CharacterAction.Move && (cue.Posture & Posture.Crouch) != 0) action = CharacterAction.Crouch;
             else if (action == CharacterAction.Move && (cue.Posture & Posture.Wave) != 0) action = CharacterAction.Wave;
+            else if (action == CharacterAction.Move && (cue.Posture & Posture.Sit) != 0) action = CharacterAction.Sit;
         }
 
         var p = new AnimParams
@@ -608,7 +682,6 @@ public partial class CharacterRenderer : Node3D
         // far behind the camera only the shadow would be left; who is behind the wheel is shown by the vehicle
         if (distance > Far || (distance > Near && to.Dot(forward) < 0) || person.Anim.State is AnimState.Drive or AnimState.Ride)
         {
-            if (person.Extras is not null) person.Extras.Visible = false;
             if (person.Body is { } unseen) Stand(person, unseen);
             return;
         }
@@ -645,18 +718,20 @@ public partial class CharacterRenderer : Node3D
         float rows0 = mix.Row0 * 4096 + mix.Row1, rows1 = mix.Row2 * 4096 + mix.UpperRow;
         float shares = Byte(mix.Weight1) * 65536 + Math.Min(Byte(mix.Weight2), 255 - Byte(mix.Weight1)) * 256 + Byte(mix.UpperWeight);
 
-        for (var s = 0; s < 4; s++)
+        var outfit = person.Outfit;
+        for (var s = 0; s < (outfit is null ? 4 : 1); s++)
         {
             var slot = (PartSlot)s;
             var part = look.Part(slot);
-            var batch = _batches[look.Rig][s][part][level] ??= NewBatch(rig.Slots[s][part].Levels[level], _materials[look.Rig], level);
+            var batch = outfit is not null ? Dressed(outfit, level) : _batches[look.Rig][s][part][level] ??= NewBatch(rig.Slots[s][part].Levels[level], _materials[look.Rig], level);
             if ((batch.Count + 1) * Stride > batch.Buffer.Length) Grow(batch);
             var b = batch.Buffer.AsSpan(batch.Count++ * Stride, Stride);
             b[0] = cos * wide; b[1] = 0; b[2] = sin * wide; b[3] = at.X;
             b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
             b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
             var color = slot switch { PartSlot.Body => look.Shirt, PartSlot.Legs => look.Trousers, PartSlot.Feet => look.Shoes, _ => null };
-            if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))
+            if (outfit is not null) color = null;
+            else if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))
                 color = slot switch { PartSlot.Body => kit.Shirt, PartSlot.Legs => kit.Trousers, _ => color };
             b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color is null ? 0 : 1;
             b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
@@ -665,9 +740,31 @@ public partial class CharacterRenderer : Node3D
         var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
         var live = _ragdolls.Rows[look.Rig];
         if (level < 2 && !lying) Hold(person, rig, instance, live);
-        if (person.Extras is null) return;
-        person.Extras.Visible = true;
-        person.Extras.Place(instance, rig, person.Mix, live, _upperMask, _hips);
+    }
+
+    private Batch Dressed(Outfit outfit, int level)
+    {
+        var key = (outfit.Key, level);
+        if (_outfits.TryGetValue(key, out var batch)) return batch;
+        if (!FigureMeshes.TryGetValue((outfit.Rig, outfit.Key, level), out var mesh))
+        {
+            if (FigureMeshes.Count > OutfitCache * 4) FigureMeshes.Clear();
+            var head = _rigs[outfit.Rig].Slots[(int)PartSlot.Head];
+            var data = (Array.Find(head, p => p.Id == outfit.Head) ?? head[0]).Levels[level];
+            var figure = outfit.Build(Flat(data), level).Mesh;
+            FigureMeshes[(outfit.Rig, outfit.Key, level)] = mesh = ArrayMeshOf(
+                [.. Enumerable.Range(0, figure.Positions.Length / 3).Select(i => new Vector3(figure.Positions[i * 3], figure.Positions[i * 3 + 1], figure.Positions[i * 3 + 2]))],
+                figure.Bones, figure.Weights, figure.Colors, figure.Indices);
+        }
+        return _outfits[key] = NewBatch(mesh, _materials[outfit.Rig], level);
+    }
+
+    private static FigureMesh Flat(PartMesh data)
+    {
+        var positions = new float[data.Positions.Length * 3];
+        for (var i = 0; i < data.Positions.Length; i++)
+            (positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]) = (data.Positions[i].X, data.Positions[i].Y, data.Positions[i].Z);
+        return new FigureMesh(positions, data.Bones, data.Weights, data.Colors, data.Indices);
     }
 
     private void Hold(Person person, CharacterRig rig, Transform3D instance, float[] live)

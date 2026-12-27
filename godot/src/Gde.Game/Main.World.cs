@@ -39,7 +39,8 @@ public partial class Main
 
     private void SetupScene(Dictionary<string, string> args)
     {
-        var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityName.Hoog;
+        Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
+        var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
         // before anything loads a shader that reads the weather
         _atmosphere = new AtmosphereDirector(quality);
         AddChild(_atmosphere);
@@ -85,8 +86,8 @@ public partial class Main
             if (!_session.Police.TryGetUnit(i, out var unit)) continue;
             if (unit.Kind == PoliceUnitKind.Foot)
             {
-                _people.Dress(PoliceFoot + unit.Id, UniformShirt, UniformTrousers);
                 _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, 3, unit.Id);
+                _people.Police(PoliceFoot + unit.Id);
                 continue;
             }
             var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));
@@ -157,9 +158,11 @@ public partial class Main
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
             var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
-            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0));
+            SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0) | (_sitting ? Gde.Anim.Posture.Sit : 0));
+            KeepSitting();
             // behind the wheel the figure gets in and is then left to the vehicle
             var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
+                : _sitting ? CharacterAction.Sit
                 : _stance.Crouching ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);

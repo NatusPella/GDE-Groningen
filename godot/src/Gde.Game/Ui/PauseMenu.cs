@@ -20,8 +20,6 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
 
     // the menu is laid out on at least this much room and scaled down on a smaller window
     private const float MinWide = 1600, MinHigh = 900;
-    private const float Triggered = 0.5f;
-
     private static readonly Dictionary<string, string> TabIcons = new()
     {
         ["nu"] = "house-simple", ["kaart"] = "map-trifold", ["spelen"] = "play", ["bedrijven"] = "briefcase",
@@ -49,7 +47,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     private Control _full = null!, _short = null!;
     // "Hele menu" was chosen while a job runs
     private bool _whole;
-    private int _trigger;
+    private string _shown = "";
 
     public Func<string, Control> Page { get; set; } = _ => new Control();
     public Func<List<SearchLine>> Lines { get; set; } = () => [];
@@ -152,6 +150,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         if (!model.IsOpen)
         {
             _whole = false;
+            _shown = "";
             return;
         }
         Fit();
@@ -200,13 +199,18 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var page = Page(part);
         page.SizeFlagsVertical = SizeFlags.ExpandFill;
         _content.AddChild(page);
-        // one place per fact: the picture page has its own way back into the game
-        _resume.Visible = part != "nu";
+        // one place per fact: the picture page and the story band have their own way back into the game
+        _resume.Visible = part is not ("nu" or "alles");
         _resume.Text = texts[new("ui.menu.resume")];
         _quit.Visible = model.Tab.Id == "systeem";
         _quit.Text = texts[new("ui.quit")];
         DrawStand();
         DrawHints();
+        // the page slides in when the menu opens or another part comes up
+        var now = $"{model.Tab.Id}/{part}";
+        if (opened) UiMotion.Appear(this, UiMotion.Normal, 1.02f);
+        else if (now != _shown) UiMotion.Appear(_content, UiMotion.Normal, 0.98f);
+        _shown = now;
         Callable.From(() => Focus(page, current)).CallDeferred();
     }
 
@@ -248,18 +252,10 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var keys = UiTheme.Button(texts[new("ui.part.besturing")], () => Whole("systeem", "besturing"));
         keys.Icon = Icons.Get("keyboard", 26);
         column.AddChild(keys);
-        // stopping loses the job: it asks once more
-        var stop = new Button { Text = texts[new("ui.menu.stop_job")], Icon = Icons.Get("x-circle", 26) };
-        stop.AddThemeColorOverride("font_color", UiTheme.Pink);
-        var sure = false;
-        stop.Pressed += () =>
+        // stopping loses the job: held, not asked
+        var stop = new HoldButton { Text = texts[new("ui.menu.stop_job")], Icon = Icons.Get("x-circle", 26) };
+        stop.Held += () =>
         {
-            if (!sure)
-            {
-                sure = true;
-                stop.Text = texts[new("ui.menu.stop_sure")];
-                return;
-            }
             job.Stop();
             Resume?.Invoke();
         };
@@ -329,7 +325,6 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             var pad = GameInput.Shared?.Device == Controls.InputDevice.Pad;
             Hint("ui.menu.hint.part", UiTheme.KeyCap(pad ? "LT" : "["), UiTheme.KeyCap(pad ? "RT" : "]"));
         }
-        Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
         Hint("ui.menu.hint.back", Cap("menu_cancel", "Esc"));
     }
 
@@ -347,13 +342,6 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
                 GetViewport().SetInputAsHandled();
                 return;
             }
-        }
-        // the triggers step the parts, once per pull
-        else if (happened is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight } pull)
-        {
-            var side = pull.Axis == JoyAxis.TriggerLeft ? -1 : 1;
-            if (pull.AxisValue > Triggered && _trigger != side) step = _trigger = side;
-            else if (pull.AxisValue <= Triggered && _trigger == side) _trigger = 0;
         }
         if (step == 0) return;
         model.StepPart(step);

@@ -25,6 +25,7 @@ public partial class Main
 
     private void ShowHud(double delta)
     {
+        _hud?.Area(_nav?.AreaName ?? "");
         if (Guest)
         {
             ShowGuestHud();
@@ -37,19 +38,25 @@ public partial class Main
         WorldPos? goalAt = target is null ? null : new WorldPos(target.X, target.Y);
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
+        Guide(_session.Police.Status(Me).Stars == 0);
         if (_hud is null) return;
         _hud.Target(goalAt, Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
             _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if (_driving && !flying && MyVehicle is { } car)
+            _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
+        _hud.Turn(_nav?.Turn);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
         var goal = step is null ? "" : T(step.Title);
         if (stage?.Label is { } label) goal += "\n" + T(label);
-        if ((_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run && Progress(run) is { Length: > 0 } progress) goal += "\n" + progress;
+        var progress = (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run ? Progress(run) : "";
+        _hud.Progress(progress);
+        if (progress.Length > 0) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
@@ -62,7 +69,8 @@ public partial class Main
         var stage = run.Current;
         var parts = new List<string>(5);
         var stages = run.Step.Stages.Length;
-        if (stages > 1) parts.Add(string.Format(T("ui.goal.step"), run.Stage + 1, stages, new string('●', run.Stage + 1) + new string('○', Math.Max(0, stages - run.Stage - 1))));
+        // the goal bar shows a dot per step, as long as they fit
+        if (stages > Gde.Ui.HudText.MaxDots) parts.Add(string.Format(T("ui.goal.step"), run.Stage + 1, stages, new string('●', run.Stage + 1) + new string('○', Math.Max(0, stages - run.Stage - 1))));
         if (stage is { Kind: StageKind.Hold, Seconds: > 0 } && run.Held > 0)
         {
             var filled = Math.Clamp((int)(run.Held / stage.Seconds * 10), 0, 10);

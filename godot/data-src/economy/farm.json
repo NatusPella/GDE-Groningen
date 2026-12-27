@@ -17,6 +17,8 @@
  "machines": [
   { "id": "ploeg", "name": "economy.machine.ploeg", "tasks": ["plough"], "hire": 40, "buy": 600 },
   { "id": "zaaimachine", "name": "economy.machine.zaaimachine", "tasks": ["sow", "fertilise"], "hire": 16, "buy": 500 },
-  { "id": "rooier", "name": "economy.machine.rooier", "tasks": ["harvest"], "hire": 60, "buy": 900 }
+  { "id": "rooier", "name": "economy.machine.rooier", "tasks": ["harvest"], "hire": 60, "buy": 900 },
+  { "id": "cultivator", "name": "economy.machine.cultivator", "tasks": ["cultivate"], "hire": 0, "buy": 1500 },
+  { "id": "spuit", "name": "economy.machine.spuit", "tasks": ["spray"], "hire": 0, "buy": 2600 }
  ]
 }

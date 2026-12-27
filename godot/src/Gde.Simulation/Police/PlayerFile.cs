@@ -49,6 +49,8 @@ internal sealed class PlayerFile
 
     public double SpeedingAt = Never;
     public double DisguisedAt;
+    /// <summary>When a respray last shook the police off.</summary>
+    public double ResprayedAt = Never;
     public readonly bool[] CameraWarned;
     public readonly double[] CameraLast;
 
@@ -101,7 +103,7 @@ internal sealed class PlayerFile
             ["swapped"] = Swapped, ["hasSwapped"] = HasSwapped, ["swappedAt"] = SwappedAt,
             ["calling"] = Calling, ["callAt"] = CallAt, ["callX"] = CallWhere.X, ["callY"] = CallWhere.Y,
             ["callNeedsVehicle"] = CallNeedsVehicle, ["callAppearance"] = CallAppearance,
-            ["speedingAt"] = SpeedingAt, ["knownUntil"] = KnownUntil, ["disguisedAt"] = DisguisedAt, ["cameras"] = cameras,
+            ["speedingAt"] = SpeedingAt, ["knownUntil"] = KnownUntil, ["disguisedAt"] = DisguisedAt, ["resprayedAt"] = ResprayedAt, ["cameras"] = cameras,
         };
     }
 
@@ -123,6 +125,7 @@ internal sealed class PlayerFile
         SpeedingAt = Number("speedingAt");
         KnownUntil = data["knownUntil"].Num(0);
         DisguisedAt = data["disguisedAt"].Num(0);
+        ResprayedAt = data["resprayedAt"].Num(Never);
         foreach (var camera in data["cameras"].Items())
         {
             var i = camera["i"].Int();

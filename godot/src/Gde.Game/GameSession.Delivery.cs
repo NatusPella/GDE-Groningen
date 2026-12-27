@@ -6,6 +6,9 @@ using Gde.Vehicles;
 
 namespace Gde.Game;
 
+/// <summary>The vehicle of a player now stands in the world.</summary>
+public sealed record VehiclePlaced(PlayerId Player, EntityId Entity) : IEvent;
+
 /// <summary>
 /// A bought or delivered vehicle appears beside its owner (garage.js bezorgen): the economy only keeps the books.
 /// One per player stands outside: the one before it goes back to the garage, unless somebody drives it.
@@ -41,7 +44,9 @@ public sealed class VehicleDelivery(VehicleSystem vehicles, Func<double, double,
         var (x, y) = (at.X + Beside, at.Y);
         if (spec.Family == VehicleFamily.Boat && !WaterNear(at, out x, out y)) return false;
         if (_placed.TryGetValue(player.Value, out var old) && vehicles.Find(new EntityId(old)) is { Driver: null }) vehicles.Remove(new EntityId(old));
-        _placed[player.Value] = vehicles.Spawn(vehicle, x, y).Id.Value;
+        var placed = vehicles.Spawn(vehicle, x, y).Id;
+        _placed[player.Value] = placed.Value;
+        context.Publish(new VehiclePlaced(player, placed));
         return true;
     }
 

@@ -93,6 +93,10 @@ public static class MapTests
         Check.Equal(0, pyramid.LevelFor(0.005));
         Check.Equal(pyramid.Levels.Count - 1, pyramid.LevelFor(1));
         foreach (var (x, y) in pyramid.Levels[0].Tiles) Check.That(File.Exists(pyramid.File(0, x, y)), "missing image");
+        Check.That(province.Outline.Count > 0 && province.Sea.Length > 100, "shape");
+        Check.That(province.IsProvinceLand(0, 0) && !province.IsSea(0, 0), "the city is land");
+        Check.That(province.IsSea(0, -40000) && !province.IsProvinceLand(0, -40000), "the Waddenzee is sea");
+        Check.That(!province.IsSea(0, 30000) && !province.IsProvinceLand(0, 30000), "Drenthe is neighbouring land");
         var signs = Signposts.Load(world);
         Check.That(signs.Count > 1000, "signposts");
         Check.Equal(signs.Count, signs.In(-60000, -60000, 80000, 80000).Count());

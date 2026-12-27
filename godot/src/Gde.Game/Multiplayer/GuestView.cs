@@ -183,8 +183,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var sees = rest.Bool();
             if (kind == Gde.Police.PoliceUnitKind.Foot)
             {
-                people.Dress(PoliceFleet + id, outfits.PoliceShirt, outfits.Trousers);
                 people.Set(PoliceFleet + id, grounded(pose.Position), pose.Heading, 3, (int)id);
+                people.Police(PoliceFleet + id);
                 continue;
             }
             var ground = grounded(new WorldPos(pose.Position.X, pose.Position.Y));

@@ -8,7 +8,7 @@ namespace Gde.Game.Release;
 
 /// <summary>
 /// The update notice and the start count in the running game, with their switches. Only an exported program sends
-/// anything; its version comes from the VERSION file that scripts/package.sh writes.
+/// anything; its version comes from the VERSION file that scripts/package.sh writes (<see cref="ReleaseVersion"/>).
 /// </summary>
 public partial class ReleaseNode : Node
 {
@@ -33,8 +33,7 @@ public partial class ReleaseNode : Node
         get
         {
             if (_session is not null) return _session;
-            var path = Path.Combine(GamePaths.Root, "VERSION");
-            var version = System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path).Trim() : "dev";
+            var version = ReleaseVersion.Read(GamePaths.Root);
             var testRun = DisplayServer.GetName() == "headless"
                 || OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--shots") || a.StartsWith("--bench") || a.StartsWith("--demo"));
             var platform = OS.GetName() switch { "Windows" => "windows", "macOS" => "mac", "Linux" => "linux", _ => "" };
@@ -42,6 +41,10 @@ public partial class ReleaseNode : Node
             return _session = new ReleaseSession(active ? new HttpReleaseSource() : null, version, platform);
         }
     }
+
+    /// <summary>The refusals of the JavaScript game, from an imported export.</summary>
+    public static void TakeOver(IReadOnlyDictionary<string, string> localStorage) =>
+        Store(Gde.Settings.JsSettings.Release(Choices, localStorage));
 
     public override void _Process(double delta)
     {

@@ -107,8 +107,10 @@ public partial class Main
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
+        _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
+        _interiors.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
@@ -126,11 +128,12 @@ public partial class Main
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
             _manual && _shots is null && !_demo && _presses.Count == 0 ? new Transit.HttpLiveSource() : null,
             _nav, _audio, () => Me, Send, _hud.SayText));
-        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles), Me, Translate, Send);
+        _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles, _session.Owned.CanPawn), Me, Translate, Send);
         _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
         _sheets.AddChild(_counter);
 
         ConnectHud();
+        SetupTitle(_hud);
         SetupActions();
         _hud.Say("ui.loading");
         _audio.PlayTheme();
@@ -149,6 +152,9 @@ public partial class Main
             Simulation = _session.Simulation, Player = Me, PlayerName = "speler",
             Wallet = _session.Economy.Wallet, Police = _session.Police, Story = _session.Story, Vehicles = _session.Vehicles,
             Saves = _session.Saves,
+            Health = () => _combat!.HealthPercent,
+            Armor = () => _combat!.ArmorPercent,
+            Weapon = () => _combat!.Held,
             DoneText = step => _session.StoryContent.IndexOf(step) is var i && i >= 0 && _session.StoryContent.Steps[i].Done is { } done ? new TextKey(done) : null,
             Identity = _session.Identity,
             Seated = seat => _lan!.PlayAs(seat),
@@ -159,6 +165,8 @@ public partial class Main
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
             Owned = Owned,
+            AreaName = id => _session.PlaceCatalog.Area(id) is { } area ? T(area.Name) : null,
+            AchievementName = id => _session.ProgressCatalog.Find(id) is { } found ? T(found.Title) : null,
             // searching is not a session yet: the page that searches is the one with Stop on it
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
@@ -301,6 +309,8 @@ public partial class Main
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
         TellRoadRage();
+        FollowGears();
+        FollowPicture(delta);
         _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
@@ -313,7 +323,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
-        _transport!.Update(Focus, onFoot, blocked, _hud.Settings.LiveTransit && !Guest, _originX, _originY, delta);
+        _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         if (_nav is not null)
@@ -329,6 +339,7 @@ public partial class Main
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
+        if (_nav is not null) _nav.Airborne = _driving && MyVehicle?.Spec.Family is Gde.Vehicles.VehicleFamily.Plane or Gde.Vehicles.VehicleFamily.Helicopter;
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
     }
 }

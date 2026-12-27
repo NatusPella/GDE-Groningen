@@ -31,13 +31,14 @@ if (!world || !output) throw new Error('usage: node hero_export.mjs <built world
 
 // Surface codes of Gde.World.Surface per material group (plain, brick, glass, metal, tile, lit glass)
 const SURFACE = [0, 12, 0, 0, 5, 0];
-const srgb = (c) => Math.max(0, Math.min(255, Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055) * 255)));
+const srgb = (c) =>
+  Math.max(0, Math.min(255, Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055) * 255)));
 const colour = (r, g, b, group) => (srgb(r) | (srgb(g) << 8) | (srgb(b) << 16) | (SURFACE[group] << 24)) >>> 0;
 
-const models = [];   // { pos: number[9 per triangle], col: number[] }
-const places = [];   // { x, y, y0, angle, near, far }
-const listed = [];   // buildings of the top 5000 by their first point, with what their typology overrides
-const skipped = [];  // { x, y, mode }: buildings by their first point; 1 = near mesh replaced, 2 = drawn by nothing but collision
+const models = []; // { pos: number[9 per triangle], col: number[] }
+const places = []; // { x, y, y0, angle, near, far }
+const listed = []; // buildings of the top 5000 by their first point, with what their typology overrides
+const skipped = []; // { x, y, mode }: buildings by their first point; 1 = near mesh replaced, 2 = drawn by nothing but collision
 const counts = { hero: 0, landmark: 0, covered: 0, province: 0, station: 0, art: 0, listed: 0, failed: 0 };
 
 const add = (model) => {
@@ -45,7 +46,8 @@ const add = (model) => {
   return model.col.length ? models.push(model) - 1 : -1;
 };
 const fromBuilder = (B) => {
-  const pos = [], col = [];
+  const pos = [],
+    col = [];
   B.groups.forEach((g, gi) => {
     for (let t = 0; t < g.p.length; t += 9) {
       for (let k = 0; k < 9; k++) pos.push(g.p[t + k]);
@@ -56,7 +58,23 @@ const fromBuilder = (B) => {
 };
 
 // the city's own icons get the full detail up close, the rest of the hundreds the mass level
-const ICONS = new Set(['martinitoren', 'martinikerk', 'goudkantoor', 'stadhuis', 'hoofdstation', 'euroborg', 'museum', 'groningermuseum', 'forum', 'academiegebouw', 'deraakerk', 'prinsenhof', 'provinciehuis', 'korenbeurs', 'stadsschouwburg']);
+const ICONS = new Set([
+  'martinitoren',
+  'martinikerk',
+  'goudkantoor',
+  'stadhuis',
+  'hoofdstation',
+  'euroborg',
+  'museum',
+  'groningermuseum',
+  'forum',
+  'academiegebouw',
+  'deraakerk',
+  'prinsenhof',
+  'provinciehuis',
+  'korenbeurs',
+  'stadsschouwburg',
+]);
 const cache = new Map();
 function hero(entry, P) {
   const key = `${entry.id}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}${P.rk ? ':' + P.rk : ''}`;
@@ -67,7 +85,8 @@ function hero(entry, P) {
       for (const _ of builder(B, P)) void _; // eslint-disable-line no-unused-vars
       return add(fromBuilder(B));
     };
-    cache.set(key, hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1), far: make(entry.far, 1) });
+    // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
+    cache.set(key, (hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1), far: make(entry.far, 1) }));
   }
   return hit;
 }
@@ -82,12 +101,23 @@ function footprintOf(entry, b, ring) {
   const bx = outlineBox(ring.flat());
   if (!bx) return null;
   let angle = bx.angle;
-  if (entry.angleRef != null && Math.abs(Math.atan2(Math.sin(angle - entry.angleRef), Math.cos(angle - entry.angleRef))) > Math.PI / 2) angle += Math.PI;
+  if (
+    entry.angleRef != null &&
+    Math.abs(Math.atan2(Math.sin(angle - entry.angleRef), Math.cos(angle - entry.angleRef))) > Math.PI / 2
+  )
+    angle += Math.PI;
   const fp = entry.fp ? { ...entry.fp } : { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle };
   const row = stationRowFor(b);
   if (row && row.y0) fp.y0 = row.y0;
-  if (row && row.rects) { fp.rects = row.rects; fp.rk = row.osm; } else if (row && row.mlen) { fp.len = row.mlen; fp.wid = row.mwid; }
-  if (row && Math.abs(Math.atan2(Math.sin(row.angle - fp.angle), Math.cos(row.angle - fp.angle))) > Math.PI / 2) fp.angle += Math.PI;
+  if (row && row.rects) {
+    fp.rects = row.rects;
+    fp.rk = row.osm;
+  } else if (row && row.mlen) {
+    fp.len = row.mlen;
+    fp.wid = row.mwid;
+  }
+  if (row && Math.abs(Math.atan2(Math.sin(row.angle - fp.angle), Math.cos(row.angle - fp.angle))) > Math.PI / 2)
+    fp.angle += Math.PI;
   return fp;
 }
 
@@ -95,20 +125,43 @@ function footprintOf(entry, b, ring) {
 // extra windows stay hidden inside them.
 function edgesOf(ring) {
   let area = 0;
-  for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; area += a[0] * c[1] - c[0] * a[1]; }
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i],
+      c = ring[(i + 1) % ring.length];
+    area += a[0] * c[1] - c[0] * a[1];
+  }
   const sign = area >= 0 ? 1 : -1;
-  const edges = ring.map((a, i) => {
-    const c = ring[(i + 1) % ring.length], dx = c[0] - a[0], dy = c[1] - a[1], len = Math.hypot(dx, dy);
-    return { ax: a[0], ay: a[1], bx: c[0], by: c[1], len, tx: dx / len, ty: dy / len, nx: sign * dy / len, ny: -sign * dx / len, party: false };
-  }).filter((e) => e.len >= 0.05);
+  const edges = ring
+    .map((a, i) => {
+      const c = ring[(i + 1) % ring.length],
+        dx = c[0] - a[0],
+        dy = c[1] - a[1],
+        len = Math.hypot(dx, dy);
+      return {
+        ax: a[0],
+        ay: a[1],
+        bx: c[0],
+        by: c[1],
+        len,
+        tx: dx / len,
+        ty: dy / len,
+        nx: (sign * dy) / len,
+        ny: (-sign * dx) / len,
+        party: false,
+      };
+    })
+    .filter((e) => e.len >= 0.05);
   edges.area = Math.abs(area) / 2;
   return edges;
 }
 
 // The triangles of a geometry of the game, moved by (-x, 0, -y)
 function triangles(geometry, x, y, model = { pos: [], col: [] }) {
-  const p = geometry.attributes.position.array, c = geometry.attributes.color.array;
-  const groups = geometry.groups.length ? geometry.groups : [{ start: 0, count: geometry.attributes.position.count, materialIndex: 0 }];
+  const p = geometry.attributes.position.array,
+    c = geometry.attributes.color.array;
+  const groups = geometry.groups.length
+    ? geometry.groups
+    : [{ start: 0, count: geometry.attributes.position.count, materialIndex: 0 }];
   for (const group of groups) {
     for (let v = group.start; v + 2 < group.start + group.count; v += 3) {
       for (let k = v; k < v + 3; k++) model.pos.push(p[3 * k] - x, p[3 * k + 1], p[3 * k + 2] - y);
@@ -136,7 +189,8 @@ function landmark(b, ring) {
   if (marktKind(b)) geometries = buildMarktGroup(b, {}, ring, edgesOf(ring))?.children.map((mesh) => mesh.geometry);
   else if (hasLandmarkModel(b)) geometries = [buildLandmarkGeometry(b, ring, edgesOf(ring), 0)].filter(Boolean);
   if (!geometries?.length) return false;
-  const x = ring.reduce((s, q) => s + q[0], 0) / ring.length, y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
+  const x = ring.reduce((s, q) => s + q[0], 0) / ring.length,
+    y = ring.reduce((s, q) => s + q[1], 0) / ring.length;
   const model = { pos: [], col: [] };
   for (const geometry of geometries) triangles(geometry, x, y, model);
   twoSided(model);
@@ -152,23 +206,49 @@ setTop5000Street(JSON.parse(data('top5000_straatbeeld.json')));
 
 // The archetypes of the baker (Archetype in BuildingRules.cs) and the roof shapes of Heroes.cs
 const ARCHETYPE = { house: 1, apartments: 2, retail: 3, industrial: 4 };
-const TOP5000_ARCH = { winkel: 'retail', horeca: 'retail', boerderij: 'house', villa: 'house', parkeergarage: 'industrial' };
+const TOP5000_ARCH = {
+  winkel: 'retail',
+  horeca: 'retail',
+  boerderij: 'house',
+  villa: 'house',
+  parkeergarage: 'industrial',
+};
 const ROOF = [null, 'flat', 'gable', 'hip', 'mansard', 'shed', 'sawtooth'];
 
 // A building of the list keeps its footprint; its wall, rhythm, levels and height come from the list, and its silhouette
 // (towers, projections, chimneys) is a model on top (models3d_buildings.js, top5000For and buildTop5000).
 function top5000(b, ring) {
   if (b.landmark || b.model || b.type === 'houseboat') return;
-  const x = (b.bounds[0] + b.bounds[2]) / 2, y = (b.bounds[1] + b.bounds[3]) / 2;
+  const x = (b.bounds[0] + b.bounds[2]) / 2,
+    y = (b.bounds[1] + b.bounds[3]) / 2;
   const top = top5000For(b, x, y);
   if (!top) return;
   const measured = top.spec.dak !== 'flat' && top.nok > 0 && top.goot > 0 && top.nok - top.goot > 1.5;
-  const roof = measured ? (['gable', 'hip', 'mansard'].includes(b.rk) ? b.rk : top.spec.dak === 'hip' ? 'hip' : 'gable') : b.rk || top.spec.dak || null;
-  const arch = top.type === 'fabriek' ? (top.spec.key === 'silo' || top.spec.key === 'hal-modern' ? 'industrial' : 'apartments') : TOP5000_ARCH[top.type] || 'apartments';
+  const roof = measured
+    ? ['gable', 'hip', 'mansard'].includes(b.rk)
+      ? b.rk
+      : top.spec.dak === 'hip'
+        ? 'hip'
+        : 'gable'
+    : b.rk || top.spec.dak || null;
+  const arch =
+    top.type === 'fabriek'
+      ? top.spec.key === 'silo' || top.spec.key === 'hal-modern'
+        ? 'industrial'
+        : 'apartments'
+      : TOP5000_ARCH[top.type] || 'apartments';
   const depth = top5000Depth(top, ['gable', 'hip', 'mansard'].includes(roof));
   listed.push({
-    x: b.pts[0][0], y: b.pts[0][1], wall: top.wallHex ?? -1, frame: top.frameHex ?? -1, levels: top.lv || 0, depth: depth || 0, ridge: top.nok || 0,
-    flags: (top.spec.hal ? 1 : 0) | (top.type !== 'winkel' && top.type !== 'horeca' ? 2 : 0), arch: ARCHETYPE[arch], roof: Math.max(0, ROOF.indexOf(roof)),
+    x: b.pts[0][0],
+    y: b.pts[0][1],
+    wall: top.wallHex ?? -1,
+    frame: top.frameHex ?? -1,
+    levels: top.lv || 0,
+    depth: depth || 0,
+    ridge: top.nok || 0,
+    flags: (top.spec.hal ? 1 : 0) | (top.type !== 'winkel' && top.type !== 'horeca' ? 2 : 0),
+    arch: ARCHETYPE[arch],
+    roof: Math.max(0, ROOF.indexOf(roof)),
     rhythm: [top.rhythm.w, top.rhythm.bay, top.rhythm.hRatio],
   });
   counts.listed++;
@@ -184,20 +264,34 @@ let nearSites = [];
 
 function building(b) {
   const first = b.pts[0];
-  const xs = b.pts.map((p) => p[0]), ys = b.pts.map((p) => p[1]);
+  const xs = b.pts.map((p) => p[0]),
+    ys = b.pts.map((p) => p[1]);
   b.bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   capBuilding(b);
   const skip = (mode) => skipped.push({ x: first[0], y: first[1], mode });
-  if (stedenCovers(b) || nearSites.some((s) => coveredBy(s.site, s.entry, b))) { counts.covered++; skip(2); return; }
+  if (stedenCovers(b) || nearSites.some((s) => coveredBy(s.site, s.entry, b))) {
+    counts.covered++;
+    skip(2);
+    return;
+  }
   const ring = sanitizeFootprint(b.pts).pts;
   if (ring.length < 3) return;
   // a building with its own older model keeps it; a hero matched only by place and size gives way (landmarks3d.js heroOf)
   const entry = heroEntryFor(b);
   if (entry && !(entry.site && (b.model || b.landmark) && hasLandmarkModel(b))) {
     const fp = footprintOf(entry, b, ring);
-    if (fp) { place(entry, fp); counts.hero++; skip(2); return; }
+    if (fp) {
+      place(entry, fp);
+      counts.hero++;
+      skip(2);
+      return;
+    }
   }
-  if (landmark(b, ring)) { counts.landmark++; skip(1); return; }
+  if (landmark(b, ring)) {
+    counts.landmark++;
+    skip(1);
+    return;
+  }
   top5000(b, ring);
 }
 
@@ -214,8 +308,11 @@ for (const file of ['index.json', 'index-provincie.json']) {
     const blob = decodeBlob(new Uint8Array(zlib.inflateRawSync(bytes)));
     const section = blob.sections.find((s) => s.type === SECTION.BUILDINGS);
     if (!section) continue;
-    const ox = 330 + 1000 * blob.i, oy = 75 + 1000 * blob.j;
-    nearSites = siteList.filter((s) => s.site.x > ox - 500 && s.site.x < ox + 1500 && s.site.y > oy - 500 && s.site.y < oy + 1500);
+    const ox = 330 + 1000 * blob.i,
+      oy = 75 + 1000 * blob.j;
+    nearSites = siteList.filter(
+      (s) => s.site.x > ox - 500 && s.site.x < ox + 1500 && s.site.y > oy - 500 && s.site.y < oy + 1500,
+    );
     for (const b of section.rows) {
       const p = b.pts?.[0];
       // a shape is written into every tile it touches; only the tile of its first point draws it
@@ -234,8 +331,14 @@ for (const file of ['index.json', 'index-provincie.json']) {
   for (const h of handles.values()) fs.closeSync(h);
 }
 
-for (const { site, entry } of siteList) { place(entry, { x: site.x, y: site.y, len: site.len, wid: site.wid, angle: site.angle }); counts.province++; }
-for (const s of STATION_SITES) { place(siteEntry(s.type, s.style || {}, s.h), s); counts.station++; }
+for (const { site, entry } of siteList) {
+  place(entry, { x: site.x, y: site.y, len: site.len, wid: site.wid, angle: site.angle });
+  counts.province++;
+}
+for (const s of STATION_SITES) {
+  place(siteEntry(s.type, s.style || {}, s.h), s);
+  counts.station++;
+}
 
 // the art route: on its real spot; the game's nudge off roads and its turn to the nearest road need the live map
 for (const work of KUNSTWERKEN) {
@@ -247,7 +350,11 @@ for (const work of KUNSTWERKEN) {
 
 // --- write
 const out = fs.openSync(output, 'w');
-const record = (size, fill) => { const b = Buffer.alloc(size); fill(b); fs.writeSync(out, b); };
+const record = (size, fill) => {
+  const b = Buffer.alloc(size);
+  fill(b);
+  fs.writeSync(out, b);
+};
 const writeInt = (v) => record(4, (b) => b.writeInt32LE(v));
 fs.writeSync(out, 'GHR2');
 writeInt(models.length);
@@ -259,17 +366,48 @@ for (const m of models) {
   fs.writeSync(out, new Uint8Array(new Uint32Array(m.col).buffer));
 }
 writeInt(places.length);
-for (const p of places) record(32, (b) => { b.writeDoubleLE(p.x, 0); b.writeDoubleLE(p.y, 8); b.writeFloatLE(p.y0, 16); b.writeFloatLE(p.angle, 20); b.writeInt32LE(p.near, 24); b.writeInt32LE(p.far, 28); });
+for (const p of places)
+  record(32, (b) => {
+    b.writeDoubleLE(p.x, 0);
+    b.writeDoubleLE(p.y, 8);
+    b.writeFloatLE(p.y0, 16);
+    b.writeFloatLE(p.angle, 20);
+    b.writeInt32LE(p.near, 24);
+    b.writeInt32LE(p.far, 28);
+  });
 writeInt(skipped.length);
-for (const s of skipped) record(17, (b) => { b.writeDoubleLE(s.x, 0); b.writeDoubleLE(s.y, 8); b.writeUInt8(s.mode, 16); });
+for (const s of skipped)
+  record(17, (b) => {
+    b.writeDoubleLE(s.x, 0);
+    b.writeDoubleLE(s.y, 8);
+    b.writeUInt8(s.mode, 16);
+  });
 writeInt(listed.length);
 for (const l of listed) {
   record(51, (b) => {
-    b.writeDoubleLE(l.x, 0); b.writeDoubleLE(l.y, 8); b.writeInt32LE(l.wall, 16); b.writeInt32LE(l.frame, 20); b.writeInt32LE(l.levels, 24);
-    b.writeFloatLE(l.depth, 28); b.writeFloatLE(l.ridge, 32); b.writeUInt8(l.flags, 36); b.writeUInt8(l.arch, 37); b.writeUInt8(l.roof, 38);
-    l.rhythm.forEach((v, i) => b.writeFloatLE(v, 39 + 4 * i));
+    b.writeDoubleLE(l.x, 0);
+    b.writeDoubleLE(l.y, 8);
+    b.writeInt32LE(l.wall, 16);
+    b.writeInt32LE(l.frame, 20);
+    b.writeInt32LE(l.levels, 24);
+    b.writeFloatLE(l.depth, 28);
+    b.writeFloatLE(l.ridge, 32);
+    b.writeUInt8(l.flags, 36);
+    b.writeUInt8(l.arch, 37);
+    b.writeUInt8(l.roof, 38);
+    l.rhythm.forEach((v, i) => {
+      b.writeFloatLE(v, 39 + 4 * i);
+    });
   });
 }
 fs.closeSync(out);
 for (const [message, n] of failures) console.error(`hero export: ${n}x ${message}`);
-console.log(JSON.stringify({ ...counts, models: models.length, modelTriangles: total, places: places.length, buildings: seen.size }));
+console.log(
+  JSON.stringify({
+    ...counts,
+    models: models.length,
+    modelTriangles: total,
+    places: places.length,
+    buildings: seen.size,
+  }),
+);

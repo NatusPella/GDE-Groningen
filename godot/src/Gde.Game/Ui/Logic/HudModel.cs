@@ -16,6 +16,10 @@ public struct HudInput
     public int Stars;
     public PolicePhase Phase;
     public int? Health;
+    public int? Armor;
+    /// <summary>The weapon in the hand, with what is loaded; null for bare hands.</summary>
+    public string? Weapon;
+    public int Rounds;
     public double? ClockMinutes;
     public int? Kmh;
     public TextKey? Objective;
@@ -40,12 +44,13 @@ public readonly record struct Invite(int Id, bool IsJob, TextKey Title);
 /// </summary>
 public sealed class HudModel(PlayerId player)
 {
-    public const double MoneyShow = 4, PeekShow = 4, ClockShow = 4, HealthShow = 4, HelpShow = 8, InviteSeconds = 15;
+    public const double MoneyShow = 4, PeekShow = 4, ClockShow = 4, HelpShow = 8, InviteSeconds = 15;
     public const int LowHealth = 30;
     private const double Never = 1e9;
 
-    private double _moneyAge = Never, _peekAge = Never, _clockAge = Never, _healthAge = Never, _helpAge;
+    private double _moneyAge = Never, _peekAge = Never, _clockAge = Never, _helpAge;
     private bool _seen;
+    private readonly HashSet<TextKey> _taught = [];
 
     public PlayerId Player { get; } = player;
     /// <summary>What a finished step says, for the steps that say something.</summary>
@@ -54,6 +59,8 @@ public sealed class HudModel(PlayerId player)
     public NoticeQueue Notices { get; } = new() { Rhythm = new NoticeRhythm() };
     public HudInput Input { get; private set; }
     public HudVisibility Visible { get; private set; }
+    /// <summary>What the money changed by, while the change is still news; else 0.</summary>
+    public long MoneyDelta { get; private set; }
     public Invite? Invite { get; private set; }
     public double InviteLeft { get; private set; }
 
@@ -65,11 +72,15 @@ public sealed class HudModel(PlayerId player)
         var last = Input;
         if (_seen)
         {
-            if (input.Money != last.Money) _moneyAge = 0;
-            if (input.Health != last.Health) _healthAge = 0;
+            if (input.Money != last.Money)
+            {
+                _moneyAge = 0;
+                MoneyDelta = input.Money - last.Money ?? 0;
+            }
             if (Hour(input.ClockMinutes) != Hour(last.ClockMinutes)) _clockAge = 0;
         }
-        if (input.Help != last.Help) _helpAge = 0;
+        // a key hint is said once: going from walking to driving and back does not repeat it (ADR 0096)
+        if (input.Help != last.Help) _helpAge = input.Help is { } help && !_taught.Add(help) ? Never : 0;
         _seen = true;
         Input = input;
         Notices.Clock = input.ClockMinutes;
@@ -81,7 +92,8 @@ public sealed class HudModel(PlayerId player)
         {
             Money = input.Money is not null && !minimal && (all || peek || _moneyAge < MoneyShow),
             Stars = input.Stars > 0,
-            Health = input.Health is { } hp && (all || hp <= LowHealth || (!minimal && _healthAge < HealthShow)),
+            // health is there while it is not whole (route B): nothing to see means nothing wrong
+            Health = input.Health is { } hp && (all || hp <= LowHealth || (!minimal && (hp < 100 || input.Armor > 0 || input.Weapon is not null))),
             Clock = input.ClockMinutes is not null && !minimal && (all || peek || _clockAge < ClockShow),
             Speed = input.Kmh is not null,
             Objective = input.Objective is not null || input.ObjectiveText is { Length: > 0 },
@@ -89,11 +101,12 @@ public sealed class HudModel(PlayerId player)
             Help = input.Help is not null && !minimal && (all || _helpAge < HelpShow),
         };
 
+        if (_moneyAge >= MoneyShow) MoneyDelta = 0;
+
         if (held) return;
         _moneyAge += delta;
         _peekAge += delta;
         _clockAge += delta;
-        _healthAge += delta;
         _helpAge += delta;
         Notices.Tick(delta);
         if (Invite is not null && (InviteLeft -= delta) <= 0) Invite = null;

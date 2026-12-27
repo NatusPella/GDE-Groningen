@@ -55,6 +55,13 @@ public sealed class UiSystems
     /// <summary>This side shows somebody else's game: no saving or loading.</summary>
     public Func<bool>? Guest { get; init; }
     public Func<int>? Health { get; init; }
+    /// <summary>The Dutch name of an area and of an achievement, for the big moments.</summary>
+    public Func<string, string?>? AreaName { get; init; }
+    public Func<string, string?>? AchievementName { get; init; }
+
+    public Func<int>? Armor { get; init; }
+    /// <summary>Name and loaded rounds of the weapon in the hand; null for bare hands.</summary>
+    public Func<(string Name, int Rounds)?>? Weapon { get; init; }
     /// <summary>The ids of what this player owns: boerderij, snack, winkels, woningen, club.</summary>
     public Func<IEnumerable<string>>? Owned { get; init; }
     /// <summary>The nearest things to do, for "Nu".</summary>

@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Game.Audio;
 using Gde.Places;
+using Gde.Terrain;
 using Gde.Vehicles;
 
 namespace Gde.Game;
@@ -25,6 +26,13 @@ public partial class Main
 
         public WorldPos? Station(int station) => Session.Trains?.Plan.Stations is { } all && station >= 0 && station < all.Count && all[station].InWorld
             ? new WorldPos(all[station].Position.X, all[station].Position.Y) : null;
+
+        public WorldPos? Lock(long id)
+        {
+            for (var i = 0; i < (Session.Locks?.Count ?? 0); i++)
+                if (Session.Locks!.View(i).Lock is var found && found.Id == id) return new WorldPos(found.X, found.Y);
+            return null;
+        }
 
         public WorldPos? Crossing(int crossing) => Session.Trains?.Crossing(crossing).Site is { } site ? new WorldPos(site.X, site.Y) : null;
 
@@ -76,10 +84,13 @@ public partial class Main
         if (!_driving || spec?.Family is VehicleFamily.Plane or VehicleFamily.Helicopter) return null;
         var drive = Driving();
         var slip = MyVehicle is { } own ? Math.Clamp(Math.Sqrt(own.DriftX * own.DriftX + own.DriftY * own.DriftY) / 8, 0, 1) : 0;
-        var surface = RoadSurface.Asphalt;
-        if (_session.World.Terrain?.SurfaceAt(_x, _y) == Gde.Vehicles.Surface.Grass) surface = RoadSurface.Grass;
-        // the old centre is paved with klinkers
-        else if (Focus.DistanceTo(GroteMarkt) < 500) surface = RoadSurface.Cobbles;
+        var surface = _session.World.Terrain?.KindAt(_x, _y) switch
+        {
+            GroundKind.Paving => RoadSurface.Cobbles,
+            GroundKind.Unpaved => RoadSurface.Path,
+            GroundKind.Grass => RoadSurface.Grass,
+            _ => RoadSurface.Asphalt,
+        };
         return new VehicleSound(EngineOf(spec), _speed, spec?.TopSpeed is > 0 and var top ? top : 40, drive.Throttle, slip, surface,
             Held("vehicle_horn"), spec?.Family != VehicleFamily.Bicycle);
     }
@@ -144,11 +155,10 @@ public partial class Main
     private string StepSurface(bool indoors, double rain)
     {
         if (indoors) return (_session.Interiors.InsideOf(Me) % 3) switch { 0 => "tile", 1 => "parquet", _ => "carpet" };
-        var surface = _session.World.Terrain?.SurfaceAt(_walkX, _walkY);
-        if (surface is Gde.Vehicles.Surface.Water) return "wet";
-        if (surface == Gde.Vehicles.Surface.Grass) return "gras";
-        if (rain > 0.25) return "wet";
-        return Focus.DistanceTo(GroteMarkt) < 500 ? "klinkers" : "asfalt";
+        if (_session.World.Terrain?.KindAt(_walkX, _walkY) is not { } kind) return "asfalt";
+        if (kind == GroundKind.Water) return "wet";
+        if (kind != GroundKind.Grass && rain > 0.25) return "wet";
+        return GroundSound.Feet(kind);
     }
 
     private void ShowNowPlaying(TextKey channel, string title) => _hud?.SayText($"{T(channel)} · {title}");

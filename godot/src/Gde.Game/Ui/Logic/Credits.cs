@@ -17,7 +17,8 @@ public static partial class Credits
             "credits.map.borders", "credits.map.traffic", "credits.map.mapillary"],
         ["credits.head.music", "credits.music", "credits.martini"],
         ["credits.head.models", "credits.models.quaternius", "credits.models.animations"],
-        ["credits.head.software", "credits.software.godot", "credits.software.dotnet", "credits.software.font", "credits.software.glyphs",
+        ["credits.head.software", "credits.software.godot", "credits.software.dotnet", "credits.software.font",
+            "credits.software.font_barlow", "credits.software.font_logo", "credits.software.glyphs",
             "credits.software.icons"],
         ["credits.head.licences", "credits.licences"],
     ];

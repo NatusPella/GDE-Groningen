@@ -1,6 +1,8 @@
 using Gde.Core;
+using Gde.Moves;
 using Gde.Vehicles;
 using Gde.World;
+using Gde.Game.Settings;
 using Godot;
 
 namespace Gde.Game;
@@ -12,6 +14,8 @@ public partial class Main
     private double _walkX, _walkY, _walkZ, _cameraYaw, _cameraPitch = 0.35, _walkSpeed;
     private double _x, _y, _z, _heading, _speed, _previousX, _previousY, _previousHeading, _travelled, _autoSpeed = 25;
     private bool _driving;
+    // in a seat of the simulation, so that getting out is noticed
+    private bool _seated;
 
     private double FocusX => _driving ? _x : _walkX;
     private double FocusY => _driving ? _y : _walkY;
@@ -33,7 +37,7 @@ public partial class Main
         AddChild(_walker);
         _car = new Node3D();
         // in a benchmark run the route drives this car instead of the simulation
-        if (!_manual) _car.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.8f, 1.2f, 4.2f) }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.05f, 0.05f) } });
+        if (!_manual) _car.AddChild(RouteCar());
         AddChild(_car);
 
         if (atHome)
@@ -41,9 +45,11 @@ public partial class Main
             StartAtHome();
             return;
         }
-        (_x, _y) = (x, y);
-        _z = _walkZ = _session.World.GroundHeight(x, y);
-        (_walkX, _walkY) = (x + 2.5, y);
+        // a place inside a building (a shop's map point) would show nothing but the inside of its walls
+        _session.World.Terrain!.OpenSpot(x, y, 2.5, out var car, out var walker);
+        (_x, _y) = (car.X, car.Y);
+        _z = _walkZ = _session.World.GroundHeight(car.X, car.Y);
+        (_walkX, _walkY) = (walker.X, walker.Y);
         var (from, next) = (_route.At(0), _route.At(8));
         _heading = _cameraYaw = Math.Atan2(next.X - from.X, next.Y - from.Y);
         (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
@@ -54,6 +60,13 @@ public partial class Main
         _session.Simulation.Enqueue(new MoveCommand(Me, new WorldPos(_x, _y), Math.PI / 2 - _heading));
         if (args.ContainsKey("--at")) _driving = false;
         else _session.Simulation.Enqueue(new EnterVehicle(Me, own.Id));
+    }
+
+    private MeshInstance3D RouteCar()
+    {
+        var car = new MeshInstance3D { Mesh = VehicleModels.Models.Mesh(_session.VehicleCatalog["mug"]) };
+        VehicleModels.Models.Apply(car, OwnPaint);
+        return car;
     }
 
     private void StartAtHome()
@@ -105,13 +118,15 @@ public partial class Main
     /// <summary>What the player wants this tick.</summary>
     private void Steer()
     {
+        // before anything is sent: a move from the old seat would undo the spot the simulation chose
+        if (MyVehicle is null) LeaveVehicle();
         if (_craft is not null && (_craft.Craft is not null || _craft.Balloon is not null))
             _craft.BeforeTick();
         else if (MyVehicle is not null)
         {
             var (throttle, steer, brake) = Driving();
             var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
-            Send(new DriveCommand(Me, HeldThrottle(throttle, brake), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
+            Send(Drive(MyVehicle.Spec.Family, HeldThrottle(throttle, brake), steer, brake, arm, bucket));
         }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
@@ -123,7 +138,7 @@ public partial class Main
         if (!_manual) return;
         if (MyVehicle is { } mine)
         {
-            _driving = true;
+            _driving = _seated = true;
             var blend = _accumulator / Simulation.TickSeconds;
             var heading = Math.PI / 2 - mine.Heading;
             _x = _previousX + (mine.X - _previousX) * blend;
@@ -131,18 +146,21 @@ public partial class Main
             _z = mine.Z;
             _heading = _previousHeading + Math.IEEERemainder(heading - _previousHeading, Math.Tau) * blend;
             _speed = mine.Speed;
-            _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * 0.15);
+            _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * Handling.Recenter(_options.CameraBack));
             return;
         }
-        if (_driving)
-        {
-            // out of the vehicle, however that happened
-            _driving = false;
-            _speed = 0;
-            (_walkX, _walkY, _walkZ) = (_x + Math.Cos(_heading) * 1.8, _y - Math.Sin(_heading) * 1.8, _z);
-        }
+        LeaveVehicle();
         if (Carried && _session.Simulation.Find(Me) is { } player)
             (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);
+    }
+
+    // out of the vehicle, however that happened: the simulation knows where there was room (or water to swim in)
+    private void LeaveVehicle()
+    {
+        if (!_seated || _session.Simulation.Find(Me) is not { } player) return;
+        _seated = _driving = false;
+        _speed = 0;
+        (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);
     }
 
     private void FollowRoute(double delta)
@@ -150,6 +168,7 @@ public partial class Main
         _travelled += _autoSpeed * Math.Min(delta, 0.05);
         (_x, _y) = _route.At(_travelled);
         _z = _session.World.GroundHeight(_x, _y);
+        _car.Rotation = new Vector3(0, (float)_heading, 0);
         var ahead = _route.At(_travelled + 6);
         var target = Math.Atan2(ahead.X - _x, ahead.Y - _y);
         _heading += Math.IEEERemainder(target - _heading, Math.Tau) * Math.Min(1, delta * 6);
@@ -163,7 +182,9 @@ public partial class Main
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
         if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
-        _camera.Fov = _fov;
+        var fov = _fov + (_driving ? (float)Handling.SpeedFov(_speed, _options) : 0);
+        _camera.Fov = fov;
+        if (_combat is not null) _combat.Fov = fov;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);
@@ -174,13 +195,20 @@ public partial class Main
         if (EyeCamera()) return;
         var yaw = _manual ? _cameraYaw : _heading;
         var body = _driving ? _car.Position : _walker.Position;
-        var distance = _driving || OnTrain || OnBus || OnJourney ? 14f : 6f;
+        var distance = (_driving || OnTrain || OnBus || OnJourney ? 14f : 6f) * (float)_options.CameraDistance;
         var pitch = _manual ? _cameraPitch : 0.46;
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * 1.2f;
         var wanted = pivot + back * distance;
         var eased = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         _camera.Position = Unblocked(pivot, eased);
+        // nor does it hang in a vehicle: it looks over it
+        if (_manual)
+        {
+            var at = _camera.Position;
+            var clear = (float)OnFoot.AboveVehicles(at.X + _originX, at.Z + _originY, at.Y, Solids(at.X + _originX, at.Z + _originY));
+            if (clear > at.Y) _camera.Position = Unblocked(pivot, new Vector3(at.X, clear, at.Z));
+        }
         // the camera never goes under the ground behind the player, and hovers above water
         var terrain = _session.World.Terrain!;
         double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
@@ -194,7 +222,7 @@ public partial class Main
     private void Relocate(WorldPos to)
     {
         if (MyVehicle is not null) Send(new ExitVehicle(Me));
-        _driving = false;
+        _driving = _seated = false;
         _speed = 0;
         (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
         _ready = false;
@@ -205,7 +233,7 @@ public partial class Main
     private void AfterLoad()
     {
         var player = _session.Simulation.Join(Me, "speler");
-        _driving = MyVehicle is not null;
+        _driving = _seated = MyVehicle is not null;
         if (MyVehicle is { } mine) (_x, _y, _z, _heading) = (mine.X, mine.Y, mine.Z, Math.PI / 2 - mine.Heading);
         else
         {

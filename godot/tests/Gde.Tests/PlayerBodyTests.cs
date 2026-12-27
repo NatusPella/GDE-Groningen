@@ -72,6 +72,17 @@ public static class PlayerBodyTests
     }
 
     [Test]
+    public static void SomebodyLetOutOfASunkCarSwims()
+    {
+        // under the surface, where VehicleSystem puts them when the car has gone down
+        var body = Body(520, 300, -3.7);
+        Run(body, 1, 0, pace: 0);
+        Check.Equal(WaterState.Swimming, body.Water, "in the water");
+        Check.That(Math.Abs(body.Z + 2.3) < 0.01, $"at the surface, {body.Z}");
+        Check.That(body.Stance.Height < 0.01, $"not above it, {body.Stance.Height}");
+    }
+
+    [Test]
     public static void BodyClimbsOutAtTheQuayOnJump()
     {
         var body = Body(498, 300);
@@ -157,6 +168,20 @@ public static class PlayerBodyTests
     }
 
     [Test]
+    public static void BodyWalksAlongAVehicleNotThroughIt()
+    {
+        var body = Body(470, 300);
+        // a car across the way, its side to the west
+        Solid[] car = [new(475, 300, Math.PI / 2, 2, 1, 0, 1.6)];
+        for (var i = 0; i < 5 * 30; i++) body.Step(Tick, new WalkInput(East, 2.4, false, false, false, false), [], car);
+        Check.That(body.X is > 473 and < 473.71, $"against its side, {body.X}");
+        // it stops on top of somebody standing
+        body.Place(475.5, 300, 0);
+        body.Step(Tick, new WalkInput(East, 0, false, false, false, false), [], car);
+        Check.That(body.X >= 476.29, $"stepped out of it, {body.X}");
+    }
+
+    [Test]
     public static void HazardsHurtALongSwimAndAHardLanding()
     {
         var ground = Ground();
@@ -164,14 +189,22 @@ public static class PlayerBodyTests
         sim.Add(new WalkerHazardSystem(ground, new VehicleSystem(VehicleTests.Catalog(), ground, null!)));
         sim.Join(One, "speler1");
         sim.Enqueue(new MoveCommand(One, new WorldPos(520, 300, -2.3), 0));
-        var exhausted = 0.0;
+        int splashes = 0, tired = 0;
         for (var i = 0; i < 160 * 30; i++)
         {
             sim.Step();
             foreach (var e in sim.LastEvents)
-                if (e is DamagePlayer { Kind: DamageKind.Exhaustion } d) exhausted += d.Amount;
+                if (e is PlayerSwimming swim) _ = swim.Exhausted ? tired++ : splashes++;
         }
-        Check.That(exhausted is > 14 and <= 22, $"2 per second after 150 s, {exhausted}");
+        Check.That(splashes == 1 && tired == 1, $"one splash and tired once after 150 s, {splashes} {tired}");
+        sim.Enqueue(new MoveCommand(One, new WorldPos(450, 300), 0));
+        var left = 0;
+        for (var i = 0; i < 2; i++)
+        {
+            sim.Step();
+            left += sim.LastEvents.OfType<PlayerLeftWater>().Count();
+        }
+        Check.Equal(1, left, "out again");
         sim.Enqueue(new HardLanding(One, 11));
         sim.Step();
         Check.That(sim.LastEvents.OfType<DamagePlayer>().Any(d => d.Kind == DamageKind.Fall && Math.Abs(d.Amount - 22.5) < 0.01), "fall damage");

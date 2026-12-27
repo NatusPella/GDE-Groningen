@@ -188,6 +188,53 @@ public static class VehicleTests
     }
 
     [Test]
+    public static void GettingOutTakesTheFreeSideNotTheWall()
+    {
+        var world = new TestWorld();
+        var (sim, vehicles) = New(world);
+        var v = Drive(sim, vehicles, "mug");
+        // a wall close along the left (north, the car faces east): nearer than the spot beside that door
+        world.Walls.Add(new Obstacle(-10, v.Spec.Radius + 0.2, 10, v.Spec.Radius + 0.2));
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        var at = sim.Find(One)!.Position;
+        Check.That(v.SeatOf(One) < 0 && at.Y < -v.Spec.Radius, $"not on the free side: {at.X} {at.Y}");
+    }
+
+    [Test]
+    public static void GettingOutNeverLandsInAnotherVehicle()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "mug");
+        var side = v.Spec.Radius * 2 + 0.3;
+        var left = vehicles.Spawn("mug", 0, side);
+        var right = vehicles.Spawn("mug", 0, -side);
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        var at = sim.Find(One)!.Position;
+        Check.That(v.SeatOf(One) < 0 && Math.Abs(at.X) > v.Spec.Length / 2 && Math.Abs(at.Y) < 0.1,
+            $"behind or in front, not in {left.Y} or {right.Y}: {at.X} {at.Y}");
+    }
+
+    [Test]
+    public static void ALateMoveFromTheSeatDoesNotUndoGettingOut()
+    {
+        var (sim, vehicles) = New();
+        var v = Drive(sim, vehicles, "mug");
+        var seat = sim.Find(One)!.Position;
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        var spot = sim.Find(One)!.Position;
+        // a guest that has not heard of it yet
+        sim.Enqueue(new MoveCommand(One, seat, 0));
+        sim.Step();
+        Check.Equal(spot, sim.Find(One)!.Position);
+        sim.Enqueue(new MoveCommand(One, new WorldPos(v.X, v.Y + 4), 0));
+        sim.Step();
+        Check.Equal(new WorldPos(v.X, v.Y + 4), sim.Find(One)!.Position);
+    }
+
+    [Test]
     public static void NoEnteringFromAfarAndNoLeavingAtSpeed()
     {
         var (sim, vehicles) = New();
@@ -270,6 +317,54 @@ public static class VehicleTests
         sim.Enqueue(new DriveCommand(Two, Throttle: 1));
         Run(sim, 10);
         Check.That(boat.X > 20, "boat went ashore");
+    }
+
+    [Test]
+    public static void ACarOverTheEdgeFallsFloatsAndSinks()
+    {
+        var (sim, vehicles) = New(new TestWorld { WaterFromX = 5 });
+        var v = Drive(sim, vehicles, "statig");
+        v.Speed = 25;
+        var splashed = false;
+        for (var i = 0; i < 90 && !splashed; i++)
+        {
+            sim.Step();
+            splashed = sim.LastEvents.OfType<PlayerPlunged>().Any(p => p.Player == One);
+        }
+        Check.That(splashed && v.Sink == SinkPhase.Floating && v.Wrecked, "no splash");
+        Check.That(v.Z < -2.3 && v.Z > -3.2, $"floats at the water, not on it at street height: {v.Z}");
+        Check.Equal((PlayerId?)One, v.Driver, "still inside while it floats");
+        Run(sim, 6);
+        Check.Equal(SinkPhase.Sunk, v.Sink);
+        Check.That(v.Z < -4.5, $"not under: {v.Z}");
+        Check.Equal((PlayerId?)null, v.Driver);
+        Check.Equal(-2.3, sim.Find(One)!.Position.Height, "let out at the surface");
+        sim.Enqueue(new EnterVehicle(One, v.Id));
+        sim.Step();
+        Check.Equal((PlayerId?)null, v.Driver, "a sunk car cannot be entered");
+    }
+
+    [Test]
+    public static void TheExitKeyGetsOutOfASinkingCarAndABikeLetsGoAtOnce()
+    {
+        var (sim, vehicles) = New(new TestWorld { WaterFromX = 5 });
+        var v = Drive(sim, vehicles, "statig");
+        v.Speed = 25;
+        Run(sim, 1.5);
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        Check.Equal((PlayerId?)null, v.Driver, "still inside");
+        Check.Equal(-2.3, sim.Find(One)!.Position.Height, "into the water, not onto it at street height");
+        var saved = sim.Save();
+        sim.Load(saved);
+        Check.That(vehicles.Vehicles[0].Sink != SinkPhase.None, "sinking was not saved");
+
+        var (other, bikes) = New(new TestWorld { WaterFromX = 5 });
+        var bike = Drive(other, bikes, bikes.Catalog.All.First(s => s.TwoWheeled).Id);
+        bike.Speed = 15;
+        Run(other, 2);
+        Check.That(bike.Sink != SinkPhase.None, "bike stayed dry");
+        Check.Equal((PlayerId?)null, bike.Driver, "stayed on the bike");
     }
 
     [Test]

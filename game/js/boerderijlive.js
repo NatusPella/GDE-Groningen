@@ -5,8 +5,8 @@
 // geslaagde verkoop of aflevering telt de kilo's mee; de bonus gaat via loopbaanVerdien, nooit met world.money +=.
 //
 // Samen spelen: de boerderij is van wie speelt, op zijn eigen apparaat. Een gast ziet zijn gewassen en contracten met de klok van de
-// host meelopen (boerderijTijd op het gastpad, #471); verkopen en afleveren doet hij in zijn eigen spel, want in de wereld van de
-// ander kan dat niet (boerderijui.js verbergt de loonwerker-leverknop voor een gast). De bonus van een contract is van de eigen boerderij
+// host meelopen (boerderijTijd op het gastpad, #471); oogsten en afleveren gaat via de loonwerker, met zijn
+// eigen geld en eigen opslag, net als bij wie het spel opende (ADR 0069). De bonus van een contract is van de eigen boerderij
 // en gaat niet naar de gasten van de sessie (deel: false); de gewone verkoop deelt zoals alle verdiensten.
 
 import { devWarn } from './devwarn.js';

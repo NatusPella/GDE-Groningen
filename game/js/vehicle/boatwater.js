@@ -5,7 +5,7 @@
 import { normalizeAngle, clamp, keepBoatOffShore, boatDryPoints } from '../util.js';
 import { waterClearance, waterChannelPoints } from '../waterindex.js';
 import { waterAt, airDraftOf, passesUnder, bargeWater, bargeWaterAt, meanWidth, boatFitsWater, BARGE_MIN_CLEAR } from '../waterlevels.js';
-import { getMovableBridges, boatNeedsOpening, boatFrame } from '../movablebridges.js';
+import { getMovableBridges, boatNeedsOpening, boatFrame, deckShutFor, shutLeafAt, waitsForRoad } from '../movablebridges.js';
 import { lockGateStop, sluisNear } from '../sluizen.js';
 import { countryRect, rectOutside } from '../countryfield.js';
 import { wijkProfileAt } from '../trafficfleet.js';
@@ -230,10 +230,14 @@ function lowBridgeAt(map, v, x, y) {
 export const isShip = (v) => v.model.kind === 'zeeschip' || v.model.kind === 'sleper';
 const isBarge = (v) => v.model.kind === 'binnenvaart' || isShip(v);
 const bargeClear = (v) => Math.max(BARGE_MIN_CLEAR, (v.model.wid || 0) / 2 + 2.5);
-// ...along a line, sampled every 3 m (a deck is 5 m or more wide)
+// ...along a line, sampled every 3 m (a deck is 5 m or more wide). A movable bridge that has to stay shut for the road counts for
+// every boat that does not fit under it; the fixed decks only stop the big ones (isBarge)
 function lowBridgeRay(map, v, x0, y0, x1, y1) {
-  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 3));
-  for (let i = 0; i <= n; i++) if (lowBridgeAt(map, v, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return true;
+  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 3)), big = isBarge(v);
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+    if (deckShutFor(v, x, y) || (big && lowBridgeAt(map, v, x, y))) return true;
+  }
   return false;
 }
 
@@ -368,6 +372,7 @@ function boatWaitsForPassage(v) {
   for (const b of getMovableBridges()) {
     if (Math.abs(b.x - v.x) > b.len / 2 + 90 || Math.abs(b.y - v.y) > b.len / 2 + 90) continue;
     if (b.boats.has(v)) return true;
+    if (waitsForRoad(b) && boatNeedsOpening(v, b) && boatFrame(b, v).w < 70) return true;
     if (b.state !== 'closed' && b.state !== 'closing' && b.state !== 'up' && boatNeedsOpening(v) && boatFrame(b, v).w < 70) return true;
   }
   return false;
@@ -428,7 +433,7 @@ export function updateBoatAI(v, dt, map, world, rng = Math.random) {
   const feel = (a) => {
     const fx = v.x + Math.cos(v.angle + a) * reach, fy = v.y + Math.sin(v.angle + a) * reach;
     // a bridge too low for a barge counts as a bank
-    if (barge && !under) {
+    if (!under) {
       // from the bow, far enough to stop in front of the bridge
       const bx = v.x + Math.cos(v.angle) * v.model.len / 2, by = v.y + Math.sin(v.angle) * v.model.len / 2;
       const look = 6 + Math.abs(v.speed) * 2.5 + v.speed * v.speed / (2 * (v.model.brake || 0.5));
@@ -485,11 +490,18 @@ export function updateBoatAI(v, dt, map, world, rng = Math.random) {
   if (lockGateStop(v, px, py, pa)) { v.x = px; v.y = py; v.angle = pa; v.speed = 0; v.driftX = 0; v.driftY = 0; }
   // hard stop for a barge at a bridge it does not clear (the feelers brake it
   // in time; this catches a turn that swings the hull into the deck)
-  if (barge && !under && (v.x !== px || v.y !== py || v.angle !== pa)) {
+  if (!under && (v.x !== px || v.y !== py || v.angle !== pa)) {
     const hull = (x, y, a) => lowBridgeRay(map, v, x - Math.cos(a) * v.model.len / 2, y - Math.sin(a) * v.model.len / 2, x + Math.cos(a) * v.model.len / 2, y + Math.sin(a) * v.model.len / 2);
     if (hull(v.x, v.y, v.angle) && !hull(px, py, pa)) {
       v.x = px; v.y = py; v.angle = pa; v.speed = 0; v.driftX = 0; v.driftY = 0;
       if (!chasing) { v.waypoint = pickBoatWaypoint(v, rng, map); v.waypointTimer = BOAT_WAYPOINT_MIN; }
     }
+  }
+  // under one part of a bridge (the stop above is off then, so it can sail out): its bow still does not run into the next shut leaf,
+  // that would be a blow that shuts the road for minutes (bridgehitworld.js)
+  if (under && (v.x !== px || v.y !== py || v.angle !== pa)) {
+    const half = (Math.sign(v.speed) || 1) * v.model.len / 2;
+    const nose = (x, y, a) => shutLeafAt(v, x + Math.cos(a) * half, y + Math.sin(a) * half);
+    if (nose(v.x, v.y, v.angle) && !nose(px, py, pa)) { v.x = px; v.y = py; v.angle = pa; v.speed = 0; v.driftX = 0; v.driftY = 0; }
   }
 }

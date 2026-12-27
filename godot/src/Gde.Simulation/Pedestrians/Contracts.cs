@@ -20,6 +20,8 @@ public interface IPedestrianEnvironment
     double GreetFactor(PlayerId player) => 1;
     /// <summary>The chance that somebody stares at this player instead of greeting.</summary>
     double StareChance(PlayerId player) => 0;
+    /// <summary>The region here for the talk on the street (regioleven.js), "stad" when there is none.</summary>
+    string Region(WorldPos where) => "stad";
     /// <summary>Walkers extra around this spot because something is on.</summary>
     int ExtraWalkers(WorldPos where) => 0;
 }
@@ -38,13 +40,19 @@ public sealed class PedestrianEnvironment : IPedestrianEnvironment
     public int ExtraWalkers(WorldPos where) => Extra;
 }
 
-/// <summary>A moving vehicle. Heading in radians, atan2(dy, dx) in the world frame.</summary>
+/// <summary>
+/// A moving vehicle. Heading in radians, atan2(dy, dx) in the world frame. <paramref name="Hits"/>: at speed it runs
+/// people over (<see cref="RunOverSystem"/>), so they are not moved out of its way first.
+/// </summary>
 public readonly record struct Obstacle(double X, double Y, double Heading, double Speed, double HalfLength, double HalfWidth, bool Horn, bool OffRoad);
 
 public interface IPedestrianObstacles
 {
     /// <summary>Writes the vehicles into the buffer and returns how many.</summary>
     int CopyTo(Span<Obstacle> buffer);
+
+    /// <summary>Writes the boxes of the vehicles that stand still, which walkers go round, and returns how many.</summary>
+    int CopySolids(Span<Gde.Moves.Solid> buffer) => 0;
 }
 
 public enum DisturbanceKind { Gunshot, Explosion, Crash, Assault, Theft }

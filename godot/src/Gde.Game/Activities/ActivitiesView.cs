@@ -74,6 +74,9 @@ public sealed partial class ActivitiesView : Node3D
         }
     }
 
+    /// <summary>The model of the ghost: that of the vehicle driven, out of this catalogue.</summary>
+    public void ShapeGhost(Gde.Vehicles.VehicleCatalog catalog, Func<Gde.Vehicles.VehicleSpec?> vehicle) => (_ghost.Catalog, _ghost.Vehicle) = (catalog, vehicle);
+
     private Func<double, double, double>? _groundOf;
     private GhostCar _ghost = null!;
     /// <summary>True while a set stands in for the walking figure of this player.</summary>
@@ -180,13 +183,12 @@ public sealed partial class ActivitiesView : Node3D
         if (_invite is { } invite) return F("activitiesui.invite", Title(invite.Activity), (int)Math.Ceiling(invite.Seconds));
         if (_near is not { } spot) return "";
         var def = spot.Definition;
-        var text = F("activitiesui.start", T(def.Title)) + "\n" + T(def.Goal);
-        var mood = "activities.sfeer." + def.Id;
-        if (T(mood) != mood) text += "\n" + T(mood) + ". " + T(mood + ".0");
+        // keys with one word each: three spaces make the next key cap (route B: the HUD says no more than it must)
+        var text = F("activitiesui.start", T(def.Title));
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
-        text += "\n" + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += " · " + T($"activitiesui.{(def.Rules is "football" or "drill" ? def.Rules : "tune")}.{_option % Options(def)}");
-        if (InReach().Count > 1) text += " · " + T("activitiesui.next");
+        text += "   " + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
+        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" ? def.Rules : "tune")}.{_option % Options(def)}");
+        if (InReach().Count > 1) text += "   " + T("activitiesui.next");
         return text;
     }
 
@@ -224,7 +226,8 @@ public sealed partial class ActivitiesView : Node3D
             case TackleBought bought when bought.Player == _me:
                 Toast(F("activitiesui.bought", T(bought.Name), bought.Price));
                 break;
-            case ItemDiscovered item when item.Player == _me:
+            // a landmark is already named by the progress notice: one fact, one place
+            case ItemDiscovered item when item.Player == _me && item.Set != "herkenningspunten":
                 var found = F("activitiesui.found", T("activitiesui.set." + item.Set), item.Found, item.Total);
                 Toast(item.Set == "duikvondsten" ? T("activities.item.duikvondsten." + item.Item) + " · " + found : found);
                 break;

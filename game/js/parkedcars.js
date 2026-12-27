@@ -653,8 +653,38 @@ export function tickParkedCars(world) {
   if (st.dirty) { st.dirty = false; spawnInto(world, st); }
 }
 
+// #1548: het budget van MAX_ACTIVE auto's ging op aan wat al achter je stond (die bleven tot despawnR), terwijl vooruit pas op zo'n
+// 100 m weer plek kwam. Wie rijdt, ruilt daarom een slapende auto ver achter zich voor een vak vooruit; het aantal auto's blijft gelijk.
+const RUIL_MIN_R = 90; // m: dichterbij verdwijnt er achter je niets (spiegel, achteromkijken)
+const RUIL_WINST_M = 25; // zoveel moet het beter zijn, zodat er niet heen en weer geruild wordt
+const ACHTER_WEEG = 2; // een vak achter je telt als zo veel keer verder
+const RUIL_PER_KEER = 10; // hooguit zoveel tegelijk: elke nieuwe auto is een herbak van zijn blok
+const RIJD_MIN_MS = 3;
+// De rijrichting als er geruild mag worden, anders null (te voet, stil, in een filmpje of met losse groepen spelers).
+function ruilRichting(world) {
+  const p = hoofdspeler(world), v = p && p.inVehicle;
+  if (!v || v.parked || world.cameraOverride || (world.coopFoci && world.coopFoci.length)) return null;
+  if (!(Math.abs(v.speed) >= RIJD_MIN_MS) || !Number.isFinite(v.angle) || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+  const s = v.speed < 0 ? -1 : 1;
+  return { x: p.x, y: p.y, rx: Math.cos(v.angle) * s, ry: Math.sin(v.angle) * s };
+}
+const achter = (r, x, y) => (x - r.x) * r.rx + (y - r.y) * r.ry < 0;
+function vakScore(r, x, y) {
+  return Math.hypot(x - r.x, y - r.y) * (achter(r, x, y) ? ACHTER_WEEG : 1);
+}
+// De slapende auto's die weg mogen, de beste kandidaat om te ruilen achteraan.
+function ruilbaar(st, r) {
+  const uit = [];
+  for (const v of st.sleeping) {
+    if (!st.active.has(v) || !achter(r, v.x, v.y) || Math.hypot(v.x - r.x, v.y - r.y) < RUIL_MIN_R) continue;
+    uit.push([vakScore(r, v.x, v.y), v]);
+  }
+  return uit.sort((a, b) => a[0] - b[0]);
+}
+
 function spawnInto(world, st) {
-  if (st.active.size >= MAX_ACTIVE) return;
+  const richting = ruilRichting(world);
+  if (st.active.size >= MAX_ACTIVE && !richting) return;
   const foci = fociVan(world); // in a cutscene: where the camera looks (#157); samen spelen: elke losse groep (#429)
   if (!foci.length) return;
   const cand = [], gezien = new Set();
@@ -668,7 +698,7 @@ function spawnInto(world, st) {
         for (const s of slots) {
           if (s.v || s.taken || s.blocked || gezien.has(s)) continue;
           const d = dichtstbij(foci, s.x, s.y);
-          if (d < spawnR) { gezien.add(s); cand.push([d, s]); }
+          if (d < spawnR) { gezien.add(s); cand.push([richting ? vakScore(richting, s.x, s.y) : d, s]); }
         }
       }
     }
@@ -679,13 +709,20 @@ function spawnInto(world, st) {
   const mag = { covered: parkedCovered(world), grace: !(Number.isFinite(world.time) && Number.isFinite(st.fillUntil)) || world.time < st.fillUntil };
   // de afstand tot een echte speler (of de camera in een film), niet tot het vooruitpunt van de rijrichting: daar mag het juist vullen
   const ogen = [world.cameraOverride ? fociVan(world)[0] : hoofdspeler(world), ...(world.coopFoci || [])].filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y));
-  for (const [, s] of cand) {
-    if (st.active.size >= MAX_ACTIVE) break;
+  let weg = null, geruild = 0;
+  for (const [score, s] of cand) {
+    if (st.active.size >= MAX_ACTIVE) { // vol: alleen nog een vak vooruit, in ruil voor een auto ver achter je
+      if (!richting || geruild >= RUIL_PER_KEER) break;
+      weg = weg || ruilbaar(st, richting);
+      if (!weg.length || weg[weg.length - 1][0] < score + RUIL_WINST_M) break;
+      if (achter(richting, s.x, s.y)) continue;
+    }
     if (s.dyn && !plekBezetNu(s, tn)) continue; // de bezetting volgt dag en uur (parkeerbezetting.js); een leeg uur laat het vak leeg
     if (ogen.length && !spawnAllowedAt(dichtstbij(ogen, s.x, s.y), mag)) continue; // S9: niet in beeld laten ploppen; het vak blijft leeg tot de speler verder is
     const model = modelVoorDag(s, tn, world.map);
     if (propBlocked(s.x, s.y, s.angle, model)) { s.blocked = true; continue; }
     if (vehicleInTheWay(world, s.x, s.y, model)) continue;
+    if (st.active.size >= MAX_ACTIVE) { dropCar(world, st, weg.pop()[1]); geruild++; }
     const v = new Vehicle(s.x, s.y, s.angle, model);
     v.parked = true;
     if (s.look) v.look = s.look;

@@ -125,6 +125,12 @@ public sealed class ShopSystem(EconomyCatalog catalog, WalletSystem wallet, Gara
         context.Publish(new FoodEaten(c.Player, c.Food, item.Health));
     }
 
+    public int Cap(string weapon) => catalog.Items[weapon].Cap;
+
+    /// <summary>A weapon bought outside the counter (the back room of the pawn shop): the gun if new, the rounds on top.</summary>
+    internal void Grant(PlayerId player, string weapon, int rounds) =>
+        Get(player).Weapons[weapon] = Math.Min(catalog.Items[weapon].Cap, Ammo(player, weapon) + rounds);
+
     /// <summary>The combat system reports the rounds left, so a save keeps the real amount.</summary>
     public void SetAmmo(PlayerId player, string weapon, int rounds)
     {

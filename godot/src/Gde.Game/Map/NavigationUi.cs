@@ -3,6 +3,7 @@ using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Game.Ui;
 using Gde.Net;
+using Gde.Ui;
 using Gde.World;
 using Godot;
 
@@ -40,6 +41,18 @@ public partial class NavigationUi : CanvasLayer
     /// <summary>The setting "Minikaart".</summary>
     public bool ShowMinimap { get; set; } = true;
 
+    private Gde.Settings.NorthUp _north = Gde.Settings.NorthUp.InTheAir;
+    private bool _wholeMap;
+
+    /// <summary>The player flies: "noord boven in de lucht" looks at this.</summary>
+    public bool Airborne { get; set; }
+
+    public void Look(Gde.Settings.GameSettings settings)
+    {
+        (_state.MiniZoom, _state.MiniRoute) = ((float)settings.MinimapZoom, settings.MinimapRoute);
+        (_north, _wholeMap) = (settings.MinimapNorth, settings.WholeMap);
+    }
+
     /// <summary>True while the map or the phone is open: the game must not read movement keys then.</summary>
     public bool Capturing => _map.Visible || _phone.Visible;
 
@@ -49,6 +62,13 @@ public partial class NavigationUi : CanvasLayer
     public IReadOnlyList<Place>? Places => _state.Map?.Places;
 
     public List<(WorldPos Where, string Label)> Markers => _state.Markers;
+
+    /// <summary>The next corner of the route, while driving.</summary>
+    public (double Metres, int Way)? Turn => _state.Mode == TravelMode.Car && _state.TurnCount > 0 && _state.Turns[0] is { Metres: <= 600 } turn
+        ? (turn.Metres, turn.Kind is TurnKind.Left or TurnKind.SharpLeft ? -1 : 1) : null;
+
+    /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
+    public string AreaName => _minimap.AreaName;
 
     /// <summary>The story's goal: on both maps, with the route to it while no own waypoint is set.</summary>
     public WorldPos? Objective { set => _state.Objective = value; }
@@ -100,7 +120,7 @@ public partial class NavigationUi : CanvasLayer
             else
             {
                 (_state.Map, _state.Tracker) = (_loading.Result, new RouteTracker(_loading.Result.Router));
-                _state.Images = new ProvinceImages(_state.Map.Province.Pyramid);
+                _state.Images = new ProvinceImages(_state.Map.Province);
                 _waypoints.Destinations = _state.Map.Province.Destinations;
                 Loaded?.Invoke(_state.Map);
             }
@@ -108,7 +128,8 @@ public partial class NavigationUi : CanvasLayer
         }
         (_state.Me, _state.Players, _state.At, _state.Heading, _state.CameraYaw) = (me, players, new Gde.World.Point(x, y), heading, cameraYaw);
         (_state.Speed, _state.Mode, _state.Wanted, _state.Waypoint) = (speed, mode, wanted, _waypoints.Waypoint(me));
-        _state.Fog = _waypoints.Fog(me);
+        _state.Fog = _wholeMap ? null : _waypoints.Fog(me);
+        _state.NorthUp = _north == Gde.Settings.NorthUp.Always || _north == Gde.Settings.NorthUp.InTheAir && Airborne;
         _phone.Me = _card.Me = me;
 
         if ((_state.Waypoint ?? _state.Objective) is not { } goal)

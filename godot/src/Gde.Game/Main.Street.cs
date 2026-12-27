@@ -52,11 +52,12 @@ public partial class Main
                 _room.Show(Me);
             },
         };
+        SetupLiving();
     }
 
     private (string Prompt, Action Do)? HomeAction(WorldPos at)
     {
-        if (_homePages!.At(at.X, at.Y) is not { } home) return null;
+        if ((_homePages!.At(at.X, at.Y) ?? OwnMarketHome(at)) is not { } home) return null;
         return (string.Format(T("ui.shop.open"), T(home.Name)), () =>
         {
             _homePages.Current = home;
@@ -75,6 +76,7 @@ public partial class Main
     private void HandleStreet(IEvent happened)
     {
         _street.Handle(happened);
+        HandleLiving(happened);
         switch (happened)
         {
             case TrafficCarTaken taken when taken.Player == Me:

@@ -34,6 +34,9 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
 
     public string Key => "vehicles.street";
 
+    /// <summary>Places where nothing may be parked for now, such as the road of a chase.</summary>
+    public Func<double, double, bool>? Reserved { get; set; }
+
     /// <summary>Vehicles of the street that still exist.</summary>
     public int Count => _held.Count;
 
@@ -75,7 +78,8 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             var players = context.Players;
             for (var i = 0; i < players.Count && !close; i++)
                 close = players[i].Connected && Square(players[i].Position.X - v.X, players[i].Position.Y - v.Y) < keep * keep;
-            if (!close) _gone.Add(key);
+            // cars from the traffic (negative key) are somebody's loot and stay
+            if (!close || untouched && key > 0 && Reserved?.Invoke(v.X, v.Y) == true) _gone.Add(key);
         }
         foreach (var key in _gone)
         {
@@ -118,7 +122,7 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
 
     private bool Room(Bay bay)
     {
-        if (world.SurfaceAt(bay.X, bay.Y) is Surface.Water or Surface.OpenWater) return false;
+        if (Reserved?.Invoke(bay.X, bay.Y) == true || world.SurfaceAt(bay.X, bay.Y) is Surface.Water or Surface.OpenWater) return false;
         var list = vehicles.Vehicles;
         for (var i = 0; i < list.Count; i++)
             if (Square(list[i].X - bay.X, list[i].Y - bay.Y) < 25) return false;
@@ -148,7 +152,8 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
             var v = list[i];
             var own = v.Driver == player.Id ||
                 (v.Driver is null && !v.Foreign && Square(v.X - player.Position.X, v.Y - player.Position.Y) < TunedReach * TunedReach);
-            if (!own) continue;
+            // upgrades belong to the own car, not to a stolen one of the same model
+            if (!own || v.StolenBy is not null) continue;
             var parts = tuning(player.Id, v.Spec.Id);
             if (parts != TuningParts.None) v.Tuning = parts;
         }
@@ -160,6 +165,11 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
         {
             case TrafficCarTaken taken: TakeOver(taken, context); break;
             case VehicleResprayed sprayed when vehicles.VehicleOf(sprayed.Player) is { } v:
+                if (TrafficLooks.ShopPaint(sprayed.Paint) is > 0 and var chosen)
+                {
+                    v.Paint = chosen;
+                    break;
+                }
                 // never the colour it had: the police look for that one
                 _paint = (_paint + 3) % TrafficLooks.Standard;
                 if (v.Paint == _paint + 1) _paint = (_paint + 1) % TrafficLooks.Standard;

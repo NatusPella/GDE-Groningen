@@ -37,12 +37,18 @@ const { onCarriageway } = await js('roadsigns/placement.js');
 const { buildIndex, mergeSignsSteps } = await js('mapillarysigns.js');
 const { streetLayout } = await import('./street_export.mjs');
 
-const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+const drain = (g) => {
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+};
 const round = (v) => Math.round(v * 100) / 100;
 
 initFacilities(map, json('facilities.json'));
 initShopPlaces(map, json('shopplaces.json'));
-const shops = spotsFrom(FAC.all).filter((s) => s.type).map((s) => [round(s.x), round(s.y), s.type, s.name]);
+const shops = spotsFrom(FAC.all)
+  .filter((s) => s.type)
+  .map((s) => [round(s.x), round(s.y), s.type, s.name]);
 
 const catalog = {};
 const signs = [];
@@ -79,9 +85,14 @@ for (const [bi, bj] of blocks.values()) {
   await Promise.all(keys.map((k) => T.store.request(k, { priority: -1 })));
   T.world.tileQueue.run(1e9);
 
-  const inside = (x, y) => { const [i, j] = tileIndexOf(x, y); return Math.floor(i / BLOCK) === bi && Math.floor(j / BLOCK) === bj; };
+  const inside = (x, y) => {
+    const [i, j] = tileIndexOf(x, y);
+    return Math.floor(i / BLOCK) === bi && Math.floor(j / BLOCK) === bj;
+  };
   const planned = drain(roadSignsForMapSteps(map));
-  const merged = real ? drain(mergeSignsSteps(planned, real, { blocked: (x, y) => onCarriageway(map, x, y) })).signs : planned;
+  const merged = real
+    ? drain(mergeSignsSteps(planned, real, { blocked: (x, y) => onCarriageway(map, x, y) })).signs
+    : planned;
   for (const s of merged) {
     if (!inside(s.x, s.y)) continue;
     const c = signById(s.id);
@@ -92,8 +103,13 @@ for (const [bi, bj] of blocks.values()) {
       catalog[s.id] = { shape: c.shape || '', w: c.w, h: c.h, bg: c.bg || '', rim: c.rim || '' };
     }
   }
-  const x0 = 330 + 1000 * BLOCK * bi, y0 = 75 + 1000 * BLOCK * bj, size = 1000 * BLOCK;
-  const near = towns.filter((t) => { const r = entryOf(t) || 0; return t.x + r > x0 && t.x - r < x0 + size && t.y + r > y0 && t.y - r < y0 + size; });
+  const x0 = 330 + 1000 * BLOCK * bi,
+    y0 = 75 + 1000 * BLOCK * bj,
+    size = 1000 * BLOCK;
+  const near = towns.filter((t) => {
+    const r = entryOf(t) || 0;
+    return t.x + r > x0 && t.x - r < x0 + size && t.y + r > y0 && t.y - r < y0 + size;
+  });
   if (near.length) {
     const roads = [...gridItems(map.roadGrid)];
     for (const it of drain(placeSignItemsSteps({ roads, towns, boardTowns: near, inTile: inside }))) {
@@ -114,15 +130,56 @@ for (const [bi, bj] of blocks.values()) {
 }
 
 const boardsFile = path.join(world, 'wegwijzers.json.gz');
-const boards = !fs.existsSync(boardsFile) ? [] : decodeWayfinding(JSON.parse(zlib.gunzipSync(fs.readFileSync(boardsFile))))
-  .map((b) => [b.x, b.y, b.a, b.panels.map((p) => [p.deg, p.lines.map((l) => [l.n, l.km])])]);
+const boards = !fs.existsSync(boardsFile)
+  ? []
+  : decodeWayfinding(JSON.parse(zlib.gunzipSync(fs.readFileSync(boardsFile)))).map((b) => [
+      b.x,
+      b.y,
+      b.a,
+      b.panels.map((p) => [p.deg, p.lines.map((l) => [l.n, l.km])]),
+    ]);
 
-const marinas = json('marinas.json').marinas.map((m) => ({ name: m.name, fingers: m.fingers, berths: m.berths.map((b) => [b.x, b.y, b.a, b.k]) }));
+const marinas = json('marinas.json').marinas.map((m) => ({
+  name: m.name,
+  fingers: m.fingers,
+  berths: m.berths.map((b) => [b.x, b.y, b.a, b.k]),
+}));
 
-const kinds = SHOP_KINDS.map((k) => ({ kind: k, sign: WINKEL[k].sign, awning: WINKEL[k].awning, outside: WINKEL[k].buiten, names: WINKEL[k].names }));
+const kinds = SHOP_KINDS.map((k) => ({
+  kind: k,
+  sign: WINKEL[k].sign,
+  awning: WINKEL[k].awning,
+  outside: WINKEL[k].buiten,
+  names: WINKEL[k].names,
+}));
 const laid = street.finish();
 // the street records can run into millions: a binary file beside the JSON
 fs.writeFileSync(`${output}.street`, laid.data);
-fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor, streetKinds: laid.kinds, works: laid.works }));
-console.log(JSON.stringify({ shops: shops.length, signs: signs.length, realSigns, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length, street: laid.counts }));
+fs.writeFileSync(
+  output,
+  JSON.stringify({
+    kinds,
+    shops,
+    catalog,
+    signs,
+    places,
+    boards,
+    marinas,
+    decor,
+    streetKinds: laid.kinds,
+    works: laid.works,
+  }),
+);
+console.log(
+  JSON.stringify({
+    shops: shops.length,
+    signs: signs.length,
+    realSigns,
+    placeSigns: places.length,
+    signposts: boards.length,
+    marinas: marinas.length,
+    decor: decor.length,
+    street: laid.counts,
+  }),
+);
 process.exit(0);

@@ -1,0 +1,88 @@
+using Gde.Combat;
+using Gde.Settings;
+using Gde.Vehicles;
+
+namespace Gde.Game.Settings;
+
+/// <summary>What the settings of handling do to what is sent to a vehicle. No Godot, so tests read it.</summary>
+public static class Handling
+{
+    /// <summary>Steering after "Stuurgevoeligheid", and for a helicopter the curve and dead zone of the stick. Full stays full.</summary>
+    public static double Steer(double steer, VehicleFamily family, GameSettings s)
+    {
+        if (family == VehicleFamily.Helicopter)
+        {
+            var dead = s.HeliDeadZone switch { HeliDeadZone.Small => 0, HeliDeadZone.Large => 0.2, _ => 0.08 };
+            var curve = s.HeliStick switch { HeliStick.Linear => 1.0, HeliStick.Sharp => 0.7, _ => 1.5 };
+            var push = Math.Max(0, Math.Abs(steer) - dead) / (1 - dead);
+            steer = Math.Sign(steer) * Math.Pow(Math.Min(1, push), curve);
+        }
+        return Math.Clamp(steer * s.SteerSensitivity, -1, 1);
+    }
+
+    /// <summary>Whether the game helps: drifting, two wheels in a bend, or flying.</summary>
+    public static bool Assist(VehicleFamily family, GameSettings s, Difficulty difficulty) => family switch
+    {
+        VehicleFamily.Plane or VehicleFamily.Helicopter => s.Flight switch
+        {
+            FlightMode.Relaxed => true,
+            FlightMode.Sharp => false,
+            _ => difficulty != Difficulty.Uitdagend,
+        },
+        VehicleFamily.Motorcycle or VehicleFamily.Scooter => s.BikeAssist,
+        _ => s.DriftAssist,
+    };
+
+    /// <summary>How fast the camera comes back behind the vehicle, per metre a second.</summary>
+    public static double Recenter(RecenterSpeed speed) => speed switch
+    {
+        RecenterSpeed.Fast => 0.45, RecenterSpeed.Slow => 0.05, RecenterSpeed.Off => 0, _ => 0.15,
+    };
+
+    /// <summary>"Snelheidsgevoel": degrees added to the field of view, from 15 m/s up to 10 at 50.</summary>
+    public static double SpeedFov(double speed, GameSettings s) =>
+        s.SpeedFeel && !s.ReduceMotion ? Math.Clamp((Math.Abs(speed) - 15) / 35, 0, 1) * 10 : 0;
+}
+
+/// <summary>
+/// "Zelf bijstellen": when the pictures come too slowly for two seconds the resolution goes a step down; after a
+/// while of doing well it goes a step up again, to no lower than 70%.
+/// </summary>
+public sealed class AutoResolution
+{
+    public const double Floor = 0.7, Window = 2, Step = 0.05;
+    private const int Recover = 3;
+
+    private double _time;
+    private int _frames, _good;
+
+    public double Scale { get; private set; } = 1;
+
+    /// <param name="target">The frame time that is wanted, in seconds.</param>
+    public double Update(double delta, double target, bool on)
+    {
+        if (!on)
+        {
+            (_time, _frames, _good) = (0, 0, 0);
+            return Scale = 1;
+        }
+        // a hitch of loading says nothing about the machine
+        if (delta > 0.25) return Scale;
+        _time += delta;
+        _frames++;
+        if (_time < Window) return Scale;
+        var average = _time / _frames;
+        (_time, _frames) = (0, 0);
+        if (average > target * 1.15)
+        {
+            _good = 0;
+            Scale = Math.Max(Floor, Scale - Step);
+        }
+        else if (average <= target * 1.02 && ++_good >= Recover)
+        {
+            _good = 0;
+            Scale = Math.Min(1, Scale + Step);
+        }
+        return Scale;
+    }
+}

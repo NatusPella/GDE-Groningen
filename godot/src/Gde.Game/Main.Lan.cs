@@ -124,7 +124,7 @@ public partial class Main
             {
                 var (throttle, steer, brake) = Driving();
                 var (arm, bucket) = LoaderKeys(mine.Spec);
-                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
+                Send(Drive(_session.VehicleCatalog[mine.Spec].Family, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, arm, bucket));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);
@@ -189,6 +189,7 @@ public partial class Main
         _hud.Show(Startable ? "ui.start_mission" : null, _driving ? "ui.help_drive" : "ui.help_foot", _driving ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (!Startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         Beacon(status.Target);
+        Guide(true);
         if (_nav is not null) _nav.Objective = status.Target;
         _hud.Target(status.Target, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
@@ -214,7 +215,7 @@ public partial class Main
         if (guest.TryGetMyVehicle(out var mine))
         {
             if (Math.Abs(mine.Speed) >= 1.5) return null;
-            if (status.Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
+            if (status.Stars > 0 && _session.PlaceCatalog.PaintBoothAt(_x, _y)) return Respray();
             return GarageStore() ?? Fuel() ?? (T("ui.exit"), () =>
             {
                 Send(new ExitVehicle(Me));

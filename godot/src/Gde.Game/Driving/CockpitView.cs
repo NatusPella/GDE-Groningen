@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Gde.Vehicles;
 using Godot;
 
@@ -13,26 +14,56 @@ public partial class CockpitView : Node3D
     private MeshInstance3D _bonnet = null!;
     private readonly StandardMaterial3D _paint = new() { Roughness = 0.45f };
     private SpotLight3D _beam = null!;
+    private MeshInstance3D _pool = null!;
+    private readonly ShaderMaterial _poolPaint = new();
     private Label _readout = null!;
+    private bool _adopted;
 
     public override void _Ready()
     {
-        var dark = new StandardMaterial3D { AlbedoColor = new Color(0.09f, 0.09f, 0.1f), Roughness = 0.9f };
-        var trim = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.16f, 0.18f), Roughness = 0.7f };
+        var dark = new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.12f, 0.135f), Roughness = 0.9f };
+        var trim = new StandardMaterial3D { AlbedoColor = new Color(0.2f, 0.2f, 0.23f), Roughness = 0.7f };
+        var dial = new StandardMaterial3D { AlbedoColor = new Color(0.82f, 0.8f, 0.72f), EmissionEnabled = true, Emission = new Color(0.35f, 0.32f, 0.24f) };
+        var needle = new StandardMaterial3D { AlbedoColor = new Color(0.85f, 0.25f, 0.2f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var screen = new StandardMaterial3D { AlbedoColor = new Color(0.08f, 0.2f, 0.2f), EmissionEnabled = true, Emission = new Color(0.06f, 0.2f, 0.2f) };
         AddChild(_cabin = new Node3D { Visible = false });
-        // around the eye; -Z is forward
+        // around the eye; -Z is forward and the middle of the car is 0.38 to the right of the driver
         _cabin.AddChild(_bonnet = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.66f, 0.08f, 1.1f) }, Position = new Vector3(0.38f, -0.5f, -1.45f), Rotation = new Vector3(-0.05f, 0, 0), MaterialOverride = _paint });
-        Box(_cabin, new Vector3(1.6f, 0.22f, 0.3f), new Vector3(0.38f, -0.5f, -0.72f), dark);
-        Box(_cabin, new Vector3(0.5f, 0.1f, 0.12f), new Vector3(0, -0.36f, -0.7f), trim);
-        foreach (var x in (ReadOnlySpan<float>)[-0.5f, 1.25f])
-            Box(_cabin, new Vector3(0.07f, 0.9f, 0.07f), new Vector3(x, 0.05f, -0.72f), trim, new Vector3(0.45f, 0, 0));
-        Box(_cabin, new Vector3(1.9f, 0.1f, 0.2f), new Vector3(0.38f, 0.36f, -0.62f), trim);
-        _cabin.AddChild(_wheel = new Node3D { Position = new Vector3(0, -0.47f, -0.54f), Rotation = new Vector3(-0.35f, 0, 0) });
-        var rim = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.15f, OuterRadius = 0.18f, Rings = 32, RingSegments = 8 }, MaterialOverride = dark, Rotation = new Vector3(Mathf.Pi / 2, 0, 0) };
+        // the dashboard, its top a hand below the eye and a lip towards the driver (carinteriorlayout.js dashLayout)
+        Box(_cabin, new Vector3(2.45f, 0.2f, 0.34f), new Vector3(0.38f, -0.39f, -0.79f), dark);
+        Box(_cabin, new Vector3(2.45f, 0.025f, 0.06f), new Vector3(0.38f, -0.29f, -0.62f), trim);
+        Box(_cabin, new Vector3(2.45f, 0.5f, 0.1f), new Vector3(0.38f, -0.72f, -0.67f), trim);
+        // the instruments behind the wheel under their hood
+        Box(_cabin, new Vector3(0.42f, 0.11f, 0.08f), new Vector3(0, -0.257f, -0.68f), dark);
+        Box(_cabin, new Vector3(0.46f, 0.025f, 0.13f), new Vector3(0, -0.197f, -0.67f), trim);
+        foreach (var x in (ReadOnlySpan<float>)[-0.1f, 0.1f])
+        {
+            _cabin.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 0.045f, BottomRadius = 0.045f, Height = 0.01f, RadialSegments = 16 },
+                Position = new Vector3(x, -0.255f, -0.636f), Rotation = new Vector3(Mathf.Pi / 2, 0, 0), MaterialOverride = dial,
+            });
+            Box(_cabin, new Vector3(0.006f, 0.04f, 0.004f), new Vector3(x - 0.012f, -0.243f, -0.628f), needle, new Vector3(0, 0, 0.7f));
+        }
+        // the middle console with its screen and two air vents
+        Box(_cabin, new Vector3(0.24f, 0.13f, 0.02f), new Vector3(0.46f, -0.385f, -0.612f), screen);
+        foreach (var x in (ReadOnlySpan<float>)[0.26f, 0.66f]) Box(_cabin, new Vector3(0.11f, 0.05f, 0.02f), new Vector3(x, -0.35f, -0.612f), trim);
+        // slim pillars at the corners of the windscreen, leaning towards the roof
+        foreach (var (low, high) in ((Vector3, Vector3)[])[(new(-0.86f, -0.3f, -0.98f), new(-0.66f, 0.43f, -0.66f)), (new(1.62f, -0.3f, -0.98f), new(1.42f, 0.43f, -0.66f))])
+            Strut(_cabin, low, high, 0.03f, trim);
+        // door sills, the edge of the roof and the mirror
+        foreach (var x in (ReadOnlySpan<float>)[-0.88f, 1.64f]) Box(_cabin, new Vector3(0.07f, 0.3f, 0.95f), new Vector3(x, -0.47f, -0.45f), dark);
+        Box(_cabin, new Vector3(2.2f, 0.07f, 0.2f), new Vector3(0.38f, 0.44f, -0.6f), trim);
+        Box(_cabin, new Vector3(0.22f, 0.07f, 0.03f), new Vector3(0.42f, 0.35f, -0.66f), dark);
+        _cabin.AddChild(_wheel = new Node3D { Position = new Vector3(0, -0.43f, -0.52f), Rotation = new Vector3(-0.35f, 0, 0) });
+        var rim = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.145f, OuterRadius = 0.172f, Rings = 32, RingSegments = 8 }, MaterialOverride = trim, Rotation = new Vector3(Mathf.Pi / 2, 0, 0) };
         _wheel.AddChild(rim);
         Box(_wheel, new Vector3(0.3f, 0.035f, 0.02f), Vector3.Zero, trim);
+        Box(_wheel, new Vector3(0.035f, 0.15f, 0.02f), new Vector3(0, -0.075f, 0), trim);
+        Box(_wheel, new Vector3(0.09f, 0.075f, 0.03f), Vector3.Zero, dark);
 
-        AddChild(_beam = new SpotLight3D { Visible = false, LightColor = new Color(1, 0.95f, 0.82f), SpotAngle = 32, SpotAttenuation = 0.8f });
+        AddChild(_beam = new SpotLight3D { Visible = false, LightColor = new Color(1, 0.95f, 0.82f), SpotAngle = 30, SpotAttenuation = 0.35f });
+        AddChild(_pool = BeamPool(_poolPaint));
 
         var layer = new CanvasLayer { Layer = 2 };
         AddChild(layer);
@@ -75,19 +106,81 @@ public partial class CockpitView : Node3D
         _wheel.Rotation = new Vector3(-0.35f, 0, (float)(-steer * 2.2));
     }
 
-    /// <summary>The beam of the own headlights; high beam reaches further and shines stronger (game/js/highbeam.js).</summary>
+    /// <summary>
+    /// The beam of the own headlights; high beam reaches further and shines stronger (game/js/highbeam.js). The lamp
+    /// lights what stands ahead, but hardly the road it grazes: the pool on the road is drawn (nightlights3d.js cones).
+    /// </summary>
     public void Beam(bool on, bool high, Vector3 from, double heading)
     {
-        _beam.Visible = on;
+        _beam.Visible = _pool.Visible = on;
         if (!on) return;
+        var turn = (float)(heading + Math.PI);
         _beam.Position = from + Vector3.Up * 0.9f;
-        _beam.Rotation = new Vector3(high ? -0.04f : -0.11f, (float)(heading + Math.PI), 0);
-        _beam.SpotRange = high ? 68 : 40;
-        _beam.LightEnergy = high ? 7 : 5;
+        _beam.Rotation = new Vector3(high ? -0.03f : -0.09f, turn, 0);
+        _beam.SpotRange = high ? 70 : 42;
+        _beam.LightEnergy = high ? 14 : 9;
+        _pool.Position = from + Vector3.Up * 0.07f;
+        _pool.Rotation = new Vector3(0, turn, 0);
+        _pool.Scale = new Vector3(1, 1, high ? 1.7f : 1);
+        // a flash of high beam by day is barely seen on the road
+        _poolPaint.SetShaderParameter("strength", high ? 0.16f : 0.13f);
+    }
+
+    // a fan on the road from the nose, 1.4 m wide there and 7 m at 20 m ahead (-Z)
+    private static MeshInstance3D BeamPool(ShaderMaterial paint)
+    {
+        paint.Shader = new Shader
+        {
+            Code = """
+                shader_type spatial;
+                render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+                uniform float strength = 0.13;
+                global uniform float gde_night;
+                void fragment() {
+                    float side = abs(UV.x * 2.0 - 1.0);
+                    float along = smoothstep(0.0, 0.14, UV.y) * (1.0 - smoothstep(0.35, 1.0, UV.y));
+                    ALBEDO = vec3(1.0, 0.9, 0.68) * strength * along * (1.0 - smoothstep(0.3, 1.0, side)) * (0.15 + 0.85 * gde_night);
+                }
+                """,
+        };
+        Vector3[] corners = [new(-0.7f, 0, 0), new(0.7f, 0, 0), new(3.6f, 0, -20), new(-3.6f, 0, -20)];
+        // UV is across and along; the fan is cut into strips so the texture does not fold along the diagonal
+        const int strips = 8;
+        var points = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        for (var i = 0; i < strips; i++)
+        {
+            float a = i / (float)strips, b = (i + 1) / (float)strips;
+            Vector3 al = corners[0].Lerp(corners[3], a), ar = corners[1].Lerp(corners[2], a), bl = corners[0].Lerp(corners[3], b), br = corners[1].Lerp(corners[2], b);
+            points.AddRange([al, br, ar, al, bl, br]);
+            uvs.AddRange([new(0, a), new(1, b), new(1, a), new(0, a), new(0, b), new(1, b)]);
+        }
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = points.ToArray();
+        arrays[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        return new MeshInstance3D { Mesh = mesh, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
+    }
+
+    // a bar from one point to another
+    private static void Strut(Node3D parent, Vector3 from, Vector3 to, float thick, Material material)
+    {
+        var up = (to - from).Normalized();
+        var side = up.Cross(Vector3.Back).Normalized();
+        parent.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(thick, from.DistanceTo(to), thick) },
+            Transform = new Transform3D(new Basis(side, up, side.Cross(up)), (from + to) / 2),
+            MaterialOverride = material,
+        });
     }
 
     public void Readout(string text)
     {
+        // in the column of the speedometer, so it never lies under it
+        _adopted = _adopted || UiZones.Adopt(_readout, UiZone.AboveSpeed);
         _readout.Visible = text.Length > 0;
         if (_readout.Text != text) _readout.Text = text;
     }

@@ -35,7 +35,8 @@ public sealed partial class TilePage(Func<IReadOnlyList<(string Heading, IReadOn
         foreach (var (heading, tiles) in groups())
         {
             if (tiles.Count == 0) continue;
-            column.AddChild(UiTheme.Label(heading, UiTheme.ButtonSize, true));
+            // a part with one group needs no heading: its title says it
+            if (heading.Length > 0) column.AddChild(UiTheme.Label(heading, UiTheme.ButtonSize, true));
             var grid = new GridContainer { Columns = Columns, SizeFlagsHorizontal = SizeFlags.ExpandFill };
             grid.AddThemeConstantOverride("h_separation", 10);
             grid.AddThemeConstantOverride("v_separation", 10);
@@ -55,7 +56,8 @@ public sealed partial class TilePage(Func<IReadOnlyList<(string Heading, IReadOn
         {
             var vague = UiTheme.Sheet(new Color(UiTheme.Ink, 0.08f), 0);
             vague.BorderColor = new Color(UiTheme.Ink, 0.45f);
-            button.AddThemeStyleboxOverride("normal", vague);
+            // also under the mouse: the yellow of the theme would be a second yellow button
+            foreach (var state in new[] { "normal", "hover" }) button.AddThemeStyleboxOverride(state, vague);
         }
         else if (tile.Level > 0)
         {

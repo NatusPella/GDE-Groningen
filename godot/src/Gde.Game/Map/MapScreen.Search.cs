@@ -89,7 +89,8 @@ public partial class MapScreen
     {
         if (_resultPanel is null) return;
         _search.Text = "";
-        _search.ReleaseFocus();
+        // the map in the menu is opened before it is in the tree
+        if (_search.IsInsideTree()) _search.ReleaseFocus();
         _resultPanel.Visible = false;
     }
 }

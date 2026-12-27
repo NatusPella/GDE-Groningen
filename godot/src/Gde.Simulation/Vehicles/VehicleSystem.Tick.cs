@@ -13,6 +13,11 @@ public sealed partial class VehicleSystem
             var v = _vehicles[i];
             v.HitCooldown = Math.Max(0, v.HitCooldown - dt);
             if (v.TowedBy is not null) continue;
+            if (v.Sink != SinkPhase.None)
+            {
+                Sinking(v, context);
+                continue;
+            }
             if (v.Disabled) Burn(v, context);
             var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
             if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };
@@ -84,7 +89,8 @@ public sealed partial class VehicleSystem
             Obstacles(v, fromX, fromY, context);
             Others(v, context);
             if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
-            else if (!spec.Flies) StayDry(v, fromX, fromY, context);
+            else if (!spec.Flies || v.OnGround) StayDry(v, fromX, fromY, context);
+            if (v.Sink != SinkPhase.None) return;
         }
         if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
         Burnfuel(v, manned, context);
@@ -154,7 +160,7 @@ public sealed partial class VehicleSystem
         for (var i = 0; i < _vehicles.Count; i++)
         {
             var b = _vehicles[i];
-            if (b == a || b.Id == a.Towing || b.Id == a.TowedBy || Math.Abs(a.Z - b.Z) > 2.5) continue;
+            if (b == a || b.Sink != SinkPhase.None || b.Id == a.Towing || b.Id == a.TowedBy || Math.Abs(a.Z - b.Z) > 2.5) continue;
             var reach = (a.Spec.Length + b.Spec.Length) / 2;
             if (Math.Abs(a.X - b.X) > reach || Math.Abs(a.Y - b.Y) > reach) continue;
             if (!Collision.Between(a, b, out var nx, out var ny, out var depth)) continue;
@@ -246,9 +252,6 @@ public sealed partial class VehicleSystem
         }
     }
 
-    /// <summary>Water with nothing over it, for whatever drives: a bridge is dry.</summary>
-    private bool Water(double x, double y) => world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
-
     /// <summary>A boat belongs on the water: at the shore it stops and bounces back.</summary>
     private void StayAfloat(Vehicle v, double fromX, double fromY, double fromHeading)
     {
@@ -258,25 +261,5 @@ public sealed partial class VehicleSystem
         v.Speed *= -0.25;
         v.DriftX = v.DriftY = v.Spin = 0;
         if (Math.Abs(v.Speed) < 0.05) v.Speed = 0;
-    }
-
-    /// <summary>Slow against the quay is a tap; faster than 9 m/s goes over the edge and sinks.</summary>
-    private void StayDry(Vehicle v, double fromX, double fromY, SimContext context)
-    {
-        if (v.Wrecked) return;
-        var nose = v.Speed >= 0 ? v.Spec.Length / 2 : -v.Spec.Length / 2;
-        var slow = Math.Abs(v.Speed) <= 9;
-        var probe = slow ? nose : 0;
-        if (!Water(v.X + Math.Cos(v.Heading) * probe, v.Y + Math.Sin(v.Heading) * probe)) return;
-        if (slow && !Water(fromX, fromY))
-        {
-            (v.X, v.Y) = (fromX, fromY);
-            v.Speed *= -0.12;
-            if (Math.Abs(v.Speed) < 0.3) v.Speed = 0;
-            v.DriftX = v.DriftY = 0;
-            return;
-        }
-        v.Speed = v.DriftX = v.DriftY = v.Spin = 0;
-        Wreck(v, context);
     }
 }

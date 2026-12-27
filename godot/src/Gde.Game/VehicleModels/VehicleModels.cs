@@ -292,7 +292,7 @@ public static class Models
     public static string PoliceModel(long unit) => PoliceModels[(int)(Math.Abs(unit) % PoliceModels.Length)];
 
     /// <summary>A paint as <see cref="Vehicle.Paint"/> counts them.</summary>
-    public static Color PaintColor(int paint) => Hex((uint)TrafficLooks.Paints[paint - 1]);
+    public static Color PaintColor(int paint) => Hex((uint)TrafficLooks.Colour(paint));
 
     /// <summary>How the damage of a vehicle shows.</summary>
     public static VehicleLights Damage(Vehicle vehicle) =>

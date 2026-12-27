@@ -80,7 +80,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
-        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles));
+        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles, () => Traffic));
         Simulation.Add(Clock);
         Simulation.Add(Weather);
         Simulation.Add(Pedestrians);
@@ -183,8 +183,6 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
             if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;
     }
 
-    bool IPoliceSurroundings.SightClear(WorldPos from, WorldPos to) => World.Clear(from.X, from.Y, to.X, to.Y);
-    bool IPoliceSurroundings.InVehicle(PlayerId player) => Vehicles.VehicleOf(player) is not null;
     double IPedestrianEnvironment.Hour => Clock.Hour;
     int IPedestrianEnvironment.Day => Clock.Day;
     double IPedestrianEnvironment.Wetness => Weather.In(Region.Stad).Wet;

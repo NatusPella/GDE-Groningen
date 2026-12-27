@@ -61,10 +61,14 @@ public partial class Main
         HandleMoves(happened);
         StoryEvent(happened);
         HandlePolice(happened);
+        LifeEvent(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
+            case Gde.Vehicles.PlayerPlunged plunged when plunged.Player == Me:
+                _hud?.Say(plunged.Small ? "vehicle.msg.plunge_bike" : "vehicle.msg.plunge");
+                break;
             case GameStarted:
                 PlayOpening();
                 break;
@@ -113,9 +117,6 @@ public partial class Main
                 break;
             case CountrysideNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
-                break;
-            case AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } entered when entered.Player == Me:
-                if (_session.PlaceCatalog.Area(area) is { } named) _hud?.SayText(T(named.Name.Id));
                 break;
         }
     }

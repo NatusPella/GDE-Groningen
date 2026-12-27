@@ -66,7 +66,10 @@ void fragment() {
 		METALLIC = 0.7;
 	}
 	ALBEDO = albedo;
-	EMISSION = albedo * glow;
+	// moonlight and the glow of the city: without it a parked car is a black hole in the street (the JavaScript game
+	// lights the night brighter than the sky keys alone)
+	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	EMISSION = albedo * (glow + night * 0.45) + vec3(0.012, 0.017, 0.032) * night * (0.4 + 2.0 * rim);
 	if (surface == 9) {
 		EMISSION = vec3(1.0, 0.72, 0.35) * on * night * 0.8;
 	}

@@ -383,5 +383,93 @@
   "armor": 100,
   "name": "economy.item.vest.name",
   "desc": "economy.item.vest.desc"
+ },
+ {
+  "id": "tabak_eierbal",
+  "kind": "food",
+  "shops": [
+   "tabak"
+  ],
+  "price": 6,
+  "name": "economy.item.tabak_eierbal.name",
+  "desc": "economy.item.tabak_eierbal.desc",
+  "health": 10
+ },
+ {
+  "id": "tabak_koek",
+  "kind": "food",
+  "shops": [
+   "tabak"
+  ],
+  "price": 4,
+  "name": "economy.item.tabak_koek.name",
+  "desc": "economy.item.tabak_koek.desc",
+  "health": 6
+ },
+ {
+  "id": "tabak_drop",
+  "kind": "food",
+  "shops": [
+   "tabak"
+  ],
+  "price": 2,
+  "name": "economy.item.tabak_drop.name",
+  "desc": "economy.item.tabak_drop.desc",
+  "health": 4
+ },
+ {
+  "id": "tabak_kauwgom",
+  "kind": "food",
+  "shops": [
+   "tabak"
+  ],
+  "price": 1,
+  "name": "economy.item.tabak_kauwgom.name",
+  "desc": "economy.item.tabak_kauwgom.desc",
+  "health": 1
+ },
+ {
+  "id": "eikea_ballen",
+  "kind": "food",
+  "shops": [
+   "eikea"
+  ],
+  "price": 6,
+  "name": "economy.item.eikea_ballen.name",
+  "desc": "economy.item.eikea_ballen.desc",
+  "health": 25
+ },
+ {
+  "id": "eikea_hotdog",
+  "kind": "food",
+  "shops": [
+   "eikea"
+  ],
+  "price": 1,
+  "name": "economy.item.eikea_hotdog.name",
+  "desc": "economy.item.eikea_hotdog.desc",
+  "health": 6
+ },
+ {
+  "id": "eikea_eierbal",
+  "kind": "food",
+  "shops": [
+   "eikea"
+  ],
+  "price": 4,
+  "name": "economy.item.eikea_eierbal.name",
+  "desc": "economy.item.eikea_eierbal.desc",
+  "health": 12
+ },
+ {
+  "id": "eikea_tas",
+  "kind": "armor",
+  "shops": [
+   "eikea"
+  ],
+  "price": 1,
+  "name": "economy.item.eikea_tas.name",
+  "desc": "economy.item.eikea_tas.desc",
+  "armor": 10
  }
 ]

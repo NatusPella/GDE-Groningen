@@ -28,6 +28,10 @@ public sealed partial class NoticeQueue
     private double _left;
 
     public NoticeLevel Level { get; set; }
+    /// <summary>The setting "Leestijd": how much longer a message stays.</summary>
+    public double TimeFactor { get; set; } = 1;
+    /// <summary>"Geen timer": the message stays three times as long; explanation cards wait for a key.</summary>
+    public bool Hold { get; set; }
 
     /// <summary>Every message so far, oldest first, also those that were dropped before they were shown.</summary>
     public IReadOnlyList<(Notice Notice, double? Clock)> Log => _log;
@@ -63,7 +67,7 @@ public sealed partial class NoticeQueue
         if (notice.Priority == Notice.Mission && notice.Amount is null && (Same(Current, notice) || _waiting.Exists(w => Same(w.Notice, notice)))) return;
         Keep(notice);
         if (Level == NoticeLevel.Important && notice.Priority < Notice.Mission) return;
-        var seconds = SecondsFor(characters);
+        var seconds = SecondsFor(characters) * (Hold ? 3 : TimeFactor);
         if (Current is { } showing && notice.Priority >= Notice.Urgent && showing.Priority < notice.Priority)
         {
             _waiting.Insert(0, (showing, Duration, 0));
@@ -92,7 +96,7 @@ public sealed partial class NoticeQueue
     public void Replace(Notice notice, int characters)
     {
         Keep(notice);
-        Show(notice, SecondsFor(characters));
+        Show(notice, SecondsFor(characters) * (Hold ? 3 : TimeFactor));
     }
 
     public void Clear()

@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Moves;
 using Gde.Game.Characters;
 using Gde.Game.VehicleModels;
 using Gde.Story;
@@ -63,6 +64,7 @@ public partial class StoryStage : Node3D
             var near = at.DistanceTo(focus) < 9;
             var heading = Math.Atan2(focus.Y - at.Y, focus.X - at.X);
             people.Set(People + Seed(figure.Speaker), at, heading, 0, Seed(figure.Speaker), action: near ? CharacterAction.Talk : CharacterAction.Move);
+            if (CharacterRenderer.FigureOf(figure.Speaker[(figure.Speaker.LastIndexOf('.') + 1)..]) is { } cast) people.Portray(People + Seed(figure.Speaker), cast);
         }
         foreach (var mount in _cast.Mounts)
         {
@@ -71,7 +73,7 @@ public partial class StoryStage : Node3D
             fleet.Set(Mounts + mount.Index, mount.Model, at, mount.Heading, Paint(mount.Model), mount.Speed, rider: bike);
         }
         (_heist ??= Heist()).Tick(people);
-        Companion(people, focus, riding, seconds);
+        Companion(people, fleet, focus, riding, seconds);
         Column(fleet, focus, riding);
     }
 
@@ -102,9 +104,11 @@ public partial class StoryStage : Node3D
     }
 
     // follows the footsteps of the player, so it walks around the walls the player walked around
-    private void Companion(CharacterRenderer people, WorldPos focus, bool riding, double seconds)
+    private void Companion(CharacterRenderer people, VehicleFleet fleet, WorldPos focus, bool riding, double seconds)
     {
-        if (riding)
+        var terrain = _session.World.Terrain!;
+        // nobody walks on water: while the player swims the companion is out of the picture, and back beside them ashore
+        if (riding || terrain.IsDeepWater(focus.X, focus.Y) && !terrain.CanStand(focus.X, focus.Y, focus.Height))
         {
             _placed = false;
             return;
@@ -133,6 +137,8 @@ public partial class StoryStage : Node3D
                 _mateSpeed = focus.DistanceTo(new WorldPos(_mateX, _mateY)) > 5 ? FollowSpeed : 2.4;
             }
         }
+        Span<Solid> solids = stackalloc Solid[32];
+        OnFoot.PushOut(ref _mateX, ref _mateY, terrain.GroundHeight(_mateX, _mateY, focus.Height), solids[..fleet.CopySolids(solids, _mateX, _mateY, 8)]);
         var seed = Seed(Tessa ? "speaker.tammo" : "speaker.tessa");
         people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
             _mateHeading, _mateSpeed, seed);

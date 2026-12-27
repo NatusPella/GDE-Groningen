@@ -18,14 +18,24 @@ function literal(file, marker, from = 0) {
   const start = i;
   for (let depth = 0, quote = null; i < text.length; i++) {
     const c = text[i];
-    if (quote) { if (c === '\\') i++; else if (c === quote) quote = null; continue; }
+    if (quote) {
+      if (c === '\\') i++;
+      else if (c === quote) quote = null;
+      continue;
+    }
     if (c === "'" || c === '"' || c === '`') quote = c;
     else if (c === '/' && text[i + 1] === '/') i = text.indexOf('\n', i);
     else if (c === '[' || c === '{') depth++;
     else if ((c === ']' || c === '}') && --depth === 0) break;
   }
-  const dummy = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : dummy), apply: () => dummy });
-  const scope = new Proxy({}, { has: (t, k) => !(k in globalThis), get: (t, k) => (k === Symbol.unscopables ? undefined : dummy) });
+  const dummy = new Proxy(function () {}, {
+    get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : dummy),
+    apply: () => dummy,
+  });
+  const scope = new Proxy(
+    {},
+    { has: (t, k) => !(k in globalThis), get: (t, k) => (k === Symbol.unscopables ? undefined : dummy) },
+  );
   return new Function('scope', `with (scope) { return (${text.slice(start, i + 1)}); }`)(scope);
 }
 
@@ -42,17 +52,28 @@ const WINTER = /oud en nieuw|elfstedentocht/i;
 const add = (pool, who, lines) => {
   for (const line of [lines].flat()) {
     if (typeof line !== 'string' || line.includes('{') || WINTER.test(line)) continue;
+    // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
     (pools[pool] ??= []).push({ t: key(line), w: [who].flat().join(',') });
   }
 };
 const HERO = ['Tammo', 'Anita'];
 const BUBBLE = ['~m', '~f'];
-const ALIAS = { T: 'Tammo', A: 'Anita', V: 'Rikus', Tessa: 'Anita', J: 'Jelle Terpstra', W: 'Schipper Wiebe (megafoon)', G: 'Tammo (gids)', t: 'Tammo' };
+const ALIAS = {
+  T: 'Tammo',
+  A: 'Anita',
+  V: 'Rikus',
+  Tessa: 'Anita',
+  J: 'Jelle Terpstra',
+  W: 'Schipper Wiebe (megafoon)',
+  G: 'Tammo (gids)',
+  t: 'Tammo',
+};
 const who = (w) => ALIAS[w] ?? w;
 
 // --- careers (loopbaanbarks.js): after work, by trade and level ---
 const { BARKS } = await js('loopbaanbarks_data.js');
-for (const [trade, levels] of Object.entries(BARKS)) for (const [level, list] of Object.entries(levels)) add(`career.${trade}.${level}`, HERO, list);
+for (const [trade, levels] of Object.entries(BARKS))
+  for (const [level, list] of Object.entries(levels)) add(`career.${trade}.${level}`, HERO, list);
 
 // --- side jobs ---
 const JOB_LINES = literal('sidejobvoice.js', 'export const JOB_LINES = ');
@@ -60,24 +81,42 @@ for (const id of ['bezorger', 'taxi', 'bus', 'rondvaart', 'fietsdepot', 'verhuiz
   const s = source(`sidejob_${id}.js`);
   const boss = s.match(/boss: '([^']+)'/)[1];
   add(`job.${id}.intro`, boss, literal(`sidejob_${id}.js`, 'intro: '));
-  for (const [kind, list] of Object.entries(JOB_LINES[id])) add(`job.${id}.${kind}`, boss, list.map((l) => l.t));
+  for (const [kind, list] of Object.entries(JOB_LINES[id]))
+    add(
+      `job.${id}.${kind}`,
+      boss,
+      list.map((l) => l.t),
+    );
 }
 for (const [speaker, kinds] of Object.entries(literal('sidejobvoice.js', 'export const DUO_JOB_LINES = ')))
-  for (const [kind, list] of Object.entries(kinds)) add(`jobduo.${kind}`, speaker, list.map((l) => l.t));
+  for (const [kind, list] of Object.entries(kinds))
+    add(
+      `jobduo.${kind}`,
+      speaker,
+      list.map((l) => l.t),
+    );
 for (const sight of literal('sidejob_rondvaart.js', 'const SIGHTS = ')) add('job.rondvaart.sight', HERO, sight.lines);
 const strings = (file, re) => [...source(file).matchAll(re)].map((m) => new Function(`return ${m[1]}`)());
 add('customer.taxi.hail', BUBBLE, strings('sidejob_taxi.js', /hail: ('(?:[^'\\]|\\.)*')/g));
 add('customer.taxi.done', BUBBLE, strings('sidejob_taxi.js', /done: ('(?:[^'\\]|\\.)*')/g));
 add('customer.fietsdepot.protest', BUBBLE, literal('sidejob_fietsdepot.js', 'const PROTEST_LINES = '));
-add('customer.fietsdepot.win', BUBBLE, [...literal('sidejob_fietsdepot.js', 'const WIN_LINES = '), 'En blijf van mijn fiets af, hè!']);
-add('customer.verhuizing.hello', BUBBLE, literal('sidejob_verhuizing.js', 'const STUDENTS = ').map((s) => s.hello));
+add('customer.fietsdepot.win', BUBBLE, [
+  ...literal('sidejob_fietsdepot.js', 'const WIN_LINES = '),
+  'En blijf van mijn fiets af, hè!',
+]);
+add(
+  'customer.verhuizing.hello',
+  BUBBLE,
+  literal('sidejob_verhuizing.js', 'const STUDENTS = ').map((s) => s.hello),
+);
 add('customer.verhuizing.thanks', BUBBLE, literal('sidejob_verhuizing.js', 'const THANKS = '));
 add('customer.verhuizing.broken', BUBBLE, literal('sidejob_verhuizing.js', 'const BROKEN = '));
 add('customer.verhuizing.van', BUBBLE, ['Daar is mijn busje! Voorzichtig, hè!', 'Ik fiets er wel achteraan!']);
 add('customer.bezorger.cook', BUBBLE, literal('sidejob_bezorger.js', 'const COOK_LINES = '));
 add('customer.bezorger.warm', BUBBLE, literal('sidejob_bezorger.js', 'const WARM_LINES = '));
 add('customer.bezorger.late', BUBBLE, literal('sidejob_bezorger.js', 'const LUKE_LINES = '));
-for (let at = 0, s = source('sidejob_bus.js'), m = 'say(world, ped, pick('; (at = s.indexOf(m, at) + 1) > 0;) {
+// biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
+for (let at = 0, s = source('sidejob_bus.js'), m = 'say(world, ped, pick('; (at = s.indexOf(m, at) + 1) > 0; ) {
   const list = literal('sidejob_bus.js', m, at - 1);
   add(list.includes('Mijn koffie!') ? 'customer.bus.bump' : 'customer.bus.thanks', BUBBLE, list);
 }
@@ -102,12 +141,18 @@ add('museum.guard', '~m', Object.values(literal('heist.js', 'export const GUARD_
 add('figure.vendor', BUBBLE, literal('cityprops.js', 'const VENDOR_LINES = '));
 add('figure.bike', BUBBLE, ['Alweer n fiets uut t Diep, joh!']);
 const { LIFE_LINES } = await js('worldlifelines.js');
-for (const [id, e] of Object.entries(LIFE_LINES)) add(`life.${id}`, BUBBLE, [...e.mensen, ...Object.values(e.rol || {}).flat()]);
+for (const [id, e] of Object.entries(LIFE_LINES))
+  add(`life.${id}`, BUBBLE, [...e.mensen, ...Object.values(e.rol || {}).flat()]);
 add('water.greet', BUBBLE, literal('seating3d.js', 'const GREET_LINES = '));
 add('water.fast', BUBBLE, literal('seating3d.js', 'const GREET_FAST = '));
 add('swim.hello', BUBBLE, literal('swimmers3d.js', 'const HELLO = '));
 add('swim.careful', BUBBLE, literal('swimmers3d.js', 'const CAREFUL = '));
-for (const [name, marker] of [['ped', 'PED_LINES'], ['cop', 'COP_LINES'], ['food', 'FOOD_LINES'], ['coo', 'COO_LINES']])
+for (const [name, marker] of [
+  ['ped', 'PED_LINES'],
+  ['cop', 'COP_LINES'],
+  ['food', 'FOOD_LINES'],
+  ['coo', 'COO_LINES'],
+])
   add(`pigeon.${name}`, name === 'cop' ? '~m' : BUBBLE, literal('pigeonmode.js', `const ${marker} = `));
 
 // --- flavour of the world ---
@@ -125,32 +170,42 @@ add('flavour.nightshift', 'Rikus', Object.values(fl.NACHTSTREEK_STORY));
 add('pigeon.anita', '~f', literal('pigeonspots.js', 'export const ANITA_NO_PIGEON = '));
 
 // --- districts and landscape (cinematics.js): the narrator ---
-for (const [name, lines] of Object.entries(literal('cinematics.js', 'const WIJK_LINES = '))) add(`wijk.${name}`, 'Rikus', lines);
+for (const [name, lines] of Object.entries(literal('cinematics.js', 'const WIJK_LINES = ')))
+  add(`wijk.${name}`, 'Rikus', lines);
 add('wijk.*', 'Rikus', literal('cinematics.js', 'const WIJK_GENERIC = '));
 add('landscape', 'Rikus', strings('cinematics.js', /lines: \[\{ speaker: '', text: ('(?:[^'\\]|\\.)*')/g));
 
 // --- games ---
 const pl = await js('padellines.js');
 for (const table of [pl.PADEL_PAIR, pl.PADEL_TWINS])
-  for (const sp of Object.values(table)) for (const [kind, list] of Object.entries(sp)) if (Array.isArray(list)) add(`padel.${kind}`, sp.female ? '~f' : '~m', list);
+  for (const sp of Object.values(table))
+    for (const [kind, list] of Object.entries(sp))
+      if (Array.isArray(list)) add(`padel.${kind}`, sp.female ? '~f' : '~m', list);
 const fun = await js('funlines.js');
-for (const [game, table, cast] of [['carbid', fun.CARBID_LINES, fun.CARBID_CAST], ['kermis', fun.KERMIS_LINES, fun.KERMIS_CAST]])
-  for (const [name, kinds] of Object.entries(table)) for (const [kind, list] of Object.entries(kinds)) add(`${game}.${kind}`, cast[name].female ? '~f' : '~m', list);
+for (const [game, table, cast] of [
+  ['carbid', fun.CARBID_LINES, fun.CARBID_CAST],
+  ['kermis', fun.KERMIS_LINES, fun.KERMIS_CAST],
+])
+  for (const [name, kinds] of Object.entries(table))
+    for (const [kind, list] of Object.entries(kinds)) add(`${game}.${kind}`, cast[name].female ? '~f' : '~m', list);
 add('kermis.bump', BUBBLE, [...fun.BOTS_BUMPED, ...fun.BOTS_HIT]);
 for (const kinds of Object.values(fun.KERMIS_TWINS)) add('kermis.twins', '~m', Object.values(kinds).flat());
 
 // --- after the story: Jelle, the snack wagon, the cow ---
 const pg = await js('pg_lines.js');
 add('jelle.greet', pg.JELLE, pg.JELLE_LINES.greet);
-for (const [id, kinds] of Object.entries(pg.JELLE_LINES)) if (id !== 'greet') for (const [kind, list] of Object.entries(kinds)) add(`jelle.${kind}`, pg.JELLE, list);
+for (const [id, kinds] of Object.entries(pg.JELLE_LINES))
+  if (id !== 'greet') for (const [kind, list] of Object.entries(kinds)) add(`jelle.${kind}`, pg.JELLE, list);
 for (const lines of Object.values(pg.INTROS)) for (const [k, line] of lines) add('jelle.intro', who(k), line);
-for (const [kind, by] of Object.entries(pg.FJORD_DUO)) for (const [k, list] of Object.entries(by)) add(`wagon.${kind}`, who(k), list);
+for (const [kind, by] of Object.entries(pg.FJORD_DUO))
+  for (const [k, list] of Object.entries(by)) add(`wagon.${kind}`, who(k), list);
 for (const [kind, list] of Object.entries(pg.FJORD_BUBBLES)) add(`wagon.customer.${kind}`, BUBBLE, list);
 const om = await js('ommelandlines.js');
 const omWho = (w) => (w === om.DUO ? HERO : [who(w)]);
 for (const end of [...om.WORLD_ENDS, om.WORLD_END_FINAL]) add('worldend', omWho(end.who), end.text);
 for (const [village, v] of Object.entries(om.VILLAGES))
-  for (const part of [v.special, v.amenity]) if (part?.who && part.lines) add(`village.${v.name ?? village}`, omWho(part.who), Object.values(part.lines));
+  for (const part of [v.special, v.amenity])
+    if (part?.who && part.lines) add(`village.${v.name ?? village}`, omWho(part.who), Object.values(part.lines));
 for (const [kind, list] of Object.entries(om.KOE_LINES)) {
   if (kind === 'duo') add('koe.duo', HERO, Object.values(list).flat());
   else if (kind === 'greet' || kind === 'thanks') add(`koe.${kind}`, who(om.KOE_WHO.J), list);
@@ -167,24 +222,34 @@ for (const line of cards.COMPANION_CARDS) add('card.companion', hintWho(line), s
 for (const r of (await js('ovhintlines.js')).OV_HINT_LINES) add('hint.transit', HERO, sms.cardSpoken(r.say));
 for (const [id, { speaker, lines }] of Object.entries(sms.SMS_SAY)) add(`sms.${id}`, speaker, lines);
 add('call.henk', 'Henk', Object.values(literal('garages.js', 'const HENK_CALL = ')));
-for (const l of literal('postgame.js', 'const INVITE_CALL = ')) add('call.invite', typeof l.speaker === 'string' ? l.speaker : pg.JELLE, l.text);
+for (const l of literal('postgame.js', 'const INVITE_CALL = '))
+  add('call.invite', typeof l.speaker === 'string' ? l.speaker : pg.JELLE, l.text);
 const phone = source('phonefeed.js');
 const jelle = phone.indexOf('function jelleTalk');
-for (let at = jelle; (at = phone.indexOf('line: pick(', at) + 1) > 0 && at < phone.indexOf('function mamTalk');)
+// biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
+for (let at = jelle; (at = phone.indexOf('line: pick(', at) + 1) > 0 && at < phone.indexOf('function mamTalk'); )
   add('call.jelle', 'Jelle Terpstra', literal('phonefeed.js', 'line: pick(', at - 1));
 
 // --- football commentary (templates with a name stay subtitles) ---
-const commentary = [(await js('voetbalcommentaardata.js')).COMMENTAAR, (await js('voetbalcommentarycareer.js')).COMMENTAAR_CARRIER, (await js('voetbalcommentaaromroep.js')).COMMENTAAR_OMROEP];
-for (const table of commentary) for (const [kind, pool] of Object.entries(table)) {
-  add(`commentary.${kind}`, 'Hilbrand', pool.h || []);
-  add(`commentary.${kind}`, 'Roelie', pool.r || []);
-}
+const commentary = [
+  (await js('voetbalcommentaardata.js')).COMMENTAAR,
+  (await js('voetbalcommentarycareer.js')).COMMENTAAR_CARRIER,
+  (await js('voetbalcommentaaromroep.js')).COMMENTAAR_OMROEP,
+];
+for (const table of commentary)
+  for (const [kind, pool] of Object.entries(table)) {
+    add(`commentary.${kind}`, 'Hilbrand', pool.h || []);
+    add(`commentary.${kind}`, 'Roelie', pool.r || []);
+  }
 
 // --- the companion reads the goal of a mission stage (missions*.js "say" next to "label") ---
 const hints = {};
 const quoted = String.raw`('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")`;
 const evaluate = (s) => new Function(`return ${s}`)();
-const missionFiles = readdirSync(new URL('game/js/', root)).filter((f) => /^missions\w*\.js$/.test(f)).sort().map((f) => new URL('game/js/' + f, root));
+const missionFiles = readdirSync(new URL('game/js/', root))
+  .filter((f) => /^missions\w*\.js$/.test(f))
+  .sort()
+  .map((f) => new URL('game/js/' + f, root));
 missionFiles.push(new URL('godot/tools/story/missions.mjs', root), new URL('godot/tools/story/defs.mjs', root));
 for (const file of missionFiles) {
   const s = readFileSync(file, 'utf8');
@@ -213,12 +278,23 @@ const routine = {
 // --- banter in the car (banterlines.js) ---
 const banter = await js('banterlines.js');
 const talk = (lines) => lines.map(([w, line]) => ({ w: who(w), t: key(line) }));
-const exchanges = banter.BANTER.filter((x) => !x.lines.some(([, line]) => WINTER.test(line))).map((x) => ({ id: x.id, trigger: x.trigger, needs: [x.needs ?? []].flat(), until: [x.until ?? []].flat(), lines: talk(x.lines) }));
+const exchanges = banter.BANTER.filter((x) => !x.lines.some(([, line]) => WINTER.test(line))).map((x) => ({
+  id: x.id,
+  trigger: x.trigger,
+  needs: [x.needs ?? []].flat(),
+  until: [x.until ?? []].flat(),
+  lines: talk(x.lines),
+}));
 const reactions = Object.fromEntries(Object.entries(banter.REACTIONS).map(([k, list]) => [k, talk(list)]));
 
 // --- air traffic control (atcdata.js) ---
 const atc = await js('atcdata.js');
-const radio = Object.fromEntries(Object.entries(atc.SETS).map(([k, s]) => [k, { who: s.speaker, emergency: s.prio === 'emergency', lines: s.lines.map(key) }]));
+const radio = Object.fromEntries(
+  Object.entries(atc.SETS).map(([k, s]) => [
+    k,
+    { who: s.speaker, emergency: s.prio === 'emergency', lines: s.lines.map(key) },
+  ]),
+);
 
 // --- landmarks banter talks about (stad.json) ---
 const stad = JSON.parse(readFileSync(new URL('game/stad.json', root), 'utf8'));
@@ -237,20 +313,51 @@ const places = {};
 const fields = JSON.parse(readFileSync(new URL('game/vliegplekken.json', root), 'utf8'));
 const { wgsToWorld } = await js('rdnew.js');
 const spot = ([lat, lon]) => wgsToWorld(lat, lon).map((v) => Math.round(v * 10) / 10);
-const stations = { eelde: [fields.eelde.x, fields.eelde.y], lauwersoog: spot([53.4047, 6.2058]), eemshaven: spot([53.4395, 6.835]), umcg: spot([53.2221, 6.5765]) };
+const stations = {
+  eelde: [fields.eelde.x, fields.eelde.y],
+  lauwersoog: spot([53.4047, 6.2058]),
+  eemshaven: spot([53.4395, 6.835]),
+  umcg: spot([53.2221, 6.5765]),
+};
 for (const f of fields.velden) stations[f.naam.toLowerCase()] = [f.x, f.y];
 
 // speaker names on screen
-const speakers = new Set([...Object.values(pools).flatMap((p) => p.flatMap((l) => l.w.split(','))), ...exchanges.flatMap((x) => x.lines.map((l) => l.w)),
-  ...[...routine.days, ...routine.flashbacks].flatMap((f) => f.lines.map((l) => l.w)), atc.WESSEL, atc.MARIT]);
-const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const speakers = new Set([
+  ...Object.values(pools).flatMap((p) => p.flatMap((l) => l.w.split(','))),
+  ...exchanges.flatMap((x) => x.lines.map((l) => l.w)),
+  ...[...routine.days, ...routine.flashbacks].flatMap((f) => f.lines.map((l) => l.w)),
+  atc.WESSEL,
+  atc.MARIT,
+]);
+const slug = (name) =>
+  name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 for (const s of speakers) if (!s.startsWith('~')) text['voice.who.' + slug(s)] = s === 'Anita' ? 'Tessa' : s;
 
 text['voice.who.passerby'] = 'Voorbijganger';
-const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+const sorted = (o) =>
+  Object.fromEntries(
+    Object.keys(o)
+      .sort()
+      .map((k) => [k, o[k]]),
+  );
 const out = (path, value) => writeFileSync(new URL(path, import.meta.url), value + '\n');
 // one line per entry keeps the diffs readable and the file small
-const compact = (o) => '{\n' + Object.entries(o).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}';
-out('voice.json', compact({ pools: sorted(pools), hints, routine, banter: exchanges, reactions, atc: radio, places, stations }));
+const compact = (o) =>
+  '{\n' +
+  Object.entries(o)
+    .map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`)
+    .join(',\n') +
+  '\n}';
+out(
+  'voice.json',
+  compact({ pools: sorted(pools), hints, routine, banter: exchanges, reactions, atc: radio, places, stations }),
+);
 out('../../text/voice.nl.json', JSON.stringify(sorted(text), null, 1));
-console.log(`${Object.keys(pools).length} pools, ${Object.keys(text).length} texts, ${Object.keys(hints).length} stage hints, ${exchanges.length} exchanges`);
+console.log(
+  `${Object.keys(pools).length} pools, ${Object.keys(text).length} texts, ${Object.keys(hints).length} stage hints, ${exchanges.length} exchanges`,
+);

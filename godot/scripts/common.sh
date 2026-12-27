@@ -4,7 +4,19 @@ REPO_DIR="$(cd "$GODOT_DIR/.." && pwd)"
 GAME_DIR="$GODOT_DIR/src/Gde.Game"
 CITY_DIR="$GODOT_DIR/data/city"
 PROVINCE_DIR="$GODOT_DIR/data/provincie"
-GODOT="${GODOT:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
+# GDE_OS overrides the detection: macos, windows (Git Bash) or linux
+if [ -z "${GDE_OS:-}" ]; then
+    case "$(uname -s)" in
+        Darwin) GDE_OS=macos ;;
+        MINGW*|MSYS*|CYGWIN*) GDE_OS=windows ;;
+        *) GDE_OS=linux ;;
+    esac
+fi
+if [ -z "${GODOT:-}" ]; then
+    # outside macOS Godot has no fixed place: the PATH, else set GODOT
+    if [ "$GDE_OS" = macos ]; then GODOT=/Applications/Godot_mono.app/Contents/MacOS/Godot
+    else GODOT="$(command -v godot-mono || command -v godot || echo godot)"; fi
+fi
 DRY_RUN="${DRY_RUN:-0}"
 
 if [ -z "${DOTNET_ROOT:-}" ] && [ -x /opt/homebrew/opt/dotnet@10/libexec/dotnet ]; then
@@ -20,6 +32,10 @@ run() {
     else
         "$@"
     fi
+}
+
+need_godot() {
+    command -v "$GODOT" >/dev/null 2>&1 || die "Godot (.NET) niet gevonden: $GODOT. Zet GODOT naar het programmabestand."
 }
 
 need_dotnet() {
@@ -42,9 +58,14 @@ find_world() {
 
 # nuget.config is machine specific (not in git): point it at the packages inside the Godot install.
 ensure_nuget_config() {
-    local packages="${GODOT%/MacOS/*}/Resources/GodotSharp/Tools/nupkgs"
+    local program packages
+    program="$(command -v "$GODOT" 2>/dev/null || echo "$GODOT")"
+    if [ "$GDE_OS" = macos ]; then packages="${program%/MacOS/*}/Resources/GodotSharp/Tools/nupkgs"
+    else packages="$(dirname "$program")/GodotSharp/Tools/nupkgs"; fi
     [ -f "$GODOT_DIR/nuget.config" ] || [ ! -d "$packages" ] && return 0
     if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $GODOT_DIR/nuget.config ($packages)"; return 0; fi
+    # NuGet on Windows does not read the paths of Git Bash
+    if command -v cygpath >/dev/null 2>&1; then packages="$(cygpath -w "$packages")"; fi
     cat > "$GODOT_DIR/nuget.config" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>

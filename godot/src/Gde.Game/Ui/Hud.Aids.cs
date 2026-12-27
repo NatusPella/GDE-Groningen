@@ -15,6 +15,7 @@ namespace Gde.Game.Ui;
 public partial class Hud
 {
     private static readonly int SubtitleBase = 28;
+    private const float SubtitleLine = 0.8f;
 
     private Narrator _narrator = null!;
     private Hints _hints = null!;
@@ -22,6 +23,7 @@ public partial class Hud
     private readonly Captions _captions = new();
     private DialectHelp _dialect = null!;
     private Label _captionLines = null!;
+    private Panel _dot = null!;
     private int _captionsShown = -1;
     private VBoxContainer _subtitles = null!;
     private WorldPos? _walked;
@@ -39,13 +41,23 @@ public partial class Hud
             File.ReadAllText(GamePaths.DataSource(Path.Combine("subtitles", "dialect.json"))))!);
 
         // the line grows upwards from the same place, with a plate as wide as the column
-        _subtitles = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = Control.MouseFilterEnum.Ignore };
-        (_subtitles.AnchorLeft, _subtitles.AnchorTop, _subtitles.AnchorRight, _subtitles.AnchorBottom) = (0.2f, 0.45f, 0.8f, 0.8f);
+        _subtitles = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, GrowVertical = Control.GrowDirection.Begin, MouseFilter = Control.MouseFilterEnum.Ignore };
+        (_subtitles.AnchorLeft, _subtitles.AnchorTop, _subtitles.AnchorRight, _subtitles.AnchorBottom) = (0.2f, 0.2f, 0.8f, SubtitleLine);
         var index = _subtitle.GetIndex();
         _root.RemoveChild(_subtitle);
         _subtitles.AddChild(_subtitle);
         _root.AddChild(_subtitles);
         _root.MoveChild(_subtitles, index);
+
+        _dot = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        var round = new StyleBoxFlat { BgColor = UiTheme.Paper, BorderColor = UiTheme.Ink };
+        round.SetCornerRadiusAll(5);
+        round.SetBorderWidthAll(2);
+        _dot.AddThemeStyleboxOverride("panel", round);
+        (_dot.AnchorLeft, _dot.AnchorTop, _dot.AnchorRight, _dot.AnchorBottom) = (0.5f, 0.5f, 0.5f, 0.5f);
+        (_dot.OffsetLeft, _dot.OffsetTop, _dot.OffsetRight, _dot.OffsetBottom) = (-5, -5, 5, 5);
+        _root.AddChild(_dot);
+        _root.MoveChild(_dot, _subtitles.GetIndex());
 
         _captionLines = UiTheme.Label("");
         UiZones.Adopt(_captionLines, UiZone.Bottom, UiTheme.HelpSize);
@@ -61,14 +73,21 @@ public partial class Hud
     private void ApplyAids(GameSettings settings)
     {
         _narrator.Enabled = settings.Narration;
-        var size = (int)Math.Round(SubtitleBase * (settings.SubtitleSize switch { SubtitleSize.Large => 1.25, SubtitleSize.Larger => 1.5, _ => 1.0 }));
-        _subtitle.AddThemeFontSizeOverride("font_size", size);
-        var alpha = settings.SubtitleBack switch { SubtitleBack.Soft => 0.55f, SubtitleBack.Full => 1f, _ => 0f };
-        var box = new StyleBoxFlat { BgColor = new Color(0, 0, 0, alpha) };
+        var size = (int)Math.Round(SubtitleBase * (settings.SubtitleSize switch
+        {
+            SubtitleSize.Small => 0.85, SubtitleSize.Large => 1.25, SubtitleSize.Larger => 1.5, SubtitleSize.Huge => 2, _ => 1.0,
+        }));
+        UiTheme.SetSize(_subtitle, size);
+        // high contrast: white on a solid plate with heavier letters
+        _subtitle.AddThemeColorOverride("font_color", settings.SubtitleContrast ? Colors.White : UiTheme.Paper);
+        _subtitle.AddThemeFontOverride("font", settings.SubtitleContrast ? UiTheme.BodyBold : UiTheme.Condensed);
+        var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.55f, SubtitleBack.Full => 1f, _ => 0f };
+        var box = new StyleBoxFlat { BgColor = new Color(settings.SubtitleContrast ? Colors.Black : UiTheme.Ink, alpha) };
         box.SetCornerRadiusAll(6);
         box.SetContentMarginAll(8);
         _subtitle.AddThemeStyleboxOverride("normal", box);
         if (!settings.Lessons) _hints.Clear();
+        _dot.Visible = settings.CentreDot;
     }
 
     /// <summary>A spoken line, with the Dutch under a Gronings or Frisian one.</summary>
@@ -119,12 +138,14 @@ public partial class Hud
             _hints.Update(delta, Hints.IdOf(vehicle?.Spec.Family), blocked || _practice.Active || _lessons.Current is not null);
         }
         if (_practice.Current is { } step) _view.ShowLesson(new TextKey($"ui.practice.{step}"), new TextKey($"ui.practice.{step}.title"));
-        else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey($"ui.lesson.{id}"));
+        else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey(id == "doel" ? "hud.lesson.doel" : $"ui.lesson.{id}"));
         else _view.ShowLesson(_hints.Current is { } hint ? new TextKey($"ui.hint.{hint}") : null);
     }
 
     private void UpdateAids(double delta, in HudInput input)
     {
+        // above whatever stands low in the middle just now
+        _subtitles.OffsetBottom = Math.Min(0, _view.LowTop - HudStyle.Gap - SubtitleLine * _root.Size.Y);
         _captions.Tick(delta);
         if (_captionsShown != _captions.Version || !_settings.Current.Captions)
         {
@@ -161,8 +182,8 @@ public partial class Hud
             foreach (var part in MenuModel.Tabs.First(t => t.Id == tab.Id).Parts)
                 if (_menuModel.Shows(tab.Id, part.Id)) lines.Add(new($"part:{tab.Id}/{part.Id}", _texts[part.Label], _texts[tab.Label]));
         var settings = _texts[new("ui.part.instellingen")];
-        foreach (var (id, extra) in SettingsPage.Lines)
-            lines.Add(new($"set:{id}", _texts[new(id)], settings, extra));
+        foreach (var row in SettingsPage.Rows(_settings))
+            lines.Add(new($"set:{row.Id}", _texts[new(row.Label)], settings, $"{row.Words} {_texts[new($"ui.group.{row.Group}")]}"));
         return lines;
     }
 

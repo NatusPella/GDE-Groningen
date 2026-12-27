@@ -12,7 +12,11 @@ for (const [id, k] of Object.entries(KINDS)) {
   // placeholders in the port are numbered: {0} player, {1} own team, {2} other team, {3} score, {4} round, {5} rounds, {6} division, {7} sponsor
   const names = ['speler', 'team', 'ander', 'stand', 'ronde', 'rondes', 'divisie', 'sponsor'];
   for (const who of ['h', 'r'])
-    (pool[who] || []).forEach((t, i) => { texts[`football.commentary.${id}.${who}.${i}`] = t.replace(/\{([a-z]+)\}/g, (m, n) => (names.includes(n) ? `{${names.indexOf(n)}}` : m)); });
+    (pool[who] || []).forEach((t, i) => {
+      texts[`football.commentary.${id}.${who}.${i}`] = t.replace(/\{([a-z]+)\}/g, (m, n) =>
+        names.includes(n) ? `{${names.indexOf(n)}}` : m,
+      );
+    });
 }
 writeFileSync(new URL('commentary.json', here), JSON.stringify(kinds) + '\n');
 writeFileSync(new URL('../../text/football.commentary.nl.json', here), JSON.stringify(texts, null, 2) + '\n');

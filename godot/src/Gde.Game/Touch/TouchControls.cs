@@ -9,7 +9,8 @@ namespace Gde.Game.Touch;
 /// </summary>
 public partial class TouchControls : Control
 {
-    private const float StickRadius = 90, Button = 52, Dead = 0.2f;
+    private const float Dead = 0.2f;
+    private float StickRadius = 90, Button = 52, _scale = 1;
 
     private readonly record struct Spot(string Label, string Action, Vector2 FromCorner);
 
@@ -43,6 +44,16 @@ public partial class TouchControls : Control
         Ui.SafeArea.Keep(this, Ui.Inset.Device);
     }
 
+    /// <summary>"Knopgrootte" and "Knopdoorzicht".</summary>
+    public void Style(Gde.Settings.TouchSize size, Gde.Settings.TouchFade fade)
+    {
+        var scale = size switch { Gde.Settings.TouchSize.Large => 1.2f, Gde.Settings.TouchSize.Huge => 1.45f, _ => 1f };
+        var alpha = fade switch { Gde.Settings.TouchFade.Light => 0.75f, Gde.Settings.TouchFade.Strong => 0.45f, _ => 1f };
+        if (scale == _scale && Modulate.A == alpha) return;
+        (_scale, StickRadius, Button, Modulate) = (scale, 90 * scale, 52 * scale, new Color(1, 1, 1, alpha));
+        QueueRedraw();
+    }
+
     /// <summary>Which buttons are wanted now; hidden (and released) while a menu or screen has the fingers.</summary>
     public void Mode(bool shown, bool driving)
     {
@@ -55,7 +66,7 @@ public partial class TouchControls : Control
     }
 
     private Spot[] Spots => _driving ? Driving : OnFoot;
-    private Vector2 Centre(Spot spot) => Size + spot.FromCorner;
+    private Vector2 Centre(Spot spot) => Size + spot.FromCorner * _scale;
     private Vector2 MenuSpot => new(Size.X - 60, 60);
     private Vector2 StickHome => new(190, Size.Y - 460);
 

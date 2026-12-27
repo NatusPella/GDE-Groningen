@@ -142,6 +142,26 @@ public static class TrafficLooks
         return 1 + Array.IndexOf(Paints, tints[random.Index(tints.Length)]);
     }
 
+    /// <summary>The colours of the paint shop (shops.js PAINTS); they count on after <see cref="Paints"/>.</summary>
+    public static readonly (string Id, int Colour)[] ShopPaints =
+    [
+        ("rood", 0xa11f1f), ("groen", 0x1e9e56), ("zwart", 0x1b1c1f), ("wit", 0xe8e6e0), ("geel", 0xd9b21b),
+        ("oranje", 0xd8641c), ("blauw", 0x2e5f9e), ("paars", 0x6a2e8a),
+        // only with what collecting yields (collectrewards.js)
+        ("eierbalgoud", 0xf2b134), ("wierdegroen", 0x14582f), ("wadgrijs", 0xa9a69b),
+    ];
+
+    /// <summary>The number <see cref="Vehicle.Paint"/> takes for a colour of the paint shop; 0 when unknown.</summary>
+    public static int ShopPaint(string id)
+    {
+        for (var i = 0; i < ShopPaints.Length; i++)
+            if (ShopPaints[i].Id == id) return Paints.Length + 1 + i;
+        return 0;
+    }
+
+    /// <summary>0xRRGGBB of a <see cref="Vehicle.Paint"/> above 0.</summary>
+    public static int Colour(int paint) => paint <= Paints.Length ? Paints[paint - 1] : ShopPaints[Math.Min(paint - Paints.Length, ShopPaints.Length) - 1].Colour;
+
     private static string Kind(ref Rolls random, int profile, int hour)
     {
         var table = FleetData.Kinds[profile];
