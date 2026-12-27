@@ -50,8 +50,9 @@ public sealed class SnackBusiness
     public long Sold { get; internal set; }
     /// <summary>1..6, only rises.</summary>
     public int Rank { get; internal set; } = 1;
+    internal readonly HashSet<string> TakenOver = new(StringComparer.Ordinal);
     /// <summary>Pitches taken over from the rival; rank 6 asks for one.</summary>
-    public int Takeovers { get; internal set; }
+    public int Takeovers => TakenOver.Count;
     public IReadOnlyList<string> Offered => Menu;
     public IReadOnlyList<Wagon> FleetWagons => Fleet;
     public IReadOnlySet<string> Bought => Upgrades;
@@ -125,6 +126,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
                 else if (Pay(player, _rules.Price, Texts.Wagon, context)) Get(player).Own = new Wagon { Paid = _rules.Price };
                 break;
             case BuyPermitCommand c: BuyPermit(player, c.Spot, context); break;
+            case BidForSpotCommand c: BidForSpot(player, c.Spot, context); break;
             case PlaceWagonCommand c: Place(player, c, context); break;
             case SetWagonHoursCommand c:
                 var hours = Get(player);
@@ -196,6 +198,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
         else if (Of(player) is { } own && Held(own, spot)) Refuse(player, Economy.Texts.Owned, context);
         else if (context.Players.Any(o => o.Connected && o.Id != player && Of(o.Id) is { } theirs && Held(theirs, spot)))
             Refuse(player, Economy.Texts.Claimed, context);
+        else if (RivalHolds(player, spot)) Refuse(player, Texts.RivalSpot, context);
         else
         {
             var cost = PermitPrice(player, spot);
@@ -446,7 +449,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
                 ["stockDays"] = b.StockDays, ["condition"] = b.Condition, ["menu"] = new JsonArray(b.Menu.Select(m => (JsonNode)JsonValue.Create(m)!).ToArray()),
                 ["fleet"] = new JsonArray(b.Fleet.Select(w => (JsonNode)Write(w)).ToArray()), ["upgrades"] = SaveJson.Strings(b.Upgrades),
                 ["recipes"] = SaveJson.Strings(b.Recipes), ["permits"] = permits, ["goods"] = stock, ["deliveries"] = SaveJson.Strings(b.Deliveries),
-                ["sold"] = b.Sold, ["rank"] = b.Rank, ["parties"] = WriteOrders(b),
+                ["sold"] = b.Sold, ["rank"] = b.Rank, ["parties"] = WriteOrders(b), ["takenOver"] = SaveJson.Strings(b.TakenOver),
             };
         });
         return new JsonObject { ["fair"] = _fair, ["players"] = players };
@@ -471,6 +474,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
             b.Upgrades.UnionWith(SaveJson.Strings(o["upgrades"]));
             b.Recipes.UnionWith(SaveJson.Strings(o["recipes"]));
             b.Deliveries.UnionWith(SaveJson.Strings(o["deliveries"]));
+            b.TakenOver.UnionWith(SaveJson.Strings(o["takenOver"]).Where(RivalOpening.Contains));
             foreach (var (spot, p) in o["permits"] as JsonObject ?? [])
                 if (_spots.ContainsKey(spot) && p is not null)
                     b.Permits[spot] = new Permit { Until = SaveJson.Int(p["until"]), Paid = Math.Max(0, SaveJson.Long(p["paid"])) };

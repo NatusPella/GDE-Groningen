@@ -48,6 +48,7 @@ public partial class Hud
     {
         var page = UiTheme.Column();
         page.AddChild(Text("ui.about"));
+        page.AddChild(NewsBlock());
         page.AddChild(CreditsPage.Build(_texts));
         return page;
     }

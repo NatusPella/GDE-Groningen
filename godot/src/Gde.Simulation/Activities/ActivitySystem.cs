@@ -1,6 +1,8 @@
+using Gde.Progress;
 using Gde.Saving;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Gde.Challenge;
 using Gde.Core;
 using Gde.Football;
 
@@ -40,11 +42,37 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         public readonly ulong Seed = seed;
         public readonly List<Participant> Players = new(8);
         public bool Running;
+        /// <summary>Who started it, and so who paid the fee: they may have left before it begins.</summary>
+        public PlayerId Starter;
         public ActivityArena? Arena;
         public double Lobby = InviteSeconds;
     }
 
     private readonly IActivityWorld _world = world ?? new CalmWorld();
+
+    /// <summary>A player's saved level and own options.</summary>
+    public Func<PlayerId, (Difficulty Level, DifficultyOptions Options)>? Tuning
+    {
+        get; set;
+    }
+
+    // difficulty.js difficultyFactors: the own changes count for the saved level, another level is as it comes
+    private double TargetFor(PlayerId player, Difficulty level) =>
+        Tuning?.Invoke(player) is { } own && own.Level == level ? own.Options.TargetFactor : Difficulties.Target(level);
+
+    private RunSetup Own(RunSetup setup, PlayerId player)
+    {
+        if (Tuning?.Invoke(player) is not { } own) return setup;
+        var same = own.Level == setup.Difficulty;
+        return setup with
+        {
+            TargetFactor = same ? own.Options.TargetFactor : setup.TargetFactor,
+            TimeFactor = same ? own.Options.TimeFactor : DifficultyOptions.Resolve((int)setup.Difficulty).TimeFactor,
+            RaceAi = own.Options.RaceAi,
+            FootballAi = own.Options.FootballAi,
+            FootballDuration = own.Options.FootballDuration,
+        };
+    }
 
     /// <summary>Who decides which fixture a career player plays; null plays friendlies only.</summary>
     public IFootballFixtures? Fixtures { get; set; }
@@ -65,6 +93,34 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     public string? ActivityOf(PlayerId player) => Seat(player, out var session) is null ? null : session!.Definition.Id;
 
     public bool IsBusy(PlayerId player) => Seat(player, out _) is not null;
+
+    /// <summary>What a guest needs to set up the same turn as the host's.</summary>
+    public (string Activity, Difficulty Difficulty, int Option, ulong Seed)? Setup(PlayerId player) =>
+        Seat(player, out var session) is { } seat ? (session!.Definition.Id, seat.Difficulty, session.Option, session.Seed) : null;
+
+    /// <summary>On a guest, whose own simulation never steps: show the host's turn as if it ran here.</summary>
+    public void Mirror(PlayerId player, ActivityRun run, string activity, Difficulty difficulty, int option, ulong seed)
+    {
+        if (data.Find(activity) is not { } def) return;
+        _sessions.RemoveAll(s => s.Players.Exists(p => p.Id == player));
+        var session = new Session(def, option, seed) { Running = true };
+        session.Players.Add(new Participant(player, difficulty) { State = State.Playing, Run = run });
+        _sessions.Add(session);
+    }
+
+    public void Unmirror(PlayerId player) => _sessions.RemoveAll(s => s.Players.Exists(p => p.Id == player));
+
+    /// <summary>A fresh turn like the host's, to fill with <see cref="RunState"/>.</summary>
+    public ActivityRun? Fresh(PlayerId player, string activity, Difficulty difficulty, int option, ulong seed, WorldPos position)
+    {
+        if (data.Find(activity) is not { } def || !RuleBook.Knows(def.Rules)) return null;
+        var run = RuleBook.Create(new RunSetup(def, data, difficulty, option, seed, _world)
+        {
+            Starter = player, Position = position, Fixtures = Fixtures, Football = data.Football,
+        });
+        if (run is FishingRun fishing) (fishing.Book, fishing.Box) = (Book(player.Value), Box(player));
+        return run;
+    }
 
     private static string RecordKey(string activity, Difficulty difficulty, int option)
     {
@@ -135,7 +191,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (!RuleBook.ValidOption(def, data, start.Option)) { Refuse(player.Id, def.Id, "unknown", context); return; }
         if (!CanEnter(def, player, start.Difficulty, context)) return;
 
-        var session = new Session(def, start.Option, context.Random.Next());
+        var session = new Session(def, start.Option, context.Random.Next()) { Starter = player.Id };
         session.Players.Add(new Participant(player.Id, start.Difficulty) { State = State.Playing });
         _sessions.Add(session);
         if (def.Together != Together.Solo)
@@ -166,17 +222,30 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     private bool CanEnterInvited(ActivityDefinition def, Player player, Difficulty difficulty, SimContext context)
     {
         if (def.RequiresGold is { } gold && (Record(player.Id, gold, difficulty)?.Medal ?? 0) < 3) Refuse(player.Id, def.Id, "needs_gold", context);
-        else if (def.Fee > 0 && !wallet.TrySpend(player.Id, def.Fee, Fee, context)) Refuse(player.Id, def.Id, "no_money", context);
+        else if (def.Fee > 0 && !GroupRidesFree(def) && !wallet.TrySpend(player.Id, def.Fee, Fee, context)) Refuse(player.Id, def.Id, "no_money", context);
         else return true;
         return false;
     }
+
+    private static bool GroupRidesFree(ActivityDefinition def) => def.Rules == "bumper";
 
     private void Begin(Session session, SimContext context)
     {
         session.Players.RemoveAll(p => p.State == State.Invited);
         if (session.Players.Count == 0) { _sessions.Remove(session); return; }
-        session.Running = true;
         var shared = session.Players.Count > 1;
+        if (GroupRidesFree(session.Definition))
+        {
+            // a group rides free; an invited player who is left alone pays after all
+            if (shared) wallet.Earn(session.Starter, session.Definition.Fee, Fee, context);
+            else if (session.Players[0].Id != session.Starter && !wallet.TrySpend(session.Players[0].Id, session.Definition.Fee, Fee, context))
+            {
+                Refuse(session.Players[0].Id, session.Definition.Id, "no_money", context);
+                _sessions.Remove(session);
+                return;
+            }
+        }
+        session.Running = true;
         var setup = new RunSetup(session.Definition, data, Difficulty.Normal, session.Option, session.Seed, _world)
         {
             Starter = session.Players[0].Id,
@@ -185,7 +254,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         };
         if (context.Find(setup.Starter) is { } starter) setup = setup with { Position = starter.Position };
         if (shared == false) setup = setup with { Difficulty = session.Players[0].Difficulty };
+        if (!shared) setup = Own(setup, setup.Starter);
         session.Arena = RuleBook.CreateArena(setup);
+        var turns = shared ? new GolfTurns() : null;
         foreach (var p in session.Players)
         {
             // a contest runs on one clock and one course for everyone
@@ -196,7 +267,16 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 seat.Arena = arena;
                 p.Run = seat;
             }
-            else p.Run = RuleBook.Create(setup with { Difficulty = p.Difficulty, Starter = p.Id });
+            else
+            {
+                var own = setup with { Difficulty = p.Difficulty, TargetFactor = Difficulties.Target(p.Difficulty), Starter = p.Id };
+                p.Run = RuleBook.Create(shared ? own with { RaceAi = Tuning?.Invoke(p.Id).Options.RaceAi ?? 1 } : Own(own, p.Id));
+            if (p.Run is GolfRun golf && turns is not null)
+            {
+                (golf.Turns, golf.Player) = (turns, p.Id);
+                turns.Join(p.Id);
+            }
+            }
             if (p.Run is FishingRun fishing) (fishing.Book, fishing.Box) = (Book(p.Id.Value), Box(p.Id));
             context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
         }
@@ -207,6 +287,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (Seat(player, out var session) is not { } seat) return;
         session!.Players.Remove(seat);
         if (seat.Run is ArenaRun gone) session.Arena?.Leave(gone);
+        if (seat.Run is GolfRun golf) golf.Turns?.Leave(player);
         if (aborted) context.Publish(new ActivityAborted(player, session.Definition.Id));
         if (!session.Running && !session.Players.Exists(p => p.State == State.Invited)) Begin(session, context);
         if (session.Players.Count == 0) _sessions.Remove(session);
@@ -281,23 +362,30 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             // the computer drivers of a race count as competitors too
             var raced = run is CheckpointRun { Rivals.Count: > 0 };
             if (raced) place = Math.Max(1, place) + ((CheckpointRun)run).Place - 1;
-            var medal = run.Medal ?? def.MedalFor(run.Score, p.Difficulty);
+            var medal = run.Medal ?? def.MedalFor(run.Score, contest ? Difficulties.Target(p.Difficulty) : TargetFor(p.Id, p.Difficulty));
             var key = (p.Id.Value, RecordKey(def.Id, p.Difficulty, session.Option));
             var old = _records.GetValueOrDefault(key);
             var better = old is null || !old.HasBest || (def.LowerIsBetter ? run.Score < old.Best : run.Score > old.Best);
             if (better && p.Track is { Count: > 1 } track) _ghosts[key] = track;
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
 
-            var money = (contest || raced) && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
+            var table = !contest && raced && def.RivalPrizes.Length > 0 ? def.RivalPrizes : def.PlacePrizes;
+            var money = run.Money ?? ((contest || raced) && table.Length > 0 ? At(table, place) : Prize(def, p.Id, medal, old?.Medal ?? 0));
             // work that belongs to today's event pays more
             if (money > 0 && def.Trade is { } job) money = (long)Math.Round(money * EventTasks.PayFactor(job, _world.Day));
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
-            if (def.Trade is { } trade && def.Xp > 0) context.Publish(new ActivityXp(p.Id, trade, def.Xp));
+            var xp = def.XpByMedal.Length > 0 ? (int)At(def.XpByMedal, medal) : def.Xp;
+            if (def.Trade is { } trade && xp > 0) context.Publish(new ActivityXp(p.Id, trade, xp));
             context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));
+            // the lifetime record of this player, apart from the ghost records of this world
+            if (run.Score > 0 || medal > 0)
+                context.Publish(new ResultRecorded(p.Id, RecordKey(def.Id, Difficulty.Normal, session.Option), run.Score, medal, def.LowerIsBetter,
+                    p.Difficulty == Difficulty.Hard ? "uitdagend" : p.Difficulty == Difficulty.Relaxed ? "ontspannen" : "standaard"));
         }
     }
 
     private static long At(long[] table, int index) => index >= 0 && index < table.Length ? table[index] : 0;
+    private static long At(int[] table, int index) => index >= 0 && index < table.Length ? table[index] : 0;
 
     private long Prize(ActivityDefinition def, PlayerId player, int medal, int before)
     {
@@ -311,6 +399,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 long sum = 0;
                 for (var m = before + 1; m <= medal; m++) sum += At(def.Prizes, m);
                 return sum;
+            case Payout.DailyMedal:
+                var day = (player.Value, def.Id);
+                if (medal == 0 || _quota.GetValueOrDefault(day, int.MinValue) == _world.Day) return 0;
+                _quota[day] = _world.Day;
+                return At(def.Prizes, medal);
             case Payout.DailyGold:
                 var key = (player.Value, def.Id);
                 if (medal == 3 && _quota.GetValueOrDefault(key, int.MinValue) != _world.Day)

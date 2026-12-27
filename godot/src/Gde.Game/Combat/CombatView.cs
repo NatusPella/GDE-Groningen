@@ -38,7 +38,7 @@ public partial class CombatView : Node
     private string _shown = "fists";
     private IReadOnlyList<Player> _players = [];
     private bool _attack, _block, _blockSent, _blocked = true, _driving, _sendSettings = true;
-    private double _originX, _originY, _yaw, _swing, _kick, _wheelWait, _now, _speed;
+    private double _originX, _originY, _yaw, _swing, _kick, _wheelWait, _now, _speed, _turnPending;
     private WorldPos _at;
 
     public event Action<ICommand>? Command;
@@ -52,6 +52,11 @@ public partial class CombatView : Node
 
     /// <summary>No walking while down.</summary>
     public bool Downed => _combat.IsDowned(_me);
+
+    /// <summary>Health and armour as a share of the most there is, and the weapon that is no bare hand.</summary>
+    public int HealthPercent => (int)Math.Ceiling(100 * _combat.View(_me).Health / _catalog.Rules.MaxHealth);
+    public int ArmorPercent => (int)Math.Ceiling(100 * _combat.View(_me).Armor / _catalog.Rules.MaxArmor);
+    public (string Name, int Rounds)? Held => Weapon is { Kind: not WeaponKind.Melee } gun ? (_texts[gun.Name], _combat.View(_me).Rounds) : null;
 
     /// <summary>Multiply the walking pace by this: hurt and hungry players are slower.</summary>
     public double WalkFactor => _combat.View(_me).WalkFactor;
@@ -112,7 +117,7 @@ public partial class CombatView : Node
         return new Vector2(hit.X - (float)(_at.X - _originX), hit.Z - (float)(_at.Y - _originY)).Length();
     }
 
-    private void SendAttack() => Send(new AttackCommand(_me, _attack, Aim, false, _speed, AimDistance()));
+    private void SendAttack() => Send(new AttackCommand(_me, _attack, FireAim(), false, _speed, Assist.LockedDistance(_at) ?? AimDistance()));
 
     /// <summary>Releasing always counts, also when a menu or a game opened in between.</summary>
     public void Release(InputEvent happened)
@@ -134,8 +139,10 @@ public partial class CombatView : Node
         if (Is("foot_attack") && !_driving)
         {
             _attack = true;
+            TurnToSwing();
             SendAttack();
         }
+        else if (Is("foot_aim_next") && _block) _nextTarget = true;
         else if (Is("foot_weapon_next") || Is("foot_weapon_prev"))
         {
             if (_wheelWait > 0) return true;
@@ -161,6 +168,7 @@ public partial class CombatView : Node
         _drops.Clear();
         _attack = _block = _blockSent = false;
         _sendSettings = true;
+        _assist?.Clear();
     }
 
     private Drop? Reachable()
@@ -295,6 +303,10 @@ public partial class CombatView : Node
             _hand.AddChild(_model = WeaponModels.Build(_shown));
         }
         var weapon = Weapon;
+        TrackAim(weapon, paused ? 0 : delta);
+        CameraPull += _turnPending;
+        _yaw += _turnPending;
+        _turnPending = 0;
         if (_attack) SendAttack();
         var blocking = _block && !driving && weapon.Kind == WeaponKind.Melee;
         if (blocking != _blockSent) Send(new BlockCommand(_me, _blockSent = blocking));
@@ -317,10 +329,11 @@ public partial class CombatView : Node
         for (var i = 0; i < _players.Count; i++)
             if (_players[i].Connected) others++;
         _hud.InSession = others > 1;
-        _hud.Show(view, _catalog.Rules.MaxHealth, _catalog.Rules.MaxArmor, weapon, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
+        _hud.Show(view, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();
         _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));
         _hud.Visible = !paused;
+        DrawLock(!paused && !blocked);
     }
 
     private void Body(in FighterView view, WeaponDef weapon, double delta)

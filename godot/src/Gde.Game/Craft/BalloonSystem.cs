@@ -222,6 +222,7 @@ public sealed class BalloonSystem : ISystem
         if (id is not { } player) return;
         _wallet?.Earn(player, Reward, new TextKey("craft.balloon.reward"), context);
         context.Publish(new CraftNotice(player, new TextKey("craft.balloon.reward"), Reward));
+        context.Publish(new Gde.Progress.AchievementEarned(player, "ballonvaart"));
     }
 
     public JsonNode Save()

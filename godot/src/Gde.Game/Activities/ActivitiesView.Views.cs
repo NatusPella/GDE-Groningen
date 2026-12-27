@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Football;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Activities;
@@ -20,9 +21,30 @@ public sealed partial class ActivitiesView
                 var lie = golf.Strokes == 0 ? hole.Tee : golf.Lie;
                 yield return F("activitiesui.distance", Math.Sqrt(Math.Pow(hole.Target.X - lie.X, 2) + Math.Pow(hole.Target.Y - lie.Y, 2)));
                 if (golf is DiscGolfRun) yield return T($"activitiesui.disc.{_aim.Disc}");
+                if (golf is PitchPuttRun putt)
+                {
+                    yield return F("activitiesui.club", T("activitiesui.club." + putt.Club), T("activitiesui.loft." + (int)_aim.Loft), WindText(golf.Hole));
+                    if (!putt.MyTurn) yield return T("activitiesui.wait_turn");
+                }
+                break;
+            case MidgetRun midget:
+                yield return F("activitiesui.hole", midget.Lane + 1, midget.Current.Par, midget.Strokes);
+                break;
+            case RangeRun range:
+                yield return F("activitiesui.shots", Math.Min(range.Thrown + 1, RangeRun.Balls), RangeRun.Balls);
+                yield return F("activitiesui.flag", range.Flag);
+                yield return F("activitiesui.club", T("activitiesui.club.iron"), T("activitiesui.loft." + (int)_aim.Loft), WindText(range.Thrown));
                 break;
             case PenaltyRun p:
                 yield return F("activitiesui.shots", Math.Min(p.Taken + 1, 5), 5);
+                break;
+            case BridgeRun bridges:
+                yield return F("activitiesui.bridge", Math.Min(bridges.Passed + 1, bridges.Total), bridges.Total, (int)bridges.Jelle);
+                break;
+            case FjordRun fjord:
+                yield return F("activitiesui.shift", (int)Math.Ceiling(Math.Max(0, fjord.Left)), fjord.Served, fjord.Wrong, fjord.Lost);
+                yield return fjord.Queue.Count > 0 && fjord.Queue[0].Arrived ? F("activitiesui.order", Snacks(fjord.Queue[0].Order)) : T("activitiesui.waiting_customer");
+                yield return F("activitiesui.tray", Snacks(fjord.Tray));
                 break;
             case CheckpointRun race:
                 yield return race.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(race.Time));
@@ -50,7 +72,7 @@ public sealed partial class ActivitiesView
                 yield return drill.Drill switch
                 {
                     Gde.Football.Attribute.Shot or Gde.Football.Attribute.Pass => F("activitiesui.drill_taken", drill.Taken, drill.Marks.Count),
-                    Gde.Football.Attribute.Stamina => F("activitiesui.drill_stamina", (int)Math.Round(drill.Stamina * 100)),
+                    Gde.Football.Attribute.Stamina => F("activitiesui.drill_stamina", HudText.BlockText(drill.Stamina)),
                     Gde.Football.Attribute.Defend => F("activitiesui.drill_through", drill.Through),
                     _ => F("activitiesui.time", ActivityFormat.Time(drill.Time)),
                 };
@@ -96,7 +118,7 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.sailing_lap", Math.Min(frame.ScoreA, RegattaArena.Laps), RegattaArena.Laps);
                 break;
             case SceneKind.Dive when frame.Actors.Count > 0:
-                yield return F("activitiesui.dive", frame.Actors[0].Z, (int)Math.Round(frame.Value * 100));
+                yield return F("activitiesui.dive", frame.Actors[0].Z, HudText.BlockText(frame.Value));
                 break;
             case SceneKind.Race:
                 yield return frame.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(frame.Time));
@@ -124,9 +146,19 @@ public sealed partial class ActivitiesView
         FierljepRun f => p => SportPictures.Fierljep(p, f),
         HerdRun h => p => SportPictures.Arrow(p, h.CowX - _focusX, h.CowY - _focusY),
         DrillRun d => p => SportPictures.Drill(p, d),
+        MidgetRun m => p => SportPictures.Midget(p, m, _aim),
+        RangeRun r => p => SportPictures.Range(p, r, _aim),
         CheckpointRun { Next: { } next } => p => Pictures.Arrow(p, next.X - _focusX, next.Y - _focusY),
         _ => null,
     };
+
+    private string Snacks(IEnumerable<int> items) => string.Join(", ", items.Select(i => T("activitiesui.snack." + FjordRun.Menu[i].Id)));
+
+    private string WindText(int hole)
+    {
+        var (speed, _) = GolfStrike.WindOfHole(hole);
+        return speed < 0.6 ? T("activitiesui.calm") : F("activitiesui.wind_speed", speed);
+    }
 
     internal string Label(string key) => T("activitiesui." + key);
 }

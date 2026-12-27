@@ -86,6 +86,18 @@ public static class JsSettings
             ReduceMotion = Flag("reduceMotion", current.ReduceMotion),
             Shake = Choice("screenShake", current.Shake, ("aan", ShakeMode.On), ("minder", ShakeMode.Less), ("uit", ShakeMode.Off)),
             Narration = Flag("screenNarration", current.Narration),
+            AutoAim = Flag("autoAim", current.AutoAim),
+            CameraSway = Flag("cameraDeinen", current.CameraSway),
+            HitchLog = Flag("haperlog", current.HitchLog),
+            StreetDensity = Choice("worldDensity", current.StreetDensity, ("rustig", StreetDensity.Quiet), ("normaal", StreetDensity.Normal), ("druk", StreetDensity.Busy)),
+            Brightness = Number("brightness", current.Brightness),
+            Saver = Flag("zuinig", current.Saver),
+            Mono = Flag("monoGeluid", current.Mono),
+            ReduceFlash = Flag("reduceFlash", current.ReduceFlash),
+            CalmPrint = Flag("rustigDrukwerk", current.CalmPrint),
+            CentreDot = Flag("middenstip", current.CentreDot),
+            MarkerShapes = Flag("markerVormen", current.MarkerShapes),
+            TextSize = Choice("textSize", current.TextSize, ("normaal", TextSize.Normal), ("groot", TextSize.Large), ("extragroot", TextSize.Larger)),
         }).Clamped();
     }
 }

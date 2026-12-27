@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Gde.Atlas;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Linked;
@@ -54,6 +55,95 @@ public static class SavingSafetyTests
         // a visit in which nothing happened changes nothing
         var untouched = GuestEarnings.Merge(before, left, left, Two, One, own.Economy.Catalog.Rules.StartMoney);
         Check.That(JsonNode.DeepEquals(JsonNode.Parse(before.ToJsonString()), untouched), "changed without a change");
+    }
+
+    // the money came home but the rounds, records, finds and football career stayed with the host
+    [Test]
+    public static void AGuestBringsHomeTheProgressKeptInLists()
+    {
+        static JsonObject State(string systems) => JsonNode.Parse("{\"systems\":" + systems + "}")!.AsObject();
+        var own = State("""
+            {"sidejobs":{"rounds":[{"player":1,"job":"krant","rounds":2}],"shifts":[]},
+             "activities":{"records":[{"player":1,"key":"race","best":50,"medal":2,"runs":3}],"ghosts":[{"player":1,"key":"race","path":"own"}],
+               "found":[{"player":1,"items":["a"]}],"tackle":[{"player":1,"rod":2,"upgrades":0,"bait":"worm","left":4}]},
+             "football":{"careers":[{"player":1,"club":"thuis"}]}}
+            """);
+        var joined = State("{}");
+        var left = State("""
+            {"sidejobs":{"rounds":[{"player":2,"job":"krant","rounds":1},{"player":2,"job":"tjalke","rounds":1}],"shifts":[]},
+             "activities":{"records":[{"player":2,"key":"race","best":60,"medal":1,"runs":1},{"player":2,"key":"golf","best":7,"medal":3,"runs":1}],
+               "ghosts":[{"player":2,"key":"race","path":"visit"}],"found":[{"player":2,"items":["b"]}],
+               "tackle":[{"player":2,"rod":1,"upgrades":1,"bait":null,"left":0}]},
+             "rewards":{"earned":[{"player":2,"rewards":["pet"]}]},
+             "football":{"careers":[{"player":2,"club":"bezoek"}]}}
+            """);
+
+        var merged = GuestEarnings.Merge(own, joined, left, Two, One, 0, key => key == "race")["systems"]!;
+        JsonNode One_(string section, string list, int at = 0) => merged[section]![list]![at]!;
+        Check.Equal(3, (int)One_("sidejobs", "rounds")["rounds"]!);
+        Check.Equal("tjalke", (string)One_("sidejobs", "rounds", 1)["job"]!);
+        Check.Equal(1, (int)One_("sidejobs", "rounds", 1)["player"]!);
+        var race = One_("activities", "records");
+        Check.Equal(50, (int)race["best"]!, "a slower time took the record");
+        Check.Equal(2, (int)race["medal"]!);
+        Check.Equal(4, (int)race["runs"]!);
+        Check.Equal(7, (int)One_("activities", "records", 1)["best"]!);
+        Check.Equal("own", (string)One_("activities", "ghosts")["path"]!);
+        Check.Equal(2, One_("activities", "found")["items"]!.AsArray().Count);
+        Check.Equal(2, (int)One_("activities", "tackle")["rod"]!);
+        Check.Equal(1, (int)One_("activities", "tackle")["upgrades"]!);
+        Check.Equal("worm", (string)One_("activities", "tackle")["bait"]!);
+        Check.Equal("pet", (string)One_("rewards", "earned")["rewards"]![0]!);
+        Check.Equal(1, merged["football"]!["careers"]!.AsArray().Count);
+        Check.Equal("thuis", (string)One_("football", "careers")["club"]!);
+    }
+
+    [Test]
+    public static void AGuestBringsHomeTheExploredMap()
+    {
+        static JsonObject State(int player, FogMask mask) =>
+            JsonNode.Parse($"{{\"systems\":{{\"map\":{{\"fog\":{{\"{player}\":\"{mask.Encode()}\"}}}}}}}}")!.AsObject();
+        var (home, visit) = (new FogMask(), new FogMask());
+        home.Reveal(0, 0, 160);
+        visit.Reveal(20000, 10000, 160);
+        var merged = GuestEarnings.Merge(State(1, home), State(2, new FogMask()), State(2, visit), Two, One, 0);
+        var fog = FogMask.Decode((string)merged["systems"]!["map"]!["fog"]!["1"]!)!;
+        Check.That(fog.IsRevealed(0, 0) && fog.IsRevealed(20000, 10000), "not both explored places");
+    }
+
+    [Test]
+    public static void AGuestBringsHomePoliciesChoicesFindsAndAcquaintances()
+    {
+        static JsonObject State(string systems) => JsonNode.Parse($"{{\"systems\":{systems}}}")!.AsObject();
+        var own = State("""{"regionlife":{"found":{"1":["a"]}},"acquaintances":{"met":[[1,"buur",3,5]]}}""");
+        var left = State("""{"economy.policy":{"2":{"bought":["wa"]}},"economy.choices":{"2":{"open":["x"],"seen":{"x":false}}},"regionlife":{"found":{"2":["b"]}},"acquaintances":{"met":[[2,"buur",2,40],[2,"bakker",1,40]]}}""");
+        var systems = GuestEarnings.Merge(own, State("{}"), left, Two, One, 0)["systems"]!;
+        Check.Equal("wa", (string)systems["economy.policy"]!["1"]!["bought"]![0]!);
+        Check.Equal("x", (string)systems["economy.choices"]!["1"]!["open"]![0]!);
+        Check.Equal("""["a","b"]""", systems["regionlife"]!["found"]!["1"]!.ToJsonString());
+        Check.Equal("""[[1,"buur",5,5],[1,"bakker",1,40]]""", systems["acquaintances"]!["met"]!.ToJsonString());
+    }
+
+    // a new system that keeps something per player has to be brought home, or be named here as belonging to the host's world
+    [Test]
+    public static void EverySavedSectionComesHomeOrStaysOnPurpose()
+    {
+        string[] stays =
+        [
+            "animation.posture", "business.daily", "combat.arena", "economy.farmdrive", "economy.jobs", "economy.trade",
+            "environment.clock", "environment.weather", "game.identity", "imported", "interiors", "muggings", "multiplayer.colour",
+            "net.votes", "parking", "pedestrians", "pedestrians.runover", "places", "player.hazards", "police", "services.agenda",
+            "services.emergency", "services.incidents", "services.streetscenes", "sidejobs.machinist", "story.heist", "story.world",
+            "traffic", "traffic.cyclists", "traffic.rage", "trafficlaw", "transit.bridges", "transit.buses", "transit.journeys",
+            "transit.locks", "transit.trains", "vehicles", "vehicles.street",
+            // the own choices and messages, and what stands or runs in the host's world
+            "profile", "phone", "phone.services", "sidejobs.host", "game.delivery", "game.cheats", "game.owned",
+            "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon",
+        ];
+        var session = Joined(One);
+        var unknown = session.Simulation.Save()["systems"]!.AsObject().Select(s => s.Key)
+            .Except(GuestEarnings.Returned).Except(stays).ToList();
+        Check.Equal("", string.Join(", ", unknown));
     }
 
     [Test]

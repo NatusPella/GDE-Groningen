@@ -16,7 +16,7 @@ using Gde.World;
 namespace Gde.Game;
 
 /// <summary>The simulation with every finished system wired in.</summary>
-public sealed partial class GameSession : IPedestrianEnvironment, IPedestrianObstacles
+public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnvironment
 {
     public readonly Simulation Simulation = new();
     public readonly GameWorld World;
@@ -80,7 +80,7 @@ public sealed partial class GameSession : IPedestrianEnvironment, IPedestrianObs
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
-        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: this);
+        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles, () => Traffic));
         Simulation.Add(Clock);
         Simulation.Add(Weather);
         Simulation.Add(Pedestrians);
@@ -92,6 +92,13 @@ public sealed partial class GameSession : IPedestrianEnvironment, IPedestrianObs
         Simulation.Add(Police);
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent) = (story.Story, story.World, story.Content);
+        StoryWorld.Roads = start.Police;
+        StoryWorld.SightClear = World.Clear;
+        StoryWorld.RoadPath = (from, to) => ProvinceRoutes is { IsCompletedSuccessfully: true } routes
+            ? routes.Result.Find(new Point(from.X, from.Y), new Point(to.X, to.Y), TravelMode.Car)?.Points.Select(p => new PointDef(p.X, p.Y)).ToArray()
+            : null;
+        foreach (var b in StoryWorld.Blocks)
+            World.Terrain.AddSolid(b.X - b.Length / 2, b.Y - BlockDef.HalfWidth, b.X + b.Length / 2, b.Y + BlockDef.HalfWidth);
         Simulation.Add(_imported);
         Simulation.Add(Identity);
         Simulation.Add(Map);
@@ -130,6 +137,7 @@ public sealed partial class GameSession : IPedestrianEnvironment, IPedestrianObs
         Traffic.Use(networks.Traffic);
         Pedestrians.Use(networks.Walk);
         Police.Use(networks.Police);
+        StoryWorld.Roads = networks.Police;
         _roadProbe = networks.Probe;
         World.Use(networks.Walls);
         Street.Use(networks.Parking);

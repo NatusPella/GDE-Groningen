@@ -83,7 +83,7 @@ public sealed class PaperRun(SideJobDef def) : JobRun(def)
             for (var i = 0; i < _status.Count; i++)
                 if (_status[i] == Status.Open) _status[i] = Status.Container;
             _stack = 0;
-            Complete(lazy + box * 4.5 + mat * 2.7, 0, false, Texts.PaperDumped);
+            Complete(lazy + box * 4.5 + mat * 2.7, 0, false, Texts.PaperDumped, keepsStreak: false);
             return;
         }
         var house = NearestOpen(from);
@@ -129,6 +129,8 @@ public sealed class PaperRun(SideJobDef def) : JobRun(def)
             else if (view.Marker is null) view.Marker = _houses[i];
             else view.Dots.Add(new SideJobMarker(_houses[i], Texts.PaperDeliver));
         }
+        for (var i = 0; i < _houses.Count; i++) view.Props.Add(new SideJobProp(SideJobPropKind.Letterbox, _houses[i]));
+        if (_container is { } paper) view.Props.Add(new SideJobProp(SideJobPropKind.PaperBin, paper));
         if (_container is { } bin) view.Dots.Add(new SideJobMarker(bin, Texts.PaperBinMarker));
     }
 }

@@ -12,9 +12,9 @@ uniform vec3 moon_direction;
 uniform float night;
 uniform float cover;
 uniform float clouds_on;
-uniform vec2 cloud_offset;
+global uniform vec2 gde_sky_offset;
 uniform float rainbow;
-uniform float flash;
+global uniform float gde_sky_flash;
 // 0 new, 0.5 full
 uniform float moon_phase = 0.5;
 
@@ -73,7 +73,7 @@ void sky() {
     }
 
     if (clouds_on > 0.5 && d.y > 0.0) {
-        vec2 p = d.xz / (d.y + 0.12) * 1.3 + cloud_offset;
+        vec2 p = d.xz / (d.y + 0.12) * 1.3 + gde_sky_offset;
         float n = noise(p) * 0.55 + noise(p * 2.3) * 0.27 + noise(p * 5.1) * 0.12;
         if (!AT_CUBEMAP_PASS) n += noise(p * 11.0) * 0.06;
         float edge = mix(0.72, 0.15, cover);
@@ -86,5 +86,5 @@ void sky() {
     }
     colour = mix(colour, mix(horizon, shade_grey(horizon), 0.6) * 0.85, cover * cover * 0.6);
     colour = mix(colour, ground, smoothstep(0.0, -0.08, d.y));
-    COLOR = colour + vec3(0.7, 0.75, 0.9) * flash * 0.8;
+    COLOR = colour + vec3(0.7, 0.75, 0.9) * gde_sky_flash * 0.8;
 }

@@ -16,6 +16,7 @@ public enum Payout
     NewSteps,        // Prizes[m] once for every medal tier newly reached
     FirstMedal,      // Prizes[medal] only for the first medal on this record
     DailyGold,       // carbid: full gold once a day, otherwise a small prize per medal
+    DailyMedal,      // Prizes[medal] once a day: the shift bonus of the snack wagon
 }
 
 /// <summary>One activity, as data. Player text: activities.{Id}.title and .goal.</summary>
@@ -39,7 +40,12 @@ public sealed record ActivityDefinition
     public Payout Payout { get; init; }
     public long Premium { get; init; }
     public long[] Prizes { get; init; } = [];
+    /// <summary>Prize per place in a contest of two or more players; also against the computer without <see cref="RivalPrizes"/>.</summary>
     public long[] PlacePrizes { get; init; } = [];
+    /// <summary>Prize per place for one player against computer drivers.</summary>
+    public long[] RivalPrizes { get; init; } = [];
+    /// <summary>Experience by medal (0 is practice); replaces <see cref="Xp"/>.</summary>
+    public int[] XpByMedal { get; init; } = [];
     public string? Trade { get; init; }
     public int Xp { get; init; }
     /// <summary>Activity whose gold opens this one (the second layer).</summary>
@@ -50,10 +56,11 @@ public sealed record ActivityDefinition
     public TextKey Title => new($"activities.{Id}.title");
     public TextKey Goal => new($"activities.{Id}.goal");
 
-    public int MedalFor(double score, Difficulty difficulty)
+    public int MedalFor(double score, Difficulty difficulty) => MedalFor(score, Difficulties.Target(difficulty));
+
+    public int MedalFor(double score, double factor)
     {
         if (Medals is null) return 0;
-        var factor = Difficulties.Target(difficulty);
         var medal = 0;
         for (var i = 0; i < Medals.Length; i++)
         {
@@ -74,7 +81,7 @@ public sealed record Courses(DiscHole[] Discgolf, PuttHole[] Pitchputt, Dictiona
 public sealed record FishSpecies(string Id, double Kg, double Window, int Rarity, string? Time, bool Rain);
 public sealed record FishData(string[] Waters, Dictionary<string, Dictionary<string, double>> Tables, FishSpecies[] Species);
 public sealed record CollectionItem(string Id, double? X = null, double? Y = null, double? Radius = null, double? Depth = null, long Reward = 0, string? Time = null, string? Anchor = null);
-public sealed record CollectionSet(double Radius, CollectionItem[] Items, bool Dive = false);
+public sealed record CollectionSet(double Radius, CollectionItem[] Items, bool Dive = false, long AllBonus = 0);
 
 /// <summary>The one register of activities with their courses and collections.</summary>
 public sealed class ActivityData
@@ -94,6 +101,8 @@ public sealed class ActivityData
     public FootballData? Football { get; set; }
     /// <summary>The flight lessons, in the order of the activity's option.</summary>
     public Lesson[] Lessons { get; set; } = [];
+    /// <summary>The lanes of each midget golf, by the id of its activity.</summary>
+    public Dictionary<string, MidgetLane[]> Midget { get; set; } = [];
     public ActivityBanter? Banter { get; set; }
     /// <summary>The measured places to dive (game/duikplekken.json), each with finds on the bottom.</summary>
     public Spot[] DiveSpots { get; set; } = [];
@@ -114,6 +123,7 @@ public sealed class ActivityData
         string File(string name) => System.IO.File.ReadAllText(Path.Combine(directory, name));
         var data = new ActivityData(File("activities.json"), File("courses.json"), File("fish.json"), File("collections.json"));
         data.Lessons = Read<Lesson[]>(File("lessons.json"));
+        data.Midget = Read<Dictionary<string, MidgetLane[]>>(File("midget.json"));
         data.Banter = new ActivityBanter(File("banter.json"));
         data.DiveSpots = Read<Spot[]>(File("divespots.json"));
         var football = Path.Combine(directory, "..", "football");

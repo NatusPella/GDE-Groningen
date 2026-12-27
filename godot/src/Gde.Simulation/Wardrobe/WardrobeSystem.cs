@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Progress;
 using Gde.Economy;
 
 namespace Gde.Wardrobe;
@@ -107,7 +108,7 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
                 SetTemporary(e.Player, e.Pieces, e.Source, context);
                 break;
             case PieceGranted e when catalog.Parse(e.Piece) is not null:
-                Get(e.Player).Closet.Owned.Add(e.Piece);
+                if (Get(e.Player).Closet.Owned.Add(e.Piece)) Collected(e.Player, Get(e.Player).Closet, [e.Piece], context);
                 break;
             // work clothes for the length of a shift; a club kit that is already on stays on
             case JobStarted e: StartWork(e.Starter, e.Shift, e.Job, context); break;
@@ -263,6 +264,9 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         closet.Worn = ClothingRules.EnsureDressed(catalog, wear, s.Hero);
         OpenPurchase(c.Player, s, total, pieces, null, before, closet.Hair, context);
         context.Publish(new ClothesBought(c.Player, pieces, total));
+        foreach (var p in pieces)
+            if (closet.Worn.ContainsValue(p)) context.Publish(new UniqueFound(c.Player, "kledingStukken", p));
+        Collected(c.Player, closet, pieces, context);
         Changed(c.Player, s, before, context);
     }
 
@@ -302,7 +306,20 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
             s.Open = s.Open! with { Twin = added };
         }
         context.Publish(new ClothesBought(c.Player, missing, price));
+        foreach (var p in missing)
+            if (closet.Worn.ContainsValue(p)) context.Publish(new UniqueFound(c.Player, "kledingStukken", p));
+        Collected(c.Player, closet, missing, context);
         Changed(c.Player, s, before, context);
+    }
+
+    // the kinds of garment and the whole sets in a wardrobe, counted by the achievements
+    private void Collected(PlayerId player, Closet closet, IReadOnlyList<string> added, SimContext context)
+    {
+        foreach (var piece in added)
+            if (catalog.Parse(piece) is { } parsed) context.Publish(new UniqueFound(player, "kledingItems", parsed.Item.Id));
+        foreach (var set in catalog.Data.Sets)
+            if (Array.Exists(set.Pieces, added.Contains) && Array.TrueForAll(set.Pieces, closet.Owned.Contains))
+                context.Publish(new UniqueFound(player, "kledingSets", set.Id));
     }
 
     /// <summary>A set is a look: a hat or jacket of another set does not stay on.</summary>

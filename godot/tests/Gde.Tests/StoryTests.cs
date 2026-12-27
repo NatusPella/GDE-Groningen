@@ -176,7 +176,7 @@ public static class StoryTests
         Check.That(errors.Count == 0, string.Join("; ", errors.Take(10)));
         Check.Equal("M00", content.Steps[0].Id);
         Check.Equal("", string.Join(",", content.Steps.Where(s => !s.Built).Select(s => s.Id)), "unconverted:");
-        Check.Equal(30, content.Steps.Count(s => s.Kind == StepKind.Mission), "missions:");
+        Check.Equal(30, content.Steps.Count(s => s.Kind == StepKind.Mission && !s.Side), "missions:");
         Check.That(content.Steps.Zip(content.Steps.Skip(1)).All(p => p.First.Order < p.Second.Order), "steps out of order");
     }
 
@@ -204,7 +204,8 @@ public static class StoryTests
     [Test]
     public static void OneLineIsLinkedToItsRecording()
     {
-        var line = Data().Scene("C00.1")!.Lines[0];
+        // line 0 is the trailer voice, outside the banks
+        var line = Data().Scene("C00.1")!.Lines[1];
         Check.Equal("Rikus", Texts()[line.Speaker]);
         Check.That(line.Clip!.StartsWith("audio/voicelines/lines/"), line.Clip);
         Check.Equal("radio", line.Channel);

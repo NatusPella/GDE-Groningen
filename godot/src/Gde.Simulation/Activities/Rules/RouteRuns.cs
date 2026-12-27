@@ -23,7 +23,7 @@ public class CheckpointRun : ActivityRun
         var def = setup.Definition;
         if (def.Category != "race" || def.Together != Together.Compete) return;
         var pace = def.Route == "kartbaan" ? KartPace : def.Route == "ringrace" ? CarPace : RoadPace;
-        pace *= setup.Difficulty == Difficulty.Relaxed ? 0.9 : setup.Difficulty == Difficulty.Hard ? 1.08 : 1;
+        pace *= setup.RaceAi;
         _rivalSpeed = [.. RivalSkill.Select(skill => pace * skill)];
         _finished = [.. RivalSkill.Select(_ => double.PositiveInfinity)];
         for (var i = 1; i < _total; i++) _length += Leg(i);

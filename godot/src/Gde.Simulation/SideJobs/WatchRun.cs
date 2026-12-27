@@ -5,7 +5,7 @@ namespace Gde.SideJobs;
 /// <summary>Keep the volume of the rave right for the whole evening.</summary>
 public sealed class WatchRun(SideJobDef def) : JobRun(def)
 {
-    private const double RaveLength = 100;
+    private const double RaveLength = 90;
 
     private int _complaints, _volume;
     private double _t, _mood, _annoy, _inBand;
@@ -13,7 +13,7 @@ public sealed class WatchRun(SideJobDef def) : JobRun(def)
     public int Volume => _volume;
 
     /// <summary>The volume the party wants, rising and falling over the evening (0..10).</summary>
-    public static (int Low, int High) Band(double t) => t < 25 ? (3, 5) : t < 50 ? (6, 8) : t < 75 ? (5, 7) : (2, 4);
+    public static (int Low, int High) Band(double t) => t < 20 ? (3, 6) : t < 45 ? (5, 8) : t < 70 ? (7, 9) : (3, 6);
 
     protected override void Start(RunContext c) => (_complaints, _volume, _t, _mood, _annoy, _inBand) = (0, 5, 0, 100, 0, 0);
 
@@ -21,7 +21,7 @@ public sealed class WatchRun(SideJobDef def) : JobRun(def)
     {
         _t += c.Delta;
         var (low, high) = Band(_t);
-        if (_volume >= low && _volume <= high) { _inBand += c.Delta; _mood = Math.Min(100, _mood + 2 * c.Delta); }
+        if (_volume >= low && _volume <= high) { _inBand += c.Delta; _annoy = Math.Max(0, _annoy - c.Delta); _mood = Math.Min(100, _mood + 1.5 * c.Delta); }
         else if (_volume < low) _mood -= 4 * c.Delta;
         else if ((_annoy += c.Delta) >= 6) { _annoy = 0; _complaints++; c.Say(Texts.Complaint); }
         if (_mood <= 0 || _complaints >= 3) Fail(Texts.TooManyComplaints);

@@ -36,6 +36,7 @@ public enum LanRole { Offline, Hosting, Searching, Joining, Guest, Leaving }
 public sealed partial class LanGame
 {
     private const double SearchSeconds = 8, HandoverGrace = 1, LeaveTimeout = 4;
+    private const double ReconnectSeconds = 3, GiveUpSeconds = 60, ServerAfter = 3;
 
     private readonly GameSession _session;
     private readonly HostRules _rules;
@@ -46,16 +47,21 @@ public sealed partial class LanGame
     private RoomBeacon? _beacon;
     private RoomSearch? _search;
     private HostSession? _host;
+    /// <summary>The joined address, until it is clear whether a game or a dedicated server answers there.</summary>
+    private IPEndPoint? _address;
+    private UdpClientTransport? _direct;
     private ClientSession? _client;
     private NetRegistry? _registry;
     private string _name = "";
-    private double _leaving, _handedOver;
+    private double _leaving, _handedOver, _connecting, _away;
     /// <summary>This side's own game, set aside while a guest shows the host's state in it.</summary>
     private JsonObject? _own;
     /// <summary>The host's state as a guest first and last saw it.</summary>
     private JsonObject? _joined, _left;
     private JsonObject? _ownToKeep;
     private readonly List<IEvent> _drained = [];
+    /// <summary>The token of the seat per room code, to get it back after rejoining. Never stored.</summary>
+    private readonly Dictionary<string, string> _tokens = [];
 
     /// <summary>Every event of the session as this side sees it, host or guest.</summary>
     public event Action<IEvent>? Happened;
@@ -93,6 +99,7 @@ public sealed partial class LanGame
     private HostOptions Options() => new(Info)
     {
         Password = RoomCode,
+        NewPassword = () => RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.NewCode() : Multiplayer.RoomCode.New(),
         // the streets come with the snapshots, and are too much to send as a save
         // an imported game is its owner's alone
         Shares = static key => key is not ("traffic" or "pedestrians" or "imported"),
@@ -110,7 +117,7 @@ public sealed partial class LanGame
         _link = link;
         _host = new HostSession(_session.Simulation, _registry, Options());
         // the player already in the game keeps their seat
-        (Me, _) = _host.JoinLocal(_name);
+        (Me, _tokens[RoomCode]) = _host.JoinLocal(_name);
         if (_session.Simulation.Find(Me) is { } me) me.Name = _name;
         StartHosting();
         Message = new TextKey("multiplayer.hosting");
@@ -138,7 +145,9 @@ public sealed partial class LanGame
         var host = (colon >= 0 ? address[..colon] : address).Trim();
         if (host == "localhost") host = "127.0.0.1";
         if (!IPAddress.TryParse(host, out _) || port is <= 0 or > 65535) return Fail("multiplayer.bad_address");
-        return Prepare(code, name) && Connect(host, port);
+        if (!Prepare(code, name) || !Connect(host, port)) return false;
+        _address = new IPEndPoint(IPAddress.Parse(host), port);
+        return true;
     }
 
     private bool Prepare(string code, string name)
@@ -169,7 +178,10 @@ public sealed partial class LanGame
         if (_client is null)
         {
             _registry = Replication.Create(_session, () => _host?.LocalPlayer);
-            _client = new ClientSession(transport, _registry, new ClientOptions(Info) { Name = _name, Password = RoomCode });
+            _client = new ClientSession(transport, _registry, new ClientOptions(Info)
+            {
+                Name = _name, Password = RoomCode, Token = _tokens.GetValueOrDefault(RoomCode, ""),
+            });
             Guest = new GuestView(_client, _session.Vehicles);
             var client = _client;
             Mirror = new GuestMirror(_session, client.View, () => client.Player);
@@ -220,6 +232,7 @@ public sealed partial class LanGame
             _link?.Poll();
             _net?.Poll();
             _host.Step();
+            if (_host.Password != RoomCode) ChangeCode();
             _session.AfterStep();
             _link?.Flush();
             _net?.Flush();
@@ -236,6 +249,7 @@ public sealed partial class LanGame
         if (_host is not null)
         {
             _beacon?.Poll(delta);
+            if (Role == LanRole.Hosting && _host.VotedOut) StepAside();
             if (Role == LanRole.Leaving) Leaving(delta);
             else if (_host.State == HostState.HandedOver) Drop("multiplayer.ended");
         }
@@ -266,6 +280,11 @@ public sealed partial class LanGame
                 Drop(client.Farewell == ByeReason.Kicked ? "multiplayer.kicked" : "multiplayer.ended");
                 return;
             case ClientStatus.Connecting:
+                if (Role == LanRole.Joining) TryServer(client, delta);
+                if (Role != LanRole.Guest) return;
+                if (GivenUp(delta)) return;
+                // whoever answered the search may have been the host that was just leaving: look again
+                if ((_connecting += delta) > ReconnectSeconds) LookForHost(delta);
                 return;
         }
         if (Role == LanRole.Joining)
@@ -275,6 +294,9 @@ public sealed partial class LanGame
             Message = new TextKey("multiplayer.joined");
         }
         Me = client.Player;
+        // also after a kick, when the host has handed out a new code
+        RoomCode = client.Password;
+        _tokens[RoomCode] = client.Token;
         if (client.TryTakeState(out var shared)) Show(shared);
 
         if (client.Offer is null)
@@ -293,17 +315,44 @@ public sealed partial class LanGame
         if (client.Status is ClientStatus.AwaitingHost or ClientStatus.Lost)
         {
             Message = new TextKey("multiplayer.waiting");
+            if (GivenUp(delta)) return;
             if (_online) SearchOnline();
-            _search ??= new RoomSearch(RoomCode);
-            if (!_search.Poll(delta, out var address, out var port)) return;
-            StopSearch();
-            Connect(address, port);
+            LookForHost(delta);
         }
         else
         {
+            (_connecting, _away) = (0, 0);
+            if (Message?.Id == "multiplayer.waiting") Message = new TextKey("multiplayer.joined");
             StopSearch();
             StopSignalling();
         }
+    }
+
+    // a dedicated server speaks plain datagrams, not ENet: no answer to the one means trying the other
+    private void TryServer(ClientSession client, double delta)
+    {
+        if (_address is not { } address || (_connecting += delta) <= ServerAfter) return;
+        (_address, _connecting) = (null, 0);
+        client.Reconnect(_direct = new UdpClientTransport(address));
+        _link?.Dispose();
+        _link = null;
+    }
+
+    private void LookForHost(double delta)
+    {
+        _search ??= new RoomSearch(RoomCode);
+        if (!_search.Poll(delta, out var address, out var port)) return;
+        StopSearch();
+        _connecting = 0;
+        Connect(address, port);
+    }
+
+    // no host came back: better out than waiting for ever
+    private bool GivenUp(double delta)
+    {
+        if ((_away += delta) <= GiveUpSeconds) return false;
+        Drop("multiplayer.ended");
+        return true;
     }
 
     // the screens read money, progress and businesses from the local simulation, which a guest never steps
@@ -325,10 +374,14 @@ public sealed partial class LanGame
     {
         if (_own is null) return null;
         var own = _joined is null || _left is null ? _own
-            : GuestEarnings.Merge(_own, _joined, _left, Me, _offlinePlayer, _session.Economy.Catalog.Rules.StartMoney);
+            : GuestEarnings.Merge(_own, _joined, _left, Me, _offlinePlayer, _session.Economy.Catalog.Rules.StartMoney, LowerIsBetter);
         own["local"] = _offlinePlayer.Value;
         return own;
     }
+
+    // a record key is the activity, perhaps with "#option" behind it and "difficulty:x:" before it
+    private bool LowerIsBetter(string key) =>
+        _session.Activities.Data.Find(key[(key.LastIndexOf(':') + 1)..].Split('#')[0])?.LowerIsBetter == true;
 
     private void GiveBack()
     {
@@ -361,6 +414,16 @@ public sealed partial class LanGame
         Message = new TextKey("multiplayer.took_over");
     }
 
+    // somebody was voted out: the old code finds and opens nothing anymore
+    private void ChangeCode()
+    {
+        if (_tokens.Remove(RoomCode, out var token)) _tokens[_host!.Password] = token;
+        RoomCode = _host!.Password;
+        _beacon?.Dispose();
+        _beacon = RoomBeacon.Start(RoomCode, _link!.Port);
+        if (_online) ChangeInternetCode();
+    }
+
     private void StartHosting()
     {
         (_rules.Hosting, _rules.Local) = (true, Me);
@@ -378,22 +441,41 @@ public sealed partial class LanGame
             return;
         }
         if (Role == LanRole.Leaving) return;
-        // off the list and no new offers; who is connected stays for the handover
-        _listing?.Dispose();
-        _hostSignal?.Close();
-        (_listing, _hostSignal) = (null, null);
-        _beacon?.Dispose();
-        _beacon = null;
-        if (_host.Successor() is { } next && _host.BeginHandover(next))
-        {
-            (_leaving, _handedOver) = (0, 0);
-            Role = LanRole.Leaving;
-        }
+        // voted out: the session is on its way to the next player already
+        if (_host.VotedOut || _host.Successor() is { } next && _host.BeginHandover(next)) StepAside();
         else
         {
             _host.End();
             Drop(null);
         }
+    }
+
+    /// <summary>Leaves for a program that is closing: stays until the session is handed over, a few seconds at most.</summary>
+    public void LeaveAndWait()
+    {
+        Leave();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        for (var last = 0.0; Role == LanRole.Leaving && clock.Elapsed.TotalSeconds < LeaveTimeout;)
+        {
+            Thread.Sleep(15);
+            var now = clock.Elapsed.TotalSeconds;
+            Update(now - last);
+            last = now;
+        }
+        if (Role == LanRole.Leaving) Drop(null);
+    }
+
+    // off the list and no new offers, also not on the local network: who is connected would otherwise find the
+    // host that is leaving. Who is connected stays for the handover.
+    private void StepAside()
+    {
+        _listing?.Dispose();
+        _hostSignal?.Close();
+        (_listing, _hostSignal) = (null, null);
+        _beacon?.Dispose();
+        _beacon = null;
+        (_leaving, _handedOver) = (0, 0);
+        Role = LanRole.Leaving;
     }
 
     // the simulation stands still while it moves; the new host needs a moment to hear that it may start
@@ -402,7 +484,8 @@ public sealed partial class LanGame
         _leaving += delta;
         _host!.Step();
         if (_host.State == HostState.HandedOver) _handedOver += delta;
-        if (_handedOver >= HandoverGrace || _leaving >= LeaveTimeout || _host.State == HostState.Running) Drop(null);
+        if (_handedOver >= HandoverGrace || _leaving >= LeaveTimeout || _host.State == HostState.Running)
+            Drop(_host.VotedOut ? "multiplayer.kicked" : null);
     }
 
     public void CopyPlayers(List<PlayerView> into)
@@ -452,10 +535,13 @@ public sealed partial class LanGame
         Message = message is null ? null : new TextKey(message);
         CloseOnline();
         _online = false;
+        (_connecting, _away) = (0, 0);
         StopSearch();
         _beacon?.Dispose();
         _link?.Dispose();
         _spare?.Dispose();
+        _direct?.Close();
+        (_direct, _address) = (null, null);
         (_beacon, _link, _spare, _host, _client, Guest) = (null, null, null, null, null, null);
         var wasHost = _rules.Hosting;
         _rules.Hosting = false;

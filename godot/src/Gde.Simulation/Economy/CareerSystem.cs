@@ -58,9 +58,17 @@ public sealed class CareerSystem(EconomyCatalog catalog, WalletSystem wallet) : 
     public int Level(PlayerId player, string trade) => LevelFor(Xp(player, trade));
     public double PayFactor(PlayerId player, string trade) => _def.PayFactors[Level(player, trade) - 1];
 
+    /// <summary>Work that belongs to today's summer event pays more (loopbaanlive.js); set by the game.</summary>
+    public Func<string, double> EventFactor { get; set; } = static _ => 1;
+
     /// <summary>A base wage in this trade with this player's factor, at least 1 when there was anything.</summary>
-    public long Pay(PlayerId player, string trade, long basis) =>
-        basis <= 0 ? 0 : Math.Max(1, EconomyMath.Round(basis * PayFactor(player, trade)));
+    public long Pay(PlayerId player, string trade, long basis)
+    {
+        if (basis <= 0) return 0;
+        var paid = Math.Max(1, EconomyMath.Round(basis * PayFactor(player, trade)));
+        var today = EventFactor(trade);
+        return today > 1 ? Math.Max(1, EconomyMath.Round(paid * today)) : paid;
+    }
 
     /// <summary>Pays a wage and counts the work. Returns what was paid.</summary>
     public long Earn(PlayerId player, string trade, long basis, TextKey reason, SimContext context, int xp = 0, double count = 0, string? unique = null)

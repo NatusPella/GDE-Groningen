@@ -79,9 +79,12 @@ public partial class VotePanel : CanvasLayer
                 var text = v.Kind switch
                 {
                     VoteKind.Kick => string.Format(T("multiplayer.vote.kick"), PlayerName(v.Proposer), PlayerName(v.Target)),
+                    VoteKind.Participation when Trip(v.Topic) is { } trip => TripQuestion(PlayerName(v.Proposer), trip),
                     VoteKind.Participation => string.Format(T("multiplayer.vote.join"), PlayerName(v.Proposer)),
                     _ when Menu.ProfileSystem.LevelOf(v.Topic) is { } level => string.Format(T("multiplayer.vote.difficulty"),
                         PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),
+                    _ when Menu.ProfileSystem.OptionOf(v.Topic) is { } o => string.Format(T("multiplayer.vote.difficulty_option"),
+                        PlayerName(v.Proposer), T($"difficulty.{o.Option}.label"), T($"difficulty.{o.Option}.step.{o.Value}")),
                     _ => string.Format(T("multiplayer.vote.group"), PlayerName(v.Proposer)),
                 };
                 _open.Add(new Question { Kind = Kind.Vote, Id = v.Vote, Step = "", Text = text, Left = v.Seconds });
@@ -111,6 +114,22 @@ public partial class VotePanel : CanvasLayer
                 _open.RemoveAll(q => q.Step == s.Step);
                 break;
         }
+    }
+
+    private Atlas.TripOffer? Trip(string topic)
+    {
+        var from = _lan.Session.Simulation.Find(_lan.Me)?.Position ?? default;
+        return _lan.Session.Map.Offer(topic, from);
+    }
+
+    // where to and what it costs this player, before the yes
+    private string TripQuestion(string proposer, Atlas.TripOffer trip)
+    {
+        var name = trip.Name ?? T("multiplayer.vote.spot");
+        var km = (trip.Metres / 1000).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL"));
+        if (trip.Option is not { } option) return string.Format(T("multiplayer.vote.trip_free"), proposer, name, km);
+        if (option.Blocked is { } why) return string.Format(T("multiplayer.vote.trip_blocked"), proposer, name, km, _texts[why]);
+        return string.Format(T("multiplayer.vote.trip"), proposer, name, km, option.Price, Math.Max(1, (int)Math.Round(option.Seconds / 60)));
     }
 
     public override void _Process(double delta)

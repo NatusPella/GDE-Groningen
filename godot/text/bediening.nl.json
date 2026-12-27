@@ -1,0 +1,22 @@
+{
+  "input.action.foot_aim_next": "Volgend doelwit",
+  "input.action.vehicle_lookback": "Achterom kijken",
+  "ui.set.autoaim": "Automatisch richten",
+  "ui.set.autoaim.help": "Houd richten vast en je mikt vanzelf op een doelwit; schuif de muis of de stick om te wisselen.",
+  "ui.set.camerasway": "Camera deinen",
+  "ui.set.camerasway.help": "Uit: de camera helt en zwaait niet mee in bochten; het schudden stel je apart in.",
+  "ui.set.density": "Drukte op straat",
+  "ui.set.density.help": "Hoeveel verkeer en voetgangers er rondlopen. Bij Samen spelen telt de drukte van de computer waarop de wereld draait.",
+  "ui.set.density.quiet": "Rustig",
+  "ui.set.density.normal": "Normaal",
+  "ui.set.density.busy": "Druk",
+  "ui.set.hitchlog": "Haperingen vastleggen",
+  "ui.set.hitchlog.help": "Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Er wordt niets verstuurd.",
+  "bediening.news": "Wat is er nieuw in {0}",
+  "bediening.preset.right": "Rechterhand",
+  "bediening.preset.right.help": "Alles bij de rechterhand: lopen op I J K L, instappen op U, gebruiken op O.",
+  "bediening.preset.left": "Linkerhand",
+  "bediening.preset.left.help": "Alles bij de linkerhand: toeteren op R, sirene op C, schakelen op B en V, kus op X.",
+  "bediening.preset.keyboard": "Alleen toetsenbord",
+  "bediening.preset.keyboard.help": "Aanvallen op J, richten op N en achterom kijken op U, zonder muis."
+}

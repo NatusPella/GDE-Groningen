@@ -126,7 +126,8 @@ public partial class Hud
         _practice.Update(new PracticeMoment(metres, delta, vehicle is not null, GameInput.Shared.Held("foot_run"),
             _systems?.MapOpen?.Invoke() ?? false, _menuModel.IsOpen), blocked);
 
-        if (!_settings.Current.Lessons)
+        var wanted = _systems?.HintChoice?.Invoke() switch { Gde.Challenge.Choice.On => true, Gde.Challenge.Choice.Off => false, _ => _settings.Current.Lessons };
+        if (!wanted)
         {
             _lessons.Clear();
             _hints.Clear();

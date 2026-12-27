@@ -21,6 +21,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     public float FarDistance { get; set; } = 90;
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
+    // farther behind the camera than the longest vehicle with trailer reaches
+    private const float Behind = 20;
 
     private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear);
 
@@ -52,19 +54,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0) =>
         _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear);
 
-    /// <summary>Shows every vehicle to a watcher, smoothed between two ticks as <see cref="Draw"/> does.</summary>
-    public void Watch(IFleetWatcher watcher, float blend)
-    {
-        foreach (var (id, now) in _current)
-        {
-            var was = _previous.TryGetValue(id, out var p) ? p : now;
-            watcher.See(id, catalog[now.Model], was.Position.X + (now.Position.X - was.Position.X) * blend,
-                was.Position.Y + (now.Position.Y - was.Position.Y) * blend, was.Position.Height + (now.Position.Height - was.Position.Height) * blend,
-                was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend, now.Lights);
-        }
-    }
-
-    /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in, the same for host and guest.</summary>
+    /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
     {
         var count = 0;
@@ -81,7 +71,21 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         return count;
     }
 
-    public void Draw(float blend, double delta, double originX, double originY, Vector3 camera)
+    /// <summary>Shows every vehicle to a watcher, smoothed between two ticks as <see cref="Draw"/> does.</summary>
+    public void Watch(IFleetWatcher watcher, float blend)
+    {
+        foreach (var (id, now) in _current)
+        {
+            var was = _previous.TryGetValue(id, out var p) ? p : now;
+            watcher.See(id, catalog[now.Model], was.Position.X + (now.Position.X - was.Position.X) * blend,
+                was.Position.Y + (now.Position.Y - was.Position.Y) * blend, was.Position.Height + (now.Position.Height - was.Position.Height) * blend,
+                was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend, now.Lights);
+        }
+    }
+
+    /// <param name="forward">Where the camera looks.</param>
+    /// <param name="shadows">How far shadows are drawn: nearer than this a vehicle behind the camera may still cast one into view.</param>
+    public void Draw(float blend, double delta, double originX, double originY, Vector3 camera, Vector3 forward, float shadows)
     {
         foreach (var batch in _batches.Values) batch.Count = 0;
         foreach (var batch in _kits.Values) batch.Count = 0;
@@ -97,6 +101,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var at = new Vector3((float)x, (float)height, (float)y);
             var distance = at.DistanceSquaredTo(camera);
             if (distance > max) continue;
+            // one multimesh has one box, so the engine cannot leave out single vehicles: do it here
+            if (distance > shadows * shadows && (at - camera).Dot(forward) < -Behind) continue;
 
             var spec = catalog[now.Model];
             var batch = BatchFor(spec, now.Rider, distance > far ? VehicleLod.Far : VehicleLod.Near);

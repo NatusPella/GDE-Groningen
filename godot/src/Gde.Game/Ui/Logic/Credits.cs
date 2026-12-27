@@ -13,6 +13,8 @@ public static partial class Credits
     private static readonly string[][] Sections =
     [
         ["credits.head.maker", "credits.maker", "credits.disclaimer"],
+        // the same people and order as CONTRIBUTORS in game/js/credits.js; handles only
+        ["credits.head.thanks", "credits.thanks.intro", "credits.thanks.testers", "credits.thanks.access", "credits.thanks.players"],
         ["credits.head.map", "credits.map.osm", "credits.map.bag3d", "credits.map.photo", "credits.map.bag", "credits.map.ahn", "credits.map.ground",
             "credits.map.borders", "credits.map.traffic", "credits.map.mapillary"],
         ["credits.head.music", "credits.music", "credits.martini"],

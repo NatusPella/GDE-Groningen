@@ -49,6 +49,8 @@ public sealed class UiSystems
     public Func<bool>? MapOpen { get; init; }
     /// <summary>A session with others runs; without it, more than one connected player counts.</summary>
     public Func<bool>? InSession { get; init; }
+    /// <summary>The hints option of this save; own leaves the device setting.</summary>
+    public Func<Gde.Challenge.Choice>? HintChoice { get; init; }
     /// <summary>This side shows somebody else's game: no saving or loading.</summary>
     public Func<bool>? Guest { get; init; }
     public Func<int>? Health { get; init; }
@@ -56,6 +58,9 @@ public sealed class UiSystems
     public Func<string, string?>? AreaName { get; init; }
     public Func<string, string?>? AchievementName { get; init; }
 
+    public Func<int>? Armor { get; init; }
+    /// <summary>Name and loaded rounds of the weapon in the hand; null for bare hands.</summary>
+    public Func<(string Name, int Rounds)?>? Weapon { get; init; }
     /// <summary>The ids of what this player owns: boerderij, snack, winkels, woningen, club.</summary>
     public Func<IEnumerable<string>>? Owned { get; init; }
     /// <summary>The nearest things to do, for "Nu".</summary>

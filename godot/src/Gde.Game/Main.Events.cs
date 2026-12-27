@@ -49,6 +49,7 @@ public partial class Main
         _remote?.Hear(happened);
         _cityView?.Handle(happened, Focus);
         _activities?.Handle(happened);
+        _arena?.Handle(happened);
         _interiors?.Handle(happened);
         _sideJobs?.Handle(happened);
         _craft?.Handle(happened);
@@ -80,8 +81,6 @@ public partial class Main
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
-                // the city first; the player stays where the story starts
-                if (cued.Scene == "C00.1") _director.Prologue("montage");
                 break;
             case GearRefused gear when gear.Player == Me:
                 _hud?.Say("vehicle.msg.gear_refused");
@@ -117,9 +116,6 @@ public partial class Main
                 break;
             case CountrysideNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
-                break;
-            case AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } entered when entered.Player == Me:
-                if (_session.PlaceCatalog.Area(area) is { } named) _hud?.SayText(T(named.Name.Id));
                 break;
         }
     }

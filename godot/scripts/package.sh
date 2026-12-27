@@ -93,6 +93,7 @@ if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else prin
 # -L: the data folders may be links
 run cp -RL "$world" "$pack/data/world"
 run cp -RL "$GODOT_DIR/data/$tiles" "$pack/data/$tiles"
+if [ -f "$GODOT_DIR/data/interiors/shapes.bin" ]; then run cp -RL "$GODOT_DIR/data/interiors" "$pack/data/interiors"; fi
 run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
 # the pictures of the start and loading screen
 run mkdir -p "$pack/game/img"
@@ -103,11 +104,20 @@ run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/ga
 run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$pack/game/data/"
 # the fuel stations of the province: the terrain looks for them next to the world
 run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
-run cp "$REPO_DIR/LICENSE" "$pack/"
+# the recordings of a child are not used (no minors), so they do not travel either
+run rm -rf "$pack/game/audio/voicelines/lines/kind"
+# the licences and notices that have to travel with the game (fonts, icons, sounds, models)
+run cp "$REPO_DIR/LICENSE" "$REPO_DIR/LICENSE-CONTENT.md" "$REPO_DIR/NOTICE.md" "$REPO_DIR/CHANGELOG.md" "$pack/"
+run cp -R "$REPO_DIR/licenses" "$pack/"
+run mkdir -p "$pack/docs"
+run cp "$REPO_DIR/docs/LICENTIES.md" "$REPO_DIR/docs/AUDIO-LICENTIES.md" "$REPO_DIR/docs/ICONEN-LICENTIE.md" \
+    "$REPO_DIR/docs/MODEL-LICENTIES.md" "$REPO_DIR/docs/ANIMATIE-LICENTIES.md" "$pack/docs/"
 # Everything the game reads at run time: some of it falls back to nothing without a word, so fail here.
 if [ "$DRY_RUN" != 1 ]; then
     missing=0
-    for need in VERSION data-src text data/world/index.json "data/$tiles/manifest.json" data/facilities.json \
+    for need in LICENSE LICENSE-CONTENT.md NOTICE.md licenses/OFL-AtkinsonHyperlegible.txt licenses/OFL-BarlowCondensed.txt \
+        licenses/OFL-BigShouldersDisplay.txt licenses/OFL-BebasNeue.txt licenses/MIT-phosphor-icons.txt \
+        game/fonts/input/LICENSE-Kenney.txt docs/LICENTIES.md docs/AUDIO-LICENTIES.md VERSION data-src text data/world/index.json "data/$tiles/manifest.json" data/facilities.json \
         game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
         game/audio/police game/audio/npc game/fonts game/img/laad game/models/mensen game/models/dieren \
         game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz; do

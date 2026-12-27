@@ -10,11 +10,14 @@ namespace Gde.Game;
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
 /// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
-/// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
+/// clock; --film=id,... with --shots saves every shot of those films (the middle of it);
+/// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
 {
     private string? _shots;
+    private Queue<string> _films = new();
+    private int _filmShot = -1, _filmFrames;
     private bool _demo, _noFilms, _title;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key)> _presses = [];
@@ -26,6 +29,7 @@ public partial class Main
     private void ReadTestArguments(Dictionary<string, string> args)
     {
         _shots = args.GetValueOrDefault("--shots");
+        _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
         _noFilms = args.ContainsKey("--no-films");
@@ -75,11 +79,57 @@ public partial class Main
             _releaseKey = key;
         }
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
+        if (_films.Count > 0 && _shots is not null)
+        {
+            ShootFilms();
+            return;
+        }
         if (_shots is null || _shot >= _shotAt.Length || _elapsed < _shotAt[_shot]) return;
         Directory.CreateDirectory(_shots);
         GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots, $"shot-{_shot}.png"));
         GD.Print($"shot {_shot} at {_elapsed:0} s: {FocusX:0},{FocusY:0} h {FocusZ:0.0}, {Engine.GetFramesPerSecond()} fps, {_streamer.LoadedTiles} tiles, {_session.Clock.Hour:0.0} h");
         if (++_shot >= _shotAt.Length) Quit();
+    }
+
+    private void ShootFilms()
+    {
+        var id = _films.Peek();
+        if (_director!.Film(id) is not { } film)
+        {
+            GD.PushError("no film " + id);
+            _films.Dequeue();
+            if (_films.Count == 0) Quit();
+            return;
+        }
+        if (_director.Showing != id)
+        {
+            if (_director.Playing) return;
+            foreach (var scene in film.Scenes) _director.Cue(_session.StoryContent.Scene(scene)!);
+            (_filmShot, _filmFrames) = (-1, 0);
+            return;
+        }
+        double Middle(int i) => (film.Shots[i].T + (i + 1 < film.Shots.Length ? film.Shots[i + 1].T : film.Duration)) / 2;
+        if (_filmShot >= 0)
+        {
+            // the world around a travelling shot first, then some frames for the figures and the tiles
+            if (_director.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y)) _filmFrames = 0;
+            else _filmFrames++;
+            // run up to the moment, so walking and sitting down have happened as in the film
+            _director.Seek(Math.Max(0, Middle(_filmShot) - Math.Max(0, 40 - _filmFrames) / 30.0));
+            if (_filmFrames < 40) return;
+            Directory.CreateDirectory(_shots!);
+            GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots!, $"{id.Replace(':', '_')}-{_filmShot:00}.png"));
+            GD.Print($"film {id} shot {_filmShot} {film.Shots[_filmShot].Shot} at {Middle(_filmShot):0.0} s");
+        }
+        if (++_filmShot < film.Shots.Length)
+        {
+            _director.Seek(Math.Max(0, Middle(_filmShot) - 40 / 30.0));
+            _filmFrames = 0;
+            return;
+        }
+        _director.Reset();
+        _films.Dequeue();
+        if (_films.Count == 0) Quit();
     }
 
     private void OpenScreen(string screen)

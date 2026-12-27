@@ -44,12 +44,15 @@ public sealed class PedestrianEnvironment : IPedestrianEnvironment
 /// A moving vehicle. Heading in radians, atan2(dy, dx) in the world frame. <paramref name="Hits"/>: at speed it runs
 /// people over (<see cref="RunOverSystem"/>), so they are not moved out of its way first.
 /// </summary>
-public readonly record struct Obstacle(double X, double Y, double Heading, double Speed, double HalfLength, double HalfWidth, bool Horn, bool OffRoad, bool Hits = false);
+public readonly record struct Obstacle(double X, double Y, double Heading, double Speed, double HalfLength, double HalfWidth, bool Horn, bool OffRoad);
 
 public interface IPedestrianObstacles
 {
     /// <summary>Writes the vehicles into the buffer and returns how many.</summary>
     int CopyTo(Span<Obstacle> buffer);
+
+    /// <summary>Writes the boxes of the vehicles that stand still, which walkers go round, and returns how many.</summary>
+    int CopySolids(Span<Gde.Moves.Solid> buffer) => 0;
 }
 
 public enum DisturbanceKind { Gunshot, Explosion, Crash, Assault, Theft }

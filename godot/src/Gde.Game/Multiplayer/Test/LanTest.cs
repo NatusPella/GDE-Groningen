@@ -82,7 +82,8 @@ public partial class LanTest : Node
             Drive();
             _lan.Tick();
         }
-        if (_time > 60) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
+        if (_time > (Three ? 150 : 60)) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
+        else if (Three) ThreeSides();
         else if (_hosting) Host();
         else Guest();
     }

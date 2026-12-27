@@ -1,4 +1,7 @@
+using Gde.Combat;
 using Gde.Core;
+using Gde.Police;
+using Gde.World;
 
 namespace Gde.Story;
 
@@ -49,18 +52,113 @@ public sealed class Trail
     }
 }
 
+/// <summary>What a difficulty changes about missions (difficulty.js, pursuerpace.js).</summary>
+public readonly record struct MissionPace(double Time, double Target, double PursuerMargin, double PursuerFloor, double PursuerTopShare, double PursuerGiveUp, double RaceSkill)
+{
+    public static MissionPace Of(Difficulty level) => level switch
+    {
+        Difficulty.Ontspannen => new(1.35, 1.25, 1, 0.85, 0.78, 8, 0.95),
+        Difficulty.Uitdagend => new(0.85, 0.8, 5, 1.1, 0.97, 16, 1.05),
+        _ => new(1, 1, 3, 1, 0.88, 12, 1),
+    };
+}
+
+/// <summary>Tipsy (drunk.js): it wears off after a while, the feet wander and the wheel sways.</summary>
+public static class DrunkRules
+{
+    public const double HoldSeconds = 25, DecayPerSecond = 1.0 / 150;
+
+    /// <summary>What to add to the heading on foot, radians.</summary>
+    public static double Wander(double level, double seconds) => (Math.Sin(seconds * 0.8) * 0.6 + Math.Sin(seconds * 2.3 + 1) * 0.25) * 0.55 * level;
+
+    /// <summary>What to add to the steering, -1 to 1.</summary>
+    public static double Sway(double level, double seconds) => (Math.Sin(seconds * 0.7) * 0.16 + Math.Sin(seconds * 1.9 + 2) * 0.06) * level;
+}
+
+/// <summary>The timing meter's zone: wider on a standard or relaxed difficulty (timingassist.js).</summary>
+public static class TimingRules
+{
+    public static (double From, double To) Zone(double from, double to, Difficulty level)
+    {
+        var (mid, half) = ((from + to) / 2, (to - from) / 2);
+        half = Math.Clamp(half * 2 * Math.Clamp(1.3 * MissionPace.Of(level).Time, 1, 2.1), 0.14, 0.82) / 2;
+        return (Math.Max(0, mid - half), Math.Min(1, mid + half));
+    }
+}
+
+/// <summary>A car that keeps to the roads on its way to whoever it is after, so that a short cut really shakes it.</summary>
+public sealed class RoadChaser
+{
+    /// <summary>This close it leaves the road and comes straight on.</summary>
+    public const double Direct = 25;
+    private const double Repath = 0.5;
+
+    private readonly int[] _route = new int[64];
+    private RoadRouter? _roads;
+    private int _count, _next;
+    private double _wait;
+
+    public double X { get; private set; }
+    public double Y { get; private set; }
+    public double Heading { get; private set; }
+
+    public void Put(double x, double y) => (X, Y, _count, _next, _wait) = (x, y, 0, 0, 0);
+
+    public void Step(RoadRouter? roads, double tx, double ty, double metres, double delta)
+    {
+        // the streamed network was rebuilt: the old node numbers mean nothing
+        if (roads != _roads) (_roads, _count, _next, _wait) = (roads, 0, 0, 0);
+        var straight = roads is null || Distance(tx, ty) <= Direct;
+        if (!straight && ((_wait -= delta) <= 0 || _count == 0))
+        {
+            var from = _next < _count ? _route[_next] : roads!.Nearest(X, Y, Access.Car);
+            var goal = roads!.Nearest(tx, ty, Access.Car);
+            if (from < 0 || goal < 0) straight = true;
+            else (_count, _next, _wait) = (roads.Route(from, goal, Access.Car, _route), 0, Repath);
+        }
+        if (straight)
+        {
+            Toward(tx, ty, ref metres);
+            return;
+        }
+        while (metres > 0 && _next < _count)
+        {
+            var node = roads!.Node(_route[_next]);
+            if (Toward(node.X, node.Y, ref metres)) _next++;
+        }
+    }
+
+    private double Distance(double x, double y) => Math.Sqrt((x - X) * (x - X) + (y - Y) * (y - Y));
+
+    private bool Toward(double x, double y, ref double metres)
+    {
+        var d = Distance(x, y);
+        if (d > 0.01) Heading = Math.Atan2(y - Y, x - X);
+        if (d <= metres)
+        {
+            (X, Y) = (x, y);
+            metres -= d;
+            return true;
+        }
+        (X, Y) = (X + (x - X) * metres / d, Y + (y - Y) * metres / d);
+        metres = 0;
+        return false;
+    }
+}
+
 /// <summary>The numbers of the mission hazards, from the JavaScript game.</summary>
 public static class HazardRules
 {
-    // pursuerpace.js, the standard difficulty
-    public const double PursuerMargin = 3, PursuerFloor = 1, PursuerTopShare = 0.88, PursuerGiveUp = 12, PursuerFarShare = 0.6;
+    // pursuerpace.js
+    public const double PursuerFarShare = 0.6;
 
-    public static double PursuerCruise(double baseSpeed, double refSpeed, double refTop, double distance)
+    public static double PursuerCruise(double baseSpeed, double refSpeed, double refTop, double distance, Difficulty level = Difficulty.Standaard)
     {
+        var pace = MissionPace.Of(level);
         var catchUp = Math.Clamp((distance - 30) * 0.05, 0, 4);
-        var margin = PursuerMargin * Math.Clamp((distance - 8) / 20, 0, 1);
-        var wanted = Math.Max(baseSpeed * PursuerFloor, Math.Abs(refSpeed) + margin + catchUp);
-        return refTop > 0 ? Math.Min(wanted, Math.Max(refTop * PursuerTopShare, 8)) : wanted;
+        var margin = pace.PursuerMargin * Math.Clamp((distance - 8) / 20, 0, 1);
+        var wanted = Math.Max(baseSpeed * pace.PursuerFloor, Math.Abs(refSpeed) + margin + catchUp);
+        return refTop > 0 ? Math.Min(wanted, Math.Max(refTop * pace.PursuerTopShare, 8)) : wanted;
     }
 
     public static double PursuerFar(double far, double distance, double shake, double delta) =>
@@ -90,6 +188,46 @@ public static class HazardRules
         var loss = braking > 13 ? (braking - 13) * delta * 1.4 : 0;
         loss += Math.Max(0, speed - eggs.RoughSpeed) * eggs.RoughPer * delta;
         return loss + Math.Max(0, healthLost) * 1.2;
+    }
+
+    /// <summary>Whether a stack of the lowest layer lies between the two points (containerplan.js m13SightBlocked).</summary>
+    public static bool Blocked(BlockDef[] blocks, double ax, double ay, double bx, double by)
+    {
+        foreach (var c in blocks)
+        {
+            if (c.Level > 0) continue;
+            double from = 0, to = 1;
+            if (Slab(ax, bx - ax, c.X - c.Length / 2, c.X + c.Length / 2, ref from, ref to)
+                && Slab(ay, by - ay, c.Y - BlockDef.HalfWidth, c.Y + BlockDef.HalfWidth, ref from, ref to)) return true;
+        }
+        return false;
+    }
+
+    private static bool Slab(double p, double d, double low, double high, ref double from, ref double to)
+    {
+        if (Math.Abs(d) < 1e-9) return p >= low && p <= high;
+        var (a, b) = ((low - p) / d, (high - p) / d);
+        (from, to) = (Math.Max(from, Math.Min(a, b)), Math.Min(to, Math.Max(a, b)));
+        return from <= to;
+    }
+
+    // convoyrules.js
+    public const double SkipRest = 500, SkipSpeed = 2, LimoSpeed = 17, CutReach = 7, CutEvery = 5, CutSlow = 1.5;
+
+    /// <summary>The point <paramref name="keep"/> metres before the end of a path, or null when there is nothing worth skipping.</summary>
+    public static (double X, double Y, double Angle)? BeforeEnd(IReadOnlyList<PointDef> path, double keep)
+    {
+        var total = 0.0;
+        for (var i = 1; i < path.Count; i++) total += Math.Sqrt(Math.Pow(path[i].X - path[i - 1].X, 2) + Math.Pow(path[i].Y - path[i - 1].Y, 2));
+        if (keep <= 0 || total < keep + SkipRest) return null;
+        for (var i = path.Count - 1; i > 0; i--)
+        {
+            double dx = path[i].X - path[i - 1].X, dy = path[i].Y - path[i - 1].Y, length = Math.Sqrt(dx * dx + dy * dy);
+            if (length >= keep && length > 0)
+                return (path[i].X - dx / length * keep, path[i].Y - dy / length * keep, Math.Atan2(dy, dx));
+            keep -= length;
+        }
+        return null;
     }
 
     // convoyrules.js
