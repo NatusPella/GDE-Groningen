@@ -4,7 +4,7 @@ namespace Gde.SideJobs;
 
 /// <summary>
 /// The frying game of the snack wagon (game/js/snackfryrules.js, one to one): customers queue, a key lowers a basket
-/// and the same key scoops it out in the golden window. Mistakes cost tip, never the shift. Snack indices are
+/// and the same key lifts it out in the golden window. Mistakes cost tip, never the shift. Snack indices are
 /// friet, kroket, frikandel, eierbal and mayonnaise. Pure; golden.json holds a shift of the JavaScript rules.
 /// </summary>
 public sealed class FryerRules(Func<double> random)

@@ -48,7 +48,7 @@ function literals(file) {
   }
   return found;
 }
-for (const file of ['bijbaanregels.js', 'sidejob_bijbaan.js', 'machinistrules.js', 'zomerstoringen.js', 'machinist.js', 'sidejob_paneel.js', 'sidejob_veer.js', 'snackfryrules.js'])
+for (const file of ['bijbaanregels.js', 'sidejob_bijbaan.js', 'machinistrules.js', 'zomerstoringen.js', 'machinist.js', 'sidejob_paneel.js', 'sidejob_veer.js', 'snackfryrules.js', 'afleverstaat.js'])
   for (const t of literals(file)) {
     const base = 'sidejobs.lit.' + slug(t);
     let k = base, i = 2;

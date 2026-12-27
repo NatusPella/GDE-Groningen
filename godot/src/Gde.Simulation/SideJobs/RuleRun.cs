@@ -55,7 +55,7 @@ public sealed class RuleRun(SideJobDef def) : JobRun(def)
     {
         var h = HelpInputOf(c, helper);
         // whoever helps rides along, stands at the post or is with the one who needs help
-        return (h.Naast <= ReachVehicle || Def.Id == "strandpost" && h.DoelDist < 4) && _rules.CanHelp(h);
+        return (h.Beside <= ReachVehicle || Def.Id == "strandpost" && h.GoalDistance < 4) && _rules.CanHelp(h);
     }
 
     protected override void ApplyHelp(RunContext c, PlayerId helper)
@@ -98,8 +98,8 @@ public sealed class RuleRun(SideJobDef def) : JobRun(def)
         _rules.Step(input, c.Delta);
         foreach (var e in _rules.Events)
         {
-            if (e == RuleEvent.Oproep) _call = c.World.StreetPoint(Def.Start, Def.Rules!.Dist![0], Def.Rules.Dist[1], c.Random);
-            if (e is RuleEvent.Geholpen or RuleEvent.Gemist) _call = null;
+            if (e == RuleEvent.Call) _call = c.World.StreetPoint(Def.Start, Def.Rules!.Dist![0], Def.Rules.Dist[1], c.Random);
+            if (e is RuleEvent.Answered or RuleEvent.Missed) _call = null;
             if (e == RuleEvent.Fail) { Fail(_rules.Why); return; }
             if (e == RuleEvent.Done)
             {
@@ -119,22 +119,22 @@ public sealed class RuleRun(SideJobDef def) : JobRun(def)
 
     private TextKey? MessageOf(RuleEvent e) => e switch
     {
-        RuleEvent.Knoei => JobRules.Lit("pas_op_je_knoeit_soep"),
+        RuleEvent.Spilled => JobRules.Lit("pas_op_je_knoeit_soep"),
         RuleEvent.Drop => Texts.Delivered,
-        RuleEvent.BaalWeg => JobRules.Lit("een_baal_is_van_de_wagen_gegleden"),
-        RuleEvent.Aangehaakt => JobRules.Lit("aangehaakt_sleep_rustig_naar_de_garage"),
-        RuleEvent.Tehard => JobRules.Lit("rustig_rijden_de_studenten_zitten_in_de"),
-        RuleEvent.Hardremmen => JobRules.Lit("zachter_remmen"),
-        RuleEvent.Halte => JobRules.Lit(_rules.At >= _rules.Total ? "iedereen_uitgestapt_bij_de_campus" : "studenten_ingestapt"),
-        RuleEvent.Boerderij => JobRules.Lit("melk_geladen"),
-        RuleEvent.Ingestapt => JobRules.Lit("de_klant_stapt_in_de_meter_loopt"),
+        RuleEvent.BaleLost => JobRules.Lit("een_baal_is_van_de_wagen_gegleden"),
+        RuleEvent.Hooked => JobRules.Lit("aangehaakt_sleep_rustig_naar_de_garage"),
+        RuleEvent.TooFast => JobRules.Lit("rustig_rijden_de_studenten_zitten_in_de"),
+        RuleEvent.HardBrake => JobRules.Lit("zachter_remmen"),
+        RuleEvent.Halt => JobRules.Lit(_rules.At >= _rules.Total ? "iedereen_uitgestapt_bij_de_campus" : "studenten_ingestapt"),
+        RuleEvent.Farm => JobRules.Lit("melk_geladen"),
+        RuleEvent.Boarded => JobRules.Lit("de_klant_stapt_in_de_meter_loopt"),
         RuleEvent.HarbourSpeed => JobRules.Lit("in_de_haven_stapvoets"),
-        RuleEvent.Oproep => JobRules.Lit("oproep_een_zwemmer_roept_om_hulp_rij"),
-        RuleEvent.Geholpen => JobRules.Lit("geholpen_goed_gedaan"),
-        RuleEvent.Gemist => JobRules.Lit("te_laat_de_zwemmer_redde_zich_zelf"),
-        RuleEvent.Goed => JobRules.Lit("precies_op_tijd"),
-        RuleEvent.Fout => JobRules.Lit("te_vroeg_of_te_laat_de_rij"),
-        RuleEvent.Rit => JobRules.Lit("een_rit_erop_volgende_groep"),
+        RuleEvent.Call => JobRules.Lit("oproep_een_zwemmer_roept_om_hulp_rij"),
+        RuleEvent.Answered => JobRules.Lit("geholpen_goed_gedaan"),
+        RuleEvent.Missed => JobRules.Lit("te_laat_de_zwemmer_redde_zich_zelf"),
+        RuleEvent.Good => JobRules.Lit("precies_op_tijd"),
+        RuleEvent.Wrong => JobRules.Lit("te_vroeg_of_te_laat_de_rij"),
+        RuleEvent.Ride => JobRules.Lit("een_rit_erop_volgende_groep"),
         _ => null,
     };
 

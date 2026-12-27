@@ -22,6 +22,9 @@ public static class SideJobRuleTests
 
     private sealed record Segment(int N, RuleInput Input, HelpInput? Help);
 
+    // the event names of the JavaScript rules
+    private static readonly Dictionary<string, string> Original = new() { ["spilled"] = "knoei", ["boarded"] = "ingestapt", ["balelost"] = "baalweg", ["good"] = "goed", ["wrong"] = "fout", ["ride"] = "rit", ["hooked"] = "aangehaakt", ["call"] = "oproep", ["answered"] = "geholpen", ["missed"] = "gemist", ["toofast"] = "tehard", ["hardbrake"] = "hardremmen", ["halt"] = "halte", ["farm"] = "boerderij", ["complaint"] = "klacht", ["closed"] = "dicht", ["shipthrough"] = "bootdoor" };
+
     // the same scripts as data-src/sidejobs/extract.mjs
     private static readonly Dictionary<string, (int Passes, Segment[] Segments)> Scripts = new()
     {
@@ -57,8 +60,11 @@ public static class SideJobRuleTests
                         steps++;
                         rules.Step(seg.Input, 0.25);
                         foreach (var e in rules.Events)
-                            if (e is not (RuleEvent.Knoei or RuleEvent.HarbourSpeed or RuleEvent.Tehard or RuleEvent.Hardremmen))
-                                events.Add(e.ToString().ToLowerInvariant());
+                            if (e is not (RuleEvent.Spilled or RuleEvent.HarbourSpeed or RuleEvent.TooFast or RuleEvent.HardBrake))
+                            {
+                                var name2 = e.ToString().ToLowerInvariant();
+                                events.Add(Original.GetValueOrDefault(name2, name2));
+                            }
                     }
             var result = rules.Result();
             Check.Equal(g["steps"]!.GetValue<int>(), steps, name + " steps");

@@ -8,12 +8,12 @@ namespace Gde.SideJobs;
 public readonly record struct RuleInput(double Speed = 0, double Decel = 0, double Lat = 0, double Dist = 99, double Bump = 0, bool Act = false, bool Harbour = false);
 
 /// <summary>Speed of the vehicle, distance of the helper to the goal and to the vehicle or post.</summary>
-public readonly record struct HelpInput(double Speed = 0, double DoelDist = 99, double Naast = 99);
+public readonly record struct HelpInput(double Speed = 0, double GoalDistance = 99, double Beside = 99);
 
 public enum RuleEvent : byte
 {
-    Knoei, Drop, Fail, Done, Ingestapt, HarbourSpeed, BaalWeg, Goed, Fout, Rit, Aangehaakt, Oproep, Geholpen, Gemist, Tehard, Hardremmen, Halte, Boerderij,
-    Klacht, Open, Dicht, BootDoor,
+    Spilled, Drop, Fail, Done, Boarded, HarbourSpeed, BaleLost, Good, Wrong, Ride, Hooked, Call, Answered, Missed, TooFast, HardBrake, Halt, Farm,
+    Complaint, Open, Closed, ShipThrough,
 }
 
 public readonly record struct RuleResult(int Base, int Tip, bool Flawless, TextKey Text, bool Failed, double Value = 0);
@@ -113,7 +113,7 @@ public sealed class SoupRules(double k, int level) : JobRules
 
     protected override void Tick(in RuleInput i, double dt)
     {
-        if (i.Decel > 3.2 || i.Lat > 4.2) { Spill = Math.Min(MaxSpill, Spill + dt * 1.2); Events.Add(RuleEvent.Knoei); }
+        if (i.Decel > 3.2 || i.Lat > 4.2) { Spill = Math.Min(MaxSpill, Spill + dt * 1.2); Events.Add(RuleEvent.Spilled); }
         if (Spill >= MaxSpill) { Failed("de_soep_is_leeg"); return; }
         if (i.Dist >= 3) return;
         _done++;
@@ -142,7 +142,7 @@ public sealed class NightTaxiRules(double k) : JobRules
     {
         if (!Picked)
         {
-            if (i.Dist < 8 && i.Speed < 2) { Picked = true; _last = double.PositiveInfinity; Events.Add(RuleEvent.Ingestapt); }
+            if (i.Dist < 8 && i.Speed < 2) { Picked = true; _last = double.PositiveInfinity; Events.Add(RuleEvent.Boarded); }
             return;
         }
         Fare += i.Speed * dt * PerMetre;
@@ -203,7 +203,7 @@ public sealed class BaleRules(double k) : JobRules
         if (i.Lat > limit && Bales > 0)
         {
             _shift += dt;
-            if (_shift > 0.8) { _shift = 0; Bales--; _lost++; Events.Add(RuleEvent.BaalWeg); }
+            if (_shift > 0.8) { _shift = 0; Bales--; _lost++; Events.Add(RuleEvent.BaleLost); }
         }
         else _shift = Math.Max(0, _shift - dt);
         if (Bales < 5) { Failed("te_veel_balen_verloren"); return; }
@@ -245,7 +245,7 @@ public sealed class FairRules(double k) : JobRules
     private void Miss()
     {
         Happy = Math.Clamp(Happy - 0.12, 0, 1);
-        Events.Add(RuleEvent.Fout);
+        Events.Add(RuleEvent.Wrong);
     }
 
     protected override void Tick(in RuleInput i, double dt)
@@ -253,7 +253,7 @@ public sealed class FairRules(double k) : JobRules
         Clock += dt;
         if (i.Act)
         {
-            if (Clock >= From && Clock <= Span + From) { _hit = true; Events.Add(RuleEvent.Goed); Clock = Length(Phase); }
+            if (Clock >= From && Clock <= Span + From) { _hit = true; Events.Add(RuleEvent.Good); Clock = Length(Phase); }
             else Miss();
         }
         if (Clock >= Length(Phase))
@@ -264,7 +264,7 @@ public sealed class FairRules(double k) : JobRules
             if (Phase == FairPhase.Boarding)
             {
                 Rides++;
-                Events.Add(RuleEvent.Rit);
+                Events.Add(RuleEvent.Ride);
                 if (Rides >= Target) Events.Add(RuleEvent.Done);
             }
         }
@@ -276,7 +276,7 @@ public sealed class FairRules(double k) : JobRules
         ? Pay(15 + Rides * 12, Happy * 20 + HelpTip, Happy > 0.9, "de_kermis_draait_weer")
         : Nothing("de_rij_is_naar_de_botsautos");
 
-    public override TextKey? CannotHelp(in HelpInput h) => !(h.Naast <= PostRange) ? Lit("kom_bij_de_attractie_staan_om_te")
+    public override TextKey? CannotHelp(in HelpInput h) => !(h.Beside <= PostRange) ? Lit("kom_bij_de_attractie_staan_om_te")
         : Phase != FairPhase.Boarding ? Lit("help_bij_het_instappen_als_de_volgende")
         : _tillRide == Rides ? Lit("deze_groep_is_al_binnen") : null;
 
@@ -306,7 +306,7 @@ public sealed class SalvageRules(double k) : JobRules
             if (i.Dist < 3.5 && i.Speed < 0.6)
             {
                 _hook += dt;
-                if (_hook >= 2) { Hooked = true; Events.Add(RuleEvent.Aangehaakt); }
+                if (_hook >= 2) { Hooked = true; Events.Add(RuleEvent.Hooked); }
             }
             else _hook = 0;
             return;
@@ -323,7 +323,7 @@ public sealed class SalvageRules(double k) : JobRules
 
     public override TextKey? CannotHelp(in HelpInput h) => Hooked ? Lit("het_wrak_hangt_er_al_aan")
         : _together ? Lit("je_haakt_al_mee_aan")
-        : !(h.DoelDist < 6) || h.Speed > 0.6 ? Lit("help_bij_het_wrak_met_aanhaken_als") : null;
+        : !(h.GoalDistance < 6) || h.Speed > 0.6 ? Lit("help_bij_het_wrak_met_aanhaken_als") : null;
 
     protected override TextKey Apply()
     {
@@ -366,13 +366,13 @@ public sealed class BeachRules : JobRules
         if (Call is not { } left)
         {
             _gap -= dt;
-            if (_gap <= 0 && Answered + Missed < Calls) { Call = _limit; Events.Add(RuleEvent.Oproep); }
+            if (_gap <= 0 && Answered + Missed < Calls) { Call = _limit; Events.Add(RuleEvent.Call); }
         }
         else
         {
             Call = left - dt;
-            if (i.Dist < 4 && i.Act) { Answered++; Close(); Events.Add(RuleEvent.Geholpen); }
-            else if (Call <= 0) { Missed++; Close(); Events.Add(RuleEvent.Gemist); }
+            if (i.Dist < 4 && i.Act) { Answered++; Close(); Events.Add(RuleEvent.Answered); }
+            else if (Call <= 0) { Missed++; Close(); Events.Add(RuleEvent.Missed); }
         }
         if (Missed >= 2) Failed("twee_oproepen_gemist");
         else if (Answered + Missed >= Calls && Call is null) Events.Add(RuleEvent.Done);
@@ -382,7 +382,7 @@ public sealed class BeachRules : JobRules
         : Pay(10 + Answered * 14, (Missed == 0 ? 18 : 0) + HelpTip, Missed == 0, Missed == 0 ? "alle_oproepen_beantwoord" : "dienst_gedraaid_een_oproep_gemist");
 
     public override TextKey? CannotHelp(in HelpInput h) => Call is null ? Lit("er_is_nu_geen_oproep")
-        : !(h.DoelDist < 4) ? Lit("ga_naar_de_zwemmer_om_te_fluiten") : null;
+        : !(h.GoalDistance < 4) ? Lit("ga_naar_de_zwemmer_om_te_fluiten") : null;
 
     protected override TextKey Apply()
     {
@@ -407,8 +407,8 @@ public sealed class StudentBusRules(double k) : JobRules
 
     protected override void Tick(in RuleInput i, double dt)
     {
-        if (i.Speed > Limit) { Points -= dt * 0.8; Events.Add(RuleEvent.Tehard); }
-        if (i.Decel > 3.5) { Points -= dt * 1.5; Events.Add(RuleEvent.Hardremmen); }
+        if (i.Speed > Limit) { Points -= dt * 0.8; Events.Add(RuleEvent.TooFast); }
+        if (i.Decel > 3.5) { Points -= dt * 1.5; Events.Add(RuleEvent.HardBrake); }
         Points = Math.Max(0, Points);
         if (Points <= 0) { Failed("de_campus_belt_dit_gaat_zo_niet"); return; }
         if (!(i.Dist < 4 && i.Speed < 0.4)) { _wait = 0; return; }
@@ -416,7 +416,7 @@ public sealed class StudentBusRules(double k) : JobRules
         if (_wait < (_guided == _at ? BoardSeconds / 2 : BoardSeconds)) return;
         _wait = 0;
         _at++;
-        Events.Add(RuleEvent.Halte);
+        Events.Add(RuleEvent.Halt);
         if (_at >= Stops) Events.Add(RuleEvent.Done);
     }
 
@@ -426,7 +426,7 @@ public sealed class StudentBusRules(double k) : JobRules
 
     public override TextKey? CannotHelp(in HelpInput h) => _at >= Stops ? Lit("iedereen_is_er_al")
         : _guided == _at ? Lit("je_helpt_de_studenten_al")
-        : !(h.DoelDist < 6) || h.Speed > 0.6 ? Lit("help_bij_de_halte_als_de_bus") : null;
+        : !(h.GoalDistance < 6) || h.Speed > 0.6 ? Lit("help_bij_de_halte_als_de_bus") : null;
 
     protected override TextKey Apply()
     {
@@ -461,7 +461,7 @@ public sealed class MilkRules(double k) : JobRules
             _pump = 0;
             _at++;
             _litres += 1500;
-            Events.Add(RuleEvent.Boerderij);
+            Events.Add(RuleEvent.Farm);
         }
         else if (i.Dist < 6 && i.Speed < 1) { _delivered = true; Events.Add(RuleEvent.Done); }
     }
@@ -472,7 +472,7 @@ public sealed class MilkRules(double k) : JobRules
 
     public override TextKey? CannotHelp(in HelpInput h) => _at >= Farms ? Lit("de_tank_is_vol_naar_de_fabriek")
         : _helpedAt == _at ? Lit("de_slang_zit_er_al_aan")
-        : !(h.DoelDist < 8) || h.Speed > 0.6 ? Lit("help_bij_een_boerderij_als_de_tankwagen") : null;
+        : !(h.GoalDistance < 8) || h.Speed > 0.6 ? Lit("help_bij_een_boerderij_als_de_tankwagen") : null;
 
     protected override TextKey Apply()
     {
@@ -500,14 +500,14 @@ public sealed class BridgeRules(double k, Func<double> random) : JobRules
         Shift += dt;
         if (random() < _rate * 0.12 * dt * 10) Boats++;
         if (random() < _rate * 0.5 * dt * 10) Cars++;
-        if (i.Act) { Open = !Open; _openTime = 0; Events.Add(Open ? RuleEvent.Open : RuleEvent.Dicht); }
+        if (i.Act) { Open = !Open; _openTime = 0; Events.Add(Open ? RuleEvent.Open : RuleEvent.Closed); }
         _openTime += dt;
         if (Cars <= 12) _complaintTime = 0;
         else if (Open) _complaintTime += dt;
-        if (_complaintTime >= 8) { _complaintTime = 0; Complaints++; Events.Add(RuleEvent.Klacht); }
+        if (_complaintTime >= 8) { _complaintTime = 0; Complaints++; Events.Add(RuleEvent.Complaint); }
         if (Open)
         {
-            if (_openTime > 3 && Boats > 0) { Boats--; Passed++; _openTime = 1; Events.Add(RuleEvent.BootDoor); }
+            if (_openTime > 3 && Boats > 0) { Boats--; Passed++; _openTime = 1; Events.Add(RuleEvent.ShipThrough); }
             _wait += (Cars > 0 ? Cars : 0) * dt * 0.02;
         }
         else
@@ -524,7 +524,7 @@ public sealed class BridgeRules(double k, Func<double> random) : JobRules
         : Pay(PayBase + Passed * PayPerShip, Math.Max(0, 20 - Complaints * 8 - _wait) + HelpTip, Complaints == 0,
             Complaints == 0 ? "geen_klachten_wel_veel_schepen" : "dienst_gedraaid_0_klachten", Complaints);
 
-    public override TextKey? CannotHelp(in HelpInput h) => !(h.Naast <= PostRange) ? Lit("kom_bij_de_brug_staan_om_te")
+    public override TextKey? CannotHelp(in HelpInput h) => !(h.Beside <= PostRange) ? Lit("kom_bij_de_brug_staan_om_te")
         : !Open ? Lit("de_brug_ligt_dicht_het_verkeer_rijdt")
         : Cars < 4 ? Lit("er_staat_nu_geen_rij_autos")
         : Shift - _directed < DirectEvery ? Lit("je_wees_het_verkeer_net_een_omweg") : null;
