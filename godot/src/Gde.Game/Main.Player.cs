@@ -255,6 +255,17 @@ public partial class Main
         _hud?.Jumped();
     }
 
+    // what this screen remembers of the game before: after "Nieuw spel" or a load it must not carry on
+    private void ForgetLastGame()
+    {
+        _dialogue?.Reset();
+        ForgetTalk();
+        _careerFilms = new Story.CareerFilms(_session.Football.Career);
+        _creditsDue = false;
+        // or the wardrobe "follows the story" back and undoes who was chosen
+        _tessa = _session.Story.IsTessa(Me);
+    }
+
     /// <summary>A save slot was applied to the simulation: take over where the player now is.</summary>
     private void AfterLoad()
     {
@@ -273,6 +284,7 @@ public partial class Main
         _nav?.AfterLoad();
         _combat?.Reset();
         _retry = null;
+        ForgetLastGame();
         // the simulation does not save how angry drivers may get: tell it again
         _rageTold = default;
         // the world around the new place loads behind the loading screen

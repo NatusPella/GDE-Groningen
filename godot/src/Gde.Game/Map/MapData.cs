@@ -59,7 +59,7 @@ public sealed partial class MapData
                     arrays[(int)Godot.Mesh.ArrayType.Vertex] = vertices;
                     arrays[(int)Godot.Mesh.ArrayType.Color] = colors;
                     _meshes[i] = new ArrayMesh();
-                    _meshes[i]!.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
+                    _meshes[i]!.AddSurface(Godot.Mesh.PrimitiveType.Triangles, arrays);
                 }
                 _packed = null;
             }

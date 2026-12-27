@@ -412,7 +412,7 @@ public static class UiNewGameTests
         creator.Next("haarkleur");
         // each character keeps its own choices
         var commands = choices.Commands().ToList();
-        Check.That(commands is [ChooseHeroCommand { Hero: Hero.Anita }, CreateCharacterCommand { Hero: Hero.Tammo } his, CreateCharacterCommand { Hero: Hero.Anita } hers]
+        Check.That(commands is [ChooseHeroCommand { Hero: Hero.Anita }, Gde.Story.SwitchCharacter, CreateCharacterCommand { Hero: Hero.Tammo } his, CreateCharacterCommand { Hero: Hero.Anita } hers]
             && his.Values.ContainsKey("haarstijl") && hers.Values.ContainsKey("haarkleur"), "wrong commands");
     }
 

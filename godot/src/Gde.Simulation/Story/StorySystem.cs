@@ -476,6 +476,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         else Complete(run, context);
     }
 
+    private const double OpeningEndHour = 8;
+
     private void Complete(StoryRun run, SimContext context)
     {
         var step = run.Step;
@@ -502,6 +504,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));
             Cue(step, CueWhen.After, id, context);
         }
+        // moving day starts in the morning (openingstart.js: OPENING_END_HOUR)
+        if (step.Id == "M00") StageClock?.Invoke(OpeningEndHour, false, run, context);
         if (step.Kind == StepKind.Mission) Close(run);
         else run.Ended = true;
     }

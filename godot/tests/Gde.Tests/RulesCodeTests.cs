@@ -46,6 +46,13 @@ public static class RulesCodeTests
         Check.Equal(2, DutchParts("voertuigLijst").Count(), "Dutch name parts");
     }
 
+    // the engine gets bare pointers: see MeshSurfaces, a direct call crashed the game in the tile upload
+    [Test]
+    public static void MeshSurfacesGoThroughTheSafeHelper() => RulesSource.NoFindings(
+        Code().Where(f => !f.EndsWith("MeshSurfaces.cs", StringComparison.Ordinal) && RulesSource.Lex(File.ReadAllText(f)).Code.Contains(".AddSurfaceFromArrays("))
+            .Select(RulesSource.Relative),
+        "AddSurfaceFromArrays; gebruik mesh.AddSurface (MeshSurfaces)");
+
     [Test]
     public static void NoDutchPlayerTextInCode()
     {

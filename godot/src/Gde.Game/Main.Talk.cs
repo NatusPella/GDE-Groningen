@@ -52,6 +52,16 @@ public partial class Main
         _context = new ContextTalk(_talk, me, () => _session.Story.IsTessa(me), Random.Shared);
     }
 
+    private void ForgetTalk()
+    {
+        if (_talk is null) return;
+        MakeTalk();
+        _seenPlaces.Clear();
+        (_starsWas, _farStage, _shift, _hourWas) = (0, -1, -1, -1);
+        (_banterLeft, _fastFor, _nearCheck, _crashed) = (0, 0, 0, false);
+        _hud?.Subtitle("");
+    }
+
     private void TalkTick(double delta)
     {
         if (_talk is null) return;

@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): het spel stopt niet meer onverwacht terwijl de wereld wordt opgebouwd. Een nieuw spel begint in de ochtend na de opening, wie Tessa kiest speelt ook in het verhaal Tessa, en na een nieuw spel of laden hoor en zie je niets meer van het vorige spel.
 - Godot-versie (in aanbouw, nog niet uitgegeven): ontbreekt de wereld of is die niet compleet, dan zegt het spel wat er mis is en waar het heeft gezocht, in plaats van op het laadscherm te blijven hangen. Samen spelen: geen verandering.
 - Godot-versie (in aanbouw, nog niet uitgegeven): opslaan wacht even als een ander programma het bestand vasthoudt, zegt bij een mislukking wat er aan de hand is (bestand tegengehouden, schijf vol) en zet de reden in het logbestand; een savegame die even niet te lezen is wordt niet meer als kapot opzijgezet. Testritten van het spel slaan niet meer vanzelf op tussen je eigen spellen. Samen spelen: iedereen slaat op de eigen computer op; een gast slaat als gast niets op.
 - Godot-versie (in aanbouw, nog niet uitgegeven): nieuwe instellingen Routepijlen, Camerawissels (voetbal), Winkels open en Deuren open. Bij de thuisstart kijk je langs de flat in plaats van ertegenaan, en het woord "Thuis" valt niet meer half buiten beeld. Een afslag staat niet meer dubbel op het scherm en niet als je loopt. Samen spelen: Winkels open en Deuren open gelden alleen voor jezelf.

@@ -94,7 +94,7 @@ public partial class BirdView : Node3D
         arrays[(int)Mesh.ArrayType.Vertex] = positions.ToArray();
         arrays[(int)Mesh.ArrayType.Color] = colors.ToArray();
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         var shader = new Shader
         {
             Code = """
