@@ -123,8 +123,8 @@ public partial class SocialPanel : CanvasLayer
         if (!_lan.Online || happened is not InputEventKey { Pressed: true, Echo: false } key) return;
         PingKind? kind = key.PhysicalKeycode switch { Key.Key7 => PingKind.Here, Key.Key8 => PingKind.Help, Key.Key9 => PingKind.Look, _ => null };
         if (kind is not { } wanted || _lan.Session.Simulation.Find(_lan.Me) is null) return;
+        // not marked handled: the bells of the carillon use these keys too
         Ping(wanted);
-        GetViewport().SetInputAsHandled();
     }
 
     /// <summary>Calls at the own place, or a little ahead for "look there".</summary>
