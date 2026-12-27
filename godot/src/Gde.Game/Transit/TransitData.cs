@@ -33,6 +33,8 @@ public sealed class TransitData
     public required List<BridgeSpan> Bridges { get; init; }
     public required ServiceLine Boat { get; init; }
     public required TrainTimetable Timetable { get; init; }
+    /// <summary>The real timetable of buses and trains; null without the data file.</summary>
+    public RealTimetable? Real { get; init; }
 
     /// <summary>Track height above the street, from the rail lifts (game/js/railway.js railZ).</summary>
     public double RailHeight(double x, double y)
@@ -112,6 +114,7 @@ public sealed class TransitData
             ReadTiles(worldDirectory, province.RootElement, bridges, null);
         }
 
+        var real = Path.Combine(gameDirectory, "data", "dienstregeling_groningen.json");
         var busPath = Path.Combine(worldDirectory, "provincie-bus.json");
         return new TransitData
         {
@@ -124,6 +127,7 @@ public sealed class TransitData
             Bridges = [.. bridges.Values.OrderBy(b => b.Id)],
             Boat = TourBoat.Load(Path.Combine(gameDirectory, "vaarnet.json")),
             Timetable = TrainTimetable.Load(Path.Combine(gameDirectory, "trainschedule.json")),
+            Real = File.Exists(real) ? RealTimetable.Load(real) : null,
         };
     }
 

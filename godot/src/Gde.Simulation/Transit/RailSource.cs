@@ -7,8 +7,13 @@ namespace Gde.Transit;
 
 public sealed record RailPiece(Point[] Points, bool Service);
 
-/// <summary>A road over a level crossing: where, which way it runs (radians) and how wide it is.</summary>
-public sealed record CrossingRoad(double X, double Y, double Angle, double Width, string Category, bool OneWay);
+/// <summary>An approach beacon (baken) before a crossing outside town: where, the heading of the road and 1 to 3 stripes.</summary>
+public readonly record struct CrossingBeacon(double X, double Y, double Angle, int Stripes);
+
+/// <summary>A road over a level crossing: where, which way it runs (radians) and how wide it is. From and To are how far
+/// the rails reach along it from (X, Y); Barrier is "full", "half", "no" or empty (the rule by the road).</summary>
+public sealed record CrossingRoad(double X, double Y, double Angle, double Width, string Category, bool OneWay,
+    double From = 0, double To = 0, string Barrier = "", bool Light = true, IReadOnlyList<CrossingBeacon>? Beacons = null);
 
 public sealed record CrossingSite(double X, double Y, double RailAngle, IReadOnlyList<CrossingRoad> Roads);
 
@@ -95,7 +100,13 @@ public sealed class RailData
         {
             var roads = c.GetProperty("roads").EnumerateArray().Select(r => new CrossingRoad(r.GetProperty("x").GetDouble(), r.GetProperty("y").GetDouble(),
                 r.GetProperty("angle").GetDouble(), r.GetProperty("width").GetDouble(), r.GetProperty("cat").GetString() ?? "",
-                r.TryGetProperty("oneway", out var o) && o.ValueKind == JsonValueKind.True)).ToList();
+                r.TryGetProperty("oneway", out var o) && o.ValueKind == JsonValueKind.True,
+                r.TryGetProperty("t0", out var t0) ? t0.GetDouble() : 0, r.TryGetProperty("t1", out var t1) ? t1.GetDouble() : 0,
+                r.TryGetProperty("barrier", out var b) && b.ValueKind == JsonValueKind.String ? b.GetString()! : "",
+                !r.TryGetProperty("light", out var light) || light.ValueKind != JsonValueKind.False,
+                r.TryGetProperty("beacons", out var beacons)
+                    ? beacons.EnumerateArray().Select(e => new CrossingBeacon(e[0].GetDouble(), e[1].GetDouble(), e[2].GetDouble(), e[3].GetInt32())).ToList()
+                    : null)).ToList();
             Crossings.Add(new CrossingSite(c.GetProperty("x").GetDouble(), c.GetProperty("y").GetDouble(), c.GetProperty("railAngle").GetDouble(), roads));
         }
     }

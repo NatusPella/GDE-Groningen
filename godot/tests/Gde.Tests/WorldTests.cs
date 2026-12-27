@@ -41,6 +41,32 @@ public static class WorldTests
     }
 
     [Test]
+    public static void BakedTileRoundTripKeepsFacadeTrim()
+    {
+        var trim = FacadeTrim.Pack(0.5f, 0.5625f, 3, 9);
+        var mesh = new BakedMesh { Kind = MeshKind.BuildingDetail };
+        Vector3[] points = [new(0, 0, 0), new(1, 0, 0), new(1, 1, 0)];
+        foreach (var p in points)
+        {
+            mesh.Positions.Add(p);
+            mesh.Normals.Add(Vector3.UnitZ);
+            mesh.Colors.Add(1);
+            mesh.Uvs.Add(Vector2.Zero);
+            mesh.Trims.Add(trim);
+        }
+        var path = Path.GetTempFileName();
+        try
+        {
+            BakedTileFile.Write(path, [new BakedCell { Meshes = [mesh] }]);
+            var read = BakedTileFile.Read(path).Single().Meshes.Single();
+            Check.Equal(MeshKind.BuildingDetail, read.Kind);
+            Check.That(read.Trims.Count == 3 && read.Trims.All(t => t == trim), "trim lost");
+            Check.Equal(8 | (9 << 4) | (3 << 8) | (9 << 12), trim);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Test]
     public static void BakedTileRoundTripKeepsSigns()
     {
         var cell = new BakedCell { X = 1, Y = 2 };

@@ -446,9 +446,9 @@ public static class TrafficTests
         Run(sim, 6);
         Check.Equal(2, crimes.Falls.Count);
         var hit = crimes.Falls[1];
-        var injury = Gde.Combat.CombatMath.Rider(hit.BikeSpeed, hit.Closing, hit.Melee, true, false);
+        var injury = Gde.Combat.CombatMath.Rider(hit.BikeSpeed, hit.Closing, hit.Melee, true);
         Check.That(!hit.Melee && injury.Blood > 0 && crimes.Seen.Contains(CrimeKind.Collision), $"run over at {hit.Closing}");
-        Check.Equal(0.0, Gde.Combat.CombatMath.Rider(hit.BikeSpeed, hit.Closing, false, false, false).Blood);
+        Check.Equal(0.0, Gde.Combat.CombatMath.Rider(hit.BikeSpeed, hit.Closing, false, false).Blood);
     }
 
     private sealed class Purse : IWallet

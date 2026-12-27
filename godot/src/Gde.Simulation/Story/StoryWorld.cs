@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Activities;
 using Gde.Core;
@@ -19,6 +20,14 @@ public sealed class StoryGuide
     public EntityId? Vehicle { get; internal set; }
     /// <summary>The thing being chased; it is not a vehicle of the vehicle system.</summary>
     public WorldPos? Target { get; internal set; }
+    /// <summary>Followers, the column, rivals, fatbikes, shells, watchers and crowds of the stage.</summary>
+    public List<Mover> Movers { get; } = [];
+    /// <summary>How close this player is to being seen, 0 to 1.</summary>
+    public double Alert { get; internal set; }
+    /// <summary>Whole eggs (or boxes) left and how many there were, while they are aboard.</summary>
+    public (int Whole, int Total)? Eggs { get; internal set; }
+    /// <summary>Rivals that are already home.</summary>
+    public int Home { get; internal set; }
 }
 
 /// <summary>
@@ -44,6 +53,14 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public double Away, Stunt, Near, Far, Along, TargetX, TargetY, PressedAt = -1;
         public bool Engaged, Close;
         public readonly HashSet<PlayerId> Airborne = [];
+        public Hazards Hazards = null!;
+        /// <summary>The vehicle that is chased, when it is a real one.</summary>
+        public EntityId? Chased;
+        public double Shot, Blocked, CloseFor, Misses;
+        public int Landed;
+        public PlayerId? Engineer;
+        public double Throttle;
+        public bool Reached, Braking;
     }
 
     private readonly Dictionary<int, State> _states = [];
@@ -59,6 +76,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     {
         _states.Clear();
         _orphans.Clear();
+        _crouching.Clear();
+        HostTick = null;
     }
 
     /// <summary>Running missions are not restored, so their vehicles are cleared away after a load.</summary>
@@ -66,7 +85,10 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     {
         var list = new JsonArray();
         foreach (var s in _states.Values)
+        {
             if (s.Vehicle is { } id) list.Add(id.Value);
+            if (s.Chased is { } chased) list.Add(chased.Value);
+        }
         foreach (var id in _orphans) list.Add(id);
         return new JsonObject { ["vehicles"] = list };
     }
@@ -74,7 +96,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     public void Load(JsonNode node)
     {
         Reset();
-        foreach (var id in node["vehicles"]?.AsArray() ?? []) _orphans.Add(id!.GetValue<long>());
+        foreach (var id in node["vehicles"].Items()) _orphans.Add(id.Long());
     }
 
     public void Tick(SimContext context)
@@ -98,6 +120,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         foreach (var id in _ended)
         {
             if (_states[id].Vehicle is { } vehicle) Discard(vehicle);
+            if (_states[id].Chased is { } chased) Discard(chased);
             _states.Remove(id);
         }
     }
@@ -120,6 +143,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         if (state.Stage != run.Stage) Enter(state, context);
         var stage = run.Current;
         Guard(state, context);
+        Hazard(state, stage, context);
         if (stage is not { Kind: StageKind.Signal, Signal: { } signal }) return;
 
         switch (state.Task?.Type)
@@ -128,7 +152,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             case TaskKind.Touch: Touch(state, signal, context); break;
             case TaskKind.Follow: Follow(state, signal, context); break;
             case TaskKind.Land or TaskKind.Flight: Fly(state, signal, context); break;
-            case TaskKind.Act: break;
+            case TaskKind.Act: Gesture(state, signal, context); break;
+            case TaskKind.Rail: Rail(state, signal, context); break;
             default: Watch(state, stage, signal, context); break;
         }
     }
@@ -143,9 +168,12 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         state.Task = data.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}");
         (state.Reported, state.Engaged, state.Close) = (false, false, false);
         (state.Stunt, state.Near, state.Far, state.Along, state.PressedAt) = (0, 0, 0, 0, -1);
+        (state.Shot, state.Blocked, state.CloseFor, state.Misses, state.Landed) = (0, 0, 0, 0, 0);
+        (state.Engineer, state.Reached, state.Throttle, state.Braking) = (null, false, 0, false);
+        NewStage(state);
         state.Airborne.Clear();
         if (state.Task?.Warp is { } warp) Carry(run, warp, context);
-        if (state.Task is { Type: TaskKind.Follow } follow) (state.TargetX, state.TargetY) = (follow.Path[0].X, follow.Path[0].Y);
+        if (state.Task is { Type: TaskKind.Follow or TaskKind.Rail } follow) (state.TargetX, state.TargetY) = (follow.Path[0].X, follow.Path[0].Y);
 
         // the vehicle of this stage, or else the latest one the step brought before it
         var key = run.Step.Id;
@@ -155,6 +183,16 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         // trying again picks up where the last leg ended, without the long way back
         var back = first && run.Stage > 0 && run.Step.Kind == StepKind.Mission ? LastPlace(run) : null;
         if (back is not null) Carry(run, back, context);
+        if (state.Task?.Lift is { } lift && state.Vehicle is { } flying && vehicles.Find(flying) is { } aircraft)
+        {
+            (aircraft.X, aircraft.Y, aircraft.Z, aircraft.OnGround) = (lift.X, lift.Y, 60, false);
+            foreach (var id in run.Members)
+                if (aircraft.SeatOf(id) >= 0 && context.Find(id) is { } rider)
+                {
+                    rider.Position = aircraft.Position;
+                    context.Publish(new StoryCarried(id, rider.Position));
+                }
+        }
         if (spec is null || state.VehicleKey == key) return;
         // resumed beyond the stage that brought it: it waits next to whoever resumes
         var resumed = first && run.Stage > 0 && key != $"{run.Step.Id}:{run.Stage}";
@@ -301,11 +339,12 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         var task = state.Task!;
         var run = state.Run;
         if (state.Reported) return;
+        if (task.Hits > 0) { Chase(state, task, signal, context); return; }
         var nearest = double.MaxValue;
         PlayerId who = default;
         foreach (var m in run.Members)
         {
-            if (context.Find(m) is not { Connected: true } p) continue;
+            if (context.Find(m) is not { Connected: true } p || task.Aircraft && !Flying(state, m)) continue;
             double dx = p.Position.X - state.TargetX, dy = p.Position.Y - state.TargetY, d = Math.Sqrt(dx * dx + dy * dy);
             if (d < nearest) (nearest, who) = (d, m);
         }
@@ -343,6 +382,143 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         }
         state.Far = state.Close && nearest > task.Lose * (run.Help ? StorySystem.HelpTime : 1) ? state.Far + context.Delta : 0;
         if (state.Far > LostSeconds * (run.Help ? 2 : 1)) Lose(state, who, context);
+    }
+
+    private const double ChaseSeconds = 4, BlockSeconds = 2.5, BlockReach = 10, BlockSpeed = 1;
+
+    /// <summary>
+    /// A chased vehicle that is really there (missions.js updateChaseStage): it waits until somebody comes close or
+    /// hits it, then drives its path. Shooting or ramming it flat, getting in, or holding it up stops it.
+    /// </summary>
+    private void Chase(State state, TaskDef task, string signal, SimContext context)
+    {
+        var run = state.Run;
+        if (state.Chased is not { } id || vehicles.Find(id) is not { } v)
+        {
+            if (state.Chased is not null) return;
+            var (sx, sy) = (task.Path[0].X, task.Path[0].Y);
+            var next = task.Path[1];
+            v = vehicles.Spawn(task.Look!, sx, sy, Math.Atan2(next.Y - sy, next.X - sx));
+            state.Chased = v.Id;
+        }
+        if (Member(run, context) is not { } any) return;
+        var (nearest, who) = (double.MaxValue, any.Id);
+        foreach (var m in run.Members)
+        {
+            if (context.Find(m) is not { Connected: true } p) continue;
+            var d = Math.Sqrt((p.Position.X - v.X) * (p.Position.X - v.X) + (p.Position.Y - v.Y) * (p.Position.Y - v.Y));
+            if (d < nearest) (nearest, who) = (d, m);
+        }
+        var hurt = 100 - v.Health;
+        if (v.Driver is { } taken) { Stopped(state, v, signal, taken, context); return; }
+        if (v.Wrecked) { Lose(state, who, context); return; }
+        state.Engaged |= nearest <= task.Parked || hurt > 0;
+        if (state.Engaged)
+        {
+            state.Blocked = nearest < BlockReach && Blocking(run, v, context) ? state.Blocked + context.Delta : 0;
+            if (task.CloseFor > 0 && nearest < task.CloseWithin) state.CloseFor += context.Delta;
+            if (hurt >= task.Hits || state.Blocked > BlockSeconds || task.CloseFor > 0 && state.CloseFor >= task.CloseFor)
+            {
+                Stopped(state, v, signal, who, context);
+                return;
+            }
+            var halted = state.Blocked > 0;
+            var arrived = Advance(state, halted ? 0 : task.Speed * context.Delta);
+            if (arrived && task.CloseFor > 0 && nearest < task.CloseWithin) { Stopped(state, v, signal, who, context); return; }
+            var (dx, dy) = (state.TargetX - v.X, state.TargetY - v.Y);
+            if (dx * dx + dy * dy > 0.0001) v.Heading = Math.Atan2(dy, dx);
+            (v.X, v.Y, v.Speed, v.DriftX, v.DriftY) = (state.TargetX, state.TargetY, halted ? 0 : task.Speed, 0, 0);
+            // out of reach for good
+            if (nearest > task.Lose * (run.Help ? StorySystem.HelpTime : 1)) Lose(state, who, context);
+        }
+        else (state.TargetX, state.TargetY) = (v.X, v.Y);
+    }
+
+    /// <summary>A member's vehicle right in front of the chased one.</summary>
+    private bool Blocking(StoryRun run, Vehicle chased, SimContext context)
+    {
+        foreach (var m in run.Members)
+        {
+            if (vehicles.VehicleOf(m) is not { } own) continue;
+            double dx = own.X - chased.X, dy = own.Y - chased.Y;
+            if (dx * dx + dy * dy < BlockReach * BlockReach && Math.Abs(own.Speed) < BlockSpeed
+                && dx * Math.Cos(chased.Heading) + dy * Math.Sin(chased.Heading) > 0) return true;
+        }
+        return false;
+    }
+
+    private void Stopped(State state, Vehicle v, string signal, PlayerId who, SimContext context)
+    {
+        state.Reported = true;
+        (v.Speed, v.DriftX, v.DriftY) = (0, 0, 0);
+        (state.TargetX, state.TargetY) = (v.X, v.Y);
+        // the chased car is the one to get into next: it stays where it stopped
+        if (state.Vehicle is { } old && old != v.Id) Discard(old);
+        state.Vehicle = v.Id;
+        state.Chased = null;
+        state.VehicleKey = $"{state.Run.Step.Id}:{state.Run.Stage + 1}";
+        context.Publish(new StoryNotice(who, new TextKey("story.world.chase.stopped")));
+        Report(state.Run, who, signal, context);
+    }
+
+    // ---- the steam train (stagerit.js)
+
+    private const double RailAccel = 1.1, RailBrake = 3, RailDrag = 0.05, RailBoard = 14, Overshoot = 70, ArrivedSpeed = 2;
+
+    private void Rail(State state, string signal, SimContext context)
+    {
+        var (task, run) = (state.Task!, state.Run);
+        if (state.Reported) return;
+        if (state.Engineer is { } gone && context.Find(gone) is not { Connected: true }) state.Engineer = null;
+        var (hx, hy) = (state.TargetX, state.TargetY);
+        if (state.Engineer is not { } driver) return;
+        var speed = state.Stunt;
+        speed += (Math.Max(0, state.Throttle) * RailAccel - (state.Braking ? RailBrake : 0) - (speed > 0 ? RailDrag : 0)) * context.Delta;
+        speed = Math.Clamp(speed, 0, task.Speed);
+        state.Stunt = speed;
+        var end = task.Path[^1];
+        // past the last platform the line runs on: that is how a driver overshoots
+        if (Advance(state, speed * context.Delta))
+        {
+            var (a, b) = (task.Path[^2], end);
+            double dx = b.X - a.X, dy = b.Y - a.Y, leg = Math.Max(Math.Sqrt(dx * dx + dy * dy), 0.001), over = state.Along - PathLength(task.Path);
+            (state.TargetX, state.TargetY) = (b.X + dx / leg * over, b.Y + dy / leg * over);
+        }
+        (hx, hy) = (state.TargetX, state.TargetY);
+        foreach (var m in run.Members)
+        {
+            if (context.Find(m) is not { Connected: true } p || m != driver && !Within(p, hx, hy, RailBoard * 3)) continue;
+            p.Position = new WorldPos(hx, hy);
+        }
+        var d = Math.Sqrt((end.X - hx) * (end.X - hx) + (end.Y - hy) * (end.Y - hy));
+        if (d < task.Reach)
+        {
+            state.Reached = true;
+            if (speed >= ArrivedSpeed) return;
+            state.Reported = true;
+            Report(run, driver, signal, context);
+        }
+        else if (state.Reached && d > task.Reach + Overshoot)
+        {
+            state.Reported = true;
+            Fail(state, driver, "lost", context);
+        }
+    }
+
+    private static double PathLength(PointDef[] path) => LengthOf(path);
+
+    /// <summary>A timing stage that is a gesture: it goes by itself after a while.</summary>
+    private void Gesture(State state, string signal, SimContext context)
+    {
+        if (state.Task is not { Auto: > 0 } task || task.Spots.Length == 0) return;
+        if (state.Run.StageAge - Math.Max(state.PressedAt, 0) < task.Auto) return;
+        foreach (var m in state.Run.Members)
+        {
+            if (context.Find(m) is not { Connected: true } p || !Within(p, task.Spots[0].X, task.Spots[0].Y, task.Spots[0].Radius)) continue;
+            state.PressedAt = state.Run.StageAge;
+            Report(state.Run, m, signal, context, subject: task.Spots[0].Id);
+            return;
+        }
     }
 
     private static void Lose(State state, PlayerId who, SimContext context)
@@ -446,14 +622,40 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     private State? StateOf(StoryRun? run) => run is not null && _states.TryGetValue(run.Id, out var state) && state.Stage == run.Stage ? state : null;
 
+    /// <summary>How far back a guest's press may reach: the way there and back over the internet.</summary>
+    private const int LatePress = 45;
+
     public void Handle(ICommand command, SimContext context)
     {
-        if (command is not StoryAct act || context.Find(act.Player) is not { } player) return;
-        Act(StateOf(story.MissionOf(act.Player)), player, context);
-        Act(StateOf(story.ActivityOf(act.Player)), player, context);
+        var tick = context.Tick;
+        if (command is SetCrouching crouch)
+        {
+            if (crouch.Crouching) _crouching.Add(crouch.Player);
+            else _crouching.Remove(crouch.Player);
+            return;
+        }
+        if (command is DriveCommand drive)
+        {
+            if (StateOf(story.MissionOf(drive.Player)) is { Engineer: { } engineer } at_ && engineer == drive.Player)
+                (at_.Throttle, at_.Braking) = (drive.Throttle, drive.Brake > 0);
+            return;
+        }
+        if (command is StoryActAt at) tick = Math.Clamp(at.Tick, context.Tick - LatePress, context.Tick);
+        else if (command is not StoryAct) return;
+        if (context.Find(command.Player) is not { } player) return;
+        Board(StateOf(story.MissionOf(player.Id)), player);
+        Act(StateOf(story.MissionOf(player.Id)), player, tick, context);
+        Act(StateOf(story.ActivityOf(player.Id)), player, tick, context);
     }
 
-    private static void Act(State? state, Player player, SimContext context)
+    /// <summary>The action button at the head of the standing train takes the controls.</summary>
+    private static void Board(State? state, Player player)
+    {
+        if (state is { Task.Type: TaskKind.Rail, Engineer: null } && Within(player, state.TargetX, state.TargetY, RailBoard))
+            state.Engineer = player.Id;
+    }
+
+    private static void Act(State? state, Player player, long tick, SimContext context)
     {
         if (state is not { Task: { Type: TaskKind.Act } task, Run.Current: { Kind: StageKind.Signal, Signal: { } signal } }) return;
         foreach (var spot in task.Spots)
@@ -464,14 +666,19 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (state.PressedAt >= 0 && now - state.PressedAt < 0.8) return;
             if (task.Speeds.Length > 0)
             {
-                var meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], context.Tick);
+                var meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], tick);
                 var slack = state.Run.Help ? HelpZone : 0;
-                if (meter < task.ZoneFrom - slack || meter > task.ZoneTo + slack)
-                {
-                    context.Publish(new StoryNotice(player.Id, new TextKey("story.world.miss")));
-                    return;
-                }
+                var miss = meter < task.ZoneFrom - slack || meter > task.ZoneTo + slack;
+                if (miss) context.Publish(new StoryNotice(player.Id, new TextKey("story.world.miss")));
+                // without a score a miss is just another try; with one it is a round that did not count
+                if (miss && task.GoodAt == 0) return;
+                if (miss) state.Misses++;
                 state.PressedAt = now;
+                if (task.GoodAt > 0 && state.Run.Count + 1 >= state.Run.Current.Count)
+                {
+                    var tag = state.Run.Count + 1 - state.Misses >= task.GoodAt ? task.TagGood : task.TagLow;
+                    if (tag is not null) state.Run.Tags[tag] = state.Run.Stage;
+                }
             }
             context.Publish(new StorySignal(player.Id, signal, 1, spot.Id, player.Position));
             return;
@@ -500,6 +707,39 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             context.Publish(new StorySignal(player, signal, 1, subject, context.Find(player)?.Position));
     }
 
+    /// <summary>Connects the rules of travelling, standing still and the column to the story.</summary>
+    public void Wire()
+    {
+        story.InMode = InMode;
+        story.SpeedOf = player => vehicles.VehicleOf(player)?.Speed ?? 0;
+        story.Holding = (run, _) => ColumnBehind(run);
+        story.HitsTaken = HitsTaken;
+    }
+
+    private bool InMode(StoryRun run, PlayerId player, StageMode mode, SimContext context)
+    {
+        var v = vehicles.VehicleOf(player);
+        return mode switch
+        {
+            StageMode.Foot => v is null,
+            StageMode.Boat => v?.Spec.Family == VehicleFamily.Boat,
+            // the mission's own vehicle when there is one (the van with the cash machine, not any car)
+            StageMode.Vehicle => v is not null && (StateOf(run)?.Vehicle is not { } own || v.Id == own || vehicles.Find(own) is null),
+            StageMode.Bike => v?.Spec.TwoWheeled == true,
+            _ => true,
+        };
+    }
+
+    private void DescribeHazards(State state, PlayerId player, StoryGuide guide)
+    {
+        var h = state.Hazards;
+        guide.Movers.AddRange(h.Movers);
+        guide.Alert = Alert(h, player);
+        if (state.Run.Step.Eggs is { } eggs && state.Run.Stage >= eggs.From)
+            guide.Eggs = ((int)Math.Round(h.Eggs / 100 * eggs.Count), eggs.Count);
+        guide.Home = h.Home;
+    }
+
     /// <summary>Where the player's mission lets them walk through walls, or null.</summary>
     public AreaDef? OpenArea(PlayerId player) => story.MissionOf(player) is { } run ? data.Tasks.GetValueOrDefault(run.Step.Id)?.Open : null;
 
@@ -507,12 +747,15 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     public bool Describe(PlayerId player, long tick, StoryGuide guide, WorldPos at = default)
     {
         guide.Spots.Clear();
+        guide.Movers.Clear();
+        (guide.Alert, guide.Eggs, guide.Home) = (0, null, 0);
         (guide.PressToAct, guide.Meter, guide.Vehicle, guide.Target) = (false, null, null, null);
         (guide.ZoneFrom, guide.ZoneTo) = (0, 0);
         if ((StateOf(story.MissionOf(player)) ?? StateOf(story.ActivityOf(player))) is not { } state) return false;
         guide.Vehicle = state.Vehicle;
+        DescribeHazards(state, player, guide);
         if (Heist?.Describe(player, at, guide) == true) return true;
-        if (state.Task is not { } task) return guide.Vehicle is not null;
+        if (state.Task is not { } task) return guide.Vehicle is not null || guide.Movers.Count > 0 || guide.Eggs is not null;
         foreach (var spot in task.Spots)
             if (spot.Id is null || !state.Run.Seen.Contains(spot.Id)) guide.Spots.Add(spot);
         guide.PressToAct = task.Type == TaskKind.Act;
@@ -523,6 +766,12 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             (guide.ZoneFrom, guide.ZoneTo) = (task.ZoneFrom - slack, task.ZoneTo + slack);
         }
         if (task.Type == TaskKind.Follow) guide.Target = new WorldPos(state.TargetX, state.TargetY);
+        if (task.Type == TaskKind.Rail)
+        {
+            guide.Target = new WorldPos(state.TargetX, state.TargetY);
+            guide.PressToAct = state.Engineer is null;
+            if (guide.PressToAct) guide.Spots.Add(new TaskSpot(state.TargetX, state.TargetY, RailBoard));
+        }
         return true;
     }
 }

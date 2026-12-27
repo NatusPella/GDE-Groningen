@@ -105,7 +105,10 @@ public static class StoryTests
                     // everyone in the group has to see it
                     foreach (var member in run.Members.ToArray()) Do(new SceneFinished(member, run.Playing[^1]));
                     break;
-                case StageKind.Goto: Move(id, stage.At!.X, stage.At.Y); break;
+                case StageKind.Goto:
+                    Move(id, stage.At!.X, stage.At.Y);
+                    Step((int)(stage.Stop / Simulation.TickSeconds) + 1);
+                    break;
                 case StageKind.Hold:
                     Move(id, stage.At!.X, stage.At.Y);
                     Step((int)(stage.Seconds / Simulation.TickSeconds) + 2);

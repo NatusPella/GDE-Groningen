@@ -60,6 +60,7 @@ public sealed partial class PedestrianSystem : ISystem
         (_leaderId, _until, _lineUntil, _bumpAt, _greetAt, _stopAt, _expires) = (new long[n], new long[n], new long[n], new long[n], new long[n], new long[n], new long[n]);
         (_mood, _pose, _role, _age) = (new Mood[n], new Pose[n], new Role[n], new AgeGroup[n]);
         _free = new int[n];
+        (_health, _dead, _hitAt, _slideX, _slideY) = (new float[n], new bool[n], new long[n], new double[n], new double[n]);
         for (var i = 0; i < n; i++) _free[i] = n - 1 - i;
         _freeCount = n;
     }
@@ -143,6 +144,7 @@ public sealed partial class PedestrianSystem : ISystem
         (_pathAt[i], _pathLength[i], _goal[i], _leader[i], _vignette[i], _edge[i]) = (0, 0, -1, -1, -1, -1);
         (_until[i], _lineUntil[i], _bumpAt[i], _greetAt[i], _stopAt[i], _expires[i]) = (0, 0, 0, 0, 0, 0);
         (_mood[i], _pose[i], _pace[i], _side[i]) = (Mood.Walk, Pose.None, 1, 1);
+        (_health[i], _dead[i], _hitAt[i], _slideX[i], _slideY[i]) = (FullHealth, false, 0, 0, 0);
         return i;
     }
 

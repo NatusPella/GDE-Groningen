@@ -47,10 +47,15 @@ public static class Markers
         ulong set = 0;
         for (var k = 0; k <= (int)SiteKind.Yard; k++)
             if (Category((SiteKind)k) is { } category && (hidden & 1u << (int)category) == 0) set |= 1UL << k;
-        // the most important first, so a full buffer drops the small ones
+        return Query(sites, x0, y0, x1, y1, tier, new SiteSet(set), into);
+    }
+
+    /// <summary>As above, for a set of kinds; the most important first, so a full buffer drops the small ones.</summary>
+    public static int Query(SiteIndex sites, double x0, double y0, double x1, double y1, int tier, SiteSet kinds, Span<int> into)
+    {
         var count = 0;
         for (var level = 0; level <= tier && level < Tiers; level++)
-            count += sites.Query(x0, y0, x1, y1, new SiteSet(set), level, into[count..]);
+            count += sites.Query(x0, y0, x1, y1, kinds, level, into[count..]);
         return count;
     }
 }

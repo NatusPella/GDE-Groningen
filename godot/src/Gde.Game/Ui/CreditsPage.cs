@@ -9,7 +9,7 @@ public static class CreditsPage
 {
     public static Control Build(Texts texts)
     {
-        var manifest = ProjectSettings.GlobalizePath("res://../../../game/audio/sfx/manifest.json");
+        var manifest = GamePaths.Asset("audio", "sfx", "manifest.json");
         var text = Credits.Build(key => texts[key], File.Exists(manifest) ? File.ReadAllText(manifest) : null);
         // the engine asks for its licence to travel with the game
         var page = new RichTextLabel

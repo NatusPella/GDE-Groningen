@@ -3,7 +3,17 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float Half, string Category, string Type, string Paving, bool Bridge, bool Tunnel, bool OneWay, int Lanes, bool BuiltUp, bool Draw);
+internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float Half, string Category, string Type, string Paving, bool Bridge, bool Tunnel, bool OneWay, int Lanes, bool BuiltUp, bool Draw)
+{
+    public string Name { get; init; } = "";
+    public RoadTraits Traits { get; init; }
+    /// <summary>Turn arrows per lane, forwards and back (turn:lanes, lanes separated by commas of the list).</summary>
+    public string[] TurnForward { get; init; } = [];
+    public string[] TurnBack { get; init; } = [];
+    public bool BusOnly { get; init; }
+    public bool BusLaneForward { get; init; }
+    public bool BusLaneBack { get; init; }
+}
 
 internal sealed partial class TileBaker
 {
@@ -36,7 +46,19 @@ internal sealed partial class TileBaker
                 for (var i = 0; i < z.Length; i++) z[i] = Terrain(points[i]);
             }
             var road = new Road(points, z, structure, (float)t.Number("width", row, 4) / 2, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
-                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]));
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0])) { Name = t.Text("name", row) };
+            var bus = t.Get("busLane", row) as System.Text.Json.JsonElement?;
+            bool Lane(string name) => bus is { ValueKind: System.Text.Json.JsonValueKind.Object } b && b.TryGetProperty(name, out var v)
+                && v.ValueKind is not (System.Text.Json.JsonValueKind.False or System.Text.Json.JsonValueKind.Null);
+            string[] Turns(string column) => t.Get(column, row) is System.Text.Json.JsonElement { ValueKind: System.Text.Json.JsonValueKind.Array } list
+                ? list.EnumerateArray().Select(e => e.GetString() ?? "").ToArray() : [];
+            road = road with
+            {
+                Traits = new RoadTraits(road.Category, road.Type, road.Half * 2, road.OneWay, road.BuiltUp, (int)t.Number("vmax", row, 0), t.Text("zone", row),
+                    (int)t.Number("cyc", row, 0), (int)t.Number("lanesFwd", row, -1), (int)t.Number("lanesBwd", row, 0), (float)t.Number("laneW", row, 0)),
+                TurnForward = Turns("turnFwd"), TurnBack = Turns("turnBwd"),
+                BusOnly = t.Get("busOnly", row) is true, BusLaneForward = Lane("fwd"), BusLaneBack = Lane("bwd"),
+            };
             _roads.Add(road);
             for (var i = 1; i < points.Length; i++)
             {
@@ -141,14 +163,13 @@ internal sealed partial class TileBaker
     private void Road(Road road)
     {
         var paved = road.Paving is "paving_stones" or "sett" or "cobblestone" || road.Type == "living_street";
-        var marked = road.Category is "major" or "normal" && road.Half >= 2.6f && (!road.OneWay || road.Lanes == 2) && !paved;
         var (color, surface, layer) = road.Category switch
         {
             "foot" => (road.Paving is "gravel" or "fine_gravel" or "sand" or "unpaved" or "ground" or "compacted" ? Style.Rgb(0xb09a74) : Foot, Surface.Paving, 0.025f),
             "cycle" => (Cycle, Surface.Asphalt, 0.04f),
             "minor" => (paved ? Brick : road.Type == "track" ? Style.Rgb(0x8a7a5c) : Asphalt, paved ? Surface.Paving : Surface.Asphalt, 0.05f),
-            "normal" => (paved ? Brick : Asphalt, paved ? Surface.Paving : marked ? Surface.MarkedAsphalt : Surface.Asphalt, 0.06f),
-            _ => (Asphalt, marked ? Surface.MarkedAsphalt : Surface.Asphalt, 0.07f),
+            "normal" => (paved ? Brick : Asphalt, paved ? Surface.Paving : Surface.Asphalt, 0.06f),
+            _ => (Asphalt, Surface.Asphalt, 0.07f),
         };
         color = Style.WithSurface(color, surface);
         var sides = Sides(road.Points);
@@ -165,7 +186,10 @@ internal sealed partial class TileBaker
             var half = road.Half;
             Ribbon(mesh, a, b, sa, sb, za + layer, zb + layer, half, color, along, along + length);
             if (road.BuiltUp && road.Category is "major" or "normal" or "minor" && structure is not (Profile.Tunnel or Profile.Cutting))
+            {
                 Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + 1.8f, Style.WithSurface(Pavement, Surface.Paving), along, along + length);
+                if (road.Category is "major" or "normal") Kerbs(road, cell, a, b, sa, sb, za, zb);
+            }
             along += length;
 
             if (MathF.Abs(za) > 0.2f || MathF.Abs(zb) > 0.2f) Ribbon(Mesh(cell, MeshKind.Drive), a, b, sa, sb, za + layer, zb + layer, half, 0);
@@ -183,7 +207,10 @@ internal sealed partial class TileBaker
     {
         var detail = Mesh(cell, MeshKind.Detail);
         var mesh = Mesh(cell, MeshKind.Ground);
-        var half = road.Half + 0.15f;
+        // a flat bridge has its sidewalk and the game's own railing sections outside it (bridgerails.js): no second one here
+        var flat = road.Z.All(z => MathF.Abs(z) < 0.3f);
+        var sections = flat && scenery.HasStreet;
+        var half = road.Half + (sections && road.BuiltUp && road.Category is "major" or "normal" ? 1.85f : 0.15f);
         var concrete = Style.WithSurface(Concrete, Surface.Brickwork);
         var high = MathF.Max(ya, yb) > 1.2f;
         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
@@ -193,7 +220,7 @@ internal sealed partial class TileBaker
             Geometry.Wall(mesh, p, q, ya - 0.7f, yb - 0.7f, ya, yb, outward, concrete);
             // no railing where another bridge road joins on this side
             var probe = (p + q) / 2 + outward * 0.4f;
-            if (NearestRoad(probe, 0.1f, (r, i) => r != road && (r.Bridge || r.Structure[i] == Profile.Deck) && MathF.Abs(r.Z[i] - ya) < 1) is not null) continue;
+            if (sections || NearestRoad(probe, 0.1f, (r, i) => r != road && (r.Bridge || r.Structure[i] == Profile.Deck) && MathF.Abs(r.Z[i] - ya) < 1) is not null) continue;
             Geometry.Wall(detail, p, q, ya + 0.95f, yb + 0.95f, ya + 1.05f, yb + 1.05f, outward, Rail);
             Geometry.Wall(detail, p, q, ya + 0.95f, yb + 0.95f, ya + 1.05f, yb + 1.05f, -outward, Rail);
             Geometry.Wall(detail, p, q, ya, yb, ya + 0.12f, yb + 0.12f, -outward, concrete);
@@ -204,6 +231,11 @@ internal sealed partial class TileBaker
         if (!high) return;
         // the underside, and a pier now and then where nothing runs below
         Geometry.Quad(mesh, Geometry.At(a - sa * half, ya - 0.7f), Geometry.At(b - sb * half, yb - 0.7f), Geometry.At(b + sb * half, yb - 0.7f), Geometry.At(a + sa * half, ya - 0.7f), -Vector3.UnitY, concrete);
+        // girders under the deck, every 2.4 m across (roadstructures3d.js)
+        for (var across = -half + 0.5f; across <= half - 0.4f; across += 2.4f)
+            foreach (var edge in (ReadOnlySpan<float>)[-0.2f, 0.2f])
+                Geometry.Wall(detail, a + sa * (across + edge), b + sb * (across + edge), ya - 1.25f, yb - 1.25f, ya - 0.7f, yb - 0.7f,
+                    Vector2.Normalize(sa + sb) * MathF.Sign(edge), Style.WithSurface(Style.Rgb(0x8a867d), Surface.Brickwork));
         var span = Vector2.Distance(a, b);
         for (var s = 4f; s < span; s += 22)
         {

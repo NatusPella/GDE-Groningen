@@ -23,8 +23,11 @@ public sealed record RideDef(StageDef[] Stages, PayDef Pay, WearDef? Wear = null
 public sealed record DeskDef(string Set, int Questions, double[]? NextDist = null, double PayBase = 0, double PerRight = 0, int TipAll = 0,
     double Seconds = 0, double SecondsPerLevel = 0, int MaxWrong = 0, double Radius = 5.5, bool Score = false, int Goal = 0);
 
+/// <summary>Where a job with its own rules takes place. Points: piers; Dist: street points from one another.</summary>
+public sealed record RulesDef(double[]? Dist = null, double[][]? Points = null, double Time = 0, double TimePerStage = 0, string[]? Labels = null);
+
 public sealed record SideJobDef(string Id, string Kind, double[] Spot, string Family = "dienst", string? Vehicle = null, bool Night = false,
-    bool Once = false, bool AllowWanted = false, bool NoShift = false, bool Tempo = true, HelpDef? Help = null, string? Field = null, RideDef? Ride = null, DeskDef? Desk = null)
+    bool Once = false, bool AllowWanted = false, bool NoShift = false, bool Tempo = true, HelpDef? Help = null, string? Field = null, RideDef? Ride = null, DeskDef? Desk = null, RulesDef? Rules = null)
 {
     public WorldPos Start => new(Spot[0], Spot[1]);
 }
@@ -51,6 +54,8 @@ public sealed class SideJobData
     public required IReadOnlyDictionary<string, SideJobDef> Jobs { get; init; }
     public required IReadOnlyDictionary<string, QuestionDef[]> Questions { get; init; }
     public required RouteContent Routes { get; init; }
+    public required FlavorContent Flavor { get; init; }
+    public JobFlavor FlavorOf(string job) => Flavor.Jobs.GetValueOrDefault(job) ?? new JobFlavor();
     private Dictionary<string, NamedPoint> _places = [];
 
     public NamedPoint Place(string id) => _places[id];
@@ -70,11 +75,13 @@ public sealed class SideJobData
             Jobs = Get<SideJobDef[]>("jobs.json").ToDictionary(j => j.Id, StringComparer.Ordinal),
             Questions = Get<Dictionary<string, QuestionDef[]>>("questions.json"),
             Routes = Get<RouteContent>("routes.json"),
+            Flavor = Get<FlavorContent>("flavor.json"),
         };
         data._places = data.Routes.Places.ToDictionary(p => p.Id, StringComparer.Ordinal);
         foreach (var j in data.Jobs.Values)
         {
             if (j.Spot is not { Length: 2 }) throw new InvalidDataException($"{j.Id}: spot");
+            if (j.Kind == "rules" && (j.Rules is null || !JobRules.Known(j.Id))) throw new InvalidDataException($"{j.Id}: rules");
             if (j.Kind == "ride" && j.Ride is null) throw new InvalidDataException($"{j.Id}: ride");
             if (j.Kind == "desk" && (j.Desk is null || !data.Questions.TryGetValue(j.Desk.Set, out var set) || set.Length < 1)) throw new InvalidDataException($"{j.Id}: desk");
             JobRun.Create(j, data);
@@ -95,7 +102,11 @@ public sealed class SideJobData
             if (q.Reply is not null) yield return q.Reply;
         }
         foreach (var j in Jobs.Values)
+        {
             foreach (var s in j.Ride?.Stages ?? []) yield return s.Label;
+            foreach (var l in j.Rules?.Labels ?? []) yield return l;
+        }
+        foreach (var phase in Enum.GetValues<FairPhase>()) yield return $"sidejobs.ui.fair.{phase.ToString().ToLowerInvariant()}";
         foreach (var p in Routes.Places) yield return $"sidejobs.place.{p.Id}";
         foreach (var p in Routes.Shops) yield return $"sidejobs.shop.{p.Id}";
         foreach (var p in Routes.Wards) yield return $"sidejobs.ward.{p.Id}";

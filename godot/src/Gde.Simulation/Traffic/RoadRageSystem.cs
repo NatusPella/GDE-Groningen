@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Combat;
 using Gde.Core;
@@ -266,6 +267,6 @@ public sealed class RoadRageSystem(TrafficSystem traffic, VehicleSystem vehicles
 
     public void Load(JsonNode data)
     {
-        foreach (var row in data.AsArray()) Of(new PlayerId(row![0]!.GetValue<int>())).Level = row[1]!.GetValue<double>();
+        foreach (var row in data.Items()) Of(new PlayerId(row.At(0).Int())).Level = row.At(1).Num();
     }
 }

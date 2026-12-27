@@ -44,7 +44,7 @@ public sealed record WeaponFired(PlayerId Player, string Weapon, WorldPos From, 
 public sealed record MeleeSwung(PlayerId Player, string Weapon, double Aim) : IEvent;
 public enum HitSurface { Body, Block, Wall, Vehicle, Ground }
 public sealed record WeaponHit(PlayerId Attacker, string Weapon, HitSurface Surface, WorldPos Where) : IEvent;
-/// <summary>A walker was hit. Blood is drawn only for viewers with gore on; children are never hit.</summary>
+/// <summary>A walker was hit. Blood is drawn only for viewers with gore on.</summary>
 public sealed record NpcHit(PlayerId Attacker, EntityId Target, double Damage, bool Lethal, DamageKind Kind, double DirX, double DirY) : IEvent;
 public sealed record VehicleStruck(PlayerId Attacker, EntityId Vehicle, double Damage) : IEvent;
 public sealed record Explosion(PlayerId Attacker, WorldPos Where, bool Carbid) : IEvent;

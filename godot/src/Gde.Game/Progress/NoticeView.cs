@@ -18,11 +18,12 @@ public sealed partial class NoticeView : CanvasLayer
     public override void _Ready()
     {
         _label = new Label { HorizontalAlignment = HorizontalAlignment.Right, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _label.AddThemeFontOverride("font", GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf"));
         _label.AddThemeFontSizeOverride("font_size", 22);
-        _label.AddThemeConstantOverride("outline_size", 6);
-        _label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        AddChild(_label);
+        _label.ThemeTypeVariation = "WorldLabel";
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(root);
+        Ui.SafeArea.Keep(root, Ui.Inset.Hud);
+        root.AddChild(_label);
         (_label.AnchorLeft, _label.AnchorTop, _label.AnchorRight, _label.AnchorBottom) = (0.62f, 0.22f, 0.98f, 0.6f);
         Ui.UiZones.Adopt(_label, Ui.UiZone.TopRight);
     }

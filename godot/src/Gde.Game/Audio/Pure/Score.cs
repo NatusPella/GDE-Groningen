@@ -30,6 +30,7 @@ public sealed record ScoreData(Mood[] Moods, Dictionary<string, string> Jobs, Di
         ["fiets"] = "scenario/fiets_loop.mp3",
         ["menu"] = "scenario/menu_loop.mp3",
         ["pvp"] = "scenario/pvp_arena_loop.mp3",
+        ["thuis"] = "scenario/thuis_loop.mp3",
         ["thema"] = "theme/moi_grunn_thema.mp3",
     };
 
@@ -45,6 +46,10 @@ public sealed class ScoreTracker(ScoreData data, PlayerId me)
 {
     private string? _activity, _job, _ride, _vehicle, _step;
     private int _stage, _shift;
+    private bool _home;
+
+    /// <summary>The photo mode is open: the calm loop of home.</summary>
+    public bool Photo { get; set; }
 
     public int Stars { get; private set; }
 
@@ -67,6 +72,8 @@ public sealed class ScoreTracker(ScoreData data, PlayerId me)
             case BusAlighted e when e.Player == me: _ride = null; break;
             case VehicleEntered e when e.Player == me: _vehicle = RideOf(places.VehicleFamily(e.Vehicle)); break;
             case VehicleExited e when e.Player == me: _vehicle = null; break;
+            case Gde.Interiors.BuildingEntered e when e.Player == me: _home = places.AtHome(me); break;
+            case Gde.Interiors.BuildingLeft e when e.Player == me: _home = false; break;
         }
     }
 
@@ -79,11 +86,12 @@ public sealed class ScoreTracker(ScoreData data, PlayerId me)
     };
 
     /// <summary>After a load: forget what was going on; the next events tell it again.</summary>
-    public void Reset() => (_activity, _job, _ride, _vehicle, _step, _stage, Stars) = (null, null, null, null, null, 0, 0);
+    public void Reset() => (_activity, _job, _ride, _vehicle, _step, _stage, Stars, _home) = (null, null, null, null, null, 0, 0, false);
 
     private static string? ActivityKey(string? activity) => activity switch
     {
-        "kartbaan" => "kart",
+        "kartbaan" or "kart-tijdattack" => "kart",
+        "ringrace" or "hogelandrit" => "race",
         "padel" => "padel",
         "discgolf" or "pitchputt" => "golf",
         "klimtoren" => "klimtoren",
@@ -97,7 +105,8 @@ public sealed class ScoreTracker(ScoreData data, PlayerId me)
         if (ActivityKey(_activity) is { } activity) return activity;
         var mood = data.Moods.FirstOrDefault(m => m.Step == _step && _stage >= m.From && _stage <= m.To)?.Key
             ?? (_job is null ? null : data.Jobs.GetValueOrDefault(_job));
-        return mood ?? _ride ?? _vehicle;
+        // at home and in the photo mode the calm loop wins over the bike, not over a story moment
+        return mood ?? (_ride is null && (_home || Photo) ? "thuis" : null) ?? _ride ?? _vehicle;
     }
 }
 

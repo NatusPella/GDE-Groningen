@@ -59,6 +59,14 @@ public sealed class WalletSystem(EconomyCatalog catalog) : ISystem, IWallet
         return TrySpend(player, taken, reason, context) ? taken : 0;
     }
 
+    /// <summary>Money of an old game: an untouched account gets it, a played one never loses by it.</summary>
+    public void Import(PlayerId player, long money)
+    {
+        var account = Get(player);
+        money = Math.Clamp(money, 0, EconomyMath.MaxMoney);
+        account.Money = account.Money == catalog.Rules.StartMoney ? money : Math.Max(account.Money, money);
+    }
+
     public void Tick(SimContext context) { }
 
     public void On(IEvent happened, SimContext context)

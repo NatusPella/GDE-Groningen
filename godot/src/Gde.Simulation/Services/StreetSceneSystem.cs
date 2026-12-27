@@ -72,6 +72,23 @@ public sealed class StreetSceneSystem(ServiceCatalog catalog, IServiceSurroundin
         BuildViews();
     }
 
+    /// <summary>A guest shows the scenes of the host: clear, then add them one by one.</summary>
+    public void MirrorClear()
+    {
+        Array.Clear(_scenes);
+        _viewCount = 0;
+    }
+
+    public void MirrorScene(int scene, int kind, WorldPos where, double angle, ReadOnlySpan<FigureView> figures)
+    {
+        var slot = _viewCount;
+        if (slot >= MaxScenes || kind < 0 || kind >= catalog.Scenes.Count) return;
+        var count = Math.Min(figures.Length, MaxFigures);
+        figures[..count].CopyTo(_figures.AsSpan(slot * MaxFigures));
+        _scenes[slot] = new Scene { Id = scene, Kind = kind, Where = where, Angle = angle, Figures = count };
+        _views[_viewCount++] = new(scene, catalog.Scenes[kind], where, angle, count);
+    }
+
     public void Tick(SimContext context)
     {
         if (_firstTick < 0) _firstTick = context.Tick;

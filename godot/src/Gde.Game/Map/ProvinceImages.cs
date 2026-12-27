@@ -8,12 +8,14 @@ public sealed class ProvinceImages(ProvinceData province)
     private readonly Pyramid? pyramid = province.Pyramid;
     private ArrayMesh? _ground;
     private bool[]? _land;
-    private const int Capacity = 96, LoadsPerDraw = 3, FogAlpha = 140;
+    private const int Capacity = 96, LoadsPerDraw = 1, Decoders = 6, FogAlpha = 140;
     /// <summary>Unseen land: greyed paper that still lets water and streets through.</summary>
     private static readonly Color Mist = new("e4dfd2");
 
     private readonly Dictionary<(int, int, int), (ImageTexture? Texture, long Used)> _textures = [];
     private long _use;
+    // decoded on a worker: reading and unpacking a picture on the game thread costs several milliseconds each
+    private readonly Dictionary<(int, int, int), Task<Image?>> _decoding = [];
     private byte[]? _pixels;
     private ImageTexture? _fog;
     private FogMask? _fogOf;
@@ -59,12 +61,18 @@ public sealed class ProvinceImages(ProvinceData province)
         _ground ??= Shape();
         var transform = new Transform2D(view.Rotation, new Vector2(view.Scale, view.Scale), 0, view.ToScreen(0, 0));
         canvas.DrawMesh(_ground, null, transform);
+        // the lines are turned into points once; only the width follows the zoom
+        _borders ??= [.. province.Outline.Select(Points)];
+        _coast ??= Points(province.Coast);
         canvas.DrawSetTransformMatrix(transform);
         var width = 2 / view.Scale;
-        foreach (var ring in province.Outline) canvas.DrawPolyline(Points(ring), MapStyle.Rail, width);
-        if (province.Coast.Length > 1) canvas.DrawPolyline(Points(province.Coast), MapStyle.WaterEdge, width);
+        foreach (var ring in _borders) canvas.DrawPolyline(ring, MapStyle.Rail, width);
+        if (_coast.Length > 1) canvas.DrawPolyline(_coast, MapStyle.WaterEdge, width);
         canvas.DrawSetTransformMatrix(Transform2D.Identity);
     }
+
+    private Vector2[][]? _borders;
+    private Vector2[]? _coast;
 
     private static Vector2[] Points(Gde.World.Point[] line) => [.. line.Select(p => new Vector2((float)p.X, (float)p.Y))];
 
@@ -113,12 +121,31 @@ public sealed class ProvinceImages(ProvinceData province)
             _textures[key] = (entry.Texture, ++_use);
             return entry.Texture;
         }
-        if (loads-- <= 0) return null;
-        var path = pyramid!.File(level, x, y);
-        var texture = System.IO.File.Exists(path) && Image.LoadFromFile(path) is { } image ? ImageTexture.CreateFromImage(image) : null;
+        if (!_decoding.TryGetValue(key, out var decoding))
+        {
+            if (_decoding.Count >= Decoders && !Forget()) return null;
+            var path = pyramid!.File(level, x, y);
+            _decoding[key] = Task.Run(() => System.IO.File.Exists(path) ? Image.LoadFromFile(path) : null);
+            return null;
+        }
+        if (!decoding.IsCompleted || loads-- <= 0) return null;
+        _decoding.Remove(key);
+        var texture = decoding.IsCompletedSuccessfully && decoding.Result is { } image ? ImageTexture.CreateFromImage(image) : null;
         if (_textures.Count >= Capacity) _textures.Remove(_textures.MinBy(t => t.Value.Used).Key);
         _textures[key] = (texture, ++_use);
         return texture;
+    }
+
+    // one that is done and was not asked for again: the view has moved on
+    private bool Forget()
+    {
+        foreach (var (key, decoding) in _decoding)
+        {
+            if (!decoding.IsCompleted) continue;
+            _decoding.Remove(key);
+            return true;
+        }
+        return false;
     }
 
     /// <summary>Paper over everything this player has not seen; rebuilt at most twice a second.</summary>

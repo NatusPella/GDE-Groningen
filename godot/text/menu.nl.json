@@ -21,6 +21,7 @@
   "menu.transport.airfield": "Vliegveld Eelde",
   "menu.bag.money": "Contant: €{0:N0}",
   "menu.bag.weapons": "Wapens",
+  "menu.bag.hold": "Pakken",
   "menu.bag.weapon": "{0} · {1} patronen",
   "menu.bag.food": "Eten voor onderweg",
   "menu.bag.count": "{0} × {1}",

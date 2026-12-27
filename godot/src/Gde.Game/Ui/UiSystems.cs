@@ -26,6 +26,8 @@ public sealed record ShortPause(string Icon, string Title, string Line, Action S
 /// </summary>
 public sealed class UiSystems
 {
+    /// <summary>The text of a finished story step, null for a step without one.</summary>
+    public Func<string, Gde.Core.TextKey?>? DoneText { get; init; }
     public required Sim Simulation { get; init; }
     public required PlayerId Player { get; init; }
     public required string PlayerName { get; init; }
@@ -35,6 +37,9 @@ public sealed class UiSystems
     public StorySystem? Story { get; init; }
     public VehicleSystem? Vehicles { get; init; }
     public SaveStore? Saves { get; init; }
+    public GameIdentity? Identity { get; init; }
+    /// <summary>A loaded game is played by this seat from now on.</summary>
+    public Action<PlayerId>? Seated { get; init; }
 
     public Func<double>? ClockMinutes { get; init; }
     /// <summary>Puts the volumes into effect; called on connect and on every change.</summary>
@@ -62,9 +67,6 @@ public sealed class UiSystems
 
     /// <summary>Choices of other systems, added under the settings; a new control each call.</summary>
     public Func<Control>? ExtraSettings { get; init; }
-
-    /// <summary>Placed bottom left in the HUD.</summary>
-    public Control? Minimap { get; init; }
 
     public Func<JsonObject>? CaptureSave { get; init; }
     public Action<JsonObject>? ApplySave { get; init; }

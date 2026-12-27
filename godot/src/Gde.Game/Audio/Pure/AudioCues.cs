@@ -27,6 +27,14 @@ public interface IAudioPlaces
     WorldPos? Bridge(long bridge) => null;
     WorldPos? Lock(long id) => null;
     WorldPos? Aircraft(EntityId vehicle) => null;
+    /// <summary>Whether this player plays Tessa.</summary>
+    bool Tessa(PlayerId player) => false;
+    /// <summary>The calendar day of the game.</summary>
+    int Day => 0;
+    /// <summary>Whether the player is at home.</summary>
+    bool AtHome(PlayerId player) => false;
+    /// <summary>The Dutch name of an area.</summary>
+    string? AreaName(string area) => null;
 }
 
 /// <summary>A one-shot to play: a key of sfx.json or a synth_ key, flat (null) or somewhere in the world.</summary>
@@ -36,7 +44,7 @@ public readonly record struct Cue(string Key, WorldPos? At = null, double Gain =
 /// Which sounds an event makes for one listening player. Things in the world are heard by everyone near them; messages,
 /// money and results only by their own player. Pure.
 /// </summary>
-public static class AudioCues
+public static partial class AudioCues
 {
     public static void For(IEvent happened, PlayerId me, IAudioPlaces places, List<Cue> cues)
     {
@@ -65,19 +73,19 @@ public static class AudioCues
                     _ => gun ? "synth_ricochet" : "synth_punch",
                 }, e.Where);
                 break;
-            case WeaponPickedUp e when e.Player == me: Add("ui_item_pickup_0"); break;
-            case WeaponChanged e when e.Player == me: Add("ui_item_equip_0"); break;
+            case WeaponPickedUp e when e.Player == me: Add("ui_item_pickup"); break;
+            case WeaponChanged e when e.Player == me: Add("ui_item_equip"); break;
             case PedestrianImpact e:
                 Add("synth_punch", e.From);
-                Add("npc_gasp_0", e.From, delay: 0.15);
+                Add("npc_gasp", e.From, delay: 0.15);
                 break;
             case PlayerHurt e when e.Player == me: Add("synth_punch", gain: 0.6); break;
             case PlayerSwimming e: At("plons_groot", places.Player(e.Player), 0.6); break;
 
             case WolfHowled e: Add("synth_howl", e.Where); break;
-            case AnimalDiscovered e when e.Player == me: Add(Animal(e.Kind) ?? "ui_notify_pop_0"); break;
-            case AnimalPetted e when e.Player == me: Add("ui_tick_soft_0"); break;
-            case FarmWorkDone e when e.Player == me: Add("harvest_cut_0"); break;
+            case AnimalDiscovered e when e.Player == me: Add(Animal(e.Kind) ?? "ui_notify_pop"); break;
+            case AnimalPetted e when e.Player == me: Add("ui_tick_soft"); break;
+            case FarmWorkDone e when e.Player == me: Add("harvest_cut"); break;
 
             case TrainDeparted e when places.Station(e.Station) is { } station:
                 Add("trein_deur_piep", station);
@@ -88,7 +96,7 @@ public static class AudioCues
                 Add("trein_remmen_piep", station);
                 Add("trein_deur_open", station, delay: 2);
                 break;
-            case TrainBoarded e when e.Player == me: Add("station_chime_0"); break;
+            case TrainBoarded e when e.Player == me: Add("station_chime"); break;
             case BusBoarded e when e.Player == me: Add("bus_deur_sis"); break;
             case BusAlighted e when e.Player == me: Add("bus_halte_ding"); break;
             case CrossingChanged e when e.Warning: At("synth_bell", places.Crossing(e.Crossing)); break;
@@ -102,13 +110,13 @@ public static class AudioCues
                 if (e.Hard) Add("synth_crash", field, 0.6);
                 break;
 
-            case MoneyChanged e when e.Player == me && e.Delta >= 2: Add("munten_0"); break;
-            case MoneyChanged e when e.Player == me && e.Delta <= -2: Add("shop_buy_coins_0"); break;
+            case MoneyChanged e when e.Player == me && e.Delta >= 2: Add("munten"); break;
+            case MoneyChanged e when e.Player == me && e.Delta <= -2: Add("shop_buy_coins"); break;
             case ItemBought e when e.Player == me: Add("kassa_koop"); break;
-            case ArmorBought e when e.Player == me: Add("ui_item_equip_0"); break;
+            case ArmorBought e when e.Player == me: Add("ui_item_equip"); break;
             case ClothesBought e when e.Player == me: Add("shop_bag_rustle_0"); break;
-            case HairCut e when e.Player == me: Add("scissors_snip_0"); break;
-            case FoodEaten e when e.Player == me: Add("snack_wrap_0"); break;
+            case HairCut e when e.Player == me: Add("scissors_snip"); break;
+            case FoodEaten e when e.Player == me: Add("snack_wrap"); break;
             case Refused e when e.Player == me: Add("ui_fout"); break;
             case VehicleRefused e when e.Player == me: Add("ui_fout"); break;
             case ActivityRefused e when e.Player == me: Add("ui_fout"); break;
@@ -118,17 +126,18 @@ public static class AudioCues
             case WantedChanged e when e.Player == me && e.Stars > e.Previous: Add("cutscene_hit_0", gain: 0.6); break;
             case PhoneMessage e when e.Player == me: Add("phone_message_0"); break;
             case StoryMessage e when e.Player == me: Add("phone_message_1"); break;
-            case StageStarted e when e.Player == me && e.Stage > 0: Add("ui_notify_pop_1"); break;
+            case StageStarted e when e.Player == me && e.Stage > 0: Add("ui_notify_pop"); break;
             case StepCompleted e when e.Player == me: Add("sport_stinger_0"); break;
             case MissionFailed e when e.Player == me: Add("ui_cancel_0"); break;
             case ActivityFinished e when e.Player == me: Add(e.Medal > 0 || e.NewRecord ? "sport_stinger_1" : "ui_confirm_0"); break;
             case ActivityCue e when e.Player == me:
                 if (Activity(e.Activity, e.Cue) is { } cue) Add(cue);
                 break;
-            case BuildingEntered e when e.Player == me: Add("door_interior_open_0"); break;
-            case BuildingLeft e when e.Player == me: Add("door_interior_close_0"); break;
+            case BuildingEntered e when e.Player == me: Add("door_interior_open"); break;
+            case BuildingLeft e when e.Player == me: Add("door_interior_close"); break;
             case QuakeStarted e: Add("synth_quake", gain: Math.Clamp(e.Magnitude / 3.6, 0.3, 1)); break;
         }
+        More(happened, me, places, cues);
     }
 
     private static string? Shot(string weapon) => weapon switch
@@ -137,7 +146,7 @@ public static class AudioCues
         "uzi" or "karabijn" or "mitrailleur" => "synth_rapid",
         "shotgun" or "dubbelloops" or "jachtgeweer" => "synth_shotgun",
         "waterpistool" => "synth_water",
-        "vuurwerk" => "vuurwerk_knal_0",
+        "vuurwerk" => "vuurwerk_knal",
         _ => null,
     };
 
@@ -160,11 +169,11 @@ public static class AudioCues
         "splash" or "water" or "dive" => "plons_groot",
         "bite" => "dobber_plons",
         "cast" => "worp_lucht",
-        "catch" or "banked" or "golden" => "ui_item_pickup_1",
+        "catch" or "banked" or "golden" => "ui_item_pickup",
         "shot" or "served" => "worp_lucht",
-        "goal" => "football_net_0",
-        "save" or "wide" or "over" => "crowd_groan_0",
-        "bar" => "football_post_0",
+        "goal" => "football_net",
+        "save" or "wide" or "over" => "crowd_groan",
+        "bar" => "football_post",
         "checkpoint" or "gate" or "length" => "ui_confirm_1",
         "hole" => "ui_achievement_0",
         "crash" or "fall" => "synth_punch",

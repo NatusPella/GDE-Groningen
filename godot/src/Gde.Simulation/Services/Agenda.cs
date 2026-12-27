@@ -52,6 +52,12 @@ public static class AgendaRules
         return best;
     }
 
+    /// <summary>Walkers the events add around a point, for whoever fills the street.</summary>
+    public static int ExtraWalkers(ServiceCatalog catalog, WorldPos where, int day, double hour) =>
+        (int)Math.Round(CrowdAt(catalog, where, day, hour) * PeakWalkers, MidpointRounding.AwayFromZero);
+
+    private const int PeakWalkers = 24;
+
     /// <summary>The loudest event at a point, or null out of reach.</summary>
     public static CityEvent? SoundAt(ServiceCatalog catalog, WorldPos where, int day, double hour, out double gain)
     {
@@ -120,8 +126,6 @@ public static class EventLayout
     public const int MaxCrowd = 60;
 
     public static int CrowdCount(CityEvent e) => (int)Math.Round(e.Kind.Crowd * MaxCrowd, MidpointRounding.AwayFromZero);
-
-    public static int PedestrianCap(CityEvent e) => (int)Math.Round(e.Kind.Crowd * 24, MidpointRounding.AwayFromZero);
 
     public static PropSpot[] Props(CityEvent e)
     {

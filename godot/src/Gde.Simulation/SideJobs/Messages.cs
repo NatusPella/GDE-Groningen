@@ -16,7 +16,7 @@ public sealed record SideJobHelp(PlayerId Player) : ICommand;
 // Events.
 
 /// <summary>A spoken or shown line for everyone in the shift.</summary>
-public sealed record SideJobNotice(int Shift, TextKey Text, double Value = 0) : IEvent;
+public sealed record SideJobNotice(int Shift, TextKey Text, double Value = 0, TextKey? Of = null) : IEvent;
 public sealed record SideJobRefused(PlayerId Player, string Job, TextKey Why) : IEvent;
 public sealed record SideJobRoundStarted(int Shift, string Job, int Round) : IEvent;
 /// <summary>The game places the job vehicle; Release follows at the end of the shift.</summary>

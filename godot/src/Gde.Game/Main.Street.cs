@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Environment;
 using Gde.Game.Street;
 using Gde.Traffic;
+using Godot;
 
 namespace Gde.Game;
 
@@ -17,10 +18,41 @@ public partial class Main
         AddChild(_street = new StreetView(_session));
         AddChild(_signals = new SignalLamps((x, y) => _session.World.Terrain!.TerrainHeight(x, y)));
         _streamer.Signals = _signals;
+        AddChild(_homeMark = HomeMark());
     }
 
-    private void SetupHome() => _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog,
-        () => Open(_closetPages), Translate) { Me = Me, Rented = _session.Profile.HomeOf };
+    private const float HomeMarkRange = 200;
+
+    private Node3D _homeMark = null!;
+    private Street.HomeRoomView? _room;
+
+    // a ring with a name, so the own front door can be found
+    private Node3D HomeMark()
+    {
+        var node = new Node3D { Visible = false };
+        var colour = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.9f, 0.3f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        node.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 1.1f, OuterRadius = 1.35f }, Position = new Vector3(0, 0.2f, 0), MaterialOverride = colour });
+        node.AddChild(new Label3D
+        {
+            Text = T("street.home.marker"), Position = new Vector3(0, 3.4f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 72, PixelSize = 0.01f, OutlineSize = 18,
+        });
+        return node;
+    }
+
+    private void SetupHome()
+    {
+        AddChild(_room = new Street.HomeRoomView(_input, _session.Economy.Home, Translate) { Layer = 5, Visible = false });
+        _homePages = new HomePages(_session.Economy.Property, _session.Economy.Wallet, _session.PlaceCatalog, () => Open(_closetPages), Translate)
+        {
+            Me = Me, Rented = _session.Profile.HomeOf,
+            Inside = () =>
+            {
+                _sheet?.Close();
+                _room.Show(Me);
+            },
+        };
+    }
 
     private (string Prompt, Action Do)? HomeAction(WorldPos at)
     {
@@ -57,7 +89,9 @@ public partial class Main
 
     private void DrawStreet()
     {
-        _street.UpdateFrame(_originX, _originY, FocusX, FocusY);
-        _signals.UpdateFrame(_session.Traffic.Network, _session.Simulation.TickCount * Simulation.TickSeconds, _originX, _originY, FocusX, FocusY);
+        _homeMark.Visible = Math.Abs(HomeStart.DoorX - FocusX) < HomeMarkRange && Math.Abs(HomeStart.DoorY - FocusY) < HomeMarkRange;
+        if (_homeMark.Visible)
+            _homeMark.Position = Scene(HomeStart.DoorX, HomeStart.DoorY, _session.World.Terrain!.TerrainHeight(HomeStart.DoorX, HomeStart.DoorY));
+        _signals.UpdateFrame(_session.Traffic.Network, _street.Time() * Simulation.TickSeconds, _originX, _originY, FocusX, FocusY);
     }
 }

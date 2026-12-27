@@ -58,5 +58,6 @@ public partial class Dialogue : Node
         _hud.Subtitle($"{_texts[new(line.Speaker)]}: {_texts[new(line.Text)]}");
         // clip paths in the story data start with "audio/", the director wants them relative to game/audio
         if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
+        else _audio.SpeakLine(new(line.Speaker), new(line.Text), SpeechClass.Story);
     }
 }

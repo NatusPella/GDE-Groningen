@@ -49,6 +49,12 @@ public sealed class LoanSystem(BusinessCatalog catalog, IWallet wallet) : ISyste
         return interest;
     }
 
+    /// <summary>The debt of an old game.</summary>
+    public void Import(PlayerId player, long debt)
+    {
+        if (debt > Debt(player)) _debts[player] = Math.Min(debt, EconomyMath.MaxMoney);
+    }
+
     public void Tick(SimContext context) { }
 
     public JsonNode Save() => SaveJson.Players(_debts, d => new JsonObject { ["debt"] = d });

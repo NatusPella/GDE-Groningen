@@ -1,3 +1,4 @@
+using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Map;
@@ -41,9 +42,9 @@ public static class MapStyle
     public static readonly Color Ink = new("1d1b17");
     public static readonly Color Cream = new("f0ede4");
     public static readonly Color Green = new("0e6b3c");
-    public static readonly Color LightGreen = new("3fc97a");
+    public static Color LightGreen => UiTheme.MarkOk;
     public static readonly Color Glass = new("12251a");
     /// <summary>Your own goal: always dashed as well, never colour alone.</summary>
-    public static readonly Color OwnRoute = new("c068ff");
-    public static readonly Color Danger = new("d3402f");
+    public static Color OwnRoute => UiTheme.MarkUser;
+    public static Color Danger => UiTheme.MarkDanger;
 }
