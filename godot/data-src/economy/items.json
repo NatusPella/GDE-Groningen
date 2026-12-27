@@ -383,5 +383,6 @@
   "armor": 100,
   "name": "economy.item.vest.name",
   "desc": "economy.item.vest.desc"
- }
+ },
+ {"id": "tweedehandsvest", "kind": "armor", "shops": ["pand"], "price": 20, "armor": 30, "name": "economy.item.tweedehandsvest.name", "desc": "economy.item.tweedehandsvest.desc"}
 ]

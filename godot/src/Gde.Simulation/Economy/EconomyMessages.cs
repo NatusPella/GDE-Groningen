@@ -18,7 +18,8 @@ public sealed record BuyParcelCommand(PlayerId Player, string Parcel) : ICommand
 public sealed record SellParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record LeaseParcelCommand(PlayerId Player, string Parcel, bool Leased) : ICommand;
 
-public enum FarmTask { Plough, Sow, Fertilise, Harvest }
+// saved as numbers: only add at the end
+public enum FarmTask { Plough, Sow, Fertilise, Harvest, Cultivate, Spray }
 
 public sealed record StartFarmTaskCommand(PlayerId Player, string Field, FarmTask Task, string? Crop = null) : ICommand;
 public sealed record BuyMachineCommand(PlayerId Player, string Machine) : ICommand;

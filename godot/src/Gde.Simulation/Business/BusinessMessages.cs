@@ -34,6 +34,8 @@ public sealed record SetFleetPayCommand(PlayerId Player, int Wagon, bool OnShare
 public sealed record BuyHerdCommand(PlayerId Player, string Parcel, string Species) : ICommand;
 public sealed record SellHerdCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record CureHerdCommand(PlayerId Player, string Parcel) : ICommand;
+/// <summary>Feed or milk a herd yourself; once per game day and herd.</summary>
+public sealed record TendHerdCommand(PlayerId Player, string Parcel, bool Milk) : ICommand;
 
 public sealed record BorrowCommand(PlayerId Player, long Amount) : ICommand;
 public sealed record RepayCommand(PlayerId Player, long Amount) : ICommand;
