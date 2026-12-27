@@ -125,8 +125,8 @@ public partial class Main
             Saves = _session.Saves,
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => _combat!.Settings(),
+            Rebind = Rebind,
         };
-        Part(ui, "besturing", "input.open", Rebind);
         Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
         Part(ui, "album", "progressui.title", () => Open(_achievementPages));
         Part(ui, "sport", "football.ui.title", () => Open(_careerPages));

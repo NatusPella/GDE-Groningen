@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Controls;
 using Gde.Game.Settings;
 using Gde.Settings;
 using Godot;
@@ -10,12 +11,12 @@ namespace Gde.Game.Ui;
 /// <summary>The built-in pages of the menu. A page in <see cref="UiSystems.Pages"/> goes before these.</summary>
 public partial class Hud
 {
-    // keys on the caps (a letter is its own glyph; named keys come from the text table), then what they do
-    private static readonly (string[] Keys, string Action)[] Controls =
+    // the actions behind each line of the controls page, and what they do
+    private static readonly (string[] Actions, string Line)[] Controls =
     [
-        (["W", "A", "S", "D"], "ui.control.move"), (["ui.key.shift"], "ui.control.run"), (["ui.key.mouse"], "ui.control.look"),
-        (["E"], "ui.control.use"), (["ui.key.space"], "ui.control.brake"), (["ui.key.esc"], "ui.control.menu"),
-        (["Q", "E"], "ui.control.tabs"), (["ui.key.backspace"], "ui.control.back"), (["J", "N"], "ui.control.answer"),
+        (["foot_forward", "foot_left", "foot_back", "foot_right"], "ui.control.move"), (["foot_run"], "ui.control.run"),
+        (["foot_interact"], "ui.control.use"), (["vehicle_handbrake"], "ui.control.brake"), (["pause"], "ui.control.menu"),
+        (["menu_prev", "menu_next"], "ui.control.tabs"), (["menu_cancel"], "ui.control.back"), (["activity_yes", "activity_no"], "ui.control.answer"),
     ];
 
     private Control Page(string part)
@@ -96,16 +97,20 @@ public partial class Hud
     private Control ControlsPage()
     {
         var page = UiTheme.Column(8);
-        foreach (var (keys, action) in Controls)
+        var glyphs = GameInput.Shared.Glyphs;
+        foreach (var (actions, text) in Controls)
         {
             var line = UiTheme.Row(8);
             var caps = UiTheme.Row(4);
             caps.CustomMinimumSize = new Vector2(220, 0);
-            foreach (var key in keys) caps.AddChild(UiTheme.KeyCap(key.Length == 1 ? key : _texts[new TextKey(key)]));
+            foreach (var action in actions)
+                if (glyphs.Of(action) is { } glyph) caps.AddChild(UiTheme.KeyCap(Glyphs.Word(glyph, key => _texts[new TextKey(key)])));
             line.AddChild(caps);
-            line.AddChild(UiTheme.Label(_texts[new TextKey(action)]));
+            line.AddChild(UiTheme.Label(_texts[new TextKey(text)]));
             page.AddChild(line);
         }
+        // the rebinding screen, when the game has one
+        if (_systems?.Rebind is { } rebind) page.AddChild(UiTheme.Button(_texts[new("input.open")], rebind, true));
         return page;
     }
 

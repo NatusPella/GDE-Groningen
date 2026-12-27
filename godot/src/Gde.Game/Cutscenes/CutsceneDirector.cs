@@ -194,6 +194,7 @@ public partial class CutsceneDirector : Node3D
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
+        _hint.Text = _texts[new TextKey("cutscenes.skip")];
         FilmingChanged?.Invoke(true);
     }
 

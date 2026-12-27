@@ -28,6 +28,7 @@ public sealed class UiSystems
     public SaveStore? Saves { get; init; }
 
     public Func<double>? ClockMinutes { get; init; }
+    public Action? Rebind { get; init; }
     public Func<int>? Health { get; init; }
     /// <summary>The ids of what this player owns: boerderij, snack, winkels, woningen, club.</summary>
     public Func<IEnumerable<string>>? Owned { get; init; }

@@ -1,5 +1,5 @@
 {
- "cutscenes.skip": "Enter: overslaan",
+ "cutscenes.skip": "{action:dialogue_skip}: overslaan",
  "cutscenes.card.1": "Tessa",
  "cutscenes.card.2": "Tammo",
  "cutscenes.card.3": "GDE, GRONINGEN, Zomer vol misdaad",

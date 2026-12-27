@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Gde.Core;
+using Gde.Game.Controls;
 using Godot;
 
 using Gde.Ui;
@@ -10,6 +11,9 @@ namespace Gde.Game.Ui;
 public sealed class Texts
 {
     private readonly Dictionary<string, string> _texts = [];
+    // texts with key tokens, filled in for the device and bindings of the moment
+    private readonly Dictionary<string, string> _expanded = [];
+    private GameInput? _input;
 
     public static Texts Load()
     {
@@ -21,7 +25,25 @@ public sealed class Texts
         return texts;
     }
 
-    public string this[TextKey key] => _texts.GetValueOrDefault(key.Id, key.Id);
+    /// <summary>The text of a key, with {action:id} and {E} filled in with what the player's own device shows.</summary>
+    public string this[TextKey key]
+    {
+        get
+        {
+            var text = _texts.GetValueOrDefault(key.Id, key.Id);
+            if (GameInput.Shared is not { } input || !text.Contains('{')) return text;
+            if (_input != input)
+            {
+                _input = input;
+                _expanded.Clear();
+                input.Changed += _expanded.Clear;
+            }
+            if (_expanded.TryGetValue(key.Id, out var ready)) return ready;
+            return _expanded[key.Id] = input.Glyphs.Expand(text, Word);
+        }
+    }
+
+    private string Word(string key) => _texts.GetValueOrDefault(key, key);
 
     public string Format(Notice notice)
     {

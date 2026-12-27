@@ -73,6 +73,8 @@ public partial class Hud : CanvasLayer
         _menu = new PauseMenu(_menuModel, _texts) { Page = Page };
         _root.AddChild(_menu);
         _settings.Changed += Apply;
+        // another device or other bindings: what names a key changes
+        if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => _view.Refresh(true)).CallDeferred();
         Apply(_settings.Current);
     }
 
