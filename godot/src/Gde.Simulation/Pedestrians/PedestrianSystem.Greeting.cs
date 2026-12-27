@@ -11,7 +11,7 @@ public sealed record WalkerHelped(PlayerId Player) : IEvent;
 
 public sealed partial class PedestrianSystem
 {
-    private const double GreetReach = 4, HelpReach = 2.5, MayorChance = 0.45;
+    private const double GreetReach = 4, HelpReach = 2.5, MayorChance = 0.45, ChatChance = 0.4;
 
     public void Handle(ICommand command, SimContext context)
     {
@@ -54,8 +54,11 @@ public sealed partial class PedestrianSystem
         Face(best, player.Position.X, player.Position.Y);
         if (_mood[best] == Mood.Stand) _pose[best] = Pose.Wave;
         else Stand(best, Pose.Wave, 1.8, context);
-        var mayor = _environment.Conquered(id, player.Position) && context.Random.NextDouble() < MayorChance;
-        Say(best, mayor ? LineGroup.Mayor : LineGroup.Greet, context, 2.6);
+        // talking back (game/js/praatterug.js): wanted people are avoided, otherwise a greeting or a bit of small talk
+        var group = _environment.Wanted(id) ? LineGroup.Fear
+            : _environment.Conquered(id, player.Position) && context.Random.NextDouble() < MayorChance ? LineGroup.Mayor
+            : context.Random.NextDouble() < ChatChance ? LineGroup.Chat : LineGroup.Greet;
+        Say(best, group, context, 2.6);
         _greetAt[best] = context.Tick + Ticks(90);
         _bumpAt[best] = context.Tick + Ticks(6);
         context.Publish(new PlayerGreeted(id, true));

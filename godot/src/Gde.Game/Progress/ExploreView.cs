@@ -1,0 +1,78 @@
+using Gde.Core;
+using Gde.Game.City;
+using Gde.Game.Controls;
+using Gde.Progress;
+using Godot;
+
+namespace Gde.Game.Progress;
+
+/// <summary>Birds, things to find and the kiss key of the local player.</summary>
+public partial class ExploreView : Node3D
+{
+    private const double HeartSeconds = 1.6;
+
+    private readonly GameSession _session = null!;
+    private readonly PlayerId _me;
+    private readonly Func<WorldPos?> _companion = null!;
+    private readonly Func<bool> _free = null!;
+    private BirdView _birds = null!;
+    private CollectiblesView _finds = null!;
+    private Label3D _heart = null!;
+    private WorldPos _focus, _partner;
+    private double _originX, _originY, _heartLeft;
+
+    public event Action<ICommand>? Command;
+
+    public ExploreView() => throw new NotSupportedException();
+
+    /// <param name="companion">Where the own companion walks, null without one.</param>
+    /// <param name="free">The player walks and no screen is open.</param>
+    public ExploreView(GameSession session, PlayerId me, Func<WorldPos?> companion, Func<bool> free) =>
+        (_session, _me, _companion, _free) = (session, me, companion, free);
+
+    public override void _Ready()
+    {
+        AddChild(_birds = new BirdView(_session));
+        AddChild(_finds = new CollectiblesView(_session, _me));
+        AddChild(_heart = new Label3D
+        {
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.008f, FontSize = 72, OutlineSize = 16, Visible = false,
+        });
+    }
+
+    public void UpdateFrame(double delta, double originX, double originY, WorldPos focus)
+    {
+        (_originX, _originY, _focus) = (originX, originY, focus);
+        _birds.UpdateFrame(delta, originX, originY, focus);
+        _finds.UpdateFrame(delta, originX, originY, focus);
+        _heartLeft -= delta;
+        _heart.Visible = _heartLeft > 0;
+        if (_heart.Visible)
+            _heart.Position = new Vector3((float)(_partner.X - originX), (float)(_partner.Height + 2.3 + (HeartSeconds - _heartLeft) * 0.4), (float)(_partner.Y - originY));
+    }
+
+    public void Handle(IEvent happened)
+    {
+        if (happened is not GestureMade made || made.Player != _me) return;
+        _heart.Text = made.Kiss ? "♥" : "★";
+        _heart.Modulate = made.Kiss ? new Color(0.95f, 0.3f, 0.4f) : new Color(1, 0.85f, 0.2f);
+        _heartLeft = HeartSeconds;
+    }
+
+    public override void _UnhandledInput(InputEvent happened)
+    {
+        if (!GameInput.Shared.Pressed(happened, "foot_kiss") || !_free() || Partner() is not { } partner) return;
+        _partner = partner;
+        Command?.Invoke(new CompanionGesture(_me));
+        GetViewport().SetInputAsHandled();
+    }
+
+    // the companion, or else another player next to you
+    private WorldPos? Partner()
+    {
+        if (_companion() is { } mate && mate.DistanceTo(_focus) <= ExplorationSystem.GestureReach) return mate;
+        foreach (var player in _session.Simulation.Players)
+            if (player.Connected && player.Id != _me && player.Position.DistanceTo(_focus) <= ExplorationSystem.GestureReach) return player.Position;
+        return null;
+    }
+}

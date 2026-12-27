@@ -14,6 +14,8 @@ public interface IPedestrianEnvironment
     SkyKind Sky { get; }
     /// <summary>Whether this player made the neighbourhood here theirs: people greet them as its mayor.</summary>
     bool Conquered(PlayerId player, WorldPos where) => false;
+    /// <summary>Whether the police are after this player: people do not want to talk then.</summary>
+    bool Wanted(PlayerId player) => false;
 }
 
 public sealed class PedestrianEnvironment : IPedestrianEnvironment

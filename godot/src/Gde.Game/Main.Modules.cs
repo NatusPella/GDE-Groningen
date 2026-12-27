@@ -52,11 +52,13 @@ public partial class Main
     private StoryGuideView _guide = null!;
     private Transit.TransportHub? _transport;
     private Notices? _notices;
+    private ExploreView? _explore;
     private BusinessPages _businessPages = null!;
     private FarmPages _farmPages = null!;
     private ClosetPages _closetPages = null!;
     private BarberPages _barberPages = null!;
     private AchievementPages _achievementPages = null!;
+    private CollectionPages _collectionPages = null!;
     private CareerPages _careerPages = null!;
 
     private void SetupModules()
@@ -152,7 +154,7 @@ public partial class Main
             Guest = () => Guest,
         };
         Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
-        Part(ui, "album", "progressui.title", () => Open(_achievementPages));
+        Part(ui, "album", "progressui.album.title", () => Open(_collectionPages));
         Part(ui, "sport", "football.ui.title", () => Open(_careerPages));
         Part(ui, "tekoop", "businessui.title", () => Open(_businessPages));
         Part(ui, "overzicht", "businessui.title", () => Open(_businessPages));
@@ -233,6 +235,9 @@ public partial class Main
         AddChild(_director);
     }
 
+    private string? AreaTitle(string id) => _session.PlaceCatalog.Area(id) is { } area
+        ? string.Format(T("progressui.areas.title." + area.Level.ToString().ToLowerInvariant()), T(area.Name)) : null;
+
     private void SetupSheets()
     {
         _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me };
@@ -248,8 +253,11 @@ public partial class Main
         _sheets.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _clothesPages = new ClothesShopPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
         _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close()) { Me = Me };
-        _notices = new Notices(_session.ProgressCatalog, Translate) { Me = Me };
+        _notices = new Notices(_session.ProgressCatalog, Translate, AreaTitle, () => _stage.CompanionName) { Me = Me };
         AddChild(new NoticeView(_notices));
+        AddChild(_explore = new ExploreView(_session, Me, () => _stage.Mate, () => !_driving && !Carried && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false)));
+        _explore.Command += Send;
+        _collectionPages = new CollectionPages(_session, Translate, () => _hud!.Say("menu.marked"), () => Open(_achievementPages)) { Me = Me };
     }
 
     private void Open(Pages pages)
@@ -288,6 +296,7 @@ public partial class Main
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         if (_nav is not null) _sideJobs.CopyMapMarkers(_nav.Markers);
         _craft!.Refresh(Focus, _originX, _originY);
+        _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
         var screen = (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));

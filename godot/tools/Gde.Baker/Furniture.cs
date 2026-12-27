@@ -94,6 +94,9 @@ internal sealed partial class TileBaker
                 _ => (InstanceKind?)null,
             };
             if (kind is not { } wanted) continue;
+            if (wanted is InstanceKind.TrafficLight or InstanceKind.StopSign or InstanceKind.GiveWaySign && near is { } crossed)
+                StopMark(crossed, at, wanted == InstanceKind.GiveWaySign);
+            if (wanted is InstanceKind.Lamp or InstanceKind.Lantern or InstanceKind.PathLamp or InstanceKind.Mast) _lamps.Add(at);
             // mapped on the middle of the road, standing at its edge
             if (wanted is InstanceKind.TrafficLight or InstanceKind.GiveWaySign or InstanceKind.StopSign && near is { } mapped && mapped.Distance < -0.3f)
                 at = mapped.Closest + new Vector2(-mapped.Direction.Y, mapped.Direction.X) * (mapped.Road.Half + 0.5f);

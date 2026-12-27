@@ -2,7 +2,7 @@
 import { writeFileSync, readFileSync } from 'node:fs';
 const here = new URL('.', import.meta.url);
 const js = (m) => import(new URL(`../../../game/js/${m}.js`, here));
-const [{ courseHoles }, { ppHoles }, { routePoints, STAMP_R }, { RING_ROUTE }, ring, { STREEKUITDAGING: HL }, { KARTBAAN_TRACK, KARTBAAN_ORIGIN, KARTBAAN_ROT }, vis, { KUNSTWERKEN }, wrak, verken, { HERKENNINGSPUNTEN }, { CITY_EGGS, eggId, eggAnchor }] =
+const [{ courseHoles }, { ppHoles }, { routePoints, STAMP_R }, { RING_ROUTE }, ring, { STREEKUITDAGING: HL }, { KARTBAAN_TRACK, KARTBAAN_ORIGIN, KARTBAAN_ROT }, vis, { KUNSTWERKEN }, wrak, verken, { HERKENNINGSPUNTEN }, { CITY_EGGS, eggId, eggHash, eggAnchor }] =
   await Promise.all(['discgolfrules', 'puttinglogic', 'wandelrules', 'ringroute', 'ringbaan', 'streekuitdaging', 'kartbaanspoor', 'visdata', 'kunst/artworks', 'wrakduiken', 'verkenpunten', 'herkenningspunten', 'cityfinds'].map(js));
 const r = (v) => Math.round(v * 100) / 100;
 const pt = (p) => ({ x: r(p.x), y: r(p.y) });
@@ -40,8 +40,14 @@ const sets = {
   herkenningspunten: { radius: 40, items: HERKENNINGSPUNTEN.map((h) => item('herkenningspunten', h.id, h.naam, pt(h))) },
   uitkijkpunten: { radius: 30, items: verken.uitkijkpunten(marks).map((u) => item('uitkijkpunten', u.streek, u.naam, pt(u))) },
 };
-// eggs hang off map anchors (map meta); only their ids are known here, the world places them
-sets.eierballen = { radius: 2.5, items: CITY_EGGS.map((e) => item('eierballen', eggId(e.key), e.title || e.titel || eggId(e.key), { anchor: e.at || e.key })) };
+// eggs lie off a landmark or a neighbourhood point of the city (achievementtracker.js eggSpots); the game moves
+// each one to the nearest open spot, so the anchor goes along
+const meta = JSON.parse(readFileSync(new URL('../../../game/stad.json', here), 'utf8')).meta;
+sets.eierballen = { radius: 2.5, items: CITY_EGGS.map((e) => {
+  const at = eggAnchor(e, meta), angle = (eggHash(e.key) % 3600) / 3600 * Math.PI * 2;
+  const spot = at ? pt({ x: at.x + Math.cos(angle) * at.off, y: at.y + Math.sin(angle) * at.off }) : {};
+  return item('eierballen', eggId(e.key), e.title || e.titel || eggId(e.key), { anchor: e.at || e.key, ...spot });
+}) };
 sets.geheimen = { radius: 4, items: [
   ['kamer', 'Het kamertje onder de Martinitoren', 215.34, -0.6, 100],
   ['ufo', 'UFO boven Zernike', -1917.64, -2032.32, 50, 190, 'night'],
