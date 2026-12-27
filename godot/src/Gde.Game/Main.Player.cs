@@ -154,7 +154,7 @@ public partial class Main
         var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
         if (length < 0.05) return;
         var angle = _cameraYaw + Math.Atan2(-side, forward);
-        var speed = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : Held("foot_run") ? 5.5 : 2.4) * (_combat?.WalkFactor ?? 1) * length;
+        var speed = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(Held("foot_run") ? 5.5 : 2.4)) * (_combat?.WalkFactor ?? 1) * length;
         var pace = speed * delta;
         double dx = Math.Sin(angle) * pace, dy = Math.Cos(angle) * pace;
         _walker.Rotation = new Vector3(0, (float)angle, 0);

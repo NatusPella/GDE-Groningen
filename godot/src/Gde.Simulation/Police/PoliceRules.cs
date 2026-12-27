@@ -91,6 +91,26 @@ public static class PoliceRules
         return (long)Math.Round(fine * Math.Clamp(factor, 0.5, 1.5), MidpointRounding.AwayFromZero);
     }
 
+    // shooting (police.js): cartoon shots from three stars, seen only; no blood (constitution 6)
+    public const int FireStars = 3;
+    public const double FireRange = 28, ShotSpeed = 42, ShotDamage = 7, ShotFirstDelay = 1, ShotPause = 1.4, ShotPauseSpread = 1.2;
+    public const double ShotSide = 0.62, ShotForward = 0.35, BodyRadius = 0.47, CarBodyRadius = 1.0, ShotVehicleScale = 0.6;
+
+    // rams from behind the fleeing vehicle (police.js updateRam)
+    public const double RamStartDistance = 22, RamMinDistance = 5, RamAbortDistance = 35, RamSeconds = 3, RamPauseMin = 4, RamPauseMax = 8;
+    public const double RamRate = 0.2, RamRateLight = 0.9, RamBoost = 5, RamBoostLight = 8, RamBoostSpread = 2, RamContact = 2.6, RamMinSpeed = 3;
+
+    // on foot (police/copfoot.js): a grab slows you, breath runs out only while wanted
+    public const double GrabReach = 1.2, GrabMinSpeed = 3.6, StumbleSeconds = 1.2, StumbleFactor = 0.4, GrabPause = 6;
+    public const double BreathMax = 4.5, BreathRegen = 0.7, BreathTiredRegen = 0.5, BreathRecover = 2, TiredPace = 4.2;
+
+    // roadblocks (police.js tryRoadblock)
+    public const double RoadblockSpacing = 4.2, RoadblockExtraChance = 0.5, RoadblockExtraBack = 5.5, FastRoadMps = 14, MainRoadMps = 22;
+    public const int RoadblockOfficers = 2;
+
+    /// <summary>Cars side by side: one per four metres of carriageway, a fourth on the widest at four stars.</summary>
+    public static int RoadblockCars(double speedMps, int stars) => speedMps >= MainRoadMps && stars >= 4 ? 4 : speedMps >= FastRoadMps ? 3 : 2;
+
     // units (wantedlevels.js, police.js)
     private static readonly int[] CarTargets = [1, 2, 3, 4, 7];
     private static readonly int[] CountryTargets = [1, 1, 2, 2, 3];

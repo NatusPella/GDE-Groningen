@@ -17,6 +17,9 @@ public sealed partial class GameSession : ILawSurroundings
         Simulation.Add(TrafficLaws = new TrafficLawSystem(Economy.Wallet, Police, this));
     }
 
+    bool IPoliceSurroundings.OnTwoWheels(PlayerId player) => Vehicles.VehicleOf(player)?.Spec.Family is
+        VehicleFamily.Bicycle or VehicleFamily.Motorcycle or VehicleFamily.Scooter;
+
     Ride ILawSurroundings.RideOf(PlayerId player)
     {
         if (Vehicles.VehicleOf(player) is not { } vehicle)

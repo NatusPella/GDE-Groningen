@@ -49,6 +49,8 @@ public partial class PoliceView : Node3D
                 mat.Box(x, 0.1f, -3.3f + i * 0.31f, 0.04f, 0.12f, 0.04f, 0xc7cbd0);
         _spikes = Many(mat.Build(material), 4);
 
+        _streaks = Many(new BoxMesh { Size = new Vector3(0.03f, 0.03f, 1), Material = Flat(new Color(1, 0.92f, 0.6f, 0.8f)) }, MaxTracers);
+
         var beam = new CylinderMesh { TopRadius = 0.4f, BottomRadius = 5.5f, Height = 1, RadialSegments = 16, CapTop = false, CapBottom = false };
         var ring = new TorusMesh { InnerRadius = 0.96f, OuterRadius = 1, Rings = 48, RingSegments = 4 };
         for (var i = 0; i < MaxHelis; i++)
@@ -92,6 +94,37 @@ public partial class PoliceView : Node3D
         _spikes.VisibleInstanceCount = n;
     }
 
+    private const int MaxTracers = 16;
+    private const double TracerSeconds = 0.12;
+    private readonly (WorldPos From, WorldPos To, double Until)[] _tracers = new (WorldPos, WorldPos, double)[MaxTracers];
+    private int _nextTracer;
+    private MultiMesh _streaks = null!;
+
+    /// <summary>A short streak from the officer's window towards where they aimed.</summary>
+    public void Shot(WorldPos from, WorldPos to, double now, float ground)
+    {
+        _tracerGround = ground;
+        _tracers[_nextTracer++ % MaxTracers] = (from, to, now + TracerSeconds);
+    }
+
+    private float _tracerGround;
+
+    private void DrawTracers(double originX, double originY, double time, float ground)
+    {
+        var n = 0;
+        foreach (var (from, to, until) in _tracers)
+        {
+            if (until <= time) continue;
+            var a = new Vector3((float)(from.X - originX), ground + 1.12f, (float)(from.Y - originY));
+            var b = new Vector3((float)(to.X - originX), ground + 1.12f, (float)(to.Y - originY));
+            var along = b - a;
+            if (along.LengthSquared() < 0.01f) continue;
+            var basis = Basis.LookingAt(along.Normalized()).ScaledLocal(new Vector3(1, 1, along.Length()));
+            _streaks.SetInstanceTransform(n++, new Transform3D(basis, (a + b) / 2));
+        }
+        _streaks.VisibleInstanceCount = n;
+    }
+
     public void Begin()
     {
         _spots.Clear();
@@ -131,6 +164,7 @@ public partial class PoliceView : Node3D
 
     public void Draw(float blend, double originX, double originY, double night, Vector3 camera, double time)
     {
+        DrawTracers(originX, originY, time, _tracerGround);
         var barriers = 0;
         var cones = 0;
         foreach (var (at, facing) in _blocks)

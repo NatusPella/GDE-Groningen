@@ -82,6 +82,7 @@ public sealed partial class PoliceSystem : ISystem
             file.Observe(player.Position, context.Delta);
             CheckCameras(file, player, context);
             CheckWitnessCall(file, player, context);
+            Breathe(file, context);
             if (file.Stars == 0) continue;
             UpdateSearch(file, player, context);
             if (file.Stars == 0) continue;
@@ -89,6 +90,26 @@ public sealed partial class PoliceSystem : ISystem
             UpdateArrest(file, player, context);
         }
         UpdateUnits(context);
+        UpdateShots(context);
+    }
+
+    /// <summary>Sprinting costs breath only while wanted (police/copfoot.js).</summary>
+    private void Breathe(PlayerFile file, SimContext context)
+    {
+        var tired = file.Tired;
+        if (file.Stars == 0) (file.Breath, file.Tired) = (Rules.BreathMax, false);
+        else if (file.Tired)
+        {
+            file.Breath = Math.Min(Rules.BreathMax, file.Breath + Rules.BreathTiredRegen * context.Delta);
+            if (file.Breath >= Rules.BreathRecover) file.Tired = false;
+        }
+        else if (file.Speed >= Rules.GrabMinSpeed && !_surroundings.InVehicle(file.Player))
+        {
+            file.Breath = Math.Max(0, file.Breath - context.Delta);
+            if (file.Breath <= 0) file.Tired = true;
+        }
+        else file.Breath = Math.Min(Rules.BreathMax, file.Breath + Rules.BreathRegen * context.Delta);
+        if (tired != file.Tired) context.Publish(new PlayerWinded(file.Player, file.Tired));
     }
 
     public void On(IEvent happened, SimContext context)
@@ -568,6 +589,7 @@ public sealed partial class PoliceSystem : ISystem
     {
         _files.Clear();
         for (var i = 0; i < _units.Length; i++) _units[i].Active = false;
+        Array.Clear(_shots);
         Array.Clear(_broken);
         foreach (var saved in data["players"]!.AsArray())
             File(new PlayerId(saved!["player"]!.GetValue<int>())).Load(saved);

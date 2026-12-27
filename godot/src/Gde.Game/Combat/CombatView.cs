@@ -216,7 +216,8 @@ public partial class CombatView : Node
                 break;
             case PlayerHurt { Blocked: false, Kind: DamageKind.Melee or DamageKind.Bullet or DamageKind.Vehicle or DamageKind.Blast } hurt
                 when PositionOf(hurt.Player) is { } body:
-                _effects.BodyHit(body, hurt.DirX, hurt.DirY, _options.ShowGore, false);
+                // a police bullet (nobody's, hence By is null) never draws blood
+                _effects.BodyHit(body, hurt.DirX, hurt.DirY, _options.ShowGore && (hurt.By is not null || hurt.Kind != DamageKind.Bullet), false);
                 break;
             case Explosion blast:
                 _effects.Explosion(blast.Where, blast.Carbid);

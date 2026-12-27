@@ -39,6 +39,9 @@ internal sealed class PlayerFile
     public double KnownUntil;
     public double GunAt = Never, FirstShotAt = Never, SecondShotAt = Never;
 
+    public double Breath = PoliceRules.BreathMax, GrabReadyAt;
+    public bool Tired;
+
     public double BustTime;
     public int BustMode; // 0 none, 1 on foot, 2 in a vehicle
     public bool BustWarned;
