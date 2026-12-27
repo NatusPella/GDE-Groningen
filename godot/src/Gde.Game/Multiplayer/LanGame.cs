@@ -58,6 +58,7 @@ public sealed partial class LanGame
     private JsonObject? _own;
     /// <summary>The host's state as a guest first and last saw it.</summary>
     private JsonObject? _joined, _left;
+    private bool _sentOwn;
     private JsonObject? _ownToKeep;
     private readonly List<IEvent> _drained = [];
     /// <summary>The token of the seat per room code, to get it back after rejoining. Never stored.</summary>
@@ -347,8 +348,17 @@ public sealed partial class LanGame
     {
         var simulation = _session.Simulation;
         _own ??= simulation.Save();
-        _joined ??= (JsonObject)shared.DeepClone();
-        _left = (JsonObject)shared.DeepClone();
+        // what was earned is counted from the moment the own progress is in the seat there
+        if (shared["systems"]?[_rules.Key]?[HostRules.Brought] is JsonArray brought && brought.Any(id => id!.GetValue<int>() == Me.Value))
+        {
+            _joined ??= (JsonObject)shared.DeepClone();
+            _left = (JsonObject)shared.DeepClone();
+        }
+        else if (!_sentOwn)
+        {
+            _sentOwn = true;
+            Submit(new BringOwnCommand(Me, Carried.Pack(_own, _offlinePlayer)));
+        }
         simulation.Load(shared);
         foreach (var player in simulation.Players)
             player.Connected = _client!.View.TryGetPlayer(player.Id, out var seen) && seen.Connected;
@@ -381,6 +391,7 @@ public sealed partial class LanGame
             if (_session.Simulation.Find(_offlinePlayer) is { } me) me.Connected = true;
         }
         (_own, _joined, _left) = (null, null, null);
+        _sentOwn = false;
     }
 
     private void TakeOver(ClientSession client)
@@ -390,6 +401,8 @@ public sealed partial class LanGame
         _ownToKeep = Returned();
         _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, Options(), client.Player);
         (_own, _joined, _left) = (null, null, null);
+        _sentOwn = false;
+        _rules.Settled(client.Player);
         // the group's world is not this player's own game: it gets autosaves of its own
         _session.Identity.Renew();
         Mirror?.Restore();
@@ -414,6 +427,7 @@ public sealed partial class LanGame
     private void StartHosting()
     {
         (_rules.Hosting, _rules.Local) = (true, Me);
+        _rules.Settled(Me);
         _beacon = RoomBeacon.Start(RoomCode, _link!.Port, _bind);
         Role = LanRole.Hosting;
     }

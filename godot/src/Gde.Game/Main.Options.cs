@@ -35,9 +35,11 @@ public partial class Main
             // a guest too: how hard it is belongs to each player
             if (command is Gde.Combat.CombatSettingsCommand s && _session.Profile.Chosen(Me) != s.Difficulty)
             {
+                // the first time is only telling (a new seat, somebody who joins): that asks the group nothing
+                var changed = _session.Profile.Chosen(Me) is not null;
                 Send(new SetDifficultyCommand(Me, s.Difficulty));
                 _activities?.UseDifficulty(s.Difficulty);
-                ProposeWorldDifficulty(s.Difficulty);
+                if (changed) ProposeWorldDifficulty(s.Difficulty);
             }
         };
         _audio!.Sounded += (sound, at) =>

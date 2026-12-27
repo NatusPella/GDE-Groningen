@@ -1,3 +1,4 @@
+using Gde.Story;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Linked;
@@ -29,5 +30,48 @@ public static class CarriedTests
         Check.That(host.Economy.Wallet.Balance(first) == before, "somebody else's wallet changed");
         Carried.Unpack([1, 2, 3], guest, host.PersonalSystems);
         Check.That(host.Economy.Wallet.Balance(guest) == own.Economy.Wallet.Balance(me), "rubbish changed the seat");
+    }
+}
+
+internal static class CarriedSessionTests
+{
+    [Test]
+    public static void Carried_AGuestBringsTheOwnProgressOnce()
+    {
+        var own = new GameSession(Check.World(), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data-src")), Path.GetTempPath());
+        var self = new PlayerId(1);
+        own.Simulation.Join(self, "Eigen");
+        own.Economy.Wallet.Earn(self, 1234, new TextKey("t"), new SimContext(own.Simulation));
+        own.Simulation.Step();
+        var table = new GuestActionTests.Table();
+        var game = table.Game;
+        var rules = new HostRules(game) { Hosting = true, Local = new PlayerId(1) };
+        game.Simulation.Add(rules);
+        // the seat as LanGame sees it: new, and a mission of the host under way
+        var guest = new PlayerId(9);
+        game.Simulation.Join(guest, "Gast");
+        // the own game is past the opening: it does not start again here
+        own.Story.MarkDone(self, "M00");
+        foreach (var step in game.StoryContent.Steps.TakeWhile(s => s.Id != "M01")) game.Story.MarkDone(new PlayerId(1), step.Id);
+        var start = game.StoryContent.Steps.First(s => s.Id == "M01").Start!;
+        game.Simulation.Find(new PlayerId(1))!.Position = new WorldPos(start.X, start.Y);
+        game.Simulation.Enqueue(new StartMission(new PlayerId(1), "M01"));
+        table.Run(1);
+        var mission = game.Story.MissionOf(new PlayerId(1));
+        Check.That(mission is not null, "no mission to keep running");
+        var pack = Carried.Pack(own.Simulation.Save(), self);
+        var hosts = game.Economy.Wallet.Balance(new PlayerId(1));
+        game.Simulation.Enqueue(new BringOwnCommand(guest, pack));
+        table.Run(0.2);
+        Check.That(game.Economy.Wallet.Balance(guest) == own.Economy.Wallet.Balance(self), "the guest did not bring the wallet");
+        Check.That(game.Economy.Wallet.Balance(new PlayerId(1)) == hosts, "the wallet of the host changed");
+        Check.That(ReferenceEquals(game.Story.MissionOf(new PlayerId(1)), mission), "the mission of the host was touched");
+        Check.That(game.Story.IsDone(guest, "M00") && game.Story.ActivityOf(guest)?.Step.Id != "M00", "the guest starts the opening again");
+        Check.That(rules.Save() is { } saved && saved.ToJsonString().Contains('9'), "the guest cannot tell it arrived");
+        game.Economy.Wallet.Earn(guest, 10, new TextKey("t"), new SimContext(game.Simulation));
+        var earned = game.Economy.Wallet.Balance(guest);
+        game.Simulation.Enqueue(new BringOwnCommand(guest, pack));
+        table.Run(0.2);
+        Check.That(game.Economy.Wallet.Balance(guest) == earned, "a second pack overwrote what was earned here");
     }
 }

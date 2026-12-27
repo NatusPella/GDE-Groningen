@@ -10,7 +10,7 @@ namespace Gde.Countryside;
 /// one peer runs it and every player is equal in it (animals react to the nearest, budgets are shared between places).
 /// Pets and the animal book are per player.
 /// </summary>
-public sealed partial class CountrysideSystem : ISystem
+public sealed partial class CountrysideSystem : ISystem, Gde.Saving.IAdoptsPlayer
 {
     private const double TileReach = 320, TileDrop = 700;
     private const double AheadReach = 600;

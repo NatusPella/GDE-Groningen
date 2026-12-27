@@ -276,6 +276,31 @@ public sealed partial class ProgressSystem
             new(values.Order(StringComparer.Ordinal).Select(v => (JsonNode)JsonValue.Create(v)!).ToArray());
     }
 
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        _players.Remove(player);
+        Read(player, JsonNode.Parse(share.ToJsonString())!.AsObject());
+    }
+
+    private void Read(PlayerId player, JsonObject o)
+    {
+        var s = Get(player);
+        foreach (var (name, at) in o["unlocked"] as JsonObject ?? [])
+            if (catalog.Find(name) is not null) s.Unlocked[name] = at.Long();
+        foreach (var (name, value) in o["stats"] as JsonObject ?? []) s.Stats[name] = value.Num();
+        foreach (var (name, values) in o["sets"] as JsonObject ?? [])
+            s.Sets[name] = new HashSet<string>(Strings(values), StringComparer.Ordinal);
+        foreach (var r in o["records"] as JsonArray ?? [])
+            if (r is JsonObject)
+                s.Records[(r["id"].Text(), r["mode"].Text(Standard))] =
+                    new ProgressRecord(r["best"] is { } best ? best.Num() : null, r["medal"].Int(), r["runs"].Int());
+        foreach (var (job, n) in o["jobRounds"] as JsonObject ?? []) s.JobRounds[job] = n.Int();
+        s.Fresh.UnionWith(Strings(o["fresh"]));
+        s.Milestones.UnionWith(Strings(o["milestones"]));
+
+    static IEnumerable<string> Strings(JsonNode? node) => node.Items().Select(v => v.Text());
+    }
+
     public void Load(JsonNode data)
     {
         _players.Clear();
@@ -288,21 +313,7 @@ public sealed partial class ProgressSystem
         foreach (var (key, node) in JsonNode.Parse(data.ToJsonString())!["players"] as JsonObject ?? [])
         {
             if (!int.TryParse(key, CultureInfo.InvariantCulture, out var id) || node is not JsonObject o) continue;
-            var s = Get(new PlayerId(id));
-            foreach (var (name, at) in o["unlocked"] as JsonObject ?? [])
-                if (catalog.Find(name) is not null) s.Unlocked[name] = at.Long();
-            foreach (var (name, value) in o["stats"] as JsonObject ?? []) s.Stats[name] = value.Num();
-            foreach (var (name, values) in o["sets"] as JsonObject ?? [])
-                s.Sets[name] = new HashSet<string>(Strings(values), StringComparer.Ordinal);
-            foreach (var r in o["records"] as JsonArray ?? [])
-                if (r is JsonObject)
-                    s.Records[(r["id"].Text(), r["mode"].Text(Standard))] =
-                        new ProgressRecord(r["best"] is { } best ? best.Num() : null, r["medal"].Int(), r["runs"].Int());
-            foreach (var (job, n) in o["jobRounds"] as JsonObject ?? []) s.JobRounds[job] = n.Int();
-            s.Fresh.UnionWith(Strings(o["fresh"]));
-            s.Milestones.UnionWith(Strings(o["milestones"]));
+            Read(new PlayerId(id), o);
         }
-
-        static IEnumerable<string> Strings(JsonNode? node) => node.Items().Select(v => v.Text());
     }
 }

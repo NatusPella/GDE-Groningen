@@ -24,6 +24,30 @@ public sealed partial class CombatSystem
         return new JsonObject { ["players"] = players };
     }
 
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        _fighters.Remove(player);
+        Read(player, JsonNode.Parse(share.ToJsonString())!.AsObject());
+    }
+
+    private void Read(PlayerId player, JsonObject o)
+    {
+        var f = Get(player);
+        f.Health = Number(o["health"], _rules.MaxHealth, 0, _rules.MaxHealth);
+        f.Armor = Number(o["armor"], 0, 0, _rules.MaxArmor);
+        f.Downed = Number(o["downed"], 0, 0, _rules.DownedSeconds);
+        if (f.Health <= 0 && f.Downed <= 0) f.Health = _rules.MaxHealth;
+        f.Stars = (int)Number(o["stars"], 0, 0, 5);
+        f.Hungry = Number(o["hungry"], 0, 0, _rules.Hunger.MaxHours);
+        f.Bonus = Number(o["bonus"], 0, 0, _rules.Hunger.MaxBonusHours);
+        f.Difficulty = (Difficulty)(int)Number(o["difficulty"], (int)Difficulty.Standaard, 0, 2);
+        f.DamageScale = Number(o["damageScale"], 1, 0, 2);
+        f.ShowGore = o["gore"] is not JsonValue g || !g.TryGetValue(out bool gore) || gore;
+        f.Weapon = o["weapon"] is JsonValue w && w.TryGetValue(out string? name) && catalog.Find(name) is { } def ? def.Index : 0;
+        foreach (var (weapon, rounds) in o["found"] as JsonObject ?? [])
+            if (catalog.Find(weapon) is { } found) f.Found[weapon] = (int)Number(rounds, 0, 0, found.Cap);
+    }
+
     public void Load(JsonNode data)
     {
         _fighters.Clear();
@@ -35,20 +59,7 @@ public sealed partial class CombatSystem
         foreach (var (key, node) in players)
         {
             if (!int.TryParse(key, CultureInfo.InvariantCulture, out var id) || node is not JsonObject o) continue;
-            var f = Get(new PlayerId(id));
-            f.Health = Number(o["health"], _rules.MaxHealth, 0, _rules.MaxHealth);
-            f.Armor = Number(o["armor"], 0, 0, _rules.MaxArmor);
-            f.Downed = Number(o["downed"], 0, 0, _rules.DownedSeconds);
-            if (f.Health <= 0 && f.Downed <= 0) f.Health = _rules.MaxHealth;
-            f.Stars = (int)Number(o["stars"], 0, 0, 5);
-            f.Hungry = Number(o["hungry"], 0, 0, _rules.Hunger.MaxHours);
-            f.Bonus = Number(o["bonus"], 0, 0, _rules.Hunger.MaxBonusHours);
-            f.Difficulty = (Difficulty)(int)Number(o["difficulty"], (int)Difficulty.Standaard, 0, 2);
-            f.DamageScale = Number(o["damageScale"], 1, 0, 2);
-            f.ShowGore = o["gore"] is not JsonValue g || !g.TryGetValue(out bool gore) || gore;
-            f.Weapon = o["weapon"] is JsonValue w && w.TryGetValue(out string? name) && catalog.Find(name) is { } def ? def.Index : 0;
-            foreach (var (weapon, rounds) in o["found"] as JsonObject ?? [])
-                if (catalog.Find(weapon) is { } found) f.Found[weapon] = (int)Number(rounds, 0, 0, found.Cap);
+            Read(new PlayerId(id), o);
         }
     }
 

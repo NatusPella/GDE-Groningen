@@ -14,7 +14,7 @@ namespace Gde.Story;
 /// one player and shared by those who accept, without extra rights for anyone. Every member who finishes
 /// it gets the step in their own story and, once, the full reward.
 /// </summary>
-public sealed partial class StorySystem(StoryContent content, IWallet wallet, IStoryFacts facts) : ISystem
+public sealed partial class StorySystem(StoryContent content, IWallet wallet, IStoryFacts facts) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     /// <summary>Seconds in which a late "yes" still counts for timed missions.</summary>
     public const double JoinWindow = 15;
@@ -122,6 +122,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         }
     }
 
+    /// <summary>A newcomer whose own progress is still on its way: nothing starts by itself for them yet.</summary>
+    public Func<PlayerId, bool>? Waits { get; set; }
+
     public void Tick(SimContext context)
     {
         var players = context.Players;
@@ -130,7 +133,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             if (!players[i].Connected) continue;
             var p = State(players[i].Id);
             if (p.Activity is { } activity) Advance(activity, context);
-            if (p.Activity is null) StartActivity(p, context);
+            if (p.Activity is null && Waits?.Invoke(p.Id) != true) StartActivity(p, context);
             if (CurrentStep(p.Id) is { } current && p.Mission is null)
             {
                 if (p.IdleStep != current.Id) (p.IdleStep, p.Idle) = (current.Id, 0);
@@ -722,6 +725,28 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     /// <summary>Running missions are not restored: their members start again from the checkpoint.</summary>
     public void Reset() => _lastRun = 0;
 
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        if (Find(player) is { } old)
+        {
+            // never over a mission under way; an activity that just started by itself gives way
+            if (old.Mission is not null) return;
+            _players.Remove(old);
+        }
+        ReadOwn(State(player), share);
+    }
+
+    private void ReadOwn(PlayerStory p, JsonNode node)
+    {
+        foreach (var step in node["done"].Items()) p.Done.Add(step.Text());
+        foreach (var (step, cp) in node["checkpoints"] as JsonObject ?? [])
+            if (cp is JsonObject) p.Checkpoints[step] = PlayerStory.Read(cp);
+        p.Tessa = node["tessa"].Flag(false);
+        foreach (var (step, n) in node["fails"] as JsonObject ?? []) p.Fails[step] = n.Int();
+        foreach (var (step, n) in node["medals"] as JsonObject ?? []) p.Medals[step] = n.Int();
+        p.Pick = node["pick"].Text() is var pick && content.IndexOf(pick) >= 0 ? pick : null;
+    }
+
     public void Load(JsonNode data)
     {
         _players.Clear();
@@ -729,13 +754,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         foreach (var node in data["players"].Items())
         {
             var p = State(new PlayerId(node["id"].Int()));
-            foreach (var step in node["done"].Items()) p.Done.Add(step.Text());
-            foreach (var (step, cp) in node["checkpoints"] as JsonObject ?? [])
-                if (cp is JsonObject) p.Checkpoints[step] = PlayerStory.Read(cp);
-            p.Tessa = node["tessa"].Flag(false);
-            foreach (var (step, n) in node["fails"] as JsonObject ?? []) p.Fails[step] = n.Int();
-            foreach (var (step, n) in node["medals"] as JsonObject ?? []) p.Medals[step] = n.Int();
-            p.Pick = node["pick"].Text() is var pick && content.IndexOf(pick) >= 0 ? pick : null;
+            ReadOwn(p, node);
             if (node["activity"] is not { } a || content.IndexOf(a["step"].Text()) is var index && index < 0) continue;
             var activity = new StoryRun(++_lastRun, content.Steps[index]);
             var stage = a["stage"].Int();
