@@ -20,6 +20,7 @@ public partial class CountrysideView : Node3D
         public Skeleton3D Skeleton = null!;
         public AnimationPlayer Player = null!;
         public AnimalKind Kind;
+        public int Coat;
         public string Clip = "";
         public int Frame;
     }
@@ -32,9 +33,9 @@ public partial class CountrysideView : Node3D
     private readonly FarmerView[] _farmers = new FarmerView[32];
     private readonly Dictionary<int, (double X, double Y, double Heading)> _shown = [];
     private readonly Dictionary<int, Figure> _figures = [];
-    private readonly Dictionary<AnimalKind, Stack<Figure>> _spare = [];
-    private readonly Dictionary<AnimalKind, MultiMesh> _still = [];
-    private readonly Dictionary<AnimalKind, int> _counts = [];
+    private readonly Dictionary<(AnimalKind, int), Stack<Figure>> _spare = [];
+    private readonly Dictionary<(AnimalKind, int), MultiMesh> _still = [];
+    private readonly Dictionary<(AnimalKind, int), int> _counts = [];
     private readonly List<Parcel> _parcels = [];
     private readonly List<int> _stale = [];
     private MultiMesh _machines = null!, _people = null!;
@@ -105,8 +106,8 @@ public partial class CountrysideView : Node3D
                 : (a.X, a.Y, a.Heading);
             _shown[a.Id] = shown;
             var at = Place(shown.Item1, shown.Item2);
-            // lying down: sunk into the grass
-            if (a.State == AnimalState.Rest) at.Y -= (float)_data.Animals[(int)a.Kind].Shoulder * a.Size * 0.35f;
+            // lying down: sunk into the grass; a horse dozes on its legs
+            if (a.State == AnimalState.Rest && a.Kind != AnimalKind.Horse) at.Y -= (float)_data.Animals[(int)a.Kind].Shoulder * a.Size * 0.35f;
             var basis = new Basis(Vector3.Up, (float)-shown.Item3);
             var near = Math.Abs(a.X - focusX) < SkinnedReach && Math.Abs(a.Y - focusY) < SkinnedReach;
             if (near && skinned < MaxSkinned && FigureFor(a) is { } figure)
@@ -117,13 +118,15 @@ public partial class CountrysideView : Node3D
                 Animate(figure, a);
                 continue;
             }
-            if (!_still.TryGetValue(a.Kind, out var multi)) _still[a.Kind] = multi = Add(_meshes.Still(a.Kind), MaxStill);
-            var count = _counts.GetValueOrDefault(a.Kind);
+            var key = (a.Kind, CoatOf(a));
+            if (!_still.TryGetValue(key, out var multi))
+                _still[key] = multi = Add(a.Kind == AnimalKind.Horse && _meshes.HorseOf(key.Item2) is { } horse ? horse.Still : _meshes.Still(a.Kind), MaxStill);
+            var count = _counts.GetValueOrDefault(key);
             if (count >= MaxStill) continue;
             multi.SetInstanceTransform(count, new Transform3D(basis.Scaled(Vector3.One * a.Size), at));
-            _counts[a.Kind] = count + 1;
+            _counts[key] = count + 1;
         }
-        foreach (var (kind, multi) in _still) multi.VisibleInstanceCount = _counts.GetValueOrDefault(kind);
+        foreach (var (key, multi) in _still) multi.VisibleInstanceCount = _counts.GetValueOrDefault(key);
 
         _stale.Clear();
         foreach (var (id, figure) in _figures)
@@ -134,7 +137,7 @@ public partial class CountrysideView : Node3D
             _figures.Remove(id);
             figure.Root.Visible = false;
             figure.Player.Pause();
-            if (!_spare.TryGetValue(figure.Kind, out var stack)) _spare[figure.Kind] = stack = new Stack<Figure>();
+            if (!_spare.TryGetValue((figure.Kind, figure.Coat), out var stack)) _spare[(figure.Kind, figure.Coat)] = stack = new Stack<Figure>();
             stack.Push(figure);
         }
         if (_shown.Count > n * 2 + 64) _shown.Clear();
@@ -143,7 +146,8 @@ public partial class CountrysideView : Node3D
     private Figure? FigureFor(in AnimalView a)
     {
         if (_figures.TryGetValue(a.Id, out var figure)) return figure;
-        if (_spare.TryGetValue(a.Kind, out var stack) && stack.Count > 0)
+        var coat = CoatOf(a);
+        if (_spare.TryGetValue((a.Kind, coat), out var stack) && stack.Count > 0)
         {
             figure = stack.Pop();
             figure.Root.Visible = true;
@@ -151,33 +155,16 @@ public partial class CountrysideView : Node3D
         }
         else
         {
-            if (_meshes.RigOf(a.Kind) is not { } rig) return null;
-            var model = rig.Model;
-            var root = new Node3D();
-            var fit = new Node3D { Transform = AnimalMeshes.Convert(model.Fit) };
-            var skeleton = new Skeleton3D { Name = "Skeleton", Transform = AnimalMeshes.Convert(model.Armature) };
-            for (var i = 0; i < model.Bones.Length; i++) skeleton.AddBone($"b{i}");
-            for (var i = 0; i < model.Bones.Length; i++)
-            {
-                var b = model.Bones[i];
-                skeleton.SetBoneParent(i, b.Parent);
-                var rotation = new Quaternion(b.Rotation.X, b.Rotation.Y, b.Rotation.Z, b.Rotation.W).Normalized();
-                skeleton.SetBoneRest(i, new Transform3D(new Basis(rotation).ScaledLocal(new Vector3(b.Scale.X, b.Scale.Y, b.Scale.Z)), new Vector3(b.Position.X, b.Position.Y, b.Position.Z)));
-            }
-            skeleton.ResetBonePoses();
-            root.AddChild(fit);
-            fit.AddChild(skeleton);
-            var mesh = new MeshInstance3D { Mesh = rig.Skinned, Skin = rig.Skin };
-            skeleton.AddChild(mesh);
-            mesh.Skeleton = new NodePath("..");
-            var player = new AnimationPlayer();
-            fit.AddChild(player);
-            player.AddAnimationLibrary("", rig.Clips);
+            if ((a.Kind == AnimalKind.Horse ? _meshes.HorseOf(coat)?.Rig : _meshes.RigOf(a.Kind)) is not { } rig) return null;
+            (var root, var skeleton, var player) = AnimalMeshes.Figure(rig);
             AddChild(root);
-            figure = new Figure { Root = root, Skeleton = skeleton, Player = player, Kind = a.Kind };
+            figure = new Figure { Root = root, Skeleton = skeleton, Player = player, Kind = a.Kind, Coat = coat };
         }
         return _figures[a.Id] = figure;
     }
+
+    // a horse keeps its coat for as long as it lives, the same for every player
+    private static int CoatOf(in AnimalView a) => a.Kind == AnimalKind.Horse ? (int)((uint)a.Id % (uint)Horses.Field.Length) : 0;
 
     // game/js/animalmodels.js animateAnimalModel: the gait by speed, standing a slow round of grazing and looking
     private void Animate(Figure figure, in AnimalView a)
@@ -186,15 +173,21 @@ public partial class CountrysideView : Node3D
         string clip;
         double pace = 1;
         if (a.State == AnimalState.Attack && a.Speed < 1.5) clip = "attack";
+        else if (a.Kind == AnimalKind.Horse && a.Speed >= 0.05)
+        {
+            var gait = Horses.Gait(a.Speed);
+            (clip, pace) = (gait.Clip, gait.Pace);
+        }
         else if (a.Speed > spec.Walk * 1.8) (clip, pace) = ("run", Math.Clamp(a.Speed / spec.Run, 0.6, 1.8));
         else if (a.Speed > 0.05) (clip, pace) = ("walk", Math.Clamp(a.Speed / spec.Walk, 0.5, 1.8));
-        else if (a.State == AnimalState.Rest) clip = "low";
+        else if (a.State == AnimalState.Rest) clip = a.Kind == AnimalKind.Horse && a.Id % 3 == 0 ? "idle" : "low";
         else if (a.State == AnimalState.Watch || a.Owner is not null) clip = "idle";
         else
         {
             // every animal in its own seven seconds, so that a herd does not move in step
-            var slot = (int)((Time.GetTicksMsec() / 1000.0 + a.Id % 101 * 13) / 7) % 4;
-            clip = slot switch { 0 => "eat", 1 => "idle", 2 => "low", _ => "idle2" };
+            var slot = (int)((Time.GetTicksMsec() / 1000.0 + a.Id % 101 * 13) / 7) % (a.Kind == AnimalKind.Horse ? 6 : 4);
+            // a horse grazes most of the time
+            clip = slot switch { 0 or 4 or 5 => "eat", 1 => "idle", 2 => "low", _ => "idle2" };
         }
         if (!figure.Player.HasAnimation(clip)) clip = "idle";
         figure.Player.SpeedScale = (float)pace;

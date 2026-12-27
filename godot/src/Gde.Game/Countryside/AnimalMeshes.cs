@@ -22,8 +22,29 @@ public sealed class AnimalMeshes(string modelDirectory)
     private readonly Dictionary<AnimalKind, Rig?> _rigs = [];
     private readonly Dictionary<AnimalKind, Mesh> _still = [];
 
+    /// <summary>A horse in one coat, with tack for the police, and its rig.</summary>
+    public sealed record HorseRig(Horses.Horse Horse, Rig Rig, Mesh Still);
+
+    private readonly Dictionary<(int Coat, bool Police), HorseRig?> _horses = [];
+    private AnimalModel? _horse;
+
+    /// <summary>The horse of the models in a coat of <see cref="Horses"/>, or null without the models.</summary>
+    public HorseRig? HorseOf(int coat, bool police = false)
+    {
+        var coats = police ? Horses.Police : Horses.Field;
+        coat = (int)((uint)coat % coats.Length);
+        if (_horses.TryGetValue((coat, police), out var made)) return made;
+        var path = Path.Combine(modelDirectory, "paard.json");
+        if (_horse is null && File.Exists(path)) _horse = AnimalModel.Load(path);
+        if (_horse is null) return _horses[(coat, police)] = null;
+        var horse = Horses.Build(_horse, coats[coat], police);
+        var rig = Build(horse.Model, AnimalKind.Horse);
+        return _horses[(coat, police)] = new HorseRig(horse, rig, Surface(horse.Model, horse.Model.RestPose(), AnimalKind.Horse, false));
+    }
+
     public Rig? RigOf(AnimalKind kind)
     {
+        if (kind == AnimalKind.Horse) return HorseOf(0)?.Rig;
         if (_rigs.TryGetValue(kind, out var rig)) return rig;
         rig = null;
         if (Files.TryGetValue(kind, out var file))
@@ -37,6 +58,7 @@ public sealed class AnimalMeshes(string modelDirectory)
     /// <summary>One static mesh, feet on the ground and nose to +X: for multimeshes.</summary>
     public Mesh Still(AnimalKind kind)
     {
+        if (kind == AnimalKind.Horse && HorseOf(0) is { } horse) return horse.Still;
         if (_still.TryGetValue(kind, out var mesh)) return mesh;
         if (RigOf(kind) is { } rig) mesh = Surface(rig.Model, rig.Model.RestPose(), kind, false);
         else mesh = Shape(kind);
@@ -76,6 +98,33 @@ public sealed class AnimalMeshes(string modelDirectory)
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(0, _material);
         return mesh;
+    }
+
+    /// <summary>A node with skeleton, skinned mesh and the clips of a rig.</summary>
+    public static (Node3D Root, Skeleton3D Skeleton, AnimationPlayer Player) Figure(Rig rig)
+    {
+        var model = rig.Model;
+        var root = new Node3D();
+        var fit = new Node3D { Transform = Convert(model.Fit) };
+        var skeleton = new Skeleton3D { Name = "Skeleton", Transform = Convert(model.Armature) };
+        for (var i = 0; i < model.Bones.Length; i++) skeleton.AddBone($"b{i}");
+        for (var i = 0; i < model.Bones.Length; i++)
+        {
+            var b = model.Bones[i];
+            skeleton.SetBoneParent(i, b.Parent);
+            var rotation = new Quaternion(b.Rotation.X, b.Rotation.Y, b.Rotation.Z, b.Rotation.W).Normalized();
+            skeleton.SetBoneRest(i, new Transform3D(new Basis(rotation).ScaledLocal(new Vector3(b.Scale.X, b.Scale.Y, b.Scale.Z)), new Vector3(b.Position.X, b.Position.Y, b.Position.Z)));
+        }
+        skeleton.ResetBonePoses();
+        root.AddChild(fit);
+        fit.AddChild(skeleton);
+        var mesh = new MeshInstance3D { Mesh = rig.Skinned, Skin = rig.Skin };
+        skeleton.AddChild(mesh);
+        mesh.Skeleton = new NodePath("..");
+        var player = new AnimationPlayer();
+        fit.AddChild(player);
+        player.AddAnimationLibrary("", rig.Clips);
+        return (root, skeleton, player);
     }
 
     public static Color Rgb(int hex) => Color.Color8((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
