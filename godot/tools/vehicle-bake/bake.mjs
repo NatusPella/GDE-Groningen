@@ -331,6 +331,11 @@ function build(spec, paint) {
   const model = { ...spec.model };
   if (paint) model.color = paint;
   const group = buildVehicleMesh({ speed: 0, angle: 0, x: 0, y: 0, id: 1, ...spec, model });
+  // some two wheelers of the JavaScript game do not say which child is the rider (the cargo bicycle, motorbikes,
+  // classic mopeds): without that the puppet stays on the plain model, under the figure the Godot game draws
+  if ((spec.isBike || spec.isScooter) && !group.userData.riderMesh) {
+    group.userData.riderMesh = group.children.find((c) => c.userData.legL || c.userData.qRig);
+  }
   if (model.kar) group.userData.cart = true;
   return group;
 }
@@ -792,14 +797,18 @@ for (const coat of [0, 3, 1]) {
       model: { name: 'horse', len: 2.4, wid: 0.75, color: '#6b3f22', rider: '#1c3fae', coat },
     },
     {
-      group: (paint) =>
-        build(
+      group: (paint) => {
+        const g = build(
           {
             _mount: 'horse',
             model: { name: 'horse', len: 2.4, wid: 0.75, color: paint || '#6b3f22', rider: '#1c3fae', coat },
           },
           paint,
-        ),
+        );
+        // the officer (added last) is a rider like any other: the plain model is the horse alone
+        g.userData.riderMesh = g.children[g.children.length - 1];
+        return g;
+      },
     },
   );
 }

@@ -35,7 +35,7 @@ public sealed class TrafficRigDraw
         var tuned = bicycle || look is not null ? null : Gde.Racing.CarMeet.Traffic(variant);
         if (tuned is { } own) paint = new Color((uint)TrafficLooks.Colour(own.Paint) << 8 | 0xff);
         fleet.Set(id, model, position, heading, paint, speed, rider: rider, kit: tuned?.Parts ?? TuningParts.None,
-            wear: bicycle || look is not null || tuned is not null ? 0 : VehicleWear.Code(variant, fleet.Spec(model)), size: size);
+            wear: bicycle || look is not null || tuned is not null ? 0 : VehicleWear.Code(variant, fleet.Spec(model)), size: size, who: new RiderWho(variant));
         if (bicycle || swap is not null) return;
         var rig = TrafficRigs.Of(variant);
         if (rig.Trailer is null) return;

@@ -15,7 +15,8 @@ namespace Gde.Game;
 /// --cam=x,y,up,yaw,pitch holds the camera;
 /// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen;
-/// --face=x,y turns the camera that way, --fov=degrees zooms, --pitch=radians tilts, --close-crossings keeps every level crossing shut.
+/// --face=x,y turns the camera that way, --fov=degrees zooms, --pitch=radians tilts, --close-crossings keeps every level crossing shut;
+/// --riders=dir the sheets of the riders and the beards and the time of a crowd of cyclists (Main.Riders.cs).
 /// </summary>
 public partial class Main
 {
@@ -51,6 +52,7 @@ public partial class Main
     {
         _shots = args.GetValueOrDefault("--shots");
         _figureSheet = args.GetValueOrDefault("--figures");
+        _riderDir = args.GetValueOrDefault("--riders");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
         if (args.TryGetValue("--cam", out var cam))
@@ -110,6 +112,11 @@ public partial class Main
             _releaseKey = key;
         }
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
+        if (_riderDir is not null)
+        {
+            ShootRiders();
+            return;
+        }
         if (_figureSheet is not null)
         {
             ShootFigures();

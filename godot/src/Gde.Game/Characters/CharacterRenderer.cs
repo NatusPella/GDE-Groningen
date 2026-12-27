@@ -1,6 +1,7 @@
 using Gde.Anim;
 using Gde.Combat;
 using Gde.Core;
+using Gde.Game.VehicleModels;
 using Gde.Pedestrians;
 using Godot;
 using Pose = Gde.Pedestrians.Pose;
@@ -23,7 +24,7 @@ public enum CharacterAction : byte
 /// smoothed between ticks; player characters arrive every frame (<see cref="Show"/>). Then <see cref="Draw"/> once
 /// per frame. Presentation only: nothing here goes over the network, every client derives the same look from the seed.
 /// </summary>
-public partial class CharacterRenderer : Node3D
+public partial class CharacterRenderer : Node3D, IRiderSink
 {
     private const float Near = 15, Middle = 45, Far = 170;
     private const int Stride = 20;
@@ -284,7 +285,11 @@ public partial class CharacterRenderer : Node3D
     /// <summary>Puts a walker (after <see cref="Set"/>) in the clothes of a person of the story or the police.</summary>
     public void Portray(long id, string figure)
     {
-        if (!_walkers.TryGetValue(id, out var person) || person.Cast == figure) return;
+        if (_walkers.TryGetValue(id, out var person) && person.Cast != figure) Portray(person, figure);
+    }
+
+    private void Portray(Person person, string figure)
+    {
         var who = _figures!.Cast(figure);
         (person.Cast, person.Look) = (figure, CharacterLook.From(_rigs, who, _wardrobe));
         person.Outfit = new Outfit($"cast:{figure}", person.Look.Rig, who.Head,
@@ -391,6 +396,33 @@ public partial class CharacterRenderer : Node3D
     {
         if (!_shown.Remove(player.Value, out var person)) return;
         if (person.Body is { } body) _ragdolls.Release(body);
+    }
+
+    private readonly Dictionary<long, Person> _thrown = [];
+
+    /// <summary>Somebody knocked off their bicycle: the same person as the rider, falling and lying until <see cref="PickUp"/>.</summary>
+    public void Throw(long id, WorldPos where, double heading, double speed, int seed, double dirX, double dirY)
+    {
+        PickUp(id);
+        var person = _thrown[id] = New(id);
+        Update(person, where, heading, speed, seed, AgeGroup.Adult, CharacterAction.Down);
+        person.Previous = where;
+        person.PreviousHeading = heading;
+        Blow(person, dirX, dirY, DamageKind.Vehicle);
+    }
+
+    public void PickUp(long id)
+    {
+        if (_thrown.Remove(id, out var person) && person.Body is { } body) _ragdolls.Release(body);
+    }
+
+    /// <summary>Where the chest of somebody thrown is, for what comes out of them.</summary>
+    public WorldPos ChestOf(long id)
+    {
+        if (!_thrown.TryGetValue(id, out var person)) return default;
+        if (person.Body is not { } body) return person.Position;
+        var chest = body.Ragdoll.Points[Ragdoll.ST];
+        return new WorldPos(body.Anchor.X + chest.X, body.Anchor.Y + chest.Z, person.Position.Height);
     }
 
     /// <summary>
@@ -535,6 +567,13 @@ public partial class CharacterRenderer : Node3D
             _walkers.Remove(id);
         }
         foreach (var person in _shown.Values) Add(person, 1, originX, originY, eye, forward, delta);
+        foreach (var person in _thrown.Values) Add(person, 1, originX, originY, eye, forward, delta);
+        _helmetCount = 0;
+        foreach (var ride in _riding) Seat(ride, eye, forward);
+        if (_helmets is not null) _helmets.Multimesh.VisibleInstanceCount = _helmetCount;
+        // whoever got off or rode out of sight is forgotten now and then
+        if (_riders.Count > _riding.Count * 2 + 32) _riders.Clear();
+        _riding.Clear();
         _ragdolls.Upload();
         _items.End();
 
@@ -553,6 +592,83 @@ public partial class CharacterRenderer : Node3D
             batch.Mesh.VisibleInstanceCount = batch.Count;
         }
         if (_outfits.Count > OutfitCache) Prune();
+    }
+
+    private readonly record struct Rider(long Id, string Model, Vector3 At, float Heading, float Spin, RiderWho Who);
+    private readonly List<Rider> _riding = [];
+    private readonly Dictionary<long, Person> _riders = [];
+    private MultiMeshInstance3D? _helmets;
+    private int _helmetCount;
+    private const int MostHelmets = 64;
+
+    /// <summary>How a player is dressed, for the one behind the handlebars.</summary>
+    public Func<int, PersonStyle>? Dresser { get; set; }
+
+    /// <summary>A player whose own figure is not drawn on their vehicle (first person), or 0.</summary>
+    public int HiddenRider { get; set; }
+
+    /// <summary>Somebody on a two wheeler this frame; drawn by the next <see cref="Draw"/>.</summary>
+    public void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who)
+    {
+        if (who.Player == 0 || who.Player != HiddenRider) _riding.Add(new Rider(id, model, at, heading, spin, who));
+    }
+
+    // riders take a ready pose from the texture: no state machine, so a street full of bicycles costs next to nothing
+    private void Seat(in Rider ride, Vector3 eye, Vector3 forward)
+    {
+        var to = ride.At - eye;
+        var distance = to.Length();
+        if (distance > Far || (distance > Near && to.Dot(forward) < 0)) return;
+        if (!_riders.TryGetValue(ride.Id, out var person)) person = _riders[ride.Id] = New(ride.Id);
+        var who = ride.Who;
+        if (who.Player != 0 && Dresser is not null) Wear(person, Dresser(who.Player), who.Player);
+        else if (Lead(who.Seed) is { } lead && !who.Police) Wear(person, lead, who.Seed);
+        else
+        {
+            if (person.Seed != who.Seed || (person.Cast is null) == who.Police)
+            {
+                (person.Look, person.Seed, person.Outfit, person.Cast, person.Style) = (CharacterLook.From(_rigs, who.Seed, AgeGroup.Adult), who.Seed, null, null, "");
+                if (who.Police) Portray(person, person.Look.Rig == 1 ? "politie_vrouw" : "politie");
+            }
+        }
+        var rig = _rigs[person.Look.Rig];
+        // drawn at the size of the rig, so that hands and feet are where the vehicle has them
+        var size = rig.Scale;
+        var seat = RideSeats.For(ride.Model);
+        var range = rig.Rides[seat];
+        var row = range.First;
+        if (range.Frames > 1) row += (int)(Mathf.PosMod(ride.Spin * 0.5f, Mathf.Tau) / Mathf.Tau * range.Frames) % range.Frames;
+        var (sin, cos) = MathF.SinCos((float)(Math.PI / 2) - ride.Heading);
+        var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
+        var look = person.Look;
+        Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048);
+        if (level < 2 && RideSeats.Helmet(seat)) Helmet(rig, row, new Transform3D(new Basis(new Vector3(cos * size, 0, -sin * size), new Vector3(0, size, 0), new Vector3(sin * size, 0, cos * size)), ride.At), who.Police);
+    }
+
+    private void Helmet(CharacterRig rig, int row, Transform3D figure, bool police)
+    {
+        if (_helmets is null)
+        {
+            // a dome a little wider than a head, cut off above the eyes
+            var mesh = new SphereMesh
+            {
+                Radius = 0.162f, Height = 0.162f, IsHemisphere = true, RadialSegments = 14, Rings = 5,
+                Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.35f, CullMode = BaseMaterial3D.CullModeEnum.Disabled },
+            };
+            _helmets = new MultiMeshInstance3D
+            {
+                Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = MostHelmets, VisibleInstanceCount = 0 },
+                CustomAabb = Everywhere,
+            };
+            AddChild(_helmets);
+        }
+        if (_helmetCount == MostHelmets) return;
+        var bone = Array.IndexOf(rig.BoneNames, "Head");
+        var shape = rig.Heads.Values.First();
+        var turned = rig.Pose(row, bone) * rig.Pose(0, bone).AffineInverse();
+        var middle = turned * new Vector3(shape.Box.GetCenter().X, shape.Eyes.Y + 0.022f, shape.Box.GetCenter().Z);
+        _helmets.Multimesh.SetInstanceTransform(_helmetCount, figure * new Transform3D(turned.Basis.Orthonormalized(), middle));
+        _helmets.Multimesh.SetInstanceColor(_helmetCount++, police ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.09f, 0.09f, 0.1f));
     }
 
     // outfits that were tried on and taken off again
@@ -800,6 +916,17 @@ public partial class CharacterRenderer : Node3D
         float rows0 = mix.Row0 * 4096 + mix.Row1, rows1 = mix.Row2 * 4096 + mix.UpperRow;
         float shares = Byte(mix.Weight1) * 65536 + Math.Min(Byte(mix.Weight2), 255 - Byte(mix.Weight1)) * 256 + Byte(mix.UpperWeight);
 
+        Emit(person, level, at, sin, cos, wide, high, rows0, rows1, shares, extra);
+
+        var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
+        var live = _ragdolls.Rows[look.Rig];
+        if (level < 2 && !lying) Hold(person, rig, instance, live);
+    }
+
+    private void Emit(Person person, int level, Vector3 at, float sin, float cos, float wide, float high, float rows0, float rows1, float shares, int extra)
+    {
+        var look = person.Look;
+        var rig = _rigs[look.Rig];
         var outfit = person.Outfit;
         for (var s = 0; s < (outfit is null ? 4 : 1); s++)
         {
@@ -818,10 +945,6 @@ public partial class CharacterRenderer : Node3D
             b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color is null ? 0 : 1;
             b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
         }
-
-        var instance = new Transform3D(new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide)), at);
-        var live = _ragdolls.Rows[look.Rig];
-        if (level < 2 && !lying) Hold(person, rig, instance, live);
     }
 
     // only the near head of the pack has a real face; up to Middle one would still see its square eyes

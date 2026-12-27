@@ -69,7 +69,12 @@ public partial class PoliceView : Node3D
     }
 
     private const int MaxMounted = 16;
-    private readonly List<(int Coat, WorldPos At, double Heading)> _mounted = [];
+    // apart from the ids of the fleets
+    private const long HorseRiders = 1L << 47;
+    private readonly List<(int Unit, WorldPos At, double Heading)> _mounted = [];
+
+    /// <summary>Draws the officers on the horses; the baked horse has nobody on it.</summary>
+    public IRiderSink? Riders { get; set; }
     private readonly MultiMesh?[] _horses = new MultiMesh?[3];
 
     private static StandardMaterial3D Flat(Color color) => new()
@@ -147,10 +152,10 @@ public partial class PoliceView : Node3D
         switch (unit.Kind)
         {
             case PoliceUnitKind.Motor:
-                fleet.Set(id, "stormvogel", ground, unit.Heading, Paint, unit.Speed, lights: VehicleLights.Siren, rider: true);
+                fleet.Set(id, "stormvogel", ground, unit.Heading, Paint, unit.Speed, lights: VehicleLights.Siren, rider: true, who: new RiderWho(unit.Id, Police: true));
                 return true;
             case PoliceUnitKind.Horse:
-                _mounted.Add((unit.Id % 3, ground, unit.Heading));
+                _mounted.Add((unit.Id, ground, unit.Heading));
                 return true;
             case PoliceUnitKind.Helicopter:
                 // the unit is the spot of the searchlight; the machine hangs above and a little behind it
@@ -175,13 +180,15 @@ public partial class PoliceView : Node3D
     {
         foreach (var horses in _horses)
             if (horses is not null) horses.VisibleInstanceCount = 0;
-        foreach (var (coat, at, heading) in _mounted)
+        foreach (var (unit, at, heading) in _mounted)
         {
+            var coat = unit % 3;
             var horses = _horses[coat] ??= Many(Models.Extra(coat == 0 ? "politiepaard" : coat == 1 ? "politiepaard-3" : "politiepaard-1"), MaxMounted);
             if (horses.VisibleInstanceCount == MaxMounted) continue;
             var i = horses.VisibleInstanceCount;
-            horses.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)),
-                new Vector3((float)(at.X - originX), (float)at.Height, (float)(at.Y - originY))));
+            var there = new Vector3((float)(at.X - originX), (float)at.Height, (float)(at.Y - originY));
+            horses.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), there));
+            Riders?.Ride(HorseRiders + unit, "politiepaard", there, (float)heading, 0, new RiderWho(unit, Police: true));
             horses.VisibleInstanceCount = i + 1;
         }
     }

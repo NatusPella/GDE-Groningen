@@ -249,6 +249,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
                 rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm,
+                who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
                 wear: (b.Looks & 8) != 0 && tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(id, spec) : 0,
                 lights: damage | (driven ? VehicleLights.None : VehicleLights.Off)
                     | ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)

@@ -70,7 +70,9 @@ public partial class StoryStage : Node3D
         {
             var at = Ground(mount.X, mount.Y);
             var bike = mount.Model.EndsWith("fiets", StringComparison.Ordinal);
-            fleet.Set(Mounts + mount.Index, mount.Model, at, mount.Heading, Paint(mount.Model), mount.Speed, rider: bike);
+            // whoever rides along on a bicycle of the story is the companion
+            fleet.Set(Mounts + mount.Index, mount.Model, at, mount.Heading, Paint(mount.Model), mount.Speed, rider: bike,
+                who: new RiderWho(Seed(Tessa ? "speaker.tammo" : "speaker.tessa")));
         }
         (_heist ??= Heist()).Tick(people);
         Companion(people, fleet, focus, riding, seconds);
@@ -165,7 +167,7 @@ public partial class StoryStage : Node3D
             if (behind < Spacing * (next + 1)) continue;
             var model = _cast.Convoy[next];
             fleet.Set(Mounts + 10 + next, model, Ground(_road[i - 1].X, _road[i - 1].Y), Math.Atan2(dy, dx), Paint(model), 8,
-                rider: model.EndsWith("fiets", StringComparison.Ordinal));
+                rider: model.EndsWith("fiets", StringComparison.Ordinal), who: new RiderWho(Seed(Tessa ? "speaker.tammo" : "speaker.tessa") + next));
             next++;
         }
     }

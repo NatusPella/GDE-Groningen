@@ -45,7 +45,7 @@
        GodotSharp is the engine assembly Gde.Game already builds against. -->
   <ItemGroup>
     <PackageReference Include="GodotSharp" Version="4.8.0" />
-    <GameSource Include="../../src/Gde.Game/Characters/CharacterRig.cs;../../src/Gde.Game/Characters/CharacterLook.cs;../../src/Gde.Game/Characters/PoseBaker.cs;../../src/Gde.Game/Characters/PoseSkeleton.cs;../../src/Gde.Game/Cutscenes/FilmHeads.cs" />
+    <GameSource Include="../../src/Gde.Game/Characters/CharacterRig.cs;../../src/Gde.Game/Characters/CharacterLook.cs;../../src/Gde.Game/Characters/PoseBaker.cs;../../src/Gde.Game/Characters/PoseSkeleton.cs;../../src/Gde.Game/Characters/RideSeats.cs;../../src/Gde.Game/Cutscenes/FilmHeads.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- the reader of the baked vehicle models -->
