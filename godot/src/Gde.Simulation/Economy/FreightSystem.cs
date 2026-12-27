@@ -67,6 +67,10 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
     }
 
     public FreightRunState? Run(PlayerId player) => _drivers.TryGetValue(player, out var d) ? d.Run : null;
+    /// <summary>A guest of a session shows the run the host has for this player.</summary>
+    public void Mirror(PlayerId player, FreightOffer? offer, FreightPhase phase = default, double left = 0, double driven = 0, double together = 0) =>
+        Get(player).Run = offer is null ? null : new FreightRunState { Offer = offer, Phase = phase, Left = left, Driven = driven, Together = together };
+
     public int Delivered(PlayerId player) => _drivers.TryGetValue(player, out var d) ? d.Runs : 0;
     public int Rank(PlayerId player) => career.Level(player, Trade);
 

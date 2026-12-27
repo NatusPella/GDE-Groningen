@@ -60,6 +60,40 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Craft.Atc.Mirror(me, play.Item3);
         ReadBuses();
         ReadSpikes();
+        ReadWork(me);
+    }
+
+    private void ReadWork(PlayerId me)
+    {
+        WorkState? work = null;
+        if (view.TryLatest(WorkSection.Key_, me.Value, out var data, out _)) work = WorkSection.Read(data);
+        var run = work?.Freight;
+        session.Freight.Mirror(me, run?.Offer, run?.Phase ?? default, run?.Left ?? 0, run?.Driven ?? 0, run?.Together ?? 0);
+        session.Economy.Trade.Mirror(me, work?.Offers ?? []);
+        session.FarmDrive.Mirror(me, work?.Field is { } f
+            ? new Gde.Economy.FarmDriveSystem.Work { Field = f.Field, Task = f.Task, Rows = f.Rows, Cells = f.Cells.Select(c => c == '1').ToArray(), Count = f.Count, Quality = f.Quality }
+            : null);
+        session.Economy.Jobs.Mirror(me, work?.Shift, work?.Job);
+        _job = work?.View;
+        session.SideJobs.Remote ??= Describe;
+    }
+
+    private Gde.SideJobs.SideJobView? _job;
+
+    private bool Describe(PlayerId player, Gde.SideJobs.SideJobView into)
+    {
+        if (_job is not { } from || player != who()) return false;
+        into.Dots.Clear();
+        into.Facts.Clear();
+        into.Options.Clear();
+        into.Dots.AddRange(from.Dots);
+        into.Facts.AddRange(from.Facts);
+        into.Options.AddRange(from.Options);
+        (into.Shift, into.Job, into.Leader, into.Goal, into.Marker) = (from.Shift, from.Job, from.Leader, from.Goal, from.Marker);
+        (into.AtMarker, into.Aboard, into.Done, into.Total, into.TimeLeft) = (from.AtMarker, from.Aboard, from.Done, from.Total, from.TimeLeft);
+        (into.ShiftLeft, into.Quality, into.Prompt, into.Meter) = (from.ShiftLeft, from.Quality, from.Prompt, from.Meter);
+        (into.MeterFrom, into.MeterTo, into.Value, into.Target, into.CanHelp) = (from.MeterFrom, from.MeterTo, from.Value, from.Target, from.CanHelp);
+        return true;
     }
 
     private void ReadSpikes()
@@ -106,6 +140,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     public void Restore()
     {
         if (_mirroring && session.Buses is { } buses) buses.Live = _own;
+        session.SideJobs.Remote = null;
         _mirroring = false;
     }
 }

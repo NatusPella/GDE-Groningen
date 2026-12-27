@@ -326,4 +326,43 @@ public static class GuestActionTests
         Check.That(table.Mine.Vehicles.Spikes.Count == 1, "no spike strip on the guest");
         Check.That(table.Heard<Gde.Vehicles.SpikesDropped>(_ => true), "no event");
     }
+
+    [Test]
+    public static void GuestSeesTheirFreightRunTradeOfferAndSideJob()
+    {
+        var table = new Table();
+        var board = table.Game.Freight.Board(table.Guest);
+        var open = Enumerable.Range(0, board.Count).Where(i => board[i].MinRank <= table.Game.Freight.Rank(table.Guest)).ToList();
+        for (var tries = 0; open.Count == 0 && tries < 20; tries++)
+        {
+            table.Client.Submit(new RefreshFreightCommand(table.Guest));
+            table.Run(0.5);
+            board = table.Game.Freight.Board(table.Guest);
+            open = Enumerable.Range(0, board.Count).Where(i => board[i].MinRank <= table.Game.Freight.Rank(table.Guest)).ToList();
+        }
+        Check.That(open.Count > 0, $"no run for rank {table.Game.Freight.Rank(table.Guest)}");
+        table.Client.Submit(new AcceptFreightCommand(table.Guest, open[0]));
+        table.Run(1.5);
+        Check.That(table.Game.Freight.Run(table.Guest) is not null, "the host took no run for the guest");
+        Check.That(table.Mine.Freight.Run(table.Guest)?.Offer == table.Game.Freight.Run(table.Guest)!.Offer, "the guest does not see the run");
+        table.Client.Submit(new DropFreightCommand(table.Guest));
+        table.Run(1);
+        Check.That(table.Mine.Freight.Run(table.Guest) is null, "the run stayed on the guest");
+
+        table.Game.Simulation.Enqueue(new BuyCommand(new PlayerId(1), "super", "krentenbol", TakeAway: true));
+        table.Run(0.5);
+        table.Game.Simulation.Enqueue(new OfferTradeCommand(new PlayerId(1), table.Guest, TradeSystem.FoodPrefix + "krentenbol", 1, 0));
+        table.Run(1.5);
+        Check.That(table.Game.Economy.Trade.Offers.Count == 1, $"host: no offer, {table.Game.Economy.Shop.Food(new PlayerId(1), "krentenbol")} buns");
+        Check.That(table.Mine.Economy.Trade.Offers.Any(o => o.To == table.Guest), "the guest does not see the offer");
+
+        var job = table.Game.SideJobs.Data.Jobs.Values.OrderBy(j => j.Id, StringComparer.Ordinal).First(j => table.Game.SideJobs.Closed(table.Guest, j.Id) is null);
+        table.Walk(job.Start);
+        table.Client.Submit(new StartJobCommand(table.Guest, job.Id));
+        table.Run(2);
+        Check.That(table.Game.Economy.Jobs.CurrentShift(table.Guest) is not null, "the host started no shift");
+        Check.That(table.Mine.Economy.Jobs.CurrentShift(table.Guest) == table.Game.Economy.Jobs.CurrentShift(table.Guest), "the guest has no shift");
+        var view = new Gde.SideJobs.SideJobView();
+        Check.That(table.Mine.SideJobs.Describe(table.Guest, view) && view.Job == job.Id, "the guest has no view of the work");
+    }
 }
