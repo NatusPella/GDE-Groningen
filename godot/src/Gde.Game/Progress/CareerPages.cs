@@ -19,7 +19,7 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         if (football.Career(Me) is not { } career)
         {
             sheet.Line(T("football.ui.intro"));
-            foreach (var club in football.Data.Division("terp"))
+            foreach (var club in football.Data.Division("talent"))
                 sheet.Line(Club(club.Id), [.. new[] { ("tessa", "Tessa"), ("tammo", "Tammo") }.Select(c =>
                     new Choice(string.Format(T("football.ui.begin"), Club(club.Id), c.Item2), new BeginFootballCareer(Me, c.Item1, club.Id)))]);
             return sheet;
@@ -47,6 +47,9 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         Sponsors(sheet, career);
         if (career.Cups > 0) sheet.Line(F("football.ui.cups", career.Cups));
         if (football.DueTie(career) is { } tie) sheet.Line(T(tie.Europe ? "football.ui.tie_europe" : "football.ui.tie_cup"));
+        if (career.SportsSeason != career.Season)
+            sheet.Line(T("football.ui.sportsday"), new Choice(T("football.ui.sportsday.go"), new PlaySportsDay(Me, []), career.InjuredDays == 0));
+        sheet.Line(F("football.ui.rank", T("football.rank.name." + FootballCareerSystem.Rank(career))));
         sheet.Heading(T("football.ui.train"));
         for (var i = 0; i < 5; i++)
             sheet.Line(F("football.ui.value", T("football.ui.attribute." + i), career.Attributes[i]),
