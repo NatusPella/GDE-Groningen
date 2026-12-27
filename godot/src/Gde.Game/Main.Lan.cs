@@ -114,7 +114,7 @@ public partial class Main
             else if (guest.TryGetMyVehicle(out var mine))
             {
                 var (throttle, steer, brake) = Driving();
-                Send(new DriveCommand(Me, throttle, steer, brake));
+                Send(new DriveCommand(Me, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, Sprint: Held("vehicle_boost")));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);
@@ -122,7 +122,7 @@ public partial class Main
             else
             {
                 if (_driving) (_walkX, _walkY, _walkZ, _driving) = (me.Position.X, me.Position.Y, me.Position.Height, false);
-                Send(new MoveCommand(Me, Focus, Math.PI / 2 - _heading));
+                Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
             }
         }
         _guestEvents.Clear();
@@ -150,7 +150,9 @@ public partial class Main
     private void DrawGuest()
     {
         if (!_guestEntered) return;
-        _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded);
+        var inCabin = InCabin && _lan!.Guest!.TryGetMyVehicle(out var mine) && Gde.Game.Driving.CockpitView.HasCabin(_session.VehicleCatalog[mine.Spec])
+            ? mine.Id.Value : 0;
+        _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), inCabin);
         _transit?.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
 
@@ -185,7 +187,7 @@ public partial class Main
         {
             if (Math.Abs(mine.Speed) >= 1.5) return null;
             if (status.Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
-            return Fuel() ?? (T("ui.exit"), () =>
+            return GarageStore() ?? Fuel() ?? (T("ui.exit"), () =>
             {
                 Send(new ExitVehicle(Me));
                 _audio?.PlayCarDoor(mine.Position);
@@ -194,6 +196,7 @@ public partial class Main
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
+        if (ParkingAction(at) is { } parking) return parking;
         if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
             return (T("ui.enter"), () =>
             {

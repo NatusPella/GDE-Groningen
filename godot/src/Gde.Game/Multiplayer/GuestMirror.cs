@@ -59,6 +59,21 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Craft.Pigeons.Mirror(me, play.Item2);
         session.Craft.Atc.Mirror(me, play.Item3);
         ReadBuses();
+        ReadSpikes();
+    }
+
+    private void ReadSpikes()
+    {
+        view.Ids(SpikesSection.Key_, _ids);
+        var strips = new List<Gde.Vehicles.VehicleSystem.SpikeStrip>();
+        foreach (var id in _ids)
+        {
+            if (!view.TryLatest(SpikesSection.Key_, id, out var data, out _)) continue;
+            var r = new PacketReader(data);
+            var at = r.Position();
+            strips.Add(new(at.X, at.Y, r.F32(), r.F32()));
+        }
+        session.Vehicles.MirrorSpikes(strips);
     }
 
     private void ReadBuses()

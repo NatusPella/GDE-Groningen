@@ -307,4 +307,23 @@ public static class GuestActionTests
         table.Mirror!.Restore();
         Check.That(table.Mine.Buses.Live is null, "the own source did not come back");
     }
+
+    [Test]
+    public static void GuestSwitchesTheirOwnLampsAndSeesSpikes()
+    {
+        var table = new Table();
+        var at = new WorldPos(213, 10);
+        table.Walk(at);
+        var car = table.Game.Vehicles.Spawn("mug", at.X + 1, at.Y, 0);
+        table.Client.Submit(new Gde.Vehicles.EnterVehicle(table.Guest, car.Id));
+        table.Client.Submit(new Gde.Vehicles.ToggleHazards(table.Guest));
+        table.Client.Submit(new Gde.Vehicles.ToggleHighBeam(table.Guest));
+        table.Run(2);
+        Check.That(car.Hazards && car.HighBeam, "the host did not switch the guest's lamps");
+        Check.That(table.Mine.Vehicles.VehicleOf(table.Guest) is { Hazards: true, HighBeam: true }, "the guest does not know the lamps");
+        table.Game.Simulation.Publish(new Gde.Vehicles.SpikesDropped(new WorldPos(at.X + 40, at.Y), 0));
+        table.Run(1);
+        Check.That(table.Mine.Vehicles.Spikes.Count == 1, "no spike strip on the guest");
+        Check.That(table.Heard<Gde.Vehicles.SpikesDropped>(_ => true), "no event");
+    }
 }

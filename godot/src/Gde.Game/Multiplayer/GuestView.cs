@@ -7,6 +7,9 @@ using Godot;
 
 namespace Gde.Game.Multiplayer;
 
+/// <summary>The clothes of the people in uniform, the same as the host draws them in.</summary>
+public readonly record struct GuestOutfits(Color PoliceShirt, Color WardenShirt, Color Trousers);
+
 /// <summary>What a guest sees: the host's world, a little in the past and interpolated.</summary>
 public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
@@ -100,7 +103,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     }
 
     /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
-    public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded)
+    public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
+        GuestOutfits outfits, long hidden = 0)
     {
         fleet.Begin();
         people.Begin();
@@ -114,8 +118,25 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         }
         client.View.Ids(SectionKeys.Police, _ids);
         foreach (var id in _ids)
-            if (TryPose(SectionKeys.Police, id, out var pose, out _))
-                fleet.Set(PoliceFleet + id, "politie", grounded(pose.Position), pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+        {
+            if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
+            if ((Gde.Police.PoliceUnitKind)rest.Byte() == Gde.Police.PoliceUnitKind.Foot)
+            {
+                people.Dress(PoliceFleet + id, outfits.PoliceShirt, outfits.Trousers);
+                people.Set(PoliceFleet + id, grounded(pose.Position), pose.Heading, 3, (int)id);
+            }
+            else fleet.Set(PoliceFleet + id, "politie", grounded(pose.Position), pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+        }
+        client.View.Ids(ExtraPeopleSection.Key_, _ids);
+        foreach (var id in _ids)
+        {
+            if (!TryPose(ExtraPeopleSection.Key_, id, out var pose, out var rest)) continue;
+            var seed = rest.I32();
+            var talking = rest.Bool();
+            if (id < ExtraPeopleSection.AngryDrivers) people.Dress(id, outfits.WardenShirt, outfits.Trousers);
+            people.Set(id, grounded(pose.Position), pose.Heading, rest.F32(), seed, Gde.Pedestrians.AgeGroup.Adult,
+                talking ? CharacterAction.Talk : CharacterAction.Move);
+        }
         client.View.Ids(SectionKeys.Walkers, _ids);
         foreach (var id in _ids)
         {
@@ -129,11 +150,15 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         foreach (var id in _ids)
         {
             if (!client.View.TrySample(SectionKeys.Vehicles, id, out var from, out var to, out var k)) continue;
+            if (id == hidden) continue;
             VehicleRecord a = VehicleRecord.Read(from), b = VehicleRecord.Read(to);
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
             var spec = catalog[b.Spec];
             if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
-            fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading, b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed);
+            fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading, b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
+                lights: ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
+                    | ((b.Lamps & 2) != 0 ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
+                    | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None));
         }
     }
 

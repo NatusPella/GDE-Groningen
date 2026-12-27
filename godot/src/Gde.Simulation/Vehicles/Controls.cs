@@ -32,6 +32,13 @@ public sealed partial class VehicleSystem
 
     public IReadOnlyList<SpikeStrip> Spikes => _strips;
 
+    /// <summary>A guest of a session shows the strips the host has.</summary>
+    public void MirrorSpikes(IReadOnlyList<SpikeStrip> strips)
+    {
+        _strips.Clear();
+        _strips.AddRange(strips);
+    }
+
     private bool HandleControls(ICommand command, SimContext context)
     {
         if (command is not (SetGearbox or ShiftGear or ToggleHighBeam or ToggleHazards)) return false;
