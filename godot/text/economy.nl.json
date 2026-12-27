@@ -644,5 +644,9 @@
  "economy.vehicle.wiekenwubbo.desc": "Tweezits helikopter. Landt op elk plat stuk: het weiland, een plat dak of je eigen helidek",
  "economy.vehicle.wiekenwubbo.name": "Wieken Wubbo",
  "economy.vehicle.zeilboot.desc": "Geen motor: zeil aanhalen met {Q}, vieren met {Z} en kruisen tegen de wind",
- "economy.vehicle.zeilboot.name": "Zeilboot Lekker Windje"
+ "economy.vehicle.zeilboot.name": "Zeilboot Lekker Windje",
+  "economy.machine.cultivator": "Cultivator",
+  "economy.machine.spuit": "Veldspuit",
+  "economy.reason.contract": "Contractbonus",
+  "economy.no.machine": "Dit kan alleen met je eigen werktuig"
 }

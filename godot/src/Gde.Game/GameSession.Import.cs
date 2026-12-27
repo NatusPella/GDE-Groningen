@@ -8,7 +8,7 @@ namespace Gde.Game;
 /// <summary>
 /// A game of the JavaScript version handed to the systems that own its parts, once per player. Everything only adds:
 /// a save made before this existed takes it over too, without losing what was earned since. The export itself stays
-/// in the save, so parts without a system here (farm, trades, fish book) are not lost either.
+/// in the save, so parts without a system here (rented land, yards, fish book) are not lost either.
 /// </summary>
 public sealed partial class GameSession
 {
@@ -47,12 +47,37 @@ public sealed partial class GameSession
         foreach (var house in Strings(game.Personal["gebieden"]?["huizen"]))
             if (house.StartsWith("h:", StringComparison.Ordinal)) economy.Property.ImportHouse(player, house[2..]);
         ImportBuildings(player, game);
-        Business.Loans.Import(player, (long)property.Debt);
+        var debt = (long)property.Debt;
+        if (game.Personal["boerderij"] is JsonObject farm)
+        {
+            economy.Farm.Import(player, farm, context.Tick);
+            debt += (long)Math.Clamp(Number(farm["boek"]?["lening"]?["schuld"]) ?? 0, 0, 1e7);
+            ImportFarmLand(player, farm["bedrijf"]?["percelen"] as JsonObject);
+        }
+        Business.Loans.Import(player, debt);
+        ImportCareers(player, game.Personal["loopbaan"]?["vakken"] as JsonObject);
 
         var shops = game.Unmodelled["shops"] as JsonObject;
         Wardrobe.ImportOldGame(player, shops?["kleding"], shops?["uiterlijk"], property.Outfits, anita);
 
         // the achievements follow by themselves: progress hears GameImported
+    }
+
+    // bought land of the farm; rented land has no rent here yet and stays in the kept export
+    private void ImportFarmLand(PlayerId player, JsonObject? parcels)
+    {
+        foreach (var (id, node) in parcels ?? [])
+        {
+            if (node?["status"] is not JsonValue status || !status.TryGetValue(out string? s) || s != "gekocht") continue;
+            if (PlaceCatalog.Parcels.FirstOrDefault(p => p.Id == id) is not { Offer: not Gde.Places.LandOffer.Start } p) continue;
+            Economy.Property.ImportParcel(player, id, p.Price, false, p.Kind, p.Ha);
+        }
+    }
+
+    private void ImportCareers(PlayerId player, JsonObject? trades)
+    {
+        foreach (var (trade, node) in trades ?? [])
+            Economy.Career.Import(player, trade, (long)(Number(node?["xp"]) ?? 0), Number(node?["n"]) ?? 0, Strings(node?["uniek"]));
     }
 
     private void ImportBuildings(PlayerId player, ImportedGame game)

@@ -113,5 +113,11 @@
   "businessui.land.leased": "{0} (verpacht)",
   "businessui.land.own_use": "{0} (zelf in gebruik)",
   "businessui.land.lease": "Verpacht",
-  "businessui.land.take_back": "Zelf gebruiken"
+  "businessui.land.take_back": "Zelf gebruiken",
+  "businessui.farm.do.cultivate": "Cultiveren",
+  "businessui.farm.do.spray": "Spuiten",
+  "businessui.farm.contracts": "Leveringscontracten",
+  "businessui.farm.contract.running": "{0}: {2} van {1} kg geleverd, bonus € {3}, nog {4} uur",
+  "businessui.farm.contract.offer": "{0}: lever {1} kg binnen {3} uur, bonus € {2}",
+  "businessui.farm.contract.take": "Aannemen"
 }

@@ -130,6 +130,18 @@ public sealed class CareerSystem(EconomyCatalog catalog, WalletSystem wallet) : 
         r.BestStreak = Math.Max(r.BestStreak, streak);
     }
 
+    /// <summary>A trade of an old game: what was earned there or since, whichever is more. Pays and announces nothing.</summary>
+    public void Import(PlayerId player, string trade, long xp, double count, IEnumerable<string> unique)
+    {
+        if (!catalog.Trades.ContainsKey(trade)) return;
+        var profile = Get(player);
+        if (!profile.Trades.TryGetValue(trade, out var t)) profile.Trades[trade] = t = new Trade();
+        t.Xp = (int)Math.Clamp(xp, t.Xp, _def.MaxXp);
+        if (double.IsFinite(count)) t.Count = Math.Clamp(count, t.Count, 1e7);
+        foreach (var place in unique)
+            if (place is { Length: > 0 and <= 60 } && t.Unique.Count < _def.MaxUnique) t.Unique.Add(place);
+    }
+
     public void Tick(SimContext context) { }
 
     public void On(IEvent happened, SimContext context)
