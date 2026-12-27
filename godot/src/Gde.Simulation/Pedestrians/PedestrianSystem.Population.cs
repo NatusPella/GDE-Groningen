@@ -30,6 +30,7 @@ public sealed partial class PedestrianSystem
         {
             for (var i = 0; i < _high; i++) Remove(i);
             Array.Fill(_scene, -1);
+            ResetLife();
             return;
         }
         for (var i = 0; i < _high; i++)
@@ -39,7 +40,13 @@ public sealed partial class PedestrianSystem
             if (d > DespawnRadius) Remove(i);
             else if (_role[i] is Role.Group or Role.Nightlife && context.Tick > _expires[i]) Disperse(i);
         }
-        if (_config.Vignettes) ManageVignettes(context);
+        if (_config.Vignettes)
+        {
+            ManageVignettes(context);
+            ManageDayEvents(context);
+        }
+        ManageCrowds();
+        ClaimResidents(context);
         BuildFoci();
         for (var f = 0; f < _foci; f++) ManageFocus(f, free, context);
     }

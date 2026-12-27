@@ -115,6 +115,7 @@ public sealed partial class GameSession
         RegisterParcels(index);
         Places = new PlacesSystem(PlaceCatalog);
         Simulation.Add(Places);
+        AddLife(dataDirectory);
 
         Business = BusinessModule.AddTo(Simulation, BusinessCatalog.Load(Data("business")), Economy.Wallet, new EconomyLand(Economy.Property));
         RegisterBusinesses(buildingIndex);

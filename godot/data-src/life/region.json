@@ -1,0 +1,661 @@
+{
+ "format": 1,
+ "regions": [
+  {
+   "id": "eemsdelta",
+   "name": "living.region.eemsdelta"
+  },
+  {
+   "id": "veenkolonien",
+   "name": "living.region.veenkolonien"
+  },
+  {
+   "id": "oldambt",
+   "name": "living.region.oldambt"
+  },
+  {
+   "id": "westerkwartier",
+   "name": "living.region.westerkwartier"
+  },
+  {
+   "id": "hogeland",
+   "name": "living.region.hogeland"
+  },
+  {
+   "id": "westerwolde",
+   "name": "living.region.westerwolde"
+  },
+  {
+   "id": "lauwerskust",
+   "name": "living.region.lauwerskust"
+  },
+  {
+   "id": "hunsingo",
+   "name": "living.region.hunsingo"
+  }
+ ],
+ "encounters": [
+  {
+   "id": "e-schipper",
+   "region": "eemsdelta",
+   "from": 6,
+   "to": 18,
+   "weight": 3,
+   "reward": 0,
+   "who": "living.meet.e-schipper.who",
+   "lines": [
+    "living.meet.e-schipper.0"
+   ]
+  },
+  {
+   "id": "e-keuken",
+   "region": "eemsdelta",
+   "from": 8,
+   "to": 20,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-keuken.who",
+   "lines": [
+    "living.meet.e-keuken.0"
+   ]
+  },
+  {
+   "id": "e-veenboer",
+   "region": "veenkolonien",
+   "from": 5,
+   "to": 14,
+   "weight": 3,
+   "reward": 5,
+   "who": "living.meet.e-veenboer.who",
+   "lines": [
+    "living.meet.e-veenboer.0"
+   ]
+  },
+  {
+   "id": "e-schuit",
+   "region": "veenkolonien",
+   "from": 10,
+   "to": 20,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-schuit.who",
+   "lines": [
+    "living.meet.e-schuit.0"
+   ]
+  },
+  {
+   "id": "e-graan",
+   "region": "oldambt",
+   "from": 7,
+   "to": 19,
+   "weight": 3,
+   "reward": 0,
+   "who": "living.meet.e-graan.who",
+   "lines": [
+    "living.meet.e-graan.0"
+   ]
+  },
+  {
+   "id": "e-molenaar",
+   "region": "oldambt",
+   "from": 9,
+   "to": 17,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-molenaar.who",
+   "lines": [
+    "living.meet.e-molenaar.0"
+   ]
+  },
+  {
+   "id": "e-koets",
+   "region": "westerkwartier",
+   "from": 9,
+   "to": 18,
+   "weight": 3,
+   "reward": 0,
+   "who": "living.meet.e-koets.who",
+   "lines": [
+    "living.meet.e-koets.0"
+   ]
+  },
+  {
+   "id": "e-wandelaar",
+   "region": "westerkwartier",
+   "from": 6,
+   "to": 21,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-wandelaar.who",
+   "lines": [
+    "living.meet.e-wandelaar.0"
+   ]
+  },
+  {
+   "id": "e-schaap",
+   "region": "hogeland",
+   "from": 0,
+   "to": 24,
+   "weight": 3,
+   "reward": 0,
+   "who": "living.meet.e-schaap.who",
+   "lines": [
+    "living.meet.e-schaap.0"
+   ]
+  },
+  {
+   "id": "e-gids",
+   "region": "hogeland",
+   "from": 10,
+   "to": 17,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-gids.who",
+   "lines": [
+    "living.meet.e-gids.0"
+   ]
+  },
+  {
+   "id": "e-avond-haven",
+   "region": "eemsdelta",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-avond-haven.who",
+   "lines": [
+    "living.meet.e-avond-haven.0"
+   ]
+  },
+  {
+   "id": "e-avond-diep",
+   "region": "veenkolonien",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-avond-diep.who",
+   "lines": [
+    "living.meet.e-avond-diep.0"
+   ]
+  },
+  {
+   "id": "e-avond-graan",
+   "region": "oldambt",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-avond-graan.who",
+   "lines": [
+    "living.meet.e-avond-graan.0"
+   ]
+  },
+  {
+   "id": "e-nacht",
+   "region": null,
+   "from": 22,
+   "to": 4,
+   "weight": 1,
+   "reward": 0,
+   "who": "living.meet.e-nacht.who",
+   "lines": [
+    "living.meet.e-nacht.0"
+   ]
+  },
+  {
+   "id": "e-kanaal",
+   "region": "westerwolde",
+   "from": 6,
+   "to": 18,
+   "weight": 3,
+   "reward": 0,
+   "who": "living.meet.e-kanaal.who",
+   "lines": [
+    "living.meet.e-kanaal.0"
+   ]
+  },
+  {
+   "id": "e-bourtange",
+   "region": "westerwolde",
+   "from": 9,
+   "to": 19,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-bourtange.who",
+   "lines": [
+    "living.meet.e-bourtange.0"
+   ]
+  },
+  {
+   "id": "e-avond-wolde",
+   "region": "westerwolde",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 5,
+   "who": "living.meet.e-avond-wolde.who",
+   "lines": [
+    "living.meet.e-avond-wolde.0"
+   ]
+  },
+  {
+   "id": "e-kotter",
+   "region": "lauwerskust",
+   "from": 6,
+   "to": 18,
+   "weight": 3,
+   "reward": 0,
+   "who": "living.meet.e-kotter.who",
+   "lines": [
+    "living.meet.e-kotter.0"
+   ]
+  },
+  {
+   "id": "e-wadloper",
+   "region": "lauwerskust",
+   "from": 8,
+   "to": 20,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-wadloper.who",
+   "lines": [
+    "living.meet.e-wadloper.0"
+   ]
+  },
+  {
+   "id": "e-avond-kust",
+   "region": "lauwerskust",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-avond-kust.who",
+   "lines": [
+    "living.meet.e-avond-kust.0"
+   ]
+  },
+  {
+   "id": "e-klei",
+   "region": "hunsingo",
+   "from": 6,
+   "to": 18,
+   "weight": 3,
+   "reward": 5,
+   "who": "living.meet.e-klei.who",
+   "lines": [
+    "living.meet.e-klei.0"
+   ]
+  },
+  {
+   "id": "e-wierde",
+   "region": "hunsingo",
+   "from": 9,
+   "to": 19,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-wierde.who",
+   "lines": [
+    "living.meet.e-wierde.0"
+   ]
+  },
+  {
+   "id": "e-avond-klei",
+   "region": "hunsingo",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-avond-klei.who",
+   "lines": [
+    "living.meet.e-avond-klei.0"
+   ]
+  },
+  {
+   "id": "e-avond-west",
+   "region": "westerkwartier",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-avond-west.who",
+   "lines": [
+    "living.meet.e-avond-west.0"
+   ]
+  },
+  {
+   "id": "e-avond-hog",
+   "region": "hogeland",
+   "from": 17,
+   "to": 23,
+   "weight": 2,
+   "reward": 0,
+   "who": "living.meet.e-avond-hog.who",
+   "lines": [
+    "living.meet.e-avond-hog.0"
+   ]
+  }
+ ],
+ "finds": [
+  {
+   "id": "v-eems-1",
+   "region": "eemsdelta",
+   "secret": false,
+   "x": 23542.6,
+   "y": -12944.1,
+   "r": 14,
+   "name": "living.find.v-eems-1.name",
+   "text": "living.find.v-eems-1.text"
+  },
+  {
+   "id": "v-eems-2",
+   "region": "eemsdelta",
+   "secret": false,
+   "x": 19426.1,
+   "y": -11807.2,
+   "r": 14,
+   "name": "living.find.v-eems-2.name",
+   "text": "living.find.v-eems-2.text"
+  },
+  {
+   "id": "v-eems-3",
+   "region": "eemsdelta",
+   "secret": false,
+   "x": 23073.4,
+   "y": -12756,
+   "r": 14,
+   "name": "living.find.v-eems-3.name",
+   "text": "living.find.v-eems-3.text"
+  },
+  {
+   "id": "g-eems",
+   "region": "eemsdelta",
+   "secret": true,
+   "x": 19272.3,
+   "y": -11897.6,
+   "r": 10,
+   "name": "living.find.g-eems.name",
+   "text": "living.find.g-eems.text"
+  },
+  {
+   "id": "v-veen-1",
+   "region": "veenkolonien",
+   "secret": false,
+   "x": 21037.4,
+   "y": 12222.7,
+   "r": 14,
+   "name": "living.find.v-veen-1.name",
+   "text": "living.find.v-veen-1.text"
+  },
+  {
+   "id": "v-veen-2",
+   "region": "veenkolonien",
+   "secret": false,
+   "x": 21332.6,
+   "y": 12311.2,
+   "r": 14,
+   "name": "living.find.v-veen-2.name",
+   "text": "living.find.v-veen-2.text"
+  },
+  {
+   "id": "v-veen-3",
+   "region": "veenkolonien",
+   "secret": false,
+   "x": 13893.7,
+   "y": 6142.5,
+   "r": 14,
+   "name": "living.find.v-veen-3.name",
+   "text": "living.find.v-veen-3.text"
+  },
+  {
+   "id": "g-veen",
+   "region": "veenkolonien",
+   "secret": true,
+   "x": 23344.5,
+   "y": 13298.8,
+   "r": 12,
+   "name": "living.find.g-veen.name",
+   "text": "living.find.g-veen.text"
+  },
+  {
+   "id": "v-old-1",
+   "region": "oldambt",
+   "secret": false,
+   "x": 31659.6,
+   "y": 7705.5,
+   "r": 14,
+   "name": "living.find.v-old-1.name",
+   "text": "living.find.v-old-1.text"
+  },
+  {
+   "id": "v-old-2",
+   "region": "oldambt",
+   "secret": false,
+   "x": 31541.5,
+   "y": 7808.4,
+   "r": 14,
+   "name": "living.find.v-old-2.name",
+   "text": "living.find.v-old-2.text"
+  },
+  {
+   "id": "v-old-3",
+   "region": "oldambt",
+   "secret": false,
+   "x": 32240.9,
+   "y": 7079.9,
+   "r": 14,
+   "name": "living.find.v-old-3.name",
+   "text": "living.find.v-old-3.text"
+  },
+  {
+   "id": "g-old",
+   "region": "oldambt",
+   "secret": true,
+   "x": 33496.7,
+   "y": 8239.8,
+   "r": 12,
+   "name": "living.find.g-old.name",
+   "text": "living.find.g-old.text"
+  },
+  {
+   "id": "v-west-1",
+   "region": "westerkwartier",
+   "secret": false,
+   "x": -12481.1,
+   "y": 6429,
+   "r": 14,
+   "name": "living.find.v-west-1.name",
+   "text": "living.find.v-west-1.text"
+  },
+  {
+   "id": "v-west-2",
+   "region": "westerkwartier",
+   "secret": false,
+   "x": -12267.6,
+   "y": 6195.6,
+   "r": 14,
+   "name": "living.find.v-west-2.name",
+   "text": "living.find.v-west-2.text"
+  },
+  {
+   "id": "v-west-3",
+   "region": "westerkwartier",
+   "secret": false,
+   "x": -12985.7,
+   "y": 6016.3,
+   "r": 14,
+   "name": "living.find.v-west-3.name",
+   "text": "living.find.v-west-3.text"
+  },
+  {
+   "id": "g-west",
+   "region": "westerkwartier",
+   "secret": true,
+   "x": -12807.8,
+   "y": 5824.6,
+   "r": 10,
+   "name": "living.find.g-west.name",
+   "text": "living.find.g-west.text"
+  },
+  {
+   "id": "v-hog-1",
+   "region": "hogeland",
+   "secret": false,
+   "x": 7026.3,
+   "y": -21336.7,
+   "r": 14,
+   "name": "living.find.v-hog-1.name",
+   "text": "living.find.v-hog-1.text"
+  },
+  {
+   "id": "v-hog-2",
+   "region": "hogeland",
+   "secret": false,
+   "x": 7427.7,
+   "y": -21945,
+   "r": 14,
+   "name": "living.find.v-hog-2.name",
+   "text": "living.find.v-hog-2.text"
+  },
+  {
+   "id": "v-hog-3",
+   "region": "hogeland",
+   "secret": false,
+   "x": 7956.2,
+   "y": -22511.1,
+   "r": 14,
+   "name": "living.find.v-hog-3.name",
+   "text": "living.find.v-hog-3.text"
+  },
+  {
+   "id": "g-hog",
+   "region": "hogeland",
+   "secret": true,
+   "x": 5951.8,
+   "y": -23043,
+   "r": 12,
+   "name": "living.find.g-hog.name",
+   "text": "living.find.g-hog.text"
+  },
+  {
+   "id": "v-wolde-1",
+   "region": "westerwolde",
+   "secret": false,
+   "x": 26270.7,
+   "y": 25168.2,
+   "r": 14,
+   "name": "living.find.v-wolde-1.name",
+   "text": "living.find.v-wolde-1.text"
+  },
+  {
+   "id": "v-wolde-2",
+   "region": "westerwolde",
+   "secret": false,
+   "x": 42363.9,
+   "y": 22723.2,
+   "r": 14,
+   "name": "living.find.v-wolde-2.name",
+   "text": "living.find.v-wolde-2.text"
+  },
+  {
+   "id": "v-wolde-3",
+   "region": "westerwolde",
+   "secret": false,
+   "x": 33978.9,
+   "y": 37564,
+   "r": 14,
+   "name": "living.find.v-wolde-3.name",
+   "text": "living.find.v-wolde-3.text"
+  },
+  {
+   "id": "g-wolde",
+   "region": "westerwolde",
+   "secret": true,
+   "x": 42198,
+   "y": 22805.2,
+   "r": 12,
+   "name": "living.find.g-wolde.name",
+   "text": "living.find.g-wolde.text"
+  },
+  {
+   "id": "v-kust-1",
+   "region": "lauwerskust",
+   "secret": false,
+   "x": -17957.1,
+   "y": -12368,
+   "r": 14,
+   "name": "living.find.v-kust-1.name",
+   "text": "living.find.v-kust-1.text"
+  },
+  {
+   "id": "v-kust-2",
+   "region": "lauwerskust",
+   "secret": false,
+   "x": -24390.8,
+   "y": -20255.8,
+   "r": 14,
+   "name": "living.find.v-kust-2.name",
+   "text": "living.find.v-kust-2.text"
+  },
+  {
+   "id": "v-kust-3",
+   "region": "lauwerskust",
+   "secret": false,
+   "x": -7409.6,
+   "y": -20016.7,
+   "r": 14,
+   "name": "living.find.v-kust-3.name",
+   "text": "living.find.v-kust-3.text"
+  },
+  {
+   "id": "g-kust",
+   "region": "lauwerskust",
+   "secret": true,
+   "x": -22585.1,
+   "y": -17547.4,
+   "r": 12,
+   "name": "living.find.g-kust.name",
+   "text": "living.find.g-kust.text"
+  },
+  {
+   "id": "v-hun-1",
+   "region": "hunsingo",
+   "secret": false,
+   "x": -3402.4,
+   "y": -12411.9,
+   "r": 14,
+   "name": "living.find.v-hun-1.name",
+   "text": "living.find.v-hun-1.text"
+  },
+  {
+   "id": "v-hun-2",
+   "region": "hunsingo",
+   "secret": false,
+   "x": 2253.5,
+   "y": -8983.2,
+   "r": 14,
+   "name": "living.find.v-hun-2.name",
+   "text": "living.find.v-hun-2.text"
+  },
+  {
+   "id": "v-hun-3",
+   "region": "hunsingo",
+   "secret": false,
+   "x": 8700.9,
+   "y": -6439.1,
+   "r": 14,
+   "name": "living.find.v-hun-3.name",
+   "text": "living.find.v-hun-3.text"
+  },
+  {
+   "id": "g-hun",
+   "region": "hunsingo",
+   "secret": true,
+   "x": -1846.1,
+   "y": -10933.9,
+   "r": 12,
+   "name": "living.find.g-hun.name",
+   "text": "living.find.g-hun.text"
+  }
+ ]
+}
