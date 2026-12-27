@@ -238,7 +238,8 @@ static Details LoadDetails(string? file, string? game, string input, bool cityOn
         var export = Path.GetTempFileName();
         try
         {
-            var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts };
+            var arguments = new List<string> { "--max-old-space-size=12000", script, input, export, "--counts=" + counts,
+                "--rotors=" + Path.GetFullPath(Path.Combine(output, "rotors.json")) };
             if (cityOnly) arguments.Add("--city");
             using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
             node.WaitForExit();
