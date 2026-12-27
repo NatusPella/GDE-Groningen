@@ -57,7 +57,8 @@ public sealed partial class FigurePreview : SubViewportContainer
     {
         Stretch = true;
         MouseFilter = MouseFilterEnum.Ignore;
-        var view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X };
+        var view = new SubViewport { OwnWorld3D = true };
+        Atmosphere.EdgeSmoothing.Apply(view);
         AddChild(view);
         view.AddChild(new WorldEnvironment
         {

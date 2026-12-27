@@ -15,6 +15,7 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
         Stretch = true;
         CustomMinimumSize = new Vector2(0, 240);
         var viewport = new SubViewport { OwnWorld3D = true, TransparentBg = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        Atmosphere.EdgeSmoothing.Apply(viewport);
         AddChild(viewport);
         viewport.AddChild(_turntable);
         var paint = Models.DefaultPaint(spec);

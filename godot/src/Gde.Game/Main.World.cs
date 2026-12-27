@@ -36,11 +36,16 @@ public partial class Main
     private CountrysideView _countrysideView = null!;
     private TransitScene? _transit;
     private double _thunderIn = -1, _thunderDistance;
+    private bool _fixedEdges;
 
     private void SetupScene(Dictionary<string, string> args)
     {
         Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
         var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
+        Gde.Settings.GameSettings.DefaultEdges = EdgeSmoothing.Recommended();
+        _fixedEdges = Enum.TryParse<Gde.Settings.EdgeMode>(args.GetValueOrDefault("--edges"), true, out var edges);
+        EdgeSmoothing.Use(_fixedEdges ? edges : Gde.Settings.GameSettings.DefaultEdges, GetViewport());
+        GetTree().NodeAdded += EdgeSmoothing.Prepare;
         // before anything loads a shader that reads the weather
         _atmosphere = new AtmosphereDirector(quality);
         AddChild(_atmosphere);
