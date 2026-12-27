@@ -54,7 +54,12 @@ public static class CareerRankTests
         var player = football.Squad(One, seller.Owned!)[0];
         var (sellerCash, buyerCash) = (seller.ClubCash, buyer.ClubCash);
         bed.Send(new OfferClubTrade(One, Two, player.Id, 100));
-        bed.Send(new AnswerClubTrade(Two, true));
+        // the offer changes just before the yes: that yes buys nothing
+        bed.Send(new OfferClubTrade(One, Two, player.Id, 500));
+        bed.Send(new AnswerClubTrade(Two, true, One.Value, player.Id, 100));
+        Check.Equal(buyerCash, buyer.ClubCash);
+        bed.Send(new OfferClubTrade(One, Two, player.Id, 100));
+        bed.Send(new AnswerClubTrade(Two, true, One.Value, player.Id, 100));
         Check.Equal(sellerCash + 90, seller.ClubCash);
         Check.Equal(buyerCash - 100, buyer.ClubCash);
         Check.That(!football.Squad(One, seller.Owned!).Any(p => p.Id == player.Id), "gone");

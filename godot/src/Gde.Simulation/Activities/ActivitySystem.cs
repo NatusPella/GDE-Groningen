@@ -42,6 +42,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         public readonly ulong Seed = seed;
         public readonly List<Participant> Players = new(8);
         public bool Running;
+        /// <summary>Who started it, and so who paid the fee: they may have left before it begins.</summary>
+        public PlayerId Starter;
         public ActivityArena? Arena;
         public double Lobby = InviteSeconds;
     }
@@ -189,7 +191,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (!RuleBook.ValidOption(def, data, start.Option)) { Refuse(player.Id, def.Id, "unknown", context); return; }
         if (!CanEnter(def, player, start.Difficulty, context)) return;
 
-        var session = new Session(def, start.Option, context.Random.Next());
+        var session = new Session(def, start.Option, context.Random.Next()) { Starter = player.Id };
         session.Players.Add(new Participant(player.Id, start.Difficulty) { State = State.Playing });
         _sessions.Add(session);
         if (def.Together != Together.Solo)
@@ -231,10 +233,19 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     {
         session.Players.RemoveAll(p => p.State == State.Invited);
         if (session.Players.Count == 0) { _sessions.Remove(session); return; }
-        session.Running = true;
         var shared = session.Players.Count > 1;
-        if (shared && GroupRidesFree(session.Definition))
-            wallet.Earn(session.Players[0].Id, session.Definition.Fee, Fee, context);
+        if (GroupRidesFree(session.Definition))
+        {
+            // a group rides free; an invited player who is left alone pays after all
+            if (shared) wallet.Earn(session.Starter, session.Definition.Fee, Fee, context);
+            else if (session.Players[0].Id != session.Starter && !wallet.TrySpend(session.Players[0].Id, session.Definition.Fee, Fee, context))
+            {
+                Refuse(session.Players[0].Id, session.Definition.Id, "no_money", context);
+                _sessions.Remove(session);
+                return;
+            }
+        }
+        session.Running = true;
         var setup = new RunSetup(session.Definition, data, Difficulty.Normal, session.Option, session.Seed, _world)
         {
             Starter = session.Players[0].Id,

@@ -53,8 +53,8 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         sheet.Line(F("football.ui.rank", T("football.rank.name." + FootballCareerSystem.Rank(career))));
         if (career.Incoming is { } bid)
             sheet.Line(F("football.ui.trade_offered", bid.Name, bid.Price),
-                new Choice(T("football.ui.accept"), new AnswerClubTrade(Me, true), bid.Price <= career.ClubCash),
-                new Choice(T("football.ui.trade_decline"), new AnswerClubTrade(Me, false)));
+                new Choice(T("football.ui.accept"), new AnswerClubTrade(Me, true, bid.From, bid.Id, bid.Price), bid.Price <= career.ClubCash),
+                new Choice(T("football.ui.trade_decline"), new AnswerClubTrade(Me, false, bid.From, bid.Id, bid.Price)));
         sheet.Heading(T("football.ui.train"));
         for (var i = 0; i < 5; i++)
             sheet.Line(F("football.ui.value", T("football.ui.attribute." + i), career.Attributes[i]),

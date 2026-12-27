@@ -10,7 +10,8 @@ public sealed record PlaySportsDay(PlayerId Player, double[] Scores) : ICommand;
 public sealed record RenewFootballer(PlayerId Player, string Id, int Seasons = 1) : ICommand;
 /// <summary>Offer one of your club's players to the club of another player, for club money.</summary>
 public sealed record OfferClubTrade(PlayerId Player, PlayerId To, string Id, long Price) : ICommand;
-public sealed record AnswerClubTrade(PlayerId Player, bool Accept) : ICommand;
+/// <summary>The answer names the offer it was given to, so a newer one cannot slip in under a "yes".</summary>
+public sealed record AnswerClubTrade(PlayerId Player, bool Accept, int From, string Id, long Price) : ICommand;
 
 /// <summary>An offer waiting for an answer.</summary>
 public sealed record ClubOffer(int From, string Id, string Name, long Price);
@@ -185,7 +186,11 @@ public sealed partial class FootballCareerSystem
 
     private void Answer(FootballCareer buyer, AnswerClubTrade a, SimContext context)
     {
-        if (buyer.Incoming is not { } trade) { Refuse(a.Player, "no_offer", context); return; }
+        if (buyer.Incoming is not { } trade || trade.From != a.From || trade.Id != a.Id || trade.Price != a.Price)
+        {
+            Refuse(a.Player, "no_offer", context);
+            return;
+        }
         buyer.Incoming = null;
         var from = new PlayerId(trade.From);
         if (Career(from) is not { Owned: { } owned } seller || buyer.Owned is null
