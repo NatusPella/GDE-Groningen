@@ -25,6 +25,7 @@ public partial class Hud
     private Label _captionLines = null!;
     private Panel _dot = null!;
     private int _captionsShown = -1;
+    private bool _filming;
     private VBoxContainer _subtitles = null!;
     private WorldPos? _walked;
     private string? _spokenGoal, _spokenPrompt, _focusSetting;
@@ -81,13 +82,25 @@ public partial class Hud
         // high contrast: white on a solid plate with heavier letters
         _subtitle.AddThemeColorOverride("font_color", settings.SubtitleContrast ? Colors.White : UiTheme.Paper);
         _subtitle.AddThemeFontOverride("font", settings.SubtitleContrast ? UiTheme.BodyBold : UiTheme.Condensed);
-        var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.55f, SubtitleBack.Full => 1f, _ => 0f };
+        Plate(settings);
+        if (!settings.Lessons) _hints.Clear();
+        _dot.Visible = settings.CentreDot;
+    }
+
+    /// <summary>Over the picture of a film a line always has a plate, a soft one at least.</summary>
+    public void FilmSubtitles(bool filming)
+    {
+        _filming = filming;
+        Plate(_settings.Current);
+    }
+
+    private void Plate(GameSettings settings)
+    {
+        var alpha = settings.SubtitleContrast ? 1f : settings.SubtitleBack switch { SubtitleBack.Soft => 0.55f, SubtitleBack.Full => 1f, _ => _filming ? 0.55f : 0f };
         var box = new StyleBoxFlat { BgColor = new Color(settings.SubtitleContrast ? Colors.Black : UiTheme.Ink, alpha) };
         box.SetCornerRadiusAll(6);
         box.SetContentMarginAll(8);
         _subtitle.AddThemeStyleboxOverride("normal", box);
-        if (!settings.Lessons) _hints.Clear();
-        _dot.Visible = settings.CentreDot;
     }
 
     /// <summary>A spoken line, with the Dutch under a Gronings or Frisian one.</summary>

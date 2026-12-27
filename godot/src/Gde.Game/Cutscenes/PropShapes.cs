@@ -52,7 +52,8 @@ public static class PropShapes
         "fietsenrek" => [B(1.8f, 0.05f, 0.05f, 0.4f, Steel), .. Enumerable.Range(-2, 5).Select(i => B(0.05f, 0.45f, 0.5f, 0.23f, Steel, i * 0.4f))],
         "matras" => [B(1.5f, 0.22f, 2.0f, 0.11f, Cream), B(0.6f, 0.1f, 0.35f, 0.27f, White, z: 0.75f)],
         "deken" => [B(1.2f, 0.07f, 1.6f, 0.04f, Red), B(1.2f, 0.02f, 0.2f, 0.09f, Cream, z: 0.5f)],
-        "duif" => [B(0.16f, 0.15f, 0.28f, 0.1f, 0x8c92a0), O(0.11f, 0.22f, 0x6f7688, z: 0.13f), B(0.55f, 0.02f, 0.14f, 0.15f, 0x737985), B(0.03f, 0.02f, 0.06f, 0.21f, Yellow, z: 0.2f), B(0.14f, 0.02f, 0.14f, 0.1f, 0x555b66, z: -0.18f)],
+        // wings folded along the body; in flight the view spreads them
+        "duif" => [B(0.12f, 0.11f, 0.22f, 0.08f, 0x8c92a0), O(0.085f, 0.17f, 0x6f7688, z: 0.11f), B(0.02f, 0.07f, 0.18f, 0.09f, 0x737985, -0.07f, -0.02f), B(0.02f, 0.07f, 0.18f, 0.09f, 0x737985, 0.07f, -0.02f), B(0.025f, 0.015f, 0.045f, 0.165f, Yellow, z: 0.165f), B(0.1f, 0.02f, 0.1f, 0.08f, 0x555b66, z: -0.15f)],
         "kat" => [B(0.18f, 0.18f, 0.4f, 0.2f, 0xc8781f), O(0.17f, 0.36f, 0xd2852a, z: 0.22f), B(0.04f, 0.06f, 0.03f, 0.46f, 0xc8781f, -0.05f, 0.22f), B(0.04f, 0.06f, 0.03f, 0.46f, 0xc8781f, 0.05f, 0.22f), B(0.05f, 0.3f, 0.05f, 0.38f, 0xc8781f, z: -0.22f), .. Legs(0.18f, 0.36f, 0.12f, 0xd2852a, 0.05f)],
         "koe" => [B(0.7f, 0.75f, 1.6f, 1.0f, White), B(0.71f, 0.45f, 0.6f, 1.1f, Black, z: 0.2f), B(0.71f, 0.3f, 0.35f, 0.9f, Black, z: -0.55f), B(0.42f, 0.42f, 0.5f, 1.35f, White, z: 1.0f), B(0.3f, 0.2f, 0.12f, 1.22f, 0xd9a0a0, z: 1.29f), B(0.6f, 0.06f, 0.06f, 1.6f, Cream, z: 0.92f), B(0.3f, 0.15f, 0.3f, 0.58f, 0xe2a5a5, z: -0.35f), .. Legs(0.62f, 1.45f, 0.65f, Black, 0.16f)],
         "schaap" => [B(0.55f, 0.55f, 0.9f, 0.7f, 0xdedacb), B(0.25f, 0.28f, 0.3f, 0.92f, Dark, z: 0.55f), .. Legs(0.48f, 0.8f, 0.45f, Dark, 0.1f)],

@@ -68,6 +68,8 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
         Add("gde_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(0.76f, 0.64f, 0.07f, 0.22f));
         Add("gde_focus", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
+        foreach (var film in (ReadOnlySpan<string>)["gde_film_eye", "gde_film_a", "gde_film_b", "gde_film_c"])
+            Add(film, RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
         for (var i = 0; i < 4; i++)
         {
             Add("gde_push" + i, RenderingServer.GlobalShaderParameterType.Vec4, Vector4.Zero);
