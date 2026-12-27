@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Net;
+using Gde.Transit;
 
 namespace Gde.Atlas;
 
@@ -14,8 +15,11 @@ public sealed record WaypointReached(PlayerId Player) : IEvent;
 /// <summary>Sent by the client that sees its player arrive.</summary>
 public sealed record ArriveAtWaypoint(PlayerId Player) : ICommand;
 
-/// <summary>The group decided to travel; the client of this player moves to the position.</summary>
-public sealed record Travelled(PlayerId Player, WorldPos To) : IEvent;
+/// <summary>
+/// The group decided to travel; the client of this player moves to the position. A ride has where it started, how
+/// you ride and how long it takes, for the picture of the ride.
+/// </summary>
+public sealed record Travelled(PlayerId Player, WorldPos To, WorldPos From = default, string Mode = "", double Seconds = 0) : IEvent;
 
 public sealed record TravelRefused(PlayerId Player, TextKey Reason) : IEvent;
 
@@ -54,6 +58,17 @@ public sealed class MapSystem : ISystem
 
     public static string TravelToWaypointTopic => OwnWaypoint;
 
+    /// <summary>The topic of a trip with a means of transport.</summary>
+    public static string With(string topic, RideMode mode) => $"{topic}|{mode}";
+
+    /// <summary>The ways from here to there; with a wallet, everyone pays for their own ticket.</summary>
+    public Func<WorldPos, WorldPos, IReadOnlyList<TravelOption>>? Rides { get; set; }
+
+    public IWallet? Wallet { get; set; }
+
+    /// <summary>Moves the clock on by the travel time; only used when one player is in the game.</summary>
+    public Action<double>? PassTime { get; set; }
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)
@@ -91,12 +106,15 @@ public sealed class MapSystem : ISystem
     public void On(IEvent happened, SimContext context)
     {
         if (happened is not VoteResolved { Kind: VoteKind.Group, Outcome: VoteOutcome.Yes } vote || !vote.Topic.StartsWith(TravelPrefix)) return;
-        if (Target(vote.Proposer, vote.Topic) is not { } target)
+        var parts = vote.Topic.Split('|');
+        if (Target(vote.Proposer, parts[0]) is not { } target)
         {
             context.Publish(new TravelRefused(vote.Proposer, new TextKey("map.travel.unknown")));
             return;
         }
+        RideMode? mode = parts.Length > 1 && Enum.TryParse<RideMode>(parts[1], out var chosen) ? chosen : null;
         var arrived = 0;
+        double longest = 0;
         for (var i = 0; i < context.Players.Count; i++)
         {
             var player = context.Players[i];
@@ -106,11 +124,31 @@ public sealed class MapSystem : ISystem
                 context.Publish(new TravelRefused(player.Id, why));
                 continue;
             }
+            var from = player.Position;
+            var seconds = 0.0;
+            if (mode is { } ride)
+            {
+                var option = Rides?.Invoke(from, target).FirstOrDefault(o => o.Mode == ride);
+                if (option is null || option.Blocked is not null)
+                {
+                    context.Publish(new TravelRefused(player.Id, option?.Blocked ?? new TextKey("map.travel.no_ride")));
+                    continue;
+                }
+                if (Wallet is not null && !Wallet.TrySpend(player.Id, option.Price, new TextKey("map.travel.reason"), context))
+                {
+                    context.Publish(new TravelRefused(player.Id, new TextKey("map.travel.no_money")));
+                    continue;
+                }
+                seconds = option.Seconds;
+                longest = Math.Max(longest, seconds);
+            }
             // side by side, not on top of each other
             var to = new WorldPos(target.X + arrived++ * 1.5, target.Y);
             player.Position = to;
-            context.Publish(new Travelled(player.Id, to));
+            context.Publish(new Travelled(player.Id, to, from, mode?.ToString() ?? "", seconds));
         }
+        // the clock is everybody's: it only jumps for someone playing alone
+        if (longest > 0 && context.Players.Count(p => p.Connected) == 1) PassTime?.Invoke(longest);
     }
 
     private WorldPos? Target(PlayerId proposer, string topic)

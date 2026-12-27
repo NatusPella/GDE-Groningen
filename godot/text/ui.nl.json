@@ -152,5 +152,6 @@
   "ui.compass.south": "zuid",
   "ui.compass.southwest": "zuidwest",
   "ui.compass.west": "west",
-  "ui.compass.northwest": "noordwest"
+  "ui.compass.northwest": "noordwest",
+  "ui.settings.live": "Live treinen en bussen ophalen"
 }
