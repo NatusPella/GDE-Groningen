@@ -11,7 +11,7 @@ const js = (f) => import(new URL('game/js/' + f, root));
 const json = (f) => JSON.parse(readFileSync(new URL(f, root)));
 const akte1 = await js('cutscenes_akte1.js');
 for (const f of readdirSync(new URL('game/js/', root)).filter((f) => /^cutscenes_.*\.js$/.test(f))) await js(f);
-const { openingActs, flatScene, missionScene, quickScene, sceneSpec } = { ...await js('cutscenes.js'), ...akte1 };
+const { openingActs, flatScene, missionScene, quickScene, sceneSpec } = { ...(await js('cutscenes.js')), ...akte1 };
 const { calmShots } = await js('cineshots.js');
 const { SPECS, MORE_SPECS } = akte1;
 const { sceneIdsFor } = await js('cutpreview.js');
@@ -25,7 +25,8 @@ const { isClip } = await js('poseclips.js');
 
 const ACTS = [1, 2, 3, 4, 5, 6];
 const acts = ACTS.map((n) => ({
-  n, steps: json(`godot/data-src/story/act${n}.json`).steps,
+  n,
+  steps: json(`godot/data-src/story/act${n}.json`).steps,
   scenes: json(`godot/data-src/story/dialogue.act${n}.json`).scenes,
 }));
 const dialogue = new Map(acts.flatMap((a) => a.scenes.map((s) => [s.id, s])));
@@ -33,7 +34,8 @@ const texts = json('godot/text/story.nl.json');
 
 // the buildings of the world, read per tile as they are asked for
 const worldDir = process.env.GDE_WORLD;
-if (!worldDir || !existsSync(join(worldDir, 'index.json'))) throw new Error('set GDE_WORLD to a built world (directory with index.json)');
+if (!worldDir || !existsSync(join(worldDir, 'index.json')))
+  throw new Error('set GDE_WORLD to a built world (directory with index.json)');
 const tileRefs = new Map();
 for (const name of ['index.json', 'index-provincie.json']) {
   if (!existsSync(join(worldDir, name))) continue;
@@ -50,13 +52,25 @@ function buildingsOf(i, j) {
   const ref = tileRefs.get(key);
   let list = [];
   if (ref) {
-    const bytes = Buffer.alloc(ref.len), fd = openSync(ref.file);
+    const bytes = Buffer.alloc(ref.len),
+      fd = openSync(ref.file);
     readSync(fd, bytes, 0, ref.len, ref.off);
     closeSync(fd);
-    const rows = Object.values(decodeBlob(new Uint8Array(inflateRawSync(bytes))).sections).find((q) => q.type === SECTION.BUILDINGS)?.rows || [];
+    const rows =
+      Object.values(decodeBlob(new Uint8Array(inflateRawSync(bytes))).sections).find(
+        (q) => q.type === SECTION.BUILDINGS,
+      )?.rows || [];
     list = rows.map((b) => {
-      const xs = b.pts.map((p) => p[0]), ys = b.pts.map((p) => p[1]);
-      return { pts: b.pts, top: (b.h || 3) * 3.1 + 3.5, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+      const xs = b.pts.map((p) => p[0]),
+        ys = b.pts.map((p) => p[1]);
+      return {
+        pts: b.pts,
+        top: (b.h || 3) * 3.1 + 3.5,
+        x0: Math.min(...xs),
+        x1: Math.max(...xs),
+        y0: Math.min(...ys),
+        y1: Math.max(...ys),
+      };
     });
   }
   tiles.set(key, list);
@@ -65,16 +79,22 @@ function buildingsOf(i, j) {
 function inside(x, y, pts) {
   let odd = false;
   for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
-    if ((pts[a][1] > y) !== (pts[b][1] > y) && x < (pts[b][0] - pts[a][0]) * (y - pts[a][1]) / (pts[b][1] - pts[a][1]) + pts[a][0]) odd = !odd;
+    if (
+      pts[a][1] > y !== pts[b][1] > y &&
+      x < ((pts[b][0] - pts[a][0]) * (y - pts[a][1])) / (pts[b][1] - pts[a][1]) + pts[a][0]
+    )
+      odd = !odd;
   }
   return odd;
 }
 // as roofAt (camerapath.js): the city's storeys, 3.1 m each
 function solid(x, y, z) {
-  const ti = Math.floor((x - 330) / 1000), tj = Math.floor((y - 75) / 1000);
+  const ti = Math.floor((x - 330) / 1000),
+    tj = Math.floor((y - 75) / 1000);
   for (let i = ti - 1; i <= ti + 1; i++) {
     for (let j = tj - 1; j <= tj + 1; j++) {
-      for (const b of buildingsOf(i, j)) if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && z - 0.2 < b.top && inside(x, y, b.pts)) return true;
+      for (const b of buildingsOf(i, j))
+        if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && z - 0.2 < b.top && inside(x, y, b.pts)) return true;
     }
   }
   return false;
@@ -91,27 +111,37 @@ for (const m of table.slice(0, table.indexOf('\n};')).matchAll(/^  (\w+): \{.*?n
 const PAIR = { tammo: 0x2f6f9f, anita: 0xb23a48 };
 const colour = (n) => '#' + n.toString(16).padStart(6, '0');
 const shirtOf = (look, id) => {
-  if (typeof look === 'string') return colour(PAIR[look] ?? (looks[look]?.shirt) ?? 0x6a7280);
+  if (typeof look === 'string') return colour(PAIR[look] ?? looks[look]?.shirt ?? 0x6a7280);
   return colour(look?.shirt ?? [0x4a5a3a, 0x7a3f8f, 0x56709e, 0x8a5a2a, 0x2e7d4f][id.length % 5]);
 };
 
 const nameKeys = {};
-const cardKey = (text) => nameKeys[text] ??= 'cutscenes.card.' + (Object.keys(nameKeys).length + 1);
+const cardKey = (text) => (nameKeys[text] ??= 'cutscenes.card.' + (Object.keys(nameKeys).length + 1));
 
 // the concatenated lines of a group, as the JavaScript timeline() gives them (seconds come from the clips)
 function timeline(ids, lead) {
   let at = lead;
-  return ids.flatMap((id) => dialogue.get(id).lines.map((l, line) => {
-    const out = { scene: id, line, speaker: texts[l.speaker] ?? l.speaker, text: texts[l.text] ?? '', at, dur: l.seconds };
-    at += l.seconds + 0.1;
-    return out;
-  }));
+  return ids.flatMap((id) =>
+    dialogue.get(id).lines.map((l, line) => {
+      const out = {
+        scene: id,
+        line,
+        speaker: texts[l.speaker] ?? l.speaker,
+        text: texts[l.text] ?? '',
+        at,
+        dur: l.seconds,
+      };
+      at += l.seconds + 0.1;
+      return out;
+    }),
+  );
 }
 const round = (n) => Math.round(n * 1000) / 1000;
-const speakerNames = (lines) => lines.map((l) => {
-  const npc = Object.values(looks).find((q) => q.name === l.speaker || q.name.split(' ')[0] === l.speaker);
-  return { ...l, speaker: npc ? npc.name : l.speaker };
-});
+const speakerNames = (lines) =>
+  lines.map((l) => {
+    const npc = Object.values(looks).find((q) => q.name === l.speaker || q.name.split(' ')[0] === l.speaker);
+    return { ...l, speaker: npc ? npc.name : l.speaker };
+  });
 
 function compile(id, ids, def, lines, duration, extra = {}) {
   const time = (t) => {
@@ -121,32 +151,63 @@ function compile(id, ids, def, lines, duration, extra = {}) {
     if (!m || !lines[+m[1]]) return null;
     return lines[+m[1]].at + (m[2] ? +m[2] : 0);
   };
-  const timed = (list) => (list || []).map((c) => ({ ...c, t: time(c.t) })).filter((c) => c.t !== null)
-    .map((c) => ({ ...c, t: round(Math.max(0, c.t)) })).sort((a, b) => a.t - b.t);
-  const actorOf = (name) => Object.entries(def.actors).find(([k, a]) => k === name || [].concat(a.speaker || []).includes(name))?.[0] ?? null;
+  const timed = (list) =>
+    (list || [])
+      .map((c) => ({ ...c, t: time(c.t) }))
+      .filter((c) => c.t !== null)
+      .map((c) => ({ ...c, t: round(Math.max(0, c.t)) }))
+      .sort((a, b) => a.t - b.t);
+  const actorOf = (name) =>
+    Object.entries(def.actors).find(([k, a]) => k === name || [].concat(a.speaker || []).includes(name))?.[0] ?? null;
   const actors = Object.entries(def.actors).map(([key, a]) => ({
-    id: key, at: a.at, face: a.face ?? 0, anim: a.anim || 'idle', sit: a.sit || 0, gaze: a.gaze ?? null,
-    shirt: shirtOf(a.look, key), hidden: !!a.hidden,
+    id: key,
+    at: a.at,
+    face: a.face ?? 0,
+    anim: a.anim || 'idle',
+    sit: a.sit || 0,
+    gaze: a.gaze ?? null,
+    shirt: shirtOf(a.look, key),
+    hidden: !!a.hidden,
   }));
   const props = Object.entries(def.props || {}).map(([key, p]) => ({
-    id: key, kind: p.kind, at: [p.at[0], p.at[1], p.at[2] ?? 0], face: p.face || 0, hidden: !!p.hidden,
-    foot: propFoot(p.kind) || null, low: CARRY_LOW.includes(p.kind),
+    id: key,
+    kind: p.kind,
+    at: [p.at[0], p.at[1], p.at[2] ?? 0],
+    face: p.face || 0,
+    hidden: !!p.hidden,
+    foot: propFoot(p.kind) || null,
+    low: CARRY_LOW.includes(p.kind),
   }));
   // keyframe pose clips have no counterpart on the box figures: the base animation carries the scene
-  const cues = timed(def.cues).map(({ mood, delay, mirror, ...c }) => {
-    if (c.anim && isClip(c.anim)) delete c.anim;
-    if (c.sit === true) c.sit = def.actors[c.actor].sit || 0.46;
-    else if (c.sit === false) c.sit = 0;
-    return c;
-  }).filter((c) => Object.keys(c).some((k) => !['t', 'actor', 'prop', 'dur', 'speed'].includes(k)));
+  const cues = timed(def.cues)
+    .map(({ mood, delay, mirror, ...c }) => {
+      if (c.anim && isClip(c.anim)) delete c.anim;
+      if (c.sit === true) c.sit = def.actors[c.actor].sit || 0.46;
+      else if (c.sit === false) c.sit = 0;
+      return c;
+    })
+    .filter((c) => Object.keys(c).some((k) => !['t', 'actor', 'prop', 'dur', 'speed'].includes(k)));
   const shots = calmShots(timed(def.shots), duration).map(({ light, offscreen, on, dt, ...s }) => s);
-  const fx = timed(def.fx).filter((f) => ['naam', 'sfx'].includes(f.fx))
-    .map((f) => (f.fx === 'naam' ? { t: f.t, fx: 'name', text: cardKey(f.text), dur: f.dur || 2.6 } : { t: f.t, fx: 'sfx', kind: f.kind }));
+  const fx = timed(def.fx)
+    .filter((f) => ['naam', 'sfx'].includes(f.fx))
+    .map((f) =>
+      f.fx === 'naam'
+        ? { t: f.t, fx: 'name', text: cardKey(f.text), dur: f.dur || 2.6 }
+        : { t: f.t, fx: 'sfx', kind: f.kind },
+    );
   if (!shots.length || shots[0].t !== 0) throw new Error(`${id}: no shot at t = 0`);
   return {
-    id, scenes: ids, duration: round(duration), ...(def.set ? { set: def.set } : {}), ...extra,
+    id,
+    scenes: ids,
+    duration: round(duration),
+    ...(def.set ? { set: def.set } : {}),
+    ...extra,
     lines: lines.map((l) => ({ scene: l.scene, line: l.line, at: round(l.at), dur: l.dur, actor: actorOf(l.speaker) })),
-    actors, props, cues, shots, fx,
+    actors,
+    props,
+    cues,
+    shots,
+    fx,
   };
 }
 
@@ -159,9 +220,13 @@ const unfitted = [];
 const cameras = {};
 const films = Object.fromEntries(ACTS.map((n) => [n, []]));
 const plain = new Map();
-let quick = 0, fitted = 0;
+let quick = 0,
+  fitted = 0;
 
-const distinctSpeaker = (lines) => Object.entries(looks).find(([, q]) => lines.some((l) => l.speaker === q.name && !['Tammo', 'Tessa'].includes(q.name)));
+const distinctSpeaker = (lines) =>
+  Object.entries(looks).find(([, q]) =>
+    lines.some((l) => l.speaker === q.name && !['Tammo', 'Tessa'].includes(q.name)),
+  );
 const worldPlace = ([lat, lon], facing) => {
   const [x, y] = wgsToWorld(lat, lon);
   return { x, y, facing };
@@ -185,8 +250,13 @@ function fitPlace(def, lines, duration, place, spec, strict) {
   // the game's search stops at its best score; here the place is fixed for good, so look on until it is clean
   for (let r = 0; !ok && r <= 30; r += 3) {
     for (let k = 0; !ok && k < (r ? 16 : 1) * 12; k++) {
-      const dir = Math.floor(k / 12) / 16 * Math.PI * 2;
-      const a = { x: place.x + Math.cos(dir) * r, y: place.y + Math.sin(dir) * r, z: 0, facing: place.facing + (k % 12) * Math.PI / 6 };
+      const dir = (Math.floor(k / 12) / 16) * Math.PI * 2;
+      const a = {
+        x: place.x + Math.cos(dir) * r,
+        y: place.y + Math.sin(dir) * r,
+        z: 0,
+        facing: place.facing + ((k % 12) * Math.PI) / 6,
+      };
       if (clean(a)) [at, ok] = [a, true];
     }
   }
@@ -226,7 +296,8 @@ function film(n, key, ids, { home = null, specKey = key, place = null, near = nu
   }
   let at = null;
   if (!def.set) {
-    const fixed = place || (spec?.place?.at ? worldPlace(spec.place.at, (spec.place.facing || 0) * Math.PI / 180) : null);
+    const fixed =
+      place || (spec?.place?.at ? worldPlace(spec.place.at, ((spec.place.facing || 0) * Math.PI) / 180) : null);
     if (fixed) {
       at = fitPlace(def, lines, duration, fixed, spec, false);
     } else if (near && spec?.align !== 'road' && !spec?.lift) {
@@ -236,7 +307,16 @@ function film(n, key, ids, { home = null, specKey = key, place = null, near = nu
     }
   }
   if (at) track(key, def, lines, duration, at);
-  films[n].push(compile(key, ids, def, lines, duration, at ? { place: { x: round(at.x), y: round(at.y), facing: round(at.facing) } } : {}));
+  films[n].push(
+    compile(
+      key,
+      ids,
+      def,
+      lines,
+      duration,
+      at ? { place: { x: round(at.x), y: round(at.y), facing: round(at.facing) } } : {},
+    ),
+  );
 }
 
 const spot = (at) => (at && at.radius <= 30 ? { x: at.x, y: at.y } : null);
@@ -255,7 +335,10 @@ function group(n, step, ids, mission, near) {
         if (!cut || cut.line !== 0) throw new Error(`${named}: the split is not at the start of a scene`);
         const k = covered.indexOf(cut.scene);
         film(n, named, covered.slice(0, k), { near });
-        film(n, split.key, covered.slice(k), { specKey: split.key, place: worldPlace([split.lat, split.lon], split.facing) });
+        film(n, split.key, covered.slice(k), {
+          specKey: split.key,
+          place: worldPlace([split.lat, split.lon], split.facing),
+        });
       } else film(n, named, covered, { near });
       return;
     }
@@ -264,9 +347,15 @@ function group(n, step, ids, mission, near) {
   if (home && timeline(ids, 0).length > 2) return film(n, ids[0], ids, { home: variantOf(home) });
   const specKey = colonless(ids[0]);
   const spec = specFor(specKey);
-  if (spec?.ambient) return ids.forEach((id) => plain.set(id, 'ambient'));
+  if (spec?.ambient)
+    return ids.forEach((id) => {
+      plain.set(id, 'ambient');
+    });
   // as the JavaScript game: a mission always films its scenes, a trip or errand without direction only talks
-  if (!spec && step.kind !== 'mission' && n > 1) return ids.forEach((id) => plain.set(id, 'talk'));
+  if (!spec && step.kind !== 'mission' && n > 1)
+    return ids.forEach((id) => {
+      plain.set(id, 'talk');
+    });
   const key = mission === 'intro' && step.kind === 'mission' ? named : ids[0];
   film(n, key, ids, { specKey, near });
 }
@@ -278,16 +367,31 @@ function ending(n, key, ids, def, place = null) {
   const duration = lines.at(-1).at + lines.at(-1).dur + 2.4;
   const built = { id: 'story-' + key, ...def(lines, duration) };
   if (place) track(key, built, lines, duration, place);
-  films[n].push(compile(key, ids, built, lines, duration, place ? { place: { x: round(place.x), y: round(place.y), facing: round(place.facing) } } : {}));
+  films[n].push(
+    compile(
+      key,
+      ids,
+      built,
+      lines,
+      duration,
+      place ? { place: { x: round(place.x), y: round(place.y), facing: round(place.facing) } } : {},
+    ),
+  );
 }
-const orbit = (target, radius, start, sweep, h0, h1) => () => ({ actors: {}, cues: [], shots: [{ t: 0, shot: 'orbit', target, radius, start, sweep, h0, h1, fov: 50 }] });
+const orbit = (target, radius, start, sweep, h0, h1) => () => ({
+  actors: {},
+  cues: [],
+  shots: [{ t: 0, shot: 'orbit', target, radius, start, sweep, h0, h1, fov: 50 }],
+});
 const studio = (lines, duration) => ({
   set: 'studio',
   actors: { rikus: { look: looks.rikus, at: [0, 0], face: 180, anim: 'talk', sit: 0.46, speaker: 'Rikus' } },
   cues: [],
-  shots: Array.from({ length: Math.ceil(duration / 7) }, (_, i) => (i % 2
-    ? { t: i * 7, shot: 'dolly', from: [-1.5, -0.9, 1.35], to: [-1.3, -0.6, 1.3], look: 'rikus@1.1', fov: 34 }
-    : { t: i * 7, shot: 'dolly', from: [-2.2, 0.6, 1.5], to: [-1.8, 0.4, 1.45], look: 'rikus@1.1', fov: 38 })),
+  shots: Array.from({ length: Math.ceil(duration / 7) }, (_, i) =>
+    i % 2
+      ? { t: i * 7, shot: 'dolly', from: [-1.5, -0.9, 1.35], to: [-1.3, -0.6, 1.3], look: 'rikus@1.1', fov: 34 }
+      : { t: i * 7, shot: 'dolly', from: [-2.2, 0.6, 1.5], to: [-1.8, 0.4, 1.45], look: 'rikus@1.1', fov: 38 },
+  ),
 });
 
 // the opening: three acts over C00.1-3
@@ -296,11 +400,16 @@ const studio = (lines, duration) => ({
   const all = timeline(ids, 0.5);
   const parts = openingActs(all);
   if (parts.length !== 3) throw new Error('opening: expected three acts');
-  parts.forEach((a, i) => films[1].push(compile('opening-' + (i + 1), [ids[i]], a.def, a.lines, a.duration)));
+  parts.forEach((a, i) => {
+    films[1].push(compile('opening-' + (i + 1), [ids[i]], a.def, a.lines, a.duration));
+  });
   // the direction puts the names of the pair over the street shots, where the box figures show neither of them: here
   // each card comes with that person's own close-up in the kitchen (the lines at 3 and 5)
   const [street, kitchen] = ['opening-1', 'opening-2'].map((id) => films[1].find((f) => f.id === id));
-  for (const [name, line] of [['Tessa', 3], ['Tammo', 5]]) {
+  for (const [name, line] of [
+    ['Tessa', 3],
+    ['Tammo', 5],
+  ]) {
     const card = street.fx.find((f) => f.fx === 'name' && f.text === cardKey(name));
     if (!card) continue;
     street.fx.splice(street.fx.indexOf(card), 1);
@@ -314,10 +423,15 @@ const studio = (lines, duration) => ({
 for (const { n, steps } of acts) {
   for (const step of steps) {
     if (step.id === 'M00') continue;
-    let scenes = 0, near = step.start ? spot(step.start) : null;
+    let scenes = 0,
+      near = step.start ? spot(step.start) : null;
     if (step.id === 'E') {
       const [x, y] = [213.81, 9.9]; // the Martinitoren
-      ending(n, 'E1', ['E1', 'E2'], (l, d) => orbit([0, 0, 40], 130, 34, Math.min(160, d * 2), 55, 80)(l, d), { x, y, facing: 0 });
+      ending(n, 'E1', ['E1', 'E2'], (l, d) => orbit([0, 0, 40], 130, 34, Math.min(160, d * 2), 55, 80)(l, d), {
+        x,
+        y,
+        facing: 0,
+      });
       ending(n, 'E3', ['E3'], studio);
       ending(n, 'h16-oudwoude.2', ['h16-oudwoude.2'], orbit([0, 0, 33], 40, 52, 90, 40, 42), worldPlace(FLAT_AT, 0));
       continue;
@@ -326,7 +440,8 @@ for (const { n, steps } of acts) {
       if (stage.at) near = spot(stage.at);
       if (stage.kind !== 'scene') continue;
       group(n, step, stage.scenes, step.kind === 'mission' && scenes === 0 ? 'intro' : null, near);
-      for (const alt of stage.scenesByTag || []) if (!stage.scenes.includes(alt.scene)) group(n, step, [alt.scene], null, near);
+      for (const alt of stage.scenesByTag || [])
+        if (!stage.scenes.includes(alt.scene)) group(n, step, [alt.scene], null, near);
       scenes++;
     }
     if (step.outro?.length) group(n, step, step.outro, step.kind === 'mission' ? 'outro' : null, near);
@@ -335,7 +450,9 @@ for (const { n, steps } of acts) {
 
 // the two career films (game/js/careerdebut.js): not part of an act, so they get an act of their own with no steps
 const careers = await js('careerdebut.js');
-const careerFilms = [], careerScenes = [], careerTexts = {};
+const careerFilms = [],
+  careerScenes = [],
+  careerTexts = {};
 for (const d of careers.debutCatalog(looks)) {
   if (!d.def) throw new Error(`${d.id}: the staging does not build (missing ${d.missing})`);
   const lines = d.lines.map((l, line) => {
@@ -360,7 +477,8 @@ for (const d of careers.debutCatalog(looks)) {
   const { TITLE } = await js('openingfilm.js');
   const tower = [0, 0, 45];
   const def = {
-    actors: {}, cues: [],
+    actors: {},
+    cues: [],
     shots: [
       { t: 0, shot: 'orbit', target: tower, radius: 150, start: 200, sweep: 45, h0: 90, h1: 70, fov: 50 },
       { t: 6, shot: 'dolly', from: [-70, 40, 12], to: [-55, 25, 45], look: tower, fov: 46 },
@@ -383,13 +501,19 @@ const REASONS = {
   ambient: 'direction marked ambient: talk without a film',
   unplayed: 'no step plays it: replays and in-mission chatter',
 };
-const filmed = new Set(Object.values(films).flat().flatMap((c) => c.scenes));
-const cued = new Set(), radio = new Set();
+const filmed = new Set(
+  Object.values(films)
+    .flat()
+    .flatMap((c) => c.scenes),
+);
+const cued = new Set(),
+  radio = new Set();
 for (const step of acts.flatMap((a) => a.steps)) {
   for (const stage of step.stages || []) for (const id of stage.cues || []) cued.add(id);
   for (const c of step.cues || []) radio.add(c.scene);
 }
-const only = [...dialogue.keys()].filter((id) => !filmed.has(id))
+const only = [...dialogue.keys()]
+  .filter((id) => !filmed.has(id))
   .map((id) => ({ scene: id, reason: plain.get(id) || (cued.has(id) ? 'cue' : radio.has(id) ? 'radio' : 'unplayed') }));
 
 const dir = new URL('godot/data-src/cutscenes/', root);
@@ -398,18 +522,55 @@ writeFileSync(new URL('cutscenes.act7.json', dir), '{"format":1,"cutscenes":[\n'
 const story = new URL('godot/data-src/story/', root);
 writeFileSync(new URL('godot/text/story.careers.nl.json', root), JSON.stringify(careerTexts, null, 1) + '\n');
 writeFileSync(new URL('act7.json', story), '{"format":1,"act":7,"steps":[]}\n');
-writeFileSync(new URL('dialogue.act7.json', story), JSON.stringify({ format: 1, scenes: careerScenes }, null, 1) + '\n');
-for (const n of ACTS) writeFileSync(new URL(`cutscenes.act${n}.json`, dir), '{"format":1,"cutscenes":[\n' + lineJson(films[n]) + '\n]}\n');
-writeFileSync(new URL('dialogue-only.json', dir), '{"format":1,"reasons":' + JSON.stringify(REASONS, null, 1) + ',"scenes":[\n' + lineJson(only) + '\n]}\n');
-writeFileSync(new URL('cameras.json', dir), '{"format":1,"cameras":{\n' + Object.entries(cameras).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}}\n');
-const table_ = { 'cutscenes.skip': '{action:dialogue_skip}: overslaan', ...Object.fromEntries(Object.entries(nameKeys).map(([text, key]) => [key, text])) };
+writeFileSync(
+  new URL('dialogue.act7.json', story),
+  JSON.stringify({ format: 1, scenes: careerScenes }, null, 1) + '\n',
+);
+for (const n of ACTS)
+  writeFileSync(new URL(`cutscenes.act${n}.json`, dir), '{"format":1,"cutscenes":[\n' + lineJson(films[n]) + '\n]}\n');
+writeFileSync(
+  new URL('dialogue-only.json', dir),
+  '{"format":1,"reasons":' + JSON.stringify(REASONS, null, 1) + ',"scenes":[\n' + lineJson(only) + '\n]}\n',
+);
+writeFileSync(
+  new URL('cameras.json', dir),
+  '{"format":1,"cameras":{\n' +
+    Object.entries(cameras)
+      .map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v))
+      .join(',\n') +
+    '\n}}\n',
+);
+const table_ = {
+  'cutscenes.skip': '{action:dialogue_skip}: overslaan',
+  ...Object.fromEntries(Object.entries(nameKeys).map(([text, key]) => [key, text])),
+};
 writeFileSync(new URL('godot/text/cutscenes.nl.json', root), JSON.stringify(table_, null, 1) + '\n');
 
 const out = Object.values(films).flat();
-for (const n of ACTS) console.log(`act ${n}: ${films[n].length} films, ${films[n].reduce((m, c) => m + c.scenes.length, 0)} scenes, ${films[n].filter((c) => c.place).length} placed`);
-console.log(`${out.length} cutscenes (${quick} from the standard staging), ${only.length} scenes as dialogue, ${fitted} places turned or moved`);
+for (const n of ACTS)
+  console.log(
+    `act ${n}: ${films[n].length} films, ${films[n].reduce((m, c) => m + c.scenes.length, 0)} scenes, ${films[n].filter((c) => c.place).length} placed`,
+  );
+console.log(
+  `${out.length} cutscenes (${quick} from the standard staging), ${only.length} scenes as dialogue, ${fitted} places turned or moved`,
+);
 console.log('no clean spot, played at the player:', unfitted.join(' ') || '-');
-console.log('staging not used:', [...Object.keys(SPECS), ...Object.keys(MORE_SPECS)].filter((k) => !usedSpecs.has(k)).join(' '));
-const verbs = (k) => [...new Set(out.flatMap((c) => c[k].flatMap((e) => (k === 'shots' ? [e.shot] : k === 'actors' ? [e.anim] : Object.keys(e)))))].join(' ');
-console.log('shots', verbs('shots'), '| cue fields', verbs('cues'), '| anims', [...new Set(out.flatMap((c) => c.cues.map((q) => q.anim).filter(Boolean)))].join(' '));
+console.log(
+  'staging not used:',
+  [...Object.keys(SPECS), ...Object.keys(MORE_SPECS)].filter((k) => !usedSpecs.has(k)).join(' '),
+);
+const verbs = (k) =>
+  [
+    ...new Set(
+      out.flatMap((c) => c[k].flatMap((e) => (k === 'shots' ? [e.shot] : k === 'actors' ? [e.anim] : Object.keys(e)))),
+    ),
+  ].join(' ');
+console.log(
+  'shots',
+  verbs('shots'),
+  '| cue fields',
+  verbs('cues'),
+  '| anims',
+  [...new Set(out.flatMap((c) => c.cues.map((q) => q.anim).filter(Boolean)))].join(' '),
+);
 process.exit(0);

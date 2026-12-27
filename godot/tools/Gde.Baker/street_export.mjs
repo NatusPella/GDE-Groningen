@@ -4,9 +4,15 @@
 // Kinds with colour variants carry 1 + the variant index in scale. Kinds the baker builds as geometry (guard rail,
 // noise screen, speed table, gantry) come apart in `works`, with the world angle and length.
 const js = (file) => import(new URL(`../../../game/js/${file}`, import.meta.url).href);
-const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+const drain = (g) => {
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+};
 const round = (v) => Math.round(v * 100) / 100;
-const TILE = 1000, GRID_X0 = 330, GRID_Y0 = 75;
+const TILE = 1000,
+  GRID_X0 = 330,
+  GRID_Y0 = 75;
 // front along +Z in the older Godot meshes, along +X in the new ones
 const PLUS_Z = new Set(['Bench', 'Bin', 'Shelter', 'ChargePost', 'Playground']);
 
@@ -26,70 +32,167 @@ export async function streetLayout(map) {
   const protos = new Map();
   const one = (geo, kind, variant) => protos.set(geo, [kind, variant]);
   // the colour lists of Props.Tints, in the same order
-  P.bikes.slice(0, 10).forEach((g, i) => one(g, 'Bike', [0, 0, 0, 1, 2, 3, 4, 5, 6, 7][i]));
-  one(P.bikes[10], 'BikeCrate', 0); one(P.bikes[11], 'BikeCrate', 1); one(P.bikes[12], 'BikeBags', 2);
-  one(P.bikes[13], 'BikeBasket', 6); one(P.bikes[14], 'BikeCrate', 0); one(P.bikes[15], 'BikeBags', 3);
-  P.scooters.forEach((g, i) => one(g, 'Scooter', i));
-  P.klikos.forEach((g, i) => one(g, 'Kliko', [1, 2, 0, 1][i]));
-  P.containers.forEach((g, i) => one(g, 'WasteColumn', i));
-  P.bollards.forEach((g, i) => one(g, 'StreetBollard', i));
-  one(P.planters[0], 'Planter'); one(P.planters[1], 'PlanterFlowers'); one(P.planterTree, 'PlanterTree');
-  one(P.zuil, 'AdColumn'); one(P.abri, 'Shelter');
-  P.elecBoxes.forEach((g, i) => one(g, 'Cabinet', i));
-  one(P.fietsstraat, 'FietsstraatSign'); one(P.parkeren, 'ParkingSign'); one(P.busSign, 'BusSign');
-  P.stoepborden.forEach((g, i) => one(g, 'SandwichBoard', i));
-  one(P.kiosk, 'Kiosk'); one(P.nietje, 'BikeHoop'); one(P.railing, 'Railing');
-  P.butts.forEach((g) => one(g, 'Butts'));
-  P.cans.forEach((g, i) => one(g, 'Can', Math.floor(i / 2)));
+  P.bikes.slice(0, 10).forEach((g, i) => {
+    one(g, 'Bike', [0, 0, 0, 1, 2, 3, 4, 5, 6, 7][i]);
+  });
+  one(P.bikes[10], 'BikeCrate', 0);
+  one(P.bikes[11], 'BikeCrate', 1);
+  one(P.bikes[12], 'BikeBags', 2);
+  one(P.bikes[13], 'BikeBasket', 6);
+  one(P.bikes[14], 'BikeCrate', 0);
+  one(P.bikes[15], 'BikeBags', 3);
+  P.scooters.forEach((g, i) => {
+    one(g, 'Scooter', i);
+  });
+  P.klikos.forEach((g, i) => {
+    one(g, 'Kliko', [1, 2, 0, 1][i]);
+  });
+  P.containers.forEach((g, i) => {
+    one(g, 'WasteColumn', i);
+  });
+  P.bollards.forEach((g, i) => {
+    one(g, 'StreetBollard', i);
+  });
+  one(P.planters[0], 'Planter');
+  one(P.planters[1], 'PlanterFlowers');
+  one(P.planterTree, 'PlanterTree');
+  one(P.zuil, 'AdColumn');
+  one(P.abri, 'Shelter');
+  P.elecBoxes.forEach((g, i) => {
+    one(g, 'Cabinet', i);
+  });
+  one(P.fietsstraat, 'FietsstraatSign');
+  one(P.parkeren, 'ParkingSign');
+  one(P.busSign, 'BusSign');
+  P.stoepborden.forEach((g, i) => {
+    one(g, 'SandwichBoard', i);
+  });
+  one(P.kiosk, 'Kiosk');
+  one(P.nietje, 'BikeHoop');
+  one(P.railing, 'Railing');
+  P.butts.forEach((g) => {
+    one(g, 'Butts');
+  });
+  P.cans.forEach((g, i) => {
+    one(g, 'Can', Math.floor(i / 2));
+  });
   one(P.cup, 'Cup');
-  P.flyers.forEach((g, i) => one(g, 'Flyer', i));
+  P.flyers.forEach((g, i) => {
+    one(g, 'Flyer', i);
+  });
   one(P.binBag, 'BinBag');
-  P.wheels.forEach((g, i) => one(g, 'BikeWheel', i));
+  P.wheels.forEach((g, i) => {
+    one(g, 'BikeWheel', i);
+  });
   one(P.saddle, 'Saddle');
-  P.stickers.forEach((g, i) => one(g, 'Sticker', i));
-  one(C.bench, 'Bench'); one(C.bin, 'Bin');
-  C.bikes.forEach((g, i) => one(g, 'Bike', [0, 0, 1, 2, 3, 4][i]));
-  C.rails.forEach((g, i) => one(g, 'BikeRack', (i + 3) * 0.7 / 2));
+  P.stickers.forEach((g, i) => {
+    one(g, 'Sticker', i);
+  });
+  one(C.bench, 'Bench');
+  one(C.bin, 'Bin');
+  C.bikes.forEach((g, i) => {
+    one(g, 'Bike', [0, 0, 1, 2, 3, 4][i]);
+  });
+  C.rails.forEach((g, i) => {
+    one(g, 'BikeRack', ((i + 3) * 0.7) / 2);
+  });
   one(C.table, 'CafeTable');
-  C.chairs.forEach((g, i) => one(g, 'CafeChair', i));
-  C.parasols.forEach((g, i) => one(g, 'Parasol', i));
-  C.stalls.forEach((g, i) => one(g, 'MarketStall', i));
+  C.chairs.forEach((g, i) => {
+    one(g, 'CafeChair', i);
+  });
+  C.parasols.forEach((g, i) => {
+    one(g, 'Parasol', i);
+  });
+  C.stalls.forEach((g, i) => {
+    one(g, 'MarketStall', i);
+  });
   one(C.sunkenBike, 'BikeDown', 8);
 
   const kinds = [];
   const kindIds = new Map();
   const counts = {};
   const chunks = [];
-  let chunk = Buffer.alloc(1 << 20), used = 0;
+  let chunk = Buffer.alloc(1 << 20),
+    used = 0;
   const works = [];
   const record = (kind, x, y, h, yaw, scale = 1) => {
     let id = kindIds.get(kind);
-    if (id === undefined) { kindIds.set(kind, id = kinds.length); kinds.push(kind); }
+    if (id === undefined) {
+      // biome-ignore lint/suspicious/noAssignInExpressions: bewust in dit exportscript; herschrijven verandert niets aan de uitvoer
+      kindIds.set(kind, (id = kinds.length));
+      kinds.push(kind);
+    }
     counts[kind] = (counts[kind] || 0) + 1;
-    if (used + 29 > chunk.length) { chunks.push(chunk.subarray(0, used)); chunk = Buffer.alloc(1 << 20); used = 0; }
-    chunk.writeUInt8(id, used); chunk.writeDoubleLE(x, used + 1); chunk.writeDoubleLE(y, used + 9);
-    chunk.writeFloatLE(h, used + 17); chunk.writeFloatLE(yaw, used + 21); chunk.writeFloatLE(scale, used + 25);
+    if (used + 29 > chunk.length) {
+      chunks.push(chunk.subarray(0, used));
+      chunk = Buffer.alloc(1 << 20);
+      used = 0;
+    }
+    chunk.writeUInt8(id, used);
+    chunk.writeDoubleLE(x, used + 1);
+    chunk.writeDoubleLE(y, used + 9);
+    chunk.writeFloatLE(h, used + 17);
+    chunk.writeFloatLE(yaw, used + 21);
+    chunk.writeFloatLE(scale, used + 25);
     used += 29;
   };
   const work = (kind, it, height = 0, text) => {
     counts[kind] = (counts[kind] || 0) + 1;
-    works.push([kind, round(it.x), round(it.y), Math.round(it.a * 1000) / 1000, round(it.s), round(height), ...(text ? [text] : [])]);
+    works.push([
+      kind,
+      round(it.x),
+      round(it.y),
+      Math.round(it.a * 1000) / 1000,
+      round(it.s),
+      round(height),
+      ...(text ? [text] : []),
+    ]);
   };
   // walking direction a -> yaw of a mesh with its front (or length) along +X
-  const facing = (kind, x, y, a, h = 0, scale = 1) => record(kind, x, y, h, PLUS_Z.has(kind) ? Math.PI / 2 - a : -a, scale);
+  const facing = (kind, x, y, a, h = 0, scale = 1) =>
+    record(kind, x, y, h, PLUS_Z.has(kind) ? Math.PI / 2 - a : -a, scale);
 
   const DETAIL = {
-    hedge: 'GardenHedge', tuinhaag: 'GardenHedge', lattenhek: 'PicketFence', schutting: 'PlankFence', tuinpad: 'GardenPath',
-    fence: 'IndustrialFence', bouwhek: 'SiteFence', klikogrijs: ['Kliko', 0], klikogroen: ['Kliko', 1], klikoblauw: ['Kliko', 2],
-    fietszwart: ['BikeBasket', 0], fietsrood: ['Bike', 8], fietsblauw: ['Bike', 1], plantenbak: 'PlanterFlowers', kabelkast: ['Cabinet', 0],
-    afvalzuil: 'LitterPillar', bord30: 'Zone30Sign', voorrangsbord: 'PrioritySign', bermpaal: 'VergePost', rietpol: 'Reed', hooibaal: 'HayBale',
-    boomspiegel: 'TreeBed', brievenbus: 'MailBox', carport: 'Carport', pallets: 'Pallets', speeltoestel: 'Playground', huisnummer: 'HouseNumber',
-    laadpaal: 'ChargePost', parkeerautomaat: 'ParkMeter', wegwijzer: 'Signpost', gevelplant: 'FacadePlant', deurbankje: 'DoorBench',
+    hedge: 'GardenHedge',
+    tuinhaag: 'GardenHedge',
+    lattenhek: 'PicketFence',
+    schutting: 'PlankFence',
+    tuinpad: 'GardenPath',
+    fence: 'IndustrialFence',
+    bouwhek: 'SiteFence',
+    klikogrijs: ['Kliko', 0],
+    klikogroen: ['Kliko', 1],
+    klikoblauw: ['Kliko', 2],
+    fietszwart: ['BikeBasket', 0],
+    fietsrood: ['Bike', 8],
+    fietsblauw: ['Bike', 1],
+    plantenbak: 'PlanterFlowers',
+    kabelkast: ['Cabinet', 0],
+    afvalzuil: 'LitterPillar',
+    bord30: 'Zone30Sign',
+    voorrangsbord: 'PrioritySign',
+    bermpaal: 'VergePost',
+    rietpol: 'Reed',
+    hooibaal: 'HayBale',
+    boomspiegel: 'TreeBed',
+    brievenbus: 'MailBox',
+    carport: 'Carport',
+    pallets: 'Pallets',
+    speeltoestel: 'Playground',
+    huisnummer: 'HouseNumber',
+    laadpaal: 'ChargePost',
+    parkeerautomaat: 'ParkMeter',
+    wegwijzer: 'Signpost',
+    gevelplant: 'FacadePlant',
+    deurbankje: 'DoorBench',
     afvalcontainer: 'Skip',
   };
 
   function tile(i, j) {
-    const x0 = GRID_X0 + i * TILE, y0 = GRID_Y0 + j * TILE, wx = x0 + TILE / 2, wy = y0 + TILE / 2;
+    const x0 = GRID_X0 + i * TILE,
+      y0 = GRID_Y0 + j * TILE,
+      wx = x0 + TILE / 2,
+      wy = y0 + TILE / 2;
     const inTile = (x, y) => x >= x0 && x < x0 + TILE && y >= y0 && y < y0 + TILE;
     const roads = map.roadsNear(wx, wy, TILE * 0.71 + 220);
     const wr = TILE * 0.71 + 60;
@@ -97,10 +200,27 @@ export async function streetLayout(map) {
     const rails = map.railNear ? map.railNear(wx, wy, wr) : gridItems(map.railGrid);
     const buildings = map.buildingsNear ? map.buildingsNear(wx, wy, wr) : [];
     const trees = map.treesNear ? map.treesNear(wx, wy, wr) : [];
-    const mapped = (map.furnitureGrid ? map.furnitureGrid.query(x0 - 50, y0 - 50, x0 + TILE + 50, y0 + TILE + 50) : []).filter((m) =>
-      (m.pts || [[m.x, m.y]]).some((q) => q[0] >= x0 - 50 && q[0] < x0 + TILE + 50 && q[1] >= y0 - 50 && q[1] < y0 + TILE + 50));
-    const res = drain(furnitureForTileSteps({ x0, y0, size: TILE, roads, mapped, water, rails, buildings, places: worldSignPlaces() || DESTINATIONS,
-      opts: { lamps: false, bollards: false, livingBumps: false, towns: worldTownSigns() || [] } }));
+    const mapped = (
+      map.furnitureGrid ? map.furnitureGrid.query(x0 - 50, y0 - 50, x0 + TILE + 50, y0 + TILE + 50) : []
+    ).filter((m) =>
+      (m.pts || [[m.x, m.y]]).some(
+        (q) => q[0] >= x0 - 50 && q[0] < x0 + TILE + 50 && q[1] >= y0 - 50 && q[1] < y0 + TILE + 50,
+      ),
+    );
+    const res = drain(
+      furnitureForTileSteps({
+        x0,
+        y0,
+        size: TILE,
+        roads,
+        mapped,
+        water,
+        rails,
+        buildings,
+        places: worldSignPlaces() || DESTINATIONS,
+        opts: { lamps: false, bollards: false, livingBumps: false, towns: worldTownSigns() || [] },
+      }),
+    );
     // the mapped hedges, fences, benches and posts are in the tile tables already: only what the rules add, and what the
     // baker does not read from the tables (noise screens, speed tables)
     for (const it of res.items) {
@@ -108,14 +228,20 @@ export async function streetLayout(map) {
       else if (it.k === 'noise') work('noise', it, it.h || 4);
       else if (it.k === 'speedbump') work('speedbump', it);
       else if (it.k === 'gantry') work('gantry', it, it.h, it.text);
-      else if (it.k === 'hectometer' && spotFreeOnMap(map, it.x, it.y)) work('hectometer', { ...it, s: 0 }, 0, [it.text]);
+      else if (it.k === 'hectometer' && spotFreeOnMap(map, it.x, it.y))
+        work('hectometer', { ...it, s: 0 }, 0, [it.text]);
     }
     const det = drain(detailForTileSteps({ x0, y0, size: TILE, roads, buildings, water, rails, trees }));
     const lin = res.items.filter((it) => it.k === 'hedge' || it.k === 'fence');
     const real = mapped.filter((m) => m.gem && (m.k === 'speeltoestel' || m.k === 'laadpaal') && m.pts);
     for (const it of det) {
-      if ((it.k === 'tuinhaag' || it.k === 'fence' || it.k === 'lattenhek' || it.k === 'bouwhek') && lin.some((o) => Math.abs(o.x - it.x) < 3 && Math.abs(o.y - it.y) < 3)) continue;
-      if (real.some((m) => m.k === it.k && Math.abs(m.pts[0][0] - it.x) < 2 && Math.abs(m.pts[0][1] - it.y) < 2)) continue;
+      if (
+        (it.k === 'tuinhaag' || it.k === 'fence' || it.k === 'lattenhek' || it.k === 'bouwhek') &&
+        lin.some((o) => Math.abs(o.x - it.x) < 3 && Math.abs(o.y - it.y) < 3)
+      )
+        continue;
+      if (real.some((m) => m.k === it.k && Math.abs(m.pts[0][0] - it.x) < 2 && Math.abs(m.pts[0][1] - it.y) < 2))
+        continue;
       const to = DETAIL[it.k];
       if (!to) continue;
       const [kind, variant] = Array.isArray(to) ? to : [to];
@@ -141,8 +267,9 @@ export async function streetLayout(map) {
           if (Math.abs(e[5]) < 0.5 && /^Bike/.test(kind)) kind = 'BikeDown';
           const yaw = Math.atan2(-e[2], e[0]);
           const face = it.prop ? it.prop.face : -yaw;
-          if (kind === 'BikeRack') record(kind, e[12], e[14], e[13], -(it.prop.axis), variant);
-          else if (PLUS_Z.has(kind)) record(kind, e[12], e[14], e[13], kind === 'Shelter' ? yaw + Math.PI / 2 : Math.PI / 2 - face);
+          if (kind === 'BikeRack') record(kind, e[12], e[14], e[13], -it.prop.axis, variant);
+          else if (PLUS_Z.has(kind))
+            record(kind, e[12], e[14], e[13], kind === 'Shelter' ? yaw + Math.PI / 2 : Math.PI / 2 - face);
           else record(kind, e[12], e[14], e[13], yaw, variant === undefined ? 1 : 1 + variant);
         }
       }

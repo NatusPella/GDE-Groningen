@@ -14,7 +14,10 @@ const names = [...new Set(Object.values(ICON_MAP))].sort();
 for (const name of names) {
   const [regular] = PHOSPHOR[name];
   // white, so the engine tints it with the colour of the text
-  writeFileSync(`${out}/${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 256 256" fill="#ffffff">${regular}</svg>\n`);
+  writeFileSync(
+    `${out}/${name}.svg`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 256 256" fill="#ffffff">${regular}</svg>\n`,
+  );
 }
 const meanings = Object.fromEntries(Object.entries(ICON_MAP).sort(([a], [b]) => a.localeCompare(b)));
 writeFileSync(`${root}/data-src/ui/icons.json`, `${JSON.stringify(meanings, null, 1)}\n`);
