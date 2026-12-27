@@ -14,7 +14,7 @@ public partial class Main
         void Marked() => _hud!.Say("menu.marked");
         var economy = _session.Economy;
         Sheets(ui, "alles", new Progress.TodoPages(_session, Translate, Marked));
-        Sheets(ui, "werk", new WorkPages(economy.Catalog, economy.Career, _session.SideJobs, Translate, Marked));
+        Sheets(ui, "werk", new WorkPages(economy.Catalog, economy.Career, _session.SideJobs, Translate, Marked, economy.Choices));
         Sheets(ui, "vervoer", new TransportPages(economy.Catalog, economy.Garage, economy.Wallet, _session.CraftData, _session.Simulation.Find, Translate, Marked));
         Sheets(ui, "bij_je", new BagPages(economy.Catalog, economy.Shop, economy.Garage, economy.Wallet, _session.Wardrobe, Translate));
         Sheets(ui, "cheats", new CheatPages(_session.Cheating, economy.Catalog, economy.Garage, Translate));

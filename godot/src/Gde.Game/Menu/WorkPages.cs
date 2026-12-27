@@ -7,7 +7,8 @@ using Gde.SideJobs;
 namespace Gde.Game.Menu;
 
 /// <summary>Spelen, Werk: the careers with their level, and the side jobs with where to sign up (loopbaan.js).</summary>
-public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJobSystem jobs, Func<TextKey, string> texts, Action marked)
+public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJobSystem jobs, Func<TextKey, string> texts, Action marked,
+    CareerChoiceSystem choices)
     : Pages(texts)
 {
     public override string Title => T("ui.part.werk");
@@ -17,6 +18,12 @@ public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJ
     public override Sheet Build(int tab)
     {
         var sheet = new Sheet();
+        foreach (var moment in choices.Open(Me))
+        {
+            var trade = catalog.Career.Trades.First(t => t.Id == moment.Trade);
+            sheet.Line(F(moment.Rank > 0 ? "menu.work.choice.rank" : "menu.work.choice.intro", T(trade.Name), T(trade.FirstJob)),
+                new Choice(F("menu.work.choice.now", T(trade.Name)), new ChooseCareerCommand(Me, moment.Id, true)));
+        }
         sheet.Heading(T("menu.work.side"));
         foreach (var job in jobs.Data.Jobs.Values)
         {

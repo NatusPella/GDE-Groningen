@@ -18,6 +18,7 @@ public sealed class EconomyModule
         Home = new HomeSystem(Wallet);
         Trade = new TradeSystem(catalog, Wallet, Shop, Farm);
         Moments = new CareerMomentSystem(Career);
+        Choices = new CareerChoiceSystem(Career);
     }
 
     public EconomyCatalog Catalog { get; }
@@ -31,6 +32,7 @@ public sealed class EconomyModule
     public HomeSystem Home { get; }
     public TradeSystem Trade { get; }
     public CareerMomentSystem Moments { get; }
+    public CareerChoiceSystem Choices { get; }
 
     public static EconomyModule AddTo(Simulation simulation, EconomyCatalog catalog)
     {
@@ -45,6 +47,7 @@ public sealed class EconomyModule
         simulation.Add(m.Home);
         simulation.Add(m.Trade);
         simulation.Add(m.Moments);
+        simulation.Add(m.Choices);
         return m;
     }
 }

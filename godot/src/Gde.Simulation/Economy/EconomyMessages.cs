@@ -18,9 +18,11 @@ public sealed record BuyParcelCommand(PlayerId Player, string Parcel) : ICommand
 public sealed record SellParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record LeaseParcelCommand(PlayerId Player, string Parcel, bool Leased) : ICommand;
 
-public enum FarmTask { Plough, Sow, Fertilise, Harvest }
+// Cultivate and Spray are optional and only done with an own machine; new tasks go at the end, saves hold the number
+public enum FarmTask { Plough, Sow, Fertilise, Harvest, Cultivate, Spray }
 
 public sealed record StartFarmTaskCommand(PlayerId Player, string Field, FarmTask Task, string? Crop = null) : ICommand;
+public sealed record AcceptContractCommand(PlayerId Player, string Contract) : ICommand;
 public sealed record BuyMachineCommand(PlayerId Player, string Machine) : ICommand;
 
 public sealed record StartJobCommand(PlayerId Player, string Job) : ICommand;
@@ -76,7 +78,7 @@ public static class Texts
     public static readonly TextKey Purchase = new("economy.reason.purchase"), Sale = new("economy.reason.sale"),
         Fine = new("economy.reason.fine"), Hospital = new("economy.reason.hospital"), Job = new("economy.reason.job"),
         Career = new("economy.reason.career"), Premium = new("economy.reason.premium"), Lease = new("economy.reason.lease"),
-        Farm = new("economy.reason.farm"), Repair = new("economy.reason.repair"), Paint = new("economy.reason.paint"),
+        Farm = new("economy.reason.farm"), Contract = new("economy.reason.contract"), Repair = new("economy.reason.repair"), Paint = new("economy.reason.paint"),
         Delivery = new("economy.reason.delivery"), House = new("economy.reason.house"), Land = new("economy.reason.land"),
         Pawn = new("economy.reason.pawn");
 
@@ -84,7 +86,7 @@ public static class Texts
         Owned = new("economy.no.owned"), NotOwned = new("economy.no.notOwned"), Locked = new("economy.no.locked"),
         Full = new("economy.no.full"), Claimed = new("economy.no.claimed"), Wanted = new("economy.no.wanted"),
         Busy = new("economy.no.busy"), NoJob = new("economy.no.job"), NoInvite = new("economy.no.invite"),
-        NoTask = new("economy.no.task"), Growing = new("economy.no.growing"), ShedFull = new("economy.no.shed"),
+        NoTask = new("economy.no.task"), Growing = new("economy.no.growing"), ShedFull = new("economy.no.shed"), NoMachine = new("economy.no.machine"),
         PawnLimit = new("economy.no.pawnLimit");
 
     public static readonly TextKey ShiftStopped = new("economy.job.end.stopped"), ShiftFailed = new("economy.job.end.failed"),
