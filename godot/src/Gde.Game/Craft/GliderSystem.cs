@@ -35,6 +35,9 @@ public sealed class GliderSystem(double fieldX, double fieldY, Func<double, doub
     public double FieldX => fieldX;
     public double FieldY => fieldY;
 
+    /// <summary>Every glider in the air, for drawing.</summary>
+    public IReadOnlyList<Glider> All => _gliders;
+
     public Glider? Of(PlayerId player)
     {
         foreach (var g in _gliders)

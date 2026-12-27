@@ -45,7 +45,7 @@ public sealed class AirView(Node3D parent)
         var (model, scale) = kind switch
         {
             AircraftKind.Jet => ("overvlieger", new Vector3(3.4f, 3.4f, 3.4f)),
-            AircraftKind.Glider => ("overvlieger", new Vector3(0.9f * 2.1f, 0.9f, 0.9f)),
+            AircraftKind.Glider => ("zweefvliegtuig", Vector3.One),
             _ => ("kist", Vector3.One),
         };
         var plane = new MeshInstance3D { Mesh = Models.Extra(model), Basis = new Basis(Vector3.Up, Mathf.Pi / 2) * Basis.FromScale(scale) };

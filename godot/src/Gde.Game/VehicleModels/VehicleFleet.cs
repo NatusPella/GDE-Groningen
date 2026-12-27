@@ -15,7 +15,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear);
 
     private sealed class Batch
     {
@@ -29,6 +29,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
 
+    public VehicleSpec Spec(string model) => catalog[model];
+
     public void Begin()
     {
         (_previous, _current) = (_current, _previous);
@@ -40,8 +42,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="speed">Metres per second, turns the wheels; a plane or helicopter rotor turns while <paramref name="speed"/> is not 0.</param>
     /// <param name="steer">Front wheel angle in radians, positive to the left.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
-        VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm);
+        VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear);
 
     public void Draw(float blend, double delta, double originX, double originY, Vector3 camera)
     {
@@ -65,13 +67,14 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var turned = _spin.GetValueOrDefault(id);
             if (!spec.Flies) turned += (float)(now.Speed * delta) / Models.WheelRadius(spec);
             else if (now.Speed != 0) turned += (float)delta * 24;
-            turned %= MathF.Tau;
+            // two turns, so the pedals that go at half the pace do not jump
+            turned %= 2 * MathF.Tau;
             _spinNext[id] = turned;
             var multimesh = batch.Mesh;
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
             multimesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), at));
-            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer, now.Arm));
+            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer, now.Arm, now.Wear));
             batch.Count++;
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
             if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)

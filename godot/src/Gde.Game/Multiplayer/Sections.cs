@@ -31,6 +31,11 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
             w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8)));
+            // what it looks like: paint, upgrades, damage, where it came from and the arm of the loader
+            w.Byte((byte)v.Paint);
+            w.Byte((byte)v.Tuning);
+            w.Byte((byte)(Gde.Vehicles.VehicleWear.Damage(v) | (v.Street ? 8 : 0)));
+            w.I32(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt));
         }
     }
 }

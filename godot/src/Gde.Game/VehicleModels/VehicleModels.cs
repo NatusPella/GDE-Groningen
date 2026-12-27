@@ -253,11 +253,11 @@ public static class Models
     /// Per instance state as the shader reads it: paint as one 24 bit number, wheel or rotor angle, steering angle
     /// (positive is to the left) and the lights plus one, so zero means "not set".
     /// </summary>
-    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0) =>
-        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, spin, steer, (int)lights + 1 + 2048 * arm);
+    public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0) =>
+        new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, Mathf.PosMod(spin, 2 * Mathf.Tau) + 16 * wear, steer, (int)lights + 1 + 2048 * arm);
 
     /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
-    public static int ArmCode(double lift, double tilt) => ((int)Math.Round(lift / 0.012) & 63) | (((int)Math.Round(tilt / 0.03) & 63) << 6);
+    public static int ArmCode(double lift, double tilt) => VehicleWear.ArmCode(lift, tilt);
 
     /// <summary>For a single MeshInstance3D; a multimesh takes <see cref="Pack"/> as custom data.</summary>
     public static void Apply(GeometryInstance3D instance, Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0)
@@ -282,20 +282,21 @@ public static class Models
     /// <summary>Which model and paint an anonymous traffic vehicle gets; stable for one variant number.</summary>
     public static (string Id, Color Paint) Traffic(bool bicycle, int variant)
     {
-        var id = bicycle ? TrafficLooks.Model(true, variant) : TrafficRigs.Of(variant).Model;
-        return (id, PaintColor(TrafficLooks.Paint(id, variant)));
+        var look = TrafficLooks.Of(bicycle, variant);
+        return (look.Model, PaintColor(look.Paint));
     }
+
+    private static readonly string[] PoliceModels = ["politie", "achtervolger", "surveillant"];
+
+    /// <summary>The force drives three models (game/js/vehicle.js, POLICE_MODELLEN); a unit keeps its own.</summary>
+    public static string PoliceModel(long unit) => PoliceModels[(int)(Math.Abs(unit) % PoliceModels.Length)];
 
     /// <summary>A paint as <see cref="Vehicle.Paint"/> counts them.</summary>
     public static Color PaintColor(int paint) => Hex((uint)TrafficLooks.Paints[paint - 1]);
 
     /// <summary>How the damage of a vehicle shows.</summary>
-    public static VehicleLights Damage(Vehicle vehicle)
-    {
-        if (vehicle.Wrecked) return VehicleLights.Wrecked | VehicleLights.Dented1 | VehicleLights.Dented2 | VehicleLights.Off;
-        var level = vehicle.Disabled || vehicle.Health < 25 ? 3 : vehicle.Health < 55 ? 2 : vehicle.Health < 85 ? 1 : 0;
-        return (VehicleLights)(level * (int)VehicleLights.Dented1);
-    }
+    public static VehicleLights Damage(Vehicle vehicle) =>
+        (VehicleLights)(VehicleWear.Damage(vehicle) * (int)VehicleLights.Dented1) | (vehicle.Wrecked ? VehicleLights.Off : VehicleLights.None);
 
     /// <summary>The added parts of an upgraded vehicle, one shared mesh per model and set of parts.</summary>
     public static ArrayMesh Kit(VehicleSpec spec, TuningParts parts)
@@ -304,6 +305,8 @@ public static class Models
         if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = Upload(TuningKit.Geometry(spec, parts));
         return mesh;
     }
+
+    public static readonly Color DefaultGlider = new("f3f0e6");
 
     /// <summary>The colour of this vehicle: its own paint, else that of the model.</summary>
     public static Color PaintOf(Vehicle vehicle) => vehicle.Paint > 0 ? PaintColor(vehicle.Paint) : DefaultPaint(vehicle.Spec);
@@ -330,7 +333,7 @@ public static class Models
         "politieboot" => "e8e6e0",
         "wiekenwubbo" => "c94b3a",
         "kist" or "caravan" or "aanhanger-gesloten" or "oplegger" or "koeloplegger" or "boottrailer" => "e8e6e0",
-        _ => TrafficLooks.Paints[Stable(spec.Id) % TrafficLooks.Paints.Length].ToString("x6"),
+        _ => (TrafficLooks.OwnColour(spec.Id) ?? TrafficLooks.Paints[Stable(spec.Id) % TrafficLooks.Standard]).ToString("x6"),
     });
 
     private static int Stable(string text)

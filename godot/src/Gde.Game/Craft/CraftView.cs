@@ -6,6 +6,7 @@ namespace Gde.Game.Craft;
 public partial class CraftView : Node3D
 {
     private readonly List<Node3D> _balloons = [];
+    private readonly List<MeshInstance3D> _gliders = [];
     private readonly List<MeshInstance3D> _flames = [];
     private readonly List<(MeshInstance3D Ring, int Index)> _rings = [];
     private readonly List<(Node3D Node, double X, double Y, double Z)> _marks = [];
@@ -65,21 +66,36 @@ public partial class CraftView : Node3D
             _flames[i].Visible = b.Burning;
         }
 
+        var gliders = craft.Gliders.All;
+        while (_gliders.Count < gliders.Count)
+        {
+            var model = new MeshInstance3D { Mesh = Gde.Game.VehicleModels.Models.Extra("zweefvliegtuig") };
+            Gde.Game.VehicleModels.Models.Apply(model, Gde.Game.VehicleModels.Models.DefaultGlider);
+            AddChild(model);
+            _gliders.Add(model);
+        }
+        for (var i = 0; i < _gliders.Count; i++)
+        {
+            _gliders[i].Visible = i < gliders.Count;
+            if (i >= gliders.Count) continue;
+            var g = gliders[i];
+            _gliders[i].Position = At(g.X, g.Y, craft.World.GroundHeight(g.X, g.Y) + g.Altitude);
+            _gliders[i].Basis = new Basis(Vector3.Up, (float)(Math.PI / 2 - g.Heading)) * new Basis(Vector3.Back, (float)(-g.Turn * 0.35));
+        }
+
         if (!ReferenceEquals(lesson, _lesson)) Rebuild(lesson, craft);
         foreach (var (node, x, y, z) in _marks) node.Position = At(x, y, z);
         foreach (var (ring, index) in _rings) ring.MaterialOverride = index < _lesson!.Index ? Passed : index == _lesson.Index ? Next : Later;
     }
 
+    // the balloons of the JavaScript game in three envelopes, with a flame while the burner is on
     private void AddBalloon(int i)
     {
         var balloon = new Node3D();
-        var cloth = new StandardMaterial3D { AlbedoColor = Color.FromHsv((i * 0.31f + 0.02f) % 1, 0.75f, 0.85f) };
-        Part(balloon, new SphereMesh { Radius = 7, Height = 16, RadialSegments = 12, Rings = 7 }, cloth, new Vector3(0, 13, 0));
-        Part(balloon, new CylinderMesh { TopRadius = 4, BottomRadius = 1, Height = 4, RadialSegments = 12, CapTop = false }, cloth, new Vector3(0, 5.5f, 0));
-        Part(balloon, new BoxMesh { Size = new Vector3(2.2f, 1.2f, 2.2f) }, new StandardMaterial3D { AlbedoColor = new Color(0.5f, 0.34f, 0.18f) }, new Vector3(0, 0.6f, 0));
-        foreach (var (x, z) in new[] { (-1, -1), (-1, 1), (1, -1), (1, 1) })
-            Part(balloon, new BoxMesh { Size = new Vector3(0.08f, 3, 0.08f) }, cloth, new Vector3(x, 2.6f, z));
-        var flame = Part(balloon, new CylinderMesh { TopRadius = 0, BottomRadius = 0.45f, Height = 1.6f }, Glow(new Color(1f, 0.55f, 0.1f, 0.9f)), new Vector3(0, 3.2f, 0));
+        var model = new MeshInstance3D { Mesh = Gde.Game.VehicleModels.Models.Extra($"luchtballon-{i % 3}") };
+        Gde.Game.VehicleModels.Models.Apply(model, Colors.White);
+        balloon.AddChild(model);
+        var flame = Part(balloon, new CylinderMesh { TopRadius = 0, BottomRadius = 0.28f, Height = 1.6f }, Glow(new Color(1f, 0.63f, 0.25f, 0.9f)), new Vector3(0, 3.25f, 0));
         AddChild(balloon);
         _balloons.Add(balloon);
         _flames.Add(flame);
