@@ -30,7 +30,7 @@ public sealed class FishingRun : ActivityRun
     {
         _setup = setup;
         _random = new DeterministicRandom(setup.Seed);
-        _left = setup.Definition.Duration > 0 ? setup.Definition.Duration : double.PositiveInfinity;
+        _left = setup.Definition.Duration > 0 ? Math.Round(setup.Definition.Duration * setup.TimeFactor) : double.PositiveInfinity;
     }
 
     public override void Press(ActivityPress press, in RunContext context)

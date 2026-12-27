@@ -136,8 +136,10 @@ public partial class Main
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
+        LeanCamera(delta);
         FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
+        _atmosphere.Film = _director?.Light;
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         // lamps also burn in heavy rain and mist
         Models.SetNight((float)Gde.Environment.Looks.Headlights(_session.Clock.Night, weather.Rain, weather.Mist));
@@ -147,12 +149,14 @@ public partial class Main
             DrawGuest();
             _cityView?.AddActors(_people, Grounded);
         }
-        _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
+        var eye = GetViewport().GetCamera3D();
+        _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
         var downed = _combat?.Downed ?? false;
-        if (FirstPerson || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        // during a film the player is one of its figures
+        if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;

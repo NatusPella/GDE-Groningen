@@ -1,0 +1,14 @@
+{
+ "story.heist.fuses.miss": "Au, vonken! Nog een keer, rustig.",
+ "story.heist.fuses.helped": "Laat mij maar. Alle zekeringen tegelijk eruit.",
+ "story.heist.lock.miss": "Net niet. Wacht tot het pinnetje bovenin staat.",
+ "story.heist.lock.helped": "Geef maar. Ik doe het met mijn bibliotheekpasje.",
+ "story.heist.dial.miss": "Nee, die klikte niet. Voel maar.",
+ "story.heist.ui.fuses": "Stroomkast: zekering {0} van {1}. Druk op {{E}} als de naald in het groen staat.",
+ "story.heist.ui.lock": "Achterdeur: pinnetje {0} van {1}. Druk op {{E}} als het in de groene strook staat.",
+ "story.heist.ui.dial": "De vitrine, cijfer {0} van {1}. Draai: 1 links, 2 rechts, 3 en 4 met vijf tegelijk. Vastzetten met {{E}} bij de klik.\nSchijf: {2}   {3}",
+ "story.heist.ui.code": "Probeer 1953. Negentien, vijf, drie.",
+ "story.heist.ui.feel.cold": "stil",
+ "story.heist.ui.feel.warm": "warm",
+ "story.heist.ui.feel.click": "klik!"
+}

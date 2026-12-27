@@ -654,7 +654,9 @@ internal sealed class SoakRig : IDisposable
         var times = new double[ticks];
         var bytes = new long[ticks];
         for (var i = 0; i < warmup; i++) Step();
-        var heap = GC.GetTotalMemory(forceFullCollection: true);
+        var heap = SettledHeap();
+        // the tiles come back first, outside the measured window: reading them again is not what a tick costs
+        for (var i = 0; i < Reload; i++) Step();
         foreach (var cost in _costs.Values) cost.Reset();
         long saveBytes = 0;
         var saves = 0;
@@ -665,13 +667,25 @@ internal sealed class SoakRig : IDisposable
             // every second load goes into a brand new session, as after a restart of the game
             if (saveEvery > 0 && i % saveEvery == saveEvery / 2) saveBytes = SaveAndLoad(newSession: saves++ % 2 == 1);
         }
-        var growth = GC.GetTotalMemory(forceFullCollection: true) - heap;
+        var growth = SettledHeap() - heap;
         var mean = bytes.Average();
         Array.Sort(times);
         Array.Sort(bytes);
         _measured = ticks;
         return new SoakStats(ticks, times[ticks / 2], times[ticks * 99 / 100], times[ticks * 999 / 1000], times[^1], mean, bytes[ticks * 99 / 100],
             growth, saveBytes, LoadSeconds);
+    }
+
+    private const int Reload = 90;
+
+    /// <summary>
+    /// The heap without the terrain cache. That cache fills as far as the players travel (up to what the game keeps), so
+    /// with it in, the growth would say how far the bots drove and not whether something is never let go.
+    /// </summary>
+    private long SettledHeap()
+    {
+        Session.World.Terrain!.Trim([]);
+        return GC.GetTotalMemory(forceFullCollection: true);
     }
 
     private int _measured = 1;

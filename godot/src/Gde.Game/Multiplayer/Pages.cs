@@ -191,7 +191,7 @@ public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     protected override string State()
     {
         Lan.CopyPlayers(_players);
-        return base.State() + $"|{_changed}|{Lan.Inbox.Phrases}" + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}"));
+        return base.State() + $"|{_changed}|{Lan.Inbox.Phrases}|{Lan.Session.Colours.Of(Lan.Me)}" + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}"));
     }
 
     protected override void Build()
@@ -225,6 +225,9 @@ public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             actions.AddChild(UiTheme.Button(string.Format(T("multiplayer.page.give"), Gift), () => Lan.Submit(new GiveMoneyCommand(Lan.Me, id, Gift))));
             AddChild(actions);
         }
+        var colour = Lan.Session.Colours.Of(Lan.Me);
+        AddChild(UiTheme.Button(string.Format(T("colour.button"), T("colour." + colour)),
+            () => Lan.Submit(new Gde.Moves.SetColourCommand(Lan.Me, (colour + 1) % Gde.Moves.ColourSystem.Colours.Length))));
         Text("multiplayer.page.pings");
         Button(Lan.Inbox.Phrases ? "multiplayer.phrases.off" : "multiplayer.phrases.on", () => Lan.Inbox.Phrases = !Lan.Inbox.Phrases);
         if (Lan.Inbox.Phrases)

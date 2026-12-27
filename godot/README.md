@@ -69,6 +69,10 @@ waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De 
 De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
 JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
 
+De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
+het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
+(onderdeel van `bake.sh`) schrijft ze naar `data/interiors`. Zonder die map plant de port eenvoudiger eigen kamers.
+
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
 (bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
 uit `node godot/tools/story/talk.mjs` (naar `data-src/talk` en `text/{talk,barks}.nl.json`), na `convert.mjs`.

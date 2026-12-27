@@ -1,0 +1,134 @@
+using Gde.Combat;
+using Gde.Core;
+using Gde.Linked.Controls;
+using Gde.Ui;
+
+namespace Gde.Tests;
+
+public static class AimAssistTests
+{
+    private sealed class Wall : ICombatSurroundings
+    {
+        /// <summary>Everything further east than this is behind a wall.</summary>
+        public double At = double.MaxValue;
+        public bool WallOnPath(WorldPos from, WorldPos to, out WorldPos where)
+        {
+            where = to;
+            return to.X > At;
+        }
+    }
+
+    private static AimTarget Man(long id, double x, double y, bool hostile = false) => new(new EntityId(id), x, y, hostile, false);
+
+    private static readonly WorldPos Here = new(0, 0);
+    private const double Frame = 1.0 / 60;
+
+    [Test]
+    public static void AimingLocksOnTheBestTargetAndTurnsTheCamera()
+    {
+        var aim = new AimAssist(new Wall());
+        AimTarget[] people = [Man(1, 10, 2), Man(2, 10, -2.5, true), Man(3, -10, 0)];
+        var pull = aim.Update(Frame, Here, 0, 30, true, 0, false, people);
+        Check.Equal(new EntityId(2), aim.Locked!.Value, "the hostile one comes first");
+        Check.That(pull < 0, "the camera turns towards it");
+        Check.That(Math.Abs(aim.FireAngle(Here, 0, 55, 30, people) - Math.Atan2(-2.5, 10)) < 1e-9, "the shot goes there");
+        aim.Update(Frame, Here, 0, 30, false, 0, false, people);
+        Check.That(aim.Locked is null, "letting go frees the lock");
+    }
+
+    [Test]
+    public static void NeverThroughAWallAndNotOutOfRange()
+    {
+        var aim = new AimAssist(new Wall { At = 5 });
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(1, 10, 0)]);
+        Check.That(aim.Locked is null, "behind a wall");
+        aim = new AimAssist(new Wall());
+        aim.Update(Frame, Here, 0, 30, true, 0, false, [Man(1, 40, 0)]);
+        Check.That(aim.Locked is null, "too far");
+    }
+
+    [Test]
+    public static void AFlickAndTheKeySwitchTargets()
+    {
+        var aim = new AimAssist(new Wall());
+        AimTarget[] people = [Man(1, 10, 0), Man(2, 10, 3)];
+        aim.Update(Frame, Here, 0, 30, true, 0, false, people);
+        Check.Equal(new EntityId(1), aim.Locked!.Value, "the one in the middle");
+        aim.Update(Frame, Here, 0, 30, true, AimAssist.FlickPixels + 5, false, people);
+        Check.Equal(new EntityId(2), aim.Locked!.Value, "a flick to the right");
+        aim.Update(Frame, Here, 0, 30, true, 0, true, people);
+        Check.Equal(new EntityId(1), aim.Locked!.Value, "the key goes round");
+        aim.Update(1, Here, 0, 30, true, -(AimAssist.FlickPixels + 5), false, people);
+        Check.That(aim.Locked is null, "a flick with nothing beside it frees the aim");
+        aim.Update(Frame, Here, 0, 30, true, 0, false, people);
+        Check.That(aim.Locked is null, "and it stays free");
+    }
+
+    [Test]
+    public static void FromTheHipAShotBendsOnlyALittle()
+    {
+        var aim = new AimAssist(new Wall());
+        Check.That(Math.Abs(aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 0.9)]) - 0.07) < 1e-9, "at most about four degrees");
+        Check.Equal(0.0, aim.FireAngle(Here, 0, 55, 30, [Man(1, 10, 5)]), "far off the crosshair");
+        Check.That(AimAssist.Melee(Here, 0, 1.6, [Man(1, 1, 1)]) is not null, "a swing turns to who stands there");
+        Check.That(AimAssist.Melee(Here, 0, 1.6, [Man(1, -1.5, 0)]) is null, "not behind you");
+    }
+
+    [Test]
+    public static void TheCameraLeansIntoABendOnlyWhenWanted()
+    {
+        var lean = new CameraLean();
+        for (var i = 0; i < 60; i++) lean.Step(LeanKind.Car, i * Frame, 20, 0, Frame, true);
+        Check.That(lean.Roll > 0.01, "a right-hand bend");
+        for (var i = 0; i < 120; i++) lean.Step(LeanKind.Car, i * Frame, 20, 0, Frame, false);
+        Check.Equal(0.0, lean.Roll, "switched off");
+    }
+
+    [Test]
+    public static void OnlySlowPicturesAreWrittenDownAndNotTooMany()
+    {
+        var log = new HitchLog(Path.Combine(Directory.CreateTempSubdirectory("gde-hitch").FullName, "haperlog.txt"));
+        Check.That(!log.Frame(0.1, DateTime.Now, () => ""), "a tenth of a second is fine");
+        for (var i = 0; i < HitchLog.Most + 5; i++) log.Frame(0.3, DateTime.Now, () => $"nr {i}");
+        var lines = File.ReadAllLines(log.Path);
+        Check.Equal(HitchLog.Most, lines.Length, "a short log");
+        Check.That(lines[^1].EndsWith($"nr {HitchLog.Most + 4}", StringComparison.Ordinal), "the newest last");
+    }
+
+    [Test]
+    public static void NewsIsForWhoComesBackToAnotherVersion()
+    {
+        Check.That(!WhatsNew.Due("", "0.75.0", false), "a first start");
+        Check.That(WhatsNew.Due("", "0.75.0", true), "somebody with a save");
+        Check.That(!WhatsNew.Due("0.75.0", "0.75.0", true), "already seen");
+        Check.That(!WhatsNew.Due("0.74.0", "dev", true), "a build from the repository");
+        var (version, lines) = WhatsNew.Latest("# x\n## [Unreleased]\n- niet\n\n## [0.75.0] - 2027-01-01\n- **Nieuw** ding\n## [0.74.0]\n- oud\n");
+        Check.Equal("0.75.0", version);
+        Check.Equal("Nieuw ding", string.Join('|', lines));
+    }
+
+    [Test]
+    public static void OneHandPresetsBindEveryKeyOnce()
+    {
+        var catalog = ActionCatalog.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "input", "actions.json")));
+        foreach (var (id, keys) in OneHandPresets.All)
+        {
+            var bindings = new Bindings(catalog);
+            Check.That(OneHandPresets.Apply(bindings, id), id);
+            foreach (var (action, code) in keys)
+                Check.That(bindings.Of(action, InputDevice.Keyboard).Any(c => c.ToString() == code), $"{id}: {action} is not on {code}");
+        }
+    }
+
+    [Test]
+    public static void LookingBackHasItsOwnInput()
+    {
+        var catalog = ActionCatalog.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "input", "actions.json")));
+        var action = catalog.Find("vehicle_lookback")!;
+        foreach (var other in catalog.Actions.Where(o => o != action && catalog.Overlap(o.Context, action.Context)))
+        {
+            Check.That(!other.Keys.Intersect(action.Keys).Any(), $"key shared with {other.Id}");
+            Check.That(!other.Pad.Intersect(action.Pad).Any(), $"pad button shared with {other.Id}");
+        }
+    }
+}

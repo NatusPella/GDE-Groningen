@@ -2,6 +2,7 @@ using Gde.Activities;
 using Gde.Business;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Football;
 using Gde.Progress;
 using Gde.Wardrobe;
 
@@ -27,6 +28,9 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
 
     public PlayerId Me { get; set; }
 
+    /// <summary>The words for events of systems that have no message of their own here (Feedback/FeedbackLines).</summary>
+    public Func<IEvent, string?>? Extra { get; set; }
+
     /// <summary>Set while a business, farm, wardrobe or barber screen is open: only then refusals are ours to tell.</summary>
     public bool ShowRefusals { get; set; }
 
@@ -40,6 +44,13 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
 
     public void Observe(IEvent happened)
     {
+        // the moments of a new football rank come one after the other
+        if (happened is FootballRankUp up)
+        {
+            if (up.Player == Me)
+                foreach (var line in up.Lines) Add(T(line));
+            return;
+        }
         var text = happened switch
         {
             AchievementUnlocked e when e.Player == Me && catalog.Find(e.Id) is { } a => F("progressui.unlocked", T(new TextKey("progress.toast.one")), T(a.Title)),
@@ -57,9 +68,18 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             PresetWorn e when e.Player == Me && e.Missing.Count > 0 => F("progressui.missing", e.Missing.Count),
             WardrobeRefused e when e.Player == Me => T(e.Why),
             Refused e when e.Player == Me && ShowRefusals => T(e.Why),
-            _ => null,
+            FootballBeat e when e.Player == Me => T(e.Line),
+            FootballSportsDay e when e.Player == Me => F("football.ui.sportsday.result", e.Total, T(new TextKey("football.medal." + e.Medal)), e.Amount),
+            FootballContractEnded e when e.Player == Me => F("football.ui.contract_ended", e.Name),
+            ClubTradeOffered e when e.Player == Me => F("football.ui.trade_offered", e.Name, e.Price),
+            ClubTradeDone e when e.Player == Me => F(e.Accepted ? "football.ui.trade_done" : "football.ui.trade_declined", e.Name, e.Price),
+            _ => Extra?.Invoke(happened),
         };
-        if (text is null) return;
+        if (text is not null) Add(text);
+    }
+
+    private void Add(string text)
+    {
         // the same message again only stays a little longer
         if (_queue.Count > 0 && _queue[^1].Text == text)
         {

@@ -22,7 +22,7 @@ public sealed class SkateBoard
 /// </summary>
 public sealed class SkateRun : ActivityRun
 {
-    public const double Duration = 90, HalfLength = 25, HalfWidth = 13;
+    public const double HalfLength = 25, HalfWidth = 13;
     private const double Gravity = 9.81, MaxPush = 8.4, Accel = 5.2, Friction = 0.32, Brake = 9, Turn = 2.5, Ollie = 3.5,
         SpinRate = 7.2, FlipDuration = 0.55, SpinSlack = 0.75, Grace = 1.3, MaxMultiplier = 6, GrindRange = 0.55,
         BalanceRate = 2.6, BalanceKick = 6.5, StunTime = 1.1, Deck = 1.2;
@@ -35,12 +35,18 @@ public sealed class SkateRun : ActivityRun
         new("rail", 9, 17, -4.5, -4.5, 0.5), new("rail", -17, -9, 4.5, 4.5, 0.5),
     ];
 
+    public const double BaseDuration = 90;
+    public double Duration { get; }
     private readonly HashSet<string> _names = [];
     private Buttons _last;
     private double _time, _gap, _chain;
     private readonly Random _random;
 
-    public SkateRun(RunSetup setup) => _random = new Random(unchecked((int)setup.Seed));
+    public SkateRun(RunSetup setup)
+    {
+        _random = new Random(unchecked((int)setup.Seed));
+        Duration = Math.Round(BaseDuration * setup.TimeFactor);
+    }
 
     public SkateBoard Board { get; } = new();
     public double Banked { get; private set; }
@@ -72,8 +78,12 @@ public sealed class SkateRun : ActivityRun
         return z;
     }
 
-    public override void Tick(in RunContext context)
+private const double BigChain = 2000;
+    private Gde.Core.PlayerId _skater;
+
+        public override void Tick(in RunContext context)
     {
+        _skater = context.Player;
         var dt = context.Delta;
         var pressed = Held & ~_last;
         _last = Held;
@@ -93,6 +103,7 @@ public sealed class SkateRun : ActivityRun
     {
         Banked += Math.Round(_chain);
         if (_chain > 0) Cue("bank", Math.Round(_chain));
+        if (_chain >= BigChain) Events.Add(new Gde.Progress.AchievementEarned(_skater, "skate_combo"));
         Score = Banked;
         Drop();
     }
@@ -309,7 +320,9 @@ public sealed class SkateRun : ActivityRun
 /// </summary>
 public sealed class SkateBikeRun : ActivityRun
 {
-    public const double Duration = 60;
+    public const double BaseDuration = 60;
+    public double Duration { get; }
+    public SkateBikeRun(RunSetup setup) => Duration = Math.Round(BaseDuration * setup.TimeFactor);
     private double _time, _hop, _meters;
     private int _hops, _stoppies;
     private bool _wasHop, _wasStoppie;

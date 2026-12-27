@@ -1,3 +1,4 @@
+using Gde.Cutscenes;
 using Gde.Core;
 using Gde.Game.Audio;
 using Gde.Story;
@@ -21,10 +22,16 @@ public partial class Main
 
     private StageDef? Stage => (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me))?.Current;
 
-    private bool Startable => _session.Story.MissionOf(Me) is null && _session.Story.CurrentStep(Me) is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+    private bool Startable => _session.Story.MissionOf(Me) is null && StartHere() is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+
+    // the story mission where its own start is under the player, else a side mission that is
+    private StepDef? StartHere() => _session.Story.CurrentStep(Me) is { Start: { } main } step && main.Contains(Focus)
+        ? step
+        : _session.Story.SideAt(Me, Focus) ?? _session.Story.CurrentStep(Me);
 
     private void ShowHud(double delta)
     {
+        _hud?.Area(_nav?.AreaName ?? "");
         if (Guest)
         {
             ShowGuestHud();
@@ -34,15 +41,20 @@ public partial class Main
         var stage = Stage;
         var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
-        WorldPos? goalAt = target is null ? null : new WorldPos(target.X, target.Y);
+        var job = _sideJobs?.Controller;
+        WorldPos? goalAt = job?.GoalAt ?? (target is null ? null : new WorldPos(target.X, target.Y));
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
+        Guide(_session.Police.Status(Me).Stars == 0);
         if (_hud is null) return;
         _hud.Target(goalAt, Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
             _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
+        if (_driving && !flying && MyVehicle is { } car)
+            _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
+        _hud.Turn(_nav?.Turn);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
@@ -54,8 +66,25 @@ public partial class Main
         if (progress.Length > 0) goal += "\n" + progress;
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
+        goal += PanelText();
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
-        _hud.Goal(goal);
+        var shift = job?.GoalText(Focus);
+        _hud.Goal(shift ?? goal);
+        _hud.Shift(shift);
+    }
+
+    // the panel of the night at the museum: what it asks and how the dial feels
+    private string PanelText()
+    {
+        if (_session.StoryWorld.Heist?.PanelOf(Me) is not { Mine: true } panel) return "";
+        var next = Math.Min(panel.Done + 1, panel.Total);
+        if (panel.Game != HeistGame.Dial)
+            return "\n" + string.Format(T(panel.Game == HeistGame.Fuses ? "story.heist.ui.fuses" : "story.heist.ui.lock"), next, panel.Total);
+        var off = Math.Abs(panel.Dial - HeistSystem.DialTarget(panel.Done));
+        off = Math.Min(off, HeistSystem.DialSize - off);
+        var feel = T(off == 0 ? "story.heist.ui.feel.click" : off <= 3 ? "story.heist.ui.feel.warm" : "story.heist.ui.feel.cold");
+        var text = "\n" + string.Format(T("story.heist.ui.dial"), next, panel.Total, panel.Dial, feel);
+        return panel.ShowCode ? text + "\n" + T("story.heist.ui.code") : text;
     }
 
     // what a mission counts: how far, how long still and what the damage costs
@@ -128,10 +157,19 @@ public partial class Main
         // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
         var on = Gde.Services.AgendaRules.SoundAt(_session.Services.Catalog, Focus, _session.Clock.Day, _session.Clock.Hour, out var gain);
         var fair = on?.Kind.Sound == "kermis";
-        _audio.SetEnvironment(Surroundings(delta) with
+        var around = Surroundings(delta) with
         {
             Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
-        });
+        };
+        // a film sounds like its own scene, and the player's car and feet are not in it
+        var film = _director is { Filming: true } playing ? playing : null;
+        _audio.SetEnvironment(film?.Ambience is { } ambience ? FilmSurroundings.Of(ambience, around) : around);
+        _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music);
+        if (film is not null)
+        {
+            _audio.SetVehicle(null);
+            _audio.SetAircraft(null);
+        }
         _sinceHeight += delta;
         TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
         var near = 0;
@@ -139,7 +177,7 @@ public partial class Main
         else foreach (var car in _session.Traffic.Vehicles)
             if (near < _nearTraffic.Length && car.Kind != VehicleKind.Bike && Math.Abs(car.Position.X - FocusX) < 40 && Math.Abs(car.Position.Y - FocusY) < 40)
                 _nearTraffic[near++] = new TrafficSound(car.Position, car.Speed, EngineKind.Petrol);
-        _audio.SetTraffic((Guest ? _guestTraffic : _nearTraffic).AsSpan(0, near));
+        _audio.SetTraffic((Guest ? _guestTraffic : _nearTraffic).AsSpan(0, film is null ? near : 0));
         _sirens.AsSpan(0, _sirenCount).CopyTo(_allSirens);
         var sirens = _sirenCount + (_servicesView?.CopySirens(_allSirens.AsSpan(_sirenCount)) ?? 0);
         _audio.SetSirens(_allSirens.AsSpan(0, sirens));
@@ -151,7 +189,7 @@ public partial class Main
                     _nearTrains[trains++] = new TrainSound(train.Position, train.Speed);
         _audio.SetTrains(_nearTrains.AsSpan(0, trains));
 
-        if (_driving) return;
+        if (_driving || film is not null) return;
         _audio.PhotoMode = _photo.Active;
         _audio.SetFeet(Focus, StepSurface(indoors, weather.Rain), _stance.Crouching);
         var people = 0;

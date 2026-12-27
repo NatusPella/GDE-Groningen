@@ -27,6 +27,8 @@ public sealed class VoiceIndex
             using var document = JsonDocument.Parse(File.ReadAllText(manifest));
             foreach (var entry in document.RootElement.EnumerateObject())
             {
+                // no minors (owner): the recordings of a child are never played
+                if (entry.Name.StartsWith("Kind|", StringComparison.Ordinal)) continue;
                 if (entry.Value.ValueKind != JsonValueKind.Object || !entry.Value.TryGetProperty("src", out var src)) continue;
                 var file = src.GetString()!;
                 if (!file.StartsWith(bank + "/", StringComparison.Ordinal)) file = bank + "/" + file;

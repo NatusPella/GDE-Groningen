@@ -28,9 +28,9 @@ public static class UiRulesTests
     }
 
     [Test]
-    public static void NoPercentSignsOutsideTheHud()
+    public static void NoPercentSignsAnywhere()
     {
-        var found = RulesSource.Texts().Where(t => Regex.IsMatch(t.Value, "%(?!s)") && !HudPercent.Contains(t.Key)).Select(t => t.Key).ToList();
+        var found = RulesSource.Texts().Where(t => Regex.IsMatch(t.Value, "%(?!s)")).Select(t => t.Key).ToList();
         Check.That(found.Count == 0, "percent sign in " + string.Join(", ", found));
     }
 

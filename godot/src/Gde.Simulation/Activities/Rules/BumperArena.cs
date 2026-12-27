@@ -17,15 +17,22 @@ public sealed class BumperCar
 public sealed class BumperArena : ActivityArena
 {
     public const double HalfU = 10, HalfV = 6, Radius = 0.92, Intro = 2.2, Ride = 75, ChainWindow = 2.2;
+    private readonly double _length;
     public const int CarCount = 6;
     private static readonly double[,] Starts = { { -6, 0, 0 }, { 6, 0, Math.PI }, { -2, -3.5, 0.6 }, { 2, 3.5, -2.4 }, { -2, 3.5, -0.6 }, { 2, -3.5, 2.4 } };
 
+    public const long WinnerBonus = 4;
+    private static readonly long[] SoloPrizes = [0, 5, 12, 25], GroupPrizes = [0, 4, 9, 18];
+
     private readonly Random _random;
+    private readonly IActivityWorld _world;
     private double _time, _ride;
 
     public BumperArena(RunSetup setup)
     {
         _random = new Random(unchecked((int)setup.Seed));
+        _world = setup.World;
+        _length = Math.Round(Ride * setup.TimeFactor);
         for (var i = 0; i < CarCount; i++)
             Cars[i] = new BumperCar
             {
@@ -36,7 +43,7 @@ public sealed class BumperArena : ActivityArena
 
     public BumperCar[] Cars { get; } = new BumperCar[CarCount];
     public bool Riding => _time >= Intro;
-    public double TimeLeft => Math.Max(0, Ride - _ride);
+    public double TimeLeft => Math.Max(0, _length - _ride);
 
     private double Next(double reach) => (_random.NextDouble() * 2 - 1) * reach;
     protected override void Seated(ArenaRun run) => Cars[run.Seat].Driver = run;
@@ -56,10 +63,24 @@ public sealed class BumperArena : ActivityArena
         foreach (var car in Cars) { car.U += car.Vu * dt; car.V += car.Vv * dt; }
         Collide();
         foreach (var car in Cars) car.Driver?.Live(car.Score);
-        if (_ride < Ride) return;
+        if (_ride < _length) return;
+        var riders = 0;
+        var best = 0;
         foreach (var car in Cars)
-            car.Driver?.Complete(car.Score, car.Score >= 160 ? 3 : car.Score >= 110 ? 2 : car.Score >= 60 ? 1 : 0);
+            if (car.Driver is not null) (riders, best) = (riders + 1, Math.Max(best, car.Score));
+        foreach (var car in Cars)
+        {
+            var medal = car.Score >= 160 ? 3 : car.Score >= 110 ? 2 : car.Score >= 60 ? 1 : 0;
+            // alone the prize doubles on a fair evening; a group rides for free and the best of them gets a bonus
+            var money = riders > 1
+                ? GroupPrizes[medal] + (car.Score == best && best > 0 ? WinnerBonus : 0)
+                : SoloPrizes[medal] * (FairEvening(_world) ? 2 : 1);
+            car.Driver?.Complete(car.Score, medal, money: money);
+        }
     }
+
+    /// <summary>The fair is on from seven in the evening, and all day in the week of the summer fair (kermis.js).</summary>
+    public static bool FairEvening(IActivityWorld world) => world.Hour >= 19 || world.Hour < 1 || world.Day is >= 8 and <= 17;
 
     private static void Steer(BumperCar car, double throttle, double turn, double dt, double max)
     {

@@ -11,6 +11,12 @@ public readonly record struct RunContext(double Delta, WorldPos Position, double
 public sealed record RunSetup(ActivityDefinition Definition, ActivityData Data, Difficulty Difficulty, int Option, ulong Seed, IActivityWorld World)
 {
     public PlayerId Starter { get; init; }
+    /// <summary>The starter's own time, medal and rival options; 1 in a contest, which runs on one clock.</summary>
+    public double TimeFactor { get; init; } = 1;
+    public double TargetFactor { get; init; } = Difficulties.Target(Difficulty);
+    public double RaceAi { get; init; } = 1;
+    public string FootballAi { get; init; } = "volg";
+    public string FootballDuration { get; init; } = "eigen";
     /// <summary>Where the starter stands.</summary>
     public WorldPos Position { get; init; }
     public IFootballFixtures? Fixtures { get; init; }
@@ -32,6 +38,9 @@ public abstract class ActivityRun
 
     /// <summary>A medal the rules decide themselves; null lets the definition's thresholds decide.</summary>
     public virtual int? Medal => null;
+
+    /// <summary>A prize the rules work out themselves; null lets the definition's payout decide.</summary>
+    public long? Money { get; protected set; }
 
     /// <summary>Money earned during the run (fish sold), paid by the system as it comes in.</summary>
     public long PendingMoney { get; set; }

@@ -20,6 +20,12 @@ public sealed partial class TerrainWorld
 
     public int LoadedTiles { get; private set; }
 
+    /// <summary>How many tiles have their road profiles held; bounded by the loaded tiles and their neighbours after a trim.</summary>
+    public int ProfiledTiles
+    {
+        get { lock (_profiles) return _profiles.Count; }
+    }
+
     /// <summary>A world without tiles of its own; fill it with <see cref="Add"/>.</summary>
     public TerrainWorld() { }
 
@@ -142,6 +148,21 @@ public sealed partial class TerrainWorld
         _whole = null;
         foreach (var key in _drop)
             if (_tiles.Remove(key, out var tile) && tile is not null) LoadedTiles--;
+        TrimProfiles();
+    }
+
+    // only the profiles a kept tile could be built from again stay; a read under way just reads them anew
+    private void TrimProfiles()
+    {
+        lock (_profiles)
+            foreach (var key in _profiles.Keys)
+            {
+                var used = false;
+                for (var i = key.Item1 - 1; i <= key.Item1 + 1; i++)
+                for (var j = key.Item2 - 1; j <= key.Item2 + 1; j++)
+                    used |= _tiles.ContainsKey((i, j));
+                if (!used) _profiles.Remove(key);
+            }
     }
 
     private TerrainTile? Tile(int i, int j)

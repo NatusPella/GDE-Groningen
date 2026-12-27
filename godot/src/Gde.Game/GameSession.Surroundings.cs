@@ -3,6 +3,7 @@ using Gde.Countryside;
 using Gde.Places;
 using Gde.Progress;
 using Gde.Terrain;
+using Gde.Vehicles;
 using Gde.World;
 
 namespace Gde.Game;
@@ -106,6 +107,72 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
         AreaLevel.Province => "provincie",
         _ => null,
     };
+
+    // the villages along the railway (game/js/ommelandlines.js)
+    private static readonly string[] VillageStations = ["Haren", "Zuidhorn", "Sauwerd", "Winsum", "Bedum", "Stedum", "Loppersum", "Kropswolde"];
+    private const double TrainSeenReach = 70, BalloonReach = 40;
+    private int _neighbourhoods = -1;
+
+    int IProgressSurroundings.Neighbourhoods => _neighbourhoods >= 0 ? _neighbourhoods
+        : _neighbourhoods = PlaceCatalog.Areas.Count(a => a.Level == AreaLevel.Neighbourhood);
+    bool IProgressSurroundings.Storm(WorldPos position) => Weather.At(position.X, position.Y).Thunder;
+    string? IProgressSurroundings.Station(int station) => Trains is { } t && station >= 0 && station < t.Plan.Timetable.Stations.Count
+        ? t.Plan.Timetable.Stations[station].Name : null;
+    bool IProgressSurroundings.VillageStation(string station) => VillageStations.Contains(station);
+
+    ProgressCraft? IProgressSurroundings.Craft(PlayerId player)
+    {
+        if (Vehicles.VehicleOf(player) is not { Spec.Family: VehicleFamily.Plane or VehicleFamily.Helicopter } v || v.Driver != player) return null;
+        var near = false;
+        var balloons = Craft.Balloons.Balloons;
+        for (var i = 0; i < balloons.Count && !near; i++)
+        {
+            var b = balloons[i];
+            near = !b.OnGround && Math.Abs(b.X - v.X) < BalloonReach && Math.Abs(b.Y - v.Y) < BalloonReach
+                && Math.Abs(b.GroundHeight + b.Altitude - v.Z) < BalloonReach;
+        }
+        return new ProgressCraft(v.Spec.Family == VehicleFamily.Helicopter, Economy.Garage.Find(player, v.Spec.Id) is not null, v.OnGround, near);
+    }
+
+    string? IProgressSurroundings.TrainSeen(WorldPos position)
+    {
+        if (Trains is null) return null;
+        var trains = Trains.Trains;
+        for (var i = 0; i < trains.Length; i++)
+        {
+            ref readonly var train = ref trains[i];
+            if (train.Position.DistanceTo(position) > TrainSeenReach) continue;
+            // the three kinds of rolling stock of the game
+            return train.Leg.Intercity ? "virm" : train.Leg.Line.EndsWith("Leeuwarden", StringComparison.Ordinal) ? "gtw" : "wink";
+        }
+        return null;
+    }
+
+    bool IProgressSurroundings.RacingTrain(PlayerId player)
+    {
+        if (Trains is null || Vehicles.VehicleOf(player) is not { } v || v.Driver != player || v.Spec.Family == VehicleFamily.Boat) return false;
+        var trains = Trains.Trains;
+        for (var i = 0; i < trains.Length; i++)
+        {
+            ref readonly var train = ref trains[i];
+            if (train.Speed <= 8 || Math.Abs(v.Speed) <= train.Speed + 3) continue;
+            var dx = train.Position.X - v.X;
+            var dy = train.Position.Y - v.Y;
+            if (dx * dx + dy * dy < 25 * 25 && Math.Abs(Math.Cos(train.Heading - v.Heading)) > 0.85) return true;
+        }
+        return false;
+    }
+
+    bool IProgressSurroundings.AtClosedCrossing(WorldPos position)
+    {
+        if (Trains is null) return false;
+        for (var i = 0; i < Trains.CrossingCount; i++)
+        {
+            var crossing = Trains.Crossing(i);
+            if (crossing.Boom > 0.9 && Math.Abs(crossing.Site.X - position.X) < 20 && Math.Abs(crossing.Site.Y - position.Y) < 20) return true;
+        }
+        return false;
+    }
 
     double ICountrysideEnvironment.Hour => Clock.Hour;
     int ICountrysideEnvironment.Day => Clock.Day;

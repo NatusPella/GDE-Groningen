@@ -98,6 +98,7 @@
       "y": -3167.02,
       "radius": 20
      },
+     "mud": true,
      "label": "story.M22.stage5.label",
      "mode": "vehicle",
      "say": "story.M22.stage5.say",
@@ -137,6 +138,7 @@
       "y": -3257.02,
       "radius": 24
      },
+     "mud": true,
      "label": "story.M22.stage7.label",
      "cues": [
       "M22.3:0-4"

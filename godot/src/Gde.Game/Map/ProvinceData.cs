@@ -161,3 +161,17 @@ public sealed class ProvinceData
         return best;
     }
 }
+
+/// <summary>The kilometre cells of countryside that a view reaches.</summary>
+public static class MapCells
+{
+    public const double Widest = 100_000;
+
+    /// <summary>An empty range for a view that was never set: at scale 0 it reaches infinitely far, and a loop over that never ends.</summary>
+    public static (int I0, int I1, int J0, int J1) Around(double x, double y, double metres)
+    {
+        if (!double.IsFinite(x) || !double.IsFinite(y) || !(metres >= 0 && metres <= Widest)) return (0, -1, 0, -1);
+        return ((int)Math.Floor((x - metres - 330) / 1000), (int)Math.Floor((x + metres - 330) / 1000),
+            (int)Math.Floor((y - metres - 75) / 1000), (int)Math.Floor((y + metres - 75) / 1000));
+    }
+}

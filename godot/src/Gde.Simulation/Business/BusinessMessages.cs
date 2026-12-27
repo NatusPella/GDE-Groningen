@@ -20,6 +20,8 @@ public sealed record SellSnackBarCommand(PlayerId Player, string Bar) : ICommand
 /// <summary>Wagon 0 is the own wagon, 1 and up the fleet.</summary>
 public sealed record BuyWagonCommand(PlayerId Player) : ICommand;
 public sealed record BuyPermitCommand(PlayerId Player, string Spot) : ICommand;
+/// <summary>Take a pitch over from Us Mem Snacks.</summary>
+public sealed record BidForSpotCommand(PlayerId Player, string Spot) : ICommand;
 public sealed record PlaceWagonCommand(PlayerId Player, int Wagon, string? Spot) : ICommand;
 public sealed record SetWagonHoursCommand(PlayerId Player, int From, int Hours) : ICommand;
 public sealed record SetWagonPriceCommand(PlayerId Player, double Level) : ICommand;
@@ -34,6 +36,8 @@ public sealed record SetFleetPayCommand(PlayerId Player, int Wagon, bool OnShare
 public sealed record BuyHerdCommand(PlayerId Player, string Parcel, string Species) : ICommand;
 public sealed record SellHerdCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record CureHerdCommand(PlayerId Player, string Parcel) : ICommand;
+/// <summary>Feed or milk a herd yourself; once per game day and herd.</summary>
+public sealed record TendHerdCommand(PlayerId Player, string Parcel, bool Milk) : ICommand;
 
 public sealed record BorrowCommand(PlayerId Player, long Amount) : ICommand;
 public sealed record RepayCommand(PlayerId Player, long Amount) : ICommand;
@@ -63,11 +67,13 @@ public sealed record DayReport(int Day, long Premises, long Herds, long Fleet, l
 /// <summary>Text keys used by code; the Dutch text is in text/business.nl.json.</summary>
 public static class Texts
 {
+    public static readonly TextKey Supply = new("business.reason.supply");
     public static readonly TextKey Premises = new("business.reason.premises"), Daily = new("business.reason.rent"),
         Catering = new("business.catering.paid"),
         ShortOfGoods = new("business.catering.short"),
         Chain = new("business.reason.chain"), Wagon = new("business.reason.wagon"), Herd = new("business.reason.herd"),
-        Loan = new("business.reason.loan"), Permit = new("business.reason.permit"), Reputation = new("business.reason.reputation");
+        Loan = new("business.reason.loan"), Permit = new("business.reason.permit"), Reputation = new("business.reason.reputation"),
+        Takeover = new("business.reason.takeover"), RivalSpot = new("business.no.rival");
 
     public static readonly TextKey TooFar = new("business.no.tooFar"), Staffed = new("business.no.staffed"),
         NotStaff = new("business.no.notStaff"), NotShop = new("business.no.notShop"), InOrder = new("business.no.inOrder"),

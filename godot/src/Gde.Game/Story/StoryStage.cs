@@ -138,8 +138,7 @@ public partial class StoryStage : Node3D
             }
         }
         Span<Solid> solids = stackalloc Solid[32];
-        var z = _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height);
-        OnFoot.PushOut(ref _mateX, ref _mateY, z, solids[..fleet.CopySolids(solids, _mateX, _mateY, 8)]);
+        OnFoot.PushOut(ref _mateX, ref _mateY, terrain.GroundHeight(_mateX, _mateY, focus.Height), solids[..fleet.CopySolids(solids, _mateX, _mateY, 8)]);
         var seed = Seed(Tessa ? "speaker.tammo" : "speaker.tessa");
         people.Set(People - 1, new WorldPos(_mateX, _mateY, _session.World.Terrain!.GroundHeight(_mateX, _mateY, focus.Height)),
             _mateHeading, _mateSpeed, seed);
@@ -172,17 +171,11 @@ public partial class StoryStage : Node3D
     }
 
     // a seed whose look is a woman or a man, the same for one name on every screen (CharacterLook.From picks the rig by its hash)
-    private int Seed(string speaker)
-    {
-        var woman = Array.Exists(Women, w => speaker.EndsWith("." + w, StringComparison.Ordinal)) || speaker.Contains(".mevrouw-", StringComparison.Ordinal);
-        var seed = 0;
-        foreach (var c in speaker) seed = (seed * 31 + c) & 0xfffff;
-        for (; ; seed++)
-        {
-            var x = Math.Sin(seed * 12.9898 + 78.233) * 43758.5453;
-            if ((x - Math.Floor(x) < 0.5) == woman) return seed;
-        }
-    }
+    internal static int Seed(string speaker) =>
+        Seed(speaker, Array.Exists(Women, w => speaker.EndsWith("." + w, StringComparison.Ordinal)) || speaker.Contains(".mevrouw-", StringComparison.Ordinal));
+
+    /// <summary>The seed of a named person: a look that is a woman or a man, the same on every screen.</summary>
+    internal static int Seed(string speaker, bool woman) => Gde.Cutscenes.FilmHeads.Seed(speaker, woman);
 
     private Node3D Add(StoryPropKind kind)
     {
@@ -207,7 +200,7 @@ public partial class StoryStage : Node3D
             var node = _props[i].Node;
             node.Visible = true;
             var height = _session.World.Terrain!.TerrainHeight(prop.X, prop.Y);
-            node.Position = new Vector3((float)(prop.X - originX), (float)height, (float)(prop.Y - originY));
+            node.Position = new Vector3((float)(prop.X - originX), (float)height + prop.Level * 2.5f, (float)(prop.Y - originY));
         }
         for (var i = _cast.Props.Count; i < _props.Count; i++) _props[i].Node.Visible = false;
     }

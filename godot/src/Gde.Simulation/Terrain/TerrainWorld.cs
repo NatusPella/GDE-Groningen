@@ -145,6 +145,12 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return best > double.NegativeInfinity ? best : lowest;
     }
 
+    private readonly List<(double X0, double Y0, double X1, double Y1, Obstacle[] Walls)> _solids = [];
+
+    /// <summary>A solid box of the game itself (not of a tile): walls for cars and walkers, and nothing is seen through it.</summary>
+    public void AddSolid(double x0, double y0, double x1, double y1) => _solids.Add((x0, y0, x1, y1,
+        [new Obstacle(x0, y0, x1, y0), new Obstacle(x1, y0, x1, y1), new Obstacle(x1, y1, x0, y1), new Obstacle(x0, y1, x0, y0)]));
+
     /// <summary>Building walls within radius. A border building that is in two tiles is reported once.</summary>
     public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
     {
@@ -164,6 +170,9 @@ public sealed partial class TerrainWorld : IVehicleWorld
                     if (!found[..count].Contains(w)) found[count++] = w;
                 }
         }
+        foreach (var solid in _solids)
+            foreach (var w in solid.Walls)
+                if (count < found.Length && Distance2(w.Ax, w.Ay, w.Bx, w.By, x, y) <= radius * radius) found[count++] = w;
         return count;
     }
 
@@ -185,6 +194,10 @@ public sealed partial class TerrainWorld : IVehicleWorld
                     if (Side(w.Ax, w.Ay, w.Bx, w.By, ax, ay) * Side(w.Ax, w.Ay, w.Bx, w.By, bx, by) < 0) return false;
                 }
         }
+        foreach (var solid in _solids)
+            foreach (var w in solid.Walls)
+                if (Side(ax, ay, bx, by, w.Ax, w.Ay) * Side(ax, ay, bx, by, w.Bx, w.By) < 0
+                    && Side(w.Ax, w.Ay, w.Bx, w.By, ax, ay) * Side(w.Ax, w.Ay, w.Bx, w.By, bx, by) < 0) return false;
         return true;
     }
 
@@ -193,6 +206,8 @@ public sealed partial class TerrainWorld : IVehicleWorld
     {
         var (i, j) = TileOf(x, y);
         var inside = false;
+        foreach (var solid in _solids)
+            if (x > solid.X0 && x < solid.X1 && y > solid.Y0 && y < solid.Y1) return true;
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
         {

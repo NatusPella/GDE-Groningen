@@ -218,6 +218,7 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
+        CheckNews();
     }
 
     private void Continue()
@@ -349,6 +350,9 @@ public partial class Hud : CanvasLayer
 
     public void Goal(string text) => _goal = text;
 
+    /// <summary>The goal of the running side job (SideJobController.GoalText), or null.</summary>
+    public void Shift(string? text) => _shift = text;
+
     public void Status(long money, int stars, TimeSpan time) => _status = (money, stars, time.TotalMinutes);
 
     /// <summary>Off while a film plays. Messages, subtitles and the menu stay.</summary>
@@ -385,6 +389,8 @@ public partial class Hud : CanvasLayer
         var input = _systems is { } s ? HudReadout.From(s.Player, s.Wallet, s.Police, s.Story, s.Vehicles) : default;
         input.ClockMinutes = _systems?.ClockMinutes?.Invoke();
         input.Health = _systems?.Health?.Invoke();
+        input.Armor = _systems?.Armor?.Invoke();
+        if (_systems?.Weapon?.Invoke() is { } weapon) (input.Weapon, input.Rounds) = (weapon.Name, weapon.Rounds);
         input.Kmh ??= _kmh;
         input.Prompt = _prompt;
         input.Help = _help;
@@ -401,6 +407,14 @@ public partial class Hud : CanvasLayer
         _view.Point(_bearing);
         _moment.Advance(delta, !_view.Visible);
     }
+
+    /// <summary>Gear and revs for the dial, from the speed of the vehicle.</summary>
+    public void Engine(double speed, double? topSpeed) => _view.Engine(topSpeed is { } top ? HudText.Engine(speed, top) : (-1, 0));
+
+    /// <summary>The next corner of the route while driving; null when there is none to announce.</summary>
+    public void Turn((double Metres, int Way)? turn) => _view.Turn(turn);
+
+    public void Area(string name) => _view.Area(name);
 
     /// <summary>The goal for the compass, seen from where the player is and where the camera looks.</summary>
     public void Target(WorldPos? target, WorldPos from, double cameraYaw)

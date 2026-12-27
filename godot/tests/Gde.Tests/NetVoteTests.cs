@@ -113,7 +113,8 @@ public static class NetVoteTests
         var a = rig.Add("Een");
         var b = rig.Add("Twee");
         var c = rig.Add("Drie");
-        rig.Run(1);
+        // a new seat cannot vote somebody out right away
+        rig.Run(61);
         a.Submit(new ProposeKickCommand(a.Player, c.Player));
         rig.Run(1);
         var vote = rig.Events[1].OfType<VoteOpened>().Single().Vote;
@@ -134,7 +135,7 @@ public static class NetVoteTests
         var (local, _) = rig.Host.JoinLocal("Baas");
         var a = rig.Add("Een");
         var b = rig.Add("Twee");
-        rig.Run(1);
+        rig.Run(61);
         a.Submit(new ProposeKickCommand(a.Player, local));
         rig.Run(1);
         b.Submit(new CastVoteCommand(b.Player, rig.Events[1].OfType<VoteOpened>().Single().Vote, true));
