@@ -7,6 +7,7 @@ public static class Texts
 {
     public static readonly TextKey
         Abandoned = new("sidejobs.ui.abandoned"),
+        Accident = new("sidejobs.ui.accident"),
         Answer = new("sidejobs.ui.answer"),
         Applause = new("sidejobs.ui.applause"),
         BadTiming = new("sidejobs.ui.badTiming"),

@@ -22,6 +22,9 @@ public sealed partial class VehicleSystem
             var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
             if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };
             Burn(v, manned, dt);
+            if (manned && v.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter or VehicleFamily.Boat)
+                && DriverAssist?.Invoke(v.Driver!.Value) is { } assist && v.Input.Assist != assist)
+                v.Input = v.Input with { Assist = assist };
             if (manned && v.Spec.Id == "laadmachine")
             {
                 // game/js/laadarm.js: calm, like hydraulics

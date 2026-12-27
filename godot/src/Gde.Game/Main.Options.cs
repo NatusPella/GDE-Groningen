@@ -23,12 +23,7 @@ public partial class Main
         hud.SettingsChanged += ApplyOptions;
         ApplyOptions(hud.Settings);
         hud.GameLoaded += UseSavedDifficulty;
-        hud.CommandIssued += command =>
-        {
-            if (command is not SetDifficultyCommand set) return;
-            _activities?.UseDifficulty(set.Difficulty);
-            ProposeWorldDifficulty(set.Difficulty);
-        };
+        hud.CommandIssued += OnDifficulty;
         // chosen on the settings page: that is the difficulty of this save too
         _combat!.Command += command =>
         {

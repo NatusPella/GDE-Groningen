@@ -13,6 +13,9 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     private double _left, _read, _attention;
     private int _fast;
 
+    private bool Party => Def.Id == "studentenfeest";
+    private bool Tour => Def.Id == "toeristengids";
+
     private DeskDef Desk => Def.Desk!;
     public WorldPos Target => _target;
     public bool Asking => _asking;
@@ -34,7 +37,8 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     protected override void Start(RunContext c)
     {
         _order.Clear();
-        var n = Desk.Score ? 3 : Math.Min(Desk.Questions, set.Length);
+        // a longer party and a longer walk at a higher level (sidejobpack_rules.js)
+        var n = Desk.Score ? 3 : Math.Min(set.Length, Party ? 5 + (int)Math.Round(c.LevelPart * 3) : Tour ? (c.Level >= 3 ? 4 : 3) : Desk.Questions);
         // a court round is one dossier: its questions belong together
         if (set[0].Facts is not null)
         {
@@ -47,6 +51,8 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
                 var pick = c.Random.Below(set.Length);
                 if (!_order.Contains(pick)) _order.Add(pick);
             }
+        _used.Clear();
+        _lastKind = null;
         _target = c.Round > 0 && Desk.NextDist is { } d ? c.World.StreetPoint(_target, d[0], d[1], c.Random) : Def.Start;
         // the court's file goes to the court and to the police station in turn
         if (Desk.Alternate is { } other && c.Round % 2 == 0) _target = new WorldPos(other[0], other[1]);
@@ -55,16 +61,36 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         (_attention, _fast) = (0.6, 0);
     }
 
+    private readonly List<int> _used = [];
+    private string? _lastKind;
+
+    private void Offer(RunContext c, bool strong)
+    {
+        var count = 0;
+        var chosen = -1;
+        for (var i = 0; i < set.Length; i++)
+            if (set[i].Points >= 2 == strong && !_used.Contains(i) && c.Random.Below(++count) == 0) chosen = i;
+        if (chosen >= 0) _shown.Add(chosen);
+    }
+
     private void Ask(RunContext c)
     {
         _shown.Clear();
         if (Desk.Score)
         {
             // three different actions out of the whole list
+            // always one strong and one weak one in the offer
+            Offer(c, strong: true);
+            Offer(c, strong: false);
             while (_shown.Count < 3)
             {
                 var pick = c.Random.Below(set.Length);
-                if (!_shown.Contains(pick)) _shown.Add(pick);
+                if (!_shown.Contains(pick) && !_used.Contains(pick)) _shown.Add(pick);
+            }
+            for (var i = _shown.Count - 1; i > 0; i--)
+            {
+                var j = c.Random.Below(i + 1);
+                (_shown[i], _shown[j]) = (_shown[j], _shown[i]);
             }
         }
         else
@@ -102,13 +128,16 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         if (Desk.Score)
         {
             var action = set[_shown[choice]];
-            _score += action.Points;
+            // changing the kind of action is a point extra
+            _score += action.Points + (_lastKind is not null && _lastKind != action.Kind && action.Points > 0 ? 1 : 0);
+            _lastKind = action.Kind;
+            _used.Add(_shown[choice]);
             _poging++;
             if (action.Reply is { } reply) c.Say(new TextKey(reply));
             if (_score < Desk.Goal && _poging < 3) { Ask(c); return; }
             var gone = _score >= Desk.Goal;
             var quick = gone && _poging <= 2;
-            Complete(quick ? Desk.PayBase + Desk.PerRight : gone ? Desk.PayBase : Desk.PayBase / 2, (quick ? Desk.TipAll : 0) + HelpTip, quick, gone ? Texts.GroupGone : Texts.GroupBored);
+            Complete(quick ? Desk.PayBase + Desk.PerRight : gone ? Desk.PayBase : Desk.GiveUp, (quick ? Desk.TipAll : 0) + HelpTip, quick, gone ? Texts.GroupGone : Texts.GroupBored);
             return;
         }
         if (choice == _shown.IndexOf(set[_order[_q]].Right))

@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Economy;
 using Gde.Game.Business;
 using Gde.Game.Map;
 using Gde.Places;
@@ -32,6 +33,18 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
             default: Areas(sheet, at); break;
         }
         return sheet;
+    }
+
+    // the council policy shop sits on the conquered page, as in the JavaScript game
+    private void Policies(Sheet sheet)
+    {
+        sheet.Heading(T("progressui.policy.title"));
+        foreach (var policy in PolicySystem.Policies)
+        {
+            var line = F("progressui.policy.line", T(policy.Name), T(policy.Text));
+            if (session.Economy.Policy.Has(Me, policy.Id)) sheet.Line(F("progressui.policy.bought", line));
+            else sheet.Line(line, new Choice(F("progressui.policy.buy", policy.Price), new BuyPolicyCommand(Me, policy.Id)));
+        }
     }
 
     private Choice? Mark(double x, double y) => new(T("menu.mark"), new SetWaypoint(Me, x, y), Local: marked);
@@ -94,5 +107,6 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
         sheet.Heading(F("progressui.areas.count", conquered.Count));
         foreach (var area in conquered.Select(session.PlaceCatalog.Area).OfType<Area>().OrderBy(a => a.Level).ThenBy(a => T(a.Name), StringComparer.Ordinal))
             sheet.Line(F("progressui.areas.title." + area.Level.ToString().ToLowerInvariant(), T(area.Name)));
+        Policies(sheet);
     }
 }

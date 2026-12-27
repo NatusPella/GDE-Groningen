@@ -145,6 +145,20 @@ public partial class CraftHud : CanvasLayer
         _board.Text = string.Join("\n", lines);
     }
 
+    public void Duty(FlightDutyLeg leg, double x, double y)
+    {
+        var lines = new List<string>
+        {
+            this[new TextKey("craft.duty.title")],
+            Format("craft.duty.route", this[leg.From], this[leg.To]),
+            leg.Index < leg.Count - 1 ? Format("craft.duty.gate", leg.Index + 1, leg.Count - 1, leg.Height) : this[new TextKey("craft.duty.land")],
+            Format("craft.board.distance", Math.Round(Math.Sqrt((leg.X - x) * (leg.X - x) + (leg.Y - y) * (leg.Y - y)))) + " · "
+                + Format("craft.hud.heading", Compass.Degrees(Math.Atan2(leg.Y - y, leg.X - x))),
+            this[new TextKey("craft.duty.help")],
+        };
+        _board.Text = string.Join("\n", lines);
+    }
+
     public void Prompt(TextKey? key) => _prompt.Text = key is { } k ? this[k] : "";
 
     public void Menu(CraftData? data, Func<string, int>? medal, int cursor)

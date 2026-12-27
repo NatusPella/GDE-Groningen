@@ -49,6 +49,10 @@ public sealed class HomeDesignPages(EconomyModule economy, Func<TextKey, string>
             var choices = piece.Spots.Where(s => s != spot && home.Fits(Me, piece.Id, s))
                 .Select(s => new Choice(T($"eco.spot.{s}"), new PlaceFurnitureCommand(Me, piece.Id, s))).ToArray();
             sheet.Line(F("eco.home.stands", T(piece.Name), T($"eco.spot.{spot}")), choices);
+            if (piece.Id == "kast" && !home.Assembled(Me))
+                sheet.Line(T("eco.home.flatpack"),
+                    new Choice(T("eco.home.assembleSelf"), new AssembleBookcaseCommand(Me, true)),
+                    new Choice(T("eco.home.assembleOther"), new AssembleBookcaseCommand(Me, false)));
         }
         return sheet;
     }

@@ -166,6 +166,7 @@ public partial class Main
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => Joined(_combat!.Settings(), _release.Settings()),
             Rebind = Rebind,
+            HintChoice = () => _session.Profile.Options(Me).Hints,
             MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },

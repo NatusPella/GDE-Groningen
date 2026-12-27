@@ -28,7 +28,7 @@ public static class RuleBook
         ["fierljep"] = s => new FierljepRun(s),
         ["herd"] = s => new HerdRun(s),
         ["lesson"] = s => new LessonRun(s),
-        ["skatebike"] = s => new SkateBikeRun(),
+        ["skatebike"] = s => new SkateBikeRun(s),
         ["drill"] = s => new DrillRun(s),
         ["closest"] = s => new ClosestRun(s),
         ["midget"] = s => new MidgetRun(s),

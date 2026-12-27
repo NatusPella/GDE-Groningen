@@ -50,10 +50,11 @@ public class ArenaRun : ActivityRun
     public ActivityArena? Arena { get; internal set; }
     public override int? Medal => _medal;
 
-    internal void Complete(double score, int? medal = null, bool failed = false)
+    internal void Complete(double score, int? medal = null, bool failed = false, long? money = null)
     {
         if (Done) return;
         _medal = medal;
+        Money = money;
         Finish(score, failed);
     }
 

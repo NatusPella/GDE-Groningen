@@ -1,5 +1,6 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
+using Gde.Combat;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Police;
@@ -13,9 +14,12 @@ namespace Gde.SideJobs;
 /// this system plays its rounds and reports JobRoundCompleted or JobFailed. Every member is equal; whoever leads is
 /// only the first in line and the next one takes over. Running shifts are not saved.
 /// </summary>
-public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double payMultiplier, Action<ICommand> enqueue) : ISystem
+public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<ICommand> enqueue) : ISystem
 {
     public const double NextRoundDelay = 1.6, SpotRadius = 2.4, AwayLimit = 60, AboardRadius = 8, NightBonus = 1.25;
+    public const double AccidentWindow = 3;
+    public const long AccidentFine = 10;
+    private const int AccidentStars = 2;
     private const int SampleTicks = 6;
 
     private sealed class Shift
@@ -30,6 +34,8 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         public WorldPos Last;
         public int Ticks;
         public double VelocityX, VelocityY;
+        public double HitAt = double.NegativeInfinity;
+        public int Accidents;
     }
 
     private readonly List<Shift> _shifts = [];
@@ -157,7 +163,12 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
                 break;
             case Gde.Business.FairChanged f: _feast = f.Open; break;
             case PlayerLeft left: Drop(left.Player); _vehicles.Remove(left.Player); break;
-            case WantedChanged w when w.Stars > 0: Trouble(w.Player, false, context); break;
+            case CyclistDown { Melee: false, By: { } by } when _vehicles.ContainsKey(by) && Of(by) is { } s && s.Context.Leader == by:
+                s.HitAt = s.Elapsed;
+                break;
+            case WantedChanged w when w.Stars > 0:
+                if (!Forgive(w, context)) Trouble(w.Player, false, context);
+                break;
             case PlayerArrested a: Trouble(a.Player, true, context); break;
             case PlayerDowned d: Trouble(d.Player, true, context); break;
             case VehicleEntered v: _vehicles[v.Player] = v.Vehicle; break;
@@ -207,6 +218,18 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
             s.Closing = true;
             context.Publish(new JobFailed(s.Context.Shift));
         }
+    }
+
+    // somebody rode into your way: the shift goes on, half the run is left and the fine grows (sidejobs.js forgiveAccident)
+    private bool Forgive(WantedChanged w, SimContext context)
+    {
+        if (Of(w.Player) is not { Closing: false } s || s.Def.AllowWanted || s.Context.Leader != w.Player) return false;
+        if (w.Stars > AccidentStars || s.Elapsed - s.HitAt > AccidentWindow) return false;
+        var fine = AccidentFine * ++s.Accidents;
+        s.Context.Streak /= 2;
+        context.Publish(new JobAccident(s.Context.Shift, w.Player, fine));
+        context.Publish(new SideJobNotice(s.Context.Shift, Texts.Accident, fine));
+        return true;
     }
 
     private void Paid(PlayerId player, Shift s, SimContext context)
@@ -314,21 +337,20 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
             context.Publish(new JobFailed(id));
             return;
         }
-        double pay = outcome.Base, tip = outcome.Tip;
-        if (s.Def.Night) pay *= NightBonus;
-        // finished well within the time: a tempo bonus, paid as tip
+        // finished well within the time: a tempo bonus on the final pay, paid as tip
+        var share = 0.0;
         if (s.Def.Tempo && s.Run.TimeLeft is { } left && s.Run.TimeBudget >= 20 && left > 0)
         {
             var rest = left / s.Run.TimeBudget;
-            var share = rest >= 0.5 ? 0.15 : rest >= 0.3 ? 0.08 : 0;
-            tip += Math.Round(pay * payMultiplier * share);
+            share = rest >= 0.5 ? 0.15 : rest >= 0.3 ? 0.08 : 0;
         }
         var aboard = new List<PlayerId>(s.Context.Members.Count);
         var leader = s.Context.LeaderPosition;
         foreach (var p in s.Context.Members)
             if (s.Context.Position(p).DistanceTo(leader) <= AboardRadius) aboard.Add(p);
-        context.Publish(new JobRoundCompleted(id, (int)Math.Round(pay), (int)Math.Round(tip), outcome.Flawless, outcome.Xp, aboard));
-        s.Context.Streak++;
+        context.Publish(new JobRoundCompleted(id, outcome.Base, outcome.Tip, outcome.Flawless, outcome.Xp, aboard,
+            s.Def.Night ? NightBonus : 1, share, outcome.KeepsStreak, outcome.HelpersOnly));
+        s.Context.Streak = outcome.KeepsStreak ? s.Context.Streak + 1 : 0;
         (s.Between, s.Wait) = (true, NextRoundDelay);
         if (s.Def.Once) Over(s, context);
     }

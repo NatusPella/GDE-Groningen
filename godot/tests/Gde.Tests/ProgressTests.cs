@@ -25,6 +25,8 @@ public static class ProgressTests
 
     private sealed class Surroundings : IProgressSurroundings
     {
+        public string? Level;
+        public string? AreaLevel(string area) => Level;
         public ProgressVehicle? Ride;
         public string? Neighbourhood;
         public ProgressVehicle? Vehicle(PlayerId player) => player == One ? Ride : null;
@@ -104,7 +106,29 @@ public static class ProgressTests
         var open = catalog.Achievements.Where(a => !a.Retired && !feeds.Fed.Covers(a) && !feeds.Waiting.Covers(a)).Select(a => a.Id).ToList();
         if (Environment.GetEnvironmentVariable("GDE_PROGRESS_LIST") is not null)
             Console.WriteLine($"fed {catalog.Achievements.Count(a => !a.Retired && feeds.Fed.Covers(a))}, waiting {catalog.Achievements.Count(feeds.Waiting.Covers)}, open {open.Count}: {string.Join(" ", open)}");
-        Check.That(!open.Contains("rijden_25") && open.Contains("bijna_10"), "coverage");
+        Check.That(!open.Contains("rijden_25"), "coverage");
+        Check.Equal(0, feeds.Waiting.Ids.Length + feeds.Waiting.Stats.Length + feeds.Waiting.Sets.Length + feeds.Waiting.Counts.Length, "nothing waits for a system any more");
+    }
+
+    [Test]
+    public static void GoingDownFlawlessRoundsAndAreasUnlock()
+    {
+        var w = new World(One, Two);
+        w.Happen(new PlayerDowned(One, 0, false));
+        Check.That(w.Progress.IsUnlocked(One, "wasted") && !w.Progress.IsUnlocked(Two, "wasted"), "downed");
+        var shift = 1;
+        foreach (var (job, id) in Catalog().Feeds.FlawlessJobs)
+        {
+            w.Happen(new JobStarted(shift, One, job), new JobRoundCompleted(shift, 10, 0, true, 0, [One]));
+            Check.That(w.Progress.IsUnlocked(One, id) && !w.Progress.IsUnlocked(Two, id), "flawless " + job);
+            shift++;
+        }
+        foreach (var level in new[] { "buurt", "wijk", "woonplaats", "gemeente", "provincie" })
+        {
+            w.Around.Level = level;
+            w.Happen(new AreaConquered(One, "gebied-" + level));
+            Check.Equal(1.0, w.Progress.Stat(One, "gebied_" + level), level);
+        }
     }
 
     [Test]

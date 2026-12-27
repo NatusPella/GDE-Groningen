@@ -30,6 +30,9 @@ public sealed class Herd
     public string Species { get; internal init; } = "";
     public int Count { get; internal init; }
     public int SickDays { get; internal set; }
+    /// <summary>Looked after by hand today: it counts at the next settlement.</summary>
+    public bool Fed { get; internal set; }
+    public bool Milked { get; internal set; }
 }
 
 /// <summary>Cattle per player, one herd on each meadow. Products are sold as they come; feed the meadow lacks is bought.</summary>
@@ -40,6 +43,9 @@ public sealed class HerdSystem(BusinessCatalog catalog, IWallet wallet, ILandReg
         public readonly SortedDictionary<string, Herd> Herds = new(StringComparer.Ordinal);
         public int Day = 1;
     }
+
+    // more product on a day you feed them yourself; milking yourself takes away the loss without a milking robot
+    private const double FeedBonus = 1.05;
 
     private readonly Dictionary<PlayerId, Farmstead> _farms = [];
     private readonly HerdRules _rules = catalog.Herds;
@@ -85,6 +91,12 @@ public sealed class HerdSystem(BusinessCatalog catalog, IWallet wallet, ILandReg
                     _farms[c.Player].Herds.Remove(c.Parcel);
                 }
                 break;
+            case TendHerdCommand c:
+                if (Find(c.Player, c.Parcel) is not { } tended) Refuse(c.Player, Texts.NoHerd, context);
+                else if (c.Milk && tended.Species != _rules.Milker) Refuse(c.Player, Economy.Texts.Unknown, context);
+                else if (c.Milk) tended.Milked = true;
+                else tended.Fed = true;
+                break;
             case CureHerdCommand c:
                 if (Find(c.Player, c.Parcel) is not { } sick) Refuse(c.Player, Texts.NoHerd, context);
                 else if (sick.SickDays <= 0) Refuse(c.Player, Texts.Healthy, context);
@@ -116,7 +128,9 @@ public sealed class HerdSystem(BusinessCatalog catalog, IWallet wallet, ILandReg
                 context.Publish(new BusinessNotice(player, Texts.SickHerd));
             }
             var need = herd.Count * s.FeedKg - (s.Grazes ? ha * _rules.PastureKgPerHaDay : 0);
-            var factor = (herd.SickDays > 0 ? _rules.SickFactor : 1) * (s.Id == _rules.Milker ? _rules.UnmilkedFactor : 1);
+            var factor = (herd.SickDays > 0 ? _rules.SickFactor : 1) * (s.Id == _rules.Milker && !herd.Milked ? _rules.UnmilkedFactor : 1)
+                * (herd.Fed ? FeedBonus : 1);
+            (herd.Fed, herd.Milked) = (false, false);
             net += herd.Count * s.PerDay * factor * s.ProductPrice - Math.Max(0, need) * (s.Grazes ? _rules.GrazeFeedPrice : _rules.GrainFeedPrice);
             if (herd.SickDays > 0) herd.SickDays--;
         }
@@ -128,7 +142,7 @@ public sealed class HerdSystem(BusinessCatalog catalog, IWallet wallet, ILandReg
     public JsonNode Save() => SaveJson.Players(_farms, f =>
     {
         var herds = new JsonObject();
-        foreach (var (parcel, h) in f.Herds) herds[parcel] = new JsonObject { ["species"] = h.Species, ["count"] = h.Count, ["sick"] = h.SickDays };
+        foreach (var (parcel, h) in f.Herds) herds[parcel] = new JsonObject { ["species"] = h.Species, ["count"] = h.Count, ["sick"] = h.SickDays, ["fed"] = h.Fed, ["milked"] = h.Milked };
         return new JsonObject { ["day"] = f.Day, ["herds"] = herds };
     });
 
@@ -140,6 +154,7 @@ public sealed class HerdSystem(BusinessCatalog catalog, IWallet wallet, ILandReg
                 farm.Herds[parcel] = new Herd
                 {
                     Species = species, Count = Math.Clamp(SaveJson.Int(n["count"]), 1, 5000), SickDays = Math.Clamp(SaveJson.Int(n["sick"]), 0, 30),
+                    Fed = SaveJson.Bool(n["fed"]), Milked = SaveJson.Bool(n["milked"]),
                 };
         return farm;
     });

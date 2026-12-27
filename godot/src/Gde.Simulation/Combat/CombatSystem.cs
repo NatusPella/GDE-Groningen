@@ -167,6 +167,9 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
 
     // ---- harm
 
+    /// <summary>The player's own option for damage to themselves; without it the level decides.</summary>
+    public Func<PlayerId, double>? DamageTaken { get; set; }
+
     /// <summary>Harm from the world (not from a player): difficulty, block, armour, then health.</summary>
     private void Hurt(Fighter f, double amount, DamageKind kind, SimContext context, double dirX = 0, double dirY = 0)
     {
@@ -174,12 +177,12 @@ public sealed partial class CombatSystem(CombatCatalog catalog, IArsenal arsenal
         var blocked = false;
         if (kind != DamageKind.Exhaustion)
         {
-            amount *= f.DamageScale * _rules.DifficultyDamage.GetValueOrDefault(f.Difficulty switch
+            amount *= f.DamageScale * (DamageTaken?.Invoke(f.Id) ?? _rules.DifficultyDamage.GetValueOrDefault(f.Difficulty switch
             {
                 Difficulty.Ontspannen => "ontspannen",
                 Difficulty.Uitdagend => "uitdagend",
                 _ => "standaard",
-            }, 1);
+            }, 1));
             if (kind == DamageKind.Melee && BlockActive(f)) (amount, blocked) = (amount * _rules.Block.Factor, true);
             var absorbed = Math.Min(f.Armor, amount * (kind is DamageKind.Fall or DamageKind.Blast ? 0.5 : 1));
             f.Armor -= absorbed;

@@ -12,6 +12,7 @@ public partial class CraftView : Node3D
     private readonly List<(Node3D Node, double X, double Y, double Z)> _marks = [];
     private Lesson? _lesson;
     private Node3D? _desk;
+    private MeshInstance3D? _gate;
     private const double DrawReach = 2500;
 
     private static readonly StandardMaterial3D Next = Glow(new Color(1f, 0.76f, 0.1f, 0.85f)), Later = Glow(new Color(1f, 0.92f, 0.63f, 0.5f)),
@@ -86,6 +87,26 @@ public partial class CraftView : Node3D
         if (!ReferenceEquals(lesson, _lesson)) Rebuild(lesson, craft);
         foreach (var (node, x, y, z) in _marks) node.Position = At(x, y, z);
         foreach (var (ring, index) in _rings) ring.MaterialOverride = index < _lesson!.Index ? Passed : index == _lesson.Index ? Next : Later;
+    }
+
+    /// <summary>The ring of the flight duty's next gate, or nothing when the next stop is the field.</summary>
+    public void Gate(FlightDutyLeg? leg, double originX, double originY)
+    {
+        if (leg is not { Height: > 0 })
+        {
+            if (_gate is not null) _gate.Visible = false;
+            return;
+        }
+        if (_gate is null)
+        {
+            const float size = (float)FlightDutySystem.GateRadius / 4;
+            AddChild(_gate = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = size - 3, OuterRadius = size + 3 }, MaterialOverride = Next });
+        }
+        _gate.Visible = true;
+        var at = new Vector3((float)(leg.X - originX), (float)leg.Height, (float)(leg.Y - originY));
+        // the ring faces whoever flies towards it
+        var yaw = (float)Math.Atan2(-at.X, -at.Z);
+        _gate.Transform = new Transform3D(new Basis(Vector3.Up, yaw) * new Basis(Vector3.Right, Mathf.Pi / 2), at);
     }
 
     // the balloons of the JavaScript game in three envelopes, with a flame while the burner is on

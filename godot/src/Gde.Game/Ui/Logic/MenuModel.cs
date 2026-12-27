@@ -41,7 +41,7 @@ public sealed class MenuModel
             new("woningen", "woningen"), new("club", "club"), new("tekoop")]),
         new("spullen", [new("bij_je"), new("kleding"), new("garage")]),
         new("samen", [new("samen"), new("spelers"), new("uitnodigen"), new("sessie")]),
-        new("systeem", [new("opslaan"), new("instellingen"), new("besturing"), new("cheats", "cheats"), new("over")]),
+        new("systeem", [new("opslaan"), new("instellingen"), new("moeilijkheid"), new("besturing"), new("cheats", "cheats"), new("over")]),
     ];
 
     private readonly HashSet<string> _owned = [];

@@ -314,6 +314,8 @@ public static class StoryMissionTests
         string Play(int misses)
         {
             var g = Game();
+            // the zones of the task itself, not the wider and slower ones of an easy setting
+            g.Story.Story.Options = _ => new Gde.Challenge.DifficultyOptions { Qte = Gde.Challenge.QteMode.Normal };
             var run = g.Reach("M13", 2);
             var task = g.World.Tasks["M13:2"];
             Stand(g, task.Spots[0].X, task.Spots[0].Y);

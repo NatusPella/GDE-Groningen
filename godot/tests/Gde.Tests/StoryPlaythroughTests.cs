@@ -106,7 +106,7 @@ public static class StoryPlaythroughTests
             Sim.Add(Vehicles);
             Police = new PoliceSystem(Economy.Wallet);
             Sim.Add(Police);
-            Jobs = SideJobsModule.AddTo(Sim, SideJobData.Load(Path.Combine(data, "sidejobs")), new Streets(Clock), catalog.Rules.Jobs.PayMultiplier);
+            Jobs = SideJobsModule.AddTo(Sim, SideJobData.Load(Path.Combine(data, "sidejobs")), new Streets(Clock));
             Activities = new ActivitySystem(ActivityData.Load(Path.Combine(data, "activities")), Economy.Wallet);
             Sim.Add(Activities);
             Trains = new TrainSystem(Shuttle(), Clock, Economy.Wallet);

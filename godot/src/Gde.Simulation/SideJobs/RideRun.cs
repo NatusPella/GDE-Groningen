@@ -6,27 +6,33 @@ namespace Gde.SideJobs;
 /// A round of legs: drive, sail or walk to a point, sometimes stand still there, while a quality meter wears down.
 /// Covers most rides, boats and errands; the numbers are in jobs.json.
 /// </summary>
-public sealed class RideRun(SideJobDef def) : JobRun(def)
+public class RideRun(SideJobDef def) : JobRun(def)
 {
-    private readonly record struct Leg(StageDef Stage, WorldPos Target);
+    protected readonly record struct Leg(StageDef Stage, WorldPos Target);
 
     private readonly List<Leg> _legs = [];
     private int _at, _missed;
-    private double _quality, _dwell, _window, _metres;
+    private double _quality, _dwell, _window, _metres, _overtime;
 
-    private RideDef Ride => Def.Ride!;
-    public double Quality => _quality;
+    protected RideDef Ride => Def.Ride!;
+    protected IReadOnlyList<Leg> Legs => _legs;
+    /// <summary>The leg at hand; equal to the number of legs once the round is done.</summary>
+    protected int At => _at;
+    protected double Dwell { get => _dwell; set => _dwell = value; }
+    /// <summary>Metres of the legs after the first.</summary>
+    protected double Metres => _metres;
+    public double Quality { get => _quality; protected set => _quality = value; }
     public WorldPos? Target => _at < _legs.Count ? _legs[_at].Target : null;
 
     protected override void Start(RunContext c)
     {
         _legs.Clear();
-        (_at, _missed, _quality, _dwell, _metres) = (0, 0, 100, 0, 0);
+        (_at, _missed, _quality, _dwell, _metres, _overtime) = (0, 0, 100, 0, 0, 0);
         var from = c.Round == 0 ? Def.Start : c.LeaderPosition;
         var path = 0.0;
         foreach (var s in Ride.Stages)
         {
-            var count = s.Count + (int)Math.Round(c.LevelPart * s.PerLevel);
+            var count = CountOf(c, s);
             for (var i = 0; i < count; i++)
             {
                 var target = s.Start ? Def.Start
@@ -38,10 +44,19 @@ public sealed class RideRun(SideJobDef def) : JobRun(def)
                 from = target;
             }
         }
-        _window = _legs[0].Stage.Window;
-        if (Ride.Time > 0 || Ride.TimePerStage > 0 || Ride.TimeSpeed > 0)
-            TimeLeft = Ride.Time + Ride.TimePerStage * _legs.Count + (Ride.TimeSpeed > 0 ? path / Ride.TimeSpeed : 0);
+        _window = WindowOf(c, _legs[0].Stage);
+        TimeLeft = Clock(c, path);
     }
+
+    protected virtual int CountOf(RunContext c, StageDef s) => s.Count + (int)Math.Round(c.LevelPart * s.PerLevel);
+
+    /// <summary>The time limit of a round, null without one.</summary>
+    protected virtual double? Clock(RunContext c, double path) =>
+        Ride.Time > 0 || Ride.TimePerStage > 0 || Ride.TimeSpeed > 0
+            ? Ride.Time - Ride.TimePerLevel * c.LevelPart + Ride.TimePerStage * _legs.Count + (Ride.TimeSpeed > 0 ? path / Ride.TimeSpeed : 0)
+            : null;
+
+    private static double WindowOf(RunContext c, StageDef s) => s.Window - s.WindowPerLevel * c.LevelPart;
 
     protected override void Tick(RunContext c)
     {
@@ -49,7 +64,7 @@ public sealed class RideRun(SideJobDef def) : JobRun(def)
         if (Outcome is not null) return;
         var leg = _legs[_at];
         var s = leg.Stage;
-        var there = c.Near(leg.Target, s.Radius) && (s.Stop <= 0 || c.Speed <= s.Stop);
+        var there = c.Near(leg.Target, s.Radius) && (s.Stop <= 0 || c.Speed <= s.Stop) && May(c);
         if (s.Window > 0 && _dwell == 0)
         {
             _window -= c.Delta;
@@ -67,24 +82,43 @@ public sealed class RideRun(SideJobDef def) : JobRun(def)
         c.Say(Texts.StageDone, _at + 1);
         // a fresh cooling element at every door
         _quality = Math.Min(100, _quality + (Ride.Wear?.Refill ?? 0));
+        Arrived(c, _at);
         Next(c);
     }
 
-    private void Wear(RunContext c)
+    /// <summary>Extra condition for standing at a leg.</summary>
+    protected virtual bool May(RunContext c) => true;
+    protected virtual void Arrived(RunContext c, int leg) { }
+
+    protected virtual void Wear(RunContext c)
     {
         if (Ride.Wear is not { } w) return;
-        if (w.Limit > 0 && c.Speed > w.Limit) _quality -= w.PerSecondFast * c.Delta;
+        var limit = w.Limit - w.LimitPerLevel * c.LevelPart;
+        if (w.ComplaintSeconds > 0)
+        {
+            // only speeding counts: three complaints and the round is off
+            _overtime = limit > 0 && c.Speed > limit ? _overtime + c.Delta : Math.Max(0, _overtime - c.Delta);
+            if (_overtime >= w.ComplaintSeconds) { _overtime = 0; _quality -= 100.0 / 3; }
+        }
+        else if (w.Limit > 0 && c.Speed > limit) _quality -= w.PerSecondFast * c.Delta;
         if (w.Brake > 0 && c.Brake > w.Brake) _quality -= w.PerBrake * c.Delta;
         if (w.Turn > 0 && c.Turn > w.Turn) _quality -= w.PerTurn * c.Delta;
         _quality -= w.PerBump * c.Bump + w.PerSecond * c.Delta;
         _quality = Math.Max(0, _quality);
-        if (_quality <= w.FailAt) Fail(Texts.Ruined);
+        if (_quality <= w.FailAt + 1e-9) Fail(Texts.Ruined);
     }
 
     private void Next(RunContext c)
     {
         _dwell = 0;
-        if (++_at < _legs.Count) { _window = _legs[_at].Stage.Window; return; }
+        if (++_at < _legs.Count) { _window = WindowOf(c, _legs[_at].Stage); return; }
+        Finished(c);
+    }
+
+    protected int HelperTip => HelpTip;
+
+    protected virtual void Finished(RunContext c)
+    {
         var p = Ride.Pay;
         var done = _legs.Count - _missed;
         var q = _quality / 100;
@@ -100,6 +134,9 @@ public sealed class RideRun(SideJobDef def) : JobRun(def)
         Complete(pay, tip, flawless, flawless ? Texts.DoneClean : Texts.Done);
     }
 
+    /// <summary>The quality meter on screen, null when the ride has none.</summary>
+    protected virtual double? Shown => Ride.Wear is null ? null : _quality / 100;
+
     // the helper speeds up the stop at hand, or steadies the load
     protected override bool CanHelp(RunContext c, PlayerId helper) => Target is { } t && c.Speed <= 1.5 && HelperNear(c, helper, t);
 
@@ -112,7 +149,7 @@ public sealed class RideRun(SideJobDef def) : JobRun(def)
 
     public override void Describe(RunContext c, PlayerId player, SideJobView view)
     {
-        (view.Done, view.Total, view.Quality) = (_at, _legs.Count, Ride.Wear is null ? null : _quality / 100);
+        (view.Done, view.Total, view.Quality) = (_at, _legs.Count, Shown);
         if (_at >= _legs.Count) return;
         var leg = _legs[_at];
         view.Goal = new TextKey(leg.Stage.Label);

@@ -1,0 +1,19 @@
+[
+ {"key":"policeEscape","group":"politie","world":true,"steps":["0.6","0.8","1","1.25","1.5"],"presets":["0.8","1","1.25"]},
+ {"key":"policeUnits","group":"politie","world":true,"steps":["0.5","0.75","1","1.25","1.5"],"presets":["0.75","1","1.25"]},
+ {"key":"policeRoadblocks","group":"politie","world":true,"steps":["minder","gewoon","meer"],"presets":["minder","gewoon","meer"]},
+ {"key":"trafficDensity","group":"verkeer","world":true,"steps":["0.5","0.75","1","1.25"],"presets":["0.75","1","1.25"]},
+ {"key":"vehicleDamage","group":"rijden","world":false,"steps":["0.5","0.75","1","1.25"],"presets":["0.75","1","1.25"]},
+ {"key":"damageTaken","group":"rijden","world":false,"steps":["0.5","0.75","1","1.25"],"presets":["0.75","1","1.25"]},
+ {"key":"driveAssist","group":"rijden","world":false,"steps":["eigen","aan","uit"],"presets":["aan","eigen","eigen"]},
+ {"key":"raceAi","group":"races","world":false,"steps":["0.9","0.95","1","1.05","1.1"],"presets":["0.95","1","1.05"]},
+ {"key":"qte","group":"minigames","world":false,"steps":["eigen","makkelijk","normaal","overslaan"],"presets":["makkelijk","eigen","normaal"]},
+ {"key":"timeFactor","group":"minigames","world":false,"steps":["0.85","1","1.2","1.35","1.7"],"presets":["1.35","1","0.85"]},
+ {"key":"targetFactor","group":"minigames","world":false,"steps":["0.8","1","1.25"],"presets":["1.25","1","0.8"]},
+ {"key":"footballAi","group":"voetbal","world":false,"steps":["volg","ontspannen","standaard","uitdagend"],"presets":["volg","volg","volg"]},
+ {"key":"footballDuration","group":"voetbal","world":false,"steps":["eigen","kort","normaal"],"presets":["eigen","eigen","eigen"]},
+ {"key":"income","group":"geld","world":false,"steps":["0.75","0.9","1","1.15","1.25"],"presets":["1.15","1","0.9"]},
+ {"key":"fines","group":"geld","world":false,"steps":["0.5","0.75","1","1.5"],"presets":["0.5","1","1.5"]},
+ {"key":"hints","group":"hulp","world":false,"steps":["eigen","aan","uit"],"presets":["aan","eigen","eigen"]},
+ {"key":"storyMode","group":"hulp","world":false,"steps":["uit","aan"],"presets":["uit","uit","uit"]}
+]
