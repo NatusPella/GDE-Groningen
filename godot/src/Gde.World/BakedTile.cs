@@ -65,6 +65,12 @@ public static class FacadeTrim
 
 public readonly record struct Instance(float X, float Y, float Z, float Scale, float Yaw);
 
+/// <summary>The alpha of a sign's colour: 1 lies flat on the road, read along the yaw.</summary>
+public static class SignInk
+{
+    public const uint Flat = 1;
+}
+
 /// <summary>A line of text on a board in the world: middle of the line, facing by yaw (as instances), letter height and
 /// widest width in metres, colour as the vertex colours (alpha unused).</summary>
 public readonly record struct BakedSign(float X, float Y, float Z, float Yaw, float Height, float MaxWidth, uint Color, string Text);

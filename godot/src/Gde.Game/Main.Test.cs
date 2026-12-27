@@ -12,6 +12,7 @@ namespace Gde.Game;
 /// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
 /// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
+/// --cam=x,y,up,yaw,pitch holds the camera;
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
@@ -27,11 +28,30 @@ public partial class Main
     private Task<IReadOnlyList<Point>?>? _goto;
     private Key? _releaseKey;
 
+    // --cam=x,y,height,yaw,pitch holds the camera there (degrees, yaw 0 looks towards +y), for pictures of the world
+    private double[]? _cam;
+
+    private bool TestCamera()
+    {
+        if (_cam is not [var x, var y, var up, var yaw, var pitch]) return false;
+        var at = Scene(x, y, _session.World.GroundHeight(x, y) + up);
+        var (a, p) = (yaw * Math.PI / 180, pitch * Math.PI / 180);
+        _camera.Position = at;
+        _camera.LookAt(at + new Vector3((float)(Math.Sin(a) * Math.Cos(p)), (float)-Math.Sin(p), (float)(Math.Cos(a) * Math.Cos(p))));
+        _camera.Fov = 70;
+        // only the world in the picture
+        (_car.Visible, _walker.Visible) = (false, false);
+        foreach (var layer in GetChildren().OfType<CanvasLayer>()) layer.Visible = false;
+        return true;
+    }
+
     private void ReadTestArguments(Dictionary<string, string> args)
     {
         _shots = args.GetValueOrDefault("--shots");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
+        if (args.TryGetValue("--cam", out var cam))
+            _cam = [.. cam.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture))];
         // --demo plays as if the throttle is held, to check the real game path in a screenshot run
         _demo = args.ContainsKey("--demo");
         _noFilms = args.ContainsKey("--no-films");

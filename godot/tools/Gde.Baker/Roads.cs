@@ -13,12 +13,16 @@ internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float 
     public bool BusOnly { get; init; }
     public bool BusLaneForward { get; init; }
     public bool BusLaneBack { get; init; }
+    public Pavement Surface { get; init; } = Pavement.Asphalt;
+    public bool Sidewalk { get; init; } = true;
+    public bool Roundabout { get; init; }
 }
 
 internal sealed partial class TileBaker
 {
-    private static readonly uint Asphalt = Style.Rgb(0x55575c), Foot = Style.Rgb(0xb4a898), Cycle = Style.Rgb(0xa54b3c), Pavement = Style.Rgb(0xa8a095),
-        Brick = Style.Rgb(0x8a5a4a), Concrete = Style.Rgb(0x9a968e), Rail = Style.Rgb(0x50545a), Paint = Style.Rgb(0xe6e4da), Verge = Style.Rgb(0x5f7a3c);
+    private const float SidewalkWidth = 1.8f;
+    private static readonly uint Asphalt = Style.Rgb(0x55575c), Sidewalk = Style.Rgb(0x999388, (byte)(Gde.World.Surface.Paving | TileStyle)),
+        Concrete = Style.Rgb(0x9a968e), Rail = Style.Rgb(0x50545a), Paint = Style.Rgb(0xe6e4da), Verge = Style.Rgb(0x5f7a3c);
 
     private readonly List<Road> _roads = [];
     private readonly Dictionary<(int, int), List<(int Road, int Segment)>> _roadGrid = [];
@@ -62,8 +66,16 @@ internal sealed partial class TileBaker
                     (int)t.Number("cyc", row, 0), (int)t.Number("lanesFwd", row, -1), (int)t.Number("lanesBwd", row, 0), (float)t.Number("laneW", row, 0)),
                 TurnForward = Turns("turnFwd"), TurnBack = Turns("turnBwd"),
                 BusOnly = t.Get("busOnly", row) is true, BusLaneForward = Lane("fwd"), BusLaneBack = Lane("bwd"),
+                // the hash goes by the start of the whole street (sp), so that its pieces are paved alike
+                Surface = PavementOf(road.Category, road.Type, road.Paving, t.Text("srf", row),
+                    t.Points("sp", row) is [var sp, ..] ? new((float)sp.X, (float)sp.Y) : new((float)source[0].X, (float)source[0].Y),
+                    new((float)source[source.Length / 2].X, (float)source[source.Length / 2].Y)),
+                Sidewalk = ((int)t.Number("sw", row, 0) & 4) == 0,
+                Roundabout = t.Get("roundabout", row) is true,
             };
             _roads.Add(road);
+            IndexNodes(road);
+            _byGid[(long)t.Number("gid", row, -1)] = road;
             for (var i = 1; i < points.Length; i++)
             {
                 Vector2 min = Vector2.Min(points[i - 1], points[i]) - new Vector2(12), max = Vector2.Max(points[i - 1], points[i]) + new Vector2(12);
@@ -157,7 +169,7 @@ internal sealed partial class TileBaker
             if (road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1])
             {
                 foreach (var (a, b, c) in Polygons.Triangulate(Ring(road.Points)))
-                    Flat(a, b, c, 0.012f, Style.WithSurface(Pavement, Surface.Paving), true, _holes, MeshKind.Ground);
+                    Flat(a, b, c, 0.012f, SurfaceColour(road), true, _holes, MeshKind.Ground);
                 continue;
             }
             Road(road);
@@ -166,16 +178,8 @@ internal sealed partial class TileBaker
 
     private void Road(Road road)
     {
-        var paved = road.Paving is "paving_stones" or "sett" or "cobblestone" || road.Type == "living_street";
-        var (color, surface, layer) = road.Category switch
-        {
-            "foot" => (road.Paving is "gravel" or "fine_gravel" or "sand" or "unpaved" or "ground" or "compacted" ? Style.Rgb(0xb09a74) : Foot, Surface.Paving, 0.025f),
-            "cycle" => (Cycle, Surface.Asphalt, 0.04f),
-            "minor" => (paved ? Brick : road.Type == "track" ? Style.Rgb(0x8a7a5c) : Asphalt, paved ? Surface.Paving : Surface.Asphalt, 0.05f),
-            "normal" => (paved ? Brick : Asphalt, paved ? Surface.Paving : Surface.Asphalt, 0.06f),
-            _ => (Asphalt, Surface.Asphalt, 0.07f),
-        };
-        color = Style.WithSurface(color, surface);
+        var (color, layer) = (SurfaceColour(road), Layer(road));
+        var sidewalk = road.Sidewalk && road.BuiltUp && road.Category is "major" or "normal" or "minor";
         var sides = Sides(road.Points);
         var along = 0f;
         for (var i = 0; i < road.Points.Length - 1; i++)
@@ -189,9 +193,9 @@ internal sealed partial class TileBaker
             var mesh = Mesh(cell, MeshKind.Ground);
             var half = road.Half;
             Ribbon(mesh, a, b, sa, sb, za + layer, zb + layer, half, color, along, along + length);
-            if (road.BuiltUp && road.Category is "major" or "normal" or "minor" && structure is not (Profile.Tunnel or Profile.Cutting))
+            if (sidewalk && structure is not (Profile.Tunnel or Profile.Cutting))
             {
-                Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + 1.8f, Style.WithSurface(Pavement, Surface.Paving), along, along + length);
+                Ribbon(mesh, a, b, sa, sb, za + 0.015f, zb + 0.015f, half + SidewalkWidth, Sidewalk, along, along + length);
                 if (road.Category is "major" or "normal") Kerbs(road, cell, a, b, sa, sb, za, zb);
             }
             along += length;
@@ -205,6 +209,9 @@ internal sealed partial class TileBaker
             else if (structure == Profile.Cutting) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, false);
             else if (structure == Profile.Tunnel) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, true);
         }
+        if (road.Tunnel) return;
+        EndCaps(road, color, layer, false);
+        if (sidewalk) EndCaps(road, Sidewalk, 0.015f, true);
     }
 
     private void Deck(Road road, BakedCell cell, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float ya, float yb)
@@ -291,13 +298,15 @@ internal sealed partial class TileBaker
     private void Zebra(Vector2 p)
     {
         if (NearestRoad(p, 1, (r, _) => r.Category is "major" or "normal" or "minor") is not { } near) return;
+        // the junction model already painted a crossing here
+        if (_zebras.Any(z => Vector2.DistanceSquared(z, near.Closest) < 64)) return;
         var side = new Vector2(-near.Direction.Y, near.Direction.X);
         var mesh = Mesh(Cell(near.Closest), MeshKind.Detail);
         for (var s = -near.Road.Half + 0.4f; s < near.Road.Half - 0.3f; s += 1)
         {
             var c = near.Closest + side * s;
             Vector2 x = near.Direction * 1.6f, y = side * 0.25f;
-            var h = near.Height + 0.085f;
+            var h = near.Height + Layer(near.Road) + 0.014f;
             Geometry.Quad(mesh, Geometry.At(c - x - y, h), Geometry.At(c + x - y, h), Geometry.At(c + x + y, h), Geometry.At(c - x + y, h), Vector3.UnitY, Paint);
         }
     }

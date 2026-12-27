@@ -194,6 +194,7 @@ public partial class Main
         _car.Position = Scene(_x, _y, _z);
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
+        if (TestCamera()) return;
         if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
         var fov = _fov + (_driving ? (float)(Handling.SpeedFov(_speed, _options) + _lean.Fov) : 0);
         _camera.Fov = fov;
