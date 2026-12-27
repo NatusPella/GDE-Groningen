@@ -27,6 +27,8 @@ public sealed partial class SheetScreen : Control
     private HFlowContainer _tabs = null!;
     private VBoxContainer _rows = null!;
     private SheetList? _list;
+    private Control? _design;
+    private PanelContainer _panel = null!;
 
     public event Action<ICommand>? Command;
     public event Action? Closed;
@@ -43,7 +45,7 @@ public sealed partial class SheetScreen : Control
         var centre = new CenterContainer();
         centre.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(centre);
-        var panel = new PanelContainer { CustomMinimumSize = new Vector2(960, 640) };
+        var panel = _panel = new PanelContainer { CustomMinimumSize = new Vector2(960, 640) };
         centre.AddChild(panel);
         var rows = _rows = new VBoxContainer();
         panel.AddChild(rows);
@@ -71,6 +73,15 @@ public sealed partial class SheetScreen : Control
         var tabs = _pages.Tabs;
         tab = Math.Clamp(tab, 0, Math.Max(0, tabs.Count - 1));
         _list?.QueueFree();
+        _list = null;
+        _design?.QueueFree();
+        _design = Gde.Game.Menu.Designs.For(_pages);
+        _panel.CustomMinimumSize = _design is null ? new Vector2(960, 640) : new Vector2(1500, 780);
+        if (_design is not null)
+        {
+            _rows.AddChild(_design);
+            return;
+        }
         _list = new SheetList(_pages);
         _list.Command += command => Command?.Invoke(command);
         _rows.AddChild(_list);

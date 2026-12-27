@@ -25,6 +25,12 @@ public sealed partial class SheetPage(Pages pages, int[]? only = null) : VBoxCon
     {
         AddThemeConstantOverride("separation", 10);
         pages.Opened();
+        // a screen of the design has its own choices
+        if (Designs.For(pages, only) is { } design)
+        {
+            AddChild(design);
+            return;
+        }
         var tabs = only ?? [.. Enumerable.Range(0, pages.Tabs.Count)];
         var row = new HFlowContainer();
         row.AddThemeConstantOverride("h_separation", 8);
@@ -63,7 +69,7 @@ public sealed partial class SheetPage(Pages pages, int[]? only = null) : VBoxCon
     // the plan and the map follow what was chosen and where the player is
     public override void _Process(double delta)
     {
-        if (pages is IPictured && (_wait -= delta) <= 0) DrawPicture();
+        if (_list is not null && pages is IPictured && (_wait -= delta) <= 0) DrawPicture();
     }
 
     // closing is part of the screen: what it has to tell the game still goes out
