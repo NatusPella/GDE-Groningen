@@ -24,7 +24,9 @@ public partial class StoryGuideView : Node3D
 
     public StoryGuideView() => throw new NotSupportedException();
 
-    public StoryGuideView(GameSession session, PlayerId me) => (_session, _me) = (session, me);
+    private readonly Func<string, string> _text = null!;
+
+    public StoryGuideView(GameSession session, PlayerId me, Func<string, string> text) => (_session, _me, _text) = (session, me, text);
 
     public override void _Ready()
     {
@@ -85,7 +87,7 @@ public partial class StoryGuideView : Node3D
         var vehicle = _active && _guide.Vehicle is { } id ? _session.Vehicles.Find(id) : null;
         var chased = _active ? _guide.Target : null;
         _vehicle.Visible = chased is not null || vehicle is not null && vehicle.SeatOf(_me) < 0;
-        if (chased is { } target) Place(_vehicle, target.X, target.Y, 4, originX, originY);
+        if (chased is { } target) Place(_vehicle, target.X, target.Y, 4 + (float)_guide.TargetHeight, originX, originY);
         else if (vehicle is not null) Place(_vehicle, vehicle.X, vehicle.Y, 4, originX, originY);
 
         _bar.Visible = _active && _guide.Meter is not null && At(player);
@@ -118,13 +120,15 @@ public partial class StoryGuideView : Node3D
             material.Transparency = colour.A < 1 ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled;
             // a beam and a guard's eye reach away from where they stand
             var reach = m.Kind is MoverKind.Light or MoverKind.Watcher ? size.X / 2 : 0;
-            Place(_movers[i], m.X + Math.Cos(m.Angle) * reach, m.Y + Math.Sin(m.Angle) * reach, size.Y / 2, originX, originY);
+            Place(_movers[i], m.X + Math.Cos(m.Angle) * reach, m.Y + Math.Sin(m.Angle) * reach, m.Kind == MoverKind.Swarm ? 3 : size.Y / 2, originX, originY);
             _movers[i].Scale = size;
-            _movers[i].Rotation = new Vector3(0, m.Kind == MoverKind.Shell ? 0 : -(float)m.Angle, 0);
+            _movers[i].Rotation = new Vector3(0, m.Kind is MoverKind.Shell or MoverKind.Swarm ? 0 : -(float)m.Angle, 0);
         }
 
         var status = _active && _guide.Eggs is { } eggs ? $"{eggs.Whole}/{eggs.Total}" : "";
         if (_active && _guide.Alert > 0) status += $"  ! {(int)(_guide.Alert * 100)}%";
+        if (_active && _guide.TargetHeight > 0) status += $"  ↑ {(int)_guide.TargetHeight} m";
+        if (_active && _guide.Help is { } help) status += "\n" + _text(help);
         _status.Text = status;
     }
 
@@ -136,6 +140,8 @@ public partial class StoryGuideView : Node3D
         MoverKind.Fatbike => (new(1.8f, 1.5f, 0.6f), new Color(0.95f, 0.75f, 0.1f)),
         MoverKind.Shell => (new(0.5f, 0.5f, 0.5f), new Color(1, 0.4f, 0.2f)),
         MoverKind.Crowd => (new(3, 1.7f, 3), new Color(0.6f, 0.3f, 0.6f, 0.4f)),
+        MoverKind.Limo => (new(7, 1.6f, 2.2f), new Color(0.15f, 0.45f, 0.2f)),
+        MoverKind.Swarm => (new(4, 2.5f, 4), new Color(0.55f, 0.57f, 0.65f, 0.6f)),
         MoverKind.Light => (new(200, 0.2f, 20), new Color(1, 0.95f, 0.7f, 0.25f)),
         _ => (new(10, 0.1f, 3), new Color(1, 0.9f, 0.5f, 0.3f)),
     };

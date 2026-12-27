@@ -39,7 +39,7 @@ public partial class Main
         if (_demo && !frozen) forward = 1;
         var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
         if (length < 0.05) length = 0;
-        var angle = _cameraYaw + Math.Atan2(-side, forward);
+        var angle = _cameraYaw + Math.Atan2(-side, forward) + Gde.Story.DrunkRules.Wander(Drunk, DrunkClock);
         var crouch = !Capturing && Held("foot_sneak");
         var sprint = Held("foot_run");
         var pace = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : PoliceLimited(sprint ? 5.5 : 2.4)) * (_combat?.WalkFactor ?? 1) * length;

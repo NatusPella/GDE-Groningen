@@ -120,7 +120,7 @@ public partial class Main
         _craft = new CraftController(_session.Craft, Me, Send, _texts);
         AddChild(_craft);
         SetupSheets();
-        AddChild(_guide = new StoryGuideView(_session, Me));
+        AddChild(_guide = new StoryGuideView(_session, Me, T));
         SetupStory();
         // no requests to the outside world from test and screenshot runs
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
