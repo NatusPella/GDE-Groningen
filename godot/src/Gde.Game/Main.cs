@@ -46,6 +46,7 @@ public partial class Main : Node3D
         SetupScene(args);
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
+        _streamer.PrepareProps();
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         var world = args.GetValueOrDefault("--world") ?? GamePaths.Data("world");
