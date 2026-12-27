@@ -221,6 +221,8 @@ public partial class Main
                     "cheats" => _cheatPages, "journal" => _journal, "failed" => _failPages, _ => _achievementPages,
                 });
                 break;
+            // the licences page sits behind a tile of the menu; the package smoke test opens it directly
+            case "licences": AddChild(Ui.CreditsPage.Build(_texts)); break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
             case "rebind": Rebind(); break;
             // "map:province" shows the whole province, "goal:x;y" sets your own waypoint there

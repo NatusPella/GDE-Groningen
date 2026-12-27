@@ -150,18 +150,45 @@ jobs:
           if [ "$PRESET" = macOS ]; then codesign --verify --deep "$RUNNER_TEMP/pakket/GDE Groningen.app"; fi
           du -sh "$RUNNER_TEMP/pakket" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # zonder venster: laden, vijf seconden spelen en de aftiteling openen, buiten de checkout
+      # met de gegevens erin is een pakket ca. 3 GB en GitHub weigert een bijlage vanaf 2 GiB: de gegevens (voor elk
+      # systeem gelijk) gaan in eigen zips, gemaakt door de Linux-taak; de speler pakt ze uit in de map van het spel
+      - name: Gegevens los zetten
+        run: |
+          set -euo pipefail
+          gde="$RUNNER_TEMP/pakket/gde"
+          if [ "$PRESET" = macOS ]; then gde="$RUNNER_TEMP/pakket/GDE Groningen.app/Contents/Resources/gde"; fi
+          if [ "$PRESET" = Linux ]; then
+            node godot/scripts/data_parts.mjs "$RUNNER_TEMP/pakket" "$RUNNER_TEMP/delen" "$(cat "$gde/VERSION")" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -rf "${gde:?}/data"
+          if [ "$PRESET" = macOS ]; then
+            codesign --force --deep --sign - "$RUNNER_TEMP/pakket/GDE Groningen.app"
+            codesign --verify --deep "$RUNNER_TEMP/pakket/GDE Groningen.app"
+          fi
+
+      # zonder venster: laden, vijf seconden spelen en de aftiteling openen, buiten de checkout, met de gegevens uit de zips
       - name: Rookproef (Linux)
         if: matrix.preset == 'Linux'
         working-directory: ${{ runner.temp }}/pakket
         run: |
+          for part in "$RUNNER_TEMP"/delen/*.zip; do unzip -q "$part"; done
           status=0
-          timeout 900 ./gde-groningen --headless -- --demo --bench=5 --open=menu:systeem/over@1 > "$RUNNER_TEMP/rook.log" 2>&1 || status=$?
+          timeout 900 ./gde-groningen --headless -- --demo --bench=5 --open=licences@1 > "$RUNNER_TEMP/rook.log" 2>&1 || status=$?
           cat "$RUNNER_TEMP/rook.log"
           [ "$status" = 0 ] || { echo "::error::het spel stopte met code $status"; exit 1; }
           grep -q '^ready after' "$RUNNER_TEMP/rook.log" || { echo "::error::de wereld is niet geladen"; exit 1; }
           grep -q '^credits: sound list found' "$RUNNER_TEMP/rook.log" || { echo "::error::aftiteling zonder geluidenlijst"; exit 1; }
           if grep -E 'Exception|SCRIPT ERROR' "$RUNNER_TEMP/rook.log"; then echo "::error::fouten tijdens de rookproef"; exit 1; fi
+          rm -rf gde/data
+
+      # valt onder build-godot-*, dus de release neemt de zips mee
+      - uses: actions/upload-artifact@v7
+        if: matrix.preset == 'Linux'
+        with:
+          name: build-godot-data
+          path: ${{ runner.temp }}/delen/*
+          retention-days: ${{ inputs.bewaardagen || 3 }}
+          compression-level: 0
 
       # tar bewaart de uitvoerrechten; de namen zijn die update_manifest.mjs herkent
       - name: Inpakken
