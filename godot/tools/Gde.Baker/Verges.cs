@@ -3,7 +3,7 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-/// <summary>What the rules add along roads and on green: lamps where none are mapped, road paint, verges and reed.
+/// <summary>What the rules add along roads and on green: lamps where none are mapped, stop marks, verges and reed.
 /// Grass, flowers and shrubs grow at run time (Gde.World.GreenScatter).</summary>
 internal sealed partial class TileBaker
 {
@@ -32,104 +32,50 @@ internal sealed partial class TileBaker
         }
     }
 
-    // lamps by road class (game/js/streetfurniture.js LAMP_RULES), only where the map has none nearby
+    // lamps by road class (game/js/nightlights3d.js lampsForRoad with streetfurniture.js LAMP_RULES): along every
+    // carriageway, foot and cycle path, where the map has none nearby; main roads take turns left and right
     private void Lamps()
     {
+        const float gap = 13;
         var taken = new Dictionary<(int, int), List<Vector2>>();
         void Take(Vector2 p)
         {
-            var key = ((int)MathF.Floor(p.X / 40), (int)MathF.Floor(p.Y / 40));
+            var key = ((int)MathF.Floor(p.X / 16), (int)MathF.Floor(p.Y / 16));
             if (!taken.TryGetValue(key, out var list)) taken[key] = list = [];
             list.Add(p);
         }
-        bool Lit(Vector2 p, float within)
+        bool Lit(Vector2 p)
         {
-            int x = (int)MathF.Floor(p.X / 40), y = (int)MathF.Floor(p.Y / 40);
+            int x = (int)MathF.Floor(p.X / 16), y = (int)MathF.Floor(p.Y / 16);
             for (var dx = -1; dx <= 1; dx++)
             for (var dy = -1; dy <= 1; dy++)
                 if (taken.TryGetValue((x + dx, y + dy), out var list))
                     foreach (var other in list)
-                        if (Vector2.DistanceSquared(other, p) < within * within) return true;
+                        if (Vector2.DistanceSquared(other, p) < gap * gap) return true;
             return false;
         }
         foreach (var lamp in _lamps) Take(lamp);
 
-        foreach (var road in _roads)
+        // the carriageways claim their spots before the paths fill the gaps
+        foreach (var road in _roads.OrderBy(r => r.Category is "foot" or "cycle" ? 1 : 0))
         {
-            if (!road.Draw || road.Tunnel || !road.BuiltUp && !Motorway(road)) continue;
-            (InstanceKind Kind, float Spacing)? rule = road.Type switch
+            if (!road.Draw || road.Tunnel || road.Category is not ("major" or "normal" or "minor" or "foot" or "cycle")) continue;
+            var rule = LampRules.For(road.Type, road.Category);
+            var h = Style.Unit(originX + road.Points[0].X, originY + road.Points[0].Y, 5);
+            var fixedSide = h < 0.5f ? 1 : -1;
+            var index = 0;
+            Walk(road, rule.Spacing, 4 + h * rule.Spacing * 0.6f, (p, direction, z, segment) =>
             {
-                "motorway" => (InstanceKind.Mast, 50),
-                "trunk" or "motorway_link" or "trunk_link" => (InstanceKind.Lamp, 40),
-                "primary" => (InstanceKind.Lamp, 34),
-                "secondary" => (InstanceKind.Lamp, 32),
-                "tertiary" or "unclassified" => (InstanceKind.Lamp, 30),
-                "residential" => (InstanceKind.Lantern, 28),
-                "living_street" or "pedestrian" => (InstanceKind.Lantern, 24),
-                _ => null,
-            };
-            if (rule is not var (kind, spacing)) continue;
-            var side = Style.Unit(originX + road.Points[0].X, originY + road.Points[0].Y, 5) < 0.5f ? 1 : -1;
-            Walk(road, spacing, spacing * 0.4f, (p, direction, z, segment) =>
-            {
+                var side = road.Category == "major" ? index % 2 == 1 ? 1 : -1 : fixedSide;
+                index++;
                 if (road.Structure[segment] is Profile.Cutting or Profile.Tunnel) return;
                 var normal = new Vector2(-direction.Y, direction.X) * side;
                 var post = p + normal * (road.Half + 0.55f);
-                if (Lit(post, spacing * 0.75f) || _water.Contains(post) || NearestRoad(post, -0.05f, (r, _) => Cars(r)) is not null) return;
+                if (Lit(post) || _water.Contains(post) || NearestRoad(post, -0.05f, (r, _) => Cars(r)) is not null) return;
                 Take(post);
-                Instance(kind, post, road.Structure[segment] is Profile.Deck or Profile.Embankment ? z : Terrain(post), 1,
+                Instance(rule.Kind, post, road.Structure[segment] is Profile.Deck or Profile.Embankment ? z : Terrain(post), 1,
                     MathF.Atan2(-normal.X, -normal.Y));
             });
-        }
-    }
-
-    // edge lines outside the built-up area and lane lines on roads with more than one lane in a direction;
-    // the centre line is drawn by the shader
-    private void Markings()
-    {
-        foreach (var road in _roads)
-        {
-            if (!road.Draw || road.Tunnel || !Carriageway(road) || road.Half < 2.6f
-                || road.Paving is "paving_stones" or "sett" or "cobblestone") continue;
-            var sides = Sides(road.Points);
-            var edges = !road.BuiltUp || Motorway(road);
-            var lanes = road.OneWay ? Math.Clamp(road.Lanes, 1, 4) : 1;
-            if (!edges && lanes < 2) continue;
-            var lift = (road.Category == "major" ? 0.07f : 0.06f) + 0.012f;
-            for (var i = 0; i < road.Points.Length - 1; i++)
-            {
-                Vector2 a = road.Points[i], b = road.Points[i + 1];
-                var length = Vector2.Distance(a, b);
-                if (length < 0.5f) continue;
-                if (edges)
-                {
-                    var solid = Motorway(road) || road.Type == "primary";
-                    foreach (var across in (ReadOnlySpan<float>)[road.Half - 0.3f, 0.3f - road.Half])
-                        Stripe(road, i, sides, across, lift, solid ? length : 3, solid ? 0 : 3);
-                }
-                for (var lane = 1; lane < lanes; lane++)
-                    Stripe(road, i, sides, -road.Half + lane * 2 * road.Half / lanes, lift, 3, 9);
-            }
-        }
-    }
-
-    private void Stripe(Road road, int i, Vector2[] sides, float across, float lift, float dash, float gap)
-    {
-        const float half = 0.07f, piece = 12;
-        Vector2 a = road.Points[i] + sides[i] * across, b = road.Points[i + 1] + sides[i + 1] * across;
-        var length = Vector2.Distance(a, b);
-        if (length < 0.5f) return;
-        var side = new Vector2(-(b - a).Y, (b - a).X) / length * half;
-        var step = gap > 0 ? dash + gap : piece;
-        for (var s = 0f; s < length; s += step)
-        {
-            var end = Math.Min(length, s + (gap > 0 ? dash : piece));
-            Vector2 p = Vector2.Lerp(a, b, s / length), q = Vector2.Lerp(a, b, end / length);
-            // no paint across a road that joins here
-            if (NearestRoad((p + q) / 2, -0.6f, (r, _) => r != road && Cars(r) && MathF.Abs(r.Z[0] - road.Z[i]) < 2) is not null) continue;
-            float yp = road.Z[i] + (road.Z[i + 1] - road.Z[i]) * s / length + lift, yq = road.Z[i] + (road.Z[i + 1] - road.Z[i]) * end / length + lift;
-            Geometry.Quad(Mesh(Cell((p + q) / 2), MeshKind.Detail),
-                Geometry.At(p - side, yp), Geometry.At(q - side, yq), Geometry.At(q + side, yq), Geometry.At(p + side, yp), Vector3.UnitY, Paint);
         }
     }
 

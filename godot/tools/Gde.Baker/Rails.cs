@@ -5,7 +5,7 @@ namespace Gde.Baker;
 
 internal sealed partial class TileBaker
 {
-    private static readonly uint Gravel = Style.Rgb(0x7a7066, Surface.Ballast), Steel = Style.Rgb(0x8a8d92);
+    private static readonly uint Gravel = Style.Rgb(0x7a7066, Surface.Ballast), Steel = Style.Rgb(0x8a8d92), Wire = Style.Rgb(0x2c2e30);
 
     private void Rails(Table t)
     {
@@ -39,6 +39,7 @@ internal sealed partial class TileBaker
                     Geometry.Wall(detail, p - sa * 0.045f, q - sb * 0.045f, ya, yb, ya + 0.14f, yb + 0.14f, -Vector2.Normalize(sa + sb), Rail);
                 }
                 along += length;
+                if (wired) Wires(Mesh(cell, MeshKind.Detail), a, b, ya, yb);
                 Ribbon(_far, a, b, sa, sb, z[i] - 0.1f, z[i + 1] - 0.1f, 1.7f, Gravel);
                 if (MathF.Max(ya, yb) > 0.6f)
                 {
@@ -54,6 +55,26 @@ internal sealed partial class TileBaker
                 }
                 pole -= length;
             }
+        }
+    }
+
+    // the contact wire over the middle of the track, its carrying wire and the droppers between them
+    private static void Wires(BakedMesh mesh, Vector2 a, Vector2 b, float ya, float yb)
+    {
+        var length = Vector2.Distance(a, b);
+        var normal = new Vector2(-(b - a).Y, (b - a).X) / length;
+        const float contact = 5.5f, carrier = 6.4f;
+        foreach (var facing in (ReadOnlySpan<Vector2>)[normal, -normal])
+        {
+            Geometry.Wall(mesh, a, b, ya + contact, yb + contact, ya + contact + 0.025f, yb + contact + 0.025f, facing, Wire);
+            Geometry.Wall(mesh, a, b, ya + carrier, yb + carrier, ya + carrier + 0.025f, yb + carrier + 0.025f, facing, Wire);
+        }
+        var along = (b - a) / length;
+        for (var s = 4f; s < length; s += 9)
+        {
+            var at = a + along * s;
+            var y = ya + (yb - ya) * s / length;
+            Geometry.Wall(mesh, at, at + along * 0.02f, y + contact, y + contact, y + carrier, y + carrier, normal, Wire);
         }
     }
 
