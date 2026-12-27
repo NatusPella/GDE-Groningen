@@ -15,6 +15,9 @@ import { gridItems } from './spatialgrid.js';
 //   closing   MOVE_S
 //   up        BOOMS_S   the barriers go up; then closed
 //
+// Road traffic gets its turn (s27): after an opening a bridge stays closed for MIN_CLOSED_S before a boat opens it again by itself
+// (HORN_CLOSED_S for a horn, which is remembered until then). The parts of one bridge (within GROUP_M) run one cycle together.
+//
 // While a bridge is open or moving its span is no bridge (road._open: map.isOnBridge
 // is false there, so a car on it would end up in the canal and boats
 // pass with no deck over them): which is why the leaf only rises when the span is empty. No scene here: movablebridges3d.js draws the
@@ -43,7 +46,9 @@ export const AUTO = {
   STILL_REACH: 45,    // a boat lying still this close asks for it (like a horn)
   PASS_PAD: 8,        // the boat has passed when this far beyond the deck's edge
   MIN_OPEN_S: 5,      // an automatic opening stays open at least this long (a horn: HOLD_S)
-  MAX_OPEN_S: 90,     // however many boats ask: after this long open (s) the bridge lets them all go and closes (they ask again if they still need it)
+  MAX_OPEN_S: 60,     // however many boats ask: after this long open (s) the bridge lets them all go and closes (they ask again if they still need it)
+  MIN_CLOSED_S: 60,   // after an opening the road has the bridge at least this long (s) before a boat opens it by itself again
+  HORN_CLOSED_S: 25,  // ...and at least this long before a horn does (the horn is remembered)
   PASSED_FREE_M: 30,  // a boat that has passed counts as a new boat again once it is this much further than STILL_REACH away (m)
   IGNORE_FREE_M: 15,  // a boat let go (moored, or through and lying still beyond) is looked at again once it has sailed this far (m)
   STILL_PATIENCE_S: 20, // a boat that lies still this long (s) with the span open is let go: it is moored, not waiting
@@ -178,6 +183,7 @@ function makeBridge(r, pinned) {
     name: r.name || '', pinned, riders: null,
     state: 'closed', t: 0, open: 0, boom: 0, flash: 0, warn: false, requests: 0, waitFor: null, cool: 0, aborted: 0,
     snapped: null, _booms: null, boats: new Map(), manual: false, still: new Map(), ignored: new Map(), passed: new Set(),
+    since: Infinity, cycled: false, pending: null,
   };
 }
 
@@ -260,18 +266,61 @@ export function pruneMovableBridges(map) {
 }
 
 export function resetMovableBridges() {
-  for (const b of bridges) { b.state = 'closed'; b.t = 0; b.open = 0; b.boom = 0; b.warn = false; b.waitFor = null; b.boats.clear(); b.still.clear(); b.ignored.clear(); b.passed.clear(); b.manual = false; b.snapped = null; b._hinted = null; b.cool = 0; b.aborted = 0; b.r._open = false; }
+  for (const b of bridges) { b.state = 'closed'; b.t = 0; b.open = 0; b.boom = 0; b.warn = false; b.waitFor = null; b.boats.clear(); b.still.clear(); b.ignored.clear(); b.passed.clear(); b.manual = false; b.snapped = null; b._hinted = null; b.cool = 0; b.aborted = 0; b.since = Infinity; b.cycled = false; b.pending = null; b.r._open = false; }
   syncRiderDecks();
 }
 
-// Ask bridge `b` to open (a boat in front of it). `who`: the boat, kept as
+// The parts of one bridge over one water (two carriageways, the cycle bridges beside them): every movable way within GROUP_M,
+// directly or through another part. They open and close together.
+const GROUP_M = 30;
+let groupCache = null, groupList = null, groupVersion = -1;
+function bridgeGroups() {
+  if (groupCache && groupList === bridges && groupVersion === version) return groupCache;
+  const groups = [], done = new Set();
+  for (const b of bridges) {
+    if (done.has(b)) continue;
+    const g = [b];
+    done.add(b);
+    for (let i = 0; i < g.length; i++) for (const o of bridges) if (!done.has(o) && Math.hypot(o.x - g[i].x, o.y - g[i].y) < GROUP_M) { done.add(o); g.push(o); }
+    groups.push(g);
+  }
+  groupList = bridges; groupVersion = version;
+  groupCache = groups;
+  return groups;
+}
+function groupOf(b) { return bridgeGroups().find((g) => g.includes(b)) || [b]; }
+
+// Is the road's turn on: closing, or closed too short ago for a boat (auto) or a horn to open it again?
+function roadHasIt(b, auto) {
+  if (b.state === 'closing' || b.state === 'up') return true;
+  return b.state === 'closed' && b.since < (auto ? AUTO.MIN_CLOSED_S : AUTO.HORN_CLOSED_S);
+}
+// Does the leaf that is still down stand in the way at (x, y) for boat v? A boat that does not fit waits in front of it, as in front of
+// a quay (vehicle/boatwater.js): also while the lights and barriers run and the span empties, or it sails into the deck.
+export function deckShutFor(v, x, y) {
+  for (const b of bridges) {
+    if (Math.abs(b.x - x) > b.len || Math.abs(b.y - y) > b.len) continue;
+    if (!b.r._open && onSpan(b, x, y, 0.5) && boatNeedsOpening(v, b)) return true;
+  }
+  return false;
+}
+// Is (x, y) on a leaf that is down and that boat v does not fit under?
+export function shutLeafAt(v, x, y) {
+  return bridges.some((b) => !b.r._open && Math.abs(b.x - x) <= b.len && Math.abs(b.y - y) <= b.len && onSpan(b, x, y, 0.5) && boatNeedsOpening(v, b));
+}
+export function waitsForRoad(b) { return roadHasIt(b, true) || b.cool > 0; }
+
+// Ask bridge `b` (with its other parts) to open (a boat in front of it). `who`: the boat, kept as
 // the reason to hold it open while it is near.
 export function requestOpening(b, who = null, twins = true, auto = false) {
-  // a bridge beside it over the same water (the cycle bridge next to the
-  // road bridge) opens with it
-  if (twins) for (const o of bridges) if (o !== b && Math.hypot(o.x - b.x, o.y - b.y) < 30) requestOpening(o, who, false, auto);
+  for (const q of twins ? groupOf(b) : [b]) requestPart(q, who, auto);
+}
+function requestPart(b, who, auto) {
   // an opening that was called off because the span stayed busy: a boat's automatic request waits a while
   if (auto && b.cool > 0) return;
+  // the road has its turn: a horn is remembered, a boat by itself asks again every frame anyway
+  if (roadHasIt(b, auto)) { if (!auto) b.pending = { who }; return; }
+  b.pending = null;
   b.requests++;
   if (!auto) b.manual = true;
   if (who) {
@@ -283,14 +332,6 @@ export function requestOpening(b, who = null, twins = true, auto = false) {
     b.state = 'warn'; b.t = 0;
     // het dek gaat omhoog: welke wegen er nog meer op liggen, is nu pas zeker
     b.riders = findRiders(b);
-  }
-  else if (b.state === 'closing') {
-    // the leaf rises again from where it is (the span is no bridge, so nobody is on it)
-    b.state = 'opening'; b.t = BRIDGE_TIMING.MOVE_S * (1 - b.open);
-  } else if (b.state === 'up') {
-    // the barriers come down again and the span is looked at once more before the leaf rises (#302: traffic
-    // that drove on while they went up must not be on it)
-    b.state = 'booms'; b.t = BRIDGE_TIMING.BOOMS_S * b.boom;
   }
 }
 
@@ -337,12 +378,19 @@ export function onSpan(b, x, y, pad = 1) {
 // Does a boat's hull lie under the span (any part of it, sampled along its length)? The deck must not come down on it.
 export function boatHullOnSpan(b, v) {
   const hl = v.halfLen || 2, c = Math.cos(v.angle || 0), s = Math.sin(v.angle || 0);
-  for (let k = -2; k <= 2; k++) if (onSpan(b, v.x + c * hl * k / 2, v.y + s * hl * k / 2, 0.5)) return true;
+  const n = Math.max(2, Math.ceil(hl / 3)); // every 3 m: a barge of 60 m straddles a span between coarser points
+  for (let k = -n; k <= n; k++) if (onSpan(b, v.x + c * hl * k / n, v.y + s * hl * k / n, 0.5)) return true;
   return false;
 }
 function hullUnderSpan(b, world) {
   if (!world) return false;
-  for (const v of world.vehicles || []) if (v.isBoat && !v.sinking && boatHullOnSpan(b, v)) return true;
+  for (const v of world.vehicles || []) {
+    if (!v.isBoat || v.sinking) continue;
+    if (boatHullOnSpan(b, v)) return true;
+    // one that is all but under it and cannot stop any more
+    const c = boatNeedsOpening(v, b) && courseAtSpan(b, v);
+    if (c && Math.abs(c.s) <= b.len / 2 && c.dEdge - bowOf(v) > 0 && c.dEdge - bowOf(v) < c.sp * c.sp / (2 * (v.model.brake || 0.5)) + 2) return true;
+  }
   return false;
 }
 
@@ -355,15 +403,53 @@ function spanBusy(b, world) {
   return false;
 }
 
+// The boats at an open bridge: who has sailed through, who only lies there, and the cap on the opening.
+function tendOpen(b, dt, world) {
+  // boats that asked and have not yet sailed through hold it open (several in a row)
+  for (const [boat, from] of b.boats) {
+    const gone = !boat || boat.wrecked || boat.sinking || (world && world.vehicles && !world.vehicles.includes(boat));
+    if (!gone && !boatPassed(b, boat, from)) continue;
+    b.boats.delete(boat); b.still.delete(boat);
+    // a boat that has sailed through and then lies still beyond the bridge does not ask for it again (a boat
+    // that comes back under way still does: the moving rule of boatTriggers)
+    if (!gone && boat.x !== undefined) b.passed.add(boat);
+  }
+  // a boat that lies still with the span open is moored, not waiting: after the patience it no longer holds the bridge
+  // open (nor makes it open again) until it sails off
+  for (const boat of [...b.boats.keys()]) {
+    if (Math.abs(boat.speed || 0) >= AUTO.MIN_SPEED) { b.still.delete(boat); continue; }
+    const idle = (b.still.get(boat) || 0) + dt;
+    if (idle >= AUTO.STILL_PATIENCE_S) { b.boats.delete(boat); b.still.delete(boat); b.ignored.set(boat, [boat.x, boat.y]); if (b.waitFor === boat) b.waitFor = null; } else b.still.set(boat, idle);
+  }
+  // the cap: who lies still then is not waiting for it; who still sails asks again after the road's turn
+  if (b.t >= AUTO.MAX_OPEN_S) { for (const boat of b.boats.keys()) if (boat.x !== undefined && Math.abs(boat.speed || 0) < AUTO.MIN_SPEED) b.ignored.set(boat, [boat.x, boat.y]); b.boats.clear(); b.still.clear(); b.waitFor = null; b.manual = false; }
+}
+// Does this part still keep the leaves up?
+// (ahead: the time this step still adds, so every part is judged at the same moment)
+function wantsOpen(b, world, ahead) {
+  const t = b.t + ahead;
+  if (b.state !== 'open') return b.state === 'warn' || b.state === 'booms' || b.state === 'clear' || b.state === 'opening';
+  if (t < (b.manual ? BRIDGE_TIMING.HOLD_S : AUTO.MIN_OPEN_S)) return true;
+  const w = b.waitFor;
+  const near = w && !w.wrecked && !w.sinking && Math.hypot(w.x - b.x, w.y - b.y) < WAIT_REACH;
+  if (b.boats.size > 0 || (b.manual && near)) return true;
+  // a hull still under the open span holds the leaf up (a ship that lies still there, or a slow one), for a while at most
+  return t < AUTO.MAX_OPEN_S + AUTO.HULL_GRACE_S && hullUnderSpan(b, world);
+}
+
 // One step of a bridge's cycle (pure apart from `world`, which only tells
-// whether the span is busy and whether the waiting boat is still near).
-export function stepBridge(b, dt, world = null) {
+// whether the span is busy and whether the waiting boat is still near). `group`: the parts of the same bridge, which move together
+// (updateMovableBridges has then done tendOpen for all of them).
+export function stepBridge(b, dt, world = null, group = null, keep = null) {
   const T = BRIDGE_TIMING;
   b.t += dt;
   b.flash += dt;
   if (b.cool > 0) b.cool = Math.max(0, b.cool - dt);
   switch (b.state) {
-    case 'closed': b.boom = 0; b.open = 0; break;
+    case 'closed':
+      b.boom = 0; b.open = 0; b.since += dt;
+      if (b.pending && b.since >= AUTO.HORN_CLOSED_S) requestPart(b, b.pending.who, false);
+      break;
     case 'warn':
       if (b.t >= T.WARN_S) { b.state = 'booms'; b.t = 0; }
       break;
@@ -373,7 +459,7 @@ export function stepBridge(b, dt, world = null) {
       break;
     case 'clear':
       b.boom = 1;
-      if (!spanBusy(b, world)) { b.state = 'opening'; b.t = 0; }
+      if (!(group || [b]).some((q) => spanBusy(q, world))) { b.state = 'opening'; b.t = 0; }
       else if (b.t >= T.CLEAR_ABORT_S) {
         // somebody stays on the span (a parked car, a wreck, the player): the leaf does not rise over them. The
         // barriers go up again and the boat that asked is not answered for a while
@@ -387,28 +473,8 @@ export function stepBridge(b, dt, world = null) {
       break;
     case 'open': {
       b.open = 1;
-      const w = b.waitFor;
-      const near = w && !w.wrecked && !w.sinking && Math.hypot(w.x - b.x, w.y - b.y) < WAIT_REACH;
-      // boats that asked and have not yet sailed through hold it open (several in a row)
-      for (const [boat, from] of b.boats) {
-        const gone = !boat || boat.wrecked || boat.sinking || (world && world.vehicles && !world.vehicles.includes(boat));
-        if (!gone && !boatPassed(b, boat, from)) continue;
-        b.boats.delete(boat); b.still.delete(boat);
-        // a boat that has sailed through and then lies still beyond the bridge does not ask for it again (a boat
-        // that comes back under way still does: the moving rule of boatTriggers)
-        if (!gone && boat.x !== undefined) b.passed.add(boat);
-      }
-      // a boat that lies still with the span open is moored, not waiting: after the patience it no longer holds the bridge
-      // open (nor makes it open again) until it sails off
-      for (const boat of [...b.boats.keys()]) {
-        if (Math.abs(boat.speed || 0) >= AUTO.MIN_SPEED) { b.still.delete(boat); continue; }
-        const idle = (b.still.get(boat) || 0) + dt;
-        if (idle >= AUTO.STILL_PATIENCE_S) { b.boats.delete(boat); b.still.delete(boat); b.ignored.set(boat, [boat.x, boat.y]); if (b.waitFor === boat) b.waitFor = null; } else b.still.set(boat, idle);
-      }
-      if (b.t >= AUTO.MAX_OPEN_S) { for (const boat of b.boats.keys()) if (boat.x !== undefined) b.ignored.set(boat, [boat.x, boat.y]); b.boats.clear(); b.still.clear(); b.waitFor = null; b.manual = false; }
-      const waiting = b.boats.size > 0 || (b.manual && near);
-      // a hull still under the open span holds the leaf up (a ship that lies still there, or a slow one), for a while at most
-      if (b.t >= (b.manual ? T.HOLD_S : AUTO.MIN_OPEN_S) && !waiting && !(b.t < AUTO.MAX_OPEN_S + AUTO.HULL_GRACE_S && hullUnderSpan(b, world))) { b.state = 'closing'; b.t = 0; b.waitFor = null; b.manual = false; }
+      if (!group) tendOpen(b, dt, world);
+      if (!(keep ?? wantsOpen(b, world, 0))) { b.state = 'closing'; b.t = 0; b.waitFor = null; b.manual = false; b.cycled = true; }
       break;
     }
     case 'closing':
@@ -417,7 +483,7 @@ export function stepBridge(b, dt, world = null) {
       break;
     case 'up':
       b.boom = Math.max(0, 1 - b.t / T.BOOMS_S);
-      if (b.t >= T.BOOMS_S) { b.state = 'closed'; b.t = 0; b.boom = 0; b.snapped = null; }
+      if (b.t >= T.BOOMS_S) { b.state = 'closed'; b.t = 0; b.boom = 0; b.snapped = null; if (b.cycled) { b.since = 0; b.cycled = false; } }
       break;
   }
   b.warn = b.state !== 'closed';
@@ -481,6 +547,7 @@ export function boatBridgeHint(b, boat) {
   const c = courseAtSpan(b, boat);
   if (!c || Math.abs(c.s) > b.len / 2 + AUTO.LATERAL_PAD || c.dEdge > HINT_COURSE_REACH) return null;
   if (b.state === 'closed' && !boatNeedsOpening(boat, b)) return { key: 'high', text: 'Hoog genoeg: je kunt eronderdoor' };
+  if (boatNeedsOpening(boat, b) && roadHasIt(b, true)) return { key: 'road', text: 'Brug blijft even dicht voor het verkeer: wacht even of toeter' };
   const t = secondsToOpen(b);
   if (t === null || t <= 0 || !(b.boats.has(boat) || b.waitFor === boat)) return null;
   return { key: 'wait' + Math.floor(t / 4), text: `Brug opent over ${Math.max(1, Math.round(t))} s` };
@@ -521,7 +588,8 @@ export function updateMovableBridges(dt, world) {
   if (!ready || dt <= 0) return;
   pruneClock += dt;
   if (pruneClock > 2 && world && world.map && world.map.roadsNear) { pruneClock = 0; pruneMovableBridges(world.map); }
-  for (const b of bridges) {
+  const groups = bridgeGroups();
+  for (const g of groups) for (const b of g) {
     // what the closed deck really clears here (once, while it is shut): the opening rule and the hints use it
     if (b.clear === undefined && world && world.map && b.state === 'closed') b.clear = measureClearance(b, world.map) ?? null;
     // a boat that does not fit under the closed bridge makes it open, timed to
@@ -540,14 +608,20 @@ export function updateMovableBridges(dt, world) {
         } else requestOpening(b, v, true, true);
       }
     }
-    stepBridge(b, dt, world);
-    boatHintNear(b, world);
-    if (b.state === 'clear') clearHint(b, world);
-    else b._clearHint = -1;
-    // one hint per bridge per change (a request may have set `warn` before this step)
-    if (b._hinted !== b.state) {
-      b._hinted = b.state;
-      if (b.state === 'warn' || b.state === 'open') hintNear(b, world);
+  }
+  for (const g of groups) for (const b of g) if (b.state === 'open') tendOpen(b, dt, world);
+  for (const g of groups) {
+    const keep = g.some((q) => wantsOpen(q, world, dt));
+    for (const b of g) {
+      stepBridge(b, dt, world, g, keep);
+      boatHintNear(b, world);
+      if (b.state === 'clear') clearHint(b, world);
+      else b._clearHint = -1;
+      // one hint per bridge per change (a request may have set `warn` before this step)
+      if (b._hinted !== b.state) {
+        b._hinted = b.state;
+        if (b.state === 'warn' || b.state === 'open') hintNear(b, world);
+      }
     }
   }
   syncRiderDecks();
@@ -618,6 +692,8 @@ export function bridgeSpeedLimit(v, path, project) {
     if (!b.warn) continue;
     const dx = b.x - v.x, dy = b.y - v.y;
     if (dx * dx + dy * dy > (70 + b.len) ** 2) continue;
+    // already on the span: drive off. Stopping before the far barrier left it standing on the leaf, which then never rose
+    if (onSpan(b, v.x, v.y, v.halfLen || 2)) continue;
     const decel = v.model.brake * 0.45;
     for (const end of [0, 1]) {
       const ex = end ? b.bx + b.ux * BOOM_OUT : b.ax - b.ux * BOOM_OUT, ey = end ? b.by + b.uy * BOOM_OUT : b.ay - b.uy * BOOM_OUT;
@@ -635,5 +711,5 @@ export function bridgeSpeedLimit(v, path, project) {
 }
 
 // for tests and the story test
-export function _setBridgesForTest(list) { bridges = list; ready = true; }
+export function _setBridgesForTest(list) { bridges = list; ready = true; version++; }
 
