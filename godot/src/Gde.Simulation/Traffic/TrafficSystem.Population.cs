@@ -71,7 +71,7 @@ public sealed partial class TrafficSystem
         if (metres <= 0) return;
         // a hamlet with two short roads takes fewer vehicles than a city grid
         wanted = Math.Min(wanted, Math.Max(MinimumPerPlayer, (int)Math.Ceiling(metres / RoadPerVehicle)));
-        wanted = Math.Min(cap, (int)Math.Round(wanted * (car ? _carDensity : _bikeDensity) * DifficultyDensity * StreetDensity));
+        wanted = Math.Min(cap, (int)Math.Round(wanted * (car ? _carDensity * CheatCars : _bikeDensity * CheatBikes) * DifficultyDensity * StreetDensity));
         if (Fleet is not null && Conditions is not null)
         {
             var (hour, wet) = Conditions();

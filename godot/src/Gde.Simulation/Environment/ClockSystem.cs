@@ -114,9 +114,15 @@ public sealed class ClockSystem : ISystem, IClock
         }
     }
 
+    /// <summary>A streek holds the clock at this hour; null lets it run.</summary>
+    public double? Held { get; set; }
+    /// <summary>A streek makes the day fly.</summary>
+    public double Speed { get; set; } = 1;
+
     public void Tick(SimContext context)
     {
-        _daySeconds += context.Delta;
+        if (Held is { } held) _daySeconds = DayClock.ToDaySeconds(held);
+        else _daySeconds += context.Delta * Speed;
         if (_daySeconds >= DayClock.DaySeconds)
         {
             _daySeconds -= DayClock.DaySeconds;

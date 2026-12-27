@@ -9,6 +9,7 @@ using Gde.Football;
 using Gde.Atlas;
 using Gde.Interiors;
 using Gde.Police;
+using Gde.Progress;
 using Gde.Services;
 using Gde.Vehicles;
 using Gde.Wardrobe;
@@ -38,6 +39,9 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
     public Func<string, TextKey?> CityEvent { get; init; } = _ => null;
     public Func<string, TextKey> Reward { get; init; } = id => new($"activities.reward.{id}");
     public Func<string, string?> Footballer { get; init; } = _ => null;
+    public Func<string, TextKey?> Recipe { get; init; } = _ => null;
+    public Func<string, TextKey?> Piece { get; init; } = _ => null;
+    public Func<string, TextKey?> Outfit { get; init; } = _ => null;
     /// <summary>Where a street scene is and what it is called, while it runs.</summary>
     public Func<int, (WorldPos Where, TextKey Name)?> Scene { get; init; } = _ => null;
     public Func<string, TextKey> SceneName { get; init; } = kind => new($"services.scene.{kind}.name");
@@ -83,6 +87,14 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
         AppearanceChanged e when e.Player == Me => T("feedback.look"),
         PurchaseSettled e when e.Player == Me => e.Pieces.Count > 0 ? F("feedback.clothes", e.Pieces.Count) : T("feedback.hair"),
         SupplyDayClosed e when e.Player == Me => F(e.Net >= 0 ? "feedback.supply.earned" : "feedback.supply.cost", Math.Abs(e.Net)),
+        RentPaid e when e.Player == Me => F("feedback.rent.paid", e.Amount),
+        HomeRented e when e.Player == Me => F("feedback.rent.started", e.PerDay),
+        RecipeLearned e when e.Player == Me && Recipe(e.Recipe) is { } dish => F("feedback.recipe", T(dish)),
+        PieceGranted e when e.Player == Me && Piece(e.Piece) is { } piece => F("feedback.piece", T(piece)),
+        // a conquered area has its own message (AreaCompleted); of the unique finds only a whole outfit is news
+        UniqueFound { Set: "kledingSets" } e when e.Player == Me && Outfit(e.Value) is { } outfit => F("feedback.outfit", T(outfit)),
+        PlaylistBeat e when e.Player == Me => F(e.Money > 0 ? "playlist.beat.paid" : "playlist.beat",
+            T($"playlist.{e.List}.name"), T($"playlist.{e.List}.{e.Moment.ToString().ToLowerInvariant()}"), e.Money),
         _ => null,
     };
 

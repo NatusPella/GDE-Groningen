@@ -142,6 +142,7 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
+        SetupKlein(_hud);
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
         if (_title) _hud.ShowTitle();
@@ -230,6 +231,7 @@ public partial class Main
     {
         if (shop is null) _counter.OpenGarage();
         else _counter.OpenShop(shop);
+        if (shop is not null) FirstTime(Feedback.FirstTimes.ForShop(shop));
         _audio?.PlaySfx("shop_door_chime");
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
@@ -369,5 +371,6 @@ public partial class Main
         AimAtOfficers();
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
         _cameraYaw += _combat.CameraPull;
+        KleinFrame();
     }
 }

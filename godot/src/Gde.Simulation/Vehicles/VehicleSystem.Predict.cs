@@ -18,7 +18,8 @@ public sealed partial class VehicleSystem
     {
         v.Input = input;
         double fromX = v.X, fromY = v.Y, fromHeading = v.Heading;
-        Physics.Drive(v, dt, world.Grip(v.X, v.Y), Top(v), 1);
+        var power = PowerFactor?.Invoke(v) ?? 1;
+        Physics.Drive(v, dt, world.Grip(v.X, v.Y) * (GripFactor?.Invoke(v) ?? 1), Top(v) * power, 1, power);
         Span<Obstacle> found = stackalloc Obstacle[32];
         var n = world.Obstacles(v.X, v.Y, v.Spec.Length / 2 + 1, found);
         if (v.Spec.Family != VehicleFamily.Bicycle) n += world.Gates(v.X, v.Y, v.Spec.Length / 2 + 1, found[n..]);

@@ -85,6 +85,8 @@ public partial class VotePanel : CanvasLayer
                         PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),
                     _ when Menu.ProfileSystem.OptionOf(v.Topic) is { } o => string.Format(T("multiplayer.vote.difficulty_option"),
                         PlayerName(v.Proposer), T($"difficulty.{o.Option}.label"), T($"difficulty.{o.Option}.step.{o.Value}")),
+                    _ when CheatList.OfTopic(v.Topic) is { } cheat => string.Format(T("multiplayer.vote.cheat"),
+                        PlayerName(v.Proposer), T($"cheats.{cheat.Id}.name")),
                     _ => string.Format(T("multiplayer.vote.group"), PlayerName(v.Proposer)),
                 };
                 _open.Add(new Question { Kind = Kind.Vote, Id = v.Vote, Step = "", Text = text, Left = v.Seconds });

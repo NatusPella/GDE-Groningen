@@ -31,9 +31,6 @@ public partial class Hud
     /// <summary>The player is put somewhere else: what was about the old place goes.</summary>
     public void Jumped() => _moments.Jumped();
 
-    /// <summary>The world is there: nothing says it is still loading.</summary>
-    public void Loaded() => _model.Notices.Drop("ui.loading");
-
     /// <summary>Where on screen the thing to use is; null puts the key hint low in the middle.</summary>
     public void PromptAt(Godot.Vector2? at) => _view.PromptAt(at);
 

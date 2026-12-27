@@ -86,7 +86,8 @@ public sealed partial class VehicleSystem
                     break;
                 default:
                     var (top, pull) = Geared(v, h);
-                    Physics.Drive(v, h, world.Grip(v.X, v.Y), top, load, pull);
+                    var power = PowerFactor?.Invoke(v) ?? 1;
+                    Physics.Drive(v, h, world.Grip(v.X, v.Y) * (GripFactor?.Invoke(v) ?? 1), top * power, load, pull * power);
                     break;
             }
             Obstacles(v, fromX, fromY, context);
@@ -113,6 +114,10 @@ public sealed partial class VehicleSystem
         var limit = Math.Max(Math.Min(top, gearTop), Math.Abs(v.Speed) - 2.4 * dt);
         return (limit, throttle > 0 ? pull * torque : pull);
     }
+
+    /// <summary>Per vehicle, 1 is ordinary (the streken).</summary>
+    public Func<Vehicle, double>? GripFactor { get; set; }
+    public Func<Vehicle, double>? PowerFactor { get; set; }
 
     private double Top(Vehicle v)
     {

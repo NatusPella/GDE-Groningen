@@ -321,6 +321,7 @@ public sealed partial class ActivitiesView : Node3D
             if (done.NewRecord) _card.Rows.Add(new CardRow(T("activitiesui.record_new"), "trophy"));
             foreach (var r in _ranking.OrderBy(r => r.Place))
                 _card.Rows.Add(new CardRow($"{_simulation.Find(r.Player)?.Name} {ActivityFormat.Score(played, r.Score)}", Mark: r.Place.ToString(Dutch.Culture)));
+            _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }
         _panel.Show(Prompt(), _card, _toastLeft > 0 ? _toast : "");
         _panel.Board.Show(run is null ? null : Picture(run));

@@ -9,6 +9,9 @@ public sealed class Stance
 
     private double _rising;
 
+    /// <summary>Below 1 for a high and slow jump.</summary>
+    public double GravityFactor { get; set; } = 1;
+
     /// <summary>Height above the ground of a jump.</summary>
     public double Height { get; private set; }
     public bool Airborne => Height > 0 || _rising > 0;
@@ -29,7 +32,7 @@ public sealed class Stance
         var impact = 0.0;
         if (Airborne)
         {
-            _rising -= Gravity * delta;
+            _rising -= Gravity * GravityFactor * delta;
             Height += _rising * delta;
             if (Height <= 0)
             {

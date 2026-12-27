@@ -23,7 +23,10 @@ public partial class Main
         AddChild(_sideStories = new SideStoriesView(_session, Me));
         _careerFilms = new CareerFilms(_session.Football.Career);
         _journal = new JournalPages(_session.Story, _session.StoryContent, _talk, () => _briefer.Current, ReplayOpening, Translate, _session.StoryWorld.Sides) { Me = Me };
-        _failPages = new FailPages(_session.Story, _session.StoryContent, Translate, RetryStep, () => _sheet?.Close()) { Me = Me };
+        _failPages = new FailPages(_session.Story, _session.StoryContent, Translate, RetryStep, () => _sheet?.Close())
+        {
+            Me = Me, OfferHelp = () => _hud?.Settings.HelpOffer ?? true,
+        };
     }
 
     private CreditsRoll _credits = null!;
@@ -97,7 +100,7 @@ public partial class Main
     private void StoryEvent(IEvent happened)
     {
         TalkEvent(happened);
-        if (_careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
+        if ((_hud?.Settings.CareerFilms ?? true) && _careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StepCompleted { Step: "E" } ended && ended.Player == Me) _creditsDue = true;
         if (happened is StoryCarried carried && carried.Player == Me) Relocate(carried.To);
         else if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))

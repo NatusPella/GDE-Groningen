@@ -67,6 +67,9 @@ public sealed class WeatherSystem : ISystem
 
     public string Key => "environment.weather";
 
+    /// <summary>A streek keeps the sky like this everywhere; null is ordinary weather.</summary>
+    public WeatherKind? Forced { get; set; }
+
     /// <summary>Compass sectors round the city centre; x east, y south.</summary>
     public static Region RegionAt(double x, double y)
     {
@@ -125,7 +128,8 @@ public sealed class WeatherSystem : ISystem
         {
             ref var r = ref _regions[i];
             r.Age += dt;
-            if (r.Age >= r.Duration || (r.Kind == WeatherKind.Mist && (_clock.Hour >= 12 || SunAt(i) >= 25)))
+            if (Forced is { } forced) (r.Kind, r.Age) = (forced, 0);
+            else if (r.Age >= r.Duration || (r.Kind == WeatherKind.Mist && (_clock.Hour >= 12 || SunAt(i) >= 25)))
             {
                 r.Kind = Next(r.Kind, i);
                 r.Age = 0;

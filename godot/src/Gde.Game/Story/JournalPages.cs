@@ -150,6 +150,8 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
     /// <summary>The mission that failed and why.</summary>
     public string Step { get; set; } = "";
     public TextKey? Reason { get; set; }
+    /// <summary>The setting that lets the game offer help.</summary>
+    public Func<bool> OfferHelp { get; set; } = () => true;
 
     public override string Title => T("story.ui.failed");
 
@@ -160,8 +162,19 @@ public sealed class FailPages(StorySystem story, StoryContent content, Func<Text
         var sheet = new Sheet();
         if (content.IndexOf(Step) is var i && i >= 0) sheet.Heading(T(content.Steps[i].Title));
         if (Reason is { } reason) sheet.Line(T(reason));
-        sheet.Line("", new Choice(T("story.ui.retry"), Local: () => retry(Step, false)));
-        sheet.Line(T("story.ui.help.explain"), new Choice(T("story.ui.retry.help"), Local: () => retry(Step, true)));
+        // the first button has the focus, so one key tries again; after two failures that one is the help
+        var again = new Choice(T("story.ui.retry"), Local: () => retry(Step, false));
+        var helped = new Choice(T("story.ui.retry.help"), Local: () => retry(Step, true));
+        if (Gde.Game.Feedback.Retry.OfferHelp(story.Failures(Me, Step), OfferHelp()))
+        {
+            sheet.Line(T("story.ui.help.offer"), helped);
+            sheet.Line("", again);
+        }
+        else
+        {
+            sheet.Line(T("story.ui.retry.key"), again);
+            sheet.Line(T("story.ui.help.explain"), helped);
+        }
         if (story.CanSkip(Me)) sheet.Line(T("story.ui.skip.explain"), new Choice(T("story.ui.skip"), new SkipStoryStep(Me), Local: close));
         sheet.Line("", new Choice(T("story.ui.later"), Local: close));
         return sheet;

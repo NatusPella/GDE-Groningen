@@ -60,6 +60,11 @@ public sealed partial class TrafficSystem : ISystem
     /// <summary>"Drukte op straat" of the computer that simulates (game/js/qualityladder.js); not saved.</summary>
     public double StreetDensity { get; set; } = 1;
 
+    /// <summary>The traffic streken; not saved, the streken set them again.</summary>
+    public double CheatCars { get; set; } = 1;
+    public double CheatBikes { get; set; } = 1;
+    public bool AlwaysGreen { get; set; }
+
     public TrafficSystem(TrafficNetwork network, TrafficSettings? settings = null)
     {
         _network = network;

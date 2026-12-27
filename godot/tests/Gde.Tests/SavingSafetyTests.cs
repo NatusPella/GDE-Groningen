@@ -131,6 +131,8 @@ public static class SavingSafetyTests
         string[] stays =
         [
             "animation.posture", "business.daily", "combat.arena", "economy.farmdrive", "economy.jobs", "economy.trade",
+            // the achievements come home themselves and unlock once, so a list cannot pay twice
+            "progress.playlists",
             "environment.clock", "environment.weather", "game.identity", "imported", "interiors", "muggings", "multiplayer.colour",
             "net.votes", "parking", "pedestrians", "pedestrians.runover", "places", "player.hazards", "police", "services.agenda",
             "services.emergency", "services.incidents", "services.streetscenes", "sidejobs.machinist", "sidejobs.host", "story.heist", "story.world",
