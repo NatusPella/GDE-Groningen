@@ -72,7 +72,9 @@ public partial class Main
             Steer();
             if (_lan is null) _session.Step();
             else _lan.Tick();
+            FrameProbe.Mark(FramePart.World);
             AfterTick();
+            FrameProbe.Mark(FramePart.Fill);
         }
         Follow(delta);
     }

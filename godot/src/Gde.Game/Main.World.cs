@@ -48,6 +48,7 @@ public partial class Main
 
     private void SetupWorldViews()
     {
+        Models.Prepare(_session.VehicleCatalog);
         _fleet = new VehicleFleet(this, _session.VehicleCatalog);
         AddChild(_policeView = new PoliceView());
         _people = CharacterRenderer.Create();
@@ -126,9 +127,11 @@ public partial class Main
     {
         var blend = (float)(_accumulator / Simulation.TickSeconds);
         PlaceCamera(delta);
+        FrameProbe.Mark(FramePart.Camera);
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         Models.SetNight((float)_session.Clock.Night);
+        FrameProbe.Mark(FramePart.Sky);
         if (Guest)
         {
             DrawGuest();
@@ -147,6 +150,7 @@ public partial class Main
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
         }
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
+        FrameProbe.Mark(FramePart.Actors);
 
         _policeView.Spikes(_session.Vehicles.Spikes, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _originX, _originY);
         _policeView.Draw(Guest ? 1 : blend, _originX, _originY, _session.Clock.Night, _camera.Position, _session.Simulation.TickCount * Simulation.TickSeconds);
@@ -156,7 +160,9 @@ public partial class Main
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawStreet();
         DrawMoves(delta);
+        FrameProbe.Mark(FramePart.Views);
         DrawModules(delta, blend);
+        FrameProbe.Mark(FramePart.Modules);
 
         if (_thunderIn >= 0 && (_thunderIn -= delta) < 0) _audio?.Thunder(_thunderDistance);
     }

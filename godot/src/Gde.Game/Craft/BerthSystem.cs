@@ -10,7 +10,7 @@ namespace Gde.Game.Craft;
 /// </summary>
 public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicleWorld world) : ISystem
 {
-    private const double Near = 600, SearchStep = 12, SearchRadius = 240;
+    private const double Near = 600, Ahead = 900, SearchStep = 12, SearchRadius = 240;
     private static readonly double[] Turns = [0, 0.4, -0.4, Math.PI / 2, -Math.PI / 2];
     private readonly bool[] _placed = new bool[berths.Length];
 
@@ -31,6 +31,16 @@ public sealed class BerthSystem(Berth[] berths, VehicleSystem vehicles, IVehicle
                     Place(berths[i]);
                 }
         }
+    }
+
+    /// <summary>Has the ground of the berths that come up next read, so that placing a boat does not wait for the disk.</summary>
+    public bool Prefetch(Gde.Terrain.TerrainWorld terrain, WorldPos at)
+    {
+        var ready = true;
+        for (var i = 0; i < berths.Length; i++)
+            if (!_placed[i] && Math.Abs(berths[i].X - at.X) < Ahead && Math.Abs(berths[i].Y - at.Y) < Ahead)
+                ready &= terrain.Ready(berths[i].X, berths[i].Y);
+        return ready;
     }
 
     private void Place(Berth berth)

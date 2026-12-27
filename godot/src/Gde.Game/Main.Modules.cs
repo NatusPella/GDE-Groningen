@@ -88,7 +88,7 @@ public partial class Main
         _nav.Command += Send;
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
-        _nav.LoadWorld(world);
+        _nav.LoadWorld(world, _session.CityGraph);
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
         AddChild(_dialogue);

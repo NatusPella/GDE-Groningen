@@ -17,6 +17,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private const int Readers = 3, UploadBacklog = 48;
     private const double Block = 1000.0 * BakedTileFile.HorizonBlock;
     private const ulong BudgetMicroseconds = 2000;
+    /// <summary>The engine packs a surface on the game thread: about 10 ms for this many vertices, 50 for a whole city block at once.</summary>
+    private const int ChunkVertices = 100_000;
 
     private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices);
     /// <summary>One upload step: a mesh or the instances of one kind.</summary>
@@ -272,13 +274,52 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     m.Normals.Select(Convert).ToArray(),
                     m.Colors.Select(c => Color.Color8((byte)c, (byte)(c >> 8), (byte)(c >> 16), (byte)(c >> 24))).ToArray(),
                     m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray());
-                parts.Add(new Part(cells.Count, data, default, null));
+                foreach (var chunk in Chunks(data)) parts.Add(new Part(cells.Count, chunk, default, null));
             }
             foreach (var (kind, items) in cell.Instances) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
             cells.Add(new CellData(centre, solid, drive, cell.Signs.ToArray()));
         }
         return new TileData(tile, cells, parts);
+    }
+
+    // triangles in their own order, each chunk with only the vertices it uses
+    private static IEnumerable<MeshData> Chunks(MeshData whole)
+    {
+        if (whole.Positions.Length <= ChunkVertices)
+        {
+            yield return whole;
+            yield break;
+        }
+        var local = new int[whole.Positions.Length];
+        Array.Fill(local, -1);
+        var used = new List<int>(ChunkVertices + 3);
+        var indices = new List<int>(ChunkVertices * 2);
+        for (var t = 0; t < whole.Indices.Length; t += 3)
+        {
+            for (var k = 0; k < 3; k++)
+            {
+                var v = whole.Indices[t + k];
+                if (local[v] < 0)
+                {
+                    local[v] = used.Count;
+                    used.Add(v);
+                }
+                indices.Add(local[v]);
+            }
+            if (used.Count < ChunkVertices && t + 3 < whole.Indices.Length) continue;
+            yield return new MeshData(whole.Kind, Pick(whole.Positions, used), Pick(whole.Normals!, used), Pick(whole.Colors!, used), Pick(whole.Uvs!, used), [.. indices]);
+            foreach (var v in used) local[v] = -1;
+            used.Clear();
+            indices.Clear();
+        }
+    }
+
+    private static T[] Pick<T>(T[] from, List<int> at)
+    {
+        var picked = new T[at.Count];
+        for (var i = 0; i < picked.Length; i++) picked[i] = from[at[i]];
+        return picked;
     }
 
     private Transform3D Place(double x, double y) => new(Basis.Identity, new Vector3((float)(x - _originX), 0, (float)(y - _originY)));
@@ -312,7 +353,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
 
         var items = part.Items!;
-        if (!_props.TryGetValue(part.Kind, out var prop)) _props[part.Kind] = prop = Props.Create(part.Kind);
+        var prop = Prop(part.Kind);
         var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = prop, InstanceCount = items.Length };
         for (var i = 0; i < items.Length; i++)
         {
@@ -330,6 +371,18 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var added = Add(cell, multi);
         if (part.Kind is InstanceKind.FarTree or InstanceKind.GrassTuft or InstanceKind.Flowers) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
         Range(added, (float)from, Props.Range(part.Kind) + 150);
+    }
+
+    private Mesh Prop(InstanceKind kind)
+    {
+        if (!_props.TryGetValue(kind, out var prop)) _props[kind] = prop = Props.Create(kind);
+        return prop;
+    }
+
+    /// <summary>Builds the meshes of all street furniture now, behind the loading screen: on first sight it costs a frame each.</summary>
+    public void PrepareProps()
+    {
+        foreach (var kind in Enum.GetValues<InstanceKind>()) Prop(kind);
     }
 
     private Rid Add(Cell cell, Resource resource)

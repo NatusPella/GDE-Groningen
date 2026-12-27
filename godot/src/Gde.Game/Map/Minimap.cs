@@ -88,7 +88,8 @@ public partial class Minimap : Control
     {
         if (_state.Map is not { } map) return;
         _state.Images?.Base(canvas, _view, Side);
-        MapPainter.Land(canvas, map, _view, Side, true, true);
+        // one new tile a frame: the minimap is drawn during play
+        MapPainter.Land(canvas, map, _view, Side, true, true, newTiles: 1);
         if (_state.Fog is { } fog) _state.Images?.Fog(canvas, _view, fog);
         if (_state.Tracker?.Route is { } route) MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, true);
         PaintSites(canvas);

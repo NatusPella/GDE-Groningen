@@ -11,6 +11,7 @@ public partial class CraftView : Node3D
     private readonly List<(Node3D Node, double X, double Y, double Z)> _marks = [];
     private Lesson? _lesson;
     private Node3D? _desk;
+    private const double DrawReach = 2500;
 
     private static readonly StandardMaterial3D Next = Glow(new Color(1f, 0.76f, 0.1f, 0.85f)), Later = Glow(new Color(1f, 0.92f, 0.63f, 0.5f)),
         Passed = Glow(new Color(0.36f, 1f, 0.48f, 0.5f)), Area = Glow(new Color(1f, 0.82f, 0.25f, 0.25f));
@@ -47,7 +48,11 @@ public partial class CraftView : Node3D
             }
             AddChild(_desk);
         }
-        _desk.Position = At(desk.X, desk.Y, craft.World.GroundHeight(desk.X, desk.Y));
+        // only near the view, and never waiting for the disk: what is far away cannot be seen anyway
+        bool Grounded(double x, double y) =>
+            Math.Abs(x - originX) < DrawReach && Math.Abs(y - originY) < DrawReach && craft.World.Ready(x, y);
+        _desk.Visible = Grounded(desk.X, desk.Y);
+        if (_desk.Visible) _desk.Position = At(desk.X, desk.Y, craft.World.GroundHeight(desk.X, desk.Y));
 
         var balloons = craft.Balloons.Balloons;
         while (_balloons.Count < balloons.Count) AddBalloon(_balloons.Count);
@@ -55,7 +60,7 @@ public partial class CraftView : Node3D
         {
             var b = balloons[i];
             // a balloon that never left stands at a height that was not asked yet
-            if (b.OnGround) b.GroundHeight = craft.World.GroundHeight(b.X, b.Y);
+            if (b.OnGround && Grounded(b.X, b.Y)) b.GroundHeight = craft.World.GroundHeight(b.X, b.Y);
             _balloons[i].Position = At(b.X, b.Y, b.GroundHeight + b.Altitude);
             _flames[i].Visible = b.Burning;
         }

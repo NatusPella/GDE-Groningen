@@ -70,7 +70,7 @@ public partial class NavigationUi : CanvasLayer
     }
 
     /// <summary>Loads the map in the background from a built world (the directory with index.json).</summary>
-    public void LoadWorld(string worldDirectory) => _loading = MapData.LoadAsync(worldDirectory);
+    public void LoadWorld(string worldDirectory, NavGraph? roads = null) => _loading = MapData.LoadAsync(worldDirectory, roads);
 
     public void Refresh(PlayerId me, IReadOnlyList<Player> players, double x, double y, double heading, double cameraYaw, double speed, TravelMode mode, bool wanted, double delta)
     {
