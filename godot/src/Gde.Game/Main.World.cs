@@ -1,7 +1,9 @@
 using Gde.Core;
 using Gde.Game.Atmosphere;
 using Gde.Game.Characters;
+using Gde.Game.City;
 using Gde.Game.Countryside;
+using Gde.Game.Police;
 using Gde.Game.Transit;
 using Gde.Game.VehicleModels;
 using Gde.Pedestrians;
@@ -22,6 +24,8 @@ public partial class Main
     private readonly WorldPos[] _sirens = new WorldPos[64];
     private AtmosphereDirector _atmosphere = null!;
     private VehicleFleet _fleet = null!;
+    private PoliceView _policeView = null!;
+    private CityView? _cityView;
     private CharacterRenderer _people = null!;
     private CountrysideView _countrysideView = null!;
     private TransitScene? _transit;
@@ -42,6 +46,7 @@ public partial class Main
     private void SetupWorldViews()
     {
         _fleet = new VehicleFleet(this, _session.VehicleCatalog);
+        AddChild(_policeView = new PoliceView());
         _people = CharacterRenderer.Create();
         AddChild(_people);
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
@@ -57,6 +62,7 @@ public partial class Main
     /// <summary>Takes over the positions of this tick; drawing smooths between two of them.</summary>
     private void FillActors()
     {
+        _policeView.Begin();
         _fleet.Begin();
         _people.Begin();
         foreach (var v in _session.Traffic.Vehicles)
@@ -74,8 +80,10 @@ public partial class Main
                 _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, 3, unit.Id);
                 continue;
             }
-            _fleet.Set(PoliceFleet + unit.Id, "politie", Grounded(unit.Position), unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
-            if (_sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
+            var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));
+            if (!_policeView.Set(unit, PoliceFleet + unit.Id, _fleet, ground, _session.Simulation.Find(unit.Target)?.Position))
+                _fleet.Set(PoliceFleet + unit.Id, "politie", ground, unit.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+            if (unit.Kind != PoliceUnitKind.Helicopter && _sirenCount < _sirens.Length) _sirens[_sirenCount++] = unit.Position;
         }
         foreach (var v in _session.Vehicles.Vehicles)
         {
@@ -89,6 +97,7 @@ public partial class Main
             var w = _walkers[i];
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
         }
+        _cityView?.AddActors(_people, Grounded);
         _servicesView?.OnTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
@@ -100,7 +109,11 @@ public partial class Main
         var weather = _session.Weather.At(FocusX, FocusY);
         _atmosphere.Update(_session.Clock, weather, GetViewport().GetCamera3D(), _originX, _originY, delta);
         Models.SetNight((float)_session.Clock.Night);
-        if (Guest) DrawGuest();
+        if (Guest)
+        {
+            DrawGuest();
+            _cityView?.AddActors(_people, Grounded);
+        }
         _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
 
         var downed = _combat?.Downed ?? false;
@@ -108,11 +121,14 @@ public partial class Main
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
-            var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit : CharacterAction.Move;
+            var action = downed ? CharacterAction.Down : OnTrain || OnBus ? CharacterAction.Sit
+                : _cityView is { Waving: true } && _walkSpeed < 0.3 ? CharacterAction.Wave : CharacterAction.Move;
             _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ), facing, _walkSpeed, 7, action);
         }
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
 
+        _policeView.Draw(Guest ? 1 : blend, _originX, _originY, _session.Clock.Night, _camera.Position, _session.Simulation.TickCount * Simulation.TickSeconds);
+        _cityView?.Draw(_walkers.AsSpan(0, Guest ? 0 : _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);

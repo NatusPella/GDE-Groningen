@@ -4,6 +4,7 @@ using Gde.Cutscenes;
 using Gde.Game.Activities;
 using Gde.Game.Audio;
 using Gde.Game.Business;
+using Gde.Game.City;
 using Gde.Game.Combat;
 using Gde.Game.Controls;
 using Gde.Game.Craft;
@@ -56,6 +57,7 @@ public partial class Main
     private BarberPages _barberPages = null!;
     private AchievementPages _achievementPages = null!;
     private CareerPages _careerPages = null!;
+    private PetPages _petPages = null!;
 
     private void SetupModules()
     {
@@ -99,6 +101,9 @@ public partial class Main
         AddChild(_activities);
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
         AddChild(_interiors);
+        _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
+        _cityView.Relocate += Relocate;
+        AddChild(_cityView);
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts);
@@ -150,6 +155,7 @@ public partial class Main
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
         hud.AddMenu("ui.story.errands", ShowErrands);
+        hud.AddMenu("city.pet.menu", () => Open(_petPages));
         hud.AddMenu("ui.wait_night", WaitForNight);
         hud.Connect(ui);
         hud.GameLoaded += AfterLoad;
@@ -219,6 +225,8 @@ public partial class Main
         _barberPages = new BarberPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
         _achievementPages = new AchievementPages(_session.Progress, _session.ProgressCatalog, Translate) { Me = Me };
         _careerPages = new CareerPages(_session.Football, Translate) { Me = Me };
+        _petPages = new PetPages(_session.Countryside, _session.CountrysideData,
+            () => _session.PlaceCatalog.ShopAt(Focus.X, Focus.Y, 8) is { Sub: "super" }, Translate) { Me = Me };
         var layer = new CanvasLayer { Layer = 4 };
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });

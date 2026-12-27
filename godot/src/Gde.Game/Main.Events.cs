@@ -35,6 +35,7 @@ public partial class Main
     private void Handle(IEvent happened)
     {
         _combat?.Handle(happened);
+        _cityView?.Handle(happened, Focus);
         _activities?.Handle(happened);
         _interiors?.Handle(happened);
         _sideJobs?.Handle(happened);
