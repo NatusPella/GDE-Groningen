@@ -19,6 +19,8 @@ public readonly record struct CharacterLook(
         0x2f6f8a, 0x8a2f6f, 0xc9694a);
     // the choices of the wardrobe follow those of the street: PersonStyle indexes from here
     private const int StreetSkins = 5, StreetHairs = 16;
+    /// <summary>How far trousers have to reach into the shoe, in bind space.</summary>
+    public const float MinimumOverlap = 0.015f;
 
     /// <summary>The shader's palettes: those of the street and then those of the wardrobe.</summary>
     public static Color[] SkinPalette(Gde.Wardrobe.WardrobeCatalog? catalog) =>
@@ -76,7 +78,16 @@ public readonly record struct CharacterLook(
         var tall = (2 * Hash(seed, 22) - 1 + 0.5 * (2 * Hash(seed, 43) - 1)) / 1.5;
         var scale = (float)(rig.Scale * (1 + rig.Variation * 2.3 * tall) * (old ? 0.985 : 1));
         var width = (float)(0.94 + 0.14 * Hash(seed, 41) + (old ? 0.02 : 0));
-        return new CharacterLook(index, pick(0), pick(1), pick(2), pick(3),
+        int legs = pick(2), feet = pick(3);
+        // some trousers of the pack end where a high boot begins: with a low shoe the shin would be missing
+        var trousers = rig.Slots[(int)PartSlot.Legs][legs];
+        if (trousers.Bottom > rig.Slots[(int)PartSlot.Feet][feet].Top - MinimumOverlap)
+        {
+            var own = trousers.Id[..trousers.Id.IndexOf('_')] + "_Feet";
+            var found = Array.FindIndex(rig.Slots[(int)PartSlot.Feet], p => p.Id == own);
+            if (found >= 0) feet = found;
+        }
+        return new CharacterLook(index, pick(0), pick(1), legs, feet,
             (int)(Hash(seed, 25) * SkinTones.Length), hair,
             Shirts[(int)(Hash(seed, 26) * Shirts.Length)], TrouserColors[(int)(Hash(seed, 21) * TrouserColors.Length)], scale, width);
     }

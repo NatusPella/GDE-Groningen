@@ -40,6 +40,10 @@ public static partial class Credits
         return string.Join('\n', lines).TrimEnd();
     }
 
+    /// <summary>The first two parts of the page: who made it and who is thanked.</summary>
+    public static string Makers(Func<TextKey, string> texts) => string.Join("\n\n", Sections.Take(2).Select(section =>
+        string.Join('\n', section.Skip(1).Select(key => texts(new TextKey(key))).Prepend(texts(new TextKey(section[0])).ToUpperInvariant()))));
+
     public sealed record Recording(long Id, string Use, string Title, string Author, string Url, string LicenceUrl)
     {
         /// <summary>CC BY asks for the name; CC0 does not.</summary>

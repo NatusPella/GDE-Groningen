@@ -239,6 +239,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
     /// <summary>The corner of the route ahead, only while driving.</summary>
     public void Turn((double Metres, int Way)? turn) => _goal.Turn(_speed.Visible, turn);
+    public bool ShowsTurn => _goal.ShowsTurn;
 
     public void Engine((int Gear, double Revs) engine) => _speed.Engine(engine);
 

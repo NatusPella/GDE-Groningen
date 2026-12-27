@@ -17,6 +17,12 @@ public readonly record struct DriveBoost(double Speed, double Accel, double Brak
 
 public enum SinkPhase : byte { None, Falling, Floating, Going, Sunk }
 
+/// <summary>What damage does to a fixed wing; all zero is a whole one. Set by the aviation system.</summary>
+public struct AirFault
+{
+    public double PowerLoss, Sputter, RollBias, LiftLoss, YawWobble, GearLoss, Clock;
+}
+
 /// <summary>State of one vehicle in the world. Only <see cref="VehicleSystem"/> changes it.</summary>
 public sealed class Vehicle
 {
@@ -40,6 +46,8 @@ public sealed class Vehicle
     /// <summary>World velocity on top of Speed (slide after a hit or drift); for helicopters the whole velocity.</summary>
     public double DriftX, DriftY;
     public double Spin, Steer, VerticalSpeed, Pitch, Roll;
+    /// <summary>Height above the road and its speed, while a bounced vehicle is in the air; not saved.</summary>
+    public double Hop, HopSpeed;
     public double Health = 100;
     public double Fuel;
     public double BurnLeft;
@@ -69,6 +77,7 @@ public sealed class Vehicle
     public PlayerId?[] Occupants { get; }
     public EntityId? Towing, TowedBy;
     public DriveInput Input;
+    public AirFault Air;
 
     internal double PedalTime, HoldStill, HoldSign, HitCooldown;
     internal bool Sliding;

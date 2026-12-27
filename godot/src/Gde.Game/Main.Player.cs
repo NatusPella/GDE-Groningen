@@ -78,12 +78,16 @@ public partial class Main
         return car;
     }
 
+    // the direction of the front of the flat, towards the garage
+    private const double AlongHomeFront = -1.06;
+
     private void StartAtHome()
     {
         (_walkX, _walkY, _walkZ) = (HomeStart.WalkX, HomeStart.WalkY, _session.World.GroundHeight(HomeStart.WalkX, HomeStart.WalkY));
         _heading = _cameraYaw = Math.PI / 2 - HomeStart.WalkAngle;
-        // the camera looks the other way, so the first view is not against the front of the flat
-        _cameraYaw += Math.PI;
+        // the camera looks along the front of the flat, not at it and not out of it: the car is in view, the camera has
+        // room behind the player, and walking forward leads along the front instead of pushing the camera into it
+        _cameraYaw = AlongHomeFront;
         _walker.Rotation = new Vector3(0, (float)_heading, 0);
         (_x, _y, _z) = (HomeStart.CarX, HomeStart.CarY, _session.World.GroundHeight(HomeStart.CarX, HomeStart.CarY));
         (_previousX, _previousY) = (_x, _y);

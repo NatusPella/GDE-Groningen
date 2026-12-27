@@ -13,6 +13,7 @@ public sealed partial class MapState
     public readonly List<MapBorder> Borders = [];
     /// <summary>The next turns of the route.</summary>
     public readonly Gde.Ui.Turn[] Turns = new Gde.Ui.Turn[2];
+    public bool TurnShownAbove;
     public int TurnCount;
     /// <summary>Street under your feet; "" when there is none.</summary>
     public string Street = "";

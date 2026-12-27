@@ -151,6 +151,8 @@ public sealed partial class GameSession
         Countryside = new CountrysideSystem(CountrysideData, WorldCountrysideMap.Load(WorldDirectory, countryIndex), this, this);
         Simulation.Add(Countryside);
 
+        AddWildlife();
+
         Votes = new VoteSystem();
         Simulation.Add(Votes);
         Simulation.Add(new Gde.Anim.PostureSystem());
@@ -161,6 +163,7 @@ public sealed partial class GameSession
         Cheating = new CheatSystem(Story.IsDone, Progress.IsUnlocked, Map, Vehicles, Delivery,
             new CheatWorld(Clock, Weather, Traffic, Vehicles, player => Story.MissionOf(player) is not null,
                 (player, weapon) => Economy.Shop.SetAmmo(player, weapon, Economy.Shop.Ammo(player, weapon) + 1)));
+        Progress.Blocked = Cheating.Blocks;
         Simulation.Add(Cheating);
         (Vehicles.GripFactor, Vehicles.PowerFactor) = (Cheating.Grip, Cheating.Power);
         Playlists = new PlaylistSystem(Economy.Wallet, Progress.IsUnlocked);
@@ -201,6 +204,9 @@ public sealed partial class GameSession
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);
+        Traffic.Crossings = Trains;
+        Police.Crossings = Trains;
+        World.Trains = Trains;
         Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
         Simulation.Add(Machinist);
         Simulation.Add(Buses);

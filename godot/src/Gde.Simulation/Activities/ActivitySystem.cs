@@ -11,6 +11,12 @@ namespace Gde.Activities;
 
 public sealed record ActivityRecord(double Best, int Medal, int Runs, bool HasBest);
 
+/// <summary>Start the own race over: no record, no fee, no result (game/js/herkansing.js).</summary>
+public sealed record RestartActivity(PlayerId Player) : ICommand;
+
+/// <summary>The race started over; the racer goes back to where it began.</summary>
+public sealed record ActivityRestarted(PlayerId Player, string Activity, WorldPos At, double Heading) : IEvent;
+
 /// <summary>
 /// All activities: start, J/N invitations, one run per participant, records, medals and rewards per player,
 /// collections and petting. No host rights: whoever starts is only the first participant.
@@ -34,6 +40,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         public ActivityRun? Run;
         public GhostTrack? Track;
         public double Seconds;
+        public WorldPos From;
+        public double Facing;
+        public RunSetup? Setup;
     }
 
     private sealed class Session(ActivityDefinition definition, int option, ulong seed)
@@ -152,6 +161,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             case StartActivity start: Start(start, context); break;
             case AnswerInvite answer: Answer(answer, context); break;
             case QuitActivity quit: Remove(quit.Player, context, aborted: true); break;
+            case RestartActivity again: Restart(again.Player, context); break;
             case ActivityControls c when Seat(c.Player, out _)?.Run is { } run:
                 (run.AxisX, run.AxisY, run.Held) = (Math.Clamp(Finite(c.X), -1, 1), Math.Clamp(Finite(c.Y), -1, 1), c.Held);
                 break;
@@ -271,7 +281,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             else
             {
                 var own = setup with { Difficulty = p.Difficulty, TargetFactor = Difficulties.Target(p.Difficulty), Starter = p.Id };
-                p.Run = RuleBook.Create(shared ? own with { RaceAi = Tuning?.Invoke(p.Id).Options.RaceAi ?? 1 } : Own(own, p.Id));
+                own = shared ? own with { RaceAi = Tuning?.Invoke(p.Id).Options.RaceAi ?? 1 } : Own(own, p.Id);
+                p.Run = RuleBook.Create(own);
+                if (context.Find(p.Id) is { } racer) (p.Setup, p.From, p.Facing) = (own, racer.Position, racer.Heading);
             if (p.Run is GolfRun golf && turns is not null)
             {
                 (golf.Turns, golf.Player) = (turns, p.Id);
@@ -281,6 +293,16 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             if (p.Run is FishingRun fishing) (fishing.Book, fishing.Box) = (Book(p.Id.Value), Box(p.Id));
             context.Publish(new ActivityStarted(p.Id, session.Definition.Id));
         }
+    }
+
+    // only a ride of one's own: a contest has one clock and course for everyone
+    private void Restart(PlayerId player, SimContext context)
+    {
+        if (Seat(player, out var session) is not { Run: CheckpointRun { Done: false }, Setup: { } setup } seat || session!.Players.Count != 1) return;
+        seat.Run = RuleBook.Create(setup);
+        (seat.Track, seat.Seconds) = (null, 0);
+        context.Publish(new ActivityRestarted(player, session.Definition.Id, seat.From, seat.Facing));
+        context.Publish(new ActivityStarted(player, session.Definition.Id));
     }
 
     private void Remove(PlayerId player, SimContext context, bool aborted)

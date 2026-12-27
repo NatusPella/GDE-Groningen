@@ -119,13 +119,14 @@ public sealed partial class ProgressSystem
 
     private void Add(PlayerId player, string stat, double amount, SimContext context)
     {
-        if (!(amount > 0) || !double.IsFinite(amount)) return;
+        if (!(amount > 0) || !double.IsFinite(amount) || Held(player)) return;
         var state = Get(player);
         Set(player, state, stat, state.Stats.GetValueOrDefault(stat) + amount, context);
     }
 
     private void Max(PlayerId player, string stat, double value, SimContext context)
     {
+        if (Held(player)) return;
         var state = Get(player);
         if (value > state.Stats.GetValueOrDefault(stat) && double.IsFinite(value)) Set(player, state, stat, value, context);
     }
@@ -139,7 +140,7 @@ public sealed partial class ProgressSystem
 
     private bool Find(PlayerId player, string set, string value, SimContext context)
     {
-        if (string.IsNullOrEmpty(value)) return false;
+        if (string.IsNullOrEmpty(value) || Held(player)) return false;
         var sets = Get(player).Sets;
         if (!sets.TryGetValue(set, out var found)) sets[set] = found = new(StringComparer.Ordinal);
         if (!found.Add(value)) return false;
@@ -150,6 +151,7 @@ public sealed partial class ProgressSystem
 
     private void Unlock(PlayerId player, string id, SimContext context)
     {
+        if (Held(player)) return;
         var state = Get(player);
         if (catalog.Find(id) is not { } a || !state.Unlocked.TryAdd(id, context.Tick)) return;
         state.Fresh.Add(id);
@@ -197,7 +199,7 @@ public sealed partial class ProgressSystem
 
     private void Record(ResultRecorded e, SimContext context)
     {
-        if (!double.IsFinite(e.Value)) return;
+        if (!double.IsFinite(e.Value) || Held(e.Player)) return;
         var records = Get(e.Player).Records;
         var previous = records.GetValueOrDefault((e.Record, e.Mode)) ?? new ProgressRecord(null, 0, 0);
         var better = previous.Best is not { } best || (e.LowerIsBetter ? e.Value < best : e.Value > best);

@@ -98,6 +98,7 @@ public sealed partial class ActivitySystem
         if (_petted.TryGetValue(key, out var last) && (context.Tick - last) * context.Delta < PetPause) return;
         _petted[key] = context.Tick;
         context.Publish(new AnimalPetted(pet.Player, pet.Animal, PetHealth));
+        context.Publish(new Gde.Combat.HealPlayer(pet.Player, PetHealth));
     }
 
     private JsonArray SaveFound() => SaveSets(_found);

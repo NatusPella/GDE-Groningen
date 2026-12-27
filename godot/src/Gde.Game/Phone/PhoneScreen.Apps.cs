@@ -6,9 +6,10 @@ namespace Gde.Game.Phone;
 /// <summary>The apps of the Pixie Vouw besides calling and messages (phoneapp.js).</summary>
 public partial class PhoneScreen
 {
-    private static readonly (string Id, string Name)[] Apps =
+    private static readonly (string Id, string Name, string Icon)[] Apps =
     [
-        ("bank", "phone.app.bank"), ("klus", "phone.app.klus"), ("feed", "phone.app.feed"), ("map", "phone.app.map"), ("samen", "phone.app.samen"),
+        ("bank", "phone.app.bank", "bank"), ("klus", "phone.app.klus", "clipboard-text"), ("feed", "phone.app.feed", "newspaper"),
+        ("map", "phone.app.map", "map-trifold"), ("samen", "phone.app.samen", "users-three"),
     ];
 
     private Button _appsTab = null!;
@@ -20,7 +21,7 @@ public partial class PhoneScreen
 
     private void FillApps()
     {
-        foreach (var (id, name) in Apps) Row(_list, T(name), () => OpenApp(id));
+        foreach (var (id, name, icon) in Apps) Person(Face(icon, "", FaceSmall), T(name), "", () => OpenApp(id));
     }
 
     private void OpenApp(string id)
@@ -39,17 +40,17 @@ public partial class PhoneScreen
     {
         Clear(_detail);
         if (_app is not { } app) return;
-        Text(_detail, T($"phone.app.{app}"), 28);
+        Text(_detail, T($"phone.app.{app}"), NameBig);
         var (line, actions) = Service?.Invoke($"app.{app}") ?? (null, []);
         if (app == "feed")
-            foreach (var message in _phone.Messages(Me).Reverse().Where(m => m.App == PhoneApp.Feed)) Text(_detail, Body(_texts, message), 20);
-        if (line is not null) Text(_detail, line, 20);
+            foreach (var message in _phone.Messages(Me).Reverse().Where(m => m.App == PhoneApp.Feed)) Bubble(Body(_texts, message));
+        if (line is not null) Bubble(line);
         foreach (var (label, command) in actions)
             Row(_detail, label, () =>
             {
                 Command?.Invoke(command);
                 FillApp();
             });
-        if (app == "feed" && !_phone.Messages(Me).Any(m => m.App == PhoneApp.Feed)) Text(_detail, T("phone.feed.empty"), 20);
+        if (app == "feed" && !_phone.Messages(Me).Any(m => m.App == PhoneApp.Feed)) Text(_detail, T("phone.feed.empty"));
     }
 }

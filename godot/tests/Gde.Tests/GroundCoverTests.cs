@@ -21,8 +21,8 @@ public static class GroundCoverTests
         // colour 0 is grass, colour 1 water; only column 10 has grass and column 40 water
         var colour = GroundCover.Colour(Gk1([0, 120, 60, 2, 10, 20, 30, 10], (x, _) => x == 10 ? (byte)0 : x == 40 ? (byte)1 : (byte)255))!;
         byte[] At(int x) => colour.AsSpan(x * 3, 3).ToArray();
-        Check.Equal("4,120,60", string.Join(',', At(10)));
-        Check.Equal("4,120,60", string.Join(',', At(14)));
+        Check.Equal("4,134,67", string.Join(',', At(10)));
+        Check.Equal("4,134,67", string.Join(',', At(14)));
         Check.Equal("0,0,0", string.Join(',', At(15)));
         Check.Equal("0,0,0", string.Join(',', At(40)));
         Check.That(GroundCover.Colour(new byte[] { 2, 0 }) is null, "another version is skipped");

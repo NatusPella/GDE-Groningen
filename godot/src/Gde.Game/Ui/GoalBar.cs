@@ -100,6 +100,9 @@ public partial class GoalBar : PanelContainer
         _sign.QueueRedraw();
     }
 
+    /// <summary>The next corner stands in this bar, and on screen.</summary>
+    public bool ShowsTurn => _turnWay != 0 && IsVisibleInTree();
+
     /// <summary>While driving the sign becomes the next corner: a green box with arrow and metres.</summary>
     public void Turn(bool driving, (double Metres, int Way)? turn)
     {

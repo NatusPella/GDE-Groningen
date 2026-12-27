@@ -150,6 +150,21 @@ public partial class Main
     }
 
     private double _lastHeight, _sinceHeight;
+    private double _bell;
+
+    // the bell of a level crossing keeps ringing as long as its lamps flash
+    private void RingCrossings(double delta)
+    {
+        if ((_bell -= delta) > 0 || _session.Trains is not { } trains) return;
+        _bell = 0.8;
+        for (var i = 0; i < trains.CrossingCount; i++)
+        {
+            var view = trains.Crossing(i);
+            if (!view.Warning) continue;
+            var at = new WorldPos(view.Site.X, view.Site.Y);
+            if (at.DistanceTo(Focus) < 150) _audio!.PlaySfx("synth_bell", at, 0.7);
+        }
+    }
 
     // what the feet come down on (steps.js): the ground outdoors, the floor of the building inside
     private string StepSurface(bool indoors, double rain)

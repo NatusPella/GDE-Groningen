@@ -2,6 +2,9 @@ namespace Gde.Football;
 
 public enum DirectorMode { Auto, Player, Tv, High }
 
+/// <summary>When the camera cuts by itself (game/js/footballcam.js CUTS): never, on a dead ball, or as on television.</summary>
+public enum CameraCuts { Off, DeadBall, Broadcast }
+
 public enum Shot { Player, High, Side, Wide, Goal, Celebration, Corner, Kickoff, Penalty, Replay }
 
 /// <summary>Camera in pitch coordinates: x across, y along, z up; fov in degrees.</summary>
@@ -22,6 +25,9 @@ public sealed class Director
     private double _time, _lastRecord = -1, _hold, _replayAt = double.PositiveInfinity, _replayTime;
     private Shot _forced;
 
+    /// <summary>The player's own setting; presentation, the same for every match on this screen.</summary>
+    public static CameraCuts Cuts { get; set; } = CameraCuts.DeadBall;
+
     public DirectorMode Mode { get; private set; }
     public Shot Shot { get; private set; }
     public bool Replaying => _replay is not null;
@@ -33,7 +39,7 @@ public sealed class Director
     /// <summary>A call of the match, as in the activity cues (goal, penalty, corner, kickoff, halftime, fulltime).</summary>
     public void On(string call)
     {
-        if (Mode == DirectorMode.Player && call != "goal") return;
+        if (Cuts == CameraCuts.Off || Mode == DirectorMode.Player && call != "goal") return;
         switch (call)
         {
             case "goal":
@@ -44,7 +50,7 @@ public sealed class Director
             case "corner": Force(Shot.Corner, 2.5); break;
             case "kickoff": Force(Shot.Kickoff, 1.5); break;
             case "halftime" or "fulltime": Force(Shot.Wide, 5); break;
-            case "shot" when Mode == DirectorMode.Tv: Force(Shot.Goal, 1.6); break;
+            case "shot" when Mode == DirectorMode.Tv || Cuts == CameraCuts.Broadcast: Force(Shot.Goal, 1.6); break;
         }
     }
 

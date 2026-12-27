@@ -14,7 +14,12 @@ public readonly record struct ClipRange(int First, int Frames, double Duration);
 /// <summary>Vertex data of one part at one level of detail, ready for upload.</summary>
 public sealed record PartMesh(Vector3[] Positions, float[] Bones, float[] Weights, float[] Colors, int[] Indices);
 
-public sealed record Part(string Id, PartSlot Slot, PartMesh[] Levels, Vector3? Eyes = null);
+public sealed record Part(string Id, PartSlot Slot, PartMesh[] Levels, Vector3? Eyes = null)
+{
+    /// <summary>Lowest and highest point in bind space, to see whether trousers and shoes meet.</summary>
+    public float Bottom { get; } = Levels[0].Positions.Min(p => p.Y);
+    public float Top { get; } = Levels[0].Positions.Max(p => p.Y);
+}
 
 /// <summary>The box around one head and the middle of its eyes, in model space (modularpeople.js measures the face from the eyes).</summary>
 public readonly record struct HeadShape(Aabb Box, Vector3 Eyes);
@@ -37,6 +42,8 @@ public sealed class CharacterRig
     public required int BoneCount { get; init; }
     /// <summary>Index is <see cref="Clip"/>.</summary>
     public required ClipRange[] Clips { get; init; }
+    /// <summary>The riding poses in the pose texture, index is the seat of <see cref="RideSeats"/>.</summary>
+    public required ClipRange[] Rides { get; init; }
     public required ClipTimes Times { get; init; }
     public required int[] Parents { get; init; }
     /// <summary>Where each bone sits in bind space: a skinning matrix moves it to where it is in a pose.</summary>
@@ -159,6 +166,16 @@ public sealed class CharacterRig
             ranges[i] = new ClipRange(total, made[i].Frames, made[i].Duration);
             total += made[i].Frames;
         }
+        // riders after the clips, for a figure drawn at the size of the rig
+        var size = man.GetProperty("schaal").GetSingle();
+        var riding = new PoseBaker.Made[RideSeats.Count];
+        var rides = new ClipRange[RideSeats.Count];
+        for (var i = 0; i < riding.Length; i++)
+        {
+            riding[i] = PoseBaker.Riding(i, size, Sample);
+            rides[i] = new ClipRange(total, riding[i].Frames, riding[i].Duration);
+            total += riding[i].Frames;
+        }
         var poses = new float[total * bones.Length * TexelsPerBone * 4];
         var work = skeleton.Copy();
         for (var i = 0; i < all; i++)
@@ -166,6 +183,12 @@ public sealed class CharacterRig
             {
                 made[i].Pose(work, frame);
                 work.Write(poses, (ranges[i].First + frame) * bones.Length * TexelsPerBone * 4);
+            }
+        for (var i = 0; i < riding.Length; i++)
+            for (var frame = 0; frame < riding[i].Frames; frame++)
+            {
+                riding[i].Pose(work, frame);
+                work.Write(poses, (rides[i].First + frame) * bones.Length * TexelsPerBone * 4);
             }
 
         var walk = clips["Walk"].Contact;
@@ -200,6 +223,7 @@ public sealed class CharacterRig
             Variation = man.GetProperty("variatie").GetSingle(),
             BoneCount = bones.Length,
             Clips = ranges,
+            Rides = rides,
             Poses = poses,
             Slots = slots,
             BoneNames = names,

@@ -5,6 +5,7 @@ using Gde.Economy;
 using Gde.Wardrobe;
 using Gde.Story;
 using Gde.Pedestrians;
+using Gde.Traffic;
 using Gde.World;
 using Rules = Gde.Police.PoliceRules;
 
@@ -35,6 +36,9 @@ public sealed partial class PoliceSystem : ISystem
     }
 
     public string Key => "police";
+
+    /// <summary>Police cars wait for a closed level crossing; red lights they pass.</summary>
+    public Gde.Traffic.ILevelCrossings? Crossings { get; set; }
 
     /// <summary>A choice of the whole group, saved by whoever owns the difficulty options.</summary>
     /// <summary>The player's own option for what an arrest costs; without it the settings of the world decide.</summary>

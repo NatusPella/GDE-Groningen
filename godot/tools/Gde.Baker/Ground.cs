@@ -13,6 +13,21 @@ internal sealed partial class TileBaker
     private readonly TriangleSet _water = new(), _holes = new();
     private readonly List<List<Vector2>> _ditches = [];
 
+    // direction of the rows of the parcel being painted: its ground uv runs along them, for the furrows of ground.gdshaderinc
+    private float _rows;
+
+    // along the longest side, as the crops stand (Gde.Countryside.Fields.RowAngle)
+    private static float RowAngle(List<Vector2> ring)
+    {
+        float best = 0, angle = 0;
+        for (var i = 0; i < ring.Count; i++)
+        {
+            var side = ring[(i + 1) % ring.Count] - ring[i];
+            if (side.LengthSquared() > best) (best, angle) = (side.LengthSquared(), MathF.Atan2(side.Y, side.X));
+        }
+        return angle;
+    }
+
     private float Terrain(Vector2 p) => terrain?.Sample(originX + p.X, originY + p.Y) ?? 0;
 
     private float WaterLevelAt(Vector2 p, float fallback)
@@ -103,8 +118,10 @@ internal sealed partial class TileBaker
     private void Fan(BakedMesh mesh, List<Vector2> part, float lift, uint color, bool follow)
     {
         Vector3 At(Vector2 p) => Geometry.At(p, lift + (follow ? Terrain(p) : 0));
+        var (sin, cos) = MathF.SinCos(_rows);
+        Vector2 Uv(Vector2 p) => new(p.X * cos + p.Y * sin, p.Y * cos - p.X * sin);
         for (var i = 2; i < part.Count; i++)
-            Geometry.Triangle(mesh, At(part[0]), At(part[i - 1]), At(part[i]), Vector3.UnitY, color, part[0], part[i - 1], part[i]);
+            Geometry.Triangle(mesh, At(part[0]), At(part[i - 1]), At(part[i]), Vector3.UnitY, color, Uv(part[0]), Uv(part[i - 1]), Uv(part[i]));
     }
 
     private void Ground()
@@ -194,6 +211,7 @@ internal sealed partial class TileBaker
             if (look(kind) is not var (color, lift)) continue;
             var ring = Ring(t.Points("pts", row));
             if (ring.Count < 3) continue;
+            _rows = key == "use" ? RowAngle(ring) : 0;
             foreach (var (a, b, c) in Polygons.Triangulate(ring))
             {
                 // a pitch lies under the draped turf of the detail layer: one big plane would rise above it between its corners
@@ -201,6 +219,7 @@ internal sealed partial class TileBaker
                 else Flat(a, b, c, lift, color, true, _holes, MeshKind.Ground);
                 if (far && kind == "forest") Coarse(_far, a, b, c, -0.25f, color);
             }
+            _rows = 0;
         }
     }
 

@@ -50,4 +50,8 @@ public sealed record TyrePunctured(EntityId Vehicle) : IEvent;
 
 public sealed record FuelEmpty(EntityId Vehicle) : IEvent;
 
-public sealed record AircraftLanded(EntityId Vehicle, bool Hard) : IEvent;
+/// <summary>Sink, Speed and the point are those of the touchdown.</summary>
+public sealed record AircraftLanded(EntityId Vehicle, bool Hard, double Sink = 0, double Speed = 0, double X = 0, double Y = 0) : IEvent;
+
+/// <summary>A fixed wing went in; the figures are those just before the impact.</summary>
+public sealed record AircraftCrashed(EntityId Vehicle, double Sink, double Roll, double Pitch) : IEvent;

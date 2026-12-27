@@ -28,7 +28,7 @@ public sealed record Rack(IReadOnlyList<Card> Cards, IReadOnlyList<Swatch> Swatc
 /// The closet, the clothes shop and the barber: the figure in a mirror, the places on it beside it and what fits
 /// there on a rack. Drawn by <see cref="WardrobeView"/>.
 /// </summary>
-public abstract class FigurePages(WardrobeSystem wardrobe, Func<TextKey, string> texts) : Pages(texts)
+public abstract class FigurePages(WardrobeSystem wardrobe, Func<TextKey, string> texts) : Pages(texts), IFigurePages
 {
     /// <summary>The places that are one part of the body; the rest goes together under "Extra".</summary>
     private static readonly string[] Named = ["hat", "glasses", "top", "outer", "bottom", "shoes", "back"];

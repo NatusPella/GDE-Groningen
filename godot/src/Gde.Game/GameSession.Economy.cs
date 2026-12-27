@@ -1,4 +1,7 @@
+using Gde.Core;
 using Gde.Economy;
+using Gde.Trucking;
+using Gde.World;
 
 namespace Gde.Game;
 
@@ -19,8 +22,12 @@ public sealed partial class GameSession
         parcels[start.Id] = new FieldSpot(StartFieldX, StartFieldY, start.Ha);
         FarmDrive = new FarmDriveSystem(Economy.Farm, Vehicles, field => parcels.TryGetValue(field, out var at) ? at : HoldingSpot(field));
         Simulation.Add(FarmDrive);
-        var towns = PlaceCatalog.AreasOf(Gde.Places.AreaLevel.Town).ToArray().Select(a => new FreightPlace(a.Name, a.X, a.Y)).ToArray();
-        Freight = new FreightSystem(Economy.Career, Economy.Wallet, Vehicles, towns);
+        // only the places and truck stops that lie in the built world
+        var index = WorldIndex.Open(WorldDirectory);
+        var places = TruckPlaces.All.Select(p => (p.Id, Place: new FreightPlace(new TextKey("trucking.place." + p.Id), p.World.X, p.World.Y)))
+            .Where(p => index.Tiles.ContainsKey(WorldIndex.TileOf(p.Place.X, p.Place.Y))).ToDictionary(p => p.Id, p => p.Place);
+        var stops = TruckPlaces.Stops.Where(s => places.ContainsKey(s.Place)).Select(s => (places[s.Place], s.Bed)).ToArray();
+        Freight = new FreightSystem(Economy.Career, Economy.Wallet, Vehicles, [.. places.Values], stops);
         Simulation.Add(Freight);
     }
 }
