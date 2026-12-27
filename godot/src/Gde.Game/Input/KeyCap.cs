@@ -11,12 +11,15 @@ public partial class KeyCap : Godot.Control
     private Glyph _glyph;
     private string _word = "";
 
-    public void Show(Glyph glyph, Func<string, string> words)
+    private (FontFile Font, string Char)? _kenney;
+
+    public void Show(Glyph glyph, Func<string, string> words, PadLayout layout = PadLayout.Letters)
     {
+        _kenney = KenneyFonts.Get(glyph, layout);
         _glyph = glyph;
         _word = Glyphs.Word(glyph, words);
         TooltipText = _word;
-        var width = IsRound ? Size_ : Math.Max(Size_, (int)ThemeDB.FallbackFont.GetStringSize(_word, HorizontalAlignment.Left, -1, FontSize).X + 14);
+        var width = IsRound || _kenney is not null ? Size_ : Math.Max(Size_, (int)ThemeDB.FallbackFont.GetStringSize(_word, HorizontalAlignment.Left, -1, FontSize).X + 14);
         CustomMinimumSize = new Vector2(width, Size_);
         QueueRedraw();
     }
@@ -26,6 +29,14 @@ public partial class KeyCap : Godot.Control
     public override void _Draw()
     {
         var centre = Size / 2;
+        // the font draws the whole key, outline and all
+        if (_kenney is var (kenney, character))
+        {
+            var drawn = kenney.GetStringSize(character, HorizontalAlignment.Left, -1, Size_);
+            DrawString(kenney, new Vector2(centre.X - drawn.X / 2, centre.Y + kenney.GetAscent(Size_) - drawn.Y / 2), character,
+                HorizontalAlignment.Left, -1, Size_, Gde.Game.Ui.UiTheme.Ink);
+            return;
+        }
         if (IsRound)
         {
             DrawCircle(centre, Size_ / 2f, Back);

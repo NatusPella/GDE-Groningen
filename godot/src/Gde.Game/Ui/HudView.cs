@@ -36,6 +36,11 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private Container _bottomLeft = null!, _low = null!, _cards = null!;
     private Control? _minimap;
     private bool _hasLesson;
+    private TextureRect _lessonIcon = null!;
+    private Tween? _counting;
+
+    public bool KeyHints { get; set; } = true;
+    public bool LessonIcons { get; set; } = true;
     private HudInput _shown;
     private long _shownDelta;
     private Notice? _shownNotice;
@@ -62,7 +67,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _lesson = UiTheme.Label("", UiTheme.HelpSize);
         _lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _lesson.CustomMinimumSize = new Vector2(CardWidth, 0);
-        topLeft.AddChild(_lessonCard = HudStyle.Plate(_lesson, 14, 8));
+        var lesson = UiTheme.Row(8);
+        lesson.AddChild(_lessonIcon = Icons.Rect("idee", 24, UiTheme.Ink));
+        lesson.AddChild(_lesson);
+        topLeft.AddChild(_lessonCard = HudStyle.Plate(lesson, 14, 8));
 
         // zone B: the goal
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
@@ -216,7 +224,14 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var input = model.Input;
         var visible = model.Visible;
         if (everything) _money.AddThemeColorOverride("font_color", UiTheme.Good);
-        if (everything || input.Money != _shown.Money) _money.Text = input.Money is { } m ? UiFormat.Money(m) : "";
+        if (everything || input.Money != _shown.Money)
+        {
+            _counting?.Kill();
+            if (input.Money is not { } m) _money.Text = "";
+            // the amount runs to where it went
+            else _counting = UiMotion.Count(this, everything ? m : _shown.Money ?? m, m, v => _money.Text = UiFormat.Money(v));
+            if (!everything && _shown.Money is not null) UiMotion.Bump(_moneyCard);
+        }
         if (everything || model.MoneyDelta != _shownDelta)
         {
             _shownDelta = model.MoneyDelta;
@@ -228,6 +243,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _clock.Text = input.ClockMinutes is { } c ? UiFormat.Clock(c) : "";
         if (everything) _wanted.QueueRedraw();
         _wanted.Show(input.Stars, input.Phase == PolicePhase.Search);
+        if (!everything && input.Stars != _shown.Stars) UiMotion.Bump(_wantedCard);
         _health.Show((input.Health ?? 0) / 100.0);
         _speed.Show(visible.Speed ? input.Kmh : null);
         if (everything || input.Prompt != _shown.Prompt || input.PromptText != _shown.PromptText)
@@ -240,7 +256,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _wantedCard.Visible = visible.Stars;
         _healthCard.Visible = visible.Health;
         _clockCard.Visible = visible.Clock;
-        _promptCard.Visible = visible.Prompt;
+        UiMotion.Show(_promptCard, visible.Prompt, UiMotion.Quick);
 
         var notice = model.Notices.Current;
         // saving says nothing: the sign is enough, a broken save keeps its words
@@ -253,9 +269,11 @@ public partial class HudView(HudModel model, Texts texts) : Control
             Say(_shownMore == 0 ? texts.Format(n)
                 : string.Format(texts[new(_shownMore > NoticeQueue.MostCounted ? "ui.notice.much_more" : "ui.notice.more")], texts.Format(n), _shownMore));
         }
+        if (!everything && notice is { } fresh && !saved && fresh != _shownNotice) UiMotion.Appear(_noticeCard, UiMotion.Slow, 0.9f);
         _shownNotice = notice;
-        _lessonCard.Visible = _hasLesson;
-        _helpCard.Visible = visible.Help && !_hasLesson;
+        UiMotion.Show(_lessonCard, _hasLesson, UiMotion.Slow);
+        _lessonIcon.Visible = LessonIcons;
+        _helpCard.Visible = visible.Help && !_hasLesson && KeyHints;
 
         var invite = model.Invite;
         _inviteCard.Visible = invite is not null;

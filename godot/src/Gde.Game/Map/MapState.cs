@@ -27,4 +27,7 @@ public sealed partial class MapState
     /// <summary>The places of the province, for the icons; null until the game hands them over.</summary>
     public Gde.Places.SiteIndex? Sites;
     public MapLayers Layers = new();
+    /// <summary>The player's own settings of the minimap.</summary>
+    public float MiniZoom = 1;
+    public bool MiniRoute = true, NorthUp;
 }

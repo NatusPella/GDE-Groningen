@@ -18,6 +18,12 @@ public sealed partial class AudioDirector
     {
         _uiBus = AudioServer.GetBusIndex(UiBus);
         GetTree().NodeAdded += Listen;
+        // a tick when keys or the pad move the focus; a pointer has its own sound
+        GetViewport().GuiFocusChanged += _ =>
+        {
+            if (Input.IsActionPressed("ui_up") || Input.IsActionPressed("ui_down") || Input.IsActionPressed("ui_left") || Input.IsActionPressed("ui_right"))
+                UiSound($"ui_button_hover_{_random.Next(2)}");
+        };
     }
 
     private void Listen(Node node)

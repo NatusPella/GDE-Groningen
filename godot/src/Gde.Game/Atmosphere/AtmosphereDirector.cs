@@ -159,12 +159,13 @@ public partial class AtmosphereDirector : Node3D
         Quality = quality;
         var q = _level = QualityLevel.Of(quality);
         if (!IsNodeReady()) return;
-        _light.ShadowEnabled = q.Shadows;
+        _light.ShadowEnabled = q.Shadows && _picture.Shadows;
         _light.DirectionalShadowMode = q.Splits;
         _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
         RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
-        _environment.GlowEnabled = q.Bloom;
+        _environment.GlowEnabled = q.Bloom && _picture.Bloom;
+        _environment.AdjustmentBrightness = _picture.Brightness;
         _environment.SsaoEnabled = q.Ssao;
         _environment.SsilEnabled = q.Ssil;
         _rain.Amount = q.RainDrops;
@@ -173,7 +174,7 @@ public partial class AtmosphereDirector : Node3D
         var viewport = GetViewport();
         viewport.Msaa3D = q.Msaa;
         viewport.ScreenSpaceAA = q.ScreenAa;
-        viewport.Scaling3DScale = q.Resolution;
+        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
@@ -191,6 +192,32 @@ public partial class AtmosphereDirector : Node3D
 
     /// <summary>The screen print grade: 0 off, 1 subtle (the default), 1.8 print.</summary>
     public double WorldColour { get; set; } = 1;
+
+    /// <summary>The player's own picture settings on top of the graphics level.</summary>
+    public (float Brightness, bool Shadows, bool Bloom, float Resolution) Picture
+    {
+        get => _picture;
+        set
+        {
+            if (value == _picture) return;
+            _picture = value;
+            SetQuality(Quality);
+        }
+    }
+
+    private (float Brightness, bool Shadows, bool Bloom, float Resolution) _picture = (1, true, true, 1);
+    private float _autoScale = 1;
+
+    /// <summary>What "Zelf bijstellen" takes off the resolution while the machine cannot keep up.</summary>
+    public float AutoScale
+    {
+        set
+        {
+            if (value == _autoScale) return;
+            _autoScale = value;
+            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale;
+        }
+    }
 
     /// <summary>Protects colour differences: no extra desaturation and no raster.</summary>
     public bool ColourBlind { get; set; }

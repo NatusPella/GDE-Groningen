@@ -80,6 +80,8 @@ public partial class CombatView : Node
     }
 
     /// <summary>The difficulty chosen for a new game.</summary>
+    public Gde.Combat.Difficulty Difficulty => _options.Difficulty;
+
     public void Choose(Gde.Combat.Difficulty difficulty)
     {
         _options.Difficulty = difficulty;

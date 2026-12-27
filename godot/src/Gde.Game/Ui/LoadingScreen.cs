@@ -24,6 +24,9 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     /// <summary>Where the game goes on; "Grunn" when nobody knows.</summary>
     public string? Place { get; init; }
 
+    /// <summary>What the story asks next, under the place; may be missing.</summary>
+    public string? Story { get; init; }
+
     /// <summary>The game starts up; false for a jump within a running game.</summary>
     public bool Boot { get; init; }
 
@@ -82,6 +85,12 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         head.AddChild(_place);
         column.AddChild(head);
         column.AddChild(_track = new Track(s));
+        if (Story is { Length: > 0 })
+        {
+            var told = TitleArt.Label($"{texts[new("ui.load.story")]}: {Story}", (int)(20 * s), false);
+            told.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            column.AddChild(told);
+        }
         column.AddChild(Slow(s));
         Strip(back, column, s);
     }

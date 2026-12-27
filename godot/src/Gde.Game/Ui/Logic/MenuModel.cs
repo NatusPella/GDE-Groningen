@@ -6,11 +6,24 @@ namespace Gde.Ui;
 public sealed record MenuPart(string Id, string? Own = null)
 {
     public TextKey Label => new($"ui.part.{Id}");
+
+    /// <summary>The meaning of its icon (iconmap.js).</summary>
+    public string Icon => Id switch
+    {
+        "nu" => "hervat", "meldingen" => "bericht", "alles" => "todo", "vervoer" => "auto", "werk" => "koffer", "sport" => "voetbal",
+        "album" => "fotos", "horeca" => "koffie", "winkels" => "winkel", "woningen" => "thuis", "club" => "voetbal", "tekoop" => "geld",
+        "bij_je" => "tas", "uitnodigen" => "mail", "sessie" => "wifi", "cheats" => "dobbelsteen", "kleding" => "kleding", _ => Id,
+    };
 }
 
 public sealed record MenuTab(string Id, MenuPart[] Parts)
 {
     public TextKey Label => new($"ui.tab.{Id}");
+
+    public string Icon => Id switch
+    {
+        "nu" => "hervat", "spelen" => "spel", "bedrijven" => "bank", "systeem" => "instellingen", _ => Id,
+    };
 }
 
 /// <summary>

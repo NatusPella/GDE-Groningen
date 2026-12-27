@@ -107,6 +107,8 @@
     {"id": "menu_right", "context": "menu", "group": "menu", "keys": ["key:Right"], "pad": ["pad:right"], "fixed": true},
     {"id": "menu_prev", "context": "menu", "group": "menu", "keys": ["key:Q"], "pad": ["pad:lb"]},
     {"id": "menu_next", "context": "menu", "group": "menu", "keys": ["key:E"], "pad": ["pad:rb"]},
+    {"id": "menu_part_prev", "context": "menu", "group": "menu", "keys": ["key:Pageup"], "pad": ["pad:lt"]},
+    {"id": "menu_part_next", "context": "menu", "group": "menu", "keys": ["key:Pagedown"], "pad": ["pad:rt"]},
     {"id": "menu_secondary", "context": "menu", "group": "menu", "keys": ["key:Delete"], "pad": ["pad:x"]},
     {"id": "map_pick", "context": "map", "group": "menu", "keys": [], "pad": ["pad:a"], "fixed": true},
     {"id": "map_back", "context": "map", "group": "menu", "keys": ["key:Escape"], "pad": ["pad:b"], "fixed": true},

@@ -160,6 +160,8 @@ public partial class Main
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
             Owned = Owned,
+            AreaName = id => _session.PlaceCatalog.Area(id) is { } area ? T(area.Name) : null,
+            AchievementName = id => _session.ProgressCatalog.Find(id) is { } found ? T(found.Title) : null,
             // searching is not a session yet: the page that searches is the one with Stop on it
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
@@ -302,6 +304,8 @@ public partial class Main
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
         TellRoadRage();
+        FollowGears();
+        FollowPicture(delta);
         _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
@@ -314,7 +318,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
-        _transport!.Update(Focus, onFoot, blocked, _hud.Settings.LiveTransit && !Guest, _originX, _originY, delta);
+        _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         if (_nav is not null)
@@ -330,6 +334,7 @@ public partial class Main
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
+        if (_nav is not null) _nav.Airborne = _driving && MyVehicle?.Spec.Family is Gde.Vehicles.VehicleFamily.Plane or Gde.Vehicles.VehicleFamily.Helicopter;
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
     }
 }

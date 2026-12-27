@@ -20,8 +20,6 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
 
     // the menu is laid out on at least this much room and scaled down on a smaller window
     private const float MinWide = 1600, MinHigh = 900;
-    private const float Triggered = 0.5f;
-
     private static readonly Dictionary<string, string> TabIcons = new()
     {
         ["nu"] = "house-simple", ["kaart"] = "map-trifold", ["spelen"] = "play", ["bedrijven"] = "briefcase",
@@ -49,7 +47,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     private Control _full = null!, _short = null!;
     // "Hele menu" was chosen while a job runs
     private bool _whole;
-    private int _trigger;
+    private string _shown = "";
 
     public Func<string, Control> Page { get; set; } = _ => new Control();
     public Func<List<SearchLine>> Lines { get; set; } = () => [];
@@ -152,6 +150,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         if (!model.IsOpen)
         {
             _whole = false;
+            _shown = "";
             return;
         }
         Fit();
@@ -207,6 +206,11 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _quit.Text = texts[new("ui.quit")];
         DrawStand();
         DrawHints();
+        // the page slides in when the menu opens or another part comes up
+        var now = $"{model.Tab.Id}/{part}";
+        if (opened) UiMotion.Appear(this, UiMotion.Normal, 1.02f);
+        else if (now != _shown) UiMotion.Appear(_content, UiMotion.Normal, 0.98f);
+        _shown = now;
         Callable.From(() => Focus(page, current)).CallDeferred();
     }
 
@@ -347,13 +351,6 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
                 GetViewport().SetInputAsHandled();
                 return;
             }
-        }
-        // the triggers step the parts, once per pull
-        else if (happened is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight } pull)
-        {
-            var side = pull.Axis == JoyAxis.TriggerLeft ? -1 : 1;
-            if (pull.AxisValue > Triggered && _trigger != side) step = _trigger = side;
-            else if (pull.AxisValue <= Triggered && _trigger == side) _trigger = 0;
         }
         if (step == 0) return;
         model.StepPart(step);

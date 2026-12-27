@@ -11,7 +11,8 @@ public sealed class LiveTransit
 
     public LiveBuses Buses { get; }
     public LiveTrains Trains { get; }
-    public bool Enabled { get; private set; }
+    public bool Enabled => _buses || _trains;
+    private bool _buses, _trains;
     public int Requests => _busPoll.Requests + _trainPoll.Requests;
 
     /// <param name="now">Unix milliseconds.</param>
@@ -25,24 +26,29 @@ public sealed class LiveTransit
         _trainPoll = new LivePoller(source, LiveFeed.TrainUpdates, 60_000, jitter);
     }
 
-    public LiveState BusState => !Enabled ? LiveState.Off : Buses.Count > 0 ? LiveState.Live : _busPoll.Fresh(_now()) ? LiveState.Timetable : LiveState.Loading;
-    public LiveState TrainState => !Enabled ? LiveState.Off : _trainPoll.Fresh(_now()) ? LiveState.Live : LiveState.Timetable;
+    public LiveState BusState => !_buses ? LiveState.Off : Buses.Count > 0 ? LiveState.Live : _busPoll.Fresh(_now()) ? LiveState.Timetable : LiveState.Loading;
+    public LiveState TrainState => !_trains ? LiveState.Off : _trainPoll.Fresh(_now()) ? LiveState.Live : LiveState.Timetable;
 
-    public void Tick(bool enabled)
+    public void Tick(bool enabled) => Tick(enabled, enabled);
+
+    /// <summary>Each feed has its own switch; one that is off is forgotten and not asked for.</summary>
+    public void Tick(bool buses, bool trains)
     {
-        if (!enabled)
+        if (_buses && !buses)
         {
-            if (!Enabled) return;
-            Enabled = false;
             Buses.Clear();
-            Trains.Clear();
             _busPoll.Reset();
-            _trainPoll.Reset();
-            return;
         }
-        Enabled = true;
+        if (_trains && !trains)
+        {
+            Trains.Clear();
+            _trainPoll.Reset();
+        }
+        (_buses, _trains) = (buses, trains);
+        if (!Enabled) return;
         var now = _now();
-        _busPoll.Tick(now, Buses.Read, Buses.Clear);
+        if (buses) _busPoll.Tick(now, Buses.Read, Buses.Clear);
+        if (!trains) return;
         _trainPoll.Tick(now, data => Trains.Read(data, now / 1000), Trains.Clear);
         // a source that has been silent too long no longer counts
         if (!_trainPoll.Fresh(now)) Trains.Clear();

@@ -66,6 +66,8 @@ if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else prin
 run cp -RL "$world" "$pack/data/world"
 run cp -RL "$GODOT_DIR/data/$tiles" "$pack/data/$tiles"
 run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
+# the pictures of the start and loading screen
+run mkdir -p "$pack/game/img"
 run cp -R "$REPO_DIR/game/img/laad" "$pack/game/img/"
 run cp -R "$REPO_DIR/game/models/mensen" "$REPO_DIR/game/models/dieren" "$pack/game/models/"
 run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
@@ -78,7 +80,7 @@ if [ "$DRY_RUN" != 1 ]; then
     missing=0
     for need in VERSION data-src text data/world/index.json "data/$tiles/manifest.json" data/facilities.json \
         game/audio/sfx/manifest.json game/audio/voicelines/lines/manifest.json game/audio/gmusic/manifest.json \
-        game/audio/police game/audio/npc game/fonts game/models/mensen game/models/dieren \
+        game/audio/police game/audio/npc game/fonts game/img/laad game/models/mensen game/models/dieren \
         game/sluizen.json game/vaarnet.json game/trainschedule.json game/data/parkeren_groningen.json.gz; do
         [ -e "$pack/$need" ] || { echo "Ontbreekt in het pakket: $need" >&2; missing=1; }
     done

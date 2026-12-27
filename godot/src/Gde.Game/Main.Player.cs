@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Moves;
 using Gde.Vehicles;
 using Gde.World;
+using Gde.Game.Settings;
 using Godot;
 
 namespace Gde.Game;
@@ -117,7 +118,7 @@ public partial class Main
         {
             var (throttle, steer, brake) = Driving();
             var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
-            Send(new DriveCommand(Me, HeldThrottle(throttle, brake), steer, brake, arm, bucket, Sprint: Held("vehicle_boost")));
+            Send(Drive(MyVehicle.Spec.Family, HeldThrottle(throttle, brake), steer, brake, arm, bucket));
         }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
@@ -137,7 +138,7 @@ public partial class Main
             _z = mine.Z;
             _heading = _previousHeading + Math.IEEERemainder(heading - _previousHeading, Math.Tau) * blend;
             _speed = mine.Speed;
-            _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * 0.15);
+            _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * Handling.Recenter(_options.CameraBack));
             return;
         }
         LeaveVehicle();
@@ -174,7 +175,9 @@ public partial class Main
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
         if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
-        _camera.Fov = _fov;
+        var fov = _fov + (_driving ? (float)Handling.SpeedFov(_speed, _options) : 0);
+        _camera.Fov = fov;
+        if (_combat is not null) _combat.Fov = fov;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);
@@ -185,7 +188,7 @@ public partial class Main
         if (EyeCamera()) return;
         var yaw = _manual ? _cameraYaw : _heading;
         var body = _driving ? _car.Position : _walker.Position;
-        var distance = _driving || OnTrain || OnBus || OnJourney ? 14f : 6f;
+        var distance = (_driving || OnTrain || OnBus || OnJourney ? 14f : 6f) * (float)_options.CameraDistance;
         var pitch = _manual ? _cameraPitch : 0.46;
         var pivot = body + Vector3.Up * 1.2f;
         Vector3 Back(double tilt) => new((float)(-Math.Sin(yaw) * Math.Cos(tilt)), (float)Math.Sin(tilt), (float)(-Math.Cos(yaw) * Math.Cos(tilt)));
