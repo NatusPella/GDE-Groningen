@@ -99,7 +99,13 @@ public partial class Main
     private void ShootFilms()
     {
         var id = _films.Peek();
-        if (_director!.Film(id) is not { } film) throw new InvalidOperationException("no film " + id);
+        if (_director!.Film(id) is not { } film)
+        {
+            GD.PushError("no film " + id);
+            _films.Dequeue();
+            if (_films.Count == 0) Quit();
+            return;
+        }
         if (_director.Showing != id)
         {
             if (_director.Playing) return;
@@ -113,7 +119,8 @@ public partial class Main
             // the world around a travelling shot first, then some frames for the figures and the tiles
             if (_director.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y)) _filmFrames = 0;
             else _filmFrames++;
-            _director.Seek(Middle(_filmShot));
+            // run up to the moment, so walking and sitting down have happened as in the film
+            _director.Seek(Math.Max(0, Middle(_filmShot) - Math.Max(0, 40 - _filmFrames) / 30.0));
             if (_filmFrames < 40) return;
             Directory.CreateDirectory(_shots!);
             GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots!, $"{id.Replace(':', '_')}-{_filmShot:00}.png"));
@@ -121,7 +128,7 @@ public partial class Main
         }
         if (++_filmShot < film.Shots.Length)
         {
-            _director.Seek(Middle(_filmShot));
+            _director.Seek(Math.Max(0, Middle(_filmShot) - 40 / 30.0));
             _filmFrames = 0;
             return;
         }

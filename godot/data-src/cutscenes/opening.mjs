@@ -113,11 +113,11 @@ function city(lines) {
     dolly(T('c1-daken'), round(toHome + Math.PI - 1.0, 98, 36), round(toHome + Math.PI - 0.9, 98, 40), w(TOWER.x, TOWER.y, 50), 54),
     dolly(T('c1-plein'), w(162, 66, 1.5), w(166, 61.6, 1.8), w(TOWER.x, TOWER.y, 40), 50),
     cut(T('c1-fietsen'), w(vismarkt.x - 2, vismarkt.y + 4.2, 1.0), w(vismarkt.x - 6, vismarkt.y, 1.0), 46),
-    cut(T('c1-meeuw'), w(vismarkt.x + Math.cos(gullDir + 2.1) * 6, vismarkt.y + Math.sin(gullDir + 2.1) * 6, 1.3), 'prop:meeuw@0.1', 36),
+    cut(T('c1-meeuw'), w(vismarkt.x + Math.cos(gullDir - 1.6) * 3.5, vismarkt.y + Math.sin(gullDir - 1.6) * 3.5, 1.3), 'prop:meeuw@0.1', 36),
     { t: T('c1-titel'), shot: 'black' },
     dolly(T('c1-duiven'), sd(-11.2, 1.8, 1.55), sd(-11.2 + 9.5, 1.8, 1.55), 'tammo', 48),
-    cut(T('c1-schouder'), sd(3.0, 4.2, 1.55), 'tammo', 40),
-    dolly(T('c2-gevel'), sd(-4, -4.6, 1.4), sd(3, -4.6, 3.0), attic, 50),
+    cut(T('c1-schouder'), sd(2.4, 6.4, 1.55), 'tammo', 40),
+    dolly(T('c2-gevel'), sd(-11, 0, 2.2), sd(-7, 0, 3.4), attic, 50),
   ];
   const fx = [name(T('c1-duiven', 1.0), 'tammo'),
     { t: T('c1-titel'), fx: 'naam', text: `${TITLE.kicker}: ${TITLE.title}. ${TITLE.tagline}`, dur: c.shots['c1-titel'].dur },
@@ -142,7 +142,7 @@ function kitchen(lines) {
     kop1: { kind: 'theekop', at: [-0.3, -0.2, 0.79] },
     kop2: { kind: 'theekop', at: [0.3, 0.2, 0.79] },
     telefoon: { kind: 'tablet', at: [-0.46, -0.3, 0.79], face: 40 },
-    radio: { kind: 'radio', at: [-0.05, 0.28, 0.79], face: 180 },
+    radio: { kind: 'radio', at: [-0.55, 0.38, 0.79], face: 180 },
   };
   const cues = [
     { t: T('c2-bank', 0.1), actor: 'tammo', walk: [stand], speed: 1.2 },
@@ -154,13 +154,13 @@ function kitchen(lines) {
   cues[3].sit = 0.46;
   cues[4].sit = 0;
   const table = [0, -1.38, 1.24], overDrawing = [0.36, 0.12, 1.24];
-  const onTessa = (t, fov = 30) => cut(t, [1.4, -0.32, 1.3], 'tessa', fov);
-  const onTammo = (t, fov = 30) => cut(t, [-1.4, -0.32, 1.3], 'tammo', fov);
+  const onTessa = (t, fov = 30) => cut(t, [1.45, -0.62, 1.36], 'tessa', fov);
+  const onTammo = (t, fov = 30) => cut(t, [-1.45, -0.62, 1.36], 'tammo', fov);
   const two = (t, fov = 46) => cut(t, table, 'mid:tessa,tammo', fov);
   const shots = [
     cut(T('c1-deur'), [1.25, 0.1, 1.66], 'tammo', 34),
     dolly(T('c2-bank'), [-1.85, -1.3, 1.7], [-1.7, -1.2, 1.65], 'mid:tessa,tammo', 50),
-    cut(T('c2-bank', 'L1'), [1.3, 1.1, 1.72], 'tessa', 36),
+    cut(T('c2-bank', 'L1'), [0.1, 1.15, 1.6], 'tessa', 36),
     cut(T('c2-bank', 'L1E'), [-1.35, -0.5, 1.3], 'tammo', 38),
     dolly(T('c2-wagen'), [-0.15, -1.3, 1.3], [0.1, -1.3, 1.3], 'mid:tessa,tammo', 46),
     onTessa(T('c2-wagen', 'L0')), onTammo(T('c2-wagen', 'L1')), two(T('c2-wagen', 'L2')), onTammo(T('c2-wagen', 'L3'), 28),
