@@ -2,8 +2,11 @@
 // (format: Details.cs): platforms, level crossings, rail decks, road barriers, horeca fronts, parking lots, garages,
 // landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, the shipyard, airfields, ticket machines,
-// signals, padel courts, disc golf, skatepark, the Paddepoel roof and the sea.
-//   node detail_export.mjs <built world directory> <output file> [--city] [--only=name,name]
+// signals, padel courts, disc golf, skatepark, the Paddepoel roof and the sea; farm yards (boerderijwereld.js), the
+// carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js), the weigh bridge of the beet hall
+// (bietenhal.js), the cobbled squares (monumentdecor3d.js), billboards, plaque and Peerd (flavour3d.js) and the snack
+// machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
+//   node detail_export.mjs <built world directory> <output file> [--city] [--only=name,name] [--rotors=file.json]
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +16,7 @@ import '../../../scripts/node3d.mjs';
 const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const cityOnly = process.argv.includes('--city');
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
+const rotorFile = process.argv.find((a) => a.startsWith('--rotors='))?.slice(9);
 if (!world || !output) throw new Error('usage: node detail_export.mjs <built world directory> <output file> [--city]');
 process.env.GAME_WORLD = path.resolve(world);
 delete process.env.GDE_GAME_DIR;
@@ -30,8 +34,14 @@ const OPENED = {
   'quaywalls.js': '',
   'streetsigns.js': 'export { buildSignIndex };',
   'farprops.js': 'export const __far = (x, y) => ({ lists: gather(x, y), geometries: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.geo])) });',
+  'boerderijwereld.js': 'export { bouwErf, vindErfPlek };',
+  'carbid.js': 'export { FIELD };',
+  'flavour3d.js': `export const __static = (m) => { map = m; root = new THREE.Group(); boards.length = 0; buildBoards(); buildPlaque(); buildPeerd();
+    return { root, peerd, plaque, boards: boards.map((b) => ({ ...b, text: BILLBOARD_SLOGANS[(b.i * 3) % BILLBOARD_SLOGANS.length], theme: BOARD_THEMES[b.i % BOARD_THEMES.length], anchor: BOARD_ANCHORS[b.i] })) }; };`,
+  'snackautomaat.js': 'export { buildMeshes };',
+  'shops.js': '',
   // some builders hang their result in the page's scene
-  'scene3d.js': 'export const __stubScene = () => { scene = new THREE.Scene(); };',
+  'scene3d.js': 'export const __stubScene = () => { scene = new THREE.Scene(); return scene; };',
 };
 registerHooks({
   load(url, ctx, next) {
@@ -39,6 +49,11 @@ registerHooks({
     const file = url.includes('/game/js/') ? url.slice(url.lastIndexOf('/') + 1) : '';
     if (!(file in OPENED)) return res;
     let source = res.source.toString();
+    if (file === 'shops.js') {
+      // the shops without their menus: there is no page
+      if (!source.includes('initShopUi(world);')) throw new Error('shops.js: initShops changed');
+      source = source.replace('initShopUi(world);', '');
+    }
     if (file === 'farprops.js') {
       // the whole province at once instead of what is near the camera
       for (const [a, b] of [['const r2 = R_TALL * R_TALL;', 'const r2 = Infinity;'], ['if (list.n >= TYPES[type].cap) return;', ''], ['if (list.n >= TYPES.wire.cap) return;', '']]) {
@@ -232,7 +247,7 @@ const wanted = (x, y) => !cityOnly || cityTiles.has(tileKey(...tileIndexOf(x, y)
 const rail = await js('railway.js');
 try { rail.initRailway({ map: flat }); } catch (e) { console.error(`detail export: no trains (${e.message})`); }
 
-(await js('scene3d.js')).__stubScene();
+const scene3d = (await js('scene3d.js')).__stubScene();
 
 // ------------------------------------------------------------------ whole-map layers
 
@@ -365,6 +380,18 @@ await part('farprops', async () => {
     }
     counts[kind === 'turbine' ? 'turbines' : kind === 'pylon' ? 'pylons' : `farprop_${kind}`] = list.n;
   }
+  // where the rotors are, for turning them later (they are baked standing still: leave 'rotor' out of the bake then).
+  // x and y on the map, height of the hub above the ground, yaw as three.js (rotation.y), the rotor turns about its x axis.
+  if (rotorFile) {
+    const rotors = [], matrix = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
+    const list = lists.rotor ?? { n: 0 };
+    const round = (v) => Math.round(v * 1000) / 1000;
+    for (let n = 0; n < list.n; n++) {
+      matrix.fromArray(list.m, n * 16).decompose(at, turn, size);
+      rotors.push({ x: round(at.x), y: round(at.z), height: round(at.y), yaw: round(new THREE.Euler().setFromQuaternion(turn, 'YXZ').y), scale: round(size.x) });
+    }
+    fs.writeFileSync(rotorFile, `${JSON.stringify(rotors)}\n`);
+  }
 });
 
 // ------------------------------------------------------------------ layers that look at the map round a spot: block by block
@@ -399,6 +426,26 @@ const quays = await js('quaywalls.js');
 const { buildSignIndex } = await js('streetsigns.js');
 const platesDone = new Set(), platformsDone = new Set();
 const { buildPerrons3D } = await js('perrons3d.js');
+
+// yards, the carbide field, the beet hall, squares and street decor
+const PC = await js('percelen.js');
+const { wgsToWorld } = await js('rdnew.js');
+const boer = await js('boerderijwereld.js');
+const { HERITAGE_AREAS } = await js('heritagearea.js');
+const flavour = await js('flavour3d.js');
+const snacks = await js('snackautomaat.js');
+const shops = await js('shops.js');
+// the snack bars of the city; what the shops do for the page besides placing themselves may fail here
+try { shops.initShops({ map }); } catch (e) { console.error(`detail export: no snack bars (${e.message})`); }
+try { snacks.initSnackMachines({ map }); } catch (e) { console.error(`detail export: no snack machines (${e.message})`); }
+// the machines are put in the page's scene, all at once
+const machineScene = new THREE.Group();
+try {
+  const before = scene3d.children.length;
+  snacks.buildMeshes();
+  for (const c of scene3d.children.slice(before)) machineScene.add(c);
+} catch (e) { console.error(`detail export: snack machines not built (${e.message})`); }
+const onTexture = (o, m) => m.userData.bake ?? m.color.getHex();
 
 const BOXES = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), cone: new THREE.ConeGeometry(1, 1, 8) };
 const seaEdges = [];
@@ -637,6 +684,132 @@ for (const [bi, bj] of blocks.values()) {
     }
   }
 });
+
+  await part('farmyards', () => {
+    for (const def of [...PC.ERVEN, ...PC.SCHENK_ERVEN]) {
+      const [x, y] = wgsToWorld(def.lat, def.lon);
+      if (!inside(x, y)) continue;
+      const spot = boer.vindErfPlek({ map }, x, y);
+      const yard = boer.bouwErf({ map: flat }, def.id, spot);
+      // the gravel floor is one big face: cut up so that it follows the ground
+      const floor = yard.children.find((c) => c.geometry.type === 'PlaneGeometry');
+      floor.geometry = new THREE.PlaneGeometry(56, 62, 14, 16);
+      yard.remove(floor);
+      const ground = new THREE.Group();
+      ground.position.copy(yard.position);
+      ground.add(floor);
+      capture(ground, { mode: FOLLOW });
+      capture(yard);
+      yard.removeFromParent();
+      counts.farmYards = (counts.farmYards || 0) + 1;
+    }
+  });
+
+  await part('carbid', async () => {
+    const { FIELD } = await js('carbid.js');
+    if (!inside(FIELD.x, FIELD.y)) return;
+    const C = await js('carbidset.js');
+    const c = Math.cos(FIELD.rot), s = Math.sin(FIELD.rot);
+    const toW = (u, v) => ({ x: FIELD.x + c * u - s * v, y: FIELD.y + s * u + c * v });
+    const root = new THREE.Group();
+    root.position.set(FIELD.x, 0, FIELD.y);
+    root.rotation.y = -FIELD.rot;
+    const set = C.buildCarbidSet(root, { vrij: C.vrijOpKaart(map, toW) });
+    // the onlookers are people, not scenery: they come with the game being played
+    for (const p of set.publiek) p.mesh.visible = false;
+    capture(root, { colour: onTexture });
+    counts.carbidYard = 1;
+    counts.carbidFarmhouse = set.boerderij ? 1 : 0;
+  });
+
+  // the weigh bridge and the tipping trailer at the beet heap of Suikerhal Hoogkerk (sidejob_bieten.js)
+  await part('beethall', async () => {
+    const [x, y] = wgsToWorld(53.2336, 6.4977);
+    if (!inside(x, y)) return;
+    const hall = await js('bietenhal.js');
+    // tractors come from the south
+    const plan = hall.weegPlan({ x, y }, Math.PI / 2, hall.vrijOpKaart(map));
+    if (!plan) return;
+    const before = scene3d.children.length;
+    hall.buildBietenhal({ map: flat }, plan);
+    for (const built of scene3d.children.slice(before)) {
+      // the sign carries a texture: its colour here, the words as text below
+      built.traverse((o) => { if (o.material?.map) o.material.userData.bake = 0xf0ede4; });
+      capture(built, { colour: onTexture });
+      built.removeFromParent();
+      counts.beetHall = (counts.beetHall || 0) + 1;
+    }
+    const w = plan.weegbrug;
+    if (w) {
+      const cos = Math.cos(w.a), sin = Math.sin(w.a), px = w.x + cos * 2.2 - sin * 2.2, py = w.y + sin * 2.2 + cos * 2.2;
+      for (const side of [1, -1]) sign(px - sin * 0.02 * side, py + cos * 0.02 * side, 2.38, -sin * side, cos * side, 0.3, 1.8, 0x2f6a3a, 'WEEGBRUG');
+    }
+  });
+
+  // the cobbles of the squares of the monument areas, in rings so that they follow the ground
+  await part('squares', () => {
+    const bricks = [0x8a8279, 0x7d766d, 0x938a7f, 0x86605a, 0x7a5650];
+    for (const area of HERITAGE_AREAS) {
+      const p = area.plein;
+      if (!p || !inside(p.at[0], p.at[1])) continue;
+      const rings = Math.ceil(p.radius / 2);
+      for (let r = 0; r < rings; r++) {
+        const r0 = (p.radius * r) / rings, r1 = (p.radius * (r + 1)) / rings, n = Math.max(8, Math.round((Math.PI * 2 * r1) / 2));
+        for (let k = 0; k < n; k++) {
+          const at = (rad, i) => [p.at[0] + Math.cos((i / n) * Math.PI * 2) * rad, 0.04, p.at[1] + Math.sin((i / n) * Math.PI * 2) * rad];
+          quad(NEAR, FOLLOW, at(r0, k), at(r0, k + 1), at(r1, k + 1), at(r1, k), bricks[(r * 3 + k * 7) % bricks.length]);
+        }
+      }
+      counts.squareFloors = (counts.squareFloors || 0) + 1;
+    }
+  });
+
+  await part('flavour', async () => {
+    const { OOSTERPARK } = await js('flavour.js');
+    const { PEERD_SPOT } = await js('flavour.js');
+    const { OOSTERPARK_PLAQUE } = await js('flavourlines.js');
+    // treesNear gives every tree of the grid cells around: a board would hardly ever find a place
+    const open = Object.create(flat);
+    open.treesNear = (x, y, r) => map.treesNear(x, y, r).filter((t) => Math.hypot((t.x ?? t[0]) - x, (t.y ?? t[1]) - y) <= r);
+    const built = flavour.__static(open);
+    const hex = (css) => parseInt(css.slice(1), 16);
+    for (const b of built.boards) {
+      if (!inside(b.anchor[0], b.anchor[1])) continue;
+      b.g.visible = true;
+      b.mat.userData.bake = hex(b.theme[0]);
+      capture(b.g, { colour: onTexture });
+      const nx = Math.cos(b.face), ny = Math.sin(b.face), x = b.x + nx * 0.06, y = b.y + ny * 0.06;
+      sign(x, y, 6.7, nx, ny, 0.55, 7.4, hex(b.theme[1]), b.text[0]);
+      sign(x, y, 5.6, nx, ny, 0.3, 7, hex(b.theme[1]), b.text[1]);
+      counts.billboards = (counts.billboards || 0) + 1;
+    }
+    if (built.peerd && inside(PEERD_SPOT.x, PEERD_SPOT.y)) {
+      built.peerd.visible = true;
+      built.peerd.position.set(PEERD_SPOT.x, 0, PEERD_SPOT.y);
+      built.peerd.rotation.y = PEERD_SPOT.angle;
+      capture(built.peerd, { layer: DETAIL });
+      counts.peerd = 1;
+    }
+    const q = built.plaque;
+    if (q && inside(OOSTERPARK.x, OOSTERPARK.y)) {
+      q.visible = true;
+      q.traverse((o) => { if (o.material?.map) o.material.userData.bake = 0x1f4a2e; });
+      capture(q, { layer: DETAIL, colour: onTexture });
+      const nx = Math.sin(q.rotation.y), ny = Math.cos(q.rotation.y);
+      OOSTERPARK_PLAQUE.forEach((line, k) => sign(q.position.x + nx * 0.2, q.position.z + ny * 0.2, 1.0 - k * 0.24, nx, ny, k ? 0.11 : 0.15, 1.45, 0xf3efe2, line));
+      counts.plaque = 1;
+    }
+  });
+
+  await part('snacks', () => {
+    for (const g of machineScene.children) {
+      if (!inside(g.position.x, g.position.z)) continue;
+      g.traverse((o) => { if (o.material?.map) o.material.userData.bake = 0xb3261e; });
+      capture(g, { layer: DETAIL, colour: onTexture });
+      sign(g.position.x, g.position.z + 0.33, 1.66, 0, 1, 0.14, 0.82, 0xf6e7b8, 'MUURKROKET');
+      counts.snackMachines = (counts.snackMachines || 0) + 1;
+    }
+  });
 
   await part('sea', () => {
     if (!regionEdgeLayer()) return;
