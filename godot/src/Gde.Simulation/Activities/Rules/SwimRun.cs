@@ -1,3 +1,4 @@
+using Gde.Progress;
 namespace Gde.Activities;
 
 /// <summary>A hundred metres: dive on the green, alternate Left and Right in rhythm, flip (Jump) at the wall.</summary>
@@ -5,9 +6,9 @@ public sealed class SwimRun : ActivityRun
 {
     private const double Length = 25, IdealGap = 0.55, Impulse = 0.7, Drag = 0.5, Quad = 0.11, PerStroke = 0.009,
         Rest = 0.03, Tired = 0.25, DiveCycle = 1.4, DiveLow = 0.42, DiveHigh = 0.62, TurnWindow = 1.6, TurnLoss = 0.8;
-    private const int Lengths = 4;
+    private const int Lengths = 4, PerfectTurns = 3;
     private double _clock, _time, _x, _speed, _lastAt = -9, _glide, _turnLoss, _stamina = 1;
-    private int _direction = 1, _done;
+    private int _direction = 1, _done, _perfect;
     private bool _swimming, _flipped;
     private Buttons _lastKey, _stroke;
 
@@ -57,8 +58,14 @@ public sealed class SwimRun : ActivityRun
         if ((_direction > 0 ? Length - _x : _x) > 0) return;
         _x = _direction > 0 ? Length : 0;
         Cue("length", ++_done);
-        if (_done >= Lengths) { Finish(_time); return; }
+        if (_done >= Lengths)
+        {
+            if (_perfect >= PerfectTurns) Events.Add(new AchievementEarned(context.Player, "zwem_keer"));
+            Finish(_time);
+            return;
+        }
         _direction = -_direction;
+        if (_flipped) _perfect++;
         if (_flipped) _speed = Math.Max(_speed, 2.6);
         else { _speed = Math.Min(_speed, 0.8); _turnLoss = TurnLoss; _glide = 0.35; }
         _flipped = false;

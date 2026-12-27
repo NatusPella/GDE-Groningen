@@ -1,3 +1,4 @@
+using Gde.Vehicles;
 using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Places;
@@ -37,6 +38,17 @@ public sealed partial class GameSession
             for (var i = 0; i < count; i++)
                 if (Math.Abs(_targets[i].X - x) < 2 && Math.Abs(_targets[i].Y - y) < 2) return true;
             return false;
+        };
+        Craft.Pigeons.Rides = (x, y) =>
+        {
+            var all = Vehicles.Vehicles;
+            for (var i = 0; i < all.Count; i++)
+                if (Math.Abs(all[i].X - x) < 4 && Math.Abs(all[i].Y - y) < 4)
+                    return all[i].Spec.Family switch { VehicleFamily.Bus => "bus", VehicleFamily.Boat => "boot", VehicleFamily.Car or VehicleFamily.Truck => "auto", _ => null };
+            var cars = Traffic.Vehicles;
+            foreach (var car in cars)
+                if (Math.Abs(car.Position.X - x) < 4 && Math.Abs(car.Position.Y - y) < 4) return "auto";
+            return null;
         };
         PhoneServices = new PhoneServices(Economy.Wallet, player =>
             Story.MissionOf(player) is not null ? new TextKey("phone.busy") : Map.TravelBlock?.Invoke(player))

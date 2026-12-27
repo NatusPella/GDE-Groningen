@@ -78,8 +78,12 @@ public sealed class SkateRun : ActivityRun
         return z;
     }
 
-    public override void Tick(in RunContext context)
+private const double BigChain = 2000;
+    private Gde.Core.PlayerId _skater;
+
+        public override void Tick(in RunContext context)
     {
+        _skater = context.Player;
         var dt = context.Delta;
         var pressed = Held & ~_last;
         _last = Held;
@@ -99,6 +103,7 @@ public sealed class SkateRun : ActivityRun
     {
         Banked += Math.Round(_chain);
         if (_chain > 0) Cue("bank", Math.Round(_chain));
+        if (_chain >= BigChain) Events.Add(new Gde.Progress.AchievementEarned(_skater, "skate_combo"));
         Score = Banked;
         Drop();
     }

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Progress;
 
 namespace Gde.Game.Craft;
 
@@ -15,6 +16,10 @@ public sealed class Pigeon
     public double X, Y, Altitude = 8, Heading, Speed = 11, Turn, Climb, Cooldown;
     public double HomeX, HomeY;
     public int Score;
+    /// <summary>Seconds a gull is still after the fries, and seconds it has been outdived.</summary>
+    public double Chased, Outran;
+    /// <summary>The perch achievements already announced on this flight, one bit each.</summary>
+    public int Seen;
 }
 
 /// <summary>
@@ -34,8 +39,23 @@ public sealed class PigeonSystem : ISystem
     /// <summary>Whether somebody walks within reach of a spot.</summary>
     public Func<double, double, bool> Hits { get; set; } = (_, _) => false;
 
+    /// <summary>"bus", "boot", "auto" or null for what drives under a spot.</summary>
+    public Func<double, double, string?> Rides { get; set; } = (_, _) => null;
+
     public string Key => "craft.pigeon";
 
+    // the roofs and places a pigeon of the game can rest on (game/js/pigeonmode.js): where, how near and how high
+    private static readonly (string Id, double X, double Y, double Reach, double Low, double High)[] Perches =
+    [
+        ("duif_martini", 213.81, 9.9, 25, 55, MaxAltitude),
+        ("duif_forum", 332.07, 70.47, 40, 12, 55),
+        ("duif_station", -50.8, 983.09, 50, 3, 30),
+        ("duif_aakerk", -203.35, 337.74, 25, 12, 55),
+        ("duif_loft", 261.5, -210.93, 8, 0, 8),
+    ];
+    private const double RideHeight = 4, FriesReach = 60, ChaseSeconds = 12, OutdiveSeconds = 3, DiveSpeed = 18;
+    private const double VismarktX = 0.29, VismarktY = 233.33;
+    private const int BusBit = 5, BoatBit = 6, CarBit = 7, GullBit = 8;
     public Pigeon? Of(PlayerId player)
     {
         foreach (var p in _pigeons)
@@ -92,10 +112,51 @@ public sealed class PigeonSystem : ISystem
             bird.Y += Math.Sin(bird.Heading) * bird.Speed * dt;
             // a pigeon stays near home: the world is only loaded round whoever whistled
             var (hx, hy) = (bird.X - bird.HomeX, bird.Y - bird.HomeY);
+            Watch(bird, context);
             if (hx * hx + hy * hy <= Range * Range) continue;
             var far = Range / Math.Sqrt(hx * hx + hy * hy);
             (bird.X, bird.Y, bird.Heading) = (bird.HomeX + hx * far, bird.HomeY + hy * far, Math.Atan2(-hy, -hx));
         }
+    }
+
+    private void Watch(Pigeon bird, SimContext context)
+    {
+        for (var i = 0; i < Perches.Length; i++)
+        {
+            var (id, x, y, reach, low, high) = Perches[i];
+            if (Math.Abs(bird.X - x) <= reach && Math.Abs(bird.Y - y) <= reach && bird.Altitude >= low && bird.Altitude <= high)
+                Earn(bird, i, id, context);
+        }
+        if (bird.Altitude >= RideHeight) { Chase(bird, context); return; }
+        // the ride is only looked up four times a second: it walks every vehicle
+        if (context.Tick % 15 == 0 && Rides(bird.X, bird.Y) is { } ride)
+            Earn(bird, ride == "bus" ? BusBit : ride == "boot" ? BoatBit : CarBit, "duif_" + ride, context);
+        if (bird.Chased <= 0 && (bird.Seen & 1 << GullBit) == 0 && Math.Abs(bird.X - VismarktX) < FriesReach && Math.Abs(bird.Y - VismarktY) < FriesReach)
+        {
+            (bird.Chased, bird.Outran) = (ChaseSeconds, 0);
+            context.Publish(new CraftNotice(bird.Player, new TextKey("craft.pigeon.gull")));
+        }
+        Chase(bird, context);
+    }
+
+    private static void Chase(Pigeon bird, SimContext context)
+    {
+        if (bird.Chased <= 0) return;
+        bird.Chased -= context.Delta;
+        if (bird.Speed > DiveSpeed) bird.Outran += context.Delta;
+        if (bird.Outran >= OutdiveSeconds)
+        {
+            bird.Chased = 0;
+            Earn(bird, GullBit, "duif_meeuw", context);
+        }
+        else if (bird.Chased <= 0) context.Publish(new CraftNotice(bird.Player, new TextKey("craft.pigeon.robbed")));
+    }
+
+    private static void Earn(Pigeon bird, int bit, string id, SimContext context)
+    {
+        if ((bird.Seen & 1 << bit) != 0) return;
+        bird.Seen |= 1 << bit;
+        context.Publish(new AchievementEarned(bird.Player, id));
     }
 
     public void On(IEvent happened, SimContext context)

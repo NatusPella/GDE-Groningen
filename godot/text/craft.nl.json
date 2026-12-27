@@ -129,6 +129,8 @@
   "craft.glider.reason": "Zweefvlucht",
   "craft.pigeon.keys": "Je kijkt door de ogen van een duif. X brengt je terug.",
   "craft.pigeon.hit": "Raak! {0} punten",
+  "craft.pigeon.gull": "Een meeuw wil je patat! Duik eronderuit.",
+  "craft.pigeon.robbed": "De meeuw heeft je patat.",
   "craft.pigeon.score": "Weer mens. Score: {0}",
   "craft.atc.reason": "Dienst op de toren",
   "craft.atc.good": "Netjes geregeld",

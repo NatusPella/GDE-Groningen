@@ -1,3 +1,4 @@
+using Gde.Progress;
 namespace Gde.Activities;
 
 /// <summary>Padel scoring and rules (game/js/padelrules.js). Golden point at deuce; a short set of four games.</summary>
@@ -320,6 +321,7 @@ public sealed class PadelArena : ActivityArena
             foreach (var seat in Seats)
             {
                 var mine = Players[Math.Min(seat.Seat, 3)].Team;
+                if (w == mine && Score.Games[1 - mine] == 0 && Score.Games[mine] >= 2) seat.Tell(new AchievementEarned(seat.Player, "padel_goud"));
                 var (ours, theirs) = (Score.Games[mine], Score.Games[1 - mine]);
                 // padel.js medalOf; with more people at the net the match pays per place (padelmatch.js)
                 var medal = ours > theirs ? theirs == 0 ? 3 : 2 : ours == theirs && w == mine ? 2 : ours > 0 || _pointsWon[mine] >= 4 ? 1 : 0;
