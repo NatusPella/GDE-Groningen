@@ -56,6 +56,7 @@ public partial class CharacterRenderer : Node3D
         public bool Fresh = true, Player, Airborne;
         public double Height, VerticalSpeed, LastHeading;
         public float Turn, Gaze, Override, Time, Interacting;
+        public float? Watch;
         public Gde.Anim.Clip OverrideClip;
         public PoseMix Mix;
         public CharacterRagdolls.Body? Body;
@@ -124,6 +125,9 @@ public partial class CharacterRenderer : Node3D
         var look = CharacterLook.From(_rigs, seed, age);
         return _rigs[look.Rig].SeatContact * look.Scale;
     }
+
+    /// <summary>The head of the figure with this look, for framing it.</summary>
+    public Gde.Cutscenes.ActorBuild Build(int seed, AgeGroup age = AgeGroup.Adult) => Gde.Cutscenes.FilmHeads.Build(_rigs, seed, age);
 
     /// <summary>Loads the rigs from game/models/mensen (outside the Godot project; nothing is copied).</summary>
     public static CharacterRenderer Create(string? modelDirectory = null)
@@ -255,6 +259,12 @@ public partial class CharacterRenderer : Node3D
         Begin();
         foreach (var w in walkers)
             Set(w.Id.Value, new WorldPos(w.X, w.Y), w.Heading, w.Speed, w.LookSeed, w.Age, ActionOf(w));
+    }
+
+    /// <summary>Turns a walker's head (radians, positive to the right) instead of what they would look at themselves.</summary>
+    public void Watch(long id, float turn)
+    {
+        if (_walkers.TryGetValue(id, out var person)) person.Watch = turn;
     }
 
     /// <summary>A player character, every frame, already smoothed by the caller. Stays until <see cref="Hide"/>.</summary>
@@ -783,7 +793,8 @@ public partial class CharacterRenderer : Node3D
     private float Look(Person person, WorldPos at, double heading, int level, float delta)
     {
         var target = 0.0;
-        if (level == 0 && !person.Player)
+        if (person.Watch is { } watched) target = watched;
+        else if (level == 0 && !person.Player)
         {
             if (person.Action == CharacterAction.LookAround) target = Math.Sin(person.Time * 0.7) * 0.9;
             else

@@ -45,6 +45,29 @@ internal static class Sealed
 }
 
 /// <summary>
+/// The only key material made from a room code. Everything a sniffer can test a guess against goes through this
+/// slow derivation: the broker topic, the signalling, the search on the local network and the game traffic.
+/// </summary>
+public static class CodeKey
+{
+    private const int Iterations = 100_000, Remembered = 8;
+    private static readonly Dictionary<string, byte[]> Cache = [];
+
+    private static byte[] Master(string code)
+    {
+        lock (Cache)
+        {
+            if (Cache.TryGetValue(code, out var key)) return key;
+            if (Cache.Count >= Remembered) Cache.Clear();
+            return Cache[code] = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(code), "gde-multiplayer-code-v2"u8, Iterations, HashAlgorithmName.SHA256, 32);
+        }
+    }
+
+    /// <summary>A separate key for each use.</summary>
+    public static byte[] For(string code, string use) => HMACSHA256.HashData(Master(code), Encoding.UTF8.GetBytes(use));
+}
+
+/// <summary>
 /// End-to-end encryption of signalling (offers, answers) with the room code as key material, so a public broker
 /// only sees blobs. The topic is derived from the code by hashing; the code itself never goes over the line.
 /// </summary>
@@ -52,14 +75,12 @@ public sealed class RoomCipher
 {
     public const int CodeLength = 10;
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    private const int Iterations = 100_000;
-
     private readonly byte[] _key;
 
     public RoomCipher(string room)
     {
         Room = room;
-        _key = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(room), "gde-multiplayer-signal-v1"u8, Iterations, HashAlgorithmName.SHA256, 32);
+        _key = CodeKey.For(room, "signal");
     }
 
     public string Room { get; }
@@ -76,7 +97,7 @@ public sealed class RoomCipher
     }
 
     public static string Topic(string room, int bytes = 20) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("gde-multiplayer-topic:" + room)).AsSpan(0, bytes));
+        Convert.ToHexStringLower(CodeKey.For(room, "topic").AsSpan(0, bytes));
 
     public string Encrypt(string text) => Sealed.Encrypt(_key, text);
 

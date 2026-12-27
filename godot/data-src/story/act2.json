@@ -2810,6 +2810,7 @@
       "y": 662.56,
       "radius": 5
      },
+     "sayHijacked": "story.M07.stage4.sayHijacked",
      "label": "story.M07.stage4.label",
      "cues": [
       "M07.2"

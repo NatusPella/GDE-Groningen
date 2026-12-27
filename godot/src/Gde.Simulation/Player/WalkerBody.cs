@@ -53,23 +53,9 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         stance.Reset();
     }
 
-    /// <summary>
-    /// Out of every vehicle, along its side and never through a wall. Also steps out from under a car that stopped on
-    /// top. Not for somebody who climbs, stands on a roof or swims.
-    /// </summary>
-    public void KeepOut(ReadOnlySpan<Solid> solids)
-    {
-        if (Water != WaterState.Dry || _roof is not null || _climbing is not null) return;
-        double x = X, y = Y;
-        if (!OnFoot.PushOut(ref x, ref y, Z + stance.Height, solids) || !ground.Clear(X, Y, x, y)) return;
-        (X, Y) = (x, y);
-        var next = ground.GroundHeight(X, Y, Z + stance.Height);
-        if (next < Z - Ledge) stance.Drop(Z - next);
-        Z = next;
-    }
-
     /// <summary>One step. Returns the speed of a hard landing on solid ground, else 0.</summary>
-    public double Step(double delta, in WalkInput input, IReadOnlyList<Vehicle> vehicles)
+    /// <param name="solids">The vehicles around, which nobody walks through.</param>
+    public double Step(double delta, in WalkInput input, IReadOnlyList<Vehicle> vehicles, ReadOnlySpan<Solid> solids = default)
     {
         Speed = 0;
         _grace = Math.Max(0, _grace - delta);
@@ -87,21 +73,30 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
             if (RoofAhead(input, vehicles)) return 0;
             stance.Jump();
         }
-        if (input.Pace > 0) Walk(delta, input);
+        // standing still too: a car may stop on top of somebody, and they step out of it
+        if (input.Pace > 0 || !solids.IsEmpty) Walk(delta, input, solids);
         return Water == WaterState.Dry ? stance.Step(delta, input.Crouch) : 0;
     }
 
     private bool Deep(double x, double y) => ground.IsDeepWater(x, y) && !ground.CanStand(x, y, Z);
 
-    private void Walk(double delta, in WalkInput input)
+    private void Walk(double delta, in WalkInput input, ReadOnlySpan<Solid> solids)
     {
         var pace = input.Pace * delta;
         double dx = Math.Sin(input.Angle) * pace, dy = Math.Cos(input.Angle) * pace;
-        var reach = 1 + 0.4 / Math.Max(pace, 1e-3);
+        // along the side of a vehicle, never through it
+        double tx = X + dx, ty = Y + dy;
+        if (OnFoot.PushOut(ref tx, ref ty, Z + stance.Height, solids)) (dx, dy) = (tx - X, ty - Y);
+        var step = Math.Sqrt(dx * dx + dy * dy);
+        if (step < 1e-4) return;
+        // the body reaches a little further than the step
+        var reach = 1 + 0.4 / Math.Max(step, 1e-3);
         double ax = X + dx * reach, ay = Y + dy * reach;
-        // whoever is inside a building already (a mission opened it) walks out
-        var clear = ground.Clear(X, Y, ax, ay);
-        if (!OnFoot.StepAllowed(input.Open, clear, clear && !ground.InBuilding(ax, ay), ground.InBuilding(X, Y), ground.CanStand(X + dx, Y + dy, Z))) return;
+        if (!input.Open)
+        {
+            var inside = ground.InBuilding(X, Y);
+            if (!OnFoot.StepAllowed(ground.Clear(X, Y, ax, ay), inside, !inside && ground.InBuilding(ax, ay), inside && ground.CanStand(ax, ay, Z))) return;
+        }
         // just out of the water, holding the same key does not walk straight back in
         if (_grace > 0 && Deep(X + dx, Y + dy)) return;
         (X, Y, Speed, _vx, _vy) = (X + dx, Y + dy, input.Pace, dx / delta, dy / delta);

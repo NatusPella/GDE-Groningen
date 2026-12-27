@@ -52,6 +52,9 @@ public sealed class WalletSystem(EconomyCatalog catalog) : ISystem, IWallet
         return true;
     }
 
+    /// <summary>The player's own option for what the police takes.</summary>
+    public Func<PlayerId, double>? FineScale { get; set; }
+
     /// <summary>A fine or a bill: takes what there is, never below zero. Returns what was taken.</summary>
     public long Charge(PlayerId player, long amount, TextKey reason, SimContext context)
     {
@@ -79,7 +82,8 @@ public sealed class WalletSystem(EconomyCatalog catalog) : ISystem, IWallet
             // being downed by a fellow player costs nothing (constitution 6a)
             case PlayerDowned { ByPlayer: false } d:
                 var fines = catalog.Rules.Fines;
-                if (d.Stars > 0) Charge(d.Player, EconomyMath.ArrestFine(fines, d.Stars, Balance(d.Player), false), Texts.Fine, context);
+                if (d.Stars > 0)
+                    Charge(d.Player, (long)Math.Round(EconomyMath.ArrestFine(fines, d.Stars, Balance(d.Player), false) * (FineScale?.Invoke(d.Player) ?? 1)), Texts.Fine, context);
                 else Charge(d.Player, EconomyMath.HospitalBill(fines, Balance(d.Player)), Texts.Hospital, context);
                 break;
         }

@@ -11,6 +11,7 @@ public sealed class CraftModule
         (Data, Vehicles, World) = (data, vehicles, world);
         Berths = new BerthSystem(data.Berths, vehicles, world);
         School = new FlightSchoolSystem(data, vehicles, world, wallet);
+        Duty = new FlightDutySystem(data.Strips, vehicles, wallet) { Busy = player => School.LessonOf(player) is not null };
         Balloons = new BalloonSystem(data.BalloonSites, world.GroundHeight, wallet);
         var field = data.Strips[0];
         // the winch at the start of the strip, the tower beside it
@@ -25,6 +26,7 @@ public sealed class CraftModule
     public BerthSystem Berths { get; }
     public FlightSchoolSystem School { get; }
     public BalloonSystem Balloons { get; }
+    public FlightDutySystem Duty { get; }
     public GliderSystem Gliders { get; }
     public PigeonSystem Pigeons { get; }
     public AtcSystem Atc { get; }
@@ -34,6 +36,7 @@ public sealed class CraftModule
         var module = new CraftModule(data, vehicles, world, wallet);
         simulation.Add(module.Berths);
         simulation.Add(module.School);
+        simulation.Add(module.Duty);
         simulation.Add(module.Balloons);
         simulation.Add(module.Gliders);
         simulation.Add(module.Pigeons);

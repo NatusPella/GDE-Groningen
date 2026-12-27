@@ -10,7 +10,38 @@ public readonly record struct ActorPose(Point At, double Facing, string Anim, do
 
 public readonly record struct PropPose(Point At, double Facing, bool Visible);
 
-public readonly record struct CameraPose(Point At, Point Look, double Fov);
+public readonly record struct CameraPose(Point At, Point Look, double Fov)
+{
+    /// <summary>Width of the picture over its height.</summary>
+    public const double Aspect = 16.0 / 9;
+
+    /// <summary>
+    /// Where a point is in the picture: x and y run from -1 to 1 over the whole frame (the fov is vertical),
+    /// depth is the distance along the view.
+    /// </summary>
+    public (double X, double Y, double Depth) Project(Point p)
+    {
+        double ff = Look.F - At.F, fs = Look.S - At.S, fh = Look.H - At.H;
+        var length = Math.Max(1e-9, Math.Sqrt(ff * ff + fs * fs + fh * fh));
+        (ff, fs, fh) = (ff / length, fs / length, fh / length);
+        var flat = Math.Max(1e-9, Math.Sqrt(ff * ff + fs * fs));
+        double rf = -fs / flat, rs = ff / flat;
+        double uf = -rs * fh, us = rf * fh, uh = rs * ff - rf * fs;
+        double f = p.F - At.F, s = p.S - At.S, h = p.H - At.H;
+        var depth = f * ff + s * fs + h * fh;
+        var half = Math.Tan(Fov * Math.PI / 360) * Math.Max(1e-9, depth);
+        return ((f * rf + s * rs) / (half * Aspect), (f * uf + s * us + h * uh) / half, depth);
+    }
+}
+
+/// <summary>
+/// The measures of the figure that plays an actor, above its feet: centre and half height of the head standing,
+/// the centre in the sit clip, and the height of the seat in that clip.
+/// </summary>
+public readonly record struct ActorBuild(double HeadY, double HeadHalf, double SitHeadY, double SeatContact)
+{
+    public static readonly ActorBuild Default = new(1.62, 0.15, 1.19, 0.45);
+}
 
 /// <summary>
 /// Where everyone and the camera are at time t: a pure function of the staging (a port of compileScene
@@ -19,6 +50,9 @@ public readonly record struct CameraPose(Point At, Point Look, double Fov);
 public sealed class Choreography
 {
     private const double WalkSpeed = 1.4, EyeHeight = 1.55, CameraClear = 1.5, PropClear = 0.7;
+    private const double RideSeat = 0.85, WidestFov = 70, NearestHead = 0.45;
+    // the part of the frame a head has to stay in; the black bars take a tenth above and below
+    private const double SafeX = 0.92, SafeY = 0.78;
 
     private sealed record Segment(double T0, double T1, double[][] Points, double Speed, bool Run, bool Ride);
     private sealed record Motion(double T0, double T1, double[][] Path);
@@ -51,9 +85,13 @@ public sealed class Choreography
     private readonly PropTrack[] _props;
     private readonly Dictionary<string, int> _actorIndex = [], _propIndex = [];
 
-    public Choreography(CutsceneDef def)
+    private readonly ActorBuild[] _builds;
+
+    /// <param name="builds">The figures that play the actors, in their order; null for an average person.</param>
+    public Choreography(CutsceneDef def, IReadOnlyList<ActorBuild>? builds = null)
     {
         _def = def;
+        _builds = def.Actors.Select((_, i) => builds is null ? ActorBuild.Default : builds[i]).ToArray();
         _actors = def.Actors.Select(a => new ActorTrack { Def = a }).ToArray();
         _props = def.Props.Select(p => new PropTrack { Def = p }).ToArray();
         for (var i = 0; i < _actors.Length; i++) _actorIndex[_actors[i].Def.Id] = i;
@@ -216,7 +254,7 @@ public sealed class Choreography
             return height is { } h ? mid with { H = h } : mid;
         }
         var id = Strip(name);
-        if (_actorIndex.TryGetValue(id, out var a)) return Walking(_actors[a], t).At with { H = height ?? EyeHeight - 0.15 };
+        if (_actorIndex.TryGetValue(id, out var a)) return height is { } y ? Walking(_actors[a], t).At with { H = y } : Head(a, t).At;
         if (_propIndex.TryGetValue(id, out var p))
         {
             var prop = Prop(p, t, raw).At;
@@ -298,6 +336,21 @@ public sealed class Choreography
         }
         return new ActorPose(at, facing, anim, gaze, walk is null ? Last(k.Sits, t) : 0, Last(k.Visible, t), speaking);
     }
+
+    /// <summary>The centre of an actor's head as it is at t, and half its height.</summary>
+    public (Point At, double Half) Head(int index, double t)
+    {
+        var k = _actors[index];
+        var build = _builds[index];
+        var (at, walk, _) = Walking(k, t);
+        double? seat = walk is null ? Last(k.Sits, t) is > 0 and var sit ? sit : Last(k.Anims, t) == "ride" ? RideSeat : null : walk.Ride ? RideSeat : null;
+        return (at with { H = at.H + (seat is { } top ? top - build.SeatContact + build.SitHeadY : build.HeadY) }, build.HeadHalf);
+    }
+
+    public bool Visible(int index, double t) => Last(_actors[index].Visible, t);
+
+    /// <summary>Is the screen black (a shot of type "black": only the voice)?</summary>
+    public bool Black(double t) => _def.Shots[ShotIndex(t)].Shot == "black";
 
     public int ShotIndex(double t)
     {
@@ -423,8 +476,130 @@ public sealed class Choreography
                 pos = PushOut(pos, look, q.At, foot is null ? PropClear : Math.Max(foot[0], foot[1]) / 2 + PropClear);
             }
         }
-        return new CameraPose(pos, look, fov);
+        return Frame(sh, t, new CameraPose(pos, look, fov));
     }
+
+    /// <summary>
+    /// The actors this shot is about, by whose head has to be in the picture: none when it looks at a point,
+    /// at a thing or low on a person (hands, feet).
+    /// </summary>
+    public IReadOnlyList<int> Subjects(int shot, double t)
+    {
+        var sh = _def.Shots[shot];
+        var reference = sh.Shot switch
+        {
+            "cut" => sh.Look,
+            "dolly" or "crane" or "handheld" or "orbit" => sh.Look ?? sh.Target,
+            "insert" => sh.Look ?? sh.At ?? sh.Target,
+            _ => sh.Target,
+        };
+        if (reference is null && sh.Shot is "close" or "reaction" or "ots" or "push" or "follow" or "tracking") reference = new Ref(null, "speaker", null);
+        var found = new List<int>();
+        if (reference?.Name is { } name) Named(name, t, found);
+        found.RemoveAll(i => !Visible(i, t));
+        return found;
+    }
+
+    private void Named(string name, double t, List<int> found)
+    {
+        var at = name.LastIndexOf('@');
+        if (at >= 0)
+        {
+            if (double.Parse(name.AsSpan(at + 1), System.Globalization.CultureInfo.InvariantCulture) < 1.1) return;
+            name = name[..at];
+        }
+        if (name.StartsWith("mid:", StringComparison.Ordinal))
+        {
+            foreach (var part in name[4..].Split(',')) Named(part, t, found);
+            return;
+        }
+        if (name == "speaker")
+        {
+            if (SpeakerAt(t) is { } speaker) name = speaker;
+            else
+            {
+                for (var i = 0; i < Math.Min(2, _actors.Length); i++) found.Add(i);
+                return;
+            }
+        }
+        if (_actorIndex.TryGetValue(Strip(name), out var a)) found.Add(a);
+    }
+
+    /// <summary>Is there a head or a thing in the picture, so it does not show a bare wall?</summary>
+    public bool ShowsSomething(CameraPose camera, double t)
+    {
+        bool In(Point p) => camera.Project(p) is var (x, y, depth) && depth > 0.2 && Math.Abs(x) < 1 && Math.Abs(y) < SafeY;
+        for (var i = 0; i < _actors.Length; i++)
+            if (Visible(i, t) && In(Head(i, t).At)) return true;
+        for (var i = 0; i < _props.Length; i++)
+            if (Prop(i, t) is { Visible: true } prop && In(prop.At)) return true;
+        return false;
+    }
+
+    // turns, widens and backs off the camera of the staging until the heads it is about are whole in the picture
+    private CameraPose Frame(ShotDef sh, double t, CameraPose camera)
+    {
+        var subjects = Subjects(ShotIndex(t), t).ToList();
+        if (subjects.Count == 0 && _def.Set is not null && !ShowsSomething(camera, t))
+        {
+            Named("speaker", t, subjects);
+            subjects.RemoveAll(i => !Visible(i, t));
+            if (subjects.Count == 0)
+                for (var i = 0; i < _actors.Length && subjects.Count == 0; i++)
+                    if (Visible(i, t)) subjects.Add(i);
+        }
+        if (subjects.Count == 0) return camera;
+        var points = new List<Point>();
+        foreach (var i in subjects)
+        {
+            var (at, half) = Head(i, t);
+            points.Add(at with { H = at.H + half });
+            points.Add(at with { H = at.H - half });
+        }
+        for (var step = 0; step < 24; step++)
+        {
+            if (subjects.Any(i => Distance(camera.At, Head(i, t).At) < NearestHead)) { camera = Back(camera); continue; }
+            if (points.All(p => camera.Project(p) is var (x, y, depth) && depth > 0.2 && Math.Abs(x) <= SafeX && Math.Abs(y) <= SafeY)) break;
+            var aimed = Aim(camera, points);
+            var tan = 0.0;
+            foreach (var p in points)
+            {
+                var (x, y, depth) = aimed.Project(p);
+                var scale = Math.Tan(aimed.Fov * Math.PI / 360);
+                tan = depth <= 0.2 ? double.MaxValue : Math.Max(tan, Math.Max(Math.Abs(x) * scale / SafeX, Math.Abs(y) * scale / SafeY));
+            }
+            var needed = Math.Atan(tan * 1.02) * 360 / Math.PI;
+            if (needed > Math.Max(WidestFov, camera.Fov)) { camera = Back(camera); continue; }
+            camera = aimed with { Fov = Math.Max(camera.Fov, needed) };
+            break;
+        }
+        return camera;
+    }
+
+    // looks at the middle of the angles under which the points are seen
+    private static CameraPose Aim(CameraPose camera, List<Point> points)
+    {
+        double Yaw(Point p) => Math.Atan2(p.S - camera.At.S, p.F - camera.At.F);
+        double Pitch(Point p) => Math.Atan2(p.H - camera.At.H, Math.Sqrt(Math.Pow(p.F - camera.At.F, 2) + Math.Pow(p.S - camera.At.S, 2)));
+        var first = Yaw(points[0]);
+        var turns = points.Select(p => Turn(first, Yaw(p))).ToArray();
+        var yaw = first + (turns.Min() + turns.Max()) / 2;
+        var pitches = points.Select(Pitch).ToArray();
+        var pitch = (pitches.Min() + pitches.Max()) / 2;
+        var reach = Math.Max(0.5, Distance(camera.At, camera.Look));
+        var look = new Point(camera.At.F + Math.Cos(yaw) * Math.Cos(pitch) * reach, camera.At.S + Math.Sin(yaw) * Math.Cos(pitch) * reach, camera.At.H + Math.Sin(pitch) * reach);
+        return camera with { Look = look };
+    }
+
+    private static CameraPose Back(CameraPose camera)
+    {
+        double f = camera.At.F - camera.Look.F, s = camera.At.S - camera.Look.S, h = camera.At.H - camera.Look.H;
+        var length = Math.Max(1e-6, Math.Sqrt(f * f + s * s + h * h));
+        var more = 0.25 / length;
+        return camera with { At = new Point(camera.At.F + f * more, camera.At.S + s * more, camera.At.H + h * more) };
+    }
+
+    private static double Distance(Point a, Point b) => Math.Sqrt(Math.Pow(a.F - b.F, 2) + Math.Pow(a.S - b.S, 2) + Math.Pow(a.H - b.H, 2));
 
     private static Point PushOut(Point pos, Point look, Point from, double clear)
     {

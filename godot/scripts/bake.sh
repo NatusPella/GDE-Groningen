@@ -30,5 +30,6 @@ if [ "$city" = 0 ] && [ -f "$world/index-provincie.json" ]; then
     options=(--province)
 fi
 run "$DOTNET" run --project tools/Gde.Baker -c Release -- "$world" "$output" ${options[@]+"${options[@]}"}
+run bash "$GODOT_DIR/scripts/bake_interiors.sh" "$world"
 # remembered so play.sh notices when another world is chosen
 [ "$DRY_RUN" = 1 ] || echo "$world" > "$output/.source"

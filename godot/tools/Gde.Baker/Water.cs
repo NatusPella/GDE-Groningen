@@ -20,7 +20,7 @@ internal sealed partial class TileBaker
             {
                 var (from, to) = (w.Ring[i], w.Ring[(i + 1) % w.Ring.Count]);
                 var length = Vector2.Distance(from, to);
-                if (length < 0.2f) continue;
+                if (length < 0.2f || OnTileCut(from, to)) continue;
                 var outward = new Vector2((to - from).Y, -(to - from).X) / length;
                 var pieces = (int)MathF.Ceiling(length / 8);
                 for (var k = 0; k < pieces; k++)

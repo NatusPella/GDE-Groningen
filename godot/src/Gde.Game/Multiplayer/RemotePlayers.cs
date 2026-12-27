@@ -27,6 +27,9 @@ public partial class RemotePlayers : Node3D
 
     public Func<WorldPos, (double Ground, bool Water)>? Surface { get; set; }
 
+    /// <summary>The colour each player chose for their name.</summary>
+    public Gde.Moves.ColourSystem? Colours { get; set; }
+
     /// <summary>Blows, falls and postures of the others, from the events of the session.</summary>
     public void Hear(Gde.Core.IEvent happened) => Figures.Hear(happened);
 
@@ -74,6 +77,7 @@ public partial class RemotePlayers : Node3D
             shown.Name.Text = name.Length > 0 ? name : _texts[new TextKey("multiplayer.anonymous")];
 
             shown.Name.Visible = true;
+            if (Colours is { } colours) shown.Name.Modulate = new Color((uint)(colours.Of(p.Id) << 8 | 0xff));
             _shown[p.Id] = (shown.Name, at, speed, p.Position);
             Show(people, p.Id, p.Position, p.Heading, speed, CharacterAction.Move);
         }

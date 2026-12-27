@@ -18,6 +18,7 @@ public partial class Main
         hud.AddMenu("eco.menu.sale", () => Open(sale));
         hud.AddMenu("eco.menu.freight", () => Open(freight));
         hud.AddMenu("eco.menu.trade", () => Open(trade));
+        SetupFeedback(hud);
         AddChild(new FarmFieldView(session, me, () => (_originX, _originY), () => (FocusX, FocusY)) { Words = Translate });
         AddChild(new CareerFilms(session, me, Send, _hud!, Translate, () => (_originX, _originY), () => (Focus.X, Focus.Y, _heading),
             () => _ready && !_driving && !(_hud?.MenuOpen ?? false) && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false),

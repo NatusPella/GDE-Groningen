@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Vehicles;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Craft;
@@ -106,11 +107,11 @@ public partial class CraftHud : CanvasLayer
         }
         if (i.Family == VehicleFamily.Plane)
         {
-            lines.Add(Format("craft.hud.throttle", i.Throttle));
+            lines.Add(Format("craft.hud.throttle", HudText.BlockText(i.Throttle / 100.0)));
             lines.Add(Format("craft.hud.flaps", i.Flaps));
             lines.Add(this[i.GearDown ? new TextKey("craft.hud.gear_down") : new TextKey("craft.hud.gear_up")]);
         }
-        if (i.Family == VehicleFamily.Helicopter) lines.Add(Format("craft.hud.rotor", i.Rotor));
+        if (i.Family == VehicleFamily.Helicopter) lines.Add(Format("craft.hud.rotor", HudText.BlockText(i.Rotor / 100.0)));
         _panel.Text = string.Join("\n", lines);
         _warning.Text = i.Warning is { } w ? this[w] : "";
         _help.Text = this[i.Family switch
@@ -127,7 +128,7 @@ public partial class CraftHud : CanvasLayer
     {
         _horizon.Visible = false;
         _panel.Text = string.Join("\n", Format("craft.hud.altitude", Math.Round(b.Altitude)), Format("craft.hud.climb", b.Vz.ToString("+0.0;-0.0;0.0")),
-            Format("craft.hud.speed", Math.Round(Math.Sqrt(b.Vx * b.Vx + b.Vy * b.Vy) * 3.6)), Format("craft.hud.fuel", Math.Round(b.Fuel * 100)));
+            Format("craft.hud.speed", Math.Round(Math.Sqrt(b.Vx * b.Vx + b.Vy * b.Vy) * 3.6)), Format("craft.hud.fuel", HudText.BlockText(b.Fuel)));
         _warning.Text = b.Fuel < 0.15 ? this[new TextKey("craft.warn.fuel")] : "";
         _help.Text = this[new TextKey("craft.balloon.keys")];
     }
@@ -141,6 +142,20 @@ public partial class CraftHud : CanvasLayer
         if (lesson.Target() is var (tx, ty, _))
             lines.Add(Format("craft.board.distance", Math.Round(Math.Sqrt((tx - x) * (tx - x) + (ty - y) * (ty - y)))) + " · "
                 + Format("craft.hud.heading", Compass.Degrees(Math.Atan2(ty - y, tx - x))));
+        _board.Text = string.Join("\n", lines);
+    }
+
+    public void Duty(FlightDutyLeg leg, double x, double y)
+    {
+        var lines = new List<string>
+        {
+            this[new TextKey("craft.duty.title")],
+            Format("craft.duty.route", this[leg.From], this[leg.To]),
+            leg.Index < leg.Count - 1 ? Format("craft.duty.gate", leg.Index + 1, leg.Count - 1, leg.Height) : this[new TextKey("craft.duty.land")],
+            Format("craft.board.distance", Math.Round(Math.Sqrt((leg.X - x) * (leg.X - x) + (leg.Y - y) * (leg.Y - y)))) + " · "
+                + Format("craft.hud.heading", Compass.Degrees(Math.Atan2(leg.Y - y, leg.X - x))),
+            this[new TextKey("craft.duty.help")],
+        };
         _board.Text = string.Join("\n", lines);
     }
 

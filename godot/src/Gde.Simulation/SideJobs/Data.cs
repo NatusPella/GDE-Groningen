@@ -7,21 +7,25 @@ public sealed record HelpDef(int Tip = 0, int Max = 3, double Range = 8);
 
 /// <summary>One leg of a ride. At is a fixed point; otherwise a street point Dist metres from the previous one.</summary>
 public sealed record StageDef(string Label, double[]? At = null, double[]? Dist = null, double Radius = 6, double Stop = 1.5,
-    double Seconds = 0, int Count = 1, double PerLevel = 0, double Window = 0, bool Foot = false, bool Start = false);
+    double Seconds = 0, int Count = 1, double PerLevel = 0, double Window = 0, bool Foot = false, bool Start = false, double WindowPerLevel = 0);
 
 /// <summary>What wears the quality meter (starts at 100) down.</summary>
 public sealed record WearDef(double Limit = 0, double PerSecondFast = 0, double Brake = 0, double PerBrake = 0,
-    double Turn = 0, double PerTurn = 0, double PerBump = 0, double PerSecond = 0, double FailAt = 0);
+    double Turn = 0, double PerTurn = 0, double PerBump = 0, double PerSecond = 0, double FailAt = 0, double Refill = 0,
+    double LimitPerLevel = 0, double ComplaintSeconds = 0);
 
 public sealed record TipTier(double Above, int Tip);
 
 public sealed record PayDef(double Base = 0, double PerStage = 0, double PerQuality = 0, double PerMetre = 0, double PerTimeLeft = 0,
     double TipPerQuality = 0, double TipPerTimeLeft = 0, double QualityFactor = 0, double FlawlessAt = 95, TipTier[]? Tips = null);
 
-public sealed record RideDef(StageDef[] Stages, PayDef Pay, WearDef? Wear = null, double Time = 0, double TimePerStage = 0, double TimeSpeed = 0);
+public sealed record RideDef(StageDef[] Stages, PayDef Pay, WearDef? Wear = null, double Time = 0, double TimePerStage = 0, double TimeSpeed = 0,
+    double TimePerLevel = 0);
 
 public sealed record DeskDef(string Set, int Questions, double[]? NextDist = null, double PayBase = 0, double PerRight = 0, int TipAll = 0,
-    double Seconds = 0, double SecondsPerLevel = 0, int MaxWrong = 0, double Radius = 5.5, bool Score = false, int Goal = 0);
+    double Seconds = 0, double SecondsPerLevel = 0, int MaxWrong = 0, double Radius = 5.5, bool Score = false, int Goal = 0,
+    double[]? Alternate = null, double ReadSeconds = 0, int StreakTip = 0,
+    double FastTip = 0, bool Attention = false, double GiveUp = 0);
 
 /// <summary>Where a job with its own rules takes place. Points: piers; Dist: street points from one another.</summary>
 public sealed record RulesDef(double[]? Dist = null, double[][]? Points = null, double Time = 0, double TimePerStage = 0, string[]? Labels = null);
@@ -33,7 +37,7 @@ public sealed record SideJobDef(string Id, string Kind, double[] Spot, string Fa
 }
 
 /// <summary>A question: a prompt, options and the right one. Points is used by sets that collect a score instead.</summary>
-public sealed record QuestionDef(string Prompt, string[] Options, int Right = 0, string[]? Facts = null, int Points = 0, string? Reply = null);
+public sealed record QuestionDef(string Prompt, string[] Options, int Right = 0, string[]? Facts = null, int Points = 0, string? Reply = null, string? Kind = null);
 
 public sealed record Fare(string Id, string From, string[] To, bool Careful = false, bool Rush = false, bool Drunk = false);
 public sealed record NamedPoint(string Id, double X, double Y);
@@ -106,6 +110,9 @@ public sealed class SideJobData
             foreach (var s in j.Ride?.Stages ?? []) yield return s.Label;
             foreach (var l in j.Rules?.Labels ?? []) yield return l;
         }
+        for (var i = 0; i < 6; i++) yield return $"sidejobs.cabaret.act{i}";
+        for (var i = 0; i < MovingRun.Things; i++) yield return $"sidejobs.move.thing{i}";
+        for (var i = 0; i < 4; i++) yield return $"sidejobs.move.hello{i}";
         foreach (var phase in Enum.GetValues<FairPhase>()) yield return $"sidejobs.ui.fair.{phase.ToString().ToLowerInvariant()}";
         foreach (var p in Routes.Places) yield return $"sidejobs.place.{p.Id}";
         foreach (var p in Routes.Shops) yield return $"sidejobs.shop.{p.Id}";

@@ -33,6 +33,12 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
     /// <summary>Were in a shift when the game was saved and have not been told yet.</summary>
     private readonly List<PlayerId> _aborted = [];
 
+    /// <summary>What a player's name adds to or takes from the pay; set by the game.</summary>
+    public Func<PlayerId, double> Reputation { get; set; } = static _ => 1;
+
+    /// <summary>Furniture and council policy of a player; set by the module.</summary>
+    public Func<PlayerId, double> Bonus { get; set; } = static _ => 1;
+
     public string Key => "economy.jobs";
 
     private Shift? ShiftOf(PlayerId player)
@@ -138,6 +144,11 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
         switch (happened)
         {
             case JobRoundCompleted round when Find(round.Shift) is { } shift: Pay(shift, round, context); break;
+            case JobAccident hit when Find(hit.Shift) is { } shift:
+                shift.Streak /= 2;
+                var fine = Math.Min(hit.Fine, wallet.Balance(hit.Player));
+                if (fine > 0) wallet.Charge(hit.Player, fine, Texts.Fine, context);
+                break;
             case JobFailed failed when Find(failed.Shift) is { } shift: End(shift, Texts.ShiftFailed, context); break;
             case PlayerLeft left: Leave(left.Player, context); break;
             // someone who joins the session later is asked after the current round
@@ -177,30 +188,37 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
         {
             if (context.Find(player) is not { Connected: true }) continue;
             if (shift.Job.PaysAboardOnly && (round.Aboard is null || !round.Aboard.Contains(player))) continue;
+            // the farmer earns on the land, only the helpers get wages for the round
+            if (round.HelpersOnly && player == shift.Members[0]) continue;
             paid.Add(player);
         }
         var basis = Math.Max(0, round.Base);
+        // a quick round: a share of what the leader's round pays, the same for everybody like the tip
+        long tempo = 0;
+        if (round.TempoShare > 0 && paid.Count > 0 && RoundPay(paid[0], shift, basis, round.Factor) is > 0 and var leads)
+            tempo = Math.Max(1, EconomyMath.Round(leads * round.TempoShare));
         foreach (var player in paid)
         {
-            var total = EconomyMath.Round((RoundPay(player, shift, basis) + Math.Max(0, round.Tip)) * EconomyMath.GroupBonus(rules, paid.Count));
+            var total = EconomyMath.Round((RoundPay(player, shift, basis, round.Factor) + Math.Max(0, round.Tip) + tempo) * EconomyMath.GroupBonus(rules, paid.Count));
             wallet.Earn(player, total, Texts.Job, context);
             career.Add(player, shift.Job.Trade, context, rules.RoundXp + (round.Flawless ? rules.FlawlessXp : 0) + Math.Clamp(round.Xp, 0, 500), 1, shift.Job.Id);
             career.RecordRound(player, shift.Job.Id, total, shift.Streak + 1);
             context.Publish(new JobPaid(player, shift.Id, total));
         }
-        shift.Streak++;
+        shift.Streak = round.KeepsStreak ? shift.Streak + 1 : 0;
         InviteOthers(shift, context);
     }
 
     // the stack of bonuses on one round is capped at StackMax times the raw job
-    private long RoundPay(PlayerId player, Shift shift, int basis)
+    private long RoundPay(PlayerId player, Shift shift, int basis, double factor)
     {
         if (basis == 0) return 0;
         var rules = catalog.Rules.Jobs;
         var raw = basis * rules.PayMultiplier;
         var level = 1 + rules.LevelBonus * (career.JobLevel(player, shift.Job.Id) - 1);
         var streak = 1 + rules.StreakBonus * Math.Min(shift.Streak, rules.StreakMax);
-        var stacked = career.Pay(player, shift.Job.Trade, Math.Max(1, EconomyMath.Round(raw * level * streak)));
+        var extra = factor * Bonus(player) * Reputation(player);
+        var stacked = career.Pay(player, shift.Job.Trade, Math.Max(1, EconomyMath.Round(raw * level * streak * extra)));
         return Math.Max(1, Math.Min(stacked, EconomyMath.Round(raw * rules.StackMax)));
     }
 

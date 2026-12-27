@@ -84,4 +84,13 @@ public sealed class FootballCareer
     public Knockout? Cup, Europe;
     public bool EuropeNext;
     public int SeasonGoals, Unbeaten, Cups, TipSeason;
+    public bool Captain, Trainer, Bid, Moved, Trained;
+    public int Promotions, RankSeen, Beats, SportsSeason;
+    /// <summary>Seasons left on the contract of a signed player.</summary>
+    public Dictionary<string, int> Contracts { get; } = [];
+    /// <summary>The transfers of the other clubs.</summary>
+    public Dictionary<string, List<SquadPlayer>> Imports { get; } = [];
+    public HashSet<string> Gone { get; } = [];
+    /// <summary>A player another club offers this one; kept in the save, so a guest sees it too.</summary>
+    public ClubOffer? Incoming;
 }

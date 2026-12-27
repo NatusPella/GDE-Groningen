@@ -112,6 +112,13 @@ internal static class StoryProps
                 Rod(0.27f, 0.06f, 0, 0.71f, 0, White);
                 Ball(0.16f, 0, 0.93f, 0, Gold, 1.25f);
                 break;
+            case StoryPropKind.Container or StoryPropKind.ShortContainer:
+                var length = kind == StoryPropKind.Container ? 12.2f : 6.1f;
+                var paint = kind == StoryPropKind.Container ? 0x2d6a86 : 0xb8703a;
+                Box(length, 2.5f, 2.44f, 0, 1.25f, 0, paint);
+                // the ribs, so that a long box reads as a sea container
+                for (var i = 1; i < length; i += 2) Box(0.12f, 2.3f, 2.52f, i - length / 2, 1.25f, 0, Dark);
+                break;
             case StoryPropKind.Flag:
                 Rod(0.04f, 2.4f, 0, 1.2f, 0, White);
                 Ball(0.07f, 0, 2.45f, 0, Gold);

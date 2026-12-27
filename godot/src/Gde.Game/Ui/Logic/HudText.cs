@@ -1,3 +1,4 @@
+
 namespace Gde.Ui;
 
 /// <summary>A key and what it does, for a little cap with one word.</summary>
@@ -9,6 +10,23 @@ public readonly record struct KeyHint(string Keys, string Word);
 /// </summary>
 public static class HudText
 {
+    // the same gear tops as the engine sound of the JavaScript game (hud_panel.js, fallbackEngine)
+    private static readonly double[] GearTops = [0.15, 0.3, 0.48, 0.7, 1.05];
+
+    /// <summary>The gear (1 to 5, 0 is reverse) and the share of the rev arc, from the speed alone.</summary>
+    public static (int Gear, double Revs) Engine(double speed, double topSpeed)
+    {
+        if (speed < -0.2) return (0, (1500 + Math.Min(1, -speed / 6) * 2500) / RevsFull);
+        var share = Math.Abs(speed) / (topSpeed > 0 ? topSpeed : 30);
+        var gear = 0;
+        while (gear < GearTops.Length - 1 && share > GearTops[gear]) gear++;
+        var revs = Math.Max(900, RedLine * 0.93 * share / GearTops[gear]);
+        return (gear + 1, Math.Min(1, revs / RevsFull));
+    }
+
+    // the arc ends a little past the red line, which sits at 85%
+    private const double RedLine = 7000, RevsFull = RedLine / 0.85;
+
     /// <summary>More stages than this is no row of dots any more (hudgoal.js MAX_DOTS).</summary>
     public const int MaxDots = 12;
     /// <summary>Closer than this the goal bar shows no distance and no arrow.</summary>
@@ -55,6 +73,13 @@ public static class HudText
     {
         var f = Math.Clamp(fraction, 0, 1);
         return f > 0 ? Math.Max(1, (int)Math.Round(f * total, MidpointRounding.AwayFromZero)) : 0;
+    }
+
+    /// <summary>The same blocks inside a line of text, where a menu or the HUD never shows a percentage.</summary>
+    public static string BlockText(double fraction, int total = 5)
+    {
+        var filled = Blocks(fraction, total);
+        return new string('■', filled) + new string('□', total - filled);
     }
 
     /// <summary>The direction arrow in whole steps of 15 degrees, so it is rarely redrawn (hudgoal.js goalBearing).</summary>

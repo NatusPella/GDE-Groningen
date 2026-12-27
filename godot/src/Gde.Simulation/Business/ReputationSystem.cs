@@ -6,8 +6,8 @@ namespace Gde.Business;
 
 /// <summary>
 /// One name per player from 0 to 100. A high name gives a discount in shops and better paid jobs, a low one more police
-/// attention and worse pay. The discount is paid back after a purchase and the job factor is settled after the wage, so
-/// the economy does not need to know about reputation.
+/// attention and worse pay. The discount is paid back after a purchase; the job system
+/// asks for the pay factor.
 /// </summary>
 public sealed class ReputationSystem(BusinessCatalog catalog, IWallet wallet) : ISystem
 {
@@ -115,14 +115,8 @@ public sealed class ReputationSystem(BusinessCatalog catalog, IWallet wallet) : 
                 if (w.Stars > state.Stars) Adjust(w.Player, _rules.Star, context);
                 state.Stars = w.Stars;
                 break;
-            case JobPaid p:
-                var bonus = EconomyMath.Round(p.Amount * (JobFactor(p.Player) - 1));
-                if (bonus > 0) wallet.Earn(p.Player, bonus, Texts.Reputation, context);
-                else if (bonus < 0) wallet.Charge(p.Player, -bonus, Texts.Reputation, context);
-                break;
-            case JobEnded e when e.Reason != Economy.Texts.ShiftFailed:
-                foreach (var member in e.Members) Adjust(member, _rules.Job, context);
-                break;
+            // every paid round counts; the factor on the pay itself is applied by the job system, inside its cap
+            case JobPaid p: Adjust(p.Player, _rules.Job, context); break;
             case ItemBought b:
                 var discount = b.Price - DiscountedPrice(b.Player, b.Price);
                 if (discount > 0) wallet.Earn(b.Player, discount, Texts.Reputation, context);

@@ -18,9 +18,11 @@ public sealed partial class InteriorView : Node3D
     public InteriorPlan Plan { get; }
     public InteriorFloors Floors { get; }
 
-    public InteriorView(InteriorPlan plan, PlanTable table, InteriorFloors floors)
+    private readonly BakedStore? _store;
+
+    public InteriorView(InteriorPlan plan, PlanTable table, InteriorFloors floors, BakedStore? store = null)
     {
-        (Plan, Floors, _table) = (plan, floors, table);
+        (Plan, Floors, _table, _store) = (plan, floors, table, store);
         _rooms = new MeshInstance3D?[floors.Levels.Length];
         _walkers = new InteriorWalkers?[floors.Levels.Length];
         // the leaf hangs just outside the facade, hinged at its left side
@@ -45,11 +47,17 @@ public sealed partial class InteriorView : Node3D
         if (_rooms[_level] is null)
         {
             var room = new Node3D();
-            var mesh = new MeshInstance3D { Mesh = InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level) };
+            var mesh = new MeshInstance3D
+            {
+                Mesh = Plan.Baked is { } baked && _store is not null
+                    ? InteriorMesh.Boxes(BakedBoxes.Build(baked, baked.Levels[_level], _store.Shape))
+                    : InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level),
+            };
             AddChild(mesh);
             _rooms[_level] = mesh;
             _walkers[_level] = new InteriorWalkers(Layout, Plan.Seed + (ulong)_level);
-            if (Floors.Way != WayUp.None) mesh.AddChild(WayMesh());
+            // a baked room has its own stairs and lift
+            if (Floors.Way != WayUp.None && Plan.Baked is null) mesh.AddChild(WayMesh());
         }
         for (var i = 0; i < _rooms.Length; i++)
             if (_rooms[i] is { } mesh) mesh.Visible = i == _level;
@@ -76,12 +84,12 @@ public sealed partial class InteriorView : Node3D
     }
 
     /// <summary>Puts the node in the scene: the door frame relative to the floating origin.</summary>
-    public void Place(double originX, double originY)
+    public void Place(double originX, double originY, double floor)
     {
         var f = Plan.Frame;
         Transform = new Transform3D(
             new Basis(new Vector3((float)f.Tx, 0, (float)f.Ty), Vector3.Up, new Vector3((float)-f.Nx, 0, (float)-f.Ny)),
-            new Vector3((float)(f.Ox - originX), 0.02f, (float)(f.Oy - originY)));
+            new Vector3((float)(f.Ox - originX), (float)floor + 0.02f, (float)(f.Oy - originY)));
     }
 
     public void Sync(InteriorSystem system, bool doorOpen, bool showViolence)

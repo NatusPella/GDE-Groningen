@@ -28,7 +28,7 @@ public sealed class CarillonRun : ActivityRun
     private int _wrong, _missed;
     private readonly CarillonJudge _difficulty;
 
-    private sealed record CarillonJudge(ActivityDefinition Definition, Difficulty Difficulty);
+    private sealed record CarillonJudge(ActivityDefinition Definition, double Factor);
 
     public IReadOnlyList<Note> Notes => _notes;
     public double Time => _time;
@@ -37,7 +37,7 @@ public sealed class CarillonRun : ActivityRun
 
     public CarillonRun(RunSetup setup)
     {
-        _difficulty = new(setup.Definition, setup.Difficulty);
+        _difficulty = new(setup.Definition, setup.TargetFactor);
         var (bpm, text) = Tunes[setup.Option];
         var parts = text.Split(' ');
         _notes = new Note[parts.Length];
@@ -82,6 +82,6 @@ public sealed class CarillonRun : ActivityRun
         var accuracy = _value / _notes.Length;
         var score = accuracy - _wrong * 0.005;
         // letting the tune play out untouched earns nothing
-        Finish(score, failed: accuracy < CountsAt && _difficulty.Definition.MedalFor(score, _difficulty.Difficulty) == 0);
+        Finish(score, failed: accuracy < CountsAt && _difficulty.Definition.MedalFor(score, _difficulty.Factor) == 0);
     }
 }

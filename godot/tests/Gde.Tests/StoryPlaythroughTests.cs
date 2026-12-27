@@ -106,7 +106,7 @@ public static class StoryPlaythroughTests
             Sim.Add(Vehicles);
             Police = new PoliceSystem(Economy.Wallet);
             Sim.Add(Police);
-            Jobs = SideJobsModule.AddTo(Sim, SideJobData.Load(Path.Combine(data, "sidejobs")), new Streets(Clock), catalog.Rules.Jobs.PayMultiplier);
+            Jobs = SideJobsModule.AddTo(Sim, SideJobData.Load(Path.Combine(data, "sidejobs")), new Streets(Clock));
             Activities = new ActivitySystem(ActivityData.Load(Path.Combine(data, "activities")), Economy.Wallet);
             Sim.Add(Activities);
             Trains = new TrainSystem(Shuttle(), Clock, Economy.Wallet);
@@ -285,7 +285,8 @@ public static class StoryPlaythroughTests
 
         private void SideJob(string job)
         {
-            if (Riding is not null) Leave();
+            // the loaded van has to be driven, so the bot stays in it
+            if (Riding is not null && Jobs.RunOf(One) is not MovingRun { Stage: MovingRun.Phase.Drive }) Leave();
             if (Jobs.Data.Jobs[job].Night) Night();
             if (!Jobs.Describe(One, _view) || _view.Job != job)
             {
@@ -347,6 +348,14 @@ public static class StoryPlaythroughTests
                 case WatchRun w:
                     var (low, high) = WatchRun.Band(100 - _view.TimeLeft!.Value);
                     if (w.Volume != (low + high) / 2) Send(new SideJobAdjust(One, (low + high) / 2 - w.Volume));
+                    break;
+                case MovingRun m when m.Stage == MovingRun.Phase.Drive:
+                    if (_session is null) Send(new MoveCommand(One, m.New, 0));
+                    else if (Vehicles.Vehicles.FirstOrDefault(v => v.Spec.Id == Jobs.Data.Jobs[job].Vehicle) is { } van && Board(van.Id))
+                        (Riding!.X, Riding.Y) = (m.New.X, m.New.Y);
+                    break;
+                case MovingRun or DepotRun:
+                    if (_view.Marker is { } spot) { Go(spot); if (spot.DistanceTo(at) < 1) Send(new SideJobAct(One)); }
                     break;
                 case PaperRun:
                     if (_view.Marker is { } box) { Go(box); if (box.DistanceTo(at) < 0.5) Send(new SideJobAct(One)); }
@@ -506,6 +515,13 @@ public static class StoryPlaythroughTests
                 case StageKind.Scene:
                     foreach (var scene in run.Playing) Send(new SceneFinished(One, scene));
                     break;
+                case StageKind.Hold when Story.World.Heist?.PanelOf(One) is { } panel && stage.At!.Contains(Me.Position):
+                    // the night at the museum: press on the needle, turn the dial to the number and press
+                    if (panel.Game == HeistGame.Dial)
+                        Send(panel.Dial == HeistSystem.DialTarget(panel.Done) ? new StoryAct(One) : new ChooseOption(One, 1));
+                    else if (Story.World.Describe(One, Sim.TickCount, Guide, Me.Position) && Guide.Meter is { } needle && needle >= Guide.ZoneFrom && needle <= Guide.ZoneTo)
+                        Send(new StoryAct(One));
+                    break;
                 case StageKind.Goto or StageKind.Hold:
                     var area = stage.At!;
                     // in the searchlight's reach the bot stays low, as a player would
@@ -579,6 +595,21 @@ public static class StoryPlaythroughTests
         Check.Equal("", string.Join("; ", StoryWorldData.Load(Data()).Validate(StoryContent.Load(Path.Combine(Data(), "story")))), "without provider");
 
     [Test]
+    public static void AChaseKeepsItsRoadClearFromTheStartOfTheMission()
+    {
+        var game = new Game();
+        foreach (var id in new[] { "M07", "M14" })
+        {
+            game = new Game();
+            var run = game.Reach(id, 1);
+            var path = game.World.Tasks[$"{id}:2"].Path;
+            game.Step(2);
+            Check.That(game.Story.World.KeepClear(path[10].X, path[10].Y), $"{run.Step.Id}: the route is free");
+            Check.That(!game.Story.World.KeepClear(path[10].X + 500, path[10].Y + 500), "elsewhere people keep parking");
+        }
+    }
+
+    [Test]
     public static void TheWholeStoryCanBePlayedToTheEnd()
     {
         PlayThrough(new Game());
@@ -597,7 +628,7 @@ public static class StoryPlaythroughTests
         {
             var main = story.CurrentStep(One);
             var end = main is null ? content.Steps.Length : content.IndexOf(main.Id);
-            var side = content.Steps.Take(end).FirstOrDefault(s => s.Optional && !story.IsDone(One, s.Id));
+            var side = content.Steps.Take(end).FirstOrDefault(s => s.Optional && !s.Side && !story.IsDone(One, s.Id));
             var step = side ?? main;
             if (step is null) break;
             if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, side.Id));
@@ -608,7 +639,7 @@ public static class StoryPlaythroughTests
             played++;
             if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"{step.Id} {(game.Sim.TickCount - started) / 30.0:0}s");
         }
-        Check.Equal(content.Steps.Length, played + skipped, "steps played");
+        Check.Equal(content.Steps.Count(s => !s.Side), played + skipped, "steps played");
         // in the real world the bot may wreck a car on the way; trying again then has to work, which the count above shows
         if (!game.Real) Check.Equal("", string.Join("; ", game.Failures), "failed missions on the way");
     }

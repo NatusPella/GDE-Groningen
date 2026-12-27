@@ -1,0 +1,22 @@
+{
+ "M01": [{"text": "story.world.beat.M01.0", "time": 75}],
+ "M02": [{"text": "story.world.beat.M02.0", "stage": 1, "delay": 5}],
+ "M03": [{"text": "story.world.beat.M03.0", "stage": 4, "delay": 3}],
+ "M04": [{"text": "story.world.beat.M04.0", "time": 50}],
+ "M05": [{"text": "story.world.beat.M05.0", "stage": 1, "count": 3, "delay": 1}],
+ "M06": [{"text": "story.world.beat.M06.0", "time": 100}],
+ "M07": [{"text": "story.world.beat.M07.0", "stage": 1, "delay": 20}],
+ "M08": [{"text": "story.world.beat.M08.0", "time": 45}],
+ "M09": [{"text": "story.world.beat.M09.0", "stage": 2, "delay": 3}],
+ "M10": [{"text": "story.world.beat.M10.0", "stage": 2, "delay": 6}],
+ "M11": [{"text": "story.world.beat.M11.0", "stage": 4, "delay": 4}],
+ "M13": [{"text": "story.world.beat.M13.0", "stage": 2, "delay": 3.5}, {"text": "story.world.beat.M13.1", "stage": 2, "delay": 7}, {"text": "story.world.beat.M13.2", "stage": 4, "delay": 2.5}, {"text": "story.world.beat.M13.3", "stage": 4, "delay": 5}],
+ "M14": [{"text": "story.world.beat.M14.0", "stage": 2, "delay": 14}, {"text": "story.world.beat.M14.1", "stage": 2, "delay": 55}],
+ "M15": [{"text": "story.world.beat.M15.0", "stage": 1, "delay": 5}, {"text": "story.world.beat.M15.1", "stage": 2, "delay": 8}, {"text": "story.world.beat.M15.2", "stage": 2, "delay": 22}, {"text": "story.world.beat.M15.3", "stage": 2, "delay": 34}, {"text": "story.world.beat.M15.4", "stage": 3, "delay": 2}, {"text": "story.world.beat.M15.5", "stage": 3, "delay": 16}],
+ "M17": [{"text": "story.world.beat.M17.0", "stage": 3, "delay": 9}, {"text": "story.world.beat.M17.1", "stage": 4, "delay": 12}, {"text": "story.world.beat.M17.2", "stage": 5, "delay": 8}],
+ "M18": [{"text": "story.world.beat.M18.0", "stage": 6, "delay": 5}, {"text": "story.world.beat.M18.1", "stage": 9, "delay": 3}],
+ "M19": [{"text": "story.world.beat.M19.0", "stage": 2, "delay": 18}, {"text": "story.world.beat.M19.1", "stage": 2, "delay": 60}],
+ "M20": [{"text": "story.world.beat.M20.0", "stage": 2, "delay": 4}, {"text": "story.world.beat.M20.1", "stage": 4, "delay": 3.5}, {"text": "story.world.beat.M20.2", "stage": 10, "delay": 3}, {"text": "story.world.beat.M20.3", "stage": 14, "delay": 3}],
+ "M21": [{"text": "story.world.beat.M21.0", "stage": 1, "delay": 10}],
+ "M27": [{"text": "story.world.beat.M27.0", "stage": 1, "delay": 3}, {"text": "story.world.beat.M27.1", "stage": 2, "delay": 3}]
+}

@@ -76,6 +76,7 @@ public partial class Main
             return true;
         }
         if (PressMoves(happened)) return true;
+        if (_arena!.Press(happened, !_driving && !Carried)) return true;
         if (_driving && MyVehicle is { } mine)
         {
             if (Is("vehicle_trailer"))

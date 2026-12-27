@@ -74,7 +74,9 @@ public sealed class TimetableRun(SideJobDef def) : JobRun(def)
         var n = Stops(c).Length;
         if (_next <= n) { Schedule(c); return; }
         var clean = _onTime >= n && _lateMax <= LateOk && _early == 0;
-        Complete(n * 11 + _onTime * 5, (_comfort >= 80 ? 15 : _comfort >= 50 ? 5 : 0) + HelpTip, clean, clean ? Texts.BusClean : Texts.Done);
+        // the line service is paid for the planned time, less for late stops and a rough ride (game/js/lijnloon.js)
+        var pay = Def.Id == "lijn" ? _due * 0.2 * (0.4 + 0.6 * _onTime / n) * (0.7 + 0.3 * _comfort / 100) : n * 11 + _onTime * 5;
+        Complete(pay, (_comfort >= 80 ? 15 : _comfort >= 50 ? 5 : 0) + HelpTip, clean, clean ? Texts.BusClean : Texts.Done);
     }
 
     // the helper gets the travellers aboard at a halt with the doors open

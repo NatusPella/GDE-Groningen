@@ -3,6 +3,7 @@ using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Game.Ui;
 using Gde.Net;
+using Gde.Ui;
 using Gde.World;
 using Godot;
 
@@ -62,6 +63,13 @@ public partial class NavigationUi : CanvasLayer
 
     public List<(WorldPos Where, string Label)> Markers => _state.Markers;
 
+    /// <summary>The next corner of the route, while driving.</summary>
+    public (double Metres, int Way)? Turn => _state.Mode == TravelMode.Car && _state.TurnCount > 0 && _state.Turns[0] is { Metres: <= 600 } turn
+        ? (turn.Metres, turn.Kind is TurnKind.Left or TurnKind.SharpLeft ? -1 : 1) : null;
+
+    /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
+    public string AreaName => _minimap.AreaName;
+
     /// <summary>The story's goal: on both maps, with the route to it while no own waypoint is set.</summary>
     public WorldPos? Objective { set => _state.Objective = value; }
 
@@ -89,7 +97,7 @@ public partial class NavigationUi : CanvasLayer
         root.AddChild(_phone);
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
-        _map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
+        _map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
         _phone.Command += command => Command?.Invoke(command);
         _minimap.Tapped += () =>
         {
@@ -177,7 +185,7 @@ public partial class NavigationUi : CanvasLayer
         var map = new MapScreen(_state, _texts, true) { Rides = _map.Rides };
         map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
-        map.TravelProposed += topic => Command?.Invoke(new ProposeGroupVoteCommand(_state.Me, topic));
+        map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
         if (_state.Sites is not null) map.BuildLegend();
         map.Open();
         return map;

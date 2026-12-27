@@ -209,15 +209,15 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
             case FarmTask.Sow:
                 (f.Crop, f.Sowing, f.SownTick, f.Manure, f.Sprayed) = (crop, quality, context.Tick, 0, 0);
                 break;
-            case FarmTask.Fertilise:
-                f.Manure = quality;
-                f.Exhaustion = Math.Max(0, f.Exhaustion - 0.03);
-                break;
             case FarmTask.Cultivate:
                 f.Cultivated = quality;
                 break;
             case FarmTask.Spray:
                 f.Sprayed = quality;
+                break;
+            case FarmTask.Fertilise:
+                f.Manure = quality;
+                f.Exhaustion = Math.Max(0, f.Exhaustion - 0.03);
                 break;
             default:
                 Harvest(Get(work.Player), f, land, quality, context.Tick);

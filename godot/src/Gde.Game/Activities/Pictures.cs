@@ -59,6 +59,7 @@ internal static class Pictures
         var (ex, ey) = At(lie.X + Math.Cos(aim.Yaw) * span * 0.2, lie.Y + Math.Sin(aim.Yaw) * span * 0.2);
         p.Line(lx, ly, ex, ey, Accent);
         p.Bar(0.05, 0.93, 0.5, aim.Power, Accent);
+        SportPictures.Strike(p, aim);
         if (run is DiscGolfRun) p.Bar(0.65, 0.93, 0.3, (aim.Release + 1) / 2, Colors.White);
     }
 
