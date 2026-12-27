@@ -38,6 +38,7 @@ public partial class Main
     private AudioDirector? _audio;
     private Dialogue _dialogue = null!;
     private CutsceneDirector? _director;
+    private readonly FilmCurtain _curtain = new();
     private CombatView? _combat;
     private ServicesView? _servicesView;
     private ActivitiesView? _activities;
@@ -252,16 +253,17 @@ public partial class Main
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
         };
-        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!,
+        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.Finished += scene => Send(new SceneFinished(Me, scene));
-        _director.SoundRequested += sound => _audio?.PlayFx(sound);
+        _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
         {
             if (!filming) _camera.MakeCurrent();
-            // a film has the screen to itself
+            // a film has the screen to itself: only its own layer and the subtitles stay
             _hud!.Dashboard(!filming);
-            if (_nav is not null) _nav.Visible = !filming;
+            if (filming) _curtain.Close(this, _director.Overlay, _hud);
+            else _curtain.Open();
         };
         AddChild(_director);
     }
@@ -341,7 +343,8 @@ public partial class Main
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
-        if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
+        if (_director?.Filming ?? false) _curtain.Hold();
+        else if (_nav is not null) _nav.Visible = !screen && !_photo.Active;
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
     }
 }

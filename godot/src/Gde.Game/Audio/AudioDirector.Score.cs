@@ -22,6 +22,11 @@ public sealed partial class AudioDirector
     /// <summary>The loop playing now, null when the radio has the music.</summary>
     public string? Music => _scoreKey;
 
+    /// <summary>What radio and score keep while a film plays: 1 is everything.</summary>
+    public double FilmMusic { get; set; } = 1;
+
+    private double _filmKeep = 1;
+
     private void SetupScore(string data)
     {
         _score = ScoreData.Parse(File.ReadAllText(Path.Combine(data, "score.json")));
@@ -109,6 +114,8 @@ public sealed partial class AudioDirector
         }
         // the radio stays away while one loop hands over to the next
         _radioCover = Math.Clamp(_radioCover + delta / (_scoreKey is not null ? ScoreFadeIn : -ScoreFadeOut), 0, 1);
-        BusLevel(_scoreBus, Mix.Music * _music * ScoreLevel * Mix.MusicDuck(_speechLevel));
+        // a film turns the music down or away; the opening theme is the film's own
+        _filmKeep = Math.Clamp(_filmKeep + Math.Sign(FilmMusic - _filmKeep) * Math.Min(Math.Abs(FilmMusic - _filmKeep), delta / 0.6), 0, 1);
+        BusLevel(_scoreBus, Mix.Music * _music * ScoreLevel * Mix.MusicDuck(_speechLevel) * (_theme ? 1 : _filmKeep));
     }
 }
