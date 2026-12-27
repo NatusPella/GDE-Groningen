@@ -100,7 +100,7 @@ public sealed partial class PoliceSystem : ISystem
         if (file.Stars == 0) (file.Breath, file.Tired) = (Rules.BreathMax, false);
         else if (file.Tired)
         {
-            file.Breath = Math.Min(Rules.BreathMax, file.Breath + Rules.BreathTiredRegen * context.Delta);
+            file.Breath = Math.Min(Rules.BreathMax, file.Breath + Rules.BreathTiredRecovery * context.Delta);
             if (file.Breath >= Rules.BreathRecover) file.Tired = false;
         }
         else if (file.Speed >= Rules.GrabMinSpeed && !_surroundings.InVehicle(file.Player))
@@ -108,7 +108,7 @@ public sealed partial class PoliceSystem : ISystem
             file.Breath = Math.Max(0, file.Breath - context.Delta);
             if (file.Breath <= 0) file.Tired = true;
         }
-        else file.Breath = Math.Min(Rules.BreathMax, file.Breath + Rules.BreathRegen * context.Delta);
+        else file.Breath = Math.Min(Rules.BreathMax, file.Breath + Rules.BreathRecovery * context.Delta);
         if (tired != file.Tired) context.Publish(new PlayerWinded(file.Player, file.Tired));
     }
 

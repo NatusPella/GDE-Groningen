@@ -102,7 +102,7 @@ public static class PoliceRules
 
     // on foot (police/copfoot.js): a grab slows you, breath runs out only while wanted
     public const double GrabReach = 1.2, GrabMinSpeed = 3.6, StumbleSeconds = 1.2, StumbleFactor = 0.4, GrabPause = 6;
-    public const double BreathMax = 4.5, BreathRegen = 0.7, BreathTiredRegen = 0.5, BreathRecover = 2, TiredPace = 4.2;
+    public const double BreathMax = 4.5, BreathRecovery = 0.7, BreathTiredRecovery = 0.5, BreathRecover = 2, TiredPace = 4.2;
 
     // roadblocks (police.js tryRoadblock)
     public const double RoadblockSpacing = 4.2, RoadblockExtraChance = 0.5, RoadblockExtraBack = 5.5, FastRoadMps = 14, MainRoadMps = 22;
