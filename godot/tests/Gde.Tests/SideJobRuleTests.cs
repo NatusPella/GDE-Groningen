@@ -174,6 +174,16 @@ public static class MachinistTests
     }
 
     [Test]
+    public static void FreightFinesAndConvoyBonus()
+    {
+        Check.Equal(0, Gde.SideJobs.FreightRun.SpeedFine(20.8, 19), "ten percent is free");
+        Check.Equal(40 + 24, Gde.SideJobs.FreightRun.SpeedFine(22.9, 19), "over");
+        Check.Equal(0, Gde.SideJobs.FreightRun.SpeedFine(30, Gde.SideJobs.FreightRun.LoadLimit("cold")), "no limit");
+        Check.Equal(0, Gde.SideJobs.FreightRun.Convoy(1000, 29, 30), "too short together");
+        Check.Equal(60, Gde.SideJobs.FreightRun.Convoy(1000, 50, 100), "half the time together");
+    }
+
+    [Test]
     public static void WaitingAtARedSignalDoesNotAllocate()
     {
         var service = TrainService.Start([new("H1", 1000), new("H2", 2000)], 0, 39, 0)!;

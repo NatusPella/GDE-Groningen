@@ -23,6 +23,14 @@ public static class SideJobTests
     private sealed class Streets : ISideJobWorld
     {
         public double Hour { get; set; } = 12;
+        public bool Rigs;
+        public double Heading, Speed;
+        public bool HasRigs => Rigs;
+        public bool TryRig(PlayerId player, out double heading, out double speed)
+        {
+            (heading, speed) = (Heading, Speed);
+            return Rigs;
+        }
     }
 
     private sealed class Game
@@ -124,6 +132,18 @@ public static class SideJobTests
                 case WatchRun w:
                     var (low, high) = WatchRun.Band(100 - View.TimeLeft!.Value);
                     if (w.Volume != (low + high) / 2) Sim.Enqueue(new SideJobAdjust(p, (low + high) / 2 - w.Volume));
+                    break;
+                case MovingRun m:
+                    if (m.Stage == MovingRun.Phase.Drive)
+                    {
+                        var left = m.New.DistanceTo(at);
+                        var step = Math.Min(0.3, left);
+                        if (left > 0.5) Move(p, new WorldPos(at.X + (m.New.X - at.X) / left * step, at.Y + (m.New.Y - at.Y) / left * step));
+                    }
+                    else if (View.Marker is { } door) { Go(door); if (door.DistanceTo(at) < 0.5) Sim.Enqueue(new SideJobAct(p)); }
+                    break;
+                case DepotRun:
+                    if (View.Marker is { } bike) { Go(bike); if (bike.DistanceTo(at) < 0.5) Sim.Enqueue(new SideJobAct(p)); }
                     break;
                 case PaperRun:
                     if (View.Marker is { } box) { Go(box); if (box.DistanceTo(at) < 0.5) Sim.Enqueue(new SideJobAct(p)); }
@@ -265,6 +285,28 @@ public static class SideJobTests
         for (var i = 0; i < 10; i++) Check.That(taxi.PlayUntilPaid(), "ride " + i + " " + taxi.Last<SideJobNotice>()?.Text.Id);
         taxi.Step(3);
         Check.That(taxi.Events.OfType<SharedReward>().Any(r => r.Amount == 30), "milestone of ten rides");
+    }
+
+    [Test]
+    public static void ATrailerIsBackedUpToAndFoldsWhenPushedWrong()
+    {
+        var game = new Game();
+        game.World.Rigs = true;
+        game.Start("vracht");
+        var run = (FreightRun)game.Jobs.RunOf(One)!;
+        game.Step(2);
+        var hitch = new WorldPos(run.Trailer.X + FreightRun.KingpinBack, run.Trailer.Y);
+        game.Move(One, new WorldPos(run.Trailer.X + 6, run.Trailer.Y));
+        game.Step(3);
+        Check.Equal(FreightRun.Phase.Couple, run.Stage, "driving over it is not coupling");
+        game.Move(One, hitch);
+        game.Step(3);
+        Check.Equal(FreightRun.Phase.Load, run.Stage, "backed under the trailer");
+        game.Step(60 * 30);
+        Check.Equal(FreightRun.Phase.Haul, run.Stage, "loaded");
+        (game.World.Heading, game.World.Speed) = (0.3, -5);
+        game.Step(60 * 8);
+        Check.That(run.Jackknifed || game.Events.OfType<SideJobNotice>().Any(n => n.Text == SideJobs.Texts.Jackknife), "reversing with a bend folds it");
     }
 
     [Test]

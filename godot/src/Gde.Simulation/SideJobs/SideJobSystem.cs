@@ -244,6 +244,26 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
             if (s.Run.Outcome is { } outcome) Report(s, outcome, context);
             else if (s.Elapsed >= length + 90) Over(s, context);
         }
+        Convoys(context.Delta);
+    }
+
+    // haulers of different shifts driving together earn a convoy bonus each
+    private void Convoys(double delta)
+    {
+        for (var i = 0; i < _shifts.Count; i++)
+        {
+            var mine = _shifts[i];
+            if (mine.Closing || mine.Between || mine.Run is not FreightRun { Hauling: true } run || mine.Context.Speed < 1) continue;
+            for (var j = 0; j < _shifts.Count; j++)
+            {
+                var other = _shifts[j];
+                if (j == i || other.Closing || other.Between || other.Run is not FreightRun || other.Context.Speed < 1) continue;
+                if (Math.Abs(other.Context.Speed - mine.Context.Speed) > FreightRun.ConvoySpeed
+                    || other.Context.LeaderPosition.DistanceTo(mine.Context.LeaderPosition) > FreightRun.ConvoyRange) continue;
+                run.Accompanied(delta);
+                break;
+            }
+        }
     }
 
     // on foot and far from the vehicle for too long ends the shift

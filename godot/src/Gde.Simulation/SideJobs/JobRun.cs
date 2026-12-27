@@ -87,6 +87,8 @@ public abstract class JobRun(SideJobDef def)
         "freight" => new FreightRun(def),
         "timetable" => new TimetableRun(def),
         "ride" => new RideRun(def),
+        "moving" => new MovingRun(def),
+        "depot" => new DepotRun(def),
         "rules" => new RuleRun(def),
         "desk" => new DeskRun(def, data.Questions[def.Desk!.Set], data.FlavorOf(def.Id).Verdicts),
         "rhythm" => new RhythmRun(def),

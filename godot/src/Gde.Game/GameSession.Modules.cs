@@ -106,7 +106,10 @@ public sealed partial class GameSession
         Simulation.Add(Interiors);
 
         SideJobs = SideJobHost.AddTo(Simulation, Economy, Vehicles, dataDirectory,
-            new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel),
+            new ProvinceSideJobWorld(index, () => Clock.Hour, () => Weather.In(Gde.Environment.Region.Stad).Wet > 0.2, Economy.Career.JobLevel)
+            {
+                Rig = p => Vehicles.VehicleOf(p) is { } v ? (v.Heading, v.Speed) : null,
+            },
             player => Story.MissionOf(player) is not null);
 
         PlaceCatalog = PlaceCatalog.Load(Data("places"));

@@ -108,6 +108,8 @@ public sealed class SideJobData
             foreach (var l in j.Rules?.Labels ?? []) yield return l;
         }
         for (var i = 0; i < 6; i++) yield return $"sidejobs.cabaret.act{i}";
+        for (var i = 0; i < MovingRun.Things; i++) yield return $"sidejobs.move.thing{i}";
+        for (var i = 0; i < 4; i++) yield return $"sidejobs.move.hello{i}";
         foreach (var phase in Enum.GetValues<FairPhase>()) yield return $"sidejobs.ui.fair.{phase.ToString().ToLowerInvariant()}";
         foreach (var p in Routes.Places) yield return $"sidejobs.place.{p.Id}";
         foreach (var p in Routes.Shops) yield return $"sidejobs.shop.{p.Id}";
