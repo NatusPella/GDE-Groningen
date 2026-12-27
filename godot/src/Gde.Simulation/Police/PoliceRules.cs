@@ -36,6 +36,7 @@ public static class PoliceRules
     public const double SearchMinRadius = 25;
     public const double SwapCooldown = 60;
     public const double DisguiseCooldown = 60;
+    public const double ResprayCooldown = 120;
     public const double MismatchDecay = 2.5;
 
     public const double SeeRangeCar = 55, SeeRangeFoot = 32, HeliSeeRadius = 14;

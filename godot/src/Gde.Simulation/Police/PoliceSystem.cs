@@ -1,6 +1,7 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Economy;
 using Gde.Wardrobe;
 using Gde.Story;
 using Gde.Pedestrians;
@@ -48,6 +49,13 @@ public sealed partial class PoliceSystem : ISystem
         var need = f.BustMode == 2 ? Rules.CarBustTime : Rules.FootBustTime;
         return new PoliceStatus(f.Stars, phase, f.LastSeen, f.SearchCenter, f.SearchRadius, cooldown, f.BustMode == 0 ? 0 : Math.Min(1, f.BustTime / need));
     }
+
+    /// <summary>An officer can see this spot right now.</summary>
+    public bool Watching(WorldPos where) => PoliceSees(where);
+
+    /// <summary>A wanted player who just shook the police off with paint has to wait (heatcooldown.js).</summary>
+    public bool PaintBoothCooling(PlayerId player, SimContext context) =>
+        Find(player) is { Stars: > 0 } f && Now(context) - f.ResprayedAt < Rules.ResprayCooldown;
 
     private static double Now(SimContext context) => context.Tick * context.Delta;
 
@@ -126,6 +134,12 @@ public sealed partial class PoliceSystem : ISystem
             // taken to hospital: the police are done; a fellow player downing you changes nothing
             case PlayerDowned { ByPlayer: false } downed when Find(downed.Player) is { } caught:
                 Clear(caught, context);
+                break;
+            // a new colour out of sight: nobody is looking for that one (shops.js paintShop)
+            case VehicleResprayed sprayed when Find(sprayed.Player) is { Stars: > 0 } wanted:
+                wanted.ResprayedAt = Now(context);
+                context.Publish(new PoliceNotice(wanted.Player, PoliceText.Escaped));
+                Clear(wanted, context);
                 break;
             case SpeedCameraDamaged damaged when damaged.Camera >= 0 && damaged.Camera < _broken.Length:
                 _broken[damaged.Camera] = damaged.Broken;

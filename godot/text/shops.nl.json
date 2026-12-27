@@ -79,5 +79,19 @@
   "shops.why.noSale": "Dit voertuig verkoop je niet",
   "shops.why.noVehicle": "Kom met je voertuig",
   "shops.why.owned": "Dat heb je al",
-  "shops.why.whole": "Mankeert niks"
+  "shops.why.whole": "Mankeert niks",
+  "shops.paint.rood": "Brandweerrood",
+  "shops.paint.groen": "Stadjersgroen",
+  "shops.paint.zwart": "Nachtzwart",
+  "shops.paint.wit": "Kwarkwit",
+  "shops.paint.geel": "Koolzaadgeel",
+  "shops.paint.oranje": "Oranje",
+  "shops.paint.blauw": "Reitdiepblauw",
+  "shops.paint.paars": "Paars-pimp",
+  "shops.paint.eierbalgoud": "Eierbalgoud",
+  "shops.paint.wierdegroen": "Wierdegroen",
+  "shops.paint.wadgrijs": "Wadgrijs",
+  "shops.section.stolen": "Gejat verkopen",
+  "shops.pawn.stolen": "Staat voor de deur, wordt vannacht omgekat",
+  "shops.why.sameColour": "Heeft deze kleur al"
 }

@@ -56,6 +56,7 @@ public sealed partial class GameSession
     public CountrysideSystem Countryside { get; private set; } = null!;
     public VoteSystem Votes { get; private set; } = null!;
     public VehicleDelivery Delivery { get; private set; } = null!;
+    public CollectionRewardSystem CollectionRewards { get; private set; } = null!;
     public CheatSystem Cheating { get; private set; } = null!;
     public ImportedGames Imported { get; private set; } = null!;
     public RoadRageSystem Rage { get; private set; } = null!;
@@ -98,7 +99,8 @@ public sealed partial class GameSession
         Activities.Fixtures = Football;
         Simulation.Add(Activities);
         Simulation.Add(Football);
-        Simulation.Add(new CollectionRewardSystem(CollectionRewardSystem.Load(Data("activities"))));
+        CollectionRewards = new CollectionRewardSystem(CollectionRewardSystem.Load(Data("activities")));
+        Simulation.Add(CollectionRewards);
 
         var (interiorContent, buildingIndex) = buildings.GetAwaiter().GetResult();
         InteriorContent = interiorContent;
@@ -149,6 +151,9 @@ public sealed partial class GameSession
         AddEconomyExtras();
         AddMuggings();
         AddProfile();
+        AddOwnedVehicles();
+        AddPoliceHooks();
+        Simulation.Add(new Glue(this));
 
         Imported.Takeover = TakeOver;
         AddJourneys(graph);

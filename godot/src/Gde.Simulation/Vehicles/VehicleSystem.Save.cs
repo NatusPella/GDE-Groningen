@@ -21,11 +21,13 @@ public sealed partial class VehicleSystem
                 ["speed"] = v.Speed, ["driftX"] = v.DriftX, ["driftY"] = v.DriftY, ["spin"] = v.Spin, ["steer"] = v.Steer,
                 ["vertical"] = v.VerticalSpeed, ["pitch"] = v.Pitch, ["roll"] = v.Roll, ["health"] = v.Health, ["fuel"] = v.Fuel,
                 ["burn"] = v.BurnLeft, ["lever"] = v.Lever, ["rotor"] = v.Rotor, ["disabled"] = v.Disabled, ["wrecked"] = v.Wrecked,
-                ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["street"] = v.Street, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
+                ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["street"] = v.Street, ["stolenBy"] = v.StolenBy?.Value, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
                 ["sliding"] = v.Sliding, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
                 ["arm"] = v.ArmLift, ["bucket"] = v.BucketTilt, ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["nitro"] = v.Nitro,
                 ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
             });
+            if (v.Boost != DriveBoost.None)
+                list[^1]!["boost"] = new JsonArray(v.Boost.Speed, v.Boost.Accel, v.Boost.Brake, v.Boost.Turn, v.Boost.Diff ? 1 : 0);
         }
         foreach (var kept in _unknown) list.Add(kept.DeepClone());
         return new JsonObject { ["nextId"] = _nextId, ["list"] = list };
@@ -64,6 +66,9 @@ public sealed partial class VehicleSystem
             var seats = o["seats"];
             for (var i = 0; i < v.Occupants.Length; i++)
                 v.Occupants[i] = seats.At(i) is { } p ? new PlayerId(p.Int()) : null;
+            if (o["stolenBy"] is { } thief) v.StolenBy = new PlayerId(thief.Int());
+            if (o["boost"] is JsonArray { Count: 5 } b)
+                SetBoost(v, new DriveBoost(b[0].Num(1), b[1].Num(1), b[2].Num(1), b[3].Num(1), b[4].Num() > 0));
             _vehicles.Add(v);
         }
         // a bus saved before its rear was a unit of its own gets it now

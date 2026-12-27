@@ -72,6 +72,14 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     /// <summary>The rules of the museum at night, when they are wired in.</summary>
     public HeistSystem? Heist { get; set; }
 
+    /// <summary>A vehicle a running mission put in the world.</summary>
+    public bool IsMissionVehicle(EntityId id)
+    {
+        foreach (var state in _states)
+            if (state.Value.Vehicle == id) return true;
+        return false;
+    }
+
     public void Reset()
     {
         _states.Clear();

@@ -33,6 +33,7 @@
   "ui.story.errands_none": "Nog geen losse klussen. Ze komen vanzelf als je verder gaat in het verhaal.",
   "ui.story.main": "Terug naar het verhaal",
   "ui.respray": "{action:foot_interact}: auto overspuiten",
+  "ui.paint.open": "{action:vehicle_use}: kies een lakkleur",
   "ui.wait_night": "Wachten tot de nacht",
   "ui.subtitle": "Zomer vol misdaad",
   "ui.title.continue": "Doorgaan",

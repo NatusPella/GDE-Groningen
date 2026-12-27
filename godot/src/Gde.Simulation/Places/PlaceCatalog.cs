@@ -110,6 +110,10 @@ public sealed class PlaceCatalog
     }
 
     /// <summary>The shop counter within reach of a spot; its Sub is the shop id the economy sells from.</summary>
+    /// <summary>Stopped at a garage or a paint shop: there the paint booth is (garages.js, Spuit &amp; Klaar).</summary>
+    public bool PaintBoothAt(double x, double y) =>
+        Sites.Nearest(SiteSet.Of(SiteKind.Garage), x, y, 20) >= 0 || ShopAt(x, y, 8) is { Sub: "spuit" };
+
     public Site? ShopAt(double x, double y, double reach = 3) =>
         Sites.Nearest(SiteSet.Of(SiteKind.Shop), x, y, reach) is var i && i >= 0 ? Sites[i] : null;
 
