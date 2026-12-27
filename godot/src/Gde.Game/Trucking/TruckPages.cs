@@ -147,7 +147,7 @@ public sealed class TruckPages(GameSession session, Func<(double X, double Y)> a
         {
             var id = d.Id;
             var run = fleet.Runs.Find(r => r.Driver == id);
-            var text = F("trucking.fleet.driver", d.Name, Percent(d.Skill), Percent(d.Cut));
+            var text = F("trucking.fleet.driver", Driver(d), Percent(d.Skill), Percent(d.Cut));
             if (run is not null) sheet.Line(run.Left > 0 ? F("trucking.fleet.away", text, (int)Math.Ceiling(run.Left / 60)) : F("trucking.fleet.back", text));
             else
                 sheet.Line(text, new Choice(T(_driver == id ? "trucking.fleet.picked" : "trucking.fleet.pick"), Local: () => _driver = id),
@@ -158,12 +158,14 @@ public sealed class TruckPages(GameSession session, Func<(double X, double Y)> a
         {
             var c = candidates[i];
             if (fleet.Drivers.Exists(d => d.Id == c.Id)) continue;
-            sheet.Line(F("trucking.fleet.candidate", c.Name, Percent(c.Skill), Percent(c.Cut)),
+            sheet.Line(F("trucking.fleet.candidate", Driver(c), Percent(c.Skill), Percent(c.Cut)),
                 new Choice(T("trucking.fleet.hire"), new HireDriverCommand(Me, i), fleet.Drivers.Count < Fleet.MaxDrivers));
         }
         sheet.Line(T("trucking.fleet.how"), new Choice(T("trucking.fleet.collect"), new CollectDriverRunsCommand(Me), fleet.Runs.Exists(r => r.Left <= 0)));
         return sheet;
     }
+
+    private string Driver(HiredDriver d) => d.Name + " " + T($"trucking.nick.{d.Nick}");
 
     private static int Percent(double share) => (int)Math.Round(share * 100);
 

@@ -164,10 +164,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
             case UpgradeFleetTruckCommand c: Upgrade(c, context); break;
             case ServiceFleetTruckCommand c: Maintain(c, context); break;
             case HireDriverCommand c: Hire(c, context); break;
-            case FireDriverCommand c:
-                if (Get(c.Player).Fleet.Busy(c.Driver)) Refuse(c.Player, Texts.Busy, context);
-                else Get(c.Player).Fleet.Drivers.RemoveAll(d => d.Id == c.Driver);
-                break;
+            case FireDriverCommand c: Fire(c, context); break;
             case DispatchDriverCommand c: Dispatch(c, context); break;
             case CollectDriverRunsCommand c: Collect(c.Player, context); break;
             case StartConvoyCommand c:
@@ -251,6 +248,13 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
         else if (c.Candidate < 0 || c.Candidate >= candidates.Count) Refuse(c.Player, Texts.Unknown, context);
         else if (fleet.Drivers.Count >= Fleet.MaxDrivers || fleet.Drivers.Exists(d => d.Id == candidates[c.Candidate].Id)) Refuse(c.Player, Texts.Owned, context);
         else fleet.Drivers.Add(candidates[c.Candidate]);
+    }
+
+    // a method of its own: a lambda in the switch of Handle would allocate for every command of the game
+    private void Fire(FireDriverCommand c, SimContext context)
+    {
+        if (Get(c.Player).Fleet.Busy(c.Driver)) Refuse(c.Player, Texts.Busy, context);
+        else Get(c.Player).Fleet.Drivers.RemoveAll(d => d.Id == c.Driver);
     }
 
     private void Dispatch(DispatchDriverCommand c, SimContext context)
@@ -576,7 +580,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
                 ["id"] = x.Id, ["model"] = x.Model, ["engine"] = x.Engine, ["brakes"] = x.Brakes, ["cab"] = x.Cab, ["wear"] = Math.Round(x.Wear, 1),
             })]);
         if (f.Drivers.Count > 0)
-            o["hired"] = new JsonArray([.. f.Drivers.Select(x => (JsonNode)new JsonObject { ["id"] = x.Id, ["name"] = x.Name, ["skill"] = x.Skill, ["cut"] = x.Cut })]);
+            o["hired"] = new JsonArray([.. f.Drivers.Select(x => (JsonNode)new JsonObject { ["id"] = x.Id, ["name"] = x.Name, ["nick"] = x.Nick, ["skill"] = x.Skill, ["cut"] = x.Cut })]);
         if (f.Runs.Count > 0)
             o["jobs"] = new JsonArray([.. f.Runs.Select(x => (JsonNode)new JsonObject
             {
@@ -609,7 +613,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
         }
         foreach (var x in (o["hired"] as JsonArray ?? []).OfType<JsonObject>().Take(Fleet.MaxDrivers))
             if (SaveJson.String(x["id"]) is { } id && SaveJson.String(x["name"]) is { } name)
-                f.Drivers.Add(new HiredDriver(id, name, Math.Clamp(SaveJson.Double(x["skill"]), 0.3, 1), Math.Clamp(SaveJson.Double(x["cut"]), 0.1, 0.6)));
+                f.Drivers.Add(new HiredDriver(id, name, Math.Clamp(SaveJson.Int(x["nick"]), 0, Fleet.Nicks - 1), Math.Clamp(SaveJson.Double(x["skill"]), 0.3, 1), Math.Clamp(SaveJson.Double(x["cut"]), 0.1, 0.6)));
         foreach (var x in (o["jobs"] as JsonArray ?? []).OfType<JsonObject>().Take(Fleet.MaxTrucks))
             if (SaveJson.String(x["id"]) is { } driver && f.Drivers.Exists(h => h.Id == driver))
                 f.Runs.Add(new HiredRun

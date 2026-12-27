@@ -11,7 +11,8 @@ public sealed class FleetTruck
     public int Tier(string upgrade) => upgrade switch { "engine" => Engine, "brakes" => Brakes, "cab" => Cab, _ => 0 };
 }
 
-public sealed record HiredDriver(string Id, string Name, double Skill, double Cut);
+/// <summary>A driver for hire; the nickname is the text trucking.nick.{Nick}.</summary>
+public sealed record HiredDriver(string Id, string Name, int Nick, double Skill, double Cut);
 
 /// <summary>A run a hired driver is on: the outcome is fixed at the start, the money comes when it is collected.</summary>
 public sealed class HiredRun
@@ -80,7 +81,7 @@ public sealed class Fleet
     }
 
     private static readonly string[] First = ["Henk", "Jelmer", "Marit", "Sjoerd", "Aukje", "Geert", "Wietske", "Bram", "Lieke", "Roel"];
-    private static readonly string[] Nick = ["de Remmer", "Dieselvoet", "Rustig-aan", "Koffiekan", "Zonder-Kaart", "de Bochtenman", "Vijfde-Versnelling", "Diepgang"];
+    public const int Nicks = 8;
 
     /// <summary>Three candidates for a seed; the better the driver, the larger the cut.</summary>
     public static IReadOnlyList<HiredDriver> Candidates(int seed)
@@ -90,7 +91,7 @@ public sealed class Fleet
         {
             var h = Hash(unchecked(seed * 31 + i * 17 + 5));
             var skill = Math.Round((0.5 + h % 51 / 100.0) * 100) / 100;
-            list[i] = new HiredDriver($"d{h % 100000}", $"{First[h % 10]} {Nick[(h >> 8) % 8]}", skill, Math.Round((0.18 + skill * 0.2) * 100) / 100);
+            list[i] = new HiredDriver($"d{h % 100000}", First[h % 10], (int)((h >> 8) % Nicks), skill, Math.Round((0.18 + skill * 0.2) * 100) / 100);
         }
         return list;
     }
