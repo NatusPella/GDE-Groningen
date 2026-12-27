@@ -133,6 +133,7 @@ public sealed partial class GameSession
 
         Votes = new VoteSystem();
         Simulation.Add(Votes);
+        Simulation.Add(new Gde.Anim.PostureSystem());
 
         Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
         Simulation.Add(Delivery);
