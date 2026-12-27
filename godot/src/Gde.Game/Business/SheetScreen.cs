@@ -10,8 +10,17 @@ namespace Gde.Game.Business;
 /// send Command to Simulation.Enqueue, set Pages.Me, call Open. While Visible the host must not steer the player
 /// and must keep the mouse free. Esc closes it and is consumed.
 /// </summary>
+public interface IPictured
+{
+    /// <summary>A map or plan above the rows of a tab, or null.</summary>
+    Control? Picture(int tab);
+}
+
 public sealed partial class SheetScreen : Control
 {
+    private const double RedrawSeconds = 0.5;
+    private Control? _picture;
+    private double _wait;
     private readonly Pages _pages;
     private readonly Texts _texts;
     private Label _title = null!;
@@ -68,16 +77,38 @@ public sealed partial class SheetScreen : Control
         _list.Command += command => Command?.Invoke(command);
         _rows.AddChild(_list);
         _list.Tab = tab;
+        DrawPicture();
         for (var i = 0; i < tabs.Count; i++)
         {
             var index = i;
             var button = new Button { Text = tabs[i], ToggleMode = true, ButtonGroup = group, ButtonPressed = i == tab };
             button.AddThemeFontSizeOverride("font_size", 22);
-            button.Pressed += () => _list.Tab = index;
+            button.Pressed += () =>
+            {
+                _list.Tab = index;
+                DrawPicture();
+            };
             _tabs.AddChild(button);
         }
         if (_tabs.GetChildCount() > 0) ((Button)_tabs.GetChild(tab)).GrabFocus();
         else _list.FocusFirst();
+    }
+
+    private void DrawPicture()
+    {
+        _wait = RedrawSeconds;
+        if (_pages is not IPictured pictured || _list is null) return;
+        _picture?.QueueFree();
+        _picture = pictured.Picture(_list.Tab);
+        if (_picture is null) return;
+        _rows.AddChild(_picture);
+        _rows.MoveChild(_picture, _list.GetIndex());
+    }
+
+    // the plan and the map follow what was chosen and where the player is
+    public override void _Process(double delta)
+    {
+        if (Visible && _pages is IPictured && (_wait -= delta) <= 0) DrawPicture();
     }
 
     public void Close()
