@@ -1,4 +1,4 @@
-// Velden en Team (24-11, bezitvelden.js): de HTML van lijst, detail, bulk en team; de gele hoofdactie; gast bij Samen spelen.   node scripts/bezitvelden_test.mjs
+// Velden en Team (24-11, bezitvelden.js): de HTML van lijst, detail, bulk en team; de gele hoofdactie; ook voor een gast bij Samen spelen.   node scripts/bezitvelden_test.mjs
 import assert from 'node:assert/strict';
 import * as V from '../game/js/bezitvelden.js';
 import { hireWorker, staffOf } from '../game/js/farmstaff.js';
@@ -7,7 +7,7 @@ let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
 const rij = (o = {}) => ({ id: 'a', name: 'Wierdeakker', kind: 'a', soort: 'akker', ha: 2, region: 'Hoogkerk', level: 'self', statusId: 'rijp', ripe: true, groei: 1, crop: 'graan', plan: 'graan', expectedKg: 3600, incomeDay: 0, herd: null, attention: ['rijp'], ...o });
 const bezit = { parcels: { a: { p: 2400, k: 'a', ha: 2, m: 'self' }, b: { p: 3000, k: 'w', ha: 5, m: 'self' } }, x: { herds: {} }, buildings: new Set() };
-const ctx = (o = {}) => ({ bezit: { ...bezit, x: { staff: { workers: [] }, herds: {} } }, rows: [rij()], money: 5000, gast: false, ...o });
+const ctx = (o = {}) => ({ bezit: { ...bezit, x: { staff: { workers: [] }, herds: {} } }, rows: [rij()], money: 5000, ...o });
 
 t('fasen: een rijp veld staat op Rijp, een braak veld op Zaaien; vee heeft geen fasen', () => {
   const rijp = V.fasenHtml(rij());
@@ -22,12 +22,11 @@ t('lijst: een rij heeft een vinkvak, een kies-knop en een woord voor de stand (g
   assert.match(V.rijHtml(rij({ ripe: false, statusId: 'braak' }), { sel: false, vink: true }), /Ligt braak[\s\S]*|bz-vink--aan/);
   assert.match(V.rijHtml(rij({ herd: { sp: 'melkvee', n: 14, sick: 3 }, ripe: false }), { sel: false, vink: false }), /Ziek/);
 });
-t('hero: rijp = de gele Oogsten; een gast ziet Zet op de kaart; een ziek veld Bel de dierenarts; groeiend heeft geen gele knop', () => {
+t('hero: rijp = de gele Oogsten; een gast ook (ADR 0069); een ziek veld Bel de dierenarts; groeiend heeft geen gele knop', () => {
   const sel = V.detailHtml(rij(), ctx());
   assert.match(sel, /<button type="button" class="ds-z-knop" data-vd="oogst">Oogsten<\/button>/);
   assert.match(sel, /± 3\.600 kg/);
-  const gast = V.detailHtml(rij(), ctx({ gast: true }));
-  assert.ok(!gast.includes('data-vd="oogst"') && gast.includes('data-vd="kaart"') && gast.includes('Zet op de kaart') && gast.includes('eigen spel'));
+  assert.doesNotMatch(sel, /eigen spel/);
   const ziek = V.detailHtml(rij({ ripe: false, herd: { sp: 'melkvee', n: 14, sick: 3 } }), ctx({ bezit: { ...bezit, x: { staff: { workers: [] }, herds: { a: { sp: 'melkvee', n: 14, sick: 3 } } } } }));
   assert.match(ziek, /Bel de dierenarts/); assert.match(ziek, /bz-hero--probleem/);
   const groeit = V.detailHtml(rij({ ripe: false, statusId: 'groeiend', groei: 0.62 }), ctx());

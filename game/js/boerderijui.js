@@ -46,7 +46,6 @@ const PAGES = [...PARTS.map((p) => p.id), ...Object.keys(DEEPER)];
 
 let gekozen = 'velden';
 let getekendOnderdeel = null; // het onderdeel van de vorige tekenbeurt: zelfde onderdeel houdt de scrollstand, een ander begint bovenaan
-let gast = false; // samen spelen: de klussen op het land (de trekker) doe je in je eigen spel (#429)
 let melding = '';
 const bars = new Map();
 // what the player picked on each sheet; the pictures and the list follow it
@@ -56,6 +55,7 @@ const pick = { group: '', field: '', parcel: '', machine: '', yard: '' };
 const TREND_TEKST = { op: 'prijs stijgt', neer: 'prijs daalt', gelijk: 'prijs gelijk' };
 
 function perceel(b, geld) {
+  const gast = !!(wereld && wereld.coopRole === 'client'); // samen spelen: alleen de uitleg verschilt, de trekker van de boerderij staat in de wereld van een ander
   const s = B.samenvatting(b);
   const volgende = s.volgende ? B.TAKEN[s.volgende].naam : null;
   const k = s.volgende ? B.kosten(b, s.volgende) : null;
@@ -66,12 +66,9 @@ function perceel(b, geld) {
   return begin + blok +
     `<div>${blok ? '' : `<p>${volgende ? `Volgende bijbaan op het actieve perceel: <b>${esc(volgende)}</b>${k && k.totaal ? ` (kost ${euro(k.totaal)})` : ''}.` : wacht ? 'Nu is er niets te doen: het gewas groeit.' : 'Nu is er niets te doen.'}</p>` + (s.schuurKg ? `<p>In de schuur: ${nl(s.schuurKg)} kg ${esc(B.GEWASSEN[s.schuurGewas].naam.toLowerCase())}, klaar om af te leveren.</p>` : '')}` +
     '</div>' +
-    (gast ? `${GUEST_NOTE}<p><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart</button></p>`
-      : meerHtml('Werk zelf op het land met je eigen trekker en werktuigen, of start de bijbaan Eigen boerderij bij Hoogkerk voor loonwerk met een gehuurde machine.', 'Hoe werk ik?')) +
-    loonwerkBlok(b, geld, gast);
+    meerHtml(gast ? 'Werk zelf op het land: sta op je akker en druk daar op E. Of laat de loonwerker het werk en de aflevering doen.' : 'Werk zelf op het land met je eigen trekker en werktuigen, of start de bijbaan Eigen boerderij bij Hoogkerk voor loonwerk met een gehuurde machine.', 'Hoe werk ik?') +
+    loonwerkBlok(b, geld);
 }
-
-const GUEST_NOTE = '<p class="mut">Je speelt mee: de bijbanen doe je in je eigen spel.</p>';
 
 // The page in its sheet: title, choices (with the step back on a deeper page), the content and on the right what you picked.
 function page({ body, detail = '', foot = '' }) {
@@ -113,7 +110,7 @@ function fieldState(b) {
 
 function fieldButton(f, g) {
   if (f.farm) return button(g[3], `data-bd-naar="${esc(f.id)}" data-bd-sluit="1"`, { primary: true });
-  if (g[0] === 'oogsten' && !gast) return button('Oogsten', `data-vd="oogst" data-id="${esc(f.id)}"`, { primary: true });
+  if (g[0] === 'oogsten') return button('Oogsten', `data-vd="oogst" data-id="${esc(f.id)}"`, { primary: true });
   if (g[0] === 'ploegen' || g[0] === 'zaaien') return button('Zaaien', `data-vd="zaai" data-id="${esc(f.id)}"`, { primary: true });
   return button('Op de kaart', `data-vd="kaart" data-id="${esc(f.id)}"`, { primary: true });
 }
@@ -131,7 +128,7 @@ function fieldDetail(st) {
     button('Percelen', 'data-bd="percelen"') +
     `<div class="biz-row">${f.farm ? button('Kaart', `data-bd-naar="${esc(f.id)}" data-goto="map" aria-label="Markeer ${esc(f.name)} op kaart"`) : ''}` +
     button('Teeltplan', 'data-bd="gewas"') + (f.farm && f.active ? button('Loonwerker', 'data-bd="loon"') : '') +
-    (bezit && bezit.parcels && bezit.parcels[f.id] ? button('Beheer', `data-bd="beheer" data-bd-id="${esc(f.id)}"`) : '') + '</div>' + note() + (gast ? GUEST_NOTE : '');
+    (bezit && bezit.parcels && bezit.parcels[f.id] ? button('Beheer', `data-bd="beheer" data-bd-id="${esc(f.id)}"`) : '') + '</div>' + note();
 }
 
 function velden(b) {
@@ -147,7 +144,7 @@ function velden(b) {
 
 // Deeper: the management of bezitvelden.js (multi-select, use, crop, insurance, cattle), with the chosen field picked.
 const beheer = () => page({ body: `<div class="bd-beheer">${veldenView(wereld)}</div>${note()}` });
-const loon = (b, geld) => page({ body: loonwerkBlok(b, geld, gast) });
+const loon = (b, geld) => page({ body: loonwerkBlok(b, geld) });
 
 // De velden van jou staan als kaarten (farmcards.js). Hieronder wat de loonwerker nu voor je kan doen op het actieve perceel (tegen betaling, met jouw materiaal).
 // De plek van een veld: de gevonden rijen als ze er zijn, anders de plek van het perceel op de kaart.
@@ -159,7 +156,7 @@ function veldPlek(id) {
   return { x, y };
 }
 
-function loonwerkBlok(b, geld, gast) {
+function loonwerkBlok(b, geld) {
   const ha = PC.actiefPerceel(b.bedrijf).ha;
   const taken = B.opties(b, { vrij: true }).filter((o) => M.loonwerkBestaat(o.taak));
   const knoppen = taken.map((o) => {
@@ -167,9 +164,8 @@ function loonwerkBlok(b, geld, gast) {
     const loon = M.loonwerkKosten(o.taak, ha);
     return `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-mc="loon" data-taak="${o.taak}"${geld >= loon + k.totaal ? '' : ' disabled'}>${esc(B.TAKEN[o.taak].naam)} ${euro(loon + k.totaal)}</button>`;
   });
-  if (b.schuur.kg > 0 && !gast) knoppen.push(`<button type="button" class="ds-z-knop ds-z-knop--secundair" data-mc="loon-lever">Oogst laten afleveren (${Math.round(M.LOONWERK_AFLEVEREN * 100)}% voor de loonwerker)</button>`);
-  const gastLever = gast && b.schuur.kg > 0 ? '<p class="mut">Je oogst lever je in je eigen spel af; hier kan dat niet.</p>' : '';
-  return `<div><p class="lb-titel"><b>Loonwerker</b></p><p class="mut">${esc(M.LOONWERKER.naam)} · ${Math.round(M.LOONWERKER.kwaliteit * 100)}%</p>${meerHtml(`${M.LOONWERKER.naam} doet een bijbaan op ${PC.actiefPerceel(b.bedrijf).naam} voor je, met zijn eigen trekker. Het zaaigoed en de mest betaal jij.`, 'Hoe werkt loonwerk?')}${gastLever}` +
+  if (b.schuur.kg > 0) knoppen.push(`<button type="button" class="ds-z-knop ds-z-knop--secundair" data-mc="loon-lever">Oogst laten afleveren (${Math.round(M.LOONWERK_AFLEVEREN * 100)}% voor de loonwerker)</button>`);
+  return `<div><p class="lb-titel"><b>Loonwerker</b></p><p class="mut">${esc(M.LOONWERKER.naam)} · ${Math.round(M.LOONWERKER.kwaliteit * 100)}%</p>${meerHtml(`${M.LOONWERKER.naam} doet een bijbaan op ${PC.actiefPerceel(b.bedrijf).naam} voor je, met zijn eigen trekker. Het zaaigoed en de mest betaal jij.`, 'Hoe werkt loonwerk?')}` +
     (knoppen.length ? `<div class="bd-acties">${knoppen.join(' ')}</div>` : '<p class="mut">Nu valt er niets uit te besteden.</p>') + `<p class="bd-melding" aria-live="polite">${esc(melding)}</p></div>`;
 }
 
@@ -558,7 +554,6 @@ const scrollBox = (el) => el.querySelector && el.querySelector('.ds-z-blad__hoof
 export function renderBoerderijPanel(el, world, sluit = null) {
   if (!el) return;
   const b = getBoerderij();
-  gast = !!(world && world.coopRole === 'client');
   const geld = (world && world.money) || 0;
   wereld = world;
   if (sluit) actueelSluit = sluit;
