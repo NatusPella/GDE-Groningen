@@ -23,11 +23,14 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     public const double ResumeSeconds = 45;
     /// <summary>Each player's own share of a mission reward (difficulty); unset is all of it.</summary>
     public Func<PlayerId, double>? RewardScale { get; set; }
+    /// <summary>Each player's own difficulty; unset is the standard one.</summary>
+    public Func<PlayerId, Difficulty>? DifficultyOf { get; set; }
     /// <summary>The light help stretches every time limit by this.</summary>
     public const double HelpTime = 1.5;
     /// <summary>A step may be skipped after one failed attempt, or after this long (game/js/storyskip.js).</summary>
     public const double SkipStuckSeconds = 300;
     public const double SkipPayShare = 0.5;
+    internal const string Hijacked = "hijacked";
 
     private readonly List<PlayerStory> _players = [];
     private readonly List<StoryRun> _missions = [];
@@ -226,7 +229,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
 
-        var run = new StoryRun(++_lastRun, step) { TimeLeft = step.TimeLimit * (help ? HelpTime : 1), Help = help };
+        var run = new StoryRun(++_lastRun, step) { Help = help, Level = DifficultyOf?.Invoke(p.Id) ?? Difficulty.Standaard };
+        run.TimeLeft = run.Limit(step.TimeLimit);
         if (p.Checkpoints.TryGetValue(step.Id, out var cp) && cp.Stage < step.Stages.Length)
         {
             run.Stage = cp.Stage;
@@ -239,7 +243,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (cp is not null)
             foreach (var (tag, at) in cp.Tags) run.Tags[tag] = at;
         // resumed inside a window: a fresh one
-        if (step.Window is { } window && run.Stage > window.From && run.Stage <= window.Until) run.WindowLeft = window.Seconds * (help ? HelpTime : 1);
+        if (step.Window is { } window && run.Stage > window.From && run.Stage <= window.Until) run.WindowLeft = run.Limit(window.Seconds);
         Cue(step, CueWhen.Start, p.Id, context);
         Enter(run, context);
         if (cp is not null && run.Stage == cp.Stage) (run.Count, run.Damage) = (cp.Count, cp.Damage);
@@ -346,7 +350,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     {
         var stage = run.Current;
         static TextKey? Key(string? id) => id is null ? null : new TextKey(id);
-        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, Key(stage.Label), Key(stage.Say),
+        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, Key(stage.Label), Key(run.HasTag(Hijacked) ? stage.SayHijacked ?? stage.Say : stage.Say),
             Key(stage.Card?.Goal), Key(stage.Card?.Pressure), Key(stage.Card?.Outcome)));
         foreach (var scene in run.Playing) context.Publish(new SceneCued(player, scene));
         foreach (var scene in stage.Cues) context.Publish(new SceneCued(player, scene));
@@ -367,7 +371,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         }
         Prepare(run);
         if (stage.Clock is { } hour) StageClock?.Invoke(hour, stage.ClockIfDay, run, context);
-        if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (window.Seconds * (run.Help ? HelpTime : 1), false);
+        if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (run.Limit(window.Seconds), false);
         foreach (var id in run.MemberList)
         {
             Announce(run, id, context);
@@ -441,7 +445,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private void Award(StoryRun run, StepDef step, MedalDef medal, PlayerStory p, SimContext context)
     {
         var hurt = Math.Max(run.HurtBy.GetValueOrDefault(p.Id), run.Damage);
-        HazardRules.MedalTime(run.Age, hurt, run.Stars.GetValueOrDefault(p.Id), medal, out var tier);
+        var target = MissionPace.Of(DifficultyOf?.Invoke(p.Id) ?? Difficulty.Standaard).Target;
+        HazardRules.MedalTime(run.Age, hurt, run.Stars.GetValueOrDefault(p.Id), medal with { Gold = medal.Gold * target, Silver = medal.Silver * target }, out var tier);
         context.Publish(new ResultRecorded(p.Id, medal.Record, Math.Round(run.Age, 1), tier, true));
         var extra = step.Stages.Any(s => s.Kind == StageKind.Route) && step.TimeLimit > 0
             ? run.TimeLeft >= ExtraTimeLeft
@@ -464,7 +469,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             Fail(run, run.Step.TimeUp, context);
             return;
         }
-        if (stage.TimeLimit > 0 && run.StageAge > stage.TimeLimit * (run.Help ? HelpTime : 1))
+        if (stage.TimeLimit > 0 && run.StageAge > run.Limit(stage.TimeLimit))
         {
             Fail(run, stage.TimeUp, context);
             return;
@@ -480,6 +485,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             (run.Extended, run.WindowLeft) = (true, window.Extra);
             foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(window.Extend)));
         }
+        if (stage.Kind != StageKind.Scene) Beat(run, context);
         switch (stage.Kind)
         {
             case StageKind.Scene:
@@ -500,6 +506,18 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 run.TimeLeft += stage.BonusSeconds;
                 if (++run.Count == stage.Points.Length) NextStage(run, context);
                 break;
+        }
+    }
+
+    private void Beat(StoryRun run, SimContext context)
+    {
+        if (!content.Beats.TryGetValue(run.Step.Id, out var beats)) return;
+        for (var i = 0; i < beats.Length; i++)
+        {
+            var beat = beats[i];
+            var due = beat.Stage is { } at ? run.Stage == at && run.Count >= beat.Count && run.StageAge >= beat.Delay : run.Age >= beat.Time + beat.Delay;
+            if (!due || !run.Told.Add(i)) continue;
+            foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(beat.Text)));
         }
     }
 

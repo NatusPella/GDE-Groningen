@@ -102,6 +102,10 @@ public sealed record StageDef
     public WatchDef? Watch { get; init; }
     /// <summary>What to do, said on entering the stage (the missions' <c>say</c> lines).</summary>
     public string? Say { get; init; }
+    /// <summary>Said instead of <see cref="Say"/> when the chased vehicle was taken over.</summary>
+    public string? SayHijacked { get; init; }
+    /// <summary>The car sinks here: it loses speed near the goal, and all the time during a hold.</summary>
+    public bool Mud { get; init; }
     /// <summary>Lines that tell how far a hold is, at each third.</summary>
     public string[] Ticks { get; init; } = [];
     /// <summary>The explanation card: the goal, what presses and what happens when it goes wrong.</summary>
@@ -159,6 +163,10 @@ public sealed record SceneDef(string Id, LineDef[] Lines)
     public double Seconds => Lines.Sum(l => l.Seconds);
 }
 
+/// <summary>A line that lives the mission up (missionbeats.js, akte34_beats.js): at a stage, after a number of checkpoints
+/// or so long after the start, then <see cref="Delay"/> seconds later. It changes nothing.</summary>
+public sealed record MissionBeatDef(string Text, int? Stage = null, int Count = 0, double Time = 0, double Delay = 0);
+
 public sealed class StoryContent
 {
     private sealed record ActFile(int Format, int Act, StepDef[] Steps);
@@ -175,6 +183,7 @@ public sealed class StoryContent
     private readonly Dictionary<string, SceneDef> _scenes = [];
 
     public StepDef[] Steps { get; }
+    public IReadOnlyDictionary<string, MissionBeatDef[]> Beats { get; init; } = new Dictionary<string, MissionBeatDef[]>();
     public IReadOnlyCollection<SceneDef> Scenes => _scenes.Values;
 
     public StoryContent(IEnumerable<StepDef> steps, IEnumerable<SceneDef> scenes)
@@ -207,10 +216,17 @@ public sealed class StoryContent
     }
 
     /// <summary>Every act in the directory (actN.json with dialogue.actN.json).</summary>
-    public static StoryContent Load(string directory) => Parse(Directory.GetFiles(directory, "act*.json")
-        .Order(StringComparer.Ordinal)
-        .Select(file => (File.ReadAllText(file), File.ReadAllText(Path.Combine(directory, "dialogue." + Path.GetFileName(file)))))
-        .ToArray());
+    public static StoryContent Load(string directory)
+    {
+        var acts = Parse(Directory.GetFiles(directory, "act*.json")
+            .Order(StringComparer.Ordinal)
+            .Select(file => (File.ReadAllText(file), File.ReadAllText(Path.Combine(directory, "dialogue." + Path.GetFileName(file)))))
+            .ToArray());
+        var beats = Path.Combine(directory, "beats.json");
+        return File.Exists(beats)
+            ? new StoryContent(acts.Steps, acts.Scenes) { Beats = JsonSerializer.Deserialize<Dictionary<string, MissionBeatDef[]>>(File.ReadAllText(beats), Json)! }
+            : acts;
+    }
 
     /// <summary>Every problem in the data; empty when it can be played. Pass the text table to check the keys too.</summary>
     public List<string> Validate(IReadOnlyDictionary<string, string>? texts = null)
@@ -267,6 +283,7 @@ public sealed class StoryContent
                 Text(where, stage.TimeUp);
                 Text(where, stage.HitText);
                 Text(where, stage.Say);
+                Text(where, stage.SayHijacked);
                 foreach (var tick in stage.Ticks) Text(where, tick);
                 if (stage.Card is { } card) { Text(where, card.Goal); Text(where, card.Pressure); Text(where, card.Outcome); }
                 Need(stage.Fireworks is null || stage.Kind == StageKind.Hold, "fireworks outside a hold stage");
@@ -284,6 +301,11 @@ public sealed class StoryContent
                 };
                 Need(complete, $"stage {i} ({stage.Kind}) is incomplete");
             }
+        }
+        foreach (var (id, beats) in Beats)
+        {
+            if (IndexOf(id) < 0) errors.Add($"beats: unknown step {id}");
+            foreach (var beat in beats) Text(id, beat.Text);
         }
         foreach (var scene in Scenes)
             foreach (var line in scene.Lines)

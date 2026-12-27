@@ -26,6 +26,15 @@ public sealed record TaskSpot(double X, double Y, double Radius, string? Id = nu
 /// <summary>A vehicle the story puts in the world. Without a position: where the chase ended, or next to a member.</summary>
 public sealed record TaskVehicle(string Model, double? X = null, double? Y = null, double Heading = 0);
 
+/// <summary>A solid stack of the world: a shipping container lying east-west. Nobody looks or walks through it; <see cref="Level"/> 1 lies on top.</summary>
+public sealed record BlockDef(double X, double Y, double Length, int Level = 0)
+{
+    public const double HalfWidth = 1.22;
+}
+
+/// <summary>What stops the chased vehicle of a finale: a scene, after being hit, followed for long, or cornered at the end.</summary>
+public sealed record SwarmDef(string Cue, double Seconds, double CloseFor, double Near);
+
 public sealed record TaskDef
 {
     public TaskKind? Type { get; init; }
@@ -72,6 +81,27 @@ public sealed record TaskDef
     public PointDef[] Lane { get; init; } = [];
     /// <summary>Drunk crowds that shove players on foot.</summary>
     public PointDef[] Crowds { get; init; } = [];
+    /// <summary>For a whole step: stacks that block sight and the way.</summary>
+    public BlockDef[] Blocks { get; init; } = [];
+    /// <summary>An instruction shown while this stage runs.</summary>
+    public string? Help { get; init; }
+    /// <summary>Said when somebody takes the wheel of the chased vehicle.</summary>
+    public string? HijackText { get; init; }
+    /// <summary>Metres above the ground the target flies; an aircraft has to be level with it.</summary>
+    public double Height { get; init; }
+    /// <summary>A drink at every point of the route.</summary>
+    public double Drunk { get; init; }
+    /// <summary>Seconds to stop the chased vehicle, and other times for what was chosen earlier.</summary>
+    public double TimeLimit { get; init; }
+    public Dictionary<string, double> TimeByTag { get; init; } = [];
+    public SwarmDef? Swarm { get; init; }
+    /// <summary>Seconds after which a car comes at the column, and other times for what was chosen.</summary>
+    public double LimoAfter { get; init; }
+    public Dictionary<string, double> LimoAfterByTag { get; init; } = [];
+    /// <summary>After this long the column is put this many metres before the goal (the long road is cut short).</summary>
+    public double SkipAfter { get; init; }
+    public double SkipKeep { get; init; }
+    public string? SkipText { get; init; }
 }
 
 /// <summary>What the world offers the story: tasks per "step:stage" (a key without stage is there from the start), shops and landmarks.</summary>
