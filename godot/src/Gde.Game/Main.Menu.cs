@@ -13,8 +13,10 @@ public partial class Main
     private void MenuPages(UiSystems ui)
     {
         var economy = _session.Economy;
+        DesignScreens();
         Sheets(ui, "bij_je", new BagPages(economy.Catalog, economy.Shop, economy.Garage, economy.Wallet, _session.Wardrobe, Translate));
         Sheets(ui, "cheats", new CheatPages(_session.Cheating, economy.Catalog, economy.Garage, Translate));
+        ui.Pages["verhaal"] = StoryPage;
         DifficultyPage(ui);
         PicturePages(ui);
         SpelenPages(ui);
@@ -29,12 +31,7 @@ public partial class Main
             map.AddToGroup(PauseMenu.Primary);
             return map;
         };
-        // the achievements are a screen of their own, under the menu
-        var album = new Progress.CollectionPages(_session, Translate, () => _hud!.Say("menu.marked"), () =>
-        {
-            _hud!.SetMenu(false);
-            Open(_achievementPages);
-        });
+        var album = new Progress.CollectionPages(_session, Translate, () => _hud!.Say("menu.marked"), () => { });
         var sale = new ForSalePages(_session, () => (Focus.X, Focus.Y), Translate);
         Inside(ui, "album", () => album);
         Inside(ui, "club", () => _careerPages);
@@ -44,19 +41,8 @@ public partial class Main
         Inside(ui, "horeca", () => _businessPages, 3, 2);
         Inside(ui, "winkels", () => _businessPages, 1);
         Inside(ui, "woningen", () => _businessPages, 1);
-        ui.Pages["kleding"] = () =>
-        {
-            var pages = (Wardrobe.ClosetPages)_closetPages;
-            pages.Me = Me;
-            var row = UiTheme.Row(16);
-            row.AddChild(Wardrobe.FigurePreview.Inline(pages));
-            var sheet = new SheetPage(pages) { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            sheet.Command += Send;
-            row.AddChild(sheet);
-            return row;
-        };
-        // the garage is a shop counter of its own: one large tile opens it
-        Launch(ui, "garage", "garage", "ui.spelen.open", () => OpenCounter(null));
+        ui.Pages["kleding"] = () => new DesignView(_closetPages, ClosetView);
+        ui.Pages["garage"] = () => new DesignView(_garagePages, GarageView);
     }
 
     private void Inside(UiSystems ui, string part, Func<Pages> of, params int[] tabs) => ui.Pages[part] = () =>
@@ -69,25 +55,33 @@ public partial class Main
         return page;
     };
 
-    private void Launch(UiSystems ui, string part, string icon, string label, Action open) => ui.Pages[part] = () =>
+    private BagPages _garagePages = null!;
+
+    // the screens of the design, for the sheets whose pages stay engine free; also for those that open over the game
+    private void DesignScreens()
     {
-        var page = UiTheme.Column();
-        var tile = UiTheme.Sign(icon, Translate(new TextKey(label)), () => { _hud!.SetMenu(false); open(); }, iconSize: 96, textSize: UiTheme.HeadingSize);
-        tile.CustomMinimumSize = new Vector2(360, 240);
-        tile.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        tile.AddThemeStyleboxOverride("normal", UiTheme.Sheet(UiTheme.Yellow, 6));
-        tile.AddToGroup(PauseMenu.Primary);
-        page.AddChild(tile);
-        return page;
-    };
+        var economy = _session.Economy;
+        _garagePages = new BagPages(economy.Catalog, economy.Shop, economy.Garage, economy.Wallet, _session.Wardrobe, Translate);
+        Designs.Add<BagPages>((pages, _, redraw) => { _garagePages.Me = pages.Me; return BagView(redraw); });
+        Designs.Add<CheatPages>((_, _, _) => CheatView());
+        Designs.Add<Progress.CareerPages>((_, _, redraw) => FootballView(redraw));
+        Designs.Add<FarmPages>((_, _, redraw) => FarmView(redraw));
+        Designs.Add<BusinessPages>((_, only, redraw) => BusinessView(only, redraw));
+        Designs.Add<ForSalePages>((_, _, redraw) => SaleView(redraw));
+        Designs.Add<Progress.CollectionPages>((_, _, redraw) => AlbumView(redraw));
+        Designs.Add<Progress.AchievementPages>((_, _, redraw) => Achievements(redraw));
+        Designs.Add<Story.JournalPages>((_, _, redraw) => JournalView(redraw));
+        Designs.Add<Story.FailPages>((pages, _, _) => FailView(pages));
+        Designs.Add<Feedback.LedgerPages>((_, _, redraw) => LedgerView(redraw));
+        Designs.Add<Feedback.SupplyPages>((_, _, redraw) => SupplyView(redraw));
+        Designs.Add<Progress.TodoPages>((_, _, _) => TodoView());
+    }
 
     private void Sheets(UiSystems ui, string part, Pages pages) => ui.Pages[part] = () =>
     {
         pages.Me = Me;
         pages.Opened();
-        var list = new SheetList(pages);
-        list.Command += Send;
-        return list;
+        return Designs.For(pages)!;
     };
 
     /// <summary>Which of the parts that need something are there (menutabs.js "own").</summary>
