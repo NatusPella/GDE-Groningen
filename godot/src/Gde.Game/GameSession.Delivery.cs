@@ -7,12 +7,12 @@ namespace Gde.Game;
 
 /// <summary>
 /// A bought or delivered vehicle appears beside its owner (garage.js bezorgen): the economy only keeps the books.
-/// One per player and model in the world; an older one that nobody drives is taken away.
+/// One per player stands outside: the one before it goes back to the garage, unless somebody drives it.
 /// </summary>
 public sealed class VehicleDelivery(VehicleSystem vehicles, Func<double, double, bool> water) : ISystem
 {
     private const double Beside = 3.5, WaterReach = 40;
-    private readonly Dictionary<(int Player, string Vehicle), long> _placed = [];
+    private readonly Dictionary<int, long> _placed = [];
 
     public string Key => "game.delivery";
 
@@ -39,8 +39,8 @@ public sealed class VehicleDelivery(VehicleSystem vehicles, Func<double, double,
         var at = owner.Position;
         var (x, y) = (at.X + Beside, at.Y);
         if (spec.Family == VehicleFamily.Boat && !WaterNear(at, out x, out y)) return false;
-        if (_placed.TryGetValue((player.Value, vehicle), out var old) && vehicles.Find(new EntityId(old)) is { Driver: null }) vehicles.Remove(new EntityId(old));
-        _placed[(player.Value, vehicle)] = vehicles.Spawn(vehicle, x, y).Id.Value;
+        if (_placed.TryGetValue(player.Value, out var old) && vehicles.Find(new EntityId(old)) is { Driver: null }) vehicles.Remove(new EntityId(old));
+        _placed[player.Value] = vehicles.Spawn(vehicle, x, y).Id.Value;
         return true;
     }
 
@@ -56,13 +56,13 @@ public sealed class VehicleDelivery(VehicleSystem vehicles, Func<double, double,
         return false;
     }
 
-    public JsonNode Save() => new JsonArray([.. _placed.Select(p => (JsonNode)new JsonArray(p.Key.Player, p.Key.Vehicle, p.Value))]);
+    public JsonNode Save() => new JsonArray([.. _placed.Select(p => (JsonNode)new JsonArray(p.Key, p.Value))]);
 
     public void Load(JsonNode data)
     {
         _placed.Clear();
         // through text: a value read from a file and one made here do not have the same type
         foreach (var row in JsonNode.Parse(data.ToJsonString())!.AsArray())
-            _placed[(row![0]!.GetValue<int>(), row[1]!.GetValue<string>())] = row[2]!.GetValue<long>();
+            _placed[row![0]!.GetValue<int>()] = row[1]!.GetValue<long>();
     }
 }
