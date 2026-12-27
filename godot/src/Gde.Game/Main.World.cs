@@ -69,7 +69,8 @@ public partial class Main
 
     // what moves by itself knows no height: it stands on the terrain
     private WorldPos Grounded(WorldPos at) =>
-        at.Height != 0 ? at : new WorldPos(at.X, at.Y, _session.World.Terrain!.TerrainHeight(at.X, at.Y));
+        at.Height != 0 ? at : new WorldPos(at.X, at.Y, _interiors?.FloorAt(at.X, at.Y) is { } floor && _session.InHall(at.X, at.Y)
+            ? floor : _session.World.Terrain!.TerrainHeight(at.X, at.Y));
 
     private bool InFilm(WorldPos at, double reach) => _director?.Blocks(at, reach) ?? false;
 
@@ -82,7 +83,8 @@ public partial class Main
         _rigs.Begin();
         // passing traffic and passers-by stay out of a film's picture
         foreach (var v in _session.Traffic.Vehicles)
-            if (!InFilm(v.Position, 4)) _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
+            if (!InFilm(v.Position, 4) && !_session.InHall(v.Position.X, v.Position.Y))
+                _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {
@@ -112,7 +114,7 @@ public partial class Main
         var quake = _session.Services.Incidents.Quake;
         foreach (var v in _session.Vehicles.Vehicles)
         {
-            if (Hidden(v)) continue;
+            if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
             // parked bikes rattle on their stands in a quake
             var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle
                 ? Gde.Services.IncidentRules.BikeWobble(_session.Simulation.TickCount * Simulation.TickSeconds, quake.Amplitude, v.Position.X + v.Position.Y) : 0;

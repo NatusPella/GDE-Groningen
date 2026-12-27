@@ -48,8 +48,11 @@ public partial class Main
         // indoors the rooms decide where somebody can go
         double step = pace * delta, dx = Math.Sin(angle) * step, dy = Math.Cos(angle) * step;
         var moved = pace > 0 && (_interiors?.TryMove(ref _walkX, ref _walkY, dx, dy) ?? false);
-        if (moved || (_interiors?.Indoors ?? false))
+        var floor = _interiors?.FloorAt(_walkX, _walkY);
+        if (moved || floor is not null)
         {
+            // the floor of the room or hall, which need not be the ground under the building
+            if (floor is { } height) _walkZ = height;
             if (jump) _stance.Jump();
             _stance.Step(delta, crouch);
             if (moved) Face(angle, pace);

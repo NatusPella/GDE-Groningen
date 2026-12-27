@@ -103,8 +103,20 @@ vec4 bond(vec2 at, vec2 w, vec2 gap) {
     float sharp = clamp(1.4 - max(w.x, w.y) * 3.5, 0.0, 1.0);
     return vec4(joint, tone, edge * sharp);
 }
+// Inside a hand made hall nothing of the city is drawn (portalcut3d.js): a box per room, in render space. Always in
+// the shader: swapping shaders on the material while tiles stream in crashed the game.
+uniform vec4 cut_a[32];
+uniform vec4 cut_b[32];
+uniform int cut_n = 0;
 
 void fragment() {
+    for (int i = 0; i < cut_n; i++) {
+        vec2 d = render_position.xz - cut_a[i].xy;
+        if (abs(dot(d, cut_a[i].zw)) < cut_b[i].x && abs(dot(d, vec2(-cut_a[i].w, cut_a[i].z))) < cut_b[i].y
+            && render_position.y < cut_b[i].z && render_position.y > cut_b[i].w) {
+            discard;
+        }
+    }
     int code = int(round(COLOR.a * 255.0));
     int surface = code & 15;
     int style = (code >> 4) & 7;

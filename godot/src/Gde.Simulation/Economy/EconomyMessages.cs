@@ -7,6 +7,8 @@ namespace Gde.Economy;
 public sealed record BuyCommand(PlayerId Player, string Shop, string Item, bool TakeAway = false) : ICommand;
 public sealed record SellWeaponCommand(PlayerId Player, string Weapon) : ICommand;
 public sealed record EatCommand(PlayerId Player, string Food) : ICommand;
+/// <summary>Pull a warm snack from a machine in the wall (snackautomaat.js).</summary>
+public sealed record VendingCommand(PlayerId Player) : ICommand;
 public sealed record UpgradeVehicleCommand(PlayerId Player, string Vehicle, string Upgrade) : ICommand;
 public sealed record SellVehicleCommand(PlayerId Player, string Vehicle) : ICommand;
 public sealed record DeliverVehicleCommand(PlayerId Player, string Vehicle) : ICommand;

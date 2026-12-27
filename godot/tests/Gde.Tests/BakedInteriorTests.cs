@@ -22,6 +22,7 @@ public static class BakedInteriorTests
     {
         var halls = new HallSet([new Hall("h", 0, 0,
             [new HallRoom(0, 0, 1, 0, 5, 5, 3, false, ""), new HallRoom(0, -6, 1, 0, 1, 2, 3, true, "")], [], [])]);
+        Check.That(halls.Indoors(0, 0) && !halls.Indoors(0, -6) && !halls.Indoors(20, 0), "indoors is a room, not its door");
         Check.Equal((bool?)null, halls.Step(0, -12, 0, -11), "outside");
         Check.Equal((bool?)true, halls.Step(0, -8.2, 0, -7), "into the door");
         Check.Equal((bool?)null, halls.Step(-8, 0, -4, 0), "not through a wall");

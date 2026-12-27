@@ -506,6 +506,17 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private static void Write(Span<float> into, Color data) => (into[0], into[1], into[2], into[3]) = (data.R, data.G, data.B, data.A);
 
+    /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
+    public void Cut(Vector4[] a, Vector4[] b, int count)
+    {
+        var surface = (ShaderMaterial)_surface;
+        surface.SetShaderParameter("cut_n", 0);
+        if (count == 0) return;
+        surface.SetShaderParameter("cut_a", a);
+        surface.SetShaderParameter("cut_b", b);
+        surface.SetShaderParameter("cut_n", count);
+    }
+
     private Mesh Prop(InstanceKind kind)
     {
         if (!_props.TryGetValue(kind, out var prop)) _props[kind] = prop = Props.Create(kind);

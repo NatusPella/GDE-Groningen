@@ -118,6 +118,7 @@ public partial class Main
         _interiors.Yields = door => NearVehicle is { } near && Math.Sqrt(Math.Pow(near.X - _walkX, 2) + Math.Pow(near.Y - _walkY, 2)) < door.DistanceTo(Focus);
         _interiors.Step = to => (_walkX, _walkY) = (to.X, to.Y);
         _interiors.Ground = _session.World.GroundHeight;
+        _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
