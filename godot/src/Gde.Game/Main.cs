@@ -8,7 +8,8 @@ namespace Gde.Game;
 
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --report=file, --speed=m/s,
-/// --quality=laag|middel|hoog|ultra, --import=file (a JavaScript save), --host, --join=code, --address=ip, --name=text.
+/// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
+/// --address=ip, --name=text.
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
 /// </summary>
 public partial class Main : Node3D
@@ -26,39 +27,47 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        ErrorLog.Install();
         var args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         var data = args.GetValueOrDefault("--data") ?? DefaultData();
         _bench = Number(args, "--bench", 0);
         _report = args.GetValueOrDefault("--report");
         ReadTestArguments(args);
-        _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0;
+        _manual = (_bench == 0 && _shots is null) || _demo || args.ContainsKey("--at") || _presses.Count > 0 || args.ContainsKey("--title");
 
+        if (!WorldPresent(data, args.GetValueOrDefault("--world") ?? GamePaths.Data("world"))) return;
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
         var (x, y) = _route.At(0);
         if (ArgumentPosition(args, "--at") is { } at) (x, y) = (at.X, at.Y);
         (_originX, _originY) = (x, y);
+        _fixedQuality = args.ContainsKey("--quality");
         SetupScene(args);
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
-        var world = args.GetValueOrDefault("--world") ?? ProjectSettings.GlobalizePath("res://../../data/world");
-        _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), ProjectSettings.GlobalizePath("user://saves"));
+        var world = args.GetValueOrDefault("--world") ?? GamePaths.Data("world");
+        _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         _session.Simulation.Join(Me, "speler");
+        _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args);
         SetupModules();
+        SetupMoves();
+        SetupExtras();
+        SetupTouch(args);
+        SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
         if (_manual || args.ContainsKey("--hud")) SetupScreen(world);
-        SetupMultiplayer(world, args);
+        SetupMultiplayer(args);
         SetupStart(args);
     }
 
     // the baked province when it is there, else the city alone
     private static string DefaultData()
     {
-        var province = ProjectSettings.GlobalizePath("res://../../data/provincie");
-        return File.Exists(Path.Combine(province, "manifest.json")) ? province : ProjectSettings.GlobalizePath("res://../../data/city");
+        var province = GamePaths.Data("provincie");
+        return File.Exists(Path.Combine(province, "manifest.json")) ? province : GamePaths.Data("city");
     }
 
     private static double Number(Dictionary<string, string> args, string name, double fallback) =>
@@ -74,14 +83,15 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         UpdateMultiplayer(delta);
-        if (_ready && (Online || !(_hud?.MenuOpen ?? false)))
+        UpdateExtras(delta);
+        if (_ready && (Online || !(_hud?.MenuOpen ?? false) && !_photo.Active))
         {
             if (!_manual) FollowRoute(delta);
             else Walk(delta);
             if (Guest) SimulateGuest(delta);
             else Simulate(delta);
         }
-        var (focusX, focusY) = (FocusX, FocusY);
+        var (focusX, focusY) = _director?.Elsewhere ?? (FocusX, FocusY);
         if (Math.Abs(focusX - _originX) > 500 || Math.Abs(focusY - _originY) > 500)
         {
             var shift = new Vector3((float)(_originX - focusX), 0, (float)(_originY - focusY));
@@ -91,6 +101,7 @@ public partial class Main : Node3D
         }
         _streamer.Update(focusX, focusY, !_ready);
         Draw(delta);
+        UpdateLoading(focusX, focusY);
 
         if (!_ready)
         {
@@ -98,7 +109,7 @@ public partial class Main : Node3D
             _ready = true;
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
             if (_bench > 0) _stats = new FrameStats(GetViewport().GetViewportRid());
-            if (_manual) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }

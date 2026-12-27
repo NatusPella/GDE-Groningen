@@ -7,7 +7,7 @@ namespace Gde.Net;
 public enum PacketType : byte { Hello = 1, Welcome, Data, Ack, Input, Snapshot, Ping, Pong, Bye }
 
 /// <summary>First byte of every reliable message.</summary>
-internal enum MessageKind : byte { Command = 1, Event, Handover, HandoverReady, HandoverGo, HandoverAbort, HostChanging }
+internal enum MessageKind : byte { Command = 1, Event, Handover, HandoverReady, HandoverGo, HandoverAbort, HostChanging, State }
 
 public enum RejectReason : byte { None, Game, Protocol, Version, Tiles, Story, Full, Password, Banned, Timeout, Closed }
 

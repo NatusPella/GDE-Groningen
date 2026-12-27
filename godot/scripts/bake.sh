@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Bakes the city tiles for the Godot game from a built world.
-# Usage: bake.sh [--dry-run] [world directory]
+# Bakes the tiles for the Godot game from a built world: the whole province when the world has one, else the city.
+# Usage: bake.sh [--dry-run] [--city] [world directory]
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 world=""
+city=0
 for arg in "$@"; do
     case "$arg" in
         --dry-run) DRY_RUN=1 ;;
+        --city) city=1 ;;
         *) world="$arg" ;;
     esac
 done
@@ -21,6 +23,12 @@ fi
 need_dotnet
 ensure_nuget_config
 cd "$GODOT_DIR"
-run "$DOTNET" run --project tools/Gde.Baker -c Release -- "$world" "$CITY_DIR"
+output="$CITY_DIR"
+options=()
+if [ "$city" = 0 ] && [ -f "$world/index-provincie.json" ]; then
+    output="$PROVINCE_DIR"
+    options=(--province)
+fi
+run "$DOTNET" run --project tools/Gde.Baker -c Release -- "$world" "$output" ${options[@]+"${options[@]}"}
 # remembered so play.sh notices when another world is chosen
-[ "$DRY_RUN" = 1 ] || echo "$world" > "$CITY_DIR/.source"
+[ "$DRY_RUN" = 1 ] || echo "$world" > "$output/.source"

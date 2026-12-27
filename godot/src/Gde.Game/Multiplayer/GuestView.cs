@@ -1,24 +1,29 @@
 using Gde.Core;
+using Gde.Game.Characters;
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
 using Gde.Net;
 using Godot;
 
 namespace Gde.Game.Multiplayer;
 
-/// <summary>The actor layers of Main, filled from snapshots instead of from a simulation.</summary>
-public sealed record SceneActors(Actors Cars, Actors Bikes, Actors Police, Actors Vehicles, Actors Adults, Actors Children);
+/// <summary>The clothes of the people in uniform, the same as the host draws them in.</summary>
+public readonly record struct GuestOutfits(Color PoliceShirt, Color WardenShirt, Color Trousers);
 
 /// <summary>What a guest sees: the host's world, a little in the past and interpolated.</summary>
-public sealed class GuestView(ClientSession client)
+public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
-    private static readonly Color[] Paint = [new("b21e1e"), new("1f4e9c"), new("e8e8e8"), new("202225"), new("2e7d4f"), new("c9a227"), new("7a7f86")];
-    private static readonly Color PoliceBlue = new("12306b"), OwnCar = new("d8231f");
+    private const long Own = 1L << 40, PoliceFleet = 1L << 41;
+    private static readonly Color PolicePaint = new("eceae4"), OwnPaint = new("d8231f");
 
     private readonly List<long> _ids = [];
+    private readonly DrivePrediction _own = new(vehicles);
+    private long _ownId, _correctedAt;
 
     private PlayerId Me => client.Player;
 
     /// <summary>False until the host has given this player a place; do not send movement before that.</summary>
-    public bool TryGetMe(out PlayerView me) => client.View.TryGetPlayer(Me, out me) && me.Position != default;
+    public bool TryGetMe(out PlayerView me) => client.View.TryGetLatestPlayer(Me, out me) && me.Position != default;
 
     public bool TryGetStatus(out GuestStatus status)
     {
@@ -28,10 +33,66 @@ public sealed class GuestView(ClientSession client)
         return true;
     }
 
-    public bool TryGetMyVehicle(out GuestVehicle vehicle) => TryFindVehicle(static (r, me, _) => r.SeatOf(me) >= 0, default, out vehicle);
+    /// <summary>The running game of the host this guest takes part in.</summary>
+    public bool TryReadScene(Gde.Activities.SceneFrame frame) =>
+        client.View.TrySample(Activities.ActivitySection.Key_, Me.Value, out _, out var to, out _) && Activities.ActivitySection.Read(to, frame);
 
-    public bool TryGetVehicleNear(double x, double y, out GuestVehicle vehicle) =>
-        TryFindVehicle(static (r, _, at) => Math.Abs(at.X - r.Position.X) < 3.5 && Math.Abs(at.Y - r.Position.Y) < 3.5, new WorldPos(x, y), out vehicle);
+    public bool TryGetMyVehicle(out GuestVehicle vehicle)
+    {
+        if (!TryFindVehicle(static (r, me, _) => r.SeatOf(me) >= 0, default, out vehicle))
+        {
+            _own.Stop();
+            return false;
+        }
+        // the driver sees the car respond at once; passengers see the host's picture
+        if (vehicle.Seat != 0) _own.Stop();
+        else if (_own.Active && _ownId == vehicle.Id.Value)
+            vehicle = vehicle with { Position = _own.Position, Heading = _own.Heading, Speed = _own.Speed };
+        return true;
+    }
+
+    /// <summary>One fixed step of this guest at the wheel.</summary>
+    internal void Predict(DriveCommand drive)
+    {
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TryLatest(SectionKeys.Vehicles, id, out var data, out var tick)) continue;
+            var record = VehicleRecord.Read(data);
+            if (record.SeatOf(Me) != 0) continue;
+            if (!_own.Covers(record.Spec)) break;
+            if (!_own.Active || _ownId != id || tick != _correctedAt)
+                _own.Correct(new EntityId(id), record.Spec, record.Position.X, record.Position.Y, record.Heading, record.Speed);
+            (_ownId, _correctedAt) = (id, tick);
+            _own.Step(new DriveInput
+            {
+                Throttle = drive.Throttle, Steer = drive.Steer, Brake = drive.Brake, Assist = drive.Assist, Sprint = drive.Sprint,
+                Horn = drive.Horn, Flaps = drive.Flaps, GearDown = drive.GearDown,
+            }, Simulation.TickSeconds);
+            return;
+        }
+        _own.Stop();
+    }
+
+    /// <summary>The nearest one, as E of the host takes it: parked vehicles stand close together.</summary>
+    public bool TryGetVehicleNear(double x, double y, out GuestVehicle vehicle)
+    {
+        vehicle = default;
+        var best = double.PositiveInfinity;
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Vehicles, id, out var from, out var to, out var k)) continue;
+            var b = VehicleRecord.Read(to);
+            double dx = b.Position.X - x, dy = b.Position.Y - y;
+            if (Math.Abs(dx) >= 3.5 || Math.Abs(dy) >= 3.5 || dx * dx + dy * dy >= best) continue;
+            best = dx * dx + dy * dy;
+            var a = VehicleRecord.Read(from);
+            var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
+            vehicle = new GuestVehicle(new EntityId(id), b.Spec, pose.Position, pose.Heading, b.Speed, -1);
+        }
+        return !double.IsPositiveInfinity(best);
+    }
 
     private bool TryFindVehicle(Func<VehicleRecord, PlayerId, WorldPos, bool> wanted, WorldPos at, out GuestVehicle vehicle)
     {
@@ -58,24 +119,41 @@ public sealed class GuestView(ClientSession client)
         return false;
     }
 
-    /// <summary>Fills the layers for this frame; draw them with blend 1.</summary>
-    public void Fill(SceneActors actors)
+    /// <summary>Fills the models of this frame; draw them with blend 1.</summary>
+    public void Fill(VehicleFleet fleet, CharacterRenderer people, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded,
+        GuestOutfits outfits, long hidden = 0)
     {
-        actors.Cars.Begin();
-        actors.Bikes.Begin();
+        fleet.Begin();
+        people.Begin();
         client.View.Ids(SectionKeys.Traffic, _ids);
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Traffic, id, out var pose, out var rest)) continue;
-            var kind = (Gde.Traffic.VehicleKind)rest.Byte();
-            (kind == Gde.Traffic.VehicleKind.Bike ? actors.Bikes : actors.Cars).Set(id, pose.Position, pose.Heading, Paint[(rest.I32() & 0x7fffffff) % Paint.Length]);
+            var bike = (Gde.Traffic.VehicleKind)rest.Byte() == Gde.Traffic.VehicleKind.Bike;
+            var (model, paint) = Models.Traffic(bike, rest.I32());
+            fleet.Set(id, model, grounded(pose.Position), pose.Heading, paint, 8, rider: bike);
         }
-        actors.Police.Begin();
         client.View.Ids(SectionKeys.Police, _ids);
         foreach (var id in _ids)
-            if (TryPose(SectionKeys.Police, id, out var pose, out _)) actors.Police.Set(id, pose.Position, pose.Heading, PoliceBlue);
-        actors.Adults.Begin();
-        actors.Children.Begin();
+        {
+            if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
+            if ((Gde.Police.PoliceUnitKind)rest.Byte() == Gde.Police.PoliceUnitKind.Foot)
+            {
+                people.Dress(PoliceFleet + id, outfits.PoliceShirt, outfits.Trousers);
+                people.Set(PoliceFleet + id, grounded(pose.Position), pose.Heading, 3, (int)id);
+            }
+            else fleet.Set(PoliceFleet + id, "politie", grounded(pose.Position), pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
+        }
+        client.View.Ids(ExtraPeopleSection.Key_, _ids);
+        foreach (var id in _ids)
+        {
+            if (!TryPose(ExtraPeopleSection.Key_, id, out var pose, out var rest)) continue;
+            var seed = rest.I32();
+            var talking = rest.Bool();
+            if (id < ExtraPeopleSection.AngryDrivers) people.Dress(id, outfits.WardenShirt, outfits.Trousers);
+            people.Set(id, grounded(pose.Position), pose.Heading, rest.F32(), seed, Gde.Pedestrians.AgeGroup.Adult,
+                talking ? CharacterAction.Talk : CharacterAction.Move);
+        }
         client.View.Ids(SectionKeys.Walkers, _ids);
         foreach (var id in _ids)
         {
@@ -83,16 +161,21 @@ public sealed class GuestView(ClientSession client)
             rest.Byte();
             rest.Byte();
             var age = (Gde.Pedestrians.AgeGroup)rest.Byte();
-            (age == Gde.Pedestrians.AgeGroup.Child ? actors.Children : actors.Adults).Set(id, pose.Position, pose.Heading, Paint[(rest.I32() & 0x7fffffff) % Paint.Length]);
+            people.Set(id, grounded(pose.Position), pose.Heading, 1.2, rest.I32(), age);
         }
-        actors.Vehicles.Begin();
         client.View.Ids(SectionKeys.Vehicles, _ids);
         foreach (var id in _ids)
         {
             if (!client.View.TrySample(SectionKeys.Vehicles, id, out var from, out var to, out var k)) continue;
+            if (id == hidden) continue;
             VehicleRecord a = VehicleRecord.Read(from), b = VehicleRecord.Read(to);
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
-            actors.Vehicles.Set(id, pose.Position, pose.Heading, OwnCar);
+            var spec = catalog[b.Spec];
+            if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
+            fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading, b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
+                lights: ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
+                    | ((b.Lamps & 2) != 0 ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
+                    | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None));
         }
     }
 

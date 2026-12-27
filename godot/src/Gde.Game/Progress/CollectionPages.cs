@@ -1,0 +1,97 @@
+using Gde.Core;
+using Gde.Game.Business;
+using Gde.Game.Map;
+using Gde.Places;
+using Gde.Progress;
+
+namespace Gde.Game.Progress;
+
+/// <summary>The album of recognisable places, the collections and the conquered areas of one player.</summary>
+public sealed class CollectionPages(GameSession session, Func<TextKey, string> texts, Action marked, Action achievements) : Pages(texts)
+{
+    private const string Places = "herkenningspunten";
+    private static readonly string[] Sets = ["eierballen", "kunstwerken", "uitkijkpunten", "wrakvondsten", "geheimen"];
+    private string? _open;
+
+    public override string Title => T("progressui.album.title");
+
+    public override IReadOnlyList<string> Tabs => [T("progressui.album.tab"), T("progressui.album.collections"), T("progressui.album.areas")];
+
+    public override void Opened() => _open = null;
+
+    public override Sheet Build(int tab)
+    {
+        var sheet = new Sheet();
+        var at = session.Simulation.Find(Me)?.Position ?? default;
+        sheet.Line("", new Choice(T("progressui.album.achievements"), Local: achievements));
+        switch (tab)
+        {
+            case 0: Album(sheet, at); break;
+            case 1: Collections(sheet, at); break;
+            default: Areas(sheet, at); break;
+        }
+        return sheet;
+    }
+
+    private Choice? Mark(double x, double y) => new(T("menu.mark"), new SetWaypoint(Me, x, y), Local: marked);
+
+    // the kind is the first part of the id: castle-4, church-20
+    private void Album(Sheet sheet, WorldPos at)
+    {
+        if (!session.Activities.Data.Collections.TryGetValue(Places, out var album)) return;
+        var (found, total) = session.Activities.Progress(Me, Places);
+        sheet.Heading(F("progressui.album.total", found, total));
+        foreach (var kind in album.Items.GroupBy(i => i.Id[..i.Id.LastIndexOf('-')]).OrderByDescending(g => g.Count()))
+        {
+            var seen = kind.Where(i => session.Activities.HasFound(Me, Places, i.Id)).ToList();
+            var name = T("progressui.kind." + kind.Key);
+            var choices = new List<Choice>();
+            if (seen.Count > 0) choices.Add(new Choice(T("progressui.open"), Local: () => _open = _open == kind.Key ? null : kind.Key));
+            var open = kind.Where(i => i is { X: not null, Y: not null } && !session.Activities.HasFound(Me, Places, i.Id))
+                .MinBy(i => (i.X!.Value - at.X) * (i.X.Value - at.X) + (i.Y!.Value - at.Y) * (i.Y.Value - at.Y));
+            if (open is not null && Mark(open.X!.Value, open.Y!.Value) is { } mark) choices.Add(mark);
+            sheet.Line(F("progressui.category", name, seen.Count, kind.Count()), [.. choices]);
+            if (_open == kind.Key)
+                foreach (var item in seen) sheet.Line(F("progressui.album.entry", T($"activities.item.{Places}.{item.Id}")));
+        }
+    }
+
+    private void Collections(Sheet sheet, WorldPos at)
+    {
+        foreach (var set in Sets)
+        {
+            if (!session.Activities.Data.Collections.TryGetValue(set, out var collection)) continue;
+            var (found, total) = session.Activities.Progress(Me, set);
+            var choices = new List<Choice>();
+            if (found > 0) choices.Add(new Choice(T("progressui.open"), Local: () => _open = _open == set ? null : set));
+            // where a secret is stays a secret
+            var open = set == "geheimen" ? null : collection.Items.Where(i => i is { X: not null, Y: not null } && !session.Activities.HasFound(Me, set, i.Id))
+                .MinBy(i => (i.X!.Value - at.X) * (i.X.Value - at.X) + (i.Y!.Value - at.Y) * (i.Y.Value - at.Y));
+            if (open is not null && Mark(open.X!.Value, open.Y!.Value) is { } mark) choices.Add(mark);
+            sheet.Line(F("progressui.category", T("activitiesui.set." + set), found, total), [.. choices]);
+            if (_open == set)
+                foreach (var item in collection.Items)
+                    if (session.Activities.HasFound(Me, set, item.Id)) sheet.Line(F("progressui.album.entry", T($"activities.item.{set}.{item.Id}")));
+        }
+    }
+
+    private void Areas(Sheet sheet, WorldPos at)
+    {
+        var exploration = session.Exploration;
+        sheet.Heading(T("progressui.areas.here"));
+        foreach (var level in new[] { AreaLevel.Neighbourhood, AreaLevel.District, AreaLevel.Town, AreaLevel.Municipality, AreaLevel.Province })
+        {
+            if (session.PlaceCatalog.AreaAt(level, at.X, at.Y) is not { } area || exploration.TasksOf(area.Id) is not { Count: > 0 } tasks) continue;
+            var line = F("progressui.areas.line", T(area.Name), exploration.DoneIn(Me, area.Id), tasks.Count);
+            var next = tasks.Where(t => !exploration.Done(Me, t.Key) && t.Kind != AreaTaskKind.Secret)
+                .OrderBy(t => (t.X - at.X) * (t.X - at.X) + (t.Y - at.Y) * (t.Y - at.Y)).FirstOrDefault();
+            if (exploration.Conquered(Me, area.Id)) sheet.Line(F("progressui.areas.yours", line));
+            else if (next is not null) sheet.Line(F("progressui.areas.next", line, T(next.Name)), Mark(next.X, next.Y)!);
+            else sheet.Line(line);
+        }
+        var conquered = exploration.ConqueredBy(Me);
+        sheet.Heading(F("progressui.areas.count", conquered.Count));
+        foreach (var area in conquered.Select(session.PlaceCatalog.Area).OfType<Area>().OrderBy(a => a.Level).ThenBy(a => T(a.Name), StringComparer.Ordinal))
+            sheet.Line(F("progressui.areas.title." + area.Level.ToString().ToLowerInvariant(), T(area.Name)));
+    }
+}

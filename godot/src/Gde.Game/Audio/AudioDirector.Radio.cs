@@ -33,7 +33,7 @@ public sealed partial class AudioDirector
     {
         _radio = RadioData.Parse(json);
         _flow = new RadioFlow(_radio, _random.NextDouble);
-        _radioTalk = RadioTalk.Parse(File.ReadAllText(ProjectSettings.GlobalizePath("res://../../data-src/audio/talk.json")), _random.NextDouble);
+        _radioTalk = RadioTalk.Parse(File.ReadAllText(GamePaths.DataSource("audio", "talk.json")), _random.NextDouble);
         var manifest = Path.Combine(_clips.Root, "gmusic", "manifest.json");
         if (File.Exists(manifest)) _tracks = RadioData.ParseTracks(File.ReadAllText(manifest));
         _channel = _radio.Channels[0];

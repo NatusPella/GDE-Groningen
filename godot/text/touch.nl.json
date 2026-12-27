@@ -1,0 +1,15 @@
+{
+  "touch.act": "Doe",
+  "touch.jump": "Spring",
+  "touch.run": "Ren",
+  "touch.hit": "Sla",
+  "touch.wheel": "Wiel",
+  "touch.gas": "Gas",
+  "touch.brake": "Rem",
+  "touch.handbrake": "Handrem",
+  "touch.horn": "Toeter",
+  "touch.menu": "Menu",
+  "touch.space": "Spatie",
+  "touch.erase": "Wis",
+  "touch.done": "Klaar"
+}

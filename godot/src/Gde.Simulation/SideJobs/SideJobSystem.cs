@@ -80,12 +80,17 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         return best;
     }
 
+    /// <summary>Set on a guest of a session: the view comes from the host.</summary>
+    public Func<PlayerId, SideJobView, bool>? Remote { get; set; }
+
     /// <summary>Fills the view of this player's shift; false when the player has none.</summary>
     public bool Describe(PlayerId player, SideJobView view)
     {
+        if (Remote is { } remote) return remote(player, view);
         view.Dots.Clear();
         view.Facts.Clear();
         view.Options.Clear();
+        (view.AtMarker, view.Aboard) = (SideJobLoad.None, SideJobLoad.None);
         (view.Marker, view.Prompt, view.TimeLeft, view.Quality, view.Meter, view.ShiftLeft) = (null, null, null, null, null, null);
         (view.Done, view.Total, view.Value, view.Target, view.MeterFrom, view.MeterTo, view.CanHelp) = (0, 0, 0, 0, 0, 0, false);
         if (Of(player) is not { } s || s.Closing) return false;

@@ -15,7 +15,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit);
 
     private sealed class Batch
     {
@@ -26,6 +26,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private Dictionary<long, State> _previous = [], _current = [];
     private Dictionary<long, float> _spin = [], _spinNext = [];
     private readonly Dictionary<(string, bool Rider, VehicleLod), Batch> _batches = [];
+    private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
 
     public void Begin()
     {
@@ -38,12 +39,13 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="speed">Metres per second, turns the wheels; a plane or helicopter rotor turns while <paramref name="speed"/> is not 0.</param>
     /// <param name="steer">Front wheel angle in radians, positive to the left.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
-        VehicleLights lights = VehicleLights.None, bool rider = false) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights);
+        VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit);
 
     public void Draw(float blend, double delta, double originX, double originY, Vector3 camera)
     {
         foreach (var batch in _batches.Values) batch.Count = 0;
+        foreach (var batch in _kits.Values) batch.Count = 0;
         _spinNext.Clear();
         float far = FarDistance * FarDistance, max = MaxDistance * MaxDistance;
         foreach (var (id, now) in _current)
@@ -69,9 +71,16 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             multimesh.SetInstanceTransform(batch.Count, new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), at));
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer));
             batch.Count++;
+            if (now.Kit == TuningParts.None || distance > far) continue;
+            var kit = KitFor(spec, now.Kit);
+            if (kit.Count == kit.Mesh.InstanceCount) Grow(kit.Mesh);
+            kit.Mesh.SetInstanceTransform(kit.Count, multimesh.GetInstanceTransform(batch.Count - 1));
+            kit.Mesh.SetInstanceCustomData(kit.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
+            kit.Count++;
         }
         (_spin, _spinNext) = (_spinNext, _spin);
         foreach (var batch in _batches.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
+        foreach (var batch in _kits.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
     }
 
     // resizing a multimesh empties it, so the drawn instances are carried over
@@ -87,11 +96,19 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private Batch BatchFor(VehicleSpec spec, bool rider, VehicleLod lod)
     {
         if (_batches.TryGetValue((spec.Id, rider, lod), out var batch)) return batch;
+        return _batches[(spec.Id, rider, lod)] = Add(Models.Mesh(spec, lod, rider), lod == VehicleLod.Near);
+    }
+
+    private Batch KitFor(VehicleSpec spec, TuningParts parts) =>
+        _kits.TryGetValue((spec.Id, parts), out var batch) ? batch : _kits[(spec.Id, parts)] = Add(Models.Kit(spec, parts), true);
+
+    private Batch Add(Mesh shape, bool shadow)
+    {
         var mesh = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
             UseCustomData = true,
-            Mesh = Models.Mesh(spec, lod, rider),
+            Mesh = shape,
             InstanceCount = 8,
             VisibleInstanceCount = 0,
         };
@@ -99,8 +116,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         {
             Multimesh = mesh,
             CustomAabb = new Aabb(new Vector3(-5000, -50, -5000), new Vector3(10000, 500, 10000)),
-            CastShadow = lod == VehicleLod.Far ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
+            CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
         });
-        return _batches[(spec.Id, rider, lod)] = new Batch { Mesh = mesh };
+        return new Batch { Mesh = mesh };
     }
 }

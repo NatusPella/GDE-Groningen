@@ -1,12 +1,60 @@
 using Gde.Activities;
+using Gde.Core;
 using Gde.Environment;
+using Gde.Game.Craft;
+using Gde.Terrain;
+using Gde.Vehicles;
 
 namespace Gde.Game.Activities;
 
-/// <summary>Game day, hour and rain for the rules. Wind and water are not in the port yet (the defaults apply).</summary>
-public sealed class ActivityWorld(ClockSystem clock, WeatherSystem weather) : IActivityWorld
+/// <summary>What the activity rules see of the world: day, weather, water, the story and the aircraft flown.</summary>
+public sealed class ActivityWorld(ClockSystem clock, WeatherSystem weather, TerrainWorld terrain, VehicleSystem vehicles,
+    Func<PlayerId, bool> storyDone, Strip[] strips) : IActivityWorld
 {
+    private const double HardSink = 3.5;
+    private readonly Dictionary<int, (bool Down, double Sink)> _flight = [];
+
     public int Day => clock.Day;
     public double Hour => clock.Hour;
     public bool Rain => weather.In(Region.Stad).Kind is WeatherKind.Motregen or WeatherKind.Regenbui or WeatherKind.Onweer;
+    public bool IsWater(double x, double y) => terrain.IsWater(x, y);
+    public bool StoryCompleted(PlayerId player) => storyDone(player);
+
+    // the built world has no depths: the three wrecks of wrakduiken.js, else by the sort of water (dive.js KIND_DEPTH)
+    private static readonly (double X, double Y, double Depth)[] Wrecks =
+    [
+        (-22744.8, -14141.8, 4.2), (-24210.3, -20486.6, 6.8), (23587.8, -12194.8, 3.4),
+    ];
+
+    public double WaterDepth(double x, double y)
+    {
+        // a dive starts at the pier or quay, so the whole reach of a wreck site counts as its water
+        foreach (var w in Wrecks)
+            if (Math.Abs(w.X - x) <= 60 && Math.Abs(w.Y - y) <= 60) return w.Depth;
+        if (!terrain.IsWater(x, y)) return 0;
+        return terrain.SurfaceAt(x, y) switch
+        {
+            Gde.Vehicles.Surface.OpenWater => 4.5,
+            Gde.Vehicles.Surface.Water => 2.4,
+            _ => 0.6,
+        };
+    }
+
+    public AircraftState? Aircraft(PlayerId player)
+    {
+        if (vehicles.VehicleOf(player) is not { } v || v.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter))
+        {
+            _flight.Remove(player.Value);
+            return null;
+        }
+        var agl = v.Z - terrain.TerrainHeight(v.X, v.Y);
+        var known = _flight.TryGetValue(player.Value, out var before);
+        // a touchdown is the step from flying to standing
+        var touched = known && !before.Down && v.OnGround;
+        var hard = touched && before.Sink > HardSink;
+        _flight[player.Value] = (v.OnGround, -v.VerticalSpeed);
+        return new AircraftState(v.Spec.Family == VehicleFamily.Helicopter, v.X, v.Y, v.Z, Math.Max(0, agl), Math.Abs(v.Speed),
+            v.VerticalSpeed, v.Heading, v.OnGround, touched, hard, v.Wrecked, strips.Any(s => s.Contains(v.X, v.Y)));
+    }
+
 }

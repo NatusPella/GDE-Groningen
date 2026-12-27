@@ -33,6 +33,21 @@ public static class Props
             return this;
         }
 
+        /// <summary>A blade of grass: one triangle, seen from both sides, lit as the ground is.</summary>
+        public Builder Blade(float x, float z, float yaw, float height, Color color)
+        {
+            var side = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)) * 0.05f;
+            var foot = new Vector3(x, 0, z);
+            var tip = new Vector3(x + side.Z, height, z - side.X);
+            foreach (var corner in (ReadOnlySpan<Vector3>)[foot - side, tip, foot + side, foot + side, tip, foot - side])
+            {
+                _positions.Add(corner);
+                _normals.Add(Vector3.Up);
+                _colors.Add(color);
+            }
+            return this;
+        }
+
         public Builder Box(float x, float y, float z, float width, float height, float depth, Color color) =>
             Append(new BoxMesh { Size = new Vector3(width, height, depth) }, new Transform3D(Basis.Identity, new Vector3(x, y, z)), color);
 
@@ -42,6 +57,9 @@ public static class Props
 
         public Builder Blob(float x, float y, float z, float radius, float height, Color color) =>
             Append(new SphereMesh { Radius = radius, Height = height, RadialSegments = 7, Rings = 3 }, new Transform3D(Basis.Identity, new Vector3(x, y, z)), color);
+
+        public Builder Canopy(float x, float y, float z, float radius, float height, Color color) =>
+            Append(new SphereMesh { Radius = radius, Height = height, RadialSegments = 4, Rings = 1 }, new Transform3D(Basis.Identity, new Vector3(x, y, z)), color);
 
         public Mesh Build()
         {
@@ -79,6 +97,10 @@ public static class Props
                 break;
             case InstanceKind.SmallTree:
                 b.Post(0, 0, 0, 4, 0.45f, Trunk).Blob(0, 6.6f, 0, 3.6f, 6.6f, new(0.36f, 0.54f, 0.25f));
+                break;
+            case InstanceKind.FarTree:
+                // no trunk and very few faces: thousands of these are on screen at once
+                b.Canopy(0, 5, 0, 5.5f, 9, new(0.29f, 0.46f, 0.22f));
                 break;
             case InstanceKind.Lamp:
                 b.Post(0, 0, 0, 7, 0.09f, Metal).Box(0, 7, 0.8f, 0.08f, 0.08f, 1.6f, Metal).Box(0, 6.92f, 1.55f, 0.28f, 0.14f, 0.5f, Light);
@@ -128,7 +150,7 @@ public static class Props
                 b.Post(0, 0, 0, 2.2f, 0.04f, Metal).Box(0, 2.45f, 0.02f, 0.65f, 0.65f, 0.03f, new(0.75f, 0.05f, 0.04f));
                 break;
             case InstanceKind.TrafficLight:
-                b.Post(0, 0, 0, 3.4f, 0.07f, Metal).Box(0, 3.35f, 0, 0.3f, 0.85f, 0.25f, Dark).Box(0, 3.62f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.9f, 0.1f, 0.08f))
+                b.Post(0, 0, 0, 3.4f, 0.07f, Metal).Box(0, 3.35f, 0, 0.3f, 0.85f, 0.25f, Dark).Box(0, 3.62f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.3f, 0.05f, 0.04f))
                     .Box(0, 3.36f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.35f, 0.25f, 0.05f)).Box(0, 3.1f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.05f, 0.3f, 0.12f));
                 break;
             case InstanceKind.Gate:
@@ -139,6 +161,19 @@ public static class Props
                 break;
             case InstanceKind.CatenaryPole:
                 b.Post(0, 0, 0, 6.8f, 0.14f, new(0.42f, 0.44f, 0.45f)).Box(0, 6.4f, 1.4f, 0.07f, 0.07f, 2.8f, Metal).Box(0, 5.6f, 1.4f, 0.05f, 0.05f, 2.8f, Metal);
+                break;
+            case InstanceKind.GrassTuft:
+                for (var i = 0; i < 7; i++)
+                    b.Blade(MathF.Cos(i * 2.4f) * (0.05f + i * 0.03f), MathF.Sin(i * 2.4f) * (0.05f + i * 0.03f), i * 1.3f, 0.16f + 0.03f * (i % 3), new(0.45f, 0.62f, 0.24f));
+                break;
+            case InstanceKind.Flowers:
+                for (var i = 0; i < 4; i++)
+                    b.Blade(MathF.Cos(i * 1.6f) * 0.16f, MathF.Sin(i * 1.6f) * 0.16f, i * 1.3f, 0.2f, new(0.45f, 0.62f, 0.24f));
+                for (var i = 0; i < 5; i++)
+                {
+                    float x = MathF.Cos(i * 2.4f) * (0.06f + i * 0.05f), z = MathF.Sin(i * 2.4f) * (0.06f + i * 0.05f);
+                    b.Blade(x, z, i, 0.24f, new(0.42f, 0.58f, 0.22f)).Box(x, 0.25f, z, 0.07f, 0.04f, 0.07f, i % 2 == 0 ? new(0.95f, 0.85f, 0.2f) : new(0.96f, 0.96f, 0.92f));
+                }
                 break;
             case InstanceKind.Column:
                 b.Post(0, 0, 0, 4, 0.14f, Metal);
@@ -154,8 +189,11 @@ public static class Props
     public static float Range(InstanceKind kind) => kind switch
     {
         InstanceKind.Tree or InstanceKind.Conifer or InstanceKind.Poplar or InstanceKind.Willow or InstanceKind.Birch or InstanceKind.SmallTree => 900,
+        InstanceKind.FarTree => 3000,
         InstanceKind.Lamp or InstanceKind.Mast or InstanceKind.CatenaryPole or InstanceKind.Column or InstanceKind.Shelter => 450,
         InstanceKind.Lantern or InstanceKind.PathLamp or InstanceKind.TrafficLight or InstanceKind.Container or InstanceKind.Playground => 300,
+        // the streamer adds 150: these are gone within a few hundred metres
+        InstanceKind.GrassTuft or InstanceKind.Flowers => 90,
         _ => 180,
     };
 }

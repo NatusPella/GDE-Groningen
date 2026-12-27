@@ -1,0 +1,142 @@
+using Gde.Core;
+using Gde.Economy;
+using Gde.Police;
+using Gde.Saving;
+using Gde.Story;
+using Gde.Vehicles;
+
+namespace Gde.Ui;
+
+public enum HudMode { Slim, All, Minimal }
+
+/// <summary>What the HUD shows of one player this frame. Null means: the game has nothing to say about it.</summary>
+public struct HudInput
+{
+    public long? Money;
+    public int Stars;
+    public PolicePhase Phase;
+    public int? Health;
+    public double? ClockMinutes;
+    public int? Kmh;
+    public TextKey? Objective;
+    public TextKey? Prompt;
+    public TextKey? Help;
+    /// <summary>Text the game already put together (goal with distance, prompt with a name); goes before the keys.</summary>
+    public string? ObjectiveText;
+    public string? PromptText;
+}
+
+public struct HudVisibility
+{
+    public bool Money, Stars, Health, Clock, Speed, Objective, Prompt, Help;
+}
+
+/// <summary>A question to this player that the group asked: join a mission or a shift.</summary>
+public readonly record struct Invite(int Id, bool IsJob, TextKey Title);
+
+/// <summary>
+/// The HUD of one player: what is on screen when ("bij behoefte", ADR 0040 and hudrules.js), the notices
+/// that belong to this player and the open invitation.
+/// </summary>
+public sealed class HudModel(PlayerId player)
+{
+    public const double MoneyShow = 4, PeekShow = 4, ClockShow = 4, HealthShow = 4, HelpShow = 8, InviteSeconds = 15;
+    public const int LowHealth = 30;
+    private const double Never = 1e9;
+
+    private double _moneyAge = Never, _peekAge = Never, _clockAge = Never, _healthAge = Never, _helpAge;
+    private bool _seen;
+
+    public PlayerId Player { get; } = player;
+    public HudMode Mode { get; set; } = HudMode.Slim;
+    public NoticeQueue Notices { get; } = new();
+    public HudInput Input { get; private set; }
+    public HudVisibility Visible { get; private set; }
+    public Invite? Invite { get; private set; }
+    public double InviteLeft { get; private set; }
+
+    /// <summary>Opening or closing the menu or the map shows money and clock for a moment.</summary>
+    public void Peek() => _peekAge = 0;
+
+    public void Update(in HudInput input, double delta, bool held = false)
+    {
+        var last = Input;
+        if (_seen)
+        {
+            if (input.Money != last.Money) _moneyAge = 0;
+            if (input.Health != last.Health) _healthAge = 0;
+            if (Hour(input.ClockMinutes) != Hour(last.ClockMinutes)) _clockAge = 0;
+        }
+        if (input.Help != last.Help) _helpAge = 0;
+        _seen = true;
+        Input = input;
+        Notices.Clock = input.ClockMinutes;
+
+        var all = Mode == HudMode.All;
+        var minimal = Mode == HudMode.Minimal;
+        var peek = _peekAge < PeekShow;
+        Visible = new HudVisibility
+        {
+            Money = input.Money is not null && !minimal && (all || peek || _moneyAge < MoneyShow),
+            Stars = input.Stars > 0,
+            Health = input.Health is { } hp && (all || hp <= LowHealth || (!minimal && _healthAge < HealthShow)),
+            Clock = input.ClockMinutes is not null && !minimal && (all || peek || _clockAge < ClockShow),
+            Speed = input.Kmh is not null,
+            Objective = input.Objective is not null || input.ObjectiveText is { Length: > 0 },
+            Prompt = (input.Prompt is not null || input.PromptText is { Length: > 0 }) && !minimal,
+            Help = input.Help is not null && !minimal && (all || _helpAge < HelpShow),
+        };
+
+        if (held) return;
+        _moneyAge += delta;
+        _peekAge += delta;
+        _clockAge += delta;
+        _healthAge += delta;
+        _helpAge += delta;
+        Notices.Tick(delta);
+        if (Invite is not null && (InviteLeft -= delta) <= 0) Invite = null;
+    }
+
+    private static int Hour(double? minutes) => minutes is { } m ? (int)(m / 60) : -1;
+
+    /// <summary>Takes the events of one simulation step; only what concerns this player is shown.</summary>
+    public void On(IReadOnlyList<IEvent> events, Func<TextKey, int> length)
+    {
+        for (var i = 0; i < events.Count; i++)
+        {
+            switch (events[i])
+            {
+                case MoneyChanged m when m.Player == Player: _moneyAge = 0; break;
+                case PoliceNotice n when n.Player == Player: Add(new(n.Text, Priority: Notice.Urgent), length); break;
+                case VehicleRefused r when r.Player == Player: Add(new(r.Reason), length); break;
+                case Refused r when r.Player == Player: Add(new(r.Why), length); break;
+                case GameImportFailed f when f.Player == Player: Add(new(f.Reason), length); break;
+                case GameImported g when g.Player == Player: Add(new(new("ui.notice.imported")), length); break;
+                case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
+                case StepCompleted s when s.Player == Player:
+                    Add(new(new("ui.notice.step_done"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
+                    break;
+                case MissionFailed f when f.Player == Player:
+                    Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission), length);
+                    break;
+                case CareerLevelUp c when c.Player == Player: Add(new(new("ui.notice.level_up"), c.Title, c.Level), length); break;
+                case MissionInvited m when m.Player == Player:
+                    (Invite, InviteLeft) = (new Invite(m.Mission, false, new TextKey($"story.{m.Step}.title")), InviteSeconds);
+                    break;
+                case JobInvited j when j.Player == Player:
+                    (Invite, InviteLeft) = (new Invite(j.Shift, true, new TextKey("ui.invite.job")), InviteSeconds);
+                    break;
+            }
+        }
+    }
+
+    private void Add(Notice notice, Func<TextKey, int> length) => Notices.Add(notice, length(notice.Text));
+
+    /// <summary>The command that answers the open invitation, or null when there is none. No answer means no.</summary>
+    public ICommand? Answer(bool yes)
+    {
+        if (Invite is not { } invite) return null;
+        Invite = null;
+        return invite.IsJob ? new AnswerJobCommand(Player, invite.Id, yes) : new JoinMission(Player, invite.Id, yes);
+    }
+}

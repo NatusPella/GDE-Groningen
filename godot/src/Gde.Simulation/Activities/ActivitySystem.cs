@@ -28,6 +28,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         public Difficulty Difficulty = difficulty;
         public State State = State.Invited;
         public ActivityRun? Run;
+        public GhostTrack? Track;
+        public double Seconds;
     }
 
     private sealed class Session(ActivityDefinition definition, int option, ulong seed)
@@ -57,6 +59,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
 
     /// <summary>The run a player is in, for presentation.</summary>
     public ActivityRun? RunOf(PlayerId player) => Seat(player, out _)?.Run;
+
+    /// <summary>The activity a player is in or invited to.</summary>
+    public string? ActivityOf(PlayerId player) => Seat(player, out var session) is null ? null : session!.Definition.Id;
 
     public bool IsBusy(PlayerId player) => Seat(player, out _) is not null;
 
@@ -224,6 +229,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 var run = p.Run!;
                 if (!run.Done && context.Find(p.Id) is { } player)
                     run.Tick(new RunContext(context.Delta, player.Position, player.Heading, _world) { Player = p.Id });
+                if (!run.Done && Ghosted(run) && context.Find(p.Id) is { } driver)
+                {
+                    (p.Track ??= new GhostTrack()).Record(p.Seconds, driver.Position.X, driver.Position.Y, driver.Heading);
+                    p.Seconds += context.Delta;
+                }
                 Flush(session, p.Id, run, context);
                 done &= run.Done;
             }
@@ -266,13 +276,17 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 foreach (var o in session.Players)
                     if (o != p && !o.Run!.Failed && (def.LowerIsBetter ? o.Run.Score < run.Score : o.Run.Score > run.Score)) place++;
             }
+            // the computer drivers of a race count as competitors too
+            var raced = run is CheckpointRun { Rivals.Count: > 0 };
+            if (raced) place = Math.Max(1, place) + ((CheckpointRun)run).Place - 1;
             var medal = run.Medal ?? def.MedalFor(run.Score, p.Difficulty);
             var key = (p.Id.Value, RecordKey(def.Id, p.Difficulty, session.Option));
             var old = _records.GetValueOrDefault(key);
             var better = old is null || !old.HasBest || (def.LowerIsBetter ? run.Score < old.Best : run.Score > old.Best);
+            if (better && p.Track is { Count: > 1 } track) _ghosts[key] = track;
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
 
-            var money = contest && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
+            var money = (contest || raced) && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
             // work that belongs to today's event pays more
             if (money > 0 && def.Trade is { } job) money = (long)Math.Round(money * EventTasks.PayFactor(job, _world.Day));
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
@@ -329,7 +343,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             records.Add(new JsonObject { ["player"] = player, ["key"] = key, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
         var quota = new JsonArray();
         foreach (var ((player, key), day) in _quota) quota.Add(new JsonObject { ["player"] = player, ["key"] = key, ["day"] = day });
-        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches() };
+        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts() };
     }
 
     public void Load(JsonNode node)
@@ -344,5 +358,6 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             _quota[(q!["player"]!.GetValue<int>(), q["key"]!.GetValue<string>())] = q["day"]!.GetValue<int>();
         LoadFound(node["found"]!.AsArray());
         LoadCatches(node["catches"]!.AsArray());
+        LoadGhosts(node["ghosts"]?.AsArray());
     }
 }

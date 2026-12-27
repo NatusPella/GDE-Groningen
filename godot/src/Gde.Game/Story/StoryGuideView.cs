@@ -14,7 +14,7 @@ public partial class StoryGuideView : Node3D
     private readonly PlayerId _me;
     private readonly StoryGuide _guide = new();
     private readonly List<MeshInstance3D> _spots = [];
-    private MeshInstance3D _target = null!, _vehicle = null!;
+    private MeshInstance3D _vehicle = null!;
     private readonly ColorRect _bar = new() { Color = new Color(0, 0, 0, 0.65f), Visible = false };
     private readonly ColorRect _zone = new() { Color = new Color(0.2f, 0.7f, 0.3f) };
     private readonly ColorRect _needle = new() { Color = Colors.White };
@@ -34,7 +34,6 @@ public partial class StoryGuideView : Node3D
         _bar.AnchorLeft = _bar.AnchorRight = 0.5f;
         _bar.AnchorTop = _bar.AnchorBottom = 1;
         (_bar.OffsetLeft, _bar.OffsetRight, _bar.OffsetTop, _bar.OffsetBottom) = (-200, 200, -175, -153);
-        AddChild(_target = Solid(new BoxMesh { Size = new Vector3(1.8f, 1.4f, 4) }, new Color(0.9f, 0.3f, 0.1f)));
         AddChild(_vehicle = Solid(new CylinderMesh { TopRadius = 0.7f, BottomRadius = 0, Height = 1.2f, RadialSegments = 8 }, new Color(1, 0.8f, 0.1f)));
     }
 
@@ -56,7 +55,7 @@ public partial class StoryGuideView : Node3D
 
     public void Update(WorldPos player, double originX, double originY)
     {
-        _active = _session.StoryWorld.Describe(_me, _session.Simulation.TickCount, _guide);
+        _active = _session.StoryWorld.Describe(_me, _session.Simulation.TickCount, _guide, player);
         var spots = _active ? _guide.Spots.Count : 0;
         while (_spots.Count < spots)
         {
@@ -74,12 +73,12 @@ public partial class StoryGuideView : Node3D
             _spots[i].Scale = new Vector3(radius, 1, radius);
         }
 
-        _target.Visible = _active && _guide.Target is not null;
-        if (_guide.Target is { } target && _target.Visible) Place(_target, target.X, target.Y, 0.8f, originX, originY);
 
         var vehicle = _active && _guide.Vehicle is { } id ? _session.Vehicles.Find(id) : null;
-        _vehicle.Visible = vehicle is not null && vehicle.SeatOf(_me) < 0;
-        if (vehicle is not null) Place(_vehicle, vehicle.X, vehicle.Y, 4, originX, originY);
+        var chased = _active ? _guide.Target : null;
+        _vehicle.Visible = chased is not null || vehicle is not null && vehicle.SeatOf(_me) < 0;
+        if (chased is { } target) Place(_vehicle, target.X, target.Y, 4, originX, originY);
+        else if (vehicle is not null) Place(_vehicle, vehicle.X, vehicle.Y, 4, originX, originY);
 
         _bar.Visible = _active && _guide.Meter is not null && At(player);
         if (!_bar.Visible) return;

@@ -1,9 +1,12 @@
 config_version=5
 
 [application]
-config/name="GDE Groningen (fase 0)"
+config/name="GDE Groningen"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
+
+[audio]
+general/text_to_speech=true
 
 [display]
 window/size/viewport_width=1920

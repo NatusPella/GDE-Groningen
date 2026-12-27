@@ -5,7 +5,7 @@ Acties staan in `data-src/input/actions.json`, teksten in `text/input.nl.json`, 
 de verschillen met de standaard), niet in de save. Geen module leest nog zelf `Key`, `JoyButton` of
 `MouseButton`.
 
-**Nog niet aangesloten en nog niet in Godot bekeken.** De motorloze delen zijn getest
+**Aangesloten op alle modules.** Nog niet: toetsnamen in spelteksten via `Glyphs.Expand`, trillingen, en proberen met een controller. De motorloze delen zijn getest
 (`tests/Gde.Tests/InputTests.cs`); `GameInput`, `KeyCap` en `RebindScreen` zijn alleen gebouwd.
 
 ## Aansluiten

@@ -8,7 +8,7 @@ var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).T
 var paths = args.Where(a => !a.StartsWith("--")).ToArray();
 if (paths.Length != 2)
 {
-    Console.Error.WriteLine("usage: Gde.Baker <built world directory with index.json> <output directory> [--province] [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>]");
+    Console.Error.WriteLine("usage: Gde.Baker <built world directory with index.json> <output directory> [--province] [--only=key,key] [--game=<game directory>] [--landmarks=<file of hero_export.mjs>] [--scenery=<file of scenery_export.mjs>]");
     return 1;
 }
 
@@ -25,6 +25,7 @@ var style = new Style(game);
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
 var heroes = LoadLandmarks(options.GetValueOrDefault("--landmarks"), game, input);
+var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, input, !options.ContainsKey("--province"));
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
@@ -35,7 +36,7 @@ Parallel.ForEach(tiles, tile =>
 {
     var tables = source.Read(tile, out var terrain);
     double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
-    var baker = new TileBaker(originX, originY, terrain, heights, style, heroes);
+    var baker = new TileBaker(originX, originY, terrain, heights, style, heroes, scenery);
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
@@ -88,6 +89,7 @@ Console.WriteLine(JsonSerializer.Serialize(new
     measuredFacades = style.Landmarks,
     landmarkModels = heroes.Models.Count,
     landmarkPlaces = heroes.Places,
+    scenery = scenery.Summary,
     routePoints = manifest.Route.Count,
     verticesBeforeIndexing = vertices,
     megabytes = Math.Round(bytes / 1048576.0, 1),
@@ -146,6 +148,29 @@ static Heroes LoadLandmarks(string? file, string? game, string input)
     }
     Console.Error.WriteLine("warning: no landmark models (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --landmarks=)");
     return Heroes.None;
+}
+
+// signs, shops and marinas follow the rules of the JavaScript game (scenery_export.mjs)
+static Scenery LoadScenery(string? file, string? game, string input, bool cityOnly)
+{
+    if (file is not null) return Scenery.Load(file);
+    var script = game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "tools", "Gde.Baker", "scenery_export.mjs"));
+    if (script is not null && File.Exists(script))
+    {
+        var export = Path.GetTempFileName();
+        try
+        {
+            var arguments = new List<string> { "--max-old-space-size=8000", script, input, export };
+            if (cityOnly) arguments.Add("--city");
+            using var node = Process.Start(new ProcessStartInfo("node", arguments))!;
+            node.WaitForExit();
+            if (node.ExitCode == 0) return Scenery.Load(export);
+        }
+        catch (System.ComponentModel.Win32Exception) { }
+        finally { File.Delete(export); }
+    }
+    Console.Error.WriteLine("warning: no signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
+    return Scenery.None;
 }
 
 static string? FindGame()

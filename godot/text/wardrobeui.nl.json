@@ -25,5 +25,9 @@
   "wardrobeui.barber.balance": "Saldo: € {0}",
   "wardrobeui.barber.cut": "Knippen (€ {0})",
   "wardrobeui.barber.undo_left": "Toch niet tevreden? Nog {0} seconden.",
-  "wardrobeui.barber.undo": "Terugdraaien"
+  "wardrobeui.barber.undo": "Terugdraaien",
+  "wardrobeui.try_line": "{0} · passen",
+  "wardrobeui.try": "Pas {0}",
+  "wardrobeui.try_set": "Pas de set",
+  "wardrobeui.buy_set": "Koop de set"
 }

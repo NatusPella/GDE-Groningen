@@ -21,6 +21,8 @@ public partial class Main
 
     private StageDef? Stage => (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me))?.Current;
 
+    private bool Startable => _session.Story.MissionOf(Me) is null && _session.Story.CurrentStep(Me) is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+
     private void ShowHud(double delta)
     {
         if (Guest)
@@ -30,15 +32,16 @@ public partial class Main
         }
         var step = _session.Story.CurrentStep(Me);
         var stage = Stage;
-        var startable = _session.Story.MissionOf(Me) is null && step is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+        var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
         Beacon(target is null ? null : new WorldPos(target.X, target.Y));
         if (_hud is null) return;
+        _hud.Target(target is null ? null : new WorldPos(target.X, target.Y), Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
             _driving && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
-        if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Action()?.Prompt ?? "");
+        if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Clock.Hour));
@@ -48,6 +51,13 @@ public partial class Main
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
         _hud.Goal(goal);
+    }
+
+    private string Prompts()
+    {
+        var first = Action()?.Prompt;
+        if (SecondAction()?.Prompt is not { } second) return first ?? "";
+        return first is null ? second : first + "   " + second;
     }
 
     private void Beacon(WorldPos? at)
@@ -80,11 +90,11 @@ public partial class Main
         _audio.RadioOn = _driving;
         var craft = _craft?.Craft;
         _audio.SetVehicle(_driving && craft?.Spec.Family is not (VehicleFamily.Plane or VehicleFamily.Helicopter)
-            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Held(Key.W) ? 1 : Held(Key.S) ? -1 : 0, Horn: Held(Key.H),
+            ? new VehicleSound(EngineOf(MyVehicle?.Spec.Family), _speed, 40, Driving().Throttle, Horn: Held("vehicle_horn"),
                 EngineOn: MyVehicle?.Spec.Family != VehicleFamily.Bicycle)
             : null);
         _audio.SetAircraft(craft?.Spec.Family is VehicleFamily.Plane or VehicleFamily.Helicopter
-            ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Held(Key.W) ? 1 : 0.5, craft.Speed, !craft.OnGround)
+            ? new AircraftSound(craft.Spec.Family == VehicleFamily.Helicopter, Driving().Throttle > 0 ? 1 : 0.5, craft.Speed, !craft.OnGround)
             : null);
         var weather = _session.Weather.At(FocusX, FocusY);
         var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;

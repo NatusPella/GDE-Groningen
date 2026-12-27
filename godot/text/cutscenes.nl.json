@@ -1,5 +1,5 @@
 {
- "cutscenes.skip": "Enter: overslaan",
+ "cutscenes.skip": "{action:dialogue_skip}: overslaan",
  "cutscenes.card.1": "Tessa",
  "cutscenes.card.2": "Tammo",
  "cutscenes.card.3": "GDE, GRONINGEN, Zomer vol misdaad",
@@ -129,5 +129,7 @@
  "cutscenes.card.127": "Accountmanager, Wiebelwerk",
  "cutscenes.card.128": "Een horloge in de la",
  "cutscenes.card.129": "Tam en Tes",
- "cutscenes.card.130": "Joost Ensing, agent"
+ "cutscenes.card.130": "Joost Ensing, agent",
+ "cutscenes.card.131": "Augustus. In Grunn heet dat zomer.",
+ "cutscenes.card.132": "GDE Groningen: Zomer vol misdaad. Een zomer in Grunn. Kon minder."
 }

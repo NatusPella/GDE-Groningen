@@ -4,8 +4,14 @@ namespace Gde.Story;
 
 // Commands: what a player does in the story.
 
-/// <summary>Start the player's next mission; the player has to stand at its start.</summary>
-public sealed record StartMission(PlayerId Player, string Step) : ICommand;
+/// <summary>Start the player's next mission; the player has to stand at its start. <see cref="Help"/>: the light help.</summary>
+public sealed record StartMission(PlayerId Player, string Step, bool Help = false) : ICommand;
+
+/// <summary>Leave the current step behind after it failed or stuck (<see cref="StorySystem.CanSkip"/>).</summary>
+public sealed record SkipStoryStep(PlayerId Player) : ICommand;
+
+/// <summary>Play as the other one of Tammo and Tessa; the story keeps who.</summary>
+public sealed record SwitchCharacter(PlayerId Player) : ICommand;
 
 /// <summary>Answer to <see cref="MissionInvited"/>. No answer means no.</summary>
 public sealed record JoinMission(PlayerId Player, int Mission, bool Accept) : ICommand;
@@ -36,6 +42,9 @@ public sealed record SceneCued(PlayerId Player, string Scene) : IEvent;
 public sealed record StoryMessage(PlayerId Player, TextKey From, TextKey Text) : IEvent;
 
 public sealed record StageStarted(PlayerId Player, string Step, int Stage, TextKey? Label) : IEvent;
+
+/// <summary>The story put the player somewhere else; whoever drives the player's position has to follow.</summary>
+public sealed record StoryCarried(PlayerId Player, WorldPos To) : IEvent;
 
 public sealed record ChoiceMade(PlayerId Player, TextKey Reply) : IEvent;
 

@@ -11,17 +11,36 @@ public static class Gdt
     private const int Strings = 0, Meta = 20, Raster = 21, Blob = 22;
     private const byte Absent = 0, Null = 1, False = 2, True = 3, Num = 4, Str = 5, Pts = 6, Nums = 7, Json = 8;
 
+    /// <summary>Every section, for <see cref="ReadTile(byte[], out TerrainRaster?, long)"/>.</summary>
+    public const long AllSections = -1;
+
+    // one per thread: a tile inflates to a few hundred kB, which would otherwise be garbage three times over
+    [ThreadStatic] private static MemoryStream? _inflated;
+
+    /// <summary>The bit of a section in the mask of <see cref="ReadTile(byte[], out TerrainRaster?, long)"/>.</summary>
+    public static long Section(int type) => 1L << type;
+
     public static Dictionary<int, Table> ReadTile(byte[] deflated) => ReadTile(deflated, out _);
 
-    public static Dictionary<int, Table> ReadTile(byte[] deflated, out TerrainRaster? terrain)
+    public static Dictionary<int, Table> ReadTile(byte[] deflated, out TerrainRaster? terrain) => ReadTile(deflated, out terrain, AllSections);
+
+    /// <summary>
+    /// Only the sections in <paramref name="sections"/> are decoded; the raster only when its bit is set. Decoding what nobody
+    /// asks for is most of the garbage of a tile.
+    /// </summary>
+    public static Dictionary<int, Table> ReadTile(byte[] deflated, out TerrainRaster? terrain, long sections)
     {
         using var src = new DeflateStream(new MemoryStream(deflated), CompressionMode.Decompress);
-        using var dst = new MemoryStream();
+        var dst = _inflated ??= new MemoryStream(1 << 20);
+        dst.SetLength(0);
         src.CopyTo(dst);
-        return Decode(dst.ToArray(), out terrain);
+        return Decode(dst.GetBuffer(), sections, out terrain);
     }
 
-    private static Dictionary<int, Table> Decode(byte[] b, out TerrainRaster? terrain)
+    /// <summary>The raster's bit in the section mask.</summary>
+    public static readonly long RasterSection = Section(Raster);
+
+    private static Dictionary<int, Table> Decode(byte[] b, long wanted, out TerrainRaster? terrain)
     {
         terrain = null;
         var r = new Cursor(b, 0);
@@ -63,6 +82,7 @@ public static class Gdt
         var result = new Dictionary<int, Table>();
         foreach (var s in sections)
         {
+            if (s.Type < 64 && (wanted & Section(s.Type)) == 0) continue;
             if (s.Type == Raster) terrain = TerrainRaster.Parse(b, s.Offset);
             if (s.Type is Strings or Meta or Raster or Blob) continue;
             result[s.Type] = ReadTable(new Cursor(b, s.Offset), strings, ox, oy);
@@ -86,7 +106,7 @@ public static class Gdt
         for (var c = 0; c < keys; c++)
         {
             var key = strings[r.Uv()];
-            var kinds = r.Bytes(n);
+            var kinds = r.Bytes(n).Span;
             int nn = 0, ns = 0, np = 0, nl = 0, nj = 0;
             foreach (var k in kinds)
             {
@@ -205,7 +225,7 @@ public static class Gdt
         public uint U32() { var v = BitConverter.ToUInt32(b, P); P += 4; return v; }
         public int I32() { var v = BitConverter.ToInt32(b, P); P += 4; return v; }
         public double F64() { var v = BitConverter.ToDouble(b, P); P += 8; return v; }
-        public byte[] Bytes(int n) { var s = b.AsSpan(P, n).ToArray(); P += n; return s; }
+        public ReadOnlyMemory<byte> Bytes(int n) { var s = b.AsMemory(P, n); P += n; return s; }
 
         public long Uv()
         {

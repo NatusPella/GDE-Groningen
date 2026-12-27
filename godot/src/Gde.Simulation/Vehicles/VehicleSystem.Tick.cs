@@ -7,6 +7,7 @@ public sealed partial class VehicleSystem
     public void Tick(SimContext context)
     {
         var dt = context.Delta;
+        TickSpikes(context);
         for (var i = 0; i < _vehicles.Count; i++)
         {
             var v = _vehicles[i];
@@ -15,6 +16,7 @@ public sealed partial class VehicleSystem
             if (v.Disabled) Burn(v, context);
             var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
             if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };
+            Burn(v, manned, dt);
             if (!manned && AtRest(v)) continue;
             Move(v, manned, context);
             if (v.Towing is { } id && Find(id) is { } trailer)
@@ -65,7 +67,8 @@ public sealed partial class VehicleSystem
                     if (sink > 0) Damage(v, Flight.LandingDamage(sink), context);
                     break;
                 default:
-                    Physics.Drive(v, h, world.Grip(v.X, v.Y), Top(v), load);
+                    var (top, pull) = Geared(v, h);
+                    Physics.Drive(v, h, world.Grip(v.X, v.Y), top, load, pull);
                     break;
             }
             Obstacles(v, fromX, fromY, context);
@@ -75,6 +78,21 @@ public sealed partial class VehicleSystem
         }
         if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
         Burnfuel(v, manned, context);
+    }
+
+    // nitro and a manual box change what the engine gives; in a gear that is too low the speed eases down on the engine
+    private (double Top, double Pull) Geared(Vehicle v, double dt)
+    {
+        var top = Top(v) * (v.Boosting ? NitroTop : 1);
+        var pull = v.Boosting ? NitroPull : 1;
+        if (!v.Manual || Gearbox.Tops(v.Spec) is not { } tops) return (top, pull);
+        var full = Physics.TopSpeed(v);
+        var throttle = v.Input.Throttle;
+        if (v.Speed < -0.2 || (throttle < 0 && v.Speed < 0.3)) return (top, pull);
+        var gearTop = v.Gear < 1 ? 0 : tops[Math.Min(v.Gear, tops.Length) - 1] * full / 0.93;
+        var torque = v.Gear < 1 ? 0 : Gearbox.Torque(Gearbox.Revs(tops, v.Gear, v.Speed, full));
+        var limit = Math.Max(Math.Min(top, gearTop), Math.Abs(v.Speed) - 2.4 * dt);
+        return (limit, throttle > 0 ? pull * torque : pull);
     }
 
     private double Top(Vehicle v)
@@ -163,7 +181,7 @@ public sealed partial class VehicleSystem
         if (raw <= 0 || v.Wrecked) return;
         if (v.Disabled) { v.BurnLeft -= raw * 0.06; return; }
         var spec = v.Spec;
-        if (v.Driver is not null) raw *= PlayerCrash;
+        if (v.Driver is { } driver) raw *= PlayerCrash * (DriverDamage?.Invoke(driver) ?? 1);
         else if (spec.TwoWheeled && raw >= 6) v.Fallen = true;
         v.Health = Math.Max(0, v.Health - raw * CrashScale);
         var tyred = spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Tractor || spec.TwoWheeled;
@@ -207,13 +225,14 @@ public sealed partial class VehicleSystem
         }
     }
 
+    /// <summary>Water with nothing over it, for whatever drives: a bridge is dry.</summary>
     private bool Water(double x, double y) => world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
 
     /// <summary>A boat belongs on the water: at the shore it stops and bounces back.</summary>
     private void StayAfloat(Vehicle v, double fromX, double fromY, double fromHeading)
     {
         double c = Math.Cos(v.Heading) * v.Spec.Length / 2, s = Math.Sin(v.Heading) * v.Spec.Length / 2;
-        if (Water(v.X, v.Y) && Water(v.X + c, v.Y + s) && Water(v.X - c, v.Y - s)) return;
+        if (world.Floatable(v.X, v.Y) && world.Floatable(v.X + c, v.Y + s) && world.Floatable(v.X - c, v.Y - s)) return;
         (v.X, v.Y, v.Heading) = (fromX, fromY, fromHeading);
         v.Speed *= -0.25;
         v.DriftX = v.DriftY = v.Spin = 0;

@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Phone;
 using Gde.Game.Ui;
@@ -39,6 +40,8 @@ public partial class NavigationUi : CanvasLayer
 
     /// <summary>The route to the waypoint of the local player, for a beacon or a line in the world.</summary>
     public RouteTracker? Route => _state.Tracker;
+
+    public List<(WorldPos Where, string Label)> Markers => _state.Markers;
 
     public NavigationUi() : this(new MapSystem(), new PhoneSystem(), Texts.Load()) { }
 
@@ -109,6 +112,22 @@ public partial class NavigationUi : CanvasLayer
         _card.Forget();
     }
 
+    public PhoneScreen Phone => _phone;
+    public MapScreen Map => _map;
+
+    /// <summary>The places to show and where the legend switches are kept.</summary>
+    public void Show(Gde.Places.SiteIndex sites, MapLayers layers)
+    {
+        (_state.Sites, _state.Layers) = (sites, layers);
+        _map.BuildLegend();
+    }
+
+    /// <summary>Opens the map, for the menu.</summary>
+    public void OpenMap()
+    {
+        if (!_map.Visible) Toggle(_map);
+    }
+
     public void CloseAll()
     {
         _map.Close();
@@ -138,24 +157,16 @@ public partial class NavigationUi : CanvasLayer
     public override void _UnhandledInput(InputEvent happened)
     {
         if (!Enabled) return;
-        switch (happened)
+        var input = GameInput.Shared;
+        if (input.Pressed(happened, "map_toggle")) Toggle(_map);
+        else if (input.Pressed(happened, "phone_toggle")) Toggle(_phone);
+        else if (Capturing && input.Pressed(happened, "menu_cancel"))
         {
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.M }:
-                Toggle(_map);
-                break;
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.T }:
-                Toggle(_phone);
-                break;
-            case InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape } when Capturing:
-                if (_map.Visible) _map.Back();
-                else _phone.Close();
-                break;
-            case InputEventKey or InputEventMouseMotion when Capturing:
-                // the game underneath does not react while a screen is open
-                break;
-            default:
-                return;
+            if (_map.Visible) _map.Back();
+            else _phone.Close();
         }
+        // the game underneath does not react while a screen is open
+        else if (!Capturing || happened is not (InputEventKey or InputEventMouseMotion or InputEventJoypadButton)) return;
         GetViewport().SetInputAsHandled();
     }
 }

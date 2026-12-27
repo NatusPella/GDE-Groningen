@@ -38,5 +38,5 @@ public abstract class Pages(Func<TextKey, string> texts)
 
     protected string T(TextKey key) => texts(key);
     protected string T(string key) => texts(new TextKey(key));
-    protected string F(string key, params object[] args) => string.Format(T(key), args);
+    protected string F(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.GetCultureInfo("nl-NL"), T(key), args);
 }

@@ -12,6 +12,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     private const double Reach = 2.5, EnterSpeed = 3, ExitSpeed = 8, BlastReach = 9, CrashScale = 0.32, PlayerCrash = 2;
     private const double GameHourSeconds = 60;
 
+    /// <summary>Each driver's own share of crash damage (difficulty); unset is all of it.</summary>
+    public Func<PlayerId, double>? DriverDamage { get; set; }
+
     private readonly List<Vehicle> _vehicles = [];
     private long _nextId = 1;
 
@@ -70,6 +73,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     public void Handle(ICommand command, SimContext context)
     {
+        if (HandleControls(command, context)) return;
         switch (command)
         {
             case EnterVehicle enter: Enter(enter, context); break;
@@ -84,6 +88,12 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     public void On(IEvent happened, SimContext context)
     {
         if (happened is VehicleStruck struck) Shot(struck, context);
+        if (happened is NearMiss miss) FillNitro(miss);
+        if (happened is SpikesDropped spikes)
+        {
+            if (_strips.Count >= MaxStrips) _strips.RemoveAt(0);
+            _strips.Add(new SpikeStrip(spikes.Where.X, spikes.Where.Y, spikes.Angle, SpikeLife));
+        }
         if (happened is not PlayerLeft left || context.Find(left.Player) is { Connected: true }) return;
         if (VehicleOf(left.Player) is not { } v) return;
         var seat = v.SeatOf(left.Player);

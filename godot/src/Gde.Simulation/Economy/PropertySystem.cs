@@ -51,6 +51,8 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
     public bool OwnsHouse(PlayerId player, string area) => _estates.TryGetValue(player, out var e) && e.Houses.Contains(area);
     public bool OwnsParcel(PlayerId player, string parcel) => _estates.TryGetValue(player, out var e) && e.Parcels.ContainsKey(parcel);
 
+    public IEnumerable<string> ParcelsOf(PlayerId player) => _estates.TryGetValue(player, out var e) ? e.Parcels.Keys : [];
+
     /// <summary>Field data of an owned parcel, for the farm.</summary>
     public FieldDef? Field(PlayerId player, string parcel)
     {
@@ -127,6 +129,7 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
         {
             var def = _parcels[c.Parcel];
             Get(c.Player).Parcels[c.Parcel] = new Parcel { Paid = price, Kind = def.Kind, Ha = def.Ha, Soil = def.Soil };
+            context.Publish(new ParcelBought(c.Player, c.Parcel, Get(c.Player).Parcels.Count));
         }
     }
 

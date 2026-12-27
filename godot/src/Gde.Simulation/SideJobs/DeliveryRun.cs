@@ -100,9 +100,12 @@ public sealed class DeliveryRun(SideJobDef def) : JobRun(def)
         if (!_collected)
         {
             (view.Goal, view.Marker, view.Total) = (Texts.DeliveryPickup, Shop, 1);
+            view.AtMarker = SideJobLoad.Parcels;
             return;
         }
         (view.Goal, view.Quality, view.Total) = (Texts.DeliveryDrop, _warmth / 100, _addresses.Count);
+        // the customer waits at the door, the meals ride along
+        (view.AtMarker, view.Aboard) = (SideJobLoad.Person, SideJobLoad.Parcels);
         var here = c.Position(player);
         foreach (var (door, done) in _addresses)
         {

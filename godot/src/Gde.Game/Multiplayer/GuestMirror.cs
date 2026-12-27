@@ -1,0 +1,150 @@
+using Gde.Core;
+using Gde.Net;
+using Gde.Transit;
+
+namespace Gde.Game.Multiplayer;
+
+/// <summary>
+/// The parts of a guest's own simulation that its screens read and that do not arrive with the shared save: the
+/// timetable trains (worked out here from the host's clock), live buses, and what the guest is flying.
+/// </summary>
+public sealed class GuestMirror(GameSession session, SnapshotView view, Func<PlayerId> who)
+{
+    private sealed class Buses : ILiveBuses
+    {
+        private const int Glide = 30;
+
+        public readonly Dictionary<long, (WorldPos From, ServiceVehicle To, long At)> Seen = [];
+        public readonly HashSet<int> Lines = [];
+        public long Step;
+
+        public bool Covers(int line) => Lines.Contains(line);
+
+        public int Of(int line, Span<ServiceVehicle> vehicles)
+        {
+            var count = 0;
+            foreach (var (id, (from, to, at)) in Seen)
+            {
+                if (id >> 32 != line || count >= vehicles.Length) continue;
+                // the host sends once a second: glide there instead of jumping
+                var k = Math.Min(1, (Step - at) / (double)Glide);
+                vehicles[count++] = to with { Position = new WorldPos(from.X + (to.Position.X - from.X) * k, from.Y + (to.Position.Y - from.Y) * k, to.Position.Height) };
+            }
+            return count;
+        }
+    }
+
+    private readonly Buses _buses = new();
+    private readonly List<long> _ids = [];
+    private ILiveBuses? _own;
+    private bool _mirroring;
+
+    /// <summary>One fixed step of a guest.</summary>
+    public void Step()
+    {
+        _buses.Step++;
+        var context = new SimContext(session.Simulation);
+        ((ISystem)session.Clock).Tick(context);
+        if (_buses.Step % 30 == 0) session.Exploration.PlaceEggs(context);
+        Apply();
+    }
+
+    /// <summary>After the shared save was loaded, and every step: put back what the load cleared.</summary>
+    public void Apply()
+    {
+        var me = who();
+        // the shared save is a second old; who stands next to you is what you see now
+        foreach (var player in session.Simulation.Players)
+            if (player.Id != me && view.TryGetPlayer(player.Id, out var seen)) player.Position = seen.Position;
+        session.Trains?.Tick(new SimContext(session.Simulation));
+        (Craft.Glider?, Craft.Pigeon?, Craft.AtcShift?) play = default;
+        if (view.TrySample(PlaySection.Key_, me.Value, out _, out var to, out _)) play = PlaySection.Read(me, to);
+        session.Craft.Gliders.Mirror(me, play.Item1);
+        session.Craft.Pigeons.Mirror(me, play.Item2);
+        session.Craft.Atc.Mirror(me, play.Item3);
+        ReadBuses();
+        ReadSpikes();
+        ReadWork(me);
+    }
+
+    private void ReadWork(PlayerId me)
+    {
+        WorkState? work = null;
+        if (view.TryLatest(WorkSection.Key_, me.Value, out var data, out _)) work = WorkSection.Read(data);
+        var run = work?.Freight;
+        session.Freight.Mirror(me, run?.Offer, run?.Phase ?? default, run?.Left ?? 0, run?.Driven ?? 0, run?.Together ?? 0);
+        session.Economy.Trade.Mirror(me, work?.Offers ?? []);
+        session.FarmDrive.Mirror(me, work?.Field is { } f
+            ? new Gde.Economy.FarmDriveSystem.Work { Field = f.Field, Task = f.Task, Rows = f.Rows, Cells = f.Cells.Select(c => c == '1').ToArray(), Count = f.Count, Quality = f.Quality }
+            : null);
+        session.Economy.Jobs.Mirror(me, work?.Shift, work?.Job);
+        _job = work?.View;
+        session.SideJobs.Remote ??= Describe;
+    }
+
+    private Gde.SideJobs.SideJobView? _job;
+
+    private bool Describe(PlayerId player, Gde.SideJobs.SideJobView into)
+    {
+        if (_job is not { } from || player != who()) return false;
+        into.Dots.Clear();
+        into.Facts.Clear();
+        into.Options.Clear();
+        into.Dots.AddRange(from.Dots);
+        into.Facts.AddRange(from.Facts);
+        into.Options.AddRange(from.Options);
+        (into.Shift, into.Job, into.Leader, into.Goal, into.Marker) = (from.Shift, from.Job, from.Leader, from.Goal, from.Marker);
+        (into.AtMarker, into.Aboard, into.Done, into.Total, into.TimeLeft) = (from.AtMarker, from.Aboard, from.Done, from.Total, from.TimeLeft);
+        (into.ShiftLeft, into.Quality, into.Prompt, into.Meter) = (from.ShiftLeft, from.Quality, from.Prompt, from.Meter);
+        (into.MeterFrom, into.MeterTo, into.Value, into.Target, into.CanHelp) = (from.MeterFrom, from.MeterTo, from.Value, from.Target, from.CanHelp);
+        return true;
+    }
+
+    private void ReadSpikes()
+    {
+        view.Ids(SpikesSection.Key_, _ids);
+        var strips = new List<Gde.Vehicles.VehicleSystem.SpikeStrip>();
+        foreach (var id in _ids)
+        {
+            if (!view.TryLatest(SpikesSection.Key_, id, out var data, out _)) continue;
+            var r = new PacketReader(data);
+            var at = r.Position();
+            strips.Add(new(at.X, at.Y, r.F32(), r.F32()));
+        }
+        session.Vehicles.MirrorSpikes(strips);
+    }
+
+    private void ReadBuses()
+    {
+        if (session.Buses is not { } buses) return;
+        if (!_mirroring) (_own, _mirroring) = (buses.Live, true);
+        _buses.Lines.Clear();
+        view.Ids(LiveBusSection.Key_, _ids);
+        var gone = _buses.Seen.Keys.ToHashSet();
+        foreach (var id in _ids)
+        {
+            if (id < 0)
+            {
+                _buses.Lines.Add((int)(-id - 1));
+                continue;
+            }
+            if (!view.TryLatest(LiveBusSection.Key_, id, out var data, out _)) continue;
+            var r = new PacketReader(data);
+            var direction = r.Byte() == 1 ? 1 : -1;
+            var bus = new ServiceVehicle(unchecked((int)(uint)id), direction, r.Position(), r.F32(), r.Bool(), r.I32());
+            gone.Remove(id);
+            if (!_buses.Seen.TryGetValue(id, out var old)) _buses.Seen[id] = (bus.Position, bus, _buses.Step);
+            else if (old.To != bus) _buses.Seen[id] = (old.To.Position, bus, _buses.Step);
+        }
+        foreach (var id in gone) _buses.Seen.Remove(id);
+        buses.Live = _buses;
+    }
+
+    /// <summary>The session is over for this side: its own live source again.</summary>
+    public void Restore()
+    {
+        if (_mirroring && session.Buses is { } buses) buses.Live = _own;
+        session.SideJobs.Remote = null;
+        _mirroring = false;
+    }
+}

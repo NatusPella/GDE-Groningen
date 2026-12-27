@@ -44,6 +44,8 @@ public partial class PhoneCard : PanelContainer
         box.AddChild(_head);
         box.AddChild(_body);
         AddChild(box);
+        // in the HUD it stands under money and clock instead of over them
+        Callable.From(() => Ui.UiZones.Adopt(this, Ui.UiZone.TopRight, () => Visible)).CallDeferred();
     }
 
     public override void _Process(double delta)

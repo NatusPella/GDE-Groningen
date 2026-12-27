@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Vehicles;
@@ -47,20 +48,21 @@ public partial class CraftController : Node3D
 
     public bool Assist { get => _input.Assist; set => _input.Assist = value; }
 
-    private static bool Down(Key key) => Input.IsPhysicalKeyPressed(key);
+    private static bool Down(string action) => GameInput.Shared.Held(action);
 
     /// <summary>Call once before every simulation tick.</summary>
     public void BeforeTick()
     {
         if (Balloon is { } b)
         {
-            if (b.Pilot == _me) _send(new BalloonControl(_me, Down(Key.Space), Down(Key.Shift)));
+            if (b.Pilot == _me) _send(new BalloonControl(_me, Down("vehicle_handbrake"), Down("foot_run")));
             return;
         }
         if (Craft is not { Driver: var driver } v || driver != _me) return;
         if (_flown != v.Id) { _input.Reset(); _flown = v.Id; }
-        var keys = _menu ? default : new CraftKeys(Down(Key.W), Down(Key.S), Down(Key.A), Down(Key.D), Down(Key.Space), Down(Key.Ctrl), Down(Key.Shift),
-            Down(Key.Q), Down(Key.E), Down(Key.K), Down(Key.G), Down(Key.Up), Down(Key.Down), Down(Key.Left), Down(Key.Right), Down(Key.H));
+        var keys = _menu ? default : new CraftKeys(Down("vehicle_gas"), Down("vehicle_brake"), Down("vehicle_left"), Down("vehicle_right"),
+            Down("vehicle_handbrake"), Down("foot_sneak"), Down("foot_run"), Down("vehicle_radio_prev"), Down("vehicle_interact"), Down("craft_engine"),
+            Down("craft_gear"), Down("craft_up"), Down("craft_down"), Down("craft_left"), Down("craft_right"), Down("vehicle_horn"));
         _send(_input.Command(_me, v, keys, Simulation.TickSeconds));
     }
 
@@ -78,31 +80,34 @@ public partial class CraftController : Node3D
         }
     }
 
-    /// <summary>A pressed key; true when it was meant for this module. <paramref name="at"/> is where the player stands.</summary>
-    public bool Press(Key key, WorldPos at)
+    /// <summary>A press; true when it was meant for this module. <paramref name="at"/> is where the player stands.</summary>
+    public bool Press(InputEvent happened, WorldPos at)
     {
+        var input = GameInput.Shared;
+        bool Is(string action) => input.Pressed(happened, action);
+        var interact = Is("foot_interact") || Is("vehicle_interact");
         if (_menu)
         {
             var lessons = _craft.Data.Lessons;
-            if (key is Key.Up or Key.W) _cursor = (_cursor + lessons.Length - 1) % lessons.Length;
-            else if (key is Key.Down or Key.S) _cursor = (_cursor + 1) % lessons.Length;
-            else if (key is Key.Enter or Key.KpEnter) { _send(new StartLesson(_me, lessons[_cursor].Id)); _menu = false; }
-            else if (key is Key.Backspace or Key.Escape or Key.E) _menu = false;
+            if (Is("menu_up")) _cursor = (_cursor + lessons.Length - 1) % lessons.Length;
+            else if (Is("menu_down")) _cursor = (_cursor + 1) % lessons.Length;
+            else if (Is("menu_accept")) { _send(new StartLesson(_me, lessons[_cursor].Id)); _menu = false; }
+            else if (Is("menu_cancel") || Is("minigame_quit") || interact) _menu = false;
             return true;
         }
-        if (_craft.School.LessonOf(_me) is not null && key == Key.Backspace) { _send(new QuitLesson(_me)); return true; }
+        if (_craft.School.LessonOf(_me) is not null && Is("minigame_quit")) { _send(new QuitLesson(_me)); return true; }
         if (Balloon is not null)
         {
-            if (key == Key.E) _send(new LeaveBalloon(_me));
+            if (interact) _send(new LeaveBalloon(_me));
             return true;
         }
         // in a boat or aircraft E and Q are the rudder: getting out is F
         if (Craft is not null)
         {
-            if (key == Key.F) { _send(new ExitVehicle(_me)); return true; }
-            return key is Key.E or Key.Q;
+            if (Is("vehicle_use")) { _send(new ExitVehicle(_me)); return true; }
+            return interact || Is("vehicle_radio_prev");
         }
-        if (key != Key.E || _craft.Vehicles.VehicleOf(_me) is not null) return false;
+        if (!interact || _craft.Vehicles.VehicleOf(_me) is not null) return false;
         if (_craft.School.AtDesk(at)) { _menu = true; return true; }
         if (_craft.Balloons.Near(at.X, at.Y) is null) return false;
         _send(new BoardBalloon(_me));

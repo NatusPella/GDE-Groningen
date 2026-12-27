@@ -11,11 +11,12 @@ public partial class CombatHud : CanvasLayer
     private readonly Texts _texts;
     private ProgressBar _health = null!, _armor = null!;
     private Label _weapon = null!, _hunger = null!, _passive = null!, _notice = null!, _pickup = null!, _downTitle = null!, _downLine = null!, _bill = null!;
-    private Control _down = null!, _bars = null!, _settings = null!;
-    private CheckBox _gore = null!;
-    private OptionButton _difficulty = null!;
+    private Control _down = null!, _bars = null!;
     private Overlay _overlay = null!;
     private double _noticeTime, _downTime;
+
+    private bool _goreOn = true;
+    private Difficulty _chosen = Difficulty.Standaard;
 
     public event Action<bool>? GoreChosen;
     public event Action<Difficulty>? DifficultyChosen;
@@ -29,6 +30,22 @@ public partial class CombatHud : CanvasLayer
     }
 
     private string T(string key) => _texts[new TextKey(key)];
+
+    /// <summary>The combat choices, for the settings page of the menu; a new control each time.</summary>
+    public Control Settings()
+    {
+        var rows = new VBoxContainer();
+        var gore = new CheckBox { Text = T("combatui.settings.gore"), ButtonPressed = _goreOn };
+        gore.Toggled += on => { _goreOn = on; GoreChosen?.Invoke(on); };
+        rows.AddChild(gore);
+        rows.AddChild(new Label { Text = T("combatui.settings.difficulty") });
+        var difficulty = new OptionButton();
+        foreach (var d in Enum.GetValues<Difficulty>()) difficulty.AddItem(T("combatui.difficulty." + d.ToString().ToLowerInvariant()), (int)d);
+        difficulty.Selected = difficulty.GetItemIndex((int)_chosen);
+        difficulty.ItemSelected += i => { _chosen = (Difficulty)difficulty.GetItemId((int)i); DifficultyChosen?.Invoke(_chosen); };
+        rows.AddChild(difficulty);
+        return rows;
+    }
 
     public override void _Ready()
     {
@@ -59,6 +76,8 @@ public partial class CombatHud : CanvasLayer
         _pickup = Outlined(root, 26);
         _pickup.HorizontalAlignment = HorizontalAlignment.Center;
         Place(root, _pickup, 0.25f, 0.82f, 0.75f, 0.86f);
+        UiZones.Adopt(_notice, UiZone.Top, UiTheme.ButtonSize);
+        UiZones.Adopt(_pickup, UiZone.Bottom);
 
         var down = new ColorRect { Color = new Color(0.02f, 0.03f, 0.05f, 0.94f), Visible = false };
         down.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -73,21 +92,6 @@ public partial class CombatHud : CanvasLayer
         down.AddChild(center);
         root.AddChild(_down = down);
 
-        var panel = new PanelContainer { Visible = false };
-        var rows = new VBoxContainer();
-        _gore = new CheckBox { Text = T("combatui.settings.gore") };
-        _gore.Toggled += on => GoreChosen?.Invoke(on);
-        rows.AddChild(_gore);
-        rows.AddChild(new Label { Text = T("combatui.settings.difficulty") });
-        _difficulty = new OptionButton();
-        foreach (var d in Enum.GetValues<Difficulty>()) _difficulty.AddItem(T("combatui.difficulty." + d.ToString().ToLowerInvariant()), (int)d);
-        _difficulty.ItemSelected += i => DifficultyChosen?.Invoke((Difficulty)_difficulty.GetItemId((int)i));
-        rows.AddChild(_difficulty);
-        rows.AddChild(new Label { Text = T("combatui.help") });
-        panel.AddChild(rows);
-        root.AddChild(_settings = panel);
-        panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight, Control.LayoutPresetMode.Minsize, 24);
-        panel.GrowHorizontal = Control.GrowDirection.Begin;
     }
 
     private static void Place(Control root, Control control, float left, float top, float right, float bottom)
@@ -172,15 +176,8 @@ public partial class CombatHud : CanvasLayer
         if (_down.Visible) _downTime = 1.2;
     }
 
-    public void Settings(bool open, CombatOptions options)
-    {
-        if (open && !_settings.Visible)
-        {
-            _gore.SetPressedNoSignal(options.ShowGore);
-            _difficulty.Select(_difficulty.GetItemIndex((int)options.Difficulty));
-        }
-        _settings.Visible = open;
-    }
+    /// <summary>The choices as they were loaded, so the settings page shows them.</summary>
+    public void Chosen(CombatOptions options) => (_goreOn, _chosen) = (options.ShowGore, options.Difficulty);
 
     /// <summary>Everything that is drawn: red edge after a blow or at low health, crosshair, hit marker, scope.</summary>
     private partial class Overlay : Control

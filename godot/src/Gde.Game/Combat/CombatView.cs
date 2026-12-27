@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using Gde.Combat;
 using Gde.Core;
 using Gde.Game.Ui;
@@ -15,7 +16,11 @@ public partial class CombatView : Node
     private sealed record Drop(int Id, string Weapon, WorldPos Where, double Until, Node3D Model);
 
     private const double WheelCooldown = 0.12;
-    private const float NormalFov = 70, ScopeFov = 18;
+    private const float ScopeFov = 18;
+
+    /// <summary>The field of view and how much the view kicks, from the settings.</summary>
+    public float Fov { get; set; } = 70;
+    public float Shake { get; set; } = 1;
 
     private readonly CombatSystem _combat;
     private readonly CombatCatalog _catalog;
@@ -58,6 +63,7 @@ public partial class CombatView : Node
     {
         AddChild(_effects = new CombatEffects());
         AddChild(_hud = new CombatHud(_texts));
+        _hud.Chosen(_options);
         _hud.GoreChosen += on =>
         {
             _options.ShowGore = on;
@@ -71,6 +77,14 @@ public partial class CombatView : Node
         };
         // the right hand of a walker that faces +Z
         _walker.AddChild(_hand = new Node3D { Position = new Vector3(-0.36f, 1.0f, 0.1f) });
+    }
+
+    /// <summary>The difficulty chosen for a new game.</summary>
+    public void Choose(Gde.Combat.Difficulty difficulty)
+    {
+        _options.Difficulty = difficulty;
+        _hud.Chosen(_options);
+        ChangedSettings();
     }
 
     private void ChangedSettings()
@@ -100,42 +114,37 @@ public partial class CombatView : Node
 
     public override void _UnhandledInput(InputEvent happened)
     {
+        var input = GameInput.Shared;
+        bool Is(string action) => input.Pressed(happened, action);
         // releasing always counts, also when a menu opened in between
-        if (happened is InputEventMouseButton { Pressed: false } release)
+        if (input.Released(happened, "foot_attack") && _attack)
         {
-            if (release.ButtonIndex == MouseButton.Left && _attack)
-            {
-                _attack = false;
-                SendAttack();
-            }
-            if (release.ButtonIndex == MouseButton.Right) _block = false;
+            _attack = false;
+            SendAttack();
             return;
         }
-        if (_blocked || Downed) return;
-        switch (happened)
+        if (_blocked || Downed || (happened is InputEventMouseButton && Input.MouseMode != Input.MouseModeEnum.Captured)) return;
+        if (Is("foot_attack") && !_driving)
         {
-            case InputEventMouseButton { Pressed: true } button when Input.MouseMode == Input.MouseModeEnum.Captured:
-                if (button.ButtonIndex == MouseButton.Left)
-                {
-                    _attack = true;
-                    SendAttack();
-                }
-                else if (button.ButtonIndex == MouseButton.Right) _block = true;
-                else if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown && _wheelWait <= 0)
-                {
-                    _wheelWait = WheelCooldown;
-                    Send(new CycleWeaponCommand(_me, button.ButtonIndex == MouseButton.WheelDown ? 1 : -1));
-                }
-                break;
-            case InputEventKey { Pressed: true, Echo: false } key:
-                if (SlotKeys && key.PhysicalKeycode is >= Key.Key1 and <= Key.Key4)
-                    Send(new WeaponSlotCommand(_me, (int)(key.PhysicalKeycode - Key.Key1) + 1));
-                else if (key.PhysicalKeycode == Key.P) Send(new PassiveCommand(_me, !_combat.View(_me).Passive));
-                else if (key.PhysicalKeycode == Key.E && !_driving && Reachable() is not null) Send(new PickupWeaponCommand(_me));
-                else return;
-                GetViewport().SetInputAsHandled();
-                break;
+            _attack = true;
+            SendAttack();
         }
+        else if (Is("foot_weapon_next") || Is("foot_weapon_prev"))
+        {
+            if (_wheelWait > 0) return;
+            _wheelWait = WheelCooldown;
+            Send(new CycleWeaponCommand(_me, Is("foot_weapon_next") ? 1 : -1));
+        }
+        else if (Is("foot_passive")) Send(new PassiveCommand(_me, !_combat.View(_me).Passive));
+        else if (Is("foot_interact") && !_driving && Reachable() is not null) Send(new PickupWeaponCommand(_me));
+        else
+        {
+            var slot = 0;
+            while (slot < 4 && !Is("foot_weapon_" + (slot + 1))) slot++;
+            if (slot == 4 || !SlotKeys) return;
+            Send(new WeaponSlotCommand(_me, slot + 1));
+        }
+        GetViewport().SetInputAsHandled();
     }
 
     private Drop? Reachable()
@@ -158,6 +167,12 @@ public partial class CombatView : Node
             if (player.Id == id) return player.Position;
         return null;
     }
+
+    /// <summary>For the settings page of the menu.</summary>
+    public Control Settings() => _hud.Settings();
+
+    /// <summary>The gore setting of this player, also for what is drawn elsewhere.</summary>
+    public bool ShowGore => _options.ShowGore;
 
     public void Handle(IEvent happened)
     {
@@ -229,7 +244,7 @@ public partial class CombatView : Node
 
     /// <summary>
     /// Call every frame after the camera and the walker are placed. <paramref name="blocked"/> is true while a menu,
-    /// the map, the phone or loading has the controls; <paramref name="paused"/> shows the combat settings.
+    /// the map, the phone or loading has the controls; <paramref name="paused"/> hides the combat HUD.
     /// </summary>
     public void Refresh(IReadOnlyList<Player> players, WorldPos at, double originX, double originY, double cameraYaw, bool driving, bool blocked, bool paused, double delta)
     {
@@ -250,7 +265,7 @@ public partial class CombatView : Node
             _attack = false;
             SendAttack();
         }
-        if (blocked) _block = false;
+        _block = !blocked && GameInput.Shared.Held("foot_block");
 
         var view = _combat.View(_me);
         if (view.Weapon != _shown)
@@ -267,7 +282,7 @@ public partial class CombatView : Node
         Body(view, weapon, paused ? 0 : delta);
         Place(paused ? 0 : delta);
         var scoped = Scoped;
-        _camera.Fov = scoped ? ScopeFov : NormalFov;
+        _camera.Fov = scoped ? ScopeFov : Fov;
         if (scoped)
         {
             _walker.Visible = false;
@@ -276,12 +291,12 @@ public partial class CombatView : Node
             _camera.Position = eye;
             _camera.Rotation = new Vector3(pitch, (float)cameraYaw + Mathf.Pi, 0);
         }
-        if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02));
+        if (_kick > 0) _camera.RotateObjectLocal(Vector3.Right, (float)(_kick * 0.02) * Shake);
 
         _hud.Show(view, _catalog.Rules.MaxHealth, _catalog.Rules.MaxArmor, weapon, weapon.Kind != WeaponKind.Melee, scoped, !blocked || paused, delta);
         var near = driving || blocked ? null : Reachable();
         _hud.Pickup(near is null ? null : string.Format(_texts[new TextKey("combatui.pickup")], _texts[_catalog.Find(near.Weapon)!.Name]));
-        _hud.Settings(paused, _options);
+        _hud.Visible = !paused;
     }
 
     private void Body(in FighterView view, WeaponDef weapon, double delta)

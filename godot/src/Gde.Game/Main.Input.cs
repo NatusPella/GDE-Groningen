@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
+using Gde.Pedestrians;
 using Gde.Net;
 using Gde.Places;
 using Gde.Story;
@@ -14,7 +15,7 @@ namespace Gde.Game;
 /// <summary>Keys, and what E does where the player stands.</summary>
 public partial class Main
 {
-    private const double BusReachM = 6, SafehouseReach = 5;
+    private const double BusReachM = 6;
 
     private readonly Gde.Transit.BusView[] _busesNear = new Gde.Transit.BusView[16];
     private int? _vote;
@@ -22,55 +23,50 @@ public partial class Main
     public override void _UnhandledInput(InputEvent happened)
     {
         if (_hud is null || !_ready) return;
-        switch (happened)
+        if (happened is not InputEventKey { Echo: true } && ExtraInput(happened)) return;
+        if (happened is InputEventMouseMotion motion)
         {
-            case InputEventMouseMotion motion when Input.MouseMode == Input.MouseModeEnum.Captured:
-                _cameraYaw -= motion.Relative.X * 0.003;
-                _cameraPitch = Math.Clamp(_cameraPitch + motion.Relative.Y * 0.003, -0.1, 1.2);
-                break;
-            case InputEventKey { Echo: false } key:
-                // the map, the phone and the sheets handle their own keys while open
-                if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) break;
-                if (key.Pressed && key.PhysicalKeycode == Key.Escape)
-                {
-                    if (_shop!.Open) _shop.Close();
-                    else _hud.SetMenu(!_hud.MenuOpen);
-                }
-                else if (_hud.MenuOpen) break;
-                else if (key.Pressed && _shop!.Press(key.PhysicalKeycode)) break;
-                // the running activity also needs the releases, to charge a throw
-                else if (_activities!.HandleInput(key)) break;
-                else if (key.Pressed) Press(key.PhysicalKeycode);
-                break;
-        }
-    }
-
-    private void Press(Key key)
-    {
-        if (_vote is { } vote && key is Key.J or Key.N)
-        {
-            Send(new CastVoteCommand(Me, vote, key == Key.J));
-            _vote = null;
+            if (Input.MouseMode != Input.MouseModeEnum.Captured) return;
+            var (yaw, pitch) = _input.Look(motion);
+            _cameraYaw += yaw;
+            _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
             return;
         }
-        if (_craft!.Press(key, Focus) || _sideJobs!.HandleKey(key)) return;
-        if (!_driving && !Carried && _interiors!.Press(key)) return;
-        switch (key)
+        if (happened is InputEventKey { Echo: true }) return;
+        // the map, the phone and the screens handle their own input while open
+        if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null) return;
+        if (_input.Pressed(happened, "pause"))
         {
-            case Key.E: Act(); break;
-            case Key.Enter: _director?.Skip(); break;
-            case Key.Q when _driving: _audio?.StepChannel(-1); break;
-            case Key.R when _driving: _audio?.StepChannel(1); break;
-            case Key.I: Open(_achievementPages); break;
-            case Key.B: Open(_businessPages); break;
-            case Key.F when _session.Story.CurrentStep(Me) is { } step: Send(new StartMission(Me, step.Id)); break;
-            case >= Key.Key1 and <= Key.Key4: Send(new ChooseOption(Me, (int)(key - Key.Key1))); break;
+            if (!_hud.MenuOpen) _hud.OpenMenu();
         }
+        else if (_hud.MenuOpen) return;
+        // the running activity also needs the releases, to charge a throw
+        else if (!_activities!.HandleInput(happened)) Press(happened);
+    }
+
+    private void Press(InputEvent happened)
+    {
+        bool Is(string action) => _input.Pressed(happened, action);
+        if (PressExtra(happened)) return;
+        if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
+        if (!_driving && !Carried && _interiors!.Press(happened)) return;
+        if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
+        else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
+        else if (Is("dialogue_skip")) _director?.Skip();
+        else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
+        else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
+        else if (Is("achievements_toggle")) Open(_achievementPages);
+        else if (Is("business_toggle")) Open(_businessPages);
+        else if (Is(_driving ? "vehicle_use" : "foot_use") && _session.Story.CurrentStep(Me) is { } step) Send(new StartMission(Me, step.Id));
+        else
+            for (var i = 0; i < 4; i++)
+                if (Is("choose_" + (i + 1))) Send(new ChooseOption(Me, i));
     }
 
     /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>
     private (string Prompt, Action Do)? Action()
     {
+        if (Guest) return GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
@@ -81,14 +77,14 @@ public partial class Main
             if (Math.Abs(_speed) >= 1.5) return null;
             // wanted at the paint shop: E sprays the car instead of getting out
             if (_session.Police.Status(Me).Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
-            return (T("ui.exit"), Leave);
+            return GarageStore() ?? Fuel() ?? (T("ui.exit"), Leave);
         }
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
-        var sites = _session.PlaceCatalog.Sites;
-        if (sites.Nearest(SiteSet.Of(SiteKind.Safehouse), at.X, at.Y, SafehouseReach) >= 0)
-            return (string.Format(T("ui.shop.open"), T("wardrobeui.closet.title")), () => Open(_closetPages));
+        if (HomeAction(at) is { } home) return home;
+        if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
+        if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (_session.Buses is { } buses)
         {
@@ -107,34 +103,22 @@ public partial class Main
 
     private void WaitForNight() => Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, StoryFacts.NightFrom));
 
-    /// <summary>The optional steps the player has come by; picking a finished one does nothing.</summary>
-    private void ShowErrands()
-    {
-        var steps = _session.StoryContent.Steps;
-        var reached = _session.Story.CurrentStep(Me) is { } current ? _session.StoryContent.IndexOf(current.Id) : steps.Length;
-        var choices = new List<(string, Action)> { (T("ui.story.main"), () => Pick(null)) };
-        for (var i = 0; i < Math.Min(reached + 1, steps.Length); i++)
-        {
-            var step = steps[i];
-            if (step.Optional) choices.Add((T(new TextKey(step.Title)), () => Pick(step.Id)));
-        }
-        _shop!.Show(T("ui.story.errands"), T("ui.story.errands_footer"), choices);
-        Input.MouseMode = Input.MouseModeEnum.Captured;
-    }
-
-    private void Pick(string? step)
-    {
-        Send(new PickStoryStep(Me, step));
-        _shop!.Close();
-    }
+    private void ShowErrands() => Open(_errandPages);
 
     private Vehicle? NearVehicle
     {
         get
         {
+            // the nearest one: parked vehicles stand close together
+            Vehicle? best = null;
+            var bestDistance = double.PositiveInfinity;
             foreach (var v in _session.Vehicles.Vehicles)
-                if (Math.Abs(_walkX - v.X) < 3.5 && Math.Abs(_walkY - v.Y) < 3.5) return v;
-            return null;
+            {
+                if (Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
+                var d = (v.X - _walkX) * (v.X - _walkX) + (v.Y - _walkY) * (v.Y - _walkY);
+                if (d < bestDistance) (best, bestDistance) = (v, d);
+            }
+            return best;
         }
     }
 
@@ -155,32 +139,20 @@ public partial class Main
 
     private (string, Action) Respray() => (T("ui.respray"), () => Send(new ResprayCommand(Me)));
 
+    private Action Chime(Action then) => () => { _audio?.PlaySfx("shop_door_chime_0"); then(); };
+
     private (string, Action)? ShopAction(string shop)
     {
         if (shop == "spuit") return Respray();
-        if (shop == "kapper") return (string.Format(T("ui.shop.open"), T("economy.shop.kapper.name")), () => Open(_barberPages));
-        var goods = Goods(shop).ToList();
-        if (goods.Count == 0) return null;
-        var name = T($"economy.shop.{shop}.name");
-        return (string.Format(T("ui.shop.open"), name), () => _shop!.Show(name, T("ui.shop.footer"), goods));
-    }
-
-    private IEnumerable<(string Line, Action Chosen)> Goods(string shop)
-    {
-        var catalog = _session.Economy.Catalog;
-        foreach (var item in catalog.Items.Values)
-            if (item.Shops.Contains(shop))
-                yield return (string.Format(T("ui.shop.line"), T(item.Name), item.Price), () => Send(new BuyCommand(Me, shop, item.Id)));
-        foreach (var vehicle in catalog.Vehicles.Values)
-            if (vehicle.Shop == shop)
-                yield return (string.Format(T("ui.shop.line"), T(vehicle.Name), vehicle.Price), () => Send(new BuyCommand(Me, shop, vehicle.Id)));
-        if (shop != "kleding") yield break;
-        var wardrobe = _session.Wardrobe;
-        foreach (var piece in wardrobe.Stock(shop))
+        if (!_session.Economy.Catalog.Shops.TryGetValue(shop, out var counter)) return null;
+        Action open = shop switch
         {
-            if (wardrobe.Catalog.Parse(piece) is not { } parsed) continue;
-            var label = $"{T(parsed.Item.Name)} ({T($"wardrobe.color.{parsed.Color}")})";
-            yield return (string.Format(T("ui.shop.line"), label, wardrobe.Price(piece, shop)), () => Send(new BuyClothesCommand(Me, shop, [piece])));
-        }
+            "kapper" => () => Open(_barberPages),
+            "kleding" => () => Open(_clothesPages),
+            _ => () => OpenCounter(shop),
+        };
+        // the counter rings its own door bell; the other two are shops too
+        if (shop is "kapper" or "kleding") open = Chime(open);
+        return (string.Format(T("ui.shop.open"), T(counter.Name)), open);
     }
 }

@@ -23,9 +23,8 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.shots", Math.Min(p.Taken + 1, 5), 5);
                 break;
             case CheckpointRun race:
-                var total = _system.Data.Courses.Routes[def.Route!].Points.Length * Math.Max(1, def.Laps);
                 yield return race.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(race.Time));
-                yield return F("activitiesui.checkpoint", race.Passed, total);
+                yield return F("activitiesui.checkpoint", race.Passed, race.Total);
                 if (race.Next is { } next)
                     yield return F("activitiesui.distance", Math.Sqrt(Math.Pow(next.X - _focusX, 2) + Math.Pow(next.Y - _focusY, 2)));
                 break;
@@ -41,8 +40,53 @@ public sealed partial class ActivitiesView
             case WheelRun:
                 yield return T("activitiesui.wheel");
                 break;
+            case FierljepRun vault:
+                yield return F("activitiesui.vault", Math.Min(vault.Attempt + 1, FierljepRun.Attempts), FierljepRun.Attempts, vault.Best, vault.Jelle);
+                break;
+            case HerdRun herd:
+                yield return F("activitiesui.herd", Math.Sqrt(Math.Pow(herd.CowX - herd.HomeX, 2) + Math.Pow(herd.CowY - herd.HomeY, 2)));
+                break;
         }
     }
+
+    /// <summary>The scoreboard of a game that stands in the world, the same for the host and a guest.</summary>
+    private IEnumerable<string> FrameStatus()
+    {
+        var frame = _frame;
+        switch (frame.Kind)
+        {
+            case SceneKind.Football:
+                yield return F("activitiesui.match", frame.ScoreA, frame.ScoreB, (int)frame.Value, ActivityFormat.Time(frame.Time));
+                break;
+            case SceneKind.Padel:
+                yield return F("activitiesui.padel", frame.ScoreA, frame.ScoreB);
+                yield return F("activitiesui.points", Point((int)frame.Value / 16), Point((int)frame.Value % 16));
+                break;
+            case SceneKind.Skate:
+                yield return F("activitiesui.skate", frame.ScoreA, frame.ScoreB, (int)frame.Value, ActivityFormat.Time(frame.Time));
+                break;
+            case SceneKind.SkateBike:
+                yield return F("activitiesui.time", ActivityFormat.Time(frame.Time));
+                break;
+            case SceneKind.Bumper:
+                yield return F("activitiesui.bumper", frame.ScoreA, ActivityFormat.Time(frame.Time));
+                break;
+            case SceneKind.Regatta:
+                yield return F("activitiesui.sailing_lap", Math.Min(frame.ScoreA, RegattaArena.Laps), RegattaArena.Laps);
+                break;
+            case SceneKind.Dive when frame.Actors.Count > 0:
+                yield return F("activitiesui.dive", frame.Actors[0].Z, (int)Math.Round(frame.Value * 100));
+                break;
+            case SceneKind.Race:
+                yield return frame.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(frame.Time));
+                yield return F("activitiesui.checkpoint", frame.ScoreA, frame.ScoreB);
+                if (frame.Actors.Count > 0) yield return F("activitiesui.place", (int)frame.Value, frame.Actors.Count + 1);
+                break;
+        }
+    }
+
+    // padel counts like tennis, with a golden point at deuce
+    private static string Point(int points) => points switch { 0 => "0", 1 => "15", 2 => "30", _ => "40" };
 
     private Action<Painter>? Picture(ActivityRun run) => run switch
     {
@@ -55,7 +99,8 @@ public sealed partial class ActivitiesView
         ClimbRun c => p => Pictures.Climb(p, c),
         SwimRun s => p => Pictures.Swim(p, s),
         SkiRun s => p => Pictures.Ski(p, s),
-        DiveRun d => p => Pictures.Dive(p, d),
+        FierljepRun f => p => SportPictures.Fierljep(p, f),
+        HerdRun h => p => SportPictures.Arrow(p, h.CowX - _focusX, h.CowY - _focusY),
         CheckpointRun { Next: { } next } => p => Pictures.Arrow(p, next.X - _focusX, next.Y - _focusY),
         _ => null,
     };

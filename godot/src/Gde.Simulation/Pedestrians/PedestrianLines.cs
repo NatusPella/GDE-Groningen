@@ -2,12 +2,12 @@ using Gde.Core;
 
 namespace Gde.Pedestrians;
 
-public enum LineGroup { Bump, SprintPass, Scream, Hurt, Theft, Film, Greet, Car, Horn, Sidewalk, Rain, Thunder, Clearing, Fog }
+public enum LineGroup { Bump, SprintPass, Scream, Hurt, Theft, Film, Greet, Car, Horn, Sidewalk, Rain, Thunder, Clearing, Fog, Mayor, Thanks, Fear, Chat }
 
 /// <summary>Keys of text/pedestrians.nl.json: ped.&lt;group&gt;.&lt;number&gt;.</summary>
 public static class PedestrianLines
 {
-    private static readonly int[] Counts = [5, 4, 5, 4, 3, 3, 6, 3, 3, 4, 5, 4, 4, 4];
+    private static readonly int[] Counts = [5, 4, 5, 4, 3, 3, 6, 3, 3, 4, 5, 4, 4, 4, 4, 3, 3, 8];
     private static readonly int[] Offsets = new int[Counts.Length];
     private static readonly TextKey[] Keys;
 

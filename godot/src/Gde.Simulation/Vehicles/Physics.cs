@@ -34,7 +34,7 @@ internal static class Physics
     };
 
     /// <param name="load">Factor on accel and brake for a towed trailer.</param>
-    public static void Drive(Vehicle v, double dt, double grip, double top, double load)
+    public static void Drive(Vehicle v, double dt, double grip, double top, double load, double engine = 1)
     {
         var spec = v.Spec;
         var boat = spec.Family == VehicleFamily.Boat;
@@ -70,7 +70,7 @@ internal static class Physics
             var limit = throttle > 0 ? top : top * ReverseFactor;
             var headroom = limit > 0 ? Math.Clamp(1 - abs / limit, 0, 1) : 0;
             var floor = carLike ? 0.2 : bus ? 0.12 : spec.Family == VehicleFamily.Bicycle && !spec.Electric ? 0.45 : 0.3;
-            v.Speed += throttle * accel * (floor + (1 - floor) * (carLike ? Math.Sqrt(headroom) : headroom)) * dt;
+            v.Speed += throttle * (throttle > 0 ? engine : 1) * accel * (floor + (1 - floor) * (carLike ? Math.Sqrt(headroom) : headroom)) * dt;
         }
         else
         {

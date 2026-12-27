@@ -114,6 +114,14 @@ public static class MapPainter
         canvas.DrawCircle(head, 2.5f, MapStyle.Cream);
     }
 
+    /// <summary>A place of another system, such as where a side job starts.</summary>
+    public static void Spot(CanvasItem canvas, Vector2 at)
+    {
+        canvas.DrawCircle(at, 8, MapStyle.Ink);
+        canvas.DrawCircle(at, 6, MapStyle.LightGreen);
+        canvas.DrawCircle(at, 2, MapStyle.Ink);
+    }
+
     /// <summary>Landmark: cream disc with a star. Garage: blue hexagon.</summary>
     public static void Badge(CanvasItem canvas, Vector2 at, PlaceKind kind)
     {

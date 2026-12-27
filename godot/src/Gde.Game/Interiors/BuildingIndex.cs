@@ -5,7 +5,10 @@ using Gde.World;
 
 namespace Gde.Game.Interiors;
 
-/// <summary>The buildings of the built tiles by place and id, with their interior plan made on first use.</summary>
+/// <summary>
+/// Buildings by place and id, with their interior plan made on first use. The city is read at once, the rest of the
+/// province a tile at a time when somebody comes near.
+/// </summary>
 public sealed class BuildingIndex
 {
     private const double CellSize = 64, StreetReach = 40;
@@ -15,22 +18,27 @@ public sealed class BuildingIndex
     private readonly Dictionary<(int, int), List<NavNode>> _streets = [];
     private readonly Dictionary<long, InteriorPlan?> _plans = [];
 
+    private readonly HashSet<(int, int)> _read = [];
+    private readonly List<BuildingInfo> _fresh = [];
+    private IReadOnlyDictionary<(int I, int J), WorldTile>? _province;
+    private (int, int)? _around;
+
     private BuildingIndex(InteriorContent content) => _planner = new InteriorPlanner(content);
+
+    /// <summary>The buildings of a tile that was read later.</summary>
+    public event Action<IReadOnlyList<BuildingInfo>>? Added;
 
     private static int Cell(double v) => (int)Math.Floor(v / CellSize);
 
     /// <summary>Stable over runs and peers: the first corner of the footprint, in centimetres.</summary>
     private static long IdOf(Point corner) => ((long)Math.Round(corner.X * 100) << 32) | (uint)Math.Round(corner.Y * 100);
 
-    public static BuildingIndex Load(string worldDirectory, InteriorContent content, NavGraph streets)
+    public static BuildingIndex Load(string worldDirectory, InteriorContent content, NavGraph streets, WorldIndex? province = null)
     {
-        var index = new BuildingIndex(content);
-        foreach (var node in streets.Nodes)
-        {
-            var key = (Cell(node.X), Cell(node.Y));
-            if (!index._streets.TryGetValue(key, out var list)) index._streets[key] = list = [];
-            list.Add(node);
-        }
+        var index = new BuildingIndex(content) { _province = province?.Tiles };
+        foreach (var node in streets.Nodes) index.AddStreet(node);
+        foreach (var tile in index._province?.Values ?? [])
+            if (tile.City) index._read.Add((tile.I, tile.J));
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDirectory, "index.json")));
         var root = json.RootElement;
         foreach (var key in root.GetProperty("cityTiles").EnumerateArray().Select(k => k.GetString()!))
@@ -49,19 +57,60 @@ public sealed class BuildingIndex
         return index;
     }
 
-    private void Add(Table table, int row)
+    private void AddStreet(NavNode node)
+    {
+        var key = (Cell(node.X), Cell(node.Y));
+        if (!_streets.TryGetValue(key, out var list)) _streets[key] = list = [];
+        list.Add(node);
+    }
+
+    // the tiles around a spot, so that a building at its edge is there too
+    private void Ensure(double x, double y)
+    {
+        if (_province is null) return;
+        var (i, j) = WorldIndex.TileOf(x, y);
+        if (_around == (i, j)) return;
+        _around = (i, j);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+            if (_province.TryGetValue((a, b), out var tile) && _read.Add((a, b))) Read(tile);
+    }
+
+    private void Read(WorldTile tile)
+    {
+        foreach (var road in WorldIndex.Read(tile).Roads)
+        {
+            AddStreet(road.A);
+            AddStreet(road.B);
+        }
+        var blob = new byte[tile.Length];
+        using (var f = File.OpenRead(tile.File))
+        {
+            f.Position = tile.Offset;
+            f.ReadExactly(blob);
+        }
+        if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table)) return;
+        _fresh.Clear();
+        for (var row = 0; row < table.Rows; row++)
+            if (Add(table, row) is { } added) _fresh.Add(added);
+        if (_fresh.Count > 0) Added?.Invoke(_fresh);
+    }
+
+    private BuildingInfo? Add(Table table, int row)
     {
         var points = table.Points("pts", row);
-        if (points.Length < 3) return;
+        if (points.Length < 3) return null;
         var id = IdOf(points[0]);
         var ring = points.Select(p => (p.X, p.Y)).ToList();
         if (ring[0] == ring[^1]) ring.RemoveAt(ring.Count - 1);
         var height = table.Number("hm", row, table.Number("h", row, 2) * 3);
         double x = ring.Average(p => p.X), y = ring.Average(p => p.Y);
-        if (!_buildings.TryAdd(id, new BuildingInfo(id, ring, table.Text("type", row), height))) return;
+        var info = new BuildingInfo(id, ring, table.Text("type", row), height);
+        if (!_buildings.TryAdd(id, info)) return null;
         var key = (Cell(x), Cell(y));
         if (!_cells.TryGetValue(key, out var list)) _cells[key] = list = [];
         list.Add(id);
+        return info;
     }
 
     private WorldPos? Street(double x, double y)
@@ -79,6 +128,10 @@ public sealed class BuildingIndex
         return best;
     }
 
+    public IReadOnlyCollection<BuildingInfo> All => _buildings.Values;
+
+    public BuildingInfo? Info(long building) => _buildings.GetValueOrDefault(building);
+
     public InteriorPlan? Plan(long building)
     {
         if (_plans.TryGetValue(building, out var plan)) return plan;
@@ -87,9 +140,10 @@ public sealed class BuildingIndex
         return _plans[building] = plan;
     }
 
-    /// <summary>Buildings whose centre lies in the cells around a point.</summary>
-    public void Near(double x, double y, List<long> found)
+    /// <summary>Buildings whose centre lies in the cells around a point; load reads the tiles there first.</summary>
+    public void Near(double x, double y, List<long> found, bool load = true)
     {
+        if (load) Ensure(x, y);
         found.Clear();
         for (var cx = Cell(x) - 1; cx <= Cell(x) + 1; cx++)
         for (var cy = Cell(y) - 1; cy <= Cell(y) + 1; cy++)

@@ -38,6 +38,14 @@ public sealed class Vehicle
     public bool ClimbOut;
     /// <summary>Somebody else's: the first player to drive it commits theft.</summary>
     public bool Foreign;
+    /// <summary>A colour of <see cref="TrafficLooks.Paints"/> counting from 1; 0 is the model's own.</summary>
+    public int Paint;
+    /// <summary>Upgrades that show on the outside.</summary>
+    public TuningParts Tuning;
+    public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>The gear of a manual box; 0 is neutral.</summary>
+    public int Gear = 1;
+    public double Nitro;
     /// <summary>Seat 0 is the driver.</summary>
     public PlayerId?[] Occupants { get; }
     public EntityId? Towing, TowedBy;

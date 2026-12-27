@@ -5,6 +5,8 @@ namespace Gde.SideJobs;
 /// <summary>A marker on the map or in the world.</summary>
 public readonly record struct SideJobMarker(WorldPos Where, TextKey Label);
 
+public enum SideJobLoad : byte { None, Person, Parcels, Crates }
+
 /// <summary>What the presentation shows of one player's shift.</summary>
 public sealed class SideJobView
 {
@@ -13,6 +15,8 @@ public sealed class SideJobView
     public bool Leader;
     public TextKey Goal;
     public WorldPos? Marker;
+    /// <summary>What stands at the marker and what the player carries, for the models in the world.</summary>
+    public SideJobLoad AtMarker, Aboard;
     public readonly List<SideJobMarker> Dots = [];
     public int Done, Total;
     public double? TimeLeft;

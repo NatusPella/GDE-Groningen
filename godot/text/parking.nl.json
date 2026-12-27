@@ -1,0 +1,17 @@
+{
+  "parking.buy": "Parkeertijd kopen: {1} minuten voor €{0}",
+  "parking.paid": "Betaald: €{0}, {1} minuten parkeertijd",
+  "parking.paid_reason": "Parkeertijd",
+  "parking.no_money": "Daar heb je niet genoeg geld voor",
+  "parking.store": "Auto in de parkeergarage zetten",
+  "parking.fetch": "Auto uit de parkeergarage halen",
+  "parking.stored": "Je auto staat in de parkeergarage",
+  "parking.fetched": "Uitrijden betaald: €{0}",
+  "parking.garage_reason": "Parkeergarage",
+  "parking.ticket.chargehigh": "Naheffing parkeerbelasting: niet betaald in een betaald parkeergebied (€{0})",
+  "parking.ticket.chargelow": "Naheffing parkeerbelasting: niet betaald in een betaald parkeergebied (€{0})",
+  "parking.ticket.disabled": "Boete van de parkeerwacht: geparkeerd op een plek voor pashouders zonder pas (€{0})",
+  "parking.ticket.loading": "Boete van de parkeerwacht: te lang op een plek voor laden en lossen (€{0})",
+  "parking.ticket.permit": "Boete van de parkeerwacht: geparkeerd op een plek voor vergunninghouders (€{0})",
+  "parking.ticket.bluezone": "Boete van de parkeerwacht: te lang geparkeerd in de blauwe zone, zonder parkeerschijf (€{0})"
+}

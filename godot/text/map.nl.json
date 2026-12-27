@@ -32,5 +32,17 @@
   "map.waypoint.set": "Zet waypoint",
   "map.waypoint.remove": "Haal weg",
   "map.route": "Jouw doel: nog {0}",
-  "map.no_route": "Geen route gevonden · {0} hemelsbreed"
+  "map.no_route": "Geen route gevonden · {0} hemelsbreed",
+  "map.travel.too_near": "Te dichtbij: loop of rij zelf",
+  "map.travel.no_ride": "Daar rijdt niets heen",
+  "map.travel.no_money": "Niet genoeg geld voor deze rit",
+  "map.travel.reason": "Reizen",
+  "map.travel.option": "{0} · €{1} · ± {2} min",
+  "map.travel.Train": "Met de trein",
+  "map.travel.Bus": "Met de bus {0}",
+  "map.travel.Taxi": "Met de taxi",
+  "map.travel.ride": "Onderweg: {0}",
+  "map.travel.together": "(samen)",
+  "map.travel.skip": "Klik of druk op E om door te gaan",
+  "map.legend": "Legenda"
 }

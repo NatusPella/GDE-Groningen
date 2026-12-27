@@ -18,6 +18,11 @@ public enum VehicleLights
     Siren = 8,
     /// <summary>Parked: no head, tail or cabin lights.</summary>
     Off = 16,
+    /// <summary>Damage: none, scratched, dented or badly dented, as two bits.</summary>
+    Dented1 = 32,
+    Dented2 = 64,
+    Wrecked = 128,
+    HighBeam = 256,
 }
 
 /// <summary>
@@ -170,18 +175,34 @@ public static class Models
         instance.SetInstanceShaderParameter("state", new Vector4(s.R, s.G, s.B, s.A));
     }
 
-    private static readonly string[] CarPaint = ["c7c9cc", "23262a", "e8e6e0", "4a4d52", "5a7392", "a3473f", "6e937c", "b93a32", "1d4f9c", "c9a227"];
-    private static readonly string[] TrafficCars = ["mug", "knakker", "pienter", "statig", "kanselier", "koopman", "landjonker", "wervelwind", "klusbus", "roestbak", "laadbak", "taxi"];
-    private static readonly string[] TrafficBikes = ["stadsfiets", "omafiets", "transportfiets", "stadsfiets", "fatbike", "bakfiets"];
-
     /// <summary>Which model and paint an anonymous traffic vehicle gets; stable for one variant number.</summary>
     public static (string Id, Color Paint) Traffic(bool bicycle, int variant)
     {
-        var v = variant & 0x7fffffff;
-        var id = bicycle ? TrafficBikes[v % TrafficBikes.Length] : TrafficCars[v % TrafficCars.Length];
-        var paint = id == "taxi" ? new Color("23262a") : new Color(CarPaint[v / 16 % CarPaint.Length]);
-        return (id, paint);
+        var id = TrafficLooks.Model(bicycle, variant);
+        return (id, PaintColor(TrafficLooks.Paint(id, variant)));
     }
+
+    /// <summary>A paint as <see cref="Vehicle.Paint"/> counts them.</summary>
+    public static Color PaintColor(int paint) => Hex((uint)TrafficLooks.Paints[paint - 1]);
+
+    /// <summary>How the damage of a vehicle shows.</summary>
+    public static VehicleLights Damage(Vehicle vehicle)
+    {
+        if (vehicle.Wrecked) return VehicleLights.Wrecked | VehicleLights.Dented1 | VehicleLights.Dented2 | VehicleLights.Off;
+        var level = vehicle.Disabled || vehicle.Health < 25 ? 3 : vehicle.Health < 55 ? 2 : vehicle.Health < 85 ? 1 : 0;
+        return (VehicleLights)(level * (int)VehicleLights.Dented1);
+    }
+
+    /// <summary>The added parts of an upgraded vehicle, one shared mesh per model and set of parts.</summary>
+    public static ArrayMesh Kit(VehicleSpec spec, TuningParts parts)
+    {
+        var key = ($"{spec.Id}|kit{(int)parts}", VehicleLod.Near, false);
+        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = Upload(TuningKit.Geometry(spec, parts));
+        return mesh;
+    }
+
+    /// <summary>The colour of this vehicle: its own paint, else that of the model.</summary>
+    public static Color PaintOf(Vehicle vehicle) => vehicle.Paint > 0 ? PaintColor(vehicle.Paint) : DefaultPaint(vehicle.Spec);
 
     /// <summary>The colour a model has when nothing else says otherwise.</summary>
     public static Color DefaultPaint(VehicleSpec spec) => new(spec.Id switch
@@ -203,7 +224,7 @@ public static class Models
         "politieboot" => "e8e6e0",
         "wiekenwubbo" => "c94b3a",
         "kist" => "e8e6e0",
-        _ => CarPaint[Stable(spec.Id) % CarPaint.Length],
+        _ => TrafficLooks.Paints[Stable(spec.Id) % TrafficLooks.Paints.Length].ToString("x6"),
     });
 
     private static int Stable(string text)

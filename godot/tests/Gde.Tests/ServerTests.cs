@@ -175,6 +175,14 @@ public static class ServerTests
     }
 
     [Test]
+    public static void RoomCodeAndSeatsAreNotShared()
+    {
+        Check.That(!ServerGame.Shared("server.seats"), "seats");
+        Check.That(!ServerGame.Shared("traffic") && !ServerGame.Shared("pedestrians"), "the streets come with the snapshots");
+        Check.That(ServerGame.Shared("economy.wallet"), "money");
+    }
+
+    [Test]
     public static void GameReplicatesFromTheServer()
     {
         var world = Check.World();
@@ -187,12 +195,18 @@ public static class ServerTests
         var client = new ClientSession(new UdpClientTransport(new IPEndPoint(IPAddress.Loopback, server.Port)),
             Live.Multiplayer.Replication.Create(mine), new ClientOptions(NetRig.Info) { Password = Code });
         var seen = new List<long>();
+        System.Text.Json.Nodes.JsonObject? shared = null;
         for (var i = 0; i < 300; i++)
         {
             server.Step();
             client.Update(Simulation.TickSeconds);
+            if (shared is null && client.TryTakeState(out var state)) shared = state;
             Thread.Sleep(2);
         }
+        var systems = shared?["systems"]?.AsObject();
+        Check.That(systems is { Count: > 0 }, "a guest gets the shared state");
+        Check.That(systems!.All(s => ServerGame.Shared(s.Key)), "nothing the server keeps to itself");
+        Check.That(!shared!.ToJsonString().Contains(Code), "no room code in the shared state");
         Check.That(client.View.TryGetPlayer(client.Player, out var me) && me.Position.DistanceTo(ServerGame.Start) < 1, "a place to stand");
         client.View.Ids("game.traffic", seen);
         Check.That(seen.Count > 0, "traffic around the player");

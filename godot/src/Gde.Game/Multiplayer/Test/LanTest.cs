@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Gde.Core;
+using Gde.Game.Ui;
 using Gde.Net;
 using Gde.Vehicles;
 using Gde.World;
@@ -9,7 +10,8 @@ namespace Gde.Game.Multiplayer.Test;
 
 /// <summary>
 /// Two headless processes on this machine:
-/// <c>godot --headless --path src/Gde.Game res://Multiplayer/Test/LanTest.tscn -- --role=host|guest --dir=tmp --world=dir [--data=dir] [--by=address]</c>.
+/// <c>godot --headless --path src/Gde.Game res://Multiplayer/Test/LanTest.tscn -- --role=host|guest --dir=tmp --world=dir [--data=dir] [--by=address|internet]</c>.
+/// For --by=internet set GDE_BROKERS and GDE_STUN to stand-ins on this machine; never the public ones.
 /// The guest joins, drives, and takes over when the host leaves. Exit code 0 means passed.
 /// </summary>
 public partial class LanTest : Node
@@ -21,6 +23,9 @@ public partial class LanTest : Node
     private double _time, _phaseTime, _accumulator;
     private int _phase;
     private WorldPos _start;
+    private VotePanel _votes = null!;
+    private bool _voted;
+    private VoteOutcome? _outcome;
     private bool _hosting;
 
     public override void _Ready()
@@ -29,8 +34,22 @@ public partial class LanTest : Node
         _args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         _hosting = _args["--role"] == "host";
         var world = _args["--world"];
-        _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
+        _session = new GameSession(world, GamePaths.DataSource(), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
         _lan = new LanGame(_session, world, new PlayerId(1));
+        var internet = _args.GetValueOrDefault("--by") == "internet";
+        if (internet)
+        {
+            if (!Check(_lan.Config.Brokers.All(b => b.IsLoopback) && _lan.Config.StunServers.All(s => s.StartsWith("127.0.0.1:")), "only stand-ins on this machine")) return;
+            _lan.Consent = new Gde.Net.Online.OnlineConsent(Path.Combine(_args["--dir"], "consent-" + _args["--role"]));
+            Check(!_lan.HostOnline("Te vroeg") && !_lan.Online, "nothing opens without consent");
+            _lan.Consent.Give();
+            _lan.SameNetworkFirst = false;
+        }
+        var texts = Texts.Load();
+        AddChild(_votes = new VotePanel(_lan, texts));
+        var pages = new Dictionary<string, Func<Control>>();
+        MultiplayerPages.Register(pages, _lan, texts);
+        foreach (var page in pages.Values) AddChild(page());
         if (!_hosting) return;
 
         var data = _args.GetValueOrDefault("--data") ?? Path.Combine(world, "../city");
@@ -38,8 +57,15 @@ public partial class LanTest : Node
         var (x, y) = new RoutePath(manifest.Route).At(0);
         _session.Simulation.Join(new PlayerId(1), "");
         _session.Simulation.Enqueue(new MoveCommand(new PlayerId(1), new WorldPos(x, y), 0));
-        Check(_lan.Host("Gastvrouw"), "host opens");
-        File.WriteAllText(Signal("code"), _lan.RoomCode);
+        Check(internet ? _lan.HostOnline("Gastvrouw") : _lan.Host("Gastvrouw"), "host opens");
+        if (!internet) Publish();
+    }
+
+    // moved into place whole: the guest must not read a half written code
+    private void Publish()
+    {
+        File.WriteAllText(Signal("code.tmp"), _lan.RoomCode);
+        File.Move(Signal("code.tmp"), Signal("code"));
     }
 
     private string Signal(string name) => Path.Combine(_args["--dir"], name);
@@ -56,9 +82,17 @@ public partial class LanTest : Node
             Drive();
             _lan.Tick();
         }
-        if (_time > 60) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}");
+        if (_time > 60) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
         else if (_hosting) Host();
         else Guest();
+    }
+
+    // what a driving step that never ends looked like
+    private string Seat()
+    {
+        if (_hosting || _lan.Guest is not { } guest) return "";
+        var seated = guest.TryGetMyVehicle(out var mine);
+        return $", vote {_outcome?.ToString() ?? "none"}, seated {seated}, {(seated ? mine.Position.DistanceTo(_start) : 0):0.0} m, {mine.Speed:0.0} m/s";
     }
 
     private void Next(string what)
@@ -89,9 +123,11 @@ public partial class LanTest : Node
 
     private void Host()
     {
+        if (_lan.OverInternet && _lan.Message?.Id == "multiplayer.hosting_online" && !File.Exists(Signal("code"))) Publish();
         switch (_phase)
         {
-            case 0 when _session.Simulation.Players.Count == 2:
+            case 0 when _session.Simulation.Players.Count == 2 && _phaseTime > 8:
+                _lan.Submit(new StartParticipationCommand(_lan.Me, "test"));
                 Next("guest joined");
                 break;
             case 1 when File.Exists(Signal("drove")):
@@ -139,6 +175,15 @@ public partial class LanTest : Node
         if (_lan.Guest is not { } guest) return;
         _events.Clear();
         _lan.DrainEvents(_events);
+        // the panel heard them through LanGame; answer the group's question like the player would
+        if (!_voted && _events.OfType<VoteOpened>().Any())
+        {
+            _voted = true;
+            _votes.Answer(true);
+        }
+        foreach (var refused in _events.OfType<VehicleRefused>())
+            if (refused.Player == _lan.Me) GD.Print($"guest: refused, {refused.Reason.Id}");
+        _outcome ??= _events.OfType<VoteResolved>().FirstOrDefault()?.Outcome;
         switch (_phase)
         {
             case 1 when guest.TryGetMe(out var me) && _phaseTime > 3:
@@ -149,10 +194,13 @@ public partial class LanTest : Node
                 Check(guest.TryGetStatus(out var status) && status.Money > 0 && status.Title.Length > 0, "status replicated");
                 if (!Check(guest.TryGetVehicleNear(me.Position.X + 2.5, me.Position.Y, out var near), "car for the newcomer")) return;
                 Check(_lan.NameOf(new PlayerId(1)) == "Gastvrouw", "names replicated");
+                // the screens read the local simulation: it must show the own wallet, not an empty one
+                Check(_lan.Session.Economy.Wallet.Balance(_lan.Me) == status!.Money, "own state shared");
+                GD.Print($"guest enters {near.Spec} {near.Position.DistanceTo(me.Position):0.0} m away");
                 _lan.Submit(new EnterVehicle(_lan.Me, near.Id));
                 Next("entering");
                 break;
-            case 2 when guest.TryGetMyVehicle(out var mine) && mine.Position.DistanceTo(_start) > 8:
+            case 2 when _outcome == VoteOutcome.Yes && guest.TryGetMyVehicle(out var mine) && mine.Position.DistanceTo(_start) > 8:
                 File.WriteAllText(Signal("drove"), "");
                 Next($"drove {mine.Position.DistanceTo(_start):0} m");
                 break;

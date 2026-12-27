@@ -80,6 +80,9 @@ public sealed class ClockSystem : ISystem, IClock
         Day = day;
     }
 
+    /// <summary>Time that passed on a journey; midnight is handled by the next tick.</summary>
+    public void Travel(double seconds) => _daySeconds += Math.Clamp(seconds, 0, 6 * 3600);
+
     public void Handle(ICommand command, SimContext context)
     {
         switch (command)

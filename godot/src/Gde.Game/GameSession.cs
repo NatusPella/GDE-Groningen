@@ -34,7 +34,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly PedestrianSystem Pedestrians;
     private readonly WorldPos[] _cars = new WorldPos[512];
     private int _carCount;
-    private sealed record Networks(TrafficNetwork Traffic, WalkNetwork Walk, RoadRouter Police, GameWorld.Walls Walls);
+    private sealed record Networks(TrafficNetwork Traffic, WalkNetwork Walk, RoadRouter Police, GameWorld.Walls Walls, ParkingBays Parking);
 
     /// <summary>The tiles around the players; the networks and walls follow them.</summary>
     private readonly WorldStreamer<Networks> _streamer;
@@ -83,7 +83,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Map);
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);
+        AddStreet(start.Parking);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
+        AddTransportServices();
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
@@ -94,7 +96,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var graph = area.Graph();
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles));
+        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles), new ParkingBays(graph));
     }
 
     private void Use(Networks networks)
@@ -103,6 +105,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Pedestrians.Use(networks.Walk);
         Police.Use(networks.Police);
         World.Use(networks.Walls);
+        Street.Use(networks.Parking);
     }
 
     private int Spots()
@@ -128,8 +131,22 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public void Step()
     {
         Simulation.Step();
+        AfterStep();
+    }
+
+    /// <summary>The world around the players: tiles, walls and terrain. A guest of a session needs this without stepping.</summary>
+    public void StreamWorld()
+    {
         Stream();
         StreamTerrain();
+        ApplyTownHouses();
+    }
+
+    /// <summary>What follows a simulation step; a host of a session calls this after its own step.</summary>
+    public void AfterStep()
+    {
+        StreamWorld();
+        SailBoats();
         _carCount = 0;
         foreach (var car in Traffic.Vehicles)
             if (_carCount < _cars.Length) _cars[_carCount++] = car.Position;

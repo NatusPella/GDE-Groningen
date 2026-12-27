@@ -66,7 +66,7 @@
   "activities.refused.too_far": "Ga eerst naar de startplek",
   "activities.refused.no_money": "Je hebt te weinig geld",
   "activities.refused.needs_gold": "Haal eerst goud op de gewone versie",
-  "activities.invite": "{0} begint met {1}. Meedoen? J of N",
+  "activities.invite": "{0} begint met {1}. Meedoen? {action:activity_yes} ja · {action:activity_no} nee",
   "activities.fierljep-duel.title": "Fierljep-duel",
   "activities.fierljep-duel.goal": "Met de polsstok over de sloot, verder dan Jelle",
   "activities.koe.title": "De koe van Ome Jan",

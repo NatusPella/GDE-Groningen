@@ -29,3 +29,7 @@ alleen goedgekeurde, openbare leesopvragen toe; dit is er één, op verzoek van 
 - **Zelf installeren of stil bijwerken:** de builds zijn niet ondertekend en de eigenaar wil geen stille installatie.
 - **De eigen versie meesturen:** niet nodig; het spel vergelijkt zelf, zodat de bron niets over de speler leert.
 - **Alleen de releasepagina:** werkt, maar een rechtstreeks bestand per platform is vriendelijker; de pagina blijft de terugval.
+
+## Godot-port
+
+- Uitvoering in de Godot-port: `godot/src/Gde.Net/Release/ReleaseNotice.cs` en `godot/src/Gde.Game/Release/ReleaseNode.cs`; alleen in een geëxporteerde build met een VERSION-bestand, anders is er geen bron. Test: `ReleaseTests`.

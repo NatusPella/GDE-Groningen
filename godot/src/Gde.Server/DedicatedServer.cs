@@ -14,6 +14,8 @@ public sealed record ServerSettings(HandshakeInfo Info, string SaveDirectory)
     public int MaxPlayers { get; init; } = 8;
     /// <summary>Empty: the code of the saved session, else a new one. There is no session without a code.</summary>
     public string Code { get; init; } = "";
+    /// <summary>The save sections guests get for their own screens; see <see cref="HostOptions.Shares"/>.</summary>
+    public Func<string, bool>? Shares { get; init; }
 }
 
 /// <summary>Why a server refuses to start; the key names the Dutch message.</summary>
@@ -48,7 +50,7 @@ public sealed class DedicatedServer : IDisposable
         MaxPlayers = settings.MaxPlayers;
 
         var loaded = _saves.Load(Slot);
-        var options = new HostOptions(settings.Info) { MaxPlayers = settings.MaxPlayers };
+        var options = new HostOptions(settings.Info) { MaxPlayers = settings.MaxPlayers, Shares = settings.Shares };
         // never start a new world over one that cannot be read
         if (loaded.Status == ReadStatus.Newer) throw new ServerException("server.save_newer");
         if (loaded.Status == ReadStatus.Broken) throw new ServerException("server.save_broken");

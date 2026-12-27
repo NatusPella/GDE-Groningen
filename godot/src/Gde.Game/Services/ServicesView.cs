@@ -1,3 +1,4 @@
+using Gde.Game.Controls;
 using System.Globalization;
 using Gde.Core;
 using Gde.Game.Characters;
@@ -15,7 +16,6 @@ namespace Gde.Game.Services;
 public sealed partial class ServicesView : Node3D
 {
     private const double NoticeSeconds = 5, CallNoticeRange = 900;
-    private const Key SirenKey = Key.V;
 
     private readonly Simulation _simulation;
     private readonly ServicesModule _services;
@@ -43,6 +43,8 @@ public sealed partial class ServicesView : Node3D
         var theme = new Theme { DefaultFont = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf") };
         _notice = ScreenLabel(layer, theme, 24, 0.2f, 0.13f, 0.8f, 0.3f);
         _hint = ScreenLabel(layer, theme, 20, 0.25f, 0.93f, 0.75f, 0.98f);
+        UiZones.Adopt(_notice, UiZone.Top);
+        UiZones.Adopt(_hint, UiZone.Bottom, UiTheme.HelpSize);
         _services.Surroundings.InView = InView;
         ReadyEmergency();
         ReadyIncidents();
@@ -133,9 +135,16 @@ public sealed partial class ServicesView : Node3D
         _hint.Text = _services.Surroundings.SirenVehicle(_me) ? T(new TextKey("servicesui.siren.hint")) : "";
     }
 
+    /// <summary>Where the commands of this player go; a session of several players sets this.</summary>
+    public Action<ICommand>? Send { get; set; }
+
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (happened is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: SirenKey } && _services.Surroundings.SirenVehicle(_me))
-            _simulation.Enqueue(new ToggleSirenCommand(_me));
+        if (GameInput.Shared.Pressed(happened, "vehicle_siren") && _services.Surroundings.SirenVehicle(_me))
+        {
+            ICommand siren = new ToggleSirenCommand(_me);
+            if (Send is { } send) send(siren);
+            else _simulation.Enqueue(siren);
+        }
     }
 }

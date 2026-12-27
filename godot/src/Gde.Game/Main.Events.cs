@@ -1,4 +1,6 @@
+using Gde.Activities;
 using Gde.Atlas;
+using Gde.Combat;
 using Gde.Core;
 using Gde.Countryside;
 using Gde.Economy;
@@ -21,6 +23,7 @@ public partial class Main
     {
         if (MyVehicle is not null) (_previousX, _previousY, _previousHeading) = (_x, _y, _heading);
         FillActors();
+        _counter?.OnEvents(_session.Simulation.LastEvents);
         foreach (var happened in _session.Simulation.LastEvents)
         {
             if (happened is VehicleImpact hit && hit.Strength > 0.35 && _session.Vehicles.Find(hit.Vehicle)?.Driver == Me)
@@ -32,17 +35,23 @@ public partial class Main
     private void Handle(IEvent happened)
     {
         _combat?.Handle(happened);
+        _cityView?.Handle(happened, Focus);
         _activities?.Handle(happened);
         _interiors?.Handle(happened);
         _sideJobs?.Handle(happened);
         _craft?.Handle(happened);
+        _transport?.Handle(happened);
         _audio?.Handle(happened);
         _notices?.Observe(happened);
+        _explore?.Handle(happened);
+        Rumble(happened);
+        HandleStreet(happened);
+        HandleMoves(happened);
+        StoryEvent(happened);
+        // side jobs ask for themselves
+        if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)
         {
-            case PoliceNotice notice when notice.Player == Me:
-                _hud?.Say(notice.Text.Id);
-                break;
             case SceneCued cued when cued.Player == Me && _noFilms:
                 Send(new SceneFinished(Me, cued.Scene));
                 break;
@@ -51,15 +60,17 @@ public partial class Main
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
+                // the city first; the player stays where the story starts
+                if (cued.Scene == "C00.1") _director.Prologue("montage");
                 break;
-            case StoryMessage message when message.Player == Me:
-                _hud?.Say(message.Text.Id);
+            case GearRefused gear when gear.Player == Me:
+                _hud?.Say("vehicle.msg.gear_refused");
+                break;
+            case CheatDone done when done.Player == Me:
+                _hud?.Say(done.Text.Id);
                 break;
             case StoryNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
-                break;
-            case StepCompleted done when done.Player == Me:
-                _hud?.Say("ui.step_done");
                 break;
             case Travelled travelled when travelled.Player == Me:
                 Relocate(travelled.To);
@@ -68,8 +79,8 @@ public partial class Main
                 _hud?.Say(refused.Reason.Id);
                 break;
             case VoteOpened opened when opened.Proposer != Me && opened.Kind == VoteKind.Group:
+                // the VotePanel asks; here only the outcome is remembered
                 _vote = opened.Vote;
-                _hud?.Say("ui.vote");
                 break;
             case VoteResolved resolved when resolved.Vote == _vote:
                 _vote = null;
@@ -87,15 +98,37 @@ public partial class Main
             case AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } entered when entered.Player == Me:
                 if (_session.PlaceCatalog.Area(area) is { } named) _hud?.SayText(T(named.Name.Id));
                 break;
-            case ItemBought bought when bought.Player == Me && (_shop?.Open ?? false):
-                _hud?.SayText(string.Format(T("ui.shop.bought"), T(_session.Economy.Catalog.Items.TryGetValue(bought.Item, out var item) ? item.Name : bought.Item)));
-                break;
-            case GameImported imported when imported.Player == Me:
-                _hud?.Say("ui.imported");
-                break;
-            case GameImportFailed failed when failed.Player == Me:
-                _hud?.Say(failed.Reason.Id);
-                break;
         }
+    }
+
+    // the pad answers to what happens to this player (haptics.json)
+    private void Rumble(IEvent happened)
+    {
+        switch (happened)
+        {
+            case VehicleImpact hit when _session.Vehicles.Find(hit.Vehicle)?.Driver == Me: _input.Shake("impact", hit.Strength); break;
+            case VehicleEntered e when e.Player == Me: _input.Shake("enter"); break;
+            case VehicleExited e when e.Player == Me: _input.Shake("enter"); break;
+            case MoneyChanged { Delta: > 0 } m when m.Player == Me: _input.Shake("money", m.Delta / 500.0); break;
+            case PlayerHurt h when h.Player == Me: _input.Shake("hurt", h.Amount / 50); break;
+            case WeaponFired w when w.Player == Me: _input.Shake("shot"); break;
+            case MeleeSwung w when w.Player == Me: _input.Shake("melee"); break;
+            case Explosion x when x.Where.DistanceTo(Focus) < 30: _input.Shake("impact", 1 - x.Where.DistanceTo(Focus) / 30); break;
+            case StepCompleted s when s.Player == Me: _input.Shake("pass"); break;
+            case MissionFailed f when f.Player == Me: _input.Shake("fail"); break;
+            case ActivityFinished { Medal: > 0 } a when a.Player == Me: _input.Shake("pass"); break;
+            case ActivityCue { Cue: "bite" } c when c.Player == Me: _input.Shake("bite"); break;
+        }
+    }
+
+    // rough ground under the wheels and the heartbeat of a chase
+    private void Tremble(double delta)
+    {
+        if (Guest) return;
+        _input.Heartbeat(_session.Police.Status(Me).Stars, delta);
+        if (!_driving || _craft?.Craft is not null || Math.Abs(_speed) < 3) return;
+        if (_session.World.Terrain!.SurfaceAt(_x, _y) == Gde.Vehicles.Surface.Road) return;
+        var k = Math.Min(1, Math.Abs(_speed) / 20);
+        _input.Rough(0.18 * k, 0.12 * k);
     }
 }

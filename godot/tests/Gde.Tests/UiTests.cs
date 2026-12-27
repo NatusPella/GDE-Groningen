@@ -1,0 +1,339 @@
+using System.Text.Json;
+using Gde.Core;
+using Gde.Economy;
+using Gde.Settings;
+using Gde.Ui;
+using Gde.Police;
+using Gde.Saving;
+using Gde.Story;
+using Gde.Wardrobe;
+
+namespace Gde.Tests;
+
+public static class UiTests
+{
+    private static readonly PlayerId Me = new(1), Other = new(2);
+
+    private static HudModel Model(out HudInput input, HudMode mode = HudMode.Slim)
+    {
+        var model = new HudModel(Me) { Mode = mode };
+        input = new HudInput { Money = 100, ClockMinutes = 600, Help = new TextKey("ui.help_foot") };
+        model.Update(input, 0.1);
+        return model;
+    }
+
+    [Test]
+    public static void MoneyShowsOnChangeAndLeaves()
+    {
+        var model = Model(out var input);
+        Check.That(!model.Visible.Money, "money without a change");
+        input.Money = 90;
+        model.Update(input, 1);
+        Check.That(model.Visible.Money, "no money after a change");
+        for (var i = 0; i < 5; i++) model.Update(input, 1);
+        Check.That(!model.Visible.Money, "money stays");
+        model.Peek();
+        model.Update(input, 0.1);
+        Check.That(model.Visible.Money && model.Visible.Clock, "no peek");
+    }
+
+    [Test]
+    public static void ModesAndLowHealth()
+    {
+        var all = Model(out _, HudMode.All);
+        Check.That(all.Visible.Money && all.Visible.Clock && all.Visible.Help, "all shows everything");
+        var minimal = Model(out var input, HudMode.Minimal);
+        input.Stars = 2;
+        input.Health = 100;
+        minimal.Update(input, 0.1);
+        Check.That(minimal.Visible.Stars && !minimal.Visible.Money && !minimal.Visible.Help && !minimal.Visible.Health, "minimal");
+        input.Health = 20;
+        minimal.Update(input, 0.1);
+        Check.That(minimal.Visible.Health, "low health hidden");
+    }
+
+    [Test]
+    public static void EventsReachOnlyTheirPlayer()
+    {
+        var model = Model(out _);
+        model.On(
+        [
+            new PoliceNotice(Other, PoliceText.Escaped),
+            new MissionInvited(Other, 3, "M02", Me, false),
+            new PoliceNotice(Me, PoliceText.BoxedIn),
+        ], _ => 10);
+        Check.Equal(PoliceText.BoxedIn, model.Notices.Current!.Value.Text);
+        Check.Equal(0, model.Notices.Waiting);
+        Check.That(model.Invite is null, "invite of another player");
+    }
+
+    [Test]
+    public static void InviteIsAnsweredOnceAndLapses()
+    {
+        var model = Model(out var input);
+        model.On([new MissionInvited(Me, 3, "M02", Other, false)], _ => 0);
+        Check.Equal<ICommand?>(new JoinMission(Me, 3, true), model.Answer(true));
+        Check.That(model.Answer(true) is null, "answered twice");
+        model.On([new JobInvited(Me, 7, Other, "bezorger")], _ => 0);
+        model.Update(input, HudModel.InviteSeconds + 1);
+        Check.That(model.Invite is null, "invite did not lapse");
+    }
+
+    [Test]
+    public static void NoticesQueueAndHold()
+    {
+        Check.Equal(4.0, NoticeQueue.SecondsFor(10));
+        Check.Equal(6.0, NoticeQueue.SecondsFor(45));
+        Check.Equal(10.0, NoticeQueue.SecondsFor(500));
+        var queue = new NoticeQueue();
+        queue.Add(new(new("a")), 10);
+        queue.Add(new(new("b")), 10);
+        queue.Tick(100, held: true);
+        Check.Equal("a", queue.Current!.Value.Text.Id);
+        queue.Tick(5);
+        Check.Equal("b", queue.Current!.Value.Text.Id);
+        queue.Tick(5);
+        Check.That(queue.Current is null, "queue not empty");
+        for (var i = 0; i < 20; i++) queue.Add(new(new("x")), 1);
+        Check.Equal(NoticeQueue.Capacity, queue.Waiting);
+    }
+
+    [Test]
+    public static void HudUpdateDoesNotAllocate()
+    {
+        var model = Model(out var input);
+        Check.Equal(0L, Check.Allocated(() => model.Update(input, 0.01)));
+    }
+
+    [Test]
+    public static void Formats()
+    {
+        Check.Equal("€1.250", UiFormat.Money(1250));
+        Check.Equal("-€45", UiFormat.Money(-45));
+        Check.Equal("09:05", UiFormat.Clock(545));
+        Check.Equal("840 m", UiFormat.Distance(840));
+        Check.Equal("1,2 km", UiFormat.Distance(1200));
+    }
+
+    [Test]
+    public static void SevenTabsAndOwnedParts()
+    {
+        var menu = new MenuModel();
+        menu.Open();
+        Check.Equal(7, menu.VisibleTabs.Count);
+        Check.Equal("nu", menu.Part.Id);
+        menu.Select("bedrijven");
+        Check.Equal("tekoop", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
+        menu.SetOwned(["boerderij"]);
+        Check.Equal("overzicht,boerderij,tekoop", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
+        menu.StepTab(-4);
+        Check.Equal("systeem", menu.Tab.Id);
+        menu.StepTab(1);
+        Check.Equal("nu", menu.Tab.Id);
+        menu.Select("spelen", "werk");
+        menu.Back();
+        Check.That(menu.IsOpen && menu.Part.Id == "alles", "back goes to the first part");
+        menu.Back();
+        Check.That(!menu.IsOpen, "back closes");
+    }
+
+    [Test]
+    public static void SessionAndPrestart()
+    {
+        var menu = new MenuModel();
+        menu.Open("samen");
+        Check.Equal("samen", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
+        menu.Session = true;
+        Check.Equal("spelers,uitnodigen,sessie", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
+        menu.Session = false;
+        menu.Prestart = true;
+        menu.Open();
+        Check.Equal("samen,systeem", string.Join(",", menu.VisibleTabs.Select(t => t.Id)));
+        menu.Select("systeem");
+        Check.Equal("instellingen,besturing,over", string.Join(",", menu.VisibleParts.Select(p => p.Id)));
+    }
+
+    [Test]
+    public static void SavingAndLoadingThroughTheMenu()
+    {
+        using var folder = new SavingFolder();
+        var store = new SaveStore(folder.Path, clock: new SavingClock());
+        var (simulation, counter) = SavingSupport.Game(5);
+        simulation.Leave(Other);
+        var menu = new SaveMenu(store, simulation, Me, "een");
+        var applied = 0;
+        menu.Applied = _ => applied++;
+        Check.That(menu.Save(null, "eerste").Ok, "save");
+        counter.Value = 9;
+        Check.That(menu.Save(null, "tweede").Ok, "save 2");
+        Check.Equal("tweede", menu.Rows()[0].Name);
+        Check.Equal(2, menu.Latest!.Value);
+        Check.That(menu.Load(1).Ok, "load");
+        Check.Equal(5, counter.Value);
+        Check.Equal(1, applied);
+        Check.That(simulation.Find(Me)!.Connected, "not rejoined");
+        Check.That(menu.Delete(1).Ok && menu.Rows().Count == 1, "delete");
+        Check.Equal(SaveMenu.Empty, menu.Load(1).Message);
+    }
+
+    [Test]
+    public static void NobodyLoadsAloneOverTheOthers()
+    {
+        using var folder = new SavingFolder();
+        var (simulation, counter) = SavingSupport.Game(5);
+        var menu = new SaveMenu(new SaveStore(folder.Path), simulation, Me, "een");
+        menu.Save(null, "x");
+        counter.Value = 9;
+        Check.Equal(SaveMenu.GroupDecides, menu.Load(1).Message);
+        Check.Equal(9, counter.Value);
+        simulation.Leave(Other);
+        Check.That(menu.Load(1).Ok, "load alone");
+    }
+
+    [Test]
+    public static void SettingsSurviveBrokenFilesAndBadValues()
+    {
+        using var folder = new SavingFolder();
+        var path = Path.Combine(folder.Path, "settings.json");
+        File.WriteAllText(path, "{ not json");
+        var store = new SettingsStore(path);
+        Check.Equal(new GameSettings(), store.Current);
+        Check.That(store.Set(s => s with { Volume = 7, UiScale = double.NaN, Hud = HudMode.Minimal }), "write");
+        var read = new SettingsStore(path).Current;
+        Check.Equal(1.0, read.Volume);
+        Check.Equal(1.0, read.UiScale);
+        Check.Equal(HudMode.Minimal, read.Hud);
+        File.WriteAllText(path, """{"Volume": 0.5, "Unknown": 1}""");
+        Check.Equal(0.5, new SettingsStore(path).Current.Volume);
+    }
+
+    [Test]
+    public static void EveryKeyOfTheUiHasDutchText()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "text"))) dir = dir.Parent;
+        var texts = new HashSet<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(dir!.FullName, "text"), "*.nl.json"))
+            texts.UnionWith(JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file))!.Keys);
+
+        var used = new HashSet<string>();
+        foreach (var tab in MenuModel.Tabs)
+        {
+            used.Add(tab.Label.Id);
+            used.UnionWith(tab.Parts.Select(p => p.Label.Id));
+        }
+        var sources = Path.Combine(dir.FullName, "src", "Gde.Game", "Ui");
+        foreach (var file in Directory.EnumerateFiles(sources, "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Contains($"{Path.DirectorySeparatorChar}Shops{Path.DirectorySeparatorChar}")) continue;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), "\"(ui\\.[a-z0-9_.]*[a-z0-9_])\""))
+                used.Add(m.Groups[1].Value);
+        }
+        var missing = used.Where(k => !texts.Contains(k)).ToList();
+        Check.That(missing.Count == 0, "no text for " + string.Join(", ", missing));
+    }
+}
+public static class UiAutosaveTests
+{
+    private static readonly PlayerId Me = new(1), Other = new(2);
+
+    [Test]
+    public static void SavesAfterAnEventAndNowAndThen()
+    {
+        var auto = new Autosave(Me);
+        auto.Note(new MoneyChanged(Other, 5, new TextKey("x")));
+        Check.That(!auto.Tick(Autosave.Cash, true), "somebody else's money");
+        auto.Note(new MoneyChanged(Me, 5, new TextKey("x")));
+        Check.That(!auto.Tick(Autosave.Cash - 1, true), "too early");
+        Check.That(!auto.Tick(100, false), "not allowed");
+        Check.That(auto.Tick(1, true), "no save");
+        Check.That(!auto.Tick(Autosave.Every - 1, true) && auto.Tick(2, true), "no periodic save");
+        auto.Failed();
+        Check.That(auto.Tick(Autosave.Retry, true), "no retry");
+    }
+
+    [Test]
+    public static void KeepsThreeAutosavesAndLeavesManualOnesAlone()
+    {
+        using var folder = new SavingFolder();
+        var simulation = new Simulation();
+        simulation.Join(Me, "een");
+        var store = new SaveStore(folder.Path, clock: new SavingClock());
+        var menu = new SaveMenu(store, simulation, Me, "een");
+        menu.Save(null, "Mijn spel");
+        for (var game = 0; game < 5; game++)
+        {
+            var next = new SaveMenu(store, simulation, Me, "een");
+            next.Auto("Automatisch");
+            next.Auto("Automatisch");
+        }
+        var rows = menu.Rows();
+        Check.Equal(SaveMenu.AutoSlots, rows.Count(r => r.Name == "Automatisch"));
+        Check.Equal(1, rows.Count(r => r.Name == "Mijn spel"));
+    }
+
+    [Test]
+    public static void MessagesStayInTheLog()
+    {
+        var queue = new NoticeQueue { Clock = 600 };
+        for (var i = 0; i < 60; i++) queue.Add(new(new TextKey($"m{i}")), 10);
+        queue.Replace(new(new TextKey("ui.loading")), 10);
+        Check.Equal(NoticeQueue.LogCapacity, queue.Log.Count);
+        Check.That(queue.Log[^1].Notice.Text.Id == "m59" && queue.Log[^1].Clock == 600, "wrong last entry");
+        queue.Clear();
+        Check.Equal(0, queue.Log.Count);
+    }
+}
+public static class UiNewGameTests
+{
+    private static readonly PlayerId Me = new(1);
+
+    [Test]
+    public static void NewGameSendsOnlyWhatWasChanged()
+    {
+        var catalog = WardrobeCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "wardrobe"));
+        var choices = new NewGame(Me, catalog);
+        Check.That(!choices.Commands().Any(), "the standard sends something");
+        choices.Next("haarstijl");
+        choices.Hero = Hero.Anita;
+        Check.Equal("long", choices.Value("haarstijl"));
+        choices.Next("haarkleur");
+        var commands = choices.Commands().ToList();
+        Check.That(commands is [ChooseHeroCommand { Hero: Hero.Anita }, CreateCharacterCommand created] && created.Values.ContainsKey("haarkleur"), "wrong commands");
+
+        foreach (var field in NewGame.Looks)
+            Check.That(choices.Options(field).All(o => RulesSource.Texts().Any(t => t.Key == $"wardrobe.appearance.{field}.{o}")), $"text missing for {field}");
+    }
+}
+public static class UiFirstStepTests
+{
+    [Test]
+    public static void EachCardComesOnceAndWaitsItsTurn()
+    {
+        var seen = "";
+        var lessons = new Lessons(() => seen, s => seen = s);
+        var onFoot = new LessonMoment(false, true, false, false, false, false);
+        lessons.Update(100, onFoot, true);
+        Check.That(lessons.Current is null, "a card while blocked");
+        lessons.Update(Lessons.Pause, onFoot, false);
+        Check.Equal("lopen", lessons.Current);
+        lessons.Update(Lessons.Show, onFoot, false);
+        lessons.Update(Lessons.Pause, onFoot, false);
+        Check.Equal("doel", lessons.Current);
+        lessons.Update(Lessons.Show, onFoot, false);
+        lessons.Update(Lessons.Pause, onFoot with { Wanted = true }, false);
+        Check.Equal("politie", lessons.Current);
+        Check.Equal("lopen,doel,politie", seen);
+        foreach (var id in Lessons.Ids) Check.That(RulesSource.Texts().Any(t => t.Key == $"ui.lesson.{id}"), $"no text for {id}");
+    }
+
+    [Test]
+    public static void CompassPointsRelativeToTheCamera()
+    {
+        // camera yaw pi looks north (y is south); a goal to the east is then to the right
+        var east = Bearing.To(0, 0, 100, 0, Math.PI);
+        Check.That(Math.Abs(east.Arrow - Math.PI / 2) < 1e-9 && east.Wind == 2 && Math.Abs(east.North) < 1e-9 && east.Metres == 100, $"{east}");
+        var south = Bearing.To(0, 0, 0, 50, 0);
+        Check.That(Math.Abs(south.Arrow) < 1e-9 && south.Wind == 4, $"{south}");
+    }
+}

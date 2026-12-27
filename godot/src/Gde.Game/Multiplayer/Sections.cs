@@ -1,6 +1,9 @@
 using Gde.Core;
 using Gde.Net;
+using Gde.Countryside;
 using Gde.Pedestrians;
+using Gde.Traffic;
+using Gde.Transit;
 
 namespace Gde.Game.Multiplayer;
 
@@ -27,6 +30,7 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.F32((float)v.Speed);
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
+            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0)));
         }
     }
 }
@@ -91,6 +95,12 @@ internal sealed class PoliceSection(GameSession session) : ISnapshotSection
 
 internal sealed class StatusSection(GameSession session) : ISnapshotSection
 {
+    // the same reach as E and F use for the player of the host
+    private const double BusReach = 6, AnimalReach = 2;
+
+    private readonly BusView[] _buses = new BusView[16];
+    private readonly AnimalView[] _animals = new AnimalView[256];
+
     public string Key => SectionKeys.Status;
 
     public void Capture(RecordWriter records)
@@ -122,7 +132,78 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
             var target = stage?.At ?? (stage is null ? step?.Start : null);
             w.Bool(target is not null);
             if (target is not null) w.Position(new WorldPos(target.X, target.Y));
+            Write(w, Around(player));
         }
+    }
+
+    private NearBy Around(Player player)
+    {
+        var at = player.Position;
+        if (session.Trains?.Rider(player.Id) is not null || session.Buses?.Riding(player.Id) is not null
+            || session.Craft.Gliders.Of(player.Id) is not null)
+            return new NearBy(true, null, null, null, null, default);
+        if (session.Vehicles.VehicleOf(player.Id) is not null) return new NearBy(false, null, null, null, null, default);
+        long? car = null;
+        foreach (var v in session.Traffic.Vehicles)
+        {
+            double dx = v.Position.X - at.X, dy = v.Position.Y - at.Y;
+            if (v.Kind != VehicleKind.Car || v.Speed > TrafficSystem.TakeSpeed || dx * dx + dy * dy > TrafficSystem.TakeReach * TrafficSystem.TakeReach) continue;
+            car = v.Id;
+            break;
+        }
+        BusId? bus = null;
+        if (session.Buses is { } buses)
+        {
+            var count = buses.Near(at, BusReach, _buses);
+            for (var i = 0; i < count && bus is null; i++)
+                if (_buses[i].AtStop) bus = _buses[i].Id;
+        }
+        long? animal = null;
+        WorldPos where = default;
+        var animals = session.Countryside.CopyTo(_animals);
+        for (var i = 0; i < animals; i++)
+        {
+            var a = _animals[i];
+            if (Math.Abs(a.X - at.X) > AnimalReach || Math.Abs(a.Y - at.Y) > AnimalReach) continue;
+            (animal, where) = (a.Id, new WorldPos(a.X, a.Y, at.Height));
+            break;
+        }
+        return new NearBy(false, car, session.Trains?.BoardableNear(at), bus, animal, where);
+    }
+
+    private static void Write(PacketWriter w, NearBy near)
+    {
+        w.Bool(near.Carried);
+        w.Bool(near.Car is not null);
+        if (near.Car is { } car) w.I64(car);
+        w.Bool(near.Train is not null);
+        if (near.Train is { } train)
+        {
+            w.Byte((byte)train.Type);
+            w.I32(train.Leg);
+            w.I32(train.Call);
+        }
+        w.Bool(near.Bus is not null);
+        if (near.Bus is { } bus)
+        {
+            w.I32(bus.Line);
+            w.I32(bus.Run);
+            w.I32(bus.Direction);
+        }
+        w.Bool(near.Animal is not null);
+        if (near.Animal is not { } animal) return;
+        w.I64(animal);
+        w.Position(near.AnimalAt);
+    }
+
+    private static NearBy ReadNear(ref PacketReader r)
+    {
+        var carried = r.Bool();
+        long? car = r.Bool() ? r.I64() : null;
+        TrainId? train = r.Bool() ? new TrainId((DayType)r.Byte(), r.I32(), r.I32()) : null;
+        BusId? bus = r.Bool() ? new BusId(r.I32(), r.I32(), r.I32()) : null;
+        long? animal = r.Bool() ? r.I64() : null;
+        return new NearBy(carried, car, train, bus, animal, animal is null ? default : r.Position());
     }
 
     public static GuestStatus Read(ReadOnlySpan<byte> data)
@@ -135,6 +216,55 @@ internal sealed class StatusSection(GameSession session) : ISnapshotSection
         var options = new string[r.Byte()];
         for (var i = 0; i < options.Length; i++) options[i] = r.String();
         WorldPos? target = r.Bool() ? r.Position() : null;
-        return new GuestStatus(money, stars, hour, sun, night, overcast, rain, mist, title, label, question, options, target);
+        return new GuestStatus(money, stars, hour, sun, night, overcast, rain, mist, title, label, question, options, target, ReadNear(ref r));
+    }
+}
+
+/// <summary>People on foot that are neither walkers nor players: parking wardens and drivers in a rage.</summary>
+internal sealed class ExtraPeopleSection(GameSession session) : ISnapshotSection
+{
+    public const string Key_ = "game.extrapeople";
+    public const long Wardens = 1L << 45, AngryDrivers = 1L << 46;
+
+    public string Key => Key_;
+
+    public void Capture(RecordWriter records)
+    {
+        // by id, lowest first
+        foreach (var warden in session.Parking.Walking.OrderBy(w => w.Vehicle))
+            Write(records, Wardens + warden.Vehicle, new WorldPos(warden.Position.X, warden.Position.Y), warden.Heading,
+                (int)warden.Vehicle, !warden.Leaving && warden.Writing > 0, 1.5);
+        foreach (var rage in session.Rage.Rages.OrderBy(r => r.Player.Value))
+            Write(records, AngryDrivers + rage.Player.Value, rage.Position, rage.Heading, (int)rage.Car, rage.Shouting, 3);
+    }
+
+    private static void Write(RecordWriter records, long id, WorldPos at, double heading, int seed, bool talking, double speed)
+    {
+        var w = records.Begin(id);
+        w.Position(at);
+        w.F32((float)heading);
+        w.I32(seed);
+        w.Bool(talking);
+        w.F32((float)(talking ? 0 : speed));
+    }
+}
+
+/// <summary>The police spike strips lying on the road.</summary>
+internal sealed class SpikesSection(GameSession session) : ISnapshotSection
+{
+    public const string Key_ = "game.spikes";
+
+    public string Key => Key_;
+
+    public void Capture(RecordWriter records)
+    {
+        var strips = session.Vehicles.Spikes;
+        for (var i = 0; i < strips.Count; i++)
+        {
+            var w = records.Begin(i + 1);
+            w.Position(new WorldPos(strips[i].X, strips[i].Y));
+            w.F32((float)strips[i].Angle);
+            w.F32((float)strips[i].Left);
+        }
     }
 }

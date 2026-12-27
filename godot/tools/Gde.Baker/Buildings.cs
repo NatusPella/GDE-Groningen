@@ -45,6 +45,10 @@ internal sealed partial class TileBaker
         var far = area >= FarArea && replaced != Replaced.Everything ? Mesh(cell, MeshKind.BuildingFar) : null;
         var province = area >= ProvinceFarArea && replaced != Replaced.Everything ? _far : null;
 
+        var front = scenery.ShopAt(ring, originX, originY) is { } shop && look.WallSurface == Surface.Facade && replaced == Replaced.None
+            ? (shop, Edge: FrontEdge(ring))
+            : default;
+        if (front.shop is not null && front.Edge >= 0) look = look with { Shop = true };
         var wallColor = Style.WithSurface(look.Wall, look.WallSurface | (look.Style << 4) | (look.Shop ? Surface.Shop : 0));
         var plain = Style.WithSurface(look.Wall, Surface.Brickwork);
         var bay = look.Style switch { 1 => 2.2f, 2 => 2.4f, 3 => 3.0f, 4 => 2.4f, 5 => 2.8f, _ => 2.4f };
@@ -67,6 +71,9 @@ internal sealed partial class TileBaker
             if (far is not null) Geometry.Wall(far, a, b, bottom, bottom, farTop, farTop, normal, wallColor, 0, bays, 0, storeys);
             if (province is not null) Geometry.Wall(province, a, b, ground, ground, farTop, farTop, normal, plain);
         }
+
+        if (front.shop is not null && front.Edge >= 0)
+            ShopSign(near, cell, ring[front.Edge], ring[(front.Edge + 1) % ring.Count], ground, eave / storeys, front.shop);
 
         var flatRoof = Style.WithSurface(look.Roof, Surface.FlatRoof);
         var tiles = Style.WithSurface(look.Roof, Surface.RoofTiles);

@@ -3,7 +3,7 @@
   "combatui.armor": "Vest",
   "combatui.passive": "Passieve stand",
   "combatui.pvp": "Passieve stand uit",
-  "combatui.pickup": "E: {0} oppakken",
+  "combatui.pickup": "{action:foot_interact}: {0} oppakken",
   "combatui.down.title": "Buiten westen",
   "combatui.down.hospital": "Je wordt opgelapt in het ziekenhuis.",
   "combatui.down.bill": "Rekening: € {0:N0}",

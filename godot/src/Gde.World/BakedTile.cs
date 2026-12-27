@@ -10,6 +10,12 @@ public enum InstanceKind : byte
 {
     Tree, Lamp, Conifer, Poplar, Willow, SmallTree, Birch, Lantern, PathLamp, Mast, Bench, Bin, Container, Playground, Bollard, BikeRack,
     Shelter, PostBox, ChargePost, GiveWaySign, TrafficLight, Gate, StopSign, SpeedCamera, CatenaryPole, Column,
+    /// <summary>A clump of trees, drawn beyond the reach of the single trees.</summary>
+    FarTree,
+    /// <summary>A few blades of grass along verges and in parks, only close by.</summary>
+    GrassTuft,
+    /// <summary>A tuft with flowers in meadows and parks, only close by.</summary>
+    Flowers,
 }
 
 /// <summary>
@@ -24,6 +30,10 @@ public static class Surface
 }
 
 public readonly record struct Instance(float X, float Y, float Z, float Scale, float Yaw);
+
+/// <summary>A line of text on a board in the world: middle of the line, facing by yaw (as instances), letter height and
+/// widest width in metres, colour as the vertex colours (alpha unused).</summary>
+public readonly record struct BakedSign(float X, float Y, float Z, float Yaw, float Height, float MaxWidth, uint Color, string Text);
 
 /// <summary>A triangle list. As written by a baker it has no indices; a mesh read from disk is indexed.</summary>
 public sealed class BakedMesh
@@ -43,6 +53,7 @@ public sealed class BakedCell
     public int Y { get; init; }
     public List<BakedMesh> Meshes { get; init; } = [];
     public Dictionary<InstanceKind, List<Instance>> Instances { get; init; } = [];
+    public List<BakedSign> Signs { get; init; } = [];
 }
 
 /// <summary>
@@ -54,7 +65,7 @@ public static class BakedTileFile
     public const int CellSize = 250;
     /// <summary>Tiles per side of one horizon block (directory "horizon", file "bx_by.gtl", block = floor(tile index / this)).</summary>
     public const int HorizonBlock = 8;
-    private const int Magic = 0x324C5447; // "GTL2"
+    private const int Magic = 0x334C5447, MagicWithoutSigns = 0x324C5447; // "GTL3", "GTL2"
 
     public static void Write(string path, IReadOnlyCollection<BakedCell> cells)
     {
@@ -74,6 +85,11 @@ public static class BakedTileFile
                 w.Write((byte)kind);
                 w.Write(list.Count);
                 foreach (var i in list) { w.Write(i.X); w.Write(i.Y); w.Write(i.Z); w.Write(i.Scale); w.Write(i.Yaw); }
+            }
+            w.Write(cell.Signs.Count);
+            foreach (var t in cell.Signs)
+            {
+                w.Write(t.X); w.Write(t.Y); w.Write(t.Z); w.Write(t.Yaw); w.Write(t.Height); w.Write(t.MaxWidth); w.Write(t.Color); w.Write(t.Text);
             }
         }
     }
@@ -145,7 +161,8 @@ public static class BakedTileFile
     public static List<BakedCell> Read(string path)
     {
         var bytes = File.ReadAllBytes(path);
-        if (bytes.Length < 4 || BitConverter.ToInt32(bytes) != Magic) throw new InvalidDataException($"not a baked tile of this version: {path}");
+        var magic = bytes.Length < 4 ? 0 : BitConverter.ToInt32(bytes);
+        if (magic != Magic && magic != MagicWithoutSigns) throw new InvalidDataException($"not a baked tile of this version: {path}");
         var raw = new MemoryStream();
         using (var z = new BrotliStream(new MemoryStream(bytes, 4, bytes.Length - 4), CompressionMode.Decompress)) z.CopyTo(raw);
         raw.Position = 0;
@@ -163,6 +180,9 @@ public static class BakedTileFile
                 for (var i = 0; i < n; i++) list.Add(new Instance(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
                 cell.Instances[kind] = list;
             }
+            if (magic == Magic)
+                for (var t = r.ReadInt32(); t > 0; t--)
+                    cell.Signs.Add(new BakedSign(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadUInt32(), r.ReadString()));
             cells.Add(cell);
         }
         return cells;

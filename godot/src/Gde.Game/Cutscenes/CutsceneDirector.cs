@@ -55,6 +55,8 @@ public partial class CutsceneDirector : Node3D
 
     /// <summary>Line of sight in the world, to keep the camera out of buildings.</summary>
     public Func<double, double, double, double, bool>? Clear { get; set; }
+    /// <summary>Is this spot inside a building?</summary>
+    public Func<double, double, bool>? Inside { get; set; }
 
     /// <param name="spot">Where an unplaced film is played: at the player, looking where the player looks.</param>
     /// <param name="origin">The world position of the Godot origin (it moves when the world is rebased).</param>
@@ -93,6 +95,15 @@ public partial class CutsceneDirector : Node3D
     }
 
     public void Cue(SceneDef scene) => _queue.Add(scene);
+
+    /// <summary>A film without scenes of its own that plays before whatever is queued; false when there is none.</summary>
+    public void Prologue(string id)
+    {
+        if (_film is null && _library.All.FirstOrDefault(f => f.Id == id && f.Scenes.Length == 0) is { } film) Open(film);
+    }
+
+    /// <summary>Where a film without scenes looks, far from the player or not: the world has to be loaded there.</summary>
+    public (double X, double Y)? Elsewhere => _film is { Scenes.Length: 0, Place: { } place } ? (place.X, place.Y) : null;
 
     /// <summary>This player skips what plays now; the opening is skipped as a whole.</summary>
     public void Skip()
@@ -183,14 +194,16 @@ public partial class CutsceneDirector : Node3D
         _queue.RemoveRange(0, film.Scenes.Length);
         var here = _spot();
         // a fixed place is only used when the player is near it: the world there has to be loaded
-        if (film.Place is { } place && Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700)
+        if (film.Place is { } place && (film.Scenes.Length == 0 || Math.Abs(place.X - here.X) < 700 && Math.Abs(place.Y - here.Y) < 700))
             here = new CutsceneSpot(place.X, place.Y, place.Facing);
+        else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _previousCamera = GetViewport().GetCamera3D();
         _view = new CutsceneView(film, here);
         AddChild(_view);
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
+        _hint.Text = _texts[new TextKey("cutscenes.skip")];
         FilmingChanged?.Invoke(true);
     }
 
@@ -235,6 +248,7 @@ public partial class CutsceneDirector : Node3D
         var watched = _playing;
         _playing = [];
         Close();
+
         foreach (var scene in watched) Finished?.Invoke(scene.Id);
     }
 }

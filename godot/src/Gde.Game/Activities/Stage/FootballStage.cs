@@ -1,0 +1,200 @@
+using Gde.Activities;
+using Gde.Game.Characters;
+using Godot;
+
+namespace Gde.Game.Activities.Stage;
+
+/// <summary>The match in the stadium: pitch, goals, stands with a crowd, floodlights, scoreboard and twenty-two players.</summary>
+internal sealed partial class FootballStage : ActivityStage
+{
+    private static readonly Color Grass = new(0.2f, 0.45f, 0.2f), Stripe = new(0.24f, 0.5f, 0.23f), White = new(0.95f, 0.95f, 0.95f),
+        Concrete = new(0.5f, 0.51f, 0.54f), Roof = new(0.2f, 0.22f, 0.28f), Home = new(0.1f, 0.55f, 0.25f), Away = new(0.85f, 0.2f, 0.15f),
+        Keeper = new(0.95f, 0.75f, 0.1f), Dark = new(0.08f, 0.09f, 0.12f), Accent = new(1f, 0.8f, 0.15f);
+    private static readonly string[] Boards = ["WIEBELWERK", "DELFSTOF NOORD", "GRUNN", "ZOMERSPELEN"];
+
+    private Node3D _ball = null!, _marker = null!;
+    private Label3D _score = null!;
+    private MultiMesh _crowd = null!;
+    private Transform3D[] _seats = [];
+    private double _width, _length, _cheer, _clock;
+    private int _goals = -1;
+    private Vector3 _focus, _eye, _target;
+    private bool _placed;
+
+    public override (Vector3 Eye, Vector3 Target)? View => (_eye, _target);
+
+    protected override Field Place(SceneFrame frame) => Field.North(1804.3, 1458.1);
+
+    public override void Build(SceneFrame frame, Func<string, string> text)
+    {
+        var size = frame.Marks[0];
+        (_width, _length) = (size.X, size.Y);
+        var (hw, hl) = (_width / 2, _length / 2);
+        for (var i = 0; i < 10; i++)
+        {
+            var from = -hl + i * _length / 10;
+            Plane(-hw - 2, from, hw + 2, from + _length / 10, 0.02, i % 2 == 0 ? Grass : Stripe);
+        }
+        Plane(-hw - 7, -hl - 7, hw + 7, hl + 7, 0, Concrete);
+        Lines(hw, hl, size.Kind == 11);
+        Goal(hl, size.Z, size.Kind == 11 ? 2.44f : 1.7f);
+        Goal(-hl, size.Z, size.Kind == 11 ? 2.44f : 1.7f);
+        Stands(hw, hl);
+        for (var i = 0; i < 4; i++)
+        {
+            var corner = Field.Offset((i % 2 == 0 ? -1 : 1) * (hw + 9), (i < 2 ? -1 : 1) * (hl + 9));
+            Kit.Post(this, corner + Vector3.Up * 9, 0.4f, 18, Concrete);
+            Kit.Box(this, corner + Vector3.Up * 18.4f, new Vector3(2.4f, 0.9f, 2.4f), White, true);
+        }
+        // the hoardings carry invented names only
+        for (var i = 0; i < 8; i++)
+        {
+            var side = i % 2 == 0 ? -1 : 1;
+            var at = Field.Offset(side * (hw + 2.6), -hl + (i / 2 + 0.5) * _length / 4);
+            Kit.Box(this, at + Vector3.Up * 0.45f, new Vector3(0.2f, 0.9f, (float)_length / 5), Dark);
+            var name = Kit.Text(this, at + new Vector3(-side * 0.13f, 0.45f, 0), Boards[i / 2], 0.7f, Accent, false);
+            name.RotationDegrees = new Vector3(0, -side * 90, 0);
+        }
+        var board = Field.Offset(0, hl + 9.5, 8);
+        Kit.Box(this, board + new Vector3(0, 0, -0.3f), new Vector3(12, 3.4f, 0.4f), Dark);
+        _score = Kit.Text(this, board, "0 - 0", 2.2f, Accent, false);
+        _ball = Model();
+        Kit.Ball(_ball, Vector3.Zero, size.Kind == 11 ? 0.3f : 0.26f, White);
+        _marker = Model();
+        Kit.Post(_marker, new Vector3(0, 0.03f, 0), 1.4f, 0.02f, new Color(Accent, 0.6f), true);
+        Kit.Ball(_marker, new Vector3(0, 2.4f, 0), 0.3f, Accent, true);
+    }
+
+    private void Plane(double x0, double y0, double x1, double y1, double height, Color colour) =>
+        Kit.Quads(this, [Field.Offset(x0, y0, height), Field.Offset(x1, y0, height), Field.Offset(x1, y1, height), Field.Offset(x0, y1, height)], colour);
+
+    private void Paint(double x0, double y0, double x1, double y1) => Kit.Line(this, Field.Offset(x0, y0, 0.04), Field.Offset(x1, y1, 0.04), 0.14f, White);
+
+    private void Lines(double hw, double hl, bool big)
+    {
+        Paint(-hw, -hl, hw, -hl);
+        Paint(-hw, hl, hw, hl);
+        Paint(-hw, -hl, -hw, hl);
+        Paint(hw, -hl, hw, hl);
+        Paint(-hw, 0, hw, 0);
+        var radius = big ? 7.0 : 3.5;
+        for (var i = 0; i < 32; i++)
+        {
+            var (a, b) = (i * Math.Tau / 32, (i + 1) * Math.Tau / 32);
+            Paint(Math.Cos(a) * radius, Math.Sin(a) * radius, Math.Cos(b) * radius, Math.Sin(b) * radius);
+        }
+        var (bw, bd) = big ? (15.0, 13.0) : (6.5, 6.5);
+        foreach (var end in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Paint(-bw, end * hl, -bw, end * (hl - bd));
+            Paint(bw, end * hl, bw, end * (hl - bd));
+            Paint(-bw, end * (hl - bd), bw, end * (hl - bd));
+        }
+    }
+
+    private void Goal(double line, float width, float height)
+    {
+        var deep = line + Math.Sign(line) * (height > 2 ? 2.1 : 1.3);
+        var w = width / 2;
+        foreach (var x in (ReadOnlySpan<float>)[-w, w])
+        {
+            Kit.Bar(this, Field.Offset(x, line), Field.Offset(x, line, height), 0.12f, White);
+            Kit.Bar(this, Field.Offset(x, line, height), Field.Offset(x, deep, height * 0.8), 0.05f, White);
+            Kit.Bar(this, Field.Offset(x, deep), Field.Offset(x, deep, height * 0.8), 0.05f, White);
+        }
+        Kit.Bar(this, Field.Offset(-w, line, height), Field.Offset(w, line, height), 0.12f, White);
+        var net = new Color(1, 1, 1, 0.18f);
+        Kit.Quads(this, [Field.Offset(-w, deep), Field.Offset(w, deep), Field.Offset(w, deep, height * 0.8), Field.Offset(-w, deep, height * 0.8)], net);
+        Kit.Quads(this, [Field.Offset(-w, line, height), Field.Offset(w, line, height), Field.Offset(w, deep, height * 0.8), Field.Offset(-w, deep, height * 0.8)], net);
+    }
+
+    // four stands of five rows; the one behind the camera stays low so the view stays free
+    private void Stands(double hw, double hl)
+    {
+        var seats = new List<Transform3D>();
+        var colours = new List<Color>();
+        var random = new Random(7);
+        foreach (var (axisX, side) in (ReadOnlySpan<(bool, int)>)[(true, -1), (true, 1), (false, 1), (false, -1)])
+        {
+            var rows = !axisX && side < 0 ? 1 : 5;
+            var length = axisX ? _length : _width;
+            for (var row = 0; row < rows; row++)
+            {
+                var out_ = (axisX ? hw : hl) + 3.6 + row * 0.9;
+                var height = 0.5 + row * 0.6;
+                Vector3 At(double along, double up) => axisX ? Field.Offset(side * out_, along, up) : Field.Offset(along, side * out_, up);
+                var size = axisX ? new Vector3(0.9f, (float)height, (float)length) : new Vector3((float)length, (float)height, 0.9f);
+                Kit.Box(this, At(0, height / 2), size, Concrete);
+                for (var along = -length / 2 + 0.5; along < length / 2; along += 0.85)
+                {
+                    if (random.NextDouble() < 0.2) continue;
+                    seats.Add(new Transform3D(Basis.FromScale(new Vector3(0.45f, 0.75f, 0.45f)), At(along, height + 0.38)));
+                    var shirt = random.NextDouble();
+                    colours.Add(shirt < 0.45 ? Home : shirt < 0.6 ? White : Color.FromHsv((float)random.NextDouble(), 0.6f, 0.8f));
+                }
+            }
+            if (rows == 1) continue;
+            var back = (axisX ? hw : hl) + 3.6 + rows * 0.9;
+            var roof = axisX ? Field.Offset(side * (back - 1.5), 0, 5.6) : Field.Offset(0, side * (back - 1.5), 5.6);
+            Kit.Box(this, roof, axisX ? new Vector3(4, 0.25f, (float)length) : new Vector3((float)length, 0.25f, 4), Roof);
+        }
+        _seats = [.. seats];
+        var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true };
+        _crowd = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true,
+            Mesh = new CapsuleMesh { Radius = 0.5f, Height = 1.2f, RadialSegments = 6, Rings = 2, Material = material },
+        };
+        _crowd.InstanceCount = _seats.Length;
+        for (var i = 0; i < _seats.Length; i++)
+        {
+            _crowd.SetInstanceTransform(i, _seats[i]);
+            _crowd.SetInstanceColor(i, colours[i]);
+        }
+        AddChild(new MultiMeshInstance3D { Multimesh = _crowd });
+    }
+
+    public override void Update(SceneFrame frame, double delta)
+    {
+        _clock += delta;
+        var mine = Vector3.Zero;
+        for (var i = 0; i < frame.Actors.Count; i++)
+        {
+            var actor = frame.Actors[i];
+            if ((actor.Flags & SceneFlags.Hidden) != 0) continue;
+            var (at, heading, speed) = Smooth(i, Field.Offset(actor.X, actor.Y), Field.Heading(actor.Heading), delta);
+            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 ? CharacterAction.Down : CharacterAction.Move);
+            var keeper = (actor.Flags & SceneFlags.Special) != 0;
+            Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
+            if ((actor.Flags & SceneFlags.Mine) == 0) continue;
+            mine = at;
+            _marker.Position = at;
+        }
+        var (ball, _, _) = Smooth(-1, Field.Offset(frame.BallX, frame.BallY, frame.BallZ + 0.14), 0, delta);
+        _ball.Position = ball;
+        _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
+
+        var goals = frame.ScoreA + frame.ScoreB;
+        if (_goals >= 0 && goals > _goals) _cheer = 4;
+        _goals = goals;
+        if (_cheer > -0.1)
+        {
+            _cheer -= delta;
+            for (var i = 0; i < _seats.Length; i++)
+            {
+                var seat = _seats[i];
+                if (_cheer > 0) seat.Origin.Y += 0.35f * Mathf.Abs((float)Math.Sin(_clock * 9 + i * 1.7));
+                _crowd.SetInstanceTransform(i, seat);
+            }
+        }
+
+        // behind the own player, looking at the goal to be scored in, leaning towards the ball
+        var focus = mine.Lerp(ball with { Y = 0 }, 0.45f);
+        _focus = _placed ? _focus.Lerp(focus, (float)(1 - Math.Exp(-delta * 4))) : focus;
+        _placed = true;
+        var ahead = Field.Offset(0, 1);
+        var small = _length < 60;
+        _eye = _focus - ahead * (small ? 13 : 19) + Vector3.Up * (small ? 9 : 13);
+        _target = _focus + ahead * 4;
+    }
+}

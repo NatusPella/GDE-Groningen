@@ -1,0 +1,45 @@
+using Gde.Atlas;
+using Gde.Core;
+using Gde.Economy;
+using Gde.Game.Business;
+using Gde.SideJobs;
+
+namespace Gde.Game.Menu;
+
+/// <summary>Spelen, Werk: the careers with their level, and the side jobs with where to sign up (loopbaan.js).</summary>
+public sealed class WorkPages(EconomyCatalog catalog, CareerSystem career, SideJobSystem jobs, Func<TextKey, string> texts, Action marked)
+    : Pages(texts)
+{
+    public override string Title => T("ui.part.werk");
+
+    public override IReadOnlyList<string> Tabs => [];
+
+    public override Sheet Build(int tab)
+    {
+        var sheet = new Sheet();
+        sheet.Heading(T("menu.work.side"));
+        foreach (var job in jobs.Data.Jobs.Values)
+        {
+            var known = catalog.Jobs.TryGetValue(job.Id, out var def);
+            var line = known ? F("menu.work.job", T(def!.Name), T(catalog.Career.JobTitles[Math.Clamp(career.JobLevel(Me, job.Id), 1, catalog.Career.JobTitles.Length) - 1]))
+                : T($"economy.job.{job.Id}.name");
+            if (jobs.Closed(Me, job.Id) is { } why) line += " · " + T(why);
+            sheet.Line(line, new Choice(T("menu.mark"), new SetWaypoint(Me, job.Spot[0], job.Spot[1]), Local: marked));
+        }
+        foreach (var group in catalog.Career.Groups)
+        {
+            sheet.Heading(T(group.Name));
+            foreach (var trade in catalog.Career.Trades)
+            {
+                if (trade.Group != group.Id) continue;
+                var level = career.Level(Me, trade.Id);
+                var thresholds = catalog.Career.XpThresholds;
+                var xp = career.Xp(Me, trade.Id);
+                sheet.Line(xp == 0 ? F("menu.work.unstarted", T(trade.Name), T(trade.FirstJob))
+                    : level < thresholds.Length ? F("menu.work.trade", T(trade.Name), T(trade.Titles[level - 1]), level, xp, thresholds[level])
+                    : F("menu.work.master", T(trade.Name), T(trade.Titles[level - 1]), level));
+            }
+        }
+        return sheet;
+    }
+}

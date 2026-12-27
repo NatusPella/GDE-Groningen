@@ -32,7 +32,7 @@ public sealed partial class TrafficSystem : ISystem
         public VehicleKind Kind;
         public double S, Speed, Target, Cruise, Lateral;
         public int RouteCount, Variant, Previous;
-        public float Wait, YieldWait, ObstacleWait;
+        public float Wait, YieldWait, ObstacleWait, HeldFor;
         public long PassId, IgnoreId;
         public double PassUntil, IgnoreUntil, ClearedUntil;
         public int ClearedController;
@@ -48,6 +48,9 @@ public sealed partial class TrafficSystem : ISystem
     private int _viewCount;
     private long _nextId = 1;
     private double _carDensity = 1, _bikeDensity = 1;
+
+    /// <summary>Busier or quieter than usual, on top of what the story asks; the difficulty sets it.</summary>
+    public double DifficultyDensity { get; set; } = 1;
 
     public TrafficSystem(TrafficNetwork network, TrafficSettings? settings = null)
     {
@@ -123,6 +126,31 @@ public sealed partial class TrafficSystem : ISystem
         return -1;
     }
 
+    /// <summary>Takes one vehicle out of the traffic: it crashed, or somebody got out. False when it is gone.</summary>
+    public bool Remove(long id)
+    {
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            if (!_vehicles[v].Alive || _vehicles[v].Id != id) continue;
+            _vehicles[v].Alive = false;
+            BuildViews();
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Makes one vehicle stop and stand for a while (its driver got out). False when it is gone.</summary>
+    public bool Hold(long id, double seconds)
+    {
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            if (!_vehicles[v].Alive || _vehicles[v].Id != id) continue;
+            _vehicles[v].HeldFor = (float)Math.Max(0, seconds);
+            return true;
+        }
+        return false;
+    }
+
     /// <summary>Puts one vehicle on the road (missions, tests). Returns its id, or 0 when there is no slot or no road.</summary>
     public long Place(int edge, double s, VehicleKind kind, DeterministicRandom random)
     {
@@ -156,6 +184,26 @@ public sealed partial class TrafficSystem : ISystem
         ManagePopulation(context);
         Drive(context);
         BuildViews();
+    }
+
+    /// <summary>How fast a car may go and how far its middle may be to be taken over.</summary>
+    public const double TakeSpeed = 2.5, TakeReach = 3.2;
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        if (command is not TakeTrafficCar take || context.Find(take.Player) is not { } player) return;
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            ref var vehicle = ref _vehicles[v];
+            if (!vehicle.Alive || vehicle.Id != take.Car) continue;
+            Locate(v, out var x, out var y, out var dx, out var dy);
+            if (vehicle.Kind != VehicleKind.Car || vehicle.Speed > TakeSpeed
+                || (x - player.Position.X) * (x - player.Position.X) + (y - player.Position.Y) * (y - player.Position.Y) > TakeReach * TakeReach) return;
+            vehicle.Alive = false;
+            context.Publish(new TrafficCarTaken(player.Id, new WorldPos(x, y, player.Position.Height), Math.Atan2(dy, dx), vehicle.Variant));
+            BuildViews();
+            return;
+        }
     }
 
     public void On(IEvent happened, SimContext context)

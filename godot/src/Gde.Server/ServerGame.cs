@@ -21,11 +21,15 @@ public static class ServerGame
         var game = new GameSession(worldDirectory, dataDirectory, saveDirectory, gameDirectory);
         var rules = new HostRules(game) { Hosting = true };
         game.Simulation.Add(rules);
+        game.Simulation.Add(new SocialSystem(game.Economy.Wallet));
         game.Simulation.Add(new StartPlace(Start));
-        rules.TakeOverCars();
         return game;
     }
 
     public static DedicatedServer Open(GameSession game, ServerSettings settings) =>
-        DedicatedServer.Open(game.Simulation, Replication.Create(game), settings, game.Follow);
+        DedicatedServer.Open(game.Simulation, Replication.Create(game), settings with { Shares = Shared }, game.AfterStep);
+
+    /// <summary>What a LAN host shares, without the server's own bookkeeping (room code and seats).</summary>
+    public static bool Shared(string key) =>
+        key is not ("traffic" or "pedestrians") && !key.StartsWith("server.", StringComparison.Ordinal);
 }

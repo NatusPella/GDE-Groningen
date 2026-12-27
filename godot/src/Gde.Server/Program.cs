@@ -13,7 +13,7 @@ using Gde.Server;
 const int DefaultPort = 24640;
 
 Console.OutputEncoding = Encoding.UTF8;
-var texts = ServerTexts.Load(Path.Combine(AppContext.BaseDirectory, "text", "server.nl.json"));
+var texts = ServerTexts.Load(Path.Combine(AppContext.BaseDirectory, "lang", "server.nl.json"));
 int Fail(string key, params object[] details)
 {
     Console.Error.WriteLine(texts.Get(new TextKey(key), details));

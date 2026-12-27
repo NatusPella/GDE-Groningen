@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Gde.Core;
 using Gde.Terrain;
 using Gde.Vehicles;
@@ -13,35 +14,48 @@ namespace Gde.Game;
 public sealed class GameWorld : IVehicleWorld
 {
     private const double CellSize = 32;
-    private Dictionary<(int, int), List<Obstacle>> _walls = [];
+    private Dictionary<(int, int), Obstacle[]> _walls = [];
     private Func<ReadOnlySpan<WorldPos>>? _cars;
 
     /// <summary>The walls of the loaded tiles; built away from the game thread and handed to <see cref="Use"/>.</summary>
     public sealed class Walls
     {
-        internal readonly Dictionary<(int, int), List<Obstacle>> Grid = [];
+        internal readonly Dictionary<(int, int), Obstacle[]> Grid;
 
         public Walls(IReadOnlyList<TileContent> tiles)
         {
+            var rings = new List<Point[]>();
             var seen = new HashSet<(long, long)>();
             foreach (var tile in tiles)
                 foreach (var ring in tile.Buildings)
-                {
                     // a building on a tile border is written into both tiles
-                    if (ring.Length < 3 || !seen.Add(((long)(ring[0].X * 100), (long)(ring[0].Y * 100)))) continue;
-                    for (var i = 0; i < ring.Length; i++) Add(ring[i], ring[(i + 1) % ring.Length]);
-                }
-        }
+                    if (ring.Length >= 3 && seen.Add(((long)(ring[0].X * 100), (long)(ring[0].Y * 100)))) rings.Add(ring);
 
-        private void Add(Point a, Point b)
-        {
-            var wall = new Obstacle(a.X, a.Y, b.X, b.Y);
-            for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
-            for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
-            {
-                if (!Grid.TryGetValue((x, y), out var list)) Grid[(x, y)] = list = [];
-                list.Add(wall);
-            }
+            // counted first, so that every cell gets an array of the right size at once
+            var counts = new Dictionary<(int, int), int>();
+            foreach (var ring in rings)
+                for (var i = 0; i < ring.Length; i++)
+                {
+                    Point a = ring[i], b = ring[(i + 1) % ring.Length];
+                    for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
+                    for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
+                        CollectionsMarshal.GetValueRefOrAddDefault(counts, (x, y), out _)++;
+                }
+
+            Grid = new(counts.Count);
+            foreach (var (cell, count) in counts) Grid.Add(cell, new Obstacle[count]);
+            foreach (var ring in rings)
+                for (var i = 0; i < ring.Length; i++)
+                {
+                    Point a = ring[i], b = ring[(i + 1) % ring.Length];
+                    var wall = new Obstacle(a.X, a.Y, b.X, b.Y);
+                    for (var x = Cell(Math.Min(a.X, b.X)); x <= Cell(Math.Max(a.X, b.X)); x++)
+                    for (var y = Cell(Math.Min(a.Y, b.Y)); y <= Cell(Math.Max(a.Y, b.Y)); y++)
+                    {
+                        var walls = Grid[(x, y)];
+                        walls[walls.Length - counts[(x, y)]--] = wall;
+                    }
+                }
         }
     }
 
@@ -52,6 +66,7 @@ public sealed class GameWorld : IVehicleWorld
 
     public Func<double, double, Surface, double>? GripModel { get; set; }
 
+    public bool Floatable(double x, double y) => Terrain?.Floatable(x, y) ?? false;
     public Surface SurfaceAt(double x, double y) => Terrain?.SurfaceAt(x, y) ?? Surface.Road;
     public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
     public double Grip(double x, double y) => GripModel?.Invoke(x, y, SurfaceAt(x, y)) ?? 1;
@@ -67,7 +82,10 @@ public sealed class GameWorld : IVehicleWorld
         if (_cars is not null)
             foreach (var car in _cars())
                 if (count < found.Length && Math.Abs(car.X - x) < radius && Math.Abs(car.Y - y) < radius)
-                    found[count++] = Obstacle.Circle(car.X, car.Y, 1.3);
+                    // not higher than a car is: an aircraft passes over the traffic
+                    found[count++] = Obstacle.Circle(car.X, car.Y, 1.3, Math.Max(car.Height, Terrain?.TerrainHeight(car.X, car.Y) ?? 0) + 2);
+        // the terrain knows how high a building is, so that an aircraft passes over it, and where a passage runs through one
+        if (Terrain is not null) return count + Terrain.Obstacles(x, y, radius, found[count..]);
         for (var cx = Cell(x - radius); cx <= Cell(x + radius); cx++)
         for (var cy = Cell(y - radius); cy <= Cell(y + radius); cy++)
         {

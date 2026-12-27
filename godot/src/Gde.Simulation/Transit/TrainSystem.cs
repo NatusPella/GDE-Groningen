@@ -30,6 +30,8 @@ public sealed record RiderView(PlayerId Player, TrainId Train, int Destination, 
 public sealed class TrainSystem : ISystem
 {
     public const double RideSpeed = 35, RideDwell = 15, BoardReach = 8;
+    public const double TopSpeed = 39, CabReach = 6, StopWindow = 25, ExitSpeed = 2;
+    private const double Power = 0.9, Brake = 1.4, Drag = 0.05;
     public const double WarnAhead = 14, WarnClear = 8, BoomDelay = 3, BoomDown = 5, BoomUp = 4;
     private const int Capacity = 256;
     private const double SkipLeaves = 12; // seconds of the drive left after a skip
@@ -50,6 +52,9 @@ public sealed class TrainSystem : ISystem
         public int Call;     // standing here, or on the way from here
         public bool Moving;
         public double Time;  // moving: since departure; standing: until departure
+        public PlayerId? Driver;
+        public int Lever;
+        public double Along, Speed;  // only used with a driver
         public readonly List<Passenger> Aboard = [];
     }
 
@@ -91,6 +96,29 @@ public sealed class TrainSystem : ISystem
         return null;
     }
 
+    /// <summary>A standing train whose cab end is within reach, to take over; null when there is none.</summary>
+    public TrainId? CabNear(WorldPos at)
+    {
+        for (var i = 0; i < _count; i++)
+        {
+            ref readonly var t = ref _trains[i];
+            if (t.Boardable && !t.Ridden && AtCab(t, at)) return t.Id;
+        }
+        return null;
+    }
+
+    private static bool AtCab(in TrainView t, WorldPos at) =>
+        t.Leg.Path.At(t.Along + t.Leg.HalfLength).Position.DistanceTo(at) <= BoardReach + CabReach
+        || t.Leg.Path.At(t.Along - t.Leg.HalfLength).Position.DistanceTo(at) <= BoardReach + CabReach;
+
+    /// <summary>The speed of the train this player drives, or null.</summary>
+    public double? Driving(PlayerId player)
+    {
+        foreach (var r in _rides)
+            if (r.Driver == player) return r.Speed;
+        return null;
+    }
+
     /// <summary>The fare over a distance (game/js/stationtravel.js).</summary>
     public static long Fare(double metres) => (long)Math.Clamp(Math.Round(3 + metres / 900, MidpointRounding.AwayFromZero), 4, 8);
 
@@ -117,9 +145,19 @@ public sealed class TrainSystem : ISystem
         switch (command)
         {
             case BoardTrainCommand c: Board(c, context); break;
+            case DriveTrainCommand c: Take(c, context); break;
+            case ThrottleCommand c:
+                foreach (var r in _rides)
+                    if (r.Driver == c.Player) r.Lever = Math.Clamp(c.Lever, -1, 1);
+                break;
             case LeaveTrainCommand c:
                 if (!TryFind(c.Player, out var ride, out var passenger)) return;
-                if (!ride.Moving && ride.Leg.Calls[ride.Call].Station >= 0) Alight(ride, passenger, context);
+                if (ride.Driver == c.Player)
+                {
+                    if (ride.Speed <= ExitSpeed) StepOut(ride, passenger, context);
+                    else context.Publish(new TransitRefused(c.Player, new TextKey("transit.train.stop_first")));
+                }
+                else if (!ride.Moving && ride.Leg.Calls[ride.Call].Station >= 0) Alight(ride, passenger, context);
                 else passenger.GettingOff = true;
                 break;
             case SkipRideCommand c:
@@ -156,6 +194,12 @@ public sealed class TrainSystem : ISystem
 
         var leg = train.Leg;
         var ride = RideOf(train.Id);
+        // a taken train carries nobody along
+        if (ride?.Driver is not null)
+        {
+            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
+            return;
+        }
         var from = ride?.Call ?? train.Id.Call; // a train under way keeps the id of where it was first boarded
         var target = -1;
         for (var k = from + 1; k < leg.Calls.Length; k++)
@@ -187,6 +231,64 @@ public sealed class TrainSystem : ISystem
         ride.Aboard.Add(new Passenger(command.Player, command.Destination));
         context.Publish(new TrainBoarded(command.Player, ride.Id));
         Carry(ride, context);
+    }
+
+    private void Take(DriveTrainCommand command, SimContext context)
+    {
+        if (TryFind(command.Player, out _, out _) || context.Find(command.Player) is not { } player) return;
+        TrainView? found = null;
+        for (var i = 0; i < _count; i++)
+            if (_trains[i].Id == command.Train) found = _trains[i];
+        if (found is not { Boardable: true, Ridden: false } train || !AtCab(train, player.Position))
+        {
+            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
+            return;
+        }
+        var ride = new Ride
+        {
+            Leg = train.Leg, Id = train.Id, Day = _clock.Day, Boarded = train.Id.Call, Call = train.Id.Call,
+            Driver = command.Player, Along = train.Along,
+        };
+        ride.Aboard.Add(new Passenger(command.Player, -1));
+        _rides.Add(ride);
+        context.Publish(new TrainTaken(command.Player, ride.Id));
+        // taking a train is theft
+        context.Publish(new Gde.Story.StoryWanted(command.Player, 2));
+        Carry(ride, context);
+    }
+
+    private void StepOut(Ride ride, Passenger passenger, SimContext context)
+    {
+        ride.Aboard.Remove(passenger);
+        ride.Driver = null;
+        if (context.Find(passenger.Player) is { } player)
+        {
+            var (at, heading) = ride.Leg.Path.At(ride.Along);
+            player.Position = new WorldPos(at.X - Math.Sin(heading) * 4, at.Y + Math.Cos(heading) * 4);
+        }
+        context.Publish(new TrainAlighted(passenger.Player, ride.Moving ? -1 : ride.Leg.Calls[ride.Call].Station));
+    }
+
+    // the lever, not the timetable; a stop beside a platform counts as a call there
+    private void DriveByHand(Ride ride, SimContext context)
+    {
+        var dt = context.Delta;
+        var push = ride.Lever > 0 ? Power : ride.Lever < 0 ? -Brake : -Drag;
+        ride.Speed = Math.Clamp(ride.Speed + push * dt, 0, TopSpeed);
+        ride.Along = Math.Min(ride.Along + ride.Speed * dt, ride.Leg.Path.Length);
+        if (ride.Along >= ride.Leg.Path.Length) ride.Speed = 0;
+        while (NextStation(ride.Leg, ride.Call) is var next and >= 0 && ride.Along > ride.Leg.Calls[next].Along + StopWindow) ride.Call = next;
+        var station = -1;
+        var call = NextStation(ride.Leg, ride.Call);
+        if (call >= 0 && Math.Abs(ride.Leg.Calls[call].Along - ride.Along) <= StopWindow) station = call;
+        var here = Math.Abs(ride.Leg.Calls[ride.Call].Along - ride.Along) <= StopWindow;
+        if (station >= 0 && ride.Speed < 0.3)
+        {
+            ride.Call = station;
+            here = true;
+            context.Publish(new TrainArrived(ride.Id, ride.Leg.Calls[station].Station));
+        }
+        ride.Moving = ride.Speed >= 0.3 || !here;
     }
 
     private int IndexOf(TrainId id)
@@ -222,8 +324,9 @@ public sealed class TrainSystem : ISystem
         // whoever drops out is put down at the station the train is at or came from
         var call = ride.Call;
         while (call > 0 && ride.Leg.Calls[call].Station < 0) call--;
-        var (at, _) = ride.Leg.Path.At(ride.Leg.Calls[call].Along);
+        var (at, _) = ride.Leg.Path.At(ride.Driver == left.Player ? ride.Along : ride.Leg.Calls[call].Along);
         if (context.Find(left.Player) is { } player) player.Position = at;
+        if (ride.Driver == left.Player) ride.Driver = null;
         ride.Aboard.Remove(passenger);
     }
 
@@ -274,6 +377,7 @@ public sealed class TrainSystem : ISystem
 
     private (double Along, double Speed) Where(Ride ride)
     {
+        if (ride.Driver is not null) return (ride.Along, ride.Speed);
         var from = ride.Leg.Calls[ride.Call].Along;
         if (!ride.Moving) return (from, 0);
         var (distance, speed) = TrainMotion.Between(ride.Time, ride.Leg.Calls[NextStation(ride.Leg, ride.Call)].Along - from, RideSpeed);
@@ -345,7 +449,8 @@ public sealed class TrainSystem : ISystem
     {
         for (var i = _rides.Count - 1; i >= 0; i--)
         {
-            Drive(_rides[i], context);
+            if (_rides[i].Driver is null) Drive(_rides[i], context);
+            else DriveByHand(_rides[i], context);
             if (_rides[i].Aboard.Count == 0) _rides.RemoveAt(i);
         }
         _count = 0;
@@ -409,6 +514,7 @@ public sealed class TrainSystem : ISystem
             {
                 ["type"] = (int)r.Id.Type, ["leg"] = r.Leg.Id, ["from"] = r.Id.Call, ["day"] = r.Day,
                 ["call"] = r.Call, ["moving"] = r.Moving, ["time"] = r.Time, ["aboard"] = aboard,
+                ["driver"] = r.Driver?.Value ?? -1, ["along"] = r.Along, ["speed"] = r.Speed,
             });
         }
         return new JsonObject { ["rides"] = rides };
@@ -433,6 +539,8 @@ public sealed class TrainSystem : ISystem
                 Leg = legs[index], Id = new TrainId(type, index, from), Day = n["day"]!.GetValue<int>(), Boarded = from, Call = call,
                 Moving = n["moving"]!.GetValue<bool>(), Time = n["time"]!.GetValue<double>(),
             };
+            if (n["driver"]?.GetValue<int>() is { } driver and >= 0)
+                (ride.Driver, ride.Along, ride.Speed) = (new PlayerId(driver), n["along"]!.GetValue<double>(), n["speed"]!.GetValue<double>());
             foreach (var p in n["aboard"]!.AsArray())
                 ride.Aboard.Add(new Passenger(new PlayerId(p![0]!.GetValue<int>()), p[1]!.GetValue<int>())
                 {

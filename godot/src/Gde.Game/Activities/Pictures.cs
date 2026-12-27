@@ -157,13 +157,6 @@ internal static class Pictures
         p.Dot(X(run.Lane), 0.8, 9 + (float)run.Height * 5, Accent);
     }
 
-    public static void Dive(Painter p, DiveRun run)
-    {
-        p.Back(Water);
-        p.Dot(0.5, 0.1 + run.Depth / 12 * 0.75, 12, Accent);
-        p.Bar(0.1, 0.93, 0.8, run.Breath, run.Breath > 0.3 ? Green : Red);
-    }
-
     public static void Arrow(Painter p, double dx, double dy)
     {
         // north up, towards the next point

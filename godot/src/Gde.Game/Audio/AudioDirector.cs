@@ -63,6 +63,9 @@ public sealed partial class AudioDirector : Node
     private double _now, _speechLevel, _master = 1, _music = 1, _sfxVolume = Mix.DefaultSfxSlider, _voiceVolume = 1;
     private bool _muted;
 
+    /// <summary>Every sound that is heard, with where it comes from; for the captions.</summary>
+    public event Action<string, WorldPos?>? Sounded;
+
     /// <summary>Folder with the recordings; default game/audio of the repository. Set before the node enters the tree.</summary>
     public string? AudioRoot { get; set; }
 
@@ -70,9 +73,9 @@ public sealed partial class AudioDirector : Node
 
     public override void _Ready()
     {
-        _clips = new ClipLibrary(AudioRoot ?? ProjectSettings.GlobalizePath("res://../../../game/audio"));
+        _clips = new ClipLibrary(AudioRoot ?? GamePaths.Asset("audio"));
         _texts = Texts.Load();
-        var data = ProjectSettings.GlobalizePath("res://../../data-src/audio");
+        var data = GamePaths.DataSource("audio");
         _sfx = JsonSerializer.Deserialize<Dictionary<string, SfxInfo>>(File.ReadAllText(Path.Combine(data, "sfx.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         SetupBuses();
@@ -90,6 +93,7 @@ public sealed partial class AudioDirector : Node
         SetupScore(data);
         SetupPeople(data);
         SetupRadio(File.ReadAllText(Path.Combine(data, "radio.json")));
+        SetupUi();
         ApplyVolumes();
     }
 
@@ -103,7 +107,7 @@ public sealed partial class AudioDirector : Node
 
     private static void SetupBuses()
     {
-        foreach (var (name, send) in new[] { (MasterBus, "Master"), (MusicBus, MasterBus), (VoiceBus, MasterBus), (WorldBus, MasterBus), (AmbienceBus, WorldBus), (EngineBus, WorldBus), (ScoreBus, MasterBus) })
+        foreach (var (name, send) in new[] { (MasterBus, "Master"), (MusicBus, MasterBus), (VoiceBus, MasterBus), (WorldBus, MasterBus), (AmbienceBus, WorldBus), (EngineBus, WorldBus), (ScoreBus, MasterBus), (UiBus, MasterBus) })
         {
             if (AudioServer.GetBusIndex(name) >= 0) continue;
             AudioServer.AddBus();
@@ -149,11 +153,13 @@ public sealed partial class AudioDirector : Node
         BusLevel(_masterBus, _muted ? 0 : Mix.Master * _master);
         BusLevel(_worldBus, _sfxVolume * Mix.Sfx);
         BusLevel(_voiceBus, _voiceVolume);
+        BusLevel(_uiBus, _sfxVolume * Mix.Sfx);
     }
 
     /// <summary>Muffles the world and the radio behind an open menu; after a while the menu has its own loop.</summary>
     public void SetMuffled(bool muffled)
     {
+        if (muffled && !_menuOpen) PlaySfx("ui_popup_open_0");
         _menuOpen = muffled;
         AudioServer.SetBusEffectEnabled(_worldBus, 0, muffled);
         AudioServer.SetBusEffectEnabled(_musicBus, 0, muffled);
@@ -189,6 +195,7 @@ public sealed partial class AudioDirector : Node
         if (info.Gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < info.Gap) return false;
         if ((synthetic ? _clips.Synthetic(key) : _clips.Load($"sfx/{key}.ogg")) is not { } stream) return false;
         _lastPlayed[key] = _now;
+        Sounded?.Invoke(key, position);
         // a little variation each time: pitch 4 percent, level 1.5 dB
         var rate = (float)(1 + (_random.NextDouble() * 2 - 1) * 0.04);
         var level = gain * info.Gain * Mix.CategoryLevel(info.Category) * Math.Pow(10, (_random.NextDouble() * 2 - 1) * 1.5 / 20);
@@ -205,6 +212,7 @@ public sealed partial class AudioDirector : Node
         {
             var player = _flat[_nextFlat++ % FlatVoices];
             player.Stream = stream;
+            player.Bus = info.Category == "ui" ? UiBus : WorldBus;
             player.VolumeDb = Db(level);
             player.PitchScale = rate;
             player.Play();
@@ -235,6 +243,7 @@ public sealed partial class AudioDirector : Node
 
     public override void _ExitTree()
     {
+        GetTree().NodeAdded -= Listen;
         // let go of every stream before the engine counts what is left
         foreach (var child in GetChildren())
         {

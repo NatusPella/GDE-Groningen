@@ -86,5 +86,17 @@
   "vehicle.msg.fire": "Je voertuig staat in brand! Stap uit voor het ontploft.",
   "vehicle.msg.flat": "Lekke band! Naar de garage.",
   "vehicle.msg.fuel_empty": "De tank is leeg.",
-  "vehicle.msg.fuel_bought": "Brandstof"
+  "vehicle.msg.fuel_bought": "Brandstof",
+  "vehicle.msg.hold_slow": "Te langzaam om vast te houden",
+  "vehicle.msg.hold_on": "Snelheid vasthouden aan",
+  "vehicle.msg.hold_off": "Snelheid vasthouden uit",
+  "vehicle.msg.gear_auto": "Automaat",
+  "vehicle.msg.gear_manual": "Handschakelen",
+  "vehicle.msg.gear_refused": "Niet nu: de motor gaat dan over zijn toeren",
+  "vehicle.hud.gear": "Versnelling {0}",
+  "vehicle.hud.boost": "Bruis {0}%",
+  "vehicle.hud.boost_on": "Bruis {0}% aan",
+  "vehicle.hud.high": "Grootlicht",
+  "vehicle.hud.hazards": "Alarmlichten",
+  "vehicle.hud.hold": "Vasthouden {0} km/u"
 }

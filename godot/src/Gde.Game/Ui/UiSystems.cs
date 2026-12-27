@@ -1,0 +1,63 @@
+using System.Text.Json.Nodes;
+using Gde.Combat;
+using Gde.Core;
+using Gde.Police;
+using Gde.Saving;
+using Gde.Settings;
+using Gde.Story;
+using Gde.Vehicles;
+using Gde.Wardrobe;
+using Godot;
+using Sim = Gde.Core.Simulation;
+
+using Gde.Ui;
+
+namespace Gde.Game.Ui;
+
+/// <summary>
+/// What the game hands to the UI with <see cref="Hud.Connect"/>. Everything but the simulation and the
+/// local player is optional: what is missing is left out or says it is not there yet.
+/// </summary>
+public sealed class UiSystems
+{
+    public required Sim Simulation { get; init; }
+    public required PlayerId Player { get; init; }
+    public required string PlayerName { get; init; }
+
+    public IWallet? Wallet { get; init; }
+    public PoliceSystem? Police { get; init; }
+    public StorySystem? Story { get; init; }
+    public VehicleSystem? Vehicles { get; init; }
+    public SaveStore? Saves { get; init; }
+
+    public Func<double>? ClockMinutes { get; init; }
+    /// <summary>Puts the volumes into effect; called on connect and on every change.</summary>
+    public Action<GameSettings>? Audio { get; init; }
+    /// <summary>For the choices of a new game; without it "Nieuw spel" starts at once.</summary>
+    public WardrobeCatalog? Looks { get; init; }
+    public Action<Difficulty>? ChooseDifficulty { get; init; }
+    public Action? Rebind { get; init; }
+    /// <summary>The big map is on screen; the practice round asks to open it.</summary>
+    public Func<bool>? MapOpen { get; init; }
+    /// <summary>A session with others runs; without it, more than one connected player counts.</summary>
+    public Func<bool>? InSession { get; init; }
+    /// <summary>This side shows somebody else's game: no saving or loading.</summary>
+    public Func<bool>? Guest { get; init; }
+    public Func<int>? Health { get; init; }
+    /// <summary>The ids of what this player owns: boerderij, snack, winkels, woningen, club.</summary>
+    public Func<IEnumerable<string>>? Owned { get; init; }
+
+    /// <summary>Own pages per part id ("kaart", "tekoop", "garage", "samen", ...); a new control each call.</summary>
+    public Dictionary<string, Func<Control>> Pages { get; } = [];
+
+    /// <summary>Choices of other systems, added under the settings; a new control each call.</summary>
+    public Func<Control>? ExtraSettings { get; init; }
+
+    /// <summary>Placed bottom left in the HUD.</summary>
+    public Control? Minimap { get; init; }
+
+    public Func<JsonObject>? CaptureSave { get; init; }
+    public Action<JsonObject>? ApplySave { get; init; }
+    /// <summary>With others in the session: put "load this slot" to the group.</summary>
+    public Action<int>? ProposeLoad { get; init; }
+}

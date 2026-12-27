@@ -27,4 +27,45 @@ public static class SessionWiringTests
         for (var i = 0; i < 5; i++) session.Step();
         Check.That(session.Vehicles.Vehicles.Any(v => v.Spec.Id == job.Vehicle), $"no {job.Vehicle} for job {job.Id}");
     }
+
+    [Test]
+    public static void BoughtVehicleStandsBesideItsOwner()
+    {
+        var session = Open();
+        session.Simulation.Enqueue(new BuyCommand(One, "fietsen", "stadsfiets"));
+        for (var i = 0; i < 3; i++) session.Step();
+        Check.That(session.Vehicles.Vehicles.Count(v => v.Spec.Id == "stadsfiets") == 1, "no bike after buying");
+        session.Simulation.Enqueue(new DeliverVehicleCommand(One, "stadsfiets"));
+        for (var i = 0; i < 3; i++) session.Step();
+        Check.That(session.Vehicles.Vehicles.Count(v => v.Spec.Id == "stadsfiets") == 1, "delivery left a second bike");
+    }
+
+    [Test]
+    public static void CheatsStayClosedUntilTheStoryHandsThemOver()
+    {
+        var session = Open();
+        session.Simulation.Enqueue(new CheatCommand(One, Cheats.Vehicle, "mug"));
+        for (var i = 0; i < 3; i++) session.Step();
+        Check.That(!session.Vehicles.Vehicles.Any(v => v.Spec.Id == "mug"), "cheat worked while closed");
+        session.Cheating.AllOpen = true;
+        session.Simulation.Enqueue(new CheatCommand(One, Cheats.Vehicle, "mug"));
+        session.Simulation.Enqueue(new CheatCommand(One, Cheats.NoPolice));
+        for (var i = 0; i < 3; i++) session.Step();
+        Check.That(session.Vehicles.Vehicles.Any(v => v.Spec.Id == "mug"), "no car from the cheat");
+        session.Simulation.Publish(new CrimeCommitted(One, CrimeKind.Burglary, new WorldPos(100, 100)));
+        for (var i = 0; i < 5; i++) session.Step();
+        Check.That(session.Police.Status(One).Stars == 0, "wanted with the police cheat on");
+    }
+
+    // Ten Boer is outside the city: its buildings are read when somebody comes there
+    [Test]
+    public static void BuildingsOutsideTheCityCanBeBought()
+    {
+        var session = Open();
+        long? found = null;
+        for (var x = 8450; x <= 8700 && found is null; x += 5)
+            found = session.PremisesAt(x, -6105);
+        Check.That(found is not null, "no building in Ten Boer");
+        Check.That(session.Business.Premises.PriceFor(One, found!.Value) > 0, "building without a price");
+    }
 }
