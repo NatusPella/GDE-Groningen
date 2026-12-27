@@ -74,7 +74,7 @@ public partial class Main
             else
             {
                 _saleArmed = null;
-                Send(buy);
+                Choose(buy);
             }
             redraw();
         }, money >= chosen.Price));

@@ -158,6 +158,7 @@ public partial class Main : Node3D
             }
             else Simulate(delta);
         }
+        _choices.Run(_ready && !Online && (_hud?.MenuOpen ?? false), StepBehindMenu);
         var (focusX, focusY) = _director?.Elsewhere ?? (FocusX, FocusY);
         if (Math.Abs(focusX - _originX) > 500 || Math.Abs(focusY - _originY) > 500)
         {

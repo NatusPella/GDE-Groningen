@@ -73,6 +73,8 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             PresetWorn e when e.Player == Me && e.Missing.Count > 0 => F("progressui.missing", e.Missing.Count),
             WardrobeRefused e when e.Player == Me => T(e.Why),
             Refused e when e.Player == Me && ShowRefusals => T(e.Why),
+            FootballCareerStarted e when e.Player == Me => F(e.Place.Length > 0 ? "football.ui.started" : "football.ui.started_stadium",
+                T(new TextKey("football.club." + e.Club)), T(new TextKey("football.club." + e.Opponent)), e.Place),
             FootballBeat e when e.Player == Me => T(e.Line),
             FootballSportsDay e when e.Player == Me => F("football.ui.sportsday.result", e.Total, T(new TextKey("football.medal." + e.Medal)), e.Amount),
             FootballContractEnded e when e.Player == Me => F("football.ui.contract_ended", e.Name),

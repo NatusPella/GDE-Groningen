@@ -1,4 +1,7 @@
 {
+  "football.ui.started": "Je speelt nu voor {0}. Eerste wedstrijd tegen {1} op Sportpark {2}: het doel staat op de kaart.",
+  "football.ui.started_stadium": "Je speelt nu voor {0}. Eerste wedstrijd tegen {1} in de Euroborg: het doel staat op de kaart.",
+  "football.ui.first": "Ga naar Sportpark {0} (het doel staat op de kaart) en kies Aftrappen.",
   "football.ui.kickoff": "Aftrappen",
   "football.ui.goal": "Zet als doel op de kaart",
   "football.ui.venue": "Sportpark {0}",

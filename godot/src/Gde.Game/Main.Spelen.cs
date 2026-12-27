@@ -152,7 +152,7 @@ public partial class Main
 
     private void Mark(double x, double y)
     {
-        Send(new SetWaypoint(Me, x, y));
+        Choose(new SetWaypoint(Me, x, y));
         _hud!.Say("menu.marked");
     }
 
@@ -174,7 +174,7 @@ public partial class Main
         pages.Me = Me;
         WhereYouStand();
         var page = new SheetPage(pages);
-        page.Command += Send;
+        page.Command += Choose;
         return page;
     }
 

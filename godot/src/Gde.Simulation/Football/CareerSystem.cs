@@ -12,6 +12,8 @@ namespace Gde.Football;
 public sealed partial class FootballCareerSystem(FootballData data, IWallet wallet) : ISystem, IFootballFixtures
 {
     private const int SquadSize = 18, ClubsPerDivision = 8;
+    /// <summary>The kick-off spot of the stadium (game/js/voetbal.js), for a club without a park of its own.</summary>
+    public const double StadiumX = 1797.3, StadiumY = 1549.5;
     private static readonly TextKey Salary = new("football.money.salary"), Bonus = new("football.money.bonus"),
         ChampionMoney = new("football.money.champion"), ClubMoney = new("football.money.club");
 
@@ -448,6 +450,9 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         c.RankSeen = 1;
         NextBeat(begin.Player, c, context);
         context.Publish(new FootballCareerChanged(begin.Player));
+        var venue = VenueFor(begin.Player);
+        var (x, y) = venue is null ? (StadiumX, StadiumY) : (venue.Park.X, venue.Park.Y);
+        context.Publish(new FootballCareerStarted(begin.Player, club.Id, NextOpponent(begin.Player) ?? "", venue?.Park.Place ?? "", x, y));
     }
 
     public void Tick(SimContext context) { }

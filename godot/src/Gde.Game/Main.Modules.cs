@@ -89,7 +89,7 @@ public partial class Main
         _audio.Attach(Me, new AudioPlaces(this));
         _audio.NowPlaying += ShowNowPlaying;
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
-        _nav.Command += Send;
+        _nav.Command += Choose;
         _nav.Taken = MapKeysTaken;
         _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
