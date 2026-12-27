@@ -13,6 +13,7 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
     // pieces tried on, per slot; nothing is bought by trying
     private readonly Dictionary<string, string> _trying = [];
 
+    public override string Icon => "t-shirt";
     public override string Title => T("economy.shop.kleding.name");
 
     public override IReadOnlyList<string> Tabs => [.. _slots.Select(s => T($"wardrobe.slot.{s}.name")), T("wardrobeui.tab.sets")];

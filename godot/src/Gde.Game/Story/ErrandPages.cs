@@ -22,6 +22,7 @@ public sealed class ErrandPages(StorySystem story, StoryContent content, Func<Te
             var step = steps[i];
             if (step.Optional) sheet.Line("", new Choice(T(step.Title), new PickStoryStep(Me, step.Id), Local: chosen));
         }
+        if (sheet.Rows.Count == 1) sheet.Line(T("ui.story.errands_none"));
         return sheet;
     }
 }

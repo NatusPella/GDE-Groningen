@@ -155,18 +155,6 @@ public partial class Main
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
         };
-        Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
-        Part(ui, "album", "progressui.album.title", () => Open(_collectionPages));
-        Part(ui, "sport", "football.ui.title", () => Open(_careerPages));
-        Part(ui, "tekoop", "businessui.title", () => Open(_businessPages));
-        Part(ui, "overzicht", "businessui.title", () => Open(_businessPages));
-        Part(ui, "boerderij", "businessui.farm.title", () => Open(_farmPages));
-        Part(ui, "horeca", "businessui.title", () => Open(_businessPages));
-        Part(ui, "winkels", "businessui.title", () => Open(_businessPages));
-        Part(ui, "woningen", "businessui.title", () => Open(_businessPages));
-        Part(ui, "kleding", "wardrobeui.closet.title", () => Open(_closetPages));
-        Part(ui, "club", "football.ui.title", () => Open(_careerPages));
-        Part(ui, "garage", "shops.garage.title", () => OpenCounter(null));
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
         hud.AddMenu("ui.story.errands", ShowErrands);
@@ -181,13 +169,6 @@ public partial class Main
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
     }
-
-    private void Part(UiSystems ui, string part, string label, Action open) => ui.Pages[part] = () =>
-    {
-        var page = UiTheme.Column();
-        page.AddChild(UiTheme.Button(T(label), () => { _hud!.SetMenu(false); open(); }, true));
-        return page;
-    };
 
     private static Control Joined(Control first, Control second)
     {
@@ -271,13 +252,18 @@ public partial class Main
         _collectionPages = new CollectionPages(_session, Translate, () => _hud!.Say("menu.marked"), () => Open(_achievementPages)) { Me = Me };
     }
 
-    private void Open(Pages pages)
+    // what stands where the player is, to buy or to work on
+    private void WhereYouStand()
     {
-        _sheet?.QueueFree();
-        // what stands where the player is, to buy or to work on
         _businessPages.Building = _session.PremisesAt(Focus.X, Focus.Y);
         _businessPages.Bar = _session.SnackBarAt(Focus.X, Focus.Y);
         _farmPages.Parcel = _session.ParcelAt(Focus.X, Focus.Y);
+    }
+
+    private void Open(Pages pages)
+    {
+        _sheet?.QueueFree();
+        WhereYouStand();
         _sheet = new SheetScreen(pages, _texts);
         _sheet.Command += Send;
         _sheet.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;

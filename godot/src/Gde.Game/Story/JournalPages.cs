@@ -9,6 +9,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, Func<T
 {
     private const int Shown = 40;
 
+    public override string Icon => "book-open";
     public override string Title => T("story.ui.journal");
 
     public override IReadOnlyList<string> Tabs => [T("story.ui.now"), T("story.ui.past")];

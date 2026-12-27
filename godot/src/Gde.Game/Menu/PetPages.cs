@@ -8,6 +8,7 @@ namespace Gde.Game.Menu;
 /// <summary>The pet corner of the night shop: adopt a dog or a cat and care for them (dierenhoek.js).</summary>
 public sealed class PetPages(CountrysideSystem countryside, CountrysideData data, IWallet wallet, Func<TextKey, string> texts) : Pages(texts)
 {
+    public override string Icon => "horse";
     public override string Title => T("actions.pets.title");
 
     public override IReadOnlyList<string> Tabs => [];
@@ -28,6 +29,6 @@ public sealed class PetPages(CountrysideSystem countryside, CountrysideData data
         if (care < 0)
             sheet.Line(name, new Choice(F("actions.pets.adopt", spec.Price), new AdoptPetCommand(Me, kind), wallet.Balance(Me) >= spec.Price));
         else
-            sheet.Line(F("actions.pets.care_level", name, care), new Choice(F("actions.pets.care", spec.Care), new CarePetCommand(Me, kind), care < 100 && wallet.Balance(Me) >= spec.Care));
+            sheet.Meter(care / 100.0, F("actions.pets.care_level", name), new Choice(F("actions.pets.care", spec.Care), new CarePetCommand(Me, kind), care < 100 && wallet.Balance(Me) >= spec.Care));
     }
 }

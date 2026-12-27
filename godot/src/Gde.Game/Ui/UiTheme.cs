@@ -70,10 +70,14 @@ public static class UiTheme
             theme.SetColor(state, "CheckBox", Ink);
             theme.SetColor(state, "OptionButton", Ink);
         }
+        // a switch that is on is green, so yellow stays for the one primary button
+        theme.SetColor("font_pressed_color", "Button", Paper);
+        theme.SetColor("font_hover_pressed_color", "Button", Paper);
         theme.SetColor("font_disabled_color", "Button", new Color(Ink, 0.45f));
         theme.SetStylebox("normal", "Button", Sheet(Paper, 3));
         theme.SetStylebox("hover", "Button", Sheet(Yellow, 4));
-        theme.SetStylebox("pressed", "Button", Sheet(Yellow, 0));
+        theme.SetStylebox("pressed", "Button", Sheet(Green, 0));
+        theme.SetStylebox("hover_pressed", "Button", Sheet(Green, 0));
         theme.SetStylebox("disabled", "Button", Sheet(Paper, 0));
         theme.SetStylebox("normal", "OptionButton", Sheet(Paper, 0));
         theme.SetStylebox("hover", "OptionButton", Sheet(Yellow, 0));
@@ -88,6 +92,10 @@ public static class UiTheme
         theme.SetColor("font_placeholder_color", "LineEdit", new Color(Ink, 0.5f));
         theme.SetColor("caret_color", "LineEdit", Ink);
         theme.SetStylebox("panel", "PanelContainer", Sheet(Paper, 4));
+        // a knob that can be seen on paper
+        var knob = Knob(Ink);
+        theme.SetIcon("grabber", "HSlider", knob);
+        theme.SetIcon("grabber_highlight", "HSlider", Knob(Green));
         theme.SetStylebox("slider", "HSlider", new StyleBoxFlat { BgColor = new Color(Ink, 0.25f), ContentMarginTop = 4, ContentMarginBottom = 4 });
         foreach (var area in new[] { "grabber_area", "grabber_area_highlight" })
             theme.SetStylebox(area, "HSlider", new StyleBoxFlat { BgColor = Green, ContentMarginTop = 4, ContentMarginBottom = 4 });
@@ -139,6 +147,78 @@ public static class UiTheme
         label.CustomMinimumSize = new Vector2(24, 0);
         cap.AddChild(label);
         return cap;
+    }
+
+    /// <summary>
+    /// A button with a sign above one word: a tab, a part in the list or a tile. <paramref name="current"/> marks where
+    /// you are (filled green), so yellow stays for the one primary button.
+    /// </summary>
+    private static Texture2D Knob(Color fill)
+    {
+        var image = new Image();
+        image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='10' fill='#{fill.ToHtml(false)}' stroke='#{Paper.ToHtml(false)}' stroke-width='3'/></svg>");
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>The title of a screen, the same everywhere: a sign and the condensed face. The label is the second child.</summary>
+    public static HBoxContainer Title(string icon, string text, Color? color = null)
+    {
+        var row = Row(12);
+        row.AddChild(Icons.Picture(icon, 36, color ?? Ink));
+        row.AddChild(Label(text, HeadingSize, true, color ?? Ink));
+        return row;
+    }
+
+    /// <summary>A button with a sign above its word.</summary>
+    public static Button Sign(string icon, string text, Action pressed, bool current = false, int iconSize = 32, int textSize = 22)
+    {
+        var ink = current ? Paper : Ink;
+        var button = new Button
+        {
+            Text = text,
+            Icon = Icons.Get(icon, iconSize, ink),
+            IconAlignment = HorizontalAlignment.Center,
+            VerticalIconAlignment = VerticalAlignment.Top,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            ClipText = false,
+        };
+        button.AddThemeFontSizeOverride("font_size", textSize);
+        if (current)
+        {
+            button.AddThemeStyleboxOverride("normal", Sheet(Green, 0));
+            button.AddThemeStyleboxOverride("hover", Sheet(Green, 0));
+            button.AddThemeStyleboxOverride("pressed", Sheet(Green, 0));
+            foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" })
+                button.AddThemeColorOverride(state, Paper);
+            // the green focus edge would not show on a green sheet
+            var focus = Sheet(Colors.Transparent, 0);
+            focus.BorderColor = Yellow;
+            focus.SetBorderWidthAll(4);
+            button.AddThemeStyleboxOverride("focus", focus);
+        }
+        button.Pressed += pressed;
+        return button;
+    }
+
+    /// <summary>A sheet without an edge of its own: a tab in the strip at the top.</summary>
+    public static void Flat(Button button)
+    {
+        var clear = new StyleBoxFlat { BgColor = Colors.Transparent };
+        clear.SetContentMarginAll(8);
+        button.AddThemeStyleboxOverride("normal", clear);
+    }
+
+    /// <summary>A section heading: a sign and a word in board green with a rule after it.</summary>
+    public static HBoxContainer Heading(string icon, string text)
+    {
+        var row = Row(8);
+        row.AddChild(Icons.Picture(icon, 22, Green));
+        row.AddChild(Label(text, ButtonSize, true, Green));
+        var rule = new ColorRect { Color = Ink, CustomMinimumSize = new Vector2(0, 3), MouseFilter = Control.MouseFilterEnum.Ignore };
+        rule.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        rule.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        row.AddChild(rule);
+        return row;
     }
 
     public static PanelContainer Card(Control child)

@@ -57,12 +57,16 @@ public partial class PhoneScreen : Control
 
     public override void _Ready()
     {
+        Theme = UiTheme.Theme;
         var centre = new CenterContainer();
         centre.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(centre);
         var panel = new PanelContainer { CustomMinimumSize = new Vector2(820, 560) };
-        var back = new StyleBoxFlat { BgColor = new Color("12251a"), BorderColor = new Color("0e6b3c"), ContentMarginLeft = 20, ContentMarginRight = 20, ContentMarginTop = 16, ContentMarginBottom = 16 };
-        back.SetBorderWidthAll(2);
+        // paper like every screen; the round green edge says it is the phone
+        var back = UiTheme.Sheet(UiTheme.Paper, 4);
+        back.BorderColor = UiTheme.Green;
+        back.SetContentMarginAll(20);
+        back.SetBorderWidthAll(6);
         back.SetCornerRadiusAll(18);
         panel.AddThemeStyleboxOverride("panel", back);
         centre.AddChild(panel);
@@ -75,9 +79,13 @@ public partial class PhoneScreen : Control
         _messagesTab = new Button { ToggleMode = true, ButtonGroup = group };
         _contactsTab.Pressed += () => Show(false);
         _messagesTab.Pressed += () => Show(true);
-        var close = new Button { Text = T("phone.close") };
+        _contactsTab.Icon = Icons.Get("device-mobile", 24);
+        _messagesTab.Icon = Icons.Get("chat-text", 24);
+        var close = new Button { Text = T("phone.close"), Icon = Icons.Get("x", 24) };
         close.Pressed += Close;
-        tabs.AddChild(new Label { Text = T("phone.title"), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var title = UiTheme.Title("device-mobile", T("phone.title"));
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        tabs.AddChild(title);
         tabs.AddChild(_contactsTab);
         tabs.AddChild(_messagesTab);
         tabs.AddChild(close);
@@ -134,6 +142,7 @@ public partial class PhoneScreen : Control
     {
         var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         label.AddThemeFontSizeOverride("font_size", size);
+        if (size >= 28) label.AddThemeFontOverride("font", UiTheme.Condensed);
         box.AddChild(label);
         return label;
     }

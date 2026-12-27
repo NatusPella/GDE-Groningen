@@ -8,6 +8,7 @@ namespace Gde.Game.Livelihood;
 /// <summary>The freight exchange and the ride: contracts, loading, and a map of the run.</summary>
 public sealed class FreightPages(FreightSystem freight, Func<(double X, double Y)> at, Func<TextKey, string> texts) : Pages(texts), IPictured
 {
+    public override string Icon => "truck";
     public override string Title => T("eco.freight.title");
     public override IReadOnlyList<string> Tabs => [T("eco.freight.tab.market"), T("eco.freight.tab.ride")];
 

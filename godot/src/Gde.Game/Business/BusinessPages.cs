@@ -13,6 +13,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
     public long? Building { get; set; }
     public string? Bar { get; set; }
 
+    public override string Icon => "briefcase";
     public override string Title => T("businessui.title");
 
     public override IReadOnlyList<string> Tabs =>
@@ -62,7 +63,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
             var type = business.Catalog.Premises.Types.FirstOrDefault(t => t.Id == p.Type);
             var name = type is null ? T($"business.kind.{p.Type}") : T(type.Name);
             sheet.Heading(F("businessui.building.name", name, p.Town));
-            sheet.Line(F("businessui.building.state", Math.Round(p.M2), Math.Round(p.Condition)));
+            sheet.Meter(p.Condition / 100, F("businessui.building.state", Math.Round(p.M2)));
             foreach (var day in premises.LastDay(Me))
                 if (day.Building == p.Id) sheet.Line(F("businessui.building.day", day.Net, T(day.Reason)));
             var renovation = premises.RenovationCost(p);
@@ -75,8 +76,8 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
 
     private void Shop(Sheet sheet, Premises p)
     {
-        Knob(sheet, F("businessui.shop.price", Percent(p.Price)), p.Id, ShopKnob.Price, p.Price, 0.05, 0.6, 1.6);
-        Knob(sheet, F("businessui.shop.stock", Percent(p.Stock)), p.Id, ShopKnob.Stock, p.Stock, 0.1, 0, 1.5);
+        Knob(sheet, T("businessui.shop.price"), p.Id, ShopKnob.Price, p.Price, 0.05, 0.6, 1.6);
+        Knob(sheet, T("businessui.shop.stock"), p.Id, ShopKnob.Stock, p.Stock, 0.1, 0, 1.5);
         Knob(sheet, F("businessui.shop.hours", p.Hours), p.Id, ShopKnob.Hours, p.Hours, 1, 0, 16);
         foreach (var s in p.Staff)
             sheet.Line(F("businessui.staff.member", s.Name, s.Skill, business.Premises.Wage(s.Skill, p.Hours)),
@@ -88,10 +89,8 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
                     new Choice(T("businessui.staff.hire"), new HireStaffCommand(Me, p.Id, c.Id), !full));
     }
 
-    private static long Percent(double share) => (long)Math.Round(share * 100);
-
     private void Knob(Sheet sheet, string text, long building, ShopKnob knob, double value, double step, double min, double max) =>
-        sheet.Line(text,
+        sheet.Meter((value - min) / (max - min), text,
             new Choice(T("businessui.less"), new SetShopKnobCommand(Me, building, knob, value - step), value > min + 1e-9),
             new Choice(T("businessui.more"), new SetShopKnobCommand(Me, building, knob, value + step), value < max - 1e-9));
 
@@ -189,7 +188,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
             new Choice(T("businessui.wagon.later"), new SetWagonHoursCommand(Me, (mine.From + 1) % 24, mine.Hours)),
             new Choice(T("businessui.wagon.shorter"), new SetWagonHoursCommand(Me, mine.From, mine.Hours - 1), mine.Hours > 4),
             new Choice(T("businessui.wagon.longer"), new SetWagonHoursCommand(Me, mine.From, mine.Hours + 1), mine.Hours < 14));
-        sheet.Line(F("businessui.shop.price", Percent(mine.PriceLevel)),
+        sheet.Meter((mine.PriceLevel - 0.7) / 0.7, T("businessui.shop.price"),
             new Choice(T("businessui.less"), new SetWagonPriceCommand(Me, mine.PriceLevel - 0.05), mine.PriceLevel > 0.7 + 1e-9),
             new Choice(T("businessui.more"), new SetWagonPriceCommand(Me, mine.PriceLevel + 0.05), mine.PriceLevel < 1.4 - 1e-9));
         foreach (var (good, kg) in mine.Goods) sheet.Line(F("businessui.wagon.goods", T($"economy.crop.{good}"), Math.Round(kg)));
@@ -217,7 +216,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         var rules = business.Catalog.Rules.Loan;
         var debt = loans.Debt(Me);
         sheet.Heading(T(loans.Lender));
-        sheet.Line(F("businessui.loan.debt", debt, loans.Room(Me), (rules.RatePerDay * 100).ToString("0.##", CultureInfo.InvariantCulture)));
+        sheet.Line(F("businessui.loan.debt", debt, loans.Room(Me), (rules.RatePerDay * 100).ToString("0.##", CultureInfo.GetCultureInfo("nl-NL"))));
         sheet.Line(T("businessui.loan.borrow"),
             [.. new long[] { rules.Min, rules.Max / 4, rules.Max / 2 }.Distinct().Select(a =>
                 new Choice(F("businessui.amount", a), new BorrowCommand(Me, a), a <= loans.Room(Me)))]);

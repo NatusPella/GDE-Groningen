@@ -17,6 +17,7 @@ public sealed class HomeDesignPages(EconomyModule economy, Func<TextKey, string>
     private static Dictionary<string, Plan> LoadPlans() => JsonSerializer.Deserialize<Dictionary<string, Plan>>(
         File.ReadAllText(Path.Combine(GamePaths.DataSource("economy"), "homeplans.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
 
+    public override string Icon => "house-line";
     public override string Title => T("eco.home.title");
     public override IReadOnlyList<string> Tabs => [T("eco.home.tab.where"), T("eco.home.tab.furnish")];
 

@@ -9,6 +9,7 @@ namespace Gde.Game.Menu;
 public sealed class BagPages(EconomyCatalog catalog, ShopSystem shop, GarageSystem garage, IWallet wallet, WardrobeSystem wardrobe, Func<TextKey, string> texts)
     : Pages(texts)
 {
+    public override string Icon => "backpack";
     public override string Title => T("ui.part.bij_je");
 
     public override IReadOnlyList<string> Tabs => [];

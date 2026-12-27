@@ -13,6 +13,7 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
     private static readonly string[] Sets = ["eierballen", "kunstwerken", "uitkijkpunten", "wrakvondsten", "geheimen"];
     private string? _open;
 
+    public override string Icon => "camera";
     public override string Title => T("progressui.album.title");
 
     public override IReadOnlyList<string> Tabs => [T("progressui.album.tab"), T("progressui.album.collections"), T("progressui.album.areas")];
@@ -50,7 +51,7 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
             var open = kind.Where(i => i is { X: not null, Y: not null } && !session.Activities.HasFound(Me, Places, i.Id))
                 .MinBy(i => (i.X!.Value - at.X) * (i.X.Value - at.X) + (i.Y!.Value - at.Y) * (i.Y.Value - at.Y));
             if (open is not null && Mark(open.X!.Value, open.Y!.Value) is { } mark) choices.Add(mark);
-            sheet.Line(F("progressui.category", name, seen.Count, kind.Count()), [.. choices]);
+            sheet.Meter((double)seen.Count / kind.Count(), F("progressui.category", name, seen.Count, kind.Count()), [.. choices]);
             if (_open == kind.Key)
                 foreach (var item in seen) sheet.Line(F("progressui.album.entry", T($"activities.item.{Places}.{item.Id}")));
         }
@@ -68,7 +69,7 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
             var open = set == "geheimen" ? null : collection.Items.Where(i => i is { X: not null, Y: not null } && !session.Activities.HasFound(Me, set, i.Id))
                 .MinBy(i => (i.X!.Value - at.X) * (i.X.Value - at.X) + (i.Y!.Value - at.Y) * (i.Y.Value - at.Y));
             if (open is not null && Mark(open.X!.Value, open.Y!.Value) is { } mark) choices.Add(mark);
-            sheet.Line(F("progressui.category", T("activitiesui.set." + set), found, total), [.. choices]);
+            sheet.Meter((double)found / Math.Max(1, total), F("progressui.category", T("activitiesui.set." + set), found, total), [.. choices]);
             if (_open == set)
                 foreach (var item in collection.Items)
                     if (session.Activities.HasFound(Me, set, item.Id)) sheet.Line(F("progressui.album.entry", T($"activities.item.{set}.{item.Id}")));

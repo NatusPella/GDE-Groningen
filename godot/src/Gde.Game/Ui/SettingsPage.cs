@@ -23,6 +23,7 @@ public static class SettingsPage
         ("ui.settings.muted", "stil"),
         ("ui.settings.autosave", "opslaan"),
         ("ui.settings.lessons", "uitleg hints tips"),
+        ("ui.settings.live", "trein bus actueel"),
         ("ui.settings.hud", ""),
         ("ui.settings.minimap", "kaartje"),
         ("ui.settings.scale", "tekst groter letters"),
@@ -140,6 +141,12 @@ public static class SettingsPage
         Line(page, texts, key).AddChild(button);
     }
 
+    // never a percentage: degrees as they are, a factor with its sign, the rest on a scale of ten
+    private static string Shown(double value, double min, double max, double step) =>
+        step >= 1 ? $"{value:0}°"
+        : max > 1 ? value.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) + "×"
+        : $"{Math.Round((value - min) / (max - min) * 10):0}";
+
     private static void Slider(Container page, Texts texts, string key, double min, double max, double value,
         Action<double> changed, bool onRelease = false, double step = 0.05)
     {
@@ -154,7 +161,15 @@ public static class SettingsPage
             slider.DragStarted += () => dragging = true;
             slider.DragEnded += _ => { dragging = false; changed(slider.Value); };
         }
-        slider.ValueChanged += v => { if (!dragging) changed(v); };
-        Line(page, texts, key).AddChild(slider);
+        var shown = UiTheme.Label(Shown(slider.Value, min, max, step));
+        shown.CustomMinimumSize = new Vector2(64, 0);
+        slider.ValueChanged += v =>
+        {
+            shown.Text = Shown(v, min, max, step);
+            if (!dragging) changed(v);
+        };
+        var line = Line(page, texts, key);
+        line.AddChild(slider);
+        line.AddChild(shown);
     }
 }

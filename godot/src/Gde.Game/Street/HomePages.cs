@@ -27,6 +27,7 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     /// <summary>The id of the flat this player rents (startwoning.js).</summary>
     public Func<PlayerId, string>? Rented { get; set; }
 
+    public override string Icon => "house-simple";
     public override string Title => IsFlat && Rented is { } rented ? T($"ui.home.{rented(Me)}") : T(Current?.Name ?? Flat.Name);
     private bool IsFlat => Current is null or { Area: null };
     public override IReadOnlyList<string> Tabs => [T("street.home.tab")];
