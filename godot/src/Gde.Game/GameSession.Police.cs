@@ -14,10 +14,10 @@ public sealed partial class GameSession : IPoliceSurroundings
     private readonly Dictionary<PlayerId, int> _looks = [];
     private readonly Gde.Pedestrians.PedestrianView[] _witnesses = new Gde.Pedestrians.PedestrianView[512];
 
-    private void AddPoliceHooks() => Simulation.Add(new Looks(this));
+    private void AddPoliceHooks() => Simulation.Add(new AppearanceHooks(this));
 
     /// <summary>Remembers what everybody wears, so the police can compare without making anything.</summary>
-    private sealed class Looks(GameSession session) : ISystem
+    private sealed class AppearanceHooks(GameSession session) : ISystem
     {
         public string Key => "game.looks";
 

@@ -51,6 +51,7 @@ public partial class Main
         if (_driving)
             return Math.Abs(_speed) < 1.5 && _session.PlaceCatalog.PaintBoothAt(_x, _y) && !(_craft?.Active ?? false)
                 ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
+        if (LivingAction(Focus) is { } living) return living;
         if (Guest) return GuestSecondAction();
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { Sub: "super" }) return (T("actions.pets.open"), () => Open(_petPages));
