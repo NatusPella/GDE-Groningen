@@ -13,7 +13,7 @@
   <ItemGroup>
     <GameSource Include="../../src/Gde.Game/GameSession*.cs;../../src/Gde.Game/GameWorld.cs" />
     <GameSource Include="../../src/Gde.Game/Services/ServicesModule.cs;../../src/Gde.Game/Services/ServiceSurroundings.cs;../../src/Gde.Game/Services/ServiceGeography.cs" />
-    <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
+    <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
     <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />
     <GameSource Include="../../src/Gde.Game/SideJobs/SideJobHost.cs;../../src/Gde.Game/SideJobs/ProvinceSideJobWorld.cs" />
     <GameSource Include="../../src/Gde.Game/Craft/AirfieldWorld.cs;../../src/Gde.Game/Craft/BalloonSystem.cs;../../src/Gde.Game/Craft/BerthSystem.cs;../../src/Gde.Game/Craft/CraftData.cs;../../src/Gde.Game/Craft/CraftModule.cs;../../src/Gde.Game/Craft/FlightSchoolSystem.cs;../../src/Gde.Game/Craft/Lesson.cs;../../src/Gde.Game/Craft/Compass.cs" />

@@ -106,6 +106,11 @@ public partial class CharacterRenderer : Node3D
         return new Batch { Mesh = multi };
     }
 
+    private readonly Dictionary<long, (Color Shirt, Color Trousers)> _dressed = [];
+
+    /// <summary>Gives a walker fixed clothes (a team kit) instead of those of their look.</summary>
+    public void Dress(long id, Color shirt, Color trousers) => _dressed[id] = (shirt, trousers);
+
     /// <summary>Starts a simulation tick: walkers that are not set again disappear.</summary>
     public void Begin() => _tick++;
 
@@ -219,6 +224,8 @@ public partial class CharacterRenderer : Node3D
             b[4] = 0; b[5] = high; b[6] = 0; b[7] = at.Y;
             b[8] = -sin * wide; b[9] = 0; b[10] = cos * wide; b[11] = at.Z;
             var color = slot switch { PartSlot.Body => look.Shirt, PartSlot.Legs => look.Trousers, _ => null };
+            if (_dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit))
+                color = slot switch { PartSlot.Body => kit.Shirt, PartSlot.Legs => kit.Trousers, _ => color };
             b[12] = color?.R ?? 0; b[13] = color?.G ?? 0; b[14] = color?.B ?? 0; b[15] = color is null ? 0 : 1;
             b[16] = row; b[17] = fromRow; b[18] = share; b[19] = look.Skin * 32 + look.Hair;
         }

@@ -67,13 +67,15 @@ public sealed partial class ActivitySystem
         {
             var player = context.Players[p];
             if (!player.Connected) continue;
-            var depth = RunOf(player.Id) is DiveRun dive ? dive.Depth : 0;
+            var diver = RunOf(player.Id) as DiveRun;
+            var depth = diver?.Depth ?? 0;
             _found.TryGetValue(player.Id.Value, out var found);
             for (var i = 0; i < items.Length; i++)
             {
                 var item = items[i];
-                var dx = player.Position.X - item.X;
-                var dy = player.Position.Y - item.Y;
+                // a diver finds where they have swum to
+                var dx = player.Position.X + (diver?.U ?? 0) - item.X;
+                var dy = player.Position.Y + (diver?.V ?? 0) - item.Y;
                 if (!(dx * dx + dy * dy <= item.Radius * item.Radius)) continue; // also false without a spot
                 if (item.Night && !night) continue;
                 if (item.Dive && depth < Math.Max(1, item.Depth - 0.5)) continue;

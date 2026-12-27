@@ -34,8 +34,13 @@ public sealed class DiveRun : ActivityRun
 {
     private const double MinWater = 1.2, FloorGap = 0.4, MaxDepth = 12, Sink = 1.5, Rise = 2.2, PanicRise = 3.4,
         Air = 28, Refill = 8, Surface = 0.25, Again = 0.3;
+    private const double SwimSpeed = 2.2, Reach = 45;
     private bool _forced;
 
+    /// <summary>How far the diver has swum from where they went in.</summary>
+    public double U { get; private set; }
+    public double V { get; private set; }
+    public double Heading { get; private set; }
     public double Depth { get; private set; }
     public double Breath { get; private set; } = 1;
 
@@ -50,6 +55,14 @@ public sealed class DiveRun : ActivityRun
         else if (down && max > 0 && (Breath >= Again || (!surface && Breath > 0))) Depth += Sink * context.Delta;
         else if (Holding(Buttons.Up) || (!down && Depth > 0)) Depth -= (Holding(Buttons.Up) ? Rise : Rise * 0.45) * context.Delta;
         Depth = Math.Max(0, Math.Min(Depth, max));
+        if (max > 0 && (AxisX != 0 || AxisY != 0))
+        {
+            // forward is north, as the camera looks
+            var (u, v) = (U + AxisX * SwimSpeed * context.Delta, V - AxisY * SwimSpeed * context.Delta);
+            if (u * u + v * v <= Reach * Reach && context.World.WaterDepth(context.Position.X + u, context.Position.Y + v) >= MinWater)
+                (U, V) = (u, v);
+            Heading = Math.Atan2(-AxisY, AxisX);
+        }
         if (Depth > Surface)
         {
             Breath = Math.Max(0, Breath - context.Delta / Air);

@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Core;
+using Gde.Game.Activities.Stage;
 using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Godot;
@@ -24,6 +25,9 @@ public sealed partial class ActivitiesView : Node3D
     private readonly List<(ActivitySpot Spot, Node3D Node)> _markers = [];
     private readonly ActivityProps _props = new();
     private readonly SportProps _sports = new();
+    private readonly ActivityScene _scene = new();
+    private readonly SceneFrame _frame = new();
+    private readonly Random _commentary = new();
     private ActivityPanel _panel = null!;
 
     private double _focusX, _focusY;
@@ -51,13 +55,31 @@ public sealed partial class ActivitiesView : Node3D
         new(simulation, system, texts, me, input, send);
 
     /// <summary>True while the running game owns the movement keys: do not walk or drive.</summary>
-    public bool CapturesMovement => _system.RunOf(_me) is { Done: false } run
-        && run is not (CheckpointRun or DriftRun or OutcomeRun or HerdRun or WheelRun);
+    public bool CapturesMovement => _frame.Kind is >= SceneKind.Football and <= SceneKind.Dive
+        || _system.RunOf(_me) is { Done: false } run && run is not (CheckpointRun or DriftRun or OutcomeRun or HerdRun or WheelRun);
+
+    /// <summary>A guest has no runs of its own: the scene the host sends fills the frame instead.</summary>
+    public Func<SceneFrame, bool>? Remote { get; set; }
+    /// <summary>The height of the land, for the sets that stand on it.</summary>
+    public Func<double, double, double>? Ground { set => _scene.Ground = value; }
+    /// <summary>True while a set stands in for the walking figure of this player.</summary>
+    public bool HidesPlayer => _scene.HidesPlayer;
+
+    /// <summary>Where an activity starts, to try it out.</summary>
+    public WorldPos? SpotOf(string activity) => _spots.Find(s => s.Definition.Id == activity) is { } spot ? new WorldPos(spot.X, spot.Y) : null;
+
+    /// <summary>Starts an activity as the start prompt would (for tests from the command line).</summary>
+    public void Start(string activity)
+    {
+        (_running, _runningDifficulty, _runningOption) = (activity, Difficulty.Normal, 0);
+        _send(new StartActivity(_me, activity));
+    }
 
     public override void _Ready()
     {
         AddChild(_props);
         AddChild(_sports);
+        AddChild(_scene);
         _panel = new ActivityPanel();
         AddChild(_panel);
         var seen = new HashSet<(double, double)>();
@@ -96,7 +118,9 @@ public sealed partial class ActivitiesView : Node3D
         (_focusX, _focusY) = (focusX, focusY);
         foreach (var (spot, node) in _markers)
         {
-            var near = Math.Abs(spot.X - focusX) < MarkerRange && Math.Abs(spot.Y - focusY) < MarkerRange;
+            // no start rings across a set that is being played on
+            var near = _frame.Kind == SceneKind.None
+                && Math.Abs(spot.X - focusX) < MarkerRange && Math.Abs(spot.Y - focusY) < MarkerRange;
             node.Visible = near;
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));
         }
@@ -105,12 +129,21 @@ public sealed partial class ActivitiesView : Node3D
         if (_invite is { } invite) _invite = invite.Seconds > delta ? (invite.Activity, invite.Seconds - delta) : null;
 
         var run = _system.RunOf(_me);
-        if (run is not null) SendControls(delta, run);
+        FillFrame(run);
+        if (_frame.Kind != SceneKind.None && _frame.Kind != SceneKind.Race) SendSceneControls();
+        else if (run is not null) SendControls(delta, run);
         else ResetControls();
-        _near = run is null && !_system.IsBusy(_me) ? Nearest() : null;
+        _near = run is null && _frame.Kind == SceneKind.None && !_system.IsBusy(_me) ? Nearest() : null;
+        _scene.Show(_frame, originX, originY, delta, T);
         _props.Show(run, _system.Data, originX, originY);
         _sports.Show(run, originX, originY);
         ShowPanel(run);
+    }
+
+    private void FillFrame(ActivityRun? run)
+    {
+        if (run is not null) _frame.Capture(_system.ActivityOf(_me)!, run, _system.Data, _focusX, _focusY, (set, id) => _system.HasFound(_me, set, id));
+        else if (Remote?.Invoke(_frame) != true) _frame.Clear();
     }
 
     private List<ActivitySpot> InReach() => _spots
@@ -160,6 +193,7 @@ public sealed partial class ActivitiesView : Node3D
                 Toast(T(refused.Reason));
                 break;
             case ActivityAborted aborted when aborted.Player == _me:
+                _frame.Clear();
                 Toast(F("activitiesui.stopped", Title(aborted.Activity)));
                 break;
             case ActivityCue cue when cue.Player == _me:
@@ -182,8 +216,18 @@ public sealed partial class ActivitiesView : Node3D
         var (name, detail) = at < 0 ? (cue.Cue, "") : (cue.Cue[..at], cue.Cue[(at + 1)..]);
         _cues.Apply(name, cue.Value);
         var key = "activitiesui.cue." + name;
-        if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
+        if (name.StartsWith("football.", StringComparison.Ordinal)) Commentary(name["football.".Length..]);
+        else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
+    }
+
+    // the commentator has a few lines per moment and picks one
+    private void Commentary(string moment)
+    {
+        var key = $"activitiesui.commentary.{moment}.";
+        var count = 0;
+        while (_texts[new TextKey(key + count)] != key + count) count++;
+        if (count > 0) Toast(T(key + _commentary.Next(count)), 2.5);
     }
 
     private void Finished(ActivityFinished finished)
@@ -205,13 +249,19 @@ public sealed partial class ActivitiesView : Node3D
         var title = "";
         var lines = "";
         var help = "";
-        if (run is not null && _system.Data.Find(_running) is { } def)
+        if (run is null && _frame.Kind != SceneKind.None && _system.Data.Find(_frame.Activity) is { } remote)
+        {
+            title = T(remote.Title);
+            lines = string.Join("\n", FrameStatus());
+            help = T("activitiesui.help." + remote.Rules) + " · " + T("activitiesui.quit");
+        }
+        else if (run is not null && _system.Data.Find(_running) is { } def)
         {
             title = T(def.Title);
             lines = F("activitiesui.score", ActivityFormat.Score(def, run.Score));
             if (_system.Record(_me, def.Id, _runningDifficulty, _runningOption) is { HasBest: true } record)
                 lines += "\n" + F("activitiesui.best", ActivityFormat.Score(def, record.Best));
-            foreach (var line in Status(run, def)) lines += "\n" + line;
+            foreach (var line in _frame.Kind == SceneKind.None ? Status(run, def) : FrameStatus()) lines += "\n" + line;
             foreach (var other in _simulation.Players)
                 if (other.Id != _me && _system.RunOf(other.Id) is { } theirs && theirs.GetType() == run.GetType())
                     lines += $"\n{other.Name}: {ActivityFormat.Score(def, theirs.Score)}";

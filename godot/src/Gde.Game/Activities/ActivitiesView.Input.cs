@@ -80,40 +80,39 @@ public sealed partial class ActivitiesView
                 (x, y) = Move();
                 held = Holds(("minigame_grab", Buttons.Grab));
                 break;
-            case DiveRun:
-                held = Holds(("minigame_secondary", Buttons.Down), ("minigame_primary", Buttons.Up));
-                break;
-            case FootballRun:
-                (x, y) = Move();
-                held = Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary), ("minigame_alt", Buttons.Extra),
-                    ("minigame_grab", Buttons.Jump), ("minigame_pick_1", Buttons.Grab), ("minigame_pick_2", Buttons.Left));
-                break;
-            case PadelRun:
-                (x, y) = Move();
-                held = Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary));
-                break;
-            case SkateRun:
-                (x, y) = Move();
-                held = Holds(("minigame_primary", Buttons.Jump), ("minigame_grab", Buttons.Grab),
-                    ("minigame_pick_1", Buttons.Left), ("minigame_pick_2", Buttons.Right));
-                break;
-            case SkateBikeRun:
-                (x, y) = Move();
-                held = Holds(("minigame_primary", Buttons.Jump), ("minigame_secondary", Buttons.Primary), ("minigame_grab", Buttons.Grab));
-                break;
-            case ArenaRun { Arena: BumperArena or RegattaArena }:
-                (x, y) = Move();
-                break;
             case FierljepRun:
                 held = Holds(("minigame_primary", Buttons.Primary));
                 break;
         }
         if (_aim.Charging) _aim.Power = Math.Min(1, _aim.Power + delta / ChargeSeconds);
+        Send(x, y, held);
+    }
+
+    private void Send(double x, double y, Buttons held)
+    {
         if (_sent != (x, y, held))
         {
             _sent = (x, y, held);
             _send(new ActivityControls(_me, x, y, held));
         }
+    }
+
+    // the games in the world go by what is on screen, so a guest steers them the same way
+    private void SendSceneControls()
+    {
+        var (x, y) = Move();
+        var held = _frame.Kind switch
+        {
+            SceneKind.Football => Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary), ("minigame_alt", Buttons.Extra),
+                ("minigame_grab", Buttons.Jump), ("minigame_pick_1", Buttons.Grab), ("minigame_pick_2", Buttons.Left)),
+            SceneKind.Padel => Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary)),
+            SceneKind.Skate => Holds(("minigame_primary", Buttons.Jump), ("minigame_grab", Buttons.Grab),
+                ("minigame_pick_1", Buttons.Left), ("minigame_pick_2", Buttons.Right)),
+            SceneKind.SkateBike => Holds(("minigame_primary", Buttons.Jump), ("minigame_secondary", Buttons.Primary), ("minigame_grab", Buttons.Grab)),
+            SceneKind.Dive => Holds(("minigame_secondary", Buttons.Down), ("minigame_primary", Buttons.Up)),
+            _ => Buttons.None,
+        };
+        Send(x, y, held);
     }
 
     // a new lie turns the aim to the basket or cup again
@@ -140,6 +139,14 @@ public sealed partial class ActivitiesView
     {
         if (happened is InputEventMouseMotion || Pressed(happened, "pause")) return false;
         if (_system.RunOf(_me) is { } run) return RunInput(run, happened);
+        if (_frame.Kind != SceneKind.None)
+        {
+            // a guest in a game of the host
+            if (!Pressed(happened, "minigame_quit")) return CapturesMovement;
+            _send(new QuitActivity(_me));
+            _frame.Clear();
+            return true;
+        }
         if (_invite is { } invite)
         {
             var yes = Pressed(happened, "activity_yes");

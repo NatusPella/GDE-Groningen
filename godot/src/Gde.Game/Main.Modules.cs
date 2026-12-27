@@ -97,6 +97,8 @@ public partial class Main
         AddChild(_servicesView);
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
+        _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
+        _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
         AddChild(_interiors);
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
