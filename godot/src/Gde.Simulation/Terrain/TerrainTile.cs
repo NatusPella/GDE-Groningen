@@ -9,7 +9,7 @@ internal readonly record struct RoadSegment(double Ax, double Ay, double Bx, dou
 
 internal readonly record struct PassageSegment(double Ax, double Ay, double Bx, double By, double Half);
 
-internal readonly record struct WaterBody(bool Shallow, bool Open, double Level, string Fishing);
+internal readonly record struct WaterBody(bool Shallow, bool Open, bool Sea, double Level, string Fishing);
 
 /// <summary>Height per vertex above street level and structure per segment of one road (section HEIGHTS).</summary>
 public sealed record RoadProfile(double[] Z, double[] Structure);
@@ -24,7 +24,8 @@ public sealed class TerrainTile
         Passages = 8, Heights = 10, Pois = 11, Parcels = 16;
 
     // game/js/waterlevels.js: water levels relative to the street, depth by kind
-    private const double CityWaterLevel = -2.3, WadeDepth = 1.2, TunnelStructure = 4;
+    private const double CityWaterLevel = -2.3, WadeDepth = 1.2;
+    private const int TunnelStructure = 4;
 
     public int I { get; }
     public int J { get; }
@@ -37,7 +38,7 @@ public sealed class TerrainTile
     internal readonly Point[] Pumps;
     internal readonly TerrainRaster? Raster;
 
-    private TerrainTile(int i, int j, Dictionary<int, Table> tables, TerrainRaster? raster, IReadOnlyDictionary<long, RoadProfile>? profiles)
+    private TerrainTile(int i, int j, Dictionary<int, Table> tables, TerrainRaster? raster, IReadOnlyDictionary<long, RoadProfile>? profiles, Func<double, double, double>? terrain)
     {
         (I, J, Raster) = (i, j, raster);
         PassageSegments = ReadPassages(tables);
@@ -52,7 +53,7 @@ public sealed class TerrainTile
             var w = Walls[n];
             Grid.Box(entries, n, w.Ax, w.Ay, w.Bx, w.By);
         });
-        Segments = ReadRoads(tables, profiles);
+        Segments = ReadRoads(tables, profiles, terrain ?? ((x, y) => raster?.Sample(x, y) ?? 0));
         RoadGrid = Index(Segments.Length, (entries, n) =>
         {
             var s = Segments[n];
@@ -65,8 +66,9 @@ public sealed class TerrainTile
         Pumps = ReadPumps(tables);
     }
 
-    public static TerrainTile Build(int i, int j, Dictionary<int, Table> tables, TerrainRaster? raster = null, IReadOnlyDictionary<long, RoadProfile>? profiles = null) =>
-        new(i, j, tables, raster, profiles ?? ReadProfiles(tables));
+    /// <param name="terrain">The terrain also beyond the tile, for roads that go on there; else the tile's own raster.</param>
+    public static TerrainTile Build(int i, int j, Dictionary<int, Table> tables, TerrainRaster? raster = null, IReadOnlyDictionary<long, RoadProfile>? profiles = null,
+        Func<double, double, double>? terrain = null) => new(i, j, tables, raster, profiles ?? ReadProfiles(tables), terrain);
 
     public static Dictionary<long, RoadProfile> ReadProfiles(Dictionary<int, Table> tables)
     {
@@ -170,7 +172,7 @@ public sealed class TerrainTile
         if (at < 1) walls.Add(new Obstacle(a.X + dx * at, a.Y + dy * at, b.X, b.Y, 0, top));
     }
 
-    private RoadSegment[] ReadRoads(Dictionary<int, Table> tables, IReadOnlyDictionary<long, RoadProfile>? profiles)
+    private RoadSegment[] ReadRoads(Dictionary<int, Table> tables, IReadOnlyDictionary<long, RoadProfile>? profiles, Func<double, double, double> terrain)
     {
         var result = Empty(ref _segments);
         if (!tables.TryGetValue(Roads, out var t)) return [];
@@ -185,15 +187,15 @@ public sealed class TerrainTile
             if (profile?.Z.Length != points.Length) profile = null;
             // a tunnel without a profile has no known depth and stays out, as in the baker
             if (tunnel && profile is null) continue;
-            var half = t.Number("width", r, 4) / 2 + 0.3;
+            var half = t.Number("width", r, 4) / 2;
             var kind = Paving(t.Text("surf", r), t.Text("type", r));
-            for (var i = 1; i < points.Length; i++)
+            // the same heights as the baked road
+            var line = RoadHeights.Drape(points, profile?.Z, profile?.Structure, tunnel || t.Get("bridge", r) is true,
+                RoadHeights.Reach(half, t.Number("kom", r, 0), t.Text("cat", r), t.Number("sw", r, 0)), terrain);
+            for (var i = 1; i < line.Points.Length; i++)
             {
-                Point a = points[i - 1], b = points[i];
-                var za = profile?.Z[i - 1] ?? Raster?.Sample(a.X, a.Y) ?? 0;
-                var zb = profile?.Z[i] ?? Raster?.Sample(b.X, b.Y) ?? 0;
-                var under = profile is not null && i - 1 < profile.Structure.Length && profile.Structure[i - 1] == TunnelStructure;
-                result.Add(new(a.X, a.Y, b.X, b.Y, half, (float)za, (float)zb, kind, under));
+                Point a = line.Points[i - 1], b = line.Points[i];
+                result.Add(new(a.X, a.Y, b.X, b.Y, half + 0.3, line.Height[i - 1], line.Height[i], kind, line.Structure[i - 1] == TunnelStructure));
             }
         }
         return [.. result];
@@ -220,7 +222,7 @@ public sealed class TerrainTile
                 var depth = t.Number("dp", r, kind == "sloot" ? 0.6 : 2.4);
                 var level = t.Number("lv", r, CityWaterLevel);
                 rings.Add(ring);
-                bodies.Add(new(depth <= WadeDepth && level > CityWaterLevel, kind is "kanaal" or "meer" or "zee", level,
+                bodies.Add(new(depth <= WadeDepth && level > CityWaterLevel, kind is "kanaal" or "meer" or "zee", kind == "zee", level,
                     WaterTypes.Of(kind, t.Text("name", r), ring)));
             }
         return (new ShapeLayer(rings), [.. bodies]);
