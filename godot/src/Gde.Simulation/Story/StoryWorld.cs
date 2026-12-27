@@ -52,6 +52,9 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
 
     public string Key => "story.world";
 
+    /// <summary>The rules of the museum at night, when they are wired in.</summary>
+    public HeistSystem? Heist { get; set; }
+
     public void Reset()
     {
         _states.Clear();
@@ -501,13 +504,14 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     public AreaDef? OpenArea(PlayerId player) => story.MissionOf(player) is { } run ? data.Tasks.GetValueOrDefault(run.Step.Id)?.Open : null;
 
     /// <summary>Fills the guide for the player's mission, or else their activity; false when there is nothing to show.</summary>
-    public bool Describe(PlayerId player, long tick, StoryGuide guide)
+    public bool Describe(PlayerId player, long tick, StoryGuide guide, WorldPos at = default)
     {
         guide.Spots.Clear();
         (guide.PressToAct, guide.Meter, guide.Vehicle, guide.Target) = (false, null, null, null);
         (guide.ZoneFrom, guide.ZoneTo) = (0, 0);
         if ((StateOf(story.MissionOf(player)) ?? StateOf(story.ActivityOf(player))) is not { } state) return false;
         guide.Vehicle = state.Vehicle;
+        if (Heist?.Describe(player, at, guide) == true) return true;
         if (state.Task is not { } task) return guide.Vehicle is not null;
         foreach (var spot in task.Spots)
             if (spot.Id is null || !state.Run.Seen.Contains(spot.Id)) guide.Spots.Add(spot);

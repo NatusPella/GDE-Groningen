@@ -18,6 +18,8 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         var world = new StoryWorld(story, StoryWorldData.Load(dataDirectory), vehicles);
         simulation.Add(story);
         simulation.Add(world);
+        world.Heist = new HeistSystem(story, vehicles);
+        simulation.Add(world.Heist);
         return new StoryModule(story, world, content);
     }
 }

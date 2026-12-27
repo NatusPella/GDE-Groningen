@@ -31,6 +31,7 @@ public partial class StoryStage : Node3D
     private readonly List<(double X, double Y)> _trail = [];
     private readonly Dictionary<bool, int> _leads = [];
     private readonly StandardMaterial3D[] _paint = new StandardMaterial3D[8];
+    private HeistView? _heist;
     private double _mateX, _mateY, _mateHeading, _mateSpeed;
     private bool _placed, _mateTessa;
 
@@ -61,8 +62,16 @@ public partial class StoryStage : Node3D
             var bike = mount.Model.EndsWith("fiets", StringComparison.Ordinal);
             fleet.Set(Mounts + mount.Index, mount.Model, at, mount.Heading, Paint(mount.Model), mount.Speed, rider: bike);
         }
+        (_heist ??= Heist()).Tick(people);
         Companion(people, focus, riding);
         Column(fleet, focus, riding);
+    }
+
+    private HeistView Heist()
+    {
+        var view = new HeistView(_session, _me);
+        AddChild(view);
+        return view;
     }
 
     private Color Paint(string model) => Models.DefaultPaint(_session.VehicleCatalog[model]);
@@ -163,6 +172,7 @@ public partial class StoryStage : Node3D
     /// <summary>Once per frame: the props at their spots.</summary>
     public void Draw(double originX, double originY)
     {
+        _heist?.Draw(originX, originY);
         for (var i = 0; i < _cast.Props.Count; i++)
         {
             var prop = _cast.Props[i];
