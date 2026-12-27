@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Gde.Core;
 
 namespace Gde.SideJobs;
@@ -6,6 +7,11 @@ namespace Gde.SideJobs;
 public readonly record struct SideJobMarker(WorldPos Where, TextKey Label);
 
 public enum SideJobLoad : byte { None, Person, Parcels, Crates }
+
+public enum SideJobPropKind : byte { Trailer, Bike, Thing, Letterbox, PaperBin, Tree, RipeTree }
+
+/// <summary>An object of the job that stands (or rides) in the world. Heading is a math angle.</summary>
+public readonly record struct SideJobProp(SideJobPropKind Kind, WorldPos Where, double Heading = 0);
 
 /// <summary>What the presentation shows of one player's shift.</summary>
 public sealed class SideJobView
@@ -17,14 +23,19 @@ public sealed class SideJobView
     public WorldPos? Marker;
     /// <summary>What stands at the marker and what the player carries, for the models in the world.</summary>
     public SideJobLoad AtMarker, Aboard;
+    [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public readonly List<SideJobMarker> Dots = [];
+    [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
+    public readonly List<SideJobProp> Props = [];
     public int Done, Total;
     public double? TimeLeft;
     public double? ShiftLeft;
     /// <summary>0..1: comfort, warmth, cargo, mood.</summary>
     public double? Quality;
     public TextKey? Prompt;
+    [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public readonly List<TextKey> Facts = [];
+    [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public readonly List<TextKey> Options = [];
     /// <summary>Timing bar: value and the green part, all 0..1.</summary>
     public double? Meter;
@@ -87,6 +98,8 @@ public abstract class JobRun(SideJobDef def)
         "freight" => new FreightRun(def),
         "timetable" => new TimetableRun(def),
         "ride" => new RideRun(def),
+        "moving" => new MovingRun(def),
+        "depot" => new DepotRun(def),
         "rules" => new RuleRun(def),
         "desk" => new DeskRun(def, data.Questions[def.Desk!.Set], data.FlavorOf(def.Id).Verdicts),
         "rhythm" => new RhythmRun(def),

@@ -160,6 +160,7 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
         if (Fruit)
         {
             (view.Goal, view.Done, view.Total) = (Texts.Pick, _crate, _need);
+            for (var i = 0; i < Trees; i++) view.Props.Add(new SideJobProp(Ripe(i) ? SideJobPropKind.RipeTree : SideJobPropKind.Tree, Tree(i)));
             for (var i = 0; i < Trees; i++)
                 if (Ripe(i)) view.Dots.Add(new SideJobMarker(Tree(i), Texts.Pick));
             view.Marker = view.Dots.Count > 0 ? view.Dots[0].Where : null;

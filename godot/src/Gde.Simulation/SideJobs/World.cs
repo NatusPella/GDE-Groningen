@@ -10,6 +10,11 @@ public interface ISideJobWorld
     bool Rain => false;
     int JobLevel(PlayerId player, string job) => 1;
 
+    /// <summary>Whether vehicles have a heading here, so reversing and trailers can be followed.</summary>
+    bool HasRigs => false;
+    /// <summary>Heading (math angle) and signed speed of the vehicle this player is in.</summary>
+    bool TryRig(PlayerId player, out double heading, out double speed) { (heading, speed) = (0, 0); return false; }
+
     /// <summary>A reachable point between min and max metres from near.</summary>
     WorldPos StreetPoint(WorldPos near, double min, double max, DeterministicRandom random)
     {

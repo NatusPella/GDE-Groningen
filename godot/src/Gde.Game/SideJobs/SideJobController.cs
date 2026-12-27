@@ -206,7 +206,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
                 Post(new SideJobAct(me));
                 return true;
             case SideJobInput.Up or SideJobInput.Down:
-                if (def.Kind != "weigh" && def.Id != "telefoonrave") return false;
+                if (def.Kind is not ("weigh" or "taxi") && def.Id != "telefoonrave") return false;
                 Post(new SideJobAdjust(me, input == SideJobInput.Up ? 1 : -1));
                 return true;
             case SideJobInput.Choice:
@@ -222,6 +222,8 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     private bool ActsNow(SideJobDef def) => def.Kind switch
     {
         "rhythm" or "weigh" => true,
+        "moving" => Within(View.Marker, MovingRun.Reach + 0.8),
+        "depot" => Within(View.Marker, View.Aboard == SideJobLoad.None ? DepotRun.GrabRadius : DepotRun.LoadRadius) || AnyDot(Texts.DepotPick, DepotRun.GrabRadius) || AnyDot(Texts.DepotOwner, DepotRun.CalmRadius),
         "rules" => def.Id == "kermisdraai" || def.Id == "brugdienst" && def.Start.DistanceTo(Here) <= PostReach || def.Id == "strandpost" && Within(View.Marker, CallReach),
         "papers" => View.Goal == Texts.PaperDeliver && (Within(View.Marker, PaperRun.ThrowRange) || AnyDot(Texts.PaperDeliver, PaperRun.ThrowRange) || AnyDot(Texts.PaperBinMarker, BinReach)),
         "field" => def.Id == "fruitplukken" && AnyDot(Texts.Pick, FruitReach),
@@ -291,7 +293,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     {
         var text = T(notice.Text);
         var value = (int)Math.Round(notice.Value);
-        if (notice.Of is { } of) return text.Replace("{0}", T(of));
+        if (notice.Of is { } of) return text.Contains("{1}") ? text.Replace("{0}", value.ToString(Dutch)).Replace("{1}", T(of)) : text.Replace("{0}", T(of));
         if (text.Contains("{0}")) return text.Replace("{0}", value.ToString(Dutch));
         if (notice.Text == Texts.Collected && value > 1) return text + " · " + F("sidejobsui.addresses", value);
         if (notice.Text == Texts.Picked || notice.Text == Texts.Served || notice.Text == Texts.StageDone || notice.Text == Texts.Delivered) return value > 0 ? $"{text} ({value})" : text;

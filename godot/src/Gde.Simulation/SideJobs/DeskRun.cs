@@ -10,7 +10,8 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     private WorldPos _target;
     private int _q, _right, _wrong, _score, _poging;
     private bool _asking;
-    private double _left;
+    private double _left, _read, _attention;
+    private int _fast;
 
     private DeskDef Desk => Def.Desk!;
     public WorldPos Target => _target;
@@ -47,7 +48,11 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
                 if (!_order.Contains(pick)) _order.Add(pick);
             }
         _target = c.Round > 0 && Desk.NextDist is { } d ? c.World.StreetPoint(_target, d[0], d[1], c.Random) : Def.Start;
+        // the court's file goes to the court and to the police station in turn
+        if (Desk.Alternate is { } other && c.Round % 2 == 0) _target = new WorldPos(other[0], other[1]);
+        _read = Desk.ReadSeconds;
         (_q, _right, _wrong, _score, _poging, _asking) = (0, 0, 0, 0, 0, false);
+        (_attention, _fast) = (0.6, 0);
     }
 
     private void Ask(RunContext c)
@@ -78,7 +83,8 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     {
         if (!_asking)
         {
-            if (!c.Near(_target, Desk.Radius)) return;
+            // the facts take a moment to read, also for who already stands at the desk
+            if ((_read -= c.Delta) > 0 || !c.Near(_target, Desk.Radius)) return;
             _asking = true;
             Ask(c);
             return;
@@ -86,6 +92,7 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         if (Desk.Seconds <= 0 || (_left -= c.Delta) > 0) return;
         c.Say(Texts.TooSlow);
         _wrong++;
+        _attention = Math.Max(0, _attention - 0.2);
         Advance(c);
     }
 
@@ -104,14 +111,27 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
             Complete(quick ? Desk.PayBase + Desk.PerRight : gone ? Desk.PayBase : Desk.PayBase / 2, (quick ? Desk.TipAll : 0) + HelpTip, quick, gone ? Texts.GroupGone : Texts.GroupBored);
             return;
         }
-        if (choice == _shown.IndexOf(set[_order[_q]].Right)) { _right++; c.Say(Texts.Correct); }
-        else { _wrong++; c.Say(Texts.Wrong); }
+        if (choice == _shown.IndexOf(set[_order[_q]].Right))
+        {
+            _right++;
+            _attention = Math.Min(1, _attention + 0.2);
+            if (_left >= (Desk.Seconds - Desk.SecondsPerLevel * c.LevelPart) / 2) _fast++;
+            c.Say(Texts.Correct);
+        }
+        else
+        {
+            _wrong++;
+            _attention = Math.Max(0, _attention - 0.1);
+            c.Say(Texts.Wrong);
+        }
         Advance(c);
     }
 
     private void Advance(RunContext c)
     {
         if (Desk.MaxWrong > 0 && _wrong >= Desk.MaxWrong) { Fail(Texts.TooManyWrong); return; }
+        // a group that loses all interest walks off to a terrace
+        if (Desk.Attention && _attention <= 0) { Fail(Texts.GroupBored); return; }
         if (++_q < _order.Count) { Ask(c); return; }
         var right = _right;
         // a second juror: one wrong answer is forgiven
@@ -119,7 +139,10 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         var all = right >= _order.Count;
         // the verdict of the desk: all right, one short, or worse
         var verdict = verdicts is { Length: > 0 } ? new TextKey(verdicts[Math.Min(verdicts.Length - 1, Math.Max(0, _order.Count - right))]) : all ? Texts.DoneClean : Texts.Done;
-        Complete(Desk.PayBase + Desk.PerRight * right, (all ? Desk.TipAll : 0) + HelpTip, all, verdict);
+        // a tour is paid per stop whatever was told; its tip is what is left of the attention
+        var pay = Desk.PayBase + Desk.PerRight * (Desk.Attention ? _order.Count : right);
+        var tip = (Desk.Attention ? _attention * Desk.TipAll : all ? Desk.TipAll + (c.Streak >= 2 ? Desk.StreakTip : 0) : 0) + Desk.FastTip * _fast;
+        Complete(pay, tip + HelpTip, all, verdict);
     }
 
     protected override bool CanHelp(RunContext c, PlayerId helper) => _asking && HelperNear(c, helper, _target);
@@ -129,6 +152,7 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         view.Goal = _asking ? Texts.Answer : Texts.GoThere;
         view.Marker = _asking ? null : _target;
         (view.Done, view.Total) = (Desk.Score ? _poging : _q, Desk.Score ? 3 : _order.Count);
+        if (Desk.Attention) view.Quality = _attention;
         var q = set[_order[Math.Min(_q, _order.Count - 1)]];
         if (q.Facts is { } facts && !_asking)
             foreach (var f in facts) view.Facts.Add(new TextKey(f));

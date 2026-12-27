@@ -20,6 +20,16 @@ public sealed class ProvinceSideJobWorld(WorldIndex index, Func<double> hour, Fu
     public bool Rain => rain();
     public int JobLevel(PlayerId player, string job) => level(player, job);
 
+    public Func<PlayerId, (double Heading, double Speed)?>? Rig { get; init; }
+    public bool HasRigs => Rig is not null;
+
+    public bool TryRig(PlayerId player, out double heading, out double speed)
+    {
+        var rig = Rig?.Invoke(player);
+        (heading, speed) = rig ?? default;
+        return rig is not null;
+    }
+
     public WorldPos StreetPoint(WorldPos near, double min, double max, DeterministicRandom random)
     {
         _ring.Clear();

@@ -129,6 +129,8 @@ public sealed class PaperRun(SideJobDef def) : JobRun(def)
             else if (view.Marker is null) view.Marker = _houses[i];
             else view.Dots.Add(new SideJobMarker(_houses[i], Texts.PaperDeliver));
         }
+        for (var i = 0; i < _houses.Count; i++) view.Props.Add(new SideJobProp(SideJobPropKind.Letterbox, _houses[i]));
+        if (_container is { } paper) view.Props.Add(new SideJobProp(SideJobPropKind.PaperBin, paper));
         if (_container is { } bin) view.Dots.Add(new SideJobMarker(bin, Texts.PaperBinMarker));
     }
 }

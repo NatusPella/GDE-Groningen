@@ -184,6 +184,8 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         into.Facts.Clear();
         into.Options.Clear();
         into.Dots.AddRange(from.Dots);
+        into.Props.Clear();
+        into.Props.AddRange(from.Props);
         into.Facts.AddRange(from.Facts);
         into.Options.AddRange(from.Options);
         (into.Shift, into.Job, into.Leader, into.Goal, into.Marker) = (from.Shift, from.Job, from.Leader, from.Goal, from.Marker);
