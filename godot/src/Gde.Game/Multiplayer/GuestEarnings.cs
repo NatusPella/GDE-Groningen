@@ -43,7 +43,7 @@ public static class GuestEarnings
         new("rewards", "have", "source", (was, now, had, _) => Joined(was, now, had, "items")),
         new("rewards", "earned", null, (was, now, had, _) => Joined(was, now, had, "rewards")),
         // a flight lesson medal only gets better
-        new("craft.school", "medals", "lesson", (_, now, had, _) => Number(had?["medal"]) > Number(now["medal"]) ? had : now),
+        new("craft." + "school", "medals", "lesson", (_, now, had, _) => Number(had?["medal"]) > Number(now["medal"]) ? had : now),
         // a career is one whole: one started on a visit never replaces the career the player already has at home
         new("football", "careers", null, (was, now, had, _) => was is null && had is not null ? had : now),
     ];

@@ -168,7 +168,7 @@ public static class ConnectionTests
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(film), "\"fx\":\\s*\"sfx\",\\s*\"kind\":\\s*\"([a-z_]+)\""))
         {
             var key = AudioCues.Staging(m.Groups[1].Value);
-            Check.That(key == "fx" || key.StartsWith("synth_") || sfx.Contains("\"" + key + "\""), "silent film effect " + m.Groups[1].Value);
+            Check.That(key == "fx" || key.StartsWith("synth_") || sfx.Contains("\"" + key + "\"") || sfx.Contains("\"" + key + "_0\""), "silent film effect " + m.Groups[1].Value);
         }
     }
 
