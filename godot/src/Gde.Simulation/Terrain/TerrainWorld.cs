@@ -167,6 +167,27 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return count;
     }
 
+    /// <summary>
+    /// The two ends of the ways through a landmark (<see cref="LandmarkWays"/>): open for walkers and bikes, shut for cars
+    /// (game/js/museumplan.js: the rooms with bikes).
+    /// </summary>
+    public int Gates(double x, double y, double radius, Span<Obstacle> found)
+    {
+        var count = 0;
+        foreach (var way in LandmarkWays.All)
+        foreach (var end in (ReadOnlySpan<int>)[0, way.Points.Length - 1])
+        {
+            var at = way.Points[end];
+            var next = way.Points[end == 0 ? 1 : end - 1];
+            if (Math.Abs(at.X - x) > radius + way.Half + 1 || Math.Abs(at.Y - y) > radius + way.Half + 1 || count == found.Length) continue;
+            double dx = next.X - at.X, dy = next.Y - at.Y, length = Math.Sqrt(dx * dx + dy * dy);
+            double sx = -dy / length * (way.Half + 0.4), sy = dx / length * (way.Half + 0.4);
+            if (Distance2(at.X - sx, at.Y - sy, at.X + sx, at.Y + sy, x, y) <= radius * radius)
+                found[count++] = new Obstacle(at.X - sx, at.Y - sy, at.X + sx, at.Y + sy);
+        }
+        return count;
+    }
+
     /// <summary>True when the straight line from a to b crosses no wall.</summary>
     public bool Clear(double ax, double ay, double bx, double by)
     {

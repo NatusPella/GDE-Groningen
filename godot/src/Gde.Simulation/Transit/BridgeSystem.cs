@@ -7,7 +7,7 @@ namespace Gde.Transit;
 public enum BridgeState : byte { Closed, Warn, Booms, Clear, Opening, Open, Closing, Up }
 
 /// <summary>A movable bridge: the two ends of its span along the road.</summary>
-public sealed record BridgeSpan(long Id, double Ax, double Ay, double Bx, double By, double HalfWidth, string Name = "");
+public sealed record BridgeSpan(long Id, double Ax, double Ay, double Bx, double By, double HalfWidth, string Name = "", string Kind = "bascule", string Category = "");
 
 /// <summary>A boat that may need a bridge. Heading in radians, x east and y south; speed in m/s.</summary>
 public readonly record struct BoatPose(long Id, double X, double Y, double Heading, double Speed, double HalfLength, bool NeedsOpening);

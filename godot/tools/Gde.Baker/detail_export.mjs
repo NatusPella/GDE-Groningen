@@ -2,7 +2,7 @@
 // (format: Details.cs): platforms, level crossings, rail decks, road barriers, horeca fronts, parking lots, garages,
 // landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, the shipyard, airfields, ticket machines,
-// signals, padel courts, disc golf, skatepark, the Paddepoel roof and the sea.
+// signals, padel courts, disc golf, skatepark, the Paddepoel roof, football fields, water spots and the sea.
 //   node detail_export.mjs <built world directory> <output file> [--city] [--only=name,name]
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
@@ -210,6 +210,22 @@ function capture(root, opts = {}) {
   walk(root);
 }
 
+/** A flat piece of a pitch, cut small so that every corner can lie on the terrain, a little above it, and wound to look up. */
+function drape([a, b, c], colour) {
+  const [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]].sort(
+    (e, f) => Math.hypot(f[1][0] - f[0][0], f[1][2] - f[0][2]) - Math.hypot(e[1][0] - e[0][0], e[1][2] - e[0][2]),
+  )[0];
+  if (Math.hypot(q[0] - p[0], q[2] - p[2]) > 8) {
+    const m = p.map((v, k) => (v + q[k]) / 2);
+    drape([p, m, r], colour);
+    drape([m, q, r], colour);
+    return;
+  }
+  const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
+  // the lines stay above the mown stripes
+  triangle(NEAR, FOLLOW, (up ? [a, b, c] : [a, c, b]).flatMap(([x, y, z]) => [x, y > 0.06 ? y + 0.05 : y + 0.02, z]), colour);
+}
+
 /** A flat four-cornered face, seen from the side the corners turn counter-clockwise to. */
 function quad(layer, mode, a, b, c, d, hex) {
   triangle(layer, mode, [...a, ...b, ...c], fromHex(hex));
@@ -399,6 +415,11 @@ const quays = await js('quaywalls.js');
 const { buildSignIndex } = await js('streetsigns.js');
 const platesDone = new Set(), platformsDone = new Set();
 const { buildPerrons3D } = await js('perrons3d.js');
+const { bouwVeldLagen } = await js('soccerfieldmesh.js');
+const pitches = json('voetbalvelden.json').velden;
+const waterplek = await js('waterplekken.js');
+const { dropWaterParts } = await js('propfilter.js');
+const waterSpots = json('waterplekken.json').plekken;
 
 const BOXES = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), cone: new THREE.ConeGeometry(1, 1, 8) };
 const seaEdges = [];
@@ -600,6 +621,45 @@ for (const [bi, bj] of blocks.values()) {
     }
   });
 
+  // every football field (soccerfield3d.js): mown stripes and lines, goals, flags, dugouts and fence; the nets stay out.
+  // The turf lies on the terrain: the game lays a field flat and lifts its players, here the walkers stay on the ground.
+  await part('pitches', () => {
+    for (const v of pitches) {
+      if (!inside(v.x, v.y)) continue;
+      const layers = bouwVeldLagen([v], () => 0, { x: v.x, y: v.y });
+      for (const name of ['turf', 'props']) {
+        const { pos, col, idx } = layers[name];
+        for (let i = 0; i + 2 < idx.length; i += 3) {
+          const c = 3 * idx[i];
+          const colour = packed(col[c], col[c + 1], col[c + 2]);
+          const [p, q, r] = [0, 1, 2].map((k) => [pos[3 * idx[i + k]], pos[3 * idx[i + k] + 1], pos[3 * idx[i + k] + 2]]);
+          if (name === 'turf') drape([p, q, r], colour);
+          else {
+            // the game draws both sides
+            triangle(DETAIL, GROUND, [...p, ...q, ...r], colour);
+            triangle(DETAIL, GROUND, [...p, ...r, ...q], colour);
+          }
+        }
+      }
+      counts.soccerFields = (counts.soccerFields || 0) + 1;
+    }
+  });
+
+  // harbours, sluices, bridge towers, lighthouses and sea works (waterplekken3d.js), standing at the water's height
+  await part('waterspots', () => {
+    for (const p of waterSpots) {
+      if (!inside(p.x, p.y)) continue;
+      counts.waterSpotPlaces = (counts.waterSpotPlaces || 0) + 1;
+      for (const q of dropWaterParts(waterplek.partsToWorld(p), map, p)) {
+        const m = new THREE.Mesh(BOXES[q.s], new THREE.MeshBasicMaterial({ color: q.c }));
+        m.position.set(q.x, WATER_Y + q.y + q.h / 2, q.z);
+        m.rotation.y = q.ry;
+        m.scale.set(q.w, q.h, q.d);
+        capture(m, { layer: q.h > 4 ? NEAR : DETAIL, mode: ABSOLUTE });
+      }
+    }
+  });
+
   // street name plates on the corner facades; the names painted on the road where no facade stands are not exported
   await part('streetnames', () => {
     for (const s of buildSignIndex(map)) {
@@ -686,6 +746,8 @@ totals.source = {
   barriers: places((await js('roadclosures.js')).closureBars(), (b) => [b.x, b.y]),
   sluices: places(sluices.getSluizen(), (k) => [k.x, k.y]),
   streekPlaces: places(streekSpots, (p) => [p.x, p.y]),
+  soccerFields: places(pitches, (v) => [v.x, v.y]),
+  waterSpots: places(waterSpots, (p) => [p.x, p.y]),
   turbines: cityOnly ? 0 : (T.land?.turbines || []).length,
   pylons: cityOnly ? 0 : (T.land?.pylons || []).length,
 };

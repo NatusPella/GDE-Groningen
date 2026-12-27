@@ -172,9 +172,10 @@ public sealed class TransitData
                     if (points.Length > 1) tracks.Add([.. points.Select(p => (p.X, p.Y))]);
                 }
             if (!tables.TryGetValue(Gdt.Roads, out var roads)) continue;
+            var kinds = MovableDecks.Kinds(roads);
             for (var r = 0; r < roads.Rows; r++)
             {
-                if (roads.Get("movable", r) is null or false || roads.Get("bridge", r) is null or false) continue;
+                if (kinds[r] == "") continue;
                 var points = roads.Points("pts", r);
                 if (points.Length < 2) continue;
                 Point a = points[0], b = points[^1];
@@ -184,7 +185,7 @@ public sealed class TransitData
                 var half = roads.Number("width", r, 4) / 2 + (wide ? 1.8 : 0.15);
                 // the id follows from the place, so saves and other players agree on it
                 (long, long) key = ((long)Math.Round(x), (long)Math.Round(y));
-                bridges.TryAdd(key, new BridgeSpan((key.Item1 + 1_000_000) * 4_000_000 + key.Item2 + 1_000_000, a.X, a.Y, b.X, b.Y, half, roads.Text("name", r)));
+                bridges.TryAdd(key, new BridgeSpan((key.Item1 + 1_000_000) * 4_000_000 + key.Item2 + 1_000_000, a.X, a.Y, b.X, b.Y, half, roads.Text("name", r), kinds[r], roads.Text("cat", r)));
             }
         }
     }

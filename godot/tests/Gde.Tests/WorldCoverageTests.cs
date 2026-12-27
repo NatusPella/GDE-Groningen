@@ -124,14 +124,14 @@ public static class WorldCoverageTests
         foreach (var (data, made) in new[]
         {
             ("businesses", "businesses"), ("platformRows", "platformRows"), ("crossings", "crossingSpots"), ("barriers", "barrierSpots"),
-            ("sluices", "sluiceSpots"), ("turbines", "turbines"), ("pylons", "pylons"),
+            ("sluices", "sluiceSpots"), ("turbines", "turbines"), ("pylons", "pylons"), ("soccerFields", "soccerFields"), ("waterSpots", "waterSpotPlaces"),
         })
             Check.That(Made(made) >= source.GetProperty(data).GetInt32(), $"{data}: {Made(made)} of {source.GetProperty(data).GetInt32()}");
         // city parks and doubled platforms of the list are left out by the game as well
         var places = source.GetProperty("streekPlaces").GetInt32();
         Check.That(Made("landSpotPlaces") >= places * 85 / 100, $"landSpotPlaces: {Made("landSpotPlaces")} of {places}");
         string[] parts = ["platforms", "barriers", "paddepoel", "shipyard", "signals", "horeca", "parking", "landspots", "garages",
-            "padel", "sluices", "quays", "atmosphere", "streetPlates", "parkedBikes"];
+            "padel", "sluices", "quays", "atmosphere", "streetPlates", "parkedBikes", "pitches", "waterspots"];
         if (province) parts = [.. parts, "crossings", "machines", "discgolf", "skatepark", "airfields", "farprops", "sea", "sandFlats"];
         var absent = parts.Where(p => Made(p) == 0).ToList();
         Check.That(absent.Count == 0, $"nothing exported for: {string.Join(", ", absent)}");

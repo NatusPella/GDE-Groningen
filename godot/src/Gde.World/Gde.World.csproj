@@ -1,1 +1,6 @@
-<Project Sdk="Microsoft.NET.Sdk" />
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- the corrections of single bridges are the JavaScript game's own file -->
+    <EmbeddedResource Include="../../../game/bridge_fixes.json" LogicalName="bridge_fixes.json" />
+  </ItemGroup>
+</Project>

@@ -74,7 +74,7 @@ internal sealed partial class TileBaker
             var ring = Clean(Ring(points));
             if (ring.Count < 3) continue;
             var (min, max) = Bounds(ring);
-            var top = t.Get("landmark", row) is true ? float.MaxValue : MathF.Max(2.4f, (float)t.Number("h", row, 2) * Storey) + (float)t.Number("lift", row, 0);
+            var top = t.Text("landmark", row) != "" ? float.MaxValue : MathF.Max(2.4f, (float)t.Number("h", row, 2) * Storey) + (float)t.Number("lift", row, 0);
             var neighbour = new Neighbour(row, ring, min, max, top);
             for (var x = (int)MathF.Floor(min.X / 40); x <= (int)MathF.Floor(max.X / 40); x++)
             for (var y = (int)MathF.Floor(min.Y / 40); y <= (int)MathF.Floor(max.Y / 40); y++)
@@ -168,7 +168,7 @@ internal sealed partial class TileBaker
         levels = MathF.Min(levels, limits.Wall / Storey);
         var lift = (float)t.Number("lift", row, 0);
         var archetype = listed?.Archetype ?? BuildingRules.ArchetypeOf(type, levels);
-        var landmark = t.Get("landmark", row) is true;
+        var landmark = t.Text("landmark", row) != "";
         var site = type == "construction" && area > 1500;
         var houseboat = archetype == Archetype.Houseboat;
 
