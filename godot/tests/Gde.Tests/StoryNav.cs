@@ -10,11 +10,17 @@ public sealed class StoryNav(TerrainWorld terrain)
 {
     private readonly Obstacle[] _walls = new Obstacle[8];
 
+    /// <summary>Extra room a boat keeps from the bank.</summary>
+    public double Margin { get; set; }
+
+    private bool Wide(double x, double y) => Margin <= 0 || terrain.Floatable(x + Margin, y) && terrain.Floatable(x - Margin, y)
+        && terrain.Floatable(x, y + Margin) && terrain.Floatable(x, y - Margin);
+
     public bool Passable(double x, double y, StoryNavMode mode) => mode switch
     {
         StoryNavMode.Foot => terrain.CanStand(x, y, terrain.GroundHeight(x, y)),
         StoryNavMode.Car => terrain.SurfaceAt(x, y) is not (Surface.Water or Surface.OpenWater) && terrain.Obstacles(x, y, 1.4, _walls) == 0,
-        _ => terrain.Floatable(x, y) && terrain.Obstacles(x, y, 1.6, _walls) == 0,
+        _ => terrain.Floatable(x, y) && Wide(x, y) && terrain.Obstacles(x, y, 1.6, _walls) == 0,
     };
 
     private bool Edge(double ax, double ay, double bx, double by, StoryNavMode mode) => mode switch

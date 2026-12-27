@@ -54,7 +54,7 @@ public sealed class StoryDriver(TerrainWorld terrain)
         var distance = Math.Sqrt((x - v.X) * (x - v.X) + (y - v.Y) * (y - v.Y));
         var from = (v.X, v.Y);
         _path = [];
-        if (mode == StoryNavMode.Car && distance > 250)
+        if (mode == StoryNavMode.Car && distance > 300)
         {
             _router ??= ProvinceRouter.Load(WorldIndex.Open(Check.World()));
             if (_router.Find(new(v.X, v.Y), new(x, y), TravelMode.Car) is { } route)
@@ -70,7 +70,11 @@ public sealed class StoryDriver(TerrainWorld terrain)
             }
         }
         if (mode == StoryNavMode.Boat && distance > 1200) cell = 10;
-        if (_nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000) is { } last) _path.AddRange(last);
+        _nav.Margin = mode == StoryNavMode.Boat ? 7 : 0;
+        var found = _nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000);
+        _nav.Margin = 0;
+        found ??= _nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000);
+        if (found is { } last) _path.AddRange(last);
         else if (_path.Count == 0) _path.Add((x, y));
     }
 }

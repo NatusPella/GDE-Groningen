@@ -64,7 +64,8 @@ board('M10', start('M10', 'quad'));
 board('M11', car('rubberboot', -18075, -12902, 2.8));
 board('M14', start('M14', 'knakker'));
 board('M15', car('kist', 30056.2, 1501.9, 1.3));
-board('M17', car('sloep', 19357.2, 17799.4, -1.2));
+// in the middle of the canal: a boat with its bow on the bank cannot move
+board('M17', car('sloep', 19352, 17799.4, -1.33));
 board('M22', start('M22', 'escapade'));
 board('M23', start('M23', 'bakwagen'));
 board('M26', start('M26', 'bakwagen', 6));

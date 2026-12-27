@@ -207,13 +207,14 @@ public sealed partial class VehicleSystem
         }
     }
 
-    private bool Water(double x, double y) => world.Floatable(x, y);
+    /// <summary>Water with nothing over it, for whatever drives: a bridge is dry.</summary>
+    private bool Water(double x, double y) => world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
 
     /// <summary>A boat belongs on the water: at the shore it stops and bounces back.</summary>
     private void StayAfloat(Vehicle v, double fromX, double fromY, double fromHeading)
     {
         double c = Math.Cos(v.Heading) * v.Spec.Length / 2, s = Math.Sin(v.Heading) * v.Spec.Length / 2;
-        if (Water(v.X, v.Y) && Water(v.X + c, v.Y + s) && Water(v.X - c, v.Y - s)) return;
+        if (world.Floatable(v.X, v.Y) && world.Floatable(v.X + c, v.Y + s) && world.Floatable(v.X - c, v.Y - s)) return;
         (v.X, v.Y, v.Heading) = (fromX, fromY, fromHeading);
         v.Speed *= -0.25;
         v.DriftX = v.DriftY = v.Spin = 0;

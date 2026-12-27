@@ -41,6 +41,10 @@ public static class StoryRealWorldTests
                     model = vehicle.Model;
                     if (vehicle is { X: { } vx, Y: { } vy } && vehicle.Model is not ("kist" or "wiekenwubbo"))
                         Need(where + " vehicle " + model, vx, vy, 2, ModeOf(model));
+                    // a boat with its bow or stern on the bank cannot move at all
+                    if (ModeOf(vehicle.Model) == StoryNavMode.Boat && vehicle is { X: { } bx, Y: { } by })
+                        foreach (var d in new[] { -3.0, 0, 3 })
+                            if (!terrain.Floatable(bx + Math.Cos(vehicle.Heading) * d, by + Math.Sin(vehicle.Heading) * d)) bad.Add($"{where}: {vehicle.Model} is aground");
                 }
                 if (task?.Warp is not null) model = null;
                 // inside an opened building the walls are no obstacle

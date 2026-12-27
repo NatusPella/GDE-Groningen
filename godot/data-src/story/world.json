@@ -82,9 +82,9 @@
    "type": "board",
    "vehicle": {
     "model": "sloep",
-    "x": 19357.2,
+    "x": 19352,
     "y": 17799.4,
-    "heading": -1.2
+    "heading": -1.33
    }
   },
   "M22:4": {
