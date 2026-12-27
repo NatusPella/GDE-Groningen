@@ -17,6 +17,11 @@ export async function bakeHalls(ROOT, WORLD, cityIndex, OUT) {
   const { loadTiles } = await at('scripts/world/prop_conflict_audit.mjs');
   const plan = await js('interieurplan.js');
   const { buildInteriorOf } = await js('interieur3d.js');
+  const { detailOf } = await at('godot/tools/interior-bake/halldetail.mjs');
+  const { GeoBuilder } = await js('pixelart3d.js');
+  const museum3d = await js('museum3d.js');
+  const THREE = await import('three');
+  const tools = { GeoBuilder, THREE, at: museum3d.at, G_SOLID: museum3d.G_SOLID, G_LAMP: museum3d.G_LAMP, interiorMat: museum3d.interiorMat, lampMat: museum3d.lampMat };
   const { buildMuseumInterior } = await js('museum3d.js');
   const museum = await js('museumplan.js');
 
@@ -32,7 +37,12 @@ export async function bakeHalls(ROOT, WORLD, cityIndex, OUT) {
   }
 
   const halls = [];
-  for (const b of plan.attachInteriorPlans(buildings)) halls.push({ id: b.interior.id, rooms: b.interior.rooms, signs: b.interior.signs || [], group: buildInteriorOf(b) });
+  for (const b of plan.attachInteriorPlans(buildings)) {
+    const { id, rooms } = b.interior, signs = [...(b.interior.signs || [])], group = buildInteriorOf(b);
+    const detail = detailOf(id, rooms, signs, tools);
+    if (detail) group.add(detail);
+    halls.push({ id, rooms, signs, group });
+  }
   museum.attachMuseumPlan(buildings);
   const mb = buildings.find((b) => b.rooms === museum.MUSEUM_ROOMS);
   if (mb) halls.push({ id: 'groningermuseum', rooms: museum.MUSEUM_ROOMS, signs: [], group: buildMuseumInterior(mb) });

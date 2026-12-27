@@ -16,6 +16,12 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
     };
 
+    private static readonly StandardMaterial3D Board = new()
+    {
+        AlbedoColor = new Color("27323a"),
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+    };
+
     private readonly Dictionary<string, (Hall Hall, Node3D Node)> _built = [];
 
     private const int MostCuts = 32;
@@ -106,11 +112,19 @@ public sealed partial class HallsView(HallSet halls, Func<double, double, double
         }
         foreach (var sign in hall.Signs)
         {
+            var turn = new Vector3(0, Mathf.Atan2((float)sign.FaceX, (float)sign.FaceY), 0);
+            // the board behind the letters, so that they read on any wall
+            node.AddChild(new MeshInstance3D
+            {
+                Mesh = new QuadMesh { Size = new Vector2((float)sign.Width, (float)sign.Width / 4), Material = Board },
+                Position = new Vector3((float)(sign.X - sign.FaceX * 0.01), (float)sign.Height, (float)(sign.Y - sign.FaceY * 0.01)),
+                Rotation = turn,
+            });
             node.AddChild(new Label3D
             {
                 Text = sign.Text,
                 Position = new Vector3((float)sign.X, (float)sign.Height, (float)sign.Y),
-                Rotation = new Vector3(0, Mathf.Atan2((float)sign.FaceX, (float)sign.FaceY), 0),
+                Rotation = turn,
                 PixelSize = (float)sign.Width / 600,
                 FontSize = 48,
                 OutlineSize = 8,
