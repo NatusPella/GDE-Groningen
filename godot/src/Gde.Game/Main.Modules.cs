@@ -239,7 +239,7 @@ public partial class Main
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
-            Paused = () => !_ready || !Online && (_hud?.MenuOpen ?? false)
+            Paused = () => !_ready || (_lan?.InLobby ?? false) || !Online && (_hud?.MenuOpen ?? false)
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
@@ -307,7 +307,7 @@ public partial class Main
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
         TellRoadRage();
-        _input.Suppressed = _hud.MenuOpen || _photo.Active;
+        _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
         _cameraYaw += lookYaw;
@@ -326,7 +326,7 @@ public partial class Main
         _craft!.Refresh(Focus, _originX, _originY);
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
-        var screen = (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null;
+        var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
