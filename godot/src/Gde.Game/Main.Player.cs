@@ -162,6 +162,7 @@ public partial class Main
         _car.Position = Scene(_x, _y, _z);
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
+        if (TestCamera()) return;
         if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
         _camera.Fov = _fov;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))

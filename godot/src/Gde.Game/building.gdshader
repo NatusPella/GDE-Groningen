@@ -215,11 +215,67 @@ void fragment() {
         rough = 1.0;
     } else if (surface == 8 || surface == 9) {
         colour *= 0.9 + 0.2 * noise(p.xz * 3.0) * close_up;
+        if (surface == 8 && style > 0) {
+            // road asphalt: aggregate, worn patches and fine cracks
+            float fine = clamp(1.4 - length(fwidth(p.xz)) * 14.0, 0.0, 1.0);
+            colour *= 0.88 + 0.24 * noise(p.xz * 0.07);
+            colour *= 1.0 + ((noise(p.xz * 38.0) - 0.5) * 0.3 + step(0.8, noise(p.xz * 27.0 + 7.0)) * 0.25) * fine;
+            colour *= 1.0 - smoothstep(0.55, 0.85, noise(p.xz * 0.23 + 20.0)) * 0.08;
+            float vein = noise(p.xz * 0.6 + vec2(noise(p.xz * 1.9), noise(p.xz * 1.9 + 9.0)) * 0.8);
+            colour *= 1.0 - (1.0 - smoothstep(0.002, 0.005, abs(vein - 0.5))) * smoothstep(0.66, 0.78, noise(p.xz * 0.05 + 11.0)) * fine * 0.3;
+        }
         if (surface == 9) {
             float dash = step(abs(UV.y), 0.07) * step(fract(UV.x / 9.0), 0.33);
             colour = mix(colour, vec3(0.7), dash * clamp(1.4 - fwidth(UV.y) * 6.0, 0.0, 1.0));
         }
         rough = 0.85;
+    } else if (surface == 10 && style == 1) {
+        // street bricks of 21 x 10.5 cm in herringbone (keperverband)
+        vec2 kp = p.xz / 0.105;
+        vec2 kc = floor(kp);
+        float kd = mod(kc.x - kc.y, 4.0);
+        vec2 at, size, id;
+        if (kd < 1.5) {
+            float left = kc.y + 4.0 * floor((kc.x - kc.y) / 4.0);
+            at = vec2((kp.x - left) * 0.5, kp.y - kc.y);
+            size = vec2(2.0, 1.0);
+            id = vec2(left, kc.y);
+        } else {
+            float bottom = kd > 2.5 ? kc.y : kc.y - 1.0;
+            at = vec2(kp.x - kc.x, (kp.y - bottom) * 0.5);
+            size = vec2(1.0, 2.0);
+            id = vec2(kc.x + 500.0, bottom);
+        }
+        vec2 edge = min(at, 1.0 - at) * size * 0.105;
+        float pixel = length(fwidth(p.xz));
+        float joint = 1.0 - smoothstep(0.004, 0.004 + pixel, min(edge.x, edge.y));
+        float tone = hash21(id);
+        float shown = clamp(1.6 - pixel * 14.0, 0.0, 1.0);
+        colour *= 0.88 + 0.24 * noise(p.xz * 0.09);
+        colour *= mix(1.0, (0.8 + 0.4 * tone) * (1.0 - 0.45 * joint), shown);
+        colour = mix(colour, colour * vec3(0.7, 0.72, 0.82), step(0.93, hash21(id + 7.7)) * shown);
+        rough = 0.9;
+    } else if (surface == 10 && style == 2) {
+        // pavement flags of 30 x 30 cm
+        vec2 q = p.xz / 0.3;
+        vec2 edge = min(fract(q), 1.0 - fract(q)) * 0.3;
+        float pixel = length(fwidth(p.xz));
+        float joint = 1.0 - smoothstep(0.004, 0.004 + pixel, min(edge.x, edge.y));
+        float tone = hash21(floor(q));
+        float shown = clamp(1.6 - pixel * 7.0, 0.0, 1.0);
+        colour *= 0.86 + 0.28 * noise(p.xz * 0.13);
+        colour *= mix(1.0, (0.9 + 0.18 * tone) * (1.0 - 0.3 * joint) * (1.0 - 0.14 * step(0.92, hash21(floor(q) + 3.3))), shown);
+    } else if (surface == 10 && style == 3) {
+        // gravel and packed shells
+        float shown = clamp(1.5 - length(fwidth(p.xz)) * 12.0, 0.0, 1.0);
+        colour *= 0.85 + 0.3 * noise(p.xz * 0.4);
+        colour *= 1.0 + ((hash21(floor(p.xz * 40.0)) - 0.5) * 0.55 + (noise(p.xz * 12.0) - 0.5) * 0.35) * shown;
+        rough = 0.97;
+    } else if (surface == 10 && style == 4) {
+        // concrete slabs with a joint every five metres
+        colour *= 0.9 + 0.2 * noise(p.xz * 0.5) + (noise(p.xz * 20.0) - 0.5) * 0.12 * close_up;
+        float joint = step(fract((p.x + p.z) / 5.0), 0.006) + step(fract((p.x - p.z) / 5.0), 0.006);
+        colour *= 1.0 - 0.3 * min(joint, 1.0) * close_up;
     } else if (surface == 10) {
         vec2 stones = p.xz / vec2(0.42, 0.21);
         stones.x += mod(floor(stones.y), 2.0) * 0.5;

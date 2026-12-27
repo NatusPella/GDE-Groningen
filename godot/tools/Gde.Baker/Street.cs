@@ -57,6 +57,15 @@ internal sealed partial class TileBaker
                 foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
                     Geometry.Slope(mesh, Geometry.At(at + ramp * sign - side, low), Geometry.At(at + top * sign + side, high), Geometry.At(at + top * sign - side, high), Table);
                 Geometry.Quad(mesh, Geometry.At(at - top - side, high), Geometry.At(at + top - side, high), Geometry.At(at + top + side, high), Geometry.At(at - top + side, high), Vector3.UnitY, Table);
+                // white teeth up both ramps
+                var unit = across;
+                foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+                    for (var s = 0.3f - work.Length / 2; s + 0.6f <= work.Length / 2; s += 1.1f)
+                    {
+                        var foot = at + ramp * sign;
+                        var tip = Vector2.Lerp(foot, at + top * sign, 0.85f) + unit * (s + 0.3f);
+                        Geometry.Slope(mesh, Geometry.At(foot + unit * s, low + 0.006f), Geometry.At(foot + unit * (s + 0.6f), low + 0.006f), Geometry.At(tip, float.Lerp(low, high, 0.85f) + 0.006f), Paint);
+                    }
                 break;
             }
             case "gantry":

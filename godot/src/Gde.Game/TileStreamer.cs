@@ -584,7 +584,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var width = _letters[(sign.Text, sign.Height, sign.Color)].Width;
         var squeeze = width > sign.MaxWidth ? sign.MaxWidth / width : 1;
-        var basis = new Basis(Vector3.Up, sign.Yaw) * Basis.FromScale(new Vector3(squeeze, 1, 1));
+        // paint on the road lies flat and keeps its shape when it has to shrink
+        var flat = sign.Color >> 24 == SignInk.Flat;
+        var basis = new Basis(Vector3.Up, sign.Yaw) * (flat ? new Basis(Vector3.Right, -Mathf.Pi / 2) * Basis.FromScale(new Vector3(squeeze, squeeze, 1))
+            : Basis.FromScale(new Vector3(squeeze, 1, 1)));
         return Place(cell.X, cell.Y) * new Transform3D(basis, new Vector3(sign.X, sign.Y, sign.Z));
     }
 

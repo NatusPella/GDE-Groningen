@@ -177,8 +177,8 @@ internal sealed partial class TileBaker
         foreach (var road in _roads)
         {
             if (!road.Draw || road.Tunnel || road.Category is not ("major" or "normal" or "minor" or "cycle")) continue;
-            var paved = road.Paving is "paving_stones" or "sett" or "cobblestone" || road.Type == "living_street";
-            var surface = road.Category switch { "cycle" => 0.04f, "minor" => 0.05f, "normal" => 0.06f, _ => 0.07f };
+            var paved = road.Surface is not (Pavement.Asphalt or Pavement.Concrete) || road.Type == "living_street";
+            var surface = Layer(road);
             var path = new Path(road, Sides(road.Points), surface);
             float a = 0.5f, b = path.Length - 0.5f, hw = road.Half;
             if (b <= a) continue;
@@ -237,7 +237,8 @@ internal sealed partial class TileBaker
         for (var k = 0; k < 2 && plan.Edge != LineStyle.None; k++)
         {
             var offset = (k == 0 ? 1 : -1) * (hw - 0.35f - (strips[k] > 0 && plan.Edge == LineStyle.Dashed ? strips[k] - 0.25f : 0));
-            if (plan.Edge == LineStyle.Solid) Strip(path, a, b, offset, 0.075f, Paint, PaintLift);
+            var wide = road.Type is "motorway" or "motorway_link" or "trunk" or "trunk_link" ? 0.1f : 0.075f;
+            if (plan.Edge == LineStyle.Solid) Strip(path, a, b, offset, wide, Paint, PaintLift);
             else Dashes(path, a, b, offset, 0.06f, 3, 3);
         }
         var divider = float.IsNaN(layout.Divider) ? 0 : layout.Divider;
