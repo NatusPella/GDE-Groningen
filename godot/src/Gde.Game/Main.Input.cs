@@ -61,6 +61,7 @@ public partial class Main
     {
         bool Is(string action) => _input.Pressed(happened, action);
         if (PressExtra(happened)) return;
+        if (_kade!.Press(action => _input.Pressed(happened, action))) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && _interiors!.Press(happened)) return;
         if (WeaponsReady && _combat!.Press(happened)) return;

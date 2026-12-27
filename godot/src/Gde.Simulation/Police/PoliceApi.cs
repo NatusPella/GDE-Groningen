@@ -26,6 +26,9 @@ public interface IPoliceSurroundings
     double Pressure(PlayerId player) => 1;
     bool IsNight => false;
     bool IsCountry(WorldPos where) => false;
+    /// <summary>Open water, where a police boat can sail.</summary>
+    bool IsWater(WorldPos where) => false;
+    double WaterLevel(WorldPos where) => where.Height;
 }
 
 public sealed class OpenSurroundings : IPoliceSurroundings;
@@ -72,7 +75,7 @@ public readonly record struct PoliceStatus(
     int Stars, PolicePhase Phase, WorldPos LastSeen, WorldPos SearchCenter, double SearchRadius,
     double CooldownProgress, double ArrestProgress);
 
-public enum PoliceUnitKind { Patrol, Interceptor, Motor, Foot, Roadblock, Helicopter, Horse }
+public enum PoliceUnitKind { Patrol, Interceptor, Motor, Foot, Roadblock, Helicopter, Horse, Boat }
 
 /// <summary>Read-only picture of one unit, for drawing and networking. Heading in radians, 0 east.</summary>
 public readonly record struct PoliceUnitView(int Id, PoliceUnitKind Kind, PlayerId Target, WorldPos Position, double Heading, double Speed, bool SeesTarget, bool Down = false);
@@ -93,5 +96,8 @@ public static class PoliceText
         WhyMotorway = new("police.why.motorway"), WhyNoEntry = new("police.why.noEntry"), WhySecondWitness = new("police.why.secondShot"),
         FineRedLight = new("police.fine.redLight"), FineWrongWay = new("police.fine.wrongWay"), FinePhone = new("police.fine.phone"),
         FineNoLight = new("police.fine.noLight"), FineTicket = new("police.fine.ticket"), TicketOffer = new("police.ticket.offer"),
-        TicketRefused = new("police.ticket.refused");
+        TicketRefused = new("police.ticket.refused"),
+        WhyCashVan = new("police.why.cashVan"), WhyMoped = new("police.why.moped"), TunedMoped = new("police.moped.tuned"),
+        CashVanOpen = new("police.cashVan.open"), CashVanTaken = new("police.cashVan.taken"), CashVanFull = new("police.cashVan.full"),
+        CashVanLootReason = new("police.cashVan.reason");
 }

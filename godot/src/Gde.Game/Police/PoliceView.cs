@@ -154,6 +154,10 @@ public partial class PoliceView : Node3D
             case PoliceUnitKind.Motor:
                 fleet.Set(id, "stormvogel", ground, unit.Heading, Paint, unit.Speed, lights: VehicleLights.Siren, rider: true, who: new RiderWho(unit.Id, Police: true));
                 return true;
+            case PoliceUnitKind.Boat:
+                // on the water, not on the bed below it
+                fleet.Set(id, "politieboot", new WorldPos(ground.X, ground.Y, unit.Position.Height), unit.Heading, Paint, unit.Speed, lights: VehicleLights.Siren);
+                return true;
             case PoliceUnitKind.Horse:
                 _mounted.Add((unit.Id, ground, unit.Heading));
                 return true;

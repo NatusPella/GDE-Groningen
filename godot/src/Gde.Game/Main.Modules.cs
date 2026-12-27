@@ -47,6 +47,7 @@ public partial class Main
     private InteriorController? _interiors;
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
+    private Kade.KadeController? _kade;
     private SheetScreen? _sheet;
     private RebindScreen? _rebind;
     private Control _sheets = null!;
@@ -131,6 +132,8 @@ public partial class Main
             Waypoint = () => _session.Map.Waypoint(Me), Night = () => _session.Clock.Night,
         };
         AddChild(_craft);
+        _kade = new Kade.KadeController(_session.Kade, Me, Send,
+            (key, value) => _hud.SayText(value is { } v ? string.Format(T(key), v) : T(key)));
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me, T));
         SetupStory();
@@ -364,6 +367,7 @@ public partial class Main
         }
         MapPins(delta);
         _craft!.Refresh(Focus, _originX, _originY);
+        _kade!.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;
         _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);

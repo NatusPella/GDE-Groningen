@@ -15,6 +15,9 @@ public sealed partial class PoliceSystem
     private const double DespawnRange = 260, IdleDespawnRange = 140, IdleLifetime = 30, FootDespawnRange = 140;
     private const double DirectRange = 30, FootStop = 6.5, CarStop = 4, DeployRange = 12, FootCopSpeed = 3.5;
     private const int SpikesFrom = 4;
+    // police.js: a boat from two stars, for whoever is on or beside the water
+    private const int BoatFrom = 2;
+    private const double BoatTop = 9.8, BoatSpawnMin = 60, BoatSpawnMax = 200, BoatDespawnRange = 280, BoatSeeRange = 30, BoatNear = 25;
     private const double RoadblockWake = 14, HeliSpotSpeed = 7.5;
 
     private sealed class Unit
@@ -119,6 +122,7 @@ public sealed partial class PoliceSystem
         var now = Now(context);
         int cars = 0, foot = 0, motors = 0, helis = 0, horses = 0;
         var roadblock = false;
+        var boat = false;
         for (var i = 0; i < _units.Length; i++)
         {
             var u = _units[i];
@@ -132,6 +136,7 @@ public sealed partial class PoliceSystem
                 case PoliceUnitKind.Helicopter: helis++; break;
                 case PoliceUnitKind.Horse: horses++; break;
                 case PoliceUnitKind.Roadblock: roadblock = true; break;
+                case PoliceUnitKind.Boat: boat = true; break;
             }
         }
 
@@ -177,6 +182,64 @@ public sealed partial class PoliceSystem
             Add(PoliceUnitKind.Helicopter, file.Player, new WorldPos(center.X + Math.Cos(angle) * 220, center.Y + Math.Sin(angle) * 220, 30), center);
         }
         if (!roadblock) TryRoadblock(file, player, context);
+        if (!boat && file.Stars >= BoatFrom && now >= file.NextBoat)
+        {
+            file.NextBoat = now + 3;
+            if (ByWater(player.Position) && TryWaterPoint(player.Position, context, out var on)) Add(PoliceUnitKind.Boat, file.Player, on, player.Position);
+        }
+    }
+
+    private bool ByWater(WorldPos at)
+    {
+        if (_surroundings.IsWater(at)) return true;
+        for (var i = 0; i < 8; i++)
+        {
+            var angle = i * Math.Tau / 8;
+            if (_surroundings.IsWater(new WorldPos(at.X + Math.Cos(angle) * BoatNear, at.Y + Math.Sin(angle) * BoatNear, at.Height))) return true;
+        }
+        return false;
+    }
+
+    private bool TryWaterPoint(WorldPos center, SimContext context, out WorldPos at)
+    {
+        for (var attempt = 0; attempt < 24; attempt++)
+        {
+            var angle = context.Random.NextDouble() * Math.Tau;
+            var distance = BoatSpawnMin + context.Random.NextDouble() * (BoatSpawnMax - BoatSpawnMin);
+            var spot = new WorldPos(center.X + Math.Cos(angle) * distance, center.Y + Math.Sin(angle) * distance, center.Height);
+            if (!_surroundings.IsWater(spot) || !FarFromEveryone(spot, BoatSpawnMin, context)) continue;
+            at = new WorldPos(spot.X, spot.Y, _surroundings.WaterLevel(spot));
+            return true;
+        }
+        at = default;
+        return false;
+    }
+
+    // over the water only: straight at the target, else round the bank at the smallest angle that floats
+    private void Sail(Unit u, PlayerFile file, Player player, double distance, SimContext context)
+    {
+        var now = Now(context);
+        var goal = player.Position;
+        if (file.Searching)
+        {
+            if (now >= u.GoalUntil || u.Position.DistanceTo(u.SearchGoal) < 12)
+                (u.SearchGoal, u.GoalUntil) = (SearchPoint(file, context), now + 12);
+            goal = u.SearchGoal;
+        }
+        var wanted = file.Searching ? BoatTop * 0.55 : Math.Clamp((distance - 6) * 0.5, 0, BoatTop);
+        u.Speed += Math.Clamp(wanted - u.Speed, -4 * context.Delta, 3.2 * context.Delta);
+        var step = u.Speed * context.Delta;
+        if (step <= 1e-6) return;
+        var aim = Math.Atan2(goal.Y - u.Position.Y, goal.X - u.Position.X);
+        foreach (var turn in (ReadOnlySpan<double>)[0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4])
+        {
+            double cos = Math.Cos(aim + turn), sin = Math.Sin(aim + turn);
+            if (!_surroundings.IsWater(new WorldPos(u.Position.X + cos * (step + 4), u.Position.Y + sin * (step + 4), u.Position.Height))) continue;
+            var next = new WorldPos(u.Position.X + cos * step, u.Position.Y + sin * step, u.Position.Height);
+            (u.Heading, u.Position) = (aim + turn, new WorldPos(next.X, next.Y, _surroundings.WaterLevel(next)));
+            return;
+        }
+        u.Speed = 0;
     }
 
     private void TryRoadblock(PlayerFile file, Player player, SimContext context)
@@ -264,7 +327,7 @@ public sealed partial class PoliceSystem
                 continue;
             }
             if (file.Stars < Rules.MotorFrom && u.Kind == PoliceUnitKind.Motor && distance > IdleDespawnRange
-                || distance > (u.Kind == PoliceUnitKind.Foot ? FootDespawnRange : DespawnRange))
+                || distance > (u.Kind switch { PoliceUnitKind.Foot => FootDespawnRange, PoliceUnitKind.Boat => BoatDespawnRange, _ => DespawnRange }))
             {
                 u.Active = false;
                 continue;
@@ -285,6 +348,11 @@ public sealed partial class PoliceSystem
                 // a posted officer waits by the block until it is lifted or you are on top of it
                 if (now <= u.Until && distance >= RoadblockWake) continue;
                 u.Guard = false;
+            }
+            if (u.Kind == PoliceUnitKind.Boat)
+            {
+                Sail(u, file, player, distance, context);
+                continue;
             }
             Drive(u, file, player, distance, context);
             if (u.Kind == PoliceUnitKind.Foot) Grab(u, file, player, context);

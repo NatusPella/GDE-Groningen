@@ -22,29 +22,7 @@ public static class TourBoat
 
     public static ServiceLine Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
-        var nodes = document.RootElement.GetProperty("nodes").EnumerateArray().Select(n => (X: n[0].GetDouble(), Y: n[1].GetDouble())).ToArray();
-        var edges = new List<(int To, double Length, List<(double, double)> Points)>[nodes.Length];
-        for (var i = 0; i < nodes.Length; i++) edges[i] = [];
-        foreach (var e in document.RootElement.GetProperty("edges").EnumerateArray())
-        {
-            int a = e[0].GetInt32(), b = e[1].GetInt32();
-            var points = new List<(double, double)>();
-            if (e.GetArrayLength() > 5 && e[5].ValueKind == JsonValueKind.Array)
-            {
-                double x = 0, y = 0;
-                for (var i = 0; i + 1 < e[5].GetArrayLength(); i += 2)
-                {
-                    x += e[5][i].GetDouble();
-                    y += e[5][i + 1].GetDouble();
-                    points.Add((x / 10, y / 10)); // delta encoded decimetres
-                }
-            }
-            var length = e[2].GetDouble();
-            edges[a].Add((b, length, points));
-            var back = Enumerable.Reverse(points).ToList();
-            edges[b].Add((a, length, back));
-        }
+        var (nodes, edges) = Graph(json);
 
         var waypoints = Sights.Select(s => Nearest(nodes, edges, s)).ToList();
         waypoints.Add(waypoints[0]);
@@ -73,7 +51,36 @@ public static class TourBoat
         return new ServiceLine("rondvaart", "R", route, along, Speed, Dwell, Interval);
     }
 
-    private static int Nearest((double X, double Y)[] nodes, List<(int, double, List<(double, double)>)>[] edges, (double X, double Y) p)
+    /// <summary>The water network: the nodes and, per node, the ways out with their points.</summary>
+    internal static ((double X, double Y)[] Nodes, List<(int To, double Length, List<(double, double)> Points)>[] Edges) Graph(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var nodes = document.RootElement.GetProperty("nodes").EnumerateArray().Select(n => (X: n[0].GetDouble(), Y: n[1].GetDouble())).ToArray();
+        var edges = new List<(int To, double Length, List<(double, double)> Points)>[nodes.Length];
+        for (var i = 0; i < nodes.Length; i++) edges[i] = [];
+        foreach (var e in document.RootElement.GetProperty("edges").EnumerateArray())
+        {
+            int a = e[0].GetInt32(), b = e[1].GetInt32();
+            var points = new List<(double, double)>();
+            if (e.GetArrayLength() > 5 && e[5].ValueKind == JsonValueKind.Array)
+            {
+                double x = 0, y = 0;
+                for (var i = 0; i + 1 < e[5].GetArrayLength(); i += 2)
+                {
+                    x += e[5][i].GetDouble();
+                    y += e[5][i + 1].GetDouble();
+                    points.Add((x / 10, y / 10)); // delta encoded decimetres
+                }
+            }
+            var length = e[2].GetDouble();
+            edges[a].Add((b, length, points));
+            var back = Enumerable.Reverse(points).ToList();
+            edges[b].Add((a, length, back));
+        }
+        return (nodes, edges);
+    }
+
+    internal static int Nearest((double X, double Y)[] nodes, List<(int, double, List<(double, double)>)>[] edges, (double X, double Y) p)
     {
         var best = -1;
         var bestDistance = double.MaxValue;
@@ -86,7 +93,7 @@ public static class TourBoat
         return best;
     }
 
-    private static void Append(List<(double, double)> path, (double X, double Y)[] nodes, List<(int To, double Length, List<(double, double)> Points)>[] edges, int from, int to)
+    internal static void Append(List<(double, double)> path, (double X, double Y)[] nodes, List<(int To, double Length, List<(double, double)> Points)>[] edges, int from, int to)
     {
         if (path.Count == 0) path.Add(nodes[from]);
         var cost = new Dictionary<int, double> { [from] = 0 };

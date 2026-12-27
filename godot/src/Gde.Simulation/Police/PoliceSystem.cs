@@ -246,6 +246,8 @@ public sealed partial class PoliceSystem : ISystem
             Police.Offence.CopHit => PoliceText.WhyCopHit,
             Police.Offence.DrunkDriving => PoliceText.WhyDrunk,
             Police.Offence.Gunfire => PoliceText.WhyGunfire,
+            Police.Offence.TunedMoped => PoliceText.WhyMoped,
+            Police.Offence.CashVanBlown or Police.Offence.CashVanLoot => PoliceText.WhyCashVan,
             _ => PoliceText.WhyRampage,
         };
         Raise(file, player, offence.Where, weight, why, false, context, offence.Kind);
@@ -271,7 +273,8 @@ public sealed partial class PoliceSystem : ISystem
     {
         var now = Now(context);
         // the officers in a car that is hit always know (crime.js copBump seen)
-        var seen = offence == Police.Offence.CopBump || PoliceSees(where);
+        // a blast is heard: the police see it and follow (cashvan.js)
+        var seen = offence is Police.Offence.CopBump or Police.Offence.CashVanBlown or Police.Offence.CashVanLoot || PoliceSees(where);
         file.Heat = Math.Max(0, file.Heat - Math.Max(0, now - file.HeatAt) * Rules.HeatCoolPerSecond);
         file.HeatAt = now;
         var known = now < file.KnownUntil ? Rules.KnownFactor : 1;
@@ -413,6 +416,7 @@ public sealed partial class PoliceSystem : ISystem
         {
             PoliceUnitKind.Foot => Rules.SeeRangeFoot,
             PoliceUnitKind.Helicopter => Rules.HeliSeeRadius,
+            PoliceUnitKind.Boat => BoatSeeRange,
             _ => Rules.SeeRangeCar,
         };
         return !unit.Down && unit.Position.DistanceTo(where) < range && (unit.Kind == PoliceUnitKind.Helicopter || _surroundings.SightClear(unit.Position, where));
