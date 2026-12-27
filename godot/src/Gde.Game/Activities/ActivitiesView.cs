@@ -77,6 +77,8 @@ public sealed partial class ActivitiesView : Node3D
         }
     }
 
+    public Func<double, double, bool>? FreeSpot { set => _scene.FreeSpot = value; }
+
     /// <summary>The model of the ghost: that of the vehicle driven, out of this catalogue.</summary>
     public void ShapeGhost(Gde.Vehicles.VehicleCatalog catalog, Func<Gde.Vehicles.VehicleSpec?> vehicle) => (_ghost.Catalog, _ghost.Vehicle) = (catalog, vehicle);
 
