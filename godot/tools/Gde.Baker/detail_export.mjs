@@ -28,6 +28,8 @@ const OPENED = {
   'skatepark.js': 'export { buildPark };',
   'planeflight.js': 'export const __fields = (map, rows) => { ensureStrip({ map }); plekken = rows; return veldenVan(); };',
   'quaywalls.js': '',
+  'streetsigns.js': 'export { buildSignIndex };',
+  'farprops.js': 'export const __far = (x, y) => ({ lists: gather(x, y), geometries: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.geo])) });',
   // some builders hang their result in the page's scene
   'scene3d.js': 'export const __stubScene = () => { scene = new THREE.Scene(); };',
 };
@@ -37,6 +39,13 @@ registerHooks({
     const file = url.includes('/game/js/') ? url.slice(url.lastIndexOf('/') + 1) : '';
     if (!(file in OPENED)) return res;
     let source = res.source.toString();
+    if (file === 'farprops.js') {
+      // the whole province at once instead of what is near the camera
+      for (const [a, b] of [['const r2 = R_TALL * R_TALL;', 'const r2 = Infinity;'], ['if (list.n >= TYPES[type].cap) return;', ''], ['if (list.n >= TYPES.wire.cap) return;', '']]) {
+        if (!source.includes(a)) throw new Error('farprops.js: gather changed');
+        source = source.replace(a, b);
+      }
+    }
     if (file === 'quaywalls.js') {
       // reeds become plants of the baker instead of triangles in the quay mesh
       const head = 'function reedTuft(acc, x, y, z, rnd) {';
@@ -74,6 +83,8 @@ const layer = (layers.provincie?.global ? layers.provincie : null) || layers.cor
 const { tileIndexOf, tileKey } = await js('gdt.js');
 (await js('regions.js')).setRegionData(layer?.global, (x, y) => !!T.index.tiles[tileKey(...tileIndexOf(x, y))]);
 (await js('corridorrail.js')).applyCityRoutes(map, T.land);
+// where the countryside begins (scene3d.js); without it everything counts as city
+(await js('countryfield.js')).setCountryBounds(map.meta.bounds);
 
 const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 const { initFacilities, initShopPlaces, facilitiesOf, countryFacilities } = await js('facilities.js');
@@ -225,26 +236,6 @@ try { rail.initRailway({ map: flat }); } catch (e) { console.error(`detail expor
 
 // ------------------------------------------------------------------ whole-map layers
 
-await part('platforms', async () => {
-  const { buildPerrons3D } = await js('perrons3d.js');
-  const colours = { 'perron-top': 0x9c9a94 };
-  const rows = (map.perrons || []).filter((r) => wanted(r.p[0][0], r.p[0][1]));
-  capture(buildPerrons3D({ perrons: rows }), { colour: (o) => colours[o.name] ?? null });
-  counts.platformRows = rows.length;
-  for (const row of rows) {
-    for (const r of row.r || []) {
-      const [ax, ay] = r.a, [bx, by] = r.b, len = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
-      // the board over the foot of the stair, blue with the name of the platform
-      for (const s of [1, -1]) {
-        const half = r.hw + 0.3;
-        const at = (o, z) => [bx + nx * o + ux * 0.02 * s, z, by + ny * o + uy * 0.02 * s];
-        quad(NEAR, GROUND, at(half * s, 2.65), at(-half * s, 2.65), at(-half * s, 3.35), at(half * s, 3.35), 0x1f4e9a);
-        sign(bx + ux * 0.05 * s, by + uy * 0.05 * s, 3, ux * s, uy * s, 0.3, half * 1.9, 0xffffff, `Naar ${(row.nm || 'Perron').toLowerCase()}`);
-      }
-    }
-  }
-});
-
 await part('crossings', async () => {
   const { buildCrossingView } = await js('railway3d.js');
   for (const c of rail.getLevelCrossings()) {
@@ -356,6 +347,26 @@ await part('airfields', async () => {
   }
 });
 
+// wind turbines and the high voltage line of the province (farprops.js); the game turns the rotors, here they stand still
+await part('farprops', async () => {
+  if (cityOnly || !T.land) return;
+  const far = await js('farprops.js');
+  far.setFarProps(T.land);
+  const { lists, geometries } = far.__far(0, 0);
+  for (const [kind, list] of Object.entries(lists)) {
+    if (kind === 'light') continue; // the red glow of the nacelle at night
+    const geometry = geometries[kind]();
+    const material = new THREE.MeshBasicMaterial({ vertexColors: !!geometry.attributes.color });
+    const matrix = new THREE.Matrix4();
+    for (let n = 0; n < list.n; n++) {
+      const m = new THREE.Mesh(geometry, material);
+      matrix.fromArray(list.m, n * 16).decompose(m.position, m.quaternion, m.scale);
+      capture(m);
+    }
+    counts[kind === 'turbine' ? 'turbines' : kind === 'pylon' ? 'pylons' : `farprop_${kind}`] = list.n;
+  }
+});
+
 // ------------------------------------------------------------------ layers that look at the map round a spot: block by block
 
 const { bouwHorecaLagen } = await js('eaterymesh.js');
@@ -385,6 +396,9 @@ const seatiles = await js('seatiles.js');
 const { regionEdgeLayer, seaRing, seaIslandRings } = await js('regions.js');
 const wad = await js('wadplaten.js');
 const quays = await js('quaywalls.js');
+const { buildSignIndex } = await js('streetsigns.js');
+const platesDone = new Set(), platformsDone = new Set();
+const { buildPerrons3D } = await js('perrons3d.js');
 
 const BOXES = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), cone: new THREE.ConeGeometry(1, 1, 8) };
 const seaEdges = [];
@@ -586,6 +600,44 @@ for (const [bi, bj] of blocks.values()) {
     }
   });
 
+  // street name plates on the corner facades; the names painted on the road where no facade stands are not exported
+  await part('streetnames', () => {
+    for (const s of buildSignIndex(map)) {
+      if (s.kind !== 'facade' || !inside(s.x, s.y)) continue;
+      const key = `${s.name}|${Math.round(s.x / 5)}|${Math.round(s.y / 5)}`;
+      if (platesDone.has(key)) continue;
+      platesDone.add(key);
+      const width = Math.min(4.5, 0.21 * s.name.length + 0.35), tx = -s.ny, ty = s.nx;
+      const at = (side, z) => [s.x + s.nx * 0.05 + tx * side * (width / 2), z, s.y + s.ny * 0.05 + ty * side * (width / 2)];
+      // wound so that the face looks away from the wall
+      quad(DETAIL, GROUND, at(1, 2.65), at(-1, 2.65), at(-1, 3.15), at(1, 3.15), 0x1f3f8f);
+      sign(s.x + s.nx * 0.07, s.y + s.ny * 0.07, 2.9, s.nx, s.ny, 0.3, width - 0.15, 0xffffff, s.name);
+      counts.streetPlates = (counts.streetPlates || 0) + 1;
+    }
+  });
+
+  // the platforms of a station come with its tile
+  await part('platforms', () => {
+  const colours = { 'perron-top': 0x9c9a94 };
+  const rows = (map.perrons || []).filter((r) => !platformsDone.has(r) && inside(r.p[0][0], r.p[0][1]));
+  for (const r of rows) platformsDone.add(r);
+  if (!rows.length) return;
+  capture(buildPerrons3D({ perrons: rows }), { colour: (o) => colours[o.name] ?? null });
+  counts.platformRows = (counts.platformRows || 0) + rows.length;
+  for (const row of rows) {
+    for (const r of row.r || []) {
+      const [ax, ay] = r.a, [bx, by] = r.b, len = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+      // the board over the foot of the stair, blue with the name of the platform
+      for (const s of [1, -1]) {
+        const half = r.hw + 0.3;
+        const at = (o, z) => [bx + nx * o + ux * 0.02 * s, z, by + ny * o + uy * 0.02 * s];
+        quad(NEAR, GROUND, at(half * s, 2.65), at(-half * s, 2.65), at(-half * s, 3.35), at(half * s, 3.35), 0x1f4e9a);
+        sign(bx + ux * 0.05 * s, by + uy * 0.05 * s, 3, ux * s, uy * s, 0.3, half * 1.9, 0xffffff, `Naar ${(row.nm || 'Perron').toLowerCase()}`);
+      }
+    }
+  }
+});
+
   await part('sea', () => {
     if (!regionEdgeLayer()) return;
     for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
@@ -624,5 +676,19 @@ for (const b of buckets.values()) {
 }
 for (const r of records) fs.writeSync(out, r);
 fs.closeSync(out);
-console.log(JSON.stringify({ ...counts, triangles, records: records.length, bytes: fs.statSync(output).size }));
+const totals = { ...counts, triangles, records: records.length, bytes: fs.statSync(output).size };
+// what the JavaScript game has, so the tests of the port can compare
+const places = (list, xy) => list.filter((q) => wanted(...xy(q)) && T.store.has(tileKey(...tileIndexOf(...xy(q))))).length;
+totals.source = {
+  businesses: places(businesses, (z) => [z[0], z[1]]),
+  platformRows: places(map.perrons || [], (r) => r.p[0]),
+  crossings: places(rail.getLevelCrossings(), (c) => [c.x, c.y]),
+  barriers: places((await js('roadclosures.js')).closureBars(), (b) => [b.x, b.y]),
+  sluices: places(sluices.getSluizen(), (k) => [k.x, k.y]),
+  streekPlaces: places(streekSpots, (p) => [p.x, p.y]),
+  turbines: cityOnly ? 0 : (T.land?.turbines || []).length,
+  pylons: cityOnly ? 0 : (T.land?.pylons || []).length,
+};
+fs.writeFileSync(process.argv.find((a) => a.startsWith('--counts='))?.slice(9) ?? `${output}.counts.json`, `${JSON.stringify(totals, null, 1)}\n`);
+console.log(JSON.stringify(totals));
 process.exit(process.exitCode || 0);
