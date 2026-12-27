@@ -111,6 +111,14 @@ public partial class Main
             case "counter": OpenCounter(name == "garage" ? null : name); break;
             case "rebind": Rebind(); break;
             case "map": _nav!.OpenMap(); break;
+            // the pause key as a player presses it, and a saved game for the title screen to continue
+            case "pause": _hud.PauseOrMenu(); break;
+            case "keep": _hud.Keep(); break;
+            case "loading":
+                var cover = new Ui.LoadingScreen(_texts, Quit) { Place = _loadingPlace ?? (name.Length > 0 ? name : null), Resumed = true };
+                AddChild(cover);
+                cover.Show(0.7f);
+                break;
             case "activity":
                 if (_activities!.SpotOf(name) is { } spot) Relocate(spot);
                 _activities.Start(name);

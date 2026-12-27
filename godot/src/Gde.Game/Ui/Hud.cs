@@ -52,7 +52,7 @@ public partial class Hud : CanvasLayer
 
     public Hud(Texts texts) => _texts = texts;
 
-    public bool MenuOpen => _menuModel.IsOpen || _title is not null;
+    public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null;
 
     /// <summary>For the camera (mouse sensitivity, inverted look) and the map (minimap on or off).</summary>
     public GameSettings Settings => _settings.Current;
@@ -98,6 +98,7 @@ public partial class Hud : CanvasLayer
         {
             Capture = systems.CaptureSave,
             Applied = systems.ApplySave,
+            Wrote = Photograph,
         };
         _autosave = _saves is null ? null : new Autosave(systems.Player);
         systems.Audio?.Invoke(_settings.Current);
@@ -127,6 +128,7 @@ public partial class Hud : CanvasLayer
         if (open) OpenMenu();
         else
         {
+            DropSheet();
             _menuModel.Close();
             MenuChanged();
         }
@@ -134,6 +136,7 @@ public partial class Hud : CanvasLayer
 
     public void OpenMenu(string? tab = null, string? part = null)
     {
+        DropSheet();
         if (_systems is not null)
         {
             (_menuModel.Session, _menuModel.Guest) = (InSession, _systems.Guest?.Invoke() ?? false);
@@ -172,8 +175,7 @@ public partial class Hud : CanvasLayer
         if (_title is not null) return;
         _menuModel.Close();
         _menuModel.Prestart = true;
-        var canContinue = _saves?.Latest is not null;
-        _title = new TitleScreen(_texts, canContinue, _saves is not null);
+        _title = CreateTitle();
         _title.ContinueChosen += () =>
         {
             if (_saves!.Latest is not { } slot) return;
@@ -349,7 +351,12 @@ public partial class Hud : CanvasLayer
         // typing a name is not navigating
         var typing = GetViewport().GuiGetFocusOwner() is LineEdit;
 
-        if (_menuModel.IsOpen)
+        if (_sheet is not null)
+        {
+            if (input.Pressed(happened, "pause") || input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) CloseSheet();
+            else return;
+        }
+        else if (_menuModel.IsOpen)
         {
             if (typing && happened is InputEventKey && !input.Pressed(happened, "pause")) return;
             if (input.Pressed(happened, "pause")) SetMenu(false);
