@@ -109,7 +109,7 @@
  "eco.freight.how": "Laden doe je met een vrachtwagen bij het depot; de bestemming staat op de kaart.",
  "eco.freight.refresh": "Ander aanbod",
  "eco.freight.noRun": "Geen rit. Neem eerst een opdracht aan.",
- "eco.freight.heading": "{0} naar {1}",
+ "eco.freight.heading": "Naar {1}: {0}",
  "eco.freight.loading": "Sta stil bij het depot: laden, nog {0} s",
  "eco.freight.unloading": "Sta stil bij de klant: lossen, nog {0} s",
  "eco.freight.driving": "Onderweg, nog {0} km",
