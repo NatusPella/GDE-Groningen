@@ -7,7 +7,7 @@ inputs:
     description: 'Artifact van deze run met gde-world.tgz (release)'
     required: false
     default: ''
-  run:
+  run_id:
     description: 'Run-ID van een world-build-run (artifact gde-world)'
     required: false
     default: ''
@@ -25,18 +25,18 @@ runs:
         path: ${{ runner.temp }}/wereld
 
     - uses: actions/download-artifact@v8
-      if: inputs.artifact == '' && inputs.run != ''
+      if: inputs.artifact == '' && inputs.run_id != ''
       with:
         name: gde-world
         path: ${{ runner.temp }}/wereld
-        run-id: ${{ inputs.run }}
+        run-id: ${{ inputs.run_id }}
         github-token: ${{ github.token }}
 
     - shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
         ARTIFACT: ${{ inputs.artifact }}
-        RUN: ${{ inputs.run }}
+        RUN: ${{ inputs.run_id }}
         TAG: ${{ inputs.tag }}
       run: |
         set -euo pipefail

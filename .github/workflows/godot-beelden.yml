@@ -89,7 +89,7 @@ jobs:
 
       - uses: ./.github/actions/godot-wereld
         with:
-          run: ${{ env.WERELD_RUN }}
+          run_id: ${{ env.WERELD_RUN }}
           tag: ${{ env.WERELD_TAG }}
 
       - name: Bouwen
