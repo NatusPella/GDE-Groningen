@@ -3,7 +3,18 @@ shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 
+varying float camera_distance;
+
+void vertex() {
+    camera_distance = distance((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
+}
+
 void fragment() {
+    // whatever stands between the camera and the player dissolves, so a tree crown never fills the screen
+    float near = smoothstep(4.0, 9.0, camera_distance);
+    if (near < fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453)) {
+        discard;
+    }
     vec3 albedo = pow(COLOR.rgb, vec3(2.2));
     float roughness = 0.9;
     float specular = 0.5;
