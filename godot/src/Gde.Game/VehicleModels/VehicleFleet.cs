@@ -21,6 +21,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     public float FarDistance { get; set; } = 90;
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
+    // farther behind the camera than the longest vehicle with trailer reaches
+    private const float Behind = 20;
 
     private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear);
 
@@ -81,7 +83,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         }
     }
 
-    public void Draw(float blend, double delta, double originX, double originY, Vector3 camera)
+    /// <param name="forward">Where the camera looks.</param>
+    /// <param name="shadows">How far shadows are drawn: nearer than this a vehicle behind the camera may still cast one into view.</param>
+    public void Draw(float blend, double delta, double originX, double originY, Vector3 camera, Vector3 forward, float shadows)
     {
         foreach (var batch in _batches.Values) batch.Count = 0;
         foreach (var batch in _kits.Values) batch.Count = 0;
@@ -97,6 +101,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var at = new Vector3((float)x, (float)height, (float)y);
             var distance = at.DistanceSquaredTo(camera);
             if (distance > max) continue;
+            // one multimesh has one box, so the engine cannot leave out single vehicles: do it here
+            if (distance > shadows * shadows && (at - camera).Dot(forward) < -Behind) continue;
 
             var spec = catalog[now.Model];
             var batch = BatchFor(spec, now.Rider, distance > far ? VehicleLod.Far : VehicleLod.Near);

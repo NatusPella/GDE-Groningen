@@ -105,8 +105,10 @@ public partial class Minimap : Control
             if (at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side) MapPainter.Spot(canvas, at);
         }
         if ((_state.Waypoint ?? _state.Objective) is { } goal) Flag(canvas, InFrame(goal));
-        foreach (var other in MapPainter.Others(_state.Players, _state.Me))
-            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.OtherPlayer, 0.8f);
+        // not MapPainter.Others: its iterator is one more object every frame
+        for (var i = 0; i < _state.Players.Count; i++)
+            if (_state.Players[i] is { Connected: true } other && other.Id != _state.Me)
+                MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.OtherPlayer, 0.8f);
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.Player);
     }
 
@@ -150,11 +152,14 @@ public partial class Minimap : Control
 
         var north = new Vector2(0, -1).Rotated(_rotation);
         var badge = new Vector2(Side / 2, Side / 2) + north / Math.Max(Math.Abs(north.X), Math.Abs(north.Y)) * (Side / 2 - 17);
-        canvas.DrawColoredPolygon([badge + north * 15, badge + north.Orthogonal() * 5 + north * 8, badge - north.Orthogonal() * 5 + north * 8], MapStyle.Ink);
+        (_north[0], _north[1], _north[2]) = (badge + north * 15, badge + north.Orthogonal() * 5 + north * 8, badge - north.Orthogonal() * 5 + north * 8);
+        canvas.DrawColoredPolygon(_north, MapStyle.Ink);
         canvas.DrawCircle(badge, 10, MapStyle.Ink);
         canvas.DrawCircle(badge, 8.5f, MapStyle.Paper);
         MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 16, MapStyle.Ink, MapStyle.Paper);
     }
+
+    private readonly Vector2[] _north = new Vector2[3];
 }
 
 public static class MapText
