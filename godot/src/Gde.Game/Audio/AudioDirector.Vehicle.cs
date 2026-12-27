@@ -67,7 +67,11 @@ public sealed partial class AudioDirector
     }
 
     /// <summary>The vehicle the local player sits in, or null on foot. Call every frame or whenever it changes.</summary>
-    public void SetVehicle(VehicleSound? vehicle) => _vehicle = vehicle;
+    public void SetVehicle(VehicleSound? vehicle)
+    {
+        if (vehicle is { Horn: true }) Sounded?.Invoke("horn", null);
+        _vehicle = vehicle;
+    }
 
     private void UpdateVehicle(double delta)
     {
@@ -179,6 +183,7 @@ public sealed partial class AudioDirector
     /// <summary>Police units with the siren on; pass an empty span when there are none.</summary>
     public void SetSirens(ReadOnlySpan<WorldPos> sirens)
     {
+        if (sirens.Length > 0 && Distance(sirens[0]) <= SirenRange) Sounded?.Invoke("siren", sirens[0]);
         for (var i = 0; i < SirenVoices; i++)
         {
             var player = _sirens[i];

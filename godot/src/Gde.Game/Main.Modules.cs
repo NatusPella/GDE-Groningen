@@ -138,6 +138,7 @@ public partial class Main
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => _combat!.Settings(),
             Rebind = Rebind,
+            MapOpen = () => _nav?.Capturing ?? false,
             Looks = _session.Wardrobe.Catalog, ChooseDifficulty = d => _combat!.Choose(d),
             Audio = s => { _audio!.SetVolumes(s.Volume, s.Music, s.Sfx, s.Voice); _audio.Muted = s.Muted; },
             Owned = Owned,
@@ -164,6 +165,7 @@ public partial class Main
         StoryMenu(hud);
         hud.AddMenu("ui.wait_night", WaitForNight);
         hud.Connect(ui);
+        SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;

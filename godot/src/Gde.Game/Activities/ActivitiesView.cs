@@ -33,6 +33,10 @@ public sealed partial class ActivitiesView : Node3D
     private double _focusX, _focusY;
     private int _choice, _option;
     private Difficulty _difficulty = Difficulty.Normal;
+
+    /// <summary>Activities start at the difficulty of the save.</summary>
+    public void UseDifficulty(Gde.Combat.Difficulty level) =>
+        _difficulty = level == Gde.Combat.Difficulty.Ontspannen ? Difficulty.Relaxed : level == Gde.Combat.Difficulty.Uitdagend ? Difficulty.Hard : Difficulty.Normal;
     private ActivitySpot? _near;
     private string _running = "";
     private int _runningOption;

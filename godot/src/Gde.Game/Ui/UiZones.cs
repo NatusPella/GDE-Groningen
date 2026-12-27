@@ -1,0 +1,56 @@
+using Godot;
+
+namespace Gde.Game.Ui;
+
+public enum UiZone { Top, Bottom, TopRight, TopLeft }
+
+/// <summary>
+/// The places of the HUD that other views put their lines in. They share one column per place, so the labels of
+/// combat, interiors, services, jobs and craft stack under each other and never over each other, in one style.
+/// </summary>
+public static partial class UiZones
+{
+    private static readonly Dictionary<UiZone, Container> Zones = [];
+
+    public static void Register(UiZone zone, Container box) => Zones[zone] = box;
+
+    /// <summary>A label with the text on a plate; it takes room only while it says something.</summary>
+    public static bool Adopt(Label label, UiZone zone, int size = UiTheme.TextSize)
+    {
+        if (!Zones.TryGetValue(zone, out var box) || !GodotObject.IsInstanceValid(box)) return false;
+        label.RemoveThemeConstantOverride("outline_size");
+        label.RemoveThemeColorOverride("font_outline_color");
+        label.RemoveThemeColorOverride("font_color");
+        label.AddThemeFontOverride("font", UiTheme.BodyBold);
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_color", UiTheme.Ink);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        var narrow = zone is UiZone.TopRight or UiZone.TopLeft;
+        if (label.AutowrapMode != TextServer.AutowrapMode.Off) label.CustomMinimumSize = new Vector2(narrow ? 320 : 560, 0);
+        Adopt((Control)label, zone, () => label.Visible && label.Text.Length > 0);
+        return true;
+    }
+
+    /// <summary>Any control; the plate is shown while <paramref name="shown"/> says so.</summary>
+    public static bool Adopt(Control content, UiZone zone, Func<bool>? shown = null)
+    {
+        if (!Zones.TryGetValue(zone, out var box) || !GodotObject.IsInstanceValid(box)) return false;
+        content.GetParent()?.RemoveChild(content);
+        var plate = content as PanelContainer ?? UiTheme.Card(content);
+        plate.Theme = UiTheme.Theme;
+        plate.MouseFilter = Control.MouseFilterEnum.Ignore;
+        plate.SizeFlagsHorizontal = box.SizeFlagsHorizontal;
+        box.AddChild(new Follow(plate, shown ?? (() => content.Visible)) { Name = "follow" });
+        box.AddChild(plate);
+        return true;
+    }
+
+    // a plate is only there while its line is; when the view that owns the line goes, so does the plate
+    private partial class Follow(Control plate, Func<bool> shown) : Node
+    {
+        public override void _Process(double delta)
+        {
+            if (GodotObject.IsInstanceValid(plate)) plate.Visible = shown();
+        }
+    }
+}

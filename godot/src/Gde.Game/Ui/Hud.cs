@@ -77,8 +77,9 @@ public partial class Hud : CanvasLayer
         _subtitle.AddThemeColorOverride("font_outline_color", Colors.Black);
         (_subtitle.AnchorLeft, _subtitle.AnchorTop, _subtitle.AnchorRight, _subtitle.AnchorBottom) = (0.2f, 0.6f, 0.8f, 0.8f);
         _root.AddChild(_subtitle);
-        _menu = new PauseMenu(_menuModel, _texts) { Page = Page };
+        _menu = new PauseMenu(_menuModel, _texts) { Page = Page, Lines = SearchLines, Chosen = Jump };
         _root.AddChild(_menu);
+        SetupAids();
         _settings.Changed += Apply;
         // another device or other bindings: what names a key changes
         if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => _view.Refresh(true)).CallDeferred();
@@ -88,12 +89,9 @@ public partial class Hud : CanvasLayer
     public void Connect(UiSystems systems)
     {
         _systems = systems;
-        _view.GetParent().RemoveChild(_view);
-        _view.QueueFree();
         _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud };
-        _view = new HudView(_model, _texts);
-        _root.AddChild(_view);
-        _root.MoveChild(_view, 0);
+        _model.Notices.Level = _settings.Current.Notices;
+        _view.Use(_model);
         if (systems.Minimap is { } minimap) _view.SetMinimap(minimap);
         _view.ShowMinimap(_settings.Current.Minimap);
         _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName)
@@ -115,8 +113,13 @@ public partial class Hud : CanvasLayer
     {
         SettingsApplier.Apply(settings, GetTree().Root);
         _model.Mode = settings.Hud;
+        _model.Notices.Level = settings.Notices;
+        UiTheme.UseColors(settings.Colors);
+        _view.Refresh(true);
+        ApplyAids(settings);
         _view.ShowMinimap(settings.Minimap);
         _systems?.Audio?.Invoke(settings);
+        SettingsChanged?.Invoke(settings);
     }
 
     public void SetMenu(bool open)
@@ -208,6 +211,8 @@ public partial class Hud : CanvasLayer
         if (choices is not null)
         {
             _systems!.ChooseDifficulty?.Invoke(choices.Difficulty);
+            CommandIssued?.Invoke(new Menu.SetDifficultyCommand(_systems.Player, choices.Difficulty));
+            CommandIssued?.Invoke(new Menu.ChooseStartHomeCommand(_systems.Player, choices.Home));
             foreach (var command in choices.Commands()) CommandIssued?.Invoke(command);
         }
         NewGameChosen?.Invoke();
@@ -268,8 +273,6 @@ public partial class Hud : CanvasLayer
 
     private readonly IEvent[] _observed = new IEvent[1];
 
-    public void Subtitle(string text) => _subtitle.Text = text;
-
     /// <summary>A prompt that is already text, over the one of <see cref="Show"/>.</summary>
     public void Prompt(string text) => _promptText = text;
 
@@ -321,21 +324,13 @@ public partial class Hud : CanvasLayer
         _view.Refresh();
         SaveByItself(delta);
         Explain(delta, input);
+        UpdateAids(delta, input);
         _view.Point(_bearing);
     }
 
     /// <summary>The goal for the compass, seen from where the player is and where the camera looks.</summary>
     public void Target(WorldPos? target, WorldPos from, double cameraYaw) =>
         _bearing = target is { } to ? Bearing.To(from.X, from.Y, to.X, to.Y, cameraYaw) : null;
-
-    private void Explain(double delta, in HudInput input)
-    {
-        if (!_settings.Current.Lessons) _lessons.Clear();
-        else
-            _lessons.Update(delta, new LessonMoment(input.Kmh is not null, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession),
-                !_view.Visible);
-        _view.ShowLesson(_lessons.Current is { } id ? new TextKey($"ui.lesson.{id}") : null);
-    }
 
     private void SaveByItself(double delta)
     {
@@ -356,6 +351,7 @@ public partial class Hud : CanvasLayer
 
         if (_menuModel.IsOpen)
         {
+            if (typing && happened is InputEventKey && !input.Pressed(happened, "pause")) return;
             if (input.Pressed(happened, "pause")) SetMenu(false);
             else if (typing) return;
             else

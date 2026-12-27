@@ -63,6 +63,9 @@ public sealed partial class AudioDirector : Node
     private double _now, _speechLevel, _master = 1, _music = 1, _sfxVolume = Mix.DefaultSfxSlider, _voiceVolume = 1;
     private bool _muted;
 
+    /// <summary>Every sound that is heard, with where it comes from; for the captions.</summary>
+    public event Action<string, WorldPos?>? Sounded;
+
     /// <summary>Folder with the recordings; default game/audio of the repository. Set before the node enters the tree.</summary>
     public string? AudioRoot { get; set; }
 
@@ -192,6 +195,7 @@ public sealed partial class AudioDirector : Node
         if (info.Gap > 0 && _lastPlayed.TryGetValue(key, out var at) && _now - at < info.Gap) return false;
         if ((synthetic ? _clips.Synthetic(key) : _clips.Load($"sfx/{key}.ogg")) is not { } stream) return false;
         _lastPlayed[key] = _now;
+        Sounded?.Invoke(key, position);
         // a little variation each time: pitch 4 percent, level 1.5 dB
         var rate = (float)(1 + (_random.NextDouble() * 2 - 1) * 0.04);
         var level = gain * info.Gain * Mix.CategoryLevel(info.Category) * Math.Pow(10, (_random.NextDouble() * 2 - 1) * 1.5 / 20);

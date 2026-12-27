@@ -30,6 +30,9 @@ public partial class AtmosphereDirector : Node3D
 
     public QualityName Quality { get; private set; }
 
+    /// <summary>Lightning is heard but does not light up (reduce motion).</summary>
+    public bool NoFlashes { get; set; }
+
     private static bool _registered;
 
     public AtmosphereDirector() : this(QualityName.Hoog) { }
@@ -186,7 +189,7 @@ public partial class AtmosphereDirector : Node3D
         var glow = Math.Min(1, mood.GlowStrength * (1 + 0.4f * summerGlow)) * (1 - 0.85f * Math.Max(overcast, rain));
         var flash = 0f;
         if (_storm.Step(delta, weather.Thunder ? rain : 0) is { } thunderDelay) Thunder?.Invoke(thunderDelay);
-        flash = _storm.Flash;
+        flash = NoFlashes ? 0 : _storm.Flash;
 
         _light.LightColor = mood.Sun;
         _light.LightEnergy = mood.SunEnergy * 0.42f * (1 - overcast * 0.65f);

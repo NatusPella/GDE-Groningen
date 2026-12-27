@@ -80,6 +80,21 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         Around(x, y, LoadRadius).All(t => _tiles.TryGetValue(t.Entry.Key, out var tile) && tile.Complete);
     public int LoadedTiles => _tiles.Count;
 
+    /// <summary>The share of the tiles within reach that is on screen.</summary>
+    public float Progress(double x, double y)
+    {
+        int all = 0, done = 0;
+        foreach (var t in Around(x, y, LoadRadius))
+        {
+            all++;
+            if (_tiles.TryGetValue(t.Entry.Key, out var tile) && tile.Complete) done++;
+        }
+        return all == 0 ? 0 : done / (float)all;
+    }
+
+    /// <summary>How far the landscape in the distance is drawn: a factor on the standard distance.</summary>
+    public double Reach { get; set; } = 1;
+
     private static List<(int, int)> Blocks(string directory)
     {
         var horizon = Path.Combine(directory, "horizon");
@@ -191,10 +206,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (d < bestDistance && !_tiles.ContainsKey(entry.Key)) (best, bestDistance) = (entry, d);
         if (best is not null) return (Level.Near, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
 
-        if (NextBlock(x, y, FarRadius) is { } close) return close;
+        if (NextBlock(x, y, FarRadius * Reach) is { } close) return close;
 
         if (_hasFar)
-            foreach (var (entry, d) in Around(x, y, FarRadius))
+            foreach (var (entry, d) in Around(x, y, FarRadius * Reach))
                 if (d < bestDistance && !_far.ContainsKey(entry.Key) && (!_tiles.TryGetValue(entry.Key, out var near) || Distance(near, x, y) > UnloadRadius))
                     (best, bestDistance) = (entry, d);
         if (best is not null) return (Level.Far, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
@@ -219,7 +234,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // the horizon is drawn from where the finer rings stop: the nearest tile that is not on screen yet
     private void CutHorizon(double x, double y)
     {
-        var covered = _hasFar ? FarRadius : LoadRadius;
+        var covered = _hasFar ? FarRadius * Reach : LoadRadius;
         foreach (var (entry, d) in Around(x, y, covered))
             if (d < covered && !(_tiles.TryGetValue(entry.Key, out var near) && near.Complete) && !(_far.TryGetValue(entry.Key, out var far) && far.Complete))
                 covered = d;
@@ -451,7 +466,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         // a near tile waits for its far version, unless that one is far behind
         Drop(_tiles, x, y, t => Distance(t, x, y) is var d && d > UnloadRadius &&
             (!_hasFar || d > UnloadRadius + 800 || _far.TryGetValue(t.Entry.Key, out var far) && far.Complete));
-        Drop(_far, x, y, t => Distance(t, x, y) > FarUnloadRadius);
+        Drop(_far, x, y, t => Distance(t, x, y) > FarUnloadRadius * Reach);
         Drop(_horizon, x, y, t => Distance(t, x, y) > HorizonUnloadRadius);
     }
 

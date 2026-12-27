@@ -1,6 +1,7 @@
 using Gde.Core;
 using Godot;
 
+
 using Gde.Ui;
 
 namespace Gde.Game.Ui;
@@ -18,6 +19,20 @@ public static class UiTheme
     public static readonly Color Pink = new("e8505b");
     public static readonly Color Danger = new("d93f3f");
     public static readonly Color Backdrop = new("17301f");
+
+    /// <summary>The colours that carry meaning; a colour mode puts the Okabe-Ito ones there (a11y.js).</summary>
+    public static Color Good { get; private set; } = Green;
+    public static Color Alert { get; private set; } = Pink;
+    public static Color Bad { get; private set; } = Danger;
+    public static bool ExtraShapes { get; private set; }
+
+    public static void UseColors(Gde.Settings.ColorMode mode)
+    {
+        ExtraShapes = mode != Gde.Settings.ColorMode.Off;
+        (Good, Alert, Bad) = mode == Gde.Settings.ColorMode.Off ? (Green, Pink, Danger)
+            : mode == Gde.Settings.ColorMode.Tritanopia ? (new Color("00775a"), new Color("b34e00"), new Color("b34e00"))
+            : (new Color("0072b2"), new Color("b34e00"), new Color("b34e00"));
+    }
 
     public const int HelpSize = 16, TextSize = 20, ButtonSize = 26, NumberSize = 30, HeadingSize = 44;
 

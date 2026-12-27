@@ -45,6 +45,8 @@ public sealed partial class InteriorController : Node3D
         layer.AddChild(_prompt);
         layer.AddChild(_notice);
         layer.AddChild(_bar);
+        UiZones.Adopt(_notice, UiZone.Bottom);
+        UiZones.Adopt(_prompt, UiZone.Bottom);
         _bar.AddChild(_zone);
         _bar.AddChild(_ticker);
     }
