@@ -52,6 +52,7 @@ public sealed class GameWorld : IVehicleWorld
 
     public Func<double, double, Surface, double>? GripModel { get; set; }
 
+    public bool Floatable(double x, double y) => Terrain?.Floatable(x, y) ?? false;
     public Surface SurfaceAt(double x, double y) => Terrain?.SurfaceAt(x, y) ?? Surface.Road;
     public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
     public double Grip(double x, double y) => GripModel?.Invoke(x, y, SurfaceAt(x, y)) ?? 1;
@@ -67,7 +68,10 @@ public sealed class GameWorld : IVehicleWorld
         if (_cars is not null)
             foreach (var car in _cars())
                 if (count < found.Length && Math.Abs(car.X - x) < radius && Math.Abs(car.Y - y) < radius)
-                    found[count++] = Obstacle.Circle(car.X, car.Y, 1.3);
+                    // not higher than a car is: an aircraft passes over the traffic
+                    found[count++] = Obstacle.Circle(car.X, car.Y, 1.3, Math.Max(car.Height, Terrain?.TerrainHeight(car.X, car.Y) ?? 0) + 2);
+        // the terrain knows how high a building is, so that an aircraft passes over it, and where a passage runs through one
+        if (Terrain is not null) return count + Terrain.Obstacles(x, y, radius, found[count..]);
         for (var cx = Cell(x - radius); cx <= Cell(x + radius); cx++)
         for (var cy = Cell(y - radius); cy <= Cell(y + radius); cy++)
         {

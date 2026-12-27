@@ -14,6 +14,8 @@ public sealed class AirfieldWorld(IVehicleWorld inner, Strip[] strips) : IVehicl
 
     public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => inner.Obstacles(x, y, radius, found);
 
+    public bool Floatable(double x, double y) => inner.Floatable(x, y);
+
     public double GroundHeight(double x, double y) => inner.GroundHeight(x, y);
 
     public double Grip(double x, double y) => inner.Grip(x, y);

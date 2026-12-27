@@ -27,6 +27,12 @@ public sealed record TaskVehicle(string Model, double? X = null, double? Y = nul
 public sealed record TaskDef
 {
     public TaskKind? Type { get; init; }
+    /// <summary>For a whole step: ground where walls do not stop the members of the mission (the museum at night).</summary>
+    public AreaDef? Open { get; init; }
+    /// <summary>How the thing being chased looks: a vehicle model.</summary>
+    public string? Look { get; init; }
+    /// <summary>For a whole step: vehicles that drive behind the player (the column to the Grote Markt).</summary>
+    public string[] Convoy { get; init; } = [];
     public TaskVehicle? Vehicle { get; init; }
     public TaskSpot[] Spots { get; init; } = [];
     /// <summary>Everybody on the mission is taken here on entering the stage.</summary>

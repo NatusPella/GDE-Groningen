@@ -26,10 +26,11 @@ public sealed class StoryGuide
 /// runs the timed actions and reports what players do as <see cref="StorySignal"/>. Add it after the
 /// <see cref="StorySystem"/> and the <see cref="VehicleSystem"/>.
 /// </summary>
-public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSystem vehicles) : ISystem
+public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, VehicleSystem vehicles) : ISystem
 {
     private const double ShopReach = 14, LandmarkReach = 40, WakeReach = 80, LeftReach = 250, LeftSeconds = 45, LostSeconds = 20;
     private const double StuntChunk = 50, DamagePerImpact = 20;
+    private const double HelpZone = 0.08;
     private const int ScanEvery = 10;
 
     private sealed class State
@@ -318,8 +319,8 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
             Report(run, who, signal, context);
             return;
         }
-        state.Far = state.Close && nearest > task.Lose ? state.Far + context.Delta : 0;
-        if (state.Far > LostSeconds) Lose(state, who, context);
+        state.Far = state.Close && nearest > task.Lose * (run.Help ? StorySystem.HelpTime : 1) ? state.Far + context.Delta : 0;
+        if (state.Far > LostSeconds * (run.Help ? 2 : 1)) Lose(state, who, context);
     }
 
     private static void Lose(State state, PlayerId who, SimContext context)
@@ -442,7 +443,8 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
             if (task.Speeds.Length > 0)
             {
                 var meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], context.Tick);
-                if (meter < task.ZoneFrom || meter > task.ZoneTo)
+                var slack = state.Run.Help ? HelpZone : 0;
+                if (meter < task.ZoneFrom - slack || meter > task.ZoneTo + slack)
                 {
                     context.Publish(new StoryNotice(player.Id, new TextKey("story.world.miss")));
                     return;
@@ -476,6 +478,9 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
             context.Publish(new StorySignal(player, signal, 1, subject, context.Find(player)?.Position));
     }
 
+    /// <summary>Where the player's mission lets them walk through walls, or null.</summary>
+    public AreaDef? OpenArea(PlayerId player) => story.MissionOf(player) is { } run ? data.Tasks.GetValueOrDefault(run.Step.Id)?.Open : null;
+
     /// <summary>Fills the guide for the player's mission, or else their activity; false when there is nothing to show.</summary>
     public bool Describe(PlayerId player, long tick, StoryGuide guide)
     {
@@ -491,7 +496,8 @@ public sealed class StoryWorld(StorySystem story, StoryWorldData data, VehicleSy
         if (guide.PressToAct && task.Speeds.Length > 0)
         {
             guide.Meter = Meter(task.Speeds[Math.Min(state.Run.Count, task.Speeds.Length - 1)], tick);
-            (guide.ZoneFrom, guide.ZoneTo) = (task.ZoneFrom, task.ZoneTo);
+            var slack = state.Run.Help ? HelpZone : 0;
+            (guide.ZoneFrom, guide.ZoneTo) = (task.ZoneFrom - slack, task.ZoneTo + slack);
         }
         if (task.Type == TaskKind.Follow) guide.Target = new WorldPos(state.TargetX, state.TargetY);
         return true;

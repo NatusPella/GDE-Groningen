@@ -207,7 +207,7 @@ public sealed partial class VehicleSystem
         }
     }
 
-    private bool Water(double x, double y) => world.SurfaceAt(x, y) is Surface.Water or Surface.OpenWater;
+    private bool Water(double x, double y) => world.Floatable(x, y);
 
     /// <summary>A boat belongs on the water: at the shore it stops and bounces back.</summary>
     private void StayAfloat(Vehicle v, double fromX, double fromY, double fromHeading)

@@ -105,6 +105,7 @@ public partial class Main
         AddChild(_craft);
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me));
+        SetupStory();
         _counter = new ShopScreen(new ShopBook(_session.Simulation, _session.Economy, _session.Vehicles), Me, Translate, Send);
         _counter.Closed += () => Input.MouseMode = Input.MouseModeEnum.Captured;
         _sheets.AddChild(_counter);
@@ -150,6 +151,7 @@ public partial class Main
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
         hud.AddMenu("ui.story.errands", ShowErrands);
+        StoryMenu(hud);
         hud.AddMenu("ui.wait_night", WaitForNight);
         hud.Connect(ui);
         hud.GameLoaded += AfterLoad;
@@ -259,6 +261,7 @@ public partial class Main
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _interiors!.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
+        _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _craft!.Refresh(Focus, _originX, _originY);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };

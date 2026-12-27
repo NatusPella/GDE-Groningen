@@ -22,6 +22,13 @@ const list = [
 ];
 nieuw.applyNieuw(list);
 
+// Over the real roads (ProvinceRouter over the baked world): a straight line runs through houses and canals.
+const ROUTES = {
+  M07: [[1905.2,335.2],[1897.7,337.1],[1914.5,413.0],[1863.9,422.3],[1824.7,416.3],[1817.4,416.2],[1687.2,489.2],[1641.2,449.4],[1601.3,472.1],[1461.3,330.2],[1390.1,250.7],[1385.4,241.4],[1300.3,292.9],[1142.2,387.2],[1133.9,377.7],[1110.1,392.4],[1029.5,440.3],[1001.0,458.0],[960.6,490.4],[930.5,508.5],[873.3,521.1],[831.0,515.5],[766.5,507.5],[748.8,514.4],[604.8,649.6],[542.1,706.1],[456.3,755.6],[353.8,800.7],[269.7,838.9],[180.8,867.4],[68.5,866.4],[42.8,872.1],[-34.4,867.9],[-88.0,848.9],[-207.9,807.0],[-323.0,762.9],[-394.9,748.3],[-416.4,749.7],[-433.5,750.9],[-474.6,741.0],[-520.3,705.3],[-535.9,696.6],[-592.4,646.2],[-609.6,643.6],[-702.8,636.8],[-855.6,609.0],[-878.5,565.8],[-892.4,535.8],[-918.6,550.2],[-958.4,558.2],[-996.8,543.9],[-1048.6,543.5],[-1227.1,609.6],[-1239.3,607.0],[-1402.3,673.1],[-1526.8,701.4],[-1546.8,687.5],[-1562.4,694.7],[-1572.5,714.0],[-1671.2,720.4],[-1813.3,703.1],[-1958.9,646.6],[-2137.2,572.6],[-2229.6,549.5],[-2245.1,505.8],[-2277.2,501.1],[-2284.0,427.2],[-2297.5,384.1],[-2335.3,281.0],[-2403.4,70.6],[-2422.2,76.4],[-2477.4,94.2]],
+  M14: [[20273.8,-19363.6],[20127.7,-19269.1],[20052.8,-19217.3],[19933.8,-19136.8],[19895.7,-19072.2],[19885.6,-18986.0],[19866.4,-18925.0],[19870.0,-18847.6],[19859.5,-18829.4],[19788.9,-18803.7],[19698.4,-18758.2],[19635.2,-18685.5],[19581.0,-18603.0],[19559.5,-18562.9],[19567.6,-18465.8],[19604.4,-18309.2],[19651.9,-18143.5],[19647.9,-18126.1],[19572.4,-18092.4],[19529.1,-18014.3],[19504.9,-17870.7],[19525.9,-17839.8],[19716.3,-17654.4],[19812.8,-17575.1],[19982.5,-17473.8],[19996.8,-17430.0],[19940.0,-17313.9],[19882.3,-17128.1],[19830.5,-16926.9],[19782.2,-16827.7],[19752.7,-16631.5],[19731.1,-16496.8],[19782.2,-16465.5],[20114.6,-16269.6],[20421.9,-16088.7],[20699.6,-15925.0],[20867.5,-15826.2],[21138.5,-15691.4],[21327.1,-15610.4],[21497.0,-15510.7],[21645.2,-15378.5],[21763.0,-15219.9],[21852.8,-15047.8],[22025.4,-14699.6],[22180.9,-14335.7],[22271.2,-14081.3],[22354.3,-13784.4],[22442.8,-13429.3],[22474.1,-13299.6],[22468.0,-13281.0],[22491.0,-13259.1],[22542.2,-13087.6],[22606.9,-12838.1],[22623.9,-12815.3],[22644.0,-12842.1],[22700.4,-12891.2],[22724.0,-12937.1],[22816.1,-12982.8],[23025.7,-13036.5],[23367.9,-13091.3],[23586.6,-13122.8],[23637.2,-13104.9],[23641.2,-13072.0],[23609.4,-12983.1],[23630.7,-12945.1],[23619.4,-12734.5],[23633.5,-12702.0],[23695.4,-12655.8],[23776.5,-12627.2],[23808.4,-12598.5],[23833.6,-12441.5],[23879.7,-12412.1],[23874.9,-12389.1],[23913.5,-12217.5],[23942.0,-12160.8]],
+  M19: [[21723.8,12338.7],[21714.2,12331.7],[21668.8,12389.6],[21620.2,12448.7],[21588.0,12529.2],[21531.7,12623.0],[21558.6,12649.2],[21663.1,12753.7],[21738.9,12676.8],[21793.2,12592.3],[21805.6,12585.8],[21853.1,12579.3],[21872.9,12585.7],[21948.5,12637.6],[22024.7,12707.8],[22034.0,12728.5],[22065.6,12736.2],[22251.3,12889.5],[22322.3,12951.1],[22343.5,12971.3],[22357.7,12952.5],[22354.6,12939.7],[22369.1,12912.7],[22421.8,12980.3],[22488.8,13042.2],[22615.6,13137.3],[22752.7,13257.4],[22817.2,13140.7]],
+  M26: [[19.8,97.6],[8.3,82.8],[-3.0,67.5],[-6.9,61.2],[-23.0,35.1],[-37.5,11.6],[-64.7,-31.1],[-67.3,-35.7]],
+};
 const LANDMARKS = { 'Grote Markt': [168.69, 70.04], 'Groninger Museum': [83.35, 802.56], Martinitoren: wgsToWorld(53.219, 6.568) };
 const text = json('text/story.nl.json');
 const steps = [1, 2, 3, 4, 5, 6].flatMap((a) => json(`data-src/story/act${a}.json`).steps);
@@ -48,7 +55,8 @@ const defStage = (id, kind) => def(id).stages.find((s) => s.kind === kind);
 const start = (id, model, dx = 3, dy = 0) => car(model, byId.get(id).start.x + dx, byId.get(id).start.y + dy);
 put('M01', { vehicle: start('M01', 'klusbus') });
 const board = (id, vehicle, n = 0) => put(`${id}:${stagesWith(id, `boarded:${id}`)[n][1]}`, { type: 'board', vehicle });
-put(`M02:${stagesWith('M02', 'boarded:m02-van')[0][1]}`, { type: 'board', vehicle: start('M02', 'klusbus') });
+// three metres beside the start is inside the shop
+put(`M02:${stagesWith('M02', 'boarded:m02-van')[0][1]}`, { type: 'board', vehicle: car('klusbus', 235.8, 404.2) });
 board('M07', start('M07', 'mug'));
 board('M07', { model: 'tankwagen' }, 1); // where the chase ended
 board('M09', start('M09', 'trekker'));
@@ -84,13 +92,20 @@ for (const step of steps)
   for (const signal of ['telling:training', 'telling:wedstrijd'])
     act(step.id, signal, (i) => [at(...before(step.id, i), 40)], steady);
 
-// Targets to photograph or untie: a press per spot, no meter.
+// Targets to photograph or untie: a press per spot, no meter. Two of the museum pigeons sit on the roof: they are
+// photographed from the quay.
+const OUTSIDE = { 'M04:2': [109.5, 767.7], 'M04:3': [105.5, 861.2] };
+// The museum heist happens inside the Groninger Museum: its walls do not stop whoever is on the job.
+put('M06', { open: { x: 62, y: 795, radius: 75 } });
 for (const [id, signal] of [['M04', 'pigeon:photo'], ['M24', 'pigeon:M24']])
-  act(id, signal, () => defStage(id, 'pigeon').targets.map((t, n) => ({ id: String(n), ...at(...where(t), t.r ? Math.max(t.r, 8) : 14) })));
+  act(id, signal, () => defStage(id, 'pigeon').targets.map((t, n) => ({ id: String(n), ...at(...(OUTSIDE[`${id}:${n}`] ?? where(t)), t.r ? Math.max(t.r, 8) : 14) })));
 
 // The story carries everybody along after a scene (the only warp: along the dike to Noordpolderzijl).
 const warp = def('M11').stages.find((s) => s.warp).warp.at;
 put(`M11:${byId.get('M11').stages.findIndex((s) => s.label === 'story.M11.stage7.label')}`, { warp: { x: warp[0], y: warp[1] } });
+
+// The column that follows the snack wagon to the Grote Markt.
+put('M23', { convoy: ['stadsbus', 'trekker', 'klusbus', 'bakfiets'] });
 
 // Flying.
 // the banner pole stands on the strip itself: 630 m past where the plane waits
@@ -110,18 +125,17 @@ function follow(id, signal, path, extra) {
   const [, i] = stagesWith(id, signal)[0];
   put(`${id}:${i}`, { type: 'follow', path: path.map(([x, y]) => ({ x: round(x), y: round(y) })), ...extra });
 }
-const m07 = defStage('M07', 'chase'), m14 = defStage('M14', 'chase'), m26 = defStage('M26', 'chase');
-follow('M07', 'chase:M07', [m07.from, m07.flee], { speed: 12, reach: 18, seconds: 4, lose: 380 });
-follow('M14', 'chase:M14', [[20273.8, -19363.6], m14.flee], { speed: 13, reach: 30, lose: 100000, race: true });
-follow('M26', 'chase:M26', [m26.from, m26.flee], { speed: 7, reach: 14, seconds: 4, lose: 500 });
-follow('M11', 'boatchase:M11', defStage('M11', 'boatchase').path, { speed: 8, reach: 20, seconds: 4, lose: 1500 });
-const rit = defStage('M19', 'rit'), from = byId.get('M19').start;
-follow('M19', 'rit:M19', [[from.x, from.y], [from.x + rit.length, from.y]], { speed: 12, reach: rit.radius, lose: 100000, escort: true });
+follow('M07', 'chase:M07', ROUTES.M07, { speed: 12, reach: 18, seconds: 4, lose: 380, look: 'tankwagen' });
+follow('M14', 'chase:M14', ROUTES.M14, { speed: 13, reach: 30, lose: 100000, race: true, look: 'kanselier' });
+follow('M26', 'chase:M26', ROUTES.M26, { speed: 7, reach: 14, seconds: 4, lose: 500, look: 'trekkerlimo' });
+follow('M11', 'boatchase:M11', defStage('M11', 'boatchase').path, { speed: 8, reach: 20, seconds: 4, lose: 1500, look: 'zeilboot' });
+const rit = defStage('M19', 'rit');
+follow('M19', 'rit:M19', ROUTES.M19, { speed: 12, reach: rit.radius, lose: 100000, escort: true });
 
 // Eggs hang off named places the game resolves itself; three of them are known here.
 for (const step of steps)
   for (const [, i] of stagesWith(step.id, 'egg'))
-    put(`${step.id}:${i}`, { type: 'touch', spots: ['Martinitoren', 'Groninger Museum', 'Grote Markt'].map((n) => ({ id: n, ...at(...LANDMARKS[n], 6) })) });
+    put(`${step.id}:${i}`, { type: 'touch', spots: ['Martinitoren', 'Groninger Museum', 'Grote Markt'].map((n) => ({ id: n, ...at(...(n === 'Groninger Museum' ? [61.6, 812.6] : LANDMARKS[n]), 6) })) });
 
 fs.writeFileSync(new URL('godot/data-src/story/world.json', root), JSON.stringify({ format: 1, stages }, null, 1) + '\n');
 console.log(`${Object.keys(stages).length} stages`);

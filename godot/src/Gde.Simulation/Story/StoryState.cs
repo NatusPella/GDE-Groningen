@@ -15,6 +15,8 @@ public sealed class StoryRun
     public double Held { get; internal set; }
     public double TimeLeft { get; internal set; }
     public double Damage { get; internal set; }
+    /// <summary>Started with the light help: more time, a wider meter, a chase that lets go later.</summary>
+    public bool Help { get; internal set; }
     internal double Age { get; set; }
     internal double StageAge { get; set; }
     internal double SceneSeconds { get; set; }
@@ -44,6 +46,11 @@ internal sealed class PlayerStory(PlayerId id)
     public HashSet<string> Done { get; } = [];
     public Dictionary<string, Checkpoint> Checkpoints { get; } = [];
     public string? Pick { get; set; }
+    public bool Tessa { get; set; }
+    public Dictionary<string, int> Fails { get; } = [];
+    /// <summary>Since when the current step is current, for the offer to skip it.</summary>
+    public double Idle { get; set; }
+    public string? IdleStep { get; set; }
     public StoryRun? Activity { get; set; }
     public StoryRun? Mission { get; set; }
     /// <summary>Index of the current step; -1 when it has to be looked up again.</summary>
@@ -58,6 +65,13 @@ internal sealed class PlayerStory(PlayerId id)
         if (running is not null) checkpoints[runningStep!] = Write(running);
         var data = new JsonObject { ["id"] = Id.Value, ["done"] = done, ["checkpoints"] = checkpoints };
         if (Pick is not null) data["pick"] = Pick;
+        if (Tessa) data["tessa"] = true;
+        if (Fails.Count > 0)
+        {
+            var fails = new JsonObject();
+            foreach (var (step, n) in Fails.OrderBy(f => f.Key, StringComparer.Ordinal)) fails[step] = n;
+            data["fails"] = fails;
+        }
         if (Activity is { } a)
         {
             var seen = new JsonArray();

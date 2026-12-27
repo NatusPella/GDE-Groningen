@@ -1,0 +1,76 @@
+using Gde.Terrain;
+using Gde.Vehicles;
+using Gde.World;
+
+namespace Gde.Tests;
+
+/// <summary>Steers the playthrough bot: roads for the long haul, the grid for the rest, reversing when stuck. For tests only.</summary>
+public sealed class StoryDriver(TerrainWorld terrain)
+{
+    private static ProvinceRouter? _router;
+    private readonly StoryNav _nav = new(terrain);
+    private List<(double X, double Y)> _path = [];
+    private double _toX, _toY, _bestLeft = double.MaxValue;
+    private int _at, _still, _reverse;
+    private long _vehicle;
+
+    public readonly record struct Aim(double X, double Y, double Speed, bool Reverse, double Steer);
+
+    public Aim? Next(Vehicle v, double x, double y, double arrive)
+    {
+        var left = Math.Sqrt((x - v.X) * (x - v.X) + (y - v.Y) * (y - v.Y));
+        if (left < Math.Min(arrive * 0.8, 6)) return null;
+        if (_vehicle != v.Id.Value || Math.Abs(x - _toX) + Math.Abs(y - _toY) > 12 || _path.Count == 0) Plan(v, x, y, arrive);
+        if (_reverse > 0)
+        {
+            _reverse--;
+            if (_reverse == 0) Plan(v, x, y, arrive);
+            return new Aim(0, 0, 0, true, _reverse / 90 % 2 == 0 ? 0.8 : -0.8);
+        }
+        while (_at < _path.Count - 1 && Near(v, _path[_at], Math.Max(5, Math.Abs(v.Speed) * 0.7))) _at++;
+        if (_path.Count == 0) return null;
+        var (px, py) = _path[_at];
+        var remaining = Math.Sqrt((px - v.X) * (px - v.X) + (py - v.Y) * (py - v.Y)) + (_path.Count - _at);
+        if (remaining < _bestLeft - 1) (_bestLeft, _still) = (remaining, 0);
+        else if (++_still > 150)
+        {
+            (_still, _reverse, _bestLeft) = (0, 45, double.MaxValue);
+        }
+        if (_at == _path.Count - 1 && Near(v, _path[_at], 4)) return null;
+        var corner = _at + 3 < _path.Count && Bend(v, _path[_at], _path[_at + 3]) > 0.5;
+        return new Aim(px, py, corner ? 6 : Math.Clamp(left * 0.4, 4, 16), false, 0);
+    }
+
+    private static double Bend(Vehicle v, (double X, double Y) a, (double X, double Y) b) =>
+        Math.Abs(Math.IEEERemainder(Math.Atan2(b.Y - a.Y, b.X - a.X) - Math.Atan2(a.Y - v.Y, a.X - v.X), Math.PI * 2));
+
+    private static bool Near(Vehicle v, (double X, double Y) p, double reach) => (p.X - v.X) * (p.X - v.X) + (p.Y - v.Y) * (p.Y - v.Y) < reach * reach;
+
+    private void Plan(Vehicle v, double x, double y, double arrive)
+    {
+        (_vehicle, _toX, _toY, _at, _still, _bestLeft) = (v.Id.Value, x, y, 0, 0, double.MaxValue);
+        var mode = v.Spec.Family == VehicleFamily.Boat ? StoryNavMode.Boat : StoryNavMode.Car;
+        var cell = mode == StoryNavMode.Boat ? 4.0 : 2.0;
+        var distance = Math.Sqrt((x - v.X) * (x - v.X) + (y - v.Y) * (y - v.Y));
+        var from = (v.X, v.Y);
+        _path = [];
+        if (mode == StoryNavMode.Car && distance > 250)
+        {
+            _router ??= ProvinceRouter.Load(WorldIndex.Open(Check.World()));
+            if (_router.Find(new(v.X, v.Y), new(x, y), TravelMode.Car) is { } route)
+            {
+                // points every few metres, so that the car keeps to the road
+                for (var i = 1; i < route.Points.Count; i++)
+                {
+                    var (a, b) = (route.Points[i - 1], route.Points[i]);
+                    var length = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
+                    for (var d = 0.0; d < length; d += 4) _path.Add((a.X + (b.X - a.X) * d / length, a.Y + (b.Y - a.Y) * d / length));
+                }
+                if (_path.Count > 0) from = _path[^1];
+            }
+        }
+        if (mode == StoryNavMode.Boat && distance > 1200) cell = 10;
+        if (_nav.Find(from.X, from.Y, x, y, Math.Max(3, arrive * 0.7), mode, cell, 0, 3_000_000) is { } last) _path.AddRange(last);
+        else if (_path.Count == 0) _path.Add((x, y));
+    }
+}

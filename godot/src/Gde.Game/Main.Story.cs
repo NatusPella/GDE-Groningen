@@ -1,0 +1,62 @@
+using Gde.Core;
+using Gde.Game.Story;
+using Gde.Story;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>Where the story's cast, journal and failure card meet the rest of the game.</summary>
+public partial class Main
+{
+    private StoryStage _stage = null!;
+    private JournalPages _journal = null!;
+    private FailPages _failPages = null!;
+    private (string Step, bool Help, int Ticks)? _retry;
+
+    private void SetupStory()
+    {
+        AddChild(_stage = new StoryStage(_session, Me));
+        _journal = new JournalPages(_session.Story, _session.StoryContent, Translate) { Me = Me };
+        _failPages = new FailPages(_session.Story, _session.StoryContent, Translate, RetryStep, () => _sheet?.Close()) { Me = Me };
+    }
+
+    private void StoryMenu(Ui.Hud hud)
+    {
+        hud.AddMenu("story.ui.journal", () => Open(_journal));
+        hud.AddMenu("story.ui.skip", () => Send(new SkipStoryStep(Me)));
+        hud.AddMenu("story.ui.switch", () => Send(new SwitchCharacter(Me)));
+    }
+
+    // back to the start of the mission first; the start itself needs the player to be there
+    private void RetryStep(string step, bool help)
+    {
+        _sheet?.Close();
+        if (_session.StoryContent.IndexOf(step) is var i && i < 0) return;
+        if (_session.StoryContent.Steps[i].Start is not { } start) return;
+        if (!start.Contains(Focus)) Relocate(new WorldPos(start.X, start.Y));
+        _retry = (step, help, 3);
+    }
+
+    private void StoryTick()
+    {
+        _stage.Tick(_people, _fleet, Focus, _driving || Carried);
+        if (_retry is not { } retry) return;
+        if (retry.Ticks > 0) _retry = retry with { Ticks = retry.Ticks - 1 };
+        else
+        {
+            _retry = null;
+            Send(new StartMission(Me, retry.Step, retry.Help));
+        }
+    }
+
+    private void StoryEvent(IEvent happened)
+    {
+        if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))
+        {
+            (_failPages.Step, _failPages.Reason) = (failed.Step, failed.Reason);
+            Open(_failPages);
+        }
+        else if (happened is StepCompleted done && done.Player == Me && _session.Story.CurrentStep(Me) is { } next)
+            _hud?.SayText(string.Format(T("story.ui.next"), T(next.Title)));
+    }
+}

@@ -1,6 +1,7 @@
 using Gde.Activities;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Linked;
 using Gde.Environment;
 using Gde.Police;
 using Gde.SideJobs;
@@ -56,11 +57,11 @@ public static class StoryPlaythroughTests
         return TrainPlan.Build(rails, timetable, """{"portals":{},"outside":{},"origins":{},"junctions":[]}""");
     }
 
-    private sealed class Game
+    internal sealed class Game
     {
-        public readonly Simulation Sim = new(seed: 3);
-        public readonly Ground Ground = new();
-        public readonly ClockSystem Clock = new();
+        public readonly Simulation Sim;
+        private readonly Ground Ground = new();
+        public readonly ClockSystem Clock;
         public readonly EconomyModule Economy;
         public readonly VehicleSystem Vehicles;
         public readonly PoliceSystem Police;
@@ -73,9 +74,28 @@ public static class StoryPlaythroughTests
         private readonly SideJobView _view = new();
         public readonly List<string> Failures = [];
 
+        private readonly GameSession? _session;
+        private readonly StoryDriver? _driver;
+
+        /// <summary>The bot in the real game: the built world, with its walls, water and traffic.</summary>
+        public Game(string worldDirectory)
+        {
+            var data = Data();
+            _session = new GameSession(worldDirectory, data, Path.Combine(Path.GetTempPath(), "gde-story-" + Path.GetRandomFileName()));
+            (Sim, Clock, Economy, Vehicles, Police) = (_session.Simulation, _session.Clock, _session.Economy, _session.Vehicles, _session.Police);
+            (Jobs, Activities, Trains) = (_session.SideJobs, _session.Activities, _session.Trains!);
+            Story = new StoryModule(_session.Story, _session.StoryWorld, _session.StoryContent);
+            World = StoryWorldData.Load(data);
+            _driver = new StoryDriver(_session.World.Terrain!);
+            Sim.Join(One, "speler");
+            Step(2);
+        }
+
         public Game()
         {
             var data = Data();
+            Sim = new Simulation(seed: 3);
+            Clock = new ClockSystem();
             Sim.Add(Clock);
             var catalog = EconomyCatalog.Load(Path.Combine(data, "economy"));
             Economy = EconomyModule.AddTo(Sim, catalog);
@@ -100,7 +120,8 @@ public static class StoryPlaythroughTests
         {
             for (var i = 0; i < ticks; i++)
             {
-                Sim.Step();
+                if (_session is null) Sim.Step();
+                else _session.Step();
                 foreach (var e in Sim.LastEvents)
                     if (e is MissionFailed f) Failures.Add($"{f.Step}: {f.Reason?.Id}");
             }
@@ -132,12 +153,72 @@ public static class StoryPlaythroughTests
         /// <summary>One tick towards a spot, behind the wheel.</summary>
         private void Drive(Vehicle v, double x, double y, double arrive)
         {
+            if (_driver is not null && Steer(v, x, y, arrive)) return;
             double dx = x - v.X, dy = y - v.Y, distance = Math.Sqrt(dx * dx + dy * dy);
             var angle = Math.IEEERemainder(Math.Atan2(dy, dx) - v.Heading, Math.PI * 2);
             var wanted = distance < arrive * 0.5 ? 0 : Math.Clamp(distance * 0.4, 3, 30);
             if (Math.Abs(angle) > 0.5) wanted = Math.Min(wanted, 4);
             Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
         }
+
+        /// <summary>Follows a path around walls and water; false for the last metres, which are driven straight.</summary>
+        private bool Steer(Vehicle v, double x, double y, double arrive)
+        {
+            if (_driver!.Next(v, x, y, arrive) is not { } next) return false;
+            if (next.Reverse) Send(new DriveCommand(One, Throttle: v.Speed > -4 ? -1 : 0, Steer: next.Steer, Brake: 0));
+            else
+            {
+                var angle = Math.IEEERemainder(Math.Atan2(next.Y - v.Y, next.X - v.X) - v.Heading, Math.PI * 2);
+                var wanted = Math.Abs(angle) > 1 ? 3 : Math.Abs(angle) > 0.35 ? 6 : next.Speed;
+                Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
+            }
+            return true;
+        }
+
+        private PointDef[]? _chasing;
+        private readonly List<(double X, double Y)> _chase = [];
+        private int _chaseAt;
+
+        /// <summary>Drives the road the target takes; slows down once it is near.</summary>
+        private void Chase(Vehicle v, TaskDef task, WorldPos target)
+        {
+            if (_chasing != task.Path)
+            {
+                (_chasing, _chaseAt) = (task.Path, 0);
+                _chase.Clear();
+                for (var i = 1; i < task.Path.Length; i++)
+                {
+                    var (a, b) = (task.Path[i - 1], task.Path[i]);
+                    var length = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
+                    for (var d = 0.0; d < length; d += 3) _chase.Add((a.X + (b.X - a.X) * d / length, a.Y + (b.Y - a.Y) * d / length));
+                }
+                _chase.Add((task.Path[^1].X, task.Path[^1].Y));
+            }
+            double To(int i) => Math.Sqrt((_chase[i].X - v.X) * (_chase[i].X - v.X) + (_chase[i].Y - v.Y) * (_chase[i].Y - v.Y));
+            var stop = _chase.Count - 1;
+            if (!task.Race)
+            {
+                stop = _chaseAt;
+                while (stop < _chase.Count - 1 && target.DistanceTo(new WorldPos(_chase[stop].X, _chase[stop].Y)) > 5) stop++;
+            }
+            while (_chaseAt < stop && To(_chaseAt) < 8) _chaseAt++;
+            // first find the way onto the road of the chase
+            if (To(_chaseAt) > 40 && Steer(v, _chase[_chaseAt].X, _chase[_chaseAt].Y, 5)) return;
+            var (px, py) = _chase[_chaseAt];
+            var angle = Math.IEEERemainder(Math.Atan2(py - v.Y, px - v.X) - v.Heading, Math.PI * 2);
+            var near = v.Position.DistanceTo(target) < task.Reach * 0.6 && !task.Race;
+            if (_reversing > 0 || v.Speed < 0.5 && ++_stuck > 90)
+            {
+                if (_reversing == 0) (_reversing, _stuck) = (45, 0);
+                _reversing--;
+                Send(new DriveCommand(One, Throttle: -1, Steer: -Math.Sign(angle)));
+                return;
+            }
+            var wanted = near ? task.Speed : Math.Abs(angle) > 0.8 ? 5 : Math.Abs(angle) > 0.3 ? 9 : 18;
+            Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
+        }
+
+        private int _stuck, _reversing;
 
         private void Fly(Vehicle v, (double X, double Y)? to, bool land = false)
         {
@@ -147,7 +228,7 @@ public static class StoryPlaythroughTests
             if (v.Spec.Family == VehicleFamily.Helicopter)
             {
                 Send(new DriveCommand(One, Throttle: down || Math.Abs(angle) > 0.5 ? 0 : Math.Clamp(distance / 200, 0.15, 1),
-                    Steer: down ? 0 : Math.Clamp(angle * 2, -1, 1), Pitch: down ? -1 : v.Z < 40 ? 1 : 0));
+                    Steer: down ? 0 : Math.Clamp(angle * 2, -1, 1), Pitch: down ? -1 : v.Z < (_session is null ? 40 : 150) ? 1 : 0));
                 return;
             }
             var over = land && distance < 450;
@@ -261,7 +342,13 @@ public static class StoryPlaythroughTests
         {
             if (Trains.Rider(One) is not null) { if (!_asked) Send(new SkipRideCommand(One)); _asked = true; Send(new LeaveTrainCommand(One)); return; }
             _asked = false;
-            Walk(-28, 943);
+            if (_session is not null)
+            {
+                // the real timetable: stand at whatever is at a platform near the station
+                foreach (var t in Trains.Trains)
+                    if (t.Boardable && t.Position.DistanceTo(new WorldPos(-28, 932)) < 600) { Walk(t.Position.X, t.Position.Y); break; }
+            }
+            else Walk(-28, 943);
             if (Trains.BoardableNear(Me.Position) is { } train) Send(new BoardTrainCommand(One, train, 1));
         }
 
@@ -325,6 +412,11 @@ public static class StoryPlaythroughTests
             else if (task is { Type: TaskKind.Follow })
             {
                 if (Guide.Target is not { } target) return;
+                if (_driver is not null && guided && Guide.Vehicle is { } ride && Board(ride) && Riding is { } wheels)
+                {
+                    Chase(wheels, task, target);
+                    return;
+                }
                 if (task.Race) target = new WorldPos(task.Path[^1].X, task.Path[^1].Y);
                 Travel(target.X, target.Y, Math.Max(4, task.Reach * 0.6));
             }
@@ -399,10 +491,18 @@ public static class StoryPlaythroughTests
     [Test]
     public static void TheWholeStoryCanBePlayedToTheEnd()
     {
-        var game = new Game();
+        PlayThrough(new Game());
+    }
+
+    internal static void PlayThrough(Game game)
+    {
         var content = game.Story.Content;
         var story = game.Story.Story;
         var played = 0;
+        // GDE_STORY_SKIP: mark the steps before it as done, to look at one part quickly
+        if (Environment.GetEnvironmentVariable("GDE_STORY_SKIP") is { Length: > 0 } from)
+            foreach (var s in content.Steps.TakeWhile(s => s.Id != from)) story.MarkDone(One, s.Id);
+        var skipped = content.Steps.Count(s => story.IsDone(One, s.Id));
         while (true)
         {
             var main = story.CurrentStep(One);
@@ -411,12 +511,14 @@ public static class StoryPlaythroughTests
             var step = side ?? main;
             if (step is null) break;
             if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, side.Id));
+            var started = game.Sim.TickCount;
             if (game.Play(step) is { } stuck) throw new InvalidOperationException($"after {played} steps: {stuck}");
             if (side is not null) game.Sim.Enqueue(new PickStoryStep(One, null));
             game.Step();
             played++;
+            if (Environment.GetEnvironmentVariable("GDE_STORY_LOG") is not null) Console.WriteLine($"{step.Id} {(game.Sim.TickCount - started) / 30.0:0}s");
         }
-        Check.Equal(content.Steps.Length, played, "steps played");
+        Check.Equal(content.Steps.Length, played + skipped, "steps played");
         Check.Equal("", string.Join("; ", game.Failures), "failed missions on the way");
     }
 }
