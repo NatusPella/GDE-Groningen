@@ -4233,6 +4233,10 @@
    "reden": "Golf 12: export van de eigen opslag naar een bestand; per speler en lokaal, geen bericht en geen hostrecht."
   },
   {
+   "glob": "exportalles",
+   "reden": "Alles exporteren: de eigen opslag naar een bestand voor de overstap; per speler en lokaal, geen bericht en geen hostrecht."
+  },
+  {
    "glob": "beginschermwenk",
    "reden": "Golf 14 #1610: pure beslissing voor de wenk om de webversie op het beginscherm te zetten; leest alleen het eigen apparaat, niets over het net."
   },
