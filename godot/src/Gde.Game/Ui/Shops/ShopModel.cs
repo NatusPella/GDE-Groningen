@@ -30,8 +30,8 @@ public sealed class Line(string key, params object[] args)
 public enum EntryStatus { Available, Owned, TooExpensive, Locked, Unavailable }
 
 /// <summary>One button. Command is what goes to the simulation; Why says what is wrong when it is not enabled.</summary>
-public sealed record EntryAction(string Id, Line Label, ICommand Command, long Price = 0, long Income = 0,
-    Line? Why = null, bool AlwaysConfirm = false, bool Danger = false)
+public sealed record EntryAction(string Id, Line Label, ICommand? Command, long Price = 0, long Income = 0,
+    Line? Why = null, bool AlwaysConfirm = false, bool Danger = false, Action? Local = null)
 {
     public bool Enabled => Why is null;
 }
@@ -40,7 +40,8 @@ public sealed record EntryAction(string Id, Line Label, ICommand Command, long P
 public sealed record StatBar(Line Label, double Now, double? After = null, Line? Value = null);
 
 public sealed record Entry(string Id, Line Title, Line? Description, EntryStatus Status, Line? Chip,
-    IReadOnlyList<EntryAction> Actions, IReadOnlyList<StatBar> Stats, Line? Effect = null, VehiclePreview? Preview = null);
+    IReadOnlyList<EntryAction> Actions, IReadOnlyList<StatBar> Stats, Line? Effect = null, VehiclePreview? Preview = null,
+    string? Picture = null, int Count = 0);
 
 /// <summary>A vehicle to show turning: with these upgrades on it.</summary>
 public sealed record VehiclePreview(string Vehicle, Gde.Vehicles.TuningParts Parts);

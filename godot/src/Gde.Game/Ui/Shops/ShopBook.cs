@@ -67,12 +67,41 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             var effect = installed.Count == 0 ? null
                 : Line.Of("shops.effect.installed", installed.Select(u => new Line(u.Name)).Aggregate((a, b) => Line.Of("shops.value.list", a, b)));
             entries.Add(new Entry(def.Id, new Line(def.Name), new Line(def.Desc), EntryStatus.Available, chip, actions, stats, effect,
-                Preview(def.Id, owned.Upgrades)));
+                Preview(def.Id, owned.Upgrades), "vehicle:" + def.Id));
         }
         var sections = entries.Count > 0 ? new List<Section> { new(Line.Of("shops.section.mine"), entries) } : [];
         return new Screen(Line.Of("shops.garage.title"), Line.Of("shops.garage.tagline"), money, sections,
             entries.Count > 0 ? null : Line.Of("shops.note.emptyGarage"));
     }
+
+    // the picture of an item: its own model, or the one it looks like; a sign when the design has none
+    private static string ItemPicture(ItemDef i) => i.Id switch
+    {
+        "pistol" or "uzi" or "revolver" => "item:w_pistol",
+        "shotgun" or "dubbelloops" => "item:w_shotgun",
+        "jachtgeweer" or "karabijn" or "mitrailleur" => "item:w_jachtgeweer",
+        "waterpistool" or "carbidbus" or "vuurwerk" or "knuppel" or "hockeystick" or "bezem" or "fietspomp" or "klomp" or "polsstok" => "item:w_" + i.Id,
+        "krentenbol" or "koffie" or "drop" or "energie" or "ehbo" or "kroket" or "frikandel" or "eierbal" or "kapsalon" => "item:" + i.Id,
+        "oorlog" => "item:patat",
+        "tabak_eierbal" or "eikea_eierbal" => "item:eierbal",
+        "tabak_koek" => "item:koek",
+        "tabak_drop" => "item:drop",
+        "tabak_kauwgom" => "item:kauwgom",
+        "eikea_hotdog" => "item:hotdog",
+        "bodywarmer" or "vest" => "item:vest",
+        "eikea_tas" => "shopping-bag",
+        "frituurschep" => "cooking-pot",
+        _ => i.Kind == "food" ? "fork-knife" : "package",
+    };
+
+    private static string UpgradePicture(string upgrade) => upgrade switch
+    {
+        "motor" or "versnelling" => "item:chip",
+        "turbo" => "item:turbo",
+        "remmen" or "schijven" => "item:schijf",
+        "grip" or "banden" or "plakbanden" => "item:band",
+        _ => "wrench",
+    };
 
     // --- weapons, food, armour -------------------------------------------------------------
 
@@ -98,19 +127,20 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
         {
             var effect = w.Melee ? null : Line.Of("shops.effect.withAmmo", Math.Min(w.Cap, w.Ammo));
             var action = Buy("buy", buy, w.Price, money, owned ? Line.Of("shops.why.owned") : null);
-            return new Entry(w.Id, new Line(w.Name), new Line(w.Desc), owned ? EntryStatus.Owned : Status(w.Price, money), chip, [action], [], effect);
+            return new Entry(w.Id, new Line(w.Name), new Line(w.Desc), owned ? EntryStatus.Owned : Status(w.Price, money), chip, [action], [], effect,
+                Picture: ItemPicture(w));
         }
         var gain = Math.Max(0, Math.Min(w.Ammo, w.Cap - rounds));
         var price = EconomyMath.AmmoPrice(w.AmmoPrice, w.Ammo, gain);
         var refill = Buy("buy", buy, price, money, gain == 0 ? Line.Of("shops.why.full") : null);
         return new Entry(w.Id, Line.Of("shops.item.ammo", new Line(w.Name)), Line.Of("shops.effect.have", rounds),
             gain == 0 ? EntryStatus.Unavailable : Status(price, money), chip, [refill], [],
-            gain == 0 ? null : Line.Of("shops.effect.ammo", rounds, rounds + gain));
+            gain == 0 ? null : Line.Of("shops.effect.ammo", rounds, rounds + gain), Picture: ItemPicture(w), Count: rounds);
     }
 
     private Entry Armor(PlayerId player, string shop, ItemDef i, long money) =>
         new(i.Id, new Line(i.Name), new Line(i.Desc), Status(i.Price, money), null,
-            [Buy("buy", new BuyCommand(player, shop, i.Id), i.Price, money)], [], Line.Of("shops.effect.armor", i.Armor));
+            [Buy("buy", new BuyCommand(player, shop, i.Id), i.Price, money)], [], Line.Of("shops.effect.armor", i.Armor), Picture: ItemPicture(i));
 
     private Entry Food(PlayerId player, string shop, ItemDef i, long money)
     {
@@ -119,12 +149,14 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             Why: Broke(i.Price, money));
         var take = new EntryAction("take", Line.Of("shops.action.takeAway", Money.Euro(i.Price)), new BuyCommand(player, shop, i.Id, TakeAway: true), i.Price,
             Why: full ? Line.Of("shops.why.full") : Broke(i.Price, money));
-        return new Entry(i.Id, new Line(i.Name), new Line(i.Desc), Status(i.Price, money), null, [eat, take], [], Line.Of("shops.effect.health", i.Health));
+        return new Entry(i.Id, new Line(i.Name), new Line(i.Desc), Status(i.Price, money), null, [eat, take], [], Line.Of("shops.effect.health", i.Health),
+            Picture: ItemPicture(i), Count: economy.Shop.Food(player, i.Id));
     }
 
     private Entry Carried(PlayerId player, ItemDef i) =>
         new("carried:" + i.Id, Line.Of("shops.item.carried", new Line(i.Name), economy.Shop.Food(player, i.Id)), new Line(i.Desc), EntryStatus.Available, null,
-            [new EntryAction("use", Line.Of("shops.action.eat"), new EatCommand(player, i.Id))], [], Line.Of("shops.effect.health", i.Health));
+            [new EntryAction("use", Line.Of("shops.action.eat"), new EatCommand(player, i.Id))], [], Line.Of("shops.effect.health", i.Health),
+            Picture: ItemPicture(i), Count: economy.Shop.Food(player, i.Id));
 
     // --- pawn shop: the simulation buys weapons; stolen vehicles arrive there as an event ----
 
@@ -136,7 +168,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             var sell = new EntryAction("sell", Line.Of("shops.action.sell", Money.Euro(income)), new SellWeaponCommand(player, w.Id),
                 Income: income, AlwaysConfirm: !w.Melee && rounds >= 100, Danger: true);
             return new Entry(w.Id, new Line(w.Name), w.Melee ? Line.Of("shops.pawn.melee") : Line.Of("shops.effect.have", rounds),
-                EntryStatus.Available, null, [sell], []);
+                EntryStatus.Available, null, [sell], [], Picture: ItemPicture(w), Count: rounds);
         }));
 
     private void Stolen(PlayerId player, List<Section> sections)
@@ -148,7 +180,8 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             var sell = new EntryAction("sell", income > 0 ? Line.Of("shops.action.sell", Money.Euro(income)) : Line.Of("shops.action.sellNot"),
                 new SellStolenVehicleCommand(player, v.Id.Value), Income: income, Why: income > 0 ? null : Line.Of("shops.why.noSale"),
                 AlwaysConfirm: true, Danger: true);
-            return new Entry("stolen:" + v.Id.Value, new Line(v.Spec.Name.Id), Line.Of("shops.pawn.stolen"), EntryStatus.Available, null, [sell], []);
+            return new Entry("stolen:" + v.Id.Value, new Line(v.Spec.Name.Id), Line.Of("shops.pawn.stolen"), EntryStatus.Available, null, [sell], [],
+                Picture: "vehicle:" + v.Spec.Id);
         }));
     }
 
@@ -156,7 +189,9 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
 
     private void Dealer(PlayerId player, string shop, long money, List<Section> sections)
     {
-        var stock = Catalog.Vehicles.Values.Where(v => v.Shop == shop).OrderBy(v => v.Price).ToList();
+        // what is locked stands at the back
+        var stock = Catalog.Vehicles.Values.Where(v => v.Shop == shop)
+            .OrderBy(v => v.Unlock is { } u && !economy.Garage.Unlocked(player, u)).ThenBy(v => v.Price).ToList();
         Add(sections, "shops.section.forSale", stock.Select(v =>
         {
             var owned = economy.Garage.Find(player, v.Id) is not null;
@@ -165,13 +200,15 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             var buy = Buy("buy", new BuyCommand(player, shop, v.Id), v.Price, money, why);
             var status = owned ? EntryStatus.Owned : locked ? EntryStatus.Locked : Status(v.Price, money);
             var chip = owned ? Line.Of("shops.chip.owned") : locked ? Line.Of("shops.chip.locked") : null;
-            return new Entry(v.Id, new Line(v.Name), new Line(v.Desc), status, chip, [buy], Stats(v, []));
+            return new Entry(v.Id, new Line(v.Name), new Line(v.Desc), status, chip, [buy], Stats(v, []), Preview: Preview(v.Id, []),
+                Picture: "vehicle:" + v.Id);
         }));
         Add(sections, "shops.section.mine", stock.Where(v => economy.Garage.Find(player, v.Id) is not null).Select(v =>
         {
             var owned = economy.Garage.Find(player, v.Id)!;
             return new Entry("mine:" + v.Id, new Line(v.Name), Line.Of("shops.dealer.deliver"), EntryStatus.Available,
-                Line.Of(owned.Lost ? "shops.chip.lost" : "shops.chip.owned"), [Deliver(player, v, owned, money)], Stats(v, []));
+                Line.Of(owned.Lost ? "shops.chip.lost" : "shops.chip.owned"), [Deliver(player, v, owned, money)], Stats(v, []),
+                Preview: Preview(v.Id, owned.Upgrades), Picture: "vehicle:" + v.Id);
         }));
     }
 
@@ -209,14 +246,16 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 var has = owned.Upgrades.Contains(u.Id);
                 var action = Buy("buy", new UpgradeVehicleCommand(player, def.Id, u.Id), u.Price, money, has ? Line.Of("shops.why.installed") : null);
                 return new Entry(def.Id + ":" + u.Id, new Line(u.Name), new Line(u.Desc), has ? EntryStatus.Owned : Status(u.Price, money),
-                    has ? Line.Of("shops.chip.installed") : null, [action], Stats(def, installed, has ? null : u), Preview: Preview(def.Id, owned.Upgrades.Append(u.Id)));
+                    has ? Line.Of("shops.chip.installed") : null, [action], Stats(def, installed, has ? null : u), Preview: Preview(def.Id, owned.Upgrades.Append(u.Id)),
+                    Picture: UpgradePicture(u.Id));
             }).ToList();
             var cost = economy.Garage.RepairCost(player, def.Id);
             var repair = cost > 0 ? Repair(player, def.Id, cost, money)
                 : new EntryAction("repair", Line.Of("shops.action.repairNone"), new RepairVehicleCommand(player, def.Id), Why: Line.Of("shops.why.whole"));
             entries.Add(new Entry(def.Id + ":repair", Line.Of("shops.item.repair"), Line.Of("shops.repair.desc"),
                 cost > 0 ? Status(cost, money) : EntryStatus.Unavailable, null, [repair],
-                [new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, cost > 0 ? 1 : null)]));
+                [new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, cost > 0 ? 1 : null)],
+                Preview: Preview(def.Id, owned.Upgrades), Picture: "wrench"));
             sections.Add(new Section(Line.Of("shops.section.onYour", new Line(def.Name)), entries));
         }
         if (!any) sections.Add(new Section(Line.Of("shops.section.workshop"), [], Line.Of("shops.note.nothingToTune")));
@@ -237,7 +276,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
             var action = Buy("buy", new ResprayCommand(player, p.Id), price, money, blocked);
             return new Entry("respray:" + p.Id, Line.Of("shops.paint." + p.Id), Line.Of("shops.respray.desc"),
                 blocked is null ? Status(price, money) : EntryStatus.Unavailable, null, [action], [],
-                stars > 0 ? Line.Of("shops.respray.wanted") : null);
+                stars > 0 ? Line.Of("shops.respray.wanted") : null, Picture: $"paint:{TrafficLooks.Colour(TrafficLooks.ShopPaint(p.Id)):x6}");
         }).ToList();
         Add(sections, "shops.section.paint", entries);
     }

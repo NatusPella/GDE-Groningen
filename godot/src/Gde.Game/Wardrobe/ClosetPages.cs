@@ -5,15 +5,17 @@ using Gde.Wardrobe;
 
 namespace Gde.Game.Wardrobe;
 
-/// <summary>The wardrobe at home: clothes per slot, sets, saved outfits, hair and body. Buying happens in the shops.</summary>
-public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> texts) : Pages(texts), IFigurePages
+/// <summary>
+/// The wardrobe at home: clothes per slot, sets, saved outfits, hair and body. Buying happens in the shops.
+/// Build is the list the pause menu still shows; the closet at home shows the rack.
+/// </summary>
+public sealed partial class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> texts) : FigurePages(wardrobe, texts)
 {
     private string? _slot;
 
     /// <summary>Outfit codes go by the clipboard; without these the lines are not offered.</summary>
     public Action<string>? Copy { get; init; }
     public Func<string>? Paste { get; init; }
-    public Action<ICommand>? Send { get; init; }
 
     public override string Icon => "t-shirt";
     public override string Title => T("wardrobeui.closet.title");
@@ -23,7 +25,7 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
 
     public override void Opened() => _slot = null;
 
-    public PersonStyle Figure() => PersonStyle.Of(wardrobe, Me);
+    public override PersonStyle Figure() => PersonStyle.Of(Wardrobe, Me);
 
     public override Sheet Build(int tab)
     {
@@ -38,14 +40,12 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
         return sheet;
     }
 
-    private WardrobeCatalog Catalog => wardrobe.Catalog;
-
     private string Name(string piece) =>
         Catalog.Parse(piece) is { } p ? F("wardrobeui.piece", T(p.Item.Name), T(new TextKey($"wardrobe.color.{p.Color}"))) : piece;
 
     private void Clothes(Sheet sheet)
     {
-        var worn = wardrobe.OwnOutfit(Me);
+        var worn = Wardrobe.OwnOutfit(Me);
         foreach (var slot in Catalog.Data.Slots)
         {
             var on = worn.GetValueOrDefault(slot);
@@ -53,10 +53,10 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
             sheet.Line(F("wardrobeui.slot", T($"wardrobe.slot.{slot}.name"), on is null ? T($"wardrobe.slot.{slot}.empty") : Name(on)),
                 new Choice(T(open ? "wardrobeui.fold" : "wardrobeui.change"), Local: () => _slot = open ? null : slot));
             if (!open) continue;
-            var block = wardrobe.TakeOffBlock(Me, slot);
+            var block = Wardrobe.TakeOffBlock(Me, slot);
             var choices = new List<Choice>();
             if (on is not null) choices.Add(new Choice(T("wardrobeui.take_off"), new TakeOffCommand(Me, slot), block is null));
-            choices.AddRange(wardrobe.Owned(Me).Where(p => Catalog.SlotOf(p) == slot).Order(StringComparer.Ordinal)
+            choices.AddRange(Wardrobe.Owned(Me).Where(p => Catalog.SlotOf(p) == slot).Order(StringComparer.Ordinal)
                 .Select(p => new Choice(p == on ? F("businessui.selected", Name(p)) : Name(p), new WearPieceCommand(Me, p), p != on)));
             sheet.Line(on is not null && block is { } why ? T(why) : "", [.. choices]);
         }
@@ -64,9 +64,9 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
 
     private void Sets(Sheet sheet)
     {
-        var owned = wardrobe.Owned(Me);
-        var hero = wardrobe.HeroOf(Me).Id();
-        var worn = wardrobe.OwnOutfit(Me);
+        var owned = Wardrobe.Owned(Me);
+        var hero = Wardrobe.HeroOf(Me).Id();
+        var worn = Wardrobe.OwnOutfit(Me);
         var any = false;
         foreach (var set in Catalog.Data.Sets)
         {
@@ -81,8 +81,8 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
 
     private void Outfits(Sheet sheet)
     {
-        var presets = wardrobe.Presets(Me);
-        var worn = wardrobe.OwnOutfit(Me);
+        var presets = Wardrobe.Presets(Me);
+        var worn = Wardrobe.OwnOutfit(Me);
         for (var i = 0; i < presets.Count; i++)
         {
             var preset = presets[i];
@@ -106,12 +106,12 @@ public sealed class ClosetPages(WardrobeSystem wardrobe, Func<TextKey, string> t
 
     private void Self(Sheet sheet)
     {
-        var worn = wardrobe.OwnOutfit(Me);
+        var worn = Wardrobe.OwnOutfit(Me);
         var hair = worn[ClothingRules.Hair].Split('.');
         var body = worn.GetValueOrDefault(ClothingRules.Body, ClothingRules.NormalBody);
-        sheet.Line(T("wardrobeui.hair.style"), [.. wardrobe.OwnedHairStyles(Me).Select(s =>
+        sheet.Line(T("wardrobeui.hair.style"), [.. Wardrobe.OwnedHairStyles(Me).Select(s =>
             new Choice(T($"wardrobe.hair.style.{s}"), new StyleHairCommand(Me, s, hair[1]), s != hair[0]))]);
-        sheet.Line(T("wardrobeui.hair.color"), [.. wardrobe.OwnedHairColors(Me).Select(c =>
+        sheet.Line(T("wardrobeui.hair.color"), [.. Wardrobe.OwnedHairColors(Me).Select(c =>
             new Choice(T($"wardrobe.hair.color.{c}"), new StyleHairCommand(Me, hair[0], c), c != hair[1]))]);
         sheet.Line(T("wardrobeui.body"), [.. Catalog.Appearance.Bodies.Select(b =>
             new Choice(T(b.Name), new SetBodyCommand(Me, b.Id), b.Id != body))]);
