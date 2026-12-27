@@ -164,10 +164,12 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     private bool CanEnterInvited(ActivityDefinition def, Player player, Difficulty difficulty, SimContext context)
     {
         if (def.RequiresGold is { } gold && (Record(player.Id, gold, difficulty)?.Medal ?? 0) < 3) Refuse(player.Id, def.Id, "needs_gold", context);
-        else if (def.Fee > 0 && !wallet.TrySpend(player.Id, def.Fee, Fee, context)) Refuse(player.Id, def.Id, "no_money", context);
+        else if (def.Fee > 0 && !GroupRidesFree(def) && !wallet.TrySpend(player.Id, def.Fee, Fee, context)) Refuse(player.Id, def.Id, "no_money", context);
         else return true;
         return false;
     }
+
+    private static bool GroupRidesFree(ActivityDefinition def) => def.Rules == "bumper";
 
     private void Begin(Session session, SimContext context)
     {
@@ -175,6 +177,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (session.Players.Count == 0) { _sessions.Remove(session); return; }
         session.Running = true;
         var shared = session.Players.Count > 1;
+        if (shared && GroupRidesFree(session.Definition))
+            wallet.Earn(session.Players[0].Id, session.Definition.Fee, Fee, context);
         var setup = new RunSetup(session.Definition, data, Difficulty.Normal, session.Option, session.Seed, _world)
         {
             Starter = session.Players[0].Id,
@@ -286,16 +290,19 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             if (better && p.Track is { Count: > 1 } track) _ghosts[key] = track;
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
 
-            var money = (contest || raced) && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
+            var table = !contest && raced && def.RivalPrizes.Length > 0 ? def.RivalPrizes : def.PlacePrizes;
+            var money = run.Money ?? ((contest || raced) && table.Length > 0 ? At(table, place) : Prize(def, p.Id, medal, old?.Medal ?? 0));
             // work that belongs to today's event pays more
             if (money > 0 && def.Trade is { } job) money = (long)Math.Round(money * EventTasks.PayFactor(job, _world.Day));
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
-            if (def.Trade is { } trade && def.Xp > 0) context.Publish(new ActivityXp(p.Id, trade, def.Xp));
+            var xp = def.XpByMedal.Length > 0 ? (int)At(def.XpByMedal, medal) : def.Xp;
+            if (def.Trade is { } trade && xp > 0) context.Publish(new ActivityXp(p.Id, trade, xp));
             context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));
         }
     }
 
     private static long At(long[] table, int index) => index >= 0 && index < table.Length ? table[index] : 0;
+    private static long At(int[] table, int index) => index >= 0 && index < table.Length ? table[index] : 0;
 
     private long Prize(ActivityDefinition def, PlayerId player, int medal, int before)
     {

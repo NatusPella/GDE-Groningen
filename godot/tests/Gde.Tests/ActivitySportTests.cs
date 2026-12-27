@@ -113,7 +113,7 @@ public static class ActivitySportTests
             bed.Move(One, cow.CowX + dx / d * 8, cow.CowY + dy / d * 8);
         }
         Check.Equal(3, bed.Finished(One)!.Medal);
-        Check.Equal(250L, bed.Money.Balance(One));
+        Check.Equal(1500L, bed.Money.Balance(One), "a rematch pays every medal step once");
 
         bed.GoTo(One, "fierljep-duel");
         bed.Send(new StartActivity(One, "fierljep-duel"));

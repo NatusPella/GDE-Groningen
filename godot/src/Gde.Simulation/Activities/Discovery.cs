@@ -82,9 +82,10 @@ public sealed partial class ActivitySystem
                 if (found is not null && found.Contains(item.Key)) continue;
                 if (found is null) _found[player.Id.Value] = found = new(StringComparer.Ordinal);
                 found.Add(item.Key);
-                if (item.Reward > 0) wallet.Earn(player.Id, item.Reward, Find, context);
                 var progress = Progress(player.Id, item.Set);
-                context.Publish(new ItemDiscovered(player.Id, item.Set, item.Id, progress.Found, progress.Total, item.Reward));
+                var reward = item.Reward + (progress.Found == progress.Total ? data.Collections[item.Set].AllBonus : 0);
+                if (reward > 0) wallet.Earn(player.Id, reward, Find, context);
+                context.Publish(new ItemDiscovered(player.Id, item.Set, item.Id, progress.Found, progress.Total, reward));
             }
         }
     }

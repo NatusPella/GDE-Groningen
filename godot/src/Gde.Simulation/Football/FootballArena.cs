@@ -95,7 +95,9 @@ public sealed class FootballArena : ActivityArena
             var medal = goals <= against ? 0 : own >= 3 ? 3 : against == 0 ? 2 : 1;
             seat.Tell(new FootballMatchFinished(seat.Player, _career && seat.Seat == 0, _home, _away, goals, against,
                 own, mine?.Shots ?? 0, mine?.Passes ?? 0, mine?.Assists ?? 0, mine?.Tackles ?? 0, Match.Played / 60));
-            seat.Complete(Math.Max(0, goals - against), medal);
+            // voetbalrules.js voetbalBeloning: a win 40 (+10 with a clean sheet), a draw 15, a loss 5
+            var money = goals > against ? against == 0 ? 50 : 40 : goals == against ? 15 : 5;
+            seat.Complete(Math.Max(0, goals - against), medal, money: money);
         }
     }
 

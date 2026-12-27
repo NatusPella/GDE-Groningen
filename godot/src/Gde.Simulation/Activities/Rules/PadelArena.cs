@@ -78,6 +78,9 @@ public sealed class PadelArena : ActivityArena
 
     public PadelPlayer[] Players { get; } = new PadelPlayer[4];
     public PadelScore Score { get; } = new();
+    private static readonly long[] SoloPrizes = [0, 0, 40, 60];
+    private const long MatchWin = 80, MatchLoss = 40;
+    private readonly int[] _pointsWon = new int[2];
     public PadelBall Ball => _ball;
     public bool Serving => !_ball.Live && _wait <= 0;
     public int Server => _server;
@@ -300,6 +303,7 @@ public sealed class PadelArena : ActivityArena
     public void Point(int team)
     {
         var game = Score.Point(team);
+        _pointsWon[team]++;
         _faults = 0;
         if (game) { _serveTeam = 1 - _serveTeam; _pointsInGame = 0; }
         else _pointsInGame++;
@@ -316,7 +320,11 @@ public sealed class PadelArena : ActivityArena
             foreach (var seat in Seats)
             {
                 var mine = Players[Math.Min(seat.Seat, 3)].Team;
-                seat.Complete(Score.Games[mine] - Score.Games[1 - mine], w == mine ? 1 : 0);
+                var (ours, theirs) = (Score.Games[mine], Score.Games[1 - mine]);
+                // padel.js medalOf; with more people at the net the match pays per place (padelmatch.js)
+                var medal = ours > theirs ? theirs == 0 ? 3 : 2 : ours == theirs && w == mine ? 2 : ours > 0 || _pointsWon[mine] >= 4 ? 1 : 0;
+                var money = Seats.Count > 1 ? w == mine ? MatchWin : MatchLoss : SoloPrizes[medal];
+                seat.Complete(ours - theirs, medal, money: money);
             }
         _wait = Pause;
         _ball.Live = false;

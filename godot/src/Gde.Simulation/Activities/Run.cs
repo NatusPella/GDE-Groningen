@@ -33,6 +33,9 @@ public abstract class ActivityRun
     /// <summary>A medal the rules decide themselves; null lets the definition's thresholds decide.</summary>
     public virtual int? Medal => null;
 
+    /// <summary>A prize the rules work out themselves; null lets the definition's payout decide.</summary>
+    public long? Money { get; protected set; }
+
     /// <summary>Money earned during the run (fish sold), paid by the system as it comes in.</summary>
     public long PendingMoney { get; set; }
     public int PendingXp { get; set; }

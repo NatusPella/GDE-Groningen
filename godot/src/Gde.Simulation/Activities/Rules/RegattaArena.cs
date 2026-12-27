@@ -101,6 +101,11 @@ public sealed class RegattaArena : ActivityArena
         _skill = setup.Difficulty == Difficulty.Relaxed ? 0.85 : setup.Difficulty == Difficulty.Hard ? 1.12 : 1;
         _factor = Difficulties.Target(setup.Difficulty);
         Buoys = Course(setup.World, setup.Position.X, setup.Position.Y) ?? [];
+        if (setup.Definition.Id == "regatta")
+        {
+            var (dx, dy) = (setup.Position.X - PlasX, setup.Position.Y - PlasY);
+            _solo = dx * dx + dy * dy <= PlasReach * PlasReach ? [0, 105, 180, 300] : [0, 45, 75, 120];
+        }
         double length = 0;
         for (var i = 0; i < Buoys.Length; i++)
         {
@@ -109,6 +114,10 @@ public sealed class RegattaArena : ActivityArena
         }
         TargetTime = Math.Round(length * Laps / AverageSpeed);
     }
+
+    // regatta.js REGATTA_PRIJS and regattaplas.js: the long course on the Hoornse Plas pays more
+    private const double PlasX = -300, PlasY = 4360, PlasReach = 330;
+    private readonly long[]? _solo;
 
     public Spot[] Buoys { get; }
     public double TargetTime { get; }
@@ -235,7 +244,9 @@ public sealed class RegattaArena : ActivityArena
             boat.Time = _time;
             var f = _time / TargetTime;
             // the factor already follows the difficulty
-            boat.Skipper?.Complete(_time, f <= 1.0 * _factor ? 3 : f <= 1.25 * _factor ? 2 : f <= 1.6 * _factor ? 1 : 0);
+            var medal = f <= 1.0 * _factor ? 3 : f <= 1.25 * _factor ? 2 : f <= 1.6 * _factor ? 1 : 0;
+            // alone the prize goes by medal, a contest pays per place
+            boat.Skipper?.Complete(_time, medal, money: _solo is not null && Seats.Count == 1 ? _solo[medal] : null);
         }
         if (_time < TimeLimit) return;
         foreach (var seat in Seats) seat.Complete(_time, 0, failed: true);
