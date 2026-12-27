@@ -29,6 +29,8 @@ public partial class Main : Node3D
     public override async void _Ready()
     {
         ErrorLog.Install();
+        // full collections run beside the game: a blocking one costs a frame 100 to 250 ms on a heap this size
+        System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         var args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         // the dedicated server: the same game, without anything of the scene
         if (args.ContainsKey("--server"))

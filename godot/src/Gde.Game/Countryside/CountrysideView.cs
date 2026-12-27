@@ -68,6 +68,8 @@ public partial class CountrysideView : Node3D
         var farmer = new AnimalMeshes.Shapes().Box(0, 1.15f, 0, 0.28f, 0.7f, 0.5f, 0x5b6b3a).Box(0, 0.4f, 0, 0.24f, 0.8f, 0.36f, 0x4a3a2a)
             .Box(0, 1.65f, 0, 0.26f, 0.28f, 0.26f, 0xd9a577).Box(0.03f, 1.82f, 0, 0.32f, 0.08f, 0.28f, 0x2e4a34).Build(material);
         _people = Add(farmer, 32);
+        // the models of the animals now, not when the first cow of a kind comes into view
+        foreach (var kind in Enum.GetValues<AnimalKind>()) _meshes.Still(kind);
     }
 
     private MultiMesh Add(Mesh mesh, int capacity)
