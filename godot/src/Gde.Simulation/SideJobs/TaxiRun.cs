@@ -65,7 +65,7 @@ public sealed class TaxiRun(SideJobDef def) : JobRun(def)
         }
         var limit = _fare.Careful ? 14 : _fare.Rush ? 30 : 22;
         if (c.Speed > limit) _comfort = Math.Max(0, _comfort - (_fare.Careful ? 10 : 6) * c.Delta);
-        if (_fare.Drunk && !_vomited && _comfort < 35) { _vomited = true; c.Say(Texts.TaxiSick); }
+        if (_fare.Drunk && !_vomited && _comfort < 35) { _vomited = true; c.Say(Texts.TaxiSick); c.Sim.Publish(new Gde.Progress.AchievementEarned(c.Leader, "sj_kots")); }
         if (!c.Near(_to, DropRadius) || c.Speed >= StopSpeed) return;
         var tip = _comfort >= 80 ? 8 + c.Random.NextDouble() * 6 : _comfort >= 60 ? 4 + c.Random.NextDouble() * 4 : _comfort >= 40 ? 1 + c.Random.NextDouble() * 3 : 0;
         var pay = Math.Max(5, 12 + _distance / 35 + (_fare.Rush ? 10 : 0) - (_vomited ? 25 : 0));

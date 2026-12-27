@@ -34,8 +34,17 @@ public sealed partial class ProgressSystem
         public double WantedSeconds, Dwell;
         public string? VehicleKind, District;
 
+        public WorldPos BoardedAt;
+        public bool Swam, Flew, Riding, Balloon;
+        public double Racing, Waiting, Storm, LastNearMiss = double.NegativeInfinity, Aloft;
+        public int Streak;
+
         public void Reset()
         {
+            Swam = Flew = Riding = Balloon = false;
+            Racing = Waiting = Storm = Aloft = 0;
+            LastNearMiss = double.NegativeInfinity;
+            Streak = 0;
             HasPosition = HadFive = Escaped = false;
             Wanted = 0;
             WantedSeconds = Dwell = 0;
