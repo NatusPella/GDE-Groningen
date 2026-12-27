@@ -169,16 +169,7 @@ public partial class StoryStage : Node3D
         Seed(speaker, Array.Exists(Women, w => speaker.EndsWith("." + w, StringComparison.Ordinal)) || speaker.Contains(".mevrouw-", StringComparison.Ordinal));
 
     /// <summary>The seed of a named person: a look that is a woman or a man, the same on every screen.</summary>
-    internal static int Seed(string speaker, bool woman)
-    {
-        var seed = 0;
-        foreach (var c in speaker) seed = (seed * 31 + c) & 0xfffff;
-        for (; ; seed++)
-        {
-            var x = Math.Sin(seed * 12.9898 + 78.233) * 43758.5453;
-            if ((x - Math.Floor(x) < 0.5) == woman) return seed;
-        }
-    }
+    internal static int Seed(string speaker, bool woman) => Gde.Cutscenes.FilmHeads.Seed(speaker, woman);
 
     private Node3D Add(StoryPropKind kind)
     {

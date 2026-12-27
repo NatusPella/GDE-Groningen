@@ -38,9 +38,9 @@ public partial class CutsceneView : Node3D
     public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model)
     {
         (_def, _spot, _people) = (def, spot, people);
-        _choreography = new Choreography(def);
         _base = def.Set is null ? 0 : InteriorHeight;
         _seeds = def.Actors.Select(a => Seed(a.Id, a.Female)).ToArray();
+        _choreography = new Choreography(def, _seeds.Select(s => people.Build(s)).ToArray());
         _stood = new (double, double)[def.Actors.Length];
         _props = def.Props.Select(p => model(p.Kind) ?? Shapes.Prop(p.Kind, p.Foot)).ToArray();
         foreach (var p in _props) AddChild(p);
@@ -54,7 +54,7 @@ public partial class CutsceneView : Node3D
     }
 
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
-    private static int Seed(string actor, bool female) => Game.Story.StoryStage.Seed("speaker." + actor, female);
+    private static int Seed(string actor, bool female) => FilmHeads.Seed("speaker." + actor, female);
 
     private void Stage(double t, double originX, double originY, float delta)
     {
@@ -194,6 +194,7 @@ public partial class CutsceneView : Node3D
         if (_room is null)
         {
             var floor = new Rect2(0, 0, 0, 0);
+            var top = 0f;
             void Include(Point p)
             {
                 var at = Place(p, originX, originY) - centre;
@@ -201,11 +202,13 @@ public partial class CutsceneView : Node3D
             }
             for (var t = 0.0; t < _def.Duration; t += 0.25)
             {
-                Include(_choreography.Camera(t).At);
+                var camera = _choreography.Camera(t).At;
+                top = Math.Max(top, (float)camera.H);
+                Include(camera);
                 for (var i = 0; i < _def.Actors.Length; i++) Include(_choreography.Actor(i, t).At);
             }
             // room for what stands against the walls
-            _room = Shapes.Room(floor.Grow(0.9f), _def.Set!);
+            _room = Shapes.Room(floor.Grow(0.9f), _def.Set!, Math.Max(2.9f, top + 0.4f));
             AddChild(_room);
             Furnish(originX, originY, centre);
         }

@@ -116,6 +116,9 @@ public partial class CharacterRenderer : Node3D
         return _rigs[look.Rig].SeatContact * look.Scale;
     }
 
+    /// <summary>The head of the figure with this look, for framing it.</summary>
+    public Gde.Cutscenes.ActorBuild Build(int seed, AgeGroup age = AgeGroup.Adult) => Gde.Cutscenes.FilmHeads.Build(_rigs, seed, age);
+
     /// <summary>Loads the rigs from game/models/mensen (outside the Godot project; nothing is copied).</summary>
     public static CharacterRenderer Create(string? modelDirectory = null)
     {
