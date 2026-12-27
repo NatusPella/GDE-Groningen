@@ -3,7 +3,7 @@
 // landside spots (chimneys, masts, monuments, parks), quay furniture and houseboats, the city atmosphere layer (light
 // strings, ships, statue, bike parking, footbridge, bandstand), sluice gates, the shipyard, airfields, ticket machines,
 // signals, padel courts, disc golf, skatepark, the Paddepoel roof and the sea; farm yards (boerderijwereld.js), the
-// carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js), the weigh bridge of the beet hall
+// carbide field with its Groningen barns (carbidset.js, erfgebouwen3d.js, carbidprops3d.js, countrymodels.js), the weigh bridge of the beet hall
 // (bietenhal.js), the cobbled squares (monumentdecor3d.js), billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--city] [--only=name,name] [--rotors=file.json]
