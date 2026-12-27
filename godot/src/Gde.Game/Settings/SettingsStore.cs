@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Gde.Core;
 
 namespace Gde.Settings;
 
@@ -26,8 +27,7 @@ public sealed class SettingsStore(string path)
         try
         {
             if (Path.GetDirectoryName(path) is { Length: > 0 } directory) Directory.CreateDirectory(directory);
-            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(_current, Options));
-            File.Move(path + ".tmp", path, true);
+            AtomicFile.Write(path, JsonSerializer.SerializeToUtf8Bytes(_current, Options));
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
