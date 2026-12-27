@@ -43,7 +43,7 @@ function literals(file) {
     if (raw === undefined) continue;
     let n = 0;
     const text = raw.replace(/\\(['"`])/g, '$1').replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, () => `{${n++}}`);
-    if (!/[A-Za-z]{2}.* .*[A-Za-z]{2}/.test(text) || /<|=>|var\(--|^\.|\//.test(text)) continue;
+    if (!/[A-Za-z]{2}.* .*[A-Za-z]{2}|^\{0\} [a-z]{3}/.test(text) || /<|=>|var\(--|^\.|\//.test(text)) continue;
     found.push(text);
   }
   return found;
@@ -70,6 +70,10 @@ for (const file of readdirSync(jsDir).filter((f) => f.startsWith('sidejob_') && 
     if (def.tagline) o.tagline = key(p + 'tagline', def.tagline);
     o.intro = def.intro.map((t, i) => key(`${p}intro.${i}`, t));
   }
+}
+{
+  const { DIENST_MEDAILLES } = await js('machinistrules');
+  DIENST_MEDAILLES.forEach((t, i) => key(`sidejobs.flavor.medal.${i}`, t));
 }
 const { bijbaanById } = await js('bijbaanregels');
 for (const id of Object.keys(jobs)) {
@@ -115,7 +119,9 @@ for (let n = 1; n <= 20; n++) {
   if (t) milestones.push({ streak: n, text: key(`sidejobs.flavor.milestone.${n}`, t) });
 }
 for (const [id, o] of Object.entries(jobs)) if (!Object.keys(o).length) delete jobs[id];
-writeFileSync(new URL('flavor.json', here), JSON.stringify({ cardShifts: KAART_DIENSTEN, milestones, jobs }) + '\n');
+const { CONDUCTEUR_KEUZES } = await js('machinistrules');
+const conductor = CONDUCTEUR_KEUZES.map((c) => ({ id: c.id, options: c.opties.map((o) => ({ tip: o.effect.tip, question: key(`sidejobs.flavor.conductor.${c.id}.q`, c.vraag), label: key(`sidejobs.flavor.conductor.${c.id}.${o.id}`, o.tekst), reply: key(`sidejobs.flavor.conductor.${c.id}.${o.id}.reply`, o.effect.tekst) })) }));
+writeFileSync(new URL('flavor.json', here), JSON.stringify({ cardShifts: KAART_DIENSTEN, milestones, jobs, conductor }) + '\n');
 
 // --- golden runs: the C# rules must give the same events and results ---------
 const lcg = (seed) => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -164,7 +170,6 @@ for (const [storingen, zomer, lazy, mode] of [[false, false, false, 'standaard']
   golden.machinist.push({ storingen, zomer, lazy, result: svc.result, pay: m.payFor(svc.result), scores: svc.plan.map((p) => p.score ?? 0) });
 }
 golden.medals = [[95, 6, 100, 100, 0], [60, 6, 50, 60, 2], [20, 3, 10, 10, 4]].map(([g, h, o, v, f]) => ({ g, h, o, v, f, ...m.dienstMedaille({ gemiddelde: g, halten: h, opTijd: o, veilig: v, fouten: f }) }));
-golden.conductor = m.CONDUCTEUR_KEUZES.map((c) => ({ id: c.id, options: c.opties.map((o) => ({ tip: o.effect.tip, question: key(`sidejobs.flavor.conductor.${c.id}.q`, c.vraag), label: key(`sidejobs.flavor.conductor.${c.id}.${o.id}`, o.tekst), reply: key(`sidejobs.flavor.conductor.${c.id}.${o.id}.reply`, o.effect.tekst) })) }));
 writeFileSync(new URL('golden.json', here), JSON.stringify(golden) + '\n');
 writeFileSync(new URL('../../text/sidejobs.flavor.nl.json', here), JSON.stringify(texts, null, 1) + '\n');
 console.log(Object.keys(jobs).length, 'jobs,', Object.keys(BIJBAAN_KAARTEN).length, 'cards,', Object.keys(texts).length, 'texts,', golden.rules.length, 'golden rule runs');

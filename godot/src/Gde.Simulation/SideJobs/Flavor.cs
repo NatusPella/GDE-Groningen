@@ -27,4 +27,4 @@ public sealed record JobFlavor(string? Boss = null, string? Blurb = null, string
 
 public sealed record Milestone(int Streak, string Text);
 
-public sealed record FlavorContent(int CardShifts, Milestone[] Milestones, Dictionary<string, JobFlavor> Jobs);
+public sealed record FlavorContent(int CardShifts, Milestone[] Milestones, Dictionary<string, JobFlavor> Jobs, ConductorCase[] Conductor);

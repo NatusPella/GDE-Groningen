@@ -101,3 +101,76 @@ public static class SideJobFlavorTests
         Check.Equal("", string.Join(",", missing.Distinct()), "missing literals");
     }
 }
+
+public static class MachinistTests
+{
+    [Test]
+    public static void ServicesMatchTheJavaScriptGame()
+    {
+        Halt[] halts = [new("H1", 650), new("H2", 1900), new("H3", 2350), new("H4", 3900), new("H5", 4600)];
+        var golden = SideJobRuleTests.Golden()["machinist"]!.AsArray();
+        Check.Equal(4, golden.Count, "services");
+        foreach (var g in golden)
+        {
+            bool disruptions = g!["storingen"]!.GetValue<bool>(), summer = g["zomer"]!.GetValue<bool>(), lazy = g["lazy"]!.GetValue<bool>();
+            // the port always plans both kinds of disruption or none
+            if (disruptions != summer) continue;
+            var service = TrainService.Start(halts, 0, 39, 10, disruptions)!;
+            double c = 0, v = 0, time = 10;
+            for (var frames = 0; !service.Finished && frames < 40000; frames++)
+            {
+                var toStop = service.Current!.S - c;
+                bool throttle, brake;
+                if (lazy) (throttle, brake) = (v < 30, false);
+                else
+                {
+                    var braking = v * v / (2 * TrainService.Brake * 0.8);
+                    var limit = service.SpeedLimit(toStop - braking);
+                    (throttle, brake) = toStop <= braking + 1 || v > limit + 0.3 ? (false, v > 0.3) : (v < limit - 0.8, false);
+                }
+                var held = service.DoorsOpen(time);
+                v = Math.Max(0, Math.Min(39, v + (held ? (brake ? -TrainService.Brake : 0) : brake ? -TrainService.Brake : throttle ? 0.9 : -0.05) * 0.1));
+                c += v * 0.1;
+                time += 0.1;
+                service.Step(0.1, c, c + 40, v, time);
+            }
+            var name = $"disruptions {disruptions} lazy {lazy}";
+            var want = g["result"]!;
+            var got = service.Result!;
+            Check.Equal(want["score"]!.GetValue<int>(), got.Score, name + " score");
+            Check.Equal(want["medal"]!.GetValue<int>(), got.Medal, name + " medal");
+            Check.Equal(want["made"]!.GetValue<int>(), got.Made, name + " made");
+            Check.Equal(want["punct"]!.GetValue<int>(), got.Punctual, name + " punctual");
+            Check.Equal(want["comfort"]!.GetValue<int>(), got.Comfort, name + " comfort");
+            Check.Equal(want["veilig"]!.GetValue<int>(), got.Safe, name + " safe");
+            Check.Equal(want["faults"]!.GetValue<int>(), got.Faults, name + " faults");
+            Check.Equal(want["faultless"]!.GetValue<bool>(), got.Faultless, name + " faultless");
+            Check.Equal(want["reizigers"]!.GetValue<int>(), got.Riders, name + " riders");
+            Check.That(Math.Abs(want["kaart"]!.GetValue<double>() - got.Fares) < 0.001, name + " fares");
+            Check.Equal(g["pay"]!.GetValue<int>(), service.Pay, name + " pay");
+            Check.Equal(string.Join(',', g["scores"]!.AsArray().Select(x => x!.GetValue<int>())), string.Join(',', service.Plan.Select(p => (int)p.Score)), name + " scores");
+        }
+        foreach (var m in SideJobRuleTests.Golden()["medals"]!.AsArray())
+        {
+            var (points, medal) = TrainService.ServiceMedal(m!["g"]!.GetValue<double>(), m["o"]!.GetValue<double>(), m["v"]!.GetValue<double>(), m["f"]!.GetValue<int>());
+            Check.Equal(m["punten"]!.GetValue<int>(), points, "points");
+            Check.Equal(m["index"]!.GetValue<int>(), medal, "service medal");
+        }
+    }
+
+    [Test]
+    public static void TheDoorsOpenOnlyAtAPlatform()
+    {
+        var service = TrainService.Start([new("H1", 100), new("H2", 900)], 0, 39, 0, false)!;
+        service.PressDoors(0, 0);
+        Check.Equal("sidejobs.lit.de_deuren_gaan_alleen_open_stilstaand_aan", service.Notices[0].Text.Id);
+        service.Step(1, 50, 90, 8, 5);
+        service.Step(1, 100, 140, 0, 20);
+        Check.That(service.DoorsOpen(21), "open at the halt");
+        service.PressDoors(21, 0);
+        Check.Equal("sidejobs.lit.wacht_even_er_stappen_nog_reizigers_in", service.Notices[0].Text.Id);
+        service.Abandon();
+        Check.Equal(0, service.Pay, "abandoned pays nothing");
+        Check.That(TrainService.Start([new("H0", 2)], 0, 39, 0) is null, "no halt ahead");
+    }
+}

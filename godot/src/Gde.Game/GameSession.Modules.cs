@@ -63,6 +63,7 @@ public sealed partial class GameSession
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
     public TransitData? Transit { get; private set; }
     public TrainSystem? Trains { get; private set; }
+    public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
     public BridgeSystem? Bridges { get; private set; }
     public LockSystem? Locks { get; private set; }
@@ -165,6 +166,8 @@ public sealed partial class GameSession
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);
+        Machinist = new MachinistSystem(Trains, SideJobs.Data.Flavor.Conductor);
+        Simulation.Add(Machinist);
         Simulation.Add(Buses);
         Simulation.Add(Bridges);
         Simulation.Add(Locks);

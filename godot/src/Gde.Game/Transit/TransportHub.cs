@@ -68,6 +68,7 @@ public sealed partial class TransportHub : Node
     public void Handle(IEvent happened)
     {
         var me = _me();
+        _play.Handle(happened);
         switch (happened)
         {
             case TrainTaken t when t.Player == me:
