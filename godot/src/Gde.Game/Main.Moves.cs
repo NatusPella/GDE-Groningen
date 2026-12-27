@@ -25,7 +25,7 @@ public partial class Main
     private void SetupMoves()
     {
         AddChild(_cockpit = new CockpitView());
-        AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y)));
+        AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _people));
     }
 
     private bool FirstPerson => !_driving && !Carried && _firstPerson && !(_craft?.Active ?? false);
