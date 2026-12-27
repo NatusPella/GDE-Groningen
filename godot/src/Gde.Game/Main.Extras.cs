@@ -1,0 +1,115 @@
+using Gde.Core;
+using Gde.Game.Driving;
+using Gde.Game.Photo;
+using Gde.Game.Touch;
+using Gde.Pedestrians;
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Game;
+
+/// <summary>The action wheel and the photo mode.</summary>
+public partial class Main
+{
+    private const double WheelHoldSeconds = 0.35;
+
+    private ActionWheel _wheel = null!;
+    private PhotoMode _photo = null!;
+    private double _viewHeld = -1;
+
+    private void SetupExtras()
+    {
+        var layer = new CanvasLayer { Layer = 6 };
+        AddChild(layer);
+        layer.AddChild(_wheel = new ActionWheel());
+        AddChild(_photo = PhotoMode.Create(this, T));
+        _photo.Leaving += () => _photo.Leave(_camera);
+    }
+
+    private TouchControls? _touch;
+
+    // fingers and a pad: both after the input of this computer exists
+    private void SetupTouch(Dictionary<string, string> args)
+    {
+        AddChild(ScreenKeyboard.Create(_input, T));
+        if (!DisplayServer.IsTouchscreenAvailable() && !args.ContainsKey("--touch")) return;
+        var layer = new CanvasLayer { Layer = 5 };
+        AddChild(layer);
+        layer.AddChild(_touch = TouchControls.Create(T));
+        _touch.Looked += drag =>
+        {
+            _cameraYaw -= drag.X * 0.005;
+            _cameraPitch = Math.Clamp(_cameraPitch + drag.Y * 0.004, MinPitch, 1.2);
+        };
+        _touch.Pointed += drag => { if (_wheel.Open) _wheel.Point(drag); };
+    }
+
+    private void TakePhoto()
+    {
+        _hud?.SetMenu(false);
+        _wheel.Cancel();
+        Input.MouseMode = Input.MouseModeEnum.Captured;
+        _photo.Enter(_camera);
+    }
+
+    /// <summary>True when the wheel has the input.</summary>
+    private bool ExtraInput(InputEvent happened)
+    {
+        if (_wheel.Open)
+        {
+            if (happened is InputEventMouseMotion motion) _wheel.Point(motion.Relative);
+            else if (_input.Released(happened, "foot_wheel") || _input.Released(happened, "vehicle_wheel")) _wheel.Release();
+            else if (_input.Pressed(happened, "pause")) _wheel.Cancel();
+            return true;
+        }
+        if (Capturing || _hud!.MenuOpen) return false;
+        if (_input.Pressed(happened, "photo_mode")) TakePhoto();
+        else if (_input.Pressed(happened, _driving ? "vehicle_wheel" : "foot_wheel")) _wheel.Show(WheelItems());
+        else return false;
+        return true;
+    }
+
+    // on a pad there is no button left: holding the map button opens the wheel, a tap still opens the map
+    private void UpdateExtras(double delta)
+    {
+        if (_hud is null) return;
+        var playing = _ready && !_hud.MenuOpen && !_photo.Active && !(_nav?.Capturing ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen
+            && !(_director?.Filming ?? false);
+        _touch?.Mode(playing, _driving);
+        var held = _input.Device == Controls.InputDevice.Pad && _input.Held("map_toggle") && !_photo.Active && !_hud.MenuOpen;
+        _viewHeld = held ? Math.Max(0, _viewHeld) + delta : -1;
+        if (held && _viewHeld >= WheelHoldSeconds && !_wheel.Open)
+        {
+            _nav?.CloseAll();
+            _wheel.Show(WheelItems());
+        }
+        if (!_wheel.Open) return;
+        var (x, y) = _input.RightStick();
+        _wheel.Stick(new Vector2((float)x, (float)y));
+        if (_viewHeld < 0 && _input.Device == Controls.InputDevice.Pad) _wheel.Release();
+    }
+
+    private List<(string, Action)> WheelItems()
+    {
+        var items = new List<(string, Action)>();
+        void Add(string key, Action action) => items.Add((T(key), action));
+        if (_driving && MyVehicle is { } mine)
+        {
+            Add("wheel.camera", () => _cabinCamera = !_cabinCamera);
+            Add("wheel.hold", () => _hold.Toggle(mine.Speed));
+            Add("wheel.highbeam", () => Send(new ToggleHighBeam(Me)));
+            Add("wheel.hazards", () => Send(new ToggleHazards(Me)));
+            if (Gearbox.Tops(mine.Spec) is not null) Add("wheel.gearbox", () => Send(new SetGearbox(Me, !mine.Manual)));
+            if (mine.Spec.Hitch is not null) Add("wheel.trailer", () => Send(new ToggleTrailer(Me)));
+        }
+        else
+        {
+            Add("wheel.greet", () => Send(new GreetCommand(Me)));
+            Add("wheel.jump", () => _stance.Jump());
+            Add("wheel.view", () => _firstPerson = !_firstPerson);
+        }
+        Add("wheel.photo", TakePhoto);
+        Add("wheel.map", () => _nav?.OpenMap());
+        return items;
+    }
+}

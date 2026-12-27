@@ -1,0 +1,219 @@
+using Godot;
+
+namespace Gde.Game.Photo;
+
+/// <summary>
+/// The photo mode (game/js/fotomodus.js): a free camera near the player, a filter over the picture and a photo saved on this
+/// computer. Everything else on screen is hidden. Nothing leaves the computer.
+/// </summary>
+public partial class PhotoMode : Node
+{
+    private const float Leash = 60, Slow = 6, Fast = 18;
+    private const double Turn = 0.003;
+
+    private static readonly (string Name, float Saturation, float Contrast, float Brightness, float Sepia, float Hue)[] Filters =
+    [
+        ("photo.filter.none", 1, 1, 1, 0, 0), ("photo.filter.summer", 1.25f, 1.05f, 1.04f, 0.12f, 0), ("photo.filter.card", 1.4f, 0.95f, 1.08f, 0, -6),
+        ("photo.filter.old", 1, 1.1f, 0.98f, 0.7f, 0), ("photo.filter.gray", 0, 1.15f, 1, 0, 0), ("photo.filter.golden", 1.5f, 1, 1.06f, 0.3f, -12),
+        ("photo.filter.flat", 0.9f, 1.2f, 1, 0, 0),
+    ];
+
+    private const string Shader = """
+        shader_type canvas_item;
+        uniform sampler2D screen : hint_screen_texture, filter_nearest;
+        uniform float saturation = 1.0;
+        uniform float contrast = 1.0;
+        uniform float brightness = 1.0;
+        uniform float sepia = 0.0;
+        uniform float hue = 0.0;
+        void fragment() {
+            vec3 c = texture(screen, SCREEN_UV).rgb;
+            float a = radians(hue), k = 0.57735;
+            c = c * cos(a) + cross(vec3(k), c) * sin(a) + vec3(k) * dot(vec3(k), c) * (1.0 - cos(a));
+            c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, saturation);
+            vec3 brown = vec3(dot(c, vec3(0.393, 0.769, 0.189)), dot(c, vec3(0.349, 0.686, 0.168)), dot(c, vec3(0.272, 0.534, 0.131)));
+            c = mix(c, brown, sepia);
+            COLOR = vec4((c - 0.5) * contrast * brightness + 0.5 * brightness, 1.0);
+        }
+        """;
+
+    private readonly List<CanvasLayer> _hidden = [];
+    private Func<string, string> _text = null!;
+    private Camera3D _camera = null!;
+    private Node _root = null!;
+    private CanvasLayer _overlay = null!;
+    private ShaderMaterial _paint = null!;
+    private Label _help = null!, _note = null!;
+    private Vector3 _home, _at;
+    private float _yaw, _pitch, _fov;
+    private int _filter;
+    private double _noteLeft;
+
+    public bool Active { get; private set; }
+
+    public static PhotoMode Create(Node root, Func<string, string> text) => new() { _root = root, _text = text };
+
+    public override void _Ready()
+    {
+        AddChild(_camera = new Camera3D { Far = 32000 });
+        AddChild(_overlay = new CanvasLayer { Layer = 20, Visible = false });
+        _paint = new ShaderMaterial { Shader = new Shader { Code = Shader } };
+        var filter = new ColorRect { Material = _paint, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _overlay.AddChild(filter);
+        filter.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _overlay.AddChild(_help = Caption(Control.LayoutPreset.BottomLeft, 16));
+        _overlay.AddChild(_note = Caption(Control.LayoutPreset.CenterTop, 20));
+    }
+
+    private static Label Caption(Control.LayoutPreset where, int size)
+    {
+        var label = new Label();
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.AddThemeConstantOverride("outline_size", 5);
+        label.SetAnchorsAndOffsetsPreset(where, Control.LayoutPresetMode.KeepSize, 24);
+        label.GrowVertical = where == Control.LayoutPreset.BottomLeft ? Control.GrowDirection.Begin : Control.GrowDirection.End;
+        label.GrowHorizontal = where == Control.LayoutPreset.CenterTop ? Control.GrowDirection.Both : Control.GrowDirection.End;
+        return label;
+    }
+
+    public void Enter(Camera3D from)
+    {
+        if (Active) return;
+        Active = true;
+        (_home, _at, _fov, _filter) = (from.GlobalPosition, from.GlobalPosition, from.Fov, 0);
+        var forward = -from.GlobalBasis.Z;
+        (_yaw, _pitch) = (Mathf.Atan2(-forward.X, -forward.Z), Mathf.Asin(forward.Y));
+        _camera.MakeCurrent();
+        _overlay.Visible = true;
+        _help.Text = _text("photo.help");
+        _help.Visible = true;
+        Hide(_root);
+        Apply();
+        Say(_text("photo.on"));
+    }
+
+    // everything that is drawn over the world, except our own
+    private void Hide(Node node)
+    {
+        if (node == this) return;
+        if (node is CanvasLayer { Visible: true } layer)
+        {
+            layer.Visible = false;
+            _hidden.Add(layer);
+            return;
+        }
+        foreach (var child in node.GetChildren()) Hide(child);
+    }
+
+    public void Leave(Camera3D back)
+    {
+        if (!Active) return;
+        Active = false;
+        _overlay.Visible = false;
+        foreach (var layer in _hidden)
+            if (IsInstanceValid(layer)) layer.Visible = true;
+        _hidden.Clear();
+        back.MakeCurrent();
+    }
+
+    public event Action? Leaving;
+
+    // before anything else reads input: a click here must not throw a punch in the game
+    public override void _Input(InputEvent happened)
+    {
+        if (!Active) return;
+        GetViewport().SetInputAsHandled();
+        if (Handle(happened)) Leaving?.Invoke();
+    }
+
+    /// <summary>True when the mode is to be left.</summary>
+    private bool Handle(InputEvent happened)
+    {
+        if (happened is InputEventMouseMotion motion)
+        {
+            _yaw -= (float)(motion.Relative.X * Turn);
+            _pitch = Mathf.Clamp(_pitch - (float)(motion.Relative.Y * Turn), -1.4f, 1.4f);
+            return false;
+        }
+        if (happened is InputEventMouseButton { Pressed: true } button)
+        {
+            if (button.ButtonIndex == MouseButton.WheelUp) _fov = Mathf.Max(20, _fov - 4);
+            else if (button.ButtonIndex == MouseButton.WheelDown) _fov = Mathf.Min(100, _fov + 4);
+            else if (button.ButtonIndex == MouseButton.Left) Shoot();
+            return false;
+        }
+        var key = happened is InputEventKey { Pressed: true, Echo: false } k ? k.PhysicalKeycode : Key.None;
+        var pad = happened is InputEventJoypadButton { Pressed: true } j ? j.ButtonIndex : JoyButton.Invalid;
+        if (key is Key.Escape or Key.F8 || pad is JoyButton.B or JoyButton.Start) return true;
+        if (key == Key.F || pad == JoyButton.X)
+        {
+            _filter = (_filter + 1) % Filters.Length;
+            Apply();
+            Say(_text(Filters[_filter].Name));
+        }
+        else if (key == Key.Enter || pad == JoyButton.A) Shoot();
+        else if (key == Key.B || pad == JoyButton.Y) _help.Visible = !_help.Visible;
+        else if (key == Key.H) _at = _home;
+        return false;
+    }
+
+    private void Apply()
+    {
+        var f = Filters[_filter];
+        _paint.SetShaderParameter("saturation", f.Saturation);
+        _paint.SetShaderParameter("contrast", f.Contrast);
+        _paint.SetShaderParameter("brightness", f.Brightness);
+        _paint.SetShaderParameter("sepia", f.Sepia);
+        _paint.SetShaderParameter("hue", f.Hue);
+    }
+
+    private void Say(string text)
+    {
+        (_note.Text, _note.Visible, _noteLeft) = (text, true, 2.5);
+    }
+
+    // the text of the mode is not part of the picture: it is taken one frame later
+    private async void Shoot()
+    {
+        var (help, note) = (_help.Visible, _note.Visible);
+        _help.Visible = _note.Visible = false;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        var image = GetViewport().GetTexture().GetImage();
+        _help.Visible = help;
+        _note.Visible = note;
+        DirAccess.MakeDirRecursiveAbsolute("user://fotos");
+        var file = $"user://fotos/gde-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png";
+        Say(image.SavePng(file) == Error.Ok ? _text("photo.saved") : _text("photo.failed"));
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Active) return;
+        if (_noteLeft > 0 && (_noteLeft -= delta) <= 0) _note.Visible = false;
+        var move = Vector3.Zero;
+        var turned = new Basis(Vector3.Up, _yaw);
+        if (Godot.Input.IsPhysicalKeyPressed(Key.W)) move -= turned.Z;
+        if (Godot.Input.IsPhysicalKeyPressed(Key.S)) move += turned.Z;
+        if (Godot.Input.IsPhysicalKeyPressed(Key.A)) move -= turned.X;
+        if (Godot.Input.IsPhysicalKeyPressed(Key.D)) move += turned.X;
+        move += turned.X * Stick(JoyAxis.LeftX) + turned.Z * Stick(JoyAxis.LeftY);
+        if (Godot.Input.IsPhysicalKeyPressed(Key.Space)) move += Vector3.Up;
+        if (Godot.Input.IsPhysicalKeyPressed(Key.Ctrl)) move += Vector3.Down;
+        var speed = Godot.Input.IsPhysicalKeyPressed(Key.Shift) ? Fast : Slow;
+        _at += move * speed * (float)delta;
+        _at = _home + (_at - _home).LimitLength(Leash);
+        _yaw -= Stick(JoyAxis.RightX) * 2 * (float)delta;
+        _pitch = Mathf.Clamp(_pitch - Stick(JoyAxis.RightY) * 1.5f * (float)delta, -1.4f, 1.4f);
+        _camera.Position = _at;
+        _camera.Rotation = new Vector3(_pitch, _yaw, 0);
+        _camera.Fov = _fov;
+    }
+
+    private static float Stick(JoyAxis axis)
+    {
+        var value = Godot.Input.GetJoyAxis(0, axis);
+        return Math.Abs(value) < 0.2f ? 0 : value;
+    }
+}

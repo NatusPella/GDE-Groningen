@@ -11,6 +11,7 @@ public sealed partial class PoliceSystem
     private const double SpawnMin = 90, SpawnMax = 180, SearchSpawnMin = 70, FootSpawnMin = 35, FootSpawnMax = 80;
     private const double DespawnRange = 260, IdleDespawnRange = 140, IdleLifetime = 30, FootDespawnRange = 140;
     private const double DirectRange = 30, FootStop = 6.5, CarStop = 4, DeployRange = 12, FootCopSpeed = 3.5;
+    private const int SpikesFrom = 4;
     private const double RoadblockWake = 14, HeliSpotSpeed = 7.5;
 
     private sealed class Unit
@@ -186,6 +187,9 @@ public sealed partial class PoliceSystem
             if (Add(PoliceUnitKind.Roadblock, file.Player, spot, new WorldPos(spot.X + sx, spot.Y + sy)) is { } u) u.Until = now + life;
         }
         file.NextRoadblock = now + every;
+        // from four stars a spike strip lies in front of the block (a flat tyre, nothing worse)
+        if (file.Stars >= SpikesFrom)
+            context.Publish(new Gde.Vehicles.SpikesDropped(new WorldPos(at.X - Math.Cos(file.Direction) * 9, at.Y - Math.Sin(file.Direction) * 9, at.Height), file.Direction));
     }
 
     private void UpdateUnits(SimContext context)

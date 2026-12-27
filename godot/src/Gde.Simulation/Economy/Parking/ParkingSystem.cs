@@ -1,0 +1,268 @@
+using System.Text.Json.Nodes;
+using Gde.Core;
+using Gde.Vehicles;
+
+namespace Gde.Parking;
+
+/// <summary>Pays the next half hour for the own vehicle parked near this meter.</summary>
+public sealed record BuyParking(PlayerId Player) : ICommand;
+
+/// <summary>Puts the own vehicle the player drives into the garage here.</summary>
+public sealed record StoreInGarage(PlayerId Player) : ICommand;
+
+/// <summary>Takes a stored vehicle out of the garage and pays for its stay.</summary>
+public sealed record FetchFromGarage(PlayerId Player) : ICommand;
+
+public sealed record ParkingNotice(PlayerId Player, TextKey Text, long Amount = 0, int Minutes = 0) : IEvent;
+
+/// <summary>A garage: where its gate is.</summary>
+public readonly record struct GarageSite(string Id, double X, double Y);
+
+/// <summary>
+/// Paid parking, the warden and the garages (game/js/parkeerbon.js, parkeerwacht.js, parkeergarage.js). Per player: a ticket is
+/// for whoever parked the vehicle, and a garage holds what that player put in. A game minute is a real second.
+/// </summary>
+public sealed class ParkingSystem(ParkingMap map, VehicleSystem vehicles, IWallet wallet, Func<EntityId, bool> fromStreet) : ISystem
+{
+    public const double BayReach = 3.5, ZoneReach = 25, MeterReach = 3, OwnerGone = 12, GarageReach = 15;
+    private const double WardenStart = 22, WardenStop = 1.6, WardenSpeed = 1.5, WriteSeconds = 3, MeterToCar = 60;
+    private const int Wardens = 2;
+
+    public static readonly GarageSite[] Garages = [new("forum", 350, 61), new("ossenmarkt", -136, -269)];
+
+    private sealed class Parked
+    {
+        public required long Vehicle;
+        public required PlayerId Owner;
+        public double Since = -1, PaidUntil;
+        public bool Ticketed;
+    }
+
+    public sealed class Warden
+    {
+        public required long Vehicle;
+        public required PlayerId Owner;
+        public required Ticket Ticket;
+        public WorldPos Position, Home;
+        public double Heading, Writing;
+        public bool Leaving;
+    }
+
+    private readonly record struct Stored(string Spec, int Paint, int Tuning, double Health, double Fuel, double Since, string Garage);
+
+    private readonly List<Parked> _parked = [];
+    private readonly List<Warden> _wardens = [];
+    private readonly Dictionary<int, List<Stored>> _garages = [];
+    private double _seconds;
+
+    public string Key => "parking";
+    public ParkingMap Map => map;
+    public IReadOnlyList<Warden> Walking => _wardens;
+
+    public int StoredAt(PlayerId player, string garage) =>
+        _garages.TryGetValue(player.Value, out var list) ? list.Count(s => s.Garage == garage) : 0;
+
+    public static GarageSite? GarageNear(double x, double y)
+    {
+        foreach (var site in Garages)
+            if ((site.X - x) * (site.X - x) + (site.Y - y) * (site.Y - y) < GarageReach * GarageReach) return site;
+        return null;
+    }
+
+    /// <summary>Whether this vehicle is somebody's own car: bought or their first one, not one from the street.</summary>
+    public bool Owns(Vehicle v) =>
+        v.Spec.Family is VehicleFamily.Car or VehicleFamily.Truck && !v.Foreign && !fromStreet(v.Id);
+
+    /// <summary>What the meter here would ask of this player now, in whole euros; null when there is nothing to buy.</summary>
+    public (long Euros, int Minutes)? Offer(PlayerId player, WorldPos at, double now)
+    {
+        if (!map.MeterNear(at.X, at.Y, MeterReach) || Car(player, at) is not var (parked, v) || map.Near(v.X, v.Y, ZoneReach)?.Zone is not { } zone) return null;
+        if (ParkingRules.Buy(zone, now, parked.PaidUntil) is not var (cents, until)) return null;
+        return (Math.Max(1, (cents + 99) / 100), (int)(until - now));
+    }
+
+    private (Parked, Vehicle)? Car(PlayerId player, WorldPos at)
+    {
+        foreach (var parked in _parked)
+            if (parked.Owner == player && vehicles.Find(new EntityId(parked.Vehicle)) is { Driver: null } v
+                && Math.Abs(v.X - at.X) < MeterToCar && Math.Abs(v.Y - at.Y) < MeterToCar) return (parked, v);
+        return null;
+    }
+
+    /// <summary>Game minutes since the start of the calendar.</summary>
+    public static double Now(IClock? clock) => clock is null ? 0 : clock.Day * 1440 + clock.Hour * 60;
+
+    public void Handle(ICommand command, SimContext context)
+    {
+        switch (command)
+        {
+            case BuyParking buy: Pay(buy.Player, context); break;
+            case StoreInGarage store: Store(store.Player, context); break;
+            case FetchFromGarage fetch: Fetch(fetch.Player, context); break;
+        }
+    }
+
+    private static void Tell(PlayerId player, string key, SimContext context, long amount = 0, int minutes = 0) =>
+        context.Publish(new ParkingNotice(player, new TextKey(key), amount, minutes));
+
+    private void Pay(PlayerId player, SimContext context)
+    {
+        if (context.Find(player) is not { } who) return;
+        var now = Now(context.Clock);
+        if (Offer(player, who.Position, now) is not var (euros, minutes) || Car(player, who.Position) is not var (parked, _)) return;
+        if (!wallet.TrySpend(player, euros, new TextKey("parking.paid_reason"), context))
+        {
+            Tell(player, "parking.no_money", context);
+            return;
+        }
+        parked.PaidUntil = now + minutes;
+        Tell(player, "parking.paid", context, euros, minutes);
+    }
+
+    private void Store(PlayerId player, SimContext context)
+    {
+        if (vehicles.VehicleOf(player) is not { } v || v.Driver != player || !Owns(v) || v.Towing is not null || v.Wrecked
+            || Math.Abs(v.Speed) > 1 || GarageNear(v.X, v.Y) is not { } site) return;
+        if (!_garages.TryGetValue(player.Value, out var list)) _garages[player.Value] = list = [];
+        list.Add(new Stored(v.Spec.Id, v.Paint, (int)v.Tuning, v.Health, v.Fuel, Now(context.Clock), site.Id));
+        for (var seat = 0; seat < v.Occupants.Length; seat++)
+            if (v.Occupants[seat] is { } occupant) vehicles.Eject(occupant, context);
+        vehicles.Remove(v.Id);
+        _parked.RemoveAll(p => p.Vehicle == v.Id.Value);
+        Tell(player, "parking.stored", context);
+    }
+
+    private void Fetch(PlayerId player, SimContext context)
+    {
+        if (context.Find(player) is not { } who || vehicles.VehicleOf(player) is not null
+            || GarageNear(who.Position.X, who.Position.Y) is not { } site || !_garages.TryGetValue(player.Value, out var list)) return;
+        var index = list.FindLastIndex(s => s.Garage == site.Id);
+        if (index < 0) return;
+        var stored = list[index];
+        var euros = (ParkingRules.GarageCents(Now(context.Clock) - stored.Since) + 99) / 100;
+        if (euros > 0 && !wallet.TrySpend(player, euros, new TextKey("parking.garage_reason"), context))
+        {
+            Tell(player, "parking.no_money", context);
+            return;
+        }
+        list.RemoveAt(index);
+        var v = vehicles.Spawn(stored.Spec, who.Position.X + 2.5, who.Position.Y, who.Heading);
+        (v.Paint, v.Tuning, v.Health, v.Fuel) = (stored.Paint, (TuningParts)stored.Tuning, stored.Health, stored.Fuel);
+        Tell(player, "parking.fetched", context, euros);
+    }
+
+    public void Tick(SimContext context)
+    {
+        _seconds += context.Delta;
+        for (var i = _wardens.Count - 1; i >= 0; i--)
+            if (Walk(_wardens[i], context)) _wardens.RemoveAt(i);
+        if (context.Tick % 30 != 0) return;
+        Notice(context);
+        var now = Now(context.Clock);
+        for (var i = _parked.Count - 1; i >= 0; i--)
+        {
+            var parked = _parked[i];
+            if (vehicles.Find(new EntityId(parked.Vehicle)) is not { } v)
+            {
+                _parked.RemoveAt(i);
+                continue;
+            }
+            if (v.Driver is not null || Math.Abs(v.Speed) >= 0.3)
+            {
+                (parked.Since, parked.Ticketed) = (-1, false);
+                continue;
+            }
+            if (parked.Since < 0) parked.Since = _seconds;
+            if (parked.Ticketed || _wardens.Count >= Wardens || context.Clock is not { } clock || !Away(parked.Owner, v, context)) continue;
+            if (map.Near(v.X, v.Y, BayReach) is not { } bay) continue;
+            var zone = bay.Zone ?? map.Near(v.X, v.Y, ZoneReach)?.Zone;
+            var ticket = ParkingRules.Assess(bay.Group, zone, (Gde.Environment.Calendar.WeekdayOf(clock.Day) + 6) % 7, clock.Hour, _seconds - parked.Since, parked.PaidUntil, now);
+            if (ticket == Ticket.None) continue;
+            parked.Ticketed = true;
+            var angle = parked.Vehicle * 2.399963;
+            var from = new WorldPos(v.X + Math.Cos(angle) * WardenStart, v.Y + Math.Sin(angle) * WardenStart, v.Z);
+            _wardens.Add(new Warden { Vehicle = parked.Vehicle, Owner = parked.Owner, Ticket = ticket, Position = from, Home = from });
+        }
+    }
+
+    // whoever gets out of an own vehicle has parked it
+    private void Notice(SimContext context)
+    {
+        foreach (var v in vehicles.Vehicles)
+        {
+            if (v.Driver is not { } driver || !Owns(v)) continue;
+            var found = _parked.Find(p => p.Vehicle == v.Id.Value);
+            if (found is null) _parked.Add(new Parked { Vehicle = v.Id.Value, Owner = driver });
+            else if (found.Owner != driver)
+            {
+                _parked.Remove(found);
+                _parked.Add(new Parked { Vehicle = v.Id.Value, Owner = driver });
+            }
+        }
+    }
+
+    private static bool Away(PlayerId owner, Vehicle v, SimContext context) =>
+        context.Find(owner) is not { Connected: true } player
+        || (player.Position.X - v.X) * (player.Position.X - v.X) + (player.Position.Y - v.Y) * (player.Position.Y - v.Y) > OwnerGone * OwnerGone;
+
+    // walks up, writes, walks away; an owner who comes back in time is left alone
+    private bool Walk(Warden warden, SimContext context)
+    {
+        var v = vehicles.Find(new EntityId(warden.Vehicle));
+        if (!warden.Leaving && (v is null || v.Driver is not null || !Away(warden.Owner, v, context)))
+        {
+            warden.Leaving = true;
+            if (_parked.Find(p => p.Vehicle == warden.Vehicle) is { } parked) parked.Ticketed = false;
+        }
+        var to = warden.Leaving || v is null ? warden.Home : v.Position;
+        double dx = to.X - warden.Position.X, dy = to.Y - warden.Position.Y, distance = Math.Sqrt(dx * dx + dy * dy);
+        var stop = warden.Leaving ? 0.5 : WardenStop;
+        if (distance > 1e-6) warden.Heading = Math.Atan2(dy, dx);
+        if (distance > stop)
+        {
+            var step = Math.Min(distance - stop, WardenSpeed * context.Delta);
+            warden.Position = new WorldPos(warden.Position.X + dx / distance * step, warden.Position.Y + dy / distance * step, warden.Position.Height);
+            return false;
+        }
+        if (warden.Leaving) return true;
+        warden.Writing += context.Delta;
+        if (warden.Writing < WriteSeconds) return false;
+        var fine = Math.Min(ParkingRules.Fine(warden.Ticket), wallet.Balance(warden.Owner));
+        var reason = new TextKey("parking.ticket." + warden.Ticket.ToString().ToLowerInvariant());
+        if (fine > 0) wallet.TrySpend(warden.Owner, fine, reason, context);
+        context.Publish(new ParkingNotice(warden.Owner, reason, fine));
+        warden.Leaving = true;
+        return false;
+    }
+
+    public void Reset()
+    {
+        _parked.Clear();
+        _wardens.Clear();
+        _garages.Clear();
+    }
+
+    public JsonNode Save()
+    {
+        var garages = new JsonArray();
+        foreach (var (player, list) in _garages)
+            foreach (var s in list) garages.Add(new JsonArray(player, s.Spec, s.Paint, s.Tuning, s.Health, s.Fuel, s.Since, s.Garage));
+        var parked = new JsonArray();
+        foreach (var p in _parked) parked.Add(new JsonArray(p.Vehicle, p.Owner.Value, p.PaidUntil));
+        return new JsonObject { ["garages"] = garages, ["parked"] = parked };
+    }
+
+    public void Load(JsonNode data)
+    {
+        Reset();
+        foreach (var row in data["garages"]!.AsArray())
+        {
+            var player = row![0]!.GetValue<int>();
+            if (!_garages.TryGetValue(player, out var list)) _garages[player] = list = [];
+            list.Add(new Stored(row[1]!.GetValue<string>(), row[2]!.GetValue<int>(), row[3]!.GetValue<int>(), row[4]!.GetValue<double>(),
+                row[5]!.GetValue<double>(), row[6]!.GetValue<double>(), row[7]!.GetValue<string>()));
+        }
+        foreach (var row in data["parked"]!.AsArray())
+            _parked.Add(new Parked { Vehicle = row![0]!.GetValue<long>(), Owner = new PlayerId(row[1]!.GetValue<int>()), PaidUntil = row[2]!.GetValue<double>() });
+    }
+}

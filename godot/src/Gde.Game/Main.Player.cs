@@ -61,7 +61,7 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_director?.Filming ?? false);
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Filming ?? false);
 
     private void Simulate(double delta)
     {
@@ -85,10 +85,10 @@ public partial class Main
         else if (MyVehicle is not null)
         {
             var (throttle, steer, brake) = Driving();
-            Send(new DriveCommand(Me, throttle, steer, brake));
+            Send(new DriveCommand(Me, HeldThrottle(throttle, brake), steer, brake, Sprint: Held("vehicle_boost")));
         }
         else if (!Carried)
-            Send(new MoveCommand(Me, Focus, Math.PI / 2 - _heading));
+            Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
     }
 
     /// <summary>Smooths the own vehicle between ticks, and follows whatever carries the player.</summary>
@@ -122,13 +122,14 @@ public partial class Main
     private void Walk(double delta)
     {
         _walkSpeed = 0;
+        StepStance(delta);
         if (_driving || Carried || Capturing || (_activities?.CapturesMovement ?? false) || (_combat?.Downed ?? false)) return;
         var (side, forward) = _manual ? _input.Move() : default;
         if (_demo) forward = 1;
         var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
         if (length < 0.05) return;
         var angle = _cameraYaw + Math.Atan2(-side, forward);
-        var speed = (Held("foot_run") ? 5.5 : 2.4) * (_combat?.WalkFactor ?? 1) * length;
+        var speed = (_stance.Crouching ? Gde.Moves.Stance.CrouchSpeed : Held("foot_run") ? 5.5 : 2.4) * (_combat?.WalkFactor ?? 1) * length;
         var pace = speed * delta;
         double dx = Math.Sin(angle) * pace, dy = Math.Cos(angle) * pace;
         _walker.Rotation = new Vector3(0, (float)angle, 0);
@@ -161,7 +162,7 @@ public partial class Main
     private void PlaceCamera(double delta)
     {
         _car.Position = Scene(_x, _y, _z);
-        if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ);
+        if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
         if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
         _camera.Fov = _fov;
@@ -172,6 +173,7 @@ public partial class Main
             _camera.LookAt(target);
             return;
         }
+        if (EyeCamera()) return;
         var yaw = _manual ? _cameraYaw : _heading;
         var body = _driving ? _car.Position : _walker.Position;
         var distance = _driving || OnTrain || OnBus ? 14f : 6f;

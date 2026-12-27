@@ -84,7 +84,7 @@ void fragment() {
 	} else if (surface == 2) {
 		ROUGHNESS = 0.15;
 	} else if (surface == 3) {
-		glow = on * (0.15 + night * 3.0);
+		glow = on * (0.15 + night * 3.0) * (has(256) ? 2.5 : 1.0) + (has(256) ? 1.0 : 0.0);
 	} else if (surface == 4) {
 		glow = has(1) ? 3.0 : on * night * 1.2;
 	} else if (surface == 5) {
