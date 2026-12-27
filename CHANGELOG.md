@@ -9,6 +9,15 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+## [0.74.1] - 2026-12-27
+- Kentekens, grilles, lampranden, uitlaten, roestplekken, dakdragers en de zwaailichtbalk zweven niet meer los van auto's: ze liggen op de carrosserie en veren mee. Ook het opschrift van de ambulance is weer overal te zien. Samen spelen: puur uiterlijk, iedereen ziet hetzelfde.
+- Drukke scheepvaart houdt een beweegbare brug niet meer minutenlang dicht voor het verkeer: na een opening krijgen auto's en voetgangers minstens een minuut de brug, een opening duurt korter en de delen van één brug gaan tegelijk open en dicht. Boten wachten ervoor; toeteren kan weer na 25 seconden. Samen spelen: de brugstand is van de wereld en voor iedereen gelijk, ook de toeter van een gast wordt onthouden.
+- Bij de Europaweg ging de brug soms niet open: auto's die al op het dek reden stopten voor de slagboom aan de overkant, en een wachtende boot voer intussen tegen het dek, waarna de weg lang dicht bleef. Verkeer op het dek rijdt nu door en boten wachten tot de brug omhoog is. Samen spelen: de brugstand is van de wereld en voor iedereen gelijk.
+- Bij de Europaweg (en andere beweegbare bruggen met een tweede rijbaan op hetzelfde dek) kon een schip onder de open brug die rijbaan "rammen", waarna een onzichtbare versperring de weg twee tot vier minuten afsloot. Schepen varen nu gewoon door een open brug. Samen spelen: de brug is van de wereld, iedereen ziet hetzelfde.
+- Samen spelen: als meespeler kun je je eigen oogst nu laten afleveren en je gekochte velden oogsten (Land en bedrijf). Eerst kon dat alleen in je eigen spel, en liep het boeren vast zodra je schuur vol was. Geld en oogst zijn van jezelf.
+- Door een slip, hipster of bikinibroekje steken je bovenbenen niet meer als huidvlekken heen (#1611). Samen spelen: alleen beeld, medespelers zien hetzelfde.
+- Rijd je door een volle wijk, dan staan de geparkeerde auto's nu eerder voor je klaar: een auto ver achter je maakt plaats voor een vak vooruit, het aantal auto's blijft gelijk. Samen spelen: lokaal in het spel van wie rijdt; zijn de spelers in losse groepen uit elkaar, dan verandert er niets.
+
 ## [0.74.0] - 2026-12-26
 - Samen spelen: medespelers zien nu ook de lading op open opleggers en bagagekarren; eerst zagen ze altijd kisten.
 - Samen spelen: start een medespeler een bijbaan en doe je mee (J), dan telt die ronde nu ook in je eigen voortgang. Een verhaalstap met een dienst, zoals de eerste bezorgdag, bleef anders staan.

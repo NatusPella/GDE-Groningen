@@ -253,6 +253,42 @@ function makeProbe() {
   };
 }
 
+// ---- geparkeerde auto's (#1548): op welke afstand staat een nieuwe auto voor het eerst getekend (gebakken), en hoeveel staan er
+const PARK_C = await imp('parkedcars');
+const PARK_3 = await imp('parked3d');
+function makeParkedProbe() {
+  const seen = new Map(); // auto -> stond er bij de start al
+  const drawn = new Set(); const unbaked = new Set(); const app = []; const n = []; const far = [];
+  let on = true, first = true, f = 0;
+  const all = { has: () => true };
+  const tick = () => {
+    if (!on) return;
+    if (f++ % 3 === 0) {
+      const sl = PARK_C.sleepingParkedCars(w);
+      unbaked.clear(); PARK_3.keepUntilBaked(sl, all, unbaked);
+      let mx = 0;
+      for (const v of sl) {
+        const d = Math.hypot(v.x - cam.position.x, v.y - cam.position.z);
+        mx = Math.max(mx, d);
+        if (!seen.has(v)) seen.set(v, first);
+        if (drawn.has(v) || unbaked.has(v.id) || Math.abs(v.x - (p.inVehicle || p).x) > sc.dists().DRAW_DIST || Math.abs(v.y - (p.inVehicle || p).y) > sc.dists().DRAW_DIST) continue;
+        drawn.add(v);
+        const a = Math.atan2(v.y - cam.position.z, v.x - cam.position.x) - w.camYaw;
+        if (!first && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.8) app.push(Math.round(d));
+      }
+      n.push(sl.size); far.push(Math.round(mx)); first = false;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return () => {
+    on = false; app.sort((a, b) => a - b);
+    const q = (x) => (app.length ? app[Math.min(app.length - 1, Math.floor(app.length * x))] : null);
+    const avg = (l) => Math.round(l.reduce((a, b) => a + b, 0) / Math.max(1, l.length));
+    return { inBeeld: app.length, p10: q(0.1), p50: q(0.5), p90: q(0.9), binnen70: app.filter((d) => d < 70).length, binnen100: app.filter((d) => d < 100).length, sleepersGem: avg(n), sleepersMax: Math.max(0, ...n), versteGem: avg(far) };
+  };
+}
+
 // ---- stills: een reeks van N beelden met korte tussenpozen
 let mover = null, done = false;
 const tick = () => {
@@ -284,6 +320,7 @@ async function run(name, setup, move, teardown, dur = DUR) {
   t0 = performance.now(); fixWorld();
   const probe = makeProbe();
   probe.arm();
+  const parked = makeParkedProbe();
   // stills tussen 40% en 60% van de route, 0,5 s uit elkaar
   const shotAt = []; for (let i = 0; i < SHOTS; i++) shotAt.push(dur * 0.4 + i * 500);
   const fpsT = []; let last = performance.now();
@@ -296,6 +333,7 @@ async function run(name, setup, move, teardown, dur = DUR) {
   }
   fin = true;
   const res = probe.stop();
+  res.parked = parked();
   delete res.events;
   mover = null;
   fpsT.sort((a, b) => a - b);
@@ -357,6 +395,8 @@ const carRoute = (name, pts, speed, dur) => run(name, async () => {
 }, async (c) => { if (p.inVehicle) p.exitVehicle(map, w); const i = w.vehicles.indexOf(c.v); if (i >= 0) w.vehicles.splice(i, 1); }, dur);
 results.routes.cdrive = await carRoute('cdrive', FOOT, 12, Math.min(30000, Math.floor(pathLen(FOOT) / 12) * 1000));
 results.routes.dorp = await carRoute('dorp', [A7[2], A7[1]], 14, 30000);
+// #1548: een woonwijk, waar veel geparkeerde auto's staan
+if (!ONLY || ONLY.includes('wijk')) results.routes.wijk = await carRoute('wijk', ['Paddepoel', 'Selwerd', 'De Hoogte'].map(placeAt), 14, 40000);
 
 // 28-11 (#1354): cutscenes uit de eerste 30 minuten, gespeeld door de echte host (playScript, dus met de poort van tegel-klaar) op een koude plek
 // (de speler springt erheen en de scène begint twee seconden later). Per scène en per shot: zichtbare gebeurtenissen na het begin van de scène.

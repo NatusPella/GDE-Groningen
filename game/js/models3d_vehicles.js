@@ -38,7 +38,8 @@ import { densify, hullShellRich, boatFinish, outboardRich } from './vehicle_boat
 import { stepFrameParts, stepSteerParts, stepGripSpec, mopedFrameParts, mopedSteerParts, mopedGripSpec, scooterWheelRich } from './vehicle_scooter.js';
 import { bikeFrameParts, bikeSteerParts, bikeForkParts, bakfietsParts, bikeWheelRich, bikeCrankParts, bikeGripSpec, bikeStijlNaam, bikeLean, bikeHipX, bikeHipY, bikeExtras, BIKE_BB } from './vehicle_bike.js';
 import { kentekenOpAuto } from './kenteken.js';
-import { attachPlates } from './kenteken3d.js';
+import { attachPlates, snapPlates } from './kenteken3d.js';
+import { trianglesOf, endRange, lowestY, topY, wrapStrip } from './vehicle_surface.js';
 import { maakLaadarm } from './laadarm3d.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel, buildBietenrooierGeo, bietenrooierWheels } from './vehicle_farm.js';
 import { maakRem, remStand } from './remlicht.js'; // #1315
@@ -738,7 +739,7 @@ function assembleCar(type, L, W, paint, { police = false, ambulance = false, wre
   if (!P.van) group.userData.loose.sierdoppen = hubcaps(wheels, wheelR); // het wiel van de bus heeft zijn eigen velg, zonder losse sierdop
   if (police || ambulance) {
     // the ambulance's lamps sit on the cab roof, just ahead of its roof box
-    const barY = P.roof + (ambulance ? 0.07 : 0.14);
+    const barY = P.roof + (ambulance ? 0.07 : 0.05);
     const barX = ambulance ? P.xB - 0.25 : (P.xB + P.xC) / 2;
     const lamps = [];
     for (const s of [1, -1]) {
@@ -879,7 +880,9 @@ function ambulanceOpschrift(group, P, L, W) {
   const hl = L / 2, hw = W / 2;
   const BLAUW = '#1d3f8f', ROOD = '#c8102e';
   const geo = cached('opschrift-vlak', () => markShared(new THREE.PlaneGeometry(1, 1)));
+  const romp = [group.userData.body.geometry, group.userData.deurenDicht && group.userData.deurenDicht.geometry].filter(Boolean).flatMap(trianglesOf);
   const zet = (mat, w, h, x, y, z, ry) => {
+    if (Math.abs(x) > hl - 0.02) { const r = endRange(romp, y, z, h, w, Math.sign(x)); if (r) x = r.uit + Math.sign(x) * 0.008; } // voor en achter: op het plaatwerk
     const m = new THREE.Mesh(geo, mat);
     m.scale.set(w, h, 1); m.position.set(x, y, z); m.rotation.y = ry;
     m.userData.noBatch = true;
@@ -920,7 +923,11 @@ function looseCarParts(type, L, W, paint, P, mats, group) {
     group.add(m);
     parts[id] = m;
   };
-  make('grille', (B) => (P.van ? VAN.vanGrille(B, { P, hl, W, K: VAN_K }) : B.box(hl + 0.005, P.nose - 0.12, 0, 0.03, 0.11, W * 0.42, TRIM)));
+  make('grille', (B) => {
+    if (P.van) VAN.vanGrille(B, { P, hl, W, K: VAN_K });
+    else if (P.romp) wrapStrip(B, P.romp, { y: P.nose - 0.12, z0: -W * 0.21, z1: W * 0.21, h: 0.11, color: TRIM, dir: 1 });
+    else B.box(hl + 0.005, P.nose - 0.12, 0, 0.03, 0.11, W * 0.42, TRIM);
+  });
   make('spiegels', (B) => {
     // een hybride romp heeft zijn eigen spiegels (aan de voordeur, ze gaan met de deur mee): geen tweede blok ernaast, alleen een
     // onzichtbaar stipje binnen de flank zodat de schade (fx3d.js) een plek heeft om de scherven van te laten vallen
@@ -935,8 +942,11 @@ function looseCarParts(type, L, W, paint, P, mats, group) {
   make('uitlaat', (B) => {
     // een hybride romp heeft een ronde kont: de uitlaat zit eronder, vast aan de onderkant, en steekt maar een paar cm uit
     if (P.uitlaat) {
-      const u = P.uitlaat; // half in de onderkant van de bumper, de punt 2 cm voorbij de achterkant
-      for (const s of [0.5, -0.5]) B.geo(new THREE.CylinderGeometry(0.024, 0.024, 0.14, 8).rotateZ(Math.PI / 2), composeMatrix(u.x - 0.02 + 0.07, u.y + 0.008, s * hw * 0.42), 0x2a2a2c);
+      // half in de onderkant van de bumper, de punt 2 cm voorbij de achterkant; per kant op de romp daar
+      for (const s of [0.5, -0.5]) {
+        const u = lowestY(P.romp, s * hw * 0.42, -1) || P.uitlaat;
+        B.geo(new THREE.CylinderGeometry(0.024, 0.024, 0.14, 8).rotateZ(Math.PI / 2), composeMatrix(u.x + 0.05, u.y + 0.008, s * hw * 0.42), 0x2a2a2c);
+      }
       return;
     }
     for (const s of P.van ? [0.45] : [0.5, -0.5]) B.box(-hl - 0.08, 0.3, s * hw * 0.5, 0.22, 0.07, 0.09, 0x2a2a2c);
@@ -1126,6 +1136,12 @@ export function hybridFit(key, L, W) {
     return g;
   }).userData.fit;
 }
+// De hoogte (midden) van de voet van de lichtbalk: op het dak, niet op de hoogte van hun model (dat liet hem zweven).
+function balkVoetY(romp, x, W, standaard) {
+  const tops = []; // het hele vlak onder de balk: hun romp heeft zelf een dakopbouw die er anders doorheen steekt
+  for (let dx = -0.15; dx <= 0.151; dx += 0.05) for (let f = -0.31; f <= 0.311; f += 0.031) { const y = topY(romp, x + dx, f * W); if (y !== null) tops.push(y); }
+  return tops.length ? Math.max(...tops) + 0.02 : standaard - 0.02;
+}
 function hybridBody(key, L, W, paint, doorName, police) {
   return cached(`hybride4|${key}|${L}|${W}|${paint}|${doorName}|${police}`, () => {
     // Escapade: de bijrijdersdeur is een vervangend deel, een tint lichter dan de rest (een oude auto die ooit is gerepareerd)
@@ -1219,6 +1235,8 @@ function hybridBody(key, L, W, paint, doorName, police) {
     const binnenPlaat = (t) => t.r === 4 && t.v.every((p) => Math.abs(p[2]) < hw - 0.3 && p[0] < fit.xA + 0.05 && p[0] > fit.xD - 0.05 && p[1] > fit.belt - 0.25 && p[1] < fit.belt + 0.25);
     for (const t of tris) {
       if (binnenPlaat(t)) continue;
+      // hun eigen rode baken op het dak van de politieromp: onze lichtbalk komt daar, anders staat die op een rood blokje
+      if (police && t.r === 3 && t.v.every((p) => p[1] > fit.roof - 0.1)) continue;
       const c = [0, 1, 2].map((k) => (t.v[0][k] + t.v[1][k] + t.v[2][k]) / 3);
       const u = [0, 1, 2].map((k) => t.v[1][k] - t.v[0][k]), w = [0, 1, 2].map((k) => t.v[2][k] - t.v[0][k]);
       const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], nl = Math.hypot(...n) || 1;
@@ -1312,6 +1330,8 @@ function hybridBody(key, L, W, paint, doorName, police) {
     }
     const geo = B.build();
     geo.userData.parts = { hl, hw, hood: fit.hood, bumperColor: paint, front: { start: f0, end: f1, y: 0.4, x: hl - 0.1 }, rear: { start: f1, end: r1, y: 0.42, x: -hl + 0.1 } };
+    const plaatY = (dir) => { const ys = rest.filter((t) => isPlaat(t) && t.v[0][0] * dir > 0).flatMap((t) => t.v.map((p) => p[1])); return ys.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : null; };
+    geo.userData.plaatY = { front: plaatY(1), rear: plaatY(-1) };
     geo.userData.deurZ = deurZ;
     geo.userData.gatRects = rects;
     geo.userData.deurMaat = deurMaat;
@@ -1364,10 +1384,16 @@ function escapadeKarakter(L, W, paint, fit, rects, wielen) {
     // dakdrager: twee langsliggers op voetjes, drie dwarsbalken, een opgerold zeil met twee riemen en een plank
     const xm = (fit.xB + fit.xC) / 2, xl = Math.min(1.5, (fit.xB - fit.xC) * 0.92);
     const zr = Math.max(0.36, Math.min(0.52, (hybridSurface(lak, xm, fit.roof - 0.05, 1) || 0.62) - 0.1));
-    const ry = fit.roof + 0.02;
+    // de drager rust op het gewelfde dak zelf (fit.roof ligt er tot 10 cm boven)
+    const dak = (x, z) => topY(tris.map((t) => t.v), x, z);
+    const toppen = [-0.44, 0, 0.44].flatMap((dx) => [0, zr].map((z) => dak(xm + dx * xl, z))).filter((y) => y !== null);
+    const ry = toppen.length ? Math.max(...toppen) + 0.025 : fit.roof + 0.02;
     for (const s of [1, -1]) {
       B.box(xm, ry, s * zr, xl, 0.035, 0.04, 0x26282a);
-      for (const dx of [-0.5, 0.5]) B.box(xm + dx * xl * 0.88, ry - 0.03, s * zr, 0.05, 0.05, 0.05, 0x1b1c1d);
+      for (const dx of [-0.5, 0.5]) {
+        const x = xm + dx * xl * 0.88, voet = Math.min(ry - 0.04, (dak(x, s * zr) ?? ry) - 0.01);
+        B.box(x, (voet + ry) / 2, s * zr, 0.05, ry - voet, 0.05, 0x1b1c1d);
+      }
     }
     for (const dx of [-0.42, 0, 0.42]) B.box(xm + dx * xl, ry + 0.03, 0, 0.045, 0.03, zr * 2 + 0.1, 0x303234);
     B.geo(new THREE.CylinderGeometry(0.115, 0.115, zr * 2 + 0.1, 10).rotateX(Math.PI / 2), composeMatrix(xm - 0.18 * xl, ry + 0.16, 0), 0x3f627c);
@@ -1447,28 +1473,30 @@ function escapadeKarakter(L, W, paint, fit, rects, wielen) {
 
 // De eigen kenmerken van de elektrische en de tokkie-auto op de hatchback-romp (#1422). zAt(x, y) geeft de halve breedte van de
 // flank op die plek, zodat alles op de lak ligt en niets erdoorheen steekt.
-function hybridVariant(B, variant, fit, zAt, L, W) {
+function hybridVariant(B, variant, fit, zAt, L, W, romp) {
   const hl = L / 2, flank = (x, y, d = 0.01) => (zAt(x, y) || W / 2 - 0.05) + d;
   if (variant === 'ev') {
     // gesloten neus met een lichtbalk, blauwe accentstreep langs de flank, laadklepje, geen uitlaat
-    B.box(hl - 0.035, fit.nose - 0.14, 0, 0.03, 0.14, W * 0.42, 0x1a1b1d);
-    B.box(hl - 0.03, fit.nose + 0.0, 0, 0.03, 0.025, W * 0.62, HEADLAMP, G_LAMP);
+    wrapStrip(B, romp, { y: fit.nose - 0.14, z0: -W * 0.21, z1: W * 0.21, h: 0.14, color: 0x1a1b1d, dir: 1 });
+    wrapStrip(B, romp, { y: fit.nose, z0: -W * 0.31, z1: W * 0.31, h: 0.025, uit: 0.016, color: HEADLAMP, dir: 1, group: G_LAMP, n: 8 });
     for (const s of [1, -1]) {
       const x = (fit.xA + fit.xD) / 2 + 0.1, y = fit.belt - 0.2;
       B.box(x, y, s * flank(x, y), 1.7, 0.035, 0.012, 0x3fc6d4);
     }
     const cx = -hl + 0.55, cy = fit.belt - 0.14;
     B.box(cx, cy, flank(cx, cy), 0.16, 0.12, 0.012, 0x3fa66a);
-    B.box(-hl + 0.02, fit.tail - 0.02, 0, 0.03, 0.03, W * 0.55, 0xd93f3f, G_LAMP); // doorlopende achterlichtbalk
+    wrapStrip(B, romp, { y: fit.tail - 0.02, z0: -W * 0.275, z1: W * 0.275, h: 0.03, color: 0xd93f3f, dir: -1, group: G_LAMP }); // doorlopende achterlichtbalk
   } else if (variant === 'tokkie') {
     // opgevoerd: achtervleugel op steunen, dubbele chroomuitlaat, witte zijstrepen en blauwe onderverlichting
     const wx = -hl + 0.22, wy = fit.deck + 0.3;
     for (const s of [1, -1]) {
       B.box(wx, fit.deck + 0.14, s * W * 0.3, 0.07, 0.3, 0.05, 0x1a1b1d);
-      B.box(-hl - 0.07, 0.26, s * 0.38, 0.28, 0.1, 0.1, CHROME);
+      const u = lowestY(romp, s * 0.38, -1) || { x: -hl + 0.07, y: 0.26 };
+      B.box(u.x - 0.11, u.y + 0.02, s * 0.38, 0.28, 0.1, 0.1, CHROME);
       const x = (fit.xA + fit.xD) / 2, y = 0.5;
       B.box(x, y, s * flank(x, y), L * 0.55, 0.05, 0.012, 0xf2f0ea);
-      B.box(0, 0.1, s * (W / 2 - 0.08), L - 0.9, 0.04, 0.05, 0x35e0ff, G_LAMP);
+      const onder = Math.min(...romp.flat().filter((q) => Math.abs(q[0]) < 0.6 && Math.abs(q[2]) > W / 2 - 0.25).map((q) => q[1]));
+      B.box(0, onder - 0.01, s * (W / 2 - 0.12), L - 1.6, 0.04, 0.05, 0x35e0ff, G_LAMP);
     }
     B.box(wx, wy, 0, 0.34, 0.05, W * 0.92, 0x1a1b1d);
   }
@@ -1536,7 +1564,8 @@ function buildHybridCar(v, key, paint) {
   const kont = hybridTris(key, L, W).flatMap((t) => t.v).filter((p) => p[0] < -L / 2 + 0.35 && Math.abs(p[2]) < 0.6);
   const kontY = kont.length ? Math.min(...kont.map((p) => p[1])) : 0.3;
   const kontX = kont.length ? Math.min(...kont.filter((p) => p[1] < kontY + 0.06).map((p) => p[0])) : -L / 2;
-  const P = { ...fit, van: false, uitlaat: { x: kontX, y: kontY } };
+  const romp = [...trianglesOf(geo), ...trianglesOf(geo.userData.deurenDicht)]; // zonder hun rode dakbaken (hybridBody)
+  const P = { ...fit, van: false, uitlaat: { x: kontX, y: kontY }, romp };
   group.userData.loose = looseCarParts('hyb-' + key, L, zSp ? zSp * 2 : W, color, P, mats, group);
   // wielen: onze wielgeometrie op hun plekken
   const { sy, sz, mapx } = hybridScale(auto, L, W, key);
@@ -1572,7 +1601,7 @@ function buildHybridCar(v, key, paint) {
   }
   if (hybBase(key) === 'hatch' && !v.wrecked && (carVariant(v) === 'ev' || carVariant(v) === 'tokkie')) {
     const hv = carVariant(v), lakV = hybridTris(key, L, W).filter((t) => t.r === 0).map((t) => t.v);
-    const vg = cached(`hyb-variant|${hv}|${L}|${W}`, () => { const B = new GeoBuilder(3); hybridVariant(B, hv, fit, (x, y) => hybridSurface(lakV, x, y, 1), L, W); return B.build(); });
+    const vg = cached(`hyb-variant|${hv}|${L}|${W}`, () => { const B = new GeoBuilder(3); hybridVariant(B, hv, fit, (x, y) => hybridSurface(lakV, x, y, 1), L, W, romp); return B.build(); });
     const vm = new THREE.Mesh(vg, mats);
     vm.name = 'variantOnderdelen';
     body.add(vm);
@@ -1582,15 +1611,15 @@ function buildHybridCar(v, key, paint) {
     // de koplamp van de romp (rol 2, voorkant, rechterzijde): de lampranden van het model sluiten daar op aan
     const lp = hybridTris(key, L, W).filter((t) => t.r === 2).flatMap((t) => t.v).filter((p) => p[0] > 0 && p[2] > 0.1);
     const lamp = lp.length ? { x: Math.max(...lp.map((p) => p[0])), y: (Math.min(...lp.map((p) => p[1])) + Math.max(...lp.map((p) => p[1]))) / 2, z: (Math.min(...lp.map((p) => p[2])) + Math.max(...lp.map((p) => p[2]))) / 2, h: Math.max(...lp.map((p) => p[1])) - Math.min(...lp.map((p) => p[1])), w: Math.max(...lp.map((p) => p[2])) - Math.min(...lp.map((p) => p[2])) } : null;
-    const balk = police && auto.lichtbalk ? { x: mapx(auto.lichtbalk.x), y: auto.lichtbalk.y * sy - 0.02, w: W * 0.62 } : null; // de lichtbalk-voet zit in dezelfde geometrie (een mesh minder)
-    const tg = cached(`trek|${key}|${L}|${W}|${color}|${!!balk}`, () => { const B = new GeoBuilder(3); trekOnderdelen(B, { ...trek, reling: trek.reling && !isWagon }, fit, (x, y) => hybridSurface(lakT, x, y, 1), (x) => Math.max(0, ...lakT.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, { L, W, paint: color, shadeHex, uitlaat: P.uitlaat, balk, lamp }); return B.build(); });
+    const balk = police && auto.lichtbalk ? { x: mapx(auto.lichtbalk.x), y: balkVoetY(romp, mapx(auto.lichtbalk.x), W, auto.lichtbalk.y * sy), w: W * 0.62 } : null; // de lichtbalk-voet zit in dezelfde geometrie (een mesh minder)
+    const tg = cached(`trek|${key}|${L}|${W}|${color}|${!!balk}`, () => { const B = new GeoBuilder(3); trekOnderdelen(B, { ...trek, reling: trek.reling && !isWagon }, fit, (x, y) => hybridSurface(lakT, x, y, 1), (x) => Math.max(0, ...lakT.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, { L, W, paint: color, shadeHex, romp, balk, lamp }); return B.build(); });
     const tm = new THREE.Mesh(tg, mats);
     tm.name = 'trekOnderdelen';
     body.add(tm);
   }
   if (police && auto.lichtbalk) {
     const lamps = [];
-    const bx = mapx(auto.lichtbalk.x), by = auto.lichtbalk.y * sy;
+    const bx = mapx(auto.lichtbalk.x), by = balkVoetY(romp, bx, W, auto.lichtbalk.y * sy) + 0.02;
     if (!(trek && !v.wrecked)) { // een catalogusmodel heeft de voet van de balk in zijn onderdelen (trekOnderdelen)
       const bar = new THREE.Mesh(cached(`hybbalk|${W}`, () => new THREE.BoxGeometry(0.3, 0.06, W * 0.62)), new THREE.MeshLambertMaterial({ color: TRIM }));
       bar.position.set(bx, by - 0.02, 0);
@@ -3472,6 +3501,14 @@ function indicatorAnchors(mesh, v) {
   } else for (const a of solveEnd(front, cls, -1) || []) out.push({ ...a, parent: mesh });
   return out.length ? out : fallbackAnchors(cls, v.model).map((a) => ({ ...a, parent: mesh }));
 }
+// De ankers zijn gemeten in de groep; de lamp zelf hoort aan de romp, zodat hij meeveert.
+function hangLamp(mesh, parent, lamp) {
+  parent.add(lamp);
+  const body = mesh.userData.body;
+  if (parent !== mesh || !body || !body.isMesh) return;
+  mesh.updateMatrixWorld(true);
+  body.attach(lamp);
+}
 // Remlichten (#1315, remlicht.js): twee rode lampen op de achterste ankers van de richtingaanwijzers; branden zolang het voertuig remt.
 const BRAKE_MAT = markShared(new THREE.MeshBasicMaterial({ color: dsWereld(0xff2a1a) }));
 export function updateBrakeLamps(mesh, v, dt) {
@@ -3487,7 +3524,7 @@ export function updateBrakeLamps(mesh, v, dt) {
       const l = new THREE.Mesh(indGeo(a.maat), BRAKE_MAT);
       l.position.set(a.x, a.y - 0.04, a.z * 0.82);
       l.visible = false;
-      a.parent.add(l);
+      hangLamp(mesh, a.parent, l);
       lamps.push(l);
     }
     ud.brakeLamps = lamps;
@@ -3505,7 +3542,7 @@ export function updateIndicatorLamps(mesh, v, time) {
       l.visible = false;
       l.userData.side = a.side;
       l.userData.end = a.end;
-      a.parent.add(l);
+      hangLamp(mesh, a.parent, l);
       lamps.push(l);
     }
     mesh.userData.indLamps = lamps;
@@ -4488,16 +4525,26 @@ export function buildVehicleMesh(v) {
   meshRegistry.set(v.id, group);
   if (v.damage) restoreDamage(group, v);
   else if (v.dentLog && v.dentLog.length && !v.wrecked) replayDents(group, v);
-  if (v.dentLog && v.dentLog.length) syncLooseParts(group, v);
+  if (v.dentLog && v.dentLog.length) { syncLooseParts(group, v); snapPlates(group); }
   if ((v.look || (v.model && (v.model.name === 'foodtruck' || v.model.name === 'snackwagen'))) && !v.wrecked) applyVehicleLook(group, v, carBodyFit(v)); // de snackwagen draagt altijd zijn belettering
   if (!v.look && !v.wrecked) { const wf = carBodyFit(v); applyVehicleWear(group, v, wf && group.userData.wheelRadius ? { ...wf, wr: group.userData.wheelRadius } : wf); } // vuil, roest en een plakker per voertuig (#1421)
   // LOD's (vehiclelod3d.js, op het centrale systeem): niet voor fietsen, steps en het paard (de berijder hoort bij het model)
   // boten: buildBoatMesh (centraal systeem, soort 'boat'); de tankwagen (vettruck 23-11) heeft zijn eigen DitherLOD in buildTankerMesh
+  hangOnderdelenAanRomp(group);
   const t3 = performance.now();
   if (!v.isBike && !v.isScooter && !v.isBoat && v._mount !== 'horse' && !v.model.tank) attachVehicleLods(group, v.model.name);
   const t4 = performance.now();
   if (t4 - t0 >= 20) hitchlog.note(`voertuigmodel ${v.model.name} romp ${(t1 - t0).toFixed(0)} rest ${(t3 - t1).toFixed(0)} lod ${(t4 - t3).toFixed(0)}`, t4 - t0);
   return group;
+}
+
+// Kentekens, grille, spiegels, uitlaat, opschriften en borden horen aan de romp (userData.body): die veert, duikt en knielt (scene3d.js), en
+// alles wat aan de groep hangt blijft dan in de lucht staan. De wielen, de achterwagen (eigen scharnier) en de rijder blijven aan de groep.
+function hangOnderdelenAanRomp(group) {
+  const { body, wheels = [], busRear } = group.userData;
+  if (!body || !body.isMesh) return;
+  body.updateMatrix();
+  for (const c of [...group.children]) if (c !== body && c !== busRear && c.isMesh && !wheels.includes(c) && c.name !== 'lookGlow') body.add(c);
 }
 
 export function getVehicleMesh(id) {
@@ -4771,6 +4818,7 @@ function restoreDamage(mesh, v) {
   body.geometry = g;
   storeDamage(v, g);
   syncDamageMaterials(mesh, v);
+  snapPlates(mesh);
 }
 
 // Local-space impact (lx forward, lz right, metres from the centre), strength
@@ -4833,6 +4881,7 @@ export function applyVehicleDamage(mesh, v, lx, lz, strength) {
   recomputeFlatNormals(g);
   storeDamage(v, g);
   syncDamageMaterials(mesh, v);
+  if (!replaying) snapPlates(mesh);
   // compact log of the hits, so a saved (owned) vehicle comes back dented
   if (!replaying) {
     if (!v.dentLog) v.dentLog = [];

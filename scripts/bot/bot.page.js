@@ -765,7 +765,7 @@ async function bikeRaceStage(s, stepKey) {
   }
   bm.routeFrom = step.routeIndex;
   if (step.cpIndex !== bm.cpIndex) { bm.cpIndex = step.cpIndex; B.log('race-cp', { stap: stepKey, cp: step.cpIndex, van: cps.length }); }
-  B.stick(step.steer, step.throttle);
+  B.stick(step.steer, -step.throttle);
   if (step.sprint) B.down('shift'); else B.up('shift');
   detector.hold(s.t); // een race is geen wachten: de wachttijd loopt niet
   return true;
