@@ -33,6 +33,9 @@ const { decodeWayfinding } = await js('roadsigns/wayfinding.js');
 const { placeSignItemsSteps, entryOf } = await js('placesigns.js');
 const { worldTownSigns } = await js('worldplaces.js');
 const { monumentDecorItems, fitMonumentDecor } = await js('monumentdecor.js');
+const { onCarriageway } = await js('roadsigns/placement.js');
+const { buildIndex, mergeSignsSteps } = await js('mapillarysigns.js');
+const { streetLayout } = await import('./street_export.mjs');
 
 const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
 const round = (v) => Math.round(v * 100) / 100;
@@ -46,12 +49,20 @@ const signs = [];
 const places = [];
 const decor = [];
 const towns = worldTownSigns() || [];
+// the real sign positions from street imagery lead over the rules (mapillarysigns.js)
+const realFile = new URL('../../../game/data/mapillary_borden.json.gz', import.meta.url);
+const real = fs.existsSync(realFile) ? buildIndex(JSON.parse(zlib.gunzipSync(fs.readFileSync(realFile)))) : null;
+let realSigns = 0;
+const street = await streetLayout(map);
 
 // Blocks of tiles, each with a margin loaded round it: the whole province does not fit in memory at once
 const BLOCK = 6;
+// the tiles the baker bakes: the city tiles of index.json, or with the province every tile
+const cityTiles = new Set(JSON.parse(fs.readFileSync(path.join(world, 'index.json'), 'utf8')).cityTiles);
+const wanted = (key) => !cityOnly || cityTiles.has(key);
 const blocks = new Map();
 for (const t of Object.values(T.index.tiles)) {
-  if (cityOnly && !(t.flags & 4)) continue;
+  if (!wanted(tileKey(t.i, t.j))) continue;
   const key = `${Math.floor(t.i / BLOCK)},${Math.floor(t.j / BLOCK)}`;
   if (!blocks.has(key)) blocks.set(key, [Math.floor(t.i / BLOCK), Math.floor(t.j / BLOCK)]);
 }
@@ -69,11 +80,15 @@ for (const [bi, bj] of blocks.values()) {
   T.world.tileQueue.run(1e9);
 
   const inside = (x, y) => { const [i, j] = tileIndexOf(x, y); return Math.floor(i / BLOCK) === bi && Math.floor(j / BLOCK) === bj; };
-  for (const s of drain(roadSignsForMapSteps(map))) {
+  const planned = drain(roadSignsForMapSteps(map));
+  const merged = real ? drain(mergeSignsSteps(planned, real, { blocked: (x, y) => onCarriageway(map, x, y) })).signs : planned;
+  for (const s of merged) {
     if (!inside(s.x, s.y)) continue;
-    signs.push([round(s.x), round(s.y), round(s.a), round(s.clear), s.id]);
+    const c = signById(s.id);
+    if (!c) continue;
+    if (s.real) realSigns++;
+    signs.push([round(s.x), round(s.y), round(s.a), round(s.clear || 2.2), s.id]);
     if (!catalog[s.id]) {
-      const c = signById(s.id);
       catalog[s.id] = { shape: c.shape || '', w: c.w, h: c.h, bg: c.bg || '', rim: c.rim || '' };
     }
   }
@@ -88,6 +103,12 @@ for (const [bi, bj] of blocks.values()) {
   if (fort && inside(fort.x, fort.y)) {
     for (const it of fitMonumentDecor(map, monumentDecorItems('bourtange'))) decor.push([it.kind, it.x, it.y, it.a]);
   }
+  for (let i = bi * BLOCK; i < (bi + 1) * BLOCK; i++) {
+    for (let j = bj * BLOCK; j < (bj + 1) * BLOCK; j++) {
+      const key = tileKey(i, j);
+      if (T.store.has(key) && wanted(key)) street.tile(i, j);
+    }
+  }
   for (const k of keys) T.store.unpin(k);
   if (++done % 20 === 0) console.error(`scenery export: ${done}/${blocks.size} blocks, ${signs.length} signs`);
 }
@@ -99,6 +120,9 @@ const boards = !fs.existsSync(boardsFile) ? [] : decodeWayfinding(JSON.parse(zli
 const marinas = json('marinas.json').marinas.map((m) => ({ name: m.name, fingers: m.fingers, berths: m.berths.map((b) => [b.x, b.y, b.a, b.k]) }));
 
 const kinds = SHOP_KINDS.map((k) => ({ kind: k, sign: WINKEL[k].sign, awning: WINKEL[k].awning, outside: WINKEL[k].buiten, names: WINKEL[k].names }));
-fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor }));
-console.log(JSON.stringify({ shops: shops.length, signs: signs.length, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length }));
+const laid = street.finish();
+// the street records can run into millions: a binary file beside the JSON
+fs.writeFileSync(`${output}.street`, laid.data);
+fs.writeFileSync(output, JSON.stringify({ kinds, shops, catalog, signs, places, boards, marinas, decor, streetKinds: laid.kinds, works: laid.works }));
+console.log(JSON.stringify({ shops: shops.length, signs: signs.length, realSigns, placeSigns: places.length, signposts: boards.length, marinas: marinas.length, decor: decor.length, street: laid.counts }));
 process.exit(0);

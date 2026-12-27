@@ -170,9 +170,13 @@ static Scenery LoadScenery(string? file, string? game, string input, bool cityOn
             if (node.ExitCode == 0) return Scenery.Load(export);
         }
         catch (System.ComponentModel.Win32Exception) { }
-        finally { File.Delete(export); }
+        finally
+        {
+            File.Delete(export);
+            File.Delete(export + ".street");
+        }
     }
-    Console.Error.WriteLine("warning: no signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
+    Console.Error.WriteLine("warning: no street furniture, signs, shop names or marinas (needs node and desktop/vendor-cache or GDE_VENDOR_CACHE; or pass --scenery=)");
     return Scenery.None;
 }
 

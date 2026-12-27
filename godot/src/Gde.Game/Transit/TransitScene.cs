@@ -26,6 +26,8 @@ public sealed class TransitScene
     private readonly BridgeMeshes _bridgeMeshes;
     private readonly ExtraFleet _cars, _buses, _boats;
     private readonly AirView _air;
+    private CrossingMeshes? _crossings;
+    private TrainSystem? _trains;
     private int _day;
     private double _daySeconds;
     private readonly BusView[] _near = new BusView[96];
@@ -37,9 +39,11 @@ public sealed class TransitScene
     private readonly StandardMaterial3D _blue = new() { AlbedoColor = new Color(0.1f, 0.3f, 0.65f) };
     private double _stopTimer;
 
-    public TransitScene(Node parent, TransitData data, BridgeSystem bridges)
+    private readonly Func<double, double, double> _ground;
+
+    public TransitScene(Node parent, TransitData data, BridgeSystem bridges, Func<double, double, double> ground)
     {
-        (_data, _bridges) = (data, bridges);
+        (_data, _bridges, _ground) = (data, bridges, ground);
         parent.AddChild(_root);
         _track = new TrackMesh(_root, data);
         _bridgeMeshes = new BridgeMeshes(_root, bridges);
@@ -109,6 +113,7 @@ public sealed class TransitScene
     public void Tick(ClockSystem clock, TrainSystem trains, BusSystem buses, double x, double y)
     {
         (_day, _daySeconds) = (clock.Day, clock.DaySeconds);
+        _trains = trains;
         _cars.Begin();
         foreach (var train in trains.Trains) Compose(train, x, y);
 
@@ -162,6 +167,7 @@ public sealed class TransitScene
         _boats.Draw(blend, originX, originY);
         _track.Update(x, y, originX, originY);
         _bridgeMeshes.Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
+        if (_trains is not null) (_crossings ??= new CrossingMeshes(_root, _trains, _ground)).Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);
         foreach (var (node, fx, fy, height) in _fixed) node.Position = new Vector3((float)(fx - originX), (float)height, (float)(fy - originY));
         if ((_stopTimer -= delta) <= 0)
         {

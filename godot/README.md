@@ -59,7 +59,8 @@ godot/scripts/bake.sh [wereldmap]     # --city: alleen de stad
 ```
 
 Heeft de wereld `index-provincie.json`, dan bakt het de hele provincie naar `data/provincie`, anders de stad
-naar `data/city`. Voor herkenningspunten, borden en winkels draait de baker code van de JavaScript-game: dat
+naar `data/city`. Voor herkenningspunten, borden, winkels en al het straatmeubilair (voortuinen, fietsen, kliko's,
+terrassen, zwerfafval, vangrails, portalen) draait de baker code van de JavaScript-game: dat
 vraagt Node en `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`). Ontbreekt dat, dan bakt hij zonder, met een
 waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De spelregels lezen daarnaast de
 `.gdt`-wereld zelf, dus die blijft nodig (ADR 0104).

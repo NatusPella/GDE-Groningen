@@ -3,6 +3,13 @@ shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 
+// vertex alpha 0 marks the parts of a kind with colour variants: they take the tint of the instance
+void vertex() {
+	if (COLOR.a < 0.5) {
+		COLOR.rgb *= INSTANCE_CUSTOM.rgb;
+	}
+}
+
 void fragment() {
     vec3 albedo = pow(COLOR.rgb, vec3(2.2));
     float roughness = 0.9;

@@ -15,6 +15,10 @@ internal sealed record PostPanel(float Degrees, List<(string Name, double Km)> L
 internal sealed record Post(double X, double Y, float Angle, List<PostPanel> Panels);
 internal sealed record Marina(string Name, List<double[]> Fingers, List<(double X, double Y, float Angle, string Kind)> Berths);
 internal sealed record Decor(string Kind, double X, double Y, float Angle);
+/// <summary>One piece of street detail or clutter (street_export.mjs): height above the ground, yaw and scale as of an instance.</summary>
+internal readonly record struct StreetPiece(InstanceKind Kind, double X, double Y, float Height, float Yaw, float Scale);
+/// <summary>What stands along a road and is built as geometry: a piece of guard rail or noise screen, a speed table, a gantry or a hectometre post.</summary>
+internal sealed record Work(string Kind, double X, double Y, float Angle, float Length, float Height, string[] Text);
 
 /// <summary>What scenery_export.mjs writes, findable per tile. Shop and marina names are the invented ones of the JavaScript game.</summary>
 internal sealed class Scenery
@@ -36,7 +40,10 @@ internal sealed class Scenery
     public ILookup<(int, int), Post> Posts { get; private set; } = Empty<Post>();
     public ILookup<(int, int), Marina> Marinas { get; private set; } = Empty<Marina>();
     public ILookup<(int, int), Decor> Decor { get; private set; } = Empty<Decor>();
+    public ILookup<(int, int), StreetPiece> Street { get; private set; } = Empty<StreetPiece>();
+    public ILookup<(int, int), Work> Works { get; private set; } = Empty<Work>();
     public string Summary { get; private set; } = "";
+    public bool HasStreet => Street.Count > 0;
 
     private static ILookup<(int, int), T> Empty<T>() => Array.Empty<T>().ToLookup(_ => (0, 0));
 
@@ -75,13 +82,29 @@ internal sealed class Scenery
             m.GetProperty("berths").EnumerateArray().Select(b => (D(b[0]), D(b[1]), F(b[2]), b[3].GetString()!)).ToList())).ToList();
         var decor = root.GetProperty("decor").EnumerateArray().Select(d => new Decor(d[0].GetString()!, D(d[1]), D(d[2]), F(d[3]))).ToList();
 
+        var works = root.GetProperty("works").EnumerateArray().Select(w => new Work(w[0].GetString()!, D(w[1]), D(w[2]), F(w[3]), F(w[4]), F(w[5]),
+            w.GetArrayLength() > 6 ? w[6].EnumerateArray().Select(t => t.GetString()!).ToArray() : [])).ToList();
+        var street = Records(path + ".street", root.GetProperty("streetKinds").EnumerateArray().Select(k => Enum.Parse<InstanceKind>(k.GetString()!)).ToArray());
+        scenery.Works = works.ToLookup(w => Heroes.Tile(w.X, w.Y));
+        scenery.Street = street.ToLookup(s => Heroes.Tile(s.X, s.Y));
+
         scenery.Signs = signs.ToLookup(s => Heroes.Tile(s.X, s.Y));
         scenery.Places = places.ToLookup(s => Heroes.Tile(s.X, s.Y));
         scenery.Posts = posts.ToLookup(s => Heroes.Tile(s.X, s.Y));
         scenery.Marinas = marinas.Where(m => m.Fingers.Count > 0).ToLookup(m => Heroes.Tile(m.Fingers[0][0], m.Fingers[0][1]));
         scenery.Decor = decor.ToLookup(s => Heroes.Tile(s.X, s.Y));
-        scenery.Summary = $"{shops} shops, {signs.Count} traffic signs, {places.Count} place boards, {posts.Count} signposts, {marinas.Count} marinas, {decor.Count} decor";
+        scenery.Summary = $"{shops} shops, {signs.Count} traffic signs, {places.Count} place boards, {posts.Count} signposts, {marinas.Count} marinas, {decor.Count} decor, {street.Count} street pieces, {works.Count} road works";
         return scenery;
+    }
+
+    private static List<StreetPiece> Records(string path, InstanceKind[] kinds)
+    {
+        var pieces = new List<StreetPiece>();
+        if (!File.Exists(path)) return pieces;
+        using var r = new BinaryReader(File.OpenRead(path));
+        while (r.BaseStream.Position < r.BaseStream.Length)
+            pieces.Add(new StreetPiece(kinds[r.ReadByte()], r.ReadDouble(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+        return pieces;
     }
 
     /// <summary>The shop inside the footprint (positions relative to the given origin), else the nearest one just outside (shopspots.js).</summary>

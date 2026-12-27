@@ -417,19 +417,24 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             UploadTrees(cell, species, items, false, TreeDetail, Props.Range(part.Kind) + 150);
             return;
         }
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Prop(part.Kind), InstanceCount = items.Length };
+        var tints = Props.Tints(part.Kind);
+        var stretched = Props.Stretched(part.Kind);
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = tints.Length > 0, Mesh = Prop(part.Kind), InstanceCount = items.Length };
         for (var i = 0; i < items.Length; i++)
         {
             var item = items[i];
             var scale = Math.Clamp(item.Scale, 0.25f, 3);
-            var size = part.Kind == InstanceKind.Column ? new Vector3(1, scale, 1) : Vector3.One * scale;
+            // the scale of a kind with colour variants names the variant, of a stretched kind the length
+            var size = tints.Length > 0 ? Vector3.One : stretched ? new Vector3(Math.Clamp(item.Scale, 0.1f, 40), 1, 1)
+                : part.Kind == InstanceKind.Column ? new Vector3(1, scale, 1) : Vector3.One * scale;
+            if (tints.Length > 0) multi.SetInstanceCustomData(i, tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)]);
             var basis = new Basis(Vector3.Up, item.Yaw) * Basis.FromScale(size);
             multi.SetInstanceTransform(i, new Transform3D(basis, new Vector3(item.X, item.Y, item.Z)));
         }
         // near tiles show the single trees up to here and the clumps beyond; far tiles only have clumps
         var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
         var added = Add(cell, multi);
-        if (part.Kind is InstanceKind.FarTree or InstanceKind.Reed) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
+        if (part.Kind is InstanceKind.FarTree or InstanceKind.Reed || Props.Shadowless(part.Kind)) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
         Range(added, (float)from, Props.Range(part.Kind) + 150);
     }
 
