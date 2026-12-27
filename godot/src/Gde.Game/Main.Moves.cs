@@ -20,6 +20,7 @@ public partial class Main
     private bool _firstPerson, _cabinCamera;
 
     private CyclistView _cyclists = null!;
+    private bool _goreShown;
 
     private void SetupMoves()
     {
@@ -137,6 +138,9 @@ public partial class Main
 
     private void DrawMoves(double delta)
     {
+        var gore = _combat?.ShowGore ?? false;
+        if (_goreShown && !gore) _cyclists.ClearBlood();
+        _goreShown = gore;
         _cyclists.Advance(delta, _originX, _originY);
         if (_hud is null) return;
         var mine = _driving && !(_craft?.Active ?? false) ? MyVehicle : null;

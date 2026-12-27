@@ -62,6 +62,17 @@ public partial class CyclistView : Node3D
 
     private static StandardMaterial3D Paint(Color color) => new() { AlbedoColor = color, Roughness = 0.85f };
 
+    /// <summary>Takes away the blood of those who already lie there.</summary>
+    public void ClearBlood()
+    {
+        _effects.ClearBlood();
+        foreach (var fall in _falls)
+        {
+            fall.Pool?.QueueFree();
+            fall.Pool = null;
+        }
+    }
+
     /// <param name="gore">The setting of whoever looks: without it the fall is the same, without blood.</param>
     public void Handle(CyclistDown down, bool gore, double originX, double originY)
     {
