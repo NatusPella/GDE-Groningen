@@ -58,7 +58,7 @@ public sealed partial class VehicleSystem
         }
     }
 
-    private static bool AtRest(Vehicle v) => v.Speed == 0 && v.DriftX == 0 && v.DriftY == 0 && v.Spin == 0 && (!v.Spec.Flies || v.OnGround);
+    private static bool AtRest(Vehicle v) => v.Speed == 0 && v.DriftX == 0 && v.DriftY == 0 && v.Spin == 0 && v.Hop == 0 && v.HopSpeed == 0 && (!v.Spec.Flies || v.OnGround);
 
     private void Move(Vehicle v, bool manned, SimContext context)
     {
@@ -97,7 +97,24 @@ public sealed partial class VehicleSystem
             if (v.Sink != SinkPhase.None) return;
         }
         if (!spec.Flies) v.Z = spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(v.X, v.Y);
+        if (!spec.Flies && spec.Family != VehicleFamily.Boat) Bounced(v, dt);
         Burnfuel(v, manned, context);
+    }
+
+    /// <summary>Throws a road vehicle up; it falls back and bounces a little less each time.</summary>
+    public void Bounce(Vehicle v, double speed)
+    {
+        if (v.Spec.Flies || v.Spec.Family == VehicleFamily.Boat || v.Sink != SinkPhase.None) return;
+        v.HopSpeed = Math.Max(v.HopSpeed, Math.Min(9, speed));
+    }
+
+    private static void Bounced(Vehicle v, double dt)
+    {
+        if (v.Hop == 0 && v.HopSpeed == 0) return;
+        v.HopSpeed -= 9.81 * dt;
+        v.Hop += v.HopSpeed * dt;
+        if (v.Hop <= 0) (v.Hop, v.HopSpeed) = (0, v.HopSpeed < -2 ? -v.HopSpeed * 0.5 : 0);
+        v.Z += v.Hop;
     }
 
     // nitro and a manual box change what the engine gives; in a gear that is too low the speed eases down on the engine

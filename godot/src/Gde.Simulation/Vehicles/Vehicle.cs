@@ -40,6 +40,8 @@ public sealed class Vehicle
     /// <summary>World velocity on top of Speed (slide after a hit or drift); for helicopters the whole velocity.</summary>
     public double DriftX, DriftY;
     public double Spin, Steer, VerticalSpeed, Pitch, Roll;
+    /// <summary>Height above the road and its speed, while a bounced vehicle is in the air; not saved.</summary>
+    public double Hop, HopSpeed;
     public double Health = 100;
     public double Fuel;
     public double BurnLeft;

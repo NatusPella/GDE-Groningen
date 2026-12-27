@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Gde.Activities;
 using Gde.Business;
 using Gde.Core;
 using Gde.Economy;
@@ -180,5 +181,87 @@ public static class KleinTests
         session.Simulation.Join(Two, "twee");
         Run(session, new CheatCommand(One, Cheats.Gravity));
         Check.That(session.Cheating.Active(One, Cheats.Gravity) && !session.Cheating.Active(Two, Cheats.Gravity), "leaked to another player");
+    }
+
+    [Test]
+    public static void TheTrafficStreekenHaveALookAndNeedTheVoteTogether()
+    {
+        foreach (var cheat in CheatList.All.Where(c => CheatList.Look(c.Id) is not null))
+            Check.That(cheat is { Scope: CheatScope.World, Group: "verkeer" }, "not a world traffic streek: " + cheat.Id);
+        var mopeds = CheatList.Look(Cheats.Mopeds)!;
+        Check.That(mopeds.Model(5) is null && mopeds.Model(1) == "snorscooter" && mopeds.Paint(1) is null, "one in five stays a car");
+        var limo = CheatList.Look(Cheats.Limo)!;
+        Check.That(limo.Model(7) == "trekkerlimo" && limo.Paint(-1) == "#1b1c1f", "limo");
+    }
+
+    [Test]
+    public static void HoldingRestartsOnceAndAShortPressDoesNot()
+    {
+        var hold = new Gde.Linked.Activities.RestartHold();
+        var fired = 0;
+        for (var i = 0; i < 4; i++) if (hold.Step(0.1, true)) fired++;
+        Check.That(!hold.Step(0.1, false) && hold.Share == 0 && fired == 0, "a short press counted");
+        for (var i = 0; i < 25; i++) if (hold.Step(0.1, true)) fired++;
+        Check.Equal(1, fired);
+    }
+
+    [Test]
+    public static void ACheatThatChangesTheGameStopsTheAchievements()
+    {
+        var session = Open();
+        session.Simulation.Join(Two, "twee");
+        void Earn(PlayerId player, string id)
+        {
+            session.Simulation.Publish(new AchievementEarned(player, id));
+            for (var i = 0; i < 3; i++) session.Step();
+        }
+        Run(session, new CheatCommand(One, Cheats.BigHeads));
+        Check.That(!session.Cheating.Blocks(One), "a look blocks");
+        Run(session, new CheatCommand(One, Cheats.Gravity));
+        Check.That(session.Cheating.Blocks(One) && !session.Cheating.Blocks(Two), "own cheat: own block");
+        var id = PlaylistSystem.All[0].Items[0];
+        Earn(One, id);
+        Earn(Two, id);
+        Check.That(!session.Progress.IsUnlocked(One, id) && session.Progress.IsUnlocked(Two, id), "blocked the wrong one");
+        Run(session, new CheatCommand(One, Cheats.Gravity));
+        Earn(One, id);
+        Check.That(session.Progress.IsUnlocked(One, id), "counting did not come back");
+    }
+
+    [Test]
+    public static void SlowMotionAfterAHardCrashAndABounce()
+    {
+        var session = Open();
+        var car = session.Vehicles.Spawn("mug", 100, 100);
+        Run(session, new CheatCommand(One, Cheats.SlowCrash));
+        Run(session, new CheatCommand(One, Cheats.Bouncing));
+        Run(session, new EnterVehicle(One, car.Id, 0));
+        Check.That(car.Driver == One, "not behind the wheel");
+        var road = car.Z;
+        session.Simulation.Publish(new VehicleImpact(car.Id, car.Position, 0.8));
+        for (var i = 0; i < 4; i++) session.Step();
+        Check.That(car.Z > road + 0.3 && session.Cheating.Pace < 1, $"hop {car.Z - road}, pace {session.Cheating.Pace}");
+        for (var i = 0; i < 300; i++) session.Step();
+        Check.That(car.Hop == 0 && car.HopSpeed == 0 && session.Cheating.Pace == 1, "did not come to rest");
+    }
+
+    [Test]
+    public static void ASoloRaceStartsOverFromItsStart()
+    {
+        var session = Open();
+        var def = session.Activities.Data.Find("ringrace")!;
+        var player = session.Simulation.Players[0];
+        player.Position = new WorldPos(def.X, def.Y);
+        Run(session, new StartActivity(One, "ringrace", Difficulty.Normal, 0));
+        for (var i = 0; i < 150; i++) session.Step();
+        var run = (CheckpointRun)session.Activities.RunOf(One)!;
+        Check.That(run.Time > 0, "not running");
+        player.Position = new WorldPos(def.X + 200, def.Y);
+        session.Simulation.Enqueue(new RestartActivity(One));
+        session.Step();
+        session.Step();
+        var again = (CheckpointRun)session.Activities.RunOf(One)!;
+        Check.That(again != run && again.Time <= 0, "clock not reset");
+        Check.That(player.Position.DistanceTo(new WorldPos(def.X, def.Y)) < 5, "not back at the start");
     }
 }

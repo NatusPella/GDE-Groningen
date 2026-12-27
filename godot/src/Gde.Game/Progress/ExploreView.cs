@@ -42,6 +42,8 @@ public partial class ExploreView : Node3D
         });
     }
 
+    public void PigeonStreken(bool giant, bool storm) => (_birds.PigeonScale, _birds.Stormy) = (giant ? 6 : 1, storm);
+
     public void UpdateFrame(double delta, double originX, double originY, WorldPos focus)
     {
         (_originX, _originY, _focus) = (originX, originY, focus);
