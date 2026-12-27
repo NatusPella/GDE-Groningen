@@ -174,6 +174,12 @@ public partial class Main
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
         var downed = _combat?.Downed ?? false;
+        // a guest gets its seat after the first frames, and gives it back on leaving: no figure stays under the old number
+        if (_ownFigure != Me)
+        {
+            if (_ownFigure.Value != 0) _people.Hide(_ownFigure);
+            _ownFigure = Me;
+        }
         // during a film the player is one of its figures
         if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
@@ -211,6 +217,7 @@ public partial class Main
     }
 
     private Gde.Anim.Posture _posture;
+    private PlayerId _ownFigure;
 
     // the only thing about a figure that others cannot tell from where it is
     private void SharePosture(Gde.Anim.Posture posture)

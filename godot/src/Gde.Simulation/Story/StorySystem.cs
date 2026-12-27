@@ -310,7 +310,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     {
         if (!WithRun(run, p.Id)) return false;
         if (Unmet(run.Step, p.Id) is not null) return false;
-        if (run.Age <= JoinWindow) return true;
+        if (run.Age <= JoinWindow || run.Left.Contains(p.Id)) return true;
         // later than the window: never for races and timed missions, and not once the last stage runs
         return run.Step.LateJoin == LateJoin.Open && run.Stage < run.Step.Stages.Length - 1;
     }
@@ -348,6 +348,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (old.HurtBy.TryGetValue(leaver, out var hurt)) run.HurtBy[leaver] = hurt;
         if (old.Stars.TryGetValue(leaver, out var stars)) run.Stars[leaver] = stars;
         old.MemberList.Remove(leaver);
+        old.Left.Add(leaver);
         run.MemberList.Add(leaver);
         p.Mission = run;
         _missions.Add(run);

@@ -41,6 +41,8 @@ public sealed class StoryRun
     /// <summary>Whether a distinct subject (landmark, spot) already counted in this stage.</summary>
     public bool HasSeen(string subject) => Seen.Contains(subject);
     internal HashSet<PlayerId> Watched { get; } = [];
+    /// <summary>Who split off this run into their own: they may come back to it at any time.</summary>
+    internal HashSet<PlayerId> Left { get; } = [];
     internal bool Ended { get; set; }
     internal Dictionary<PlayerId, double> HurtBy { get; } = [];
     internal Dictionary<PlayerId, int> Stars { get; } = [];
