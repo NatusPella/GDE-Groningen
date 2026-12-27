@@ -9,6 +9,17 @@ public static class StoryExtraTests
     private static readonly PlayerId One = new(1);
 
     // a game in which everything before the step is done and the player stands at its start
+    [Test]
+    public static void TheOpeningEndsInTheMorning()
+    {
+        var game = new StoryPlaythroughTests.Game();
+        Check.That(Math.Abs(game.Clock.Hour - Gde.Environment.DayClock.StartHour) < 0.1, "before the opening");
+        game.Sim.Enqueue(new SceneFinished(One, "C00.3"));
+        game.Step(2);
+        Check.That(game.Story.Story.IsDone(One, "M00"), "the opening is not done");
+        Check.That(Math.Abs(game.Clock.Hour - 8) < 0.1, $"after the opening it is {game.Clock.Hour}");
+    }
+
     private static StoryPlaythroughTests.Game At(string id)
     {
         var game = new StoryPlaythroughTests.Game();

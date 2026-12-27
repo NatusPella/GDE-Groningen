@@ -156,7 +156,12 @@ public sealed class Creator(WardrobeCatalog catalog)
     /// <summary>What has to go to the simulation; an untouched character sends nothing, as when the creator is skipped.</summary>
     public IEnumerable<ICommand> Commands(PlayerId player)
     {
-        if (Hero != Hero.Tammo) yield return new ChooseHeroCommand(player, Hero);
+        // the story has to follow: who is played decides the voices and who comes along
+        if (Hero != Hero.Tammo)
+        {
+            yield return new ChooseHeroCommand(player, Hero);
+            yield return new Gde.Story.SwitchCharacter(player);
+        }
         foreach (var hero in new[] { Hero.Tammo, Hero.Anita })
         {
             var draft = _drafts[(int)hero];

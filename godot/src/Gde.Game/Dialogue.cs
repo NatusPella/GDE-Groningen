@@ -34,6 +34,16 @@ public partial class Dialogue : Node
         End();
     }
 
+    /// <summary>Another game: what was still to be said goes, without counting as heard.</summary>
+    public void Reset()
+    {
+        _scenes.Clear();
+        if (_scene is null) return;
+        _scene = null;
+        _audio.StopSpeech();
+        _hud.Subtitle("");
+    }
+
     private void End()
     {
         var id = _scene!.Id;

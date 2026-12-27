@@ -43,6 +43,9 @@ public partial class Main
         if (!guest) SaveNow();
         if (_lan is { Online: true }) _lan.Leave();
         if (guest) SaveNow();
+        // a running film would lie over the title screen; "Doorgaan" plays it again
+        _director?.Reset();
+        _dialogue?.Reset();
         _toTitle = true;
     }
 

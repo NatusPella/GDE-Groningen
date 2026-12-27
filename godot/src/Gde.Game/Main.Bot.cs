@@ -119,8 +119,9 @@ public partial class Main
     // a button on screen; never the one that stops the game
     private void BotClick(Random random)
     {
+        var quit = T("ui.quit");
         var buttons = Tree(GetTree().Root).OfType<BaseButton>().Where(b => b.IsVisibleInTree() && !b.Disabled
-            && !Tree(b).Any(n => TextOf(n).Contains("afsluit", StringComparison.OrdinalIgnoreCase) || TextOf(n).Contains("sluit het spel", StringComparison.OrdinalIgnoreCase))).ToList();
+            && !Tree(b).Any(n => TextOf(n).Contains(quit, StringComparison.OrdinalIgnoreCase))).ToList();
         if (buttons.Count == 0)
         {
             BotTap(Key.W);
