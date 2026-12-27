@@ -38,6 +38,7 @@
   <ItemGroup>
     <!-- the Godot-free part of the interface; Gde.Game itself cannot be referenced without Godot -->
     <Compile Include="../../src/Gde.Game/Ui/Logic/*.cs" LinkBase="Ui" />
+    <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs" LinkBase="Settings" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Gde.Core;
+using Gde.Cutscenes;
 using Gde.Story;
 using Gde.Ui;
 
@@ -168,6 +169,24 @@ public static class TalkTests
         ], _ => 20);
         var shown = model.Notices.Log.Select(n => n.Notice.Text.Id).ToArray();
         Check.That(shown.SequenceEqual(["reply", "ui.notice.step_done", "done.M02"]), string.Join(",", shown));
+    }
+
+    [Test]
+    public static void TalkEveryFilmPropAndSetHasAShape()
+    {
+        var bare = new SortedSet<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(RulesSource.Godot, "data-src", "cutscenes"), "cutscenes.act*.json"))
+        {
+            using var json = JsonDocument.Parse(File.ReadAllText(file));
+            foreach (var film in json.RootElement.GetProperty("cutscenes").EnumerateArray())
+            {
+                if (film.TryGetProperty("props", out var props))
+                    foreach (var prop in props.EnumerateArray())
+                        if (PropShapes.Of(prop.GetProperty("kind").GetString()!) is not { Length: > 0 }) bare.Add(prop.GetProperty("kind").GetString()!);
+                if (film.TryGetProperty("set", out var set) && set.GetString() is { } name && PropShapes.Set(name).Fixtures.Length == 0) bare.Add("set " + name);
+            }
+        }
+        Check.That(bare.Count == 0, "no shape: " + string.Join(", ", bare));
     }
 
     private sealed class NoWallet : IWallet
