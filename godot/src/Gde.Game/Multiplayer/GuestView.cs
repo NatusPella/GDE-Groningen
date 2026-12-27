@@ -74,8 +74,25 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         _own.Stop();
     }
 
-    public bool TryGetVehicleNear(double x, double y, out GuestVehicle vehicle) =>
-        TryFindVehicle(static (r, _, at) => Math.Abs(at.X - r.Position.X) < 3.5 && Math.Abs(at.Y - r.Position.Y) < 3.5, new WorldPos(x, y), out vehicle);
+    /// <summary>The nearest one, as E of the host takes it: parked vehicles stand close together.</summary>
+    public bool TryGetVehicleNear(double x, double y, out GuestVehicle vehicle)
+    {
+        vehicle = default;
+        var best = double.PositiveInfinity;
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TrySample(SectionKeys.Vehicles, id, out var from, out var to, out var k)) continue;
+            var b = VehicleRecord.Read(to);
+            double dx = b.Position.X - x, dy = b.Position.Y - y;
+            if (Math.Abs(dx) >= 3.5 || Math.Abs(dy) >= 3.5 || dx * dx + dy * dy >= best) continue;
+            best = dx * dx + dy * dy;
+            var a = VehicleRecord.Read(from);
+            var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
+            vehicle = new GuestVehicle(new EntityId(id), b.Spec, pose.Position, pose.Heading, b.Speed, -1);
+        }
+        return !double.IsPositiveInfinity(best);
+    }
 
     private bool TryFindVehicle(Func<VehicleRecord, PlayerId, WorldPos, bool> wanted, WorldPos at, out GuestVehicle vehicle)
     {
