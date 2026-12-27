@@ -36,13 +36,15 @@ public partial class Main
         if (_session.StoryContent.IndexOf(step) is var i && i < 0) return;
         if (_session.StoryContent.Steps[i].Start is not { } start) return;
         if (!start.Contains(Focus)) Relocate(new WorldPos(start.X, start.Y));
-        _retry = (step, help, 3);
+        // a guest counts frames, and the new place has to reach the host first
+        _retry = (step, help, Guest ? 30 : 3);
     }
 
     private void StoryTick()
     {
         // without a screen (a benchmark) there is no stage
-        _stage?.Tick(_people, _fleet, Focus, _driving || Carried);
+        // a guest has no fixed tick here: it is called every frame
+        _stage?.Tick(_people, _fleet, Focus, _driving || Carried, Guest ? GetProcessDeltaTime() : Simulation.TickSeconds);
         if (_retry is not { } retry) return;
         if (retry.Ticks > 0) _retry = retry with { Ticks = retry.Ticks - 1 };
         else

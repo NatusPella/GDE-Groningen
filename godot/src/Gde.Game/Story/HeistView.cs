@@ -63,7 +63,7 @@ public partial class HeistView : Node3D
     public void Tick(CharacterRenderer people)
     {
         _stage = _session.Story.MissionOf(_me) is { } run && run.Step.Id == HeistPlan.Mission ? run.Stage : -1;
-        var seconds = _session.Simulation.TickCount * Simulation.TickSeconds;
+        var seconds = _session.StoryWorld.Now(_session.Simulation.TickCount) * Simulation.TickSeconds;
         var heist = _session.StoryWorld.Heist;
         _count = _stage < 0 || (heist?.LookingAway(_me) ?? false) ? 0 : HeistPlan.Watchers(_stage, seconds, heist?.DistractedAt(_me) ?? -1, _watchers);
         for (var i = 0; i < _count; i++)
@@ -143,7 +143,7 @@ public partial class HeistView : Node3D
 
     private void Lasers(double originX, double originY)
     {
-        var seconds = _session.Simulation.TickCount * Simulation.TickSeconds;
+        var seconds = _session.StoryWorld.Now(_session.Simulation.TickCount) * Simulation.TickSeconds;
         var room = HeistPlan.Zaal3;
         var half = HeistPlan.LaserHalf;
         for (var r = 0; r < _rows.Length; r++)
