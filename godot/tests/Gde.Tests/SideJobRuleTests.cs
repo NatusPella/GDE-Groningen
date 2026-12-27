@@ -72,3 +72,32 @@ public static class SideJobRuleTests
         }
     }
 }
+
+public static class SideJobFlavorTests
+{
+    private static SideJobData Data() => SideJobData.Load(Path.Combine(SideJobRuleTests.Root(), "data-src", "sidejobs"));
+
+    [Test]
+    public static void EveryJobHasItsBossAndEveryLineExists()
+    {
+        var data = Data();
+        var texts = SideJobRuleTests.Flavor();
+        Check.Equal("", string.Join(",", data.Jobs.Keys.Where(j => j != "rondvaarttour" && data.FlavorOf(j).Intro is not { Length: > 0 })), "without intro");
+        Check.Equal(26, data.Flavor.Jobs.Values.Count(j => j.Card is not null), "rule cards");
+        Check.Equal(10, data.Flavor.Jobs.Values.Count(j => j.Beat is not null), "beats");
+        var keys = data.Flavor.Jobs.Values.SelectMany(j => j.TextKeys()).Concat(data.Flavor.Milestones.Select(m => m.Text));
+        Check.Equal("", string.Join(",", keys.Where(k => !texts.ContainsKey(k)).Take(5)), "missing texts");
+    }
+
+    [Test]
+    public static void EveryLiteralTheCodeNamesExists()
+    {
+        var texts = SideJobRuleTests.Flavor();
+        var missing = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(SideJobRuleTests.Root(), "src"), "*.cs", SearchOption.AllDirectories))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file),
+                @"(?:Lit|Nothing|Failed)\(""([a-z0-9_]+)""\)"))
+                if (!texts.ContainsKey("sidejobs.lit." + m.Groups[1].Value)) missing.Add(m.Groups[1].Value);
+        Check.Equal("", string.Join(",", missing.Distinct()), "missing literals");
+    }
+}

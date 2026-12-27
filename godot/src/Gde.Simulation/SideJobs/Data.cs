@@ -54,6 +54,8 @@ public sealed class SideJobData
     public required IReadOnlyDictionary<string, SideJobDef> Jobs { get; init; }
     public required IReadOnlyDictionary<string, QuestionDef[]> Questions { get; init; }
     public required RouteContent Routes { get; init; }
+    public required FlavorContent Flavor { get; init; }
+    public JobFlavor FlavorOf(string job) => Flavor.Jobs.GetValueOrDefault(job) ?? new JobFlavor();
     private Dictionary<string, NamedPoint> _places = [];
 
     public NamedPoint Place(string id) => _places[id];
@@ -73,6 +75,7 @@ public sealed class SideJobData
             Jobs = Get<SideJobDef[]>("jobs.json").ToDictionary(j => j.Id, StringComparer.Ordinal),
             Questions = Get<Dictionary<string, QuestionDef[]>>("questions.json"),
             Routes = Get<RouteContent>("routes.json"),
+            Flavor = Get<FlavorContent>("flavor.json"),
         };
         data._places = data.Routes.Places.ToDictionary(p => p.Id, StringComparer.Ordinal);
         foreach (var j in data.Jobs.Values)

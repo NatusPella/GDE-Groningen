@@ -30,6 +30,11 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
     private int _shift, _rounds, _other;
     private long _earned;
     private double _messageLeft, _confirmLeft, _askedLeft;
+    private readonly Queue<(string Text, double Seconds)> _queue = new();
+    private int _seenShift, _seenRound, _seenStreak;
+    private string _seenJob = "";
+    private bool _failed;
+    private double _age;
 
     public SideJobView View { get; } = new();
     public bool Working { get; private set; }
@@ -49,11 +54,65 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
 
     public void Update(double delta)
     {
-        if ((_messageLeft -= delta) <= 0) Message = "";
+        if ((_messageLeft -= delta) <= 0)
+        {
+            Message = "";
+            if (_queue.TryDequeue(out var next)) Say(next.Text, next.Seconds);
+        }
+        _age += delta;
         _confirmLeft -= delta;
         _askedLeft -= delta;
         if (_invite is { } invite) _invite = invite.Left > delta ? invite with { Left = invite.Left - delta } : null;
         Working = jobs.Describe(me, View);
+        if (Working) Narrate();
+    }
+
+    public const double IntroSeconds = 4.5;
+
+    // the boss, the customer and the streak: each player hears their own, also a guest, from the view alone
+    private void Narrate()
+    {
+        var flavor = jobs.Data.FlavorOf(View.Job);
+        if (View.Shift != _seenShift)
+        {
+            (_seenShift, _seenJob, _seenRound, _seenStreak, _age, _failed) = (View.Shift, View.Job, View.Round, View.Streak, 0, false);
+            _queue.Clear();
+            if (View.ShiftNumber == 1 && flavor.Intro is { } intro)
+                foreach (var line in intro) Queue(flavor.Boss is { } boss ? T(boss) + ": " + T(line) : T(line), IntroSeconds);
+            else if ((flavor.Tagline ?? flavor.Blurb) is { } tagline) Queue(NameOf(View.Job) + ": " + T(tagline), MessageSeconds);
+            if (flavor.Arrive is { } arrive) Queue(T(arrive), IntroSeconds);
+            if (flavor.Beat is { } open) Queue(T(View.ShiftNumber <= jobs.Data.Flavor.CardShifts ? open.First : open.Open), IntroSeconds);
+        }
+        if (View.Round > _seenRound)
+        {
+            _seenRound = View.Round;
+            if (flavor.Beat is { Client.Length: > 0 } beat) Queue(T(beat.Client[(View.Round - 1 + View.Shift) % beat.Client.Length]), IntroSeconds);
+        }
+        if (View.Streak > _seenStreak)
+        {
+            _seenStreak = View.Streak;
+            foreach (var milestone in jobs.Data.Flavor.Milestones)
+                if (milestone.Streak == View.Streak) Queue(T(milestone.Text), IntroSeconds);
+        }
+    }
+
+    private void Queue(string text, double seconds) => _queue.Enqueue((ActionKey(text), seconds));
+
+    // the port's action key; the JavaScript texts name it as {E} or {SPACE}
+    private static string ActionKey(string text) => text.Replace("{E}", "E").Replace("{SPACE}", "E");
+
+    /// <summary>The rule card of the first shifts of a job: goal, what is at stake and the steps.</summary>
+    private IEnumerable<string> Card()
+    {
+        if (View.ShiftNumber > jobs.Data.Flavor.CardShifts || jobs.Data.FlavorOf(View.Job).Card is not { } card) yield break;
+        foreach (var rule in card.Rules)
+        {
+            if (_age < rule.After || _age > rule.After + rule.Seconds) continue;
+            yield return T(card.Goal);
+            yield return T(card.End);
+            var steps = rule.Steps.Length > 0 ? string.Join(" → ", rule.Steps.Select(s => T(s))) : rule.Action is { } action ? T(action) : "";
+            yield return T(rule.Label) + ": " + steps;
+        }
     }
 
     public string Invitation => _invite is { } invite
@@ -207,8 +266,12 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
                 _rounds++;
                 Say(F("sidejobsui.paid", paid.Amount, _earned));
                 break;
+            case JobFailed failed when failed.Shift == _shift: _failed = true; break;
             case JobEnded ended when ended.Members.Contains(me):
                 Say(T(ended.Reason) + "\n" + Summary("sidejobsui.summary"), SummarySeconds);
+                _queue.Clear();
+                if (jobs.Data.FlavorOf(_seenJob) is var said && said.Beat is { } last) Queue(T(_failed || _rounds == 0 ? last.Missed : _rounds >= 3 ? last.Good : last.Thin), IntroSeconds);
+                else if (said.Leave is { } leave && _rounds == 0) Queue(T(leave), IntroSeconds);
                 _shift = 0;
                 break;
             case SideJobNotice notice when notice.Shift == _shift: Say(Notice(notice)); break;
@@ -241,7 +304,8 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         if (!Working) return SideJobPanelText.None;
         var v = View;
         var def = jobs.Data.Jobs[v.Job];
-        var lines = new List<string> { T(v.Goal) };
+        var lines = new List<string> { ActionKey(T(v.Goal)) };
+        lines.AddRange(Card().Select(ActionKey));
         if (v.Prompt is { } prompt) lines.Add(T(prompt));
         foreach (var fact in v.Facts) lines.Add("• " + T(fact));
         if (def.Kind == "fryer") lines.AddRange(v.Options.GroupBy(o => o).Select(g => F("sidejobsui.order_line", g.Count(), T(g.Key))));

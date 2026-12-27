@@ -32,6 +32,8 @@ public sealed class SideJobView
     /// <summary>Grams on the scales, volume, and the like, with what is asked.</summary>
     public double Value, Target;
     public bool CanHelp;
+    /// <summary>Which shift in this job this is for the one looking, the round within it and the rounds paid in a row.</summary>
+    public int ShiftNumber, Round, Streak;
 }
 
 public sealed record RoundOutcome(bool Failed, int Base, int Tip, bool Flawless, TextKey Text, int Xp = 0, double Value = 0);
@@ -83,7 +85,7 @@ public abstract class JobRun(SideJobDef def)
         "timetable" => new TimetableRun(def),
         "ride" => new RideRun(def),
         "rules" => new RuleRun(def),
-        "desk" => new DeskRun(def, data.Questions[def.Desk!.Set]),
+        "desk" => new DeskRun(def, data.Questions[def.Desk!.Set], data.FlavorOf(def.Id).Verdicts),
         "rhythm" => new RhythmRun(def),
         "weigh" => new WeighRun(def),
         "fryer" => new FryerRun(def),

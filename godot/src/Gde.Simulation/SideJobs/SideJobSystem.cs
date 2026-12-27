@@ -34,6 +34,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
     private readonly List<Shift> _shifts = [];
     private readonly Dictionary<(int Player, string Job), int> _rounds = [];
     private readonly Dictionary<PlayerId, EntityId> _vehicles = [];
+    private readonly Dictionary<(int Player, string Job), int> _shiftsWorked = [];
 
     private static readonly int[] MilestoneRounds = [10, 25, 50, 100, 250, 500];
     private static readonly long[] MilestonePay = [30, 60, 100, 200, 400, 750];
@@ -43,6 +44,11 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
 
     /// <summary>Paid rounds this player ever did in a job.</summary>
     public int Rounds(PlayerId player, string job) => _rounds.GetValueOrDefault((player.Value, job));
+
+    /// <summary>How often this player ever began or joined a shift of a job.</summary>
+    public int ShiftsWorked(PlayerId player, string job) => _shiftsWorked.GetValueOrDefault((player.Value, job));
+
+    private void Count(PlayerId player, string job) => _shiftsWorked[(player.Value, job)] = ShiftsWorked(player, job) + 1;
 
     private Shift? Find(int id)
     {
@@ -93,8 +99,10 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         (view.AtMarker, view.Aboard) = (SideJobLoad.None, SideJobLoad.None);
         (view.Marker, view.Prompt, view.TimeLeft, view.Quality, view.Meter, view.ShiftLeft) = (null, null, null, null, null, null);
         (view.Done, view.Total, view.Value, view.Target, view.MeterFrom, view.MeterTo, view.CanHelp) = (0, 0, 0, 0, 0, 0, false);
+        (view.ShiftNumber, view.Round, view.Streak) = (0, 0, 0);
         if (Of(player) is not { } s || s.Closing) return false;
         (view.Shift, view.Job, view.Leader) = (s.Context.Shift, s.Def.Id, s.Context.Leader == player);
+        (view.ShiftNumber, view.Round, view.Streak) = (ShiftsWorked(player, s.Def.Id), s.Context.Round, s.Context.Streak);
         if (ShiftLength(s.Def) is { } length) view.ShiftLeft = Math.Max(0, length - s.Elapsed);
         if (s.Between)
         {
@@ -135,7 +143,10 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         switch (happened)
         {
             case JobStarted started: Start(started, context); break;
-            case JobJoined joined when Find(joined.Shift) is { } s && !s.Context.Members.Contains(joined.Player): s.Context.Members.Add(joined.Player); break;
+            case JobJoined joined when Find(joined.Shift) is { } s && !s.Context.Members.Contains(joined.Player):
+                s.Context.Members.Add(joined.Player);
+                Count(joined.Player, s.Def.Id);
+                break;
             case JobPaid paid when Find(paid.Shift) is { } s: Paid(paid.Player, s, context); break;
             case JobEnded ended when Find(ended.Shift) is { } s:
                 _shifts.Remove(s);
@@ -163,6 +174,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
             enqueue(new StopJobCommand(started.Starter));
             return;
         }
+        Count(started.Starter, started.Job);
         var run = new RunContext { World = world, Data = data, Shift = started.Shift, Sim = context };
         run.Members.Add(started.Starter);
         var shift = new Shift { Def = def, Run = JobRun.Create(def, data), Context = run };
@@ -308,7 +320,10 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         var list = new JsonArray();
         foreach (var ((player, job), rounds) in _rounds.OrderBy(e => e.Key.Player).ThenBy(e => e.Key.Job, StringComparer.Ordinal))
             list.Add(new JsonObject { ["player"] = player, ["job"] = job, ["rounds"] = rounds });
-        return new JsonObject { ["rounds"] = list };
+        var shifts = new JsonArray();
+        foreach (var ((player, job), count) in _shiftsWorked.OrderBy(e => e.Key.Player).ThenBy(e => e.Key.Job, StringComparer.Ordinal))
+            shifts.Add(new JsonObject { ["player"] = player, ["job"] = job, ["shifts"] = count });
+        return new JsonObject { ["rounds"] = list, ["shifts"] = shifts };
     }
 
     public void Load(JsonNode node)
@@ -316,6 +331,10 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         _shifts.Clear();
         _vehicles.Clear();
         _rounds.Clear();
+        _shiftsWorked.Clear();
+        foreach (var e in node["shifts"] as JsonArray ?? [])
+            if (e?["job"]?.GetValue<string>() is { } job && data.Jobs.ContainsKey(job))
+                _shiftsWorked[(e["player"]!.GetValue<int>(), job)] = Math.Max(0, e["shifts"]!.GetValue<int>());
         if (node["rounds"] is not JsonArray list) return;
         foreach (var e in list)
             if (e?["job"]?.GetValue<string>() is { } job && data.Jobs.ContainsKey(job))
