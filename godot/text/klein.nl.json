@@ -60,9 +60,9 @@
   "ui.set.careerfilms": "Filmmomenten bij je werk",
   "ui.set.careerfilms.help": "Korte filmpjes bij mijlpalen in je loopbaan",
 
-  "career.card.title": "Een nieuwe loopbaan",
-  "career.card.later.explain": "Het verhaal wacht niet en de kaart ook niet: je vindt hem terug onder Spelen, Werk.",
-  "career.card.later": "Straks",
+  "careercard.title": "Een nieuwe loopbaan",
+  "careercard.later.explain": "Het verhaal wacht niet en de kaart ook niet: je vindt hem terug onder Spelen, Werk.",
+  "careercard.later": "Straks",
 
   "playlist.title": "Zomerprogramma",
   "playlist.intro": "Vier lijsten met uitdagingen, elk met vier opdrachten. Een volle lijst levert €{0} op.",
