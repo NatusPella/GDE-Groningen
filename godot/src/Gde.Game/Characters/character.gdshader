@@ -13,6 +13,8 @@ uniform int head_bone;
 uniform vec3 neck_bind;
 uniform vec3 abdomen_bind;
 uniform float head_scale = 1.0;
+// 0 holds everybody's eyes open, for pictures
+uniform float blinking = 1.0;
 
 // CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (0 as is, 1 skin, 2 hair,
 // 3 clothing colour, 4 eyelid, 5 mouth: there CUSTOM2.r is the height below the upper edge of the plate, 6 a darker
@@ -82,7 +84,7 @@ void vertex() {
 	if (kind == 4) {
 		// eyelids close now and then, each person at their own moment
 		float t = fract((TIME + float(person) * 0.173) / (2.6 + float(person % 17) * 0.13));
-		v.y += CUSTOM2.r * (t < 0.045 ? 0.0 : 1.0);
+		v.y += CUSTOM2.r * (t < 0.045 * blinking ? 0.0 : 1.0);
 	} else if (kind == 5) v.y += CUSTOM2.r * (1.0 - jaw);
 	int feature = int(round(CUSTOM0.y));
 	if (feature == -1) v.y += lips[face].x * CUSTOM0.z * CUSTOM0.z + lips[face].y;

@@ -462,6 +462,8 @@ public sealed class CharacterRig
     /// </summary>
     internal static PartMesh Coarse(PartMesh near, float cell)
     {
+        // the edge of a part (a hem, a waist) stays where it is: moved, it opens a slit between two parts
+        var edge = Hems(near);
         var cells = new Dictionary<(Vector3I, int), (Vector3 Sum, int Count, int First)>();
         var keys = new (Vector3I, int)[near.Positions.Length];
         for (var v = 0; v < keys.Length; v++)
@@ -469,7 +471,8 @@ public sealed class CharacterRig
             var heaviest = 0;
             for (var k = 1; k < 4; k++)
                 if (near.Weights[v * 4 + k] > near.Weights[v * 4 + heaviest]) heaviest = k;
-            keys[v] = ((Vector3I)(near.Positions[v] / cell).Floor(), (int)near.Bones[v * 4 + heaviest]);
+            var at = near.Positions[v];
+            keys[v] = edge.Contains(at) ? ((Vector3I)(at * 100000).Round(), -1 - (int)near.Bones[v * 4 + heaviest]) : ((Vector3I)(at / cell).Floor(), (int)near.Bones[v * 4 + heaviest]);
             cells[keys[v]] = cells.TryGetValue(keys[v], out var c) ? (c.Sum + near.Positions[v], c.Count + 1, c.First) : (near.Positions[v], 1, v);
         }
 
@@ -501,6 +504,20 @@ public sealed class CharacterRig
             indices.Add(Point(c));
         }
         return new PartMesh([.. positions], [.. bones], [.. weights], [.. colors], [.. indices]);
+    }
+
+    /// <summary>The points on an edge that only one triangle has: where a part ends.</summary>
+    private static HashSet<Vector3> Hems(PartMesh mesh)
+    {
+        var uses = new Dictionary<(Vector3, Vector3), int>();
+        for (var i = 0; i + 2 < mesh.Indices.Length; i += 3)
+            for (var k = 0; k < 3; k++)
+            {
+                Vector3 a = mesh.Positions[mesh.Indices[i + k]], b = mesh.Positions[mesh.Indices[i + (k + 1) % 3]];
+                var key = a < b ? (a, b) : (b, a);
+                uses[key] = uses.GetValueOrDefault(key) + 1;
+            }
+        return [.. uses.Where(u => u.Value == 1).SelectMany(u => new[] { u.Key.Item1, u.Key.Item2 })];
     }
 
     private static Part[][] Parts(JsonElement man, byte[] blob, Vector3[] positions, Transform3D fix)
@@ -622,10 +639,10 @@ public sealed class CharacterRig
     }
 
     /// <summary>How far a foot that stands may turn away from straight ahead.</summary>
-    private const float ToeOut = 0.26f;
+    private const float ToeOut = 0.04f;
 
     /// <summary>
-    /// The feet of the retargeted clips hang from the root, not from the shin, and take the yaw of the other library's
+    /// The feet hang from the root, not from the shin; the retargeted clips take the yaw of the other library's
     /// stance: a right foot turned out 45 degrees under a knee that points ahead. A foot that is about flat on the floor
     /// keeps within <see cref="ToeOut"/> of straight ahead; the idle clip says which way that is for each foot.
     /// </summary>
@@ -638,18 +655,19 @@ public sealed class CharacterRig
         Quaternion[] ahead = [skeleton.Turned(feet[0]).Inverse(), skeleton.Turned(feet[1]).Inverse()];
         foreach (var (name, clip) in clips)
         {
-            if (!name.StartsWith("UAL_")) continue;
+            // in the water and dead the feet go where the body goes
+            if (name.Contains("Swim") || name.Contains("Death")) continue;
             for (var frame = 0; frame < clip.Frames; frame++)
             {
                 pose(skeleton, clip, frame);
-                // lying, swimming or upside down there is no floor to stand on
+                // lying or upside down there is no floor to stand on
                 if ((skeleton.Turned(hips) * back * Vector3.Up).Y < 0.6f) continue;
                 for (var k = 0; k < 2; k++)
                 {
-                    var toe = skeleton.Turned(feet[k]) * ahead[k] * Vector3.Back;
-                    if (Math.Abs(toe.Y) > 0.6f) continue;
-                    // ahead is +Z, the way the figure faces
-                    var turned = MathF.Atan2(toe.X, toe.Z);
+                    // the line across the foot says where it heads, however far the toes point down
+                    var side = skeleton.Turned(feet[k]) * ahead[k] * Vector3.Right;
+                    if (Math.Abs(side.Y) > 0.7f) continue;
+                    var turned = MathF.Atan2(-side.Z, side.X);
                     var excess = turned - Math.Clamp(turned, -ToeOut, ToeOut);
                     if (excess == 0) continue;
                     var parent = skeleton.Turned(root);

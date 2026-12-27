@@ -94,6 +94,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     }
     private float _headScale = 1;
 
+    /// <summary>Nobody blinks: for the pictures of the catalogue.</summary>
+    public void HoldEyesOpen()
+    {
+        foreach (var material in _materials) ((ShaderMaterial)material).SetShaderParameter("blinking", 0f);
+    }
+
     /// <summary>Streek "Kleine mensjes": the size of walkers, not of players.</summary>
     public float WalkerScale { get; set; } = 1;
 

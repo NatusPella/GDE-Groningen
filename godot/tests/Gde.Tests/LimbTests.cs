@@ -55,7 +55,7 @@ public static class LimbTests
             if (bend > 48) wrong.Add($"{rig} {clip} {side}: wrist bent {bend:0}");
             // in water, falling and dead the feet go where the body goes
             if (clip is Clip.SwimFwd or Clip.SwimIdle or Clip.Death) return;
-            if (clip is Clip.Idle or Clip.Walk or Clip.TalkLoop or Clip.Sit or Clip.Driving or Clip.PistolIdle or Clip.UalInteract or Clip.PunchJab && yaw is { } turned && Math.Abs(turned) > 30)
+            if (yaw is { } turned && Math.Abs(turned) > 14)
                 wrong.Add($"{rig} {clip} {side}: foot turned {turned:0}");
         });
         Check.That(wrong.Count == 0, $"{wrong.Count}: {string.Join("; ", wrong.Take(12))}");

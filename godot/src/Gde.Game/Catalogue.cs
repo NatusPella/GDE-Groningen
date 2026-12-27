@@ -44,6 +44,7 @@ public partial class Catalogue(string output, string only) : Node3D
         _view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.75f, 0.6f, 0), LightEnergy = 1.2f, ShadowEnabled = true });
         _view.AddChild(_camera = new Camera3D { Current = true });
         _view.AddChild(_people = CharacterRenderer.Create());
+        _people.HoldEyesOpen();
         _label = new Label { Position = new Vector2(4, 2) };
         _label.AddThemeColorOverride("font_color", Colors.Black);
         _view.AddChild(_label);
