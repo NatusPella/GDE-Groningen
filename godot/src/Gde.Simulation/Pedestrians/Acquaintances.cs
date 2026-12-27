@@ -6,7 +6,7 @@ namespace Gde.Pedestrians;
 /// <summary>
 /// Who knows whom, per player (bekenden.js): the residents greeted and the counters visited, counted once per day.
 /// </summary>
-public sealed class Acquaintances(LifeContent content) : ISystem
+public sealed class Acquaintances(LifeContent content) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     public const int Familiar = 3, Friend = 7;
     private const int Most = 300, ShadyBelow = 30;
@@ -55,6 +55,12 @@ public sealed class Acquaintances(LifeContent content) : ISystem
         foreach (var ((player, who), (days, day)) in _met.OrderBy(p => p.Key.Player).ThenBy(p => p.Key.Who, StringComparer.Ordinal))
             all.Add(new JsonArray(player, who, days, day));
         return new JsonObject { ["met"] = all };
+    }
+
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        foreach (var row in share["met"]?.AsArray().Take(Most) ?? [])
+            _met[(player.Value, row![1]!.GetValue<string>())] = (row[2]!.GetValue<int>(), row[3]!.GetValue<int>());
     }
 
     public void Load(JsonNode data)

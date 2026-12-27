@@ -120,9 +120,12 @@ public static class SavingSafetyTests
             "animation.posture", "business.daily", "combat.arena", "economy.farmdrive", "economy.jobs", "economy.trade",
             "environment.clock", "environment.weather", "game.identity", "imported", "interiors", "muggings", "multiplayer.colour",
             "net.votes", "parking", "pedestrians", "pedestrians.runover", "places", "player.hazards", "police", "services.agenda",
-            "services.emergency", "services.incidents", "services.streetscenes", "sidejobs.machinist", "story.heist", "story.world",
+            "services.emergency", "services.incidents", "services.streetscenes", "sidejobs.machinist", "sidejobs.host", "story.heist", "story.world",
             "traffic", "traffic.cyclists", "traffic.rage", "trafficlaw", "transit.bridges", "transit.buses", "transit.journeys",
             "transit.locks", "transit.trains", "vehicles", "vehicles.street",
+            // things standing or flying in the host's world, and what is only under way there
+            "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon", "game.cheats", "game.delivery", "game.owned",
+            "phone", "phone.services", "profile",
         ];
         var session = Joined(One);
         var unknown = session.Simulation.Save()["systems"]!.AsObject().Select(s => s.Key)

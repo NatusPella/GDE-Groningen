@@ -14,12 +14,16 @@ public static class GuestEarnings
     // sections that are a map from player id, at the top or under "players"
     internal static readonly string[] ById =
     [
-        .. "wallet garage shop home property career moments farm freight housing homelife leisure look".Split(' ').Select(name => "economy." + name),
+        .. "wallet garage shop home property career moments farm freight housing homelife leisure look choices".Split(' ').Select(name => "economy." + name),
         .. "premises loan herds reputation chain".Split(' ').Select(name => "business." + name),
         "wardrobe",
     ];
-    // the last one is the section of the snack wagon; written in two parts, a whole one reads as a text key
-    internal static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside", "business." + "wagon"];
+    // the same one level deeper; the snack wagon is written in two parts, a whole one reads as a text key
+    internal static readonly (string Section, string Under)[] UnderPlayers =
+    [
+        ("combat", "players"), ("progress", "players"), ("exploration", "players"), ("countryside", "players"), ("business." + "wagon", "players"),
+        ("regionlife", "found"),
+    ];
 
     // sections that keep lists with a "player" field: what tells the entries of one player apart, and how a change comes home.
     // The order matters: a ghost is judged against the own record from before the records are merged.
@@ -39,10 +43,11 @@ public static class GuestEarnings
         new("rewards", "earned", null, (was, now, had, _) => Joined(was, now, had, "rewards")),
         // a career is one whole: one started on a visit never replaces the career the player already has at home
         new("football", "careers", null, (was, now, had, _) => was is null && had is not null ? had : now),
+        new("craft." + "school", "medals", "lesson", (_, now, had, _) => Number(had?["medal"]) > Number(now["medal"]) ? had : now),
     ];
 
     /// <summary>Every section that comes home; a new one belongs here or in the list of what stays in the host's world.</summary>
-    internal static IEnumerable<string> Returned => [.. ById, .. UnderPlayers, .. Lists.Select(l => l.Section).Distinct(), "story", "map"];
+    internal static IEnumerable<string> Returned => [.. ById, .. UnderPlayers.Select(u => u.Section), .. Lists.Select(l => l.Section).Distinct(), "story", "map", "acquaintances"];
 
     /// <summary>A copy of the own state with what changed for <paramref name="guest"/> between the two host states.</summary>
     public static JsonObject Merge(JsonObject own, JsonObject joined, JsonObject left, PlayerId guest, PlayerId self, long startMoney,
@@ -54,7 +59,8 @@ public static class GuestEarnings
         var (their, my) = (guest.Value.ToString(CultureInfo.InvariantCulture), self.Value.ToString(CultureInfo.InvariantCulture));
 
         foreach (var key in ById) Entry(key, null);
-        foreach (var key in UnderPlayers) Entry(key, "players");
+        foreach (var (key, under) in UnderPlayers) Entry(key, under);
+        Met();
         Story(mine, before["systems"]?["story"], theirs["story"], guest.Value, self.Value);
         foreach (var listed in Lists) List(listed);
         Fog();
@@ -85,6 +91,29 @@ public static class GuestEarnings
                     home is null || Number(visit?["best"]) is { } a && Number(home["best"]) is { } b
                     && (lowerIsBetter?.Invoke(entry["key"]?.ToString() ?? "") == true ? a < b : a > b);
             }
+        }
+
+        // who knows whom: rows of [player, who, days, last day]
+        void Met()
+        {
+            if (theirs["acquaintances"]?["met"] is not JsonArray rows) return;
+            var earlier = before["systems"]?["acquaintances"]?["met"] as JsonArray;
+            foreach (var row in rows.OfType<JsonArray>().Where(r => Number(r[0]) == guest.Value))
+            {
+                var was = Row(earlier, guest.Value, row[1]);
+                if (was is not null && JsonNode.DeepEquals(was, row)) continue;
+                var section = mine["acquaintances"] as JsonObject ?? (JsonObject)(mine["acquaintances"] = new JsonObject());
+                var target = section["met"] as JsonArray ?? (JsonArray)(section["met"] = new JsonArray());
+                var had = Row(target, self.Value, row[1]);
+                var days = (Number(had?[2]) ?? 0) + (Number(row[2]) ?? 0) - (Number(was?[2]) ?? 0);
+                var day = Math.Max(Number(had?[3]) ?? 0, Number(row[3]) ?? 0);
+                var merged = new JsonArray(self.Value, row[1]!.DeepClone(), Node(Math.Clamp(days, 0, 999)), Node(day));
+                if (had is null) target.Add((JsonNode)merged);
+                else target[target.IndexOf(had)] = merged;
+            }
+
+            static JsonArray? Row(JsonArray? list, int player, JsonNode? who) =>
+                list?.OfType<JsonArray>().FirstOrDefault(r => Number(r[0]) == player && JsonNode.DeepEquals(r[1], who));
         }
 
         // the explored map only grows

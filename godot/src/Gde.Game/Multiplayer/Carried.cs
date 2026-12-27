@@ -28,8 +28,12 @@ public static class Carried
         var result = new JsonObject();
         foreach (var key in GuestEarnings.ById)
             if (systems[key]?[me] is { } slice) result[key] = slice.DeepClone();
-        foreach (var key in GuestEarnings.UnderPlayers)
-            if (systems[key]?["players"]?[me] is { } slice) result[key] = slice.DeepClone();
+        foreach (var (key, under) in GuestEarnings.UnderPlayers)
+            // a share that is a list (the finds of the streets) keeps its name, its system adopts it
+            if (systems[key]?[under]?[me] is { } slice) result[key] = slice is JsonArray ? new JsonObject { [under] = slice.DeepClone() } : slice.DeepClone();
+        // these keep rows with the player in them: the own rows, in a section of the same shape
+        Rows("acquaintances", "met", row => (row as JsonArray)?[0]);
+        Rows("craft." + "school", "medals", row => (row as JsonObject)?["player"]);
         if (StoryOf(systems["story"], self.Value) is { } story)
         {
             var kept = (JsonObject)story.DeepClone();
@@ -42,6 +46,13 @@ public static class Carried
         using (var zip = new DeflateStream(packed, CompressionLevel.SmallestSize, leaveOpen: true))
             zip.Write(Encoding.UTF8.GetBytes(result.ToJsonString()));
         return packed.Length <= MaxBytes ? packed.ToArray() : [];
+
+        void Rows(string key, string list, Func<JsonNode?, JsonNode?> player)
+        {
+            if (systems[key]?[list] is not JsonArray rows) return;
+            var own = rows.Where(r => player(r)?.ToJsonString() == me).Select(r => r!.DeepClone()).ToArray();
+            if (own.Length > 0) result[key] = new JsonObject { [list] = new JsonArray(own) };
+        }
     }
 
     /// <summary>Puts a pack into the seat of <paramref name="guest"/>; anything unreadable is left out.</summary>
@@ -62,7 +73,8 @@ public static class Carried
             var before = system.Save();
             var data = before is null ? new JsonObject() : JsonNode.Parse(before.ToJsonString())!.AsObject();
             var map = data;
-            if (GuestEarnings.UnderPlayers.Contains(system.Key)) map = data["players"] as JsonObject ?? (JsonObject)(data["players"] = new JsonObject());
+            if (GuestEarnings.UnderPlayers.FirstOrDefault(u => u.Section == system.Key).Under is { } under)
+                map = data[under] as JsonObject ?? (JsonObject)(data[under] = new JsonObject());
             map[them] = slice.DeepClone();
             // read it back as from a file; a slice a system cannot read leaves everybody as they were
             try { system.Load(JsonNode.Parse(data.ToJsonString())!); }

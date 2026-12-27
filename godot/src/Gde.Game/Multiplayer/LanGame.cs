@@ -61,8 +61,6 @@ public sealed partial class LanGame
     private bool _sentOwn;
     private JsonObject? _ownToKeep;
     private readonly List<IEvent> _drained = [];
-    /// <summary>The token of the seat per room code, to get it back after rejoining. Never stored.</summary>
-    private readonly Dictionary<string, string> _tokens = [];
 
     /// <summary>Every event of the session as this side sees it, host or guest.</summary>
     public event Action<IEvent>? Happened;
@@ -81,6 +79,8 @@ public sealed partial class LanGame
     }
 
     public LobbySystem Lobby { get; } = new();
+    /// <summary>The seats this player holds per session; give it a path to keep them over a restart.</summary>
+    public SeatStore Seats { get; init; } = new();
     /// <summary>In the waiting room of this session.</summary>
     public bool InLobby => Role is LanRole.Hosting or LanRole.Guest && Lobby.Open;
 
@@ -118,7 +118,8 @@ public sealed partial class LanGame
         _link = link;
         _host = new HostSession(_session.Simulation, _registry, Options());
         // the player already in the game keeps their seat
-        (Me, _tokens[RoomCode]) = _host.JoinLocal(_name);
+        (Me, var token) = _host.JoinLocal(_name);
+        Seats.Set(_host.SessionId, token);
         if (_session.Simulation.Find(Me) is { } me) me.Name = _name;
         StartHosting();
         Message = new TextKey("multiplayer.hosting");
@@ -181,7 +182,7 @@ public sealed partial class LanGame
             _registry = Replication.Create(_session, () => _host?.LocalPlayer);
             _client = new ClientSession(transport, _registry, new ClientOptions(Info)
             {
-                Name = _name, Password = RoomCode, Token = _tokens.GetValueOrDefault(RoomCode, ""),
+                Name = _name, Password = RoomCode, TokenFor = Seats.Get,
             });
             Guest = new GuestView(_client, _session.Vehicles);
             var client = _client;
@@ -297,7 +298,7 @@ public sealed partial class LanGame
         Me = client.Player;
         // also after a kick, when the host has handed out a new code
         RoomCode = client.Password;
-        _tokens[RoomCode] = client.Token;
+        Seats.Set(client.SessionId, client.Token);
         if (client.TryTakeState(out var shared)) Show(shared);
 
         if (client.Offer is null)
@@ -430,7 +431,6 @@ public sealed partial class LanGame
     // somebody was voted out: the old code finds and opens nothing anymore
     private void ChangeCode()
     {
-        if (_tokens.Remove(RoomCode, out var token)) _tokens[_host!.Password] = token;
         RoomCode = _host!.Password;
         _beacon?.Dispose();
         _beacon = RoomBeacon.Start(RoomCode, _link!.Port);
