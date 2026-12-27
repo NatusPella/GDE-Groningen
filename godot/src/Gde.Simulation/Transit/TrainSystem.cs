@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Environment;
@@ -525,26 +526,26 @@ public sealed class TrainSystem : ISystem
         _rides.Clear();
         _count = 0;
         Array.Clear(_barriers);
-        foreach (var n in data["rides"]!.AsArray())
+        foreach (var n in data["rides"].Items())
         {
-            var type = (DayType)n!["type"]!.GetValue<int>();
+            var type = (DayType)n["type"].Int();
             var legs = _plan.Legs(type);
-            var id = n["leg"]!.GetValue<string>();
+            var id = n["leg"].Text();
             var index = 0;
             while (index < legs.Count && legs[index].Id != id) index++;
-            var (from, call) = (n["from"]!.GetValue<int>(), n["call"]!.GetValue<int>());
+            var (from, call) = (n["from"].Int(), n["call"].Int());
             if (index == legs.Count || call >= legs[index].Calls.Length) continue; // another timetable: the ride is lost
             var ride = new Ride
             {
-                Leg = legs[index], Id = new TrainId(type, index, from), Day = n["day"]!.GetValue<int>(), Boarded = from, Call = call,
-                Moving = n["moving"]!.GetValue<bool>(), Time = n["time"]!.GetValue<double>(),
+                Leg = legs[index], Id = new TrainId(type, index, from), Day = n["day"].Int(), Boarded = from, Call = call,
+                Moving = n["moving"].Flag(), Time = n["time"].Num(),
             };
-            if (n["driver"]?.GetValue<int>() is { } driver and >= 0)
-                (ride.Driver, ride.Along, ride.Speed) = (new PlayerId(driver), n["along"]!.GetValue<double>(), n["speed"]!.GetValue<double>());
-            foreach (var p in n["aboard"]!.AsArray())
-                ride.Aboard.Add(new Passenger(new PlayerId(p![0]!.GetValue<int>()), p[1]!.GetValue<int>())
+            if (n["driver"].Int(-1) is var driver and >= 0)
+                (ride.Driver, ride.Along, ride.Speed) = (new PlayerId(driver), n["along"].Num(), n["speed"].Num());
+            foreach (var p in n["aboard"].Items())
+                ride.Aboard.Add(new Passenger(new PlayerId(p[0].Int()), p[1].Int())
                 {
-                    GettingOff = p[2]!.GetValue<bool>(), WantsSkip = p[3]!.GetValue<bool>(),
+                    GettingOff = p[2].Flag(), WantsSkip = p[3].Flag(),
                 });
             _rides.Add(ride);
         }

@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -434,35 +435,34 @@ public sealed class FootballCareerSystem(FootballData data, IWallet wallet) : IS
     public void Load(JsonNode node)
     {
         _careers.Clear();
-        foreach (var n in node["careers"]!.AsArray())
+        foreach (var n in node["careers"].Items())
         {
             var c = new FootballCareer
             {
-                Character = n!["character"]!.GetValue<string>(), Club = n["club"]!.GetValue<string>(),
-                Division = n["division"]!.GetValue<string>(), Seed = n["seed"]!.GetValue<ulong>(),
+                Character = n["character"].Text(), Club = n["club"].Text(),
+                Division = n["division"].Text(), Seed = n["seed"].ULong(),
             };
-            int[] Ints(JsonNode a) => a.AsArray().Select(v => v!.GetValue<int>()).ToArray();
-            var counts = Ints(n["counts"]!);
+            static int[] Ints(JsonNode? a, int length) => [.. Enumerable.Range(0, length).Select(i => a.At(i).Int())];
+            var counts = Ints(n["counts"], 9);
             (c.Season, c.Round, c.Matches, c.Goals, c.Assists, c.Titles, c.Fatigue, c.InjuredDays, c.Potential) =
                 (counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], counts[6], counts[7], counts[8]);
-            c.TrainedToday = n["trained"]!.GetValue<bool>();
-            var attributes = n["attributes"]!.AsArray();
-            for (var i = 0; i < 5; i++) c.Attributes[i] = attributes[i]!.GetValue<double>();
-            foreach (var r in n["table"]!.AsArray())
+            c.TrainedToday = n["trained"].Flag();
+            for (var i = 0; i < 5; i++) c.Attributes[i] = n["attributes"].At(i).Num(c.Attributes[i]);
+            foreach (var r in n["table"].Items())
             {
-                var row = Ints(r!["row"]!);
-                c.Table.Add(new TableRow { Club = r["club"]!.GetValue<string>(), Played = row[0], Won = row[1], Drawn = row[2], Lost = row[3], For = row[4], Against = row[5] });
+                var row = Ints(r["row"], 6);
+                c.Table.Add(new TableRow { Club = r["club"].Text(), Played = row[0], Won = row[1], Drawn = row[2], Lost = row[3], For = row[4], Against = row[5] });
             }
-            foreach (var o in n["offers"]!.AsArray()) c.Offers.Add(o!.GetValue<string>());
+            foreach (var o in n["offers"].Items()) c.Offers.Add(o.Text());
             c.Owned = n["owned"]?.GetValue<string>();
-            c.ClubCash = n["cash"]!.GetValue<long>();
-            foreach (var p in n["signed"]!.AsArray())
+            c.ClubCash = n["cash"].Long();
+            foreach (var p in n["signed"].Items())
             {
-                var s = Ints(p!["skills"]!);
-                c.Signed.Add(new SquadPlayer(p["id"]!.GetValue<string>(), p["name"]!.GetValue<string>(), (Role)p["role"]!.GetValue<int>(), s[0], s[1], s[2], s[3], s[4]));
+                var s = Ints(p["skills"], 5);
+                c.Signed.Add(new SquadPlayer(p["id"].Text(), p["name"].Text(), (Role)p["role"].Int(), s[0], s[1], s[2], s[3], s[4]));
             }
-            foreach (var s in n["sold"]!.AsArray()) c.Sold.Add(s!.GetValue<string>());
-            _careers[n["player"]!.GetValue<int>()] = c;
+            foreach (var s in n["sold"].Items()) c.Sold.Add(s.Text());
+            _careers[n["player"].Int()] = c;
         }
     }
 

@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -89,6 +90,6 @@ internal sealed class PlayerStory(PlayerId id)
     }
 
     public static Checkpoint Read(JsonNode data) => new(
-        data["stage"]!.GetValue<int>(), data["count"]!.GetValue<int>(), data["timeLeft"]!.GetValue<double>(), data["damage"]!.GetValue<double>(),
-        data["tags"]?.AsObject().ToDictionary(t => t.Key, t => t.Value!.GetValue<int>()) ?? []);
+        data["stage"].Int(), data["count"].Int(), data["timeLeft"].Num(), data["damage"].Num(),
+        (data["tags"] as JsonObject)?.ToDictionary(t => t.Key, t => t.Value.Int()) ?? []);
 }

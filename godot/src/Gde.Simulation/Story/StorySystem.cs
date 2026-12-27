@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Economy;
@@ -50,6 +51,17 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
         p.Done.Add(step);
         p.Next = -1;
         if (p.Activity?.Step.Id == step) p.Activity = null;
+    }
+
+    /// <summary>The story as far as an old game got: nothing is paid again and nothing done here is undone.</summary>
+    public void Import(PlayerId player, IEnumerable<string> passed, string? pick, bool tessa)
+    {
+        var p = State(player);
+        foreach (var step in passed)
+            if (content.IndexOf(step) >= 0) MarkDone(player, step);
+        if (pick is not null && content.IndexOf(pick) >= 0 && !p.Done.Contains(pick)) p.Pick ??= pick;
+        p.Tessa |= tessa;
+        p.Next = -1;
     }
 
     public void Handle(ICommand command, SimContext context)
@@ -561,23 +573,24 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     {
         _players.Clear();
         _missions.Clear();
-        foreach (var node in data["players"]!.AsArray())
+        foreach (var node in data["players"].Items())
         {
-            var p = State(new PlayerId(node!["id"]!.GetValue<int>()));
-            foreach (var step in node["done"]!.AsArray()) p.Done.Add(step!.GetValue<string>());
-            foreach (var (step, cp) in node["checkpoints"]!.AsObject()) p.Checkpoints[step] = PlayerStory.Read(cp!);
-            p.Tessa = node["tessa"]?.GetValue<bool>() ?? false;
-            foreach (var (step, n) in node["fails"]?.AsObject() ?? []) p.Fails[step] = n!.GetValue<int>();
-            p.Pick = node["pick"]?.GetValue<string>() is { } pick && content.IndexOf(pick) >= 0 ? pick : null;
-            if (node["activity"] is not { } a || content.IndexOf(a["step"]!.GetValue<string>()) is var index && index < 0) continue;
+            var p = State(new PlayerId(node["id"].Int()));
+            foreach (var step in node["done"].Items()) p.Done.Add(step.Text());
+            foreach (var (step, cp) in node["checkpoints"] as JsonObject ?? [])
+                if (cp is JsonObject) p.Checkpoints[step] = PlayerStory.Read(cp);
+            p.Tessa = node["tessa"].Flag(false);
+            foreach (var (step, n) in node["fails"] as JsonObject ?? []) p.Fails[step] = n.Int();
+            p.Pick = node["pick"].Text() is var pick && content.IndexOf(pick) >= 0 ? pick : null;
+            if (node["activity"] is not { } a || content.IndexOf(a["step"].Text()) is var index && index < 0) continue;
             var activity = new StoryRun(++_lastRun, content.Steps[index]);
-            var stage = a["stage"]!.GetValue<int>();
+            var stage = a["stage"].Int();
             if (stage >= activity.Step.Stages.Length || p.Done.Contains(activity.Step.Id)) continue;
             activity.MemberList.Add(p.Id);
             activity.Stage = stage;
-            activity.Count = a["count"]!.GetValue<int>();
-            activity.Held = a["held"]!.GetValue<double>();
-            foreach (var s in a["seen"]!.AsArray()) activity.Seen.Add(s!.GetValue<string>());
+            activity.Count = a["count"].Int();
+            activity.Held = a["held"].Num();
+            foreach (var s in a["seen"].Items()) activity.Seen.Add(s.Text());
             Prepare(activity);
             p.Activity = activity;
         }

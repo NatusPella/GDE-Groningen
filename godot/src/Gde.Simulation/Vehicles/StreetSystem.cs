@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Economy;
@@ -192,10 +193,10 @@ public sealed class StreetSystem(VehicleSystem vehicles, IVehicleWorld world, Fu
     {
         // through text: a value read from a file and one made here do not have the same type
         var save = JsonNode.Parse(data.ToJsonString())!;
-        _taken = save["taken"]!.GetValue<long>();
-        _paint = save["paint"]!.GetValue<int>();
+        _taken = save["taken"].Long();
+        _paint = save["paint"].Int();
         _held.Clear();
-        foreach (var row in save["held"]!.AsArray())
-            _held[row![0]!.GetValue<long>()] = new Held(row[1]!.GetValue<long>(), row[2]!.GetValue<double>(), row[3]!.GetValue<double>());
+        foreach (var row in save["held"].Items())
+            _held[row[0].Long()] = new Held(row[1].Long(), row[2].Num(), row[3].Num());
     }
 }

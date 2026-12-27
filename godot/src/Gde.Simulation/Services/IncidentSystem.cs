@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Environment;
@@ -211,14 +212,14 @@ public sealed class IncidentSystem(ServiceCatalog catalog, IServiceSurroundings 
 
     public void Load(JsonNode data)
     {
-        _quakeIn = data["quakeIn"]!.GetValue<double>();
+        _quakeIn = data["quakeIn"].Num(_quakeIn);
         _players.Clear();
-        foreach (var (player, day) in data["news"]!.AsObject())
-            _players[new PlayerId(int.Parse(player))] = new PlayerState { NewsDay = day!.GetValue<int>(), WarnedAt = double.NegativeInfinity };
+        foreach (var (player, day) in (data["news"] as JsonObject ?? []))
+            _players[new PlayerId(int.Parse(player))] = new PlayerState { NewsDay = day.Int(), WarnedAt = double.NegativeInfinity };
         _algaeDay = -1;
         _quake = data["quake"] is not null;
         if (data["quake"] is not { } q) return;
-        (_t, _duration, _magnitude) = (q["t"]!.GetValue<double>(), q["duration"]!.GetValue<double>(), q["magnitude"]!.GetValue<double>());
-        (_reacted, _alarmed, _told) = (q["reacted"]!.GetValue<bool>(), q["alarmed"]!.GetValue<bool>(), q["told"]!.GetValue<bool>());
+        (_t, _duration, _magnitude) = (q["t"].Num(), q["duration"].Num(), q["magnitude"].Num());
+        (_reacted, _alarmed, _told) = (q["reacted"].Flag(), q["alarmed"].Flag(), q["told"].Flag());
     }
 }

@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Traffic;
@@ -68,11 +69,11 @@ public sealed class AgendaSystem(ServiceCatalog catalog, IServiceSurroundings su
 
     public void Load(JsonNode data)
     {
-        var running = data["running"]!.AsArray().Select(n => n!.GetValue<string>()).ToHashSet();
+        var running = data["running"].Items().Select(n => n.Text()).ToHashSet();
         for (var i = 0; i < _active.Length; i++) _active[i] = running.Contains(catalog.Events[i].Id);
         _seen.Clear();
         var known = catalog.Events.Select(e => e.Id).ToHashSet();
-        foreach (var (player, ids) in data["seen"]!.AsObject())
-            _seen[new PlayerId(int.Parse(player))] = [.. ids!.AsArray().Select(n => n!.GetValue<string>()).Where(known.Contains)];
+        foreach (var (player, ids) in (data["seen"] as JsonObject ?? []))
+            _seen[new PlayerId(int.Parse(player))] = [.. ids.Items().Select(n => n.Text()).Where(known.Contains)];
     }
 }

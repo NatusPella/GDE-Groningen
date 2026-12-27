@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Vehicles;
@@ -170,8 +171,8 @@ public sealed class FlightSchoolSystem(CraftData data, VehicleSystem vehicles, I
     {
         _active.Clear();
         _medals.Clear();
-        foreach (var m in node["medals"]!.AsArray())
-            _medals[(new PlayerId(m!["player"]!.GetValue<int>()), m["lesson"]!.GetValue<string>())] = m["medal"]!.GetValue<int>();
-        foreach (var id in node["aircraft"]!.AsArray()) vehicles.Remove(new EntityId(id!.GetValue<long>()));
+        foreach (var m in node["medals"].Items())
+            _medals[(new PlayerId(m["player"].Int()), m["lesson"].Text())] = m["medal"].Int();
+        foreach (var id in node["aircraft"].Items()) vehicles.Remove(new EntityId(id.Long()));
     }
 }

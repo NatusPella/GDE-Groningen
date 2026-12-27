@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Gde.Core;
@@ -190,15 +191,15 @@ public sealed class BusSystem : ISystem
     public void Load(JsonNode data)
     {
         _aboard.Clear();
-        foreach (var n in data["aboard"]!.AsArray())
+        foreach (var n in data["aboard"].Items())
         {
-            var id = n![1]!.GetValue<string>();
+            var id = n[1].Text();
             for (var l = 0; l < _lines.Count; l++)
             {
                 if (_lines[l].Id != id) continue;
-                _aboard.Add(new Passenger(new PlayerId(n[0]!.GetValue<int>()), new BusId(l, n[2]!.GetValue<int>(), n[3]!.GetValue<int>()))
+                _aboard.Add(new Passenger(new PlayerId(n[0].Int()), new BusId(l, n[2].Int(), n[3].Int()))
                 {
-                    GettingOff = n[4]!.GetValue<bool>(),
+                    GettingOff = n[4].Flag(),
                 });
                 break;
             }
