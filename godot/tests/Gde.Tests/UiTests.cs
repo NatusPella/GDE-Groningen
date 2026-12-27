@@ -305,3 +305,35 @@ public static class UiNewGameTests
             Check.That(choices.Options(field).All(o => RulesSource.Texts().Any(t => t.Key == $"wardrobe.appearance.{field}.{o}")), $"text missing for {field}");
     }
 }
+public static class UiFirstStepTests
+{
+    [Test]
+    public static void EachCardComesOnceAndWaitsItsTurn()
+    {
+        var seen = "";
+        var lessons = new Lessons(() => seen, s => seen = s);
+        var onFoot = new LessonMoment(false, true, false, false, false, false);
+        lessons.Update(100, onFoot, true);
+        Check.That(lessons.Current is null, "a card while blocked");
+        lessons.Update(Lessons.Pause, onFoot, false);
+        Check.Equal("lopen", lessons.Current);
+        lessons.Update(Lessons.Show, onFoot, false);
+        lessons.Update(Lessons.Pause, onFoot, false);
+        Check.Equal("doel", lessons.Current);
+        lessons.Update(Lessons.Show, onFoot, false);
+        lessons.Update(Lessons.Pause, onFoot with { Wanted = true }, false);
+        Check.Equal("politie", lessons.Current);
+        Check.Equal("lopen,doel,politie", seen);
+        foreach (var id in Lessons.Ids) Check.That(RulesSource.Texts().Any(t => t.Key == $"ui.lesson.{id}"), $"no text for {id}");
+    }
+
+    [Test]
+    public static void CompassPointsRelativeToTheCamera()
+    {
+        // camera yaw pi looks north (y is south); a goal to the east is then to the right
+        var east = Bearing.To(0, 0, 100, 0, Math.PI);
+        Check.That(Math.Abs(east.Arrow - Math.PI / 2) < 1e-9 && east.Wind == 2 && Math.Abs(east.North) < 1e-9 && east.Metres == 100, $"{east}");
+        var south = Bearing.To(0, 0, 0, 50, 0);
+        Check.That(Math.Abs(south.Arrow) < 1e-9 && south.Wind == 4, $"{south}");
+    }
+}

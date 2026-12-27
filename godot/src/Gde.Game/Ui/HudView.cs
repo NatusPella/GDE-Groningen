@@ -1,3 +1,4 @@
+using Gde.Core;
 using Gde.Police;
 using Godot;
 
@@ -15,6 +16,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private ProgressBar _noticeBar = null!;
     private Container _bottomLeft = null!;
     private Control? _minimap;
+    private Label _lesson = null!;
+    private Control _lessonCard = null!;
+    private CompassView _compass = null!;
     private HudInput _shown;
     private Notice? _shownNotice;
     private Invite? _shownInvite;
@@ -63,6 +67,13 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _speed = Plate(right, out _speedCard, UiTheme.HeadingSize);
         _help = Plate(right, out _helpCard, UiTheme.HelpSize);
 
+        var topLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkBegin);
+        _compass = new CompassView(texts) { SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        topLeft.AddChild(_compass);
+        _lesson = Plate(topLeft, out _lessonCard, UiTheme.TextSize);
+        _lesson.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _lesson.CustomMinimumSize = new Vector2(320, 0);
+
         _bottomLeft = Zone(screen, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         Refresh(true);
     }
@@ -86,6 +97,15 @@ public partial class HudView(HudModel model, Texts texts) : Control
         card.Visible = false;
         zone.AddChild(card);
         return label;
+    }
+
+    public void Point(Bearing? bearing) => _compass.Point(bearing);
+
+    public void ShowLesson(TextKey? lesson)
+    {
+        _lessonCard.Visible = lesson is not null;
+        // the text follows the device in use; a label only changes when it differs
+        if (lesson is { } key) _lesson.Text = texts[key];
     }
 
     public void SetMinimap(Control minimap)

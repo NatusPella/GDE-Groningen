@@ -1,6 +1,8 @@
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Settings;
+using Gde.Economy;
+using Gde.Story;
 using Gde.Settings;
 using Godot;
 
@@ -22,6 +24,9 @@ public partial class Hud : CanvasLayer
     private UiSystems? _systems;
     private SaveMenu? _saves;
     private Autosave? _autosave;
+    private Lessons _lessons = null!;
+    private bool _paid, _stepDone;
+    private Bearing? _bearing;
     private Control _root = null!;
     private HudView _view = null!;
     private PauseMenu _menu = null!;
@@ -57,6 +62,7 @@ public partial class Hud : CanvasLayer
         // over every other layer: the menu and the title screen cover what the game shows
         Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
+        _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
         _root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
@@ -254,6 +260,8 @@ public partial class Hud : CanvasLayer
     public void Observe(IEvent happened)
     {
         _autosave?.Note(happened);
+        if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
+        if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;
         _observed[0] = happened;
         _model.On(_observed, key => _texts[key].Length);
     }
@@ -312,6 +320,21 @@ public partial class Hud : CanvasLayer
         FollowSession();
         _view.Refresh();
         SaveByItself(delta);
+        Explain(delta, input);
+        _view.Point(_bearing);
+    }
+
+    /// <summary>The goal for the compass, seen from where the player is and where the camera looks.</summary>
+    public void Target(WorldPos? target, WorldPos from, double cameraYaw) =>
+        _bearing = target is { } to ? Bearing.To(from.X, from.Y, to.X, to.Y, cameraYaw) : null;
+
+    private void Explain(double delta, in HudInput input)
+    {
+        if (!_settings.Current.Lessons) _lessons.Clear();
+        else
+            _lessons.Update(delta, new LessonMoment(input.Kmh is not null, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _stepDone, InSession),
+                !_view.Visible);
+        _view.ShowLesson(_lessons.Current is { } id ? new TextKey($"ui.lesson.{id}") : null);
     }
 
     private void SaveByItself(double delta)

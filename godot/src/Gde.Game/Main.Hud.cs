@@ -34,6 +34,7 @@ public partial class Main
         var target = stage?.At ?? (stage is null ? step?.Start : null);
         Beacon(target is null ? null : new WorldPos(target.X, target.Y));
         if (_hud is null) return;
+        _hud.Target(target is null ? null : new WorldPos(target.X, target.Y), Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         _hud.Show(startable ? "ui.start_mission" : null, flying ? null : _driving ? "ui.help_drive" : "ui.help_foot",
