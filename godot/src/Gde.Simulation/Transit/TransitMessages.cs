@@ -25,6 +25,9 @@ public sealed record LeaveBusCommand(PlayerId Player) : ICommand;
 public sealed record TrainTaken(PlayerId Player, TrainId Train) : IEvent;
 public sealed record TrainBoarded(PlayerId Player, TrainId Train) : IEvent;
 public sealed record TrainAlighted(PlayerId Player, int Station) : IEvent;
+/// <summary>A train driven by hand is held for a red signal: the block ahead is taken.</summary>
+public sealed record SignalHeld(PlayerId Player) : IEvent;
+
 public sealed record TrainArrived(TrainId Train, int Station) : IEvent;
 public sealed record TrainDeparted(TrainId Train, int Station) : IEvent;
 public sealed record BusBoarded(PlayerId Player, BusId Bus) : IEvent;

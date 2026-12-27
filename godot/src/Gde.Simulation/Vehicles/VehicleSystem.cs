@@ -255,6 +255,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             if (Find(current) is { } towed) { towed.TowedBy = null; towed.Spin = towed.Speed = 0; }
             v.Towing = null;
+            // the little flat cart of a quad or tractor goes back where it came from
+            if (CarriesCart(v) && Find(current)?.Spec.Id == Cart) Remove(current);
             return;
         }
         var (hx, hy) = HitchPoint(v);
@@ -268,8 +270,13 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
             Follow(v, t, 0);
             return;
         }
-        Refuse(id, "no_trailer", context);
+        // a quad or a tractor gets a small flat cart of its own (game/js/aanhangerkoppel.js)
+        if (CarriesCart(v)) Couple(v, Spawn(Cart, v.X, v.Y, v.Heading));
+        else Refuse(id, "no_trailer", context);
     }
+
+    private const string Cart = "bagagekar";
+    private static bool CarriesCart(Vehicle v) => v.Spec.Id == "quad" || v.Spec.Id.StartsWith("trekker", StringComparison.Ordinal) && v.Spec.Id != "trekkerlimo";
 
     private static (double X, double Y) HitchPoint(Vehicle v)
     {

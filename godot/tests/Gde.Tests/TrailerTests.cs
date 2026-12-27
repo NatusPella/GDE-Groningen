@@ -38,6 +38,27 @@ public static class TrailerTests
     }
 
     [Test]
+    public static void AQuadGetsAndLosesItsOwnCart()
+    {
+        var sim = new Simulation(seed: 7);
+        var vehicles = new VehicleSystem(VehicleTests.Catalog(), new Flat());
+        sim.Add(vehicles);
+        sim.Join(One, "een");
+        var quad = vehicles.Spawn("quad", 0, 0);
+        sim.Find(One)!.Position = new WorldPos(0, 0);
+        sim.Enqueue(new EnterVehicle(One, quad.Id));
+        sim.Step();
+        sim.Enqueue(new ToggleTrailer(One));
+        sim.Step();
+        Check.That(quad.Towing is not null, "coupled");
+        Check.Equal(2, vehicles.Vehicles.Count);
+        sim.Enqueue(new ToggleTrailer(One));
+        sim.Step();
+        Check.That(quad.Towing is null, "uncoupled");
+        Check.Equal(1, vehicles.Vehicles.Count, "the cart is gone");
+    }
+
+    [Test]
     public static void EveryRigOfTheTrafficMatchesTheRegister()
     {
         var catalog = VehicleTests.Catalog();

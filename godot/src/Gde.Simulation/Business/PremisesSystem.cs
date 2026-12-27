@@ -66,6 +66,14 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
     /// <summary>Why this player cannot buy a building that the kind alone allows: a mission spot, a police station, the own home.</summary>
     public Func<PlayerId, BuildingDef, TextKey?>? Forbidden { get; set; }
 
+    /// <summary>What the outside world does to a shop's takings: a festival, a strike, how happy its customers are.</summary>
+    public Func<PlayerId, Premises, double>? RevenueScale { get; set; }
+
+    /// <summary>What the customers of a shop see, each from 0 (bad) to 1: the queue, the shelves, the price and the upkeep.</summary>
+    public (double Queue, double Shelves, double Price, double Upkeep) Mood(Premises p) =>
+        (StaffFactor(p), 0.3 + 0.7 * Math.Clamp(p.Stock, 0, 1) - 0.3 * Math.Max(0, p.Stock - 1.1),
+            Math.Clamp(1 - 1.6 * Math.Pow(p.Price - TypeOf(p.Type).PriceOptimum, 2), 0.2, 1), 0.6 + 0.4 * Math.Clamp(p.Condition, 0, 100) / 100);
+
     private BuildingDef? Building(long id)
     {
         _buildings.TryGetValue(id, out var tile);
@@ -291,6 +299,8 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
             for (var j = 0; j < i; j++)
                 if (portfolio.Owned[j].Town == p.Town && portfolio.Owned[j].Type == p.Type) same++;
             var report = Step(p, day, portfolio.Owned.Count, same);
+            if (p.Class == PremisesClass.Shop && RevenueScale is { } scale)
+                report = report with { Revenue = EconomyMath.Round(report.Revenue * scale(player, p)) };
             portfolio.LastDay.Add(report);
             net += report.Net;
         }

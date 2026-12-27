@@ -301,6 +301,7 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         var dt = context.Delta;
         var push = ride.Lever > 0 && PowerBlocked?.Invoke(ride.Driver!.Value) != true ? Power : ride.Lever > 0 ? -Drag : ride.Lever < 0 ? -Brake : -Drag;
         ride.Speed = Math.Clamp(ride.Speed + push * dt, 0, TopSpeed);
+        Signal(ride, context);
         ride.Along = Math.Min(ride.Along + ride.Speed * dt, ride.Leg.Path.Length);
         if (ride.Along >= ride.Leg.Path.Length) ride.Speed = 0;
         while (NextStation(ride.Leg, ride.Call) is var next and >= 0 && ride.Along > ride.Leg.Calls[next].Along + StopWindow) ride.Call = next;
@@ -315,6 +316,49 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
             context.Publish(new TrainArrived(ride.Id, ride.Leg.Calls[station].Station));
         }
         ride.Moving = ride.Speed >= 0.3 || !here;
+    }
+
+    /// <summary>Block signals (game/js/blokseinen.js): at the stops, and every 900 m on a long stretch.</summary>
+    public const double BlockLength = 900, BlockMargin = 30;
+
+    /// <summary>The first signal ahead of a train at this spot: the next stop, or the next whole step between two stops.</summary>
+    public static double NextSignal(IReadOnlyList<PlannedCall> calls, double length, double along)
+    {
+        double from = 0, to = length;
+        foreach (var call in calls)
+        {
+            if (call.Along <= along + 1) from = Math.Max(from, call.Along);
+            else to = Math.Min(to, call.Along);
+        }
+        var parts = (int)((to - from) / BlockLength) + 1;
+        for (var i = 1; i < parts; i++)
+            if (from + (to - from) * i / parts > along + 1) return from + (to - from) * i / parts;
+        return to;
+    }
+
+    // another train in the block behind the next signal holds this one in front of it
+    private void Signal(Ride ride, SimContext context)
+    {
+        var signal = NextSignal(ride.Leg.Calls, ride.Leg.Path.Length, ride.Along);
+        var gap = signal - ride.Along;
+        if (signal >= ride.Leg.Path.Length || gap > ride.Speed * ride.Speed / (2 * Brake) + 60) return;
+        var next = NextSignal(ride.Leg.Calls, ride.Leg.Path.Length, signal);
+        if (!BlockTaken(ride, signal, next)) return;
+        var allowed = Math.Sqrt(2 * Brake * Math.Max(0, gap - 2));
+        if (ride.Speed <= allowed) return;
+        ride.Speed = allowed;
+        if (context.Tick % 90 == 0 && ride.Driver is { } driver) context.Publish(new SignalHeld(driver));
+    }
+
+    private bool BlockTaken(Ride ride, double from, double to)
+    {
+        for (var along = from; along <= to + 10; along += 10)
+        {
+            var (at, _) = ride.Leg.Path.At(Math.Min(along, ride.Leg.Path.Length));
+            for (var i = 0; i < _count; i++)
+                if (_trains[i].Id != ride.Id && _trains[i].Position.DistanceTo(at) <= BlockMargin) return true;
+        }
+        return false;
     }
 
     private int IndexOf(TrainId id)
