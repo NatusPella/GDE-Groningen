@@ -84,6 +84,55 @@ public static class PoseBaker
         };
     }
 
+    /// <summary>
+    /// A rider on a seat of <see cref="RideSeats"/>: the hip on the saddle, the back leaning, the hands on the grips and
+    /// the feet on the pedals, the pegs or the floor. <paramref name="scale"/> is how large the figure is drawn, so that
+    /// hands and feet end where the vehicle mesh has them.
+    /// </summary>
+    public static Made Riding(int seat, float scale, Action<PoseSkeleton, Clip, float> from)
+    {
+        var ride = RideSeats.Of(seat);
+        var frames = ride.Pedals ? RideSeats.PedalFrames : 1;
+        return new Made(frames, 1, (s, f) =>
+        {
+            from(s, ride.Stands ? Clip.Idle : Clip.Sit, 0);
+            Vector3 At(float x, float y, float z) => P(x / scale, y / scale, z / scale);
+            // the feet hang from the root: where each ankle sits on its shin, before the body moves away from them
+            var ankles = new Vector3[2];
+            for (var k = 0; k < 2; k++)
+            {
+                var side = k == 0 ? "L" : "R";
+                ankles[k] = s.World(s.Bone("LowerLeg" + side)).AffineInverse() * s.Position("Foot" + side);
+            }
+            // the legs hang from the body next to the hips, so the body is what moves
+            var body = s.Bone("Body");
+            s.MoveTo(body, s.Position(body) + At(ride.Hip.X, ride.Hip.Y, 0) - s.Position("Hips"));
+            for (var it = 0; it < 3; it++) s.Point(s.Bone("Abdomen"), s.Bone("Hips"), s.Bone("Neck"), P(MathF.Sin(ride.Lean), MathF.Cos(ride.Lean), 0));
+            // the face looks up the road, however far the back leans
+            s.Point(s.Bone("Neck"), s.Bone("Neck"), s.Bone("Head"), P(0.12f, 1, 0));
+            var turn = MathF.Tau * f / RideSeats.PedalFrames;
+            foreach (var (side, k) in (ReadOnlySpan<(string, int)>)[("L", 0), ("R", 1)])
+            {
+                var z = k == 0 ? -ride.Foot.Z : ride.Foot.Z;
+                var (x, y) = (ride.Foot.X - (ride.Stands && k == 1 ? ride.Behind : 0), ride.Foot.Y);
+                if (ride.Pedals)
+                {
+                    // forward, then down: the way the crank of the mesh goes round (vehicle_vertex.gdshaderinc)
+                    var a = turn + k * MathF.PI;
+                    (x, y) = (ride.Foot.X + RideSeats.Crank * MathF.Cos(a), ride.Foot.Y - RideSeats.Crank * MathF.Sin(a) + RideSeats.Ankle);
+                }
+                int up = s.Bone("UpperLeg" + side), lo = s.Bone("LowerLeg" + side), foot = s.Bone("Foot" + side);
+                var target = At(x, y, z);
+                var reached = s.Reach(up, lo, s.World(lo) * ankles[k], target);
+                s.Pole(up, lo, reached, P(1, 0.3f, k == 0 ? -ride.Knee : ride.Knee));
+                // put the foot where the shin ends
+                s.MoveTo(foot, reached);
+            }
+            Hand(s, "L", At(ride.Grip.X, ride.Grip.Y, -ride.Grip.Z));
+            Hand(s, "R", At(ride.Grip.X, ride.Grip.Y, ride.Grip.Z));
+        });
+    }
+
     /// <summary>One hand to a point in model space, the elbow down and out; the palm ends on the point.</summary>
     private static void Hand(PoseSkeleton s, string side, Vector3 target)
     {

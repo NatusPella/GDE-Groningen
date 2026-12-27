@@ -11,6 +11,22 @@ public static class VehicleTests
         public readonly List<Obstacle> Walls = [];
         public double WaterFromX = double.PositiveInfinity, Price;
         public bool AllWater, AllRunway;
+        /// <summary>Lowered arms of level crossings; a snapped one is taken out.</summary>
+        public readonly List<Obstacle> Arms = [];
+        public int Snapped;
+
+        public int Booms(double x, double y, double radius, Span<Obstacle> found, Span<int> arms)
+        {
+            var n = 0;
+            for (var i = 0; i < Arms.Count && n < found.Length; i++) (arms[n], found[n++]) = (i, Arms[i]);
+            return n;
+        }
+
+        public void SnapBoom(int arm)
+        {
+            Arms.RemoveAt(arm);
+            Snapped++;
+        }
 
         public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
         {
@@ -85,6 +101,23 @@ public static class VehicleTests
     private static void Run(Simulation sim, double seconds)
     {
         for (var i = 0; i < seconds / Simulation.TickSeconds; i++) sim.Step();
+    }
+
+    [Test]
+    public static void ACrossingArmStopsASlowCarAndSnapsOffAFastOne()
+    {
+        foreach (var (speed, snaps) in ((double, int)[])[(6, 0), (16, 1)])
+        {
+            var world = new TestWorld();
+            world.Arms.Add(new Obstacle(12, -4, 12, 4, 0.05));
+            var (sim, vehicles) = New(world);
+            var car = Drive(sim, vehicles, "mug");
+            car.Speed = speed;
+            sim.Enqueue(new DriveCommand(One, Throttle: 1));
+            Run(sim, 3);
+            Check.Equal(snaps, world.Snapped, $"snapped at {speed}");
+            Check.That(snaps == 1 ? car.X > 12 : car.X < 12, $"at {speed} the car is at x={car.X:0.0}");
+        }
     }
 
     [Test]

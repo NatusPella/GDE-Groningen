@@ -63,6 +63,8 @@ public partial class Main
         var ok = host ? args.ContainsKey("--online") ? _lan!.HostOnline(name) : _lan!.Host(name)
             : args.TryGetValue("--address", out var address) ? _lan!.JoinAddress(address, code, name)
             : _lan!.Join(code, name);
+        // the waiting room, as with the switch on the screen
+        if (ok && host && args.ContainsKey("--lobby")) _lan.Lobby.Gather();
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
         _hud?.Say("multiplayer.visible");
     }
@@ -156,6 +158,9 @@ public partial class Main
         foreach (var node in _screenNodes)
             if (GodotObject.IsInstanceValid(node)) node.QueueFree();
         _screenNodes.Clear();
+        // its readout stands in a zone of the screen that just went: a new one, or every frame of a guest fails
+        _cockpit.QueueFree();
+        AddChild(_cockpit = new Driving.CockpitView());
         SetupScreen(_world);
     }
 
@@ -176,6 +181,7 @@ public partial class Main
         _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), _policeView, _sirens,
             out _sirenCount, inCabin);
         _walkerCount = _lan.Guest.CopyWalkers(_walkers);
+        _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         for (var i = 0; i < _walkerCount; i++)
         {
             var w = _walkers[i];

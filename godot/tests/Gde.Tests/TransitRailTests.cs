@@ -47,6 +47,24 @@ public static class TransitRailTests
         return TrainPlan.Build(rails, timetable, """{"portals":{},"outside":{},"origins":{},"junctions":[]}""");
     }
 
+    [Test]
+    public static void LoweredArmsAreSolidAndOneDrivenOffStaysOff()
+    {
+        var plan = Straight();
+        ((List<CrossingSite>)plan.Crossings)[0] = new CrossingSite(2000, 0, 0, [new CrossingRoad(2000, 0, Math.PI / 2, 6, "normal", false, -3, 3)]);
+        var sim = new Simulation();
+        var trains = new TrainSystem(plan, new Clock(), new Wallet()) { HoldClosed = true };
+        sim.Add(trains);
+        var found = new Gde.Vehicles.Obstacle[8];
+        var arms = new int[8];
+        Check.Equal(0, trains.Booms(2000, -6, 6, found, arms), "open arms stop nobody");
+        for (var i = 0; i < 12 / Simulation.TickSeconds; i++) sim.Step();
+        var lowered = trains.Booms(2000, 0, 12, found, arms);
+        Check.Equal(2, lowered, "an arm on each approach");
+        trains.SnapBoom(arms[0]);
+        Check.Equal(1, trains.Booms(2000, 0, 12, found, arms), "the one driven off is gone");
+    }
+
     private sealed class Game
     {
         public readonly Simulation Sim = new();

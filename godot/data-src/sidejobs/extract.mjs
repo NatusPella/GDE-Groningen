@@ -174,7 +174,11 @@ const milestones = [];
 const bonus = { 3: '●○○○', 5: '●●○○', 8: '●●●○', 10: '●●●●' };
 for (let n = 1; n <= 20; n++) {
   const t = beats.reeksMelding(n);
-  if (t) milestones.push({ streak: n, text: key(`sidejobs.flavor.milestone.${n}`, t.replace(/\d+% extra/, `extra ${bonus[n]}`)) });
+  if (t)
+    milestones.push({
+      streak: n,
+      text: key(`sidejobs.flavor.milestone.${n}`, t.replace(/\d+% extra/, `extra ${bonus[n]}`)),
+    });
 }
 for (const [id, o] of Object.entries(jobs)) if (!Object.keys(o).length) delete jobs[id];
 const { CONDUCTEUR_KEUZES } = await js('machinistrules');

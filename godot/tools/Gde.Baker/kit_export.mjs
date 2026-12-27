@@ -31,9 +31,12 @@ export async function loadKits(world) {
   const list = prepareLandmarks(items, map);
   K.setKitList(list);
   list.push(...prepareLandmarks(provExtraItems(items, json('sluizen.json').sluizen), map));
-  for (const p of list) if (p.wierde && map.roadsNear && K.wierdeOnRoad(p, map.roadsNear(p.x, p.y, K.wierdeRadius(p) + 8))) p.wierde = false;
+  for (const p of list)
+    if (p.wierde && map.roadsNear && K.wierdeOnRoad(p, map.roadsNear(p.x, p.y, K.wierdeRadius(p) + 8)))
+      p.wierde = false;
 
-  const CELL = 200, grid = new Map();
+  const CELL = 200,
+    grid = new Map();
   for (const p of list) {
     if (!K.COVER_KINDS.has(p.kind)) continue;
     const reach = Math.max(p.len || 0, p.wid || 0) / 2 + 12;
@@ -45,6 +48,11 @@ export async function loadKits(world) {
       }
     }
   }
-  const covers = (b) => (grid.get(`${Math.floor((b.bounds[0] + b.bounds[2]) / 2 / CELL)},${Math.floor((b.bounds[1] + b.bounds[3]) / 2 / CELL)}`) || []).some((p) => K.kitCoversBuilding(p, b));
+  const covers = (b) =>
+    (
+      grid.get(
+        `${Math.floor((b.bounds[0] + b.bounds[2]) / 2 / CELL)},${Math.floor((b.bounds[1] + b.bounds[3]) / 2 / CELL)}`,
+      ) || []
+    ).some((p) => K.kitCoversBuilding(p, b));
   return { list, covers, geometry: (p, far) => K.landmarkGeometry(p, far ? K.LOD_MASS : K.LOD_FULL) };
 }

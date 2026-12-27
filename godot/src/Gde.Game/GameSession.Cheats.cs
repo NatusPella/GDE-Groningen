@@ -18,7 +18,10 @@ public static class Cheats
         Gravity = "zwaartekracht", Dialect = "gronings", Evening = "zomeravond", Night = "nachtstad", FastDay = "snelletijd",
         NoTraffic = "geenverkeer", QuietRoad = "stilleweg", Bicycles = "fietsenstad", RushHour = "avondspits",
         AlwaysGreen = "altijdgroen", Storm = "storm", GreasyRoads = "frituurvet", Turbo = "turbo", Magazine = "magazijn",
-        Showroom = "alles";
+        Showroom = "alles", Mopeds = "brommerstad", Orange = "oranjekoorts", Rainbow = "regenboogverkeer",
+        Miniature = "minimobielen", Tractors = "alleentrekkers", Giants = "reuzenwagens", Bins = "kliko", Limo = "trekkerlimo",
+        BigHeads = "grotekoppen", SmallPeople = "kleinemensjes", GiantPigeon = "reuzenduif", PigeonStorm = "duivenstorm",
+        Mirror = "spiegelstad", Disco = "disco", SlowCrash = "slowmo", Bouncing = "stuiter";
 }
 
 /// <summary>Argument: the vehicle model for <see cref="Cheats.Vehicle"/>.</summary>
@@ -43,9 +46,11 @@ public sealed class CheatSystem(Func<PlayerId, string, bool> stepDone, Func<Play
 {
     public const string UnlockStep = "M04";
     private const double EveningHour = 20.5, NightHour = 0.5, FastDaySpeed = 5, FadeSeconds = 60;
+    private const double SlowPace = 0.3, SlowSeconds = 1.5, HardHit = 7, CrashSpeed = 14;
     private readonly HashSet<(int Player, string Cheat)> _on = [];
     private double _fade = 1;
     private bool _busy;
+    private double _slow;
 
     /// <summary>Open for everyone, for testing.</summary>
     public bool AllOpen { get; set; }
@@ -63,6 +68,44 @@ public sealed class CheatSystem(Func<PlayerId, string, bool> stepDone, Func<Play
     /// <summary>Switched on and not resting because of a mission.</summary>
     public bool Active(PlayerId player, string cheat) =>
         _on.Contains((player.Value, cheat)) && (CheatList.Find(cheat)!.Safe || world is null || !world.InMission(player));
+
+    /// <summary>A look or a look of the world as this screen draws it: a safe one also during a mission.</summary>
+    public bool Shows(PlayerId player, string cheat) =>
+        IsOn(player, cheat) && (CheatList.Find(cheat)!.Safe || world is null || !world.InMission(player));
+
+    /// <summary>A streek that changes the game is on for this player: nothing is earned or counted (cheats.js).</summary>
+    public bool Blocks(PlayerId player)
+    {
+        foreach (var row in _on)
+            if (CheatList.Find(row.Cheat) is { Safe: false } def && (def.Scope == CheatScope.World || row.Player == player.Value)) return true;
+        return false;
+    }
+
+    /// <summary>How fast time goes: slower for a moment after a hard crash with Slow-mo on.</summary>
+    public double Pace => _slow > 0 && Anywhere(Cheats.SlowCrash) ? SlowPace : 1;
+
+    // the look of the traffic on this screen
+    public TrafficLook? TrafficLookFor(PlayerId player)
+    {
+        if (_on.Count == 0) return null;
+        foreach (var row in _on)
+            if (CheatList.Look(row.Cheat) is { } look && Shows(player, row.Cheat)) return look;
+        return null;
+    }
+
+    // one message when the achievements stop or start counting
+    private void Switch(PlayerId who, CheatDef def, SimContext context)
+    {
+        var before = new List<bool>(context.Players.Count);
+        for (var i = 0; i < context.Players.Count; i++) before.Add(Blocks(context.Players[i].Id));
+        Toggle(who, def, context);
+        for (var i = 0; i < before.Count; i++)
+        {
+            var player = context.Players[i];
+            if (player.Connected && Blocks(player.Id) != before[i])
+                context.Publish(new CheatDone(player.Id, new TextKey(before[i] ? "cheats.counting" : "cheats.not_counting")));
+        }
+    }
 
     private bool Anywhere(string cheat)
     {
@@ -107,7 +150,7 @@ public sealed class CheatSystem(Func<PlayerId, string, bool> stepDone, Func<Play
                 break;
             default:
                 if (def.Scope == CheatScope.World && Connected(context) > 1) context.Publish(new CheatDone(c.Player, new TextKey("cheats.vote_needed")));
-                else Toggle(c.Player, def, context);
+                else Switch(c.Player, def, context);
                 break;
         }
     }
@@ -143,10 +186,11 @@ public sealed class CheatSystem(Func<PlayerId, string, bool> stepDone, Func<Play
         if (world is null) return;
         // nothing on and nothing left to put back: not a thing to do
         if (_on.Count == 0 && !_busy) return;
+        _slow = Math.Max(0, _slow - context.Delta);
         var resting = false;
         for (var i = 0; i < context.Players.Count; i++)
             if (context.Players[i].Connected && world.InMission(context.Players[i].Id)) resting = true;
-        bool Has(string cheat) => !resting && Anywhere(cheat);
+        bool Has(string cheat) => (!resting || CheatList.Find(cheat)!.Safe) && Anywhere(cheat);
 
         world.Clock.Held = Has(Cheats.Evening) ? EveningHour : Has(Cheats.Night) ? NightHour : null;
         world.Clock.Speed = Has(Cheats.FastDay) ? FastDaySpeed : 1;
@@ -154,7 +198,9 @@ public sealed class CheatSystem(Func<PlayerId, string, bool> stepDone, Func<Play
         world.Traffic.AlwaysGreen = Has(Cheats.AlwaysGreen);
         _fade = Has(Cheats.QuietRoad) ? Math.Max(0, _fade - context.Delta / FadeSeconds) : 1;
         var (cars, bikes) = Has(Cheats.NoTraffic) ? (0.0, 0.0) : Has(Cheats.QuietRoad) ? (_fade, _fade)
-            : Has(Cheats.Bicycles) ? (0.0, 3.0) : Has(Cheats.RushHour) ? (2.5, 1.0) : (1.0, 1.0);
+            : Has(Cheats.Bicycles) ? (0.0, 3.0) : Has(Cheats.RushHour) ? (2.5, 1.0) : Has(Cheats.Mopeds) ? (1.0, 0.5)
+            : Has(Cheats.Rainbow) ? (1.2, 1.0) : Has(Cheats.Miniature) ? (1.6, 1.0) : Has(Cheats.Bins) ? (1.2, 1.0)
+            : Has(Cheats.Tractors) ? (0.7, 0.0) : Has(Cheats.Limo) ? (0.8, 1.0) : Has(Cheats.Giants) ? (0.6, 1.0) : (1.0, 1.0);
         (world.Traffic.CheatCars, world.Traffic.CheatBikes) = (cars, bikes);
         _busy = _on.Count > 0;
     }
@@ -180,9 +226,25 @@ public sealed class CheatSystem(Func<PlayerId, string, bool> stepDone, Func<Play
                 break;
             case VoteResolved { Kind: VoteKind.Group, Outcome: VoteOutcome.Yes } vote
                 when CheatList.OfTopic(vote.Topic) is { Scope: CheatScope.World } def && Unlocked(vote.Proposer, def):
-                Toggle(vote.Proposer, def, context);
+                Switch(vote.Proposer, def, context);
+                break;
+            // who joins later hears what is on already
+            case PlayerJoined:
+                foreach (var row in _on) context.Publish(new CheatChanged(new PlayerId(row.Player), row.Cheat, true));
+                break;
+            case VehicleImpact hit when _on.Count > 0:
+                Crash(hit, context);
                 break;
         }
+    }
+
+    private void Crash(VehicleImpact hit, SimContext context)
+    {
+        if (vehicles.Find(hit.Vehicle) is not { Driver: { } driver } v || v.Spec.Flies || v.Spec.Family == VehicleFamily.Boat) return;
+        var closing = hit.Strength * CrashSpeed;
+        // real seconds: the slowed time itself counts less
+        if (closing > HardHit && Shows(driver, Cheats.SlowCrash)) _slow = SlowSeconds * SlowPace;
+        if (Shows(driver, Cheats.Bouncing)) vehicles.Bounce(v, closing * 0.6);
     }
 
     public JsonNode Save() => new JsonArray([.. _on.Select(o => (JsonNode)new JsonArray(o.Player, o.Cheat))]);

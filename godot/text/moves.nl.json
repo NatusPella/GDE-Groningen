@@ -1,9 +1,8 @@
 {
   "photo.menu": "Fotomodus",
-  "photo.on": "Fotomodus: vrije camera",
+  "photo.on": "Fotomodus",
   "photo.saved": "Foto bewaard in de map fotos",
   "photo.failed": "Het bestand bewaren lukte niet. Probeer het nog eens.",
-  "photo.help": "W A S D lopen · muis kijken · Spatie omhoog · Ctrl omlaag · Shift sneller · wiel inzoomen\nF filter · Enter of klik: foto maken · B tekst weg · H terug · Esc stoppen",
   "photo.filter.none": "Geen filter",
   "photo.filter.summer": "Zomerzon",
   "photo.filter.card": "Ansichtkaart",

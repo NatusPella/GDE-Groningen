@@ -1,6 +1,5 @@
 using Gde.Combat;
 using Gde.Core;
-using Gde.Wardrobe;
 using Godot;
 
 using Gde.Ui;
@@ -53,8 +52,8 @@ public partial class TitleSheet : PanelContainer
 }
 
 /// <summary>
-/// The screen between "Nieuw spel" and the game: how hard, as three tiles. Who to play, where to live and how to
-/// look are behind "Zelf instellen"; all start at the standard.
+/// The screen between "Nieuw spel" and the character creator: how hard, as three tiles. Where to live is behind
+/// "Zelf instellen"; all start at the standard.
 /// </summary>
 public partial class NewGameScreen : TitleSheet
 {
@@ -152,7 +151,7 @@ public partial class NewGameScreen : TitleSheet
         scroll.AddChild(_lines);
         var buttons = UiTheme.Row(21);
         Body.AddChild(buttons);
-        var start = UiTheme.Button(T("ui.new.start"), () => Started?.Invoke(), true);
+        var start = UiTheme.Button(T("ui.new.next"), () => Started?.Invoke(), true);
         buttons.AddChild(start);
         buttons.AddChild(UiTheme.Button(T("ui.back"), Tiles));
         Lines(-1);
@@ -174,9 +173,6 @@ public partial class NewGameScreen : TitleSheet
         about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         about.CustomMinimumSize = new Vector2(616, 0);
         _lines.AddChild(about);
-        Line(focus, "ui.new.hero", _choices.Hero.Name().Id, () => _choices.Hero = _choices.Hero == Hero.Tammo ? Hero.Anita : Hero.Tammo);
-        foreach (var field in NewGame.Looks)
-            Line(focus, $"wardrobe.appearance.field.{field}", $"wardrobe.appearance.{field}.{_choices.Value(field)}", () => _choices.Next(field));
     }
 
     // one line per choice; pressing steps to the next option

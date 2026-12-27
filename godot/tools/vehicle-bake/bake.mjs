@@ -360,6 +360,11 @@ function build(spec, paint) {
   const model = { ...spec.model };
   if (paint) model.color = paint;
   const group = buildVehicleMesh({ speed: 0, angle: 0, x: 0, y: 0, id: 1, ...spec, model });
+  // some two wheelers of the JavaScript game do not say which child is the rider (the cargo bicycle, motorbikes,
+  // classic mopeds): without that the puppet stays on the plain model, under the figure the Godot game draws
+  if ((spec.isBike || spec.isScooter) && !group.userData.riderMesh) {
+    group.userData.riderMesh = group.children.find((c) => c.userData.legL || c.userData.qRig);
+  }
   if (model.kar) group.userData.cart = true;
   return group;
 }
@@ -612,7 +617,13 @@ function doorCards(tris, spec) {
 // Road vehicles are drawn from both sides up close, so two faces on the same spot facing each other (decals, thin
 // parts) would flicker: each moves a hair to its own front. Only those, so the skin keeps its shared corners.
 function partPairs(tris) {
-  const corners = (t) => [0, 1, 2].map((i) => t.p.slice(i * 3, i * 3 + 3).map((x) => Math.round(x / SCALE)).join(','));
+  const corners = (t) =>
+    [0, 1, 2].map((i) =>
+      t.p
+        .slice(i * 3, i * 3 + 3)
+        .map((x) => Math.round(x / SCALE))
+        .join(','),
+    );
   const sides = new Map();
   for (const t of tris) {
     if (t.surface === S.glass) continue;
@@ -622,7 +633,12 @@ function partPairs(tris) {
       key = [...c].sort().join(';');
     (sides.get(key) || sides.set(key, []).get(key)).push([way, t]);
   }
-  const apart = new Set([...sides.values()].filter((v) => v.some(([way]) => way !== v[0][0])).flat().map(([, t]) => t));
+  const apart = new Set(
+    [...sides.values()]
+      .filter((v) => v.some(([way]) => way !== v[0][0]))
+      .flat()
+      .map(([, t]) => t),
+  );
   return tris.map((t) => {
     if (!apart.has(t)) return t;
     const [a, b, c] = [0, 1, 2].map((i) => t.p.slice(i * 3, i * 3 + 3));
@@ -730,7 +746,7 @@ function add(key, spec, options = {}, extra = {}) {
     const two = !!(spec.isBike || spec.isScooter);
     let near = model(key, spec, options),
       far = model(key, spec, { ...options, far: true });
-    let rider = two ? model(key, spec, { ...options, rider: true }) : null;
+    const rider = two ? model(key, spec, { ...options, rider: true }) : null;
     if (SIGNS[key]) {
       const sign = SIGNS[key](near);
       near = near.concat(sign);
@@ -822,26 +838,30 @@ for (const coat of [0, 3, 1]) {
       model: { name: 'horse', len: 2.4, wid: 0.75, color: '#6b3f22', rider: '#1c3fae', coat },
     },
     {
-      group: (paint) =>
-        build(
+      group: (paint) => {
+        const g = build(
           {
             _mount: 'horse',
             model: { name: 'horse', len: 2.4, wid: 0.75, color: paint || '#6b3f22', rider: '#1c3fae', coat },
           },
           paint,
-        ),
+        );
+        // the officer (added last) is a rider like any other: the plain model is the horse alone
+        g.userData.riderMesh = g.children[g.children.length - 1];
+        return g;
+      },
     },
   );
 }
 // the hot air balloon (skyprops3d.js), without the flame: that only shows while the burner is on
-const { buildBalloon } = await js('skyprops3d.js');
+const { buildBalloonWarmup } = await js('skyprops3d.js');
 for (const [i, seed] of [7, 11, 23].entries()) {
   add(
     `luchtballon-${i}`,
     { model: { name: 'balloon' } },
     {
       group: () => {
-        const g = buildBalloon({ seed });
+        const g = buildBalloonWarmup(seed);
         g.traverse((o) => {
           if (o.isMesh && o.material.opacity === 0) o.visible = false;
         });

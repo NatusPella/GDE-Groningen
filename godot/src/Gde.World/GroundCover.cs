@@ -17,6 +17,8 @@ public static class GroundCover
     public const byte Open = 255;
     private const byte NoColour = 255, Water = 10, Darkest = 140; // 0.55 of the light in a narrow street
     private const int FillSteps = 4;
+    /// <summary>The photo a little lighter than it was taken (owner, 27-12): everything that uses the colour takes it from here.</summary>
+    private const float Lighter = 1.12f;
 
     /// <summary>
     /// The colour per cell (3 bytes) of a 'gk1' blob, or null when it is of another version. Empty cells lie under a building,
@@ -35,7 +37,7 @@ public static class GroundCover
             var p = gk1.Slice(2 + v * 4, 4);
             if (p[3] == Water) continue;
             // never fully black: black means "no colour"
-            for (var c = 0; c < 3; c++) result[k * 3 + c] = Math.Max((byte)4, p[c]);
+            for (var c = 0; c < 3; c++) result[k * 3 + c] = (byte)Math.Clamp((int)MathF.Round(p[c] * Lighter), 4, 255);
         }
         var previous = new byte[result.Length];
         for (var step = 0; step < FillSteps; step++)

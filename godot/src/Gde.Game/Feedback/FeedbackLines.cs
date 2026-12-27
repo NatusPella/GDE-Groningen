@@ -65,6 +65,7 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
         TradeDone e when e.From == Me => F("feedback.trade.sold", Who(e.To), e.Price),
         TradeDone e when e.To == Me => F("feedback.trade.bought", Who(e.From), e.Price),
         TimeSkipRefused e when e.Player == Me => T(e.Reason),
+        TruckNotice e when e.Player == Me => F(e.Text.Id, e.Value),
         DayChanged e => F("feedback.day", Gde.Environment.Calendar.DateOf(e.Day).ToString("dddd d MMMM", Dutch)),
         FootballRefused e when e.Player == Me => T(e.Reason),
         FootballScouted e when e.Player == Me => F("feedback.football.scouted", Footballer(e.Id) ?? T("feedback.somebody"), e.Rating, e.Ceiling),

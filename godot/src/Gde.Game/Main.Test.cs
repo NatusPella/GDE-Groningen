@@ -9,12 +9,14 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
-/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
+/// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --eye=x,y,h with --look=x,y,h looks from a camera of its own; --hour=h moves the
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
 /// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
 /// --cam=x,y,up,yaw,pitch holds the camera;
 /// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
-/// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
+/// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen;
+/// --face=x,y turns the camera that way, --fov=degrees zooms, --pitch=radians tilts, --close-crossings keeps every level crossing shut;
+/// --riders=dir the sheets of the riders and the beards and the time of a crowd of cyclists (Main.Riders.cs).
 /// </summary>
 public partial class Main
 {
@@ -28,6 +30,8 @@ public partial class Main
     private readonly List<(double At, string Screen)> _opens = [];
     private Task<IReadOnlyList<Point>?>? _goto;
     private Key? _releaseKey;
+    private double[]? _eye, _look;
+    private Camera3D? _closeUp;
 
     // --cam=x,y,height,yaw,pitch holds the camera there (degrees, yaw 0 looks towards +y), for pictures of the world
     private double[]? _cam;
@@ -50,6 +54,7 @@ public partial class Main
     {
         _shots = args.GetValueOrDefault("--shots");
         _figureSheet = args.GetValueOrDefault("--figures");
+        _riderDir = args.GetValueOrDefault("--riders");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
         if (args.TryGetValue("--cam", out var cam))
@@ -66,6 +71,8 @@ public partial class Main
             _presses.Add((double.Parse(parts[1], CultureInfo.InvariantCulture), Enum.Parse<Key>(parts[0], true)));
         }
         _presses.Sort((a, b) => a.At.CompareTo(b.At));
+        static double[]? Triple(string? text) => text?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+        (_eye, _look) = (Triple(args.GetValueOrDefault("--eye")), Triple(args.GetValueOrDefault("--look")));
         _opens.AddRange(Gde.Ui.ShotArguments.Opens(args.GetValueOrDefault("--open")));
     }
 
@@ -74,6 +81,11 @@ public partial class Main
         if (args.TryGetValue("--yaw", out var yaw)) _cameraYaw = double.Parse(yaw, CultureInfo.InvariantCulture);
         if (args.TryGetValue("--hour", out var hour))
             _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
+        // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
+        if (ArgumentPosition(args, "--face") is { } face) _cameraYaw = Math.Atan2(face.X, face.Y);
+        if (args.TryGetValue("--fov", out var fov)) _fov = float.Parse(fov, CultureInfo.InvariantCulture);
+        if (args.TryGetValue("--pitch", out var pitch)) _cameraPitch = double.Parse(pitch, CultureInfo.InvariantCulture);
+        if (args.ContainsKey("--close-crossings") && _session.Trains is { } held) held.HoldClosed = true;
         if (args.TryGetValue("--import", out var file))
             _session.Simulation.Enqueue(new ImportGameCommand(Me, File.ReadAllText(file)));
         if (ArgumentPosition(args, "--goto") is { } to)
@@ -86,6 +98,13 @@ public partial class Main
 
     private void RunTest()
     {
+        if (_eye is { } eye && _look is { } seen)
+        {
+            if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });
+            _closeUp.Position = new Vector3((float)(eye[0] - _originX), (float)eye[2], (float)(eye[1] - _originY));
+            _closeUp.LookAt(new Vector3((float)(seen[0] - _originX), (float)seen[2], (float)(seen[1] - _originY)));
+            _closeUp.MakeCurrent();
+        }
         if (_goto is { IsCompleted: true })
         {
             if (_goto.IsFaulted || _goto.Result is not { Count: > 1 } points) GD.PushError("no route to the goal");
@@ -104,6 +123,11 @@ public partial class Main
             _releaseKey = key;
         }
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
+        if (_riderDir is not null)
+        {
+            ShootRiders();
+            return;
+        }
         if (_figureSheet is not null)
         {
             ShootFigures();
@@ -228,6 +252,7 @@ public partial class Main
                 var ahead = new Gde.Core.WorldPos(FocusX + Math.Sin(_cameraYaw) * 6, FocusY + Math.Cos(_cameraYaw) * 6, FocusZ);
                 HandleMoves(new Gde.Combat.CyclistDown(1, ahead, 0, Math.PI / 2 - _cameraYaw, 5, 9, false, Me, 3));
                 break;
+            case "cheat": Send(new CheatCommand(Me, name)); break;
             case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;
             case "mugging": _session.Muggings.Force(Me); break;
             case "host": _lan!.Host("Tester"); break;

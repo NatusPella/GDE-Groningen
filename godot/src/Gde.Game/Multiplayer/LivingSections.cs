@@ -215,6 +215,20 @@ internal sealed class ScenesSection(GameSession session, Interest interest) : IS
 /// The delays of the stations a guest is near (constitution 4f: one player per session asks the public source, the
 /// others get it from that one). Record 0 says whether the feeds are live.
 /// </summary>
+/// <summary>The arms of level crossings that somebody drove off: world state, the same for everybody.</summary>
+internal sealed class BoomsSection(GameSession session) : ISnapshotSection
+{
+    public const string Key_ = "game.booms";
+
+    public string Key => Key_;
+
+    public void Capture(RecordWriter records)
+    {
+        if (session.Trains is not { } trains) return;
+        foreach (var arm in trains.Snapped) records.Begin(arm).Byte(1);
+    }
+}
+
 internal sealed class DelaysSection(GameSession session, Interest interest) : ISnapshotSection
 {
     public const string Key_ = "game.delays";

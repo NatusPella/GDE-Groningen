@@ -1,0 +1,2 @@
+150 cyclists as people: fill 0,22 ms cpu, render 2,75 ms gpu, 136 draw calls
+150 cyclists as baked riders: fill 0,08 ms cpu, render 2,80 ms gpu, 145 draw calls

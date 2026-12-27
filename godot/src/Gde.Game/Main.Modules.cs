@@ -128,7 +128,10 @@ public partial class Main
         AddChild(_cityView);
         _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
         AddChild(_sideJobs);
-        _craft = new CraftController(_session.Craft, Me, Send, _texts);
+        _craft = new CraftController(_session.Craft, Me, Send, _texts)
+        {
+            Waypoint = () => _session.Map.Waypoint(Me), Night = () => _session.Clock.Night,
+        };
         AddChild(_craft);
         SetupSheets();
         AddChild(_guide = new StoryGuideView(_session, Me, T));
@@ -307,7 +310,8 @@ public partial class Main
         _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close()) { Me = Me };
         _notices = new Notices(_session.ProgressCatalog, Translate, AreaTitle, () => _stage.CompanionName) { Me = Me };
         AddChild(new NoticeView(_notices));
-        AddChild(_explore = new ExploreView(_session, Me, () => _stage.Mate, () => !_driving && !Carried && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false)));
+        AddChild(_explore = new ExploreView(_session, Me, () => _stage.Mate, () => !_driving && !Carried && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false),
+            (key, at, gain) => _audio?.PlaySfx(key, at, gain)));
         _explore.Command += Send;
         _collectionPages = new CollectionPages(_session, Translate, () => _hud!.Say("menu.marked"), () => Open(_achievementPages)) { Me = Me };
     }
@@ -339,6 +343,7 @@ public partial class Main
         var onFoot = !_driving && !Carried;
         TellRoadRage();
         FollowGears();
+        FollowAccess();
         FollowPicture(delta);
         _input.Suppressed = _hud.MenuOpen || _photo.Active || (_lan?.InLobby ?? false);
         Tremble(delta);
@@ -365,6 +370,8 @@ public partial class Main
         }
         MapPins(delta);
         _craft!.Refresh(Focus, _originX, _originY);
+        _explore!.Wildlife.Quality = _atmosphere.Quality;
+        _explore!.Wildlife.Gore = _combat?.ShowGore ?? true;
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Choices == 0;
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;

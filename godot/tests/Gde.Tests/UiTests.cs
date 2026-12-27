@@ -388,21 +388,108 @@ public static class UiNewGameTests
 {
     private static readonly PlayerId Me = new(1);
 
+    private sealed class EmptyWallet : IWallet
+    {
+        public long Balance(PlayerId player) => 0;
+        public void Earn(PlayerId player, long amount, TextKey reason, SimContext context) { }
+        public bool TrySpend(PlayerId player, long amount, TextKey reason, SimContext context) => false;
+    }
+
+    private static WardrobeCatalog Catalog() => WardrobeCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "wardrobe"));
+
     [Test]
     public static void NewGameSendsOnlyWhatWasChanged()
     {
-        var catalog = WardrobeCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "wardrobe"));
-        var choices = new NewGame(Me, catalog);
+        var choices = new NewGame(Me, Catalog());
+        var creator = choices.Creator;
         Check.That(!choices.Commands().Any(), "the standard sends something");
-        choices.Next("haarstijl");
-        choices.Hero = Hero.Anita;
-        Check.Equal("long", choices.Value("haarstijl"));
-        choices.Next("haarkleur");
+        creator.Next("haarstijl");
+        creator.Next("haarstijl", -1);
+        Check.That(!choices.Commands().Any(), "there and back sends something");
+        creator.Next("haarstijl");
+        creator.Hero = Hero.Anita;
+        Check.Equal("long", creator.Value("haarstijl"));
+        creator.Next("haarkleur");
+        // each character keeps its own choices
         var commands = choices.Commands().ToList();
-        Check.That(commands is [ChooseHeroCommand { Hero: Hero.Anita }, CreateCharacterCommand created] && created.Values.ContainsKey("haarkleur"), "wrong commands");
+        Check.That(commands is [ChooseHeroCommand { Hero: Hero.Anita }, CreateCharacterCommand { Hero: Hero.Tammo } his, CreateCharacterCommand { Hero: Hero.Anita } hers]
+            && his.Values.ContainsKey("haarstijl") && hers.Values.ContainsKey("haarkleur"), "wrong commands");
+    }
 
-        foreach (var field in NewGame.Looks)
-            Check.That(choices.Options(field).All(o => RulesSource.Texts().Any(t => t.Key == $"wardrobe.appearance.{field}.{o}")), $"text missing for {field}");
+    [Test]
+    public static void CreatorClothesStayDressedAndAreAccepted()
+    {
+        var catalog = Catalog();
+        var creator = new Creator(catalog);
+        creator.PickItem("shoes", "");
+        Check.That(creator.Clothes().ContainsKey("shoes"), "shoes came off");
+        creator.PickItem("top", "halter_minijurk");
+        Check.That(creator.Dress() && !creator.Clothes().ContainsKey("bottom"), "a dress keeps the bottom");
+        creator.PickItem("top", creator.Items("top").First(i => catalog.Item(i)!.Kind != "dress"));
+        Check.That(creator.Clothes().ContainsKey("bottom"), "no bottom after the dress");
+        creator.PickColor("top", catalog.Item(catalog.Parse(creator.Clothes()["top"])!.Value.Item.Id)!.Colors[^1]);
+        creator.PickItem("outer", "");
+        Check.That(ClothingRules.IsDressed(catalog, new Dictionary<string, string>(creator.Clothes())), "undressed without a jacket");
+        creator.Set("gezicht", "volbaard");
+        Check.That(creator.Worn().ContainsKey("face"), "no beard in the preview");
+
+        // the game takes over exactly what the preview showed, for this player only
+        var wardrobe = new WardrobeSystem(catalog, new EmptyWallet(), () => 1);
+        var simulation = new Simulation();
+        simulation.Add(wardrobe);
+        simulation.Join(Me, "a");
+        for (var round = 0; round < 12; round++)
+        {
+            creator.Random();
+            var other = new PlayerId(10 + round);
+            simulation.Join(other, "b");
+            foreach (var command in creator.Commands(other)) simulation.Enqueue(command);
+            simulation.Step();
+            var worn = wardrobe.OwnOutfit(other);
+            Check.That(creator.Worn().All(w => worn.GetValueOrDefault(w.Key) == w.Value), $"round {round}: the game differs from the preview");
+        }
+        Check.That(!wardrobe.Created(Me, Hero.Tammo), "someone else was made");
+    }
+
+    [Test]
+    public static void TheMadeLookTravelsWithAGuest()
+    {
+        var catalog = Catalog();
+        WardrobeSystem Game(out Simulation simulation)
+        {
+            var wardrobe = new WardrobeSystem(catalog, new EmptyWallet(), () => 1);
+            simulation = new Simulation();
+            simulation.Add(wardrobe);
+            simulation.Join(Me, "a");
+            return wardrobe;
+        }
+
+        var home = Game(out var own);
+        var creator = new Creator(catalog) { Hero = Hero.Anita };
+        creator.Set("haarkleur", "roze");
+        foreach (var command in creator.Commands(Me)) own.Enqueue(command);
+        own.Step();
+
+        var host = Game(out _);
+        Gde.Linked.Multiplayer.Carried.Unpack(Gde.Linked.Multiplayer.Carried.Pack(own.Save(), Me), Me, [host]);
+        Check.Equal(home.OutfitCode(Me), host.OutfitCode(Me));
+        Check.Equal(home.AppearanceCode(Me), host.AppearanceCode(Me));
+    }
+
+    [Test]
+    public static void CreatorHasATextForEveryChoice()
+    {
+        var catalog = Catalog();
+        var keys = RulesSource.Texts().Select(t => t.Key).ToHashSet();
+        var creator = new Creator(catalog);
+        foreach (var field in catalog.Appearance.Fields)
+        {
+            var options = creator.Options(field.Id);
+            if (options.Length < 2) continue;
+            Check.That(keys.Contains($"wardrobe.appearance.field.{field.Id}"), field.Id);
+            // colours are swatches, their names are read out as help
+            foreach (var o in options) Check.That(keys.Contains($"wardrobe.appearance.{field.Id}.{o.Id}"), $"{field.Id}.{o.Id}");
+        }
     }
 }
 public static class UiFirstStepTests

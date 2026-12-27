@@ -98,6 +98,7 @@ public partial class Main
         _streamer.Reach = settings.ViewDistance switch { ViewDistance.Near => 0.6, ViewDistance.Far => 1.5, _ => 1 };
         if (_combat is not null) (_combat.Fov, _combat.Shake, _combat.AutoAim) = (_fov, _shake, settings.AutoAim);
         _session.Pedestrians.StreetDensity = _session.Traffic.StreetDensity = settings.StreetShare;
+        Gde.Football.Director.Cuts = settings.FootballCuts;
     }
 
     private void ToggleFirstPerson()
@@ -111,6 +112,19 @@ public partial class Main
         new(Me, throttle, Handling.Steer(steer, family, _options), brake, arm, bucket, Sprint: Held("vehicle_boost"),
             Assist: Handling.Assist(family, _options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard),
             Trick: Held("vehicle_trick"));
+
+    private (Gde.Core.PlayerId Player, bool Shops, bool Doors, bool Online)? _access;
+
+    // "Winkels open" and "Deuren open" are this player's own: told to the world once, and again after joining
+    private void FollowAccess()
+    {
+        var wanted = (Me, _options.ShopsAlwaysOpen, _options.AllDoorsOpen, _lan is { Online: true });
+        if (_access == wanted || _session.Simulation.Find(Me) is null) return;
+        _access = wanted;
+        // here as well, so that a guest's prompt at the door agrees with the host
+        _session.Interiors.SetAccess(Me, wanted.ShopsAlwaysOpen, wanted.AllDoorsOpen);
+        Send(new Gde.Interiors.SetDoorAccess(Me, wanted.ShopsAlwaysOpen, wanted.AllDoorsOpen));
+    }
 
     // "Schakelen": told once per vehicle, so the gearbox key stays in charge after that
     private void FollowGears()

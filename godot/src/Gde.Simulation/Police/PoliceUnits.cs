@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.World;
+using Gde.Traffic;
 using Rules = Gde.Police.PoliceRules;
 
 namespace Gde.Police;
@@ -377,6 +378,13 @@ public sealed partial class PoliceSystem
             else wanted = Math.Clamp((targetInVehicle ? theirs : 7) + 2 + distance * 0.06, Math.Min(10, top * 0.92), top * 0.92);
             if (!file.Searching && !targetInVehicle && distance <= FootStop) wanted = 0;
             wanted = Math.Clamp(wanted, 0, ramming ? theirs + u.RamBoost : top);
+        }
+        // a chase goes through a red light, but not through a closing level crossing
+        if (!onFoot && u.Kind != PoliceUnitKind.Helicopter && Crossings is { } crossings)
+        {
+            double cos = Math.Cos(u.Heading), sin = Math.Sin(u.Heading), brake = 4 + u.Speed * u.Speed / 18;
+            foreach (var ahead in (ReadOnlySpan<double>)[4, (4 + brake) / 2, brake])
+                if (CrossingGate.Entering(crossings, u.Position.X, u.Position.Y, u.Position.X + cos * ahead, u.Position.Y + sin * ahead)) wanted = 0;
         }
         var change = wanted - u.Speed;
         var rate = change > 0 ? (onFoot ? 8 : Rules.Acceleration(file.Stars)) : 9;

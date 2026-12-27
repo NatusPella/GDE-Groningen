@@ -1,4 +1,5 @@
-# De Godot-port (godot/): C# bouwen en de tests draaien, alleen voor godot/main en pull requests daarheen.
+# De Godot-port (godot/): C# bouwen, de tests en de goedkope repocontroles, voor pull requests naar main en godot/main,
+# pushes naar godot/main en als onderdeel van godot-release.yml.
 # Zonder GDE_WORLD: de wereld staat niet in git, dus de wereldtests slaan zichzelf over.
 # Godot zelf is niet nodig: Godot.NET.Sdk en GodotSharp komen hier van nuget.org (lokaal uit de Godot-installatie,
 # via godot/nuget.config dat niet in git staat). Eén Linux-job (docs/ACTIONS.md, "Limieten en beleid").
@@ -6,10 +7,12 @@ name: Godot
 
 on:
   push:
-    branches: ['godot/main']
+    # ci/godot-test-*: proefbranch om deze workflow te draaien zonder pull request
+    branches: ['godot/main', 'ci/godot-test-*']
   pull_request:
-    branches: ['godot/main']
+    branches: [main, 'godot/main']
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -22,21 +25,31 @@ jobs:
   godot:
     name: Bouwen en testen
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
     steps:
+      # volledige geschiedenis: de geheimenscan leest alle commits
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
 
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
 
-      - name: Scripts nakijken
-        run: for f in godot/scripts/*.sh; do bash -n "$f" || exit 1; done
+      - name: Repocontroles
+        run: |
+          node scripts/secrets_scan.mjs --require-history
+          node scripts/spec_check.mjs
+          node scripts/godot_workflow_test.mjs
+          for f in godot/scripts/*.sh; do bash -n "$f" || exit 1; done
 
       - name: Bouwen
         run: dotnet build godot/Gde.slnx

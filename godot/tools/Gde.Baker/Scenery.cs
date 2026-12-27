@@ -8,11 +8,13 @@ internal sealed record Shop(double X, double Y, string Kind, string Name);
 /// <summary>The front of a shop of one type (winkelkit.js): its sign colour, awning and what stands outside.</summary>
 internal sealed record ShopLook(string Kind, int Sign, int? Awning, string Outside);
 
-internal sealed record SignType(string Shape, float Width, float Height, int Background, int Rim);
+/// <summary>The front of a board as flat triangles and lines of text, in metres from its middle (sign_faces.mjs).</summary>
+internal sealed record SignArt(List<(int Colour, Vector2[] Triangles)> Layers, List<(int Colour, string Text, float X, float Y, float Size, float MaxWidth)> Texts);
+internal sealed record SignType(string Shape, float Width, float Height, SignArt Art);
 internal sealed record TrafficSign(double X, double Y, float Angle, float Clear, string Id);
 internal sealed record PlaceBoard(double X, double Y, float Angle, string Name, bool Leaving);
-internal sealed record PostPanel(float Degrees, List<(string Name, double Km)> Lines);
-internal sealed record Post(double X, double Y, float Angle, List<PostPanel> Panels);
+/// <summary>A routed signpost: where it stands, the direction of travel it is read from, and its board.</summary>
+internal sealed record Post(double X, double Y, float Angle, float Width, float Height, SignArt Art);
 internal sealed record Marina(string Name, List<double[]> Fingers, List<(double X, double Y, float Angle, string Kind)> Berths);
 internal sealed record Decor(string Kind, double X, double Y, float Angle);
 /// <summary>One piece of street detail or clutter (street_export.mjs): height above the ground, yaw and scale as of an instance.</summary>
@@ -69,14 +71,22 @@ internal sealed class Scenery
         foreach (var k in root.GetProperty("kinds").EnumerateArray()) scenery._looks.Add(new ShopLook(k.GetProperty("kind").GetString()!, k.GetProperty("sign").GetInt32(),
             k.TryGetProperty("awning", out var awning) && awning.ValueKind == JsonValueKind.Number ? awning.GetInt32() : null,
             k.TryGetProperty("outside", out var outside) ? outside.GetString()! : "bord"));
+        static SignArt Art(JsonElement e) => new(
+            e.GetProperty("layers").EnumerateArray().Select(l =>
+            {
+                var v = l[1].EnumerateArray().Select(F).ToArray();
+                var triangles = new Vector2[v.Length / 2];
+                for (var i = 0; i < triangles.Length; i++) triangles[i] = new Vector2(v[i * 2], v[i * 2 + 1]);
+                return (Colour(l[0].GetString()!), triangles);
+            }).ToList(),
+            e.GetProperty("texts").EnumerateArray().Select(t => (Colour(t[0].GetString()!), t[1].GetString()!, F(t[2]), F(t[3]), F(t[4]), F(t[5]))).ToList());
         foreach (var t in root.GetProperty("catalog").EnumerateObject())
-            scenery.Types[t.Name] = new SignType(t.Value.GetProperty("shape").GetString()!, F(t.Value.GetProperty("w")) / 1000, F(t.Value.GetProperty("h")) / 1000,
-                Colour(t.Value.GetProperty("bg").GetString()!), Colour(t.Value.GetProperty("rim").GetString()!));
+            scenery.Types[t.Name] = new SignType(t.Value.GetProperty("shape").GetString()!, F(t.Value.GetProperty("w")) / 1000, F(t.Value.GetProperty("h")) / 1000, Art(t.Value));
 
         var signs = root.GetProperty("signs").EnumerateArray().Select(s => new TrafficSign(D(s[0]), D(s[1]), F(s[2]), F(s[3]), s[4].GetString()!)).ToList();
         var places = root.GetProperty("places").EnumerateArray().Select(s => new PlaceBoard(D(s[0]), D(s[1]), F(s[2]), s[3].GetString()!, s[4].GetInt32() != 0)).ToList();
-        var posts = root.GetProperty("boards").EnumerateArray().Select(b => new Post(D(b[0]), D(b[1]), F(b[2]),
-            b[3].EnumerateArray().Select(p => new PostPanel(F(p[0]), p[1].EnumerateArray().Select(l => (l[0].GetString()!, D(l[1]))).ToList())).ToList())).ToList();
+        var posts = root.GetProperty("boards").EnumerateArray().Select(b => new Post(D(b.GetProperty("x")), D(b.GetProperty("y")), F(b.GetProperty("a")),
+            F(b.GetProperty("w")), F(b.GetProperty("h")), Art(b))).ToList();
         var marinas = root.GetProperty("marinas").EnumerateArray().Select(m => new Marina(m.GetProperty("name").GetString()!,
             m.GetProperty("fingers").EnumerateArray().Select(f => f.EnumerateArray().Select(D).ToArray()).ToList(),
             m.GetProperty("berths").EnumerateArray().Select(b => (D(b[0]), D(b[1]), F(b[2]), b[3].GetString()!)).ToList())).ToList();

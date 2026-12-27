@@ -8,6 +8,10 @@ public sealed partial class PedestrianSystem
     private const double FarThink = 80;
     private const int FarStride = 6;
     private const double RouteStopEvery = 75;
+    private const double KerbSight = 1.6;
+
+    /// <summary>Lights and level crossings; null when nothing makes a walker wait.</summary>
+    public IPedestrianGate? Gate { get; set; }
 
     private int _plansLeft;
 
@@ -100,6 +104,12 @@ public sealed partial class PedestrianSystem
             _stopAt[i] = context.Tick + Ticks(RouteStopEvery * (0.4 + 1.2 * context.Random.NextDouble()));
             var roll = context.Random.Below(3);
             Stand(i, roll == 0 ? Pose.Phone : roll == 1 ? Pose.LookAround : Pose.Wait, 4 + context.Random.NextDouble() * 6, context);
+            return;
+        }
+        // wait at the kerb for a green man, or for the barriers to go up
+        if (Gate is { } gate && gate.MustWait(_x[i], _y[i], _x[i] + Math.Cos(_heading[i]) * KerbSight, _y[i] + Math.Sin(_heading[i]) * KerbSight))
+        {
+            _pose[i] = Pose.Wait;
             return;
         }
         Follow(i, speed, dt, context);

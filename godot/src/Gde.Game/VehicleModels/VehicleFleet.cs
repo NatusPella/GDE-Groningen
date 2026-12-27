@@ -11,6 +11,19 @@ public interface IFleetWatcher
     void See(long id, VehicleSpec spec, double x, double y, double up, double heading, VehicleLights lights);
 }
 
+/// <summary>Who is on a two wheeler: the look follows from this, so every screen shows the same rider.</summary>
+/// <param name="Seed">A passer-by of the street.</param>
+/// <param name="Player">A player (dressed from their own wardrobe), or 0.</param>
+public readonly record struct RiderWho(int Seed, int Player = 0, bool Police = false);
+
+/// <summary>Draws the people on the two wheelers of a fleet; the fleet then draws the vehicles without anybody on them.</summary>
+public interface IRiderSink
+{
+    /// <param name="at">The vehicle on screen, in scene space.</param>
+    /// <param name="spin">How far the wheels have turned, in radians; the pedals go at half of it.</param>
+    void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who);
+}
+
 /// <summary>
 /// Draws any mix of moving vehicles: one multimesh per model and level of detail, smoothed between two simulation ticks.
 /// <para>Per tick: <see cref="Begin"/>, then <see cref="Set"/> for everything that exists. Per frame: <see cref="Draw"/>.</para>
@@ -21,10 +34,14 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     public float FarDistance { get; set; } = 90;
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
+    /// <summary>Draws the riders nearby as people; without it, and farther away, the baked rider of the model is used.</summary>
+    public IRiderSink? Riders { get; set; }
+    /// <summary>Beyond this distance a rider is part of the vehicle mesh; people are not drawn farther than this either.</summary>
+    public const float RiderDistance = 165;
     // farther behind the camera than the longest vehicle with trailer reaches
     private const float Behind = 20;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Tilt, int Loose, bool Doors);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Tilt, int Loose, bool Doors, float Size, RiderWho Who);
 
     private sealed class Batch
     {
@@ -53,8 +70,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="speed">Metres per second, turns the wheels; a plane or helicopter rotor turns while <paramref name="speed"/> is not 0.</param>
     /// <param name="steer">Front wheel angle in radians, positive to the left.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
-        VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float tilt = 0, int loose = 0, bool doors = false) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, tilt, loose, doors);
+        VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float tilt = 0, int loose = 0, bool doors = false, float size = 1,
+        RiderWho who = default) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, tilt, loose, doors, size, who);
 
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
@@ -67,7 +85,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             var spec = catalog[state.Model];
             if (spec.Family == VehicleFamily.Boat) continue;
             var tall = spec.Family is VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor or VehicleFamily.Trailer;
-            into[count++] = new Solid(state.Position.X, state.Position.Y, state.Heading, spec.Length / 2, spec.Radius,
+            into[count++] = new Solid(state.Position.X, state.Position.Y, state.Heading, spec.Length / 2 * state.Size, spec.Radius * state.Size,
                 state.Position.Height, state.Position.Height + (tall ? 2.8 : 1.6));
         }
         return count;
@@ -108,7 +126,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (distance > shadows * shadows && (at - camera).Dot(forward) < -Behind) continue;
 
             var spec = catalog[now.Model];
-            var batch = BatchFor(spec, now.Rider, distance > far ? VehicleLod.Far : VehicleLod.Near);
+            var people = now.Rider && Riders is not null && distance < RiderDistance * RiderDistance;
+            var batch = BatchFor(spec, now.Rider && !people, distance > far ? VehicleLod.Far : VehicleLod.Near);
             var turned = _spin.GetValueOrDefault(id);
             if (!spec.Flies) turned += (float)(now.Speed * delta) / Models.WheelRadius(spec);
             else if (now.Speed != 0) turned += (float)delta * 24;
@@ -121,17 +140,18 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (ajar > 0) _ajarNext[id] = ajar;
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
-            var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), at);
-                // a trick turns about the wheel that stays on the road
-                if (now.Tilt != 0)
-                {
-                    var pivot = new Vector3(0, 0.33f, now.Tilt > 0 ? -0.55f : 0.55f);
-                    pose *= new Transform3D(Basis.Identity, pivot) * new Transform3D(new Basis(Vector3.Right, -now.Tilt), Vector3.Zero)
-                        * new Transform3D(Basis.Identity, -pivot);
-                }
-                multimesh.SetInstanceTransform(batch.Count, pose);
+            var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(Vector3.One * now.Size), at);
+            // a trick turns about the wheel that stays on the road
+            if (now.Tilt != 0)
+            {
+                var pivot = new Vector3(0, 0.33f, now.Tilt > 0 ? -0.55f : 0.55f);
+                pose *= new Transform3D(Basis.Identity, pivot) * new Transform3D(new Basis(Vector3.Right, -now.Tilt), Vector3.Zero)
+                    * new Transform3D(Basis.Identity, -pivot);
+            }
+            multimesh.SetInstanceTransform(batch.Count, pose);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer, now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
+            if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
             if (distance <= far && Cargos.Open(now.Model) && Cargos.Of(now.Model, id) is var cargo && cargo != Cargo.Empty)
             {

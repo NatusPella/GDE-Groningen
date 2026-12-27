@@ -23,20 +23,28 @@ export async function create(ROOT, WORLD) {
   const meta = read('stad.json').meta;
   const provinceFile = path.join(WORLD, 'index-provincie.json');
   const province = fs.existsSync(provinceFile) ? JSON.parse(fs.readFileSync(provinceFile, 'utf8')) : null;
-  Fac.setExtraBuiltWorld((x, y) => { if (!province) return false; const [i, j] = G.tileIndexOf(x, y); const t = province.tiles[G.tileKey(i, j)]; return !!t && !!(t.flags & 4); });
+  Fac.setExtraBuiltWorld((x, y) => {
+    if (!province) return false;
+    const [i, j] = G.tileIndexOf(x, y);
+    const t = province.tiles[G.tileKey(i, j)];
+    return !!t && !!(t.flags & 4);
+  });
   Fac.initFacilities({ meta }, read('facilities.json'));
   Fac.initShopPlaces({ meta }, read('shopplaces.json'));
   setShopSpots(spotsFrom(Fac.FAC.all));
   const spots = makeSpotIndex(Fac.FAC.all);
 
-  const shapes = new Map();   // id (decimal) -> [[a0, a1, c0, c1, y0, y1, color, grp]]
-  const ids = new Map();      // key -> id
+  const shapes = new Map(); // id (decimal) -> [[a0, a1, c0, c1, y0, y1, color, grp]]
+  const ids = new Map(); // key -> id
 
   // the furniture of one item as boxes in its own frame (a across its front, c toward its front): drawing and dressing
   function shapeOf(it, pal, kind, sub, k) {
     const half = (v) => Math.round(v * 20) / 20;
-    const w = half(it.w), d = half(it.d), h = half(it.h ?? 1);
-    const color = it.color ?? pal.accent, variant = Math.abs(Math.round(it.u * 7 + it.v * 13) + k) % 3;
+    const w = half(it.w),
+      d = half(it.d),
+      h = half(it.h ?? 1);
+    const color = it.color ?? pal.accent,
+      variant = Math.abs(Math.round(it.u * 7 + it.v * 13) + k) % 3;
     const key = `${it.type}|${w}|${d}|${h}|${it.y0 ?? ''}|${color}|${pal.accent}|${it.glass ? 1 : 0}|${it.tag || ''}|${it.solid ? 1 : 0}|${kind}|${sub || ''}|${variant}`;
     let id = ids.get(key);
     if (id !== undefined) return id;
@@ -44,29 +52,45 @@ export async function create(ROOT, WORLD) {
     ids.set(key, id);
     const item = { ...it, w, d, h, u: variant * 1.7, v: variant * 2.3, face: 0 };
     const boxes = [];
-    const bx = (a0, a1, c0, c1, y0, y1, c, grp = 0) => { if (a1 - a0 > 1e-4 && c1 - c0 > 1e-4 && y1 - y0 > 1e-4) boxes.push([a0, a1, c0, c1, y0, y1, c, grp]); };
+    const bx = (a0, a1, c0, c1, y0, y1, c, grp = 0) => {
+      if (a1 - a0 > 1e-4 && c1 - c0 > 1e-4 && y1 - y0 > 1e-4) boxes.push([a0, a1, c0, c1, y0, y1, c, grp]);
+    };
     const draw = DRAW[it.type];
     if (draw) {
       const r = (n) => Math.abs(Math.sin((variant + 1) * 12.9898 + n * 78.233) * 43758.5453) % 1;
       draw({ bx, it: item, w, d, h, r, shade, fp: footprint(item), color, pal });
     }
     // the small things on it: dressLayout with the item alone, at u = v = 0 facing the door (a = u, c = -v)
-    const alone = { hall: { u0: -50, u1: 50, v0: -50, v1: 50 }, door: null, walls: [], rooms: [], items: [{ ...item, u: 0, v: 0 }] };
-    for (const b of dressLayout(alone, { kind, sub, seed: Number(id & 0xffffffffn), era: 3, detail: 'middel' })) bx(b.u0, b.u1, -b.v1, -b.v0, b.y0, b.y1, b.color, b.grp);
+    const alone = {
+      hall: { u0: -50, u1: 50, v0: -50, v1: 50 },
+      door: null,
+      walls: [],
+      rooms: [],
+      items: [{ ...item, u: 0, v: 0 }],
+    };
+    for (const b of dressLayout(alone, { kind, sub, seed: Number(id & 0xffffffffn), era: 3, detail: 'middel' }))
+      bx(b.u0, b.u1, -b.v1, -b.v0, b.y0, b.y1, b.color, b.grp);
     shapes.set(id.toString(), boxes);
     return id;
   }
 
-  const rectOfItem = (it) => { const f = footprint(it); return { u0: it.u - f.su / 2, u1: it.u + f.su / 2, v0: it.v - f.sv / 2, v1: it.v + f.sv / 2 }; };
+  const rectOfItem = (it) => {
+    const f = footprint(it);
+    return { u0: it.u - f.su / 2, u1: it.u + f.su / 2, v0: it.v - f.sv / 2, v1: it.v + f.sv / 2 };
+  };
 
   function writeLevel(w, l) {
     const { plan, L, stairs, height } = l;
-    const pal = L.palette, hall = L.hall || plan.hall;
+    const pal = L.palette,
+      hall = L.hall || plan.hall;
     w.u8(l.floor);
     w.u16(l.apt);
     w.str(l.name);
     for (const v of [hall.u0, hall.u1, hall.v0, hall.v1, height]) w.cm(v);
-    w.rgb(pal.wall); w.rgb(pal.floor); w.rgb(pal.ceil ?? 0xf4f2ee); w.rgb(pal.accent ?? 0x808080);
+    w.rgb(pal.wall);
+    w.rgb(pal.floor);
+    w.rgb(pal.ceil ?? 0xf4f2ee);
+    w.rgb(pal.accent ?? 0x808080);
     w.u8(pal.floorPattern || 0);
     w.rgb(pal.lamp ? pal.lamp.color : 0xfff1d6);
     w.u8(pal.lamp && pal.lamp.pendant ? 1 : 0);
@@ -75,7 +99,10 @@ export async function create(ROOT, WORLD) {
     for (const q of walls) for (const v of [q.u0, q.u1, q.v0, q.v1, q.h ?? height]) w.cm(v);
     const rooms = L.rooms.slice(0, 255);
     w.u8(rooms.length);
-    for (const r of rooms) { w.str(r.id); for (const v of [r.u0, r.u1, r.v0, r.v1]) w.cm(v); }
+    for (const r of rooms) {
+      w.str(r.id);
+      for (const v of [r.u0, r.u1, r.v0, r.v1]) w.cm(v);
+    }
     w.u16(L.items.length);
     L.items.forEach((it, k) => {
       w.str(it.type);
@@ -85,18 +112,44 @@ export async function create(ROOT, WORLD) {
     });
     const npc = L.npc.slice(0, 255);
     w.u8(npc.length);
-    for (const n of npc) { w.str(n.role); w.cm(n.u); w.cm(n.v); w.u8((n.face & 3) | (n.pose === 'sit' ? 4 : 0) | (STAFF.has(n.role) ? 8 : 0)); }
+    for (const n of npc) {
+      w.str(n.role);
+      w.cm(n.u);
+      w.cm(n.v);
+      w.u8((n.face & 3) | (n.pose === 'sit' ? 4 : 0) | (STAFF.has(n.role) ? 8 : 0));
+    }
     w.u16(L.use.length);
-    for (const s of L.use) { w.str(s.id); w.cm(s.u); w.cm(s.v); w.cm(s.r ?? 1); w.u16(s.number || 0); w.str(s.name || ''); }
+    for (const s of L.use) {
+      w.str(s.id);
+      w.cm(s.u);
+      w.cm(s.v);
+      w.cm(s.r ?? 1);
+      w.u16(s.number || 0);
+      w.str(s.name || '');
+    }
     const lamps = L.lamps.slice(0, 255);
     w.u8(lamps.length);
-    for (const [u, v] of lamps) { w.cm(u); w.cm(v); }
+    for (const [u, v] of lamps) {
+      w.cm(u);
+      w.cm(v);
+    }
     // the small things of the room itself: shoes by the door, pots on the sills, a rug, boxes in a garage
     const wins = l.floor ? null : facadeWindows(plan.hall, plan.door, plan.windows, plan.doorC);
     const bare = { ...L, hall, items: [], walls: [...L.walls, ...L.items.filter((it) => it.solid).map(rectOfItem)] };
-    const room = dressLayout(bare, { kind: plan.kind, sub: plan.sub, seed: (plan.seed ^ l.floor) >>> 0, era: plan.era || 0, detail: 'middel', wins }).slice(0, 255);
+    const room = dressLayout(bare, {
+      kind: plan.kind,
+      sub: plan.sub,
+      seed: (plan.seed ^ l.floor) >>> 0,
+      era: plan.era || 0,
+      detail: 'middel',
+      wins,
+    }).slice(0, 255);
     w.u8(room.length);
-    for (const b of room) { for (const v of [b.u0, b.u1, b.v0, b.v1, b.y0, b.y1]) w.cm(v); w.rgb(b.color); w.u8(b.grp); }
+    for (const b of room) {
+      for (const v of [b.u0, b.u1, b.v0, b.v1, b.y0, b.y1]) w.cm(v);
+      w.rgb(b.color);
+      w.u8(b.grp);
+    }
     w.u8(stairs ? 1 : 0);
     if (stairs) for (const v of [stairs.u0, stairs.u1, stairs.vBot, stairs.vRamp, stairs.vTop, stairs.rise]) w.cm(v);
   }
@@ -118,7 +171,15 @@ export async function create(ROOT, WORLD) {
       for (const door of doors) {
         const a = flat.apartmentPlan(plan, f, door, doors.length);
         if (!a) continue;
-        list.push({ plan: a, L: a.layout, floor: f, apt: door.number, name: door.name || '', stairs: null, height: a.height });
+        list.push({
+          plan: a,
+          L: a.layout,
+          floor: f,
+          apt: door.number,
+          name: door.name || '',
+          stairs: null,
+          height: a.height,
+        });
         counts.apartments = (counts.apartments || 0) + 1;
       }
     }
@@ -128,13 +189,23 @@ export async function create(ROOT, WORLD) {
   function record(plan, counts) {
     const w = new Writer();
     const f = plan.frame;
-    w.str(plan.kind); w.str(plan.sub || ''); w.str(plan.label || ''); w.str(plan.info || '');
+    w.str(plan.kind);
+    w.str(plan.sub || '');
+    w.str(plan.label || '');
+    w.str(plan.info || '');
     w.u32(plan.seed);
     for (const v of [f.ox, f.oy, f.tx, f.ty, f.nx, f.ny]) w.f64(v);
-    w.cm(plan.door.w); w.cm(plan.door.h);
+    w.cm(plan.door.w);
+    w.cm(plan.door.h);
     const wins = facadeWindows(plan.hall, plan.door, plan.windows, plan.doorC).slice(0, 255);
     w.u8(wins.length);
-    for (const q of wins) { w.cm(q.u0); w.cm(q.u1); w.cm(q.sill); w.cm(q.top); w.u8(q.shop ? 1 : 0); }
+    for (const q of wins) {
+      w.cm(q.u0);
+      w.cm(q.u1);
+      w.cm(q.sill);
+      w.cm(q.top);
+      w.u8(q.shop ? 1 : 0);
+    }
     const levels = levelsOf(plan, counts);
     w.u16(levels.length);
     for (const l of levels) writeLevel(w, l);
@@ -146,8 +217,11 @@ export async function create(ROOT, WORLD) {
   const idOf = (p) => BigInt.asUintN(64, (cm(p[0]) << 32n) | BigInt.asUintN(32, cm(p[1])));
 
   function tile(index, key, counts) {
-    const out = [], seen = new Set();
-    const bump = (k) => { counts[k] = (counts[k] || 0) + 1; };
+    const out = [],
+      seen = new Set();
+    const bump = (k) => {
+      counts[k] = (counts[k] || 0) + 1;
+    };
     for (const t of loadTiles(WORLD, index, [key]).values()) {
       for (const b of t.buildings) {
         if (!b.pts || b.pts.length < 4) continue;
@@ -159,7 +233,10 @@ export async function create(ROOT, WORLD) {
           buildBuildingMesh(b); // decides the front door (b.entrance)
           const spot = b.entrance ? spotFor(spots, b.pts, b.entrance, 4) : null;
           const plan = planInterior(b, { spot });
-          if (!plan.ok) { bump(`no:${plan.why}`); continue; }
+          if (!plan.ok) {
+            bump(`no:${plan.why}`);
+            continue;
+          }
           out.push([id, record(plan, counts)]);
           bump('enterable');
           bump(`kind:${plan.kind}${plan.sub ? `/${plan.sub}` : ''}`);

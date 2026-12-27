@@ -14,7 +14,15 @@ public static class GamePaths
     public static string Root => _root ??= Find();
 
     /// <summary>Audio, models, fonts and the JSON files shared with the JavaScript game.</summary>
-    public static string Assets => Packaged ? Path.Combine(Root, "game") : Path.Combine(Root, "..", "game");
+    public static string Assets => Shared("game");
+
+    /// <summary>A folder of the repository that a package holds next to data-src/.</summary>
+    public static string Shared(string folder)
+    {
+        // Root first: looking for it sets Packaged
+        var root = Root;
+        return Packaged ? Path.Combine(root, folder) : Path.Combine(root, "..", folder);
+    }
 
     public static bool Packaged { get; private set; }
 

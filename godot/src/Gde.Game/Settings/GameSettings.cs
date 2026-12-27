@@ -44,6 +44,14 @@ public sealed record GameSettings
     public bool HelpOffer { get; init; } = true;
     /// <summary>The short films of career moments.</summary>
     public bool CareerFilms { get; init; } = true;
+    /// <summary>Small arrows in the world over the next turns of the route.</summary>
+    public bool RouteArrows { get; init; } = true;
+    /// <summary>Camera cuts in a football match (game/js/footballcam.js).</summary>
+    public Gde.Football.CameraCuts FootballCuts { get; init; } = Gde.Football.CameraCuts.DeadBall;
+    /// <summary>Shops, cafés and offices are open day and night, for this player.</summary>
+    public bool ShopsAlwaysOpen { get; init; }
+    /// <summary>The homes of others open without ringing, for this player (accessibility).</summary>
+    public bool AllDoorsOpen { get; init; }
     /// <summary>Explanation cards for new players, and the ones already seen (ids, comma separated).</summary>
     public bool Lessons { get; init; } = true;
     public string SeenLessons { get; init; } = "";
@@ -172,6 +180,7 @@ public sealed record GameSettings
         SeenLessons = SeenLessons ?? "",
         SeenNews = SeenNews ?? "",
         StreetDensity = Known(StreetDensity, StreetDensity.Busy),
+        FootballCuts = Known(FootballCuts, Gde.Football.CameraCuts.DeadBall),
         UiScale = Clamp(UiScale, MinScale, MaxScale, 1),
         HudMargin = Enum.IsDefined(HudMargin) ? HudMargin : HudMargin.Normal,
         Hud = Enum.IsDefined(Hud) ? Hud : HudMode.Slim,

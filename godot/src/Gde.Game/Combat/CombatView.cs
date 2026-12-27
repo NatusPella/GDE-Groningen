@@ -224,6 +224,9 @@ public partial class CombatView : Node
             case NpcHit npc when _around.TryLocate(npc.Target, out var where):
                 _effects.BodyHit(where, npc.DirX, npc.DirY, _options.ShowGore, npc.Lethal);
                 break;
+            case Gde.Wildlife.AnimalRunOver { Again: false } animal:
+                _effects.BodyHit(animal.Where, Math.Cos(animal.Heading), Math.Sin(animal.Heading), _options.ShowGore, animal.Small);
+                break;
             case Gde.Pedestrians.PedestrianRunOver run:
                 _effects.BodyHit(run.Where, run.DirX, run.DirY, _options.ShowGore && run.Speed >= Gde.Pedestrians.PedestrianSystem.FlingSpeed, run.Dead);
                 break;

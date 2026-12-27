@@ -100,6 +100,20 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         v.Pitch = v.VerticalSpeed = 0;
     }
 
+    // a race started over (R held): back on the start, standing still
+    private void Replace(Gde.Activities.ActivityRestarted again, SimContext context)
+    {
+        if (VehicleOf(again.Player) is { } v && v.SeatOf(again.Player) == 0)
+        {
+            (v.X, v.Y, v.Z, v.Heading) = (again.At.X, again.At.Y, again.At.Height, again.Heading);
+            (v.Speed, v.DriftX, v.DriftY, v.Spin, v.VerticalSpeed, v.Hop, v.HopSpeed) = (0, 0, 0, 0, 0, 0, 0);
+        }
+        else if (context.Find(again.Player) is { } walker)
+        {
+            walker.Position = again.At;
+        }
+    }
+
     public void Handle(ICommand command, SimContext context)
     {
         if (HandleControls(command, context)) return;
@@ -117,6 +131,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     public void On(IEvent happened, SimContext context)
     {
+        if (happened is Gde.Activities.ActivityRestarted again) Replace(again, context);
         if (happened is VehicleStruck struck) Shot(struck, context);
         if (happened is Gde.Police.PoliceShotHit bullet && VehicleOf(bullet.Player) is { } hit)
             Shot(new VehicleStruck(bullet.Player, hit.Id, bullet.Damage * Gde.Police.PoliceRules.ShotVehicleScale), context);

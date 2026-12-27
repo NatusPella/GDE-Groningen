@@ -189,6 +189,7 @@
   "input.action.business_toggle": "Bedrijven",
   "input.action.craft_engine": "Motor starten",
   "input.action.craft_gear": "Landingsgestel",
+  "input.action.craft_lights": "Landingslicht",
   "input.action.craft_up": "Neus omlaag",
   "input.action.craft_down": "Neus omhoog",
   "input.action.craft_left": "Draaien links",

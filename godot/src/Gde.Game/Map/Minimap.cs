@@ -220,7 +220,7 @@ public partial class Minimap : Control
     private string Above()
     {
         if (_state.Map is null) return _texts[new TextKey("map.loading")];
-        if (_state.Tracker is not { Route: { } } tracker || _state.TurnCount == 0 || _state.Turns[0] is var turn && turn.Metres > 300)
+        if (_state.Tracker is not { Route: { } } tracker || _state.TurnShownAbove || _state.Mode == TravelMode.Foot || _state.TurnCount == 0 || _state.Turns[0] is var turn && turn.Metres > 300)
             return _areaShown > 0 ? _label : "";
         var key = turn.Kind switch { TurnKind.Left => "map.turn.left", TurnKind.Right => "map.turn.right", TurnKind.SharpLeft => "map.turn.sharp_left", _ => "map.turn.sharp_right" };
         if (turn.Metres != _turnMetres || key != _turnKey)

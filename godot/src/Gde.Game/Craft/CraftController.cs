@@ -1,3 +1,4 @@
+using Gde.Aviation;
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Map;
@@ -20,6 +21,7 @@ public partial class CraftController : Node3D
     private readonly ChaseCamera _camera = new();
     private readonly CraftHud _hud;
     private readonly CraftView _view = new();
+    private readonly AviationView _air = new();
     private int _cursor;
     private bool _menu;
     private EntityId? _flown;
@@ -38,6 +40,7 @@ public partial class CraftController : Node3D
     public override void _Ready()
     {
         AddChild(_view);
+        AddChild(_air);
         AddChild(_hud);
     }
 
@@ -48,6 +51,11 @@ public partial class CraftController : Node3D
 
     /// <summary>The controller owns camera and keys while this is true: the game must not walk or drive.</summary>
     public bool Active => _menu || Craft is not null || Balloon is not null;
+
+    /// <summary>The player's own waypoint and how dark it is (0..1): the air line, the rings and the lights follow them.</summary>
+    public Func<WorldPos?>? Waypoint { get; set; }
+
+    public Func<double>? Night { get; set; }
 
     public bool Assist { get => _input.Assist; set => _input.Assist = value; }
 
@@ -74,6 +82,9 @@ public partial class CraftController : Node3D
     {
         switch (happened)
         {
+            case LandingGraded g when g.Player == _me: _hud.Landing(g); break;
+            case ExamJudged x when x.Player == _me: _hud.Exam(x); break;
+            case LandingLightSwitched l when l.Player == _me: _hud.Say(new TextKey(l.On ? "aviation.light.on" : "aviation.light.off")); break;
             case CraftNotice n when n.Player == _me: _hud.Say(n.Text, n.Value); break;
             case LessonSaid s when s.Player == _me: _hud.Say(s.Text, s.Value); break;
             case FlightDutySaid s when s.Player == _me: _hud.Say(s.Text); break;
@@ -125,6 +136,7 @@ public partial class CraftController : Node3D
         // in a boat or aircraft E and Q are the rudder: getting out is F
         if (Craft is not null)
         {
+            if (Craft.Spec.Family != VehicleFamily.Boat && Is("craft_lights")) { _send(new ToggleLandingLight(_me)); return true; }
             if (Is("vehicle_use")) { _send(new ExitVehicle(_me)); return true; }
             return interact || Is("vehicle_radio_prev");
         }
@@ -144,6 +156,12 @@ public partial class CraftController : Node3D
         if (_leg is { } duty && lesson is null) _hud.Duty(duty, at.X, at.Y);
         else _hud.Board(lesson, at.X, at.Y);
         _view.Gate(_leg, originX, originY);
+        var night = Night?.Invoke() ?? 0;
+        var flown = Craft is { Spec.Family: VehicleFamily.Plane or VehicleFamily.Helicopter, Wrecked: false } aircraft ? aircraft : null;
+        var goal = flown is { OnGround: false } ? Waypoint?.Invoke() : null;
+        _air.Sync(_craft, flown, goal, _leg, night, originX, originY);
+        _hud.AircraftState(flown, _craft.Aviation, night);
+        _hud.Guide(flown, goal, _leg);
         if (Balloon is { } b) _hud.Balloon(b);
         else _hud.Instruments(Craft is { } v ? Instruments.Of(v, _craft.World.GroundHeight(v.X, v.Y), _input.Flaps, _input.Gear) : null);
         _hud.Prompt(CanStartDuty ? new TextKey("craft.duty.prompt")

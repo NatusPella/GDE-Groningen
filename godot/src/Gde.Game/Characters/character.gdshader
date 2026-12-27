@@ -12,6 +12,7 @@ uniform int neck_bone;
 uniform int head_bone;
 uniform vec3 neck_bind;
 uniform vec3 abdomen_bind;
+uniform float head_scale = 1.0;
 
 // CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (0 as is, 1 skin, 2 hair,
 // 3 clothing colour, 4 eyelid, 5 mouth: there CUSTOM2.r is the height below the upper edge of the plate, 6 a darker
@@ -93,6 +94,10 @@ void vertex() {
 	if (head_share > 0.0 && gaze != 0.0) {
 		vec3 neck = (mixed_bone(neck_bone, rows, share, upper_row, upper, carried) * vec4(neck_bind, 1.0)).xyz;
 		moved = turned(moved, neck, vec3(0.0, 1.0, 0.0), -gaze * head_share);
+	}
+	if (head_scale != 1.0 && head_share > 0.0) {
+		vec3 neck = (mixed_bone(neck_bone, rows, share, upper_row, upper, carried) * vec4(neck_bind, 1.0)).xyz;
+		moved = neck + (moved - neck) * mix(1.0, head_scale, head_share);
 	}
 	if (stoop && trunk_share > 0.0) {
 		vec3 waist = (mixed_bone(abdomen_bone, rows, share, upper_row, upper, carried) * vec4(abdomen_bind, 1.0)).xyz;

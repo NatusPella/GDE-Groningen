@@ -1,3 +1,4 @@
+using Gde.Aviation;
 using Gde.Core;
 using Gde.Vehicles;
 
@@ -11,7 +12,11 @@ public sealed class CraftModule
         (Data, Vehicles, World) = (data, vehicles, world);
         Berths = new BerthSystem(data.Berths, vehicles, world);
         School = new FlightSchoolSystem(data, vehicles, world, wallet);
-        Duty = new FlightDutySystem(data.Strips, vehicles, wallet) { Busy = player => School.LessonOf(player) is not null };
+        Aviation = new AviationSystem([.. data.Strips.Select(s => new AirStrip(s.Id, s.X, s.Y, s.Heading, s.Length, s.Width))], vehicles, world, wallet)
+        {
+            Excluded = School.Flies,
+        };
+        Duty = new FlightDutySystem(data.Strips, vehicles, wallet) { Busy = player => School.LessonOf(player) is not null, Aviation = Aviation };
         Balloons = new BalloonSystem(data.BalloonSites, world.GroundHeight, wallet);
         var field = data.Strips[0];
         // the winch at the start of the strip, the tower beside it
@@ -27,6 +32,7 @@ public sealed class CraftModule
     public FlightSchoolSystem School { get; }
     public BalloonSystem Balloons { get; }
     public FlightDutySystem Duty { get; }
+    public AviationSystem Aviation { get; }
     public GliderSystem Gliders { get; }
     public PigeonSystem Pigeons { get; }
     public AtcSystem Atc { get; }
@@ -41,6 +47,7 @@ public sealed class CraftModule
         simulation.Add(module.Gliders);
         simulation.Add(module.Pigeons);
         simulation.Add(module.Atc);
+        simulation.Add(module.Aviation);
         return module;
     }
 }

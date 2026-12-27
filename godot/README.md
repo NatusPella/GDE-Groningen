@@ -72,6 +72,10 @@ Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond geb
 grondkleur uit de luchtfoto, als de wereld die heeft (BLOB `gk1`, gezet door `scripts/world/groundcolor_bake.mjs`;
 de gepinde stadstegels hebben hem standaard niet).
 
+Gras, weides en akkers krijgen hun detail in de shader (`Nature/ground.gdshaderinc`: pollen en sprieten, sloten en
+trekkersporen, voren langs het perceel). Rond het camerapunt staan de gewassen als planten, tot 280 m als bosjes
+(`CropMeshes.Mass`); graan en mais staan de hele zomer hoog.
+
 De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
 het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
 (onderdeel van `bake.sh`) schrijft ze naar `data/interiors`. Zonder die map plant de port eenvoudiger eigen kamers.
@@ -114,7 +118,7 @@ godot/scripts/visual_test.sh     # speelt op een paar plekken en bewaart scherma
 ```
 
 Zonder gebouwde wereld worden de wereldtests overgeslagen. GitHub Actions (`.github/workflows/godot.yml`)
-bouwt en test `godot/main` en pull requests daarheen, ook zonder wereld: wereld-, duur- en budgettests
+bouwt en test `godot/main` en pull requests naar `main` en `godot/main`, zonder wereld: wereld-, duur- en budgettests
 draaien dus alleen lokaal. De beeldtest oordeelt niet over het beeld; bekijk de plaatjes in `reports/visual`.
 Netwerktests over echte sockets staan in `src/Gde.Game/Multiplayer/Test/`.
 
@@ -152,10 +156,17 @@ Voor een geëxporteerd programma is meer nodig dan dit script, en dat haalt het 
   voor `osx-x64` (de universele macOS-versie), `win-x64` en `linux-x64` moet nuget.org erbij;
 - de macOS-versie maak je op een Mac; het script ondertekent ad hoc, zonder notarisatie.
 
-Nog niet gedraaid: de scripts op Windows en Linux, en een echte export op welk platform dan ook.
+Elk pakket heeft in `gde/licenses/` de licentieteksten (spel, lettertypen, Phosphor, .NET, onderdelen van derden in
+Godot, de registers van geluiden en modellen; `scripts/licenses.sh`). De aftiteling in het spel toont ze.
 
-Er is nog geen releaseketen voor de Godot-game: geen bouw in Actions, geen releasegate, geen notarisatie,
-geen Android-preset en geen Steam. Uitgeven gebeurt alleen door de coördinator en de eigenaar.
+In GitHub Actions maakt `godot-pakket.yml` de pakketten voor Windows, Linux en macOS, met een rookproef zonder venster
+op Linux; `godot-beelden.yml` maakt screenshots (`scripts/shots.sh`, nooit op een pc waar iemand werkt) en
+`godot-release.yml` brengt een pre-release uit op een tag `godot-vX.Y.Z`. Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
+"Godot-port".
+
+Nog niet gedraaid: de scripts op Windows, de releaseworkflow, en de pakketten zijn nog niet op een echt scherm gestart.
+Er is geen ondertekening of notarisatie, geen installer, geen Android-preset en geen Steam. Uitgeven gebeurt alleen door
+de coördinator en de eigenaar.
 
 ## Saves en samen spelen
 

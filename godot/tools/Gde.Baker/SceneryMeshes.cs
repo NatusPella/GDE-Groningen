@@ -72,77 +72,25 @@ internal sealed partial class TileBaker
         Geometry.Box(mesh, at - normal * 0.05f, ground, middle, 0.038f, 0.038f, 0, PostGrey);
 
         var outline = Outline(type);
-        var background = Style.Rgb(type.Background);
-        var rim = Style.Rgb(type.Rim);
-        var centre = outline.Aggregate(Vector2.Zero, (sum, p) => sum + p) / outline.Length;
-        Span<Vector2> inner = stackalloc Vector2[outline.Length];
-        var shrink = type.Shape is "tri" or "tridown" ? 0.62f : type.Shape == "round" ? 0.76f : 0.88f;
-        for (var i = 0; i < outline.Length; i++) inner[i] = centre + (outline[i] - centre) * shrink;
-        Face(mesh, at, middle, normal, 0.02f, type.Rim == 0x808080 ? background : rim, outline);
-        Face(mesh, at, middle, normal, 0.024f, background, inner);
-        Face(mesh, at, middle, -normal, -0.016f, SignBack, outline.Select(p => new Vector2(-p.X, p.Y)).ToArray());
-
-        const float top = 0.028f;
-        var id = sign.Id;
-        var half = type.Width / 2;
-        if (id.StartsWith("A1-") || id.StartsWith("A2-"))
-        {
-            var number = id.Split('-')[1];
-            var zone = id.EndsWith("ZB") || id.EndsWith("ZE");
-            if (zone)
-            {
-                var ring = id.EndsWith("ZE") ? SignBack : Style.Rgb(0xc8161d);
-                Face(mesh, at, middle + 0.14f, normal, top, ring, Regular(12, half * 0.85f, 0));
-                Face(mesh, at, middle + 0.14f, normal, top + 0.003f, SignWhite, Regular(12, half * 0.66f, 0));
-                Text(cell, at + normal * 0.036f, middle + 0.14f, normal, 0.24f, half, SignBlack, number);
-                Text(cell, at + normal * 0.036f, middle - 0.28f, normal, 0.17f, half * 1.6f, SignBlack, "ZONE");
-            }
-            else Text(cell, at + normal * 0.036f, middle, normal, type.Height * 0.46f, half * 1.3f, SignBlack, number);
-            return;
-        }
-        switch (id)
-        {
-            case "B1":
-                Face(mesh, at, middle, normal, top, Style.Rgb(0xf0b400), inner.ToArray().Select(p => p * 0.7f).ToArray());
-                break;
-            case "B7":
-                Text(cell, at + normal * 0.036f, middle, normal, 0.26f, type.Width * 0.8f, SignWhite, "STOP");
-                break;
-            case "C2":
-                Rectangle(mesh, at, middle, normal, top, 0, 0, half * 0.64f, half * 0.16f, SignWhite);
-                break;
-            case "C3":
-                Rectangle(mesh, at, middle, normal, top, 0, -0.06f, half * 0.16f, type.Height * 0.24f, SignWhite);
-                Face(mesh, at, middle, normal, top, SignWhite, new(-half * 0.55f, type.Height * 0.14f), new(half * 0.55f, type.Height * 0.14f), new(0, type.Height * 0.4f));
-                break;
-            case "D1":
-                Face(mesh, at, middle, normal, top, SignWhite, Regular(12, half * 0.55f, 0));
-                Face(mesh, at, middle, normal, top + 0.003f, background, Regular(12, half * 0.34f, 0));
-                break;
-            case "L2":
-                Face(mesh, at, middle, normal, top, SignWhite, new(-half * 0.75f, -half * 0.6f), new(half * 0.75f, -half * 0.6f), new(0, half * 0.72f));
-                Rectangle(mesh, at, middle, normal, top + 0.003f, 0, -0.04f, half * 0.09f, half * 0.26f, SignBlack);
-                Face(mesh, at, middle + half * 0.34f, normal, top + 0.003f, SignBlack, Regular(8, half * 0.1f, 0));
-                break;
-            case "L8":
-                Rectangle(mesh, at, middle, normal, top, 0, -half * 0.15f, half * 0.16f, half * 0.6f, SignWhite);
-                Rectangle(mesh, at, middle, normal, top + 0.003f, 0, half * 0.5f, half * 0.55f, half * 0.16f, Style.Rgb(0xc8161d));
-                break;
-            case "G11":
-                Face(mesh, at, middle - half * 0.18f, normal, top, SignWhite, Regular(8, half * 0.3f, 0).Select(p => p - new Vector2(half * 0.38f, 0)).ToArray());
-                Face(mesh, at, middle - half * 0.18f, normal, top, SignWhite, Regular(8, half * 0.3f, 0).Select(p => p + new Vector2(half * 0.38f, 0)).ToArray());
-                Rectangle(mesh, at, middle, normal, top + 0.003f, 0, half * 0.12f, half * 0.4f, half * 0.06f, SignWhite);
-                Rectangle(mesh, at, middle, normal, top + 0.003f, -half * 0.12f, half * 0.28f, half * 0.06f, half * 0.2f, SignWhite);
-                break;
-            case "J10" or "J32":
-                Rectangle(mesh, at, middle, normal, top, 0, -type.Height * 0.14f, half * 0.12f, half * 0.28f, SignBlack);
-                break;
-            default:
-                if (type.Shape == "rect")
-                    foreach (var u in (ReadOnlySpan<float>)[-0.3f, 0.3f]) Rectangle(mesh, at, middle, normal, top, u * half, 0, half * 0.1f, half * 0.7f, SignWhite);
-                break;
-        }
+        if (type.Shape != "andreas") Face(mesh, at, middle, -normal, -0.016f, SignBack, outline.Select(p => new Vector2(-p.X, p.Y)).ToArray());
+        Art(cell, mesh, at, middle, normal, type.Art, 0.02f);
     }
+
+    // the layers of a board in painting order, each a hair in front of the one before; the texts over all of them
+    private void Art(BakedCell cell, BakedMesh mesh, Vector2 at, float height, Vector2 normal, SignArt art, float lift)
+    {
+        foreach (var (colour, triangles) in art.Layers)
+        {
+            var paint = PackedColour(colour);
+            for (var i = 0; i + 2 < triangles.Length; i += 3) Face(mesh, at, height, normal, lift, paint, triangles[i], triangles[i + 1], triangles[i + 2]);
+            lift += 0.008f; // well over the 4 mm a tile rounds positions to
+        }
+        var across = new Vector2(normal.Y, -normal.X);
+        foreach (var (colour, text, x, y, size, maxWidth) in art.Texts)
+            Text(cell, at + normal * (lift + 0.006f) + across * x, height + y, normal, size, maxWidth, PackedColour(colour), text);
+    }
+
+    private static uint PackedColour(int colour) => Style.Rgb(colour);
 
     private void PlaceName(PlaceBoard board)
     {
@@ -157,7 +105,7 @@ internal sealed partial class TileBaker
         foreach (var u in (ReadOnlySpan<float>)[-0.8f, 0.8f])
             Geometry.Box(mesh, at + across * u - normal * 0.05f, ground, ground + middle, 0.045f, 0.045f, 0, PostGrey);
         Rectangle(mesh, at, ground + middle, normal, 0.01f, 0, 0, width / 2, height / 2, SignWhite);
-        Rectangle(mesh, at, ground + middle, normal, 0.014f, 0, 0, width / 2 - 0.035f, height / 2 - 0.035f, SignBlue);
+        Rectangle(mesh, at, ground + middle, normal, 0.022f, 0, 0, width / 2 - 0.035f, height / 2 - 0.035f, SignBlue);
         Rectangle(mesh, at, ground + middle, -normal, -0.006f, 0, 0, width / 2, height / 2, SignBack);
         Text(cell, at + normal * 0.03f, ground + middle, normal, 0.3f, width - 0.25f, SignWhite, board.Name);
         // leaving the place: the name struck through
@@ -175,33 +123,12 @@ internal sealed partial class TileBaker
         var normal = -travel;
         var across = new Vector2(normal.Y, -normal.X);
         var ground = Standing(at);
-        const float width = 2.4f, line = 0.24f, margin = 0.06f, gap = 0.04f;
-        var top = 2.2f + post.Panels.Sum(p => p.Lines.Count * line + 2 * margin + gap);
-        foreach (var u in (ReadOnlySpan<float>)[-0.9f, 0.9f])
-            Geometry.Box(mesh, at + across * u - normal * 0.05f, ground, ground + top - gap, 0.045f, 0.045f, 0, PostGrey);
-        var y = ground + top;
-        foreach (var panel in post.Panels)
-        {
-            var height = panel.Lines.Count * line + 2 * margin;
-            var middle = y - gap - height / 2;
-            Rectangle(mesh, at, middle, normal, 0.01f, 0, 0, width / 2, height / 2, SignBlue);
-            Rectangle(mesh, at, middle, -normal, -0.006f, 0, 0, width / 2, height / 2, SignBack);
-            // the arrow: 0 degrees is straight on, positive to the right; on the side it points to
-            var (sin, cos) = MathF.SinCos(panel.Degrees * MathF.PI / 180);
-            var side = panel.Degrees > 20 ? 1 : -1;
-            Vector2 Turn(float u, float v) => new(side * (width / 2 - 0.2f) + u * cos + v * sin, v * cos - u * sin);
-            Face(mesh, at, middle, normal, 0.016f, SignWhite, Turn(-0.11f, 0.02f), Turn(0.11f, 0.02f), Turn(0, 0.14f));
-            Face(mesh, at, middle, normal, 0.016f, SignWhite, Turn(-0.035f, -0.13f), Turn(0.035f, -0.13f), Turn(0.035f, 0.03f), Turn(-0.035f, 0.03f));
-            for (var i = 0; i < panel.Lines.Count; i++)
-            {
-                var (name, km) = panel.Lines[i];
-                var v = middle + (panel.Lines.Count - 1) * line / 2 - i * line;
-                // the name and the distance in one line, clear of the arrow
-                Text(cell, at + across * (-side * 0.18f) + normal * 0.022f, v, normal, 0.17f, width - 0.6f, SignWhite,
-                    FormattableString.Invariant($"{name}  {km:0.#}").Replace('.', ','));
-            }
-            y -= height + gap;
-        }
+        const float low = 2.2f;
+        var middle = ground + low + post.Height / 2;
+        foreach (var u in (ReadOnlySpan<float>)[-0.38f, 0.38f])
+            Geometry.Box(mesh, at + across * (u * post.Width) - normal * 0.05f, ground, middle, 0.045f, 0.045f, 0, PostGrey);
+        Rectangle(mesh, at, middle, -normal, -0.006f, 0, 0, post.Width / 2, post.Height / 2, SignBack);
+        Art(cell, mesh, at, middle, normal, post.Art, 0.01f);
     }
 
     private void Jetties(Marina marina)

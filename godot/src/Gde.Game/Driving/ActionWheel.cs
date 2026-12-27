@@ -1,3 +1,5 @@
+using Gde.Core;
+using Gde.Game.Touch;
 using Gde.Game.Ui;
 using Godot;
 
@@ -5,17 +7,31 @@ namespace Gde.Game.Driving;
 
 /// <summary>
 /// The wheel of actions (game/js/actionradial.js): hold the key, point with the mouse or the stick and let go. It is local; what is
-/// chosen goes the same way as the key would.
+/// chosen goes the same way as the key would. Round buttons with a sign; the word of the chosen one stands in the middle.
 /// </summary>
 public partial class ActionWheel : Control
 {
-    private const float Radius = 190, Dead = 45, Reach = 120;
+    private const float Dead = 45, Reach = 120;
+    // the design (.wiel) at one and a half times
+    private const float Radius = 330, Button = 78, Grow = 1.14f;
+    private const int Sign = 72, NameSize = 48, NameWide = 300;
+
+    // the sign of every word the game can put on the wheel; kept here because the items come as words
+    private static readonly (string Key, string Icon)[] Signs =
+    [
+        ("wheel.camera", "steering-wheel"), ("wheel.hold", "speedometer"), ("wheel.highbeam", "lightbulb"), ("wheel.hazards", "warning"),
+        ("wheel.gearbox", "gear-six"), ("wheel.trailer", "truck-trailer"), ("wheel.greet", "hand"), ("wheel.jump", "arrow-up"),
+        ("wheel.view", "eye"), ("wheel.photo", "camera"), ("wheel.map", "map-trifold"),
+    ];
 
     private IReadOnlyList<(string Label, Action Do)> _items = [];
+    private (Texture2D? Texture, Color Tint)[] _icons = [];
+    private Dictionary<string, string>? _byWord;
+    private readonly List<CanvasLayer> _hidden = [];
     private Vector2 _aim;
 
     public bool Open => Visible;
-    /// <summary>The chosen wedge, or -1 while the pointer is in the middle.</summary>
+    /// <summary>The chosen button, or -1 while the pointer is in the middle.</summary>
     public int Selected { get; private set; } = -1;
 
     public override void _Ready()
@@ -28,8 +44,48 @@ public partial class ActionWheel : Control
     public void Show(IReadOnlyList<(string Label, Action Do)> items)
     {
         if (items.Count == 0) return;
+        if (_byWord is null)
+        {
+            var texts = Texts.Load();
+            _byWord = Signs.ToDictionary(s => texts[new TextKey(s.Key)], s => s.Icon);
+        }
         (_items, _aim, Selected, Visible) = (items, Vector2.Zero, -1, true);
+        _icons = [.. items.Select(i => Picture(_byWord.GetValueOrDefault(i.Label, "question")))];
+        // nothing else on screen while the wheel is open
+        Uncover();
+        Collect(GetTree().Root);
         QueueRedraw();
+    }
+
+    // the signs drawn here are in ink already, the files are white
+    private static (Texture2D?, Color) Picture(string name) =>
+        Icons.Has(name) ? (Icons.Get(name, Sign), Colors.White) : (GD.Load<Texture2D>($"res://Ui/icons/{name}.svg"), UiTheme.Ink);
+
+    // every layer but our own and the one with the fingers on it
+    private void Collect(Node node)
+    {
+        if (node == GetParent() || node is TouchControls) return;
+        if (node is CanvasLayer layer)
+        {
+            if (layer.Visible && !layer.GetChildren().OfType<TouchControls>().Any()) _hidden.Add(layer);
+            return;
+        }
+        foreach (var child in node.GetChildren()) Collect(child);
+    }
+
+    private void Uncover()
+    {
+        foreach (var layer in _hidden)
+            if (IsInstanceValid(layer)) layer.Visible = true;
+        _hidden.Clear();
+    }
+
+    // again every frame: the game switches some layers on by itself
+    public override void _Process(double delta)
+    {
+        if (!Visible) return;
+        foreach (var layer in _hidden)
+            if (IsInstanceValid(layer)) layer.Visible = false;
     }
 
     public void Point(Vector2 motion) => Aim((_aim + motion).LimitLength(Reach));
@@ -40,6 +96,21 @@ public partial class ActionWheel : Control
         if (stick.Length() > 0.5f) Aim(stick.Normalized() * Reach);
     }
 
+    // arrow keys and the d-pad walk round the wheel
+    public override void _Input(InputEvent happened)
+    {
+        if (!Visible || !happened.IsPressed()) return;
+        var step = happened.IsAction("ui_right", true) || happened.IsAction("ui_down", true) ? 1
+            : happened.IsAction("ui_left", true) || happened.IsAction("ui_up", true) ? -1 : 0;
+        if (step == 0 || happened is InputEventJoypadMotion) return;
+        var next = Selected < 0 ? (step > 0 ? 0 : _items.Count - 1) : (Selected + step + _items.Count) % _items.Count;
+        Aim(Way(next) * Reach);
+        GetViewport().SetInputAsHandled();
+    }
+
+    // the first button is on top, then clockwise
+    private Vector2 Way(int i) => Vector2.Up.Rotated(Mathf.Tau * i / _items.Count);
+
     private void Aim(Vector2 aim)
     {
         _aim = aim;
@@ -49,7 +120,6 @@ public partial class ActionWheel : Control
         QueueRedraw();
     }
 
-    // the first wedge is on top, then clockwise
     private static int Segment(Vector2 aim, int count) =>
         (int)Math.Floor(Mathf.PosMod(Mathf.Atan2(aim.X, -aim.Y) + Mathf.Pi / count, Mathf.Tau) / (Mathf.Tau / count)) % count;
 
@@ -57,29 +127,37 @@ public partial class ActionWheel : Control
     public void Release()
     {
         if (!Visible) return;
-        Visible = false;
+        Cancel();
         if (Selected >= 0) _items[Selected].Do();
     }
 
-    public void Cancel() => Visible = false;
+    public void Cancel()
+    {
+        Visible = false;
+        Uncover();
+    }
 
     public override void _Draw()
     {
+        DrawRect(new Rect2(Vector2.Zero, Size), new Color(UiTheme.Ink, 0.5f));
         var middle = Size / 2;
-        var font = UiTheme.Condensed;
-        const int size = 22;
-        DrawCircle(middle, Radius + 50, new Color(UiTheme.Ink, 0.45f));
         for (var i = 0; i < _items.Count; i++)
         {
-            var angle = -Mathf.Pi / 2 + Mathf.Tau * i / _items.Count;
-            var at = middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Radius;
+            var at = middle + Way(i) * Radius;
             var chosen = i == Selected;
-            var text = _items[i].Label;
-            var wide = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
-            var box = new Rect2(at - wide / 2 - new Vector2(12, 8), wide + new Vector2(24, 16));
-            DrawStyleBox(UiTheme.Sheet(chosen ? UiTheme.Yellow : UiTheme.Paper, chosen ? 5 : 3), box);
-            DrawString(font, at + new Vector2(-wide.X / 2, wide.Y / 4), text, HorizontalAlignment.Left, -1, size, UiTheme.Ink);
+            var scale = chosen ? Grow : 1;
+            if (!UiTheme.Calm) DrawCircle(at + new Vector2(6, 6), Button * scale, UiTheme.Ink, true, -1, true);
+            DrawCircle(at, Button * scale, UiTheme.Ink, true, -1, true);
+            DrawCircle(at, Button * scale - 5, chosen ? UiTheme.Yellow : UiTheme.Paper, true, -1, true);
+            var side = new Vector2(Sign, Sign) * scale;
+            if (_icons[i] is ({ } icon, var tint)) DrawTextureRect(icon, new Rect2(at - side / 2, side), false, tint);
         }
-        DrawCircle(middle, 6, UiTheme.Paper);
+        if (Selected < 0) return;
+        var font = UiTheme.Condensed;
+        var name = _items[Selected].Label;
+        var tall = font.GetMultilineStringSize(name, HorizontalAlignment.Center, NameWide, NameSize).Y;
+        var start = middle + new Vector2(-NameWide / 2f, font.GetAscent(NameSize) - tall / 2);
+        if (!UiTheme.Calm) DrawMultilineString(font, start + new Vector2(3, 3), name, HorizontalAlignment.Center, NameWide, NameSize, -1, UiTheme.Ink);
+        DrawMultilineString(font, start, name, HorizontalAlignment.Center, NameWide, NameSize, -1, UiTheme.Paper);
     }
 }

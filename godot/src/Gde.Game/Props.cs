@@ -158,8 +158,15 @@ public static partial class Props
                 b.Post(0, 0, 0, 2.2f, 0.04f, Metal).Box(0, 2.45f, 0.02f, 0.65f, 0.65f, 0.03f, new(0.75f, 0.05f, 0.04f));
                 break;
             case InstanceKind.TrafficLight:
-                b.Post(0, 0, 0, 3.4f, 0.07f, Metal).Box(0, 3.35f, 0, 0.3f, 0.85f, 0.25f, Dark).Box(0, 3.62f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.3f, 0.05f, 0.04f))
-                    .Box(0, 3.36f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.35f, 0.25f, 0.05f)).Box(0, 3.1f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.05f, 0.3f, 0.12f));
+                // a striped foot, the head for the cars with a hood over each lens, and the small head for cyclists
+                b.Post(0, 0, 0, 3.4f, 0.07f, Metal).Box(0, 3.36f, 0, 0.32f, 0.88f, 0.24f, Dark).Box(0, 1.48f, 0.03f, 0.16f, 0.46f, 0.16f, Dark);
+                for (var i = 0; i < 4; i++) b.Box(0, 0.12f + i * 0.24f, 0, 0.16f, 0.12f, 0.16f, i % 2 == 0 ? Dark : Colors.White);
+                for (var i = 0; i < 3; i++)
+                {
+                    var dim = i == 0 ? new Color(0.28f, 0.05f, 0.04f) : i == 1 ? new Color(0.32f, 0.23f, 0.04f) : new Color(0.04f, 0.26f, 0.11f);
+                    b.Box(0, 3.62f - i * 0.26f, 0.121f, 0.15f, 0.15f, 0.01f, dim).Box(0, 3.72f - i * 0.26f, 0.17f, 0.2f, 0.025f, 0.11f, Dark)
+                        .Box(0, 1.62f - i * 0.14f, 0.111f, 0.085f, 0.085f, 0.008f, dim);
+                }
                 break;
             case InstanceKind.Gate:
                 b.Post(-1.8f, 0, 0, 1.1f, 0.09f, Dark).Post(1.8f, 0, 0, 1.1f, 0.09f, Dark).Box(0, 0.9f, 0, 3.6f, 0.08f, 0.08f, Metal).Box(0, 0.55f, 0, 3.6f, 0.08f, 0.08f, Metal);

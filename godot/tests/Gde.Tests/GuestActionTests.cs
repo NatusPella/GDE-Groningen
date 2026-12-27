@@ -333,6 +333,22 @@ public static class GuestActionTests
     }
 
     [Test]
+    public static void GuestJoinsAConvoyAndSeesTheirOwnTruckCareer()
+    {
+        var table = new Table();
+        var host = new PlayerId(1);
+        table.Game.Simulation.Enqueue(new StartConvoyCommand(host));
+        table.Run(1);
+        Check.That(table.Mine.Freight.Convoys.Count == 1, "the guest does not see the convoy");
+        table.Client.Submit(new JoinConvoyCommand(table.Guest, host));
+        table.Client.Submit(new RefreshFreightCommand(table.Guest));
+        table.Run(1.5);
+        Check.That(table.Game.Freight.ConvoyOf(table.Guest)?.Members.Count == 2, "the guest did not join");
+        Check.That(table.Mine.Freight.ConvoyOf(table.Guest)?.Lead == host, "the guest does not know they joined");
+        Check.That(table.Mine.Freight.Board(table.Guest).SequenceEqual(table.Game.Freight.Board(table.Guest)), "the guest sees another board");
+    }
+
+    [Test]
     public static void GuestSeesTheirFreightRunTradeOfferAndSideJob()
     {
         var table = new Table();
