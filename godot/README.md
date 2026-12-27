@@ -66,6 +66,9 @@ vraagt Node en `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`). Ontbreekt dat, da
 waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De spelregels lezen daarnaast de
 `.gdt`-wereld zelf, dus die blijft nodig (ADR 0104).
 
+De kleding van het figuur (`data-src/wardrobe/figures.bin.gz`) staat in git; na een wijziging in de kleding van de
+JavaScript-game bak je haar opnieuw met `node godot/tools/wardrobe-bake/bake.mjs` (Node en `desktop/vendor-cache`).
+
 De JSON in `data-src` die uit de JavaScript-game komt, maak je opnieuw met het `.mjs`-script in die map
 (bijvoorbeeld `node godot/data-src/audio/export.mjs`). Instructies, dagboek, reisbanter en contextregels komen
 uit `node godot/tools/story/talk.mjs` (naar `data-src/talk` en `text/{talk,barks}.nl.json`), na `convert.mjs`.

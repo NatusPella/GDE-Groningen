@@ -14,10 +14,7 @@ public readonly record struct ClipRange(int First, int Frames, double Duration);
 /// <summary>Vertex data of one part at one level of detail, ready for upload.</summary>
 public sealed record PartMesh(Vector3[] Positions, float[] Bones, float[] Weights, float[] Colors, int[] Indices);
 
-public sealed record Part(string Id, PartSlot Slot, PartMesh[] Levels, Vector3? Eyes = null);
-
-/// <summary>The box around one head and the middle of its eyes, in model space (modularpeople.js measures the face from the eyes).</summary>
-public readonly record struct HeadShape(Aabb Box, Vector3 Eyes);
+public sealed record Part(string Id, PartSlot Slot, PartMesh[] Levels);
 
 /// <summary>
 /// Reads the game's own person format (game/models/mensen, made by scripts/people/quaternius_import.mjs) and bakes
@@ -50,8 +47,6 @@ public sealed class CharacterRig
     public required float[] Poses { get; init; }
     public required Part[][] Slots { get; init; }
     public required string[] BoneNames { get; init; }
-    /// <summary>Box and eyes of each part of the head slot, in model space.</summary>
-    public required Dictionary<string, HeadShape> Heads { get; init; }
 
     /// <summary>The matrix that moves a bind space point of <paramref name="bone"/> in the frame of <paramref name="row"/>.</summary>
     public Transform3D Pose(int row, int bone) => PoseAt(Poses, BoneCount, row, bone);
@@ -177,13 +172,6 @@ public sealed class CharacterRig
         var female = name == "vrouw";
         var slots = Parts(man, blob, positions, fix);
         AddFaces(man, slots[(int)PartSlot.Head], (byte)Array.IndexOf(names, "Head"), inverses[Array.IndexOf(names, "Head")]);
-        var heads = slots[(int)PartSlot.Head].ToDictionary(part => part.Id, part =>
-        {
-            var rest = PoseAt(poses, bones.Length, 0, Array.IndexOf(names, "Head"));
-            var box = new Aabb(rest * part.Levels[0].Positions[0], Vector3.Zero);
-            foreach (var point in part.Levels[0].Positions) box = box.Expand(rest * point);
-            return new HeadShape(box, part.Eyes is { } eyes ? rest * eyes : box.GetCenter() with { Y = box.End.Y - 0.17f, Z = box.End.Z });
-        });
         return new CharacterRig
         {
             SeatContact = female ? 0.476f : 0.444f,
@@ -203,7 +191,6 @@ public sealed class CharacterRig
             Poses = poses,
             Slots = slots,
             BoneNames = names,
-            Heads = heads,
         };
     }
 
@@ -298,7 +285,7 @@ public sealed class CharacterRig
                     }
                     var (material, rgb) = palette[blob[colorAt + start + v]];
                     // alpha = what the shader paints it with: 0 as is, 1 skin, 2 hair, 3 the person's clothing colour
-                    var (kind, shade) = Kind(id, slot, material, main);
+                    var (kind, shade) = Kind(id, material, main);
                     if (kind == 1) shade = Math.Min(1.2f, (rgb[0] + rgb[1] + rgb[2] + 1) / (skinEntry[0] + skinEntry[1] + skinEntry[2] + 1));
                     for (var k = 0; k < 3; k++) colors[v * 4 + k] = kind is 1 or 2 ? shade : rgb[k] / 255f;
                     colors[v * 4 + 3] = kind;
@@ -311,19 +298,7 @@ public sealed class CharacterRig
                 for (var i = 0; i + 2 < indices.Length; i += 3) (indices[i + 1], indices[i + 2]) = (indices[i + 2], indices[i + 1]);
                 return new PartMesh(vertices, bones, weights, colors, indices);
             }).ToArray();
-            // the eyes are "Eye" on most heads and "Brown" on the women's
-            Vector3? eyes = null;
-            if (slot == PartSlot.Head)
-                foreach (var name in (string[])["Eye", "Brown"])
-                {
-                    var (sum, found) = (Vector3.Zero, 0);
-                    for (var v = first; v < first + p.GetProperty("vCount").GetInt32(); v++)
-                        if (palette[blob[colorAt + v]].Material == name) (sum, found) = (sum + positions[v], found + 1);
-                    if (found == 0) continue;
-                    eyes = sum / found;
-                    break;
-                }
-            slots[(int)slot].Add(new Part(id, slot, meshes, eyes));
+            slots[(int)slot].Add(new Part(id, slot, meshes));
         }
         return slots.Select(s => s.ToArray()).ToArray();
     }
@@ -331,16 +306,14 @@ public sealed class CharacterRig
     private static bool IsBody(string material) =>
         new[] { "skin", "hair", "eye", "moustache", "beard" }.Any(w => material.Contains(w, StringComparison.OrdinalIgnoreCase));
 
-    private static (int Kind, float Shade) Kind(string part, PartSlot slot, string material, string? main)
+    private static (int Kind, float Shade) Kind(string part, string material, string? main)
     {
         if (material.StartsWith("Skin", StringComparison.OrdinalIgnoreCase)) return (1, 1);
         if (material.Contains("eyebrow", StringComparison.OrdinalIgnoreCase)) return (2, 0.8f);
         if (material.Contains("moustache", StringComparison.OrdinalIgnoreCase) || material.Contains("beard", StringComparison.OrdinalIgnoreCase)) return (2, 1);
         // two heads of the pack do not call their hair "Hair"
         if (material.Contains("hair", StringComparison.OrdinalIgnoreCase) || (part, material) is ("Formad_Head", "Red") or ("Worker_Head", "DarkBrown")) return (2, 1);
-        // the rest of a shoe follows its colour, darker: left as modelled, a dressed shoe stays the purple or red of the pack
-        if (material == main) return (3, 1);
-        return (slot == PartSlot.Feet ? 6 : 0, 1);
+        return (material == main ? 3 : 0, 1);
     }
 
     /// <summary>The left foot of the retargeted clips points outwards: take a flat reference from the walk clip (modularpeople.js).</summary>
