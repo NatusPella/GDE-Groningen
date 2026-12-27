@@ -20,7 +20,7 @@ var clock = Stopwatch.StartNew();
 var source = new Source(input, options.ContainsKey("--province"));
 var tiles = source.Tiles.ToList();
 if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.Split(',').Contains(t.Key)).ToList();
-var heights = source.Heights(source.Tiles);
+var (heights, rasters) = source.Heights(source.Tiles);
 var rules = new BuildingRules(game);
 var far = Path.Combine(output, "far");
 Directory.CreateDirectory(far);
@@ -44,7 +44,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details) { Photo = colour };
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 

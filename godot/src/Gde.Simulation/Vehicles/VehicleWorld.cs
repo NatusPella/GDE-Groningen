@@ -30,6 +30,9 @@ public interface IVehicleWorld
     /// <summary>Height of the water surface, where there is water.</summary>
     double WaterLevel(double x, double y) => -2.3;
 
+    /// <summary>Where a boat floats here; null on land or where the water is not known.</summary>
+    double? FloatHeight(double x, double y) => null;
+
     /// <summary>0..1, lower on a wet road.</summary>
     double Grip(double x, double y) => 1;
 

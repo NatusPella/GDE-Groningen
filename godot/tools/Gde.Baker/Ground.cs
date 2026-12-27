@@ -30,7 +30,15 @@ internal sealed partial class TileBaker
         return angle;
     }
 
-    private float Terrain(Vector2 p) => terrain?.Sample(originX + p.X, originY + p.Y) ?? 0;
+    private float Terrain(Vector2 p) => (float)ground(originX + p.X, originY + p.Y);
+
+    // the terrain at a world point, also over the border: a road goes on where the tile ends
+    private double ground(double x, double y)
+    {
+        var at = ((int)Math.Floor((x - 330) / 1000), (int)Math.Floor((y - 75) / 1000));
+        var raster = at == Heroes.Tile(originX, originY) ? terrain : rasters.GetValueOrDefault(at);
+        return raster?.Sample(x, y) ?? 0;
+    }
 
     private float WaterLevelAt(Vector2 p, float fallback)
     {

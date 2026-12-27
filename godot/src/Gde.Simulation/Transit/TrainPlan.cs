@@ -184,6 +184,13 @@ public sealed class TrainPlan
         return plan;
     }
 
+    /// <summary>The crossings a track passes, with where along it.</summary>
+    internal static IEnumerable<(int Crossing, double Along)> CrossingsAlong(Route route, IReadOnlyList<CrossingSite> sites)
+    {
+        var path = new List<Point>(route.Points.Select(p => new Point(p.X, p.Y)));
+        return CrossingsOn(path, sites).DistinctBy(c => c.Crossing);
+    }
+
     private static List<(int Crossing, double Along)> CrossingsOn(List<Point> path, IReadOnlyList<CrossingSite> sites)
     {
         const double reach = 10;

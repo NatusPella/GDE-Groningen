@@ -13,10 +13,10 @@ internal sealed partial class TileBaker
         {
             var source = t.Points("pts", row);
             if (source.Length < 2 || !Inside(source[0])) continue;
-            var points = Array.ConvertAll(source, Local);
-            var z = t.Get("z", row) is double[] profile && profile.Length == points.Length
-                ? Array.ConvertAll(profile, v => (float)v)
-                : Array.ConvertAll(points, Terrain);
+            var profile = t.Get("z", row) is double[] known && known.Length == source.Length ? known : null;
+            var line = RoadHeights.Drape(source, profile, null, t.Get("bridge", row) is true || t.Get("tunnel", row) is true, 1.7, ground);
+            var points = Array.ConvertAll(line.Points, Local);
+            var z = line.Height;
             // overhead wire only over running tracks, not in yards and sidings
             var wired = t.Get("el", row) is not null && t.Text("service", row).Length == 0;
             var sides = Sides(points);
@@ -41,12 +41,12 @@ internal sealed partial class TileBaker
                 along += length;
                 if (wired) Wires(Mesh(cell, MeshKind.Detail), a, b, ya, yb);
                 Ribbon(_far, a, b, sa, sb, z[i] - 0.1f, z[i + 1] - 0.1f, 1.7f, Gravel);
-                if (MathF.Max(ya, yb) > 0.6f)
+                if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
                 {
                     if (_water.Contains((a + b) / 2) || NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 3) is not null)
                         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
                             Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
-                    else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2);
+                    else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);
                 }
                 for (; wired && pole < length; pole += 55)
                 {

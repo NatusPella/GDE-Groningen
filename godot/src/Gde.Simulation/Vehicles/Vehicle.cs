@@ -68,6 +68,8 @@ public sealed class Vehicle
     public bool Foreign;
     /// <summary>It came off the street or out of the traffic: such a vehicle carries its dirt and rust, also once taken.</summary>
     public bool Street;
+    /// <summary>A road user of the polder that drives by the clock: not saved until somebody touches it.</summary>
+    public bool Passing;
     /// <summary>A colour of <see cref="TrafficLooks.Paints"/> counting from 1; 0 is the model's own.</summary>
     public int Paint;
     /// <summary>Upgrades that show on the outside.</summary>
