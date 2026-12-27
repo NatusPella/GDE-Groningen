@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): het spel stopt niet meer onverwacht terwijl de wereld wordt opgebouwd. Een nieuw spel begint in de ochtend na de opening, wie Tessa kiest speelt ook in het verhaal Tessa, en na een nieuw spel of laden hoor en zie je niets meer van het vorige spel.
 - Godot-versie (in aanbouw, nog niet uitgegeven): nieuwe instellingen Routepijlen, Camerawissels (voetbal), Winkels open en Deuren open. Bij de thuisstart kijk je langs de flat in plaats van ertegenaan, en het woord "Thuis" valt niet meer half buiten beeld. Een afslag staat niet meer dubbel op het scherm en niet als je loopt. Samen spelen: Winkels open en Deuren open gelden alleen voor jezelf.
 - Godot-versie (in aanbouw, nog niet uitgegeven): neergelaten slagbomen van een overweg houden je eigen voertuig tegen; rijd je er hard tegenaan, dan breekt de boom af. De politie in een achtervolging rijdt door rood, zoals in het spel tot nu toe. Sommige voorbijgangers hadden een gat in hun onderbeen; dat is dicht. Samen spelen: een afgebroken boom is voor iedereen weg.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij een nieuw spel maak je Tammo en Tessa in "Wie ben je?": lijf, lengte, huid, ogen, haar, baard en beginkleding, met een draaibaar 3D-voorbeeld, ook met de controller. Samen spelen: iedereen maakt een eigen personage.

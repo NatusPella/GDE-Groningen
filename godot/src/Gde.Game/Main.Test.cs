@@ -268,7 +268,7 @@ public partial class Main
     {
         GD.Print($"state {_elapsed:0.0} s: tick {_session.Simulation.TickCount}, ready {_ready}, title {_hud?.Title is not null}, menu {_hud?.MenuOpen}, " +
             $"film {_director?.Showing ?? "-"}, step {_session.Story.CurrentStep(Me)?.Id}, at {FocusX:0.0},{FocusY:0.0}, driving {_driving}, " +
-            $"money {_session.Economy.Wallet.Balance(Me)}, hour {_session.Clock.Hour:0.00}, cars {_session.Vehicles.Vehicles.Count}, tessa {_session.Story.IsTessa(Me)}, hero {_session.Wardrobe.HeroOf(Me)}");
+            $"orphans {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)}, money {_session.Economy.Wallet.Balance(Me)}, hour {_session.Clock.Hour:0.00}, cars {_session.Vehicles.Vehicles.Count}, tessa {_session.Story.IsTessa(Me)}, hero {_session.Wardrobe.HeroOf(Me)}");
         if (file.Length > 0) File.WriteAllText(file, _session.Simulation.Save().ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
     }
 
