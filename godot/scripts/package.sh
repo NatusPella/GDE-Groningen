@@ -17,6 +17,12 @@ for arg in "$@"; do
 done
 
 need_dotnet
+need_godot
+# the program for macOS can only be signed on a Mac
+[ "$preset" != macOS ] || [ "$GDE_OS" = macos ] || die "de macOS-versie maak je op een Mac."
+# the version of the release: for the handshake of playing together and the update notice
+version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
+[ -n "$version" ] || die "geen versienummer in desktop/package.json."
 world="$(find_world)" || die "geen gebouwde wereld; zet GDE_WORLD."
 if [ -f "$PROVINCE_DIR/manifest.json" ]; then tiles=provincie
 elif [ -f "$CITY_DIR/manifest.json" ]; then tiles=city
@@ -24,6 +30,25 @@ else die "geen gebakken tegels; draai eerst bake.sh."; fi
 [ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
+
+# The project and the presets carry the version too where they have such a line; put back afterwards.
+stamped=""
+restore() {
+    [ -n "$stamped" ] || return 0
+    cp "$stamped/project.godot" "$stamped/export_presets.cfg" "$GAME_DIR/"
+    rm -rf "$stamped"
+}
+if [ "$DRY_RUN" = 1 ]; then
+    echo "+ zet versie $version in project.godot en export_presets.cfg"
+else
+    stamped="$(mktemp -d)"
+    cp "$GAME_DIR/project.godot" "$GAME_DIR/export_presets.cfg" "$stamped/"
+    trap restore EXIT
+    for file in project.godot export_presets.cfg; do
+        sed -E "s#^(config/version|application/(short_version|version|file_version|product_version))=\".*\"#\1=\"$version\"#" \
+            "$stamped/$file" > "$GAME_DIR/$file"
+    done
+fi
 
 ensure_nuget_config
 run "$DOTNET" build "$GAME_DIR/Gde.Game.csproj"
@@ -43,9 +68,14 @@ if [ -z "$preset" ]; then
 #!/usr/bin/env bash
 here="$(cd "$(dirname "$0")" && pwd)"
 export GDE_PACKAGE="$here/gde"
-exec "${GODOT:-/Applications/Godot_mono.app/Contents/MacOS/Godot}" --path "$here/project" "$@"
+godot="${GODOT:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
+[ -x "$godot" ] || godot="$(command -v godot-mono || command -v godot)"
+exec "$godot" --path "$here/project" "$@"
 START
         chmod +x "$out/start.sh"
+        # for Windows without Git Bash; needs GODOT or godot on the PATH
+        printf '%s\r\n' '@echo off' 'set "GDE_PACKAGE=%~dp0gde"' 'if not defined GODOT set "GODOT=godot"' \
+            '"%GODOT%" --path "%~dp0project" %*' > "$out/start.cmd"
     fi
 else
     case "$preset" in
@@ -59,8 +89,6 @@ fi
 
 run mkdir -p "$pack/data" "$pack/game/models" "$pack/game/data"
 run cp -R "$GODOT_DIR/data-src" "$GODOT_DIR/text" "$pack/"
-# the version of the release, for the update notice; without it the game asks nothing
-version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
 if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else printf '%s\n' "$version" > "$pack/VERSION"; fi
 # -L: the data folders may be links
 run cp -RL "$world" "$pack/data/world"
@@ -72,6 +100,7 @@ run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/ga
 run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$pack/game/data/"
 # the fuel stations of the province: the terrain looks for them next to the world
 run cp "$REPO_DIR/game/facilities.json" "$pack/data/"
+run cp "$REPO_DIR/LICENSE" "$pack/"
 # Everything the game reads at run time: some of it falls back to nothing without a word, so fail here.
 if [ "$DRY_RUN" != 1 ]; then
     missing=0
@@ -83,4 +112,6 @@ if [ "$DRY_RUN" != 1 ]; then
     done
     [ "$missing" = 0 ] || die "het pakket is niet compleet."
 fi
+# files added to the .app break the signature of the export; sign it again, locally (ad hoc, not notarised)
+if [ "$preset" = macOS ]; then run codesign --force --deep --sign - "$out/GDE Groningen.app"; fi
 echo "Pakket: $out"
