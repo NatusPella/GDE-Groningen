@@ -19,5 +19,21 @@
   "multiplayer.bad_address": "Dit is geen geldig adres.",
   "multiplayer.bad_code": "Een kamercode heeft zes letters en cijfers.",
   "multiplayer.kicked": "Je bent uit deze sessie verwijderd. Over tien minuten kun je weer meedoen.",
-  "multiplayer.ended": "De sessie is afgelopen."
+  "multiplayer.ended": "De sessie is afgelopen.",
+  "multiplayer.vote.yes": "Ja",
+  "multiplayer.vote.no": "Nee",
+  "multiplayer.vote.seconds": "nog {0} s",
+  "multiplayer.vote.kick": "{0} stelt voor om {1} uit de sessie te verwijderen. Ben je het ermee eens?",
+  "multiplayer.vote.group": "{0} doet een voorstel aan de groep. Ben je het ermee eens?",
+  "multiplayer.vote.join": "{0} begint iets. Meedoen?",
+  "multiplayer.mission.invite": "{0} begint de opdracht '{1}'. Meedoen?",
+  "multiplayer.mission.spoiler": "Let op: zover ben je in je eigen verhaal nog niet.",
+  "multiplayer.page.intro": "Speel samen op je eigen netwerk. Kies eerst een naam, open dan je spel of doe mee met een code.",
+  "multiplayer.page.name": "Jouw naam",
+  "multiplayer.page.address": "Adres, bijvoorbeeld 192.168.1.20",
+  "multiplayer.page.not_online": "Je speelt nu niet samen.",
+  "multiplayer.page.invite": "Geef deze code aan wie mee mag doen. Zet het spel niet op een openbare plek.",
+  "multiplayer.page.copy": "Code kopiëren",
+  "multiplayer.page.you": "(jij)",
+  "multiplayer.page.remove": "Voorstellen te verwijderen"
 }

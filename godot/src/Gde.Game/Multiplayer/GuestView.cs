@@ -8,17 +8,19 @@ using Godot;
 namespace Gde.Game.Multiplayer;
 
 /// <summary>What a guest sees: the host's world, a little in the past and interpolated.</summary>
-public sealed class GuestView(ClientSession client)
+public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
     private const long Own = 1L << 40, PoliceFleet = 1L << 41;
     private static readonly Color PolicePaint = new("eceae4"), OwnPaint = new("d8231f");
 
     private readonly List<long> _ids = [];
+    private readonly DrivePrediction _own = new(vehicles);
+    private long _ownId, _correctedAt;
 
     private PlayerId Me => client.Player;
 
     /// <summary>False until the host has given this player a place; do not send movement before that.</summary>
-    public bool TryGetMe(out PlayerView me) => client.View.TryGetPlayer(Me, out me) && me.Position != default;
+    public bool TryGetMe(out PlayerView me) => client.View.TryGetLatestPlayer(Me, out me) && me.Position != default;
 
     public bool TryGetStatus(out GuestStatus status)
     {
@@ -28,7 +30,42 @@ public sealed class GuestView(ClientSession client)
         return true;
     }
 
-    public bool TryGetMyVehicle(out GuestVehicle vehicle) => TryFindVehicle(static (r, me, _) => r.SeatOf(me) >= 0, default, out vehicle);
+    public bool TryGetMyVehicle(out GuestVehicle vehicle)
+    {
+        if (!TryFindVehicle(static (r, me, _) => r.SeatOf(me) >= 0, default, out vehicle))
+        {
+            _own.Stop();
+            return false;
+        }
+        // the driver sees the car respond at once; passengers see the host's picture
+        if (vehicle.Seat != 0) _own.Stop();
+        else if (_own.Active && _ownId == vehicle.Id.Value)
+            vehicle = vehicle with { Position = _own.Position, Heading = _own.Heading, Speed = _own.Speed };
+        return true;
+    }
+
+    /// <summary>One fixed step of this guest at the wheel.</summary>
+    internal void Predict(DriveCommand drive)
+    {
+        client.View.Ids(SectionKeys.Vehicles, _ids);
+        foreach (var id in _ids)
+        {
+            if (!client.View.TryLatest(SectionKeys.Vehicles, id, out var data, out var tick)) continue;
+            var record = VehicleRecord.Read(data);
+            if (record.SeatOf(Me) != 0) continue;
+            if (!_own.Covers(record.Spec)) break;
+            if (!_own.Active || _ownId != id || tick != _correctedAt)
+                _own.Correct(new EntityId(id), record.Spec, record.Position.X, record.Position.Y, record.Heading, record.Speed);
+            (_ownId, _correctedAt) = (id, tick);
+            _own.Step(new DriveInput
+            {
+                Throttle = drive.Throttle, Steer = drive.Steer, Brake = drive.Brake, Assist = drive.Assist, Sprint = drive.Sprint,
+                Horn = drive.Horn, Flaps = drive.Flaps, GearDown = drive.GearDown,
+            }, Simulation.TickSeconds);
+            return;
+        }
+        _own.Stop();
+    }
 
     public bool TryGetVehicleNear(double x, double y, out GuestVehicle vehicle) =>
         TryFindVehicle(static (r, _, at) => Math.Abs(at.X - r.Position.X) < 3.5 && Math.Abs(at.Y - r.Position.Y) < 3.5, new WorldPos(x, y), out vehicle);
@@ -91,6 +128,7 @@ public sealed class GuestView(ClientSession client)
             VehicleRecord a = VehicleRecord.Read(from), b = VehicleRecord.Read(to);
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
             var spec = catalog[b.Spec];
+            if (_own.Active && id == _ownId) pose = new(_own.Position, _own.Heading);
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading, b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed);
         }
     }

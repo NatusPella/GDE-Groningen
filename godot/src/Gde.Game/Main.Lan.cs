@@ -41,6 +41,7 @@ public partial class Main
             : _lan.Join(code, name);
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan.Message?.Id}");
         _remote = new RemotePlayers(_texts);
+        AddChild(new VotePanel(_lan, _texts));
         AddChild(_remote);
         _hud?.Say("multiplayer.visible");
     }
