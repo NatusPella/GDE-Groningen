@@ -1,4 +1,13 @@
 {
+  "vehicle.msg.locked": "Je morrelt aan het slot. Stap nog een keer in.",
+  "vehicle.msg.lock_busy": "Nog even morrelen aan het slot.",
+  "vehicle.msg.alarm": "Het alarm gaat af! Een buurman roept uit het raam: \"Zet dat ding uit!\"",
+  "vehicle.msg.clean_km_1": "{0} schadevrije kilometer. De verzekering stuurt een bloemetje.",
+  "vehicle.msg.clean_km_2": "{0} kilometer zonder deuk. Je buurman vraagt of je het zelf wel bent.",
+  "vehicle.msg.clean_km_3": "{0} schadevrije kilometer: de garage mist je.",
+  "vehicle.msg.smoke_1": "Agent wijst naar je motorkap: \"Uw auto rookt. Naar de garage ermee.\"",
+  "vehicle.msg.smoke_2": "Agent: \"Uw motor laat een rookgordijn achter. Even laten nakijken, hè.\"",
+  "vehicle.msg.smoke_3": "Agent zwaait de rook weg: \"Dit is geen stoomlocomotief. Repareren, graag.\"",
   "vehicle.escapade.name": "Fjord Escapade",
   "vehicle.mug.name": "Hunze Mug",
   "vehicle.knakker.name": "Dollard Knakker",

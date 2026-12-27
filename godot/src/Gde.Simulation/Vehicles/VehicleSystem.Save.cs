@@ -24,7 +24,7 @@ public sealed partial class VehicleSystem
                 ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["street"] = v.Street, ["stolenBy"] = v.StolenBy?.Value, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
                 ["sliding"] = v.Sliding, ["sink"] = (int)v.Sink, ["sinkTime"] = v.SinkTime, ["sinkDir"] = v.SinkDirection, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
                 ["arm"] = v.ArmLift, ["bucket"] = v.BucketTilt, ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["nitro"] = v.Nitro,
-                ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
+                ["locked"] = v.Locked, ["alarm"] = v.AlarmLeft, ["clean"] = v.CleanMetres, ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
             });
             if (v.Boost != DriveBoost.None)
                 list[^1]!["boost"] = new JsonArray(v.Boost.Speed, v.Boost.Accel, v.Boost.Brake, v.Boost.Turn, v.Boost.Diff ? 1 : 0);
@@ -60,13 +60,15 @@ public sealed partial class VehicleSystem
                 Disabled = B("disabled"), Wrecked = B("wrecked"), FlatTyre = B("flat"), Fallen = B("fallen"), OnGround = B("ground", true),
                 Foreign = B("foreign"), Street = o["street"].Flag(B("foreign")), Paint = o["paint"].Int(), Tuning = (TuningParts)o["tuning"].Int(), PedalTime = D("pedal"), HoldStill = D("hold"), HoldSign = D("holdSign"),
                 ArmLift = D("arm"), BucketTilt = D("bucket"), Manual = B("manual"), Gear = o["gear"].Int(1), HighBeam = B("high"),
-                Hazards = B("hazards"), Nitro = D("nitro"),
+                Hazards = B("hazards"), Nitro = D("nitro"), Locked = B("locked"), AlarmLeft = D("alarm"), CleanMetres = D("clean"),
                 Sink = (SinkPhase)o["sink"].Int(), SinkTime = D("sinkTime"), SinkDirection = D("sinkDir"),
                 Sliding = B("sliding"), HitCooldown = D("hitCooldown"), ClimbOut = B("climbOut"), Towing = Link("towing"), TowedBy = Link("towedBy"),
             };
             var seats = o["seats"];
             for (var i = 0; i < v.Occupants.Length; i++)
                 v.Occupants[i] = seats.At(i) is { } p ? new PlayerId(p.Int()) : null;
+            // the clean stretch goes on for whoever was driving
+            (v.CleanDriver, v.CleanHealth) = (v.Driver ?? default, v.Health);
             if (o["stolenBy"] is { } thief) v.StolenBy = new PlayerId(thief.Int());
             if (o["boost"] is JsonArray { Count: 5 } b)
                 SetBoost(v, new DriveBoost(b[0].Num(1), b[1].Num(1), b[2].Num(1), b[3].Num(1), b[4].Num() > 0));

@@ -46,7 +46,7 @@ public static class Replication
     [
         typeof(DriveCommand), typeof(EnterVehicle), typeof(ExitVehicle), typeof(SwitchSeat), typeof(StartMission), typeof(ChooseOption),
         typeof(StoryAct), typeof(PickStoryStep), typeof(SceneFinished),
-        typeof(PoliceNotice), typeof(VehicleRefused), typeof(VehicleImpact), typeof(SceneCued), typeof(StoryMessage), typeof(StepCompleted),
+        typeof(PoliceNotice), typeof(VehicleRefused), typeof(VehicleNotice), typeof(VehicleAlarm), typeof(VehicleImpact), typeof(SceneCued), typeof(StoryMessage), typeof(StepCompleted),
         typeof(ProposeGroupVoteCommand), typeof(ProposeKickCommand), typeof(StartParticipationCommand), typeof(CastVoteCommand),
         typeof(VoteOpened), typeof(VoteResolved), typeof(PlayerVotedOut), typeof(ParticipationClosed), typeof(VoteRefused),
         typeof(PlayerJoined), typeof(PlayerLeft), typeof(CrimeCommitted), typeof(MoneyChanged), typeof(BringOwnCommand),
@@ -105,6 +105,12 @@ public static class Replication
         registry.Event<VehicleRefused>("game.vehicle.refused",
             static (w, e) => { w.Player(e.Player); w.String(e.Reason.Id); },
             static (ref PacketReader r) => new VehicleRefused(r.Player(), new TextKey(r.String())));
+        registry.Event<VehicleNotice>("game.vehicle.notice",
+            static (w, e) => { w.Player(e.Player); w.String(e.Text.Id); w.I64(e.Number); },
+            static (ref PacketReader r) => new VehicleNotice(r.Player(), new TextKey(r.String()), r.I64()));
+        registry.Event<VehicleAlarm>("game.vehicle.alarm",
+            static (w, e) => { w.I64(e.Vehicle.Value); w.Position(e.Where); },
+            static (ref PacketReader r) => new VehicleAlarm(new EntityId(r.I64()), r.Position()));
         registry.Event<VehicleImpact>("game.vehicle.impact",
             static (w, e) => { w.I64(e.Vehicle.Value); w.Position(e.Where); w.F32((float)e.Strength); },
             static (ref PacketReader r) => new VehicleImpact(new EntityId(r.I64()), r.Position(), r.F32()));

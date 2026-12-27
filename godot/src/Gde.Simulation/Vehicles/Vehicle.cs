@@ -59,6 +59,16 @@ public sealed class Vehicle
     internal double SinkTime, SinkDirection;
     /// <summary>Relaxed flying climbs gently away after take-off.</summary>
     public bool ClimbOut;
+    /// <summary>A parked car off the street that nobody opened yet.</summary>
+    public bool Locked;
+    /// <summary>Seconds the alarm still sounds.</summary>
+    public double AlarmLeft;
+    /// <summary>Metres this driver covered without a new dent.</summary>
+    public double CleanMetres;
+    internal PlayerId CleanDriver;
+    internal double CleanHealth;
+    /// <summary>The police said something about this smoking engine.</summary>
+    internal bool Preached;
     /// <summary>Somebody else's: the first player to drive it commits theft.</summary>
     public bool Foreign;
     /// <summary>It came off the street or out of the traffic: such a vehicle carries its dirt and rust, also once taken.</summary>
