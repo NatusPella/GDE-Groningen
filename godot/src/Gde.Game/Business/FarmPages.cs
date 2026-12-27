@@ -66,6 +66,18 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         var parcels = Parcels();
         for (var i = 0; i < parcels.Count; i++)
             if (!parcels[i].Leased) Field(sheet, farm, ParcelName(i + 1, parcels[i]), parcels[i].Id, KindKey(parcels[i].Kind));
+        Contracts(sheet);
+    }
+
+    private void Contracts(Sheet sheet)
+    {
+        sheet.Heading(T("businessui.farm.contracts"));
+        string Name(FarmContract c) => T(catalog.Farm.Crops.First(x => x.Id == c.Crop).Name);
+        foreach (var c in economy.Farm.Contracts(Me, tick()))
+            sheet.Line(F("businessui.farm.contract.running", Name(c), c.Kg, c.Delivered, c.Bonus, (c.Deadline - tick()) / EconomyMath.HourTicks + 1));
+        foreach (var c in economy.Farm.Offers(Me, tick()))
+            sheet.Line(F("businessui.farm.contract.offer", Name(c), c.Kg, c.Bonus, c.Deadline / EconomyMath.HourTicks),
+                new Choice(T("businessui.farm.contract.take"), new AcceptContractCommand(Me, c.Id)));
     }
 
     private void Field(Sheet sheet, JsonNode? farm, string name, string field, string kind)
@@ -107,6 +119,8 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
                 break;
             default: Offer(FarmTask.Harvest, TaskName(FarmTask.Harvest)); break;
         }
+        foreach (var care in new[] { FarmTask.Cultivate, FarmTask.Spray })
+            if (economy.Farm.CanCare(Me, field, care, tick())) Offer(care, TaskName(care));
         if (growth is { } grownSoFar) sheet.Meter(grownSoFar, state, [.. choices]);
         else sheet.Line(state, [.. choices]);
     }

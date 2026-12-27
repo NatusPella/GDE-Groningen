@@ -93,6 +93,9 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
                 (FarmTask.Harvest, true) => (Straw, 0.12),
                 (FarmTask.Harvest, false) => (Ripe, 0.9),
                 (FarmTask.Fertilise, true) => (Leaf.Darkened(0.25f), 0.2 + 0.6 * grown),
+                (FarmTask.Cultivate, true) => (Soil.Lightened(0.15f), 0.1),
+                (FarmTask.Cultivate, false) => (Soil, 0.14),
+                (FarmTask.Spray, true) => (Leaf.Lightened(0.15f), 0.15 + 0.6 * grown),
                 _ => phase switch
                 {
                     FieldPhase.Ploughed => (Soil, 0.14),

@@ -112,7 +112,7 @@ public sealed partial class GameSession
         {
             if (site.X < minX - 50 || site.X > maxX + 50 || site.Y < minY - 50 || site.Y > maxY + 50) continue;
             var type = site.Sub switch { "snack" => "snackbar", "super" => "supermarkt", "fietsenmaker" => "fietsen", _ => site.Sub };
-            if (BuildingAround(buildings, site.X, site.Y, 1, load: false) is { } found) _shops.TryAdd(found.Id, type);
+            if (BuildingAround(buildings, site.X, site.Y, 1, load: false) is { } found) _shops.TryAdd(found.PropertyId, type);
         }
 
         var homes = Business.Catalog.Premises.Osm.Home;
@@ -124,8 +124,8 @@ public sealed partial class GameSession
             if (!_counted && homes.Contains(b.Type)) _townHouses[town] = _townHouses.GetValueOrDefault(town) + 1;
         }
         foreach (var (b, town) in towns)
-            Business.Premises.AddBuilding(new BuildingDef(b.Id, b.Type, Surface(b.Ring), b.Height, town,
-                _townHouses.GetValueOrDefault(town), _shops.GetValueOrDefault(b.Id)));
+            Business.Premises.AddBuilding(new BuildingDef(b.PropertyId, b.Type, Surface(b.Ring), b.Height, town,
+                _townHouses.GetValueOrDefault(town), _shops.GetValueOrDefault(b.PropertyId), X: b.Ring[0].X, Y: b.Ring[0].Y));
     }
 
     private string TownOf(double x, double y) => PlaceCatalog.TownNear(x, y)?.Id ?? "";
@@ -205,7 +205,7 @@ public sealed partial class GameSession
     }
 
     /// <summary>The building whose door or wall the spot is at, to buy.</summary>
-    public long? PremisesAt(double x, double y) => BuildingAround(InteriorSurroundings.Buildings, x, y, DoorReach)?.Id;
+    public long? PremisesAt(double x, double y) => BuildingAround(InteriorSurroundings.Buildings, x, y, DoorReach)?.PropertyId;
 
     /// <summary>The snack bar counter within reach.</summary>
     public string? SnackBarAt(double x, double y) =>
@@ -214,6 +214,7 @@ public sealed partial class GameSession
     /// <summary>The parcel the spot is on.</summary>
     public string? ParcelAt(double x, double y)
     {
+        if (Holdings.ParcelAt(x, y) is { } indexed) return indexed.Id;
         foreach (var p in PlaceCatalog.Parcels)
         {
             var half = Math.Sqrt(p.Ha * 10000) / 2;

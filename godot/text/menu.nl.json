@@ -45,5 +45,8 @@
   "cheats.time.night": "Nachtstad",
   "cheats.vehicle.desc": "Voertuig hier: gratis en meteen naast je",
   "cheats.vehicle": "Staat voor je klaar",
-  "cheats.vehicle.none": "Hier is geen plek voor dat voertuig"
+  "cheats.vehicle.none": "Hier is geen plek voor dat voertuig",
+  "menu.work.choice.intro": "{0} staat open. {1}. Het verhaal wacht op je.",
+  "menu.work.choice.rank": "Je bent verder in {0}. {1}.",
+  "menu.work.choice.now": "Nu beginnen met {0}"
 }

@@ -663,5 +663,9 @@
   "economy.item.eikea_eierbal.name": "Eierbal \"Äggbål\"",
   "economy.item.eikea_eierbal.desc": "Zweeds? Nee hoor, gewoon Gronings",
   "economy.item.eikea_tas.name": "Grote blauwe tas",
-  "economy.item.eikea_tas.desc": "Onverwoestbaar. Werkt ook als pantser"
+  "economy.item.eikea_tas.desc": "Onverwoestbaar. Werkt ook als pantser",
+  "economy.machine.cultivator": "Cultivator",
+  "economy.machine.spuit": "Veldspuit",
+  "economy.reason.contract": "Contractbonus",
+  "economy.no.machine": "Dit kan alleen met je eigen werktuig"
 }

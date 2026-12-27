@@ -28,7 +28,9 @@ public sealed class ForSalePages(GameSession session, Func<(double X, double Y)>
         SaleItem? building = null;
         if (session.PremisesAt(x, y) is { } id && session.Business.Premises.Find(Me, id) is null && session.Business.Premises.PriceFor(Me, id) is var price and > 0)
             building = new SaleItem(SaleKind.Building, id.ToString(), null, null, x, y, price, 0, 0, 0);
-        return ForSale.Of(Me, session.Economy.Property, session.PlaceCatalog, session.Economy.Catalog.Rules.Parcels.LeaseRate, x, y, building);
+        var items = ForSale.Of(Me, session.Economy.Property, session.PlaceCatalog, session.Economy.Catalog.Rules.Parcels.LeaseRate, x, y, building);
+        items.AddRange(session.HoldingsForSale(Me, x, y).Where(i => i.Id != building?.Id));
+        return items;
     }
 
     public override Sheet Build(int tab)

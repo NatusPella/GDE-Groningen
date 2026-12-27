@@ -15,7 +15,7 @@
   <!-- The engine-free parts of the Godot project: the same wiring and the same replication as a LAN host.
        A test that references this project gives it an extern alias, because it links these files too. -->
   <ItemGroup>
-    <Compile Include="../Gde.Game/GameSession*.cs;../Gde.Game/GameWorld.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="../Gde.Game/GameSession*.cs;../Gde.Game/GameWorld.cs;../Gde.Game/HomeStart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="../Gde.Game/Services/ServicesModule.cs;../Gde.Game/Services/ServiceSurroundings.cs;../Gde.Game/Services/ServiceGeography.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="../Gde.Game/Combat/CombatSurroundings.cs;../Gde.Game/Activities/ActivityWorld.cs;../Gde.Game/Interiors/BuildingIndex.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="../Gde.Game/Transit/TransitData.cs;../Gde.Game/Transit/TourBoatSystem.cs" Link="Game/%(Filename)%(Extension)" />
