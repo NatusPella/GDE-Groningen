@@ -131,6 +131,7 @@ public static partial class AudioCues
             case SceneCued e when e.Player == me: Add("cutscene_hit", gain: 0.5); break;
             case MilestoneReached e when e.Player == me: Add("gejuich"); Add("ui_endcard_whoosh", delay: 0.2); break;
             case AchievementEarned e when e.Player == me: Add("applaus_klein"); break;
+            case ItemDiscovered { Set: "eierballen" } e when e.Player == me: Add("synth_pickup"); break;
             case ItemDiscovered e when e.Player == me: Add("ui_notify_pop"); Add("ui_popup_open_1", delay: 0.3); break;
             case CareerLevelUp e when e.Player == me: Add("applaus_klein", delay: 0.8); break;
 

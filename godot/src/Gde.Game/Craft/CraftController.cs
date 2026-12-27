@@ -22,6 +22,7 @@ public partial class CraftController : Node3D
     private readonly CraftHud _hud;
     private readonly CraftView _view = new();
     private readonly AviationView _air = new();
+    private readonly AirfieldView _fields;
     private int _cursor;
     private bool _menu;
     private EntityId? _flown;
@@ -33,6 +34,7 @@ public partial class CraftController : Node3D
     {
         (_craft, _me, _send) = (craft, me, send);
         _hud = new CraftHud(texts);
+        _fields = new AirfieldView(craft.Data, texts);
     }
 
     public CraftController() => throw new InvalidOperationException("CraftController needs a module");
@@ -41,6 +43,7 @@ public partial class CraftController : Node3D
     {
         AddChild(_view);
         AddChild(_air);
+        AddChild(_fields);
         AddChild(_hud);
     }
 
@@ -170,6 +173,11 @@ public partial class CraftController : Node3D
             : _craft.Balloons.Near(at.X, at.Y) is not null ? new TextKey("craft.balloon.prompt")
             : null);
     }
+
+    /// <summary>The airfields near the view, with the wind of this place for the windsock.</summary>
+    public void Fields(double windAngle, double windStrength, double originX, double originY) =>
+        _fields.Sync((x, y) => _craft.World.Ready(x, y) ? _craft.World.GroundHeight(x, y) : null, GetViewport().GetCamera3D(),
+            Night?.Invoke() ?? 0, windAngle, windStrength, originX, originY);
 
     /// <summary>Takes over the camera while in a craft or balloon; false leaves it to the game.</summary>
     public bool Camera(Camera3D camera, double delta, double originX, double originY, double look = 0, double tilt = 0)

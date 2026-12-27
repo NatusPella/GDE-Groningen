@@ -68,6 +68,7 @@ public sealed partial class ActivitySystem
         {
             var player = context.Players[p];
             if (!player.Connected) continue;
+            HighPlace(player, context);
             var diver = RunOf(player.Id) as DiveRun;
             var depth = diver?.Depth ?? 0;
             _found.TryGetValue(player.Id.Value, out var found);
@@ -89,6 +90,34 @@ public sealed partial class ActivitySystem
                 context.Publish(new ItemDiscovered(player.Id, item.Set, item.Id, progress.Found, progress.Total, reward));
             }
         }
+    }
+
+    public const double HighAbove = 2.5, HighRing = 120, HighApart = 350;
+    private readonly Dictionary<int, HashSet<string>> _high = [];
+    private readonly Dictionary<int, long> _highCell = [];
+
+    /// <summary>Metres a spot sticks out above the ring around it (game/js/hogeplekken.js).</summary>
+    public double AboveSurroundings(double x, double y)
+    {
+        var sum = 0.0;
+        for (var i = 0; i < 8; i++) sum += _world.Land(x + Math.Cos(i * Math.PI / 4) * HighRing, y + Math.Sin(i * Math.PI / 4) * HighRing);
+        return _world.Land(x, y) - sum / 8;
+    }
+
+    // one message for every high place, per player
+    private void HighPlace(Player player, SimContext context)
+    {
+        if (RunOf(player.Id) is not null) return;
+        int cx = (int)Math.Round(player.Position.X / HighApart), cy = (int)Math.Round(player.Position.Y / HighApart);
+        var cell = (long)cx << 32 | (uint)cy;
+        // told here already: no string is made for the check that runs all the time
+        if (_highCell.TryGetValue(player.Id.Value, out var last) && last == cell) return;
+        var above = AboveSurroundings(player.Position.X, player.Position.Y);
+        if (!(above >= HighAbove)) return;
+        _highCell[player.Id.Value] = cell;
+        if (!_high.TryGetValue(player.Id.Value, out var seen)) _high[player.Id.Value] = seen = new(StringComparer.Ordinal);
+        if (seen.Add(FormattableString.Invariant($"{cx}:{cy}")))
+            context.Publish(new HighPlaceReached(player.Id, above >= 12 ? "heuvel" : above >= 6 ? "duin" : above >= 3.5 ? "terp" : "dijk"));
     }
 
     private void Pet(PetAnimal pet, SimContext context)

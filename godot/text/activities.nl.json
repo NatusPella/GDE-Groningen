@@ -1157,5 +1157,10 @@
   "activities.reward.v-30": "Gouden ketting",
   "activities.reward.v-30.hint": "30 veroverde gebieden",
   "activities.reward.e-30": "Feestoren in roze",
-  "activities.reward.e-30.hint": "alle 30 eierballen van de stad"
+  "activities.reward.e-30.hint": "alle 30 eierballen van de stad",
+ "activities.movement.step": "Door al je vondsten houd je langer adem en loop je een tikje sneller (trede {0} van 5).",
+ "activities.high.heuvel": "Een echte heuvel, hier zie je ver.",
+ "activities.high.duin": "Boven op het duin waait het en het land ligt plat voor je.",
+ "activities.high.terp": "Een terp: hier woonde men droog toen het water kwam.",
+ "activities.high.dijk": "Boven op de dijk kijk je over het land en het water."
 }

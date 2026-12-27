@@ -62,6 +62,8 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
                 .Replace("{category}", T(new TextKey("progress.category." + e.Category))),
             AreaCompleted e when e.Player == Me && areaTitle?.Invoke(e.Area) is { } area => F("progressui.areas.done", area, e.Reward),
             ItemDiscovered { Set: "herkenningspunten" } e when e.Player == Me => F("progressui.album.seen", T(new TextKey($"activities.item.{e.Set}.{e.Item}"))),
+            Gde.Activities.MovementImproved e when e.Player == Me => F("activities.movement.step", e.Step),
+            Gde.Activities.HighPlaceReached e when e.Player == Me => T(new TextKey("activities.high." + e.Kind)),
             GestureMade e when e.Player == Me && companion is not null => F(e.Kiss ? "progressui.kiss" : "progressui.highfive", T(companion())),
             ReputationChanged { NewTier: true } e when e.Player == Me => F("progressui.reputation", T(e.Tier)),
             BusinessNotice e when e.Player == Me => T(e.Text),

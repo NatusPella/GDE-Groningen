@@ -23,6 +23,7 @@ public partial class ExploreView : Node3D
     private Label3D _heart = null!;
     private WorldPos _focus, _partner;
     private double _originX, _originY, _heartLeft;
+    private Gde.Activities.Lure _lure;
 
     public event Action<ICommand>? Command;
 
@@ -55,6 +56,11 @@ public partial class ExploreView : Node3D
         _birds.UpdateFrame(delta, originX, originY, focus);
         _wildlife.UpdateFrame(delta, originX, originY, focus);
         _finds.UpdateFrame(delta, originX, originY, focus);
+        // only for whoever is on foot: nothing tinkles in a car or behind a menu
+        var distance = double.PositiveInfinity;
+        var egg = default(WorldPos);
+        if (_free()) distance = _finds.NearestEgg(focus, out egg);
+        if (_lure.Tick(delta, distance) is { } call) _sound?.Invoke("synth_lure" + call.Tone, egg, call.Strength);
         _heartLeft -= delta;
         _heart.Visible = _heartLeft > 0;
         if (_heart.Visible)

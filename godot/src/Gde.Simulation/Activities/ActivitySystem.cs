@@ -464,7 +464,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             records.Add(new JsonObject { ["player"] = player, ["key"] = key, ["best"] = r.Best, ["medal"] = r.Medal, ["runs"] = r.Runs });
         var quota = new JsonArray();
         foreach (var ((player, key), day) in _quota) quota.Add(new JsonObject { ["player"] = player, ["key"] = key, ["day"] = day });
-        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
+        return new JsonObject { ["records"] = records, ["quota"] = quota, ["found"] = SaveFound(), ["high"] = SaveSets(_high), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
     }
 
     public void Load(JsonNode node)
@@ -478,6 +478,8 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         foreach (var q in node["quota"].Items())
             _quota[(q["player"].Int(), q["key"].Text())] = q["day"].Int();
         LoadFound(node["found"].Items());
+        _highCell.Clear();
+        LoadSets(_high, node["high"].Items());
         LoadCatches(node["catches"].Items());
         LoadGhosts(node["ghosts"].Items());
         LoadTackle(node["tackle"].Items());
