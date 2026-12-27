@@ -36,7 +36,7 @@ public partial class RebindScreen : PanelContainer
     private static readonly Dictionary<string, string> Signs = new()
     {
         ["global"] = "globe-hemisphere-east", ["dialogue"] = "chat-text", ["choice"] = "list-checks", ["foot"] = "person-simple-walk",
-        ["vehicle"] = "car", ["craft"] = "airplane", ["activity"] = "flag", ["minigame"] = "game-controller", ["carillon"] = "music-notes",
+        ["vehicle"] = "car", ["air"] = "airplane", ["service"] = "train", ["football"] = "soccer-ball", ["craft"] = "airplane", ["activity"] = "flag", ["minigame"] = "game-controller", ["carillon"] = "music-notes",
         ["pancake"] = "cooking-pot", ["map"] = "map-trifold", ["menu"] = "list",
     };
 

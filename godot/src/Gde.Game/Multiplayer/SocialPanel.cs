@@ -1,11 +1,12 @@
 using Gde.Core;
+using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Godot;
 
 namespace Gde.Game.Multiplayer;
 
 /// <summary>
-/// Calls of the others on screen: a short line, and a beacon in the world for a ping. Keys 7, 8 and 9 call "come
+/// Calls of the others on screen: a short line, and a beacon in the world for a ping. Three keys (7, 8 and 9 unless rebound) call "come
 /// here", "help" and "look there", as in the JavaScript game.
 /// </summary>
 public partial class SocialPanel : CanvasLayer
@@ -126,8 +127,10 @@ public partial class SocialPanel : CanvasLayer
 
     public override void _UnhandledInput(InputEvent happened)
     {
-        if (!_lan.Online || happened is not InputEventKey { Pressed: true, Echo: false } key) return;
-        PingKind? kind = key.PhysicalKeycode switch { Key.Key7 => PingKind.Here, Key.Key8 => PingKind.Help, Key.Key9 => PingKind.Look, _ => null };
+        if (!_lan.Online || happened is InputEventKey { Echo: true }) return;
+        var input = GameInput.Shared;
+        PingKind? kind = input.Pressed(happened, "ping_here") ? PingKind.Here : input.Pressed(happened, "ping_help") ? PingKind.Help
+            : input.Pressed(happened, "ping_look") ? PingKind.Look : null;
         if (kind is not { } wanted || _lan.Session.Simulation.Find(_lan.Me) is null) return;
         // not marked handled: the bells of the carillon use these keys too
         Ping(wanted);

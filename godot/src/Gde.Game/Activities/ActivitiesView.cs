@@ -62,6 +62,9 @@ public sealed partial class ActivitiesView : Node3D
         new(simulation, system, texts, me, input, send);
 
     /// <summary>True while the running game owns the movement keys: do not walk or drive.</summary>
+    /// <summary>Where the wind comes from in a sailing match, else nothing.</summary>
+    public double? WindFrom => _frame.Kind == SceneKind.Regatta ? _frame.Value : null;
+
     public bool CapturesMovement => _frame.Kind is >= SceneKind.Football and <= SceneKind.Dive
         || _system.RunOf(_me) is { Done: false } run && run is not (CheckpointRun or DriftRun or OutcomeRun or HerdRun or WheelRun);
 

@@ -11,9 +11,6 @@ public readonly record struct MapPin(string Layer, double X, double Y, string? L
 /// <summary>A circle on the ground: the police search area or where the story waits.</summary>
 public readonly record struct MapArea(double X, double Y, double Radius, bool Police);
 
-/// <summary>A police unit that is after somebody.</summary>
-public readonly record struct MapUnit(double X, double Y, double Heading);
-
 /// <summary>The outline of an area in world metres, with its box.</summary>
 public sealed record MapBorder(Gde.World.Point[] Ring, double X0, double Y0, double X1, double Y1)
 {
@@ -61,6 +58,31 @@ public static class MapOverlay
             MapIcons.Disc(canvas, at, size, MapStyle.Police);
             MapIcons.Sign(canvas, at, "siren", size * 0.62f, MapStyle.Ink);
         }
+    }
+
+    /// <summary>What one unit can see, as a faint wedge.</summary>
+    public static void Cone(CanvasItem canvas, in MapView view, MapUnit unit)
+    {
+        var (range, half) = PoliceCones.Of(unit.Kind);
+        var shape = new Vector2[8];
+        shape[0] = view.ToScreen(unit.X, unit.Y);
+        for (var i = 1; i < shape.Length; i++)
+        {
+            var angle = unit.Heading - half + 2 * half * (i - 1) / (shape.Length - 2);
+            shape[i] = view.ToScreen(unit.X + Math.Cos(angle) * range, unit.Y + Math.Sin(angle) * range);
+        }
+        canvas.DrawColoredPolygon(shape, new Color(MapStyle.Police, 0.22f));
+    }
+
+    /// <summary>An arrow in a corner that points where the wind blows to.</summary>
+    public static void Wind(CanvasItem canvas, in MapView view, double x, double y, double from, Vector2 at)
+    {
+        var way = (view.ToScreen(x - Math.Cos(from) * 100, y - Math.Sin(from) * 100) - view.ToScreen(x, y)).Normalized();
+        var side = way.Orthogonal();
+        var tip = at + way * 34;
+        canvas.DrawCircle(at, 44, new Color(MapStyle.Ink, 0.55f));
+        canvas.DrawLine(at - way * 30, tip, Colors.White, 7, true);
+        canvas.DrawColoredPolygon([tip + way * 6, tip - way * 16 + side * 13, tip - way * 16 - side * 13], Colors.White);
     }
 
     /// <summary>The lines and points of the mission stage that is running.</summary>

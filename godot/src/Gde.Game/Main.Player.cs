@@ -97,7 +97,8 @@ public partial class Main
 
     private bool Held(string action) => _manual && !Capturing && _input.Held(action);
 
-    private double Drunk => _session.StoryWorld.DrunkOf(Me);
+    private double _drunkShare = 1;
+    private double Drunk => _session.StoryWorld.DrunkOf(Me) * _drunkShare;
     private static double DrunkClock => Time.GetTicksMsec() / 1000.0;
 
     /// <summary>Throttle, steer and handbrake of this player; --demo holds the throttle.</summary>

@@ -59,8 +59,10 @@ public partial class Main
             else
                 for (var i = 0; i < _session.Police.UnitSlots; i++)
                     if (_session.Police.TryGetUnit(i, out var unit) && unit.Target == Me)
-                        map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading));
+                        map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading, unit.Kind));
         }
+        PoliceCones.Nearest(map.Units, police.Phase, Focus.X, Focus.Y, map.Cones);
+        map.SailWind = _activities?.WindFrom;
         var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
         if (run?.Current is { } stage)
         {

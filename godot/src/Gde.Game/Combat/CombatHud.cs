@@ -17,13 +17,11 @@ public partial class CombatHud : CanvasLayer
     private double _noticeTime, _downTime, _downSeconds;
     private bool _downFree;
 
-    private bool _goreOn = true;
     private Difficulty _chosen = Difficulty.Standaard;
 
     /// <summary>More than one player is in the world.</summary>
     public bool InSession { get; set; }
 
-    public event Action<bool>? GoreChosen;
     public event Action<Difficulty>? DifficultyChosen;
 
     public CombatHud() : this(Texts.Load()) { }
@@ -40,9 +38,6 @@ public partial class CombatHud : CanvasLayer
     public Control Settings()
     {
         var rows = new VBoxContainer();
-        var gore = new CheckBox { Text = T("combatui.settings.gore"), ButtonPressed = _goreOn };
-        gore.Toggled += on => { _goreOn = on; GoreChosen?.Invoke(on); };
-        rows.AddChild(gore);
         rows.AddChild(new Label { Text = T("combatui.settings.difficulty") });
         var difficulty = new OptionButton();
         foreach (var d in Enum.GetValues<Difficulty>()) difficulty.AddItem(T("combatui.difficulty." + d.ToString().ToLowerInvariant()), (int)d);
@@ -159,7 +154,7 @@ public partial class CombatHud : CanvasLayer
     }
 
     /// <summary>The choices as they were loaded, so the settings page shows them.</summary>
-    public void Chosen(CombatOptions options) => (_goreOn, _chosen) = (options.ShowGore, options.Difficulty);
+    public void Chosen(CombatOptions options) => _chosen = options.Difficulty;
 
     /// <summary>Everything that is drawn: red edge after a blow or at low health, crosshair, hit marker, scope.</summary>
     private partial class Overlay : Control

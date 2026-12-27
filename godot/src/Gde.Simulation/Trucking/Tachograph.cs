@@ -11,6 +11,11 @@ public sealed class Tachograph
     public const double DriveMax = 1200, DayMax = 5400, BreakSeconds = 45, FullRestSeconds = 90, WarnAt = 0.8;
     public const long FineOver = 150;
 
+    /// <summary>2 with "Echte rijtijden": twice as long on the road before a break and in a day.</summary>
+    public double Scale { get; set; } = 1;
+    public double DriveLimit => DriveMax * Scale;
+    public double DayLimit => DayMax * Scale;
+
     public double Drive { get; set; }
     public double Day { get; set; }
     public double Rest { get; set; }
@@ -18,8 +23,8 @@ public sealed class Tachograph
     public bool Forced { get; set; }
     public bool DaySeen { get; set; }
 
-    public double Fatigue => Math.Clamp(0.85 * (Drive / DriveMax) + 0.35 * (Day / DayMax), 0, 1);
-    public bool DayOver => Day >= DayMax;
+    public double Fatigue => Math.Clamp(0.85 * (Drive / DriveLimit) + 0.35 * (Day / DayLimit), 0, 1);
+    public bool DayOver => Day >= DayLimit;
 
     /// <summary>The slow sway of the wheel of a tired driver, in radians a second.</summary>
     public double Sway(double time) => Math.Max(0, Fatigue - 0.6) * 0.18 * Math.Sin(time * 0.9) * Math.Cos(time * 0.37);
@@ -33,8 +38,8 @@ public sealed class Tachograph
             Drive += dt;
             Day += dt;
             Rest = 0;
-            if (!Warned && Drive >= DriveMax * WarnAt) (Warned, events) = (true, events | TachoEvents.Warn);
-            if (!Forced && Drive >= DriveMax) (Forced, events) = (true, events | TachoEvents.Forced);
+            if (!Warned && Drive >= DriveLimit * WarnAt) (Warned, events) = (true, events | TachoEvents.Warn);
+            if (!Forced && Drive >= DriveLimit) (Forced, events) = (true, events | TachoEvents.Forced);
             if (DayOver && !DaySeen) (DaySeen, events) = (true, events | TachoEvents.DayOver);
             return events;
         }

@@ -180,8 +180,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
-            rest.Byte();
-            if (new PlayerId(rest.I32()) == target) into.Add(new Gde.Game.Map.MapUnit(pose.Position.X, pose.Position.Y, pose.Heading));
+            var kind = (Gde.Police.PoliceUnitKind)rest.Byte();
+            if (new PlayerId(rest.I32()) == target) into.Add(new Gde.Game.Map.MapUnit(pose.Position.X, pose.Position.Y, pose.Heading, kind));
         }
     }
 
@@ -254,6 +254,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                 lights: damage | (driven ? VehicleLights.None : VehicleLights.Off)
                     | ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
                     | ((b.Lamps & 2) != 0 ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
+                    | ((b.Lamps & 16) != 0 ? VehicleLights.Left : VehicleLights.None) | ((b.Lamps & 32) != 0 ? VehicleLights.Right : VehicleLights.None)
                     | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
                     | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));

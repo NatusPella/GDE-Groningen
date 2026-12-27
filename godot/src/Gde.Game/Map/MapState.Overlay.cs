@@ -6,6 +6,10 @@ public sealed partial class MapState
     public readonly List<MapPin> Pins = [];
     public readonly List<MapArea> Areas = [];
     public readonly List<MapUnit> Units = [];
+    /// <summary>The units whose view is drawn on the small map.</summary>
+    public readonly List<MapUnit> Cones = [];
+    /// <summary>Where the wind comes from while sailing, else nothing.</summary>
+    public double? SailWind;
     /// <summary>The points of the running mission stage, and the first one still to do.</summary>
     public readonly List<Gde.World.Point> MissionPoints = [];
     public int MissionFrom;

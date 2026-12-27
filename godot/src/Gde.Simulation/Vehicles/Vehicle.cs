@@ -68,6 +68,8 @@ public sealed class Vehicle
     /// <summary>Upgrades that show on the outside.</summary>
     public TuningParts Tuning;
     public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>The turn indicator: -1 left, 1 right, 0 off. Not saved.</summary>
+    public int Indicator;
     /// <summary>The arm and bucket of the loader in radians from the driving position.</summary>
     public double ArmLift, BucketTilt;
     /// <summary>The gear of a manual box; 0 is neutral.</summary>

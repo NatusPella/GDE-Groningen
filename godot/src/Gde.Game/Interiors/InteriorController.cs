@@ -48,6 +48,9 @@ public sealed partial class InteriorController : Node3D
     /// <summary>Terrain height at a world position: a ground floor lies on the ground at its front door.</summary>
     public Func<double, double, double> Ground { get; set; } = (_, _) => 0;
 
+    /// <summary>The setting "Kleine dingen binnen", for the next building drawn.</summary>
+    public bool Detail { get; set; } = true;
+
     private double FloorOf(InteriorPlan plan) => Ground(plan.Door.X, plan.Door.Y);
     /// <summary>Where the boxes go in which the city is not drawn (TileStreamer.Cut).</summary>
     public Action<Vector4[], Vector4[], int>? Cut { get; set; }
@@ -222,7 +225,7 @@ public sealed partial class InteriorController : Node3D
             _views.Remove(far);
         }
         var height = _surroundings.Buildings.Info(best.Building)?.Height ?? 0;
-        var view = new InteriorView(best, _table, InteriorFloors.For(_table, best, height), _surroundings.Buildings.Baked);
+        var view = new InteriorView(best, _table, InteriorFloors.For(_table, best, height), _surroundings.Buildings.Baked, Detail);
         _views.Add(view);
         AddChild(view);
     }

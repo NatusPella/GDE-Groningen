@@ -19,9 +19,11 @@ public sealed partial class InteriorView : Node3D
     public InteriorFloors Floors { get; }
 
     private readonly BakedStore? _store;
+    private readonly bool _detail;
 
-    public InteriorView(InteriorPlan plan, PlanTable table, InteriorFloors floors, BakedStore? store = null)
+    public InteriorView(InteriorPlan plan, PlanTable table, InteriorFloors floors, BakedStore? store = null, bool detail = true)
     {
+        _detail = detail;
         (Plan, Floors, _table, _store) = (plan, floors, table, store);
         _rooms = new MeshInstance3D?[floors.Levels.Length];
         _walkers = new InteriorWalkers?[floors.Levels.Length];
@@ -50,8 +52,8 @@ public sealed partial class InteriorView : Node3D
             var mesh = new MeshInstance3D
             {
                 Mesh = Plan.Baked is { } baked && _store is not null
-                    ? InteriorMesh.Boxes(BakedBoxes.Build(baked, baked.Levels[_level], _store.Shape))
-                    : InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level),
+                    ? InteriorMesh.Boxes(BakedBoxes.Build(baked, baked.Levels[_level], _store.Shape, _detail))
+                    : InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level, _detail),
             };
             AddChild(mesh);
             _rooms[_level] = mesh;

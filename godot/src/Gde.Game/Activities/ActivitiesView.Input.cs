@@ -138,6 +138,9 @@ public sealed partial class ActivitiesView
         }
     }
 
+    /// <summary>The setting "Voetbaltoetsen klassiek": a second row of keys in a match.</summary>
+    public bool ClassicFootball { get; set; }
+
     // the games in the world go by what is on screen, so a guest steers them the same way
     private void SendSceneControls()
     {
@@ -145,7 +148,9 @@ public sealed partial class ActivitiesView
         var held = _frame.Kind switch
         {
             SceneKind.Football => Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary), ("minigame_alt", Buttons.Extra),
-                ("minigame_grab", Buttons.Jump), ("minigame_pick_1", Buttons.Grab), ("minigame_pick_2", Buttons.Left)),
+                ("minigame_grab", Buttons.Jump), ("minigame_pick_1", Buttons.Grab), ("minigame_pick_2", Buttons.Left))
+                | (ClassicFootball ? Holds(("football_shot", Buttons.Primary), ("football_pass", Buttons.Secondary), ("football_long", Buttons.Extra),
+                    ("football_tackle", Buttons.Grab), ("football_switch", Buttons.Left)) : Buttons.None),
             SceneKind.Padel => Holds(("minigame_primary", Buttons.Primary), ("minigame_secondary", Buttons.Secondary)),
             SceneKind.Skate => Holds(("minigame_primary", Buttons.Jump), ("minigame_grab", Buttons.Grab),
                 ("minigame_pick_1", Buttons.Left), ("minigame_pick_2", Buttons.Right)),

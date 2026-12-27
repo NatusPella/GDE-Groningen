@@ -150,5 +150,20 @@
   "help.toetsen.title": "Toetsen en controller",
   "help.toetsen.1": "Alle toetsen en knoppen staan in de instellingen bij Besturing, en je zet ze daar anders.",
   "help.geluid.title": "Geluid",
-  "help.geluid.1": "Hoor je niets, kijk dan in de instellingen bij Geluid."
+  "help.geluid.1": "Hoor je niets, kijk dan in de instellingen bij Geluid.",
+  "help.tab.help": "Hulp",
+  "help.tab.keys": "Toetsen",
+  "help.tab.errors": "Foutrapport",
+  "help.tab.pad": "Controller",
+  "help.errors.none": "Geen fouten opgeschreven. Mooi zo.",
+  "help.errors.intro": "De laatste regels uit het foutenbestand op dit apparaat, zonder je mapnaam. Er wordt niets verstuurd.",
+  "help.errors.copy": "Kopieer",
+  "help.errors.copied": "Gekopieerd. Plak het bij je melding.",
+  "help.pad.intro": "Houd knoppen en stokjes vast en druk op Ververs (met de muis of het toetsenbord).",
+  "help.pad.refresh": "Ververs",
+  "help.pad.none": "Geen controller gevonden.",
+  "help.pad.name": "Controller: {0}",
+  "help.pad.buttons": "Ingedrukte knoppen (nummers): {0}",
+  "help.pad.sticks": "Linkerstok {0} / {1} · rechterstok {2} / {3}",
+  "help.pad.triggers": "Trekkers: links {0} · rechts {1}"
 }
