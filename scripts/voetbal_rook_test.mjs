@@ -146,3 +146,4 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   assert.ok(sc.getScene().children.length <= kinderen + 4, 'het opruimen laat niets achter');
 }
 console.log(`voetbal_rook_test ok (${stappen} stappen)`);
+process.exit(0); // niet wachten op nalopende timers van het spel: op CI bleef het proces na "ok" hangen tot de tijdslimiet
