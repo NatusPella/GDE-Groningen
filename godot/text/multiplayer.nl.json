@@ -32,8 +32,8 @@
   "multiplayer.page.name": "Jouw naam",
   "multiplayer.page.address": "Adres, bijvoorbeeld 192.168.1.20",
   "multiplayer.page.not_online": "Je speelt nu niet samen.",
-  "multiplayer.page.invite": "Geef deze code aan wie mee mag doen. Zet het spel niet op een openbare plek.",
+  "multiplayer.page.invite": "Geef deze code aan wie mee mag doen. Deel de code alleen met mensen die je kent.",
   "multiplayer.page.copy": "Code kopiëren",
   "multiplayer.page.you": "(jij)",
-  "multiplayer.page.remove": "Voorstellen te verwijderen"
+  "multiplayer.page.remove": "Stel voor te verwijderen"
 }
