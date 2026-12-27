@@ -93,6 +93,7 @@ if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else prin
 # -L: the data folders may be links
 run cp -RL "$world" "$pack/data/world"
 run cp -RL "$GODOT_DIR/data/$tiles" "$pack/data/$tiles"
+if [ -f "$GODOT_DIR/data/interiors/shapes.bin" ]; then run cp -RL "$GODOT_DIR/data/interiors" "$pack/data/interiors"; fi
 run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
 # the pictures of the start and loading screen
 run mkdir -p "$pack/game/img"

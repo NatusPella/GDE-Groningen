@@ -13,6 +13,8 @@ public sealed record BuildingInfo(long Id, IReadOnlyList<(double X, double Y)> R
 public sealed record InteriorPlan(long Building, string Kind, string? Variant, ulong Seed, DoorFrame Frame, Layout Layout)
 {
     public bool IsHome => Kind == "woning";
+    /// <summary>The rooms of the JavaScript game, when they were baked: all floors, windows and furniture.</summary>
+    public BakedInterior? Baked { get; init; }
     public WorldPos Door => Frame.Door;
     public string Key => Variant is null ? Kind : $"{Kind}:{Variant}";
 }
@@ -23,6 +25,9 @@ public enum NoInterior { None, Type, Small }
 public sealed class InteriorPlanner(InteriorContent content)
 {
     private KindTable Kinds => content.Kinds;
+
+    public static InteriorPlan Of(long building, BakedInterior baked) =>
+        new(building, baked.Kind, baked.Variant, baked.Seed, baked.Frame, baked.Levels[0].Layout) { Baked = baked };
 
     public static ulong SeedOf(long building)
     {

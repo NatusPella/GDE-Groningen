@@ -42,6 +42,64 @@ public static class InteriorMesh
 
     private static Color Hex(int color) => new((uint)color << 8 | 0xff);
 
+    private static readonly StandardMaterial3D Panes = new()
+    {
+        VertexColorUseAsAlbedo = true,
+        VertexColorIsSrgb = true,
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+    };
+
+    /// <summary>A baked floor: one surface for everything solid and one for the glass, built as arrays.</summary>
+    public static ArrayMesh Boxes(IReadOnlyList<DressBox> boxes)
+    {
+        var mesh = new ArrayMesh();
+        foreach (var glass in (ReadOnlySpan<bool>)[false, true])
+        {
+            var count = 0;
+            foreach (var b in boxes)
+                if (b.Material == BakedBoxes.Pane == glass) count++;
+            if (count == 0) continue;
+            var points = new Vector3[count * 36];
+            var colours = new Color[count * 36];
+            var at = 0;
+            foreach (var b in boxes)
+            {
+                if (b.Material == BakedBoxes.Pane != glass) continue;
+                float x0 = (float)b.Rect.U0, x1 = (float)b.Rect.U1, z0 = (float)b.Rect.V0, z1 = (float)b.Rect.V1;
+                var color = Hex(b.Color);
+                if (glass) color.A = 0.3f;
+                Vector3 a = new(x0, b.Y0, z0), c = new(x1, b.Y0, z1), e = new(x0, b.Y1, z0), g = new(x1, b.Y1, z1);
+                Vector3 q = new(x1, b.Y0, z0), d = new(x0, b.Y0, z1), f = new(x1, b.Y1, z0), k = new(x0, b.Y1, z1);
+                var lit = b.Material != BakedBoxes.Solid;
+                Face(e, f, g, k, 1);
+                Face(a, d, c, q, 0.55f);
+                Face(a, q, f, e, 0.85f);
+                Face(c, d, k, g, 0.78f);
+                Face(d, a, e, k, 0.7f);
+                Face(q, c, g, f, 0.92f);
+
+                void Face(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float shade)
+                {
+                    var tint = lit ? color : new Color(color.R * shade, color.G * shade, color.B * shade);
+                    foreach (var p in (ReadOnlySpan<Vector3>)[p0, p1, p2, p0, p2, p3])
+                    {
+                        points[at] = p;
+                        colours[at++] = tint;
+                    }
+                }
+            }
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = points;
+            arrays[(int)Mesh.ArrayType.Color] = colours;
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, glass ? Panes : Material);
+        }
+        return mesh;
+    }
+
     public static ArrayMesh Block(Vector3 size, Color color)
     {
         var st = Begin();

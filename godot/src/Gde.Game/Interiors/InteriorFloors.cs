@@ -14,8 +14,59 @@ public sealed record InteriorFloors(Layout[] Levels, WayUp Way, double U, double
     private const double Storey = 3, Clear = 1.1;
     public const int Most = 8;
 
+    /// <summary>The floors of a baked interior, apartments included; null for a room the port planned itself.</summary>
+    public IReadOnlyList<BakedLevel>? Baked { get; init; }
+
+    private bool IsFloor(int level) => Baked is null || Baked[level].Apartment == 0;
+
+    /// <summary>Where the stairs or the lift lead from a floor: the next floor up, from the top back down.</summary>
+    public int Next(int level)
+    {
+        for (var i = 1; i <= Levels.Length; i++)
+            if (IsFloor((level + i) % Levels.Length)) return (level + i) % Levels.Length;
+        return level;
+    }
+
+    /// <summary>The number of a floor, for the player.</summary>
+    public int FloorNumber(int level) => Baked?[level].Floor ?? level;
+
+    /// <summary>The front door on a gallery within reach, or null.</summary>
+    public UseSpot? BellAt(int level, double u, double v) =>
+        Levels[level].Use.FirstOrDefault(s => s.Id == "aanbellen" && Math.Abs(s.U - u) <= 0.8 && Math.Abs(s.V - v) <= 0.8);
+
+    /// <summary>The home behind a numbered door, or -1.</summary>
+    public int Apartment(int floor, int number)
+    {
+        for (var i = 0; Baked is not null && i < Baked.Count; i++)
+            if (Baked[i].Floor == floor && Baked[i].Apartment == number) return i;
+        return -1;
+    }
+
+    /// <summary>The gallery an apartment opens on, or -1 when this level is not an apartment.</summary>
+    public int Gallery(int level) => IsFloor(level) ? -1 : Apartment(Baked![level].Floor, 0);
+
+    private static InteriorFloors From(BakedInterior baked)
+    {
+        var levels = baked.Levels.Select(l => l.Layout).ToArray();
+        var floors = baked.Levels.Count(l => l.Apartment == 0);
+        var ground = levels[0];
+        var lift = ground.Use.Find(s => s.Id == "lift");
+        var spot = lift ?? ground.Use.Find(s => s.Id == "trap");
+        double u = spot?.U ?? 0, v = spot?.V ?? ground.Hall.V0 + 1;
+        if (spot is null && baked.Levels[0].Stairs is { } st) (u, v) = ((st.U0 + st.U1) / 2, st.VBot - 0.5);
+        // the landing stays free on the floors above
+        for (var i = 1; i < levels.Length; i++)
+        {
+            if (baked.Levels[i].Apartment != 0) continue;
+            levels[i].Items.RemoveAll(x => x.Solid && x.Rect.Distance(u, v) < 0.35);
+        }
+        var way = floors < 2 ? WayUp.None : lift is not null ? WayUp.Lift : WayUp.Stairs;
+        return new InteriorFloors(levels, way, u, v) { Baked = baked.Levels };
+    }
+
     public static InteriorFloors For(PlanTable table, InteriorPlan plan, double buildingHeight)
     {
+        if (plan.Baked is { } baked) return From(baked);
         var ground = new InteriorFloors([plan.Layout], WayUp.None, 0, 0);
         var lift = plan.Variant is "appartement" or "hotel" || plan.Kind == "kantoor" && buildingHeight >= 3 * Storey;
         var has = plan.Kind is "woning" or "kantoor" or "horeca" || plan.Variant is "hotel" or "gemeente" or "school"
