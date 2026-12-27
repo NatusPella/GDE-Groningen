@@ -10,8 +10,9 @@ namespace Gde.Game.Countryside;
 /// </summary>
 public partial class CountrysideView : Node3D
 {
-    private const int MaxSkinned = 32, MaxStill = 256, MaxCrops = 6000;
-    private const double SkinnedReach = 45, CropReach = 110, CropStep = 3.5;
+    private const int MaxSkinned = 32, MaxStill = 256, MaxCrops = 8000;
+    // beyond CropNear only every other row and plant, a bit wider
+    private const double SkinnedReach = 45, CropReach = 110, CropNear = 55;
 
     private sealed class Figure
     {
@@ -36,7 +37,10 @@ public partial class CountrysideView : Node3D
     private readonly Dictionary<AnimalKind, int> _counts = [];
     private readonly List<Parcel> _parcels = [];
     private readonly List<int> _stale = [];
-    private MultiMesh _crops = null!, _machines = null!, _people = null!;
+    private MultiMesh _machines = null!, _people = null!;
+    private readonly Dictionary<(string, int), MultiMesh> _crops = [];
+    private readonly Dictionary<(string, int), int> _cropCounts = [];
+    private FieldDecor _decor = null!;
     private double _cropTimer;
     private double _originX, _originY;
     private int _frame;
@@ -51,8 +55,7 @@ public partial class CountrysideView : Node3D
     public override void _Ready()
     {
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        var tuft = new AnimalMeshes.Shapes().Box(0, 0.5f, 0, 1.4f, 1, 0.7f, 0xffffff).Build(material);
-        _crops = Add(tuft, MaxCrops, colors: true);
+        _decor = new FieldDecor(this, _height);
         var tractor = new AnimalMeshes.Shapes().Box(0.2f, 1.1f, 0, 2.6f, 0.8f, 1.3f, 0x2f7d46).Box(-0.6f, 2.0f, 0, 1.2f, 1.1f, 1.3f, 0x22303a)
             .Box(-0.9f, 0.75f, 0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b).Box(-0.9f, 0.75f, -0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b)
             .Box(1.2f, 0.45f, 0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Box(1.2f, 0.45f, -0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Build(material);
@@ -62,9 +65,9 @@ public partial class CountrysideView : Node3D
         _people = Add(farmer, 32);
     }
 
-    private MultiMesh Add(Mesh mesh, int capacity, bool colors = false)
+    private MultiMesh Add(Mesh mesh, int capacity)
     {
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = colors, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = multi, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
         return multi;
     }
@@ -77,6 +80,7 @@ public partial class CountrysideView : Node3D
         _frame++;
         DrawAnimals(focusX, focusY, delta);
         DrawFarmers(focusX, focusY);
+        _decor.Update(_system, originX, originY, focusX, focusY);
         _cropTimer -= delta;
         if (_cropTimer <= 0 || moved)
         {
@@ -216,38 +220,77 @@ public partial class CountrysideView : Node3D
     {
         _system.ParcelsNear(focusX, focusY, CropReach, _parcels);
         var farmers = _system.CopyFarmers(focusX, focusY, _farmers);
-        var count = 0;
-        // a fixed grid in world metres, so that nothing shifts when the camera moves
-        for (var gx = Math.Floor((focusX - CropReach) / CropStep); gx * CropStep <= focusX + CropReach && count < MaxCrops; gx++)
-        for (var gy = Math.Floor((focusY - CropReach) / CropStep); gy * CropStep <= focusY + CropReach && count < MaxCrops; gy++)
+        _cropCounts.Clear();
+        foreach (var parcel in _parcels)
         {
-            var jitter = Gde.Countryside.Parcel.Hash((ulong)(long)gx, (ulong)(long)gy);
-            var x = gx * CropStep + (jitter % 100) / 100.0;
-            var y = gy * CropStep + (jitter >> 8) % 100 / 100.0;
-            if ((x - focusX) * (x - focusX) + (y - focusY) * (y - focusY) > CropReach * CropReach) continue;
-            Parcel? parcel = null;
-            foreach (var p in _parcels)
-                if (p.Contains(x, y))
-                {
-                    parcel = p;
-                    break;
-                }
-            // pasture is grass enough as it is
-            if (parcel is null || parcel.Use == ParcelUse.Meadow) continue;
+            // pasture grows its grass with the rest of the green
+            if (parcel.Use == ParcelUse.Meadow) continue;
             var crop = _system.Fields.CropOf(parcel);
-            var stage = _system.Fields.StageOf(parcel, _day);
+            var stage = StageOf(parcel);
+            var cutter = -1;
             // behind the harvester the field is already bare
             for (var i = 0; i < farmers; i++)
-                if (_farmers[i] is { Machine: true, Task: FieldTask.Harvest or FieldTask.Mow } f && f.Parcel == parcel.Id && Behind(parcel, f, x, y))
-                    stage = CropStage.Stubble;
-            var (height, color) = Look(crop, stage);
-            var basis = new Basis(Vector3.Up, (float)-Fields.RowAngle(parcel)).ScaledLocal(new Vector3(1, height, 1));
-            _crops.SetInstanceTransform(count, new Transform3D(basis, Place(x, y)));
-            _crops.SetInstanceColor(count, AnimalMeshes.Rgb(color));
-            count++;
+                if (_farmers[i] is { Machine: true, Task: FieldTask.Harvest or FieldTask.Mow } f && f.Parcel == parcel.Id) cutter = i;
+            var angle = Fields.RowAngle(parcel);
+            double cos = Math.Cos(angle), sin = Math.Sin(angle);
+            var (across, along, size) = CropMeshes.Layout(crop, stage);
+
+            // the part of the parcel within reach, in row coordinates: a grid fixed to the world, so nothing shifts
+            double u = focusX * cos + focusY * sin, v = -focusX * sin + focusY * cos;
+            double minU = double.MaxValue, maxU = double.MinValue, minV = double.MaxValue, maxV = double.MinValue;
+            foreach (var corner in parcel.Ring)
+            {
+                double a = corner.X * cos + corner.Y * sin, b = -corner.X * sin + corner.Y * cos;
+                (minU, maxU, minV, maxV) = (Math.Min(minU, a), Math.Max(maxU, a), Math.Min(minV, b), Math.Max(maxV, b));
+            }
+            (minU, maxU) = (Math.Max(minU, u - CropReach), Math.Min(maxU, u + CropReach));
+            (minV, maxV) = (Math.Max(minV, v - CropReach), Math.Min(maxV, v + CropReach));
+            for (var k = (long)Math.Ceiling(minV / across); k * across <= maxV; k++)
+            for (var j = (long)Math.Ceiling(minU / along); j * along <= maxU; j++)
+            {
+                double pu = j * along, pv = k * across;
+                var d = (pu - u) * (pu - u) + (pv - v) * (pv - v);
+                if (d > CropReach * CropReach) continue;
+                var far = d > CropNear * CropNear;
+                if (far && ((j & 1) != 0 || (k & 1) != 0)) continue;
+                var jitter = Gde.Countryside.Parcel.Hash((ulong)j, (ulong)k);
+                if (stage != CropMeshes.PloughedStage)
+                {
+                    pu += (jitter % 100 / 100.0 - 0.5) * 0.4;
+                    pv += ((jitter >> 8) % 100 / 100.0 - 0.5) * 0.25;
+                }
+                double x = pu * cos - pv * sin, y = pu * sin + pv * cos;
+                if (!parcel.Contains(x, y)) continue;
+                var at = stage;
+                if (cutter >= 0 && Behind(parcel, _farmers[cutter], x, y)) at = CropMeshes.StubbleStage;
+                var high = size * (at == CropMeshes.PloughedStage ? 1 : 0.85f + (jitter >> 16) % 30 / 100f);
+                var wide = far && at != CropMeshes.PloughedStage ? high * 1.5f : high;
+                var turn = at == CropMeshes.PloughedStage ? (float)-angle : (jitter >> 24) % 628 / 100f;
+                Plant(crop, at, new Transform3D(new Basis(Vector3.Up, turn) * Basis.FromScale(new Vector3(wide, high, wide)), Place(x, y)));
+            }
         }
-        _crops.VisibleInstanceCount = count;
+        foreach (var (key, multi) in _crops) multi.VisibleInstanceCount = _cropCounts.GetValueOrDefault(key);
     }
+
+    private void Plant(string crop, int stage, Transform3D at)
+    {
+        var key = (crop, stage);
+        var count = _cropCounts.GetValueOrDefault(key);
+        if (count >= MaxCrops) return;
+        if (!_crops.TryGetValue(key, out var multi)) _crops[key] = multi = Add(CropMeshes.Create(crop, stage), MaxCrops);
+        multi.SetInstanceTransform(count, at);
+        _cropCounts[key] = count + 1;
+    }
+
+    // seedling, growing, nearly ripe, ripe; stubble and ploughed. Fields that are still growing differ per parcel.
+    private int StageOf(Parcel parcel) => _system.Fields.StageOf(parcel, _day) switch
+    {
+        CropStage.Young => (int)(Gde.Countryside.Parcel.Hash((ulong)parcel.Id, 17) % 2),
+        CropStage.Growing => 1 + (int)(Gde.Countryside.Parcel.Hash((ulong)parcel.Id, 18) % 2),
+        CropStage.Stubble => CropMeshes.StubbleStage,
+        CropStage.Ploughed => CropMeshes.PloughedStage,
+        _ => 3,
+    };
 
     private int _day = 1;
 
@@ -270,23 +313,5 @@ public partial class CountrysideView : Node3D
         var v = -(x - parcel.CentreX) * Math.Sin(angle) + (y - parcel.CentreY) * Math.Cos(angle);
         var row = v / Fields.RowSpacing + (rows - 1) / 2.0;
         return row < farmer.Progress * rows - 0.5;
-    }
-
-    private static (float Height, int Color) Look(string crop, CropStage stage)
-    {
-        if (stage == CropStage.Ploughed) return (0.08f, 0x5a4330);
-        if (stage == CropStage.Stubble) return (0.12f, 0xbfa668);
-        var (young, ripe, tall) = crop switch
-        {
-            "aardappelen" => (0x5fa043, 0x8fb04a, 0.6f),
-            "bieten" => (0x4a9a3c, 0x3d8a34, 0.5f),
-            "graan" => (0x8fb04a, 0xd9b84a, 0.9f),
-            "mais" => (0x6aa24c, 0xb8a848, 2.2f),
-            "uien" => (0x6aa24c, 0xc9a24f, 0.4f),
-            "koolzaad" => (0x6aa24c, 0xd9c92a, 1.1f),
-            "fruit" => (0x6aa24c, 0xc8503a, 2.0f),
-            _ => (0x5fb04a, 0x7fc24f, 0.25f),
-        };
-        return stage switch { CropStage.Young => (tall * 0.3f, young), CropStage.Growing => (tall * 0.7f, young), _ => (tall, ripe) };
     }
 }
