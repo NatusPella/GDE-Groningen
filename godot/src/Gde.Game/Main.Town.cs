@@ -18,6 +18,9 @@ public partial class Main
     private Node3D? _dressing;
     private string _dressed = "";
     private double _dressAgain;
+    // the conductor of the train another player drives
+    private bool _conductor;
+    private readonly Node3D?[] _lorries = new Node3D?[ChainTrucks.MostSeen];
 
     private void SetupTown(Hud hud)
     {
@@ -25,6 +28,7 @@ public partial class Main
         _beppePages = new BeppePages(_session, Translate, () => _session.Wardrobe.HeroOf(Me).Id()) { Me = Me };
         hud.AddMenu("town.title", () => Open(_townPages));
         AddChild(_dressing = new Node3D());
+        Array.Clear(_lorries);
         _dressed = "";
     }
 
@@ -34,6 +38,11 @@ public partial class Main
     {
         switch (happened)
         {
+            case Gde.Activities.ActivityStarted started when started.Player == Me:
+                // the second layer of an activity (game/js/activiteitlaag.js)
+                var layer = "activity.layer." + started.Activity;
+                if (T(layer) != layer) _hud?.Say(layer);
+                break;
             case LandNews news when news.Player == Me:
                 _hud?.SayText(_townPages.Story(news.Text.Id, news.District, news.Value));
                 break;
@@ -42,6 +51,13 @@ public partial class Main
                 break;
             case BeppeSoupEaten soup when soup.Player == Me:
                 _hud?.Say("beppe.soup");
+                break;
+            case TrainAlighted off when off.Player == Me:
+                _conductor = false;
+                break;
+            case TrainRole role when role.Player == Me:
+                _conductor = role.Conductor;
+                _hud?.Say(role.Conductor ? "transit.train.role_conductor" : "transit.train.role_passenger");
                 break;
             case SignalHeld held when held.Player == Me:
                 _hud?.Say("signal.red");
@@ -72,9 +88,56 @@ public partial class Main
         }
     }
 
+    private void DrawLorries()
+    {
+        var seen = 0;
+        foreach (var def in Gde.Business.SupplyChain.All)
+        {
+            var chain = _session.Supply.Of(Me, def);
+            var trucks = chain.Trucks;
+            if (!trucks.Any(t => t > 0)) continue;
+            var distances = _session.Supply.Distances(Me, chain);
+            for (var link = 0; link + 1 < trucks.Length; link++)
+            {
+                if (trucks[link] == 0 || distances[link] <= 0) continue;
+                var from = link == 0 ? _session.Supply.Source(Me, def.Raw).From : _session.Supply.BuildingAt(chain.Buildings[link]);
+                if (from is not { } a || _session.Supply.BuildingAt(chain.Buildings[link + 1]) is not { } b) continue;
+                var count = Math.Min(trucks[link], ChainTrucks.MostPerLink);
+                for (var i = 0; i < count && seen < ChainTrucks.MostSeen; i++)
+                {
+                    if (ChainTrucks.At(distances[link], _session.Clock.DaySeconds, _session.Clock.Hour, i, count) is not var (along, back)) continue;
+                    double x = a.X + (b.X - a.X) * along, y = a.Y + (b.Y - a.Y) * along;
+                    var lorry = _lorries[seen];
+                    var range = lorry is { Visible: true } ? ChainTrucks.DropRange : ChainTrucks.ShowRange;
+                    if (Math.Abs(x - FocusX) > range || Math.Abs(y - FocusY) > range) continue;
+                    lorry ??= _lorries[seen] = Lorry();
+                    var turn = Math.Atan2(b.X - a.X, b.Y - a.Y) + (back ? Math.PI : 0);
+                    lorry.Visible = true;
+                    lorry.Position = Scene(x, y, _session.World.Terrain!.TerrainHeight(x, y));
+                    lorry.Rotation = new Vector3(0, (float)turn, 0);
+                    seen++;
+                }
+            }
+        }
+        for (var i = seen; i < _lorries.Length; i++)
+            if (_lorries[i] is { } idle) idle.Visible = false;
+    }
+
+    // a cab and a box, nose towards +Z
+    private Node3D Lorry()
+    {
+        var node = new Node3D();
+        foreach (var (size, at, colour) in ((Vector3, Vector3, Color)[])[(new(2.4f, 2.2f, 4.6f), new(0, 1.9f, -0.9f), new Color(0.85f, 0.83f, 0.76f)),
+            (new(2.3f, 2f, 1.7f), new(0, 1.5f, 2.4f), new Color(0.2f, 0.42f, 0.3f)), (new(2.5f, 0.8f, 6.4f), new(0, 0.55f, 0.2f), new Color(0.12f, 0.12f, 0.13f))])
+            node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = new StandardMaterial3D { AlbedoColor = colour, Roughness = 0.8f } });
+        AddChild(node);
+        return node;
+    }
+
     // the things the city added for this player: a simple shape and, when it says something, a board
     private void DrawTown(double delta)
     {
+        if (_dressing is not null) DrawLorries();
         if (_dressing is null || (_dressAgain -= delta) > 0) return;
         _dressAgain = 1;
         var things = _session.CityState.Dressing(Me).ToList();

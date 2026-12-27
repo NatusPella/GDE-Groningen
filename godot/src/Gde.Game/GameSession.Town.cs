@@ -29,11 +29,12 @@ public sealed partial class GameSession
         Simulation.Add(CityState);
         Simulation.Add(Beppe);
         Simulation.Add(Land);
+        Simulation.Add(Evening);
     }
 
     public TownData TownData { get; private set; } = null!;
     public string StreekOf(double x, double y) => StreekAt(x, y);
 
     /// <summary>What a guest needs of the town for his own screen.</summary>
-    public IPlayerState[] TownStates => [CityState, Beppe, Land];
+    public IPlayerState[] TownStates => [CityState, Beppe, Land, Evening];
 }

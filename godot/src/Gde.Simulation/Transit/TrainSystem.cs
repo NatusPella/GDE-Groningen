@@ -58,6 +58,7 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         public double Time;  // moving: since departure; standing: until departure
         public PlayerId? Driver;
         public int Lever;
+        public int Checked = -1; // the stretch whose tickets were checked
         public double Along, Speed;  // only used with a driver
         public readonly List<Passenger> Aboard = [];
     }
@@ -171,6 +172,7 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         {
             case BoardTrainCommand c: Board(c, context); break;
             case DriveTrainCommand c: Take(c, context); break;
+            case CheckTicketsCommand c: CheckTickets(c, context); break;
             case ThrottleCommand c:
                 foreach (var r in _rides)
                     if (r.Driver == c.Player) r.Lever = Math.Clamp(c.Lever, -1, 1);
@@ -211,6 +213,11 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         TrainView? found = null;
         for (var i = 0; i < _count; i++)
             if (_trains[i].Id == command.Train) found = _trains[i];
+        if (found is { } theirs && RideOf(command.Train) is { Driver: not null } driven)
+        {
+            BoardDriven(driven, theirs, player, context);
+            return;
+        }
         if (found is not { Boardable: true, Free: false } train || !Reaches(train, player.Position))
         {
             context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
@@ -219,12 +226,6 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
 
         var leg = train.Leg;
         var ride = RideOf(train.Id);
-        // a taken train carries nobody along
-        if (ride?.Driver is not null)
-        {
-            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
-            return;
-        }
         var from = ride?.Call ?? train.Id.Call; // a train under way keeps the id of where it was first boarded
         var target = -1;
         for (var k = from + 1; k < leg.Calls.Length; k++)
@@ -256,6 +257,47 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         ride.Aboard.Add(new Passenger(command.Player, command.Destination));
         context.Publish(new TrainBoarded(command.Player, ride.Id));
         Carry(ride, context);
+    }
+
+    // along on the train another player drives (the train roles of game/js): no ticket; the first one aboard is the conductor
+    private void BoardDriven(Ride ride, TrainView train, Player player, SimContext context)
+    {
+        if (train.Speed > ExitSpeed || !Reaches(train, player.Position))
+        {
+            context.Publish(new TransitRefused(player.Id, new TextKey("transit.train.gone")));
+            return;
+        }
+        ride.Aboard.Add(new Passenger(player.Id, -1));
+        context.Publish(new TrainBoarded(player.Id, ride.Id));
+        context.Publish(new TrainRole(player.Id, player.Id == ConductorOf(ride)));
+        Carry(ride, context);
+    }
+
+    private static PlayerId? ConductorOf(Ride ride)
+    {
+        if (ride.Driver is null) return null;
+        foreach (var p in ride.Aboard)
+            if (p.Player != ride.Driver) return p.Player;
+        return null;
+    }
+
+    public const long TicketRound = 8;
+
+    /// <summary>Whether this player rides as conductor of a train another player drives.</summary>
+    public bool IsConductor(PlayerId player) => TryFind(player, out var ride, out _) && ConductorOf(ride) == player;
+
+    // one round through the carriages per stretch between two halts; the fee is for conductor and driver alike
+    private void CheckTickets(CheckTicketsCommand command, SimContext context)
+    {
+        if (!TryFind(command.Player, out var ride, out _) || ConductorOf(ride) != command.Player) return;
+        if (!ride.Moving || ride.Checked == ride.Call)
+        {
+            context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.checked")));
+            return;
+        }
+        ride.Checked = ride.Call;
+        _wallet?.Earn(command.Player, TicketRound, new TextKey("transit.train.conductor"), context);
+        if (ride.Driver is { } driver) _wallet?.Earn(driver, TicketRound, new TextKey("transit.train.conductor"), context);
     }
 
     private void Take(DriveTrainCommand command, SimContext context)
@@ -316,6 +358,9 @@ public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
             context.Publish(new TrainArrived(ride.Id, ride.Leg.Calls[station].Station));
         }
         ride.Moving = ride.Speed >= 0.3 || !here;
+        if (ride.Moving || ride.Leg.Calls[ride.Call].Station < 0) return;
+        for (var i = ride.Aboard.Count - 1; i >= 0; i--)
+            if (ride.Aboard[i].GettingOff) Alight(ride, ride.Aboard[i], context);
     }
 
     /// <summary>Block signals (game/js/blokseinen.js): at the stops, and every 900 m on a long stretch.</summary>

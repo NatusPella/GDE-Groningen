@@ -13,7 +13,7 @@ public sealed class TownPages(GameSession session, Func<TextKey, string> texts, 
 
     public override string Title => T("town.title");
     public override string Icon => "info";
-    public override IReadOnlyList<string> Tabs => [T("town.tab.city"), T("town.tab.land"), T("town.tab.market"), T("town.tab.shops")];
+    public override IReadOnlyList<string> Tabs => [T("town.tab.city"), T("town.tab.land"), T("town.tab.market"), T("town.tab.shops"), T("town.tab.evening")];
 
     public override Sheet Build(int tab)
     {
@@ -23,10 +23,35 @@ public sealed class TownPages(GameSession session, Func<TextKey, string> texts, 
             case 0: City(sheet); break;
             case 1: Land(sheet); break;
             case 2: Market(sheet); break;
-            default: Shops(sheet); break;
+            case 3: Shops(sheet); break;
+            default: Evening(sheet); break;
         }
         return sheet;
     }
+
+    private void Evening(Sheet sheet)
+    {
+        var evening = session.Evening;
+        if (!evening.Anything)
+        {
+            sheet.Line(T("town.evening.none"));
+            return;
+        }
+        var top = evening.Done.GroupBy(d => d.Name).OrderByDescending(g => g.Count()).Take(3).ToList();
+        sheet.Line(F("town.evening.together", evening.Minutes, string.Join(", ", top.Select(g => NameOf(g.Key)))));
+        foreach (var group in top) sheet.Line(F("town.evening.activity", NameOf(group.Key), group.Count()));
+        var winner = evening.Done.Where(d => d.Winner.Length > 0).GroupBy(d => d.Winner).OrderByDescending(g => g.Count()).FirstOrDefault();
+        if (winner is not null) sheet.Line(F("town.evening.winner", winner.Key, winner.Count()));
+        if (evening.Agreed > 0) sheet.Line(F("town.evening.agreed", evening.Agreed));
+        if (evening.Rejected > 0) sheet.Line(F("town.evening.rejected", evening.Rejected));
+    }
+
+    private string NameOf(string name) => name switch
+    {
+        "job" => T("town.evening.job"),
+        "step" => T("town.evening.step"),
+        _ => T("activities." + name["activity:".Length..] + ".title"),
+    };
 
     private void City(Sheet sheet)
     {

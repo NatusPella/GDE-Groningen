@@ -103,6 +103,15 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
             else if (next is not null) sheet.Line(F("progressui.areas.next", line, T(next.Name)), Mark(next.X, next.Y)!);
             else sheet.Line(line);
         }
+        sheet.Heading(T("areas.tab"));
+        foreach (var area in session.PlaceCatalog.AreasOf(AreaLevel.Neighbourhood).ToArray()
+            .Where(a => exploration.TasksOf(a.Id).Count > 0)
+            .OrderBy(a => (a.X - at.X) * (a.X - at.X) + (a.Y - at.Y) * (a.Y - at.Y)).Take(8))
+        {
+            var done = exploration.DoneIn(Me, area.Id);
+            var state = exploration.Conquered(Me, area.Id) ? "conquered" : done > 0 ? "busy" : "open";
+            sheet.Line(F("areas.line", T(area.Name), T("areas.state." + state), done, exploration.TasksOf(area.Id).Count), Mark(area.X, area.Y)!);
+        }
         var conquered = exploration.ConqueredBy(Me);
         sheet.Heading(F("progressui.areas.count", conquered.Count));
         foreach (var area in conquered.Select(session.PlaceCatalog.Area).OfType<Area>().OrderBy(a => a.Level).ThenBy(a => T(a.Name), StringComparer.Ordinal))

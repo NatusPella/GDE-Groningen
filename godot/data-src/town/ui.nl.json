@@ -74,5 +74,14 @@
   "areas.state.busy": "Bezig",
   "areas.state.open": "Nog niet",
   "areas.line": "{0}: {1} ({2} van {3})",
-  "signal.red": "De trein wacht voor een rood sein."
+  "signal.red": "De trein wacht voor een rood sein.",
+  "activity.variant.combo": "Nieuw record voor je langste keten in het skatepark.",
+  "activity.layer.discgolf": "Na je eerste goud: de volle achttien banen.",
+  "activity.layer.kartbaan": "Ook te doen: de tijdattack, je snelste ronde telt apart.",
+  "activity.layer.skatepark": "Na goud telt ook je langste keten: één reeks, niet de som.",
+  "activity.layer.hengelen": "Vul het visboek: elke soort een keer.",
+  "activity.layer.carillon": "Drie liedjes, elk met een eigen record.",
+  "activity.layer.wandeling": "De stempels onderweg: elke etappe een eigen doel.",
+  "activity.layer.regatta": "De vaste baan op de Hoornse Plas, met een eigen record.",
+  "activity.layer.vliegschool": "Twintig lessen: per toestel je eigen leerlijn."
 }

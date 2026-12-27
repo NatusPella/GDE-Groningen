@@ -46,6 +46,7 @@ public partial class Main
     /// <summary>What F does on foot besides starting a mission.</summary>
     private (string Prompt, Action Do)? SecondAction()
     {
+        if (_conductor && OnTrain) return (T("transit.train.check"), () => Send(new CheckTicketsCommand(Me)));
         if (Carried) return null;
         // stopped at the paint shop: F opens the colours, E keeps driving and leaving as it was
         if (_driving)

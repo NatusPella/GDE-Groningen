@@ -166,6 +166,31 @@ public static class TransitRailTests
     }
 
     [Test]
+    public static void ASecondPlayerRidesAlongAsConductorOfADrivenTrain()
+    {
+        var (game, train) = Roaming(s => s is { Speed: 0, HaltLeft: > 20 } && s.Along < 1);
+        var two = new PlayerId(2);
+        game.Sim.Join(two, "twee");
+        game.Player.Position = train.Leg.Path.At(train.Along + train.Leg.HalfLength).Position;
+        game.Sim.Enqueue(new DriveTrainCommand(One, train.Id));
+        game.Run(Simulation.TickSeconds, clock: false);
+        game.Sim.Find(two)!.Position = game.Player.Position;
+        game.Sim.Enqueue(new BoardTrainCommand(two, train.Id));
+        game.Run(Simulation.TickSeconds * 3, clock: false);
+        Check.That(game.Trains.IsConductor(two) && !game.Trains.IsConductor(One), "conductor");
+        var money = game.Wallet.Balance(two);
+        game.Sim.Enqueue(new CheckTicketsCommand(two));
+        game.Run(Simulation.TickSeconds * 3, clock: false);
+        Check.Equal(money, game.Wallet.Balance(two), "nothing to check while standing");
+        game.Sim.Enqueue(new ThrottleCommand(One, 1));
+        game.Run(8, clock: false);
+        game.Sim.Enqueue(new CheckTicketsCommand(two));
+        game.Sim.Enqueue(new CheckTicketsCommand(two));
+        game.Run(Simulation.TickSeconds * 3, clock: false);
+        Check.Equal(money + 2 * TrainSystem.TicketRound, game.Wallet.Balance(two), "once per stretch, for both");
+    }
+
+    [Test]
     public static void AMovingTrainThrowsACarAndHurtsAWalker()
     {
         var (game, train) = Roaming(s => s is { Speed: > 15, Direction: 1 } && s.Along is > 500 and < 1000);

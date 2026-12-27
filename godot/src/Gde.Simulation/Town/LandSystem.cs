@@ -178,7 +178,13 @@ public sealed class LandSystem(TownData data, BusinessModule business, EconomyMo
 
     public void Handle(ICommand command, SimContext context)
     {
-        if (command is not AnswerNeighborCommand answer || !_lands.TryGetValue(answer.Player, out var land)) return;
+        // apart, so that the other commands cost nothing
+        if (command is AnswerNeighborCommand answer) Answer(answer, context);
+    }
+
+    private void Answer(AnswerNeighborCommand answer, SimContext context)
+    {
+        if (!_lands.TryGetValue(answer.Player, out var land)) return;
         if (Scene(answer.Player)?.Choices.FirstOrDefault(c => c.Id == answer.Choice) is not { } choice) return;
         if (choice.Cost > 0 && !economy.Wallet.TrySpend(answer.Player, choice.Cost, new TextKey(choice.Label), context)) return;
         land.Scene = null;

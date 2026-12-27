@@ -144,4 +144,37 @@ public static class TownTests
         Check.Equal(2500.0 / 3 * 2, TrainSystem.NextSignal(calls, 2500, 2500.0 / 3));
         Check.Equal(2500.0, TrainSystem.NextSignal(calls, 2500, 2000));
     }
+
+    [Test]
+    public static void ChainTrucksLoadDriveAndComeBack()
+    {
+        Check.That(ChainTrucks.At(1200, 0, 6, 0, 1) is null, "off duty before seven");
+        Check.Equal((0.0, false), ChainTrucks.At(1200, 0, 9, 0, 1)!.Value);
+        Check.Equal((0.5, false), ChainTrucks.At(1200, ChainTrucks.Loading + 50, 9, 0, 1)!.Value);
+        Check.Equal((0.5, true), ChainTrucks.At(1200, 2 * ChainTrucks.Loading + 150, 9, 0, 1)!.Value);
+        foreach (var t in new double[] { 0, 33, 77, 140, 239 })
+            Check.That(ChainTrucks.At(1200, t, 9, 1, 3) is { Along: >= 0 and <= 1 }, "on the way");
+    }
+
+    [Test]
+    public static void TheEveningKeepsWhatWasDoneTogetherOnly()
+    {
+        var sim = new Simulation(seed: 1);
+        var evening = new Gde.Linked.EveningSystem();
+        sim.Add(evening);
+        sim.Join(One, "een");
+        sim.Publish(new Gde.SideJobs.SideJobShiftDone(1, "taxi", 1));
+        sim.Step();
+        sim.Step();
+        Check.That(!evening.Anything, "alone is not an evening together");
+        sim.Join(Two, "twee");
+        sim.Publish(new Gde.Activities.ActivityFinished(Two, "discgolf", 2, 1, 1, 0, false));
+        sim.Publish(new Gde.SideJobs.SideJobShiftDone(1, "taxi", 1));
+        for (var i = 0; i < 3; i++) sim.Step();
+        Check.Equal(2, evening.Done.Count);
+        Check.Equal("twee", evening.Done[0].Winner);
+        var guest = new Gde.Linked.EveningSystem();
+        guest.Mirror(One, evening.Describe(One));
+        Check.Equal(2, guest.Done.Count);
+    }
 }
