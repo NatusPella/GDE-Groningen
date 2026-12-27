@@ -65,8 +65,11 @@ public sealed partial class LanGame
         _offlinePlayer = Me = offlinePlayer;
         _tiles = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(worldDirectory, "index.json"))))[..16];
         session.Simulation.Add(_rules = new HostRules(session));
+        session.Simulation.Add(new SocialSystem(session.Economy.Wallet));
     }
 
+    /// <summary>Whom this player wants to hear.</summary>
+    public SocialInbox Inbox { get; } = new();
     public LanRole Role { get; private set; }
     public bool Online => Role != LanRole.Offline;
     public PlayerId Me { get; private set; }

@@ -12,7 +12,7 @@ namespace Gde.Tests;
 public static class GuestActionTests
 {
     /// <summary>A host with the whole game and one guest, over a link in memory.</summary>
-    private sealed class Table
+    internal sealed class Table
     {
         public readonly GameSession Game = Open();
         public readonly HostSession Host;
@@ -22,10 +22,13 @@ public static class GuestActionTests
 
         public Table()
         {
+            // as LanGame does on both sides
+            Game.Simulation.Add(new SocialSystem(Game.Economy.Wallet));
             var info = new HandshakeInfo("test");
             Host = new HostSession(Game.Simulation, Replication.Create(Game), new HostOptions(info));
             Host.JoinLocal("Gastvrouw");
             var guest = Open();
+            guest.Simulation.Add(new SocialSystem(guest.Economy.Wallet));
             Host.Accept(_link.B);
             Client = new ClientSession(_link.A, Replication.Create(guest), new ClientOptions(info) { Name = "Gast" });
             Run(1);
@@ -71,6 +74,8 @@ public static class GuestActionTests
             }
             return false;
         }
+
+        public int Count<T>(Func<T, bool> wanted) where T : IEvent => _events.OfType<T>().Count(wanted);
 
         public bool Heard<T>(Func<T, bool> wanted) where T : IEvent => _events.OfType<T>().Any(wanted);
     }

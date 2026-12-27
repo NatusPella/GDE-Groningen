@@ -33,6 +33,9 @@ public sealed partial class LanGame
 
     public OnlineConfig Config { get; set; } = OnlineConfig.FromEnvironment();
 
+    /// <summary>A test turns this off to go the long way round on one machine.</summary>
+    internal bool SameNetworkFirst { get; set; } = true;
+
     /// <summary>The player's yes to connecting over the internet; without it none of this connects.</summary>
     public OnlineConsent? Consent { get; set; }
 
@@ -60,7 +63,7 @@ public sealed partial class LanGame
         (_online, _joinSeconds) = (true, 0);
         Role = LanRole.Searching;
         // the same network needs no detour
-        _search = new RoomSearch(RoomCode);
+        if (SameNetworkFirst) _search = new RoomSearch(RoomCode);
         SearchOnline();
         Message = new TextKey("multiplayer.searching_online");
         return true;

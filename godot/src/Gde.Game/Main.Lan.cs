@@ -19,6 +19,7 @@ public partial class Main
     private readonly List<IEvent> _guestEvents = [];
     private LanGame? _lan;
     private RemotePlayers? _remote;
+    private SocialPanel? _social;
     private bool _guestEntered;
     private string _roomShown = "";
     private TextKey? _lanMessage;
@@ -44,6 +45,7 @@ public partial class Main
     {
         _remote = new RemotePlayers(_texts);
         AddChild(new VotePanel(_lan!, _texts));
+        AddChild(_social = new SocialPanel(_lan!, _texts));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
         // for trying it from the command line; --online still needs the consent given on screen
@@ -67,6 +69,7 @@ public partial class Main
         if (_sideJobs is not null) _sideJobs.Controller.Send ??= Send;
         if (_servicesView is not null) _servicesView.Send ??= Send;
         _remote!.Show(_lan, _originX, _originY);
+        _social!.Show(_originX, _originY, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         // back from somebody else's game: the screens are the own player's again
         if (_guestEntered && !Guest)
         {

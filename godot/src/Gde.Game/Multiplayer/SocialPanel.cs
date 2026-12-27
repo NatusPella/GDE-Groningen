@@ -1,0 +1,143 @@
+using Gde.Core;
+using Gde.Game.Ui;
+using Godot;
+
+namespace Gde.Game.Multiplayer;
+
+/// <summary>
+/// Calls of the others on screen: a short line, and a beacon in the world for a ping. Keys 7, 8 and 9 call "come
+/// here", "help" and "look there", as in the JavaScript game.
+/// </summary>
+public partial class SocialPanel : CanvasLayer
+{
+    private const double LineSeconds = 4, BeaconSeconds = 8, LookAhead = 25;
+    private static readonly Color[] Colours = [new("2f8f4e"), new("d8231f"), new("1c5fd6")];
+
+    private readonly LanGame _lan;
+    private readonly Texts _texts;
+    private readonly List<(Label Label, double Left)> _lines = [];
+    private readonly List<(MeshInstance3D Node, WorldPos At, double Left)> _beacons = [];
+    private readonly Node3D _world = new() { Name = "Pings" };
+    private VBoxContainer _column = null!;
+
+    public SocialPanel(LanGame lan, Texts texts) => (_lan, _texts) = (lan, texts);
+
+    public override void _Ready()
+    {
+        Layer = 6;
+        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(root);
+        _column = UiTheme.Column(4);
+        (_column.AnchorLeft, _column.AnchorRight, _column.AnchorTop, _column.AnchorBottom) = (0.5f, 0.5f, 0.24f, 0.24f);
+        _column.GrowHorizontal = Control.GrowDirection.Both;
+        root.AddChild(_column);
+        AddChild(_world);
+        _lan.Happened += Observe;
+    }
+
+    public override void _ExitTree() => _lan.Happened -= Observe;
+
+    private string T(string key) => _texts[new TextKey(key)];
+
+    private string NameOf(PlayerId player) => _lan.NameOf(player) is { Length: > 0 } name ? name : T("multiplayer.anonymous");
+
+    private void Observe(IEvent happened)
+    {
+        switch (happened)
+        {
+            case PhraseSaid said when _lan.Inbox.Hears(said.Player, _lan.NameOf(said.Player)):
+                var format = said.Phrase >= Phrases.FirstEmote ? "multiplayer.emote.line" : "multiplayer.phrase.line";
+                Say(string.Format(T(format), NameOf(said.Player), T("multiplayer.phrase." + said.Phrase)));
+                break;
+            case Pinged ping when _lan.Inbox.Sees(ping.Player, _lan.NameOf(ping.Player)):
+                Say(string.Format(T("multiplayer.phrase.line"), NameOf(ping.Player), T("multiplayer.ping." + (int)ping.Kind)));
+                Beacon(ping);
+                break;
+            case MoneyGiven gift when gift.To == _lan.Me:
+                Say(string.Format(T("multiplayer.gift.from"), NameOf(gift.Player), gift.Amount));
+                break;
+        }
+    }
+
+    private void Say(string text)
+    {
+        if (_lines.Count >= 4) Remove(0);
+        var label = UiTheme.Label(text, UiTheme.ButtonSize, true);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        _column.AddChild(label);
+        _lines.Add((label, LineSeconds));
+    }
+
+    private void Remove(int line)
+    {
+        _lines[line].Label.QueueFree();
+        _lines.RemoveAt(line);
+    }
+
+    private void Beacon(Pinged ping)
+    {
+        var material = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = new Color(Colours[(int)ping.Kind], 0.55f),
+        };
+        var node = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.35f, BottomRadius = 0.35f, Height = 30 }, MaterialOverride = material, Visible = false };
+        _world.AddChild(node);
+        _beacons.Add((node, ping.Where, BeaconSeconds));
+    }
+
+    /// <summary>Call every frame with the origin the world is drawn around.</summary>
+    public void Show(double originX, double originY, Func<double, double, double> ground)
+    {
+        foreach (var (node, at, _) in _beacons)
+        {
+            node.Position = new Vector3((float)(at.X - originX), (float)ground(at.X, at.Y) + 15, (float)(at.Y - originY));
+            node.Visible = true;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        for (var i = _lines.Count - 1; i >= 0; i--)
+        {
+            var (label, left) = _lines[i];
+            if (left <= delta) Remove(i);
+            else _lines[i] = (label, left - delta);
+        }
+        for (var i = _beacons.Count - 1; i >= 0; i--)
+        {
+            var (node, at, left) = _beacons[i];
+            if (left > delta && _lan.Online)
+            {
+                _beacons[i] = (node, at, left - delta);
+                continue;
+            }
+            node.QueueFree();
+            _beacons.RemoveAt(i);
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent happened)
+    {
+        if (!_lan.Online || happened is not InputEventKey { Pressed: true, Echo: false } key) return;
+        PingKind? kind = key.PhysicalKeycode switch { Key.Key7 => PingKind.Here, Key.Key8 => PingKind.Help, Key.Key9 => PingKind.Look, _ => null };
+        if (kind is not { } wanted || _lan.Session.Simulation.Find(_lan.Me) is null) return;
+        Ping(wanted);
+        GetViewport().SetInputAsHandled();
+    }
+
+    /// <summary>Calls at the own place, or a little ahead for "look there".</summary>
+    public void Ping(PingKind kind)
+    {
+        var players = new List<Gde.Net.PlayerView>();
+        _lan.CopyPlayers(players);
+        foreach (var me in players)
+        {
+            if (me.Id != _lan.Me) continue;
+            var at = me.Position;
+            if (kind == PingKind.Look) at = new WorldPos(at.X + Math.Cos(me.Heading) * LookAhead, at.Y + Math.Sin(me.Heading) * LookAhead, at.Height);
+            _lan.Submit(new PingCommand(_lan.Me, kind, at));
+        }
+    }
+}

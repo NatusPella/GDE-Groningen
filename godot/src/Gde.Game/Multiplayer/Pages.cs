@@ -173,13 +173,16 @@ public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
 /// <summary>"Sessie": who is here, proposing to remove somebody, and leaving.</summary>
 public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
+    private const long Gift = 50;
+
     private readonly List<PlayerView> _players = [];
     private string _session = "";
+    private long _changed;
 
     protected override string State()
     {
         Lan.CopyPlayers(_players);
-        return base.State() + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}"));
+        return base.State() + $"|{_changed}|{Lan.Inbox.Phrases}" + string.Concat(_players.Select(p => $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}"));
     }
 
     protected override void Build()
@@ -200,10 +203,30 @@ public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             var label = UiTheme.Label(name, UiTheme.ButtonSize, true);
             label.CustomMinimumSize = new Vector2(260, 0);
             row.AddChild(label);
-            // removing somebody is a vote of the others, never a right of who runs the game (ADR 0069)
-            if (p.Id != Lan.Me)
-                row.AddChild(UiTheme.Button(T("multiplayer.page.remove"), () => Lan.Submit(new ProposeKickCommand(Lan.Me, p.Id))));
             AddChild(row);
+            if (p.Id == Lan.Me) continue;
+            var (id, known2) = (p.Id, Lan.NameOf(p.Id));
+            var actions = UiTheme.Row(8);
+            // removing somebody is a vote of the others, never a right of who runs the game (ADR 0069)
+            actions.AddChild(UiTheme.Button(T("multiplayer.page.remove"), () => Lan.Submit(new ProposeKickCommand(Lan.Me, id))));
+            var muted = Lan.Inbox.IsMuted(id, known2);
+            actions.AddChild(UiTheme.Button(T(muted ? "multiplayer.page.unmute" : "multiplayer.page.mute"), () => { Lan.Inbox.Mute(id, known2, !muted); _changed++; }));
+            var blocked = Lan.Inbox.IsBlocked(id, known2);
+            actions.AddChild(UiTheme.Button(T(blocked ? "multiplayer.page.unblock" : "multiplayer.page.block"), () => { Lan.Inbox.Block(id, known2, !blocked); _changed++; }));
+            actions.AddChild(UiTheme.Button(string.Format(T("multiplayer.page.give"), Gift), () => Lan.Submit(new GiveMoneyCommand(Lan.Me, id, Gift))));
+            AddChild(actions);
+        }
+        Text("multiplayer.page.pings");
+        Button(Lan.Inbox.Phrases ? "multiplayer.phrases.off" : "multiplayer.phrases.on", () => Lan.Inbox.Phrases = !Lan.Inbox.Phrases);
+        if (Lan.Inbox.Phrases)
+        {
+            var grid = new HFlowContainer();
+            for (var i = 0; i < Phrases.Count; i++)
+            {
+                var number = i;
+                grid.AddChild(UiTheme.Button(T("multiplayer.phrase." + i), () => Lan.Submit(new SayCommand(Lan.Me, number))));
+            }
+            AddChild(grid);
         }
         if (Lan.Role == LanRole.Hosting && Lan.OverInternet)
         {

@@ -10,7 +10,8 @@ namespace Gde.Game.Multiplayer.Test;
 
 /// <summary>
 /// Two headless processes on this machine:
-/// <c>godot --headless --path src/Gde.Game res://Multiplayer/Test/LanTest.tscn -- --role=host|guest --dir=tmp --world=dir [--data=dir] [--by=address]</c>.
+/// <c>godot --headless --path src/Gde.Game res://Multiplayer/Test/LanTest.tscn -- --role=host|guest --dir=tmp --world=dir [--data=dir] [--by=address|internet]</c>.
+/// For --by=internet set GDE_BROKERS and GDE_STUN to stand-ins on this machine; never the public ones.
 /// The guest joins, drives, and takes over when the host leaves. Exit code 0 means passed.
 /// </summary>
 public partial class LanTest : Node
@@ -35,6 +36,15 @@ public partial class LanTest : Node
         var world = _args["--world"];
         _session = new GameSession(world, GamePaths.DataSource(), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
         _lan = new LanGame(_session, world, new PlayerId(1));
+        var internet = _args.GetValueOrDefault("--by") == "internet";
+        if (internet)
+        {
+            if (!Check(_lan.Config.Brokers.All(b => b.IsLoopback) && _lan.Config.StunServers.All(s => s.StartsWith("127.0.0.1:")), "only stand-ins on this machine")) return;
+            _lan.Consent = new Gde.Net.Online.OnlineConsent(Path.Combine(_args["--dir"], "consent-" + _args["--role"]));
+            Check(!_lan.HostOnline("Te vroeg") && !_lan.Online, "nothing opens without consent");
+            _lan.Consent.Give();
+            _lan.SameNetworkFirst = false;
+        }
         var texts = Texts.Load();
         AddChild(_votes = new VotePanel(_lan, texts));
         var pages = new Dictionary<string, Func<Control>>();
@@ -47,8 +57,13 @@ public partial class LanTest : Node
         var (x, y) = new RoutePath(manifest.Route).At(0);
         _session.Simulation.Join(new PlayerId(1), "");
         _session.Simulation.Enqueue(new MoveCommand(new PlayerId(1), new WorldPos(x, y), 0));
-        Check(_lan.Host("Gastvrouw"), "host opens");
-        // moved into place whole: the guest must not read a half written code
+        Check(internet ? _lan.HostOnline("Gastvrouw") : _lan.Host("Gastvrouw"), "host opens");
+        if (!internet) Publish();
+    }
+
+    // moved into place whole: the guest must not read a half written code
+    private void Publish()
+    {
         File.WriteAllText(Signal("code.tmp"), _lan.RoomCode);
         File.Move(Signal("code.tmp"), Signal("code"));
     }
@@ -100,6 +115,7 @@ public partial class LanTest : Node
 
     private void Host()
     {
+        if (_lan.OverInternet && _lan.Message?.Id == "multiplayer.hosting_online" && !File.Exists(Signal("code"))) Publish();
         switch (_phase)
         {
             case 0 when _session.Simulation.Players.Count == 2 && _phaseTime > 8:
