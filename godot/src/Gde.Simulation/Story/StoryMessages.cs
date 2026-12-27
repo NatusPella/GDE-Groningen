@@ -43,6 +43,9 @@ public sealed record StoryMessage(PlayerId Player, TextKey From, TextKey Text) :
 
 public sealed record StageStarted(PlayerId Player, string Step, int Stage, TextKey? Label) : IEvent;
 
+/// <summary>The story put the player somewhere else; whoever drives the player's position has to follow.</summary>
+public sealed record StoryCarried(PlayerId Player, WorldPos To) : IEvent;
+
 public sealed record ChoiceMade(PlayerId Player, TextKey Reply) : IEvent;
 
 /// <summary><see cref="Spoiler"/>: the invited player has not reached this mission in their own story.</summary>

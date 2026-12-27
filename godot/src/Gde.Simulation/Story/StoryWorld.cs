@@ -149,12 +149,28 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         var spec = data.Tasks.GetValueOrDefault(key)?.Vehicle;
         for (var i = 0; i <= run.Stage; i++)
             if (data.Tasks.GetValueOrDefault($"{run.Step.Id}:{i}")?.Vehicle is { } found) (spec, key) = (found, $"{run.Step.Id}:{i}");
+        // trying again picks up where the last leg ended, without the long way back
+        var back = first && run.Stage > 0 && run.Step.Kind == StepKind.Mission ? LastPlace(run) : null;
+        if (back is not null) Carry(run, back, context);
         if (spec is null || state.VehicleKey == key) return;
         // resumed beyond the stage that brought it: it waits next to whoever resumes
         var resumed = first && run.Stage > 0 && key != $"{run.Step.Id}:{run.Stage}";
-        Place(state, spec, resumed, context);
+        // a boat lies on the spot itself: the quay beside it is no place for it
+        if (resumed && back is not null) spec = spec with { X = back.X, Y = back.Y };
+        Place(state, spec, resumed && back is null, context);
         state.VehicleKey = key;
         if (resumed) state.Boarded = false;
+    }
+
+    private static PointDef? LastPlace(StoryRun run)
+    {
+        for (var i = run.Stage - 1; i >= 0; i--)
+        {
+            var stage = run.Step.Stages[i];
+            if (stage.At is { } at) return new PointDef(at.X, at.Y);
+            if (stage.Points.Length > 0) return stage.Points[^1];
+        }
+        return null;
     }
 
     private void Carry(StoryRun run, PointDef to, SimContext context)
@@ -165,6 +181,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             if (context.Find(id) is not { Connected: true } player) continue;
             vehicles.Eject(id, context);
             player.Position = new WorldPos(to.X + offset++, to.Y);
+            context.Publish(new StoryCarried(id, player.Position));
         }
     }
 

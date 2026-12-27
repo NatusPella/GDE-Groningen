@@ -60,6 +60,35 @@ public static class StoryExtraTests
     }
 
     [Test]
+    public static void TryingAgainStartsWhereTheLastLegEnded()
+    {
+        var game = At("M09");
+        var story = game.Story.Story;
+        Begin(game, "M09");
+        for (var i = 0; i < 4 && story.MissionOf(One)!.Current.Kind == StageKind.Scene; i++)
+        {
+            game.Sim.Enqueue(new SceneFinished(One, story.MissionOf(One)!.Playing[^1]));
+            game.Step(3);
+        }
+        game.Sim.Publish(new StorySignal(One, "boarded:M09"));
+        game.Step(3);
+        var stages = story.MissionOf(One)!.Step.Stages;
+        var first = stages[story.MissionOf(One)!.Stage].At!;
+        game.Sim.Enqueue(new MoveCommand(One, new WorldPos(first.X, first.Y), 0));
+        game.Step(3);
+        var at = story.MissionOf(One)!.Stage;
+        game.Sim.Publish(new StorySignal(One, "vehicle:wrecked"));
+        game.Step(3);
+        Check.That(story.MissionOf(One) is null, "failed");
+        var start = game.Story.Content.Steps[game.Story.Content.IndexOf("M09")].Start!;
+        game.Sim.Enqueue(new MoveCommand(One, new WorldPos(start.X, start.Y), 0));
+        game.Step(2);
+        Begin(game, "M09");
+        Check.Equal(at, story.MissionOf(One)!.Stage, "same leg");
+        Check.That(first.Contains(game.Sim.Find(One)!.Position), "carried to where the last leg ended");
+    }
+
+    [Test]
     public static void TammoAndTessaSwapAndTheStoryKeepsIt()
     {
         var game = At("M01");

@@ -265,17 +265,13 @@ public sealed class StorySystem(StoryContent content, IWallet wallet, IStoryFact
     private static Checkpoint? Snapshot(StoryRun run)
     {
         if (!run.Step.Checkpoints) return null;
-        // a choice cannot be rebuilt cold: resume before it. Nor can a leg against the clock: trying again starts at
-        // the start of the mission, too far away for the time of that leg alone
+        // a choice cannot be rebuilt cold: resume before it
         var stage = run.Stage;
-        var redo = false;
-        while (stage > 0 && (run.Step.Stages[stage].Kind == StageKind.Choice || run.Step.Stages[stage].TimeLimit > 0))
-            redo |= run.Step.Stages[stage--].TimeLimit > 0;
+        while (stage > 0 && run.Step.Stages[stage].Kind == StageKind.Choice) stage--;
         if (stage == 0) return null;
         // choices that will be made again must not leave their tag behind
         var tags = run.Tags.Where(t => t.Value < stage).ToDictionary();
-        // legs that are done over get the whole clock back
-        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, redo ? run.Step.TimeLimit : run.TimeLeft, run.Damage, tags);
+        return new Checkpoint(stage, stage == run.Stage ? run.Count : 0, run.TimeLeft, run.Damage, tags);
     }
 
     private static void Remember(StoryRun run, PlayerStory p)

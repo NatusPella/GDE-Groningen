@@ -51,7 +51,8 @@ public partial class Main
 
     private void StoryEvent(IEvent happened)
     {
-        if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))
+        if (happened is StoryCarried carried && carried.Player == Me) Relocate(carried.To);
+        else if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))
         {
             (_failPages.Step, _failPages.Reason) = (failed.Step, failed.Reason);
             Open(_failPages);
