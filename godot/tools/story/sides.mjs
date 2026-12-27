@@ -30,6 +30,15 @@ const defs = [
   ...buildArcDefs({ walk }), ...buildZijGebied2Defs({ map, walk }),
 ];
 
+// The JavaScript game snaps a place to the nearest ground a walker can reach (missiontarget.js roadSpot); this
+// converter has no map, so the places where that matters are set here (Kardinge: the top of the hill is closed off).
+const MOVED = { wkvlieger: [2721, -2419] };
+for (const def of defs.filter((d) => MOVED[d.mid])) {
+  const [x, y] = MOVED[def.mid];
+  def.start = { ...def.start, x, y };
+  for (const s of def.stages) if (s.target) s.target = { x, y };
+}
+
 const text = {};
 const key = (id, value) => {
   if (text[id] !== undefined && text[id] !== value) throw new Error(`text key ${id} used twice`);
