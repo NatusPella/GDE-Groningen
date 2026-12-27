@@ -164,15 +164,15 @@ public static class Props
                 break;
             case InstanceKind.GrassTuft:
                 for (var i = 0; i < 7; i++)
-                    b.Blade(MathF.Cos(i * 2.4f) * (0.08f + i * 0.04f), MathF.Sin(i * 2.4f) * (0.08f + i * 0.04f), i * 1.3f, 0.22f + 0.04f * (i % 3), new(0.33f, 0.5f, 0.2f));
+                    b.Blade(MathF.Cos(i * 2.4f) * (0.05f + i * 0.03f), MathF.Sin(i * 2.4f) * (0.05f + i * 0.03f), i * 1.3f, 0.16f + 0.03f * (i % 3), new(0.45f, 0.62f, 0.24f));
                 break;
             case InstanceKind.Flowers:
                 for (var i = 0; i < 4; i++)
-                    b.Blade(MathF.Cos(i * 1.6f) * 0.16f, MathF.Sin(i * 1.6f) * 0.16f, i * 1.3f, 0.2f, new(0.33f, 0.5f, 0.2f));
+                    b.Blade(MathF.Cos(i * 1.6f) * 0.16f, MathF.Sin(i * 1.6f) * 0.16f, i * 1.3f, 0.2f, new(0.45f, 0.62f, 0.24f));
                 for (var i = 0; i < 5; i++)
                 {
                     float x = MathF.Cos(i * 2.4f) * (0.06f + i * 0.05f), z = MathF.Sin(i * 2.4f) * (0.06f + i * 0.05f);
-                    b.Blade(x, z, i, 0.24f, new(0.3f, 0.46f, 0.18f)).Box(x, 0.25f, z, 0.07f, 0.04f, 0.07f, i % 2 == 0 ? new(0.95f, 0.85f, 0.2f) : new(0.96f, 0.96f, 0.92f));
+                    b.Blade(x, z, i, 0.24f, new(0.42f, 0.58f, 0.22f)).Box(x, 0.25f, z, 0.07f, 0.04f, 0.07f, i % 2 == 0 ? new(0.95f, 0.85f, 0.2f) : new(0.96f, 0.96f, 0.92f));
                 }
                 break;
             case InstanceKind.Column:
