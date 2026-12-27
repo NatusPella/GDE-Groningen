@@ -297,6 +297,16 @@ const studio = (lines, duration) => ({
   const parts = openingActs(all);
   if (parts.length !== 3) throw new Error('opening: expected three acts');
   parts.forEach((a, i) => films[1].push(compile('opening-' + (i + 1), [ids[i]], a.def, a.lines, a.duration)));
+  // the direction puts the names of the pair over the street shots, where the box figures show neither of them: here
+  // each card comes with that person's own close-up in the kitchen (the lines at 3 and 5)
+  const [street, kitchen] = ['opening-1', 'opening-2'].map((id) => films[1].find((f) => f.id === id));
+  for (const [name, line] of [['Tessa', 3], ['Tammo', 5]]) {
+    const card = street.fx.find((f) => f.fx === 'name' && f.text === cardKey(name));
+    if (!card) continue;
+    street.fx.splice(street.fx.indexOf(card), 1);
+    kitchen.fx.push({ ...card, t: kitchen.lines[line].at });
+  }
+  kitchen.fx.sort((a, b) => a.t - b.t);
 }
 
 // which scenes the story plays as a film: the scene stages (and the scene a choice picks instead) and the

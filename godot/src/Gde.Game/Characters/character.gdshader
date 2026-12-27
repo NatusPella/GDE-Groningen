@@ -5,7 +5,8 @@ uniform sampler2D poses : filter_nearest;
 uniform vec3 skin_tones[15];
 uniform vec3 hair_colors[31];
 
-// CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind.
+// CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (0 as is, 1 skin, 2 hair,
+// 3 clothing colour, 4 a darker part of a shoe).
 // Instance colour = clothing colour (alpha 0: keep the model's own).
 // Instance custom = frame row, previous frame row, share of the previous row, skin * 128 + cover * 32 + hair.
 // Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
@@ -44,6 +45,7 @@ void vertex() {
 		paint = pow(mix(hair_colors[person % 32], skin_tones[person / 128], bare), vec3(2.2)) * CUSTOM2.r;
 	}
 	else if (kind == 3 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2));
+	else if (kind == 4 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
 }
 
 void fragment() {
