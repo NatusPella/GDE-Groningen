@@ -335,6 +335,7 @@ public partial class Main
             _sideJobs.CopyMapMarkers(_nav.Markers);
             _social?.CopyMarkers(_nav.Markers);
         }
+        MapPins(delta);
         _craft!.Refresh(Focus, _originX, _originY);
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Choices == 0;

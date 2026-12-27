@@ -27,6 +27,15 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private HudInput _shown;
     private Notice? _shownNotice;
     private Invite? _shownInvite;
+    private int _shownMore;
+
+    // Delete sends the message on screen away
+    public override void _UnhandledKeyInput(InputEvent happened)
+    {
+        if (happened is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Delete } || model.Notices.Current is null || !IsVisibleInTree()) return;
+        model.Notices.Dismiss();
+        GetViewport().SetInputAsHandled();
+    }
 
     public override void _Ready()
     {
@@ -160,7 +169,12 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _noticeCard.Visible = notice is not null;
         if (notice is { } n)
         {
-            if (everything || n != _shownNotice) _notice.Text = texts.Format(n);
+            if (everything || n != _shownNotice || model.Notices.More != _shownMore)
+            {
+                _shownMore = model.Notices.More;
+                _notice.Text = _shownMore == 0 ? texts.Format(n)
+                    : string.Format(texts[new(_shownMore > NoticeQueue.MostCounted ? "ui.notice.much_more" : "ui.notice.more")], texts.Format(n), _shownMore);
+            }
             _noticeBar.Value = model.Notices.Remaining;
         }
         _shownNotice = notice;
