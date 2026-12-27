@@ -151,7 +151,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         {
             var info = new FileInfo(path);
             // the importer refuses large files too; this avoids reading one first
-            Report(info.Exists && info.Length <= 8 * 1024 * 1024
+            Report(info.Exists && info.Length <= 2L * Gde.Saving.JsExportAll.MaxChars
                 ? saves.Import(File.ReadAllText(path))
                 : new SaveResult(false, Gde.Saving.SavingTexts.ImportTooLarge));
             dialog.QueueFree();

@@ -99,6 +99,7 @@ public partial class Hud : CanvasLayer
         _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName, systems.Identity)
         {
             Capture = systems.CaptureSave,
+            Settings = _settings,
             Applied = systems.ApplySave,
             Seated = systems.Seated,
         };

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Saving;
+using Gde.Settings;
 using Sim = Gde.Core.Simulation;
 
 namespace Gde.Ui;
@@ -24,6 +25,9 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
 
     /// <summary>Called after a state was applied to the simulation and this player rejoined.</summary>
     public Action<JsonObject>? Applied { get; set; }
+
+    /// <summary>Where the choices of an "everything" export of the JavaScript game go.</summary>
+    public SettingsStore? Settings { get; set; }
 
     /// <summary>How many autosaves are kept before the oldest is written over.</summary>
     public const int AutoSlots = 3;
@@ -152,6 +156,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>An export of this game or of the JavaScript game goes into a new slot; nothing is overwritten.</summary>
     public SaveResult Import(string text)
     {
+        if (JsExportAll.Matches(text)) return ImportAll(text);
         var (status, document) = SaveFormat.Current.Read(System.Text.Encoding.UTF8.GetBytes(text));
         if (status == ReadStatus.Newer) return new(false, SavingTexts.Newer);
         if (document is not null)
@@ -160,5 +165,14 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
                 : new(false, SavingTexts.WriteFailed);
         var import = store.ImportAsNewSlot(text, playerName);
         return import.Error == ImportError.None ? new(true, Imported) : new(false, JsImporter.Message(import.Error));
+    }
+
+    private SaveResult ImportAll(string text)
+    {
+        var import = store.ImportAll(text, playerName);
+        if (import.Error != ImportError.None) return new(false, JsImporter.Message(import.Error));
+        Settings?.Set(current => JsSettings.Apply(current, import.All!.LocalStorage));
+        if (import.Skipped > 0) return new(import.Slots.Count > 0, SavingTexts.ImportedPartly);
+        return new(true, import.Slots.Count > 0 ? SavingTexts.ImportedAll : SavingTexts.ImportedNoGame);
     }
 }
