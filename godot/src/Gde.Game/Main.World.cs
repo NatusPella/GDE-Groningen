@@ -132,7 +132,8 @@ public partial class Main
                 (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
                 (two || v.Passing && v.Spec.Id == "quad") && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
-                tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0));
+                who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
+                tilt: (float)v.Bike.Pitch);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
