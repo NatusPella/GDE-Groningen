@@ -5,7 +5,8 @@ namespace Gde.Story;
 /// <summary>One running step as a guest needs it to show and play it.</summary>
 public sealed record RunPicture(
     int Id, string Step, int Stage, int Count, double Held, double TimeLeft, double Damage, bool Help, double StageAge, double WindowLeft,
-    int[] Members, string[] Seen, string[] Tags, long? Vehicle, double TargetX, double TargetY, double Along, bool Engaged);
+    int[] Members, string[] Seen, string[] Tags, long? Vehicle, double TargetX, double TargetY, double Along, bool Engaged,
+    double[] Movers, double Alert, double Eggs, int Home);
 
 /// <summary>The museum at night for one player.</summary>
 public sealed record HeistPicture(double Meter, bool Off, bool Tapped, double DistractedAt, bool[] DeadRows);
@@ -33,10 +34,24 @@ public sealed partial class StoryWorld
         var mission = story.MissionOf(player);
         var activity = story.ActivityOf(player) is { Ended: false } a ? a : null;
         if (mission is null && activity is null) return null;
-        return new StoryPicture(PictureOf(mission), PictureOf(activity), Heist?.Picture(player));
+        return new StoryPicture(PictureOf(mission, player), PictureOf(activity, player), Heist?.Picture(player));
     }
 
-    private RunPicture? PictureOf(StoryRun? run)
+    private static double Alerted(State? state, PlayerId player) => state is null ? 0 : Alert(state.Hazards, player);
+
+    // kind, x, y, angle per mover, rounded so a standing thing is not new every tick
+    private static double[] Flat(State? state)
+    {
+        if (state is null) return [];
+        var movers = state.Hazards.Movers;
+        var flat = new double[movers.Count * 4];
+        for (var i = 0; i < movers.Count; i++)
+            (flat[i * 4], flat[i * 4 + 1], flat[i * 4 + 2], flat[i * 4 + 3]) =
+                ((int)movers[i].Kind, Math.Round(movers[i].X, 1), Math.Round(movers[i].Y, 1), Math.Round(movers[i].Angle, 2));
+        return flat;
+    }
+
+    private RunPicture? PictureOf(StoryRun? run, PlayerId player)
     {
         if (run is null) return null;
         var state = StateOf(run);
@@ -46,7 +61,8 @@ public sealed partial class StoryWorld
         return new RunPicture(run.Id, run.Step.Id, run.Stage, run.Count, Math.Round(run.Held, 1), Math.Ceiling(run.TimeLeft), Math.Round(run.Damage),
             run.Help, Math.Round(run.StageAge, 2), Math.Ceiling(run.WindowLeft), members, [.. run.Seen.Order(StringComparer.Ordinal)],
             [.. run.Tags.Keys.Order(StringComparer.Ordinal)], state?.Vehicle?.Value, state?.TargetX ?? 0, state?.TargetY ?? 0,
-            state?.Along ?? 0, state?.Engaged ?? false);
+            state?.Along ?? 0, state?.Engaged ?? false, Flat(state), Math.Round(Alerted(state, player), 2),
+            Math.Round(state?.Hazards.Eggs ?? 100), state?.Hazards.Home ?? 0);
     }
 
     /// <summary>On a guest: replaces what this player's story systems hold. Null clears it.</summary>
@@ -56,8 +72,8 @@ public sealed partial class StoryWorld
         var mission = RunOf(picture?.Mission, content);
         var activity = RunOf(picture?.Activity, content);
         story.Mirror(player, mission, activity);
-        Keep(mission, picture?.Mission);
-        Keep(activity, picture?.Activity);
+        Keep(mission, picture?.Mission, player);
+        Keep(activity, picture?.Activity, player);
         Heist?.Mirror(player, mission, picture?.Heist);
     }
 
@@ -77,14 +93,18 @@ public sealed partial class StoryWorld
         return run;
     }
 
-    private void Keep(StoryRun? run, RunPicture? from)
+    private void Keep(StoryRun? run, RunPicture? from, PlayerId player)
     {
         if (run is null || from is null) return;
+        var hazards = new Hazards { Eggs = from.Eggs, Home = from.Home };
+        for (var i = 0; i + 3 < from.Movers.Length; i += 4)
+            hazards.Movers.Add(new Mover((MoverKind)(int)from.Movers[i], from.Movers[i + 1], from.Movers[i + 2], from.Movers[i + 3]));
+        hazards.Members[player] = new Participant { Meter = from.Alert };
         _states[run.Id] = new State
         {
             Run = run, Stage = run.Stage, Task = data.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}"),
             Vehicle = from.Vehicle is { } id ? new EntityId(id) : null,
-            TargetX = from.TargetX, TargetY = from.TargetY, Along = from.Along, Engaged = from.Engaged,
+            TargetX = from.TargetX, TargetY = from.TargetY, Along = from.Along, Engaged = from.Engaged, Hazards = hazards,
         };
     }
 }

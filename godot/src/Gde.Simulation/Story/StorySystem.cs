@@ -1,7 +1,10 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
+using Gde.Combat;
 using Gde.Economy;
+using Gde.Police;
+using Gde.Progress;
 
 namespace Gde.Story;
 
@@ -84,6 +87,12 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (happened is VehicleResprayed resprayed) happened = new StorySignal(resprayed.Player, "garage:resprayed");
         switch (happened)
         {
+            case PlayerHurt hurt when MissionOf(hurt.Player) is { } hit:
+                hit.HurtBy[hurt.Player] = hit.HurtBy.GetValueOrDefault(hurt.Player) + hurt.Amount;
+                break;
+            case WantedChanged wanted when MissionOf(wanted.Player) is { } chased:
+                chased.Stars[wanted.Player] = Math.Max(chased.Stars.GetValueOrDefault(wanted.Player), wanted.Stars);
+                break;
             case StorySignal signal when context.Find(signal.Player) is { Connected: true }:
                 var p = State(signal.Player);
                 if (p.Activity is { } activity) Signal(activity, signal, context);
@@ -336,7 +345,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private static void Announce(StoryRun run, PlayerId player, SimContext context)
     {
         var stage = run.Current;
-        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, stage.Label is { } label ? new TextKey(label) : null));
+        static TextKey? Key(string? id) => id is null ? null : new TextKey(id);
+        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, Key(stage.Label), Key(stage.Say),
+            Key(stage.Card?.Goal), Key(stage.Card?.Pressure), Key(stage.Card?.Outcome)));
         foreach (var scene in run.Playing) context.Publish(new SceneCued(player, scene));
         foreach (var scene in stage.Cues) context.Publish(new SceneCued(player, scene));
     }
@@ -355,6 +366,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             return;
         }
         Prepare(run);
+        if (stage.Clock is { } hour) StageClock?.Invoke(hour, stage.ClockIfDay, run, context);
         if (run.Step.Window is { } window && run.Stage == window.From) (run.WindowLeft, run.Extended) = (window.Seconds * (run.Help ? HelpTime : 1), false);
         foreach (var id in run.MemberList)
         {
@@ -407,15 +419,39 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             p.Fails.Remove(step.Id);
             if (p.Activity == run) p.Activity = null;
             // once per player: playing along again pays nothing
+            if (step.Medal is { } medal) Award(run, step, medal, p, context);
             var paid = p.Done.Add(step.Id) ? (long)Math.Round(reward * (RewardScale?.Invoke(id) ?? 1), MidpointRounding.AwayFromZero) : 0;
             p.Next = -1;
             if (paid > 0) wallet.Earn(id, paid, new TextKey(step.Title), context);
-            context.Publish(new StepCompleted(id, step.Id, paid));
+            context.Publish(new StepCompleted(id, step.Id, paid, step.Done is { } done ? new TextKey(done) : null,
+                step.HandBack is { } back ? new TextKey(back) : null));
             foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));
             Cue(step, CueWhen.After, id, context);
         }
         if (step.Kind == StepKind.Mission) Close(run);
         else run.Ended = true;
+    }
+
+    /// <summary>Fatbikes (and whatever else counts as being hit) a member took during a run; set by the world.</summary>
+    internal Func<StoryRun, PlayerId, int>? HitsTaken { get; set; }
+
+    private const double ExtraTimeLeft = 60;
+
+    // every member is judged on their own time, wounds and wanted level; a better medal pays its bonus once
+    private void Award(StoryRun run, StepDef step, MedalDef medal, PlayerStory p, SimContext context)
+    {
+        var hurt = Math.Max(run.HurtBy.GetValueOrDefault(p.Id), run.Damage);
+        HazardRules.MedalTime(run.Age, hurt, run.Stars.GetValueOrDefault(p.Id), medal, out var tier);
+        context.Publish(new ResultRecorded(p.Id, medal.Record, Math.Round(run.Age, 1), tier, true));
+        var extra = step.Stages.Any(s => s.Kind == StageKind.Route) && step.TimeLimit > 0
+            ? run.TimeLeft >= ExtraTimeLeft
+            : (HitsTaken?.Invoke(run, p.Id) ?? 0) == 0;
+        if (extra) context.Publish(new AchievementEarned(p.Id, "m" + medal.Record["mission:".Length..] + "_extra"));
+        var paid = p.Medals.GetValueOrDefault(step.Id);
+        if (tier <= paid) return;
+        p.Medals[step.Id] = tier;
+        var bonus = (long)Math.Round(HazardRules.MedalBonus(step.Reward, paid, tier) * (RewardScale?.Invoke(p.Id) ?? 1), MidpointRounding.AwayFromZero);
+        if (bonus > 0) wallet.Earn(p.Id, bonus, new TextKey("story.world.medal"), context);
     }
 
     private void Advance(StoryRun run, SimContext context)
@@ -450,18 +486,30 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (run.StageAge >= run.SceneSeconds + SceneGrace || AllWatched(run, context)) NextStage(run, context);
                 break;
             case StageKind.Goto:
-                if (AnyInside(run, stage.At!, context) && !AnyHas(run, stage.NoFact)) NextStage(run, context);
+                Arrive(run, stage, context);
                 break;
             case StageKind.Hold:
-                if (AnyWorking(run, stage.At!, context) && (run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
+                if (!AnyWorking(run, stage.At!, context)) break;
+                var before = run.Held;
+                if ((run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
+                else Ticked(run, stage, before, context);
                 break;
             case StageKind.Route:
                 var point = stage.Points[run.Count];
-                if (!AnyWithin(run, point.X, point.Y, stage.Radius, context)) break;
+                if (!AnyDoing(run, stage.Mode, point.X, point.Y, stage.Radius, context)) break;
                 run.TimeLeft += stage.BonusSeconds;
                 if (++run.Count == stage.Points.Length) NextStage(run, context);
                 break;
         }
+    }
+
+    // a line at each third of the wait (missions.js hold ticks)
+    private static void Ticked(StoryRun run, StageDef stage, double before, SimContext context)
+    {
+        if (stage.Ticks.Length == 0) return;
+        var third = (int)(run.Held / stage.Seconds * 3);
+        if (third == (int)(before / stage.Seconds * 3) || third is < 1 or > 2 || third > stage.Ticks.Length) return;
+        foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(stage.Ticks[third - 1])));
     }
 
     private bool AnyHas(StoryRun run, string? fact)
@@ -484,17 +532,61 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         return false;
     }
 
-    private static bool AnyInside(StoryRun run, AreaDef area, SimContext context) => AnyWithin(run, area.X, area.Y, area.Radius, context);
+    /// <summary>Whether this member is in the way of travelling the stage asks; unset: everybody is.</summary>
+    internal Func<StoryRun, PlayerId, StageMode, SimContext, bool>? InMode { get; set; }
+    /// <summary>The speed of this member's vehicle; unset: nobody moves.</summary>
+    internal Func<PlayerId, double>? SpeedOf { get; set; }
+    /// <summary>Whether something else (a column, a race) still holds the arrival back.</summary>
+    internal Func<StoryRun, SimContext, bool>? Holding { get; set; }
+    /// <summary>Puts the world clock at a mission's hour.</summary>
+    public Action<double, bool, StoryRun, SimContext>? StageClock { get; set; }
+
+    /// <summary>Metres per second under which a vehicle counts as standing still (missions.js).</summary>
+    public const double StillSpeed = 2;
+
+    private bool Doing(StoryRun run, PlayerId player, StageMode mode, SimContext context) =>
+        mode == StageMode.Any || InMode is null || InMode(run, player, mode, context);
+
+    private bool AnyDoing(StoryRun run, StageMode mode, double x, double y, double radius, SimContext context) =>
+        Doer(run, mode, x, y, radius, context) is not null;
+
+    private PlayerId? Doer(StoryRun run, StageMode mode, double x, double y, double radius, SimContext context)
+    {
+        for (var i = 0; i < run.MemberList.Count; i++)
+        {
+            if (context.Find(run.MemberList[i]) is not { Connected: true } player || !Doing(run, player.Id, mode, context)) continue;
+            double dx = player.Position.X - x, dy = player.Position.Y - y;
+            if (dx * dx + dy * dy <= radius * radius) return player.Id;
+        }
+        return null;
+    }
+
+    private void Arrive(StoryRun run, StageDef stage, SimContext context)
+    {
+        var area = stage.At!;
+        if (Doer(run, stage.Mode, area.X, area.Y, area.Radius, context) is not { } who || AnyHas(run, stage.NoFact) || Holding?.Invoke(run, context) == true)
+        {
+            run.Held = 0;
+            return;
+        }
+        if (stage.Stop > 0 && Math.Abs(SpeedOf?.Invoke(who) ?? 0) > StillSpeed)
+        {
+            run.Held = 0;
+            return;
+        }
+        if ((run.Held += context.Delta) >= stage.Stop) NextStage(run, context);
+    }
 
     /// <summary>Whether this member's presence counts for a hold stage (a job that belongs to one of them); null: everybody's does.</summary>
     internal Func<StoryRun, PlayerId, SimContext, bool>? MayWork { get; set; }
 
     private bool AnyWorking(StoryRun run, AreaDef area, SimContext context)
     {
-        if (MayWork is null) return AnyInside(run, area, context);
+        var mode = run.Current.Mode;
         for (var i = 0; i < run.MemberList.Count; i++)
         {
-            if (context.Find(run.MemberList[i]) is not { Connected: true } player || !MayWork(run, player.Id, context)) continue;
+            if (context.Find(run.MemberList[i]) is not { Connected: true } player || MayWork is not null && !MayWork(run, player.Id, context)
+                || !Doing(run, player.Id, mode, context)) continue;
             double dx = player.Position.X - area.X, dy = player.Position.Y - area.Y;
             if (dx * dx + dy * dy <= area.Radius * area.Radius) return true;
         }
@@ -590,6 +682,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (cp is JsonObject) p.Checkpoints[step] = PlayerStory.Read(cp);
             p.Tessa = node["tessa"].Flag(false);
             foreach (var (step, n) in node["fails"] as JsonObject ?? []) p.Fails[step] = n.Int();
+            foreach (var (step, n) in node["medals"] as JsonObject ?? []) p.Medals[step] = n.Int();
             p.Pick = node["pick"].Text() is var pick && content.IndexOf(pick) >= 0 ? pick : null;
             if (node["activity"] is not { } a || content.IndexOf(a["step"].Text()) is var index && index < 0) continue;
             var activity = new StoryRun(++_lastRun, content.Steps[index]);

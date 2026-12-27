@@ -35,9 +35,12 @@ public partial class Main
 
     private void StepStance(double delta)
     {
+        var crouched = _stance.Crouching;
         if (_driving || Carried || (_combat?.Downed ?? false)) _stance.Reset();
         else _stance.Step(delta, !Capturing && Held("foot_sneak"));
         if (!_driving) _hold.Release();
+        // the searchlight of a mission judges a crouching player differently
+        if (crouched != _stance.Crouching) Send(new Gde.Story.SetCrouching(Me, _stance.Crouching));
     }
 
     /// <summary>The pedals with speed hold on top.</summary>

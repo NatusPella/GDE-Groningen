@@ -104,7 +104,9 @@ public static class Replication
             static (w, e) => { w.Player(e.Player); w.String(e.From.Id); w.String(e.Text.Id); },
             static (ref PacketReader r) => new StoryMessage(r.Player(), new TextKey(r.String()), new TextKey(r.String())));
         registry.Event<StepCompleted>("game.story.done",
-            static (w, e) => { w.Player(e.Player); w.String(e.Step); w.I64(e.Reward); },
-            static (ref PacketReader r) => new StepCompleted(r.Player(), r.String(), r.I64()));
+            static (w, e) => { w.Player(e.Player); w.String(e.Step); w.I64(e.Reward); w.String(e.Done?.Id ?? ""); w.String(e.HandBack?.Id ?? ""); },
+            static (ref PacketReader r) => new StepCompleted(r.Player(), r.String(), r.I64(), Optional(r.String()), Optional(r.String())));
     }
+
+    private static TextKey? Optional(string id) => id.Length == 0 ? null : new TextKey(id);
 }

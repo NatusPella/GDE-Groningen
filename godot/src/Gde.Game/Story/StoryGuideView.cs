@@ -19,6 +19,8 @@ public partial class StoryGuideView : Node3D
     private readonly ColorRect _zone = new() { Color = new Color(0.2f, 0.7f, 0.3f) };
     private readonly ColorRect _needle = new() { Color = Colors.White };
     private bool _active;
+    private readonly List<MeshInstance3D> _movers = [];
+    private readonly Label _status = new() { HorizontalAlignment = HorizontalAlignment.Center };
 
     public StoryGuideView() => throw new NotSupportedException();
 
@@ -34,6 +36,10 @@ public partial class StoryGuideView : Node3D
         _bar.AnchorLeft = _bar.AnchorRight = 0.5f;
         _bar.AnchorTop = _bar.AnchorBottom = 1;
         (_bar.OffsetLeft, _bar.OffsetRight, _bar.OffsetTop, _bar.OffsetBottom) = (-200, 200, -175, -153);
+        layer.AddChild(_status);
+        _status.AnchorLeft = _status.AnchorRight = 0.5f;
+        _status.AnchorTop = _status.AnchorBottom = 1;
+        (_status.OffsetLeft, _status.OffsetRight, _status.OffsetTop, _status.OffsetBottom) = (-200, 200, -210, -180);
         AddChild(_vehicle = Solid(new CylinderMesh { TopRadius = 0.7f, BottomRadius = 0, Height = 1.2f, RadialSegments = 8 }, new Color(1, 0.8f, 0.1f)));
     }
 
@@ -74,6 +80,8 @@ public partial class StoryGuideView : Node3D
         }
 
 
+        ShowMovers(originX, originY);
+
         var vehicle = _active && _guide.Vehicle is { } id ? _session.Vehicles.Find(id) : null;
         var chased = _active ? _guide.Target : null;
         _vehicle.Visible = chased is not null || vehicle is not null && vehicle.SeatOf(_me) < 0;
@@ -88,6 +96,49 @@ public partial class StoryGuideView : Node3D
         _needle.Position = new Vector2((float)_guide.Meter!.Value * (size.X - 5), 0);
         _needle.Size = new Vector2(5, size.Y);
     }
+
+    // followers, the column, rivals, shells, guards and crowds: plain shapes until they have models
+    private void ShowMovers(double originX, double originY)
+    {
+        var count = _active ? _guide.Movers.Count : 0;
+        while (_movers.Count < count)
+        {
+            var node = Solid(new BoxMesh { Size = Vector3.One }, Colors.White);
+            AddChild(node);
+            _movers.Add(node);
+        }
+        for (var i = 0; i < _movers.Count; i++)
+        {
+            _movers[i].Visible = i < count;
+            if (i >= count) continue;
+            var m = _guide.Movers[i];
+            var (size, colour) = Look(m.Kind);
+            var material = (StandardMaterial3D)_movers[i].MaterialOverride;
+            material.AlbedoColor = colour;
+            material.Transparency = colour.A < 1 ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled;
+            // a beam and a guard's eye reach away from where they stand
+            var reach = m.Kind is MoverKind.Light or MoverKind.Watcher ? size.X / 2 : 0;
+            Place(_movers[i], m.X + Math.Cos(m.Angle) * reach, m.Y + Math.Sin(m.Angle) * reach, size.Y / 2, originX, originY);
+            _movers[i].Scale = size;
+            _movers[i].Rotation = new Vector3(0, m.Kind == MoverKind.Shell ? 0 : -(float)m.Angle, 0);
+        }
+
+        var status = _active && _guide.Eggs is { } eggs ? $"{eggs.Whole}/{eggs.Total}" : "";
+        if (_active && _guide.Alert > 0) status += $"  ! {(int)(_guide.Alert * 100)}%";
+        _status.Text = status;
+    }
+
+    private static (Vector3 Size, Color Colour) Look(MoverKind kind) => kind switch
+    {
+        MoverKind.Pursuer => (new(5, 1.6f, 2), new Color(0.1f, 0.1f, 0.1f)),
+        MoverKind.Column => (new(5, 2, 2.2f), new Color(0.2f, 0.5f, 0.8f)),
+        MoverKind.Rival => (new(1.8f, 1.7f, 0.5f), new Color(0.85f, 0.3f, 0.15f)),
+        MoverKind.Fatbike => (new(1.8f, 1.5f, 0.6f), new Color(0.95f, 0.75f, 0.1f)),
+        MoverKind.Shell => (new(0.5f, 0.5f, 0.5f), new Color(1, 0.4f, 0.2f)),
+        MoverKind.Crowd => (new(3, 1.7f, 3), new Color(0.6f, 0.3f, 0.6f, 0.4f)),
+        MoverKind.Light => (new(200, 0.2f, 20), new Color(1, 0.95f, 0.7f, 0.25f)),
+        _ => (new(10, 0.1f, 3), new Color(1, 0.9f, 0.5f, 0.3f)),
+    };
 
     private void Place(Node3D node, double x, double y, float lift, double originX, double originY) =>
         node.Position = new Vector3((float)(x - originX), (float)_session.World.Terrain!.TerrainHeight(x, y) + lift, (float)(y - originY));

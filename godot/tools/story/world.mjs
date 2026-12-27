@@ -71,14 +71,22 @@ board('M23', start('M23', 'bakwagen'));
 board('M26', start('M26', 'bakwagen', 6));
 board('M28', start('M28', 'klusbus'));
 
+// The getaway boat lies in the canal behind the museum (game/js/heist.js spawns it when the alarm goes).
+put(`M06:${byId.get('M06').stages.findIndex((s) => s.label === 'story.M06.stage14.label')}`, { vehicle: car('sloep', 38, 778) });
+
 // Timed actions: the meter of game/js, one speed per round.
 function act(id, signal, points, extra = {}) {
   for (const [, i] of stagesWith(id, signal)) put(`${id}:${i}`, { type: 'act', spots: points(i), ...extra });
 }
 const rhythm = (rounds) => ({ speeds: rounds.map((r) => r.speed), zoneFrom: 0.4, zoneTo: 0.6 });
+// enough hits set the good tag; a gesture (the JavaScript game's `gebaar`) always counts and goes by itself after 5 s
+const scored = (d) => ({
+  ...(d.gebaar ? { speeds: [], zoneFrom: 0, zoneTo: 1, auto: 5 } : rhythm(d.rounds)),
+  ...(d.goodAt ? { goodAt: d.goodAt, tagGood: d.tagGood, tagLow: d.tagLow } : {}),
+});
 for (const id of ['M13', 'M20', 'M21', 'M22', 'M27']) {
   const d = defStage(id, 'timing');
-  act(id, `timing:${id}`, (i) => [at(...(d.target ? where(d.target) : before(id, i)), 8)], rhythm(d.rounds));
+  act(id, `timing:${id}`, (i) => [at(...(d.target ? where(d.target) : before(id, i)), 8)], scored(d));
 }
 const steady = { speeds: [0.8], zoneFrom: 0.35, zoneTo: 0.65 };
 act('M13', 'panel:M13', (i) => [at(...where(defStage('M13', 'fuse').target), 6)], steady);
@@ -127,12 +135,28 @@ function follow(id, signal, path, extra) {
   const [, i] = stagesWith(id, signal)[0];
   put(`${id}:${i}`, { type: 'follow', path: path.map(([x, y]) => ({ x: round(x), y: round(y) })), ...extra });
 }
-follow('M07', 'chase:M07', ROUTES.M07, { speed: 12, reach: 18, seconds: 4, lose: 380, look: 'tankwagen' });
+// the chased vehicle is real: flat tyres (health lost), getting in or boxing it in stops it (missions_defs.js)
+follow('M07', 'chase:M07', ROUTES.M07, { speed: 15.5, reach: 18, lose: 380, look: 'tankwagen', hits: 70, parked: 60 });
 follow('M14', 'chase:M14', ROUTES.M14, { speed: 13, reach: 30, lose: 100000, race: true, look: 'kanselier' });
-follow('M26', 'chase:M26', ROUTES.M26, { speed: 7, reach: 14, seconds: 4, lose: 500, look: 'trekkerlimo' });
+follow('M26', 'chase:M26', ROUTES.M26, { speed: 14, reach: 14, lose: 500, look: 'trekkerlimo', hits: 90, parked: 80, closeFor: 25, closeWithin: 45 });
 follow('M11', 'boatchase:M11', defStage('M11', 'boatchase').path, { speed: 8, reach: 20, seconds: 4, lose: 1500, look: 'zeilboot' });
 const rit = defStage('M19', 'rit');
-follow('M19', 'rit:M19', ROUTES.M19, { speed: 12, reach: rit.radius, lose: 100000, escort: true });
+put(`M19:${stagesWith('M19', 'rit:M19')[0][1]}`, { type: 'rail', path: ROUTES.M19.map(([x, y]) => ({ x: round(x), y: round(y) })), speed: 14, reach: rit.radius });
+
+// Jelle's balloon over the Dollard: the flight is cut to it, and holding station beside the basket catches the case
+const dollard = wgsToWorld(53.28, 7.15);
+{
+  const [, i] = stagesWith('M12', 'balloon:M12')[0];
+  put(`M12:${i}`, { type: 'follow', aircraft: true, lift: { x: round(dollard[0] - 60), y: round(dollard[1]) }, speed: 3, reach: 32, seconds: 4, lose: 1800,
+    path: [{ x: round(dollard[0]), y: round(dollard[1]) }, { x: round(dollard[0] + 2000), y: round(dollard[1] - 300) }] });
+}
+
+// The Kiezelweek students, the fatbikes of the Oude Ebbingestraat and the kermis crowds.
+const { KEI_ROUTE } = await load('keiroute.js');
+const stageOfKind = (id, kind) => byId.get(id).stages.findIndex((s) => s.kind === kind);
+put(`M05:${stageOfKind('M05', 'route')}`, { rivals: KEI_ROUTE.filter((_, i) => i % 3 === 0 || i === KEI_ROUTE.length - 1).map(([x, y]) => ({ x: round(x), y: round(y) })) });
+put(`M08:${stageOfKind('M08', 'goto')}`, { lane: [[117.2, -13.68], [24.97, -259.81], [-289.25, -106.7]].map(([x, y]) => ({ x, y })) });
+put(`M16:${stageOfKind('M16', 'route')}`, { crowds: def('M16').crowds.map((c) => ({ x: round(c.x), y: round(c.y) })) });
 
 // Eggs hang off named places the game resolves itself; three of them are known here.
 for (const step of steps)

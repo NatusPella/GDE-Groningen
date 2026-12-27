@@ -118,12 +118,17 @@ public sealed class HudModel(PlayerId player)
                 case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
                 case StepCompleted s when s.Player == Player:
                     Add(new(new("ui.notice.step_done"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
-                    if (DoneText?.Invoke(s.Step) is { } said) Add(new(said, Priority: Notice.Mission), length);
+                    if ((s.Done ?? DoneText?.Invoke(s.Step)) is { } said) Add(new(said, Priority: Notice.Mission), length);
+                    if (s.HandBack is { } back) Add(new(back, Priority: Notice.Mission), length);
                     break;
                 case ChoiceMade c when c.Player == Player: Add(new(c.Reply, Priority: Notice.Mission), length); break;
                 // talk on the road is a subtitle, not a message
                 case SpokenLine l when l.Player == Player && l.Kind != SpokenKind.Banter:
                     Add(new(l.Text, From: l.Speaker, Priority: l.Kind == SpokenKind.Instruction ? Notice.Mission : Notice.Info), length);
+                    break;
+                case StageStarted s when s.Player == Player:
+                    foreach (var line in (ReadOnlySpan<TextKey?>)[s.Goal, s.Pressure, s.Outcome, s.Say])
+                        if (line is { } key) Add(new(key, Priority: Notice.Mission), length);
                     break;
                 case MissionFailed f when f.Player == Player:
                     Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission), length);

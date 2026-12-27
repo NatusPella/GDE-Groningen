@@ -59,6 +59,8 @@ public sealed class NoticeQueue
 
     public void Add(Notice notice, int characters)
     {
+        // the briefing and the stage can give the same instruction: once is enough
+        if (notice.Priority == Notice.Mission && notice.Amount is null && (Same(Current, notice) || _waiting.Exists(w => Same(w.Notice, notice)))) return;
         Keep(notice);
         if (Level == NoticeLevel.Important && notice.Priority < Notice.Mission) return;
         var seconds = SecondsFor(characters);
@@ -81,6 +83,9 @@ public sealed class NoticeQueue
             _waiting.RemoveAt(drop);
         }
     }
+
+    private static bool Same(Notice? shown, Notice notice) =>
+        shown is { Amount: null } n && n.Text == notice.Text && n.Argument == notice.Argument;
 
     /// <summary>A status message that cannot wait ("Opgeslagen"): it replaces what is on screen.</summary>
     public void Replace(Notice notice, int characters)
