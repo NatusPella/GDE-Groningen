@@ -17,6 +17,7 @@ public partial class CockpitView : Node3D
     private MeshInstance3D _pool = null!;
     private readonly ShaderMaterial _poolPaint = new();
     private Label _readout = null!;
+    private CanvasLayer _readoutLayer = null!;
     private bool _adopted;
 
     public override void _Ready()
@@ -65,12 +66,16 @@ public partial class CockpitView : Node3D
         AddChild(_beam = new SpotLight3D { Visible = false, LightColor = new Color(1, 0.95f, 0.82f), SpotAngle = 30, SpotAttenuation = 0.35f });
         AddChild(_pool = BeamPool(_poolPaint));
 
-        var layer = new CanvasLayer { Layer = 2 };
-        AddChild(layer);
+        AddChild(_readoutLayer = new CanvasLayer { Layer = 2 });
+        AddReadout();
+    }
+
+    private void AddReadout()
+    {
         _readout = new Label { HorizontalAlignment = HorizontalAlignment.Right, Visible = false };
         _readout.AddThemeFontSizeOverride("font_size", 18);
         _readout.ThemeTypeVariation = "WorldLabel";
-        layer.AddChild(_readout);
+        _readoutLayer.AddChild(_readout);
         _readout.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         _readout.GrowHorizontal = Control.GrowDirection.Begin;
         _readout.GrowVertical = Control.GrowDirection.Begin;
@@ -179,6 +184,12 @@ public partial class CockpitView : Node3D
 
     public void Readout(string text)
     {
+        // the column it moved into goes with the screens (another seat after joining): then a new line
+        if (!IsInstanceValid(_readout))
+        {
+            AddReadout();
+            _adopted = false;
+        }
         // in the column of the speedometer, so it never lies under it
         _adopted = _adopted || UiZones.Adopt(_readout, UiZone.AboveSpeed);
         _readout.Visible = text.Length > 0;
