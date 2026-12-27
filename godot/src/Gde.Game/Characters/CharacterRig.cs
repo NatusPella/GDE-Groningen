@@ -131,6 +131,7 @@ public sealed class CharacterRig
         var fix = new Transform3D(turn, turn * new Vector3(-hips.X, 0, -hips.Z));
 
         var skeleton = new PoseSkeleton(names, parents, fix * armature, inverses, restPositions, restRotations);
+        FixRetargetedWrists(clips, skeleton);
 
         // a source clip at a frame, on top of the rest pose
         void Frame(PoseSkeleton into, Source clip, int frame)
@@ -150,6 +151,9 @@ public sealed class CharacterRig
             var clip = clips[Gde.Anim.Clips.SourceNames[(int)id]];
             Frame(into, clip, (int)Math.Round(phase * (clip.Frames - 1)));
         }
+
+        StraightenFeet(clips, skeleton.Copy(), Frame);
+        EaseWrists(clips, skeleton.Copy(), Frame);
 
         var all = Gde.Anim.Clips.Count;
         var made = new PoseBaker.Made[all];
@@ -257,7 +261,9 @@ public sealed class CharacterRig
                 X: e.GetProperty("x").GetSingle(), H: e.GetProperty("h").GetSingle(), W: e.GetProperty("w").GetSingle())).ToArray();
             var middle = (eyes[0].C[2] + eyes[1].C[2]) / 2;
 
-            // the pack's eyes and brows become skin; skin low on the face is marked for stubble
+            // the pack's eyes and brows become skin; skin low on the face is marked for stubble. Eyes and brows are small
+            // pieces of their own: a lock of hair that hangs past the eye is not one, and stays
+            var small = SmallPieces(mesh, 0.06f);
             for (var v = 0; v < mesh.Positions.Length; v++)
             {
                 var at = mesh.Positions[v];
@@ -265,17 +271,20 @@ public sealed class CharacterRig
                 var around = false;
                 foreach (var e in eyes)
                     around |= at.X > e.X - 0.035f && at.Y > e.C[1] - 0.025f && at.Y < e.C[1] + 0.034f && Math.Abs(at.Z - e.C[2]) < 0.034f;
-                var brow = around && kind == 2 && at.Y < eyes[0].C[1] + 0.028f;
-                var eye = around && kind == 0;
-                if (brow || eye) (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2], colors[v * 4 + 3]) = (1, 0, 1, 1);
+                var brow = around && small[v] && kind == 2 && at.Y < eyes[0].C[1] + 0.028f;
+                var eye = around && small[v] && kind == 0;
+                if (brow || eye) (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2], colors[v * 4 + 3]) = (1, 0, 0, 1);
                 else if (kind == 1)
                     colors[v * 4 + 1] = at.X > 0.09f && at.Y < mouth[1] + 0.02f && at.Y > mouth[1] - 0.125f && Math.Abs(at.Z - mouth[2]) < 0.11f ? 1 : 0;
             }
 
+            // what the points now being made belong to (see character.gdshader), and where along it they lie
+            var (feature, along) = (0f, 0f);
+            float innerZ = 0, outerZ = 1;
             int Point(float x, float y, float z, float r, float g, float b, int kind)
             {
                 positions.Add(new Vector3(x, y, z));
-                bones.AddRange([head, 0, 0, 0]);
+                bones.AddRange([head, feature, along, 0]);
                 weights.AddRange([1, 0, 0, 0]);
                 colors.AddRange([r, g, b, kind]);
                 return positions.Count - 1;
@@ -308,7 +317,16 @@ public sealed class CharacterRig
             void Strip(float x, ReadOnlySpan<(float Y, float Z, float Half)> line, float r, float g, float b, int kind)
             {
                 var first = positions.Count;
-                foreach (var (y, z, half) in line) { Point(x, y + half, z, r, g, b, kind); Point(x, y - half, z, r, g, b, kind); }
+                for (var i = 0; i < line.Length; i++)
+                {
+                    var (y, z, half) = line[i];
+                    // z rises along the line: -1 at its start, +1 at its end; a brow is told from its inner end
+                    along = i / (line.Length - 1f) * 2 - 1;
+                    if (feature == -2) along = (z - innerZ) / (outerZ - innerZ) * -2 + 1;
+                    Point(x, y + half, z, r, g, b, kind);
+                    Point(x, y - half, z, r, g, b, kind);
+                }
+                along = 0;
                 for (var i = 0; i < line.Length - 1; i++)
                 {
                     var k = first + i * 2;
@@ -367,7 +385,9 @@ public sealed class CharacterRig
                     (at + 0.0005f, outer, thick * 0.35f),
                 ];
                 if (out_ < 0) Array.Reverse(brow);
+                (innerZ, outerZ, feature) = (inner, outer, -2);
                 Strip(e.X + 0.0095f, brow, 0.55f, 0, 0, 2);
+                feature = 0;
             }
 
             var front = eyes[0].X + 0.0005f;
@@ -378,6 +398,7 @@ public sealed class CharacterRig
                 var u = i / (line.Length - 1f) * 2 - 1;
                 line[i] = (my + 0.0065f * u * u - 0.0015f, mz + half * u, (woman ? 0.0032f : 0.0022f) * (1 - 0.7f * u * u) + 0.0006f);
             }
+            feature = -1;
             if (woman)
             {
                 Strip(front, line, 0.36f, 0.075f, 0.07f, 0);
@@ -390,6 +411,7 @@ public sealed class CharacterRig
             }
             // a man's lips are a darker shade of his own skin
             else Strip(front, line, 0.3f, 0, 0.3f, 1);
+            feature = 0;
 
             // the mouth opens downwards from the lips when this person speaks
             {
@@ -402,6 +424,83 @@ public sealed class CharacterRig
             }
             part.Levels[0] = new PartMesh([.. positions], [.. bones], [.. weights], [.. colors], [.. indices]);
         }
+    }
+
+    /// <summary>Per vertex: does it belong to a connected piece of one paint that is nowhere larger than this?</summary>
+    private static bool[] SmallPieces(PartMesh mesh, float size)
+    {
+        static (Vector3I, float, float, float, float) Key(PartMesh m, int v) =>
+            ((Vector3I)(m.Positions[v] * 4096).Round(), m.Colors[v * 4], m.Colors[v * 4 + 1], m.Colors[v * 4 + 2], m.Colors[v * 4 + 3]);
+        var node = new Dictionary<(Vector3I, float, float, float, float), int>();
+        var of = new int[mesh.Positions.Length];
+        for (var v = 0; v < of.Length; v++)
+            of[v] = node.TryGetValue(Key(mesh, v), out var n) ? n : node[Key(mesh, v)] = node.Count;
+        var parent = Enumerable.Range(0, node.Count).ToArray();
+        int Find(int a)
+        {
+            while (parent[a] != a) a = parent[a] = parent[parent[a]];
+            return a;
+        }
+        for (var i = 0; i + 2 < mesh.Indices.Length; i += 3)
+        {
+            parent[Find(of[mesh.Indices[i]])] = Find(of[mesh.Indices[i + 1]]);
+            parent[Find(of[mesh.Indices[i + 2]])] = Find(of[mesh.Indices[i + 1]]);
+        }
+        var boxes = new Dictionary<int, Aabb>();
+        for (var v = 0; v < of.Length; v++)
+        {
+            var root = Find(of[v]);
+            boxes[root] = boxes.TryGetValue(root, out var box) ? box.Expand(mesh.Positions[v]) : new Aabb(mesh.Positions[v], Vector3.Zero);
+        }
+        return [.. of.Select(n => boxes[Find(n)].GetLongestAxisSize() < size)];
+    }
+
+    /// <summary>
+    /// A coarser copy with every point drawn into its cell of a grid. Unlike the thinned levels of the pack it cannot
+    /// open a hole: what was closed stays closed, a triangle only shrinks to nothing. Points that follow another bone
+    /// keep their own cell, so that the legs do not grow together.
+    /// </summary>
+    internal static PartMesh Coarse(PartMesh near, float cell)
+    {
+        var cells = new Dictionary<(Vector3I, int), (Vector3 Sum, int Count, int First)>();
+        var keys = new (Vector3I, int)[near.Positions.Length];
+        for (var v = 0; v < keys.Length; v++)
+        {
+            var heaviest = 0;
+            for (var k = 1; k < 4; k++)
+                if (near.Weights[v * 4 + k] > near.Weights[v * 4 + heaviest]) heaviest = k;
+            keys[v] = ((Vector3I)(near.Positions[v] / cell).Floor(), (int)near.Bones[v * 4 + heaviest]);
+            cells[keys[v]] = cells.TryGetValue(keys[v], out var c) ? (c.Sum + near.Positions[v], c.Count + 1, c.First) : (near.Positions[v], 1, v);
+        }
+
+        var made = new Dictionary<((Vector3I, int), float, float, float, float), int>();
+        var positions = new List<Vector3>();
+        List<float> bones = [], weights = [], colors = [];
+        int Point(int v)
+        {
+            var key = (keys[v], near.Colors[v * 4], near.Colors[v * 4 + 1], near.Colors[v * 4 + 2], near.Colors[v * 4 + 3]);
+            if (made.TryGetValue(key, out var at)) return at;
+            var (sum, count, first) = cells[keys[v]];
+            positions.Add(sum / count);
+            for (var k = 0; k < 4; k++)
+            {
+                bones.Add(near.Bones[first * 4 + k]);
+                weights.Add(near.Weights[first * 4 + k]);
+                colors.Add(near.Colors[v * 4 + k]);
+            }
+            return made[key] = positions.Count - 1;
+        }
+
+        var indices = new List<int>();
+        for (var i = 0; i + 2 < near.Indices.Length; i += 3)
+        {
+            int a = near.Indices[i], b = near.Indices[i + 1], c = near.Indices[i + 2];
+            if (keys[a] == keys[b] || keys[b] == keys[c] || keys[a] == keys[c]) continue;
+            indices.Add(Point(a));
+            indices.Add(Point(b));
+            indices.Add(Point(c));
+        }
+        return new PartMesh([.. positions], [.. bones], [.. weights], [.. colors], [.. indices]);
     }
 
     private static Part[][] Parts(JsonElement man, byte[] blob, Vector3[] positions, Transform3D fix)
@@ -466,6 +565,12 @@ public sealed class CharacterRig
                 for (var i = 0; i + 2 < indices.Length; i += 3) (indices[i + 1], indices[i + 2]) = (indices[i + 2], indices[i + 1]);
                 return new PartMesh(vertices, bones, weights, colors, indices);
             }).ToArray();
+            // the pack's own levels of the clothes are full of holes from the middle distance on
+            if (slot != PartSlot.Head)
+            {
+                var fine = slot == PartSlot.Feet ? 0.022f : 0.03f;
+                for (var level = 1; level < meshes.Length; level++) meshes[level] = Coarse(meshes[0], fine * (1 + 0.4f * (level - 1)));
+            }
             // the eyes are "Eye" on most heads and "Brown" on the women's
             Vector3? eyes = null;
             if (slot == PartSlot.Head)
@@ -508,18 +613,114 @@ public sealed class CharacterRig
         {
             var bone = Array.IndexOf(bones, feet[k]);
             var frame = (int)Math.Round((walk.Contact[k] + 0.25) % 1 * (walk.Frames - 1));
-            var fix = rest[bone].Inverse() * Rotation(walk.Rotations, (frame * bones.Length + bone) * 4);
+            var flat = rest[bone].Inverse() * Rotation(walk.Rotations, (frame * bones.Length + bone) * 4);
             foreach (var (name, clip) in clips)
+                if (name.StartsWith("UAL_") || Enumerable.Range(0, clip.Frames)
+                        .All(f => Math.Abs(Rotation(clip.Rotations, (f * bones.Length + bone) * 4).Dot(rest[bone])) >= 0.9998f))
+                    Turn(clip, bones.Length, bone, flat);
+        }
+    }
+
+    /// <summary>How far a foot that stands may turn away from straight ahead.</summary>
+    private const float ToeOut = 0.26f;
+
+    /// <summary>
+    /// The feet of the retargeted clips hang from the root, not from the shin, and take the yaw of the other library's
+    /// stance: a right foot turned out 45 degrees under a knee that points ahead. A foot that is about flat on the floor
+    /// keeps within <see cref="ToeOut"/> of straight ahead; the idle clip says which way that is for each foot.
+    /// </summary>
+    private static void StraightenFeet(Dictionary<string, Source> clips, PoseSkeleton skeleton, Action<PoseSkeleton, Source, int> pose)
+    {
+        int hips = skeleton.Bone("Hips"), root = skeleton.Bone("Root");
+        pose(skeleton, clips["Idle"], 0);
+        var back = skeleton.Turned(hips).Inverse();
+        int[] feet = [skeleton.Bone("FootL"), skeleton.Bone("FootR")];
+        Quaternion[] ahead = [skeleton.Turned(feet[0]).Inverse(), skeleton.Turned(feet[1]).Inverse()];
+        foreach (var (name, clip) in clips)
+        {
+            if (!name.StartsWith("UAL_")) continue;
+            for (var frame = 0; frame < clip.Frames; frame++)
             {
-                if (!name.StartsWith("UAL_") && !Enumerable.Range(0, clip.Frames)
-                        .All(f => Math.Abs(Rotation(clip.Rotations, (f * bones.Length + bone) * 4).Dot(rest[bone])) >= 0.9998f)) continue;
-                for (var f = 0; f < clip.Frames; f++)
+                pose(skeleton, clip, frame);
+                // lying, swimming or upside down there is no floor to stand on
+                if ((skeleton.Turned(hips) * back * Vector3.Up).Y < 0.6f) continue;
+                for (var k = 0; k < 2; k++)
                 {
-                    var o = (f * bones.Length + bone) * 4;
-                    var q = Rotation(clip.Rotations, o) * fix;
-                    (clip.Rotations[o], clip.Rotations[o + 1], clip.Rotations[o + 2], clip.Rotations[o + 3]) = (q.X, q.Y, q.Z, q.W);
+                    var toe = skeleton.Turned(feet[k]) * ahead[k] * Vector3.Back;
+                    if (Math.Abs(toe.Y) > 0.6f) continue;
+                    // ahead is +Z, the way the figure faces
+                    var turned = MathF.Atan2(toe.X, toe.Z);
+                    var excess = turned - Math.Clamp(turned, -ToeOut, ToeOut);
+                    if (excess == 0) continue;
+                    var parent = skeleton.Turned(root);
+                    var at = (frame * skeleton.Count + feet[k]) * 4;
+                    var q = parent.Inverse() * new Quaternion(Vector3.Up, -excess) * parent * Rotation(clip.Rotations, at);
+                    (clip.Rotations[at], clip.Rotations[at + 1], clip.Rotations[at + 2], clip.Rotations[at + 3]) = (q.X, q.Y, q.Z, q.W);
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// The clips of the other library start from arms held out sideways; this rig's arms hang down. The import turned
+    /// each hand as far from its rest as theirs was from theirs, so a hanging arm got its hand bent a right angle. Taking
+    /// this rig's hand out sideways first, along with the forearm, puts it back in line with the arm.
+    /// </summary>
+    private static void FixRetargetedWrists(Dictionary<string, Source> clips, PoseSkeleton skeleton)
+    {
+        skeleton.Rest();
+        foreach (var side in (string[])["L", "R"])
+        {
+            int wrist = skeleton.Bone("Wrist" + side), elbow = skeleton.Bone("LowerArm" + side);
+            var forearm = (skeleton.Position(wrist) - skeleton.Position(elbow)).Normalized();
+            var outward = skeleton.Position(skeleton.Bone("UpperArm" + side)).X > skeleton.Position(skeleton.Bone("Hips")).X ? Vector3.Right : Vector3.Left;
+            var hand = skeleton.Turned(wrist);
+            var turn = (hand.Inverse() * PoseSkeleton.FromTo(forearm, outward) * hand).Normalized();
+            foreach (var (name, clip) in clips)
+                if (name.StartsWith("UAL_")) Turn(clip, skeleton.Count, wrist, turn);
+        }
+    }
+
+    /// <summary>How far a hand may bend away from its forearm.</summary>
+    private const float WristBend = 0.62f;
+
+    /// <summary>No hand of the retargeted clips bends further than a wrist does: the rest of a push or of getting up is eased.</summary>
+    private static void EaseWrists(Dictionary<string, Source> clips, PoseSkeleton skeleton, Action<PoseSkeleton, Source, int> pose)
+    {
+        int[] wrists = [skeleton.Bone("WristL"), skeleton.Bone("WristR")], elbows = [skeleton.Bone("LowerArmL"), skeleton.Bone("LowerArmR")];
+        skeleton.Rest();
+        var along = new Vector3[2];
+        for (var k = 0; k < 2; k++)
+            along[k] = skeleton.Turned(wrists[k]).Inverse() * (skeleton.Position(wrists[k]) - skeleton.Position(elbows[k])).Normalized();
+        foreach (var (name, clip) in clips)
+        {
+            if (!name.StartsWith("UAL_")) continue;
+            for (var frame = 0; frame < clip.Frames; frame++)
+            {
+                pose(skeleton, clip, frame);
+                for (var k = 0; k < 2; k++)
+                {
+                    var hand = skeleton.Turned(wrists[k]) * along[k];
+                    var arm = (skeleton.Position(wrists[k]) - skeleton.Position(elbows[k])).Normalized();
+                    var excess = hand.AngleTo(arm) - WristBend;
+                    var axis = hand.Cross(arm);
+                    if (excess <= 0 || axis.LengthSquared() < 1e-10f) continue;
+                    var parent = skeleton.Turned(elbows[k]);
+                    var at = (frame * skeleton.Count + wrists[k]) * 4;
+                    var q = (parent.Inverse() * new Quaternion(axis.Normalized(), excess) * parent * Rotation(clip.Rotations, at)).Normalized();
+                    (clip.Rotations[at], clip.Rotations[at + 1], clip.Rotations[at + 2], clip.Rotations[at + 3]) = (q.X, q.Y, q.Z, q.W);
+                }
+            }
+        }
+    }
+
+    private static void Turn(Source clip, int bones, int bone, Quaternion by)
+    {
+        for (var f = 0; f < clip.Frames; f++)
+        {
+            var at = (f * bones + bone) * 4;
+            var q = Rotation(clip.Rotations, at) * by;
+            (clip.Rotations[at], clip.Rotations[at + 1], clip.Rotations[at + 2], clip.Rotations[at + 3]) = (q.X, q.Y, q.Z, q.W);
         }
     }
 

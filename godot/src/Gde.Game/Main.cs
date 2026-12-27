@@ -44,7 +44,16 @@ public partial class Main : Node3D
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
-        // the scale check needs no world: only the line-up runs
+        // the figure catalogue and the scale check need no world
+        if (args.TryGetValue("--catalogue", out var catalogue))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new Catalogue(catalogue, args.GetValueOrDefault("--only") ?? ""));
+            return;
+        }
         if (args.TryGetValue("--lineup", out var lineup))
         {
             SetProcess(false);

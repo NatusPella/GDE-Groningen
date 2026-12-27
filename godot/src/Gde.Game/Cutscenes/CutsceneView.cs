@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Game.Characters;
 using Gde.Pedestrians;
 using Godot;
+using Expression = Gde.Cutscenes.Expression;
 
 namespace Gde.Cutscenes;
 
@@ -25,6 +26,8 @@ public partial class CutsceneView : Node3D
     // a soft lamp beside the camera, so that faces are not lost in a room or against the light
     private readonly OmniLight3D _fill = new() { OmniRange = 6, OmniAttenuation = 1.2f, LightEnergy = 0.45f, LightColor = new Color(1, 0.93f, 0.84f), LightSpecular = 0 };
     private double _last = -1;
+    // the face a speaker pulls for their line, and until when
+    private readonly Dictionary<string, (Expression Face, double Until)> _faces = [];
     private readonly List<(double X, double Y)> _targets = [];
     private readonly double _base;
     private Node3D? _room;
@@ -59,6 +62,12 @@ public partial class CutsceneView : Node3D
             var shirt = new Color(def.Actors[i].Shirt);
             people.Dress(Cast + i, shirt, new Color(0.14f, 0.16f, 0.24f));
         }
+    }
+
+    /// <summary>The line this actor speaks sets their face until a moment after it (cutface.js).</summary>
+    public void Say(string? actor, string text, double until)
+    {
+        if (actor is not null && LineMood.Of(text) is { } face) _faces[actor] = (face, until + LineMood.Tail);
     }
 
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
@@ -102,6 +111,7 @@ public partial class CutsceneView : Node3D
             // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
             if (CharacterRenderer.FigureOf(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             _people.Watch(Cast + i, (float)pose.Gaze);
+            if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
         }
         _people.Draw(1, originX, originY, Camera, delta);
     }

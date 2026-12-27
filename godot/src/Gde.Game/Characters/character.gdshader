@@ -21,11 +21,18 @@ uniform float head_scale = 1.0;
 // Instance custom, whole numbers below 2^24:
 //   x = row0 * 4096 + row1, y = row2 * 4096 + upper row,
 //   z = weight1 * 65536 + weight2 * 256 + upper weight (each 0..255),
-//   w = (skin * 128 + cover * 32 + hair) + gaze (0..63) * 2048 + jaw (0..7) * 131072 + stoop * 1048576.
+//   w = (skin * 128 + cover * 32 + hair) + gaze (0..63) * 2048 + jaw (0..7) * 131072 + stoop * 1048576
+//       + face (0 neutral, 1 happy, 2 sulky, 3 surprised, 4 sad) * 2097152.
+// A vertex of the mouth or a brow says so in CUSTOM0.y (-1, -2; its weight is 0) and where along it lies in CUSTOM0.z:
+// -1..1 along the mouth, +1 at the inner to -1 at the outer end of a brow.
 // Cover 1 is bald, 2 is cropped: the hair takes (part of) the skin colour; eyebrows (shade under 1) keep theirs.
 varying vec3 paint;
 // how much of the rounded normal shows: skin the most, hair and cloth less
 varying float soft;
+
+// lift of the corners of the mouth and of the whole mouth per face, then of a brow and its slant
+const vec2 lips[5] = vec2[](vec2(-0.0045, 0.0006), vec2(0.002, -0.0008), vec2(-0.011, 0.002), vec2(-0.0065, 0.001), vec2(-0.0105, 0.001));
+const vec2 brows[5] = vec2[](vec2(0.0, 0.0), vec2(0.002, 0.0004), vec2(-0.0015, -0.0042), vec2(0.0075, 0.0), vec2(0.001, 0.0038));
 
 vec4 pose_texel(int column, int row) {
 	return row >= 4000 ? texelFetch(live_poses, ivec2(column, row - 4000), 0) : texelFetch(poses, ivec2(column, row), 0);
@@ -58,7 +65,8 @@ vec3 turned(vec3 point, vec3 pivot, vec3 axis, float angle) {
 }
 
 void vertex() {
-	ivec4 bits = ivec4(INSTANCE_CUSTOM + vec4(0.5));
+	// round, not +0.5: above 2^23 a float has no halves left
+	ivec4 bits = ivec4(round(INSTANCE_CUSTOM));
 	ivec3 rows = ivec3(bits.x / 4096, bits.x % 4096, bits.y / 4096);
 	int upper_row = bits.y % 4096;
 	vec2 share = vec2(float(bits.z / 65536), float((bits.z / 256) % 256)) / 255.0;
@@ -66,7 +74,8 @@ void vertex() {
 	int person = bits.w % 2048;
 	float gaze = (float((bits.w / 2048) % 64) - 32.0) / 26.0;
 	float jaw = float((bits.w / 131072) % 8) / 7.0;
-	bool stoop = bits.w / 1048576 > 0;
+	bool stoop = (bits.w / 1048576) % 2 > 0;
+	int face = min(bits.w / 2097152, 4);
 	int kind = int(CUSTOM2.a + 0.5);
 
 	vec3 v = VERTEX;
@@ -75,6 +84,9 @@ void vertex() {
 		float t = fract((TIME + float(person) * 0.173) / (2.6 + float(person % 17) * 0.13));
 		v.y += CUSTOM2.r * (t < 0.045 ? 0.0 : 1.0);
 	} else if (kind == 5) v.y += CUSTOM2.r * (1.0 - jaw);
+	int feature = int(round(CUSTOM0.y));
+	if (feature == -1) v.y += lips[face].x * CUSTOM0.z * CUSTOM0.z + lips[face].y;
+	else if (feature == -2) v.y += brows[face].x + brows[face].y * CUSTOM0.z;
 
 	mat4 carried = mat4(1.0);
 	if (upper > 0.0) carried = base_bone(hips_bone, rows, share) * inverse(bone(hips_bone, upper_row));

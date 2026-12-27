@@ -1,0 +1,230 @@
+using Gde.Core;
+using Gde.Game.Characters;
+using Gde.Wardrobe;
+using Godot;
+using Expression = Gde.Cutscenes.Expression;
+
+namespace Gde.Game;
+
+/// <summary>
+/// The catalogue of every figure (--catalogue=dir, with --only=page,page for part of it): the people of the story, the
+/// faces, every garment on both bodies, the movements and the levels of detail, one labelled sheet a page. No world.
+/// </summary>
+public partial class Catalogue(string output, string only) : Node3D
+{
+    private const int Wide = 240, High = 360, Columns = 8;
+
+    private sealed record Cell(string Label, Action<CharacterRenderer> Put, float Eye, float Far, float Fov, int Frames = 4);
+
+    private readonly List<(string Page, List<Cell> Cells)> _pages = [];
+    private SubViewport _view = null!;
+    private Camera3D _camera = null!;
+    private Label _label = null!;
+    private CharacterRenderer _people = null!;
+    private Image? _sheet;
+    private int _page, _cell, _frame;
+
+    public Catalogue() : this(".", "") { }
+
+    public override void _Ready()
+    {
+        Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
+        DisplayServer.WindowSetSize(new Vector2I(Wide * 3, High * 2));
+        _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        AddChild(_view);
+        _view.AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.55f, 0.66f, 0.78f),
+                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.62f, 0.68f, 0.8f), AmbientLightEnergy = 0.7f,
+                TonemapMode = Godot.Environment.ToneMapper.Filmic,
+            },
+        });
+        _view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.75f, 0.6f, 0), LightEnergy = 1.2f, ShadowEnabled = true });
+        _view.AddChild(_camera = new Camera3D { Current = true });
+        _view.AddChild(_people = CharacterRenderer.Create());
+        _label = new Label { Position = new Vector2(4, 2) };
+        _label.AddThemeColorOverride("font_color", Colors.Black);
+        _view.AddChild(_label);
+        Fill();
+        // a slow or covered window must not hold the run up
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        if (only.Length > 0) _pages.RemoveAll(p => !only.Split(',').Contains(p.Page));
+        GD.Print($"catalogue: {_pages.Sum(p => p.Cells.Count)} figures on {_pages.Count} pages");
+    }
+
+    // heading of the simulation: 90 degrees looks at the camera
+    private static double Heading(double degrees) => degrees * Math.PI / 180;
+
+    private static Cell Full(string label, Action<CharacterRenderer> put, int frames = 4) => new(label, put, 0.95f, 3.7f, 30, frames);
+    private static Cell Face(string label, Action<CharacterRenderer> put) => new(label, put, 1.62f, 1.3f, 22);
+
+    private static Action<CharacterRenderer> Player(PersonStyle style, double heading = 90, double speed = 0, CharacterAction action = CharacterAction.Move) =>
+        people => people.Show(new PlayerId(1), new WorldPos(0, 0), Heading(heading), speed, style, action);
+
+    private static Action<CharacterRenderer> Walker(long id, int seed, string? cast = null, Expression? face = null, double heading = 90) => people =>
+    {
+        people.Set(id, new WorldPos(0, 0), Heading(heading), 0, seed);
+        if (cast is not null) people.Portray(id, cast);
+        if (face is { } felt) people.Feel(id, felt);
+    };
+
+    private void Fill()
+    {
+        var catalog = WardrobeCatalog.Load(GamePaths.DataSource("wardrobe"));
+        var pack = FigurePack.Load(GamePaths.DataSource("wardrobe", "figures.bin.gz"));
+        PersonStyle Dressed(Hero hero, string? slot = null, string? piece = null, bool under = false)
+        {
+            var worn = new Dictionary<string, string>(catalog.Data.DefaultWorn[hero.Id()]);
+            if (slot is not null) worn[slot] = piece!;
+            // the coat hides what is under it: only the page of the layers keeps it on
+            if (slot is not null && slot != "outer" && !under) worn.Remove("outer");
+            return PersonStyle.From(catalog, hero, worn, null);
+        }
+
+        var story = new List<Cell>();
+        var faces = new List<Cell>();
+        long id = 10;
+        foreach (var hero in (Hero[])[Hero.Tammo, Hero.Anita])
+        {
+            story.Add(Full(hero.Id(), Player(Dressed(hero))));
+            faces.Add(Face(hero.Id(), Player(Dressed(hero))));
+            faces.Add(Face(hero.Id() + " schuin", Player(Dressed(hero), 55)));
+        }
+        foreach (var figure in pack.Figures.Order(StringComparer.Ordinal))
+        {
+            story.Add(Full(figure, Walker(++id, 1, figure)));
+            faces.Add(Face(figure, Walker(++id, 1, figure)));
+        }
+        _pages.Add(("verhaal", story));
+        _pages.Add(("verhaal-gezicht", faces));
+
+        var passers = new List<Cell>();
+        for (var i = 0; i < 24; i++) passers.Add(Full($"zaad {i}", Walker(++id, i * 7919 + 13)));
+        for (var i = 0; i < 24; i++) passers.Add(Face($"zaad {i}", Walker(++id, i * 7919 + 13, null, null, i % 2 == 0 ? 90 : 55)));
+        _pages.Add(("voorbijgangers", passers));
+
+        var moods = new List<Cell>();
+        foreach (var seed in (int[])[13, 7932, 15851, 23770, 31689, 39608, 47527, 55446])
+            foreach (var mood in Enum.GetValues<Expression>())
+                moods.Add(new Cell($"{mood} {seed}", Walker(++id, seed, null, mood), 1.62f, 0.85f, 22));
+        _pages.Add(("uitdrukkingen", moods));
+
+        foreach (var hero in (Hero[])[Hero.Tammo, Hero.Anita])
+            foreach (var slot in catalog.Data.Items.Select(i => i.Slot).Distinct())
+            {
+                var cells = new List<Cell>();
+                foreach (var item in catalog.Data.Items.Where(i => i.Slot == slot))
+                {
+                    var style = Dressed(hero, slot, $"{item.Id}.{item.Colors[0]}");
+                    if (slot is "hat" or "glasses" or "face" or "neck" or "jewelry")
+                    {
+                        cells.Add(Face(item.Id, Player(style)));
+                        cells.Add(Face(item.Id + " opzij", Player(style, 30)));
+                    }
+                    else
+                    {
+                        cells.Add(Full(item.Id, Player(style)));
+                        cells.Add(Full(item.Id + " opzij", Player(style, 30, 1.4)));
+                    }
+                }
+                _pages.Add(($"kleding-{(hero == Hero.Tammo ? "man" : "vrouw")}-{slot}", cells));
+            }
+
+        foreach (var hero in (Hero[])[Hero.Tammo, Hero.Anita])
+        {
+            var layers = new List<Cell>();
+            foreach (var item in catalog.Data.Items.Where(i => i.Slot is "top" or "bottom"))
+            {
+                var style = Dressed(hero, item.Slot, $"{item.Id}.{item.Colors[0]}", true);
+                layers.Add(Full(item.Id, Player(style)));
+                layers.Add(Full(item.Id + " opzij", Player(style, 30, 1.4)));
+            }
+            _pages.Add(($"lagen-{(hero == Hero.Tammo ? "man" : "vrouw")}", layers));
+        }
+
+        foreach (var hero in (Hero[])[Hero.Tammo, Hero.Anita])
+        {
+            var moves = new List<Cell>();
+            var style = Dressed(hero);
+            void Move(string name, CharacterAction action, double speed = 0)
+            {
+                foreach (var frames in (int[])[30, 41])
+                {
+                    moves.Add(Full($"{name} voor", Player(style, 90, speed, action), frames));
+                    moves.Add(Full($"{name} zij", Player(style, 10, speed, action), frames));
+                }
+            }
+            Move("stil", CharacterAction.Move);
+            Move("lopen", CharacterAction.Move, 1.4);
+            Move("rennen", CharacterAction.Move, 4.5);
+            Move("zitten", CharacterAction.Sit);
+            Move("zitpraten", CharacterAction.SitTalk);
+            Move("passagier", CharacterAction.Passenger);
+            Move("praten", CharacterAction.Talk);
+            Move("zwaaien", CharacterAction.Wave);
+            Move("bukken", CharacterAction.Crouch);
+            Move("dansen", CharacterAction.Dance);
+            Move("bellen", CharacterAction.Phone);
+            Move("drinken", CharacterAction.Drink);
+            Move("eten", CharacterAction.Eat);
+            Move("foto", CharacterAction.Photo);
+            Move("klappen", CharacterAction.Clap);
+            Move("handen omhoog", CharacterAction.HandsUp);
+            Move("lezen", CharacterAction.Read);
+            Move("pakken", CharacterAction.Interact);
+            _pages.Add(($"beweging-{(hero == Hero.Tammo ? "man" : "vrouw")}", moves));
+        }
+
+        var levels = new List<Cell>();
+        foreach (var (label, far) in ((string, float)[])[("dichtbij", 6), ("midden", 25), ("ver", 60)])
+            for (var i = 0; i < 8; i++)
+                levels.Add(new Cell($"{label} {i}", Walker(++id, i * 7919 + 13), 0.95f, far, 2 * Mathf.RadToDeg(MathF.Atan(1f / far))));
+        _pages.Add(("afstand", levels));
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_page >= _pages.Count)
+        {
+            GetTree().Quit();
+            return;
+        }
+        var (page, cells) = _pages[_page];
+        var cell = cells[_cell];
+        _sheet ??= Image.CreateEmpty(Wide * Columns, High * ((cells.Count + Columns - 1) / Columns), false, Image.Format.Rgb8);
+        _camera.Position = new Vector3(0, cell.Eye, cell.Far);
+        _camera.Fov = cell.Fov;
+        _label.Text = cell.Label;
+        _people.Begin();
+        cell.Put(_people);
+        _people.Draw(1, 0, 0, _camera, 1.0 / 30);
+        if (++_frame < cell.Frames) return;
+
+        var shot = _view.GetTexture().GetImage();
+        shot.Convert(Image.Format.Rgb8);
+        _sheet.BlitRect(shot, new Rect2I(0, 0, Wide, High), new Vector2I(_cell % Columns * Wide, _cell / Columns * High));
+        // the next one starts fresh
+        _people.Hide(new PlayerId(1));
+        _people.Begin();
+        _people.Draw(1, 0, 0, _camera, 0);
+        _frame = 0;
+        if (++_cell % Columns == 0)
+        {
+            Save(page);
+            GD.Print($"catalogue {page} {_cell}/{cells.Count} {Time.GetTicksMsec() / 1000}s");
+        }
+        if (_cell < cells.Count) return;
+        Directory.CreateDirectory(output);
+        _sheet.SaveJpg(Path.Combine(output, page + ".jpg"), 0.88f);
+        GD.Print($"catalogue {page}");
+        (_sheet, _cell, _page) = (null, 0, _page + 1);
+    }
+
+    private void Save(string page)
+    {
+        Directory.CreateDirectory(output);
+        _sheet!.SaveJpg(Path.Combine(output, page + ".jpg"), 0.88f);
+    }
+}

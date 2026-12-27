@@ -317,6 +317,8 @@ public sealed class Choreography
         var speaking = speaker == k.Def.Id;
         var carrying = Last(k.Carries, t) is not null;
         var anim = Last(k.Anims, t)!;
+        // a wave or a cheer happens once: it does not hang until the next cue (#1515, #1520)
+        if (anim is "wave" or "cheer" && t - k.Anims.FindLast(a => a.T <= t + 1e-9).T > Gesture) anim = "idle";
         if (walk is not null) anim = walk.Ride ? "ride" : walk.Run ? "run" : "walk";
         else if (speaking && anim == "idle") anim = "talk";
         if (carrying && walk is null && anim == "idle") anim = "carry";
@@ -623,6 +625,9 @@ public sealed class Choreography
 
     private static string Strip(string name) =>
         name.StartsWith("actor:", StringComparison.Ordinal) ? name[6..] : name.StartsWith("prop:", StringComparison.Ordinal) ? name[5..] : name;
+
+    /// <summary>Seconds a wave or a cheer lasts.</summary>
+    private const double Gesture = 2.4;
 
     private static T? Last<T>(List<(double T, T Value)> events, double t)
     {

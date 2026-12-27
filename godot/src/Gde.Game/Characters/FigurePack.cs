@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
 
@@ -180,6 +181,17 @@ public sealed class FigurePack
 
         var shell = hair[cap is null ? 0 : 1];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
+
+        var frame = _frames[rig].GetValueOrDefault(headId);
+        foreach (var (id, item, _) in worn)
+        {
+            // hair stays inside a hat, trousers inside the shirt, both inside the coat over them
+            if (item.Slot == "hat" && frame != default) into.HairUnder(id, new Vector3(frame.X, frame.Y, frame.Z));
+            if (item.Slot == "top")
+                foreach (var under in worn.Where(w => w.Item.Slot == "bottom")) into.Tuck(under.Id, id);
+            if (item.Slot == "outer")
+                foreach (var under in worn.Where(w => w.Item.Slot is "top" or "bottom")) into.Tuck(under.Id, id);
+        }
         return into.Build();
     }
 
@@ -192,6 +204,7 @@ public sealed class FigurePack
         into.Head(head, _frames[rig].GetValueOrDefault(who.Head), who.Cap, who.HairStyle == "bald" || (who.Female && who.HairStyle == "buzz"), who.Stubble);
         if (meshes[level] >= 0) into.Add("body", Read(meshes[level]), _figureGroups, 0, false, false);
         var hat = false;
+        var put = "";
         // the JavaScript game built a person's cap at run time, so the bake has none: the wardrobe's hat goes on, else
         // the hair is pressed flat under a cap that is not there
         if (!who.Capped && who.Cap is { } cap && CastHat(cap) is { } worn && _items[worn.Id].Meshes[rig].TryGetValue("@" + who.Head, out var colors))
@@ -200,9 +213,11 @@ public sealed class FigurePack
             var mesh = colors[color][level == 1 ? 0 : level];
             if (mesh >= 0) into.Add(worn.Id, Read(mesh), _items[worn.Id].Groups, color, false, false);
             hat = mesh >= 0;
+            put = worn.Id;
         }
         var shell = Style(rig, who.HairStyle).Meshes[who.Capped || hat ? 1 : 0];
         if (shell >= 0) into.Add("hair", Read(shell), _hairGroups, 0, false, false);
+        if (hat && _frames[rig].GetValueOrDefault(who.Head) is var frame && frame != default) into.HairUnder(put, new Vector3(frame.X, frame.Y, frame.Z));
         return into.Build();
     }
 
@@ -351,6 +366,72 @@ public sealed class FigurePack
                 _indices.Add(first + raw.Indices[i + 1]);
             }
             _chunks.Add(new FigureChunk(source, first, raw.Groups.Length, from, _indices.Count - from));
+        }
+
+        /// <summary>Draws the shirt or trousers that stick out of the coat in: seen from the middle of the body at its height.</summary>
+        public void Tuck(string inner, string coat)
+        {
+            if (Chunk(coat) is not { } over || Chunk(inner) is not { } under) return;
+            // the trunk and the legs share one middle, an arm has its own
+            int Part(int v)
+            {
+                var bone = (int)(_weights[v * 4] >= _weights[v * 4 + 1] ? _bones[v * 4] : _bones[v * 4 + 1]);
+                return bone is >= 2 and <= 6 or >= 16 and <= 19 ? 0 : bone;
+            }
+            var around = Enumerable.Range(over.FirstVertex, over.Vertices).ToLookup(Part);
+            for (var v = under.FirstVertex; v < under.FirstVertex + under.Vertices; v++)
+            {
+                var at = At(v);
+                var (sum, n) = (Vector3.Zero, 0);
+                foreach (var c in around[Part(v)])
+                    if (MathF.Abs(At(c).Y - at.Y) < 0.07f) (sum, n) = (sum + At(c), n + 1);
+                if (n >= 6) Within(v, new Vector3(sum.X / n, at.Y, sum.Z / n), over);
+            }
+        }
+
+        /// <summary>Presses the hair that comes through a hat back under it, seen from the middle of the head.</summary>
+        public void HairUnder(string hat, Vector3 middle)
+        {
+            if (Chunk(hat) is not { } over) return;
+            foreach (var chunk in _chunks.Where(c => c.Source is "head" or "hair"))
+                for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                    // above the brows the scalp too
+                    if ((int)_colors[v * 4 + 3] == Hair || _positions[v * 3 + 1] > middle.Y + 0.05f) Within(v, middle, over);
+        }
+
+        private FigureChunk? Chunk(string source) => _chunks.Where(c => c.Source == source).Select(c => (FigureChunk?)c).FirstOrDefault();
+
+        private Vector3 At(int v) => new(_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]);
+
+        private const float Under = 0.006f, Reach = 0.09f;
+
+        // brings a vertex inside the nearest face of the cover on the line from the middle through it
+        private void Within(int v, Vector3 middle, FigureChunk cover)
+        {
+            var out_ = At(v) - middle;
+            var far = out_.Length();
+            if (far < 1e-4f) return;
+            var way = out_ / far;
+            var nearest = float.MaxValue;
+            for (var i = cover.FirstIndex; i + 2 < cover.FirstIndex + cover.Indices; i += 3)
+            {
+                var a = At(_indices[i]);
+                Vector3 ab = At(_indices[i + 1]) - a, ac = At(_indices[i + 2]) - a;
+                var p = Vector3.Cross(way, ac);
+                var det = Vector3.Dot(ab, p);
+                if (MathF.Abs(det) < 1e-9f) continue;
+                var s = middle - a;
+                var u = Vector3.Dot(s, p) / det;
+                var q = Vector3.Cross(s, ab);
+                var w = Vector3.Dot(way, q) / det;
+                if (u < -0.02f || w < -0.02f || u + w > 1.02f) continue;
+                var hit = Vector3.Dot(ac, q) / det;
+                // the far side of a brim or of the other sleeve says nothing about this vertex
+                if (hit > 0.02f && hit > far - Reach && hit < nearest) nearest = hit;
+            }
+            if (nearest == float.MaxValue || far <= nearest - Under) return;
+            var to = middle + way * (nearest - Under);
+            (_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]) = (to.X, to.Y, to.Z);
         }
 
         public Figure Build() => new(new FigureMesh([.. _positions], [.. _bones], [.. _weights], [.. _colors], [.. _indices]), [.. _chunks]);
