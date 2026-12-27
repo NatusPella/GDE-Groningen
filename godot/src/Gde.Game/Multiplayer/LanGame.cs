@@ -373,10 +373,14 @@ public sealed partial class LanGame
     {
         if (_own is null) return null;
         var own = _joined is null || _left is null ? _own
-            : GuestEarnings.Merge(_own, _joined, _left, Me, _offlinePlayer, _session.Economy.Catalog.Rules.StartMoney);
+            : GuestEarnings.Merge(_own, _joined, _left, Me, _offlinePlayer, _session.Economy.Catalog.Rules.StartMoney, LowerIsBetter);
         own["local"] = _offlinePlayer.Value;
         return own;
     }
+
+    // a record key is the activity, perhaps with "#option" behind it and "difficulty:x:" before it
+    private bool LowerIsBetter(string key) =>
+        _session.Activities.Data.Find(key[(key.LastIndexOf(':') + 1)..].Split('#')[0])?.LowerIsBetter == true;
 
     private void GiveBack()
     {
