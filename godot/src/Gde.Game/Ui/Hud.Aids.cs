@@ -15,6 +15,7 @@ namespace Gde.Game.Ui;
 public partial class Hud
 {
     private static readonly int SubtitleBase = 28;
+    private const float SubtitleLine = 0.8f;
 
     private Narrator _narrator = null!;
     private Hints _hints = null!;
@@ -39,8 +40,8 @@ public partial class Hud
             File.ReadAllText(GamePaths.DataSource(Path.Combine("subtitles", "dialect.json"))))!);
 
         // the line grows upwards from the same place, with a plate as wide as the column
-        _subtitles = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = Control.MouseFilterEnum.Ignore };
-        (_subtitles.AnchorLeft, _subtitles.AnchorTop, _subtitles.AnchorRight, _subtitles.AnchorBottom) = (0.2f, 0.45f, 0.8f, 0.8f);
+        _subtitles = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, GrowVertical = Control.GrowDirection.Begin, MouseFilter = Control.MouseFilterEnum.Ignore };
+        (_subtitles.AnchorLeft, _subtitles.AnchorTop, _subtitles.AnchorRight, _subtitles.AnchorBottom) = (0.2f, 0.2f, 0.8f, SubtitleLine);
         var index = _subtitle.GetIndex();
         _root.RemoveChild(_subtitle);
         _subtitles.AddChild(_subtitle);
@@ -60,7 +61,8 @@ public partial class Hud
         var size = (int)Math.Round(SubtitleBase * (settings.SubtitleSize switch { SubtitleSize.Large => 1.25, SubtitleSize.Larger => 1.5, _ => 1.0 }));
         _subtitle.AddThemeFontSizeOverride("font_size", size);
         var alpha = settings.SubtitleBack switch { SubtitleBack.Soft => 0.55f, SubtitleBack.Full => 1f, _ => 0f };
-        var box = new StyleBoxFlat { BgColor = new Color(0, 0, 0, alpha) };
+        // the dark strip of the prototype, in ink
+        var box = new StyleBoxFlat { BgColor = new Color(UiTheme.Ink, alpha) };
         box.SetCornerRadiusAll(6);
         box.SetContentMarginAll(8);
         _subtitle.AddThemeStyleboxOverride("normal", box);
@@ -115,12 +117,14 @@ public partial class Hud
             _hints.Update(delta, Hints.IdOf(vehicle?.Spec.Family), blocked || _practice.Active || _lessons.Current is not null);
         }
         if (_practice.Current is { } step) _view.ShowLesson(new TextKey($"ui.practice.{step}"), new TextKey($"ui.practice.{step}.title"));
-        else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey($"ui.lesson.{id}"));
+        else if (_lessons.Current is { } id) _view.ShowLesson(new TextKey(id == "doel" ? "hud.lesson.doel" : $"ui.lesson.{id}"));
         else _view.ShowLesson(_hints.Current is { } hint ? new TextKey($"ui.hint.{hint}") : null);
     }
 
     private void UpdateAids(double delta, in HudInput input)
     {
+        // above whatever stands low in the middle just now
+        _subtitles.OffsetBottom = Math.Min(0, _view.LowTop - HudStyle.Gap - SubtitleLine * _root.Size.Y);
         _captions.Tick(delta);
         if (_captionsShown != _captions.Version || !_settings.Current.Captions)
         {
