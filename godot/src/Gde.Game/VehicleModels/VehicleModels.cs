@@ -36,12 +36,31 @@ public static class Models
 {
     private static readonly Dictionary<(string, VehicleLod, bool), ArrayMesh> Meshes = [];
     private static readonly Dictionary<string, float> Radii = [];
-    private static ShaderMaterial? _material;
+    private static ShaderMaterial? _material, _glass;
+    private static ModelPack? _pack;
 
     public static ShaderMaterial Material => _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle.gdshader") };
 
+    /// <summary>The see-through windows: the second surface of a mesh that has them.</summary>
+    public static ShaderMaterial GlassMaterial => _glass ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://VehicleModels/vehicle_glass.gdshader") };
+
+    /// <summary>The models of the JavaScript game (godot/tools/vehicle-bake).</summary>
+    public static ModelPack Pack3D
+    {
+        get
+        {
+            if (_pack is not null) return _pack;
+            using var file = File.OpenRead(GamePaths.DataSource("vehicles", "models.bin.gz"));
+            return _pack = ModelPack.Read(file);
+        }
+    }
+
     /// <summary>0 by day, 1 at night: how bright lamps and cabin windows are.</summary>
-    public static void SetNight(float night) => Material.SetShaderParameter("night", night);
+    public static void SetNight(float night)
+    {
+        Material.SetShaderParameter("night", night);
+        GlassMaterial.SetShaderParameter("night", night);
+    }
 
     /// <summary>
     /// Builds the meshes of every model now, behind the loading screen: the first sight of one costs up to 20 ms.
@@ -72,24 +91,61 @@ public static class Models
     /// <summary>Radius of the driven wheels, known once a mesh of the model exists.</summary>
     public static float WheelRadius(VehicleSpec spec) => Radii.GetValueOrDefault(spec.Id, 0.32f);
 
-    /// <summary>A rail carriage (not in the vehicle register).</summary>
-    public static ArrayMesh Train(bool head, float length = 20, VehicleLod lod = VehicleLod.Near)
+    /// <summary>A model of the pack that is not in the vehicle register: a rail carriage, an aircraft overhead.</summary>
+    public static ArrayMesh Extra(string key, VehicleLod lod = VehicleLod.Near)
     {
-        var key = ($"train|{head}|{length}", lod, false);
-        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = Upload(TrainGeometry(head, length, lod));
+        if (!Meshes.TryGetValue((key, lod, false), out var mesh))
+        {
+            var entry = Pack3D.Models[key];
+            Meshes[(key, lod, false)] = mesh = Upload(Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel));
+        }
         return mesh;
     }
 
-    public static MeshData TrainGeometry(bool head, float length, VehicleLod lod)
+    private static MeshData Unpack(int index, float wheel)
     {
-        var b = new MeshBuilder(lod == VehicleLod.Far);
-        HeavyShapes.Train(b, head, length);
-        return b.Data;
+        var pack = Pack3D;
+        var data = new MeshData { WheelRadius = wheel };
+        for (var t = 0; t < pack.Triangles(index); t++)
+        {
+            var triangle = pack[index, t];
+            var (x0, y0, z0) = triangle.Corner(0);
+            var (x1, y1, z1) = triangle.Corner(1);
+            var (x2, y2, z2) = triangle.Corner(2);
+            Vector3 a = new(x0, y0, z0), b = new(x1, y1, z1), c = new(x2, y2, z2);
+            // wound clockwise, so the front is on the side of (c - a) x (b - a)
+            var normal = (c - a).Cross(b - a);
+            if (normal.LengthSquared() < 1e-14f) continue;
+            normal = normal.Normalized();
+            var (r, g, bl, alpha) = triangle.Color;
+            var color = Color.Color8(r, g, bl, alpha);
+            var (px, py, pz) = triangle.Pivot;
+            var uv = new Vector2(triangle.Surface + 32 * triangle.Motion, px);
+            var uv2 = new Vector2(py, pz);
+            foreach (var v in (ReadOnlySpan<Vector3>)[a, b, c])
+            {
+                data.Vertices.Add(v);
+                data.Normals.Add(normal);
+                data.Colors.Add(color);
+                data.Uv.Add(uv);
+                data.Uv2.Add(uv2);
+            }
+        }
+        return data;
     }
 
-    /// <summary>The triangles of a model, without touching the engine.</summary>
+    /// <summary>
+    /// The triangles of a model, without touching the engine: that of the JavaScript game, and for the few the
+    /// JavaScript game does not have (kipper, speedboat) built here.
+    /// </summary>
     public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
     {
+        if (Pack3D.Models.TryGetValue(spec.Id, out var entry))
+        {
+            var far = lod == VehicleLod.Far;
+            var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
+            return Unpack(index, entry.Wheel);
+        }
         var b = new MeshBuilder(lod == VehicleLod.Far);
         var id = spec.Id;
         float length = (float)spec.Length, width = (float)spec.Width, hl = length / 2;
@@ -167,19 +223,30 @@ public static class Models
         }
     }
 
+    // the windows go in a surface of their own, the only one that is blended
     private static ArrayMesh Upload(MeshData data)
     {
+        var mesh = new ArrayMesh();
+        Surface(mesh, data, false, Material);
+        Surface(mesh, data, true, GlassMaterial);
+        return mesh;
+    }
+
+    private static void Surface(ArrayMesh mesh, MeshData data, bool glass, Material material)
+    {
+        var picked = new List<int>(data.Vertices.Count);
+        for (var i = 0; i < data.Vertices.Count; i++)
+            if (data.Colors[i].A < 0.99f == glass) picked.Add(i);
+        if (picked.Count == 0) return;
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Godot.Mesh.ArrayType.Max);
-        arrays[(int)Godot.Mesh.ArrayType.Vertex] = data.Vertices.ToArray();
-        arrays[(int)Godot.Mesh.ArrayType.Normal] = data.Normals.ToArray();
-        arrays[(int)Godot.Mesh.ArrayType.Color] = data.Colors.ToArray();
-        arrays[(int)Godot.Mesh.ArrayType.TexUV] = data.Uv.ToArray();
-        arrays[(int)Godot.Mesh.ArrayType.TexUV2] = data.Uv2.ToArray();
-        var mesh = new ArrayMesh();
+        arrays[(int)Godot.Mesh.ArrayType.Vertex] = picked.Select(i => data.Vertices[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.Normal] = picked.Select(i => data.Normals[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.Color] = picked.Select(i => data.Colors[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.TexUV] = picked.Select(i => data.Uv[i]).ToArray();
+        arrays[(int)Godot.Mesh.ArrayType.TexUV2] = picked.Select(i => data.Uv2[i]).ToArray();
         mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
-        mesh.SurfaceSetMaterial(0, Material);
-        return mesh;
+        mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
     }
 
     /// <summary>
@@ -246,10 +313,12 @@ public static class Models
     {
         "politie" => "eceae4",
         "ambulance" => "f1d21c",
+        "escapade" => "a11f1f",
         "taxi" or "nachtbraker" => "23262a",
         "poen" => "4a4d52",
-        "fjordfrituur" => "d9622b",
-        "trekkerlimo" => "2f6b3a",
+        "fjordfrituur" => "2f6fb0",
+        "trekkerlimo" => "1b1c1f",
+        "tankwagen" => "1d4f9c",
         "trekker" => "3f7d3a",
         "trekker-klein" => "c8782a",
         "trekker-groot" => "2f6fa8",

@@ -1,5 +1,6 @@
 using Gde.Core;
 using Gde.Environment;
+using Gde.Game.VehicleModels;
 using Gde.Transit;
 using Godot;
 
@@ -23,7 +24,7 @@ public sealed class TransitScene
     private readonly BridgeSystem _bridges;
     private readonly TrackMesh _track;
     private readonly BridgeMeshes _bridgeMeshes;
-    private readonly Actors _cars, _doubleDeckers, _buses, _boats;
+    private readonly ExtraFleet _cars, _buses, _boats;
     private readonly AirView _air;
     private int _day;
     private double _daySeconds;
@@ -43,18 +44,9 @@ public sealed class TransitScene
         _track = new TrackMesh(_root, data);
         _bridgeMeshes = new BridgeMeshes(_root, bridges);
         _air = new AirView(_root);
-        var glass = new Color(0.07f, 0.09f, 0.12f);
-        Color dark = new(0.12f, 0.12f, 0.13f), orange = new(0.89f, 0.42f, 0.11f);
-        _cars = new Actors(_root, 120, (new Vector3(2.9f, 2.6f, 17.5f), new Vector3(0, 2.2f, 0), null),
-            (new Vector3(2.94f, 0.9f, 15f), new Vector3(0, 2.6f, 0), glass), (new Vector3(2.93f, 0.25f, 17.52f), new Vector3(0, 1.6f, 0), orange),
-            (new Vector3(2.4f, 0.8f, 16f), new Vector3(0, 0.55f, 0), dark));
-        _doubleDeckers = new Actors(_root, 48, (new Vector3(2.9f, 3.6f, 26.5f), new Vector3(0, 2.7f, 0), null),
-            (new Vector3(2.94f, 0.7f, 23f), new Vector3(0, 2.2f, 0), glass), (new Vector3(2.94f, 0.7f, 23f), new Vector3(0, 3.7f, 0), glass),
-            (new Vector3(2.4f, 0.8f, 24f), new Vector3(0, 0.55f, 0), dark));
-        _buses = new Actors(_root, 96, (new Vector3(2.55f, 2.55f, 12f), new Vector3(0, 1.75f, 0), null),
-            (new Vector3(2.59f, 1.0f, 11f), new Vector3(0, 2.15f, 0), glass), (new Vector3(2.6f, 0.6f, 9f), new Vector3(0, 0.35f, 0), dark));
-        _boats = new Actors(_root, 32, (new Vector3(3.6f, 0.9f, 18f), new Vector3(0, 0.45f, 0), null),
-            (new Vector3(3.2f, 0.9f, 13f), new Vector3(0, 1.35f, -1f), glass), (new Vector3(3.4f, 0.15f, 13.5f), new Vector3(0, 1.88f, -1f), new Color(0.92f, 0.9f, 0.85f)));
+        _cars = new ExtraFleet(_root, 168);
+        _buses = new ExtraFleet(_root, 96);
+        _boats = new ExtraFleet(_root, 32);
         _stops = Stops();
         Platforms();
         foreach (var station in data.Stations) Sign(station);
@@ -118,7 +110,6 @@ public sealed class TransitScene
     {
         (_day, _daySeconds) = (clock.Day, clock.DaySeconds);
         _cars.Begin();
-        _doubleDeckers.Begin();
         foreach (var train in trains.Trains) Compose(train, x, y);
 
         _buses.Begin();
@@ -128,7 +119,8 @@ public sealed class TransitScene
             var v = _near[i];
             // buses keep right
             var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, 0.1);
-            _buses.Set(v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1), at, v.Heading, new Color(0.85f, 0.12f, 0.14f));
+            // the rigid 12 m bus of the Ommelandlijn
+            _buses.Set(v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1), "streekbus", at, v.Heading, new Color("1f2a3a"));
         }
 
         _boats.Begin();
@@ -136,7 +128,7 @@ public sealed class TransitScene
         for (var i = 0; i < boats; i++)
         {
             var v = _vehicles[i];
-            _boats.Set(v.Run, v.Position with { Height = Water }, v.Heading, new Color(0.1f, 0.25f, 0.45f));
+            _boats.Set(v.Run, "rondvaartboot", v.Position with { Height = Water }, v.Heading, new Color("1d3350"));
         }
     }
 
@@ -146,7 +138,7 @@ public sealed class TransitScene
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
         var doubleDeck = train.Leg.Intercity;
         var count = doubleDeck ? 3 : 2;
-        var length = doubleDeck ? 27 - Gap : 19.5;
+        var length = doubleDeck ? 26.5 : 19.5;
         var front = count * (length + Gap) / 2;
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
         for (var k = 0; k < count; k++)
@@ -156,8 +148,8 @@ public sealed class TransitScene
             var (behind, _) = route.At(Math.Max(0, s - length * 0.35));
             var (p, along) = route.At(s);
             var heading = ahead == behind ? along : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
-            var color = doubleDeck ? new Color(0.95f, 0.78f, 0.1f) : new Color(0.95f, 0.96f, 0.95f);
-            (doubleDeck ? _doubleDeckers : _cars).Set(id * 8 + k, p with { Height = _data.RailHeight(p.X, p.Y) + 0.2 }, heading, color);
+            var model = (doubleDeck ? "trein-virm-car" : "trein-wink-car") + (k == 0 ? "-kop" : k == count - 1 ? "-staart" : "");
+            _cars.Set(id * 8 + k, model, p with { Height = _data.RailHeight(p.X, p.Y) + 0.2 }, heading, Colors.White);
         }
     }
 
@@ -166,7 +158,6 @@ public sealed class TransitScene
     {
         _air.Draw(_day, _daySeconds + blend * Simulation.TickSeconds, rain, originX, originY);
         _cars.Draw(blend, originX, originY);
-        _doubleDeckers.Draw(blend, originX, originY);
         _buses.Draw(blend, originX, originY);
         _boats.Draw(blend, originX, originY);
         _track.Update(x, y, originX, originY);

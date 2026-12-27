@@ -1,15 +1,14 @@
+using Gde.Game.VehicleModels;
 using Godot;
 
 namespace Gde.Game.Transit;
 
-/// <summary>A handful of simple aircraft, one node each; a jet drags a contrail.</summary>
+/// <summary>The aircraft overhead, one node each; a jet drags a contrail (game/js/ambientaircraft3d.js).</summary>
 public sealed class AirView(Node3D parent)
 {
     private readonly List<AircraftPose> _poses = [];
     private readonly Dictionary<long, Node3D> _nodes = [];
     private readonly List<long> _gone = [];
-    private readonly StandardMaterial3D _white = new() { AlbedoColor = new Color(0.94f, 0.94f, 0.92f) };
-    private readonly StandardMaterial3D _accent = new() { AlbedoColor = new Color(0.82f, 0.33f, 0.17f) };
     private readonly StandardMaterial3D _trail = new()
     {
         AlbedoColor = new Color(1, 1, 1, 0.5f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
@@ -31,24 +30,30 @@ public sealed class AirView(Node3D parent)
             if (!_nodes.TryGetValue(p.Id, out var node)) _nodes[p.Id] = node = Build(p.Kind);
             // the model flies along +X
             var basis = new Basis(Vector3.Up, (float)-p.Heading) * new Basis(Vector3.Back, (float)p.Pitch) * new Basis(Vector3.Right, (float)p.Bank);
+            if (p.Kind is not (AircraftKind.Jet or AircraftKind.Glider))
+                Models.Apply(node.GetChild<MeshInstance3D>(0), Paint, spin: (float)(daySeconds * 24 % Math.Tau));
             node.Transform = new Transform3D(basis, new Vector3((float)(p.X - originX), (float)p.Height + 1.2f, (float)(p.Y - originY)));
         }
     }
 
+    private static readonly Color Paint = new("e9e4d3");
+
     private Node3D Build(AircraftKind kind)
     {
         var node = new Node3D();
-        var (length, span) = kind switch { AircraftKind.Jet => (23f, 36f), AircraftKind.Glider => (7f, 22f), _ => (8f, 10.6f) };
-        var width = kind == AircraftKind.Jet ? 3.4f : 1.1f;
-        Box(node, new Vector3(length, width, width), Vector3.Zero, _white);
-        Box(node, new Vector3(length * 0.16f, width * 0.15f, span), new Vector3(length * 0.05f, width * 0.3f, 0), _white);
-        Box(node, new Vector3(length * 0.1f, width * 0.12f, span * 0.3f), new Vector3(-length * 0.45f, 0, 0), _white);
-        Box(node, new Vector3(length * 0.13f, width * 1.4f, width * 0.12f), new Vector3(-length * 0.45f, width * 0.9f, 0), _accent);
-        if (kind == AircraftKind.Jet) Box(node, new Vector3(900, 1.5f, 5), new Vector3(-480, 0, 0), _trail);
+        // the plane of the JavaScript game in another size; its nose is along +Z, the node flies along +X
+        var (model, scale) = kind switch
+        {
+            AircraftKind.Jet => ("overvlieger", new Vector3(3.4f, 3.4f, 3.4f)),
+            AircraftKind.Glider => ("overvlieger", new Vector3(0.9f * 2.1f, 0.9f, 0.9f)),
+            _ => ("kist", Vector3.One),
+        };
+        var plane = new MeshInstance3D { Mesh = Models.Extra(model), Basis = new Basis(Vector3.Up, Mathf.Pi / 2) * Basis.FromScale(scale) };
+        Models.Apply(plane, Paint);
+        node.AddChild(plane);
+        if (kind == AircraftKind.Jet)
+            node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(900, 1.5f, 5) }, Position = new Vector3(-480, 0, 0), MaterialOverride = _trail });
         parent.AddChild(node);
         return node;
     }
-
-    private static void Box(Node3D parent, Vector3 size, Vector3 at, Material material) =>
-        parent.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = material });
 }
