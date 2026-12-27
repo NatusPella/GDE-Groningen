@@ -40,7 +40,11 @@ const { signCommands, layoutBoard } = await js('roadsigns/draw.js');
 const { signTextWidth } = await js('roadsigns/signfont.js');
 const { flatten } = await import('./sign_faces.mjs');
 const { ShapeUtils, Vector2 } = await import('three');
-const triangulate = (outer, holes) => ShapeUtils.triangulateShape(outer.map((p) => new Vector2(...p)), holes.map((h) => h.map((p) => new Vector2(...p))));
+const triangulate = (outer, holes) =>
+  ShapeUtils.triangulateShape(
+    outer.map((p) => new Vector2(...p)),
+    holes.map((h) => h.map((p) => new Vector2(...p))),
+  );
 const faces = (cmds, width, vh) => flatten(cmds, width, vh, triangulate, signTextWidth);
 
 const drain = (g) => {

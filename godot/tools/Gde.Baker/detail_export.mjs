@@ -527,12 +527,22 @@ await part('farprops', async () => {
   // where the rotors are, for turning them later (they are baked standing still: leave 'rotor' out of the bake then).
   // x and y on the map, height of the hub above the ground, yaw as three.js (rotation.y), the rotor turns about its x axis.
   if (rotorFile) {
-    const rotors = [], matrix = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
+    const rotors = [],
+      matrix = new THREE.Matrix4(),
+      at = new THREE.Vector3(),
+      turn = new THREE.Quaternion(),
+      size = new THREE.Vector3();
     const list = lists.rotor ?? { n: 0 };
     const round = (v) => Math.round(v * 1000) / 1000;
     for (let n = 0; n < list.n; n++) {
       matrix.fromArray(list.m, n * 16).decompose(at, turn, size);
-      rotors.push({ x: round(at.x), y: round(at.z), height: round(at.y), yaw: round(new THREE.Euler().setFromQuaternion(turn, 'YXZ').y), scale: round(size.x) });
+      rotors.push({
+        x: round(at.x),
+        y: round(at.z),
+        height: round(at.y),
+        yaw: round(new THREE.Euler().setFromQuaternion(turn, 'YXZ').y),
+        scale: round(size.x),
+      });
     }
     fs.writeFileSync(rotorFile, `${JSON.stringify(rotors)}\n`);
   }
@@ -587,15 +597,25 @@ const flavour = await js('flavour3d.js');
 const snacks = await js('snackautomaat.js');
 const shops = await js('shops.js');
 // the snack bars of the city; what the shops do for the page besides placing themselves may fail here
-try { shops.initShops({ map }); } catch (e) { console.error(`detail export: no snack bars (${e.message})`); }
-try { snacks.initSnackMachines({ map }); } catch (e) { console.error(`detail export: no snack machines (${e.message})`); }
+try {
+  shops.initShops({ map });
+} catch (e) {
+  console.error(`detail export: no snack bars (${e.message})`);
+}
+try {
+  snacks.initSnackMachines({ map });
+} catch (e) {
+  console.error(`detail export: no snack machines (${e.message})`);
+}
 // the machines are put in the page's scene, all at once
 const machineScene = new THREE.Group();
 try {
   const before = scene3d.children.length;
   snacks.buildMeshes();
   for (const c of scene3d.children.slice(before)) machineScene.add(c);
-} catch (e) { console.error(`detail export: snack machines not built (${e.message})`); }
+} catch (e) {
+  console.error(`detail export: snack machines not built (${e.message})`);
+}
 const onTexture = (o, m) => m.userData.bake ?? m.color.getHex();
 
 const BOXES = {
@@ -1021,7 +1041,8 @@ for (const [bi, bj] of blocks.values()) {
     const { FIELD } = await js('carbid.js');
     if (!inside(FIELD.x, FIELD.y)) return;
     const C = await js('carbidset.js');
-    const c = Math.cos(FIELD.rot), s = Math.sin(FIELD.rot);
+    const c = Math.cos(FIELD.rot),
+      s = Math.sin(FIELD.rot);
     const toW = (u, v) => ({ x: FIELD.x + c * u - s * v, y: FIELD.y + s * u + c * v });
     const root = new THREE.Group();
     root.position.set(FIELD.x, 0, FIELD.y);
@@ -1046,15 +1067,31 @@ for (const [bi, bj] of blocks.values()) {
     hall.buildBietenhal({ map: flat }, plan);
     for (const built of scene3d.children.slice(before)) {
       // the sign carries a texture: its colour here, the words as text below
-      built.traverse((o) => { if (o.material?.map) o.material.userData.bake = 0xf0ede4; });
+      built.traverse((o) => {
+        if (o.material?.map) o.material.userData.bake = 0xf0ede4;
+      });
       capture(built, { colour: onTexture });
       built.removeFromParent();
       counts.beetHall = (counts.beetHall || 0) + 1;
     }
     const w = plan.weegbrug;
     if (w) {
-      const cos = Math.cos(w.a), sin = Math.sin(w.a), px = w.x + cos * 2.2 - sin * 2.2, py = w.y + sin * 2.2 + cos * 2.2;
-      for (const side of [1, -1]) sign(px - sin * 0.02 * side, py + cos * 0.02 * side, 2.38, -sin * side, cos * side, 0.3, 1.8, 0x2f6a3a, 'WEEGBRUG');
+      const cos = Math.cos(w.a),
+        sin = Math.sin(w.a),
+        px = w.x + cos * 2.2 - sin * 2.2,
+        py = w.y + sin * 2.2 + cos * 2.2;
+      for (const side of [1, -1])
+        sign(
+          px - sin * 0.02 * side,
+          py + cos * 0.02 * side,
+          2.38,
+          -sin * side,
+          cos * side,
+          0.3,
+          1.8,
+          0x2f6a3a,
+          'WEEGBRUG',
+        );
     }
   });
 
@@ -1066,10 +1103,24 @@ for (const [bi, bj] of blocks.values()) {
       if (!p || !inside(p.at[0], p.at[1])) continue;
       const rings = Math.ceil(p.radius / 2);
       for (let r = 0; r < rings; r++) {
-        const r0 = (p.radius * r) / rings, r1 = (p.radius * (r + 1)) / rings, n = Math.max(8, Math.round((Math.PI * 2 * r1) / 2));
+        const r0 = (p.radius * r) / rings,
+          r1 = (p.radius * (r + 1)) / rings,
+          n = Math.max(8, Math.round((Math.PI * 2 * r1) / 2));
         for (let k = 0; k < n; k++) {
-          const at = (rad, i) => [p.at[0] + Math.cos((i / n) * Math.PI * 2) * rad, 0.04, p.at[1] + Math.sin((i / n) * Math.PI * 2) * rad];
-          quad(NEAR, FOLLOW, at(r0, k), at(r0, k + 1), at(r1, k + 1), at(r1, k), bricks[(r * 3 + k * 7) % bricks.length]);
+          const at = (rad, i) => [
+            p.at[0] + Math.cos((i / n) * Math.PI * 2) * rad,
+            0.04,
+            p.at[1] + Math.sin((i / n) * Math.PI * 2) * rad,
+          ];
+          quad(
+            NEAR,
+            FOLLOW,
+            at(r0, k),
+            at(r0, k + 1),
+            at(r1, k + 1),
+            at(r1, k),
+            bricks[(r * 3 + k * 7) % bricks.length],
+          );
         }
       }
       counts.squareFloors = (counts.squareFloors || 0) + 1;
@@ -1082,7 +1133,8 @@ for (const [bi, bj] of blocks.values()) {
     const { OOSTERPARK_PLAQUE } = await js('flavourlines.js');
     // treesNear gives every tree of the grid cells around: a board would hardly ever find a place
     const open = Object.create(flat);
-    open.treesNear = (x, y, r) => map.treesNear(x, y, r).filter((t) => Math.hypot((t.x ?? t[0]) - x, (t.y ?? t[1]) - y) <= r);
+    open.treesNear = (x, y, r) =>
+      map.treesNear(x, y, r).filter((t) => Math.hypot((t.x ?? t[0]) - x, (t.y ?? t[1]) - y) <= r);
     const built = flavour.__static(open);
     const hex = (css) => parseInt(css.slice(1), 16);
     for (const b of built.boards) {
@@ -1090,7 +1142,10 @@ for (const [bi, bj] of blocks.values()) {
       b.g.visible = true;
       b.mat.userData.bake = hex(b.theme[0]);
       capture(b.g, { colour: onTexture });
-      const nx = Math.cos(b.face), ny = Math.sin(b.face), x = b.x + nx * 0.06, y = b.y + ny * 0.06;
+      const nx = Math.cos(b.face),
+        ny = Math.sin(b.face),
+        x = b.x + nx * 0.06,
+        y = b.y + ny * 0.06;
       sign(x, y, 6.7, nx, ny, 0.55, 7.4, hex(b.theme[1]), b.text[0]);
       sign(x, y, 5.6, nx, ny, 0.3, 7, hex(b.theme[1]), b.text[1]);
       counts.billboards = (counts.billboards || 0) + 1;
@@ -1105,10 +1160,25 @@ for (const [bi, bj] of blocks.values()) {
     const q = built.plaque;
     if (q && inside(OOSTERPARK.x, OOSTERPARK.y)) {
       q.visible = true;
-      q.traverse((o) => { if (o.material?.map) o.material.userData.bake = 0x1f4a2e; });
+      q.traverse((o) => {
+        if (o.material?.map) o.material.userData.bake = 0x1f4a2e;
+      });
       capture(q, { layer: DETAIL, colour: onTexture });
-      const nx = Math.sin(q.rotation.y), ny = Math.cos(q.rotation.y);
-      OOSTERPARK_PLAQUE.forEach((line, k) => sign(q.position.x + nx * 0.2, q.position.z + ny * 0.2, 1.0 - k * 0.24, nx, ny, k ? 0.11 : 0.15, 1.45, 0xf3efe2, line));
+      const nx = Math.sin(q.rotation.y),
+        ny = Math.cos(q.rotation.y);
+      OOSTERPARK_PLAQUE.forEach((line, k) => {
+        sign(
+          q.position.x + nx * 0.2,
+          q.position.z + ny * 0.2,
+          1.0 - k * 0.24,
+          nx,
+          ny,
+          k ? 0.11 : 0.15,
+          1.45,
+          0xf3efe2,
+          line,
+        );
+      });
       counts.plaque = 1;
     }
   });
@@ -1116,7 +1186,9 @@ for (const [bi, bj] of blocks.values()) {
   await part('snacks', () => {
     for (const g of machineScene.children) {
       if (!inside(g.position.x, g.position.z)) continue;
-      g.traverse((o) => { if (o.material?.map) o.material.userData.bake = 0xb3261e; });
+      g.traverse((o) => {
+        if (o.material?.map) o.material.userData.bake = 0xb3261e;
+      });
       capture(g, { layer: DETAIL, colour: onTexture });
       sign(g.position.x, g.position.z + 0.33, 1.66, 0, 1, 0.14, 0.82, 0xf6e7b8, 'MUURKROKET');
       counts.snackMachines = (counts.snackMachines || 0) + 1;
