@@ -494,6 +494,8 @@ public partial class Hud : CanvasLayer
 
     /// <summary>The next corner of the route while driving; null when there is none to announce.</summary>
     public void Turn((double Metres, int Way)? turn) => _view.Turn(turn);
+    /// <summary>The goal bar says the next corner, so the minimap does not say it again (hud_panel.js mergeGoalBar).</summary>
+    public bool ShowsTurn => _view.ShowsTurn;
 
     public void Area(string name) => _view.Area(name);
 

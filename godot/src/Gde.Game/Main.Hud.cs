@@ -58,6 +58,7 @@ public partial class Main
         if (_driving && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
         _hud.Turn(_nav?.Turn);
+        if (_nav is not null) _nav.TurnShownAbove = _hud.ShowsTurn;
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         _hud.PromptAt(PromptSpot(startable ? goalAt : null));
         if ((_hudTimer -= delta) > 0) return;

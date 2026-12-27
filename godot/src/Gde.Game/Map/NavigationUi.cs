@@ -79,6 +79,9 @@ public partial class NavigationUi : CanvasLayer
     public (double Metres, int Way)? Turn => _state.Mode == TravelMode.Car && _state.TurnCount > 0 && _state.Turns[0] is { Metres: <= 600 } turn
         ? (turn.Metres, turn.Kind is TurnKind.Left or TurnKind.SharpLeft ? -1 : 1) : null;
 
+    /// <summary>The goal bar already shows the next corner.</summary>
+    public bool TurnShownAbove { set => _state.TurnShownAbove = value; }
+
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName => _minimap.AreaName;
 
