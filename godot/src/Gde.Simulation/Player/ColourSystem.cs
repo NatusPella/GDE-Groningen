@@ -4,7 +4,7 @@ using Gde.Core;
 
 namespace Gde.Moves;
 
-/// <summary>A player picks the colour the others see them in, from the fixed set of game/js/coopidentiteit.js.</summary>
+/// <summary>A player picks the colour the others see them in, from the fixed set of the JavaScript game.</summary>
 public sealed record SetColourCommand(PlayerId Player, int Colour) : ICommand;
 
 public sealed class ColourSystem : ISystem

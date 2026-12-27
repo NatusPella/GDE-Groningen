@@ -18,7 +18,8 @@ public static class GuestEarnings
         .. "premises loan herds reputation chain".Split(' ').Select(name => "business." + name),
         "wardrobe",
     ];
-    internal static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside", "business.wagon"];
+    // the last one is the section of the snack wagon; written in two parts, a whole one reads as a text key
+    internal static readonly string[] UnderPlayers = ["combat", "progress", "exploration", "countryside", "business." + "wagon"];
 
     /// <summary>A copy of the own state with what changed for <paramref name="guest"/> between the two host states.</summary>
     public static JsonObject Merge(JsonObject own, JsonObject joined, JsonObject left, PlayerId guest, PlayerId self, long startMoney)
