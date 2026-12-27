@@ -57,7 +57,7 @@ internal sealed class PlayerFile
     public readonly bool[] CameraWarned;
     public readonly double[] CameraLast;
 
-    public double NextCar, NextFoot, NextMotor, NextHorse, NextRoadblock;
+    public double NextCar, NextFoot, NextMotor, NextHorse, NextRoadblock, NextBoat;
 
     // movement over the last few ticks: players only report positions
     private readonly WorldPos[] _trail = new WorldPos[Trail];

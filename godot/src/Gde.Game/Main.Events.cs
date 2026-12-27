@@ -53,6 +53,7 @@ public partial class Main
         _interiors?.Handle(happened);
         _sideJobs?.Handle(happened);
         _craft?.Handle(happened);
+        _kade?.Handle(happened);
         _transport?.Handle(happened);
         _audio?.Handle(happened);
         // an achievement has its big moment: not a message about it as well

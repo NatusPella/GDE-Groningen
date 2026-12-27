@@ -14,6 +14,16 @@ public sealed partial class WardrobeSystem
     public bool Created(PlayerId player, Hero hero) => Get(player).Closets[(int)hero].Created;
     public Appearance AppearanceOf(PlayerId player) => Get(player).Closet.Appearance;
 
+    /// <summary>The set the story has this player in, or null.</summary>
+    public string? StoryLook(PlayerId player) => Get(player).Story;
+
+    /// <summary>Whether every piece of this character's set with this key is in the wardrobe.</summary>
+    public bool OwnsSet(PlayerId player, string key)
+    {
+        var s = Get(player);
+        return catalog.SetFor(s.Hero, key) is { } set && Array.TrueForAll(set.Pieces, s.Closet.Owned.Contains);
+    }
+
     /// <summary>
     /// What one of the two characters of this player wears: the one being played as it is seen now, the other one
     /// (the companion) in the clothes of their own closet.
