@@ -55,7 +55,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
     public BakedCell Far()
     {
         var ground = new BakedMesh { Kind = MeshKind.Ground };
-        Geometry.Polygon(ground, [new(0, 0), new(1000, 0), new(1000, 1000), new(0, 1000)], -0.4f, Land);
+        CoarseGround(ground, 16, -0.4f);
         var far = new BakedCell { Meshes = new[] { ground, _farWater, _far }.Where(m => m.Positions.Count > 0).ToList() };
         if (_farTrees.Count > 0) far.Instances[InstanceKind.FarTree] = _farTrees;
         return far;

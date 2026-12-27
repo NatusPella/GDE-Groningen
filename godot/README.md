@@ -65,6 +65,10 @@ vraagt Node en `desktop/vendor-cache` (of `GDE_VENDOR_CACHE`). Ontbreekt dat, da
 waarschuwing. `play.sh` bakt opnieuw als de wereld of de baker is gewijzigd. De spelregels lezen daarnaast de
 `.gdt`-wereld zelf, dus die blijft nodig (ADR 0104).
 
+Per tegel schrijft de baker ook `ground/<tegel>.bin`: de zachte schaduw rond gebouwen (zelf uitgerekend) en de
+grondkleur uit de luchtfoto, als de wereld die heeft (BLOB `gk1`, gezet door `scripts/world/groundcolor_bake.mjs`;
+de gepinde stadstegels hebben hem standaard niet).
+
 De interieurs (elk betreedbaar pand met etages, flats en woningen achter de voordeuren, en de hallen van onder meer
 het Forum en de Martinikerk) komen uit de planner en de bouwers van de JavaScript-game: `scripts/bake_interiors.sh`
 (onderdeel van `bake.sh`) schrijft ze naar `data/interiors`. Zonder die map plant de port eenvoudiger eigen kamers.

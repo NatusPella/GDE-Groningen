@@ -31,13 +31,20 @@ var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Wa
 
 long buildings = 0, roads = 0, trees = 0, vertices = 0, bytes = 0, farBytes = 0;
 var routeRoads = new List<(string, Point[][])>();
+var photos = new ConcurrentDictionary<(int, int), byte[]>();
+var shade = new ConcurrentDictionary<(int, int), List<(Point[] Ring, double Height)>>();
 var sync = new Lock();
 
 Parallel.ForEach(tiles, tile =>
 {
     var tables = source.Read(tile, out var terrain);
     double originX = 330 + 1000.0 * tile.I, originY = 75 + 1000.0 * tile.J;
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details);
+    var photo = source.Section(tile, GroundCover.PhotoBlob);
+    var colour = photo is null ? null : GroundCover.Colour(photo);
+    if (colour is not null) photos[(tile.I, tile.J)] = photo!;
+    if (tables.TryGetValue(Gdt.Buildings, out var shading))
+        shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details) { Photo = colour };
     baker.Bake(tables);
     horizon[(tile.I, tile.J)] = baker.Horizon(tables);
 
@@ -71,6 +78,29 @@ Parallel.ForEach(tiles, tile =>
     }
 });
 
+// second pass: a building just over the border shades this tile too
+var ground = Path.Combine(output, "ground");
+Directory.CreateDirectory(ground);
+long groundTiles = 0, groundBytes = 0;
+Parallel.ForEach(tiles, tile =>
+{
+    var near = new List<(Point[], double)>();
+    for (var i = tile.I - 1; i <= tile.I + 1; i++)
+    for (var j = tile.J - 1; j <= tile.J + 1; j++)
+        if (shade.TryGetValue((i, j), out var list)) near.AddRange(list);
+    var photo = photos.GetValueOrDefault((tile.I, tile.J));
+    var cover = GroundCover.Combine(GroundCover.Occlusion(near, tile.I, tile.J), photo is null ? null : GroundCover.Colour(photo));
+    var path = Path.Combine(ground, tile.Key + ".bin");
+    if (cover is null)
+    {
+        File.Delete(path);
+        return;
+    }
+    GroundCover.Write(path, cover);
+    Interlocked.Increment(ref groundTiles);
+    Interlocked.Add(ref groundBytes, new FileInfo(path).Length);
+});
+
 var horizonBytes = WriteHorizon(Path.Combine(output, "horizon"), horizon);
 
 // added in a fixed order, so the route does not depend on which thread finished first
@@ -88,6 +118,9 @@ Console.WriteLine(JsonSerializer.Serialize(new
     roads,
     trees,
     roadProfiles = heights.Count,
+    groundTiles,
+    photoTiles = photos.Count,
+    groundMegabytes = Math.Round(groundBytes / 1048576.0, 1),
     measuredFacades = rules.Landmarks,
     streetViewFacades = rules.StreetViews,
     listedBuildings = heroes.ListedCount,

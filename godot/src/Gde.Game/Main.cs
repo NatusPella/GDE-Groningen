@@ -17,6 +17,7 @@ public partial class Main : Node3D
     private const float FarPlane = 32000;
 
     private TileStreamer _streamer = null!;
+    private Nature.GroundCoverWindow? _ground;
     private RoutePath _route = null!;
     private GameSession _session = null!;
     private Camera3D _camera = null!;
@@ -51,6 +52,7 @@ public partial class Main : Node3D
         _streamer = new TileStreamer(GetWorld3D(), data, manifest) { Lamps = _atmosphere };
         _streamer.Rebase(_originX, _originY);
         _streamer.PrepareProps();
+        _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         var world = args.GetValueOrDefault("--world") ?? GamePaths.Data("world");
@@ -116,6 +118,7 @@ public partial class Main : Node3D
         PushGrass();
         WakeWater();
         _streamer.Update(focusX, focusY, !_ready);
+        _ground!.Update(focusX, focusY);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
         UpdateLoading(focusX, focusY);

@@ -37,6 +37,25 @@ public static class Gdt
         return Decode(dst.GetBuffer(), sections, out terrain);
     }
 
+    /// <summary>The bytes of a named BLOB section of a tile, or null: the tables skip those.</summary>
+    public static byte[]? ReadBlob(byte[] deflated, string name)
+    {
+        using var src = new DeflateStream(new MemoryStream(deflated), CompressionMode.Decompress);
+        var dst = _inflated ??= new MemoryStream(1 << 20);
+        dst.SetLength(0);
+        src.CopyTo(dst);
+        var b = dst.GetBuffer();
+        var sections = ReadDirectory(b);
+        var strings = ReadStrings(b, sections);
+        foreach (var s in sections)
+        {
+            if (s.Type != Blob) continue;
+            var c = new Cursor(b, s.Offset);
+            if (strings[c.Uv()] == name) return c.Bytes((int)c.Uv()).ToArray();
+        }
+        return null;
+    }
+
     /// <summary>The raster's bit in the section mask.</summary>
     public static readonly long RasterSection = Section(Raster);
 
@@ -51,11 +70,27 @@ public static class Gdt
         r.U16();
         var i = r.I32();
         var j = r.I32();
-        r.U32();
-        var count = r.U16();
+        var sections = ReadDirectory(b);
+        var strings = ReadStrings(b, sections);
+
+        double ox = 330 + 1000.0 * i, oy = 75 + 1000.0 * j;
+        var result = new Dictionary<int, Table>();
+        foreach (var s in sections)
+        {
+            if (s.Type < 64 && (wanted & Section(s.Type)) == 0) continue;
+            if (s.Type == Raster) terrain = TerrainRaster.Parse(b, s.Offset);
+            if (s.Type is Strings or Meta or Raster or Blob) continue;
+            result[s.Type] = ReadTable(new Cursor(b, s.Offset), strings, ox, oy);
+        }
+        return result;
+    }
+
+    private static (int Type, int Offset)[] ReadDirectory(byte[] b)
+    {
+        var r = new Cursor(b, 20);
+        var sections = new (int Type, int Offset)[r.U16()];
         r.U16();
-        var sections = new (int Type, int Offset)[count];
-        for (var k = 0; k < count; k++)
+        for (var k = 0; k < sections.Length; k++)
         {
             sections[k].Type = r.U16();
             r.U16();
@@ -63,7 +98,11 @@ public static class Gdt
             r.U32();
             r.U32();
         }
+        return sections;
+    }
 
+    private static string[] ReadStrings(byte[] b, (int Type, int Offset)[] sections)
+    {
         var strings = Array.Empty<string>();
         foreach (var s in sections)
         {
@@ -77,17 +116,7 @@ public static class Gdt
                 c.P += len;
             }
         }
-
-        double ox = 330 + 1000.0 * i, oy = 75 + 1000.0 * j;
-        var result = new Dictionary<int, Table>();
-        foreach (var s in sections)
-        {
-            if (s.Type < 64 && (wanted & Section(s.Type)) == 0) continue;
-            if (s.Type == Raster) terrain = TerrainRaster.Parse(b, s.Offset);
-            if (s.Type is Strings or Meta or Raster or Blob) continue;
-            result[s.Type] = ReadTable(new Cursor(b, s.Offset), strings, ox, oy);
-        }
-        return result;
+        return strings;
     }
 
     private static Table ReadTable(Cursor r, string[] strings, double ox, double oy)

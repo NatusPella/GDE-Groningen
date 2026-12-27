@@ -3,6 +3,7 @@ shader_type spatial;
 
 #include "res://Atmosphere/atmosphere.gdshaderinc"
 #include "res://Nature/ground.gdshaderinc"
+#include "res://Nature/ground_cover.gdshaderinc"
 
 varying vec3 local_position;
 varying vec3 render_position;
@@ -80,6 +81,8 @@ void fragment() {
     int style = (code >> 4) & 7;
     bool shop = code >= 128;
     vec3 colour = pow(COLOR.rgb, vec3(2.2));
+    // what lies flat on the ground (grass, roads, paving, ballast, brickwork): not the walls and roofs
+    vec4 cover = surface >= 7 && surface <= 12 && up_part > 0.8 ? gde_cover_at(render_position.xz + gde_origin) : vec4(1.0, 0.0, 0.0, 0.0);
     float rough = 0.92;
     float spec = 0.5;
     vec3 glow = vec3(0.0);
@@ -210,6 +213,8 @@ void fragment() {
     } else if (surface == 6) {
         colour *= 0.88 + 0.24 * noise(p.xz * 0.7);
     } else if (surface == 7) {
+        // the photo goes under the patches and stripes; they are told apart by the painted COLOR, which stays
+        colour = gde_photo_colour(colour, cover.gba, 0.72);
         colour *= 0.82 + 0.24 * noise(p.xz * 0.11) + 0.12 * noise(p.xz * 1.7) * close_up;
         gde_green_ground(COLOR.rgb, p.xz, close_up, colour);
         rough = 1.0;
@@ -236,6 +241,8 @@ void fragment() {
         float joint = max(step(fract(bricks.x), 0.07), step(fract(bricks.y), 0.14));
         colour *= mix(1.0, (0.85 + 0.3 * noise(floor(bricks) * 5.1)) * (1.0 - 0.25 * joint), close_up);
     }
+
+    colour *= cover.r;
 
     // grass and soil soak up most of the rain
     gde_wet_surface(render_position, up_part, surface == 7 || surface == 6 ? 0.3 : 1.0, colour, rough, spec);
