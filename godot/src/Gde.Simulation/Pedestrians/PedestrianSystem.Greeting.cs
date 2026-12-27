@@ -30,7 +30,7 @@ public sealed partial class PedestrianSystem
             // somebody on the ground comes first, but only from close by
             if (_mood[i] == Mood.Down)
             {
-                if (_age[i] == AgeGroup.Child || d > HelpReach * HelpReach) continue;
+                if (d > HelpReach * HelpReach) continue;
                 (best, bestD) = (i, -1);
             }
             else if (d < bestD) (best, bestD) = (i, d);

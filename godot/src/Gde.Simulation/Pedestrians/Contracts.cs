@@ -52,7 +52,7 @@ public enum DisturbanceKind { Gunshot, Explosion, Crash, Assault, Theft }
 /// <summary>Published by whatever makes noise or trouble; walkers nearby react.</summary>
 public sealed record PedestrianDisturbance(DisturbanceKind Kind, WorldPos Where, double Radius) : IEvent;
 
-/// <summary>Published by vehicles or combat when a walker is hit. Children are never knocked down.</summary>
+/// <summary>Published by vehicles or combat when a walker is hit.</summary>
 public sealed record PedestrianImpact(EntityId Target, double Speed, WorldPos From) : IEvent;
 
 /// <summary>A walker finished phoning in a crime a player committed.</summary>

@@ -203,17 +203,10 @@ public static class PedestrianTests
     }
 
     [Test]
-    public static void ChildrenAreNeverKnockedDown()
+    public static void ThereAreNoMinors()
     {
-        var w = Make(config: new PedestrianConfig { Density = 6 });
-        w.Run(5);
-        foreach (var v in w.Views()) w.Sim.Publish(new PedestrianImpact(v.Id, 15, new WorldPos(v.X - 1, v.Y)));
-        var children = w.Views().Where(v => v.Age == AgeGroup.Child).Select(v => v.Id).ToHashSet();
-        Check.That(children.Count > 0, "no children in the sample");
-        w.Run(0.1);
-        var views = w.Views();
-        Check.That(views.Where(v => children.Contains(v.Id)).All(v => v.Mood != Mood.Down && v.Pose != Pose.Down), "a child is down");
-        Check.That(views.Any(v => v.Mood == Mood.Down), "no adult is down");
+        // owner's decision 19-12: nobody in the game is under 18
+        Check.Equal("Student,Adult,Elderly", string.Join(',', Enum.GetNames<AgeGroup>()));
     }
 
     [Test]
@@ -221,7 +214,7 @@ public static class PedestrianTests
     {
         var w = Make(config: new PedestrianConfig { Density = 3 });
         w.Run(5);
-        var close = w.Views().First(v => v.Age != AgeGroup.Child && Distance(v, 5300, 5300) > 15);
+        var close = w.Views().First(v => Distance(v, 5300, 5300) > 15);
         w.Sim.Publish(new CrimeCommitted(new PlayerId(1), CrimeKind.Theft, new WorldPos(close.X, close.Y)));
         w.Sim.Step();
         Check.Equal(1, w.Views().Count(v => v.Mood == Mood.Call), "callers");

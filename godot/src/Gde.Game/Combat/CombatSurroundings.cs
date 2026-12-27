@@ -36,7 +36,7 @@ public sealed class CombatSurroundings(PedestrianSystem pedestrians, VehicleSyst
             var w = _walkers[i];
             double dx = w.X - where.X, dy = w.Y - where.Y;
             if (dx * dx + dy * dy <= radius * radius)
-                into[n++] = new NpcTarget(w.Id, w.X, w.Y, WalkerRadius, w.Age == AgeGroup.Child, false);
+                into[n++] = new NpcTarget(w.Id, w.X, w.Y, WalkerRadius, false);
         }
         return n;
     }

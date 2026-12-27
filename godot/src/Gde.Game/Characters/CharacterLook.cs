@@ -55,22 +55,12 @@ public readonly record struct CharacterLook(
     {
         var index = Hash(seed, 1) < 0.5 ? 1 : 0;
         var rig = rigs[index];
-        var child = age == AgeGroup.Child;
         var old = age == AgeGroup.Elderly;
         var pick = (int k) => Pick(rig.Slots[k], Hash(seed, 10 + k));
-        var hair = old ? 9 + (int)(Hash(seed, 20) * 4) : !child && Hash(seed, 24) < 0.02 ? 13 + (int)(Hash(seed, 20) * 3) : (int)(Hash(seed, 20) * 9);
-        float scale, width;
-        if (child)
-        {
-            scale = (float)(rig.Scale * (0.56 + 0.22 * Hash(seed, 42)));
-            width = (float)(0.93 + 0.06 * Hash(seed, 41));
-        }
-        else
-        {
-            var tall = (2 * Hash(seed, 22) - 1 + 0.5 * (2 * Hash(seed, 43) - 1)) / 1.5;
-            scale = (float)(rig.Scale * (1 + rig.Variation * 2.3 * tall) * (old ? 0.985 : 1));
-            width = (float)(0.94 + 0.14 * Hash(seed, 41) + (old ? 0.02 : 0));
-        }
+        var hair = old ? 9 + (int)(Hash(seed, 20) * 4) : Hash(seed, 24) < 0.02 ? 13 + (int)(Hash(seed, 20) * 3) : (int)(Hash(seed, 20) * 9);
+        var tall = (2 * Hash(seed, 22) - 1 + 0.5 * (2 * Hash(seed, 43) - 1)) / 1.5;
+        var scale = (float)(rig.Scale * (1 + rig.Variation * 2.3 * tall) * (old ? 0.985 : 1));
+        var width = (float)(0.94 + 0.14 * Hash(seed, 41) + (old ? 0.02 : 0));
         return new CharacterLook(index, pick(0), pick(1), pick(2), pick(3),
             (int)(Hash(seed, 25) * SkinTones.Length), hair,
             Shirts[(int)(Hash(seed, 26) * Shirts.Length)], TrouserColors[(int)(Hash(seed, 21) * TrouserColors.Length)], scale, width);
