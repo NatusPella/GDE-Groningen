@@ -41,16 +41,18 @@ internal sealed partial class Stamps : Control
     }
 }
 
-/// <summary>The way there (route B): a start, a road that fills, a walker on it and a flag at the end.</summary>
+/// <summary>The way there (route B): a start, a road that fills, who travels on it and a flag at the end.</summary>
 internal sealed partial class Track : Control
 {
     private readonly float _s;
     private float _progress;
     private double _time;
 
-    public Track(float s)
+    private readonly string _start, _traveller;
+
+    public Track(float s, string start = "opslaan", string traveller = "lopen")
     {
-        _s = s;
+        (_s, _start, _traveller) = (s, start, traveller);
         CustomMinimumSize = new Vector2(0, 66 * s);
         MouseFilter = MouseFilterEnum.Ignore;
     }
@@ -76,13 +78,13 @@ internal sealed partial class Track : Control
             DrawRect(new Rect2(x, road.Position.Y, 6 * _s, road.Size.Y), new Color("d2c6a2"));
         DrawRect(new Rect2(road.Position, new Vector2(road.Size.X * _progress, road.Size.Y)), UiTheme.Green);
         DrawRect(road, UiTheme.Ink, false, 3 * _s);
-        End(new Vector2(end, middle), UiTheme.Green, "opslaan", UiTheme.Paper);
+        End(new Vector2(end, middle), UiTheme.Green, _start, UiTheme.Paper);
         End(new Vector2(Size.X - end, middle), UiTheme.Paper, "vlag", UiTheme.Ink);
         var walker = 62 * _s;
         var at = new Vector2(end + _progress * (Size.X - 2 * end) - walker / 2, middle - walker / 2 - 4 * _s * (float)Math.Abs(Math.Sin(_time * 3.7)));
         DrawStyleBox(TitleArt.Box(UiTheme.Yellow, (int)(3 * _s), (int)(3 * _s), (int)(14 * _s)), new Rect2(at, new Vector2(walker, walker)));
         var icon = (int)(40 * _s);
-        DrawTexture(TitleArt.Icon("lopen", icon), at + Vector2.One * (walker - icon) / 2);
+        DrawTexture(TitleArt.Icon(_traveller, icon), at + Vector2.One * (walker - icon) / 2);
     }
 
     private void End(Vector2 centre, Color fill, string name, Color ink)

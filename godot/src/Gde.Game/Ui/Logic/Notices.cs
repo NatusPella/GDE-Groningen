@@ -52,7 +52,7 @@ public sealed partial class NoticeQueue
     }
 
     // status lines of the game itself are not messages
-    private static readonly string[] Unlogged = ["ui.loading", "ui.autosaved"];
+    private static readonly string[] Unlogged = ["ui.autosaved"];
 
     private void Keep(Notice notice)
     {

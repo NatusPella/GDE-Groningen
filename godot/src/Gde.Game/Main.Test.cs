@@ -127,7 +127,7 @@ public partial class Main
             case "pause": _hud.PauseOrMenu(); break;
             case "keep": _hud.Keep(); break;
             case "loading":
-                var cover = new Ui.LoadingScreen(_texts, Quit) { Boot = name == "boot", Error = name == "error" ? "ui.load.no_world" : null, Place = name is "" or "boot" or "error" ? null : name };
+                var cover = new Ui.LoadingScreen(_texts, Quit) { Boot = name == "boot", Error = name == "error" ? "ui.load.no_world" : null, Cancel = name == "join" ? () => { } : null, Place = name is "" or "boot" or "error" or "join" ? null : name };
                 AddChild(cover);
                 cover.Show(0.7f);
                 break;

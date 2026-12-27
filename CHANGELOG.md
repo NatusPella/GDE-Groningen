@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): wachtschermen hebben nu allemaal de stijl van de laadschermen: onderweg met trein, bus of taxi, verbinden bij samen spelen, de wachtkamer en het laden van de kaart. Het losse bericht "De Stad wordt geladen…" is weg. Samen spelen: ieder ziet zijn eigen wachtscherm; de wachtkamer is voor de hele groep.
+- Godot-versie (in aanbouw, nog niet uitgegeven): de open fietsbrug loopt weer door het Groninger Museum; lopen en fietsen kan er onderdoor. Samen spelen: de doorgang is van de wereld en voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): samen spelen kan alleen met dezelfde versie van het spel; met een andere versie krijg je daar een melding van. Samen spelen: geldt voor iedereen die meedoet, via het netwerk in huis en via internet.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bouwen en inpakken is voorbereid voor macOS, Windows en Linux, met de licentie in het pakket. Nog niet op Windows of Linux geprobeerd. Samen spelen: geen verandering in het spel.
 

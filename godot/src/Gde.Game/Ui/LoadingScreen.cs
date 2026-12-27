@@ -5,7 +5,8 @@ namespace Gde.Game.Ui;
 /// <summary>
 /// Covers the screen while the world loads (route B of ADR 0096): a picture of the game without a veil. Starting up
 /// shows the wordmark and stamps that fill; going somewhere shows the place and the way there. No percentage, and a
-/// way out when it stops getting further or fails.
+/// way out when it stops getting further or fails. Waiting to join somebody shows the same strip, and the other waits
+/// of the game use <see cref="Background"/> and <see cref="Headed"/>.
 /// </summary>
 public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLayer
 {
@@ -13,7 +14,6 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
 
     private Stamps? _stamps;
     private Track? _track;
-    private Label? _place;
     private Button? _quit;
     private double _since;
     private float _progress;
@@ -30,18 +30,18 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     /// <summary>The game starts up; false for a jump within a running game.</summary>
     public bool Boot { get; init; }
 
+    /// <summary>Set while waiting to join somebody else's game: what gives up.</summary>
+    public Action? Cancel { get; init; }
+
     public override void _Ready()
     {
         Layer = 9;
-        var back = new ColorRect { Color = UiTheme.Paper, Theme = UiTheme.Theme };
-        back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var back = Background("luchtfoto");
         AddChild(back);
-        var photo = TitleArt.Cover(TitleArt.Photo("luchtfoto"));
-        photo.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        back.AddChild(photo);
 
         var s = TitleArt.Scale(GetViewport().GetVisibleRect().Size);
         if (Error is not null) Failed(back, s);
+        else if (Cancel is not null) Joining(back, s);
         else if (Boot) Starting(back, s);
         else Travelling(back, s);
     }
@@ -75,15 +75,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
 
     private void Travelling(Control back, float s)
     {
-        var column = UiTheme.Column((int)(14 * s));
-        var head = UiTheme.Row((int)(18 * s));
-        var sign = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        sign.AddThemeStyleboxOverride("panel", TitleArt.Box(UiTheme.Yellow, 0, (int)(3 * s), (int)(12 * s), (int)(12 * s), (int)(12 * s)));
-        sign.AddChild(TitleArt.IconRect("laden", (int)(48 * s)));
-        head.AddChild(sign);
-        _place = TitleArt.Label(string.IsNullOrEmpty(Place) ? texts[new("title.load.grunn")] : Place, (int)(60 * s));
-        head.AddChild(_place);
-        column.AddChild(head);
+        var column = Headed(s, "laden", string.IsNullOrEmpty(Place) ? texts[new("title.load.grunn")] : Place);
         column.AddChild(_track = new Track(s));
         if (Story is { Length: > 0 })
         {
@@ -93,6 +85,43 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         }
         column.AddChild(Slow(s));
         Strip(back, column, s);
+    }
+
+    private void Joining(Control back, float s)
+    {
+        var column = Headed(s, "samen", texts[new("multiplayer.joining")]);
+        var stop = UiTheme.Button(texts[new("multiplayer.leave")], Cancel!, true);
+        stop.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        stop.AddThemeFontSizeOverride("font_size", (int)(22 * s));
+        column.AddChild(stop);
+        Strip(back, column, s);
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        stop.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    /// <summary>The full screen behind a wait: paper, with a picture of the game over it.</summary>
+    internal static Control Background(string photo)
+    {
+        var back = new ColorRect { Color = UiTheme.Paper, Theme = UiTheme.Theme };
+        back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var picture = TitleArt.Cover(TitleArt.Photo(photo));
+        picture.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        back.AddChild(picture);
+        return back;
+    }
+
+    /// <summary>A column headed by a yellow sign with an icon and the title beside it.</summary>
+    internal static VBoxContainer Headed(float s, string icon, string title)
+    {
+        var column = UiTheme.Column((int)(14 * s));
+        var head = UiTheme.Row((int)(18 * s));
+        var sign = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        sign.AddThemeStyleboxOverride("panel", TitleArt.Box(UiTheme.Yellow, 0, (int)(3 * s), (int)(12 * s), (int)(12 * s), (int)(12 * s)));
+        sign.AddChild(TitleArt.IconRect(icon, (int)(48 * s)));
+        head.AddChild(sign);
+        head.AddChild(TitleArt.Label(title, (int)(60 * s)));
+        column.AddChild(head);
+        return column;
     }
 
     // only shown when it stops getting further
@@ -106,7 +135,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         return _quit;
     }
 
-    private static void Strip(Control back, Control content, float s)
+    internal static void Strip(Control back, Control content, float s)
     {
         var strip = TitleArt.Plate(content, (int)(30 * s), (int)(22 * s), (int)(7 * s));
         strip.AnchorTop = strip.AnchorBottom = 1;

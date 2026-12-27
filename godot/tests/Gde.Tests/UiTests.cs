@@ -354,7 +354,7 @@ public static class UiAutosaveTests
     {
         var queue = new NoticeQueue { Clock = 600 };
         for (var i = 0; i < 60; i++) queue.Add(new(new TextKey($"m{i}")), 10);
-        queue.Replace(new(new TextKey("ui.loading")), 10);
+        queue.Replace(new(new TextKey("ui.autosaved")), 10);
         Check.Equal(NoticeQueue.LogCapacity, queue.Log.Count);
         Check.That(queue.Log[^1].Notice.Text.Id == "m59" && queue.Log[^1].Clock == 600, "wrong last entry");
         queue.Clear();
