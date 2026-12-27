@@ -17,7 +17,8 @@ public sealed partial class InteriorSystem
             if (v.Pick is { } pick)
             {
                 _rules.Advance(pick, dt);
-                if (!_homes.TryGetValue(v.PickAt, out var at) || at.Open || player.Position.DistanceTo(at.Plan.Door) > DoorReach + 0.8) v.Pick = null;
+                if (!_homes.TryGetValue((v.PickAt, v.PickFlat), out var at) || at.Open
+                    || player.Position.DistanceTo(v.PickFlat == 0 ? at.Plan.Door : FlatPlans.Door(_surroundings.Plan(v.PickAt)!, v.PickFlat)) > DoorReach + 0.8) v.Pick = null;
             }
             if (v.Bag.Count > 0) GetAway(player, v, context);
         }
@@ -50,7 +51,7 @@ public sealed partial class InteriorSystem
         for (var p = 0; p < context.Players.Count; p++)
         {
             var player = context.Players[p];
-            if (!player.Connected || !_visitors.TryGetValue(player.Id.Value, out var v) || v.Inside != home.Building) continue;
+            if (!player.Connected || !_visitors.TryGetValue(player.Id.Value, out var v) || v.Inside != home.Building || v.Flat != home.Flat) continue;
             if (home.Appeased.Contains(v.Id) || _surroundings.Owns(player.Id, home.Building)) continue;
             var (u, w) = home.Plan.Frame.ToLocal(player.Position.X, player.Position.Y);
             var d = Math.Sqrt((u - home.Spot.U) * (u - home.Spot.U) + (w - home.Spot.V) * (w - home.Spot.V));
@@ -63,7 +64,7 @@ public sealed partial class InteriorSystem
 
         var before = home.Resident.State;
         var news = _rules.Tick(ref home.Resident, new ResidentInput(noise, distance, sight, moving, sneaking), dt);
-        if (before != home.Resident.State) context.Publish(new ResidentChanged(home.Building, home.Resident.State));
+        if (before != home.Resident.State) context.Publish(new ResidentChanged(home.Building, home.Resident.State, home.Flat));
         // the burglar is gone: a call that was started still goes through, without anyone to chase
         if (nearest is null) return;
         if ((news & ResidentNews.Woke) != 0) Notice(context, nearest.Id, InteriorText.Woke);
@@ -89,8 +90,8 @@ public sealed partial class InteriorSystem
         v.Neighbours.RemoveAll(n => now - n.At > rules.Memory);
         var i = v.Neighbours.FindIndex(n => n.X == x && n.Y == y);
         var entry = i >= 0 ? v.Neighbours[i] : (X: x, Y: y, Count: 0, At: now, Homes: new List<long>());
-        if (entry.Homes.Contains(home.Building)) return;
-        entry.Homes.Add(home.Building);
+        if (entry.Homes.Contains(home.Id)) return;
+        entry.Homes.Add(home.Id);
         (entry.Count, entry.At) = (entry.Count + 1, now);
         if (i >= 0) v.Neighbours.RemoveAt(i);
         v.Neighbours.Add(entry);

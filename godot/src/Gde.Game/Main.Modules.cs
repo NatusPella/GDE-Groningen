@@ -124,7 +124,7 @@ public partial class Main
         _cityView.Relocate += Relocate;
         _cityView.Compliment = Compliment;
         AddChild(_cityView);
-        _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
+        _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle };
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts)
         {

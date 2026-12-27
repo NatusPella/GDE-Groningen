@@ -6,7 +6,11 @@ public sealed record EnterBuilding(PlayerId Player, long Building) : ICommand;
 public sealed record LeaveBuilding(PlayerId Player) : ICommand;
 public sealed record SetSneaking(PlayerId Player, bool Sneaking) : ICommand;
 public sealed record SetDoorAccess(PlayerId Player, bool ShopsAlwaysOpen, bool AllDoorsOpen) : ICommand;
-public sealed record StartLockPick(PlayerId Player, long Building) : ICommand;
+/// <summary>Flat is the level of an apartment in the building, 0 for the front door on the street.</summary>
+public sealed record StartLockPick(PlayerId Player, long Building, int Flat = 0) : ICommand;
+/// <summary>Walking through a front door on a gallery of the building the player is in, and back.</summary>
+public sealed record EnterFlat(PlayerId Player, int Flat) : ICommand;
+public sealed record LeaveFlat(PlayerId Player) : ICommand;
 public sealed record PressLockPick(PlayerId Player) : ICommand;
 public sealed record KickDoor(PlayerId Player, long Building) : ICommand;
 public sealed record ShootLock(PlayerId Player, long Building) : ICommand;
@@ -22,11 +26,11 @@ public sealed record InteriorNotice(PlayerId Player, TextKey Text, long Amount =
 public sealed record BuildingEntered(PlayerId Player, long Building) : IEvent;
 public sealed record BuildingLeft(PlayerId Player, long Building) : IEvent;
 /// <summary>World state: everyone draws the door open.</summary>
-public sealed record HomeBrokenOpen(long Building, PlayerId By) : IEvent;
+public sealed record HomeBrokenOpen(long Building, PlayerId By, int Flat = 0) : IEvent;
 /// <summary>Neighbours heard a kick or a shot.</summary>
 public sealed record BurglaryNoise(PlayerId Player, WorldPos Where) : IEvent;
-public sealed record ResidentChanged(long Building, ResidentState State) : IEvent;
-public sealed record LootTaken(PlayerId Player, long Building, int Index, TextKey Item, int Value, bool Clean) : IEvent;
+public sealed record ResidentChanged(long Building, ResidentState State, int Flat = 0) : IEvent;
+public sealed record LootTaken(PlayerId Player, long Building, int Index, TextKey Item, int Value, bool Clean, int Flat = 0) : IEvent;
 public sealed record LootSecured(PlayerId Player, int Pieces, long Amount) : IEvent;
 public sealed record LootLost(PlayerId Player, long Amount) : IEvent;
 

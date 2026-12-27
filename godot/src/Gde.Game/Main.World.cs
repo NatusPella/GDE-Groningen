@@ -174,22 +174,28 @@ public partial class Main
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
         var downed = _combat?.Downed ?? false;
+        var boarding = OwnBoarding();
         // during a film the player is one of its figures
-        if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        if (boarding is { } pose && !FirstPerson && !(_director?.Filming ?? false))
+        {
+            var (act, pace) = VehicleDoorView.ActionOf(pose);
+            _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
+        }
+        else if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
             var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
             SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0) | (_sitting ? Gde.Anim.Posture.Sit : 0));
-            KeepSitting();
             // behind the wheel the figure gets in and is then left to the vehicle
             var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
                 : _sitting ? CharacterAction.Sit
                 : _stance.Crouching || (_explore?.Wildlife.Stroking ?? false) && _walkSpeed < 0.3 ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave : CharacterAction.Move;
-            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
+            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height + SeatLift()), facing, _walkSpeed, OwnStyle(), action);
         }
+        Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
         _people.Hour = _session.Clock.Hour;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
