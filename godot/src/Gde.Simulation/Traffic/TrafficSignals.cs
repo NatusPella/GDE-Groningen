@@ -189,6 +189,42 @@ public sealed class TrafficSignals
         return false;
     }
 
+    private const double ZebraBefore = 4, HalfRoad = 3.5;
+
+    /// <summary>
+    /// Whether somebody on foot has to wait before the step from one spot to a spot a little further: it goes onto an
+    /// approach at its stop line, across its direction, while the cars there do not have red.
+    /// </summary>
+    public bool WalkerWaits(double x, double y, double toX, double toY, double time)
+    {
+        double wx = toX - x, wy = toY - y, step = Math.Sqrt(wx * wx + wy * wy);
+        if (step < 1e-6) return false;
+        for (var c = 0; c < _controllers.Count; c++)
+        {
+            var controller = _controllers[c];
+            if (Math.Abs(controller.X - x) > ClusterRadius + 20 || Math.Abs(controller.Y - y) > ClusterRadius + 20) continue;
+            var approaches = controller.Approaches;
+            for (var i = 0; i < approaches.Count; i++)
+            {
+                var e = approaches[i];
+                if (!_network.CarEdge[e]) continue;
+                var (dx, dy) = (_network.DirX[e], _network.DirY[e]);
+                if (Math.Abs(wx * dx + wy * dy) > 0.7 * step) continue; // walking along the road
+                var end = _network.Nodes[_network.Edges[e].To];
+                var stop = _network.StopDistance(e);
+                if (OnZebra(x - end.X, y - end.Y, dx, dy, stop) || !OnZebra(toX - end.X, toY - end.Y, dx, dy, stop)) continue;
+                if (Colour(e, time) != SignalColour.Red || Colour(e, time, VehicleKind.Car, true) != SignalColour.Red) return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool OnZebra(double x, double y, double dx, double dy, double stop)
+    {
+        var along = x * dx + y * dy;
+        return along > -(stop + ZebraBefore) && along < -1 && Math.Abs(y * dx - x * dy) < HalfRoad;
+    }
+
     private static SignalColour Phase(double t, double green, double amber) =>
         t < 0 ? SignalColour.Red : t < green ? SignalColour.Green : t < green + amber ? SignalColour.Yellow : SignalColour.Red;
 }

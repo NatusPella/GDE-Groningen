@@ -14,7 +14,8 @@ namespace Gde.Game;
 /// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
 /// --cam=x,y,up,yaw,pitch holds the camera;
 /// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
-/// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
+/// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen;
+/// --face=x,y turns the camera that way, --fov=degrees zooms, --pitch=radians tilts, --close-crossings keeps every level crossing shut.
 /// </summary>
 public partial class Main
 {
@@ -74,6 +75,11 @@ public partial class Main
         if (args.TryGetValue("--yaw", out var yaw)) _cameraYaw = double.Parse(yaw, CultureInfo.InvariantCulture);
         if (args.TryGetValue("--hour", out var hour))
             _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
+        // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
+        if (ArgumentPosition(args, "--face") is { } face) _cameraYaw = Math.Atan2(face.X, face.Y);
+        if (args.TryGetValue("--fov", out var fov)) _fov = float.Parse(fov, CultureInfo.InvariantCulture);
+        if (args.TryGetValue("--pitch", out var pitch)) _cameraPitch = double.Parse(pitch, CultureInfo.InvariantCulture);
+        if (args.ContainsKey("--close-crossings") && _session.Trains is { } held) held.HoldClosed = true;
         if (args.TryGetValue("--import", out var file))
             _session.Simulation.Enqueue(new ImportGameCommand(Me, File.ReadAllText(file)));
         if (ArgumentPosition(args, "--goto") is { } to)

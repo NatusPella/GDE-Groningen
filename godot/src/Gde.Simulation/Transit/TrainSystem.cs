@@ -28,7 +28,7 @@ public sealed record RiderView(PlayerId Player, TrainId Train, int Destination, 
 /// its halts (the game clock runs far faster than a train can drive, as in game/js/trainservice.js). Once someone gets on,
 /// that train drives the whole way at a real speed and calls at every station of its run.
 /// </summary>
-public sealed class TrainSystem : ISystem
+public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
 {
     public const double RideSpeed = 35, RideDwell = 15, BoardReach = 8;
     public const double TopSpeed = 39, CabReach = 6, StopWindow = 25, ExitSpeed = 2;
@@ -88,6 +88,11 @@ public sealed class TrainSystem : ISystem
 
     public int CrossingCount => _barriers.Length;
     public CrossingView Crossing(int index) => new(_plan.Crossings[index], _barriers[index].Warning, _barriers[index].Boom);
+
+    private Gde.Traffic.CrossingRoadArea[]? _roadAreas;
+    public IReadOnlyList<Gde.Traffic.CrossingRoadArea> Roads => _roadAreas ??= _plan.Crossings
+        .SelectMany((site, i) => site.Roads.Select(r => new Gde.Traffic.CrossingRoadArea(i, r.X, r.Y, r.Angle, r.From, r.To, r.Width))).ToArray();
+    public bool Closed(int crossing) => _barriers[crossing].Warning || _barriers[crossing].Boom > 0;
 
     public RiderView? Rider(PlayerId player)
     {
@@ -482,9 +487,12 @@ public sealed class TrainSystem : ISystem
         Guard(context);
     }
 
+    /// <summary>Keeps every crossing closed, to look at one without waiting for a train.</summary>
+    public bool HoldClosed { get; set; }
+
     private void Guard(SimContext context)
     {
-        for (var i = 0; i < _barriers.Length; i++) _barriers[i].Threat = false;
+        for (var i = 0; i < _barriers.Length; i++) _barriers[i].Threat = HoldClosed;
         for (var i = 0; i < _count; i++)
         {
             ref readonly var train = ref _trains[i];

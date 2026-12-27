@@ -187,6 +187,7 @@ public partial class Main
         }
         _sinceHeight += delta;
         TellRideAndFlight(Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Stars : 0 : _session.Police.Status(Me).Stars);
+        RingCrossings(delta);
         var near = 0;
         if (Guest) near = _lan!.Guest!.CopyTraffic(_guestTraffic, Focus);
         else foreach (var car in _session.Traffic.Vehicles)

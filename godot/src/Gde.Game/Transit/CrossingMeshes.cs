@@ -23,7 +23,7 @@ public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<doubl
     private readonly Dictionary<int, Mesh> _booms = [];
     private readonly StandardMaterial3D _paint = new() { VertexColorUseAsAlbedo = true, Roughness = 0.9f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
     private readonly StandardMaterial3D _off = new() { AlbedoColor = new Color(0.23f, 0.05f, 0.04f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-    private readonly StandardMaterial3D _on = new() { AlbedoColor = new Color(1f, 0.16f, 0.1f), EmissionEnabled = true, Emission = new Color(1f, 0.16f, 0.1f), EmissionEnergyMultiplier = 2 };
+    private readonly StandardMaterial3D _on = new() { AlbedoColor = new Color(1f, 0.04f, 0.02f), EmissionEnabled = true, Emission = new Color(1f, 0.03f, 0.01f), EmissionEnergyMultiplier = 0.8f };
     private readonly Mesh _lamp = new CylinderMesh { TopRadius = 0.13f, BottomRadius = 0.13f, Height = 0.02f, RadialSegments = 12, Rings = 0 };
 
     public void Draw(double x, double y, double originX, double originY, double seconds)
