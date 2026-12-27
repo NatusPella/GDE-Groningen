@@ -7,7 +7,8 @@ namespace Gde.Economy;
 /// Side jobs in multiplayer. Any player can start one; the others are asked to join (yes or no, no answer is no),
 /// at the start and again after every round, so nobody steps in half way through a round. Everyone who takes part gets
 /// the full pay with their own job level and career factor. Who leaves keeps what was paid; the shift goes on with the rest.
-/// Running shifts are not saved: everything earned is already in the wallets and careers.
+/// Running shifts are not saved: everything earned is already in the wallets and careers. Who was in one hears after
+/// loading that it was broken off.
 /// </summary>
 public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, CareerSystem career) : ISystem
 {
@@ -29,6 +30,8 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
 
     private readonly List<Shift> _shifts = [];
     private int _lastId;
+    /// <summary>Were in a shift when the game was saved and have not been told yet.</summary>
+    private readonly List<PlayerId> _aborted = [];
 
     public string Key => "economy.jobs";
 
@@ -116,6 +119,12 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
 
     public void Tick(SimContext context)
     {
+        for (var i = _aborted.Count - 1; i >= 0; i--)
+        {
+            if (context.Find(_aborted[i]) is not { Connected: true }) continue;
+            context.Publish(new JobAborted(_aborted[i]));
+            _aborted.RemoveAt(i);
+        }
         for (var s = 0; s < _shifts.Count; s++)
         {
             var invites = _shifts[s].Invites;
@@ -195,11 +204,19 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
         return Math.Max(1, Math.Min(stacked, EconomyMath.Round(raw * rules.StackMax)));
     }
 
-    public JsonNode Save() => new JsonObject { ["lastShift"] = _lastId };
+    public JsonNode Save()
+    {
+        var running = new JsonArray();
+        foreach (var player in _shifts.SelectMany(s => s.Members).Concat(_aborted).Distinct()) running.Add(player.Value);
+        return new JsonObject { ["lastShift"] = _lastId, ["running"] = running };
+    }
 
     public void Load(JsonNode data)
     {
         _shifts.Clear();
-        _lastId = SaveJson.Int(SaveJson.Reparse(data)["lastShift"]);
+        _aborted.Clear();
+        var saved = SaveJson.Reparse(data);
+        _lastId = SaveJson.Int(saved["lastShift"]);
+        foreach (var player in saved["running"] as JsonArray ?? []) _aborted.Add(new PlayerId(SaveJson.Int(player)));
     }
 }

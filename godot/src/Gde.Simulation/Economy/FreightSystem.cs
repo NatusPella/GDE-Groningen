@@ -57,6 +57,7 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
 
     private readonly Dictionary<PlayerId, Driver> _drivers = [];
     private readonly List<EntityId> _returns = [];
+    private readonly List<PlayerId> _aborted = [];
 
     public string Key => "economy.freight";
 
@@ -154,6 +155,12 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
 
     public void Tick(SimContext context)
     {
+        for (var i = _aborted.Count - 1; i >= 0; i--)
+        {
+            if (context.Find(_aborted[i]) is not { Connected: true }) continue;
+            context.Publish(new JobAborted(_aborted[i]));
+            _aborted.RemoveAt(i);
+        }
         var players = context.Players;
         for (var i = 0; i < players.Count; i++)
         {
@@ -222,15 +229,39 @@ public sealed class FreightSystem(CareerSystem career, WalletSystem wallet, Vehi
         if (happened is PlayerLeft left) End(left.Player);
     }
 
-    // a run under way is not saved, the board and the count are
-    public JsonNode Save() => SaveJson.Players(_drivers, d => new JsonObject { ["board"] = d.Board, ["runs"] = d.Runs });
+    // a run under way is not saved, the board and the count are; a lent truck goes back and the driver is told
+    public JsonNode Save()
+    {
+        var drivers = SaveJson.Players(_drivers, d => new JsonObject { ["board"] = d.Board, ["runs"] = d.Runs });
+        foreach (var (player, d) in _drivers)
+        {
+            if (d.Run is null && !_aborted.Contains(player)) continue;
+            var saved = drivers[player.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)]!;
+            saved["running"] = true;
+            if (d.Run?.Loan is { } loan) saved["loan"] = loan.Value;
+        }
+        if (_returns.Count > 0) drivers["returns"] = new JsonArray([.. _returns.Select(r => (JsonNode)r.Value)]);
+        return drivers;
+    }
 
     public void Load(JsonNode data)
     {
         _returns.Clear();
-        SaveJson.Players(SaveJson.Reparse(data), _drivers, o => new Driver
+        _aborted.Clear();
+        var saved = SaveJson.Reparse(data);
+        SaveJson.Players(saved, _drivers, o => new Driver
         {
             Board = Math.Max(0, SaveJson.Int(o["board"])), Runs = Math.Max(0, SaveJson.Int(o["runs"])),
         });
+        foreach (var id in saved["returns"] as JsonArray ?? []) _returns.Add(new EntityId(SaveJson.Long(id)));
+        foreach (var (player, d) in _drivers)
+        {
+            var o = saved[player.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)]!;
+            if (!SaveJson.Bool(o["running"])) continue;
+            _aborted.Add(player);
+            // the offer that was taken is off the board, as after any run
+            d.Board++;
+            if (o["loan"] is { } loan) _returns.Add(new EntityId(SaveJson.Long(loan)));
+        }
     }
 }

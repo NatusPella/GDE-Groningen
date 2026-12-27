@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -243,12 +244,12 @@ public sealed partial class TrafficSystem : ISystem
 
     public void Load(JsonNode data)
     {
-        _nextId = data["next"]!.GetValue<long>();
-        _carDensity = data["cars"]!.GetValue<double>();
-        _bikeDensity = data["bikes"]!.GetValue<double>();
+        _nextId = data["next"].Long();
+        _carDensity = data["cars"].Num(1);
+        _bikeDensity = data["bikes"].Num(1);
         _closures.Clear();
-        foreach (var c in data["closures"]!.AsArray())
-            _closures.Add((c![0]!.GetValue<double>(), c[1]!.GetValue<double>(), c[2]!.GetValue<double>()));
+        foreach (var c in data["closures"].Items())
+            _closures.Add((c[0].Num(), c[1].Num(), c[2].Num()));
         Array.Clear(_vehicles);
         Array.Clear(_primed);
         _viewCount = 0;

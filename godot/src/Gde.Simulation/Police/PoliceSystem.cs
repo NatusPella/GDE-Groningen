@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Wardrobe;
@@ -471,9 +472,9 @@ public sealed partial class PoliceSystem : ISystem
         _files.Clear();
         for (var i = 0; i < _units.Length; i++) _units[i].Active = false;
         Array.Clear(_broken);
-        foreach (var saved in data["players"]!.AsArray())
-            File(new PlayerId(saved!["player"]!.GetValue<int>())).Load(saved);
-        foreach (var camera in data["broken"]!.AsArray())
-            if (camera!.GetValue<int>() is var i && i >= 0 && i < _broken.Length) _broken[i] = true;
+        foreach (var saved in data["players"].Items())
+            File(new PlayerId(saved["player"].Int())).Load(saved);
+        foreach (var camera in data["broken"].Items())
+            if (camera.Int() is var i && i >= 0 && i < _broken.Length) _broken[i] = true;
     }
 }

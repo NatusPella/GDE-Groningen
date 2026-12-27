@@ -87,6 +87,32 @@ public sealed partial class WardrobeSystem
         if (clothing?["bought"] is JsonValue b && b.TryGetValue(out int bought)) s.Bought = Math.Max(0, bought);
     }
 
+    /// <summary>
+    /// The wardrobe of an old game, next to what this game already has: nothing owned is lost, and what is worn here
+    /// stays worn once the player has changed it.
+    /// </summary>
+    public void ImportOldGame(PlayerId player, JsonNode? clothing, JsonNode? appearance, IReadOnlyList<string> oldSets, bool anita)
+    {
+        _players.Remove(player, out var before);
+        ImportJavaScript(player, clothing, appearance, oldSets);
+        var s = _players[player];
+        s.Hero = anita ? Hero.Anita : Hero.Tammo;
+        if (before is null) return;
+        var fresh = new State(catalog);
+        foreach (var hero in new[] { Hero.Tammo, Hero.Anita })
+        {
+            Closet old = before.Closets[(int)hero], now = s.Closets[(int)hero], untouched = fresh.Closets[(int)hero];
+            now.Owned.UnionWith(old.Owned);
+            now.HairStyles.UnionWith(old.HairStyles);
+            now.HairColors.UnionWith(old.HairColors);
+            if (old.Hair != untouched.Hair) now.Hair = old.Hair;
+            if (old.Worn.Count != untouched.Worn.Count || old.Worn.Any(w => untouched.Worn.GetValueOrDefault(w.Key) != w.Value)) now.Worn = old.Worn;
+            if (old.Created) (now.Appearance, now.Created) = (old.Appearance, true);
+        }
+        s.Story ??= before.Story;
+        s.Bought = Math.Max(s.Bought, before.Bought);
+    }
+
     public JsonNode Save()
     {
         var players = new JsonObject();

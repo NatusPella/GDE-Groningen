@@ -92,6 +92,7 @@
   "ui.save.import": "Oude savegame inlezen",
   "ui.save.group": "Laden doe je samen: de anderen moeten akkoord geven.",
   "ui.notice.imported": "Je oude savegame is ingelezen.",
+  "ui.notice.job_aborted": "Je klus is afgebroken toen het spel werd afgesloten. Wat je al verdiende, heb je.",
   "ui.notice.step_done": "Gelukt: {0} ({1})",
   "ui.notice.mission_failed": "Mislukt: {0}",
   "ui.notice.level_up": "Niveau {1}: {0}",

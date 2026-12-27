@@ -19,7 +19,7 @@ public sealed record LoadResult(ReadStatus Status, SaveDocument? Document)
 
 public enum WriteStatus { Ok, SlotHoldsNewer, Failed }
 
-public sealed record SlotInfo(int Slot, ReadStatus Status, string Name, DateTimeOffset SavedAt);
+public sealed record SlotInfo(int Slot, ReadStatus Status, string Name, DateTimeOffset SavedAt, string? Game = null);
 
 public sealed record SlotImport(ImportError Error, int Slot, ImportedGame? Game);
 
@@ -104,6 +104,27 @@ public sealed partial class SaveStore
     }
 
     /// <summary>
+    /// For a save that reads but cannot be applied: sets it aside and brings the one before it back, so that the next
+    /// save does not push the bad one over the good one. Null when there is no earlier one.
+    /// </summary>
+    public SaveDocument? Revert(int slot)
+    {
+        var path = PathOf(slot);
+        var (status, document, bytes) = Inspect(BackupOf(slot));
+        if (status != ReadStatus.Ok) return null;
+        try
+        {
+            if (File.Exists(path)) File.Move(path, path + ".broken", overwrite: true);
+            AtomicFile.Write(path, bytes);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // the save before is usable as it is
+        }
+        return document;
+    }
+
+    /// <summary>
     /// Simulation.Load that leaves the game as it was when the state cannot be loaded.
     /// Loaded players are disconnected until they join again.
     /// </summary>
@@ -137,7 +158,8 @@ public sealed partial class SaveStore
                 else if (backup.Status == ReadStatus.Newer) status = ReadStatus.Newer;
                 else status = ReadStatus.Broken;
             }
-            slots.Add(new(slot, status, document?.Name ?? "", document?.SavedAt ?? default));
+            slots.Add(new(slot, status, document?.Name ?? "", document?.SavedAt ?? default,
+                document is null ? null : GameIdentity.Of(document.State)));
         }
         return slots;
     }
@@ -188,8 +210,11 @@ public sealed partial class SaveStore
         simulation.Enqueue(new ImportGameCommand(player, text));
         simulation.Step();
         var slot = FreeSlot();
+        // the player the game was read for: loading it plays that one
+        var state = simulation.Save();
+        state["local"] = player.Value;
         // an empty name is for the menu to fill in: player text does not live in code
-        return Write(slot, simulation, game.Name) == WriteStatus.Ok
+        return Write(slot, state, game.Name) == WriteStatus.Ok
             ? new(ImportError.None, slot, game)
             : new(ImportError.WriteFailed, 0, game);
     }

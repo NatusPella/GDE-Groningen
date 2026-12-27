@@ -47,6 +47,8 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
     {
         public readonly List<Premises> Owned = [];
         public readonly List<PremisesDay> LastDay = [];
+        /// <summary>Owned in an old game but not yet seen in this world: they wait for their tile.</summary>
+        public readonly Dictionary<long, (long Paid, double Condition)> Waiting = [];
         public int Day = 1;
     }
 
@@ -57,7 +59,41 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
 
     public string Key => "business.premises";
 
-    public void AddBuilding(BuildingDef building) => _buildings[building.Id] = building;
+    public void AddBuilding(BuildingDef building)
+    {
+        _buildings[building.Id] = building;
+        foreach (var (player, portfolio) in _portfolios)
+            if (portfolio.Waiting.Count > 0 && portfolio.Waiting.Remove(building.Id, out var w)) Own(player, building, w.Paid, w.Condition);
+    }
+
+    /// <summary>A building of an old game. Its price and size follow from the world, so it may have to wait for it.</summary>
+    public void Import(PlayerId player, long building, long paid, double condition)
+    {
+        if (Find(player, building) is not null) return;
+        if (_buildings.TryGetValue(building, out var known)) Own(player, known, paid, condition);
+        else Get(player).Waiting[building] = (paid, condition);
+    }
+
+    private void Own(PlayerId player, BuildingDef b, long paid, double condition)
+    {
+        if (Find(player, b.Id) is not null) return;
+        var p = New(b, paid > 0 ? Math.Min(paid, EconomyMath.MaxMoney) : BasePrice(b));
+        p.Condition = Math.Clamp(condition, 0, 100);
+        Get(player).Owned.Add(p);
+    }
+
+    private Premises New(BuildingDef b, long paid)
+    {
+        var (cls, type) = Classify(b);
+        var p = new Premises
+        {
+            Id = b.Id, Class = cls, Type = type, M2 = type == "woning" ? LivingArea(b) : b.M2,
+            Town = b.Town, TownHouses = b.TownHouses, Paid = paid, Base = BasePrice(b), Hours = _staff.DefaultHours,
+        };
+        // the clerk who already stood behind the counter stays
+        if (cls == PremisesClass.Shop) p.Employees.Add(Person($"k{b.Id}", b.Id, 0));
+        return p;
+    }
 
     private Portfolio Get(PlayerId player)
     {
@@ -215,16 +251,7 @@ public sealed class PremisesSystem(BusinessCatalog catalog, IWallet wallet) : IS
         else if (!wallet.TrySpend(c.Player, price, Texts.Premises, context)) Refuse(c.Player, Economy.Texts.NoMoney, context);
         else
         {
-            var b = _buildings[c.Building];
-            var (cls, type) = Classify(b);
-            var p = new Premises
-            {
-                Id = b.Id, Class = cls, Type = type, M2 = type == "woning" ? LivingArea(b) : b.M2,
-                Town = b.Town, TownHouses = b.TownHouses, Paid = price, Base = BasePrice(b), Hours = _staff.DefaultHours,
-            };
-            // the clerk who already stood behind the counter stays
-            if (cls == PremisesClass.Shop) p.Employees.Add(Person($"k{b.Id}", b.Id, 0));
-            Get(c.Player).Owned.Add(p);
+            Get(c.Player).Owned.Add(New(_buildings[c.Building], price));
             context.Publish(new PropertyTraded(c.Player, c.Building.ToString(), price, false));
         }
     }

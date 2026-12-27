@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Rules = Gde.Police.MuggingRules;
@@ -222,11 +223,12 @@ public sealed class MuggingSystem(IWallet wallet, IMuggingSurroundings surroundi
     public void Load(JsonNode data)
     {
         _victims.Clear();
-        foreach (var (id, node) in data["players"]!.AsObject())
+        foreach (var (id, node) in (data["players"] as JsonObject ?? []))
         {
             var v = VictimOf(new PlayerId(int.Parse(id)));
-            (v.Since, v.Age, v.Refund) = (node!["since"]!.GetValue<double>(), node["age"]!.GetValue<double>(), node["inflight"]!.GetValue<long>());
-            foreach (var area in node["conquered"]!.AsArray()) v.Conquered.Add(area!.GetValue<string>());
+            if (node is null) continue;
+            (v.Since, v.Age, v.Refund) = (node["since"].Num(), node["age"].Num(), node["inflight"].Long());
+            foreach (var area in node["conquered"].Items()) v.Conquered.Add(area.Text());
         }
     }
 }

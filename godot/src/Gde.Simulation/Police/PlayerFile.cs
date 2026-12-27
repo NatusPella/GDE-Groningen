@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -100,9 +101,9 @@ internal sealed class PlayerFile
 
     public void Load(JsonNode data)
     {
-        double Number(string name) => data[name]!.GetValue<double>();
-        bool Flag(string name) => data[name]!.GetValue<bool>();
-        int Whole(string name) => data[name]!.GetValue<int>();
+        double Number(string name) => data[name].Num();
+        bool Flag(string name) => data[name].Flag();
+        int Whole(string name) => data[name].Int();
         Stars = Math.Clamp(Whole("stars"), 0, PoliceRules.MaxStars);
         (Heat, HeatAt) = (Number("heat"), Number("heatAt"));
         (Searching, HasHeading, Heading) = (Flag("searching"), Flag("hasHeading"), Number("heading"));
@@ -114,12 +115,12 @@ internal sealed class PlayerFile
         (Calling, CallAt, CallWhere) = (Flag("calling"), Number("callAt"), new WorldPos(Number("callX"), Number("callY")));
         (CallNeedsVehicle, CallAppearance) = (Flag("callNeedsVehicle"), Whole("callAppearance"));
         SpeedingAt = Number("speedingAt");
-        DisguisedAt = data["disguisedAt"]?.GetValue<double>() ?? 0;
-        foreach (var camera in data["cameras"]!.AsArray())
+        DisguisedAt = data["disguisedAt"].Num(0);
+        foreach (var camera in data["cameras"].Items())
         {
-            var i = camera!["i"]!.GetValue<int>();
+            var i = camera["i"].Int();
             if (i < 0 || i >= CameraWarned.Length) continue;
-            (CameraWarned[i], CameraLast[i]) = (true, camera["at"]!.GetValue<double>());
+            (CameraWarned[i], CameraLast[i]) = (true, camera["at"].Num());
         }
     }
 }

@@ -147,7 +147,7 @@ public sealed partial class GameSession
         AddMuggings();
         AddProfile();
 
-        Simulation.Add(new Glue(this));
+        Imported.Takeover = TakeOver;
         Map.TravelBlock = player => Police.Status(player).Stars > 0 ? new TextKey("map.travel.wanted")
             : Vehicles.VehicleOf(player) is not null ? new TextKey("map.travel.vehicle") : null;
     }

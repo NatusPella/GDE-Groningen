@@ -63,6 +63,8 @@ public sealed class VehicleCatalog
     public IReadOnlyList<VehicleSpec> All => _all;
     public VehicleSpec this[string id] => _byId.TryGetValue(id, out var spec) ? spec : throw new KeyNotFoundException($"unknown vehicle '{id}'");
 
+    public bool TryGet(string id, out VehicleSpec spec) => _byId.TryGetValue(id, out spec!);
+
     public static VehicleCatalog Parse(string json)
     {
         var root = JsonNode.Parse(json)!;

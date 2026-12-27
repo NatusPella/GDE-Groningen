@@ -96,10 +96,11 @@ public partial class Hud : CanvasLayer
         _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText };
         _model.Notices.Level = _settings.Current.Notices;
         _view.Use(_model);
-        _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName)
+        _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName, systems.Identity)
         {
             Capture = systems.CaptureSave,
             Applied = systems.ApplySave,
+            Seated = systems.Seated,
         };
         _autosave = _saves is null ? null : new Autosave(systems.Player);
         systems.Audio?.Invoke(_settings.Current);
@@ -173,21 +174,28 @@ public partial class Hud : CanvasLayer
         _menuModel.Prestart = true;
         var canContinue = _saves?.Latest is not null;
         _title = new TitleScreen(_texts, canContinue, _saves is not null);
-        _title.ContinueChosen += () =>
-        {
-            if (_saves!.Latest is not { } slot) return;
-            var result = _saves.Load(slot);
-            if (result.Ok) OnLoaded(result.Message);
-            else Say(result.Message.Id);
-        };
+        _title.ContinueChosen += Continue;
         _title.NewGameChosen += ShowNewGame;
         _title.SavedGamesChosen += ShowSavedGames;
-        _title.TogetherChosen += () => OpenMenu("samen");
+        // playing together is done with one's own game: what is earned there goes back into it
+        _title.TogetherChosen += () =>
+        {
+            Continue();
+            OpenMenu("samen");
+        };
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
         _title.QuitChosen += () => QuitChosen?.Invoke();
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
+    }
+
+    private void Continue()
+    {
+        if (_saves?.Latest is not { } slot) return;
+        var result = _saves.Load(slot);
+        if (result.Ok) OnLoaded(result.Message);
+        else Say(result.Message.Id);
     }
 
     private void ShowNewGame()
@@ -351,6 +359,21 @@ public partial class Hud : CanvasLayer
         var result = _saves!.Auto(_texts[new("ui.save.auto")]);
         if (!result.Ok) _autosave.Failed();
         Say(result.Ok ? "ui.autosaved" : result.Message.Id);
+    }
+
+    /// <summary>The autosave of a game that is being closed; nothing on the title screen or as a guest.</summary>
+    public void SaveOnExit()
+    {
+        if (_saves is null || !_settings.Current.Autosave || _title is not null || _systems?.Guest?.Invoke() == true) return;
+        var result = _saves.Auto(_texts[new("ui.save.auto")]);
+        if (!result.Ok) GD.PushWarning($"autosave on exit: {result.Message.Id}");
+    }
+
+    /// <summary>Puts away the player's own game while another one runs.</summary>
+    public void KeepOwnGame(System.Text.Json.Nodes.JsonObject state)
+    {
+        var result = _saves?.Auto(_texts[new("ui.save.auto")], state);
+        if (result is { Ok: false } failed) Say(failed.Message.Id);
     }
 
     // Opening is the game's business (another screen may want the key first); closing and moving are ours.

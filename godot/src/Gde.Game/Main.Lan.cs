@@ -80,7 +80,10 @@ public partial class Main
         {
             _guestEntered = false;
             RebindScreenToMe();
+            // what was earned there is in the own game again: keep it
+            SaveNow();
         }
+        if (_lan.TakeOwnGame() is { } own) _hud?.KeepOwnGame(own);
         if (_lan.Message is { } message && message != _lanMessage)
         {
             _lanMessage = message;

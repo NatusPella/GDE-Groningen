@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -59,6 +60,9 @@ public sealed class ClockSystem : ISystem, IClock
         (MinDay, MaxDay) = (Math.Max(1, min), Math.Max(Math.Max(1, min), max));
         SetDay(Day, context);
     }
+
+    /// <summary>The calendar day of an old game; time never goes back for it.</summary>
+    public void ImportDay(int day, SimContext context) => SetDay(Math.Max(Day, day), context);
 
     /// <summary>For missions and scenes that stage a time of day; this is not a night passing.</summary>
     public void StageHour(double hour) => _daySeconds = DayClock.ToDaySeconds(hour);
@@ -172,20 +176,20 @@ public sealed class ClockSystem : ISystem, IClock
 
     public void Load(JsonNode data)
     {
-        Day = data["day"]!.GetValue<int>();
-        _daySeconds = data["seconds"]!.GetValue<double>();
-        MinDay = data["min"]!.GetValue<int>();
-        MaxDay = data["max"]!.GetValue<int>();
-        _nextProposal = data["next"]!.GetValue<int>();
-        Nights = data["nights"]?.GetValue<int>() ?? Day - 1;
+        Day = data["day"].Int(1);
+        _daySeconds = data["seconds"].Num(DayClock.ToDaySeconds(DayClock.StartHour));
+        MinDay = data["min"].Int(1);
+        MaxDay = data["max"].Int(int.MaxValue);
+        _nextProposal = data["next"].Int(1);
+        Nights = data["nights"].Int(Day - 1);
         _proposal = 0;
         _answers.Clear();
         if (data["vote"] is not { } vote) return;
-        _proposal = vote["id"]!.GetValue<int>();
-        _proposer = new PlayerId(vote["proposer"]!.GetValue<int>());
-        _kind = (SkipKind)vote["kind"]!.GetValue<int>();
-        _target = vote["hour"]!.GetValue<double>();
-        _deadline = vote["deadline"]!.GetValue<long>();
-        foreach (var a in vote["answers"]!.AsArray()) _answers[new PlayerId(a!["player"]!.GetValue<int>())] = a["yes"]?.GetValue<bool>();
+        _proposal = vote["id"].Int();
+        _proposer = new PlayerId(vote["proposer"].Int());
+        _kind = (SkipKind)vote["kind"].Int();
+        _target = vote["hour"].Num();
+        _deadline = vote["deadline"].Long();
+        foreach (var a in vote["answers"].Items()) _answers[new PlayerId(a["player"].Int())] = a["yes"]?.GetValue<bool>();
     }
 }

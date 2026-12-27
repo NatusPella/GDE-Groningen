@@ -112,6 +112,7 @@ public sealed class HudModel(PlayerId player)
                 case PoliceNotice n when n.Player == Player: Add(new(n.Text, Priority: Notice.Urgent), length); break;
                 case VehicleRefused r when r.Player == Player: Add(new(r.Reason), length); break;
                 case Refused r when r.Player == Player: Add(new(r.Why), length); break;
+                case JobAborted j when j.Player == Player: Add(new(new("ui.notice.job_aborted"), Priority: Notice.Mission), length); break;
                 case GameImportFailed f when f.Player == Player: Add(new(f.Reason), length); break;
                 case GameImported g when g.Player == Player: Add(new(new("ui.notice.imported")), length); break;
                 case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;

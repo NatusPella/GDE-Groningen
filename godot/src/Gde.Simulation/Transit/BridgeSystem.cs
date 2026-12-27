@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 
@@ -276,13 +277,13 @@ public sealed class BridgeSystem : ISystem
     {
         _boats.Clear();
         foreach (var b in _bridges) (b.State, b.T, b.Open, b.Boom, b.Cool, b.Manual) = (BridgeState.Closed, 0, 0, 0, 0, false);
-        foreach (var n in data["moving"]!.AsArray())
+        foreach (var n in data["moving"].Items())
         {
-            var id = n![0]!.GetValue<long>();
+            var id = n[0].Long();
             foreach (var b in _bridges)
                 if (b.Span.Id == id)
-                    (b.State, b.T, b.Open, b.Boom, b.Cool, b.Manual) = ((BridgeState)n[1]!.GetValue<int>(), n[2]!.GetValue<double>(),
-                        n[3]!.GetValue<double>(), n[4]!.GetValue<double>(), n[5]!.GetValue<double>(), n[6]!.GetValue<bool>());
+                    (b.State, b.T, b.Open, b.Boom, b.Cool, b.Manual) = ((BridgeState)n[1].Int(), n[2].Num(),
+                        n[3].Num(), n[4].Num(), n[5].Num(), n[6].Flag());
         }
     }
 }

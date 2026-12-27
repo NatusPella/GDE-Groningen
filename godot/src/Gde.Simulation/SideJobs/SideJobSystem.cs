@@ -1,3 +1,4 @@
+using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Economy;
@@ -316,9 +317,8 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
         _shifts.Clear();
         _vehicles.Clear();
         _rounds.Clear();
-        if (node["rounds"] is not JsonArray list) return;
-        foreach (var e in list)
-            if (e?["job"]?.GetValue<string>() is { } job && data.Jobs.ContainsKey(job))
-                _rounds[(e["player"]!.GetValue<int>(), job)] = Math.Max(0, e["rounds"]!.GetValue<int>());
+        foreach (var e in node["rounds"].Objects())
+            if (e["job"].Text() is var job && data.Jobs.ContainsKey(job))
+                _rounds[(e["player"].Int(), job)] = Math.Max(0, e["rounds"].Int());
     }
 }
