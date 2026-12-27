@@ -7,6 +7,7 @@
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
+import { registerHooks } from 'node:module';
 import '../../../scripts/node3d.mjs';
 
 const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -16,6 +17,39 @@ if (!world || !output) throw new Error('usage: node detail_export.mjs <built wor
 process.env.GAME_WORLD = path.resolve(world);
 delete process.env.GDE_GAME_DIR;
 delete process.env.GDE_PREBUILT_WORLD;
+
+// several builders are private to their module: add an export while loading
+const OPENED = {
+  'garages.js': 'export { placeSite };',
+  'padel.js': 'export { placeSite, buildCourt };',
+  'railway3d.js': 'export { buildCrossingView };',
+  'stationtravel.js': 'export const __machineSpots = () => machineSpots;',
+  'discgolf.js': 'export { buildCourse };',
+  'skatepark.js': 'export { buildPark };',
+  'planeflight.js': 'export const __fields = (map, rows) => { ensureStrip({ map }); plekken = rows; return veldenVan(); };',
+  'quaywalls.js': '',
+  // some builders hang their result in the page's scene
+  'scene3d.js': 'export const __stubScene = () => { scene = new THREE.Scene(); };',
+};
+registerHooks({
+  load(url, ctx, next) {
+    const res = next(url, ctx);
+    const file = url.includes('/game/js/') ? url.slice(url.lastIndexOf('/') + 1) : '';
+    if (!(file in OPENED)) return res;
+    let source = res.source.toString();
+    if (file === 'quaywalls.js') {
+      // reeds become plants of the baker instead of triangles in the quay mesh
+      const head = 'function reedTuft(acc, x, y, z, rnd) {';
+      if (!source.includes(head)) throw new Error('quaywalls.js: reedTuft changed');
+      source = source.replace(head, `function reedTuft(acc, x, y, z, rnd) {
+        if (globalThis.__reeds) { globalThis.__reeds.push([x, y, z]); acc = new Acc(); }
+        reedTuftShape(acc, x, y, z, rnd);
+      }
+      function reedTuftShape(acc, x, y, z, rnd) {`);
+    }
+    return { ...res, source: `${source}\n${OPENED[file]}\n` };
+  },
+});
 
 // the modules fetch their data files next to the page
 const game = new URL('../../../game/', import.meta.url);
@@ -34,9 +68,14 @@ const { loadGameWorld } = await import('../../../scripts/worldload.mjs');
 const T = await loadGameWorld();
 if (!T) throw new Error(`no province world in ${world}`);
 const map = T.world.map || T.world;
+// as main.js sets the province up: the coast (for the sea) and the trains, stations and level crossings of the layer
+const layers = T.index.layers || {};
+const layer = (layers.provincie?.global ? layers.provincie : null) || layers.corridor;
+const { tileIndexOf, tileKey } = await js('gdt.js');
+(await js('regions.js')).setRegionData(layer?.global, (x, y) => !!T.index.tiles[tileKey(...tileIndexOf(x, y))]);
+(await js('corridorrail.js')).applyCityRoutes(map, T.land);
 
 const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-const { tileIndexOf, tileKey } = await js('gdt.js');
 const { initFacilities, initShopPlaces, facilitiesOf, countryFacilities } = await js('facilities.js');
 
 // everything is built on flat ground; the baker puts it on the terrain
@@ -182,6 +221,8 @@ const wanted = (x, y) => !cityOnly || cityTiles.has(tileKey(...tileIndexOf(x, y)
 const rail = await js('railway.js');
 try { rail.initRailway({ map: flat }); } catch (e) { console.error(`detail export: no trains (${e.message})`); }
 
+(await js('scene3d.js')).__stubScene();
+
 // ------------------------------------------------------------------ whole-map layers
 
 await part('platforms', async () => {
@@ -216,6 +257,7 @@ await part('crossings', async () => {
 await part('raildecks', async () => {
   const { buildRailDecks } = await js('roadstructures3d.js');
   capture(buildRailDecks(map), { mode: ABSOLUTE });
+  counts.cuts = map.elev?.cuts?.length || 0;
 });
 
 await part('barriers', async () => {
@@ -247,7 +289,7 @@ await part('machines', async () => {
   const st = await js('stationtravel.js');
   const { buildMachineLayer } = await js('ticketmachines3d.js');
   try { st.initStationTravel({ map: flat }); } catch (e) { console.error(`detail export: stations partly (${e.message})`); }
-  const spots = st.getMachineSpots().filter((s) => wanted(s.position.x, s.position.z));
+  const spots = st.__machineSpots().filter((s) => wanted(s.position.x, s.position.z));
   if (spots.length) capture(buildMachineLayer(spots), { layer: DETAIL });
   counts.machineSpots = spots.length;
 });
@@ -290,7 +332,7 @@ await part('airfields', async () => {
   const A = await js('airfield.js');
   const P = await js('planeflight.js');
   const box = new THREE.BoxGeometry(1, 1, 1);
-  for (const veld of P.airfieldsFrom(json('vliegplekken.json').velden)) {
+  for (const veld of P.__fields(map, json('vliegplekken.json').velden)) {
     if (!veld.strip || !wanted(veld.x, veld.y)) continue;
     const ind = A.veldInrichting(veld.strip, veld);
     if (!ind) continue;
@@ -499,8 +541,9 @@ for (const [bi, bj] of blocks.values()) {
           waterDone.add(poly);
           // ditches get their growth from the baker
           if (quays.isDitch(poly)) continue;
-          const reeds = [];
-          const { parts, hulls } = quays.shoreParts(poly, flat, poly.lv ?? WATER_Y, false, reeds);
+          const reeds = globalThis.__reeds = [];
+          const { parts, hulls } = quays.shoreParts(poly, flat, poly.lv ?? WATER_Y, false);
+          globalThis.__reeds = null;
           // every third tuft: the baked one is fuller than a tuft of the game
           for (let n = 0; n < reeds.length; n += 3) instance('Reed', reeds[n][0], reeds[n][2], reeds[n][1], (n % 63) / 10, 0.8 + (n % 5) / 10, ABSOLUTE);
           counts.reedTufts = (counts.reedTufts || 0) + Math.ceil(reeds.length / 3);
