@@ -6,7 +6,7 @@ public enum MatchPhase { Restart, Play, Goal, HalfTime, Full }
 
 public enum RestartKind { Kickoff, Throw, Corner, GoalKick, FreeKick, Penalty }
 
-public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime }
+public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime, Shot }
 
 public enum KickKind { Pass, Shot, Long }
 
@@ -343,7 +343,7 @@ public sealed class Match
         Ball.Vx = Math.Cos(angle) * speed;
         Ball.Vy = Math.Sin(angle) * speed;
         Ball.Vz = kind switch { KickKind.Shot => 1.2 + 2.2 * power * _random.NextDouble(), KickKind.Long => 3 + 3 * power, _ => 0 };
-        if (kind == KickKind.Shot) p.Shots++;
+        if (kind == KickKind.Shot) { p.Shots++; Tell(MatchCall.Shot, p.Team, from); }
         else p.Passes++;
         _lastPasser = kind == KickKind.Shot && _lastPasser >= 0 && Players[_lastPasser].Team == p.Team ? _lastPasser : from;
         _lastTouch = from;

@@ -27,7 +27,6 @@ public sealed partial class ActivitiesView : Node3D
     private readonly SportProps _sports = new();
     private readonly ActivityScene _scene = new();
     private readonly SceneFrame _frame = new();
-    private readonly Random _commentary = new();
     private ActivityPanel _panel = null!;
 
     private double _focusX, _focusY;
@@ -232,19 +231,21 @@ public sealed partial class ActivitiesView : Node3D
         var (name, detail) = at < 0 ? (cue.Cue, "") : (cue.Cue[..at], cue.Cue[(at + 1)..]);
         _cues.Apply(name, cue.Value);
         var key = "activitiesui.cue." + name;
-        if (name.StartsWith("football.", StringComparison.Ordinal)) Commentary(name["football.".Length..]);
+        if (name == "say") Commentary(detail);
         else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
     }
 
-    // the commentator has a few lines per moment and picks one
-    private void Commentary(string moment)
+    // "say:moment.voice.index|player|home|away|score", made by the match
+    private void Commentary(string line)
     {
-        var key = $"activitiesui.commentary.{moment}.";
-        var count = 0;
-        while (_texts[new TextKey(key + count)] != key + count) count++;
-        if (count > 0) Toast(T(key + _commentary.Next(count)), 2.5);
+        var parts = line.Split('|');
+        if (parts.Length < 5) return;
+        var who = parts[0].Split('.') is [_, var voice, _] ? voice : "h";
+        Toast(T("football.commentator." + who) + ": " + F("football.commentary." + parts[0], parts[1], Club(parts[2]), Club(parts[3]), parts[4], "", "", "", ""), 3.5);
     }
+
+    private string Club(string id) => T("football.club." + id);
 
     private void Finished(ActivityFinished finished)
     {

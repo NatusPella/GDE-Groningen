@@ -27,6 +27,8 @@ public sealed class FootballArena : ActivityArena
     private readonly bool _career;
     private readonly string _home, _away;
     private bool _over;
+    private readonly Commentator? _commentator;
+    private readonly List<CommentLine> _spoken = new(4);
 
     public FootballArena(FootballData data, RunSetup setup)
     {
@@ -43,6 +45,7 @@ public sealed class FootballArena : ActivityArena
         }
         (_home, _away) = (plan.HomeClub, plan.AwayClub);
         Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next());
+        if (data.Commentary is { } commentary) _commentator = new Commentator(commentary, random.Next());
     }
 
     public Match Match { get; }
@@ -78,6 +81,7 @@ public sealed class FootballArena : ActivityArena
         Match.Tick(dt);
         foreach (var news in Match.News)
             foreach (var seat in Seats) seat.Say("football." + Name(news.Call), news.Team);
+        Comment(dt);
         if (Match.Phase != MatchPhase.Full)
         {
             foreach (var seat in Seats) seat.Live(Match.Score[0] - Match.Score[1]);
@@ -99,11 +103,47 @@ public sealed class FootballArena : ActivityArena
         }
     }
 
+    // every player hears the same two voices; the line carries what the subtitle needs
+    private void Comment(double dt)
+    {
+        if (_commentator is not { } c) return;
+        var scorer = "";
+        foreach (var news in Match.News)
+        {
+            if (news.Player >= 0 && news.Call is MatchCall.Goal or MatchCall.Yellow or MatchCall.Red) scorer = Match.Players[news.Player].Name;
+            switch (news.Call)
+            {
+                case MatchCall.Kickoff when Match.Half == 1: c.Kickoff(); break;
+                case MatchCall.Kickoff: c.SecondHalf(); break;
+                case MatchCall.Goal: c.Goal(news.Team, Match.Score[0], Match.Score[1]); break;
+                case MatchCall.Save: c.Say("redding"); break;
+                case MatchCall.Post: c.Say("paal"); break;
+                case MatchCall.Shot: c.Say("schot"); break;
+                case MatchCall.Foul: c.Say("overtreding"); break;
+                case MatchCall.Yellow: c.Say("geel"); break;
+                case MatchCall.Red: c.Say("rood"); break;
+                case MatchCall.Penalty: c.Say("strafschop"); break;
+                case MatchCall.Corner: c.Say("hoek"); break;
+                case MatchCall.Throw: c.Say("ingooi"); break;
+                case MatchCall.GoalKick: c.Say("doelschop"); break;
+                case MatchCall.HalfTime: c.Say("rust"); break;
+                case MatchCall.FullTime: c.End(); break;
+            }
+        }
+        _spoken.Clear();
+        c.Tick(dt, Match.Phase == MatchPhase.Play, Match.Half, Match.TimeLeft, Match.Pitch.HalfSeconds, _spoken);
+        foreach (var line in _spoken)
+        {
+            var cue = $"say:{line.Id}|{scorer}|{_home}|{_away}|{Match.Score[0]}-{Match.Score[1]}";
+            foreach (var seat in Seats) seat.Say(cue);
+        }
+    }
+
     private static string Name(MatchCall call) => call switch
     {
         MatchCall.Kickoff => "kickoff", MatchCall.Goal => "goal", MatchCall.Save => "save", MatchCall.Post => "post",
         MatchCall.Foul => "foul", MatchCall.Yellow => "yellow", MatchCall.Red => "red", MatchCall.Penalty => "penalty",
         MatchCall.Corner => "corner", MatchCall.Throw => "throw", MatchCall.GoalKick => "goalkick",
-        MatchCall.HalfTime => "halftime", _ => "fulltime",
+        MatchCall.HalfTime => "halftime", MatchCall.Shot => "shot", _ => "fulltime",
     };
 }
