@@ -79,6 +79,7 @@ public sealed class GameWorld : IVehicleWorld
     public Surface SurfaceAt(double x, double y) => Terrain?.SurfaceAt(x, y) ?? Surface.Road;
     public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
     public double WaterLevel(double x, double y) => Terrain?.WaterLevel(x, y) ?? -2.3;
+    public double? FloatHeight(double x, double y) => Terrain?.FloatHeight(x, y);
     public double Grip(double x, double y) => GripModel?.Invoke(x, y, SurfaceAt(x, y)) ?? 1;
     public double FuelPrice(double x, double y) => Terrain?.FuelPrice(x, y) ?? 0;
 

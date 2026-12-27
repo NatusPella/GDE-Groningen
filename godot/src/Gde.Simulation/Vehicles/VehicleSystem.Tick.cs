@@ -18,6 +18,8 @@ public sealed partial class VehicleSystem
                 Sinking(v, context);
                 continue;
             }
+            // also a moored one: the tide lifts the sea
+            if (v.Spec.Family == VehicleFamily.Boat) v.Z = world.FloatHeight(v.X, v.Y) ?? v.Z;
             if (v.Disabled) Burn(v, context);
             var manned = v.Driver is { } driver && context.Find(driver) is { Connected: true };
             if (!manned) v.Input = new DriveInput { Assist = v.Input.Assist, GearDown = true };

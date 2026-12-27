@@ -58,6 +58,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         WorldDirectory = worldDirectory;
         GameDirectory = gameDirectory ?? Path.GetFullPath(Path.Combine(dataDirectory, "..", "..", "game"));
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
+        // the same sea for every player: day and hour decide (TideView draws it)
+        World.Terrain.SeaLift = (x, y) => Tide.Lift(Tide.Level(Tide.Nearest(x, y), Clock.Day, Clock.Hour));
         var graph = CityGraph = NavGraph.Load(worldDirectory);
         Closures = RoadClosures.Load(dataDirectory);
         Closures.Apply(graph);
