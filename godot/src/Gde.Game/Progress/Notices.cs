@@ -78,6 +78,10 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
             FootballContractEnded e when e.Player == Me => F("football.ui.contract_ended", e.Name),
             ClubTradeOffered e when e.Player == Me => F("football.ui.trade_offered", e.Name, e.Price),
             ClubTradeDone e when e.Player == Me => F(e.Accepted ? "football.ui.trade_done" : "football.ui.trade_declined", e.Name, e.Price),
+            CarPartFound e when e.Player == Me => e.Found >= PartsCarSystem.Parts.Count
+                ? T(new TextKey("progress.parts.all"))
+                : F("progress.parts.found", T(new TextKey("progress.parts." + e.Part)), e.Found),
+            PartsCarBuilt e when e.Player == Me => T(new TextKey("progress.parts.built")),
             _ => Extra?.Invoke(happened),
         };
         if (text is not null) Add(text);

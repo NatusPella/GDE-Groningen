@@ -148,7 +148,16 @@ public partial class Main
     private void ShootFilms()
     {
         var id = _films.Peek();
-        if (_director!.Film(id) is not { } film)
+        // the return scenes are staged at run time
+        if (_director!.Film(id) is null && Array.Find(Gde.Story.ReturnScenes.All, s => Gde.Cutscenes.ReturnFilm.SceneId(s) == id) is { } back)
+        {
+            if (_director.Playing) return;
+            var (staged, spoken) = Gde.Cutscenes.ReturnFilm.Build(back, T);
+            _director.Play(staged, spoken);
+            (_filmShot, _filmFrames) = (-1, 0);
+            return;
+        }
+        if (_director.Film(id) is not { } film)
         {
             GD.PushError("no film " + id);
             _films.Dequeue();

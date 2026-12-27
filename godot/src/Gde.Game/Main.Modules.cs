@@ -194,6 +194,7 @@ public partial class Main
         hud.Connect(ui);
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
+        hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
@@ -264,7 +265,10 @@ public partial class Main
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
-        _director.Finished += scene => Send(new SceneFinished(Me, scene));
+        _director.Finished += scene =>
+        {
+            if (!scene.StartsWith("return.", StringComparison.Ordinal)) Send(new SceneFinished(Me, scene));
+        };
         _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
         {
@@ -275,6 +279,8 @@ public partial class Main
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;
+            // nor what passers-by say
+            if (_cityView is not null) _cityView.Visible = !filming;
             if (filming) _curtain.Close(this, _director.Overlay, _hud);
             else _curtain.Open();
         };

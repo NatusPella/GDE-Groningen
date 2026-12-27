@@ -30,11 +30,11 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.F32((float)v.Speed);
             w.Byte((byte)v.Occupants.Length);
             foreach (var p in v.Occupants) w.I32(p?.Value ?? 0);
-            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8)));
+            w.Byte((byte)((v.HighBeam ? 1 : 0) | (v.Hazards ? 2 : 0) | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? 4 : 0) | (v.TowedBy is null ? 0 : 8) | (v.Bike.Pitch > 0.15 ? 16 : v.Bike.Pitch < -0.1 ? 32 : 0)));
             // what it looks like: paint, upgrades, damage, where it came from and the arm of the loader
             w.Byte((byte)v.Paint);
             w.Byte((byte)v.Tuning);
-            w.Byte((byte)(Gde.Vehicles.VehicleWear.Damage(v) | (v.Street ? 8 : 0)));
+            w.Byte((byte)(Gde.Vehicles.VehicleWear.Damage(v) | (v.Street ? 8 : 0) | ((int)v.Dents.Loose(v.Spec) << 4)));
             w.I32(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt));
         }
     }
@@ -264,6 +264,36 @@ internal sealed class ExtraPeopleSection(GameSession session) : ISnapshotSection
 }
 
 /// <summary>The police spike strips lying on the road.</summary>
+internal sealed class WindowsSection(GameSession session) : ISnapshotSection
+{
+    public const string Key_ = "game.windows";
+
+    public string Key => Key_;
+
+    public void Capture(RecordWriter records)
+    {
+        var broken = session.ShopWindows;
+        for (var i = 0; i < broken.Count; i++)
+        {
+            var pane = broken[i];
+            var w = records.Begin(pane.Key);
+            w.Position(new WorldPos(pane.Ax, pane.Ay));
+            w.Position(new WorldPos(pane.Bx, pane.By));
+            w.F32((float)pane.Sill);
+            w.F32((float)pane.Top);
+            w.F32((float)pane.Nx);
+            w.F32((float)pane.Ny);
+        }
+    }
+
+    public static Gde.Interiors.ShopPane Read(long key, ReadOnlySpan<byte> data)
+    {
+        var r = new PacketReader(data);
+        WorldPos a = r.Position(), b = r.Position();
+        return new Gde.Interiors.ShopPane(key, a.X, a.Y, b.X, b.Y, r.F32(), r.F32(), r.F32(), r.F32());
+    }
+}
+
 internal sealed class SpikesSection(GameSession session) : ISnapshotSection
 {
     public const string Key_ = "game.spikes";

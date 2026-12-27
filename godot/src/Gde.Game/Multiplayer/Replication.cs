@@ -27,6 +27,7 @@ public static class Replication
         registry.Section(new ExtraPeopleSection(session));
         registry.Section(new SpikesSection(session));
         registry.Section(new AirSection(session));
+        registry.Section(new WindowsSection(session));
         registry.Section(new WorkSection(session));
         registry.Section(new StorySection(session));
         registry.Section(new LiveBusSection(session));
@@ -70,7 +71,7 @@ public static class Replication
                 w.F32((float)c.Brake);
                 w.F32((float)c.Pitch);
                 w.F32((float)c.Yaw);
-                w.Byte((byte)((c.Sprint ? 1 : 0) | (c.Assist ? 2 : 0) | (c.Horn ? 4 : 0) | (c.GearDown ? 8 : 0)));
+                w.Byte((byte)((c.Sprint ? 1 : 0) | (c.Assist ? 2 : 0) | (c.Horn ? 4 : 0) | (c.GearDown ? 8 : 0) | (c.Trick ? 16 : 0)));
                 w.I32(c.Flaps);
             },
             static (ref PacketReader r, PlayerId p) =>
@@ -78,7 +79,7 @@ public static class Replication
                 double throttle = Axis(r.F32()), steer = Axis(r.F32()), brake = Axis(r.F32()), pitch = Axis(r.F32()), yaw = Axis(r.F32());
                 var flags = r.Byte();
                 return new DriveCommand(p, throttle, steer, brake, pitch, yaw, (flags & 1) != 0, (flags & 2) != 0,
-                    (flags & 4) != 0, Math.Clamp(r.I32(), 0, 3), (flags & 8) != 0);
+                    (flags & 4) != 0, Math.Clamp(r.I32(), 0, 3), (flags & 8) != 0, (flags & 16) != 0);
             },
             Delivery.Latest);
         registry.Command<EnterVehicle>("game.enter",

@@ -13,6 +13,9 @@ public readonly record struct GuestOutfits(Color PoliceShirt, Color WardenShirt,
 /// <summary>What a guest sees: the host's world, a little in the past and interpolated.</summary>
 public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
+    /// <summary>Told the loose parts of every vehicle it draws.</summary>
+    public Action<long, Gde.Vehicles.LooseParts, WorldPos, double, Gde.Vehicles.VehicleSpec, Color>? Parts;
+
     private readonly TrafficRigDraw _rigs = new();
     private const long Own = 1L << 40, PoliceFleet = 1L << 41;
     private static readonly Color PolicePaint = new("eceae4"), OwnPaint = new("d8231f");
@@ -28,6 +31,15 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 
     /// <summary>False until the host has given this player a place; do not send movement before that.</summary>
     public bool TryGetMe(out PlayerView me) => client.View.TryGetLatestPlayer(Me, out me) && me.Position != default;
+
+    /// <summary>The broken shop windows of the host.</summary>
+    public void Windows(List<Gde.Interiors.ShopPane> into)
+    {
+        into.Clear();
+        client.View.Ids(WindowsSection.Key_, _ids);
+        foreach (var id in _ids)
+            if (client.View.TrySample(WindowsSection.Key_, id, out _, out var to, out _)) into.Add(WindowsSection.Read(id, to));
+    }
 
     public bool TryGetStatus(out GuestStatus status)
     {
@@ -71,7 +83,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             _own.Step(new DriveInput
             {
                 Throttle = drive.Throttle, Steer = drive.Steer, Brake = drive.Brake, Assist = drive.Assist, Sprint = drive.Sprint,
-                Horn = drive.Horn, Flaps = drive.Flaps, GearDown = drive.GearDown,
+                Horn = drive.Horn, Flaps = drive.Flaps, GearDown = drive.GearDown, Trick = drive.Trick,
             }, Simulation.TickSeconds);
             return;
         }
@@ -245,11 +257,13 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             // dented and wrecked are the three bits from Dented1 up
             var damage = (VehicleLights)((b.Looks & 7) * (int)VehicleLights.Dented1);
             var driven = b.Occupants.Length > 0 && b.Occupants[0] is not null;
+            Parts?.Invoke(id, (Gde.Vehicles.LooseParts)(b.Looks >> 4), grounded(pose.Position), pose.Heading, spec, b.Paint > 0 ? Models.PaintColor(b.Paint) : Models.DefaultPaint(spec));
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
                 rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm,
                 who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
+                tilt: (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
                 wear: (b.Looks & 8) != 0 && tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(id, spec) : 0,
                 lights: damage | (driven ? VehicleLights.None : VehicleLights.Off)
                     | ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
