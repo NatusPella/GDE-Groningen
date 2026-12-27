@@ -104,7 +104,9 @@ public partial class StoryStage : Node3D
     // follows the footsteps of the player, so it walks around the walls the player walked around
     private void Companion(CharacterRenderer people, WorldPos focus, bool riding, double seconds)
     {
-        if (riding)
+        var terrain = _session.World.Terrain!;
+        // nobody walks on water: while the player swims the companion is out of the picture, and back beside them ashore
+        if (riding || terrain.IsDeepWater(focus.X, focus.Y) && !terrain.CanStand(focus.X, focus.Y, focus.Height))
         {
             _placed = false;
             return;
