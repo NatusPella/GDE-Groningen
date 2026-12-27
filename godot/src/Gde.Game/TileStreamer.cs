@@ -477,8 +477,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (TreeSpecies.Of(part.Kind) is { } species)
         {
             // the full tree close by, a few faces further off
-            UploadTrees(cell, species, items, true, 0, TreeDetail);
-            UploadTrees(cell, species, items, false, TreeDetail, Props.Range(part.Kind) + 150);
+            var near = UploadTrees(cell, species, items, true, 0, TreeDetail);
+            var far = UploadTrees(cell, species, items, false, TreeDetail, Props.Range(part.Kind) + 150);
+            if (tile.Level == Level.Near) RegisterTrees(cell, part.Kind, items, far, near);
             return;
         }
         var tints = Props.Tints(part.Kind);
@@ -498,7 +499,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             if (tints.Length > 0) Write(buffer.AsSpan(i * stride + 12), tints[Math.Clamp((int)MathF.Round(item.Scale) - 1, 0, tints.Length - 1)]);
         }
         if (items.Length > 0) multi.Buffer = buffer;
-        if (tile.Level == Level.Near && PropTable.Of(part.Kind) is not null) Register(cell, part.Kind, items, multi);
+        if (tile.Level == Level.Near && PropTable.Of(part.Kind) is { Soft: false }) Register(cell, part.Kind, items, multi);
         // near tiles show the single trees up to here and the clumps beyond; far tiles only have clumps
         var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
         var added = Add(cell, multi);
@@ -509,7 +510,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private readonly record struct Standing(Cell Cell, MultiMesh Multi, int Index, Transform3D At, Color Tint, InstanceKind Kind);
 
     /// <summary>A prop as it stood, for the copy that tumbles away.</summary>
-    public readonly record struct Fallen(InstanceKind Kind, double X, double Y, Basis Basis, float Height, Color Tint);
+    public readonly record struct Fallen(InstanceKind Kind, double X, double Y, Basis Basis, float Height, Color Tint, Mesh? Mesh = null,
+        PropClass? Class = null);
 
     private readonly Dictionary<long, List<Standing>> _furniture = [];
     private readonly HashSet<long> _down = [];
@@ -561,9 +563,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>Props that are out of the picture now.</summary>
     public IReadOnlyCollection<long> Down => _down;
 
-    public Mesh Furniture(InstanceKind kind) => PropMesh(kind);
+    public Mesh Furniture(InstanceKind kind) => TreeSpecies.Of(kind) is { } species ? Nature.TreeMeshes.Get(species, true) : PropMesh(kind);
 
-    private void UploadTrees(Cell cell, TreeSpec species, Instance[] items, bool near, float from, float to)
+    private MultiMesh UploadTrees(Cell cell, TreeSpec species, Instance[] items, bool near, float from, float to)
     {
         var multi = new MultiMesh
         {
@@ -580,6 +582,26 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         if (items.Length > 0) multi.Buffer = buffer;
         Range(Add(cell, multi), from, to);
+        return multi;
+    }
+
+    // only the trees that can fall; the last of the two is the one a tumbling copy is taken from
+    private void RegisterTrees(Cell cell, InstanceKind kind, Instance[] items, MultiMesh far, MultiMesh near)
+    {
+        for (var i = 0; i < items.Length; i++)
+        {
+            double x = cell.X + items[i].X, y = cell.Y + items[i].Z;
+            if (PropTable.TreeHeight(x, y, items[i].Scale) > PropTable.TreeSolidHeight) continue;
+            var key = Prop.KeyOf(kind, x, y);
+            if (!_furniture.TryGetValue(key, out var list)) _furniture[key] = list = [];
+            foreach (var multi in (ReadOnlySpan<MultiMesh>)[far, near])
+            {
+                var at = multi.GetInstanceTransform(i);
+                list.Add(new Standing(cell, multi, i, at, multi.GetInstanceCustomData(i), kind));
+                if (_down.Contains(key)) multi.SetInstanceTransform(i, Hidden(at));
+            }
+            cell.Furniture.Add(key);
+        }
     }
 
     // the layout of a multimesh buffer: the three rows of the basis, each with its part of the origin

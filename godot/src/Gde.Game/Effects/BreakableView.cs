@@ -27,6 +27,30 @@ public sealed partial class BreakableView(GameSession session, TileStreamer stre
     private readonly List<long> _back = [];
     private int _seen = -1;
 
+    // things that are not part of the tiles: camera posts and the stalls of events, each a node of its own
+    private readonly Dictionary<long, (MeshInstance3D Node, TileStreamer.Fallen As)> _standing = [];
+
+    /// <summary>Registers a node that can be knocked over; As says where it stands in the world.</summary>
+    public void Stand(long key, MeshInstance3D node, TileStreamer.Fallen As)
+    {
+        _standing[key] = (node, As);
+        node.Visible = !session.Breakables.Broken.ContainsKey(key);
+    }
+
+    private TileStreamer.Fallen? Knock(long key, bool down)
+    {
+        var fallen = streamer.Knock(key, down);
+        if (!_standing.TryGetValue(key, out var own)) return fallen;
+        if (!IsInstanceValid(own.Node))
+        {
+            _standing.Remove(key);
+            return fallen;
+        }
+        var stood = own.Node.Visible;
+        own.Node.Visible = !down;
+        return down && stood ? own.As : fallen;
+    }
+
     public override void _Process(double delta)
     {
         var breakables = session.Breakables;
@@ -38,11 +62,11 @@ public sealed partial class BreakableView(GameSession session, TileStreamer stre
                 if (!breakables.Broken.ContainsKey(key)) _back.Add(key);
             foreach (var key in _back)
             {
-                streamer.Knock(key, false);
+                Knock(key, false);
                 Remove(key);
             }
             foreach (var (key, broken) in breakables.Broken)
-                if (streamer.Knock(key, true) is { } fallen) Throw(fallen, broken);
+                if (Knock(key, true) is { } fallen) Throw(fallen, broken);
         }
         var (ox, oy) = origin();
         for (var i = _bodies.Count - 1; i >= 0; i--)
@@ -73,13 +97,13 @@ public sealed partial class BreakableView(GameSession session, TileStreamer stre
 
     private void Throw(TileStreamer.Fallen fallen, in BrokenProp broken)
     {
-        if (PropTable.Of(fallen.Kind) is not { } what) return;
+        if ((fallen.Class ?? (Gde.World.TreeSpecies.Of(fallen.Kind) is null ? PropTable.Of(fallen.Kind) : PropTable.FallingTree)) is not { } what) return;
         if (_bodies.Count == Most)
         {
             _bodies[0].Node.QueueFree();
             _bodies.RemoveAt(0);
         }
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = streamer.Furniture(fallen.Kind), InstanceCount = 1 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = fallen.Mesh ?? streamer.Furniture(fallen.Kind), InstanceCount = 1 };
         multi.SetInstanceTransform(0, Transform3D.Identity);
         multi.SetInstanceCustomData(0, fallen.Tint);
         var node = new MultiMeshInstance3D { Multimesh = multi };

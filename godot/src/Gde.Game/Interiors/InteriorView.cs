@@ -56,11 +56,32 @@ public sealed partial class InteriorView : Node3D
             AddChild(mesh);
             _rooms[_level] = mesh;
             _walkers[_level] = new InteriorWalkers(Layout, Plan.Seed + (ulong)_level);
+            NamePlates(mesh);
             // a baked room has its own stairs and lift
             if (Floors.Way != WayUp.None && Plan.Baked is null) mesh.AddChild(WayMesh());
         }
         for (var i = 0; i < _rooms.Length; i++)
             if (_rooms[i] is { } mesh) mesh.Visible = i == _level;
+    }
+
+    // the number and name on the plate beside every front door of a gallery (interiorflat.js deurplaat)
+    private void NamePlates(Node3D room)
+    {
+        foreach (var bell in Layout.Use)
+        {
+            if (bell.Id != "aanbellen" || bell.Number == 0) continue;
+            var plate = Layout.Items.Find(i => Math.Abs(i.H - 0.14) < 0.005 && Math.Abs(i.Y0 - 1.45) < 0.005 && Math.Abs(i.V - bell.V) < 1
+                && Math.Abs(i.U - bell.U) < 1);
+            if (plate is null) continue;
+            // it looks into the corridor, where one stands to ring
+            var side = bell.U > plate.U ? 1 : -1;
+            room.AddChild(new Label3D
+            {
+                Text = bell.Name.Length > 0 ? $"{bell.Number}\n{bell.Name}" : bell.Number.ToString(),
+                Position = new Vector3((float)plate.U + side * 0.035f, 1.52f, (float)plate.V), Rotation = new Vector3(0, side * Mathf.Pi / 2, 0),
+                PixelSize = 0.0014f, FontSize = 40, OutlineSize = 0, Modulate = new Color("1d1b17"), VisibilityRangeEnd = 12,
+            });
+        }
     }
 
     // the foot of the stairs or the doors of the lift, against the wall by the spot

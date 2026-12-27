@@ -95,5 +95,6 @@ public static class PoliceText
         WhyMotorway = new("police.why.motorway"), WhyNoEntry = new("police.why.noEntry"), WhySecondWitness = new("police.why.secondShot"),
         FineRedLight = new("police.fine.redLight"), FineWrongWay = new("police.fine.wrongWay"), FinePhone = new("police.fine.phone"),
         FineNoLight = new("police.fine.noLight"), FineTicket = new("police.fine.ticket"), TicketOffer = new("police.ticket.offer"),
-        TicketRefused = new("police.ticket.refused");
+        TicketRefused = new("police.ticket.refused"), CameraDownUnseen = new("police.camera.downUnseen"),
+        WhyCamera = new("police.why.camera"), WhyTrafficLight = new("police.why.trafficLight");
 }

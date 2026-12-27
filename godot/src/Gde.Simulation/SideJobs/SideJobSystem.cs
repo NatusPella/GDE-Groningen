@@ -75,6 +75,9 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
     public JobRun? RunOf(PlayerId player) => Of(player)?.Run;
     public RunContext? ContextOf(PlayerId player) => Of(player)?.Context;
 
+    /// <summary>Whether the bus this player drives on a shift stands with its doors open.</summary>
+    public bool BusDoorsOpen(PlayerId driver) => Of(driver) is { Closing: false, Run: TimetableRun { DoorsOpen: true } } s && s.Context.Leader == driver;
+
     /// <summary>Why this player cannot start the job at this moment, on top of the economy's own rules; null when open.</summary>
     public TextKey? Closed(PlayerId player, string job)
     {

@@ -23,7 +23,6 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private static readonly (double X, double Y) Market = (100.63, 76.18), Park = (167.98, -707.09);
     private static readonly Color Yellow = new("f9c80e"), Ink = new("1d1b17"), Paper = new("f3ead3"), OpenGreen = new("0e6b3c"), ShutRed = new("e8505b");
     private static readonly Color[] Cloths = [new("d8433a"), new("3f7fc4"), new("f0c33c"), new("3fa56b"), new("e8e2d0"), new("9a4fb0")];
-    private static readonly string[] Banners = ["decor.banner.arena", "decor.banner.siege", "decor.banner.square"];
 
     /// <summary>A set of nodes round a world point, built once and dropped as a whole.</summary>
     private sealed class Group
@@ -38,7 +37,20 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
     private readonly List<long> _buildings = [];
     private readonly List<(WorldPos At, double Heading, long Id, CharacterAction Action)> _figures = [];
     private List<(double X, double Y, double Yaw)>? _picnic;
-    private double _wait;
+    private double _wait, _time;
+
+    // one material for every door, so that they breathe together (interior_door_cue3d.js)
+    private readonly StandardMaterial3D _pulse = Unlit(Yellow with { A = 0.7f });
+    private readonly StandardMaterial3D _spill = Unlit(new Color("fff0b0", 0), add: true);
+
+    /// <summary>Whether the player asked for less movement.</summary>
+    public Func<bool> Calm = () => false;
+
+    private static StandardMaterial3D Unlit(Color colour, bool add = false) => new()
+    {
+        AlbedoColor = colour, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        BlendMode = add ? BaseMaterial3D.BlendModeEnum.Add : BaseMaterial3D.BlendModeEnum.Mix,
+    };
 
     public override void _Process(double delta)
     {
@@ -47,6 +59,11 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
             _wait = Refresh;
             Plan();
         }
+        _time += delta;
+        var breath = Calm() ? 0.5f : 0.5f + 0.5f * (float)Math.Sin(_time * 2.4);
+        _pulse.AlbedoColor = Yellow with { A = 0.5f + 0.4f * breath };
+        var night = session.Clock.Hour is >= 19 or < 6;
+        _spill.AlbedoColor = _spill.AlbedoColor with { A = 0.55f * (night ? 1 : 0.33f) * (0.8f + 0.2f * breath) };
         var (ox, oy) = origin();
         foreach (var g in _groups.Values) g.Root.Position = new Vector3((float)(g.X - ox), 0, (float)(g.Y - oy));
     }
@@ -104,11 +121,11 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
 
     private static readonly Dictionary<Color, StandardMaterial3D> Flat = [];
 
-    private static void Box(Node3D on, Vector3 size, Vector3 at, Color colour)
+    private static void Box(Node3D on, Vector3 size, Vector3 at, Color colour, Material? own = null)
     {
         if (!Flat.TryGetValue(colour, out var material))
             Flat[colour] = material = new StandardMaterial3D { AlbedoColor = colour, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-        on.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        on.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = own ?? material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
 
     private static void Words(Node3D on, string text, Vector3 at, double yaw, Color colour, float size = 0.14f) => on.AddChild(new Label3D
@@ -153,10 +170,13 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
         root.AddChild(frame);
         if (cue.Glow)
         {
-            Box(frame, new Vector3(T, H, 0.05f), new Vector3(-W / 2 - T / 2, H / 2, 0.06f), Yellow);
-            Box(frame, new Vector3(T, H, 0.05f), new Vector3(W / 2 + T / 2, H / 2, 0.06f), Yellow);
-            Box(frame, new Vector3(W + T * 2, T, 0.05f), new Vector3(0, H + T / 2, 0.06f), Yellow);
-            Box(frame, new Vector3(W + 0.5f, 0.03f, 0.9f), new Vector3(0, 0.02f, 0.62f), Yellow);
+            Box(frame, new Vector3(T, H, 0.05f), new Vector3(-W / 2 - T / 2, H / 2, 0.06f), Yellow, _pulse);
+            Box(frame, new Vector3(T, H, 0.05f), new Vector3(W / 2 + T / 2, H / 2, 0.06f), Yellow, _pulse);
+            Box(frame, new Vector3(W + T * 2, T, 0.05f), new Vector3(0, H + T / 2, 0.06f), Yellow, _pulse);
+            Box(frame, new Vector3(W + 0.5f, 0.03f, 0.9f), new Vector3(0, 0.02f, 0.62f), Yellow, _pulse);
+            // the light of a shop window on the pavement
+            if (!plan.IsHome && plan.Kind is "winkel" or "horeca")
+                Box(frame, new Vector3(W + 1.4f, 0.004f, 2.2f), new Vector3(0, 0.012f, 1.45f), Yellow, _spill);
             Box(frame, new Vector3(W + 0.28f, 0.034f, 0.68f), new Vector3(0, 0.024f, 0.62f), Ink);
         }
         if (cue.OpenSign is { } open)
@@ -205,7 +225,7 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
             {
                 var set = Dressing.All[index];
                 if (!set.Shows(run.Step.Id, run.Stage) || Math.Abs(set.X - x) > 300 || Math.Abs(set.Y - y) > 300) continue;
-                Show("mission" + set.Mission, set.X, set.Y, "", root =>
+                Show("mission" + index, set.X, set.Y, "", root =>
                 {
                     foreach (var item in set.Props)
                     {
@@ -214,10 +234,9 @@ public sealed partial class DecorView(GameSession session, PlayerId me, Characte
                         if (!Free(px, py)) continue;
                         var node = Prop(root, item.Kind, new Vector3((float)item.Along, Height(px, py) + (float)item.Up, (float)item.Side), -item.Angle, new Color("c8261e"));
                         if (item.Kind != "spandoek") continue;
-                        var banner = set.Mission switch { "M01" => 0, "M20" => 1, _ => 2 };
                         node.Rotation = new Vector3(0, -Mathf.Pi / 2, 0);
-                        Words(node, words(new(Banners[banner])), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
-                        Words(node, words(new(Banners[banner])), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
+                        Words(node, words(new("decor.banner." + set.Banner)), new Vector3(0, 3.1f, 0.04f), 0, new Color("7a1f1f"), 0.3f);
+                        Words(node, words(new("decor.banner." + set.Banner)), new Vector3(0, 3.1f, -0.04f), Math.PI, new Color("7a1f1f"), 0.3f);
                     }
                 });
                 for (var i = 0; i < set.People.Length; i++)
