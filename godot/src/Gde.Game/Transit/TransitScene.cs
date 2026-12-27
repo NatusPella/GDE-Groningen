@@ -181,10 +181,10 @@ public sealed class TransitScene
         var (path, along, set) = _standing[i];
         var (at, _) = path.At(along);
         if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach) return;
-        Consist(_cars, _data, -1 - i, path, along, set, Siding);
+        Consist(_cars, _data, _ground, -1 - i, path, along, set, Siding);
     }
 
-    internal static void Consist(ExtraFleet cars, TransitData data, long id, Route route, double along, (string Model, double Length)[] set, double aside)
+    internal static void Consist(ExtraFleet cars, TransitData data, Func<double, double, double> ground, long id, Route route, double along, (string Model, double Length)[] set, double aside)
     {
         var front = 0.0;
         foreach (var (_, segment) in set) front += (segment + Gap) / 2;
@@ -198,7 +198,8 @@ public sealed class TransitScene
             var (behind, _) = route.At(Math.Max(0, s - length * 0.35));
             var (p, tangent) = route.At(s);
             var heading = ahead == behind ? tangent : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
-            var height = data.RailHeight(p.X, p.Y) + 0.2;
+            // the baked rails of the province lie on the terrain
+            var height = ground(p.X, p.Y) + data.RailHeight(p.X, p.Y) + 0.2;
             cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White);
         }
     }
@@ -228,7 +229,7 @@ public sealed class TransitScene
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
         var set = train.Leg.Intercity ? Virm : train.Leg.Destination.Contains("Winschoten") || train.Leg.Destination.Contains("Veendam") ? Wink : Gtw;
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
-        Consist(_cars, _data, id, route, train.Along, set, 0);
+        Consist(_cars, _data, _ground, id, route, train.Along, set, 0);
     }
 
     /// <summary>Call once per frame. <paramref name="blend"/> is the part of a tick passed since the last step.</summary>

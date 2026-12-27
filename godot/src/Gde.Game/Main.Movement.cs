@@ -16,7 +16,7 @@ public partial class Main
 
     private void SetupMovement(string dataDirectory, string worldDirectory)
     {
-        if (_session.Transit is { } transit) _ambientTrains = new AmbientTrainView(this, transit);
+        if (_session.Transit is { } transit) _ambientTrains = new AmbientTrainView(this, transit, (x, y) => _session.World.Terrain!.TerrainHeight(x, y));
         _polder = new PolderTrafficView(this, _session.VehicleCatalog, worldDirectory);
         _rotors = new Rotors(this, dataDirectory);
         _tide = new TideView(this, dataDirectory);
