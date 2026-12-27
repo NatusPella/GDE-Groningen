@@ -43,7 +43,7 @@ public abstract partial class LanPage : VBoxContainer
     }
 
     /// <summary>Whatever the page shows; it is built again when this changes.</summary>
-    protected virtual string State() => $"{Lan.Role}|{Lan.RoomCode}|{Lan.Message?.Id}";
+    protected virtual string State() => $"{Lan.Role}|{Lan.RoomCode}|{Lan.Message?.Id}|{Lan.Agreed}|{Lan.Listed}";
 
     protected abstract void Build();
 
@@ -86,6 +86,15 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     // kept over rebuilds, so a wrong code does not wipe what was typed
     private string _name = "", _code = "", _address = "";
 
+    protected override string State() =>
+        base.State() + $"|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}"));
+
+    public override void _ExitTree()
+    {
+        // nobody looks at the list any more
+        if (!Lan.Online) Lan.SetBrowsing(false);
+    }
+
     protected override void Build()
     {
         if (Lan.Online)
@@ -100,7 +109,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         name.Text = _name;
         name.TextChanged += t => _name = t;
         Button("multiplayer.host", () => Lan.Host(_name), true);
-        var code = Field("multiplayer.code", 8);
+        var code = Field("multiplayer.code", 11);
         code.Text = _code;
         code.TextChanged += t => _code = t;
         Button("multiplayer.join", () => Lan.Join(_code, _name));
@@ -108,7 +117,38 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         address.Text = _address;
         address.TextChanged += t => _address = t;
         Button("multiplayer.join_address", () => Lan.JoinAddress(_address, _code, _name));
+        Internet();
         Message();
+    }
+
+    private void Internet()
+    {
+        AddChild(UiTheme.Label(T("multiplayer.internet.title"), UiTheme.ButtonSize, true, UiTheme.Green));
+        if (!Lan.Agreed)
+        {
+            Text("multiplayer.consent.who");
+            Button("multiplayer.consent.give", () => Lan.Consent?.Give());
+            return;
+        }
+        Text("multiplayer.internet.intro");
+        Button("multiplayer.internet.host", () => Lan.HostOnline(_name));
+        Button(Lan.Browsing ? "multiplayer.list.close" : "multiplayer.list.open", () => Lan.SetBrowsing(!Lan.Browsing));
+        if (Lan.Browsing)
+        {
+            if (Lan.Sessions.Count == 0) Text("multiplayer.list.empty");
+            foreach (var row in Lan.Sessions)
+            {
+                var line = string.Format(T("multiplayer.list.row"), row.Name, row.Players, row.Max);
+                var button = UiTheme.Button(line, () => Lan.JoinListed(row, _name));
+                button.Disabled = row.Full;
+                AddChild(button);
+            }
+        }
+        Button("multiplayer.consent.withdraw", () =>
+        {
+            Lan.SetBrowsing(false);
+            Lan.Consent?.Withdraw();
+        });
     }
 }
 
@@ -123,9 +163,9 @@ public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
             return;
         }
         AddChild(UiTheme.Label(T("multiplayer.code"), UiTheme.ButtonSize, true, UiTheme.Green));
-        AddChild(UiTheme.Label(Lan.RoomCode, UiTheme.HeadingSize, true));
+        AddChild(UiTheme.Label(Lan.RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.Format(Lan.RoomCode) : Lan.RoomCode, UiTheme.HeadingSize, true));
         Text("multiplayer.page.invite");
-        Text("multiplayer.visible");
+        Text(Lan.OverInternet ? "multiplayer.visible_online" : "multiplayer.visible");
         Button("multiplayer.page.copy", () => DisplayServer.ClipboardSet(Lan.RoomCode), true);
     }
 }
@@ -134,6 +174,7 @@ public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
 public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
     private readonly List<PlayerView> _players = [];
+    private string _session = "";
 
     protected override string State()
     {
@@ -163,6 +204,18 @@ public partial class SessionPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             if (p.Id != Lan.Me)
                 row.AddChild(UiTheme.Button(T("multiplayer.page.remove"), () => Lan.Submit(new ProposeKickCommand(Lan.Me, p.Id))));
             AddChild(row);
+        }
+        if (Lan.Role == LanRole.Hosting && Lan.OverInternet)
+        {
+            if (Lan.Listed) Button("multiplayer.list.stop", Lan.MakePrivate);
+            else
+            {
+                Text("multiplayer.list.what");
+                var session = Field("multiplayer.list.name", NameFilter.MaxSessionName);
+                session.Text = _session;
+                session.TextChanged += t => _session = t;
+                Button("multiplayer.list.publish", () => Lan.MakePublic(_session));
+            }
         }
         Button("multiplayer.leave", Lan.Leave);
     }

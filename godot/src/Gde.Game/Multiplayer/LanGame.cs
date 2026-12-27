@@ -33,7 +33,7 @@ public enum LanRole { Offline, Hosting, Searching, Joining, Guest, Leaving }
 /// 6. Add a <see cref="RemotePlayers"/> node and call <c>Show(_lan, originX, originY)</c> every frame.
 /// 7. On quit: <c>_lan.Leave()</c> and keep updating until <c>_lan.Role</c> is Offline.
 /// </summary>
-public sealed class LanGame
+public sealed partial class LanGame
 {
     private const double SearchSeconds = 8, HandoverGrace = 1, LeaveTimeout = 4;
 
@@ -84,11 +84,13 @@ public sealed class LanGame
         Shares = static key => key is not ("traffic" or "pedestrians"),
     };
 
-    public bool Host(string name, int port = EnetLink.DefaultPort)
+    public bool Host(string name, int port = EnetLink.DefaultPort) => Open(name, port, Multiplayer.RoomCode.New());
+
+    private bool Open(string name, int port, string code)
     {
         if (Role != LanRole.Offline || !CheckName(name)) return false;
         _registry = Replication.Create(_session);
-        RoomCode = Multiplayer.RoomCode.New();
+        RoomCode = code;
         var link = EnetLink.Listen(t => _host?.Accept(t), port);
         if (link is null) return Fail("multiplayer.host_failed");
         _link = link;
@@ -104,6 +106,8 @@ public sealed class LanGame
     /// <summary>Looks for the host with this code on the local network.</summary>
     public bool Join(string code, string name)
     {
+        // the longer code of a session over the internet
+        if (RoomCipher.Parse(code) is not null) return JoinOnline(code, name);
         if (!Prepare(code, name)) return false;
         _search = new RoomSearch(RoomCode);
         Role = LanRole.Searching;
@@ -126,8 +130,9 @@ public sealed class LanGame
     private bool Prepare(string code, string name)
     {
         if (Role != LanRole.Offline || !CheckName(name)) return false;
-        RoomCode = Multiplayer.RoomCode.Normalize(code);
-        return RoomCode.Length == Multiplayer.RoomCode.Length || Fail("multiplayer.bad_code");
+        if (RoomCipher.Parse(code) is { } online) RoomCode = online;
+        else RoomCode = Multiplayer.RoomCode.Normalize(code);
+        return RoomCode.Length is Multiplayer.RoomCode.Length or RoomCipher.CodeLength || Fail("multiplayer.bad_code");
     }
 
     private bool CheckName(string name)
@@ -142,9 +147,9 @@ public sealed class LanGame
         return true;
     }
 
-    private bool Connect(string address, int port)
+    private bool Connect(string address, int port, int localPort = 0)
     {
-        if (EnetLink.Connect(address, port) is not var (link, transport)) return Fail("multiplayer.connect_failed");
+        if (EnetLink.Connect(address, port, localPort) is not var (link, transport)) return Fail("multiplayer.connect_failed");
         _link?.Dispose();
         _link = link;
         if (_client is null)
@@ -180,9 +185,11 @@ public sealed class LanGame
         else if (_host is not null)
         {
             _link?.Poll();
+            _net?.Poll();
             _host.Step();
             _session.AfterStep();
             _link?.Flush();
+            _net?.Flush();
         }
         else return;
         if (Happened is { } heard)
@@ -207,8 +214,9 @@ public sealed class LanGame
                 StopSearch();
                 Connect(address, port);
             }
-            else if (_search.Elapsed > SearchSeconds) Drop("multiplayer.not_found");
+            else if (_search.Elapsed > SearchSeconds && !_online) Drop("multiplayer.not_found");
         }
+        UpdateOnline(delta);
         _link?.Flush();
     }
 
@@ -229,6 +237,7 @@ public sealed class LanGame
         }
         if (Role == LanRole.Joining)
         {
+            _joinSeconds = 0;
             Role = LanRole.Guest;
             Message = new TextKey("multiplayer.joined");
         }
@@ -251,12 +260,17 @@ public sealed class LanGame
         if (client.Status is ClientStatus.AwaitingHost or ClientStatus.Lost)
         {
             Message = new TextKey("multiplayer.waiting");
+            if (_online) SearchOnline();
             _search ??= new RoomSearch(RoomCode);
             if (!_search.Poll(delta, out var address, out var port)) return;
             StopSearch();
             Connect(address, port);
         }
-        else StopSearch();
+        else
+        {
+            StopSearch();
+            StopSignalling();
+        }
     }
 
     // the screens read money, progress and businesses from the local simulation, which a guest never steps
@@ -287,6 +301,8 @@ public sealed class LanGame
         (_client, Guest) = (null, null);
         StopSearch();
         StartHosting();
+        // the others are looking for this room again, over the internet too
+        if (_online) OpenInternet();
         Message = new TextKey("multiplayer.took_over");
     }
 
@@ -307,6 +323,10 @@ public sealed class LanGame
             return;
         }
         if (Role == LanRole.Leaving) return;
+        // off the list and no new offers; who is connected stays for the handover
+        _listing?.Dispose();
+        _hostSignal?.Close();
+        (_listing, _hostSignal) = (null, null);
         _beacon?.Dispose();
         _beacon = null;
         if (_host.Successor() is { } next && _host.BeginHandover(next))
@@ -375,6 +395,8 @@ public sealed class LanGame
     private void Drop(string? message)
     {
         Message = message is null ? null : new TextKey(message);
+        CloseOnline();
+        _online = false;
         StopSearch();
         _beacon?.Dispose();
         _link?.Dispose();

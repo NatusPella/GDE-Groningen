@@ -1,6 +1,7 @@
 using Gde.Activities;
 using Gde.Core;
 using Gde.Game.Multiplayer;
+using Gde.Net.Online;
 using Gde.Story;
 using Gde.Traffic;
 using Gde.Transit;
@@ -21,6 +22,7 @@ public partial class Main
     private bool _guestEntered;
     private string _roomShown = "";
     private TextKey? _lanMessage;
+    private string? _publishAs;
 
     private PlayerId Me => _lan?.Me ?? new PlayerId(1);
     private bool Online => _lan?.Online ?? false;
@@ -33,7 +35,10 @@ public partial class Main
     }
 
     // before the screens: the menu pages of playing together need it
-    private void SetupLan(string world) => _lan = new LanGame(_session, world, Me);
+    private void SetupLan(string world) => _lan = new LanGame(_session, world, Me)
+    {
+        Consent = new OnlineConsent(ProjectSettings.GlobalizePath("user://online-akkoord")),
+    };
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
@@ -41,10 +46,12 @@ public partial class Main
         AddChild(new VotePanel(_lan!, _texts));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
+        // for trying it from the command line; --online still needs the consent given on screen
+        _publishAs = args.GetValueOrDefault("--public");
         if (!host && !args.ContainsKey("--join")) return;
         var name = args.GetValueOrDefault("--name") ?? "";
         var code = args.GetValueOrDefault("--join") ?? "";
-        var ok = host ? _lan!.Host(name)
+        var ok = host ? args.ContainsKey("--online") ? _lan!.HostOnline(name) : _lan!.Host(name)
             : args.TryGetValue("--address", out var address) ? _lan!.JoinAddress(address, code, name)
             : _lan!.Join(code, name);
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
@@ -72,6 +79,7 @@ public partial class Main
             _hud?.Say(message.Id);
             Godot.GD.Print($"multiplayer: {message.Id}");
         }
+        if (_publishAs is { } session && _lan.Role == LanRole.Hosting && _lan.OverInternet && _lan.MakePublic(session)) _publishAs = null;
         if (_lan.RoomCode.Length == 0 || _lan.RoomCode == _roomShown || _lan.Role != LanRole.Hosting) return;
         _roomShown = _lan.RoomCode;
         _hud?.SayText(string.Format(T("ui.room"), _roomShown));

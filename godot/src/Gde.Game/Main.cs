@@ -8,7 +8,8 @@ namespace Gde.Game;
 
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --report=file, --speed=m/s,
-/// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --join=code, --address=ip, --name=text.
+/// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --online, --public=name, --join=code,
+/// --address=ip, --name=text.
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
 /// </summary>
 public partial class Main : Node3D
