@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Gde.Net;
 using Godot;
 
@@ -11,6 +13,9 @@ public sealed class EnetLink : IDisposable
 {
     public const int DefaultPort = 24640;
     private const int PortTries = 4, Channels = 1;
+
+    // turns an address into a number that says nothing outside this run
+    private static readonly byte[] Salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
 
     private readonly ENetConnection _connection = new();
     private readonly Dictionary<ulong, Transport> _peers = [];
@@ -109,6 +114,8 @@ public sealed class EnetLink : IDisposable
         private bool _closed;
 
         public bool IsOpen => !_closed;
+
+        public long Source { get; } = BitConverter.ToInt64(HMACSHA256.HashData(Salt, Encoding.ASCII.GetBytes(peer.GetRemoteAddress())));
 
         public bool Send(ReadOnlySpan<byte> data) =>
             !_closed && peer.GetState() == ENetPacketPeer.PeerState.Connected &&

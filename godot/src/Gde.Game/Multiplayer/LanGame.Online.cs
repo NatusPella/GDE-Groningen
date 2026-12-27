@@ -21,6 +21,8 @@ public sealed partial class LanGame
     private HostSignal? _hostSignal;
     private GuestSignal? _guestSignal;
     private ListingHost? _listing;
+    private string _listedAs = "";
+    private IPEndPoint? _public;
     private EnetLink? _net;
     private int _guestPort;
     private readonly List<(IPEndPoint To, int Left)> _punching = [];
@@ -111,11 +113,12 @@ public sealed partial class LanGame
         {
             pool.Poll(delta);
             while (pool.TryReceive(out var message))
-            {
-                if (_hostSignal?.Receive(message) is { } guest) _punching.Add((guest, Punches));
-                _listing?.Receive(message);
-                _guestSignal?.Receive(message);
-            }
+                Untrusted(() =>
+                {
+                    if (_hostSignal?.Receive(message) is { } guest) _punching.Add((guest, Punches));
+                    _listing?.Receive(message);
+                    _guestSignal?.Receive(message);
+                });
             _hostSignal?.Poll(delta);
             _guestSignal?.Poll(delta);
             _listing?.Poll(delta, Math.Max(1, _session.Simulation.Players.Count(p => p.Connected)), Protocol.MaxPlayers);
@@ -141,6 +144,7 @@ public sealed partial class LanGame
                 Message = new TextKey("multiplayer.internet_failed");
                 return;
             }
+            _public = at.Public;
             _hostSignal = new HostSignal(_pool!, RoomCode, at.Public);
             _mappingWait = MappingEvery;
             Message = new TextKey("multiplayer.hosting_online");
@@ -186,9 +190,22 @@ public sealed partial class LanGame
             return false;
         }
         _listing?.Dispose();
-        _listing = new ListingHost(_pool, check.Name.Length == 0 ? "Open spel" : check.Name, RoomCode, Info.Version);
+        _listedAs = check.Name.Length == 0 ? "Open spel" : check.Name;
+        _listing = new ListingHost(_pool, _listedAs, RoomCode, Info.Version);
         Message = new TextKey("multiplayer.listed");
         return true;
+    }
+
+    private void ChangeInternetCode()
+    {
+        if (_hostSignal is not null && _public is not null)
+        {
+            _hostSignal.Close();
+            _hostSignal = new HostSignal(_pool!, RoomCode, _public);
+        }
+        if (_listing is null) return;
+        _listing.Dispose();
+        _listing = new ListingHost(_pool!, _listedAs, RoomCode, Info.Version);
     }
 
     public void MakePrivate()
@@ -231,10 +248,11 @@ public sealed partial class LanGame
         if (_browsePool is not { } pool) return;
         pool.Poll(delta);
         while (pool.TryReceive(out var message))
-        {
-            _browser!.Receive(message);
-            _knock?.Receive(message);
-        }
+            Untrusted(() =>
+            {
+                _browser!.Receive(message);
+                _knock?.Receive(message);
+            });
         _browser!.Poll(delta);
         _knock?.Poll(delta);
         if (_knock?.Room is { } code)
@@ -249,6 +267,13 @@ public sealed partial class LanGame
             _knock = null;
             Message = new TextKey("multiplayer.no_answer");
         }
+    }
+
+    // anybody can write to a public broker: whatever a message sets off, it never gets out of the update
+    private static void Untrusted(Action handle)
+    {
+        try { handle(); }
+        catch (Exception e) { Godot.GD.PushWarning($"multiplayer: broker message dropped ({e.GetType().Name})"); }
     }
 
     // what was offered to the outside is taken back; the session itself goes on

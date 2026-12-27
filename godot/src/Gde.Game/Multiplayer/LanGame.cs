@@ -52,6 +52,8 @@ public sealed partial class LanGame
     /// <summary>This side's own game, set aside while a guest shows the host's state in it.</summary>
     private JsonObject? _own;
     private readonly List<IEvent> _drained = [];
+    /// <summary>The token of the seat per room code, to get it back after rejoining. Never stored.</summary>
+    private readonly Dictionary<string, string> _tokens = [];
 
     /// <summary>Every event of the session as this side sees it, host or guest.</summary>
     public event Action<IEvent>? Happened;
@@ -89,6 +91,7 @@ public sealed partial class LanGame
     private HostOptions Options() => new(Info)
     {
         Password = RoomCode,
+        NewPassword = () => RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.NewCode() : Multiplayer.RoomCode.New(),
         // the streets come with the snapshots, and are too much to send as a save
         Shares = static key => key is not ("traffic" or "pedestrians"),
     };
@@ -105,7 +108,7 @@ public sealed partial class LanGame
         _link = link;
         _host = new HostSession(_session.Simulation, _registry, Options());
         // the player already in the game keeps their seat
-        (Me, _) = _host.JoinLocal(_name);
+        (Me, _tokens[RoomCode]) = _host.JoinLocal(_name);
         if (_session.Simulation.Find(Me) is { } me) me.Name = _name;
         StartHosting();
         Message = new TextKey("multiplayer.hosting");
@@ -164,7 +167,10 @@ public sealed partial class LanGame
         if (_client is null)
         {
             _registry = Replication.Create(_session);
-            _client = new ClientSession(transport, _registry, new ClientOptions(Info) { Name = _name, Password = RoomCode });
+            _client = new ClientSession(transport, _registry, new ClientOptions(Info)
+            {
+                Name = _name, Password = RoomCode, Token = _tokens.GetValueOrDefault(RoomCode, ""),
+            });
             Guest = new GuestView(_client, _session.Vehicles);
             var client = _client;
             Mirror = new GuestMirror(_session, client.View, () => client.Player);
@@ -198,6 +204,7 @@ public sealed partial class LanGame
             _link?.Poll();
             _net?.Poll();
             _host.Step();
+            if (_host.Password != RoomCode) ChangeCode();
             _session.AfterStep();
             _link?.Flush();
             _net?.Flush();
@@ -253,6 +260,9 @@ public sealed partial class LanGame
             Message = new TextKey("multiplayer.joined");
         }
         Me = client.Player;
+        // also after a kick, when the host has handed out a new code
+        RoomCode = client.Password;
+        _tokens[RoomCode] = client.Token;
         if (client.TryTakeState(out var shared)) Show(shared);
 
         if (client.Offer is null)
@@ -319,6 +329,16 @@ public sealed partial class LanGame
         // the others are looking for this room again, over the internet too
         if (_online) OpenInternet();
         Message = new TextKey("multiplayer.took_over");
+    }
+
+    // somebody was voted out: the old code finds and opens nothing anymore
+    private void ChangeCode()
+    {
+        if (_tokens.Remove(RoomCode, out var token)) _tokens[_host!.Password] = token;
+        RoomCode = _host!.Password;
+        _beacon?.Dispose();
+        _beacon = RoomBeacon.Start(RoomCode, _link!.Port);
+        if (_online) ChangeInternetCode();
     }
 
     private void StartHosting()
