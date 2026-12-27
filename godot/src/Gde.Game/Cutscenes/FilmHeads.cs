@@ -24,11 +24,17 @@ public static class FilmHeads
     {
         var look = CharacterLook.From(rigs, seed, age);
         var rig = rigs[look.Rig];
+        return Measure(rig, rig.Slots[(int)PartSlot.Head][look.Head].Id, look.Scale);
+    }
+
+    /// <summary>The same for a head of the pack by name.</summary>
+    public static ActorBuild Measure(CharacterRig rig, string head, float scale)
+    {
         var bone = Array.IndexOf(rig.BoneNames, "Head");
-        var shape = rig.Heads[rig.Slots[(int)PartSlot.Head][look.Head].Id];
+        var shape = rig.Heads.TryGetValue(head, out var found) ? found : rig.Heads[rig.Slots[(int)PartSlot.Head][0].Id];
         // the box of the head is measured at the first frame; a later frame moves it with the head bone
         var rest = rig.Pose(0, bone).AffineInverse();
-        double At(Clip clip) => (rig.Pose(rig.Clips[(int)clip].First, bone) * (rest * shape.Box.GetCenter())).Y * look.Scale;
-        return new ActorBuild(At(Clip.Idle), shape.Box.Size.Y / 2 * look.Scale, At(Clip.Sit), rig.SeatContact * look.Scale);
+        double At(Clip clip) => (rig.Pose(rig.Clips[(int)clip].First, bone) * (rest * shape.Box.GetCenter())).Y * scale;
+        return new ActorBuild(At(Clip.Idle), shape.Box.Size.Y / 2 * scale, At(Clip.Sit), rig.SeatContact * scale);
     }
 }

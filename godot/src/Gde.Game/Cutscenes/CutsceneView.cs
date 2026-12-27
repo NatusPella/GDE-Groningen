@@ -22,6 +22,8 @@ public partial class CutsceneView : Node3D
     private readonly Node3D[] _props;
     private readonly Node3D?[] _wings;
     private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false };
+    // a soft lamp beside the camera, so that faces are not lost in a room or against the light
+    private readonly OmniLight3D _fill = new() { OmniRange = 6, OmniAttenuation = 1.2f, LightEnergy = 0.45f, LightColor = new Color(1, 0.93f, 0.84f), LightSpecular = 0 };
     private double _last = -1;
     private readonly List<(double X, double Y)> _targets = [];
     private readonly double _base;
@@ -50,6 +52,7 @@ public partial class CutsceneView : Node3D
         for (var i = 0; i < _props.Length; i++)
             if (def.Props[i].Kind == "duif") _props[i].AddChild(_wings[i] = Shapes.Box(new Vector3(0.46f, 0.015f, 0.11f), new Vector3(0, 0.11f, 0), new Color(0.45f, 0.47f, 0.52f)));
         AddChild(_rim);
+        AddChild(_fill);
         AddChild(Camera);
         for (var i = 0; i < def.Actors.Length; i++)
         {
@@ -96,6 +99,8 @@ public partial class CutsceneView : Node3D
             }
             if (pose.Anim == "sprong") height += Math.Abs(Math.Sin(t * 4)) * 0.5;
             _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], AgeGroup.Adult, action);
+            // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
+            if (CharacterRenderer.FigureOf(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             _people.Watch(Cast + i, (float)pose.Gaze);
         }
         _people.Draw(1, originX, originY, Camera, delta);
@@ -181,6 +186,8 @@ public partial class CutsceneView : Node3D
         if (_def.Set is not null) PlaceRoom(originX, originY);
         ClearSight(t, at, look, originX, originY);
         Lights(t, at, look);
+        var towards = (at - look).Normalized();
+        _fill.Position = look + towards * Mathf.Min(1.8f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 0.7f + Vector3.Up * 0.6f;
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);

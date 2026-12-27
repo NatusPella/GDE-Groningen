@@ -156,6 +156,49 @@ const shadeOf = (out, into) => {
 };
 
 // --- one garment: which wear pieces belong to it -----------------------------------------------------
+// The volume cap of the JavaScript game hangs its button and two seam strips in the air above the crown (they are
+// placed for a taller dome than the cap has). Here they are left off and the button sits on the crown itself.
+const BUTTON_BOX = [
+  0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3,
+];
+const darker = (hex) => (((hex >> 16) * 0.95) << 16) | ((((hex >> 8) & 255) * 0.95) << 8) | ((hex & 255) * 0.95);
+function volumeWear(ctx, prm) {
+  const loose = (e) => e[0] === 'hoed' && (e[1].knob || e[1].seams);
+  const button = prm.pieces.find((e) => e[0] === 'hoed' && e[1].knob);
+  const made = W.buildWear('kledingvolume', ctx, {
+    ...prm,
+    pieces: prm.pieces.map((e) => (loose(e) ? [e[0], { ...e[1], knob: false, seams: false }, e[2]] : e)),
+  });
+  if (!made || !made.idx.length) return [made];
+  const f = ctx.cap,
+    head = ctx.bone('Head').i;
+  // the last ring of the dome of a cap lies under the one before it, a dent one looks into: lift it over the rim
+  if (prm.pieces.some((e) => e[0] === 'hoed' && (e[1].type ?? 'pet') === 'pet')) {
+    const over = (v, r) => Math.hypot(made.pos[v * 3] - f.cx, made.pos[v * 3 + 2] - f.zc) < r;
+    let crown = -Infinity;
+    for (let v = 0; v < made.pos.length / 3; v++) crown = Math.max(crown, made.pos[v * 3 + 1]);
+    for (let v = 0; v < made.pos.length / 3; v++)
+      if (over(v, 0.035) && made.pos[v * 3 + 1] > crown - 0.03) made.pos[v * 3 + 1] = crown + 0.005;
+    // and the whole cap a size tighter and a little lower, so that it sits round the head instead of over it
+    for (let v = 0; v < made.pos.length / 3; v++) {
+      made.pos[v * 3] = f.cx + (made.pos[v * 3] - f.cx) * 0.94;
+      made.pos[v * 3 + 1] -= 0.008;
+      made.pos[v * 3 + 2] = f.zc + (made.pos[v * 3 + 2] - f.zc) * 0.94;
+    }
+  }
+  if (!button) return [made];
+  // the crown: the highest point over the middle of the head
+  let top = -Infinity;
+  for (let v = 0; v < made.pos.length / 3; v++)
+    if (Math.hypot(made.pos[v * 3] - f.cx, made.pos[v * 3 + 2] - f.zc) < 0.02) top = Math.max(top, made.pos[v * 3 + 1]);
+  if (!Number.isFinite(top)) return [made];
+  const pos = [];
+  for (let k = 0; k < 8; k++)
+    pos.push(f.cx + (k & 4 ? 0.009 : -0.009), top + (k & 2 ? 0.007 : -0.004), f.zc + (k & 1 ? 0.009 : -0.009));
+  const color = darker(button[1].color ?? 0x2b2f36);
+  return [made, { pos, bone: Array(8).fill(head), col: Array(8).fill(color), idx: BUTTON_BOX }];
+}
+
 const COVER_MODEL = { top: 'torso', outer: 'torso', bottom: 'broek', shoes: 'schoen' };
 function piecesOf(look, item, level, detailLevel) {
   if (!look.wear) return [];
@@ -166,7 +209,7 @@ function piecesOf(look, item, level, detailLevel) {
   // a garment without its own volume model (a football shirt) wears the piece that covers its slot
   if (!own.length && COVER_MODEL[item.slot])
     own = volume.filter((e) => e[0] === COVER_MODEL[item.slot] || (item.slot === 'bottom' && e[0] === 'rok'));
-  if (own.length) out.push(W.buildWear('kledingvolume', ctx, { pieces: own, level }));
+  if (own.length) out.push(...volumeWear(ctx, { pieces: own, level }));
   for (const id of look.wear) {
     if (id === 'basislaag' || id === 'kledingvolume') continue;
     let prm = id === 'voetbalshirt' ? look.kit : look.wearParams[id];
@@ -302,8 +345,9 @@ for (const item of D.ITEMS) {
                 all((m) => perColor[m][p].col[v]),
               );
             });
-            for (const c of members) entry.meshes[rig][key] ||= item.colors.map(() => [-1, -1, -1]);
-            entry.meshes[rig][key][c][l] = store(raw);
+            entry.meshes[rig][key] ||= item.colors.map(() => [-1, -1, -1]);
+            const at = store(raw);
+            for (const c of members) entry.meshes[rig][key][c][l] = at;
           });
         });
       }
@@ -565,10 +609,11 @@ function figure(app) {
     const parts = [],
       bySkin = [];
     for (const id of look.wear || []) {
-      const w = W.buildWear(id, ctx, paramsOf(id, l));
-      if (!w || !w.idx.length) continue;
-      parts.push(w);
-      bySkin.push(W.buildWear(id, ctx, paramsOf(id, l, SKIN2)));
+      const build = (prm) => (id === 'kledingvolume' ? volumeWear(ctx, prm) : [W.buildWear(id, ctx, prm)]);
+      const made = build(paramsOf(id, l));
+      if (!made[0] || !made[0].idx.length) continue;
+      parts.push(...made);
+      bySkin.push(...build(paramsOf(id, l, SKIN2)));
     }
     const raw = emptyRaw();
     append(raw, parts, (p, k) => {

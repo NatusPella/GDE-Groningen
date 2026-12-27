@@ -14,6 +14,15 @@ public sealed partial class WardrobeSystem
     public bool Created(PlayerId player, Hero hero) => Get(player).Closets[(int)hero].Created;
     public Appearance AppearanceOf(PlayerId player) => Get(player).Closet.Appearance;
 
+    /// <summary>
+    /// What one of the two characters of this player wears: the one being played as it is seen now, the other one
+    /// (the companion) in the clothes of their own closet.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> WornBy(PlayerId player, Hero hero) =>
+        Get(player) is var s && s.Hero == hero ? Seen(s, ownScreen: true) : s.Closets[(int)hero].OwnOutfit();
+
+    public Appearance AppearanceOf(PlayerId player, Hero hero) => Get(player).Closets[(int)hero].Appearance;
+
     /// <summary>The own clothes, hair and body, whatever lies over them.</summary>
     public IReadOnlyDictionary<string, string> OwnOutfit(PlayerId player) => Get(player).Closet.OwnOutfit();
 

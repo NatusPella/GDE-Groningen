@@ -13,6 +13,7 @@ namespace Gde.Game;
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
 /// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
 /// --cam=x,y,up,yaw,pitch holds the camera;
+/// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
@@ -48,6 +49,7 @@ public partial class Main
     private void ReadTestArguments(Dictionary<string, string> args)
     {
         _shots = args.GetValueOrDefault("--shots");
+        _figureSheet = args.GetValueOrDefault("--figures");
         _films = new(args.GetValueOrDefault("--film")?.Split(',') ?? []);
         _filmShots = int.Parse(args.GetValueOrDefault("--film-shots") ?? "0", CultureInfo.InvariantCulture);
         if (args.TryGetValue("--cam", out var cam))
@@ -102,6 +104,11 @@ public partial class Main
             _releaseKey = key;
         }
         if (_open < _opens.Count && _elapsed >= _opens[_open].At) OpenScreen(_opens[_open++].Screen);
+        if (_figureSheet is not null)
+        {
+            ShootFigures();
+            return;
+        }
         if (_films.Count > 0 && _shots is not null)
         {
             ShootFilms();
