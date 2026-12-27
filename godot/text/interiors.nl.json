@@ -77,5 +77,13 @@
   "interiors.floor.ground": "Begane grond",
   "interiors.floor.up": "{0}e verdieping",
   "interiors.prompt.stairs": "{action:foot_interact}: de trap naar {0}",
-  "interiors.prompt.lift": "{action:foot_interact}: met de lift naar {0}"
+  "interiors.prompt.lift": "{action:foot_interact}: met de lift naar {0}",
+  "interiors.prompt.bell": "{action:foot_interact}: aanbellen bij {0}, fam. {1}",
+  "interiors.prompt.leave": "Nummer {0} · {action:foot_interact} bij de voordeur: terug naar de gang",
+  "interiors.bell.open": "Kom maar binnen, de deur is open.",
+  "interiors.bell.empty": "Er doet niemand open. Dit appartement staat leeg.",
+  "interiors.bell.night": "Het is midden in de nacht. Niemand doet open.",
+  "interiors.bell.refused": "Liever niet, ik ken je niet. Fijne dag nog!",
+  "interiors.bell.cleaning": "De schoonmaker heeft de deur open laten staan.",
+  "interiors.bell.busy": "Niet storen, staat er op het bordje."
 }
