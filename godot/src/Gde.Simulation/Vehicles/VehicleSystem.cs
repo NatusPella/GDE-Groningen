@@ -91,6 +91,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             case EnterVehicle enter: Enter(enter, context); break;
             case ExitVehicle exit: Exit(exit.Player, context); break;
+            case MoveCommand move: Settle(move, context); break;
             case SwitchSeat change: Switch(change, context); break;
             case DriveCommand drive: Steer(drive); break;
             case ToggleTrailer toggle: Trailer(toggle.Player, context); break;
@@ -184,46 +185,6 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         v.Occupants[from] = null;
         if (from == 0) v.Input = default;
         Sit(v, command.Seat, player, context);
-    }
-
-    private void Exit(PlayerId id, SimContext context)
-    {
-        if (context.Find(id) is not { } player || VehicleOf(id) is not { } v) return;
-        if (v.Spec.Flies && !v.OnGround && !v.Wrecked) { Refuse(id, "airborne", context); return; }
-        if (Math.Abs(v.Speed) > ExitSpeed) { Refuse(id, "moving", context); return; }
-        var seat = v.SeatOf(id);
-        // out of a car in the water there is only the water to step into
-        if (v.Sink != SinkPhase.None) { IntoTheWater(v, seat, player, context); return; }
-        double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), side = v.Spec.Radius + 0.7, back = v.Spec.Length / 2 + 0.7;
-        var near = seat % 2 == 0 ? -1 : 1;
-        for (var attempt = 0; attempt < 3; attempt++)
-        {
-            double lateral = attempt == 2 ? 0 : (attempt == 0 ? near : -near) * side, along = attempt == 2 ? -back : 0;
-            double x = v.X + c * along - s * lateral, y = v.Y + s * along + c * lateral;
-            if (Blocked(x, y, v.Z)) continue;
-            v.Occupants[seat] = null;
-            if (seat == 0) v.Input = default;
-            player.Position = new WorldPos(x, y, v.Spec.Family == VehicleFamily.Boat ? v.Z : world.GroundHeight(x, y));
-            context.Publish(new VehicleExited(id, v.Id));
-            return;
-        }
-        Refuse(id, "blocked", context);
-    }
-
-    private bool Blocked(double x, double y, double z)
-    {
-        Span<Obstacle> found = stackalloc Obstacle[16];
-        var n = world.Obstacles(x, y, 1, found);
-        for (var i = 0; i < n; i++)
-        {
-            var o = found[i];
-            if (o.Top <= z + 0.5) continue;
-            double ex = o.Bx - o.Ax, ey = o.By - o.Ay, l2 = ex * ex + ey * ey;
-            var t = l2 > 1e-12 ? Math.Clamp(((x - o.Ax) * ex + (y - o.Ay) * ey) / l2, 0, 1) : 0;
-            double dx = x - o.Ax - ex * t, dy = y - o.Ay - ey * t;
-            if (Math.Sqrt(dx * dx + dy * dy) < o.Radius + 0.35) return true;
-        }
-        return false;
     }
 
     private void Steer(DriveCommand c)

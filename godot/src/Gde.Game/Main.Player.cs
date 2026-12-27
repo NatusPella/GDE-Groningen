@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Moves;
 using Gde.Vehicles;
 using Gde.World;
 using Godot;
@@ -12,6 +13,8 @@ public partial class Main
     private double _walkX, _walkY, _walkZ, _cameraYaw, _cameraPitch = 0.35, _walkSpeed;
     private double _x, _y, _z, _heading, _speed, _previousX, _previousY, _previousHeading, _travelled, _autoSpeed = 25;
     private bool _driving;
+    // in a seat of the simulation, so that getting out is noticed
+    private bool _seated;
 
     private double FocusX => _driving ? _x : _walkX;
     private double FocusY => _driving ? _y : _walkY;
@@ -105,6 +108,8 @@ public partial class Main
     /// <summary>What the player wants this tick.</summary>
     private void Steer()
     {
+        // before anything is sent: a move from the old seat would undo the spot the simulation chose
+        if (MyVehicle is null) LeaveVehicle();
         if (_craft is not null && (_craft.Craft is not null || _craft.Balloon is not null))
             _craft.BeforeTick();
         else if (MyVehicle is not null)
@@ -123,7 +128,7 @@ public partial class Main
         if (!_manual) return;
         if (MyVehicle is { } mine)
         {
-            _driving = true;
+            _driving = _seated = true;
             var blend = _accumulator / Simulation.TickSeconds;
             var heading = Math.PI / 2 - mine.Heading;
             _x = _previousX + (mine.X - _previousX) * blend;
@@ -134,18 +139,18 @@ public partial class Main
             _cameraYaw += Math.IEEERemainder(_heading - _cameraYaw, Math.Tau) * Math.Min(1, delta * Math.Abs(_speed) * 0.15);
             return;
         }
-        if (_driving)
-        {
-            // out of the vehicle, however that happened
-            _driving = false;
-            _speed = 0;
-            (_walkX, _walkY, _walkZ) = (_x + Math.Cos(_heading) * 1.8, _y - Math.Sin(_heading) * 1.8, _z);
-            // out of a sinking vehicle the simulation puts you in the water, and the walker swims from there
-            if (_session.Simulation.Find(Me) is { } swimmer && _session.World.Terrain!.IsDeepWater(swimmer.Position.X, swimmer.Position.Y))
-                (_walkX, _walkY, _walkZ) = (swimmer.Position.X, swimmer.Position.Y, swimmer.Position.Height);
-        }
+        LeaveVehicle();
         if (Carried && _session.Simulation.Find(Me) is { } player)
             (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);
+    }
+
+    // out of the vehicle, however that happened: the simulation knows where there was room (or water to swim in)
+    private void LeaveVehicle()
+    {
+        if (!_seated || _session.Simulation.Find(Me) is not { } player) return;
+        _seated = _driving = false;
+        _speed = 0;
+        (_walkX, _walkY, _walkZ) = (player.Position.X, player.Position.Y, player.Position.Height);
     }
 
     private void FollowRoute(double delta)
@@ -184,6 +189,13 @@ public partial class Main
         var wanted = pivot + back * distance;
         var eased = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         _camera.Position = Unblocked(pivot, eased);
+        // nor does it hang in a vehicle: it looks over it
+        if (_manual)
+        {
+            var at = _camera.Position;
+            var clear = (float)OnFoot.AboveVehicles(at.X + _originX, at.Z + _originY, at.Y, Solids(at.X + _originX, at.Z + _originY));
+            if (clear > at.Y) _camera.Position = Unblocked(pivot, new Vector3(at.X, clear, at.Z));
+        }
         // the camera never goes under the ground behind the player, and hovers above water
         var terrain = _session.World.Terrain!;
         double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
@@ -197,7 +209,7 @@ public partial class Main
     private void Relocate(WorldPos to)
     {
         if (MyVehicle is not null) Send(new ExitVehicle(Me));
-        _driving = false;
+        _driving = _seated = false;
         _speed = 0;
         (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
         _ready = false;
@@ -208,7 +220,7 @@ public partial class Main
     private void AfterLoad()
     {
         var player = _session.Simulation.Join(Me, "speler");
-        _driving = MyVehicle is not null;
+        _driving = _seated = MyVehicle is not null;
         if (MyVehicle is { } mine) (_x, _y, _z, _heading) = (mine.X, mine.Y, mine.Z, Math.PI / 2 - mine.Heading);
         else
         {

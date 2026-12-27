@@ -28,6 +28,8 @@ public sealed record CombatSettingsCommand(PlayerId Player, Difficulty Difficult
 public sealed record DamagePlayer(PlayerId Player, double Amount, DamageKind Kind) : IEvent;
 public sealed record HealPlayer(PlayerId Player, double Amount) : IEvent;
 public sealed record PlayerSwimming(PlayerId Player, bool Exhausted) : IEvent;
+/// <summary>A swimmer is out of the water again, or down; whatever tiredness there was is over.</summary>
+public sealed record PlayerLeftWater(PlayerId Player) : IEvent;
 /// <summary>Somebody drops a weapon on the street (a road rager, a downed officer).</summary>
 public sealed record DropWeaponRequest(string Weapon, WorldPos Where, bool Police) : IEvent;
 

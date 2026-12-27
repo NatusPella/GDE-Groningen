@@ -45,6 +45,9 @@ public interface IPedestrianObstacles
 {
     /// <summary>Writes the vehicles into the buffer and returns how many.</summary>
     int CopyTo(Span<Obstacle> buffer);
+
+    /// <summary>Writes the boxes of the vehicles that stand still, which walkers go round, and returns how many.</summary>
+    int CopySolids(Span<Gde.Moves.Solid> buffer) => 0;
 }
 
 public enum DisturbanceKind { Gunshot, Explosion, Crash, Assault, Theft }
