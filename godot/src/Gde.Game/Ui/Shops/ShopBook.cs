@@ -62,7 +62,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
 
             var installed = Catalog.Upgrades.Where(u => u.Class == def.Upgrades && owned.Upgrades.Contains(u.Id)).ToList();
             var stats = Stats(def, installed);
-            stats.Add(new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, Value: Line.Of("shops.value.percent", owned.Health)));
+            stats.Add(new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0)); // the bar says it: never a percentage
             var chip = Line.Of(owned.Lost ? "shops.chip.lost" : owned.Parked is null ? "shops.chip.home" : "shops.chip.outside");
             var effect = installed.Count == 0 ? null
                 : Line.Of("shops.effect.installed", installed.Select(u => new Line(u.Name)).Aggregate((a, b) => Line.Of("shops.value.list", a, b)));
@@ -216,7 +216,7 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 : new EntryAction("repair", Line.Of("shops.action.repairNone"), new RepairVehicleCommand(player, def.Id), Why: Line.Of("shops.why.whole"));
             entries.Add(new Entry(def.Id + ":repair", Line.Of("shops.item.repair"), Line.Of("shops.repair.desc"),
                 cost > 0 ? Status(cost, money) : EntryStatus.Unavailable, null, [repair],
-                [new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, cost > 0 ? 1 : null, Line.Of("shops.value.percent", owned.Health))]));
+                [new StatBar(Line.Of("shops.stat.condition"), owned.Health / 100.0, cost > 0 ? 1 : null)]));
             sections.Add(new Section(Line.Of("shops.section.onYour", new Line(def.Name)), entries));
         }
         if (!any) sections.Add(new Section(Line.Of("shops.section.workshop"), [], Line.Of("shops.note.nothingToTune")));

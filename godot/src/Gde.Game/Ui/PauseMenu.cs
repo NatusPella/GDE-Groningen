@@ -199,8 +199,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var page = Page(part);
         page.SizeFlagsVertical = SizeFlags.ExpandFill;
         _content.AddChild(page);
-        // one place per fact: the picture page has its own way back into the game
-        _resume.Visible = part != "nu";
+        // one place per fact: the picture page and the story band have their own way back into the game
+        _resume.Visible = part is not ("nu" or "alles");
         _resume.Text = texts[new("ui.menu.resume")];
         _quit.Visible = model.Tab.Id == "systeem";
         _quit.Text = texts[new("ui.quit")];
@@ -252,18 +252,10 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var keys = UiTheme.Button(texts[new("ui.part.besturing")], () => Whole("systeem", "besturing"));
         keys.Icon = Icons.Get("keyboard", 26);
         column.AddChild(keys);
-        // stopping loses the job: it asks once more
-        var stop = new Button { Text = texts[new("ui.menu.stop_job")], Icon = Icons.Get("x-circle", 26) };
-        stop.AddThemeColorOverride("font_color", UiTheme.Pink);
-        var sure = false;
-        stop.Pressed += () =>
+        // stopping loses the job: held, not asked
+        var stop = new HoldButton { Text = texts[new("ui.menu.stop_job")], Icon = Icons.Get("x-circle", 26) };
+        stop.Held += () =>
         {
-            if (!sure)
-            {
-                sure = true;
-                stop.Text = texts[new("ui.menu.stop_sure")];
-                return;
-            }
             job.Stop();
             Resume?.Invoke();
         };
@@ -333,7 +325,6 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             var pad = GameInput.Shared?.Device == Controls.InputDevice.Pad;
             Hint("ui.menu.hint.part", UiTheme.KeyCap(pad ? "LT" : "["), UiTheme.KeyCap(pad ? "RT" : "]"));
         }
-        Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
         Hint("ui.menu.hint.back", Cap("menu_cancel", "Esc"));
     }
 

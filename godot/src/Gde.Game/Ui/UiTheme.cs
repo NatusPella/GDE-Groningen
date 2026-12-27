@@ -48,6 +48,7 @@ public static class UiTheme
             : (new Color("0072b2"), new Color("b34e00"), new Color("b34e00"));
     }
 
+    public const string KeyGroup = "key_cap";
     public const int HelpSize = 16, TextSize = 20, ButtonSize = 26, NumberSize = 30, HeadingSize = 44;
 
     /// <summary>The project theme (project.godot), so every control has it without being told.</summary>
@@ -100,6 +101,8 @@ public static class UiTheme
     {
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, ThemeTypeVariation = "KeyCapPanel" };
         var label = Label(key, HelpSize);
+        // a key is no word: the measuring skips it
+        label.AddToGroup(KeyGroup);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.CustomMinimumSize = new Vector2(24, 0);
         cap.AddChild(label);

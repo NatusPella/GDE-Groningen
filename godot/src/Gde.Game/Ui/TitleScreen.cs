@@ -129,7 +129,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         Round(foot, "info", "title.about", () => AboutChosen?.Invoke());
         Round(foot, "aan_uit", "ui.quit", () => QuitChosen?.Invoke());
         var age = UiTheme.Row(P(10));
-        age.AddChild(TitleArt.Label("18", P(17)));
+        age.AddChild(TitleArt.Label(texts[new("title.age")], P(17)));
         age.AddChild(TitleArt.Label(version, P(15), false, TitleArt.SoftInk));
         var chip = TitleArt.Plate(age, P(9), P(4), 0, 2);
         chip.SizeFlagsVertical = SizeFlags.ShrinkCenter;
