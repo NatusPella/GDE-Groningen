@@ -132,6 +132,8 @@ public sealed class DepotRun(SideJobDef def) : JobRun(def)
             if (view.Marker is null) view.Marker = _spot[i];
             else view.Dots.Add(new SideJobMarker(_spot[i], Texts.DepotPick));
         }
+        for (var i = 0; i < _count; i++)
+            if (_state[i] == Bike.Parked) view.Props.Add(new SideJobProp(SideJobPropKind.Bike, _spot[i], i * 1.3));
         if (_angry) view.Dots.Add(new SideJobMarker(_owner, Texts.DepotOwner));
         (view.AtMarker, view.Aboard) = (SideJobLoad.None, carried >= 0 ? SideJobLoad.Crates : SideJobLoad.None);
     }

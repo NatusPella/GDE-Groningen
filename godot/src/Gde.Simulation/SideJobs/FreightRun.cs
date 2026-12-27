@@ -147,6 +147,13 @@ public sealed class FreightRun(SideJobDef def) : JobRun(def)
         return Math.Abs(speed) < 3 && hitch.DistanceTo(_trailer) <= HitchRadius && Math.Abs(Wrap(heading - _angle)) < HitchAngle;
     }
 
+    private WorldPos Hitch(RunContext c)
+    {
+        var at = c.LeaderPosition;
+        if (!c.World.TryRig(c.Leader, out var heading, out _)) return at;
+        return new WorldPos(at.X - Math.Cos(heading) * KingpinBack, at.Y - Math.Sin(heading) * KingpinBack, at.Height);
+    }
+
     // the trailer follows the hitch; folded too far it hurts the load
     private void Road(RunContext c)
     {
@@ -209,6 +216,10 @@ public sealed class FreightRun(SideJobDef def) : JobRun(def)
         view.Goal = _phase switch { Phase.Couple => Texts.Couple, Phase.Load => Texts.Loading, Phase.Haul => Texts.Haul, _ => Texts.Unload };
         view.Marker = _phase is Phase.Couple or Phase.Load ? _trailer : _destination;
         (view.AtMarker, view.Aboard) = _phase switch { Phase.Load => (SideJobLoad.Crates, SideJobLoad.None), Phase.Haul or Phase.Unload => (SideJobLoad.None, SideJobLoad.Crates), _ => (SideJobLoad.None, SideJobLoad.None) };
+        // the middle of the trailer, behind its kingpin
+        var (pin, angle) = _phase == Phase.Couple ? (_trailer, _angle) : (Hitch(c), _angle);
+        if (_phase != Phase.Couple || !c.World.HasRigs || _placed)
+            view.Props.Add(new SideJobProp(SideJobPropKind.Trailer, new WorldPos(pin.X - Math.Cos(angle) * 5.6, pin.Y - Math.Sin(angle) * 5.6, pin.Height), angle));
         (view.Done, view.Total, view.Quality, view.Value, view.Target) = ((int)_phase, 4, _load / 100, _phase is Phase.Load or Phase.Unload ? _left : _elapsed, _price);
     }
 }

@@ -95,6 +95,7 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, double 
     {
         if (Remote is { } remote) return remote(player, view);
         view.Dots.Clear();
+        view.Props.Clear();
         view.Facts.Clear();
         view.Options.Clear();
         (view.AtMarker, view.Aboard) = (SideJobLoad.None, SideJobLoad.None);

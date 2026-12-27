@@ -158,6 +158,12 @@ public sealed class MovingRun(SideJobDef def) : JobRun(def)
             if (_place[i] == (_phase == Phase.Load ? Place.Van : Place.Done)) done++;
         }
         (view.Done, view.Total, view.Quality) = (done, _count, sum / _count / 100);
+        for (var i = 0; i < _count; i++)
+            if (_place[i] is Place.Old or Place.Done)
+            {
+                var door = _place[i] == Place.Old ? _old : _new;
+                view.Props.Add(new SideJobProp(SideJobPropKind.Thing, new WorldPos(door.X + (i - 1.5) * 0.7, door.Y + 1.4)));
+            }
         view.Goal = _phase switch { Phase.Load => carried < 0 ? Texts.MovePick : Texts.MoveToVan, Phase.Drive => Texts.MoveDrive, _ => carried < 0 ? Texts.MoveUnload : Texts.MoveToDoor };
         view.Marker = _phase switch { Phase.Load => carried < 0 ? _old : Rear, Phase.Drive => _new, _ => carried < 0 ? Rear : _new };
         if (carried >= 0) view.Prompt = Names[_thing[carried]];
