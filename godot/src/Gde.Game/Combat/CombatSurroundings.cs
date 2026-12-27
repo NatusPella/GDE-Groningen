@@ -38,8 +38,11 @@ public sealed class CombatSurroundings(PedestrianSystem pedestrians, VehicleSyst
             if (dx * dx + dy * dy <= radius * radius)
                 into[n++] = new NpcTarget(w.Id, w.X, w.Y, WalkerRadius, false);
         }
-        return n;
+        return Police?.OfficersNear(where, radius, into, n) ?? n;
     }
+
+    /// <summary>The officers and police cars of the same game.</summary>
+    public Gde.Police.PoliceSystem? Police { get; set; }
 
     /// <summary>Where a walker of another machine is; a guest has none of its own.</summary>
     public Func<EntityId, WorldPos?>? Elsewhere { get; set; }
@@ -52,6 +55,7 @@ public sealed class CombatSurroundings(PedestrianSystem pedestrians, VehicleSyst
             where = there;
             return true;
         }
+        if (Police?.TryLocate(id, out where) == true) return true;
         Read();
         for (var i = 0; i < _count; i++)
             if (_walkers[i].Id == id)
@@ -96,6 +100,7 @@ public sealed class CombatSurroundings(PedestrianSystem pedestrians, VehicleSyst
             if (car.Kind != Gde.Traffic.VehicleKind.Bike && Math.Abs(car.Position.Height - from.Height) < 3
                 && Enters(from, to, car.Position.X, car.Position.Y, out var t) && t < best)
                 (best, vehicle) = (t, default);
+        if (Police is not null && Police.VehicleOnPath(from, to, out var police, out var along) && along < best) (best, vehicle) = (along, police);
         where = best > 1 ? to : new WorldPos(from.X + (to.X - from.X) * best, from.Y + (to.Y - from.Y) * best, from.Height);
         return best <= 1;
     }

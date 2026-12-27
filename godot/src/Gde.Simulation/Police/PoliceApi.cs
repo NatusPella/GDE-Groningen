@@ -75,7 +75,7 @@ public readonly record struct PoliceStatus(
 public enum PoliceUnitKind { Patrol, Interceptor, Motor, Foot, Roadblock, Helicopter, Horse }
 
 /// <summary>Read-only picture of one unit, for drawing and networking. Heading in radians, 0 east.</summary>
-public readonly record struct PoliceUnitView(int Id, PoliceUnitKind Kind, PlayerId Target, WorldPos Position, double Heading, double Speed, bool SeesTarget);
+public readonly record struct PoliceUnitView(int Id, PoliceUnitKind Kind, PlayerId Target, WorldPos Position, double Heading, double Speed, bool SeesTarget, bool Down = false);
 
 public static class PoliceText
 {

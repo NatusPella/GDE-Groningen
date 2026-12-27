@@ -268,7 +268,7 @@ public static class CombatTests
         g.Give(One, "knuppel");
         g.Attack(One);
         Check.Equal(1, g.Count<NpcHit>(h => h.Target.Value == 7 && h.Lethal), "30 damage against 30 health");
-        Check.That(g.Count<CrimeCommitted>(c => c.Kind == CrimeKind.Assault) > 0, "crime");
+        Check.Equal(0, g.Count<CrimeCommitted>(c => c.Kind == CrimeKind.Assault), "the police judge an officer themselves");
         Check.Equal(1, g.Combat.DropCount, "the officer's pistol");
         g.Move(One, 1, 0);
         g.Send(new PickupWeaponCommand(One));

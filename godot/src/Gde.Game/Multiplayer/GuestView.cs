@@ -142,7 +142,22 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 
     /// <summary>Where a walker of the host is, for the effects of a hit.</summary>
     public WorldPos? Walker(EntityId id) =>
-        client.View.TrySample(SectionKeys.Walkers, id.Value, out _, out var to, out _) ? new PacketReader(to).Position() : null;
+        Gde.Police.PoliceIds.TryUnit(id, out var unit)
+            ? client.View.TrySample(SectionKeys.Police, unit, out _, out var officer, out _) ? new PacketReader(officer).Position() : null
+            : client.View.TrySample(SectionKeys.Walkers, id.Value, out _, out var to, out _) ? new PacketReader(to).Position() : null;
+
+    /// <summary>The officers on foot of the host, for the auto aim.</summary>
+    public void Officers(Gde.Game.Combat.CombatView combat)
+    {
+        client.View.Ids(SectionKeys.Police, _ids);
+        foreach (var id in _ids)
+        {
+            if (!TryPose(SectionKeys.Police, id, out var pose, out var rest) || (Gde.Police.PoliceUnitKind)rest.Byte() != Gde.Police.PoliceUnitKind.Foot) continue;
+            rest.I32();
+            rest.Bool();
+            combat.Officer(Gde.Police.PoliceIds.Unit((int)id), pose.Position.X, pose.Position.Y, rest.Bool());
+        }
+    }
 
     /// <summary>The traffic around the guest, for the ears.</summary>
     public int CopyTraffic(Span<Gde.Game.Audio.TrafficSound> into, WorldPos around)
@@ -181,17 +196,20 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var kind = (Gde.Police.PoliceUnitKind)rest.Byte();
             var target = new PlayerId(rest.I32());
             var sees = rest.Bool();
+            var down = rest.Bool();
             if (kind == Gde.Police.PoliceUnitKind.Foot)
             {
-                people.Set(PoliceFleet + id, grounded(pose.Position), pose.Heading, 3, (int)id);
-                people.Police(PoliceFleet + id);
+                var officer = Gde.Police.PoliceIds.Unit((int)id).Value;
+                people.Set(officer, grounded(pose.Position), pose.Heading, down ? 0 : 3, (int)id,
+                    action: down ? CharacterAction.Down : CharacterAction.Move);
+                people.Police(officer);
                 continue;
             }
             var ground = grounded(new WorldPos(pose.Position.X, pose.Position.Y));
-            var unit = new Gde.Police.PoliceUnitView((int)id, kind, target, pose.Position, pose.Heading, 12, sees);
+            var unit = new Gde.Police.PoliceUnitView((int)id, kind, target, pose.Position, pose.Heading, down ? 0 : 12, sees, down);
             if (!police.Set(unit, PoliceFleet + id, fleet, ground, client.View.TryGetPlayer(target, out var chased) ? chased.Position : null))
-                fleet.Set(PoliceFleet + id, Gde.Game.VehicleModels.Models.PoliceModel(id), ground, pose.Heading, PolicePaint, 12, lights: VehicleLights.Siren);
-            if (kind != Gde.Police.PoliceUnitKind.Helicopter && sirenCount < sirens.Length) sirens[sirenCount++] = pose.Position;
+                fleet.Set(PoliceFleet + id, Gde.Game.VehicleModels.Models.PoliceModel(id), ground, pose.Heading, PolicePaint, down ? 0 : 12, lights: down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren);
+            if (kind != Gde.Police.PoliceUnitKind.Helicopter && !down && sirenCount < sirens.Length) sirens[sirenCount++] = pose.Position;
         }
         client.View.Ids(ExtraPeopleSection.Key_, _ids);
         foreach (var id in _ids)
