@@ -34,6 +34,9 @@ public sealed class Area
     public double X { get; }
     public double Y { get; }
 
+    /// <summary>The outer rings (without holes), as x, y pairs; for drawing the border.</summary>
+    public IEnumerable<IReadOnlyList<int>> Outlines => _polygons.Select(p => p[0]);
+
     public bool Contains(double x, double y)
     {
         if (x < _x0 || x > _x1 || y < _y0 || y > _y1) return false;

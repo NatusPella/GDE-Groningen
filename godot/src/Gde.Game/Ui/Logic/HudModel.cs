@@ -51,7 +51,7 @@ public sealed class HudModel(PlayerId player)
     /// <summary>What a finished step says, for the steps that say something.</summary>
     public Func<string, TextKey?>? DoneText { get; set; }
     public HudMode Mode { get; set; } = HudMode.Slim;
-    public NoticeQueue Notices { get; } = new();
+    public NoticeQueue Notices { get; } = new() { Rhythm = new NoticeRhythm() };
     public HudInput Input { get; private set; }
     public HudVisibility Visible { get; private set; }
     public Invite? Invite { get; private set; }
@@ -128,7 +128,7 @@ public sealed class HudModel(PlayerId player)
                 case MissionFailed f when f.Player == Player:
                     Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission), length);
                     break;
-                case CareerLevelUp c when c.Player == Player: Add(new(new("ui.notice.level_up"), c.Title, c.Level), length); break;
+                case CareerLevelUp c when c.Player == Player: Add(new(new("ui.notice.level_up"), c.Title, c.Level, Priority: Notice.Tip), length); break;
                 case MissionInvited m when m.Player == Player:
                     (Invite, InviteLeft) = (new Invite(m.Mission, false, new TextKey($"story.{m.Step}.title")), InviteSeconds);
                     break;
