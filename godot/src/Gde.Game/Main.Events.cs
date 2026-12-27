@@ -43,6 +43,7 @@ public partial class Main
         _transport?.Handle(happened);
         _audio?.Handle(happened);
         _notices?.Observe(happened);
+        _explore?.Handle(happened);
         Rumble(happened);
         HandleStreet(happened);
         HandleMoves(happened);

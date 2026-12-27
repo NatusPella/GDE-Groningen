@@ -40,6 +40,12 @@ public partial class StoryStage : Node3D
 
     private bool Tessa => _session.Story.IsTessa(_me);
 
+    /// <summary>Where the own companion walks; null while they are not beside the player.</summary>
+    public WorldPos? Mate => _placed ? new WorldPos(_mateX, _mateY, _session.World.Terrain!.TerrainHeight(_mateX, _mateY)) : null;
+
+    /// <summary>The name of the companion, for what is said about them.</summary>
+    public TextKey CompanionName => new(Tessa ? "speaker.tammo" : "speaker.tessa");
+
     /// <summary>The look of the player: Tammo, or Tessa after switching.</summary>
     public int LeadSeed => Seed(Tessa ? "speaker.tessa" : "speaker.tammo");
 

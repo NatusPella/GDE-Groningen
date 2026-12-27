@@ -31,6 +31,10 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         if (tables.TryGetValue(Gdt.Trees, out var trees)) Trees(trees);
         if (tables.TryGetValue(Gdt.Furniture, out var furniture)) Furniture(furniture);
         Scenery();
+        Lamps();
+        Markings();
+        Verges();
+        if (tables.TryGetValue(Gdt.Green, out var grass)) Grass(grass);
         foreach (var cell in _cells.Values) cell.Meshes.RemoveAll(m => m.Positions.Count == 0);
     }
 
