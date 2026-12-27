@@ -58,6 +58,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     /// <summary>The run a player is in, for presentation.</summary>
     public ActivityRun? RunOf(PlayerId player) => Seat(player, out _)?.Run;
 
+    /// <summary>The activity a player is in or invited to.</summary>
+    public string? ActivityOf(PlayerId player) => Seat(player, out var session) is null ? null : session!.Definition.Id;
+
     public bool IsBusy(PlayerId player) => Seat(player, out _) is not null;
 
     private static string RecordKey(string activity, Difficulty difficulty, int option)
@@ -266,13 +269,16 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
                 foreach (var o in session.Players)
                     if (o != p && !o.Run!.Failed && (def.LowerIsBetter ? o.Run.Score < run.Score : o.Run.Score > run.Score)) place++;
             }
+            // the computer drivers of a race count as competitors too
+            var raced = run is CheckpointRun { Rivals.Count: > 0 };
+            if (raced) place = Math.Max(1, place) + ((CheckpointRun)run).Place - 1;
             var medal = run.Medal ?? def.MedalFor(run.Score, p.Difficulty);
             var key = (p.Id.Value, RecordKey(def.Id, p.Difficulty, session.Option));
             var old = _records.GetValueOrDefault(key);
             var better = old is null || !old.HasBest || (def.LowerIsBetter ? run.Score < old.Best : run.Score > old.Best);
             _records[key] = new ActivityRecord(better ? run.Score : old!.Best, Math.Max(medal, old?.Medal ?? 0), (old?.Runs ?? 0) + 1, true);
 
-            var money = contest && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
+            var money = (contest || raced) && def.PlacePrizes.Length > 0 ? At(def.PlacePrizes, place) : Prize(def, p.Id, medal, old?.Medal ?? 0);
             // work that belongs to today's event pays more
             if (money > 0 && def.Trade is { } job) money = (long)Math.Round(money * EventTasks.PayFactor(job, _world.Day));
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
