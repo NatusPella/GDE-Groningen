@@ -135,7 +135,7 @@
   "activitiesui.drill.3": "O: Conditiesprint: haal alle punten en houd je adem vol",
   "activitiesui.drill.4": "O: Een tegen een: blijf dicht op de aanvaller",
   "activitiesui.drill_taken": "Geweest {0} van {1}",
-  "activitiesui.drill_stamina": "Adem {0}%",
+  "activitiesui.drill_stamina": "Adem {0}",
   "activitiesui.drill_through": "Doorgebroken {0}",
   "activitiesui.help.drill": "{action:minigame_up} {action:minigame_left} {action:minigame_down} {action:minigame_right} lopen of richten · {action:minigame_primary} spurten, of vasthouden en loslaten",
   "activitiesui.football.3": "O: coachen (vanaf seizoen 4; {action:minigame_pick_2} wisselt de speelstijl)",
@@ -196,7 +196,7 @@
   "activitiesui.cue.bail": "Gevallen",
   "activitiesui.points": "Punten {0} - {1}",
   "activitiesui.sailing_lap": "Ronde {0} van {1} · naar de gele boei",
-  "activitiesui.dive": "Diepte {0:0.0} m · adem {1}%",
+  "activitiesui.dive": "Diepte {0:0.0} m · adem {1}",
   "activitiesui.place": "Plaats {0} van {1}",
   "activitiesui.stage.bumper": "BOTSAUTO'S",
   "activitiesui.stage.start": "Start"

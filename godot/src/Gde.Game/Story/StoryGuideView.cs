@@ -124,7 +124,7 @@ public partial class StoryGuideView : Node3D
         }
 
         var status = _active && _guide.Eggs is { } eggs ? $"{eggs.Whole}/{eggs.Total}" : "";
-        if (_active && _guide.Alert > 0) status += $"  ! {(int)(_guide.Alert * 100)}%";
+        if (_active && _guide.Alert > 0) status += $"  ! {Gde.Ui.HudText.BlockText(_guide.Alert)}";
         _status.Text = status;
     }
 

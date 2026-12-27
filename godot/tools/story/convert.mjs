@@ -232,6 +232,9 @@ function convertStep(s, order, sceneIds) {
   return out;
 }
 
+// No minors (owner): a line the JavaScript game gives a child is said by an adult in the crowd, without its recording.
+const CHILD = 'Kind in het publiek';
+
 // Lines: the clip is found exactly like the JavaScript game does, under "<voice>|<text>" in the line's manifest.
 // An id like "M06.3:4-9" is that part of a scene.
 function convertScene(id) {
@@ -245,13 +248,14 @@ function convertScene(id) {
   return {
     id,
     lines: lines.map(([l, i]) => {
+      const child = l.speaker === CHILD;
       const out = {
-        speaker: speaker(l.speaker),
+        speaker: speaker(child ? 'Iemand in het publiek' : l.speaker),
         text: key(`story.scene.${base === id ? id : base}.${i}`, l.text),
         channel: l.channel,
       };
-      const clip = l.textOnly ? null : manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`];
-      if (!l.textOnly && !clip) unrecorded.push(`${id}: ${l.speaker}: ${l.text}`);
+      const clip = l.textOnly || child ? null : manifests[l.rec]?.[`${l.voice || l.speaker}|${l.text}`];
+      if (!l.textOnly && !child && !clip) unrecorded.push(`${id}: ${l.speaker}: ${l.text}`);
       if (clip) out.clip = `audio/voicelines/${l.rec}/${clip.src}`;
       out.seconds = +(clip?.dur ?? storytext.readingTime(l.text)).toFixed(2);
       return out;

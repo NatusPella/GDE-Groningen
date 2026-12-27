@@ -2224,11 +2224,10 @@
      "seconds": 5.13
     },
     {
-     "speaker": "speaker.kind-in-het-publiek",
+     "speaker": "speaker.iemand-in-het-publiek",
      "text": "story.scene.M26.7.1",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/kind/kus_6af79d9e.mp3",
-     "seconds": 0.69
+     "seconds": 2.2
     },
     {
      "speaker": "speaker.tessa",
@@ -2323,11 +2322,10 @@
      "seconds": 1.67
     },
     {
-     "speaker": "speaker.kind-in-het-publiek",
+     "speaker": "speaker.iemand-in-het-publiek",
      "text": "story.scene.M26.1.2",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/kind/nee_de85bdcd.mp3",
-     "seconds": 0.71
+     "seconds": 2.2
     },
     {
      "speaker": "speaker.berend-bos",

@@ -75,6 +75,13 @@ public static class HudText
         return f > 0 ? Math.Max(1, (int)Math.Round(f * total, MidpointRounding.AwayFromZero)) : 0;
     }
 
+    /// <summary>The same blocks inside a line of text, where a menu or the HUD never shows a percentage.</summary>
+    public static string BlockText(double fraction, int total = 5)
+    {
+        var filled = Blocks(fraction, total);
+        return new string('■', filled) + new string('□', total - filled);
+    }
+
     /// <summary>The direction arrow in whole steps of 15 degrees, so it is rarely redrawn (hudgoal.js goalBearing).</summary>
     public static int ArrowDegrees(double radians)
     {

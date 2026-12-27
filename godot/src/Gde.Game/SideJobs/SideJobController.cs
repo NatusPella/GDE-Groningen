@@ -295,7 +295,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         if (text.Contains("{0}")) return text.Replace("{0}", value.ToString(Dutch));
         if (notice.Text == Texts.Collected && value > 1) return text + " · " + F("sidejobsui.addresses", value);
         if (notice.Text == Texts.Picked || notice.Text == Texts.Served || notice.Text == Texts.StageDone || notice.Text == Texts.Delivered) return value > 0 ? $"{text} ({value})" : text;
-        if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", value);
+        if (notice.Text == Texts.CargoShifts) return text + " · " + F("sidejobsui.cargo_left", Gde.Ui.HudText.BlockText(value / 100.0));
         if (notice.Text == Texts.Coupled || notice.Text == Texts.Unloading) return text + " · " + F("sidejobsui.seconds", value);
         return text;
     }
@@ -315,7 +315,7 @@ public sealed class SideJobController(Simulation simulation, SideJobSystem jobs,
         if (v.Total > 1) lines.Add(F("sidejobsui.progress", v.Done, v.Total));
         if (Measure(def) is { Length: > 0 } measure) lines.Add(measure);
         if (v.Quality is { } quality)
-            lines.Add(F("sidejobsui.quality." + (def.Kind is "taxi" or "delivery" or "freight" ? def.Kind : "other"), (int)Math.Round(quality * 100)));
+            lines.Add(F("sidejobsui.quality." + (def.Kind is "taxi" or "delivery" or "freight" ? def.Kind : "other"), Gde.Ui.HudText.BlockText(quality)));
         if (v.TimeLeft is { } left) lines.Add(F("sidejobsui.time_left", Clock(left)));
         if (v.ShiftLeft is { } shiftLeft) lines.Add(F("sidejobsui.shift_left", Clock(shiftLeft)));
         if (v.Marker is { } marker) lines.Add(F("sidejobsui.distance", (int)Math.Round(marker.DistanceTo(Here))));
