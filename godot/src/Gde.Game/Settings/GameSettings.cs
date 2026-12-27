@@ -9,6 +9,8 @@ public enum ColorMode { Off, Deuteranopia, Protanopia, Tritanopia }
 public enum ShakeMode { On, Less, Off }
 public enum RageLevel { Off, Little, Normal, Often }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
+/// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
+public enum EdgeMode { Off, Soft, Sharp, Extra }
 public enum StreetDensity { Quiet, Normal, Busy }
 public enum ViewDistance { Near, Normal, Far }
 public enum WorldColourMode { Off, Subtle, Print }
@@ -56,6 +58,9 @@ public sealed record GameSettings
     /// <summary>What a fresh install starts with; the game sets it from the graphics card before the settings are read.</summary>
     public static GraphicsLevel DefaultGraphics { get; set; } = GraphicsLevel.Hoog;
     public GraphicsLevel Graphics { get; init; } = DefaultGraphics;
+    /// <summary>Set from the graphics card, like <see cref="DefaultGraphics"/>.</summary>
+    public static EdgeMode DefaultEdges { get; set; } = EdgeMode.Extra;
+    public EdgeMode Edges { get; init; } = DefaultEdges;
     public ViewDistance ViewDistance { get; init; } = ViewDistance.Normal;
 
     public bool Subtitles { get; init; } = true;
@@ -168,6 +173,7 @@ public sealed record GameSettings
         Hud = Enum.IsDefined(Hud) ? Hud : HudMode.Slim,
         Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
         Graphics = Enum.IsDefined(Graphics) ? Graphics : DefaultGraphics,
+        Edges = Known(Edges, DefaultEdges),
         ViewDistance = Enum.IsDefined(ViewDistance) ? ViewDistance : ViewDistance.Normal,
         SubtitleSize = Enum.IsDefined(SubtitleSize) ? SubtitleSize : SubtitleSize.Normal,
         SubtitleBack = Enum.IsDefined(SubtitleBack) ? SubtitleBack : SubtitleBack.None,

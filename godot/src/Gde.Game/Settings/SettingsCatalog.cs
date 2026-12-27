@@ -94,6 +94,8 @@ public static class SettingsCatalog
         Toggle("vsync", "omdraaien", s => s.VSync, (s, v) => s with { VSync = v }, words: "beeld tearing");
         Choice("graphics", "ster", [GraphicsLevel.Laag, GraphicsLevel.Middel, GraphicsLevel.Hoog, GraphicsLevel.Ultra],
             s => s.Graphics, (s, v) => s with { Graphics = v }, words: "kwaliteit licht prestaties");
+        Choice("edges", "ster", [EdgeMode.Off, EdgeMode.Soft, EdgeMode.Sharp, EdgeMode.Extra],
+            s => s.Edges, (s, v) => s with { Edges = v }, words: "kartels anti-aliasing msaa smaa gladde randen scherp");
         Choice("worldcolour", "gewas", [WorldColourMode.Off, WorldColourMode.Subtle, WorldColourMode.Print],
             s => s.WorldColour, (s, v) => s with { WorldColour = v }, words: "kleuren drukwerk raster");
         Choice("distance", "zoek", [ViewDistance.Near, ViewDistance.Normal, ViewDistance.Far],

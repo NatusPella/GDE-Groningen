@@ -79,6 +79,8 @@ public partial class Main
         _shake = (float)settings.ShakeFactor;
         // --quality is for measuring and screenshots: it wins
         if (!_fixedQuality) _atmosphere.SetQuality((QualityName)(int)settings.Graphics);
+        // --edges, like --quality, is for measuring and screenshots
+        if (!_fixedEdges) EdgeSmoothing.Use(settings.Edges, GetViewport());
         _atmosphere.NoFlashes = settings.NoFlashes;
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
         _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);

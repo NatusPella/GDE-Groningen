@@ -193,8 +193,7 @@ public partial class AtmosphereDirector : Node3D
         _lamps.SetLightCount(q.LampLights);
         _overlay.Visible = q.Vignette;
         var viewport = GetViewport();
-        viewport.Msaa3D = q.Msaa;
-        viewport.ScreenSpaceAA = q.ScreenAa;
+        EdgeSmoothing.Apply(viewport);
         viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);

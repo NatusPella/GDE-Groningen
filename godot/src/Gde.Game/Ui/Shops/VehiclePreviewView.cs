@@ -17,11 +17,13 @@ public sealed partial class VehiclePreviewView(VehicleSpec spec, TuningParts par
     public override void _Ready()
     {
         Stretch = true;
+        CustomMinimumSize = new Vector2(0, 240);
         _viewport = new SubViewport
         {
-            OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X,
+            OwnWorld3D = true, TransparentBg = true,
             RenderTargetUpdateMode = still ? SubViewport.UpdateMode.Once : SubViewport.UpdateMode.Always,
         };
+        Atmosphere.EdgeSmoothing.Apply(_viewport);
         AddChild(_viewport);
         _viewport.AddChild(_turntable);
         _turntable.Rotation = new Vector3(0, (float)_turn, 0);
