@@ -91,13 +91,13 @@ public partial class CollectiblesView : Node3D
         // the door, the tower statue, the ducks and the bike do not stand on the ground where the item is found
         var (dx, dy, height, turn) = id switch
         {
-            "kamer" => (0.37, 3.55, 0.0, -MathF.PI / 2),
+            "kamer" => (0.37, 3.55, 0.0, MathF.PI / 2),
             "peerd" => (0.0, 0.0, 95.3, 0.6f),
             "ufo" => (0.0, 0.0, 55.0, 0f),
             "fiets" => (0.0, 0.0, 4.6, 0.8f),
             "eendjes" => (-29.8, 16.0, -2.3, 0f),
-            "automaat" => (1.3, 0.0, 0.0, 0f),
-            "bankje" => (0.0, -1.2, 0.0, MathF.PI / 2),
+            "automaat" => (1.3, 0.0, 0.0, -MathF.PI / 2),
+            "bankje" => (0.0, -1.2, 0.0, 0f),
             "jelle" => (1.9, -0.4, 0.0, 0f),
             _ => (0.0, 0.0, 0.0, 0f),
         };
