@@ -50,17 +50,25 @@ export async function bakeHalls(ROOT, WORLD, cityIndex, OUT) {
   if (missing.length) console.error(`halls without a building: ${missing.join(', ')}`);
   if (!mb) console.error('halls without a building: groningermuseum');
 
+  // the home and Beppe's house: seen only, no rooms
+  for (const p of await (await at('godot/tools/interior-bake/places.mjs')).bakePlaces(ROOT, WORLD)) halls.push({ ...p, rooms: [], signs: [] });
+
   // linear vertex colours of three.js back to sRGB
   const srgb = (v) => Math.round(255 * Math.max(0, Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)));
   const w = new Writer();
   w.u32(halls.length);
   for (const h of halls) {
-    const main = h.rooms[0];
+    const main = h.rooms[0] || h;
     w.str(h.id);
     w.f64(main.cx); w.f64(main.cy);
     w.u16(h.rooms.length);
     for (const r of h.rooms) { w.cm(r.cx - main.cx); w.cm(r.cy - main.cy); w.f64(r.ux); w.f64(r.uy); w.cm(r.hl); w.cm(r.hw); w.cm(r.h); w.u8(r.deur || (h.id === 'groningermuseum' && MUSEUM_DOORS.includes(r.id)) ? 1 : 0); w.str(r.name || ''); }
-    w.u16(h.signs.length);
+    const boards = h.boards || [];
+    w.u16(h.signs.length + boards.length);
+    for (const b of boards) {
+      w.cm(b.x - main.cx); w.cm(b.y - main.cy); w.cm(b.height); w.cm(b.width); w.cm(b.nx); w.cm(b.ny);
+      w.str(b.text);
+    }
     for (const s of h.signs) {
       const r = h.rooms.find((q) => q.id === s.room);
       // on the wall side * hw of the room, facing into it
@@ -69,15 +77,21 @@ export async function bakeHalls(ROOT, WORLD, cityIndex, OUT) {
       w.cm(r ? s.side * r.uy : 0); w.cm(r ? -s.side * r.ux : 1);
       w.str((s.lines || []).join('\n'));
     }
-    const tris = [];
+    const tris = [], v = new THREE.Vector3();
+    h.group.updateMatrixWorld(true);
     h.group.traverse((m) => {
-      if (!m.isMesh || !m.geometry || !m.geometry.attributes.color) return;
+      if (!m.isMesh || !m.geometry) return;
       const g = m.geometry, p = g.attributes.position, c = g.attributes.color, idx = g.index;
+      const materials = Array.isArray(m.material) ? m.material : [m.material];
+      // without vertex colours the colour of the material; text boards and glass are left out
+      if (!c && materials.some((q) => q.map || q.transparent)) return;
       const groups = g.groups.length ? g.groups : [{ start: 0, count: idx ? idx.count : p.count, materialIndex: 0 }];
       for (const gr of groups) {
+        const flat = c ? null : (materials[gr.materialIndex] || materials[0]).color;
         for (let i = gr.start; i < gr.start + gr.count; i++) {
           const n = idx ? idx.getX(i) : i;
-          tris.push([p.getX(n) - main.cx, p.getY(n), p.getZ(n) - main.cy, c.getX(n), c.getY(n), c.getZ(n), gr.materialIndex]);
+          v.fromBufferAttribute(p, n).applyMatrix4(m.matrixWorld);
+          tris.push([v.x - main.cx, v.y, v.z - main.cy, flat ? flat.r : c.getX(n), flat ? flat.g : c.getY(n), flat ? flat.b : c.getZ(n), flat ? 0 : gr.materialIndex]);
         }
       }
     });
