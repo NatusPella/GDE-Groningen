@@ -84,12 +84,12 @@ public sealed partial class InteriorView : Node3D
     }
 
     /// <summary>Puts the node in the scene: the door frame relative to the floating origin.</summary>
-    public void Place(double originX, double originY, double ground)
+    public void Place(double originX, double originY, double floor)
     {
         var f = Plan.Frame;
         Transform = new Transform3D(
             new Basis(new Vector3((float)f.Tx, 0, (float)f.Ty), Vector3.Up, new Vector3((float)-f.Nx, 0, (float)-f.Ny)),
-            new Vector3((float)(f.Ox - originX), (float)ground + 0.02f, (float)(f.Oy - originY)));
+            new Vector3((float)(f.Ox - originX), (float)floor + 0.02f, (float)(f.Oy - originY)));
     }
 
     public void Sync(InteriorSystem system, bool doorOpen, bool showViolence)
