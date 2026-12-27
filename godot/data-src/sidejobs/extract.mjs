@@ -90,7 +90,8 @@ for (const file of [
     let k = base,
       i = 2;
     while (k in texts && texts[k] !== t) k = base + '_' + i++;
-    key(k, t);
+    // no percent signs in the HUD (DESIGN_SYSTEM.md): the game fills in blocks
+    key(k, t.replace('{0}%', '{0}'));
   }
 
 // --- job flavor -------------------------------------------------------------
@@ -169,9 +170,11 @@ for (const [id, j] of Object.entries(KEUZE_JOBS)) {
   });
 }
 const milestones = [];
+// no percent signs (DESIGN_SYSTEM.md): the size of the bonus as dots
+const bonus = { 3: '●○○○', 5: '●●○○', 8: '●●●○', 10: '●●●●' };
 for (let n = 1; n <= 20; n++) {
   const t = beats.reeksMelding(n);
-  if (t) milestones.push({ streak: n, text: key(`sidejobs.flavor.milestone.${n}`, t) });
+  if (t) milestones.push({ streak: n, text: key(`sidejobs.flavor.milestone.${n}`, t.replace(/\d+% extra/, `extra ${bonus[n]}`)) });
 }
 for (const [id, o] of Object.entries(jobs)) if (!Object.keys(o).length) delete jobs[id];
 const { CONDUCTEUR_KEUZES } = await js('machinistrules');

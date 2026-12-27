@@ -120,7 +120,7 @@
  "eco.freight.cargo.stukgoed.0": "losse pallets en een doos met beugels",
  "eco.freight.cargo.stukgoed.1": "twee boekenkasten zonder doos",
  "eco.freight.cargo.stukgoed.2": "kratten en een verdwaalde fiets",
- "eco.farm.label": "Akker: {0}% klaar",
+ "eco.farm.label": "Akker klaar {0}",
  "eco.farm.drive": "Rijd in banen over je akker met de {0}",
  "eco.farm.tractor": "trekker",
  "eco.farm.combine": "maaidorser",

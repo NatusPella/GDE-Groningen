@@ -16,7 +16,7 @@ internal static class ActivityFormat
         "discgolf" or "discgolf18" or "pitchputt" => score > 0 ? $"+{score:0}" : $"{score:0}",
         "fishing" => score.ToString("0.00", Dutch.Culture) + " kg",
         "walk" => score.ToString("0.0", Dutch.Culture) + " m/s",
-        "carillon" => Math.Max(0, score).ToString("P0", Dutch.Culture),
+        "carillon" => Math.Round(Math.Max(0, score) * 100).ToString("N0", Dutch.Culture) + " punten",
         "dive" => score.ToString("0.0", Dutch.Culture) + " m",
         _ => score.ToString("N0", Dutch.Culture),
     };

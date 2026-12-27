@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Football;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Activities;
@@ -50,7 +51,7 @@ public sealed partial class ActivitiesView
                 yield return drill.Drill switch
                 {
                     Gde.Football.Attribute.Shot or Gde.Football.Attribute.Pass => F("activitiesui.drill_taken", drill.Taken, drill.Marks.Count),
-                    Gde.Football.Attribute.Stamina => F("activitiesui.drill_stamina", (int)Math.Round(drill.Stamina * 100)),
+                    Gde.Football.Attribute.Stamina => F("activitiesui.drill_stamina", HudText.BlockText(drill.Stamina)),
                     Gde.Football.Attribute.Defend => F("activitiesui.drill_through", drill.Through),
                     _ => F("activitiesui.time", ActivityFormat.Time(drill.Time)),
                 };
@@ -96,7 +97,7 @@ public sealed partial class ActivitiesView
                 yield return F("activitiesui.sailing_lap", Math.Min(frame.ScoreA, RegattaArena.Laps), RegattaArena.Laps);
                 break;
             case SceneKind.Dive when frame.Actors.Count > 0:
-                yield return F("activitiesui.dive", frame.Actors[0].Z, (int)Math.Round(frame.Value * 100));
+                yield return F("activitiesui.dive", frame.Actors[0].Z, HudText.BlockText(frame.Value));
                 break;
             case SceneKind.Race:
                 yield return frame.Time <= 0 ? T("activitiesui.ready") : F("activitiesui.time", ActivityFormat.Time(frame.Time));

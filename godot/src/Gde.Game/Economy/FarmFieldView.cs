@@ -64,7 +64,7 @@ public sealed partial class FarmFieldView(GameSession session, PlayerId me, Func
             Field(spot, phase, farm.Grown(me, field, session.Simulation.TickCount), working);
             if (working is null) continue;
             var machine = FarmDriveSystem.Machine(working.Task, farm.CropOn(me, field)) == FarmDriveSystem.Combine ? "eco.farm.combine" : "eco.farm.tractor";
-            _hint.Text = Text("eco.farm.drive", Text(machine)) + "\n" + Text("eco.farm.label", (int)(working.Share * 100));
+            _hint.Text = Text("eco.farm.drive", Text(machine)) + "\n" + Text("eco.farm.label", Gde.Ui.HudText.BlockText(working.Share));
         }
         _node.Position = new Vector3((float)(_anchor.X - origin().X), 0, (float)(_anchor.Y - origin().Y));
         _cells.InstanceCount = _draw.Count;
