@@ -43,6 +43,7 @@ public partial class Main
         _audio?.Handle(happened);
         _notices?.Observe(happened);
         Rumble(happened);
+        HandleStreet(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
         switch (happened)

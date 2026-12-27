@@ -43,16 +43,6 @@ public partial class Main
         return (T("actions.refuel"), () => Send(new Refuel(Me)));
     }
 
-    /// <summary>The door of a safehouse: the closet in an own house, else it is for sale.</summary>
-    private (string, Action) Safehouse(Gde.Places.Safehouse house)
-    {
-        var property = _session.Economy.Property;
-        if (property.OwnsHouse(Me, house.Area))
-            return (string.Format(T("ui.shop.open"), T("wardrobeui.closet.title")), () => Open(_closetPages));
-        return (string.Format(T("actions.house.buy"), T(house.Name), property.HousePrice(Me, house.Area)),
-            () => Send(new BuyHouseCommand(Me, house.Area)));
-    }
-
     /// <summary>What F does on foot besides starting a mission.</summary>
     private (string Prompt, Action Do)? SecondAction()
     {

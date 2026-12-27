@@ -128,7 +128,7 @@ public static class Props
                 b.Post(0, 0, 0, 2.2f, 0.04f, Metal).Box(0, 2.45f, 0.02f, 0.65f, 0.65f, 0.03f, new(0.75f, 0.05f, 0.04f));
                 break;
             case InstanceKind.TrafficLight:
-                b.Post(0, 0, 0, 3.4f, 0.07f, Metal).Box(0, 3.35f, 0, 0.3f, 0.85f, 0.25f, Dark).Box(0, 3.62f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.9f, 0.1f, 0.08f))
+                b.Post(0, 0, 0, 3.4f, 0.07f, Metal).Box(0, 3.35f, 0, 0.3f, 0.85f, 0.25f, Dark).Box(0, 3.62f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.3f, 0.05f, 0.04f))
                     .Box(0, 3.36f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.35f, 0.25f, 0.05f)).Box(0, 3.1f, 0.13f, 0.16f, 0.16f, 0.02f, new(0.05f, 0.3f, 0.12f));
                 break;
             case InstanceKind.Gate:

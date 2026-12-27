@@ -15,7 +15,7 @@ namespace Gde.Game;
 /// <summary>Keys, and what E does where the player stands.</summary>
 public partial class Main
 {
-    private const double BusReachM = 6, SafehouseReach = 5;
+    private const double BusReachM = 6;
 
     private readonly Gde.Transit.BusView[] _busesNear = new Gde.Transit.BusView[16];
     private int? _vote;
@@ -80,10 +80,9 @@ public partial class Main
         }
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
-        var sites = _session.PlaceCatalog.Sites;
-        if (sites.Nearest(SiteSet.Of(SiteKind.Safehouse), at.X, at.Y, SafehouseReach) is var home && home >= 0)
-            return Safehouse(_session.PlaceCatalog.Safehouses.First(s => s.Id == sites[home].Sub));
+        if (HomeAction(at) is { } home) return home;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
+        if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (_session.Buses is { } buses)
         {
@@ -121,9 +120,16 @@ public partial class Main
     {
         get
         {
+            // the nearest one: parked vehicles stand close together
+            Vehicle? best = null;
+            var bestDistance = double.PositiveInfinity;
             foreach (var v in _session.Vehicles.Vehicles)
-                if (Math.Abs(_walkX - v.X) < 3.5 && Math.Abs(_walkY - v.Y) < 3.5) return v;
-            return null;
+            {
+                if (Math.Abs(_walkX - v.X) >= 3.5 || Math.Abs(_walkY - v.Y) >= 3.5) continue;
+                var d = (v.X - _walkX) * (v.X - _walkX) + (v.Y - _walkY) * (v.Y - _walkY);
+                if (d < bestDistance) (best, bestDistance) = (v, d);
+            }
+            return best;
         }
     }
 

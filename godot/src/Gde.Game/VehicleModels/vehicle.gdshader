@@ -8,6 +8,11 @@ instance uniform vec4 state = vec4(12566463.0, 0.0, 0.0, 1.0);
 varying flat vec3 paint;
 varying flat int surface;
 varying flat int lights;
+varying vec3 model_at;
+
+float hash(vec3 p) {
+	return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
 
 vec2 turn(vec2 p, float a) {
 	return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
@@ -20,6 +25,13 @@ void vertex() {
 	int code = int(UV.x + 0.5);
 	surface = code % 32;
 	int motion = code / 32;
+	model_at = VERTEX;
+	int dents = (lights / 32) & 3;
+	if (dents > 1 && motion == 0 && VERTEX.y > 0.45) {
+		// by place alone, so faces that share a corner stay together
+		vec3 cell = VERTEX * 3.1;
+		VERTEX += (vec3(hash(cell), hash(cell + 7.0), hash(cell + 13.0)) - 0.5) * 0.07 * float(dents - 1);
+	}
 	if (motion != 0) {
 		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
 		vec3 p = VERTEX - pivot;
@@ -51,6 +63,14 @@ void fragment() {
 	vec3 color = COLOR.rgb;
 	if (surface == 0) {
 		color *= paint;
+	}
+	int dents = (lights / 32) & 3;
+	// thin short scratches along the body, more of them with more damage
+	if (dents > 0 && surface == 0 && hash(model_at * vec3(30.0, 45.0, 6.0)) > 1.0 - 0.025 * float(dents)) {
+		color = mix(color, vec3(0.45, 0.44, 0.42), 0.8);
+	}
+	if (has(128)) {
+		color = vec3(0.09, 0.08, 0.075) * (0.7 + 0.6 * hash(model_at * 5.0));
 	}
 	vec3 albedo = pow(color, vec3(2.2));
 	float glow = 0.0;

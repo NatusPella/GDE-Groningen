@@ -49,6 +49,7 @@ public partial class Main
         AddChild(_policeView = new PoliceView());
         _people = CharacterRenderer.Create();
         AddChild(_people);
+        SetupStreet();
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
         AddChild(_countrysideView);
@@ -88,8 +89,8 @@ public partial class Main
         foreach (var v in _session.Vehicles.Vehicles)
         {
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
-            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading, v.Spec.Id == "mug" ? OwnPaint : Models.DefaultPaint(v.Spec), v.Speed,
-                (float)v.Steer, v.Driver is null ? VehicleLights.Off : VehicleLights.None, two && v.Driver is not null);
+            _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
+                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v), two && v.Driver is not null, v.Tuning);
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
@@ -98,6 +99,7 @@ public partial class Main
             _people.Set(w.Id.Value, Grounded(new WorldPos(w.X, w.Y)), w.Heading, w.Speed, w.LookSeed, w.Age, CharacterRenderer.ActionOf(w));
         }
         _cityView?.AddActors(_people, Grounded);
+        _street.FillActors(_people);
         _servicesView?.OnTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
     }
@@ -132,6 +134,7 @@ public partial class Main
         _countrysideView.Day = _session.Clock.Day;
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
+        DrawStreet();
         DrawModules(delta, blend);
 
         if (_thunderIn >= 0 && (_thunderIn -= delta) < 0) _audio?.Thunder(_thunderDistance);
