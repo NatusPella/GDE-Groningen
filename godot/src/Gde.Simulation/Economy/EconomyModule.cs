@@ -20,6 +20,9 @@ public sealed class EconomyModule
         Moments = new CareerMomentSystem(Career);
         Choices = new CareerChoiceSystem(Career);
         Policy = new PolicySystem(Wallet);
+        Care = new ParcelCareSystem(Property, Wallet);
+        Partnership = new PartnershipSystem(Wallet);
+        (Farm.Partners, Farm.Yield) = (Partnership, Care.Yield);
         Jobs.Bonus = player => (Home.SpotOf(player, "bureau") is null ? 1 : HomeSystem.DeskBonus)
             * (Policy.Has(player, PolicySystem.Subsidy) ? PolicySystem.SubsidyFactor : 1);
     }
@@ -37,6 +40,8 @@ public sealed class EconomyModule
     public CareerMomentSystem Moments { get; }
     public CareerChoiceSystem Choices { get; }
     public PolicySystem Policy { get; }
+    public ParcelCareSystem Care { get; }
+    public PartnershipSystem Partnership { get; }
 
     public static EconomyModule AddTo(Simulation simulation, EconomyCatalog catalog)
     {
@@ -53,6 +58,8 @@ public sealed class EconomyModule
         simulation.Add(m.Moments);
         simulation.Add(m.Choices);
         simulation.Add(m.Policy);
+        simulation.Add(m.Care);
+        simulation.Add(m.Partnership);
         return m;
     }
 }

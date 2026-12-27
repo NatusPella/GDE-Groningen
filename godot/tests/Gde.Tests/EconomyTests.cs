@@ -369,7 +369,7 @@ public static class EconomyTests
         w.Happen(new FarmWorkDone(One, field, 1));
         Check.Equal(1800L, w.Economy.Farm.ShedKg(One));
         w.Happen(new CropDelivered(One, 1));
-        Check.Equal(344L + 468, w.Money(One));            // 1800 kg x 0.26
+        Check.Equal(344L + EconomyMath.Round(1800 * w.Economy.Farm.Price("aardappelen", w.Sim.TickCount)), w.Money(One));   // the price of that day
         Check.Equal(0L, w.Economy.Farm.ShedKg(One));
     }
 
