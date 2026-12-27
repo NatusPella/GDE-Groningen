@@ -10,7 +10,7 @@
   "ui.loading": "De stad wordt geladen…",
   "ui.enter": "{action:foot_interact}: instappen",
   "ui.exit": "{action:vehicle_interact}: uitstappen",
-  "ui.help_foot": "{WASD} lopen · {action:foot_run} rennen · {action:map_toggle} kaart · {action:phone_toggle} telefoon · {action:dialogue_skip} overslaan · {action:pause} menu",
+  "ui.help_foot": "{WASD} lopen · {action:foot_run} rennen · {action:foot_talk} groeten · {action:map_toggle} kaart · {action:phone_toggle} telefoon · {action:dialogue_skip} overslaan · {action:pause} menu",
   "ui.help_drive": "{action:vehicle_gas} {action:vehicle_left} {action:vehicle_brake} {action:vehicle_right} rijden · {action:vehicle_handbrake} remmen · {action:vehicle_horn} claxon · {action:vehicle_radio_prev}/{action:vehicle_radio_next} zender · {action:map_toggle} kaart · {action:phone_toggle} telefoon · {action:pause} menu",
   "ui.speed": "{0} km/u",
   "ui.start_mission": "{action:foot_use}: missie starten",

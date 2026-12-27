@@ -1,6 +1,7 @@
 using Gde.Core;
 using Gde.Economy;
 using Gde.Environment;
+using Gde.Pedestrians;
 using Gde.Net;
 using Gde.Places;
 using Gde.Story;
@@ -49,6 +50,7 @@ public partial class Main
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && _interiors!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
+        else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
         else if (Is("dialogue_skip")) _director?.Skip();
         else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
         else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);

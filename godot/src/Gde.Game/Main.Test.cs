@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
-/// (menu:tab/part, sheet:closet|barber|clothes|business|farm|career|album|errands, counter:shop or counter:garage, rebind, map, door, host, vote, activity:padel); --at=x,y starts on foot there; --hour=h moves the
+/// (menu:tab/part, sheet:closet|barber|clothes|business|farm|career|album|errands|pets, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --hour=h moves the
 /// clock; --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen.
 /// </summary>
 public partial class Main
@@ -105,7 +105,7 @@ public partial class Main
                 Open(name switch
                 {
                     "closet" => _closetPages, "barber" => _barberPages, "clothes" => _clothesPages, "business" => _businessPages,
-                    "farm" => _farmPages, "career" => _careerPages, "errands" => _errandPages, _ => _achievementPages,
+                    "farm" => _farmPages, "career" => _careerPages, "pets" => _petPages, "errands" => _errandPages, _ => _achievementPages,
                 });
                 break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
@@ -116,6 +116,8 @@ public partial class Main
                 _activities.Start(name);
                 break;
             case "door": GoToDoor(); break;
+            case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;
+            case "mugging": _session.Muggings.Force(Me); break;
             case "host": _lan!.Host("Tester"); break;
             // a second seat and a question, to see the panel with nobody else around
             case "vote": _lan!.Session.Simulation.Publish(new Gde.Net.VoteOpened(1, Gde.Net.VoteKind.Group, new(2), default, "travel:w", 30)); break;

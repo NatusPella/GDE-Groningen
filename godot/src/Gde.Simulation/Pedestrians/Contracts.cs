@@ -12,6 +12,8 @@ public interface IPedestrianEnvironment
     int Day { get; }
     double Wetness { get; }
     SkyKind Sky { get; }
+    /// <summary>Whether this player made the neighbourhood here theirs: people greet them as its mayor.</summary>
+    bool Conquered(PlayerId player, WorldPos where) => false;
 }
 
 public sealed class PedestrianEnvironment : IPedestrianEnvironment
