@@ -14,8 +14,8 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
 
     /// <summary>How many tiles are read at once: enough to be in before a car gets there, few enough to leave cores for the game.</summary>
     private const int TerrainReads = 3;
-    // a tile is about 7 MB of managed memory, so what was driven past goes soon
-    private const int KeptTiles = 40;
+    // a tile in the city is about 7 MB of managed memory; enough for four players far apart, and a farm or depot they keep going back to
+    private const int KeptTiles = 80;
     // a query takes the tiles around its own point, and the street asks for spots up to a few hundred metres off
     private const double PrefetchReach = 1300;
     private readonly WorldPos[] _keep = new WorldPos[64];
