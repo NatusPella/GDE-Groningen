@@ -28,7 +28,7 @@ public sealed class MenuModel
             new("woningen", "woningen"), new("club", "club"), new("tekoop")]),
         new("spullen", [new("bij_je"), new("kleding"), new("garage")]),
         new("samen", [new("samen"), new("spelers"), new("uitnodigen"), new("sessie")]),
-        new("systeem", [new("opslaan"), new("instellingen"), new("besturing"), new("cheats"), new("over")]),
+        new("systeem", [new("opslaan"), new("instellingen"), new("besturing"), new("cheats", "cheats"), new("over")]),
     ];
 
     private readonly HashSet<string> _owned = [];
@@ -109,7 +109,7 @@ public sealed class MenuModel
             return tab == "samen" && part.Id == "samen" || tab == "systeem" && part.Id is "instellingen" or "besturing" or "over";
         if (tab == "samen") return part.Id == "samen" != _session;
         if (part.Own is null) return true;
-        return part.Own == "iets" ? _owned.Count > 0 : _owned.Contains(part.Own);
+        return part.Own == "iets" ? _owned.Any(o => o != "cheats") : _owned.Contains(part.Own);
     }
 
     private void Refresh()

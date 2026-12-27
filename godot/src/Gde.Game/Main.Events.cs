@@ -55,6 +55,9 @@ public partial class Main
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
                 break;
+            case CheatDone done when done.Player == Me:
+                _hud?.Say(done.Text.Id);
+                break;
             case StoryNotice notice when notice.Player == Me:
                 _hud?.Say(notice.Text.Id);
                 break;
@@ -83,9 +86,6 @@ public partial class Main
                 break;
             case AreaEntered { Level: AreaLevel.Neighbourhood, Area: { } area } entered when entered.Player == Me:
                 if (_session.PlaceCatalog.Area(area) is { } named) _hud?.SayText(T(named.Name.Id));
-                break;
-            case ItemBought bought when bought.Player == Me && (_shop?.Open ?? false):
-                _hud?.SayText(string.Format(T("ui.shop.bought"), T(_session.Economy.Catalog.Items.TryGetValue(bought.Item, out var item) ? item.Name : bought.Item)));
                 break;
         }
     }

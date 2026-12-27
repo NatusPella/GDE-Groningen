@@ -23,7 +23,7 @@ public sealed partial class InteriorController : Node3D
     private readonly PlayerId _me;
     private readonly List<InteriorView> _views = [];
     private readonly List<long> _near = [];
-    private readonly Label _prompt = Line(-150), _notice = Line(-190);
+    private readonly Label _prompt = Line(-250), _notice = Line(-290);
     private readonly ColorRect _bar = new() { Color = new Color(0, 0, 0, 0.6f), Size = new Vector2(400, 18), Visible = false };
     private readonly ColorRect _zone = new() { Color = new Color(0.2f, 0.7f, 0.3f) };
     private readonly ColorRect _ticker = new() { Color = Colors.White, Size = new Vector2(4, 18) };
@@ -49,11 +49,17 @@ public sealed partial class InteriorController : Node3D
         _bar.AddChild(_ticker);
     }
 
-    private static Label Line(float fromBottom) => new()
+    private static Label Line(float fromBottom)
     {
-        AnchorLeft = 0, AnchorRight = 1, AnchorTop = 1, AnchorBottom = 1, OffsetTop = fromBottom, OffsetBottom = fromBottom + 30,
-        HorizontalAlignment = HorizontalAlignment.Center,
-    };
+        var label = new Label
+        {
+            AnchorLeft = 0, AnchorRight = 1, AnchorTop = 1, AnchorBottom = 1, OffsetTop = fromBottom, OffsetBottom = fromBottom + 30,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        label.AddThemeConstantOverride("outline_size", 6);
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        return label;
+    }
 
     private InteriorPlan? Inside => _system.InsideOf(_me) is var id and not 0 ? _surroundings.Plan(id) : null;
 
@@ -184,7 +190,7 @@ public sealed partial class InteriorController : Node3D
         _bar.Visible = picking;
         if (picking)
         {
-            _bar.Position = new Vector2((GetViewport().GetVisibleRect().Size.X - _bar.Size.X) / 2, GetViewport().GetVisibleRect().Size.Y - 230);
+            _bar.Position = new Vector2((GetViewport().GetVisibleRect().Size.X - _bar.Size.X) / 2, GetViewport().GetVisibleRect().Size.Y - 330);
             _zone.Position = new Vector2((float)from * _bar.Size.X, 0);
             _zone.Size = new Vector2((float)(to - from) * _bar.Size.X, _bar.Size.Y);
             _ticker.Position = new Vector2((float)position * (_bar.Size.X - 4), 0);

@@ -54,6 +54,8 @@ public sealed partial class GameSession
     public CountrysideData CountrysideData { get; private set; } = null!;
     public CountrysideSystem Countryside { get; private set; } = null!;
     public VoteSystem Votes { get; private set; } = null!;
+    public VehicleDelivery Delivery { get; private set; } = null!;
+    public CheatSystem Cheating { get; private set; } = null!;
     public ImportedGames Imported { get; private set; } = null!;
 
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
@@ -71,7 +73,7 @@ public sealed partial class GameSession
         var buildings = Task.Run(() =>
         {
             var content = InteriorContent.Load(Data("interiors"));
-            return (content, BuildingIndex.Load(WorldDirectory, content, graph));
+            return (content, BuildingIndex.Load(WorldDirectory, content, graph, index));
         });
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
@@ -125,6 +127,11 @@ public sealed partial class GameSession
 
         Votes = new VoteSystem();
         Simulation.Add(Votes);
+
+        Delivery = new VehicleDelivery(Vehicles, World.Terrain!.IsWater);
+        Simulation.Add(Delivery);
+        Cheating = new CheatSystem(player => Story.IsDone(player, CheatSystem.UnlockStep), Map, Vehicles, Delivery);
+        Simulation.Add(Cheating);
 
         Transit = transit.GetAwaiter().GetResult();
         if (Transit is not null) AddTransit(dataDirectory, Transit);

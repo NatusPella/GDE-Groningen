@@ -61,7 +61,7 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_shop?.Open ?? false) || (_counter?.IsOpen ?? false) || (_director?.Filming ?? false);
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_director?.Filming ?? false);
 
     private void Simulate(double delta)
     {
@@ -175,13 +175,22 @@ public partial class Main
         var distance = _driving || OnTrain || OnBus ? 14f : 6f;
         var pitch = _manual ? _cameraPitch : 0.46;
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
-        var wanted = body + Vector3.Up * 1.2f + back * distance;
+        var wanted = body + Vector3.Up * 1.2f + back * Unblocked(back, distance);
         _camera.Position = _ready ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         // the camera never goes under the ground behind the player
         var floor = (float)_session.World.Terrain!.TerrainHeight(_camera.Position.X + _originX, _camera.Position.Z + _originY) + 0.5f;
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         _camera.LookAt(body + Vector3.Up * 1.5f);
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake();
+    }
+
+    // the camera comes closer rather than look from inside a building
+    private float Unblocked(Vector3 back, float distance)
+    {
+        if (!_manual) return distance;
+        var reach = distance;
+        while (reach > 2 && !_session.World.Clear(FocusX, FocusY, FocusX + back.X * reach, FocusY + back.Z * reach)) reach -= 0.5f;
+        return reach;
     }
 
     /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the message.</summary>

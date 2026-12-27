@@ -43,8 +43,10 @@ public partial class Main
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
     private SheetScreen? _sheet;
+    private RebindScreen? _rebind;
     private Control _sheets = null!;
-    private ChoiceMenu? _shop;
+    private ClothesShopPages _clothesPages = null!;
+    private ErrandPages _errandPages = null!;
     private StoryGuideView _guide = null!;
     private Notices? _notices;
     private BusinessPages _businessPages = null!;
@@ -126,6 +128,7 @@ public partial class Main
             ClockMinutes = () => _session.Clock.Hour * 60,
             ExtraSettings = () => _combat!.Settings(),
             Rebind = Rebind,
+            Owned = Owned,
         };
         Part(ui, "kaart", "ui.open.map", () => _nav!.OpenMap());
         Part(ui, "album", "progressui.title", () => Open(_achievementPages));
@@ -137,7 +140,9 @@ public partial class Main
         Part(ui, "winkels", "businessui.title", () => Open(_businessPages));
         Part(ui, "woningen", "businessui.title", () => Open(_businessPages));
         Part(ui, "kleding", "wardrobeui.closet.title", () => Open(_closetPages));
+        Part(ui, "club", "football.ui.title", () => Open(_careerPages));
         Part(ui, "garage", "shops.garage.title", () => OpenCounter(null));
+        MenuPages(ui);
         hud.AddMenu("ui.story.errands", ShowErrands);
         hud.AddMenu("ui.wait_night", WaitForNight);
         hud.Connect(ui);
@@ -158,8 +163,10 @@ public partial class Main
         var layer = new CanvasLayer { Layer = 9 };
         AddChild(layer);
         var screen = new RebindScreen(_input, _texts);
+        _rebind = screen;
         screen.Closed += () =>
         {
+            _rebind = null;
             layer.QueueFree();
             Input.MouseMode = Input.MouseModeEnum.Captured;
         };
@@ -210,8 +217,8 @@ public partial class Main
         AddChild(layer);
         layer.AddChild(_sheets = new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
         _sheets.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _shop = new ChoiceMenu { Layer = 4 };
-        AddChild(_shop);
+        _clothesPages = new ClothesShopPages(_session.Wardrobe, _session.Economy.Wallet, () => _session.Simulation.TickCount, Translate) { Me = Me };
+        _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close()) { Me = Me };
         _notices = new Notices(_session.ProgressCatalog, Translate) { Me = Me };
         AddChild(new NoticeView(_notices));
     }
@@ -241,7 +248,7 @@ public partial class Main
         _cameraYaw += lookYaw;
         _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, -0.1, 1.2);
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);
-        if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false) || (_shop?.Open ?? false);
+        if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _interiors!.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
@@ -249,7 +256,10 @@ public partial class Main
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
         _craft!.Refresh(Focus, _originX, _originY);
         _combat!.SlotKeys = Stage is not { Kind: StageKind.Choice };
-        _hud.Cover((_sheet?.Visible ?? false) || _counter.IsOpen || (_nav?.Capturing ?? false));
+        var screen = (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null;
+        _hud.Cover(screen || (_nav?.Capturing ?? false));
+        // the minimap would stick out from under a screen
+        if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen;
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
     }
 

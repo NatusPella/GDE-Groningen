@@ -44,7 +44,7 @@ public static class UiTheme
     private static Theme Build()
     {
         var theme = new Theme { DefaultFont = Body, DefaultFontSize = TextSize };
-        foreach (var type in new[] { "Label", "CheckButton", "LineEdit", "Button" })
+        foreach (var type in new[] { "Label", "CheckButton", "CheckBox", "LineEdit", "Button", "OptionButton", "PopupMenu" })
             theme.SetColor("font_color", type, Ink);
         theme.SetFont("font", "Button", Condensed);
         theme.SetFontSize("font_size", "Button", ButtonSize);
@@ -52,16 +52,22 @@ public static class UiTheme
         {
             theme.SetColor(state, "Button", Ink);
             theme.SetColor(state, "CheckButton", Ink);
+            theme.SetColor(state, "CheckBox", Ink);
+            theme.SetColor(state, "OptionButton", Ink);
         }
         theme.SetColor("font_disabled_color", "Button", new Color(Ink, 0.45f));
         theme.SetStylebox("normal", "Button", Sheet(Paper, 3));
         theme.SetStylebox("hover", "Button", Sheet(Yellow, 4));
         theme.SetStylebox("pressed", "Button", Sheet(Yellow, 0));
         theme.SetStylebox("disabled", "Button", Sheet(Paper, 0));
+        theme.SetStylebox("normal", "OptionButton", Sheet(Paper, 0));
+        theme.SetStylebox("hover", "OptionButton", Sheet(Yellow, 0));
+        theme.SetStylebox("pressed", "OptionButton", Sheet(Yellow, 0));
+        theme.SetStylebox("panel", "PopupMenu", Sheet(Paper, 4));
         var focus = Sheet(Colors.Transparent, 0);
         focus.BorderColor = Green;
         focus.SetBorderWidthAll(4);
-        foreach (var type in new[] { "Button", "CheckButton", "LineEdit", "HSlider" })
+        foreach (var type in new[] { "Button", "CheckButton", "CheckBox", "OptionButton", "LineEdit", "HSlider" })
             theme.SetStylebox("focus", type, focus);
         theme.SetStylebox("normal", "LineEdit", Sheet(Paper, 0));
         theme.SetStylebox("panel", "PanelContainer", Sheet(Paper, 4));

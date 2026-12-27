@@ -22,14 +22,17 @@ public partial class RebindScreen : PanelContainer
         _texts = texts;
     }
 
+    public void EmitClosed() => Closed?.Invoke();
+
     private string T(string key) => _texts[new TextKey(key)];
 
     public override void _Ready()
     {
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 80);
+        Theme = UiTheme.Theme;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 60);
         var column = new VBoxContainer();
         AddChild(column);
-        column.AddChild(new Label { Text = T("input.screen.title") });
+        column.AddChild(UiTheme.Label(T("input.screen.title"), UiTheme.HeadingSize, true));
         _status = new Label();
         column.AddChild(_status);
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, FollowFocus = true };
@@ -59,6 +62,8 @@ public partial class RebindScreen : PanelContainer
             }
         }
 
+        var foot = UiTheme.Row();
+        column.AddChild(foot);
         var reset = new Button { Text = T("input.screen.reset") };
         reset.Pressed += () =>
         {
@@ -66,10 +71,10 @@ public partial class RebindScreen : PanelContainer
             _input.Apply();
             Refresh();
         };
-        column.AddChild(reset);
+        foot.AddChild(reset);
         var close = new Button { Text = T("input.screen.close") };
         close.Pressed += () => Closed?.Invoke();
-        column.AddChild(close);
+        foot.AddChild(close);
         Refresh();
         close.CallDeferred(Godot.Control.MethodName.GrabFocus);
     }

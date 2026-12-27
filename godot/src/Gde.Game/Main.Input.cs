@@ -32,18 +32,12 @@ public partial class Main
         }
         if (happened is InputEventKey { Echo: true }) return;
         // the map, the phone and the screens handle their own input while open
-        if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || _counter.IsOpen) return;
+        if ((_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null) return;
         if (_input.Pressed(happened, "pause"))
         {
-            if (_shop!.Open) _shop.Close();
-            else if (!_hud.MenuOpen) _hud.OpenMenu();
+            if (!_hud.MenuOpen) _hud.OpenMenu();
         }
         else if (_hud.MenuOpen) return;
-        else if (_shop!.Open)
-        {
-            if (happened is InputEventKey { Pressed: true } key) _shop.Press(key.PhysicalKeycode);
-            else if (_input.Pressed(happened, "menu_cancel")) _shop.Close();
-        }
         // the running activity also needs the releases, to charge a throw
         else if (!_activities!.HandleInput(happened)) Press(happened);
     }
@@ -124,26 +118,7 @@ public partial class Main
 
     private void WaitForNight() => Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, StoryFacts.NightFrom));
 
-    /// <summary>The optional steps the player has come by; picking a finished one does nothing.</summary>
-    private void ShowErrands()
-    {
-        var steps = _session.StoryContent.Steps;
-        var reached = _session.Story.CurrentStep(Me) is { } current ? _session.StoryContent.IndexOf(current.Id) : steps.Length;
-        var choices = new List<(string, Action)> { (T("ui.story.main"), () => Pick(null)) };
-        for (var i = 0; i < Math.Min(reached + 1, steps.Length); i++)
-        {
-            var step = steps[i];
-            if (step.Optional) choices.Add((T(new TextKey(step.Title)), () => Pick(step.Id)));
-        }
-        _shop!.Show(T("ui.story.errands"), T("ui.story.errands_footer"), choices);
-        Input.MouseMode = Input.MouseModeEnum.Captured;
-    }
-
-    private void Pick(string? step)
-    {
-        Send(new PickStoryStep(Me, step));
-        _shop!.Close();
-    }
+    private void ShowErrands() => Open(_errandPages);
 
     private Vehicle? NearVehicle
     {
@@ -175,31 +150,13 @@ public partial class Main
     private (string, Action)? ShopAction(string shop)
     {
         if (shop == "spuit") return Respray();
-        if (shop == "kapper") return (string.Format(T("ui.shop.open"), T("economy.shop.kapper.name")), () => Open(_barberPages));
-        if (shop is not ("kleding" or "kapper") && _session.Economy.Catalog.Shops.TryGetValue(shop, out var counter))
-            return (string.Format(T("ui.shop.open"), T(counter.Name)), () => OpenCounter(shop));
-        var goods = Goods(shop).ToList();
-        if (goods.Count == 0) return null;
-        var name = T($"economy.shop.{shop}.name");
-        return (string.Format(T("ui.shop.open"), name), () => _shop!.Show(name, T("ui.shop.footer"), goods));
-    }
-
-    private IEnumerable<(string Line, Action Chosen)> Goods(string shop)
-    {
-        var catalog = _session.Economy.Catalog;
-        foreach (var item in catalog.Items.Values)
-            if (item.Shops.Contains(shop))
-                yield return (string.Format(T("ui.shop.line"), T(item.Name), item.Price), () => Send(new BuyCommand(Me, shop, item.Id)));
-        foreach (var vehicle in catalog.Vehicles.Values)
-            if (vehicle.Shop == shop)
-                yield return (string.Format(T("ui.shop.line"), T(vehicle.Name), vehicle.Price), () => Send(new BuyCommand(Me, shop, vehicle.Id)));
-        if (shop != "kleding") yield break;
-        var wardrobe = _session.Wardrobe;
-        foreach (var piece in wardrobe.Stock(shop))
+        if (!_session.Economy.Catalog.Shops.TryGetValue(shop, out var counter)) return null;
+        Action open = shop switch
         {
-            if (wardrobe.Catalog.Parse(piece) is not { } parsed) continue;
-            var label = $"{T(parsed.Item.Name)} ({T($"wardrobe.color.{parsed.Color}")})";
-            yield return (string.Format(T("ui.shop.line"), label, wardrobe.Price(piece, shop)), () => Send(new BuyClothesCommand(Me, shop, [piece])));
-        }
+            "kapper" => () => Open(_barberPages),
+            "kleding" => () => Open(_clothesPages),
+            _ => () => OpenCounter(shop),
+        };
+        return (string.Format(T("ui.shop.open"), T(counter.Name)), open);
     }
 }

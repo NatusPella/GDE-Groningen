@@ -8,7 +8,7 @@ namespace Gde.Game;
 
 /// <summary>
 /// The game scene. User arguments (after --): --data=dir, --world=dir, --bench=seconds, --report=file, --speed=m/s,
-/// --quality=laag|middel|hoog|ultra, --import=file (a JavaScript save), --host, --join=code, --address=ip, --name=text.
+/// --quality=laag|middel|hoog|ultra, --cheats, --import=file (a JavaScript save), --host, --join=code, --address=ip, --name=text.
 /// Test arguments are in Main.Test.cs. Without --bench or --shots: the playable game. The parts are in the Main.*.cs files.
 /// </summary>
 public partial class Main : Node3D
@@ -46,6 +46,7 @@ public partial class Main : Node3D
         var world = args.GetValueOrDefault("--world") ?? ProjectSettings.GlobalizePath("res://../../data/world");
         _session = new GameSession(world, ProjectSettings.GlobalizePath("res://../../data-src"), ProjectSettings.GlobalizePath("user://saves"));
         _session.Simulation.Join(Me, "speler");
+        _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args);
         SetupModules();
         // --hud shows the HUD in a screenshot run, to check it on screen
