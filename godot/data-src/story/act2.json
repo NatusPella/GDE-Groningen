@@ -67,7 +67,8 @@
      "kind": "signal",
      "signal": "boarded:M09",
      "count": 1,
-     "label": "story.M09.stage1.label"
+     "label": "story.M09.stage1.label",
+     "say": "story.M09.stage1.say"
     },
     {
      "kind": "goto",
@@ -80,7 +81,9 @@
      "cues": [
       "M09.2"
      ],
-     "mode": "vehicle"
+     "mode": "vehicle",
+     "say": "story.M09.stage2.say",
+     "card": {}
     },
     {
      "kind": "goto",
@@ -93,7 +96,8 @@
      "cues": [
       "M09.2"
      ],
-     "mode": "vehicle"
+     "mode": "vehicle",
+     "say": "story.M09.stage3.say"
     },
     {
      "kind": "goto",
@@ -107,7 +111,8 @@
       "M09.3"
      ],
      "mode": "vehicle",
-     "stop": 1
+     "stop": 1,
+     "say": "story.M09.stage4.say"
     }
    ],
    "outro": [
@@ -764,7 +769,8 @@
      "kind": "signal",
      "signal": "boarded:M10",
      "count": 1,
-     "label": "story.M10.stage1.label"
+     "label": "story.M10.stage1.label",
+     "say": "story.M10.stage1.say"
     },
     {
      "kind": "goto",
@@ -784,6 +790,8 @@
       }
      ],
      "mode": "vehicle",
+     "say": "story.M10.stage2.say",
+     "card": {},
      "pursuer": {
       "behind": 40,
       "cruise": 15,
@@ -807,6 +815,7 @@
       }
      ],
      "mode": "vehicle",
+     "say": "story.M10.stage3.say",
      "pursuer": {
       "behind": 40,
       "cruise": 15,
@@ -834,7 +843,8 @@
      "label": "story.M10.stage5.label",
      "cues": [
       "M10.3:4-5"
-     ]
+     ],
+     "say": "story.M10.stage5.say"
     }
    ],
    "outro": [],
@@ -2756,6 +2766,7 @@
     "y": 406.06,
     "radius": 5
    },
+   "handBack": "story.M07.handBack",
    "lateJoin": "open",
    "stages": [
     {
@@ -2768,7 +2779,8 @@
      "kind": "signal",
      "signal": "boarded:M07",
      "count": 1,
-     "label": "story.M07.stage1.label"
+     "label": "story.M07.stage1.label",
+     "say": "story.M07.stage1.say"
     },
     {
      "kind": "signal",
@@ -2780,13 +2792,16 @@
        "signal": "lost:M07",
        "reason": "story.M07.stage2.fail0"
       }
-     ]
+     ],
+     "say": "story.M07.stage2.say",
+     "card": {}
     },
     {
      "kind": "signal",
      "signal": "boarded:M07",
      "count": 1,
-     "label": "story.M07.stage3.label"
+     "label": "story.M07.stage3.label",
+     "say": "story.M07.stage3.say"
     },
     {
      "kind": "goto",
@@ -2800,7 +2815,8 @@
       "M07.2"
      ],
      "mode": "vehicle",
-     "stop": 1
+     "stop": 1,
+     "say": "story.M07.stage4.say"
     }
    ],
    "outro": [
@@ -2875,7 +2891,9 @@
      "label": "story.M08.stage1.label",
      "cues": [
       "M08.2"
-     ]
+     ],
+     "card": {},
+     "say": "story.M08.stage1.say"
     }
    ],
    "outro": [
@@ -3316,7 +3334,8 @@
      "signal": "boarded:M11",
      "count": 1,
      "label": "story.M11.stage1.label",
-     "mode": "boat"
+     "mode": "boat",
+     "say": "story.M11.stage1.say"
     },
     {
      "kind": "signal",
@@ -3331,7 +3350,9 @@
        "signal": "lost:M11",
        "reason": "story.M11.stage2.fail0"
       }
-     ]
+     ],
+     "say": "story.M11.stage2.say",
+     "card": {}
     },
     {
      "kind": "scene",
@@ -3351,7 +3372,8 @@
      "cues": [
       "M11.4"
      ],
-     "mode": "boat"
+     "mode": "boat",
+     "say": "story.M11.stage4.say"
     },
     {
      "kind": "scene",
@@ -3388,6 +3410,12 @@
       }
      ],
      "mode": "foot",
+     "say": "story.M11.stage7.say",
+     "ticks": [
+      "story.M11.stage7.tick0",
+      "story.M11.stage7.tick1"
+     ],
+     "card": {},
      "light": {
       "x": 706,
       "y": -24046,
@@ -3417,6 +3445,10 @@
       }
      ],
      "mode": "foot",
+     "ticks": [
+      "story.M11.stage8.tick0",
+      "story.M11.stage8.tick1"
+     ],
      "light": {
       "x": 706,
       "y": -24046,
@@ -3449,6 +3481,10 @@
       }
      ],
      "mode": "foot",
+     "ticks": [
+      "story.M11.stage9.tick0",
+      "story.M11.stage9.tick1"
+     ],
      "light": {
       "x": 706,
       "y": -24046,
@@ -3480,6 +3516,7 @@
       }
      ],
      "mode": "foot",
+     "say": "story.M11.stage10.say",
      "light": {
       "x": 706,
       "y": -24046,

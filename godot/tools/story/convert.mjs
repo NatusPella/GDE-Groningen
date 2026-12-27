@@ -4,7 +4,7 @@
 // place in the story ("order"), so an act that is missing leaves a gap that the story walks over.
 import fs from 'node:fs';
 import { missions } from './missions.mjs';
-import { fromDefs } from './defs.mjs';
+import { fromDefs, extras } from './defs.mjs';
 
 // the parts of the JavaScript story arc per act
 const ACTS = { 1: 'kop', 2: 'romp', 3: 'staart', 4: 'zuid', 5: 'ontzet', 6: 'nazomer' };
@@ -65,7 +65,9 @@ function missionStages(id, m) {
     const { inline, inlineCue, ...out } = stage;
     if (inline) out.scenes = [inlineScene(`${id}:stage${i}`, inline)];
     if (inlineCue) out.cues = [...(out.cues || []), inlineScene(`${id}:stage${i}`, inlineCue)];
-    for (const field of ['label', 'reason', 'question', 'timeUp', 'hitText']) if (stage[field]) out[field] = key(`${k}.${field}`, stage[field]);
+    if (stage.ticks) out.ticks = stage.ticks.map((t, n) => key(`${k}.tick${n}`, t));
+    if (stage.card) out.card = Object.fromEntries(Object.entries(stage.card).map(([f, v]) => [f, key(`${k}.card.${f}`, v)]));
+    for (const field of ['label', 'reason', 'question', 'timeUp', 'hitText', 'say']) if (stage[field]) out[field] = key(`${k}.${field}`, stage[field]);
     if (stage.options) {
       out.options = stage.options.map((o, n) => {
         const [label, reply, extra] = Array.isArray(o) ? [o[0], o[1], {}] : [o.label, o.reply, o];
@@ -129,8 +131,18 @@ function convertStep(s, order, sceneIds) {
   if (s.minReward) out.minReward = s.minReward;
   if (mission) {
     const def = authored[s.id] ?? fromDefs(s);
+    if (authored[s.id]) {
+      // the hand-taken stages of act 1 get the instructions of the JavaScript definition
+      const more = extras(s.title);
+      for (const t of def.stages) Object.assign(t, Object.fromEntries(Object.entries(more.byLabel.get(t.label) || {}).filter(([, v]) => v)));
+      const opening = def.stages.find((t) => t.kind !== 'scene');
+      if (opening && !opening.card && more.card) opening.card = more.card;
+      if (opening && !opening.say && more.say) opening.say = more.say;
+      if (more.handBack) def.handBack = more.handBack;
+    }
     const { stages, outro, fails: failing, timeUp, window, ...rest } = def;
     Object.assign(out, rest, { stages: missionStages(s.id, def), outro });
+    if (def.handBack) out.handBack = key(`story.${s.id}.handBack`, def.handBack);
     if (MEDALS[s.id]) out.medal = MEDALS[s.id];
     if (timeUp) out.timeUp = key(`story.${s.id}.timeUp`, timeUp);
     if (failing) out.fails = fails(`story.${s.id}`, failing);

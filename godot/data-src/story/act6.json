@@ -32,7 +32,16 @@
      },
      "seconds": 9,
      "label": "story.M27.stage1.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M27.stage1.say",
+     "ticks": [
+      "story.M27.stage1.tick0",
+      "story.M27.stage1.tick1"
+     ],
+     "card": {
+      "goal": "story.M27.stage1.card.goal",
+      "outcome": "story.M27.stage1.card.outcome"
+     }
     },
     {
      "kind": "hold",
@@ -43,7 +52,16 @@
      },
      "seconds": 9,
      "label": "story.M27.stage2.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M27.stage2.say",
+     "ticks": [
+      "story.M27.stage2.tick0",
+      "story.M27.stage2.tick1"
+     ],
+     "card": {
+      "goal": "story.M27.stage2.card.goal",
+      "outcome": "story.M27.stage2.card.outcome"
+     }
     },
     {
      "kind": "scene",
@@ -56,7 +74,8 @@
      "kind": "signal",
      "signal": "timing:M27",
      "count": 3,
-     "label": "story.M27.stage4.label"
+     "label": "story.M27.stage4.label",
+     "say": "story.M27.stage4.say"
     },
     {
      "kind": "goto",
@@ -67,7 +86,12 @@
      },
      "label": "story.M27.stage5.label",
      "mode": "foot",
-     "stop": 0.6
+     "stop": 0.6,
+     "say": "story.M27.stage5.say",
+     "card": {
+      "goal": "story.M27.stage5.card.goal",
+      "outcome": "story.M27.stage5.card.outcome"
+     }
     }
    ],
    "outro": [
@@ -106,7 +130,8 @@
      "kind": "signal",
      "signal": "boarded:M28",
      "count": 1,
-     "label": "story.M28.stage1.label"
+     "label": "story.M28.stage1.label",
+     "say": "story.M28.stage1.say"
     },
     {
      "kind": "goto",
@@ -120,7 +145,12 @@
       "M28.2"
      ],
      "mode": "vehicle",
-     "stop": 1
+     "stop": 1,
+     "say": "story.M28.stage2.say",
+     "card": {
+      "goal": "story.M28.stage2.card.goal",
+      "outcome": "story.M28.stage2.card.outcome"
+     }
     }
    ],
    "outro": [
@@ -177,7 +207,16 @@
      },
      "seconds": 9,
      "label": "story.M29.stage1.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M29.stage1.say",
+     "ticks": [
+      "story.M29.stage1.tick0",
+      "story.M29.stage1.tick1"
+     ],
+     "card": {
+      "goal": "story.M29.stage1.card.goal",
+      "outcome": "story.M29.stage1.card.outcome"
+     }
     },
     {
      "kind": "choice",
@@ -214,7 +253,12 @@
      },
      "label": "story.M29.stage4.label",
      "mode": "foot",
-     "stop": 0.8
+     "stop": 0.8,
+     "say": "story.M29.stage4.say",
+     "card": {
+      "goal": "story.M29.stage4.card.goal",
+      "outcome": "story.M29.stage4.card.outcome"
+     }
     }
    ],
    "outro": [
@@ -279,7 +323,12 @@
       "radius": 10
      },
      "label": "story.M30.stage1.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M30.stage1.say",
+     "card": {
+      "goal": "story.M30.stage1.card.goal",
+      "outcome": "story.M30.stage1.card.outcome"
+     }
     },
     {
      "kind": "scene",
@@ -296,7 +345,11 @@
       "radius": 7
      },
      "label": "story.M30.stage3.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M30.stage3.say",
+     "card": {
+      "goal": "story.M30.stage3.card.goal"
+     }
     },
     {
      "kind": "scene",
@@ -313,7 +366,12 @@
       "radius": 9
      },
      "label": "story.M30.stage5.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M30.stage5.say",
+     "card": {
+      "goal": "story.M30.stage5.card.goal",
+      "outcome": "story.M30.stage5.card.outcome"
+     }
     },
     {
      "kind": "hold",
@@ -328,6 +386,14 @@
       "M30.4:0-1"
      ],
      "mode": "foot",
+     "say": "story.M30.stage6.say",
+     "ticks": [
+      "story.M30.stage6.tick0",
+      "story.M30.stage6.tick1"
+     ],
+     "card": {
+      "goal": "story.M30.stage6.card.goal"
+     },
      "fireworks": {
       "everyMin": 2.6,
       "everyMax": 4.2,
@@ -344,7 +410,11 @@
       "radius": 9
      },
      "label": "story.M30.stage7.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M30.stage7.say",
+     "card": {
+      "goal": "story.M30.stage7.card.goal"
+     }
     },
     {
      "kind": "hold",
@@ -359,6 +429,14 @@
       "M30.4:1-2"
      ],
      "mode": "foot",
+     "say": "story.M30.stage8.say",
+     "ticks": [
+      "story.M30.stage8.tick0",
+      "story.M30.stage8.tick1"
+     ],
+     "card": {
+      "goal": "story.M30.stage8.card.goal"
+     },
      "fireworks": {
       "everyMin": 2.4,
       "everyMax": 4,
@@ -375,7 +453,11 @@
       "radius": 9
      },
      "label": "story.M30.stage9.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M30.stage9.say",
+     "card": {
+      "goal": "story.M30.stage9.card.goal"
+     }
     },
     {
      "kind": "hold",
@@ -390,6 +472,14 @@
       "M30.4:2-"
      ],
      "mode": "foot",
+     "say": "story.M30.stage10.say",
+     "ticks": [
+      "story.M30.stage10.tick0",
+      "story.M30.stage10.tick1"
+     ],
+     "card": {
+      "goal": "story.M30.stage10.card.goal"
+     },
      "fireworks": {
       "everyMin": 2.2,
       "everyMax": 3.8,
@@ -408,7 +498,13 @@
      "timeLimit": 90,
      "timeUp": "story.M30.stage11.timeUp",
      "label": "story.M30.stage11.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M30.stage11.say",
+     "card": {
+      "goal": "story.M30.stage11.card.goal",
+      "pressure": "story.M30.stage11.card.pressure",
+      "outcome": "story.M30.stage11.card.outcome"
+     }
     },
     {
      "kind": "scene",
@@ -426,7 +522,12 @@
      },
      "label": "story.M30.stage13.label",
      "mode": "foot",
-     "stop": 0.8
+     "stop": 0.8,
+     "say": "story.M30.stage13.say",
+     "card": {
+      "goal": "story.M30.stage13.card.goal",
+      "outcome": "story.M30.stage13.card.outcome"
+     }
     }
    ],
    "outro": [

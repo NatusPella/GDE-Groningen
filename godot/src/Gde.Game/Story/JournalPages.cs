@@ -27,6 +27,7 @@ public sealed class JournalPages(StorySystem story, StoryContent content, Func<T
             if (story.IsDone(Me, content.Steps[i].Id))
             {
                 Entry(sheet, content.Steps[i]);
+                if (content.Steps[i].Done is { } done) sheet.Line(T(done));
                 count++;
             }
         if (count == 0) sheet.Line(T("story.ui.nothing"));

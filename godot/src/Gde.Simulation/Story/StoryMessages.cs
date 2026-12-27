@@ -47,7 +47,8 @@ public sealed record SceneCued(PlayerId Player, string Scene) : IEvent;
 
 public sealed record StoryMessage(PlayerId Player, TextKey From, TextKey Text) : IEvent;
 
-public sealed record StageStarted(PlayerId Player, string Step, int Stage, TextKey? Label) : IEvent;
+public sealed record StageStarted(PlayerId Player, string Step, int Stage, TextKey? Label, TextKey? Say = null,
+    TextKey? Goal = null, TextKey? Pressure = null, TextKey? Outcome = null) : IEvent;
 
 /// <summary>The story put the player somewhere else; whoever drives the player's position has to follow.</summary>
 public sealed record StoryCarried(PlayerId Player, WorldPos To) : IEvent;
@@ -57,7 +58,8 @@ public sealed record ChoiceMade(PlayerId Player, TextKey Reply) : IEvent;
 /// <summary><see cref="Spoiler"/>: the invited player has not reached this mission in their own story.</summary>
 public sealed record MissionInvited(PlayerId Player, int Mission, string Step, PlayerId From, bool Spoiler) : IEvent;
 
-public sealed record StepCompleted(PlayerId Player, string Step, long Reward) : IEvent;
+/// <summary><see cref="Done"/>: what the story says about the finished step; <see cref="HandBack"/> about the vehicle.</summary>
+public sealed record StepCompleted(PlayerId Player, string Step, long Reward, TextKey? Done = null, TextKey? HandBack = null) : IEvent;
 
 public sealed record MissionFailed(PlayerId Player, string Step, TextKey? Reason = null) : IEvent;
 

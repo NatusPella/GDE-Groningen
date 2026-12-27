@@ -333,7 +333,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private static void Announce(StoryRun run, PlayerId player, SimContext context)
     {
         var stage = run.Current;
-        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, stage.Label is { } label ? new TextKey(label) : null));
+        static TextKey? Key(string? id) => id is null ? null : new TextKey(id);
+        context.Publish(new StageStarted(player, run.Step.Id, run.Stage, Key(stage.Label), Key(stage.Say),
+            Key(stage.Card?.Goal), Key(stage.Card?.Pressure), Key(stage.Card?.Outcome)));
         foreach (var scene in run.Playing) context.Publish(new SceneCued(player, scene));
         foreach (var scene in stage.Cues) context.Publish(new SceneCued(player, scene));
     }
@@ -409,7 +411,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             var paid = p.Done.Add(step.Id) ? (long)Math.Round(reward * (RewardScale?.Invoke(id) ?? 1), MidpointRounding.AwayFromZero) : 0;
             p.Next = -1;
             if (paid > 0) wallet.Earn(id, paid, new TextKey(step.Title), context);
-            context.Publish(new StepCompleted(id, step.Id, paid));
+            context.Publish(new StepCompleted(id, step.Id, paid, step.Done is { } done ? new TextKey(done) : null,
+                step.HandBack is { } back ? new TextKey(back) : null));
             foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));
             Cue(step, CueWhen.After, id, context);
         }
@@ -474,7 +477,10 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 Arrive(run, stage, context);
                 break;
             case StageKind.Hold:
-                if (AnyWorking(run, stage.At!, context) && (run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
+                if (!AnyWorking(run, stage.At!, context)) break;
+                var before = run.Held;
+                if ((run.Held += context.Delta) >= stage.Seconds) NextStage(run, context);
+                else Ticked(run, stage, before, context);
                 break;
             case StageKind.Route:
                 var point = stage.Points[run.Count];
@@ -483,6 +489,15 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
                 if (++run.Count == stage.Points.Length) NextStage(run, context);
                 break;
         }
+    }
+
+    // a line at each third of the wait (missions.js hold ticks)
+    private static void Ticked(StoryRun run, StageDef stage, double before, SimContext context)
+    {
+        if (stage.Ticks.Length == 0) return;
+        var third = (int)(run.Held / stage.Seconds * 3);
+        if (third == (int)(before / stage.Seconds * 3) || third is < 1 or > 2 || third > stage.Ticks.Length) return;
+        foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(stage.Ticks[third - 1])));
     }
 
     private bool AnyHas(StoryRun run, string? fact)

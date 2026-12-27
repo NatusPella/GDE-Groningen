@@ -76,6 +76,17 @@ public static class GuestStoryTests
                     Walk(vehicle.X, vehicle.Y);
                     Send(new Gde.Vehicles.EnterVehicle(Guest, id, 0), 1);
                     break;
+                case StageKind.Goto when stage.Mode == StageMode.Boat && described && Guide.Vehicle is { } boat
+                    && Table.Game.Vehicles.Find(boat) is { } hull:
+                    if (hull.SeatOf(Guest) < 0)
+                    {
+                        Walk(hull.X, hull.Y);
+                        Send(new Gde.Vehicles.EnterVehicle(Guest, boat, 0), 1);
+                    }
+                    // the test world has no water to steer on: the boat is put at the quay
+                    else (hull.X, hull.Y) = (stage.At!.X, stage.At.Y);
+                    Table.Run(1);
+                    break;
                 default:
                     Check.That(stage.At is not null, $"{run.Step.Id}:{run.Stage}: the guest is shown nothing to do");
                     Walk(stage.At!.X, stage.At.Y, 1);

@@ -31,6 +31,8 @@ public sealed record WatchDef(int Guards, int Cameras);
 /// <summary>Fragile cargo in the mission vehicle from stage <see cref="From"/> on (game/js/missions.js updateEggs).</summary>
 public sealed record EggsDef(int From, int Count, double FailAt, double RoughSpeed, double RoughPer);
 
+public sealed record CardDef(string? Goal = null, string? Pressure = null, string? Outcome = null);
+
 /// <summary>Medal times of a mission (game/js/achievements.js MISSION_GOALS) and its extra goal.</summary>
 public sealed record MedalDef(string Record, double Gold, double Silver, int Wanted);
 
@@ -98,6 +100,12 @@ public sealed record StageDef
     public LightDef? Light { get; init; }
     public FireworksDef? Fireworks { get; init; }
     public WatchDef? Watch { get; init; }
+    /// <summary>What to do, said on entering the stage (the missions' <c>say</c> lines).</summary>
+    public string? Say { get; init; }
+    /// <summary>Lines that tell how far a hold is, at each third.</summary>
+    public string[] Ticks { get; init; } = [];
+    /// <summary>The explanation card: the goal, what presses and what happens when it goes wrong.</summary>
+    public CardDef? Card { get; init; }
     /// <summary>Shown when a shell hits.</summary>
     public string? HitText { get; init; }
 }
@@ -129,6 +137,8 @@ public sealed record StepDef
     public WindowDef? Window { get; init; }
     public LateJoin LateJoin { get; init; }
     public bool Checkpoints { get; init; } = true;
+    /// <summary>Said when the mission vehicle is handed back after the mission.</summary>
+    public string? HandBack { get; init; }
     public EggsDef? Eggs { get; init; }
     public MedalDef? Medal { get; init; }
     public string[] Requires { get; init; } = [];
@@ -230,6 +240,7 @@ public sealed class StoryContent
             foreach (var m in step.Messages) { Text(id, m.From); Text(id, m.Text); }
             Refs(id, step.Outro);
             Text(id, step.TimeUp);
+            Text(id, step.HandBack);
             foreach (var f in step.Fails) Text(id, f.Reason);
             if (step.Window is { } w)
             {
@@ -255,6 +266,9 @@ public sealed class StoryContent
                 Refs(where, stage.ScenesByTag.Select(c => c.Scene));
                 Text(where, stage.TimeUp);
                 Text(where, stage.HitText);
+                Text(where, stage.Say);
+                foreach (var tick in stage.Ticks) Text(where, tick);
+                if (stage.Card is { } card) { Text(where, card.Goal); Text(where, card.Pressure); Text(where, card.Outcome); }
                 Need(stage.Fireworks is null || stage.Kind == StageKind.Hold, "fireworks outside a hold stage");
                 foreach (var f in stage.Fails) Text(where, f.Reason);
                 var complete = stage.Kind switch

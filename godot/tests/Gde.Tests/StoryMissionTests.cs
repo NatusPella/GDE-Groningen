@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Ui;
 using Gde.Combat;
 using Gde.Progress;
 using Gde.Story;
@@ -334,6 +335,49 @@ public static class StoryMissionTests
         }
         Check.Equal("good", Play(0));
         Check.Equal("low", Play(2));
+    }
+
+    // ---- what the player reads
+
+    [Test]
+    public static void InstructionsChoiceRepliesAndDoneTextsAreShown()
+    {
+        var content = Game().Story.Content;
+        var stages = content.Steps.SelectMany(s => s.Stages).ToList();
+        Check.That(stages.Count(s => s.Say is not null) >= 100, "say lines: " + stages.Count(s => s.Say is not null));
+        Check.Equal(36, stages.Sum(s => s.Ticks.Length), "ticks");
+
+        var model = new HudModel(One);
+        model.On([
+            new ChoiceMade(One, new TextKey("reply")),
+            new StageStarted(One, "M02", 1, null, new TextKey("say"), new TextKey("goal")),
+            new StepCompleted(One, "M02", 5, new TextKey("done")),
+            new ChoiceMade(Two, new TextKey("not mine")),
+        ], _ => 10);
+        var seen = new List<string>();
+        for (var i = 0; i < 400; i++)
+        {
+            if (model.Notices.Current is { } notice && seen.LastOrDefault() != notice.Text.Id) seen.Add(notice.Text.Id);
+            model.Notices.Tick(0.5);
+        }
+        foreach (var expected in new[] { "reply", "say", "goal", "done", "ui.notice.step_done" })
+            Check.That(seen.Contains(expected), $"{expected} not shown: {string.Join(",", seen)}");
+        Check.That(!seen.Contains("not mine"), "another player's reply");
+    }
+
+    [Test]
+    public static void AStageAndItsTicksAreAnnounced()
+    {
+        var g = Game();
+        var run = g.Reach("M03", 2);
+        var at = run.Current.At!;
+        var lines = new List<string>();
+        for (var i = 0; i < 30 * 8 && run.Stage == 2; i++)
+        {
+            Stand(g, at.X, at.Y);
+            lines.AddRange(g.Sim.LastEvents.OfType<StoryNotice>().Select(n => n.Text.Id));
+        }
+        Check.Equal("story.M03.stage2.tick0,story.M03.stage2.tick1", string.Join(",", lines));
     }
 
     // ---- medals

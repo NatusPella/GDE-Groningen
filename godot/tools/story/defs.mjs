@@ -37,6 +37,18 @@ function place(target, fallback) {
 const area = (p, radius) => ({ x: round(p[0]), y: round(p[1]), radius });
 const slice = (id, from, to) => (from === undefined ? id : `${id}:${from}-${to ?? ''}`);
 
+// uitlegkaarten: the goal, what presses and what goes wrong
+const cardOf = (kaart) => (kaart?.doel || kaart?.druk || kaart?.afloop)
+  ? Object.fromEntries([['goal', kaart.doel], ['pressure', kaart.druk], ['outcome', kaart.afloop]].filter(([, v]) => typeof v === 'string'))
+  : null;
+
+/** What the hand-taken missions of act 1 (missions.mjs) lack: say, ticks and cards, matched by stage label. */
+export function extras(title) {
+  const def = list.find((d) => d.label === title);
+  const byLabel = new Map((def?.stages || []).map((s) => [s.label, { say: s.say, ticks: s.ticks, card: cardOf(s.kaart) }]));
+  return { card: cardOf(def?.kaart), handBack: def?.handBack?.say, say: def?.say, byLabel };
+}
+
 function stage(id, s, previous) {
   const at = place(s.target, previous);
   const out = {};
@@ -95,6 +107,10 @@ function stage(id, s, previous) {
   if (['goto', 'hold'].includes(s.kind) && s.mode && s.mode !== 'any') out.mode = s.mode;
   if (s.kind === 'convoy') out.mode = 'vehicle';
   if (s.stop) out.stop = s.stop;
+  if (s.say) out.say = s.say;
+  if (s.ticks && s.kind === 'hold') out.ticks = s.ticks;
+  const card = cardOf(s.kaart);
+  if (card) out.card = card;
   if (s.clockTo != null) out.clock = s.clockTo;
   if (s.warp?.clock != null) out.clock = s.warp.clock;
   if (s.pursuer) out.pursuer = (({ behind, cruise, caught, caughtFor, shake }) => ({ behind, cruise, caught, caughtFor, shake }))(s.pursuer);
@@ -171,6 +187,11 @@ function generic(step) {
   }
   // the stage the eggs ride from, now that the intro scenes are in place
   if (out.eggs) out.eggs.from = stages.indexOf(out.eggs.from);
+  // the card of the whole mission opens with its first objective
+  const opening = stages.find((t) => t.kind !== 'scene');
+  if (opening && !opening.card && cardOf(def.kaart)) opening.card = cardOf(def.kaart);
+  if (opening && !opening.say && def.say) opening.say = def.say;
+  if (def.handBack?.say) out.handBack = def.handBack.say;
   out.stages = stages;
   out.outro = story.outro || [];
   out.lateJoin = def.timeLimit || stages.some((s) => s.timeLimit) ? 'window' : 'open';

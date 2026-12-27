@@ -28,7 +28,8 @@
      "kind": "signal",
      "signal": "boarded:M17",
      "count": 1,
-     "label": "story.M17.stage1.label"
+     "label": "story.M17.stage1.label",
+     "say": "story.M17.stage1.say"
     },
     {
      "kind": "goto",
@@ -40,7 +41,13 @@
      "timeLimit": 220,
      "timeUp": "story.M17.stage2.timeUp",
      "label": "story.M17.stage2.label",
-     "mode": "boat"
+     "mode": "boat",
+     "say": "story.M17.stage2.say",
+     "card": {
+      "goal": "story.M17.stage2.card.goal",
+      "pressure": "story.M17.stage2.card.pressure",
+      "outcome": "story.M17.stage2.card.outcome"
+     }
     },
     {
      "kind": "goto",
@@ -55,7 +62,11 @@
      "cues": [
       "M17.2"
      ],
-     "mode": "boat"
+     "mode": "boat",
+     "say": "story.M17.stage3.say",
+     "card": {
+      "goal": "story.M17.stage3.card.goal"
+     }
     },
     {
      "kind": "goto",
@@ -67,7 +78,11 @@
      "timeLimit": 140,
      "timeUp": "story.M17.stage4.timeUp",
      "label": "story.M17.stage4.label",
-     "mode": "boat"
+     "mode": "boat",
+     "say": "story.M17.stage4.say",
+     "card": {
+      "goal": "story.M17.stage4.card.goal"
+     }
     },
     {
      "kind": "goto",
@@ -80,7 +95,11 @@
      "timeUp": "story.M17.stage5.timeUp",
      "label": "story.M17.stage5.label",
      "mode": "boat",
-     "stop": 0.8
+     "stop": 0.8,
+     "say": "story.M17.stage5.say",
+     "card": {
+      "goal": "story.M17.stage5.card.goal"
+     }
     }
    ],
    "outro": [
@@ -136,7 +155,12 @@
       "radius": 14
      },
      "label": "story.M18.stage1.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M18.stage1.say",
+     "card": {
+      "goal": "story.M18.stage1.card.goal",
+      "outcome": "story.M18.stage1.card.outcome"
+     }
     },
     {
      "kind": "choice",
@@ -228,7 +252,11 @@
       "radius": 5
      },
      "label": "story.M18.stage6.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M18.stage6.say",
+     "card": {
+      "goal": "story.M18.stage6.card.goal"
+     }
     },
     {
      "kind": "scene",
@@ -236,7 +264,8 @@
       "M18.8"
      ],
      "label": "story.M18.stage7.label",
-     "unlessTag": "argwaan1"
+     "unlessTag": "argwaan1",
+     "say": "story.M18.stage7.say"
     },
     {
      "kind": "scene",
@@ -244,7 +273,8 @@
       "M18.9"
      ],
      "label": "story.M18.stage8.label",
-     "ifTag": "argwaan1"
+     "ifTag": "argwaan1",
+     "say": "story.M18.stage8.say"
     },
     {
      "kind": "hold",
@@ -255,7 +285,15 @@
      },
      "seconds": 8,
      "label": "story.M18.stage9.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M18.stage9.say",
+     "ticks": [
+      "story.M18.stage9.tick0",
+      "story.M18.stage9.tick1"
+     ],
+     "card": {
+      "goal": "story.M18.stage9.card.goal"
+     }
     },
     {
      "kind": "scene",
@@ -271,7 +309,11 @@
       "y": 3064.36,
       "radius": 18
      },
-     "label": "story.M18.stage11.label"
+     "label": "story.M18.stage11.label",
+     "say": "story.M18.stage11.say",
+     "card": {
+      "goal": "story.M18.stage11.card.goal"
+     }
     }
    ],
    "outro": [
@@ -378,7 +420,11 @@
       "radius": 14
      },
      "label": "story.M19.stage1.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M19.stage1.say",
+     "card": {
+      "goal": "story.M19.stage1.card.goal"
+     }
     },
     {
      "kind": "signal",
@@ -393,7 +439,12 @@
        "signal": "lost:M19",
        "reason": "story.M19.stage2.fail0"
       }
-     ]
+     ],
+     "say": "story.M19.stage2.say",
+     "card": {
+      "goal": "story.M19.stage2.card.goal",
+      "outcome": "story.M19.stage2.card.outcome"
+     }
     }
    ],
    "outro": [
@@ -568,7 +619,12 @@
       "radius": 18
      },
      "label": "story.M20.stage1.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M20.stage1.say",
+     "card": {
+      "goal": "story.M20.stage1.card.goal",
+      "outcome": "story.M20.stage1.card.outcome"
+     }
     },
     {
      "kind": "hold",
@@ -580,6 +636,13 @@
      "seconds": 12,
      "label": "story.M20.stage2.label",
      "mode": "foot",
+     "say": "story.M20.stage2.say",
+     "ticks": [
+      "story.M20.stage2.tick0"
+     ],
+     "card": {
+      "goal": "story.M20.stage2.card.goal"
+     },
      "fireworks": {
       "everyMin": 2.5,
       "everyMax": 4.5,
@@ -598,7 +661,8 @@
      "timeLimit": 40,
      "timeUp": "story.M20.stage3.timeUp",
      "label": "story.M20.stage3.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M20.stage3.say"
     },
     {
      "kind": "hold",
@@ -610,6 +674,13 @@
      "seconds": 10,
      "label": "story.M20.stage4.label",
      "mode": "foot",
+     "say": "story.M20.stage4.say",
+     "ticks": [
+      "story.M20.stage4.tick0"
+     ],
+     "card": {
+      "goal": "story.M20.stage4.card.goal"
+     },
      "fireworks": {
       "everyMin": 2,
       "everyMax": 3.8,
@@ -626,13 +697,15 @@
       "radius": 12
      },
      "label": "story.M20.stage5.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M20.stage5.say"
     },
     {
      "kind": "signal",
      "signal": "timing:M20",
      "count": 3,
-     "label": "story.M20.stage6.label"
+     "label": "story.M20.stage6.label",
+     "say": "story.M20.stage6.say"
     },
     {
      "kind": "scene",
@@ -649,7 +722,13 @@
       "radius": 6
      },
      "label": "story.M20.stage8.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M20.stage8.say",
+     "card": {
+      "goal": "story.M20.stage8.card.goal",
+      "pressure": "story.M20.stage8.card.pressure",
+      "outcome": "story.M20.stage8.card.outcome"
+     }
     },
     {
      "kind": "scene",
@@ -671,6 +750,13 @@
       "M20.4"
      ],
      "mode": "foot",
+     "say": "story.M20.stage10.say",
+     "ticks": [
+      "story.M20.stage10.tick0"
+     ],
+     "card": {
+      "goal": "story.M20.stage10.card.goal"
+     },
      "fireworks": {
       "everyMin": 2,
       "everyMax": 3.5,
@@ -689,7 +775,8 @@
      "timeLimit": 25,
      "timeUp": "story.M20.stage11.timeUp",
      "label": "story.M20.stage11.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M20.stage11.say"
     },
     {
      "kind": "hold",
@@ -701,6 +788,13 @@
      "seconds": 10,
      "label": "story.M20.stage12.label",
      "mode": "foot",
+     "say": "story.M20.stage12.say",
+     "ticks": [
+      "story.M20.stage12.tick0"
+     ],
+     "card": {
+      "goal": "story.M20.stage12.card.goal"
+     },
      "fireworks": {
       "everyMin": 1.8,
       "everyMax": 3.2,
@@ -717,7 +811,8 @@
       "radius": 6
      },
      "label": "story.M20.stage13.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M20.stage13.say"
     },
     {
      "kind": "hold",
@@ -729,6 +824,13 @@
      "seconds": 10,
      "label": "story.M20.stage14.label",
      "mode": "foot",
+     "say": "story.M20.stage14.say",
+     "ticks": [
+      "story.M20.stage14.tick0"
+     ],
+     "card": {
+      "goal": "story.M20.stage14.card.goal"
+     },
      "fireworks": {
       "everyMin": 1.6,
       "everyMax": 3,
@@ -746,7 +848,11 @@
      },
      "label": "story.M20.stage15.label",
      "mode": "foot",
-     "stop": 1
+     "stop": 1,
+     "say": "story.M20.stage15.say",
+     "card": {
+      "goal": "story.M20.stage15.card.goal"
+     }
     },
     {
      "kind": "hold",
@@ -757,7 +863,12 @@
      },
      "seconds": 5,
      "label": "story.M20.stage16.label",
-     "mode": "foot"
+     "mode": "foot",
+     "say": "story.M20.stage16.say",
+     "ticks": [
+      "story.M20.stage16.tick0",
+      "story.M20.stage16.tick1"
+     ]
     }
    ],
    "outro": [
@@ -801,7 +912,12 @@
      "label": "story.M21.stage1.label",
      "cues": [
       "M21.2"
-     ]
+     ],
+     "say": "story.M21.stage1.say",
+     "card": {
+      "goal": "story.M21.stage1.card.goal",
+      "pressure": "story.M21.stage1.card.pressure"
+     }
     },
     {
      "kind": "goto",
@@ -812,13 +928,15 @@
      },
      "timeLimit": 75,
      "timeUp": "story.M21.stage2.timeUp",
-     "label": "story.M21.stage2.label"
+     "label": "story.M21.stage2.label",
+     "say": "story.M21.stage2.say"
     },
     {
      "kind": "signal",
      "signal": "timing:M21",
      "count": 3,
-     "label": "story.M21.stage3.label"
+     "label": "story.M21.stage3.label",
+     "say": "story.M21.stage3.say"
     },
     {
      "kind": "choice",
@@ -858,7 +976,11 @@
       "y": -3303.34,
       "radius": 12
      },
-     "label": "story.M21.stage6.label"
+     "label": "story.M21.stage6.label",
+     "say": "story.M21.stage6.say",
+     "card": {
+      "goal": "story.M21.stage6.card.goal"
+     }
     },
     {
      "kind": "scene",

@@ -85,6 +85,7 @@
    "timeLimit": 420,
    "lateJoin": "window",
    "damageFine": 0.5,
+   "handBack": "story.M01.handBack",
    "stages": [
     {
      "kind": "scene",
@@ -106,7 +107,13 @@
      "cues": [
       "M01.3",
       "M01.4"
-     ]
+     ],
+     "card": {
+      "goal": "story.M01.stage1.card.goal",
+      "pressure": "story.M01.stage1.card.pressure",
+      "outcome": "story.M01.stage1.card.outcome"
+     },
+     "say": "story.M01.stage1.say"
     },
     {
      "kind": "goto",
@@ -500,7 +507,8 @@
      "kind": "signal",
      "signal": "boarded:m02-van",
      "count": 1,
-     "label": "story.M02.stage1.label"
+     "label": "story.M02.stage1.label",
+     "say": "story.M02.stage1.say"
     },
     {
      "kind": "signal",
@@ -510,13 +518,19 @@
      "stars": 1,
      "cues": [
       "M02.2"
-     ]
+     ],
+     "say": "story.M02.stage2.say",
+     "card": {
+      "goal": "story.M02.stage2.card.goal",
+      "outcome": "story.M02.stage2.card.outcome"
+     }
     },
     {
      "kind": "signal",
      "signal": "arrive:shop:pand",
      "count": 1,
-     "label": "story.M02.stage3.label"
+     "label": "story.M02.stage3.label",
+     "say": "story.M02.stage3.say"
     }
    ],
    "outro": [
@@ -695,7 +709,8 @@
      },
      "mode": "foot",
      "stop": 0.8,
-     "label": "story.M03.stage1.label"
+     "label": "story.M03.stage1.label",
+     "say": "story.M03.stage1.say"
     },
     {
      "kind": "hold",
@@ -705,7 +720,16 @@
       "radius": 6
      },
      "seconds": 5,
-     "label": "story.M03.stage2.label"
+     "label": "story.M03.stage2.label",
+     "say": "story.M03.stage2.say",
+     "ticks": [
+      "story.M03.stage2.tick0",
+      "story.M03.stage2.tick1"
+     ],
+     "card": {
+      "goal": "story.M03.stage2.card.goal",
+      "pressure": "story.M03.stage2.card.pressure"
+     }
     },
     {
      "kind": "scene",
@@ -762,7 +786,12 @@
       "radius": 6
      },
      "seconds": 4,
-     "label": "story.M03.stage6.label"
+     "label": "story.M03.stage6.label",
+     "say": "story.M03.stage6.say",
+     "ticks": [
+      "story.M03.stage6.tick0",
+      "story.M03.stage6.tick1"
+     ]
     },
     {
      "kind": "pay",
@@ -939,7 +968,13 @@
        "x": -111.34,
        "y": 46.83
       }
-     ]
+     ],
+     "card": {
+      "goal": "story.M05.stage1.card.goal",
+      "pressure": "story.M05.stage1.card.pressure",
+      "outcome": "story.M05.stage1.card.outcome"
+     },
+     "say": "story.M05.stage1.say"
     },
     {
      "kind": "signal",
@@ -1827,7 +1862,12 @@
      "label": "story.M04.stage1.label",
      "cues": [
       "M04.2"
-     ]
+     ],
+     "say": "story.M04.stage1.say",
+     "card": {
+      "goal": "story.M04.stage1.card.goal",
+      "pressure": "story.M04.stage1.card.pressure"
+     }
     }
    ],
    "outro": [

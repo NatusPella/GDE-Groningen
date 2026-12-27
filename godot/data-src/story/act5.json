@@ -56,7 +56,8 @@
       "radius": 18
      },
      "label": "story.M22.stage1.label",
-     "ifTag": "bal"
+     "ifTag": "bal",
+     "say": "story.M22.stage1.say"
     },
     {
      "kind": "hold",
@@ -66,7 +67,15 @@
       "radius": 10
      },
      "seconds": 6,
-     "label": "story.M22.stage2.label"
+     "label": "story.M22.stage2.label",
+     "say": "story.M22.stage2.say",
+     "ticks": [
+      "story.M22.stage2.tick0",
+      "story.M22.stage2.tick1"
+     ],
+     "card": {
+      "goal": "story.M22.stage2.card.goal"
+     }
     },
     {
      "kind": "scene",
@@ -79,7 +88,8 @@
      "kind": "signal",
      "signal": "boarded:M22",
      "count": 1,
-     "label": "story.M22.stage4.label"
+     "label": "story.M22.stage4.label",
+     "say": "story.M22.stage4.say"
     },
     {
      "kind": "goto",
@@ -89,7 +99,12 @@
       "radius": 20
      },
      "label": "story.M22.stage5.label",
-     "mode": "vehicle"
+     "mode": "vehicle",
+     "say": "story.M22.stage5.say",
+     "card": {
+      "goal": "story.M22.stage5.card.goal",
+      "outcome": "story.M22.stage5.card.outcome"
+     }
     },
     {
      "kind": "goto",
@@ -106,6 +121,7 @@
       }
      ],
      "mode": "vehicle",
+     "say": "story.M22.stage6.say",
      "pursuer": {
       "behind": 35,
       "cruise": 13,
@@ -125,7 +141,8 @@
      "cues": [
       "M22.3:0-4"
      ],
-     "mode": "vehicle"
+     "mode": "vehicle",
+     "say": "story.M22.stage7.say"
     },
     {
      "kind": "signal",
@@ -134,7 +151,8 @@
      "label": "story.M22.stage8.label",
      "cues": [
       "M22.3:4-"
-     ]
+     ],
+     "say": "story.M22.stage8.say"
     },
     {
      "kind": "scene",
@@ -512,7 +530,8 @@
        "reply": "story.M23.stage1.reply2",
        "tag": "bond-scooter"
       }
-     ]
+     ],
+     "say": "story.M23.stage1.say"
     },
     {
      "kind": "scene",
@@ -539,7 +558,8 @@
      "kind": "signal",
      "signal": "boarded:M23",
      "count": 1,
-     "label": "story.M23.stage3.label"
+     "label": "story.M23.stage3.label",
+     "say": "story.M23.stage3.say"
     },
     {
      "kind": "goto",
@@ -558,7 +578,12 @@
        "reason": "story.M23.stage4.fail0"
       }
      ],
-     "mode": "vehicle"
+     "mode": "vehicle",
+     "say": "story.M23.stage4.say",
+     "card": {
+      "goal": "story.M23.stage4.card.goal",
+      "outcome": "story.M23.stage4.card.outcome"
+     }
     },
     {
      "kind": "scene",
@@ -581,7 +606,8 @@
        "reason": "story.M23.stage6.fail0"
       }
      ],
-     "mode": "vehicle"
+     "mode": "vehicle",
+     "say": "story.M23.stage6.say"
     },
     {
      "kind": "goto",
@@ -597,7 +623,12 @@
        "reason": "story.M23.stage7.fail0"
       }
      ],
-     "mode": "vehicle"
+     "mode": "vehicle",
+     "say": "story.M23.stage7.say",
+     "card": {
+      "goal": "story.M23.stage7.card.goal",
+      "outcome": "story.M23.stage7.card.outcome"
+     }
     }
    ],
    "outro": [
@@ -653,7 +684,8 @@
      "label": "story.M24.stage1.label",
      "cues": [
       "M24.2"
-     ]
+     ],
+     "say": "story.M24.stage1.say"
     },
     {
      "kind": "scene",
@@ -729,7 +761,12 @@
      "label": "story.M25.stage1.label",
      "cues": [
       "M25.2"
-     ]
+     ],
+     "say": "story.M25.stage1.say",
+     "card": {
+      "goal": "story.M25.stage1.card.goal",
+      "outcome": "story.M25.stage1.card.outcome"
+     }
     },
     {
      "kind": "scene",
@@ -847,7 +884,12 @@
      "label": "story.M26.stage1.label",
      "cues": [
       "M26.3:0-5"
-     ]
+     ],
+     "say": "story.M26.stage1.say",
+     "card": {
+      "goal": "story.M26.stage1.card.goal",
+      "outcome": "story.M26.stage1.card.outcome"
+     }
     },
     {
      "kind": "hold",
@@ -862,6 +904,15 @@
       "M26.3:5-"
      ],
      "mode": "foot",
+     "say": "story.M26.stage2.say",
+     "ticks": [
+      "story.M26.stage2.tick0",
+      "story.M26.stage2.tick1",
+      "story.M26.stage2.tick2"
+     ],
+     "card": {
+      "goal": "story.M26.stage2.card.goal"
+     },
      "fireworks": {
       "everyMin": 1,
       "everyMax": 1.8,
@@ -874,7 +925,8 @@
      "kind": "signal",
      "signal": "boarded:M26",
      "count": 1,
-     "label": "story.M26.stage3.label"
+     "label": "story.M26.stage3.label",
+     "say": "story.M26.stage3.say"
     },
     {
      "kind": "scene",
@@ -910,7 +962,13 @@
        "signal": "lost:M26",
        "reason": "story.M26.stage5.fail0"
       }
-     ]
+     ],
+     "say": "story.M26.stage5.say",
+     "card": {
+      "goal": "story.M26.stage5.card.goal",
+      "pressure": "story.M26.stage5.card.pressure",
+      "outcome": "story.M26.stage5.card.outcome"
+     }
     },
     {
      "kind": "scene",
