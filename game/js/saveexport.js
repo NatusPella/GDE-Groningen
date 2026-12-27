@@ -20,7 +20,7 @@ export function exportWeg(win) {
 // Gooit bij een echte fout.
 export async function exporteerBestand(win, filename, text, doc = win && win.document) {
   const weg = exportWeg(win);
-  if (weg === 'desktop') { win.gdeDesktop.saveTextFile(filename, text); return weg; }
+  if (weg === 'desktop') return (await win.gdeDesktop.saveTextFile(filename, text)) === false ? 'geannuleerd' : weg;
   if (weg === 'app') {
     const uit = await appPlugin(win).exportText({ filename, text });
     return uit && uit.saved ? weg : 'geannuleerd';
