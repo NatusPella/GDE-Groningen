@@ -27,7 +27,9 @@ public sealed class StoryDriver(TerrainWorld terrain)
             if (_reverse == 0) Plan(v, x, y, arrive);
             return new Aim(0, 0, 0, true, _reverse / 90 % 2 == 0 ? 0.8 : -0.8);
         }
-        while (_at < _path.Count - 1 && Near(v, _path[_at], Math.Max(5, Math.Abs(v.Speed) * 0.7))) _at++;
+        var boat = v.Spec.Family == VehicleFamily.Boat;
+        // a boat looks further ahead: the grid path zigzags and water has no lanes
+        while (_at < _path.Count - 1 && Near(v, _path[_at], Math.Max(boat ? 14 : 5, Math.Abs(v.Speed) * 0.7))) _at++;
         if (_path.Count == 0) return null;
         var (px, py) = _path[_at];
         var remaining = Math.Sqrt((px - v.X) * (px - v.X) + (py - v.Y) * (py - v.Y)) + (_path.Count - _at);
@@ -37,7 +39,7 @@ public sealed class StoryDriver(TerrainWorld terrain)
             (_still, _reverse, _bestLeft) = (0, 45, double.MaxValue);
         }
         if (_at == _path.Count - 1 && Near(v, _path[_at], 4)) return null;
-        var corner = _at + 3 < _path.Count && Bend(v, _path[_at], _path[_at + 3]) > 0.5;
+        var corner = !boat && _at + 3 < _path.Count && Bend(v, _path[_at], _path[_at + 3]) > 0.5;
         return new Aim(px, py, corner ? 6 : Math.Clamp(left * 0.4, 4, 16), false, 0);
     }
 

@@ -171,7 +171,8 @@ public static class StoryPlaythroughTests
             else
             {
                 var angle = Math.IEEERemainder(Math.Atan2(next.Y - v.Y, next.X - v.X) - v.Heading, Math.PI * 2);
-                var wanted = Math.Abs(angle) > 1 ? 3 : Math.Abs(angle) > 0.35 ? 6 : next.Speed;
+                var boat = v.Spec.Family == VehicleFamily.Boat;
+                var wanted = Math.Abs(angle) > (boat ? 1.4 : 1) ? 3 : Math.Abs(angle) > (boat ? 0.7 : 0.35) ? 6 : next.Speed;
                 Send(new DriveCommand(One, Throttle: v.Speed < wanted ? 1 : 0, Steer: Math.Clamp(angle * 2, -1, 1), Brake: v.Speed > wanted + 1 ? 1 : 0));
             }
             return true;
