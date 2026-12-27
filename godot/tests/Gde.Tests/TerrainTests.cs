@@ -174,7 +174,9 @@ public static class TerrainTests
         clock.Restart();
         for (var k = 0; k < 20; k++) Ask(world, -300, -300, 600);
         Console.WriteLine($"  terrain: index {open:F0} ms, 9 tiles {load:F0} ms, {clock.Elapsed.TotalMilliseconds * 1000 / (20 * 400 * 7):F2} us per query");
+        Check.That(world.ProfiledTiles > 0, "profiles read");
         world.Trim([new WorldPos(20000, 20000)]);
         Check.Equal(0, world.LoadedTiles, "trimmed");
+        Check.Equal(0, world.ProfiledTiles, "profiles let go with their tiles");
     }
 }
