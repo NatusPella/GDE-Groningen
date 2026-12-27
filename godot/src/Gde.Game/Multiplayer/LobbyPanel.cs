@@ -16,7 +16,7 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
     public override void _Ready()
     {
         Layer = 7;
-        _root = new Control { Theme = UiTheme.Theme, Visible = false };
+        _root = new Control { Visible = false };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
     }
@@ -52,7 +52,7 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(centre);
         var column = UiTheme.Column(12);
-        centre.AddChild(column);
+        centre.AddChild(UiTheme.Card(column));
         column.AddChild(UiTheme.Label(T("multiplayer.lobby.title"), UiTheme.HeadingSize, true));
         var code = lan.RoomCode.Length == RoomCipher.CodeLength ? RoomCipher.Format(lan.RoomCode) : lan.RoomCode;
         column.AddChild(UiTheme.Label($"{T("multiplayer.code")}: {code}", UiTheme.ButtonSize, true, UiTheme.Green));

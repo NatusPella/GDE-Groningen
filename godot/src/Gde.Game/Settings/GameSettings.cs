@@ -2,6 +2,7 @@ using Gde.Ui;
 
 namespace Gde.Settings;
 
+public enum HudMargin { Normal, Wide, Extra }
 public enum SubtitleSize { Normal, Large, Larger }
 public enum SubtitleBack { None, Soft, Full }
 public enum ColorMode { Off, Deuteranopia, Protanopia, Tritanopia }
@@ -30,8 +31,10 @@ public sealed record GameSettings
     public double UiScale { get; init; } = 1;
     public HudMode Hud { get; init; } = HudMode.Slim;
     public bool Minimap { get; init; } = true;
-    public double MouseSensitivity { get; init; } = 1;
-    public bool InvertLook { get; init; }
+    /// <summary>Extra distance of the HUD to the screen edge, for a television with overscan.</summary>
+    public HudMargin HudMargin { get; init; }
+    /// <summary>An ultrawide screen moves the HUD in by itself.</summary>
+    public bool HudAutoWide { get; init; } = true;
     /// <summary>Read the public positions and delays of real buses and trains (constitution 4f).</summary>
     public bool LiveTransit { get; init; } = true;
 
@@ -70,7 +73,7 @@ public sealed record GameSettings
         Voice = Clamp(Voice, 0, 1, 1),
         SeenLessons = SeenLessons ?? "",
         UiScale = Clamp(UiScale, MinScale, MaxScale, 1),
-        MouseSensitivity = Clamp(MouseSensitivity, 0.25, 3, 1),
+        HudMargin = Enum.IsDefined(HudMargin) ? HudMargin : HudMargin.Normal,
         Hud = Enum.IsDefined(Hud) ? Hud : HudMode.Slim,
         Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
         Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsLevel.Hoog,

@@ -40,7 +40,6 @@ public sealed partial class SheetScreen : Control
 
     public override void _Ready()
     {
-        Theme = UiTheme.Theme;
         var centre = new CenterContainer();
         centre.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(centre);

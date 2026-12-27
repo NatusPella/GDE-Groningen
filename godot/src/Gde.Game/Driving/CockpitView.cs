@@ -38,8 +38,7 @@ public partial class CockpitView : Node3D
         AddChild(layer);
         _readout = new Label { HorizontalAlignment = HorizontalAlignment.Right, Visible = false };
         _readout.AddThemeFontSizeOverride("font_size", 18);
-        _readout.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _readout.AddThemeConstantOverride("outline_size", 5);
+        _readout.ThemeTypeVariation = "WorldLabel";
         layer.AddChild(_readout);
         _readout.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         _readout.GrowHorizontal = Control.GrowDirection.Begin;

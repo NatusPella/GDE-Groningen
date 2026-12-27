@@ -32,7 +32,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     {
         var layer = new CanvasLayer { Layer = 3 };
         AddChild(layer);
-        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(root);
         root.AddChild(_prompt = Banner(Control.LayoutPreset.CenterBottom, -190));

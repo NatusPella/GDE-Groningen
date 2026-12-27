@@ -28,8 +28,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         AddChild(shade);
         var margin = new MarginContainer();
         margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 48);
         AddChild(margin);
+        SafeArea.Pad(margin, Inset.Device, 48);
         var column = UiTheme.Column(16);
         margin.AddChild(column);
         var top = UiTheme.Row(16);

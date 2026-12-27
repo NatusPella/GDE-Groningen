@@ -72,6 +72,7 @@ public partial class Main
         // --quality is for measuring and screenshots: it wins
         if (!_fixedQuality) _atmosphere.SetQuality((QualityName)(int)settings.Graphics);
         _atmosphere.NoFlashes = settings.ReduceMotion;
+        if (_nav is not null) _nav.ShowMinimap = settings.Minimap;
         _streamer.Reach = settings.ViewDistance switch { ViewDistance.Near => 0.6, ViewDistance.Far => 1.5, _ => 1 };
         if (_combat is not null) (_combat.Fov, _combat.Shake) = (_fov, _shake);
     }

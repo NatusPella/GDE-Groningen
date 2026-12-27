@@ -49,33 +49,35 @@ public partial class CombatHud : CanvasLayer
 
     public override void _Ready()
     {
-        var theme = new Theme { DefaultFont = GD.Load<FontFile>("res://fonts/AtkinsonHyperlegible-Bold.ttf"), DefaultFontSize = 22 };
-        var root = new Control { Theme = theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         _overlay = new Overlay { MouseFilter = Control.MouseFilterEnum.Ignore };
         _overlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(_overlay);
+        var safe = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.AddChild(safe);
+        SafeArea.Keep(safe, Inset.Edge);
 
         var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        root.AddChild(_bars = box);
+        safe.AddChild(_bars = box);
         // right of the minimap, above the help line
         box.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
-        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (300, 560, -90, -90);
+        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (270, 530, -66, -66);
         box.GrowVertical = Control.GrowDirection.Begin;
         _weapon = Outlined(box, 26);
-        _health = Bar(box, "combatui.health", new Color("c8322b"));
-        _armor = Bar(box, "combatui.armor", new Color("3e7cc4"));
+        _health = Bar(box, "combatui.health", "HealthBar");
+        _armor = Bar(box, "combatui.armor", "ArmorBar");
         _hunger = Outlined(box, 20);
         _passive = Outlined(box, 20);
 
-        _notice = Outlined(root, 26);
+        _notice = Outlined(safe, 26);
         _notice.HorizontalAlignment = HorizontalAlignment.Center;
         _notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        Place(root, _notice, 0.25f, 0.14f, 0.75f, 0.3f);
-        _pickup = Outlined(root, 26);
+        Place(safe, _notice, 0.25f, 0.14f, 0.75f, 0.3f);
+        _pickup = Outlined(safe, 26);
         _pickup.HorizontalAlignment = HorizontalAlignment.Center;
-        Place(root, _pickup, 0.25f, 0.82f, 0.75f, 0.86f);
+        Place(safe, _pickup, 0.25f, 0.82f, 0.75f, 0.86f);
         UiZones.Adopt(_notice, UiZone.Top, UiTheme.ButtonSize);
         UiZones.Adopt(_pickup, UiZone.Bottom);
 
@@ -104,8 +106,7 @@ public partial class CombatHud : CanvasLayer
     {
         var label = new Label();
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeConstantOverride("outline_size", 6);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.ThemeTypeVariation = "WorldLabel";
         parent.AddChild(label);
         return label;
     }
@@ -117,11 +118,9 @@ public partial class CombatHud : CanvasLayer
         return label;
     }
 
-    private ProgressBar Bar(Container box, string key, Color color)
+    private ProgressBar Bar(Container box, string key, string look)
     {
-        var bar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(260, 22), MaxValue = 100 };
-        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = color });
-        bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.55f) });
+        var bar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(260, 22), MaxValue = 100, ThemeTypeVariation = look };
         var name = Outlined(bar, 16);
         name.Text = T(key);
         name.Position = new Vector2(8, -1);
@@ -193,7 +192,7 @@ public partial class CombatHud : CanvasLayer
             if (_health >= 0 && _health - health > 8) _flash = Math.Max(_flash, Math.Min(1, (_health - health) / 40));
             _health = health;
             _low = health >= 25 ? 0 : Math.Min(1, 1 - health / 25);
-            _flash = Math.Max(0, _flash - delta * 2.2);
+            _flash = UiTheme.ReducedMotion ? 0 : Math.Max(0, _flash - delta * 2.2);
             _mark = Math.Max(0, _mark - delta);
             QueueRedraw();
         }

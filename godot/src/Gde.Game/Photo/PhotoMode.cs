@@ -69,8 +69,7 @@ public partial class PhotoMode : Node
     {
         var label = new Label();
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        label.AddThemeConstantOverride("outline_size", 5);
+        label.ThemeTypeVariation = "WorldLabel";
         label.SetAnchorsAndOffsetsPreset(where, Control.LayoutPresetMode.KeepSize, 24);
         label.GrowVertical = where == Control.LayoutPreset.BottomLeft ? Control.GrowDirection.Begin : Control.GrowDirection.End;
         label.GrowHorizontal = where == Control.LayoutPreset.CenterTop ? Control.GrowDirection.Both : Control.GrowDirection.End;

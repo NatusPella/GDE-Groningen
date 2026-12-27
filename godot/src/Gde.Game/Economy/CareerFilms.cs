@@ -38,8 +38,7 @@ public sealed partial class CareerFilms(GameSession session, PlayerId me, Action
         AddChild(layer);
         _card = new Label { AnchorLeft = 0.06f, AnchorTop = 0.14f, Visible = false };
         _card.AddThemeFontSizeOverride("font_size", 34);
-        _card.AddThemeConstantOverride("outline_size", 8);
-        _card.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _card.ThemeTypeVariation = "WorldLabel";
         layer.AddChild(_card);
     }
 

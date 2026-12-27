@@ -11,7 +11,7 @@ namespace Gde.Game.Map;
 /// </summary>
 public partial class Minimap : Control
 {
-    private const float Side = 250, Margin = 24, Below = 90;
+    private const float Side = 250, Margin = 0, Below = 66;
 
     private readonly MapState _state;
     private readonly Texts _texts;
@@ -126,7 +126,7 @@ public partial class Minimap : Control
         if (_state.Sites is not { } sites) return;
         var reach = Side / _view.Scale;
         var count = Gde.Places.Markers.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Hidden, _sites);
-        var font = canvas.GetThemeDefaultFont();
+        var font = UiTheme.BodyBold;
         for (var i = 0; i < count; i++)
         {
             var site = sites[_sites[i]];
@@ -138,7 +138,7 @@ public partial class Minimap : Control
 
     private void PaintFrame(MapCanvas canvas)
     {
-        var font = canvas.GetThemeDefaultFont();
+        var font = UiTheme.BodyBold;
         _ring.BorderColor = _state.Wanted ? MapStyle.Danger : MapStyle.Green;
         canvas.DrawStyleBox(_ring, new Rect2(0, 0, Side, Side));
 
@@ -147,7 +147,7 @@ public partial class Minimap : Control
         canvas.DrawColoredPolygon([badge + north * 15, badge + north.Orthogonal() * 5 + north * 8, badge - north.Orthogonal() * 5 + north * 8], MapStyle.Ink);
         canvas.DrawCircle(badge, 10, MapStyle.Ink);
         canvas.DrawCircle(badge, 8.5f, MapStyle.Paper);
-        MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 13, MapStyle.Ink, MapStyle.Paper);
+        MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 16, MapStyle.Ink, MapStyle.Paper);
 
         var label = _state.Map is null ? _texts[new TextKey("map.loading")] : _area;
         if (_state.Tracker is { Target: not null } tracker) label = string.Format(_texts[new TextKey("map.minimap_goal")], label, MapText.Distance(_texts, tracker.RemainingM));

@@ -19,7 +19,7 @@ public sealed partial class BoardPanel(GameSession session, TransitScene scene, 
     public override void _Ready()
     {
         Layer = 2;
-        var root = new Control { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         _panel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };

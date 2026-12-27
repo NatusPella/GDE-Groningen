@@ -18,7 +18,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
     public override void _Ready()
     {
         Layer = 9;
-        var back = new ColorRect { Color = UiTheme.Backdrop, Theme = UiTheme.Theme };
+        var back = new ColorRect { Color = UiTheme.Backdrop };
         back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(back);
         var centre = new CenterContainer();
@@ -28,8 +28,7 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         centre.AddChild(column);
         _title = UiTheme.Label(texts[new(Error is null ? "ui.loading" : "ui.load.failed")], UiTheme.HeadingSize, true, UiTheme.Paper);
         column.AddChild(_title);
-        _bar = new ProgressBar { MaxValue = 1, Step = 0, CustomMinimumSize = new Vector2(480, 24), Visible = Error is null };
-        _bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = UiTheme.Yellow });
+        _bar = new ProgressBar { ThemeTypeVariation = "LoadBar", MaxValue = 1, Step = 0, CustomMinimumSize = new Vector2(480, 24), Visible = Error is null };
         column.AddChild(_bar);
         _trouble = UiTheme.Label(Error is null ? "" : texts[new(Error)], UiTheme.TextSize, false, UiTheme.Paper);
         _trouble.AutowrapMode = TextServer.AutowrapMode.WordSmart;
