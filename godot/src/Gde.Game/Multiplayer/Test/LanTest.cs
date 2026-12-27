@@ -181,6 +181,8 @@ public partial class LanTest : Node
             _voted = true;
             _votes.Answer(true);
         }
+        foreach (var refused in _events.OfType<VehicleRefused>())
+            if (refused.Player == _lan.Me) GD.Print($"guest: refused, {refused.Reason.Id}");
         _outcome ??= _events.OfType<VoteResolved>().FirstOrDefault()?.Outcome;
         switch (_phase)
         {
@@ -194,6 +196,7 @@ public partial class LanTest : Node
                 Check(_lan.NameOf(new PlayerId(1)) == "Gastvrouw", "names replicated");
                 // the screens read the local simulation: it must show the own wallet, not an empty one
                 Check(_lan.Session.Economy.Wallet.Balance(_lan.Me) == status!.Money, "own state shared");
+                GD.Print($"guest enters {near.Spec} {near.Position.DistanceTo(me.Position):0.0} m away");
                 _lan.Submit(new EnterVehicle(_lan.Me, near.Id));
                 Next("entering");
                 break;
