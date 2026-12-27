@@ -10,7 +10,7 @@ internal sealed partial class FootballStage : ActivityStage
     private static readonly Color Grass = new(0.2f, 0.45f, 0.2f), Stripe = new(0.24f, 0.5f, 0.23f), White = new(0.95f, 0.95f, 0.95f),
         Concrete = new(0.5f, 0.51f, 0.54f), Roof = new(0.2f, 0.22f, 0.28f), Home = new(0.1f, 0.55f, 0.25f), Away = new(0.85f, 0.2f, 0.15f),
         Keeper = new(0.95f, 0.75f, 0.1f), Dark = new(0.08f, 0.09f, 0.12f), Accent = new(1f, 0.8f, 0.15f);
-    private static readonly string[] Boards = ["WIEBELWERK", "DELFSTOF NOORD", "GRUNN", "ZOMERSPELEN"];
+    private static readonly string[] Boards = ["football.board.wiebelwerk", "football.board.delfstof", "football.board.grunn", "football.board.summer"];
 
     private Node3D _ball = null!, _marker = null!;
     private Label3D _score = null!;
@@ -52,7 +52,7 @@ internal sealed partial class FootballStage : ActivityStage
             var side = i % 2 == 0 ? -1 : 1;
             var at = Field.Offset(side * (hw + 2.6), -hl + (i / 2 + 0.5) * _length / 4);
             Kit.Box(this, at + Vector3.Up * 0.45f, new Vector3(0.2f, 0.9f, (float)_length / 5), Dark);
-            var name = Kit.Text(this, at + new Vector3(-side * 0.13f, 0.45f, 0), Boards[i / 2], 0.7f, Accent, false);
+            var name = Kit.Text(this, at + new Vector3(-side * 0.13f, 0.45f, 0), text(Boards[i / 2]), 0.7f, Accent, false);
             name.RotationDegrees = new Vector3(0, -side * 90, 0);
         }
         var board = Field.Offset(0, hl + 9.5, 8);
