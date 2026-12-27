@@ -61,7 +61,17 @@ public sealed partial class ActivitiesView : Node3D
     /// <summary>A guest has no runs of its own: the scene the host sends fills the frame instead.</summary>
     public Func<SceneFrame, bool>? Remote { get; set; }
     /// <summary>The height of the land, for the sets that stand on it.</summary>
-    public Func<double, double, double>? Ground { set => _scene.Ground = value; }
+    public Func<double, double, double>? Ground
+    {
+        set
+        {
+            _scene.Ground = _groundOf = value;
+            if (_ghost is not null) _ghost.Ground = value;
+        }
+    }
+
+    private Func<double, double, double>? _groundOf;
+    private GhostCar _ghost = null!;
     /// <summary>True while a set stands in for the walking figure of this player.</summary>
     public bool HidesPlayer => _scene.HidesPlayer;
 
@@ -79,6 +89,7 @@ public sealed partial class ActivitiesView : Node3D
     {
         AddChild(_props);
         AddChild(_sports);
+        AddChild(_ghost = new GhostCar(_system, _me) { Ground = _groundOf });
         AddChild(_scene);
         _panel = new ActivityPanel();
         AddChild(_panel);
@@ -137,6 +148,7 @@ public sealed partial class ActivitiesView : Node3D
         _scene.Show(_frame, originX, originY, delta, T);
         _props.Show(run, _system.Data, originX, originY);
         _sports.Show(run, originX, originY);
+        _ghost.Show(originX, originY);
         ShowPanel(run);
     }
 
