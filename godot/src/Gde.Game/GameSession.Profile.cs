@@ -37,6 +37,7 @@ public sealed partial class GameSession
         Exploration.IncomeScale = player => Profile.Options(player).Income;
         Story.Options = Profile.Options;
         Activities.Tuning = player => ((Gde.Activities.Difficulty)(int)Profile.LevelFor(player), Profile.Options(player));
+        Story.DifficultyOf = player => Profile.LevelFor(player);
         Simulation.Add(Profile);
     }
 }

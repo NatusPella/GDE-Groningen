@@ -1,0 +1,533 @@
+{
+ "format": 1,
+ "sides": [
+  {
+   "id": "snackbaroverlast",
+   "cost": "sidestory.snackbaroverlast.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.snackbaroverlast.keepsake",
+   "note": "sidestory.snackbaroverlast.note",
+   "twist": "sidestory.snackbaroverlast.twist",
+   "heart": "sidestory.snackbaroverlast.heart",
+   "from": "speaker.rinus",
+   "message": "sidestory.snackbaroverlast.message",
+   "barks": []
+  },
+  {
+   "id": "picknickgans",
+   "cost": "sidestory.picknickgans.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.picknickgans.keepsake",
+   "note": "sidestory.picknickgans.note",
+   "twist": "sidestory.picknickgans.twist",
+   "heart": "sidestory.picknickgans.heart",
+   "from": "speaker.de-natte-sok",
+   "message": "sidestory.picknickgans.message",
+   "barks": []
+  },
+  {
+   "id": "trouwfoto",
+   "cost": "sidestory.trouwfoto.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.trouwfoto.keepsake",
+   "note": "sidestory.trouwfoto.note",
+   "twist": "sidestory.trouwfoto.twist",
+   "heart": "sidestory.trouwfoto.heart",
+   "from": "speaker.lieke",
+   "message": "sidestory.trouwfoto.message",
+   "barks": []
+  },
+  {
+   "id": "vismarktkat",
+   "cost": "sidestory.vismarktkat.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.vismarktkat.keepsake",
+   "note": "sidestory.vismarktkat.note",
+   "twist": "sidestory.vismarktkat.twist",
+   "heart": "sidestory.vismarktkat.heart",
+   "from": "speaker.teun",
+   "message": "sidestory.vismarktkat.message",
+   "barks": []
+  },
+  {
+   "id": "hangendekeuken",
+   "cost": "sidestory.hangendekeuken.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.hangendekeuken.keepsake",
+   "note": "sidestory.hangendekeuken.note",
+   "twist": "sidestory.hangendekeuken.twist",
+   "heart": "sidestory.hangendekeuken.heart",
+   "from": "speaker.fenna",
+   "message": "sidestory.hangendekeuken.message",
+   "barks": []
+  },
+  {
+   "id": "schansbeleg",
+   "cost": "sidestory.schansbeleg.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.schansbeleg.keepsake",
+   "note": "sidestory.schansbeleg.note",
+   "twist": "sidestory.schansbeleg.twist",
+   "heart": "sidestory.schansbeleg.heart",
+   "from": "speaker.de-commandant",
+   "message": "sidestory.schansbeleg.message",
+   "barks": []
+  },
+  {
+   "id": "kwelderselfie",
+   "cost": "sidestory.kwelderselfie.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.kwelderselfie.keepsake",
+   "note": "sidestory.kwelderselfie.note",
+   "twist": "sidestory.kwelderselfie.twist",
+   "heart": "sidestory.kwelderselfie.heart",
+   "from": "speaker.de-man-in-het-geel",
+   "message": "sidestory.kwelderselfie.message",
+   "barks": []
+  },
+  {
+   "id": "kanoinhaven",
+   "cost": "sidestory.kanoinhaven.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.kanoinhaven.keepsake",
+   "note": "sidestory.kanoinhaven.note",
+   "twist": "sidestory.kanoinhaven.twist",
+   "heart": "sidestory.kanoinhaven.heart",
+   "from": "speaker.de-kanovaarder",
+   "message": "sidestory.kanoinhaven.message",
+   "barks": []
+  },
+  {
+   "id": "havenmeeuw",
+   "cost": "sidestory.havenmeeuw.cost",
+   "kind": "sidestory.kind.contact",
+   "keepsake": "sidestory.havenmeeuw.keepsake",
+   "note": "sidestory.havenmeeuw.note",
+   "twist": "sidestory.havenmeeuw.twist",
+   "heart": "sidestory.havenmeeuw.heart",
+   "from": "speaker.de-toerist",
+   "message": "sidestory.havenmeeuw.message",
+   "barks": []
+  },
+  {
+   "id": "veenwagen",
+   "cost": "sidestory.veenwagen.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.veenwagen.keepsake",
+   "note": "sidestory.veenwagen.note",
+   "twist": "sidestory.veenwagen.twist",
+   "heart": "sidestory.veenwagen.heart",
+   "from": "speaker.de-bakker",
+   "message": "sidestory.veenwagen.message",
+   "barks": []
+  },
+  {
+   "id": "zernikeusb",
+   "cost": "sidestory.zernikeusb.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.zernikeusb.keepsake",
+   "note": "sidestory.zernikeusb.note",
+   "twist": "sidestory.zernikeusb.twist",
+   "heart": "sidestory.zernikeusb.heart",
+   "from": "speaker.de-studente",
+   "message": "sidestory.zernikeusb.message",
+   "barks": []
+  },
+  {
+   "id": "stationskoffer",
+   "cost": "sidestory.stationskoffer.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.stationskoffer.keepsake",
+   "note": "sidestory.stationskoffer.note",
+   "twist": "sidestory.stationskoffer.twist",
+   "heart": "sidestory.stationskoffer.heart",
+   "from": "speaker.de-reiziger",
+   "message": "sidestory.stationskoffer.message",
+   "barks": []
+  },
+  {
+   "id": "pauwbijnienoord",
+   "cost": "sidestory.pauwbijnienoord.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.pauwbijnienoord.keepsake",
+   "note": "sidestory.pauwbijnienoord.note",
+   "twist": "sidestory.pauwbijnienoord.twist",
+   "heart": "sidestory.pauwbijnienoord.heart",
+   "from": "speaker.de-eigenaar-van-de-pauw",
+   "message": "sidestory.pauwbijnienoord.message",
+   "barks": []
+  },
+  {
+   "id": "koefietspad",
+   "cost": "sidestory.koefietspad.cost",
+   "kind": "sidestory.kind.contact",
+   "keepsake": "sidestory.koefietspad.keepsake",
+   "note": "sidestory.koefietspad.note",
+   "twist": "sidestory.koefietspad.twist",
+   "heart": "sidestory.koefietspad.heart",
+   "from": "speaker.de-boer",
+   "message": "sidestory.koefietspad.message",
+   "barks": []
+  },
+  {
+   "id": "aakerkklok",
+   "cost": "sidestory.aakerkklok.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.aakerkklok.keepsake",
+   "note": "sidestory.aakerkklok.note",
+   "twist": "sidestory.aakerkklok.twist",
+   "heart": "sidestory.aakerkklok.heart",
+   "from": "speaker.de-koster",
+   "message": "sidestory.aakerkklok.message",
+   "barks": []
+  },
+  {
+   "id": "wadfles",
+   "arc": "sidestory.arc.kust",
+   "arcIndex": 1,
+   "cost": "sidestory.wadfles.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.wadfles.keepsake",
+   "note": "sidestory.wadfles.note",
+   "twist": "sidestory.wadfles.twist",
+   "heart": "sidestory.wadfles.heart",
+   "from": "speaker.aukje",
+   "message": "sidestory.wadfles.message",
+   "barks": [
+    "sidestory.wadfles.bark0",
+    "sidestory.wadfles.bark1"
+   ]
+  },
+  {
+   "id": "wadklomp",
+   "arc": "sidestory.arc.kust",
+   "arcIndex": 2,
+   "cost": "sidestory.wadklomp.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.wadklomp.keepsake",
+   "note": "sidestory.wadklomp.note",
+   "twist": "sidestory.wadklomp.twist",
+   "heart": "sidestory.wadklomp.heart",
+   "from": "speaker.kapitein-klaas",
+   "message": "sidestory.wadklomp.message",
+   "barks": [
+    "sidestory.wadklomp.bark0",
+    "sidestory.wadklomp.bark1"
+   ]
+  },
+  {
+   "id": "wadeenden",
+   "arc": "sidestory.arc.kust",
+   "arcIndex": 3,
+   "cost": "sidestory.wadeenden.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.wadeenden.keepsake",
+   "note": "sidestory.wadeenden.note",
+   "twist": "sidestory.wadeenden.twist",
+   "heart": "sidestory.wadeenden.heart",
+   "from": "speaker.aukje",
+   "message": "sidestory.wadeenden.message",
+   "barks": [
+    "sidestory.wadeenden.bark0",
+    "sidestory.wadeenden.bark1"
+   ]
+  },
+  {
+   "id": "wadlamp",
+   "arc": "sidestory.arc.kust",
+   "arcIndex": 4,
+   "cost": "sidestory.wadlamp.cost",
+   "kind": "sidestory.kind.contact",
+   "keepsake": "sidestory.wadlamp.keepsake",
+   "note": "sidestory.wadlamp.note",
+   "twist": "sidestory.wadlamp.twist",
+   "heart": "sidestory.wadlamp.heart",
+   "from": "speaker.okke",
+   "message": "sidestory.wadlamp.message",
+   "barks": [
+    "sidestory.wadlamp.bark0",
+    "sidestory.wadlamp.bark1"
+   ]
+  },
+  {
+   "id": "wadsok",
+   "arc": "sidestory.arc.kust",
+   "arcIndex": 5,
+   "cost": "sidestory.wadsok.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.wadsok.keepsake",
+   "note": "sidestory.wadsok.note",
+   "twist": "sidestory.wadsok.twist",
+   "heart": "sidestory.wadsok.heart",
+   "from": "speaker.aukje",
+   "message": "sidestory.wadsok.message",
+   "barks": [
+    "sidestory.wadsok.bark0",
+    "sidestory.wadsok.bark1"
+   ]
+  },
+  {
+   "id": "wadbel",
+   "arc": "sidestory.arc.kust",
+   "arcIndex": 6,
+   "cost": "sidestory.wadbel.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.wadbel.keepsake",
+   "note": "sidestory.wadbel.note",
+   "twist": "sidestory.wadbel.twist",
+   "heart": "sidestory.wadbel.heart",
+   "from": "speaker.kapitein-klaas",
+   "message": "sidestory.wadbel.message",
+   "barks": [
+    "sidestory.wadbel.bark0",
+    "sidestory.wadbel.bark1"
+   ]
+  },
+  {
+   "id": "hogbeschuit",
+   "arc": "sidestory.arc.land",
+   "arcIndex": 1,
+   "cost": "sidestory.hogbeschuit.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.hogbeschuit.keepsake",
+   "note": "sidestory.hogbeschuit.note",
+   "twist": "sidestory.hogbeschuit.twist",
+   "heart": "sidestory.hogbeschuit.heart",
+   "from": "speaker.reinder",
+   "message": "sidestory.hogbeschuit.message",
+   "barks": [
+    "sidestory.hogbeschuit.bark0",
+    "sidestory.hogbeschuit.bark1"
+   ]
+  },
+  {
+   "id": "hogtoeter",
+   "arc": "sidestory.arc.land",
+   "arcIndex": 2,
+   "cost": "sidestory.hogtoeter.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.hogtoeter.keepsake",
+   "note": "sidestory.hogtoeter.note",
+   "twist": "sidestory.hogtoeter.twist",
+   "heart": "sidestory.hogtoeter.heart",
+   "from": "speaker.reinder",
+   "message": "sidestory.hogtoeter.message",
+   "barks": [
+    "sidestory.hogtoeter.bark0",
+    "sidestory.hogtoeter.bark1"
+   ]
+  },
+  {
+   "id": "hograsnaam",
+   "arc": "sidestory.arc.land",
+   "arcIndex": 3,
+   "cost": "sidestory.hograsnaam.cost",
+   "kind": "sidestory.kind.contact",
+   "keepsake": "sidestory.hograsnaam.keepsake",
+   "note": "sidestory.hograsnaam.note",
+   "twist": "sidestory.hograsnaam.twist",
+   "heart": "sidestory.hograsnaam.heart",
+   "from": "speaker.annechien",
+   "message": "sidestory.hograsnaam.message",
+   "barks": [
+    "sidestory.hograsnaam.bark0",
+    "sidestory.hograsnaam.bark1"
+   ]
+  },
+  {
+   "id": "hogbrug",
+   "arc": "sidestory.arc.land",
+   "arcIndex": 4,
+   "cost": "sidestory.hogbrug.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.hogbrug.keepsake",
+   "note": "sidestory.hogbrug.note",
+   "twist": "sidestory.hogbrug.twist",
+   "heart": "sidestory.hogbrug.heart",
+   "from": "speaker.reinder",
+   "message": "sidestory.hogbrug.message",
+   "barks": [
+    "sidestory.hogbrug.bark0",
+    "sidestory.hogbrug.bark1"
+   ]
+  },
+  {
+   "id": "hogproef",
+   "arc": "sidestory.arc.land",
+   "arcIndex": 5,
+   "cost": "sidestory.hogproef.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.hogproef.keepsake",
+   "note": "sidestory.hogproef.note",
+   "twist": "sidestory.hogproef.twist",
+   "heart": "sidestory.hogproef.heart",
+   "from": "speaker.annechien",
+   "message": "sidestory.hogproef.message",
+   "barks": [
+    "sidestory.hogproef.bark0",
+    "sidestory.hogproef.bark1"
+   ]
+  },
+  {
+   "id": "hogronde",
+   "arc": "sidestory.arc.land",
+   "arcIndex": 6,
+   "cost": "sidestory.hogronde.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.hogronde.keepsake",
+   "note": "sidestory.hogronde.note",
+   "twist": "sidestory.hogronde.twist",
+   "heart": "sidestory.hogronde.heart",
+   "from": "speaker.reinder",
+   "message": "sidestory.hogronde.message",
+   "barks": [
+    "sidestory.hogronde.bark0",
+    "sidestory.hogronde.bark1"
+   ]
+  },
+  {
+   "id": "stkaasweger",
+   "cost": "sidestory.stkaasweger.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.stkaasweger.keepsake",
+   "note": "sidestory.stkaasweger.note",
+   "twist": "sidestory.stkaasweger.twist",
+   "heart": "sidestory.stkaasweger.heart",
+   "from": "speaker.gerbrich",
+   "message": "sidestory.stkaasweger.message",
+   "barks": []
+  },
+  {
+   "id": "stwoonboot",
+   "cost": "sidestory.stwoonboot.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.stwoonboot.keepsake",
+   "note": "sidestory.stwoonboot.note",
+   "twist": "sidestory.stwoonboot.twist",
+   "heart": "sidestory.stwoonboot.heart",
+   "from": "speaker.obbe",
+   "message": "sidestory.stwoonboot.message",
+   "barks": []
+  },
+  {
+   "id": "stspandoek",
+   "cost": "sidestory.stspandoek.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.stspandoek.keepsake",
+   "note": "sidestory.stspandoek.note",
+   "twist": "sidestory.stspandoek.twist",
+   "heart": "sidestory.stspandoek.heart",
+   "from": "speaker.menko",
+   "message": "sidestory.stspandoek.message",
+   "barks": []
+  },
+  {
+   "id": "stzonnewijzer",
+   "cost": "sidestory.stzonnewijzer.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.stzonnewijzer.keepsake",
+   "note": "sidestory.stzonnewijzer.note",
+   "twist": "sidestory.stzonnewijzer.twist",
+   "heart": "sidestory.stzonnewijzer.heart",
+   "from": "speaker.hiltje",
+   "message": "sidestory.stzonnewijzer.message",
+   "barks": []
+  },
+  {
+   "id": "stlampionnen",
+   "cost": "sidestory.stlampionnen.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.stlampionnen.keepsake",
+   "note": "sidestory.stlampionnen.note",
+   "twist": "sidestory.stlampionnen.twist",
+   "heart": "sidestory.stlampionnen.heart",
+   "from": "speaker.tonko",
+   "message": "sidestory.stlampionnen.message",
+   "barks": []
+  },
+  {
+   "id": "strondleiding",
+   "cost": "sidestory.strondleiding.cost",
+   "kind": "sidestory.kind.contact",
+   "keepsake": "sidestory.strondleiding.keepsake",
+   "note": "sidestory.strondleiding.note",
+   "twist": "sidestory.strondleiding.twist",
+   "heart": "sidestory.strondleiding.heart",
+   "from": "speaker.fokko",
+   "message": "sidestory.strondleiding.message",
+   "barks": []
+  },
+  {
+   "id": "wkkloostertuin",
+   "cost": "sidestory.wkkloostertuin.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.wkkloostertuin.keepsake",
+   "note": "sidestory.wkkloostertuin.note",
+   "twist": "sidestory.wkkloostertuin.twist",
+   "heart": "sidestory.wkkloostertuin.heart",
+   "from": "speaker.siena",
+   "message": "sidestory.wkkloostertuin.message",
+   "barks": []
+  },
+  {
+   "id": "wktoerclub",
+   "cost": "sidestory.wktoerclub.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.wktoerclub.keepsake",
+   "note": "sidestory.wktoerclub.note",
+   "twist": "sidestory.wktoerclub.twist",
+   "heart": "sidestory.wktoerclub.heart",
+   "from": "speaker.harko",
+   "message": "sidestory.wktoerclub.message",
+   "barks": []
+  },
+  {
+   "id": "wkmolen",
+   "cost": "sidestory.wkmolen.cost",
+   "kind": "sidestory.kind.contact",
+   "keepsake": "sidestory.wkmolen.keepsake",
+   "note": "sidestory.wkmolen.note",
+   "twist": "sidestory.wkmolen.twist",
+   "heart": "sidestory.wkmolen.heart",
+   "from": "speaker.aafke",
+   "message": "sidestory.wkmolen.message",
+   "barks": []
+  },
+  {
+   "id": "wkstilleles",
+   "cost": "sidestory.wkstilleles.cost",
+   "kind": "sidestory.kind.foto",
+   "keepsake": "sidestory.wkstilleles.keepsake",
+   "note": "sidestory.wkstilleles.note",
+   "twist": "sidestory.wkstilleles.twist",
+   "heart": "sidestory.wkstilleles.heart",
+   "from": "speaker.roelina",
+   "message": "sidestory.wkstilleles.message",
+   "barks": []
+  },
+  {
+   "id": "wkcourgette",
+   "cost": "sidestory.wkcourgette.cost",
+   "kind": "sidestory.kind.recept",
+   "keepsake": "sidestory.wkcourgette.keepsake",
+   "note": "sidestory.wkcourgette.note",
+   "twist": "sidestory.wkcourgette.twist",
+   "heart": "sidestory.wkcourgette.heart",
+   "from": "speaker.truus",
+   "message": "sidestory.wkcourgette.message",
+   "barks": []
+  },
+  {
+   "id": "wkvlieger",
+   "cost": "sidestory.wkvlieger.cost",
+   "kind": "sidestory.kind.voorwerp",
+   "keepsake": "sidestory.wkvlieger.keepsake",
+   "note": "sidestory.wkvlieger.note",
+   "twist": "sidestory.wkvlieger.twist",
+   "heart": "sidestory.wkvlieger.heart",
+   "from": "speaker.fenneke",
+   "message": "sidestory.wkvlieger.message",
+   "barks": []
+  }
+ ]
+}

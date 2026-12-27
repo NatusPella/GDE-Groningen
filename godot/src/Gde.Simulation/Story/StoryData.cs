@@ -102,6 +102,10 @@ public sealed record StageDef
     public WatchDef? Watch { get; init; }
     /// <summary>What to do, said on entering the stage (the missions' <c>say</c> lines).</summary>
     public string? Say { get; init; }
+    /// <summary>Said instead of <see cref="Say"/> when the chased vehicle was taken over.</summary>
+    public string? SayHijacked { get; init; }
+    /// <summary>The car sinks here: it loses speed near the goal, and all the time during a hold.</summary>
+    public bool Mud { get; init; }
     /// <summary>Lines that tell how far a hold is, at each third.</summary>
     public string[] Ticks { get; init; } = [];
     /// <summary>The explanation card: the goal, what presses and what happens when it goes wrong.</summary>
@@ -126,6 +130,8 @@ public sealed record StepDef
     public string? Done { get; init; }
     /// <summary>A side chain: the story walks past it unless the player picks it.</summary>
     public bool Optional { get; init; }
+    /// <summary>A side mission: outside the story line, open to whoever stands at its start and has not done it.</summary>
+    public bool Side { get; init; }
     /// <summary>False: not converted yet. The story stops here.</summary>
     public bool Built { get; init; } = true;
     public long Reward { get; init; }
@@ -159,6 +165,10 @@ public sealed record SceneDef(string Id, LineDef[] Lines)
     public double Seconds => Lines.Sum(l => l.Seconds);
 }
 
+/// <summary>A line that lives the mission up (missionbeats.js, akte34_beats.js): at a stage, after a number of checkpoints
+/// or so long after the start, then <see cref="Delay"/> seconds later. It changes nothing.</summary>
+public sealed record MissionBeatDef(string Text, int? Stage = null, int Count = 0, double Time = 0, double Delay = 0);
+
 public sealed class StoryContent
 {
     private sealed record ActFile(int Format, int Act, StepDef[] Steps);
@@ -175,6 +185,7 @@ public sealed class StoryContent
     private readonly Dictionary<string, SceneDef> _scenes = [];
 
     public StepDef[] Steps { get; }
+    public IReadOnlyDictionary<string, MissionBeatDef[]> Beats { get; init; } = new Dictionary<string, MissionBeatDef[]>();
     public IReadOnlyCollection<SceneDef> Scenes => _scenes.Values;
 
     public StoryContent(IEnumerable<StepDef> steps, IEnumerable<SceneDef> scenes)
@@ -213,6 +224,12 @@ public sealed class StoryContent
             .Order(StringComparer.Ordinal)
             .Select(file => (File.ReadAllText(file), File.ReadAllText(Path.Combine(directory, "dialogue." + Path.GetFileName(file)))))
             .ToArray());
+        var beats = Path.Combine(directory, "beats.json");
+        if (File.Exists(beats))
+            content = new StoryContent(content.Steps, content.Scenes)
+            {
+                Beats = JsonSerializer.Deserialize<Dictionary<string, MissionBeatDef[]>>(File.ReadAllText(beats), Json)!,
+            };
         var arrivals = Path.Combine(directory, "arrivals.json");
         if (File.Exists(arrivals)) content.AddArrivalActs(File.ReadAllText(arrivals));
         return content;
@@ -299,6 +316,7 @@ public sealed class StoryContent
                 Text(where, stage.TimeUp);
                 Text(where, stage.HitText);
                 Text(where, stage.Say);
+                Text(where, stage.SayHijacked);
                 foreach (var tick in stage.Ticks) Text(where, tick);
                 if (stage.Card is { } card) { Text(where, card.Goal); Text(where, card.Pressure); Text(where, card.Outcome); }
                 Need(stage.Fireworks is null || stage.Kind == StageKind.Hold, "fireworks outside a hold stage");
@@ -316,6 +334,11 @@ public sealed class StoryContent
                 };
                 Need(complete, $"stage {i} ({stage.Kind}) is incomplete");
             }
+        }
+        foreach (var (id, beats) in Beats)
+        {
+            if (IndexOf(id) < 0) errors.Add($"beats: unknown step {id}");
+            foreach (var beat in beats) Text(id, beat.Text);
         }
         foreach (var scene in Scenes)
             foreach (var line in scene.Lines)

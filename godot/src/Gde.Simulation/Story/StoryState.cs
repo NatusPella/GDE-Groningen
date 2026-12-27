@@ -1,6 +1,7 @@
 using Gde.Saving;
 using System.Text.Json.Nodes;
 using Gde.Challenge;
+using Gde.Combat;
 using Gde.Core;
 
 namespace Gde.Story;
@@ -22,6 +23,11 @@ public sealed class StoryRun
     /// <summary>Factor on every time limit: the help of a failed run times the starter's option; infinite in story mode.</summary>
     public double TimeScale { get; internal set; } = 1;
     public QteMode QuickTime { get; internal set; }
+    /// <summary>The difficulty of whoever started it; a shared run has one set of chasers.</summary>
+    public Difficulty Level { get; internal set; } = Difficulty.Standaard;
+    /// <summary>A time limit of the data, on this run's time factor and with the light help.</summary>
+    public double Limit(double seconds) => Math.Round(seconds * TimeScale);
+    internal HashSet<int> Told { get; } = [];
     internal double Age { get; set; }
     internal double StageAge { get; set; }
     internal double SceneSeconds { get; set; }
@@ -50,7 +56,7 @@ public sealed class StoryRun
         get
         {
             double? left = Step.TimeLimit > 0 ? TimeLeft : null;
-            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Current.TimeLimit * TimeScale - StageAge);
+            if (Current.TimeLimit > 0) left = Math.Min(left ?? double.MaxValue, Limit(Current.TimeLimit) - StageAge);
             if (Step.Window is { } window && Stage >= window.From && Stage <= window.Until) left = Math.Min(left ?? double.MaxValue, WindowLeft);
             return left is { } s && double.IsFinite(s) ? s : null;
         }

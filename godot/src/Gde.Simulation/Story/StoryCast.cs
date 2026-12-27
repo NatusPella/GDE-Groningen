@@ -2,12 +2,12 @@ using Gde.Core;
 
 namespace Gde.Story;
 
-public enum StoryPropKind { Bird, Safe, Cabinet, Crate, Oven, Lasers, Ball, Net, Egg, Flag, Ring }
+public enum StoryPropKind { Bird, Safe, Cabinet, Crate, Oven, Lasers, Ball, Net, Egg, Flag, Ring, Container, ShortContainer }
 
 /// <summary>Somebody of the story standing at a place; <see cref="Speaker"/> is the text key of the name.</summary>
 public readonly record struct StoryFigure(string Speaker, double X, double Y, int Place);
 
-public readonly record struct StoryProp(StoryPropKind Kind, double X, double Y);
+public readonly record struct StoryProp(StoryPropKind Kind, double X, double Y, int Level = 0);
 
 /// <summary>A vehicle that only the story draws: the one being chased, or an opponent. Heading 0 east, towards positive Y.</summary>
 public readonly record struct StoryMount(string Model, double X, double Y, double Heading, double Speed, int Index);
@@ -39,6 +39,8 @@ public sealed partial class StoryWorld
     public void Cast(PlayerId player, StoryContent content, StoryCast cast)
     {
         cast.Clear();
+        foreach (var block in Blocks)
+            cast.Props.Add(new StoryProp(block.Length > 9 ? StoryPropKind.Container : StoryPropKind.ShortContainer, block.X, block.Y, block.Level));
         var mission = story.MissionOf(player);
         var run = mission ?? story.ActivityOf(player);
         if (run is null)

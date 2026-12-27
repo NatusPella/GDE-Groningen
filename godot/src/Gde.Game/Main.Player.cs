@@ -82,6 +82,9 @@ public partial class Main
 
     private bool Held(string action) => _manual && !Capturing && _input.Held(action);
 
+    private double Drunk => _session.StoryWorld.DrunkOf(Me);
+    private static double DrunkClock => Time.GetTicksMsec() / 1000.0;
+
     /// <summary>Throttle, steer and handbrake of this player; --demo holds the throttle.</summary>
     private (double Throttle, double Steer, double Handbrake) Driving()
     {
@@ -91,7 +94,7 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Filming ?? false);
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Filming ?? false) || (_credits?.Playing ?? false);
 
     private void Simulate(double delta)
     {
@@ -126,6 +129,7 @@ public partial class Main
         {
             var (throttle, steer, brake) = Driving();
             var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
+            if (Math.Abs(MyVehicle.Speed) >= 1) steer = Math.Clamp(steer + Gde.Story.DrunkRules.Sway(Drunk, DrunkClock), -1, 1);
             Send(Drive(MyVehicle.Spec.Family, HeldThrottle(throttle, brake), steer, brake, arm, bucket));
         }
         else if (!Carried)
@@ -215,6 +219,8 @@ public partial class Main
         var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : terrain.TerrainHeight(cx, cy) + 0.5);
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         _camera.LookAt(body + Vector3.Up * 1.5f);
+        if (Drunk > 0.005)
+            _camera.RotateObjectLocal(Vector3.Back, (float)((Math.Sin(DrunkClock * 0.55) * 0.045 + Math.Sin(DrunkClock * 1.6) * 0.01) * Drunk));
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
 

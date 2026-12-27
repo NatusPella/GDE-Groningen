@@ -111,6 +111,19 @@ public static class SavingSafetyTests
         Check.That(fog.IsRevealed(0, 0) && fog.IsRevealed(20000, 10000), "not both explored places");
     }
 
+    [Test]
+    public static void AGuestBringsHomePoliciesChoicesFindsAndAcquaintances()
+    {
+        static JsonObject State(string systems) => JsonNode.Parse($"{{\"systems\":{systems}}}")!.AsObject();
+        var own = State("""{"regionlife":{"found":{"1":["a"]}},"acquaintances":{"met":[[1,"buur",3,5]]}}""");
+        var left = State("""{"economy.policy":{"2":{"bought":["wa"]}},"economy.choices":{"2":{"open":["x"],"seen":{"x":false}}},"regionlife":{"found":{"2":["b"]}},"acquaintances":{"met":[[2,"buur",2,40],[2,"bakker",1,40]]}}""");
+        var systems = GuestEarnings.Merge(own, State("{}"), left, Two, One, 0)["systems"]!;
+        Check.Equal("wa", (string)systems["economy.policy"]!["1"]!["bought"]![0]!);
+        Check.Equal("x", (string)systems["economy.choices"]!["1"]!["open"]![0]!);
+        Check.Equal("""["a","b"]""", systems["regionlife"]!["found"]!["1"]!.ToJsonString());
+        Check.Equal("""[[1,"buur",5,5],[1,"bakker",1,40]]""", systems["acquaintances"]!["met"]!.ToJsonString());
+    }
+
     // a new system that keeps something per player has to be brought home, or be named here as belonging to the host's world
     [Test]
     public static void EverySavedSectionComesHomeOrStaysOnPurpose()
@@ -123,6 +136,9 @@ public static class SavingSafetyTests
             "services.emergency", "services.incidents", "services.streetscenes", "sidejobs.machinist", "story.heist", "story.world",
             "traffic", "traffic.cyclists", "traffic.rage", "trafficlaw", "transit.bridges", "transit.buses", "transit.journeys",
             "transit.locks", "transit.trains", "vehicles", "vehicles.street",
+            // the own choices and messages, and what stands or runs in the host's world
+            "profile", "phone", "phone.services", "sidejobs.host", "game.delivery", "game.cheats", "game.owned",
+            "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon",
         ];
         var session = Joined(One);
         var unknown = session.Simulation.Save()["systems"]!.AsObject().Select(s => s.Key)

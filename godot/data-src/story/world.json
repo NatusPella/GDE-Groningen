@@ -1,6 +1,26 @@
 {
  "format": 1,
  "stages": {
+  "M23:7": {
+   "skipAfter": 75,
+   "skipKeep": 1400,
+   "skipText": "story.world.skip.markt"
+  },
+  "M23:6": {
+   "skipAfter": 75,
+   "skipKeep": 2000,
+   "skipText": "story.world.skip.hoogkerk"
+  },
+  "M23:4": {
+   "limoAfter": 30,
+   "limoAfterByTag": {"bond-bus": 60, "bond-scooter": 45},
+   "skipAfter": 75,
+   "skipKeep": 1800,
+   "skipText": "story.world.skip.aduard"
+  },
+  "M13": {
+   "blocks": [{"x": 18958.46, "y": -25289.9, "length": 12.2}, {"x": 18958.46, "y": -25292.9, "length": 12.2}, {"x": 18955.96, "y": -25290.3, "length": 6.1, "level": 1}, {"x": 18958.46, "y": -25259.9, "length": 12.2}, {"x": 18955.41, "y": -25259.9, "length": 6.1, "level": 1}, {"x": 18963.86, "y": -25266.9, "length": 12.2}, {"x": 18963.86, "y": -25266.9, "length": 12.2, "level": 1}, {"x": 18955.41, "y": -25273.9, "length": 6.1}, {"x": 18966.91, "y": -25273.9, "length": 6.1}, {"x": 18958.46, "y": -25280.9, "length": 12.2}, {"x": 18958.46, "y": -25280.9, "length": 12.2, "level": 1}]
+  },
   "M01": {
    "vehicle": {
     "model": "klusbus",
@@ -132,6 +152,7 @@
    }
   },
   "M13:2": {
+   "help": "story.world.help.M13",
    "type": "act",
    "spots": [
     {
@@ -152,6 +173,7 @@
    "tagLow": "kooi-onrustig"
   },
   "M20:6": {
+   "help": "story.world.help.M20",
    "type": "act",
    "spots": [
     {
@@ -169,6 +191,7 @@
    "tagLow": "duel-lost"
   },
   "M21:3": {
+   "help": "story.world.help.M21",
    "type": "act",
    "spots": [
     {
@@ -186,6 +209,7 @@
    "tagLow": "sprint-slecht"
   },
   "M22:8": {
+   "help": "story.world.help.M22",
    "type": "act",
    "spots": [
     {
@@ -206,6 +230,7 @@
    "tagLow": "modder-traag"
   },
   "M27:4": {
+   "help": "story.world.help.M27",
    "type": "act",
    "spots": [
     {
@@ -622,6 +647,7 @@
    }
   },
   "M07:2": {
+   "hijackText": "story.world.hijack.M07",
    "type": "follow",
    "path": [
     {
@@ -1263,6 +1289,9 @@
    "look": "kanselier"
   },
   "M26:5": {
+   "timeLimit": 70,
+   "timeByTag": {"bond-bus": 82, "bond-trekker": 90, "bond-scooter": 78},
+   "swarm": {"cue": "M26.4:3-7", "seconds": 7.8, "closeFor": 20, "near": 260},
    "type": "follow",
    "path": [
     {
@@ -1533,6 +1562,7 @@
    "reach": 45
   },
   "M12:2": {
+   "height": 62,
    "type": "follow",
    "aircraft": true,
    "lift": {
@@ -1963,6 +1993,7 @@
    ]
   },
   "M16:1": {
+   "drunk": 0.25,
    "crowds": [
     {
      "x": 31600.2,

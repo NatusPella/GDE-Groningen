@@ -199,6 +199,7 @@ public partial class Main
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);
         if (status.Question.Length > 0)
             goal += "\n" + T(status.Question) + string.Concat(status.Options.Select((o, i) => $"\n{i + 1}. {T(o)}"));
+        goal += PanelText();
         if (status.Target is { } target) goal += $"\n{target.DistanceTo(Focus):0} m";
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);

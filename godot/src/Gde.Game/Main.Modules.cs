@@ -127,7 +127,7 @@ public partial class Main
         _craft = new CraftController(_session.Craft, Me, Send, _texts);
         AddChild(_craft);
         SetupSheets();
-        AddChild(_guide = new StoryGuideView(_session, Me));
+        AddChild(_guide = new StoryGuideView(_session, Me, T));
         SetupStory();
         // no requests to the outside world from test and screenshot runs
         AddChild(_transport = new Transit.TransportHub(_session, _texts, _transit,
@@ -331,6 +331,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         _guide.Update(Focus, _originX, _originY);
+        ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
