@@ -31,7 +31,7 @@ public partial class PoliceView : Node3D
     private readonly Dictionary<int, WorldPos> _spots = [];
     private readonly List<(WorldPos At, double Facing)> _blocks = [];
     private readonly Light[] _lights = new Light[MaxHelis];
-    private MultiMesh _barriers = null!, _cones = null!;
+    private MultiMesh _barriers = null!, _cones = null!, _spikes = null!;
 
     public override void _Ready()
     {
@@ -42,6 +42,12 @@ public partial class PoliceView : Node3D
         var cone = new AnimalMeshes.Shapes().Box(0, 0.03f, 0, 0.42f, 0.06f, 0.42f, 0x222222).Box(0, 0.2f, 0, 0.26f, 0.28f, 0.26f, 0xf06a1d)
             .Box(0, 0.4f, 0, 0.18f, 0.12f, 0.18f, 0xf4f1e8).Box(0, 0.56f, 0, 0.11f, 0.2f, 0.11f, 0xf06a1d);
         _cones = Many(cone.Build(material), MaxBlocks * 3);
+
+        var mat = new AnimalMeshes.Shapes().Box(0, 0.02f, 0, 0.9f, 0.04f, 7, 0x1c1c1e);
+        for (var i = 0; i < 22; i++)
+            foreach (var x in (ReadOnlySpan<float>)[-0.22f, 0.22f])
+                mat.Box(x, 0.1f, -3.3f + i * 0.31f, 0.04f, 0.12f, 0.04f, 0xc7cbd0);
+        _spikes = Many(mat.Build(material), 4);
 
         var beam = new CylinderMesh { TopRadius = 0.4f, BottomRadius = 5.5f, Height = 1, RadialSegments = 16, CapTop = false, CapBottom = false };
         var ring = new TorusMesh { InnerRadius = 0.96f, OuterRadius = 1, Rings = 48, RingSegments = 4 };
@@ -71,6 +77,19 @@ public partial class PoliceView : Node3D
         var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = multi, CustomAabb = new Aabb(new Vector3(-5000, -20, -5000), new Vector3(10000, 100, 10000)) });
         return multi;
+    }
+
+    /// <summary>The strips that lie now; <paramref name="height"/> is the ground under each.</summary>
+    public void Spikes(IReadOnlyList<Gde.Vehicles.VehicleSystem.SpikeStrip> strips, Func<WorldPos, double> height, double originX, double originY)
+    {
+        var n = 0;
+        foreach (var strip in strips)
+        {
+            if (n == _spikes.InstanceCount) break;
+            var at = new Vector3((float)(strip.X - originX), (float)height(new WorldPos(strip.X, strip.Y)), (float)(strip.Y - originY));
+            _spikes.SetInstanceTransform(n++, new Transform3D(new Basis(Vector3.Up, (float)-strip.Angle), at));
+        }
+        _spikes.VisibleInstanceCount = n;
     }
 
     public void Begin()

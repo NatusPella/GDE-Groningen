@@ -18,6 +18,7 @@ public partial class Main
 {
     private const long OwnVehicles = 1L << 40, PoliceFleet = 1L << 41, PoliceFoot = 1L << 42, RoadblockTwin = 1L << 30;
     private static readonly Color OwnPaint = new("d8231f"), PolicePaint = new("eceae4");
+    private static readonly Color UniformShirt = new("1d3461"), UniformTrousers = new("131a2b");
 
     private readonly PedestrianView[] _walkers = new PedestrianView[512];
     private int _walkerCount, _sirenCount;
@@ -78,6 +79,7 @@ public partial class Main
             if (!_session.Police.TryGetUnit(i, out var unit)) continue;
             if (unit.Kind == PoliceUnitKind.Foot)
             {
+                _people.Dress(PoliceFoot + unit.Id, UniformShirt, UniformTrousers);
                 _people.Set(PoliceFoot + unit.Id, Grounded(unit.Position), unit.Heading, 3, unit.Id);
                 continue;
             }
@@ -131,6 +133,7 @@ public partial class Main
         }
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
 
+        _policeView.Spikes(_session.Vehicles.Spikes, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _originX, _originY);
         _policeView.Draw(Guest ? 1 : blend, _originX, _originY, _session.Clock.Night, _camera.Position, _session.Simulation.TickCount * Simulation.TickSeconds);
         _cityView?.Draw(_walkers.AsSpan(0, Guest ? 0 : _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
