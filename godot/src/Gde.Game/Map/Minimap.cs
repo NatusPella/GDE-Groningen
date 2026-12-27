@@ -117,8 +117,10 @@ public partial class Minimap : Control
         }
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, InFrame(objective));
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, InFrame(goal));
-        foreach (var other in MapPainter.Others(_state.Players, _state.Me))
-            MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.OtherPlayer, 0.8f);
+        // not MapPainter.Others: its iterator is one more object every frame
+        for (var i = 0; i < _state.Players.Count; i++)
+            if (_state.Players[i] is { Connected: true } other && other.Id != _state.Me)
+                MapPainter.Arrow(canvas, _view.ToScreen(other.Position.X, other.Position.Y), other.Heading, _rotation, MapStyle.OtherPlayer, 0.8f);
         MapPainter.Arrow(canvas, _view.Centre, _state.Heading, _rotation, MapStyle.Player);
     }
 
@@ -220,20 +222,38 @@ public partial class Minimap : Control
 
         var north = new Vector2(0, -1).Rotated(_rotation);
         var badge = new Vector2(Side / 2, Side / 2) + north / Math.Max(Math.Abs(north.X), Math.Abs(north.Y)) * (Side / 2 - 17);
-        canvas.DrawColoredPolygon([badge + north * 15, badge + north.Orthogonal() * 5 + north * 8, badge - north.Orthogonal() * 5 + north * 8], MapStyle.Ink);
+        (_north[0], _north[1], _north[2]) = (badge + north * 15, badge + north.Orthogonal() * 5 + north * 8, badge - north.Orthogonal() * 5 + north * 8);
+        canvas.DrawColoredPolygon(_north, MapStyle.Ink);
         canvas.DrawCircle(badge, 10, MapStyle.Ink);
         canvas.DrawCircle(badge, 8.5f, MapStyle.Paper);
         MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 16, MapStyle.Ink, MapStyle.Paper);
 
         PaintTurn(canvas, font);
-        var label = _state.Map is null ? _texts[new TextKey("map.loading")]
-            : _state.Street.Length == 0 ? _area : _area.Length == 0 ? _state.Street : string.Format(_texts[new TextKey("map.minimap_street")], _state.Street, _area);
-        if (_state.Tracker is { Target: not null } tracker) label = string.Format(_texts[new TextKey("map.minimap_goal")], label, MapText.Distance(_texts, tracker.RemainingM));
+        var label = Label();
         if (label.Length == 0) return;
-        var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, 17).X + 20;
+        var width = _labelWidth;
         var left = Gde.Ui.ScreenLayout.UnderMapLeft(Side, width);
         canvas.DrawRect(new Rect2(left, Side + 6, width, 28), MapStyle.Ink);
         canvas.DrawString(font, new Vector2(left + 10, Side + 26), label, HorizontalAlignment.Left, -1, 17, MapStyle.Cream);
+    }
+
+    private readonly Vector2[] _north = new Vector2[3];
+    private (bool Loading, string Street, string Area, int Metres) _labelFor = (false, "", "", int.MinValue);
+    private string _label = "";
+    private float _labelWidth;
+
+    // the text under the map, only made anew when something in it changes
+    private string Label()
+    {
+        var target = _state.Tracker is { Target: not null } tracker ? (int)Math.Round(tracker.RemainingM / 10) : -1;
+        var now = (_state.Map is null, _state.Street, _area, target);
+        if (now == _labelFor) return _label;
+        _labelFor = now;
+        _label = _state.Map is null ? _texts[new TextKey("map.loading")]
+            : _state.Street.Length == 0 ? _area : _area.Length == 0 ? _state.Street : string.Format(_texts[new TextKey("map.minimap_street")], _state.Street, _area);
+        if (_state.Tracker is { Target: not null } goal) _label = string.Format(_texts[new TextKey("map.minimap_goal")], _label, MapText.Distance(_texts, goal.RemainingM));
+        _labelWidth = UiTheme.BodyBold.GetStringSize(_label, HorizontalAlignment.Left, -1, 17).X + 20;
+        return _label;
     }
 }
 

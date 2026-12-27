@@ -147,7 +147,8 @@ public partial class Main
             DrawGuest();
             _cityView?.AddActors(_people, Grounded);
         }
-        _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, _camera.Position);
+        var eye = GetViewport().GetCamera3D();
+        _fleet.Draw(Guest ? 1 : blend, delta, _originX, _originY, eye.GlobalPosition, -eye.GlobalBasis.Z, _atmosphere.ShadowReach);
         _effects.Update(_fleet, Guest ? 1 : blend, delta, _originX, _originY, FocusX, FocusY, _camera, weather, (float)_session.Clock.Night,
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
