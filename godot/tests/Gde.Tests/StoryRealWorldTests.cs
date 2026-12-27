@@ -89,6 +89,8 @@ public static class StoryRealWorldTests
     [Test]
     public static void TheWholeStoryCanBePlayedInTheRealWorld()
     {
+        // the better part of an hour: a bot drives the whole story, with GDE_STORY_REAL=1
+        if (Environment.GetEnvironmentVariable("GDE_STORY_REAL") is null) throw new Skip("GDE_STORY_REAL not set");
         var game = new StoryPlaythroughTests.Game(Check.World());
         StoryPlaythroughTests.PlayThrough(game);
     }
