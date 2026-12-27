@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Kentekens, grilles, lampranden, uitlaten, roestplekken, dakdragers en de zwaailichtbalk zweven niet meer los van auto's: ze liggen op de carrosserie en veren mee. Ook het opschrift van de ambulance is weer overal te zien. Samen spelen: puur uiterlijk, iedereen ziet hetzelfde.
+- Bij de Europaweg (en andere beweegbare bruggen met een tweede rijbaan op hetzelfde dek) kon een schip onder de open brug die rijbaan "rammen", waarna een onzichtbare versperring de weg twee tot vier minuten afsloot. Schepen varen nu gewoon door een open brug. Samen spelen: de brug is van de wereld, iedereen ziet hetzelfde.
 
 ## [0.74.0] - 2026-12-26
 - Samen spelen: medespelers zien nu ook de lading op open opleggers en bagagekarren; eerst zagen ze altijd kisten.

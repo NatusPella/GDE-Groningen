@@ -18,7 +18,7 @@ import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_
 import { bouwKar } from './aanhangerlive.js';
 import { buildAtmTrailer } from './introkitchen3d.js';
 import { SPIKE_SPAN, SPIKE_DEPTH } from './roadshards.js';
-import { getMovableBridges, BRIDGE_TIMING } from './movablebridges.js';
+import { getMovableBridges, BRIDGE_TIMING, syncRiderDecks } from './movablebridges.js';
 import { getSluizen, signalOf } from './sluizen.js';
 import { LOCK_TIMING } from './locks.js';
 import { zetGaragePoortVanHost } from './home.js';
@@ -281,6 +281,7 @@ export function syncGastWereld(world, dt) {
     }
   }
   for (const b of [...gedreven]) if (!nu.has(b)) { b.state = 'closed'; b.open = 0; b.boom = 0; b.warn = false; b.snapped = null; if (b.r) b.r._open = false; gedreven.delete(b); }
+  syncRiderDecks();
   zetGaragePoortVanHost(garage); // de garagepoort volgt de host (staat hij dicht of is er geen bericht, dan dicht)
   return n;
 }
@@ -533,6 +534,7 @@ export function clearExtra() {
   if (scene) { for (const e of pop.values()) verwijder(scene, e.mesh); for (const e of dieren.values()) verwijder(scene, e.mesh); }
   pop.clear(); wacht.clear(); dieren.clear(); sprekers.clear(); losSprekers.clear();
   for (const b of gedreven) { b.state = 'closed'; b.open = 0; b.boom = 0; b.warn = false; if (b.r) b.r._open = false; }
+  syncRiderDecks();
   gedreven.clear(); zetGaragePoortVanHost(null);
   if (scene) { if (stunt.groep) verwijder(scene, stunt.groep); for (const m of punten.meshes) scene.remove(m); }
   stunt.groep = null; stunt.meshes = []; stunt.sig = ''; punten.meshes = []; punten.sig = '';
