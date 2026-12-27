@@ -49,15 +49,33 @@ public static class PoliceRules
 
     public static double Severity(CrimeKind kind) => kind switch
     {
-        CrimeKind.Collision => 60,
         CrimeKind.Theft => 130,
         CrimeKind.Assault => 100,
         CrimeKind.Burglary => 45,
-        _ => 0, // speeding is a fine, never a star (offences.js)
+        _ => 0, // a collision is judged by what was hit; speeding is a fine, never a star (offences.js)
+    };
+
+    public const double CopBumpRange = 7, KnownSeconds = 480, KnownFactor = 1.25;
+    public const double GunfireEvery = 1.5, SecondShotAfter = 4, SecondShotPause = 20;
+
+    /// <summary>Heat of an offence and the most stars it can bring on its own (crime.js, gunfirerules.js).</summary>
+    public static (double Heat, int Cap) Weight(Offence kind) => kind switch
+    {
+        Offence.PedHit => (45, MaxStars),
+        Offence.PedKill => (130, MaxStars),
+        Offence.CopBump => (60, MaxStars),
+        Offence.CopHit => (100, MaxStars),
+        Offence.DrunkDriving => (40, MaxStars),
+        Offence.TunedMoped => (30, MaxStars),
+        Offence.CashVanBlown => (120, MaxStars),
+        Offence.CashVanLoot => (60, MaxStars),
+        Offence.Gunfire => (70, 3),
+        Offence.BurglaryNoise => (45, MaxStars),
+        _ => (70, 1),
     };
 
     // traffic (offences.js, flitspaalrules.js)
-    public const double SpeedMarginKmh = 20;
+    public const double SpeedMarginKmh = 35; // speedlimit.js, for the agent and the camera alike
     public const long SpeedFine = 45;
     public const double SpeedingCooldown = 60, SpeedingWatchRange = 45;
     public const double CameraRadius = 6, CameraCooldown = 15, CameraFlatLimitKmh = 60;

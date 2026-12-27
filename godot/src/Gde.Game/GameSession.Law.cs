@@ -1,0 +1,46 @@
+using Gde.Core;
+using Gde.Police;
+using Gde.Traffic;
+using Gde.Vehicles;
+
+namespace Gde.Game;
+
+/// <summary>The rules of the road and what they need to know about each player.</summary>
+public sealed partial class GameSession : ILawSurroundings
+{
+    public TrafficLawSystem TrafficLaws { get; private set; } = null!;
+    private RoadProbe _roadProbe = null!;
+
+    private void AddTrafficLaw(RoadProbe probe)
+    {
+        _roadProbe = probe;
+        Simulation.Add(TrafficLaws = new TrafficLawSystem(Economy.Wallet, Police, this));
+    }
+
+    Ride ILawSurroundings.RideOf(PlayerId player)
+    {
+        if (Vehicles.VehicleOf(player) is not { } vehicle)
+            return new Ride(RideMode.Walk, 0, 0);
+        // the rules are the driver's to keep
+        if (vehicle.Driver != player) return default;
+        var mode = vehicle.Spec.Family switch
+        {
+            VehicleFamily.Boat or VehicleFamily.Plane or VehicleFamily.Helicopter or VehicleFamily.Trailer => RideMode.None,
+            VehicleFamily.Bicycle => RideMode.Bike,
+            _ => RideMode.Car,
+        };
+        return new Ride(mode, vehicle.Speed, vehicle.Heading, vehicle.HighBeam);
+    }
+
+    bool ILawSurroundings.Exempt(PlayerId player) =>
+        Story.MissionOf(player) is not null || SideJobs.RunOf(player) is not null || Activities.RunOf(player) is not null
+        || Interiors.InsideOf(player) != 0 || Trains?.Rider(player) is not null || Buses?.Riding(player) is not null
+        || Combat.IsDowned(player);
+
+    bool ILawSurroundings.RoadAt(WorldPos where, double heading, out RoadUnder road) => _roadProbe.TryFind(where, heading, out road);
+
+    bool ILawSurroundings.RanRed(WorldPos from, WorldPos to, double heading, VehicleKind kind) =>
+        Traffic.Network.Signals.RanRed(from.X, from.Y, to.X, to.Y, heading, Simulation.TickCount * Core.Simulation.TickSeconds, kind);
+
+    bool ILawSurroundings.DarkOut => Clock.Night > 0.5;
+}

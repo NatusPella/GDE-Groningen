@@ -132,6 +132,35 @@ public sealed class TrafficSignals
         return Phase(t - c.Start[axis], c.Green[axis], Amber);
     }
 
+    /// <summary>
+    /// Whether a move from one spot to the next crosses a stop line while its light is red (offences.js). The
+    /// heading must agree with the approach; a spot more than 5 m beside the lane does not count.
+    /// </summary>
+    public bool RanRed(double fromX, double fromY, double toX, double toY, double heading, double time, VehicleKind kind)
+    {
+        var (hx, hy) = (Math.Cos(heading), Math.Sin(heading));
+        for (var c = 0; c < _controllers.Count; c++)
+        {
+            var controller = _controllers[c];
+            if (Math.Abs(controller.X - toX) > 2 * ClusterRadius || Math.Abs(controller.Y - toY) > 2 * ClusterRadius) continue;
+            for (var i = 0; i < controller.Approaches.Count; i++)
+            {
+                var e = controller.Approaches[i];
+                if (!_network.Drivable(e, kind)) continue;
+                var (dx, dy) = (_network.DirX[e], _network.DirY[e]);
+                if (hx * dx + hy * dy <= 0.7) continue;
+                var end = _network.Nodes[_network.Edges[e].To];
+                var stop = _network.StopDistance(e);
+                var (lx, ly) = (end.X - dx * stop, end.Y - dy * stop);
+                var before = (fromX - lx) * dx + (fromY - ly) * dy;
+                var after = (toX - lx) * dx + (toY - ly) * dy;
+                if (before >= 0 || after < 0 || Math.Abs(-(toX - lx) * dy + (toY - ly) * dx) > 5) continue;
+                if (Colour(e, time, kind) == SignalColour.Red) return true;
+            }
+        }
+        return false;
+    }
+
     private static SignalColour Phase(double t, double green, double amber) =>
         t < 0 ? SignalColour.Red : t < green ? SignalColour.Green : t < green + amber ? SignalColour.Yellow : SignalColour.Red;
 }

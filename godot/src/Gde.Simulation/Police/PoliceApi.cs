@@ -36,6 +36,19 @@ public sealed record PlayerFined(PlayerId Player, long Amount, TextKey Reason) :
 /// <summary>Published by whoever breaks or restores a camera post.</summary>
 public sealed record SpeedCameraDamaged(int Camera, bool Broken) : IEvent;
 
+/// <summary>What the police take an interest in beyond the offences of <see cref="CrimeKind"/> (crime.js).</summary>
+public enum Offence
+{
+    PedHit, PedKill, CopBump, CopHit, DrunkDriving, TunedMoped, CashVanBlown, CashVanLoot, Gunfire, BurglaryNoise,
+    /// <summary>Drove on while an officer was writing a fine: one star, never more.</summary>
+    RefusedFine,
+    /// <summary>Too long on a road that is not for you, with an officer watching: one star, never more.</summary>
+    CyclePath, FootwayCar, FootwayBike, Motorway, NoEntry,
+}
+
+/// <summary>Published by whoever saw it happen. Severity above zero overrides the table (a louder gun counts more).</summary>
+public sealed record PoliceOffence(PlayerId Player, Offence Kind, WorldPos Where, double Severity = 0) : IEvent;
+
 public enum PolicePhase { Calm, Chase, Search }
 
 public readonly record struct PoliceStatus(
@@ -56,5 +69,12 @@ public static class PoliceText
         BoxedIn = new("police.boxedIn"), Arrested = new("police.arrested"), StatusChase = new("police.status.chase"),
         StatusSearch = new("police.status.search"), CameraWarning = new("police.camera.warning"), CameraFine = new("police.camera.fine"),
         Speeding = new("police.offence.speeding"), FineArrest = new("police.fine.arrest"), FineCamera = new("police.fine.camera"),
-        FineSpeeding = new("police.fine.speeding");
+        FineSpeeding = new("police.fine.speeding"),
+        WhyPedestrian = new("police.why.pedestrian"), WhyCopHit = new("police.why.copHit"), WhyDrunk = new("police.why.drunk"),
+        WhyGunfire = new("police.why.gunfire"), WhyRefused = new("police.why.refused"), WhyCyclePath = new("police.why.cyclePath"),
+        WhyFootwayCar = new("police.why.footwayCar"), WhyFootwayBike = new("police.why.footwayBike"),
+        WhyMotorway = new("police.why.motorway"), WhyNoEntry = new("police.why.noEntry"), WhySecondWitness = new("police.why.secondShot"),
+        FineRedLight = new("police.fine.redLight"), FineWrongWay = new("police.fine.wrongWay"), FinePhone = new("police.fine.phone"),
+        FineNoLight = new("police.fine.noLight"), FineTicket = new("police.fine.ticket"), TicketOffer = new("police.ticket.offer"),
+        TicketRefused = new("police.ticket.refused");
 }

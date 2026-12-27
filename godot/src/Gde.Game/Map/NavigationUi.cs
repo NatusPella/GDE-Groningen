@@ -166,7 +166,12 @@ public partial class NavigationUi : CanvasLayer
         if (!open) return;
         _mouse = mouse;
         if (screen == _map) _map.Open();
-        else _phone.Open(_messages.Unread(_state.Me) > 0);
+        else
+        {
+            _phone.Open(_messages.Unread(_state.Me) > 0);
+            // a fine when an officer sees it in your hand while you ride or drive
+            Command?.Invoke(new Gde.Police.PhoneRaised(_state.Me));
+        }
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 

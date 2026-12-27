@@ -96,7 +96,8 @@ public sealed partial class PoliceSystem : ISystem
         switch (happened)
         {
             case PlayerJoined joined: File(joined.Player); break;
-            case CrimeCommitted crime: Offence(crime, context); break;
+            case CrimeCommitted crime: Crime(crime, context); break;
+            case PoliceOffence offence: Judge(offence, context); break;
             case WitnessReported report: Reported(report, context); break;
             case StoryWanted story: Staged(story, context); break;
             case Disguised disguise: Shaken(disguise, context); break;
@@ -123,71 +124,167 @@ public sealed partial class PoliceSystem : ISystem
 
     // ---- offences (crime.js) ----
 
-    private void Offence(CrimeCommitted crime, SimContext context)
+    private void Crime(CrimeCommitted crime, SimContext context)
     {
         if (context.Find(crime.Player) is not { } player) return;
         var file = File(crime.Player);
-        var now = Now(context);
         var seen = PoliceSees(crime.Where);
 
-        if (crime.Kind == CrimeKind.Speeding)
+        switch (crime.Kind)
         {
-            Speeding(file, player, crime.Where, context);
-            return;
+            case CrimeKind.Speeding:
+                Speeding(file, player, crime.Where, context);
+                return;
+            case CrimeKind.Burglary:
+                Burglary(file, player, crime.Where, seen, context);
+                return;
+            case CrimeKind.Collision:
+                // a bump counts against a patrol car only; whoever knocks somebody over says so with PoliceOffence
+                if (!UnitWithin(crime.Where, Rules.CopBumpRange)) return;
+                Raise(file, player, crime.Where, Rules.Weight(Police.Offence.CopBump), PoliceText.WhyCollision, false, context);
+                return;
+            default:
+                Raise(file, player, crime.Where, (Rules.Severity(crime.Kind), Rules.MaxStars),
+                    crime.Kind == CrimeKind.Theft ? PoliceText.WhyTheft : PoliceText.WhyAssault, crime.Kind == CrimeKind.Theft, context);
+                return;
         }
-        if (crime.Kind == CrimeKind.Burglary)
+    }
+
+    private void Judge(PoliceOffence offence, SimContext context)
+    {
+        if (context.Find(offence.Player) is not { Connected: true } player) return;
+        var file = File(offence.Player);
+        var weight = Rules.Weight(offence.Kind);
+        if (offence.Severity > 0) weight.Heat = offence.Severity;
+
+        // the road rules and a refused fine: one star at once, the officer is right there
+        var direct = offence.Kind switch
         {
-            // the resident phoned it in: a high level at once, and a search at the address
-            var raised = file.Stars < Rules.BurglaryStars;
-            SetStars(file, Math.Max(file.Stars, Rules.BurglaryStars), context);
-            if (raised) context.Publish(new PoliceNotice(file.Player, PoliceText.WhyBurglary));
-            if (seen) MarkSeen(file, player);
-            else
-            {
-                Describe(file);
-                StartSearch(file, crime.Where, Rules.Level(1).SearchRadius);
-            }
+            Police.Offence.CyclePath => PoliceText.WhyCyclePath,
+            Police.Offence.FootwayCar => PoliceText.WhyFootwayCar,
+            Police.Offence.FootwayBike => PoliceText.WhyFootwayBike,
+            Police.Offence.Motorway => PoliceText.WhyMotorway,
+            Police.Offence.NoEntry => PoliceText.WhyNoEntry,
+            Police.Offence.RefusedFine => PoliceText.WhyRefused,
+            _ => (TextKey?)null,
+        };
+        if (direct is { } reason)
+        {
+            if (file.Stars >= weight.Cap) return;
+            context.Publish(new PoliceNotice(file.Player, reason));
+            SetStars(file, 1, context);
+            MarkSeen(file, player);
             return;
         }
 
+        if (offence.Kind == Police.Offence.Gunfire)
+        {
+            // one report per burst
+            var now = Now(context);
+            if (now - file.GunAt < Rules.GunfireEvery) return;
+            file.GunAt = now;
+        }
+        var why = offence.Kind switch
+        {
+            Police.Offence.PedHit or Police.Offence.PedKill => PoliceText.WhyPedestrian,
+            Police.Offence.CopBump => PoliceText.WhyCollision,
+            Police.Offence.CopHit => PoliceText.WhyCopHit,
+            Police.Offence.DrunkDriving => PoliceText.WhyDrunk,
+            Police.Offence.Gunfire => PoliceText.WhyGunfire,
+            _ => PoliceText.WhyRampage,
+        };
+        Raise(file, player, offence.Where, weight, why, false, context, offence.Kind);
+    }
+
+    private void Burglary(PlayerFile file, Player player, WorldPos where, bool seen, SimContext context)
+    {
+        // the resident phoned it in: a high level at once, and a search at the address
+        var raised = file.Stars < Rules.BurglaryStars;
+        SetStars(file, Math.Max(file.Stars, Rules.BurglaryStars), context);
+        if (raised) context.Publish(new PoliceNotice(file.Player, PoliceText.WhyBurglary));
+        if (seen) MarkSeen(file, player);
+        else
+        {
+            Describe(file);
+            StartSearch(file, where, Rules.Level(1).SearchRadius);
+        }
+    }
+
+    /// <summary>Heat piles up and cools down; past the limit it costs a star if somebody saw it (crime.js).</summary>
+    private void Raise(PlayerFile file, Player player, WorldPos where, (double Heat, int Cap) weight, TextKey why, bool theft,
+        SimContext context, Offence? offence = null)
+    {
+        var now = Now(context);
+        var seen = PoliceSees(where);
         file.Heat = Math.Max(0, file.Heat - Math.Max(0, now - file.HeatAt) * Rules.HeatCoolPerSecond);
         file.HeatAt = now;
-        file.Heat += Rules.Severity(crime.Kind) * (seen ? 2 : 1) * Math.Clamp(_surroundings.Pressure(file.Player), 1, 1.5);
+        var known = now < file.KnownUntil ? Rules.KnownFactor : 1;
+        file.Heat += weight.Heat * (seen ? 2 : 1) * Math.Clamp(_surroundings.Pressure(file.Player), 1, 1.5) * known;
+
+        var witness = !seen && _surroundings.WitnessNear(where, (offence == Police.Offence.Gunfire ? Rules.WitnessLoud : Rules.WitnessQuiet) * Settings.WitnessRange);
+        var shot = offence == Police.Offence.Gunfire;
+        if (shot && witness && file.Stars == 1 && SecondShot(file, now))
+        {
+            file.Heat = 0;
+            context.Publish(new PoliceNotice(file.Player, PoliceText.WhySecondWitness));
+            SetStars(file, 2, context);
+            file.LastSeen = where;
+            return;
+        }
         if (file.Heat < Rules.StarHeat)
         {
             if (seen && file.Stars > 0) MarkSeen(file, player);
             return;
         }
 
-        var witness = !seen && _surroundings.WitnessNear(crime.Where, Rules.WitnessQuiet * Settings.WitnessRange);
-        if (seen || (witness && file.Heat >= Rules.RampageHeat))
+        // a shot that only a bystander saw brings one star at most
+        var reported = witness && file.Heat >= Rules.RampageHeat && !(shot && file.Stars >= 1);
+        if ((seen || reported) && file.Stars < weight.Cap)
         {
-            var why = !seen ? PoliceText.WhyRampage : crime.Kind switch
-            {
-                CrimeKind.Collision => PoliceText.WhyCollision,
-                CrimeKind.Theft => PoliceText.WhyTheft,
-                _ => PoliceText.WhyAssault,
-            };
             file.Heat = seen ? Rules.StarHeat * 0.4 : 0;
-            if (file.Stars < Rules.MaxStars) context.Publish(new PoliceNotice(file.Player, why));
+            context.Publish(new PoliceNotice(file.Player, seen ? why : PoliceText.WhyRampage));
             SetStars(file, file.Stars + 1, context);
             if (seen) MarkSeen(file, player);
             else
             {
-                file.LastSeen = crime.Where;
+                file.LastSeen = where;
                 Describe(file);
             }
         }
+        else if (seen && file.Stars > 0) MarkSeen(file, player);
         else if (witness && file.Stars == 0 && !file.Calling)
         {
             file.Calling = true;
             file.CallAt = now + Rules.CallMin + context.Random.NextDouble() * (Rules.CallMax - Rules.CallMin);
-            file.CallWhere = crime.Where;
-            file.CallNeedsVehicle = crime.Kind == CrimeKind.Theft && _surroundings.InVehicle(file.Player);
+            file.CallWhere = where;
+            file.CallNeedsVehicle = theft && _surroundings.InVehicle(file.Player);
             file.CallAppearance = _surroundings.Appearance(file.Player);
             Describe(file);
             context.Publish(new PoliceNotice(file.Player, PoliceText.WitnessCalling));
         }
+    }
+
+    /// <summary>Another shot a while after the first, or from one star to two (the second witness of a shot, police rules).</summary>
+    private static bool SecondShot(PlayerFile file, double now)
+    {
+        if (now - file.SecondShotAt < Rules.SecondShotPause) return false;
+        if (file.FirstShotAt < 0 || now - file.FirstShotAt > 60) file.FirstShotAt = now;
+        if (now - file.FirstShotAt < Rules.SecondShotAfter) return false;
+        file.SecondShotAt = now;
+        file.FirstShotAt = PlayerFile.Never;
+        return true;
+    }
+
+    /// <summary>Whether an officer is within range of this spot: the watching the traffic fines need.</summary>
+    public bool UnitWithin(WorldPos where, double range) => NearestUnit(where) < range;
+
+    /// <summary>Metres to the nearest unit on the ground, or infinity.</summary>
+    public double NearestUnit(WorldPos where)
+    {
+        var best = double.PositiveInfinity;
+        for (var i = 0; i < _units.Length; i++)
+            if (_units[i].Active && _units[i].Kind != PoliceUnitKind.Helicopter) best = Math.Min(best, _units[i].Position.DistanceTo(where));
+        return best;
     }
 
     private void CheckWitnessCall(PlayerFile file, Player player, SimContext context)
@@ -392,6 +489,7 @@ public sealed partial class PoliceSystem : ISystem
         file.Heat = 0;
         file.Calling = false;
         SetStars(file, 0, context);
+        file.KnownUntil = Now(context) + Rules.KnownSeconds;
         context.Publish(new PoliceNotice(file.Player, PoliceText.Arrested));
         context.Publish(new PlayerArrested(file.Player, stars, fine, player.Position));
     }

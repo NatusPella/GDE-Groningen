@@ -34,7 +34,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public readonly PedestrianSystem Pedestrians;
     private readonly WorldPos[] _cars = new WorldPos[512];
     private int _carCount;
-    private sealed record Networks(TrafficNetwork Traffic, WalkNetwork Walk, RoadRouter Police, GameWorld.Walls Walls, ParkingBays Parking);
+    private sealed record Networks(RoadProbe Probe, TrafficNetwork Traffic, WalkNetwork Walk, RoadRouter Police, GameWorld.Walls Walls, ParkingBays Parking);
 
     /// <summary>The tiles around the players; the networks and walls follow them.</summary>
     private readonly WorldStreamer<Networks> _streamer;
@@ -90,6 +90,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);
         AddStreet(start.Parking);
+        AddTrafficLaw(start.Probe);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         AddTransportServices();
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
@@ -103,7 +104,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         closures.Apply(graph);
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, closures), new ParkingBays(graph, area.Tiles));
+        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, closures), new ParkingBays(graph, area.Tiles));
     }
 
     private void Use(Networks networks)
@@ -111,6 +112,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Traffic.Use(networks.Traffic);
         Pedestrians.Use(networks.Walk);
         Police.Use(networks.Police);
+        _roadProbe = networks.Probe;
         World.Use(networks.Walls);
         Street.Use(networks.Parking);
     }
