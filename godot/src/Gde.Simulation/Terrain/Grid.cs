@@ -35,10 +35,17 @@ internal sealed class Grid
         var start = new int[width * height + 1];
         foreach (var (cx, cy, _) in entries) start[(cy - y0) * width + cx - x0 + 1]++;
         for (var k = 1; k < start.Length; k++) start[k] += start[k - 1];
-        var next = (int[])start.Clone();
         var items = new int[entries.Count];
-        foreach (var (cx, cy, item) in entries) items[next[(cy - y0) * width + cx - x0]++] = item;
+        foreach (var (cx, cy, item) in entries) items[start[(cy - y0) * width + cx - x0]++] = item;
+        ShiftBack(start);
         return new Grid(x0, y0, width, height, start, items);
+    }
+
+    /// <summary>Filling moved every offset to the end of its cell; this moves them back to the start.</summary>
+    internal static void ShiftBack(int[] start)
+    {
+        Array.Copy(start, 0, start, 1, start.Length - 1);
+        start[0] = 0;
     }
 
     public static void Box(List<(int, int, int)> entries, int item, double ax, double ay, double bx, double by, double margin = 0)
@@ -72,13 +79,13 @@ internal sealed class Shape
             for (var r = from; r <= to; r++) _start[r + 1]++;
         }
         for (var r = 1; r <= rows; r++) _start[r] += _start[r - 1];
-        var next = (int[])_start.Clone();
         _edges = new int[_start[rows]];
         for (var i = 0; i < ring.Length; i++)
         {
             var (from, to) = Rows(i);
-            for (var r = from; r <= to; r++) _edges[next[r]++] = i;
+            for (var r = from; r <= to; r++) _edges[_start[r]++] = i;
         }
+        Grid.ShiftBack(_start);
     }
 
     private (int, int) Rows(int i)
@@ -108,12 +115,17 @@ internal sealed class ShapeLayer
     private readonly Shape[] _shapes;
     private readonly Grid _grid;
 
+    // one per thread, so that building a tile does not grow new lists every time
+    [ThreadStatic] private static List<(int, int, int)>? _entries, _cells;
+    [ThreadStatic] private static HashSet<(int, int)>? _edge;
+
     public ShapeLayer(List<Point[]> rings)
     {
         _shapes = new Shape[rings.Count];
-        var entries = new List<(int, int, int)>();
-        var edge = new HashSet<(int, int)>();
-        var cells = new List<(int, int, int)>();
+        var entries = _entries ??= [];
+        var edge = _edge ??= [];
+        var cells = _cells ??= [];
+        entries.Clear();
         for (var n = 0; n < rings.Count; n++)
         {
             var ring = rings[n];

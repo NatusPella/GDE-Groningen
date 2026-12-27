@@ -78,9 +78,23 @@ public sealed class TerrainTile
         return result;
     }
 
+    // one per thread: what a build collects is copied into arrays of the right size, the lists are used again
+    [ThreadStatic] private static List<(int, int, int)>? _entries;
+    [ThreadStatic] private static List<Obstacle>? _walls;
+    [ThreadStatic] private static List<Point[]>? _rings;
+    [ThreadStatic] private static List<(double From, double To)>? _gaps;
+    [ThreadStatic] private static List<RoadSegment>? _segments;
+
+    private static List<T> Empty<T>(ref List<T>? list)
+    {
+        list ??= [];
+        list.Clear();
+        return list;
+    }
+
     private static Grid Index(int count, Action<List<(int, int, int)>, int> add)
     {
-        var entries = new List<(int, int, int)>();
+        var entries = Empty(ref _entries);
         for (var n = 0; n < count; n++) add(entries, n);
         return Grid.Build(entries);
     }
@@ -110,9 +124,9 @@ public sealed class TerrainTile
 
     private (Obstacle[], ShapeLayer) ReadBuildings(Dictionary<int, Table> tables)
     {
-        var walls = new List<Obstacle>();
-        var rings = new List<Point[]>();
-        var gaps = new List<(double From, double To)>();
+        var walls = Empty(ref _walls);
+        var rings = Empty(ref _rings);
+        var gaps = Empty(ref _gaps);
         if (tables.TryGetValue(Buildings, out var t))
             for (var r = 0; r < t.Rows; r++)
             {
@@ -155,7 +169,7 @@ public sealed class TerrainTile
 
     private RoadSegment[] ReadRoads(Dictionary<int, Table> tables, IReadOnlyDictionary<long, RoadProfile>? profiles)
     {
-        var result = new List<RoadSegment>();
+        var result = Empty(ref _segments);
         if (!tables.TryGetValue(Roads, out var t)) return [];
         for (var r = 0; r < t.Rows; r++)
         {

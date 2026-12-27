@@ -23,12 +23,13 @@ public partial class Main
     public override void _UnhandledInput(InputEvent happened)
     {
         if (_hud is null || !_ready) return;
+        if (happened is not InputEventKey { Echo: true } && ExtraInput(happened)) return;
         if (happened is InputEventMouseMotion motion)
         {
             if (Input.MouseMode != Input.MouseModeEnum.Captured) return;
             var (yaw, pitch) = _input.Look(motion);
             _cameraYaw += yaw;
-            _cameraPitch = Math.Clamp(_cameraPitch + pitch, -0.1, 1.2);
+            _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
             return;
         }
         if (happened is InputEventKey { Echo: true }) return;
@@ -76,11 +77,12 @@ public partial class Main
             if (Math.Abs(_speed) >= 1.5) return null;
             // wanted at the paint shop: E sprays the car instead of getting out
             if (_session.Police.Status(Me).Stars > 0 && _session.PlaceCatalog.ShopAt(_x, _y, 8) is { Sub: "spuit" }) return Respray();
-            return Fuel() ?? (T("ui.exit"), Leave);
+            return GarageStore() ?? Fuel() ?? (T("ui.exit"), Leave);
         }
         var at = Focus;
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
+        if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));

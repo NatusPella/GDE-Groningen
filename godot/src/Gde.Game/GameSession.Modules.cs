@@ -18,6 +18,7 @@ using Gde.Net;
 using Gde.Places;
 using Gde.Progress;
 using Gde.Saving;
+using Gde.Traffic;
 using Gde.SideJobs;
 using Gde.Transit;
 using Gde.Vehicles;
@@ -57,6 +58,7 @@ public sealed partial class GameSession
     public VehicleDelivery Delivery { get; private set; } = null!;
     public CheatSystem Cheating { get; private set; } = null!;
     public ImportedGames Imported { get; private set; } = null!;
+    public RoadRageSystem Rage { get; private set; } = null!;
 
     /// <summary>Null when the built world has no public transport (a city-only build without the province).</summary>
     public TransitData? Transit { get; private set; }
@@ -83,6 +85,9 @@ public sealed partial class GameSession
             player => Story.MissionOf(player) is not null, Gde.Game.Combat.CombatSurroundings.LoadHospitals(WorldDirectory));
         Combat = new CombatSystem(CombatCatalog, new ShopArsenal(Economy.Shop), CombatSurroundings);
         Simulation.Add(Combat);
+        Simulation.Add(new CyclistSystem(Traffic, Vehicles));
+        Rage = new RoadRageSystem(Traffic, Vehicles, Economy.Wallet) { Health = player => Combat.View(player).Health };
+        Simulation.Add(Rage);
 
         var lastStep = StoryContent.Steps.LastOrDefault(s => !s.Optional)?.Id;
         Activities = new ActivitySystem(ActivityData.Load(Data("activities")), Economy.Wallet, new ActivityWorld(Clock, Weather, World.Terrain!, Vehicles,

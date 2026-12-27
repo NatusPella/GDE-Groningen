@@ -169,6 +169,7 @@ public partial class Main
         hud.AddMenu("city.pet.menu", () => Open(_petPages));
         StoryMenu(hud);
         hud.AddMenu("ui.wait_night", WaitForNight);
+        hud.AddMenu("photo.menu", TakePhoto);
         hud.Connect(ui);
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
@@ -269,11 +270,11 @@ public partial class Main
     {
         if (_hud is null) return;
         var onFoot = !_driving && !Carried;
-        _input.Suppressed = _hud.MenuOpen;
+        _input.Suppressed = _hud.MenuOpen || _photo.Active;
         Tremble(delta);
         var (lookYaw, lookPitch) = _input.Look(delta);
         _cameraYaw += lookYaw;
-        _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, -0.1, 1.2);
+        _cameraPitch = Math.Clamp(_cameraPitch + lookPitch, MinPitch, 1.2);
         var blocked = !_ready || Capturing || _hud.MenuOpen || (_director?.Filming ?? false);
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
@@ -290,7 +291,7 @@ public partial class Main
         var screen = (_sheet?.Visible ?? false) || _counter.IsOpen || _rebind is not null;
         _hud.Cover(screen || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
-        if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen;
+        if (_nav is not null && !(_director?.Filming ?? false)) _nav.Visible = !screen && !_photo.Active;
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
     }
 

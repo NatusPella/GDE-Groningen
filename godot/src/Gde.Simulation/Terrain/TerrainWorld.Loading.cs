@@ -13,6 +13,7 @@ public sealed partial class TerrainWorld
     private readonly Dictionary<(int, int), Source> _sources = [];
     private readonly Dictionary<(int, int), TerrainTile?> _tiles = [];
     private readonly Dictionary<(int, int), Dictionary<long, RoadProfile>> _profiles = [];
+    private readonly Dictionary<(int, int), Task<TerrainTile?>> _coming = [];
     private readonly List<(int, int)> _drop = [];
     private Point[] _stations = [];
     private (int, int)? _whole;
@@ -57,7 +58,7 @@ public sealed partial class TerrainWorld
     public TerrainTile? Read(int i, int j)
     {
         if (!_sources.TryGetValue((i, j), out var source)) return null;
-        var tables = ReadTables(source, out var raster);
+        var tables = ReadTables(source, TileSections, out var raster);
         // the profile of a road can be stored in a neighbouring tile
         var profiles = TerrainTile.ReadProfiles(tables);
         lock (_profiles) _profiles[(i, j)] = new(profiles);
@@ -70,6 +71,29 @@ public sealed partial class TerrainWorld
 
     /// <summary>True when the tile is in, or there is none to load. For whoever streams tiles in the background.</summary>
     public bool IsLoaded(int i, int j) => _tiles.ContainsKey((i, j)) || !_sources.ContainsKey((i, j));
+
+    /// <summary>How many tiles asked for with <see cref="Request"/> are not in yet.</summary>
+    public int Requested => _coming.Count;
+
+    /// <summary>
+    /// Starts reading a tile on a worker, ahead of the query that needs it. A query that comes before it is in waits for this
+    /// read instead of doing it again. On the simulation thread.
+    /// </summary>
+    public void Request(int i, int j)
+    {
+        if (!IsLoaded(i, j) && !_coming.ContainsKey((i, j))) _coming.Add((i, j), ReadAside(i, j));
+    }
+
+    /// <summary>Takes in what has been read since the last call. On the simulation thread.</summary>
+    public void TakeRequested()
+    {
+        foreach (var (key, read) in _coming)
+        {
+            if (!read.IsCompleted) continue;
+            if (!_tiles.ContainsKey(key)) Keep(key.Item1, key.Item2, read.GetAwaiter().GetResult());
+            _coming.Remove(key);
+        }
+    }
 
     public void Add(TerrainTile tile)
     {
@@ -105,7 +129,7 @@ public sealed partial class TerrainWorld
     private TerrainTile? Tile(int i, int j)
     {
         if (_tiles.TryGetValue((i, j), out var tile)) return tile;
-        tile = _sources.ContainsKey((i, j)) ? ReadAside(i, j).GetAwaiter().GetResult() : null;
+        tile = _sources.ContainsKey((i, j)) ? Reading(i, j).GetAwaiter().GetResult() : null;
         Keep(i, j, tile);
         return tile;
     }
@@ -119,6 +143,9 @@ public sealed partial class TerrainWorld
     // parsing on a worker keeps the garbage off the simulation thread; the answer is the same
     private Task<TerrainTile?> ReadAside(int i, int j) => Task.Run(() => Read(i, j));
 
+    // the read under way, or a new one
+    private Task<TerrainTile?> Reading(int i, int j) => _coming.Remove((i, j), out var read) ? read : ReadAside(i, j);
+
     /// <summary>
     /// Loads at once what is still missing of the block around a tile that a query is about to walk through:
     /// side by side the wait is that of one tile, not of nine.
@@ -130,7 +157,7 @@ public sealed partial class TerrainWorld
         for (var a = i - 1; a <= i + 1; a++)
         for (var b = j - 1; b <= j + 1; b++)
             if (!_tiles.ContainsKey((a, b)) && _sources.ContainsKey((a, b)))
-                (reads ??= []).Add((a, b, ReadAside(a, b)));
+                (reads ??= []).Add((a, b, Reading(a, b)));
         if (reads is not null)
             foreach (var (a, b, read) in reads)
                 Keep(a, b, read.GetAwaiter().GetResult());
@@ -141,12 +168,17 @@ public sealed partial class TerrainWorld
     {
         lock (_profiles)
             if (_profiles.TryGetValue((i, j), out var known)) return known;
-        var result = _sources.TryGetValue((i, j), out var source) && source.Heights ? TerrainTile.ReadProfiles(ReadTables(source, out _)) : [];
+        var result = _sources.TryGetValue((i, j), out var source) && source.Heights ? TerrainTile.ReadProfiles(ReadTables(source, Gdt.Section(TerrainTile.Heights), out _)) : [];
         lock (_profiles) _profiles[(i, j)] = result;
         return result;
     }
 
-    private static Dictionary<int, Table> ReadTables(Source source, out TerrainRaster? raster)
+    // trees, street furniture and the road network are not part of the ground
+    private static readonly long TileSections = Gdt.RasterSection | Gdt.Section(TerrainTile.Buildings) | Gdt.Section(TerrainTile.Roads)
+        | Gdt.Section(TerrainTile.Water) | Gdt.Section(TerrainTile.Green) | Gdt.Section(TerrainTile.Passages)
+        | Gdt.Section(TerrainTile.Heights) | Gdt.Section(TerrainTile.Pois) | Gdt.Section(TerrainTile.Parcels);
+
+    private static Dictionary<int, Table> ReadTables(Source source, long sections, out TerrainRaster? raster)
     {
         var blob = new byte[source.Length];
         using (var f = File.OpenRead(source.Pack))
@@ -154,6 +186,6 @@ public sealed partial class TerrainWorld
             f.Position = source.Offset;
             f.ReadExactly(blob);
         }
-        return Gdt.ReadTile(blob, out raster);
+        return Gdt.ReadTile(blob, out raster, sections);
     }
 }

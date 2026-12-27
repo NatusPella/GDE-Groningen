@@ -53,6 +53,9 @@ public partial class Main : Node3D
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args);
         SetupModules();
+        SetupMoves();
+        SetupExtras();
+        SetupTouch(args);
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen
         if (_manual || args.ContainsKey("--hud")) SetupScreen(world);
@@ -80,7 +83,8 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         UpdateMultiplayer(delta);
-        if (_ready && (Online || !(_hud?.MenuOpen ?? false)))
+        UpdateExtras(delta);
+        if (_ready && (Online || !(_hud?.MenuOpen ?? false) && !_photo.Active))
         {
             if (!_manual) FollowRoute(delta);
             else Walk(delta);

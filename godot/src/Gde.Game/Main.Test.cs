@@ -116,6 +116,13 @@ public partial class Main
                 _activities.Start(name);
                 break;
             case "door": GoToDoor(); break;
+            case "wheel": _wheel.Show(WheelItems()); break;
+            case "photo": TakePhoto(); break;
+            // a cyclist thrown off a few metres ahead, to see the fall
+            case "cyclist":
+                var ahead = new Gde.Core.WorldPos(FocusX + Math.Sin(_cameraYaw) * 6, FocusY + Math.Cos(_cameraYaw) * 6, FocusZ);
+                HandleMoves(new Gde.Combat.CyclistDown(1, ahead, 0, Math.PI / 2 - _cameraYaw, 5, 9, false, Me, 3));
+                break;
             case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;
             case "mugging": _session.Muggings.Force(Me); break;
             case "host": _lan!.Host("Tester"); break;

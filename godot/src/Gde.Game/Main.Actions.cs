@@ -70,6 +70,7 @@ public partial class Main
             Send(new SkipRideCommand(Me));
             return true;
         }
+        if (PressMoves(happened)) return true;
         if (_driving && MyVehicle is { } mine)
         {
             if (Is("vehicle_trailer"))

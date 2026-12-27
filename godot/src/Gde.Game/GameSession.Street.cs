@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Parking;
 using Gde.Vehicles;
 
 namespace Gde.Game;
@@ -8,8 +9,13 @@ public sealed partial class GameSession
 {
     public StreetSystem Street { get; private set; } = null!;
 
+    public ParkingSystem Parking { get; private set; } = null!;
+
     private void AddStreet(ParkingBays bays)
     {
+        var bayMap = ParkingMap.Load(Path.Combine(GameDirectory, "data", "parkeren_groningen.json.gz"));
+        Parking = new ParkingSystem(bayMap, Vehicles, Economy.Wallet, id => Street.IsStreet(id));
+        Simulation.Add(Parking);
         Street = new StreetSystem(Vehicles, World, TuningOf);
         Street.Use(bays);
         Simulation.Add(Street);

@@ -66,7 +66,7 @@ public sealed class WorldIndex
             f.Position = tile.Offset;
             f.ReadExactly(blob);
         }
-        var tables = Gdt.ReadTile(blob);
+        var tables = Gdt.ReadTile(blob, out _, Gdt.Section(NavSection) | Gdt.Section(Gdt.Buildings) | Gdt.Section(JunctionSection));
         var roads = tables.TryGetValue(NavSection, out var nav) ? Rows(nav) : [];
         Point[][] buildings = [];
         if (tables.TryGetValue(Gdt.Buildings, out var b))

@@ -45,6 +45,7 @@ public partial class Main
         _notices?.Observe(happened);
         Rumble(happened);
         HandleStreet(happened);
+        HandleMoves(happened);
         StoryEvent(happened);
         // side jobs ask for themselves
         if (happened is not Gde.Economy.JobInvited) _hud?.Observe(happened);
@@ -58,6 +59,9 @@ public partial class Main
                 // the end of the story is staged on the Grote Markt, wherever the player was when it came
                 if (cued.Scene is "E1" or "E3" or "h16-oudwoude.2" && Focus.DistanceTo(GroteMarkt) > 50) Relocate(GroteMarkt);
                 _director.Cue(scene);
+                break;
+            case GearRefused gear when gear.Player == Me:
+                _hud?.Say("vehicle.msg.gear_refused");
                 break;
             case CheatDone done when done.Player == Me:
                 _hud?.Say(done.Text.Id);

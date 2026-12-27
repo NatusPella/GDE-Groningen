@@ -32,7 +32,7 @@ public sealed partial class TrafficSystem : ISystem
         public VehicleKind Kind;
         public double S, Speed, Target, Cruise, Lateral;
         public int RouteCount, Variant, Previous;
-        public float Wait, YieldWait, ObstacleWait;
+        public float Wait, YieldWait, ObstacleWait, HeldFor;
         public long PassId, IgnoreId;
         public double PassUntil, IgnoreUntil, ClearedUntil;
         public int ClearedController;
@@ -124,6 +124,31 @@ public sealed partial class TrafficSystem : ISystem
         for (var v = 0; v < _vehicles.Length; v++)
             if (_vehicles[v].Alive && _vehicles[v].Id == id) return _routes[v * RouteLength];
         return -1;
+    }
+
+    /// <summary>Takes one vehicle out of the traffic: it crashed, or somebody got out. False when it is gone.</summary>
+    public bool Remove(long id)
+    {
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            if (!_vehicles[v].Alive || _vehicles[v].Id != id) continue;
+            _vehicles[v].Alive = false;
+            BuildViews();
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Makes one vehicle stop and stand for a while (its driver got out). False when it is gone.</summary>
+    public bool Hold(long id, double seconds)
+    {
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            if (!_vehicles[v].Alive || _vehicles[v].Id != id) continue;
+            _vehicles[v].HeldFor = (float)Math.Max(0, seconds);
+            return true;
+        }
+        return false;
     }
 
     /// <summary>Puts one vehicle on the road (missions, tests). Returns its id, or 0 when there is no slot or no road.</summary>

@@ -130,6 +130,24 @@ public static class TerrainTests
     }
 
     [Test]
+    public static void TerrainReadAheadGivesTheSameGround()
+    {
+        var (ahead, asked) = (TerrainWorld.Open(Check.World()), TerrainWorld.Open(Check.World()));
+        for (var i = -1; i <= 1; i++)
+        for (var j = -1; j <= 1; j++)
+            ahead.Request(i, j);
+        Check.Equal(9, ahead.Requested, "asked for");
+        // the query does not wait to be told that the reads are done: it takes them over
+        for (var x = -900.0; x < 900; x += 37)
+            Check.Equal(asked.SurfaceAt(x, x / 3), ahead.SurfaceAt(x, x / 3), $"surface at {x}");
+        ahead.TakeRequested();
+        Check.Equal(0, ahead.Requested, "left over");
+        Check.Equal(asked.LoadedTiles, ahead.LoadedTiles, "tiles");
+        ahead.Request(0, 0);
+        Check.Equal(0, ahead.Requested, "a tile that is in is not read again");
+    }
+
+    [Test]
     public static void TerrainBuiltWorld()
     {
         var clock = Stopwatch.StartNew();
