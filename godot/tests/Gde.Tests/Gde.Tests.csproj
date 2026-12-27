@@ -39,7 +39,7 @@
   </Target>
   <!-- the engine-free parts of the map; the rest of Gde.Game needs Godot -->
   <ItemGroup>
-    <Compile Include="../../src/Gde.Game/Map/FogMask.cs;../../src/Gde.Game/Map/MapSystem.cs;../../src/Gde.Game/Map/ProvinceData.cs;../../src/Gde.Game/Map/Signposts.cs;../../src/Gde.Game/Map/Usings.cs" />
+    <Compile Include="../../src/Gde.Game/Map/FogMask.cs;../../src/Gde.Game/Map/MapSystem.cs;../../src/Gde.Game/Map/ProvinceData.cs;../../src/Gde.Game/Map/Signposts.cs;../../src/Gde.Game/Map/MapGroups.cs;../../src/Gde.Game/Map/MapRoutes.cs;../../src/Gde.Game/Map/Usings.cs" />
   </ItemGroup>
   <!-- The people of the films are measured from their real rigs. CharacterRig only uses Godot's math types;
        GodotSharp is the engine assembly Gde.Game already builds against. -->

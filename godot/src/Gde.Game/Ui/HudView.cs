@@ -14,7 +14,9 @@ namespace Gde.Game.Ui;
 public partial class HudView(HudModel model, Texts texts) : Control
 {
     // the health blocks start at x 360, past the minimap of 294 (.balk)
-    private const int CardWidth = 440, NoticeWidth = 640, BlocksLeft = 360, PromptText = 33;
+    /// <summary>Where your own blocks begin: past the minimap, which is 294 wide and 48 from the edge.</summary>
+    public const int BlocksLeft = 360;
+    private const int CardWidth = 440, NoticeWidth = 640, PromptText = 33;
     private const double AreaShow = 4;
     // below this width (a small window or a large interface scale) the corners move out of the way of the middle
     private const float Narrow = 1150;
@@ -175,7 +177,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
             var beyond = (Size.X + middle.X) / 2 + HudStyle.Gap > Size.X - SafeArea.Margins(Inset.Edge).Right - topRight.GetCombinedMinimumSize().X;
             var down = narrow && beyond ? (int)middle.Y + HudStyle.Gap : 0;
             status.AddThemeConstantOverride("margin_top", down);
-            _beside.AddThemeConstantOverride("margin_left", Math.Max(0, BlocksLeft - (int)SafeArea.Margins(Inset.Edge).Left));
+            _beside.AddThemeConstantOverride("margin_left", Math.Max(0, BlocksLeft + (int)SafeArea.Margins(Inset.Hud).Left - (int)SafeArea.Margins(Inset.Edge).Left));
         }
         Resized += () => Callable.From(Fit).CallDeferred();
         top.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();

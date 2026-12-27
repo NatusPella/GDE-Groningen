@@ -21,6 +21,12 @@ public partial class Main
     private void MapPins(double delta)
     {
         if (_nav is null) return;
+        // M, the minimap and everything that asks for the map open the same tab of the menu
+        if (_nav.ShowInMenu is null && _hud is { } hud)
+        {
+            _nav.ShowInMenu = () => hud.OpenMenu("kaart");
+            _nav.CloseMenu = () => hud.SetMenu(false);
+        }
         PlaceArrows(_nav.Overlay);
         if ((_liveTimer -= delta) <= 0)
         {

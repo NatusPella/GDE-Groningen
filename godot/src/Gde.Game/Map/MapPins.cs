@@ -22,15 +22,6 @@ public sealed record MapBorder(Gde.World.Point[] Ring, double X0, double Y0, dou
 
 public static class MapOverlay
 {
-    public static Color? Colour(PinTone tone) => tone switch
-    {
-        PinTone.Own => MapStyle.Green,
-        PinTone.Sale => new Color("2a63c4"),
-        PinTone.Taken => new Color("6d655a"),
-        PinTone.Ready => new Color("8a6d00"),
-        _ => null,
-    };
-
     /// <summary>A border as a thin line; the buffers are kept per length.</summary>
     public static void Border(CanvasItem canvas, in MapView view, MapBorder border, List<Vector2[]> buffers)
     {
@@ -60,16 +51,15 @@ public static class MapOverlay
         }
     }
 
-    public static void Units(CanvasItem canvas, in MapView view, IReadOnlyList<MapUnit> units, float rotation)
+    /// <summary>Police that is after somebody: pink with a siren; outside the frame it stays at its edge.</summary>
+    public static void Units(CanvasItem canvas, in MapView view, IReadOnlyList<MapUnit> units, float size, Rect2? frame = null)
     {
         for (var i = 0; i < units.Count; i++)
         {
-            var unit = units[i];
-            var at = view.ToScreen(unit.X, unit.Y);
-            var front = Vector2.FromAngle((float)unit.Heading + rotation);
-            canvas.DrawCircle(at, 8, MapStyle.Cream);
-            canvas.DrawCircle(at, 6, new Color("1f4e9a"));
-            canvas.DrawLine(at, at + front * 11, new Color("1f4e9a"), 3);
+            var at = view.ToScreen(units[i].X, units[i].Y);
+            if (frame is { } box) at = at.Clamp(box.Position, box.End);
+            MapIcons.Disc(canvas, at, size, MapStyle.Police);
+            MapIcons.Sign(canvas, at, "siren", size * 0.62f, MapStyle.Ink);
         }
     }
 

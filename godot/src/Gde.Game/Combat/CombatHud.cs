@@ -64,11 +64,14 @@ public partial class CombatHud : CanvasLayer
         root.AddChild(safe);
         SafeArea.Keep(safe, Inset.Edge);
 
+        var beside = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.AddChild(beside);
+        SafeArea.Keep(beside, Inset.Hud);
         var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        safe.AddChild(_bars = box);
-        // right of the minimap: only hunger and, with others, passive mode; health and weapon are the HUD's
+        beside.AddChild(_bars = box);
+        // only hunger and, with others, passive mode: right of the minimap, above the health blocks of the HUD
         box.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
-        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (210, 470, -66, -66);
+        (box.OffsetLeft, box.OffsetRight, box.OffsetTop, box.OffsetBottom) = (HudView.BlocksLeft, HudView.BlocksLeft + 260, -180, -180);
         box.GrowVertical = Control.GrowDirection.Begin;
         _hunger = Outlined(box, 20);
         _passive = Outlined(box, 20);

@@ -31,7 +31,7 @@ public partial class Main
 
     private void ShowHud(double delta)
     {
-        _hud?.Area(_nav?.AreaName ?? "");
+        _hud?.Area(_nav is { MinimapShown: false } ? _nav.AreaName : "");
         _arrestLeft = Math.Max(0, _arrestLeft - delta);
         _hud?.Busy(_wheel is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
         if (_ready) _hud?.Loaded();
