@@ -20,7 +20,10 @@ public sealed partial class GameSession
 
         var progress = game.Progress;
         var anita = game.Character == HeroCharacter.Tessa;
-        Story.Import(player, progress.StepsDone.Concat(progress.StepsSkipped).Concat(progress.StepsWaived), progress.PickedStep, anita);
+        // a finished side mission is a keepsake flag in the old story
+        const string keepsake = "aandenken:zij:";
+        var sides = progress.Flags.Where(f => f.StartsWith(keepsake, StringComparison.Ordinal)).Select(f => f[keepsake.Length..]);
+        Story.Import(player, progress.StepsDone.Concat(progress.StepsSkipped).Concat(progress.StepsWaived).Concat(sides), progress.PickedStep, anita);
 
         var property = game.Property;
         foreach (var v in property.Vehicles)

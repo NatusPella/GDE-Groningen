@@ -87,6 +87,13 @@ public static class GuestStoryTests
                     else (hull.X, hull.Y) = (stage.At!.X, stage.At.Y);
                     Table.Run(1);
                     break;
+                case StageKind.Hold when Table.Mine.StoryWorld.Heist?.PanelOf(Guest) is { Mine: true } panel:
+                    // the night at the museum: the panel the guest sees, worked through the guest's own commands
+                    Walk(stage.At!.X, stage.At.Y, 0.3);
+                    if (panel.Game == HeistGame.Dial && panel.Dial != HeistSystem.DialTarget(panel.Done)) Send(new ChooseOption(Guest, 1));
+                    else if (panel.Game == HeistGame.Dial) Send(Table.Mine.StoryWorld.PressFor(Guest), 0.5);
+                    else if (Describe()) Press();
+                    break;
                 default:
                     Check.That(stage.At is not null, $"{run.Step.Id}:{run.Stage}: the guest is shown nothing to do");
                     Walk(stage.At!.X, stage.At.Y, 1);

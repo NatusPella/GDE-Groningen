@@ -9,7 +9,8 @@ public sealed record RunPicture(
     double[] Movers, double Alert, double Eggs, int Home);
 
 /// <summary>The museum at night for one player.</summary>
-public sealed record HeistPicture(double Meter, bool Off, bool Tapped, double DistractedAt, bool[] DeadRows);
+public sealed record HeistPicture(
+    double Meter, bool Off, bool Tapped, double DistractedAt, bool[] DeadRows, int Done = 0, int Misses = 0, int Dial = 0, double Since = 0);
 
 /// <summary>
 /// The story of one player on the side that runs the simulation. The shared save holds no running missions, so a

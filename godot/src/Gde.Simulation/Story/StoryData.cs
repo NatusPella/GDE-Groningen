@@ -130,6 +130,8 @@ public sealed record StepDef
     public string? Done { get; init; }
     /// <summary>A side chain: the story walks past it unless the player picks it.</summary>
     public bool Optional { get; init; }
+    /// <summary>A side mission: outside the story line, open to whoever stands at its start and has not done it.</summary>
+    public bool Side { get; init; }
     /// <summary>False: not converted yet. The story stops here.</summary>
     public bool Built { get; init; } = true;
     public long Reward { get; init; }
@@ -257,7 +259,6 @@ public sealed class StoryContent
                 }],
             };
         }
-    }
     }
 
     /// <summary>Every problem in the data; empty when it can be played. Pass the text table to check the keys too.</summary>

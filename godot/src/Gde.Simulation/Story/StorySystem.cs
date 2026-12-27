@@ -44,6 +44,15 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     public StoryRun? ActivityOf(PlayerId player) => Find(player)?.Activity;
     public StoryRun? MissionOf(PlayerId player) => Find(player)?.Mission;
 
+    /// <summary>The side mission that starts where the player stands and that they have not done, or null.</summary>
+    public StepDef? SideAt(PlayerId player, WorldPos at)
+    {
+        var steps = content.Steps;
+        for (var i = 0; i < steps.Length; i++)
+            if (steps[i] is { Side: true, Start: { } start } step && start.Contains(at) && !IsDone(player, step.Id)) return step;
+        return null;
+    }
+
     public bool IsTessa(PlayerId player) => Find(player)?.Tessa == true;
 
     /// <summary>Whether the current step may be left behind: it failed once or holds somebody up, and it is not the opening or the end.</summary>
@@ -164,7 +173,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             // optional steps only, and not ahead of where the main line is
             p.Pick = null;
             p.Next = -1;
-            if (i < 0 || !content.Steps[i].Optional || p.Done.Contains(step) || i > Next(p)) return;
+            if (i < 0 || !content.Steps[i].Optional || content.Steps[i].Side || p.Done.Contains(step) || i > Next(p)) return;
         }
         p.Pick = step;
         p.Next = -1;
@@ -220,8 +229,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     {
         if (p.Mission is not null || context.Find(p.Id) is not { } player) return;
         var index = content.IndexOf(stepId);
-        if (index < 0 || index != Next(p)) return;
+        if (index < 0) return;
         var step = content.Steps[index];
+        if (step.Side ? p.Done.Contains(step.Id) : index != Next(p)) return;
         if (step.Kind != StepKind.Mission || !step.Built || !step.Start!.Contains(player.Position)) return;
         if (Unmet(step, p.Id) is { } missing)
         {
@@ -260,13 +270,13 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     private string? Unmet(StepDef step, PlayerId player)
     {
         foreach (var fact in step.Requires)
-            if (!facts.Has(player, fact)) return fact;
+            if (fact.StartsWith("done:", StringComparison.Ordinal) ? !IsDone(player, fact["done:".Length..]) : !facts.Has(player, fact)) return fact;
         return null;
     }
 
     private void Invite(StoryRun run, PlayerStory p, SimContext context) =>
         context.Publish(new MissionInvited(p.Id, run.Id, run.Step.Id, run.MemberList[0],
-            !p.Done.Contains(run.Step.Id) && content.IndexOf(run.Step.Id) > Next(p)));
+            !run.Step.Side && !p.Done.Contains(run.Step.Id) && content.IndexOf(run.Step.Id) > Next(p)));
 
     private bool MayJoin(StoryRun run, PlayerStory p)
     {

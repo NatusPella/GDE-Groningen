@@ -32,6 +32,9 @@ public sealed partial class HeistSystem : ISystem
         public int Spotted, Zapped;
         public bool Off, Tapped, Seen;
         public double DistractedAt = -1;
+        /// <summary>The panel of the stage: fuses or pins done, misses, the dial and since when it asks.</summary>
+        public int Done, Misses, Dial;
+        public double Since, PressedAt = -1;
         public readonly bool[] DeadRows = new bool[HeistPlan.Rows.Length];
         public readonly int[] RowHits = new int[HeistPlan.Rows.Length];
         public readonly Dictionary<PlayerId, Member> Members = [];
@@ -72,8 +75,9 @@ public sealed partial class HeistSystem : ISystem
     public bool RowDead(PlayerId player, int row) => Of(player)?.DeadRows[row] ?? false;
 
     /// <summary>In the Entreehal the act button taps on the window.</summary>
-    public bool Describe(PlayerId player, WorldPos at, StoryGuide guide)
+    public bool Describe(PlayerId player, WorldPos at, StoryGuide guide, long tick = 0)
     {
+        if (DescribePanel(player, tick, guide)) return true;
         if (Of(player) is not { Stage: HeistPlan.Entrance, Tapped: false, Off: false } || !HeistPlan.InMuseum(at.X, at.Y)) return false;
         guide.PressToAct = true;
         guide.Spots.Add(new TaskSpot(at.X, at.Y, 1));
@@ -86,14 +90,18 @@ public sealed partial class HeistSystem : ISystem
     {
         if (Of(player) is not { } s) return null;
         var meter = s.Members.GetValueOrDefault(player)?.Meter ?? 0;
-        return new HeistPicture(Math.Round(meter, 2), s.Off, s.Tapped, s.DistractedAt, [.. s.DeadRows]);
+        return new HeistPicture(Math.Round(meter, 2), s.Off, s.Tapped, s.DistractedAt, [.. s.DeadRows], s.Done, s.Misses, s.Dial, Math.Round(s.Since, 2));
     }
 
     internal void Mirror(PlayerId player, StoryRun? run, HeistPicture? from)
     {
         _states.Clear();
         if (run is null || from is null) return;
-        var s = new State { Stage = run.Stage, Off = from.Off, Tapped = from.Tapped, DistractedAt = from.DistractedAt };
+        var s = new State
+        {
+            Stage = run.Stage, Off = from.Off, Tapped = from.Tapped, DistractedAt = from.DistractedAt,
+            Done = from.Done, Misses = from.Misses, Dial = from.Dial, Since = from.Since,
+        };
         Array.Copy(from.DeadRows, s.DeadRows, Math.Min(from.DeadRows.Length, s.DeadRows.Length));
         s.Members[player] = new Member { Meter = from.Meter };
         _states[run.Id] = s;
@@ -106,6 +114,7 @@ public sealed partial class HeistSystem : ISystem
     {
         HeistPlan.Fuse => HeistRole.Kluis,
         HeistPlan.Lock or HeistPlan.Pickpocket => HeistRole.Loper,
+        HeistPlan.Crack => HeistRole.Kluis,
         _ => null,
     };
 
@@ -125,8 +134,9 @@ public sealed partial class HeistSystem : ISystem
     }
 
     private bool MayWork(StoryRun run, PlayerId player, SimContext context) =>
-        run.Step.Id != HeistPlan.Mission || JobOf(run.Stage) is not { } job || Holder(run, job, context) == player
-        && (run.Stage != HeistPlan.Pickpocket || Behind(player, context));
+        run.Step.Id != HeistPlan.Mission
+        || (Game(run.Stage) is not { } game || Solved(run, game))
+        && (JobOf(run.Stage) is not { } job || Holder(run, job, context) == player && (run.Stage != HeistPlan.Pickpocket || Behind(player, context)));
 
     // a pass is only lifted out of the guard's sight
     private bool Behind(PlayerId id, SimContext context)
@@ -167,6 +177,7 @@ public sealed partial class HeistSystem : ISystem
     {
         state.Stage = run.Stage;
         (state.Spotted, state.Off, state.Tapped, state.DistractedAt) = (0, false, false, -1);
+        (state.Done, state.Misses, state.Dial, state.Since, state.PressedAt) = (0, 0, 0, context.Tick * context.Delta, -1);
         foreach (var m in state.Members.Values) (m.Meter, m.LastC) = (0, double.NaN);
         if (run.Stage == HeistPlan.Entrance) Tell(run, "story.heist.entrance", context);
         if (JobOf(run.Stage) is not { } job || run.Members.Count < 2) return;
@@ -280,6 +291,7 @@ public sealed partial class HeistSystem : ISystem
 
     public void Handle(ICommand command, SimContext context)
     {
+        if (Panel(command, context)) return;
         if (command is not (StoryAct or StoryActAt) || context.Find(command.Player) is not { } player) return;
         if (Of(player.Id) is not { Stage: HeistPlan.Entrance, Tapped: false, Off: false } state || !HeistPlan.InMuseum(player.Position.X, player.Position.Y)) return;
         (state.Tapped, state.DistractedAt) = (true, context.Tick * context.Delta);

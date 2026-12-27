@@ -19,6 +19,8 @@ public enum TaskKind
     Flight,
     /// <summary>Drive the standing train along the path to the next platform, with gas and brake.</summary>
     Rail,
+    /// <summary>Side missions: a press per round, or lines spread over a hold.</summary>
+    Rounds, Ticks,
 }
 
 public sealed record TaskSpot(double X, double Y, double Radius, string? Id = null);
@@ -102,7 +104,15 @@ public sealed record TaskDef
     public double SkipAfter { get; init; }
     public double SkipKeep { get; init; }
     public string? SkipText { get; init; }
+    /// <summary><see cref="TaskKind.Rounds"/>: one press per round; a miss only colours the result.</summary>
+    public RoundDef[] Rounds { get; init; } = [];
+    public string? Good { get; init; }
+    public string? Low { get; init; }
+    /// <summary><see cref="TaskKind.Ticks"/>: lines spread over a hold.</summary>
+    public string[] Ticks { get; init; } = [];
 }
+
+public sealed record RoundDef(double Speed, double ZoneFrom, double ZoneTo, string Text, string Ok, string Bad);
 
 /// <summary>What the world offers the story: tasks per "step:stage" (a key without stage is there from the start), shops and landmarks.</summary>
 public sealed class StoryWorldData
@@ -129,6 +139,10 @@ public sealed class StoryWorldData
         var file = JsonSerializer.Deserialize<WorldFile>(File.ReadAllText(Path.Combine(dataDirectory, "story", "world.json")), Json)
             ?? throw new InvalidDataException("empty story world file");
         if (file.Format != 1) throw new InvalidDataException("unknown story world format");
+        var side = Path.Combine(dataDirectory, "story", "world.side.json");
+        if (File.Exists(side))
+            foreach (var (key, task) in JsonSerializer.Deserialize<WorldFile>(File.ReadAllText(side), Json)!.Stages)
+                file.Stages.Add(key, task);
 
         var shops = new Dictionary<string, List<PointDef>>();
         using (var points = JsonDocument.Parse(File.ReadAllText(Path.Combine(dataDirectory, "places", "points.json"))))
@@ -180,6 +194,7 @@ public sealed class StoryWorldData
                     TaskKind.Land => task.Spots.Length > 0,
                     TaskKind.Flight => true,
                     TaskKind.Rail => task.Path.Length > 1 && task.Speed > 0 && task.Reach > 0,
+                    TaskKind.Rounds => task.Spots.Length > 0 && task.Rounds.Length >= stage.Count,
                     _ => signal is "stunt-points" or "landmark" or "garage:resprayed" or "race:podium" or "telling:trein" or "kermis:ride"
                         || signal.StartsWith("sidejob:", StringComparison.Ordinal)
                         || signal.StartsWith("arrive:shop:", StringComparison.Ordinal) && Shops.ContainsKey(signal["arrive:shop:".Length..]),
