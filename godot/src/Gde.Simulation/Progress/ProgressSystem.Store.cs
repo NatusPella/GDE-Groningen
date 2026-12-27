@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Saving;
+using Gde.Wardrobe;
 
 namespace Gde.Progress;
 
@@ -56,6 +57,11 @@ public sealed partial class ProgressSystem
         _players.TryGetValue(player, out var s) && s.Sets.TryGetValue(set, out var found) ? found : [];
     public ProgressRecord? Result(PlayerId player, string record, string mode = Standard) =>
         _players.TryGetValue(player, out var s) ? s.Records.GetValueOrDefault((record, mode)) : null;
+    /// <summary>Every record of this player, by id and difficulty.</summary>
+    public IEnumerable<(string Id, string Mode, ProgressRecord Record)> Records(PlayerId player) =>
+        _players.TryGetValue(player, out var s)
+            ? s.Records.Select(r => (r.Key.Id, r.Key.Mode, r.Value)).OrderBy(r => r.Id, StringComparer.Ordinal).ThenBy(r => r.Mode, StringComparer.Ordinal)
+            : [];
     public int Unseen(PlayerId player) => _players.TryGetValue(player, out var s) ? s.Fresh.Count : 0;
 
     /// <summary>The list as a player sees it: retired achievements only when earned long ago.</summary>
@@ -139,6 +145,7 @@ public sealed partial class ProgressSystem
         if (catalog.Find(id) is not { } a || !state.Unlocked.TryAdd(id, context.Tick)) return;
         state.Fresh.Add(id);
         context.Publish(new AchievementUnlocked(player, id));
+        if (a.Piece is { } piece) context.Publish(new PieceGranted(player, piece));
         foreach (var counted in catalog.Counted)
             if (Derived(state, counted.Key!) >= counted.Goal) Unlock(player, counted.Id, context);
         Milestones(player, state, a.Category, context);
@@ -155,9 +162,28 @@ public sealed partial class ProgressSystem
         }
         var def = catalog.Categories.First(c => c.Id == category);
         if (done * 2 >= total && def.HalfPiece is { } half && state.Milestones.Add(category + ":half"))
+        {
             context.Publish(new MilestoneReached(player, category, false, half));
+            context.Publish(new PieceGranted(player, half));
+        }
         if (done >= total && def.FullPiece is { } full && state.Milestones.Add(category + ":vol"))
+        {
             context.Publish(new MilestoneReached(player, category, true, full));
+            context.Publish(new PieceGranted(player, full));
+        }
+    }
+
+    // pieces belong to the wardrobe, which may be newer than the progress that earned them
+    private void HandOutPieces(PlayerId player, State state, SimContext context)
+    {
+        foreach (var a in catalog.Achievements)
+            if (a.Piece is { } piece && state.Unlocked.ContainsKey(a.Id)) context.Publish(new PieceGranted(player, piece));
+        foreach (var c in catalog.Categories)
+        {
+            Milestones(player, state, c.Id, context);
+            if (c.HalfPiece is { } half && state.Milestones.Contains(c.Id + ":half")) context.Publish(new PieceGranted(player, half));
+            if (c.FullPiece is { } full && state.Milestones.Contains(c.Id + ":vol")) context.Publish(new PieceGranted(player, full));
+        }
     }
 
     private void Record(ResultRecorded e, SimContext context)
@@ -208,6 +234,7 @@ public sealed partial class ProgressSystem
         // anything the old numbers already reach
         foreach (var a in catalog.Achievements)
             if (a.Kind != GoalKind.Once && Current(state, a) >= a.Goal) Unlock(player, a.Id, context);
+        HandOutPieces(player, state, context);
     }
 
     // ---- save ----

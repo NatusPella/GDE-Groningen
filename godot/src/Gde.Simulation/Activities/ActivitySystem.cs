@@ -1,3 +1,4 @@
+using Gde.Progress;
 using Gde.Saving;
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -293,6 +294,10 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
             if (money > 0) wallet.Earn(p.Id, money, Reward, context);
             if (def.Trade is { } trade && def.Xp > 0) context.Publish(new ActivityXp(p.Id, trade, def.Xp));
             context.Publish(new ActivityFinished(p.Id, def.Id, run.Score, medal, place, money, better));
+            // the lifetime record of this player, apart from the ghost records of this world
+            if (run.Score > 0 || medal > 0)
+                context.Publish(new ResultRecorded(p.Id, RecordKey(def.Id, Difficulty.Normal, session.Option), run.Score, medal, def.LowerIsBetter,
+                    p.Difficulty == Difficulty.Hard ? "uitdagend" : p.Difficulty == Difficulty.Relaxed ? "ontspannen" : "standaard"));
         }
     }
 
