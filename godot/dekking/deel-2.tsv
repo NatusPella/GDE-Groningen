@@ -1,6 +1,6 @@
 module	feature	status	bewijs	reden	vraag
 game/js/dayroutine.js	Dagdelen en flashbacks van gewone dagen	csharp	godot/src/Gde.Game/Audio/Pure/DayRoutine.cs : DayRoutine		
-game/js/deck.js	Steam Deck-profiel	ontbreekt		Geen herkenning van de Deck en geen eigen standaardinstellingen; alleen Deck-knoptekens (grootte S)	
+game/js/deck.js	Steam Deck-profiel	csharp	godot/src/Gde.Game/Main.World.cs		
 game/js/deckterrain.js	Hoogte onder bruggen en tunnels	csharp	godot/src/Gde.World/RoadHeights.cs : RoadHeights		
 game/js/decodequeue.js	Wachtrij voor tegeldecodering als de webworker wegvalt	niet-overgenomen		Browsernoodpad; TileStreamer decodeert op een eigen thread	Mag dit browsernoodpad vervallen?
 game/js/decorrules.js	Figuren op een boot verbergen als de boot zinkt	ontbreekt		Geen regel die opvarenden bij zinken verbergt (grootte S)	
@@ -246,7 +246,7 @@ game/js/geokernels.js	Geometriekernels	csharp	godot/tools/Gde.Baker/street_expor
 game/js/geomerge.js	Geometrie samenvoegen	godot	godot/src/Gde.Game/TileStreamer.cs	Baker en SurfaceTool/ArrayMesh	
 game/js/geoplain.js	Arrays in een mesh zetten	godot	godot/src/Gde.Game/TileStreamer.cs	Godot ArrayMesh	
 game/js/geoworker.js	Geometrieworker	godot	godot/src/Gde.Game/TileStreamer.cs	Workerthread in Game/TileStreamer.cs	
-game/js/gepaktinzet.js	Buit kwijt en bekend bij de politie na arrestatie	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/gepaktinzet.js	Buit kwijt en bekend bij de politie na arrestatie	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs		
 game/js/gerechten.js	Elk gerecht een eigen effect en eigen verkoper met uren	ontbreekt		Niet aangetroffen (grootte S)	
 game/js/gesprekspoort.js	Zonder timer wacht een regel op een toets	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs		
 game/js/gestureonce.js	Gebaar speelt een keer	niet-overgenomen		Regiedetail van het JS-animatiesysteem (niet nagekeken in beeld)	Mag dit als animatiedetail vervallen tot het in beeld opvalt?

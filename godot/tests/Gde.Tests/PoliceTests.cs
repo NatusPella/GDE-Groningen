@@ -266,6 +266,34 @@ public static class PoliceTests
         Check.Equal(0, g.Stars(One));
     }
 
+    private sealed class Loot(PlayerId player, long amount) : ISystem
+    {
+        private bool _given;
+        public string Key => "test.loot";
+
+        public void Handle(ICommand command, SimContext context) { }
+        public void Save(System.Text.Json.Nodes.JsonObject into) { }
+        public void Load(System.Text.Json.Nodes.JsonObject? from) { }
+        public void Tick(SimContext context)
+        {
+            if (_given) return;
+            _given = true;
+            context.Publish(new MoneyChanged(player, amount, PoliceText.CashVanLootReason));
+        }
+
+        public void On(IEvent happened, SimContext context) { }
+    }
+
+    [Test]
+    public static void ArrestSeizesFreshLoot()
+    {
+        var g = new Game();
+        g.Sim.Add(new Loot(One, 300));
+        g.Star(One);
+        g.Run(90);
+        Check.Equal(640L, g.Wallet.Balance(One));
+    }
+
     [Test]
     public static void StoppedCarGetsBoxedIn()
     {

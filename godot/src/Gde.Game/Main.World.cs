@@ -42,6 +42,8 @@ public partial class Main
     {
         Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
         var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
+        // Steam sets this for a game on the Steam Deck: a small screen at arm's length needs larger text
+        if (System.Environment.GetEnvironmentVariable("SteamDeck") == "1") Gde.Settings.GameSettings.DefaultTextSize = Gde.Settings.TextSize.Large;
         Gde.Settings.GameSettings.DefaultEdges = EdgeSmoothing.Recommended();
         _fixedEdges = Enum.TryParse<Gde.Settings.EdgeMode>(args.GetValueOrDefault("--edges"), true, out var edges);
         EdgeSmoothing.Use(_fixedEdges ? edges : Gde.Settings.GameSettings.DefaultEdges, GetViewport());

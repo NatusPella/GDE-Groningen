@@ -147,6 +147,11 @@ public sealed partial class PoliceSystem : ISystem
             case Gde.Pedestrians.WitnessCalmed calmed: File(calmed.Player).Calling = false; break;
             case StoryWanted story: Staged(story, context); break;
             case Disguised disguise: Shaken(disguise, context); break;
+            case MoneyChanged { Delta: > 0 } got when got.Reason == PoliceText.CashVanLootReason || got.Reason == Gde.Interiors.InteriorText.Secured:
+                var taker = File(got.Player);
+                if (Now(context) - taker.LootAt > Rules.LootSeconds) taker.Loot = 0;
+                (taker.Loot, taker.LootAt) = (taker.Loot + got.Delta, Now(context));
+                break;
             // taken to hospital: the police are done; a fellow player downing you changes nothing
             case PlayerDowned { ByPlayer: false } downed when Find(downed.Player) is { } caught:
                 Clear(caught, context);
@@ -587,6 +592,11 @@ public sealed partial class PoliceSystem : ISystem
         SetStars(file, 0, context);
         file.KnownUntil = Now(context) + Rules.KnownSeconds;
         context.Publish(new PoliceNotice(file.Player, PoliceText.Arrested));
+        // never more than is in the pocket, and failing during a mission costs nothing
+        var seized = Now(context) - file.LootAt <= Rules.LootSeconds && !_surroundings.ArrestIsFree(file.Player) ? Math.Min(file.Loot, _wallet.Balance(file.Player)) : 0;
+        file.Loot = 0;
+        if (seized > 0 && _wallet.TrySpend(file.Player, seized, PoliceText.LootSeized, context))
+            context.Publish(new PoliceNotice(file.Player, PoliceText.LootSeized));
         context.Publish(new PlayerArrested(file.Player, stars, fine, player.Position));
     }
 

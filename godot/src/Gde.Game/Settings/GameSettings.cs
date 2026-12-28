@@ -77,6 +77,8 @@ public sealed record GameSettings
     public static EdgeMode DefaultEdges { get; set; } = EdgeMode.Extra;
     public EdgeMode Edges { get; init; } = DefaultEdges;
     public ViewDistance ViewDistance { get; init; } = ViewDistance.Normal;
+    /// <summary>What a fresh install starts with on a small handheld screen (deck.js); a player's own choice always wins.</summary>
+    public static TextSize DefaultTextSize { get; set; }
 
     public bool Subtitles { get; init; } = true;
     public SubtitleSize SubtitleSize { get; init; }
@@ -179,7 +181,7 @@ public sealed record GameSettings
     public double ReadingFactor => ReadingTime == ReadingTime.Long ? 1.8 : 1;
 
     // ---- access
-    public TextSize TextSize { get; init; }
+    public TextSize TextSize { get; init; } = DefaultTextSize;
     public double TextFactor => TextSize switch { TextSize.Large => 1.15, TextSize.Larger => 1.3, TextSize.Double => 2, _ => 1 };
     public bool MarkerShapes { get; init; }
     public bool CalmPrint { get; init; }
