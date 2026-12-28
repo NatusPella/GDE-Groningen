@@ -257,6 +257,7 @@ public partial class Main
         _outdoor?.Frame(_people, OutdoorSeconds, FocusX, FocusY, _originX, _originY, OutdoorHidden);
         // through your own eyes your own head would be in the way
         _people.HiddenRider = FirstPerson ? Me.Value : 0;
+        if (_combat is not null) _combat.ThroughOwnEyes = FirstPerson;
         _fleet.Waves(_atmosphere.WaveTime, weather.Rain);
         _fleet.Wakes.Clear();
         foreach (var boat in _session.Vehicles.Vehicles)
