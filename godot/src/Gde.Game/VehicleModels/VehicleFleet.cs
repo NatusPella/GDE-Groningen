@@ -57,6 +57,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
 
+    private TrafficInsides? _insides;
+
     public VehicleSpec Spec(string model) => catalog[model];
 
     public void Begin()
@@ -114,6 +116,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _batches.Values) batch.Count = 0;
         foreach (var batch in _kits.Values) batch.Count = 0;
         foreach (var batch in _loads.Values) batch.Count = 0;
+        (_insides ??= new TrafficInsides(parent)).Begin();
         _spinNext.Clear();
         _ajarNext.Clear();
         float far = FarDistance * FarDistance, max = MaxDistance * MaxDistance;
@@ -155,6 +158,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                     * new Transform3D(Basis.Identity, -pivot);
             }
             multimesh.SetInstanceTransform(batch.Count, pose);
+            _insides.Add(spec, pose, now.Steer is { } turn ? WheelAngle.FromSteer(turn, now.Speed, spec.Family) : 0, distance);
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
@@ -176,6 +180,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             kit.Mesh.SetInstanceCustomData(kit.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
             kit.Count++;
         }
+        _insides.End();
         (_spin, _spinNext) = (_spinNext, _spin);
         (_ajar, _ajarNext) = (_ajarNext, _ajar);
         foreach (var batch in _batches.Values) batch.Mesh.VisibleInstanceCount = batch.Count;

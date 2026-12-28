@@ -50,7 +50,7 @@ public sealed partial class VehicleSystem
                 if (closing > 0) Collision.SetVelocity(v, vx + nx * closing * 1.2, vy + ny * closing * 1.2);
             }
         }
-        if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
+        if (v.Spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading, null);
         else v.Z = world.GroundHeight(v.X, v.Y);
         if (v.Spec.Family == VehicleFamily.Boat) v.Z = world.FloatHeight(v.X, v.Y) ?? v.Z;
         // the tricks on a bike, so that who rides it sees the jump at once

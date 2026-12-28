@@ -107,7 +107,7 @@ public sealed partial class VehicleSystem
             Obstacles(v, fromX, fromY, context);
         Booms(v, fromX, fromY, context);
             Others(v, context);
-            if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading);
+            if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading, context);
             else if (!spec.Flies || v.OnGround) StayDry(v, fromX, fromY, context);
             if (v.Sink != SinkPhase.None) return;
         }
@@ -349,11 +349,17 @@ public sealed partial class VehicleSystem
     }
 
     /// <summary>A boat belongs on the water: at the shore it stops and bounces back.</summary>
-    private void StayAfloat(Vehicle v, double fromX, double fromY, double fromHeading)
+    private void StayAfloat(Vehicle v, double fromX, double fromY, double fromHeading, SimContext? context)
     {
         double c = Math.Cos(v.Heading) * v.Spec.Length / 2, s = Math.Sin(v.Heading) * v.Spec.Length / 2;
         if (world.Floatable(v.X, v.Y) && world.Floatable(v.X + c, v.Y + s) && world.Floatable(v.X - c, v.Y - s)) return;
         (v.X, v.Y, v.Heading) = (fromX, fromY, fromHeading);
+        // a bump against the quay harder than a touch is felt and heard (bootstoot.js)
+        if (Math.Abs(v.Speed) > 1.2 && v.HitCooldown <= 0)
+        {
+            v.HitCooldown = 1.5;
+            context?.Publish(new VehicleImpact(v.Id, v.Position, Math.Min(1, Math.Abs(v.Speed) / 4)));
+        }
         v.Speed *= -0.25;
         v.DriftX = v.DriftY = v.Spin = 0;
         if (Math.Abs(v.Speed) < 0.05) v.Speed = 0;
