@@ -130,9 +130,9 @@ public partial class Main : Node3D
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         Stamp(0.1f);
-        // the launcher gives an older version a copy of the saves of its own (ADR 0115)
-        var saves = System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
-        if (args.TryGetValue("--playbot", out var botDirectory)) saves = Path.Combine(Path.GetFullPath(botDirectory), "saves");
+        // the launcher gives an older version a copy of the saves of its own (ADR 0115); the playbot keeps its own
+        var saves = args.TryGetValue("--playbot", out var botDirectory) ? Path.Combine(Path.GetFullPath(botDirectory), "saves")
+            : System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
         _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.Assets);
         _session.Saves.Log = reason => GD.PushError(reason);
         Stamp(0.25f);

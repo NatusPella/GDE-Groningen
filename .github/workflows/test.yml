@@ -11,7 +11,8 @@ name: Tests
 
 on:
   push:
-    branches: ['**']
+    # losse agentbranches van de Godot-port (godot/**) draaien niet: hun rode runs overspoelden de mailbox (28-12)
+    branches: ['**', '!godot/**', 'godot/main', 'godot/integratie-*']
   # alleen voor PR's van een fork: een PR uit deze repo draait al via de push-run van zijn branch
   pull_request:
   workflow_dispatch:
