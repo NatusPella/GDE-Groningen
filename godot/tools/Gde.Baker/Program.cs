@@ -40,10 +40,10 @@ if (args is ["halls", var hallWorld, var hallOut, .. var hallReference])
 // the model builders against the frozen models (Models/ModelCheck.cs)
 if (args is ["models", ..])
 {
-    var chosen = args.Skip(1).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
-    var file = chosen.GetValueOrDefault("--landmarks")
+    var flags = args.Skip(1).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+    var frozen = flags.GetValueOrDefault("--landmarks")
         ?? Path.Combine(FindGame() ?? throw new InvalidOperationException("game directory not found"), "..", "godot", "data-src", "landmarks", "landmarks.bin");
-    return Gde.Baker.Models.ModelCheck.Run(file, chosen.GetValueOrDefault("--only"), chosen.ContainsKey("--list"));
+    return Gde.Baker.Models.ModelCheck.Run(frozen, flags.GetValueOrDefault("--only"), flags.ContainsKey("--list"));
 }
 
 var options = args.Where(a => a.StartsWith("--")).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");

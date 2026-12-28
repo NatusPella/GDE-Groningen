@@ -114,7 +114,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private string? _spot, _visitId, _home;
 
     /// <summary>Walks into the home of another player, who asked.</summary>
-    public void VisitFriend(PlayerId me, PlayerId owner, string home)
+    public void VisitFriend(PlayerId me, PlayerId owner, string? home)
     {
         if (Open) return;
         Show(me, home == HomeSystem.Flat ? null : home);

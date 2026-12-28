@@ -4,8 +4,7 @@ using Gde.World;
 namespace Gde.Baker;
 
 /// <summary>
-/// The billboards along the big roads, the plaque of the old stadium and the statue of the Peerd (flavour3d.js), and the snack
-/// machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
+/// The billboards along the big roads, the plaque of the old stadium and the statue of the Peerd (flavour3d.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 /// </summary>
 internal sealed partial class DetailParts
 {
@@ -122,40 +121,6 @@ internal sealed partial class DetailParts
                 Sign(x + nx * 0.2, y + ny * 0.2, 1.0 - k * 0.24, nx, ny, k != 0 ? 0.11 : 0.15, 1.45, 0xf3efe2, PlaqueLines[k]);
             Count("plaque");
             return;
-        }
-    }
-
-    // Where the game has its snack machines (GameSession.Registry.cs SnackMachines), so that E works at the machine one sees:
-    // by the snack bars of data-src/places and beside the city stations.
-    private static List<(double X, double Y)> SnackSpots(DetailMap map, string game)
-    {
-        var spots = new List<(double X, double Y)>();
-        void Add(double x, double y)
-        {
-            if (!spots.Any(s => Math.Abs(s.X - x) < 12 && Math.Abs(s.Y - y) < 12)) spots.Add((x, y));
-        }
-        using var file = Json(Path.Combine(game, "..", "godot", "data-src", "places", "points.json"));
-        foreach (var row in file.RootElement.GetProperty("points").EnumerateArray())
-            if (row[0].GetString() == "shop" && row[1].GetString() == "snack") Add(row[3].GetDouble() + 3.4, row[4].GetDouble() + 0.6);
-        if (map.Stations.ValueKind == JsonValueKind.Array)
-            foreach (var s in map.Stations.EnumerateArray()) Add(Number(s, "x") + 3, Number(s, "y") + 2);
-        return spots;
-    }
-
-    private void Snacks(DetailMap map, List<(double X, double Y)> spots, Func<double, double, bool> inside)
-    {
-        foreach (var (sx, sy) in spots)
-        {
-            if (!inside(sx, sy)) continue;
-            var (x, y) = map.EscapeBuilding(sx, sy, 1.0);
-            void Part(double w, double h, double d, double up, double front, int colour) =>
-                Capture(Box(w, h, d), Matrix.Place(x, up, y + front), FromHex(colour), Small);
-            Part(0.9, 1.8, 0.6, 0.9, 0, 0xb3261e);
-            Part(0.62, 0.8, 0.02, 1.2, 0.31, 0xffe9a8);
-            Part(0.5, 0.18, 0.02, 0.5, 0.31, 0x2a2220);
-            Part(0.86, 0.22, 0.02, 1.66, 0.31, 0xb3261e);
-            Sign(x, y + 0.33, 1.66, 0, 1, 0.14, 0.82, 0xf6e7b8, "MUURKROKET");
-            Count("snackMachines");
         }
     }
 }

@@ -753,7 +753,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             foreach (var s in list)
             {
                 if (s.Kind != kind) continue;
-                double dx = s.Cell.X + s.At.Origin.X - x, dy = s.Cell.Y + s.At.Origin.Z - y;
+                var at = _stood.TryGetValue((s.Multi, s.Index), out var stood) ? stood : s.Multi.GetInstanceTransform(s.Index);
+                double dx = s.Cell.X + at.Origin.X - x, dy = s.Cell.Y + at.Origin.Z - y;
                 if (dx * dx + dy * dy <= reach * reach) return true;
             }
         return false;

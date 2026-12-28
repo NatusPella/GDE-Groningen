@@ -3,16 +3,13 @@ using Gde.World;
 
 namespace Gde.Baker;
 
-/// <summary>A ticket machine: where it stands, the height of its floor and the way out it faces.</summary>
-internal sealed record TicketSpot(double X, double Y, double Up, double Facing);
-
 /// <summary>A signal post or a stop marker beside the track, with the colour of its lamp (0: a marker).</summary>
 internal sealed record SignalSpot(double X, double Y, double Up, double Turn, int Lamp);
 
-/// <summary>Where the ticket machines (stationtravel.js) and the signals (blokseinen.js, seinpalen3d.js) stand.</summary>
+/// <summary>Where the signals (blokseinen.js, seinpalen3d.js) stand.</summary>
 internal static partial class Stations
 {
-    private const double MachineOffset = PlatformOffset + 0.4, SignalOffset = 3.4, SignalEvery = 900, SignalStep = 10, SignalMargin = 30,
+    private const double SignalOffset = 3.4, SignalEvery = 900, SignalStep = 10, SignalMargin = 30,
         SignalHalfWidth = 2.2, SignalReach = 320, RailClear = 6;
     private const int SignalPool = 20, Red = 0xff2a1a, Amber = 0xffb81a, Green = 0x2fd05a, Dark = 0x20252a;
 
@@ -27,39 +24,6 @@ internal static partial class Stations
                 var index = line.Stops.FindIndex(q => q.Name == name);
                 if (index >= 0 && double.IsFinite(x)) line.Stops[index].S = Aligned(line, index, x, y);
             }
-    }
-
-    /// <summary>
-    /// The machines at the stations: in the city on the first free spot in front of the station, at a country halt on the
-    /// platform. <paramref name="entrance"/> gives that free spot from the station point and the point on the track.
-    /// </summary>
-    public static List<TicketSpot> Machines(DetailMap map, string jsWorld, Func<double, double, double, double, (double X, double Y)?> entrance)
-    {
-        var (lines, halts) = Routes(map, jsWorld);
-        var served = lines.Where(l => l.Stops.Count >= 2).ToList();
-        (Line Line, int Index)? First(string name)
-        {
-            foreach (var line in served)
-                if (line.Stops.FindIndex(q => q.Name == name) is >= 0 and var i) return (line, i);
-            return null;
-        }
-        var spots = new List<TicketSpot>();
-        if (map.Stations.ValueKind == JsonValueKind.Array)
-            foreach (var def in map.Stations.EnumerateArray())
-            {
-                if (First(def.GetProperty("name").GetString()!) is not { } stop) continue;
-                var (x, y) = (def.GetProperty("x").GetDouble(), def.GetProperty("y").GetDouble());
-                var (px, py) = At(stop.Line, stop.Line.Stops[stop.Index].S);
-                if (entrance(x, y, px, py) is { } open) spots.Add(new(open.X, open.Y, 0, Math.Atan2(open.Y - py, open.X - px)));
-            }
-        foreach (var (name, x, y) in halts)
-        {
-            if (First(name) is not { } stop || !double.IsFinite(x)) continue;
-            Align(served, [(name, x, y)]);
-            var (px, py, _, _, nx, ny) = Plan(served, stop.Line, stop.Line.Stops[stop.Index].S, x, y);
-            spots.Add(new(px + nx * MachineOffset, py + ny * MachineOffset, PlatformTop, Math.Atan2(ny, nx)));
-        }
-        return spots;
     }
 
     // the cars of a waiting train at one end of its line (railway.js makeTrain and placeCars)
@@ -207,44 +171,6 @@ internal static partial class Stations
 
 internal sealed partial class DetailParts
 {
-    // the free spot in front of a station (stationtravel.js entranceSpot): out from the track, else in rings round the point
-    private static (double X, double Y)? Entrance(DetailMap map, double x, double y, double px, double py)
-    {
-        map.Block((int)Math.Floor((x - GridX0) / TileM) - 1, (int)Math.Floor((y - GridY0) / TileM) - 1, 3);
-        (double X, double Y)? Free(double qx, double qy)
-        {
-            var (sx, sy) = map.EscapeBuilding(qx, qy, 0.5);
-            if (JsMath.Hypot(sx - qx, sy - qy) > 0.2 || map.InWater(sx, sy) || map.NearRail(sx, sy, 6)) return null;
-            return CanWalkOut(map, sx, sy, 70) ? (sx, sy) : null;
-        }
-        double ux = x - px, uy = y - py, length = JsMath.Hypot(ux, uy);
-        if (length > 2)
-            for (var k = 0; k <= 60; k += 2)
-                if (Free(x + ux / length * k, y + uy / length * k) is { } ahead) return ahead;
-        for (var r = 4; r <= 70; r += 3)
-            for (var i = 0; i < 16; i++)
-            {
-                var a = i / 16.0 * Math.PI * 2;
-                if (Free(x + Math.Cos(a) * r, y + Math.Sin(a) * r) is { } around) return around;
-            }
-        return null;
-    }
-
-    // ticketmachines3d.js
-    private void TicketMachines(List<TicketSpot> spots)
-    {
-        var boxes = new (double W, double H, double D, int Colour, double Up, double Front)[]
-        {
-            (0.7, 1.75, 0.45, 0x1d3f73, 0.875, 0), (0.62, 1.1, 0.02, 0xe8c93a, 0.95, 0.235), (0.4, 0.28, 0.02, 0x9fd4ff, 1.3, 0.25),
-            (0.16, 0.06, 0.03, 0x222222, 0.82, 0.25), (0.74, 0.14, 0.5, 0x2d5fa8, 1.8, 0),
-        };
-        var at = spots.Select(s => Matrix.Place(s.X, s.Up, s.Y, -s.Facing + Math.PI / 2)).ToList();
-        foreach (var b in boxes)
-            foreach (var spot in at) Capture(Box(b.W, b.H, b.D), spot * Matrix.Place(0, b.Up, b.Front), FromHex(b.Colour), Small);
-        foreach (var spot in at) Capture(Cylinder(0.6, 0.6, 0.04, 20), spot * Matrix.Place(0, 0.03, 0.75), FromHex(0x2d5fa8), Small);
-        foreach (var _ in spots) Count("machineSpots");
-    }
-
     // CircleGeometry
     private static Shape Disc(double radius, int segments)
     {

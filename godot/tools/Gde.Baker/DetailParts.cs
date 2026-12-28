@@ -8,7 +8,7 @@ namespace Gde.Baker;
 /// The detail file (GDC1): what no table of the tiles holds, all of it world content and the same for every player. The football
 /// fields, the cobbled square of Bourtange, the sea with its sand flats, road barriers, windmills and masts (with rotors.json),
 /// horeca fronts, water and land spots, platforms, parking lots, garages, sluice gates, street name plates, airfields, the frozen
-/// models of DetailModels.cs, billboards, the atmosphere layer, the quays, ticket and snack machines and the signals.
+/// models of DetailModels.cs, billboards, the atmosphere layer, the quays and the signals. The ticket and snack machines are not baked: the game draws them where E works.
 /// </summary>
 internal sealed partial class DetailParts
 {
@@ -107,10 +107,8 @@ internal sealed partial class DetailParts
         var garages = Garages(facilities);
         var sheds = new HashSet<(double, double)>();
         var padel = PadelDefs(map, game);
-        var snacks = SnackSpots(map, game);
         if (Wanted("quays")) Waterside(map);
         if (Wanted("atmosphere")) Atmosphere(map, businesses);
-        if (Wanted("machines")) TicketMachines(Stations.Machines(map, jsWorld, (x, y, px, py) => Entrance(map, x, y, px, py)));
         if (Wanted("signals")) SignalPosts(Stations.Signals(map, jsWorld, map.RailHeight()));
         var blocks = tiles.Select(t => (I: FloorDiv(t.I, Block), J: FloorDiv(t.J, Block))).Distinct().ToList();
         foreach (var (bi, bj) in blocks)
@@ -167,7 +165,6 @@ internal sealed partial class DetailParts
                 Peerd(Inside);
                 Plaque(map, Inside);
             }
-            if (Wanted("snacks")) Snacks(map, snacks, Inside);
             if (sea is null || !Wanted("sea")) continue;
             for (var i = bi * Block; i < (bi + 1) * Block; i++)
                 for (var j = bj * Block; j < (bj + 1) * Block; j++)
