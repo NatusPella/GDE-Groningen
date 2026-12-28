@@ -299,7 +299,8 @@ public static class WardrobeFigureTests
                 foreach (var stride in (float[])[0, 0.5f])
                 {
                     var seen = SkinAtTheHips(figure, style.Female, stride);
-                    if (seen > 0) bare.Add($"{pick}/{level}/{stride} {seen}: {string.Join(' ', style.Pieces)}");
+                    // a cropped top leaves a midriff on purpose
+                    if (seen > 0 && !style.Pieces.Any(p => p.StartsWith("crop_", StringComparison.Ordinal))) bare.Add($"{pick}/{level}/{stride} {seen}: {string.Join(' ', style.Pieces)}");
                 }
             }
         }

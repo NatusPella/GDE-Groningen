@@ -192,11 +192,19 @@ public sealed class FigurePack
             // under a coat the underwear above the waist goes too: it stood out where the coat pulls the trousers in
             if (item.Slot == "bottom" && !id.Contains("rok")) into.HideLegs(id, worn.Any(w => w.Item.Slot == "outer") ? 0.06f : 0);
             // swimwear is worn on bare skin; anything else over the hips leaves none
-            if (item.Slot == "bottom" && !Swimwear.Any(id.Contains)) into.HideHips(female);
+            if (item.Slot == "bottom" && !Swimwear.Any(id.Contains)) into.HideHips(female, waist: id, top: worn.FirstOrDefault(w => w.Item.Slot == "top").Id);
             // a dress is a top that covers the hips as far down as its hem
             if (item.Slot == "top" && id.Contains("jurk")) into.HideHips(female, id);
+            // the belly came through the lower edge of a short top
+            if (item.Slot == "top" && id.StartsWith("crop_", StringComparison.Ordinal)) into.Widen(id, 1.08f);
             if (item.Slot == "top")
-                foreach (var under in worn.Where(w => w.Item.Slot == "bottom")) into.Tuck(under.Id, id);
+            {
+                foreach (var under in worn.Where(w => w.Item.Slot == "bottom"))
+                    if (TuckedIn(id, under.Id)) into.TuckIn(id, under.Id);
+                    else into.Tuck(under.Id, id, hem: true);
+                // the midriff and the shoulders came through a top in ragged patches
+                into.Tuck("body", id, hem: true);
+            }
             if (item.Slot == "outer")
             {
                 foreach (var under in worn.Where(w => w.Item.Slot is "top" or "bottom")) into.Tuck(under.Id, id);
@@ -212,6 +220,10 @@ public sealed class FigurePack
         into.Drape([.. worn.Where(w => w.Item.Slot is "outer" or "top" or "bottom").Select(w => w.Id)], female);
         return into.Build();
     }
+
+    // over a skirt every top goes in, over trousers a shirt does; a hoodie or a sweater hangs outside
+    private static bool TuckedIn(string top, string bottom) =>
+        !top.Contains("jurk") && (bottom.Contains("rok") || top.StartsWith("tshirt", StringComparison.Ordinal) || top.StartsWith("polo", StringComparison.Ordinal));
 
     /// <summary>A person of the story or the police in their own clothes; <paramref name="head"/> is <see cref="CastFigure.Head"/>.</summary>
     public Figure CastDressed(string figure, FigureMesh head, int level)
@@ -391,7 +403,7 @@ public sealed class FigurePack
         }
 
         /// <summary>Draws the shirt or trousers that stick out of the coat in: seen from the middle of the body at its height.</summary>
-        public void Tuck(string inner, string coat)
+        public void Tuck(string inner, string coat, bool hem = false)
         {
             if (Chunk(coat) is not { } over || Chunk(inner) is not { } under) return;
             // the trunk and the legs share one middle, an arm has its own
@@ -401,14 +413,28 @@ public sealed class FigurePack
                 return bone is >= 2 and <= 6 or >= 16 and <= 19 ? 0 : bone;
             }
             var around = Enumerable.Range(over.FirstVertex, over.Vertices).ToLookup(Part);
+            var covered = new bool[under.Vertices];
             for (var v = under.FirstVertex; v < under.FirstVertex + under.Vertices; v++)
             {
                 var at = At(v);
                 var (sum, n) = (Vector3.Zero, 0);
                 foreach (var c in around[Part(v)])
                     if (MathF.Abs(At(c).Y - at.Y) < 0.07f) (sum, n) = (sum + At(c), n + 1);
-                if (n >= 6) Within(v, new Vector3(sum.X / n, at.Y, sum.Z / n), over);
+                if (n >= 6) covered[v - under.FirstVertex] = Within(v, new Vector3(sum.X / n, at.Y, sum.Z / n), over);
+                // just under the hem too: what starts outside it crossed the edge in teeth
+                if (hem && !covered[v - under.FirstVertex] && Part(v) == 0)
+                    for (var up = 0.015f; up <= 0.046f; up += 0.015f)
+                    {
+                        var (ring, count) = (Vector3.Zero, 0);
+                        foreach (var c in around[0])
+                            if (MathF.Abs(At(c).Y - at.Y - up) < 0.07f) (ring, count) = (ring + At(c), count + 1);
+                        if (count >= 6 && Within(v, new Vector3(ring.X / count, at.Y + up, ring.Z / count), over, up)) break;
+                    }
             }
+            // what lies wholly under the cover is never seen, and bending it came through in jagged edges
+            bool Gone(int i) => _indices[i] - under.FirstVertex is var v && v >= 0 && v < under.Vertices && covered[v];
+            for (var i = under.FirstIndex; i + 2 < under.FirstIndex + under.Indices; i += 3)
+                if (Gone(i) && Gone(i + 1) && Gone(i + 2)) _indices[i + 1] = _indices[i + 2] = _indices[i];
         }
 
         /// <summary>Leaves out the skin of the legs between the hem and the waist of the trousers.</summary>
@@ -425,14 +451,43 @@ public sealed class FigurePack
                     _indices[i + 1] = _indices[i + 2] = _indices[i];
         }
 
+        /// <summary>A shirt worn inside the waistband: it ends just under its edge, so the line between them is the band's own.</summary>
+        public void TuckIn(string top, string bottom)
+        {
+            if (Chunk(top) is not { } shirt || Chunk(bottom) is not { } band) return;
+            var edge = Enumerable.Range(band.FirstVertex, band.Vertices).Max(v => At(v).Y) - 0.02f;
+            for (var v = shirt.FirstVertex; v < shirt.FirstVertex + shirt.Vertices; v++)
+                if (Heaviest(v) is >= 1 and <= 6 or >= 16 and <= 19 && _positions[v * 3 + 1] < edge)
+                {
+                    // and drawn in a little, or its corners stood out of the band at the hips
+                    (_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]) = (_positions[v * 3] * 0.94f, edge, _positions[v * 3 + 2] * 0.94f);
+                }
+        }
+
+        /// <summary>Gives the trunk of a garment a little more room round the body; arms keep their shape.</summary>
+        public void Widen(string garment, float by)
+        {
+            if (Chunk(garment) is not { } cloth) return;
+            var trunk = Enumerable.Range(cloth.FirstVertex, cloth.Vertices).Where(v => Heaviest(v) is >= 1 and <= 6).ToList();
+            if (trunk.Count == 0) return;
+            var middle = (trunk.Min(v => At(v).Z) + trunk.Max(v => At(v).Z)) / 2;
+            foreach (var v in trunk)
+                (_positions[v * 3], _positions[v * 3 + 2]) = (_positions[v * 3] * by, middle + (_positions[v * 3 + 2] - middle) * by);
+        }
+
         /// <summary>Leaves out the skin round the hips of a figure that is one mesh with its clothes on.</summary>
-        public void HideHips(bool female, string? dress = null)
+        public void HideHips(bool female, string? dress = null, string? waist = null, string? top = null)
         {
             if (Chunk("body") is not { } body) return;
             var joint = female ? 1f : 0.936f;
             var floor = joint - 0.36f;
             if (dress is not null && Chunk(dress) is { } over)
                 floor = MathF.Max(floor, Enumerable.Range(over.FirstVertex, over.Vertices).Min(v => At(v).Y) + 0.02f);
+            var ceiling = joint + 0.09f;
+            // a top that ends above the waistband leaves a midriff: no window through it
+            if (waist is not null && Chunk(waist) is { } band && top is not null && Chunk(top) is { } shirt
+                && Enumerable.Range(shirt.FirstVertex, shirt.Vertices).Min(v => At(v).Y) > Enumerable.Range(band.FirstVertex, band.Vertices).Max(v => At(v).Y))
+                ceiling = MathF.Min(ceiling, Enumerable.Range(band.FirstVertex, band.Vertices).Max(v => At(v).Y) - 0.004f);
             bool Skinned(int v) => (int)_colors[v * 4 + 3] == Skin && Heaviest(v) is 1 or 2 or 3 or >= 16 and <= 19;
             for (var i = body.FirstIndex; i + 2 < body.FirstIndex + body.Indices; i += 3)
             {
@@ -440,7 +495,7 @@ public sealed class FigurePack
                 if (!Skinned(a) || !Skinned(b) || !Skinned(c)) continue;
                 float low = MathF.Min(At(a).Y, MathF.Min(At(b).Y, At(c).Y)), high = MathF.Max(At(a).Y, MathF.Max(At(b).Y, At(c).Y));
                 // the faces of a thigh are long: by their highest corner, but never one that reaches down past a skirt
-                if (high > joint - 0.15f && high < joint + 0.09f && low > floor) _indices[i + 1] = _indices[i + 2] = a;
+                if (high > joint - 0.15f && high < ceiling && low > floor) _indices[i + 1] = _indices[i + 2] = a;
             }
         }
 
@@ -567,11 +622,12 @@ public sealed class FigurePack
         private const float Under = 0.006f, Reach = 0.09f;
 
         // brings a vertex inside the nearest face of the cover on the line from the middle through it
-        private void Within(int v, Vector3 middle, FigureChunk cover)
+        // with a lift the vertex is judged that much higher, and keeps its own height
+        private bool Within(int v, Vector3 middle, FigureChunk cover, float lift = 0)
         {
-            var out_ = At(v) - middle;
+            var out_ = At(v) + new Vector3(0, lift, 0) - middle;
             var far = out_.Length();
-            if (far < 1e-4f) return;
+            if (far < 1e-4f) return false;
             var way = out_ / far;
             var nearest = float.MaxValue;
             for (var i = cover.FirstIndex; i + 2 < cover.FirstIndex + cover.Indices; i += 3)
@@ -590,9 +646,11 @@ public sealed class FigurePack
                 // the far side of a brim or of the other sleeve says nothing about this vertex
                 if (hit > 0.02f && hit > far - Reach && hit < nearest) nearest = hit;
             }
-            if (nearest == float.MaxValue || far <= nearest - Under) return;
-            var to = middle + way * (nearest - Under);
+            if (nearest == float.MaxValue) return false;
+            if (far <= nearest - Under) return true;
+            var to = middle + way * (nearest - Under) - new Vector3(0, lift, 0);
             (_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]) = (to.X, to.Y, to.Z);
+            return true;
         }
 
         public Figure Build() => new(new FigureMesh([.. _positions], [.. _bones], [.. _weights], [.. _colors], [.. _indices]), [.. _chunks]);

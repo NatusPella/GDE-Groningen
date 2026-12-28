@@ -92,7 +92,7 @@ public static class StreetOutfits
             "crop_longsleeve.lavendel cargo_wijd.olijf retro_sneakers.creme",
             "zomerjurkje_bloem.lichtblauw canvas_sneakers.wit",
             "print_shirt.mint korte_broek.blauw slipons.wit rugzak_student.zwart",
-            "halter_bloem.geel linnen_broek.wit sportsandaal.grijs",
+            "blouse.geel linnen_broek.wit sportsandaal.grijs",
             "tshirt.zwart rokje_ruches.lavendel plateau_sneakers.wit haarclip.goud",
         ],
         [ // ordinary
@@ -104,7 +104,7 @@ public static class StreetOutfits
             "tshirt.wit wijde_broek.olijf sportsandaal.olijf",
             "jurk.zeeblauw slides.wit tote.olijf",
             "polo.wit rok.jeans canvas_sneakers.marine",
-            "halter_bloem.koraal jeans.jeans slipons.creme",
+            "tshirt.oranje jeans.jeans slipons.creme",
             "zomerhemd.creme linnen_broek.olijf gladiatorsandaal.cognac",
             "tshirt.rood jeans.zand retro_sneakers.wit rugzak.bordeaux",
             "blouse.geel rokje_plooi_lang.marine ballerinas.creme",
@@ -130,7 +130,7 @@ public static class StreetOutfits
             "jurk.felrood gympen.wit boodschappentas.olijf",
         ],
         [ // sport
-            "sportbh_racerback.lavendel legging_78.zwart hardloopschoen.mint haarband.zwart",
+            "singlet.turquoise legging_78.zwart hardloopschoen.mint haarband.zwart",
             "crop_top_sport.roze hardloopshort.zwart hardloopschoen.oranje sportsokken.wit",
             "technisch_shirt.mint sportlegging.marine mesh_veterschoenen.lavendel",
             "polo.wit tennisrokje.marine tennisschoenen.wit sportpet.wit",
