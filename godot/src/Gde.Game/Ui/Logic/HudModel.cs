@@ -50,6 +50,13 @@ public sealed class HudModel(PlayerId player)
     public const int LowHealth = 30;
     private const double Never = 1e9;
 
+    /// <summary>Whether cards at the top left would run under the goal bar in the middle of the top.</summary>
+    public static bool CardsUnderGoal(double width, double goal, double cards, double edge, double gap) =>
+        cards > 0 && goal > 0 && edge + cards + gap > (width - goal) / 2;
+
+    /// <summary>How red the edges of the screen are (#436, lowhealthrules.js): nothing from a quarter of the health up.</summary>
+    public static double HurtLevel(int? health) => health is not { } hp || hp >= 25 ? 0 : Math.Min(1, 1 - Math.Max(0, hp) / 25.0);
+
     private double _moneyAge = Never, _peekAge = Never, _clockAge = Never, _helpAge;
     private bool _seen;
     private readonly HashSet<TextKey> _taught = [];

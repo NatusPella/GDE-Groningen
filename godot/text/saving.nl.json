@@ -1,4 +1,5 @@
 {
+  "saving.settings.failed": "Je instellingen konden niet worden bewaard. Ze gelden nu wel, maar niet na afsluiten.",
   "saving.load.recovered": "Je opgeslagen spel was beschadigd. We hebben de vorige goede versie hersteld.",
   "saving.load.broken": "Kapot: kan niet geladen worden",
   "saving.load.newer": "Gemaakt met een nieuwere versie van het spel",

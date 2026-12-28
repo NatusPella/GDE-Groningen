@@ -153,6 +153,13 @@ public partial class LobbyPanel(LanGame lan, Texts texts, Action shown) : Canvas
         column.AddChild(link);
         column.AddChild(UiTheme.Label(T("multiplayer.lobby.step_start"), UiTheme.TextSize, true));
         column.AddChild(row);
+        // whose game this is and what of it stays with a guest (#317)
+        if (lan.Role == LanRole.Guest)
+        {
+            var kept = UiTheme.Label(T("multiplayer.lobby.guest_keeps"), UiTheme.HelpSize);
+            kept.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            column.AddChild(kept);
+        }
         var card = UiTheme.Card(column);
         var sheet = UiTheme.Sheet(UiTheme.Paper, 8);
         sheet.SetContentMarginAll(30);
