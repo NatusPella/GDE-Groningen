@@ -548,9 +548,6 @@ internal sealed class DetailMap
             if (!Gdt.ReadTile(Read(entry), out _, Gdt.Section(Gdt.Water)).TryGetValue(Gdt.Water, out var t)) continue;
             // the same water mapped twice (waterdupes.js): the second one gets nothing on its shore
             foreach (var r in Twins(t, OverlayGid)) twins.Add((long)t.Number("gid", r, -1));
-            // an overlay row that only repeats a city row was not loaded at all
-            foreach (var r in Twins(t))
-                if (t.Number("gid", r, -1) >= OverlayGid) twins.Add((long)t.Number("gid", r, -1));
             for (var r = 0; r < t.Rows; r++)
             {
                 var gid = (long)t.Number("gid", r, -1);
