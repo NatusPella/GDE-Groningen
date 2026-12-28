@@ -102,6 +102,21 @@ public static class Footprints
         return true;
     }
 
+    /// <summary>
+    /// The point of the facade straight behind the hall, when that is near (the hall of a deep building stops short of
+    /// its back wall): the back door of a home (#1677).
+    /// </summary>
+    public static (double U, double V)? BackDoor(IReadOnlyList<(double X, double Y)> ring, DoorFrame f, Rect hall)
+    {
+        var u = Math.Clamp(0, hall.U0 + 0.6, hall.U1 - 0.6);
+        for (var v = hall.V1; v <= hall.V1 + 2; v += 0.05)
+        {
+            var p = f.ToWorld(u, v);
+            if (!Inside(ring, p.X, p.Y)) return (u, v);
+        }
+        return null;
+    }
+
     /// <summary>The largest hall behind the door inside the footprint, or null.</summary>
     public static Rect? FindHall(IReadOnlyList<(double X, double Y)> ring, DoorFrame f, double minW, double minD)
     {

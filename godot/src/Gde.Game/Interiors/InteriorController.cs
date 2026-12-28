@@ -468,17 +468,31 @@ public sealed partial class InteriorController : Node3D
             if (Is("foot_interact") && ThroughDoor(me.Position)) return true;
             if (Is("foot_talk")) return Do(Coin(inside) ? new TossCoin(_me) : new TalkOut(_me));
             if (Is("foot_strike")) return Do(new StrikeResident(_me, false));
+            if (Is("foot_interact") && ByBackDoor(inside, me.Position))
+            {
+                // out into the garden: tell the simulation first, then stand there
+                Post(new LeaveBuilding(_me));
+                Step?.Invoke(inside.BackDoor);
+                return true;
+            }
             if (Is("foot_interact") && inside.IsHome && Current is { } here && _system.BrokenOpen(inside.Building, Flat(here))) return Do(new TakeLoot(_me));
             if (Is("foot_interact") && CounterAt(me.Position) is not null) return Do(new BuyAtCounter(_me));
             return false;
         }
         if (Is("foot_lookout")) return Do(new LookoutSignal(_me, !input.Held("foot_run")));
+        if (Is("foot_interact") && OpenBack(me.Position) is { } open && Yields?.Invoke(open.BackDoor) != true)
+        {
+            Post(new EnterBuilding(_me, open.Building, true));
+            Step?.Invoke(InsideBack(open));
+            return true;
+        }
         if (LockedDoor(me.Position) is not { } locked) return false;
+        var back = AtBack(locked, me.Position);
         // the shot itself belongs to the weapon; the simulation knows whether a loaded gun points at the lock
-        if (Is("foot_attack")) Post(new ShootLock(_me, locked.Building));
-        if (Is("foot_use")) return Do(new KickDoor(_me, locked.Building));
+        if (Is("foot_attack")) Post(new ShootLock(_me, locked.Building, Back: back));
+        if (Is("foot_use")) return Do(new KickDoor(_me, locked.Building, Back: back));
         if (!Is("foot_interact") || !UsesInteract(me.Position)) return false;
-        return Do(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building));
+        return Do(_system.TryGetPick(_me, out _, out _, out _, out _, out _) ? new PressLockPick(_me) : new StartLockPick(_me, locked.Building, Back: back));
     }
 
     /// <summary>True when something else at hand goes before the lock of this door, such as a car right there.</summary>
@@ -486,7 +500,7 @@ public sealed partial class InteriorController : Node3D
 
     /// <summary>Whether E works on a lock here; the prompts on screen go by the same answer.</summary>
     public bool UsesInteract(WorldPos at) => Inside is null && LockedDoor(at) is { } locked
-        && (_system.TryGetPick(_me, out _, out _, out _, out _, out _) || Yields?.Invoke(locked.Door) != true);
+        && (_system.TryGetPick(_me, out _, out _, out _, out _, out _) || Yields?.Invoke(AtBack(locked, at) ? locked.BackDoor : locked.Door) != true);
 
     /// <summary>Where the commands of this player go; a session of several players sets this.</summary>
     public Action<ICommand>? Send { get; set; }
@@ -504,7 +518,31 @@ public sealed partial class InteriorController : Node3D
     }
 
     private InteriorPlan? LockedDoor(WorldPos at) =>
-        _views.Select(v => v.Plan).FirstOrDefault(p => _system.CanBurgle(_me, p) && at.DistanceTo(p.Door) <= 2.4);
+        _views.Select(v => v.Plan).FirstOrDefault(p => _system.CanBurgle(_me, p) && (at.DistanceTo(p.Door) <= 2.4 || AtBack(p, at)));
+
+    private static bool AtBack(InteriorPlan plan, WorldPos at) => plan.Back is not null && at.DistanceTo(plan.BackDoor) <= 1.6;
+
+    // the back door of a home whose lock is broken
+    private InteriorPlan? OpenBack(WorldPos at) => _views.Select(v => v.Plan).FirstOrDefault(p => _system.BrokenOpen(p.Building) && AtBack(p, at));
+
+    // the free floor nearest to the back door
+    private static WorldPos InsideBack(InteriorPlan plan)
+    {
+        var (u, v) = (plan.Back!.Value.U, plan.Layout.Hall.V1 - Layout.Radius);
+        var grid = plan.Layout.Grid();
+        var best = double.MaxValue;
+        var (bu, bv) = (u, v);
+        for (var k = 0; k < grid.Nv; k++)
+        for (var i = 0; i < grid.Nu; i++)
+        {
+            double gu = grid.U(i), gv = grid.V(k), d = (gu - u) * (gu - u) + (gv - v) * (gv - v);
+            if (grid.Reached[k * grid.Nu + i] && d < best) (best, bu, bv) = (d, gu, gv);
+        }
+        return plan.Frame.ToWorld(bu, bv);
+    }
+
+    private bool ByBackDoor(InteriorPlan plan, WorldPos at) => plan.Back is not null && _floor.Level == 0 && _system.BrokenOpen(plan.Building)
+        && at.DistanceTo(InsideBack(plan)) <= 0.9 && !_system.LootSpots(plan.Building).Any(s => s.Position.DistanceTo(at) <= 1.2);
 
     private void Prompt(WorldPos at, bool onFoot)
     {
@@ -543,8 +581,10 @@ public sealed partial class InteriorController : Node3D
             if (_system.TryGetResident(inside.Building, out var resident, out _, flat) && BurglaryRules.CanTalk(resident)) key = "interiors.prompt.talk";
             else if (_system.LootSpots(inside.Building, flat).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
             else if (Coin(inside)) key = "interiors.prompt.coin";
+            else if (ByBackDoor(inside, at)) key = "interiors.prompt.backout";
         }
-        else if (onFoot && UsesInteract(at)) key = "interiors.prompt.burgle";
+        else if (onFoot && OpenBack(at) is not null) key = "interiors.prompt.backin";
+        else if (onFoot && UsesInteract(at)) key = LockedDoor(at) is { } back && AtBack(back, at) ? "interiors.prompt.back" : "interiors.prompt.burgle";
         // inside without anything to do: say where you are
         if (key.Length == 0 && Inside is { } here)
         {

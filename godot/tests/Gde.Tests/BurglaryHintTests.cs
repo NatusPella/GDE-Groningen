@@ -89,3 +89,25 @@ public static class BurglaryHintTests
         Check.That(guest.Appeased(rig.Me, rig.Home.Building), "the guest knows too");
     }
 }
+
+public static class BackDoorTests
+{
+    [Test]
+    public static void AHomeCanBeOpenedAndEnteredAtTheBack()
+    {
+        // the box of the rig is 11 deep: the hall reaches its back wall
+        var rig = new Rig();
+        Check.That(rig.Home.Back is { } back && back.V > rig.Home.Layout.Hall.V1, "a back door in the facade");
+        rig.Do(new KickDoor(rig.Me, rig.Home.Building, Back: true));
+        Check.That(!rig.System.BrokenOpen(rig.Home.Building), "not from the front");
+        rig.Put(rig.Me, rig.Home.BackDoor);
+        for (var i = 0; i < 40 && !rig.System.BrokenOpen(rig.Home.Building); i++)
+        {
+            rig.Do(new KickDoor(rig.Me, rig.Home.Building, Back: true));
+            rig.Step(30);
+        }
+        Check.That(rig.System.BrokenOpen(rig.Home.Building), "kicked open at the back");
+        rig.Do(new EnterBuilding(rig.Me, rig.Home.Building, true));
+        Check.Equal(rig.Home.Building, rig.System.InsideOf(rig.Me));
+    }
+}

@@ -15,6 +15,7 @@ public sealed partial class InteriorView : Node3D
     // per floor: the walls and whatever stands as high as a head, for keeping the camera out of it
     private readonly Aabb[]?[] _solid;
     private bool _open;
+    private readonly MeshInstance3D? _backInside;
     private int _level;
 
     public InteriorPlan Plan { get; }
@@ -35,6 +36,15 @@ public sealed partial class InteriorView : Node3D
         AddChild(_doorLeaf);
         _stain = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.9f, 0.02f, 0.7f), new Color("7a1010")), Visible = false };
         AddChild(_stain);
+        // the back door, on the garden wall outside and on the room's back wall inside
+        if (plan.Back is var (u, back))
+            foreach (var z in (ReadOnlySpan<double>)[back + 0.03, plan.Layout.Hall.V1 - 0.03])
+            {
+                var leaf = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.95f, 2.1f, 0.05f), new Color("3f5a3a")), Position = new Vector3((float)u, 0, (float)z) };
+                leaf.AddChild(new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(0.05f, 0.05f, 0.1f), new Color("d9a53a")), Position = new Vector3(0.35f, 1.05f, 0) });
+                AddChild(leaf);
+                if (z < back) _backInside = leaf;
+            }
     }
 
     /// <summary>The floor that is drawn.</summary>
@@ -178,6 +188,7 @@ public sealed partial class InteriorView : Node3D
         // the open leaf stands where the camera hangs just inside the door: not in the picture then
         _doorLeaf.Visible = GetViewport().GetCamera3D() is not { } camera || ToLocal(camera.GlobalPosition) is var eye && (Math.Abs(eye.X) > 2 || eye.Z is > 2 or < -2);
         _stain.Visible = false;
+        if (_backInside is not null) _backInside.Visible = _level == 0;
         var flat = Floors.Gallery(_level) >= 0 ? _level : 0;
         var home = _level == 0 || flat > 0;
         if (home && showViolence && system.TryGetResident(Plan.Building, out var resident, out var at, flat) && resident.State == ResidentState.Down)

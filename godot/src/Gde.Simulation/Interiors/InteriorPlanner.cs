@@ -15,6 +15,12 @@ public sealed record InteriorPlan(long Building, string Kind, string? Variant, u
     public bool IsHome => Kind == "woning";
     /// <summary>The rooms of the JavaScript game, when they were baked: all floors, windows and furniture.</summary>
     public BakedInterior? Baked { get; init; }
+    /// <summary>Where the back door of a home is in the facade, in the door frame; null when the hall does not reach a back wall.</summary>
+    public (double U, double V)? Back { get; init; }
+    /// <summary>Where one stands in front of the back door, outside.</summary>
+    public WorldPos BackDoor => Back is var (u, v) ? Frame.ToWorld(u, v + 0.35) : Door;
+    public InteriorPlan WithBackDoor(IReadOnlyList<(double X, double Y)> ring) =>
+        IsHome ? this with { Back = Footprints.BackDoor(ring, Frame, Layout.Hall) } : this;
     public WorldPos Door => Frame.Door;
     public string Key => Variant is null ? Kind : $"{Kind}:{Variant}";
 }
@@ -95,7 +101,7 @@ public sealed class InteriorPlanner(InteriorContent content)
             var seed = SeedOf(b.Id);
             var plan = content.Plans.Plans.GetValueOrDefault(variant is null ? kind : $"{kind}:{variant}") ?? content.Plans.Plans[kind];
             var layout = LayoutGenerator.Generate(content.Plans, plan, hall, ceiling, seed);
-            return new InteriorPlan(b.Id, kind, variant, seed, frame, layout);
+            return new InteriorPlan(b.Id, kind, variant, seed, frame, layout).WithBackDoor(b.Ring);
         }
         return null;
     }
