@@ -112,11 +112,15 @@ public sealed class TrafficNetwork
     /// </summary>
     private bool[] LargestComponent(Access access)
     {
+        var exits = new int[Nodes.Count()];
+        foreach (var edge in Edges) exits[edge.From]++;
         bool Open(int e) => (Edges[e].Access & access) != 0 && !Edges[e].AgainstOneWay && !(access == Access.Car && (InMonument(e) || !FitsCar(e)));
         bool FitsCar(int e)
         {
             var (a, b) = (Nodes[Edges[e].From], Nodes[Edges[e].To]);
-            return _fit is null || Edges[e].Bridge || _fit.Fits(a.X, a.Y, b.X, b.Y, Edges[e].SpeedMps);
+            return _fit is null || Edges[e].Bridge || _fit.Fits(a.X, a.Y, b.X, b.Y, Edges[e].SpeedMps)
+                // one way out of the far node: a dead end, and not one to turn around at next to the water
+                && !(exits[Edges[e].To] == 1 && _fit.WetEnd(b.X, b.Y, Edges[e].SpeedMps));
         }
         // cars stay out of the monument areas (bikes may come)
         bool InMonument(int e)
