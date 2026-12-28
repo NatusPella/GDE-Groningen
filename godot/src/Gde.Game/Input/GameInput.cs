@@ -315,7 +315,9 @@ public partial class GameInput : Node
 
     private void Capture(InputEvent happened)
     {
-        var cancel = happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start };
+        var cancel = happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Escape } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start }
+            // asked for a keyboard key, B on a pad cannot be the answer: it is the way out
+            || (_captureDevice != InputDevice.Pad && happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B });
         var code = cancel ? null : CodeOf(happened);
         if (happened is not InputEventMouseMotion) GetViewport().SetInputAsHandled();
         if (!cancel && (code is null || code.Value.Device != _captureDevice)) return;

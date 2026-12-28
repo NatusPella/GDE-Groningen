@@ -8,6 +8,10 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+
+### Controller (Godot)
+
+- Het hele spel is met een controller te bedienen: eigen toetsenbord op het scherm, knophints die het apparaat volgen, B gaat overal terug, actiewiel door View vast te houden, bladeren in de telefoon met LB en RB. Ook in Samen spelen: een kamercode intikken en meedoen kan zonder toetsenbord.
 - Nieuw gebouwde versie van het spel (Godot). Windows heeft een installer en een zip (de portable vervalt); macOS en Linux krijgen een archief met data-bestanden. Saves van 0.74 komen niet vanzelf mee: kies in de oude versie bij Opgeslagen spellen voor Spel exporteren en lees het bestand in. Op Android moet je eerst exporteren en daarna pas de nieuwe app installeren. Samen spelen kan alleen met dezelfde versie, niet met 0.74 of ouder.
 - Godot-versie (in aanbouw, nog niet uitgegeven): menu, instellingen, hoofdmenu, pauze en dialogen werken met een schermlezer: knoppen en regels hebben een naam, uitleg en rol, en meldingen en ondertitels kunnen worden voorgelezen (Instellingen, Toegang: Schermlezer meldt berichten). Samen spelen: per speler, er verandert niets aan de wereld.
 - Godot-versie (in aanbouw, nog niet uitgegeven): de flat van Tammo en Tessa is af. Buiten zie je vanaf de elfde verdieping de echte buurt (gebouwen, straten, water en bomen), binnen staan er kozijnen en deuren, een echte dakdeur, een televisie met beeld, schilderijen, kleden, kussens en jassen, en binnen is er geen snelheidsmeter meer. In de woningen uit het verhaal zie je de kamers weer in plaats van alleen de vloer bij de deur, met ramen en een tuin eromheen. Samen spelen: alleen beeld, per speler in het eigen spel.
