@@ -20,8 +20,15 @@ public sealed class MapRoutes(IRoutePlanner city, Func<IRoutePlanner?> province)
     /// <summary>The answer on its way, for a test or a loading screen.</summary>
     public Task? Pending => _planning;
 
+    /// <summary>The boat the player sails (its spec id); the route then follows the water instead of the roads.</summary>
+    public string? Boat { get; set; }
+
+    public Task<VaarNet>? Water { get; set; }
+
     public NavRoute? Find(Point from, Point to, TravelMode mode)
     {
+        if (Boat is { } boat && Water is { IsCompletedSuccessfully: true } water)
+            return water.Result.Route(from, to, BoatShape.Of(boat)) is { } way ? new NavRoute(way.Points, way.LengthM, way.Seconds) : null;
         if (city.Find(from, to, mode) is { } near)
         {
             (_hasAnswer, _planning) = (false, null);

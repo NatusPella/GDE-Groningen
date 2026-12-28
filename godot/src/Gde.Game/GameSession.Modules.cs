@@ -193,6 +193,7 @@ public sealed partial class GameSession
         AddHomes(dataDirectory);
         AddMuggings();
         AddProfile();
+        AddStoryGate(dataDirectory);
         AddOwnedVehicles();
         AddPoliceHooks();
         AddCityLife(dataDirectory);

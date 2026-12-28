@@ -1,0 +1,174 @@
+{
+ "worlds": [
+  {
+   "id": "klus",
+   "step": "M02"
+  },
+  {
+   "id": "kantoor",
+   "step": "M03"
+  },
+  {
+   "id": "padel",
+   "step": "M05"
+  },
+  {
+   "id": "trein",
+   "step": "T1"
+  },
+  {
+   "id": "horeca",
+   "step": "M09"
+  },
+  {
+   "id": "bus",
+   "step": "T2"
+  },
+  {
+   "id": "hengelen",
+   "step": "T2"
+  },
+  {
+   "id": "landbouw",
+   "step": "h4y-kraam"
+  },
+  {
+   "id": "lucht",
+   "step": "M12"
+  },
+  {
+   "id": "vracht",
+   "step": "h4y-melk"
+  },
+  {
+   "id": "bezorg",
+   "step": "h4y-soep"
+  },
+  {
+   "id": "buiten",
+   "step": "M08"
+  },
+  {
+   "id": "taxi",
+   "step": "h7x-nachttaxi"
+  },
+  {
+   "id": "water",
+   "step": "d8x-vaart"
+  },
+  {
+   "id": "handhaving",
+   "step": "d10x-wijkronde"
+  },
+  {
+   "id": "kermis",
+   "step": "h13y-kermis"
+  },
+  {
+   "id": "race",
+   "step": "M22"
+  },
+  {
+   "id": "podium",
+   "step": "h12y-oogtv"
+  },
+  {
+   "id": "golf",
+   "step": "M30"
+  },
+  {
+   "id": "snackwagen",
+   "step": "F1"
+  },
+  {
+   "id": "farm",
+   "step": "T1"
+  },
+  {
+   "id": "bezit",
+   "step": "M12"
+  },
+  {
+   "id": "voetbal",
+   "step": "T1"
+  }
+ ],
+ "activities": {
+  "hengelen": "hengelen",
+  "vliegschool": "lucht",
+  "vluchtdienst": "lucht",
+  "vaardienst": "water",
+  "regatta": "water",
+  "kermis": "kermis",
+  "hoogvlieger": "kermis",
+  "penalty": "voetbal",
+  "voetbal": "voetbal",
+  "boeren": "farm"
+ },
+ "jobs": {
+  "balenrit": "landbouw",
+  "berging": "handhaving",
+  "bernard": "taxi",
+  "bernardrit": "taxi",
+  "bezorger": "bezorg",
+  "bietenoogst": "landbouw",
+  "binnenvaart": "water",
+  "boa": "handhaving",
+  "boerderij": "landbouw",
+  "brugdienst": "handhaving",
+  "bus": "bus",
+  "cabaret": "podium",
+  "energielabel": "klus",
+  "fietsdepot": "handhaving",
+  "fietssoep": "bezorg",
+  "fruitplukken": "landbouw",
+  "helix": "klus",
+  "herstelploeg": "handhaving",
+  "hooien": "landbouw",
+  "kamerkoning": "klus",
+  "kermisdraai": "kermis",
+  "krantenwijk": "bezorg",
+  "lijn": "bus",
+  "loket": "kantoor",
+  "marktkraam": "landbouw",
+  "melken": "landbouw",
+  "melkrit": "vracht",
+  "museumbus": "bus",
+  "nachtbezorger": "bezorg",
+  "niemeyer": "horeca",
+  "oogtv": "podium",
+  "promotie": "podium",
+  "rechtbank": "handhaving",
+  "rondvaart": "water",
+  "rondvaarttour": "water",
+  "schoolrit": "bus",
+  "schouwburg": "podium",
+  "snackoverlast": "horeca",
+  "snackwagen": "horeca",
+  "strandpost": "water",
+  "studentenfeest": "horeca",
+  "studiestaat": "kantoor",
+  "suikerbieten": "vracht",
+  "taxi": "taxi",
+  "taxinacht": "taxi",
+  "telefoonrave": "podium",
+  "tjalke": "klus",
+  "toeristengids": "podium",
+  "vandermeden": "kantoor",
+  "veerdienst": "water",
+  "verhuizing": "bezorg",
+  "vigilantia": "horeca",
+  "vismarktkoerier": "bezorg",
+  "vracht": "vracht",
+  "wolkenhal": "kantoor",
+  "zeeschipeems": "water",
+  "zeeschipwad": "water"
+ },
+ "vehicles": {
+  "pinautomaat": "M02",
+  "vetgekaapt": "M07",
+  "fatbike": "M08",
+  "ringweg": "M23",
+  "ontzet": "M26"
+ }
+}

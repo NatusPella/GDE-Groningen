@@ -156,6 +156,7 @@ public static class SavingSafetyTests
     public static void RunningJobsAreReportedAfterLoading()
     {
         var session = Joined(One);
+        session.Gate.OpenEverything(One);
         var job = session.Economy.Catalog.Jobs.Values.First();
         session.Simulation.Enqueue(new StartJobCommand(One, job.Id));
         // the longer runs need a higher rank: ask for other offers until there is one for this driver

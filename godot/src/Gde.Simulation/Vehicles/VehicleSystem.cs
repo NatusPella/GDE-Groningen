@@ -175,6 +175,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         if (happened is Gde.Activities.ActivityRestarted again) Replace(again, context);
         if (happened is VehicleStruck struck) Shot(struck, context);
+        if (happened is VehicleDoused doused) Douse(doused.Vehicle);
+        if (happened is Explosion blast) Blasted(blast, context);
         if (happened is Gde.Police.PoliceShotHit bullet && VehicleOf(bullet.Player) is { } hit)
             Shot(new VehicleStruck(bullet.Player, hit.Id, bullet.Damage * Gde.Police.PoliceRules.ShotVehicleScale), context);
         if (happened is Gde.Police.PoliceRam ram) Rammed(ram, context);
@@ -198,6 +200,36 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (Find(struck.Vehicle) is not { Wrecked: false } v || struck.Damage <= 0) return;
         v.Health = Math.Max(0, v.Health - struck.Damage);
         if (v.Health <= 0) Wreck(v, context);
+    }
+
+    private const int DouseHits = 28;
+
+    // throwables.js: the pistol holds the fire off, and after enough water it is out
+    private void Douse(EntityId id)
+    {
+        if (Find(id) is not { Wrecked: false, Disabled: true } v) return;
+        v.BurnLeft += 0.3;
+        if (++v.Doused < DouseHits) return;
+        (v.Disabled, v.Doused, v.Health) = (false, 0, 38);
+    }
+
+    // carbide and fireworks near the ground batter and shove what stands around (throwables.js explode)
+    private void Blasted(Explosion blast, SimContext context)
+    {
+        if (!blast.Carbid && blast.Where.Height >= 3.5) return;
+        var scale = blast.Carbid ? 1.15 : 0.42;
+        var reach = 9 * scale;
+        foreach (var v in Vehicles)
+        {
+            if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat) continue;
+            double dx = v.X - blast.Where.X, dy = v.Y - blast.Where.Y, d = Math.Sqrt(dx * dx + dy * dy);
+            if (d > reach) continue;
+            var k = 1 - d / reach;
+            if (d > 0.1) { v.DriftX += dx / d * 4 * k; v.DriftY += dy / d * 4 * k; }
+            if (v.Disabled) { v.BurnLeft -= 6 * k; continue; }
+            v.Health = Math.Max(0, v.Health - 90 * k * scale);
+            if (v.Health <= 0) Wreck(v, context);
+        }
     }
 
     private static void Refuse(PlayerId player, string reason, SimContext context) =>

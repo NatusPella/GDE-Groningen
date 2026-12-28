@@ -185,6 +185,9 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
 
     private static double Finite(double v) => double.IsFinite(v) ? v : 0;
 
+    /// <summary>The story gate: why the activity is not open to this player yet, or null.</summary>
+    public Func<PlayerId, string, TextKey?>? Locked { get; set; }
+
     private void Refuse(PlayerId player, string activity, string reason, SimContext context) =>
         context.Publish(new ActivityRefused(player, activity, new TextKey("activities.refused." + reason)));
 
@@ -208,6 +211,7 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (data.Find(start.Activity) is not { } def || !RuleBook.Knows(def.Rules)) { Refuse(player.Id, start.Activity, "unknown", context); return; }
         if (IsBusy(player.Id)) { Refuse(player.Id, def.Id, "busy", context); return; }
         if (!RuleBook.ValidOption(def, data, start.Option)) { Refuse(player.Id, def.Id, "unknown", context); return; }
+        if (Locked?.Invoke(player.Id, def.Id) is { } later) { context.Publish(new ActivityRefused(player.Id, def.Id, later)); return; }
         if (!CanEnter(def, player, start.Difficulty, context)) return;
 
         var session = new Session(def, start.Option, context.Random.Next()) { Starter = player.Id };
@@ -228,6 +232,11 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
     {
         if (Seat(answer.Player, out var session) is not { State: State.Invited } seat || context.Find(answer.Player) is not { } player) return;
         if (!answer.Join) session!.Players.Remove(seat);
+        else if (Locked?.Invoke(answer.Player, session!.Definition.Id) is { } later)
+        {
+            context.Publish(new ActivityRefused(answer.Player, session.Definition.Id, later));
+            session.Players.Remove(seat);
+        }
         else if (CanEnterInvited(session!.Definition, player, answer.Difficulty, context))
         {
             seat.State = State.Playing;

@@ -39,6 +39,9 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
     /// <summary>Furniture and council policy of a player; set by the module.</summary>
     public Func<PlayerId, double> Bonus { get; set; } = static _ => 1;
 
+    /// <summary>The story gate: why the job is not open to this player yet, or null.</summary>
+    public Func<PlayerId, string, TextKey?>? Locked { get; set; }
+
     public string Key => "economy.jobs";
 
     private Shift? ShiftOf(PlayerId player)
@@ -85,6 +88,7 @@ public sealed class JobSystem(EconomyCatalog catalog, WalletSystem wallet, Caree
     private void Start(StartJobCommand c, SimContext context)
     {
         if (!catalog.Jobs.TryGetValue(c.Job, out var job)) context.Publish(new Refused(c.Player, Texts.NoJob));
+        else if (Locked?.Invoke(c.Player, c.Job) is { } why) context.Publish(new Refused(c.Player, why));
         else if (ShiftOf(c.Player) is not null) context.Publish(new Refused(c.Player, Texts.Busy));
         else if (wallet.Stars(c.Player) > 0) context.Publish(new Refused(c.Player, Texts.Wanted));
         else
