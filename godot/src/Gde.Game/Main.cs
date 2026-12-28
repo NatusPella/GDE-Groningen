@@ -31,7 +31,10 @@ public partial class Main : Node3D
         ErrorLog.Install();
         // full collections run beside the game: a blocking one costs a frame 100 to 250 ms on a heap this size
         System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
-        var args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+        var raw = OS.GetCmdlineUserArgs();
+        // started by an invitation link: nothing else on the command line counts
+        if (Gde.Game.Release.InviteLink.Started(raw, out var invitation)) (raw, _invitation) = ([], invitation);
+        var args = raw.Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         // the dedicated server: the same game, without anything of the scene
         if (args.ContainsKey("--server"))
         {

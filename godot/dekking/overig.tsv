@@ -1111,7 +1111,7 @@ desktop/fotomap.cjs	foto bewaren in een vaste map	csharp	godot/src/Gde.Game/Phot
 desktop/fotomap.cjs	fotomap in Afbeeldingen en openen vanuit het spel	csharp	godot/src/Gde.Game/Photo/PhotoMode.cs	Nog niet in beeld bekeken.	
 desktop/coopcore.cjs	Samen spelen over het netwerk	godot	godot/src/Gde.Game/Multiplayer/EnetLink.cs		
 desktop/coopcore.cjs	poort openen met UPnP bij hosten in de app	csharp	godot/src/Gde.Game/Server/ServerNode.cs	gevonden bij de dedicated server; bij hosten in het spel niet gecontroleerd	
-desktop/deeplink.cjs	uitnodigingslink gde:// opent het spel	niet-overgenomen	godot/src/Gde.Game/Multiplayer/Pages.cs	De link werkt pas na registratie in het besturingssysteem, die bij een installer hoort; de code plakken bij Meedoen doet hetzelfde.	Mag de uitnodigingslink gde:// vervallen? (vraag 27)
+desktop/deeplink.cjs	uitnodigingslink gde:// opent het spel	csharp	godot/src/Gde.Game/Release/InviteLink.cs; godot/installer/gde.iss; godot/src/Gde.Game/export_presets.cfg	Windows via de installer, Linux via een desktopbestand, macOS via de plist; Android nog niet (vraagt een gradle-build).	Beslist door de eigenaar op 28-12 (vraag 27), gebouwd
 desktop/userdata.js	waar saves en instellingen staan	csharp	godot/src/Gde.Simulation/Saving/SaveStore.cs		
 desktop/envcompat.js	oude GTE-namen blijven werken	csharp	godot/src/Gde.Simulation/Saving/JsImporter.cs	alleen voor saves; de oude GTE_-omgevingsvariabelen zijn niet van toepassing	
 desktop/guards.cjs	toetscombinaties van de schil (volledig scherm, afsluiten)	godot	godot/src/Gde.Game/Main.cs	niet toets voor toets gecontroleerd	

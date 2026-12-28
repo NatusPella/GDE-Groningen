@@ -179,6 +179,28 @@ public static class GuestActionTests
     }
 
     [Test]
+    public static void GuestVisitsTheHostsSafehouse()
+    {
+        var table = new Table();
+        var (host, guest) = (new PlayerId(1), table.Guest);
+        var area = table.Game.PlaceCatalog.Safehouses[0].Area;
+        var room = HomeRoomSystem.SafeRoom + area;
+        var rooms = table.Game.HomeRooms;
+        table.Game.Simulation.Enqueue(new EnterHomeRoom(host, host.Value, room));
+        table.Run(0.5);
+        Check.That(rooms.RoomOf(host) is null, "no room in a safehouse that was not bought");
+        table.Game.Economy.Wallet.Earn(host, 1_000_000, new TextKey("test"), new SimContext(table.Game.Simulation));
+        table.Game.Simulation.Enqueue(new BuyHouseCommand(host, area));
+        table.Run(0.5);
+        table.Game.Simulation.Enqueue(new EnterHomeRoom(host, host.Value, room));
+        table.Game.Simulation.Enqueue(new InviteHomeCommand(host, guest));
+        table.Run(0.5);
+        table.Client.Submit(new EnterHomeRoom(guest, host.Value, room));
+        table.Run(0.5);
+        Check.That(table.Game.SameSpace(host, guest) && table.Mine.SameSpace(host, guest), "both in the safehouse");
+    }
+
+    [Test]
     public static void GuestShopsAndTheHostPaysFromTheGuest()
     {
         var table = new Table();

@@ -8,6 +8,13 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): de radiozender kies je altijd, ook te voet (in het wiel en bij Instellingen, Geluid). Samen spelen: iedereen kiest voor zichzelf.
+- Godot-versie (in aanbouw, nog niet uitgegeven): de garage telt per speler hoeveel voertuigen je hebt ontdekt, en van een oude save gaan nu ook de kleine onderdelen mee (duifrecords, volgorde in de garage, gehoorde dagmomenten, waar je verdergaat). Samen spelen: per speler.
+- Godot-versie (in aanbouw, nog niet uitgegeven): op de trekker bedien je zelf de aftakas, de hef en tanken, en je ziet ze bewegen. Voor het land bewerken moeten ze goed staan. Samen spelen: de bestuurder bedient, iedereen ziet het.
+- Godot-versie (in aanbouw, nog niet uitgegeven): valt een medespeler weg, dan kan de groep stemmen om even te wachten; de wereld staat dan stil tot hij terug is, iemand verder wil of na vijf minuten.
+- Godot-versie (in aanbouw, nog niet uitgegeven): uitnodigingslink (gde://) die bij Samen spelen de code invult; meedoen blijft je eigen keuze. Nog niet op Android.
+- Godot-versie (in aanbouw, nog niet uitgegeven): safehuizen die van jou zijn hebben een kamer, en je kunt elkaar er op bezoek vragen.
+- Godot-versie (in aanbouw, nog niet uitgegeven): vracht tussen spelers: laat een medespeler je lading brengen, over water of per vrachtwagen, tegen vrachtloon (bij handel, Vracht).
 - Godot-versie (in aanbouw, nog niet uitgegeven): binnen zie je elkaar nu goed. Op een andere verdieping of in een ander appartement is een medespeler niet meer te zien of te raken, in een missiekamer sta je met je groep in dezelfde kamer en je kunt elkaar thuis uitnodigen en op bezoek gaan. Samen spelen: voor iedereen gelijk, geen hostrecht; alleen met dezelfde versie.
 - Nieuw gebouwde versie van het spel (Godot). Windows heeft een installer en een zip (de portable vervalt); macOS en Linux krijgen een archief met data-bestanden. Saves van 0.74 komen niet vanzelf mee: kies in de oude versie bij Opgeslagen spellen voor Spel exporteren en lees het bestand in. Op Android moet je eerst exporteren en daarna pas de nieuwe app installeren. Samen spelen kan alleen met dezelfde versie, niet met 0.74 of ouder.
 - Godot-versie (in aanbouw, nog niet uitgegeven): menu, instellingen, hoofdmenu, pauze en dialogen werken met een schermlezer: knoppen en regels hebben een naam, uitleg en rol, en meldingen en ondertitels kunnen worden voorgelezen (Instellingen, Toegang: Schermlezer meldt berichten). Samen spelen: per speler, er verandert niets aan de wereld.
