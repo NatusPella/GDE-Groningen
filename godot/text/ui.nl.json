@@ -252,7 +252,7 @@
   "ui.tile.switch": "Wissel",
   "ui.tile.night": "Nacht",
   "ui.tile.photo": "Foto",
-  "ui.journey.skip": "{action:foot_interact}: rit overslaan",
+  "ui.journey.skip": "{action:foot_interact} vasthouden: rit overslaan",
   "ui.moment.passed.small": "Missie geslaagd",
   "ui.moment.passed.head": "Mooi, dat gaait!",
   "ui.moment.passed.line": "Dat is gelukt. Netjes gedaan.",

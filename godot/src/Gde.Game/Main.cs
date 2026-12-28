@@ -218,6 +218,7 @@ public partial class Main : Node3D
             return;
         }
 
+        HoldRide(delta);
         ShowHud(delta);
         FrameProbe.Mark(FramePart.Hud);
         Sound(delta);

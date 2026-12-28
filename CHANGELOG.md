@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): een rit (trein of reis) overslaan doe je door de toets vast te houden, net als bij een film; onder 25 gezondheid kleurt de rand van het beeld rood; als je instellingen niet bewaard kunnen worden krijg je dat te horen; wie bij een ander meespeelt leest in de wachtkamer wat er van zijn eigen spel bewaard wordt. Samen spelen: overslaan, rode rand en meldingen gelden per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): bij een gesprek zonder film gaat een druk op de overslaantoets naar de volgende regel in plaats van het hele gesprek weg. Samen spelen: per speler.
 - Godot-versie (in aanbouw, nog niet uitgegeven): veel minder flakkerende vlakken op gebouwen: waar twee vlakken van een andere kleur op elkaar liggen, komt het kleinste iets naar voren. Zichtbaar na een nieuwe wereldbouw. Samen spelen: alleen beeld, voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): in films lopen de personages niet meer door een geparkeerd voertuig van de straat heen; dat voertuig blijft die film uit beeld. Samen spelen: alleen beeld, per speler.

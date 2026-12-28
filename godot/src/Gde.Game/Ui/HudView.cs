@@ -19,6 +19,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private const double AreaShow = 4;
     // below this width (a small window or a large interface scale) the corners move out of the way of the middle
     private const float Narrow = 1150;
+    private bool _narrow;
 
     /// <summary>Another simulation or player: the plates stay, with what others put between them.</summary>
     public void Use(HudModel next)
@@ -163,7 +164,13 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // narrow: the cards join the middle column under the goal, the right column starts under it
         void Fit()
         {
-            var narrow = Size.X < Narrow;
+            // cards that would run under the goal bar go below it as well, also on a screen that is not narrow
+            var goal = 0f;
+            foreach (var child in top.GetChildren())
+                if (child != topLeft && child is Control { Visible: true } part) goal = Math.Max(goal, part.GetCombinedMinimumSize().X);
+            var narrow = Size.X < Narrow || HudModel.CardsUnderGoal(Size.X, goal, topLeft.GetCombinedMinimumSize().X,
+                SafeArea.Margins(Inset.Edge).Left, HudStyle.Gap);
+            _narrow = narrow;
             var into = narrow ? (Container)top : cards;
             if (topLeft.GetParent() != into)
             {
@@ -181,6 +188,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         Resized += () => Callable.From(Fit).CallDeferred();
         top.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
         topRight.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
+        topLeft.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
         Callable.From(Fit).CallDeferred();
 
         // other views ask for the top or the top right; route B keeps the goal and the status alone there, so their
@@ -281,7 +289,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     {
         ShowArea(delta);
         PlacePrompt();
-        _cards.Modulate = Size.X < Narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
+        _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
     }
 
     public void Point(Bearing? bearing) => _goal.Point(bearing);

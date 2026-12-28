@@ -41,6 +41,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | Document | Waar het over gaat |
 |---|---|
 | [GODOT-PORT-PLAN.md](<GODOT-PORT-PLAN.md>) | Concept 26-12: plan om het spel naar Godot (C#) te porten; na akkoord gaan de besluiten naar ADR's en de fasen naar GitHub. |
+| [GODOT-REGRESSIE.md](<GODOT-REGRESSIE.md>) | Regressiecontrole van de Godot-port: per gesloten bug en speeltestrisico ok, hersteld of hier niet te controleren. |
 | [GODOT-SERVER.md](<GODOT-SERVER.md>) | Naslag. Zelf een dedicated server hosten voor de Godot-versie: starten, instellingen en beheer. |
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |
 | [SIM-CADANS-21-12.md](<SIM-CADANS-21-12.md>) | Naslag. Trage systemen op eigen cadans met een vaste 60-Hz-klok (#1760): tabel per systeem en wat bewust niet is omgezet |

@@ -118,7 +118,7 @@ public partial class Main
         if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
-        if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
+        if (OnJourney) return RideSkip();
         if (FolkAction() is { } folk) return folk;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
@@ -155,6 +155,23 @@ public partial class Main
     }
 
     private void Act() => Action()?.Do();
+
+    private readonly Gde.Cutscenes.SkipHold _rideHold = new();
+
+    // the key only starts the hold; the bar fills behind the prompt while it stays down
+    private (string Prompt, Action Do) RideSkip()
+    {
+        var filled = (int)(_rideHold.Progress * 10);
+        var bar = filled == 0 ? "" : " " + new string('▮', filled) + new string('▯', 10 - filled);
+        return (T("ui.journey.skip") + bar, _rideHold.Press);
+    }
+
+    private void HoldRide(double delta)
+    {
+        var riding = (OnTrain || OnJourney) && !(_director?.Filming ?? false) && !(_hud?.MenuOpen ?? false);
+        var down = _input.Held("dialogue_skip") || OnJourney && (_input.Held("foot_interact") || _input.Held("vehicle_interact"));
+        if (_rideHold.StepRide(riding, down, delta)) Send(new SkipRideCommand(Me));
+    }
 
     // at the front door of a waiting bus somebody can take the run over; boarding is at the other side
     private (string Prompt, Action Do)? LineShiftAction(WorldPos at)

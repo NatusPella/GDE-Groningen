@@ -233,7 +233,7 @@ public partial class Main
         if (_craft?.Active ?? false) return null;
         if (!guest.TryGetStatus(out var status)) return null;
         var near = status.Near;
-        if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
+        if (OnJourney) return RideSkip();
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(_session.StoryWorld.PressFor(Me)));

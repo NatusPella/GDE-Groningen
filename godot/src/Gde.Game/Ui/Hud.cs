@@ -83,11 +83,14 @@ public partial class Hud : CanvasLayer
         // over every other layer: the menu and the title screen cover what the game shows
         Layer = 8;
         _settings = new SettingsStore(ProjectSettings.GlobalizePath("user://settings.json"));
+        _settings.Failed += () => Say(Gde.Saving.SavingTexts.SettingsFailed.Id);
         _lessons = new Lessons(() => _settings.Current.SeenLessons, seen => _settings.Set(s => s with { SeenLessons = seen }));
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
         _view = new HudView(_model, _texts);
+        _hurt = HurtEdge();
+        _root.AddChild(_hurt);
         _root.AddChild(_view);
         _root.AddChild(_moment = new BigMomentView(_moments, _texts));
         // under the menu: subtitles of films and talk
@@ -465,6 +468,21 @@ public partial class Hud : CanvasLayer
 
     private void ShowView() => _view.Visible = _dashboard && !_covered && !MenuOpen;
 
+    // badly hurt: the edges go red (#436)
+    private TextureRect _hurt = null!;
+
+    private static TextureRect HurtEdge()
+    {
+        var fade = new Gradient { Offsets = [0.38f, 0.78f, 1], Colors = [new(0.47f, 0, 0, 0), new(0.47f, 0, 0, 0.55f), new(0.27f, 0, 0, 0.85f)] };
+        var edge = new TextureRect
+        {
+            Texture = new GradientTexture2D { Gradient = fade, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new(0.5f, 0.5f), FillTo = new(1, 1), Width = 256, Height = 256 },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false,
+        };
+        edge.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        return edge;
+    }
+
     /// <summary>An extra line on the first menu page. Choosing it closes the menu.</summary>
     /// <param name="when">Leaves the line out while it could do nothing.</param>
     public void AddMenu(string key, Action chosen, Func<bool>? when = null) => _extra.Add((key, chosen, when));
@@ -492,6 +510,9 @@ public partial class Hud : CanvasLayer
         if (_status is { } status) (input.Money, input.Stars, input.ClockMinutes) = (status.Money, status.Stars, status.Minutes);
         _model.Update(input, delta, MenuOpen);
         FollowSession();
+        var hurt = HudModel.HurtLevel(input.Health);
+        _hurt.Visible = hurt > 0 && _view.Visible;
+        _hurt.Modulate = new Color(1, 1, 1, (float)Math.Min(1, 0.5 + 0.5 * hurt));
         _view.Refresh();
         ShowGoal(input);
         SaveByItself(delta);

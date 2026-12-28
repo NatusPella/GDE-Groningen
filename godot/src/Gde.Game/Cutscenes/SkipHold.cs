@@ -21,6 +21,14 @@ public sealed class SkipHold
     /// <summary>The key went down just now: that is a fresh press.</summary>
     public void Press() => (_held, _armed) = (0, true);
 
+    /// <summary>A ride is skipped with the same hold as a film; outside a ride a held key counts for nothing.</summary>
+    public bool StepRide(bool riding, bool down, double delta)
+    {
+        if (riding) return Step(down, delta);
+        Reset();
+        return false;
+    }
+
     /// <summary>Every frame of a film; true once, when the hold is long enough.</summary>
     public bool Step(bool down, double delta)
     {
