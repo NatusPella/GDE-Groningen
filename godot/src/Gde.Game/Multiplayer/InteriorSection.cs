@@ -30,6 +30,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
             w.F32((float)h.Sleep);
             w.F32((float)h.CallLeft);
             w.F32((float)h.Alert);
+            w.Bool(h.Noticed);
         }
         foreach (var p in _indoors)
         {
@@ -43,6 +44,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
             w.Byte((byte)p.Pin);
             w.Byte((byte)p.Misses);
             w.Byte((byte)p.Level);
+            w.Bool(p.Appeased);
         }
     }
 
@@ -55,7 +57,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
             var flat = r.I32();
             var state = (ResidentState)r.Byte();
             var taken = r.I32();
-            homes.Add(new OpenHome(building, flat, state, taken, r.F32(), r.F32(), r.F32(), r.F32()));
+            homes.Add(new OpenHome(building, flat, state, taken, r.F32(), r.F32(), r.F32(), r.F32(), r.Bool()));
             return;
         }
         var inside = r.I64();
@@ -64,7 +66,7 @@ internal sealed class InteriorSection(GameSession session) : ISnapshotSection
         double at = r.F32(), from = r.F32(), to = r.F32();
         var pin = r.Byte();
         var misses = r.Byte();
-        indoors.Add(new IndoorState(new PlayerId((int)id), inside, level, picking, at, from, to, pin, misses, r.Byte()));
+        indoors.Add(new IndoorState(new PlayerId((int)id), inside, level, picking, at, from, to, pin, misses, r.Byte(), r.Bool()));
     }
 }
 

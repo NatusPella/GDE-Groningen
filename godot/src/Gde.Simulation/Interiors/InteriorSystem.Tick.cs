@@ -33,6 +33,12 @@ public sealed partial class InteriorSystem
         foreach (var value in v.Bag) total += value;
         var pieces = v.Bag.Count;
         v.Bag.Clear();
+        if (v.Wished && v.WishDay != _surroundings.Day)
+        {
+            (v.WishDay, total) = (_surroundings.Day, total + _rules.Data.WishBonus);
+            Notice(context, v.Id, InteriorText.WishPaid, _rules.Data.WishBonus);
+        }
+        v.Wished = false;
         // equal parts for the burglar and everyone who helped; what does not divide stays with the one who carried it
         var helpers = v.Partners.Where(id => context.Find(new PlayerId(id)) is { Connected: true }).Order().ToList();
         v.Partners.Clear();
@@ -136,6 +142,7 @@ public sealed partial class InteriorSystem
         long lost = v.Bag.Sum();
         v.Bag.Clear();
         v.Partners.Clear();
+        v.Wished = false;
         Notice(context, v.Id, InteriorText.Lost, lost);
         context.Publish(new LootLost(player, lost));
     }

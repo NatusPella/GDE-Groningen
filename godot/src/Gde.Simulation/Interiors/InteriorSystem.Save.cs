@@ -34,7 +34,7 @@ public sealed partial class InteriorSystem
             var r = h.Resident;
             homes.Add(new JsonObject
             {
-                ["id"] = h.Building, ["flat"] = h.Flat, ["open"] = h.Open, ["loud"] = h.Loud, ["seen"] = h.Seen, ["kicks"] = h.Kicks, ["taken"] = h.Taken,
+                ["id"] = h.Building, ["flat"] = h.Flat, ["open"] = h.Open, ["loud"] = h.Loud, ["seen"] = h.Seen, ["kicks"] = h.Kicks, ["tossed"] = h.Tossed, ["taken"] = h.Taken,
                 ["state"] = (int)r.State, ["sleep"] = r.Sleep, ["seeing"] = r.Seeing, ["call"] = r.CallLeft, ["alert"] = r.Alert,
                 ["distracted"] = r.Distracted, ["appeased"] = new JsonArray(h.Appeased.Select(a => (JsonNode)a).ToArray()),
             });
@@ -51,7 +51,7 @@ public sealed partial class InteriorSystem
                 ["bag"] = new JsonArray(v.Bag.Select(b => (JsonNode)b).ToArray()),
                 ["partners"] = new JsonArray(v.Partners.Order().Select(x => (JsonNode)x).ToArray()),
                 ["lookouts"] = new JsonArray(v.Lookouts.Order().Select(x => (JsonNode)x).ToArray()), ["doorX"] = v.BagDoor.X, ["doorY"] = v.BagDoor.Y,
-                ["day"] = v.QuotaDay, ["count"] = v.QuotaCount, ["takenValue"] = v.TakenValue,
+                ["day"] = v.QuotaDay, ["count"] = v.QuotaCount, ["takenValue"] = v.TakenValue, ["wished"] = v.Wished, ["wishDay"] = v.WishDay,
                 ["burgled"] = v.Burgled, ["burgledAt"] = v.BurgledAt, ["wary"] = wary, ["neighbours"] = neighbours,
             });
         }
@@ -83,6 +83,7 @@ public sealed partial class InteriorSystem
             home.Loud = h["loud"].Flag();
             home.Seen = h["seen"].Flag();
             home.Kicks = h["kicks"].Int();
+            home.Tossed = h["tossed"] is not null && h["tossed"].Flag();
             home.Taken = h["taken"].Int();
             home.Appeased = h["appeased"].Items().Select(a => a.Int()).ToList();
             _homes[(id, flat)] = home;
@@ -100,6 +101,8 @@ public sealed partial class InteriorSystem
                 Lookouts = p["lookouts"].Items().Select(x => x.Int()).ToHashSet(),
                 Flat = p["flat"] is null ? 0 : p["flat"].Int(), Level = p["level"] is null ? 0 : p["level"].Int(), BurgledFlat = p["burgledFlat"] is null ? 0 : p["burgledFlat"].Int(),
             };
+            v.Wished = p["wished"] is not null && p["wished"].Flag();
+            v.WishDay = p["wishDay"] is null ? 0 : p["wishDay"].Int();
             foreach (var w in p["wary"].Items()) v.Wary[w[0].Long()] = w[1].Num();
             foreach (var n in p["neighbours"].Items())
                 v.Neighbours.Add((n[0].Int(), n[1].Int(), n[2].Int(), n[3].Num(),

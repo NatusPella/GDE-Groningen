@@ -140,6 +140,7 @@ public partial class Main
         _interiors.Ground = _session.World.GroundHeight;
         _interiors.Hour = () => _session.Clock.Hour;
         _interiors.Sfx = key => _audio?.PlaySfx(key);
+        _interiors.Day = () => _session.Clock.Day;
         _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
         SetupForum();

@@ -52,4 +52,40 @@ public static class BurglaryHintTests
         Check.That(guest.TryGetResident(rig.Home.Building, out var seen, out _), "mirrored");
         Check.Equal(host, seen);
     }
+
+    [Test]
+    public static void ACoinDistractsOnceAndSjabbeWantsSomethingElseEachDay()
+    {
+        var rig = new Rig((r, s) => r.NewResident(s, 13).State == ResidentState.Awake);
+        rig.KickOpen();
+        rig.Enter();
+        rig.Do(new TossCoin(rig.Me));
+        Check.That(rig.Noticed(InteriorText.Tossed), "tossed");
+        Check.That(rig.System.TryGetResident(rig.Home.Building, out var resident, out _) && resident.Distracted > 0, "looks away");
+        rig.Do(new TossCoin(rig.Me));
+        Check.That(rig.Noticed(InteriorText.TossUsed), "only once");
+        Check.That(rig.System.Rules.Wish(1).Id != rig.System.Rules.Wish(2).Id, "another wish tomorrow");
+        var (left, total, _) = rig.System.Job(rig.Home.Building);
+        Check.That(left == total && total is >= 3 and <= 5, "the list counts the loot");
+    }
+
+    [Test]
+    public static void AGuestWhoTalkedOutHasNoMeterLeft()
+    {
+        var rig = new Rig((r, s) => r.NewResident(s, 13).State == ResidentState.Awake);
+        rig.Money.Set(1, 500);
+        rig.KickOpen();
+        rig.Enter();
+        Check.That(rig.System.TryGetResident(rig.Home.Building, out _, out var at), "home");
+        rig.Put(rig.Me, at);
+        rig.Step(45);
+        rig.Do(new TalkOut(rig.Me));
+        Check.That(rig.System.Appeased(rig.Me, rig.Home.Building), "talked out");
+        var homes = new List<OpenHome>();
+        var indoors = new List<IndoorState>();
+        rig.System.CopyState(rig.Sim.Players, homes, indoors);
+        var guest = new InteriorSystem(Content, rig.Money, rig.World);
+        guest.Mirror(homes, indoors);
+        Check.That(guest.Appeased(rig.Me, rig.Home.Building), "the guest knows too");
+    }
 }

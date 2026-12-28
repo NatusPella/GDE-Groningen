@@ -178,6 +178,9 @@ public sealed class BurglaryRules(BurglaryData data)
         return (kind, (int)Math.Round(kind.Min + Roll(seed, 200 + index) * (kind.Max - kind.Min)));
     }
 
+    /// <summary>What Sjabbe of Pand &amp; Poen is looking for today: a job next to the take (#1677).</summary>
+    public LootKind Wish(int day) => data.Loot[(int)(((long)day * 7 + 3) % data.Loot.Count)];
+
     public int LootValue(int value, bool clean) => clean ? (int)Math.Round(value * data.CleanFactor) : value;
 
     public string ResidentType(ulong seed)
