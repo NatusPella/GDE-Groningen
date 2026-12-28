@@ -515,7 +515,7 @@ public sealed partial class LanGame
 
     public string NameOf(PlayerId player) => _client?.View.PlayerName(player) ?? _session.Simulation.Find(player)?.Name ?? "";
 
-    /// <summary>The activity somebody else is busy with (game/js/coopbezig.js), or null; a guest reads it from the snapshot.</summary>
+    /// <summary>The activity somebody else is busy with, or null; a guest reads it from the snapshot.</summary>
     public string? BusyWith(PlayerId player)
     {
         if (_client is not { } client) return _session.Activities.ActivityOf(player);

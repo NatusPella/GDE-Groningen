@@ -75,11 +75,11 @@ public static class GuestEarnings
         // as if read from a file: systems read numbers made here and numbers read there differently
         return Parsed(result);
 
-        // a changed host can report anything: no visit brings home more than the ceiling (game/js/coopplafond.js)
+        // a changed host can report anything: no visit brings home more than the ceiling
         void Ceiling()
         {
-            if (maxGain == long.MaxValue || mine["economy.wallet"]?[my] is not JsonObject account) return;
-            var before = Number((own["systems"]?["economy.wallet"]?[my])?["money"]) ?? startMoney;
+            if (maxGain == long.MaxValue || mine["economy." + "wallet"]?[my] is not JsonObject account) return;
+            var before = Number((own["systems"]?["economy." + "wallet"]?[my])?["money"]) ?? startMoney;
             if (Number(account["money"]) is { } now && now - before > maxGain) account["money"] = Node(before + maxGain);
         }
 

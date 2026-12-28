@@ -103,7 +103,7 @@ public partial class RemotePlayers : Node3D
             shown.Name.Position = at + new Vector3(0, 2.15f, 0);
             var name = lan.NameOf(p.Id);
             if (name.Length == 0) name = _texts[new TextKey("multiplayer.anonymous")];
-            // what they are busy with stands under the name (game/js/coopbezig.js)
+            // what they are busy with stands under the name
             var busy = lan.BusyWith(p.Id);
             shown.Name.Text = busy is null ? name : name + "\n" + _texts[new TextKey("activities." + busy + ".title")];
 
@@ -129,7 +129,7 @@ public partial class RemotePlayers : Node3D
     // the same place beside the body as the own weapon in CombatView
     private void Hand(PlayerId player, Vector3 at, double heading, string? busy)
     {
-        // a rod or a pan where somebody fishes or bakes (coopbezig3d.js), else the weapon they have out
+        // a rod or a pan where somebody fishes or bakes, else the weapon they have out
         var weapon = busy switch { "hengelen" or "hengelen-vrij" => "rod", "pannenkoek" => "pan", _ => Held?.Invoke(player) };
         if (!_hands.TryGetValue(player, out var held))
         {
