@@ -69,7 +69,7 @@ public partial class Main
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
         else if (Is("dialogue_skip")) _director?.PressSkip();
         else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
-        else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
+        else if (_driving && Is("vehicle_radio_next")) _radioKey = 0;
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
         else if (Is("route_goal")) RouteToGoal();

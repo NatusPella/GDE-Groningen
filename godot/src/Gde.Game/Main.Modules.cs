@@ -93,6 +93,7 @@ public partial class Main
         AddChild(_audio);
         _audio.Attach(Me, new AudioPlaces(this));
         _audio.NowPlaying += ShowNowPlaying;
+        _audio.Tuned += ShowRadioCard;
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
         _nav.Command += Choose;
         _nav.Taken = MapKeysTaken;

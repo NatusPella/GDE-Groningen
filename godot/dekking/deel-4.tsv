@@ -104,13 +104,13 @@ game/js/racedecor.js	Aankleding bij races: boog, hekken, publiek	csharp	godot/sr
 game/js/racers.js	Tegenstanders bij races	csharp	godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs: RivalSkill		
 game/js/radio.js	Radio met zenders	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs: SelectChannel		
 game/js/radioads.js	Radioreclames	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: SpotDef		
-game/js/radiocard.js	Zenderkaart: regels	ontbreekt		bij wisselen is er geen zenderkaart (grootte S)	
-game/js/radiocardui.js	Zenderkaart in beeld	ontbreekt		niet aanwezig (owner-wens 'premium' zenderwissel) (grootte S)	
+game/js/radiocard.js	Zenderkaart: regels	csharp	godot/src/Gde.Game/Audio/RadioCard.cs		
+game/js/radiocardui.js	Zenderkaart in beeld	csharp	godot/src/Gde.Game/Ui/RadioCardView.cs		
 game/js/radiochannels.js	Zenderlijst en programma	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: ChannelDef		
-game/js/radiocontrol.js	Radio bedienen: N kort volgende, lang uit/wiel	ontbreekt		StepChannel en wielmenu bestaan; kort/lang-gedrag van de N-toets niet (grootte S)	
+game/js/radiocontrol.js	Radio bedienen: N kort volgende, lang uit/wiel	csharp	godot/src/Gde.Game/Main.Extras.cs	Tik op de radiotoets is volgende zender, vasthouden het wiel; uit is voorbij de laatste zender of het vak Uit	
 game/js/radioflow.js	Nieuws en reclame tussen nummers	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: radioflow		
-game/js/radiogroup.js	Zender delen in een gedeeld voertuig	ontbreekt		niet aanwezig, ook niet in Samen spelen (grootte S)	
-game/js/radiokeuze.js	Zenderkiezer bij Instellingen > Geluid	ontbreekt		geen zenderrij in de instellingen (grootte S)	
+game/js/radiogroup.js	Zender delen in een gedeeld voertuig	csharp	godot/src/Gde.Game/Multiplayer/Together.cs		
+game/js/radiokeuze.js	Zenderkiezer bij Instellingen > Geluid	niet-overgenomen		De radio klinkt alleen in een voertuig; kiezen gaat daar met de toetsen, het zenderwiel en de zenderkaart, een tweede kiezer bij Instellingen voegt niets toe	Wil je toch een zenderrij bij Instellingen > Geluid?
 game/js/radiolevel.js	Gelijk volume per nummer	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: TrimGain		
 game/js/radiomanifest.js	Tracklijst los van audio-elementen	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: ParseTracks		
 game/js/radionewsdata.js	Nieuwsregels per zender	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: NewsDef		
@@ -118,10 +118,10 @@ game/js/radiopraat.js	Praatblokken niet herhalen	csharp	godot/src/Gde.Game/Audio
 game/js/radiospotsdata.js	Reclamespots	csharp	godot/src/Gde.Game/Audio/RadioModel.cs: SpotDef		
 game/js/radiostudio.js	Studio van Radio Nachtstreek in cutscenes	csharp	godot/src/Gde.Game/Cutscenes/PropShapes.cs: studio		
 game/js/radiosub.js	Ondertitel van radio	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs: subtitle		
-game/js/radioswitch.js	Vloeiende zenderwissel met fade en afstemgeluid	ontbreekt		geen fade- of wachtregels bij wisselen (grootte S)	
-game/js/radiovehicle.js	Zender per voertuigtype bij instappen	ontbreekt		niet aanwezig (grootte S)	
+game/js/radioswitch.js	Vloeiende zenderwissel met fade en afstemgeluid	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs		
+game/js/radiovehicle.js	Zender per voertuigtype bij instappen	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs	De gekozen zender blijft bij instappen (#1518), dezelfde regel als de JavaScript-game	
 game/js/radiowiel.js	Radiowiel	csharp	godot/src/Gde.Game/Main.Extras.cs: ShowRadioWheel		
-game/js/radiowielhint.js	HUD-hint hoe je het radiowiel opent	ontbreekt		niet aanwezig (grootte S)	
+game/js/radiowielhint.js	HUD-hint hoe je het radiowiel opent	csharp	godot/src/Gde.Game/Ui/RadioCardView.cs	Hintregel op de zenderkaart tot het wiel een keer open is geweest	
 game/js/radiowielview.js	Radiowiel tekenen	csharp	godot/src/Gde.Game/Driving/ActionWheel.cs: ActionWheel		
 game/js/ragdoll.js	Ragdoll	csharp	godot/src/Gde.Simulation/Anim/Ragdoll.cs: Ragdoll		
 game/js/ragdollmodular.js	Ragdoll op modulaire mensen	csharp	godot/src/Gde.Game/Characters/CharacterRagdolls.cs: CharacterRagdolls		
@@ -328,7 +328,7 @@ game/js/sfx/minigamefoley.js	Foley voor discgolf, skatepark, klimtoren	ontbreekt
 game/js/sfx/missiebank.js	Missie-stings (start, stap, bijna mislukt, medailles)	ontbreekt		geroepen regels en een winst-sting; geen volledige stingset (grootte S)	
 game/js/sfx/mixplan.js	Mengplan	csharp	godot/src/Gde.Game/Audio/Mix.cs: Mix		
 game/js/sfx/omgevingsgeluid.js	Omgevingsgeluid uit echte geluidskaarten (Lden)	ontbreekt		geluid_lden.bin wordt niet gelezen (grootte S)	
-game/js/sfx/radiotune.js	Afstemgeluid tussen zenders	ontbreekt		niet aanwezig (grootte S)	
+game/js/sfx/radiotune.js	Afstemgeluid tussen zenders	csharp	godot/src/Gde.Game/Audio/AudioDirector.Radio.cs		
 game/js/sfx/remgeluid.js	Remgeluid volgt de rem	ontbreekt		piepklank is er; envelop die de rem volgt niet (grootte S)	
 game/js/sfx/samples.js	Opnames laden	csharp	godot/src/Gde.Game/Audio/ClipLibrary.cs: ClipLibrary		
 game/js/sfx/sampletrim.js	Gelijkgetrokken niveau per opname	ontbreekt		trim-tabel niet overgenomen (grootte S)	
