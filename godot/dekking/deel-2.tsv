@@ -170,8 +170,8 @@ game/js/football_count.js	Wedstrijden en trainingen tellen voor het verhaal	csha
 game/js/footballball.js	Balbeweging in beeld	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs : FootballStage		
 game/js/footballball3d.js	Voetbal met patroon en rollen	ontbreekt		Eenvoudige bal zonder patroon en spoor (grootte S)	
 game/js/footballcam.js	Uitzendcamera	csharp	godot/src/Gde.Simulation/Football/Director.cs : Director		
-game/js/footballfx.js	Stof, gras en confetti	ontbreekt		Ontbreekt (grootte S)	
-game/js/footballfx3d.js	Deeltjes van voetbal in beeld	ontbreekt		Ontbreekt (grootte S)	
+game/js/footballfx.js	Stof, gras en confetti	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
+game/js/footballfx3d.js	Deeltjes van voetbal in beeld	godot	godot/src/Gde.Game/Activities/Stage/FootballStage.cs		
 game/js/footballhud.js	Doelpuntenmakers en banner Doelpunt!	ontbreekt		Alleen commentaar en scorebord; geen lijst met minuten en banner aangetroffen (grootte S)	
 game/js/footballkickoffflow.js	Stappenflow voor de aftrap met Aanpassen	ontbreekt		Geen wedstrijdkaart en keuzeschermen (grootte M)	
 game/js/footballkickoffui.js	Schermen van de voetbalstart en aftellen	ontbreekt		Ontbreekt (grootte M)	

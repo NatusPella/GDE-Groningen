@@ -199,7 +199,11 @@ internal sealed partial class FootballStage : ActivityStage
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
 
         var goals = frame.ScoreA + frame.ScoreB;
-        if (_goals >= 0 && goals > _goals) _cheer = 4;
+        if (_goals >= 0 && goals > _goals)
+        {
+            _cheer = 4;
+            Confetti(ball);
+        }
         _goals = goals;
         if (_cheer > -0.1)
         {
@@ -221,6 +225,27 @@ internal sealed partial class FootballStage : ActivityStage
         _target = _target.Lerp(look, glide);
         (_shot, _placed) = (Director.Shot, true);
     }
+
+    // a burst above where the ball went in; the particles clean themselves up (footballfx3d.js)
+    private void Confetti(Vector3 at)
+    {
+        var burst = new CpuParticles3D
+        {
+            Mesh = new QuadMesh { Size = new Vector2(0.14f, 0.14f), Material = _confetti },
+            Position = at + Vector3.Up * 1.5f, Amount = 90, Lifetime = 3, OneShot = true, Explosiveness = 0.95f,
+            Direction = Vector3.Up, Spread = 60, InitialVelocityMin = 4, InitialVelocityMax = 9, Gravity = new Vector3(0, -4, 0),
+            DampingMin = 1, DampingMax = 2, HueVariationMin = -0.5f, HueVariationMax = 0.5f,
+        };
+        burst.Finished += burst.QueueFree;
+        AddChild(burst);
+        burst.Emitting = true;
+    }
+
+    private readonly StandardMaterial3D _confetti = new()
+    {
+        AlbedoColor = new Color("f2c14e"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+    };
 
     private void Record(SceneFrame frame)
     {
