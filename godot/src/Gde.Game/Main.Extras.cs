@@ -149,6 +149,28 @@ public partial class Main
         Send(new Gde.Economy.EatCommand(Me, food));
     }
 
+    // the fixed sentences and emotes of playing together (multiplayerphrasesradial.js); never free text
+    private void ShowPhraseWheel(bool emotes)
+    {
+        if (_lan is not { Online: true } lan) return;
+        var items = new List<(string, Action)>();
+        for (var i = emotes ? Gde.Game.Multiplayer.Phrases.FirstEmote : 0; i < (emotes ? Gde.Game.Multiplayer.Phrases.Count : Gde.Game.Multiplayer.Phrases.FirstEmote); i++)
+        {
+            var number = (byte)i;
+            items.Add((T("multiplayer.phrase." + i), () => lan.Submit(new Gde.Game.Multiplayer.SayCommand(lan.Me, number))));
+        }
+        if (emotes)
+            items.Add((T("wheel.sentences.goal"), () =>
+            {
+                if (_session.Map.Waypoint(Me) is { } goal) lan.Submit(new Gde.Game.Multiplayer.PingCommand(lan.Me, Gde.Game.Multiplayer.PingKind.Goal, goal));
+                else _hud?.SayText(T("multiplayer.goal.none"));
+            }));
+        items.Add((T(emotes ? "wheel.sentences" : "wheel.sentences.emotes"), () => ShowPhraseWheel(!emotes)));
+        // opened from a choice on the wheel: a click chooses
+        _radioWheel = true;
+        _wheel.Show(items, "users-three");
+    }
+
     private bool _radioWheel;
     private double _radioKey = -1;
 
@@ -230,6 +252,7 @@ public partial class Main
         }
         Add("wheel.eat", EatSomething);
         if (_audio is not null) Add("wheel.radio", ShowRadioWheel);
+        if (_lan is { Online: true }) Add("wheel.sentences", () => ShowPhraseWheel(false));
         Add("wheel.photo", TakePhoto);
         Add("wheel.map", () => _nav?.OpenMap());
         return items;
