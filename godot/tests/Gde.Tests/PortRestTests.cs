@@ -287,3 +287,14 @@ public static class PortRestFarmhandTests
         Check.That(Gde.Ui.FarmhandRules.Works(9) && !Gde.Ui.FarmhandRules.Works(22), "works by day");
     }
 }
+
+public static class PortRestFieldTests
+{
+    [Test]
+    public static void AFieldMovesAwayFromADitch()
+    {
+        Func<double, double, bool> ditch = (x, _) => x is > 20 and < 23;
+        var at = Gde.SideJobs.FieldSite.Find(new Gde.Core.WorldPos(0, 0), 60, 4, ditch);
+        Check.That(Gde.SideJobs.FieldSite.Free(at, 60, 4, ditch), "free of the ditch");
+    }
+}

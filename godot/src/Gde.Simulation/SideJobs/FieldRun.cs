@@ -47,6 +47,8 @@ public sealed class FieldRun(SideJobDef def) : JobRun(def)
         (_rows, _length, _width, _maxSpeed) = Hay ? (3, 54 + 4 * c.Random.Below(3), 1.8 - 0.6 * k, 6 - k)
             : Own ? (4, 60.0, 2.8 - 0.9 * k, 7.5 - 1.5 * k) : (4, 100.0, 2.8 - 0.9 * k, 7.5 - 1.5 * k);
         (_row, _along, _done, _missed, _load, _hauling, _crate, _green) = (0, 0, 0, 0, 100, false, 0, 0);
+        // the rows never cross a ditch, a road or a barn
+        if (!Fruit && c.Solid is { } solid) _origin = FieldSite.Find(_origin, _length, _rows, solid);
         if (Def.Id == "bietenoogst") TimeLeft = 330 - 70 * k;
         if (!Fruit) return;
         _need = (int)Math.Round(8 + 2 * k);
