@@ -35,7 +35,15 @@ controleren met `git merge-tree --write-tree origin/main origin/godot/main` (exi
      hele port: laat hem per map beoordelen.
 3. Eigenaar-review (`release/owner-review.json` met `"doel": "godot"`, 20 screenshots van dit spel).
 4. `node scripts/release/godot_gate.mjs --export`, `release/gate-bewijs.json` committen, pull request naar `main`.
-5. Droogloop: push naar `ci/godot-release-proef`. Daarna de tag `v0.75.0`; het environment `release` vraagt akkoord.
+5. Droogloop (publiceert niets): `git push origin <commit>:refs/heads/ci/godot-release-proef`, volgen met
+   `gh run watch`. Daarna de tag `v0.75.0`. Het environment `release` heeft geen verplichte beoordelaar (stand 28-12):
+   de tag publiceert meteen.
+6. Na de release, vanaf een bijgewerkte `main`: `node scripts/update_manifest.mjs v0.75.0 --push`. De stap in de
+   workflow kan geen pull request maken (Actions mag dat niet in deze repo) en meldt dan alleen een waarschuwing.
+
+**Android-sleutel (vóór de tag).** In environment `release` staan `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD` en `ANDROID_KEY_ALIAS` niet (stand 28-12). Zonder die drie maakt de run een debug-APK en
+weigert een echte release bij de notities, na ongeveer een uur.
 
 **Wereld.** `gde-world.tgz` van de vorige release (nu 0.74.x), of opnieuw uit `world-build.yml` als de wereldbouw is
 aangeraakt; de run bakt er tegels van en zet de gegevens in zips van hooguit 1,8 GB.
