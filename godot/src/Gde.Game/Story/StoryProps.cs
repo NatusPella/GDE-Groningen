@@ -12,7 +12,7 @@ internal static class StoryProps
     private static readonly Dictionary<int, StandardMaterial3D> Paint = [];
 
     private const int White = 0xe9e6dc, Red = 0xc8362b, Gold = 0xf2b92e, Slate = 0x5a6678, Steel = 0x8d9196, Dark = 0x2a2c30,
-        Wood = 0x8c6239, Plank = 0xb08556, Green = 0x2f7d4f, Pigeon = 0x8b93a5, Neck = 0x4d7a72, Orange = 0xe0842a, Brick = 0x9c4a32;
+        Wood = 0x8c6239, Plank = 0xb08556, Green = 0x2f7d4f, Orange = 0xe0842a, Brick = 0x9c4a32;
 
     private static StandardMaterial3D Material(int colour)
     {
@@ -40,17 +40,7 @@ internal static class StoryProps
         switch (kind)
         {
             case StoryPropKind.Bird:
-                Ball(0.14f, 0, 0.18f, 0, Pigeon, 0.85f);
-                Ball(0.11f, 0, 0.19f, -0.08f, Pigeon, 0.8f);
-                Rod(0.055f, 0.1f, 0, 0.29f, 0.09f, Neck, new Vector3(0.35f, 0, 0));
-                Ball(0.065f, 0, 0.35f, 0.12f, Pigeon);
-                Rod(0.022f, 0.07f, 0, 0.34f, 0.2f, Orange, flat, 0);
-                foreach (var side in (ReadOnlySpan<float>)[-1, 1])
-                {
-                    Box(0.04f, 0.09f, 0.22f, side * 0.13f, 0.2f, -0.04f, Slate, new Vector3(0.12f, 0, side * 0.25f));
-                    Rod(0.012f, 0.08f, side * 0.05f, 0.04f, 0.02f, Orange);
-                }
-                Box(0.14f, 0.025f, 0.16f, 0, 0.15f, -0.2f, Dark, new Vector3(-0.2f, 0, 0));
+                node.AddChild(ModelRegister.Node(ModelRegister.Pigeon));
                 break;
             case StoryPropKind.Safe:
                 Box(0.9f, 0.95f, 0.75f, 0, 0.55f, 0, Dark);

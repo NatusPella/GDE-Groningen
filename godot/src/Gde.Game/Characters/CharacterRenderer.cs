@@ -724,6 +724,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             else if (extra == Gde.Traffic.RiderExtra.Crate) Crate(ride, eye);
         }
         if (_crates is not null) _crates.Multimesh.VisibleInstanceCount = _crateCount;
+        Crowd(eye, forward);
         if (_helmets is not null) _helmets.Multimesh.VisibleInstanceCount = _helmetCount;
         // whoever got off or rode out of sight is forgotten now and then
         if (_riders.Count > _riding.Count * 2 + 32) _riders.Clear();

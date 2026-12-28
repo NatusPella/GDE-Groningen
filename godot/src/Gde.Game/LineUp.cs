@@ -34,14 +34,19 @@ public partial class LineUp : Node3D
         var animals = new AnimalMeshes(GamePaths.Asset("models", "dieren"));
 
         _personX = Place("persoon", null, 0.9f);
-        foreach (var id in (string[])["mussie", "kruier", "bakwagen", "trekker", "stadsbus", "omafiets"])
-            Place(id, Models.Mesh(catalog[id]), turn: Mathf.Pi / 2);
-        // the door the baker draws: Facades.DoorHeight
-        Place("deur", new BoxMesh { Size = new Vector3(1.0f, 2.05f, 0.08f), Material = Flat(0x5a3a22) }, lift: 2.05f / 2);
-        foreach (var kind in (InstanceKind[])[InstanceKind.Bench, InstanceKind.Lamp, InstanceKind.Lantern, InstanceKind.PicketFence, InstanceKind.GiveWaySign])
-            Place(kind.ToString(), Props.Create(kind));
-        foreach (var kind in (AnimalKind[])[AnimalKind.Cow, AnimalKind.Horse, AnimalKind.Sheep, AnimalKind.Dog, AnimalKind.Goose])
-            Place(kind.ToString(), animals.Still(kind));
+        // --lineup=dir shows the animals and things of the register, to judge them side by side
+        foreach (var (name, mesh) in new (string, Mesh)[]
+        {
+            ("koe", ModelRegister.Herd(AnimalKind.Cow)), ("hond", ModelRegister.Herd(AnimalKind.Dog)), ("schaap", ModelRegister.Sheep),
+            ("gans", ModelRegister.Herd(AnimalKind.Goose)), ("kip", ModelRegister.Chicken), ("haas", ModelRegister.Herd(AnimalKind.Hare)),
+            ("kat", ModelRegister.Cat()), ("duif", ModelRegister.Pigeon), ("zeehond", ModelRegister.Seal),
+            ("kievit", ModelRegister.MeadowBird(Gde.Wildlife.MeadowBird.Lapwing).Body), ("grutto", ModelRegister.MeadowBird(Gde.Wildlife.MeadowBird.Godwit).Body),
+            ("ooievaar", ModelRegister.MeadowBird(Gde.Wildlife.MeadowBird.Stork).Body), ("voorn", ModelRegister.Fish(0)),
+            ("botsauto", ModelRegister.BumperCar(new Color(0.75f, 0.19f, 0.42f))), ("kart", ModelRegister.Kart(new Color(0.12f, 0.37f, 0.75f))),
+            ("frituur", ModelRegister.FryTrailer), ("meeuw", ModelRegister.Gull(ModelRegister.Material, 0.7f)),
+            ("uitlaathond", ModelRegister.WalkingDog(1, ModelRegister.Material)), ("uitlaathond 2", ModelRegister.WalkingDog(2, ModelRegister.Material)),
+        })
+            Place(name, mesh, turn: -0.8f);
 
         // measured only
         foreach (var id in (string[])["dagdromer", "vrachttrekker", "oplegger", "stadsfiets", "brommer", "kajuitboot", "kist"])

@@ -55,6 +55,7 @@ public static class ServiceMeshes
 
     public static Mesh Get(string id, Color accent = default)
     {
+        if (id == "hond") return ModelRegister.Herd(Gde.Countryside.AnimalKind.Dog);
         var key = (id, accent.ToRgba32());
         if (Cache.TryGetValue(key, out var mesh)) return mesh;
         var b = new Builder();
@@ -106,20 +107,6 @@ public static class ServiceMeshes
                 break;
             case "gitaarkoffer": b.Box(0, 0.08f, 0, 1.1f, 0.16f, 0.45f, Dark).Box(0, 0.18f, 0, 0.9f, 0.04f, 0.32f, Red); break;
             case "paaltje": b.Box(0, 0.45f, 0, 0.14f, 0.9f, 0.14f, Dark).Box(0, 0.8f, 0, 0.16f, 0.12f, 0.16f, Red); break;
-            case "hond":
-                b.Box(0, 0.45f, 0, 0.7f, 0.3f, 0.28f, Wood).Box(0.42f, 0.68f, 0, 0.26f, 0.24f, 0.22f, Wood).Box(-0.42f, 0.62f, 0, 0.22f, 0.07f, 0.07f, Wood)
-                    .Box(0.25f, 0.15f, 0, 0.08f, 0.32f, 0.24f, Dark).Box(-0.25f, 0.15f, 0, 0.08f, 0.32f, 0.24f, Dark);
-                break;
-            case "ambulance":
-            case "fire":
-                var fire = id == "fire";
-                var (body, length) = fire ? (Red, 7.5f) : (new Color("f2c81e"), 5.6f);
-                b.Box(-0.5f, 1.55f, 0, length - 1.6f, fire ? 2.0f : 1.7f, 2.1f, body).Box(length / 2 - 0.9f, 1.2f, 0, 1.6f, 1.3f, 2.1f, body)
-                    .Box(length / 2 - 0.55f, 1.65f, 0, 0.95f, 0.45f, 2.14f, Dark).Box(-0.5f, 1.3f, 0, length - 1.55f, 0.25f, 2.14f, fire ? White : new Color("1f4e9c"));
-                if (fire) b.Box(-0.8f, 2.7f, 0, 5, 0.15f, 1, Metal);
-                for (var x = -1; x <= 1; x += 2)
-                    b.Box(x * (length / 2 - 1.1f), 0.45f, 1, 0.85f, 0.85f, 0.35f, Dark).Box(x * (length / 2 - 1.1f), 0.45f, -1, 0.85f, 0.85f, 0.35f, Dark);
-                break;
             case "tent":
                 for (var i = 0; i < 6; i++)
                 {
@@ -133,11 +120,6 @@ public static class ServiceMeshes
                 for (var x = -0.45f; x <= 0.5f; x += 0.9f) b.Box(x, 0.34f, 0.46f, 0.64f, 0.64f, 0.12f, new Color("5a3f26")).Box(x, 0.34f, -0.46f, 0.64f, 0.64f, 0.12f, new Color("5a3f26"));
                 break;
             case "vaandel": b.Box(0, 1.6f, 0, 0.1f, 3.2f, 0.1f, Wood).Box(0.68f, 2.55f, 0, 1.3f, 0.8f, 0.05f, accent); break;
-            case "tractor":
-                b.Box(0, 0.75f, 0, 2.4f, 0.7f, 1.2f, Green).Box(-0.5f, 1.55f, 0, 1.1f, 1, 1, Green).Box(0.6f, 1.3f, 0, 0.1f, 0.5f, 0.1f, Dark)
-                    .Box(-0.9f, 0.56f, 0.72f, 1.12f, 1.12f, 0.24f, Dark).Box(-0.9f, 0.56f, -0.72f, 1.12f, 1.12f, 0.24f, Dark)
-                    .Box(0.75f, 0.34f, 0.72f, 0.68f, 0.68f, 0.24f, Dark).Box(0.75f, 0.34f, -0.72f, 0.68f, 0.68f, 0.24f, Dark);
-                break;
             case "baal": b.Box(0, 0.45f, 0, 1.2f, 0.9f, 0.9f, new Color("c9a94a")); break;
             case "ton": b.Cone(0, 0.45f, 0, 0.36f, 0.36f, 0.9f, Wood).Cone(0, 0.7f, 0, 0.39f, 0.39f, 0.08f, Dark).Cone(0, 0.2f, 0, 0.39f, 0.39f, 0.08f, Dark); break;
             case "bank": b.Box(0, 0.45f, 0, 1.6f, 0.08f, 0.5f, Wood).Box(0, 0.8f, -0.22f, 1.6f, 0.35f, 0.07f, Wood).Box(-0.7f, 0.22f, 0, 0.08f, 0.44f, 0.45f, Dark).Box(0.7f, 0.22f, 0, 0.08f, 0.44f, 0.45f, Dark); break;

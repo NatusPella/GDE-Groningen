@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game;
 using Gde.Game.Characters;
 using Gde.Pedestrians;
 using Godot;
@@ -58,7 +59,7 @@ public partial class CutsceneView : Node3D
         foreach (var p in _props) AddChild(p);
         _wings = new Node3D?[_props.Length];
         for (var i = 0; i < _props.Length; i++)
-            if (def.Props[i].Kind == "duif") _props[i].AddChild(_wings[i] = Shapes.Box(new Vector3(0.46f, 0.015f, 0.11f), new Vector3(0, 0.11f, 0), new Color(0.45f, 0.47f, 0.52f)));
+            if (def.Props[i].Kind == "duif") _props[i].AddChild(_wings[i] = ModelRegister.Node(ModelRegister.PigeonWings));
         AddChild(_rim);
         AddChild(_fill);
         AddChild(Camera);

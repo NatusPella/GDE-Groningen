@@ -25,24 +25,8 @@ public sealed class TideView
         foreach (var f in json.RootElement.EnumerateArray())
             _flats.Add(new(f[0].GetDouble(), f[1].GetDouble(), f[2].GetSingle(), f[3].GetSingle()));
         if (_flats.Count == 0) return;
-        _seals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Seal(), InstanceCount = Most, VisibleInstanceCount = 0 };
+        _seals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = ModelRegister.Seal, InstanceCount = Most, VisibleInstanceCount = 0 };
         parent.AddChild(new MultiMeshInstance3D { Multimesh = _seals, CustomAabb = new Aabb(new Vector3(-5000, -50, -5000), new Vector3(10000, 500, 10000)) });
-    }
-
-    // a harbour seal of a metre and a half: body, head and the two flippers of the tail
-    private static ArrayMesh Seal()
-    {
-        var tool = new SurfaceTool();
-        tool.Begin(Mesh.PrimitiveType.Triangles);
-        var ball = new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 8, Rings = 4 };
-        void Part(Vector3 at, Vector3 size) => tool.AppendFrom(ball, 0, new Transform3D(Basis.FromScale(size), at));
-        Part(new(0, 0.2f, 0), new(1.4f, 0.45f, 0.55f));
-        Part(new(0.68f, 0.38f, 0), new(0.4f, 0.34f, 0.32f));
-        Part(new(-0.8f, 0.1f, 0.12f), new(0.34f, 0.1f, 0.18f));
-        Part(new(-0.8f, 0.1f, -0.12f), new(0.34f, 0.1f, 0.18f));
-        var mesh = tool.Commit();
-        mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = new Color("6d6a63"), Roughness = 0.8f });
-        return mesh;
     }
 
     public void Draw(int day, double hour, double x, double y, double originX, double originY)

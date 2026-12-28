@@ -18,8 +18,9 @@ internal sealed partial class FootballStage : ActivityStage
 
     private Node3D _ball = null!, _marker = null!;
     private Label3D _score = null!;
-    private MultiMesh _crowd = null!;
-    private Transform3D[] _seats = [];
+    // where each spectator sits, and which way they look on the map
+    private (Vector3 At, float Heading)[] _seats = [];
+    private Color[] _shirts = [];
     private double _width, _length, _cheer, _clock, _fill;
     private int _homeGoals, _jumping = 1;
     private int _goals = -1;
@@ -167,7 +168,7 @@ internal sealed partial class FootballStage : ActivityStage
     // four stands of five rows; the one behind the camera stays low so the view stays free
     private void Stands(double hw, double hl)
     {
-        var seats = new List<Transform3D>();
+        var seats = new List<(Vector3 At, float Heading)>();
         var colours = new List<Color>();
         var random = new Random(7);
         foreach (var (axisX, side) in (ReadOnlySpan<(bool, int)>)[(true, -1), (true, 1), (false, 1), (false, -1)])
@@ -184,7 +185,8 @@ internal sealed partial class FootballStage : ActivityStage
                 for (var along = -length / 2 + 0.5; along < length / 2; along += 0.85)
                 {
                     if (random.NextDouble() < 0.2) continue;
-                    seats.Add(new Transform3D(Basis.FromScale(new Vector3(0.45f, 0.75f, 0.45f)), At(along, height + 0.38)));
+                    var inward = axisX ? Field.Offset(-side, 0) : Field.Offset(0, -side);
+                    seats.Add((At(along, height), MathF.Atan2(inward.Z, inward.X)));
                     var shirt = random.NextDouble();
                     colours.Add(shirt < 0.45 ? Home : shirt < 0.6 ? White : Color.FromHsv((float)random.NextDouble(), 0.6f, 0.8f));
                 }
@@ -201,20 +203,7 @@ internal sealed partial class FootballStage : ActivityStage
         colours = [.. order.Select(i => colours[i])];
         _fill = _village ? 0.2 + 0.3 * draw.NextDouble() : 0.5 + 0.5 * draw.NextDouble();
         _seats = [.. seats];
-        var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true };
-        _crowd = new MultiMesh
-        {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true,
-            Mesh = new CapsuleMesh { Radius = 0.5f, Height = 1.2f, RadialSegments = 6, Rings = 2, Material = material },
-        };
-        _crowd.InstanceCount = _seats.Length;
-        for (var i = 0; i < _seats.Length; i++)
-        {
-            _crowd.SetInstanceTransform(i, _seats[i]);
-            _crowd.SetInstanceColor(i, colours[i]);
-        }
-        _crowd.VisibleInstanceCount = (int)(_seats.Length * _fill);
-        AddChild(new MultiMeshInstance3D { Multimesh = _crowd });
+        _shirts = [.. colours];
     }
 
     private readonly Dictionary<int, Label3D> _numbers = [];
@@ -232,17 +221,26 @@ internal sealed partial class FootballStage : ActivityStage
         label.Rotation = new Vector3(0, Mathf.Atan2(back.X, back.Z), 0);
     }
 
-    private void Wave()
+    // real people on the stands: sitting, up with their hands together where the wave passes, jumping at a goal
+    private const int FirstSpectator = 1000;
+    private static readonly Color[] Trousers = [new(0.16f, 0.2f, 0.32f), new(0.12f, 0.12f, 0.13f), new(0.42f, 0.36f, 0.27f), new(0.3f, 0.34f, 0.4f)];
+
+    private void Spectators(bool wave)
     {
+        if (People is null) return;
         var front = _clock % 45 - 37;
-        for (var i = 0; i < _seats.Length; i++)
+        var present = (int)(_seats.Length * _fill);
+        for (var i = 0; i < present; i++)
         {
-            var seat = _seats[i];
+            var (at, heading) = _seats[i];
             // the crest travels round the ground by the angle of the seat
-            var turn = (Math.Atan2(seat.Origin.Z, seat.Origin.X) / Math.Tau + 1) % 1;
-            var near = Math.Max(0, 1 - Math.Abs(front / 7 * 1.2 - 0.1 - turn) * 9);
-            seat.Origin.Y += 0.55f * (float)near;
-            _crowd.SetInstanceTransform(i, seat);
+            var turn = (Math.Atan2(at.Z, at.X) / Math.Tau + 1) % 1;
+            var cheering = _cheer > 0 && i % _jumping == 0;
+            var up = cheering || wave && Math.Max(0, 1 - Math.Abs(front / 7 * 1.2 - 0.1 - turn) * 9) > 0.3;
+            var seed = i * 7919 + 13;
+            var rise = !up ? -People.SeatContact(seed) : cheering ? 0.35f * Mathf.Abs((float)Math.Sin(_clock * 9 + i * 1.7)) : 0;
+            People.Dress(FirstSpectator + i, _shirts[i], Trousers[i % Trousers.Length]);
+            People.Extra(FirstSpectator + i, Position + at + new Vector3(0, rise, 0), heading, seed, up ? Gde.Anim.Clip.Clap : Gde.Anim.Clip.Sit, (float)_clock);
         }
     }
 
@@ -289,18 +287,9 @@ internal sealed partial class FootballStage : ActivityStage
             Confetti(ball);
         }
         (_goals, _homeGoals) = (goals, frame.ScoreA);
+        _cheer -= delta;
         // a close match in a full stadium starts a wave of its own now and then
-        if (!_village && _cheer <= -0.1 && Math.Abs(frame.ScoreA - frame.ScoreB) <= 1 && _clock % 45 > 37) Wave();
-        if (_cheer > -0.1)
-        {
-            _cheer -= delta;
-            for (var i = 0; i < _seats.Length; i++)
-            {
-                var seat = _seats[i];
-                if (_cheer > 0 && i % _jumping == 0) seat.Origin.Y += 0.35f * Mathf.Abs((float)Math.Sin(_clock * 9 + i * 1.7));
-                _crowd.SetInstanceTransform(i, seat);
-            }
-        }
+        Spectators(!_village && _cheer <= -0.1 && Math.Abs(frame.ScoreA - frame.ScoreB) <= 1 && _clock % 45 > 37);
 
         var pose = Director.Pose(_length, _width, bx, by, ownX, ownY);
         var eye = Field.Offset(pose.X, pose.Y, pose.Z);

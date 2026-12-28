@@ -11,8 +11,8 @@ public sealed partial class HerdView(GameSession session, Func<(double X, double
     private const int Most = 12;
 
     private AnimalMeshes _meshes = new(GamePaths.Asset("models", "dieren"));
-    private readonly Dictionary<AnimalKind, MultiMesh> _herds = [];
-    private readonly Dictionary<AnimalKind, List<Transform3D>> _draw = [];
+    private readonly Dictionary<string, MultiMesh> _herds = [];
+    private readonly Dictionary<string, List<Transform3D>> _draw = [];
     private (double X, double Y) _anchor;
     private double _wait;
 
@@ -36,7 +36,7 @@ public sealed partial class HerdView(GameSession session, Func<(double X, double
             {
                 if (session.Business.Herds.Find(player.Id, parcel) is not { Count: > 0 } herd) continue;
                 if (session.FarmDrive.Spot(parcel) is not { } spot || Math.Abs(spot.X - x) > Reach || Math.Abs(spot.Y - y) > Reach) continue;
-                var (kind, size) = herd.Species switch { "schapen" => (AnimalKind.Sheep, 1f), "kippen" => (AnimalKind.Goose, 0.55f), _ => (AnimalKind.Cow, 1f) };
+                var kind = herd.Species;
                 if (!_draw.TryGetValue(kind, out var list)) _draw[kind] = list = [];
                 // the same spots every time, from the name of the parcel: the animals do not jump about between redraws
                 var random = new DeterministicRandom(Seed(parcel));
@@ -44,7 +44,7 @@ public sealed partial class HerdView(GameSession session, Func<(double X, double
                 {
                     var ax = spot.X + (random.NextDouble() - 0.5) * spot.Side * 0.8;
                     var ay = spot.Y + (random.NextDouble() - 0.5) * spot.Side * 0.8;
-                    var basis = new Basis(Vector3.Up, (float)(random.NextDouble() * Math.Tau)).Scaled(Vector3.One * size);
+                    var basis = new Basis(Vector3.Up, (float)(random.NextDouble() * Math.Tau));
                     list.Add(new Transform3D(basis, new Vector3((float)(ax - x), (float)session.World.GroundHeight(ax, ay), (float)(ay - y))));
                 }
             }
@@ -53,7 +53,7 @@ public sealed partial class HerdView(GameSession session, Func<(double X, double
         {
             if (!_herds.TryGetValue(kind, out var mesh))
             {
-                _herds[kind] = mesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = _meshes.Still(kind) };
+                _herds[kind] = mesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = kind switch { "schapen" => ModelRegister.Herd(AnimalKind.Sheep), "kippen" => ModelRegister.Chicken, _ => _meshes.Still(AnimalKind.Cow) } };
                 AddChild(new MultiMeshInstance3D { Multimesh = mesh });
             }
             mesh.InstanceCount = list.Count;

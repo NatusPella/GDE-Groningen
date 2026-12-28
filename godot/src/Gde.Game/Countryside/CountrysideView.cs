@@ -69,11 +69,10 @@ public partial class CountrysideView : Node3D
     public override void _Ready()
     {
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        var tractor = new AnimalMeshes.Shapes().Box(0.2f, 1.1f, 0, 2.6f, 0.8f, 1.3f, 0x2f7d46).Box(-0.6f, 2.0f, 0, 1.2f, 1.1f, 1.3f, 0x22303a)
-            .Box(-0.9f, 0.75f, 0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b).Box(-0.9f, 0.75f, -0.9f, 1.5f, 1.5f, 0.45f, 0x1b1b1b)
-            .Box(1.2f, 0.45f, 0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Box(1.2f, 0.45f, -0.75f, 0.9f, 0.9f, 0.3f, 0x1b1b1b).Build(material);
-        _machines = Add(tractor, 32);
-        _decor = new FieldDecor(this, _height, tractor) { Bought = p => Bought?.Invoke(p) == true };
+        _machines = ModelRegister.Fleet("trekker", 32);
+        _machines.VisibleInstanceCount = 0;
+        AddChild(new MultiMeshInstance3D { Multimesh = _machines, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
+        _decor = new FieldDecor(this, _height) { Bought = p => Bought?.Invoke(p) == true };
         AddChild(_people = CharacterRenderer.Create());
         // the models of the animals now, not when the first cow of a kind comes into view
         foreach (var kind in Enum.GetValues<AnimalKind>()) _meshes.Still(kind);
@@ -235,7 +234,9 @@ public partial class CountrysideView : Node3D
             var f = _farmers[i];
             if (f.Machine)
             {
-                _machines.SetInstanceTransform(machines++, new Transform3D(new Basis(Vector3.Up, (float)-f.Heading), Place(f.X, f.Y)));
+                var basis = new Basis(Vector3.Up, (float)-f.Heading) * ModelRegister.AlongX;
+                _machines.SetInstanceTransform(machines++, new Transform3D(basis, Place(f.X, f.Y)));
+                if (MachineMoved(f)) Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
                 continue;
             }
             var speed = delta > 0 && _stood.TryGetValue(i, out var was)

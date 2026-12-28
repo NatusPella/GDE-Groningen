@@ -9,26 +9,52 @@ namespace Gde.Game.City;
 /// </summary>
 internal static class FaunaMeshes
 {
-    private const float Body = 1, Leg = 0.75f, Wing = 0.5f, Tail = 0.25f;
+    public const float Body = 1, Leg = 0.75f, Wing = 0.5f, Tail = 0.25f;
 
-    private sealed class Builder
+    public sealed class Builder
     {
         private readonly List<Vector3> _positions = [], _normals = [];
         private readonly List<Color> _colors = [];
 
         // an eight-faced lump with a ring of six: a few triangles that read as round
-        public Builder Lump(Vector3 at, Vector3 size, Color color, float part = Body, float tilt = 0)
+        public Builder Lump(Vector3 at, Vector3 size, Color color, float part = Body, float tilt = 0, int sides = 6, int rings = 3)
         {
             var turn = new Basis(Vector3.Right, tilt);
             Vector3 P(float x, float y, float z) => at + turn * new Vector3(x * size.X, y * size.Y, z * size.Z);
-            for (var ring = 0; ring < 3; ring++)
-            for (var k = 0; k < 6; k++)
+            for (var ring = 0; ring < rings; ring++)
+            for (var k = 0; k < sides; k++)
             {
-                float a = k * MathF.Tau / 6, b = (k + 1) * MathF.Tau / 6;
-                float low = -MathF.PI / 2 + ring * MathF.PI / 3, high = low + MathF.PI / 3;
+                float a = k * MathF.Tau / sides, b = (k + 1) * MathF.Tau / sides;
+                float low = -MathF.PI / 2 + ring * MathF.PI / rings, high = low + MathF.PI / rings;
                 Vector3 S(float lat, float lon) => P(MathF.Cos(lat) * MathF.Cos(lon) * 0.5f, MathF.Sin(lat) * 0.5f, MathF.Cos(lat) * MathF.Sin(lon) * 0.5f);
                 Face(S(low, a), S(high, a), S(high, b), at, color, part);
                 Face(S(low, a), S(high, b), S(low, b), at, color, part);
+            }
+            return this;
+        }
+
+        /// <summary>
+        /// One skin over rings along a path in the y-z plane, for a body that flows into its neck and head. Each ring
+        /// has its place, half width, half height and the colour of the band that runs to it.
+        /// </summary>
+        public Builder Loft(ReadOnlySpan<(Vector3 At, float Wide, float High, Color Color)> path, int sides = 10, float part = Body)
+        {
+            Vector3 P(ReadOnlySpan<(Vector3 At, float Wide, float High, Color Color)> rings, int i, int k)
+            {
+                var along = (rings[Math.Min(i + 1, rings.Length - 1)].At - rings[Math.Max(i - 1, 0)].At).Normalized();
+                var up = along.Cross(Vector3.Right).Normalized();
+                if (up.Y < 0) up = -up;
+                var turn = (k + 0.5f) * MathF.Tau / sides;
+                return rings[i].At + Vector3.Right * (MathF.Cos(turn) * rings[i].Wide) + up * (MathF.Sin(turn) * rings[i].High);
+            }
+            for (var i = 1; i < path.Length; i++)
+            {
+                var inside = (path[i - 1].At + path[i].At) / 2;
+                for (var k = 0; k < sides; k++)
+                {
+                    Face(P(path, i - 1, k), P(path, i, k), P(path, i, k + 1), inside, path[i].Color, part);
+                    Face(P(path, i - 1, k), P(path, i, k + 1), P(path, i - 1, k + 1), inside, path[i].Color, part);
+                }
             }
             return this;
         }
@@ -48,12 +74,28 @@ internal static class FaunaMeshes
             return this;
         }
 
-        public ArrayMesh Mesh(Material material)
+        /// <summary>A plain block, for the few made things among the animals.</summary>
+        public Builder Box(Vector3 at, Vector3 size, Color color, float part = Body, Basis? turn = null)
+        {
+            var b = turn ?? Basis.Identity;
+            Vector3 P(int x, int y, int z) => at + b * new Vector3(x * size.X / 2, y * size.Y / 2, z * size.Z / 2);
+            void Quad(Vector3 a, Vector3 c, Vector3 d, Vector3 e) => Face(a, c, d, at, color, part).Face(a, d, e, at, color, part);
+            foreach (var s in (ReadOnlySpan<int>)[-1, 1])
+            {
+                Quad(P(s, -1, -1), P(s, 1, -1), P(s, 1, 1), P(s, -1, 1));
+                Quad(P(-1, s, -1), P(1, s, -1), P(1, s, 1), P(-1, s, 1));
+                Quad(P(-1, -1, s), P(1, -1, s), P(1, 1, s), P(-1, 1, s));
+            }
+            return this;
+        }
+
+        public ArrayMesh Mesh(Material material, Basis? turn = null)
         {
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Godot.Mesh.ArrayType.Max);
-            arrays[(int)Godot.Mesh.ArrayType.Vertex] = _positions.ToArray();
-            arrays[(int)Godot.Mesh.ArrayType.Normal] = _normals.ToArray();
+            var basis = turn ?? Basis.Identity;
+            arrays[(int)Godot.Mesh.ArrayType.Vertex] = _positions.Select(p => basis * p).ToArray();
+            arrays[(int)Godot.Mesh.ArrayType.Normal] = _normals.Select(n => basis * n).ToArray();
             arrays[(int)Godot.Mesh.ArrayType.Color] = _colors.ToArray();
             var mesh = new ArrayMesh();
             mesh.AddSurface(Godot.Mesh.PrimitiveType.Triangles, arrays);
@@ -103,7 +145,7 @@ internal static class FaunaMeshes
         FaunaKind.Heron => Heron().Mesh(material),
         FaunaKind.Seal => Seal().Mesh(material),
         FaunaKind.Fish => Fish().Mesh(material),
-        FaunaKind.Dog => Dog(coat).Mesh(material),
+        FaunaKind.Dog => ModelRegister.WalkingDog(coat, material),
         _ => Cat(coat).Mesh(material),
     };
 
@@ -146,7 +188,7 @@ internal static class FaunaMeshes
         return b;
     }
 
-    private static Builder Seal()
+    public static Builder Seal()
     {
         Color coat = new(0.42f, 0.44f, 0.46f), belly = new(0.64f, 0.63f, 0.6f), dark = new(0.08f, 0.08f, 0.09f);
         return new Builder()
@@ -163,40 +205,13 @@ internal static class FaunaMeshes
     }
 
     // a dark back just under the surface, seen from the quay
-    private static Builder Fish() => new Builder()
+    public static Builder Fish() => new Builder()
         .Lump(new(0, 0, 0.02f), new(0.07f, 0.05f, 0.26f), new(0.36f, 0.46f, 0.4f))
         .Lump(new(0, 0, -0.15f), new(0.1f, 0.02f, 0.09f), new(0.42f, 0.52f, 0.44f), Tail);
 
     public const int DogCoats = 3;
 
-    private static Builder Dog(int coat)
-    {
-        var (fur, patch) = (coat % DogCoats) switch
-        {
-            0 => (new Color(0.42f, 0.29f, 0.16f), new Color(0.82f, 0.68f, 0.48f)),
-            1 => (new Color(0.16f, 0.15f, 0.15f), new Color(0.55f, 0.38f, 0.22f)),
-            _ => (new Color(0.9f, 0.86f, 0.78f), new Color(0.6f, 0.42f, 0.22f)),
-        };
-        Color dark = new(0.08f, 0.07f, 0.07f);
-        var b = new Builder()
-            .Lump(new(0, 0.4f, -0.03f), new(0.27f, 0.28f, 0.62f), fur)
-            .Lump(new(0, 0.43f, 0.2f), new(0.26f, 0.3f, 0.26f), patch)
-            .Lump(new(0, 0.6f, 0.33f), new(0.23f, 0.22f, 0.23f), fur)
-            .Lump(new(0, 0.56f, 0.46f), new(0.12f, 0.1f, 0.17f), patch)
-            .Lump(new(0, 0.58f, 0.55f), new(0.05f, 0.045f, 0.04f), dark)
-            .Lump(new(0, 0.53f, 0.27f), new(0.2f, 0.05f, 0.2f), new(0.75f, 0.1f, 0.08f))
-            .Lump(new(0, 0.55f, -0.38f), new(0.06f, 0.3f, 0.06f), fur, Tail, -0.7f);
-        foreach (var x in new[] { -0.09f, 0.09f })
-        {
-            b.Lump(new(x * 1.2f, 0.64f, 0.3f), new(0.06f, 0.17f, 0.1f), dark)
-                .Lump(new(x * 0.55f, 0.63f, 0.43f), new(0.03f, 0.03f, 0.02f), dark)
-                .Lump(new(x, 0.17f, 0.2f), new(0.08f, 0.36f, 0.09f), fur, Leg)
-                .Lump(new(x, 0.17f, -0.25f), new(0.09f, 0.36f, 0.1f), fur, Leg);
-        }
-        return b;
-    }
-
-    private static Builder Cat(int coat)
+    public static Builder Cat(int coat)
     {
         var (fur, patch) = (coat % CatCoats) switch
         {
