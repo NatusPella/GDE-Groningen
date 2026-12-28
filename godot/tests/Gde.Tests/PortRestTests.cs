@@ -99,3 +99,18 @@ public static class PortRestFacadeTests
         Check.That(Gde.Ui.FacadeSnap.Against(0, 0, 5, 0, (_, _) => false) is null, "no building, no move");
     }
 }
+
+public static class PortRestFlightTests
+{
+    [Test]
+    public static void AHeliWithoutPowerGlidesAndFlaresOnce()
+    {
+        Check.Equal(10.0, Gde.Vehicles.Autorotation.Sink(0, false));
+        Check.Equal(6.0, Gde.Vehicles.Autorotation.Sink(20, false));
+        var first = Gde.Vehicles.Autorotation.Flare(0, false, true, 5, 0.1);
+        Check.That(first is { Left: 3.2, Used: true }, "close above the ground the pull brakes");
+        Check.That(Gde.Vehicles.Autorotation.Flare(0, true, true, 5, 0.1).Left == 0, "only once");
+        Check.Equal("good", Gde.Ui.LandingGuide.Advice(2, 5, 1, 2));
+        Check.Equal("fast", Gde.Ui.LandingGuide.Advice(2, 5, 9, 2));
+    }
+}

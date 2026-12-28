@@ -316,12 +316,12 @@ game/js/heistrollen.js	Rollen bij de kraak	csharp	godot/src/Gde.Simulation/Story
 game/js/heistui.js	Panelen van de kraak	csharp	godot/src/Gde.Game/Story/HeistView.cs : HeistView		
 game/js/heistzicht.js	Gezien-meter van bewakers	csharp	godot/src/Gde.Simulation/Story/HeistSystem.cs Meter (FillSeconds, DrainSeconds)
 game/js/heli3d.js	Model van de helikopter	csharp	godot/src/Gde.Game/VehicleModels/CraftShapes.cs		
-game/js/heliauto.js	Autorotatie bij motorstoring	ontbreekt		Niet aangetroffen (grootte S)	
+game/js/heliauto.js	Autorotatie bij motorstoring	csharp	godot/src/Gde.Simulation/Vehicles/Autorotation.cs; godot/src/Gde.Simulation/Vehicles/Flight.cs		
 game/js/heliaxis.js	Analoge helistick met curve	csharp	godot/src/Gde.Game/Settings/Handling.cs : HeliStick		
 game/js/helicam.js	Vliegcamera	csharp	godot/src/Gde.Game/Craft/ChaseCamera.cs : ChaseCamera		
 game/js/helictl.js	Vloeiende helibesturing	csharp	godot/src/Gde.Game/Craft/CraftInput.cs		
 game/js/heliflight.js	Eigen helikopter	csharp	godot/src/Gde.Simulation/Vehicles/Flight.cs		
-game/js/heligrade.js	Ringteller en landingshulp heli	ontbreekt		Alleen lesringen en instrumenten; landingshulp voor de helimissie niet (grootte S)	
+game/js/heligrade.js	Ringteller en landingshulp heli	csharp	godot/src/Gde.Game/Ui/Logic/LandingGuide.cs; godot/src/Gde.Game/Craft/CraftHud.cs HeliRun		
 game/js/heliplan.js	Vluchtplan van de helimissie en ballonjacht	csharp	godot/src/Gde.Simulation/Aviation/HeliPlan.cs		
 game/js/heliringrules.js	Heli-ringtocht tegen elkaar (regels)	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		
 game/js/heliringwedstrijd.js	Heli-ringtocht wedstrijd	csharp	godot/src/Gde.Simulation/Aviation/HeliRunSystem.cs		

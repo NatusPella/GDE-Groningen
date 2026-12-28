@@ -16,7 +16,7 @@ public sealed record HeliRunSaid(PlayerId Player, TextKey Text) : IEvent;
 
 /// <summary>Where the run stands, a few times a second: Index of Count counts the rings, Progress (0 to 1) a hold or catch.</summary>
 public sealed record HeliRunState(PlayerId Player, string Variant, HeliLegKind Leg, int Index, int Count, double X, double Y, double Z,
-    double TimeLeft, double Progress, int Score) : IEvent;
+    double TimeLeft, double Progress, int Score, int Hit = 0) : IEvent;
 
 /// <summary>Place 0 outside a race; Seconds includes the penalty of missed rings there.</summary>
 public sealed record HeliRunEnded(PlayerId Player, string Variant, bool Success, int Score, int Medal, int Rings, int RingsTotal,
@@ -301,7 +301,7 @@ public sealed class HeliRunSystem(VehicleSystem vehicles, Func<double, double, d
             _ => (HeliPlan.PadX, HeliPlan.PadY, ground(HeliPlan.PadX, HeliPlan.PadY)),
         };
         context.Publish(new HeliRunState(run.Player, run.Variant.Id, leg.Kind, run.Ring, leg.Rings.Length, x, y, z,
-            run.Variant.TimeLimit > 0 ? run.TimeLeft : 0, run.Progress, run.Score));
+            run.Variant.TimeLimit > 0 ? run.TimeLeft : 0, run.Progress, run.Score, run.Hit));
     }
 
     private bool Next(Run run, SimContext context)
