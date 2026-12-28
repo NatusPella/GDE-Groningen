@@ -11,7 +11,23 @@ public sealed class PhoneDesk(GameSession session, Texts texts, Func<PlayerId> m
 {
     private string T(string key, params object[] args) => string.Format(texts[new TextKey(key)], args);
 
+    // who is called first says what is going on (game/js/bellenreactie.js): police before the hour, the hour before the name
+    private string? Reaction(PlayerId player, string contact)
+    {
+        var who = contact is "tammo" or "tessa" ? "buddy" : contact;
+        if (who is not ("mam" or "buddy" or "berend" or "garage" or "jelle")) return null;
+        var score = session.Business.Reputation.Score(player);
+        var mood = session.Economy.Wallet.Stars(player) > 0 ? "heat" : session.Clock.Hour < 5 ? "night" : score < 20 ? "notorious" : score >= 80 ? "loved" : null;
+        return mood is null ? null : T($"phone.react.{mood}.{who}");
+    }
+
     public (string? Line, List<(string Label, ICommand Command)> Actions) Answer(string contact)
+    {
+        var (line, actions) = Offer(contact);
+        return Reaction(me(), contact) is { } first ? (line is null ? first : $"{first}\n{line}", actions) : (line, actions);
+    }
+
+    private (string? Line, List<(string Label, ICommand Command)> Actions) Offer(string contact)
     {
         var id = me();
         var actions = new List<(string, ICommand)>();
