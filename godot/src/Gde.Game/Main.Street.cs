@@ -167,16 +167,34 @@ public partial class Main
             case TrafficCarTaken taken when taken.Player == Me:
                 _hud?.Say("street.victim." + (1 + (taken.Variant & 0x7fffffff) % 3));
                 break;
+            case Gde.Story.StepCompleted done when done.Player == Me:
+                _day.Mission();
+                break;
+            case Gde.Progress.AchievementEarned earned when earned.Player == Me:
+                _day.Achievement();
+                break;
             case TimeSkipped { Kind: SkipKind.Sleep }:
                 _sheet?.Close();
                 _room?.Slept();
-                _hud?.Say("street.home.awake");
+                if (_day.Close(_session.Economy.Wallet.Balance(Me), Travelled()) is { } day)
+                    _hud?.SayText(string.Format(T("street.home.day"), day.Money, day.Missions, day.Achievements, Math.Round(day.Km, 1)));
+                else _hud?.Say("street.home.awake");
                 break;
         }
     }
 
+    private readonly Gde.Ui.DayTotals _day = new();
+    private bool _dayBegun;
+
+    private double Travelled() => _session.Progress.Stat(Me, "driven") + _session.Progress.Stat(Me, "walked") + _session.Progress.Stat(Me, "sailed");
+
     private void DrawStreet()
     {
+        if (!_dayBegun)
+        {
+            _dayBegun = true;
+            _day.Begin(_session.Economy.Wallet.Balance(Me), Travelled());
+        }
         _homeMark.Visible = Math.Abs(HomeStart.DoorX - FocusX) < HomeMarkRange && Math.Abs(HomeStart.DoorY - FocusY) < HomeMarkRange;
         // close by, the word would fill the screen or be cut off above it; the prompt at the door says it then
         _homeMark.GetChild<Label3D>(1).Visible = Math.Abs(HomeStart.DoorX - FocusX) + Math.Abs(HomeStart.DoorY - FocusY) > HomeWordRange;

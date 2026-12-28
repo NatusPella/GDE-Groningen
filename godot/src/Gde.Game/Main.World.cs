@@ -95,6 +95,7 @@ public partial class Main
         foreach (var v in _session.Traffic.Vehicles)
             if (!InFilm(v.Position, 4) && !_session.InHall(v.Position.X, v.Position.Y))
                 _rigs.Set(_fleet, v.Id, v.Kind == VehicleKind.Bike, v.Variant, Grounded(v.Position), v.Heading, v.Speed);
+        _audio?.BikeSpeakers(_session.Traffic.Vehicles);
         _sirenCount = 0;
         for (var i = 0; i < _session.Police.UnitSlots; i++)
         {

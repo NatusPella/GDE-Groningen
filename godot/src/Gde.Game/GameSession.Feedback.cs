@@ -27,6 +27,9 @@ public sealed partial class GameSession
     {
         var act = Story.CurrentStep(player)?.Act ?? 7;
         long? bar = Business.Chain.Owned(player).Count > 0 ? Business.Chain.NextPrice(player) : null;
-        return SavingsGoal.Pick(Economy.Wallet.Balance(player), SavingsGoal.Candidates(Economy, player, act, bar));
+        // a safehouse of your own is something to save for too (dagstaatbed.js)
+        var homes = PlaceCatalog.Safehouses.Where(s => !Economy.Property.OwnsHouse(player, s.Area))
+            .Select(s => new SavingsGoal("safehuis", s.Name, Economy.Property.HousePrice(player, s.Area))).Where(g => g.Price > 0);
+        return SavingsGoal.Pick(Economy.Wallet.Balance(player), SavingsGoal.Candidates(Economy, player, act, bar).Concat(homes));
     }
 }
