@@ -38,7 +38,22 @@ public static class FrameProbe
     public static void Start()
     {
         _data = new Data();
+        Full.Clear();
         foreach (var system in Systems) system.Reset();
+    }
+
+    private static readonly List<string> Full = [];
+
+    // what the runtime says about the last full collection, to see whether it blocked and why
+    private static string Describe(int frame)
+    {
+        var text = new StringBuilder($"  gen2 in frame #{frame}:");
+        foreach (var kind in (ReadOnlySpan<GCKind>)[GCKind.FullBlocking, GCKind.Background])
+        {
+            var i = GC.GetGCMemoryInfo(kind);
+            text.Append($" {kind} #{i.Index} gen{i.Generation} compact={i.Compacted} heap={i.HeapSizeBytes >> 20}MB promoted={i.PromotedBytes >> 20}MB load={i.MemoryLoadBytes >> 20}/{i.HighMemoryLoadThresholdBytes >> 20}MB sizes={string.Join("/", i.GenerationInfo.ToArray().Select(g => g.SizeAfterBytes >> 20))} pauses={string.Join("+", i.PauseDurations.ToArray().Select(p => p.TotalMilliseconds.ToString("0")))};");
+        }
+        return text.ToString();
     }
 
     /// <summary>Times from here.</summary>
@@ -83,6 +98,7 @@ public static class FrameProbe
             d.Jit[n] = (float)(compiled - d.Compiled).TotalMilliseconds;
             d.Pipelines[n] = (int)(compiles - d.Compiles);
             d.Current.CopyTo(d.Part.AsSpan(n * Parts));
+            if (g2 > d.Gen2) Full.Add(Describe(n));
         }
         Array.Clear(d.Current);
         (d.Compiled, d.Compiles) = (compiled, compiles);
@@ -118,6 +134,8 @@ public static class FrameProbe
             text.AppendLine($"  {(FramePart)p,-10} {Spread(i => d.Part[i * Parts + part])}");
         }
         text.AppendLine($"  collections: gen0 {d.Gen.Take(n).Count(g => g >= 0)}, gen1 {d.Gen.Take(n).Count(g => g >= 1)}, gen2 {d.Gen.Take(n).Count(g => g == 2)}; total pause {d.Pause.Take(n).Sum():0} ms");
+        text.AppendLine($"  gc settings: {string.Join(", ", GC.GetConfigurationVariables().Select(v => $"{v.Key}={v.Value}"))}, latency {System.Runtime.GCSettings.LatencyMode}");
+        foreach (var line in Full) text.AppendLine(line);
         text.AppendLine("  slowest frames (ms):");
         foreach (var i in Enumerable.Range(0, n).OrderByDescending(i => d.Frame[i]).Take(Worst))
         {

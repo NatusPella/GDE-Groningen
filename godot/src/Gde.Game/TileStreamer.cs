@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Gde.Breakables;
 using Gde.World;
 using Godot;
@@ -6,7 +8,8 @@ using Godot;
 namespace Gde.Game;
 
 /// <summary>
-/// Streams baked tiles: a worker thread reads and converts, the main thread only uploads, within a time budget.
+/// Streams baked tiles: a worker thread reads them and builds the meshes, the main thread only puts them in the world,
+/// within a time budget.
 /// Three rings: tiles near by in full, further ones as one coarse mesh from the "far" subdirectory, and up to the horizon
 /// blocks of tiles from the "horizon" subdirectory. The horizon is cut away in the shader where the finer rings are on screen.
 /// The world lives in the rendering and physics servers, without nodes.
@@ -23,14 +26,14 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private const double Block = 1000.0 * BakedTileFile.HorizonBlock;
     private const ulong BudgetMicroseconds = 2000;
     /// <summary>
-    /// The engine packs a surface on the game thread: about 10 ms for 100,000 vertices, so this many stays near 3 ms. Only
-    /// one cell mesh in sixty of the city is larger and gets split.
+    /// The render server takes a surface over on the game thread: this many vertices at most, so that one mesh is a few
+    /// milliseconds. Only one cell mesh in sixty of the city is larger and gets split.
     /// </summary>
     private const int ChunkVertices = 30_000;
 
     private sealed record MeshData(MeshKind Kind, Vector3[] Positions, Vector3[]? Normals, Color[]? Colors, Vector2[]? Uvs, int[] Indices, Vector2[]? Trims = null);
-    /// <summary>One upload step: a mesh or the instances of one kind.</summary>
-    private sealed record Part(int Cell, MeshData? Mesh, InstanceKind Kind, Instance[]? Items);
+    /// <summary>One upload step: a mesh, built on the reading thread, or the instances of one kind.</summary>
+    private sealed record Part(int Cell, ArrayMesh? Mesh, MeshKind MeshKind, InstanceKind Kind, Instance[]? Items);
     private sealed record CellData(Vector2 Centre, Vector3[] Solid, Rect2 SolidBox, System.Numerics.Vector3[] Drive, BakedSign[] Signs, GreenScatter.Ground[]? Green);
     private sealed record TileData(Tile Tile, List<CellData> Cells, List<Part> Parts, string Path, List<string> Problems);
 
@@ -184,7 +187,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         {
             limit = BudgetMicroseconds / 2;
             var (tile, part) = _uploads.Dequeue();
-            if (tile.Gone) continue;
+            if (tile.Gone)
+            {
+                part.Mesh?.Dispose();
+                continue;
+            }
             var before = Time.GetTicksUsec();
             Upload(tile, part);
             if (--tile.Pending == 0) Completed(tile, x, y);
@@ -196,12 +203,22 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         UpdateSigns(x, y, started, loading);
     }
 
+    private static TileData Discarded(TileData data)
+    {
+        data.Tile.Gone = true;
+        return data;
+    }
+
     private void Accept(TileData data)
     {
         var tile = data.Tile;
         // here and not on the reading thread, so that the log names them in order with what the engine says
         foreach (var problem in data.Problems) GD.PushError($"tile {data.Path}: {problem}");
-        if (tile.Gone) return;
+        if (tile.Gone)
+        {
+            foreach (var part in data.Parts) part.Mesh?.Dispose();
+            return;
+        }
         foreach (var cell in data.Cells)
         {
             var added = new Cell { X = tile.X, Y = tile.Y, Centre = cell.Centre, Solid = cell.Solid, SolidBox = cell.SolidBox, Drive = cell.Drive, Signs = cell.Signs };
@@ -299,7 +316,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private static Vector3 Convert(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
 
-    private static TileData Read(Tile tile, string path)
+    // on a worker: the engine packs the surfaces there, which is the dear half of making a mesh
+    private TileData Read(Tile tile, string path)
     {
         var cells = new List<CellData>();
         var parts = new List<Part>();
@@ -333,12 +351,14 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     drive = m.Indices.Select(i => m.Positions[i]).ToArray();
                     continue;
                 }
-                var data = new MeshData(m.Kind, m.Positions.Select(Convert).ToArray(),
-                    m.Normals.Select(Convert).ToArray(),
-                    m.Colors.Select(c => Color.Color8((byte)c, (byte)(c >> 8), (byte)(c >> 16), (byte)(c >> 24))).ToArray(),
-                    m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray(),
-                    m.Trims.Count == 0 ? null : m.Trims.Select(t => new Vector2(t, 0)).ToArray());
-                foreach (var chunk in Chunks(data)) parts.Add(new Part(cells.Count, chunk, default, null));
+                if (m.Positions.Count <= ChunkVertices) Keep(Build(tile.Level, m), m.Kind);
+                else foreach (var chunk in Chunks(Data(m))) Keep(Build(tile.Level, chunk), m.Kind);
+
+                void Keep(ArrayMesh? mesh, MeshKind kind)
+                {
+                    if (mesh is not null) parts.Add(new Part(cells.Count, mesh, kind, default, null));
+                    else problems.Add($"the engine refused a {kind} mesh ({tile.Level}) of {m.Positions.Count} vertices");
+                }
             }
             foreach (var (kind, items) in cell.Instances)
             {
@@ -346,15 +366,64 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                 if (kind is InstanceKind.GrassTuft)
                 {
                     var reed = items.Where(i => i.Scale >= 1.55f).Select(i => i with { Scale = i.Scale / 2.3f }).ToArray();
-                    if (reed.Length > 0) parts.Add(new Part(cells.Count, null, InstanceKind.Reed, reed));
+                    if (reed.Length > 0) parts.Add(new Part(cells.Count, null, default, InstanceKind.Reed, reed));
                 }
-                else if (kind is not InstanceKind.Flowers && !PropTable.Unseen(kind)) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
+                else if (kind is not InstanceKind.Flowers && !PropTable.Unseen(kind)) parts.Add(new Part(cells.Count, null, default, kind, items.ToArray()));
             }
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
             const float half = BakedTileFile.CellSize / 2f;
             cells.Add(new CellData(centre, solid, Footprint(solid), drive, cell.Signs.ToArray(), tile.Level == Level.Near ? Growing(cell, centre.X - half, centre.Y - half) : null));
         }
+        BakedTileFile.Recycle(baked);
         return new TileData(tile, cells, parts, path, problems);
+    }
+
+    private static Color Colour(uint c) => Color.Color8((byte)c, (byte)(c >> 8), (byte)(c >> 16), (byte)(c >> 24));
+
+    // only for the few meshes that are cut in pieces
+    private static MeshData Data(BakedMesh m) => new(m.Kind, m.Positions.Select(Convert).ToArray(), m.Normals.Select(Convert).ToArray(),
+        m.Colors.Select(Colour).ToArray(), m.Uvs.Select(u => new Vector2(u.X, u.Y)).ToArray(), m.Indices.ToArray(),
+        m.Trims.Count == 0 ? null : m.Trims.Select(t => new Vector2(t, 0)).ToArray());
+
+    // straight from the lists of the reader: the colours and trims are borrowed, the rest has the layout of the engine
+    private ArrayMesh? Build(Level level, BakedMesh m)
+    {
+        var colours = ArrayPool<Color>.Shared.Rent(m.Colors.Count);
+        for (var i = 0; i < m.Colors.Count; i++) colours[i] = Colour(m.Colors[i]);
+        var trims = ArrayPool<Vector2>.Shared.Rent(m.Trims.Count);
+        for (var i = 0; i < m.Trims.Count; i++) trims[i] = new Vector2(m.Trims[i], 0);
+        var mesh = Build(level, m.Kind, MemoryMarshal.Cast<System.Numerics.Vector3, Vector3>(CollectionsMarshal.AsSpan(m.Positions)),
+            MemoryMarshal.Cast<System.Numerics.Vector3, Vector3>(CollectionsMarshal.AsSpan(m.Normals)), colours.AsSpan(0, m.Colors.Count),
+            MemoryMarshal.Cast<System.Numerics.Vector2, Vector2>(CollectionsMarshal.AsSpan(m.Uvs)), CollectionsMarshal.AsSpan(m.Indices),
+            trims.AsSpan(0, m.Trims.Count));
+        ArrayPool<Color>.Shared.Return(colours);
+        ArrayPool<Vector2>.Shared.Return(trims);
+        return mesh;
+    }
+
+    private ArrayMesh? Build(Level level, MeshData m) =>
+        Build(level, m.Kind, m.Positions, m.Normals!, m.Colors!, m.Uvs!, m.Indices, m.Trims);
+
+    private ArrayMesh? Build(Level level, MeshKind kind, Span<Vector3> positions, Span<Vector3> normals, Span<Color> colours,
+        Span<Vector2> uvs, Span<int> indices, Span<Vector2> trims)
+    {
+        using var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = Variant.CreateFrom(positions);
+        arrays[(int)Mesh.ArrayType.Normal] = Variant.CreateFrom(normals);
+        arrays[(int)Mesh.ArrayType.Color] = Variant.CreateFrom(colours);
+        arrays[(int)Mesh.ArrayType.TexUV] = Variant.CreateFrom(uvs);
+        if (trims.Length > 0) arrays[(int)Mesh.ArrayType.TexUV2] = Variant.CreateFrom(trims);
+        arrays[(int)Mesh.ArrayType.Index] = Variant.CreateFrom(indices);
+        var mesh = new ArrayMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        if (mesh.GetSurfaceCount() == 0)
+        {
+            mesh.Dispose();
+            return null;
+        }
+        mesh.SurfaceSetMaterial(0, level == Level.Horizon ? _distant : kind == MeshKind.Water ? _water : _surface);
+        return mesh;
     }
 
     private static Rect2 Footprint(Vector3[] solid)
@@ -368,8 +437,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // what the grass needs to know of a cell: the ground by kind, and the roofs that nothing grows under
     private static GreenScatter.Ground[] Growing(BakedCell cell, float x, float z)
     {
-        List<System.Numerics.Vector3> corners = [];
-        List<GreenKind> kinds = [];
+        var most = 0;
+        foreach (var m in cell.Meshes)
+            if (m.Kind is MeshKind.Ground or MeshKind.BuildingNear) most += m.Indices.Count;
+        List<System.Numerics.Vector3> corners = new(most);
+        List<GreenKind> kinds = new(most / 3);
         foreach (var m in cell.Meshes)
         {
             if (m.Kind is not (MeshKind.Ground or MeshKind.BuildingNear)) continue;
@@ -433,36 +505,20 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private void Upload(Tile tile, Part part)
     {
         var cell = tile.Cells[part.Cell];
-        if (part.Mesh is { } m)
+        if (part.Mesh is { } mesh)
         {
-            var arrays = new Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = m.Positions;
-            arrays[(int)Mesh.ArrayType.Normal] = m.Normals!;
-            arrays[(int)Mesh.ArrayType.Color] = m.Colors!;
-            arrays[(int)Mesh.ArrayType.TexUV] = m.Uvs!;
-            if (m.Trims is not null) arrays[(int)Mesh.ArrayType.TexUV2] = m.Trims;
-            arrays[(int)Mesh.ArrayType.Index] = m.Indices;
-            var mesh = new ArrayMesh();
-            mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
-            if (mesh.GetSurfaceCount() == 0)
-            {
-                GD.PushError($"tile {tile.Entry.Key} ({tile.Level}): the engine refused a {m.Kind} mesh of {m.Positions.Length} vertices, {m.Indices.Length} indices");
-                mesh.Dispose();
-                return;
-            }
-            mesh.SurfaceSetMaterial(0, tile.Level == Level.Horizon ? _distant : m.Kind == MeshKind.Water ? _water : _surface);
             var instance = Add(cell, mesh);
-            if (m.Kind != MeshKind.BuildingNear || tile.Level != Level.Near)
+            var kind = part.MeshKind;
+            if (kind != MeshKind.BuildingNear || tile.Level != Level.Near)
                 RenderingServer.InstanceGeometrySetCastShadowsSetting(instance, RenderingServer.ShadowCastingSetting.Off);
             if (tile.Level != Level.Near) return;
             // one box per cell, so that near and far buildings switch at the same distance
-            if (m.Kind is MeshKind.BuildingNear or MeshKind.BuildingFar or MeshKind.Detail or MeshKind.BuildingDetail)
+            if (kind is MeshKind.BuildingNear or MeshKind.BuildingFar or MeshKind.Detail or MeshKind.BuildingDetail)
                 RenderingServer.InstanceSetCustomAabb(instance, new Aabb(new Vector3(cell.Centre.X - 250, -150, cell.Centre.Y - 250), new Vector3(500, 300, 500)));
-            if (m.Kind == MeshKind.BuildingNear) Range(instance, 0, 450);
-            if (m.Kind == MeshKind.BuildingFar) Range(instance, 450, 2200);
-            if (m.Kind == MeshKind.Detail) Range(instance, 0, 500);
-            if (m.Kind == MeshKind.BuildingDetail) Range(instance, 0, 300);
+            if (kind == MeshKind.BuildingNear) Range(instance, 0, 450);
+            if (kind == MeshKind.BuildingFar) Range(instance, 450, 2200);
+            if (kind == MeshKind.Detail) Range(instance, 0, 500);
+            if (kind == MeshKind.BuildingDetail) Range(instance, 0, 300);
             return;
         }
 
@@ -841,6 +897,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     public void Clear()
     {
+        foreach (var read in _reading) Accept(Discarded(read.GetAwaiter().GetResult()));
+        _reading.Clear();
+        while (_uploads.TryDequeue(out var waiting)) waiting.Item2.Mesh?.Dispose();
         foreach (var tile in _tiles.Values.Concat(_far.Values).Concat(_horizon.Values)) Free(tile);
         _tiles.Clear();
         _far.Clear();

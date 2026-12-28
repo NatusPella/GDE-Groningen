@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Numerics;
 
@@ -86,7 +87,7 @@ public readonly record struct BakedSign(float X, float Y, float Z, float Yaw, fl
 /// <summary>A triangle list. As written by a baker it has no indices; a mesh read from disk is indexed.</summary>
 public sealed class BakedMesh
 {
-    public required MeshKind Kind { get; init; }
+    public required MeshKind Kind { get; set; }
     public List<Vector3> Positions { get; init; } = [];
     public List<Vector3> Normals { get; init; } = [];
     public List<uint> Colors { get; init; } = [];
@@ -217,6 +218,48 @@ public static class BakedTileFile
     // one per reading thread: a tile inflates to megabytes, which would be garbage for every tile streamed
     [ThreadStatic] private static MemoryStream? _raw;
 
+    // meshes given back by a reader that has copied what it needs: their lists are megabytes, which would otherwise
+    // be garbage on the large object heap for every tile streamed
+    private static readonly ConcurrentQueue<BakedMesh> Spare = new();
+    private const int SpareVertices = 600_000;
+    private static int _spareVertices;
+
+    /// <summary>Gives the lists of a tile back to the next read. The cells must not be used after this.</summary>
+    public static void Recycle(List<BakedCell> cells)
+    {
+        foreach (var cell in cells)
+        {
+            foreach (var m in cell.Meshes)
+            {
+                var size = m.Positions.Capacity;
+                if (Interlocked.Add(ref _spareVertices, size) > SpareVertices)
+                {
+                    Interlocked.Add(ref _spareVertices, -size);
+                    continue;
+                }
+                m.Positions.Clear();
+                m.Normals.Clear();
+                m.Colors.Clear();
+                m.Uvs.Clear();
+                m.Indices.Clear();
+                m.Trims.Clear();
+                m.Trim = 0;
+                Spare.Enqueue(m);
+            }
+            cell.Meshes.Clear();
+        }
+    }
+
+    private static BakedMesh Take(MeshKind kind, int vertices, int indices)
+    {
+        if (!Spare.TryDequeue(out var mesh)) return new BakedMesh { Kind = kind, Positions = new(vertices), Indices = new(indices) };
+        Interlocked.Add(ref _spareVertices, -mesh.Positions.Capacity);
+        mesh.Kind = kind;
+        mesh.Positions.EnsureCapacity(vertices);
+        mesh.Indices.EnsureCapacity(indices);
+        return mesh;
+    }
+
     public static List<BakedCell> Read(string path)
     {
         using var file = File.OpenRead(path);
@@ -254,7 +297,7 @@ public static class BakedTileFile
         var kind = (MeshKind)r.ReadByte();
         var n = r.ReadInt32();
         var count = r.ReadInt32();
-        var mesh = new BakedMesh { Kind = kind, Positions = new(n), Indices = new(count) };
+        var mesh = Take(kind, n, count);
         Vector3 min = ReadVector(r), step = ReadVector(r);
         // every list gets its size at once and the quantised values are borrowed: streaming leaves little garbage
         var q = ArrayPool<ushort>.Shared.Rent(3 * n);
@@ -264,14 +307,16 @@ public static class BakedTileFile
         {
             var uvMin = new Vector2(r.ReadSingle(), r.ReadSingle());
             var uvStep = new Vector2(r.ReadSingle(), r.ReadSingle());
-            (mesh.Normals.Capacity, mesh.Colors.Capacity, mesh.Uvs.Capacity) = (n, n, n);
+            mesh.Normals.EnsureCapacity(n);
+            mesh.Colors.EnsureCapacity(n);
+            mesh.Uvs.EnsureCapacity(n);
             for (var i = 0; i < n; i++) mesh.Normals.Add(Unpack(r.ReadUInt16()));
             for (var i = 0; i < n; i++) mesh.Colors.Add(r.ReadUInt32());
             for (var i = 0; i < 2 * n; i++) q[i] = r.ReadUInt16();
             for (var i = 0; i < n; i++) mesh.Uvs.Add(uvMin + new Vector2(q[i], q[n + i]) * uvStep);
             if (mayHaveTrim && r.ReadBoolean())
             {
-                mesh.Trims.Capacity = n;
+                mesh.Trims.EnsureCapacity(n);
                 for (var i = 0; i < n; i++) mesh.Trims.Add(r.ReadUInt16());
             }
         }
