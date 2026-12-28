@@ -119,6 +119,14 @@ public partial class Main
         if (_interiors is not null) _interiors.Sitting = (double.PositiveInfinity, 0);
     }
 
+    private string BenchBook(double x, double y)
+    {
+        var streek = _session.StreekOf(x, y);
+        if (streek == "overig") streek = "stad";
+        // the bench keeps its line: the choice follows the spot, not chance
+        return $"bench.{streek}.{(uint)((int)x * 31 + (int)y) % 3}";
+    }
+
     private void HandleLiving(IEvent happened)
     {
         switch (happened)
@@ -132,6 +140,8 @@ public partial class Main
                     _walker.Rotation = new Vector3(0, (float)seat.Heading, 0);
                     _heading = seat.Heading;
                     if (_interiors is not null) _interiors.Sitting = SitCamera.Of(seat.Kind);
+                    // the guest book of an outdoor bench (game/js/bankjesboek.js)
+                    if (seat.Kind == SeatKind.Bench && _interiors is not { Indoors: true }) _hud?.SayText(T(BenchBook(s.X, s.Y)));
                 }
                 break;
             case StoodUp s when s.Player == Me && _sitting: StandUp(); break;

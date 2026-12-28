@@ -142,15 +142,20 @@ public sealed class TransitScene
         _buses.Begin();
         DrawJourneys();
         var count = buses.Near(new WorldPos(x, y), BusReach, _near);
+        var signs = 0;
         for (var i = 0; i < count; i++)
         {
             var v = _near[i];
             // buses keep right
             var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, 0.1);
             if (Hidden?.Invoke(at) ?? false) continue;
+            if (signs < BusSigns && Math.Abs(at.X - x) < SignReach && Math.Abs(at.Y - y) < SignReach) Sign(signs++, at, SignText(buses, v));
             // the rigid 12 m bus of the Ommelandlijn
             _buses.Set(v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1), "streekbus", at, v.Heading, new Color("1f2a3a"), doors: v.AtStop);
         }
+
+        for (var i = signs; i < _signs.Count; i++) _signs[i].Node.Visible = false;
+        _signsShown = signs;
 
         _boats.Begin();
         var boats = _data.Boat.Active(clock.DaySeconds, _vehicles);
@@ -159,6 +164,42 @@ public sealed class TransitScene
             var v = _vehicles[i];
             _boats.Set(v.Run, "rondvaartboot", v.Position with { Height = Water }, v.Heading, new Color("1d3350"));
         }
+    }
+
+    // the number and the end stop above a bus near by (game/js/busboard.js)
+    private const int BusSigns = 12;
+    private const double SignReach = 140, SignHeight = 3.5;
+    private readonly List<(Label3D Node, WorldPos At)> _signs = [];
+    private readonly Dictionary<(int Line, int Direction), string> _signTexts = [];
+    private int _signsShown;
+
+    private string SignText(BusSystem buses, in BusView v)
+    {
+        var key = (v.Id.Line, v.Id.Direction);
+        if (_signTexts.TryGetValue(key, out var text)) return text;
+        var end = v.Id.Direction > 0 ? v.Line.Stops.Count - 1 : 0;
+        var place = "";
+        foreach (var stop in buses.Stops)
+            if (stop.Line == v.Id.Line && stop.Stop == end) place = stop.Place;
+        return _signTexts[key] = $"{v.Line.Ref}  {place}".Trim();
+    }
+
+    private void Sign(int index, WorldPos at, string text)
+    {
+        if (index == _signs.Count)
+        {
+            var label = new Label3D
+            {
+                FontSize = 72, PixelSize = 0.006f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 18,
+                Modulate = new Color(1f, 0.72f, 0.2f),
+            };
+            _root.AddChild(label);
+            _signs.Add((label, at));
+        }
+        var node = _signs[index].Node;
+        _signs[index] = (node, at);
+        if (node.Text != text) node.Text = text;
+        node.Visible = true;
     }
 
     // the goods train of H16 and the museum steam train of M19 wait beside the running line (game/js/fjordtrain.js,
@@ -267,6 +308,8 @@ public sealed class TransitScene
         _air.Draw(_day, _daySeconds + blend * Simulation.TickSeconds, rain, originX, originY);
         _cars.Draw(blend, x, y, originX, originY);
         _buses.Draw(blend, x, y, originX, originY);
+        for (var i = 0; i < _signsShown; i++)
+            _signs[i].Node.Position = new Vector3((float)(_signs[i].At.X - originX), (float)SignHeight, (float)(_signs[i].At.Y - originY));
         _boats.Draw(blend, x, y, originX, originY);
         _track.Update(x, y, originX, originY);
         _bridgeMeshes.Draw(x, y, originX, originY, Time.GetTicksMsec() / 1000.0);

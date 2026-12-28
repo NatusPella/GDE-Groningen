@@ -34,7 +34,7 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         if (_shown is null || held && _card is not null) return;
         _card = Build(_shown);
         AddChild(_card);
-        Arrive(_card);
+        Arrive(_card, _shown.Kind == MomentKind.Milestone);
     }
 
     private static void Leave(Control? card)
@@ -50,12 +50,15 @@ public sealed partial class BigMomentView(BigMomentQueue queue, Texts texts) : C
         tween.TweenCallback(Callable.From(card.QueueFree));
     }
 
-    // the band slams in from the side
-    private static void Arrive(Control card)
+    // the band slams in from the side; an achievement or milestone lands as a stamp (game/js/achievementunlock.js)
+    private static void Arrive(Control card, bool stamp)
     {
         if (UiMotion.Still) return;
         card.Modulate = new Color(1, 1, 1, 0);
-        card.CreateTween().TweenProperty(card, "modulate:a", 1.0, UiMotion.Normal);
+        var tween = card.CreateTween().SetParallel();
+        tween.TweenProperty(card, "modulate:a", 1.0, UiMotion.Normal);
+        if (stamp) tween.TweenProperty(card, "scale", Vector2.One, UiMotion.Normal).From(new Vector2(1.6f, 1.6f))
+            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
     }
 
     private Control Build(BigMoment moment)
