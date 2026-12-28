@@ -131,6 +131,7 @@ public partial class Main
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
+        if (_hall is not null) return HallAction();
         if (_driving)
         {
             if (Math.Abs(_speed) >= 1.5) return null;

@@ -453,7 +453,7 @@ public partial class Main
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
         UpdateForum(delta);
-        DrawHall();
+        DrawHall(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);

@@ -34,15 +34,15 @@ public static class GaragePlan
     public static bool Exit(double u, double v) => u <= ExitDepth && Math.Abs(v) <= ExitHalf;
 
     /// <summary>Whether somebody can stand here with <paramref name="cars"/> bays taken.</summary>
-    public static bool Free(double u, double v, int cars)
+    public static bool Free(double u, double v, int cars, double body = Body)
     {
-        if (u < Body || u > Length - Body || Math.Abs(v) > Width / 2 - Body) return false;
+        if (u < body || u > Length - body || Math.Abs(v) > Width / 2 - body) return false;
         foreach (var (cu, cv) in Columns())
-            if (Math.Abs(u - cu) < Column / 2 + Body && Math.Abs(v - cv) < Column / 2 + Body) return false;
+            if (Math.Abs(u - cu) < Column / 2 + body && Math.Abs(v - cv) < Column / 2 + body) return false;
         for (var i = 0; i < Math.Min(cars, Bays); i++)
         {
             var (bu, bv) = Bay(i);
-            if (Math.Abs(u - bu) < 1 + Body && Math.Abs(v - bv) < 2.25 + Body) return false;
+            if (Math.Abs(u - bu) < 1 + body && Math.Abs(v - bv) < 2.25 + body) return false;
         }
         return true;
     }

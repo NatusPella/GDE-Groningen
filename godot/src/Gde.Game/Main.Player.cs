@@ -105,6 +105,8 @@ public partial class Main
     private (double Throttle, double Steer, double Handbrake) Driving()
     {
         if (!_manual || Capturing) return default;
+        // in the parking garage the car of the simulation stands still at the entrance
+        if (_hall is not null) return (0, 0, 1);
         var (throttle, steer, brake) = _input.Drive();
         return (_demo ? 1 : throttle, steer, brake);
     }

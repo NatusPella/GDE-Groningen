@@ -207,7 +207,7 @@ public partial class Main
 
     private (string Prompt, Action Do)? GarageStore() =>
         MyVehicle is { } mine && mine.Driver == Me && _session.Parking.Owns(mine) && ParkingSystem.GarageNear(_x, _y) is not null
-            ? (T("parking.store"), () => Send(new StoreInGarage(Me))) : null;
+            ? (T("parking.hall.in"), () => DriveIn(ParkingSystem.GarageNear(_x, _y)!.Value, mine.Spec, mine.Paint)) : null;
 
     private (string Prompt, Action Do)? ParkingAction(WorldPos at)
     {
