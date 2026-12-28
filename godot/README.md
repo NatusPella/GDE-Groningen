@@ -128,6 +128,10 @@ bouwt en test `godot/main` en pull requests naar `main` en `godot/main`, zonder 
 draaien dus alleen lokaal. De beeldtest oordeelt niet over het beeld; bekijk de plaatjes in `reports/visual`.
 Netwerktests over echte sockets staan in `src/Gde.Game/Multiplayer/Test/`.
 
+Toegankelijkheid: met `GDE_GODOT` (het console-programma van Godot) en `GDE_WORLD` loopt de test
+`Accessibility` het spel headless door alle schermen en faalt bij een focusbaar element zonder naam, een scherm
+zonder focus of een element waar toetsen en controller niet bij komen. Zonder die twee wordt hij overgeslagen.
+
 Een rijproef met metingen: start het spel met `-- --bench=90` (zie [FASE0.md](FASE0.md)).
 
 ## Dedicated server

@@ -61,14 +61,14 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
         turns.Alignment = AlignmentMode.Center;
         room.AddChild(turns);
         (turns.AnchorTop, turns.AnchorRight, turns.AnchorBottom, turns.OffsetTop, turns.OffsetBottom) = (1, 1, 1, -87, -15);
-        turns.AddChild(Round("arrow-left", () => _figure.Turn(-1)));
-        turns.AddChild(Round("arrow-right", () => _figure.Turn(1)));
+        turns.AddChild(Round("arrow-left", pages.Word("ui.a11y.turn_left"), () => _figure.Turn(-1)));
+        turns.AddChild(Round("arrow-right", pages.Word("ui.a11y.turn_right"), () => _figure.Turn(1)));
         return panel;
     }
 
-    private static Button Round(string icon, Action pressed)
+    private static Button Round(string icon, string says, Action pressed)
     {
-        var button = new Button { CustomMinimumSize = new Vector2(72, 72) };
+        var button = new Button { CustomMinimumSize = new Vector2(72, 72), AccessibilityName = says };
         var sign = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         sign.AddChild(UiKit.Picture(icon, 39, UiTheme.Ink));
         button.AddChild(sign);

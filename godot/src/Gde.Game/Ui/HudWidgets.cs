@@ -50,6 +50,10 @@ public static class HudStyle
 /// <summary>Wanted: an eye that says whether they see you or search, and five stars (shape plus count).</summary>
 public partial class WantedView : Control
 {
+    /// <summary>What a screen reader calls the stars, and the word for searching.</summary>
+    public string Said { get; init; } = "";
+    public string Searching { get; init; } = "";
+
     private const float Eye = 63, Star = 39;
     private static readonly Color Empty = new("b9ad8e");
 
@@ -66,6 +70,7 @@ public partial class WantedView : Control
     {
         if (stars == _stars && searching == _searching) return;
         (_stars, _searching) = (stars, searching);
+        AccessibilityName = $"{Said}: {stars}/{PoliceRules.MaxStars}{(searching ? ", " + Searching : "")}";
         QueueRedraw();
     }
 
@@ -90,6 +95,8 @@ public partial class WantedView : Control
 /// <summary>A sign and five blocks, for health and armour: an empty block is a dotted outline.</summary>
 public partial class BlocksView(HudIcon sign, Color full) : Control
 {
+    public string Said { get; init; } = "";
+
     private const float Icon = 33, Block = 22, High = 26, Gap = 5, Total = 5;
 
     private int _filled = -1;
@@ -105,6 +112,7 @@ public partial class BlocksView(HudIcon sign, Color full) : Control
         var filled = HudText.Blocks(fraction);
         if (filled == _filled) return;
         _filled = filled;
+        AccessibilityName = $"{Said}: {filled}/{(int)Total}";
         QueueRedraw();
     }
 
@@ -151,6 +159,7 @@ public partial class SpeedView : Control
         var text = kmh?.ToString() ?? "";
         if (text == _speed) return;
         _speed = text;
+        AccessibilityName = $"{text} {_unit}";
         QueueRedraw();
     }
 

@@ -90,7 +90,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         Screen().AddChild(status);
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         topRight.AddThemeConstantOverride("separation", HudStyle.StatusGap);
-        _wanted = new WantedView();
+        _wanted = new WantedView { Said = texts[new("ui.a11y.wanted")], Searching = texts[new("ui.a11y.searching")] };
         _wantedCard = Add(topRight, _wanted, 12, 9);
         var money = UiTheme.Row(14);
         money.AddChild(Icons.Picture("coins", HudStyle.StatusIcon));
@@ -153,8 +153,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         Screen().AddChild(_beside);
         var you = Zone(_beside, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         var blocks = UiTheme.Column(12);
-        blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green));
-        blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink));
+        blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green) { Said = texts[new("ui.a11y.health")] });
+        blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink) { Said = texts[new("ui.a11y.armor")] });
         _healthCard = Add(you, blocks, 17, 14);
         // the neighbourhood says itself once, when you get there
         _area = UiTheme.Label("", 36, true);

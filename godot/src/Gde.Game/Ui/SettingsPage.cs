@@ -112,6 +112,7 @@ public static partial class SettingsPage
                 chip.TooltipText = name;
                 // read aloud, not shown
                 if (!on) chip.AddChild(new Label { Text = name, Visible = false });
+                chip.AccessibilityName = on ? $"{name}, {T("ui.a11y.chosen")}" : name;
                 if (on) chosen = chip;
                 chips.AddChild(chip);
             }
@@ -199,7 +200,13 @@ public static partial class SettingsPage
     private static Control Line(Container list, SettingRow row, Texts texts, Label help, List<Action> refresh, Action changed)
     {
         string T(string key) => texts[new(key)];
-        var line = new Button { Name = row.Id, CustomMinimumSize = new Vector2(0, RowHigh), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var line = new RoleButton(row.Kind switch
+        {
+            SettingKind.Toggle => AccessibilityServer.AccessibilityRole.CheckButton,
+            SettingKind.Slider => AccessibilityServer.AccessibilityRole.Slider,
+            _ => AccessibilityServer.AccessibilityRole.SpinButton,
+        })
+        { Name = row.Id, CustomMinimumSize = new Vector2(0, RowHigh), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         var rule = Rule(Colors.Transparent);
         var lit = Rule(UiTheme.Selected);
         foreach (var state in (ReadOnlySpan<string>)["normal", "pressed", "disabled"]) line.AddThemeStyleboxOverride(state, rule);
@@ -337,6 +344,20 @@ public static partial class SettingsPage
             locked.Visible = why is not null;
             name.Modulate = icon.SelfModulate = value.Modulate = new Color(1, 1, 1, why is null ? 1 : 0.45f);
             if (line.HasFocus()) Explain();
+        });
+        // read aloud: the name with its value, then what it does or why it does nothing
+        refresh.Add(() =>
+        {
+            var why = row.Why();
+            var value = row.Kind switch
+            {
+                SettingKind.Slider => Number(row, row.Get()),
+                SettingKind.Toggle => T(row.Get() > 0.5 ? "ui.on" : "ui.off"),
+                _ => T(row.Option((int)row.Get())),
+            };
+            line.AccessibilityName = $"{T(row.Label)}: {value}";
+            line.AccessibilityDescription = why is null ? T(row.Help) : T(why);
+            line.State(row.Kind == SettingKind.Toggle && row.Get() > 0.5, value);
         });
         content.MinimumSizeChanged += () => line.CustomMinimumSize = new Vector2(content.GetCombinedMinimumSize().X + 36, RowHigh);
         list.AddChild(line);

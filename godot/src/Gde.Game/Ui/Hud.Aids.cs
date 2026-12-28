@@ -89,6 +89,7 @@ public partial class Hud
     private void ApplyAids(GameSettings settings)
     {
         _narrator.Enabled = settings.Narration;
+        Accessibility.Announcing = settings.Announce;
         _subtitleSize = (int)Math.Round(SubtitleBase * (settings.SubtitleSize switch
         {
             SubtitleSize.Small => 0.85, SubtitleSize.Large => 1.25, SubtitleSize.Larger => 1.5, SubtitleSize.Huge => 2, _ => 1.0,
@@ -130,6 +131,8 @@ public partial class Hud
         // the name is on the line above already
         var dutch = _settings.Current.DialectHelp && line.Length > 0 ? _dialect.For(line) ?? "" : "";
         _line = (name, line, dutch);
+        // not twice: "Voorlezen" has a voice of its own
+        if (!_settings.Current.Narration && line.Length > 0) Accessibility.Announce($"{name} {line}");
         ShowSubtitle();
     }
 
@@ -211,9 +214,13 @@ public partial class Hud
             _captionLines.Text = !_settings.Current.Captions ? "" : string.Join('\n', _captions.Shown.Select(c =>
                 $"[{_texts[c.Text]}{(c.Arrow.Length > 0 ? " " + c.Arrow : "")}{(c.Far ? ", " + _texts[new("ui.caption.far")] : "")}]"));
         }
-        if (!_settings.Current.Narration) return;
-        if (_model.Notices.Current is { } notice && notice != _spokenNotice) _narrator.Say(_texts.Format(notice));
+        if (_model.Notices.Current is { } notice && notice != _spokenNotice)
+        {
+            if (_settings.Current.Narration) _narrator.Say(_texts.Format(notice));
+            else Accessibility.Announce(_texts.Format(notice));
+        }
         _spokenNotice = _model.Notices.Current;
+        if (!_settings.Current.Narration) return;
         var prompt = input.PromptText ?? (input.Prompt is { } p ? _texts[p] : "");
         if (prompt != _spokenPrompt && !string.IsNullOrEmpty(prompt)) _narrator.Say(prompt);
         _spokenPrompt = prompt;

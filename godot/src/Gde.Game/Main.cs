@@ -47,6 +47,7 @@ public partial class Main : Node3D
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
+        AddChild(new Ui.Accessibility { Report = args.GetValueOrDefault("--a11y") });
         // the figure catalogue and the scale check need no world
         if (args.TryGetValue("--catalogue", out var catalogue))
         {

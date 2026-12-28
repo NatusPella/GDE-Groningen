@@ -253,6 +253,7 @@ public static class SettingsCatalog
         Toggle("centredot", "doel", s => s.CentreDot, (s, v) => s with { CentreDot = v }, words: "middenstip");
         Toggle("reduceflash", "zon", s => s.ReduceFlash, (s, v) => s with { ReduceFlash = v }, Still, "flitsen");
         Toggle("narration", "geluid", s => s.Narration, (s, v) => s with { Narration = v }, words: "voorlezen blind");
+        Toggle("announce", "nieuws", s => s.Announce, (s, v) => s with { Announce = v }, words: "schermlezer screenreader ondertitels meldingen blind");
         return rows;
     }
 }

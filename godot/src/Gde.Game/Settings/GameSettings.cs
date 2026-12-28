@@ -114,6 +114,8 @@ public sealed record GameSettings
     public ShakeMode Shake { get; init; }
     /// <summary>Read notices, prompts and menu choices aloud with the voice of the computer.</summary>
     public bool Narration { get; init; }
+    /// <summary>A screen reader also speaks messages and subtitles.</summary>
+    public bool Announce { get; init; } = true;
 
     // ---- picture
     public const double MinBrightness = 0.6, MaxBrightness = 1.4, MinResolution = 0.5;

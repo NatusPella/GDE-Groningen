@@ -61,6 +61,8 @@ public partial class MapScreen : Control
         Visible = false;
         MouseFilter = MouseFilterEnum.Stop;
         FocusMode = FocusModeEnum.All;
+        AccessibilityName = T("ui.a11y.map");
+        AccessibilityDescription = T("ui.a11y.map.help");
         ClipContents = true;
         SetAnchorsPreset(LayoutPreset.FullRect);
         _canvas = new MapCanvas(Paint);
@@ -280,6 +282,12 @@ public partial class MapScreen : Control
         if (OnWaypoint(x, y)) WaypointCleared?.Invoke();
         else WaypointChosen?.Invoke(x, y);
         HideBar();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationAccessibilityUpdate && GetAccessibilityElement() is { IsValid: true } element)
+            AccessibilityServer.UpdateSetRole(element, AccessibilityServer.AccessibilityRole.Region);
     }
 
     public override void _GuiInput(InputEvent happened)

@@ -66,7 +66,7 @@ public sealed partial class TilePage(Func<IReadOnlyList<(string Icon, string Hea
         var sheet = UiTheme.Column(18);
         sheet.SizeFlagsVertical = SizeFlags.ExpandFill;
         var head = UiTheme.Row(18);
-        var back = new Button { Icon = Icons.Get("caret-left", 33), CustomMinimumSize = new Vector2(72, 72) };
+        var back = new Button { Icon = Icons.Get("caret-left", 33), CustomMinimumSize = new Vector2(72, 72), AccessibilityName = texts("ui.a11y.back") };
         back.Pressed += Back;
         head.AddChild(back);
         head.AddChild(UiTheme.Title(tile.Known ? tile.Icon : "question", tile.Known ? tile.Name : texts("ui.tile.unknown")));
