@@ -363,7 +363,7 @@ game/js/net/netconfig.js	STUN, brokers en terugval	ontbreekt		godot/src/Gde.Net/
 game/js/net/pairing.js	Koppelcode GDE2 met sleutel	niet-overgenomen		vervangen door adres plus kamercode (JoinAddress)	Bevestigd door de eigenaar op 28-12 (vraag 4)
 game/js/net/protocol.js	Betrouwbare berichten	csharp	godot/src/Gde.Net/Protocol.cs		
 game/js/net/rtcroom.js	WebRTC-kamer	niet-overgenomen		vervangen door ENet met hole punching en STUN (godot/src/Gde.Game/Multiplayer/EnetLink.cs)	Bevestigd door de eigenaar op 28-12 (vraag 4)
-game/js/net/serverlijst.js	Openbare lijst met favorieten en sortering	ontbreekt		godot/src/Gde.Net/Online/PublicList.cs, godot/src/Gde.Net/NameFilter.cs; favorieten, verbergen, sorteren en activiteitswoord ontbreken (omvang S)	
+game/js/net/serverlijst.js	Openbare lijst met favorieten en sortering	csharp	godot/src/Gde.Net/Online/ListChoices.cs; godot/src/Gde.Game/Multiplayer/Pages.cs
 game/js/net/serverstaat.js	Wereld van dedicated server bewaren	csharp	godot/src/Gde.Game/Server/ServerState.cs		
 game/js/net/session.js	Sessie host en gast	csharp	godot/src/Gde.Net/HostSession.cs		
 game/js/net/sigcrypto.js	Versleutelde signalering	csharp	godot/src/Gde.Net/Crypto.cs		
