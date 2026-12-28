@@ -611,6 +611,21 @@ function handsOf(name) {
       }
     return b;
   };
+  // the open hands of the pack are flat, spread and large: curled part of the way to the grip and drawn smaller round
+  // the wrist (the same numbers as CharacterRig.HandCurl and HandSize, which do this for the passers-by)
+  const HAND_CURL = 0.6,
+    HAND_SIZE = 0.86;
+  const pos = Float32Array.from(rig.pos);
+  if (rig.grip)
+    for (let k = 0; k < rig.man.grip; k++)
+      for (let c = 0; c < 3; c++) {
+        const i = rig.grip.idx[k] * 3 + c;
+        pos[i] += (rig.grip.pos[k * 3 + c] * rig.man.posQ - pos[i]) * HAND_CURL;
+      }
+  const relaxed = (v) => {
+    const m = new THREE.Matrix4().fromArray(rig.man.bones[dominant(v)].inv).invert().elements;
+    return [0, 1, 2].map((c) => m[12 + c] + (pos[v * 3 + c] - m[12 + c]) * HAND_SIZE);
+  };
   const kept = (v) =>
     /^Skin/i.test(rig.man.palette[rig.col[v]].mat) && ['WristL', 'WristR'].includes(names[dominant(v)]);
   for (let t = 0; t < part.iCount; t += 3) {
@@ -621,7 +636,7 @@ function handsOf(name) {
       if (at === undefined) {
         at = raw.bone.length;
         seen.set(v, at);
-        raw.pos.push(rig.pos[v * 3], rig.pos[v * 3 + 1], rig.pos[v * 3 + 2]);
+        raw.pos.push(...relaxed(v));
         raw.bone.push(dominant(v));
         raw.bone2.push(-1);
         raw.w2.push(0);
@@ -695,6 +710,87 @@ const bareLow = D.ITEMS.filter((i) => hideOf(i)?.bareLow).map((i) => i.id);
 
 // --- hair the pack has no head for: shells and tails per style, bare and under a hat ------------------
 const hairGroups = grouper();
+// The knot of the JavaScript game hangs a finger clear of the skull: here it sits against the back of the head, larger.
+// The knot is the tail tube, the last 43 points of the hair (modularpeople.js TAIL_V).
+function seatBun(raw) {
+  const n = raw.bone.length,
+    first = n - 43;
+  if (first < 0) return;
+  const mid = [0, 0, 0];
+  for (let v = first; v < n; v++) for (let c = 0; c < 3; c++) mid[c] += raw.pos[v * 3 + c] / 43;
+  for (let v = first; v < n; v++)
+    for (let c = 0; c < 3; c++)
+      raw.pos[v * 3 + c] = mid[c] + [0.062, -0.05, 0][c] + (raw.pos[v * 3 + c] - mid[c]) * [1.05, 1.0, 1.3][c];
+  // the tube ends in a point that sticks up as a nub: round the top off
+  const top = mid[1] - 0.05 + 0.04;
+  for (let v = first; v < n; v++) raw.pos[v * 3 + 1] = Math.min(raw.pos[v * 3 + 1], top);
+}
+// Long hair with body: from the back of the crown over the ears to the shoulder blades, round in every cross
+// section, thick at the edges and divided into locks. It faces +X, like the whole model.
+function longHair(rig) {
+  const f = contextOf(lookOf(appearance({}, rig, { hairStyle: 'long' }))).cap;
+  const bone = (name) => rigs[rig].man.bones.findIndex((b) => b.name === name);
+  // height and middle against the head, half depth, half width, half angle round the back, bones and weight
+  const rows = [
+    [0.075, -0.012, 0.075, 0.074, 1.7, 'Head', 'Head', 0],
+    [0.035, -0.012, 0.11, 0.108, 1.85, 'Head', 'Head', 0],
+    [-0.04, -0.016, 0.116, 0.12, 1.8, 'Head', 'Head', 0],
+    [-0.11, -0.022, 0.103, 0.118, 1.6, 'Head', 'Neck', 0.4],
+    [-0.18, -0.036, 0.093, 0.13, 1.35, 'Neck', 'Chest', 0.5],
+    [-0.25, -0.052, 0.085, 0.122, 1.2, 'Chest', 'Torso', 0.2],
+    [-0.31, -0.056, 0.072, 0.098, 1.05, 'Chest', 'Torso', 0.45],
+  ];
+  const columns = 17;
+  const raw = emptyRaw();
+  const shade = [1, 0.82, 0.93, 0.74].map((k) => hairGroups.of(2, [Math.round(128 * k)]));
+  const vertex = (row, c, inner) => {
+    const [y, x, rx, rz, A, b1, b2, w2] = rows[row];
+    const a = ((c / (columns - 1)) * 2 - 1) * A;
+    const lock = c % 2 ? 1.055 : 0.97;
+    const k = (inner ? 0.8 : lock) * (row === rows.length - 1 && !inner ? 0.93 : 1);
+    // the middle hangs lowest and the ends of the locks are uneven
+    const drop = row === rows.length - 1 ? -0.045 * Math.max(0, Math.cos(a)) ** 4 + (c % 2 ? -0.012 : 0.014) : 0;
+    raw.pos.push(f.cx + x - rx * k * Math.cos(a), f.cy + y + drop, f.zc + rz * k * Math.sin(a));
+    raw.bone.push(bone(b1));
+    raw.bone2.push(w2 ? bone(b2) : -1);
+    raw.w2.push(Math.round(w2 * 255));
+    raw.group.push(shade[inner ? 3 : c % 2 ? 0 : row > 4 ? 2 : 1]);
+    return raw.group.length - 1;
+  };
+  const grid = [false, true].map((inner) =>
+    rows.map((_, r) => Array.from({ length: columns }, (_, c) => vertex(r, c, inner))),
+  );
+  const at = (i) => raw.pos.slice(i * 3, i * 3 + 3);
+  // a quad wound so that its front looks towards `want`
+  const quad = (a, b, c, d, want) => {
+    const [p, q, r, t] = [at(a), at(b), at(c), at(d)];
+    const u = [r[0] - p[0], r[1] - p[1], r[2] - p[2]],
+      v = [t[0] - q[0], t[1] - q[1], t[2] - q[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    if (n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0) raw.idx.push(a, b, c, a, c, d);
+    else raw.idx.push(a, c, b, a, d, c);
+  };
+  const out = (r, i) => {
+    const p = at(i);
+    return [p[0] - f.cx - rows[r][1], 0, p[2] - f.zc];
+  };
+  const [outer, inner] = grid;
+  for (let r = 0; r < rows.length - 1; r++) {
+    for (let c = 0; c < columns - 1; c++) {
+      const n = out(r, outer[r][c]),
+        m = out(r, outer[r][c + 1]);
+      const way = [n[0] + m[0], 0.2, n[2] + m[2]];
+      quad(outer[r][c], outer[r][c + 1], outer[r + 1][c + 1], outer[r + 1][c], way);
+      quad(inner[r][c], inner[r][c + 1], inner[r + 1][c + 1], inner[r + 1][c], [-way[0], 0, -way[2]]);
+    }
+    // the two front edges closed: seen from the side it has thickness
+    for (const c of [0, columns - 1])
+      quad(outer[r][c], outer[r + 1][c], inner[r + 1][c], inner[r][c], [1, 0, 0]);
+  }
+  const end = rows.length - 1;
+  for (let c = 0; c < columns - 1; c++) quad(outer[end][c], outer[end][c + 1], inner[end][c + 1], inner[end][c], [0, -1, 0]);
+  return raw;
+}
 const hair = {};
 const TAILS = ['ponytail', 'braid', 'pigtails', 'bun', 'long'];
 for (const rig of ['man', 'vrouw']) {
@@ -738,6 +834,9 @@ for (const rig of ['man', 'vrouw']) {
           b = color.setRGB(col2[v * 3], col2[v * 3 + 1], col2[v * 3 + 2]).getHex();
         raw.group.push(a === b ? hairGroups.of(1, [128]) : hairGroups.of(2, [shadeOf(a, HAIR)]));
       }
+      if (style === 'bun') seatBun(raw);
+      // long hair of the JavaScript game is a thin flat sheet: it gets a volume of its own here
+      if (style === 'long') return store(longHair(rig));
       const index = styled.index.array;
       for (let t = 0; t < index.length; t += 3) {
         if (index[t] >= from && index[t + 1] >= from && index[t + 2] >= from)
@@ -756,11 +855,22 @@ function figure(app) {
   const look = lookOf(app);
   if (!look) return null;
   const ctx = contextOf(look);
-  const volume = look.wearParams.kledingvolume?.pieces;
+  let volume = look.wearParams.kledingvolume?.pieces;
+  // a skirt under a long coat came through it at the waist: it starts hidden under the coat and flares less
+  const long = (e) => e[0] === 'torso' && (e[1].hem ?? 0) < -0.1;
+  if (volume?.some(long) && volume.some((e) => e[0] === 'rok'))
+    volume = volume.map((e) =>
+      e[0] === 'rok'
+        ? [e[0], { ...e[1], waist: -0.2, flare: 0.02, swing: 0.01 }, e[2]]
+        : long(e)
+          ? [e[0], { ...e[1], lowEase: 0.085 }, e[2]]
+          : e,
+    );
   const paramsOf = (id, l, skin) => {
     let prm = id === 'voetbalshirt' ? look.kit : look.wearParams[id];
     if (prm && prm.level != null) prm = { ...prm, level: id === 'outfitdetail' ? DETAIL_LEVELS[l] : VOLUME_LEVELS[l] };
     if (id === 'basislaag') prm = { ...prm, child: false, hide: V.hideSpec(volume), ...(skin ? { skin } : {}) };
+    if (id === 'kledingvolume') prm = { ...prm, pieces: volume };
     if (id === 'kledingvolume' && skin)
       prm = { ...prm, pieces: prm.pieces.map((e) => (e[0] === 'schoen' ? [e[0], { ...e[1], skin }, e[2]] : e)) };
     return prm;
@@ -769,10 +879,15 @@ function figure(app) {
     const parts = [],
       bySkin = [];
     for (const id of look.wear || []) {
+      // the flat scarf of the JavaScript game is a few red blocks round the neck: the woollen one with volume instead
+      const scarf = (prm) =>
+        volumeWear(ctx, { pieces: [['sjaal', { kind: 'wol', color: prm?.color ?? 0x7a2e2e }]], level });
       const build = (prm) =>
         id === 'kledingvolume'
           ? volumeWear(ctx, prm)
-          : [id === 'baard' ? beardWear(look.rig, look, ctx, prm) : W.buildWear(id, ctx, prm)];
+          : id === 'sjaal'
+            ? scarf(prm)
+            : [id === 'baard' ? beardWear(look.rig, look, ctx, prm) : W.buildWear(id, ctx, prm)];
       const made = build(paramsOf(id, l));
       if (!made[0] || !made[0].idx.length) continue;
       parts.push(...made);
@@ -806,15 +921,31 @@ const slug = (name) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+// Who has no hair style, hair colour or trousers of their own in the story gets one in turn, so that two people in a
+// row do not look alike. Men and women count apart.
+const VARIED = {
+  male: ['short', 'curly', 'bald', 'quiff', 'wavy', 'buzz', 'undercut', 'fringe', 'long'],
+  female: ['long', 'bob', 'ponytail', 'wavy', 'curly', 'pixie', 'bun', 'braid'],
+  hair: [0x2a1d14, 0xb08f5c, 0x93462a, 0x5a3d26, 0x1b1b1d, 0xcdb485, 0x7a5636],
+  grey: [0x8a8580, 0xb4afa6, 0xd2cec6],
+  pants: [0x2f3b52, 0x232326, 0x7f7258, 0x3a3b3f, 0x55657a, 0x4a3a2a, 0x3a4d6e],
+};
+const turn = { male: 0, female: 0 };
 for (const [key, npc] of Object.entries(Story.NPC)) {
+  const sex = npc.variant === 'female' ? 'female' : 'male';
+  const i = turn[sex]++;
+  const colours = npc.look?.age === 'old' ? VARIED.grey : VARIED.hair;
   const made = figure({
     shirt: npc.shirt,
     skin: npc.skin ?? SKIN,
-    hair: npc.hair,
+    hair: npc.hair ?? colours[(i * 3) % colours.length],
     variant: npc.variant,
-    pants: npc.pants,
+    pants: npc.pants ?? VARIED.pants[(i * 2) % VARIED.pants.length],
     shoes: npc.shoes,
-    hairStyle: npc.hairStyle,
+    // nobody is bald under a cap
+    hairStyle:
+      npc.hairStyle ??
+      (VARIED[sex][i % VARIED[sex].length] === 'bald' && (npc.cap || npc.look?.hat) ? 'short' : VARIED[sex][i % VARIED[sex].length]),
     look: npc.look || {},
     cap: npc.cap,
     seed: npc.seed ?? 1,

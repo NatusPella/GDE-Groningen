@@ -30,6 +30,7 @@ public sealed class PoseSkeleton
     public PoseSkeleton Copy() => new(Names, _parents, _root, _inverse, RestLocal, RestRotation);
 
     public int Count => Names.Length;
+    public Transform3D Inverse(int bone) => _inverse[bone];
     public int Bone(string name) => Array.IndexOf(Names, name);
 
     public void Rest()
