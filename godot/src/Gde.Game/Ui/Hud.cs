@@ -136,6 +136,7 @@ public partial class Hud : CanvasLayer
             Applied = systems.ApplySave,
             Wrote = Photograph,
             Seated = systems.Seated,
+            Here = systems.Here,
         };
         _autosave = _saves is null ? null : new Autosave(systems.Player);
         if (_saves is not null) systems.Pages["opslaan"] = () => SaveBody(false);
@@ -247,9 +248,35 @@ public partial class Hud : CanvasLayer
         if (result.Ok)
         {
             OnLoaded(result.Message);
+            Recap();
             Continued?.Invoke();
         }
         else Say(result.Message.Id);
+    }
+
+    private readonly QuickLoad _quickLoad = new();
+
+    /// <summary>The quick save key: the same slot as "Nu opslaan".</summary>
+    public void SaveQuick()
+    {
+        if (_saves is null || _title is not null || (Unfit?.Invoke() ?? false)) return;
+        Say(_saves.Quick(_texts[new("ui.save.name")]).Message.Id);
+    }
+
+    /// <summary>The quick load key, twice. With others in the session the group decides, as in the menu.</summary>
+    public void LoadQuick()
+    {
+        if (_saves is null || _title is not null) return;
+        if (_saves.Latest is null) Say(SaveMenu.Empty.Id);
+        else if (_quickLoad.Press(Time.GetTicksMsec() / 1000.0)) Continue();
+        else Say("ui.quick.again");
+    }
+
+    // back in a saved game: what the story was about and what the goal is now; only for whoever continues
+    private void Recap()
+    {
+        if (_systems?.Story?.CurrentStep(_systems.Player) is not { Lead: { } lead } step) return;
+        _moments.Add(BigMoment.Of(MomentKind.Recap, _texts[new TextKey(step.Title)]) with { Line = new TextKey(lead) });
     }
 
     private void ShowNewGame()
@@ -412,9 +439,18 @@ public partial class Hud : CanvasLayer
         if (happened is MoneyChanged money && money.Player == _model.Player) _paid = true;
         if (happened is StepCompleted done && done.Player == _model.Player) _stepDone = true;
         if (Moment(happened) is { } moment) _moments.Add(moment);
+        // how to shake off the police, told once, the first time they are after this player
+        if (happened is WantedChanged wanted && wanted.Player == _model.Player && wanted.Stars > wanted.Previous && _settings.Current.Lessons
+            && !_settings.Current.SeenLessons.Contains(PoliceLesson, StringComparison.Ordinal))
+        {
+            _settings.Set(s => s with { SeenLessons = s.SeenLessons + PoliceLesson });
+            Say("ui.police.tip");
+        }
         _observed[0] = happened;
         _model.On(_observed, key => _texts[key].Length);
     }
+
+    private const string PoliceLesson = "police.lose;";
 
     // only what happened to this player
     private BigMoment? Moment(IEvent happened)
@@ -506,6 +542,8 @@ public partial class Hud : CanvasLayer
 
     /// <summary>Gear and revs for the dial, from the speed of the vehicle.</summary>
     public void Engine(double speed, double? topSpeed) => _view.Engine(topSpeed is { } top ? HudText.Engine(speed, top) : (-1, 0));
+
+    public void Limit(int kmh, bool over) => _view.Limit(kmh, over);
 
     /// <summary>The next corner of the route while driving; null when there is none to announce.</summary>
     public void Turn((double Metres, int Way)? turn) => _view.Turn(turn);

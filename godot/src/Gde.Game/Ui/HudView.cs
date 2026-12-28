@@ -242,6 +242,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     public bool ShowsTurn => _goal.ShowsTurn;
 
     public void Engine((int Gear, double Revs) engine) => _speed.Engine(engine);
+    public void Limit(int kmh, bool over) => _speed.Limit(kmh, over);
 
     /// <summary>The neighbourhood you are in; the card shows for a few seconds when it changes.</summary>
     public void Area(string name) => _name = PlaceNames.Village(name);

@@ -3,7 +3,7 @@ using Godot;
 
 namespace Gde.Game;
 
-/// <summary>Yellow arrows on the street that show the way on foot (route B), along the route of the minimap.</summary>
+/// <summary>Yellow arrows that show the way along the route of the minimap: on the street on foot, on the water in a boat.</summary>
 public partial class Main
 {
     private const int Chevrons = 24;
@@ -14,24 +14,27 @@ public partial class Main
     private void Guide(bool show)
     {
         if (_nav is null) return;
-        var route = show && !_driving && !(_director?.Filming ?? false) && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
+        var boat = _driving && MyVehicle is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed : null;
+        // from a helm the arrows are bigger and farther apart, and they lie on the water
+        var (first, step, size) = boat is null ? (FirstChevron, ChevronStep, 1f) : (12.0, 9.0, 2.4f);
+        var route = show && (!_driving || boat is not null) && !(_director?.Filming ?? false) && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
         _chevrons ??= MakeGuide();
         var shown = 0;
         if (route.Points is { } points)
         {
             var (x, y) = (FocusX, FocusY);
-            var next = FirstChevron;
+            var next = first;
             var run = 0.0;
             for (var i = route.From + 1; i < points.Count && shown < Chevrons; i++)
             {
                 var (dx, dy) = (points[i].X - x, points[i].Y - y);
                 var length = Math.Sqrt(dx * dx + dy * dy);
-                for (; next < run + length && shown < Chevrons; next += ChevronStep)
+                for (; next < run + length && shown < Chevrons; next += step)
                 {
                     var at = (next - run) / length;
                     var (px, py) = (x + dx * at, y + dy * at);
-                    var height = _session.World.GroundHeight(px, py);
-                    var turn = new Basis(Vector3.Up, (float)Math.Atan2(dx, dy));
+                    var height = boat?.Z ?? _session.World.GroundHeight(px, py);
+                    var turn = new Basis(Vector3.Up, (float)Math.Atan2(dx, dy)).Scaled(Vector3.One * size);
                     _chevrons.Multimesh.SetInstanceTransform(shown++, new Transform3D(turn, Scene(px, py, (float)height + 0.08f)));
                 }
                 run += length;

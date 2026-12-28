@@ -14,7 +14,9 @@ public sealed record WitnessCalmed(PlayerId Player) : IEvent;
 
 public sealed partial class PedestrianSystem
 {
-    private const double GreetReach = 4, HelpReach = 2.5, MayorChance = 0.45, ChatChance = 0.4, SorryReach = 4.2;
+    private const double GreetReach = 4, HelpReach = 2.5, MayorChance = 0.45, ChatChance = 0.4;
+    // the JavaScript game allowed 4 to 4.2 m (#1692); here the witness runs only from somebody who is on top of them
+    private const double SorryReach = 6, CallFleeReach = 2;
     private static readonly TextKey Sorry = new("city.witness.sorry");
 
     /// <summary>Pays off a witness (#1692); without a wallet nobody can.</summary>

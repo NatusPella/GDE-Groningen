@@ -72,7 +72,7 @@ issue	oordeel	bewijs
 939	gedekt	PropTable.Bale is een vaste botser
 936	gedekt	VehicleSystem.StayDry: onder 9 m/s houdt de kade tegen
 934	niet-bekeken	Schadebalans niet vergeleken
-861	open	Acteurs en geparkeerde voertuigen in films: alleen voertuigen vlak voor de lens zijn nu verborgen (964); niet in beeld bekeken
+861	hersteld	Voertuigen van de wereld op het pad van een acteur blijven uit de film (FilmClear.InTheWay), NobodyWalksThroughAParkedVehicle; niet in beeld bekeken
 823	niet-bekeken	Botsing met een trekker in het Ommeland niet nagespeeld
 794	nvt	Geen 4 Hz verversing van botsers gevonden in de Godot-opzet; niet gemeten
 765	niet-bekeken	Niet nagelopen in code of beeld (doorgangen in de gebakken wereld)
@@ -94,3 +94,8 @@ issue	oordeel	bewijs
 79	gedekt	MuseumBridgeTests: lopen en fietsen over de brug door het museum
 77	niet-bekeken	Niet nagelopen in code of beeld
 53	niet-bekeken	Niet nagelopen in code of beeld (water onder gras in de wereld)
+232	hersteld	Vaarroute uit VaarNet; BoatRouteTests; niet in het spel gespeeld
+343	hersteld	Gaten uit vaarnet_fixes.json ontbraken in de port; nu WaterFixes, BoatRouteTests; niet in het spel gespeeld
+349	hersteld	Zelfde als 343; niet in het spel gespeeld
+512	hersteld	Zelfde als 343; niet in het spel gespeeld
+1692	hersteld	Sorry kan van 2 tot 6 m, Issue1692TheApologyWindowIsWide; niet in het spel gespeeld

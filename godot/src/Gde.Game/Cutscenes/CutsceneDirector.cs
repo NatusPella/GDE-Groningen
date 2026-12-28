@@ -73,6 +73,9 @@ public partial class CutsceneDirector : Node3D
 
     public bool Filming => _film is not null;
 
+    /// <summary>Where the people of the film on screen walk, empty without one.</summary>
+    public IReadOnlyList<(double X, double Y)> Walked => _view?.Walked() ?? [];
+
     /// <summary>The black between the game and a film; over the HUD, under the screens of the game.</summary>
     public CanvasLayer Veil => _veil;
 

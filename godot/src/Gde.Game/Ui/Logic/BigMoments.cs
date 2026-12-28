@@ -3,7 +3,7 @@ using Gde.Core;
 namespace Gde.Ui;
 
 /// <summary>The big moments of bigmoment.js. "Opgepakt" is the arrest screen of the city.</summary>
-public enum MomentKind { Passed, Failed, NewArea, WantedUp, WantedDown, ShiftDone, Milestone }
+public enum MomentKind { Passed, Failed, NewArea, WantedUp, WantedDown, ShiftDone, Milestone, Recap }
 
 /// <summary>A moment: an exclamation, the Dutch line under it, and what goes with it. Title replaces the exclamation (a place or a name).</summary>
 public sealed record BigMoment(MomentKind Kind, TextKey Head, TextKey Line, string? Title = null, long Reward = 0, int Stars = 0)
@@ -14,6 +14,8 @@ public sealed record BigMoment(MomentKind Kind, TextKey Head, TextKey Line, stri
         MomentKind.WantedUp or MomentKind.WantedDown => 1.8,
         MomentKind.NewArea or MomentKind.ShiftDone => 3.6,
         MomentKind.Milestone => 4.6,
+        // long enough to read where the story stood
+        MomentKind.Recap => 9,
         _ => 4.2,
     };
     /// <summary>A band over the screen, a card in the upper part, or a tag at the edge.</summary>

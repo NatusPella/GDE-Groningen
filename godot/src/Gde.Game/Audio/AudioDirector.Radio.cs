@@ -30,6 +30,8 @@ public sealed partial class AudioDirector
     public event Action? SubtitleCleared;
     /// <summary>A record started: channel name and title.</summary>
     public event Action<TextKey, string>? NowPlaying;
+    /// <summary>This player (or the driver for them) picked a station or switched off.</summary>
+    public event Action? Tuned;
 
     private void SetupRadio(string json)
     {
@@ -48,8 +50,10 @@ public sealed partial class AudioDirector
         get => _radioWanted;
         set
         {
+            if (value == _radioWanted) return;
             _radioWanted = value;
             Switch();
+            Retune();
         }
     }
 
@@ -101,7 +105,37 @@ public sealed partial class AudioDirector
         _jingle = -1;
         _track = null;
         _retryAt = 0;
+        Retune();
         return true;
+    }
+
+    // the sweep between two stations, and word to whoever draws the card
+    private void Retune()
+    {
+        if (!_inVehicle) return;
+        if (_tune is null) AddChild(_tune = new AudioStreamPlayer { Bus = UiBus, Stream = TuneSweep(), VolumeDb = -14 });
+        _tune.Play();
+        Tuned?.Invoke();
+    }
+
+    private AudioStreamPlayer? _tune;
+
+    // hiss with a whistle that slides past, as a dial does; made once, no file needed
+    private static AudioStreamWav TuneSweep()
+    {
+        const int rate = 22050, length = rate / 4;
+        var data = new byte[length * 2];
+        var noise = new Random(7);
+        var phase = 0.0;
+        for (var i = 0; i < length; i++)
+        {
+            var t = (double)i / length;
+            phase += Math.Tau * (400 + 2400 * t) / rate;
+            var sample = (noise.NextDouble() * 2 - 1) * 0.55 + Math.Sin(phase) * 0.3;
+            var value = (short)(sample * Math.Sin(Math.PI * t) * short.MaxValue);
+            (data[i * 2], data[i * 2 + 1]) = ((byte)value, (byte)(value >> 8));
+        }
+        return new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = rate, Data = data };
     }
 
     public void StepChannel(int direction)

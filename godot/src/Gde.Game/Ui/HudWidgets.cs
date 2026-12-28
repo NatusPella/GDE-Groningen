@@ -154,6 +154,17 @@ public partial class SpeedView : Control
         QueueRedraw();
     }
 
+    private int _limit;
+    private bool _over;
+
+    /// <summary>The maximum speed of the road as a little round sign; 0 is no sign. Red numbers above the fine margin.</summary>
+    public void Limit(int kmh, bool over)
+    {
+        if (kmh == _limit && over == _over) return;
+        (_limit, _over) = (kmh, over);
+        QueueRedraw();
+    }
+
     public void Engine((int Gear, double Revs) engine)
     {
         var revs = (int)(engine.Revs * 50);
@@ -173,6 +184,11 @@ public partial class SpeedView : Control
         Text(UiTheme.Condensed, _speed, 93, centre.Y + 21);
         Text(UiTheme.Body, _unit, UiTheme.HelpSize, centre.Y + 54);
         if (_gear >= 0) Text(UiTheme.Condensed, _gear == 0 ? "R" : _gear.ToString(), 33, Side - 24);
+        if (_limit <= 0) return;
+        var sign = new Vector2(34, 34);
+        DrawCircle(sign, 32, UiTheme.Danger);
+        DrawCircle(sign, 25, Colors.White);
+        DrawString(UiTheme.Condensed, new Vector2(2, sign.Y + 11), _limit.ToString(), HorizontalAlignment.Center, 64, 30, _over ? UiTheme.Danger : UiTheme.Ink);
     }
 
     private void Text(Font font, string text, int size, float baseline) =>

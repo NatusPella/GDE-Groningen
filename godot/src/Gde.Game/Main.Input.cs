@@ -69,10 +69,12 @@ public partial class Main
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
         else if (Is("dialogue_skip")) _director?.PressSkip();
         else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
-        else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
+        else if (_driving && Is("vehicle_radio_next")) _radioKey = 0;
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
         else if (Is("route_goal")) RouteToGoal();
+        else if (Is("quick_save")) _hud?.SaveQuick();
+        else if (Is("quick_load")) _hud?.LoadQuick();
         else if (Is("outfit_next")) Send(new Gde.Wardrobe.CyclePresetCommand(Me, 1));
         else if (Is(_driving ? "vehicle_use" : "foot_use") && StartHere() is { } step) Send(new StartMission(Me, step.Id));
     }

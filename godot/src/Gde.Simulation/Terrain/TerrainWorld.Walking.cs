@@ -22,7 +22,7 @@ public sealed partial class TerrainWorld
         for (var b = j - 1; b <= j + 1; b++)
             if (_tiles.TryGetValue((a, b), out var tile) && tile is not null && tile.Waters.Find(x, y) is var n and >= 0)
                 return HeightOf(tile.Bodies[n], x, y);
-        return null;
+        return PatchAt(x, y) is { } patch ? HeightOf(patch, x, y) : null;
     }
 
     private double HeightOf(in WaterBody water, double x, double y) => water.Level + (water.Sea ? SeaLift?.Invoke(x, y) ?? 0 : 0);

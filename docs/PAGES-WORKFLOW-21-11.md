@@ -120,3 +120,16 @@ het gaat om verlies of knoeien met een spelstand, niet om lekken van privacygevo
 - Lokaal gecontroleerd: `node scripts/pages_deploy_test.mjs` (ok). De volledige bouw is niet lokaal herhaald (uren audio); de controlestap zelf draait pas op de runner.
 - Nog te doen: de coordinator pusht de branch, merget en start `gh workflow run pages-deploy.yml -f ref=main -f tag=v0.64.0`.
   Daarna kan `pages_site_check` nog een eigen bevinding geven (bijv. site > 950 MB: 594,7 MB past) en moet de beoordelaar van `github-pages` akkoord geven.
+
+## Downloadpagina op de root (28-12, nog niet aan)
+
+Besluit eigenaar: de root wijst naar de nieuwste downloads, met een knop naar de oude webversie. Klaar in de code, standaard uit.
+
+- **Omzetten:** eerst moet `update/latest.json` op main een Godot-release noemen (`v0.75.0` of nieuwer, of een oude
+  `godot-v...`). De stappen staan in [RELEASEN.md](RELEASEN.md), "Downloadpagina aanzetten".
+- **Oude webversie:** blijft op `play/`, dus service worker, scope, manifest, geïnstalleerde web-app en opgeslagen spellen (zelfde
+  origin) veranderen niet. De oude root-worker van voor 29-11 wordt nog steeds opgeruimd door `web/retire-sw.js`.
+  Niet naar een ander pad verplaatsen: dat vraagt een overgang voor de worker en de geïnstalleerde web-app.
+- **Teller (AGENTS.md 4d):** de downloadpagina telt niet; de webversie telt zoals voorheen.
+- **Windows:** de installer (hoofdknop) en de zip, geen portable. Zolang een release geen installer heeft, wijst de hoofdknop naar de uitgavepagina.
+- **Lokaal bekijken:** `GDE_PAGES_DOWNLOADPAGINA=proef GDE_PLAY_PATH=play GDE_PREBUILT_WORLD=<wereld> node web/build.mjs`.

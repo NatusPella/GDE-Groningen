@@ -36,7 +36,7 @@ public partial class ReleaseNode : Node
             var version = ReleaseVersion.Read(GamePaths.Root);
             var testRun = DisplayServer.GetName() == "headless"
                 || OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--shots") || a.StartsWith("--bench") || a.StartsWith("--demo"));
-            var platform = OS.GetName() switch { "Windows" => "windows", "macOS" => "mac", "Linux" => "linux", _ => "" };
+            var platform = OS.GetName() switch { "Windows" => "windows", "macOS" => "mac", "Linux" => "linux", "Android" => "android", _ => "" };
             var active = ReleaseNotice.Active(OS.HasFeature("template") && GamePaths.Packaged, testRun, version) && platform != "";
             return _session = new ReleaseSession(active ? new HttpReleaseSource() : null, version, platform);
         }
@@ -51,7 +51,8 @@ public partial class ReleaseNode : Node
         if (!Session.Active) return;
         _played += delta;
         if (_played < CountAfter) return;
-        Session.Count(Choices);
+        // the start count is for the downloaded desktop app; the Android app only reads the update notice (4e)
+        if (!OS.HasFeature("android")) Session.Count(Choices);
         if (Session.Update(Choices) is not { } update || _played < TellAfter || Choices.SeenVersion == update.Version) return;
         Store(Choices with { SeenVersion = update.Version });
         _say(string.Format(_texts[new TextKey("release.available")], update.Version));
@@ -63,7 +64,7 @@ public partial class ReleaseNode : Node
         var page = UiTheme.Column(10);
         page.AddChild(UiTheme.Label(_texts[new TextKey("release.privacy")], UiTheme.ButtonSize, true, UiTheme.Green));
         Switch(page, "release.check", Choices.CheckForUpdate, on => Store(Choices with { CheckForUpdate = on }));
-        Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
+        if (!OS.HasFeature("android")) Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
         if (Session.Update(Choices) is not { } update) return page;
         page.AddChild(UiTheme.Label(string.Format(_texts[new TextKey("release.newer")], update.Version)));
         page.AddChild(UiTheme.Button(_texts[new TextKey("release.download")], () => OS.ShellOpen(update.Link), true));

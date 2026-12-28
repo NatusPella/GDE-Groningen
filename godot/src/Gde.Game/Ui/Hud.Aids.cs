@@ -145,7 +145,7 @@ public partial class Hud
         var most = SubtitleWide * Math.Max(1, _subtitleSize / (float)SubtitleBase) - 2 * SubtitleSide;
         _spoken.CustomMinimumSize = new Vector2(Math.Min(MathF.Ceiling(wide) + 2, most), 0);
         foreach (var size in (ReadOnlySpan<string>)["normal_font_size", "bold_font_size"]) _spoken.AddThemeFontSizeOverride(size, _subtitleSize);
-        var yellow = UiTheme.Yellow.ToHtml(false);
+        var yellow = SpeakerColors.Of(name) ?? UiTheme.Yellow.ToHtml(false);
         _spoken.Text = (name.Length > 0 ? $"[b][color=#{yellow}]{Plain(name)}[/color][/b] " : "") + Plain(line)
             + (dutch.Length > 0 ? $"\n[font_size={small}]{Plain(dutch)}[/font_size]" : "");
     }

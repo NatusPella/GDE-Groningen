@@ -235,8 +235,8 @@ public static class PedestrianTests
         w.Sim.Publish(new CrimeCommitted(guest, CrimeKind.Theft, new WorldPos(close.X, close.Y)));
         w.Sim.Step();
         var caller = w.Views().Single(v => v.Mood == Mood.Call);
-        // within earshot: from under 4 m the witness runs off instead (pedestrians.js, the same here)
-        w.Move(2, caller.X + 4.1, caller.Y);
+        // a comfortable distance to talk from, not a window of a few centimetres
+        w.Move(2, caller.X + 3, caller.Y);
         w.Sim.Step();
         var before = till.Balance(guest);
         w.Sim.Enqueue(new GreetCommand(guest));
@@ -247,6 +247,29 @@ public static class PedestrianTests
         {
             w.Sim.Step();
             Check.That(!w.Sim.LastEvents.OfType<WitnessReported>().Any(), "phoned after the apology");
+        }
+    }
+
+    [Test]
+    public static void Issue1692TheApologyWindowIsWide()
+    {
+        foreach (var distance in new[] { 2.3, 4.0, 5.8 })
+        {
+            var w = Make(config: new PedestrianConfig { Density = 3 });
+            var till = new ActivityBed.Wallet();
+            till.Give(new PlayerId(1), 500);
+            w.Peds.Wallet = till;
+            w.Run(5);
+            var close = w.Views().First(v => Distance(v, 5300, 5300) > 15);
+            w.Sim.Publish(new CrimeCommitted(new PlayerId(1), CrimeKind.Theft, new WorldPos(close.X, close.Y)));
+            w.Sim.Step();
+            var caller = w.Views().Single(v => v.Mood == Mood.Call);
+            w.Move(1, caller.X + distance, caller.Y);
+            w.Run(1);
+            Check.Equal(Mood.Call, w.Views().Single(v => v.Id == caller.Id).Mood, $"still calling at {distance} m");
+            w.Sim.Enqueue(new GreetCommand(new PlayerId(1)));
+            w.Sim.Step();
+            Check.That(w.Sim.LastEvents.OfType<WitnessCalmed>().Any(), $"no apology at {distance} m");
         }
     }
 

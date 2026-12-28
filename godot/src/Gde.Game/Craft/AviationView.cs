@@ -43,6 +43,12 @@ public partial class AviationView : Node3D
     private readonly Dictionary<EntityId, Rigging> _sets = [];
     private readonly MeshInstance3D[] _rings = new MeshInstance3D[Rings];
     private MeshInstance3D _line = null!;
+    // a beam from the ground to each ring, so its height is readable (game/js/altmarker.js)
+    private readonly MeshInstance3D[] _beams = new MeshInstance3D[Rings];
+    // green within reach of the height, yellow nearly, red far off
+    private static readonly StandardMaterial3D Good = Glow(new Color(0.36f, 1f, 0.48f, 0.7f)), Nearly = Glow(new Color(1f, 0.82f, 0.24f, 0.7f)),
+        Far = Glow(new Color(1f, 0.35f, 0.29f, 0.7f));
+    private const double HeightTolerance = 8, NearlyExtra = 12, RingRadius = 7.4;
     private double _time;
 
     private static StandardMaterial3D Glow(Color colour) => new()
@@ -55,6 +61,8 @@ public partial class AviationView : Node3D
     {
         var torus = new TorusMesh { InnerRadius = 6.6f, OuterRadius = 7.4f };
         for (var i = 0; i < Rings; i++) AddChild(_rings[i] = new MeshInstance3D { Mesh = torus, MaterialOverride = RingGlow, Visible = false });
+        var post = new BoxMesh { Size = Vector3.One };
+        for (var i = 0; i < Rings; i++) AddChild(_beams[i] = new MeshInstance3D { Mesh = post, MaterialOverride = RingGlow, Visible = false });
         AddChild(_line = new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One }, MaterialOverride = LineGlow, Visible = false });
     }
 
@@ -183,9 +191,13 @@ public partial class AviationView : Node3D
                 // the ring faces along the route
                 _rings[i].Transform = new Transform3D(new Basis(Vector3.Up, (float)Math.Atan2(ring.DirX, ring.DirY)) * new Basis(Vector3.Right, Mathf.Pi / 2),
                     at(ring.X, ring.Y, height));
+                var off = Math.Abs(height - flown.Z);
+                _rings[i].MaterialOverride = off <= HeightTolerance ? Good : off <= HeightTolerance * 2 + NearlyExtra ? Nearly : Far;
+                var tall = (float)Math.Max(0, height - RingRadius);
+                _beams[i].Transform = new Transform3D(Basis.FromScale(new Vector3(0.45f, tall, 0.45f)), at(ring.X, ring.Y, tall / 2));
             }
         }
         else _line.Visible = false;
-        for (var i = 0; i < Rings; i++) _rings[i].Visible = i < n;
+        for (var i = 0; i < Rings; i++) _rings[i].Visible = _beams[i].Visible = i < n;
     }
 }
