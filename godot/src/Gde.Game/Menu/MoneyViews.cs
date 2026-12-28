@@ -130,7 +130,7 @@ public partial class Main
 
     private Button Small(string icon, string text, ICommand command, bool enabled = true)
     {
-        var button = UiKit.Knob(icon, text, () => Send(command));
+        var button = UiKit.Knob(icon, text, () => Choose(command));
         button.Disabled = !enabled;
         return button;
     }
@@ -182,7 +182,7 @@ public partial class Main
             UiKit.Knob("lightbulb", Word("ui.i.fail.help"), () => RetryStep(fail.Step, true)),
         };
         if (_session.Story.CanSkip(Me))
-            buttons.Add(UiKit.Knob("fast-forward", Word("ui.tile.skip"), () => { Send(new SkipStoryStep(Me)); _sheet?.Close(); }));
+            buttons.Add(UiKit.Knob("fast-forward", Word("ui.tile.skip"), () => { Choose(new SkipStoryStep(Me)); _sheet?.Close(); }));
         buttons.Add(UiKit.Knob("clock", Word("story.ui.later"), () => _sheet?.Close()));
         var card = UiKit.PhotoCard(Menu.Kit.Photo("achtervolging"), "x-circle", title,
             fail.Reason is { } reason ? Word(reason.Id) : "", null, [.. buttons]);

@@ -5,7 +5,10 @@ using Godot;
 
 namespace Gde.Game.Activities.Stage;
 
-/// <summary>The match in the stadium: pitch, goals, stands with a crowd, floodlights, scoreboard and twenty-two players.</summary>
+/// <summary>
+/// The match: pitch, goals, stands with a crowd, scoreboard and players; in the stadium with floodlights and roofs,
+/// on a village pitch with one low row along each side.
+/// </summary>
 internal sealed partial class FootballStage : ActivityStage
 {
     private static readonly Color Grass = new(0.2f, 0.45f, 0.2f), Stripe = new(0.24f, 0.5f, 0.23f), White = new(0.95f, 0.95f, 0.95f),
@@ -21,14 +24,19 @@ internal sealed partial class FootballStage : ActivityStage
     private int _goals = -1;
     private Vector3 _eye, _target;
     private Shot _shot;
-    private bool _placed;
+    private bool _placed, _village;
     private Label3D _replayLabel = null!;
 
     public Director Director { get; } = new();
 
     public override (Vector3 Eye, Vector3 Target)? View => (_eye, _target);
 
-    protected override Field Place(SceneFrame frame) => Field.North(1804.3, 1458.1);
+    protected override Field Place(SceneFrame frame)
+    {
+        _village = frame.Marks.Count > 1;
+        // the Euroborg, or the village park with its long side along the pitch
+        return _village ? Field.Turned(frame.Marks[1].X, frame.Marks[1].Y, frame.Marks[1].Z - Math.PI / 2) : Field.North(1804.3, 1458.1);
+    }
 
     public override void Build(SceneFrame frame, Func<string, string> text)
     {
@@ -45,7 +53,7 @@ internal sealed partial class FootballStage : ActivityStage
         Goal(hl, size.Z, size.Kind == 11 ? 2.44f : 1.7f);
         Goal(-hl, size.Z, size.Kind == 11 ? 2.44f : 1.7f);
         Stands(hw, hl);
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 4 && !_village; i++)
         {
             var corner = Field.Offset((i % 2 == 0 ? -1 : 1) * (hw + 9), (i < 2 ? -1 : 1) * (hl + 9));
             Kit.Post(this, corner + Vector3.Up * 9, 0.4f, 18, Concrete);
@@ -123,7 +131,7 @@ internal sealed partial class FootballStage : ActivityStage
         var random = new Random(7);
         foreach (var (axisX, side) in (ReadOnlySpan<(bool, int)>)[(true, -1), (true, 1), (false, 1), (false, -1)])
         {
-            var rows = !axisX && side < 0 ? 1 : 5;
+            var rows = _village || !axisX && side < 0 ? 1 : 5;
             var length = axisX ? _length : _width;
             for (var row = 0; row < rows; row++)
             {

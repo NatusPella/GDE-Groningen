@@ -1,6 +1,8 @@
 using Gde.Business;
 using Gde.Core;
 using Gde.Economy;
+using Gde.Activities;
+using Gde.Atlas;
 using Gde.Football;
 using Gde.Game.Business;
 using Gde.Game.Progress;
@@ -67,7 +69,14 @@ public partial class Main
         {
             var opponent = football.NextOpponent(Me);
             var buttons = new List<Button>();
-            if (opponent is not null) buttons.Add(Menu.Kit.Main("play", Word("football.ui.simulate"), () => Send(new SimulateFixture(Me))));
+            if (opponent is not null) buttons.Add(Menu.Kit.Main("play", Word("football.ui.simulate"), () => Choose(new SimulateFixture(Me))));
+            // a village fixture has no start ring: go there with the map and kick off from here
+            var venue = football.VenueFor(Me);
+            if (venue is not null)
+            {
+                buttons.Add(Menu.Kit.Main("soccer-ball", Word("football.ui.kickoff"), () => { _hud!.SetMenu(false); Send(new StartActivity(Me, "voetbal", Option: 2)); }));
+                buttons.Add(UiKit.Knob("map-pin", Word("football.ui.goal"), () => Choose(new SetWaypoint(Me, venue.Park.X, venue.Park.Y))));
+            }
             // offers of other clubs and sponsors stay with the diary of the career
             if (c.Offers.Count > 0 || c.Sponsors.Any(s => !s.Accepted && !s.Paid))
                 buttons.Add(UiKit.Knob("envelope-simple", Word("ui.i.football.offers"), () => Open(_careerPages)));
@@ -75,10 +84,11 @@ public partial class Main
             {
                 Menu.Kit.Fact("soccer-ball", Club(c.Owned ?? c.Club)), Menu.Kit.Fact("calendar-blank", Said("ui.i.football.round", c.Season, c.Round + 1)),
             };
+            if (venue is not null) facts.Add(Menu.Kit.Fact("map-pin", Said("football.ui.venue", venue.Park.Place)));
             if (c.Owned is not null) facts.Add(Menu.Kit.Fact("coins", Said("ui.i.money", c.ClubCash)));
             if (c.InjuredDays > 0) facts.Add(Menu.Kit.Fact("first-aid-kit", Said("football.ui.injured", c.InjuredDays)));
             return Carry("../voetbal-stadion", "soccer-ball", opponent is null ? Club(c.Club) : Said("ui.i.football.against", Club(opponent)),
-                Word("ui.i.football.field"), [.. facts], [.. buttons]);
+                c.Matches == 0 && venue is not null ? Said("football.ui.first", venue.Park.Place) : Word("ui.i.football.field"), [.. facts], [.. buttons]);
         }
     }
 
@@ -93,7 +103,7 @@ public partial class Main
             Menu.Kit.Words(Word("ui.i.football.begin"), UiTheme.ButtonSize, true)));
         page.AddChild(Menu.Kit.Grid(4, _session.Football.Data.Division("talent").Select(club =>
         {
-            var button = UiKit.Tile("soccer-ball", Word("football.club." + club.Id), () => Send(new BeginFootballCareer(Me, _starter, club.Id)), textSize: UiTheme.TextSize);
+            var button = UiKit.Tile("soccer-ball", Word("football.club." + club.Id), () => Choose(new BeginFootballCareer(Me, _starter, club.Id)), textSize: UiTheme.TextSize);
             button.CustomMinimumSize = new Vector2(0, 189);
             return (Control)button;
         })));
@@ -125,7 +135,7 @@ public partial class Main
             parts.Add(Small("crown-simple", Said("football.ui.buy", football.Data.Find(career.Club)!.Budget), new BuyFootballClub(Me)));
         else if (market.Contains(chosen))
         {
-            parts.Add(Menu.Kit.Main("plus", Word("football.ui.sign"), () => Send(new SignFootballer(Me, chosen.Id)), chosen.Price <= career.ClubCash));
+            parts.Add(Menu.Kit.Main("plus", Word("football.ui.sign"), () => Choose(new SignFootballer(Me, chosen.Id)), chosen.Price <= career.ClubCash));
             if (!career.Scouted.Contains(chosen.Id)) parts.Add(Small("binoculars", Said("football.ui.scout", FootballCareerSystem.ScoutCost), new ScoutFootballer(Me, chosen.Id)));
             else parts.Add(Menu.Kit.Fact("binoculars", Said("ui.i.football.ceiling", football.Ceiling(Me, chosen))));
         }
@@ -134,7 +144,7 @@ public partial class Main
             if (career.Contracts.TryGetValue(chosen.Id, out var seasons))
                 parts.Add(Small("note-pencil", Said("football.ui.renew", FootballCareerSystem.SalaryOf(chosen)), new RenewFootballer(Me, chosen.Id),
                     seasons < FootballCareerSystem.ContractMax && FootballCareerSystem.SalaryOf(chosen) <= career.ClubCash));
-            parts.Add(Menu.Kit.Danger("minus", Word("football.ui.sell"), () => Send(new SellFootballer(Me, chosen.Id))));
+            parts.Add(Menu.Kit.Danger("minus", Word("football.ui.sell"), () => Choose(new SellFootballer(Me, chosen.Id))));
         }
         return UiKit.Columns(grid, Menu.Kit.Detail([.. parts]), Menu.Kit.DetailWidth);
     }
@@ -143,7 +153,7 @@ public partial class Main
     {
         var cards = Enumerable.Range(0, 5).Select(i =>
         {
-            var button = UiKit.Tile("person-simple-run", Word("football.ui.attribute." + i), () => Send(new TrainFootball(Me, i)),
+            var button = UiKit.Tile("person-simple-run", Word("football.ui.attribute." + i), () => Choose(new TrainFootball(Me, i)),
                 career.TrainedToday || career.InjuredDays > 0 ? TileState.Locked : TileState.Normal, Math.Floor(career.Attributes[i]).ToString("0"),
                 textSize: UiTheme.TextSize);
             button.CustomMinimumSize = new Vector2(0, 270);
@@ -172,8 +182,8 @@ public partial class Main
             var answer = UiTheme.Column(18);
             answer.Alignment = BoxContainer.AlignmentMode.Center;
             var can = bid.Price <= career.ClubCash;
-            answer.AddChild(Menu.Kit.Main("check", Word("football.ui.accept"), () => Send(new AnswerClubTrade(Me, true, bid.From, bid.Id, bid.Price)), can));
-            answer.AddChild(Menu.Kit.Danger("x", Word("football.ui.trade_decline"), () => Send(new AnswerClubTrade(Me, false, bid.From, bid.Id, bid.Price))));
+            answer.AddChild(Menu.Kit.Main("check", Word("football.ui.accept"), () => Choose(new AnswerClubTrade(Me, true, bid.From, bid.Id, bid.Price)), can));
+            answer.AddChild(Menu.Kit.Danger("x", Word("football.ui.trade_decline"), () => Choose(new AnswerClubTrade(Me, false, bid.From, bid.Id, bid.Price))));
             if (!can) answer.AddChild(Menu.Kit.Fact("warning", Word("ui.i.football.short"), UiTheme.HelpSize));
             row.AddChild(answer);
             column.AddChild(Menu.Kit.Card(UiTheme.Selected, row));

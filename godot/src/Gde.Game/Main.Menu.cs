@@ -54,11 +54,27 @@ public partial class Main
         pages.Me = Me;
         WhereYouStand();
         var page = new SheetPage(pages, tabs.Length > 0 ? tabs : null);
-        page.Command += Send;
+        page.Command += Choose;
         return page;
     };
 
     private BagPages _garagePages = null!;
+    private readonly PausedChoices _choices = new();
+
+    /// <summary>A command chosen in a menu: it takes effect at once, also while the menu holds the game still.</summary>
+    private void Choose(ICommand command)
+    {
+        Send(command);
+        _choices.Made();
+    }
+
+    private void StepBehindMenu()
+    {
+        var before = _session.Simulation.TickCount;
+        if (_lan is null) _session.Step();
+        else _lan.Tick();
+        if (_session.Simulation.TickCount != before) AfterTick();
+    }
 
     // the screens of the design, for the sheets whose pages stay engine free; also for those that open over the game
     private void DesignScreens()

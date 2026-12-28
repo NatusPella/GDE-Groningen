@@ -91,7 +91,7 @@ public partial class Main
         var grid = Menu.Kit.Grid(5, cards);
         column.AddChild(grid);
         // seen once they were on screen
-        if (all.Any(a => a.Fresh)) column.TreeExiting += () => Send(new MarkAchievementsSeenCommand(Me));
+        if (all.Any(a => a.Fresh)) column.TreeExiting += () => Choose(new MarkAchievementsSeenCommand(Me));
         return column;
     }
 
@@ -120,7 +120,7 @@ public partial class Main
         {
             var bought = _session.Economy.Policy.Has(Me, policy.Id);
             var button = UiKit.Knob(bought ? "check" : "coins", bought ? Word(policy.Name.Id) : $"{Word(policy.Name.Id)} {Said("ui.i.money", policy.Price)}",
-                () => { if (!bought) Send(new BuyPolicyCommand(Me, policy.Id)); });
+                () => { if (!bought) Choose(new BuyPolicyCommand(Me, policy.Id)); });
             button.TooltipText = Word(policy.Text.Id);
             policies.AddChild(button);
         }
@@ -180,7 +180,7 @@ public partial class Main
     {
         pages.Me = Me;
         var list = new SheetList(pages);
-        list.Command += Send;
+        list.Command += Choose;
         list.Tab = tab;
         return list;
     }

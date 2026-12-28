@@ -134,6 +134,9 @@ public sealed class MapSystem : ISystem
 
     public void On(IEvent happened, SimContext context)
     {
+        // a new football career points the way to its first match at once
+        if (happened is Gde.Football.FootballCareerStarted career && OnTheMap(new WorldPos(career.X, career.Y)))
+            _waypoints[career.Player] = new WorldPos(career.X, career.Y);
         if (happened is VoteOpened { Kind: VoteKind.Participation } asked && asked.Topic.StartsWith(TravelPrefix, StringComparison.Ordinal)) Planning?.Invoke();
         // a bought map of the area (the tobacconist): the surroundings of the counter for that player
         if (happened is Gde.Economy.AreaMapBought map)

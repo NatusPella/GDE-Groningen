@@ -5,7 +5,11 @@ namespace Gde.Football;
 
 public enum Role { Keeper, Verdediger, Middenvelder, Aanvaller }
 
-public sealed record Club(string Id, string Division, int Strength, long Budget, int Shirt, int Shorts, int Keeper, string Pattern, int Accent)
+/// <summary>The pitch of a village club: its place and, in world metres, the middle and the direction of the long side.</summary>
+public sealed record Park(string Place, double X, double Y, double Angle);
+
+public sealed record Club(string Id, string Division, int Strength, long Budget, int Shirt, int Shorts, int Keeper, string Pattern, int Accent,
+    Park? Park = null)
 {
     public TextKey Name => new("football.club." + Id);
 }
@@ -21,7 +25,7 @@ public sealed class FootballData
         Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
     };
 
-    private sealed record File(Club[] Clubs, Dictionary<string, FormationSpot[]> Formations, string[] FirstNames, string[] LastNames);
+    private sealed record File(Club[] Clubs, Club[]? Retired, Dictionary<string, FormationSpot[]> Formations, string[] FirstNames, string[] LastNames);
 
     private readonly File _file;
 
@@ -39,7 +43,9 @@ public sealed class FootballData
     public IReadOnlyDictionary<string, CommentKind>? Commentary { get; set; }
 
     public IReadOnlyList<Club> Clubs => _file.Clubs;
-    public Club? Find(string id) => Array.Find(_file.Clubs, c => c.Id == id);
+    /// <summary>Also a club that no division has any more, for an older save.</summary>
+    public Club? Find(string id) =>
+        Array.Find(_file.Clubs, c => c.Id == id) ?? (_file.Retired is { } old ? Array.Find(old, c => c.Id == id) : null);
     public Club[] Division(string division) => Array.FindAll(_file.Clubs, c => c.Division == division);
     public IReadOnlyList<FormationSpot> Formation(int size) => _file.Formations[size == 11 ? "11" : "5"];
 

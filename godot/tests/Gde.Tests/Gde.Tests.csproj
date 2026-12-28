@@ -14,7 +14,7 @@
     <GameSource Include="../../src/Gde.Game/Server/*.cs" Exclude="../../src/Gde.Game/Server/ServerNode.cs" />
     <GameSource Include="../../src/Gde.Game/GameSession*.cs;../../src/Gde.Game/GameWorld.cs;../../src/Gde.Game/HomeStart.cs" />
     <GameSource Include="../../src/Gde.Game/Services/ServicesModule.cs;../../src/Gde.Game/Services/ServiceSurroundings.cs;../../src/Gde.Game/Services/ServiceGeography.cs" />
-    <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Activities/ActivitySpots.cs;../../src/Gde.Game/Activities/CardModel.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
+    <GameSource Include="../../src/Gde.Game/Combat/CombatSurroundings.cs;../../src/Gde.Game/Activities/ActivityWorld.cs;../../src/Gde.Game/Activities/ActivitySection.cs;../../src/Gde.Game/Activities/ActivitySpots.cs;../../src/Gde.Game/Activities/CardModel.cs;../../src/Gde.Game/Activities/MatchBoard.cs;../../src/Gde.Game/Menu/PausedChoices.cs;../../src/Gde.Game/Interiors/BuildingIndex.cs" />
     <GameSource Include="../../src/Gde.Game/Transit/TransitData.cs;../../src/Gde.Game/Transit/TourBoatSystem.cs" />
     <GameSource Include="../../src/Gde.Game/SideJobs/SideJobHost.cs;../../src/Gde.Game/SideJobs/ProvinceSideJobWorld.cs;../../src/Gde.Game/SideJobs/SideJobController.cs" />
     <GameSource Include="../../src/Gde.Game/Business/Sheet.cs;../../src/Gde.Game/Progress/CareerPages.cs;../../src/Gde.Game/Progress/Notices.cs" />

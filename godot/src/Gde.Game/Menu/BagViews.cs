@@ -50,8 +50,8 @@ public partial class Main
             Menu.Kit.Words(Word(chosen.Name), UiTheme.ButtonSize, true),
         };
         parts.Add(chosen.Kind == "food"
-            ? Menu.Kit.Main("fork-knife", Word("menu.bag.eat"), () => Send(new EatCommand(Me, chosen.Id)))
-            : Menu.Kit.Main("hand-grabbing", Word("menu.bag.hold"), () => Send(new SelectWeaponCommand(Me, chosen.Id))));
+            ? Menu.Kit.Main("fork-knife", Word("menu.bag.eat"), () => Choose(new EatCommand(Me, chosen.Id)))
+            : Menu.Kit.Main("hand-grabbing", Word("menu.bag.hold"), () => Choose(new SelectWeaponCommand(Me, chosen.Id))));
         var row = UiKit.Columns(grid, Menu.Kit.Detail([.. parts]), Menu.Kit.DetailWidth);
         row.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         page.AddChild(row);
@@ -74,7 +74,7 @@ public partial class Main
             var button = UiKit.Tile("t-shirt", parts[0], () =>
             {
                 choice.Local?.Invoke();
-                if (choice.Command is { } command) Send(command);
+                if (choice.Command is { } command) Choose(command);
                 redraw();
             }, small: parts.Length > 1 ? parts[1].Split(" (")[0] : "", iconSize: 48, textSize: UiTheme.TextSize);
             button.CustomMinimumSize = new Vector2(0, 210);
@@ -125,7 +125,7 @@ public partial class Main
         health.AddChild(new Blocks((int)Math.Ceiling(owned.Health / 20.0), 5));
         parts.Add(health);
         var fee = _session.Simulation.Find(Me) is { } me ? garage.DeliveryFee(me, chosen.Id) : 0;
-        parts.Add(Menu.Kit.Main("car", Said("ui.i.garage.bring", fee), () => Send(new DeliverVehicleCommand(Me, chosen.Id)),
+        parts.Add(Menu.Kit.Main("car", Said("ui.i.garage.bring", fee), () => Choose(new DeliverVehicleCommand(Me, chosen.Id)),
             !owned.Lost && _session.Economy.Wallet.Balance(Me) >= fee));
         if (owned.Parked is { } at) parts.Add(UiKit.Knob("map-pin", Word("menu.mark"), () => Mark(at.X, at.Y)));
         parts.Add(UiKit.Knob("wrench", Word("ui.i.garage.tune"), () => { _hud!.SetMenu(false); OpenCounter(null); }));
@@ -138,7 +138,7 @@ public partial class Main
         var tiles = new List<Control>();
         void Card(string icon, string name, string explain, ICommand command, bool on = false)
         {
-            var button = UiKit.Tile(icon, name, () => Send(command), on ? TileState.Current : TileState.Normal, on ? Word("ui.on") : "", textSize: UiTheme.TextSize);
+            var button = UiKit.Tile(icon, name, () => Choose(command), on ? TileState.Current : TileState.Normal, on ? Word("ui.on") : "", textSize: UiTheme.TextSize);
             button.CustomMinimumSize = new Vector2(0, 270);
             button.TooltipText = explain;
             tiles.Add(button);

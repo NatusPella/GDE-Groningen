@@ -208,6 +208,13 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         if (data.Find(start.Activity) is not { } def || !RuleBook.Knows(def.Rules)) { Refuse(player.Id, start.Activity, "unknown", context); return; }
         if (IsBusy(player.Id)) { Refuse(player.Id, def.Id, "busy", context); return; }
         if (!RuleBook.ValidOption(def, data, start.Option)) { Refuse(player.Id, def.Id, "unknown", context); return; }
+        // a career fixture far from home is a journey first; letting it be calculated stays possible
+        if (def.Rules == "football" && start.Option >= 2 && Fixtures?.VenueFor(player.Id) is { Travel: true } venue
+            && player.Position.DistanceTo(new WorldPos(venue.Park.X, venue.Park.Y)) > MatchVenue.Arrived)
+        {
+            Refuse(player.Id, def.Id, "away", context);
+            return;
+        }
         if (!CanEnter(def, player, start.Difficulty, context)) return;
 
         var session = new Session(def, start.Option, context.Random.Next()) { Starter = player.Id };

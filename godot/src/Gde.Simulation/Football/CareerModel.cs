@@ -17,6 +17,8 @@ public sealed record QuitFootballCareer(PlayerId Player) : ICommand;
 
 public sealed record FootballRefused(PlayerId Player, TextKey Reason) : IEvent;
 public sealed record FootballCareerChanged(PlayerId Player) : IEvent;
+/// <summary>A new career: who it is for, the first opponent and where that match is; an empty place is the stadium.</summary>
+public sealed record FootballCareerStarted(PlayerId Player, string Club, string Opponent, string Place, double X, double Y) : IEvent;
 public sealed record FootballRoundPlayed(PlayerId Player, int Round, int For, int Against, int Rank) : IEvent;
 public sealed record FootballSeasonEnded(PlayerId Player, int Season, int Rank, string Division, bool Champion) : IEvent;
 public sealed record FootballInjury(PlayerId Player, int Days) : IEvent;
