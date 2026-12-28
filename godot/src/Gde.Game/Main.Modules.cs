@@ -44,6 +44,7 @@ public partial class Main
     private ServicesView? _servicesView;
     private ActivitiesView? _activities;
     private ArenaView? _arena;
+    private Incidents.IncidentsView? _incidents;
     private InteriorController? _interiors;
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
@@ -116,6 +117,7 @@ public partial class Main
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
         _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
+        AddChild(_incidents = new Incidents.IncidentsView(_session.Clock) { Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y) });
         _arena = new ArenaView(_session.Arena, _session.Simulation, _texts, () => Me, _input, Send);
         AddChild(_arena);
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
@@ -203,6 +205,7 @@ public partial class Main
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
         hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
+        hud.GameLoaded += () => Callable.From(ShowRecap).CallDeferred();
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
@@ -309,10 +312,16 @@ public partial class Main
     private string? AreaTitle(string id) => _session.PlaceCatalog.Area(id) is { } area
         ? string.Format(T("progressui.areas.title." + area.Level.ToString().ToLowerInvariant()), T(area.Name)) : null;
 
+    private void ShowRecap()
+    {
+        if (!Online && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
+            Open(new Progress.RecapPages(card, Translate) { Me = Me });
+    }
+
     private void SetupSheets()
     {
         _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me };
-        _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me };
+        _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me, Players = () => _session.Simulation.Players };
         _closetPages = new ClosetPages(_session.Wardrobe, Translate)
         {
             Me = Me, Send = Send, Copy = DisplayServer.ClipboardSet, Paste = () => DisplayServer.ClipboardGet().Trim(),
@@ -373,6 +382,7 @@ public partial class Main
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        _incidents!.UpdateFrame(_originX, _originY, FocusX, FocusY);
         _arena!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY, _session.World.Terrain!.TerrainHeight, Online);
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);

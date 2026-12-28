@@ -86,9 +86,24 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
                 ? T(new TextKey("progress.parts.all"))
                 : F("progress.parts.found", T(new TextKey("progress.parts." + e.Part)), e.Found),
             PartsCarBuilt e when e.Player == Me => T(new TextKey("progress.parts.built")),
+            LandNews e when e.Player == Me => F($"eco.news.{e.Kind.ToString().ToLowerInvariant()}", T(new TextKey($"eco.district.{e.District}"))),
+            HoldingReport e when e.Player == Me => F("eco.report", e.Premiums, e.Hit),
+            PartnerInvited e when e.Player == Me => T(new TextKey("eco.partner.invite")),
+            PartnershipChanged e when e.Player == Me && e.Who != Me => T(new TextKey(e.Joined ? "eco.partner.joined" : "eco.partner.left")),
+            LandCared e when e.Player == Me => F("eco.cared", e.Parcels, e.Cost),
+            Gde.Incidents.MorningCard e when e.Player == Me => Morning(e),
+            Gde.Incidents.BenchNote e when e.Player == Me => T(new TextKey($"incidents.bench.{e.Line}")),
             _ => Extra?.Invoke(happened),
         };
         if (text is not null) Add(text);
+    }
+
+    private string Morning(Gde.Incidents.MorningCard card)
+    {
+        var line = F("incidents.morning", card.Day);
+        if (card.Earned > 0) line += " " + F("incidents.morning.earned", card.Earned);
+        if (card.Party) line += " " + T(new TextKey("incidents.morning.party"));
+        return line;
     }
 
     private void Add(string text)

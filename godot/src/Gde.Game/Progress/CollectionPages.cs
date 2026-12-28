@@ -47,6 +47,24 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
         }
     }
 
+    // the last board after the story (prestige.js): the big collections together
+    private void Prestige(Sheet sheet)
+    {
+        var steps = session.StoryContent.Steps.Where(s => !s.Optional && !s.Side).ToList();
+        var eggs = session.Activities.Progress(Me, "eierballen");
+        PrestigeRow[] rows =
+        [
+            new("story", steps.Count(s => session.Story.IsDone(Me, s.Id)), steps.Count),
+            new("areas", session.Exploration.ConqueredBy(Me).Count, session.Exploration.AreaCount),
+            new("fish", session.Activities.FishBook(Me).Count, session.Activities.Data.Fish.Species.Length),
+            new("eggs", eggs.Item1, eggs.Item2),
+        ];
+        sheet.Heading(T("progressui.prestige.title"));
+        if (rows.All(r => r.Complete)) sheet.Line(T("progressui.prestige.done"));
+        foreach (var row in rows)
+            sheet.Meter(row.Total > 0 ? (double)row.Done / row.Total : 0, F("progressui.category", T($"progressui.prestige.{row.Id}"), row.Done, row.Total));
+    }
+
     private Choice? Mark(double x, double y) => new(T("menu.mark"), new SetWaypoint(Me, x, y), Local: marked);
 
     // the kind is the first part of the id: castle-4, church-20
@@ -72,6 +90,7 @@ public sealed class CollectionPages(GameSession session, Func<TextKey, string> t
 
     private void Collections(Sheet sheet, WorldPos at)
     {
+        Prestige(sheet);
         foreach (var set in Sets)
         {
             if (!session.Activities.Data.Collections.TryGetValue(set, out var collection)) continue;

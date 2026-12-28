@@ -42,6 +42,9 @@ public sealed class PropertySystem(EconomyCatalog catalog, WalletSystem wallet) 
 
     public void AddParcel(ParcelDef parcel) => _parcels[parcel.Id] = parcel;
 
+    /// <summary>World data of a parcel, or null.</summary>
+    public ParcelDef? Land(string parcel) => _parcels.GetValueOrDefault(parcel);
+
     private Estate Get(PlayerId player)
     {
         if (!_estates.TryGetValue(player, out var e)) _estates[player] = e = new Estate();

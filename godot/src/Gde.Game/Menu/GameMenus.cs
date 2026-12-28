@@ -217,13 +217,14 @@ public partial class Main
         [
             ("verder", "play", Word("ui.i.carry_on"), false), ("velden", "plant", Word("businessui.farm.tab.fields"), false),
             ("machines", "tractor", Word("businessui.farm.tab.machines"), false), ("vee", "cow", Word("businessui.farm.tab.herds"), false),
-            ("land", "map-trifold", Word("businessui.farm.tab.land"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
+            ("land", "map-trifold", Word("businessui.farm.tab.land"), false), ("beheer", "handshake", Word("businessui.care.tab"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
         ], () => _farmPart switch
         {
             "velden" => Rows(_farmPages, 0),
             "machines" => Rows(_farmPages, 1),
             "vee" => Rows(_farmPages, 2),
             "land" => Rows(_farmPages, 3),
+            "beheer" => Rows(_farmPages, 4),
             "kas" => LedgerView(redraw),
             _ => Verder(),
         });
