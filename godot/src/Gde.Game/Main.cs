@@ -224,16 +224,16 @@ public partial class Main : Node3D
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
             if (_bench > 0)
             {
-                _stats = new FrameStats(GetViewport().GetViewportRid());
                 // the settings of the player have applied themselves by now
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
-                FrameProbe.Start();
             }
+            _warm = WarmFrames;
             if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
 
+        if (_warm > 0) return;
         HoldRide(delta);
         ShowHud(delta);
         FrameProbe.Mark(FramePart.Hud);
