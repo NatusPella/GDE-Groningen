@@ -194,7 +194,10 @@ public sealed class FootballArena : ActivityArena
             {
                 case MatchCall.Kickoff when Match.Half == 1: break;
                 case MatchCall.Kickoff: c.SecondHalf(); break;
-                case MatchCall.Goal: c.Goal(news.Team, Match.Score[0], Match.Score[1]); break;
+                case MatchCall.Goal:
+                    c.Goal(news.Team, Match.Score[0], Match.Score[1]);
+                    foreach (var seat in Seats) seat.Say($"goals:{news.Team}|{Match.Score[0]}-{Match.Score[1]}|{Match.ScorerLine(0)}|{Match.ScorerLine(1)}");
+                    break;
                 case MatchCall.Save: c.Say("redding"); break;
                 case MatchCall.Post: c.Say("paal"); break;
                 case MatchCall.Shot: c.Say("schot"); break;

@@ -58,6 +58,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 
     /// <summary>The clock of the swell and the rain, as the water is drawn with them this frame.</summary>
     public void Waves(double time, double rain) => (_waveTime, _rain) = (time, rain);
+
+    /// <summary>The boats making waves now, and how hard it blows (0 to 1); only for what is drawn.</summary>
+    public readonly List<Gde.Ui.WakeSource> Wakes = [];
+    public double Wind;
     private readonly Dictionary<(string, bool Rider, VehicleLod), Batch> _batches = [];
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
@@ -178,6 +182,12 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 var afloat = Swell.Under(x + originX, y + originY, heading, spec.Length * 0.4 * now.Size, spec.Radius * now.Size, _waveTime, _rain);
                 // a little roll of its own, also where the water lies flat
                 pose.Origin.Y += afloat.Heave;
+                // the wake of others lifts a hull and a fresh wind rocks the small ones (golven.js, kielzogveld.js)
+                double mapX = x + originX, mapY = y + originY, wake = 0;
+                foreach (var source in Wakes) wake += Gde.Ui.WakeField.Height(source, mapX, mapY);
+                pose.Origin.Y += (float)Math.Min(Gde.Ui.WakeField.Top, wake);
+                var small = (float)Math.Clamp(6 / Math.Max(1, spec.Length), 0, 1);
+                pose.Basis *= new Basis(Vector3.Back, (float)(wake * 0.6 + Wind * 0.05 * small * Math.Sin(phase)));
                 pose.Basis *= new Basis(Vector3.Back, afloat.Roll + 0.012f * MathF.Sin(phase * 0.8f)) * new Basis(Vector3.Right, -afloat.Pitch);
             }
             // a flat tyre: the body hangs towards one front corner, left or right by the number of the vehicle (flatlook.js)

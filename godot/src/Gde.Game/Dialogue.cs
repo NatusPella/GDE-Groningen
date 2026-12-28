@@ -74,7 +74,7 @@ public partial class Dialogue : Node
         }
         _rewound = false;
         var lines = _scene.Lines;
-        var up = _at.Step(delta, lines.Length, i => lines[i].Seconds + 0.25);
+        var up = _at.Step(delta, lines.Length, i => Gde.Story.DialogueForm.UntilNext(lines[i]));
         if (up < 0) return;
         if (up == lines.Length)
         {
@@ -82,7 +82,7 @@ public partial class Dialogue : Node
             return;
         }
         var line = lines[up];
-        var spoken = _texts[new(line.Text)];
+        var spoken = Gde.Story.DialogueForm.Shown(line, _texts[new(line.Text)]);
         _hud.Subtitle($"{_texts[new(line.Speaker)]}: {(Restyle is { } restyle ? restyle(spoken) : spoken)}");
         // clip paths in the story data start with "audio/", the director wants them relative to game/audio
         if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);

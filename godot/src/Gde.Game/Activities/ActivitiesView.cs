@@ -51,6 +51,7 @@ public sealed partial class ActivitiesView : Node3D
     private ActivityFinished? _result;
     private readonly CardModel _card = new();
     private readonly CueState _cues = new();
+    private readonly GolfEtiquette _etiquette = new();
     private readonly List<CardRow> _board = [];
     private double _boardLeft;
     private readonly RestartHold _restart = new();
@@ -97,6 +98,12 @@ public sealed partial class ActivitiesView : Node3D
     public bool HidesPlayer => _scene.HidesPlayer;
 
     /// <summary>Where an activity starts, to try it out.</summary>
+    /// <summary>Whether this player has a line in the water.</summary>
+    public bool Fishing => _running.Length > 0 && _system.Data.Find(_running)?.Rules == "fishing";
+
+    /// <summary>Set after a ride on the fair, for the crowd to take.</summary>
+    public (WorldPos? At, int Medal)? Applause;
+
     public WorldPos? SpotOf(string activity) => _spots.Find(s => s.Definition.Id == activity) is { } spot ? new WorldPos(spot.X, spot.Y) : null;
 
     /// <summary>Starts an activity as the start prompt would (for tests from the command line).</summary>
@@ -159,6 +166,7 @@ public sealed partial class ActivitiesView : Node3D
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));
         }
         _toastLeft -= delta;
+        _etiquette.Tick(delta);
         _boardLeft -= delta;
         _resultLeft -= delta;
         if (_invite is { } invite) _invite = invite.Seconds > delta ? (invite.Activity, invite.Seconds - delta) : null;
@@ -227,6 +235,11 @@ public sealed partial class ActivitiesView : Node3D
                 _cues.Reset();
                 _board.Clear();
                 Say(started.Activity, "start");
+                if (_system.Data.Find(started.Activity)?.Rules == "pitchputt")
+                {
+                    _etiquette.Start();
+                    Toast(T($"activities.etiquette.hello.{_chatter.Next(2)}") + (_toastLeft > 0 ? "\n" + _toast : ""), 4);
+                }
                 _resultLeft = 0;
                 _ranking.Clear();
                 break;
@@ -271,8 +284,12 @@ public sealed partial class ActivitiesView : Node3D
 
     private void Toast(string text, double seconds = 3) => (_toast, _toastLeft) = (text, seconds);
 
+    /// <summary>The fish just landed, to hold up; the time runs out in <see cref="Landed"/>.</summary>
+    public (string Species, double Kg, ulong Until)? Landed { get; private set; }
+
     private void Cue(ActivityCue cue)
     {
+        if (cue.Cue.StartsWith("catch:", StringComparison.Ordinal)) Landed = (cue.Cue[6..], cue.Value, Godot.Time.GetTicksMsec() + 2500);
         var at = cue.Cue.IndexOf(':');
         var (name, detail) = at < 0 ? (cue.Cue, "") : (cue.Cue[..at], cue.Cue[(at + 1)..]);
         _cues.Apply(name, cue.Value);
@@ -286,9 +303,37 @@ public sealed partial class ActivitiesView : Node3D
         if (name.StartsWith("football.", StringComparison.Ordinal)) _scene.Director?.On(name["football.".Length..]);
         if (name == "say") Commentary(detail);
         else if (name == "board") _boardLeft = MatchBoard.Rows(detail, T, (k, a) => F(k, a), _board) ? ResultSeconds : MatchBoard.Seconds;
+        else if (name == "goals") GoalBanner(detail);
         else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
         if (_system.Data.Find(cue.Activity) is { } def && ActivityBanter.MomentOf(def.Rules, name, cue.Value) is { } moment) Say(cue.Activity, moment);
+        Etiquette(cue.Activity, name, cue.Value);
+    }
+
+    // Wolfie and Sir Cedric on the pitch and putt course
+    private void Etiquette(string activity, string cue, double value)
+    {
+        if (_system.Data.Find(activity)?.Rules != "pitchputt") return;
+        var key = cue switch
+        {
+            "over_par" => _etiquette.AfterHole((int)value, _chatter.NextDouble()),
+            "ace" => _etiquette.AfterHole(-2, _chatter.NextDouble()),
+            "shot" => _etiquette.Stroke(_chatter.NextDouble()),
+            _ => null,
+        };
+        if (key is null) return;
+        var line = T($"activities.etiquette.{key}.{_chatter.Next(2)}");
+        // under the reaction of the caddie, when there is one
+        Toast(_toastLeft > 0 && cue != "shot" ? _toast + "\n" + line : line, 4);
+    }
+
+    // "goals:team|score|home scorers|away scorers"
+    private void GoalBanner(string detail)
+    {
+        var parts = detail.Split('|');
+        if (parts.Length < 4) return;
+        var lines = string.Join("   ", parts.Skip(2).Where(p => p.Length > 0));
+        Toast($"Doelpunt! {parts[1]}" + (lines.Length > 0 ? "\n" + lines : ""), 3.2);
     }
 
     // "say:moment.voice.index|player|home|away|score", made by the match
@@ -312,6 +357,7 @@ public sealed partial class ActivitiesView : Node3D
         _result = finished;
         _resultLeft = ResultSeconds;
         Say(finished.Activity, ActivityBanter.End(finished.Medal));
+        if (def.Rules == "bumper") Applause = (SpotOf(finished.Activity), finished.Medal);
     }
 
     // one start card for every activity (game/js/startkaart.js): the goal, what a medal asks, who can join and the record

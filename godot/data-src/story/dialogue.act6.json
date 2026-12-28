@@ -70,7 +70,8 @@
      "text": "story.scene.M27.1.5",
      "channel": "stem",
      "clip": "audio/voicelines/lines/willemien/de_aannemer_zet_het_huis_op_nieu_56a8d40d.mp3",
-     "seconds": 3.46
+     "seconds": 3.46,
+     "pause": 0.5
     },
     {
      "speaker": "speaker.willemien",
@@ -105,7 +106,8 @@
      "text": "story.scene.M27.1.10",
      "channel": "stem",
      "clip": "audio/voicelines/lines/willemien/de_kat_weet_het_al_f59128a0.mp3",
-     "seconds": 1.31
+     "seconds": 1.31,
+     "pause": 0.5
     },
     {
      "speaker": "speaker.willemien",
@@ -439,7 +441,8 @@
      "text": "story.scene.M29.2.8",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/dansen_6b542be1.mp3",
-     "seconds": 0.75
+     "seconds": 0.75,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -620,7 +623,8 @@
      "text": "story.scene.O12.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/zeg_maar_van_wel_294e6515.mp3",
-     "seconds": 0.97
+     "seconds": 0.97,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tammo",
@@ -714,14 +718,16 @@
      "text": "story.scene.M30.1.2",
      "channel": "stem",
      "clip": "audio/voicelines/lines/lammert/ik_heb_de_sleutel_van_de_sluis_v_bd97f447.mp3",
-     "seconds": 2.73
+     "seconds": 2.73,
+     "overlap": 0.3
     },
     {
      "speaker": "speaker.kapitein-klaas",
      "text": "story.scene.M30.1.3",
      "channel": "stem",
      "clip": "audio/voicelines/lines/kapitein_klaas/een_gracht_is_ook_water_ik_vaar__02141455.mp3",
-     "seconds": 5.59
+     "seconds": 5.59,
+     "overlap": 0.3
     },
     {
      "speaker": "speaker.roelfien",
@@ -735,7 +741,8 @@
      "text": "story.scene.M30.1.5",
      "channel": "stem",
      "clip": "audio/voicelines/lines/wubbo/ik_doe_de_lier_van_de_brug_open__965e635d.mp3",
-     "seconds": 4.96
+     "seconds": 4.96,
+     "overlap": 0.3
     },
     {
      "speaker": "speaker.tinus",
@@ -749,7 +756,8 @@
      "text": "story.scene.M30.1.7",
      "channel": "stem",
      "clip": "audio/voicelines/lines/geesje/ik_zie_alles_vanaf_mijn_toren_di_55010d87.mp3",
-     "seconds": 5.88
+     "seconds": 5.88,
+     "overlap": 0.3
     },
     {
      "speaker": "speaker.duivenmelker-bert",
@@ -777,7 +785,8 @@
      "text": "story.scene.M30.1.11",
      "channel": "stem",
      "clip": "audio/voicelines/lines/anita/zeven_mensen_die_niet_weglopen_ebef4e4a.mp3",
-     "seconds": 2.75
+     "seconds": 2.75,
+     "pause": 0.8
     },
     {
      "speaker": "speaker.tessa",
@@ -791,7 +800,8 @@
      "text": "story.scene.M30.1.13",
      "channel": "stem",
      "clip": "audio/voicelines/lines/berend_bos/zeg_aanvallen_dat_is_wat_een_gen_d84a5a0c.mp3",
-     "seconds": 3.4
+     "seconds": 3.4,
+     "pause": 0.6
     },
     {
      "speaker": "speaker.tessa",

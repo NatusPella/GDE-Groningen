@@ -101,6 +101,20 @@ public sealed partial class ActivitiesView
         }
     }
 
+    private ulong _kickoff, _onPitch;
+
+    // three, two, one before the first kickoff (footballkickoffui.js)
+    private string? Countdown(SceneFrame frame)
+    {
+        var now = Godot.Time.GetTicksMsec();
+        // the scoreboard was away for a while: a new match
+        if (now - _onPitch > 2000) _kickoff = now;
+        _onPitch = now;
+        if (frame.Value > 1 || frame.ScoreA + frame.ScoreB > 0) return null;
+        var left = 3 - (int)((now - _kickoff) / 500);
+        return left > 0 ? left.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+    }
+
     /// <summary>The scoreboard of a game that stands in the world, the same for the host and a guest.</summary>
     private IEnumerable<string> FrameStatus()
     {
@@ -108,6 +122,7 @@ public sealed partial class ActivitiesView
         switch (frame.Kind)
         {
             case SceneKind.Football:
+                if (Countdown(frame) is { } count) yield return count;
                 yield return F("activitiesui.match", frame.ScoreA, frame.ScoreB, (int)frame.Value, ActivityFormat.Time(frame.Time));
                 break;
             case SceneKind.Padel:

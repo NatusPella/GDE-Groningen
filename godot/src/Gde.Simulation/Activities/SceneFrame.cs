@@ -80,7 +80,9 @@ public sealed class SceneFrame
             if (p.SentOff) flags |= SceneFlags.Hidden;
             if (p.Stun > 0) flags |= SceneFlags.Down;
             if (p.Role == Role.Keeper) flags |= SceneFlags.Special;
-            Actors.Add(Actor(p.X, p.Y, 0, p.Heading, 0, p.Team, flags));
+            // the side that does not kick off again has just scored and celebrates; the tilt tells a tackle
+            if (match.Phase == MatchPhase.Goal && p.Team != match.RestartTeam) flags |= SceneFlags.Action;
+            Actors.Add(Actor(p.X, p.Y, 0, p.Heading, p.Tackling ? 1 : 0, p.Team, flags));
         }
         Ball(match.Ball.X, match.Ball.Y, match.Ball.Z);
         (ScoreA, ScoreB, Time, Value) = (match.Score[0], match.Score[1], (float)match.TimeLeft, match.Half);

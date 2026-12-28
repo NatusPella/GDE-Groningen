@@ -120,7 +120,7 @@ game/js/lightpatch.js	Shaderoptimalisatie three.js	niet-overgenomen		niet van to
 game/js/lightphase.js	Fase verkeerslichten per plek	csharp	godot/src/Gde.Simulation/Traffic/TrafficSignals.cs PlaceHash		
 game/js/lijnbussen.js	Speler rijdt mee als echte lijndienst tussen AI-verkeer	csharp	godot/src/Gde.Simulation/Transit/LineShiftSystem.cs		
 game/js/lijnloon.js	Loon buschauffeur	csharp	godot/src/Gde.Simulation/SideJobs/TimetableRun.cs		
-game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	ontbreekt		godot/src/Gde.Net/Online/PublicList.cs kent het woord en de instelling niet (omvang S)	
+game/js/lijstbezig.js	Bezig met-woord in de openbare lijst	csharp	godot/src/Gde.Game/Multiplayer/LanGame.Online.cs BusyWord; godot/src/Gde.Net/Online/PublicList.cs ListedBusy
 game/js/linevoice.js	Ingesproken regels afspelen	csharp	godot/src/Gde.Game/Audio/ClipLibrary.cs		
 game/js/linkpoll.js	WebGL-shadercontrole	niet-overgenomen		alleen web	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/listnav.js	Lijstnavigatie met toetsen en pad	godot	godot/src/Gde.Game/Ui/PauseMenu.cs	Godot Control-focus (ui_up/ui_down), PauseMenu	
@@ -240,7 +240,7 @@ game/js/missiegroepen.js	Groepen met eigen missie tegelijk	csharp	godot/src/Gde.
 game/js/missielus.js	Missies bijwerken per tik	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs Tick		
 game/js/missiesfeer.js	Muziek en sfeer per missie	csharp	godot/data-src/audio/score.json; godot/src/Gde.Game/Audio/AudioDirector.cs		
 game/js/missiestart.js	Volgorde van HUD bij missiestart	niet-overgenomen		web-HUD	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/missievoertuig.js	Missievoertuig is geen diefstal	ontbreekt		uitzondering niet gevonden (omvang S)	
+game/js/missievoertuig.js	Missievoertuig is geen diefstal	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs Foreign; godot/src/Gde.Simulation/Story/StoryWorld.cs
 game/js/missionbeats.js	Tussenmomenten en nasleep	csharp	godot/data-src/story/beats.json; godot/src/Gde.Simulation/Story/StorySystem.cs		
 game/js/missioncheckpoint.js	Herstarten bij checkpoint	ontbreekt		godot/src/Gde.Simulation/Story/StorySystem.cs Checkpoint; momentopname van voertuig en wereld beperkt (omvang S)	
 game/js/missioncurve.js	Controle moeilijkheidscurve	niet-overgenomen		ontwikkelaudit	Bevestigd door de eigenaar op 28-12 (vraag 15)
@@ -334,7 +334,7 @@ game/js/multiplayerroom.js	Kamer en verdieping van medespelers in flats	ontbreek
 game/js/multiplayersorry.js	Sorry-zeggen tegen een getuige	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Greeting.cs (eigen commando per speler, ook voor een gast)		
 game/js/multiplayersuccession.js	Hostwissel met aftelling	ontbreekt		godot/src/Gde.Net/Protocol.cs en HandoverPackage; teksten en aftelling beperkt (omvang S)	
 game/js/multiplayervoorspel.js	Voorspelling bij de gast	niet-overgenomen		de gast loopt lokaal met eigen positie	Bevestigd door de eigenaar op 28-12 (vraag 13)
-game/js/multiplayerwanted.js	Gezocht per speler, vermommen als gast	ontbreekt		PoliceSystem per speler; overspuiten en vermommen door gast niet bevestigd (omvang S)	
+game/js/multiplayerwanted.js	Gezocht per speler, vermommen als gast	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs DisguisedAt per player
 game/js/multiplayerwedstrijd.js	Meedoen aan wedstrijd, rematch, AI-aanvulling	ontbreekt		godot/src/Gde.Simulation/Activities/ActivitySystem.cs; geen 10 s-uitnodiging, rematch of aanvulling (omvang M)	
 game/js/multiplayerwizard.js	Stappen voor hosten en meedoen	ontbreekt		geen wizard (omvang M)	
 game/js/multiplayerwizardui.js	Schermen van die wizard	ontbreekt		ontbreekt (omvang M)	
@@ -363,7 +363,7 @@ game/js/net/netconfig.js	STUN, brokers en terugval	ontbreekt		godot/src/Gde.Net/
 game/js/net/pairing.js	Koppelcode GDE2 met sleutel	niet-overgenomen		vervangen door adres plus kamercode (JoinAddress)	Bevestigd door de eigenaar op 28-12 (vraag 4)
 game/js/net/protocol.js	Betrouwbare berichten	csharp	godot/src/Gde.Net/Protocol.cs		
 game/js/net/rtcroom.js	WebRTC-kamer	niet-overgenomen		vervangen door ENet met hole punching en STUN (godot/src/Gde.Game/Multiplayer/EnetLink.cs)	Bevestigd door de eigenaar op 28-12 (vraag 4)
-game/js/net/serverlijst.js	Openbare lijst met favorieten en sortering	ontbreekt		godot/src/Gde.Net/Online/PublicList.cs, godot/src/Gde.Net/NameFilter.cs; favorieten, verbergen, sorteren en activiteitswoord ontbreken (omvang S)	
+game/js/net/serverlijst.js	Openbare lijst met favorieten en sortering	csharp	godot/src/Gde.Net/Online/ListChoices.cs; godot/src/Gde.Game/Multiplayer/Pages.cs
 game/js/net/serverstaat.js	Wereld van dedicated server bewaren	csharp	godot/src/Gde.Game/Server/ServerState.cs		
 game/js/net/session.js	Sessie host en gast	csharp	godot/src/Gde.Net/HostSession.cs		
 game/js/net/sigcrypto.js	Versleutelde signalering	csharp	godot/src/Gde.Net/Crypto.cs		
@@ -462,7 +462,7 @@ game/js/papi.js	PAPI-lampen	csharp	godot/src/Gde.Game/Craft/AirfieldView.cs (bra
 game/js/parcelambience.js	Aankleding akkers en kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
 game/js/parcelambience3d.js	Bermstroken en gewasvormen	ontbreekt		deels (omvang S)	
 game/js/parcelambiencelive.js	Regels voor eigen percelen en randen	ontbreekt		niet bevestigd (omvang S)	
-game/js/parcelcare.js	Stortbuiverzekering en plaagbestrijding	ontbreekt		ontbreekt (omvang M)	
+game/js/parcelcare.js	Stortbuiverzekering en plaagbestrijding	csharp	godot/src/Gde.Simulation/Economy/ParcelCareSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs Care
 game/js/parcelfarm.js	Gewas op percelen	csharp	godot/src/Gde.Simulation/Economy/FarmSystem.cs		
 game/js/parcelfield.js	Hekken, drinkbakken, silo's, schuren op kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
 game/js/parcelfield3d.js	Tekenen van veld- en dierendecor	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
@@ -485,8 +485,8 @@ game/js/parkinglots.js	Parkeerterreinen	csharp	godot/tools/Gde.Baker/DetailParki
 game/js/parkinglots3d.js	Parkeerterreinen in beeld	csharp	godot/tools/Gde.Baker/DetailParking.cs; godot/tools/Gde.Baker/Details.cs		
 game/js/parkplekken.js	Banken en bakken in bekende parken	ontbreekt		bake gebruikt alleen OSM-banken (omvang S)	
 game/js/partnerhud.js	Pijl, status en roepen van medespeler	ontbreekt		pijl en naam; status en roepen ontbreken (omvang S)	
-game/js/partnership.js	Maatschap: samen boeren	ontbreekt		ontbreekt (omvang L)	
-game/js/partnershipui.js	Scherm maatschap	ontbreekt		ontbreekt (omvang M)	
+game/js/partnership.js	Maatschap: samen boeren	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
+game/js/partnershipui.js	Scherm maatschap	csharp	godot/src/Gde.Simulation/Economy/PartnershipSystem.cs; godot/src/Gde.Simulation/Economy/FarmSystem.cs; godot/src/Gde.Game/Business/FarmPages.cs
 game/js/passagecheck.js	Controle doorgangen	niet-overgenomen		audit	Bevestigd door de eigenaar op 28-12 (vraag 15)
 game/js/passages.js	Doorgangen door gebouwen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs		
 game/js/passanthulp.js	Voorbijgangers overeind helpen	ontbreekt		godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; omverduwen, dagplafond en bedanktekst beperkt (omvang S)	
@@ -499,7 +499,7 @@ game/js/pausemenu.js	Pauzemenu met instellingen	csharp	godot/src/Gde.Game/Ui/Set
 game/js/pausesearch.js	Zoeken in het menu	csharp	godot/src/Gde.Game/Ui/Logic/MenuSearch.cs		
 game/js/pausesheet.js	Pauzeblad met Stoppen vasthouden	csharp	godot/src/Gde.Game/Ui/PauseSheet.cs		
 game/js/pausestate.js	Pauzetoestand bij meldingen	ontbreekt		Hud.MenuOpen; meldingkaart over menu ontbreekt (omvang S)	
-game/js/pedalfeel.js	Gevoel van gas, rem en stuur	ontbreekt		analoge curven niet gevonden (omvang S)	
+game/js/pedalfeel.js	Gevoel van gas, rem en stuur	csharp	godot/src/Gde.Game/Input/Feel.cs Pedal
 game/js/pedcat.js	Leeftijdscategorie voetgangers	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs AgeGroup		
 game/js/pedconst.js	Constanten voetgangers	niet-overgenomen		waarden staan in C#-code	Bevestigd door de eigenaar op 28-12 (vraag 13)
 game/js/pedestrians.js	Voetgangers	ontbreekt		Gde.Simulation/Pedestrians godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.cs; aanrijden en enkele reacties beperkt (omvang S)	

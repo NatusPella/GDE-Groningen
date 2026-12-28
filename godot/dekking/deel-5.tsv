@@ -1,6 +1,6 @@
 module	feature	status	bewijs	reden	vraag
 game/js/startlock.js	Aftellen van een race	csharp	godot/src/Gde.Simulation/Activities/Rules/RouteRuns.cs:Countdown		
-game/js/startlock.js	Deelnemerswagens stilhouden tijdens aftellen	ontbreekt		Aftellen bestaat, geen blokkade van de wagens van de deelnemers gevonden (S)	
+game/js/startlock.js	Deelnemerswagens stilhouden tijdens aftellen	csharp	godot/src/Gde.Simulation/Activities/ActivitySystem.cs StartHeld
 game/js/startschermen.js	Keuzeschermen bij een nieuw spel	csharp	godot/src/Gde.Game/Ui/NewGameScreen.cs:NewGameScreen godot/src/Gde.Game/Ui/Logic/NewGame.cs		
 game/js/startscreen.js	Titelscherm met doorgaan en nieuw spel	csharp	godot/src/Gde.Game/Ui/TitleScreen.cs:TitleScreen godot/src/Gde.Game/Main.Title.cs		
 game/js/startwoning.js	Keuze van de eerste woning	csharp	godot/src/Gde.Game/Ui/Logic/NewGame.cs godot/src/Gde.Simulation/Economy/HousingSystem.cs:HousingSystem		
@@ -235,7 +235,7 @@ game/js/tuningdraft.js	Werkplaats: opbouwen, kosten en installeren	csharp	godot/
 game/js/tuningmeet.js	Autotreffen	csharp	godot/src/Gde.Simulation/Racing/CarMeetSystem.cs:CarMeetSystem		
 game/js/tuningoffer.js	Wisselend aanbod en korting per garage per dag	csharp	godot/src/Gde.Simulation/Economy/LookSystem.cs	Drie dagaanbiedingen met 25% korting; geen garageniveaus of streekvolgorde	
 game/js/tuningplan.js	Onderdelen per voertuig	csharp	godot/src/Gde.Simulation/Vehicles/StreetSystem.cs:TuningParts godot/src/Gde.Game/VehicleModels/TuningKit.cs		
-game/js/tuningpurpose.js	Getunede auto vereist voor races, meer fooi	ontbreekt	godot/src/Gde.Simulation/Racing/RaceLadder.cs	Alleen de eis in de raceladder, geen fooi- of respectbonus (S)	
+game/js/tuningpurpose.js	Getunede auto vereist voor races, meer fooi	csharp	godot/src/Gde.Simulation/SideJobs/TaxiRun.cs ShowroomTip; godot/src/Gde.Simulation/Racing/RaceLadder.cs
 game/js/tuningsfx.js	Geluid in werkplaats en bij de kapper	csharp	godot/src/Gde.Game/Audio/Pure/SoundTriggers.cs:LookChanged		
 game/js/tuningshowroom.js	Showroom met draaiend voertuig	csharp	godot/src/Gde.Game/Ui/Shops/VehiclePreviewView.cs:VehiclePreviewView		
 game/js/tuningtiles.js	Voorbeeldplaatjes op keuzetegels	csharp	godot/src/Gde.Game/Ui/Shops/ShopArt.cs		
@@ -286,7 +286,7 @@ game/js/vehicle/busstopai.js	Lijnbussen en halteren	csharp	godot/src/Gde.Simulat
 game/js/vehicle/ditchsweep.js	Sloot als val voor auto's	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Ditch.cs:Ditch		
 game/js/vehicle/enter.js	Instappen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs:VehicleSystem godot/src/Gde.Simulation/Vehicles/VehicleSystem.Leaving.cs		
 game/js/vehicle/entermarker.js	Hoekhaken rond het voertuig dat je pakt	csharp	godot/src/Gde.Game/Driving/EnterMarker.cs		
-game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	ontbreekt		Geen lading-factoren voor de vettruck gevonden (S)	
+game/js/vehicle/heavyload.js	Zware tankwagen rijdt zwaar	csharp	godot/src/Gde.Simulation/Vehicles/Physics.cs TankerAccel
 game/js/vehicle/indicatoranchors.js	Knipperlichten op de juiste plek	csharp	godot/src/Gde.Game/VehicleModels/RoadShapes.cs	Richtingaanwijzers per model, knipperend in vehicle_body.gdshaderinc	
 game/js/vehicle/nitro.js	Nitro vullen en gebruiken	csharp	godot/src/Gde.Simulation/Vehicles/Controls.cs		
 game/js/vehicle/pursuit.js	Achtervolger in een missie	csharp	godot/src/Gde.Simulation/Story/StoryWorld.Hazards.cs:MoverKind		
@@ -407,7 +407,7 @@ game/js/voetbalontwikkeling.js	Ontwikkeling en trainingsoefeningen	csharp	godot/
 game/js/voetbalparken.js	Dorpsvoetbalparken met lokale clubs	csharp	godot/src/Gde.Simulation/Province/VillageParks.cs		
 game/js/voetbalparkendata.js	Dorpsvoetbalparken met lokale clubs	csharp	godot/src/Gde.Simulation/Province/VillageParks.cs		
 game/js/voetbalplayers.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Simulation/Football/Match.cs:Match godot/src/Gde.Simulation/Football/Ball.cs:Ball godot/src/Gde.Simulation/Football/FootballData.cs		
-game/js/voetbalpoort.js	Carrière pas open na verhaalvoortgang	ontbreekt		Geen ontgrendelpoort voor voetbal (S)	
+game/js/voetbalpoort.js	Carrière pas open na verhaalvoortgang	csharp	godot/src/Gde.Game/GameSession.Unlocks.cs Football.Locked
 game/js/voetbalpresentatie.js	Tv-presentatie met opstellingen en veldradar	ontbreekt		Alleen commentaarregels en scorebord (S)	
 game/js/voetbalpubliek.js	Publiek in het stadion	csharp	godot/src/Gde.Game/Activities/Stage/FootballStage.cs:FootballStage		
 game/js/voetbalpubliek.js	Publiek en trainende ploegen bij dorpsparken	ontbreekt		Geen dorpsparken met mensen (S)	
@@ -417,7 +417,7 @@ game/js/voetbalrules.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Si
 game/js/voetbalsamen.js	Samen: spelers aanbieden tussen clubs en coachen	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs godot/src/Gde.Simulation/Football/FootballArena.cs		
 game/js/voetbalscout.js	Scouting van talent	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:ScoutFootballer		
 game/js/voetbalseason.js	Competitie, beker en divisies	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:Knockout		
-game/js/voetbalseizoensim.js	Rest van het seizoen uitrekenen	ontbreekt		Niet gevonden (S)	
+game/js/voetbalseizoensim.js	Rest van het seizoen uitrekenen	csharp	godot/src/Gde.Simulation/Football/CareerSystem.cs SimulateSeason; godot/src/Gde.Game/Progress/CareerPages.cs
 game/js/voetbalsponsors.js	Sponsors	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:SponsorGoal		
 game/js/voetbalsponsors.js	Sponsorpanden in de wereld	csharp	godot/src/Gde.Game/City/SponsorSigns.cs:SponsorSigns		
 game/js/voetbalsportdag.js	Sportdag	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs:PlaySportsDay		
@@ -475,7 +475,7 @@ game/js/wasm/simwasm.js	Snelle rekenkernen (Rust/WASM)	godot	godot/src/Gde.Simul
 game/js/water3d.js	Waterweergave	godot	godot/src/Gde.Game/Atmosphere/water.gdshader		
 game/js/water3d.js	Gebouwen die in het water staan uitsnijden	ontbreekt		Geen masker voor gebouwvoeten (S)	
 game/js/waterdupes.js	Dubbel gekarteerd water ontdubbelen	niet-overgenomen		Niet aangetoond in de baker, alleen zichtbaar bij overlap	Bevestigd door de eigenaar op 28-12 (vraag 9, met beeldronde)
-game/js/wateredge.js	Kade houdt een langzame auto tegen	ontbreekt		Niet gevonden (S)	
+game/js/wateredge.js	Kade houdt een langzame auto tegen	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Water.cs StayDry
 game/js/waterindex.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
 game/js/waterlevels.js	Water, diepte en bootklassen	csharp	godot/src/Gde.Simulation/Terrain/TerrainTile.cs godot/tools/Gde.Baker/Ground.cs		
 game/js/waterplekken.js	Sluizen, brugtorens, havens en vuurtorens als 3D	csharp	godot/tools/Gde.Baker/DetailSpots.cs	Gebakken in de tegels (waterspots en sluices)	

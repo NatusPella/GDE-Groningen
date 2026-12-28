@@ -75,7 +75,11 @@ internal sealed partial class FootballStage : ActivityStage
         _replayLabel = Kit.Text(this, board + new Vector3(0, 3, 0), text("football.replay"), 1.6f, White, false);
         _replayLabel.Visible = false;
         _ball = Model();
-        Kit.Ball(_ball, Vector3.Zero, size.Kind == 11 ? 0.3f : 0.26f, White);
+        var round = size.Kind == 11 ? 0.3f : 0.26f;
+        Kit.Ball(_ball, Vector3.Zero, round, White);
+        // the dark patches show that it rolls (footballball3d.js)
+        foreach (var side in (ReadOnlySpan<Vector3>)[Vector3.Up, Vector3.Down, Vector3.Left, Vector3.Right, Vector3.Forward, Vector3.Back])
+            Kit.Ball(_ball, side * round * 0.34f, round * 0.42f, Dark);
         _marker = Model();
         Kit.Post(_marker, new Vector3(0, 0.03f, 0), 1.4f, 0.02f, new Color(Accent, 0.6f), true);
         Kit.Ball(_marker, new Vector3(0, 2.4f, 0), 0.3f, Accent, true);
@@ -222,7 +226,9 @@ internal sealed partial class FootballStage : ActivityStage
                 ? (replay.Players[i * 3], replay.Players[i * 3 + 1], replay.Players[i * 3 + 2])
                 : (actor.X, actor.Y, actor.Heading);
             var (at, heading, speed) = Smooth(i, Field.Offset(x, y), Field.Heading(facing), delta);
-            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down : CharacterAction.Move);
+            Person(i, at, heading, speed, (actor.Flags & SceneFlags.Down) != 0 && replay is null ? CharacterAction.Down
+                : replay is not null ? CharacterAction.Move
+                : (actor.Flags & SceneFlags.Action) != 0 ? CharacterAction.HandsUp : actor.Tilt > 0.5f ? CharacterAction.Crouch : CharacterAction.Move);
             var keeper = (actor.Flags & SceneFlags.Special) != 0;
             Dress(i, keeper ? Keeper : actor.Team == 0 ? Home : Away, actor.Team == 0 ? White : Dark);
             // above the street game the shirts carry a number (clothingkit.js)
@@ -233,7 +239,18 @@ internal sealed partial class FootballStage : ActivityStage
             _marker.Position = at;
         }
         var (bx, by, bz) = replay is not null ? (replay.Ball[0], replay.Ball[1], replay.Ball[2]) : (frame.BallX, frame.BallY, frame.BallZ);
+        if (!_village)
+        {
+            // the referee keeps up with play, a few metres off the ball (footballroster.js)
+            var whistle = frame.Actors.Count;
+            var (spot, turned, pace) = Smooth(whistle, Field.Offset(bx * 0.5 - 7, by - 5), Field.Heading(Math.Atan2(5, bx * 0.5 + 7)), delta * 0.4);
+            Person(whistle, spot, turned, pace);
+            Dress(whistle, Dark, Dark);
+        }
         var (ball, _, _) = Smooth(-1, Field.Offset(bx, by, bz + 0.14), 0, delta);
+        var moved = new Vector3(ball.X - _ball.Position.X, 0, ball.Z - _ball.Position.Z);
+        if (moved.LengthSquared() is > 0.00001f and < 25)
+            _ball.Basis = new Basis(Vector3.Up.Cross(moved).Normalized(), moved.Length() / 0.15f) * _ball.Basis.Orthonormalized();
         _ball.Position = ball;
         _score.Text = $"{frame.ScoreA} - {frame.ScoreB}";
 

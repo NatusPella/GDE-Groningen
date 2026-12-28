@@ -248,7 +248,7 @@ public partial class PhotoMode : Node
     }
 
     // a fixed folder in the Pictures of the computer, as in the desktop app (desktop/fotomap.cjs)
-    private static string Folder => OS.GetSystemDir(OS.SystemDir.Pictures) is { Length: > 0 } pictures
+    internal static string Folder => OS.GetSystemDir(OS.SystemDir.Pictures) is { Length: > 0 } pictures
         ? pictures + "/GDE Groningen"
         : ProjectSettings.GlobalizePath("user://fotos");
 

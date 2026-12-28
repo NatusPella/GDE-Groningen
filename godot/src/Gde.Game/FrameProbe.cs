@@ -131,7 +131,9 @@ public static class FrameProbe
         for (var p = 0; p < Parts; p++)
         {
             var part = p;
-            text.AppendLine($"  {(FramePart)p,-10} {Spread(i => d.Part[i * Parts + part])}");
+            var name = ((FramePart)p).ToString();
+            var over = Gde.Ui.FrameBudget.Over(name, Enumerable.Range(0, n).Select(i => d.Part[i * Parts + part]));
+            text.AppendLine($"  {name,-10} {Spread(i => d.Part[i * Parts + part])}  budget {Gde.Ui.FrameBudget.Of(name):0.0} ms, over {over}x");
         }
         text.AppendLine($"  collections: gen0 {d.Gen.Take(n).Count(g => g >= 0)}, gen1 {d.Gen.Take(n).Count(g => g >= 1)}, gen2 {d.Gen.Take(n).Count(g => g == 2)}; total pause {d.Pause.Take(n).Sum():0} ms");
         text.AppendLine($"  gc settings: {string.Join(", ", GC.GetConfigurationVariables().Select(v => $"{v.Key}={v.Value}"))}, latency {System.Runtime.GCSettings.LatencyMode}");

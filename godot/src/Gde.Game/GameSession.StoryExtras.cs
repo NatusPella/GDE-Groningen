@@ -13,6 +13,7 @@ public sealed partial class GameSession
     private void AddStoryExtras()
     {
         StoryWorld.Ground = World.Terrain!.TerrainHeight;
+        StoryWorld.Water = World.Terrain!.IsWater;
         Drachten = new DrachtenRide(Vehicles, Economy.Wallet, player => Police.Status(player).Stars);
         var index = Path.Combine(WorldDirectory, "index.json");
         Edge = new EdgeSystem(File.Exists(index) ? WorldEdge.Parse(File.ReadAllText(index)) : new WorldEdge([], []), Vehicles);

@@ -115,6 +115,7 @@
   "football.ui.injured": "Geblesseerd: nog {0} dagen",
   "football.ui.next": "Volgende wedstrijd: {0}",
   "football.ui.simulate": "Laten spelen",
+  "football.ui.simulate_season": "Rest van het seizoen uitrekenen",
   "football.ui.play": "Zelf spelen: ga naar het veld en kies competitiewedstrijd",
   "football.ui.train": "Trainen (één keer per dag)",
   "football.ui.attribute.0": "Snelheid",

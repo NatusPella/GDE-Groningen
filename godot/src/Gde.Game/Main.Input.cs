@@ -63,7 +63,7 @@ public partial class Main
         if (PressExtra(happened)) return;
         if (_kade!.Press(action => _input.Pressed(happened, action))) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
-        if (!_driving && !Carried && (ForumPress(happened) || _interiors!.Press(happened))) return;
+        if (!_driving && !Carried && (GaragePress(happened) || ForumPress(happened) || _interiors!.Press(happened))) return;
         if (WeaponsReady && _combat!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
@@ -153,6 +153,7 @@ public partial class Main
         if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
+        if (TicketAction(at) is { } ticket) return ticket;
         if (_session.Buses is { } buses)
         {
             var count = buses.Near(at, BusReachM, _busesNear);
@@ -162,6 +163,11 @@ public partial class Main
                     var id = _busesNear[i].Id;
                     return (T("ui.bus.board"), () => Send(new BoardBusCommand(Me, id)));
                 }
+            // at the sign without a bus: pick a destination on the map and ride there (fasttravellive.js)
+            if (_session.Police.Status(Me).Stars == 0 && _nav is not null)
+                foreach (var stop in buses.Stops)
+                    if (at.DistanceTo(stop.Position) < 3)
+                        return ("Reis vanaf deze halte", () => _nav!.OpenMap());
         }
         return null;
     }

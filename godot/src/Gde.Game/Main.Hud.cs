@@ -68,6 +68,9 @@ public partial class Main
             var (haulX, haulY) = _session.Freight.Target(haul);
             goalAt = new WorldPos(haulX, haulY);
         }
+        // at the door of the shop the goal moves on to the desk inside
+        if (goalAt is { } front && _interiors is { } rooms) goalAt = rooms.GoalFor(front, Focus);
+        if (goalAt is { } box && stage?.Signal == "garage:resprayed") goalAt = ViaDoor(box);
         Beacon(goalAt);
         WaitRing(stage);
         if (_nav is not null) _nav.Objective = goalAt;
@@ -91,9 +94,17 @@ public partial class Main
         if ((_hudTimer -= delta) > 0) return;
         _hudTimer = 0.2;
         ShowLimit(flying);
+        _hud.SayFirstStartAdvice();
         _hud.Status(_session.Economy.Wallet.Balance(Me), _session.Police.Status(Me).Stars, TimeSpan.FromHours(_session.Groups.DisplayHour(Me, _session.Clock.Hour)));
         var goal = step is null ? "" : T(step.Title);
-        if (stage?.Label is { } label) goal += "\n" + T(label);
+        if (stage?.Label is { } label)
+        {
+            var line = T(label);
+            // a side job of the story names its place (doelplek.js)
+            if (stage is { Kind: StageKind.Signal, Signal: { } signal } && signal.StartsWith("sidejob:", StringComparison.Ordinal) && goalAt is { } spot)
+                line = Gde.Ui.GoalPlace.With(line, PlaceName(spot.X, spot.Y) is { } place ? Gde.Ui.PlaceNames.Village(place) : null);
+            goal += "\n" + line;
+        }
         var progress = (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me)) is { } run ? Progress(run) : "";
         _hud.Progress(progress);
         if (progress.Length > 0) goal += "\n" + progress;
@@ -104,9 +115,32 @@ public partial class Main
         // how long the wait still is, so it never looks as if the story is stuck
         if (missing == "night") goal += "\n" + string.Format(T("story.wait.left"), (int)Math.Ceiling(Gde.Story.StoryFacts.HoursUntilDark(_session.Clock.Hour)));
         if (goalAt is { } there && job?.GoalAt is null) goal += $"\n{there.DistanceTo(Focus):0} m";
+        goal += FarmStrip();
+        goal += HaulStrip();
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);
+    }
+
+    // the strip while working a field (farmhud.js): the task, how far, the speed against the band, the implements and the diesel
+    private string FarmStrip()
+    {
+        if (_session.FarmDrive?.Of(Me) is not { } work) return "";
+        var task = work.Task switch
+        {
+            Gde.Economy.FarmTask.Plough => "Ploegen", Gde.Economy.FarmTask.Sow => "Zaaien", Gde.Economy.FarmTask.Fertilise => "Bemesten",
+            Gde.Economy.FarmTask.Harvest => "Oogsten", Gde.Economy.FarmTask.Cultivate => "Eggen", _ => "Spuiten",
+        };
+        var line = $"\n{task}: {work.Share * 100:0}%";
+        if (MyVehicle is not { } v || v.Spec.Family != VehicleFamily.Tractor) return line;
+        var speed = Math.Abs(v.Speed);
+        var pace = speed > Gde.Economy.FarmDriveSystem.MaxSpeed ? "te snel" : speed > Gde.Economy.FarmDriveSystem.GoodSpeed ? "telt half" : speed < Gde.Economy.FarmDriveSystem.MinSpeed ? "rij" : "goed tempo";
+        line += $" · {speed * 3.6:0} km/u ({pace}, tot {Gde.Economy.FarmDriveSystem.GoodSpeed * 3.6:0})";
+        var (lift, pto) = Gde.Economy.FarmDriveSystem.Needs(work.Task);
+        if (lift && !v.Lowered) line += " · hef omlaag";
+        if (pto && !v.Pto) line += " · aftakas aan";
+        if (v.Spec.TankLitres > 0) line += $" · diesel {v.Fuel:0} l";
+        return line;
     }
 
     // the panel of the night at the museum: what it asks and how the dial feels

@@ -30,6 +30,8 @@ public sealed record StartFarmTaskCommand(PlayerId Player, string Field, FarmTas
 public sealed record AcceptContractCommand(PlayerId Player, string Contract) : ICommand;
 public sealed record BuyMachineCommand(PlayerId Player, string Machine) : ICommand;
 public sealed record SellAtFarmShopCommand(PlayerId Player, int Kg) : ICommand;
+/// <summary>Bring harvest from the shed to the own snack wagon (farmdelivery.js).</summary>
+public sealed record SupplyWagonCommand(PlayerId Player) : ICommand;
 
 public sealed record StartJobCommand(PlayerId Player, string Job) : ICommand;
 public sealed record AnswerJobCommand(PlayerId Player, int Shift, bool Join) : ICommand;

@@ -55,6 +55,7 @@ public sealed class RunContext
     public required ISideJobWorld World;
     public required SideJobData Data;
     public SimContext Sim = null!;
+    public Func<double, double, bool>? Solid;
     public int Shift;
     public readonly List<PlayerId> Members = [];
     public PlayerId Leader => Members.Count > 0 ? Members[0] : default;

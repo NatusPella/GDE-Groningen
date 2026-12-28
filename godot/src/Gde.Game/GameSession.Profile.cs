@@ -50,6 +50,8 @@ public sealed partial class GameSession
         Business.Premises.PriceScale = Price;
         Economy.Property.IncomeScale = player => Profile.Options(player).Income;
         SideJobs.TimeFactor = player => Profile.Options(player).Time;
+        SideJobs.Solid = (x, y) => World.Terrain is { } land
+            && (land.InBuilding(x, y) || land.IsWater(x, y) || land.KindAt(x, y) == Gde.Terrain.GroundKind.Asphalt);
         Activities.Tuning = player => ((Gde.Activities.Difficulty)(int)Profile.LevelFor(player), Profile.Options(player));
         Story.DifficultyOf = player => Profile.LevelFor(player);
         Simulation.Add(Profile);

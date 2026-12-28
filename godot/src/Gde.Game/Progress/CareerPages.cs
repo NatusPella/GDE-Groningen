@@ -67,7 +67,8 @@ public sealed class CareerPages(FootballCareerSystem football, Func<TextKey, str
         if (career.InjuredDays > 0) sheet.Line(F("football.ui.injured", career.InjuredDays));
         if (football.NextOpponent(Me) is { } opponent)
         {
-            sheet.Line(F("football.ui.next", Club(opponent)), new Choice(T("football.ui.simulate"), new SimulateFixture(Me)));
+            sheet.Line(F("football.ui.next", Club(opponent)), new Choice(T("football.ui.simulate"), new SimulateFixture(Me)),
+                new Choice(T("football.ui.simulate_season"), new SimulateSeason(Me)));
             sheet.Line(T("football.ui.play"));
         }
         Sponsors(sheet, career);

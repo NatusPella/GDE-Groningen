@@ -122,6 +122,28 @@ public sealed partial class InteriorController : Node3D
     }
 
     // everybody inside the built interiors: staff, visitors and the resident
+    private readonly List<(double A, double B)> _openings = [];
+
+    /// <summary>How many customers the turnover of today is worth in this building; only for a shop of this player.</summary>
+    public Func<long, int>? OwnCustomers { get; set; }
+
+    // extra customers on free floor, more than a metre apart and not in the doorway (interiorcustomers.js)
+    private void Customers(InteriorView view, DoorFrame frame)
+    {
+        if (view.Level != 0 || OwnCustomers?.Invoke(view.Plan.Building) is not (> 0 and var wanted)) return;
+        var have = view.Walkers.All.Count(w => !w.Person.Staff);
+        var random = new Random(unchecked((int)view.Plan.Seed));
+        var hall = view.Layout.Hall;
+        for (var tries = 0; have < wanted && tries < 80; tries++)
+        {
+            double u = hall.U0 + random.NextDouble() * (hall.U1 - hall.U0), v = hall.V0 + 1.6 + random.NextDouble() * Math.Max(0, hall.V1 - hall.V0 - 1.6);
+            if (!view.Layout.Free(u, v)) continue;
+            have++;
+            Figure(Figures - 1000 - (long)(view.Plan.Seed % 100_000) * 10 - have, frame.ToWorld(u, v), FloorOf(view.Plan), frame,
+                random.NextDouble() - 0.5, random.NextDouble() - 0.5, 0, random.Next(100_000), CharacterAction.LookAround);
+        }
+    }
+
     private void DrawPeople(double delta, double originX, double originY)
     {
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
@@ -139,9 +161,22 @@ public sealed partial class InteriorController : Node3D
             var frame = view.Plan.Frame;
             var accent = new Color(view.Layout.Palette.Accent);
             var all = view.Walkers.All;
+            Customers(view, frame);
+            // from the street only who is seen through the door or a window
+            var outside = view.Plan.Building != inside && view.Plan.Baked is not null;
+            var (eyeU, eyeV) = (0.0, 0.0);
+            _openings.Clear();
+            if (outside && GetViewport().GetCamera3D() is { } eye)
+            {
+                (eyeU, eyeV) = frame.ToLocal(eye.GlobalPosition.X + originX, eye.GlobalPosition.Z + originY);
+                var door = view.Plan.Baked!.DoorWidth / 2;
+                _openings.Add((-door, door));
+                foreach (var window in view.Plan.Baked.Windows) _openings.Add((window.U0, window.U1));
+            }
             for (var i = 0; i < all.Count; i++)
             {
                 var w = all[i];
+                if (outside && !Gde.Ui.InteriorSight.Through(_openings, eyeU, eyeV, w.U, w.V)) continue;
                 var id = Figures + (long)(view.Plan.Seed % 100_000) * 1000 + view.Level * 100 + i;
                 var seed = (int)((view.Plan.Seed + (ulong)(view.Level * 31 + i) * 7919) % 100_000);
                 if (w.Person.Staff) _people.Dress(id, accent, new Color("2a2f3a"));
@@ -463,6 +498,13 @@ public sealed partial class InteriorController : Node3D
             else if (_system.LootSpots(inside.Building, flat).Any(s => s.Position.DistanceTo(at) <= 1.2)) key = "interiors.prompt.loot";
         }
         else if (onFoot && UsesInteract(at)) key = "interiors.prompt.burgle";
+        // in somebody's home: what the resident notices, above what there is to do (inbraakmeter.js)
+        if (onFoot && Inside is { } home && _system.TryGetResident(home.Building, out var sleeper, out _, Current is { } shown ? Flat(shown) : 0)
+            && BurglaryMeter.Read(sleeper, _system.Rules.Data) is { } meter)
+        {
+            _prompt.Text = key.Length == 0 ? meter : meter + "\n" + Text(key);
+            return;
+        }
         // inside without anything to do: say where you are
         if (key.Length == 0 && Inside is { } here)
         {

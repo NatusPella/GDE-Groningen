@@ -67,7 +67,7 @@ public partial class CraftController
             if (_heliRing is not null) _heliRing.Visible = false;
             return;
         }
-        _hud.HeliRun(run, at.X, at.Y);
+        _hud.HeliRun(run, at.X, at.Y, _craft.Vehicles.VehicleOf(_me));
         if (_heliRing is null)
         {
             const float size = (float)HeliPlan.RingRadius;

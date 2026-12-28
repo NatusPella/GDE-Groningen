@@ -50,6 +50,9 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     /// <summary>The share of the harvest of a parcel that weather and pests leave.</summary>
     public Func<PlayerId, string, double>? Yield { get; set; }
 
+    /// <summary>The kilos of a crop the own snack wagon can take.</summary>
+    public Func<PlayerId, string, int>? WagonRoom { get; set; }
+
     /// <summary>Whose field it is for this player: the own one, or a partner's parcel. The start field is always one's own.</summary>
     private PlayerId Owner(PlayerId player, string field)
     {
@@ -181,6 +184,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
             case BuyMachineCommand c: BuyMachine(c, context); break;
             case AcceptContractCommand c: Accept(c, context); break;
             case SellAtFarmShopCommand c: SellAtShop(c, context); break;
+            case SupplyWagonCommand c: Supply(c, context); break;
         }
     }
 
@@ -315,6 +319,19 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         _farms.TryGetValue(player, out var f) && f.ShopDay == tick / EconomyMath.DayTicks ? Math.Max(0, ShopDayKg - f.ShopKg) : ShopDayKg;
 
     /// <summary>The farm shop: a better price than the market, a limit per day.</summary>
+    private int _delivery;
+
+    private void Supply(SupplyWagonCommand c, SimContext context)
+    {
+        var farm = Get(c.Player);
+        var kg = farm.ShedCrop is { } crop ? (int)Math.Min(farm.ShedKg, WagonRoom?.Invoke(c.Player, crop) ?? 0) : 0;
+        if (kg <= 0) { context.Publish(new Refused(c.Player, Texts.Full)); return; }
+        // the tick and a count: a later game never repeats an id the wagon still remembers
+        context.Publish(new Gde.Business.FarmGoodsDelivered(c.Player, $"oogst-{context.Tick}-{++_delivery}", farm.ShedCrop!, kg));
+        farm.ShedKg -= kg;
+        if (farm.ShedKg <= 0) farm.ShedCrop = null;
+    }
+
     private void SellAtShop(SellAtFarmShopCommand c, SimContext context)
     {
         var farm = Get(c.Player);

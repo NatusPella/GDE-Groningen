@@ -92,6 +92,16 @@ public sealed class Match
     public double[] Push { get; } = new double[2];
     public int Owner { get; private set; } = -1;
     public int[] Score { get; } = new int[2];
+
+    /// <summary>Who scored and in which minute of ninety; an empty name is an own goal (footballhud.js).</summary>
+    public List<(int Team, string Name, int Minute)> Scorers { get; } = [];
+
+    public int Minute => Math.Clamp((int)Math.Round(Played / (2 * Pitch.HalfSeconds) * 90), 1, 90);
+
+    /// <summary>One line per name: "Tammo 12', 40' · Hinderk 63'".</summary>
+    public string ScorerLine(int team) => string.Join(" · ", Scorers.Where(g => g.Team == team)
+        .GroupBy(g => g.Name.Length == 0 ? "eigen doelpunt" : g.Name)
+        .Select(g => g.Key + " " + string.Join(", ", g.Select(x => x.Minute + "'"))));
     public int Half { get; private set; } = 1;
     public double TimeLeft => Math.Max(0, Pitch.HalfSeconds - _halfClock);
     public double Played => (Half - 1) * Pitch.HalfSeconds + _halfClock;
@@ -180,6 +190,26 @@ public sealed class Match
         return best;
     }
 
+    public const double WallDistance = 6, WallRange = 30;
+
+    // a free kick within shooting range: three of the other side stand between ball and goal (footballmarks3d.js)
+    private void Wall(int team, double x, double y)
+    {
+        var (dx, dy) = (-x, OwnGoal(1 - team) - y);
+        var far = Math.Sqrt(dx * dx + dy * dy);
+        if (far is <= WallDistance + 3 or > WallRange) return;
+        (dx, dy) = (dx / far, dy / far);
+        var placed = 0;
+        foreach (var o in Players)
+        {
+            if (o.Team == team || o.SentOff || o.Human is not null || o.Role == Role.Keeper) continue;
+            var side = (placed - 1) * 0.7;
+            (o.X, o.Y) = (x + dx * WallDistance - dy * side, y + dy * WallDistance + dx * side);
+            o.Heading = Math.Atan2(-dy, -dx);
+            if (++placed == 3) return;
+        }
+    }
+
     private void Restart(RestartKind kind, int team, double x, double y)
     {
         for (var i = 0; i < Players.Length; i++)
@@ -218,6 +248,7 @@ public sealed class Match
             var keep = kind == RestartKind.Penalty && o.Role != Role.Keeper ? Pitch.BoxDepth : o.Role == Role.Keeper ? 0 : 4;
             if (d < keep) (o.X, o.Y) = (x + (d > 0.01 ? dx / d : 0) * keep, y + (d > 0.01 ? dy / d : Forward(team)) * keep);
         }
+        if (kind == RestartKind.FreeKick) Wall(team, x, y);
     }
 
     public void Tick(double dt)
@@ -679,6 +710,7 @@ public sealed class Match
             Players[scorer].Goals++;
             if (_lastPasser >= 0 && _lastPasser != scorer && Players[_lastPasser].Team == team) Players[_lastPasser].Assists++;
         }
+        Scorers.Add((team, scorer >= 0 ? Players[scorer].Name : "", Minute));
         Tell(MatchCall.Goal, team, scorer);
         Owner = -1;
         _lastTouch = _lastPasser = -1;

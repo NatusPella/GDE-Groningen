@@ -21,6 +21,8 @@ public sealed class ProvinceSideJobWorld(WorldIndex index, Func<double> hour, Fu
     public int JobLevel(PlayerId player, string job) => level(player, job);
 
     public Func<PlayerId, (double Heading, double Speed)?>? Rig { get; init; }
+    public Func<PlayerId, double>? Flash { get; init; }
+    public double Showroom(PlayerId player) => Flash?.Invoke(player) ?? 0;
     public bool HasRigs => Rig is not null;
 
     public bool TryRig(PlayerId player, out double heading, out double speed)

@@ -161,7 +161,13 @@ public sealed record StepDef
 }
 
 /// <summary>One spoken or shown line. <see cref="Clip"/> is relative to game/, null when there is no recording.</summary>
-public sealed record LineDef(string Speaker, string Text, string Channel, string? Clip, double Seconds);
+public sealed record LineDef(string Speaker, string Text, string Channel, string? Clip, double Seconds)
+{
+    /// <summary>See <see cref="DialogueForm"/>; zero means not set.</summary>
+    public double Cut { get; init; }
+    public double Pause { get; init; }
+    public double Overlap { get; init; }
+}
 
 public sealed record SceneDef(string Id, LineDef[] Lines)
 {

@@ -145,7 +145,8 @@ public partial class Main
             _ => RoadSurface.Asphalt,
         };
         return new VehicleSound(EngineOf(spec), _speed, spec?.TopSpeed is > 0 and var top ? top : 40, drive.Throttle, slip, surface,
-            Held("vehicle_horn"), spec?.Family != VehicleFamily.Bicycle);
+            Held("vehicle_horn"), spec?.Family != VehicleFamily.Bicycle,
+            MyVehicle is { } body && spec?.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor ? body.Health : 100);
     }
 
     // what is around the ears, sampled a few times a second: how built up, how green, how close the water is

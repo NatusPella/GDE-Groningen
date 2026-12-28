@@ -130,7 +130,8 @@ internal static class Flight
         var dead = v.Disabled || v.Wrecked;
         v.Rotor = Math.Clamp(v.Rotor + (dead || !manned ? -dt / 8 : dt / 2.4), 0, 1);
         var ready = v.Rotor >= 0.85;
-        double up = dead ? 0 : input.Pitch, yaw = dead ? input.Steer * 0.5 : input.Steer, forward = dead ? 0 : input.Throttle, side = dead ? 0 : input.Yaw;
+        var help = dead ? Autorotation.Steering : 1;
+        double up = dead ? 0 : input.Pitch, yaw = input.Steer * help, forward = input.Throttle * help, side = input.Yaw * help;
 
         v.Spin += (yaw * v.Spec.TurnRate * (v.OnGround && !ready ? 0 : 1) - v.Spin) * Math.Min(1, dt * YawAcc);
         v.Heading = Physics.Wrap(v.Heading + v.Spin * dt);
@@ -139,7 +140,8 @@ internal static class Flight
         double tx = c * ahead - s * side * Side, ty = s * ahead + c * side * Side;
         var rate = forward != 0 || side != 0 ? (input.Sprint ? BoostAccel : Accel) : Coast;
         if (v.OnGround) { tx = ty = 0; rate = 10; }
-        if (dead && !v.OnGround) { tx = v.DriftX; ty = v.DriftY; }
+        // without power it keeps the speed it has until the pilot asks for something else
+        if (dead && !v.OnGround && forward == 0 && side == 0) { tx = v.DriftX; ty = v.DriftY; }
         double dx = tx - v.DriftX, dy = ty - v.DriftY;
         var length = Math.Sqrt(dx * dx + dy * dy);
         var step = rate * dt;
@@ -150,7 +152,11 @@ internal static class Flight
         var ground = world.GroundHeight(v.X, v.Y);
         var above = Math.Max(0, v.Z - ground);
         var targetUp = up > 0 ? Climb * up : up < 0 ? Sink * up : 0;
-        if (dead) targetUp = -6;
+        if (dead)
+        {
+            (v.Flare, v.FlareUsed) = Autorotation.Flare(v.Flare, v.FlareUsed, input.Pitch > 0.1 && !v.OnGround, above, dt);
+            targetUp = -Autorotation.Sink(Math.Sqrt(v.DriftX * v.DriftX + v.DriftY * v.DriftY), v.Flare > 0);
+        }
         else if (!ready) targetUp = Math.Min(targetUp, manned ? 0 : -Sink);
         // landing assist: the sink rate eases off close to the ground
         if (targetUp < 0 && !dead) targetUp = Math.Max(targetUp, -(1.6 + above * 0.55));
@@ -163,7 +169,7 @@ internal static class Flight
         if (!v.OnGround && !input.Assist) Crosswind(v, dt, wind);
         v.Speed = v.DriftX * c + v.DriftY * s;
         v.Pitch = -Math.Clamp(v.Speed / 40, -0.3, 0.3);
-        if (v.OnGround) { v.Z = world.GroundHeight(v.X, v.Y); v.VerticalSpeed = 0; return 0; }
+        if (v.OnGround) { v.Z = world.GroundHeight(v.X, v.Y); v.VerticalSpeed = 0; v.FlareUsed = false; return 0; }
         v.Z += v.VerticalSpeed * dt;
         ground = world.GroundHeight(v.X, v.Y);
         if (v.Z > ground) return 0;
