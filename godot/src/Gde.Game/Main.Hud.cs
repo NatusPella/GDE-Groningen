@@ -48,7 +48,7 @@ public partial class Main
         _hud?.Area(_nav is { MinimapShown: false } ? _nav.AreaName : "");
         _arrestLeft = Math.Max(0, _arrestLeft - delta);
         _hud?.Busy(_wheel is { Open: true }, _asking || _arrestLeft > 0 || !_ready || _loading is not null);
-        if (_hud is not null) _hud.Indoors = _inRoom;
+        if (_hud is not null) _hud.Indoors = UnderRoof;
         if (Guest)
         {
             ShowGuestHud();
@@ -77,7 +77,7 @@ public partial class Main
             wheel && !flying ? (int)Math.Round(Math.Abs(_speed) * 3.6) : null);
         if (wheel && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
-        _hud.Turn(_inRoom ? null : _nav?.Turn);
+        _hud.Turn(UnderRoof ? null : _nav?.Turn);
         if (_nav is not null) (_nav.TurnShownAbove, _nav.Field) = (_hud.ShowsTurn, _activities?.Scene);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         _hud.PromptAt(PromptSpot(startable ? goalAt : null));

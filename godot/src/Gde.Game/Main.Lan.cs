@@ -289,6 +289,7 @@ public partial class Main
         if (_cityLife?.Action(at) is { } outing) return outing;
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
+        if (UnderRoof) return null;
         if (guest.TryGetVehicleNear(at.X, at.Y, out var vehicle))
             return (T("ui.enter"), () =>
             {

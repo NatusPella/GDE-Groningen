@@ -63,7 +63,7 @@ public partial class RemotePlayers : Node3D
         _present.Clear();
         foreach (var p in _players)
         {
-            if (p.Id == lan.Me || !p.Connected || p.Position == default) continue;
+            if (p.Id == lan.Me || !p.Connected || p.Position == default || lan.TryGetHome(p.Id, out _)) continue;
             var now = Time.GetTicksMsec() / 1000.0;
             if (Boarding is { } boarding)
             {

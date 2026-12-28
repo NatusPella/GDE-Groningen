@@ -112,6 +112,7 @@ public sealed partial class InteriorController : Node3D
             view.Sync(_system, _system.DoorOpen(_me, view.Plan), ShowViolence);
         }
         _halls!.Update(x, y, originX, originY);
+        CutCity(originX, originY);
         DrawPeople(delta, originX, originY);
         var sneak = onFoot && GameInput.Shared.Held("foot_sneak");
         if (sneak != _sneaking) Post(new SetSneaking(_me, _sneaking = sneak));
@@ -327,9 +328,23 @@ public sealed partial class InteriorController : Node3D
         var arm = Math.Min(3, Sitting.Longest);
         var (u, v) = plan.Frame.ToLocal(x - Math.Sin(yaw) * arm, y - Math.Cos(yaw) * arm);
         var hall = plan.Layout.Hall;
-        var at = plan.Frame.ToWorld(Math.Clamp(u, hall.U0 + 0.15, hall.U1 - 0.15), Math.Clamp(v, hall.V0 + 0.15, hall.V1 - 0.15));
+        (u, v) = (Math.Clamp(u, hall.U0 + 0.15, hall.U1 - 0.15), Math.Clamp(v, hall.V0 + 0.15, hall.V1 - 0.15));
+        var height = Math.Min(2.4, plan.Layout.Height - 0.2) + Sitting.Lift;
+        if (Current is { } view)
+        {
+            // never inside a wall or behind a tall shelf: closer to the player instead
+            var (pu, pv) = plan.Frame.ToLocal(x, y);
+            var head = new Vector3((float)pu, 1.5f, (float)pv);
+            var line = new Vector3((float)u, (float)height, (float)v) - head;
+            if (view.Reach(head, head + line) is var free and < 1)
+            {
+                var seen = head + line * Math.Clamp(free - 0.2f / line.Length(), Math.Min(1, 0.7f / line.Length()), 1);
+                (u, v, height) = (seen.X, seen.Z, seen.Y + 0.25);
+            }
+        }
+        var at = plan.Frame.ToWorld(u, v);
         var floor = FloorOf(plan);
-        position = new Vector3((float)(at.X - originX), (float)(floor + Math.Min(2.4, plan.Layout.Height - 0.2) + Sitting.Lift), (float)(at.Y - originY));
+        position = new Vector3((float)(at.X - originX), (float)(floor + height), (float)(at.Y - originY));
         target = new Vector3((float)(x - originX), (float)(floor + 1.2), (float)(y - originY));
         return true;
     }
@@ -488,6 +503,30 @@ public sealed partial class InteriorController : Node3D
         if (happened is not InteriorNotice notice || notice.Player != _me) return;
         _notice.Text = string.Format(Text(notice.Text.Id), notice.Amount);
         _noticeLeft = 4;
+    }
+
+    private readonly Vector4[] _cutA = new Vector4[32], _cutB = new Vector4[32];
+    private bool _cut;
+
+    // nothing of the city is drawn inside the hall one stands in: no slab, yard or neighbour's wall through the floor
+    private void CutCity(double originX, double originY)
+    {
+        if (Current is not { } view)
+        {
+            if (_cut) _halls?.Recut();
+            _cut = false;
+            return;
+        }
+        var (frame, hall) = (view.Plan.Frame, view.Layout.Hall);
+        double u = (hall.U0 + hall.U1) / 2, v = (hall.V0 + hall.V1) / 2;
+        var centre = frame.ToWorld(u, v);
+        var along = frame.ToWorld(u + 1, v);
+        var floor = (float)FloorOf(view.Plan);
+        _cutA[0] = new Vector4((float)(centre.X - originX), (float)(centre.Y - originY), (float)(along.X - centre.X), (float)(along.Y - centre.Y));
+        _cutB[0] = new Vector4((float)(hall.U1 - hall.U0) / 2, (float)(hall.V1 - hall.V0) / 2, floor + (float)view.Plan.Layout.Height + 0.3f, floor - 2);
+        // every frame: the halls set their own cuts over this one
+        Cut?.Invoke(_cutA, _cutB, 1);
+        _cut = true;
     }
 
     /// <summary>Puts the cuts of the halls back.</summary>

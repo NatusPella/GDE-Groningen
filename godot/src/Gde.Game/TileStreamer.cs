@@ -505,6 +505,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var added = Add(cell, multi);
         if (part.Kind is InstanceKind.FarTree or InstanceKind.Reed || Props.Shadowless(part.Kind)) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
         Range(added, (float)from, Props.Range(part.Kind) + 150);
+        Clear(cell, multi);
     }
 
     private readonly record struct Standing(Cell Cell, MultiMesh Multi, int Index, Transform3D At, Color Tint, InstanceKind Kind);
@@ -595,6 +596,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         }
         if (items.Length > 0) multi.Buffer = buffer;
         Range(Add(cell, multi), from, to);
+        Clear(cell, multi);
         return multi;
     }
 
@@ -629,7 +631,38 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
     /// <summary>No grass or shrubs in this box of the world; no size gives them back.</summary>
-    public void Bare(double x, double y, double halfWidth, double halfDepth) => _green.Hole(x, y, halfWidth, halfDepth);
+    public void Bare(double x, double y, double halfWidth, double halfDepth)
+    {
+        _green.Hole(x, y, halfWidth, halfDepth);
+        if (_bare == (x, y, halfWidth, halfDepth)) return;
+        _bare = (x, y, halfWidth, halfDepth);
+        foreach (var (_, multi, index, at) in _cleared) multi.SetInstanceTransform(index, at);
+        _cleared.Clear();
+        if (halfWidth <= 0) return;
+        foreach (var tile in _tiles.Values)
+            foreach (var cell in tile.Cells)
+                foreach (var multi in cell.Resources.OfType<MultiMesh>())
+                    Clear(cell, multi);
+    }
+
+    // street furniture and trees do not stand in the room of a mission step either
+    private (double X, double Y, double HalfWidth, double HalfDepth) _bare;
+    private readonly List<(Cell Cell, MultiMesh Multi, int Index, Transform3D At)> _cleared = [];
+
+    private void Clear(Cell cell, MultiMesh multi)
+    {
+        const double reach = 400, margin = 0.8;
+        var (x, y, halfWidth, halfDepth) = _bare;
+        if (halfWidth <= 0 || Math.Abs(cell.X + cell.Centre.X - x) > reach || Math.Abs(cell.Y + cell.Centre.Y - y) > reach) return;
+        for (var i = 0; i < multi.InstanceCount; i++)
+        {
+            var at = multi.GetInstanceTransform(i);
+            if (Math.Abs(cell.X + at.Origin.X - x) > halfWidth + margin || Math.Abs(cell.Y + at.Origin.Z - y) > halfDepth + margin
+                || at.Basis.Determinant() == 0) continue;
+            _cleared.Add((cell, multi, i, at));
+            multi.SetInstanceTransform(i, Hidden(at));
+        }
+    }
 
     public void Cut(Vector4[] a, Vector4[] b, int count)
     {
@@ -825,6 +858,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     private void Free(Cell cell)
     {
+        _cleared.RemoveAll(c => c.Cell == cell);
         Lamps?.RemoveLamps(cell);
         Signals?.Remove(cell);
         Benches?.Remove(cell);
