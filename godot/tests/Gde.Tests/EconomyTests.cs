@@ -18,6 +18,26 @@ public static class EconomyTests
 
     private static EconomyCatalog Catalog() => EconomyCatalog.Load(Path.Combine(Root(), "data-src", "economy"));
 
+    [Test]
+    public static void ALentMachineWorksUntilItIsTakenBack()
+    {
+        var w = new World(One, Two);
+        w.Give(One, 100000);
+        var machine = Catalog().Farm.Machines[0].Id;
+        w.Do(new BuyMachineCommand(One, machine));
+        w.Do(new OfferMachineCommand(One, Two, machine, false));
+        Check.That(!w.Economy.Farm.OwnsMachine(Two, machine), "usable before a yes");
+        w.Do(new AnswerMachineCommand(Two, One, machine, true));
+        Check.That(w.Economy.Farm.OwnsMachine(Two, machine) && w.Economy.Farm.OwnsMachine(One, machine), "both can use a loan");
+        w.Do(new TakeBackMachineCommand(Two, machine));   // only the owner takes it back
+        Check.That(w.Economy.Farm.OwnsMachine(Two, machine), "the borrower ended the loan");
+        w.Do(new TakeBackMachineCommand(One, machine));
+        Check.That(!w.Economy.Farm.OwnsMachine(Two, machine), "still usable after taking it back");
+        w.Do(new OfferMachineCommand(One, Two, machine, true));
+        w.Do(new AnswerMachineCommand(Two, One, machine, true));
+        Check.That(w.Economy.Farm.OwnsMachine(Two, machine) && !w.Economy.Farm.OwnsMachine(One, machine), "a given machine moves over");
+    }
+
     private sealed class World
     {
         public readonly Simulation Sim = new(seed: 3);
