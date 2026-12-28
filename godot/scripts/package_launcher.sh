@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Exports the launcher (ADR 0115) into a folder. Usage: package_launcher.sh [--dry-run] --preset=macOS|Windows|Linux [output directory]
+# Needs the export templates of Godot; this script downloads nothing. The release attaches the folder as
+# GDE-Groningen-Launcher-X.Y.Z-<system>.zip (tar.gz for Linux and macOS, which keeps the run permission).
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+out="$GODOT_DIR/reports/launcher"
+preset=""
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run) DRY_RUN=1 ;;
+        --preset=*) preset="${arg#--preset=}" ;;
+        *) out="$arg" ;;
+    esac
+done
+case "$preset" in macOS|Windows|Linux) ;; *) die "kies --preset=macOS, Windows of Linux." ;; esac
+# the program for macOS can only be signed on a Mac
+[ "$preset" != macOS ] || [ "$GDE_OS" = macos ] || die "de macOS-versie maak je op een Mac."
+
+need_dotnet
+need_godot
+app="$GODOT_DIR/src/Gde.Launcher.App"
+version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
+[ -n "$version" ] || die "geen versienummer in desktop/package.json."
+[ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."
+run mkdir -p "$out" "$app/fonts"
+run cp "$GODOT_DIR"/src/Gde.Game/fonts/*.ttf "$GODOT_DIR/src/Gde.Game/fonts/LICENSE.md" "$app/fonts/"
+[ "$DRY_RUN" = 1 ] || out="$(cd "$out" && pwd)"
+
+ensure_nuget_config
+run "$DOTNET" build "$app/Gde.Launcher.App.csproj"
+run "$GODOT" --headless --path "$app" --import
+case "$preset" in
+    macOS) target="$out/GDE Groningen Launcher.app" ;;
+    Windows) target="$out/GDE Groningen Launcher.exe" ;;
+    Linux) target="$out/gde-groningen-launcher" ;;
+esac
+run "$GODOT" --headless --path "$app" --export-release "$preset" "$target"
+if [ "$DRY_RUN" != 1 ]; then
+    [ -e "$target" ] || die "export mislukt; staan de export templates er?"
+    [ -n "$(find "$out" -name Gde.Launcher.dll -print -quit)" ] || die "export zonder C#-code."
+fi
+run bash "$GODOT_DIR/scripts/licenses.sh" "$out"
+echo "Launcher $version: $out"

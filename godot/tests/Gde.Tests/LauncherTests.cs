@@ -1,0 +1,352 @@
+using System.Formats.Tar;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Gde.Launcher;
+
+namespace Gde.Tests;
+
+/// <summary>The launcher against a local release server (ADR 0115).</summary>
+public static class LauncherTests
+{
+    private sealed class Server : IDisposable
+    {
+        private readonly HttpListener _listener = new();
+        public readonly Dictionary<string, byte[]> Files = [];
+        public readonly List<(string Path, string? Range)> Requests = [];
+        /// <summary>Cut the answer of this path off after so many bytes, once.</summary>
+        public (string Path, int After)? Break;
+        public readonly string Base;
+
+        public Server()
+        {
+            var probe = new TcpListener(IPAddress.Loopback, 0);
+            probe.Start();
+            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            probe.Stop();
+            Base = $"http://127.0.0.1:{port}/";
+            _listener.Prefixes.Add(Base);
+            _listener.Start();
+            _ = Serve();
+        }
+
+        public Origin Origin => new(new Uri(Base + "releases"), url => url.AbsoluteUri.StartsWith(Base, StringComparison.Ordinal));
+
+        private async Task Serve()
+        {
+            while (_listener.IsListening)
+            {
+                try
+                {
+                    var context = await _listener.GetContextAsync();
+                    var path = context.Request.Url!.AbsolutePath.TrimStart('/');
+                    var range = context.Request.Headers["Range"];
+                    Requests.Add((path, range));
+                    var answer = context.Response;
+                    if (path == "away")
+                    {
+                        answer.StatusCode = 302;
+                        answer.RedirectLocation = "http://example.invalid/x";
+                    }
+                    else if (!Files.TryGetValue(path, out var bytes)) answer.StatusCode = 404;
+                    else
+                    {
+                        var from = range is null ? 0 : int.Parse(range["bytes=".Length..].TrimEnd('-'));
+                        if (from > 0)
+                        {
+                            answer.StatusCode = 206;
+                            answer.AddHeader("Content-Range", $"bytes {from}-{bytes.Length - 1}/{bytes.Length}");
+                        }
+                        answer.ContentLength64 = bytes.Length - from;
+                        if (Break is { } cut && cut.Path == path)
+                        {
+                            Break = null;
+                            await answer.OutputStream.WriteAsync(bytes.AsMemory(from, cut.After));
+                            await answer.OutputStream.FlushAsync();
+                            answer.Abort();
+                            continue;
+                        }
+                        await answer.OutputStream.WriteAsync(bytes.AsMemory(from));
+                    }
+                    answer.Close();
+                }
+                catch (Exception e) when (e is HttpListenerException or ObjectDisposedException or InvalidOperationException or IOException)
+                {
+                }
+            }
+        }
+
+        /// <summary>Publishes a Linux release; data with the same content gives the same zip.</summary>
+        public void Publish(string version, string data = "world", bool badSum = false, string? tag = null)
+        {
+            var files = new Dictionary<string, byte[]>
+            {
+                [$"GDE-Groningen-{version}-linux.tar.gz"] = Program(version),
+                [$"GDE-Groningen-{version}-data-1.zip"] = Zip(data),
+                ["launcher.json"] = Encoding.UTF8.GetBytes("""{"schema":1,"protocol":15}"""),
+            };
+            var sums = string.Concat(files.Select(f => $"{(badSum && f.Key.Contains("data") ? new string('0', 64) : Sha(f.Value))}  {f.Key}\n"));
+            files["SHA256SUMS.txt"] = Encoding.UTF8.GetBytes(sums);
+            foreach (var (name, bytes) in files) Files[$"{version}/{name}"] = bytes;
+            _releases.Add(new
+            {
+                tag_name = tag ?? "godot-v" + version,
+                published_at = "2026-12-28T10:00:00Z",
+                draft = false,
+                assets = files.Select(f => new { name = f.Key, size = f.Value.Length, browser_download_url = $"{Base}{version}/{f.Key}" }).ToArray(),
+            });
+            Files["releases"] = JsonSerializer.SerializeToUtf8Bytes(_releases);
+        }
+
+        private readonly List<object> _releases = [];
+
+        private static byte[] Program(string version)
+        {
+            var bytes = new MemoryStream();
+            using (var gzip = new GZipStream(bytes, CompressionLevel.Fastest, true))
+            using (var tar = new TarWriter(gzip))
+            {
+                // as `tar czf x .` writes it, with the folder itself first
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.Directory, "./"));
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, "./gde-groningen") { DataStream = new MemoryStream(Encoding.UTF8.GetBytes(version)) });
+            }
+            return bytes.ToArray();
+        }
+
+        private static byte[] Zip(string content)
+        {
+            var bytes = new MemoryStream();
+            using (var zip = new ZipArchive(bytes, ZipArchiveMode.Create, true))
+            {
+                var entry = zip.CreateEntry("gde/data/wereld/index.json", CompressionLevel.NoCompression);
+                entry.LastWriteTime = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+                var random = new byte[200_000];
+                new Random(content.Length).NextBytes(random);
+                using var stream = entry.Open();
+                stream.Write(Encoding.UTF8.GetBytes(content));
+                stream.Write(random);
+            }
+            return bytes.ToArray();
+        }
+
+        private static string Sha(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+
+        public void Dispose() => _listener.Close();
+    }
+
+    private sealed class Rig : IDisposable
+    {
+        private readonly string _root = Directory.CreateTempSubdirectory("gde-launcher-").FullName;
+        public readonly Server Server = new();
+        public LauncherCore Core;
+        public string Home => Path.Combine(_root, "home");
+        public string UserData => Path.Combine(_root, "user");
+
+        public Rig() => Core = Open();
+
+        public LauncherCore Open() => new(Home, UserData, Platform.Linux, Server.Origin);
+
+        public void Install(string version)
+        {
+            Core.Refresh().GetAwaiter().GetResult();
+            Core.Installer.Install(Core.Releases.Single(r => r.Version == Version.Parse(version))).GetAwaiter().GetResult();
+        }
+
+        public void Dispose()
+        {
+            Core.Dispose();
+            Server.Dispose();
+            Directory.Delete(_root, true);
+        }
+    }
+
+    private static string Fails(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (LauncherException e)
+        {
+            return e.Reason;
+        }
+        return "";
+    }
+
+    [Test]
+    public static void ListsGodotReleasesNewestFirst()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.74.0");
+        rig.Server.Publish("0.75.0");
+        rig.Server.Publish("0.76.0");
+        rig.Server.Publish("0.77.0", tag: "godot-v0.77.0-proef.1");
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        Check.Equal("0.76.0 0.75.0", string.Join(' ', rig.Core.Releases.Select(r => r.Version.ToString(3))));
+    }
+
+    [Test]
+    public static void InstallsVersionsSideBySideAndSharesEqualData()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Server.Publish("0.76.0");
+        rig.Install("0.75.0");
+        rig.Server.Requests.Clear();
+        rig.Install("0.76.0");
+        Check.That(rig.Server.Requests.All(r => !r.Path.EndsWith("data-1.zip")), "equal data is not downloaded twice");
+        Check.Equal(2, rig.Core.Installer.Installed().Count);
+        Check.Equal(15, rig.Core.Installer.Installed()[0].Record.Protocol);
+        var data = Path.Combine(rig.Core.Installer.FolderOf(new(0, 75, 0)), "gde/data/wereld/index.json");
+        Check.That(File.ReadAllText(data).StartsWith("world"), "data");
+        rig.Core.Installer.Remove(new(0, 75, 0));
+        Check.That(File.Exists(Path.Combine(rig.Core.Installer.FolderOf(new(0, 76, 0)), "gde/data/wereld/index.json")), "the other keeps its files");
+        Check.Equal(1, rig.Core.Installer.Installed().Count);
+    }
+
+    [Test]
+    public static void RefusesAWrongChecksumAndKeepsThePreviousVersion()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Install("0.75.0");
+        rig.Server.Publish("0.76.0", "other", badSum: true);
+        Check.Equal("checksum", Fails(() => rig.Install("0.76.0")));
+        var plan = rig.Core.Plan();
+        Check.Equal(new Version(0, 76, 0), plan.Target);
+        Check.That(!plan.Installed, "the bad version is not installed");
+        Check.Equal(new Version(0, 75, 0), plan.Fallback);
+    }
+
+    [Test]
+    public static void ResumesABrokenDownload()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Server.Break = ("0.75.0/GDE-Groningen-0.75.0-data-1.zip", 50_000);
+        Check.Equal("network", Fails(() => rig.Install("0.75.0")));
+        Check.Equal(0, rig.Core.Installer.Installed().Count);
+        rig.Server.Requests.Clear();
+        rig.Install("0.75.0");
+        var range = rig.Server.Requests.Single(r => r.Path.EndsWith("data-1.zip")).Range;
+        Check.That(range is not null && range != "bytes=0-", "resumed with a range, got " + range);
+        Check.Equal(1, rig.Core.Installer.Installed().Count);
+    }
+
+    [Test]
+    public static void RecoversFromAnInterruptedSwap()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Install("0.75.0");
+        var folder = rig.Core.Installer.FolderOf(new(0, 75, 0));
+        Directory.Move(folder, Path.Combine(Path.GetDirectoryName(folder)!, ".old-0.75.0"));
+        Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(folder)!, ".staging-0.75.0"));
+        rig.Core.Dispose();
+        rig.Core = rig.Open();
+        Check.Equal(1, rig.Core.Installer.Installed().Count);
+        Check.Equal(1, Directory.GetDirectories(Path.GetDirectoryName(folder)!).Length);
+    }
+
+    [Test]
+    public static void RemembersTheChoiceAndPlaysOffline()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Server.Publish("0.76.0");
+        rig.Install("0.75.0");
+        rig.Core.Choose(new(0, 75, 0));
+        rig.Core.Dispose();
+        rig.Core = rig.Open();
+        Check.Equal(new Version(0, 75, 0), rig.Core.Plan().Target);
+        rig.Core.Choose(null);
+        rig.Server.Dispose();
+        Check.Equal("network", Fails(() => rig.Core.Refresh().GetAwaiter().GetResult()));
+        var plan = rig.Core.Plan();
+        Check.That(plan.Installed && plan.Target == new Version(0, 75, 0), "offline the newest installed version");
+    }
+
+    [Test]
+    public static void OnlyOneLauncherPerFolder()
+    {
+        using var rig = new Rig();
+        Check.Equal("running", Fails(() => rig.Open().Dispose()));
+    }
+
+    [Test]
+    public static void AnOlderVersionGetsItsOwnSaves()
+    {
+        var user = Directory.CreateTempSubdirectory("gde-saves-").FullName;
+        try
+        {
+            var slot = Path.Combine(user, "saves", "slot-1.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(slot)!);
+            File.WriteAllText(slot, "new");
+            var (old, kept) = SaveGuard.Prepare(user, new(0, 75, 0), new(0, 76, 0), new(0, 76, 0));
+            Check.Equal(new Version(0, 76, 0), kept);
+            File.WriteAllText(Path.Combine(old!, "slot-1.json"), "changed by the old version");
+            Check.Equal("new", File.ReadAllText(slot));
+            var (shared, now) = SaveGuard.Prepare(user, new(0, 77, 0), kept, new(0, 77, 0));
+            Check.That(shared is null && now == new Version(0, 77, 0), "a newer version plays on the shared saves");
+            Check.Equal("new", File.ReadAllText(Path.Combine(user, "saves-backups", "voor-0.77.0", "slot-1.json")));
+            // saves of an unknown past belong to the newest version there is
+            var (unknown, _) = SaveGuard.Prepare(user, new(0, 75, 1), null, new(0, 77, 0));
+            Check.That(unknown is not null, "own copy");
+        }
+        finally
+        {
+            Directory.Delete(user, true);
+        }
+    }
+
+    [Test]
+    public static void OnlyHttpsOfTheProjectIsFollowed()
+    {
+        var allows = Origin.GitHub.Allows;
+        Check.That(allows(new("https://github.com/NatusPella/GDE-Groningen/releases/download/godot-v0.75.0/x.zip")), "own release");
+        Check.That(allows(new("https://release-assets.githubusercontent.com/x?token=1")), "file host of GitHub");
+        foreach (var bad in new[]
+        {
+            "http://github.com/NatusPella/GDE-Groningen/releases/download/x", "https://github.com/someone/else/releases/download/x",
+            "https://github.com.evil.example/NatusPella/GDE-Groningen/releases/x", "https://evilgithubusercontent.com/x",
+        })
+            Check.That(!allows(new(bad)), bad);
+        using var rig = new Rig();
+        using var downloads = new Downloads(rig.Server.Origin);
+        Check.Equal("address", Fails(() => downloads.Text(new Uri(rig.Server.Base + "away")).GetAwaiter().GetResult()));
+    }
+
+    [Test]
+    public static void ChecksTheAndroidPackage()
+    {
+        using var server = new Server();
+        var apk = Encoding.UTF8.GetBytes("package");
+        server.Files["v/GDE-Groningen-0.75.0-android.apk"] = apk;
+        server.Files["v/SHA256SUMS.txt"] = Encoding.UTF8.GetBytes(Convert.ToHexStringLower(SHA256.HashData(apk)) + "  GDE-Groningen-0.75.0-android.apk\n");
+        var folder = Directory.CreateTempSubdirectory("gde-apk-").FullName;
+        try
+        {
+            using var downloads = new Downloads(server.Origin);
+            var url = new Uri(server.Base + "v/GDE-Groningen-0.75.0-android.apk");
+            var path = ApkUpdate.Fetch(downloads, url, folder).GetAwaiter().GetResult();
+            Check.Equal("package", File.ReadAllText(path));
+            server.Files["v/GDE-Groningen-0.75.0-android.apk"] = Encoding.UTF8.GetBytes("changed");
+            Check.Equal("checksum", Fails(() => ApkUpdate.Fetch(downloads, url, folder).GetAwaiter().GetResult()));
+            Check.That(!File.Exists(path), "a wrong package is thrown away");
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Test]
+    public static void EveryReasonHasAText()
+    {
+        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running" })
+            Check.That(LauncherTexts.Get("launcher.error." + reason) != "launcher.error." + reason, reason);
+    }
+}

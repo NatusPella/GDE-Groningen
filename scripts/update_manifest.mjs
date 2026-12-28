@@ -20,6 +20,7 @@ const REPO = 'NatusPella/GDE-Groningen';
 // Windows (ADR 0061): 'windows' is de installer, want oude versies (tot en met 0.69, allemaal portable) kennen alleen die sleutel
 // en stappen zo over op de installer, die maar één keer uitpakt. De zip en de portable hebben een eigen sleutel.
 export function platformVanBijlage(naam) {
+  if (/-Launcher-/.test(naam)) return null; // de launcher (ADR 0112) is geen spelbestand
   if (/-windows-setup\.exe$/.test(naam)) return 'windows';
   if (/-windows\.zip$/.test(naam) && !/-server-windows\.zip$/.test(naam)) return 'windows-zip'; // #1614: dedicated server zip is geen spelerdownload
   if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';

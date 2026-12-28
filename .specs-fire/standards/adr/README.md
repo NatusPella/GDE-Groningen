@@ -152,3 +152,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0111](0111-een-wereld.md) | Er is één wereld: de provincie; de stad is een plek daarin | besloten |
 | [0113](0113-android-gegevens-als-eigen-zips.md) | Android: kleine gegevens in de APK, wereld en geluid als zips die de speler kiest | besloten |
 | [0114](0114-releaselijn-is-godot.md) | De releaselijn is vanaf 0.75.0 de Godot-game: tag `v*`, installer en zip, eigen releasegate | voorgesteld |
+| [0115](0115-launcher-en-bijwerken.md) | Launcher die versies ophaalt, controleert, naast elkaar installeert en start; Android haalt de APK op en geeft hem aan het installatiescherm (verruimt 4e) | besloten |

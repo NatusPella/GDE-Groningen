@@ -1,0 +1,23 @@
+config_version=5
+
+[application]
+
+config/name="GDE Groningen Launcher"
+config/version="0.75.0"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.8", "C#")
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=760
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="Gde.Launcher.App"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"

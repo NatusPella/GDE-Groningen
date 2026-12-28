@@ -21,7 +21,7 @@ public static class RulesCodeTests
         "instellingen beloning voortgang gesprek telefoon zender verkeer stoplicht kruispunt voorrang dienst vliegen coop").Split(' '),
         StringComparer.OrdinalIgnoreCase);
 
-    private static readonly string[] EngineFree = ["Gde.Core", "Gde.World", "Gde.Simulation", "Gde.Net"];
+    private static readonly string[] EngineFree = ["Gde.Core", "Gde.World", "Gde.Simulation", "Gde.Net", "Gde.Launcher"];
 
     private static IEnumerable<string> Code() => RulesSource.Files("src", "*.cs").Concat(RulesSource.Files("tools", "*.cs"));
 

@@ -1,0 +1,336 @@
+using System.Diagnostics;
+using Gde.Launcher;
+using Godot;
+
+namespace Gde.LauncherApp;
+
+/// <summary>One screen: pick a version, play it, remove it (ADR 0115). The colours are those of UiTheme (ADR 0040).</summary>
+public partial class Main : Control
+{
+    private static readonly Color Paper = new("f3ead3"), Ink = new("1d1b17"), Green = new("0e6b3c"), Yellow = new("f9c80e"), SoftInk = new("4d483c");
+
+    private LauncherCore? _core;
+    private OptionButton _versions = null!;
+    private Button _play = null!, _other = null!, _remove = null!, _cancel = null!, _refresh = null!;
+    private Label _status = null!, _note = null!, _removeQuestion = null!;
+    private ProgressBar _bar = null!;
+    private Control _confirm = null!;
+    private CancellationTokenSource? _work;
+    private Process? _game;
+    private Version? _played;
+    private bool _offline, _searching;
+    private InstallProgress _progress;
+    // index 0 of the list is "Nieuwste"
+    private readonly List<Version?> _items = [];
+
+    private static string T(string key, params object[] values) => LauncherTexts.Get("launcher." + key, values);
+
+    public override void _Ready()
+    {
+        var platform = OS.GetName() switch { "Windows" => Platform.Windows, "macOS" => Platform.MacOS, _ => Platform.Linux };
+        DisplayServer.WindowSetTitle(T("title"));
+        Build();
+        try
+        {
+            _core = new LauncherCore(LauncherCore.DefaultHome(platform), SaveGuard.UserData(platform), platform, Origin.GitHub);
+        }
+        catch (Exception e)
+        {
+            Report(e);
+            _play.Visible = _refresh.Visible = _versions.Visible = false;
+            return;
+        }
+        Redraw();
+        if (_core.State.CheckOnOpen) Search();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_work is not null && _progress.Total > 0) ShowProgress();
+        if (_game is not { HasExited: true } game) return;
+        var failed = game.ExitCode != 0;
+        _game = null;
+        if (failed)
+        {
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+            _status.Text = T("failed", game.ExitCode);
+            Redraw();
+        }
+        else GetTree().Quit();
+    }
+
+    public override void _ExitTree()
+    {
+        _work?.Cancel();
+        _core?.Dispose();
+    }
+
+    private async void Search()
+    {
+        if (_searching) return;
+        _searching = true;
+        _status.Text = T("searching");
+        _refresh.Disabled = true;
+        try
+        {
+            await _core!.Refresh();
+            _offline = false;
+            _status.Text = "";
+        }
+        catch (LauncherException)
+        {
+            _offline = true;
+            _status.Text = T("offline");
+        }
+        _searching = false;
+        _refresh.Disabled = false;
+        Redraw();
+    }
+
+    /// <summary>Puts the list and the buttons in line with what is installed and known.</summary>
+    private void Redraw()
+    {
+        if (_core is null) return;
+        var installed = _core.Installer.Installed();
+        var all = _core.Releases.Select(r => r.Version).Concat(installed.Select(i => i.Version)).Distinct().OrderDescending().ToList();
+        var chosen = ReleaseList.Parse(_core.State.Choice);
+        if (chosen is not null && !all.Contains(chosen)) all.Insert(0, chosen);
+
+        _versions.Clear();
+        _items.Clear();
+        _items.Add(null);
+        _versions.AddItem(all.Count > 0 ? T("latest.of", all.Max()!.ToString(3)) : T("latest"));
+        foreach (var version in all)
+        {
+            _items.Add(version);
+            _versions.AddItem(installed.Any(i => i.Version == version) ? T("item.installed", version.ToString(3)) : version.ToString(3));
+        }
+        _versions.Select(Math.Max(0, _items.IndexOf(chosen)));
+
+        var plan = _core.Plan();
+        var busy = _work is not null || _game is not null;
+        var target = plan.Target?.ToString(3) ?? "";
+        _play.Visible = plan.Installed || plan.Release is not null;
+        _play.Disabled = busy;
+        _play.Text = plan.Installed ? T("play") : T(plan.Fallback is not null && chosen is null ? "update" : "install", Readable(plan.Release?.Bytes ?? 0));
+        _other.Visible = !plan.Installed && plan.Fallback is not null && !busy;
+        _other.Text = plan.Fallback is null ? "" : T("play.other", plan.Fallback.ToString(3));
+        _remove.Visible = plan.Installed && !busy;
+        _remove.Text = T("remove", target);
+        _versions.Disabled = busy;
+        _cancel.Visible = _work is not null;
+        _bar.Visible = _work is not null;
+        _confirm.Visible = false;
+
+        var record = installed.FirstOrDefault(i => i.Version == plan.Target).Record;
+        var note = record?.Protocol is { } p ? T("protocol", p) : T("protocol.unknown");
+        if (plan.Target is not null && all.Count > 0 && plan.Target < all.Max()) note += "\n\n" + T("older");
+        _note.Text = plan.Target is null ? "" : note;
+        if (!_play.Visible && !busy && !_offline && _status.Text == "") _status.Text = T("none");
+    }
+
+    private void Play()
+    {
+        var plan = _core!.Plan();
+        if (plan.Target is null) return;
+        if (plan.Installed) Start(plan.Target);
+        else if (plan.Release is not null) Install(plan.Release);
+    }
+
+    private async void Install(Release release)
+    {
+        _work = new CancellationTokenSource();
+        _progress = default;
+        _status.Text = "";
+        Redraw();
+        try
+        {
+            var token = _work.Token;
+            await Task.Run(() => _core!.Installer.Install(release, p => _progress = p, token), token);
+            _work = null;
+            Redraw();
+            Start(release.Version);
+            return;
+        }
+        catch (OperationCanceledException)
+        {
+            _status.Text = T("stopped");
+        }
+        catch (Exception e)
+        {
+            Report(e);
+        }
+        _work = null;
+        Redraw();
+    }
+
+    private void Start(Version version)
+    {
+        try
+        {
+            _game = _core!.Start(version);
+            _played = version;
+            _status.Text = T("started");
+            // stays around, out of the way, to tell when the game stops at once
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Minimized);
+        }
+        catch (Exception e)
+        {
+            Report(e);
+        }
+        Redraw();
+    }
+
+    private void Report(Exception e)
+    {
+        GD.PrintErr(e.ToString());
+        _status.Text = T("error." + (e is LauncherException l ? l.Reason : e is IOException or UnauthorizedAccessException ? "disk" : "start"));
+    }
+
+    private void ShowProgress()
+    {
+        var p = _progress;
+        _bar.Value = 100.0 * p.Done / p.Total;
+        _status.Text = p.Step switch { "download" => T("download", Readable(p.Done), Readable(p.Total)), "check" => T("check.step"), _ => T("unpack") };
+    }
+
+    private static string Readable(long bytes) => bytes >= 1_000_000_000
+        ? (bytes / 1e9).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) + " GB"
+        : (bytes / 1_000_000) + " MB";
+
+    private void Build()
+    {
+        var condensed = LoadFont("res://fonts/BarlowCondensed-ExtraBold.ttf");
+        Theme = new Theme { DefaultFontSize = 22 };
+        if (LoadFont("res://fonts/AtkinsonHyperlegible-Regular.ttf") is { } body) Theme.DefaultFont = body;
+        foreach (var type in new[] { "Label", "Button", "OptionButton", "CheckBox" })
+            foreach (var name in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color" })
+                Theme.SetColor(name, type, Ink);
+        Theme.SetColor("font_disabled_color", "Button", SoftInk);
+        Theme.SetColor("font_disabled_color", "OptionButton", SoftInk);
+        foreach (var type in new[] { "Button", "OptionButton" })
+        {
+            Theme.SetStylebox("normal", type, Box(Paper, 4));
+            Theme.SetStylebox("hover", type, Box(Yellow, 4));
+            Theme.SetStylebox("pressed", type, Box(Yellow, 1));
+            Theme.SetStylebox("disabled", type, Box(Paper, 0));
+            Theme.SetStylebox("focus", type, new StyleBoxFlat { DrawCenter = false, BorderColor = Green, BorderWidthBottom = 6, BorderWidthTop = 6, BorderWidthLeft = 6, BorderWidthRight = 6 });
+        }
+
+        var back = new ColorRect { Color = Paper };
+        back.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(back);
+        var margin = new MarginContainer();
+        margin.SetAnchorsPreset(LayoutPreset.FullRect);
+        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 36);
+        AddChild(margin);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 16);
+        margin.AddChild(column);
+
+        column.AddChild(Heading(T("title"), 64, condensed, Green));
+        column.AddChild(Heading(T("subtitle"), 34, condensed, Ink));
+        column.AddChild(new Label { Text = T("version") });
+        _versions = new OptionButton { CustomMinimumSize = new Vector2(0, 52) };
+        _versions.ItemSelected += index =>
+        {
+            Try(() => _core!.Choose(_items[(int)index]));
+            _status.Text = _offline ? T("offline") : "";
+            Redraw();
+        };
+        column.AddChild(_versions);
+        _play = Button(column, "", Play);
+        _play.CustomMinimumSize = new Vector2(0, 72);
+        _play.AddThemeStyleboxOverride("normal", Box(Yellow, 6));
+        if (condensed is not null) _play.AddThemeFontOverride("font", condensed);
+        _play.AddThemeFontSizeOverride("font_size", 34);
+        _other = Button(column, "", () => { if (_core!.Plan().Fallback is { } v) Start(v); });
+        _bar = new ProgressBar { Visible = false, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 24) };
+        _bar.AddThemeStyleboxOverride("background", Box(Paper, 0));
+        _bar.AddThemeStyleboxOverride("fill", Box(Green, 0));
+        column.AddChild(_bar);
+        _cancel = Button(column, T("cancel"), () => _work?.Cancel());
+        _status = Wrapped(column);
+        _note = Wrapped(column);
+        _remove = Button(column, "", () =>
+        {
+            _removeQuestion.Text = T("remove.confirm", _core!.Plan().Target?.ToString(3) ?? "");
+            _confirm.Visible = true;
+            _remove.Visible = false;
+        });
+        var confirm = new VBoxContainer { Visible = false };
+        _removeQuestion = Wrapped(confirm);
+        Button(confirm, T("yes"), () =>
+        {
+            if (_core!.Plan().Target is { } v) Try(() => _core.Installer.Remove(v));
+            Redraw();
+        });
+        Button(confirm, T("no"), () => Redraw());
+        column.AddChild(_confirm = confirm);
+
+        column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
+        var check = new CheckBox { Text = T("check"), ButtonPressed = true };
+        check.Toggled += on => Try(() => _core?.CheckOnOpen(on));
+        column.AddChild(check);
+        _refresh = Button(column, T("refresh"), Search);
+        var privacy = Wrapped(column);
+        privacy.Text = T("privacy");
+        privacy.AddThemeFontSizeOverride("font_size", 18);
+        privacy.AddThemeColorOverride("font_color", SoftInk);
+        Ready += () => check.SetPressedNoSignal(_core?.State.CheckOnOpen ?? true);
+    }
+
+    private void Try(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e) when (e is LauncherException or IOException or UnauthorizedAccessException)
+        {
+            Report(e);
+        }
+    }
+
+    private static Font? LoadFont(string path) => ResourceLoader.Exists(path) ? GD.Load<Font>(path) : null;
+
+    private static StyleBoxFlat Box(Color fill, int shadow)
+    {
+        var box = new StyleBoxFlat
+        {
+            BgColor = fill,
+            BorderColor = Ink,
+            ShadowColor = Ink,
+            ShadowSize = shadow > 0 ? 1 : 0,
+            ShadowOffset = new Vector2(shadow, shadow),
+        };
+        box.SetBorderWidthAll(3);
+        box.SetCornerRadiusAll(10);
+        box.SetContentMarginAll(10);
+        return box;
+    }
+
+    private static Label Heading(string text, int size, Font? font, Color color)
+    {
+        var label = new Label { Text = text };
+        if (font is not null) label.AddThemeFontOverride("font", font);
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_color", color);
+        return label;
+    }
+
+    private static Label Wrapped(Container into)
+    {
+        var label = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        into.AddChild(label);
+        return label;
+    }
+
+    private static Button Button(Container into, string text, Action pressed)
+    {
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 48) };
+        button.Pressed += pressed;
+        into.AddChild(button);
+        return button;
+    }
+}
