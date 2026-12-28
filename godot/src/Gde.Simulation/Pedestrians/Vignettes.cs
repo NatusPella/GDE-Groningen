@@ -7,7 +7,15 @@ public enum VignetteDays { Any, Weekend, Workday, Market }
 /// <summary>One figure, in metres from the spot; Heading in radians.</summary>
 public readonly record struct VignetteRole(double X, double Y, double Heading, Pose Pose);
 
-public sealed record Vignette(string Id, int Spot, double From, double Until, VignetteWeather Weather, VignetteDays Days, double Chance, double Weight, VignetteRole[] Roles);
+/// <summary>A thing that belongs to a scene, in metres from the spot; Angle is the way its front looks, in radians.</summary>
+public readonly record struct VignetteProp(string Kind, double X, double Y, double Angle = 0);
+
+public sealed record Vignette(string Id, int Spot, double From, double Until, VignetteWeather Weather, VignetteDays Days, double Chance, double Weight, VignetteRole[] Roles)
+{
+    public VignetteProp[] Props { get; init; } = [];
+    /// <summary>Somebody plays here: the screen lets it be heard.</summary>
+    public bool Music { get; init; }
+}
 
 /// <summary>
 /// Small fixed scenes on real places (vignetten.js). Which one is there follows from the day, the hour block
@@ -29,34 +37,99 @@ public static class Vignettes
     public static readonly Vignette[] Catalogue =
     [
         new("picnic_guitar", 0, 12, 21, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,
-            [new(-0.2, 0.9, -1.4, Pose.Music), new(1.2, 1.2, -2.4, Pose.Sit), new(-1.6, 0.4, -0.2, Pose.Drink), new(-0.4, -1.6, 1.3, Pose.Clap), new(3, 0.6, 3.5, Pose.Gesture)]),
+            [new(-0.2, 0.9, -1.4, Pose.Music), new(1.2, 1.2, -2.4, Pose.Sit), new(-1.6, 0.4, -0.2, Pose.Drink), new(-0.4, -1.6, 1.3, Pose.Clap), new(3, 0.6, 3.5, Pose.Gesture)]) { Props = [new("picknickkleed", 0, 0), new("wegwerpbarbecue", 3.4, 1.2, 0.6)], Music = true },
         new("frisbee", 0, 8, 20, VignetteWeather.Dry, VignetteDays.Any, 0.6, 2.5,
             [new(0, 0, 0, Pose.Frisbee), new(-2.4, 1.6, 0.2, Pose.Clap), new(-2.6, -1.2, -0.1, Pose.Talk)]),
         new("pond_feeding", 1, 10, 18.5, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,
             [new(0, -0.8, 0, Pose.Crouch), new(0.6, 0.9, 0.2, Pose.HandsUp), new(-3, 0.2, 0, Pose.Phone), new(-3.4, 1.4, 0.1, Pose.Drink)]),
         new("path_busker", 2, 11, 20.5, VignetteWeather.Dry, VignetteDays.Any, 0.55, 2,
-            [new(0, 0, 0, Pose.Music), new(3.2, -1.2, 2.8, Pose.Clap), new(3.5, 0.9, 3.4, Pose.Photo)]),
+            [new(0, 0, 0, Pose.Music), new(3.2, -1.2, 2.8, Pose.Clap), new(3.5, 0.9, 3.4, Pose.Photo)]) { Props = [new("gitaarkoffer", 0.9, 0, 1.57)], Music = true },
         new("terrace", 3, 11, 23.5, VignetteWeather.Dry, VignetteDays.Any, 0.85, 4,
-            [new(0, -0.62, 1.57, Pose.Sit), new(0, 0.62, -1.57, Pose.Sit), new(0, 2.58, 1.57, Pose.Sit), new(1.6, 1.5, 3.14, Pose.HandOver)]),
+            [new(0, -0.62, 1.57, Pose.Sit), new(0, 0.62, -1.57, Pose.Sit), new(0, 2.58, 1.57, Pose.Sit), new(1.6, 1.5, 3.14, Pose.HandOver)]) { Props = [new("terrastafel", 0, 0), new("terrastafel", 0, 3.2)] },
         new("market_stalls", 3, 8.5, 17, VignetteWeather.Dry, VignetteDays.Market, 0.9, 5,
-            [new(-0.85, -1.6, 0, Pose.Vend), new(1.4, -1.3, 3.14, Pose.Gesture), new(-0.85, 1.6, 0, Pose.HandOver), new(1.3, 1.8, 3.14, Pose.HandOver)]),
+            [new(-0.85, -1.6, 0, Pose.Vend), new(1.4, -1.3, 3.14, Pose.Gesture), new(-0.85, 1.6, 0, Pose.HandOver), new(1.3, 1.8, 3.14, Pose.HandOver)]) { Props = [new("marktkraam", 0, -1.6), new("marktkraam", 0, 1.6)] },
         new("tower_photo", 3, 10, 20.5, VignetteWeather.Any, VignetteDays.Any, 0.55, 1.5,
             [new(0, 0, 0, Pose.Photo), new(1.1, 0.7, -2.5, Pose.HandsUp), new(1.2, -0.6, 2.6, Pose.Gesture)]),
         new("fish_haggle", 4, 9, 17, VignetteWeather.Dry, VignetteDays.Market, 0.9, 4,
-            [new(-0.85, 0, 0, Pose.Vend), new(1.4, -0.4, 3.14, Pose.Gesture), new(1.5, 0.9, 3.34, Pose.HandOver)]),
+            [new(-0.85, 0, 0, Pose.Vend), new(1.4, -0.4, 3.14, Pose.Gesture), new(1.5, 0.9, 3.34, Pose.HandOver)]) { Props = [new("marktkraam", 0, 0)] },
         new("street_group", 5, 20.5, 26, VignetteWeather.Dry, VignetteDays.Any, 0.9, 4,
             [new(1.5, 0, 3.14, Pose.Gesture), new(0.5, 1.4, -1.9, Pose.Drink), new(-1.2, 0.9, -0.6, Pose.Talk), new(-1.2, -0.9, 0.6, Pose.Drink), new(0.5, -1.4, 1.9, Pose.Talk)]),
         new("pub_queue", 5, 21, 26, VignetteWeather.Any, VignetteDays.Weekend, 0.85, 3,
             [new(0, 0, 0, Pose.Phone), new(0.9, 0.1, 0, Pose.Talk), new(1.8, 0, 0, Pose.Gesture), new(2.7, 0.15, 0, Pose.Watch)]),
         new("travellers", 6, 6, 23, VignetteWeather.Dry, VignetteDays.Any, 0.9, 4,
-            [new(0, -0.2, 0, Pose.Watch), new(0.1, 0.9, 0.1, Pose.Phone), new(2.1, 0.6, -0.2, Pose.Call)]),
+            [new(0, -0.2, 0, Pose.Watch), new(0.1, 0.9, 0.1, Pose.Phone), new(2.1, 0.6, -0.2, Pose.Call)]) { Props = [new("koffer", 0.3, -0.5, 0.2), new("koffer", 0.4, 1.2, 0.6), new("koffer", 2.4, 0.2)] },
         new("shelter_from_rain", 6, 6, 24, VignetteWeather.Rain, VignetteDays.Any, 1, 6,
-            [new(1.1, 0, 3.14, Pose.Phone), new(0, 1.1, -1.57, Pose.Watch), new(-1.1, 0, 0, Pose.Talk)]),
+            [new(1.1, 0, 3.14, Pose.Phone), new(0, 1.1, -1.57, Pose.Watch), new(-1.1, 0, 0, Pose.Talk)]) { Props = [new("koffer", 0.5, 0.2, 0.3)] },
         new("boat_watchers", 7, 10, 18, VignetteWeather.Dry, VignetteDays.Any, 0.75, 3,
             [new(0, -1.1, 0, Pose.Photo), new(0.1, 0.1, 0.1, Pose.Gesture), new(-0.1, 1.2, -0.1, Pose.Talk)]),
         new("venue_queue", 8, 19, 24, VignetteWeather.Any, VignetteDays.Weekend, 0.85, 3,
-            [new(0, 0.1, 0, Pose.Phone), new(0.9, 0, 0, Pose.Talk), new(1.8, 0.2, 0, Pose.Gesture), new(2.7, 0, 0, Pose.Drink)]),
+            [new(0, 0.1, 0, Pose.Phone), new(0.9, 0, 0, Pose.Talk), new(1.8, 0.2, 0, Pose.Gesture), new(2.7, 0, 0, Pose.Drink)]) { Props = [new("paaltje", -0.8, 0), new("paaltje", 3.4, 0)] },
+        // the park
+        new("reading_blanket", 0, 11, 19, VignetteWeather.Dry, VignetteDays.Any, 0.65, 2,
+            [new(0.2, 0.2, 0.7, Pose.Read), new(-1.3, 1.0, -0.66, Pose.Drink), new(5.5, -3, 2.74, Pose.None)]) { Props = [new("picknickkleed", 0, 0, 0.4)] },
+        new("barbecue_friends", 0, 15.5, 22, VignetteWeather.Dry, VignetteDays.Any, 0.55, 2,
+            [new(1.47, 0.62, -2.74, Pose.Gesture), new(0.06, 1.6, -1.53, Pose.Drink), new(-1.45, 0.68, -0.44, Pose.Eat), new(-1.0, -1.25, 0.9, Pose.Talk), new(0.75, -1.41, 2.06, Pose.Drink)]) { Props = [new("wegwerpbarbecue", 0, 0)] },
+        new("pond_couple", 1, 16, 22, VignetteWeather.Dry, VignetteDays.Any, 0.5, 1.5,
+            [new(0, -0.35, 0, Pose.Sit), new(0, 0.35, 0, Pose.Sit)]) { Props = [new("bank", 0, 0)] },
+        new("path_bench", 2, 9, 20, VignetteWeather.Dry, VignetteDays.Any, 0.55, 2,
+            [new(0, -0.4, 0, Pose.Sit), new(0, 0.4, 0.15, Pose.Sit), new(2.2, 1.5, 2.54, Pose.Call)]) { Props = [new("bank", 0, 0)] },
+        // the two market squares
+        new("croquette_break", 3, 11.5, 14, VignetteWeather.Dry, VignetteDays.Workday, 0.8, 3,
+            [new(1.4, -0.5, 2.84, Pose.Eat), new(1.5, 0.6, -2.84, Pose.Eat), new(2.5, 0, 3.14, Pose.Gesture)]) { Props = [new("bank", 0, 0)] },
+        new("square_busker", 3, 10, 21, VignetteWeather.Dry, VignetteDays.Any, 0.5, 2,
+            [new(0, 0, 0, Pose.Music), new(3.0, -1.6, 2.64, Pose.Clap), new(3.4, 0.2, 3.14, Pose.Photo), new(3.0, 1.9, -2.64, Pose.Talk), new(4.4, -0.6, 3.14, Pose.HandsUp)])
+            { Props = [new("gitaarkoffer", 0.9, 0, 1.57)], Music = true },
+        new("stall_snack", 4, 11, 17.5, VignetteWeather.Dry, VignetteDays.Any, 0.6, 2,
+            [new(-0.85, 0, 0, Pose.Vend), new(1.5, -0.7, 2.94, Pose.Eat), new(1.6, 0.3, -3.04, Pose.Eat), new(2.6, 0.8, -2.64, Pose.Drink)]) { Props = [new("marktkraam", 0, 0)] },
+        // the Poelestraat
+        new("bike_pair", 5, 19, 26, VignetteWeather.Dry, VignetteDays.Any, 0.55, 2,
+            [new(0.1, -0.1, -0.8, Pose.Talk), new(-0.7, 0.5, -2.4, Pose.Drink)]) { Props = [new("fiets", 0, 0)] },
+        new("street_singer", 5, 19, 24.5, VignetteWeather.Dry, VignetteDays.Any, 0.5, 2,
+            [new(0, 0, 0, Pose.Music), new(0.2, 1.1, -0.2, Pose.Sing), new(3.2, 0, 3.14, Pose.Clap), new(3.6, 1.4, -2.74, Pose.HandsUp)])
+            { Props = [new("gitaarkoffer", 1.0, 0.1, 1.57)], Music = true },
+        // the station and the quay
+        new("bike_crates", 6, 7, 19.5, VignetteWeather.Dry, VignetteDays.Any, 0.65, 2.5,
+            [new(0.9, -1.3, 3.14, Pose.Crouch), new(0.8, 1.5, 3.14, Pose.Talk), new(2.6, 0, 3.14, Pose.Gesture)])
+            { Props = [new("fiets", 0, -1, 1.57), new("fietskrat", 1.4, -1.3), new("fiets", 0, 1, 1.57), new("fietskrat", 1.3, 1.5, 0.3)] },
+        new("quay_picnic", 7, 12, 20, VignetteWeather.Dry, VignetteDays.Any, 0.5, 2,
+            [new(0, -0.5, 0, Pose.Sit), new(0, 0.5, 0, Pose.Eat), new(-3.5, 0, 0.2, Pose.Drink)]),
     ];
+
+    /// <summary>The Oosterpoort spot, where the band plays.</summary>
+    public const int ConcertSpot = 8;
+    /// <summary>The number of the concert, one past the catalogue.</summary>
+    public static int ConcertIndex => Catalogue.Length;
+    public const int Band = 4, Audience = 44;
+
+    /// <summary>Fridays and Saturdays from half past eight, and now and then another evening.</summary>
+    public static bool Concert(int day, double hour)
+    {
+        var h = Rhythm.Normalise(hour);
+        return h >= 20.5 && (Rhythm.EffectiveWeekday(h, day) is 5 or 6 || Roll(day, ConcertSpot, 0, 3) < 0.15);
+    }
+
+    /// <summary>The scene with this number on a game day.</summary>
+    public static Vignette Scene(int index, int day) => index < Catalogue.Length ? Catalogue[index] : ConcertScene(day);
+
+    // the band on its stage and the crowd in rows that widen towards the back (x towards the crowd)
+    private static Vignette ConcertScene(int day)
+    {
+        var audience = (int)Math.Round(Audience * (0.7 + 0.3 * Roll(day, ConcertSpot, 0, 4)));
+        var roles = new List<VignetteRole>(Band + audience)
+        {
+            new(0, 0, 0, Pose.Sing), new(0, -1.8, 0, Pose.Music), new(0, 1.8, 0, Pose.Music), new(-1.6, 0, 0, Pose.Gesture),
+        };
+        for (int i = 0, row = 0, inRow = 0, perRow = 7; i < audience; i++, inRow++)
+        {
+            if (inRow >= perRow) (row, inRow, perRow) = (row + 1, 0, perRow + 1);
+            var u = inRow / (double)(perRow - 1) - 0.5;
+            var roll = Roll(day, i, row, 5);
+            var pose = roll < 0.4 ? Pose.HandsUp : roll < 0.7 || row == 0 ? Pose.Clap : Pose.Music;
+            roles.Add(new(4.5 + row * 1.15, u * (1 + perRow * 0.62) * 2 + (Roll(day, i, row, 6) - 0.5) * 0.35, Math.PI, pose));
+        }
+        return new("concert", ConcertSpot, 20.5, 24, VignetteWeather.Any, VignetteDays.Any, 1, 1, [.. roles])
+            { Props = [new("podium", -0.6, 0)], Music = true };
+    }
 
     private static (string, double, double) Spot(string id, double lat, double lon)
     {
