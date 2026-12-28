@@ -70,7 +70,7 @@ public static class Busyness
             return f;
         }
         if (o.Sunny && o.Hour is >= 10 and < 22)
-            f *= place switch { PlaceKind.Centre => 1.3, PlaceKind.Park => 1.4, PlaceKind.Town => 1.15, PlaceKind.Station => 1.05, _ => 1.1 };
+            f *= place switch { PlaceKind.Centre => 3.5, PlaceKind.Park => 1.4, PlaceKind.Town => 1.15, PlaceKind.Station => 1.05, _ => 1.1 };
         // at midday in a heatwave the streets empty towards the water
         if (o.Heat && o.Hour is >= 12 and < 17 && place is PlaceKind.Centre or PlaceKind.Town or PlaceKind.Village) f *= 0.85;
         if (Rush(o)) f *= place switch { PlaceKind.Station => 1.7, PlaceKind.Town => 1.2, PlaceKind.Centre => 1.1, _ => 1 };

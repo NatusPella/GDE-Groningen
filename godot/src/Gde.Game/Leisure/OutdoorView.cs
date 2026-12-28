@@ -14,11 +14,13 @@ namespace Gde.Game.Leisure;
 /// of the passers-by and the vehicles, with their instancing and levels of detail; the things on the ground are a
 /// handful of multimeshes; only the dogs and horses nearby have a node of their own. Every screen works this out for
 /// itself from the shared clock and sky.
+/// The hook for clothing is <see cref="Outdoor.Wear"/>: a wardrobe by age and weather only has to give the styles
+/// for Swim and Sport (and may take Street too); the simulation knows nothing of garments.
 /// </summary>
 public partial class OutdoorView : Node3D
 {
     private const long First = 1L << 50;
-    private const int MaxProps = 96, Outfits = 16;
+    private const int MaxProps = 96, Outfits = 12;
     private const float SitDrop = 0.14f;
 
     private readonly OutdoorLife _life;

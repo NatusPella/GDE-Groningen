@@ -165,7 +165,7 @@ public sealed class OutdoorLife(OutdoorData data)
             }
         // one cart per lake, at its first beach place
         if (o.TempC >= 23 && o.Rain < 0.05 && o.Hour is >= 11 and < 20 && first)
-            Cart(index, spot.X - ux * 8 - uy * 6, spot.Y - uy * 8 + ux * 6, spot.Heading, o, into);
+            Cart(index, spot.X - ux * 8 - uy * 6, spot.Y - uy * 8 + ux * 6, spot.Heading, true, o, into);
         // anglers come early and late, when the sunbathers are elsewhere
         if (o.Hour is >= 6 and < 10 or >= 18 and < 22 && o.Rain < 0.3 && Roll(o.Day, index, 20) < 0.3 && into.People.Count < MaxPeople)
         {
@@ -175,7 +175,7 @@ public sealed class OutdoorLife(OutdoorData data)
         }
     }
 
-    private static void Cart(int index, double x, double y, double facing, in Outing o, OutdoorFrame into)
+    private static void Cart(int index, double x, double y, double facing, bool beach, in Outing o, OutdoorFrame into)
     {
         double ux = Math.Cos(facing), uy = Math.Sin(facing);
         var id = 160_000L + index * 8;
@@ -186,7 +186,7 @@ public sealed class OutdoorLife(OutdoorData data)
         var queue = 1 + (int)(Roll(o.Day * 24 + (int)o.Hour, index, 21) * (o.TempC - 22));
         for (var q = 0; q < Math.Min(queue, 6) && into.People.Count < MaxPeople; q++)
             into.People.Add(new Outdoor(id + 1 + q, x + ux * (1.1 + q * 0.75), y + uy * (1.1 + q * 0.75), facing + Math.PI, 0,
-                q == 0 ? Doing.Eat : q % 3 == 2 ? Doing.Phone : Doing.Stand, o.TempC >= 26 && q % 2 == 0 ? Wear.Swim : Wear.Street, Seed(id + 1 + q)));
+                q == 0 ? Doing.Eat : q % 3 == 2 ? Doing.Phone : Doing.Stand, beach && o.TempC >= 26 && q % 2 == 0 ? Wear.Swim : Wear.Street, Seed(id + 1 + q)));
     }
 
     // ------------------------------------------------------------- park
@@ -198,7 +198,7 @@ public sealed class OutdoorLife(OutdoorData data)
         var facing = Roll(o.Day, key, 4) * Math.Tau;
         var colour = (int)(Roll(o.Day, key, 7) * 1000);
         var cart = o.TempC >= 24 && o.Rain < 0.05 && o.Hour is >= 11 and < 20 && first;
-        if (cart) Cart(index, spot.X, spot.Y, facing, o, into);
+        if (cart) Cart(index, spot.X, spot.Y, facing, false, o, into);
         if (cart || !Here(o.Day, key, o, ParkShare(o), 8.5, 10, 3.5)) return;
         var kind = Roll(o.Day, key, 6);
         var heat = o.TempC >= 25 ? Wear.Swim : Wear.Street;

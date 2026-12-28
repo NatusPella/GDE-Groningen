@@ -17,6 +17,8 @@ namespace Gde.Game;
 /// --figures=file.png draws the sheet of Tammo and Tessa (Main.Figures.cs);
 /// --goto=x,y drives the route there by itself; --hud shows the HUD without input; --no-films finishes story scenes unseen;
 /// --face=x,y turns the camera that way, --fov=degrees zooms, --pitch=radians tilts, --close-crossings keeps every level crossing shut;
+/// --day=n the calendar day, --clock=h sets the clock after the start, --weather=kind holds the sky, --watch=a mount, dog,
+/// doing or prop follows the first such thing of the outdoor life;
 /// --riders=dir the sheets of the riders and the beards and the time of a crowd of cyclists (Main.Riders.cs).
 /// </summary>
 public partial class Main
@@ -75,6 +77,9 @@ public partial class Main
         _presses.Sort((a, b) => a.At.CompareTo(b.At));
         static double[]? Triple(string? text) => text?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
         (_eye, _look) = (Triple(args.GetValueOrDefault("--eye")), Triple(args.GetValueOrDefault("--look")));
+        _watch = args.GetValueOrDefault("--watch");
+        _noOutdoor = args.ContainsKey("--no-outdoor");
+        _clockStage = args.TryGetValue("--clock", out var clock) ? double.Parse(clock, CultureInfo.InvariantCulture) : null;
         _opens.AddRange(Gde.Ui.ShotArguments.Opens(args.GetValueOrDefault("--open")));
     }
 
@@ -83,6 +88,10 @@ public partial class Main
         if (args.TryGetValue("--yaw", out var yaw)) _cameraYaw = double.Parse(yaw, CultureInfo.InvariantCulture);
         if (args.TryGetValue("--hour", out var hour))
             _session.Simulation.Enqueue(new ProposeTimeSkipCommand(Me, SkipKind.Wait, double.Parse(hour, CultureInfo.InvariantCulture)));
+        if (args.TryGetValue("--day", out var day))
+            _session.Clock.ImportDay(int.Parse(day, CultureInfo.InvariantCulture), new Gde.Core.SimContext(_session.Simulation));
+        if (args.TryGetValue("--weather", out var sky))
+            _session.Weather.Forced = Enum.Parse<WeatherKind>(sky, true);
         // to look at something from a chosen side: the direction of the camera as x,y of the map, its lens and its tilt
         if (ArgumentPosition(args, "--face") is { } face) _cameraYaw = Math.Atan2(face.X, face.Y);
         if (args.TryGetValue("--fov", out var fov)) _fov = float.Parse(fov, CultureInfo.InvariantCulture);
@@ -98,8 +107,39 @@ public partial class Main
         }
     }
 
+    private string? _watch;
+    // for measuring what the outdoor life costs
+    private bool _noOutdoor;
+    private double? _clockStage;
+
+    // stands next to the first of a kind of outdoor figure and looks at it
+    private void Watch()
+    {
+        if (_watch is null || _clockStage is not null || _elapsed < 5 || _outdoor?.Current is not { } frame) return;
+        (double X, double Y, double Heading)? found = null;
+        foreach (var r in frame.Riders)
+            if (r.Mount.ToString().Equals(_watch, StringComparison.OrdinalIgnoreCase)) { found = (r.X, r.Y, r.Heading); break; }
+        if (_watch == "dog" && frame.Dogs.Count > 0) found = (frame.Dogs[0].X, frame.Dogs[0].Y, frame.Dogs[0].Heading);
+        foreach (var p in frame.People)
+            if (found is null && p.Doing.ToString().Equals(_watch, StringComparison.OrdinalIgnoreCase)) found = (p.X, p.Y, p.Heading);
+        foreach (var p in frame.Props)
+            if (found is null && p.Kind.ToString().Equals(_watch, StringComparison.OrdinalIgnoreCase)) found = (p.X, p.Y, p.Heading);
+        if (found is not var (x, y, heading)) return;
+        var (dx, dy) = (Math.Cos(heading), Math.Sin(heading));
+        _cam = [x + dx * 6 - dy * 4, y + dy * 6 + dx * 4, 2.2, Math.Atan2(-dx * 6 + dy * 4, -dy * 6 - dx * 4) * 180 / Math.PI, 12];
+    }
+
+    private bool Staged(double hour)
+    {
+        _session.Clock.StageHour(hour);
+        return true;
+    }
+
     private void RunTest()
     {
+        // a set time for a picture, once the game has started and set its own
+        if (_clockStage is { } staged && _elapsed > 3) (_clockStage, _) = (null, Staged(staged));
+        Watch();
         if (_eye is { } eye && _look is { } seen)
         {
             if (_closeUp is null) AddChild(_closeUp = new Camera3D { Fov = 55 });
@@ -143,7 +183,7 @@ public partial class Main
         if (_shots is null || _shot >= _shotAt.Length || _elapsed < _shotAt[_shot]) return;
         Directory.CreateDirectory(_shots);
         GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots, $"shot-{_shot}.png"));
-        GD.Print($"shot {_shot} at {_elapsed:0} s: {FocusX:0},{FocusY:0} h {FocusZ:0.0}, {Engine.GetFramesPerSecond()} fps, {_streamer.LoadedTiles} tiles, {_session.Clock.Hour:0.0} h");
+        GD.Print($"shot {_shot} at {_elapsed:0} s: {FocusX:0},{FocusY:0} h {FocusZ:0.0}, {Engine.GetFramesPerSecond()} fps, {_streamer.LoadedTiles} tiles, {_session.Clock.Hour:0.0} h, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} draws, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1000:0}k triangles, {_session.Pedestrians?.Count} walkers (target {_session.Pedestrians?.CrowdTarget(FocusX, FocusY, 1)}), outdoor {_outdoor?.Current.People.Count} on foot {_outdoor?.Current.Riders.Count} riding");
         if (++_shot >= _shotAt.Length) Quit();
     }
 

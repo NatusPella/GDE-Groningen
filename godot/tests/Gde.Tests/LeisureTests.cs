@@ -113,11 +113,25 @@ public static class LeisureTests
         Check.That(bytes < 1000, $"{bytes} bytes");
     }
 
+    // what a full beach on a hot day costs a screen
+    private static void Cost(OutdoorData data)
+    {
+        var life = new OutdoorLife(data);
+        var frame = new OutdoorFrame();
+        var sky = Sunny(14, 30);
+        Func<double, double, Outing> at = (_, _) => sky;
+        for (var i = 0; i < 2000; i++) life.Sample(at, i * 0.7, 150, 3500, frame);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (var i = 0; i < 2000; i++) life.Sample(at, i * 0.7, 150, 3500, frame);
+        Console.WriteLine($"  outdoor life: {watch.Elapsed.TotalMilliseconds / 2000:0.000} ms per sample, {frame.People.Count} on foot, {frame.Riders.Count} riding, {frame.Props.Count} things");
+    }
+
     [Test]
     public static void TheRealSpotsStillLieOnTheShoreAndOnOpenGround()
     {
         var directory = Check.World();
         var data = OutdoorData.Load(Spots());
+        Cost(data);
         foreach (var spot in data.Spots)
         {
             var terrain = TerrainWorld.Open(directory);

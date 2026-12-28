@@ -38,7 +38,7 @@ public partial class Main
     private Leisure.OutdoorView? _outdoor;
     private double OutdoorSeconds => Gde.Leisure.OutdoorLife.Seconds(_session.Clock.Day, _session.Clock.DaySeconds);
 
-    private bool OutdoorHidden(WorldPos at, double reach) => InFilm(at, reach) || _session.InHall(at.X, at.Y);
+    private bool OutdoorHidden(WorldPos at, double reach) => _noOutdoor || InFilm(at, reach) || _session.InHall(at.X, at.Y);
     private double _thunderIn = -1, _thunderDistance;
     private bool _fixedEdges;
 
