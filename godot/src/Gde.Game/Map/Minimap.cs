@@ -112,6 +112,7 @@ public partial class Minimap : Control
         PaintSites(canvas);
         if (_state.Layers.On("borders")) PaintBorders(canvas);
         MapOverlay.MissionLine(canvas, _view, _state.MissionPoints, _state.MissionFrom);
+        MapOverlay.Mission(canvas, _view, _state.Mission, 32);
         foreach (var (where, _) in _state.Markers)
         {
             if (!_state.Layers.On("bijbaan")) break;
@@ -190,7 +191,7 @@ public partial class Minimap : Control
             return true;
         }
         foreach (var pin in _state.Pins)
-            if (_state.Layers.On(pin.Layer) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
+            if (_state.Layers.On(MapIcons.Toggle(pin.Layer)) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
         if (_state.Sites is not { } sites) return;
         var reach = Side / _view.Scale;
         var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Test, false, _sites);

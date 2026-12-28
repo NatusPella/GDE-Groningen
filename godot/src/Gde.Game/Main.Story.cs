@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Map;
 using Gde.Game.Story;
 using Gde.Story;
 using Godot;
@@ -17,6 +18,7 @@ public partial class Main
     private void SetupStory()
     {
         AddChild(_stage = new StoryStage(_session, Me));
+        MapIcons.MissionSigns = _session.StoryContent.Layers.Icons;
         SetupTalk();
         var data = GamePaths.DataSource();
         AddChild(_credits = new CreditsRoll(data, Translate));
@@ -32,7 +34,9 @@ public partial class Main
 
     private CreditsRoll _credits = null!;
     private SideStoriesView _sideStories = null!;
-    private bool _creditsDue;
+    private bool _creditsDue, _failWaits;
+    // per session and per screen, like the JavaScript game: the same joke once
+    private readonly HashSet<string> _failTalked = [];
 
     private void ShowSideStories()
     {
@@ -81,6 +85,11 @@ public partial class Main
         var seconds = Guest ? GetProcessDeltaTime() : Simulation.TickSeconds;
         TalkTick(seconds);
         ReturnTick(seconds);
+        if (_failWaits && !(_director?.Playing ?? false))
+        {
+            _failWaits = false;
+            Open(_failPages);
+        }
         // the credits wait for the films of the ending
         if (_creditsDue && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false))
         {
@@ -133,7 +142,14 @@ public partial class Main
         else if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))
         {
             (_failPages.Step, _failPages.Reason) = (failed.Step, failed.Reason);
-            Open(_failPages);
+            // the first time the two have something to say about it; the card comes after that
+            var scene = Gde.Story.StoryLayers.FailScene(failed.Step);
+            if (_director is not null && !_noFilms && _session.StoryContent.Scene(scene) is not null && _failTalked.Add(scene))
+            {
+                Handle(new SceneCued(Me, scene));
+                _failWaits = true;
+            }
+            else Open(_failPages);
         }
     }
 }

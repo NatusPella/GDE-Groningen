@@ -9,6 +9,8 @@ public sealed partial class MapState
     /// <summary>The points of the running mission stage, and the first one still to do.</summary>
     public readonly List<Gde.World.Point> MissionPoints = [];
     public int MissionFrom;
+    /// <summary>The layer of the running mission.</summary>
+    public readonly Gde.Story.MissionMap Mission = new();
     /// <summary>Borders of the neighbourhoods, filled once.</summary>
     public readonly List<MapBorder> Borders = [];
     /// <summary>The next turns of the route.</summary>
