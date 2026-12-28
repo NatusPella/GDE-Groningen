@@ -7,7 +7,7 @@ namespace Gde.Game;
 /// Plays the game with a controller, from the command line: --pad=file runs a script of real joypad events through
 /// Input.ParseInputEvent; --pad-shots=dir keeps the pictures. The mouse is never taken during such a run.
 /// Lines: "until ready|title", "wait s", "tap button [times]", "hold button|lt|rt s", "down button", "up button",
-/// "stick l|r x y s", "open screen" (as --open, only to set up a situation), "focus", "state", "expect text",
+/// "stick l|r x y s", "layout name", "open screen" (as --open, only to set up a situation), "focus", "state", "code", "expect text",
 /// "shot name", "quit". A line that does not come true is printed as "pad FAIL" and counted.
 /// </summary>
 public partial class Main
@@ -89,7 +89,14 @@ public partial class Main
                     });
                     break;
                 case "open": main.OpenScreen(rest); _wait = Gap; break;
+                // "layout shapes": the glyphs of another pad, as the setting does
+                case "layout":
+                    Controls.GameInput.Shared.Profile.Options.Layout = Enum.Parse<Controls.PadLayout>(parts[1], true);
+                    Controls.GameInput.Shared.Apply();
+                    break;
                 case "focus": Focus(); break;
+                // the room code of a hosted game, for a script that joins it
+                case "code": GD.Print($"pad code {main._lan?.RoomCode} {main._lan?.Role}"); break;
                 case "state": main.PrintState(""); GD.Print("pad " + State()); break;
                 // something on screen is in hand, so the pad has somewhere to go from
                 case "expect" when rest == "focus":

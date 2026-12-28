@@ -320,7 +320,8 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     {
         AddChild(Back(T("multiplayer.join")));
         AddChild(Field("multiplayer.page.name", _name, 24, t => _name = t));
-        AddChild(Field("multiplayer.code", _code, 11, t => _code = t));
+        var code = Field("multiplayer.code", _code, 11, t => _code = t);
+        AddChild(code);
         if (_byAddress) AddChild(Field("multiplayer.page.address", _address, 40, t => _address = t));
         var go = Named(UiKit.Knob("users-three", T("multiplayer.join.go"), () =>
         {
@@ -335,6 +336,9 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         buttons.AddChild(Named(UiKit.Knob("map-pin", T(_byAddress ? "multiplayer.join.code_only" : "multiplayer.join_address"), () => _byAddress = !_byAddress), "address"));
         AddChild(buttons);
         AddChild(Fine("shield", T("multiplayer.ip_line")));
+        // down from the code, or done on the keyboard, is joining and not the button beside it
+        if (!_byAddress) code.FocusNeighborBottom = code.GetPathTo(go);
+        code.TextSubmitted += _ => go.EmitSignal(BaseButton.SignalName.Pressed);
     }
 
     // nothing over the internet before the player said yes (constitution 4a)
