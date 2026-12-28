@@ -12,6 +12,10 @@ public partial class CockpitView : Node3D
 {
     private Node3D _cabin = null!, _wheel = null!;
     private MeshInstance3D _bonnet = null!;
+    // the back seat, the shelf and what lies on the seat beside the driver
+    private readonly StandardMaterial3D _cover = new() { Roughness = 0.9f };
+    private readonly StandardMaterial3D _stuff = new() { Roughness = 0.9f };
+    private MeshInstance3D _clutter = null!;
     private readonly StandardMaterial3D _paint = new() { Roughness = 0.45f };
     private SpotLight3D _beam = null!;
     private MeshInstance3D _pool = null!;
@@ -115,8 +119,13 @@ public partial class CockpitView : Node3D
         Part(new Vector3(2.6f, 0.04f, 1.95f), new Vector3(0.38f, 0.49f, 0.36f), lining);
         Part(new Vector3(2.6f, 0.05f, 2.35f), new Vector3(0.38f, -0.99f, 0.15f), dark);
         Part(new Vector3(2.6f, 0.62f, 0.05f), new Vector3(0.38f, -0.68f, -0.99f), dark);
-        Part(new Vector3(2.55f, 0.16f, 0.45f), new Vector3(0.38f, -0.76f, 0.9f), card);
-        Part(new Vector3(2.55f, 0.6f, 0.12f), new Vector3(0.38f, -0.5f, 1.2f), card);
+        Part(new Vector3(2.55f, 0.16f, 0.45f), new Vector3(0.38f, -0.76f, 0.9f), _cover);
+        Part(new Vector3(2.55f, 0.6f, 0.12f), new Vector3(0.38f, -0.5f, 1.2f), _cover);
+        _cabin.AddChild(_clutter = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.36f, 0.2f, 0.3f) }, Position = new Vector3(0.8f, -0.66f, -0.25f),
+            MaterialOverride = _stuff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false,
+        });
         Part(new Vector3(2.6f, 0.04f, 0.16f), new Vector3(0.38f, -0.31f, 1.28f), trim);
     }
 
@@ -137,6 +146,15 @@ public partial class CockpitView : Node3D
         VehicleFamily.Motorcycle or VehicleFamily.Scooter or VehicleFamily.Bicycle => (0.1f, 0, 1.55f),
         _ => (0.1f, 0.38f, 1.22f),
     };
+
+    /// <summary>The cover and the clutter of the car one sits in: the same as seen from outside.</summary>
+    public void Upholster(long vehicle)
+    {
+        var (cover, clutter) = Gde.Ui.Upholstery.Of(vehicle);
+        _cover.AlbedoColor = new Color((Gde.Ui.Upholstery.Covers[cover] << 8) | 0xff);
+        _clutter.Visible = clutter != Gde.Ui.Clutter.None;
+        _stuff.AlbedoColor = clutter == Gde.Ui.Clutter.Bag ? new Color(0.45f, 0.2f, 0.16f) : clutter == Gde.Ui.Clutter.Coat ? new Color(0.18f, 0.28f, 0.45f) : new Color(0.55f, 0.42f, 0.24f);
+    }
 
     /// <summary>The cabin round the eye of the driver, turned with the vehicle; null when the view is not from inside.</summary>
     public void Cabin((Vector3 At, double Heading, VehicleSpec Spec, Color Paint, double Steer)? seat)

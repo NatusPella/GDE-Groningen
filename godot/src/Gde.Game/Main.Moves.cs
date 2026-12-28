@@ -255,6 +255,7 @@ public partial class Main
         _cockpit.Cabin(!filming && seat is not null && CockpitView.HasCabin(seat.Spec)
             ? (CabinEye(seat), _heading, seat.Spec, seat.Spec.Id == "mug" && seat.Paint == 0 ? OwnPaint : Models.PaintOf(seat), seat.Steer) : null);
         var lamps = mine is { Wrecked: false } && mine.Spec.Family is not (VehicleFamily.Bicycle or VehicleFamily.Boat or VehicleFamily.Trailer);
+        if (seat is not null) _cockpit.Upholster(seat.Id.Value);
         _cockpit.Beam(lamps && (_session.Clock.Night > 0.3 || mine!.HighBeam), mine?.HighBeam ?? false,
             // from the nose, not from inside: it would light the cabin
             _car.Position + new Vector3((float)Math.Sin(_heading), 0, (float)Math.Cos(_heading)) * (float)((mine?.Spec.Length ?? 0) / 2 + 0.1), _heading);

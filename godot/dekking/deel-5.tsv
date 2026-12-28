@@ -365,8 +365,8 @@ game/js/vliegbasis.js	Vlieglessen en beoordeling	csharp	godot/src/Gde.Simulation
 game/js/vliegschool.js	Vliegschool in de wereld	csharp	godot/src/Gde.Game/Craft/FlightSchoolSystem.cs:FlightSchoolSystem		
 game/js/vliegschoolrules.js	Vlieglessen en beoordeling	csharp	godot/src/Gde.Simulation/Activities/Rules/LessonRun.cs:LessonRun godot/src/Gde.Game/Craft/Lesson.cs		
 game/js/vluchtroute.js	Schrikkende voetganger vlucht via de stoep	csharp	godot/src/Gde.Simulation/Pedestrians/PedestrianSystem.Movement.cs:Away		
-game/js/voertuigbediening.js	Stuur, ploeg en aftakas zichtbaar bedienen	ontbreekt		Geen meedraaiend stuur of werktuigbediening (S)	
-game/js/voertuigbekleding.js	Rondslingerende spullen en bekleding in voertuigen	ontbreekt		Niet gevonden (S)	
+game/js/voertuigbediening.js	Stuur, ploeg en aftakas zichtbaar bedienen	csharp	godot/src/Gde.Game/Driving/TractorGearView.cs:TractorGearView godot/src/Gde.Game/VehicleModels/LightShapes.cs:Bicycle		
+game/js/voertuigbekleding.js	Rondslingerende spullen en bekleding in voertuigen	csharp	godot/src/Gde.Game/Ui/Logic/Upholstery.cs:Upholstery godot/src/Gde.Game/VehicleModels/TrafficInsides.cs:TrafficInsides		
 game/js/voertuigglas.js	Doorzichtige autoruiten	godot	godot/src/Gde.Game/VehicleModels/vehicle_glass.gdshader	Doorzichtige ruiten overdag, dicht in de nacht	
 game/js/voertuigwissel.js	Snel wisselen van voertuig met de controller	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Swap.cs:SwapVehicle		
 game/js/voetbal.js	Voetbalwedstrijd in de Euroborg	csharp	godot/src/Gde.Simulation/Football/FootballArena.cs:FootballArena godot/src/Gde.Game/Activities/Stage/FootballStage.cs:FootballStage		
