@@ -78,7 +78,7 @@ public partial class Main
         _audio?.PlaySfx("camera_sluiter");
         _hud?.SetMenu(false);
         _wheel.Cancel();
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        MouseGrab.Capture();
         _photo.Enter(_camera);
     }
 
