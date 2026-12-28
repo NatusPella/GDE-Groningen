@@ -10,7 +10,7 @@ name: Klein
 
 on:
   push:
-    branches-ignore: [main, 'ci/integratie', 'ci/release-proef', 'ci/zware-audits']
+    branches-ignore: [main, 'ci/integratie', 'ci/release-proef', 'ci/zware-audits', 'godot/**']
   workflow_dispatch:
 
 permissions:
