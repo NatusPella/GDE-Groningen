@@ -62,6 +62,12 @@ public sealed partial class VignetteView : Node3D
             root.AddChild(node);
             if (prop.Kind == "wegwerpbarbecue") node.AddChild(Smoke());
         }
+        if (scene.Bird && scene.Roles is [var feeder, ..])
+        {
+            var bird = new BirdNode();
+            bird.Position = new Vector3((float)(feeder.X + 4 * Math.Cos(feeder.Heading)), 0, (float)(feeder.Y + 4 * Math.Sin(feeder.Heading)));
+            root.AddChild(bird);
+        }
         var concert = scene.Id == "concert";
         if (concert) root.AddChild(new ConcertLight());
         if (scene.Music)
@@ -75,6 +81,39 @@ public sealed partial class VignetteView : Node3D
             root.AddChild(player);
         }
         return root;
+    }
+
+    // a small dark bird of two flapping wings on the flight of the scene
+    private sealed partial class BirdNode : Node3D
+    {
+        private readonly Node3D _body = new();
+        private readonly MeshInstance3D[] _wings = new MeshInstance3D[2];
+        private double _time;
+
+        public override void _Ready()
+        {
+            var feathers = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.17f, 0.2f) };
+            AddChild(_body);
+            _body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.1f, 0.09f, 0.3f), Material = feathers } });
+            for (var i = 0; i < 2; i++)
+                _body.AddChild(_wings[i] = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.34f, 0.015f, 0.14f), Material = feathers } });
+        }
+
+        public override void _Process(double delta)
+        {
+            _time += delta;
+            var (x, height, y) = Vignettes.BirdFlight(_time);
+            var (ax, _, ay) = Vignettes.BirdFlight(_time + 0.1);
+            _body.Position = new Vector3((float)x, (float)Math.Max(0.05, height), (float)y);
+            _body.Rotation = new Vector3(0, (float)Math.Atan2(ax - x, ay - y), 0);
+            var flap = (float)Math.Sin(_time * 11) * 0.5f;
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i == 0 ? -1 : 1;
+                _wings[i].Rotation = new Vector3(0, 0, side * flap);
+                _wings[i].Position = new Vector3(side * 0.2f * MathF.Cos(flap), 0.2f * MathF.Sin(flap), 0);
+            }
+        }
     }
 
     private static CpuParticles3D Smoke() => new()
