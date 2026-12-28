@@ -17,10 +17,28 @@ map moet uitpakken. ADR 0058 liet het spel alleen melden dat er iets nieuws is.
 ## Besluit
 
 **Wat hij doet.** De launcher (`GDE Groningen Launcher`, een eigen klein Godot-programma; de logica in `Gde.Launcher`
-zonder engine) toont de versies van de releases van dit project (vanaf 0.75.0), met "Nieuwste" als standaard die blijft
+zonder engine) toont de versies van de releases van dit project (vanaf 0.75.0, en daarnaast de oude, zie hieronder), met "Nieuwste" als standaard die blijft
 meelopen. Versies staan naast elkaar in de eigen map van de gebruiker (geen beheerdersrechten) en zijn per stuk te
 verwijderen. Hij downloadt alleen na een klik. Bij het openen haalt hij de versielijst op (een uitzetter staat in beeld);
 zonder verbinding start hij wat er al staat.
+
+**Oude versies (JavaScript)** (eigenaar, 28-12, vervangt de eerdere afwijzing). De launcher biedt op Windows en Linux
+ook de releases vanaf 0.60.2 aan die een `-windows.zip` of `-linux.tar.gz` en `SHA256SUMS.txt` hebben (Windows: vanaf
+0.71.0). "Nieuwste" kiest er nooit een; de speler kiest hem zelf.
+
+- Voor de eerste start van elke oude versie een waarschuwing: geen updates, geen samen spelen met de Godot-versies, eigen
+  kopie van de savegames.
+- Voor elke start een back-up van het Electron-profiel (`%APPDATA%/GDE Groningen`, `~/Library/Application Support/...`,
+  `~/.config/...`), zonder caches, in de map van de launcher; de tien nieuwste blijven. Terugzetten kan vanuit de
+  launcher: eerst een back-up van wat er staat, en niet terwijl het spel draait.
+- Elke oude versie speelt op een eigen kopie van dat profiel. `--user-data-dir` helpt niet, want `desktop/main.js` zet de
+  map zelf met `app.setPath`. Wat wel werkt is de testschakelaar `GDE_DEV=1` met `GDE_TEST_PROFILE=<absolute map>`: in
+  een verpakte app vanaf 0.57.4, met een absoluut pad vanaf 0.60.2 (vandaar die ondergrens). Bijwerking: de
+  ontwikkelaarstoetsen van dat spel werken, en het meldt zich niet aan voor `gde://`-links.
+- **macOS niet:** de oude releases hebben alleen een `.dmg`. Die automatisch koppelen en kopiëren is hier niet te
+  beproeven (geen Mac); de speler downloadt hem van de releasepagina en installeert hem zelf.
+- De controle is dezelfde als bij nieuwe versies (`SHA256SUMS.txt` van die release). 0.70.0 heeft die lijst niet onder
+  die naam en valt af.
 
 **Netwerk.** Alleen gewone GET-verzoeken over HTTPS: `api.github.com/repos/NatusPella/GDE-Groningen/releases` en de
 bijlagen van die releases (GitHub verwijst door naar `*.githubusercontent.com`). Elk adres, ook na een doorverwijzing,
@@ -77,6 +95,5 @@ geluidszips ([0113](0113-android-gegevens-als-eigen-zips.md)).
   die buiten Actions beheerd moet worden. Kan later bovenop.
 - **Saves delen en op het formaatnummer vertrouwen:** `SaveStore` overschrijft een nieuwer formaat niet, maar het formaat
   staat op 1 terwijl er systemen bijkomen; een oudere versie zou die gegevens bij het opslaan weglaten.
-- **De oude JavaScript-versies aanbieden:** ze bewaren saves in een gedeeld Electron-profiel dat de launcher niet kan
-  scheiden (ze kennen `GDE_SAVES` niet), hebben per systeem een ander installatieformaat (NSIS, dmg, AppImage) en geen
-  gegevensdelen. Ze blijven te downloaden op de releasepagina.
+- **Oude versies op het echte profiel laten spelen** (alleen met waarschuwing en back-up): een oude versie laat dan bij
+  het opslaan weg wat een nieuwere erin zette.

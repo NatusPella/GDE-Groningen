@@ -103,6 +103,27 @@ public static class LauncherTests
 
         private readonly List<object> _releases = [];
 
+        /// <summary>Publishes a release of the JavaScript game: an archive with one folder in it and the checksums.</summary>
+        public void PublishOld(string version)
+        {
+            var bytes = new MemoryStream();
+            using (var gzip = new GZipStream(bytes, CompressionLevel.Fastest, true))
+            using (var tar = new TarWriter(gzip))
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, $"gde-groningen-{version}/gde-groningen") { DataStream = new MemoryStream([1]) });
+            var name = $"GDE-Groningen-{version}-linux.tar.gz";
+            var files = new Dictionary<string, byte[]> { [name] = bytes.ToArray() };
+            files["SHA256SUMS.txt"] = Encoding.UTF8.GetBytes($"{Sha(files[name])}  {name}\n");
+            foreach (var (file, content) in files) Files[$"{version}/{file}"] = content;
+            _releases.Add(new
+            {
+                tag_name = "v" + version,
+                published_at = "2026-12-20T10:00:00Z",
+                draft = false,
+                assets = files.Select(f => new { name = f.Key, size = f.Value.Length, browser_download_url = $"{Base}{version}/{f.Key}" }).ToArray(),
+            });
+            Files["releases"] = JsonSerializer.SerializeToUtf8Bytes(_releases);
+        }
+
         private static byte[] Program(string version)
         {
             var bytes = new MemoryStream();
@@ -144,10 +165,12 @@ public static class LauncherTests
         public LauncherCore Core;
         public string Home => Path.Combine(_root, "home");
         public string UserData => Path.Combine(_root, "user");
+        /// <summary>A made-up profile of the JavaScript game, never the real one.</summary>
+        public string OldGame => Path.Combine(_root, "profile", "GDE Groningen");
 
         public Rig() => Core = Open();
 
-        public LauncherCore Open() => new(Home, UserData, Platform.Linux, Server.Origin);
+        public LauncherCore Open() => new(Home, UserData, Platform.Linux, Server.Origin, OldGame);
 
         public void Install(string version)
         {
@@ -302,6 +325,114 @@ public static class LauncherTests
         }
     }
 
+    private static void Write(string folder, string file, string text)
+    {
+        var path = Path.Combine(folder, file);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+    }
+
+    private static string Read(string folder, string file) => File.ReadAllText(Path.Combine(folder, file));
+
+    [Test]
+    public static void ListsOldVersionsButNeverAsNewest()
+    {
+        using var rig = new Rig();
+        rig.Server.PublishOld("0.60.1");
+        rig.Server.PublishOld("0.60.2");
+        rig.Server.PublishOld("0.74.1");
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        Check.Equal("0.74.1 0.60.2", string.Join(' ', rig.Core.Releases.Select(r => r.Version.ToString(3))));
+        Check.That(rig.Core.Plan().Target is null, "an old version is only played when picked");
+        rig.Server.Publish("0.75.0");
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        Check.Equal(new Version(0, 75, 0), rig.Core.Plan().Target);
+        var json = Encoding.UTF8.GetString(rig.Server.Files["releases"]);
+        Check.That(ReleaseList.Read(json, Platform.MacOS, rig.Server.Origin).All(r => !r.Old), "no disk images on macOS");
+    }
+
+    [Test]
+    public static void AnOldVersionWarnsBacksUpAndPlaysOnACopy()
+    {
+        using var rig = new Rig();
+        Write(rig.OldGame, "Local Storage/leveldb/000003.log", "saves");
+        Write(rig.OldGame, "Cache/big", "cache");
+        rig.Server.PublishOld("0.74.1");
+        rig.Install("0.74.1");
+        var version = new Version(0, 74, 1);
+        System.Diagnostics.ProcessStartInfo? started = null;
+        rig.Core.Launch = start =>
+        {
+            started = start;
+            return System.Diagnostics.Process.GetCurrentProcess();
+        };
+        System.Environment.SetEnvironmentVariable("GDE_WORLD", "elsewhere");
+        try
+        {
+            Check.Equal("warning", Fails(() => rig.Core.Start(version)));
+            Check.That(started is null && rig.Core.OldProfile.List().Count == 0, "nothing happens before the warning");
+            rig.Core.Acknowledge(version);
+            rig.Core.Start(version);
+        }
+        finally
+        {
+            System.Environment.SetEnvironmentVariable("GDE_WORLD", null);
+        }
+        var own = rig.Core.OldProfile.Own(version);
+        Check.Equal("1", started!.Environment["GDE_DEV"]);
+        Check.Equal(own, started.Environment["GDE_TEST_PROFILE"]);
+        Check.That(!started.Environment.ContainsKey("GDE_WORLD"), "no settings of this shell");
+        Check.Equal("saves", Read(own, "Local Storage/leveldb/000003.log"));
+        Check.That(!Directory.Exists(Path.Combine(own, "Cache")), "caches are left out");
+        Check.Equal(1, rig.Core.OldProfile.List().Count);
+        // what the old version writes stays in its copy, and the warning comes once
+        Write(own, "Local Storage/leveldb/000003.log", "played");
+        rig.Core.Start(version);
+        Check.Equal("played", Read(own, "Local Storage/leveldb/000003.log"));
+        Check.Equal("saves", Read(rig.OldGame, "Local Storage/leveldb/000003.log"));
+        Check.Equal(2, rig.Core.OldProfile.List().Count);
+        rig.Core.Dispose();
+        rig.Core = rig.Open();
+        Check.That(!rig.Core.NeedsWarning(version), "remembered");
+    }
+
+    [Test]
+    public static void RestoresABackupAndKeepsWhatWasThere()
+    {
+        var root = Directory.CreateTempSubdirectory("gde-old-").FullName;
+        try
+        {
+            var real = Path.Combine(root, "GDE Groningen");
+            var profile = new OldProfile(real, Path.Combine(root, "launcher"));
+            Write(real, "save", "first");
+            profile.Prepare(new(0, 74, 1));
+            var first = profile.List().Single();
+            Check.That(OldProfile.MadeAt(first) is not null, "date in the name");
+            Write(real, "save", "broken");
+            Write(real, "extra", "x");
+            Thread.Sleep(5);
+            profile.Restore(first);
+            Check.Equal("first", Read(real, "save"));
+            Check.That(!File.Exists(Path.Combine(real, "extra")), "the backup replaces the folder");
+            Check.Equal("broken", Read(Path.Combine(root, "launcher", "old-backups", profile.List()[0]), "save"));
+            // ten are kept, and the oldest can still be put back although backing up now pushes it out
+            for (var i = 0; i < 12; i++) profile.Prepare(new(0, 74, 1));
+            Check.Equal(10, profile.List().Count);
+            profile.Restore(profile.List()[^1]);
+            Check.Equal("first", Read(real, "save"));
+            // a running game holds its lock file
+            using (new FileStream(Path.Combine(real, "lockfile"), FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            {
+                Check.Equal("busy", Fails(() => profile.Restore(profile.List()[0])));
+                Check.Equal("busy", Fails(() => profile.Prepare(new(0, 73, 0))));
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
     [Test]
     public static void OnlyHttpsOfTheProjectIsFollowed()
     {
@@ -346,7 +477,7 @@ public static class LauncherTests
     [Test]
     public static void EveryReasonHasAText()
     {
-        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running" })
+        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running", "warning" })
             Check.That(LauncherTexts.Get("launcher.error." + reason) != "launcher.error." + reason, reason);
     }
 }

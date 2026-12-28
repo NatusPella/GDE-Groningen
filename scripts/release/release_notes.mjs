@@ -151,7 +151,8 @@ export function godotRegels(version, names = []) {
     ? `**Liever zonder gedoe? De launcher** haalt na een klik de nieuwste versie op, controleert, installeert en start haar, en
 bewaart oudere versies ernaast. Download ${launchers.map((n) => `\`${n}\``).join(', ')}, pak hem uit en start
 \`GDE Groningen Launcher\` (Linux: \`./gde-groningen-launcher\`). macOS houdt hem de eerste keer tegen: sta hem toe via
-Systeeminstellingen > Privacy en beveiliging > **Toch openen**. Hij werkt zichzelf niet bij.
+Systeeminstellingen > Privacy en beveiliging > **Toch openen**. Hij werkt zichzelf niet bij. Op Windows en Linux kun je er
+ook het oude spel (tot 0.75.0) mee starten; je oude savegames krijgen eerst een back-up.
 
 `
     : '';

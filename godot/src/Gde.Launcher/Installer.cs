@@ -33,8 +33,11 @@ public sealed class Installer(string home, Platform platform, Downloads download
     {
         if (platform != Platform.MacOS)
         {
-            var file = Path.Combine(folder, platform == Platform.Windows ? "GDE Groningen.exe" : "gde-groningen");
-            return File.Exists(file) ? file : null;
+            var name = platform == Platform.Windows ? "GDE Groningen.exe" : "gde-groningen";
+            if (!Directory.Exists(folder)) return null;
+            // the archives of the JavaScript game may hold everything in one folder
+            return Directory.EnumerateDirectories(folder).Order(StringComparer.Ordinal).Prepend(folder)
+                .Select(f => Path.Combine(f, name)).FirstOrDefault(File.Exists);
         }
         var binaries = Path.Combine(folder, "GDE Groningen.app", "Contents", "MacOS");
         return Directory.Exists(binaries) ? Directory.EnumerateFiles(binaries).Order(StringComparer.Ordinal).FirstOrDefault() : null;

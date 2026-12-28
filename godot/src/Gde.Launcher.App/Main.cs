@@ -15,6 +15,12 @@ public partial class Main : Control
     private Label _status = null!, _note = null!, _removeQuestion = null!;
     private ProgressBar _bar = null!;
     private Control _confirm = null!;
+    private VBoxContainer _main = null!, _warning = null!, _restoring = null!;
+    private Label _warningText = null!;
+    private OptionButton _backups = null!;
+    private Button _restore = null!;
+    private Action? _afterWarning;
+    private readonly List<string> _backupNames = [];
     private CancellationTokenSource? _work;
     private Process? _game;
     private Version? _played;
@@ -99,11 +105,14 @@ public partial class Main : Control
         _versions.Clear();
         _items.Clear();
         _items.Add(null);
-        _versions.AddItem(all.Count > 0 ? T("latest.of", all.Max()!.ToString(3)) : T("latest"));
+        var latest = all.FirstOrDefault(v => !ReleaseList.IsOld(v));
+        _versions.AddItem(latest is not null ? T("latest.of", latest.ToString(3)) : T("latest"));
         foreach (var version in all)
         {
             _items.Add(version);
-            _versions.AddItem(installed.Any(i => i.Version == version) ? T("item.installed", version.ToString(3)) : version.ToString(3));
+            var here = installed.Any(i => i.Version == version);
+            var name = version.ToString(3);
+            _versions.AddItem(ReleaseList.IsOld(version) ? T(here ? "item.old.installed" : "item.old", name) : here ? T("item.installed", name) : name);
         }
         _versions.Select(Math.Max(0, _items.IndexOf(chosen)));
 
@@ -121,10 +130,14 @@ public partial class Main : Control
         _cancel.Visible = _work is not null;
         _bar.Visible = _work is not null;
         _confirm.Visible = false;
+        _warning.Visible = _restoring.Visible = false;
+        _main.Visible = true;
+        _restore.Visible = !busy && _core.OldProfile.List().Count > 0;
 
         var record = installed.FirstOrDefault(i => i.Version == plan.Target).Record;
-        var note = record?.Protocol is { } p ? T("protocol", p) : T("protocol.unknown");
-        if (plan.Target is not null && all.Count > 0 && plan.Target < all.Max()) note += "\n\n" + T("older");
+        var old = plan.Target is not null && ReleaseList.IsOld(plan.Target);
+        var note = old ? T("old.note") : record?.Protocol is { } p ? T("protocol", p) : T("protocol.unknown");
+        if (!old && plan.Target is not null && all.Count > 0 && plan.Target < all.Max()) note += "\n\n" + T("older");
         _note.Text = plan.Target is null ? "" : note;
         if (!_play.Visible && !busy && !_offline && _status.Text == "") _status.Text = T("none");
     }
@@ -133,8 +146,57 @@ public partial class Main : Control
     {
         var plan = _core!.Plan();
         if (plan.Target is null) return;
-        if (plan.Installed) Start(plan.Target);
-        else if (plan.Release is not null) Install(plan.Release);
+        if (plan.Installed) AfterWarning(plan.Target, () => Start(plan.Target));
+        else if (plan.Release is { } release) AfterWarning(plan.Target, () => Install(release));
+    }
+
+    /// <summary>An old version shows its warning once, before anything happens.</summary>
+    private void AfterWarning(Version version, Action then)
+    {
+        if (!_core!.NeedsWarning(version))
+        {
+            then();
+            return;
+        }
+        _warningText.Text = T("old.warning", version.ToString(3));
+        _afterWarning = () =>
+        {
+            Try(() => _core.Acknowledge(version));
+            Redraw();
+            if (!_core.NeedsWarning(version)) then();
+        };
+        _main.Visible = false;
+        _warning.Visible = true;
+    }
+
+    private void ShowBackups()
+    {
+        _backups.Clear();
+        _backupNames.Clear();
+        foreach (var name in _core!.OldProfile.List())
+        {
+            _backupNames.Add(name);
+            var at = OldProfile.MadeAt(name);
+            _backups.AddItem(T("old.restore.item", at?.ToString("d MMMM yyyy, HH:mm:ss", System.Globalization.CultureInfo.GetCultureInfo("nl-NL")) ?? name));
+        }
+        _main.Visible = false;
+        _restoring.Visible = true;
+    }
+
+    private void Restore()
+    {
+        var index = _backups.Selected;
+        if (index < 0 || index >= _backupNames.Count) return;
+        try
+        {
+            _core!.OldProfile.Restore(_backupNames[index]);
+            _status.Text = T("old.restored");
+        }
+        catch (LauncherException e)
+        {
+            Report(e);
+        }
+        Redraw();
     }
 
     private async void Install(Release release)
@@ -230,7 +292,8 @@ public partial class Main : Control
 
         column.AddChild(Heading(T("title"), 64, condensed, Green));
         column.AddChild(Heading(T("subtitle"), 34, condensed, Ink));
-        column.AddChild(new Label { Text = T("version") });
+        _main = Section(column);
+        _main.AddChild(new Label { Text = T("version") });
         _versions = new OptionButton { CustomMinimumSize = new Vector2(0, 52) };
         _versions.ItemSelected += index =>
         {
@@ -238,21 +301,21 @@ public partial class Main : Control
             _status.Text = _offline ? T("offline") : "";
             Redraw();
         };
-        column.AddChild(_versions);
-        _play = Button(column, "", Play);
+        _main.AddChild(_versions);
+        _play = Button(_main, "", Play);
         _play.CustomMinimumSize = new Vector2(0, 72);
         _play.AddThemeStyleboxOverride("normal", Box(Yellow, 6));
         if (condensed is not null) _play.AddThemeFontOverride("font", condensed);
         _play.AddThemeFontSizeOverride("font_size", 34);
-        _other = Button(column, "", () => { if (_core!.Plan().Fallback is { } v) Start(v); });
+        _other = Button(_main, "", () => { if (_core!.Plan().Fallback is { } v) AfterWarning(v, () => Start(v)); });
         _bar = new ProgressBar { Visible = false, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 24) };
         _bar.AddThemeStyleboxOverride("background", Box(Paper, 0));
         _bar.AddThemeStyleboxOverride("fill", Box(Green, 0));
-        column.AddChild(_bar);
-        _cancel = Button(column, T("cancel"), () => _work?.Cancel());
-        _status = Wrapped(column);
-        _note = Wrapped(column);
-        _remove = Button(column, "", () =>
+        _main.AddChild(_bar);
+        _cancel = Button(_main, T("cancel"), () => _work?.Cancel());
+        _status = Wrapped(_main);
+        _note = Wrapped(_main);
+        _remove = Button(_main, "", () =>
         {
             _removeQuestion.Text = T("remove.confirm", _core!.Plan().Target?.ToString(3) ?? "");
             _confirm.Visible = true;
@@ -266,7 +329,24 @@ public partial class Main : Control
             Redraw();
         });
         Button(confirm, T("no"), () => Redraw());
-        column.AddChild(_confirm = confirm);
+        _main.AddChild(_confirm = confirm);
+
+        _restore = Button(_main, T("old.restore"), ShowBackups);
+
+        _warning = Section(column);
+        _warning.Visible = false;
+        _warning.AddChild(Heading(T("old.title"), 30, condensed, Ink));
+        _warningText = Wrapped(_warning);
+        Button(_warning, T("old.accept"), () => _afterWarning?.Invoke());
+        Button(_warning, T("no"), () => Redraw());
+
+        _restoring = Section(column);
+        _restoring.Visible = false;
+        Wrapped(_restoring).Text = T("old.restore.text");
+        _backups = new OptionButton { CustomMinimumSize = new Vector2(0, 52) };
+        _restoring.AddChild(_backups);
+        Button(_restoring, T("old.restore.yes"), Restore);
+        Button(_restoring, T("no"), () => Redraw());
 
         column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
         var check = new CheckBox { Text = T("check"), ButtonPressed = true };
@@ -278,6 +358,14 @@ public partial class Main : Control
         privacy.AddThemeFontSizeOverride("font_size", 18);
         privacy.AddThemeColorOverride("font_color", SoftInk);
         Ready += () => check.SetPressedNoSignal(_core?.State.CheckOnOpen ?? true);
+    }
+
+    private static VBoxContainer Section(Container into)
+    {
+        var section = new VBoxContainer();
+        section.AddThemeConstantOverride("separation", 16);
+        into.AddChild(section);
+        return section;
     }
 
     private void Try(Action action)

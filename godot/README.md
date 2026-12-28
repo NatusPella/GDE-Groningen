@@ -195,7 +195,8 @@ Opgeslagen spellen. Nog nooit gebouwd of op een toestel gestart.
 
 De launcher (ADR [0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)) haalt een versie van de releases op,
 controleert, installeert en start haar. Logica in `src/Gde.Launcher` (tests: `scripts/test.sh Launcher`), venster in
-`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`.
+`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`. Oude JavaScript-versies (Windows en Linux, vanaf 0.60.2)
+spelen op een eigen profielkopie (`old-profiles/`), met een back-up in `old-backups/` voor elke start.
 
 ```bash
 godot/scripts/package_launcher.sh --preset=macOS|Windows|Linux [uitvoermap]

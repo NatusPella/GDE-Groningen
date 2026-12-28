@@ -12,6 +12,8 @@ public sealed record Release(
     Version Version, string? Date, ReleaseFile Program, IReadOnlyList<ReleaseFile> Data, ReleaseFile Sums, ReleaseFile? Info)
 {
     public long Bytes => Program.Size + Data.Sum(d => d.Size);
+    /// <summary>A version of the JavaScript game.</summary>
+    public bool Old => ReleaseList.IsOld(Version);
 }
 
 /// <summary>Where the launcher asks and which addresses it may follow. Tests give a local server.</summary>
@@ -34,6 +36,10 @@ public static partial class ReleaseList
 {
     /// <summary>The first version of the Godot game, and the first one that understands GDE_SAVES.</summary>
     public static readonly Version Oldest = new(0, 75, 0);
+    /// <summary>The first version of the JavaScript game that takes a profile folder of its own (GDE_TEST_PROFILE).</summary>
+    public static readonly Version OldestOld = new(0, 60, 2);
+
+    public static bool IsOld(Version version) => version < Oldest;
 
     [GeneratedRegex(@"^(godot-)?v(\d{1,4}\.\d{1,4}\.\d{1,4})$")]
     private static partial Regex Tag();
@@ -42,8 +48,9 @@ public static partial class ReleaseList
         text is not null && Version.TryParse(text, out var v) && v.Build >= 0 && v.Revision < 0 ? v : null;
 
     /// <summary>
-    /// Newest first. Left out: drafts, trial tags, versions before <see cref="Oldest"/> and releases without the program
-    /// of this platform, a data part or checksums (which is every release of the JavaScript game).
+    /// Newest first. Left out: drafts, trial tags, releases without the program of this platform or checksums, Godot
+    /// releases without a data part, JavaScript releases before <see cref="OldestOld"/> and on macOS (a disk image
+    /// is not installed by the launcher) all of the JavaScript game.
     /// </summary>
     public static IReadOnlyList<Release> Read(string json, Platform platform, Origin origin)
     {
@@ -53,7 +60,9 @@ public static partial class ReleaseList
         {
             if (item.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) continue;
             var match = Tag().Match(Text(item, "tag_name") ?? "");
-            if (!match.Success || Parse(match.Groups[2].Value) is not { } version || version < Oldest) continue;
+            if (!match.Success || Parse(match.Groups[2].Value) is not { } version || version < OldestOld) continue;
+            var old = IsOld(version);
+            if (old && (platform == Platform.MacOS || match.Groups[1].Length > 0)) continue;
             if (!item.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
 
             var files = new Dictionary<string, ReleaseFile>(StringComparer.Ordinal);
@@ -65,12 +74,12 @@ public static partial class ReleaseList
             var stem = $"GDE-Groningen-{match.Groups[2].Value}";
             var suffix = platform switch { Platform.Windows => "-windows.zip", Platform.MacOS => "-mac.tar.gz", _ => "-linux.tar.gz" };
             var data = new List<ReleaseFile>();
-            while (files.TryGetValue($"{stem}-data-{data.Count + 1}.zip", out var part)) data.Add(part);
-            if (data.Count == 0 || !files.TryGetValue(stem + suffix, out var program) || !files.TryGetValue("SHA256SUMS.txt", out var sums)) continue;
+            while (!old && files.TryGetValue($"{stem}-data-{data.Count + 1}.zip", out var part)) data.Add(part);
+            if (!old && data.Count == 0 || !files.TryGetValue(stem + suffix, out var program) || !files.TryGetValue("SHA256SUMS.txt", out var sums)) continue;
             // the tag of the Godot game wins over a plain one with the same number
             if (found.ContainsKey(version) && match.Groups[1].Length == 0) continue;
             var date = Text(item, "published_at") is { Length: >= 10 } at ? at[..10] : null;
-            found[version] = new Release(version, date, program, data, sums, files.GetValueOrDefault("launcher.json"));
+            found[version] = new Release(version, date, program, data, sums, old ? null : files.GetValueOrDefault("launcher.json"));
         }
         return [.. found.Values];
     }

@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Gde.Launcher;
 
 /// <summary>Choice "" means the newest version, and keeps following it.</summary>
-public sealed record LauncherState(string Choice = "", string? SavesVersion = null, bool CheckOnOpen = true);
+public sealed record LauncherState(string Choice = "", string? SavesVersion = null, bool CheckOnOpen = true, IReadOnlyList<string>? Warned = null);
 
 /// <summary>What the screen shows: the version the choice points at and what there is to do for it.</summary>
 public sealed record Plan(Version? Target, bool Installed, Release? Release, Version? Fallback);
@@ -21,11 +21,14 @@ public sealed class LauncherCore : IDisposable
 
     public Platform Platform { get; }
     public Installer Installer { get; }
+    public OldProfile OldProfile { get; }
+    /// <summary>How a program is started; tests look at what would be started.</summary>
+    public Func<ProcessStartInfo, Process?> Launch { get; set; } = Process.Start;
     public LauncherState State { get; private set; }
     /// <summary>Empty until <see cref="Refresh"/> got an answer.</summary>
     public IReadOnlyList<Release> Releases { get; private set; } = [];
 
-    public LauncherCore(string home, string userData, Platform platform, Origin origin)
+    public LauncherCore(string home, string userData, Platform platform, Origin origin, string? oldProfile = null)
     {
         Directory.CreateDirectory(home);
         try
@@ -41,6 +44,7 @@ public sealed class LauncherCore : IDisposable
         _downloads = new Downloads(origin);
         Installer = new Installer(home, platform, _downloads);
         Installer.Recover();
+        OldProfile = new OldProfile(oldProfile ?? OldProfile.Real(platform), home);
         State = Load();
     }
 
@@ -67,12 +71,21 @@ public sealed class LauncherCore : IDisposable
 
     public void CheckOnOpen(bool on) => Store(State with { CheckOnOpen = on });
 
+    /// <summary>Whether the player still has to read the warning before this version starts.</summary>
+    public bool NeedsWarning(Version version) => ReleaseList.IsOld(version) && State.Warned?.Contains(version.ToString(3)) != true;
+
+    public void Acknowledge(Version version)
+    {
+        if (NeedsWarning(version)) Store(State with { Warned = [.. State.Warned ?? [], version.ToString(3)] });
+    }
+
     public Plan Plan()
     {
         var installed = Installer.Installed().Select(i => i.Version).ToArray();
         var chosen = ReleaseList.Parse(State.Choice);
-        // the newest of what is online and what is here; offline that is what is here
-        var target = chosen ?? Releases.Select(r => r.Version).Concat(installed).DefaultIfEmpty().Max();
+        // the newest of what is online and what is here; offline that is what is here. A version of the JavaScript game
+        // is only played when the player picks it
+        var target = chosen ?? Releases.Select(r => r.Version).Concat(installed).Where(v => !ReleaseList.IsOld(v)).DefaultIfEmpty().Max();
         var here = target is not null && installed.Contains(target);
         return new Plan(target, here, Releases.FirstOrDefault(r => r.Version == target), installed.FirstOrDefault(v => v != target));
     }
@@ -81,18 +94,44 @@ public sealed class LauncherCore : IDisposable
     public Process Start(Version version)
     {
         var program = Installer.ProgramOf(version) ?? throw new LauncherException("incomplete");
+        if (ReleaseList.IsOld(version)) return StartOld(version, program);
         var newest = Releases.Select(r => r.Version).Concat(Installer.Installed().Select(i => i.Version)).Max() ?? version;
         var (folder, shared) = SaveGuard.Prepare(_userData, version, ReleaseList.Parse(State.SavesVersion), newest);
         Store(State with { SavesVersion = shared?.ToString(3) });
-        var start = new ProcessStartInfo(program) { UseShellExecute = false, WorkingDirectory = Installer.FolderOf(version) };
-        // the game must read its own data and saves, whatever this shell happens to carry
-        start.Environment.Remove("GDE_PACKAGE");
-        start.Environment.Remove("GDE_WORLD");
-        start.Environment.Remove("GDE_SAVES");
+        var start = StartInfo(program);
         if (folder is not null) start.Environment["GDE_SAVES"] = folder;
+        return Run(start);
+    }
+
+    /// <summary>
+    /// A version of the JavaScript game: backup first, then on a copy of its own. GDE_DEV with GDE_TEST_PROFILE is how
+    /// that game takes another profile folder (desktop/main.js, from 0.60.2); it also keeps it from registering links.
+    /// </summary>
+    private Process StartOld(Version version, string program)
+    {
+        if (NeedsWarning(version)) throw new LauncherException("warning");
+        var start = StartInfo(program);
+        start.Environment["GDE_DEV"] = "1";
+        start.Environment["GDE_TEST_PROFILE"] = Path.GetFullPath(OldProfile.Prepare(version));
+        return Run(start);
+    }
+
+    /// <summary>The game must read its own data and saves, whatever this shell happens to carry.</summary>
+    private static ProcessStartInfo StartInfo(string program)
+    {
+        var start = new ProcessStartInfo(program) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(program) };
+        foreach (var name in start.Environment.Keys.ToArray())
+            if (name.StartsWith("GDE_", StringComparison.OrdinalIgnoreCase) || name.StartsWith("GTE_", StringComparison.OrdinalIgnoreCase)
+                || name is "ELECTRON_RUN_AS_NODE")
+                start.Environment.Remove(name);
+        return start;
+    }
+
+    private Process Run(ProcessStartInfo start)
+    {
         try
         {
-            return Process.Start(start) ?? throw new LauncherException("start");
+            return Launch(start) ?? throw new LauncherException("start");
         }
         catch (System.ComponentModel.Win32Exception e)
         {
