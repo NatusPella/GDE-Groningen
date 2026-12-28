@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Smoke test of the Android APK in a booted emulator with root (a google_apis image), see godot-rook.yml.
 # The player picks the data zips in the file chooser of the system; here they are pushed into the storage of the app.
-# Usage: smoke_android.sh <apk> <directory with *-data-*.zip and *-android-audio.zip> <output directory>
+# Usage: smoke_android.sh <apk> <directory with *-data-*.zip and *-android-audio.zip> <output directory> vulkan|opengl
+# The renderer is what the emulator offers (godot-rook.yml): without Vulkan the game falls back to OpenGL by itself.
+# The APK takes no command line from an intent, so the game starts exactly as a player starts it.
 set -euo pipefail
 
 apk="${1:?apk}"
 zips="${2:?zips}"
 out="${3:?output directory}"
+renderer="${4:?vulkan|opengl}"
 pkg=nl.natuspella.gde.groningen
 mkdir -p "$out"
 note() { echo "- $*" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
@@ -22,11 +25,7 @@ start_log() {
     logger=$!
     log="$out/$1.log"
 }
-# Godot reads engine and game arguments (after "--") from this extra of the intent; empty = as a player starts it
-launch() {
-    if [ -z "${1:-}" ]; then adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > /dev/null
-    else adb shell am start -n "$pkg/com.godot.game.GodotAppLauncher" --esa command_line_params "$1" > /dev/null; fi
-}
+launch() { adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > /dev/null; }
 
 # why the process ended (crash, exit of its own, low memory) and with what threads and how much memory
 evidence() {
@@ -53,13 +52,12 @@ alive() {
     adb shell pidof "$pkg" > /dev/null || { tail -n 200 "$log"; echo "$1: het spel draait niet meer"; return 1; }
 }
 
-# one start of the game up to a new game. Usage: play <name> <command line parameters>
-# Called in an "if", where errexit is off: every step that can fail says so.
+# one start of the game up to a new game. Called in an "if", where errexit is off: every step that can fail says so.
 play() {
-    local name="$1" waited=0 step pid
+    local name="$renderer" waited=0 step pid used
     adb shell am force-stop "$pkg"
     start_log "$name"
-    launch "$2"
+    launch
     until grep -q 'ready after' "$log"; do
         [ "$waited" -lt 1800 ] || { picture "$name-2-laden"; tail -n 200 "$log"; echo "wereld niet geladen binnen 30 min"; return 1; }
         sleep 30
@@ -73,9 +71,10 @@ play() {
         alive "$name laden" || return 1
     done
     grep 'ready after' "$log"
-    # did the game get the parameters, and which renderer does it use? Without them a second renderer proves nothing
-    note "$name: $(grep -m1 -o -E '(Vulkan 1|OpenGL API).*' "$log" || echo 'renderer onbekend')"
-    grep -m1 -E 'with parameters \[' "$log" || true
+    used="$(grep -m1 -o -E '(Vulkan 1|OpenGL API).*' "$log" || echo 'renderer onbekend')"
+    note "$name: $used"
+    # a run that did not use the renderer it is named after proves nothing
+    case "$name:$used" in vulkan:Vulkan* | opengl:OpenGL*) ;; *) echo "niet de renderer $name"; return 1 ;; esac
     sleep 60
     picture "$name-3-titelscherm" && alive "$name titelscherm" || return 1
     note "$name: titelscherm bereikt (laden: ca. $waited s op de emulator)"
@@ -116,17 +115,7 @@ uid="$(adb shell stat -c %u "/data/data/$pkg" | tr -d '\r')"
 adb shell "chown -R $uid:$uid /data/data/$pkg/files && restorecon -R /data/data/$pkg/files"
 adb shell test -f "$files/data/wereld/manifest.json"
 
-# the lowest level: a runner renders on the processor, and frames of tens of seconds are not what a phone does
-if play vulkan "--,--quality=Laag"; then exit 0; fi
-evidence vulkan
-echo "::warning::het spel stopte op de Vulkan-renderer van de emulator; nu met OpenGL"
-
-# does it stop there too? then it is the game, else it is the Vulkan of the emulator or the Vulkan path of the game
-if play opengl "--rendering-driver,opengl3,--rendering-method,gl_compatibility,--,--quality=Laag"; then
-    note "**Vulkan op de emulator crasht, OpenGL (compatibiliteit) niet**"
-else
-    evidence opengl
-    note "**het spel stopt op Vulkan en op OpenGL**"
-fi
-echo "::error::het spel stopte op de Vulkan-renderer (zie bewijs-vulkan)"
+if play; then exit 0; fi
+evidence "$renderer"
+echo "::error::het spel haalde de rooktest niet op $renderer (emulator, zonder GPU)"
 exit 1

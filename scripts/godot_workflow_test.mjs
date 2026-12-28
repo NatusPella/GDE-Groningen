@@ -114,6 +114,10 @@ assert.match(read('godot/src/Gde.Game/export_presets.cfg'), /architectures\/x86_
 for (const naam of ['Linux', 'macOS', 'Windows-zip', 'Windows-installer']) {
   assert.ok(rook.includes(`- naam: ${naam}\n`), `rooktest voor ${naam}`);
 }
+// OpenGL judges the Android run; the software Vulkan of the emulator only reports
+assert.match(rook, /renderer: \[opengl, vulkan\]/);
+assert.match(rook, /continue-on-error: \$\{\{ matrix\.renderer == 'vulkan' \}\}/);
+assert.match(rook, /-feature -Vulkan/);
 for (const script of ['smoke_desktop.sh game', 'smoke_desktop.sh launcher', 'smoke_android.sh']) {
   assert.ok(rook.includes(script), `de rooktest draait ${script}`);
 }

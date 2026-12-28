@@ -147,12 +147,13 @@ fi
 grep -q 'title True' "$out/titel-$working/alles.log" || { echo "::error::het titelscherm stond niet voor"; exit 1; }
 note "titelscherm bereikt (renderer: $working)"
 
-# Enter takes the yellow card of the title screen and the primary button of the screens after it
-play nieuwspel 2400 3 --title --press=Enter@6,Enter@14,Enter@22 --open=state@38 --shot-at=4,11,19,40 \
+# Enter takes the yellow card of the title screen and the difficulty in focus; the creator after that opens on its
+# first tab, so its skip button is pressed by its words
+play nieuwspel 2400 3 --title --press=Enter@6,Enter@14 --open=press:Overslaan@22,state@38 --shot-at=4,11,19,40 \
     || { echo "::error::nieuw spel mislukte"; exit 1; }
 if grep -q 'title False' "$out/nieuwspel/alles.log"; then note "nieuw spel gestart"
 else
-    echo "::warning::na drie keer Enter staat het titelscherm nog voor"
+    echo "::warning::na moeilijkheid en personage staat het titelscherm nog voor"
     note "**nieuw spel niet bereikt**: bekijk de beelden"
 fi
 [ -z "$quit_crash" ] || { echo "::error::crash bij het afsluiten ($quit_crash)"; exit 1; }

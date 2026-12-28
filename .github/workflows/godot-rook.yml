@@ -207,13 +207,21 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
+  # OpenGL judges. The Vulkan of the emulator is software (SwiftShader) behind a translation layer; the game stopped
+  # there while loading, so that leg only reports and does not say what a phone with a graphics chip does.
   android:
-    name: Rooktest Android (emulator)
+    name: Rooktest Android (emulator, ${{ matrix.renderer }})
     needs: pakket
     if: ${{ !cancelled() && github.actor == github.repository_owner }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    continue-on-error: ${{ matrix.renderer == 'vulkan' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [opengl, vulkan]
     env:
+      RENDERER: ${{ matrix.renderer }}
       IMAGE: system-images;android-34;google_apis;x86_64
       # without this avdmanager and the emulator do not always look in the same place
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -248,6 +256,9 @@ jobs:
       - name: Emulator starten
         run: |
           set -euo pipefail
+          # without Vulkan in the device the game uses its OpenGL renderer
+          features=()
+          [ "$RENDERER" = vulkan ] || features=(-feature -Vulkan)
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$sdk/sdkmanager" --licenses > /dev/null || true
           "$sdk/sdkmanager" "platform-tools" "emulator" "$IMAGE" > /dev/null
@@ -259,7 +270,7 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd rook -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+            -gpu swiftshader_indirect ${features[@]+"${features[@]}"} -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 600 adb wait-for-device
           timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
           adb root
@@ -270,9 +281,9 @@ jobs:
 
       - name: Spel testen
         run: |
-          echo "## Rooktest Android (emulator, geen GPU)" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Rooktest Android (emulator, $RENDERER, geen GPU)" >> "$GITHUB_STEP_SUMMARY"
           apk="$(ls zips/*-android-debug.apk)"
-          bash godot/scripts/smoke_android.sh "$apk" zips rook
+          bash godot/scripts/smoke_android.sh "$apk" zips rook "$RENDERER"
 
       - name: Emulatorlog bewaren
         if: always()
@@ -283,7 +294,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: rook-Android
+          name: rook-Android-${{ matrix.renderer }}
           path: rook/**
           if-no-files-found: warn
           retention-days: 3
