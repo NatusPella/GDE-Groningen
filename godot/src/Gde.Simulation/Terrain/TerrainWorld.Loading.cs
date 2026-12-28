@@ -147,8 +147,11 @@ public sealed partial class TerrainWorld
         Need(i, j);
     }
 
-    /// <summary>Drops the tiles farther than radius (at least 2000 m) from every point that is kept.</summary>
-    public void Trim(ReadOnlySpan<WorldPos> keep, double radius = 2500)
+    /// <summary>
+    /// Drops the tiles farther than radius (at least 2000 m) from every point that is kept, except the block a query
+    /// takes around each of the <paramref name="blocks"/>.
+    /// </summary>
+    public void Trim(ReadOnlySpan<WorldPos> keep, double radius = 2500, ReadOnlySpan<WorldPos> blocks = default)
     {
         radius = Math.Max(radius, 2 * TileM);
         _drop.Clear();
@@ -157,6 +160,11 @@ public sealed partial class TerrainWorld
             var near = false;
             foreach (var p in keep)
                 near |= Math.Abs(GridX0 + (key.Item1 + 0.5) * TileM - p.X) <= radius && Math.Abs(GridY0 + (key.Item2 + 0.5) * TileM - p.Y) <= radius;
+            foreach (var p in blocks)
+            {
+                var (i, j) = TileOf(p.X, p.Y);
+                near |= Math.Abs(key.Item1 - i) <= 1 && Math.Abs(key.Item2 - j) <= 1;
+            }
             if (!near) _drop.Add(key);
         }
         _whole = null;
@@ -214,9 +222,11 @@ public sealed partial class TerrainWorld
         for (var b = j - 1; b <= j + 1; b++)
             if (!_tiles.ContainsKey((a, b)) && _sources.ContainsKey((a, b)))
                 (reads ??= []).Add((a, b, Reading(a, b)));
+        var t1 = System.Diagnostics.Stopwatch.GetTimestamp(); var cold = reads?.Count(r => !r.Read.IsCompleted) ?? 0; var fly = _coming.Count;
         if (reads is not null)
             foreach (var (a, b, read) in reads)
                 Keep(a, b, read.GetAwaiter().GetResult());
+        if (reads is not null) Console.WriteLine($"DBG need {i},{j} tiles={reads.Count} unfinished={cold} otherInFlight={fly} {System.Diagnostics.Stopwatch.GetElapsedTime(t1).TotalMilliseconds:F1} ms");
         _whole = (i, j);
     }
 
