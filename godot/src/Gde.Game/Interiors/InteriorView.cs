@@ -12,6 +12,8 @@ public sealed partial class InteriorView : Node3D
     private readonly MeshInstance3D?[] _rooms;
     private readonly InteriorWalkers?[] _walkers;
     private readonly PlanTable _table;
+    // per floor: the walls and whatever stands as high as a head, for keeping the camera out of it
+    private readonly Aabb[]?[] _solid;
     private bool _open;
     private int _level;
 
@@ -27,6 +29,7 @@ public sealed partial class InteriorView : Node3D
         (Plan, Floors, _table, _store) = (plan, floors, table, store);
         _rooms = new MeshInstance3D?[floors.Levels.Length];
         _walkers = new InteriorWalkers?[floors.Levels.Length];
+        _solid = new Aabb[floors.Levels.Length][];
         // the leaf hangs just outside the facade, hinged at its left side
         _doorLeaf = new MeshInstance3D { Mesh = InteriorMesh.Block(new Vector3(1.1f, 2.2f, 0.06f), new Color("4a3322")), Position = new Vector3(0, 0, -0.05f) };
         AddChild(_doorLeaf);
@@ -49,12 +52,13 @@ public sealed partial class InteriorView : Node3D
         if (_rooms[_level] is null)
         {
             var room = new Node3D();
-            var mesh = new MeshInstance3D
-            {
-                Mesh = Plan.Baked is { } baked && _store is not null
-                    ? InteriorMesh.Boxes(BakedBoxes.Build(baked, baked.Levels[_level], _store.Shape, _detail))
-                    : InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level, _detail),
-            };
+            var boxes = Plan.Baked is { } baked && _store is not null
+                ? BakedBoxes.Build(baked, baked.Levels[_level], _store.Shape, _detail) : null;
+            var mesh = new MeshInstance3D { Mesh = boxes is null ? InteriorMesh.Room(Layout, _table, Plan.Seed + (ulong)_level, _detail) : InteriorMesh.Boxes(boxes) };
+            _solid[_level] = Solid(boxes is null
+                ? [.. InteriorFurnishing.Build(Layout, _table, Plan.Seed + (ulong)_level, _detail).Select(b => (b.Rect, (float)b.Y0, (float)b.Y1)),
+                    .. Layout.Walls.Select(w => (w, 0f, (float)Layout.Height))]
+                : boxes.Where(b => b.Material != BakedBoxes.Pane).Select(b => (b.Rect, b.Y0, b.Y1)));
             AddChild(mesh);
             _rooms[_level] = mesh;
             _walkers[_level] = new InteriorWalkers(Layout, Plan.Seed + (ulong)_level);
@@ -64,6 +68,36 @@ public sealed partial class InteriorView : Node3D
         }
         for (var i = 0; i < _rooms.Length; i++)
             if (_rooms[i] is { } mesh) mesh.Visible = i == _level;
+    }
+
+    // ceiling, floor and low furniture do not stand in the way of a camera over the shoulder
+    private static Aabb[] Solid(IEnumerable<(Rect Rect, float Y0, float Y1)> boxes) =>
+        [.. boxes.Where(b => b.Y1 > 1.3f && b.Y0 < 2.2f).Select(b => new Aabb(new Vector3((float)b.Rect.U0, b.Y0, (float)b.Rect.V0),
+            new Vector3((float)(b.Rect.U1 - b.Rect.U0), b.Y1 - b.Y0, (float)(b.Rect.V1 - b.Rect.V0))))];
+
+    /// <summary>The share of the line from the player to the camera that is free, both in the door frame.</summary>
+    public float Reach(Vector3 from, Vector3 to)
+    {
+        var best = 1f;
+        var line = to - from;
+        foreach (var box in _solid[_level] ?? [])
+        {
+            // where the line enters and leaves the box, axis by axis
+            float near = 0, far = best;
+            for (var axis = 0; axis < 3 && near <= far; axis++)
+            {
+                if (Math.Abs(line[axis]) < 1e-6f)
+                {
+                    if (from[axis] < box.Position[axis] || from[axis] > box.End[axis]) near = float.MaxValue;
+                    continue;
+                }
+                float a = (box.Position[axis] - from[axis]) / line[axis], b = (box.End[axis] - from[axis]) / line[axis];
+                (near, far) = (Math.Max(near, Math.Min(a, b)), Math.Min(far, Math.Max(a, b)));
+            }
+            // a box round the player itself (a lintel, a low beam) is no wall in the way
+            if (near <= far && near > 0.01f) best = near;
+        }
+        return best;
     }
 
     // the number and name on the plate beside every front door of a gallery (interiorflat.js deurplaat)
@@ -124,6 +158,8 @@ public sealed partial class InteriorView : Node3D
             // it swings inwards, never into the street
             _doorLeaf.Position = doorOpen ? new Vector3(-0.58f, 0, 0.6f) : new Vector3(0, 0, -0.05f);
         }
+        // the open leaf stands where the camera hangs just inside the door: not in the picture then
+        _doorLeaf.Visible = GetViewport().GetCamera3D() is not { } camera || ToLocal(camera.GlobalPosition) is var eye && (Math.Abs(eye.X) > 2 || eye.Z is > 2 or < -2);
         _stain.Visible = false;
         var flat = Floors.Gallery(_level) >= 0 ? _level : 0;
         var home = _level == 0 || flat > 0;

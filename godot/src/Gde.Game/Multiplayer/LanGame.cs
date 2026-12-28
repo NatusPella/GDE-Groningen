@@ -508,6 +508,16 @@ public sealed partial class LanGame
             if (_client.View.TryGetPlayer(new PlayerId((int)id), out var p)) into.Add(p);
     }
 
+    /// <summary>The home a player stands in, when they are inside one.</summary>
+    public bool TryGetHome(PlayerId player, out Gde.Interiors.HomeStand stand)
+    {
+        if (_client is null) return _session.Homes.TryGet(player, out stand);
+        stand = null!;
+        if (!_client.View.TrySample(HomesSection.Key_, player.Value, out _, out var to, out _)) return false;
+        stand = HomesSection.Read(player, to);
+        return true;
+    }
+
     public string NameOf(PlayerId player) => _client?.View.PlayerName(player) ?? _session.Simulation.Find(player)?.Name ?? "";
 
     public bool InVehicle(PlayerId player) => Guest?.InVehicle(player) ?? _session.Vehicles.VehicleOf(player) is not null;

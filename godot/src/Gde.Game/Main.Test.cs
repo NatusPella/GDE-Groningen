@@ -9,7 +9,7 @@ namespace Gde.Game;
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
 /// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
-/// (visit:plan and room:name show a home or a room of the story)
+/// (visit:plan and room:name show a home or a room of the story, inside:kind or inside:hall/id walks into a building)
 /// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --eye=x,y,h with --look=x,y,h looks from a camera of its own; --hour=h moves the
 /// clock; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
 /// spread over the film; --yaw=radians turns the camera (0 is north, clockwise);
@@ -216,6 +216,8 @@ public partial class Main
             case "quit": Quit(); return;
             case "state": PrintState(name); return;
             case "title": ToTitle(); return;
+            // --open=inside:winkel@5 walks into the nearest building of that kind (inside:list prints them), inside:hall/forum into a hall
+            case "inside": GoInside(name); return;
             // --open=flat@5 walks into the flat, flat:bed@5 beside a thing in it, flat:bed/90@5 looking that way (degrees)
             case "flat":
                 var at = name.Split('/');
@@ -225,8 +227,20 @@ public partial class Main
                 return;
             // --open=visit:kamer-oma@5 walks into a home of the story
             case "visit": _room!.Visit(Me, name); return;
+            // after host: --open=mate:home:toren@5 puts a second player in that room, to see the two of them
+            case "mate":
+                var second = new Gde.Core.PlayerId(2);
+                if (_session.Simulation.Find(second) is null) _session.Simulation.Join(second, "Testmaat");
+                var (mx, mz) = name.StartsWith("visit:", StringComparison.Ordinal) && Street.HomeRoomView.Visits.TryGetValue(name[6..], out var home)
+                    ? (home.Entry.X + 0.9, home.Entry.Z - 0.7) : (Gde.Rooms.FlatModel.Entry.X - 0.7, Gde.Rooms.FlatModel.Entry.Z - 1.6);
+                _session.Simulation.Enqueue(new Gde.Interiors.HomeStand(second, name, mx, mz, -1.6, 0));
+                return;
             // --open=room:loket@5 puts a room of a mission step round the player
-            case "room": _storyRoom.Preview(name, Focus); return;
+            case "room":
+                var view = name.Split('~');
+                if (view.Length > 1) _cameraYaw = double.Parse(view[1], CultureInfo.InvariantCulture) * Math.PI / 180;
+                _storyRoom.Preview(view[0], Focus);
+                return;
         }
         _sheet?.Close();
         _counter.Close();
@@ -297,6 +311,37 @@ public partial class Main
             $"film {_director?.Showing ?? "-"}, step {_session.Story.CurrentStep(Me)?.Id}, at {FocusX:0.0},{FocusY:0.0}, driving {_driving}, " +
             $"orphans {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)}, money {_session.Economy.Wallet.Balance(Me)}, hour {_session.Clock.Hour:0.00}, cars {_session.Vehicles.Vehicles.Count}, tessa {_session.Story.IsTessa(Me)}, hero {_session.Wardrobe.HeroOf(Me)}");
         if (file.Length > 0) File.WriteAllText(file, _session.Simulation.Save().ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    private void GoInside(string name)
+    {
+        var buildings = _session.InteriorSurroundings.Buildings;
+        var turn = name.Split('~');
+        var yaw = turn.Length > 1 ? double.Parse(turn[1], CultureInfo.InvariantCulture) * Math.PI / 180 : 0;
+        if (turn[0].StartsWith("hall/", StringComparison.Ordinal) || turn[0] == "halls")
+        {
+            if (buildings.Halls.All.FirstOrDefault(h => "hall/" + h.Id == turn[0]) is { } hall)
+            {
+                _cameraYaw = yaw;
+                Relocate(hall.Rooms.Length > 0 ? new Gde.Core.WorldPos(hall.Rooms[0].X, hall.Rooms[0].Y) : new Gde.Core.WorldPos(hall.X, hall.Y));
+            }
+            else GD.Print("halls: " + string.Join(' ', buildings.Halls.All.Select(h => h.Id)));
+            return;
+        }
+        var found = buildings.All.Select(b => buildings.Plan(b.Id)).Where(p => p is not null)
+            .Select(p => p!).OrderBy(p => p.Door.DistanceTo(Focus)).ToList();
+        if (found.FirstOrDefault(p => p.Key == turn[0]) is not { } plan)
+        {
+            GD.Print("inside: " + string.Join(' ', found.GroupBy(p => p.Key).Select(g => $"{g.Key}={g.Count()}")));
+            return;
+        }
+        var at = plan.Frame.ToWorld(0, 1.4);
+        Relocate(new Gde.Core.WorldPos(at.X, at.Y));
+        _cameraYaw = Math.Atan2(-plan.Frame.Nx, -plan.Frame.Ny) + yaw;
+        // there before the door is asked for, or it is out of reach still
+        Send(new Gde.Core.MoveCommand(Me, new Gde.Core.WorldPos(at.X, at.Y), 0));
+        Send(new Gde.Interiors.SetDoorAccess(Me, true, true));
+        Send(new Gde.Interiors.EnterBuilding(Me, plan.Building));
     }
 
     // to the nearest door that can be broken open

@@ -31,6 +31,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     /// <summary>The city round the tower, seen from the eleventh floor.</summary>
     public Func<Node3D>? Backdrop { get; set; }
     public Action<ICommand>? Command { get; set; }
+    /// <summary>The other players inside this room, to draw them where they stand.</summary>
+    public Func<string, IReadOnlyList<RoomGuest>>? Others { get; set; }
     public Action<string>? Say { get; set; }
     public Action? Closet { get; set; }
     /// <summary>The page of the home: sleeping, the garage, the board with homes.</summary>
@@ -71,6 +73,11 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private readonly List<Folk> _folk = [];
     private VisitPlan? _visit;
     private bool _own;
+    // what this room is called between players: the same home has the same name for everybody
+    private string _room = "";
+    private double _told;
+    private CharacterRenderer? _guests;
+    private readonly Dictionary<PlayerId, Label3D> _names = [];
 
     public bool Open => _phase != Phase.Closed;
 
@@ -139,6 +146,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         Clear();
         _folk.Clear();
         _tower = _visit is null && InTower(id);
+        _room = _visit is null ? "home:" + id : "visit:" + _visit.Id;
+        _guests = null;
+        _names.Clear();
         var screen = new SubViewportContainer { Stretch = true };
         screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(screen);
@@ -232,6 +242,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             (hint.AnchorLeft, hint.AnchorRight, hint.AnchorTop, hint.AnchorBottom) = (0.5f, 0.5f, 0.9f, 0.9f);
             hint.GrowHorizontal = Control.GrowDirection.Both;
             AddChild(hint);
+            viewport.AddChild(_guests = CharacterRenderer.Create());
         }
         Place(0);
         Black();
@@ -255,6 +266,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     {
         if (_phase == Phase.Closed) return;
         var was = _walk is not null;
+        Leave();
         Clear();
         Visible = false;
         (_phase, _fade, Prompt) = (Phase.Closed, 0, "");
@@ -288,14 +300,38 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 
     private void Place(double delta)
     {
+        var others = Others?.Invoke(_room) ?? [];
+        // the other hero played by somebody stands there already: no companion beside them
+        var taken = others.Any(o => o.Tessa != _tessa);
         if (_flat is not null)
-            _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _visit is null ? _companion : null, _yaw, _pitch, delta,
-                [.. _folk.Select(f => (f.Seed, f.Figure, f.X, f.Z, f.Heading, f.Speed))]);
+            _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _visit is null && !taken ? _companion : null, _yaw, _pitch, delta,
+                [.. _folk.Select(f => (f.Seed, f.Figure, f.X, f.Z, f.Heading, f.Speed))], others);
         else
         {
             _camera.Position = new Vector3((float)_x, Eye, (float)_z);
             _camera.Rotation = new Vector3((float)_pitch, (float)_yaw, 0);
+            DrawGuests(others, delta);
         }
+    }
+
+    // the homes seen through your own eyes have a renderer for the others only
+    private void DrawGuests(IReadOnlyList<RoomGuest> others, double delta)
+    {
+        if (_guests is null) return;
+        foreach (var gone in _names.Keys.Where(id => others.All(o => o.Player != id)).ToArray())
+        {
+            _guests.Hide(gone);
+            _names.Remove(gone, out var label);
+            label!.QueueFree();
+        }
+        _guests.Begin();
+        foreach (var o in others)
+        {
+            _guests.Show(o.Player, new WorldPos(o.X, o.Z, 0), o.Heading, o.Speed, o.Style, CharacterAction.Move);
+            if (!_names.TryGetValue(o.Player, out var name)) _guests.AddChild(_names[o.Player] = name = RoomGuest.Tag(o));
+            name.Position = new Vector3((float)o.X, 2.1f, (float)o.Z);
+        }
+        _guests.Draw(1, 0, 0, _camera, delta);
     }
 
     public override void _Process(double delta)
@@ -315,6 +351,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             _fade = Math.Min(1, _fade + delta / FadeOut);
             Black();
             if (_fade < 1) return;
+            Leave();
             Clear();
             Shown?.Invoke(false);
             return;
@@ -348,6 +385,21 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         Prompt = covered || _flat is null ? "" : PromptFor(UseHere());
         Wander(delta);
         Place(delta);
+        Tell(delta);
+    }
+
+    // where I stand, a few times a second, for whoever else is in this room
+    private void Tell(double delta)
+    {
+        if ((_told -= delta) > 0) return;
+        _told = 0.1;
+        Command?.Invoke(new Gde.Interiors.HomeStand(_me, _room, _x, _z, _heading, Math.Min(_speed, Speed)));
+    }
+
+    private void Leave()
+    {
+        if (_walk is not null) Command?.Invoke(new Gde.Interiors.HomeStand(_me, "", 0, 0, 0, 0));
+        _told = 0;
     }
 
     private string T(string key) => texts(new TextKey(key));
@@ -448,4 +500,13 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
         GetViewport().SetInputAsHandled();
     }
+}
+
+/// <summary>Another player in the same home: who, how they look and where they stand in the room.</summary>
+public sealed record RoomGuest(PlayerId Player, string Name, Color Colour, bool Tessa, PersonStyle Style, double X, double Z, double Heading, double Speed)
+{
+    internal static Label3D Tag(RoomGuest guest) => new()
+    {
+        Text = guest.Name, Modulate = guest.Colour, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.004f, OutlineSize = 10,
+    };
 }

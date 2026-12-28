@@ -11,7 +11,7 @@ public sealed partial class FlatScene
 {
     // Doors keep standing in their wall and shrink with it; things that hang on it are taken away
     private readonly List<(int Wall, int Other, Node3D Node, bool Hang)> _onWalls = [];
-    private readonly Dictionary<Color, StandardMaterial3D> _paint = [];
+    private readonly FlatPaint _paint = new();
 
     private static readonly Color Trim = new("ddd5c4"), Leaf = new("b9a184"), Brass = new("d9a53a"), Dark = new("2b2d30");
 
@@ -97,11 +97,18 @@ public sealed partial class FlatScene
         return node;
     }
 
-    private void Box(Node3D on, float x, float y, float z, float w, float h, float d, Color colour)
+    private void Box(Node3D on, float x, float y, float z, float w, float h, float d, Color colour) => _paint.Box(on, x, y, z, w, h, d, colour);
+
+    private sealed class FlatPaint
     {
-        if (!_paint.TryGetValue(colour, out var material))
-            _paint[colour] = material = new StandardMaterial3D { AlbedoColor = colour, Roughness = 0.85f };
-        on.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(w, h, d), Material = material }, Position = new Vector3(x, y, z) });
+        private readonly Dictionary<Color, StandardMaterial3D> _materials = [];
+
+        public void Box(Node3D on, float x, float y, float z, float w, float h, float d, Color colour)
+        {
+            if (!_materials.TryGetValue(colour, out var material))
+                _materials[colour] = material = new StandardMaterial3D { AlbedoColor = colour, Roughness = 0.85f };
+            on.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(w, h, d), Material = material }, Position = new Vector3(x, y, z) });
+        }
     }
 
     // the lamp over the front door and the number beside it go when the back wall is down
@@ -116,17 +123,24 @@ public sealed partial class FlatScene
         Sign(hung, "11.03", new Vector3(2.5f, 1.55f, depth - 0.15f), Mathf.Pi, 0.0022f);
     }
 
-    // the door to the stairs up to the roof, in the west wall of the hall
-    private void RoofDoor()
+    private void RoofDoor() => RoofDoor(On(0, RoofDoorZ, false), On(0, RoofDoorZ, true));
+
+    internal const float RoofDoorZ = 6.6f;
+
+    /// <summary>
+    /// The door to the stairs up to the roof, in the west wall of the hall; the flat of the films has the same one. The
+    /// door shrinks with its wall, the sign goes.
+    /// </summary>
+    internal static void RoofDoor(Node3D door, Node3D sign)
     {
-        const float x = 0.09f, z = 6.6f;
-        var door = On(0, z, false);
-        Box(door, x, 1.05f, z, 0.04f, 2.08f, 0.94f, new Color("5f7d8c"));
-        foreach (var side in (ReadOnlySpan<float>)[-0.52f, 0.52f]) Box(door, x, 1.08f, z + side, 0.1f, 2.16f, 0.1f, Trim);
-        Box(door, x, 2.2f, z, 0.1f, 0.1f, 1.14f, Trim);
-        Box(door, x + 0.05f, 1.05f, z - 0.32f, 0.06f, 0.05f, 0.14f, Brass);
-        Box(door, x + 0.03f, 0.3f, z, 0.01f, 0.32f, 0.72f, new Color("8a9096"));
-        Sign(On(0, z, true), "DAK", new Vector3(x + 0.035f, 1.68f, z), Mathf.Pi / 2, 0.0028f);
+        const float x = 0.09f, z = RoofDoorZ;
+        var flat = new FlatPaint();
+        flat.Box(door, x, 1.05f, z, 0.04f, 2.08f, 0.94f, new Color("5f7d8c"));
+        foreach (var side in (ReadOnlySpan<float>)[-0.52f, 0.52f]) flat.Box(door, x, 1.08f, z + side, 0.1f, 2.16f, 0.1f, Trim);
+        flat.Box(door, x, 2.2f, z, 0.1f, 0.1f, 1.14f, Trim);
+        flat.Box(door, x + 0.05f, 1.05f, z - 0.32f, 0.06f, 0.05f, 0.14f, Brass);
+        flat.Box(door, x + 0.03f, 0.3f, z, 0.01f, 0.32f, 0.72f, new Color("8a9096"));
+        Sign(sign, "DAK", new Vector3(x + 0.035f, 1.68f, z), Mathf.Pi / 2, 0.0028f);
     }
 
     // a frame in every doorway of the plan and, where the gap is as wide as a door, the leaf standing open beside it

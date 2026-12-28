@@ -109,6 +109,12 @@ public partial class Main
     private bool MapKeysTaken(InputEvent happened) =>
         (_director?.Filming ?? false) || (_lan?.InLobby ?? false) || ChoiceOf(happened) >= 0 || (_activities?.CapturesMovement ?? false);
 
+    /// <summary>
+    /// On foot inside: a home, a shop, a hall or the room of a mission step. What stands or drives behind the walls is
+    /// then not offered, and there is no car HUD or route on the floor.
+    /// </summary>
+    private bool UnderRoof => _inRoom || !_driving && ((_storyRoom?.Inside ?? false) || (_interiors?.Indoors ?? false) || _session.InHall(_walkX, _walkY));
+
     /// <summary>What E would do here; the prompt on screen and the key read the same.</summary>
     private (string Prompt, Action Do)? Action()
     {
@@ -137,6 +143,8 @@ public partial class Main
         if (_cityLife?.Action(at) is { } outing) return outing;
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
+        // the cars, trains and buses outside are not offered through a wall
+        if (UnderRoof) return null;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
