@@ -263,7 +263,7 @@ public partial class Main
         foreach (var boat in _session.Vehicles.Vehicles)
         {
             if (_fleet.Wakes.Count == Gde.Ui.WakeField.Most) break;
-            if (boat.Spec.Family != VehicleFamily.Boat || Math.Abs(boat.Speed) < Gde.Ui.WakeField.MinSpeed || Math.Abs(boat.X - FocusX) + Math.Abs(boat.Y - FocusY) > 150) continue;
+            if (boat.Spec.Family != Gde.Vehicles.VehicleFamily.Boat || Math.Abs(boat.Speed) < Gde.Ui.WakeField.MinSpeed || Math.Abs(boat.X - FocusX) + Math.Abs(boat.Y - FocusY) > 150) continue;
             _fleet.Wakes.Add(new(boat.X, boat.Y, Math.Cos(boat.Heading), Math.Sin(boat.Heading), Gde.Ui.WakeField.Strength(Math.Abs(boat.Speed), boat.Spec.Length)));
         }
         var (windX, windY) = _session.Weather.WindVelocity(FocusX, FocusY);
