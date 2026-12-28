@@ -190,7 +190,7 @@ game/js/mapicons.js	Iconen op de kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs
 game/js/mapillarysigns.js	Borden uit straatbeelddata	csharp	godot/tools/Gde.Baker/scenery_export.mjs; godot/tools/Gde.Baker/SceneryMeshes.cs		
 game/js/mapmarkers.js	Markeringen op de kaart	csharp	godot/src/Gde.Game/Map/MapPins.cs		
 game/js/mapopenview.js	Kaart opent met speler en doel in beeld	csharp	godot/src/Gde.Game/Ui/Logic/MapOpenView.cs; godot/src/Gde.Game/Map/MapScreen.cs		
-game/js/mapsignals.js	Signalen op de kaart (randpuls, pling, legenda)	csharp	godot/src/Gde.Game/Main.Klein.cs; godot/text/klein.nl.json	de eerste keer uitgelegd wat rand, pling en lijn betekenen; partner staat bij first.samen	
+game/js/mapsignals.js	Signalen op de kaart (randpuls, pling, legenda)	csharp	godot/src/Gde.Game/Map/Minimap.cs; godot/src/Gde.Game/Menu/HelpPages.cs; godot/src/Gde.Game/Main.Klein.cs	gekleurde rand, pling, uitleg de eerste keer en een legenda onder Hulp	
 game/js/mapstyle.js	Kaartstijl	csharp	godot/src/Gde.Game/Map/MapStyle.cs; godot/src/Gde.Game/Map/MapScreen.cs	eigen kaartstijl: kleuren per wegsoort en zoomdrempels voor namen en tekens	
 game/js/maptiers.js	Zoomniveaus kaart	csharp	godot/src/Gde.Game/Map/MapIcons.cs Tier		
 game/js/mapview.js	Grote kaart met lagen, zoeken en doelen	csharp	godot/src/Gde.Game/Map/MapScreen.cs		
