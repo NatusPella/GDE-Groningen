@@ -197,6 +197,11 @@ public sealed partial class PedestrianSystem
         if (d < 0.8)
         {
             _bumpAt[i] = context.Tick + Ticks(6);
+            if (_ps[p] >= ShoveSpeed)
+            {
+                Deed(new PlayerId(_pid[p]), -1, context);
+                _bumpAt[i] = context.Tick + Ticks(8);
+            }
             if (context.Random.NextDouble() < 0.35) return;
             Say(i, LineGroup.Bump, context);
             React(i, Mood.Angry, Pose.Angry, _px[p], _py[p], 1.6, context);
@@ -217,6 +222,9 @@ public sealed partial class PedestrianSystem
             if (context.Random.NextDouble() < 0.45) Say(i, LineGroup.Greet, context, 2.2);
         }
     }
+
+    private const double HornReach = 16, HornCone = 0.35, HornCooldown = 8;
+    private long _hornGapUntil;
 
     // stepping aside for vehicles, horns and near misses (hornreact.js, trafficreact.js)
     private void Avoid(int i, SimContext context)
@@ -250,6 +258,22 @@ public sealed partial class PedestrianSystem
                     Say(i, LineGroup.Horn, context, 2.2);
                 }
                 return;
+            }
+            // further ahead in a narrow cone somebody looks round and grumbles back (pedhorn.js)
+            if (car.Horn && ahead >= 3 && context.Tick >= _bumpAt[i] && context.Tick >= _hornGapUntil && _mood[i] == Mood.Walk)
+            {
+                var distance = Math.Sqrt(dx * dx + dy * dy);
+                if (distance <= HornReach && Math.Abs(lateral) / distance <= HornCone)
+                {
+                    _bumpAt[i] = context.Tick + Ticks(HornCooldown);
+                    if (context.Random.NextDouble() < 0.55)
+                    {
+                        _hornGapUntil = context.Tick + Ticks(2.5);
+                        React(i, Mood.Angry, Pose.Angry, car.X, car.Y, 1.6, context);
+                        Say(i, LineGroup.Horn, context, 2.2);
+                        return;
+                    }
+                }
             }
             if (speed > 9 && Math.Abs(ahead) <= car.HalfLength + 1 && Math.Abs(lateral) > car.HalfWidth + 0.25 && Math.Abs(lateral) <= car.HalfWidth + 1.6 && context.Tick >= _bumpAt[i])
             {

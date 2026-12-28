@@ -281,6 +281,9 @@ public partial class Main
     // clothes in the style of the neighbourhood get a word now and then (#1671)
     private string? Compliment(WorldPos at)
     {
+        // a whole set or look gets a word of its own (outfitreact.js)
+        if (Gde.Wardrobe.ClothingRules.OutfitLine(_session.OutfitOf(Me), Random.Shared.NextDouble(), Random.Shared.NextDouble()) is { } outfit)
+            return T(new Gde.Core.TextKey(outfit));
         var area = _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.Neighbourhood, at.X, at.Y)
             ?? _session.PlaceCatalog.AreaAt(Gde.Places.AreaLevel.District, at.X, at.Y);
         var known = _session.Wardrobe.Catalog.Data.Neighbourhoods;
