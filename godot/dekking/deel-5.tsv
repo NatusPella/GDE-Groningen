@@ -40,8 +40,8 @@ game/js/storyarc_u40_h4h11h12.js	Verhaalstappen en missies als data	csharp	godot
 game/js/storyarc_u40_h5h9h15.js	Verhaalstappen en missies als data	csharp	godot/tools/story/convert.mjs godot/data-src/story godot/src/Gde.Simulation/Story/StoryData.cs		
 game/js/storyareas.js	Vier verhaalgebieden	ontbreekt		Geen gebiedsindeling van het verhaal gevonden (S)	
 game/js/storybase.js	Voortgang van herhaalde stappen	csharp	godot/src/Gde.Simulation/Story/StoryState.cs		
-game/js/storybridge.js	Overgangsscènes tussen missies	ontbreekt		Geen overgangspraat in converter of verhaalsysteem gevonden (S)	
-game/js/storybridgerun.js	Overgangsscènes tussen missies	ontbreekt		Geen overgangspraat in converter of verhaalsysteem gevonden (S)	
+game/js/storybridge.js	Overgangsscènes tussen missies	csharp	godot/src/Gde.Game/Feedback/Bridges.cs	Twaalf overgangsscènes na hun missie; niet bewaard als het spel eerst stopt	
+game/js/storybridgerun.js	Overgangsscènes tussen missies	csharp	godot/src/Gde.Game/Main.Nudges.cs	Speelt na 2,5 s rust als ondertitelpraat	
 game/js/storycast.js	Uiterlijk van de Friese cast	csharp	godot/src/Gde.Simulation/Story/StoryCast.cs:StoryCast godot/src/Gde.Game/Story/StoryStage.cs:StoryStage		
 game/js/storycontact.js	Contactmomenten van Jelle en Durk (telefoon, livestream, kaart)	niet-overgenomen	godot/src/Gde.Game/GameSession.Transport.cs	De huidige verhaallijn heeft geen contact-items meer, het bericht per stap (lead) komt op de telefoon	Akkoord dat het oude contactsysteem vervalt, nu de huidige verhaallijn het niet gebruikt?
 game/js/storydev.js	Ontwikkelpaneel met hoofdstukkeuze (?dev)	niet-overgenomen	godot/src/Gde.Game/Main.Test.cs	Alleen voor ontwikkelaars, Godot heeft opdrachtregelopties	Mag het dev-paneel weg nu er --shots en testopties zijn?

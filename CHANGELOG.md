@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Godot-versie (in aanbouw, nog niet uitgegeven): tussen de missies praten Tammo en Tessa weer even na, op een rustig moment. Samen spelen: elke speler hoort alleen de eigen overgangsscènes.
 - Godot-versie (in aanbouw, nog niet uitgegeven): je eigen en gehuurde woningen staan op de kaart en een vermoeide vrachtwagenchauffeur krijgt een donkere rand in beeld. Samen spelen: elke speler ziet alleen de eigen woningen en de eigen vermoeidheid.
 - Godot-versie (in aanbouw, nog niet uitgegeven): hoekhaken rond het voertuig dat je gaat pakken, wolkjes boven de thermiek tijdens het zweven en elke dag drie aanbiedingen met korting in de werkplaats. Samen spelen: de markering is per speler, wolken en aanbiedingen zijn voor iedereen gelijk.
 - Godot-versie (in aanbouw, nog niet uitgegeven): korte geluidjes bij het aftellen en de finish van een race, de uitslag, een uitnodiging, een nieuwe medespeler en het instappen in trein en bus. Samen spelen: elke speler hoort de eigen geluidjes.

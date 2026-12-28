@@ -258,3 +258,21 @@ public static class DealTests
         Check.Equal((long)looks.PriceOf(field, value), looks.DealPrice(field, value, 0));
     }
 }
+
+public static class BridgeTests
+{
+    [Test]
+    public static void A_scene_between_missions_waits_for_a_quiet_moment_and_every_one_exists()
+    {
+        var bridges = new Gde.Linked.Feedback.Bridges();
+        bridges.Completed("M01");
+        Check.That(bridges.Take(true, 10) is null, "busy");
+        Check.That(bridges.Take(false, 1) is null, "not calm yet");
+        Check.Equal("O1", bridges.Take(false, 2));
+        Check.That(bridges.Take(false, 10) is null, "once");
+        var story = Gde.Story.StoryContent.Load(Path.Combine(RulesSource.Godot, "data-src", "story"));
+        foreach (var step in story.Steps)
+            if (Gde.Linked.Feedback.Bridges.After(step.Id) is { } scene)
+                Check.That(story.Scene(scene) is { Lines.Length: > 0 }, $"missing {scene}");
+    }
+}

@@ -13,6 +13,7 @@ public partial class Main
     private const double NudgeSlow = 3;
 
     private Nudges _nudges = new();
+    private readonly Bridges _bridges = new();
     private double _nudgeWait;
     private Driving.EnterMarker? _enterMarker;
     private Driving.TiredEdge? _tiredEdge;
@@ -21,6 +22,7 @@ public partial class Main
     {
         if (_hud is null) return;
         _nudges.Me = Me;
+        if (happened is StepCompleted step && step.Player == Me) _bridges.Completed(step.Step);
         if (happened is StepCompleted done && done.Player == Me && Nudges.Milestone(done.Step) is { } van) _hud.SayText(T(van.Id));
         else if (_nudges.FarmRule(happened, _session.Story.IsTessa(Me)) is { } rule) FirstTime(rule);
     }
@@ -44,6 +46,9 @@ public partial class Main
         var busy = mission is not null || work is { Working: true } || (_director?.Playing ?? false) || _hud.MenuOpen;
         var due = _nudges.Remind(step?.Id, busy, delta);
         if (due >= 0 && step is not null) _hud.SayText(string.Format(T($"nudges.remind.{due}"), T(step.Title)));
+
+        var talking = busy || _dialogue.Playing || _session.Police.Status(me).Stars > 0;
+        if (_bridges.Take(talking, delta) is { } id && _session.StoryContent.Scene(id) is { } scene) _dialogue.Cue(scene);
 
         if ((_nudgeWait -= delta) > 0 || busy) return;
         _nudgeWait = NudgeSlow;
