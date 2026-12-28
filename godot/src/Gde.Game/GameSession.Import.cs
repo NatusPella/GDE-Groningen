@@ -23,6 +23,7 @@ public sealed partial class GameSession
     {
         var economy = Economy;
         economy.Wallet.Import(player, game.Money);
+        Map.Import(player, game.Unmodelled["kaart"]);
         Clock.ImportDay(game.Progress.CalendarDay, context);
 
         var progress = game.Progress;

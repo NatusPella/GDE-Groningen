@@ -12,7 +12,8 @@ public readonly record struct MapPin(string Layer, double X, double Y, string? L
 public readonly record struct MapArea(double X, double Y, double Radius, bool Police);
 
 /// <summary>A police unit that is after somebody.</summary>
-public readonly record struct MapUnit(double X, double Y, double Heading);
+/// <param name="Range">How far it sees, metres; 0 draws no cone (a helicopter).</param>
+public readonly record struct MapUnit(double X, double Y, double Heading, double Range = 0, bool Sees = false);
 
 /// <summary>The outline of an area in world metres, with its box.</summary>
 public sealed record MapBorder(Gde.World.Point[] Ring, double X0, double Y0, double X1, double Y1)

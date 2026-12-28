@@ -245,12 +245,12 @@ public partial class Main
         WhereYouStand();
         _businessPages.Me = Me;
         var business = _session.Business;
-        var horeca = only?.Contains(3) == true;
-        var overview = only is null || only.Contains(0);
+        var horeca = only?.Contains(2) == true;
+        var overview = only is null || only.Contains(3);
         var parts = new List<(string, string, string, bool)> { ("verder", "play", Word("ui.i.carry_on"), false) };
-        if (horeca) parts.AddRange([("3", "truck", Word("businessui.tab.wagon"), false), ("2", "hamburger", Word("businessui.tab.bars"), false)]);
-        else parts.Add(("1", "buildings", Word("businessui.tab.buildings"), false));
-        if (overview) parts.AddRange([("4", "bank", Word("businessui.tab.loan"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
+        if (horeca) parts.AddRange([("2", "truck", Word("businessui.tab.wagon"), false), ("1", "hamburger", Word("businessui.tab.bars"), false)]);
+        else parts.Add(("0", "buildings", Word("businessui.tab.buildings"), false));
+        if (overview) parts.AddRange([("3", "bank", Word("businessui.tab.loan"), false), ("kas", "chart-line-up", Word("ledger.title"), false),
             ("keten", "factory", Word("ui.i.chains"), false)]);
         var chosen = parts.Any(p => p.Item1 == _businessPart) ? _businessPart : "verder";
         return PartMenu(chosen, p => { _businessPart = p; redraw(); }, parts, () => chosen switch
@@ -273,7 +273,7 @@ public partial class Main
                 facts.Add(Menu.Kit.Fact("hamburger", Said("ui.i.horeca.bars", business.Chain.Owned(Me).Count)));
                 facts.Add(Menu.Kit.Fact("coins", Said("ui.i.per_minute", Math.Round(business.Chain.IncomePerMinute(Me)))));
                 (heading, line, photo) = (Word("ui.i.horeca.title"), Word("ui.i.horeca.line"), "kermis");
-                main = Menu.Kit.Main("truck", Word("businessui.tab.wagon"), () => { _businessPart = "3"; redraw(); });
+                main = Menu.Kit.Main("truck", Word("businessui.tab.wagon"), () => { _businessPart = "2"; redraw(); });
             }
             else
             {
@@ -281,7 +281,7 @@ public partial class Main
                 if (business.Daily.LastReport(Me) is { } report) facts.Add(Menu.Kit.Fact("coins", Said("ui.i.per_day", report.Net)));
                 facts.Add(Menu.Kit.Fact("star", Said("ui.i.reputation", Word(business.Reputation.Tier(Me).Id))));
                 (heading, line, photo) = (Word(overview ? "businessui.title" : "businessui.tab.buildings"), Word("ui.i.business.line"), "vismarkt");
-                main = Menu.Kit.Main("buildings", Word("businessui.tab.buildings"), () => { _businessPart = "1"; redraw(); });
+                main = Menu.Kit.Main("buildings", Word("businessui.tab.buildings"), () => { _businessPart = "0"; redraw(); });
             }
             return Carry(photo, horeca ? "hamburger" : "buildings", heading, line, [.. facts], main);
         }

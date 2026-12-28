@@ -231,6 +231,15 @@ public partial class MapScreen
             button.Pressed += () => Switch(item.Layers, !on);
             row.AddChild(button);
         }
+        if (group.Id != "together" || _state.Players.Count(p => p.Connected) < 2 || _state.Fog is null) return;
+        var share = Stacked("map-trifold", T("map.s.share"), 42, 21, false, false);
+        share.CustomMinimumSize = new Vector2(117, 99);
+        share.Pressed += () =>
+        {
+            ShareAsked?.Invoke();
+            CloseFlyout();
+        };
+        row.AddChild(share);
     }
 
     private void Switch(IEnumerable<string> layers, bool on)

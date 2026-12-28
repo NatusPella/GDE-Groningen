@@ -233,7 +233,7 @@ public static class SettingsCatalog
             s => s.Colors != ColorMode.Off ? "ui.why.colour_mode" : null, "kleurvormen");
         Slider("scale", "zoek", GameSettings.MinScale, GameSettings.MaxScale, s => s.UiScale, (s, v) => s with { UiScale = v }, onRelease: true,
             words: "interfacegrootte groter");
-        Choice("textsize", "verhaal", [TextSize.Normal, TextSize.Large, TextSize.Larger], s => s.TextSize, (s, v) => s with { TextSize = v }, words: "tekstgrootte letters");
+        Choice("textsize", "verhaal", [TextSize.Normal, TextSize.Large, TextSize.Larger, TextSize.Double], s => s.TextSize, (s, v) => s with { TextSize = v }, words: "tekstgrootte letters");
         Choice("hudmargin", "overzicht", [HudMargin.Normal, HudMargin.Wide, HudMargin.Extra], s => s.HudMargin, (s, v) => s with { HudMargin = v },
             words: "schermrand overscan tv marge");
         Toggle("hudwide", "pijl_rechts", s => s.HudAutoWide, (s, v) => s with { HudAutoWide = v }, words: "ultrabreed 21:9");

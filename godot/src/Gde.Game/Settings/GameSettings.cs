@@ -24,7 +24,7 @@ public enum TouchSize { Normal, Large, Huge }
 public enum TouchFade { Solid, Light, Strong }
 public enum NorthUp { Never, InTheAir, Always }
 public enum ReadingTime { Normal, Long, NoTimer }
-public enum TextSize { Normal, Large, Larger }
+public enum TextSize { Normal, Large, Larger, Double }
 
 /// <summary>The choices of one player on this machine. Never shared and never part of a save.</summary>
 public sealed record GameSettings
@@ -55,6 +55,8 @@ public sealed record GameSettings
     /// <summary>Explanation cards for new players, and the ones already seen (ids, comma separated).</summary>
     public bool Lessons { get; init; } = true;
     public string SeenLessons { get; init; } = "";
+    /// <summary>The last day the game ran on this machine (days since 1970); 0 for never.</summary>
+    public long LastPlayed { get; init; }
     public double UiScale { get; init; } = 1;
     public HudMode Hud { get; init; } = HudMode.Slim;
     public bool Minimap { get; init; } = true;
@@ -160,7 +162,7 @@ public sealed record GameSettings
 
     // ---- access
     public TextSize TextSize { get; init; }
-    public double TextFactor => TextSize switch { TextSize.Large => 1.15, TextSize.Larger => 1.3, _ => 1 };
+    public double TextFactor => TextSize switch { TextSize.Large => 1.15, TextSize.Larger => 1.3, TextSize.Double => 2, _ => 1 };
     public bool MarkerShapes { get; init; }
     public bool CalmPrint { get; init; }
     public bool CentreDot { get; init; }

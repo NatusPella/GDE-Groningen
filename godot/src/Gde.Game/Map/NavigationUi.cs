@@ -120,6 +120,7 @@ public partial class NavigationUi : CanvasLayer
         _map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         _map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
         _map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
+        _map.ShareAsked += () => Command?.Invoke(new ShareMap(_state.Me));
         _phone.Command += command => Command?.Invoke(command);
         _minimap.Tapped += () =>
         {
@@ -220,6 +221,7 @@ public partial class NavigationUi : CanvasLayer
         map.WaypointChosen += (x, y) => Command?.Invoke(new SetWaypoint(_state.Me, x, y));
         map.WaypointCleared += () => Command?.Invoke(new ClearWaypoint(_state.Me));
         map.TravelProposed += topic => Command?.Invoke(new StartParticipationCommand(_state.Me, topic));
+        map.ShareAsked += () => Command?.Invoke(new ShareMap(_state.Me));
         map.Open();
         _embedded = map;
         return map;

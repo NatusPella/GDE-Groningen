@@ -44,6 +44,9 @@ public partial class MapScreen : Control
     public event Action? WaypointCleared;
     public event Action? Closed;
 
+    /// <summary>"Kaart delen" with the others in the game.</summary>
+    public event Action? ShareAsked;
+
     /// <summary>A vote topic: the group decides about the trip.</summary>
     public event Action<string>? TravelProposed;
 
@@ -130,7 +133,9 @@ public partial class MapScreen : Control
     private bool Listed(in MapPin pin, int tier) =>
         // zoomed out to the province only what is yours stays
         (tier >= 2 || pin.Tone is PinTone.Own or PinTone.Ready || pin.Layer is "car" or "companion")
-        && On(pin.Layer) && (pin.Layer != "halte" || tier >= 3) && MapLegend.Shown(pin.Layer, tier, On("alleenBelangrijk"))
+        && On(pin.Layer) && (pin.Layer != "halte" || tier >= 3)
+        // what is yours is important by itself
+        && (pin.Tone is PinTone.Own or PinTone.Ready || pin.Layer == "companion" || MapLegend.Shown(pin.Layer, tier, On("alleenBelangrijk")))
         && (pin.Layer != "percelen" || !On("oogstklaarAlleen") || pin.Tone == PinTone.Ready);
 
     // pins keep their distance from each other, from the names and from you and your goal; false when the spot is taken

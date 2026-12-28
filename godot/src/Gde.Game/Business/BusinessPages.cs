@@ -5,7 +5,7 @@ using Gde.Core;
 namespace Gde.Game.Business;
 
 /// <summary>
-/// The own businesses: overview, buildings, snack bar chain, snack wagon and loan. The host sets Building (the building
+/// The own businesses: buildings, snack bar chain, snack wagon and loan. The host sets Building (the building
 /// the player stands at) and Bar (the counter the player stands at); both must be registered with AddBuilding/AddBar.
 /// </summary>
 public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<TextKey, string> texts) : Pages(texts)
@@ -17,17 +17,16 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
     public override string Title => T("businessui.title");
 
     public override IReadOnlyList<string> Tabs =>
-        [T("businessui.tab.overview"), T("businessui.tab.buildings"), T("businessui.tab.bars"), T("businessui.tab.wagon"), T("businessui.tab.loan")];
+        [T("businessui.tab.buildings"), T("businessui.tab.bars"), T("businessui.tab.wagon"), T("businessui.tab.loan")];
 
     public override Sheet Build(int tab)
     {
         var sheet = new Sheet();
         switch (tab)
         {
-            case 0: Overview(sheet); break;
-            case 1: Buildings(sheet); break;
-            case 2: Bars(sheet); break;
-            case 3: Wagon(sheet); break;
+            case 0: Buildings(sheet); break;
+            case 1: Bars(sheet); break;
+            case 2: Wagon(sheet); break;
             default: Loan(sheet); break;
         }
         return sheet;
@@ -36,7 +35,8 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
     private bool Can(long price) => wallet.Balance(Me) >= price;
     private Choice Pay(string key, long price, ICommand command) => new(F(key, price), command, Can(price));
 
-    private void Overview(Sheet sheet)
+    // your name and the last day of all your businesses: on top of the buildings, and with the loan (the money)
+    private void State(Sheet sheet)
     {
         sheet.Line(F("businessui.balance", wallet.Balance(Me)));
         sheet.Line(F("businessui.reputation", T(business.Reputation.Tier(Me)), Math.Round(business.Reputation.Score(Me))));
@@ -53,6 +53,8 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
 
     private void Buildings(Sheet sheet)
     {
+        State(sheet);
+        sheet.Heading(T("businessui.tab.buildings"));
         var premises = business.Premises;
         if (Building is { } here && premises.Find(Me, here) is null && premises.PriceFor(Me, here) is var price and > 0)
             sheet.Line(T("businessui.building.here"), Pay("businessui.buy", price, new BuyBuildingCommand(Me, here)));
@@ -238,6 +240,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
 
     private void Loan(Sheet sheet)
     {
+        State(sheet);
         var loans = business.Loans;
         var rules = business.Catalog.Rules.Loan;
         var debt = loans.Debt(Me);

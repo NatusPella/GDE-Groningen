@@ -109,6 +109,7 @@ public partial class Minimap : Control
         if (_state.MiniRoute && _state.Tracker?.Route is { } route)
             MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, _state.Waypoint is not null, 0.7f);
         if (_state.Wanted) PaintSearch(canvas);
+        if (_state.Searching) PaintCones(canvas);
         PaintSites(canvas);
         if (_state.Layers.On("borders")) PaintBorders(canvas);
         MapOverlay.MissionLine(canvas, _view, _state.MissionPoints, _state.MissionFrom);
@@ -155,6 +156,23 @@ public partial class Minimap : Control
         canvas.DrawArc(at, radius, 0, MathF.Tau, 64, MapStyle.Police, 6, true);
     }
 
+    private readonly Gde.World.Point[] _cone = new Gde.World.Point[SightCones.Points];
+    private readonly Vector2[] _coneScreen = new Vector2[SightCones.Points], _coneEdge = new Vector2[SightCones.Points + 1];
+
+    // where the police look while they search: a soft patch per unit, stronger and outlined when it sees you
+    private void PaintCones(MapCanvas canvas)
+    {
+        for (var i = 0; i < _state.Units.Count; i++)
+        {
+            var unit = _state.Units[i];
+            if (unit.Range <= 0 || !SightCones.Outline(unit.X, unit.Y, unit.Heading, unit.Range, _cone)) continue;
+            for (var k = 0; k < _cone.Length; k++) _coneScreen[k] = _coneEdge[k] = _view.ToScreen(_cone[k].X, _cone[k].Y);
+            _coneEdge[^1] = _coneEdge[0];
+            canvas.DrawColoredPolygon(_coneScreen, new Color(MapStyle.Police, unit.Sees ? 0.4f : 0.18f));
+            if (unit.Sees) canvas.DrawPolyline(_coneEdge, new Color(MapStyle.Police, 0.9f), 3, true);
+        }
+    }
+
     // a goal or a friend outside the frame stays visible at the edge, in its direction
     private Vector2 InFrame(WorldPos goal, float inset)
     {
@@ -193,7 +211,7 @@ public partial class Minimap : Control
             if (_state.Layers.On(pin.Layer) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
         if (_state.Sites is not { } sites) return;
         var reach = Side / _view.Scale;
-        var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Test, false, _sites);
+        var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, Math.Max(3, MapIcons.Tier(_view.Scale)), _state.Layers.Test, false, _sites);
         for (var i = 0; i < count; i++)
         {
             var site = sites[_sites[i]];

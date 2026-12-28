@@ -6,6 +6,8 @@ public sealed partial class MapState
     public readonly List<MapPin> Pins = [];
     public readonly List<MapArea> Areas = [];
     public readonly List<MapUnit> Units = [];
+    /// <summary>The police have lost this player and are searching: the minimap shows where they look.</summary>
+    public bool Searching;
     /// <summary>The points of the running mission stage, and the first one still to do.</summary>
     public readonly List<Gde.World.Point> MissionPoints = [];
     public int MissionFrom;
