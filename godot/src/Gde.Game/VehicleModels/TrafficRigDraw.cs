@@ -31,6 +31,7 @@ public sealed class TrafficRigDraw
         var size = look?.Size ?? 1;
         var rider = bicycle || swap is not null && look!.Rider;
         model = swap ?? model;
+        rider |= fleet.Spec(model).Family is Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
         if (look?.Paint(variant) is { } colour) paint = Color.FromString(colour, paint);
         var tuned = bicycle || look is not null ? null : Gde.Racing.CarMeet.Traffic(variant);
         if (tuned is { } own) paint = new Color((uint)TrafficLooks.Colour(own.Paint) << 8 | 0xff);
