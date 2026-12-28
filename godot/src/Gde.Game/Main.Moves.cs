@@ -34,7 +34,9 @@ public partial class Main
     }
 
     private bool FirstPerson => !_driving && !Carried && _firstPerson && !(_craft?.Active ?? false);
-    private bool InCabin => _driving && _cabinCamera && !(_craft?.Active ?? false) && MyVehicle is not null;
+    // a boat or aircraft has a cabin too; only the balloon and the flying school's menu keep the camera outside
+    private bool InCabin => _driving && _cabinCamera && MyVehicle is { } v
+        && (!(_craft?.Active ?? false) || _craft.Craft is not null && CockpitView.HasCabin(v.Spec));
 
     private double MinPitch => FirstPerson || InCabin ? -1.0 : -0.1;
 
@@ -44,6 +46,11 @@ public partial class Main
     private bool PressMoves(InputEvent happened)
     {
         bool Is(string action) => _input.Pressed(happened, action);
+        if (_driving && _craft?.Craft is not null && Is("vehicle_camera"))
+        {
+            _cabinCamera = !_cabinCamera;
+            return true;
+        }
         if (_driving && MyVehicle is { } mine && !(_craft?.Active ?? false))
         {
             if (Is("vehicle_camera")) _cabinCamera = !_cabinCamera;
@@ -54,6 +61,8 @@ public partial class Main
             }
             else if (Is("vehicle_highbeam")) Send(new ToggleHighBeam(Me));
             else if (Is("vehicle_hazards")) Send(new ToggleHazards(Me));
+            else if (Is("vehicle_indicator_left")) Send(new ToggleIndicator(Me, -1));
+            else if (Is("vehicle_indicator_right")) Send(new ToggleIndicator(Me, 1));
             else if (Is("vehicle_gearbox") && Gearbox.Tops(mine.Spec) is not null)
             {
                 Send(new SetGearbox(Me, !mine.Manual));
@@ -81,7 +90,8 @@ public partial class Main
     }
 
     // from inside, the own vehicle is replaced by its cabin
-    private bool Hidden(Vehicle v) => InCabin && v == MyVehicle && CockpitView.HasCabin(v.Spec);
+    // a boat stays visible around its helm
+    private bool Hidden(Vehicle v) => InCabin && v == MyVehicle && CockpitView.HasCabin(v.Spec) && v.Spec.Family != VehicleFamily.Boat;
 
     /// <summary>Through the eyes, on foot or behind the wheel. False when the camera outside is wanted.</summary>
     private bool EyeCamera()
@@ -156,8 +166,9 @@ public partial class Main
         if (_hud is null) return;
         var mine = _driving && !(_craft?.Active ?? false) ? MyVehicle : null;
         var filming = _director?.Filming ?? false;
-        _cockpit.Cabin(!filming && InCabin && mine is not null && CockpitView.HasCabin(mine.Spec)
-            ? (CabinEye(mine), _heading, mine.Spec, mine.Spec.Id == "mug" && mine.Paint == 0 ? OwnPaint : Models.PaintOf(mine), mine.Steer) : null);
+        var seat = InCabin ? MyVehicle : null;
+        _cockpit.Cabin(!filming && seat is not null && CockpitView.HasCabin(seat.Spec)
+            ? (CabinEye(seat), _heading, seat.Spec, seat.Spec.Id == "mug" && seat.Paint == 0 ? OwnPaint : Models.PaintOf(seat), seat.Steer) : null);
         var lamps = mine is { Wrecked: false } && mine.Spec.Family is not (VehicleFamily.Bicycle or VehicleFamily.Boat or VehicleFamily.Trailer);
         _cockpit.Beam(lamps && (_session.Clock.Night > 0.3 || mine!.HighBeam), mine?.HighBeam ?? false,
             // from the nose, not from inside: it would light the cabin
@@ -177,5 +188,6 @@ public partial class Main
 
     private VehicleLights LampsOf(Vehicle v) =>
         (v.HighBeam ? VehicleLights.HighBeam : VehicleLights.None) | (v.Hazards ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
+        | (v.Indicator < 0 ? VehicleLights.Left : v.Indicator > 0 ? VehicleLights.Right : VehicleLights.None)
         | (v.Driver is not null && v.Input.Throttle < 0 && v.Speed > 0.5 ? VehicleLights.Braking : VehicleLights.None);
 }

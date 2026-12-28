@@ -13,6 +13,10 @@ import { PERCELEN, SCHENK_PERCELEN, ERVEN, SCHENK_ERVEN } from '../../../game/js
 import { NAMEN, soortVan } from '../../../game/js/horecanamen.js';
 import { MARINA_NAMES } from '../../../game/js/marinas.js';
 import { padelDefs, golfVenues } from '../../../game/js/echteplekken.js';
+import { STAD2_SITES } from '../../../game/js/landmarks/herocity2_data.js';
+import { HERO_PROV_SITES } from '../../../game/js/landmarks/heroprovincie_sites.js';
+import { STEDEN } from '../../../game/js/landmarks/herosteden_data.js';
+import { STAD3 } from '../../../game/js/landmarks/stad3data.js';
 
 const game = (name) => JSON.parse(readFileSync(new URL(`../../../game/${name}.json`, import.meta.url)));
 const out = (name, data) => writeFileSync(new URL(name, import.meta.url), data);
@@ -404,12 +408,66 @@ for (const [type, label, x, y] of [
 ])
   add('shop', type, label, x, y);
 
+// ---- hero buildings and offices (game/js/landmarks/*_points.js and stad3places.js). Their modules pull in the 3D
+// code, so the lists and lines are read from the sources. Added last, so earlier name numbers stay.
+const source = (file) => readFileSync(new URL(`../../../game/js/landmarks/${file}.js`, import.meta.url), 'utf8');
+// an object literal `const NAME = {...};` of one of those sources
+const literal = (file, constant) => {
+  const found = source(file).match(new RegExp(`const ${constant} = (\\{[\\s\\S]*?\\});`));
+  if (!found) throw new Error(`no ${constant} in ${file}`);
+  return new Function(`return (${found[1]});`)();
+};
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/ /g, '-');
+const lines = {};
+const heroLandmark = (sub, label, x, y, line = '') => {
+  if (stad.landmarks.some((m) => m.name === label && dist(m, { x, y }) < 120)) return;
+  add('landmark', sub, label, x, y);
+  if (line) lines[slug(label)] = line;
+};
+
+// the discovery points of the city's hero buildings
+const cityLines = literal('herocity2_points', 'LINES');
+const keys = new Map();
+for (const part of ['education', 'care', 'culture', 'sport', 'highrise', 'housing', 'more', 'commerce'])
+  for (const [, id, key] of source(`herocity2_${part}`).matchAll(/\bid: '([^']+)', key: '((?:[^'\\]|\\.)*)'/g))
+    keys.set(id, key.replace(/\\'/g, "'"));
+for (const [id, line] of Object.entries(cityLines)) {
+  if (!STAD2_SITES[id] || !keys.has(id)) continue;
+  heroLandmark('building', keys.get(id), ...STAD2_SITES[id].cen, line);
+}
+// harbour and industry
+for (const id of source('heroprovincie_points')
+  .match(/const KEUZE = \[([\s\S]*?)\];/)[1]
+  .matchAll(/'([^']+)'/g)) {
+  const s = HERO_PROV_SITES.find((q) => q.id === id[1]);
+  if (s) heroLandmark('industry', s.name, s.x, s.y);
+}
+// the best known buildings of the towns, scored as herosteden_markers.js does
+const kinds = literal('herosteden_markers', 'KIND');
+const kindScore = literal('herosteden_markers', 'KIND_SCORE');
+const score = (d) => (kindScore[d.cat] || 5) + Math.min(40, d.h * 1.1) + Math.min(25, d.area / 400);
+for (const d of [...STEDEN].sort((a, b) => score(b) - score(a) || a.slug.localeCompare(b.slug)).slice(0, 40))
+  heroLandmark(kinds[d.cat] || 'modern', d.naam, d.x, d.y);
+// the offices, with their invented names
+const officeNames = literal('stad3places', 'NAMES');
+const officeLines = literal('stad3places', 'LINES');
+for (const r of STAD3) if (officeNames[r.id]) heroLandmark('office', officeNames[r.id], r.x, r.y, officeLines[r.id]);
+heroLandmark('office', officeNames.pensioenbureau, 1439.5, 884, officeLines.pensioenbureau);
+
 out('areas.json', `{\n"areas": ${byRow(areas)},\n"neighbours": ${byRow(neighbours)}\n}\n`);
 out('points.json', `{\n"points": ${byRow(points)}\n}\n`);
 out('land.json', `{\n"parcels": ${byRow(parcels)},\n"yards": ${byRow(yards)}\n}\n`);
 out('safehouses.json', `{\n"safehouses": ${byRow(safehouses)}\n}\n`);
 const text = {};
 for (const [s, i] of names) text[`places.name.${i}`] = s;
+for (const [key, line] of Object.entries(lines)) text[`places.line.${key}`] = line;
 Object.assign(text, {
   'places.category.shops': 'Winkels',
   'places.category.eateries': 'Eten en drinken',

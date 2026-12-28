@@ -16,11 +16,14 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
 {
     public string? Parcel { get; set; }
 
+    /// <summary>Who plays along, to farm together with.</summary>
+    public Func<IReadOnlyList<Player>>? Players { get; set; }
+
     public override string Icon => "tractor";
     public override string Title => T("businessui.farm.title");
 
     public override IReadOnlyList<string> Tabs =>
-        [T("businessui.farm.tab.fields"), T("businessui.farm.tab.machines"), T("businessui.farm.tab.herds"), T("businessui.farm.tab.land")];
+        [T("businessui.farm.tab.fields"), T("businessui.farm.tab.machines"), T("businessui.farm.tab.herds"), T("businessui.farm.tab.land"), T("businessui.care.tab")];
 
     public override Sheet Build(int tab)
     {
@@ -30,9 +33,79 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
             case 0: Fields(sheet); break;
             case 1: Machines(sheet); break;
             case 2: Herds(sheet); break;
+            case 4: Care(sheet); Shop(sheet); Together(sheet); break;
             default: Land(sheet); break;
         }
         return sheet;
+    }
+
+    private void Care(Sheet sheet)
+    {
+        var care = economy.Care;
+        sheet.Heading(T("businessui.care.parcels"));
+        var parcels = Parcels();
+        if (parcels.Count == 0) sheet.Line(T("businessui.care.none"));
+        for (var i = 0; i < parcels.Count; i++)
+        {
+            var p = parcels[i];
+            var insured = care.Insured(Me, p.Id);
+            var choices = new List<Choice>
+            {
+                new(insured ? T("businessui.care.uninsure") : F("businessui.care.insure", care.Premium(p.Id)),
+                    new CareForLandCommand(Me, insured ? CareKind.Uninsure : CareKind.Insure, p.Id)),
+            };
+            foreach (var (kind, wasps, key) in new[] { (CareKind.Ants, false, "businessui.care.ants"), (CareKind.Wasps, true, "businessui.care.wasps") })
+                if (care.Cost(p.Id, kind) is > 0 and var price && !care.Treated(Me, p.Id, wasps))
+                    choices.Add(new Choice(F(key, price), new CareForLandCommand(Me, kind, p.Id), Can(price)));
+            var lost = (int)Math.Round((1 - care.Yield(Me, p.Id)) * 100);
+            sheet.Line(F(lost > 0 ? "businessui.care.hit" : "businessui.care.fine", ParcelName(i + 1, p), lost), [.. choices]);
+        }
+        if (care.Lines(Me).Count == 0) return;
+        sheet.Heading(T("businessui.care.news"));
+        foreach (var news in care.Lines(Me))
+            sheet.Line(F($"eco.news.{news.Kind.ToString().ToLowerInvariant()}", T($"eco.district.{news.District}")));
+    }
+
+    private void Shop(Sheet sheet)
+    {
+        var farm = economy.Farm;
+        sheet.Heading(T("businessui.shop.title"));
+        if (farm.ShedKg(Me) > 0 && farm.ShedCrop(Me) is { } stored)
+            sheet.Line(F("businessui.shop.market", farm.Price(stored, tick()).ToString("0.00", Dutch)));
+        if (!farm.ShopOpen(Me) || !farm.ShopSells(farm.ShedCrop(Me)))
+        {
+            sheet.Line(T("economy.no.shop"));
+            return;
+        }
+        var crop = farm.ShedCrop(Me)!;
+        var room = farm.ShopRoom(Me, tick());
+        var kg = (int)Math.Min(farm.ShedKg(Me), room);
+        sheet.Line(F("businessui.shop.offer", farm.ShedKg(Me), farm.ShopPrice(crop).ToString("0.00", Dutch), room),
+            new Choice(F("businessui.shop.sell", kg), new SellAtFarmShopCommand(Me, kg), kg > 0));
+    }
+
+    private void Together(Sheet sheet)
+    {
+        var group = economy.Partnership;
+        var players = Players?.Invoke() ?? [];
+        string Name(PlayerId id) => players.FirstOrDefault(p => p.Id == id)?.Name ?? F("businessui.together.away", id.Value);
+        sheet.Heading(T("businessui.together.title"));
+        if (group.InvitedBy(Me) is { } by)
+            sheet.Line(F("businessui.together.invited", Name(by)), new Choice(T("businessui.together.join"), new AnswerPartnershipCommand(Me, true)),
+                new Choice(T("businessui.together.decline"), new AnswerPartnershipCommand(Me, false)));
+        var members = group.Members(Me);
+        if (members.Count == 0)
+        {
+            sheet.Line(T("businessui.together.explain"), new Choice(T("businessui.together.found"), new FoundPartnershipCommand(Me)));
+            return;
+        }
+        sheet.Line(F("businessui.together.members", string.Join(", ", members.Select(Name))), new Choice(T("businessui.together.leave"), new LeavePartnershipCommand(Me)));
+        sheet.Line(F("businessui.together.fund", group.Fund(Me), group.Share(Me)),
+            new Choice(F("businessui.together.put", 100), new PartnershipFundCommand(Me, 100), Can(100)),
+            new Choice(T("businessui.together.take"), new PartnershipFundCommand(Me, long.MinValue), group.Share(Me) > 0));
+        foreach (var player in players)
+            if (player.Connected && player.Id != Me && group.Members(player.Id).Count == 0)
+                sheet.Line(player.Name, new Choice(T("businessui.together.invite"), new InvitePartnerCommand(Me, player.Id)));
     }
 
     private bool Can(long price) => economy.Wallet.Balance(Me) >= price;

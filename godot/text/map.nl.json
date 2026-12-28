@@ -1,4 +1,5 @@
 {
+  "map.s.share": "Kaart delen",
   "map.title": "Waarzit",
   "map.loading": "De kaart wordt geladen…",
   "map.north": "N",
@@ -19,6 +20,7 @@
   "map.travel.unknown": "Die bestemming is er niet meer",
   "map.travel.wanted": "Niet zolang je gezocht wordt",
   "map.travel.vehicle": "Stap eerst uit",
+  "map.travel.home_already": "Je bent al thuis",
   "map.pick.station": "Station {0}",
   "map.pick.signpost": "Wegwijzer",
   "map.signpost.line": "{0} · {1}",

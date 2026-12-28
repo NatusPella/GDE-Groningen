@@ -8,7 +8,6 @@
   "combatui.down.hospital": "Je wordt opgelapt in het ziekenhuis.",
   "combatui.down.bill": "Rekening: €{0:N0}",
   "combatui.down.free": "Tijdens een missie kost dit niets.",
-  "combatui.settings.gore": "Bloed en geweld tonen",
   "combatui.settings.difficulty": "Moeilijkheid",
   "combatui.difficulty.ontspannen": "Ontspannen",
   "combatui.difficulty.standaard": "Standaard",

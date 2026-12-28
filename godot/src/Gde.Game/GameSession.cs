@@ -86,7 +86,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Police = new PoliceSystem(Economy.Wallet, this, cameras: SpeedCameras.Place(graph));
         Police.Use(start.Police);
         Weather = new WeatherSystem(Clock);
-        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles, () => Traffic)) { Gate = this };
+        Pedestrians = new PedestrianSystem(start.Walk, this, obstacles: new VehicleObstacles(() => Vehicles, () => Traffic)) { Gate = this, Wallet = Economy.Wallet };
         Simulation.Add(Clock);
         Simulation.Add(Weather);
         Simulation.Add(Pedestrians);
@@ -113,10 +113,13 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index);
         AddStreet(start.Parking);
+        AddProvince(dataDirectory);
         AddTrafficLaw(start.Probe);
         Craft = CraftModule.AddTo(Simulation, CraftData, Vehicles, airfield, Economy.Wallet);
         AddTransportServices();
         AddWork();
+        AddTown(dataDirectory);
+        AddStoryExtras();
         World.GripModel = (x, y, surface) => Weather.RoadGrip(x, y, surface == Gde.Vehicles.Surface.Grass ? Gde.Environment.Surface.Grass : Gde.Environment.Surface.Asphalt);
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
@@ -199,6 +202,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         StreamWorld();
         SailBoats();
         _carCount = SolidTraffic(Traffic.Vehicles, _cars);
+        // the cars of a roadblock stand in the way of a driven vehicle too
+        for (var i = 0; i < Police.UnitSlots && _carCount < _cars.Length; i++)
+            if (Police.TryGetUnit(i, out var unit) && unit.Kind == PoliceUnitKind.Roadblock) _cars[_carCount++] = unit.Position;
     }
 
     /// <summary>

@@ -44,6 +44,10 @@ public sealed class PhoneDesk(GameSession session, Texts texts, Func<PlayerId> m
                 }
                 return (T(actions.Count > 0 ? "phone.garage.offer" : "phone.garage.none"), actions);
             case "berend":
+                // the nearest side job that is still open (wijkklussen.js)
+                var side = session.StoryContent.Steps.Where(s => s.Side && s.Start is not null && !session.Story.IsDone(id, s.Id))
+                    .MinBy(s => Math.Pow(s.Start!.X - player.Position.X, 2) + Math.Pow(s.Start.Y - player.Position.Y, 2));
+                if (side?.Start is { } near) actions.Add((T("phone.berend.side", texts[new TextKey(side.Title)]), new SetWaypoint(id, near.X, near.Y)));
                 if (session.Story.CurrentStep(id) is not { } step) return (null, actions);
                 if (step.Start is { } start) actions.Add((T("phone.berend.mark"), new SetWaypoint(id, start.X, start.Y)));
                 return (step.Lead is { } lead ? T(lead) : T(step.Title), actions);

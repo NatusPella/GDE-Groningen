@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Core;
+using Gde.Economy;
 using Gde.Game.Characters;
 using Gde.Game.Multiplayer;
 using Gde.Net;
@@ -46,13 +47,18 @@ public partial class Main
 
     private void SetupMultiplayer(Dictionary<string, string> args)
     {
-        _remote = new RemotePlayers(_texts) { Wardrobe = _session.Wardrobe, Surface = SurfaceUnder, Colours = _session.Colours };
+        _remote = new RemotePlayers(_texts)
+        {
+            Wardrobe = _session.Wardrobe, Surface = SurfaceUnder, Colours = _session.Colours, Boarding = Boarders,
+            Seated = SeatOf, Held = id => _session.Combat.View(id) is { Downed: false } view ? view.Weapon : null,
+        };
         // the walkers a guest hits are the host's
         _session.CombatSurroundings.Elsewhere = id => Guest ? _lan!.Guest!.Walker(id) : null;
         _street.Time = () => Guest ? _lan!.Guest!.Tick : _session.Simulation.TickCount;
         AddChild(new VotePanel(_lan!, _texts));
         AddChild(new LobbyPanel(_lan!, _texts, () => _hud?.SetMenu(false)));
         AddChild(_social = new SocialPanel(_lan!, _texts));
+        AddChild(new TogetherPanel(_lan!, _texts, () => _audio));
         AddChild(_remote);
         var host = args.ContainsKey("--host");
         // for trying it from the command line; --online still needs the consent given on screen
@@ -127,7 +133,7 @@ public partial class Main
             {
                 var (throttle, steer, brake) = Driving();
                 var (arm, bucket) = LoaderKeys(mine.Spec);
-                Send(Drive(_session.VehicleCatalog[mine.Spec].Family, _hold.Throttle(throttle, brake, mine.Speed), steer, brake, arm, bucket));
+                Send(Drive(_session.VehicleCatalog[mine.Spec].Family, DoorsShut(mine.Id.Value, _hold.Throttle(throttle, brake, mine.Speed), mine.Speed), steer, brake, arm, bucket));
                 Send(new MoveCommand(Me, mine.Position, mine.Heading));
                 _driving = true;
                 (_x, _y, _z, _heading, _speed) = (mine.Position.X, mine.Position.Y, mine.Position.Height, Math.PI / 2 - mine.Heading, mine.Speed);
@@ -206,6 +212,7 @@ public partial class Main
         Beacon(goalAt);
         Guide(true);
         if (_nav is not null) _nav.Objective = goalAt;
+        _goalMarker = goalAt;
         _hud.Target(goalAt, Focus, _cameraYaw);
         var goal = status.Title.Length == 0 ? "" : T(status.Title);
         if (status.Label.Length > 0) goal += "\n" + T(status.Label);
@@ -241,6 +248,7 @@ public partial class Main
             });
         }
         var at = Focus;
+        if (_session.SnackMachineAt(at.X, at.Y)) return (T("actions.vending"), () => Send(new VendingCommand(Me)));
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
         if (_cityLife?.Action(at) is { } outing) return outing;

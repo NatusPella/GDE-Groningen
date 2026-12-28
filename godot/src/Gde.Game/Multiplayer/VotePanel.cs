@@ -32,7 +32,7 @@ public partial class VotePanel : CanvasLayer
     private readonly LanGame _lan;
     private readonly Texts _texts;
     private readonly List<Question> _open = [];
-    private const int Wide = 1100;
+    private const int Wide = 900;
     private PanelContainer _card = null!;
     private Label _question = null!, _seconds = null!;
     private HBoxContainer _dots = null!, _keys = null!;
@@ -101,6 +101,8 @@ public partial class VotePanel : CanvasLayer
                 {
                     VoteKind.Kick => string.Format(T("multiplayer.vote.kick"), PlayerName(v.Proposer), PlayerName(v.Target)),
                     VoteKind.Participation when Trip(v.Topic) is { } trip => TripQuestion(PlayerName(v.Proposer), trip),
+                    VoteKind.Participation when v.Topic.StartsWith(CrewSystem.Prefix, StringComparison.Ordinal) =>
+                        string.Format(T("multiplayer.crew.ask." + v.Topic[CrewSystem.Prefix.Length..]), PlayerName(v.Proposer)),
                     VoteKind.Participation => string.Format(T("multiplayer.vote.join"), PlayerName(v.Proposer)),
                     _ when Menu.ProfileSystem.LevelOf(v.Topic) is { } level => string.Format(T("multiplayer.vote.difficulty"),
                         PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),
@@ -179,7 +181,8 @@ public partial class VotePanel : CanvasLayer
         {
             _question.Text = q.Text;
             // a long question wraps; a short one keeps the line as narrow as its words
-            var wide = UiTheme.Condensed.GetStringSize(q.Text, HorizontalAlignment.Left, -1, 36).X;
+            // the label's own font: it is wider than the plain condensed one
+            var wide = _question.GetThemeFont("font").GetStringSize(q.Text, HorizontalAlignment.Left, -1, _question.GetThemeFontSize("font_size")).X;
             _question.AutowrapMode = wide > Wide ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
             _question.CustomMinimumSize = new Vector2(wide > Wide ? Wide : 0, 0);
             _card.ResetSize();

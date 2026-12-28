@@ -8,6 +8,7 @@ public enum SubtitleBack { None, Soft, Full }
 public enum ColorMode { Off, Deuteranopia, Protanopia, Tritanopia }
 public enum ShakeMode { On, Less, Off }
 public enum RageLevel { Off, Little, Normal, Often }
+public enum DrunkEffects { On, Mild, Off }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
 /// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
 public enum EdgeMode { Off, Soft, Sharp, Extra }
@@ -24,7 +25,7 @@ public enum TouchSize { Normal, Large, Huge }
 public enum TouchFade { Solid, Light, Strong }
 public enum NorthUp { Never, InTheAir, Always }
 public enum ReadingTime { Normal, Long, NoTimer }
-public enum TextSize { Normal, Large, Larger }
+public enum TextSize { Normal, Large, Larger, Double }
 
 /// <summary>The choices of one player on this machine. Never shared and never part of a save.</summary>
 public sealed record GameSettings
@@ -55,6 +56,8 @@ public sealed record GameSettings
     /// <summary>Explanation cards for new players, and the ones already seen (ids, comma separated).</summary>
     public bool Lessons { get; init; } = true;
     public string SeenLessons { get; init; } = "";
+    /// <summary>The last day the game ran on this machine (days since 1970); 0 for never.</summary>
+    public long LastPlayed { get; init; }
     public double UiScale { get; init; } = 1;
     public HudMode Hud { get; init; } = HudMode.Slim;
     public bool Minimap { get; init; } = true;
@@ -87,6 +90,23 @@ public sealed record GameSettings
     /// <summary>How often an angry driver gets out of the car.</summary>
     public RageLevel Rage { get; init; } = RageLevel.Normal;
     public double RageFactor => Rage switch { RageLevel.Off => 0, RageLevel.Little => 0.5, RageLevel.Often => 1.8, _ => 1 };
+
+    /// <summary>The swaying picture and legs after a drink (game/js/drunk.js).</summary>
+    public DrunkEffects DrunkFx { get; init; }
+    /// <summary>Blood and violence shown (constitution 6b, 6c, 6d). Off: the same fall, without blood.</summary>
+    public bool Gore { get; init; } = true;
+    /// <summary>The little scenes at real places; with others it counts on the computer that runs the world.</summary>
+    public bool LivingScenes { get; init; } = true;
+    /// <summary>Paid parking with a warden, for this player.</summary>
+    public bool PaidParking { get; init; } = true;
+    /// <summary>The tower talks along while flying.</summary>
+    public bool TowerRadio { get; init; } = true;
+    /// <summary>The small things inside: plates, cushions, plants.</summary>
+    public bool InteriorDetail { get; init; } = true;
+    /// <summary>Driving and rest times of the truck twice as long, closer to the real hours.</summary>
+    public bool TruckRealistic { get; init; }
+    /// <summary>J K L in a football match, beside the usual buttons.</summary>
+    public bool ClassicFootball { get; init; }
 
     public ColorMode Colors { get; init; }
     /// <summary>No shaking and no flashes.</summary>
@@ -160,7 +180,7 @@ public sealed record GameSettings
 
     // ---- access
     public TextSize TextSize { get; init; }
-    public double TextFactor => TextSize switch { TextSize.Large => 1.15, TextSize.Larger => 1.3, _ => 1 };
+    public double TextFactor => TextSize switch { TextSize.Large => 1.15, TextSize.Larger => 1.3, TextSize.Double => 2, _ => 1 };
     public bool MarkerShapes { get; init; }
     public bool CalmPrint { get; init; }
     public bool CentreDot { get; init; }
@@ -194,6 +214,7 @@ public sealed record GameSettings
         Colors = Enum.IsDefined(Colors) ? Colors : ColorMode.Off,
         Shake = Enum.IsDefined(Shake) ? Shake : ShakeMode.On,
         Rage = Enum.IsDefined(Rage) ? Rage : RageLevel.Normal,
+        DrunkFx = Known(DrunkFx, DrunkEffects.On),
         Brightness = Clamp(Brightness, MinBrightness, MaxBrightness, 1),
         Resolution = Clamp(Resolution, MinResolution, 1, 1),
         SteerSensitivity = Clamp(SteerSensitivity, MinSteer, MaxSteer, 1),

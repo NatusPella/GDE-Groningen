@@ -5,7 +5,7 @@ using Gde.Core;
 namespace Gde.Game.Business;
 
 /// <summary>
-/// The own businesses: overview, buildings, snack bar chain, snack wagon and loan. The host sets Building (the building
+/// The own businesses: buildings, snack bar chain, snack wagon and loan. The host sets Building (the building
 /// the player stands at) and Bar (the counter the player stands at); both must be registered with AddBuilding/AddBar.
 /// </summary>
 public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<TextKey, string> texts) : Pages(texts)
@@ -17,17 +17,16 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
     public override string Title => T("businessui.title");
 
     public override IReadOnlyList<string> Tabs =>
-        [T("businessui.tab.overview"), T("businessui.tab.buildings"), T("businessui.tab.bars"), T("businessui.tab.wagon"), T("businessui.tab.loan")];
+        [T("businessui.tab.buildings"), T("businessui.tab.bars"), T("businessui.tab.wagon"), T("businessui.tab.loan")];
 
     public override Sheet Build(int tab)
     {
         var sheet = new Sheet();
         switch (tab)
         {
-            case 0: Overview(sheet); break;
-            case 1: Buildings(sheet); break;
-            case 2: Bars(sheet); break;
-            case 3: Wagon(sheet); break;
+            case 0: Buildings(sheet); break;
+            case 1: Bars(sheet); break;
+            case 2: Wagon(sheet); break;
             default: Loan(sheet); break;
         }
         return sheet;
@@ -36,7 +35,8 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
     private bool Can(long price) => wallet.Balance(Me) >= price;
     private Choice Pay(string key, long price, ICommand command) => new(F(key, price), command, Can(price));
 
-    private void Overview(Sheet sheet)
+    // your name and the last day of all your businesses: on top of the buildings, and with the loan (the money)
+    private void State(Sheet sheet)
     {
         sheet.Line(F("businessui.balance", wallet.Balance(Me)));
         sheet.Line(F("businessui.reputation", T(business.Reputation.Tier(Me)), Math.Round(business.Reputation.Score(Me))));
@@ -53,6 +53,8 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
 
     private void Buildings(Sheet sheet)
     {
+        State(sheet);
+        sheet.Heading(T("businessui.tab.buildings"));
         var premises = business.Premises;
         if (Building is { } here && premises.Find(Me, here) is null && premises.PriceFor(Me, here) is var price and > 0)
             sheet.Line(T("businessui.building.here"), Pay("businessui.buy", price, new BuyBuildingCommand(Me, here)));
@@ -155,6 +157,13 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         }
 
         if (mine is null) return;
+        Rival(sheet, mine);
+        sheet.Heading(T("businessui.goodwill.title"));
+        sheet.Line(F("businessui.goodwill.state", Math.Round(mine.Satisfaction), Math.Round(mine.Goodwill)));
+        foreach (var spot in rules.Spots)
+            if (mine.Spots.ContainsKey(spot.Id))
+                sheet.Line(F("businessui.goodwill.spot", T(spot.Name), Math.Round(mine.LoyalAt(spot.Id))),
+                    [.. SnackWagonSystem.Help.Select(h => Pay("businessui.goodwill." + h.Id, h.Cost, new HelpNeighbourhoodCommand(Me, spot.Id, h.Id)))]);
         foreach (var w in mine.FleetWagons)
         {
             sheet.Heading(F("businessui.fleet.name", w.Id, w.Employee!.Name, T(rules.Tiers[w.Tier].Name)));
@@ -168,6 +177,26 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
         sheet.Heading(T("businessui.wagon.yesterday"));
         foreach (var d in mine.Yesterday)
             sheet.Line(F("businessui.wagon.day", SpotName(d.Spot), d.Sold, d.Demand, d.Net));
+    }
+
+    // Jelle's tricks and what you can do about them
+    private void Rival(Sheet sheet, SnackBusiness mine)
+    {
+        var wagons = business.Wagons;
+        sheet.Heading(T("businessui.rival.title"));
+        sheet.Line(F("businessui.rival.state", wagons.RivalCount(Me), mine.RivalPremises, Math.Round(mine.RivalRep), mine.DisputesWon,
+            mine.DisputesWon + mine.DisputesLost));
+        var allies = wagons.Allies(Me);
+        sheet.Line(allies.Count == 0 ? T("businessui.rival.noallies")
+            : F("businessui.rival.allies", string.Join(", ", allies.Select(a => T("businessui.rival.ally." + a)))));
+        if (mine.War is { } war && war.Until >= mine.Day) sheet.Line(F("businessui.rival.war", war.Until - mine.Day + 1));
+        if (mine.Move is not { } move) return;
+        sheet.Line(T(SnackWagonSystem.QuoteOf(move).Id));
+        sheet.Line(F("businessui.rival.days", Math.Max(0, move.Deadline - mine.Day) + 1),
+            [.. SnackWagonSystem.ChoicesOf(move.Kind).Select(c => new Choice(
+                move.Kind == "bod" && c.Id == "verkoop" ? F("businessui.rival.bidprice", move.Price)
+                    : c.Cost > 0 ? F("businessui.rival.cost", T("businessui.rival." + c.Id), c.Cost) : T("businessui.rival." + c.Id),
+                new AnswerRivalCommand(Me, c.Id), (c.Cost == 0 || Can(c.Cost)) && (c.Id != "bondgenoten" || allies.Count > 0)))]);
     }
 
     private void Career(Sheet sheet, SnackBusiness mine)
@@ -238,6 +267,7 @@ public sealed class BusinessPages(BusinessModule business, IWallet wallet, Func<
 
     private void Loan(Sheet sheet)
     {
+        State(sheet);
         var loans = business.Loans;
         var rules = business.Catalog.Rules.Loan;
         var debt = loans.Debt(Me);

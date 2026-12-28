@@ -23,7 +23,8 @@ public enum TaskKind
     Rounds, Ticks,
 }
 
-public sealed record TaskSpot(double X, double Y, double Radius, string? Id = null);
+/// <summary><see cref="High"/> above 0: a gate in the air, flown through between Low and High metres above the ground.</summary>
+public sealed record TaskSpot(double X, double Y, double Radius, string? Id = null, double Low = 0, double High = 0);
 
 /// <summary>A vehicle the story puts in the world. Without a position: where the chase ended, or next to a member.</summary>
 public sealed record TaskVehicle(string Model, double? X = null, double? Y = null, double Heading = 0);

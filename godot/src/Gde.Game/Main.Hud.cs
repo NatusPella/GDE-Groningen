@@ -22,7 +22,7 @@ public partial class Main
 
     private StageDef? Stage => (_session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me))?.Current;
 
-    private bool Startable => _session.Story.MissionOf(Me) is null && StartHere() is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
+    private bool Startable => _room is not { Open: true } && _session.Story.MissionOf(Me) is null && StartHere() is { Kind: StepKind.Mission, Start: { } start } && start.Contains(Focus);
 
     // the story mission where its own start is under the player, else a side mission that is
     private StepDef? StartHere() => _session.Story.CurrentStep(Me) is { Start: { } main } step && main.Contains(Focus)
@@ -44,12 +44,15 @@ public partial class Main
         var startable = Startable;
         var target = stage?.At ?? (stage is null ? step?.Start : null);
         var job = _sideJobs?.Controller;
-        WorldPos? goalAt = job?.GoalAt ?? (target is null ? null : new WorldPos(target.X, target.Y));
+        // what the mission still asks for comes first: the arrow goes to where it is sold, not to the start (#350)
+        var missing = stage is null ? _session.Story.Missing(Me) : null;
+        WorldPos? goalAt = job?.GoalAt ?? StoryErrand.Shop(missing, _session.PlaceCatalog.Sites, Focus) ?? (target is null ? null : new WorldPos(target.X, target.Y));
         Beacon(goalAt);
         if (_nav is not null) _nav.Objective = goalAt;
+        _goalMarker = goalAt;
         Guide(_session.Police.Status(Me).Stars == 0);
         if (_hud is null) return;
-        _hud.Target(goalAt, Focus, _cameraYaw);
+        _hud.Target(_inRoom ? null : goalAt, Focus, _cameraYaw);
 
         var flying = _craft?.Active ?? false;
         var riding = _driving && MyVehicle is { } seat && seat.Driver != Me;
@@ -58,7 +61,7 @@ public partial class Main
         if (_driving && !flying && MyVehicle is { } car)
             _hud.Engine(_speed, car.Spec.Family == VehicleFamily.Bicycle ? null : car.Spec.TopSpeed);
         _hud.Turn(_nav?.Turn);
-        if (_nav is not null) _nav.TurnShownAbove = _hud.ShowsTurn;
+        if (_nav is not null) (_nav.TurnShownAbove, _nav.Field) = (_hud.ShowsTurn, _activities?.Scene);
         if (!startable) _hud.Prompt((_director?.Filming ?? false) ? "" : Prompts());
         _hud.PromptAt(PromptSpot(startable ? goalAt : null));
         if ((_hudTimer -= delta) > 0) return;
@@ -72,7 +75,8 @@ public partial class Main
         if (stage is { Kind: StageKind.Choice, Question: { } question })
             goal += "\n" + T(question) + string.Concat(stage.Options.Select((o, i) => $"\n{i + 1}. {T(o.Label)}"));
         goal += PanelText();
-        if (target is not null) goal += $"\n{Math.Sqrt(Math.Pow(target.X - FocusX, 2) + Math.Pow(target.Y - FocusY, 2)):0} m";
+        if (missing is not null) goal += "\n" + T("story.requires." + missing.Replace(':', '.'));
+        if (goalAt is { } there && job?.GoalAt is null) goal += $"\n{there.DistanceTo(Focus):0} m";
         var shift = job?.GoalText(Focus);
         _hud.Goal(shift ?? goal);
         _hud.Shift(job?.Goal);
@@ -118,6 +122,7 @@ public partial class Main
 
     private string Prompts()
     {
+        if (_room is { Open: true }) return _room.Prompt;
         var first = Action()?.Prompt;
         if (SecondAction()?.Prompt is not { } second) return first ?? "";
         return first is null ? second : first + "   " + second;
@@ -126,7 +131,7 @@ public partial class Main
     // where on screen the thing is that the key is for; null when it is not in view (or when driving)
     private Vector2? PromptSpot(WorldPos? start)
     {
-        if (_driving || Carried || _camera is null) return null;
+        if (_driving || Carried || _camera is null || _room is { Open: true }) return null;
         var (x, y, up) = start is { } at ? (at.X, at.Y, 1.6)
             : NearVehicle is { } near ? (near.X, near.Y, 1.7)
             : (FocusX + Math.Sin(_cameraYaw) * 1.2, FocusY + Math.Cos(_cameraYaw) * 1.2, 1.3);
@@ -150,6 +155,10 @@ public partial class Main
         if (at is { } target) _beacon.Position = Scene(target.X, target.Y, 30);
     }
 
+    // whoever is carried faces as the train, bus or balloon does; the figure itself is not turned then
+    private double ArrowHeading() => !_driving && Carried && _session.Simulation.Find(Me) is { } rider ? rider.Heading
+        : Gde.Game.Map.MapHeading.OfModel(_driving ? _heading : _walker.Rotation.Y);
+
     private void Sound(double delta)
     {
         var stars = !Guest && _session.Police.Status(Me).Stars > 0;
@@ -157,7 +166,7 @@ public partial class Main
         {
             _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false) && _wheel is not { Open: true };
             AvoidClosures();
-            _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, Math.PI / 2 - (_driving ? _heading : _walker.Rotation.Y), _cameraYaw,
+            _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, ArrowHeading(), _cameraYaw,
                 _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);
         }
         if (_audio is null) return;
@@ -176,7 +185,7 @@ public partial class Main
         var fair = on?.Kind.Sound == "kermis";
         var around = Surroundings(delta) with
         {
-            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
+            Hour = _session.Clock.Hour, Rain = weather.Rain, Indoors = indoors || _inRoom, ClosedCabin = _driving, Crowd = fair ? 0 : gain, Fair = fair ? gain : 0,
         };
         // a film sounds like its own scene, and the player's car and feet are not in it
         var film = _director is { Filming: true } playing ? playing : null;

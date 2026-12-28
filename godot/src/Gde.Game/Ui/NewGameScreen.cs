@@ -1,5 +1,7 @@
 using Gde.Combat;
 using Gde.Core;
+using Gde.Game.Settings;
+using Gde.Settings;
 using Godot;
 
 using Gde.Ui;
@@ -59,15 +61,16 @@ public partial class NewGameScreen : TitleSheet
 {
     private readonly NewGame _choices;
     private readonly Texts _texts;
+    private readonly SettingsStore? _settings;
     private VBoxContainer _lines = null!;
 
     public event Action? Started;
 
     public NewGameScreen() : this(null!, null!) { }
 
-    public NewGameScreen(NewGame choices, Texts texts, Action? cancelled = null)
+    public NewGameScreen(NewGame choices, Texts texts, Action? cancelled = null, SettingsStore? settings = null)
         : base(texts?[new TextKey("ui.e.new.title")] ?? "", cancelled ?? (() => { }), 435) =>
-        (_choices, _texts) = (choices, texts!);
+        (_choices, _texts, _settings) = (choices, texts!, settings);
 
     public override void _Ready() => Tiles();
 
@@ -84,8 +87,29 @@ public partial class NewGameScreen : TitleSheet
             row.AddChild(tile);
             if (level == _choices.Difficulty) tile.CallDeferred(Control.MethodName.GrabFocus);
         }
-        var own = UiKit.Knob("sliders-horizontal", T("ui.e.new.own"), Own);
-        Body.AddChild(own);
+        var more = UiTheme.Row(21);
+        more.AddChild(UiKit.Knob("sliders-horizontal", T("ui.e.new.own"), Own));
+        if (_settings is not null)
+        {
+            Access(more, "ui.new.access.text", s => s.TextSize != TextSize.Normal, (s, on) => s with { TextSize = on ? TextSize.Larger : TextSize.Normal });
+            Access(more, "ui.new.access.calm", s => s.ReduceMotion, (s, on) => s with { ReduceMotion = on, ReduceFlash = on });
+            Access(more, "ui.new.access.read", s => s.Narration, (s, on) => s with { Narration = on });
+        }
+        Body.AddChild(more);
+    }
+
+    // for this machine and at once; the rest stands under Instellingen
+    private void Access(Container row, string key, Func<GameSettings, bool> on, Func<GameSettings, bool, GameSettings> set)
+    {
+        var button = UiTheme.Button("", () => { });
+        void Say() => button.Text = string.Format(T(on(_settings!.Current) ? "ui.new.access.on" : "ui.new.access.off"), T(key));
+        button.Pressed += () =>
+        {
+            _settings!.Set(s => set(s, !on(s)));
+            Say();
+        };
+        Say();
+        row.AddChild(button);
     }
 
     private Button Tile(Difficulty level, string icon, int bars)

@@ -89,18 +89,17 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         if (happened is InputEventKey { Echo: true } || _blocked || !_onFoot && !Controlling && !_driving) return;
         var (id, input) = (me(), GameInput.Shared);
         bool Is(string action) => input.Pressed(happened, action);
-        bool Key(Key key) => happened is InputEventKey { Pressed: true } k && k.PhysicalKeycode == key;
         var interact = Is("foot_interact");
         if (session.Craft.Atc.Of(id) is not null)
         {
             if (Is("choose_1")) send(new AtcAnswer(id, true));
             else if (Is("choose_2")) send(new AtcAnswer(id, false));
-            else if (Key(Godot.Key.X) || Is("minigame_quit")) send(new AtcStart(id, false));
+            else if (Is("duty_stop") || Is("minigame_quit")) send(new AtcStart(id, false));
             else if (!interact) return;
         }
         else if (session.Craft.Pigeons.Of(id) is not null)
         {
-            if (Key(Godot.Key.X) || Is("minigame_quit")) send(new PigeonMode(id, false));
+            if (Is("duty_stop") || Is("minigame_quit")) send(new PigeonMode(id, false));
             else if (!interact) return;
         }
         else if (session.Craft.Gliders.Of(id) is not null)
@@ -110,12 +109,12 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         }
         else if (session.Machinist is not null && _driving)
         {
-            if (Key(Godot.Key.G)) send(new StartServiceCommand(id));
-            else if (Key(Godot.Key.O)) send(new ServiceDoorsCommand(id));
-            else if (Key(Godot.Key.Key3)) send(new ServiceTicketCommand(id));
+            if (Is("service_start")) send(new StartServiceCommand(id));
+            else if (Is("service_doors")) send(new ServiceDoorsCommand(id));
+            else if (Is("service_ticket")) send(new ServiceTicketCommand(id));
             else if (Is("choose_1")) send(new ServiceChoiceCommand(id, 0));
             else if (Is("choose_2")) send(new ServiceChoiceCommand(id, 1));
-            else if (Key(Godot.Key.Backspace)) send(new StopServiceCommand(id));
+            else if (Is("service_stop")) send(new StopServiceCommand(id));
             else return;
         }
         else if (!_prompting) return;
@@ -161,7 +160,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
 
         if (glider is not null)
         {
-            send(new GliderControl(id, Axis("vehicle_right", "vehicle_left"), Axis("foot_back", "foot_forward")));
+            send(new GliderControl(id, Axis("air_right", "air_left"), Axis("air_back", "air_forward")));
             var ground = session.World.GroundHeight(glider.X, glider.Y);
             Fly(_glider, glider.X, glider.Y, ground + glider.Altitude + 1.2, glider.Heading, (float)(-glider.Turn * 0.4), 18, 5, originX, originY, delta);
             Say(_info, T("transit.glider.hud", (int)glider.Altitude, (int)(glider.Speed * 3.6), (-glider.Sink).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL"))));
@@ -169,7 +168,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         else if (bird is not null)
         {
             var drop = input.Strength("foot_use") > 0.5;
-            send(new PigeonControl(id, Axis("vehicle_right", "vehicle_left"), input.Strength("vehicle_handbrake") - input.Strength("foot_sneak"), drop));
+            send(new PigeonControl(id, Axis("air_right", "air_left"), input.Strength("air_up") - input.Strength("air_down"), drop));
             var ground = session.World.GroundHeight(bird.X, bird.Y);
             Fly(_bird, bird.X, bird.Y, ground + bird.Altitude, bird.Heading, (float)(-bird.Turn * 0.6), 2.2f, 0.7f, originX, originY, delta);
             Say(_info, T("transit.pigeon.hud", bird.Score, (int)bird.Altitude));
@@ -202,7 +201,7 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
         // the conductor's question comes with its two answers
         if (args.Length == 2 && !text.Contains("{0}")) return $"{text}  1: {texts[new TextKey(args[0])]} · 2: {texts[new TextKey(args[1])]}";
         for (var i = 0; i < args.Length; i++) text = text.Replace($"{{{i}}}", args[i]);
-        return text.Replace("{G}", "G");
+        return text;
     }
 
     private string Board(ServiceView? v)

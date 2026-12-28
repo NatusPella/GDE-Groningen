@@ -11,6 +11,9 @@ public sealed record ToggleHighBeam(PlayerId Player) : ICommand;
 
 public sealed record ToggleHazards(PlayerId Player) : ICommand;
 
+/// <summary>-1 for left, 1 for right; the same side again puts it off.</summary>
+public sealed record ToggleIndicator(PlayerId Player, int Side) : ICommand;
+
 /// <summary>A downshift the engine would not survive, or no gear left.</summary>
 public sealed record GearRefused(PlayerId Player) : IEvent;
 
@@ -41,7 +44,7 @@ public sealed partial class VehicleSystem
 
     private bool HandleControls(ICommand command, SimContext context)
     {
-        if (command is not (SetGearbox or ShiftGear or ToggleHighBeam or ToggleHazards)) return false;
+        if (command is not (SetGearbox or ShiftGear or ToggleHighBeam or ToggleHazards or ToggleIndicator)) return false;
         if (VehicleOf(command.Player) is not { Wrecked: false } v || v.Driver != command.Player) return true;
         switch (command)
         {
@@ -59,6 +62,9 @@ public sealed partial class VehicleSystem
                 break;
             case ToggleHazards when v.Spec.Family is not (VehicleFamily.Boat or VehicleFamily.Trailer or VehicleFamily.Bicycle) && !v.Spec.Flies:
                 v.Hazards = !v.Hazards;
+                break;
+            case ToggleIndicator turn when v.Spec.Family is not (VehicleFamily.Boat or VehicleFamily.Trailer or VehicleFamily.Bicycle) && !v.Spec.Flies:
+                v.Indicator = v.Indicator == Math.Sign(turn.Side) ? 0 : Math.Sign(turn.Side);
                 break;
         }
         return true;

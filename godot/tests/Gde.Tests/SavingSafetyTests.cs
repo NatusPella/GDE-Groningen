@@ -140,9 +140,15 @@ public static class SavingSafetyTests
             "transit.locks", "transit.trains", "vehicles", "vehicles.street",
             // the own choices and messages, and what stands or runs in the host's world
             "profile", "phone", "phone.services", "sidejobs.host", "game.delivery", "game.cheats", "game.owned",
+            // the round belongs to the train of the host's world, and the street folk only keep which line comes next
+            "transit.crew", "folk.street",
             "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon",
             // the duty boats of the world, and the day limit of money bags counted by the host
             "kade", "police.cashvan",
+            // a partnership farms the land of the host's world, with the players who are in it
+            "economy.partnership",
+            // what was done together is of the session it happened in
+            "town.evening",
         ];
         var session = Joined(One);
         var unknown = session.Simulation.Save()["systems"]!.AsObject().Select(s => s.Key)
@@ -154,6 +160,7 @@ public static class SavingSafetyTests
     public static void RunningJobsAreReportedAfterLoading()
     {
         var session = Joined(One);
+        session.Gate.OpenEverything(One);
         var job = session.Economy.Catalog.Jobs.Values.First();
         session.Simulation.Enqueue(new StartJobCommand(One, job.Id));
         // the longer runs need a higher rank: ask for other offers until there is one for this driver
@@ -250,6 +257,39 @@ public static class SavingSafetyTests
         Check.That(result.Ok && result.Message == SavingTexts.Recovered, "not recovered");
         Check.Equal(1, counter.Value);
         Check.Equal(1, SavingSupport.Value(store.Load(1)), "the slot holds the good one");
+    }
+
+    /// <summary>#565, #566: what a guest saves is the own game, not the world of the group.</summary>
+    [Test]
+    public static void AGuestSavesTheOwnGameAndNotTheGroups()
+    {
+        using var folder = new SavingFolder();
+        var store = new SaveStore(folder.Path);
+        var (own, _) = SavingSupport.Game(1);
+        var (group, _) = SavingSupport.Game(2);
+        var kept = own.Save();
+        kept["local"] = 1;
+        var guest = true;
+        var menu = new SaveMenu(store, group, Two, "twee") { GuestOwn = () => guest ? kept.DeepClone().AsObject() : null };
+        Check.That(menu.Quick("a").Ok, "save");
+        Check.Equal(1, SavingSupport.Value(store.Load(store.Latest()!.Value)), "the group's world went into the slot");
+        guest = false;
+        Check.That(menu.Save(5, "b").Ok, "save");
+        Check.Equal(2, SavingSupport.Value(store.Load(5)), "after the visit");
+    }
+
+    /// <summary>#563: a failed save on the way out is told before the game is left.</summary>
+    [Test]
+    public static void AFailedSaveHoldsThePlayerOnce()
+    {
+        using var folder = new SavingFolder();
+        var (game, _) = SavingSupport.Game(1);
+        var menu = new SaveMenu(new SaveStore(folder.Path), game, One, "een");
+        var failed = new SaveResult(false, SavingTexts.DiskFull);
+        var fine = new SaveResult(true, SaveMenu.Saved);
+        Check.That(!menu.MayLeave(failed), "left without a word");
+        Check.That(menu.MayLeave(failed), "held for ever");
+        Check.That(!menu.MayLeave(failed) && menu.MayLeave(fine) && !menu.MayLeave(failed), "a good save starts over");
     }
 
     [Test]

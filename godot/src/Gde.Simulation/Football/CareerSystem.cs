@@ -12,6 +12,8 @@ namespace Gde.Football;
 public sealed partial class FootballCareerSystem(FootballData data, IWallet wallet) : ISystem, IFootballFixtures
 {
     private const int SquadSize = 18, ClubsPerDivision = 8;
+    /// <summary>The kick-off spot of the stadium (game/js/voetbal.js), for a club without a park of its own.</summary>
+    public const double StadiumX = 1797.3, StadiumY = 1549.5;
     private static readonly TextKey Salary = new("football.money.salary"), Bonus = new("football.money.bonus"),
         ChampionMoney = new("football.money.champion"), ClubMoney = new("football.money.club");
 
@@ -159,7 +161,32 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
     {
         if (Career(player) is not { InjuredDays: 0 } c || NextOpponent(player) is not { } opponent) return null;
         var form = c.Fatigue >= 75 ? 0.9 : 1;
-        return new MatchPlan(c.Club, opponent, Side(player, c.Club, 11, Hero(c), form), Side(player, opponent, 11, null, 1));
+        return new MatchPlan(c.Club, opponent, Side(player, c.Club, 11, Hero(c), form), Side(player, opponent, 11, null, 1))
+        {
+            Park = VenueFor(player)?.Park,
+        };
+    }
+
+    // the fixture list says who is at home; in a knock-out the first of the pair
+    private bool AtHome(PlayerId player, FootballCareer c)
+    {
+        if (DueTie(c) is { } tie) return tie.Cup.Alive.IndexOf(c.Club) % 2 == 0;
+        foreach (var (home, away) in Fixtures(c, c.Round))
+        {
+            if (home == c.Club) return true;
+            if (away == c.Club) return false;
+        }
+        return true;
+    }
+
+    public MatchVenue? VenueFor(PlayerId player)
+    {
+        if (Career(player) is not { } c || NextOpponent(player) is not { } opponent) return null;
+        var home = AtHome(player, c) ? c.Club : opponent;
+        if (data.Find(home)?.Park is not { } park) return null;
+        var travel = home != c.Club && data.Find(c.Club)?.Park is { } own
+            && new WorldPos(own.X, own.Y).DistanceTo(new WorldPos(park.X, park.Y)) > MatchVenue.NearTrip;
+        return new MatchVenue(home, park, travel);
     }
 
     /// <summary>The table, best first.</summary>
@@ -410,8 +437,12 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         return null;
     }
 
+    /// <summary>The story gate.</summary>
+    public Func<PlayerId, TextKey?>? Locked { get; set; }
+
     private void Begin(BeginFootballCareer begin, SimContext context)
     {
+        if (Locked?.Invoke(begin.Player) is { } later) { context.Publish(new FootballRefused(begin.Player, later)); return; }
         if (Career(begin.Player) is not null) { Refuse(begin.Player, "exists", context); return; }
         if (begin.Character is not ("tessa" or "tammo") || data.Find(begin.Club) is not { Division: "talent" or "terp" } club) { Refuse(begin.Player, "unknown", context); return; }
         var tessa = begin.Character == "tessa";
@@ -423,6 +454,9 @@ public sealed partial class FootballCareerSystem(FootballData data, IWallet wall
         c.RankSeen = 1;
         NextBeat(begin.Player, c, context);
         context.Publish(new FootballCareerChanged(begin.Player));
+        var venue = VenueFor(begin.Player);
+        var (x, y) = venue is null ? (StadiumX, StadiumY) : (venue.Park.X, venue.Park.Y);
+        context.Publish(new FootballCareerStarted(begin.Player, club.Id, NextOpponent(begin.Player) ?? "", venue?.Park.Place ?? "", x, y));
     }
 
     /// <summary>

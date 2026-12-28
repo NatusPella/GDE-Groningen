@@ -71,6 +71,7 @@ public partial class Main
         SetupStreet();
         _countrysideView = new CountrysideView(_session.Countryside, _session.CountrysideData,
             GamePaths.Asset("models", "dieren"), (x, y) => (float)_session.World.Terrain!.TerrainHeight(x, y));
+        _countrysideView.Bought = _session.ParcelBought;
         AddChild(_countrysideView);
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Hidden = at => InFilm(at, 7) };
     }
@@ -80,7 +81,7 @@ public partial class Main
         at.Height != 0 ? at : new WorldPos(at.X, at.Y, _interiors?.FloorAt(at.X, at.Y) is { } floor && _session.InHall(at.X, at.Y)
             ? floor : _session.World.Terrain!.TerrainHeight(at.X, at.Y));
 
-    private bool InFilm(WorldPos at, double reach) => _director?.Blocks(at, reach) ?? false;
+    private bool InFilm(WorldPos at, double reach) => (_director?.Blocks(at, reach) ?? false) || (_storyRoom?.Blocks(at) ?? false);
 
     /// <summary>Takes over the positions of this tick; drawing smooths between two of them.</summary>
     private void FillActors()
@@ -123,6 +124,8 @@ public partial class Main
         foreach (var v in _session.Vehicles.Vehicles)
         {
             if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
+            // whatever is parked there is not in the room of a step
+            if (v.Driver is null && (_storyRoom?.Blocks(v.Position) ?? false)) continue;
             _parts.See(v.Id.Value, v.Dents.Loose(v.Spec), v.Position, v.Heading, v.Spec, Models.PaintOf(v));
             // parked bikes rattle on their stands in a quake
             var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle
@@ -146,6 +149,7 @@ public partial class Main
         }
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
+        _province?.AddActors(_people);
         _street.FillActors(_people);
         _decor?.Actors();
         _servicesView?.OnTick();
@@ -177,6 +181,7 @@ public partial class Main
         {
             DrawGuest();
             _cityView?.AddActors(_people, Grounded);
+            _province?.AddActors(_people);
         }
         var eye = GetViewport().GetCamera3D();
         // through your own eyes your own head would be in the way
@@ -186,22 +191,34 @@ public partial class Main
             !Guest && InCabin && MyVehicle is { } mine && Hidden(mine) ? (mine.Spec, mine.X, mine.Y, mine.Z, mine.Heading, LampsOf(mine)) : null);
 
         var downed = _combat?.Downed ?? false;
+        var boarding = OwnBoarding();
+        // a guest gets its seat after the first frames, and gives it back on leaving: no figure stays under the old number
+        if (_ownFigure != Me)
+        {
+            if (_ownFigure.Value != 0) _people.Hide(_ownFigure);
+            _ownFigure = Me;
+        }
         // during a film the player is one of its figures
-        if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        if (boarding is { } pose && !FirstPerson && !(_director?.Filming ?? false))
+        {
+            var (act, pace) = VehicleDoorView.ActionOf(pose);
+            _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
+        }
+        else if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;
             var waving = _cityView is { Waving: true } && _walkSpeed < 0.3;
             var use = !_driving && !Capturing && _walkSpeed < 0.3 && Held("foot_interact");
             SharePosture((_stance.Crouching ? Gde.Anim.Posture.Crouch : 0) | (waving ? Gde.Anim.Posture.Wave : 0) | (use ? Gde.Anim.Posture.Use : 0) | (_sitting ? Gde.Anim.Posture.Sit : 0));
-            KeepSitting();
             // behind the wheel the figure gets in and is then left to the vehicle
             var action = _driving ? CharacterAction.Drive : downed ? CharacterAction.Down : OnTrain || OnBus || OnJourney ? CharacterAction.Sit
                 : _sitting ? CharacterAction.Sit
                 : _stance.Crouching || (_explore?.Wildlife.Stroking ?? false) && _walkSpeed < 0.3 ? CharacterAction.Crouch
                 : waving ? CharacterAction.Wave : CharacterAction.Move;
-            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height), facing, _walkSpeed, OwnStyle(), action);
+            _people.Show(Me, new WorldPos(_walkX, _walkY, _walkZ + _stance.Height + SeatLift()), facing, _walkSpeed, OwnStyle(), action);
         }
+        Boarders.Draw(Me.Value, boarding, boarding is { } door ? MyVehicle is { } own ? Models.PaintOf(own) : Models.DefaultPaint(door.Vehicle.Spec) : default, _originX, _originY);
         _people.Hour = _session.Clock.Hour;
         _people.Draw(Guest ? 1 : blend, _originX, _originY, GetViewport().GetCamera3D(), delta);
         FrameProbe.Mark(FramePart.Actors);
@@ -211,10 +228,12 @@ public partial class Main
         _policeView.Draw(Guest ? 1 : blend, _originX, _originY, _session.Clock.Night, _camera.Position, _session.Simulation.TickCount * Simulation.TickSeconds);
         _cityView?.Draw(_walkers.AsSpan(0, _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
+        (_countrysideView.Hour, _countrysideView.Wetness) = (_session.Clock.Hour, weather.Wet);
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawMovement(delta);
         DrawStreet();
+        _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);
         FrameProbe.Mark(FramePart.Views);
         DrawModules(delta, blend);
@@ -224,6 +243,7 @@ public partial class Main
     }
 
     private Gde.Anim.Posture _posture;
+    private PlayerId _ownFigure;
 
     // the only thing about a figure that others cannot tell from where it is
     private void SharePosture(Gde.Anim.Posture posture)

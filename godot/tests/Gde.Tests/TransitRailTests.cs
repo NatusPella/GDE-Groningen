@@ -166,6 +166,35 @@ public static class TransitRailTests
     }
 
     [Test]
+    public static void ASecondPlayerRidesAlongAsConductorOfADrivenTrain()
+    {
+        var (game, train) = Roaming(s => s is { Speed: 0, HaltLeft: > 20 } && s.Along < 1);
+        var two = new PlayerId(2);
+        game.Sim.Join(two, "twee");
+        game.Player.Position = train.Leg.Path.At(train.Along + train.Leg.HalfLength).Position;
+        game.Sim.Enqueue(new DriveTrainCommand(One, train.Id));
+        game.Run(Simulation.TickSeconds, clock: false);
+        var crew = new TrainCrewSystem(game.Trains, game.Wallet);
+        game.Sim.Add(crew);
+        game.Sim.Find(two)!.Position = game.Player.Position;
+        game.Sim.Enqueue(new BoardTrainCommand(two, train.Id));
+        game.Run(Simulation.TickSeconds * 3, clock: false);
+        var ride = game.Trains.Rider(two)!.Train;
+        Check.That(crew.ConductorOf(ride) == two, "conductor");
+        TrainView driven = default;
+        foreach (var t in game.Trains.Trains)
+            if (t.Id == ride) driven = t;
+        var cars = TrainInterior.Train(driven.Leg);
+        var seated = cars.SelectMany((car, c) => TrainInterior.Passengers(car, TrainInterior.Seed(driven.Id, c), TrainInterior.FillOf(driven.Leg))
+            .Where(p => p.Seated).Select(p => (Car: c, p.Index))).Take(TrainCrewSystem.Goal).ToList();
+        var before = game.Wallet.Money;
+        foreach (var (car, index) in seated) game.Sim.Enqueue(new CheckTicketCommand(two, car, index));
+        game.Run(Simulation.TickSeconds * 3, clock: false);
+        // the test purse is one for everybody
+        Check.Equal(before + TrainCrewSystem.Pay + TrainCrewSystem.DriverShare, game.Wallet.Money, "pay of the conductor and share of the driver");
+    }
+
+    [Test]
     public static void AMovingTrainThrowsACarAndHurtsAWalker()
     {
         var (game, train) = Roaming(s => s is { Speed: > 15, Direction: 1 } && s.Along is > 500 and < 1000);
@@ -413,5 +442,76 @@ public static class TransitRailTests
         game.Sim.Enqueue(new LeaveTrainCommand(One));
         game.Run(Simulation.TickSeconds * 2);
         Check.That(game.Trains.Driving(One) is null && game.Trains.Rider(One) is null, "out");
+    }
+
+    [Test]
+    public static void TheDeadMansSwitchBrakesAndASignOfLifeHoldsItOff()
+    {
+        var game = new Game();
+        var crew = new TrainCrewSystem(game.Trains, game.Wallet);
+        game.Trains.EmergencyBrake = crew.Braking;
+        game.Sim.Add(crew);
+        game.Run(1);
+        game.Sim.Enqueue(new DriveTrainCommand(One, new TrainId(DayType.Weekday, 0, 0)));
+        game.Run(Simulation.TickSeconds * 2);
+        game.Sim.Enqueue(new ThrottleCommand(One, 1));
+        game.Run(12);
+        game.Sim.Enqueue(new ThrottleCommand(One, 0));
+        game.Run(TrainCrewSystem.AskAfter - 4);
+        game.Sim.Enqueue(new AcknowledgeCabCommand(One));
+        game.Run(8);
+        Check.That(!game.Events.OfType<VigilanceAsked>().Any(), "asked too soon");
+        game.Sim.Enqueue(new ThrottleCommand(One, 1));
+        game.Run(TrainCrewSystem.AskAfter + 2);
+        Check.That(game.Events.OfType<VigilanceAsked>().Any(), "not asked");
+        game.Run(TrainCrewSystem.Grace);
+        Check.That(game.Events.OfType<VigilanceBraked>().Any(), "not braked");
+        var copy = new TrainCrewSystem(game.Trains, game.Wallet);
+        copy.Load(JsonNode.Parse(crew.Save()!.ToJsonString())!);
+        Check.Equal(crew.Braking(One), copy.Braking(One), "saved");
+    }
+
+    [Test]
+    public static void TheConductorsRoundIsPaidOnceAndOnlyToTheFirstChecker()
+    {
+        var game = new Game();
+        var crew = new TrainCrewSystem(game.Trains, game.Wallet);
+        game.Sim.Add(crew);
+        game.Sim.Join(Two, "twee").Position = new WorldPos(0, 3);
+        game.Run(1);
+        game.Board(One);
+        game.Board(Two);
+        TrainView train = default;
+        foreach (var t in game.Trains.Trains)
+            if (t.Id == game.Trains.Rider(One)!.Train) train = t;
+        var cars = TrainInterior.Train(train.Leg);
+        var seated = cars.SelectMany((car, c) => TrainInterior.Passengers(car, TrainInterior.Seed(train.Id, c), TrainInterior.FillOf(train.Leg))
+            .Where(p => p.Seated).Select(p => (Car: c, p.Index))).Take(TrainCrewSystem.Goal).ToList();
+        Check.Equal(TrainCrewSystem.Goal, seated.Count, "travellers");
+        var before = game.Wallet.Money;
+        game.Sim.Enqueue(new CheckTicketCommand(One, seated[0].Car, seated[0].Index));
+        game.Sim.Enqueue(new CheckTicketCommand(Two, seated[1].Car, seated[1].Index));
+        game.Run(Simulation.TickSeconds);
+        Check.Equal(0, crew.Done(Two), "a second conductor");
+        foreach (var (car, index) in seated) game.Sim.Enqueue(new CheckTicketCommand(One, car, index));
+        game.Run(Simulation.TickSeconds * 2);
+        Check.Equal(before + TrainCrewSystem.Pay, game.Wallet.Money, "pay");
+        Check.That(crew.Resting(One), "no rest");
+    }
+
+    [Test]
+    public static void ATripFromTheMachinePaysAndMoves()
+    {
+        var game = new Game();
+        var tickets = new TicketSystem(game.Plan, game.Clock, game.Wallet, _ => false);
+        game.Sim.Add(tickets);
+        game.Player.Position = tickets.Spots[0];
+        Check.Equal(0, tickets.Near(game.Player.Position), "machine");
+        var offer = tickets.Offers(0).Single();
+        game.Sim.Enqueue(new BuyTripCommand(One, 0, offer.Station));
+        game.Run(Simulation.TickSeconds);
+        Check.Equal(20 - offer.Fare, game.Wallet.Money, "fare");
+        Check.That(offer.Minutes is >= 2 and < 30, $"{offer.Minutes} minutes for four kilometres");
+        Check.That(game.Events.OfType<TicketTrip>().Any() && game.Player.Position.X > 3900, "not moved");
     }
 }

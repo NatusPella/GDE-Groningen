@@ -145,11 +145,12 @@ public partial class Main
         if (_driving && MyVehicle is { } mine)
         {
             Add("wheel.camera", () => _cabinCamera = !_cabinCamera);
+            if (_sideJobs?.Controller.OnBus == true) Add("wheel.kneel", _sideJobs.Controller.Kneel);
             Add("wheel.hold", () => _hold.Toggle(mine.Speed));
             Add("wheel.highbeam", () => Send(new ToggleHighBeam(Me)));
             Add("wheel.hazards", () => Send(new ToggleHazards(Me)));
             if (Gearbox.Tops(mine.Spec) is not null) Add("wheel.gearbox", () => Send(new SetGearbox(Me, !mine.Manual)));
-            if (mine.Spec.Hitch is not null) Add("wheel.trailer", () => Send(new ToggleTrailer(Me)));
+            if (mine.Spec.Hitch is not null || mine.Spec.Id == "quad" || mine.Spec.Id.StartsWith("trekker", StringComparison.Ordinal)) Add("wheel.trailer", () => Send(new ToggleTrailer(Me)));
         }
         else
         {

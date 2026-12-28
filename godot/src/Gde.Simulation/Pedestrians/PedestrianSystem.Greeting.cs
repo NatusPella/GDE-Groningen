@@ -9,9 +9,35 @@ public sealed record PlayerGreeted(PlayerId Player, bool Answered) : IEvent;
 
 public sealed record WalkerHelped(PlayerId Player) : IEvent;
 
+/// <summary>This player said sorry to the witness who was phoning them in: nobody hears of it (#1692).</summary>
+public sealed record WitnessCalmed(PlayerId Player) : IEvent;
+
 public sealed partial class PedestrianSystem
 {
-    private const double GreetReach = 4, HelpReach = 2.5, MayorChance = 0.45, ChatChance = 0.4;
+    private const double GreetReach = 4, HelpReach = 2.5, MayorChance = 0.45, ChatChance = 0.4, SorryReach = 4.2;
+    private static readonly TextKey Sorry = new("city.witness.sorry");
+
+    /// <summary>Pays off a witness (#1692); without a wallet nobody can.</summary>
+    public IWallet? Wallet { get; set; }
+
+    /// <summary>What a witness asks to hang up (game/js/praatterug.js).</summary>
+    public static long SorryFee(CrimeKind kind) => kind switch { CrimeKind.Theft => 150, CrimeKind.Assault => 100, _ => 80 };
+
+    // the greeting of the player a witness is phoning in is an apology; every player pays for themself
+    private bool Apologise(Player player, SimContext context)
+    {
+        var i = _caller;
+        if (i < 0 || _callPlayer != player.Id || !_alive[i] || _id[i] != _callerId || _mood[i] != Mood.Call) return false;
+        if (Sq(_x[i] - player.Position.X) + Sq(_y[i] - player.Position.Y) > SorryReach * SorryReach) return false;
+        if (Wallet is null || !Wallet.TrySpend(player.Id, SorryFee(_callKind), Sorry, context)) return false;
+        _caller = -1;
+        Calm(i);
+        Face(i, player.Position.X, player.Position.Y);
+        Say(i, LineGroup.Thanks, context);
+        _greetAt[i] = context.Tick + Ticks(90);
+        context.Publish(new WitnessCalmed(player.Id));
+        return true;
+    }
 
     public void Handle(ICommand command, SimContext context)
     {
@@ -20,7 +46,7 @@ public sealed partial class PedestrianSystem
 
     private void Greet(PlayerId id, SimContext context)
     {
-        if (context.Find(id) is not { Connected: true } player) return;
+        if (context.Find(id) is not { Connected: true } player || Apologise(player, context)) return;
         var best = -1;
         var bestD = GreetReach * GreetReach;
         for (var i = 0; i < _high; i++)

@@ -11,7 +11,7 @@ public static class BakedBoxes
     private const int White = 0xece8de, Dark = 0x2c2f33, Glass = 0xcfe6f2, Wood = 0x8a6440, WoodLight = 0xb8956a, WoodDark = 0x5a3d26;
     public const byte Solid = 0, Glow = 1, Pane = 2;
 
-    public static List<DressBox> Build(BakedInterior interior, BakedLevel level, Func<ulong, IReadOnlyList<ShapeBox>> shape)
+    public static List<DressBox> Build(BakedInterior interior, BakedLevel level, Func<ulong, IReadOnlyList<ShapeBox>> shape, bool dressing = true)
     {
         var boxes = new List<DressBox>(1024);
         Shell(boxes, interior, level);
@@ -24,7 +24,7 @@ public static class BakedBoxes
                 boxes.Add(new DressBox(new Rect(Math.Min(u0, u1), Math.Max(u0, u1), Math.Min(v0, v1), Math.Max(v0, v1)), b.Y0, b.Y1, b.Color, b.Material));
             }
         }
-        boxes.AddRange(level.Dressing);
+        if (dressing) boxes.AddRange(level.Dressing);
         if (level.Stairs is { } st && level.Floor == 0) Staircase(boxes, st);
         return boxes;
     }

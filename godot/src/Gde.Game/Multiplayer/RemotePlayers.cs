@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Combat;
 using Gde.Game.Characters;
 using Gde.Game.Ui;
 using Gde.Net;
@@ -17,6 +18,7 @@ public partial class RemotePlayers : Node3D
     private readonly List<PlayerId> _gone = [];
     private readonly Texts _texts;
     private CharacterRenderer? _people;
+    private readonly Dictionary<PlayerId, (Node3D Hand, string Weapon)> _hands = [];
 
     public RemotePlayers() : this(Texts.Load()) { }
 
@@ -27,8 +29,17 @@ public partial class RemotePlayers : Node3D
 
     public Func<WorldPos, (double Ground, bool Water)>? Surface { get; set; }
 
+    /// <summary>Who is getting in or out (#1533), and their doors.</summary>
+    public Gde.Game.VehicleModels.VehicleDoorView? Boarding { get; set; }
+
+    /// <summary>The vehicle somebody sits in as this screen knows it, and the seat.</summary>
+    public Func<PlayerId, (Gde.Vehicles.BoardVehicle Vehicle, int Seat)?>? Seated { get; set; }
+
     /// <summary>The colour each player chose for their name.</summary>
     public Gde.Moves.ColourSystem? Colours { get; set; }
+
+    /// <summary>The weapon another player has out, so everybody sees it; null when downed.</summary>
+    public Func<PlayerId, string?>? Held { get; set; }
 
     /// <summary>Blows, falls and postures of the others, from the events of the session.</summary>
     public void Hear(Gde.Core.IEvent happened) => Figures.Hear(happened);
@@ -53,12 +64,29 @@ public partial class RemotePlayers : Node3D
         foreach (var p in _players)
         {
             if (p.Id == lan.Me || !p.Connected || p.Position == default) continue;
+            var now = Time.GetTicksMsec() / 1000.0;
+            if (Boarding is { } boarding)
+            {
+                var seat = Seated?.Invoke(p.Id);
+                boarding.Watch.Observe(p.Id.Value, seat?.Vehicle, seat?.Seat ?? 0, p.Position, now);
+                if (boarding.Watch.TryPose(p.Id.Value, now, out var pose) && _shown.TryGetValue(p.Id, out var half))
+                {
+                    _present.Add(p.Id);
+                    half.Name.Visible = false;
+                    var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
+                    Show(people, p.Id, pose.At, pose.Heading, pace, action);
+                    boarding.Draw(p.Id.Value, pose, Gde.Game.VehicleModels.Models.DefaultPaint(pose.Vehicle.Spec), originX, originY);
+                    continue;
+                }
+                boarding.Draw(p.Id.Value, null, default, originX, originY);
+            }
             if (lan.InVehicle(p.Id))
             {
                 // they get in where they stood; the vehicle shows them from then on
                 if (!_shown.TryGetValue(p.Id, out var seated)) continue;
                 _present.Add(p.Id);
                 seated.Name.Visible = false;
+                if (_hands.TryGetValue(p.Id, out var stowed)) stowed.Hand.Visible = false;
                 Show(people, p.Id, seated.Where, p.Heading, 0, CharacterAction.Drive);
                 continue;
             }
@@ -77,9 +105,10 @@ public partial class RemotePlayers : Node3D
             shown.Name.Text = name.Length > 0 ? name : _texts[new TextKey("multiplayer.anonymous")];
 
             shown.Name.Visible = true;
-            if (Colours is { } colours) shown.Name.Modulate = new Color((uint)(colours.Of(p.Id) << 8 | 0xff));
+            if (Colours is { } colours) shown.Name.Modulate = PlayerShapes.Colour(colours, p.Id);
             _shown[p.Id] = (shown.Name, at, speed, p.Position);
             Show(people, p.Id, p.Position, p.Heading, speed, CharacterAction.Move);
+            Hand(p.Id, at, p.Heading);
         }
         _gone.Clear();
         foreach (var id in _shown.Keys)
@@ -89,8 +118,33 @@ public partial class RemotePlayers : Node3D
             _shown[id].Name.QueueFree();
             _shown.Remove(id);
             people.Hide(id);
+            if (_hands.Remove(id, out var dropped)) dropped.Hand.QueueFree();
         }
         if (GetViewport().GetCamera3D() is { } camera) people.Draw(1, originX, originY, camera, delta);
+    }
+
+    // the same place beside the body as the own weapon in CombatView
+    private void Hand(PlayerId player, Vector3 at, double heading)
+    {
+        var weapon = Held?.Invoke(player);
+        if (!_hands.TryGetValue(player, out var held))
+        {
+            if (weapon is null) return;
+            held = (new Node3D(), "");
+            AddChild(held.Hand);
+        }
+        held.Hand.Visible = weapon is not null;
+        if (weapon is not null && weapon != held.Weapon)
+        {
+            foreach (var old in held.Hand.GetChildren()) old.QueueFree();
+            var model = WeaponModels.Build(weapon);
+            model.Position = new Vector3(-0.36f, 1.0f, 0.1f);
+            held.Hand.AddChild(model);
+            held.Weapon = weapon;
+        }
+        held.Hand.Position = at;
+        held.Hand.Rotation = new Vector3(0, (float)(Math.PI / 2 - heading), 0);
+        _hands[player] = held;
     }
 
     private void Show(CharacterRenderer people, PlayerId player, WorldPos at, double heading, double speed, CharacterAction action)

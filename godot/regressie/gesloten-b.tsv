@@ -1,0 +1,411 @@
+issue	oordeel	bewijs
+794	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+793	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+792	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+791	andere agent	verkeers-AI/bochten: rij-agent
+790	andere agent	opslaan/laden: opslag-agent
+789	andere agent	opslaan/laden: opslag-agent
+788	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+787	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+786	niet van toepassing	bomen zitten in de gebakken tegels; geen bewegingsdrempel
+785	niet van toepassing	Godot-politie heeft geen LOS-budget met vroege return
+784	andere agent	opslaan/laden: opslag-agent
+783	gedekt	ListingHost._answered: een klop wordt een keer beantwoord, 20 per minuut
+782	gedekt	openbare lijst en aankloppen vergelijken geen klokken (Online/PublicList.cs)
+781	teruggekomen, gerepareerd	SettingsStore gooide onbekende sleutels en bij een onleesbare waarde alle instellingen weg; test Issue578_781
+780	andere agent	opslaan/laden: opslag-agent
+779	gedekt	HostSession.Expel: ban op plaats plus nieuwe code (NewCode), ook in lijst/kamer (ChangeInternetCode)
+778	gedekt	ListingHost KnocksPerMinute=20; HostSignal PerSecond/MaxGuests
+777	gedekt	Knock opent alleen een antwoord onder HostKey; de lijst bevat geen kamercode of adres
+776	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+775	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+774	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+773	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+772	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+771	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+770	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+769	gedekt	TileStreamer.Read vangt kapotte tegels: tegel blijft leeg, niets blijft hangen
+768	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+767	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+766	onduidelijk	niet hard te maken zonder draaiende wereld/meting: startkade, routegraaf per tegel, geen boot-watchdog
+765	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+764	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+763	gedekt	TileStreamer.Read vangt kapotte tegels: tegel blijft leeg, niets blijft hangen
+762	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+761	gedekt	AudioCoverage/AudioTests groen; clips worden per stuk geladen. Niet op gehoor gecontroleerd
+760	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+759	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+758	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+757	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+756	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+755	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+754	onduidelijk	niet hard te maken zonder draaiende wereld/meting: startkade, routegraaf per tegel, geen boot-watchdog
+753	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+752	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+751	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+750	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+749	onduidelijk	niet hard te maken zonder draaiende wereld/meting: startkade, routegraaf per tegel, geen boot-watchdog
+748	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+747	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+745	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+743	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+741	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+740	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+739	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+738	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+737	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+733	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+732	niet van toepassing	geen automatische landmark-scenes; terugkeerscenes wachten op een rustig moment (ReturnTick)
+731	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+730	teruggekomen, gerepareerd	CutsceneView zette films op hoogte 0; nu grondhoogte bij het anker; test Issue730 (beeld nog niet bekeken)
+729	teruggekomen, gerepareerd	solo liep de wereld door achter een film (Main._Process); test Issue729
+726	andere agent	nieuw-spel-flow: die agent
+725	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+719	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+718	gedekt	StoryMission/StoryPlaythrough-tests groen (zonder wereld: deels overgeslagen)
+715	niet van toepassing	elke speler speelt zijn eigen film lokaal; geen scenepakket
+714	teruggekomen, gerepareerd	online speelde een film door achter eigen menu/winkel (Paused had !Online); test Issue714
+713	niet van toepassing	elke speler speelt zijn eigen film lokaal; geen scenepakket
+711	niet van toepassing	elke speler speelt zijn eigen film lokaal; geen scenepakket
+710	gedekt	places.name heeft de plaats erachter ('Wijk 14 (Zuidhorn)'), zelfde uitkomst als de JS-fix
+703	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+702	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+701	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+700	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+699	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+696	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+695	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+694	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+693	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+691	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+690	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+682	gedekt	craft.json heeft 20 lessen en de tekst zegt twintig
+660	gedekt	AudioCoverage/AudioTests groen; clips worden per stuk geladen. Niet op gehoor gecontroleerd
+658	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+656	teruggekomen, gerepareerd	geen rem bij geminimaliseerd venster; framecap 20; test Issue656
+655	andere agent	opslaan/laden: opslag-agent
+652	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+651	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+650	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+649	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+647	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+646	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+644	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+635	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+629	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+628	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+627	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+626	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+625	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+624	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+606	andere agent	opslaan/laden: opslag-agent
+593	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+592	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+591	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+590	andere agent	opslaan/laden: opslag-agent
+589	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+588	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+587	gedekt	ReleaseNotice.Safe: alleen de releases-URL van de repo
+586	gedekt	RebindScreen.Closed zet _rebind op null
+585	andere agent	opslaan/laden: opslag-agent
+584	andere agent	opslaan/laden: opslag-agent
+583	gedekt	Knock opent alleen een antwoord onder HostKey; de lijst bevat geen kamercode of adres
+582	gedekt	TileStreamer.Read vangt kapotte tegels: tegel blijft leeg, niets blijft hangen
+580	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+579	andere agent	opslaan/laden: opslag-agent
+578	teruggekomen, gerepareerd	SettingsStore gooide onbekende sleutels en bij een onleesbare waarde alle instellingen weg; test Issue578_781
+576	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+575	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+574	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+573	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+572	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+571	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+570	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+569	andere agent	opslaan/laden: opslag-agent
+568	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+567	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+566	andere agent	opslaan/laden: opslag-agent
+565	andere agent	opslaan/laden: opslag-agent
+564	andere agent	opslaan/laden: opslag-agent
+563	andere agent	opslaan/laden: opslag-agent
+562	andere agent	opslaan/laden: opslag-agent
+561	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+560	gedekt	input/actions.json met pad-bindingen; InputTests groen
+559	gedekt	StoryStage laat de metgezel volgen
+558	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+557	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+556	gedekt	openbaar alleen via MakePublic (eigen keuze)
+555	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+553	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+550	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+549	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+548	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+547	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+546	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+545	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+544	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+543	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+542	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+541	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+540	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+539	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+538	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+536	niet van toepassing	die functie of dat mechanisme bestaat niet in Godot (andere opbouw; geen knielactie, geen ping-toetsen, geen automatische resolutie)
+535	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+534	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+533	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+526	gedekt	OnlineConsent: een keer
+520	gedekt	_input.Suppressed bij menu/foto/lobby; online pauzeert niets de wereld
+517	gedekt	GameSession.Vehicles: VehiclePlaced neemt opgeslagen schade over, VehicleRepaired herstelt ook het voertuig; verloren voertuig kost ReplacementFee
+515	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+513	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+512	teruggekomen, open	hoort bij #232: zonder vaarroute niet toetsbaar; havenmond/sloep na het bouwen van vaarroutes opnieuw controleren
+511	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+510	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+509	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+508	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+507	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+506	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+505	gedekt	data na de JS-fix overgenomen; geen dubbele naam in de regel
+504	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+503	teruggekomen, gerepareerd	muur- en decorteksten waren tweezijdig (spiegelschrift van achteren); Decor/Halls nu eenzijdig. Gebakken borden en StageKit niet bekeken; geen geautomatiseerde test
+502	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+501	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+496	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+495	gedekt	input/actions.json met pad-bindingen; InputTests groen
+494	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+491	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+490	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+489	teruggekomen, gerepareerd	tekst: 'Schijf: driver/midrange/putter', 'Perfect!', 'KEI-race'; test Issue465_478_489
+488	gedekt	tekst/data: RulesContent- en tekstsleuteltests groen; grep op Engelse termen en kapotte tekens leeg
+484	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+483	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+480	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+478	teruggekomen, gerepareerd	tekst: 'Schijf: driver/midrange/putter', 'Perfect!', 'KEI-race'; test Issue465_478_489
+477	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+476	gedekt	data na de JS-fix overgenomen; geen dubbele naam in de regel
+475	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+474	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+473	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+472	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+471	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+469	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+465	teruggekomen, gerepareerd	tekst: 'Schijf: driver/midrange/putter', 'Perfect!', 'KEI-race'; test Issue465_478_489
+463	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+461	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+452	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+448	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+445	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+437	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+436	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+435	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+434	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+433	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+432	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+428	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+425	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+424	gedekt	MachinistSystem in Godot met tests
+423	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+422	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+421	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+420	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+419	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+407	gedekt	ambulance geel (VehicleModels), eigen vorm
+406	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+392	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+391	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+389	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+388	gedekt	_input.Suppressed bij menu/foto/lobby; online pauzeert niets de wereld
+387	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+386	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+385	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+384	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+382	onduidelijk	verzamel- of playtestpunt of detail: niet los geverifieerd
+378	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+376	teruggekomen, gerepareerd	figuren van medespelers bleven in films staan; _remote nu verborgen (geen geautomatiseerde test: Godot-node)
+375	onduidelijk	Samen spelen: niet los geverifieerd of niet in beeld gezien
+374	onduidelijk	Samen spelen: niet los geverifieerd of niet in beeld gezien
+373	gedekt	_input.Suppressed bij menu/foto/lobby; online pauzeert niets de wereld
+372	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+371	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+370	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+369	onduidelijk	Samen spelen: niet los geverifieerd of niet in beeld gezien
+368	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+366	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+365	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+364	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+363	gedekt	input/actions.json met pad-bindingen; InputTests groen
+362	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+351	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+350	teruggekomen, gerepareerd	pijl/route wees bij ontbrekende fiets naar de missiestart en de eis stond niet in het doel; StoryErrand; test Issue350
+349	teruggekomen, open	hoort bij #232: zonder vaarroute niet toetsbaar; havenmond/sloep na het bouwen van vaarroutes opnieuw controleren
+347	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+346	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+345	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+344	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+343	teruggekomen, open	hoort bij #232: zonder vaarroute niet toetsbaar; havenmond/sloep na het bouwen van vaarroutes opnieuw controleren
+338	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+337	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+335	gedekt	StoryMission/StoryPlaythrough-tests groen (zonder wereld: deels overgeslagen)
+334	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+333	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+332	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+331	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+330	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+329	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+328	gedekt	Godot vangt de muis (MouseMode.Captured)
+327	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+326	gedekt	AudioCoverage/AudioTests groen; clips worden per stuk geladen. Niet op gehoor gecontroleerd
+325	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+324	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+323	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+322	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+321	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+320	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+318	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+317	andere agent	opslaan/laden: opslag-agent
+316	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+315	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+313	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+311	gedekt	StoryMission/StoryPlaythrough-tests groen (zonder wereld: deels overgeslagen)
+310	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+309	gedekt	SideJobController.Offered: meerdere banen op een plek, met pijltjes te kiezen
+308	onduidelijk	Samen spelen: niet los geverifieerd of niet in beeld gezien
+307	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+305	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+304	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+303	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+297	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+294	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+293	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+292	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+290	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+289	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+288	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+287	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+285	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+284	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+281	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+280	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+279	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+278	andere agent	opslaan/laden: opslag-agent
+277	gedekt	per speler ontworpen (PlayerId); GuestStory/GuestWorld/Seat/Environment-tests, Godot-lobby en LineEdit
+276	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+275	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+274	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+272	gedekt	Godot-netlaag opnieuw gebouwd; gedekt door Net*/Replication/Connection/Guest*-tests (suite groen)
+267	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+266	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+265	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+264	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+263	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+262	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+261	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+260	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+259	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+258	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+257	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+256	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+255	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+254	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+253	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+252	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+251	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+250	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+249	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+248	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+247	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+246	niet van toepassing	three.js/webspecifiek prestatie- of renderprobleem; die code bestaat niet in Godot (prestaties niet gemeten)
+245	gedekt	tekst/data: RulesContent- en tekstsleuteltests groen; grep op Engelse termen en kapotte tekens leeg
+244	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+243	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+242	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+241	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+240	gedekt	tekst/data: RulesContent- en tekstsleuteltests groen; grep op Engelse termen en kapotte tekens leeg
+239	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+236	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+235	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+234	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+233	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+232	teruggekomen, open	Godot heeft geen vaarroute: een waypoint op water geeft geen route over water (alleen de rondvaartboot leest vaarnet.json). Groot; niet gerepareerd
+231	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+230	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+229	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+228	teruggekomen, gerepareerd	muur- en decorteksten waren tweezijdig (spiegelschrift van achteren); Decor/Halls nu eenzijdig. Gebakken borden en StageKit niet bekeken; geen geautomatiseerde test
+226	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+224	onduidelijk	films/verhaalbeeld: data na de JS-fixes overgenomen; niet in beeld of op gehoor bekeken
+223	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+222	niet van toepassing	JS-tests, -tooling, Electron, CI, testrun of spelbot; niet in de port
+214	gedekt	StorySystem bewaart checkpoints per stap
+213	gedekt	StorySystem bewaart checkpoints per stap
+212	andere agent	opslaan/laden: opslag-agent
+211	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+210	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+189	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+188	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+185	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+183	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+182	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+181	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+179	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+177	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+176	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+172	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+171	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+169	gedekt	fatbike telt als fiets; hulp/kaart/markeringen zijn opnieuw gebouwd in Godot
+168	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+167	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+166	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+165	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+162	gedekt	tekst/data: RulesContent- en tekstsleuteltests groen; grep op Engelse termen en kapotte tekens leeg
+161	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+158	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+157	gedekt	CutsceneFit/FilmSight houden de camera vrij; film wacht tot de wereld geladen is
+155	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+153	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+152	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+149	gedekt	CutsceneFit/FilmSight houden de camera vrij; film wacht tot de wereld geladen is
+148	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+146	gedekt	AudioCoverage/AudioTests groen; clips worden per stuk geladen. Niet op gehoor gecontroleerd
+142	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+139	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+138	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+137	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+135	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+134	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+133	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+132	onduidelijk	Godot-UI is opnieuw gebouwd; beeld nog niet bekeken
+131	gedekt	AudioCoverage/AudioTests groen; clips worden per stuk geladen. Niet op gehoor gecontroleerd
+130	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+129	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+128	gedekt	fatbike telt als fiets; hulp/kaart/markeringen zijn opnieuw gebouwd in Godot
+127	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+126	gedekt	Gearbox heeft hysterese (EngineSynth.cs)
+125	gedekt	geen 'dat mag niet'-meldingen in de teksttabellen
+124	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+122	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+121	gedekt	fatbike telt als fiets; hulp/kaart/markeringen zijn opnieuw gebouwd in Godot
+120	gedekt	StoryMission/StoryPlaythrough-tests groen (zonder wereld: deels overgeslagen)
+119	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+118	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+117	gedekt	AudioCoverage/AudioTests groen; clips worden per stuk geladen. Niet op gehoor gecontroleerd
+115	gedekt	fatbike telt als fiets; hulp/kaart/markeringen zijn opnieuw gebouwd in Godot
+114	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+98	andere agent	rijden/wielen/minimap/NPC-bochten: rij-agent
+93	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+92	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+91	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+89	gedekt	tekst/data: RulesContent- en tekstsleuteltests groen; grep op Engelse termen en kapotte tekens leeg
+88	gedekt	tekst/data: RulesContent- en tekstsleuteltests groen; grep op Engelse termen en kapotte tekens leeg
+87	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+86	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+84	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+82	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+81	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+79	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+77	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+71	niet van toepassing	documentatie, administratie of stemprofiel van het JS-project
+53	andere agent	botsingen/collisie (of kruisingen): collisie-agent
+46	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)
+35	niet van toepassing	wens, vraag of ontwerpkwestie van de oude versie
+8	onduidelijk	wereld, beeld, geluid of spelgevoel: niet geverifieerd in Godot (nog niet bekeken)

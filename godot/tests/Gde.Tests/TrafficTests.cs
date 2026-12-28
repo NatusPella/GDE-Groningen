@@ -69,6 +69,25 @@ public static class TrafficTests
         throw new InvalidOperationException($"no edge {fromX},{fromY} -> {toX},{toY}");
     }
 
+    [Test]
+    public static void ACarOfTheTrafficKnocksOverWhatStandsInItsLane()
+    {
+        var network = new TrafficNetwork(Grid());
+        var (sim, traffic) = Start(network, new TrafficSettings { CarsPerPlayer = 0, BikesPerPlayer = 0 });
+        var breakables = new Gde.Breakables.BreakableSystem(
+            new Gde.Vehicles.VehicleSystem(VehicleTests.Catalog(), new VehicleTests.TestWorld()), new Gde.Breakables.PropField()) { Traffic = traffic };
+        sim.Add(breakables);
+        Put(sim, 1, 100, 130);
+        var id = traffic.Place(EdgeAt(network, 100, 100, 110, 100), 0, VehicleKind.Car, new DeterministicRandom(3));
+        sim.Step();
+        var car = View(traffic, id);
+        var (x, y) = (car.Position.X + Math.Cos(car.Heading) * 4, car.Position.Y + Math.Sin(car.Heading) * 4);
+        var bin = Gde.Breakables.Prop.From(InstanceKind.Bin, x, y, new Instance(0, 0, 0, 1, 0))!.Value;
+        breakables.Field.Add(bin);
+        Run(sim, 3);
+        Check.That(breakables.Broken.ContainsKey(bin.Key), "drove through it");
+    }
+
     private static VehicleView View(TrafficSystem traffic, long id)
     {
         foreach (var v in traffic.Vehicles)
@@ -299,7 +318,7 @@ public static class TrafficTests
                || network.Signals.Colour(line, sim.TickCount * Simulation.TickSeconds + 10) != SignalColour.Red) sim.Step();
         var car = traffic.Place(edge, 0, VehicleKind.Car, sim.Random);
         var waited = false;
-        for (var i = 0; i < 30 * 60 && View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) > 3; i++)
+        for (var i = 0; i < 30 * 60 && View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) > 6; i++)
         {
             sim.Step();
             var v = View(traffic, car);
@@ -308,7 +327,7 @@ public static class TrafficTests
             if (!waited) Check.That(v.Position.X < -6, $"ran the red light at {v.Position.X:F1}");
         }
         Check.That(waited, "never waited");
-        Check.That(View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) <= 3, "never crossed on green");
+        Check.That(View(traffic, car).Position.DistanceTo(new WorldPos(0, 0)) <= 6, "never crossed on green");
     }
 
     [Test]

@@ -44,11 +44,12 @@ public static partial class Props
 
     /// <summary>Kinds whose instance scale is a length or length factor along X.</summary>
     public static bool Stretched(InstanceKind kind) =>
-        kind is InstanceKind.GardenHedge or InstanceKind.PicketFence or InstanceKind.SiteFence or InstanceKind.IndustrialFence or InstanceKind.BikeRack;
+        kind is InstanceKind.GardenHedge or InstanceKind.PicketFence or InstanceKind.SiteFence or InstanceKind.IndustrialFence or InstanceKind.BikeRack
+            or InstanceKind.MappedFence or InstanceKind.MappedHedge or InstanceKind.GuardRail;
 
     /// <summary>Small and flat things that throw no shadow worth drawing.</summary>
     public static bool Shadowless(InstanceKind kind) =>
-        kind is InstanceKind.GardenPath or InstanceKind.TreeBed or InstanceKind.HouseNumber || kind >= InstanceKind.Butts;
+        kind is InstanceKind.GardenPath or InstanceKind.TreeBed or InstanceKind.HouseNumber || kind is >= InstanceKind.Butts and <= InstanceKind.Sticker;
 
     private static float StreetRange(InstanceKind kind) => kind switch
     {
@@ -59,6 +60,7 @@ public static partial class Props
             or InstanceKind.Scooter or InstanceKind.GardenPath or InstanceKind.Planter or InstanceKind.PlanterFlowers or InstanceKind.ParkMeter
             or InstanceKind.SandwichBoard or InstanceKind.CafeChair or InstanceKind.CafeTable or InstanceKind.BikeHoop => 80,
         InstanceKind.AdColumn or InstanceKind.Kiosk or InstanceKind.MarketStall or InstanceKind.Parasol or InstanceKind.PlanterTree => 200,
+        InstanceKind.MappedFence or InstanceKind.MappedHedge or InstanceKind.GuardRail => 300,
         _ => 120,
     };
 
@@ -68,6 +70,16 @@ public static partial class Props
         var flatOnSide = new Basis(Vector3.Back, Mathf.Pi / 2);
         switch (kind)
         {
+            // the mapped lines, a metre long and stretched to the piece; a post is 10 cm on a piece of 2.5 m
+            case InstanceKind.MappedFence:
+                b.Box(0, 0.95f, 0, 1, 0.1f, 0.03f, Hex(0x4a4d50)).Box(-0.48f, 0.5f, 0, 0.04f, 1, 0.1f, Hex(0x4a4d50));
+                break;
+            case InstanceKind.MappedHedge:
+                b.Box(0, 0.55f, 0, 1, 1.1f, 0.6f, Hex(0x3f6a32));
+                break;
+            case InstanceKind.GuardRail:
+                b.Box(0, 0.6f, 0, 1, 0.3f, 0.04f, steel).Box(-0.48f, 0.375f, 0, 0.04f, 0.75f, 0.1f, steel);
+                break;
             case InstanceKind.GardenHedge:
                 b.Box(0, 0.32f, 0, 1, 0.64f, 0.42f, Hex(0x2f5a28));
                 for (var i = 0; i < 2; i++)

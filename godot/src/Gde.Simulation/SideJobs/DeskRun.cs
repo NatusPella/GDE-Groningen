@@ -61,6 +61,11 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
         (_attention, _fast) = (0.6, 0);
     }
 
+    public const double VoteSeconds = 25;
+    // with more than one at the desk the answer is a vote: the most votes win, a tie goes to the one who leads the shift
+    private readonly Dictionary<PlayerId, int> _votes = [];
+    private double _voting;
+
     private readonly List<int> _used = [];
     private string? _lastKind;
 
@@ -76,6 +81,7 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     private void Ask(RunContext c)
     {
         _shown.Clear();
+        _votes.Clear();
         if (Desk.Score)
         {
             // three different actions out of the whole list
@@ -115,7 +121,13 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
             Ask(c);
             return;
         }
-        if (Desk.Seconds <= 0 || (_left -= c.Delta) > 0) return;
+        _left -= c.Delta;
+        if (_votes.Count > 0 && ((_voting -= c.Delta) <= 0 || (Desk.Seconds > 0 && _left <= 0) || Everybody(c)))
+        {
+            Answer(c, Winner(c));
+            return;
+        }
+        if (Desk.Seconds <= 0 || _left > 0) return;
         c.Say(Texts.TooSlow);
         _wrong++;
         _attention = Math.Max(0, _attention - 0.2);
@@ -125,6 +137,43 @@ public sealed class DeskRun(SideJobDef def, QuestionDef[] set, string[]? verdict
     public override void Act(RunContext c, PlayerId player, int choice)
     {
         if (!_asking || Outcome is not null || choice < 0 || choice >= _shown.Count || !c.Near(_target, Desk.Radius + 12)) return;
+        if (c.Members.Count < 2 || !c.Members.Contains(player))
+        {
+            Answer(c, choice);
+            return;
+        }
+        if (_votes.Count == 0) _voting = VoteSeconds;
+        _votes[player] = choice;
+        if (Everybody(c)) Answer(c, Winner(c));
+        else c.Say(Texts.VoteCast);
+    }
+
+    private bool Everybody(RunContext c)
+    {
+        for (var i = 0; i < c.Members.Count; i++)
+            if (!_votes.ContainsKey(c.Members[i])) return false;
+        return true;
+    }
+
+    private int Winner(RunContext c)
+    {
+        int best = -1, most = 0;
+        // in the order of the members, so the one who leads wins a tie
+        for (var i = 0; i < c.Members.Count; i++)
+        {
+            if (!_votes.TryGetValue(c.Members[i], out var choice)) continue;
+            var count = 0;
+            for (var j = 0; j < c.Members.Count; j++)
+                if (_votes.TryGetValue(c.Members[j], out var other) && other == choice) count++;
+            if (count > most) (best, most) = (choice, count);
+        }
+        // only who left again voted
+        return best >= 0 ? best : _votes.Values.First();
+    }
+
+    private void Answer(RunContext c, int choice)
+    {
+        _votes.Clear();
         if (Desk.Score)
         {
             var action = set[_shown[choice]];

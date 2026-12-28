@@ -34,6 +34,8 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
     public double Z;
 
     public Stance Stance => stance;
+    /// <summary>The street furniture, trees and fences nobody walks through; null in a world without them.</summary>
+    public Gde.Breakables.IWalkerProps? Props { get; set; }
     public WaterState Water { get; private set; }
     /// <summary>Breath for sprinting in the water, 0 to 1.</summary>
     public double Stamina { get; private set; } = 1;
@@ -129,6 +131,12 @@ public sealed class WalkerBody(TerrainWorld ground, Stance stance)
         // along the side of a vehicle, never through it
         double tx = X + dx, ty = Y + dy;
         if (OnFoot.PushOut(ref tx, ref ty, Z + stance.Height, solids)) (dx, dy) = (tx - X, ty - Y);
+        if (Props is not null && !input.Open)
+        {
+            (tx, ty) = (X + dx, Y + dy);
+            Props.Push(ref tx, ref ty, Z + stance.Height, OnFoot.Radius, input.Pace, false);
+            (dx, dy) = (tx - X, ty - Y);
+        }
         var step = Math.Sqrt(dx * dx + dy * dy);
         if (step < 1e-4) return;
         // the body reaches a little further than the step

@@ -16,13 +16,10 @@ public sealed partial class GameSession
     private void AddOwnedVehicles()
     {
         // story steps of game/js/shops.js VEHICLE_UNLOCKS; the two achievements only count when earned in this save
-        var steps = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["pinautomaat"] = "M02", ["vetgekaapt"] = "M07", ["fatbike"] = "M08", ["ringweg"] = "M23", ["ontzet"] = "M26",
-        };
+        var steps = Gate.Data.Vehicles;
         Economy.Garage.Earned = (player, unlock) => unlock == "buschauffeur"
             ? Economy.Career.JobLevel(player, "bus") >= 2
-            : steps.TryGetValue(unlock, out var step) && Story.IsDone(player, step);
+            : steps.TryGetValue(unlock, out var step) && (Story.IsDone(player, step) || Cheating.AllOpen);
         Economy.Garage.PaintRefused = PaintRefused;
         Owned = new OwnedVehicleSystem(this, steps);
         Simulation.Add(Owned);

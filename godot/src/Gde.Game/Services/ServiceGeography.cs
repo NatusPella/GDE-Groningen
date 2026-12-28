@@ -110,4 +110,25 @@ public sealed class ServiceGeography
         for (var y = Cell(near.Y - radius, CellSize); y <= Cell(near.Y + radius, CellSize); y++)
             if (_roads.TryGetValue((x, y), out var list)) found.AddRange(list);
     }
+
+    /// <summary>A barrier across every car road where it enters the closed area, and how it is turned.</summary>
+    public List<(WorldPos At, double Yaw)> Barriers(CityEvent e)
+    {
+        var radius = e.Kind.Closure * 0.75;
+        var segments = new List<Segment>();
+        SegmentsNear(e.Where, radius, segments);
+        var placed = new List<(WorldPos At, double Yaw)>();
+        foreach (var segment in segments)
+        {
+            if (!segment.Car) continue;
+            var (a, b) = (segment.A, segment.B);
+            var (da, db) = (a.DistanceTo(e.Where), b.DistanceTo(e.Where));
+            if (da < radius == db < radius) continue;
+            var t = (radius - da) / (db - da);
+            var at = new WorldPos(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
+            if (placed.Any(p => p.At.DistanceTo(at) < 5)) continue;
+            placed.Add((at, -Math.Atan2(b.Y - a.Y, b.X - a.X) + Math.PI / 2));
+        }
+        return placed;
+    }
 }

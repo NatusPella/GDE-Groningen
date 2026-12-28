@@ -70,7 +70,7 @@ public sealed class Layout
         return true;
     }
 
-    public WalkGrid Grid() => new(this);
+    public WalkGrid Grid((double U, double V)? from = null) => new(this, from);
 }
 
 /// <summary>Walkable cells of a hall and what is reachable on foot from the door.</summary>
@@ -80,7 +80,7 @@ public sealed class WalkGrid
     public readonly bool[] Free, Reached;
     private readonly Rect _hall;
 
-    public WalkGrid(Layout layout)
+    public WalkGrid(Layout layout, (double U, double V)? from = null)
     {
         _hall = layout.Hall;
         Nu = (int)Math.Ceiling(_hall.Width / Layout.Cell);
@@ -96,6 +96,15 @@ public sealed class WalkGrid
             if (item.Solid) Block(item.Rect);
         var middle = Math.Clamp((int)Math.Floor(-_hall.U0 / Layout.Cell), 0, Nu - 1);
         var open = new Stack<int>();
+        // an apartment is entered from the gallery, not from the street: the nearest free cell to that spot
+        if (from is { } at)
+        {
+            var nearest = -1;
+            var best = double.MaxValue;
+            for (var c = 0; c < Free.Length; c++)
+                if (Free[c] && (U(c % Nu) - at.U) * (U(c % Nu) - at.U) + (V(c / Nu) - at.V) * (V(c / Nu) - at.V) is var d && d < best) (nearest, best) = (c, d);
+            if (nearest >= 0) Visit(nearest, open);
+        }
         for (var k = 0; k < Math.Min(Nv, 4) && open.Count == 0; k++)
             foreach (var i in (ReadOnlySpan<int>)[middle, middle - 1, middle + 1])
                 if (i >= 0 && i < Nu && Free[k * Nu + i] && open.Count == 0) Visit(k * Nu + i, open);

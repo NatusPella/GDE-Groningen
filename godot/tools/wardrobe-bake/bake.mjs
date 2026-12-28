@@ -28,6 +28,7 @@ const V = await js('volumedefs');
 const Kit = await js('clothingkit');
 const Props = await js('handprops');
 const Story = await js('missionstory');
+globalThis.gdeStraightBake = true;
 const People = await js('models3d_people');
 const { HAIR_STYLE_IDS: STYLES } = await js('clothinghair');
 

@@ -41,6 +41,7 @@ public sealed class FootballArena : ActivityArena
     private readonly List<CommentLine> _spoken = new(4);
 
     private readonly bool _fiveASide;
+    private bool _started;
 
     public FootballArena(FootballData data, RunSetup setup)
     {
@@ -67,11 +68,14 @@ public sealed class FootballArena : ActivityArena
         // voetbalrules.js: a short half is half as long
         if (setup.FootballDuration == "kort") pitch = pitch with { HalfSeconds = pitch.HalfSeconds / 2 };
         (_home, _away) = (plan.HomeClub, plan.AwayClub);
+        Park = plan.Park;
         Match = new Match(pitch, data.Formation(pitch.Size), plan.Home, plan.Away, random.Next());
         if (data.Commentary is { } commentary) _commentator = new Commentator(commentary, random.Next());
     }
 
     public Match Match { get; }
+    /// <summary>The village pitch of this match; null is the stadium.</summary>
+    public Park? Park { get; }
 
     protected override ArenaRun NewRun() => new FootballRun();
 
@@ -98,14 +102,30 @@ public sealed class FootballArena : ActivityArena
             if (ReferenceEquals(p.Human, run)) p.Human = null;
     }
 
+    // the panels of the broadcast travel as cues, so a guest gets the same ones
+    private void Board(string cue)
+    {
+        foreach (var seat in Seats) seat.Say(cue);
+    }
+
     public override void Tick(double dt)
     {
         if (_over) return;
         if (_coach) Coach(dt);
         Match.News.Clear();
+        if (!_started)
+        {
+            _started = true;
+            Board(MatchSheet.Lineup(Match, _home, _away));
+            _commentator?.Kickoff();
+        }
         Match.Tick(dt);
         foreach (var news in Match.News)
+        {
             foreach (var seat in Seats) seat.Say("football." + Name(news.Call), news.Team);
+            if (news.Call == MatchCall.HalfTime) Board(MatchSheet.HalfTime(Match, _home, _away));
+            if (news.Call == MatchCall.FullTime) Board(MatchSheet.FullTime(Match, _home, _away));
+        }
         Comment(dt);
         if (Match.Phase != MatchPhase.Full)
         {
@@ -169,10 +189,10 @@ public sealed class FootballArena : ActivityArena
         var scorer = "";
         foreach (var news in Match.News)
         {
-            if (news.Player >= 0 && news.Call is MatchCall.Goal or MatchCall.Yellow or MatchCall.Red) scorer = Match.Players[news.Player].Name;
+            if (news.Player >= 0 && news.Call is MatchCall.Goal or MatchCall.Yellow or MatchCall.Red or MatchCall.Injury or MatchCall.Substitution) scorer = Match.Players[news.Player].Name;
             switch (news.Call)
             {
-                case MatchCall.Kickoff when Match.Half == 1: c.Kickoff(); break;
+                case MatchCall.Kickoff when Match.Half == 1: break;
                 case MatchCall.Kickoff: c.SecondHalf(); break;
                 case MatchCall.Goal: c.Goal(news.Team, Match.Score[0], Match.Score[1]); break;
                 case MatchCall.Save: c.Say("redding"); break;
@@ -182,11 +202,17 @@ public sealed class FootballArena : ActivityArena
                 case MatchCall.Yellow: c.Say("geel"); break;
                 case MatchCall.Red: c.Say("rood"); break;
                 case MatchCall.Penalty: c.Say("strafschop"); break;
+                case MatchCall.Injury: c.Say("blessure"); break;
+                case MatchCall.Substitution: c.Say("wissel"); break;
                 case MatchCall.Corner: c.Say("hoek"); break;
                 case MatchCall.Throw: c.Say("ingooi"); break;
                 case MatchCall.GoalKick: c.Say("doelschop"); break;
                 case MatchCall.HalfTime: c.Say("rust"); break;
-                case MatchCall.FullTime: c.End(); break;
+                case MatchCall.FullTime:
+                    c.End();
+                    c.Say("manOfTheMatch");
+                    scorer = Match.Players[Match.ManOfTheMatch()].Name;
+                    break;
             }
         }
         _spoken.Clear();
@@ -203,6 +229,7 @@ public sealed class FootballArena : ActivityArena
         MatchCall.Kickoff => "kickoff", MatchCall.Goal => "goal", MatchCall.Save => "save", MatchCall.Post => "post",
         MatchCall.Foul => "foul", MatchCall.Yellow => "yellow", MatchCall.Red => "red", MatchCall.Penalty => "penalty",
         MatchCall.Corner => "corner", MatchCall.Throw => "throw", MatchCall.GoalKick => "goalkick",
-        MatchCall.HalfTime => "halftime", MatchCall.Shot => "shot", _ => "fulltime",
+        MatchCall.HalfTime => "halftime", MatchCall.Shot => "shot",
+        MatchCall.Injury => "injury", MatchCall.Substitution => "substitution", _ => "fulltime",
     };
 }

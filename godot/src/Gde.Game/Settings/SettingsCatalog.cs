@@ -152,6 +152,15 @@ public static class SettingsCatalog
         Choice("rage", "waarschuwing", [RageLevel.Off, RageLevel.Little, RageLevel.Normal, RageLevel.Often],
             s => s.Rage, (s, v) => s with { Rage = v }, words: "ruzie boze bestuurder");
         Choice("gears", "auto", [GearMode.Automatic, GearMode.Manual], s => s.Gears, (s, v) => s with { Gears = v }, words: "schakelen versnelling handbak");
+        Toggle("gore", "waarschuwing", s => s.Gore, (s, v) => s with { Gore = v }, words: "bloed geweld ragdoll letsel gore");
+        Choice("drunkfx", "waarschuwing", [DrunkEffects.On, DrunkEffects.Mild, DrunkEffects.Off], s => s.DrunkFx, (s, v) => s with { DrunkFx = v },
+            words: "dronken effecten wiebelen bier");
+        Toggle("livingscenes", "boom", s => s.LivingScenes, (s, v) => s with { LivingScenes = v }, words: "wereld leeft vignetten tafereeltjes terras picknick");
+        Toggle("paidparking", "auto", s => s.PaidParking, (s, v) => s with { PaidParking = v }, words: "parkeerbeleid betaald parkeren boete");
+        Toggle("towerradio", "vliegtuig", s => s.TowerRadio, (s, v) => s with { TowerRadio = v }, words: "luchtverkeersleiding verkeerstoren");
+        Toggle("interiordetail", "gebouw", s => s.InteriorDetail, (s, v) => s with { InteriorDetail = v }, words: "interieur binnen detail zwakke computer");
+        Toggle("truckrealistic", "tijd", s => s.TruckRealistic, (s, v) => s with { TruckRealistic = v }, words: "vrachtwagen echte rijtijden tachograaf rusttijden");
+        Toggle("classicfootball", "besturing", s => s.ClassicFootball, (s, v) => s with { ClassicFootball = v }, words: "voetbal wedstrijdtoetsen klassiek jkl");
         Toggle("speedfeel", "navigatie", s => s.SpeedFeel, (s, v) => s with { SpeedFeel = v }, words: "snelheidsgevoel beeld wijder");
         Toggle("driftassist", "route", s => s.DriftAssist, (s, v) => s with { DriftAssist = v }, words: "drifthulp slip");
         Toggle("bikeassist", "motor", s => s.BikeAssist, (s, v) => s with { BikeAssist = v }, words: "motorhulp brommer");
@@ -233,7 +242,7 @@ public static class SettingsCatalog
             s => s.Colors != ColorMode.Off ? "ui.why.colour_mode" : null, "kleurvormen");
         Slider("scale", "zoek", GameSettings.MinScale, GameSettings.MaxScale, s => s.UiScale, (s, v) => s with { UiScale = v }, onRelease: true,
             words: "interfacegrootte groter");
-        Choice("textsize", "verhaal", [TextSize.Normal, TextSize.Large, TextSize.Larger], s => s.TextSize, (s, v) => s with { TextSize = v }, words: "tekstgrootte letters");
+        Choice("textsize", "verhaal", [TextSize.Normal, TextSize.Large, TextSize.Larger, TextSize.Double], s => s.TextSize, (s, v) => s with { TextSize = v }, words: "tekstgrootte letters");
         Choice("hudmargin", "overzicht", [HudMargin.Normal, HudMargin.Wide, HudMargin.Extra], s => s.HudMargin, (s, v) => s with { HudMargin = v },
             words: "schermrand overscan tv marge");
         Toggle("hudwide", "pijl_rechts", s => s.HudAutoWide, (s, v) => s with { HudAutoWide = v }, words: "ultrabreed 21:9");

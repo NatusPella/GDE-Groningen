@@ -86,6 +86,8 @@ public sealed class SceneFrame
         (ScoreA, ScoreB, Time, Value) = (match.Score[0], match.Score[1], (float)match.TimeLeft, match.Half);
         // the size of the pitch travels as a mark
         Marks.Add(new SceneMark((float)match.Pitch.Width, (float)match.Pitch.Length, (float)match.Pitch.GoalWidth, (byte)match.Pitch.Size));
+        // and a village pitch: its middle and the direction of its long side; without it the game is in the stadium
+        if (((FootballArena)run.Arena!).Park is { } park) Marks.Add(new SceneMark((float)park.X, (float)park.Y, (float)park.Angle, 0));
     }
 
     private void Padel(PadelArena arena, ArenaRun seat)

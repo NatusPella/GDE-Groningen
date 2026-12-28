@@ -47,7 +47,16 @@ public partial class Main : Node3D
         _report = args.GetValueOrDefault("--report");
         _benchVsync = args.ContainsKey("--vsync");
         ReadTestArguments(args);
-        // the scale check needs no world: only the line-up runs
+        // the figure catalogue and the scale check need no world
+        if (args.TryGetValue("--catalogue", out var catalogue))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new Catalogue(catalogue, args.GetValueOrDefault("--only") ?? ""));
+            return;
+        }
         if (args.TryGetValue("--lineup", out var lineup))
         {
             SetProcess(false);
@@ -161,7 +170,7 @@ public partial class Main : Node3D
         FrameProbe.Mark(FramePart.Net);
         UpdateExtras(delta);
         FrameProbe.Mark(FramePart.Extras);
-        if (_ready && (Online || !(_hud?.MenuOpen ?? false) && !_photo.Active))
+        if (_ready && Gde.Cutscenes.FilmRules.WorldRuns(Online, _hud?.MenuOpen ?? false, _photo.Active, _director?.Filming ?? false))
         {
             if (!_manual) FollowRoute(delta);
             else Walk(delta);
@@ -172,6 +181,7 @@ public partial class Main : Node3D
             }
             else Simulate(delta);
         }
+        _choices.Run(_ready && !Online && (_hud?.MenuOpen ?? false), StepBehindMenu);
         var (focusX, focusY) = _director?.Elsewhere ?? (FocusX, FocusY);
         if (Math.Abs(focusX - _originX) > 500 || Math.Abs(focusY - _originY) > 500)
         {
@@ -193,6 +203,8 @@ public partial class Main : Node3D
         {
             if (!_streamer.Settled(focusX, focusY) || !_session.TerrainReady(focusX, focusY)) return;
             _ready = true;
+            if (_land) _walkZ = _session.World.GroundHeight(_walkX, _walkY);
+            _land = false;
             _loadSeconds = Time.GetTicksMsec() / 1000.0;
             if (_bench > 0)
             {
@@ -230,7 +242,13 @@ public partial class Main : Node3D
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest) LeaveAndSave();
+        // minimising takes the focus away; the window mode has changed a moment later
+        else if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn) Callable.From(CapFrames).CallDeferred();
     }
+
+    private bool _saver;
+
+    private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
     private bool TestRun => _bench != 0 || _shots is not null || _demo || _presses.Count > 0;

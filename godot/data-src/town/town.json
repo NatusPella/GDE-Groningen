@@ -1,0 +1,1022 @@
+{
+ "changes": [
+  {
+   "id": "bankje_flatplein",
+   "kind": "bankje",
+   "channel": "kaartje",
+   "trigger": {
+    "naStap": "M00"
+   },
+   "from": "town.change.bankje_flatplein.from",
+   "announce": "town.change.bankje_flatplein.announce",
+   "diary": "town.change.bankje_flatplein.diary",
+   "prop": "bankje",
+   "spot": "flatplein",
+   "sign": null,
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "poster_bakkiestunt",
+   "kind": "poster",
+   "channel": "krant",
+   "trigger": {
+    "naStap": "M01"
+   },
+   "from": "town.change.poster_bakkiestunt.from",
+   "announce": "town.change.poster_bakkiestunt.announce",
+   "diary": "town.change.poster_bakkiestunt.diary",
+   "prop": "poster",
+   "spot": "kiosk_paddepoel",
+   "sign": "town.change.poster_bakkiestunt.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "bordje_formulier_7b",
+   "kind": "bord",
+   "channel": "bord",
+   "trigger": {
+    "naStap": "M02"
+   },
+   "from": "town.change.bordje_formulier_7b.from",
+   "announce": "town.change.bordje_formulier_7b.announce",
+   "diary": "town.change.bordje_formulier_7b.diary",
+   "prop": "bord",
+   "spot": "pinautomaat_paddepoel",
+   "sign": "town.change.bordje_formulier_7b.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "taxi_standplaats",
+   "kind": "bord",
+   "channel": "telefoon",
+   "trigger": {
+    "loopbaan": {
+     "vak": "taxi",
+     "niveau": 2
+    }
+   },
+   "from": "town.change.taxi_standplaats.from",
+   "announce": "town.change.taxi_standplaats.announce",
+   "diary": "town.change.taxi_standplaats.diary",
+   "prop": "bord",
+   "spot": "taxistandplaats",
+   "sign": "town.change.taxi_standplaats.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "winkelnaam_fietsen",
+   "kind": "bord",
+   "channel": "krant",
+   "trigger": {
+    "naStap": "M05"
+   },
+   "from": "town.change.winkelnaam_fietsen.from",
+   "announce": "town.change.winkelnaam_fietsen.announce",
+   "diary": "town.change.winkelnaam_fietsen.diary",
+   "prop": "bord",
+   "spot": "fietsenwinkel",
+   "sign": "town.change.winkelnaam_fietsen.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "poster_kiezelweek",
+   "kind": "poster",
+   "channel": "krant",
+   "trigger": {
+    "naStap": "h3-kiezelweek"
+   },
+   "from": "town.change.poster_kiezelweek.from",
+   "announce": "town.change.poster_kiezelweek.announce",
+   "diary": "town.change.poster_kiezelweek.diary",
+   "prop": "poster",
+   "spot": "academiegebouw",
+   "sign": "town.change.poster_kiezelweek.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "buurtfeest_paddepoel",
+   "kind": "bevolking",
+   "channel": "bord",
+   "trigger": {
+    "naStap": "h3-bert"
+   },
+   "from": "town.change.buurtfeest_paddepoel.from",
+   "announce": "town.change.buurtfeest_paddepoel.announce",
+   "diary": "town.change.buurtfeest_paddepoel.diary",
+   "prop": "buurtfeest",
+   "spot": "flatplein",
+   "sign": "town.change.buurtfeest_paddepoel.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "kraam_soep_vismarkt",
+   "kind": "kraam",
+   "channel": "kaartje",
+   "trigger": {
+    "naStap": "N3"
+   },
+   "from": "town.change.kraam_soep_vismarkt.from",
+   "announce": "town.change.kraam_soep_vismarkt.announce",
+   "diary": "town.change.kraam_soep_vismarkt.diary",
+   "prop": "kraam",
+   "spot": "vismarkt",
+   "sign": "town.change.kraam_soep_vismarkt.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "kraam_eieren_warffum",
+   "kind": "kraam",
+   "channel": "telefoon",
+   "trigger": {
+    "naStap": "M09"
+   },
+   "from": "town.change.kraam_eieren_warffum.from",
+   "announce": "town.change.kraam_eieren_warffum.announce",
+   "diary": "town.change.kraam_eieren_warffum.diary",
+   "prop": "kraam",
+   "spot": "warffum_kerkplein",
+   "sign": "town.change.kraam_eieren_warffum.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "extra_bus_winsum",
+   "kind": "bevolking",
+   "channel": "bord",
+   "trigger": {
+    "naStap": "D1"
+   },
+   "from": "town.change.extra_bus_winsum.from",
+   "announce": "town.change.extra_bus_winsum.announce",
+   "diary": "town.change.extra_bus_winsum.diary",
+   "prop": "extra_bus",
+   "spot": "bushalte",
+   "sign": "town.change.extra_bus_winsum.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "zin_veldkamp_duiven",
+   "kind": "zin",
+   "channel": "kaartje",
+   "trigger": {
+    "naStap": "h3-bert"
+   },
+   "from": "town.change.zin_veldkamp_duiven.from",
+   "announce": "town.change.zin_veldkamp_duiven.announce",
+   "diary": "town.change.zin_veldkamp_duiven.diary",
+   "prop": null,
+   "spot": null,
+   "sign": null,
+   "who": "town.change.zin_veldkamp_duiven.who",
+   "line": "town.change.zin_veldkamp_duiven.line",
+   "home": 0
+  },
+  {
+   "id": "poster_bezorgd",
+   "kind": "poster",
+   "channel": "krant",
+   "trigger": {
+    "loopbaan": {
+     "vak": "bezorg",
+     "niveau": 2
+    }
+   },
+   "from": "town.change.poster_bezorgd.from",
+   "announce": "town.change.poster_bezorgd.announce",
+   "diary": "town.change.poster_bezorgd.diary",
+   "prop": "poster",
+   "spot": "kiosk_paddepoel",
+   "sign": "town.change.poster_bezorgd.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "zin_buschauffeurs",
+   "kind": "zin",
+   "channel": "telefoon",
+   "trigger": {
+    "loopbaan": {
+     "vak": "bus",
+     "niveau": 2
+    }
+   },
+   "from": "town.change.zin_buschauffeurs.from",
+   "announce": "town.change.zin_buschauffeurs.announce",
+   "diary": "town.change.zin_buschauffeurs.diary",
+   "prop": null,
+   "spot": null,
+   "sign": null,
+   "who": "town.change.zin_buschauffeurs.who",
+   "line": "town.change.zin_buschauffeurs.line",
+   "home": 0
+  },
+  {
+   "id": "poster_ontzet",
+   "kind": "poster",
+   "channel": "krant",
+   "trigger": {
+    "naStap": "M26"
+   },
+   "from": "town.change.poster_ontzet.from",
+   "announce": "town.change.poster_ontzet.announce",
+   "diary": "town.change.poster_ontzet.diary",
+   "prop": "poster",
+   "spot": "grotemarkt",
+   "sign": "town.change.poster_ontzet.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "bord_snackwagen_vismarkt",
+   "kind": "bord",
+   "channel": "bord",
+   "trigger": {
+    "naStap": "F4"
+   },
+   "from": "town.change.bord_snackwagen_vismarkt.from",
+   "announce": "town.change.bord_snackwagen_vismarkt.announce",
+   "diary": "town.change.bord_snackwagen_vismarkt.diary",
+   "prop": "bord",
+   "spot": "vismarkt",
+   "sign": "town.change.bord_snackwagen_vismarkt.sign",
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "bloembakken_flatplein",
+   "kind": "bord",
+   "channel": "kaartje",
+   "trigger": {
+    "naStap": "M29"
+   },
+   "from": "town.change.bloembakken_flatplein.from",
+   "announce": "town.change.bloembakken_flatplein.announce",
+   "diary": "town.change.bloembakken_flatplein.diary",
+   "prop": "bloembak",
+   "spot": "flatplein",
+   "sign": null,
+   "who": null,
+   "line": null,
+   "home": 0
+  },
+  {
+   "id": "thuis_2",
+   "kind": "thuis",
+   "channel": "telefoon",
+   "trigger": {
+    "een": [
+     {
+      "loopbaan": {
+       "vak": "taxi",
+       "niveau": 2
+      }
+     },
+     {
+      "loopbaan": {
+       "vak": "bezorg",
+       "niveau": 2
+      }
+     },
+     {
+      "loopbaan": {
+       "vak": "landbouw",
+       "niveau": 2
+      }
+     },
+     {
+      "naStap": "N4"
+     }
+    ]
+   },
+   "from": "town.change.thuis_2.from",
+   "announce": "town.change.thuis_2.announce",
+   "diary": "town.change.thuis_2.diary",
+   "prop": null,
+   "spot": null,
+   "sign": null,
+   "who": null,
+   "line": null,
+   "home": 2
+  },
+  {
+   "id": "thuis_3",
+   "kind": "thuis",
+   "channel": "krant",
+   "trigger": {
+    "naStap": "M17"
+   },
+   "from": "town.change.thuis_3.from",
+   "announce": "town.change.thuis_3.announce",
+   "diary": "town.change.thuis_3.diary",
+   "prop": null,
+   "spot": null,
+   "sign": null,
+   "who": null,
+   "line": null,
+   "home": 3
+  },
+  {
+   "id": "thuis_4",
+   "kind": "thuis",
+   "channel": "kaartje",
+   "trigger": {
+    "naStap": "M29"
+   },
+   "from": "town.change.thuis_4.from",
+   "announce": "town.change.thuis_4.announce",
+   "diary": "town.change.thuis_4.diary",
+   "prop": null,
+   "spot": null,
+   "sign": null,
+   "who": null,
+   "line": null,
+   "home": 4
+  }
+ ],
+ "spots": {
+  "flatplein": {
+   "lat": 53.22986,
+   "lon": 6.54625,
+   "name": "town.spot.flatplein"
+  },
+  "kiosk_paddepoel": {
+   "lat": 53.22905,
+   "lon": 6.5416,
+   "name": "town.spot.kiosk_paddepoel"
+  },
+  "pinautomaat_paddepoel": {
+   "lat": 53.2287,
+   "lon": 6.5423,
+   "name": "town.spot.pinautomaat_paddepoel"
+  },
+  "taxistandplaats": {
+   "lat": 53.21115,
+   "lon": 6.5638,
+   "name": "town.spot.taxistandplaats"
+  },
+  "fietsenwinkel": {
+   "lat": 53.21912,
+   "lon": 6.56318,
+   "name": "town.spot.fietsenwinkel"
+  },
+  "academiegebouw": {
+   "lat": 53.21885,
+   "lon": 6.563,
+   "name": "town.spot.academiegebouw"
+  },
+  "vismarkt": {
+   "lat": 53.2172,
+   "lon": 6.5642,
+   "name": "town.spot.vismarkt"
+  },
+  "warffum_kerkplein": {
+   "lat": 53.39255,
+   "lon": 6.5606,
+   "name": "town.spot.warffum_kerkplein"
+  },
+  "bushalte": {
+   "lat": 53.2106,
+   "lon": 6.5678,
+   "name": "town.spot.bushalte"
+  },
+  "grotemarkt": {
+   "lat": 53.2185,
+   "lon": 6.5672,
+   "name": "town.spot.grotemarkt"
+  }
+ },
+ "beppe": {
+  "first": [
+   {
+    "who": "",
+    "key": "beppe.first.0"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.1"
+   },
+   {
+    "who": "",
+    "key": "beppe.first.2"
+   },
+   {
+    "who": "tammo",
+    "key": "beppe.first.3"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.4"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.5"
+   },
+   {
+    "who": "tessa",
+    "key": "beppe.first.6"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.7"
+   },
+   {
+    "who": "tessa",
+    "choice": [
+     {
+      "key": "beppe.first.8.c0",
+      "reply": [
+       {
+        "who": "beppe",
+        "key": "beppe.first.8.r0.0"
+       }
+      ]
+     },
+     {
+      "key": "beppe.first.8.c1",
+      "reply": [
+       {
+        "who": "beppe",
+        "key": "beppe.first.8.r1.0"
+       }
+      ]
+     },
+     {
+      "key": "beppe.first.8.c2",
+      "reply": [
+       {
+        "who": "beppe",
+        "key": "beppe.first.8.r2.0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "who": "tessa",
+    "key": "beppe.first.9"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.10"
+   },
+   {
+    "who": "",
+    "key": "beppe.first.11"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.12"
+   },
+   {
+    "who": "tammo",
+    "key": "beppe.first.13"
+   },
+   {
+    "who": "tessa",
+    "key": "beppe.first.14"
+   },
+   {
+    "who": "",
+    "key": "beppe.first.15"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.16"
+   },
+   {
+    "who": "beppe",
+    "key": "beppe.first.17"
+   }
+  ],
+  "farewell": [
+   {
+    "who": "",
+    "key": "beppe.farewell.0"
+   },
+   {
+    "who": "",
+    "key": "beppe.farewell.1"
+   },
+   {
+    "who": "tammo",
+    "key": "beppe.farewell.2"
+   },
+   {
+    "who": "tessa",
+    "key": "beppe.farewell.3"
+   },
+   {
+    "who": "",
+    "key": "beppe.farewell.4"
+   },
+   {
+    "who": "",
+    "key": "beppe.farewell.5"
+   }
+  ],
+  "greeting": {
+   "second": [
+    "beppe.greet.second.0",
+    "beppe.greet.second.1"
+   ],
+   "often": [
+    "beppe.greet.often.0",
+    "beppe.greet.often.1"
+   ],
+   "askTessa": [
+    "beppe.greet.askTessa.0",
+    "beppe.greet.askTessa.1"
+   ],
+   "askTammo": [
+    "beppe.greet.askTammo.0",
+    "beppe.greet.askTammo.1"
+   ]
+  },
+  "goodbye": [
+   "beppe.bye.0",
+   "beppe.bye.1",
+   "beppe.bye.2",
+   "beppe.bye.3"
+  ],
+  "notes": [
+   {
+    "key": "beppe.note.kop-1",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-2",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-3",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-tammo",
+    "act": "kop",
+    "who": "tammo",
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-tessa",
+    "act": "kop",
+    "who": "tessa",
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-ochtend",
+    "act": "kop",
+    "who": null,
+    "time": "ochtend",
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-middag",
+    "act": "kop",
+    "who": null,
+    "time": "middag",
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-avond",
+    "act": "kop",
+    "who": null,
+    "time": "avond",
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-nacht",
+    "act": "kop",
+    "who": null,
+    "time": "nacht",
+    "rain": false
+   },
+   {
+    "key": "beppe.note.kop-regen",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": true
+   },
+   {
+    "key": "beppe.note.romp-1",
+    "act": "romp",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.romp-2",
+    "act": "romp",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.romp-3",
+    "act": "romp",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.romp-tammo",
+    "act": "romp",
+    "who": "tammo",
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.romp-tessa",
+    "act": "romp",
+    "who": "tessa",
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.staart-1",
+    "act": "staart",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.staart-2",
+    "act": "staart",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.staart-regen",
+    "act": "staart",
+    "who": null,
+    "time": null,
+    "rain": true
+   },
+   {
+    "key": "beppe.note.zuid-1",
+    "act": "zuid",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.zuid-2",
+    "act": "zuid",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.ontzet-1",
+    "act": "ontzet",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.ontzet-2",
+    "act": "ontzet",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.nazomer-1",
+    "act": "nazomer",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.nazomer-2",
+    "act": "nazomer",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.note.nazomer-avond",
+    "act": "nazomer",
+    "who": null,
+    "time": "avond",
+    "rain": false
+   }
+  ],
+  "tips": [
+   {
+    "key": "beppe.tip.tip-eierballen",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.tip.tip-bankjes",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.tip.tip-martinitoren",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.tip.tip-automaat",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.tip.tip-eendjes",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.tip.tip-bieten",
+    "act": "romp",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.tip.tip-rust",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   }
+  ],
+  "memory": [
+   {
+    "key": "beppe.memory.m-1",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-2",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-3",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-4",
+    "act": "kop",
+    "who": "tammo",
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-5",
+    "act": "kop",
+    "who": "tessa",
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-6",
+    "act": "kop",
+    "who": null,
+    "time": "avond",
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-7",
+    "act": "kop",
+    "who": null,
+    "time": "ochtend",
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-8",
+    "act": "kop",
+    "who": null,
+    "time": null,
+    "rain": true
+   },
+   {
+    "key": "beppe.memory.m-9",
+    "act": "romp",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-10",
+    "act": "staart",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-11",
+    "act": "ontzet",
+    "who": null,
+    "time": null,
+    "rain": false
+   },
+   {
+    "key": "beppe.memory.m-12",
+    "act": "nazomer",
+    "who": null,
+    "time": null,
+    "rain": false
+   }
+  ],
+  "nudges": [
+   {
+    "from": "beppe.nudge.0.from",
+    "text": "beppe.nudge.0"
+   },
+   {
+    "from": "beppe.nudge.1.from",
+    "text": "beppe.nudge.1"
+   }
+  ],
+  "echoes": [
+   {
+    "id": "e-m09",
+    "step": "M27",
+    "from": "beppe.echo.e-m09.from",
+    "text": "beppe.echo.e-m09"
+   },
+   {
+    "id": "e-m16",
+    "step": "M28",
+    "from": "beppe.echo.e-m16.from",
+    "text": "beppe.echo.e-m16"
+   },
+   {
+    "id": "e-m24",
+    "step": "M29",
+    "from": "beppe.echo.e-m24.from",
+    "text": "beppe.echo.e-m24"
+   }
+  ],
+  "invite": {
+   "from": "beppe.invite.from",
+   "text": "beppe.invite"
+  }
+ },
+ "neighbors": [
+  {
+   "id": "heg",
+   "text": "land.neighbor.heg",
+   "choices": [
+    {
+     "id": "praat",
+     "cost": 0,
+     "goodwill": 1,
+     "label": "land.neighbor.heg.praat",
+     "result": "land.neighbor.heg.praat.result"
+    },
+    {
+     "id": "knip",
+     "cost": 25,
+     "goodwill": 2,
+     "label": "land.neighbor.heg.knip",
+     "result": "land.neighbor.heg.knip.result"
+    },
+    {
+     "id": "negeer",
+     "cost": 0,
+     "goodwill": 0,
+     "label": "land.neighbor.heg.negeer",
+     "result": "land.neighbor.heg.negeer.result"
+    }
+   ]
+  },
+  {
+   "id": "trekker",
+   "text": "land.neighbor.trekker",
+   "choices": [
+    {
+     "id": "sorry",
+     "cost": 15,
+     "goodwill": 2,
+     "label": "land.neighbor.trekker.sorry",
+     "result": "land.neighbor.trekker.sorry.result"
+    },
+    {
+     "id": "later",
+     "cost": 0,
+     "goodwill": 1,
+     "label": "land.neighbor.trekker.later",
+     "result": "land.neighbor.trekker.later.result"
+    },
+    {
+     "id": "negeer",
+     "cost": 0,
+     "goodwill": 0,
+     "label": "land.neighbor.trekker.negeer",
+     "result": "land.neighbor.trekker.negeer.result"
+    }
+   ]
+  },
+  {
+   "id": "schaap",
+   "text": "land.neighbor.schaap",
+   "choices": [
+    {
+     "id": "terug",
+     "cost": 0,
+     "goodwill": 2,
+     "label": "land.neighbor.schaap.terug",
+     "result": "land.neighbor.schaap.terug.result"
+    },
+    {
+     "id": "laat",
+     "cost": 0,
+     "goodwill": 1,
+     "label": "land.neighbor.schaap.laat",
+     "result": "land.neighbor.schaap.laat.result"
+    },
+    {
+     "id": "rekening",
+     "cost": 0,
+     "goodwill": -1,
+     "label": "land.neighbor.schaap.rekening",
+     "result": "land.neighbor.schaap.rekening.result"
+    }
+   ]
+  },
+  {
+   "id": "hek",
+   "text": "land.neighbor.hek",
+   "choices": [
+    {
+     "id": "half",
+     "cost": 20,
+     "goodwill": 2,
+     "label": "land.neighbor.hek.half",
+     "result": "land.neighbor.hek.half.result"
+    },
+    {
+     "id": "alleen",
+     "cost": 40,
+     "goodwill": 3,
+     "label": "land.neighbor.hek.alleen",
+     "result": "land.neighbor.hek.alleen.result"
+    },
+    {
+     "id": "wacht",
+     "cost": 0,
+     "goodwill": 0,
+     "label": "land.neighbor.hek.wacht",
+     "result": "land.neighbor.hek.wacht.result"
+    }
+   ]
+  }
+ ]
+}

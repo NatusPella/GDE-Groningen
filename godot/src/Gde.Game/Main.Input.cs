@@ -24,13 +24,13 @@ public partial class Main
     {
         if (_hud is null || !_ready) return;
         _combat?.Release(happened);
-        // a film or the waiting room has the screen: nothing but skipping and the pause menu
+        // a film or the waiting room has the screen: nothing but the pause menu; skipping is held, the director reads that
         var filming = _director?.Filming ?? false;
         if (filming || (_lan?.InLobby ?? false))
         {
             if (happened is InputEventKey { Echo: true } || _hud.MenuOpen || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)) return;
             if (_input.Pressed(happened, "pause")) _hud.OpenMenu();
-            else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.Skip();
+            else if (filming && _input.Pressed(happened, "dialogue_skip")) _director!.PressSkip();
             return;
         }
         // a running game owns the wheel and photo keys too
@@ -67,12 +67,24 @@ public partial class Main
         if (WeaponsReady && _combat!.Press(happened)) return;
         if (Is(_driving ? "vehicle_interact" : "foot_interact")) Act();
         else if (!_driving && !Carried && Is("foot_talk")) Send(new GreetCommand(Me));
-        else if (Is("dialogue_skip")) _director?.Skip();
+        else if (Is("dialogue_skip")) _director?.PressSkip();
         else if (_driving && Is("vehicle_radio_prev")) _audio?.StepChannel(-1);
         else if (_driving && Is("vehicle_radio_next")) _audio?.StepChannel(1);
         else if (Is("achievements_toggle")) Open(_achievementPages);
         else if (Is("business_toggle")) Open(_businessPages);
+        else if (Is("route_goal")) RouteToGoal();
+        else if (Is("outfit_next")) Send(new Gde.Wardrobe.CyclePresetCommand(Me, 1));
         else if (Is(_driving ? "vehicle_use" : "foot_use") && StartHere() is { } step) Send(new StartMission(Me, step.Id));
+    }
+
+    private WorldPos? _goalMarker;
+
+    // an own marker on the current goal; the same key takes it away again
+    private void RouteToGoal()
+    {
+        if (_session.Map.Waypoint(Me) is { } marked && (_goalMarker is not { } goal || Math.Abs(marked.X - goal.X) + Math.Abs(marked.Y - goal.Y) < 1))
+            Send(new Gde.Atlas.ClearWaypoint(Me));
+        else if (_goalMarker is { } to) Send(new Gde.Atlas.SetWaypoint(Me, to.X, to.Y));
     }
 
     /// <summary>Weapons are for walking around: not behind a wheel, in a game or at work.</summary>
@@ -102,10 +114,12 @@ public partial class Main
     {
         // at a lock E is for the lock, and only the lock's prompt shows
         if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
-        if (Guest) return GuestAction();
+        if (DrachtenAction() is { } ride) return ride;
+        if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
         if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
+        if (FolkAction() is { } folk) return folk;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
@@ -124,6 +138,7 @@ public partial class Main
         if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
+        if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
         if (_session.Buses is { } buses)
@@ -140,6 +155,21 @@ public partial class Main
     }
 
     private void Act() => Action()?.Do();
+
+    // at the front door of a waiting bus somebody can take the run over; boarding is at the other side
+    private (string Prompt, Action Do)? LineShiftAction(WorldPos at)
+    {
+        if (_session.LineShifts is not { } shifts || _session.Buses is not { } buses || shifts.Status(Me) is not null) return null;
+        var count = buses.Near(at, BusReachM, _busesNear);
+        for (var i = 0; i < count; i++)
+        {
+            var bus = _busesNear[i];
+            var front = new WorldPos(bus.Position.X + Math.Cos(bus.Heading) * 5, bus.Position.Y + Math.Sin(bus.Heading) * 5);
+            if (bus.AtStop && at.DistanceTo(front) < 3.5)
+                return (T("ui.bus.take_over"), () => Send(new StartLineShift(Me, bus.Id)));
+        }
+        return null;
+    }
 
     // a part of the home made car at your feet, or building it at a garage once you have all five
     private (string Prompt, Action Do)? PartsAction(WorldPos at)

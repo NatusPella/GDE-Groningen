@@ -45,9 +45,10 @@ public sealed partial class ActivitySystem
     {
         var total = data.Collections.TryGetValue(set, out var c) ? c.Items.Length : 0;
         var found = 0;
-        if (c is not null)
-            foreach (var i in c.Items)
-                if (HasFound(player, set, i.Id)) found++;
+        // by the keys made once: a new string for every item of a set is what a find must not cost
+        if (_found.TryGetValue(player.Value, out var have))
+            foreach (var i in Items())
+                if (i.Set == set && have.Contains(i.Key)) found++;
         return (found, total);
     }
 

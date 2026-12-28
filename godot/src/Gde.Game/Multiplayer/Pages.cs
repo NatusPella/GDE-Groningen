@@ -354,7 +354,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 /// <summary>"Spelers": who is here as cards with their shape, what to do with the chosen one, and what to propose.</summary>
 public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
-    private const long Gift = 50;
+    private const long Gift = 50, ClubGift = 250;
     private const int CardHeight = 390;
 
     private readonly List<PlayerView> _players = [];
@@ -405,7 +405,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         foreach (var p in present) cards.AddChild(Card(p));
         var invite = Named(UiKit.Tile("plus", T("multiplayer.invite"), () => GoTo("samen", "uitnodigen")), "invite");
         invite.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        invite.CustomMinimumSize = new Vector2(0, CardHeight);
+        invite.CustomMinimumSize = new Vector2(270, CardHeight);
         cards.AddChild(invite);
 
         var left = UiTheme.Column(18);
@@ -426,6 +426,17 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             tiles.AddChild(tile);
         }
         left.AddChild(tiles);
+        // working together: the others get "Meedoen?", a team bonus on what you earn there
+        left.AddChild(UiKit.Caption("users-three", T("multiplayer.crew.title")));
+        var crews = UiTheme.Row(21);
+        foreach (var kind in CrewSystem.Kinds)
+        {
+            var ask = Named(UiTheme.Button(T("multiplayer.crew.kind." + kind), () => Lan.Submit(new StartParticipationCommand(Lan.Me, CrewSystem.Prefix + kind))), "crew" + kind);
+            ask.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            crews.AddChild(ask);
+        }
+        crews.AddChild(Named(UiTheme.Button(T("multiplayer.crew.leave"), () => Lan.Submit(new LeaveCrewCommand(Lan.Me))), "crewleave"));
+        left.AddChild(crews);
 
         var right = UiTheme.Column(15);
         right.AddChild(UiTheme.Label(T("multiplayer.code"), UiTheme.HelpSize));
@@ -442,6 +453,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
         passive.Name = "passive";
         right.AddChild(passive);
+        if (!Lan.Session.Groups.Alone(Lan.Me))
+            right.AddChild(Named(UiKit.Knob("book-open", T("multiplayer.groups.own"), () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me))), "ownstory"));
         right.AddChild(Named(UiKit.Knob("sign-out", T("multiplayer.leave"), Lan.Leave), "leave"));
 
         var line = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -457,7 +470,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     {
         var mine = p.Id == Lan.Me;
         var name = mine ? T("multiplayer.you") : NameOf(p.Id);
-        var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, CardHeight), Name = "player" + p.Id.Value };
+        // wide enough for a mission title and "in jouw groep"
+        var button = new Button { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(270, CardHeight), Name = "player" + p.Id.Value };
         var box = !mine && p.Id == _chosen ? UiTheme.Chosen(6) : UiTheme.Sheet(UiTheme.Paper, 0);
         button.AddThemeStyleboxOverride("normal", box);
         button.AddThemeStyleboxOverride("pressed", box);
@@ -528,6 +542,12 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             Lan.Submit(new Gde.Atlas.SetWaypoint(Lan.Me, at.X, at.Y));
             _says!.Text = T("multiplayer.page.route_set");
         });
+        Add("join", "person-simple-walk", "together.travel.go", () => Lan.Submit(new JoinPlayerCommand(Lan.Me, id)));
+        Add("goal", "flag", "together.goal.share", () =>
+        {
+            Lan.Submit(new ShareGoalCommand(Lan.Me, id));
+            if (Lan.Session.Map.Waypoint(Lan.Me) is not null) _says!.Text = T("together.goal.sent");
+        });
         Add("give", "hand-coins", "multiplayer.page.give_short", () => Lan.Submit(new GiveMoneyCommand(Lan.Me, id, Gift)));
         var muted = Lan.Inbox.IsMuted(id, name);
         Add("mute", muted ? "speaker-x" : "speaker-high", muted ? "multiplayer.page.unmute" : "multiplayer.page.mute", () =>
@@ -545,6 +565,30 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         Add("remove", "x", "multiplayer.page.remove", () => Lan.Submit(new ProposeKickCommand(Lan.Me, id)));
         into.AddChild(row);
         into.AddChild(_says);
+        if (!Lan.Session.Groups.Together(Lan.Me, id))
+            into.AddChild(Named(UiKit.Knob("handshake", T("multiplayer.groups.ask"), () => Lan.Submit(new Gde.Story.InviteToGroup(Lan.Me, id))), "ask"));
+        // a second row: the eight round buttons do not fit on one
+        var clubs = UiTheme.Row(15);
+        if (Lan.Session.Football.Career(id) is not null)
+        {
+            var friendly = Named(Round("soccer-ball", T("together.club.friendly"), () => Lan.Submit(new ProposeClubCommand(Lan.Me, id, ClubProposalKind.Friendly))), "friendly");
+            var gift = Named(Round("trophy", T("together.club.give"), () => Lan.Submit(new ProposeClubCommand(Lan.Me, id, ClubProposalKind.Gift, ClubGift))), "clubgift");
+            foreach (var button in new[] { friendly, gift })
+            {
+                button.FocusEntered += () => _says!.Text = button.TooltipText;
+                button.MouseEntered += () => _says!.Text = button.TooltipText;
+                clubs.AddChild(button);
+            }
+        }
+        into.AddChild(clubs);
+        var records = PeerRecords.Compare(Lan.Session, Lan.Me, id, 3);
+        if (records.Count == 0) return;
+        into.AddChild(UiTheme.Label(T("together.records.title"), UiTheme.HelpSize, true));
+        foreach (var (activity, mine, theirs) in records)
+        {
+            var title = Lan.Session.Activities.Data.Find(activity) is { } found ? T(found.Title.Id) : activity;
+            into.AddChild(Paragraph(string.Format(T("together.records.line"), title, mine, NameOf(id), theirs), UiTheme.HelpSize));
+        }
     }
 }
 

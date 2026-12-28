@@ -69,20 +69,21 @@ public partial class CraftController : Node3D
     {
         if (Balloon is { } b)
         {
-            if (b.Pilot == _me) _send(new BalloonControl(_me, Down("vehicle_handbrake"), Down("foot_run")));
+            if (b.Pilot == _me) _send(new BalloonControl(_me, Down("air_up"), Down("air_fast")));
             return;
         }
         if (Craft is not { Driver: var driver } v || driver != _me) return;
         if (_flown != v.Id) { _input.Reset(); _flown = v.Id; }
-        var keys = _menu ? default : new CraftKeys(Down("vehicle_gas"), Down("vehicle_brake"), Down("vehicle_left"), Down("vehicle_right"),
-            Down("vehicle_handbrake"), Down("foot_sneak"), Down("foot_run"), Down("vehicle_radio_prev"), Down("vehicle_interact"), Down("craft_engine"),
-            Down("craft_gear"), Down("craft_up"), Down("craft_down"), Down("craft_left"), Down("craft_right"), Down("vehicle_horn"));
+        var keys = _menu ? default : new CraftKeys(Down("air_forward"), Down("air_back"), Down("air_left"), Down("air_right"),
+            Down("air_up"), Down("air_down"), Down("air_fast"), Down("air_rudder_left"), Down("air_exit"), Down("craft_engine"),
+            Down("craft_gear"), Down("craft_up"), Down("craft_down"), Down("craft_left"), Down("craft_right"), Down("air_horn"));
         _send(_input.Command(_me, v, keys, Simulation.TickSeconds));
     }
 
     /// <summary>Call for every event of a tick.</summary>
     public void Handle(IEvent happened)
     {
+        HeliEvent(happened);
         switch (happened)
         {
             case LandingGraded g when g.Player == _me: _hud.Landing(g); break;
@@ -130,6 +131,7 @@ public partial class CraftController : Node3D
         }
         if (_craft.School.LessonOf(_me) is not null && Is("minigame_quit")) { _send(new QuitLesson(_me)); return true; }
         if (_leg is not null && Is("minigame_quit")) { _send(new StopFlightDuty(_me)); return true; }
+        if (HeliPress(happened, at, interact)) return true;
         if (interact && CanStartDuty) { _send(new StartFlightDuty(_me)); return true; }
         if (Balloon is not null)
         {
@@ -167,7 +169,9 @@ public partial class CraftController : Node3D
         _hud.Guide(flown, goal, _leg);
         if (Balloon is { } b) _hud.Balloon(b);
         else _hud.Instruments(Craft is { } v ? Instruments.Of(v, _craft.World.GroundHeight(v.X, v.Y), _input.Flaps, _input.Gear) : null);
-        _hud.Prompt(CanStartDuty ? new TextKey("craft.duty.prompt")
+        HeliRefresh(at, originX, originY);
+        _hud.Prompt(AtHeliPad(at) ? new TextKey("heli.prompt")
+            : CanStartDuty ? new TextKey("craft.duty.prompt")
             : Active || _craft.Vehicles.VehicleOf(_me) is not null ? null
             : _craft.School.AtDesk(at) ? new TextKey("craft.school.prompt")
             : _craft.Balloons.Near(at.X, at.Y) is not null ? new TextKey("craft.balloon.prompt")

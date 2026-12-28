@@ -7,7 +7,7 @@ using Gde.Core;
 namespace Gde.Story;
 
 /// <summary>A step being played: an activity of one player, or a mission shared by its members.</summary>
-public sealed class StoryRun
+public sealed partial class StoryRun
 {
     internal StoryRun(int id, StepDef step) => (Id, Step) = (id, step);
 
@@ -41,6 +41,8 @@ public sealed class StoryRun
     /// <summary>Whether a distinct subject (landmark, spot) already counted in this stage.</summary>
     public bool HasSeen(string subject) => Seen.Contains(subject);
     internal HashSet<PlayerId> Watched { get; } = [];
+    /// <summary>Who split off this run into their own: they may come back to it at any time.</summary>
+    internal HashSet<PlayerId> Left { get; } = [];
     internal bool Ended { get; set; }
     internal Dictionary<PlayerId, double> HurtBy { get; } = [];
     internal Dictionary<PlayerId, int> Stars { get; } = [];

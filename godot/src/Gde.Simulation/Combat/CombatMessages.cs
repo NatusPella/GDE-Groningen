@@ -48,6 +48,9 @@ public enum HitSurface { Body, Block, Wall, Vehicle, Ground }
 public sealed record WeaponHit(PlayerId Attacker, string Weapon, HitSurface Surface, WorldPos Where) : IEvent;
 /// <summary>A walker was hit. Blood is drawn only for viewers with gore on.</summary>
 public sealed record NpcHit(PlayerId Attacker, EntityId Target, double Damage, bool Lethal, DamageKind Kind, double DirX, double DirY) : IEvent;
+/// <summary>A drop of the water pistol on a vehicle: enough of them put a fire out.</summary>
+public sealed record VehicleDoused(PlayerId Player, EntityId Vehicle) : IEvent;
+
 public sealed record VehicleStruck(PlayerId Attacker, EntityId Vehicle, double Damage) : IEvent;
 public sealed record Explosion(PlayerId Attacker, WorldPos Where, bool Carbid) : IEvent;
 public sealed record WeaponDropped(int Drop, string Weapon, WorldPos Where, bool Police) : IEvent;

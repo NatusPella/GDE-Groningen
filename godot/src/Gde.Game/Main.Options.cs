@@ -26,6 +26,8 @@ public partial class Main
     private void SetupOptions(Hud hud)
     {
         hud.SettingsChanged += ApplyOptions;
+        // blood switched off on the old combat page stays off
+        if (!_combat!.ShowGore && hud.Settings.Gore) hud.Change(s => s with { Gore = false });
         ApplyOptions(hud.Settings);
         hud.GameLoaded += UseSavedDifficulty;
         hud.GameLoaded += () => _trips.Loaded(Now);
@@ -86,9 +88,15 @@ public partial class Main
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;
         _atmosphere.Picture = ((float)settings.Brightness, settings.Shadows, settings.Bloom, (float)settings.Resolution);
         _atmosphere.WorldColour = settings.WorldColour switch { WorldColourMode.Off => 0, WorldColourMode.Print => 1.8, _ => 1 };
-        Engine.MaxFps = settings.Saver ? 30 : 0;
+        _saver = settings.Saver;
+        CapFrames();
         _streamer.Skyline = settings.FarSkyline;
-        if (_audio is not null) (_audio.Mono, _audio.Ambience) = (settings.Mono, settings.Ambience);
+        if (_audio is not null) (_audio.Mono, _audio.Ambience, _audio.Tower) = (settings.Mono, settings.Ambience, settings.TowerRadio);
+        _session.Pedestrians.LivingScenes = settings.LivingScenes;
+        if (_combat is not null) _combat.ShowGore = settings.Gore;
+        _drunkShare = settings.DrunkFx switch { DrunkEffects.Mild => 0.45, DrunkEffects.Off => 0, _ => 1 };
+        if (_interiors is not null) _interiors.Detail = settings.InteriorDetail;
+        if (_activities is not null) _activities.ClassicFootball = settings.ClassicFootball;
         if (_nav is not null)
         {
             _nav.ShowMinimap = settings.Minimap;
@@ -114,17 +122,20 @@ public partial class Main
             Assist: Handling.Assist(family, _options, _combat?.Difficulty ?? Gde.Combat.Difficulty.Standaard),
             Trick: Held("vehicle_trick"));
 
-    private (Gde.Core.PlayerId Player, bool Shops, bool Doors, bool Online)? _access;
+    private (Gde.Core.PlayerId Player, bool Shops, bool Doors, bool Paid, bool Realistic, bool Online)? _access;
 
-    // "Winkels open" and "Deuren open" are this player's own: told to the world once, and again after joining
+    // "Winkels open", "Deuren open", "Parkeerbeleid" and "Echte rijtijden" are this player's own: told to the world once, and again after joining
     private void FollowAccess()
     {
-        var wanted = (Me, _options.ShopsAlwaysOpen, _options.AllDoorsOpen, _lan is { Online: true });
+        var wanted = (Me, _options.ShopsAlwaysOpen, _options.AllDoorsOpen, _options.PaidParking, _options.TruckRealistic, _lan is { Online: true });
         if (_access == wanted || _session.Simulation.Find(Me) is null) return;
         _access = wanted;
         // here as well, so that a guest's prompt at the door agrees with the host
         _session.Interiors.SetAccess(Me, wanted.ShopsAlwaysOpen, wanted.AllDoorsOpen);
         Send(new Gde.Interiors.SetDoorAccess(Me, wanted.ShopsAlwaysOpen, wanted.AllDoorsOpen));
+        _session.Parking.SetRules(Me, wanted.PaidParking);
+        Send(new Gde.Parking.SetParkingRules(Me, wanted.PaidParking));
+        Send(new Gde.Economy.SetTruckRealism(Me, wanted.TruckRealistic));
     }
 
     // "Schakelen": told once per vehicle, so the gearbox key stays in charge after that

@@ -13,7 +13,10 @@ public sealed partial class InteriorSystem : ISystem
     private sealed class Home
     {
         public required long Building;
+        public required int Flat;
         public required InteriorPlan Plan;
+        /// <summary>What a player remembers this home by: every apartment counts as a home of its own.</summary>
+        public long Id => Flat == 0 ? Building : (long)Plan.Seed;
         public Resident Resident;
         public (double U, double V) Spot;
         public List<(double U, double V)> Loot = [];
@@ -27,6 +30,7 @@ public sealed partial class InteriorSystem : ISystem
     {
         public required int Id;
         public long Inside;
+        public int Flat, PickFlat, BurgledFlat;
         public bool Sneaking, Moving;
         public WorldPos LastPosition;
         public LockPick? Pick;
@@ -34,6 +38,8 @@ public sealed partial class InteriorSystem : ISystem
         public double KickAt = -9, SignalAt = -99, BurgledAt = -999999;
         public long Burgled;
         public List<int> Bag = [];
+        /// <summary>A guest's copy of the lock bar.</summary>
+        public IndoorState? Mirrored;
         public WorldPos BagDoor;
         public int QuotaDay, QuotaCount;
         public Dictionary<long, double> Wary = [];
@@ -45,7 +51,7 @@ public sealed partial class InteriorSystem : ISystem
     private readonly IInteriorSurroundings _surroundings;
     private readonly BurglaryRules _rules;
     private readonly InteriorPlanner _planner;
-    private readonly Dictionary<long, Home> _homes = [];
+    private readonly Dictionary<(long Building, int Flat), Home> _homes = [];
     private readonly Dictionary<int, Visitor> _visitors = [];
 
     public InteriorSystem(InteriorContent content, IWallet wallet, IInteriorSurroundings surroundings)
@@ -65,7 +71,7 @@ public sealed partial class InteriorSystem : ISystem
     /// <summary>A door a player can walk through: a business, a home that stands open, an own home or a broken lock.</summary>
     public bool DoorOpen(PlayerId player, InteriorPlan plan) =>
         !plan.IsHome ? InsideOf(player) == plan.Building || _shopsOpen.Contains(player.Value) || !_surroundings.Closed(player, plan)
-            : _doorsOpen.Contains(player.Value) || _surroundings.Owns(player, plan.Building) || _planner.HomeStandsOpen(plan.Seed) || (_homes.TryGetValue(plan.Building, out var h) && h.Open);
+            : _doorsOpen.Contains(player.Value) || _surroundings.Owns(player, plan.Building) || _planner.HomeStandsOpen(plan.Seed) || BrokenOpen(plan.Building);
 
     // each player's own setting, told by a command; not saved
     private readonly HashSet<int> _shopsOpen = [], _doorsOpen = [];
@@ -79,13 +85,20 @@ public sealed partial class InteriorSystem : ISystem
         else _doorsOpen.Remove(player.Value);
     }
 
-    public bool BrokenOpen(long building) => _homes.TryGetValue(building, out var h) && h.Open;
+    public bool BrokenOpen(long building, int flat = 0) => _homes.TryGetValue((building, flat), out var h) && h.Open;
+
+    /// <summary>The level of the apartment the player is in, 0 when not in one.</summary>
+    public int FlatOf(PlayerId player) => _visitors.TryGetValue(player.Value, out var v) ? v.Flat : 0;
+
+    /// <summary>A locked apartment door can be broken into; in the building the player lives in none can.</summary>
+    public bool CanBurgleFlat(PlayerId player, InteriorPlan plan, int flat) =>
+        FlatPlans.Of(plan, flat) is not null && !BrokenOpen(plan.Building, flat) && !_surroundings.Owns(player, plan.Building) && !_doorsOpen.Contains(player.Value);
 
     public bool CanBurgle(PlayerId player, InteriorPlan plan) => plan.IsHome && !DoorOpen(player, plan);
 
-    public bool TryGetResident(long building, out Resident resident, out WorldPos position)
+    public bool TryGetResident(long building, out Resident resident, out WorldPos position, int flat = 0)
     {
-        if (!_homes.TryGetValue(building, out var h) || !h.Open) { (resident, position) = (default, default); return false; }
+        if (!_homes.TryGetValue((building, flat), out var h) || !h.Open) { (resident, position) = (default, default); return false; }
         (resident, position) = (h.Resident, h.Plan.Frame.ToWorld(h.Spot.U, h.Spot.V));
         return resident.State != ResidentState.Away;
     }
@@ -93,16 +106,22 @@ public sealed partial class InteriorSystem : ISystem
     public bool TryGetPick(PlayerId player, out double position, out double zoneFrom, out double zoneTo, out int pin, out int misses)
     {
         (position, zoneFrom, zoneTo, pin, misses) = (0, 0, 0, 0, 0);
-        if (!_visitors.TryGetValue(player.Value, out var v) || v.Pick is not { } pick) return false;
+        if (!_visitors.TryGetValue(player.Value, out var v)) return false;
+        if (v.Mirrored is { } seen)
+        {
+            (position, zoneFrom, zoneTo, pin, misses) = (seen.Position, seen.From, seen.To, seen.Pin, seen.Misses);
+            return true;
+        }
+        if (v.Pick is not { } pick) return false;
         var (centre, width) = _rules.Zone(pick);
         (position, zoneFrom, zoneTo, pin, misses) = (pick.Position, centre - width / 2, centre + width / 2, pick.Pin, pick.Misses);
         return true;
     }
 
     /// <summary>Loot spots of a broken-open home that still hold something.</summary>
-    public IEnumerable<(int Index, WorldPos Position)> LootSpots(long building)
+    public IEnumerable<(int Index, WorldPos Position)> LootSpots(long building, int flat = 0)
     {
-        if (!_homes.TryGetValue(building, out var h) || !h.Open) yield break;
+        if (!_homes.TryGetValue((building, flat), out var h) || !h.Open) yield break;
         for (var i = 0; i < h.Loot.Count; i++)
             if ((h.Taken & (1 << i)) == 0) yield return (i, h.Plan.Frame.ToWorld(h.Loot[i].U, h.Loot[i].V));
     }
@@ -121,7 +140,9 @@ public sealed partial class InteriorSystem : ISystem
             case LeaveBuilding: Leave(VisitorOf(player), context); break;
             case SetSneaking c: VisitorOf(player).Sneaking = c.Sneaking; break;
             case SetDoorAccess c: SetAccess(player.Id, c.ShopsAlwaysOpen, c.AllDoorsOpen); break;
-            case StartLockPick c: StartPick(player, c.Building, context); break;
+            case StartLockPick c: StartPick(player, c.Building, c.Flat, context); break;
+            case EnterFlat c: IntoFlat(player, c.Flat, context); break;
+            case LeaveFlat: VisitorOf(player).Flat = 0; break;
             case PressLockPick: PressPick(player, context); break;
             case KickDoor c: Kick(player, c.Building, context); break;
             case ShootLock c: Shoot(player, c.Building, context); break;
@@ -153,6 +174,7 @@ public sealed partial class InteriorSystem : ISystem
             return;
         }
         Leave(v, context);
+        v.Flat = 0;
         v.Inside = building;
         v.Pick = null;
         context.Publish(new BuildingEntered(player.Id, building));
@@ -163,22 +185,40 @@ public sealed partial class InteriorSystem : ISystem
         if (v.Inside == 0) return;
         context.Publish(new BuildingLeft(new PlayerId(v.Id), v.Inside));
         v.Inside = 0;
+        v.Flat = 0;
         v.TakenValue = 0;
     }
 
-    private Home HomeOf(InteriorPlan plan)
+    // behind a gallery door: only a door somebody opens, or one that was broken open
+    private void IntoFlat(Player player, int flat, SimContext context)
     {
-        if (_homes.TryGetValue(plan.Building, out var h)) return h;
-        h = NewHome(plan, _rules.NewResident(plan.Seed, _surroundings.Hour));
-        _homes[plan.Building] = h;
+        var v = VisitorOf(player);
+        if (v.Inside == 0 || _surroundings.Plan(v.Inside) is not { Baked: { } baked } plan || FlatPlans.Of(plan, flat) is null) return;
+        var level = baked.Levels[flat];
+        if (!BrokenOpen(v.Inside, flat) && !_surroundings.Owns(player.Id, v.Inside) && !_doorsOpen.Contains(v.Id)
+            && FlatAccess.Ring(plan.Seed, level.Floor, level.Apartment, _surroundings.Hour) is not DoorAnswer.Open) return;
+        v.Flat = flat;
+        v.Pick = null;
+    }
+
+    private Home HomeOf(InteriorPlan plan, int flat = 0)
+    {
+        if (_homes.TryGetValue((plan.Building, flat), out var h)) return h;
+        var home = flat == 0 ? plan : FlatPlans.Of(plan, flat)!;
+        var resident = _rules.NewResident(home.Seed, _surroundings.Hour);
+        // a flat to let has nobody in it
+        if (flat != 0 && plan.Baked!.Levels[flat] is var level && FlatAccess.Ring(plan.Seed, level.Floor, level.Apartment, 12) == DoorAnswer.Empty)
+            resident.State = ResidentState.Away;
+        h = NewHome(home, resident, flat);
+        _homes[(plan.Building, flat)] = h;
         return h;
     }
 
-    private Home NewHome(InteriorPlan plan, Resident resident)
+    private Home NewHome(InteriorPlan plan, Resident resident, int flat)
     {
         // resident and loot stand on reachable floor, the same for everyone
-        var spots = plan.Layout.Grid().Spots(_rules.LootCount(plan.Seed) + 1, new DeterministicRandom(plan.Seed ^ 0x5851f42d4c957f2d));
-        var home = new Home { Building = plan.Building, Plan = plan, Resident = resident };
+        var spots = plan.Layout.Grid(flat == 0 ? null : FlatPlans.Entrance(plan.Layout)).Spots(_rules.LootCount(plan.Seed) + 1, new DeterministicRandom(plan.Seed ^ 0x5851f42d4c957f2d));
+        var home = new Home { Building = plan.Building, Flat = flat, Plan = plan, Resident = resident };
         home.Spot = spots.Count > 0 ? spots[0] : (0, plan.Layout.Hall.V1 - 0.5);
         home.Loot = spots.Skip(1).ToList();
         return home;
@@ -191,19 +231,26 @@ public sealed partial class InteriorSystem : ISystem
         return VisitorOf(player).Inside == 0 && player.Position.DistanceTo(plan.Door) <= reach ? plan : null;
     }
 
-    private void StartPick(Player player, long building, SimContext context)
+    private void StartPick(Player player, long building, int flat, SimContext context)
     {
         var v = VisitorOf(player);
-        if (v.Pick is not null || v.BrokenPick == building || LockedDoor(player, building, DoorReach) is not { } plan) return;
-        var home = HomeOf(plan);
-        v.Pick = _rules.NewPick(plan.Seed + (ulong)home.Kicks);
-        v.PickAt = building;
+        if (v.Pick is not null) return;
+        InteriorPlan? plan;
+        if (flat == 0) plan = LockedDoor(player, building, DoorReach);
+        // the lock of an apartment is on the gallery, inside the building
+        else plan = v.Inside == building && v.Flat == 0 && _surroundings.Plan(building) is { } block && CanBurgleFlat(player.Id, block, flat)
+            && player.Position.DistanceTo(FlatPlans.Door(block, flat)) <= DoorReach ? block : null;
+        if (plan is null) return;
+        var home = HomeOf(plan, flat);
+        if (v.BrokenPick == home.Id) return;
+        v.Pick = _rules.NewPick(home.Plan.Seed + (ulong)home.Kicks);
+        (v.PickAt, v.PickFlat) = (building, flat);
     }
 
     private void PressPick(Player player, SimContext context)
     {
         var v = VisitorOf(player);
-        if (v.Pick is not { } pick || !_homes.TryGetValue(v.PickAt, out var home)) return;
+        if (v.Pick is not { } pick || !_homes.TryGetValue((v.PickAt, v.PickFlat), out var home)) return;
         home.Noise = Math.Max(home.Noise, _rules.Data.Noise.Lockpick);
         switch (_rules.Press(pick))
         {
@@ -211,7 +258,7 @@ public sealed partial class InteriorSystem : ISystem
             case PickOutcome.Miss: Notice(context, v.Id, InteriorText.PickMiss); break;
             case PickOutcome.Broken:
                 Notice(context, v.Id, InteriorText.PickBroken);
-                (v.Pick, v.BrokenPick) = (null, v.PickAt);
+                (v.Pick, v.BrokenPick) = (null, home.Id);
                 break;
             case PickOutcome.Open: Open(home, v, InteriorText.OpenedPick, context); break;
         }
@@ -256,17 +303,17 @@ public sealed partial class InteriorSystem : ISystem
     {
         home.Open = true;
         v.Pick = null;
-        v.Burgled = home.Building;
+        (v.Burgled, v.BurgledFlat) = (home.Building, home.Flat);
         v.BurgledAt = context.Tick * Simulation.TickSeconds;
         Notice(context, v.Id, text);
         // a wary home: the resident is up and waiting
-        if (v.Wary.TryGetValue(home.Building, out var until) && GameHours < until)
+        if (v.Wary.TryGetValue(home.Id, out var until) && GameHours < until)
         {
             home.Resident = new Resident { State = ResidentState.Awake, Sleep = 1 };
             Notice(context, v.Id, InteriorText.Wary);
         }
-        context.Publish(new HomeBrokenOpen(home.Building, new PlayerId(v.Id)));
-        context.Publish(new ResidentChanged(home.Building, home.Resident.State));
+        context.Publish(new HomeBrokenOpen(home.Building, new PlayerId(v.Id), home.Flat));
+        context.Publish(new ResidentChanged(home.Building, home.Resident.State, home.Flat));
     }
 
     private double GameHours => _surroundings.Day * 24 + _surroundings.Hour;
@@ -274,7 +321,7 @@ public sealed partial class InteriorSystem : ISystem
     private void Strike(Player player, bool shot, SimContext context)
     {
         var v = VisitorOf(player);
-        if (!_homes.TryGetValue(v.Inside, out var home) || !home.Open || home.Resident.State is ResidentState.Away or ResidentState.Down) return;
+        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !home.Open || home.Resident.State is ResidentState.Away or ResidentState.Down) return;
         if (shot && !_surroundings.HasLoadedGun(player.Id)) return;
         var at = home.Plan.Frame.ToWorld(home.Spot.U, home.Spot.V);
         if (player.Position.DistanceTo(at) > (shot ? ShotRange : StrikeReach)) return;
@@ -285,13 +332,13 @@ public sealed partial class InteriorSystem : ISystem
         // a call that already went through is not undone: that resident only stops moving
         home.Resident.State = ResidentState.Down;
         Notice(context, v.Id, InteriorText.Down);
-        context.Publish(new ResidentChanged(home.Building, home.Resident.State));
+        context.Publish(new ResidentChanged(home.Building, home.Resident.State, home.Flat));
     }
 
     private void Talk(Player player, SimContext context)
     {
         var v = VisitorOf(player);
-        if (!_homes.TryGetValue(v.Inside, out var home) || !BurglaryRules.CanTalk(home.Resident) || home.Appeased.Contains(v.Id)) return;
+        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !BurglaryRules.CanTalk(home.Resident) || home.Appeased.Contains(v.Id)) return;
         var fee = _rules.TalkFee(home.Plan.Seed, v.TakenValue);
         if (!_wallet.TrySpend(player.Id, fee, InteriorText.TalkPlain, context))
         {
@@ -303,13 +350,13 @@ public sealed partial class InteriorSystem : ISystem
         (home.Resident.Seeing, home.Resident.CallLeft, home.Resident.Alert) = (0, 0, 0);
         Notice(context, v.Id, _rules.ResidentType(home.Plan.Seed) switch { "shy" => InteriorText.TalkShy, "app" => InteriorText.TalkApp, _ => InteriorText.TalkPlain }, fee);
         if (_rules.TalkReputation(home.Plan.Seed) is var delta && delta < 0) context.Publish(new ReputationDeed(player.Id, delta));
-        context.Publish(new ResidentChanged(home.Building, home.Resident.State));
+        context.Publish(new ResidentChanged(home.Building, home.Resident.State, home.Flat));
     }
 
     private void Take(Player player, SimContext context)
     {
         var v = VisitorOf(player);
-        if (!_homes.TryGetValue(v.Inside, out var home) || !home.Open) return;
+        if (!_homes.TryGetValue((v.Inside, v.Flat), out var home) || !home.Open) return;
         var (u, w) = home.Plan.Frame.ToLocal(player.Position.X, player.Position.Y);
         var index = -1;
         var best = LootReach;
@@ -332,9 +379,9 @@ public sealed partial class InteriorSystem : ISystem
         v.Bag.Add(value);
         v.BagDoor = home.Plan.Door;
         v.TakenValue += value;
-        v.Wary[home.Building] = GameHours + (home.Loud || home.Seen ? _rules.Data.AlertLoudHours : _rules.Data.AlertCleanHours);
+        v.Wary[home.Id] = GameHours + (home.Loud || home.Seen ? _rules.Data.AlertLoudHours : _rules.Data.AlertCleanHours);
         Notice(context, v.Id, clean ? InteriorText.LootClean : InteriorText.Loot, value);
-        context.Publish(new LootTaken(player.Id, home.Building, index, new TextKey("interiors.item." + kind.Id), value, clean));
+        context.Publish(new LootTaken(player.Id, home.Building, index, new TextKey("interiors.item." + kind.Id), value, clean, home.Flat));
     }
 
     private void Signal(Player player, bool distract, SimContext context)
@@ -347,7 +394,7 @@ public sealed partial class InteriorSystem : ISystem
         var reached = 0;
         foreach (var other in _visitors.Values)
         {
-            if (other.Id == v.Id || now - other.BurgledAt > rules.Valid || !_homes.TryGetValue(other.Burgled, out var home)) continue;
+            if (other.Id == v.Id || now - other.BurgledAt > rules.Valid || !_homes.TryGetValue((other.Burgled, other.BurgledFlat), out var home)) continue;
             if (context.Find(new PlayerId(other.Id)) is not { Connected: true } burglar) continue;
             if (Math.Min(player.Position.DistanceTo(burglar.Position), player.Position.DistanceTo(home.Plan.Door)) > rules.Reach) continue;
             reached++;

@@ -30,6 +30,12 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>The state to write; the game adds what only its presentation knows.</summary>
     public Func<JsonObject>? Capture { get; set; }
 
+    /// <summary>
+    /// The own game of a guest, with what the visit brought, else null. As a guest the simulation holds the world of
+    /// the group, which must not end up in a slot of this player (#565, #566).
+    /// </summary>
+    public Func<JsonObject?>? GuestOwn { get; set; }
+
     /// <summary>Called after a state was applied to the simulation and this player rejoined.</summary>
     public Action<JsonObject>? Applied { get; set; }
 
@@ -139,6 +145,7 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
     /// <summary>A null slot takes a free one.</summary>
     public SaveResult Save(int? slot, string name)
     {
+        if (GuestOwn?.Invoke() is { } own) return Write(slot, own, name);
         _ = identity?.Id;
         JsonObject state;
         try
@@ -189,6 +196,18 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         var result = other is null ? Save(slot, name) : Write(slot, other, name);
         if (result.Ok && other is null) _auto = slot;
         return result;
+    }
+
+    private bool _toldUnsaved;
+
+    /// <summary>
+    /// Leaving after the save on the way out: a failed one holds the player once, so that the reason is read and
+    /// nothing is lost unnoticed; asked again, they go (#563).
+    /// </summary>
+    public bool MayLeave(SaveResult saved)
+    {
+        _toldUnsaved = !saved.Ok && !_toldUnsaved;
+        return !_toldUnsaved;
     }
 
     public SaveResult Load(int slot)

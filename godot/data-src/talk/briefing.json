@@ -25,6 +25,12 @@
      "goal": "brief.M01.1.goal",
      "pressure": "brief.M01.1.pressure",
      "outcome": "brief.M01.1.outcome",
+     "beats": [
+      {
+       "after": 16,
+       "text": "brief.M01.1.rule1"
+      }
+     ],
      "say": "brief.M01.say"
     }
    ]
@@ -63,7 +69,17 @@
      "stage": 2,
      "say": "brief.M02.2.say",
      "goal": "brief.M02.2.goal",
-     "outcome": "brief.M02.2.outcome"
+     "outcome": "brief.M02.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M02.2.rule0"
+      },
+      {
+       "after": 50,
+       "text": "brief.M02.2.rule1"
+      }
+     ]
     },
     {
      "stage": 3,
@@ -115,6 +131,12 @@
      "say": "brief.M03.2.say",
      "goal": "brief.M03.2.goal",
      "pressure": "brief.M03.2.pressure",
+     "beats": [
+      {
+       "after": 3,
+       "text": "brief.M03.2.rule0"
+      }
+     ],
      "ticks": [
       "brief.M03.2.tick0",
       "brief.M03.2.tick1"
@@ -180,6 +202,12 @@
      "goal": "brief.M05.1.goal",
      "pressure": "brief.M05.1.pressure",
      "outcome": "brief.M05.1.outcome",
+     "beats": [
+      {
+       "after": 16,
+       "text": "brief.M05.1.rule1"
+      }
+     ],
      "say": "brief.M05.say"
     }
    ]
@@ -219,7 +247,13 @@
      "stage": 2,
      "say": "brief.M09.2.say",
      "goal": "brief.M09.2.goal",
-     "outcome": "brief.M09.2.outcome"
+     "outcome": "brief.M09.2.outcome",
+     "beats": [
+      {
+       "after": 30,
+       "text": "brief.M09.2.rule2"
+      }
+     ]
     },
     {
      "stage": 3,
@@ -268,7 +302,13 @@
      "close": "brief.M10.2.close",
      "lost": "brief.M10.2.lost",
      "goal": "brief.M10.2.goal",
-     "outcome": "brief.M10.2.outcome"
+     "outcome": "brief.M10.2.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M10.2.rule0"
+      }
+     ]
     },
     {
      "stage": 3,
@@ -310,7 +350,17 @@
      "say": "brief.M12.1.say",
      "hint": "brief.M12.1.hint",
      "goal": "brief.M12.1.goal",
-     "outcome": "brief.M12.1.outcome"
+     "outcome": "brief.M12.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M12.1.rule0"
+      },
+      {
+       "after": 17,
+       "text": "brief.M12.1.rule1"
+      }
+     ]
     }
    ]
   },
@@ -331,6 +381,10 @@
      "goal": "brief.M15.1.goal",
      "beats": [
       {
+       "after": 6,
+       "text": "brief.M15.1.rule0"
+      },
+      {
        "after": 5,
        "text": "brief.M15.1.beat0"
       }
@@ -342,6 +396,10 @@
      "goal": "brief.M15.2.goal",
      "outcome": "brief.M15.2.outcome",
      "beats": [
+      {
+       "after": 8,
+       "text": "brief.M15.2.rule0"
+      },
       {
        "after": 8,
        "text": "brief.M15.2.beat0"
@@ -371,6 +429,10 @@
      "say": "brief.M15.3.say",
      "goal": "brief.M15.3.goal",
      "beats": [
+      {
+       "after": 6,
+       "text": "brief.M15.3.rule0"
+      },
       {
        "after": 2,
        "text": "brief.M15.3.beat0"
@@ -423,6 +485,12 @@
      "goal": "brief.M07.2.goal",
      "pressure": "brief.M07.2.pressure",
      "outcome": "brief.M07.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M07.2.rule0"
+      }
+     ],
      "extra": {
       "name": "brief.M07.2.x.name",
       "parkedLabel": "brief.M07.2.x.parkedLabel",
@@ -473,6 +541,12 @@
      "goal": "brief.M08.1.goal",
      "pressure": "brief.M08.1.pressure",
      "outcome": "brief.M08.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M08.1.rule0"
+      }
+     ],
      "say": "brief.M08.say"
     }
    ]
@@ -511,7 +585,13 @@
      "stage": 1,
      "say": "brief.M04.1.say",
      "goal": "brief.M04.1.goal",
-     "pressure": "brief.M04.1.pressure"
+     "pressure": "brief.M04.1.pressure",
+     "beats": [
+      {
+       "after": 10,
+       "text": "brief.M04.1.rule0"
+      }
+     ]
     }
    ]
   },
@@ -552,6 +632,12 @@
      "goal": "brief.M11.2.goal",
      "pressure": "brief.M11.2.pressure",
      "outcome": "brief.M11.2.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M11.2.rule0"
+      }
+     ],
      "extra": {
       "name": "brief.M11.2.x.name",
       "near": "brief.M11.2.x.near"
@@ -587,6 +673,12 @@
      "goal": "brief.M11.7.goal",
      "pressure": "brief.M11.7.pressure",
      "outcome": "brief.M11.7.outcome",
+     "beats": [
+      {
+       "after": 38,
+       "text": "brief.M11.7.rule2"
+      }
+     ],
      "ticks": [
       "brief.M11.7.tick0",
       "brief.M11.7.tick1"
@@ -647,7 +739,17 @@
      "say": "brief.M13.1.say",
      "goal": "brief.M13.1.goal",
      "pressure": "brief.M13.1.pressure",
-     "outcome": "brief.M13.1.outcome"
+     "outcome": "brief.M13.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M13.1.rule0"
+      },
+      {
+       "after": 17,
+       "text": "brief.M13.1.rule1"
+      }
+     ]
     },
     {
      "stage": 2,
@@ -655,6 +757,10 @@
      "help": "brief.M13.2.help",
      "goal": "brief.M13.2.goal",
      "beats": [
+      {
+       "after": 2,
+       "text": "brief.M13.2.rule0"
+      },
       {
        "after": 3.5,
        "text": "brief.M13.2.beat0"
@@ -681,13 +787,23 @@
      "stage": 3,
      "say": "brief.M13.3.say",
      "goal": "brief.M13.3.goal",
-     "outcome": "brief.M13.3.outcome"
+     "outcome": "brief.M13.3.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M13.3.rule0"
+      }
+     ]
     },
     {
      "stage": 4,
      "say": "brief.M13.4.say",
      "goal": "brief.M13.4.goal",
      "beats": [
+      {
+       "after": 2,
+       "text": "brief.M13.4.rule0"
+      },
       {
        "after": 2.5,
        "text": "brief.M13.4.beat0"
@@ -712,7 +828,13 @@
      "say": "brief.M13.5.say",
      "goal": "brief.M13.5.goal",
      "pressure": "brief.M13.5.pressure",
-     "outcome": "brief.M13.5.outcome"
+     "outcome": "brief.M13.5.outcome",
+     "beats": [
+      {
+       "after": 7,
+       "text": "brief.M13.5.rule0"
+      }
+     ]
     }
    ]
   },
@@ -745,6 +867,14 @@
      "goal": "brief.M14.2.goal",
      "outcome": "brief.M14.2.outcome",
      "beats": [
+      {
+       "after": 8,
+       "text": "brief.M14.2.rule0"
+      },
+      {
+       "after": 18,
+       "text": "brief.M14.2.rule1"
+      },
       {
        "after": 14,
        "text": "brief.M14.2.beat0"
@@ -783,6 +913,12 @@
      "goal": "brief.M16.1.goal",
      "pressure": "brief.M16.1.pressure",
      "outcome": "brief.M16.1.outcome",
+     "beats": [
+      {
+       "after": 8,
+       "text": "brief.M16.1.rule0"
+      }
+     ],
      "say": "brief.M16.say"
     }
    ]
@@ -814,13 +950,23 @@
      "say": "brief.M17.2.say",
      "goal": "brief.M17.2.goal",
      "pressure": "brief.M17.2.pressure",
-     "outcome": "brief.M17.2.outcome"
+     "outcome": "brief.M17.2.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M17.2.rule0"
+      }
+     ]
     },
     {
      "stage": 3,
      "say": "brief.M17.3.say",
      "goal": "brief.M17.3.goal",
      "beats": [
+      {
+       "after": 5,
+       "text": "brief.M17.3.rule0"
+      },
       {
        "after": 9,
        "text": "brief.M17.3.beat0"
@@ -843,6 +989,10 @@
      "say": "brief.M17.5.say",
      "goal": "brief.M17.5.goal",
      "beats": [
+      {
+       "after": 5,
+       "text": "brief.M17.5.rule0"
+      },
       {
        "after": 8,
        "text": "brief.M17.5.beat0"
@@ -888,7 +1038,13 @@
      "stage": 1,
      "say": "brief.M18.1.say",
      "goal": "brief.M18.1.goal",
-     "outcome": "brief.M18.1.outcome"
+     "outcome": "brief.M18.1.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M18.1.rule0"
+      }
+     ]
     },
     {
      "stage": 2,
@@ -902,6 +1058,10 @@
      "say": "brief.M18.6.say",
      "goal": "brief.M18.6.goal",
      "beats": [
+      {
+       "after": 6,
+       "text": "brief.M18.6.rule0"
+      },
       {
        "after": 5,
        "text": "brief.M18.6.beat0"
@@ -926,15 +1086,19 @@
      "stage": 9,
      "say": "brief.M18.9.say",
      "goal": "brief.M18.9.goal",
-     "ticks": [
-      "brief.M18.9.tick0",
-      "brief.M18.9.tick1"
-     ],
      "beats": [
+      {
+       "after": 2,
+       "text": "brief.M18.9.rule0"
+      },
       {
        "after": 3,
        "text": "brief.M18.9.beat0"
       }
+     ],
+     "ticks": [
+      "brief.M18.9.tick0",
+      "brief.M18.9.tick1"
      ]
     },
     {
@@ -946,7 +1110,13 @@
     {
      "stage": 11,
      "say": "brief.M18.11.say",
-     "goal": "brief.M18.11.goal"
+     "goal": "brief.M18.11.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M18.11.rule0"
+      }
+     ]
     }
    ]
   },
@@ -971,7 +1141,13 @@
     {
      "stage": 1,
      "say": "brief.M19.1.say",
-     "goal": "brief.M19.1.goal"
+     "goal": "brief.M19.1.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M19.1.rule0"
+      }
+     ]
     },
     {
      "stage": 2,
@@ -979,6 +1155,14 @@
      "goal": "brief.M19.2.goal",
      "outcome": "brief.M19.2.outcome",
      "beats": [
+      {
+       "after": 4,
+       "text": "brief.M19.2.rule0"
+      },
+      {
+       "after": 16,
+       "text": "brief.M19.2.rule1"
+      },
       {
        "after": 18,
        "text": "brief.M19.2.beat0"
@@ -1026,7 +1210,13 @@
      "stage": 1,
      "say": "brief.M20.1.say",
      "goal": "brief.M20.1.goal",
-     "outcome": "brief.M20.1.outcome"
+     "outcome": "brief.M20.1.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M20.1.rule0"
+      }
+     ]
     },
     {
      "stage": 2,
@@ -1094,7 +1284,13 @@
      "say": "brief.M20.8.say",
      "goal": "brief.M20.8.goal",
      "pressure": "brief.M20.8.pressure",
-     "outcome": "brief.M20.8.outcome"
+     "outcome": "brief.M20.8.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M20.8.rule0"
+      }
+     ]
     },
     {
      "stage": 9,
@@ -1107,14 +1303,18 @@
      "say": "brief.M20.10.say",
      "hit": "brief.M20.10.hit",
      "goal": "brief.M20.10.goal",
-     "ticks": [
-      "brief.M20.10.tick0"
-     ],
      "beats": [
+      {
+       "after": 2,
+       "text": "brief.M20.10.rule0"
+      },
       {
        "after": 3,
        "text": "brief.M20.10.beat0"
       }
+     ],
+     "ticks": [
+      "brief.M20.10.tick0"
      ]
     },
     {
@@ -1126,6 +1326,12 @@
      "say": "brief.M20.12.say",
      "hit": "brief.M20.12.hit",
      "goal": "brief.M20.12.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M20.12.rule0"
+      }
+     ],
      "ticks": [
       "brief.M20.12.tick0"
      ]
@@ -1139,20 +1345,30 @@
      "say": "brief.M20.14.say",
      "hit": "brief.M20.14.hit",
      "goal": "brief.M20.14.goal",
-     "ticks": [
-      "brief.M20.14.tick0"
-     ],
      "beats": [
+      {
+       "after": 2,
+       "text": "brief.M20.14.rule0"
+      },
       {
        "after": 3,
        "text": "brief.M20.14.beat0"
       }
+     ],
+     "ticks": [
+      "brief.M20.14.tick0"
      ]
     },
     {
      "stage": 15,
      "say": "brief.M20.15.say",
-     "goal": "brief.M20.15.goal"
+     "goal": "brief.M20.15.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M20.15.rule0"
+      }
+     ]
     },
     {
      "stage": 16,
@@ -1208,6 +1424,10 @@
      "pressure": "brief.M21.1.pressure",
      "beats": [
       {
+       "after": 6,
+       "text": "brief.M21.1.rule0"
+      },
+      {
        "after": 10,
        "text": "brief.M21.1.beat0"
       }
@@ -1251,7 +1471,13 @@
     {
      "stage": 6,
      "say": "brief.M21.6.say",
-     "goal": "brief.M21.6.goal"
+     "goal": "brief.M21.6.goal",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M21.6.rule0"
+      }
+     ]
     },
     {
      "stage": 7,
@@ -1304,7 +1530,17 @@
      "stage": 5,
      "say": "brief.M22.5.say",
      "goal": "brief.M22.5.goal",
-     "outcome": "brief.M22.5.outcome"
+     "outcome": "brief.M22.5.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M22.5.rule0"
+      },
+      {
+       "after": 15,
+       "text": "brief.M22.5.rule1"
+      }
+     ]
     },
     {
      "stage": 6,
@@ -1394,6 +1630,16 @@
      "say": "brief.M23.4.say",
      "goal": "brief.M23.4.goal",
      "outcome": "brief.M23.4.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M23.4.rule0"
+      },
+      {
+       "after": 18,
+       "text": "brief.M23.4.rule1"
+      }
+     ],
      "extra": {
       "carHint": "brief.M23.4.x.carHint"
      }
@@ -1410,6 +1656,12 @@
      "say": "brief.M23.7.say",
      "goal": "brief.M23.7.goal",
      "outcome": "brief.M23.7.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M23.7.rule0"
+      }
+     ],
      "extra": {
       "carHint": "brief.M23.7.x.carHint"
      }
@@ -1473,6 +1725,12 @@
      "farHint": "brief.M25.1.farHint",
      "goal": "brief.M25.1.goal",
      "outcome": "brief.M25.1.outcome",
+     "beats": [
+      {
+       "after": 15,
+       "text": "brief.M25.1.rule1"
+      }
+     ],
      "extra": {
       "lastText": "brief.M25.1.x.lastText"
      }
@@ -1517,7 +1775,13 @@
      "say": "brief.M26.1.say",
      "farHint": "brief.M26.1.farHint",
      "goal": "brief.M26.1.goal",
-     "outcome": "brief.M26.1.outcome"
+     "outcome": "brief.M26.1.outcome",
+     "beats": [
+      {
+       "after": 15,
+       "text": "brief.M26.1.rule1"
+      }
+     ]
     },
     {
      "stage": 2,
@@ -1546,6 +1810,12 @@
      "goal": "brief.M26.5.goal",
      "pressure": "brief.M26.5.pressure",
      "outcome": "brief.M26.5.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M26.5.rule0"
+      }
+     ],
      "extra": {
       "name": "brief.M26.5.x.name",
       "half": "brief.M26.5.x.half",
@@ -1627,15 +1897,19 @@
      "say": "brief.M27.1.say",
      "goal": "brief.M27.1.goal",
      "outcome": "brief.M27.1.outcome",
-     "ticks": [
-      "brief.M27.1.tick0",
-      "brief.M27.1.tick1"
-     ],
      "beats": [
+      {
+       "after": 5,
+       "text": "brief.M27.1.rule0"
+      },
       {
        "after": 3,
        "text": "brief.M27.1.beat0"
       }
+     ],
+     "ticks": [
+      "brief.M27.1.tick0",
+      "brief.M27.1.tick1"
      ]
     },
     {
@@ -1643,15 +1917,19 @@
      "say": "brief.M27.2.say",
      "goal": "brief.M27.2.goal",
      "outcome": "brief.M27.2.outcome",
-     "ticks": [
-      "brief.M27.2.tick0",
-      "brief.M27.2.tick1"
-     ],
      "beats": [
+      {
+       "after": 4,
+       "text": "brief.M27.2.rule0"
+      },
       {
        "after": 3,
        "text": "brief.M27.2.beat0"
       }
+     ],
+     "ticks": [
+      "brief.M27.2.tick0",
+      "brief.M27.2.tick1"
      ]
     },
     {
@@ -1675,7 +1953,13 @@
      "stage": 5,
      "say": "brief.M27.5.say",
      "goal": "brief.M27.5.goal",
-     "outcome": "brief.M27.5.outcome"
+     "outcome": "brief.M27.5.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M27.5.rule0"
+      }
+     ]
     }
    ]
   },
@@ -1702,7 +1986,17 @@
      "stage": 2,
      "say": "brief.M28.2.say",
      "goal": "brief.M28.2.goal",
-     "outcome": "brief.M28.2.outcome"
+     "outcome": "brief.M28.2.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M28.2.rule0"
+      },
+      {
+       "after": 16,
+       "text": "brief.M28.2.rule1"
+      }
+     ]
     }
    ]
   },
@@ -1726,6 +2020,12 @@
      "say": "brief.M29.1.say",
      "goal": "brief.M29.1.goal",
      "outcome": "brief.M29.1.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M29.1.rule0"
+      }
+     ],
      "ticks": [
       "brief.M29.1.tick0",
       "brief.M29.1.tick1"
@@ -1741,7 +2041,13 @@
      "stage": 4,
      "say": "brief.M29.4.say",
      "goal": "brief.M29.4.goal",
-     "outcome": "brief.M29.4.outcome"
+     "outcome": "brief.M29.4.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M29.4.rule0"
+      }
+     ]
     }
    ]
   },
@@ -1768,7 +2074,13 @@
      "stage": 1,
      "say": "brief.M30.1.say",
      "goal": "brief.M30.1.goal",
-     "outcome": "brief.M30.1.outcome"
+     "outcome": "brief.M30.1.outcome",
+     "beats": [
+      {
+       "after": 6,
+       "text": "brief.M30.1.rule0"
+      }
+     ]
     },
     {
      "stage": 2,
@@ -1779,7 +2091,13 @@
     {
      "stage": 3,
      "say": "brief.M30.3.say",
-     "goal": "brief.M30.3.goal"
+     "goal": "brief.M30.3.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.3.rule0"
+      }
+     ]
     },
     {
      "stage": 4,
@@ -1791,13 +2109,29 @@
      "stage": 5,
      "say": "brief.M30.5.say",
      "goal": "brief.M30.5.goal",
-     "outcome": "brief.M30.5.outcome"
+     "outcome": "brief.M30.5.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.5.rule0"
+      },
+      {
+       "after": 14,
+       "text": "brief.M30.5.rule1"
+      }
+     ]
     },
     {
      "stage": 6,
      "say": "brief.M30.6.say",
      "hit": "brief.M30.6.hit",
      "goal": "brief.M30.6.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M30.6.rule0"
+      }
+     ],
      "ticks": [
       "brief.M30.6.tick0",
       "brief.M30.6.tick1"
@@ -1806,13 +2140,25 @@
     {
      "stage": 7,
      "say": "brief.M30.7.say",
-     "goal": "brief.M30.7.goal"
+     "goal": "brief.M30.7.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.7.rule0"
+      }
+     ]
     },
     {
      "stage": 8,
      "say": "brief.M30.8.say",
      "hit": "brief.M30.8.hit",
      "goal": "brief.M30.8.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M30.8.rule0"
+      }
+     ],
      "ticks": [
       "brief.M30.8.tick0",
       "brief.M30.8.tick1"
@@ -1821,13 +2167,25 @@
     {
      "stage": 9,
      "say": "brief.M30.9.say",
-     "goal": "brief.M30.9.goal"
+     "goal": "brief.M30.9.goal",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.9.rule0"
+      }
+     ]
     },
     {
      "stage": 10,
      "say": "brief.M30.10.say",
      "hit": "brief.M30.10.hit",
      "goal": "brief.M30.10.goal",
+     "beats": [
+      {
+       "after": 2,
+       "text": "brief.M30.10.rule0"
+      }
+     ],
      "ticks": [
       "brief.M30.10.tick0",
       "brief.M30.10.tick1"
@@ -1838,7 +2196,13 @@
      "say": "brief.M30.11.say",
      "goal": "brief.M30.11.goal",
      "pressure": "brief.M30.11.pressure",
-     "outcome": "brief.M30.11.outcome"
+     "outcome": "brief.M30.11.outcome",
+     "beats": [
+      {
+       "after": 5,
+       "text": "brief.M30.11.rule0"
+      }
+     ]
     },
     {
      "stage": 12,
@@ -1851,7 +2215,13 @@
      "stage": 13,
      "say": "brief.M30.13.say",
      "goal": "brief.M30.13.goal",
-     "outcome": "brief.M30.13.outcome"
+     "outcome": "brief.M30.13.outcome",
+     "beats": [
+      {
+       "after": 4,
+       "text": "brief.M30.13.rule0"
+      }
+     ]
     }
    ]
   }

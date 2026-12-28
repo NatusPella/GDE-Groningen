@@ -1,4 +1,10 @@
 {
+  "football.ui.started": "Je speelt nu voor {0}. Eerste wedstrijd tegen {1} op Sportpark {2}: het doel staat op de kaart.",
+  "football.ui.started_stadium": "Je speelt nu voor {0}. Eerste wedstrijd tegen {1} in de Euroborg: het doel staat op de kaart.",
+  "football.ui.first": "Ga naar Sportpark {0} (het doel staat op de kaart) en kies Aftrappen.",
+  "football.ui.kickoff": "Aftrappen",
+  "football.ui.goal": "Zet als doel op de kaart",
+  "football.ui.venue": "Sportpark {0}",
   "football.money.sportsday": "Sportdag",
   "football.money.contract": "Contract",
   "football.ui.sportsday": "De sportdag van dit seizoen",
@@ -258,5 +264,13 @@
   "football.rank.5.2": "Jaap Roorda: Rustig kan niet. Een band om je arm weegt meer dan hij lijkt.",
   "football.rank.6.0": "Mevrouw De Vries-Jansen: Ik zei het al. Wie langs het wad begint, eindigt in de Euroborg.",
   "football.rank.6.1": "Tammo: Het stadion ruikt naar frietjes.",
-  "football.rank.6.2": "Tessa: Dat is een goed teken."
+  "football.rank.6.2": "Tessa: Dat is een goed teken.",
+  "football.club.lc48459273": "De Hoekers",
+  "football.club.lc9156123297": "Excuseer Usquert",
+  "football.club.lc48431444": "Wees Rap Baflo",
+  "football.club.lc6259624074": "Eendenkracht Kantens",
+  "football.club.lc9173318352": "Onderling Gezellig Onderdendam",
+  "football.club.lc7188664213": "Nooit Verlegen Eenrum",
+  "football.club.lc48473773": "Eendenkracht Uithuizen",
+  "football.club.lc48391370": "Winsumer Paardenbloemen"
 }

@@ -29,6 +29,7 @@ public enum FarmTask { Plough, Sow, Fertilise, Harvest, Cultivate, Spray }
 public sealed record StartFarmTaskCommand(PlayerId Player, string Field, FarmTask Task, string? Crop = null) : ICommand;
 public sealed record AcceptContractCommand(PlayerId Player, string Contract) : ICommand;
 public sealed record BuyMachineCommand(PlayerId Player, string Machine) : ICommand;
+public sealed record SellAtFarmShopCommand(PlayerId Player, int Kg) : ICommand;
 
 public sealed record StartJobCommand(PlayerId Player, string Job) : ICommand;
 public sealed record AnswerJobCommand(PlayerId Player, int Shift, bool Join) : ICommand;
@@ -84,10 +85,11 @@ public sealed record JobEnded(int Shift, IReadOnlyList<PlayerId> Members, TextKe
 /// <summary>Text keys used by code; the Dutch text is in text/economy.nl.json.</summary>
 public static class Texts
 {
+    public static readonly TextKey ShopClosed = new("economy.no.shop");
     public static readonly TextKey Purchase = new("economy.reason.purchase"), Sale = new("economy.reason.sale"),
         Fine = new("economy.reason.fine"), Hospital = new("economy.reason.hospital"), Job = new("economy.reason.job"),
         Career = new("economy.reason.career"), Premium = new("economy.reason.premium"), Lease = new("economy.reason.lease"),
-        Farm = new("economy.reason.farm"), Contract = new("economy.reason.contract"), Repair = new("economy.reason.repair"), Paint = new("economy.reason.paint"),
+        Farm = new("economy.reason.farm"), Freight = new("economy.reason.freight"), Contract = new("economy.reason.contract"), Repair = new("economy.reason.repair"), Paint = new("economy.reason.paint"),
         Delivery = new("economy.reason.delivery"), House = new("economy.reason.house"), Land = new("economy.reason.land"),
         Pawn = new("economy.reason.pawn");
 

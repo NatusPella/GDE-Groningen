@@ -105,6 +105,7 @@
   "activities.money.fee": "Inleg",
   "activities.money.catch": "Visgeld",
   "activities.money.find": "Vondst",
+  "activities.refused.away": "Uitwedstrijd: reis eerst naar het sportpark van de tegenstander",
   "activities.refused.unknown": "Deze activiteit is er niet",
   "activities.refused.busy": "Je doet al mee aan iets anders",
   "activities.refused.too_far": "Ga eerst naar de startplek",
@@ -1174,5 +1175,12 @@
  "activities.high.heuvel": "Een echte heuvel, hier zie je ver.",
  "activities.high.duin": "Boven op het duin waait het en het land ligt plat voor je.",
  "activities.high.terp": "Een terp: hier woonde men droog toen het water kwam.",
- "activities.high.dijk": "Boven op de dijk kijk je over het land en het water."
+ "activities.high.dijk": "Boven op de dijk kijk je over het land en het water.",
+  "activities.money.padel_evening": "Clubavond padel",
+  "activities.padel.pair.vaste": "Hinderk en Grietje",
+  "activities.padel.pair.lobbers": "Jannes en Fenna",
+  "activities.padel.pair.netspelers": "Menno en Sietske",
+  "activities.padel.pair.muur": "Harm en Roelf",
+  "activities.padel.pair.meppers": "Anje en Wiebke",
+  "activities.padel.pair.dorp": "Eppo en Trijn"
 }

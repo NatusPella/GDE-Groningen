@@ -88,6 +88,16 @@ public sealed class ExplorationSystem(IReadOnlyList<AreaTask> tasks, PlaceCatalo
         return _byArea!.TryGetValue(area, out var list) && list.Count >= Fewest ? list : [];
     }
 
+    /// <summary>How many areas can be conquered in this world.</summary>
+    public int AreaCount
+    {
+        get
+        {
+            TasksOf("");   // builds the list
+            return _byArea!.Values.Count(list => list.Count >= Fewest);
+        }
+    }
+
     public bool Done(PlayerId player, string task) => _players.TryGetValue(player, out var s) && s.Done.Contains(task);
     public bool Conquered(PlayerId player, string area) => _players.TryGetValue(player, out var s) && s.Conquered.Contains(area);
     public IReadOnlyCollection<string> ConqueredBy(PlayerId player) => _players.TryGetValue(player, out var s) ? s.Conquered : [];

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json.Nodes;
 using Gde.Core;
 using Gde.Vehicles;
@@ -64,6 +65,44 @@ public static class VehicleTests
     }
 
     internal static VehicleCatalog Catalog() => VehicleCatalog.Parse(File.ReadAllText(Path.Combine(Root(), "data-src/vehicles/vehicles.json")));
+
+    /// <summary>A retired parked car is used again: nothing of the old one may show, whatever fields a vehicle gets later.</summary>
+    [Test]
+    public static void AReusedVehicleIsAsNew()
+    {
+        const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var (_, vehicles) = New();
+        var (_, others) = New();
+        var old = vehicles.Spawn("mug", 0, 0);
+        foreach (var field in typeof(Vehicle).GetFields(All))
+        {
+            var type = Nullable.GetUnderlyingType(field.FieldType) ?? field.FieldType;
+            if (type == typeof(bool)) field.SetValue(old, !(bool)(field.GetValue(old) ?? false));
+            else if (type == typeof(double)) field.SetValue(old, 7.5);
+            else if (type == typeof(int)) field.SetValue(old, 7);
+            else if (type.IsEnum) field.SetValue(old, Enum.GetValues(type).GetValue(1));
+            else if (type == typeof(PlayerId)) field.SetValue(old, Two);
+            else if (type == typeof(EntityId) && !field.Name.Contains("<Id>")) field.SetValue(old, new EntityId(999));
+            else if (type == typeof(DriveBoost)) field.SetValue(old, new DriveBoost(2, 2, 2, 2, true));
+            else if (type == typeof(DriveInput)) field.SetValue(old, new DriveInput { Throttle = 1, Horn = true });
+            else if (type == typeof(AirFault)) field.SetValue(old, new AirFault { PowerLoss = 1 });
+            else if (type == typeof(VehicleDents)) field.SetValue(old, new VehicleDents { Front = 2 });
+            else if (type == typeof(BikeTricks)) field.SetValue(old, new BikeTricks { Pitch = 1 });
+            else Check.That(type == typeof(EntityId) || type == typeof(VehicleSpec) || type == typeof(PlayerId?[]), $"no other value for {field.Name}");
+        }
+        old.Occupants[0] = Two;
+        typeof(VehicleSystem).GetMethod("Retire", All)!.Invoke(vehicles, [old.Id]);
+        var again = vehicles.Spawn("mug", 3, 4, 1, foreign: true);
+        others.Spawn("mug", 0, 0);
+        var fresh = others.Spawn("mug", 3, 4, 1, foreign: true);
+        Check.That(ReferenceEquals(old, again), "not used again");
+        foreach (var field in typeof(Vehicle).GetFields(All))
+        {
+            var (expected, actual) = (field.GetValue(fresh), field.GetValue(again));
+            if (expected is PlayerId?[] seats) Check.That(seats.SequenceEqual((PlayerId?[])actual!), "occupants");
+            else Check.That(Equals(expected, actual), $"{field.Name}: {actual} instead of {expected}");
+        }
+    }
 
     [Test]
     public static void GunfireWrecksAVehicle()
@@ -574,6 +613,15 @@ public static class VehicleTests
         sim.Enqueue(new ToggleHazards(One));
         Run(sim, 0.1);
         Check.That(!v.Manual && v.HighBeam && v.Hazards, "lamps and automatic");
+        sim.Enqueue(new ToggleIndicator(One, -1));
+        Run(sim, 0.1);
+        Check.Equal(-1, v.Indicator);
+        sim.Enqueue(new ToggleIndicator(One, 1));
+        Run(sim, 0.1);
+        Check.Equal(1, v.Indicator, "the other side takes over");
+        sim.Enqueue(new ToggleIndicator(One, 1));
+        Run(sim, 0.1);
+        Check.Equal(0, v.Indicator, "the same side again puts it off");
         var copy = New();
         copy.Vehicles.Load(vehicles.Save());
         Check.That(copy.Vehicles.Vehicles[0] is { HighBeam: true, Hazards: true }, "saved");
@@ -669,6 +717,17 @@ public static class VehicleTests
         Run(sim, 45);
         Check.Equal(965L, purse.Money);
 
+        sim.Enqueue(new Gde.Parking.SetParkingRules(One, false));
+        var free = vehicles.Spawn("mug", 0, 0);
+        Sit(sim, One, free);
+        Run(sim, 2);
+        sim.Enqueue(new ExitVehicle(One));
+        sim.Step();
+        sim.Enqueue(new MoveCommand(One, new WorldPos(200, 0), 0));
+        Run(sim, 45);
+        Check.Equal(965L, purse.Money, "no warden with the rules off");
+        sim.Enqueue(new Gde.Parking.SetParkingRules(One, true));
+
         var site = Gde.Parking.ParkingSystem.Garages[0];
         var own = vehicles.Spawn("mug", site.X, site.Y);
         Sit(sim, One, own);
@@ -677,6 +736,6 @@ public static class VehicleTests
         Check.That(vehicles.Find(own.Id) is null && parking.StoredAt(One, site.Id) == 1, "stored");
         sim.Enqueue(new Gde.Parking.FetchFromGarage(One));
         sim.Step();
-        Check.That(parking.StoredAt(One, site.Id) == 0 && vehicles.Vehicles.Count == 2, "fetched");
+        Check.That(parking.StoredAt(One, site.Id) == 0 && vehicles.Vehicles.Count == 3, "fetched");
     }
 }

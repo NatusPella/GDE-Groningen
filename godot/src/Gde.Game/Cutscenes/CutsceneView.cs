@@ -2,6 +2,7 @@ using Gde.Core;
 using Gde.Game.Characters;
 using Gde.Pedestrians;
 using Godot;
+using Expression = Gde.Cutscenes.Expression;
 
 namespace Gde.Cutscenes;
 
@@ -25,9 +26,14 @@ public partial class CutsceneView : Node3D
     // a soft lamp beside the camera, so that faces are not lost in a room or against the light
     private readonly OmniLight3D _fill = new() { OmniRange = 6, OmniAttenuation = 1.2f, LightEnergy = 0.45f, LightColor = new Color(1, 0.93f, 0.84f), LightSpecular = 0 };
     private double _last = -1;
+    // the face a speaker pulls for their line, and until when
+    private readonly Dictionary<string, (Expression Face, double Until)> _faces = [];
     private readonly List<(double X, double Y)> _targets = [];
-    private readonly double _base;
+    private double _base;
     private Node3D? _room;
+    private BakedSet? _set;
+    private readonly Func<double, double, double>? _ground;
+    private bool _grounded;
 
     public Camera3D Camera { get; } = new() { Far = 3000 };
 
@@ -39,10 +45,10 @@ public partial class CutsceneView : Node3D
 
     /// <param name="people">Draws the figures; the view feeds it every frame and empties it when it closes.</param>
     /// <param name="model">The game's own model of a prop, null where the film draws it itself.</param>
-    public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model)
+    public CutsceneView(CutsceneDef def, CutsceneSpot spot, CharacterRenderer people, Func<string, Node3D?> model, Func<double, double, double>? ground = null)
     {
+        _ground = ground;
         (_def, _spot, _people) = (def, spot, people);
-        _base = def.Set is null ? 0 : InteriorHeight;
         _seeds = def.Actors.Select(a => Seed(a.Id, a.Female)).ToArray();
         _choreography = new Choreography(def, _seeds.Select(s => people.Build(s)).ToArray());
         _stood = new (double, double)[def.Actors.Length];
@@ -59,6 +65,12 @@ public partial class CutsceneView : Node3D
             var shirt = new Color(def.Actors[i].Shirt);
             people.Dress(Cast + i, shirt, new Color(0.14f, 0.16f, 0.24f));
         }
+    }
+
+    /// <summary>The line this actor speaks sets their face until a moment after it (cutface.js).</summary>
+    public void Say(string? actor, string text, double until)
+    {
+        if (actor is not null && LineMood.Of(text) is { } face) _faces[actor] = (face, until + LineMood.Tail);
     }
 
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
@@ -104,6 +116,7 @@ public partial class CutsceneView : Node3D
             // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
             if (CharacterRenderer.FigureOf(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             _people.Watch(Cast + i, (float)pose.Gaze);
+            if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
         }
         _people.Draw(1, originX, originY, Camera, delta);
     }
@@ -163,6 +176,12 @@ public partial class CutsceneView : Node3D
     /// <param name="clear">Is there a free line in the world from a to b? Used to keep the camera out of buildings.</param>
     public void Show(double t, double originX, double originY, Func<double, double, double, double, bool>? clear)
     {
+        // asked at the first picture: by then the world around a far place has been loaded
+        if (!_grounded)
+        {
+            _base = FilmRules.Base(_def.Set is not null, InteriorHeight, _ground?.Invoke(_spot.X, _spot.Y) ?? 0);
+            _grounded = true;
+        }
         for (var i = 0; i < _props.Length; i++)
         {
             var pose = _choreography.Prop(i, t);
@@ -186,6 +205,7 @@ public partial class CutsceneView : Node3D
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_def.Set is not null) PlaceRoom(originX, originY);
+        _set?.Sink(_room!.ToLocal(at), _room.ToLocal(look));
         ClearSight(t, at, look, originX, originY);
         Lights(t, at, look);
         var towards = (at - look).Normalized();
@@ -249,6 +269,14 @@ public partial class CutsceneView : Node3D
     private void PlaceRoom(double originX, double originY)
     {
         var centre = Place(default, originX, originY);
+        // the room of the JavaScript game where there is one: its own floor, walls and furniture
+        if (_room is null && BakedSet.Of(_def.Set!) is { } set)
+        {
+            (_set, _room) = (set, set);
+            _room.Rotation = new Vector3(0, -(float)_spot.Facing, 0);
+            _room.Position = centre;
+            AddChild(_room);
+        }
         if (_room is null)
         {
             var floor = new Rect2(0, 0, 0, 0);

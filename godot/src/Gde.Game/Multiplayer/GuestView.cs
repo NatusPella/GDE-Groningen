@@ -67,6 +67,15 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return true;
     }
 
+    /// <summary>What somebody sits in as this guest sees it, for getting in and out.</summary>
+    public bool TryGetVehicleOf(PlayerId player, out GuestVehicle vehicle)
+    {
+        var found = TryFindVehicle((r, _, _) => r.SeatOf(player) >= 0, default, out vehicle);
+        if (found && client.View.TrySample(SectionKeys.Vehicles, vehicle.Id.Value, out _, out var to, out _))
+            vehicle = vehicle with { Seat = VehicleRecord.Read(to).SeatOf(player) };
+        return found;
+    }
+
     /// <summary>One fixed step of this guest at the wheel.</summary>
     internal void Predict(DriveCommand drive)
     {
@@ -192,8 +201,11 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         foreach (var id in _ids)
         {
             if (!TryPose(SectionKeys.Police, id, out var pose, out var rest)) continue;
-            rest.Byte();
-            if (new PlayerId(rest.I32()) == target) into.Add(new Gde.Game.Map.MapUnit(pose.Position.X, pose.Position.Y, pose.Heading));
+            var kind = (Gde.Police.PoliceUnitKind)rest.Byte();
+            if (new PlayerId(rest.I32()) != target) continue;
+            var sees = rest.Bool();
+            var range = rest.Bool() ? 0 : Gde.Game.Main.SightRange(kind);
+            into.Add(new Gde.Game.Map.MapUnit(pose.Position.X, pose.Position.Y, pose.Heading, kind, range, sees));
         }
     }
 
@@ -268,6 +280,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                 lights: damage | (driven ? VehicleLights.None : VehicleLights.Off)
                     | ((b.Lamps & 1) != 0 ? VehicleLights.HighBeam : VehicleLights.None)
                     | ((b.Lamps & 2) != 0 ? VehicleLights.Left | VehicleLights.Right : VehicleLights.None)
+                    | ((b.Lamps & 128) != 0 ? VehicleLights.Left : VehicleLights.None) | ((b.Lamps & 256) != 0 ? VehicleLights.Right : VehicleLights.None)
                     | ((b.Lamps & 4) != 0 ? VehicleLights.Braking : VehicleLights.None)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
                     | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));

@@ -5,6 +5,7 @@
   "economy.stars.3": "3 sterren",
   "economy.stars.4": "4 sterren",
   "economy.stars.5": "5 sterren",
+  "economy.no.shop": "De hofwinkel is dicht: je hebt Landbouw niveau 3 nodig en aardappelen, uien of fruit in de schuur.",
   "economy.career.allStarted": "De Duizendpoot",
   "economy.crop.aardappelen": "Aardappelen",
   "economy.crop.bieten": "Suikerbieten",
@@ -469,7 +470,7 @@
   "economy.trade.taxi.title4": "Stadsrijder",
   "economy.trade.taxi.title5": "Taxiheld",
   "economy.trade.taxi.title6": "Koning van de standplaats",
-  "economy.trade.trein.firstJob": "Reis één keer met de trein, rijd een dienst als machinist (stap bij de cabine in, druk {E} en dan {G}) en controleer vanaf niveau 3 kaartjes op het perron.",
+  "economy.trade.trein.firstJob": "Reis één keer met de trein, rijd een dienst als machinist (stap bij de cabine in, druk {E} en dan {action:service_start}) en controleer vanaf niveau 3 kaartjes op het perron.",
   "economy.trade.trein.name": "Spoor",
   "economy.trade.trein.title1": "Perronstaander",
   "economy.trade.trein.title2": "Vaste reiziger",
@@ -675,5 +676,6 @@
   "economy.machine.cultivator": "Cultivator",
   "economy.machine.spuit": "Veldspuit",
   "economy.reason.contract": "Contractbonus",
-  "economy.no.machine": "Dit kan alleen met je eigen werktuig"
+  "economy.no.machine": "Dit kan alleen met je eigen werktuig",
+  "economy.reason.freight": "Vracht"
 }

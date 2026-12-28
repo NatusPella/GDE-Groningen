@@ -11,6 +11,8 @@ public readonly record struct RunContext(double Delta, WorldPos Position, double
 public sealed record RunSetup(ActivityDefinition Definition, ActivityData Data, Difficulty Difficulty, int Option, ulong Seed, IActivityWorld World)
 {
     public PlayerId Starter { get; init; }
+    /// <summary>Padel club evening: the pair on the other side.</summary>
+    public PadelPair? Rival { get; init; }
     /// <summary>The starter's own time, medal and rival options; 1 in a contest, which runs on one clock.</summary>
     public double TimeFactor { get; init; } = 1;
     public double TargetFactor { get; init; } = Difficulties.Target(Difficulty);

@@ -1,3 +1,4 @@
+using Gde.Economy;
 using Gde.Moves;
 using Godot;
 
@@ -47,6 +48,13 @@ public partial class Main
         var frozen = Capturing || _room is { Open: true } || (_activities?.CapturesMovement ?? false);
         var (side, forward) = _manual && !frozen ? _input.Move() : default;
         if (_demo && !frozen) forward = 1;
+        // sitting stays put; the stick or a jump is getting up
+        if (_sitting)
+        {
+            _stance.Reset();
+            if (jump || side * side + forward * forward > 0.12) Send(new StandCommand(Me));
+            return;
+        }
         var length = Math.Min(1, Math.Sqrt(side * side + forward * forward));
         if (length < 0.05) length = 0;
         var angle = _cameraYaw + Math.Atan2(-side, forward) + Gde.Story.DrunkRules.Wander(Drunk, DrunkClock);
@@ -69,7 +77,7 @@ public partial class Main
             return;
         }
 
-        var body = _body ??= new WalkerBody(_session.World.Terrain!, _stance);
+        var body = _body ??= new WalkerBody(_session.World.Terrain!, _stance) { Props = _session.Breakables };
         // anything else may have moved the player: travel, a load, the hospital, an activity
         if (_bodyStale || body.X != _walkX || body.Y != _walkY || body.Z != _walkZ) body.Place(_walkX, _walkY, _walkZ);
         _bodyStale = false;

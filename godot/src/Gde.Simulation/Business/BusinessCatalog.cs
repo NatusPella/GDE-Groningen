@@ -28,7 +28,7 @@ public sealed record WagonUpgrade(string Id, int Price, string Name, string Desc
 public sealed record MenuItem(string Id, double Price, double Cost, double Heart, Dictionary<string, double> Goods, string Name,
     string? Needs = null, string? Recipe = null);
 public sealed record SpotDef(string Id, double Lat, double Lon, double Foot, double Weekday, double Weekend, string Profile, double Competition,
-    string Name, string? Event = null);
+    string Name, string? Event = null, string Cluster = "stad");
 public sealed record WagonRules(int Price, double ItemsPerCustomer, double SauceTicket, double BothRecipes, int StockMax, int RestockFee,
     int FleetPrice, double FleetStep, int MaxFleet, double FleetRefund, int MoveFee, double ShareCut, double Unattended, double Logistics,
     int WageBase, double WagePerSkill, int FarmStockMax, double FarmCreditPerKg, int BaseDemand, int PermitBase, int PermitDays,

@@ -110,7 +110,13 @@ public sealed class TrafficNetwork
     /// </summary>
     private bool[] LargestComponent(Access access)
     {
-        bool Open(int e) => (Edges[e].Access & access) != 0 && !Edges[e].AgainstOneWay;
+        bool Open(int e) => (Edges[e].Access & access) != 0 && !Edges[e].AgainstOneWay && !(access == Access.Car && InMonument(e));
+        // cars stay out of the monument areas (bikes may come)
+        bool InMonument(int e)
+        {
+            var (a, b) = (Nodes[Edges[e].From], Nodes[Edges[e].To]);
+            return Monuments.At((a.X + b.X) / 2, (a.Y + b.Y) / 2) is not null;
+        }
         var nodes = Nodes.Length;
         var outside = _leadsOut is null ? -1 : nodes;
         var count = _leadsOut is null ? nodes : nodes + 1;

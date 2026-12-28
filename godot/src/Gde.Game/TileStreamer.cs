@@ -348,7 +348,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     var reed = items.Where(i => i.Scale >= 1.55f).Select(i => i with { Scale = i.Scale / 2.3f }).ToArray();
                     if (reed.Length > 0) parts.Add(new Part(cells.Count, null, InstanceKind.Reed, reed));
                 }
-                else if (kind is not InstanceKind.Flowers) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
+                else if (kind is not InstanceKind.Flowers && !PropTable.Unseen(kind)) parts.Add(new Part(cells.Count, null, kind, items.ToArray()));
             }
             var centre = new Vector2((cell.X + 0.5f) * BakedTileFile.CellSize, (cell.Y + 0.5f) * BakedTileFile.CellSize);
             const float half = BakedTileFile.CellSize / 2f;
@@ -615,6 +615,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private static void Write(Span<float> into, Color data) => (into[0], into[1], into[2], into[3]) = (data.R, data.G, data.B, data.A);
 
     /// <summary>Boxes in which the city is not drawn: centre and axis (a), half length, half width, top and bottom (b).</summary>
+    /// <summary>No grass or shrubs in this box of the world; no size gives them back.</summary>
+    public void Bare(double x, double y, double halfWidth, double halfDepth) => _green.Hole(x, y, halfWidth, halfDepth);
+
     public void Cut(Vector4[] a, Vector4[] b, int count)
     {
         var surface = (ShaderMaterial)_surface;
@@ -636,6 +639,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         foreach (var kind in Enum.GetValues<InstanceKind>())
         {
+            if (PropTable.Unseen(kind)) continue;
             if (TreeSpecies.Of(kind) is not { } species) PropMesh(kind);
             else
             {

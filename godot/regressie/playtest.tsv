@@ -1,0 +1,59 @@
+punt	bron	oordeel	bewijs
+Film slaat over bij een enkele of vastgehouden toets; opening in een keer weg	#1341 #1551	REINTRODUCED	Opgelost op deze branch: Main.Input riep Skip() bij de eerste druk; nu SkipHold 0,7 s met verse druk, ook in CareerFilms; test PlaytestRegressionTests. Balk nog niet bekeken.
+Gast ziet niet dat een medespeler een wapen vasthoudt	#434	REINTRODUCED	Opgelost op deze branch: RemotePlayers toonde geen wapen; nu WeaponModels naast het lijf, weg in voertuig of neer. Schoten waren al zichtbaar (CombatView WeaponFired). Alleen gebouwd, nog niet bekeken.
+Fixes gesloten zonder beeld, dezelfde klacht komt terug	00-feedback-lessen 1; #883	at risk	Godot-port is grotendeels niet in beeld bekeken; elk 'solved' hieronder rust op code en tests, niet op een speelsessie.
+Verhaal niet te volgen zonder voorkennis; doel verschuift ongemerkt	#93 #987	at risk	Verhaaldata overgenomen uit de JavaScript-game (story.nl.json), dus dezelfde tekst; alleen een mens kan dit beoordelen.
+Doel is een titel in plaats van een opdracht; doel of marker ontbreekt	#120 #536 #1682	at risk	Staptips en kaartnummers staan op origin/godot/issues-verhaal (nog niet in integratie-5); niet doorgespeeld in beeld.
+Missiedoel niet te zien of niet leesbaar	#515	at risk	HUD-doelbalk en UI-schaal bestaan; tekst tot 200% staat op godot/issues-kaart; niet in beeld bekeken.
+Pop-in en haperingen bij laden in de stad	#1008 #1016 #534 #1354	at risk	StreamingTests en BudgetTests dekken budgetten; pop-in en fps niet gemeten in deze ronde.
+Enorme hangs van seconden, geheugen	#1534 #1713	at risk	FrameProbe aanwezig; niet gemeten.
+Z-fighting, flikkerende gebouwen	#917 #82	at risk	Meshes gebakken (ADR 0104); niet in beeld bekeken. Collisies/wereld bij andere agent.
+Cutscene: camera in muur of figuur, spreker niet in beeld, figuren in voertuigen	#149 #261 #861	at risk	FilmSight, CutsceneFit en FilmFramingTests groen; contactvellen niet bekeken. godot/films-3 (nog niet samengevoegd) herwerkt de films: opnieuw controleren na de merge, ook SkipHold in CutsceneDirector.
+Cutscene start terwijl je nog niet bij het doel bent	#1523	at risk	Stralen komen uit de verhaaldata; niet gespeeld.
+Escape werkt niet tijdens een film; twee keer Escape na vensterwissel	#1530 #1526	solved	Main.Input: pauze opent het menu ook tijdens een film; GameInput laat bij focusverlies alleen los, opent geen menu.
+Menu open draait de camera nog	#1519	solved	Camera alleen bij Captured muis; Hud zet de muis zichtbaar in het menu.
+Gesproken tekst gaat onder in muziek	00-feedback-lessen 4	solved	Mix.MusicDuck op muziek- en scorebus; niveaus niet beluisterd.
+Dempknop zonder uitleg, geen geluid en niet weten waarom	#434 #435	at risk	SettingsPage toont een melding bij gedempt of volume 0; geen aanduiding op de HUD gevonden. Niet bekeken.
+Radio niet uit te zetten; zender niet onthouden bij instappen	#515 #1518	solved	RadioModel: voorbij de laatste zender is uit; keuze blijft bewaard (AudioDirector.Radio).
+Toeter te hard, remgeluid te lang, stemmen te hard	#515 #1528 #434	at risk	Piep volgt de slip en dooft in 0,05 s (AudioDirector.Vehicle); niveaus niet te beoordelen zonder luisteren.
+Ruis en audio-glitches	#1021	at risk	Niet beluisterd.
+Ruwe {ACCOLADES} of verkeerde toets in tekst	#1257 #152	solved	Glyphs.Expand vult {action:..} en {E}; RulesTextKeyTests en InputTests groen. {a}/{b}/{w} in barks.flavourlines wordt nergens in src gebruikt.
+Toetshints en plaatjes ontbreken bij controller	#1551	solved	Glyphs volgt het apparaat; skip-hint toont de toets en nu 'vasthouden om over te slaan'.
+Te veel pop-ups, overlap, afgekapt op 720p	#1552 #1012 #294	at risk	BigMomentQueue en HUD-wachtrij aanwezig; geen beeld op 720p of UI 1,5 gemaakt.
+Focus niet zichtbaar in hoofd- en pauzemenu (toetsenbord, controller)	#1547	solved	PauseMenu.Primary en FollowFocus, MenuAidTests; niet bekeken.
+Kaart met controller navigeert knoppen in plaats van te pannen	#1545	solved	MapScreen: linkerstick pant, rechterstick zoomt.
+Kaart: waypoint landt niet waar je klikt, route door gebouwen	#445 #515 #119	solved	SetWaypoint op de geklikte plek, route over NavGraph (RouteTests, MapUiTests).
+Kaart: onduidelijke activiteitstypen, fog, lagen	#1720 #423	at risk	Kaart in lagen staat op godot/issues-kaart, nog niet in integratie-5.
+Cheat activeert bij lezen of zit verstopt	#161 #435	solved	CheatPages: alleen een expliciete keuze; wereldcheat gaat als stemming.
+Missie niet te annuleren	#390	solved	LeaveMission in het menu (Main.Actions).
+Activiteit of klus niet te stoppen	#437	solved	minigame_quit en sidejobsui.confirm_quit.
+Melding waarom iets niet mag komt te laat	#435	solved	Refused en VehicleRefused worden direct getoond; niet bekeken.
+Afsluiten ontbreekt in het hoofdmenu	#435 #438	solved	Stoppen op LoadingScreen/titel en in PauseMenu.
+Padel: tweede potje geblokkeerd zonder uitleg	#1546	not applicable	Geen cooldown op padelbanen in de port (alleen slagcooldown in PadelArena).
+Soepbezorging: niet weten of je het goed doet	#1544	at risk	SoupRules en een melding bij morsen; een soepmeter met woord (missiefeedback) is niet aantoonbaar aangesloten en niet bekeken.
+Stuntavond trekt punten af	#392	solved	StoryWorld.Stunt telt alleen op.
+Politie reageert op een zwaai; rakelings telt geparkeerde auto's	#1356 #1347	solved	Geen overtreding op GreetCommand; NearMiss alleen tegen rijdend verkeer (RoadRageSystem).
+Politie: onverwachte achtervolging, te zwaar bij M02, te makkelijk op 5 sterren	#391 #306 #436	at risk	PoliceTests (24) groen; balans niet gespeeld.
+Spullen niet te eten	#518	solved	EatCommand in BagPages en BagViews.
+Kledingwinkel: niets te kopen	#1525	solved	Kledingschermen en WardrobeTests; niet bekeken.
+Katten en honden niet te aaien	#438	solved	GuestStrokesAnAnimalAtTheirFeet.
+Doodgaan zonder visuele feedback	#436	at risk	Neer- en arrestatiescherm aanwezig; rode rand en zwaar ademen niet aangetoond.
+Sms'jes komen veel te laat	#171	not applicable	Berichten worden direct door gebeurtenissen gepubliceerd; geen vertraagde wachtrij met verouderde meldingen gevonden.
+Reis overslaan met een enkele druk	#1551	at risk	Main.Actions: meerijden slaat bij een druk over (geen missieverlies); niet aangepast.
+Ondertitelscene zonder film gaat in een druk helemaal weg	#1341	at risk	Dialogue.Skip beeindigt de hele scene bij een druk op Enter; niet aangepast, keuze voor eigenaar (per regel of vasthouden).
+Menu of kaart van een speler bevriest de anderen	#388 #434	solved	Main.Modules: pauze alleen als niet Online.
+Gast kan niet in een voertuig stappen of wordt meegesleept	#388 #434	solved	EnterVehicle met stoel over het net; GuestTakesACarFromTheTraffic.
+Gast ziet geen missie, filmpje of marker en kan niets starten	#434 #279 #368	solved	StorySection, SceneCued per speler, StoryGroupTests en GuestStoryTests; niet met twee vensters bekeken.
+Schokkerig bewegen bij de gast	#434	at risk	SnapshotView interpoleert; niet live gemeten.
+Passagiers en medespelers onzichtbaar in voertuig	#434	solved	RemotePlayers tekent ze als inzittende, RiderTests; niet bekeken.
+Politie zit alleen achter de host aan	#434	solved	Gezocht-niveau per PlayerId (PoliceSystem).
+Kicken en startknop alleen voor de host	#434 #642	solved	Stemming: NetVoteTests.KickNeedsTheOthersAndHasACooldown.
+Verbinding: host valt weg, vergeten gasten	#1059 #274	solved	NetHandoverTests en NetSeatTests.
+Onzichtbare muren, door de grond bij sluis of perron	#533 #1348 #515	at risk	Botsingen: andere agent, hier niet gecontroleerd.
+Trein door speler of auto, treinen door elkaar, te snel	#1558 #1348 #436	at risk	Botsingen: andere agent, hier niet gecontroleerd.
+Wielen draaien verkeerd, minimap, bochten van NPC's, gelede bus	#436 #515 #1336	at risk	Rijden/wielen: andere agent.
+Animaties, gezichten, voorwerp in de hand, staat-overgangen	#1520 #1532 #1311 #1351	at risk	Animaties/gezichten: andere agent.
+Nieuw spel en opening samen: groep ziet de openingsscenes niet	#1711 #986	at risk	Nieuw-spel-flow: andere agent.
+Voortgang weg of dubbel, oude save	#429 #562 #517 #212	at risk	Opslaan: andere agent.
+Open buglabel: platteland kaal, werktuigen, flats binnen, deuranimaties	#1884 #1885 #1556 #1533	at risk	Treffers voor de buglijst-agent; #1533 deels op godot/issues-zitten, decor op godot/rest-decor.
+Verzonnen namen, alleen Nederlands, geen 'de Grunn'	00-feedback-lessen 13	solved	RulesContentTests groen; zoekslag in text/ zonder treffers.

@@ -25,7 +25,7 @@ public partial class Main
     private Banter _banter = null!;
     private ContextTalk _context = null!;
     private Dictionary<string, double> _heard = [];
-    private readonly HashSet<string> _seenPlaces = [];
+    private readonly HashSet<string> _seenPlaces = [], _seenLines = [];
     private Action<SpokenLine> _speak = null!;
     private double _banterLeft, _nearCheck, _fastFor, _hourWas = -1;
     private int _starsWas, _farStage = -1, _shift = -1;
@@ -122,6 +122,10 @@ public partial class Main
             _banter.Near(place.Name);
             if (distance <= LandmarkLineReach && _seenPlaces.Add(place.Name))
                 _context.Say("placelines.landmark-lines." + Slug(place.Name), _speak);
+            // hero buildings and offices carry a written line of their own
+            var line = "places.line." + Slug(place.Name);
+            if (distance <= LandmarkLineReach && _texts[new TextKey(line)] is var told && told != line && _seenLines.Add(place.Name))
+                _hud?.SayText(told);
         }
     }
 

@@ -43,6 +43,61 @@ public static class MapUiTests
     }
 
     [Test]
+    public static void ShopsAndPlacesToEatOnlyShowInTheStreet()
+    {
+        var sites = new SiteIndex([new Site(SiteKind.Eatery, "", null, 0, 0), new Site(SiteKind.Shop, "kleding", null, 10, 0), new Site(SiteKind.Hospital, "", null, 20, 0)]);
+        var into = new int[8];
+        int Count(int tier) => MapLegend.Query(sites, -100, -100, 100, 100, tier, _ => true, false, into);
+        Check.Equal(1, Count(3));
+        Check.Equal(3, Count(4));
+        Check.That(!new LayerChoice().On("klussen") && new LayerChoice().On("alleenBelangrijk"), "quiet map by default");
+    }
+
+    [Test]
+    public static void AViewpointAndSharingFillTheMapAndAnOldSaveComesAlong()
+    {
+        var map = new Gde.Atlas.MapSystem();
+        var (one, two) = (new Gde.Core.PlayerId(1), new Gde.Core.PlayerId(2));
+        var sim = new Gde.Core.Simulation();
+        sim.Add(map);
+        sim.Join(one, "a").Position = new Gde.Core.WorldPos(1000, 1000);
+        sim.Join(two, "b");
+        var old = new Gde.Atlas.FogMask();
+        old.Reveal(5000, 5000, 200);
+        var saved = new System.Text.Json.Nodes.JsonObject
+        {
+            ["x0"] = Gde.Atlas.FogMask.X0, ["y0"] = Gde.Atlas.FogMask.Y0, ["res"] = Gde.Atlas.FogMask.Res,
+            ["w"] = Gde.Atlas.FogMask.Width, ["h"] = Gde.Atlas.FogMask.Height, ["rle"] = old.Encode(),
+        };
+        Check.That(map.Import(one, saved), "the old map comes along");
+        Check.That(map.Fog(one)!.IsRevealed(5000, 5000), "old cells");
+        Check.That(!map.Import(one, null), "no map, nothing");
+    }
+
+    [Test]
+    public static void AfterAWeekAwayTheControlsComeOnce()
+    {
+        var hints = new Gde.Ui.Hints(() => "", _ => { });
+        hints.Started(100, 106);
+        hints.Update(5, null, false);
+        Check.That(hints.Current is null, "six days");
+        hints.Started(100, 107);
+        hints.Update(5, null, false);
+        Check.Equal("terug", hints.Current);
+        hints.Update(60, null, false);
+        Check.That(hints.Current is null, "goes away");
+    }
+
+    [Test]
+    public static void ConeFacesTheWayTheUnitLooks()
+    {
+        var cone = new Gde.World.Point[Gde.Atlas.SightCones.Points];
+        Check.That(Gde.Atlas.SightCones.Outline(0, 0, 0, 55, cone), "cone");
+        Check.That(cone.Skip(1).All(p => p.X > 40 && Math.Abs(p.Y) < 36), "points east");
+        Check.That(!Gde.Atlas.SightCones.Outline(0, 0, 0, 0, cone), "nothing to see");
+    }
+
+    [Test]
     public static void SearchIgnoresAccentsAndPutsTheStartFirst()
     {
         SearchEntry[] entries =

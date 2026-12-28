@@ -15,7 +15,7 @@ public partial class Main
         var list = new Business.SheetList(pages);
         list.Command += command =>
         {
-            Send(command);
+            Choose(command);
             OnDifficulty(command);
         };
         return list;

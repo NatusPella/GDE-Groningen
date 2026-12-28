@@ -20,6 +20,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     private readonly List<Vehicle> _vehicles = [];
     private long _nextId = 1;
+    // parked cars that left the street, to be parked again as new ones
+    private readonly List<Vehicle> _spare = [];
+    private const int Spares = 128;
 
     public string Key => "vehicles";
     public VehicleCatalog Catalog => catalog;
@@ -27,11 +30,38 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
 
     public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false)
     {
-        var v = new Vehicle(new EntityId(_nextId++), catalog[specId]) { X = x, Y = y, Heading = heading, Foreign = foreign, Street = foreign };
+        var v = Make(new EntityId(_nextId++), catalog[specId]);
+        (v.X, v.Y, v.Heading, v.Foreign, v.Street) = (x, y, heading, foreign, foreign);
         v.Z = world.GroundHeight(x, y);
         _vehicles.Add(v);
         AddRear(v);
         return v;
+    }
+
+    private Vehicle Make(EntityId id, VehicleSpec spec)
+    {
+        for (var i = _spare.Count - 1; i >= 0; i--)
+        {
+            var spare = _spare[i];
+            if (spare.Occupants.Length != spec.Seats) continue;
+            _spare.RemoveAt(i);
+            spare.Reuse(id, spec);
+            return spare;
+        }
+        return new Vehicle(id, spec);
+    }
+
+    /// <summary>
+    /// <see cref="Remove"/> for a vehicle nobody is near and nobody holds: the object is used again for a later one.
+    /// Whoever keeps a vehicle keeps its id, not the object.
+    /// </summary>
+    internal void Retire(EntityId id)
+    {
+        if (Find(id) is not { } v) return;
+        var rear = v.Towing is { } towed && Find(towed) is { } trailer && trailer.Spec.Id == v.Spec.Rear ? trailer : null;
+        Remove(id);
+        if (_spare.Count < Spares) _spare.Add(v);
+        if (rear is not null && _spare.Count < Spares) _spare.Add(rear);
     }
 
     // the rear of an articulated bus is a trailer that cannot come off (game/js/vehicle/trailer.js)
@@ -145,6 +175,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         if (happened is Gde.Activities.ActivityRestarted again) Replace(again, context);
         if (happened is VehicleStruck struck) Shot(struck, context);
+        if (happened is VehicleDoused doused) Douse(doused.Vehicle);
+        if (happened is Explosion blast) Blasted(blast, context);
         if (happened is Gde.Police.PoliceShotHit bullet && VehicleOf(bullet.Player) is { } hit)
             Shot(new VehicleStruck(bullet.Player, hit.Id, bullet.Damage * Gde.Police.PoliceRules.ShotVehicleScale), context);
         if (happened is Gde.Police.PoliceRam ram) Rammed(ram, context);
@@ -168,6 +200,36 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (Find(struck.Vehicle) is not { Wrecked: false } v || struck.Damage <= 0) return;
         v.Health = Math.Max(0, v.Health - struck.Damage);
         if (v.Health <= 0) Wreck(v, context);
+    }
+
+    private const int DouseHits = 28;
+
+    // throwables.js: the pistol holds the fire off, and after enough water it is out
+    private void Douse(EntityId id)
+    {
+        if (Find(id) is not { Wrecked: false, Disabled: true } v) return;
+        v.BurnLeft += 0.3;
+        if (++v.Doused < DouseHits) return;
+        (v.Disabled, v.Doused, v.Health) = (false, 0, 38);
+    }
+
+    // carbide and fireworks near the ground batter and shove what stands around (throwables.js explode)
+    private void Blasted(Explosion blast, SimContext context)
+    {
+        if (!blast.Carbid && blast.Where.Height >= 3.5) return;
+        var scale = blast.Carbid ? 1.15 : 0.42;
+        var reach = 9 * scale;
+        foreach (var v in Vehicles)
+        {
+            if (v.Wrecked || v.Sink != SinkPhase.None || v.Spec.Family == VehicleFamily.Boat) continue;
+            double dx = v.X - blast.Where.X, dy = v.Y - blast.Where.Y, d = Math.Sqrt(dx * dx + dy * dy);
+            if (d > reach) continue;
+            var k = 1 - d / reach;
+            if (d > 0.1) { v.DriftX += dx / d * 4 * k; v.DriftY += dy / d * 4 * k; }
+            if (v.Disabled) { v.BurnLeft -= 6 * k; continue; }
+            v.Health = Math.Max(0, v.Health - 90 * k * scale);
+            if (v.Health <= 0) Wreck(v, context);
+        }
     }
 
     private static void Refuse(PlayerId player, string reason, SimContext context) =>
@@ -257,6 +319,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             if (Find(current) is { } towed) { towed.TowedBy = null; towed.Spin = towed.Speed = 0; }
             v.Towing = null;
+            // the little flat cart of a quad or tractor goes back where it came from
+            if (CarriesCart(v) && Find(current)?.Spec.Id == Cart) Remove(current);
             return;
         }
         var (hx, hy) = HitchPoint(v);
@@ -270,8 +334,13 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
             Follow(v, t, 0);
             return;
         }
-        Refuse(id, "no_trailer", context);
+        // a quad or a tractor gets a small flat cart of its own (game/js/aanhangerkoppel.js)
+        if (CarriesCart(v)) Couple(v, Spawn(Cart, v.X, v.Y, v.Heading));
+        else Refuse(id, "no_trailer", context);
     }
+
+    private const string Cart = "bagagekar";
+    private static bool CarriesCart(Vehicle v) => v.Spec.Id == "quad" || v.Spec.Id.StartsWith("trekker", StringComparison.Ordinal) && v.Spec.Id != "trekkerlimo";
 
     private static (double X, double Y) HitchPoint(Vehicle v)
     {

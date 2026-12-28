@@ -191,6 +191,81 @@ public static class BusinessTests
     }
 
     [Test]
+    public static void HelpingTheNeighbourhoodMakesRegulars()
+    {
+        var w = new World(One);
+        w.Give(One, 100000);
+        w.Happen(new WagonGranted(One));
+        w.Do(new BuyPermitCommand(One, "park"));
+        w.Do(new PlaceWagonCommand(One, 0, "park"));
+        var before = w.Money(One);
+        w.Do(new HelpNeighbourhoodCommand(One, "park", "buurthuis"));
+        w.Do(new HelpNeighbourhoodCommand(One, "park", "buurthuis"));
+        Check.Equal(250L, before - w.Money(One), "once per rest period");
+        Check.Equal(8.0, w.Business.Wagons.Of(One)!.LoyalAt("park"));
+        w.Do(new RestockWagonCommand(One));
+        w.Day();
+        var live = w.Business.Wagons.Of(One)!;
+        Check.That(live.Satisfaction != 60 && live.Goodwill is > 0 and < 6, "the day counts: satisfaction moves, goodwill fades");
+        var loaded = w.Reload().Business.Wagons.Of(One)!;
+        Check.Equal((live.LoyalAt("park"), live.Goodwill, live.Satisfaction), (loaded.LoyalAt("park"), loaded.Goodwill, loaded.Satisfaction), "from the save");
+    }
+
+    [Test]
+    public static void JelleTricksNeedAnswersAndAlliesWinDisputes()
+    {
+        var texts = new[] { "business", "businessui" }.SelectMany(n => JsonSerializer.Deserialize<Dictionary<string, string>>(
+            File.ReadAllText(Path.Combine(RulesSource.Godot, "text", n + ".nl.json")))!).ToDictionary(p => p.Key, p => p.Value);
+        foreach (var kind in new[] { "storing", "pech", "recensie", "oorlog", "overkoop", "vergunning", "bod" })
+        {
+            foreach (var (id, _) in SnackWagonSystem.ChoicesOf(kind))
+                Check.That(texts.ContainsKey("businessui.rival." + id), "choice " + id);
+            if (kind == "bod") continue;
+            for (var i = 1; i <= 2; i++) Check.That(texts.ContainsKey($"business.rival.quote.{kind}.{i}"), "quote " + kind);
+            for (var act = 1; act <= 5; act++) Check.That(texts.ContainsKey($"business.rival.crew.{act}.{kind}"), "crew " + act + kind);
+        }
+
+        var w = new World(One, Two);
+        var wagons = w.Business.Wagons;
+        w.Give(One, 200_000);
+        w.Do(new BuyWagonCommand(One));
+        w.Do(new BuyPermitCommand(One, "park"));
+        w.Do(new PlaceWagonCommand(One, 0, "park"));
+        w.Do(new RestockWagonCommand(One));
+        var trick = false;
+        var bid = false;
+        for (var day = 0; day < 90; day++)
+        {
+            w.Day();
+            var move = wagons.Of(One)!.Move;
+            if (move is null) continue;
+            trick |= move.Kind != "bod";
+            bid |= move.Kind == "bod";
+            if (move.Kind == "vergunning") w.Do(new AnswerRivalCommand(One, "beroep"));
+            else w.Do(new AnswerRivalCommand(One, SnackWagonSystem.ChoicesOf(move.Kind)[^1].Id));
+            Check.That(wagons.Of(One)!.Move is null, "answered " + move.Kind);
+            if (wagons.Of(One)!.StockDays < 2) w.Do(new RestockWagonCommand(One));
+        }
+        Check.That(trick && bid, $"a trick {trick} and a bid {bid} in ninety days");
+        Check.That(wagons.RivalCount(One) > 4, "Us Mem grows");
+        Check.That(wagons.Of(Two) is null && wagons.RivalCount(Two) == 4, "every player an own Us Mem");
+
+        w.Do(new AnswerRivalCommand(One, "bondgenoten"));
+        Check.Equal(0, wagons.Allies(One).Count, "no allies yet");
+        for (var i = 0; i < 3; i++)
+            w.Do(new HelpNeighbourhoodCommand(One, "park", new[] { "buurthuis", "schoonmaak", "avond" }[i]));
+        if (wagons.Of(One)!.Spots.ContainsKey("park")) Check.That(wagons.Allies(One).Contains("stad"), "three helps make an ally");
+
+        var alone = SnackWagonSystem.Judge(20, 20, 0, false, 50, 60, false, 5, "park");
+        var helped = SnackWagonSystem.Judge(20, 20, 3, true, 50, 60, false, 5, "park");
+        Check.That(!alone.Win && helped.Win, $"allies turn the dispute ({alone.Yours:0} and {helped.Yours:0} against {alone.His:0})");
+
+        var live = wagons.Of(One)!;
+        var loaded = w.Reload().Business.Wagons;
+        Check.Equal((wagons.RivalCount(One), live.RivalRep, live.DisputesWon, live.Move?.Kind), (loaded.RivalCount(One), loaded.Of(One)!.RivalRep, loaded.Of(One)!.DisputesWon, loaded.Of(One)!.Move?.Kind), "from the save");
+    }
+
+    [Test]
     public static void SnackWagonSellsAndStaffedWagonsEarn()
     {
         var w = new World(One, Two);

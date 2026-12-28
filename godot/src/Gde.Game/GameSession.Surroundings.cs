@@ -20,6 +20,8 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
     // a query takes the tiles around its own point, and the street asks for spots up to a few hundred metres off
     private const double PrefetchReach = 1300;
     private readonly WorldPos[] _keep = new WorldPos[64];
+    private readonly WorldPos[] _ahead = new WorldPos[64];
+    private int _aheadCount;
 
     /// <summary>Reads the terrain around the players before a query needs it, on workers.</summary>
     private void StreamTerrain()
@@ -27,13 +29,15 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
         var terrain = World.Terrain!;
         terrain.TakeRequested();
         var players = Simulation.Players;
+        _aheadCount = Destinations();
+        var ahead = _ahead.AsSpan(0, _aheadCount);
         // the whole province does not fit: what nobody is near any more goes, and is read again when needed
         if (terrain.LoadedTiles > KeptTiles && Simulation.TickCount % 300 == 0)
         {
             var near = 0;
             for (var p = 0; p < players.Count && near < _keep.Length; p++)
                 if (players[p].Connected) _keep[near++] = players[p].Position;
-            if (near > 0) terrain.Trim(_keep.AsSpan(0, near));
+            if (near > 0) terrain.Trim(_keep.AsSpan(0, near), blocks: ahead);
         }
         // first the tile everybody stands on, then those around it
         for (var ring = 0; ring <= 1; ring++)
@@ -41,6 +45,18 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
         {
             if (!players[p].Connected) continue;
             var (i, j) = TerrainWorld.TileOf(players[p].Position.X, players[p].Position.Y);
+            for (var a = i - ring; a <= i + ring; a++)
+            for (var b = j - ring; b <= j + ring; b++)
+            {
+                if (terrain.Requested >= TerrainReads) return;
+                terrain.Request(a, b);
+            }
+        }
+        // where somebody may be put from one tick to the next: the ticks there must not have to read
+        for (var ring = 0; ring <= 1; ring++)
+        foreach (var to in ahead)
+        {
+            var (i, j) = TerrainWorld.TileOf(to.X, to.Y);
             for (var a = i - ring; a <= i + ring; a++)
             for (var b = j - ring; b <= j + ring; b++)
             {
@@ -62,6 +78,45 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
             }
             if (Simulation.TickCount % 30 == 0) Craft.Berths.Prefetch(terrain, at);
         }
+    }
+
+    /// <summary>
+    /// The far places the game already knows somebody may jump to, into <see cref="_ahead"/>: the end of a journey, the
+    /// hospital of who is down, the next places of a mission (or the start of the next one) and the field that is worked
+    /// from anywhere. Only reading ahead: a query still waits for its tile, so no answer depends on it.
+    /// </summary>
+    private int Destinations()
+    {
+        var count = 0;
+        var players = Simulation.Players;
+        // four a player at most, and the field
+        for (var p = 0; p < players.Count && count < _ahead.Length - 4; p++)
+        {
+            if (!players[p].Connected) continue;
+            var id = players[p].Id;
+            if (Journeys.DestinationOf(id) is { } end) _ahead[count++] = end;
+            if (Combat.IsDowned(id)) _ahead[count++] = CombatSurroundings.Hospital(players[p].Position);
+            if ((Story.MissionOf(id) ?? Story.ActivityOf(id)) is { } run)
+            {
+                // the next two stages that have a place: a stage without one may be over at once
+                var stages = run.Step.Stages;
+                for (int k = run.Stage, found = 0; k < stages.Length && found < 2; k++)
+                {
+                    var stage = stages[k];
+                    if (stage.At is { } area) _ahead[count++] = new WorldPos(area.X, area.Y);
+                    else if (stage.Points.Length > 0)
+                    {
+                        var point = stage.Points[k == run.Stage ? Math.Clamp(run.Count, 0, stage.Points.Length - 1) : 0];
+                        _ahead[count++] = new WorldPos(point.X, point.Y);
+                    }
+                    else continue;
+                    found++;
+                }
+            }
+            else if (Story.CurrentStep(id)?.Start is { } start) _ahead[count++] = new WorldPos(start.X, start.Y);
+        }
+        if (count > 0) _ahead[count++] = new WorldPos(StartFieldX, StartFieldY);
+        return count;
     }
 
     /// <summary>
@@ -172,6 +227,13 @@ public sealed partial class GameSession : IProgressSurroundings, ICountrysideEnv
             if (crossing.Boom > 0.9 && Math.Abs(crossing.Site.X - position.X) < 20 && Math.Abs(crossing.Site.Y - position.Y) < 20) return true;
         }
         return false;
+    }
+
+    int ICountrysideSurroundings.CopyDestinations(Span<WorldPos> buffer)
+    {
+        var n = Math.Min(_aheadCount, buffer.Length);
+        _ahead.AsSpan(0, n).CopyTo(buffer);
+        return n;
     }
 
     double ICountrysideEnvironment.Hour => Clock.Hour;

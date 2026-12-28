@@ -97,7 +97,8 @@ public partial class Main
 
     private bool Held(string action) => _manual && !Capturing && _input.Held(action);
 
-    private double Drunk => _session.StoryWorld.DrunkOf(Me);
+    private double _drunkShare = 1;
+    private double Drunk => _session.StoryWorld.DrunkOf(Me) * _drunkShare;
     private static double DrunkClock => Time.GetTicksMsec() / 1000.0;
 
     /// <summary>Throttle, steer and handbrake of this player; --demo holds the throttle.</summary>
@@ -109,12 +110,13 @@ public partial class Main
     }
 
     /// <summary>A screen has the keys: the game must not read movement.</summary>
-    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Filming ?? false) || (_credits?.Playing ?? false);
+    private bool Capturing => (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false) || (_counter?.IsOpen ?? false) || _rebind is not null || (_photo?.Active ?? false) || (_director?.Locks ?? false) || (_credits?.Playing ?? false) || _room is { Open: true };
 
     private void Simulate(double delta)
     {
         _accumulator = Math.Min(_accumulator + delta, 0.25);
-        while (_accumulator >= Simulation.TickSeconds)
+        // a jump within a tick stops the ticks: the next ones wait behind the loading screen
+        while (_ready && _accumulator >= Simulation.TickSeconds)
         {
             _accumulator -= Simulation.TickSeconds;
             Steer();
@@ -145,7 +147,7 @@ public partial class Main
             var (throttle, steer, brake) = Driving();
             var (arm, bucket) = LoaderKeys(MyVehicle.Spec.Id);
             if (Math.Abs(MyVehicle.Speed) >= 1) steer = Math.Clamp(steer + Gde.Story.DrunkRules.Sway(Drunk, DrunkClock), -1, 1);
-            Send(Drive(MyVehicle.Spec.Family, HeldThrottle(throttle, brake), steer, brake, arm, bucket));
+            Send(Drive(MyVehicle.Spec.Family, DoorsShut(MyVehicle.Id.Value, HeldThrottle(throttle, brake), MyVehicle.Speed), steer, brake, arm, bucket));
         }
         else if (!Carried)
             Send(new MoveCommand(Me, Focus with { Height = FocusZ + _stance.Height }, Math.PI / 2 - _heading));
@@ -193,6 +195,8 @@ public partial class Main
         _heading += Math.IEEERemainder(target - _heading, Math.Tau) * Math.Min(1, delta * 6);
     }
 
+    private bool _snapCamera;
+
     private Vector3 Scene(double x, double y, double height) => new((float)(x - _originX), (float)height, (float)(y - _originY));
 
     private void PlaceCamera(double delta)
@@ -201,7 +205,8 @@ public partial class Main
         if (!_driving) _walker.Position = Scene(_walkX, _walkY, _walkZ + _stance.Height);
         if (_director?.Filming ?? false) return;
         if (TestCamera()) return;
-        if (_craft?.Camera(_camera, delta, _originX, _originY) ?? false) return;
+        if (!_driving && _storyRoom.Camera(_camera, new WorldPos(_walkX, _walkY), _cameraYaw, _originX, _originY)) return;
+        if (!InCabin && (_craft?.Camera(_camera, delta, _originX, _originY) ?? false)) return;
         var fov = _fov + (_driving ? (float)(Handling.SpeedFov(_speed, _options) + _lean.Fov) : 0);
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
@@ -214,14 +219,22 @@ public partial class Main
         }
         if (EyeCamera()) return;
         var yaw = ViewYaw;
-        var cut = TurnedRound();
+        var cut = TurnedRound() | _snapCamera;
+        _snapCamera = false;
         var body = _driving ? _car.Position : _walker.Position;
         var rig = OnTrain || OnBus || OnJourney ? new FollowRig(14, 1.2, 0)
             : _driving && MyVehicle is { } own ? FollowRig.Of(own.Spec, Models.Mesh(own.Spec).GetAabb().End.Y) : FollowRig.Foot;
         var pitch = _manual ? _cameraPitch : FollowRig.DefaultPitch;
         var back = new Vector3((float)(-Math.Sin(yaw) * Math.Cos(pitch)), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * Math.Cos(pitch)));
         var pivot = body + Vector3.Up * (float)rig.Eye;
-        var wanted = pivot + back * (float)(rig.Radius * _options.CameraDistance);
+        var arm = rig.Radius * _options.CameraDistance;
+        if (_sitting && _seat is { } sat)
+        {
+            var (longest, lift) = Gde.Interiors.SitCamera.Of(sat.Kind);
+            arm = Math.Min(arm, longest);
+            pivot += Vector3.Up * (float)lift;
+        }
+        var wanted = pivot + back * (float)arm;
         // looking back is rigid: a lagging camera would trail the car and look forward again
         var eased = _ready && !cut && !LookingBack ? _camera.Position.Lerp(wanted, (float)Math.Min(1, delta * 8)) : wanted;
         _camera.Position = Unblocked(pivot, eased);
@@ -244,14 +257,19 @@ public partial class Main
         if (_servicesView is not null) _camera.Position += _servicesView.CameraShake() * _shake;
     }
 
+    private bool _land;
+
     /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the loading screen.</summary>
     private void Relocate(WorldPos to)
     {
         if (MyVehicle is not null) Send(new ExitVehicle(Me));
         _driving = _seated = false;
         _speed = 0;
-        (_walkX, _walkY, _walkZ) = (to.X, to.Y, _session.World.GroundHeight(to.X, to.Y));
+        // the height of the ground is asked once it is in: asking now would read it on this thread
+        (_walkX, _walkY, _walkZ) = (to.X, to.Y, to.Height);
+        _land = true;
         _ready = false;
+        _room?.Abort();
         _hud?.Jumped();
     }
 
@@ -281,6 +299,7 @@ public partial class Main
         _speed = 0;
         _cameraYaw = _heading;
         _director?.Reset();
+        _room?.Abort();
         _nav?.AfterLoad();
         _combat?.Reset();
         _retry = null;
@@ -288,6 +307,7 @@ public partial class Main
         // the simulation does not save how angry drivers may get: tell it again
         _rageTold = default;
         // the world around the new place loads behind the loading screen
+        _land = false;
         _ready = false;
         // a save of another seat: the screens are built for that one, after this click is done
         if (Me != _screenPlayer) Callable.From(RebindScreenToMe).CallDeferred();

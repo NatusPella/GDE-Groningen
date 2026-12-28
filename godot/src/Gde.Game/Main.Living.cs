@@ -3,6 +3,8 @@ using Gde.Combat;
 using Gde.Core;
 using Gde.Economy;
 using Gde.Game.Living;
+using Gde.Interiors;
+using Godot;
 using Gde.Places;
 
 namespace Gde.Game;
@@ -10,7 +12,7 @@ namespace Gde.Game;
 /// <summary>The housing board, life at home, the extra counters, the looks workshop and sitting down.</summary>
 public partial class Main
 {
-    private const double CounterReach = 4, BenchReach = 1.7;
+    private const double CounterReach = 4;
 
     private readonly BenchIndex _benches = new();
     private HousingPages _housingPages = null!;
@@ -18,6 +20,9 @@ public partial class Main
     private CounterPages _counterPages = null!;
     private LookPages _lookPages = null!;
     private bool _sitting;
+    // where to stand up again, how one sits, and the seat this player asked for
+    private (double X, double Y) _stoodAt;
+    private (double Heading, double Height, SeatKind Kind)? _seat, _asked;
 
     private void SetupLiving()
     {
@@ -45,9 +50,9 @@ public partial class Main
         Godot.Callable.From(() => { _barberPages.Send = _clothesPages.Send = Send; }).CallDeferred();
         _homePages!.Extras = () => Open(_homeExtraPages);
         _homePages.Board = () => Open(_housingPages);
-        _room!.Layout = player =>
+        _room!.Layout = (player, own) =>
         {
-            var id = _session.HomeLife.PlanId(player, _session.Profile.HomeOf(player));
+            var id = own ?? _session.HomeLife.FlatPlanId(player, _session.Profile.HomeOf(player));
             var palette = _session.HomeData.Start(_session.Profile.HomeOf(player)).Palette;
             return (id, _session.HomeData.Plans[id], _session.HomeData.Palettes[palette]);
         };
@@ -75,9 +80,20 @@ public partial class Main
         }
         if (places.Sites.Nearest(SiteSet.Of(SiteKind.Eatery), at.X, at.Y, CounterReach) >= 0)
             return (T("living.eatery.order"), () => Send(new OrderDrinkCommand(Me)));
-        if (_benches.Nearest(at.X, at.Y, BenchReach) is { } bench)
-            return (T("living.sit.down"), () => Send(new SitCommand(Me, bench.X, bench.Y)));
+        if (_interiors is { Indoors: true })
+        {
+            if (_interiors.Seat(at.X, at.Y, SitSystem.Reach) is { } chair)
+                return (T("living.sit.down"), () => Sit(chair.X, chair.Y, (chair.Heading, chair.Height, chair.Kind)));
+        }
+        else if (_benches.Nearest(at.X, at.Y, SitSystem.Reach) is { } bench)
+            return (T("living.sit.down"), () => Sit(bench.X, bench.Y, (bench.Heading, 0.46, SeatKind.Bench)));
         return null;
+    }
+
+    private void Sit(double x, double y, (double, double, SeatKind) seat)
+    {
+        _asked = seat;
+        Send(new SitCommand(Me, x, y));
     }
 
     // what a shop sells besides goods, on the same shelf as the goods
@@ -89,10 +105,18 @@ public partial class Main
         Godot.Input.MouseMode = Godot.Input.MouseModeEnum.Visible;
     }
 
-    /// <summary>Walking away is standing up.</summary>
-    private void KeepSitting()
+    /// <summary>How high above the floor the figure is drawn, so that it sits on the seat and not through it.</summary>
+    private double SeatLift() => _sitting && _seat is { } seat ? seat.Height - _people.SeatContact(Me.Value) : 0;
+
+    private void StandUp()
     {
-        if (_sitting && _walkSpeed > 0.3) Send(new StandCommand(Me));
+        _sitting = false;
+        _seat = null;
+        // unless something else moved the player meanwhile (hospital, a load)
+        var (dx, dy) = (_walkX - _stoodAt.X, _walkY - _stoodAt.Y);
+        if (dx * dx + dy * dy < 9) (_walkX, _walkY) = _stoodAt;
+        _bodyStale = true;
+        if (_interiors is not null) _interiors.Sitting = (double.PositiveInfinity, 0);
     }
 
     private void HandleLiving(IEvent happened)
@@ -100,10 +124,17 @@ public partial class Main
         switch (happened)
         {
             case SatDown s when s.Player == Me:
-                _sitting = true;
+                _stoodAt = (_walkX, _walkY);
+                (_sitting, _seat) = (true, _asked);
                 (_walkX, _walkY, _walkSpeed) = (s.X, s.Y, 0);
+                if (_seat is { } seat)
+                {
+                    _walker.Rotation = new Vector3(0, (float)seat.Heading, 0);
+                    _heading = seat.Heading;
+                    if (_interiors is not null) _interiors.Sitting = SitCamera.Of(seat.Kind);
+                }
                 break;
-            case StoodUp s when s.Player == Me: _sitting = false; break;
+            case StoodUp s when s.Player == Me && _sitting: StandUp(); break;
             case HomeBonusGiven b when b.Player == Me: _hud?.SayText(string.Format(T("living.home.bonus"), b.Armor)); break;
             case EierbalEaten e when e.Player == Me: _hud?.SayText(string.Format(T("living.home.ate"), e.Health)); break;
             case DrinkServed d when d.Player == Me: _hud?.SayText(string.Format(T("living.eatery.served"), d.Cost, d.Heal)); break;

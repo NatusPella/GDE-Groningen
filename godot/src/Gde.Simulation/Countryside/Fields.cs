@@ -28,6 +28,43 @@ public sealed class Fields(CountrysideData data)
         hour >= WorkFrom && hour < WorkUntil && wetness < WetLimit && TaskOf(parcel, day) != FieldTask.None &&
         Parcel.Hash((ulong)parcel.Id, 3 + (ulong)day) % 4 == 0;
 
+    private static double Unit(Parcel parcel, ulong what) => Parcel.Hash((ulong)parcel.Id, what) % 1000 / 1000.0;
+
+    /// <summary>
+    /// Round bales in a row on a hay meadow: about one meadow in three from 1 ha, only where no herd grazes (the same
+    /// number as the herds are planned with) and only after the first cut (game/js/parcelambience.js balePositions).
+    /// </summary>
+    public static void Bales(Parcel parcel, int day, List<(double X, double Y, double Angle)> into)
+    {
+        into.Clear();
+        if (parcel.Use != ParcelUse.Meadow || parcel.Area < 10_000 || PeriodOf(parcel, day) is not (1 or 2)) return;
+        if ((Parcel.Hash(Parcel.Hash((ulong)parcel.Id, 4), 1) >> 11) * (1.0 / (1UL << 53)) < 0.73 || Unit(parcel, 30) >= 0.66) return;
+        var angle = RowAngle(parcel);
+        double cos = Math.Cos(angle), sin = Math.Sin(angle);
+        var side = Math.Sqrt(parcel.Area);
+        var count = Math.Clamp((int)(parcel.Area / 2500), 3, 10);
+        var across = (Unit(parcel, 31) - 0.5) * side * 0.4;
+        for (var i = 0; i < count; i++)
+        {
+            var along = (i - (count - 1) / 2.0) * 4.2;
+            double x = parcel.CentreX + along * cos - across * sin, y = parcel.CentreY + along * sin + across * cos;
+            if (parcel.Contains(x, y)) into.Add((x, y, angle + Math.PI / 2 + (Unit(parcel, (ulong)(40 + i)) - 0.5) * 0.2));
+        }
+    }
+
+    /// <summary>A tractor left at the edge of a field of 3 ha or more, on one in four, and only while nobody works there.</summary>
+    public (double X, double Y, double Heading)? ParkedTractor(Parcel parcel, int day, double hour, double wetness)
+    {
+        if (parcel.Use != ParcelUse.Field || parcel.Area < 30_000 || Parcel.Hash((ulong)parcel.Id, 32) % 4 != 0) return null;
+        if (Worked(parcel, day, hour, wetness)) return null;
+        var corner = parcel.Ring[(int)(Parcel.Hash((ulong)parcel.Id, 33) % (ulong)parcel.Ring.Length)];
+        var (dx, dy) = (parcel.CentreX - corner.X, parcel.CentreY - corner.Y);
+        var length = Math.Sqrt(dx * dx + dy * dy);
+        if (length < 8) return null;
+        double x = corner.X + dx / length * 7, y = corner.Y + dy / length * 7;
+        return parcel.Contains(x, y) ? (x, y, RowAngle(parcel) + 0.3) : null;
+    }
+
     /// <summary>Direction of the rows: along the longest side of the parcel.</summary>
     public static double RowAngle(Parcel parcel)
     {

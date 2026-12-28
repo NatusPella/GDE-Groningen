@@ -17,6 +17,7 @@ public partial class Main
     private double _pinTimer, _liveTimer;
     private List<ActivitySpot>? _spots;
     private StageDef? _mapStage;
+    private PointDef[]? _garages;
 
     private void MapPins(double delta)
     {
@@ -40,18 +41,20 @@ public partial class Main
         map.Pins.Clear();
         SpotPins(map.Pins);
         OwnPins(map.Pins);
+        TownPins(map.Pins);
         map.Version++;
     }
 
     // the police and the mission move while you look
     private void LiveOverlay(MapState map)
     {
-        var changed = map.Areas.Count + map.Units.Count + map.MissionPoints.Count;
+        var changed = map.Areas.Count + map.Units.Count + map.MissionPoints.Count + map.Mission.Marks.Count + map.Mission.Danger.Count;
         map.Areas.Clear();
         map.Units.Clear();
         map.MissionPoints.Clear();
         // police files and story runs come with the shared save; only the units are the host's own
         var police = _session.Police.Status(Me);
+        map.Searching = police.Stars > 0 && police.Phase == PolicePhase.Search;
         if (police.Phase == PolicePhase.Search) map.Areas.Add(new MapArea(police.SearchCenter.X, police.SearchCenter.Y, police.SearchRadius, true));
         if (police.Stars > 0)
         {
@@ -59,8 +62,11 @@ public partial class Main
             else
                 for (var i = 0; i < _session.Police.UnitSlots; i++)
                     if (_session.Police.TryGetUnit(i, out var unit) && unit.Target == Me)
-                        map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading));
+                        map.Units.Add(new MapUnit(unit.Position.X, unit.Position.Y, unit.Heading, unit.Kind,
+                            unit.Down ? 0 : SightRange(unit.Kind), unit.SeesTarget));
         }
+        PoliceCones.Nearest(map.Units, police.Phase, Focus.X, Focus.Y, map.Cones);
+        map.SailWind = _activities?.WindFrom;
         var run = _session.Story.MissionOf(Me) ?? _session.Story.ActivityOf(Me);
         if (run?.Current is { } stage)
         {
@@ -72,8 +78,18 @@ public partial class Main
             }
         }
         if (!ReferenceEquals(run?.Current, _mapStage)) (_mapStage, _pinTimer) = (run?.Current, 0);
+        if (_garages is not { Length: > 0 }) _garages = [.. map.Map?.Places.Where(p => p.Kind == PlaceKind.Garage).Select(p => new PointDef(p.X, p.Y)) ?? []];
+        map.Mission.Build(run?.Current, _guide?.Guide, run is null ? null : _session.StoryWorld.RoadOf(run), _garages, FocusX, FocusY);
+        changed += map.Mission.Marks.Count + map.Mission.Danger.Count;
         if (changed + map.Areas.Count + map.Units.Count + map.MissionPoints.Count > 0) map.Version++;
     }
+
+    internal static double SightRange(PoliceUnitKind kind) => kind switch
+    {
+        PoliceUnitKind.Foot => PoliceRules.SeeRangeFoot,
+        PoliceUnitKind.Helicopter => PoliceCones.Of(kind).Range,
+        _ => PoliceRules.SeeRangeCar,
+    };
 
     // places that stand still: minigames, viewpoints, stops, cameras, things for sale
     private void SpotPins(List<MapPin> pins)
@@ -137,7 +153,11 @@ public partial class Main
             if (_session.PlaceCatalog.Area(area) is { } conquered) pins.Add(new MapPin("veroverd", conquered.X, conquered.Y, T(conquered.Name.Id), PinTone.Own));
         foreach (var step in _session.StoryContent.Steps)
             if (step is { Kind: StepKind.Mission, Start: { } start } && _session.Story.IsDone(Me, step.Id))
-                pins.Add(new MapPin("klussen", start.X, start.Y, T(step.Title)));
+                pins.Add(new MapPin(MapIcons.MissionLayer(step.Id) ?? "klussen", start.X, start.Y, T(step.Title)));
+        // where the next one begins, with its own sign
+        if (_session.Story.MissionOf(Me) is null && _session.Story.CurrentStep(Me) is { Kind: StepKind.Mission, Start: { } next } open
+            && !_session.Story.IsDone(Me, open.Id) && MapIcons.MissionLayer(open.Id) is { } sign)
+            pins.Add(new MapPin(sign, next.X, next.Y, T(open.Title), PinTone.Ready));
         if (_stage.Mate is { } mate) pins.Add(new MapPin("companion", mate.X, mate.Y, T(_stage.CompanionName.Id)));
     }
 

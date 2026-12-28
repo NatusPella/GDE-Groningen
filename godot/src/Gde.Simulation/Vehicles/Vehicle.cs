@@ -36,7 +36,27 @@ public sealed class Vehicle
         Fuel = spec.TankLitres;
     }
 
-    public EntityId Id { get; }
+    /// <summary>
+    /// Makes this the new vehicle <paramref name="id"/>, as if just built: parked cars come and go all the time and
+    /// reuse what left. Every field starts over; VehiclePoolTests compares them all with a new one.
+    /// </summary>
+    internal void Reuse(EntityId id, VehicleSpec spec)
+    {
+        (Id, Spec, Boost, StolenBy) = (id, spec, DriveBoost.None, null);
+        X = Y = Z = Heading = Speed = DriftX = DriftY = Spin = Steer = VerticalSpeed = Pitch = Roll = 0;
+        Hop = HopSpeed = BurnLeft = Lever = Rotor = SinkTime = SinkDirection = ArmLift = BucketTilt = Nitro = 0;
+        PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
+        CleanDriver = default;
+        (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
+        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = false;
+        Manual = HighBeam = Hazards = Boosting = Sliding = Preached = false;
+        Indicator = 0;
+        (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
+        Array.Clear(Occupants);
+        (Towing, TowedBy, Input, Air, Dents, Bike) = (null, null, default, default, default, default);
+    }
+
+    public EntityId Id { get; private set; }
     /// <summary>The catalogue figures with <see cref="Boost"/> applied.</summary>
     public VehicleSpec Spec { get; internal set; }
     public DriveBoost Boost { get; internal set; } = DriveBoost.None;
@@ -56,6 +76,8 @@ public sealed class Vehicle
     public VehicleDents Dents;
     public BikeTricks Bike;
     public double BurnLeft;
+    /// <summary>Drops of water that hit the fire; not saved.</summary>
+    internal int Doused;
     public double Lever;
     public double Rotor;
     public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;
@@ -85,6 +107,8 @@ public sealed class Vehicle
     /// <summary>Upgrades that show on the outside.</summary>
     public TuningParts Tuning;
     public bool Manual, HighBeam, Hazards, Boosting;
+    /// <summary>The turn indicator: -1 left, 1 right, 0 off. Not saved.</summary>
+    public int Indicator;
     /// <summary>The arm and bucket of the loader in radians from the driving position.</summary>
     public double ArmLift, BucketTilt;
     /// <summary>The gear of a manual box; 0 is neutral.</summary>

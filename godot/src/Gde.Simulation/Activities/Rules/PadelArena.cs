@@ -59,6 +59,7 @@ public sealed class PadelArena : ActivityArena
 
     private readonly Random _random;
     private readonly double _miss, _error, _smash, _speed, _pace;
+    private readonly double _rivalMiss, _rivalError, _rivalSmash, _rivalSpeed, _rivalPace;
     private double _wait = 2.6, _clock;
     private int _faults, _serveTeam, _server, _pointsInGame;
     private PadelBall _ball;
@@ -74,6 +75,10 @@ public sealed class PadelArena : ActivityArena
         _speed = 4.3 * (relaxed ? 0.92 : hard ? 1.07 : 1);
         _pace = 1.4 * (relaxed ? 1.08 : hard ? 0.94 : 1);
         for (var i = 0; i < 4; i++) Players[i] = new PadelPlayer { Team = i / 2 };
+        // the pair of a club evening plays in its own style, scaled by the difficulty like everybody else
+        var rival = setup.Rival;
+        (_rivalMiss, _rivalError, _rivalSmash, _rivalSpeed, _rivalPace) = rival is null ? (_miss, _error, _smash, _speed, _pace)
+            : (rival.Miss * _miss / 0.03, rival.Error * _error / 0.05, rival.Smash * _smash / 0.4, rival.Speed * _speed / 4.3, rival.Pace * _pace / 1.4);
         Stand();
     }
 
@@ -154,7 +159,7 @@ public sealed class PadelArena : ActivityArena
             // the nearest of the pair takes the ball
             if (Math.Abs(p.U - lu) <= Math.Abs(mate.U - lu)) (u, v) = (lu, lv + side * 0.6);
         }
-        Move(p, u, v, _speed, dt);
+        Move(p, u, v, p.Team == 1 ? _rivalSpeed : _speed, dt);
     }
 
     // where the ball comes down on the first bounce
@@ -189,7 +194,7 @@ public sealed class PadelArena : ActivityArena
         var u = server.U >= 0 ? -2.5 : 2.5;
         var v = other * ServiceLine * 0.65;
         if (server.Human is { } h) u += h.AxisX * (server.Team == 0 ? 1 : -1) * 1.8;
-        var wild = server.Human is null ? _random.NextDouble() < _error : Math.Abs(u - (server.U >= 0 ? -2.5 : 2.5)) > 1.6 && _random.NextDouble() < 0.4;
+        var wild = server.Human is null ? _random.NextDouble() < (server.Team == 1 ? _rivalError : _error) : Math.Abs(u - (server.U >= 0 ? -2.5 : 2.5)) > 1.6 && _random.NextDouble() < 0.4;
         if (wild) v = other * (ServiceLine + 1.5);
         _ball = new PadelBall { U = server.U, V = server.V, Z = 0.8, Hitter = server.Team, Serve = true };
         Hit(server.Team, u, v, 1.25);
@@ -259,19 +264,19 @@ public sealed class PadelArena : ActivityArena
                 var aim = h.AxisX * (p.Team == 0 ? 1 : -1) * 3.5;
                 var sloppy = Math.Sqrt(du * du + dv * dv) / Reach;
                 aim += (_random.NextDouble() - 0.5) * 2.5 * sloppy * sloppy;
-                Return(p, aim, target * (lob ? 8.5 : 6), lob ? 2.0 : _ball.Z > 1.8 ? 0.8 : _pace);
+                Return(p, aim, target * (lob ? 8.5 : 6), lob ? 2.0 : _ball.Z > 1.8 ? 0.8 : p.Team == 1 ? _rivalPace : _pace);
                 h.Say(lob ? "lob" : "hit");
             }
             else
             {
-                if (!p.Judged) { p.Judged = true; p.Lets = _random.NextDouble() < _miss; }
+                if (!p.Judged) { p.Judged = true; p.Lets = _random.NextDouble() < (p.Team == 1 ? _rivalMiss : _miss); }
                 // the computer waits for the bounce unless the ball is high enough to punish
-                if (p.Lets || (_ball.Bounces == 0 && !(_ball.Z > 1.8 && _random.NextDouble() < _smash))) continue;
+                if (p.Lets || (_ball.Bounces == 0 && !(_ball.Z > 1.8 && _random.NextDouble() < (p.Team == 1 ? _rivalSmash : _smash)))) continue;
                 var smash = _ball.Z > 1.8;
                 var u = (_random.NextDouble() * 2 - 1) * 4;
                 var v = target * (4 + _random.NextDouble() * 4.5);
-                if (_random.NextDouble() < _error) v = target * (_random.NextDouble() < 0.5 ? 11.5 : -0.5);
-                Return(p, u, v, smash ? 0.75 : _pace);
+                if (_random.NextDouble() < (p.Team == 1 ? _rivalError : _error)) v = target * (_random.NextDouble() < 0.5 ? 11.5 : -0.5);
+                Return(p, u, v, smash ? 0.75 : p.Team == 1 ? _rivalPace : _pace);
             }
             return;
         }

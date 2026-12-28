@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Game.Map;
 using Gde.Game.Story;
 using Gde.Story;
 using Godot;
@@ -9,6 +10,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private StoryStage _stage = null!;
+    private StoryRoomView _storyRoom = null!;
     private CareerFilms _careerFilms = null!;
     private JournalPages _journal = null!;
     private FailPages _failPages = null!;
@@ -16,7 +18,14 @@ public partial class Main
 
     private void SetupStory()
     {
-        AddChild(_stage = new StoryStage(_session, Me));
+        AddChild(_stage = new StoryStage(_session, Me, T));
+        MapIcons.MissionSigns = _session.StoryContent.Layers.Icons;
+        AddChild(_storyRoom = new StoryRoomView
+        {
+            Cut = (a, b, n) => _streamer.Cut(a, b, n),
+            Closed = () => _interiors?.Recut(),
+            Bare = (x, y, w, d) => _streamer.Bare(x, y, w, d),
+        });
         SetupTalk();
         var data = GamePaths.DataSource();
         AddChild(_credits = new CreditsRoll(data, Translate));
@@ -32,7 +41,9 @@ public partial class Main
 
     private CreditsRoll _credits = null!;
     private SideStoriesView _sideStories = null!;
-    private bool _creditsDue;
+    private bool _creditsDue, _failWaits;
+    // per session and per screen, like the JavaScript game: the same joke once
+    private readonly HashSet<string> _failTalked = [];
 
     private void ShowSideStories()
     {
@@ -81,6 +92,12 @@ public partial class Main
         var seconds = Guest ? GetProcessDeltaTime() : Simulation.TickSeconds;
         TalkTick(seconds);
         ReturnTick(seconds);
+        if (_failWaits && !(_director?.Playing ?? false))
+        {
+            _failWaits = false;
+            Open(_failPages);
+        }
+        StoryExtrasTick(seconds);
         // the credits wait for the films of the ending
         if (_creditsDue && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false))
         {
@@ -89,6 +106,12 @@ public partial class Main
         }
         // without a screen (a benchmark) there is no stage
         // the story's people and the companion are in the film, not beside it
+        if (!(_director?.Filming ?? false))
+        {
+            _storyRoom?.Tick(_session.Story.MissionOf(Me), new WorldPos(FocusX, FocusY), !_driving && !Carried,
+                (x, y) => _session.World.Terrain!.TerrainHeight(x, y), _people);
+            if (_stage is not null) _stage.Indoors = _storyRoom?.Inside ?? false;
+        }
         if (!(_director?.Filming ?? false)) _stage?.Tick(_people, _fleet, Focus, _driving || Carried, seconds);
         if (_retry is not { } retry) return;
         if (retry.Ticks > 0) _retry = retry with { Ticks = retry.Ticks - 1 };
@@ -127,13 +150,21 @@ public partial class Main
     private void StoryEvent(IEvent happened)
     {
         TalkEvent(happened);
+        if (happened is DrachtenNotice ride && ride.Player == Me) _hud?.Say(ride.Text.Id);
         if ((_hud?.Settings.CareerFilms ?? true) && _careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StepCompleted { Step: "E" } ended && ended.Player == Me) _creditsDue = true;
         if (happened is StoryCarried carried && carried.Player == Me) Relocate(carried.To);
         else if (happened is MissionFailed failed && failed.Player == Me && !(_director?.Filming ?? false))
         {
             (_failPages.Step, _failPages.Reason) = (failed.Step, failed.Reason);
-            Open(_failPages);
+            // the first time the two have something to say about it; the card comes after that
+            var scene = Gde.Story.StoryLayers.FailScene(failed.Step);
+            if (_director is not null && !_noFilms && _session.StoryContent.Scene(scene) is not null && _failTalked.Add(scene))
+            {
+                Handle(new SceneCued(Me, scene));
+                _failWaits = true;
+            }
+            else Open(_failPages);
         }
     }
 }

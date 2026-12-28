@@ -6,7 +6,7 @@ public enum MatchPhase { Restart, Play, Goal, HalfTime, Full }
 
 public enum RestartKind { Kickoff, Throw, Corner, GoalKick, FreeKick, Penalty }
 
-public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime, Shot }
+public enum MatchCall { Kickoff, Goal, Save, Post, Foul, Yellow, Red, Penalty, Corner, Throw, GoalKick, HalfTime, FullTime, Shot, Injury, Substitution }
 
 public enum KickKind { Pass, Shot, Long }
 
@@ -19,10 +19,11 @@ public sealed class Footballer
     public required int Index { get; init; }
     public required Role Role { get; init; }
     public Factors Factors { get; init; } = new();
-    public string Name { get; init; } = "";
+    /// <summary>Changes when a substitute takes the place.</summary>
+    public string Name { get; set; } = "";
     public double X, Y, Heading, Stamina = 1, Stun, TackleWait, Decide, Held;
-    public bool Yellow, SentOff;
-    public int Goals, Shots, Passes, Tackles, Assists;
+    public bool Yellow, SentOff, Injured;
+    public int Goals, Shots, Passes, Tackles, Assists, Saves;
     /// <summary>Held controls of the player who steers this one, or null for the computer.</summary>
     public IMatchControls? Human;
     internal bool Shooting, Passing, Longing, Tackling, Switching;
@@ -43,10 +44,15 @@ public interface IMatchControls
 
 public sealed record MatchSide(Factors[] Factors, string[] Names, int Strength);
 
-public sealed record MatchNews(MatchCall Call, int Team, int Player = -1);
+public sealed record MatchNews(MatchCall Call, int Team, int Player = -1)
+{
+    /// <summary>For a substitution the name of who left.</summary>
+    public string Off { get; init; } = "";
+}
 
 /// <summary>
 /// The match: two teams of 5 or 11, two halves, goals, throw-ins, corners, goal kicks, fouls, cards and penalties.
+/// Injured players leave at a dead ball and tired ones at half time, while the bench lasts.
 /// The computer plays everyone without controls. Deterministic for a seed. No offside.
 /// </summary>
 public sealed class Match
@@ -93,6 +99,12 @@ public sealed class Match
     public RestartKind Restarting { get; private set; }
     public int RestartTeam { get; private set; }
     public List<MatchNews> News { get; } = [];
+    public int[] Substitutions { get; } = new int[2];
+    /// <summary>Ticks of open play with the ball at a player of each team.</summary>
+    public int[] Possession { get; } = new int[2];
+    public int BenchSize => Size > 6 ? 3 : 2;
+    // invented first names (game/js/voetbalextrarules.js BENCH_HOME and BENCH_AWAY)
+    private static readonly string[][] Bench = [["Anko", "Dieuwke", "Siebren"], ["Tjeerd", "Aaltje", "Wubbe"]];
 
     private static int Forward(int team) => team == 0 ? 1 : -1;
     private double OwnGoal(int team) => -Forward(team) * Pitch.Length / 2;
@@ -124,8 +136,54 @@ public sealed class Match
         return (Math.Clamp(x, -Pitch.Width / 2 + 1, Pitch.Width / 2 - 1), OwnGoal(p.Team) + Forward(p.Team) * d * Pitch.Length);
     }
 
+    /// <summary>The next one of the bench takes this place; false for a keeper, someone sent off or an empty bench.</summary>
+    public bool Substitute(int index)
+    {
+        var p = Players[index];
+        if (p.SentOff || p.Role == Role.Keeper || Substitutions[p.Team] >= BenchSize) return false;
+        var off = p.Name;
+        p.Name = Bench[p.Team][Substitutions[p.Team]++];
+        (p.Stamina, p.Stun, p.Injured, p.Yellow) = (1, 0, false, false);
+        News.Add(new MatchNews(MatchCall.Substitution, p.Team, index) { Off = off });
+        return true;
+    }
+
+    // in the break every team rests its most tired computer player
+    private void RestTired()
+    {
+        for (var team = 0; team < 2; team++)
+        {
+            var tired = -1;
+            for (var i = 0; i < Players.Length; i++)
+            {
+                var p = Players[i];
+                if (p.Team != team || p.SentOff || p.Human is not null || p.Role == Role.Keeper || p.Stamina >= 0.72) continue;
+                if (tired < 0 || p.Stamina < Players[tired].Stamina) tired = i;
+            }
+            if (tired >= 0) Substitute(tired);
+        }
+    }
+
+    /// <summary>The best player so far (game/js/voetbalextrarules.js matchMvp).</summary>
+    public int ManOfTheMatch()
+    {
+        var winner = Score[0] > Score[1] ? 0 : Score[1] > Score[0] ? 1 : -1;
+        var (best, most) = (0, double.MinValue);
+        for (var i = 0; i < Players.Length; i++)
+        {
+            var p = Players[i];
+            var worth = p.Goals * 6 + p.Assists * 3.5 + p.Saves * 1.6 + p.Tackles + p.Shots * 0.4 + p.Passes * 0.15
+                - (p.SentOff ? 4 : 0) - (p.Yellow ? 0.5 : 0) + (p.Team == winner ? 1.5 : 0)
+                + (p.Role == Role.Keeper && Score[1 - p.Team] == 0 ? 3 : 0);
+            if (worth > most + 1e-9) (best, most) = (i, worth);
+        }
+        return best;
+    }
+
     private void Restart(RestartKind kind, int team, double x, double y)
     {
+        for (var i = 0; i < Players.Length; i++)
+            if (Players[i].Injured) Substitute(i);
         Phase = MatchPhase.Restart;
         (Restarting, RestartTeam) = (kind, team);
         _wait = kind == RestartKind.Kickoff ? 1.5 : 1;
@@ -210,6 +268,7 @@ public sealed class Match
             Phase = MatchPhase.HalfTime;
             _wait = 3;
             Tell(MatchCall.HalfTime, -1);
+            RestTired();
         }
         else
         {
@@ -228,6 +287,8 @@ public sealed class Match
         p.Stamina = fast ? Math.Max(0, p.Stamina - 0.3 / p.Factors.Stamina * dt) : Math.Min(1, p.Stamina + 0.18 * dt);
         var speed = (p.Role == Role.Keeper && p.Human is null ? KeeperSpeed : fast ? SprintSpeed : Walk) * p.Factors.Sprint;
         if (p.Human is null) speed *= Tempo(p.Team);
+        // an injured player limps until the dead ball
+        if (p.Injured) speed *= 0.6;
         var k = Math.Min(1, length) / length * speed * dt;
         p.X = Math.Clamp(p.X + dx * k, -Pitch.Width / 2 - 1, Pitch.Width / 2 + 1);
         p.Y = Math.Clamp(p.Y + dy * k, -Pitch.Length / 2 - 1, Pitch.Length / 2 + 1);
@@ -398,6 +459,7 @@ public sealed class Match
             p.Yellow = true;
             Tell(MatchCall.Yellow, p.Team, by);
         }
+        if (victim.Role != Role.Keeper && !victim.SentOff && _random.NextDouble() < 0.04) Injure(on);
         var team = victim.Team;
         if (InBox(p.Team, victim.X, victim.Y))
         {
@@ -405,6 +467,13 @@ public sealed class Match
             Tell(MatchCall.Penalty, team);
         }
         else Restart(RestartKind.FreeKick, team, victim.X, victim.Y);
+    }
+
+    /// <summary>The player limps and leaves at the next dead ball.</summary>
+    public void Injure(int index)
+    {
+        Players[index].Injured = true;
+        Tell(MatchCall.Injury, Players[index].Team, index);
     }
 
     private void Think(int index, Footballer p, double dt)
@@ -506,6 +575,7 @@ public sealed class Match
             if (o.SentOff) Owner = -1;
             else
             {
+                Possession[o.Team]++;
                 (Ball.X, Ball.Y, Ball.Z) = (o.X + Math.Cos(o.Heading) * 0.55, o.Y + Math.Sin(o.Heading) * 0.55, 0);
                 (Ball.Vx, Ball.Vy, Ball.Vz) = (0, 0, 0);
                 // dribbling over a line
@@ -533,6 +603,7 @@ public sealed class Match
             if (shot && keeper)
             {
                 var hold = Math.Clamp(0.45 + _level[p.Team] * 0.004 - (Ball.Speed - 14) * 0.025, 0.2, 0.85);
+                p.Saves++;
                 Tell(MatchCall.Save, p.Team, i);
                 if (_random.NextDouble() >= hold)
                 {

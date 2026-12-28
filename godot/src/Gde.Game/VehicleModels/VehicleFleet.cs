@@ -41,7 +41,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     // farther behind the camera than the longest vehicle with trailer reaches
     private const float Behind = 20;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors);
 
     private sealed class Batch
     {
@@ -68,11 +68,15 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="id">Unique within this fleet.</param>
     /// <param name="heading">As the simulation has it: radians, 0 east, towards positive Y.</param>
     /// <param name="speed">Metres per second, turns the wheels; a plane or helicopter rotor turns while <paramref name="speed"/> is not 0.</param>
-    /// <param name="steer">Front wheel angle in radians, positive to the left.</param>
-    public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float steer = 0,
+    /// <param name="steer">Steering as the simulation has it, -1..1, positive to the right; null takes it from how the vehicle turns.</param>
+    public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float? steer = null,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
         RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false) =>
         _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors);
+
+
+    /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
+    public bool Filming { get; set; }
 
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
@@ -124,6 +128,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (distance > max) continue;
             // one multimesh has one box, so the engine cannot leave out single vehicles: do it here
             if (distance > shadows * shadows && (at - camera).Dot(forward) < -Behind) continue;
+            var off = at - camera;
+            if (Filming && Cutscenes.FilmClear.Hides(off.X, off.Y, off.Z, forward.X, forward.Y, forward.Z, now.Speed)) continue;
 
             var spec = catalog[now.Model];
             var people = now.Rider && Riders is not null && distance < RiderDistance * RiderDistance;
@@ -149,7 +155,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                     * new Transform3D(Basis.Identity, -pivot);
             }
             multimesh.SetInstanceTransform(batch.Count, pose);
-            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer, now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
+            multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, now.Lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
+                : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
+                    (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
             if (people) Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
             // the load follows from the number the trailer has everywhere, so it needs no state of its own

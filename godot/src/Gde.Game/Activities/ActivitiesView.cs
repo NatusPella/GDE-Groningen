@@ -27,6 +27,9 @@ public sealed partial class ActivitiesView : Node3D
     private readonly SportProps _sports = new();
     private readonly ActivityScene _scene = new();
     private readonly SceneFrame _frame = new();
+
+    /// <summary>What this player sees of a running game; Kind is None without one.</summary>
+    public SceneFrame Scene => _frame;
     private readonly Random _chatter = new();
     private ActivityPanel _panel = null!;
 
@@ -48,6 +51,8 @@ public sealed partial class ActivitiesView : Node3D
     private ActivityFinished? _result;
     private readonly CardModel _card = new();
     private readonly CueState _cues = new();
+    private readonly List<CardRow> _board = [];
+    private double _boardLeft;
     private readonly RestartHold _restart = new();
 
     private ActivitiesView(Simulation simulation, ActivitySystem system, Texts texts, PlayerId me, GameInput input, Action<ICommand>? send)
@@ -62,6 +67,9 @@ public sealed partial class ActivitiesView : Node3D
         new(simulation, system, texts, me, input, send);
 
     /// <summary>True while the running game owns the movement keys: do not walk or drive.</summary>
+    /// <summary>Where the wind comes from in a sailing match, else nothing.</summary>
+    public double? WindFrom => _frame.Kind == SceneKind.Regatta ? _frame.Value : null;
+
     public bool CapturesMovement => _frame.Kind is >= SceneKind.Football and <= SceneKind.Dive
         || _system.RunOf(_me) is { Done: false } run && run is not (CheckpointRun or DriftRun or OutcomeRun or HerdRun or WheelRun);
 
@@ -76,6 +84,8 @@ public sealed partial class ActivitiesView : Node3D
             if (_ghost is not null) _ghost.Ground = value;
         }
     }
+
+    public Func<double, double, bool>? FreeSpot { set => _scene.FreeSpot = value; }
 
     /// <summary>The model of the ghost: that of the vehicle driven, out of this catalogue.</summary>
     public void ShapeGhost(Gde.Vehicles.VehicleCatalog catalog, Func<Gde.Vehicles.VehicleSpec?> vehicle) => (_ghost.Catalog, _ghost.Vehicle) = (catalog, vehicle);
@@ -147,6 +157,7 @@ public sealed partial class ActivitiesView : Node3D
             if (near) node.Position = new Vector3((float)(spot.X - originX), 0, (float)(spot.Y - originY));
         }
         _toastLeft -= delta;
+        _boardLeft -= delta;
         _resultLeft -= delta;
         if (_invite is { } invite) _invite = invite.Seconds > delta ? (invite.Activity, invite.Seconds - delta) : null;
 
@@ -181,7 +192,7 @@ public sealed partial class ActivitiesView : Node3D
         return reach.Count == 0 ? null : reach[_choice % reach.Count];
     }
 
-    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, _ => 1 };
+    private static int Options(ActivityDefinition def) => def.Rules switch { "carillon" => CarillonRun.TuneCount, "football" => 4, "drill" => 5, "padel" => 2, _ => 1 };
 
     private string Prompt()
     {
@@ -192,7 +203,7 @@ public sealed partial class ActivitiesView : Node3D
         var text = F("activitiesui.start", T(def.Title));
         if (def.Fee > 0) text += " · " + F("activitiesui.fee", def.Fee);
         text += "   " + F("activitiesui.difficulty", T("activitiesui.difficulty." + _difficulty));
-        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" ? def.Rules : "tune")}.{_option % Options(def)}");
+        if (Options(def) > 1) text += "   " + T($"activitiesui.{(def.Rules is "football" or "drill" or "padel" ? def.Rules : "tune")}.{_option % Options(def)}");
         if (InReach().Count > 1) text += "   " + T("activitiesui.next");
         return text;
     }
@@ -211,6 +222,7 @@ public sealed partial class ActivitiesView : Node3D
                 _invite = null;
                 _running = started.Activity;
                 _cues.Reset();
+                _board.Clear();
                 Say(started.Activity, "start");
                 _resultLeft = 0;
                 _ranking.Clear();
@@ -224,6 +236,10 @@ public sealed partial class ActivitiesView : Node3D
                 break;
             case ActivityCue cue when cue.Player == _me:
                 Cue(cue);
+                break;
+            case PadelEveningStanding standing when standing.Player == _me:
+                Toast(standing.Next.Length == 0 ? F("activitiesui.padel.done", standing.Rank)
+                    : F("activitiesui.padel.next", standing.Played, standing.Of, standing.Rank, T("activities.padel.pair." + standing.Next)), 9);
                 break;
             case ActivityFinished finished:
                 Finished(finished);
@@ -260,6 +276,7 @@ public sealed partial class ActivitiesView : Node3D
         var key = "activitiesui.cue." + name;
         if (name.StartsWith("football.", StringComparison.Ordinal)) _scene.Director?.On(name["football.".Length..]);
         if (name == "say") Commentary(detail);
+        else if (name == "board") _boardLeft = MatchBoard.Rows(detail, T, (k, a) => F(k, a), _board) ? ResultSeconds : MatchBoard.Seconds;
         else if (name == "catch") Toast(F(key, T("activitiesui.fish." + detail), cue.Value));
         else if (_texts[new TextKey(key)] != key) Toast(F(key, cue.Value), 1.5);
         if (_system.Data.Find(cue.Activity) is { } def && ActivityBanter.MomentOf(def.Rules, name, cue.Value) is { } moment) Say(cue.Activity, moment);
@@ -299,6 +316,7 @@ public sealed partial class ActivitiesView : Node3D
             Head(remote);
             if (_frame.Time > 0 && _frame.Kind is SceneKind.Race or SceneKind.SkateBike) _card.Clock = ActivityFormat.Time(_frame.Time);
             Lines(FrameStatus());
+            if (_boardLeft > 0 && _frame.Kind == SceneKind.Football) _card.Rows.AddRange(_board);
             _card.Keys.AddRange(SportKeys.For(remote.Rules));
         }
         else if (run is not null && _system.Data.Find(_running) is { } def)
@@ -312,6 +330,7 @@ public sealed partial class ActivitiesView : Node3D
             foreach (var other in _simulation.Players)
                 if (other.Id != _me && _system.RunOf(other.Id) is { } theirs && theirs.GetType() == run.GetType())
                     _card.Rows.Add(new CardRow($"{other.Name}: {ActivityFormat.Score(def, theirs.Score)}", "users"));
+            if (_boardLeft > 0 && _frame.Kind == SceneKind.Football) _card.Rows.AddRange(_board);
             _card.Keys.AddRange(SportKeys.For(def.Rules));
         }
         else if (_resultLeft > 0 && _result is { } done && _system.Data.Find(done.Activity) is { } played)
@@ -323,6 +342,7 @@ public sealed partial class ActivitiesView : Node3D
             if (done.NewRecord) _card.Rows.Add(new CardRow(T("activitiesui.record_new"), "trophy"));
             foreach (var r in _ranking.OrderBy(r => r.Place))
                 _card.Rows.Add(new CardRow($"{_simulation.Find(r.Player)?.Name} {ActivityFormat.Score(played, r.Score)}", Mark: r.Place.ToString(Dutch.Culture)));
+            if (_boardLeft > 0 && played.Rules == "football") _card.Rows.AddRange(_board);
             _card.Rows.Add(new CardRow(T("activitiesui.again")));
         }
         _panel.Show(Prompt(), _card, _toastLeft > 0 ? _toast : "");

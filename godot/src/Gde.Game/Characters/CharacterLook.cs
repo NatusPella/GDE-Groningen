@@ -1,5 +1,7 @@
+using Gde.Cutscenes;
 using Gde.Pedestrians;
 using Godot;
+using Expression = Gde.Cutscenes.Expression;
 
 namespace Gde.Game.Characters;
 
@@ -9,7 +11,7 @@ namespace Gde.Game.Characters;
 /// </summary>
 public readonly record struct CharacterLook(
     int Rig, int Head, int Body, int Legs, int Feet, int Skin, int Hair, Color? Shirt, Color? Trousers, float Scale, float Width,
-    Color? Shoes = null, HairCover Cover = HairCover.Full)
+    Color? Shoes = null, HairCover Cover = HairCover.Full, Expression Face = Expression.Neutral)
 {
     public static readonly Color[] SkinTones = Hex(0xe8b48a, 0xcaa06f, 0x8a5a3c, 0x5c3d28, 0xf0c9a0);
     // natural (0-8), grey (9-12), dyed (13-15)
@@ -34,7 +36,7 @@ public readonly record struct CharacterLook(
         // the parts and clothing colours are unused: a dressed character is one mesh of the figure pack
         var rig = rigs[style.Female ? 1 : 0];
         return new CharacterLook(style.Female ? 1 : 0, 0, 0, 0, 0, StreetSkins + style.Skin, style.Hair < 0 ? -1 - style.Hair : StreetHairs + style.Hair, null, null,
-            rig.Scale * style.Height, style.Width, null, style.Cover);
+            rig.Scale * style.Height, style.Width, null, style.Cover, Expression.Happy);
     }
 
     /// <summary>The look of a person of the story or the police: their height, and the palette colours nearest to theirs.</summary>
@@ -89,7 +91,9 @@ public readonly record struct CharacterLook(
         }
         return new CharacterLook(index, pick(0), pick(1), legs, feet,
             (int)(Hash(seed, 25) * SkinTones.Length), hair,
-            Shirts[(int)(Hash(seed, 26) * Shirts.Length)], TrouserColors[(int)(Hash(seed, 21) * TrouserColors.Length)], scale, width);
+            Shirts[(int)(Hash(seed, 26) * Shirts.Length)], TrouserColors[(int)(Hash(seed, 21) * TrouserColors.Length)], scale, width,
+            // half look neutral, a third cheerful, the rest a little cross (modularlooks.js)
+            Face: Hash(seed, 30) switch { < 0.5 => Expression.Neutral, < 0.82 => Expression.Happy, _ => Expression.Sulky });
     }
 
     public int Part(PartSlot slot) => slot switch { PartSlot.Head => Head, PartSlot.Body => Body, PartSlot.Legs => Legs, _ => Feet };

@@ -37,9 +37,14 @@ public partial class StoryStage : Node3D
 
     public StoryStage() => throw new NotSupportedException();
 
-    public StoryStage(GameSession session, PlayerId me) => (_session, _me) = (session, me);
+    private readonly Func<string, string> _text = null!;
+
+    public StoryStage(GameSession session, PlayerId me, Func<string, string> text) => (_session, _me, _text) = (session, me, text);
 
     private bool Tessa => _session.Story.IsTessa(_me);
+
+    /// <summary>In the room of a step: the room has its own people.</summary>
+    public bool Indoors { get; set; }
 
     /// <summary>Where the own companion walks; null while they are not beside the player.</summary>
     public WorldPos? Mate => _placed ? new WorldPos(_mateX, _mateY, _session.World.Terrain!.TerrainHeight(_mateX, _mateY)) : null;
@@ -60,10 +65,10 @@ public partial class StoryStage : Node3D
         foreach (var figure in _cast.Figures)
         {
             var at = Stand(figure.X, figure.Y, figure.Place);
-            if (at.DistanceTo(focus) > 200) continue;
+            if (Indoors || at.DistanceTo(focus) > 200) continue;
             var near = at.DistanceTo(focus) < 9;
             var heading = Math.Atan2(focus.Y - at.Y, focus.X - at.X);
-            people.Set(People + Seed(figure.Speaker), at, heading, 0, Seed(figure.Speaker), action: near ? CharacterAction.Talk : CharacterAction.Move);
+            people.Set(People + Seed(figure.Speaker), at, heading, 0, Seed(figure.Speaker), action: near ? CharacterAction.Talk : Enum.TryParse<CharacterAction>(figure.Action, out var pose) ? pose : CharacterAction.Move);
             if (CharacterRenderer.FigureOf(figure.Speaker[(figure.Speaker.LastIndexOf('.') + 1)..]) is { } cast) people.Portray(People + Seed(figure.Speaker), cast);
         }
         foreach (var mount in _cast.Mounts)
@@ -77,6 +82,40 @@ public partial class StoryStage : Node3D
         (_heist ??= Heist()).Tick(people);
         Companion(people, fleet, focus, riding, seconds);
         Column(fleet, focus, riding);
+    }
+
+    private Node3D? _banner;
+
+    // a red rimmed cloth behind the plane, with the slogan on both sides
+    private void Banner(double originX, double originY)
+    {
+        var plane = _cast.Banner is { } id ? _session.Vehicles.Find(id) : null;
+        if (plane is null)
+        {
+            if (_banner is not null) _banner.Visible = false;
+            return;
+        }
+        if (_banner is null)
+        {
+            AddChild(_banner = new Node3D());
+            _banner.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(16, 3, 0.05f) },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.96f, 0.94f, 0.88f) },
+            });
+            foreach (var side in new[] { 1f, -1f })
+                _banner.AddChild(new Label3D
+                {
+                    Text = _text("story.world.banner"), FontSize = 96, PixelSize = 0.012f, DoubleSided = false, Modulate = new Color(0.78f, 0.15f, 0.12f),
+                    Position = new Vector3(0, 0, side * 0.05f), Rotation = new Vector3(0, side > 0 ? 0 : Mathf.Pi, 0),
+                });
+        }
+        _banner.Visible = true;
+        var (x, y) = (plane.X - Math.Cos(plane.Heading) * 13, plane.Y - Math.Sin(plane.Heading) * 13);
+        // never under the ground after landing
+        var height = Math.Max(plane.Z - 1.5, _session.World.Terrain!.TerrainHeight(x, y) + 1.6);
+        _banner.Position = new Vector3((float)(x - originX), (float)height, (float)(y - originY));
+        _banner.Rotation = new Vector3(0, -(float)plane.Heading, 0);
     }
 
     private HeistView Heist()
@@ -190,6 +229,7 @@ public partial class StoryStage : Node3D
     public void Draw(double originX, double originY)
     {
         _heist?.Draw(originX, originY);
+        Banner(originX, originY);
         for (var i = 0; i < _cast.Props.Count; i++)
         {
             var prop = _cast.Props[i];
@@ -202,7 +242,7 @@ public partial class StoryStage : Node3D
             var node = _props[i].Node;
             node.Visible = true;
             var height = _session.World.Terrain!.TerrainHeight(prop.X, prop.Y);
-            node.Position = new Vector3((float)(prop.X - originX), (float)height + prop.Level * 2.5f, (float)(prop.Y - originY));
+            node.Position = new Vector3((float)(prop.X - originX), (float)height + prop.Level * 2.5f + (prop.Lift > 0 ? (float)prop.Lift - 40 : 0), (float)(prop.Y - originY));
         }
         for (var i = _cast.Props.Count; i < _props.Count; i++) _props[i].Node.Visible = false;
     }

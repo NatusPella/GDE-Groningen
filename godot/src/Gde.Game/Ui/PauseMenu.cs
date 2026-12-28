@@ -98,7 +98,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _bar = UiTheme.Row(0);
         _bar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _stand = UiTheme.Row(27);
-        top.AddChild(_bar);
+        top.AddChild(Sideways(_bar));
         top.AddChild(new ColorRect { Color = UiTheme.Ink, CustomMinimumSize = new Vector2(UiTheme.Edge, 0), MouseFilter = MouseFilterEnum.Ignore });
         top.AddChild(Padded(_stand, 30, 0, 27, 0));
         var strip = new PanelContainer { CustomMinimumSize = new Vector2(0, BarHigh) };
@@ -142,7 +142,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
 
         var foot = UiTheme.Row(18);
         foot.CustomMinimumSize = new Vector2(0, 78);
-        _column.AddChild(foot);
+        _column.AddChild(Sideways(foot));
         _resume = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: texts[new("title.keys.esc")]);
         foot.AddChild(_resume);
         _find = new Button { Icon = Icons.Get("magnifying-glass", 36), IconAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
@@ -184,6 +184,21 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             margin.AddThemeConstantOverride(side, value);
         margin.AddChild(child);
         return margin;
+    }
+
+    // large text never pushes a button off the screen: the row scrolls and follows the focus
+    private static ScrollContainer Sideways(Control row)
+    {
+        var scroll = new ScrollContainer
+        {
+            FollowFocus = true, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever,
+        };
+        row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        // without this the row only gets its least height and the chosen tab loses its word
+        row.SizeFlagsVertical = SizeFlags.ExpandFill;
+        scroll.AddChild(row);
+        return scroll;
     }
 
     private static Control Space(int high) => new() { CustomMinimumSize = new Vector2(0, high), MouseFilter = MouseFilterEnum.Ignore };

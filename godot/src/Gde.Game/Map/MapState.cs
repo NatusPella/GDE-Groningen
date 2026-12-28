@@ -9,6 +9,8 @@ public sealed partial class MapState
     public PlayerId Me;
     public Gde.World.Point At;
     public double Heading, CameraYaw, Speed;
+    /// <summary>The running game, for the floor plan inside a match or on the kart track.</summary>
+    public Gde.Activities.SceneFrame? Field;
     public TravelMode Mode;
     public bool Wanted;
     public IReadOnlyList<Player> Players = [];

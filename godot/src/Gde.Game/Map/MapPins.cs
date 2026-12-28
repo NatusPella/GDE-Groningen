@@ -11,9 +11,6 @@ public readonly record struct MapPin(string Layer, double X, double Y, string? L
 /// <summary>A circle on the ground: the police search area or where the story waits.</summary>
 public readonly record struct MapArea(double X, double Y, double Radius, bool Police);
 
-/// <summary>A police unit that is after somebody.</summary>
-public readonly record struct MapUnit(double X, double Y, double Heading);
-
 /// <summary>The outline of an area in world metres, with its box.</summary>
 public sealed record MapBorder(Gde.World.Point[] Ring, double X0, double Y0, double X1, double Y1)
 {
@@ -60,6 +57,50 @@ public static class MapOverlay
             if (frame is { } box) at = at.Clamp(box.Position, box.End);
             MapIcons.Disc(canvas, at, size, MapStyle.Police);
             MapIcons.Sign(canvas, at, "siren", size * 0.62f, MapStyle.Ink);
+        }
+    }
+
+    /// <summary>An arrow in a corner that points where the wind blows to.</summary>
+    public static void Wind(CanvasItem canvas, in MapView view, double x, double y, double from, Vector2 at)
+    {
+        var way = (view.ToScreen(x - Math.Cos(from) * 100, y - Math.Sin(from) * 100) - view.ToScreen(x, y)).Normalized();
+        var side = way.Orthogonal();
+        var tip = at + way * 34;
+        canvas.DrawCircle(at, 44, new Color(MapStyle.Ink, 0.55f));
+        canvas.DrawLine(at - way * 30, tip, Colors.White, 7, true);
+        canvas.DrawColoredPolygon([tip + way * 6, tip - way * 16 + side * 13, tip - way * 16 - side * 13], Colors.White);
+    }
+
+    /// <summary>The road that is being chased along, the circles to stay out of and the marks of the mission.</summary>
+    public static void Mission(CanvasItem canvas, in MapView view, Gde.Story.MissionMap mission, float size)
+    {
+        for (var i = 1; i < mission.Road.Count; i++)
+            canvas.DrawDashedLine(view.ToScreen(mission.Road[i - 1].X, mission.Road[i - 1].Y), view.ToScreen(mission.Road[i].X, mission.Road[i].Y),
+                new Color("8a6d00"), 4, 12);
+        foreach (var disc in mission.Danger)
+        {
+            var at = view.ToScreen(disc.X, disc.Y);
+            var radius = (float)disc.Radius * view.Scale;
+            canvas.DrawCircle(at, radius, new Color(MapStyle.Danger, 0.16f));
+            canvas.DrawArc(at, radius, 0, MathF.Tau, 32, MapStyle.Danger, 2);
+        }
+        // last is drawn first, so the most important lies on top
+        for (var i = mission.Marks.Count - 1; i >= 0; i--)
+        {
+            var mark = mission.Marks[i];
+            var (fill, icon) = mark.Kind switch
+            {
+                Gde.Story.MissionMarkKind.Threat => (MapStyle.Danger, "warning"),
+                Gde.Story.MissionMarkKind.Pad => (MapStyle.PinTransit, "airplane"),
+                Gde.Story.MissionMarkKind.Ring => (new Color("f2c230"), "circle-notch"),
+                Gde.Story.MissionMarkKind.Rival => (MapStyle.Paper, "car-profile"),
+                Gde.Story.MissionMarkKind.Aid => (MapStyle.PinCare, "wrench"),
+                Gde.Story.MissionMarkKind.Goal => (new Color("f2c230"), "crosshair"),
+                _ => (new Color("f2c230"), "flag-pennant"),
+            };
+            var at = view.ToScreen(mark.X, mark.Y);
+            MapIcons.Disc(canvas, at, size, fill);
+            MapIcons.Sign(canvas, at, icon, size * 0.6f, fill.Luminance < 0.45f ? MapStyle.Paper : MapStyle.Ink);
         }
     }
 

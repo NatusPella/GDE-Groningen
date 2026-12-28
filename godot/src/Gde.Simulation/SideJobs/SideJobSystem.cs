@@ -77,11 +77,14 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
 
     /// <summary>Whether the bus this player drives on a shift stands with its doors open.</summary>
     public bool BusDoorsOpen(PlayerId driver) => Of(driver) is { Closing: false, Run: TimetableRun { DoorsOpen: true } } s && s.Context.Leader == driver;
+    /// <summary>The story gate.</summary>
+    public Func<PlayerId, string, TextKey?>? Locked { get; set; }
 
     /// <summary>Why this player cannot start the job at this moment, on top of the economy's own rules; null when open.</summary>
     public TextKey? Closed(PlayerId player, string job)
     {
         if (!data.Jobs.TryGetValue(job, out var def)) return Economy.Texts.NoJob;
+        if (Locked?.Invoke(player, job) is { } later) return later;
         if (def.Night && world.Hour is >= 5 and < 22) return Texts.NightOnly;
         if (def.Once && Rounds(player, job) > 0) return Texts.OnlyOnce;
         return null;

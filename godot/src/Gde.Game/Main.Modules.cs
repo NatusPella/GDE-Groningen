@@ -28,6 +28,8 @@ namespace Gde.Game;
 /// <summary>The presentation of the other systems, and the screens.</summary>
 public partial class Main
 {
+    private Province.ProvinceView? _province;
+
     private Texts _texts = null!;
     private readonly List<Node> _screenNodes = [];
     private string _world = "";
@@ -44,6 +46,7 @@ public partial class Main
     private ServicesView? _servicesView;
     private ActivitiesView? _activities;
     private ArenaView? _arena;
+    private Incidents.IncidentsView? _incidents;
     private InteriorController? _interiors;
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
@@ -91,12 +94,15 @@ public partial class Main
         _audio.Attach(Me, new AudioPlaces(this));
         _audio.NowPlaying += ShowNowPlaying;
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
-        _nav.Command += Send;
+        _nav.Command += Choose;
         _nav.Taken = MapKeysTaken;
         _nav.Home = new WorldPos(HomeStart.DoorX, HomeStart.DoorY);
         _nav.Loaded += map => PlaceLabels.AddTo(map, _session.PlaceCatalog, _texts);
         AddChild(_nav);
+        _nav.Quarters((x, y) => Gde.Game.Map.AreaLabel.Quarter(_session.PlaceCatalog, x, y) is { } quarter ? T(quarter) : null);
         _nav.LoadWorld(world, _session.CoreRoads);
+        _nav.LoadWater(Path.Combine(_session.GameDirectory, "vaarnet.json"));
+        _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
         _dialogue.Setup(_texts, _hud, _audio);
         AddChild(_dialogue);
@@ -113,8 +119,10 @@ public partial class Main
         _activities = ActivitiesView.Create(_session.Simulation, _session.Activities, _texts, Me, _input, Send);
         AddChild(_activities);
         _activities.Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y);
+        _activities.FreeSpot = (x, y) => !_session.World.Terrain!.InBuilding(x, y) && !_session.World.Terrain!.IsWater(x, y);
         _activities.ShapeGhost(_session.VehicleCatalog, () => MyVehicle?.Spec);
         _activities.Remote = frame => _lan?.Guest?.TryReadScene(frame) ?? false;
+        AddChild(_incidents = new Incidents.IncidentsView(_session.Clock) { Ground = (x, y) => _session.World.Terrain!.TerrainHeight(x, y) });
         _arena = new ArenaView(_session.Arena, _session.Simulation, _texts, () => Me, _input, Send);
         AddChild(_arena);
         _interiors = new InteriorController(_session.Simulation, _session.Interiors, _session.InteriorSurroundings, _session.InteriorContent, _texts, Me);
@@ -127,7 +135,8 @@ public partial class Main
         _cityView.Relocate += Relocate;
         _cityView.Compliment = Compliment;
         AddChild(_cityView);
-        _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate);
+        AddChild(_province = new Province.ProvinceView(_session, Me, Translate, _hud.SayText));
+        _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle };
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts)
         {
@@ -150,6 +159,7 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
+        SetupFolk();
         SetupKlein(_hud);
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
@@ -187,6 +197,7 @@ public partial class Main
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
             NoAutosave = () => TestRun,
+            GuestSave = () => Guest ? _lan?.OwnWithEarnings() : null,
         };
         MenuPages(ui);
         MultiplayerPages.Register(ui.Pages, _lan!, _texts);
@@ -201,6 +212,7 @@ public partial class Main
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
         hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
+        hud.GameLoaded += () => Callable.From(ShowRecap).CallDeferred();
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
@@ -264,10 +276,12 @@ public partial class Main
         _director = new CutsceneDirector
         {
             // a film waits until the world around its place is on screen
-            Paused = () => !_ready || (_lan?.InLobby ?? false) || !Online && (_hud?.MenuOpen ?? false)
+            Paused = () => FilmRules.Holds(_ready, _lan?.InLobby ?? false, _hud?.MenuOpen ?? false, _sheet?.Visible ?? false)
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
+            Ground = _session.World.Terrain!.GroundHeight,
             Inside = _session.World.Terrain!.InBuilding,
+            Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
@@ -278,16 +292,25 @@ public partial class Main
         _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
         {
-            if (!filming) _camera.MakeCurrent();
+            if (filming) _room?.Abort();
+            if (!filming)
+            {
+                _camera.MakeCurrent();
+                // behind the player at once: easing from where the camera was left would fly across the map
+                _snapCamera = true;
+            }
             // a film has the screen to itself: only its own layer and the subtitles stay
             _hud!.Dashboard(!filming);
             _hud.FilmSubtitles(filming);
             // no start rings or name signs in the picture
             _activities!.Visible = _sideJobs!.Visible = !filming;
+            _fleet.Filming = filming;
+            // the other players are no extras in this one
+            if (_remote is not null) _remote.Visible = !filming;
             if (_explore is not null) _explore.Visible = !filming;
             // nor what passers-by say
             if (_cityView is not null) _cityView.Visible = !filming;
-            if (filming) _curtain.Close(this, _director.Overlay, _hud);
+            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud);
             else _curtain.Open();
         };
         AddChild(_director);
@@ -296,10 +319,16 @@ public partial class Main
     private string? AreaTitle(string id) => _session.PlaceCatalog.Area(id) is { } area
         ? string.Format(T("progressui.areas.title." + area.Level.ToString().ToLowerInvariant()), T(area.Name)) : null;
 
+    private void ShowRecap()
+    {
+        if (!Online && Gde.Game.Progress.RecapPages.For(_session.Story, _session.StoryContent, _talk.Diary, Me, Translate) is { } card)
+            Open(new Progress.RecapPages(card, Translate) { Me = Me });
+    }
+
     private void SetupSheets()
     {
         _businessPages = new BusinessPages(_session.Business, _session.Economy.Wallet, Translate) { Me = Me };
-        _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me };
+        _farmPages = new FarmPages(_session.Economy, _session.Economy.Catalog, _session.Business, () => _session.Simulation.TickCount, Translate) { Me = Me, Players = () => _session.Simulation.Players };
         _closetPages = new ClosetPages(_session.Wardrobe, Translate)
         {
             Me = Me, Send = Send, Copy = DisplayServer.ClipboardSet, Paste = () => DisplayServer.ClipboardGet().Trim(),
@@ -360,6 +389,7 @@ public partial class Main
         if (_notices is not null) _notices.ShowRefusals = (_sheet?.Visible ?? false);
         _servicesView!.UpdateFrame(delta, blend, _originX, _originY, FocusX, FocusY, _camera);
         _activities!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        _incidents!.UpdateFrame(_originX, _originY, FocusX, FocusY);
         _arena!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY, _session.World.Terrain!.TerrainHeight, Online);
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
@@ -367,7 +397,10 @@ public partial class Main
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
+        _storyRoom.Draw(_originX, _originY);
+        DrawDrachtenCones();
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        DrawFolk(delta, blocked);
         if (_director?.Filming ?? false) _homeMark.Visible = false;
         if (_nav is not null)
         {
@@ -383,7 +416,7 @@ public partial class Main
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Choices == 0;
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
-        _hud.Cover(screen || (_nav?.Capturing ?? false));
+        _hud.Cover(screen && _room is not { Open: true } || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_director?.Filming ?? false) _curtain.Hold();
         else if (_nav is not null) _nav.Visible = !screen && !_photo.Active;
@@ -392,6 +425,7 @@ public partial class Main
         AimAtOfficers();
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
         _cameraYaw += _combat.CameraPull;
+        if (_inRoom) _roomCurtain.Hold();
         KleinFrame();
     }
 }

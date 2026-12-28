@@ -27,7 +27,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         public readonly Dictionary<string, Field> Fields = new(StringComparer.Ordinal);
         public readonly HashSet<string> Machines = new(StringComparer.Ordinal);
         public string? ShedCrop;
-        public long ShedKg;
+        public long ShedKg, ShopDay, ShopKg;
         public readonly List<FarmContract> Contracts = [];
         /// <summary>Contracts that are done or ran out: not to be taken a second time.</summary>
         public readonly List<string> Closed = [];
@@ -44,9 +44,24 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         return f;
     }
 
-    private Field? Find(PlayerId player, string field) => _farms.TryGetValue(player, out var f) ? f.Fields.GetValueOrDefault(field) : null;
+    /// <summary>Who farms this field together with whom; null without partnerships.</summary>
+    public PartnershipSystem? Partners { get; set; }
 
-    private FieldDef? Land(PlayerId player, string field) => field == _def.StartField.Id ? _def.StartField : property.Field(player, field);
+    /// <summary>The share of the harvest of a parcel that weather and pests leave.</summary>
+    public Func<PlayerId, string, double>? Yield { get; set; }
+
+    /// <summary>Whose field it is for this player: the own one, or a partner's parcel. The start field is always one's own.</summary>
+    private PlayerId Owner(PlayerId player, string field)
+    {
+        if (Partners is null || field == _def.StartField.Id || property.Field(player, field) is not null) return player;
+        foreach (var partner in Partners.Members(player))
+            if (property.Field(partner, field) is not null) return partner;
+        return player;
+    }
+
+    private Field? Find(PlayerId player, string field) => _farms.TryGetValue(Owner(player, field), out var f) ? f.Fields.GetValueOrDefault(field) : null;
+
+    private FieldDef? Land(PlayerId player, string field) => field == _def.StartField.Id ? _def.StartField : property.Field(Owner(player, field), field);
 
     private CropDef? Crop(string? id)
     {
@@ -72,6 +87,11 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         if (_farms.TryGetValue(player, out var f))
             foreach (var (id, field) in f.Fields)
                 if (field.Pending is not null) return id;
+        if (Partners is not null)
+            foreach (var partner in Partners.Members(player))
+                if (partner != player && _farms.TryGetValue(partner, out var theirs))
+                    foreach (var (id, field) in theirs.Fields)
+                        if (field.Pending is not null && id != _def.StartField.Id) return id;
         return null;
     }
 
@@ -110,7 +130,15 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
 
     private static bool OwnMachineOnly(FarmTask task) => task is FarmTask.Cultivate or FarmTask.Spray;
 
-    public bool OwnsMachine(PlayerId player, string machine) => _farms.TryGetValue(player, out var f) && f.Machines.Contains(machine);
+    /// <summary>An own machine, or one of a partner: partners share them.</summary>
+    public bool OwnsMachine(PlayerId player, string machine)
+    {
+        if (_farms.TryGetValue(player, out var f) && f.Machines.Contains(machine)) return true;
+        if (Partners is not null)
+            foreach (var partner in Partners.Members(player))
+                if (_farms.TryGetValue(partner, out var theirs) && theirs.Machines.Contains(machine)) return true;
+        return false;
+    }
 
     /// <summary>Whether the optional work can be done on this field now.</summary>
     public bool CanCare(PlayerId player, string field, FarmTask task, long tick) =>
@@ -127,7 +155,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
         if (Land(player, field) is not { } land) return 0;
         var machine = Machine(task);
         var factor = Math.Pow(Math.Clamp(land.Ha / _def.ReferenceHa, 0.5, 4), _def.RentExponent);
-        var hire = _farms.TryGetValue(player, out var f) && f.Machines.Contains(machine.Id) ? 0 : EconomyMath.Round(machine.Hire * factor);
+        var hire = OwnsMachine(player, machine.Id) ? 0 : EconomyMath.Round(machine.Hire * factor);
         var material = task switch { FarmTask.Sow => Crop(crop)?.Seed ?? 0, FarmTask.Fertilise => _def.ManureCost, FarmTask.Spray => SprayCost, _ => 0 };
         return hire + material;
     }
@@ -139,6 +167,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
             case StartFarmTaskCommand c: Start(c, context); break;
             case BuyMachineCommand c: BuyMachine(c, context); break;
             case AcceptContractCommand c: Accept(c, context); break;
+            case SellAtFarmShopCommand c: SellAtShop(c, context); break;
         }
     }
 
@@ -149,7 +178,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
             context.Publish(new Refused(c.Player, Texts.NotOwned));
             return;
         }
-        var farm = Get(c.Player);
+        var farm = Get(Owner(c.Player, c.Field));
         if (!farm.Fields.TryGetValue(c.Field, out var field)) farm.Fields[c.Field] = field = new Field();
         if (field.Pending is not null)
         {
@@ -220,10 +249,14 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
                 f.Exhaustion = Math.Max(0, f.Exhaustion - 0.03);
                 break;
             default:
-                Harvest(Get(work.Player), f, land, quality, context.Tick);
+                var owner = Owner(work.Player, work.Field);
+                Harvest(Get(owner), f, land, quality * (work.Field == _def.StartField.Id ? 1 : Yield?.Invoke(owner, work.Field) ?? 1), context.Tick);
                 break;
         }
     }
+
+    /// <summary>The regional market: what a delivery of this crop and weight by this player fetches, relative to the list price.</summary>
+    public Func<PlayerId, string, long, double>? MarketPrice { get; set; }
 
     private void Harvest(Farm farm, Field f, FieldDef land, double quality, long tick)
     {
@@ -245,11 +278,48 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     {
         if (!_farms.TryGetValue(d.Player, out var farm) || farm.ShedKg <= 0 || Crop(farm.ShedCrop) is not { } c) return;
         var quality = double.IsFinite(d.Quality) ? Math.Clamp(d.Quality, 0, 1) : 0;
-        var basis = EconomyMath.Round(farm.ShedKg * c.PricePerKg * quality);
+        var basis = EconomyMath.Round(farm.ShedKg * Price(c, context.Tick) * quality * (MarketPrice?.Invoke(d.Player, c.Id, farm.ShedKg) ?? 1));
         var bonus = Fill(farm, c.Id, farm.ShedKg, context.Tick);
         (farm.ShedCrop, farm.ShedKg) = (null, 0);
-        career.Earn(d.Player, "landbouw", basis, Texts.Farm, context, xp: catalog.Rules.Jobs.RoundXp, count: 1);
+        career.Earn(d.Player, "landbouw", Partners?.Split(d.Player, basis, context) ?? basis, Texts.Farm, context, xp: catalog.Rules.Jobs.RoundXp, count: 1);
         if (bonus > 0) career.Earn(d.Player, "landbouw", bonus, Texts.Contract, context);
+    }
+
+    private double Price(CropDef crop, long tick) => LandEvents.DayPrice(crop.Id, crop.PricePerKg, (int)Math.Min(int.MaxValue, tick / EconomyMath.DayTicks));
+
+    /// <summary>Today's market price per kilo.</summary>
+    public double Price(string crop, long tick) => Crop(crop) is { } c ? Price(c, tick) : 0;
+
+    public const double ShopFactor = 1.3;
+    public const int ShopDayKg = 500, ShopLevel = 3;
+    private static readonly string[] ShopCrops = ["aardappelen", "uien", "fruit"];
+
+    public bool ShopSells(string? crop) => crop is not null && ShopCrops.Contains(crop);
+    public double ShopPrice(string crop) => Crop(crop) is { } c ? Math.Round(c.PricePerKg * ShopFactor, 2) : 0;
+    public bool ShopOpen(PlayerId player) => career.Level(player, "landbouw") >= ShopLevel;
+
+    public long ShopRoom(PlayerId player, long tick) =>
+        _farms.TryGetValue(player, out var f) && f.ShopDay == tick / EconomyMath.DayTicks ? Math.Max(0, ShopDayKg - f.ShopKg) : ShopDayKg;
+
+    /// <summary>The farm shop: a better price than the market, a limit per day.</summary>
+    private void SellAtShop(SellAtFarmShopCommand c, SimContext context)
+    {
+        var farm = Get(c.Player);
+        var room = ShopRoom(c.Player, context.Tick);
+        var kg = Math.Min(Math.Min(c.Kg, farm.ShedKg), room);
+        if (!ShopOpen(c.Player) || !ShopSells(farm.ShedCrop)) context.Publish(new Refused(c.Player, Texts.ShopClosed));
+        else if (room <= 0) context.Publish(new Refused(c.Player, Texts.Full));
+        else if (kg <= 0) context.Publish(new Refused(c.Player, Texts.Unknown));
+        else
+        {
+            var today = context.Tick / EconomyMath.DayTicks;
+            if (farm.ShopDay != today) (farm.ShopDay, farm.ShopKg) = (today, 0);
+            farm.ShopKg += kg;
+            var amount = EconomyMath.Round(kg * ShopPrice(farm.ShedCrop!));
+            farm.ShedKg -= kg;
+            if (farm.ShedKg <= 0) farm.ShedCrop = null;
+            wallet.Earn(c.Player, Partners?.Split(c.Player, amount, context) ?? amount, Texts.Farm, context);
+        }
     }
 
     /// <summary>The contracts on offer today that this player has not taken yet.</summary>
@@ -311,7 +381,7 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
             };
         return new JsonObject
         {
-            ["fields"] = fields, ["machines"] = SaveJson.Strings(farm.Machines), ["shedCrop"] = farm.ShedCrop, ["shedKg"] = farm.ShedKg,
+            ["fields"] = fields, ["machines"] = SaveJson.Strings(farm.Machines), ["shedCrop"] = farm.ShedCrop, ["shedKg"] = farm.ShedKg, ["shopDay"] = farm.ShopDay, ["shopKg"] = farm.ShopKg,
             ["contracts"] = new JsonArray(farm.Contracts.Select(c => (JsonNode)new JsonObject
             {
                 ["id"] = c.Id, ["crop"] = c.Crop, ["kg"] = c.Kg, ["delivered"] = c.Delivered, ["bonus"] = c.Bonus, ["deadline"] = c.Deadline,
@@ -322,7 +392,8 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
 
     public void Load(JsonNode data) => SaveJson.Players(SaveJson.Reparse(data), _farms, o =>
     {
-        var farm = new Farm { ShedCrop = SaveJson.String(o["shedCrop"]), ShedKg = Math.Max(0, SaveJson.Long(o["shedKg"])) };
+        var farm = new Farm { ShedCrop = SaveJson.String(o["shedCrop"]), ShedKg = Math.Max(0, SaveJson.Long(o["shedKg"])),
+            ShopDay = SaveJson.Long(o["shopDay"]), ShopKg = Math.Clamp(SaveJson.Long(o["shopKg"]), 0, ShopDayKg) };
         farm.Machines.UnionWith(SaveJson.Strings(o["machines"]));
         foreach (var (id, node) in o["fields"] as JsonObject ?? [])
         {

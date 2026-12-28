@@ -69,6 +69,8 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     public void Sheeted(bool open)
     {
         _sheeted = open;
+        // inert behind the sheet: the pad and the keys stay on the sheet
+        foreach (var item in _items) item.FocusMode = open ? FocusModeEnum.None : FocusModeEnum.All;
         if (_back is not null) _back.Visible = open;
         Shrink();
     }

@@ -21,6 +21,9 @@ public sealed partial class PedestrianSystem
     /// <summary>The counted rhythm of the day; null keeps the built in one only.</summary>
     public Gde.Traffic.TrafficProfiles? Profiles { get; set; }
 
+    /// <summary>The fixed scenes and day events; off takes them away where this world runs.</summary>
+    public bool LivingScenes { get; set; } = true;
+
     /// <summary>How many walkers a group of players at this spot should have around them.</summary>
     public int CrowdTarget(double x, double y, int groups)
     {
@@ -52,11 +55,12 @@ public sealed partial class PedestrianSystem
             if (d > DespawnRadius) Remove(i);
             else if (_role[i] is Role.Group or Role.Nightlife && context.Tick > _expires[i]) Disperse(i);
         }
-        if (_config.Vignettes)
+        if (_config.Vignettes && LivingScenes)
         {
             ManageVignettes(context);
             ManageDayEvents(context);
         }
+        else if (_config.Vignettes) ClearScenes();
         ManageCrowds();
         ClaimResidents(context);
         BuildFoci();

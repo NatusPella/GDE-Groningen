@@ -56,7 +56,8 @@ public sealed record ImportedProgress(
     int CalendarDay,
     IReadOnlyList<string> Landmarks,
     IReadOnlyList<string> Districts,
-    IReadOnlyList<string> Events);
+    IReadOnlyList<string> Events,
+    bool Gated = false);
 
 /// <summary>A best time or score; Best null means never finished. Medal 0 (none) to 3.</summary>
 public sealed record ImportedRecord(double? Best, int Medal, int Runs);

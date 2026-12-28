@@ -4,6 +4,8 @@ using Gde.Game.Controls;
 using Gde.Pedestrians;
 using Gde.Core;
 using Gde.SideJobs;
+using Gde.Game.VehicleModels;
+using Gde.Vehicles;
 using Gde.Game.Ui;
 using Godot;
 
@@ -31,6 +33,9 @@ public sealed partial class SideJobsView : Node3D
     private double _textWait;
 
     public SideJobController Controller => _controller;
+
+    /// <summary>What the player drives, for the passenger getting in.</summary>
+    public Func<BoardVehicle?>? Car { get; set; }
 
     public SideJobsView() => throw new NotSupportedException();
 
@@ -219,6 +224,8 @@ public sealed partial class SideJobsView : Node3D
     }
 
     private const long Waiting = 1, Riding = 2;
+    private readonly BoardingWatch _fare = new();
+    private WorldPos _fareAt;
     private const int Passenger = 4127;
 
     // the passenger of a job: a real figure, waiting at the marker or on the seat behind the driver
@@ -230,13 +237,27 @@ public sealed partial class SideJobsView : Node3D
             AddChild(_people = CharacterRenderer.Create());
         }
         _people.Begin();
+        var now = Time.GetTicksMsec() / 1000.0;
+        var (car, angle) = _controller.Pose;
+        // the passenger uses the right rear door of whatever the player drives, when the job has a vehicle
+        var sat = riding ? Car?.Invoke() : null;
+        if (waiting is { } stood) _fareAt = stood;
+        // after the ride they step out beside the car
+        else if (!riding) _fareAt = new WorldPos(car.X - Math.Sin(angle) * 3, car.Y + Math.Cos(angle) * 3, car.Height);
+        _fare.Observe(Riding, sat, 1, _fareAt, now);
+        if (_fare.TryPose(Riding, now, out var pose))
+        {
+            var (action, pace) = VehicleDoorView.ActionOf(pose);
+            _people.Set(Riding, pose.At, pose.Heading, pace, Passenger, AgeGroup.Adult, action);
+            _people.Draw(1, originX, originY, GetViewport().GetCamera3D(), (float)delta);
+            return;
+        }
         if (waiting is { } at)
             _people.Set(Waiting, at, Math.Atan2(focusY - at.Y, focusX - at.X), 0, Passenger, AgeGroup.Adult, CharacterAction.Wave);
         if (riding)
         {
-            var (pose, heading) = _controller.Pose;
-            var seat = new WorldPos(pose.X - Math.Cos(heading) * 0.6, pose.Y - Math.Sin(heading) * 0.6, pose.Height + 0.85 - _people.SeatContact(Passenger));
-            _people.Set(Riding, seat, heading, 0, Passenger, AgeGroup.Adult, CharacterAction.Passenger);
+            var seat = new WorldPos(car.X - Math.Cos(angle) * 0.6, car.Y - Math.Sin(angle) * 0.6, car.Height + 0.85 - _people.SeatContact(Passenger));
+            _people.Set(Riding, seat, angle, 0, Passenger, AgeGroup.Adult, CharacterAction.Passenger);
         }
         _people.Draw(1, originX, originY, GetViewport().GetCamera3D(), (float)delta);
     }

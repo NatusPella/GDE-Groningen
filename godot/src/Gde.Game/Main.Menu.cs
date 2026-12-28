@@ -40,10 +40,10 @@ public partial class Main
         Inside(ui, "club", () => _careerPages);
         Inside(ui, "tekoop", () => sale);
         Inside(ui, "boerderij", () => _farmPages);
-        Inside(ui, "overzicht", () => _businessPages, 0, 4);
-        Inside(ui, "horeca", () => _businessPages, 3, 2);
-        Inside(ui, "winkels", () => _businessPages, 1);
-        Inside(ui, "woningen", () => _businessPages, 1);
+        Inside(ui, "overzicht", () => _businessPages, 0, 3);
+        Inside(ui, "horeca", () => _businessPages, 2, 1);
+        Inside(ui, "winkels", () => _businessPages, 0);
+        Inside(ui, "woningen", () => _businessPages, 0);
         ui.Pages["kleding"] = () => new DesignView(_closetPages, ClosetView);
         ui.Pages["garage"] = () => new DesignView(_garagePages, GarageView);
     }
@@ -54,11 +54,27 @@ public partial class Main
         pages.Me = Me;
         WhereYouStand();
         var page = new SheetPage(pages, tabs.Length > 0 ? tabs : null);
-        page.Command += Send;
+        page.Command += Choose;
         return page;
     };
 
     private BagPages _garagePages = null!;
+    private readonly PausedChoices _choices = new();
+
+    /// <summary>A command chosen in a menu: it takes effect at once, also while the menu holds the game still.</summary>
+    private void Choose(ICommand command)
+    {
+        Send(command);
+        _choices.Made();
+    }
+
+    private void StepBehindMenu()
+    {
+        var before = _session.Simulation.TickCount;
+        if (_lan is null) _session.Step();
+        else _lan.Tick();
+        if (_session.Simulation.TickCount != before) AfterTick();
+    }
 
     // the screens of the design, for the sheets whose pages stay engine free; also for those that open over the game
     private void DesignScreens()

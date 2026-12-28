@@ -27,6 +27,8 @@ public partial class Minimap : Control
     private string _label = "";
     /// <summary>The neighbourhood the player is in, "" until the map is read.</summary>
     public string AreaName { get; private set; } = "";
+    /// <summary>The city quarter at a spot, or null outside every quarter.</summary>
+    public Func<double, double, string?>? Quarter;
 
     public Minimap() : this(new MapState(), Texts.Load()) { }
 
@@ -83,21 +85,46 @@ public partial class Minimap : Control
     {
         if (_state.Map is not { } map) return "";
         var (x, y) = (_state.At.X, _state.At.Y);
-        Place? near = null;
-        var best = 1200.0 * 1200;
-        foreach (var p in map.Places)
-        {
-            var d = (p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y);
-            if (p.Kind == PlaceKind.Neighbourhood && d < best) (near, best) = (p, d);
-        }
-        return near?.Name ?? map.Province.Nearest(x, y)?.Name ?? "";
+        return Quarter?.Invoke(x, y) ?? map.Province.Nearest(x, y)?.Name ?? "";
     }
 
     private bool Inside(Vector2 at) => at.X > 0 && at.Y > 0 && at.X < Side && at.Y < Side;
 
+    private readonly Gde.Ui.FieldPlan _plan = new();
+
+    // only the court, the pitch or the circuit, as large as the square allows
+    private void PaintPlan(MapCanvas canvas)
+    {
+        canvas.DrawRect(new Rect2(0, 0, Side, Side), MapStyle.Paper);
+        var scale = (Side / 2 - 12) / Math.Max(_plan.HalfWidth, _plan.HalfHeight);
+        var middle = new Vector2(Side / 2, Side / 2);
+        Vector2 At(float x, float y) => middle + new Vector2(x, y) * scale;
+        foreach (var (x1, y1, x2, y2) in _plan.Lines) canvas.DrawLine(At(x1, y1), At(x2, y2), MapStyle.Ink, 3, true);
+        if (_plan.Circle > 0) canvas.DrawArc(middle, _plan.Circle * scale, 0, MathF.Tau, 48, MapStyle.Ink, 3, true);
+        foreach (var (x, y, kind) in _plan.Dots)
+        {
+            var at = At(x, y);
+            var radius = kind == Gde.Ui.PlanDot.Ball ? 5f : kind == Gde.Ui.PlanDot.Me ? 10f : 8f;
+            canvas.DrawCircle(at, radius + 2.5f, MapStyle.Ink, true, -1, true);
+            canvas.DrawCircle(at, radius, kind switch
+            {
+                Gde.Ui.PlanDot.Me => UiTheme.Yellow,
+                Gde.Ui.PlanDot.Other => MapStyle.Police,
+                Gde.Ui.PlanDot.Ball => Colors.White,
+                _ => MapStyle.Player,
+            }, true, -1, true);
+            if (kind == Gde.Ui.PlanDot.Keeper) canvas.DrawCircle(at, 3, MapStyle.Ink, true, -1, true);
+        }
+    }
+
     private void Paint(MapCanvas canvas)
     {
         // the engine draws a minimap built during a film before its first _Process: there is no view yet
+        if (_plan.Build(_state.Field, _state.At.X, _state.At.Y))
+        {
+            PaintPlan(canvas);
+            return;
+        }
         if (_state.Map is not { } map || _view.Scale <= 0) return;
         // after a jump everything at once, else the map stays grey for seconds
         _state.Images?.Base(canvas, _view, Side, _state.Rush ? 8 : 1);
@@ -109,9 +136,11 @@ public partial class Minimap : Control
         if (_state.MiniRoute && _state.Tracker?.Route is { } route)
             MapPainter.Route(canvas, _view, route, _state.Tracker.Segment, _state.At, _state.Waypoint is not null, 0.7f);
         if (_state.Wanted) PaintSearch(canvas);
+        if (_state.Searching) PaintCones(canvas);
         PaintSites(canvas);
         if (_state.Layers.On("borders")) PaintBorders(canvas);
         MapOverlay.MissionLine(canvas, _view, _state.MissionPoints, _state.MissionFrom);
+        MapOverlay.Mission(canvas, _view, _state.Mission, 32);
         foreach (var (where, _) in _state.Markers)
         {
             if (!_state.Layers.On("bijbaan")) break;
@@ -121,6 +150,7 @@ public partial class Minimap : Control
         if (_state.Home is { } home && _state.Layers.On("home") && _view.ToScreen(home.X, home.Y) is var house && Inside(house))
             MapIcons.Draw(canvas, house, "home", 42);
         MapOverlay.Units(canvas, _view, _state.Units, 48, new Rect2(26, 26, Side - 52, Side - 52));
+        if (_state.SailWind is { } from) MapOverlay.Wind(canvas, _view, _state.At.X, _state.At.Y, from, new Vector2(70, 70));
         if (_state.Objective is { } objective) MapPainter.Objective(canvas, InFrame(objective, 32), 57);
         if (_state.Waypoint is { } goal) MapPainter.Pin(canvas, InFrame(goal, 32) + new Vector2(0, 30), 42);
         // not MapPainter.Others: its iterator is one more object every frame
@@ -153,6 +183,23 @@ public partial class Minimap : Control
             canvas.DrawLine(at + across * d - along * half, at + across * d + along * half, new Color(MapStyle.Police, 0.4f), 6, true);
         }
         canvas.DrawArc(at, radius, 0, MathF.Tau, 64, MapStyle.Police, 6, true);
+    }
+
+    private readonly Gde.World.Point[] _cone = new Gde.World.Point[SightCones.Points];
+    private readonly Vector2[] _coneScreen = new Vector2[SightCones.Points], _coneEdge = new Vector2[SightCones.Points + 1];
+
+    // where the police look while they search: a soft patch per unit, stronger and outlined when it sees you
+    private void PaintCones(MapCanvas canvas)
+    {
+        for (var i = 0; i < _state.Cones.Count; i++)
+        {
+            var unit = _state.Cones[i];
+            if (unit.Range <= 0 || !SightCones.Outline(unit.X, unit.Y, unit.Heading, unit.Range, _cone)) continue;
+            for (var k = 0; k < _cone.Length; k++) _coneScreen[k] = _coneEdge[k] = _view.ToScreen(_cone[k].X, _cone[k].Y);
+            _coneEdge[^1] = _coneEdge[0];
+            canvas.DrawColoredPolygon(_coneScreen, new Color(MapStyle.Police, unit.Sees ? 0.4f : 0.18f));
+            if (unit.Sees) canvas.DrawPolyline(_coneEdge, new Color(MapStyle.Police, 0.9f), 3, true);
+        }
     }
 
     // a goal or a friend outside the frame stays visible at the edge, in its direction
@@ -190,10 +237,10 @@ public partial class Minimap : Control
             return true;
         }
         foreach (var pin in _state.Pins)
-            if (_state.Layers.On(pin.Layer) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
+            if (_state.Layers.On(MapIcons.Toggle(pin.Layer)) && _view.ToScreen(pin.X, pin.Y) is var at && Free(at)) MapIcons.Draw(canvas, at, pin.Layer, 42, pin.Tone);
         if (_state.Sites is not { } sites) return;
         var reach = Side / _view.Scale;
-        var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, 3, _state.Layers.Test, false, _sites);
+        var count = MapLegend.Query(sites, _view.X - reach, _view.Y - reach, _view.X + reach, _view.Y + reach, Math.Max(3, MapIcons.Tier(_view.Scale)), _state.Layers.Test, false, _sites);
         for (var i = 0; i < count; i++)
         {
             var site = sites[_sites[i]];

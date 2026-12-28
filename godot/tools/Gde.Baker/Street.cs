@@ -21,6 +21,7 @@ internal sealed partial class TileBaker
 
     private void Build(Work work)
     {
+        if (Monuments.At(work.X, work.Y)?.Drops(work.Kind) == true) return;
         var at = Local(new Point(work.X, work.Y));
         var along = new Vector2(MathF.Cos(work.Angle), MathF.Sin(work.Angle));
         var across = new Vector2(-along.Y, along.X);
@@ -31,10 +32,7 @@ internal sealed partial class TileBaker
         {
             case "guardrail":
             {
-                var mesh = Mesh(cell, MeshKind.Detail);
-                Geometry.Wall(mesh, a, b, ground + 0.45f, ground + 0.45f, ground + 0.75f, ground + 0.75f, across, Steel);
-                Geometry.Wall(mesh, a, b, ground + 0.45f, ground + 0.45f, ground + 0.75f, ground + 0.75f, -across, Steel);
-                Geometry.Box(mesh, a, ground, ground + 0.75f, 0.06f, 0.06f, work.Angle, Steel);
+                Pieces(InstanceKind.GuardRail, a, b);
                 break;
             }
             case "noise":
@@ -43,6 +41,7 @@ internal sealed partial class TileBaker
                 Geometry.Wall(mesh, a, b, ground, ground, ground + work.Height, ground + work.Height, across, Screen);
                 Geometry.Wall(mesh, a, b, ground, ground, ground + work.Height, ground + work.Height, -across, Screen);
                 Geometry.Box(mesh, a, ground, ground + work.Height + 0.15f, 0.12f, 0.12f, work.Angle, Steel);
+                Pieces(InstanceKind.NoiseWall, a, b);
                 break;
             }
             case "speedbump":
@@ -73,7 +72,10 @@ internal sealed partial class TileBaker
                 var mesh = Mesh(cell, MeshKind.Detail);
                 var top = ground + work.Height;
                 foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+                {
                     Geometry.Box(mesh, at + across * (work.Length / 2 * sign), ground, top + 1.6f, 0.15f, 0.15f, work.Angle, Steel);
+                    Instance(InstanceKind.GantryPost, at + across * (work.Length / 2 * sign), ground, 1, 0);
+                }
                 Geometry.Box(mesh, at, top + 1.45f, top + 1.6f, 0.1f, work.Length / 2, work.Angle, Steel);
                 // the panels face the traffic that drives along the angle; the exit is on the right
                 var facing = -along;

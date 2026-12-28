@@ -119,6 +119,7 @@ public partial class Hud : CanvasLayer
         _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName, systems.Identity)
         {
             Capture = systems.CaptureSave,
+            GuestOwn = systems.GuestSave,
             Settings = _settings,
             OldChoices = old =>
             {
@@ -259,7 +260,7 @@ public partial class Hud : CanvasLayer
             return;
         }
         var choices = new NewGame(_systems.Player, looks);
-        var screen = new NewGameScreen(choices, _texts, () => _closeSheet?.Invoke());
+        var screen = new NewGameScreen(choices, _texts, () => _closeSheet?.Invoke(), _settings);
         screen.Started += () => ShowCreator(choices, screen);
         OverTitle(screen);
     }
@@ -353,8 +354,8 @@ public partial class Hud : CanvasLayer
         {
             LoadOnly = loadOnly, ProposeLoad = _systems!.ProposeLoad, NoLoad = InSession,
             Autosaves = () => _settings.Current.Autosave,
-            ToTitle = loadOnly ? null : ToTitle,
-            Quit = () => QuitChosen?.Invoke(),
+            ToTitle = loadOnly ? null : () => LeaveIfKept(ToTitle),
+            Quit = () => LeaveIfKept(() => QuitChosen?.Invoke()),
             Fresh = loadOnly ? () => { _closeSheet?.Invoke(); ShowNewGame(); } : null,
         };
         screen.Loaded += OnLoaded;
@@ -530,11 +531,21 @@ public partial class Hud : CanvasLayer
     }
 
     /// <summary>The autosave of a game that is being closed; nothing on the title screen or as a guest.</summary>
-    public void SaveOnExit()
+    public SaveResult SaveOnExit()
     {
-        if (_saves is null || !_settings.Current.Autosave || _title is not null || _systems?.Guest?.Invoke() == true) return;
+        if (_saves is null || !_settings.Current.Autosave || _title is not null || _systems?.Guest?.Invoke() == true)
+            return new(true, SaveMenu.Saved);
         var result = _saves.Auto(_texts[new("ui.save.auto")]);
         if (!result.Ok) GD.PushWarning($"autosave on exit: {result.Message.Id}");
+        return result;
+    }
+
+    // "Afsluiten" and "Hoofdmenu": not before the game is kept, or the player has been told that it is not
+    private void LeaveIfKept(Action leave)
+    {
+        var saved = SaveOnExit();
+        if (_saves is null || _saves.MayLeave(saved)) leave();
+        else SayText($"{_texts[saved.Message]} {_texts[new("ui.save.leave_again")]}");
     }
 
     /// <summary>Puts away the player's own game while another one runs.</summary>

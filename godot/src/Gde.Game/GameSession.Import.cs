@@ -23,6 +23,7 @@ public sealed partial class GameSession
     {
         var economy = Economy;
         economy.Wallet.Import(player, game.Money);
+        Map.Import(player, game.Unmodelled["kaart"]);
         Clock.ImportDay(game.Progress.CalendarDay, context);
 
         var progress = game.Progress;
@@ -31,6 +32,7 @@ public sealed partial class GameSession
         const string keepsake = "aandenken:zij:";
         var sides = progress.Flags.Where(f => f.StartsWith(keepsake, StringComparison.Ordinal)).Select(f => f[keepsake.Length..]);
         Story.Import(player, progress.StepsDone.Concat(progress.StepsSkipped).Concat(progress.StepsWaived).Concat(sides), progress.PickedStep, anita);
+        if (!progress.Gated) Gate.OpenEverything(player);
 
         var property = game.Property;
         foreach (var v in property.Vehicles)

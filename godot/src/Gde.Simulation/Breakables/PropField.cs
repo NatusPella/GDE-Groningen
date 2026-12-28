@@ -16,6 +16,7 @@ public readonly record struct Prop(long Key, InstanceKind Kind, PropClass Class,
         if (c is null) return null;
         // the scale of a fence is its length factor; the long side of a bench, bike or fence runs along the model's X
         var half = kind is InstanceKind.PicketFence or InstanceKind.SiteFence or InstanceKind.IndustrialFence or InstanceKind.BikeRack or InstanceKind.GardenHedge
+            or InstanceKind.MappedFence or InstanceKind.MappedHedge or InstanceKind.GuardRail or InstanceKind.NoiseWall
             ? c.Half * Math.Clamp(item.Scale, 0.1f, 40) : c.Half;
         return new Prop(KeyOf(kind, x, y), kind, c, x, y, item.Y, Math.Cos(item.Yaw) * half, -Math.Sin(item.Yaw) * half);
     }

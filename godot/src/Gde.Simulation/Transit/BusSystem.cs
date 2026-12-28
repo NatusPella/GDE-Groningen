@@ -71,6 +71,11 @@ public sealed class BusSystem : ISystem
         : _lines[line].Active(_clock.DaySeconds, _scratch);
 
     public string Key => "transit.buses";
+
+    // runs a player has taken over: not on the road and not to be boarded
+    private readonly HashSet<BusId> _hidden = [];
+    public void Hide(BusId id) => _hidden.Add(id);
+    public void Show(BusId id) => _hidden.Remove(id);
     public IReadOnlyList<ServiceLine> Lines => _lines;
     public IReadOnlyList<BusStop> Stops { get; }
 
@@ -111,7 +116,7 @@ public sealed class BusSystem : ISystem
             for (var i = 0; i < active && count < buses.Length; i++)
             {
                 var v = _scratch[i];
-                if (v.Position.DistanceTo(centre) <= radius)
+                if (v.Position.DistanceTo(centre) <= radius && !_hidden.Contains(new BusId(l, v.Run, v.Direction)))
                     buses[count++] = new BusView(new BusId(l, v.Run, v.Direction), _lines[l], v.Position, v.Heading, v.AtStop, v.Stop);
             }
         }
@@ -120,7 +125,7 @@ public sealed class BusSystem : ISystem
 
     public BusView? Find(BusId id)
     {
-        if (id.Line < 0 || id.Line >= _lines.Count) return null;
+        if (id.Line < 0 || id.Line >= _lines.Count || _hidden.Contains(id)) return null;
         // live buses have negative run numbers; a scheduled run keeps existing for who sits in it
         var active = id.Run < 0 ? Live?.Of(id.Line, _scratch) ?? 0 : _lines[id.Line].Active(_clock.DaySeconds, _scratch);
         for (var i = 0; i < active; i++)

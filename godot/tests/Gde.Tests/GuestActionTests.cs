@@ -28,12 +28,14 @@ public static class GuestActionTests
             // as LanGame does on both sides
             Game.Simulation.Add(new SocialSystem(Game.Economy.Wallet));
             Game.Simulation.Add(Lobby);
+            Game.Simulation.Add(new TogetherSystem(Game));
             var info = new HandshakeInfo("test");
             Host = new HostSession(Game.Simulation, Replication.Create(Game, () => Host!.LocalPlayer), new HostOptions(info) { MoveSpeed = double.PositiveInfinity, Shares = static key => key is not ("traffic" or "pedestrians") });
             Host.JoinLocal("Gastvrouw");
             var guest = Mine = Open();
             guest.Simulation.Add(new SocialSystem(guest.Economy.Wallet));
             guest.Simulation.Add(new LobbySystem());
+            guest.Simulation.Add(new TogetherSystem(guest));
             Host.Accept(_link.B);
             Client = new ClientSession(_link.A, Replication.Create(guest), new ClientOptions(info) { Name = "Gast" });
             Run(1);
@@ -213,6 +215,8 @@ public static class GuestActionTests
     public static void GuestIsAskedToHelpWithAJobAndJoins()
     {
         var table = new Table();
+        table.Game.Gate.OpenEverything(new PlayerId(1));
+        table.Game.Gate.OpenEverything(table.Guest);
         var job = table.Game.Economy.Catalog.Jobs.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
         table.Game.Simulation.Enqueue(new StartJobCommand(new PlayerId(1), job));
         table.Run(1);
@@ -352,6 +356,7 @@ public static class GuestActionTests
     public static void GuestSeesTheirFreightRunTradeOfferAndSideJob()
     {
         var table = new Table();
+        table.Game.Gate.OpenEverything(table.Guest);
         var board = table.Game.Freight.Board(table.Guest);
         var open = Enumerable.Range(0, board.Count).Where(i => board[i].MinRank <= table.Game.Freight.Rank(table.Guest)).ToList();
         for (var tries = 0; open.Count == 0 && tries < 20; tries++)

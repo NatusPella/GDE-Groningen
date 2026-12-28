@@ -74,8 +74,8 @@ public sealed class TruckPages(GameSession session, Func<(double X, double Y)> a
         }
         else sheet.Line(T("eco.freight.noRun"));
         sheet.Heading(T("trucking.tacho.title"));
-        sheet.Meter(tacho.Fatigue, F("trucking.tacho.drive", (int)(tacho.Drive / 60), (int)(Tachograph.DriveMax / 60)));
-        sheet.Line(F("trucking.tacho.day", (int)(tacho.Day / 60), (int)(Tachograph.DayMax / 60)));
+        sheet.Meter(tacho.Fatigue, F("trucking.tacho.drive", (int)(tacho.Drive / 60), (int)(tacho.DriveLimit / 60)));
+        sheet.Line(F("trucking.tacho.day", (int)(tacho.Day / 60), (int)(tacho.DayLimit / 60)));
         sheet.Line(T(tacho.DayOver ? "trucking.tacho.dayOver" : tacho.Forced ? "trucking.tacho.must" : "trucking.tacho.how"));
         ConvoyRows(sheet);
         return sheet;

@@ -46,6 +46,8 @@ public partial class Main
     /// <summary>What F does on foot besides starting a mission.</summary>
     private (string Prompt, Action Do)? SecondAction()
     {
+        // the conductor of another player's train steps inside for the round
+        if (_conductor && OnTrain && _rideView is { Inside: false } inside) return (T("transit.train.check"), inside.Toggle);
         if (Carried) return null;
         // stopped at the paint shop: F opens the colours, E keeps driving and leaving as it was
         if (_driving)
@@ -53,6 +55,7 @@ public partial class Main
                 ? (T("ui.paint.open"), () => OpenCounter("spuit")) : null;
         if (LivingAction(Focus) is { } living) return living;
         if (StreetAction(Focus) is { } deed) return deed;
+        if (TownAction(Focus) is { } town) return town;
         if (_explore?.Wildlife.Pettable(Focus, PetAnimalReach) is { } pet)
             return (T(pet.Dog ? "wildlife.pet.dog" : "wildlife.pet.cat"), () => Send(new PetAnimal(Me, new EntityId(pet.Id), pet.Where)));
         if (Guest) return GuestSecondAction();
@@ -73,6 +76,7 @@ public partial class Main
     private bool PressExtra(InputEvent happened)
     {
         bool Is(string action) => _input.Pressed(happened, action);
+        if (PressFolk(happened)) return true;
         if ((OnTrain || OnJourney) && Is("dialogue_skip") && !(_director?.Filming ?? false))
         {
             Send(new SkipRideCommand(Me));

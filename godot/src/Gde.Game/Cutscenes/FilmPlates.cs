@@ -15,6 +15,7 @@ public sealed partial class FilmPlates : Control
     private readonly Texts _texts;
     private readonly Label _name = UiTheme.Label("", NameSize, true), _line = UiTheme.Label("", LineSize);
     private readonly HBoxContainer _skip = UiTheme.Row(12);
+    private readonly ProgressBar _held = new() { MaxValue = 1, Step = 0, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 6), Modulate = new Color(1, 1, 1, 0) };
     private PanelContainer _sign = null!;
     private ColorRect _wait = null!;
     private string _key = "";
@@ -48,7 +49,11 @@ public sealed partial class FilmPlates : Control
         _sign.Visible = false;
         AddChild(_sign);
 
-        var plate = UiTheme.Card(_skip);
+        var hint = UiTheme.Column(4);
+        _skip.Alignment = BoxContainer.AlignmentMode.Center;
+        hint.AddChild(_skip);
+        hint.AddChild(_held);
+        var plate = UiTheme.Card(hint);
         plate.MouseFilter = MouseFilterEnum.Ignore;
         (plate.AnchorLeft, plate.AnchorTop, plate.AnchorRight, plate.AnchorBottom) = (1, 1, 1, 1);
         (plate.OffsetLeft, plate.OffsetTop, plate.OffsetRight, plate.OffsetBottom) = (-24, -18, -24, -18);
@@ -61,6 +66,13 @@ public sealed partial class FilmPlates : Control
     {
         _wait.Visible = alpha > 0;
         _wait.Modulate = new Color(1, 1, 1, (float)Math.Clamp(alpha, 0, 1));
+    }
+
+    /// <summary>How far the skip key has been held, 0 to 1.</summary>
+    public void Hold(double progress)
+    {
+        _held.Value = progress;
+        _held.Modulate = new Color(1, 1, 1, progress > 0 ? 1 : 0);
     }
 
     /// <summary>A card of the film: what stands before the first full stop is its head.</summary>

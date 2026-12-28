@@ -51,6 +51,8 @@ public sealed class SkateRun : ActivityRun
     public SkateBoard Board { get; } = new();
     public double Banked { get; private set; }
     public double Chain => _chain;
+    /// <summary>The best single chain of this round.</summary>
+    public double BestChain { get; private set; }
     public int Multiplier => (int)Math.Min(MaxMultiplier, Math.Max(1, _names.Count));
     public double TimeLeft => Math.Max(0, Duration - _time);
 
@@ -102,6 +104,7 @@ private const double BigChain = 2000;
     private void Bank()
     {
         Banked += Math.Round(_chain);
+        BestChain = Math.Max(BestChain, Math.Round(_chain));
         if (_chain > 0) Cue("bank", Math.Round(_chain));
         if (_chain >= BigChain) Events.Add(new Gde.Progress.AchievementEarned(_skater, "skate_combo"));
         Score = Banked;

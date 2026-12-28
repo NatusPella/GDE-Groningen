@@ -1,10 +1,12 @@
 using Gde.Anim;
 using Gde.Combat;
 using Gde.Core;
+using Gde.Cutscenes;
 using Gde.Game.VehicleModels;
 using Gde.Pedestrians;
 using Godot;
 using Pose = Gde.Pedestrians.Pose;
+using Expression = Gde.Cutscenes.Expression;
 
 namespace Gde.Game.Characters;
 
@@ -61,6 +63,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public double Height, VerticalSpeed, LastHeading;
         public float Turn, Gaze, Override, Time, Interacting;
         public float? Watch;
+        /// <summary>The face of this moment; null is the face of the look.</summary>
+        public Expression? Felt;
         public Gde.Anim.Clip OverrideClip;
         public PoseMix Mix;
         public CharacterRagdolls.Body? Body;
@@ -92,6 +96,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         }
     }
     private float _headScale = 1;
+
+    /// <summary>Nobody blinks: for the pictures of the catalogue.</summary>
+    public void HoldEyesOpen()
+    {
+        foreach (var material in _materials) ((ShaderMaterial)material).SetShaderParameter("blinking", 0f);
+    }
 
     /// <summary>Streek "Kleine mensjes": the size of walkers, not of players.</summary>
     public float WalkerScale { get; set; } = 1;
@@ -333,6 +343,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     {
         var fresh = !_walkers.TryGetValue(id, out var person);
         person ??= _walkers[id] = New(id);
+        person.Felt = null;
         (person.Previous, person.PreviousHeading) = fresh ? (position, heading) : (person.Position, person.Heading);
         if (Lead(seed) is { } lead)
         {
@@ -349,8 +360,30 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     {
         Begin();
         foreach (var w in walkers)
+        {
             Set(w.Id.Value, new WorldPos(w.X, w.Y), w.Heading, w.Speed, w.LookSeed, w.Age, ActionOf(w));
+            if (FaceOf(w) is { } face) Feel(w.Id.Value, face);
+        }
     }
+
+    /// <summary>The face a walker (after <see cref="Set"/>) pulls until it is set again.</summary>
+    public void Feel(long id, Expression face)
+    {
+        if (_walkers.TryGetValue(id, out var person)) person.Felt = face;
+    }
+
+    /// <summary>Startled when fleeing, cross when angry, cheerful when talking or making merry (scene3d.js, models3d_people.js).</summary>
+    public static Expression? FaceOf(in PedestrianView w) => w.Mood switch
+    {
+        Mood.Flee or Mood.Cower or Mood.Gawk => Expression.Surprised,
+        Mood.Angry => Expression.Sulky,
+        _ => w.Pose switch
+        {
+            Pose.Angry => Expression.Sulky,
+            Pose.Talk or Pose.Gesture or Pose.Music or Pose.Sing or Pose.Clap or Pose.Wave or Pose.Frisbee or Pose.HandsUp => Expression.Happy,
+            _ => null,
+        },
+    };
 
     /// <summary>Turns a walker's head (radians, positive to the right) instead of what they would look at themselves.</summary>
     public void Watch(long id, float turn)
@@ -661,7 +694,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2) - ride.Heading);
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
         var look = person.Look;
-        Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048);
+        Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048 + (int)look.Face * 2097152);
         if (level < 2 && RideSeats.Helmet(seat)) Helmet(rig, row, new Transform3D(new Basis(new Vector3(cos * size, 0, -sin * size), new Vector3(0, size, 0), new Vector3(sin * size, 0, cos * size)), ride.At), who.Police);
     }
 
@@ -925,13 +958,16 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (person.Anim.State == AnimState.Swim) at.Y += p.Speed > 0.4f ? 0.22f : 0;
 
         var gaze = lying ? 0 : Look(person, world, heading, level, step);
+        var face = person.Felt ?? look.Face;
         var jaw = 0;
         if (level == 0 && p.Talk && !lying)
             jaw = (int)Math.Round(7 * Math.Max(0, Math.Sin(person.Time * 11) * 0.6 + Math.Sin(person.Time * 4.3) * 0.4));
+        // somebody startled has their mouth open
+        if (face == Expression.Surprised) jaw = Math.Max(jaw, 5);
         var mix = person.Mix;
         var extra = (look.Skin * 128 + (int)look.Cover * 32 + look.Hair)
             + Math.Clamp((int)Math.Round(gaze * 26) + 32, 0, 63) * 2048 + jaw * 131072
-            + (person.Age == AgeGroup.Elderly && !lying && !p.Seated && !p.Knocked ? 1048576 : 0);
+            + (person.Age == AgeGroup.Elderly && !lying && !p.Seated && !p.Knocked ? 1048576 : 0) + (int)face * 2097152;
         static int Byte(float share) => Math.Clamp((int)(share * 255 + 0.5f), 0, 255);
         float rows0 = mix.Row0 * 4096 + mix.Row1, rows1 = mix.Row2 * 4096 + mix.UpperRow;
         float shares = Byte(mix.Weight1) * 65536 + Math.Min(Byte(mix.Weight2), 255 - Byte(mix.Weight1)) * 256 + Byte(mix.UpperWeight);

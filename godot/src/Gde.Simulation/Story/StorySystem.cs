@@ -47,6 +47,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
 
     public bool IsDone(PlayerId player, string step) => Find(player)?.Done.Contains(step) == true;
     public StepDef? CurrentStep(PlayerId player) => Find(player) is { } p && Next(p) is var i && i >= 0 && i < content.Steps.Length ? content.Steps[i] : null;
+    /// <summary>What the next mission still asks of this player ("owns:bike"), or null.</summary>
+    public string? Missing(PlayerId player) => CurrentStep(player) is { Kind: StepKind.Mission } step ? Unmet(step, player) : null;
+
     public StoryRun? ActivityOf(PlayerId player) => Find(player)?.Activity;
     public StoryRun? MissionOf(PlayerId player) => Find(player)?.Mission;
 
@@ -60,6 +63,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     }
 
     public bool IsTessa(PlayerId player) => Find(player)?.Tessa == true;
+    public void SetTessa(PlayerId player, bool tessa) => State(player).Tessa = tessa;
 
     /// <summary>Whether the current step may be left behind: it failed once or holds somebody up, and it is not the opening or the end.</summary>
     public bool CanSkip(PlayerId player) => Find(player) is { Mission: null } p && CurrentStep(player) is { Built: true } step
@@ -310,7 +314,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
     {
         if (!WithRun(run, p.Id)) return false;
         if (Unmet(run.Step, p.Id) is not null) return false;
-        if (run.Age <= JoinWindow) return true;
+        if (run.Age <= JoinWindow || run.Left.Contains(p.Id)) return true;
         // later than the window: never for races and timed missions, and not once the last stage runs
         return run.Step.LateJoin == LateJoin.Open && run.Stage < run.Step.Stages.Length - 1;
     }
@@ -348,6 +352,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         if (old.HurtBy.TryGetValue(leaver, out var hurt)) run.HurtBy[leaver] = hurt;
         if (old.Stars.TryGetValue(leaver, out var stars)) run.Stars[leaver] = stars;
         old.MemberList.Remove(leaver);
+        old.Left.Add(leaver);
         run.MemberList.Add(leaver);
         p.Mission = run;
         _missions.Add(run);
@@ -431,6 +436,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         run.StageAge = 0;
         run.Seen.Clear();
         run.Watched.Clear();
+        run.Posts = null;
         var stage = run.Current;
         if ((stage.IfTag is { } needed && !run.HasTag(needed)) || (stage.UnlessTag is { } barred && run.HasTag(barred)))
         {
@@ -560,6 +566,11 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             foreach (var id in run.MemberList) context.Publish(new StoryNotice(id, new TextKey(window.Extend)));
         }
         if (stage.Kind != StageKind.Scene) Beat(run, context);
+        if (stage.Posts is not null && (run.Posts is not null || run.MemberList.Count > 1))
+        {
+            ManPosts(run, context);
+            return;
+        }
         switch (stage.Kind)
         {
             case StageKind.Scene:
