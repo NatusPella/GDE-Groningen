@@ -467,7 +467,7 @@ game/js/parcelfarm.js	Gewas op percelen	csharp	godot/src/Gde.Simulation/Economy/
 game/js/parcelfield.js	Hekken, drinkbakken, silo's, schuren op kavels	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
 game/js/parcelfield3d.js	Tekenen van veld- en dierendecor	csharp	godot/src/Gde.Game/Countryside/FieldDecor.cs		
 game/js/parcelindex.js	Index van percelen	csharp	godot/src/Gde.Simulation/Economy/PropertySystem.cs		
-game/js/parceloutline.js	Randen van eigen percelen op de kaart	csharp	godot/src/Gde.Game/GameSession.Holdings.cs; godot/src/Gde.Game/Map/MapScreen.cs; godot/src/Gde.Game/Map/Minimap.cs	eigen randen geel en die van medespelers blauw, met de echte vorm zodra de tegel geladen is geweest; geen verzonnen rechthoek	
+game/js/parceloutline.js	Randen van eigen percelen op de kaart	csharp	godot/src/Gde.Game/GameSession.Holdings.cs; godot/src/Gde.Game/Map/MapScreen.cs; godot/src/Gde.Game/Map/Minimap.cs	eigen randen geel en die van medespelers blauw, met de echte vorm uit de tegeldata, ook ver weg; geen verzonnen rechthoek	
 game/js/parked3d.js	Geparkeerde auto's in beeld	csharp	godot/src/Gde.Simulation/Vehicles/ParkingBays.cs		
 game/js/parkedcars.js	Vaste parkeerplekken	csharp	godot/src/Gde.Simulation/Vehicles/ParkingBays.cs		
 game/js/parkedfade.js	Infaden geparkeerde auto's	niet-overgenomen		render-truc van JS	Bevestigd door de eigenaar op 28-12 (vraag 13)
