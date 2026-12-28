@@ -221,6 +221,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Freight.Mirror(me, work?.Trucker, run?.Offer, run?.Phase ?? default, run?.Left ?? 0, run?.Driven ?? 0, run?.Together ?? 0,
             run?.Elapsed ?? 0, run?.Damage ?? 0, run?.PriceLeft ?? 0, work?.Convoys);
         session.Economy.Trade.Mirror(me, work?.Offers ?? []);
+        session.FreightChains.Mirror(me, work?.Chains ?? []);
         session.FarmDrive.Mirror(me, work?.Field is { } f
             ? new Gde.Economy.FarmDriveSystem.Work { Field = f.Field, Task = f.Task, Rows = f.Rows, Cells = f.Cells.Select(c => c == '1').ToArray(), Count = f.Count, Quality = f.Quality }
             : null);

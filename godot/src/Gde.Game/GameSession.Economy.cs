@@ -13,6 +13,7 @@ public sealed partial class GameSession
 
     public FarmDriveSystem FarmDrive { get; private set; } = null!;
     public FreightSystem Freight { get; private set; } = null!;
+    public FreightChainSystem FreightChains { get; private set; } = null!;
 
     private void AddEconomyExtras()
     {
@@ -28,6 +29,9 @@ public sealed partial class GameSession
             .Where(p => index.Tiles.ContainsKey(WorldIndex.TileOf(p.Place.X, p.Place.Y))).ToDictionary(p => p.Id, p => p.Place);
         var stops = TruckPlaces.Stops.Where(s => places.ContainsKey(s.Place)).Select(s => (places[s.Place], s.Bed)).ToArray();
         Freight = new FreightSystem(Economy.Career, Economy.Wallet, Vehicles, [.. places.Values], stops);
+        // the quays of the barge job (data-src/sidejobs/jobs.json, binnenvaart)
+        FreightChains = new FreightChainSystem(Economy.Wallet, Economy.Farm, Economy.Shop, Economy.Catalog, Vehicles, (53, -2247), (1603, -1212));
+        Simulation.Add(FreightChains);
         Simulation.Add(Freight);
     }
 }

@@ -40,8 +40,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [M] Zichtbare AI-werkers op percelen (beeld) (farmworkers3d.js): Ontbreekt
 - [M] Voetbalhoudingen (schot, tackle, juichen) (footballpose.js): Geen eigen voetbalposes in het stadion
 - [M] Voetbalhouding op het figuur (footballpose3d.js): Ontbreekt
-- [M] Goederen tussen loopbanen en spelers (freightchain.js): Alleen handel in oogst en snacks (TradeSystem); geen vrachtketen met schip of truck
-- [M] Vrachtketen in het spel (freightlive.js): Zie freightchain
 - [M] Groeistand tijdens het spel (homegrowthlive.js): Ontbreekt
 - [M] Vrij gooien van carbidbus, waterpistool en vuurpijlen (throwables.js): Alleen als minigame en wapen-catalogus, niet als los te gooien dingen
 - [S] Figuren op een boot verbergen als de boot zinkt (decorrules.js): Geen regel die opvarenden bij zinken verbergt
@@ -360,7 +358,6 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 
 ## HUD, menu's, instellingen en bediening (20)
 
-- [M] Scherm voor goederen tussen loopbanen (freightui.js): Zie freightchain
 - [M] Scherm maatschap (partnershipui.js): ontbreekt (omvang M)
 - [S] Melding Nieuw in je menu (featurerevealrun.js): Ontbreekt
 - [S] Koptelefoons op hoofden (headphones.js): Niet aangetroffen

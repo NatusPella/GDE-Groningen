@@ -186,7 +186,7 @@ game/js/bikefeel.js	Licht en wendbaar fietsgevoel	csharp	godot/src/Gde.Simulatio
 game/js/bikerider.js	Fietser van de fiets slaan	csharp	godot/src/Gde.Simulation/Combat/CyclistSystem.cs CyclistSystem		
 game/js/bikespeaker.js	Fietsers met een speakertje met muziek	csharp	godot/src/Gde.Game/Audio/AudioDirector.Bikes.cs BikeSpeakers		
 game/js/binnenset.js	Binnensets voor missiestappen	csharp	godot/src/Gde.Game/Story/StoryRoomView.cs StoryRoomView		
-game/js/binnenvaartketen.js	Vrachtketen over water met medespeler	niet-overgenomen		De vrachtketen waar deze waterroute op rust (een medespeler laat een lading brengen) zit niet in de Godot-versie; zonder keten valt er niets over water te vervoeren.	Moet de vrachtketen tussen spelers, met de waterroute erbij, later alsnog gebouwd worden?
+game/js/binnenvaartketen.js	Vrachtketen over water met medespeler	csharp	godot/src/Gde.Simulation/Economy/FreightChainSystem.cs; godot/src/Gde.Game/Economy/TradePages.cs; godot/src/Gde.Game/GameSession.Economy.cs	De waterroute hoort bij de vrachtketen tussen spelers: eerst van de laadkade naar de loskade varen.	Beslist door de eigenaar op 28-12 (vraag 20), gebouwd
 game/js/binnenvaartrules.js	Binnenvaartschip als baan	csharp	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs SideJobSystem; godot/tools/story/convert.mjs		
 game/js/birds.js	Duivenzwerm	csharp	godot/src/Gde.Game/Craft/PigeonSystem.cs PigeonSystem		
 game/js/blackframe.js	Testcontrole op zwarte beelden	niet-overgenomen		Ontwikkelhulpmiddel	Bevestigd door de eigenaar op 28-12 (vraag 15)

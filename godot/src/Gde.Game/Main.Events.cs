@@ -171,6 +171,9 @@ public partial class Main
 
     // what takes the screen: the big moments wait for it
     // whose building it is, when it is not yours: everybody in the game sees the same
+            case Gde.Economy.FreightChainNotice chain when chain.Player == Me:
+                _hud?.Say(chain.Text.Id);
+                break;
     private string? OtherOwnerOf(long building)
     {
         foreach (var player in _session.Simulation.Players)
