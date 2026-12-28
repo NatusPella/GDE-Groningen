@@ -52,6 +52,17 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
 
     public StoryRun? ActivityOf(PlayerId player) => Find(player)?.Activity;
     public StoryRun? MissionOf(PlayerId player) => Find(player)?.Mission;
+    /// <summary>Whether the step in hand of this player has a stage that waits for this signal.</summary>
+    public bool StepAsks(PlayerId player, string signal)
+    {
+        if (CurrentStep(player) is { } step)
+            foreach (var stage in step.Stages)
+                if (stage.Signal == signal) return true;
+        return false;
+    }
+
+    /// <summary>The mission of this player stands at the paint shop: the respray it asks for is free and always offered.</summary>
+    public bool WaitsForRespray(PlayerId player) => MissionOf(player) is { Current: { Kind: StageKind.Signal, Signal: "garage:resprayed" } };
 
     /// <summary>The side mission that starts where the player stands and that they have not done, or null.</summary>
     public StepDef? SideAt(PlayerId player, WorldPos at)

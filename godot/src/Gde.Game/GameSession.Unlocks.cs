@@ -16,6 +16,8 @@ public sealed partial class GameSession
             Reached = ReachedInStory,
             Begun = BegunWorld,
             AllOpen = () => Cheating.AllOpen,
+            // or a story step that asks for a shift in a world that opens later could never be done
+            Trial = (player, job) => Story.StepAsks(player, "sidejob:" + job),
         };
         Simulation.Add(Gate);
         Economy.Jobs.Locked = Gate.Job;
