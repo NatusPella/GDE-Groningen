@@ -228,7 +228,7 @@ public partial class Main : Node3D
                 DisplayServer.WindowSetVsyncMode(_benchVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
                 FrameProbe.Start();
             }
-            if (_manual && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (_manual && !_vrAsked && !(_hud?.MenuOpen ?? false)) Input.MouseMode = Input.MouseModeEnum.Captured;
             GD.Print($"ready after {_loadSeconds:0.00} s, {_streamer.LoadedTiles} tiles");
             return;
         }
@@ -272,7 +272,7 @@ public partial class Main : Node3D
 
     private bool _saver;
 
-    private void CapFrames() => Engine.MaxFps = Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
+    private void CapFrames() => Engine.MaxFps = _vrAsked ? 0 : Gde.Cutscenes.FilmRules.FrameCap(_saver, DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized);
 
     // test and benchmark runs never touch the saves of the player
     private bool TestRun => _bench != 0 || _shots is not null || _demo || _presses.Count > 0;

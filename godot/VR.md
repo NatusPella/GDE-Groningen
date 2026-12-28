@@ -108,3 +108,16 @@ Richtlijnen van Meta per beeld
 | Quest 2 (ondergrens later) | 80-200 | 0,75-1 miljoen |
 
 Meten op de pc: `vr_pc.ps1 -Proef -Extra '--vr-meet=30'` draait een rondje en drukt gemiddelde en hoogste waarde af.
+
+Gemeten op 28-12 (`-Proef`, RTX 3060, Mobile-renderer, laag, rondje van 20 s; geen multiview, dus een benadering):
+
+| Plek | Draw calls gemiddeld / hoogst | Driehoeken gemiddeld / hoogst |
+| --- | --- | --- |
+| Voor de flat | 656 / 737 | 1,5 / 1,7 miljoen |
+| Grote Markt | 784 / 882 | 2,7 / 3,0 miljoen |
+
+**Boven budget:** draw calls 2 tot 4 keer die van de Quest 3, driehoeken op de Grote Markt 1,5 tot 2 keer. Een kortere
+zichtafstand (`--vr-ver=500` in plaats van 1500) gaf op de Grote Markt geen verschil, dus de winst moet uit lagere
+detailniveaus, samenvoegen per tegel en minder verkeer en mensen komen. Via de pc speelt dit niet; op de Quest zelf is
+72 beelden/s nu niet te verwachten.
+
