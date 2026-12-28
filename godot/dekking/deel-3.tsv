@@ -201,7 +201,7 @@ game/js/marketprops.js	Terrassen, parasols en kramen	csharp	godot/src/Gde.Game/P
 game/js/marktfiets.js	Borden van de markt	csharp	godot/src/Gde.Game/Decor/MarktSigns.cs	borden waar de straten op de markt uitkomen	
 game/js/marktgebouwen.js	Marktgebouwen	csharp	godot/tools/Gde.Baker/hero_export.mjs; godot/tools/Gde.Baker/Heroes.cs		
 game/js/medalrules.js	Uitleg wat een medaille oplevert	csharp	godot/src/Gde.Simulation/Activities/Definitions.cs; godot/src/Gde.Game/Activities/ActivitiesView.cs	medailles en wat de volgende vraagt	
-game/js/meerijden.js	Reisscene als je meerijdt	csharp	godot/src/Gde.Game/Transit/RideCard.cs; godot/src/Gde.Game/Transit/TrainRideView.cs; godot/src/Gde.Game/Transit/TaxiCabinView.cs	reiskaart, meekijken in trein en taxi, overslaan en klok	
+game/js/meerijden.js	Reisscene als je meerijdt	csharp	godot/src/Gde.Game/Main.RideShots.cs; godot/src/Gde.Game/Transit/RideCard.cs	eigen korte rit met vier camerastanden; reiskaart als er geen weg is	
 game/js/meerijhost.js	Stoelen voor meerijders	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.cs		
 game/js/meeuwzwerm.js	Meeuwen boven de ploeg	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	meeuwen verzamelen achter de ploeg en vliegen weg	
 game/js/meeuwzwerm3d.js	Tekenen van die zwerm	csharp	godot/src/Gde.Game/City/BirdView.cs; godot/src/Gde.Game/Countryside/CountrysideView.cs	eigen multimesh met duikvlucht	
