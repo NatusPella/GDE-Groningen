@@ -49,7 +49,8 @@ public sealed class Vehicle
         CleanDriver = default;
         (Health, Fuel, Gear, Paint) = (100, spec.TankLitres, 1, 0);
         Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = Locked = false;
-        Manual = HighBeam = Hazards = Boosting = Sliding = false;
+        Manual = HighBeam = Hazards = Boosting = Sliding = Preached = false;
+        Indicator = 0;
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);
         (Towing, TowedBy, Input, Air, Dents, Bike) = (null, null, default, default, default, default);
