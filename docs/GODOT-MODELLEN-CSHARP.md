@@ -41,7 +41,7 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 
 8359 bevroren modellen. Regels zijn JavaScript-regels onder `game/js`, inclusief gegevenstabellen.
 
-### In C#, gelijk bewezen (2713 modellen, 1.978.147 driehoeken)
+### In C#, gelijk bewezen (2794 modellen, 2.338.330 driehoeken)
 
 | Onderdeel | Map | Bron | Modellen |
 |---|---|---|---|
@@ -49,22 +49,22 @@ blijven: de releasebouw (`desktop/build/game/world`) gaf op 28-12 exact het vast
 | Regio-kits, alle soorten in de wereld | `Models/Kits` | `landmarkkit.js`, `provincekits.js` | 1284 |
 | Kitgebouwen op kaartpanden (school, fabriek, flat, boerderij, silo, museum, kroeg, gemaal, sporthal) | `Models/Kits` (`TileKits`, `LandmarkParams`) | `landmarks3d.js` (`kitBuilder`), `landmarkParams` | 1003 |
 | Kunstroute | `Models/Art` | `kunst/kunstmodels.js` | 100 |
+| Stadshart (P1) | `Models/City` | Martinitoren, stadhuis, station, Forum en de rest, met `herooutline.js` | 38 |
+| Kerken en kapellen op kaartpanden (P6) | `Models/Kits` (`ChurchPlan`, `LandmarkParams.Church`) | `churchplan.js`, `churchParams` | 25 |
+| Losse grote modellen (P7): Paddepoel en Bouwpakhuis | `Models/City` (`CityShops`) | `paddepoel3d.js`, `landmarks3d.js` | 18 |
 
 Niet meegenomen, omdat de bake ze niet vraagt: het skylineniveau van de kits, de lagere niveaus van de kunst, de
 draaiende delen van kinetische kunst en de soort `opvang` (vraagt een capsulevorm).
 
-### Nog uit het bevroren bestand (5646 modellen)
+### Nog uit het bevroren bestand (5565 modellen)
 
 Onafhankelijke pakketten die naast elkaar kunnen (elk een eigen map onder `Models/`):
 
 | Nr | Pakket | Bron | Regels | Sleutels | Modellen | Let op |
 |---|---|---|---|---|---|---|
-| P1 | Stadshart | `martinitoren`, `martinichurch`, `goudkantoor`, `townhall`, `railterminal`, `euroborg`, `museum`, `forum`, `academiegebouw`, `deraachurch`, `prinsenhof`, `provincehouse`, `peperbus`, `warehouse`, `theatre`, `herooutline` en de tabel in `heroregistry` | ~1700 | `hero:<18 id's>` | 38 | handwerk per gebouw; `fitPlan` uit `herooutline.js` |
 | P2 | Erfgoed | `landmarks/heroerfgoed_*.js` | ~1400 | `hero:<254 id's>` | 508 | eerst `heroerfgoed_lib` en de gegevenstabel |
 | P3 | Steden buiten de stad | `landmarks/herosteden_*.js` | ~1260 | `hero:steden-*` | 428 | gegevensgedreven |
 | P4 | Stad 2 | `landmarks/herocity2_*.js` | ~1030 | `hero:s2_*` | 438 | gegevensgedreven |
 | P5 | Stad 3 en stations | `landmarks/stad3*.js`, `landmarks/herostations_*.js`, `stationkit.js` | ~1350 | `hero:stn-*`, stad3 | 48 | |
-| P6 | Kerken op kaartpanden | `churchplan.js`, `churchParams` | ~350 | `landmark3d:kit:church`, `landmark3d:kit:chapel` | 25 | de meetkunde staat er al (`Churches.cs`); alleen de parameters uit de omtrek |
-| P7 | Losse grote modellen | `landmarks3d.js`, `paddepoel3d.js`, `museum3d.js`, `landmarkmodels.js` | ~2000 | `landmark3d:<naam>` | 18 | handwerk per gebouw |
 | P8 | Markten | `marktgebouwen.js` | ~970 | `markt:*` | 139 | `ring` en `b` in de invoer; randen volgens `edgesOf` in `hero_export.mjs` |
 | P9 | Lijst van vijfduizend | `models3d_buildings.js`, `top5000*.js` | ~3100 | `top5000:*` | 4004 | grootste en meest verweven; alleen de tak `top5000Basis` is nodig |
