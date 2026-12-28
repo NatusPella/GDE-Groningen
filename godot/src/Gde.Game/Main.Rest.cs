@@ -9,6 +9,7 @@ namespace Gde.Game;
 public partial class Main
 {
     private WorldExtras? _extras;
+    private FlatSound? _flatSound;
     private WorldPos _garage;
     private bool _atGarage;
 
@@ -37,5 +38,8 @@ public partial class Main
                 _extras.Leak(mine.X - Math.Cos(mine.Heading) * mine.Spec.Length * 0.45, mine.Y - Math.Sin(mine.Heading) * mine.Spec.Length * 0.45, ground);
         }
         _extras.End();
+        // indoors, several floors above the street
+        if (_flatSound is null) AddChild(_flatSound = new FlatSound());
+        _flatSound.Update(_inRoom && !_driving && FocusZ - _session.World.Terrain!.TerrainHeight(FocusX, FocusY) > 8, delta);
     }
 }
