@@ -25,6 +25,7 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 | `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
 | `windows-build.yml`, `mac-build.yml`, `linux-build.yml`, `android-build.yml` | alleen aangeroepen (`workflow_call`) | de platformbouw zonder schrijfrechten | zie "Release" |
 | `godot-pakket.yml` | push naar `ci/godot-pakket-*`; met de hand (pas op `main`); door `godot-release.yml` | pakketten van de Godot-port (Windows, Linux, macOS, Android) als artifact, rookproef op Linux; geen release | ca. 20 min met een bestaande wereld (27-12: bakken 10, pakken 8) |
+| `godot-rook.yml` | push naar `ci/godot-android-proef`; met de hand (pas op `main`) | rooktest van de pakketten: Windows (zip en installer), Linux, macOS, de launchers en de Android-APK in een emulator; artifacts `rook-*` (3 dagen) | nog niet gedraaid |
 | `world-publish.yml` | met de hand (eigenaar) | `gde-world.tgz` aan een bestaande release hangen | zie "Wereld bouwen" |
 | `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand; `pages-deploy.yml` ook aangeroepen door `release.yml` | publicatie van de webversie en de Android-branchbouw | zie RELEASEN.md |
 
@@ -106,8 +107,11 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 | `godot-beelden.yml` | `ci/godot-beeld-<naam>` |
 | `godot-pakket.yml` | `ci/godot-pakket-<naam>` |
 | `godot-release.yml` (droogloop) | `ci/godot-release-proef` |
+| `godot-rook.yml` | `ci/godot-android-proef` |
 
 Elke push naar zo'n branch start ook `test.yml` en `klein.yml`.
+
+**Rooktest (`godot-rook.yml`).** Bouwt de pakketten met `godot-pakket.yml`, pakt ze uit of installeert ze zoals een speler en start ze: `godot/scripts/smoke_desktop.sh` (titelscherm, nieuw spel, launcher) en `smoke_android.sh`. De APK is een debug-APK met x86_64 erbij; de release-APK blijft arm64. De runners hebben geen grafische kaart: de rooktest zegt niets over snelheid, beeldkwaliteit of gedrag op een echte telefoon, en ook niet over het kiezen van de zips op Android (de gegevens worden met `adb` neergezet). Geeft Windows of macOS geen beeld, dan draait het spel alleen zonder venster en staat dat als waarschuwing bij de run.
 
 **Release (ADR 0114).** Een tag `vX.Y.Z` start `godot-release.yml`; `release.yml` start niet meer op een tag. Poorten:
 versie uit `desktop/package.json` (gelijk in `android/` en `project.godot`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`,
