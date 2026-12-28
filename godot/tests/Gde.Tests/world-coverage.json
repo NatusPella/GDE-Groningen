@@ -1,12 +1,33 @@
 {
  "_deelsGebakken": {
-  "boerderijwereld.js": "de erven van alle boerderijen (detail_export); machines en werktuigen op het erf niet",
-  "carbidset.js": "erf van boer Roelf met loods, boerderij, trekker en wagen (detail_export); publiek niet",
+  "boerderijwereld.js": "de erven van alle boerderijen (DetailPlaces.cs); machines en werktuigen op het erf niet",
+  "carbidset.js": "erf van boer Roelf met loods, boerderij, trekker en wagen (DetailPlaces.cs); publiek niet",
   "countrymodels.js": "alleen wat op het carbiderf staat",
   "flavour3d.js": "reclameborden, gedenksteen en Peerd; omleiding en evenementendecor ontbreken",
   "streetsigns.js": "gevelbordjes gebakken; op het wegdek geschilderde straatnamen ontbreken"
  },
  "_uitleg": "Elke module van game/js die 3D-vormen maakt en niet door een bakscript wordt ingeladen. WorldCoverageTests faalt op een nieuwe module die hier niet staat.",
+ "omgezet": {
+  "boerderijwereld.js": "de erven (DetailPlaces.cs); machines en werktuigen op het erf niet",
+  "carbidprops3d.js": "melkbussen en spullen op het carbiderf (models/carbid.gdm.gz)",
+  "carbidset.js": "erf van boer Roelf (DetailPlaces.cs); publiek niet",
+  "countrymodels.js": "alleen wat op het carbiderf staat (models/carbid.gdm.gz)",
+  "erfgebouwen3d.js": "loods en boerderij op het carbiderf (models/carbid.gdm.gz)",
+  "bietenhal.js": "weegbrug en oplegger (DetailPlaces.cs)",
+  "discgolf.js": "de baan en de bomen (DetailSport.cs)",
+  "farprops.js": "molens, masten en draden (DetailFarProps.cs)",
+  "garages.js": "garages en tankstations (DetailGarages.cs)",
+  "paddepoel3d.js": "glazen dak van het winkelcentrum (DetailPlaces.cs)",
+  "padel.js": "de banen (DetailSport.cs)",
+  "perrons3d.js": "perrons (DetailPlatforms.cs)",
+  "roadclosures3d.js": "wegafzettingen (DetailKits.cs)",
+  "roadstructures3d.js": "DetailKits.cs",
+  "skatepark.js": "bevroren model (DetailModels.cs)",
+  "sluizen3d.js": "sluisdeuren en seinen (DetailSluices.cs)",
+  "streekplekken3d.js": "landplekken (DetailSpots.cs)",
+  "streetsigns.js": "gevelbordjes (DetailStreetNames.cs); op het wegdek geschilderde straatnamen ontbreken",
+  "werf3d.js": "scheepswerf als bevroren model (DetailModels.cs)"
+ },
  "ontbreekt": {
   "beppe_binnen.js": "huis van Beppe van binnen",
   "beppe_garden.js": "Beppe-bankje met wegwijzer en tuin",

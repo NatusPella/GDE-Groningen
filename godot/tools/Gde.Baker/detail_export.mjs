@@ -1,15 +1,9 @@
 // The rest of the JavaScript game's world, built by its own modules headless and written as triangles for the baker
-// (format: Details.cs):
-// quay furniture and houseboats, the city atmosphere layer (light
-// strings, ships, statue, bike parking, footbridge, bandstand), ticket machines,
-// signals; billboards, plaque and Peerd (flavour3d.js) and the snack
+// (format: Details.cs): quay furniture and houseboats, the city atmosphere layer (light strings, ships, statue, bike
+// parking, footbridge, bandstand), ticket machines, signals, billboards, plaque and Peerd (flavour3d.js) and the snack
 // machines (snackautomaat.js). Everything here belongs to the world: the same for every player, also in multiplayer.
 //   node detail_export.mjs <built world directory> <output file> [--only=name,name]
-// The football fields, the cobbled square, the sea with its sand flats, road barriers, windmills and masts, horeca
-// fronts, water spots, the shipyard, sluice gates, the platforms, the landside spots, the parking lots, the garages,
-// the street name plates, the airfields,
-// the skate park, the Paddepoel roof, the farm yards, the carbide field, the weigh bridge, the padel courts and disc golf are C# already (DetailParts.cs). The rail decks give no
-// triangles.
+// The other parts are C# already (DetailParts.cs). The rail decks give no triangles.
 // Needs the vendored three.js (desktop/vendor-cache, or GDE_VENDOR_CACHE).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,8 +99,7 @@ flat.spawnZ = () => 0;
 const NEAR = 0,
   DETAIL = 1; // drawn up to 450 and 300 m
 const GROUND = 0,
-  ABSOLUTE = 1,
-  FOLLOW = 2; // on the terrain below it, at its own height, every corner on the terrain
+  ABSOLUTE = 1; // on the terrain below it, at its own height
 const BUCKET = 100;
 const counts = {};
 let current = '';
@@ -279,12 +272,6 @@ function capture(root, opts = {}) {
   walk(root);
 }
 
-/** A flat four-cornered face, seen from the side the corners turn counter-clockwise to. */
-function quad(layer, mode, a, b, c, d, hex) {
-  triangle(layer, mode, [...a, ...b, ...c], fromHex(hex));
-  triangle(layer, mode, [...a, ...c, ...d], fromHex(hex));
-}
-
 const part = async (name, run) => {
   if (only && !only.includes(name)) return;
   current = name;
@@ -360,7 +347,6 @@ const ambience = await js('ambience3d.js');
 const { ZONES } = await js('ambiencedata.js');
 const quays = await js('quaywalls.js');
 
-const { wgsToWorld } = await js('rdnew.js');
 const flavour = await js('flavour3d.js');
 const snacks = await js('snackautomaat.js');
 const shops = await js('shops.js');

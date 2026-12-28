@@ -71,10 +71,22 @@ volgorde die het script zelf had, is de C#-uitvoer byte-gelijk. De eigen volgord
 uit, omdat die van het script ook afhing van wat zijn tegelcache nog vasthield (twee runs verschillen ongeveer 20
 bordjes): 8741 tegen 8755 bordjes, ongeveer 230 op een andere hoek van dezelfde straat (eerder ongeveer 640).
 
-Nog in het script: kades (`quays`), sfeerlaag (`atmosphere`), carbidveld, boerenerven, discgolf, padel, seinpalen,
-kaartautomaten, dak van Paddepoel, weegbrug (`beethall`), reclameborden met plaquette en Peerd (`flavour`) en
-snackautomaten. De seinpalen, kaartautomaten en snackautomaten hangen aan spelregels die nog niet om zijn (blokseinen en
-spoorhoogte; de loopbaarheid met doorgangen; het plaatsen van de winkels). Daarna pas `detail_export.mjs` weg.
+Stap 3, vierde deel: het dak van Paddepoel, de boerenerven, de weegbrug, het carbidveld, de padelbanen en discgolf.
+De vaste vormen staan per onderdeel in `models/*.gdm.gz` (een keer met de bouwers van het spel gemaakt); welke
+onderdelen er staan en waar, beslist C# op de kaart (`DetailPlaces.cs`, `DetailSport.cs`). Gelijk aan een hele run van
+het script (hoekpunten op twee decimalen en kleuren).
+
+Nog in het script, met wat ervoor nodig is:
+
+- kades (`quays`, veruit het meeste): `quaywalls.js` met `waterindex.js`, de oevers van `waterlevels.js`, het groen van
+  de kaart en de brugdekken;
+- sfeerlaag (`atmosphere`): `ambience3d.js` met zijn plaatsingsplan;
+- seinpalen: de routes, blokken en spoorhoogte van `railway.js`;
+- kaartautomaten: de plaatsing en loopbaarheid van `stationtravel.js`;
+- snackautomaten: het plaatsen van de winkels (`shops.js`);
+- reclameborden, plaquette en Peerd (`flavour`): de bomen van de kaart met hun opruimregel en `offStreetLevel`.
+
+Daarna pas `detail_export.mjs` weg.
 
 Let bij elk volgend systeem op bijwerkingen van het script op de kaart (zoals de perrons van de landhaltes):
 vergelijk met een hele run, niet alleen met `--only`.
