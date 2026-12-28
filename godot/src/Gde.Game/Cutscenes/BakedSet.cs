@@ -1,0 +1,67 @@
+using Gde.Economy;
+using Gde.Game;
+using Gde.Game.Street;
+using Gde.Rooms;
+using Godot;
+
+namespace Gde.Cutscenes;
+
+/// <summary>
+/// A room a film is played in, as the JavaScript game builds it (tools/flat-bake): Tessa's kitchen, the offices, the
+/// counter hall, the living room, and the flat of Tammo and Tessa itself.
+/// </summary>
+public sealed partial class BakedSet : Node3D
+{
+    // the films of the flat stand at this spot of it and look along its length (game/js/cutscenes.js flatStage)
+    private static readonly Vector3 FlatAnchor = new(3.4f, 0, 2.8f);
+
+    private static Dictionary<string, FlatVertex[]>? _sets, _flat;
+
+    private readonly List<(float[] Line, MeshInstance3D Mesh)> _walls = [];
+
+    /// <summary>The set the films call this way, or null where there is no model of it.</summary>
+    public static BakedSet? Of(string name)
+    {
+        var room = new BakedSet();
+        if (name == "flat")
+        {
+            var flat = new Node3D { Position = -FlatAnchor };
+            foreach (var vertices in (_flat ??= FlatModel.Load(GamePaths.DataSource("home", "flat.bin.gz"))).Values)
+                flat.AddChild(FlatScene.Mesh(vertices));
+            foreach (var line in HomeCatalog.Load(GamePaths.DataSource("home")).Plans["toren"].Walls)
+            {
+                var wall = FlatScene.Wall(line, new Color("ece6da"));
+                flat.AddChild(wall);
+                room._walls.Add((line, wall));
+            }
+            room.AddChild(flat);
+        }
+        else if ((_sets ??= FlatModel.Load(GamePaths.DataSource("cutscenes", "sets.bin.gz"))).TryGetValue(name, out var vertices))
+            room.AddChild(FlatScene.Mesh(vertices));
+        else
+        {
+            room.Free();
+            return null;
+        }
+        if (name == "keuken")
+        {
+            // the lamp over the table, the dawn through the window and the lit hall (game/js/introkitchen3d.js)
+            room.Lamp(new Vector3(0, 1.95f, 0), new Color("ffd29a"), 1.1f, 6);
+            room.Lamp(new Vector3(-1.95f, 1.75f, 0.1f), new Color("ffb27a"), 1.6f, 7.5f);
+            room.Lamp(new Vector3(1.3f, 2.1f, 2.7f), new Color("ffe0b0"), 0.8f, 4.5f);
+        }
+        else room.Lamp(new Vector3(0, 2.3f, 0), new Color(1, 0.88f, 0.72f), 0.7f, 7);
+        return room;
+    }
+
+    private void Lamp(Vector3 at, Color colour, float energy, float range) =>
+        AddChild(new OmniLight3D { Position = at, LightColor = colour, LightEnergy = energy, OmniRange = range });
+
+    /// <summary>The walls between the camera and what it looks at drop to hip height; both in this room's metres.</summary>
+    public void Sink(Vector3 camera, Vector3 look)
+    {
+        foreach (var (line, mesh) in _walls)
+            FlatScene.Raise(mesh, FlatModel.Blocks(line, camera.X + FlatAnchor.X, camera.Z + FlatAnchor.Z, look.X + FlatAnchor.X, look.Z + FlatAnchor.Z)
+                ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1);
+    }
+}

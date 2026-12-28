@@ -268,6 +268,7 @@ public partial class Main
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
             Inside = _session.World.Terrain!.InBuilding,
+            Settled = () => _ready && _streamer.Settled(FocusX, FocusY),
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
@@ -278,7 +279,13 @@ public partial class Main
         _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
         {
-            if (!filming) _camera.MakeCurrent();
+            if (filming) _room?.Abort();
+            if (!filming)
+            {
+                _camera.MakeCurrent();
+                // behind the player at once: easing from where the camera was left would fly across the map
+                _snapCamera = true;
+            }
             // a film has the screen to itself: only its own layer and the subtitles stay
             _hud!.Dashboard(!filming);
             _hud.FilmSubtitles(filming);
@@ -287,7 +294,7 @@ public partial class Main
             if (_explore is not null) _explore.Visible = !filming;
             // nor what passers-by say
             if (_cityView is not null) _cityView.Visible = !filming;
-            if (filming) _curtain.Close(this, _director.Overlay, _hud);
+            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud);
             else _curtain.Open();
         };
         AddChild(_director);
@@ -383,7 +390,7 @@ public partial class Main
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Choices == 0;
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
-        _hud.Cover(screen || (_nav?.Capturing ?? false));
+        _hud.Cover(screen && _room is not { Open: true } || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false));
         // the minimap would stick out from under a screen
         if (_director?.Filming ?? false) _curtain.Hold();
         else if (_nav is not null) _nav.Visible = !screen && !_photo.Active;
@@ -392,6 +399,7 @@ public partial class Main
         AimAtOfficers();
         _combat.Refresh(_session.Simulation.Players, Focus, _originX, _originY, _cameraYaw, _driving, blocked, _hud.MenuOpen, delta);
         _cameraYaw += _combat.CameraPull;
+        if (_inRoom) _roomCurtain.Hold();
         KleinFrame();
     }
 }

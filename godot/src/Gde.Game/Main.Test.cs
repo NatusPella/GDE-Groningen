@@ -215,6 +215,11 @@ public partial class Main
             case "quit": Quit(); return;
             case "state": PrintState(name); return;
             case "title": ToTitle(); return;
+            // --open=flat@5 walks into the flat, flat:bed@5 beside a thing in it
+            case "flat":
+                if (!_room!.Open) _room.Show(Me, name.Length > 0 ? name : null);
+                else _room.Go(name);
+                return;
         }
         _sheet?.Close();
         _counter.Close();

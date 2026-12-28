@@ -28,6 +28,7 @@ public partial class CutsceneView : Node3D
     private readonly List<(double X, double Y)> _targets = [];
     private readonly double _base;
     private Node3D? _room;
+    private BakedSet? _set;
 
     public Camera3D Camera { get; } = new() { Far = 3000 };
 
@@ -186,6 +187,7 @@ public partial class CutsceneView : Node3D
         Camera.Fov = (float)camera.Fov;
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_def.Set is not null) PlaceRoom(originX, originY);
+        _set?.Sink(_room!.ToLocal(at), _room.ToLocal(look));
         ClearSight(t, at, look, originX, originY);
         Lights(t, at, look);
         var towards = (at - look).Normalized();
@@ -249,6 +251,14 @@ public partial class CutsceneView : Node3D
     private void PlaceRoom(double originX, double originY)
     {
         var centre = Place(default, originX, originY);
+        // the room of the JavaScript game where there is one: its own floor, walls and furniture
+        if (_room is null && BakedSet.Of(_def.Set!) is { } set)
+        {
+            (_set, _room) = (set, set);
+            _room.Rotation = new Vector3(0, -(float)_spot.Facing, 0);
+            _room.Position = centre;
+            AddChild(_room);
+        }
         if (_room is null)
         {
             var floor = new Rect2(0, 0, 0, 0);
