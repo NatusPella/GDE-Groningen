@@ -73,6 +73,7 @@ public partial class Main
         _kade?.Handle(happened);
         _transport?.Handle(happened);
         _stunt?.Handle(happened);
+        RevealOn(happened);
         _audio?.Handle(happened);
         if (happened is GameImported taken && taken.Player == Me) WelcomeImported();
         // an achievement has its big moment: not a message about it as well

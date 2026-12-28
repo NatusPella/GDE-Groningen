@@ -250,8 +250,8 @@ game/js/u40_kennismaking_data.js	Verhaalstappen en missies als data	csharp	godot
 game/js/ufo3d.js	Schotel en straal boven Zernike	csharp	godot/src/Gde.Game/Incidents/IncidentsView.cs:IncidentsView		
 game/js/uiscale.js	HUD schaalt met het venster	csharp	godot/src/Gde.Game/Ui/Logic/ScreenLayout.cs		
 game/js/uiterlijk.js	Karaktermaker	csharp	godot/src/Gde.Game/Ui/Logic/Creator.cs godot/src/Gde.Game/Wardrobe/CreatorScreen.cs:CreatorScreen godot/src/Gde.Simulation/Wardrobe/WardrobeCatalog.cs:AppearanceOption		
-game/js/uitjepaneel.js	Paneel voor uitjes (snackketen, veilige huizen)	ontbreekt	godot/src/Gde.Game/CityLife/CityLifePages.cs	Geen eigen presentatie voor deze uitjes, wel gewone pagina's (S)	
-game/js/uitjescene.js	Korte onthullingsscène bij uitjes	ontbreekt		Geen onthulling gevonden (S)	
+game/js/uitjepaneel.js	Paneel voor uitjes (snackketen, veilige huizen)	csharp	godot/src/Gde.Game/Main.FinishCam.cs:RevealOn godot/src/Gde.Game/CityLife/CityLifePages.cs:CityLifePages		
+game/js/uitjescene.js	Korte onthullingsscène bij uitjes	csharp	godot/src/Gde.Game/Main.FinishCam.cs:RevealCamera		
 game/js/uitleg.js	Uitlegkaarten	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs godot/src/Gde.Game/Ui/Logic/Lessons.cs		
 game/js/uitleg.js	Stappen met iconen en animatie	ontbreekt		Alleen tekstkaarten, geen geanimeerde stappen (S)	
 game/js/uitlegdata.js	Uitlegkaarten	csharp	godot/src/Gde.Game/Ui/Hud.Aids.cs godot/src/Gde.Game/Ui/Logic/Lessons.cs		

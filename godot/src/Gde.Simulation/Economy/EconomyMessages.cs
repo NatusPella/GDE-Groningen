@@ -19,6 +19,7 @@ public sealed record ResprayCommand(PlayerId Player, string Paint = "") : IComma
 public sealed record SellStolenVehicleCommand(PlayerId Player, long Vehicle) : ICommand;
 
 public sealed record BuyHouseCommand(PlayerId Player, string Area) : ICommand;
+public sealed record HouseBought(PlayerId Player, string Area) : IEvent;
 public sealed record BuyParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record SellParcelCommand(PlayerId Player, string Parcel) : ICommand;
 public sealed record LeaseParcelCommand(PlayerId Player, string Parcel, bool Leased) : ICommand;

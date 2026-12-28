@@ -78,6 +78,7 @@ public sealed class SnackChainSystem(BusinessCatalog catalog, IWallet wallet) : 
                     if (!_chains.TryGetValue(c.Player, out var chain)) _chains[c.Player] = chain = [];
                     chain.Add(new SnackBar { Id = c.Bar });
                     context.Publish(new PropertyTraded(c.Player, c.Bar, price, false));
+                    context.Publish(new SnackBarOpened(c.Player, c.Bar));
                 }
                 break;
             case UpgradeSnackBarCommand c:
