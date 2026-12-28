@@ -27,6 +27,8 @@ internal sealed record Building
     public double Lift { get; init; }
     public bool Her { get; init; }
     public bool HasTint { get; init; }
+    /// <summary>The row brings rooms of its own (a hand-made interior): no planned one.</summary>
+    public bool HandMade { get; init; }
 }
 
 /// <summary>An edge of a ring with its outward normal.</summary>

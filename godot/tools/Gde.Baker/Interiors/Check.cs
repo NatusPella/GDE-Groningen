@@ -101,6 +101,7 @@ internal static class Check
         Lift = Num(e, "lift"),
         Her = Has(e, "her", out var her) && her.GetBoolean(),
         HasTint = Has(e, "tint", out var tint) && tint.GetBoolean(),
+        HandMade = Has(e, "handMade", out var handMade) && handMade.GetBoolean(),
     };
 
     internal static Entrance ReadEntrance(JsonElement e) => new()

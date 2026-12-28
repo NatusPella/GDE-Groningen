@@ -81,7 +81,7 @@ internal static partial class Planner
     /// </summary>
     public static Shell Plan(Building b, Entrance? drawn, Kind? spot, bool noFacade = false)
     {
-        if (!string.IsNullOrEmpty(b.Landmark) && !Places.AllowsLandmark(b)) return new Shell { Ok = false, Why = "landmark", Kind = default };
+        if (b.HandMade || (!string.IsNullOrEmpty(b.Landmark) && !Places.AllowsLandmark(b))) return new Shell { Ok = false, Why = "landmark", Kind = default };
         if (Kinds.Of(b, spot) is not { } kind) return new Shell { Ok = false, Why = "type", Kind = default };
         var first = PlanKind(b, drawn, kind, noFacade);
         if (first.Ok || first.Why is not ("small" or "low" or "nodoor" or "passage") || spot is not null) return first;

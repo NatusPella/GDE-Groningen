@@ -5,7 +5,7 @@ internal static partial class Planner
     /// <summary>planInterior: the whole plan of a building with its layout, or why there is none.</summary>
     public static (InteriorPlan? Plan, string? Why) Full(Building b, Entrance? drawn, Kind? spot, bool noFacade = false)
     {
-        if (!string.IsNullOrEmpty(b.Landmark) && !Places.AllowsLandmark(b)) return (null, "landmark");
+        if (b.HandMade || (!string.IsNullOrEmpty(b.Landmark) && !Places.AllowsLandmark(b))) return (null, "landmark");
         if (Kinds.Of(b, spot) is not { } kind) return (null, "type");
         var first = FullKind(b, drawn, kind, noFacade);
         if (first.Plan is not null || first.Why is not ("small" or "low" or "nodoor" or "passage") || spot is not null) return first;
