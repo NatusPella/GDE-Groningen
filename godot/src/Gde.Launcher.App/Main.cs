@@ -193,8 +193,9 @@ public partial class Main : Control
             Say(plan.Installed ? T("installed.yes", target) : T("installed.none"), plan.Installed ? "check" : "info");
         ShowNews(plan.Target);
         ShowMessage();
-        if (GetViewport().GuiGetFocusOwner() is not { } focus || !focus.IsVisibleInTree())
-            if (_play.Visible && !_play.Disabled) _play.GrabFocus();
+        if (GetViewport().GuiGetFocusOwner() is not { } focus || !focus.IsVisibleInTree() || focus is BaseButton { Disabled: true })
+            if (_cancel.Visible) _cancel.GrabFocus();
+            else if (_play.Visible && !_play.Disabled) _play.GrabFocus();
             else _tabs[_tab].GrabFocus();
     }
 

@@ -48,7 +48,8 @@ internal static class Demo
     private static Button? Find(Node node, string text)
     {
         if (node is Button button && button.IsVisibleInTree() && button.Text.StartsWith(text, StringComparison.Ordinal)) return button;
-        foreach (var child in node.GetChildren())
+        // from the back: the bar and a dialog lie over the tabs, and "Spelen" is both a tab and the button
+        foreach (var child in Enumerable.Reverse(node.GetChildren()))
             if (Find(child, text) is { } found) return found;
         return null;
     }
