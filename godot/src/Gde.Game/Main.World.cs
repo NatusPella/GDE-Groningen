@@ -124,15 +124,16 @@ public partial class Main
         foreach (var v in _session.Vehicles.Vehicles)
         {
             if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
+            _parts.See(v.Id.Value, v.Dents.Loose(v.Spec), v.Position, v.Heading, v.Spec, Models.PaintOf(v));
             // parked bikes rattle on their stands in a quake
             var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle
                 ? Gde.Services.IncidentRules.BikeWobble(_session.Simulation.TickCount * Simulation.TickSeconds, quake.Amplitude, v.Position.X + v.Position.Y) : 0;
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v), v.Speed,
-                (float)v.Steer, (v.Driver is null ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
-                two && v.Driver is not null, v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
+                (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.Damage(v) | LampsOf(v) | (v.TowedBy is null ? VehicleLights.None : VehicleLights.Coupled),
+                (two || v.Passing && v.Spec.Id == "quad") && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
-                who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0));
+                tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0));
         }
         _walkerCount = _session.Pedestrians.CopyTo(_walkers, _session.Simulation.TickCount);
         for (var i = 0; i < _walkerCount; i++)
@@ -145,6 +146,7 @@ public partial class Main
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         _cityView?.AddActors(_people, Grounded);
         _street.FillActors(_people);
+        _decor?.Actors();
         _servicesView?.OnTick();
         StoryTick();
         if (_transit is not null) _transit.Tick(_session.Clock, _session.Trains!, _session.Buses!, FocusX, FocusY);
@@ -203,6 +205,7 @@ public partial class Main
         (_countrysideView.Hour, _countrysideView.Wetness) = (_session.Clock.Hour, weather.Wet);
         _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
+        DrawMovement(delta);
         DrawStreet();
         DrawMoves(delta);
         FrameProbe.Mark(FramePart.Views);

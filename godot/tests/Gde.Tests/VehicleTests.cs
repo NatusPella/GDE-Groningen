@@ -86,6 +86,8 @@ public static class VehicleTests
             else if (type == typeof(DriveBoost)) field.SetValue(old, new DriveBoost(2, 2, 2, 2, true));
             else if (type == typeof(DriveInput)) field.SetValue(old, new DriveInput { Throttle = 1, Horn = true });
             else if (type == typeof(AirFault)) field.SetValue(old, new AirFault { PowerLoss = 1 });
+            else if (type == typeof(VehicleDents)) field.SetValue(old, new VehicleDents { Front = 2 });
+            else if (type == typeof(BikeTricks)) field.SetValue(old, new BikeTricks { Pitch = 1 });
             else Check.That(type == typeof(EntityId) || type == typeof(VehicleSpec) || type == typeof(PlayerId?[]), $"no other value for {field.Name}");
         }
         old.Occupants[0] = Two;

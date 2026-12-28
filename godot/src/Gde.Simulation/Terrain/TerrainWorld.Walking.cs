@@ -8,8 +8,24 @@ public sealed partial class TerrainWorld
     /// <summary>Water too deep to wade, whether or not a bridge runs over it.</summary>
     public bool IsDeepWater(double x, double y) => WaterAt(x, y) is { Shallow: false };
 
+    /// <summary>Metres the sea stands above its baked level at a spot (the tide); the other waters are held at their level.</summary>
+    public Func<double, double, double>? SeaLift { get; set; }
+
     /// <summary>The height of the water surface here, 0 where there is no water.</summary>
-    public double WaterLevel(double x, double y) => WaterAt(x, y)?.Level ?? 0;
+    public double WaterLevel(double x, double y) => WaterAt(x, y) is { } water ? HeightOf(water, x, y) : 0;
+
+    /// <summary>Where a boat floats here, null on land; asks only the tiles that are loaded, so a boat far off loads nothing.</summary>
+    public double? FloatHeight(double x, double y)
+    {
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+            if (_tiles.TryGetValue((a, b), out var tile) && tile is not null && tile.Waters.Find(x, y) is var n and >= 0)
+                return HeightOf(tile.Bodies[n], x, y);
+        return null;
+    }
+
+    private double HeightOf(in WaterBody water, double x, double y) => water.Level + (water.Sea ? SeaLift?.Invoke(x, y) ?? 0 : 0);
 
     /// <summary>A grass bank: a swimmer who pushes against it walks out.</summary>
     public bool IsBank(double x, double y) => IsGreen(x, y);

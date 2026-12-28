@@ -41,6 +41,7 @@
   "input.action.foot_weapon_3": "Geweer",
   "input.action.foot_weapon_4": "Gooien",
   "input.action.foot_passive": "Passieve stand",
+  "input.action.foot_vigilance": "Trein: waakzaamheidsknop",
   "input.action.vehicle_trailer": "Aanhanger koppelen of loskoppelen",
   "input.action.vehicle_seat": "Andere zitplaats",
   "input.action.vehicle_gas": "Gas geven",
@@ -196,5 +197,7 @@
   "input.action.craft_right": "Draaien rechts",
   "input.context.craft": "Boot en vliegtuig",
   "input.open": "Toetsen en knoppen aanpassen",
-  "input.action.foot_kiss": "Kusje of high five"
+  "input.action.foot_kiss": "Kusje of high five",
+ "input.action.vehicle_trick": "Truc op de fiets",
+ "input.action.foot_pole": "Polsstok (vasthouden en loslaten)"
 }

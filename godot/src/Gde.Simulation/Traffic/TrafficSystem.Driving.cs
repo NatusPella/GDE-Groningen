@@ -196,11 +196,14 @@ public sealed partial class TrafficSystem
         if (leader >= 0) me.Target = Math.Min(me.Target, BoxLimit(v, leader, leaderGap, decel));
 
         me.Aside = 0;
+        _time = time;
+        if (car && time < me.SwerveUntil) me.Aside = (float)AsideBy;
         if (car && _sirenCount > 0) MakeWay(v);
 
         Claims(v, light > 0.5 && follow > 0.5);
     }
 
+    private double _time;
     private const int MaxSirens = 32;
     private const double YieldReach = 70, YieldStop = 10, AsideBy = 1.2, AsideSpeed = 3.5;
     private readonly BlueLight[] _sirens = new BlueLight[MaxSirens];

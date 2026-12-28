@@ -355,7 +355,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
 public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
 {
     private const long Gift = 50;
-    private const int CardHeight = 324;
+    private const int CardHeight = 390;
 
     private readonly List<PlayerView> _players = [];
     private readonly List<(PlayerId Id, Label Distance, Control Hearts)> _live = [];
@@ -366,8 +366,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     protected override string State()
     {
         Lan.CopyPlayers(_players);
-        return base.State() + $"|{_chosen.Value}|{_changed}|{Lan.Session.Combat.View(Lan.Me).Passive}" + string.Concat(_players.Select(p =>
-            $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}{Lan.Session.Colours.Of(p.Id)}{Lan.InVehicle(p.Id)}"));
+        return base.State() + Lan.Session.Groups.Save().ToJsonString() + $"|{_chosen.Value}|{_changed}|{Lan.Session.Combat.View(Lan.Me).Passive}" + string.Concat(_players.Select(p =>
+            $"|{p.Id.Value}{p.Connected}{Lan.NameOf(p.Id)}{Lan.Session.Colours.Of(p.Id)}{Lan.InVehicle(p.Id)}{Lan.Session.Story.CurrentStep(p.Id)?.Id}"));
     }
 
     public override void _Process(double delta)
@@ -436,6 +436,9 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         right.AddChild(code);
         if (others.Count > 0) Actions(right, others.First(p => p.Id == _chosen));
         right.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        // with somebody who is here; one who dropped out keeps their place without a button for it
+        if (others.Any(o => Lan.Session.Groups.Together(Lan.Me, o.Id)))
+            right.AddChild(Named(UiKit.Knob("user", T("multiplayer.groups.own"), () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me))), "ownstory"));
         var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
         passive.Name = "passive";
         right.AddChild(passive);
@@ -460,7 +463,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         button.AddThemeStyleboxOverride("pressed", box);
         button.AddThemeStyleboxOverride("hover", UiTheme.Sheet(UiTheme.Yellow, 0));
         if (!mine) button.Pressed += () => _chosen = p.Id;
-        var column = UiTheme.Column(12);
+        var column = UiTheme.Column(9);
         column.Alignment = BoxContainer.AlignmentMode.Center;
         column.MouseFilter = MouseFilterEnum.Ignore;
         column.AddChild(PlayerShapes.Badge(PlayerMark.Of(p.Id), PlayerShapes.Colour(Lan.Session.Colours, p.Id),
@@ -475,6 +478,13 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var distance = UiTheme.Label(" ", UiTheme.HelpSize, false, UiTheme.SoftInk);
         distance.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(distance);
+        // who plays what: the step of their own story, and whether that is with me
+        var story = UiTheme.Label(StoryLine(p.Id), UiTheme.HelpSize);
+        story.HorizontalAlignment = HorizontalAlignment.Center;
+        story.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        story.MaxLinesVisible = 2;
+        story.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        column.AddChild(story);
         button.AddChild(column);
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (column.OffsetLeft, column.OffsetRight) = (12, -12);
@@ -484,6 +494,14 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     }
 
     private string NameOf(PlayerId id) => Lan.NameOf(id) is { Length: > 0 } known ? known : T("multiplayer.anonymous");
+
+    private string StoryLine(PlayerId id)
+    {
+        var step = Lan.Session.Story.CurrentStep(id) is { } current ? T(current.Title) : "";
+        if (id == Lan.Me || !Lan.Session.Groups.Together(Lan.Me, id)) return step;
+        var with = T("multiplayer.groups.with_you");
+        return step.Length == 0 ? with : $"{step} · {with}";
+    }
 
     // round buttons for the chosen player; the line under them says what the focused one does
     private void Actions(VBoxContainer into, PlayerView p)
@@ -500,6 +518,8 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
             button.MouseEntered += () => _says!.Text = says;
             row.AddChild(button);
         }
+        if (!Lan.Session.Groups.Together(Lan.Me, id))
+            Add("group", "users-three", "multiplayer.groups.ask", () => Lan.Submit(new Gde.Story.InviteToGroup(Lan.Me, id)));
         Add("route", "path", "multiplayer.page.route", () =>
         {
             Lan.CopyPlayers(_players);

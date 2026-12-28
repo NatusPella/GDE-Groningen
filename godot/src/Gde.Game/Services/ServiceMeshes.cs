@@ -120,6 +120,48 @@ public static class ServiceMeshes
                 for (var x = -1; x <= 1; x += 2)
                     b.Box(x * (length / 2 - 1.1f), 0.45f, 1, 0.85f, 0.85f, 0.35f, Dark).Box(x * (length / 2 - 1.1f), 0.45f, -1, 0.85f, 0.85f, 0.35f, Dark);
                 break;
+            case "tent":
+                for (var i = 0; i < 6; i++)
+                {
+                    var (y, depth) = (1.4f + i * 0.14f, 2.4f - i * 0.42f);
+                    b.Box(0, y, 0, 3.2f, 0.16f, depth, i % 2 == 0 ? new Color("e8dcc0") : new Color("8a3a2a"));
+                }
+                for (var x = -1.45f; x <= 1.5f; x += 2.9f) b.Box(x, 0.73f, -1.2f, 0.08f, 1.45f, 0.08f, Wood).Box(x, 0.73f, 1.2f, 0.08f, 1.45f, 0.08f, Wood);
+                break;
+            case "kanon":
+                b.Box(0, 0.46f, 0, 1.5f, 0.22f, 0.75f, Wood).Box(0, 0.72f, 0, 1.5f, 0.3f, 0.3f, Dark).Box(0.78f, 0.72f, 0, 0.1f, 0.38f, 0.38f, new Color("15171a"));
+                for (var x = -0.45f; x <= 0.5f; x += 0.9f) b.Box(x, 0.34f, 0.46f, 0.64f, 0.64f, 0.12f, new Color("5a3f26")).Box(x, 0.34f, -0.46f, 0.64f, 0.64f, 0.12f, new Color("5a3f26"));
+                break;
+            case "vaandel": b.Box(0, 1.6f, 0, 0.1f, 3.2f, 0.1f, Wood).Box(0.68f, 2.55f, 0, 1.3f, 0.8f, 0.05f, accent); break;
+            case "tractor":
+                b.Box(0, 0.75f, 0, 2.4f, 0.7f, 1.2f, Green).Box(-0.5f, 1.55f, 0, 1.1f, 1, 1, Green).Box(0.6f, 1.3f, 0, 0.1f, 0.5f, 0.1f, Dark)
+                    .Box(-0.9f, 0.56f, 0.72f, 1.12f, 1.12f, 0.24f, Dark).Box(-0.9f, 0.56f, -0.72f, 1.12f, 1.12f, 0.24f, Dark)
+                    .Box(0.75f, 0.34f, 0.72f, 0.68f, 0.68f, 0.24f, Dark).Box(0.75f, 0.34f, -0.72f, 0.68f, 0.68f, 0.24f, Dark);
+                break;
+            case "baal": b.Box(0, 0.45f, 0, 1.2f, 0.9f, 0.9f, new Color("c9a94a")); break;
+            case "ton": b.Cone(0, 0.45f, 0, 0.36f, 0.36f, 0.9f, Wood).Cone(0, 0.7f, 0, 0.39f, 0.39f, 0.08f, Dark).Cone(0, 0.2f, 0, 0.39f, 0.39f, 0.08f, Dark); break;
+            case "bank": b.Box(0, 0.45f, 0, 1.6f, 0.08f, 0.5f, Wood).Box(0, 0.8f, -0.22f, 1.6f, 0.35f, 0.07f, Wood).Box(-0.7f, 0.22f, 0, 0.08f, 0.44f, 0.45f, Dark).Box(0.7f, 0.22f, 0, 0.08f, 0.44f, 0.45f, Dark); break;
+            case "jurytafel":
+                b.Box(0, 0.78f, 0, 3.2f, 0.06f, 0.9f, Wood).Box(0, 0.82f, 0, 3.3f, 0.02f, 1, White);
+                for (var x = -1.5f; x <= 1.6f; x += 3) b.Box(x, 0.38f, 0, 0.07f, 0.76f, 0.7f, Wood);
+                for (var x = -1.1f; x <= 1.2f; x += 1.1f) b.Box(x, 0.99f, 0.15f, 0.2f, 0.3f, 0.14f, Yellow);
+                break;
+            case "perronbord": b.Box(0, 1.3f, 0, 0.1f, 2.6f, 0.1f, Metal).Box(0, 2.3f, 0, 1, 0.5f, 0.06f, new Color("2f6fb0")).Box(0, 2.3f, 0, 0.8f, 0.08f, 0.07f, White); break;
+            case "spandoek": b.Box(-2.2f, 1.9f, 0, 0.14f, 3.8f, 0.14f, Wood).Box(2.2f, 1.9f, 0, 0.14f, 3.8f, 0.14f, Wood).Box(0, 3.1f, 0, 4.3f, 1.3f, 0.05f, new Color("f0ede4")); break;
+            case "bloemkraam":
+                b.Box(0, 0.86f, 0, 2.6f, 0.08f, 1.3f, White).Box(0, 2.42f, 0, 2.9f, 0.08f, 1.75f, accent);
+                for (var x = -1.25f; x <= 1.3f; x += 2.5f) b.Box(x, 1.2f, -0.55f, 0.07f, 2.4f, 0.07f, Dark).Box(x, 1.2f, 0.55f, 0.07f, 2.4f, 0.07f, Dark);
+                for (var i = 0; i < 8; i++)
+                {
+                    var (x, z, y) = (-0.95f + i % 4 * 0.63f, i < 4 ? 0.15f : 1.05f, i < 4 ? 0.9f : 0);
+                    var bloom = (i % 4) switch { 0 => Red, 1 => Yellow, 2 => new Color("e86fa8"), _ => new Color("8e4fc0") };
+                    b.Cone(x, y + 0.16f, z, 0.13f, 0.17f, 0.32f, Metal).Box(x, y + 0.38f, z, 0.3f, 0.14f, 0.3f, Green).Box(x, y + 0.52f, z, 0.24f, 0.16f, 0.24f, bloom);
+                }
+                break;
+            case "deken": b.Box(0, 0.03f, 0, 1.9f, 0.04f, 1.5f, accent).Box(0.7f, 0.2f, 0.5f, 0.26f, 0.3f, 0.24f, Dark); break;
+            case "vlag": b.Box(0, 3.5f, 0, 0.14f, 7, 0.14f, White).Box(0.75f, 6.4f, 0, 1.4f, 0.9f, 0.05f, Green).Box(0.75f, 5.4f, 0, 1.4f, 0.9f, 0.05f, White); break;
+            case "bezitpaal": b.Box(0, 1.5f, 0, 0.14f, 3, 0.14f, new Color("3a2f22")).Box(0, 2.9f, 0, 2.6f, 1.05f, 0.08f, new Color("14301f")).Box(0, 3.5f, 0, 2.6f, 0.1f, 0.1f, accent); break;
+            case "veldvlag": b.Box(0, 1.6f, 0, 0.14f, 3.2f, 0.14f, new Color("3a2f22")).Box(0.65f, 2.7f, 0, 1.2f, 0.75f, 0.05f, accent).Box(0, 3.4f, 0, 0.4f, 0.4f, 0.4f, accent); break;
             default: b.Box(0, 0.5f, 0, 0.6f, 1, 0.6f, Skin); break;
         }
         return Cache[key] = b.Build();

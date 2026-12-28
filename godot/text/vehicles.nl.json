@@ -87,6 +87,7 @@
   "vehicle.msg.too_far": "Je staat te ver van het voertuig.",
   "vehicle.msg.moving": "Wacht tot het voertuig stilstaat.",
   "vehicle.msg.full": "Er is geen plek meer vrij.",
+  "vehicle.msg.reserved": "Dit voertuig hoort bij de opdracht van een andere groep.",
   "vehicle.msg.seat_taken": "Die plek is bezet.",
   "vehicle.msg.plunge": "Plons! Je auto zinkt. Stap uit!",
   "vehicle.msg.plunge_bike": "Nat geworden!",

@@ -71,6 +71,7 @@ public partial class Main
         AddChild(_input = new GameInput());
         _input.PadLost += () => _hud?.OpenMenu();
         SetupWorldViews();
+        SetupDecor();
     }
 
     private string Translate(TextKey key) => _texts[key];
@@ -146,6 +147,7 @@ public partial class Main
         ConnectHud();
         SetupTitle(_hud);
         SetupActions();
+        SetupFolk();
         SetupKlein(_hud);
         _audio.PlayTheme();
         // the title screen is for a player; a test run or a join goes straight into the world
@@ -195,6 +197,7 @@ public partial class Main
         hud.Connect(ui);
         SetupOptions(hud);
         hud.GameLoaded += AfterLoad;
+        hud.Continued += () => (_returnWait, _returnCalm) = (1e-6, 0);
         hud.CommandIssued += Send;
         hud.QuitChosen += Quit;
         _fresh ??= new FreshStart(_session.Simulation);
@@ -265,7 +268,10 @@ public partial class Main
         };
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
-        _director.Finished += scene => Send(new SceneFinished(Me, scene));
+        _director.Finished += scene =>
+        {
+            if (!scene.StartsWith("return.", StringComparison.Ordinal)) Send(new SceneFinished(Me, scene));
+        };
         _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
         {
@@ -357,6 +363,7 @@ public partial class Main
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);
         _stage.Draw(_originX, _originY);
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);
+        DrawFolk(delta, blocked);
         if (_director?.Filming ?? false) _homeMark.Visible = false;
         if (_nav is not null)
         {

@@ -101,10 +101,11 @@ public partial class Main
     {
         // at a lock E is for the lock, and only the lock's prompt shows
         if (!_driving && !Carried && (_interiors?.UsesInteract(Focus) ?? false)) return null;
-        if (Guest) return GuestAction();
+        if (Guest) return FolkAction() ?? GuestAction();
         // boats and aircraft have their own keys and prompts
         if (_craft?.Active ?? false) return null;
         if (OnJourney) return (T("ui.journey.skip"), () => Send(new SkipRideCommand(Me)));
+        if (FolkAction() is { } folk) return folk;
         if (OnTrain) return (T("ui.train.leave"), () => Send(new LeaveTrainCommand(Me)));
         if (OnBus) return (T("ui.bus.leave"), () => Send(new LeaveBusCommand(Me)));
         if (_guide.At(Focus)) return (T("ui.story.act"), () => Send(new StoryAct(Me)));
@@ -120,6 +121,7 @@ public partial class Main
         if (_session.PlaceCatalog.ShopAt(at.X, at.Y, 3) is { } shop && ShopAction(shop.Sub) is { } open) return open;
         if (HomeAction(at) is { } home) return home;
         if (_cityLife?.Action(at) is { } outing) return outing;
+        if (PartsAction(at) is { } part) return part;
         if (ParkingAction(at) is { } parking) return parking;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
         if (TakeAction(at) is { } take) return take;
@@ -138,6 +140,17 @@ public partial class Main
     }
 
     private void Act() => Action()?.Do();
+
+    // a part of the home made car at your feet, or building it at a garage once you have all five
+    private (string Prompt, Action Do)? PartsAction(WorldPos at)
+    {
+        var mask = _session.PartsCar.Mask(Me);
+        if (Gde.Progress.PartsCarSystem.Within(mask, at.X, at.Y) is { } part)
+            return (string.Format(T("progress.parts.take"), T(part.Name)), () => Send(new Gde.Progress.PickUpPart(Me)));
+        if (Gde.Progress.PartsCarSystem.CanBuild(mask) && Gde.Parking.ParkingSystem.GarageNear(at.X, at.Y) is not null)
+            return (T("progress.parts.build"), () => Send(new Gde.Progress.BuildPartsCar(Me)));
+        return null;
+    }
 
     private void WaitForNight() => Send(new ProposeTimeSkipCommand(Me, SkipKind.Wait, StoryFacts.NightFrom));
 

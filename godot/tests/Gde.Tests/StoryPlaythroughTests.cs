@@ -85,7 +85,7 @@ public static class StoryPlaythroughTests
             _session = new GameSession(worldDirectory, data, Path.Combine(Path.GetTempPath(), "gde-story-" + Path.GetRandomFileName()));
             (Sim, Clock, Economy, Vehicles, Police) = (_session.Simulation, _session.Clock, _session.Economy, _session.Vehicles, _session.Police);
             (Jobs, Activities, Trains) = (_session.SideJobs, _session.Activities, _session.Trains!);
-            Story = new StoryModule(_session.Story, _session.StoryWorld, _session.StoryContent);
+            Story = new StoryModule(_session.Story, _session.StoryWorld, _session.StoryContent) { Groups = _session.Groups };
             World = StoryWorldData.Load(data);
             _driver = new StoryDriver(_session.World.Terrain!);
             // walls, water and ground are what is tried here; dodging traffic is not something the bot can do
@@ -407,6 +407,10 @@ public static class StoryPlaythroughTests
                 case WatchRun w:
                     var (low, high) = WatchRun.Band(100 - _view.TimeLeft!.Value);
                     if (w.Volume != (low + high) / 2) Send(new SideJobAdjust(One, (low + high) / 2 - w.Volume));
+                    break;
+                case TimetableRun:
+                    if (_view.Marker is { } halt) Go(halt);
+                    if (_view.Goal == SideJobs.Texts.BusOpen || _view.Goal == SideJobs.Texts.BusClose) Send(new SideJobAct(One));
                     break;
                 case MovingRun m when m.Stage == MovingRun.Phase.Drive:
                     if (_session is null) Send(new MoveCommand(One, m.New, 0));

@@ -36,6 +36,8 @@ public sealed partial class TrafficSystem : ISystem
         public float Wait, YieldWait, ObstacleWait, HeldFor;
         /// <summary>Metres extra to the right while making way for a siren.</summary>
         public float Aside;
+        /// <summary>Until when it keeps to the kerb for somebody who drives at it.</summary>
+        public double SwerveUntil;
         /// <summary>Metres from the middle to the nose and to the far end of the trailer.</summary>
         public float Front, Rear;
         public long PassId, IgnoreId;
@@ -169,6 +171,18 @@ public sealed partial class TrafficSystem : ISystem
         {
             if (!_vehicles[v].Alive || _vehicles[v].Id != id) continue;
             _vehicles[v].HeldFor = (float)Math.Max(0, seconds);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>To the kerb for a while. False when the car is gone.</summary>
+    public bool Swerve(long id, double seconds)
+    {
+        for (var v = 0; v < _vehicles.Length; v++)
+        {
+            if (!_vehicles[v].Alive || _vehicles[v].Id != id) continue;
+            _vehicles[v].SwerveUntil = _time + seconds;
             return true;
         }
         return false;

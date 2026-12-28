@@ -79,18 +79,26 @@ internal sealed class Source
     }
 
     /// <summary>Height profiles of all roads by road id (section HEIGHTS): a road can be drawn in another tile than its profile is stored in.</summary>
-    public IReadOnlyDictionary<long, Profile> Heights(IEnumerable<TileInfo> tiles)
+    public (IReadOnlyDictionary<long, Profile> Heights, IReadOnlyDictionary<(int, int), TerrainRaster> Rasters) Heights(IEnumerable<TileInfo> tiles)
     {
         const int section = 10;
         var result = new ConcurrentDictionary<long, Profile>();
-        Parallel.ForEach(tiles.SelectMany(t => new[] { t.Main, t.Overlay }).OfType<Blob>(), blob =>
+        var rasters = new ConcurrentDictionary<(int, int), TerrainRaster>();
+        Parallel.ForEach(tiles.SelectMany(tile => new[] { (tile, blob: tile.Main), (tile, blob: tile.Overlay) }).Where(b => b.blob is not null), pair =>
         {
-            if (!Read(blob, out _).TryGetValue(section, out var t)) return;
+            var tables = Read(pair.blob!, out var raster);
+            // the city's raster first, as when the tile is baked
+            if (raster is not null)
+            {
+                if (pair.blob == pair.tile.Main) rasters[(pair.tile.I, pair.tile.J)] = raster;
+                else rasters.TryAdd((pair.tile.I, pair.tile.J), raster);
+            }
+            if (!tables.TryGetValue(section, out var t)) return;
             for (var r = 0; r < t.Rows; r++)
                 if (t.Get("z", r) is double[] z)
                     result[(long)t.Number("gid", r, -1)] = new Profile(z, t.Get("st", r) as double[] ?? []);
         });
-        return result;
+        return (result, rasters);
     }
 }
 

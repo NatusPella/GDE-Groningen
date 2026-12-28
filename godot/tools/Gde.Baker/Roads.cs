@@ -16,11 +16,15 @@ internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float 
     public Pavement Surface { get; init; } = Pavement.Asphalt;
     public bool Sidewalk { get; init; } = true;
     public bool Roundabout { get; init; }
+    /// <summary>The profile alone, height above street level per vertex; Z is absolute.</summary>
+    public float[] Above { get; init; } = [];
+    /// <summary>Where each vertex of the map ended up in Points.</summary>
+    public int[] Original { get; init; } = [];
 }
 
 internal sealed partial class TileBaker
 {
-    private const float SidewalkWidth = 1.8f;
+    private const float SidewalkWidth = RoadHeights.SidewalkWidth;
     private static readonly uint Asphalt = Style.Rgb(0x55575c), Sidewalk = Style.Rgb(0x999388, (byte)(Gde.World.Surface.Paving | TileStyle)),
         Concrete = Style.Rgb(0x9a968e), Rail = Style.Rgb(0x50545a), Paint = Style.Rgb(0xe6e4da), Verge = Style.Rgb(0x5f7a3c);
 
@@ -37,23 +41,17 @@ internal sealed partial class TileBaker
         {
             var source = t.Points("pts", row);
             if (source.Length < 2) continue;
-            var points = Array.ConvertAll(source, Local);
             var bridge = t.Get("bridge", row) is true;
             var tunnel = t.Get("tunnel", row) is true;
-            var z = new float[points.Length];
-            var structure = new int[points.Length - 1];
-            if (HeightsOf(row) is { } profile && profile.Z.Length == points.Length)
-            {
-                for (var i = 0; i < z.Length; i++) z[i] = (float)profile.Z[i];
-                for (var i = 0; i < structure.Length && i < profile.Structure.Length; i++) structure[i] = (int)profile.Structure[i];
-            }
-            else
-            {
-                // a tunnel without a profile has no known depth and stays out
-                if (tunnel) continue;
-                for (var i = 0; i < z.Length; i++) z[i] = Terrain(points[i]);
-            }
-            var road = new Road(points, z, structure, (float)t.Number("width", row, 4) / 2, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
+            var profile = HeightsOf(row);
+            if (profile?.Z.Length != source.Length) profile = null;
+            // a tunnel without a profile has no known depth and stays out
+            if (tunnel && profile is null) continue;
+            var half = (float)t.Number("width", row, 4) / 2;
+            var line = RoadHeights.Drape(source, profile?.Z, profile?.Structure, bridge || tunnel,
+                RoadHeights.Reach(half, t.Number("kom", row, 0), t.Text("cat", row), t.Number("sw", row, 0)), ground);
+            var points = Array.ConvertAll(line.Points, Local);
+            var road = new Road(points, line.Height, line.Structure, half, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
                 bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row]) { Name = t.Text("name", row) };
             var bus = t.Get("busLane", row) as System.Text.Json.JsonElement?;
             bool Lane(string name) => bus is { ValueKind: System.Text.Json.JsonValueKind.Object } b && b.TryGetProperty(name, out var v)
@@ -62,6 +60,7 @@ internal sealed partial class TileBaker
                 ? list.EnumerateArray().Select(e => e.GetString() ?? "").ToArray() : [];
             road = road with
             {
+                Above = line.Above, Original = line.Original,
                 Traits = new RoadTraits(road.Category, road.Type, road.Half * 2, road.OneWay, road.BuiltUp, (int)t.Number("vmax", row, 0), t.Text("zone", row),
                     (int)t.Number("cyc", row, 0), (int)t.Number("lanesFwd", row, -1), (int)t.Number("lanesBwd", row, 0), (float)t.Number("laneW", row, 0)),
                 TurnForward = Turns("turnFwd"), TurnBack = Turns("turnBwd"),
@@ -95,7 +94,7 @@ internal sealed partial class TileBaker
                     if (!_roadGrid.TryGetValue((x, y), out var list)) _roadGrid[(x, y)] = list = [];
                     list.Add((_roads.Count - 1, i - 1));
                 }
-                if (structure[i - 1] == Profile.Cutting) Cut(road, i - 1);
+                if (line.Structure[i - 1] == Profile.Cutting) Cut(road, i - 1);
             }
         }
     }
@@ -210,12 +209,12 @@ internal sealed partial class TileBaker
             }
             along += length;
 
-            if (MathF.Abs(za) > 0.2f || MathF.Abs(zb) > 0.2f) Ribbon(Mesh(cell, MeshKind.Drive), a, b, sa, sb, za + layer, zb + layer, half, 0);
+            if (MathF.Abs(road.Above[i]) > 0.2f || MathF.Abs(road.Above[i + 1]) > 0.2f) Ribbon(Mesh(cell, MeshKind.Drive), a, b, sa, sb, za + layer, zb + layer, half, 0);
             if (road.Category is "major" or "normal" && !road.Tunnel)
                 Ribbon(_far, a, b, sa, sb, za - 0.1f, zb - 0.1f, half, Asphalt);
 
             if (road.Bridge || structure == Profile.Deck) Deck(road, cell, a, b, sa, sb, za + layer, zb + layer);
-            else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f);
+            else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f, road.Above[i], road.Above[i + 1]);
             else if (structure == Profile.Cutting) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, false);
             else if (structure == Profile.Tunnel) Trench(mesh, a, b, sa, sb, za, zb, half + 0.6f, true);
         }
@@ -229,11 +228,11 @@ internal sealed partial class TileBaker
         var detail = Mesh(cell, MeshKind.Detail);
         var mesh = Mesh(cell, MeshKind.Ground);
         // a flat bridge has its sidewalk and the game's own railing sections outside it (bridgerails.js): no second one here
-        var flat = road.Z.All(z => MathF.Abs(z) < 0.3f);
+        var flat = road.Above.All(z => MathF.Abs(z) < 0.3f);
         var sections = flat && scenery.HasStreet;
         var half = road.Half + (sections && road.BuiltUp && road.Category is "major" or "normal" ? 1.85f : 0.15f);
         var concrete = Style.WithSurface(Concrete, Surface.Brickwork);
-        var high = MathF.Max(ya, yb) > 1.2f;
+        var high = MathF.Max(ya - (float)Terrain(a), yb - (float)Terrain(b)) > 1.2f;
         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
         {
             Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
@@ -268,13 +267,13 @@ internal sealed partial class TileBaker
         }
     }
 
-    private void Embankment(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half)
+    private void Embankment(BakedMesh mesh, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half, float upA, float upB)
     {
         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
         {
             Vector2 p = a + sa * half * sign, q = b + sb * half * sign;
-            var p0 = p + sa * sign * MathF.Max(0, za) * 1.4f;
-            var q0 = q + sb * sign * MathF.Max(0, zb) * 1.4f;
+            var p0 = p + sa * sign * MathF.Max(0, upA) * 1.4f;
+            var q0 = q + sb * sign * MathF.Max(0, upB) * 1.4f;
             float ga = Terrain(p0) - 0.04f, gb = Terrain(q0) - 0.04f;
             var grass = Style.WithSurface(Verge, Surface.Grass);
             Geometry.Slope(mesh, Geometry.At(p, za), Geometry.At(q, zb), Geometry.At(q0, gb), grass, p, q, q0);

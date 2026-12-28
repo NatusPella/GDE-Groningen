@@ -7,6 +7,8 @@ public struct DriveInput
     public double Throttle, Steer, Brake, Pitch, Yaw;
     public bool Sprint, Assist, Horn, GearDown;
     public int Flaps;
+    /// <summary>The trick key of a bicycle.</summary>
+    public bool Trick;
 }
 
 /// <summary>What the upgrades of its owner do to a vehicle (factors on the catalogue figures).</summary>
@@ -45,11 +47,11 @@ public sealed class Vehicle
         Hop = HopSpeed = BurnLeft = Lever = Rotor = SinkTime = SinkDirection = ArmLift = BucketTilt = Nitro = 0;
         PedalTime = HoldStill = HoldSign = HitCooldown = 0;
         (Health, Fuel, Gear, Paint) = (100, spec.TankLitres, 1, 0);
-        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = false;
+        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Street = Passing = false;
         Manual = HighBeam = Hazards = Boosting = Sliding = false;
         (OnGround, Sink, Tuning) = (true, SinkPhase.None, TuningParts.None);
         Array.Clear(Occupants);
-        (Towing, TowedBy, Input, Air) = (null, null, default, default);
+        (Towing, TowedBy, Input, Air, Dents, Bike) = (null, null, default, default, default, default);
     }
 
     public EntityId Id { get; private set; }
@@ -68,6 +70,9 @@ public sealed class Vehicle
     public double Hop, HopSpeed;
     public double Health = 100;
     public double Fuel;
+    /// <summary>Where it was hit; decides the loose parts.</summary>
+    public VehicleDents Dents;
+    public BikeTricks Bike;
     public double BurnLeft;
     public double Lever;
     public double Rotor;
@@ -81,6 +86,8 @@ public sealed class Vehicle
     public bool Foreign;
     /// <summary>It came off the street or out of the traffic: such a vehicle carries its dirt and rust, also once taken.</summary>
     public bool Street;
+    /// <summary>A road user of the polder that drives by the clock: not saved until somebody touches it.</summary>
+    public bool Passing;
     /// <summary>A colour of <see cref="TrafficLooks.Paints"/> counting from 1; 0 is the model's own.</summary>
     public int Paint;
     /// <summary>Upgrades that show on the outside.</summary>

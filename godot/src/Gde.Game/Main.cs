@@ -57,7 +57,8 @@ public partial class Main : Node3D
         _ = Prejit.Start();
         _manual = Gde.Ui.ShotArguments.Played(_bench > 0, _shots is not null, _demo, _opens.Count > 0, args.ContainsKey("--at"), _presses.Count > 0, args.ContainsKey("--title"));
 
-        if (!WorldPresent(data, args.GetValueOrDefault("--world") ?? GamePaths.Data("world"))) return;
+        var world = GamePaths.World(args.GetValueOrDefault("--world"));
+        if (!WorldPresent(data, world)) return;
         // the own picture first: setting up the game takes seconds and nothing is drawn meanwhile
         if (_manual && DisplayServer.GetName() != "headless")
         {
@@ -65,6 +66,20 @@ public partial class Main : Node3D
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GD.Print($"first own picture after {Time.GetTicksMsec() / 1000.0:0.00} s");
         }
+        // a world that cannot be read says so: without this the loading screen stays up for ever
+        try
+        {
+            Setup(args, data, world);
+        }
+        catch (Exception e)
+        {
+            GD.PushError(e.ToString());
+            LoadFailed("ui.load.broken", world);
+        }
+    }
+
+    private void Setup(Dictionary<string, string> args, string data, string world)
+    {
         var manifest = JsonSerializer.Deserialize<BakedManifest>(File.ReadAllText(Path.Combine(data, "manifest.json")))!;
         _route = new RoutePath(manifest.Route);
         var (x, y) = _route.At(0);
@@ -81,10 +96,10 @@ public partial class Main : Node3D
         _ground = new Nature.GroundCoverWindow(data, manifest);
         if (_bench > 0) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
-        var world = args.GetValueOrDefault("--world") ?? GamePaths.Data("world");
         Stamp(0.1f);
         _session = new GameSession(world, GamePaths.DataSource(), ProjectSettings.GlobalizePath("user://saves"), GamePaths.Assets);
         Stamp(0.25f);
+        _session.UseProps(data);
         _session.Simulation.Join(Me, "speler");
         _session.Cheating.AllOpen = args.ContainsKey("--cheats");
         SetupPlayer(x, y, args, atHome);
@@ -92,6 +107,7 @@ public partial class Main : Node3D
         Stamp(0.4f);
         SetupMoves();
         SetupExtras();
+        SetupMovement(data, world);
         SetupTouch(args);
         SetupLan(world);
         // --hud shows the HUD in a screenshot run, to check it on screen

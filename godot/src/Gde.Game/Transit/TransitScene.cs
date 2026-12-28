@@ -20,7 +20,7 @@ public sealed class TransitScene
     private const float Water = -0.05f;
 
     // the sets of game/js/railway.js: a regional one has its short motor module in the middle
-    private static readonly (string Model, double Length)[]
+    internal static readonly (string Model, double Length)[]
         Gtw = [("trein-gtw-car-kop", 17.5), ("trein-gtw-power", 4.6), ("trein-gtw-car-staart", 17.5)],
         Wink = [("trein-wink-car-kop", 19.5), ("trein-wink-power", 5), ("trein-wink-car-staart", 19.5)],
         Virm = [("trein-virm-car-kop", 26.5), ("trein-virm-car", 26.5), ("trein-virm-car-staart", 26.5)],
@@ -181,10 +181,10 @@ public sealed class TransitScene
         var (path, along, set) = _standing[i];
         var (at, _) = path.At(along);
         if (Math.Abs(at.X - x) > TrainReach || Math.Abs(at.Y - y) > TrainReach) return;
-        Consist(-1 - i, path, along, set, Siding);
+        Consist(_cars, _data, _ground, -1 - i, path, along, set, Siding);
     }
 
-    private void Consist(long id, Route route, double along, (string Model, double Length)[] set, double aside)
+    internal static void Consist(ExtraFleet cars, TransitData data, Func<double, double, double> ground, long id, Route route, double along, (string Model, double Length)[] set, double aside)
     {
         var front = 0.0;
         foreach (var (_, segment) in set) front += (segment + Gap) / 2;
@@ -198,8 +198,9 @@ public sealed class TransitScene
             var (behind, _) = route.At(Math.Max(0, s - length * 0.35));
             var (p, tangent) = route.At(s);
             var heading = ahead == behind ? tangent : Math.Atan2(ahead.Y - behind.Y, ahead.X - behind.X);
-            var height = _data.RailHeight(p.X, p.Y) + 0.2;
-            _cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White);
+            // the baked rails of the province lie on the terrain
+            var height = ground(p.X, p.Y) + data.RailHeight(p.X, p.Y) + 0.2;
+            cars.Set(id * 8 + k, model, new WorldPos(p.X - Math.Sin(heading) * aside, p.Y + Math.Cos(heading) * aside, height), heading, Colors.White);
         }
     }
 
@@ -222,13 +223,42 @@ public sealed class TransitScene
         }
     }
 
+    /// <summary>The train whose inside is shown to this player: its shell is not drawn.</summary>
+    public TrainId? Inside { get; set; }
+
+    /// <summary>The place, way and floor height of car <paramref name="index"/> of a train; the rail height without the floor.</summary>
+    public (WorldPos At, double Heading) CarPose(in TrainView train, int index)
+    {
+        var set = SetOf(train.Leg);
+        var front = 0.0;
+        foreach (var (_, segment) in set) front += (segment + Gap) / 2;
+        var behind = 0.0;
+        for (var k = 0; k < index; k++) behind += set[k].Length + Gap;
+        var route = train.Leg.Path;
+        var length = set[index].Length;
+        var wanted = train.Along + front - behind - length / 2;
+        var s = Math.Clamp(wanted, 0, route.Length);
+        var (ahead, _) = route.At(Math.Min(route.Length, s + length * 0.35));
+        var (back, _) = route.At(Math.Max(0, s - length * 0.35));
+        var (p, tangent) = route.At(s);
+        var heading = ahead == back ? tangent : Math.Atan2(ahead.Y - back.Y, ahead.X - back.X);
+        // past an end of the way the cars stay coupled behind each other instead of piling up: one walks from car to car
+        var over = wanted - s;
+        double x = p.X + Math.Cos(heading) * over, y = p.Y + Math.Sin(heading) * over;
+        return (new WorldPos(x, y, _ground(x, y) + _data.RailHeight(x, y) + 0.2), heading);
+    }
+
+    private static (string Model, double Length)[] SetOf(TrainLeg leg) =>
+        TrainInterior.SetOf(leg) switch { 2 => Virm, 1 => Wink, _ => Gtw };
+
     private void Compose(in TrainView train, double x, double y)
     {
+        if (train.Id == Inside) return;
         var route = train.Leg.Path;
         if (Math.Abs(train.Position.X - x) > TrainReach || Math.Abs(train.Position.Y - y) > TrainReach) return;
-        var set = train.Leg.Intercity ? Virm : train.Leg.Destination.Contains("Winschoten") || train.Leg.Destination.Contains("Veendam") ? Wink : Gtw;
+        var set = SetOf(train.Leg);
         var id = ((long)train.Id.Type * 10_000 + train.Id.Leg) * 1000 + train.Id.Call;
-        Consist(id, route, train.Along, set, 0);
+        Consist(_cars, _data, _ground, id, route, train.Along, set, 0);
     }
 
     /// <summary>Call once per frame. <paramref name="blend"/> is the part of a tick passed since the last step.</summary>

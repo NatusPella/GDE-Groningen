@@ -13,6 +13,9 @@ public readonly record struct TrainView(TrainId Id, TrainLeg Leg, double Along, 
 {
     /// <summary>Standing at a platform: the doors are open and one can get on or off.</summary>
     public bool Boardable => AtStation && Station >= 0;
+
+    /// <summary>One of the trains outside the timetable.</summary>
+    public bool Free => Id.Leg < 0;
 }
 
 /// <summary>A level crossing: warning lights and bell, and the booms from 0 (up) to 1 (down).</summary>
@@ -28,7 +31,7 @@ public sealed record RiderView(PlayerId Player, TrainId Train, int Destination, 
 /// its halts (the game clock runs far faster than a train can drive, as in game/js/trainservice.js). Once someone gets on,
 /// that train drives the whole way at a real speed and calls at every station of its run.
 /// </summary>
-public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
+public sealed partial class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
 {
     public const double RideSpeed = 35, RideDwell = 15, BoardReach = 8;
     public const double TopSpeed = 39, CabReach = 6, StopWindow = 25, ExitSpeed = 2;
@@ -120,6 +123,9 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
     /// <summary>Holds the power of a driver off, for the doors of a service.</summary>
     public Func<PlayerId, bool>? PowerBlocked { get; set; }
 
+    /// <summary>Holds the brake of a driver on, for the dead man's switch.</summary>
+    public Func<PlayerId, bool>? EmergencyBrake { get; set; }
+
     /// <summary>The run, place and speed of the train this player drives.</summary>
     public bool TryCab(PlayerId player, out TrainLeg leg, out double along, out double speed)
     {
@@ -148,7 +154,7 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
     public TrainId? BoardableNear(WorldPos at)
     {
         for (var i = 0; i < _count; i++)
-            if (_trains[i].Boardable && Reaches(_trains[i], at)) return _trains[i].Id;
+            if (_trains[i] is { Boardable: true, Free: false } && Reaches(_trains[i], at)) return _trains[i].Id;
         return null;
     }
 
@@ -208,7 +214,7 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         TrainView? found = null;
         for (var i = 0; i < _count; i++)
             if (_trains[i].Id == command.Train) found = _trains[i];
-        if (found is not { Boardable: true } train || !Reaches(train, player.Position))
+        if (found is not { Boardable: true, Free: false } train || !Reaches(train, player.Position))
         {
             context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
             return;
@@ -266,9 +272,10 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
             context.Publish(new TransitRefused(command.Player, new TextKey("transit.train.gone")));
             return;
         }
+        var call = train.Free ? _callAt[IndexOf(train.Id)] : train.Id.Call;
         var ride = new Ride
         {
-            Leg = train.Leg, Id = train.Id, Day = _clock.Day, Boarded = train.Id.Call, Call = train.Id.Call,
+            Leg = train.Leg, Id = train.Id, Day = _clock.Day, Boarded = call, Call = call,
             Driver = command.Player, Along = train.Along,
         };
         ride.Aboard.Add(new Passenger(command.Player, -1));
@@ -296,6 +303,7 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
     {
         var dt = context.Delta;
         var push = ride.Lever > 0 && PowerBlocked?.Invoke(ride.Driver!.Value) != true ? Power : ride.Lever > 0 ? -Drag : ride.Lever < 0 ? -Brake : -Drag;
+        if (EmergencyBrake?.Invoke(ride.Driver!.Value) == true) push = -Brake;
         ride.Speed = Math.Clamp(ride.Speed + push * dt, 0, TopSpeed);
         ride.Along = Math.Min(ride.Along + ride.Speed * dt, ride.Leg.Path.Length);
         if (ride.Along >= ride.Leg.Path.Length) ride.Speed = 0;
@@ -484,6 +492,7 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
             Carry(ride, context);
         }
         Scheduled();
+        Roaming(context);
         Guard(context);
     }
 
@@ -582,7 +591,7 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
             {
                 ["type"] = (int)r.Id.Type, ["leg"] = r.Leg.Id, ["from"] = r.Id.Call, ["day"] = r.Day,
                 ["call"] = r.Call, ["moving"] = r.Moving, ["time"] = r.Time, ["aboard"] = aboard,
-                ["driver"] = r.Driver?.Value ?? -1, ["along"] = r.Along, ["speed"] = r.Speed,
+                ["driver"] = r.Driver?.Value ?? -1, ["along"] = r.Along, ["speed"] = r.Speed, ["line"] = r.Id.Leg < 0 ? -1 - r.Id.Leg : -1,
             });
         }
         return new JsonObject { ["rides"] = rides };
@@ -597,15 +606,25 @@ public sealed class TrainSystem : ISystem, Gde.Traffic.ILevelCrossings
         foreach (var n in data["rides"].Items())
         {
             var type = (DayType)n["type"].Int();
-            var legs = _plan.Legs(type);
             var id = n["leg"].Text();
-            var index = 0;
-            while (index < legs.Count && legs[index].Id != id) index++;
             var (from, call) = (n["from"].Int(), n["call"].Int());
-            if (index == legs.Count || call >= legs[index].Calls.Length) continue; // another timetable: the ride is lost
+            var (line, index) = (n["line"].Int(-1), 0);
+            TrainLeg? leg = null;
+            if (line >= 0)
+            {
+                if (line < _free.Count) leg = _free[line].Up.Id == id ? _free[line].Up : _free[line].Down.Id == id ? _free[line].Down : null;
+                index = -1 - line;
+            }
+            else
+            {
+                var legs = _plan.Legs(type);
+                while (index < legs.Count && legs[index].Id != id) index++;
+                if (index < legs.Count) leg = legs[index];
+            }
+            if (leg is null || call >= leg.Calls.Length) continue; // another timetable: the ride is lost
             var ride = new Ride
             {
-                Leg = legs[index], Id = new TrainId(type, index, from), Day = n["day"].Int(), Boarded = from, Call = call,
+                Leg = leg, Id = new TrainId(type, index, from), Day = n["day"].Int(), Boarded = line >= 0 ? call : from, Call = call,
                 Moving = n["moving"].Flag(), Time = n["time"].Num(),
             };
             if (n["driver"].Int(-1) is var driver and >= 0)

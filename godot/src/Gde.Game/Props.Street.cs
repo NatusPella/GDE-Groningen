@@ -38,6 +38,10 @@ public static partial class Props
         _ => [],
     };
 
+    /// <summary>Kinds that carry a light of their own.</summary>
+    public static bool Glows(InstanceKind kind) =>
+        kind is InstanceKind.Lamp or InstanceKind.Lantern or InstanceKind.PathLamp or InstanceKind.Mast or InstanceKind.TrafficLight;
+
     /// <summary>Kinds whose instance scale is a length or length factor along X.</summary>
     public static bool Stretched(InstanceKind kind) =>
         kind is InstanceKind.GardenHedge or InstanceKind.PicketFence or InstanceKind.SiteFence or InstanceKind.IndustrialFence or InstanceKind.BikeRack;
