@@ -16,6 +16,13 @@ public static class Habits
     /// <summary>Whether this passer-by has an umbrella with them when it rains (models3d_people.js: two in five).</summary>
     public static bool HasUmbrella(int seed) => (uint)seed * 2654435761u % 5 < 2;
 
+    /// <summary>What an elderly passer-by walks with (leeftijd.js: 18 in 100 a stick, 7 in 100 a rollator).</summary>
+    public static UpperAction AidOf(int seed)
+    {
+        var roll = (uint)seed * 2246822519u % 100;
+        return roll < 18 ? UpperAction.Stick : roll < 25 ? UpperAction.Rollator : UpperAction.None;
+    }
+
     public static UpperAction Of(int seed, double hour, Company company)
     {
         var h = (hour % 24 + 24) % 24;

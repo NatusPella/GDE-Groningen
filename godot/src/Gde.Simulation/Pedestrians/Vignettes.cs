@@ -50,6 +50,9 @@ public static class Vignettes
             [new(0, 0, 0, Pose.Phone), new(0.9, 0.1, 0, Pose.Talk), new(1.8, 0, 0, Pose.Gesture), new(2.7, 0.15, 0, Pose.Watch)]),
         new("travellers", 6, 6, 23, VignetteWeather.Dry, VignetteDays.Any, 0.9, 4,
             [new(0, -0.2, 0, Pose.Watch), new(0.1, 0.9, 0.1, Pose.Phone), new(2.1, 0.6, -0.2, Pose.Call)]),
+        // somebody who takes a breather on the seat of their rollator while the other talks
+        new("rollator_rest", 2, 9.5, 18, VignetteWeather.Dry, VignetteDays.Any, 0.7, 3,
+            [new(0, 0, 0, Pose.RestRollator), new(1.3, 0.2, 3.14, Pose.Talk)]),
         new("shelter_from_rain", 6, 6, 24, VignetteWeather.Rain, VignetteDays.Any, 1, 6,
             [new(1.1, 0, 3.14, Pose.Phone), new(0, 1.1, -1.57, Pose.Watch), new(-1.1, 0, 0, Pose.Talk)]),
         new("boat_watchers", 7, 10, 18, VignetteWeather.Dry, VignetteDays.Any, 0.75, 3,

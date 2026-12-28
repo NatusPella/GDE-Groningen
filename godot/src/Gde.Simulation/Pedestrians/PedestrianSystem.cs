@@ -53,6 +53,7 @@ public sealed partial class PedestrianSystem : ISystem
     {
         (_net, _environment, _obstacles, _config) = (network, environment, obstacles, config ?? new PedestrianConfig());
         var n = _capacity = _config.Capacity;
+        _chair = new (double, double, double)?[n];
         _alive = new bool[n];
         _id = new long[n];
         (_x, _y, _heading, _speed, _along) = (new double[n], new double[n], new double[n], new double[n], new double[n]);
@@ -160,6 +161,7 @@ public sealed partial class PedestrianSystem : ISystem
     {
         if (!_alive[i]) return;
         Release(i);
+        _chair[i] = null;
         _alive[i] = false;
         _free[_freeCount++] = i;
     }

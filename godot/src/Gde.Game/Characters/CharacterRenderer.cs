@@ -20,6 +20,8 @@ public enum CharacterAction : byte
     Passenger,
     /// <summary>Sitting on the ground: the feet of the figure stay where it is put.</summary>
     SitGround,
+    /// <summary>Resting on the seat of a rollator, which stands behind the figure.</summary>
+    SitRollator,
 }
 
 /// <summary>
@@ -592,6 +594,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             Pose.Crouch => CharacterAction.Crouch,
             Pose.Sit => CharacterAction.Sit,
             Pose.SitGround => CharacterAction.SitGround,
+            Pose.RestRollator => CharacterAction.SitRollator,
             Pose.Wave or Pose.Frisbee => CharacterAction.Wave,
             Pose.Talk or Pose.Gesture or Pose.Angry or Pose.Sing or Pose.Vend => CharacterAction.Talk,
             Pose.Music => CharacterAction.Dance,
@@ -795,7 +798,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         {
             Speed = (float)person.Speed / person.Look.Scale,
             Crouch = action == CharacterAction.Crouch,
-            Seated = action is CharacterAction.Sit or CharacterAction.SitTalk or CharacterAction.Passenger or CharacterAction.SitGround,
+            Seated = action is CharacterAction.Sit or CharacterAction.SitTalk or CharacterAction.Passenger or CharacterAction.SitGround or CharacterAction.SitRollator,
             Talk = action is CharacterAction.Talk or CharacterAction.SitTalk,
             Knocked = action == CharacterAction.Down,
             Vehicle = action == CharacterAction.Drive ? VehicleSeat.Car : VehicleSeat.None,
@@ -869,6 +872,10 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             cue.Meal -= delta;
             upper = cue.Food;
         }
+        // an elderly passer-by with a stick or a rollator has that before anything else in their hands
+        if (upper == UpperAction.None && action == CharacterAction.Move && person.Age == AgeGroup.Elderly
+            && person.Company is not (null or Gde.Anim.Company.Sitting))
+            upper = Habits.AidOf(person.Seed);
         if (Raining && upper == UpperAction.None && action == CharacterAction.Move && person.Company is not (null or Gde.Anim.Company.Sitting)
             && Habits.HasUmbrella(person.Seed))
             upper = UpperAction.Umbrella;
@@ -881,13 +888,13 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var clip = action switch
         {
             CharacterAction.Dance => Gde.Anim.Clip.Dance,
-            CharacterAction.Passenger => Gde.Anim.Clip.Passenger,
+            CharacterAction.Passenger or CharacterAction.SitRollator => Gde.Anim.Clip.Passenger,
             CharacterAction.SitGround => (person.Id & 1) == 0 ? Gde.Anim.Clip.GroundLean : Gde.Anim.Clip.GroundHug,
             _ => (Gde.Anim.Clip?)null,
         };
         if (clip is { } wanted) person.OverrideClip = wanted;
         // somebody who appears on the grass was not on a chair a moment before
-        if (delta == 0 && action == CharacterAction.SitGround) person.Override = 1;
+        if (delta == 0 && action is CharacterAction.SitGround or CharacterAction.SitRollator) person.Override = 1;
         person.Override = Mathf.MoveToward(person.Override, clip is null ? 0 : 1, delta * 4);
         return p;
     }
@@ -1110,6 +1117,12 @@ public partial class CharacterRenderer : Node3D, IRiderSink
 
     private void Hold(Person person, CharacterRig rig, Transform3D instance, float[] live)
     {
+        // the rollator somebody rests on stands turned round, with its seat under them
+        if (person.Action == CharacterAction.SitRollator)
+        {
+            _items.Add(UpperAction.Rollator, instance * new Vector3(0, 0, HandItems.SeatAhead), instance.Basis * new Basis(Vector3.Up, Mathf.Pi));
+            return;
+        }
         var action = person.Anim.Upper;
         if (action == UpperAction.None || person.Anim.UpperWeight < 0.5f || !AnimTable.Allows(action, person.Anim.State)) return;
         var side = person.Anim.LeftHanded && action is UpperAction.Phone or UpperAction.Drink or UpperAction.Eat or UpperAction.Bag ? "L" : "R";
@@ -1117,7 +1130,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         Vector3 At(int bone) => person.Mix.Bone(rig, live, bone, _upperMask, _hips) * rig.BindPositions[bone];
         var hand = At(wrist);
         var palm = hand + (hand - At(elbow)).Normalized() * 0.075f;
-        _items.Add(action, instance * palm, instance.Basis);
+        // a rollator stands on its own wheels in front of the walker, the other things are held at the palm
+        _items.Add(action, action == UpperAction.Rollator ? instance.Origin : instance * palm, instance.Basis);
     }
 
     /// <summary>A glance at a player close by (gait.js glanceAt), or looking around.</summary>
