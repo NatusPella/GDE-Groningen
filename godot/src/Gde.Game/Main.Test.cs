@@ -278,6 +278,13 @@ public partial class Main
                 _activities.Start(name);
                 break;
             case "door": GoToDoor(); break;
+            // next to the nearest parked vehicle, so a script can get in
+            case "beside":
+                var car = _session.Vehicles.Vehicles.OrderBy(v => Math.Pow(v.X - FocusX, 2) + Math.Pow(v.Y - FocusY, 2)).First();
+                Relocate(new Gde.Core.WorldPos(car.X + Math.Cos(car.Heading) * 1.8, car.Y - Math.Sin(car.Heading) * 1.8, car.Z));
+                break;
+            // --open=vehicle:model@5 (with --cheats) has one brought to the player
+            case "vehicle": Send(new CheatCommand(Me, Cheats.Vehicle, name)); break;
             case "wheel": _wheel.Show(WheelItems()); break;
             case "photo": TakePhoto(); break;
             // a cyclist thrown off a few metres ahead, to see the fall

@@ -182,7 +182,7 @@ public partial class Main
         var stars = !Guest && _session.Police.Status(Me).Stars > 0;
         if (_nav is not null)
         {
-            _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false) && _wheel is not { Open: true };
+            _nav.Enabled = !_hud!.MenuOpen && !(_sheet?.Visible ?? false) && !_counter.IsOpen && _wheel is not { Open: true };
             AvoidClosures();
             _nav.Refresh(Me, _session.Simulation.Players, FocusX, FocusY, ArrowHeading(), _cameraYaw,
                 _driving ? _speed : 0, _driving ? Gde.World.TravelMode.Car : Gde.World.TravelMode.Foot, stars, delta);

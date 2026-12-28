@@ -91,6 +91,11 @@ public partial class Main
                 case "open": main.OpenScreen(rest); _wait = Gap; break;
                 case "focus": Focus(); break;
                 case "state": main.PrintState(""); GD.Print("pad " + State()); break;
+                // something on screen is in hand, so the pad has somewhere to go from
+                case "expect" when rest == "focus":
+                    var held = Describe(GetViewport().GuiGetFocusOwner());
+                    if (held == "no focus" || held.EndsWith("OFFSCREEN", StringComparison.Ordinal)) Fail("nothing in focus: " + held);
+                    break;
                 case "expect":
                     var seen = State() + " | " + Describe(GetViewport().GuiGetFocusOwner());
                     if (!seen.Contains(rest, StringComparison.OrdinalIgnoreCase)) Fail($"expected \"{rest}\", got {seen}");

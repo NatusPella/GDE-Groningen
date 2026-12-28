@@ -125,6 +125,9 @@ public partial class GameInput : Node
     {
         "air_left" => Math.Max(0, -LeftStick().X),
         "air_right" => Math.Max(0, LeftStick().X),
+        // pulling the stick back is the down arrow, as on a flight stick; a little slant while steering does nothing
+        "craft_up" => LeftStick().Y < -0.5 ? -LeftStick().Y : 0,
+        "craft_down" => LeftStick().Y > 0.5 ? LeftStick().Y : 0,
         _ => 0,
     };
 
