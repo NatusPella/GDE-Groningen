@@ -51,6 +51,15 @@ public static class FootballTests
     }
 
     [Test]
+    public static void TheRestOfASeasonPlaysOutAtOnce()
+    {
+        var (bed, career) = Career();
+        bed.Send(new SimulateSeason(ActivityBed.One));
+        bed.Step(2);
+        Check.Equal(2, career.Career(ActivityBed.One)!.Season);
+    }
+
+    [Test]
     public static void TickDoesNotAllocateOnQuietPlay()
     {
         var match = new Match(Pitch.Big, Data().Formation(11), new MatchSide([], [], 60), new MatchSide([], [], 60), 3);

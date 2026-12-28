@@ -417,7 +417,7 @@ game/js/voetbalrules.js	Wedstrijdmotor, spelers en clubs	csharp	godot/src/Gde.Si
 game/js/voetbalsamen.js	Samen: spelers aanbieden tussen clubs en coachen	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs godot/src/Gde.Simulation/Football/FootballArena.cs		
 game/js/voetbalscout.js	Scouting van talent	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:ScoutFootballer		
 game/js/voetbalseason.js	Competitie, beker en divisies	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:Knockout		
-game/js/voetbalseizoensim.js	Rest van het seizoen uitrekenen	ontbreekt		Niet gevonden (S)	
+game/js/voetbalseizoensim.js	Rest van het seizoen uitrekenen	csharp	godot/src/Gde.Simulation/Football/CareerSystem.cs SimulateSeason; godot/src/Gde.Game/Progress/CareerPages.cs
 game/js/voetbalsponsors.js	Sponsors	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Extras.cs:SponsorGoal		
 game/js/voetbalsponsors.js	Sponsorpanden in de wereld	ontbreekt		Niet gevonden (S)	
 game/js/voetbalsportdag.js	Sportdag	csharp	godot/src/Gde.Simulation/Football/CareerSystem.Rank.cs:PlaySportsDay		

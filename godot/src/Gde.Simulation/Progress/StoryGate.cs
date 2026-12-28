@@ -90,7 +90,29 @@ public sealed class StoryGate(UnlockData data, Func<string, int> orderOf) : ISys
     public TextKey? Job(PlayerId player, string job) =>
         data.Jobs.TryGetValue(job, out var world) && Trial?.Invoke(player, job) != true ? Locked(player, world) : null;
 
-    public void Tick(SimContext context) { }
+    // what was open last time, per player and world; the first look after joining or loading says nothing
+    private readonly Dictionary<(int Player, string World), bool> _seen = [];
+    private static readonly (string World, string Name)[] MenuWorlds = [("farm", "Land en bedrijf"), ("bezit", "Bezit"), ("voetbal", "Voetbalcarrière")];
+
+    /// <summary>Says once that the story opened a part of the menu (featurerevealrun.js).</summary>
+    public void Tick(SimContext context)
+    {
+        if (context.Tick % 60 != 0) return;
+        foreach (var player in context.Players)
+        {
+            if (!player.Connected) continue;
+            foreach (var (world, name) in MenuWorlds)
+            {
+                if (!_steps.ContainsKey(world)) continue;
+                var open = Open(player.Id, world);
+                if (_seen.TryGetValue((player.Id.Value, world), out var before) && !before && open && AllOpen?.Invoke() != true)
+                    context.Publish(new Told(player.Id, "Nieuw in je menu: " + name));
+                _seen[(player.Id.Value, world)] = open;
+            }
+        }
+    }
+
+    public void Reset() => _seen.Clear();
 
     // by player id, so that a guest brings their own along
     public JsonNode Save() => new JsonObject(_everything.Order().Select(p => p.ToString())
