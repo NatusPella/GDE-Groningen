@@ -270,7 +270,7 @@ game/js/vaarnet.js	Vaarwegennet voor rondvaartboot	csharp	godot/src/Gde.Simulati
 game/js/vaarnet.js	Vaarroutes per boottype met brughoogte en sluiswachttijd op de hele provincie	csharp	godot/src/Gde.World/VaarNet.cs		
 game/js/vaarnetworker.js	Vaarwegennet voor rondvaartboot	csharp	godot/src/Gde.Simulation/Transit/TourBoat.cs:TourBoat		
 game/js/vaarnetworker.js	Vaarroutes per boottype met brughoogte en sluiswachttijd op de hele provincie	csharp	godot/src/Gde.World/VaarNet.cs		
-game/js/vaarvracht.js	Vrachtcontracten op het water (De Drie Zusters)	ontbreekt		Geen watervracht gevonden (S)	
+game/js/vaarvracht.js	Vrachtcontracten op het water (De Drie Zusters)	csharp	godot/src/Gde.Simulation/Kade/SailingJobSystem.cs:ContractAt		
 game/js/validity.js	Verlopen verhaalberichten niet bezorgen	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs:StorySystem		
 game/js/validity.js	Wachtrij van telefoonberichten met geldigheid	csharp	godot/src/Gde.Game/Ui/Logic/StoryMail.cs:StoryMail godot/src/Gde.Game/Main.Mail.cs:DeliverMail		
 game/js/vastlopen.js	Voertuig losmaken als het klem zit	csharp	godot/src/Gde.Simulation/Player/StuckNet.cs:StuckNet		
@@ -558,7 +558,7 @@ game/js/wrakduikenlive.js	Duikplekken met wrakken en vondsten	csharp	godot/src/G
 game/js/wrakopruim.js	Wrakken opruimen (branch issues-straat)	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Rules.cs [issues-straat]		
 game/js/zeeschepen.js	Zeeschepen op Wad en Eems	csharp	godot/src/Gde.Simulation/Shipping/SeaShips.cs		
 game/js/zeeschip3d.js	Zeeschepen op Wad en Eems	csharp	godot/src/Gde.Game/Folk/ShippingView.cs		
-game/js/zeeschipvaart.js	Loodsen van zeeschepen als loopbaan	ontbreekt	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs	Niet aangetoond als eigen loopbaan (S)	
+game/js/zeeschipvaart.js	Loodsen van zeeschepen als loopbaan	csharp	godot/src/Gde.Simulation/Kade/SailingJobSystem.cs:PilotPay godot/tests/Gde.Tests/SailingTests.cs		
 game/js/zeilbeeld.js	Zeil zichtbaar in de regatta	csharp	godot/src/Gde.Game/Activities/Stage/RegattaStage.cs:RegattaStage		
 game/js/zeilrules.js	Zeilen met wind	csharp	godot/src/Gde.Simulation/Activities/Rules/RegattaArena.cs:Sailboat		
 game/js/zeilvaren.js	Zeilen op de wind in de open wereld	csharp	godot/src/Gde.Simulation/Vehicles/VehicleSystem.Sailing.cs:Sail		
