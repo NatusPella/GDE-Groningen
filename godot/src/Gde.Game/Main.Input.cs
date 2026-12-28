@@ -148,8 +148,7 @@ public partial class Main
         // the cars, trains and buses outside are not offered through a wall
         if (UnderRoof) return null;
         if (NearVehicle is { } near) return (T("ui.enter"), () => Enter(near));
-        if (!Carried && _streamer.StandsNear(Gde.World.InstanceKind.BikeRack, at.X, at.Y, 1.8))
-            return (T("ui.bike.borrow"), () => Send(new BorrowRackBike(Me, at)));
+        if (RackBikeAction(at) is { } rack) return rack;
         if (LineShiftAction(at) is { } shift) return shift;
         if (TakeAction(at) is { } take) return take;
         if (_session.Trains?.BoardableNear(at) is { } train) return (T("ui.train.board"), () => Send(new BoardTrainCommand(Me, train)));
@@ -186,6 +185,11 @@ public partial class Main
     }
 
     // at the front door of a waiting bus somebody can take the run over; boarding is at the other side
+    private (string Prompt, Action Do)? RackBikeAction(WorldPos at) =>
+        !Carried && _streamer.StandsNear(Gde.World.InstanceKind.BikeRack, at.X, at.Y, 1.8)
+            ? (T("ui.bike.borrow"), () => Send(new BorrowRackBike(Me, at)))
+            : null;
+
     private (string Prompt, Action Do)? LineShiftAction(WorldPos at)
     {
         if (_session.LineShifts is not { } shifts || _session.Buses is not { } buses || shifts.Status(Me) is not null) return null;
