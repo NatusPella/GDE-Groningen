@@ -205,7 +205,7 @@ public partial class Main
             var (act, pace) = VehicleDoorView.ActionOf(pose);
             _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
         }
-        else if (FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
+        else if (_trailer is not null || FirstPerson || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);
         else
         {
             var facing = Math.PI / 2 - _walker.Rotation.Y;

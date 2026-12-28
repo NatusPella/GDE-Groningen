@@ -823,8 +823,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [?] Windows-installer (desktop/windistro.cjs): Alleen een exportpreset; geen installer gevonden.
 - [?] fotomap in Afbeeldingen en openen vanuit het spel (desktop/fotomap.cjs): Fotos staan in de gebruikersmap van het spel.
 - [?] uitnodigingslink gde:// opent het spel (desktop/deeplink.cjs): Geen afhandeling van gde:// gevonden.
-- [?] opnamestand voor trailerclips (desktop/clipvideo.js): Geen opnamestand gevonden in godot/.
-- [?] trailer als video opnemen (desktop/trailervideo.js): Geen opnamestand gevonden in godot/.
+
 - [?] Steam-bestanden en builds (steam/make-build-vdf.mjs): Scripts verpakken de Electron-build.
 - [?] Steam Input-actiebestand (steam/steam_input/game_actions_APP_ID.vdf): Niet vergeleken met de acties van Godot.
 - [?] prestaties doorgeven aan Steam (steam/achievements.json): Geen Steamworks in de JavaScript-game en niet in Godot; alleen de tabel met namen.

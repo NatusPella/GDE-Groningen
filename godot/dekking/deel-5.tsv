@@ -199,10 +199,10 @@ game/js/trafficreact.js	Toeter, uitwijken en boos gebaar van bestuurders	csharp	
 game/js/trafficrhythm.js	Verkeer en drukte per streek en uur	csharp	godot/src/Gde.Simulation/Traffic/FleetMix.cs:FleetMix		
 game/js/trafficyield.js	Uitwijken voor sirenes	csharp	godot/src/Gde.Simulation/Traffic/TrafficSystem.Driving.cs:YieldReach		
 game/js/trafficyield.js	Auto's stoppen voor voetgangers op het zebrapad	ontbreekt		Verkeer remt alleen voor spelers en lichten (S)	
-game/js/trailer.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
-game/js/trailerplan.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
-game/js/trailerprops.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
-game/js/trailerstate.js	Trailer- en openingsmontage voor promotie	ontbreekt	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs	Eigenaar 28-12 (vraag 12): de opnametooling voor de trailer wordt nu gebouwd.	
+game/js/trailer.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Game/Main.Trailer.cs: RunTrailer	Opname met opnamelijst, camerabanen, onderschriften, titelkaart en stemmen (Movie Maker); nog niet: geënsceneerde shots met figuren, filmfragmenten, geluidseffecten, verticale uitsnede	
+game/js/trailerplan.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Simulation/Trailer/TrailerPlan.cs: TrailerPlan	Eigen opnamelijst in data-src/trailer; de montages teaser, hoofd en ontdek zijn nog niet overgezet (alleen een proefmontage)	
+game/js/trailerprops.js	Trailer- en openingsmontage voor promotie	ontbreekt		Rekwisieten van de oude montage (vitrinekamer, pinautomaat, vlaggen) niet gebouwd (S)	
+game/js/trailerstate.js	Trailer- en openingsmontage voor promotie	csharp	godot/src/Gde.Game/Main.Trailer.cs: SetupTrailer	De stand is het argument --trailer	
 game/js/traindrive.js	Een stilstaande trein stelen en zelf rijden	ontbreekt	godot/src/Gde.Simulation/SideJobs/MachinistSystem.cs	Alleen rijden als bijbaan, niet stelen (S)	
 game/js/trainlive.js	Treinen volgen rooster en live vertragingen	csharp	godot/src/Gde.Simulation/Transit/RealTimetable.cs godot/src/Gde.Simulation/Transit/Live/LiveTrains.cs godot/src/Gde.Simulation/Transit/TrainSystem.cs:TrainSystem		
 game/js/trainpassengers.js	Echte reizigers in de trein	csharp	godot/src/Gde.Simulation/Transit/TrainInterior.cs		

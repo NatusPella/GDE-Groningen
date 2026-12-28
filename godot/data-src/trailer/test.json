@@ -1,0 +1,38 @@
+{
+  "fps": 30,
+  "warmup": 4,
+  "music": "audio/theme/moi_grunn_thema.mp3",
+  "musicDb": -8,
+  "shots": [
+    {
+      "id": "martini", "seconds": 5, "hour": 7,
+      "camera": [
+        { "t": 0, "eye": [60, 200, 45], "look": [214, 10, 45], "fov": 55 },
+        { "t": 2.5, "eye": [85, 160, 55], "look": [214, 10, 46], "fov": 52 },
+        { "t": 5, "eye": [130, 140, 62], "look": [214, 10, 48], "fov": 50 }
+      ],
+      "captions": [{ "at": 1.5, "seconds": 3, "title": "trailer.grunn", "kicker": "trailer.grunn.kicker" }],
+      "voices": [{ "at": 0.2, "file": "audio/voicelines/trailer/rikus_augustus.mp3", "subtitle": "trailer.voice.rikus" }]
+    },
+    {
+      "id": "binnenstad", "seconds": 4, "hour": 12,
+      "camera": [
+        { "t": 0, "eye": [-60, 300, 30], "look": [20, 250, 4], "fov": 55 },
+        { "t": 4, "eye": [-10, 320, 18], "look": [40, 245, 4], "fov": 55 }
+      ],
+      "captions": [{ "at": 0.6, "seconds": 2.8, "title": "trailer.friends" }]
+    },
+    {
+      "id": "museum", "seconds": 4, "hour": 19,
+      "camera": [
+        { "t": 0, "eye": [-10, 890, 14], "look": [83, 802, 8], "fov": 55 },
+        { "t": 4, "eye": [70, 910, 22], "look": [83, 802, 8], "fov": 52 }
+      ],
+      "captions": [{ "at": 0.6, "seconds": 2.8, "title": "trailer.summer", "kicker": "trailer.summer.kicker" }]
+    },
+    {
+      "id": "eind", "seconds": 3.5,
+      "card": { "title": "trailer.title", "tagline": "trailer.tagline" }
+    }
+  ]
+}
