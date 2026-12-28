@@ -77,6 +77,8 @@ public sealed class UiSystems
     public Func<Control>? ExtraSettings { get; init; }
 
     public Func<JsonObject>? CaptureSave { get; init; }
+    /// <summary>See <see cref="Ui.SaveMenu.GuestOwn"/>.</summary>
+    public Func<JsonObject?>? GuestSave { get; init; }
     public Action<JsonObject>? ApplySave { get; init; }
     /// <summary>With others in the session: put "load this slot" to the group.</summary>
     public Action<int>? ProposeLoad { get; init; }

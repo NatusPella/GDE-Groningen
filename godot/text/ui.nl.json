@@ -91,6 +91,7 @@
   "ui.save.delete": "Verwijderen",
   "ui.save.deleted": "Verwijderd",
   "ui.save.import": "Oude savegame inlezen",
+  "ui.save.leave_again": "Kies nog een keer om toch te stoppen.",
   "ui.save.group": "Laden doe je samen: de anderen moeten akkoord geven.",
   "ui.notice.imported": "Je oude savegame is ingelezen.",
   "ui.notice.job_aborted": "Je klus is afgebroken toen het spel werd afgesloten. Wat je al verdiende, heb je.",

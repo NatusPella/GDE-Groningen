@@ -74,6 +74,10 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false) =>
         _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors);
 
+
+    /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
+    public bool Filming { get; set; }
+
     /// <summary>The boxes of the vehicles near a spot, as last set: what a walker cannot stand in.</summary>
     public int CopySolids(Span<Solid> into, double x, double y, double reach = 25)
     {
@@ -124,6 +128,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (distance > max) continue;
             // one multimesh has one box, so the engine cannot leave out single vehicles: do it here
             if (distance > shadows * shadows && (at - camera).Dot(forward) < -Behind) continue;
+            var off = at - camera;
+            if (Filming && Cutscenes.FilmClear.Hides(off.X, off.Y, off.Z, forward.X, forward.Y, forward.Z, now.Speed)) continue;
 
             var spec = catalog[now.Model];
             var people = now.Rider && Riders is not null && distance < RiderDistance * RiderDistance;
