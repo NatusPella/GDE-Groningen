@@ -33,7 +33,7 @@ public sealed partial class SummerDrift : GpuParticles3D
         round.Colors = [Colors.White, Colors.White, new Color(1, 1, 1, 0)];
         DrawPass1 = new QuadMesh
         {
-            Size = new Vector2(0.045f, 0.045f),
+            Size = new Vector2(0.06f, 0.06f),
             Material = new StandardMaterial3D
             {
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
