@@ -180,3 +180,99 @@ public static class FeedbackTests
         Check.Equal(w.Supply.Save().ToJsonString(), loaded.Save().ToJsonString());
     }
 }
+
+public static class NudgeTests
+{
+    [Test]
+    public static void The_clock_warns_once_at_thirty_and_ten_seconds()
+    {
+        var nudges = new Gde.Linked.Feedback.Nudges();
+        Check.Equal(0, nudges.TimeWarning(31));
+        Check.Equal(30, nudges.TimeWarning(29.9));
+        Check.Equal(0, nudges.TimeWarning(29));
+        Check.Equal(10, nudges.TimeWarning(5));
+        Check.Equal(0, nudges.TimeWarning(null));
+        Check.Equal(0, nudges.TimeWarning(8));
+    }
+
+    [Test]
+    public static void A_goal_left_lying_is_remembered_three_times_and_starts_again_with_the_next_step()
+    {
+        var nudges = new Gde.Linked.Feedback.Nudges();
+        Check.Equal(-1, nudges.Remind("M01", false, 299));
+        Check.Equal(0, nudges.Remind("M01", false, 2));
+        Check.Equal(-1, nudges.Remind("M01", true, 5000));
+        Check.Equal(1, nudges.Remind("M01", false, 600));
+        Check.Equal(2, nudges.Remind("M01", false, 900));
+        Check.Equal(-1, nudges.Remind("M01", false, 9000));
+        Check.Equal(-1, nudges.Remind("M02", false, 100));
+        Check.Equal(0, nudges.Remind("M02", false, 201));
+    }
+
+    [Test]
+    public static void The_farm_rules_are_only_for_your_own_Tessa()
+    {
+        var nudges = new Gde.Linked.Feedback.Nudges { Me = new PlayerId(1) };
+        var mine = new Gde.Economy.ParcelBought(new PlayerId(1), "p", 1);
+        Check.Equal("tessa-perceel", nudges.FarmRule(mine, true));
+        Check.That(nudges.FarmRule(mine, false) is null, "Tammo gets no farm rule");
+        Check.That(nudges.FarmRule(mine with { Player = new PlayerId(2) }, true) is null, "somebody else's land");
+        Check.Equal("nudges.van.menu", Gde.Linked.Feedback.Nudges.Milestone("M08")?.Id);
+    }
+}
+
+public static class StingTests
+{
+    [Test]
+    public static void Every_jingle_lasts_two_to_four_seconds_and_can_be_heard()
+    {
+        foreach (var key in Gde.Linked.Audio.Stings.All.Keys)
+        {
+            var seconds = Gde.Linked.Audio.Stings.Seconds(key);
+            Check.That(seconds is >= 2 and <= 4, $"{key}: {seconds}");
+            Check.That(Gde.Linked.Audio.Stings.Render(key).Max(Math.Abs) > 0.05f, $"silent: {key}");
+        }
+    }
+
+    [Test]
+    public static void A_lower_jingle_waits_for_a_higher_one()
+    {
+        var gate = new Gde.Linked.Audio.Stings.Gate();
+        Check.That(gate.Take("winnaar", 0), "first");
+        Check.That(!gate.Take("halte", 1), "lower while playing");
+        Check.That(gate.Take("halte", 10), "after the rest");
+    }
+}
+
+public static class DealTests
+{
+    [Test]
+    public static void The_workshop_has_three_offers_a_day_with_a_quarter_off()
+    {
+        var looks = Gde.Economy.LookCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "vehicles"));
+        var deals = looks.Deals(3);
+        Check.Equal(3, deals.Count);
+        Check.That(deals.SequenceEqual(looks.Deals(3)), "the same for everyone");
+        var (field, value) = deals[0];
+        Check.Equal((long)Math.Round(looks.PriceOf(field, value) * 0.75, MidpointRounding.AwayFromZero), looks.DealPrice(field, value, 3));
+        Check.Equal((long)looks.PriceOf(field, value), looks.DealPrice(field, value, 0));
+    }
+}
+
+public static class BridgeTests
+{
+    [Test]
+    public static void A_scene_between_missions_waits_for_a_quiet_moment_and_every_one_exists()
+    {
+        var bridges = new Gde.Linked.Feedback.Bridges();
+        bridges.Completed("M01");
+        Check.That(bridges.Take(true, 10) is null, "busy");
+        Check.That(bridges.Take(false, 1) is null, "not calm yet");
+        Check.Equal("O1", bridges.Take(false, 2));
+        Check.That(bridges.Take(false, 10) is null, "once");
+        var story = Gde.Story.StoryContent.Load(Path.Combine(RulesSource.Godot, "data-src", "story"));
+        foreach (var step in story.Steps)
+            if (Gde.Linked.Feedback.Bridges.After(step.Id) is { } scene)
+                Check.That(story.Scene(scene) is { Lines.Length: > 0 }, $"missing {scene}");
+    }
+}

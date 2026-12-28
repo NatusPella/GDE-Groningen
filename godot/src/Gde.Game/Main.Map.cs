@@ -195,6 +195,10 @@ public partial class Main
             else if (economy.Property.HousePrice(Me, house.Area) is var price and > 0)
                 pins.Add(new MapPin("woningen", house.X, house.Y, Fill("map.pin.sale", T(house.Name.Id), UiFormat.Money(price)), PinTone.Sale));
         }
+        // the homes of your own from the housing market; the main home is marked as such
+        foreach (var (key, home) in _session.Housing.Of(Me))
+            pins.Add(new MapPin("woningen", home.X, home.Y,
+                T(key == _session.Housing.MainHome(Me) ? "nudges.pin.main" : home.Rented ? "nudges.pin.rented" : "nudges.pin.owned"), PinTone.Own));
         foreach (var area in _session.Exploration.ConqueredBy(Me))
             if (_session.PlaceCatalog.Area(area) is { } conquered) pins.Add(new MapPin("veroverd", conquered.X, conquered.Y, T(conquered.Name.Id), PinTone.Own));
         foreach (var step in _session.StoryContent.Steps)

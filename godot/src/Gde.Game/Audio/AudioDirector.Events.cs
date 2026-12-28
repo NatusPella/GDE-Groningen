@@ -26,6 +26,7 @@ public sealed partial class AudioDirector
         _tracker.Note(happened, _places);
         Chatter(happened);
         Stadium(happened);
+        Jingle(happened);
         News(happened);
         _cues.Clear();
         AudioCues.For(happened, _me, _places, _cues);

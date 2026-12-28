@@ -133,8 +133,35 @@ public sealed record LookCatalog(string[] Fields, Dictionary<string, LookOption[
 
     public bool Valid(string field, string value) => Values(field).Contains(value) || value.Length == 0;
 
+    public const int DealCount = 3;
+    public const double DealDiscount = 0.25;
+
+    /// <summary>The parts on offer today (tuningoffer.js): the same for everyone, another three every game day.</summary>
+    public IReadOnlyList<(string Field, string Value)> Deals(int day)
+    {
+        var pool = new List<(string, string)>();
+        foreach (var field in Fields)
+            if (Options.TryGetValue(field, out var options))
+                foreach (var o in options)
+                    if (o.Price > 0) pool.Add((field, o.Id));
+        var deals = new List<(string, string)>(DealCount);
+        for (var n = 0; deals.Count < Math.Min(DealCount, pool.Count) && n < 60; n++)
+        {
+            // a fixed mix of the day and the draw: no random, so host and guest agree
+            var mix = unchecked((uint)(day * 374761393 + n * 668265263));
+            mix = unchecked((mix ^ (mix >> 13)) * 1274126177);
+            var pick = pool[(int)((mix ^ (mix >> 16)) % (uint)pool.Count)];
+            if (!deals.Contains(pick)) deals.Add(pick);
+        }
+        return deals;
+    }
+
+    public long DealPrice(string field, string value, int day) =>
+        PriceOf(field, value) is var cost && cost > 0 && day > 0 && Deals(day).Contains((field, value))
+            ? Math.Max(1, (long)Math.Round(cost * (1 - DealDiscount), MidpointRounding.AwayFromZero)) : PriceOf(field, value);
+
     /// <summary>Back to standard is free; a replaced part gives half of its price back on the new one.</summary>
-    public long Price(IReadOnlyDictionary<string, string> from, IReadOnlyDictionary<string, string> to)
+    public long Price(IReadOnlyDictionary<string, string> from, IReadOnlyDictionary<string, string> to, int day = 0)
     {
         long sum = 0;
         foreach (var field in Fields)
@@ -142,7 +169,7 @@ public sealed record LookCatalog(string[] Fields, Dictionary<string, LookOption[
             var before = from.GetValueOrDefault(field, "");
             var after = to.GetValueOrDefault(field, "");
             if (before == after) continue;
-            var cost = PriceOf(field, after);
+            var cost = DealPrice(field, after, day);
             if (cost > 0) sum += Math.Max(0, cost - PriceOf(field, before) / 2);
         }
         return sum;
@@ -152,6 +179,9 @@ public sealed record LookCatalog(string[] Fields, Dictionary<string, LookOption[
 public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, WalletSystem wallet, GarageSystem garage) : ISystem
 {
     public const int Presets = 3;
+
+    /// <summary>The game day, for the offers of the workshop; without it there are none.</summary>
+    public Func<int>? Day { get; set; }
 
     private sealed class Car
     {
@@ -247,7 +277,7 @@ public sealed class LookSystem(LookCatalog catalog, EconomyCatalog economy, Wall
         if (from.Count == next.Count && next.All(p => from.GetValueOrDefault(p.Key) == p.Value)) context.Publish(new Refused(player, Texts.Owned));
         else
         {
-            var price = catalog.Price(from, next);
+            var price = catalog.Price(from, next, Day?.Invoke() ?? 0);
             if (price > 0 && !wallet.TrySpend(player, price, Texts.Purchase, context))
             {
                 context.Publish(new Refused(player, Texts.NoMoney));
