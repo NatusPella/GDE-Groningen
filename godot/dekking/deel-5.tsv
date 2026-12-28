@@ -433,8 +433,8 @@ game/js/voetbalworld.js	Stadiondecor	csharp	godot/src/Gde.Game/Activities/Stage/
 game/js/voicebank.js	Ingesproken regels per sleutel	csharp	godot/src/Gde.Game/Audio/Pure/VoiceIndex.cs:VoiceIndex		
 game/js/voiceprewarm.js	Stemmen vooraf laden	csharp	godot/src/Gde.Game/Audio/AudioDirector.Prewarm.cs:Prewarm		
 game/js/voicetiming.js	Scèneduur oprekken tot de stem klaar is	csharp	godot/src/Gde.Game/Cutscenes/CutsceneDirector.cs:MostVoiceWait		
-game/js/volumebody.js	Kleding met volume (3D-stukken)	ontbreekt	godot/src/Gde.Game/Characters/PersonStyle.cs	Geen volumemodellen gevonden (S)	
-game/js/volumedefs.js	Kleding met volume (3D-stukken)	ontbreekt	godot/src/Gde.Game/Characters/PersonStyle.cs	Geen volumemodellen gevonden (S)	
+game/js/volumebody.js	Kleding met volume (3D-stukken)	csharp	godot/tools/wardrobe-bake/bake.mjs : contextOf en volumeWear; godot/src/Gde.Game/Characters/FigurePack.cs		
+game/js/volumedefs.js	Kleding met volume (3D-stukken)	csharp	godot/tools/wardrobe-bake/bake.mjs : volumeLook; godot/src/Gde.Game/Characters/FigurePack.cs		
 game/js/vrachtbedrijf.js	Eigen vrachtbedrijf	csharp	godot/src/Gde.Simulation/Trucking/Fleet.cs:FleetTruck godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
 game/js/vrachtbeurs.js	Vrachtwagenchauffeur: beurs en loopbaan	csharp	godot/src/Gde.Simulation/Trucking/Exchange.cs:Exchange godot/src/Gde.Simulation/Economy/FreightSystem.cs:FreightSystem		
 game/js/vrachtgedrag.js	Trekker-oplegger: gewicht en achteruit	csharp	godot/src/Gde.Simulation/SideJobs/FreightRun.cs		
