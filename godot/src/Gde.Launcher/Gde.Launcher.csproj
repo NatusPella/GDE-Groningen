@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The logic of the launcher (ADR 0115), without an engine: no project references and no packages, so it stays small and testable. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../text/launcher.nl.json" LogicalName="launcher.nl.json" WithCulture="false" />
+  </ItemGroup>
+</Project>

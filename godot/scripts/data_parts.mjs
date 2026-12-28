@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { listFiles, zipFiles } from './zip.mjs';
 
 export const PART_BYTES = 1_800_000_000;
+const FIXED_TIME = new Date('2026-01-01T00:00:00Z');
 
 const isTileManifest = (file) => file === 'gde/data/wereld/manifest.json';
 const order = (file) => (file === 'gde/data/wereld/index.json' ? 0 : isTileManifest(file) ? 2 : 1);
@@ -31,6 +32,8 @@ export function planParts(files, limit = PART_BYTES) {
 function main([from, to, version]) {
   if (!from || !to || !version) throw new Error('usage: data_parts.mjs <package folder> <output folder> <version>');
   const files = listFiles(from, 'gde/data').map((file) => ({ file, bytes: fs.statSync(path.join(from, file)).size }));
+  // the launcher skips a data part it already has: the same files must give the same zip, so no times of this build
+  for (const { file } of files) fs.utimesSync(path.join(from, file), FIXED_TIME, FIXED_TIME);
   fs.mkdirSync(to, { recursive: true });
   for (const [i, part] of planParts(files).entries()) {
     const target = path.resolve(to, `GDE-Groningen-${version}-data-${i + 1}.zip`);

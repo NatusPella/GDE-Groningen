@@ -153,4 +153,5 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0112](0112-bake-zonder-javascript.md) | De wereldbouw van Godot gaat stap voor stap van JavaScript naar C# | besloten |
 | [0113](0113-android-gegevens-als-eigen-zips.md) | Android: kleine gegevens in de APK, wereld en geluid als zips die de speler kiest | besloten |
 | [0114](0114-releaselijn-is-godot.md) | De releaselijn is vanaf 0.75.0 de Godot-game: tag `v*`, installer en zip, eigen releasegate | voorgesteld |
+| [0115](0115-launcher-en-bijwerken.md) | Launcher die versies ophaalt, controleert, naast elkaar installeert en start; Android haalt de APK op en geeft hem aan het installatiescherm (verruimt 4e) | besloten |
 | [0117](0117-figuren-dichtbij-animationtree-en-ik.md) | Figuren dichtbij: AnimationTree en TwoBoneIK3D, het resultaat in de posetextuur | besloten |
