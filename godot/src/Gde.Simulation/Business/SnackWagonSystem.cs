@@ -27,7 +27,7 @@ public sealed record WagonDay(int Wagon, string Spot, int Demand, int Sold, long
 }
 
 /// <summary>The snack wagon of one player.</summary>
-public sealed class SnackBusiness
+public sealed partial class SnackBusiness
 {
     public Wagon? Own { get; internal set; }
     public int Day { get; internal set; } = 1;
@@ -124,6 +124,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
         var player = command.Player;
         switch (command)
         {
+            case HelpNeighbourhoodCommand c: HelpNeighbourhood(c, context); break;
             case BuyWagonCommand:
                 if (Locked?.Invoke(player) is { } later) Refuse(player, later, context);
                 else if (Of(player)?.Own is not null) Refuse(player, Economy.Texts.Owned, context);
@@ -290,7 +291,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
         var name = reputation.Score(player);
         var competition = 1 - spot.Competition * (1 - name / 100 / 3);
         var want = passing * competition * (0.8 + 0.4 * name / 100) * Math.Clamp(1 - 1.3 * (level - 1), 0.4, 1.35) *
-            (1 + Math.Min(0.12, 0.02 * Math.Max(0, menu.Count - 4))) * (1 + heart) * (sauces ? 1.06 : 1) *
+            (1 + Math.Min(0.12, 0.02 * Math.Max(0, menu.Count - 4))) * (1 + heart) * (sauces ? 1.06 : 1) * GoodwillFactor(b, spot.Id) *
             (own ? 0.6 + 0.4 * b.Condition / 100 : (0.7 + 0.3 * w.Employee!.Skill / 100.0) * _rules.Unattended);
         var capacity = tier.Capacity * (b.Upgrades.Contains("pan") ? 1.15 : 1) * Math.Clamp(hours / 10.0, 0.4, 1.4);
         var stocked = !own || b.StockDays >= 1;
@@ -385,6 +386,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
                 + (ownRuns && b.PriceLevel > 1.25 ? -0.5 : 0) + (ownRuns && b.PriceLevel < 0.9 ? 0.3 : 0);
             reputation.Adjust(player, delta, context);
         }
+        SettleGoodwill(b);
         if (empty) context.Publish(new BusinessNotice(player, Texts.EmptyWagon));
         b.Sold += served;
         Ratchet(player, context);
@@ -454,6 +456,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
                 ["fleet"] = new JsonArray(b.Fleet.Select(w => (JsonNode)Write(w)).ToArray()), ["upgrades"] = SaveJson.Strings(b.Upgrades),
                 ["recipes"] = SaveJson.Strings(b.Recipes), ["permits"] = permits, ["goods"] = stock, ["deliveries"] = SaveJson.Strings(b.Deliveries),
                 ["sold"] = b.Sold, ["rank"] = b.Rank, ["parties"] = WriteOrders(b), ["takenOver"] = SaveJson.Strings(b.TakenOver),
+                ["goodwill"] = WriteGoodwill(b),
             };
         });
         return new JsonObject { ["fair"] = _fair, ["players"] = players };
@@ -479,6 +482,7 @@ public sealed partial class SnackWagonSystem(BusinessCatalog catalog, IWallet wa
             b.Recipes.UnionWith(SaveJson.Strings(o["recipes"]));
             b.Deliveries.UnionWith(SaveJson.Strings(o["deliveries"]));
             b.TakenOver.UnionWith(SaveJson.Strings(o["takenOver"]).Where(RivalOpening.Contains));
+            ReadGoodwill(b, o["goodwill"]);
             foreach (var (spot, p) in o["permits"] as JsonObject ?? [])
                 if (_spots.ContainsKey(spot) && p is not null)
                     b.Permits[spot] = new Permit { Until = SaveJson.Int(p["until"]), Paid = Math.Max(0, SaveJson.Long(p["paid"])) };

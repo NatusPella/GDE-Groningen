@@ -92,6 +92,8 @@ public sealed record StageDef
     public StageMode Mode { get; init; }
     /// <summary>Above 0: that many seconds (nearly) standing still at the goal.</summary>
     public double Stop { get; init; }
+    /// <summary>Stages with the same name in a row are posts that a group mans at the same time, each their own (samenposten.js).</summary>
+    public string? Posts { get; init; }
     /// <summary>The hour the story sets on entering, when everybody in the session is on the mission.</summary>
     public double? Clock { get; init; }
     /// <summary><see cref="Clock"/> only while it is still day.</summary>

@@ -365,7 +365,7 @@
       "y": 22729,
       "radius": 9
      },
-     "label": "story.M30.stage5.label",
+     "posts": "bolwerken", "label": "story.M30.stage5.label",
      "mode": "foot",
      "say": "story.M30.stage5.say",
      "card": {
@@ -381,7 +381,7 @@
       "radius": 9
      },
      "seconds": 8,
-     "label": "story.M30.stage6.label",
+     "posts": "bolwerken", "label": "story.M30.stage6.label",
      "cues": [
       "M30.4:0-1"
      ],
@@ -409,7 +409,7 @@
       "y": 22889,
       "radius": 9
      },
-     "label": "story.M30.stage7.label",
+     "posts": "bolwerken", "label": "story.M30.stage7.label",
      "mode": "foot",
      "say": "story.M30.stage7.say",
      "card": {
@@ -424,7 +424,7 @@
       "radius": 9
      },
      "seconds": 8,
-     "label": "story.M30.stage8.label",
+     "posts": "bolwerken", "label": "story.M30.stage8.label",
      "cues": [
       "M30.4:1-2"
      ],
@@ -452,7 +452,7 @@
       "y": 22792,
       "radius": 9
      },
-     "label": "story.M30.stage9.label",
+     "posts": "bolwerken", "label": "story.M30.stage9.label",
      "mode": "foot",
      "say": "story.M30.stage9.say",
      "card": {
@@ -467,7 +467,7 @@
       "radius": 9
      },
      "seconds": 8,
-     "label": "story.M30.stage10.label",
+     "posts": "bolwerken", "label": "story.M30.stage10.label",
      "cues": [
       "M30.4:2-"
      ],

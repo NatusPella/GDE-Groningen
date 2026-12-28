@@ -191,6 +191,27 @@ public static class BusinessTests
     }
 
     [Test]
+    public static void HelpingTheNeighbourhoodMakesRegulars()
+    {
+        var w = new World(One);
+        w.Give(One, 100000);
+        w.Happen(new WagonGranted(One));
+        w.Do(new BuyPermitCommand(One, "park"));
+        w.Do(new PlaceWagonCommand(One, 0, "park"));
+        var before = w.Money(One);
+        w.Do(new HelpNeighbourhoodCommand(One, "park", "buurthuis"));
+        w.Do(new HelpNeighbourhoodCommand(One, "park", "buurthuis"));
+        Check.Equal(250L, before - w.Money(One), "once per rest period");
+        Check.Equal(8.0, w.Business.Wagons.Of(One)!.LoyalAt("park"));
+        w.Do(new RestockWagonCommand(One));
+        w.Day();
+        var live = w.Business.Wagons.Of(One)!;
+        Check.That(live.Satisfaction != 60 && live.Goodwill is > 0 and < 6, "the day counts: satisfaction moves, goodwill fades");
+        var loaded = w.Reload().Business.Wagons.Of(One)!;
+        Check.Equal((live.LoyalAt("park"), live.Goodwill, live.Satisfaction), (loaded.LoyalAt("park"), loaded.Goodwill, loaded.Satisfaction), "from the save");
+    }
+
+    [Test]
     public static void SnackWagonSellsAndStaffedWagonsEarn()
     {
         var w = new World(One, Two);

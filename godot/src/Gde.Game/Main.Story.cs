@@ -17,7 +17,7 @@ public partial class Main
 
     private void SetupStory()
     {
-        AddChild(_stage = new StoryStage(_session, Me));
+        AddChild(_stage = new StoryStage(_session, Me, T));
         MapIcons.MissionSigns = _session.StoryContent.Layers.Icons;
         SetupTalk();
         var data = GamePaths.DataSource();
@@ -90,6 +90,7 @@ public partial class Main
             _failWaits = false;
             Open(_failPages);
         }
+        StoryExtrasTick(seconds);
         // the credits wait for the films of the ending
         if (_creditsDue && !(_director?.Playing ?? false) && !(_sheet?.Visible ?? false))
         {
@@ -136,6 +137,7 @@ public partial class Main
     private void StoryEvent(IEvent happened)
     {
         TalkEvent(happened);
+        if (happened is DrachtenNotice ride && ride.Player == Me) _hud?.Say(ride.Text.Id);
         if ((_hud?.Settings.CareerFilms ?? true) && _careerFilms?.For(happened, Me) is { } film) Handle(new SceneCued(Me, film));
         if (happened is StepCompleted { Step: "E" } ended && ended.Player == Me) _creditsDue = true;
         if (happened is StoryCarried carried && carried.Player == Me) Relocate(carried.To);
