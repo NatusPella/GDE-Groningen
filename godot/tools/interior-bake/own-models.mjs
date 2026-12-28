@@ -28,7 +28,13 @@ const out = {
   names: heroKeys(),
   named: footprints.map((f) => ({ key: f.key ?? null, alt: f.alt ?? [], x: f.x, y: f.y, area: f.area || 0 })),
   unnamed: ERFGOED_FOOTPRINTS.filter((f) => !f.key && ids.has(f.entry)).map((f) => [f.cx, f.cy, f.area]),
-  places: HERO_ENTRIES.filter((e) => e.place).map((e) => [e.place.x, e.place.y, e.place.r, e.place.minH ?? 25, e.place.minSpan ?? 90]),
+  places: HERO_ENTRIES.filter((e) => e.place).map((e) => [
+    e.place.x,
+    e.place.y,
+    e.place.r,
+    e.place.minH ?? 25,
+    e.place.minSpan ?? 90,
+  ]),
 };
 const file = new URL('../Gde.Baker/Interiors/own_models.json', import.meta.url);
 fs.writeFileSync(file, `${JSON.stringify(out)}\n`);

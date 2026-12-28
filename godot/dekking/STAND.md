@@ -1,13 +1,13 @@
 # Stand van de dekking
 
-Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien". Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Tellingen en lijsten zijn na samenvoegronde 12 opnieuw uit het register gemaakt.
+Gemaakt uit het register: 3877 regels over 2673 modules (deel-1 t/m deel-5) en overig.tsv. "Staat in de code" is niet hetzelfde als "in beeld gezien". Bewijs op een niet-gemergde tak telt mee als de regel die tak noemt. Tellingen en lijsten zijn na samenvoegronde 13 opnieuw uit het register gemaakt.
 
 | Status | Regels | Aandeel | waarvan modules | waarvan overig |
 | --- | --- | --- | --- | --- |
-| csharp | 3178 | 82,0% | 2071 | 1107 |
+| csharp | 3197 | 82,5% | 2080 | 1117 |
 | godot | 134 | 3,5% | 123 | 11 |
-| niet-overgenomen | 195 | 5,0% | 156 | 39 |
-| ontbreekt | 370 | 9,5% | 366 | 4 |
+| niet-overgenomen | 179 | 4,6% | 150 | 29 |
+| ontbreekt | 367 | 9,5% | 363 | 4 |
 | totaal | 3877 | 100% | 2716 | 1161 |
 
 Vragen over "niet-overgenomen": zie [VRAGEN.md](VRAGEN.md).
@@ -18,30 +18,28 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 
 | Gebied | S | M | L | ? | Totaal |
 | --- | --- | --- | --- | --- | --- |
-| Activiteiten, sport en bijbanen | 57 | 8 | 0 | 1 | 66 |
-| Wereld, gebouwen en sfeer | 57 | 5 | 1 | 0 | 63 |
-| Voertuigen, verkeer en vervoer | 51 | 7 | 0 | 0 | 58 |
-| Samen spelen en server | 25 | 10 | 4 | 0 | 39 |
-| Verhaal, missies en films | 27 | 9 | 0 | 0 | 36 |
-| Economie, bedrijven en bezit | 29 | 1 | 0 | 0 | 30 |
+| Activiteiten, sport en bijbanen | 52 | 6 | 0 | 1 | 59 |
+| Wereld, gebouwen en sfeer | 56 | 5 | 1 | 0 | 62 |
+| Voertuigen, verkeer en vervoer | 49 | 7 | 0 | 0 | 56 |
+| Samen spelen en server | 24 | 10 | 4 | 0 | 38 |
+| Verhaal, missies en films | 26 | 9 | 0 | 0 | 35 |
+| Economie, bedrijven en bezit | 24 | 1 | 0 | 0 | 25 |
 | Kaart, navigatie en ontdekken | 24 | 2 | 0 | 0 | 26 |
-| HUD, menu's, instellingen en bediening | 18 | 2 | 0 | 0 | 20 |
+| HUD, menu's, instellingen en bediening | 17 | 1 | 0 | 0 | 18 |
 | Geluid, muziek en stemmen | 10 | 1 | 0 | 0 | 11 |
 | Personen en dieren | 5 | 0 | 0 | 0 | 5 |
 | Politie, gevecht en letsel | 4 | 1 | 0 | 0 | 5 |
 | Opslag en saves | 3 | 0 | 0 | 1 | 4 |
 | Voortgang, album en prestaties | 4 | 0 | 0 | 0 | 4 |
 | Android, aanraken en platform | 3 | 0 | 0 | 0 | 3 |
-| totaal | 317 | 46 | 5 | 2 | 370 |
+| totaal | 301 | 43 | 5 | 2 | 351 |
 
-## Activiteiten, sport en bijbanen (66)
+## Activiteiten, sport en bijbanen (59)
 
 - [M] Zichtbare AI-werkers op percelen (regels) (farmworkers.js): Alleen vaste boeren van het platteland, niet jouw personeel
 - [M] Zichtbare AI-werkers op percelen (beeld) (farmworkers3d.js): Ontbreekt
 - [M] Voetbalhoudingen (schot, tackle, juichen) (footballpose.js): Geen eigen voetbalposes in het stadion
 - [M] Voetbalhouding op het figuur (footballpose3d.js): Ontbreekt
-- [M] Goederen tussen loopbanen en spelers (freightchain.js): Alleen handel in oogst en snacks (TradeSystem); geen vrachtketen met schip of truck
-- [M] Vrachtketen in het spel (freightlive.js): Zie freightchain
 - [M] Groeistand tijdens het spel (homegrowthlive.js): Ontbreekt
 - [M] Vrij gooien van carbidbus, waterpistool en vuurpijlen (throwables.js): Alleen als minigame en wapen-catalogus, niet als los te gooien dingen
 - [S] Figuren op een boot verbergen als de boot zinkt (decorrules.js): Geen regel die opvarenden bij zinken verbergt
@@ -98,7 +96,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Zwembad als plek in de wereld (zwembad.js): Niet aangetoond, alleen startplek
 - [?] sportplekken (sportplekken.json): Geen lezer van dit bestand gevonden in godot/.
 
-## Wereld, gebouwen en sfeer (63)
+## Wereld, gebouwen en sfeer (62)
 
 - [L] Bouwstap zonder game/js (tools): Eigenaar 28-12 (vraag 11): de baker en de andere bouwers mogen niet op game/js blijven draaien; omzetten naar C# of vaste databestanden.
 - [M] Gedeeld goederen- en leveringenmodel tussen loopbanen (deliveries.js): Geen gedeelde goederenlijst met journaal; DeliveryRun is alleen maaltijden
@@ -163,7 +161,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Overige wereldgebeurtenissen van worldevents.js (worldevents.js): Alleen agenda, straatscènes en incidenten aangetoond
 - [S] Zweven vanaf een hoge plek met zweefdoek (zweefstand.js): Alleen het zweefvliegtuig
 
-## Voertuigen, verkeer en vervoer (58)
+## Voertuigen, verkeer en vervoer (56)
 
 - [M] Vrij duiken in elk water (zakken en stijgen) (dive.js): Duiken bestaat alleen als activiteit op vaste duikplekken (ExternalRuns)
 - [M] Parkeergarages met plattegrond (garageplan.js): Alleen kaartmarkering en betaald parkeren; geen begaanbare garage
@@ -222,7 +220,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Einde van de wereld: verrassingen aan twaalf wegeinden (worldends.js): Niet gevonden
 - [S] Loodsen van zeeschepen als loopbaan (zeeschipvaart.js): Niet aangetoond als eigen loopbaan
 
-## Samen spelen en server (39)
+## Samen spelen en server (38)
 
 - [L] Samen boeren: maatschap, gedeeld veld, gedeelde machines (farmmultiplayer.js): Ontbreekt
 - [L] Koppeling van samen boeren aan de eigen boerderij (farmmultiplayerlive.js): Ontbreekt
@@ -263,7 +261,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Trage gast minder vaak bijwerken (snaprem.js): godot/src/Gde.Net/HostSession.cs slaat over bij volle wachtrij; halvering ontbreekt (omvang S)
 - [S] Alle clubvoorstellen met accepteren en overdracht (voetbalclubsamen.js, voetbalclubsessie.js): Alleen ruil van spelers gevonden
 
-## Verhaal, missies en films (36)
+## Verhaal, missies en films (35)
 
 - [M] Menu en kaart onthullen volgens het verhaal (featurereveal.js): Alleen onbekende spelletegels (GameTiles); geen centrale onthulregel
 - [M] Tammo en Tessa altijd herkenbaar in de opstelling, arbiters (footballroster.js): Geen eigen uiterlijk, nummer of assistenten in FootballStage
@@ -301,7 +299,7 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Wedstrijd als uitzending kijken (voetbalkijken.js): Geen kijkstand zonder spelen
 - [S] Carrière pas open na verhaalvoortgang (voetbalpoort.js): Geen ontgrendelpoort voor voetbal
 
-## Economie, bedrijven en bezit (30)
+## Economie, bedrijven en bezit (25)
 
 - [M] Handel uit eigen oogst en goederen (loopbaanhandel.js): godot/src/Gde.Simulation/Economy/TradeSystem.cs doet oogst en snacks; zaaigoed, mest en overige goederen ontbreken (omvang M)
 - [S] Boerderijproducten van schuur naar snackwagen (farmdelivery.js): Geen pad van eigen oogst naar de wagen
@@ -358,9 +356,8 @@ Omvang: S klein, M middel, L groot, ? niet ingeschat. De indeling in gebieden is
 - [S] Markeringen van de actieve route per vervoerswijze (waymarkers3d.js): Geen luchtringen of stationsbord van de route
 - [S] Klussenbord per wijk (wijkklussen.js): Niet gevonden
 
-## HUD, menu's, instellingen en bediening (20)
+## HUD, menu's, instellingen en bediening (18)
 
-- [M] Scherm voor goederen tussen loopbanen (freightui.js): Zie freightchain
 - [M] Scherm maatschap (partnershipui.js): ontbreekt (omvang M)
 - [S] Melding Nieuw in je menu (featurerevealrun.js): Ontbreekt
 - [S] Koptelefoons op hoofden (headphones.js): Niet aangetroffen

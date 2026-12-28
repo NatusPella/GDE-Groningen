@@ -42,10 +42,17 @@ try {
   fs.writeFileSync(copy, source);
   execFileSync(process.execPath, [copy, world, path.join(temp, 'landmarks.bin')], { stdio: 'inherit' });
   const { VARIANTS } = await import(new URL('../../../../../game/js/top5000types.js', import.meta.url).href);
-  const variants = Object.fromEntries(Object.entries(VARIANTS).map(([type, list]) =>
-    [type, list.map((v) => ({ risaliet: v.risaliet, kroning: v.kroning, schoorstenen: v.schoorstenen }))]));
+  const variants = Object.fromEntries(
+    Object.entries(VARIANTS).map(([type, list]) => [
+      type,
+      list.map((v) => ({ risaliet: v.risaliet, kroning: v.kroning, schoorstenen: v.schoorstenen })),
+    ]),
+  );
   const plans = JSON.parse(fs.readFileSync(planFile, 'utf8'));
-  fs.writeFileSync(path.join(here, 'top5000.json.gz'), zlib.gzipSync(JSON.stringify({ variants, plans }), { level: 9 }));
+  fs.writeFileSync(
+    path.join(here, 'top5000.json.gz'),
+    zlib.gzipSync(JSON.stringify({ variants, plans }), { level: 9 }),
+  );
   console.log(plans.length);
 } finally {
   fs.rmSync(copy, { force: true });

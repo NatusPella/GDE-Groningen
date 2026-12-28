@@ -46,6 +46,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GODOT-REGRESSIE.md](<GODOT-REGRESSIE.md>) | Regressiecontrole van de Godot-port: per gesloten bug en speeltestrisico ok, hersteld of hier niet te controleren. |
 | [GODOT-SERVER.md](<GODOT-SERVER.md>) | Naslag. Zelf een dedicated server hosten voor de Godot-versie: starten, instellingen en beheer. |
 | [GODOT-WERKELIJKHEID.md](<GODOT-WERKELIJKHEID.md>) | Naslag. De Godot-wereld naast zomerse straatfoto's: wat is aangepast en wat nog afwijkt. |
+| [GODOT-CONTROLLER-TEST.md](<GODOT-CONTROLLER-TEST.md>) | Checklist. De Godot-versie met een echte Xbox-controller nalopen, ongeveer tien minuten. |
 | [GODOT-INTERIEUR-CSHARP.md](<GODOT-INTERIEUR-CSHARP.md>) | Naslag. De interieurs van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
 | [GODOT-MODELLEN-CSHARP.md](<GODOT-MODELLEN-CSHARP.md>) | Naslag. De modellen van de Godot-versie in C#: opbouw en wat van JavaScript is overgenomen. |
 | [GODOT-WEBBUILD.md](<GODOT-WEBBUILD.md>) | Naslag. Onderzoek en proef voor een webversie van de Godot-port. |

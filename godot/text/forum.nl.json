@@ -1,0 +1,18 @@
+{
+  "forum.lift.prompt": "Lift, verdieping {0} · {action:foot_interact}: omhoog · {action:foot_use}: omlaag",
+  "forum.floor.0": "Begane grond · café, winkel en informatie",
+  "forum.floor.1": "1 · grote filmzaal, tribune en kinderboeken",
+  "forum.floor.2": "2 · bibliotheek",
+  "forum.floor.3": "3 · bibliotheek en leestafels",
+  "forum.floor.4": "4 · stripmuseum Plaatjeswereld",
+  "forum.floor.5": "5 · lounge en filmzaal",
+  "forum.floor.6": "6 · museum en studiezaal",
+  "forum.floor.7": "7 · filmfoyer",
+  "forum.floor.8": "8 · werkplekken",
+  "forum.floor.9": "9 · restaurant Hoog en Droog",
+  "forum.floor.10": "Dakterras",
+  "forum.sign.name": "FORUM GRONINGEN",
+  "forum.sign.cafe": "Koffiebar De Wentel",
+  "forum.sign.info": "Informatie",
+  "forum.sign.shop": "Winkel Kaft en Kurk"
+}

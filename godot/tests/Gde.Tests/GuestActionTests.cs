@@ -170,6 +170,20 @@ public static class GuestActionTests
     }
 
     [Test]
+    public static void GuestVisitsTheHostsSafehouse()
+    {
+        var table = new Table();
+        var (host, guest) = (new PlayerId(1), table.Guest);
+        var room = "home:" + HomeRoomSystem.SafeRoom + table.Game.PlaceCatalog.Safehouses[0].Area;
+        table.Game.Simulation.Enqueue(new InviteHomeCommand(host, guest));
+        table.Game.Simulation.Enqueue(new HomeStand(host, room, 4, 5, 0, 0));
+        table.Run(0.5);
+        table.Client.Submit(new HomeStand(guest, room, 2, 3, 1, 0));
+        table.Run(0.5);
+        Check.That(table.Game.SameSpace(host, guest) && table.Mine.SameSpace(host, guest), "both in the safehouse");
+    }
+
+    [Test]
     public static void GuestShopsAndTheHostPaysFromTheGuest()
     {
         var table = new Table();
@@ -189,18 +203,22 @@ public static class GuestActionTests
         table.Walk(new WorldPos(213, 10));
         table.Run(20);
         // any car standing still, at a light or in a queue: walk up to it
-        var found = table.Until(n => n.Car is not null, () =>
+        // a car that pulls away before the command is there is not handed over: then try the next one
+        for (var attempt = 0; attempt < 5 && !table.Heard<TrafficCarTaken>(e => e.Player == table.Guest); attempt++)
         {
-            foreach (var car in table.Game.Traffic.Vehicles)
+            var found = table.Until(n => n.Car is not null, () =>
             {
-                if (car.Kind != VehicleKind.Car || car.Speed > TrafficSystem.TakeSpeed) continue;
-                table.Client.Submit(new MoveCommand(table.Guest, car.Position, 0));
-                break;
-            }
-        }, 60);
-        Check.That(found, "no car in reach");
-        table.Client.Submit(new TakeTrafficCar(table.Guest, table.Near.Car!.Value));
-        table.Run(1);
+                foreach (var car in table.Game.Traffic.Vehicles)
+                {
+                    if (car.Kind != VehicleKind.Car || car.Speed > TrafficSystem.TakeSpeed) continue;
+                    table.Client.Submit(new MoveCommand(table.Guest, car.Position, 0));
+                    break;
+                }
+            }, 60);
+            Check.That(found, "no car in reach");
+            table.Client.Submit(new TakeTrafficCar(table.Guest, table.Near.Car!.Value));
+            table.Run(1);
+        }
         Check.That(table.Heard<TrafficCarTaken>(e => e.Player == table.Guest), "the host did not hand over the car");
     }
 

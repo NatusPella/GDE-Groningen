@@ -35,7 +35,8 @@ const { kunstGeometrie } = await js('kunst/kunstmodels.js');
 
 const [world, output] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!world) throw new Error('usage: node hero_export.mjs <built world directory> [output file]');
-const target = output ?? new URL('../../data-src/landmarks/landmarks.bin', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
+const target =
+  output ?? new URL('../../data-src/landmarks/landmarks.bin', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 
 // Surface codes of Gde.World.Surface per material group (plain, brick, glass, metal, tile, lit glass)
 const SURFACE = [0, 12, 15, 0, 5, 15];
@@ -67,7 +68,10 @@ const FRAMED = 1,
 
 const inputsFile = process.argv.find((a) => a.startsWith('--inputs='))?.slice('--inputs='.length);
 // written the moment the model is made: the builders may change their records afterwards
-const plain = (v) => (inputsFile ? JSON.stringify(v, (k, x) => (k.startsWith('_') && k !== '_homeTower' && k !== '_kitItem' ? undefined : x)) : null);
+const plain = (v) =>
+  inputsFile
+    ? JSON.stringify(v, (k, x) => (k.startsWith('_') && k !== '_homeTower' && k !== '_kitItem' ? undefined : x))
+    : null;
 const add = (model, flags = 0, input = null) => {
   model.flags = flags;
   model.input = input;
@@ -113,8 +117,15 @@ function hero(entry, P) {
       const B = new HeroBuilder(level);
       for (const _ of builder(B, P)) void _; // eslint-disable-line no-unused-vars
       const model = fromBuilder(B);
-      const extra = entry.poly || entry.fam ? { fam: entry.fam, poly: entry.poly, round: entry.round, look: lookFor(entry.id, entry.fam) } : {};
-      return add(model, framed ? FRAMED : 0, plain({ family: 'hero', id: entry.id, far: builder === entry.far, level, P, ...extra }));
+      const extra =
+        entry.poly || entry.fam
+          ? { fam: entry.fam, poly: entry.poly, round: entry.round, look: lookFor(entry.id, entry.fam) }
+          : {};
+      return add(
+        model,
+        framed ? FRAMED : 0,
+        plain({ family: 'hero', id: entry.id, far: builder === entry.far, level, P, ...extra }),
+      );
     };
     hit = { near: make(entry.build, ICONS.has(entry.id) ? 0 : 1, !ICONS.has(entry.id)), far: make(entry.far, 1) };
     cache.set(key, hit);
@@ -245,7 +256,11 @@ function landmark(b, ring) {
   if (b._homeTower && b._kitItem) endWindows(model, landmarkParams(b._kitItem), x, y);
   // drawn two-sided in the game (landmarkmaterials.js): many of their roofs and walls are wound either way
   const market = !!marktKind(b);
-  const near = add(model, FRAMED | TWO_SIDED, plain({ family: market ? 'markt' : hasLandmarkModel(b) ? 'landmark3d' : 'other', b, ring }));
+  const near = add(
+    model,
+    FRAMED | TWO_SIDED,
+    plain({ family: market ? 'markt' : hasLandmarkModel(b) ? 'landmark3d' : 'other', b, ring }),
+  );
   if (near < 0) return false;
   places.push({ x, y, y0: 0, angle: 0, near, far: -1 });
   return true;
@@ -337,6 +352,11 @@ function building(b) {
   if (ring.length < 3) return;
   // a building with its own older model keeps it; a hero matched only by place and size gives way (landmarks3d.js heroOf)
   const entry = heroEntryFor(b);
+  // the Forum is built by the game itself (Gde.Forum): only its walls to bump into stay
+  if (entry?.id === 'forum') {
+    skip(2);
+    return;
+  }
   if (entry && !(entry.site && (b.model || b.landmark) && hasLandmarkModel(b))) {
     const fp = footprintOf(entry, b, ring);
     if (fp) {
@@ -538,9 +558,6 @@ const totals = {
   buildings: seen.size,
   kitsWanted: kits?.list.length ?? 0,
 };
-fs.writeFileSync(
-  `${target}.counts.json`,
-  `${JSON.stringify(totals, null, 1)}\n`,
-);
+fs.writeFileSync(`${target}.counts.json`, `${JSON.stringify(totals, null, 1)}\n`);
 console.log(JSON.stringify(totals));
 process.exit(0);

@@ -140,6 +140,7 @@ public partial class Main
     {
         // before anything is sent: a move from the old seat would undo the spot the simulation chose
         if (MyVehicle is null) LeaveVehicle();
+        if (_worldHeld) return;
         // a pad has no run button to spare while seated: the previous-weapon bumper does it too, as in the JavaScript game
         if (_sitting && (Held("foot_run") || (_input.Device == Controls.InputDevice.Pad && Held("foot_weapon_prev"))))
             Send(new Gde.Environment.HurryTimeCommand(Me));
@@ -256,6 +257,7 @@ public partial class Main
         var fov = _fov + (_driving ? (float)(Handling.SpeedFov(_speed, _options) + _lean.Fov) : 0);
         _camera.Fov = fov;
         if (_combat is not null) _combat.Fov = fov;
+        if (ForumCamera()) return;
         if (!_driving && _interiors is not null && _interiors.Camera(_walkX, _walkY, _originX, _originY, _cameraYaw, out var inside, out var target))
         {
             (inside.Y, target.Y) = (inside.Y + (float)_walkZ, target.Y + (float)_walkZ);

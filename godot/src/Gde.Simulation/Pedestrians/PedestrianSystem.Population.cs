@@ -21,6 +21,9 @@ public sealed partial class PedestrianSystem
     /// <summary>The counted rhythm of the day; null keeps the built in one only.</summary>
     public Gde.Traffic.TrafficProfiles? Profiles { get; set; }
 
+    /// <summary>The sky at a spot, for what weather, place, rush and market do on top of the hour; null keeps the hour alone.</summary>
+    public Func<double, double, Gde.Leisure.Outing>? Skies { get; set; }
+
     /// <summary>The fixed scenes and day events; off takes them away where this world runs.</summary>
     public bool LivingScenes { get; set; } = true;
 
@@ -34,6 +37,8 @@ public sealed partial class PedestrianSystem
         place *= Neighbourhoods?.At(x, y)?.Crowd ?? 1;
         if (Profiles is not null)
             time *= Profiles.Walkers(_environment.Hour, Gde.Environment.Calendar.WeekdayOf(_environment.Day), _environment.Day, _environment.Wetness);
+        if (Skies is not null)
+            place *= Gde.Leisure.Busyness.People(Gde.Leisure.Busyness.PlaceAt(x, y, Neighbourhoods, _net.LengthAround(x, y)), Skies(x, y));
         return (int)Math.Round((_config.BaseCrowd * _config.Density * StreetDensity * place * time + _environment.ExtraWalkers(new WorldPos(x, y))) * share);
     }
 
@@ -187,6 +192,9 @@ public sealed partial class PedestrianSystem
             var e = mix.Elderly * (h is >= 23 or < 5.5 ? 0.05 : h >= 21 ? 0.25 : h < 8 ? 0.8 : h is >= 9 and < 17 ? 1.4 : 1);
             (elderly, student) = (e / (s + a + e), s / (s + a + e));
         }
+        // a sunny day brings the students into town
+        if (h is >= 11 and < 21 && Skies?.Invoke(x, y).Sunny == true && Sq(x - CentreX) + Sq(y - CentreY) < CentreRadius * CentreRadius)
+            student = Math.Min(1 - elderly, student + 0.18);
         return roll < elderly ? AgeGroup.Elderly : roll < elderly + student ? AgeGroup.Student : AgeGroup.Adult;
     }
 

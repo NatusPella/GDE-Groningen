@@ -20,12 +20,18 @@ fs.mkdirSync(output, { recursive: true });
 const PATCH = {
   'paddepoel3d.js': [
     ['function globeLamp(B, x, y) {', "function globeLamp(B, x, y) { B = globalThis.__own('lamp', x, y);"],
-    ['function planterTree(B, x, y, big) {', "function planterTree(B, x, y, big) { B = globalThis.__own(big ? 'tree' : 'tub', x, y);"],
+    [
+      'function planterTree(B, x, y, big) {',
+      "function planterTree(B, x, y, big) { B = globalThis.__own(big ? 'tree' : 'tub', x, y);",
+    ],
     ['obox(B, cx, cz, 0, 0.4, 0.4,', "obox(globalThis.__own('column', cx, cz), cx, cz, 0, 0.4, 0.4,"],
   ],
   'discgolf.js': [
     ['if (!p || !lieOk(map, p.x, p.y)) continue;', 'if (!p) continue;'],
-    ['m.rotation.y = (t.x * 13.7) % 6.28;\n    root.add(m);', 'm.rotation.y = (t.x * 13.7) % 6.28;\n    globalThis.__trees.push([t, m]);'],
+    [
+      'm.rotation.y = (t.x * 13.7) % 6.28;\n    root.add(m);',
+      'm.rotation.y = (t.x * 13.7) % 6.28;\n    globalThis.__trees.push([t, m]);',
+    ],
   ],
 };
 const OPENED = {
@@ -86,7 +92,6 @@ initShopPlaces(map, json('shopplaces.json'));
 const flat = Object.create(map);
 flat.groundHeightAt = () => 0;
 flat.spawnZ = () => 0;
-
 
 // ------------------------------------------------------------------ named pieces
 
@@ -187,7 +192,6 @@ function capture(root, opts = {}) {
   };
   walk(root);
 }
-
 
 const items = new Map();
 const take = (name, run) => {

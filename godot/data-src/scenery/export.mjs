@@ -22,7 +22,12 @@ const triangulate = (outer, holes) =>
 const catalog = {};
 for (const c of SIGNS) {
   const { vh, cmds } = signCommands(c);
-  catalog[c.id] = { shape: c.shape || '', w: c.w, h: c.h, ...flatten(cmds, c.w / 1000, vh, triangulate, signTextWidth) };
+  catalog[c.id] = {
+    shape: c.shape || '',
+    w: c.w,
+    h: c.h,
+    ...flatten(cmds, c.w / 1000, vh, triangulate, signTextWidth),
+  };
 }
 const kinds = SHOP_KINDS.map((k) => ({
   kind: k,

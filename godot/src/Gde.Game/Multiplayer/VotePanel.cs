@@ -14,7 +14,7 @@ namespace Gde.Game.Multiplayer;
 /// </summary>
 public partial class VotePanel : CanvasLayer
 {
-    private enum Kind { Vote, Mission, Time, Group }
+    private enum Kind { Vote, Mission, Time, Group, Dropped, Held }
 
     private sealed class Question
     {
@@ -92,6 +92,18 @@ public partial class VotePanel : CanvasLayer
         var me = _lan.Me;
         switch (happened)
         {
+            // somebody fell away: whether to wait is a choice of who is still here
+            case PlayerDropped d when d.Player != me:
+                _open.RemoveAll(q => q.Kind == Kind.Dropped && q.Id == d.Player.Value);
+                _open.Add(new Question { Kind = Kind.Dropped, Id = d.Player.Value, Step = "", Text = string.Format(T("multiplayer.wait.ask"), PlayerName(d.Player)), Left = Protocol.ResumeWindow });
+                break;
+            case PlayerJoined j:
+                _open.RemoveAll(q => q.Kind == Kind.Dropped && q.Id == j.Player.Value);
+                break;
+            case WorldHeld h:
+                _open.RemoveAll(q => q.Kind is Kind.Dropped or Kind.Held);
+                if (h.Held) _open.Add(new Question { Kind = Kind.Held, Id = h.Player.Value, Step = "", Text = string.Format(T("multiplayer.wait.held"), PlayerName(h.Player)), Left = WaitSystem.MaxSeconds });
+                break;
             // the own proposal: the line shows that the others are being asked
             case VoteOpened v when v.Proposer == me && v.Kind != VoteKind.Participation:
                 _open.Add(new Question { Kind = Kind.Vote, Id = v.Vote, Step = "", Text = T("multiplayer.vote.mine"), Left = v.Seconds, From = me, Answer = true, Mine = true });
@@ -104,6 +116,7 @@ public partial class VotePanel : CanvasLayer
                     VoteKind.Participation when v.Topic.StartsWith(CrewSystem.Prefix, StringComparison.Ordinal) =>
                         string.Format(T("multiplayer.crew.ask." + v.Topic[CrewSystem.Prefix.Length..]), PlayerName(v.Proposer)),
                     VoteKind.Participation => string.Format(T("multiplayer.vote.join"), PlayerName(v.Proposer)),
+                    _ when WaitSystem.Of(v.Topic) is { } gone => string.Format(T("multiplayer.vote.wait"), PlayerName(v.Proposer), PlayerName(gone)),
                     _ when Menu.ProfileSystem.LevelOf(v.Topic) is { } level => string.Format(T("multiplayer.vote.difficulty"),
                         PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),
                     _ when Menu.ProfileSystem.OptionOf(v.Topic) is { } o => string.Format(T("multiplayer.vote.difficulty_option"),
@@ -224,6 +237,15 @@ public partial class VotePanel : CanvasLayer
     public void Answer(bool yes)
     {
         if (Asked is not { } q) return;
+        // while the world waits only "no, play on" is an answer
+        if (q.Kind == Kind.Held && yes) return;
+        if (q.Kind is Kind.Dropped or Kind.Held)
+        {
+            _open.Remove(q);
+            if (q.Kind == Kind.Held) _lan.Submit(new ResumeWorldCommand(_lan.Me));
+            else if (yes) _lan.Submit(new ProposeGroupVoteCommand(_lan.Me, WaitSystem.Topic(new PlayerId(q.Id))));
+            return;
+        }
         if (q.Mine) q.Answer = yes;
         else _open.Remove(q);
         _lan.Submit(q.Kind switch

@@ -70,6 +70,36 @@ public static class TrafficTests
     }
 
     [Test]
+    public static void ACarStaysBehindTheHorses()
+    {
+        var network = new TrafficNetwork(Grid());
+        var (sim, traffic) = Start(network, new TrafficSettings { CarsPerPlayer = 0, BikesPerPlayer = 0 });
+        // a bridleway along the lane of the car, and a fine afternoon
+        var life = new Gde.Leisure.OutdoorLife(new Gde.Leisure.OutdoorData
+        {
+            Spots = [],
+            Routes = [new Gde.Leisure.OutdoorRoute("test", "horse", [100, 100, 500, 100])],
+        });
+        var sky = new Gde.Leisure.Outing(3, 14, 0, 0.1, 24);
+        var seconds = 0.0;
+        traffic.Skies = (_, _) => sky;
+        traffic.Herds = (life, () => seconds);
+        var horses = new List<(double X, double Y)>();
+        // a moment at which somebody is on the way out, a bit up the road
+        for (; seconds < 2000 && !(horses.Count > 0 && horses.All(h => h.X is > 130 and < 160 && h.Y > 100)); seconds++)
+        {
+            horses.Clear();
+            life.Horses(traffic.Skies, seconds, 150, 130, horses);
+        }
+        Check.That(seconds < 2000, "no horses on the way");
+        Put(sim, 1, 150, 130);
+        var id = traffic.Place(EdgeAt(network, 100, 100, 110, 100), 0, VehicleKind.Car, new DeterministicRandom(3));
+        var rear = horses.Min(h => h.X);
+        Run(sim, 8);
+        Check.That(View(traffic, id).Position.X < rear, "drove through the horses");
+    }
+
+    [Test]
     public static void ACarOfTheTrafficKnocksOverWhatStandsInItsLane()
     {
         var network = new TrafficNetwork(Grid());

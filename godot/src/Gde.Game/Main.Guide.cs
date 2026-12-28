@@ -7,7 +7,8 @@ namespace Gde.Game;
 public partial class Main
 {
     private const int Chevrons = 24;
-    private const double FirstChevron = 3, ChevronStep = 2.6, OffStreet = 25;
+    private const double FirstChevron = 3, ChevronStep = 2.6;
+    private const float ChevronOnFoot = 0.7f;
 
     private MultiMeshInstance3D? _chevrons;
 
@@ -16,7 +17,7 @@ public partial class Main
         if (_nav is null) return;
         var boat = _driving && MyVehicle is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed : null;
         // from a helm the arrows are bigger and farther apart, and they lie on the water
-        var (first, step, size) = boat is null ? (FirstChevron, ChevronStep, 1f) : (12.0, 9.0, 2.4f);
+        var (first, step, size) = boat is null ? (FirstChevron, ChevronStep, ChevronOnFoot) : (12.0, 9.0, 2.4f);
         var route = show && (!_driving || boat is not null) && !UnderRoof && !(_director?.Filming ?? false) && _nav.Route is { Route: { } found } tracker ? (Points: found.Points, From: tracker.Segment) : default;
         _chevrons ??= MakeGuide();
         var shown = 0;
@@ -27,18 +28,14 @@ public partial class Main
             var run = 0.0;
             for (var i = route.From + 1; i < points.Count && shown < Chevrons; i++)
             {
-                // the first leg runs from where you stood to the street: arrows across a meadow look like loose road paint
-                if (!_driving && i == 1 && Gde.World.Router.Distance(points[0], points[1]) > OffStreet)
-                {
-                    (x, y) = (points[i].X, points[i].Y);
-                    continue;
-                }
                 var (dx, dy) = (points[i].X - x, points[i].Y - y);
                 var length = Math.Sqrt(dx * dx + dy * dy);
                 for (; next < run + length && shown < Chevrons; next += step)
                 {
                     var at = (next - run) / length;
                     var (px, py) = (x + dx * at, y + dy * at);
+                    // only on paving: arrows across a meadow or a beach look like loose road paint
+                    if (boat is null && _session.World.Terrain!.SurfaceAt(px, py) != Gde.Vehicles.Surface.Road) continue;
                     var height = boat?.Z ?? _session.World.GroundHeight(px, py);
                     var turn = new Basis(Vector3.Up, (float)Math.Atan2(dx, dy)).Scaled(Vector3.One * size);
                     _chevrons.Multimesh.SetInstanceTransform(shown++, new Transform3D(turn, Scene(px, py, (float)height + 0.08f)));

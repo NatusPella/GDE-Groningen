@@ -350,6 +350,13 @@ public sealed partial class AudioDirector : Node
         ["turns"] = new JsonObject(_radioTalk.Turns.Select(t => KeyValuePair.Create(t.Key, (JsonNode?)t.Value))),
     };
 
+    /// <summary>The moments of the day an old game played (save.dagen: the ones done and the flashbacks).</summary>
+    public void HearDays(JsonNode? days)
+    {
+        foreach (var field in (string[])["gedaan", "flash"])
+            _routine.Heard((days?[field] as JsonObject ?? []).Select(p => p.Key));
+    }
+
     public void Load(JsonObject save)
     {
         _secrets.Clear();

@@ -36,6 +36,12 @@ Name: "nl"; MessagesFile: "compiler:Languages\Dutch.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
+[Registry]
+; the invitation link gde://join?kamer=... : for this user only, gone at uninstall
+Root: HKCU; Subkey: "Software\Classes\gde"; ValueType: string; ValueName: ""; ValueData: "URL:GDE Groningen uitnodiging"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\gde"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\gde\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\GDE Groningen.exe"" ++ ""%1"""
+
 [InstallDelete]
 ; an update must not keep tiles of an older world
 Type: filesandordirs; Name: "{app}\gde"

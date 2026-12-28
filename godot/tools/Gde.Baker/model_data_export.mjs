@@ -54,5 +54,15 @@ ${lines.join(',\n')}
   console.log(`${name}: ${rows.length} rows`);
 }
 
-write('Heritage', 'HeritageData', 'The heritage buildings: outline, rectangles, height and hand-made spec (heroerfgoed_*.js).', heritage);
-write('Towns', 'TownData', 'The large buildings outside the city: outline, roof and look (herosteden_data.js, herosteden_look.js).', towns);
+write(
+  'Heritage',
+  'HeritageData',
+  'The heritage buildings: outline, rectangles, height and hand-made spec (heroerfgoed_*.js).',
+  heritage,
+);
+write(
+  'Towns',
+  'TownData',
+  'The large buildings outside the city: outline, roof and look (herosteden_data.js, herosteden_look.js).',
+  towns,
+);

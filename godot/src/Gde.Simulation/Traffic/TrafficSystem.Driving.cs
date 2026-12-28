@@ -433,14 +433,16 @@ public sealed partial class TrafficSystem
     private double PlayerAhead(int v, IReadOnlyList<Player> players, double lookahead, double time)
     {
         ref var me = ref _vehicles[v];
-        if (time < me.PassUntil && me.PassId == 0) return double.MaxValue;
+        // whoever squeezes past somebody standing there still does not drive through the horses
+        var passing = time < me.PassUntil && me.PassId == 0;
         Locate(v, out var x, out var y, out _, out _);
         var width = me.Kind == VehicleKind.Car ? 1.6 : 0.9;
         var best = double.MaxValue;
-        for (var p = 0; p < players.Count + _leftCount; p++)
+        var still = players.Count + _leftCount;
+        for (var p = passing ? still : 0; p < still + _horses.Count; p++)
         {
             if (p < players.Count && !players[p].Connected) continue;
-            var (px, py) = p < players.Count ? (players[p].Position.X, players[p].Position.Y) : _left[p - players.Count];
+            var (px, py) = p < players.Count ? (players[p].Position.X, players[p].Position.Y) : p < still ? _left[p - players.Count] : _horses[p - still];
             var reach = lookahead + 5;
             if ((px - x) * (px - x) + (py - y) * (py - y) > reach * reach) continue;
             var start = -me.S;

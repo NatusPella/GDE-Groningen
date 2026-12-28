@@ -1,6 +1,8 @@
 // Statische test van de workflows van de Godot-port: niets publiceert bij een gewone push, de Godot-versie is vastgezet
 // met controlesommen, en update_manifest en release_notes kennen de Godot-release.
 //   node scripts/godot_workflow_test.mjs
+import path from 'node:path';
+import os from 'node:os';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { planParts } from '../godot/scripts/data_parts.mjs';
@@ -8,7 +10,7 @@ import { launcherManifest } from '../godot/scripts/launcher_manifest.mjs';
 import { dataScript } from '../godot/scripts/installer_data.mjs';
 import { checkRelease } from './release/ci_checks.mjs';
 import { bouwManifest } from './update_manifest.mjs';
-import { buildNotes } from './release/release_notes.mjs';
+import { buildNotes, main as notities } from './release/release_notes.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const workflow = (n) => read(`.github/workflows/${n}.yml`);
@@ -46,7 +48,10 @@ for (const preset of ['Linux', 'Windows', 'macOS']) {
   assert.ok(new RegExp(`launcher:[^]*?- preset: ${preset}\n[^]*?notities:`).test(release), `launcher voor ${preset}`);
 }
 assert.ok(release.includes('name: build-godot-launcher-${{ matrix.preset }}'), 'de launcher gaat mee met de bijlagen');
-assert.ok(/needs: \[[^\]]*launcher\]/.test(release) && release.includes("needs.launcher.result == 'success'"), 'zonder launcher geen release');
+assert.ok(
+  /needs: \[[^\]]*launcher\]/.test(release) && release.includes("needs.launcher.result == 'success'"),
+  'zonder launcher geen release',
+);
 const manifestAt = release.indexOf('launcher_manifest.mjs bijlagen');
 assert.ok(manifestAt > 0 && manifestAt < release.indexOf('--sums-uit='), 'launcher.json staat in SHA256SUMS.txt');
 assert.ok(release.includes('cp bijlagen/launcher.json uit/'), 'launcher.json is een bijlage van de release');
@@ -59,7 +64,11 @@ for (const end of ['-windows.zip', '-mac.tar.gz', '-linux.tar.gz', '-data-', 'SH
   assert.ok(releases.includes(end), `de launcher vraagt ${end}`);
 }
 const launcherZips = ['windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map((n) => `GDE-Groningen-Launcher-1.2.3-${n}`);
-assert.deepEqual(bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: launcherZips }).downloads, {}, 'de launcher is geen spelbestand');
+assert.deepEqual(
+  bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: launcherZips }).downloads,
+  {},
+  'de launcher is geen spelbestand',
+);
 const metLauncher = buildNotes({
   godot: true,
   tag: 'v1.2.3',
@@ -67,7 +76,10 @@ const metLauncher = buildNotes({
   section: '- Iets.',
   assets: launcherZips.map((naam) => ({ naam, bytes: 1, sha256: 'x' })),
 }).notes;
-assert.ok(metLauncher.includes('De launcher') && launcherZips.every((n) => metLauncher.includes(n)), 'launcher in de notities');
+assert.ok(
+  metLauncher.includes('De launcher') && launcherZips.every((n) => metLauncher.includes(n)),
+  'launcher in de notities',
+);
 
 const setup = read('.github/actions/godot-setup/action.yml');
 const version = setup.match(/GODOT_VERSION: '([^']+)'/)[1];
@@ -156,6 +168,14 @@ assert.ok(
   read('godot/scripts/package.sh').includes('dienstregeling_groningen.json" "$pack/game/data/"'),
   'het pakket neemt de dienstregeling mee (#1731)',
 );
+// godot-release.yml geeft de tag vX.Y.Z door (ADR 0114), ook die van een proef of droogloop
+const pkg = JSON.parse(read('desktop/package.json'));
+for (const tag of [`v${pkg.version}`, `v${pkg.version}-proef.1`, `v${pkg.version}-droog`, `godot-v${pkg.version}`])
+  assert.equal(
+    notities(['--godot', `--tag=${tag}`, `--out=${path.join(os.tmpdir(), 'gde-notities-test.md')}`]),
+    0,
+    tag,
+  );
 const data = dataScript([{ name: 'GDE-Groningen-1.2.3-data-1.zip', sha256: 'a'.repeat(64) }]);
 assert.ok(
   data.includes('Result := 1;') && data.includes("0: Result := 'GDE-Groningen-1.2.3-data-1.zip';"),

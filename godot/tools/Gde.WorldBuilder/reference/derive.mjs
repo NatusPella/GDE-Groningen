@@ -15,26 +15,55 @@ import { clearPackTrees } from '../../../../scripts/world/tegel_schoon.mjs';
 import { loadProvinceBag, bagMatcher, monumentMatcher, dakkleurMatcher } from '../../../../scripts/world/bag3d.mjs';
 
 const args = process.argv.slice(2);
-const only = args.find((a) => a.startsWith('--packs='))?.slice(8).split(',');
+const only = args
+  .find((a) => a.startsWith('--packs='))
+  ?.slice(8)
+  .split(',');
 const [out, ...dirs] = args.filter((a) => !a.startsWith('--'));
 fs.mkdirSync(out, { recursive: true });
 const read = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
 const urban = read(path.join(dirs[0], 'province.json.gz')).urban;
-for (const d of dirs.slice(1)) { const q = read(path.join(d, 'province.json.gz')); if (q.urban && urban) urban.cells = urban.cells.concat(q.urban.cells); }
+for (const d of dirs.slice(1)) {
+  const q = read(path.join(d, 'province.json.gz'));
+  if (q.urban && urban) urban.cells = urban.cells.concat(q.urban.cells);
+}
 const urbanAt = urbanFromGrid(urban);
-const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d: bagMatcher(loadProvinceBag()), monument: monumentMatcher(), dakkleur: dakkleurMatcher(), signs: true };
+const ctx = {
+  urbanAt,
+  village: (x, y) => urbanAt(x, y) >= 0.5,
+  bag3d: bagMatcher(loadProvinceBag()),
+  monument: monumentMatcher(),
+  dakkleur: dakkleurMatcher(),
+  signs: true,
+};
 const names = new Set(dirs.flatMap((d) => fs.readdirSync(d).filter((f) => /^c-?\d+_-?\d+\.json\.gz$/.test(f))));
-const packKey = (k) => { const [a, b] = k.split('_').map(Number); return a * 1000 + b; };
-const packs = [...names].map((f) => f.slice(1, -8)).filter((p) => !only || only.includes(p)).sort((a, b) => packKey(a) - packKey(b));
+const packKey = (k) => {
+  const [a, b] = k.split('_').map(Number);
+  return a * 1000 + b;
+};
+const packs = [...names]
+  .map((f) => f.slice(1, -8))
+  .filter((p) => !only || only.includes(p))
+  .sort((a, b) => packKey(a) - packKey(b));
 
-const line = (f) => JSON.stringify(f.line ? [f.kind, f.row, f.line] : f.kind === 'trees' ? [f.kind, [f.row[0], f.row[1]]] : [f.kind, f.row]);
-const parse = (l) => { const [kind, row, ln] = JSON.parse(l); return ln ? { kind, row, line: ln } : { kind, row }; };
+const line = (f) =>
+  JSON.stringify(
+    f.line ? [f.kind, f.row, f.line] : f.kind === 'trees' ? [f.kind, [f.row[0], f.row[1]]] : [f.kind, f.row],
+  );
+const parse = (l) => {
+  const [kind, row, ln] = JSON.parse(l);
+  return ln ? { kind, row, line: ln } : { kind, row };
+};
 
-const save = (name, lines) => fs.writeFileSync(path.join(out, `${name}.jsonl.gz`), zlib.gzipSync(lines.join('\n') + '\n', { level: 1 }));
+const save = (name, lines) =>
+  fs.writeFileSync(path.join(out, `${name}.jsonl.gz`), zlib.gzipSync(lines.join('\n') + '\n', { level: 1 }));
 const collect = new Map();
 for (const pk of packs) {
   const els = [];
-  for (const d of dirs) { const f = path.join(d, `c${pk}.json.gz`); if (fs.existsSync(f)) for (const el of read(f).elements) els.push(el); }
+  for (const d of dirs) {
+    const f = path.join(d, `c${pk}.json.gz`);
+    if (fs.existsSync(f)) for (const el of read(f).elements) els.push(el);
+  }
   const feats = features(els, ctx);
   refineByNeighbours(feats.filter((f) => f.kind === 'buildings').map((f) => f.row));
   WB.applyDuals(feats.filter((f) => f.kind === 'roads').map((f) => f.row));
@@ -44,10 +73,23 @@ for (const pk of packs) {
   console.log(`${pk}: ${feats.length} features`);
 }
 const shared = new Map();
-for (const [k, spans] of collect) { const seen = new Set(); shared.set(k, spans.filter((q) => { const id = `${q.s0}|${q.s1}|${q.w}`; return !seen.has(id) && seen.add(id); })); }
+for (const [k, spans] of collect) {
+  const seen = new Set();
+  shared.set(
+    k,
+    spans.filter((q) => {
+      const id = `${q.s0}|${q.s1}|${q.w}`;
+      return !seen.has(id) && seen.add(id);
+    }),
+  );
+}
 fs.writeFileSync(path.join(out, 'shared.json'), JSON.stringify([...shared]));
 for (const pk of packs) {
-  const input = zlib.gunzipSync(fs.readFileSync(path.join(out, `${pk}.in.jsonl.gz`))).toString('utf8').split('\n').filter(Boolean);
+  const input = zlib
+    .gunzipSync(fs.readFileSync(path.join(out, `${pk}.in.jsonl.gz`)))
+    .toString('utf8')
+    .split('\n')
+    .filter(Boolean);
   const d = deriveFeatures(input.map(parse), { share: { shared } });
   const trees = { moved: 0, removed: 0 };
   const lines = clearPackTrees(d.feats, trees).map(line);

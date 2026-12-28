@@ -314,6 +314,10 @@ public partial class NavigationUi : CanvasLayer
         _card.Modulate = new Color(1, 1, 1, Enabled && !Capturing ? 1 : 0);
     }
 
+    // a longer press of the map button on a pad opens the command wheel instead (Main.Extras)
+    private const ulong TapMs = 350;
+    private (JoyButton Button, ulong At) _tap = (JoyButton.Invalid, 0);
+
     public override void _UnhandledInput(InputEvent happened)
     {
         // M on the map of the menu closes it again
@@ -326,7 +330,15 @@ public partial class NavigationUi : CanvasLayer
         if (!Enabled || !Capturing && (Taken?.Invoke(happened) ?? false)) return;
         if (happened is InputEventKey && GetViewport().GuiGetFocusOwner() is LineEdit) return;
         var input = GameInput.Shared;
-        if (input.Pressed(happened, "map_toggle") && !_map.Visible) OpenMap();
+        // on a pad the map button is also the wheel when held, so a tap opens the map on the way up
+        if (happened is InputEventJoypadButton { Pressed: false } up && up.ButtonIndex == _tap.Button)
+        {
+            if (Time.GetTicksMsec() - _tap.At < TapMs) OpenMap();
+            _tap = (JoyButton.Invalid, 0);
+        }
+        else if (happened is InputEventJoypadButton down && input.Pressed(happened, "map_toggle") && !_map.Visible)
+            _tap = (down.ButtonIndex, Time.GetTicksMsec());
+        else if (input.Pressed(happened, "map_toggle") && !_map.Visible) OpenMap();
         else if (input.Pressed(happened, "map_toggle")) Toggle(_map);
         else if (input.Pressed(happened, "phone_toggle")) Toggle(_phone);
         else if (Capturing && input.Pressed(happened, "menu_cancel"))

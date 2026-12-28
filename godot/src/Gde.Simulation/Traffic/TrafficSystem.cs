@@ -69,6 +69,20 @@ public sealed partial class TrafficSystem : ISystem
     /// <summary>The vehicles of the world: traffic waits behind one that somebody left in the road, or a wreck.</summary>
     public Gde.Vehicles.VehicleSystem? Standing { get; set; }
 
+    /// <summary>The riders on horseback of the outdoor life and the clock they follow: the traffic stays behind them.</summary>
+    public (Gde.Leisure.OutdoorLife Life, Func<double> Seconds)? Herds { get; set; }
+
+    private readonly List<(double X, double Y)> _horses = new(64);
+
+    private void ReadHorses(IReadOnlyList<Player> players)
+    {
+        _horses.Clear();
+        if (Herds is not { } herds || Skies is not { } sky) return;
+        var seconds = herds.Seconds();
+        for (var p = 0; p < players.Count; p++)
+            if (players[p].Connected) herds.Life.Horses(sky, seconds, players[p].Position.X, players[p].Position.Y, _horses);
+    }
+
     // parked cars of the street (foreign, untouched) stand at the kerb and are not in the way
     private void ReadLeft()
     {
@@ -121,6 +135,9 @@ public sealed partial class TrafficSystem : ISystem
     public TrafficProfiles? Profiles { get; set; }
     public Func<int>? GameDay { get; set; }
     public Gde.CityLife.Neighbourhoods? Neighbourhoods { get; set; }
+
+    /// <summary>The sky at a spot, for what weather and place do to the traffic on top of the hour; null keeps the hour alone.</summary>
+    public Func<double, double, Gde.Leisure.Outing>? Skies { get; set; }
 
     /// <summary>Who drives with a siren right now.</summary>
     public IBlueLights? Sirens { get; set; }
@@ -280,6 +297,7 @@ public sealed partial class TrafficSystem : ISystem
         _sirenCount = Sirens?.Copy(_sirens) ?? 0;
         ManagePopulation(context);
         ReadLeft();
+        ReadHorses(context.Players);
         Drive(context);
         BuildViews();
     }

@@ -89,6 +89,7 @@ public partial class Main
         var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);
+        AddChild(new Ui.PadHints(T));
         _audio = new AudioDirector
         {
             Persist = _shots is null && !_demo && _presses.Count == 0,
@@ -99,6 +100,7 @@ public partial class Main
         _audio.Raced = id => _session.Activities.Data.All.Any(a => a.Id == id && a.Rules == "race");
         _audio.NowPlaying += ShowNowPlaying;
         _audio.Tuned += ShowRadioCard;
+        Ui.SettingsPage.Radio = new(() => _audio is { RadioWanted: true } on ? on.Channel : null, TuneTo);
         _nav = new NavigationUi(_session.Map, _session.Phone, _texts);
         _nav.Command += Choose;
         _nav.Taken = MapKeysTaken;
@@ -139,6 +141,7 @@ public partial class Main
         _interiors.Hour = () => _session.Clock.Hour;
         _interiors.Cut = _streamer.Cut;
         AddChild(_interiors);
+        SetupForum();
         _cityView = new CityView(Me, _session.PlaceCatalog, _hud, Translate, (x, y) => _session.World.Terrain!.CanStand(x, y, _session.World.GroundHeight(x, y)));
         _cityView.Relocate += Relocate;
         _cityView.Compliment = Compliment;
@@ -445,6 +448,7 @@ public partial class Main
         _arena!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY, _session.World.Terrain!.TerrainHeight, Online);
         _interiors!.ShowViolence = _combat!.ShowGore;
         _interiors.Update(delta, _walkX, _walkY, _originX, _originY, onFoot);
+        UpdateForum(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta);

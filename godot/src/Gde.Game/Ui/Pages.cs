@@ -15,6 +15,7 @@ public partial class Hud
         _menu.Stand = StandNow;
         _menu.Resume = () => SetMenu(false);
         _menu.Quit = () => LeaveIfKept(() => QuitChosen?.Invoke());
+        _menu.QuitNote = () => _texts[new(_settings.Current.Autosave ? "ui.e.quit.saved" : "ui.e.quit.lost")];
         _menu.Dot = key => key == "nu/meldingen" && Unread || _systems?.Dots.TryGetValue(key, out var own) == true && own();
     }
 
@@ -109,8 +110,8 @@ public partial class Hud
                 CommandIssued?.Invoke(new Gde.Atlas.SetWaypoint(_systems.Player, goal.X, goal.Y));
                 SetMenu(false);
                 Say("menu.marked");
-            }, true, _texts[new("title.keys.enter")]);
-        else first = UiKit.Knob("play", _texts[new("ui.menu.resume")], () => SetMenu(false), true, _texts[new("title.keys.enter")]);
+            }, true, Controls.GameInput.Cap("menu_accept", _texts[new("title.keys.enter")], k => _texts[new(k)]));
+        else first = UiKit.Knob("play", _texts[new("ui.menu.resume")], () => SetMenu(false), true, Controls.GameInput.Cap("menu_accept", _texts[new("title.keys.enter")], k => _texts[new(k)]));
         first.AddToGroup(PauseMenu.Primary);
         var map = UiKit.Knob("map-trifold", _texts[new("ui.part.kaart")], () => OpenMenu("kaart"));
 

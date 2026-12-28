@@ -116,7 +116,7 @@ public partial class Hud : CanvasLayer
         Fit();
         GetTree().Root.SizeChanged += Fit;
         // another device or other bindings: what names a key changes
-        if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => _view.Refresh(true)).CallDeferred();
+        if (GameInput.Shared is { } keys) keys.Changed += () => Callable.From(() => { _view.Refresh(true); _menu?.Redraw(); }).CallDeferred();
         Apply(_settings.Current);
     }
 
@@ -200,6 +200,9 @@ public partial class Hud : CanvasLayer
     }
 
     /// <summary>The name of a tab by its place in the menu, for the command line.</summary>
+    /// <summary>"tab/part" of the open menu, for scripted runs.</summary>
+    public string? MenuPlace => _menuModel.IsOpen ? $"{_menuModel.Tab.Id}/{_menuModel.Part.Id}" : _sheet is not null ? "pause-sheet" : null;
+
     public string? TabId(int index) => _menuModel.VisibleTabs.ElementAtOrDefault(index)?.Id;
 
     public void OpenMenu(string? tab = null, string? part = null)
@@ -316,6 +319,8 @@ public partial class Hud : CanvasLayer
     {
         var screen = new Wardrobe.CreatorScreen(choices.Creator, _texts);
         var close = _closeSheet;
+        // where the choice was made, to come back to
+        var was = under.GetViewport()?.GuiGetFocusOwner();
         under.Visible = false;
         void Back()
         {
@@ -323,7 +328,8 @@ public partial class Hud : CanvasLayer
             screen.QueueFree();
             under.Visible = true;
             var buttons = under.FindChildren("*", nameof(Button), true, false).OfType<Button>().ToList();
-            (buttons.FirstOrDefault(b => b.ThemeTypeVariation == "PrimaryButton") ?? buttons.ElementAtOrDefault(1))?.GrabFocus();
+            if (was is not null && IsInstanceValid(was) && under.IsAncestorOf(was)) was.GrabFocus();
+            else (buttons.FirstOrDefault(b => b.ThemeTypeVariation == "PrimaryButton") ?? buttons.ElementAtOrDefault(1))?.GrabFocus();
         }
         screen.Cancelled += Back;
         screen.Done += () => StartNewGame(choices);
@@ -380,7 +386,10 @@ public partial class Hud : CanvasLayer
         scroll.AddChild(page);
         sheet.Body.AddChild(scroll);
         OverTitle(sheet);
-        sheet.FocusClose();
+        // the first choice in hand, not the cross
+        if (page.FindChildren("*", nameof(Button), true, false).OfType<Button>().FirstOrDefault(b => !b.Disabled) is { } first)
+            first.CallDeferred(Control.MethodName.GrabFocus);
+        else sheet.FocusClose();
     }
 
     // playing together is done with one's own game: what is earned there goes back into it
@@ -660,9 +669,10 @@ public partial class Hud : CanvasLayer
             {
                 if (input.Pressed(happened, "menu_prev")) _menuModel.StepTab(-1);
                 else if (input.Pressed(happened, "menu_next")) _menuModel.StepTab(1);
-                else if (input.Pressed(happened, "menu_part_prev")) _menuModel.StepPart(-1);
-                else if (input.Pressed(happened, "menu_part_next")) _menuModel.StepPart(1);
-                else if (input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) _menuModel.Back();
+                // on the map the triggers zoom
+                else if (_menuModel.Part.Id != "kaart" && input.Pressed(happened, "menu_part_prev")) _menuModel.StepPart(-1);
+                else if (_menuModel.Part.Id != "kaart" && input.Pressed(happened, "menu_part_next")) _menuModel.StepPart(1);
+                else if (input.Pressed(happened, "menu_cancel") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace }) { if (!_menu.Asking) _menuModel.Back(); }
                 else return;
                 MenuChanged();
             }

@@ -81,7 +81,13 @@ public sealed class ShopBook(Simulation simulation, EconomyModule economy, Vehic
                 Preview(def.Id, owned.Upgrades), "vehicle:" + def.Id));
         }
         var sections = entries.Count > 0 ? new List<Section> { new(Line.Of("shops.section.mine"), entries) } : [];
-        return new Screen(Line.Of("shops.garage.title"), Line.Of("shops.garage.tagline"), money, sections,
+        // the collection: what this player has seen from the inside but does not own, and how far it is
+        var seen = Catalog.Vehicles.Values.Where(d => economy.Garage.IsKnown(player, d.Id) && economy.Garage.Find(player, d.Id) is null)
+            .Select(d => new Entry("known:" + d.Id, new Line(d.Name), new Line(d.Desc), EntryStatus.Owned, Line.Of("shops.chip.known"), [], [],
+                Picture: "vehicle:" + d.Id)).ToList();
+        if (seen.Count > 0) sections.Add(new(Line.Of("shops.section.known"), seen));
+        var (known, total) = economy.Garage.Discovered(player);
+        return new Screen(Line.Of("shops.garage.title"), Line.Of("shops.garage.known", known, total), money, sections,
             entries.Count > 0 ? null : Line.Of("shops.note.emptyGarage"));
     }
 

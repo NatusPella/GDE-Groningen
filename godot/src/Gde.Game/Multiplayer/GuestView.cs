@@ -15,6 +15,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
     /// <summary>Told the loose parts of every vehicle it draws.</summary>
     public Action<long, Gde.Vehicles.LooseParts, WorldPos, double, Gde.Vehicles.VehicleSpec, Color>? Parts;
+    /// <summary>Every tractor drawn, with its lift and PTO.</summary>
+    public Action<long, double, WorldPos, double, bool, bool>? Gear { get; set; }
 
     private readonly TrafficRigDraw _rigs = new();
     private const long Own = 1L << 40, PoliceFleet = 1L << 41;
@@ -278,6 +280,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             // dented and wrecked are the three bits from Dented1 up
             var damage = (VehicleLights)((b.Looks & 7) * (int)VehicleLights.Dented1);
             var driven = b.Occupants.Length > 0 && b.Occupants[0] is not null;
+            if (spec.HasImplements) Gear?.Invoke(id, spec.Length, grounded(pose.Position), pose.Heading, (b.Lamps & 1024) != 0, (b.Lamps & 2048) != 0);
             Parts?.Invoke(id, (Gde.Vehicles.LooseParts)(b.Looks >> 4), grounded(pose.Position), pose.Heading, spec, b.Paint > 0 ? Models.PaintColor(b.Paint) : Models.DefaultPaint(spec));
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,

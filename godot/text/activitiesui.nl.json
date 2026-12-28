@@ -60,7 +60,7 @@
   "activitiesui.fishing.2": "Beet! {action:minigame_primary}!",
   "activitiesui.help.carbid": "{action:minigame_alt} vasthouden: water · {action:minigame_left}/{action:minigame_right} richten · {action:minigame_up}/{action:minigame_down} hoogte · {action:minigame_primary}: vonk",
   "activitiesui.help.discgolf": "{action:minigame_left}/{action:minigame_right} richten · {action:minigame_up}/{action:minigame_down} hoek · {action:minigame_pick_1} {action:minigame_pick_2} {action:minigame_pick_3} schijf · {action:minigame_primary} vasthouden en loslaten",
-  "activitiesui.help.discgolf18": "A/D richten · W/S hoek · 1-3 schijf · Spatie vasthouden en loslaten",
+  "activitiesui.help.discgolf18": "{action:minigame_left}/{action:minigame_right} richten · {action:minigame_up}/{action:minigame_down} hoek · {action:minigame_pick_1} {action:minigame_pick_2} {action:minigame_pick_3} schijf · {action:minigame_primary} vasthouden en loslaten",
   "activitiesui.help.pitchputt": "{action:minigame_left}/{action:minigame_right} richten · {action:minigame_pick_1} {action:minigame_pick_2} {action:minigame_pick_3} laag, normaal of hoog · {action:minigame_primary} vasthouden, loslaten en nog eens drukken op het raakpunt",
   "activitiesui.help.midget": "{action:minigame_left}/{action:minigame_right} richten · {action:minigame_primary} vasthouden en loslaten",
   "activitiesui.help.range": "{action:minigame_left}/{action:minigame_right} richten · {action:minigame_pick_1} {action:minigame_pick_2} {action:minigame_pick_3} laag, normaal of hoog · {action:minigame_primary} vasthouden, loslaten en nog eens drukken op het raakpunt",

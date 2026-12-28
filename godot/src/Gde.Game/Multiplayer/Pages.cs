@@ -1,4 +1,4 @@
-using Gde.Combat;
+﻿using Gde.Combat;
 using Gde.Core;
 using Gde.Game.Ui;
 using Gde.Net;
@@ -61,7 +61,18 @@ public abstract partial class LanPage : VBoxContainer
             child.QueueFree();
         }
         Build();
-        if (focused is not null && FindChild(focused, true, false) is Control again) again.GrabFocus();
+        if (focused is null) return;
+        if (FindChild(focused, true, false) is Control again) again.GrabFocus();
+        // the button that was pressed is gone with its view: the first field or button of the new one takes over
+        else FirstChoice(this)?.GrabFocus();
+    }
+
+    // the first thing to type in or press; the arrow back only when there is nothing else
+    private static Control? FirstChoice(Node root)
+    {
+        var all = root.FindChildren("*", "", true, false).OfType<Control>()
+            .Where(c => c.FocusMode == FocusModeEnum.All && c is LineEdit or BaseButton { Disabled: false }).ToList();
+        return all.FirstOrDefault(c => c.Name != "back") ?? all.FirstOrDefault();
     }
 
     /// <summary>Opens another screen of the menu this page stands in.</summary>
@@ -188,13 +199,27 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     private Action? _afterConsent;
     private View _consentFrom = View.Start;
 
+    /// <summary>The code of an invitation link, until this page has shown it.</summary>
+    public static string? Invitation { get; set; }
+
+    private bool _invited;
+
     protected override string State() =>
-        base.State() + $"|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}{s.Busy}"));
+        base.State() + $"|{Invitation}|{_view}|{_byAddress}|{Lan.Browsing}" + string.Concat(Lan.Sessions.Select(s => $"|{s.Id}{s.Players}{s.Name}{s.Busy}"));
 
     public override void _ExitTree()
     {
         // nobody looks at the list any more
         if (!Lan.Online) Lan.SetBrowsing(false);
+    }
+
+    // B steps back to the two tiles first, only then out of the screen
+    public override void _Input(InputEvent happened)
+    {
+        if (_view == View.Start || !IsVisibleInTree() || Touch.ScreenKeyboard.IsOpen || happened is not InputEventJoypadButton) return;
+        if (!Controls.GameInput.Shared.Pressed(happened, "menu_cancel")) return;
+        (_view, _afterConsent) = (View.Start, null);
+        GetViewport().SetInputAsHandled();
     }
 
     protected override void Build()
@@ -206,6 +231,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
                 AddChild(Named(UiKit.Knob("x", T("multiplayer.leave"), Lan.Leave), "stop"));
             return;
         }
+        if (Invitation is { } code) (Invitation, _code, _view, _invited) = (null, code, View.Join, true);
         switch (_view)
         {
             case View.Start: BuildStart(); break;
@@ -300,8 +326,10 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
     private void BuildJoin()
     {
         AddChild(Back(T("multiplayer.join")));
+        if (_invited) AddChild(Fine("users-three", T("multiplayer.invited")));
         AddChild(Field("multiplayer.page.name", _name, 24, t => _name = t));
-        AddChild(Field("multiplayer.code", _code, 11, t => _code = t));
+        var code = Field("multiplayer.code", _code, 11, t => _code = t);
+        AddChild(code);
         if (_byAddress) AddChild(Field("multiplayer.page.address", _address, 40, t => _address = t));
         var go = Named(UiKit.Knob("users-three", T("multiplayer.join.go"), () =>
         {
@@ -316,6 +344,9 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
         buttons.AddChild(Named(UiKit.Knob("map-pin", T(_byAddress ? "multiplayer.join.code_only" : "multiplayer.join_address"), () => _byAddress = !_byAddress), "address"));
         AddChild(buttons);
         AddChild(Fine("shield", T("multiplayer.ip_line")));
+        // down from the code, or done on the keyboard, is joining and not the button beside it
+        if (!_byAddress) code.FocusNeighborBottom = code.GetPathTo(go);
+        code.TextSubmitted += _ => go.EmitSignal(BaseButton.SignalName.Pressed);
     }
 
     // nothing over the internet before the player said yes (constitution 4a)
@@ -404,7 +435,7 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         if (others.All(p => p.Id != _chosen)) _chosen = others.Count > 0 ? others[0].Id : default;
         if (Lan.Message is { Id: "multiplayer.waiting" } waiting) AddChild(Fine("hourglass", T(waiting.Id)));
 
-        var cards = new GridContainer { Columns = 4 };
+        var cards = new GridContainer { Columns = 3 };
         cards.AddThemeConstantOverride("h_separation", 21);
         cards.AddThemeConstantOverride("v_separation", 21);
         foreach (var p in present) cards.AddChild(Card(p));
@@ -433,7 +464,10 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         left.AddChild(tiles);
         // working together: the others get "Meedoen?", a team bonus on what you earn there
         left.AddChild(UiKit.Caption("users-three", T("multiplayer.crew.title")));
-        var crews = UiTheme.Row(21);
+        // wraps: the buttons of a row would push the column on the right off the page
+        var crews = new HFlowContainer();
+        crews.AddThemeConstantOverride("h_separation", 21);
+        crews.AddThemeConstantOverride("v_separation", 15);
         foreach (var kind in CrewSystem.Kinds)
         {
             var ask = Named(UiTheme.Button(T("multiplayer.crew.kind." + kind), () => Lan.Submit(new StartParticipationCommand(Lan.Me, CrewSystem.Prefix + kind))), "crew" + kind);
@@ -452,9 +486,6 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
         right.AddChild(code);
         if (others.Count > 0) Actions(right, others.First(p => p.Id == _chosen));
         right.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        // with somebody who is here; one who dropped out keeps their place without a button for it
-        if (others.Any(o => Lan.Session.Groups.Together(Lan.Me, o.Id)))
-            right.AddChild(Named(UiKit.Knob("user", T("multiplayer.groups.own"), () => Lan.Submit(new Gde.Story.GoOwnStory(Lan.Me))), "ownstory"));
         var passive = Switch(T("multiplayer.passive"), Lan.Session.Combat.View(Lan.Me).Passive, on => Lan.Submit(new PassiveCommand(Lan.Me, on)));
         passive.Name = "passive";
         right.AddChild(passive);
@@ -527,7 +558,9 @@ public partial class PlayersPage(LanGame lan, Texts texts) : LanPage(lan, texts)
     {
         var (id, name) = (p.Id, Lan.NameOf(p.Id));
         into.AddChild(UiTheme.Label(NameOf(id), UiTheme.ButtonSize, true));
-        var row = UiTheme.Row(15);
+        var row = new HFlowContainer();
+        row.AddThemeConstantOverride("h_separation", 15);
+        row.AddThemeConstantOverride("v_separation", 15);
         _says = UiTheme.Label(" ", UiTheme.HelpSize, false, UiTheme.SoftInk);
         void Add(string node, string icon, string key, Action pressed)
         {
@@ -628,6 +661,9 @@ public partial class InvitePage(LanGame lan, Texts texts) : LanPage(lan, texts)
         var copy = Named(UiKit.Knob("clipboard-text", T("multiplayer.page.copy"), () => DisplayServer.ClipboardSet(Lan.RoomCode), true), "copy");
         copy.AddToGroup(PauseMenu.Primary);
         left.AddChild(copy);
+        // only the longer code: a link holds no address, and a session here has one of those
+        if (RoomCipher.Parse(Lan.RoomCode) is { } room)
+            left.AddChild(Named(UiKit.Knob("globe-hemisphere-east", T("multiplayer.invite.link"), () => DisplayServer.ClipboardSet(Release.InviteLink.Make(room))), "copylink"));
         left.AddChild(Fine("shield", T("multiplayer.ip_line")));
         left.CustomMinimumSize = new Vector2(600, 0);
         left.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;

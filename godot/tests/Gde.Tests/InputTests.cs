@@ -30,6 +30,15 @@ public static class InputTests
     }
 
     [Test]
+    public static void ThePadIsRecognisedByItsName()
+    {
+        foreach (var name in new[] { "Xbox Series Controller", "XInput Gamepad", "8BitDo Ultimate" }) Check.Equal(PadLayout.Letters, Glyphs.Recognise(name));
+        foreach (var name in new[] { "DualSense Wireless Controller", "PS4 Controller" }) Check.Equal(PadLayout.Shapes, Glyphs.Recognise(name));
+        foreach (var name in new[] { "Nintendo Switch Pro Controller", "Joy-Con (L/R)" }) Check.Equal(PadLayout.Swapped, Glyphs.Recognise(name));
+        Check.Equal(PadLayout.Handheld, Glyphs.Recognise("Steam Deck Controller"));
+    }
+
+    [Test]
     public static void RebindingSwapsInsideTheContext()
     {
         var b = new Bindings(Catalog());

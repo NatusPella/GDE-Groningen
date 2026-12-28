@@ -42,6 +42,9 @@ public sealed class SettingRow
     public void Reset() { if (Changed) Set(Default); }
 }
 
+/// <summary>The radio station of this player: the id of the channel, null for off.</summary>
+public sealed record RadioChoice(Func<string?> Get, Action<string?> Set);
+
 /// <summary>Every setting with a row, in the groups of the JavaScript game (settingsui.js). No Godot, so tests read it.</summary>
 public static class SettingsCatalog
 {
@@ -51,11 +54,14 @@ public static class SettingsCatalog
         ("camera", "plek"), ("screen", "thuis"), ("access", "hulp"),
     ];
 
+    /// <summary>The stations that are no secret (radio.json), and off.</summary>
+    public static readonly string[] Stations = ["gmusic", "nachtstreek", "nachtjazz", "wierde", "tokkie", "noordkust", "veenvuur", "stadion", "off"];
+
     /// <summary>The rows a category shows at once; the rest stands behind "Meer".</summary>
     public static readonly HashSet<string> Basic =
     [
         "graphics", "brightness", "shadows", "bloom", "fullscreen", "saver",
-        "volume", "music", "sfx", "voice", "muted", "subtitles",
+        "volume", "music", "radiostation", "sfx", "voice", "muted", "subtitles",
         "autosave", "rage", "gears", "flight", "livebuses", "livetrains",
         "mouse", "invert", "padlayout", "rumble", "steersens", "touch",
         "firstperson", "fov", "cameradistance", "autoaim",
@@ -64,7 +70,7 @@ public static class SettingsCatalog
     ];
 
     /// <param name="input">The options of this device's input, when there is input; <paramref name="inputChanged"/> saves them.</param>
-    public static List<SettingRow> Build(SettingsStore store, InputOptions? input = null, Action? inputChanged = null)
+    public static List<SettingRow> Build(SettingsStore store, InputOptions? input = null, Action? inputChanged = null, RadioChoice? radio = null)
     {
         var rows = new List<SettingRow>();
         var fresh = new GameSettings();
@@ -134,6 +140,15 @@ public static class SettingsCatalog
         group = "sound";
         Slider("volume", "geluid", 0, 1, s => s.Volume, (s, v) => s with { Volume = v }, words: "hoofdvolume");
         Slider("music", "koffer", 0, 1, s => s.Music, (s, v) => s with { Music = v }, words: "radio");
+        // the station can be picked at any time, on foot too; it plays in a vehicle
+        if (radio is not null)
+            rows.Add(new SettingRow
+            {
+                Id = "radiostation", Group = group, Icon = "koffer", Kind = SettingKind.Choice, Words = "radio zender station",
+                Options = Stations, Max = Stations.Length - 1, Default = 0,
+                Get = () => radio.Get() is { } on ? Math.Max(0, Array.IndexOf(Stations, on)) : Stations.Length - 1,
+                Set = v => radio.Set((int)v == Stations.Length - 1 ? null : Stations[(int)v]),
+            });
         Slider("sfx", "waarschuwing", 0, 1, s => s.Sfx, (s, v) => s with { Sfx = v }, words: "effecten");
         Slider("voice", "solo", 0, 1, s => s.Voice, (s, v) => s with { Voice = v }, words: "stemmen spraak");
         Toggle("muted", "geluid_uit", s => s.Muted, (s, v) => s with { Muted = v }, words: "stil dempen");

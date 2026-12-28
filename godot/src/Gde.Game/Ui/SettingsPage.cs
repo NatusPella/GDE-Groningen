@@ -35,10 +35,13 @@ public static partial class SettingsPage
     private static string _group = "video";
     private static readonly HashSet<string> Open = [];
 
+    /// <summary>The station of the radio, set by the game once there is sound.</summary>
+    public static RadioChoice? Radio { get; set; }
+
     public static List<SettingRow> Rows(SettingsStore store)
     {
         var input = GameInput.Shared;
-        return SettingsCatalog.Build(store, input?.Profile.Options, input is null ? null : input.Apply);
+        return SettingsCatalog.Build(store, input?.Profile.Options, input is null ? null : input.Apply, Radio);
     }
 
     /// <param name="focus">The id of a row the search found.</param>

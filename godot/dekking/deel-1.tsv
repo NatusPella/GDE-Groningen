@@ -186,7 +186,7 @@ game/js/bikefeel.js	Licht en wendbaar fietsgevoel	csharp	godot/src/Gde.Simulatio
 game/js/bikerider.js	Fietser van de fiets slaan	csharp	godot/src/Gde.Simulation/Combat/CyclistSystem.cs CyclistSystem		
 game/js/bikespeaker.js	Fietsers met een speakertje met muziek	csharp	godot/src/Gde.Game/Audio/AudioDirector.Bikes.cs BikeSpeakers		
 game/js/binnenset.js	Binnensets voor missiestappen	csharp	godot/src/Gde.Game/Story/StoryRoomView.cs StoryRoomView		
-game/js/binnenvaartketen.js	Vrachtketen over water met medespeler	niet-overgenomen		De vrachtketen waar deze waterroute op rust (een medespeler laat een lading brengen) zit niet in de Godot-versie; zonder keten valt er niets over water te vervoeren.	Moet de vrachtketen tussen spelers, met de waterroute erbij, later alsnog gebouwd worden?
+game/js/binnenvaartketen.js	Vrachtketen over water met medespeler	csharp	godot/src/Gde.Simulation/Economy/FreightChainSystem.cs; godot/src/Gde.Game/Economy/TradePages.cs; godot/src/Gde.Game/GameSession.Economy.cs	De waterroute hoort bij de vrachtketen tussen spelers: eerst van de laadkade naar de loskade varen.	Beslist door de eigenaar op 28-12 (vraag 20), gebouwd
 game/js/binnenvaartrules.js	Binnenvaartschip als baan	csharp	godot/src/Gde.Simulation/SideJobs/SideJobSystem.cs SideJobSystem; godot/tools/story/convert.mjs		
 game/js/birds.js	Duivenzwerm	csharp	godot/src/Gde.Game/Craft/PigeonSystem.cs PigeonSystem		
 game/js/blackframe.js	Testcontrole op zwarte beelden	niet-overgenomen		Ontwikkelhulpmiddel	Bevestigd door de eigenaar op 28-12 (vraag 15)
@@ -425,18 +425,18 @@ game/js/coopgeluid.js	Geluidsregels gelden ook voor gasten	csharp	godot/src/Gde.
 game/js/coopgezocht.js	Gezocht-niveau per speler	csharp	godot/src/Gde.Simulation/Police/PoliceSystem.cs PlayerFile		
 game/js/coopglue.js	Koppeling van Samen spelen aan het spel	csharp	godot/src/Gde.Game/Main.Lan.cs Main		
 game/js/coopgroep.js	Groepsbeslissingen met stemmen	csharp	godot/src/Gde.Net/Voting.cs VoteKind		
-game/js/coophold.js	Scherm als een speler wegvalt (wachten)	niet-overgenomen		Een gast die wegvalt verbindt vanzelf opnieuw (LanGame) en de wereld loopt door; pauzeren is een keuze van de groep	Mag het wachtscherm bij wegvallen vervallen?
+game/js/coophold.js	Scherm als een speler wegvalt (wachten)	csharp	godot/src/Gde.Net/Waiting.cs; godot/src/Gde.Game/Multiplayer/VotePanel.cs	Wachtregel met groepskeuze; de wereld staat alleen stil als de groep dat stemt.	Beslist door de eigenaar op 28-12 (vraag 17), gebouwd
 game/js/coophostwissel.js	Spel overdragen aan een andere speler	csharp	godot/src/Gde.Net/HandoverPackage.cs HandoverPackage		
 game/js/coophostwisselnet.js	Overdracht koppelen aan het netwerk	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs LanGame		
 game/js/coophostwisselwereld.js	Haken van overdracht in de wereld	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs LanGame		
 game/js/coophud.js	Fade, spelerlijst en meldingen rond een sessie	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs SocialPanel		
-game/js/coophuizen.js	Op bezoek in het veilige huis van een medespeler	niet-overgenomen		Safehuizen hebben in de Godot-versie geen eigen kamer (slapen en de kast zitten aan de deur), dus er is geen huis van een medespeler om te bezoeken.	Mag op bezoek gaan in het safehuis van een medespeler vervallen zolang safehuizen geen binnenkant hebben?
+game/js/coophuizen.js	Op bezoek in het veilige huis van een medespeler	csharp	godot/src/Gde.Game/Multiplayer/HomeRooms.cs; godot/src/Gde.Game/Street/HomePages.cs; godot/data-src/economy/homeplans.json	Safehuizen hebben een kamer; op bezoek op uitnodiging.	Beslist door de eigenaar op 28-12 (vraag 19), gebouwd
 game/js/coopidentiteit.js	Kleur en naam per speler	csharp	godot/src/Gde.Simulation/Player/ColourSystem.cs ColourSystem		
 game/js/cooploadrules.js	Volgorde bij laden tijdens Samen spelen	csharp	godot/src/Gde.Game/Ui/SaveScreen.cs SaveScreen		
 game/js/coopmeedoen.js	Zelf kiezen of je meedoet aan een missie	csharp	godot/src/Gde.Simulation/Story/StorySystem.cs MissionInvited		
 game/js/coopmissie.js	Missiestand per groep	csharp	godot/src/Gde.Simulation/Story/StoryGroups.cs StoryGroups		
 game/js/coopnet.js	Netwerksessie aan de wereld gekoppeld	csharp	godot/src/Gde.Game/Multiplayer/LanGame.cs LanGame		
-game/js/coopoverlay.js	Overlayschermen bij wachten en wegvallen	niet-overgenomen		Alleen de overlaylaag van het wachtscherm (zie coophold)	Mag het wachtscherm bij wegvallen vervallen?
+game/js/coopoverlay.js	Overlayschermen bij wachten en wegvallen	csharp	godot/src/Gde.Net/Waiting.cs; godot/src/Gde.Game/Multiplayer/VotePanel.cs	De wachtregel van het stemscherm.	Beslist door de eigenaar op 28-12 (vraag 17), gebouwd
 game/js/coopping.js	Roepjes met baken en kaartpunt	csharp	godot/src/Gde.Game/Multiplayer/Social.cs PingKind		
 game/js/cooppings3d.js	Roepjes als lichtzuil in de wereld	csharp	godot/src/Gde.Game/Multiplayer/SocialPanel.cs SocialPanel		
 game/js/coopplafond.js	Plafond op wat een gast verdient	csharp	godot/src/Gde.Game/Multiplayer/GuestEarnings.cs Ceiling		

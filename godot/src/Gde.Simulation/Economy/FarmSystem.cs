@@ -100,6 +100,19 @@ public sealed partial class FarmSystem(EconomyCatalog catalog, WalletSystem wall
     /// <summary>A shed holds one crop at a time.</summary>
     public bool CanStore(PlayerId player, string crop) => ShedKg(player) <= 0 || ShedCrop(player) == crop;
 
+    internal void AddCrop(PlayerId player, string crop, long kg)
+    {
+        var f = Get(player);
+        (f.ShedCrop, f.ShedKg) = (crop, f.ShedKg + kg);
+    }
+
+    internal void TakeCrop(PlayerId player, long kg)
+    {
+        var f = Get(player);
+        f.ShedKg -= kg;
+        if (f.ShedKg <= 0) (f.ShedCrop, f.ShedKg) = (null, 0);
+    }
+
     internal void MoveCrop(PlayerId from, PlayerId to, long kg)
     {
         var source = Get(from);

@@ -29,6 +29,9 @@ public sealed class HallSet(IReadOnlyList<Hall> halls)
 
     public static HallSet Empty { get; } = new([]);
 
+    /// <summary>The same halls but one, for a building the game draws itself now.</summary>
+    public HallSet Without(string id) => new([.. halls.Where(h => h.Id != id)]);
+
     public IReadOnlyList<Hall> All => halls;
 
     public Hall? At(double x, double y)

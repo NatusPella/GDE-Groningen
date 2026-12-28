@@ -143,6 +143,21 @@ public partial class PhoneScreen : Control
         Closed?.Invoke();
     }
 
+    // LB and RB leaf through the three tabs, as in the menu
+    public override void _Input(InputEvent happened)
+    {
+        if (!IsVisibleInTree() || happened is not InputEventJoypadButton) return;
+        var input = Controls.GameInput.Shared;
+        var step = input.Pressed(happened, "menu_prev") ? -1 : input.Pressed(happened, "menu_next") ? 1 : 0;
+        if (step == 0) return;
+        var tabs = new[] { _contactsTab, _messagesTab, _appsTab };
+        var tab = tabs[(Array.FindIndex(tabs, t => t.ButtonPressed) + step + tabs.Length) % tabs.Length];
+        tab.ButtonPressed = true;
+        Show(tab == _messagesTab, tab == _appsTab);
+        tab.GrabFocus();
+        GetViewport().SetInputAsHandled();
+    }
+
     private void Show(bool messages, bool apps = false)
     {
         (_onMessages, _onApps, _app) = (messages, apps, null);

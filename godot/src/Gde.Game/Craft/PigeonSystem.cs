@@ -56,6 +56,18 @@ public sealed class PigeonSystem : ISystem
     public Func<PlayerId, (string Signal, IReadOnlyList<PigeonTarget> Targets)?> Targets { get; set; } = _ => null;
 
     private readonly List<Pigeon> _pigeons = [];
+    // best flight and all points together, per player (game/js/pigeonmode.js)
+    private readonly Dictionary<PlayerId, (int Best, int Total)> _records = [];
+
+    public (int Best, int Total) Record(PlayerId player) => _records.GetValueOrDefault(player);
+
+    /// <summary>The records of an old game: the higher number counts.</summary>
+    public void Import(PlayerId player, int best, int total)
+    {
+        if (best <= 0 && total <= 0) return;
+        var had = Record(player);
+        _records[player] = (Math.Max(had.Best, best), Math.Max(had.Total, total));
+    }
 
     /// <summary>Whether somebody walks within reach of a spot.</summary>
     public Func<double, double, bool> Hits { get; set; } = (_, _) => false;
@@ -104,7 +116,9 @@ public sealed class PigeonSystem : ISystem
                 break;
             case PigeonMode stop when Of(stop.Player) is { } bird:
                 _pigeons.Remove(bird);
-                context.Publish(new CraftNotice(stop.Player, new TextKey("craft.pigeon.score"), bird.Score));
+                var (best, total) = Record(stop.Player);
+                if (bird.Score > 0) _records[stop.Player] = (Math.Max(best, bird.Score), total + bird.Score);
+                context.Publish(new CraftNotice(stop.Player, new TextKey(bird.Score > best && best > 0 ? "craft.pigeon.record" : "craft.pigeon.score"), bird.Score));
                 break;
             case PigeonControl c when Of(c.Player) is { } flying:
                 (flying.Turn, flying.Climb) = (Math.Clamp(c.Turn, -1, 1), Math.Clamp(c.Climb, -1, 1));
@@ -223,11 +237,27 @@ public sealed class PigeonSystem : ISystem
         if (happened is PlayerLeft left && Of(left.Player) is { } bird) _pigeons.Remove(bird);
     }
 
-    // a flight is not kept: after loading you stand where you whistled
-    public JsonNode Save() => new JsonObject();
+    // a flight is not kept: after loading you stand where you whistled. The records are.
+    public JsonNode Save()
+    {
+        var players = new JsonObject();
+        foreach (var (id, (best, total)) in _records.OrderBy(r => r.Key.Value))
+            players[id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)] = new JsonArray(best, total);
+        return new JsonObject { ["players"] = players };
+    }
 
     public void Load(JsonNode data)
     {
         _pigeons.Clear();
+        _records.Clear();
+        foreach (var (id, node) in data["players"] as JsonObject ?? [])
+            if (int.TryParse(id, out var player) && node is JsonArray { Count: 2 } r)
+                _records[new PlayerId(player)] = (r[0]!.GetValue<int>(), r[1]!.GetValue<int>());
+    }
+
+    public void Reset()
+    {
+        _pigeons.Clear();
+        _records.Clear();
     }
 }

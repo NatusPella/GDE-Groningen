@@ -72,6 +72,7 @@ public static class SportKeys
     {
         ["carbid"] = [K("drop", "minigame_alt"), K("crosshair", Sides), K("arrow-up", UpDown), K("lightning", "minigame_primary")],
         ["discgolf"] = [K("crosshair", Sides), K("arrow-clockwise", UpDown), K("squares-four", Picks), K("hand", "minigame_primary")],
+        ["discgolf18"] = [K("crosshair", Sides), K("arrow-clockwise", UpDown), K("squares-four", Picks), K("hand", "minigame_primary")],
         ["pitchputt"] = [K("crosshair", Sides), K("golf", Picks), K("hand", "minigame_primary")],
         ["range"] = [K("crosshair", Sides), K("golf", Picks), K("hand", "minigame_primary")],
         ["midget"] = [K("crosshair", Sides), K("golf", "minigame_primary")],

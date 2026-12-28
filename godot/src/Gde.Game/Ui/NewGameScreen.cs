@@ -81,10 +81,12 @@ public partial class NewGameScreen : TitleSheet
         Clear(Body);
         var row = UiTheme.Row(24);
         Body.AddChild(row);
+        var tiles = new List<Control>();
         foreach (var (level, icon, bars) in new[] { (Difficulty.Ontspannen, "sun", 1), (Difficulty.Standaard, "bicycle", 2), (Difficulty.Uitdagend, "lightning", 3) })
         {
             var tile = Tile(level, icon, bars);
             row.AddChild(tile);
+            tiles.Add(tile);
             if (level == _choices.Difficulty) tile.CallDeferred(Control.MethodName.GrabFocus);
         }
         var more = UiTheme.Row(21);
@@ -96,6 +98,12 @@ public partial class NewGameScreen : TitleSheet
             Access(more, "ui.new.access.read", s => s.Narration, (s, on) => s with { Narration = on });
         }
         Body.AddChild(more);
+        // left and right stay on the tiles: the engine would jump to the row below
+        for (var i = 0; i < tiles.Count; i++)
+        {
+            tiles[i].FocusNeighborLeft = tiles[i].GetPathTo(tiles[(i + tiles.Count - 1) % tiles.Count]);
+            tiles[i].FocusNeighborRight = tiles[i].GetPathTo(tiles[(i + 1) % tiles.Count]);
+        }
     }
 
     // for this machine and at once; the rest stands under Instellingen

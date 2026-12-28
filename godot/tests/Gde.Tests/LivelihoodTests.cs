@@ -125,6 +125,12 @@ public static class LivelihoodTests
         game.Do(new EnterVehicle(One, tractor.Id));
         tractor = vehicles.Find(tractor.Id)!;
         var work = drive.Of(One)!;
+        // with the lift up nothing happens
+        (tractor.X, tractor.Y, tractor.Speed) = (0, 0, 5);
+        drive.Tick(new SimContext(game.Sim));
+        Check.Equal(0, work.Count);
+        game.Do(new ToggleImplement(One, false));
+        Check.That(tractor.Lowered && !tractor.Pto, "lift down");
         for (var row = 0; row < work.Rows; row++)
         for (var i = 0; i < FarmDriveSystem.Along; i++)
         {

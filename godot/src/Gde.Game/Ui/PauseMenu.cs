@@ -68,6 +68,10 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     public Func<MenuStand>? Stand { get; set; }
     public Action? Resume { get; set; }
     public Action? Quit { get; set; }
+    /// <summary>What stopping costs, under the question.</summary>
+    public Func<string> QuitNote { get; set; } = () => "";
+    /// <summary>The question whether to stop stands on the page; back only takes it away.</summary>
+    public bool Asking { get; private set; }
     /// <summary>Whether something is new under "tab" or "tab/part": a pink dot on it.</summary>
     public Func<string, bool> Dot { get; set; } = _ => false;
 
@@ -144,7 +148,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         var foot = UiTheme.Row(18);
         foot.CustomMinimumSize = new Vector2(0, 78);
         _column.AddChild(Sideways(foot));
-        _resume = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: texts[new("title.keys.esc")]);
+        _resume = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: _resumeKey = texts[new("title.keys.esc")]);
         foot.AddChild(_resume);
         _find = new Button { AccessibilityName = texts[new("ui.search")], Icon = Icons.Get("magnifying-glass", 36), IconAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(72, 72), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         var round = UiTheme.Sheet(UiTheme.Paper, 5);
@@ -163,9 +167,9 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         };
         _search.TextChanged += Results;
         _search.TextSubmitted += query => { if (MenuSearch.Find(Lines(), query, 1) is [var first]) Choose(first); };
-        _search.FocusExited += () => { if (_search.Text.Length == 0) _search.Visible = false; };
+        _search.FocusExited += () => { if (_search.Text.Length == 0 && !Touch.ScreenKeyboard.IsOpen) _search.Visible = false; };
         foot.AddChild(_search);
-        _quit = UiKit.Knob("x-circle", texts[new("ui.quit")], () => Quit?.Invoke());
+        _quit = UiKit.Knob("x-circle", texts[new("ui.quit")], AskQuit);
         foot.AddChild(_quit);
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         _hints = UiTheme.Row(21);
@@ -214,6 +218,32 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _stage.Size = new Vector2((float)width, (float)height);
     }
 
+    /// <summary>The pad was picked up or put down: the keys shown follow, the focus stays.</summary>
+    public void Redraw()
+    {
+        if (!Visible) return;
+        DrawHints();
+        DrawResume();
+    }
+
+    private string _resumeKey = "";
+
+    private void DrawResume()
+    {
+        var key = GameInput.Cap("pause", texts[new("title.keys.esc")], k => texts[new(k)]);
+        if (key == _resumeKey) return;
+        var held = _resume.HasFocus();
+        var next = UiKit.Knob("play", texts[new("ui.menu.resume")], () => Resume?.Invoke(), key: _resumeKey = key);
+        next.Visible = _resume.Visible;
+        var foot = _resume.GetParent();
+        var at = _resume.GetIndex();
+        foot.RemoveChild(_resume);
+        _resume.QueueFree();
+        foot.AddChild(_resume = next);
+        foot.MoveChild(next, at);
+        if (held) next.GrabFocus();
+    }
+
     // the parts are 138 high and shrink to 99 when there are many; then the rail scrolls
     private void SizeRail()
     {
@@ -240,6 +270,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             return;
         }
         Fit();
+        Asking = false;
         _search.Text = "";
         _search.Visible = false;
         var part = model.Part.Id;
@@ -282,12 +313,39 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _quit.Visible = model.Tab.Id == "systeem";
         DrawStand();
         DrawHints();
+        DrawResume();
         // the page comes up when the menu opens or another part is chosen
         var now = $"{model.Tab.Id}/{part}";
         if (opened) UiKit.Rise(_column);
         else if (now != _shown) UiKit.Rise(_content);
         _shown = now;
         Callable.From(() => Focus(page, current)).CallDeferred();
+    }
+
+    // leaving the game always takes a second press; the focus starts on the way back
+    private void AskQuit()
+    {
+        Asking = true;
+        Clear(_content);
+        var column = UiTheme.Column(24);
+        column.Alignment = BoxContainer.AlignmentMode.Center;
+        column.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _content.AddChild(column);
+        var title = UiTheme.Label(texts[new("ui.e.quit.ask")], UiTheme.HeadingSize, true);
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        column.AddChild(title);
+        var about = UiTheme.Label(QuitNote());
+        about.HorizontalAlignment = HorizontalAlignment.Center;
+        about.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        column.AddChild(about);
+        var buttons = UiTheme.Row(24);
+        buttons.Alignment = BoxContainer.AlignmentMode.Center;
+        column.AddChild(buttons);
+        // the menu goes away with the answer: not inside this click
+        buttons.AddChild(UiKit.Knob("x-circle", texts[new("ui.e.save.quit")], () => Callable.From(() => Quit?.Invoke()).CallDeferred()));
+        var back = UiKit.Knob("arrow-left", texts[new("ui.back")], () => Callable.From(Refresh).CallDeferred(), true);
+        buttons.AddChild(back);
+        back.CallDeferred(Control.MethodName.GrabFocus);
     }
 
     private Button TabButton(MenuTab tab, bool on)
@@ -417,16 +475,28 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         Hint("ui.menu.hint.choose", Cap("menu_accept", "Enter"));
         if (model.VisibleParts.Count > 1)
         {
-            var pad = GameInput.Shared?.Device == Controls.InputDevice.Pad;
-            Hint("ui.menu.hint.part", UiTheme.KeyCap(pad ? "LT" : "["), UiTheme.KeyCap(pad ? "RT" : "]"));
+            Hint("ui.menu.hint.part", UiTheme.KeyCap(GameInput.Cap("menu_part_prev", "[", k => texts[new(k)])), UiTheme.KeyCap(GameInput.Cap("menu_part_next", "]", k => texts[new(k)])));
         }
         Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
+        Hint("ui.menu.hint.back", UiTheme.KeyCap(GameInput.Cap("menu_cancel", texts[new("title.keys.esc")], k => texts[new(k)])));
+        if (GameInput.Shared?.Device != Controls.InputDevice.Pad) return;
+        Control Pad(string action) => UiTheme.KeyCap(GameInput.Cap(action, "", k => texts[new(k)]));
+        if (model.Part.Id != "kaart")
+        {
+            Hint("ui.menu.hint.search", Pad("map_self"));
+            return;
+        }
+        Hint("ui.menu.hint.zoom", Pad("map_zoom_out"), Pad("map_zoom_in"));
+        Hint("ui.menu.hint.me", Pad("map_self"));
+        Hint("ui.menu.hint.wipe", Pad("map_clear"));
+        Hint("ui.menu.hint.search", UiTheme.KeyCap("L3"));
     }
 
     private void OpenSearch()
     {
         _search.Visible = true;
         _search.GrabFocus();
+        Touch.ScreenKeyboard.Offer(_search);
     }
 
     public override void _Notification(int what)
@@ -450,7 +520,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
                 return;
             }
         }
-        else if (happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
+        // on the map Y brings you back to yourself; L3 searches there
+        else if (happened is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y } && model.Part.Id != "kaart")
         {
             OpenSearch();
             GetViewport().SetInputAsHandled();

@@ -248,7 +248,8 @@ public partial class Main
         var open = audio.Channels.ToList();
         var model = RadioCards.Model(on, open.Select(c => (c.Id, c.Frequency)));
         var hint = _hud.Settings.SeenLessons.Contains(WheelLesson, StringComparison.Ordinal) ? "" : T("audio.card.hint");
-        if (on is null) _radioCard.Show(model, T("audio.card.radio"), T("audio.card.off"), "", hint);
+        var eyebrow = T(_driving ? "audio.card.radio" : "audio.card.later");
+        if (on is null) _radioCard.Show(model, eyebrow, T("audio.card.off"), "", hint);
         else
         {
             var station = open.First(c => c.Id == on);
