@@ -60,7 +60,7 @@ public partial class Main
     private void Press(InputEvent happened)
     {
         bool Is(string action) => _input.Pressed(happened, action);
-        if (PressExtra(happened)) return;
+        if (PadCombo(happened) || PressExtra(happened)) return;
         if (_kade!.Press(action => _input.Pressed(happened, action))) return;
         if (_craft!.Press(happened, Focus) || _sideJobs!.HandleInput(happened)) return;
         if (!_driving && !Carried && (ForumPress(happened) || _interiors!.Press(happened))) return;
