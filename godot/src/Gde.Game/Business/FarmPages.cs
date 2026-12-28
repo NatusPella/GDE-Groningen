@@ -284,11 +284,24 @@ public sealed class FarmPages(EconomyModule economy, EconomyCatalog catalog, Bus
         if (!any) sheet.Line(T("businessui.herd.none"));
     }
 
+    // hired hands work the land in own use each game day
+    private void Staff(Sheet sheet)
+    {
+        var workers = economy.Staff.Of(Me);
+        sheet.Line(F("businessui.staff.total", workers.Count, workers.Sum(w => FarmStaffSystem.Wage(w.Skill))));
+        foreach (var w in workers)
+            sheet.Line(F("businessui.staff.worker", w.Name, T("businessui.staff.skill." + w.Skill), FarmStaffSystem.Wage(w.Skill)),
+                new Choice(T("businessui.staff.fire"), new FireWorkerCommand(Me, w.Id)));
+        sheet.Line(T("businessui.staff.hire"), [.. Enumerable.Range(1, 3).Select(skill => new Choice(
+            F("businessui.staff.offer", T("businessui.staff.skill." + skill), FarmStaffSystem.Wage(skill)), new HireWorkerCommand(Me, skill), Can(FarmStaffSystem.Wage(skill))))]);
+    }
+
     private void Land(Sheet sheet)
     {
         if (Parcel is { } here && !economy.Property.OwnsParcel(Me, here) && economy.Property.ParcelPrice(Me, here) is var price and > 0)
             sheet.Line(T("businessui.land.here"), new Choice(F("businessui.buy", price), new BuyParcelCommand(Me, here), Can(price)));
         sheet.Line(F("businessui.land.lease_total", economy.Property.LeasePerDay(Me)));
+        Staff(sheet);
         var parcels = Parcels();
         if (parcels.Count == 0) sheet.Line(T("businessui.land.none"));
         for (var i = 0; i < parcels.Count; i++)

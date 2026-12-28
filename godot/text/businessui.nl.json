@@ -1,4 +1,12 @@
 {
+  "businessui.staff.total": "Landarbeiders: {0}, samen € {1} per dag",
+  "businessui.staff.worker": "{0}, {1}, € {2} per dag",
+  "businessui.staff.fire": "Ontslaan",
+  "businessui.staff.hire": "Aannemen (eerste dag vooraf)",
+  "businessui.staff.offer": "{0} € {1}",
+  "businessui.staff.skill.1": "beginner",
+  "businessui.staff.skill.2": "ervaren",
+  "businessui.staff.skill.3": "voorman",
   "businessui.close": "Sluiten",
   "businessui.building.theirs": "Dit pand is van {0}.",
   "businessui.building.inside": "Hier sta je: {0} in {1}",

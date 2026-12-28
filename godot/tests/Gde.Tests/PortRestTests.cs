@@ -344,3 +344,14 @@ public static class PortRestGarageLevelTests
         Check.Equal(3, seen);
     }
 }
+
+public static class PortRestFarmStaffTests
+{
+    [Test]
+    public static void TheHandsHaveTheirOwnNamesAndRates()
+    {
+        Check.That(new Gde.Economy.FarmWorker(0, 1).Name != new Gde.Economy.FarmWorker(12, 1).Name, "names differ");
+        Check.Equal(95L, Gde.Economy.FarmStaffSystem.Wage(2));
+        Check.Equal(60d, Gde.Economy.FarmStaffSystem.Capacity(3));
+    }
+}

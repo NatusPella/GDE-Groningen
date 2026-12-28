@@ -1,4 +1,7 @@
 {
+  "economy.reason.wages": "Loon van de landarbeiders",
+  "economy.reason.fieldcosts": "Diesel en zaaigoed",
+  "economy.staff.unpaid": "Geen geld voor het loon: je landarbeiders werken vandaag niet.",
   "economy.look.locked": "Dat kan alleen bij een grotere garage.",
   "economy.reason.undo": "Teruggedraaid",
   "economy.stars.reason": "Sterren op je auto",

@@ -41,21 +41,29 @@ public partial class Main
         }
     }
 
-    // on leased fields nearby somebody is at work
+    // on leased fields the tenant is at work, on fields in own use the hired hands (the nearest few)
     private void Farmhands()
     {
         if (!Gde.Ui.FarmhandRules.Works(_session.Clock.Hour)) return;
         var property = _session.Economy.Property;
-        var shown = 0;
+        var workers = _session.Economy.Staff.Of(Me);
+        int shown = 0, hired = 0;
         foreach (var parcel in _session.PlaceCatalog.Parcels)
         {
             if (Math.Abs(parcel.X - FocusX) > Gde.Ui.FarmhandRules.Near || Math.Abs(parcel.Y - FocusY) > Gde.Ui.FarmhandRules.Near) continue;
-            if (!property.OwnsParcel(Me, parcel.Id) || property.Field(Me, parcel.Id) is not null) continue;
+            if (!property.OwnsParcel(Me, parcel.Id)) continue;
+            var own = property.Field(Me, parcel.Id) is not null;
+            if (own && hired >= workers.Count) continue;
             var (x, y, heading) = Gde.Ui.FarmhandRules.At(parcel.X, parcel.Y, parcel.Ha, _elapsed);
-            _people.Set(720_000 + shown, Grounded(new WorldPos(x, y)), heading, Gde.Ui.FarmhandRules.Pace, 720_000 + shown);
+            var id = 720_000 + shown;
+            _people.Set(id, Grounded(new WorldPos(x, y)), heading, Gde.Ui.FarmhandRules.Pace, id);
+            // the shirt shows the skill of a hired hand
+            if (own) _people.Dress(id, WorkShirts[workers[hired++].Skill - 1], new Color("3b4252"));
             if (++shown >= Gde.Ui.FarmhandRules.Max) return;
         }
     }
+
+    private static readonly Color[] WorkShirts = [new("3f7d46"), new("2c5f9e"), new("c2571a")];
 
     private (string, Action)? TicketAction(WorldPos at)
     {
